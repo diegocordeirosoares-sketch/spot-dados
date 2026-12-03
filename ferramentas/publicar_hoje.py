@@ -107,6 +107,7 @@ def main():
     r = sub.add_parser('resultado'); r.add_argument('--evento', required=True); r.add_argument('--frase', required=True); r.add_argument('--fonte'); r.add_argument('--hora'); r.add_argument('--json', default='{}')
     f = sub.add_parser('fato'); f.add_argument('--titulo', required=True); f.add_argument('--hora'); f.add_argument('--tipo', default='macro'); f.add_argument('--fonte', default='Mesa de Câmbio'); f.add_argument('--url')
     s = sub.add_parser('resumo'); s.add_argument('--texto', required=True)
+    t = sub.add_parser('termometro'); t.add_argument('--id', required=True); t.add_argument('--valor', type=float); t.add_argument('--variacao', type=float); t.add_argument('--detalhe'); t.add_argument('--hora')
     a = ap.parse_args()
     pasta = a.pasta
     erro = None
@@ -155,6 +156,17 @@ def main():
                 fid = 'f' + em[11:16].replace(':', '') + '-' + str(len(d['linhaDoTempo']))
                 d['linhaDoTempo'].append({'id': fid, 'em': em, 'pais': 'BR', 'titulo': a.titulo, 'fonte': a.fonte, 'url': a.url, 'tipo': a.tipo, 'decisivo': True})
                 msg = 'Fato: ' + a.titulo
+            elif a.cmd == 'termometro':
+                te = d.setdefault('termometros', {'itens': []})
+                it = next((x for x in te['itens'] if x['id'] == a.id), None)
+                if not it:
+                    raise SystemExit('termômetro não encontrado: ' + a.id + ' (ids: ' + ', '.join(x['id'] for x in te['itens']) + ')')
+                if a.valor is not None: it['valor'] = a.valor
+                if a.variacao is not None: it['variacaoPct'] = a.variacao
+                if a.detalhe: it['detalhe'] = a.detalhe
+                if it.get('valor') is not None or it.get('variacaoPct') is not None: it.pop('falta', None)
+                if a.hora: te['hora'] = a.hora
+                msg = 'Termômetro ' + it['nome']
             else:
                 d['resumo'] = a.texto.strip()
                 msg = 'Frase do dia'

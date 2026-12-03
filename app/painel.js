@@ -470,7 +470,8 @@
   function linha(it, top, tagDestaque) {
     var val = valorItem(it), falta = val == null && it.variacaoPct == null;
     var dir;
-    if (falta) dir = '<b>Não encontrado</b>';
+    if (falta && it.grupo === 'agenda') dir = '<b class="espera">' + (antesNY() ? 'Abre às 11h30' : 'Sem número') + '</b>';
+    else if (falta) dir = '<b>Não encontrado</b>';
     else if (val == null) dir = '<span class="v so ' + sinal(it.variacaoPct) + '">' + F.pct(it.variacaoPct, true) + '</span>';
     else dir = '<b>' + esc(val) + '</b>' + (it.variacaoPct != null ? '<span class="v ' + sinal(it.variacaoPct) + '">' + F.pct(it.variacaoPct, true) + '</span>' : '');
     var det = it.detalhe || '';
@@ -479,7 +480,9 @@
       '<div><b>' + esc(it.nome) + (tagDestaque ? '<span class="destaque-tag">Destaque</span>' : '') + '</b><small>' + esc(det) + '</small>' + mm + '</div>' +
       '<div class="val">' + dir + '</div></div>';
   }
-  function visivel(it) { return VERSAO_DIEGO || it.valor != null || it.variacaoPct != null; }
+  // EWZ, EEM e DXY (os da Agenda do Câmbio) aparecem sempre, mesmo antes de ter número
+  function visivel(it) { return VERSAO_DIEGO || it.grupo === 'agenda' || it.valor != null || it.variacaoPct != null; }
+  function antesNY() { var h = new Date(), m = h.getUTCHours() * 60 + h.getUTCMinutes() - 180; return m >= 0 && m < 11 * 60 + 30; }
   function renderConsulta(d) {
     var fe = d.fechamento || { itens: [] }, te = d.termometros || { itens: [] };
     var html = blocoAviso(d) + '<h1 class="sec">Consulta</h1><p class="sub">Cotações e indicadores de referência</p><div class="duas"><div>' +
