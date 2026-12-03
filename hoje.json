@@ -21,7 +21,7 @@
     "fonte": "InfoMoney",
     "fonteUrl": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-03122026/"
   },
-  "resumo": "Dólar acelerou à tarde e bateu alta de 1,42% às 14h24, depois da notícia de que Lula recuou de conter gastos com saúde e educação no pacote fiscal.",
+  "resumo": "Dólar fechou em alta de 1,76%, na máxima do dia e na quarta alta seguida, com a dúvida sobre o tamanho do ajuste fiscal em Brasília.",
   "serie": [
     {
       "id": "p1054",
@@ -360,5 +360,5 @@
     "Edição publicada às 15h30, com o dia em andamento. Cotações anteriores às 10h54 não foram incluídas no gráfico.",
     "Variação e faixa do dólar à vista de 02/12 não foram incluídas por falta de fonte conferida."
   ],
-  "atualizadoEm": "2026-12-03T17:51:19-03:00"
+  "atualizadoEm": "2026-12-03T17:51:21-03:00"
 }
