@@ -1,0 +1,177 @@
+#!/usr/bin/env python3
+"""Publica o arquivo do dia (hoje.json) do $pot no repositório spot-dados.
+
+A extensão lê esse arquivo a cada minuto: aba Agora (cotação, gráfico, News), O que mexeu, Vem aí e Consulta.
+Usado pela rotina da Agenda do Câmbio. Grava por git (clone raso em --pasta, padrão ~/spot-dados).
+
+Comandos:
+  manha ARQUIVO.json
+      Publica a edição do dia inteira (mesmo formato de ferramentas/exemplo-hoje.json).
+  ponto --valor 5.612 [--fonte "InfoMoney"] [--hora 10:45] [--url ...]
+      Acrescenta uma cotação ao gráfico e atualiza a cotação do topo.
+  resultado --evento ID --frase "−0,2% no mês, abaixo da projeção de +0,5%" [--fonte IBGE] [--hora 9:00]
+            [--json '{"realizado": 180000, "consenso": 150000}']
+      Grava o resultado de um evento da agenda. Vira um ponto no gráfico e a frase do News.
+  fato --titulo "BC vende US$ 2 bilhões em leilão de linha" [--hora 10:30] [--tipo central_bank|macro|policy] [--fonte ...] [--url ...]
+      Fato fora da agenda que mexeu no dólar (leilão surpresa, decisão do governo). Também vira ponto no gráfico.
+  resumo --texto "Uma frase do dia"
+      Troca a frase do dia (aparece no News quando ainda não saiu nenhum fato).
+Todas as horas são de Brasília. Se o arquivo do repositório for de outro dia, só "manha" é aceito.
+"""
+import argparse, datetime, json, os, subprocess, sys
+
+URL = 'https://github.com/diegocordeirosoares-sketch/spot-dados'
+BR = datetime.timezone(datetime.timedelta(hours=-3))
+TIPOS_AGENDA = {'payroll', 'inflacao', 'dados-eua', 'fed', 'copom', 'ptax', 'leilao', 'outro', 'dado-br'}
+
+
+def git(pasta, *args, ok=False):
+    r = subprocess.run(['git', '-C', pasta] + list(args), capture_output=True, text=True)
+    if r.returncode != 0 and not ok:
+        raise RuntimeError(f'git {" ".join(args)}: {(r.stderr or r.stdout).strip()}')
+    return r
+
+
+def preparar(pasta):
+    if not os.path.isdir(os.path.join(pasta, '.git')):
+        r = subprocess.run(['git', 'clone', '--depth', '20', URL, pasta], capture_output=True, text=True)
+        if r.returncode != 0:
+            raise SystemExit('não consegui clonar o spot-dados: ' + (r.stderr or r.stdout).strip())
+    git(pasta, 'fetch', '--depth', '20', 'origin', 'main')
+    git(pasta, 'checkout', '-q', '-B', 'main', 'origin/main')
+
+
+def agora():
+    return datetime.datetime.now(BR).replace(microsecond=0)
+
+
+def iso_hora(hhmm, base=None):
+    base = base or agora()
+    if not hhmm:
+        return base.isoformat()
+    h, m = hhmm.replace('h', ':').split(':')[:2]
+    return base.replace(hour=int(h), minute=int(m or 0), second=0).isoformat()
+
+
+def validar(d):
+    erros = []
+    if d.get('versao') != 1:
+        erros.append('versao precisa ser 1')
+    ed = d.get('edicao') or {}
+    try:
+        datetime.date.fromisoformat(ed.get('data', ''))
+    except ValueError:
+        erros.append('edicao.data precisa ser AAAA-MM-DD')
+    for k in ('serie', 'linhaDoTempo', 'agenda'):
+        if not isinstance(d.get(k), list):
+            erros.append(f'{k} precisa ser uma lista')
+    c = d.get('cotacao')
+    if not isinstance(c, dict):
+        erros.append('cotacao precisa existir (valor pode ser null)')
+    for i, e in enumerate(d.get('agenda') or []):
+        for k in ('id', 'em', 'pais', 'tipo', 'titulo'):
+            if not e.get(k):
+                erros.append(f'agenda[{i}] sem {k}')
+    for i, p in enumerate(d.get('serie') or []):
+        if not isinstance(p.get('valor'), (int, float)) or not p.get('em'):
+            erros.append(f'serie[{i}] precisa de em e valor')
+    ids = [x.get('id') for x in (d.get('agenda') or []) + (d.get('linhaDoTempo') or []) + (d.get('serie') or [])]
+    if len(ids) != len(set(ids)):
+        erros.append('há ids repetidos entre agenda, linhaDoTempo e serie')
+    if erros:
+        raise SystemExit('hoje.json fora do formato:\n- ' + '\n- '.join(erros))
+
+
+def completar(d):
+    d.setdefault('feriado', False)
+    d.setdefault('mercadoFechado', False)
+    d.setdefault('destaqueEvento', None)
+    d.setdefault('resumo', None)
+    d.setdefault('leitura', {})
+    d.setdefault('fontes', [])
+    d.setdefault('observacoes', [])
+    d['edicao'].setdefault('status', 'live')
+    if d['edicao']['status'] == 'historical':
+        d['edicao']['status'] = 'live'
+    d['serie'].sort(key=lambda p: p['em'])
+    d['atualizadoEm'] = agora().isoformat()
+    return d
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--pasta', default=os.path.expanduser('~/spot-dados'))
+    sub = ap.add_subparsers(dest='cmd', required=True)
+    m = sub.add_parser('manha'); m.add_argument('arquivo')
+    p = sub.add_parser('ponto'); p.add_argument('--valor', type=float, required=True); p.add_argument('--fonte', default='Mesa de Câmbio'); p.add_argument('--hora'); p.add_argument('--url')
+    r = sub.add_parser('resultado'); r.add_argument('--evento', required=True); r.add_argument('--frase', required=True); r.add_argument('--fonte'); r.add_argument('--hora'); r.add_argument('--json', default='{}')
+    f = sub.add_parser('fato'); f.add_argument('--titulo', required=True); f.add_argument('--hora'); f.add_argument('--tipo', default='macro'); f.add_argument('--fonte', default='Mesa de Câmbio'); f.add_argument('--url')
+    s = sub.add_parser('resumo'); s.add_argument('--texto', required=True)
+    a = ap.parse_args()
+    pasta = a.pasta
+    erro = None
+    for _ in range(4):
+        preparar(pasta)
+        caminho = os.path.join(pasta, 'hoje.json')
+        hoje = agora().date().isoformat()
+        if a.cmd == 'manha':
+            with open(a.arquivo, encoding='utf-8') as fh:
+                d = json.load(fh)
+            validar(d)
+            antigo = None
+            if os.path.exists(caminho):
+                with open(caminho, encoding='utf-8') as fh:
+                    antigo = json.load(fh)
+            if antigo and antigo.get('edicao', {}).get('data') not in (None, d['edicao']['data']):
+                os.makedirs(os.path.join(pasta, 'historico'), exist_ok=True)
+                with open(os.path.join(pasta, 'historico', 'hoje-' + antigo['edicao']['data'] + '.json'), 'w', encoding='utf-8') as fh:
+                    json.dump(antigo, fh, ensure_ascii=False, indent=2)
+            d['edicao'].setdefault('publicadaEm', agora().isoformat())
+            msg = 'Edição do dia ' + d['edicao']['data']
+        else:
+            if not os.path.exists(caminho):
+                raise SystemExit('ainda não existe hoje.json: publique a edição com "manha" primeiro')
+            with open(caminho, encoding='utf-8') as fh:
+                d = json.load(fh)
+            if d['edicao']['data'] != hoje:
+                raise SystemExit(f"o hoje.json é de {d['edicao']['data']}: publique a edição de hoje com \"manha\" primeiro")
+            if a.cmd == 'ponto':
+                em = iso_hora(a.hora)
+                pid = 'p' + em[11:16].replace(':', '')
+                d['serie'] = [x for x in d['serie'] if x['id'] != pid] + [{'id': pid, 'em': em, 'valor': a.valor, 'casas': 4 if round(a.valor, 3) != a.valor else 3, 'fonte': a.fonte, 'url': a.url, 'evento': None}]
+                ult = max(d['serie'], key=lambda x: x['em'])
+                c = d['cotacao']
+                c.update({'valor': ult['valor'], 'casas': ult['casas'], 'observadoEm': ult['em'], 'fonte': ult['fonte'], 'fonteUrl': ult.get('url')})
+                msg = f'Cotação {a.valor} às {em[11:16]}'
+            elif a.cmd == 'resultado':
+                ev = next((e for e in d['agenda'] if e['id'] == a.evento), None)
+                if not ev:
+                    raise SystemExit('evento não encontrado na agenda: ' + a.evento + ' (ids: ' + ', '.join(e['id'] for e in d['agenda']) + ')')
+                extra = json.loads(a.json)
+                ev['resultado'] = dict(extra, frase=a.frase, em=iso_hora(a.hora or ev['em'][11:16]), fonte=a.fonte or ev.get('fonte'))
+                msg = 'Resultado: ' + ev['titulo']
+            elif a.cmd == 'fato':
+                em = iso_hora(a.hora)
+                fid = 'f' + em[11:16].replace(':', '') + '-' + str(len(d['linhaDoTempo']))
+                d['linhaDoTempo'].append({'id': fid, 'em': em, 'pais': 'BR', 'titulo': a.titulo, 'fonte': a.fonte, 'url': a.url, 'tipo': a.tipo, 'decisivo': True})
+                msg = 'Fato: ' + a.titulo
+            else:
+                d['resumo'] = a.texto.strip()
+                msg = 'Frase do dia'
+        validar(d)
+        completar(d)
+        with open(caminho, 'w', encoding='utf-8') as fh:
+            json.dump(d, fh, ensure_ascii=False, indent=2)
+        git(pasta, 'add', '-A')
+        if git(pasta, 'diff', '--cached', '--quiet', ok=True).returncode == 0:
+            print('nada mudou'); return
+        git(pasta, '-c', 'user.name=Agenda do Câmbio', '-c', 'user.email=271045667+diegocordeirosoares-sketch@users.noreply.github.com', 'commit', '-qm', msg)
+        rr = git(pasta, 'push', 'origin', 'main', ok=True)
+        if rr.returncode == 0:
+            print('publicado:', msg); return
+        erro = (rr.stderr or rr.stdout).strip()
+    raise SystemExit('não consegui gravar no spot-dados: ' + str(erro))
+
+
+if __name__ == '__main__':
+    main()

@@ -7,6 +7,9 @@
 <title>Gerencial do $pot</title>
 <link rel="icon" href="../icone-gerencial.png">
 <link rel="apple-touch-icon" href="../icone-gerencial.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b0b0c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=IBM+Plex+Mono:wght@500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -131,6 +134,7 @@ footer{margin-top:30px;font-size:13px;color:var(--mute)}
   <div class="sec"><h2>Ajustes</h2></div>
   <div class="card">
     <div class="cfg"><div><b>Publicar resultado de dado direto</b><small>O texto de resultado que a rotina mandar vai ao ar sem passar pela caixa de entrada.</small></div><button class="switch" id="auto-dado" aria-pressed="false" aria-label="Publicar resultado de dado direto"></button></div>
+    <div class="cfg" style="margin-top:16px"><div><b>Avisar neste aparelho</b><small id="aviso-estado">Notificação quando chegar texto na caixa, enquanto o gerencial estiver aberto ou em segundo plano. No iPhone, só funciona com o gerencial salvo na tela de início.</small></div><button class="switch" id="avisar" aria-pressed="false" aria-label="Avisar neste aparelho"></button></div>
     <div class="acoes"><button class="leve" id="sair">Trocar a chave deste aparelho</button></div>
   </div>
   <footer>O que vai ao ar aparece na extensão do $pot em cerca de 1 minuto. Conteúdo informativo. Não constitui recomendação de investimento.</footer>
@@ -214,7 +218,37 @@ async function carregarCaixa() {
   const itens = await Promise.all(arqs.map(async f => { const j = await lerJSON('caixa/' + f.name); return Object.assign({ arquivo: f.name, sha: j.sha }, j.dados); }));
   caixa = itens.filter(x => x && x.texto).sort((a, b) => (a.criadoEm < b.criadoEm ? 1 : -1));
   desenharCaixa();
+  avisarNovos();
 }
+// ---------- aviso de texto novo na caixa ----------
+let vistos = null;
+function lerVistos() { try { return JSON.parse(localStorage.getItem('spot-vistos') || 'null'); } catch (e) { return null; } }
+function avisarNovos() {
+  const ids = caixa.map(x => x.arquivo);
+  document.title = (caixa.length ? '(' + caixa.length + ') ' : '') + 'Gerencial do $pot';
+  try { if (navigator.setAppBadge) caixa.length ? navigator.setAppBadge(caixa.length) : navigator.clearAppBadge(); } catch (e) {}
+  if (vistos === null) vistos = lerVistos();
+  const primeira = vistos === null;
+  const novos = primeira ? [] : caixa.filter(x => vistos.indexOf(x.arquivo) < 0);
+  vistos = ids; try { localStorage.setItem('spot-vistos', JSON.stringify(ids)); } catch (e) {}
+  if (!novos.length || !avisoLigado()) return;
+  const titulo = novos.length === 1 ? 'Texto novo para aprovar' : novos.length + ' textos novos para aprovar';
+  const corpo = novos.map(x => x.titulo || tituloDe(x.texto)).join('\n');
+  navigator.serviceWorker && navigator.serviceWorker.ready.then(r => r.showNotification(titulo, { body: corpo, icon: '../icone-gerencial.png', tag: 'caixa', renotify: true }))
+    .catch(() => { try { new Notification(titulo, { body: corpo }); } catch (e) {} });
+}
+function avisoLigado() { try { return localStorage.getItem('spot-avisar') === '1' && window.Notification && Notification.permission === 'granted'; } catch (e) { return false; } }
+function mostrarAviso() { $('#avisar').setAttribute('aria-pressed', String(avisoLigado())); }
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+$('#avisar').onclick = async () => {
+  if (avisoLigado()) { try { localStorage.setItem('spot-avisar', '0'); } catch (e) {} mostrarAviso(); aviso('Avisos desligados neste aparelho.'); return; }
+  if (!window.Notification) { aviso('Este navegador não mostra avisos. No iPhone, salve o gerencial na tela de início e abra por lá.', true); return; }
+  const p = await Notification.requestPermission();
+  if (p !== 'granted') { aviso('O aparelho não liberou os avisos. Libere nas configurações de notificação.', true); return; }
+  try { localStorage.setItem('spot-avisar', '1'); } catch (e) {}
+  mostrarAviso(); aviso('Avisos ligados neste aparelho.');
+};
+mostrarAviso();
 function desenharCaixa() {
   $('#caixa-n').textContent = caixa.length ? caixa.length + (caixa.length === 1 ? ' novo' : ' novos') : '';
   if (!caixa.length) { $('#caixa').innerHTML = '<div class="card"><p class="vazio">Nada esperando. Quando a rotina da Agenda escrever um texto, ele aparece aqui.</p></div>'; return; }
@@ -405,7 +439,7 @@ $('#salvar-chave').onclick = async () => {
 };
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && chave && !ocupado()) tudo(); });
 function ocupado() { return (gravador && gravador.state === 'recording') || document.querySelector('#caixa .editar:not([hidden]), #caixa [data-certeza="1"], #caixa button:disabled') || (document.activeElement && /TEXTAREA|INPUT/.test(document.activeElement.tagName)); }
-setInterval(() => { if (chave && document.visibilityState === 'visible' && !ocupado()) carregarCaixa().catch(() => {}); }, 60000);
+setInterval(() => { if (chave && !ocupado()) carregarCaixa().catch(() => {}); }, 30000);
 entrar();
 }
 </script>

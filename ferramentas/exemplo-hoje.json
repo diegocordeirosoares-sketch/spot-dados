@@ -1,0 +1,405 @@
+{
+  "versao": 1,
+  "edicao": {
+    "data": "2026-12-02",
+    "status": "live",
+    "rotulo": null,
+    "publicadaEm": "2026-12-02T06:00:00-03:00"
+  },
+  "atualizadoEm": "2026-12-02T12:02:00-03:00",
+  "feriado": false,
+  "mercadoFechado": false,
+  "destaqueEvento": null,
+  "cotacao": {
+    "simbolo": "USD/BRL",
+    "nome": "Dólar à vista",
+    "tipo": "à vista",
+    "valor": 5.587,
+    "casas": 3,
+    "fechamentoAnterior": 5.5865,
+    "variacaoPct": null,
+    "observadoEm": "2026-12-02T12:02:00-03:00",
+    "fonte": "Investing",
+    "fonteUrl": null
+  },
+  "resumo": "Caiu com o PIB na abertura, subiu até R$ 5,61 no fim da manhã e voltou ao nível de ontem.",
+  "serie": [
+    {
+      "id": "p1",
+      "em": "2026-12-02T09:13:00-03:00",
+      "valor": 5.5687,
+      "casas": 4,
+      "fonte": "Reuters",
+      "url": "https://www.antena1.com.br/noticias/dolar-tem-leve-baixa-na-abertura-com-exterior-pib-e-leiloes-do-bc-no-radar",
+      "evento": "n2"
+    },
+    {
+      "id": "p2",
+      "em": "2026-12-02T09:15:00-03:00",
+      "valor": 5.568,
+      "casas": 3,
+      "fonte": "BPMoney",
+      "url": "https://bpmoney.com.br/mercado/cambio/dolar-abertura-queda-pib-leiloes-bc-02-12-2026/",
+      "evento": null
+    },
+    {
+      "id": "p3",
+      "em": "2026-12-02T10:45:00-03:00",
+      "valor": 5.596,
+      "casas": 3,
+      "fonte": "Mercado Hoje",
+      "url": "https://mercadohoje.uai.com.br/2026/12/02/dolar-hoje-02-12-2026",
+      "evento": "n6"
+    },
+    {
+      "id": "p4",
+      "em": "2026-12-02T11:38:00-03:00",
+      "valor": 5.61,
+      "casas": 3,
+      "fonte": "InfoMoney",
+      "url": "https://infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-02122026",
+      "evento": "n8"
+    },
+    {
+      "id": "p5",
+      "em": "2026-12-02T12:02:00-03:00",
+      "valor": 5.587,
+      "casas": 3,
+      "fonte": "Investing",
+      "url": null,
+      "evento": "n9"
+    }
+  ],
+  "linhaDoTempo": [
+    {
+      "id": "n1",
+      "em": "2026-12-02T09:00:00-03:00",
+      "pais": "BR",
+      "titulo": "PIB do 3º tri cai 0,4% sobre o 2º, pior que o mercado esperava",
+      "fonte": "IBGE",
+      "url": "https://www.opovo.com.br/noticias/economia/2026/12/02/ibge-pib-do-3-trimestre-de-2026-cai-04-ante-2-trimestre-abaixo-da-mediana-das-projecoes.html",
+      "tipo": "macro",
+      "decisivo": true
+    },
+    {
+      "id": "n2",
+      "em": "2026-12-02T09:13:00-03:00",
+      "pais": "BR",
+      "titulo": "Dólar abre em baixa: R$ 5,5687, queda de 0,32%",
+      "fonte": "Reuters",
+      "url": "https://www.antena1.com.br/noticias/dolar-tem-leve-baixa-na-abertura-com-exterior-pib-e-leiloes-do-bc-no-radar",
+      "tipo": "price",
+      "cotacao": 5.5687,
+      "variacaoPct": -0.32
+    },
+    {
+      "id": "n3",
+      "em": "2026-12-02T09:57:00-03:00",
+      "pais": "BR",
+      "titulo": "Dólar tem leve baixa com exterior, retração do PIB e leilões do BC no radar",
+      "fonte": "Investing",
+      "tipo": "news"
+    },
+    {
+      "id": "n4",
+      "em": "2026-12-02T10:15:00-03:00",
+      "pais": "US",
+      "titulo": "Sai o ADP, emprego privado nos EUA em novembro (projeção de 75 mil vagas)",
+      "fonte": "Agenda",
+      "tipo": "macro"
+    },
+    {
+      "id": "n5",
+      "em": "2026-12-02T10:30:00-03:00",
+      "pais": "BR",
+      "titulo": "BC vende US$ 2 bilhões em dois leilões de linha",
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/pib-brasil-emprego-eua-desemprego-europa-02122026/",
+      "tipo": "central_bank"
+    },
+    {
+      "id": "n6",
+      "em": "2026-12-02T10:45:00-03:00",
+      "pais": "BR",
+      "titulo": "Dólar vira para alta: R$ 5,596, mais 0,18%",
+      "fonte": "Mercado Hoje",
+      "url": "https://mercadohoje.uai.com.br/2026/12/02/dolar-hoje-02-12-2026",
+      "tipo": "price",
+      "cotacao": 5.596,
+      "variacaoPct": 0.18
+    },
+    {
+      "id": "n7",
+      "em": "2026-12-02T11:30:00-03:00",
+      "pais": "BR",
+      "titulo": "BC rola 75 mil contratos de swap cambial",
+      "fonte": "Mercado Hoje",
+      "url": "https://mercadohoje.uai.com.br/2026/12/02/dolar-hoje-02-12-2026",
+      "tipo": "central_bank"
+    },
+    {
+      "id": "n8",
+      "em": "2026-12-02T11:38:00-03:00",
+      "pais": "BR",
+      "titulo": "Dólar sobe 0,42% e chega a R$ 5,610",
+      "fonte": "InfoMoney",
+      "url": "https://infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-02122026",
+      "tipo": "price",
+      "cotacao": 5.61,
+      "variacaoPct": 0.42
+    },
+    {
+      "id": "n9",
+      "em": "2026-12-02T12:02:00-03:00",
+      "pais": "BR",
+      "titulo": "Dólar devolve a alta e marca R$ 5,587",
+      "fonte": "Investing",
+      "tipo": "price",
+      "cotacao": 5.587,
+      "variacaoPct": 0.01
+    }
+  ],
+  "agenda": [
+    {
+      "id": "a1",
+      "em": "2026-12-02T14:30:00-03:00",
+      "pais": "BR",
+      "tipo": "outro",
+      "titulo": "Fluxo cambial semanal do BC",
+      "descricao": "Mostra se entrou ou saiu dólar do país. Saída forte pode pressionar a cotação para cima.",
+      "fonte": "Agenda da Mesa"
+    },
+    {
+      "id": "a2",
+      "em": "2026-12-04T10:30:00-03:00",
+      "pais": "US",
+      "tipo": "payroll",
+      "titulo": "Payroll, emprego nos EUA",
+      "descricao": "O dado mais forte da semana lá fora. Emprego forte tende a fortalecer o dólar no mundo, e isso costuma chegar ao real.",
+      "fonte": "Agenda da Mesa",
+      "resultado": null
+    }
+  ],
+  "leitura": {
+    "texto": "O PIB veio negativo, com queda de 0,4% no trimestre, pior do que a mediana do mercado, que esperava queda de 0,2%. Economia mais fraca pode puxar o corte de juros para mais cedo, e juro menor deixa o real menos atraente para o capital de fora. Isso pode pesar contra o real nas próximas semanas. No curto prazo, quem segura a cotação é o Banco Central, que vendeu US$ 2 bilhões em leilão de linha às 10h30. O dólar já mostrou que pode andar quase 1% dentro da mesma manhã, então para quem precisa fechar câmbio hoje vale trabalhar com ordem limitada em vez de ordem a mercado. Para quem importa, voltar ao nível de ontem depois do pico das 11h38 pode ser uma janela para conversar com a mesa sobre travar parte do câmbio.",
+    "audioUrl": null
+  },
+  "fechamento": {
+    "data": "2026-12-01",
+    "itens": [
+      {
+        "id": "usd",
+        "nome": "Dólar à vista",
+        "pais": "USBR",
+        "detalhe": "Fechamento · 01/12",
+        "valor": 5.5865,
+        "casas": 4,
+        "prefixo": "R$ ",
+        "variacaoPct": 0.29,
+        "minima": 5.539,
+        "maxima": 5.591,
+        "fonte": "DGABC",
+        "hora": "18h41"
+      },
+      {
+        "id": "ptax",
+        "nome": "PTAX dólar",
+        "pais": "BR",
+        "detalhe": "Venda · 01/12",
+        "valor": 5.5686,
+        "casas": 4,
+        "prefixo": "R$ ",
+        "variacaoPct": null,
+        "fonte": "Banco Central"
+      },
+      {
+        "id": "ptaxeur",
+        "nome": "PTAX euro",
+        "pais": "EU",
+        "detalhe": "Venda · 01/12",
+        "valor": null,
+        "casas": 4,
+        "prefixo": "R$ ",
+        "variacaoPct": null,
+        "fonte": "Banco Central",
+        "falta": "Não encontrada. O site do Banco Central e os agregadores não abriram."
+      },
+      {
+        "id": "fut",
+        "nome": "Dólar futuro jan",
+        "pais": "BR",
+        "detalhe": "B3 · 01/12",
+        "valor": 5.625,
+        "casas": 4,
+        "prefixo": "R$ ",
+        "variacaoPct": 0.31,
+        "fonte": "DGABC"
+      },
+      {
+        "id": "ibov",
+        "nome": "Ibovespa",
+        "pais": "BR",
+        "detalhe": "Pontos · 01/12",
+        "valor": 174631,
+        "casas": 0,
+        "prefixo": "",
+        "variacaoPct": -2.08,
+        "fonte": "DGABC"
+      }
+    ]
+  },
+  "termometros": {
+    "hora": "8h21",
+    "fonte": "Forbes",
+    "destaque": null,
+    "itens": [
+      {
+        "id": "ewz",
+        "grupo": "agenda",
+        "nome": "EWZ",
+        "pais": "BR",
+        "detalhe": "Brasil em Nova York · pré-mercado",
+        "valor": null,
+        "variacaoPct": null,
+        "falta": "Nenhuma fonte aberta trouxe o número desta manhã."
+      },
+      {
+        "id": "eem",
+        "grupo": "agenda",
+        "nome": "EEM",
+        "pais": "MUNDO",
+        "detalhe": "Emergentes em Nova York · pré-mercado",
+        "valor": null,
+        "variacaoPct": null,
+        "falta": "Nenhuma fonte aberta trouxe o número desta manhã."
+      },
+      {
+        "id": "dxy",
+        "grupo": "agenda",
+        "nome": "DXY",
+        "pais": "US",
+        "detalhe": "Dólar contra moedas fortes",
+        "valor": null,
+        "variacaoPct": null,
+        "falta": "Nenhuma fonte aberta trouxe o número desta manhã."
+      },
+      {
+        "id": "spf",
+        "grupo": "fora",
+        "nome": "S&P 500 futuro",
+        "pais": "US",
+        "detalhe": "Pré-mercado",
+        "valor": null,
+        "variacaoPct": -0.3
+      },
+      {
+        "id": "nqf",
+        "grupo": "fora",
+        "nome": "Nasdaq futuro",
+        "pais": "US",
+        "detalhe": "Pré-mercado",
+        "valor": null,
+        "variacaoPct": -0.8
+      },
+      {
+        "id": "stoxx",
+        "grupo": "fora",
+        "nome": "Stoxx 600",
+        "pais": "EU",
+        "detalhe": "Europa, manhã",
+        "valor": null,
+        "variacaoPct": 0.36
+      },
+      {
+        "id": "dax",
+        "grupo": "fora",
+        "nome": "DAX",
+        "pais": "DE",
+        "detalhe": "Alemanha, manhã",
+        "valor": null,
+        "variacaoPct": 0.8
+      },
+      {
+        "id": "ust10",
+        "grupo": "fora",
+        "nome": "Treasury 10 anos",
+        "pais": "US",
+        "detalhe": "Taxa, ontem",
+        "valor": 5.06,
+        "casas": 2,
+        "sufixo": "%",
+        "aproximado": true,
+        "variacaoPct": null
+      },
+      {
+        "id": "brent",
+        "grupo": "fora",
+        "nome": "Brent",
+        "pais": "OIL",
+        "detalhe": "Petróleo, ontem (alta de quase 5%)",
+        "valor": 95,
+        "casas": 0,
+        "prefixo": "US$ ",
+        "aproximado": true,
+        "variacaoPct": null
+      }
+    ]
+  },
+  "fontes": [
+    {
+      "nome": "Reuters",
+      "sobre": "Abertura do dólar",
+      "hora": "9h13",
+      "url": "https://www.antena1.com.br/noticias/dolar-tem-leve-baixa-na-abertura-com-exterior-pib-e-leiloes-do-bc-no-radar"
+    },
+    {
+      "nome": "BPMoney",
+      "sobre": "Dólar logo após a abertura",
+      "hora": "9h15",
+      "url": "https://bpmoney.com.br/mercado/cambio/dolar-abertura-queda-pib-leiloes-bc-02-12-2026/"
+    },
+    {
+      "nome": "Mercado Hoje",
+      "sobre": "Virada para alta e swap",
+      "hora": "10h45",
+      "url": "https://mercadohoje.uai.com.br/2026/12/02/dolar-hoje-02-12-2026"
+    },
+    {
+      "nome": "InfoMoney",
+      "sobre": "Máxima da manhã e leilões de linha",
+      "hora": "11h38",
+      "url": "https://infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-02122026"
+    },
+    {
+      "nome": "Investing",
+      "sobre": "Cotação de referência",
+      "hora": "12h02",
+      "url": null
+    },
+    {
+      "nome": "DGABC",
+      "sobre": "Fechamento de 01/12",
+      "hora": "01/12, 18h41",
+      "url": "https://www.dgabc.com.br/Noticia/4371853/fechamento-do-mercado-financeiro"
+    },
+    {
+      "nome": "Forbes",
+      "sobre": "Pré-mercado e Europa",
+      "hora": "8h21",
+      "url": "https://forbes.com.br/forbes-money/2026/12/pre-mercado-sessao-comeca-com-emprego-e-juros-nos-eua-no-radar/"
+    },
+    {
+      "nome": "IBGE via O Povo",
+      "sobre": "PIB do 3º trimestre",
+      "hora": "9h00",
+      "url": "https://www.opovo.com.br/noticias/economia/2026/12/02/ibge-pib-do-3-trimestre-de-2026-cai-04-ante-2-trimestre-abaixo-da-mediana-das-projecoes.html"
+    }
+  ],
+  "observacoes": [
+    "Foto de 02/12 usada como demonstração. Os números não se atualizam sozinhos enquanto a extensão não tiver o endereço do arquivo do dia.",
+    "Termômetros da Agenda do Câmbio (EWZ, EEM e DXY) não foram encontrados nesta manhã. Por isso não aparecem na versão pública.",
+    "Ptax do euro de 01/12 não encontrada. O site do Banco Central e os agregadores não abriram daqui da nuvem.",
+    "Mínima e máxima do dia vêm das cotações registradas com horário. Entre elas o dólar pode ter ido mais longe.",
+    "Treasury e Brent são valores aproximados da véspera, como a Forbes publicou."
+  ]
+}
