@@ -1,0 +1,51 @@
+// $pot no celular: o mesmo painel da extensão, lendo o dia direto do spot-dados (hoje.json e diego.json)
+// e a cotação ao vivo da AwesomeAPI. Confere a cada minuto e quando o app volta para a tela.
+(function () {
+  'use strict';
+  var BASE = '../', URL_VIVA = 'https://economia.awesomeapi.com.br/json/last/USD-BRL';
+  var ultimo = { d: null, dg: null };
+  function pegar(nome) {
+    return fetch(BASE + nome + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  }
+  function valido(d) { return d && d.versao === 1 && d.edicao && /^\d{4}-\d{2}-\d{2}$/.test(d.edicao.data) && Array.isArray(d.serie) && Array.isArray(d.linhaDoTempo); }
+  function ler(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+  function guardar(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  // cotação ao vivo, com os pontos do dia guardados no próprio aparelho para o gráfico
+  function viva() {
+    return fetch(URL_VIVA, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      var q = j && j.USDBRL; if (!q || !q.bid) return null;
+      var em = q.create_date.replace(' ', 'T') + '-03:00', data = q.create_date.slice(0, 10);
+      var ant = ler('spot-viva'), pontos = ant && ant.data === data ? ant.pontos || [] : [];
+      if (!pontos.length || pontos[pontos.length - 1].em !== em) pontos.push({ em: em, valor: +q.bid });
+      if (pontos.length > 600) pontos = pontos.slice(-600);
+      var v = { data: data, valor: +q.bid, variacaoPct: +q.pctChange, minima: +q.low, maxima: +q.high, observadoEm: em, fonte: 'AwesomeAPI', pontos: pontos };
+      guardar('spot-viva', v);
+      return v;
+    }).catch(function () { return null; });
+  }
+  function buscar() {
+    return Promise.all([pegar('hoje.json'), pegar('diego.json'), viva()]).then(function (r) {
+      var d = valido(r[0]) ? r[0] : ultimo.d, dg = r[1] || ultimo.dg;
+      if (d) { ultimo.d = d; guardar('spot-hoje', d); }
+      if (dg) { ultimo.dg = dg; guardar('spot-diego', dg); }
+      return { d: d, dg: dg, viva: r[2] };
+    });
+  }
+  // primeira tela: o que já estava guardado no aparelho aparece na hora, sem esperar a rede
+  ultimo.d = ler('spot-hoje'); ultimo.dg = ler('spot-diego');
+  function comecar(x) {
+    if (x.d) window.SPOT_DADOS_EMBUTIDOS = x.d;
+    window.__diego = x.dg || null;
+    var s = document.createElement('script'); s.src = 'painel.js';
+    s.onload = function () { if (x.d) SpotDados.injetar(x.d, x.dg || null, x.viva); };
+    document.body.appendChild(s);
+  }
+  var pronto = false;
+  buscar().then(function (x) { pronto = true; comecar(x); });
+  function atualizar() {
+    if (!pronto || document.visibilityState === 'hidden') return;
+    buscar().then(function (x) { if (x.d) SpotDados.injetar(x.d, x.dg || null, x.viva); });
+  }
+  setInterval(atualizar, 60000);
+  document.addEventListener('visibilitychange', atualizar);
+})();

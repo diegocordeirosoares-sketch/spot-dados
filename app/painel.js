@@ -1,0 +1,673 @@
+// Painel do $pot: quatro abas (Agora, O que mexeu, Vem aí, Consulta).
+// Só desenha. Os números chegam pela camada de dados (SpotDados) e a tela se refaz sozinha quando mudam.
+(function () {
+  'use strict';
+  var L = SpotLogica, F = L.fmt;
+  var params = new URLSearchParams(location.search);
+  var EM_JANELA = params.get('modo') === 'janela';
+  var VERSAO_DIEGO = params.get('versao') === 'diego' || window.SPOT_VERSAO_DIEGO === true;
+  var temChrome = typeof chrome !== 'undefined' && chrome.storage && chrome.storage.sync;
+  var MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  var MESES_LONGO = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  var PAIS = { BR: 'Brasil', US: 'Estados Unidos', EU: 'Zona do euro', DE: 'Alemanha', CN: 'China' };
+
+  var estado = { dados: null, sel: null, selEvento: null, selFato: null, aba: 'agora', novos: {}, viuMexeu: false };
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  if (EM_JANELA) document.body.classList.add('em-janela');
+
+  // ---------- ícones (SVG lineares, traço 1.9) ----------
+  function ic(d, t) { return '<svg viewBox="0 0 24 24" width="' + (t || 16) + '" height="' + (t || 16) + '" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
+  var I = {
+    relogio: ic('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', 14),
+    sobe: ic('<path d="M7 17 17 7M8 7h9v9"/>', 13),
+    desce: ic('<path d="M7 7l10 10M17 8v9H8"/>', 13),
+    igual: ic('<path d="M5 12h14"/>', 13),
+    doc: ic('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>', 16),
+    externo: ic('<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>', 13),
+    grafico: ic('<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>', 13),
+    info: ic('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>', 14),
+    fone: ic('<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/>', 13)
+  };
+  var PLAY = '<svg class="i-play" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M6.5 4.2 15.8 10l-9.3 5.8Z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><rect x="5" y="4" width="3.4" height="12" rx="1" fill="currentColor"/><rect x="11.6" y="4" width="3.4" height="12" rx="1" fill="currentColor"/></svg>';
+  var ILU_MIC = '<svg class="ilu" viewBox="0 0 90 120" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="27" y="8" width="36" height="62" rx="18"/><path d="M33 22h24M33 32h24M33 42h24M33 52h24" stroke-width="1.4"/><path d="M17 50c0 17 12 30 28 30s28-13 28-30M45 80v24M30 108h30"/></svg>';
+  var ILU_NOTA = '<svg class="ilu" viewBox="0 0 90 120" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="22" width="80" height="48" rx="5" transform="rotate(-12 48 46)"/><circle cx="48" cy="46" r="11" transform="rotate(-12 48 46)"/><path d="M52 40c-2-3-8-3-8 1 0 4 9 3 9 7 0 4-7 4-9 1M48 34v24" stroke-width="1.6"/><rect x="14" y="58" width="80" height="48" rx="5" transform="rotate(-12 54 82)" stroke-width="1.4"/></svg>';
+
+  // ---------- bandeiras em SVG (3:2) ----------
+  function bandeira(cod, w) {
+    w = w || 22; var h = Math.round(w * 2 / 3);
+    var a = '<svg class="flag" viewBox="0 0 30 20" width="' + w + '" height="' + h + '" aria-hidden="true"><clipPath id="cf' + cod + w + '"><rect width="30" height="20" rx="2.5"/></clipPath><g clip-path="url(#cf' + cod + w + ')">';
+    var z = '</g></svg>';
+    if (cod === 'US') {
+      var s = '<rect width="30" height="20" fill="#fff"/>';
+      for (var i = 0; i < 13; i += 2) s += '<rect y="' + (i * 20 / 13) + '" width="30" height="' + (20 / 13) + '" fill="#B22234"/>';
+      s += '<rect width="13" height="' + (7 * 20 / 13) + '" fill="#3C3B6E"/>';
+      for (var r = 0; r < 4; r++) for (var c = 0; c < 5; c++) s += '<circle cx="' + (1.5 + c * 2.5 + (r % 2) * 1.2) + '" cy="' + (1.4 + r * 2.4) + '" r=".45" fill="#fff"/>';
+      return a + s + z;
+    }
+    if (cod === 'BR') return a + '<rect width="30" height="20" fill="#009C3B"/><path d="M15 2.6 27 10 15 17.4 3 10Z" fill="#FFDF00"/><circle cx="15" cy="10" r="4.6" fill="#002776"/><path d="M10.6 9.1q4.6-1.2 8.8 2" fill="none" stroke="#fff" stroke-width=".9"/>' + z;
+    if (cod === 'EU') {
+      var e = '<rect width="30" height="20" fill="#003399"/>';
+      for (var k = 0; k < 12; k++) { var ang = k * Math.PI / 6; e += '<circle cx="' + (15 + Math.cos(ang) * 6) + '" cy="' + (10 + Math.sin(ang) * 6) + '" r=".85" fill="#FFCC00"/>'; }
+      return a + e + z;
+    }
+    if (cod === 'DE') return a + '<rect width="30" height="7" fill="#000"/><rect y="6.67" width="30" height="6.67" fill="#DD0000"/><rect y="13.33" width="30" height="6.67" fill="#FFCE00"/>' + z;
+    if (cod === 'MUNDO') return '<svg class="flag" viewBox="0 0 30 20" width="' + w + '" height="' + h + '" aria-hidden="true"><rect width="30" height="20" rx="2.5" fill="#262A2E"/><g fill="none" stroke="#A0A6AC" stroke-width="1.1"><circle cx="15" cy="10" r="6.5"/><ellipse cx="15" cy="10" rx="2.8" ry="6.5"/><path d="M8.5 10h13M9.6 6.6h10.8M9.6 13.4h10.8"/></g></svg>';
+    if (cod === 'OIL') return '<svg class="flag" viewBox="0 0 30 20" width="' + w + '" height="' + h + '" aria-hidden="true"><rect width="30" height="20" rx="2.5" fill="#262A2E"/><path d="M15 3.5c3 4 5 6.5 5 9a5 5 0 0 1-10 0c0-2.5 2-5 5-9Z" fill="none" stroke="#A0A6AC" stroke-width="1.3"/></svg>';
+    return '<svg class="flag" viewBox="0 0 30 20" width="' + w + '" height="' + h + '" aria-hidden="true"><rect width="30" height="20" rx="2.5" fill="#262A2E"/></svg>';
+  }
+  function parBandeiras(w) {
+    return '<span class="bandeiras">' + bandeira('US', w || 26).replace('class="flag"', 'class="flag b1"') + bandeira('BR', w ? Math.round(w * .77) : 20).replace('class="flag"', 'class="flag b2"') + '</span>';
+  }
+  function iconePais(cod) { return cod === 'USBR' ? parBandeiras(22) : bandeira(cod, 26); }
+
+  // ---------- utilidades ----------
+  // cotação com a precisão que a fonte deu (3 ou 4 casas), sem arredondar o dado
+  function cv(v) { var c = (String(v).split('.')[1] || '').length; return F.num(v, Math.min(4, Math.max(3, c))); }
+  function sinal(v) { return v == null ? 'eq' : v > 0.0049 ? 'up' : v < -0.0049 ? 'dn' : 'eq'; }
+  function chipVar(v) {
+    var s = sinal(v);
+    return '<span class="chip ' + s + '">' + (s === 'up' ? I.sobe : s === 'dn' ? I.desce : I.igual) + F.pct(v, true) + '</span>';
+  }
+  function horaDe(iso) { return F.hora(iso); }
+  function horaNum(iso) { var p = F.partesBR(iso); return +p.hour + +p.minute / 60; }
+  function dataCurta(isoData) { var p = isoData.split('-'); return p[2] + ' ' + MESES[+p[1] - 1]; }
+  function agoraRef(d) {
+    // Numa foto histórica, o "agora" é o horário da foto. Assim nada passado aparece com contagem positiva.
+    return d.edicao.status === 'historical' ? new Date(d.atualizadoEm) : new Date();
+  }
+  function cabecalho(d) {
+    var data = d._dataHoje || d.edicao.data;
+    var p = data.split('-');
+    var dt = new Date(data + 'T12:00:00-03:00');
+    var dia = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', timeZone: 'America/Sao_Paulo' }).format(dt);
+    $('#data-curta').textContent = p[2] + ' ' + MESES[+p[1] - 1] + ' ' + p[0];
+    $('#data-dia').textContent = dia.charAt(0).toUpperCase() + dia.slice(1);
+    return { dia: dia, p: p };
+  }
+  function blocoAviso(d) {
+    var av = SpotDados.aviso(d);
+    if (!av) return '';
+    var erro = d._fonte && d._fonte.ok === false;
+    return '<p class="aviso' + (erro ? ' erro' : '') + '">' + I.info + '<span>' + esc(av) + '</span></p>';
+  }
+  var RODAPE = '<p class="rodape">Conteúdo informativo. Não constitui recomendação de investimento.</p>';
+
+  // ---------- Agora ----------
+  function renderAgora(d) {
+    var c = d.cotacao, v = L.variacao(c);
+    var preco = c && c.valor != null
+      ? '<div class="preco"><span class="rs">R$</span>' + F.num(c.valor, c.casas || 3) + '</div>'
+      : '<div class="preco indisp">Dado indisponível</div>';
+    var varLinha = c && c.valor != null
+      ? '<div class="var-linha">' + (v != null ? chipVar(v) + '<span>sobre ontem</span><span>·</span>' : '') + '<span>' + horaDe(c.observadoEm) + ' · ' + esc(c.fonte) + '</span></div>'
+      : '<div class="var-linha"><span>Última leitura indisponível</span></div>';
+    var s = d.serie || [], ext = L.extremos({ serie: s, cotacao: {} }), ab = s[0];
+    var mesma = !d._edicaoAntiga;
+    // Ao vivo, mínima e máxima do dia vêm da própria fonte (mais completas que os pontos registrados).
+    var vMin = d._viva && c.minima != null ? c.minima : (ext ? ext.min : null), vMax = d._viva && c.maxima != null ? c.maxima : (ext ? ext.max : null);
+    var html = blocoAviso(d) +
+      '<div class="agora-grid"><div>' +
+      '<div class="par">' + parBandeiras() + '<div><b>' + esc(c.nome || 'Dólar à vista') + '</b><small>USD / BRL</small></div></div>' +
+      preco + varLinha +
+      '<p class="resumo" id="news"' + (newsHTML(d) ? '' : ' hidden') + '>' + newsHTML(d) + '</p>' + (newsHTML(d) ? '' : '<div style="height:16px"></div>') +
+      blocoDiego(d) +
+      '</div><div>' +
+      '<div class="card grafico"><div class="g-h"><h3>Dólar no dia' + (mesma || d._dataHoje ? '' : ' · ' + dataCurta(d.edicao.data)) + '</h3><div class="leg"><span><i></i>À vista</span><span><i class="ontem"></i>Ontem</span></div></div>' +
+      '<div class="fig" id="fig"><svg role="group" aria-label="Gráfico do dólar à vista no dia. Use as setas para ir de um ponto a outro."></svg></div>' +
+      '<div class="cap" id="cap"></div>' +
+      '<div class="stats">' +
+        '<div><span>' + (ab ? horaDe(ab.em) : 'Abertura') + '</span><b>' + (ab ? F.num(ab.valor, ab.casas || 3) : '—') + '</b></div>' +
+        '<div><span>Mínima</span><b>' + (vMin != null ? F.num(vMin, 4) : '—') + '</b></div>' +
+        '<div><span>Máxima</span><b>' + (vMax != null ? F.num(vMax, 4) : '—') + '</b></div>' +
+        '<div><span>Ontem</span><b>' + (c.fechamentoAnterior ? F.num(c.fechamentoAnterior, 4) : '—') + '</b></div>' +
+      '</div></div>' +
+
+      '<div class="atalhos">' +
+        '<button class="atalho" type="button" data-foto="microfone" data-ir="vem" data-ancora="leitura">' + ILU_MIC + '<svg class="onda" viewBox="0 0 64 22" fill="#4C8DFF" aria-hidden="true"><rect x="0" y="9.5" width="1.6" height="3.0" rx=".8"/><rect x="4" y="8.5" width="1.6" height="5.0" rx=".8"/><rect x="8" y="7.0" width="1.6" height="8.0" rx=".8"/><rect x="12" y="8.0" width="1.6" height="6.0" rx=".8"/><rect x="16" y="5.0" width="1.6" height="12.0" rx=".8"/><rect x="20" y="2.5" width="1.6" height="17.0" rx=".8"/><rect x="24" y="6.0" width="1.6" height="10.0" rx=".8"/><rect x="28" y="1.0" width="1.6" height="20.0" rx=".8"/><rect x="32" y="4.0" width="1.6" height="14.0" rx=".8"/><rect x="36" y="7.0" width="1.6" height="8.0" rx=".8"/><rect x="40" y="5.5" width="1.6" height="11.0" rx=".8"/><rect x="44" y="8.0" width="1.6" height="6.0" rx=".8"/><rect x="48" y="9.0" width="1.6" height="4.0" rx=".8"/><rect x="52" y="7.5" width="1.6" height="7.0" rx=".8"/><rect x="56" y="9.5" width="1.6" height="3.0" rx=".8"/><rect x="60" y="10.0" width="1.6" height="2.0" rx=".8"/></svg><span class="ic">' + PLAY.split('</svg>')[0] + '</svg></span><span><b>Leitura do Diego</b><small>' + (d.leitura && d.leitura.audioUrl ? 'Áudio da Mesa' : 'Texto da Mesa') + '</small></span></button>' +
+        '<button class="atalho" type="button" data-foto="nota" data-ir="consulta">' + ILU_NOTA + '<span class="ic leve">' + I.doc + '</span><span><b>Dados para consulta</b><small>Fechamento e termômetros</small></span></button>' +
+      '</div>' + RODAPE + '</div></div>';
+    $('#p-agora').innerHTML = html;
+    ligarPlayer($('#p-agora .player'));
+    fotosAtalhos();
+    desenharGrafico();
+  }
+
+  // ---------- Do Diego (gerencial): áudio e textos do dia ----------
+  // Texto no formato do WhatsApp: *negrito*, _itálico_, quebras de linha. Sempre escapado antes.
+  function zap(t) {
+    return esc(t).replace(/^```|```$/gm, '').replace(/\*([^*\n]+)\*/g, '<b>$1</b>')
+      .replace(/(^|[\s(])_([^_\n]+)_(?=[\s.,;:)!?]|$)/gm, '$1<i>$2</i>').replace(/\n/g, '<br>');
+  }
+  function textoPlano(t) { return String(t || '').replace(/```/g, '').replace(/[*_]/g, '').replace(/\s+/g, ' ').trim(); }
+  function playerHTML(url, titulo, dur, extra) {
+    return '<div class="player' + (extra ? ' ' + extra : '') + '">' + ILU_MIC +
+      '<button class="play" type="button" aria-label="Tocar o áudio"' + (url ? '' : ' disabled') + '>' + PLAY + '</button>' +
+      '<div class="who"><b>' + esc(titulo) + '</b><small>' + I.fone + '<span data-tempo>' + (url ? (dur ? 'Áudio da Mesa · ' + mmss(dur) : 'Carregando…') : 'Ainda não gravado nesta edição') + '</span></small>' +
+      (url ? '<div class="barra"><i data-progresso></i></div>' : '') + '</div>' +
+      (url ? '<audio preload="metadata" src="' + esc(url) + '"></audio>' : '') + '</div>';
+  }
+  function blocoDiego(d) {
+    var dg = d.diego;
+    if (!dg || (!dg.audio && !(dg.textos || []).length)) return '';
+    var txs = (dg.textos || []).slice().sort(function (a, b) { return new Date(b.publicadoEm || b.criadoEm) - new Date(a.publicadoEm || a.criadoEm); });
+    var ult = txs[0];
+    var quando = [dg.audio && dg.audio.em, ult && (ult.publicadoEm || ult.criadoEm)].filter(Boolean).sort().pop();
+    var nn = qtosNovos();
+    var html = '<div class="card diego-card"><div class="dg-h"><span class="dg-tag">Do Diego</span>' +
+      (nn ? '<span class="dg-novos">' + nn + (nn === 1 ? ' novidade' : ' novidades') + '</span>' : '') +
+      '<span class="dg-hora">' + (quando ? 'Atualizado às ' + horaDe(quando) : '') + '</span></div>';
+    if (dg.audio) html += playerHTML(dg.audio.url, dg.audio.titulo || 'Áudio do Diego', dg.audio.duracaoSeg, 'compacto');
+    if (ult) {
+      html += '<button class="dg-txt" type="button" data-ir="mexeu" data-sel-ev="dg-' + esc(ult.id) + '"><b>' + esc(ult.titulo) + '</b>' +
+        '<span>' + esc(ult.resumo || textoPlano(ult.texto)) + '</span>' +
+        '<small>' + (nn > 1 ? 'Ver as ' + nn + ' novidades' : txs.length > 1 ? 'Ver os ' + txs.length + ' textos de hoje' : 'Ler o texto inteiro') + '</small></button>';
+    }
+    return html + '</div>';
+  }
+
+  // Fotos dos cartões: entram sozinhas quando existirem imagens/atalho-microfone.jpg e imagens/atalho-nota.jpg.
+  // Sem a foto, fica o desenho simples.
+  var FOTOS = (typeof window !== 'undefined' && window.SPOT_FOTOS) || { microfone: 'imagens/atalho-microfone.jpg', nota: 'imagens/atalho-nota.jpg' };
+  function fotosAtalhos() {
+    document.querySelectorAll('.atalho[data-foto]').forEach(function (b) {
+      var url = FOTOS[b.dataset.foto]; if (!url) return;
+      var img = new Image();
+      img.onload = function () { b.style.setProperty('--foto', 'url("' + url + '")'); b.classList.add('com-foto'); };
+      img.src = url;
+    });
+  }
+
+  (function () {
+    var r = document.getElementById('rolagem'), pop = document.querySelector('.popup'), t;
+    if (!r || !pop) return;
+    r.addEventListener('scroll', function () { pop.classList.add('rolando'); clearTimeout(t); t = setTimeout(function () { pop.classList.remove('rolando'); }, 900); }, { passive: true });
+  })();
+
+  // ---------- gráfico ----------
+  // ---------- Fatos do dia: cada dado da agenda, comunicado do BC ou texto de dado do Diego vira um ponto no gráfico ----------
+  // O News, acima do gráfico, conta o fato do ponto escolhido (por padrão, o mais recente).
+  var TIPOS_FATO = { macro: 1, central_bank: 1, policy: 1, leilao: 1 };
+  function fatosDoDia(d) {
+    var dataRef = d._dataHoje || d.edicao.data, agora = agoraRef(d).getTime();
+    var hoje = function (iso) { return iso && F.dataISO(iso) === dataRef && new Date(iso).getTime() <= agora + 60000; };
+    var fatos = [];
+    (d.agenda || []).forEach(function (e) {
+      if (!hoje(e.em)) return;
+      var fr = e.resultado ? L.fraseEvento(e) : null;
+      fatos.push({ agenda: true, id: e.id, em: (e.resultado && e.resultado.em) || e.em, titulo: e.nomeCurto || e.titulo, frase: fr ? L.textoMensagem(fr) : null, fonte: (e.resultado && e.resultado.fonte) || e.fonte || null });
+    });
+    (d.linhaDoTempo || []).forEach(function (e) {
+      if (e.tipo === 'diego' || !(TIPOS_FATO[e.tipo] || e.decisivo) || !hoje(e.em)) return;
+      // o mesmo evento pode vir na agenda e na linha do tempo: fica o da agenda
+      if (fatos.some(function (f) { return f.agenda && Math.abs(new Date(f.em) - new Date(e.em)) < 20 * 60000 && parecidos(f.titulo, e.titulo); })) return;
+      fatos.push({ id: e.id, em: e.em, titulo: e.titulo, frase: null, fonte: e.fonte || null });
+    });
+    var dg = d.diego && d.diego.textos || [];
+    dg.forEach(function (t) {
+      if (!/^(dado|leilao)$/.test(t.tipo)) return;
+      var em = t.publicadoEm || t.criadoEm; if (!hoje(em)) return;
+      var frase = t.resumo || resumoDoTexto(t.texto);
+      // texto do Diego logo depois de um fato da agenda: vira a frase daquele fato
+      var par = fatos.filter(function (f) { var dt = (new Date(em) - new Date(f.em)) / 60000; return dt >= -40 && dt <= 90; })[0];
+      if (par) { par.frase = frase; par.fonte = 'Mesa de Câmbio'; par.textoId = 'dg-' + t.id; return; }
+      fatos.push({ id: 'dg-' + t.id, em: em, titulo: t.titulo, frase: frase, fonte: 'Mesa de Câmbio', textoId: 'dg-' + t.id });
+    });
+    return fatos.sort(function (a, b) { return new Date(a.em) - new Date(b.em); });
+  }
+  // dois títulos falam do mesmo assunto? (alguma palavra de 5 letras ou mais em comum)
+  function parecidos(a, b) {
+    var pal = function (t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').match(/[a-z]{5,}/g) || []; };
+    var pa = pal(a), pb = pal(b);
+    return pa.some(function (w) { return pb.indexOf(w) >= 0; });
+  }
+  function resumoDoTexto(t) {
+    var linhas = String(t || '').split('\n').map(function (l) { return l.replace(/[*_`]/g, '').trim(); }).filter(Boolean);
+    var x = (linhas[1] || linhas[0] || '').replace(/^[•\-]\s*/, '');
+    return x.length > 120 ? x.slice(0, 118) + '…' : x;
+  }
+  function fatoSel(d) {
+    var fs = fatosDoDia(d);
+    return fs.filter(function (f) { return f.id === estado.selFato; })[0] || fs[fs.length - 1] || null;
+  }
+  function fatoDe(id) { return estado.dados ? fatosDoDia(estado.dados).filter(function (f) { return f.id === id; })[0] : null; }
+  function newsHTML(d) {
+    var f = fatoSel(d);
+    if (f) return '<span class="news">News</span><b class="nh">' + horaDe(f.em) + '</b> ' + esc(f.titulo) + (f.frase ? ': ' + esc(f.frase.replace(/\.$/, '')) + '.' : '.');
+    if (d.resumo && !d._edicaoAntiga) return '<span class="news">News</span>' + esc(d.resumo);
+    return '';
+  }
+  // valor do dólar num horário, pela linha do dia (interpolado entre dois pontos)
+  function valorEm(s, iso) {
+    if (!s.length) return null;
+    var t = new Date(iso).getTime();
+    for (var i = 0; i < s.length; i++) {
+      var ti = new Date(s[i].em).getTime();
+      if (ti >= t) {
+        if (!i) return s[0].valor;
+        var t0 = new Date(s[i - 1].em).getTime();
+        return s[i - 1].valor + (s[i].valor - s[i - 1].valor) * ((t - t0) / Math.max(1, ti - t0));
+      }
+    }
+    return s[s.length - 1].valor;
+  }
+
+  function desenharGrafico() {
+    var d = estado.dados, fig = $('#fig');
+    if (!fig) return;
+    var svg = fig.querySelector('svg'), s = d.serie || [], c = d.cotacao;
+    var W = fig.clientWidth || 360, H = fig.clientHeight || 170;
+    var pl = 36, pr = 14, pt = 22, pb = 22;
+    if (!s.length) {
+      svg.innerHTML = '<text x="' + W / 2 + '" y="' + H / 2 + '" text-anchor="middle">Sem cotações registradas hoje</text>';
+      $('#cap').innerHTML = '';
+      return;
+    }
+    var h0 = 9, hs = s.map(function (p) { return horaNum(p.em); });
+    // o eixo vai até o último fato do dia, mesmo que a última cotação seja anterior
+    var fUlt = fatosDoDia(d).map(function (f) { return horaNum(f.em); }).concat(hs[hs.length - 1]);
+    var h1 = Math.min(18, Math.max(13, Math.ceil(Math.max.apply(null, fUlt) + 0.2)));
+    h0 = Math.min(h0, Math.floor(hs[0]));
+    var vals = s.map(function (p) { return p.valor; }); if (c.fechamentoAnterior) vals.push(c.fechamentoAnterior);
+    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), rg = Math.max(hi - lo, 0.02);
+    lo -= rg * 0.25; hi += rg * 0.3;
+    var X = function (h) { return pl + (h - h0) / (h1 - h0) * (W - pl - pr); };
+    var Y = function (v) { return pt + (hi - v) / (hi - lo) * (H - pt - pb); };
+    var g = '<defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#83B8F2" stop-opacity=".14"/><stop offset="1" stop-color="#83B8F2" stop-opacity="0"/></linearGradient></defs>';
+    // grade horizontal com rótulos "bonitos"
+    var passo = [0.005, 0.01, 0.02, 0.05, 0.1].filter(function (p) { return (hi - lo) / p <= 4; })[0] || 0.1;
+    for (var t = Math.ceil(lo / passo) * passo; t <= hi; t += passo) {
+      g += '<line class="grade" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(t) + '" y2="' + Y(t) + '"/>';
+      g += '<text x="' + (pl - 6) + '" y="' + (Y(t) + 3.5) + '" text-anchor="end">' + F.num(t, passo < 0.01 ? 3 : 2) + '</text>';
+    }
+    for (var hx = h0; hx <= h1; hx++) g += '<text x="' + X(hx) + '" y="' + (H - 4) + '" text-anchor="middle">' + hx + 'h</text>';
+    if (c.fechamentoAnterior) g += '<line class="ontem" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(c.fechamentoAnterior) + '" y2="' + Y(c.fechamentoAnterior) + '"/>';
+    var pts = s.map(function (p, i) { return [X(hs[i]), Y(p.valor)]; });
+    var linha = pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
+    g += '<path d="' + linha + ' L' + pts[pts.length - 1][0].toFixed(1) + ' ' + (H - pb) + ' L' + pts[0][0].toFixed(1) + ' ' + (H - pb) + 'Z" fill="url(#area)"/>';
+    g += '<path class="linha" d="' + linha + '"/>';
+    var fatos = fatosDoDia(d), fsel = fatoSel(d);
+    var tMin = new Date(s[0].em).getTime() - 30 * 60000;
+    var marcas = fatos.filter(function (f) { return new Date(f.em).getTime() >= tMin; }).map(function (f) {
+      return { f: f, v: valorEm(s, f.em), x: X(Math.max(h0, Math.min(h1, horaNum(f.em)))) };
+    });
+    // fatos no mesmo horário ficam lado a lado, sem uma bolinha cobrir a outra
+    marcas.forEach(function (m, i) { if (i && m.x - marcas[i - 1].x < 11) m.x = marcas[i - 1].x + 11; });
+    var ult = s[s.length - 1], xu = pts[pts.length - 1][0], yu = pts[pts.length - 1][1];
+    function tag(x, y, txt) {
+      var tw = txt.length * 6.2 + 12, tx = x + 10, ty = y - 9;
+      if (tx + tw > W - 2) tx = x - 10 - tw;
+      if (ty < 2) ty = y + 9;
+      return '<g class="tag-valor" aria-hidden="true"><rect x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '" width="' + tw.toFixed(1) + '" height="18" rx="5"/><text x="' + (tx + tw / 2).toFixed(1) + '" y="' + (ty + 12.5).toFixed(1) + '" text-anchor="middle">' + txt + '</text></g>';
+    }
+    // ponto de agora, no fim da linha
+    g += '<circle class="agora-pt" cx="' + xu.toFixed(1) + '" cy="' + yu.toFixed(1) + '" r="3.4"/>';
+    marcas.forEach(function (m, i) {
+      var on = fsel && m.f.id === fsel.id, y = Y(m.v);
+      var rot = horaDe(m.f.em) + ', ' + m.f.titulo + (m.f.frase ? ': ' + m.f.frase : '') + '. Dólar a ' + F.brl(m.v, 3);
+      g += '<g class="market-point fato' + (on ? ' is-selected' : '') + '" data-id="' + esc(m.f.id) + '" tabindex="' + (on ? 0 : -1) + '" role="button" aria-pressed="' + on + '" aria-label="' + esc(rot) + '" transform="translate(' + m.x.toFixed(1) + ' ' + y.toFixed(1) + ')">' +
+        '<circle class="hit-zone" r="20"/>' +
+        (on ? '<circle class="pulse-ring ring-green" r="8"/><circle class="pulse-ring ring-red" r="8"/><circle class="foco" r="11"/>' : '') +
+        '<circle class="center" r="' + (on ? 4.5 : 4) + '"/><text class="num-fato" y="-9" text-anchor="middle">' + (i + 1) + '</text></g>';
+      if (on) g += tag(m.x, y, cv(Math.round(m.v * 1000) / 1000));
+    });
+    if (!fsel || !marcas.some(function (m) { return m.f.id === fsel.id; })) g += tag(xu, yu, cv(ult.valor));
+    svg.innerHTML = g;
+    // linha abaixo do gráfico: o movimento do dólar no horário do fato (ou o último registro)
+    var cap;
+    if (fsel && marcas.length) {
+      var v = valorEm(s, fsel.em), ant = c.fechamentoAnterior;
+      var pct = ant ? (v / ant - 1) * 100 : null;
+      cap = '<span class="h">' + horaDe(fsel.em) + '</span><span class="t">Dólar ' + (pct == null ? 'a ' : pct > 0.005 ? 'sobe ' + F.pct(pct) + ' e está a ' : pct < -0.005 ? 'cai ' + F.pct(Math.abs(pct)) + ' e está a ' : 'estável a ') + F.brl(Math.round(v * 1000) / 1000, 3) + '</span>';
+    } else {
+      var evs = ult.evento && evento(ult.evento);
+      cap = '<span class="h">' + horaDe(ult.em) + '</span><span class="t">' + esc(evs ? evs.titulo : 'Cotação registrada: ' + F.brl(ult.valor, ult.casas || 3)) + '</span>' +
+        '<span class="f">' + esc(ult.fonte) + ' · ' + F.brl(ult.valor, ult.casas || 3) + '</span>';
+    }
+    $('#cap').innerHTML = cap;
+  }
+  function evento(id) { return (estado.dados.linhaDoTempo || []).filter(function (e) { return e.id === id; })[0]; }
+  function pontoDoEvento(id) { return (estado.dados.serie || []).filter(function (p) { return p.evento === id; })[0]; }
+  function selecionarPonto(id, foco) {
+    estado.selFato = id;
+    var f = fatoDe(id);
+    if (f) estado.selEvento = f.textoId || f.id;
+    desenharGrafico();
+    var n = $('#news'); if (n) { var h = newsHTML(estado.dados); n.innerHTML = h; n.hidden = !h; }
+    renderMexeu(estado.dados);
+    if (foco) { var el = document.querySelector('.market-point[data-id="' + id + '"]'); if (el) el.focus(); }
+  }
+
+  // ---------- O que mexeu ----------
+  function renderMexeu(d) {
+    var ref = agoraRef(d).getTime();
+    var evs = (d.linhaDoTempo || []).filter(function (e) { return e.tipo === 'diego' || new Date(e.em).getTime() <= ref; })
+      .sort(function (a, b) { return new Date(b.em) - new Date(a.em); });
+    if (!estado.selEvento && evs.length) estado.selEvento = evs[0].id;
+    var cab = cabecalho(d);
+    var titulo = cab.dia.charAt(0).toUpperCase() + cab.dia.slice(1) + ', ' + (+cab.p[2]) + ' de ' + MESES_LONGO[+cab.p[1] - 1];
+    var html = blocoAviso(d) + '<h1 class="sec">O que mexeu</h1><p class="sub">' + esc(titulo) + '</p>' +
+      '<div class="sec-h"><h2>Linha do tempo</h2><span>' + evs.length + (evs.length === 1 ? ' registro' : ' registros') + '</span></div><ul class="lista">';
+    evs.forEach(function (e) {
+      var on = e.id === estado.selEvento, pt = fatoDe(e.id) || (estado.dados && fatosDoDia(d).filter(function (f) { return f.textoId === e.id; })[0]);
+      var m = [];
+      m.push(e.tipo === 'diego' ? '<span class="dg-tag">Do Diego</span>' + (estado.novos[e.id] ? '<span class="dg-novo">Novo</span>' : '') : '<span>' + esc(e.fonte) + '</span>');
+      if (e.cotacao != null) m.push('<span class="dot"></span><span class="p">R$ ' + cv(e.cotacao) + '</span>');
+      if (e.variacaoPct != null) m.push('<span class="v ' + sinal(e.variacaoPct) + '">' + F.pct(e.variacaoPct, true) + '</span>');
+      var acoes = '';
+      if (pt) acoes += '<span class="mini" data-grafico="' + pt.id + '" role="button" tabindex="0">' + I.grafico + 'Ver no gráfico</span>';
+      if (e.url) acoes += '<a class="mini" href="' + esc(e.url) + '" target="_blank" rel="noopener">' + I.externo + 'Abrir a fonte</a>';
+      html += '<li><div class="ev-mexeu' + (on ? ' sel' : '') + (e.decisivo ? ' decisivo' : '') + '" role="button" tabindex="0" aria-pressed="' + on + '" data-ev="' + e.id + '">' +
+        '<span class="h">' + horaDe(e.em) + '</span><div><b>' + esc(e.titulo) + '</b><div class="m">' + m.join('') + '</div>' +
+        (e.tipo === 'diego' && e.texto ? '<div class="zap' + (on ? '' : ' curto') + '">' + (on ? zap(e.texto) : esc(textoPlano(e.texto))) + '</div>' : '') +
+        (acoes ? '<div class="acoes">' + acoes + '</div>' : '') + '</div></div></li>';
+    });
+    html += '</ul>' + (evs.length ? '' : '<p class="sub">Nada registrado ainda hoje.</p>') + RODAPE;
+    $('#p-mexeu').innerHTML = html;
+  }
+
+  // ---------- Vem aí ----------
+  function contagem(ms) {
+    var min = Math.round(ms / 60000);
+    if (min < 60) return 'Em ' + Math.max(1, min) + ' min';
+    if (min < 24 * 60) return 'Em ' + Math.floor(min / 60) + 'h' + String(min % 60).padStart(2, '0');
+    return null;
+  }
+  function renderVem(d) {
+    var agora = agoraRef(d), ag = (d.agenda || []).slice().sort(function (a, b) { return new Date(a.em) - new Date(b.em); });
+    var prox = ag.filter(function (e) { return new Date(e.em) > agora && !e.resultado; })[0];
+    var hojeISO = F.dataISO(agora.toISOString());
+    var faixa = '';
+    if (ag.length) {
+      var a = F.partesBR(ag[0].em), b = F.partesBR(ag[ag.length - 1].em);
+      faixa = a.month === b.month ? 'Agenda de ' + (+a.day) + (a.day === b.day ? '' : ' a ' + (+b.day)) + ' de ' + MESES_LONGO[+a.month - 1]
+        : 'Agenda de ' + (+a.day) + '/' + a.month + ' a ' + (+b.day) + '/' + b.month;
+    }
+    var html = blocoAviso(d) + '<h1 class="sec">Vem aí</h1><p class="sub">' + esc(faixa || 'Sem eventos na agenda') + '</p><div class="duas"><div>';
+    ag.forEach(function (e) {
+      var p = F.partesBR(e.em), t = new Date(e.em), passou = t <= agora;
+      var dISO = F.dataISO(e.em);
+      var dias = Math.round((new Date(dISO + 'T12:00:00-03:00') - new Date(hojeISO + 'T12:00:00-03:00')) / 864e5);
+      var quando = dias === 0 ? 'Hoje' : dias === 1 ? 'Amanhã' : p.weekday.charAt(0).toUpperCase() + p.weekday.slice(1);
+      var cd;
+      if (e.resultado) cd = L.etapaEvento(e) === 'divulgado' || L.etapaEvento(e) === 'resultado' ? 'Divulgado' : 'Em andamento';
+      else if (passou) cd = /^(payroll|inflacao|dados-eua|fed|copom|leilao)$/.test(e.tipo) ? 'Aguardando o resultado' : 'Já aconteceu';
+      else cd = dias === 0 ? contagem(t - agora) : 'Em ' + dias + (dias === 1 ? ' dia' : ' dias');
+      var fr = e.resultado ? L.fraseEvento(e) : null;
+      html += '<article class="ag' + (prox && prox.id === e.id ? ' prox' : '') + (passou && !e.resultado ? ' passou' : '') + '">' +
+        '<div class="ag-h">' + bandeira(e.pais, 22) + '<span>' + esc(PAIS[e.pais] || e.pais) + '</span><span class="cd">' + I.relogio + esc(cd) + '</span></div>' +
+        '<div class="ag-c"><div class="dia"><b>' + p.day + '</b><span>' + MESES[+p.month - 1].toUpperCase() + '</span></div>' +
+        '<div><small>' + quando + ' · ' + horaDe(e.em) + ' de Brasília</small><b>' + esc(e.titulo) + '</b></div></div>' +
+        (fr ? '<div class="res">' + fr.map(function (x) { return x.t != null ? esc(x.t) : '<strong>' + esc(x.n) + '</strong>'; }).join('') + '</div>' : '') +
+        '<p>' + esc(e.descricao || '') + '</p></article>';
+    });
+    var le = d.leitura || {};
+    html += '</div><div><div class="sec-h" id="leitura"><h2>Leitura do Diego</h2></div>' +
+      playerHTML(le.audioUrl, le.audioUrl ? (le.audioTitulo || 'Ouça a leitura do Diego') : 'Áudio da Mesa', le.audioDuracao) +
+      '<p class="leitura-txt">' + esc(le.texto || 'A leitura do dia ainda não saiu.') + '</p>' + RODAPE + '</div></div>';
+    $('#p-vem').innerHTML = html;
+    ligarPlayer($('#p-vem .player'));
+  }
+  function mmss(s) { s = Math.round(s || 0); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+  // Um player por vez: tocar um pausa o outro (Agora e Vem aí usam o mesmo áudio).
+  function ligarPlayer(pl) {
+    if (!pl) return;
+    var au = pl.querySelector('audio'); if (!au) return;
+    var bt = pl.querySelector('.play'), tempo = pl.querySelector('[data-tempo]'), prog = pl.querySelector('[data-progresso]');
+    // Áudio gravado no navegador às vezes não informa a duração: aí vale a que o gerencial mediu.
+    au.addEventListener('loadedmetadata', function () { if (isFinite(au.duration)) tempo.textContent = 'Áudio da Mesa · ' + mmss(au.duration); });
+    au.addEventListener('error', function () { tempo.textContent = 'Áudio indisponível'; bt.disabled = true; });
+    au.addEventListener('timeupdate', function () {
+      var dur = isFinite(au.duration) ? au.duration : 0;
+      prog.style.width = (dur ? au.currentTime / dur * 100 : 0) + '%';
+      tempo.textContent = mmss(au.currentTime) + (dur ? ' / ' + mmss(dur) : '');
+    });
+    au.addEventListener('ended', function () { pl.classList.remove('tocando'); bt.setAttribute('aria-label', 'Tocar o áudio'); });
+    au.addEventListener('pause', function () { pl.classList.remove('tocando'); bt.setAttribute('aria-label', 'Tocar o áudio'); });
+    au.addEventListener('play', function () {
+      document.querySelectorAll('.player audio').forEach(function (o) { if (o !== au && !o.paused) o.pause(); });
+      pl.classList.add('tocando'); bt.setAttribute('aria-label', 'Pausar');
+    });
+    bt.addEventListener('click', function () { if (au.paused) au.play().catch(function () {}); else au.pause(); });
+  }
+
+  // ---------- Consulta ----------
+  function valorItem(it) {
+    if (it.valor == null) return null;
+    return (it.aproximado ? '≈ ' : '') + (it.prefixo || '') + F.num(it.valor, it.casas == null ? 2 : it.casas) + (it.sufixo || '');
+  }
+  function linha(it, top, tagDestaque) {
+    var val = valorItem(it), falta = val == null && it.variacaoPct == null;
+    var dir;
+    if (falta) dir = '<b>Não encontrado</b>';
+    else if (val == null) dir = '<span class="v so ' + sinal(it.variacaoPct) + '">' + F.pct(it.variacaoPct, true) + '</span>';
+    else dir = '<b>' + esc(val) + '</b>' + (it.variacaoPct != null ? '<span class="v ' + sinal(it.variacaoPct) + '">' + F.pct(it.variacaoPct, true) + '</span>' : '');
+    var det = it.detalhe || '';
+    var mm = it.minima != null && it.maxima != null ? '<small class="mm">Mín ' + F.num(it.minima, 3) + ' · Máx ' + F.num(it.maxima, 3) + '</small>' : '';
+    return '<div class="lin' + (top ? ' top' : '') + (falta ? ' falta' : '') + '"><span class="fl">' + iconePais(it.pais) + '</span>' +
+      '<div><b>' + esc(it.nome) + (tagDestaque ? '<span class="destaque-tag">Destaque</span>' : '') + '</b><small>' + esc(det) + '</small>' + mm + '</div>' +
+      '<div class="val">' + dir + '</div></div>';
+  }
+  function visivel(it) { return VERSAO_DIEGO || it.valor != null || it.variacaoPct != null; }
+  function renderConsulta(d) {
+    var fe = d.fechamento || { itens: [] }, te = d.termometros || { itens: [] };
+    var html = blocoAviso(d) + '<h1 class="sec">Consulta</h1><p class="sub">Cotações e indicadores de referência</p><div class="duas"><div>' +
+      '<div class="sec-h"><h2>Fechamento de ontem</h2><span>' + (fe.data ? dataCurta(fe.data) : '') + '</span></div><div class="linhas">';
+    fe.itens.filter(visivel).forEach(function (it, i) { html += linha(it, i === 0); });
+    html += '</div>';
+    // Termômetros: primeiro os da Agenda do Câmbio diária (EWZ, EEM, DXY), depois o resto de fora.
+    var vis = te.itens.filter(visivel);
+    var dest = te.destaque;
+    if (!dest) {
+      var cand = vis.filter(function (x) { return x.variacaoPct != null; }).sort(function (a, b) { return Math.abs(b.variacaoPct) - Math.abs(a.variacaoPct); });
+      dest = cand.length ? cand[0].id : null;
+    }
+    var ag = vis.filter(function (x) { return x.grupo === 'agenda'; }), fora = vis.filter(function (x) { return x.grupo !== 'agenda'; });
+    html += '<div class="sec-h"><h2>Termômetros da manhã</h2><span>' + esc([te.hora, te.fonte].filter(Boolean).join(' · ')) + '</span></div>';
+    if (ag.length) { html += '<p class="grupo">Agenda do Câmbio</p><div class="linhas">'; ag.forEach(function (it) { html += linha(it, it.id === dest, it.id === dest); }); html += '</div>'; }
+    if (fora.length) { html += '<p class="grupo">' + (ag.length ? 'Lá fora' : 'Lá fora, pré-mercado e véspera') + '</p><div class="linhas">'; fora.forEach(function (it) { html += linha(it, it.id === dest, it.id === dest); }); html += '</div>'; }
+    html += '</div><div><div class="sec-h"><h2>Fontes e horários</h2><span>Brasília</span></div><ul class="fontes">';
+    (d.fontes || []).forEach(function (f) {
+      html += '<li>' + (f.url ? '<a href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(f.nome) + '</a>' : '<b>' + esc(f.nome) + '</b>') + '<small>' + esc(f.sobre) + '</small><span>' + esc(f.hora) + '</span></li>';
+    });
+    html += '</ul><p class="nota">Mínima e máxima do dia vêm das cotações registradas com horário. Entre um ponto e outro o dólar pode ter ido mais longe.</p>';
+    if (VERSAO_DIEGO) {
+      var obs = (d.observacoes || []).slice();
+      fe.itens.concat(te.itens).forEach(function (it) { if (it.falta) obs.push(it.nome + ': ' + it.falta); });
+      html += '<div class="obs"><h3>Observações · só para o Diego</h3><ul>' + obs.map(function (o) { return '<li>' + esc(o) + '</li>'; }).join('') + '</ul></div>';
+    }
+    html += RODAPE + '</div></div>';
+    $('#p-consulta').innerHTML = html;
+  }
+
+  // ---------- abas ----------
+  var ABAS = ['agora', 'mexeu', 'vem', 'consulta'];
+  function irPara(aba, ancora) {
+    if (estado.aba === 'mexeu' && aba !== 'mexeu' && estado.viuMexeu) limparNovos();
+    if (aba === 'mexeu') estado.viuMexeu = true;
+    estado.aba = aba;
+    ABAS.forEach(function (a) {
+      var on = a === aba;
+      $('#t-' + a).setAttribute('aria-selected', on);
+      $('#t-' + a).tabIndex = on ? 0 : -1;
+      $('#p-' + a).hidden = !on;
+    });
+    $('#rolagem').scrollTop = 0;
+    if (aba === 'agora') desenharGrafico();
+    if (ancora) { var el = document.getElementById(ancora); if (el) el.scrollIntoView({ block: 'start' }); }
+    try { sessionStorage.setItem('spot-aba', aba); } catch (e) {}
+  }
+  ABAS.forEach(function (a, i) {
+    var t = $('#t-' + a);
+    t.addEventListener('click', function () { irPara(a); });
+    t.addEventListener('keydown', function (e) {
+      var j = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : null;
+      if (j == null) return;
+      j = (j + ABAS.length) % ABAS.length; irPara(ABAS[j]); $('#t-' + ABAS[j]).focus();
+    });
+  });
+
+  // cliques dentro dos painéis
+  document.addEventListener('click', function (e) {
+    var go = e.target.closest('[data-ir]');
+    if (go) {
+      if (go.dataset.selEv) { estado.selEvento = go.dataset.selEv; renderMexeu(estado.dados); }
+      irPara(go.dataset.ir, go.dataset.ancora);
+      if (go.dataset.selEv) { var alvo = document.querySelector('[data-ev="' + go.dataset.selEv + '"]'); if (alvo) alvo.scrollIntoView({ block: 'start' }); }
+      return;
+    }
+    var pt = e.target.closest('.market-point');
+    if (pt) { selecionarPonto(pt.dataset.id); return; }
+    var gr = e.target.closest('[data-grafico]');
+    if (gr) { e.stopPropagation(); estado.selFato = gr.dataset.grafico; irPara('agora'); var nw = $('#news'); if (nw) { var hh = newsHTML(estado.dados); nw.innerHTML = hh; nw.hidden = !hh; } return; }
+    if (e.target.closest('a')) return;
+    var ev = e.target.closest('[data-ev]');
+    if (ev) {
+      estado.selEvento = ev.dataset.ev;
+      var fx = fatoDe(ev.dataset.ev) || fatosDoDia(estado.dados).filter(function (f) { return f.textoId === ev.dataset.ev; })[0]; if (fx) estado.selFato = fx.id;
+      renderMexeu(estado.dados);
+      var n = document.querySelector('[data-ev="' + ev.dataset.ev + '"]'); if (n) n.focus();
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    var pt = e.target.closest && e.target.closest('.market-point');
+    if (pt && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+      var s = fatosDoDia(estado.dados), i = s.findIndex(function (p) { return p.id === pt.dataset.id; });
+      var j = Math.max(0, Math.min(s.length - 1, i + (e.key === 'ArrowRight' ? 1 : -1)));
+      e.preventDefault(); selecionarPonto(s[j].id, true); return;
+    }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-ev],[data-grafico],.market-point')) { e.preventDefault(); e.target.click(); }
+  });
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(function () { if (estado.aba === 'agora' && estado.dados) desenharGrafico(); }).observe(document.body);
+
+  // ---------- $pot no canto do painel ----------
+  var spot = null;
+  if (!EM_JANELA && typeof SpotWidget !== 'undefined') {
+    var temChrome = typeof chrome !== 'undefined' && chrome.storage && chrome.storage.sync;
+    var acoes = [
+      { chave: 'mostrar', rotulo: 'Mostrar na tela', fn: function () { mostrarNaTela(true); } },
+      { chave: 'barra', rotulo: 'Só na barra', leve: true, fn: function () { mostrarNaTela(false); } },
+      { chave: 'lateral', rotulo: 'Voltar para a lateral', leve: true, fn: function () { if (temChrome) chrome.storage.local.set({ spotPos: { x: 14, desvio: 0 } }); mostrarNaTela(true); } }
+    ];
+    // fora da extensão (versão do celular) não há $pot nos sites para mostrar ou esconder
+    spot = SpotWidget.montar({ alvo: $('#spot-dock'), raizCSS: document.head, canto: 'br', dock: true, tamanho: 54, semFraseDeCotacao: true, acoes: temChrome ? acoes : [] });
+    var naTela = true, cfgTela = { acompanhar: 'todos', acompanharAntes: 'todos' };
+    function botao(ch) { return spot.el.querySelector('.sw-acoes [data-chave="' + ch + '"]') || document.createElement('button'); }
+    // Sempre as mesmas três opções, no mesmo lugar. A escolha atual fica clara (branca) e a outra escura.
+    function ajustarBotoes() {
+      var m = botao('mostrar'), b = botao('barra');
+      m.classList.toggle('leve', !naTela); m.setAttribute('aria-pressed', naTela);
+      b.classList.toggle('leve', naTela); b.setAttribute('aria-pressed', !naTela);
+    }
+    ajustarBotoes();
+    function mostrarNaTela(sim) {
+      if (!temChrome) { naTela = sim; ajustarBotoes(); return; }
+      if (sim === naTela) { spot.fechar(); return; }
+      naTela = sim; ajustarBotoes();
+      if (sim) chrome.storage.sync.set({ acompanhar: cfgTela.acompanharAntes && cfgTela.acompanharAntes !== 'nao' ? cfgTela.acompanharAntes : 'todos' });
+      else chrome.storage.sync.set({ acompanhar: 'nao', acompanharAntes: cfgTela.acompanhar === 'nao' ? 'todos' : cfgTela.acompanhar });
+      spot.fechar();
+    }
+    function lerTela() {
+      if (!temChrome) return ajustarBotoes();
+      chrome.storage.sync.get({ acompanhar: 'todos', acompanharAntes: 'todos' }, function (o) {
+        cfgTela = o; naTela = o.acompanhar !== 'nao';
+        ajustarBotoes();
+      });
+    }
+    lerTela();
+    if (temChrome) chrome.storage.onChanged.addListener(function (m) { if (m.acompanhar) lerTela(); });
+    $('#dock-txt').addEventListener('click', function (e) { e.stopPropagation(); if (spot.aberto()) spot.fechar(); else spot.abrir(); });
+    document.addEventListener('click', function (e) { if (!e.target.closest('.spot-dock')) spot.fechar(); });
+  }
+  function rodape(dec) {
+    var eti = $('#dock-eti');
+    eti.hidden = !dec.etiqueta;
+    if (dec.etiqueta) eti.innerHTML = '<svg viewBox="0 0 48 48"><use href="#' + spot.prefixo + 'v-' + dec.etiqueta + '"/></svg>';
+    $('#dock-leg').textContent = dec.legenda;
+    $('#dock-meta').textContent = L.textoMensagem(dec.mensagem);
+  }
+
+  // ---------- render geral ----------
+  var ultimaChave = null;
+  function render(d) {
+    // a cada minuto o fundo grava a hora da última leitura; se nada mais mudou, a tela fica como está
+    var chave = JSON.stringify(Object.assign({}, d, { _fonte: d && d._fonte ? { ok: d._fonte.ok } : null }));
+    if (chave === ultimaChave) return;
+    ultimaChave = chave;
+    if (temChrome) {
+      // o que o leitor ainda não viu ganha a marca de novo aqui dentro também; depois o número do ícone apaga
+      chrome.storage.local.get({ diegoVistos: [] }, function (o) {
+        var antes = Object.keys(estado.novos).length;
+        SpotDados.itensDiego(d).forEach(function (x) {
+          if (o.diegoVistos.indexOf(x.chave) < 0) estado.novos[x.tipo === 'texto' ? 'dg-' + x.chave.split(':').slice(2).join(':') : x.chave] = true;
+        });
+        if (!EM_JANELA) chrome.runtime.sendMessage({ tipo: 'painelVisto' }, function () { void chrome.runtime.lastError; });
+        if (Object.keys(estado.novos).length !== antes) { estado.viuMexeu = estado.aba === 'mexeu'; desenharTudo(d); }
+        marcarAba();
+      });
+    }
+    desenharTudo(d);
+  }
+  function qtosNovos() { return Object.keys(estado.novos).length; }
+  function marcarAba() {
+    var n = qtosNovos(), t = $('#t-mexeu'); if (!t) return;
+    var b = t.querySelector('.tab-n');
+    if (!n) { if (b) b.remove(); return; }
+    if (!b) { b = document.createElement('span'); b.className = 'tab-n'; t.appendChild(b); }
+    b.textContent = n; b.setAttribute('aria-label', n + (n === 1 ? ' novidade' : ' novidades'));
+  }
+  function limparNovos() {
+    estado.novos = {}; estado.viuMexeu = false; marcarAba();
+    if (estado.dados) { ultimaChave = null; render(estado.dados); }
+  }
+  function desenharTudo(d) {
+    var trocouEdicao = estado.dados && estado.dados.edicao.data !== d.edicao.data;
+    // se o leitor estava no ponto mais recente, acompanha o ponto novo que chegou
+    var ant = estado.dados && estado.dados.serie && estado.dados.serie.length ? estado.dados.serie[estado.dados.serie.length - 1].id : null;
+    var noUltimo = !estado.sel || estado.sel === ant;
+    if (trocouEdicao || noUltimo || !(d.serie || []).some(function (p) { return p.id === estado.sel; })) estado.sel = d.serie && d.serie.length ? d.serie[d.serie.length - 1].id : null;
+    var fAnt = estado.dados ? fatosDoDia(estado.dados) : [];
+    if (trocouEdicao || !fAnt.length || estado.selFato === fAnt[fAnt.length - 1].id) estado.selFato = null;
+    estado.dados = d;
+    if (trocouEdicao) estado.selEvento = null;
+    cabecalho(d);
+    var tocando = Array.prototype.some.call(document.querySelectorAll('.player audio'), function (a) { return !a.paused; });
+    if (!tocando) renderAgora(d);
+    renderMexeu(d); if (!tocando) renderVem(d); renderConsulta(d);
+    if (spot) rodape(spot.atualizar(d));
+  }
+
+  function avisarAberto() {
+    if (!temChrome || EM_JANELA || !chrome.tabs || !chrome.windows) return;
+    chrome.tabs.getCurrent(function (aba) {
+      if (aba) return;   // aberto numa aba comum, não no painel lateral
+      chrome.windows.getCurrent(function (w) {
+        if (!w) return;
+        var id = String(w.id);
+        var marcar = function (sim) {
+          chrome.storage.local.get({ painelLateral: {} }, function (o) {
+            var m = o.painelLateral || {}, agora = Date.now();
+            Object.keys(m).forEach(function (k) { if (agora - m[k] > 120000) delete m[k]; });
+            if (sim) m[id] = agora; else delete m[id];
+            chrome.storage.local.set({ painelLateral: m });
+          });
+        };
+        marcar(true);
+        setInterval(function () { marcar(true); }, 20000);
+        addEventListener('pagehide', function () { marcar(false); });
+      });
+    });
+  }
+
+  function iniciar() {
+    avisarAberto();
+    var aba = null; try { aba = sessionStorage.getItem('spot-aba'); } catch (e) {}
+    if (params.get('aba')) aba = params.get('aba');
+    SpotDados.assinar(function (d) { render(d); });
+    if (aba && ABAS.indexOf(aba) >= 0) setTimeout(function () { irPara(aba); }, 0);
+    if (params.get('evento')) setTimeout(function () { estado.selEvento = params.get('evento'); renderMexeu(estado.dados); }, 60);
+  }
+  if (temChrome) chrome.storage.sync.get({ versaoDiego: false }, function (o) { if (o.versaoDiego) VERSAO_DIEGO = true; iniciar(); });
+  else iniciar();
+})();

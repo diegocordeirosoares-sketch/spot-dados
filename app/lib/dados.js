@@ -1,0 +1,124 @@
+// Camada de dados da extensão. A tela só conversa com isto, nunca com a fonte direto.
+// Ordem: arquivo do dia baixado pelo background (chrome.storage.local) -> exemplo embutido.
+// Quando o background grava dados novos, quem assinou é avisado e redesenha sozinho.
+(function (raiz) {
+  'use strict';
+  var EXEMPLO = 'dados/exemplo-2026-12-02.json';
+  var temChrome = typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local;
+
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  function lerExemplo() {
+    if (raiz.SPOT_DADOS_EMBUTIDOS) return Promise.resolve(clone(raiz.SPOT_DADOS_EMBUTIDOS));
+    var url = temChrome ? chrome.runtime.getURL(EXEMPLO) : EXEMPLO;
+    return fetch(url).then(function (r) { return r.json(); });
+  }
+
+  // Junta a cotação ao vivo (se ligada nas opções) com a edição do dia.
+  function juntar(d, viva, fonte) {
+    d._fonte = fonte || null;
+    if (viva && viva.valor != null) {
+      var mesmaData = viva.data === d.edicao.data;
+      var ant = viva.variacaoPct != null ? viva.valor / (1 + viva.variacaoPct / 100) : null;
+      d.cotacao = Object.assign({}, d.cotacao, {
+        valor: viva.valor, casas: 4, variacaoPct: viva.variacaoPct, fechamentoAnterior: ant,
+        minima: viva.minima, maxima: viva.maxima, observadoEm: viva.observadoEm, fonte: viva.fonte, fonteUrl: null
+      });
+      d._viva = true;
+      d._edicaoAntiga = !mesmaData;
+      if (mesmaData && viva.pontos) {
+        var ult = d.serie.length ? new Date(d.serie[d.serie.length - 1].em).getTime() : 0;
+        viva.pontos.forEach(function (p) {
+          if (new Date(p.em).getTime() > ult) d.serie.push({ id: 'v' + p.em, em: p.em, valor: p.valor, casas: 4, fonte: viva.fonte, url: null, evento: null });
+        });
+      }
+      if (!mesmaData) {
+        // A edição é de outro dia: o gráfico mostra só as cotações ao vivo registradas hoje.
+        d.serie = (viva.pontos || []).map(function (p) { return { id: 'v' + p.em, em: p.em, valor: p.valor, casas: 4, fonte: viva.fonte, url: null, evento: null }; });
+        d._dataHoje = viva.data;
+      }
+    }
+    return d;
+  }
+
+  // Data de hoje no horário de Brasília (AAAA-MM-DD).
+  function hojeBR() {
+    var o = {};
+    new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' })
+      .formatToParts(new Date()).forEach(function (p) { o[p.type] = p.value; });
+    return o.year + '-' + o.month + '-' + o.day;
+  }
+
+  // Áudio e textos que o Diego publicou pelo gerencial (diego.json). Só valem no dia em que saíram.
+  function juntarDiego(d, dg) {
+    if (!dg || dg.versao !== 1 || dg.data !== hojeBR()) return d;
+    var textos = (dg.textos || []).filter(function (t) { return t && t.id && t.texto; });
+    if (!dg.audio && !textos.length) return d;
+    d.diego = { data: dg.data, audio: dg.audio && dg.audio.url ? dg.audio : null, textos: textos };
+    if (d.diego.audio) {
+      d.leitura = Object.assign({}, d.leitura, { audioUrl: dg.audio.url, audioTitulo: dg.audio.titulo || null, audioDuracao: dg.audio.duracaoSeg || null });
+    }
+    d.linhaDoTempo = (d.linhaDoTempo || []).filter(function (e) { return e.tipo !== 'diego'; });
+    textos.forEach(function (t) {
+      d.linhaDoTempo.push({ id: 'dg-' + t.id, em: t.publicadoEm || t.criadoEm, pais: 'BR', titulo: t.titulo, fonte: 'Mesa de Câmbio', tipo: 'diego', texto: t.texto, resumo: t.resumo || null });
+    });
+    return d;
+  }
+
+  // Lista do que o Diego publicou hoje, do mais novo para o mais antigo: [{ chave, tipo, titulo, ... }].
+  function itensDiego(d) {
+    var dg = d && d.diego; if (!dg) return [];
+    var r = [];
+    if (dg.audio) r.push({ chave: 'diego:audio:' + (dg.audio.id || dg.audio.url), tipo: 'audio', titulo: dg.audio.titulo || 'Áudio do Diego', resumo: dg.audio.resumo || null, duracaoSeg: dg.audio.duracaoSeg || null, em: dg.audio.em });
+    (dg.textos || []).forEach(function (t) { r.push({ chave: 'diego:texto:' + t.id, tipo: 'texto', titulo: t.titulo, resumo: t.resumo || null, em: t.publicadoEm || t.criadoEm }); });
+    return r.sort(function (a, b) { return new Date(b.em) - new Date(a.em); });
+  }
+
+  function carregar() {
+    if (!temChrome) return lerExemplo().then(function (d) { return juntarDiego(juntar(d, null, null), raiz.__diego || null); });
+    return new Promise(function (ok, falha) {
+      chrome.storage.local.get(['dados', 'cotacaoViva', 'estadoFonte', 'diego'], function (o) {
+        chrome.storage.sync.get({ cotacaoViva: true }, function (cfg) {
+          try {
+            var viva = cfg.cotacaoViva ? o.cotacaoViva : null;
+            if (o.dados) ok(juntarDiego(juntar(clone(o.dados), viva, o.estadoFonte), o.diego));
+            else lerExemplo().then(function (d) { ok(juntarDiego(juntar(d, viva, o.estadoFonte), o.diego)); }).catch(falha);
+          } catch (e) { falha(e); }
+        });
+      });
+    });
+  }
+
+  var ouvintes = [];
+  // Usado só fora da extensão (prévia): entrega dados novos a quem assinou, como o background faria.
+  function injetar(d, dg, viva) { if (dg !== undefined) raiz.__diego = dg; var x = juntarDiego(juntar(clone(d), viva || null, null), raiz.__diego || null); ouvintes.forEach(function (cb) { cb(clone(x)); }); }
+  function assinar(cb) {
+    ouvintes.push(cb);
+    carregar().then(cb);
+    if (!temChrome) return;
+    chrome.storage.onChanged.addListener(function (m, area) {
+      if ((area === 'local' && (m.dados || m.cotacaoViva || m.estadoFonte || m.diego)) || (area === 'sync' && m.cotacaoViva)) carregar().then(cb);
+    });
+  }
+
+  // Memória do que o $pot já anunciou (uma novidade por vez, sem repetir).
+  function lerMemoria(cb) {
+    if (!temChrome) return cb(raiz.__memSpot || {});
+    chrome.storage.local.get({ memSpot: {} }, function (o) { cb(o.memSpot); });
+  }
+  function gravarMemoria(m) {
+    if (!temChrome) { raiz.__memSpot = m; return; }
+    chrome.storage.local.set({ memSpot: m });
+  }
+
+  // Aviso de status para a tela: demonstração, atrasado ou falha da fonte.
+  function aviso(d) {
+    var f = d._fonte, L = raiz.SpotLogica;
+    if (f && f.ok === false) return 'Sem atualização desde ' + (f.ultimoSucesso ? L.fmt.hora(f.ultimoSucesso) : 'a última leitura') + '. Mostrando os últimos dados salvos.';
+    if (d._viva && (d._edicaoAntiga || d.edicao.status === 'historical')) return 'Cotação ao vivo. Notícias e agenda da edição de ' + d.edicao.data.split('-').reverse().slice(0, 2).join('/') + '.';
+    if (d.edicao.status === 'historical') return d.edicao.rotulo || 'Dados de demonstração.';
+    return null;
+  }
+
+  raiz.SpotDados = { hojeBR: hojeBR, itensDiego: itensDiego, carregar: carregar, assinar: assinar, injetar: injetar, lerMemoria: lerMemoria, gravarMemoria: gravarMemoria, aviso: aviso };
+})(typeof globalThis !== 'undefined' ? globalThis : this);
