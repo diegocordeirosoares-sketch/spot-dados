@@ -119,7 +119,8 @@
     var erro = d._fonte && d._fonte.ok === false;
     return '<p class="aviso' + (erro ? ' erro' : '') + '">' + I.info + '<span>' + esc(av) + '</span></p>';
   }
-  var RODAPE = '<p class="rodape">Conteúdo informativo. Não constitui recomendação de investimento.</p>';
+  var RODAPE = (EM_WEB ? '<button type="button" class="quem-rodape" data-quem><img src="imagens/diego.jpg" alt="" width="34" height="34"><span>Feito por <b>Diego Cordeiro</b><small>Mesa de Câmbio · falar com a Mesa</small></span></button>' : '') +
+    '<p class="rodape">Conteúdo informativo. Não constitui recomendação de investimento.</p>';
 
   // ---------- Agora ----------
   function renderAgora(d) {
@@ -544,6 +545,7 @@
 
   // cliques dentro dos painéis
   document.addEventListener('click', function (e) {
+    if (EM_WEB && e.target.closest('[data-quem]')) { folhaContato(); return; }
     var go = e.target.closest('[data-ir]');
     if (go) {
       if (go.dataset.selEv) { estado.selEvento = go.dataset.selEv; renderMexeu(estado.dados); }
@@ -591,12 +593,12 @@
       return '<button class="alerta-chip" type="button" data-tirar-alerta="' + i + '"><span aria-hidden="true">' + (x.dir === 'acima' ? '↑' : '↓') + '</span>Aviso em R$ ' + F.num(x.valor, 3) + '<small>tocar para tirar</small></button>';
     }).join('') + '</div>';
   }
-  function abrirFolha(html) {
+  function abrirFolha(html, semFoco) {
     var f = $('#folha'); if (!f) { f = document.createElement('div'); f.id = 'folha'; f.className = 'folha-fundo'; document.body.appendChild(f); }
     f.innerHTML = '<div class="folha" role="dialog" aria-modal="true"><span class="folha-pega" aria-hidden="true"></span>' + html + '</div>';
     f.hidden = false; requestAnimationFrame(function () { f.classList.add('aberta'); });
     f.onclick = function (e) { if (e.target === f || e.target.closest('[data-fechar]')) fecharFolha(); };
-    var primeiro = f.querySelector('input'); if (primeiro) setTimeout(function () { primeiro.focus(); }, 250);
+    var primeiro = !semFoco && f.querySelector('input'); if (primeiro) setTimeout(function () { primeiro.focus(); }, 250);
     return f;
   }
   function fecharFolha() { var f = $('#folha'); if (!f) return; f.classList.remove('aberta'); setTimeout(function () { f.hidden = true; }, 250); }
@@ -631,13 +633,26 @@
     var a = alertas(); a.splice(+b.dataset.tirarAlerta, 1); salvarAlertas(a); ultimaChave = null; render(estado.dados);
   });
   // ---------- falar com a Mesa (formulário; o envio depende do serviço de mensagens) ----------
+  // quem está do outro lado: cartão do Diego no topo do Falar com a Mesa
+  function cartaoDiego() {
+    return '<div class="quem"><img src="imagens/diego.jpg" alt="Diego Cordeiro" width="76" height="76">' +
+      '<div><span class="quem-rot">Cuida da mesa</span><h3 class="quem-nome">Diego Cordeiro</h3>' +
+      '<p class="quem-faz">Diagnóstico da exposição cambial e estruturação do hedge até a liquidação.</p></div></div>' +
+      '<p class="quem-cv">Assessor especialista em câmbio. Certificação de Câmbio da FEBRABAN (FBB600). Administrador com MBA em Investimentos e Mercado Financeiro pela Fucape. 15 anos de mercado. Sócio da Golden Invest XP.</p>' +
+      '<div class="quem-redes"><a href="https://www.instagram.com/diegocordeirosoares" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" class="ch"/></svg> Instagram</a>' +
+      '<a href="https://www.linkedin.com/in/diegocordeirosoares" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3.5"/><path d="M7.5 10.5v6M7.5 7.4v.1M11.2 16.5v-6M11.2 13.2c0-1.6 1-2.8 2.5-2.8s2.4 1 2.4 2.8v3.3"/></svg> LinkedIn</a></div>';
+  }
   function folhaContato() {
-    var f = abrirFolha('<h3>Falar com a Mesa</h3><p class="folha-sub">Deixe seu nome e telefone. O Diego responde pelo WhatsApp.</p>' +
+    if (!window.SPOT_FORM_CONTATO) {
+      abrirFolha(cartaoDiego() + '<button class="folha-leve" type="button" data-fechar>Fechar</button>', true);
+      return;
+    }
+    var f = abrirFolha(cartaoDiego() + '<div class="quem-corte"><h3>Mande uma mensagem</h3><p class="folha-sub">Deixe seu nome e telefone. O Diego responde pelo WhatsApp.</p></div>' +
       '<label class="campo"><span>Nome</span><input id="ct-nome" autocomplete="name"></label>' +
       '<label class="campo"><span>Telefone com DDD</span><input id="ct-tel" inputmode="tel" autocomplete="tel" placeholder="(11) 90000-0000"></label>' +
       '<label class="campo"><span>Mensagem</span><textarea id="ct-msg" rows="3" placeholder="Ex.: Quero cotar uma remessa para os EUA"></textarea></label>' +
       '<label class="aceite"><input type="checkbox" id="ct-ok"> Aceito que a Mesa de Câmbio use meu nome e telefone para responder este contato.</label>' +
-      '<button class="folha-ok" type="button" id="ct-enviar">Enviar para a Mesa</button><button class="folha-leve" type="button" data-fechar>Cancelar</button>');
+      '<button class="folha-ok" type="button" id="ct-enviar">Enviar para a Mesa</button><button class="folha-leve" type="button" data-fechar>Cancelar</button>', true);
     $('#ct-enviar').onclick = function () {
       var nome = $('#ct-nome').value.trim(), tel = $('#ct-tel').value.replace(/\D/g, ''), msg = $('#ct-msg').value.trim();
       if (!nome) return $('#ct-nome').focus(); if (tel.length < 10) return $('#ct-tel').focus(); if (!$('#ct-ok').checked) return $('#ct-ok').focus();
@@ -651,7 +666,7 @@
   function acoesWeb() {
     var a = [{ rotulo: 'Ver o que mexeu', fn: function () { spot.fechar(); irPara('mexeu'); } },
       { rotulo: 'Avisar num valor', leve: true, fn: function () { spot.fechar(); folhaAlerta(); } }];
-    if (window.SPOT_FORM_CONTATO) a.push({ rotulo: 'Falar com a Mesa', leve: true, fn: function () { spot.fechar(); folhaContato(); } });
+    a.push({ rotulo: 'Falar com a Mesa', leve: true, fn: function () { spot.fechar(); folhaContato(); } });
     a.push({ chave: 'volta', rotulo: 'Voltar para o lugar', leve: true, fn: function () { web.pos = null; try { localStorage.removeItem('spot-pos'); } catch (e) {} spot.fechar(); colocarSpot(); } });
     return a;
   }

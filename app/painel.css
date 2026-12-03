@@ -592,3 +592,21 @@ body.em-web .atualizado i{width:8px;height:8px;border-radius:50%;background:#2F6
 .seta-baixo{position:fixed;left:50%;bottom:6px;width:0;height:0;margin-left:-10px;border:10px solid transparent;border-top-color:#F1F2F0;z-index:101;animation:seta 1s ease-in-out infinite}
 @keyframes seta{50%{transform:translateY(5px)}}
 .folha-fundo[hidden]{display:none}
+
+/* ---------- quem está do outro lado (Falar com a Mesa) ---------- */
+.quem{display:flex;gap:16px;align-items:flex-start;margin-top:4px}
+.quem img{width:76px;height:76px;border-radius:16px;object-fit:cover;flex:none;background:#22262a}
+.quem-rot{display:block;font:600 11px/1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:#6F98FF;margin:4px 0 8px}
+.folha .quem-nome{font-family:ui-serif,"New York",Georgia,serif;font-size:24px;font-weight:600;letter-spacing:-.015em;margin:0 0 6px;line-height:1.1}
+.quem-faz{margin:0;font-size:14px;line-height:1.45;color:var(--text-soft,#c9ccd0)}
+.quem-cv{margin:16px 0 0;padding-top:14px;border-top:1px solid #2b2f33;font-size:13px;line-height:1.55;color:var(--text-muted)}
+.quem-redes{display:flex;gap:10px;margin:16px 0 4px}
+.quem-redes a{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:44px;border-radius:12px;border:1px solid #2f3439;color:inherit;text-decoration:none;font-size:14px;font-weight:600}
+.quem-redes a:active{background:#1d2125}
+.quem-redes svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+.quem-redes svg .ch{fill:currentColor;stroke:none}
+.quem-corte{margin-top:22px;padding-top:20px;border-top:1px solid #2b2f33}
+.quem-rodape{display:flex;align-items:center;gap:12px;width:100%;margin:28px 0 0;padding:12px 14px;border-radius:16px;border:1px solid #24282c;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}
+.quem-rodape img{width:34px;height:34px;border-radius:10px;object-fit:cover}
+.quem-rodape span{font-size:14px;line-height:1.35}
+.quem-rodape small{display:block;font-size:12px;color:var(--text-muted)}
