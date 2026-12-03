@@ -2,6 +2,7 @@
 // e a cotação ao vivo da AwesomeAPI. Confere a cada minuto e quando o app volta para a tela.
 (function () {
   'use strict';
+  window.SPOT_WEB = true;
   var BASE = '../', URL_VIVA = 'https://economia.awesomeapi.com.br/json/last/USD-BRL';
   var ultimo = { d: null, dg: null };
   function pegar(nome) {

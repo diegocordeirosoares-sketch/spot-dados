@@ -5,6 +5,8 @@
   var L = SpotLogica, F = L.fmt;
   var params = new URLSearchParams(location.search);
   var EM_JANELA = params.get('modo') === 'janela';
+  var EM_WEB = window.SPOT_WEB === true;   // versão do celular: o $pot fica ao lado da cotação
+  if (EM_WEB) document.body.classList.add('em-web');
   var VERSAO_DIEGO = params.get('versao') === 'diego' || window.SPOT_VERSAO_DIEGO === true;
   var temChrome = typeof chrome !== 'undefined' && chrome.storage && chrome.storage.sync;
   var MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -107,7 +109,7 @@
     // Ao vivo, mínima e máxima do dia vêm da própria fonte (mais completas que os pontos registrados).
     var vMin = d._viva && c.minima != null ? c.minima : (ext ? ext.min : null), vMax = d._viva && c.maxima != null ? c.maxima : (ext ? ext.max : null);
     var html = blocoAviso(d) +
-      '<div class="agora-grid"><div>' +
+      '<div class="agora-grid"><div class="agora-topo">' + (EM_WEB ? '<div class="spot-slot" id="spot-slot"></div>' : '') +
       '<div class="par">' + parBandeiras() + '<div><b>' + esc(c.nome || 'Dólar à vista') + '</b><small>USD / BRL</small></div></div>' +
       preco + varLinha +
       '<p class="resumo" id="news"' + (newsHTML(d) ? '' : ' hidden') + '>' + newsHTML(d) + '</p>' + (newsHTML(d) ? '' : '<div style="height:16px"></div>') +
@@ -131,6 +133,7 @@
     ligarPlayer($('#p-agora .player'));
     fotosAtalhos();
     desenharGrafico();
+    if (EM_WEB && spot && $('#spot-slot')) $('#spot-slot').appendChild(spot.el);
   }
 
   // ---------- Do Diego (gerencial): áudio e textos do dia ----------
@@ -147,22 +150,20 @@
       (url ? '<div class="barra"><i data-progresso></i></div>' : '') + '</div>' +
       (url ? '<audio preload="metadata" src="' + esc(url) + '"></audio>' : '') + '</div>';
   }
+  // Faixa fina do Diego: uma linha com o último texto; tocar leva a O que mexeu. O áudio, quando há, fica logo abaixo.
   function blocoDiego(d) {
     var dg = d.diego;
     if (!dg || (!dg.audio && !(dg.textos || []).length)) return '';
     var txs = (dg.textos || []).slice().sort(function (a, b) { return new Date(b.publicadoEm || b.criadoEm) - new Date(a.publicadoEm || a.criadoEm); });
-    var ult = txs[0];
-    var quando = [dg.audio && dg.audio.em, ult && (ult.publicadoEm || ult.criadoEm)].filter(Boolean).sort().pop();
-    var nn = qtosNovos();
-    var html = '<div class="card diego-card"><div class="dg-h"><span class="dg-tag">Do Diego</span>' +
-      (nn ? '<span class="dg-novos">' + nn + (nn === 1 ? ' novidade' : ' novidades') + '</span>' : '') +
-      '<span class="dg-hora">' + (quando ? 'Atualizado às ' + horaDe(quando) : '') + '</span></div>';
-    if (dg.audio) html += playerHTML(dg.audio.url, dg.audio.titulo || 'Áudio do Diego', dg.audio.duracaoSeg, 'compacto');
+    var ult = txs[0], nn = qtosNovos();
+    var html = '<div class="dg-faixa">';
     if (ult) {
-      html += '<button class="dg-txt" type="button" data-ir="mexeu" data-sel-ev="dg-' + esc(ult.id) + '"><b>' + esc(ult.titulo) + '</b>' +
-        '<span>' + esc(ult.resumo || textoPlano(ult.texto)) + '</span>' +
-        '<small>' + (nn > 1 ? 'Ver as ' + nn + ' novidades' : txs.length > 1 ? 'Ver os ' + txs.length + ' textos de hoje' : 'Ler o texto inteiro') + '</small></button>';
+      var dir = nn ? '<b class="dg-n">' + nn + (nn === 1 ? ' novo' : ' novos') + '</b>' : '<span>' + horaDe(ult.publicadoEm || ult.criadoEm) + (txs.length > 1 ? ' · ' + txs.length + ' textos' : '') + '</span>';
+      html += '<button class="dg-linha' + (nn ? ' tem-novo' : '') + '" type="button" data-ir="mexeu" data-sel-ev="dg-' + esc(ult.id) + '" aria-label="Do Diego: ' + esc(ult.titulo) + '. Abrir em O que mexeu">' +
+        '<span class="dg-tag">Do Diego</span><span class="dg-tit">' + esc(ult.titulo) + '</span><span class="dg-dir">' + dir +
+        '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></button>';
     }
+    if (dg.audio) html += playerHTML(dg.audio.url, dg.audio.titulo || 'Áudio do Diego', dg.audio.duracaoSeg, 'compacto');
     return html + '</div>';
   }
 
@@ -550,7 +551,7 @@
       { chave: 'lateral', rotulo: 'Voltar para a lateral', leve: true, fn: function () { if (temChrome) chrome.storage.local.set({ spotPos: { x: 14, desvio: 0 } }); mostrarNaTela(true); } }
     ];
     // fora da extensão (versão do celular) não há $pot nos sites para mostrar ou esconder
-    spot = SpotWidget.montar({ alvo: $('#spot-dock'), raizCSS: document.head, canto: 'br', dock: true, tamanho: 54, semFraseDeCotacao: true, acoes: temChrome ? acoes : [] });
+    spot = SpotWidget.montar({ alvo: $('#spot-dock'), raizCSS: document.head, canto: 'br', dock: true, tamanho: EM_WEB ? 88 : 54, semFraseDeCotacao: true, acoes: temChrome ? acoes : [] });
     var naTela = true, cfgTela = { acompanhar: 'todos', acompanharAntes: 'todos' };
     function botao(ch) { return spot.el.querySelector('.sw-acoes [data-chave="' + ch + '"]') || document.createElement('button'); }
     // Sempre as mesmas três opções, no mesmo lugar. A escolha atual fica clara (branca) e a outra escura.
@@ -578,7 +579,7 @@
     lerTela();
     if (temChrome) chrome.storage.onChanged.addListener(function (m) { if (m.acompanhar) lerTela(); });
     $('#dock-txt').addEventListener('click', function (e) { e.stopPropagation(); if (spot.aberto()) spot.fechar(); else spot.abrir(); });
-    document.addEventListener('click', function (e) { if (!e.target.closest('.spot-dock')) spot.fechar(); });
+    document.addEventListener('click', function (e) { if (!e.target.closest('.spot-dock, .spot-slot')) spot.fechar(); });
   }
   function rodape(dec) {
     var eti = $('#dock-eti');

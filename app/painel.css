@@ -423,3 +423,24 @@ body:not(.em-janela) .pane{padding-bottom:14px}
 .tab .tab-n{display:inline-grid;place-items:center;min-width:17px;height:17px;margin-left:5px;padding:0 4px;border-radius:99px;background:#2F6BFF;color:#fff;font-size:10.5px;font-weight:700;vertical-align:1px}
 @media (prefers-reduced-motion:reduce){.dg-h .dg-novos:before{animation:none}}
 .ev-mexeu.sel .dg-novo{color:#2F6BFF}
+
+/* faixa fina do Diego (0.4.4): uma linha, toque leva a O que mexeu */
+.dg-faixa{margin:0 0 12px;display:grid;gap:6px}
+.dg-linha{display:flex;align-items:center;gap:8px;width:100%;min-height:38px;padding:6px 8px 6px 6px;border-radius:12px;border:1px solid #2F4B86;background:#141a26;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.dg-linha:hover{border-color:#4C74C9}
+.dg-linha.tem-novo{border-color:#2F6BFF;box-shadow:0 0 0 3px rgba(47,107,255,.14)}
+.dg-linha .dg-tag{flex:none}
+.dg-tit{flex:1;min-width:0;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dg-dir{flex:none;display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--text-muted);font-variant-numeric:tabular-nums}
+.dg-dir .dg-n{color:#9DBBFF;font-weight:650}
+.dg-faixa .player{padding:6px 10px;border-radius:12px;background:#121417;border:1px solid #23272b;color:var(--text)}
+.dg-faixa .player .ilu{display:none}
+.dg-faixa .player .play{width:30px;height:30px}
+.dg-faixa .player .who b{font-size:12.5px}
+/* versão do celular: o $pot ao lado da cotação, no lugar do rodapé */
+.agora-topo{position:relative}
+.spot-slot{position:absolute;top:14px;right:0;z-index:5}
+.spot-slot .sw.dock{position:relative;display:block}
+.spot-slot .sw-balao{position:absolute;right:0;top:calc(100% + 8px);bottom:auto;transform-origin:top right;width:min(286px,calc(100vw - 32px))}
+.spot-slot .sw-balao:after{bottom:auto;top:-7px;transform:rotate(225deg);right:calc(var(--sw-tam) / 2 - 7px)}
+body.em-web .spot-dock{display:none}
