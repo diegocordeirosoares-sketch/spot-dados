@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "data": "2026-12-03",
-  "atualizadoEm": "2026-12-03T14:23:57-03:00",
+  "atualizadoEm": "2026-12-03T14:54:51-03:00",
   "audio": null,
   "textos": [
     {
@@ -13,6 +13,16 @@
       "criadoEm": "2026-12-03T13:34:52-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-03T14:23:57-03:00"
+    },
+    {
+      "id": "20261203-145422-outro-931e",
+      "tipo": "outro",
+      "titulo": "Dólar acelera à tarde · 03/12",
+      "texto": "*DÓLAR ACELERA À TARDE - 03/12*\n\n• *Dólar:* máxima de *+1,42% às 14h24 ▲*\n• *Ibovespa:* chegou a perder os 170 mil pontos (-1,52%) ▼\n\n*O que está no radar*\n• *Brasília:* a reunião de Lula com Câmara e Senado terminou sem anúncio do pacote fiscal.\n• *EUA:* dados fortes hoje e juros americanos em alta.\n\nO movimento ganhou força a partir das 14h, com bancos e varejo em queda na bolsa. Ainda não há um fato único confirmado para a virada.\n\n_Amanhã, 10h30: payroll dos EUA._",
+      "resumo": "Dólar bateu máxima de +1,42% às 14h24; Ibovespa chegou a perder os 170 mil pontos.",
+      "criadoEm": "2026-12-03T14:54:22-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-03T14:54:51-03:00"
     }
   ]
 }
