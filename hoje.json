@@ -13,11 +13,11 @@
     "simbolo": "USD/BRL",
     "nome": "Dólar à vista",
     "tipo": "à vista",
-    "valor": 5.667,
+    "valor": 5.686,
     "casas": 3,
     "fechamentoAnterior": 5.587,
     "variacaoPct": null,
-    "observadoEm": "2026-12-03T14:24:00-03:00",
+    "observadoEm": "2026-12-03T17:00:00-03:00",
     "fonte": "InfoMoney",
     "fonteUrl": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-03122026/"
   },
@@ -94,6 +94,15 @@
       "fonte": "InfoMoney",
       "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-03122026/",
       "evento": "n5"
+    },
+    {
+      "id": "p1700",
+      "em": "2026-12-03T17:00:00-03:00",
+      "valor": 5.686,
+      "casas": 3,
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-03122026/",
+      "evento": null
     }
   ],
   "linhaDoTempo": [
@@ -351,5 +360,5 @@
     "Edição publicada às 15h30, com o dia em andamento. Cotações anteriores às 10h54 não foram incluídas no gráfico.",
     "Variação e faixa do dólar à vista de 02/12 não foram incluídas por falta de fonte conferida."
   ],
-  "atualizadoEm": "2026-12-03T17:51:16-03:00"
+  "atualizadoEm": "2026-12-03T17:51:19-03:00"
 }
