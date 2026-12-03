@@ -6,7 +6,33 @@
   var params = new URLSearchParams(location.search);
   var EM_JANELA = params.get('modo') === 'janela';
   var EM_WEB = window.SPOT_WEB === true;   // versão do celular: o $pot fica ao lado da cotação
-  if (EM_WEB) document.body.classList.add('em-web');
+  if (EM_WEB) {
+    document.body.classList.add('em-web');
+    var tw = document.querySelector('.tabs-wrap'), pop = document.querySelector('.popup');
+    if (tw && pop) {
+      pop.appendChild(tw); tw.classList.add('doca');
+      var IC = {
+        agora: '<path d="M3 15.5 7.5 11l3.5 3 4.5-6 2.5 3" /><circle cx="20.5" cy="8.5" r="1.6" fill="currentColor" stroke="none"/>',
+        mexeu: '<path d="M13.5 2.8 6 13.2h5.2l-1.2 8 7.7-10.6h-5.3z" />',
+        vem: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M12 13.2v2.6l1.8 1.1"/>',
+        consulta: '<path d="M6 3.5h12v17l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/>'
+      };
+      ['agora', 'mexeu', 'vem', 'consulta'].forEach(function (a) {
+        var b = document.getElementById('t-' + a); if (!b) return;
+        b.innerHTML = '<svg class="doca-ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[a] + '</svg><span class="doca-txt">' + b.textContent + '</span>';
+      });
+      var ind = document.createElement('span'); ind.className = 'doca-ind'; ind.setAttribute('aria-hidden', 'true');
+      ind.innerHTML = '<svg class="doca-antena" viewBox="0 0 20 26" width="16" height="21"><path d="M10 12v12" stroke="#57B67C" stroke-width="2.4" stroke-linecap="round"/><text x="10" y="11" text-anchor="middle" font-size="13" font-weight="800" fill="#7ED29C" font-family="SpotInter,Inter,system-ui,sans-serif">$</text></svg>';
+      tw.querySelector('.tabbar').appendChild(ind);
+    }
+  }
+  function moverIndicador() {
+    var ind = document.querySelector('.doca-ind'), at = document.querySelector('.tab[aria-selected="true"]');
+    if (!ind || !at) return;
+    ind.style.width = at.offsetWidth + 'px'; ind.style.transform = 'translateX(' + at.offsetLeft + 'px)';
+    ind.classList.remove('pula'); void ind.offsetWidth; ind.classList.add('pula');
+  }
+  if (EM_WEB) { addEventListener('resize', moverIndicador); setTimeout(moverIndicador, 50); }
   var VERSAO_DIEGO = params.get('versao') === 'diego' || window.SPOT_VERSAO_DIEGO === true;
   var temChrome = typeof chrome !== 'undefined' && chrome.storage && chrome.storage.sync;
   var MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -101,7 +127,9 @@
     var preco = c && c.valor != null
       ? '<div class="preco"><span class="rs">R$</span>' + F.num(c.valor, c.casas || 3) + '</div>'
       : '<div class="preco indisp">Dado indisponível</div>';
-    var varLinha = c && c.valor != null
+    var varLinha = EM_WEB && c && c.valor != null
+      ? '<div class="atualizado"><i aria-hidden="true"></i>Atualizado às ' + horaDe(c.observadoEm) + (v != null ? '<span class="sr">, ' + (v > 0 ? 'alta' : v < 0 ? 'queda' : 'estável') + ' de ' + F.pct(Math.abs(v)) + ' sobre ontem</span>' : '') + '</div>'
+      : c && c.valor != null
       ? '<div class="var-linha">' + (v != null ? chipVar(v) + '<span>sobre ontem</span><span>·</span>' : '') + '<span>' + horaDe(c.observadoEm) + ' · ' + esc(c.fonte) + '</span></div>'
       : '<div class="var-linha"><span>Última leitura indisponível</span></div>';
     var s = d.serie || [], ext = L.extremos({ serie: s, cotacao: {} }), ab = s[0];
@@ -111,7 +139,7 @@
     var html = blocoAviso(d) +
       '<div class="agora-grid"><div class="agora-topo">' + (EM_WEB ? '<div class="spot-slot" id="spot-slot"></div>' : '') +
       '<div class="par">' + parBandeiras() + '<div><b>' + esc(c.nome || 'Dólar à vista') + '</b><small>USD / BRL</small></div></div>' +
-      preco + varLinha + (EM_WEB ? faixaConta(d) : '') +
+      preco + varLinha + (EM_WEB ? faixaConta(d) + chipAlerta() : '') +
       '<p class="resumo" id="news"' + (newsHTML(d) ? '' : ' hidden') + '>' + newsHTML(d) + '</p>' + (newsHTML(d) ? '' : '<div style="height:16px"></div>') +
       blocoDiego(d) +
       '</div><div>' +
@@ -267,7 +295,9 @@
     var h0 = 9, hs = s.map(function (p) { return horaNum(p.em); });
     // o eixo vai até o último fato do dia, mesmo que a última cotação seja anterior
     var fUlt = fatosDoDia(d).map(function (f) { return horaNum(f.em); }).concat(hs[hs.length - 1]);
-    var h1 = Math.min(18, Math.max(13, Math.ceil(Math.max.apply(null, fUlt) + 0.2)));
+    // depois das 18h a cotação continua (mercado de fora): o eixo vai até 21h e nada passa da borda
+    var h1 = Math.min(21, Math.max(13, Math.ceil(Math.max.apply(null, fUlt) + 0.2)));
+    if (hs[hs.length - 1] > h1) { s = s.filter(function (p) { return horaNum(p.em) <= h1; }); hs = s.map(function (p) { return horaNum(p.em); }); }
     h0 = Math.min(h0, Math.floor(hs[0]));
     var vals = s.map(function (p) { return p.valor; }); if (c.fechamentoAnterior) vals.push(c.fechamentoAnterior);
     var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), rg = Math.max(hi - lo, 0.02);
@@ -281,7 +311,7 @@
       g += '<line class="grade" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(t) + '" y2="' + Y(t) + '"/>';
       g += '<text x="' + (pl - 6) + '" y="' + (Y(t) + 3.5) + '" text-anchor="end">' + F.num(t, passo < 0.01 ? 3 : 2) + '</text>';
     }
-    for (var hx = h0; hx <= h1; hx++) g += '<text x="' + X(hx) + '" y="' + (H - 4) + '" text-anchor="middle">' + hx + 'h</text>';
+    for (var hx = h0, passoH = h1 - h0 > 9 ? 2 : 1; hx <= h1; hx += passoH) g += '<text x="' + X(hx) + '" y="' + (H - 4) + '" text-anchor="middle">' + hx + 'h</text>';
     if (c.fechamentoAnterior) g += '<line class="ontem" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(c.fechamentoAnterior) + '" y2="' + Y(c.fechamentoAnterior) + '"/>';
     var pts = s.map(function (p, i) { return [X(hs[i]), Y(p.valor)]; });
     var linha = pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
@@ -497,6 +527,7 @@
     if (aba === 'agora') desenharGrafico();
     if (ancora) { var el = document.getElementById(ancora); if (el) el.scrollIntoView({ block: 'start' }); }
     try { sessionStorage.setItem('spot-aba', aba); } catch (e) {}
+    if (EM_WEB) moverIndicador();
   }
   ABAS.forEach(function (a, i) {
     var t = $('#t-' + a);
@@ -548,9 +579,76 @@
   // Perto de um dado da agenda: faixa com contagem regressiva logo abaixo da cotação.
   var web = { arrastou: false, pos: null, faixaAnt: null };
   try { web.pos = JSON.parse(localStorage.getItem('spot-pos')); } catch (e) {}
+  // ---------- alerta de preço (com o app aberto; com ele fechado precisa do serviço de avisos) ----------
+  function alertas() { try { return JSON.parse(localStorage.getItem('spot-alertas')) || []; } catch (e) { return []; } }
+  function salvarAlertas(a) { try { localStorage.setItem('spot-alertas', JSON.stringify(a)); } catch (e) {} }
+  function chipAlerta() {
+    var a = alertas(); if (!a.length) return '';
+    return '<div class="alertas">' + a.map(function (x, i) {
+      return '<button class="alerta-chip" type="button" data-tirar-alerta="' + i + '"><span aria-hidden="true">' + (x.dir === 'acima' ? '↑' : '↓') + '</span>Aviso em R$ ' + F.num(x.valor, 3) + '<small>tocar para tirar</small></button>';
+    }).join('') + '</div>';
+  }
+  function abrirFolha(html) {
+    var f = $('#folha'); if (!f) { f = document.createElement('div'); f.id = 'folha'; f.className = 'folha-fundo'; document.body.appendChild(f); }
+    f.innerHTML = '<div class="folha" role="dialog" aria-modal="true"><span class="folha-pega" aria-hidden="true"></span>' + html + '</div>';
+    f.hidden = false; requestAnimationFrame(function () { f.classList.add('aberta'); });
+    f.onclick = function (e) { if (e.target === f || e.target.closest('[data-fechar]')) fecharFolha(); };
+    var primeiro = f.querySelector('input'); if (primeiro) setTimeout(function () { primeiro.focus(); }, 250);
+    return f;
+  }
+  function fecharFolha() { var f = $('#folha'); if (!f) return; f.classList.remove('aberta'); setTimeout(function () { f.hidden = true; }, 250); }
+  function folhaAlerta() {
+    var c = estado.dados && estado.dados.cotacao, atual = c && c.valor;
+    var f = abrirFolha('<h3>Me avise quando o dólar chegar em</h3><p class="folha-sub">Agora: R$ ' + (atual ? F.num(atual, 3) : '…') + '</p>' +
+      '<label class="campo-valor"><span>R$</span><input id="alerta-valor" inputmode="decimal" placeholder="' + (atual ? F.num(atual * 1.01, 2) : '5,70') + '"></label>' +
+      '<div class="atalhos-valor">' + (atual ? [-1, -0.5, 0.5, 1].map(function (p) { var v = atual * (1 + p / 100); return '<button type="button" data-valor="' + v.toFixed(3) + '">' + (p > 0 ? '+' : '') + String(p).replace('.', ',') + '%<small>' + F.num(v, 3) + '</small></button>'; }).join('') : '') + '</div>' +
+      '<button class="folha-ok" type="button" id="alerta-criar">Avisar</button><button class="folha-leve" type="button" data-fechar>Agora não</button>' +
+      '<p class="folha-nota">O $pot avisa com o app aberto ou quando você volta para ele.</p>');
+    f.querySelectorAll('[data-valor]').forEach(function (b) { b.onclick = function () { $('#alerta-valor').value = F.num(+b.dataset.valor, 3); }; });
+    $('#alerta-criar').onclick = function () {
+      var v = parseFloat(String($('#alerta-valor').value).replace(/\./g, '').replace(',', '.'));
+      if (!v || !atual) { $('#alerta-valor').focus(); return; }
+      var a = alertas(); a.push({ valor: v, dir: v >= atual ? 'acima' : 'abaixo', criadoEm: Date.now() }); salvarAlertas(a);
+      fecharFolha(); ultimaChave = null; render(estado.dados);
+      if (window.Notification && Notification.permission === 'default') Notification.requestPermission();
+    };
+  }
+  function conferirAlertas(d) {
+    var c = d && d.cotacao; if (!c || c.valor == null) return;
+    var a = alertas(), batidos = a.filter(function (x) { return x.dir === 'acima' ? c.valor >= x.valor : c.valor <= x.valor; });
+    if (!batidos.length) return;
+    salvarAlertas(a.filter(function (x) { return batidos.indexOf(x) < 0; }));
+    var x = batidos[0], txt = 'O dólar chegou a R$ ' + F.num(c.valor, 3) + '. Você pediu aviso em R$ ' + F.num(x.valor, 3) + '.';
+    if (spot) { spot.avisar && spot.avisar('Seu alerta', txt); var b = spot.el.querySelector('.sw-botao'); b.classList.remove('reage-sobe', 'reage-cai'); void b.offsetWidth; b.classList.add(x.dir === 'acima' ? 'reage-sobe' : 'reage-cai'); }
+    try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch (e) {}
+    try { if (window.Notification && Notification.permission === 'granted' && document.visibilityState === 'hidden') new Notification('$pot · seu alerta', { body: txt }); } catch (e) {}
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-tirar-alerta]'); if (!b) return;
+    var a = alertas(); a.splice(+b.dataset.tirarAlerta, 1); salvarAlertas(a); ultimaChave = null; render(estado.dados);
+  });
+  // ---------- falar com a Mesa (formulário; o envio depende do serviço de mensagens) ----------
+  function folhaContato() {
+    var f = abrirFolha('<h3>Falar com a Mesa</h3><p class="folha-sub">Deixe seu nome e telefone. O Diego responde pelo WhatsApp.</p>' +
+      '<label class="campo"><span>Nome</span><input id="ct-nome" autocomplete="name"></label>' +
+      '<label class="campo"><span>Telefone com DDD</span><input id="ct-tel" inputmode="tel" autocomplete="tel" placeholder="(11) 90000-0000"></label>' +
+      '<label class="campo"><span>Mensagem</span><textarea id="ct-msg" rows="3" placeholder="Ex.: Quero cotar uma remessa para os EUA"></textarea></label>' +
+      '<label class="aceite"><input type="checkbox" id="ct-ok"> Aceito que a Mesa de Câmbio use meu nome e telefone para responder este contato.</label>' +
+      '<button class="folha-ok" type="button" id="ct-enviar">Enviar para a Mesa</button><button class="folha-leve" type="button" data-fechar>Cancelar</button>');
+    $('#ct-enviar').onclick = function () {
+      var nome = $('#ct-nome').value.trim(), tel = $('#ct-tel').value.replace(/\D/g, ''), msg = $('#ct-msg').value.trim();
+      if (!nome) return $('#ct-nome').focus(); if (tel.length < 10) return $('#ct-tel').focus(); if (!$('#ct-ok').checked) return $('#ct-ok').focus();
+      var envio = window.SPOT_MENSAGENS ? fetch(window.SPOT_MENSAGENS, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nome: nome, telefone: tel, mensagem: msg }) }).then(function (r) { if (!r.ok) throw new Error(); }) : Promise.resolve();
+      $('#ct-enviar').disabled = true; $('#ct-enviar').textContent = 'Enviando…';
+      envio.then(function () {
+        f.querySelector('.folha').innerHTML = '<span class="folha-pega" aria-hidden="true"></span><h3>Mensagem enviada</h3><p class="folha-sub">Obrigado, ' + esc(nome.split(' ')[0]) + '. A Mesa de Câmbio responde no seu WhatsApp.</p><button class="folha-ok" type="button" data-fechar>Fechar</button>';
+      }).catch(function () { $('#ct-enviar').disabled = false; $('#ct-enviar').textContent = 'Não foi. Tentar de novo'; });
+    };
+  }
   function acoesWeb() {
-    var a = [{ rotulo: 'Ver o que mexeu', fn: function () { spot.fechar(); irPara('mexeu'); } }];
-    if (window.SPOT_CONTATO) a.push({ rotulo: 'Falar com a Mesa', leve: true, fn: function () { spot.fechar(); window.open(window.SPOT_CONTATO, '_blank', 'noopener'); } });
+    var a = [{ rotulo: 'Ver o que mexeu', fn: function () { spot.fechar(); irPara('mexeu'); } },
+      { rotulo: 'Avisar num valor', leve: true, fn: function () { spot.fechar(); folhaAlerta(); } }];
+    if (window.SPOT_FORM_CONTATO) a.push({ rotulo: 'Falar com a Mesa', leve: true, fn: function () { spot.fechar(); folhaContato(); } });
     a.push({ chave: 'volta', rotulo: 'Voltar para o lugar', leve: true, fn: function () { web.pos = null; try { localStorage.removeItem('spot-pos'); } catch (e) {} spot.fechar(); colocarSpot(); } });
     return a;
   }
@@ -595,6 +693,18 @@
     }
     b.addEventListener('pointerup', solta); b.addEventListener('pointercancel', solta);
     addEventListener('resize', colocarSpot);
+  }
+  // olhos que viram placar: seta e variação do dia, alternando com os olhos (igual ao $pot do computador)
+  var timerPlacar = null, mostrandoPlacar = false;
+  function cicloPlacar() {
+    if (!spot || timerPlacar) return;
+    var passo = function () {
+      var dec = spot.decisao(), svg = spot.el.querySelector('svg.spot-svg');
+      mostrandoPlacar = !mostrandoPlacar && dec && dec.variacao != null;
+      SpotDesenho.placar(svg, spot.prefixo, dec, mostrandoPlacar);
+      timerPlacar = setTimeout(passo, mostrandoPlacar ? 5000 : 3500);
+    };
+    timerPlacar = setTimeout(passo, 1200);
   }
   // reação quando o dólar muda de faixa (passa de 0,30% ou de 0,70%): pula na alta, murcha na queda
   function reagir(dec) {
@@ -730,7 +840,7 @@
     var tocando = Array.prototype.some.call(document.querySelectorAll('.player audio'), function (a) { return !a.paused; });
     if (!tocando) renderAgora(d);
     renderMexeu(d); if (!tocando) renderVem(d); renderConsulta(d);
-    if (spot) { var dec = spot.atualizar(d); rodape(dec); reagir(dec); }
+    if (spot) { var dec = spot.atualizar(d); rodape(dec); reagir(dec); if (EM_WEB) { conferirAlertas(d); cicloPlacar(); } }
   }
 
   function avisarAberto() {

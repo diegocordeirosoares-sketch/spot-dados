@@ -100,7 +100,7 @@
     // Com o balão aberto o texto e os botões não mudam de lugar: a atualização espera ele fechar.
     function fechar() {
       balao.hidden = true; clearTimeout(timer); $('.sw-rot').classList.remove('novo');
-      if (pendente) { var p = pendente; pendente = null; textos(p.d, p.dec); }
+      if (pendente && pendente.d) { var p = pendente; pendente = null; textos(p.d, p.dec); } else pendente = null;
     }
     balao.addEventListener('mouseenter', function () { clearTimeout(timer); });
     balao.addEventListener('mouseleave', function () { if (!balao.hidden) abrir(5); });
@@ -180,7 +180,14 @@
       D.pulsar(svg, pre);
     }
 
-    return { el: el, prefixo: pre, atualizar: atualizar, abrir: abrir, fechar: fechar, aberto: function () { return !balao.hidden; }, decisao: function () { return ultimoDec; } };
+    // recado avulso no balão (ex.: alerta de preço do usuário)
+    function avisar(titulo, texto) {
+      $('.sw-leg').textContent = titulo; $('.sw-msg').textContent = texto; $('.sw-msg').hidden = false; balao.classList.remove('enxuto');
+      $('.sw-meta').innerHTML = ''; $('.sw-aviso').hidden = true; $('.sw-rot').classList.add('novo');
+      if (ultimoDec) pendente = pendente || { d: null, dec: ultimoDec };
+      abrir(14); D.pulsar(svg, pre);
+    }
+    return { el: el, prefixo: pre, atualizar: atualizar, avisar: avisar, abrir: abrir, fechar: fechar, aberto: function () { return !balao.hidden; }, decisao: function () { return ultimoDec; } };
   }
 
   raiz.SpotWidget = { montar: montar, CSS: CSS };
