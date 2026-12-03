@@ -111,7 +111,7 @@
     var html = blocoAviso(d) +
       '<div class="agora-grid"><div class="agora-topo">' + (EM_WEB ? '<div class="spot-slot" id="spot-slot"></div>' : '') +
       '<div class="par">' + parBandeiras() + '<div><b>' + esc(c.nome || 'Dólar à vista') + '</b><small>USD / BRL</small></div></div>' +
-      preco + varLinha +
+      preco + varLinha + (EM_WEB ? faixaConta(d) : '') +
       '<p class="resumo" id="news"' + (newsHTML(d) ? '' : ' hidden') + '>' + newsHTML(d) + '</p>' + (newsHTML(d) ? '' : '<div style="height:16px"></div>') +
       blocoDiego(d) +
       '</div><div>' +
@@ -133,7 +133,7 @@
     ligarPlayer($('#p-agora .player'));
     fotosAtalhos();
     desenharGrafico();
-    if (EM_WEB && spot && $('#spot-slot')) $('#spot-slot').appendChild(spot.el);
+    if (EM_WEB) { estado.relogioBase = Date.now(); colocarSpot(); tictac(); }
   }
 
   // ---------- Do Diego (gerencial): áudio e textos do dia ----------
@@ -543,6 +543,97 @@
 
   // ---------- $pot no canto do painel ----------
   var spot = null;
+  // ---------- versão do celular: o $pot ajuda, não só enfeita ----------
+  // Tocar: leitura rápida do momento + atalhos (O que mexeu, falar com a Mesa). Arrastar: muda de lugar e fica salvo.
+  // Perto de um dado da agenda: faixa com contagem regressiva logo abaixo da cotação.
+  var web = { arrastou: false, pos: null, faixaAnt: null };
+  try { web.pos = JSON.parse(localStorage.getItem('spot-pos')); } catch (e) {}
+  function acoesWeb() {
+    var a = [{ rotulo: 'Ver o que mexeu', fn: function () { spot.fechar(); irPara('mexeu'); } }];
+    if (window.SPOT_CONTATO) a.push({ rotulo: 'Falar com a Mesa', leve: true, fn: function () { spot.fechar(); window.open(window.SPOT_CONTATO, '_blank', 'noopener'); } });
+    a.push({ chave: 'volta', rotulo: 'Voltar para o lugar', leve: true, fn: function () { web.pos = null; try { localStorage.removeItem('spot-pos'); } catch (e) {} spot.fechar(); colocarSpot(); } });
+    return a;
+  }
+  function colocarSpot() {
+    if (!spot) return;
+    var volta = spot.el.querySelector('[data-chave="volta"]'); if (volta) volta.hidden = !web.pos;
+    if (web.pos) {
+      if (spot.el.parentNode !== document.body) document.body.appendChild(spot.el);
+      spot.el.classList.add('solto');
+      var w = spot.el.offsetWidth || 88, h = spot.el.querySelector('.sw-botao').offsetHeight || 82;
+      spot.el.style.left = Math.max(6, Math.min(innerWidth - w - 6, web.pos.x * innerWidth)) + 'px';
+      spot.el.style.top = Math.max(6, Math.min(innerHeight - h - 6, web.pos.y * innerHeight)) + 'px';
+      spot.el.classList.toggle('balao-cima', web.pos.y > 0.55);
+      spot.el.classList.toggle('balao-esq', web.pos.x < 0.4);
+    } else {
+      spot.el.classList.remove('solto', 'balao-cima', 'balao-esq'); spot.el.style.left = spot.el.style.top = '';
+      var slot = $('#spot-slot'); if (slot && spot.el.parentNode !== slot) slot.appendChild(spot.el);
+    }
+  }
+  function ligarArrasto() {
+    var b = spot.el.querySelector('.sw-botao'), x0, y0, l0, t0, ativo = false, moveu = false;
+    b.style.touchAction = 'none';
+    b.addEventListener('pointerdown', function (e) {
+      var r = spot.el.getBoundingClientRect(); ativo = true; moveu = false; x0 = e.clientX; y0 = e.clientY; l0 = r.left; t0 = r.top;
+      try { b.setPointerCapture(e.pointerId); } catch (er) {}
+    });
+    b.addEventListener('pointermove', function (e) {
+      if (!ativo) return;
+      var dx = e.clientX - x0, dy = e.clientY - y0;
+      if (!moveu && Math.abs(dx) + Math.abs(dy) < 8) return;
+      if (!moveu) { moveu = true; spot.fechar(); if (spot.el.parentNode !== document.body) document.body.appendChild(spot.el); spot.el.classList.add('solto', 'arrastando'); }
+      spot.el.style.left = (l0 + dx) + 'px'; spot.el.style.top = (t0 + dy) + 'px';
+    });
+    function solta() {
+      if (!ativo) return; ativo = false; if (!moveu) return;
+      web.arrastou = true; setTimeout(function () { web.arrastou = false; }, 60);
+      spot.el.classList.remove('arrastando');
+      var r = spot.el.getBoundingClientRect();
+      web.pos = { x: r.left / innerWidth, y: r.top / innerHeight };
+      try { localStorage.setItem('spot-pos', JSON.stringify(web.pos)); } catch (er) {}
+      colocarSpot();
+    }
+    b.addEventListener('pointerup', solta); b.addEventListener('pointercancel', solta);
+    addEventListener('resize', colocarSpot);
+  }
+  // reação quando o dólar muda de faixa (passa de 0,30% ou de 0,70%): pula na alta, murcha na queda
+  function reagir(dec) {
+    if (!EM_WEB || !spot || !dec) return;
+    if (web.faixaAnt && web.faixaAnt !== dec.faixa) {
+      var b = spot.el.querySelector('.sw-botao'), sobe = /alta/.test(dec.faixa) || (/lateral/.test(web.faixaAnt) && dec.variacao > 0);
+      b.classList.remove('reage-sobe', 'reage-cai'); void b.offsetWidth; b.classList.add(sobe ? 'reage-sobe' : 'reage-cai');
+    }
+    web.faixaAnt = dec.faixa;
+  }
+  // contagem regressiva: de 30 min antes até a hora do dado
+  var MIN_ANTES = 30, timerConta = null;
+  function proximoDado(d) {
+    var agora = agoraRef(d).getTime(), r = null;
+    (d.agenda || []).forEach(function (e) {
+      if (e.resultado) return;
+      var t = new Date(e.em).getTime(), dt = t - agora;
+      if (dt > 0 && dt <= MIN_ANTES * 60000 && (!r || t < new Date(r.em).getTime())) r = e;
+    });
+    return r;
+  }
+  function faixaConta(d) {
+    var e = proximoDado(d);
+    if (!e) return '';
+    return '<button class="conta" type="button" data-ir="vem" data-em="' + esc(e.em) + '"><span class="conta-rel" aria-hidden="true"></span>' +
+      '<span class="conta-txt"><b>' + esc(e.nomeCurto || e.titulo) + '</b><small>' + (PAIS[e.pais] || e.pais || '') + ' · sai às ' + horaDe(e.em) + '</small></span>' +
+      '<span class="conta-t" data-conta>--:--</span></button>';
+  }
+  function tictac() {
+    clearInterval(timerConta);
+    var el = document.querySelector('.conta [data-conta]'); if (!el) return;
+    var alvo = new Date(el.closest('.conta').dataset.em).getTime();
+    var passo = function () {
+      var ms = alvo - (estado.dados ? agoraRef(estado.dados).getTime() + (Date.now() - estado.relogioBase) : Date.now());
+      if (ms <= 0) { el.textContent = 'agora'; clearInterval(timerConta); return; }
+      var s = Math.ceil(ms / 1000); el.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    };
+    passo(); timerConta = setInterval(passo, 1000);
+  }
   if (!EM_JANELA && typeof SpotWidget !== 'undefined') {
     var temChrome = typeof chrome !== 'undefined' && chrome.storage && chrome.storage.sync;
     var acoes = [
@@ -551,7 +642,10 @@
       { chave: 'lateral', rotulo: 'Voltar para a lateral', leve: true, fn: function () { if (temChrome) chrome.storage.local.set({ spotPos: { x: 14, desvio: 0 } }); mostrarNaTela(true); } }
     ];
     // fora da extensão (versão do celular) não há $pot nos sites para mostrar ou esconder
-    spot = SpotWidget.montar({ alvo: $('#spot-dock'), raizCSS: document.head, canto: 'br', dock: true, tamanho: EM_WEB ? 88 : 54, semFraseDeCotacao: true, acoes: temChrome ? acoes : [] });
+    if (EM_WEB) acoes = acoesWeb();
+    spot = SpotWidget.montar({ alvo: $('#spot-dock'), raizCSS: document.head, canto: 'br', dock: true, tamanho: EM_WEB ? 88 : 54, semFraseDeCotacao: !EM_WEB, acoes: temChrome || EM_WEB ? acoes : [],
+      aoClicar: function () { if (web.arrastou) { web.arrastou = false; return true; } return false; } });
+    if (EM_WEB) ligarArrasto();
     var naTela = true, cfgTela = { acompanhar: 'todos', acompanharAntes: 'todos' };
     function botao(ch) { return spot.el.querySelector('.sw-acoes [data-chave="' + ch + '"]') || document.createElement('button'); }
     // Sempre as mesmas três opções, no mesmo lugar. A escolha atual fica clara (branca) e a outra escura.
@@ -636,7 +730,7 @@
     var tocando = Array.prototype.some.call(document.querySelectorAll('.player audio'), function (a) { return !a.paused; });
     if (!tocando) renderAgora(d);
     renderMexeu(d); if (!tocando) renderVem(d); renderConsulta(d);
-    if (spot) rodape(spot.atualizar(d));
+    if (spot) { var dec = spot.atualizar(d); rodape(dec); reagir(dec); }
   }
 
   function avisarAberto() {

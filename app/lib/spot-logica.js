@@ -176,11 +176,18 @@
       var amp = ext && c.fechamentoAnterior ? (ext.max - ext.min) / c.fechamentoAnterior * 100 : 0;
       if (fx === 'lateral' && amp >= AMPLITUDE_VOL) mercado = 'vol';
     }
-    var evento = null;
+    // O evento só manda no $pot perto da hora dele: dos 30 min antes até 90 min depois do resultado.
+    // Fora disso vale o mercado. (Antes, o primeiro evento do dia ficava no balão o dia inteiro.)
+    var agora = d._agora ? new Date(d._agora).getTime() : Date.now();
+    var evento = null, dist = Infinity;
     (d.agenda || []).forEach(function (e) {
       if (!TIPO_ESTADO[e.tipo]) return;
       if (hoje && dataISO(e.em) !== hoje) return;
-      if (d.destaqueEvento ? d.destaqueEvento === e.id : (!evento)) evento = e;
+      var t = new Date(e.resultado && e.resultado.em || e.em).getTime(), dt = (t - agora) / 60000;
+      var ativo = e.resultado ? dt <= 1 && dt >= -90 : dt <= 30 && dt >= -20;
+      if (!ativo) return;
+      var peso = d.destaqueEvento === e.id ? -1 : Math.abs(dt);
+      if (peso < dist) { dist = peso; evento = e; }
     });
 
     if (d.feriado) {
