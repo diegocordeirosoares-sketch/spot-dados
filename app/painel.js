@@ -58,6 +58,7 @@
     externo: ic('<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>', 13),
     grafico: ic('<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>', 13),
     info: ic('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>', 14),
+    fechar: ic('<path d="M6 6l12 12M18 6 6 18"/>', 16),
     fone: ic('<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/>', 13)
   };
   var PLAY = '<svg class="i-play" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M6.5 4.2 15.8 10l-9.3 5.8Z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><rect x="5" y="4" width="3.4" height="12" rx="1" fill="currentColor"/><rect x="11.6" y="4" width="3.4" height="12" rx="1" fill="currentColor"/></svg>';
@@ -1002,14 +1003,14 @@
   }
   // linha do balão do $pot: a conta do cliente em reais, comparada com ontem
   function linhaVoce(d) {
+    var lv = linhaVencimento(); if (lv) return lv;
     var p = perfil(), c = d && d.cotacao;
     if (!p) return { html: 'Você paga ou recebe em dólar? <b>Me conta</b> e eu faço a conta em reais para você.', pergunta: true };
     if (p.lado === 'acompanha' || !p.valor || !c || c.valor == null) return null;
     var total = p.valor * c.valor, ant = c.fechamentoAnterior, dif = ant ? p.valor * (c.valor - ant) : null;
     var verbo = p.lado === 'paga' ? 'custam' : 'valem';
-    var h = 'Seus <b>' + esc(usdCurto(p.valor)) + '</b> hoje ' + verbo + ' <b>R$ ' + F.num(total, 0) + '</b>.';
-    if (dif != null && Math.abs(dif) >= 1) h += ' <span class="' + (dif > 0 ? 'up' : 'dn') + '">R$ ' + F.num(Math.abs(dif), 0) + (dif > 0 ? ' a mais' : ' a menos') + '</span> que ontem.';
-    else if (dif != null) h += ' O mesmo que ontem.';
+    var h = 'Seus <b>' + esc(usdCurto(p.valor)) + '</b> hoje ' + verbo + ' <b>R$ ' + F.num(total, 0) + '</b>';
+    if (dif != null && Math.abs(dif) >= 1) h += ' <span class="' + (dif > 0 ? 'up' : 'dn') + '">' + (dif > 0 ? '+' : '−') + 'R$ ' + F.num(Math.abs(dif), 0) + '</span> sobre ontem';
     return { html: h };
   }
   function folhaPerfil() {
@@ -1175,6 +1176,151 @@
     $('#calc-wa').addEventListener('click', function () { conta('toque/pedir-cotacao/' + calc.tipo); });
     conta2();
   }
+
+  // ---------- Fase 2 (04/12): Meu dólar, com vencimentos, cenários e operações. Tudo só neste aparelho. ----------
+  function lerLista(k) { try { var v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+  function gravarLista(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function hojeBR() { return F.dataISO(new Date().toISOString()); }
+  function diasAte(data) { return Math.round((new Date(data + 'T12:00:00-03:00') - new Date(hojeBR() + 'T12:00:00-03:00')) / 864e5); }
+  function dataBR(data) { var p = data.split('-'); return p[2] + '/' + p[1]; }
+  function quandoTxt(n) { return n === 0 ? 'vence hoje' : n === 1 ? 'vence amanhã' : n > 1 ? 'vence em ' + n + ' dias' : 'venceu há ' + (-n) + (n === -1 ? ' dia' : ' dias'); }
+  function vencs() { return lerLista('spot-vencs').sort(function (a, b) { return a.data < b.data ? -1 : 1; }); }
+  function cotAgora() { var c = estado.dados && estado.dados.cotacao; return c && c.valor != null ? c.valor : null; }
+  function reais(v) { return 'R$ ' + F.num(Math.abs(v), 0); }
+  // linha do balão quando há vencimento anotado: o mais próximo que ainda não passou
+  function linhaVencimento() {
+    var cot = cotAgora(), v = vencs().filter(function (x) { return diasAte(x.data) >= 0; })[0];
+    if (!v || cot == null) return null;
+    var n = diasAte(v.data), total = v.valor * cot, dif = v.cotAnotada ? v.valor * (cot - v.cotAnotada) : null;
+    // curto, para o balão não crescer: nome e prazo numa linha, valor de hoje e mudança desde que anotou na outra
+    var h = '<b>' + esc(v.desc || (v.lado === 'recebe' ? 'Recebimento' : 'Pagamento')) + '</b> · ' + esc(usdCurto(v.valor)) + ' ' + quandoTxt(n) + '<br>Hoje ' + (v.lado === 'recebe' ? 'vale' : 'custa') + ' <b>' + reais(total) + '</b>';
+    if (dif != null && Math.abs(dif) >= 1) h += ' <span class="' + (dif > 0 ? 'up' : 'dn') + '">' + (dif > 0 ? '+' : '−') + reais(dif) + '</span> desde que anotou';
+    return { html: h };
+  }
+  function cenariosHTML(valor, lado) {
+    var cot = cotAgora(); if (cot == null) return '';
+    return '<div class="cen"><p class="cen-t">E se o dólar andar até lá</p><div class="cen-g">' + [-5, -3, -1, 1, 3, 5].map(function (p) {
+      var dif = valor * cot * p / 100;
+      return '<div class="' + (p > 0 ? 'up' : 'dn') + '"><small>' + (p > 0 ? '+' : '−') + Math.abs(p) + '%</small><b>' + F.num(cot * (1 + p / 100), 3) + '</b><span>' + (dif > 0 ? '+' : '−') + F.mil(Math.abs(dif)).replace(' mil', 'k') + '</span></div>';
+    }).join('') + '</div><p class="cen-n">' + (lado === 'recebe' ? 'Quanto o que você recebe muda em reais.' : 'Quanto a sua conta muda em reais.') + ' Não é previsão: mostra o tamanho do risco. Travar a taxa hoje é o que a Mesa chama de hedge.</p></div>';
+  }
+  function ops() { return lerLista('spot-ops').sort(function (a, b) { return a.data < b.data ? 1 : -1; }); }
+  function resumoOps() {
+    var cot = cotAgora(), o = ops(), out = [];
+    ['compra', 'venda'].forEach(function (t) {
+      var l = o.filter(function (x) { return x.tipo === t; }); if (!l.length) return;
+      var us = l.reduce(function (s, x) { return s + x.valor; }, 0), rs = l.reduce(function (s, x) { return s + x.valor * x.taxa; }, 0), pm = rs / us;
+      var txt = '<div class="ops-res"><small>' + (t === 'compra' ? 'Você comprou' : 'Você vendeu') + ' ' + esc(usdCurto(us)) + ' em ' + l.length + (l.length === 1 ? ' operação' : ' operações') + '</small><b>Preço médio R$ ' + F.num(pm, 4) + '</b>';
+      if (cot != null) { var d = (cot / pm - 1) * 100; txt += '<span>Dólar agora R$ ' + F.num(cot, 4) + ', <i class="' + (d > 0 ? 'up' : 'dn') + '">' + F.pct(Math.abs(d)) + (d > 0 ? ' acima' : ' abaixo') + '</i> do seu preço médio.</span>'; }
+      out.push(txt + '</div>');
+    });
+    return out.join('');
+  }
+  var meuDolar = { aba: 'venc', abrir: null, form: null };
+  function folhaMeuDolar(aba) {
+    conta('toque/meu-dolar');
+    if (aba) meuDolar.aba = aba;
+    var f = abrirFolha('<div id="md"></div>', true);
+    desenharMeuDolar(f);
+  }
+  function desenharMeuDolar(f) {
+    var p = perfil(), cot = cotAgora(), L2 = { paga: 'Pago em dólar', recebe: 'Recebo em dólar', acompanha: 'Só acompanho' };
+    var h = '<div class="md-cab"><h3>Meu dólar</h3><button type="button" class="md-lado" data-meu-lado>' + (p ? L2[p.lado] + (p.valor && p.lado !== 'acompanha' ? ' · ' + esc(usdCurto(p.valor)) : '') : 'Escolher meu lado') + '</button></div>' +
+      '<div class="md-abas" role="tablist"><button type="button" role="tab" data-md-aba="venc" aria-selected="' + (meuDolar.aba === 'venc') + '">Vencimentos</button><button type="button" role="tab" data-md-aba="ops" aria-selected="' + (meuDolar.aba === 'ops') + '">Operações fechadas</button></div>';
+    if (meuDolar.aba === 'venc') {
+      var vs = vencs();
+      h += vs.length ? '<ul class="md-lista">' + vs.map(function (v) {
+        var n = diasAte(v.data), ab = meuDolar.abrir === v.id, dif = cot != null && v.cotAnotada ? v.valor * (cot - v.cotAnotada) : null;
+        return '<li class="md-item' + (ab ? ' on' : '') + (n < 0 ? ' passou' : '') + '"><button type="button" class="md-linha" data-md-abrir="' + v.id + '" aria-expanded="' + ab + '">' +
+          '<span class="md-dia"><b>' + dataBR(v.data).split('/')[0] + '</b>' + MESES[+v.data.slice(5, 7) - 1] + '</span>' +
+          '<span class="md-txt"><b>' + esc(v.desc || (v.lado === 'recebe' ? 'Recebimento' : 'Pagamento')) + '</b><small>' + (v.lado === 'recebe' ? 'Recebe' : 'Paga') + ' ' + esc(usdCurto(v.valor)) + ' · ' + quandoTxt(n) + '</small></span>' +
+          '<span class="md-val">' + (cot != null ? '<b>' + reais(v.valor * cot) + '</b>' : '') + (dif != null && Math.abs(dif) >= 1 ? '<small class="' + (dif > 0 ? 'up' : 'dn') + '">' + (dif > 0 ? '+' : '−') + reais(dif).replace('R$ ', 'R$ ') + '</small>' : '<small>desde que anotou</small>') + '</span></button>' +
+          (ab ? '<div class="md-mais"><p class="md-nota">Anotado com o dólar a R$ ' + F.num(v.cotAnotada || 0, 4) + '.</p>' + cenariosHTML(v.valor, v.lado) +
+            '<div class="md-acoes"><a class="md-wa" target="_blank" rel="noopener" data-conta-wa href="' + linkWhats('Olá, Diego! Vim pelo $pot. Tenho um ' + (v.lado === 'recebe' ? 'recebimento' : 'pagamento') + ' de US$ ' + F.num(v.valor, 0) + ' em ' + dataBR(v.data) + (v.desc ? ' (' + v.desc + ')' : '') + ' e quero conversar sobre travar a taxa.') + '">Conversar sobre travar a taxa</a><button type="button" class="md-apagar" data-md-apagar="' + v.id + '">Apagar</button></div></div>' : '') + '</li>';
+      }).join('') + '</ul>' : '<p class="md-vazio">Anote uma conta em dólar com data, como uma fatura de importação ou um recebimento de exportação. O $pot mostra quanto ela vale hoje em reais e quanto mudou desde que você anotou.</p>';
+      if (meuDolar.form === 'venc') {
+        h += '<div class="md-form"><div class="md-seg"><button type="button" data-f-lado="paga"' + (!p || p.lado !== 'recebe' ? ' class="on"' : '') + '>Vou pagar</button><button type="button" data-f-lado="recebe"' + (p && p.lado === 'recebe' ? ' class="on"' : '') + '>Vou receber</button></div>' +
+          '<label class="campo"><span>Valor em US$</span><input id="f-valor" inputmode="decimal" placeholder="50.000"></label>' +
+          '<label class="campo"><span>Data</span><input id="f-data" type="date" min="' + hojeBR() + '"></label>' +
+          '<label class="campo"><span>Nome (opcional)</span><input id="f-desc" maxlength="40" placeholder="Ex.: Fornecedor China"></label>' +
+          '<button class="folha-ok" type="button" id="f-ok">Anotar</button><button class="folha-leve" type="button" data-md-form="">Cancelar</button></div>';
+      } else h += '<button class="md-novo" type="button" data-md-form="venc">+ Anotar vencimento</button>';
+    } else {
+      var os = ops();
+      h += resumoOps() + (os.length ? '<ul class="md-lista ops">' + os.map(function (o) {
+        return '<li class="md-op"><span class="md-dia"><b>' + dataBR(o.data).split('/')[0] + '</b>' + MESES[+o.data.slice(5, 7) - 1] + '</span><span class="md-txt"><b>' + (o.tipo === 'compra' ? 'Comprei' : 'Vendi') + ' ' + esc(usdCurto(o.valor)) + '</b><small>a R$ ' + F.num(o.taxa, 4) + '</small></span><button type="button" class="md-x" data-op-apagar="' + o.id + '" aria-label="Apagar">' + I.fechar + '</button></li>';
+      }).join('') + '</ul>' : '<p class="md-vazio">Registre o câmbio que você fechou e o $pot calcula o seu preço médio e compara com o dólar de agora.</p>');
+      if (meuDolar.form === 'ops') {
+        h += '<div class="md-form"><div class="md-seg"><button type="button" data-f-tipo="compra"' + (!p || p.lado !== 'recebe' ? ' class="on"' : '') + '>Comprei dólar</button><button type="button" data-f-tipo="venda"' + (p && p.lado === 'recebe' ? ' class="on"' : '') + '>Vendi dólar</button></div>' +
+          '<div class="md-duas"><label class="campo"><span>Valor em US$</span><input id="o-valor" inputmode="decimal" placeholder="50.000"></label><label class="campo"><span>Taxa R$</span><input id="o-taxa" inputmode="decimal" placeholder="' + (cot ? F.num(cot, 4) : '5,6000') + '"></label></div>' +
+          '<label class="campo"><span>Data</span><input id="o-data" type="date" max="' + hojeBR() + '" value="' + hojeBR() + '"></label>' +
+          '<button class="folha-ok" type="button" id="o-ok">Registrar</button><button class="folha-leve" type="button" data-md-form="">Cancelar</button></div>';
+      } else h += '<button class="md-novo" type="button" data-md-form="ops">+ Registrar operação</button>';
+    }
+    h += '<p class="folha-nota">Fica guardado só neste aparelho. A Mesa não recebe esses dados.</p>';
+    var md = f.querySelector('#md'); md.innerHTML = h;
+    var sel = function (attr) { var b = md.querySelector('[' + attr + '].on'); return b ? b.getAttribute(attr) : null; };
+    md.querySelectorAll('.md-seg button').forEach(function (b) { b.onclick = function () { b.parentNode.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
+    var ok = md.querySelector('#f-ok');
+    if (ok) ok.onclick = function () {
+      var v = lerUSD(md.querySelector('#f-valor').value), dt = md.querySelector('#f-data').value;
+      if (!v) return md.querySelector('#f-valor').focus(); if (!/^\d{4}-\d{2}-\d{2}$/.test(dt)) return md.querySelector('#f-data').focus();
+      var l = lerLista('spot-vencs'); l.push({ id: 'v' + Date.now(), lado: sel('data-f-lado') || 'paga', valor: v, data: dt, desc: md.querySelector('#f-desc').value.trim().slice(0, 40), cotAnotada: cotAgora(), em: Date.now() });
+      gravarLista('spot-vencs', l); conta('meu-dolar/anotou-vencimento'); meuDolar.form = null; desenharMeuDolar(f); atualizarBalao();
+    };
+    var ok2 = md.querySelector('#o-ok');
+    if (ok2) ok2.onclick = function () {
+      var v = lerUSD(md.querySelector('#o-valor').value), tx = parseFloat(String(md.querySelector('#o-taxa').value).replace(',', '.')), dt = md.querySelector('#o-data').value;
+      if (!v) return md.querySelector('#o-valor').focus(); if (!(tx > 1 && tx < 20)) return md.querySelector('#o-taxa').focus(); if (!/^\d{4}-\d{2}-\d{2}$/.test(dt)) return md.querySelector('#o-data').focus();
+      var l = lerLista('spot-ops'); l.push({ id: 'o' + Date.now(), tipo: sel('data-f-tipo') || 'compra', valor: v, taxa: tx, data: dt });
+      gravarLista('spot-ops', l); conta('meu-dolar/registrou-operacao'); meuDolar.form = null; desenharMeuDolar(f);
+    };
+  }
+  function atualizarBalao() { if (spot && estado.dados) { ultimaChave = null; render(estado.dados); } }
+  document.addEventListener('click', function (e) {
+    var md = e.target.closest('#md'); if (!md) return;
+    var t;
+    if ((t = e.target.closest('[data-md-aba]'))) { meuDolar.aba = t.dataset.mdAba; meuDolar.form = null; }
+    else if ((t = e.target.closest('[data-md-abrir]'))) { meuDolar.abrir = meuDolar.abrir === t.dataset.mdAbrir ? null : t.dataset.mdAbrir; if (meuDolar.abrir) conta('meu-dolar/cenarios'); }
+    else if ((t = e.target.closest('[data-md-form]'))) { meuDolar.form = t.dataset.mdForm || null; }
+    else if ((t = e.target.closest('[data-md-apagar]'))) { gravarLista('spot-vencs', lerLista('spot-vencs').filter(function (x) { return x.id !== t.dataset.mdApagar; })); meuDolar.abrir = null; atualizarBalao(); }
+    else if ((t = e.target.closest('[data-op-apagar]'))) { gravarLista('spot-ops', lerLista('spot-ops').filter(function (x) { return x.id !== t.dataset.opApagar; })); }
+    else { if (e.target.closest('[data-conta-wa]')) conta('toque/pedir-cotacao/vencimento'); return; }
+    e.stopPropagation(); desenharMeuDolar($('#folha'));
+    if (meuDolar.form) setTimeout(function () { var i = $('#md input'); if (i) i.focus(); }, 50);
+  }, true);
+
+  // ---------- Perguntas prontas no balão do $pot ----------
+  // Parecem conversa, mas só respondem com o que já está publicado no dia. Nada é inventado.
+  function respostaMexeu(d) {
+    var fs = fatosDoDia(d).filter(function (x) { return x.frase; }), f = fs[fs.length - 1], c = d.cotacao, v = c ? L.variacao(c) : null;
+    // no fim do dia a rotina publica o resumo do pregão: ele explica melhor que o último fato
+    if (d.resumo && !d._edicaoAntiga && (!f || /fech|subiu|caiu|recuou|avançou/i.test(d.resumo))) f = null;
+    var ab = v != null ? 'Hoje estou ' + (v > 0.0049 ? 'subindo <b>' + F.pct(v) + '</b>' : v < -0.0049 ? 'caindo <b>' + F.pct(-v) + '</b>' : 'de lado') + '. ' : '';
+    if (f) return ab + 'O último fato foi às ' + horaDe(f.em) + ': ' + esc(f.titulo) + (f.frase ? ', ' + esc(f.frase.replace(/\.$/, '')) : '') + '.';
+    if (d.resumo) return esc(d.resumo);
+    return ab + 'Ainda não houve fato marcante hoje.';
+  }
+  function respostaParaMim(d) {
+    var p = perfil(), agora = agoraRef(d).getTime(), r = null;
+    (d.agenda || []).forEach(function (e) { var t = new Date(e.em).getTime(); if (!e.resultado && t > agora && (!r || t < new Date(r.em).getTime())) r = e; });
+    if (!r) return 'Não tenho dado marcado pela frente agora. Assim que a agenda sair, eu te conto.';
+    var ef = efeito(r), lado = p && p.lado === 'recebe' ? 'recebe' : 'paga';
+    var dia = F.dataISO(r.em) === F.dataISO(new Date(agora).toISOString()) ? 'hoje' : dataBR(F.dataISO(r.em));
+    return 'Próximo: <b>' + esc(r.nomeCurto || r.titulo) + '</b>, ' + dia + ' às ' + horaDe(r.em) + '. ' + (ef ? esc(ef[lado]) : esc(r.descricao || ''));
+  }
+  function respostaVencs(d) {
+    var cot = d.cotacao && d.cotacao.valor, vs = vencs().filter(function (x) { return diasAte(x.data) >= 0; });
+    if (!vs.length) return { html: 'Você ainda não anotou nenhuma conta em dólar. Anote e eu acompanho quanto ela vale em reais.', botao: 'Anotar vencimento' };
+    var tot = { paga: 0, recebe: 0 }; vs.forEach(function (x) { tot[x.lado] += x.valor; });
+    var partes = []; if (tot.paga) partes.push('pagar ' + usdCurto(tot.paga) + (cot ? ' (hoje ' + reais(tot.paga * cot) + ')' : '')); if (tot.recebe) partes.push('receber ' + usdCurto(tot.recebe) + (cot ? ' (hoje ' + reais(tot.recebe * cot) + ')' : ''));
+    return { html: 'Você tem <b>' + vs.length + (vs.length === 1 ? ' vencimento' : ' vencimentos') + '</b> pela frente: ' + esc(partes.join(' e ')) + '. O próximo ' + quandoTxt(diasAte(vs[0].data)) + '.', botao: 'Ver meus vencimentos' };
+  }
+  var PERGUNTAS = [
+    { id: 'mexeu', rotulo: 'Por que mexeu?', fn: function (d) { return { html: respostaMexeu(d), botao: 'Ver o que mexeu', ir: function () { irPara('mexeu'); } }; } },
+    { id: 'mim', rotulo: 'E para mim?', fn: function (d) { return { html: respostaParaMim(d), botao: 'Ver a agenda', ir: function () { irPara('vem'); } }; } },
+    { id: 'vencs', rotulo: 'Meus vencimentos', fn: function (d) { var r = respostaVencs(d); r.ir = function () { meuDolar.aba = 'venc'; if (!vencs().length) meuDolar.form = 'venc'; folhaMeuDolar(); }; return r; } }
+  ];
 
   // ---------- falar com a Mesa (formulário; o envio depende do serviço de mensagens) ----------
   // quem está do outro lado: cartão do Diego no topo do Falar com a Mesa
@@ -1368,7 +1514,9 @@
     (d.agenda || []).forEach(function (e) { var t = new Date(e.em).getTime(); if (!e.resultado && t > agora && (!r || t < new Date(r.em).getTime())) r = e; });
     if (!r) return null;
     var min = Math.round((new Date(r.em).getTime() - agora) / 60000), falta = min < 60 ? min + ' min' : Math.floor(min / 60) + 'h' + (min % 60 ? String(min % 60).padStart(2, '0') : '');
-    var dia = F.dataISO(r.em) !== F.dataISO(new Date(agora).toISOString()) ? 'amanhã ' : '';
+    // 04/12: antes qualquer dia que não fosse hoje virava "amanhã"
+    var nd = Math.round((new Date(F.dataISO(r.em) + 'T12:00:00-03:00') - new Date(F.dataISO(new Date(agora).toISOString()) + 'T12:00:00-03:00')) / 864e5);
+    var dia = nd === 0 ? '' : nd === 1 ? 'amanhã ' : (nd < 7 ? F.partesBR(r.em).weekday.replace('-feira', '') + ', ' : '') + 'dia ' + (+F.partesBR(r.em).day) + ', ';
     return { html: 'Próximo dado: <b>' + esc(r.nomeCurto || r.titulo) + '</b>, ' + dia + 'às ' + horaDe(r.em) + '.', meta: dia ? '' : 'Faltam ' + falta };
   }
   function faixaConta(d) {
@@ -1400,9 +1548,17 @@
     if (EM_WEB) acoes = acoesWeb();
     spot = SpotWidget.montar({ alvo: $('#spot-dock'), raizCSS: document.head, canto: 'br', dock: true, tamanho: EM_WEB ? (temChrome ? 88 : 124) : 54, semFonte: EM_WEB, semFraseDeCotacao: !EM_WEB, acoes: temChrome || EM_WEB ? acoes : [],
       trocaFrase: EM_WEB ? fraseProximo : null,
-      paraVoce: EM_WEB ? linhaVoce : null, aoVoce: EM_WEB ? folhaPerfil : null,
+      paraVoce: EM_WEB ? linhaVoce : null, aoVoce: EM_WEB ? function () { if (perfil()) folhaMeuDolar(); else folhaPerfil(); } : null,
+      perguntas: EM_WEB ? PERGUNTAS : null,
+      aoPerguntar: function (id) { conta('pergunta/' + id); },
       aoClicar: function () { if (web.arrastou) { web.arrastou = false; return true; } return EM_WEB && Date.now() - (web.tocou || 0) < 900; } });
     if (EM_WEB) { ligarArrasto(); spot.el.classList.add("menu-web"); marcarSpot(); }
+    // o balão nunca passa da doca de abas: se faltar espaço, ele rola por dentro
+    if (EM_WEB && window.MutationObserver) (function () {
+      var bal = spot.el.querySelector('.sw-balao');
+      var ajusta = function () { if (bal.hidden) return; bal.style.maxHeight = ''; var r = bal.getBoundingClientRect(), doca = document.querySelector('.spot-dock, .doca'), lim = doca ? doca.getBoundingClientRect().top : innerHeight; if (r.bottom > lim - 8 && r.top < lim) bal.style.maxHeight = Math.max(220, lim - 8 - r.top) + 'px'; };
+      new MutationObserver(function () { requestAnimationFrame(ajusta); }).observe(bal, { attributes: true, attributeFilter: ['hidden'] });
+    })();
     // primeira visita: o $pot pergunta o lado do cliente uma vez só (a pergunta fica no balão até ele responder)
     if (EM_WEB && !perfil()) { var jaPerguntou = null; try { jaPerguntou = localStorage.getItem('spot-perfil-perguntou'); } catch (e) {}
       if (!jaPerguntou) setTimeout(function () { if (perfil() || spot.aberto() || $('#folha:not([hidden])')) return; try { localStorage.setItem('spot-perfil-perguntou', '1'); } catch (e) {} spot.abrir(12); }, 3500); }

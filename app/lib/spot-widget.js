@@ -74,6 +74,7 @@
         '<div class="sw-rot"><i></i><span class="sw-leg"></span></div>' +
         '<button class="sw-voce" type="button" hidden></button>' +
         '<p class="sw-msg"></p>' +
+        '<div class="sw-perg" hidden></div>' +
         '<div class="sw-meta"></div>' +
         '<div class="sw-aviso" hidden></div>' +
         '<div class="sw-acoes"></div>' +
@@ -103,7 +104,7 @@
     // Com o balão aberto o texto e os botões não mudam de lugar: a atualização espera ele fechar.
     function fechar() {
       balao.hidden = true; clearTimeout(timer); $('.sw-rot').classList.remove('novo');
-      if (pendente && pendente.d) { var p = pendente; pendente = null; textos(p.d, p.dec); } else pendente = null;
+      if (pendente && pendente.d) { var p = pendente; pendente = null; textos(p.d, p.dec); } else { pendente = null; if (respondendo && ultimoD && ultimoDec) textos(ultimoD, ultimoDec); }
     }
     balao.addEventListener('mouseenter', function () { clearTimeout(timer); });
     balao.addEventListener('mouseleave', function () { if (!balao.hidden) abrir(5); });
@@ -129,7 +130,28 @@
       b.hidden = !v; b.innerHTML = v ? v.html : ''; b.classList.toggle('pergunta', !!(v && v.pergunta));
     }
     if (op.aoVoce) $('.sw-voce').addEventListener('click', function (e) { e.stopPropagation(); fechar(); op.aoVoce(); });
+    // perguntas prontas (app): a resposta entra no lugar da mensagem; ao fechar o balão, volta a mensagem do dia
+    var ultimoD = null, respondendo = false;
+    if (op.perguntas && op.perguntas.length) {
+      var pg = $('.sw-perg'); pg.hidden = false;
+      op.perguntas.forEach(function (q) {
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = q.rotulo; b.dataset.perg = q.id;
+        b.addEventListener('click', function (e) {
+          e.stopPropagation(); if (!ultimoD) return;
+          var r = q.fn(ultimoD); respondendo = true;
+          pg.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
+          $('.sw-msg').innerHTML = r.html + (r.botao ? ' <span class="sw-ir" role="button" tabindex="0">' + esc(r.botao) + '</span>' : '');
+          $('.sw-msg').hidden = false; balao.classList.remove('enxuto'); $('.sw-meta').innerHTML = ''; $('.sw-aviso').hidden = true;
+          var ir = $('.sw-msg .sw-ir'); if (ir && r.ir) ir.addEventListener('click', function (ev) { ev.stopPropagation(); fechar(); r.ir(); });
+          if (op.aoPerguntar) op.aoPerguntar(q.id);
+          abrir(20);
+        });
+        pg.appendChild(b);
+      });
+    }
     function textos(d, dec) {
+      ultimoD = d;
+      if (respondendo) { respondendo = false; $('.sw-perg').querySelectorAll('button').forEach(function (x) { x.classList.remove('on'); }); }
       voce(d);
       $('.sw-leg').textContent = dec.legenda;
       $('.sw-msg').innerHTML = msgHTML(dec.mensagem, dec);
