@@ -76,6 +76,9 @@ button.link{background:none;border:0;color:var(--blue);padding:0;min-height:0;fo
 .video-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid rgba(255,255,255,.08);margin-top:10px}
 .video-item b{display:block;font-size:14px}.video-item small{display:block;font-size:12px;opacity:.7}
 .video-item div{flex:1;min-width:0}
+.video-item .mini{flex:0 0 36px;width:36px;height:48px;border-radius:6px;background:#1b2436 center/cover no-repeat}
+.video-item{flex-wrap:wrap}
+.video-item .acoes-v{flex:1 0 100%;display:flex;gap:8px;padding-left:46px}
 </style>
 </head>
 <body>
@@ -174,7 +177,7 @@ button.link{background:none;border:0;color:var(--blue);padding:0;min-height:0;fo
       <div><label for="video-hora">Hora</label><input id="video-hora" type="time" step="60" disabled></div>
       <div><label for="video-dur">Duração</label><input id="video-dur" maxlength="6" placeholder="0:58"></div>
     </div>
-    <label for="video-capa">Capa (opcional; sem capa, o gerencial tira uma imagem do próprio vídeo)</label>
+    <label for="video-capa">Capa (opcional). Com arquivo, o gerencial tira a imagem do próprio vídeo. Só com link, mande um print do Reels: é a prévia que aparece no app.</label>
     <input id="video-capa" type="file" accept="image/*">
     <div class="acoes"><button class="azul" id="publicar-video">Publicar no $pot</button></div>
     <div id="videos-lista"></div>
@@ -525,7 +528,7 @@ async function carregarVideos() {
 }
 function desenharVideos() {
   const l = videos.dados.videos.slice().sort((a, b) => (a.em < b.em ? 1 : -1)).slice(0, 8);
-  $('#videos-lista').innerHTML = l.map(v => '<div class="video-item"><div><b>' + esc(v.titulo) + '</b><small>' + esc(v.em.slice(8, 10) + '/' + v.em.slice(5, 7) + ' às ' + hora(v.em)) + (v.duracao ? ' · ' + esc(v.duracao) : '') + '</small></div><button class="leve" data-tirar-video="' + esc(v.id) + '">Tirar do ar</button></div>').join('');
+  $('#videos-lista').innerHTML = l.map(v => '<div class="video-item"><span class="mini"' + (v.capa && /^videos\/capas\/[\w.-]+$/.test(v.capa) ? ' style="background-image:url(&quot;../' + esc(v.capa) + '&quot;)"' : '') + '></span><div><b>' + esc(v.titulo) + '</b><small>' + esc(v.em.slice(8, 10) + '/' + v.em.slice(5, 7) + ' às ' + hora(v.em)) + (v.duracao ? ' · ' + esc(v.duracao) : '') + (v.arquivo ? ' · toca no app' : ' · só link') + '</small></div><span class="acoes-v"><button class="leve" data-capa-video="' + esc(v.id) + '">' + (v.capa ? 'Trocar capa' : 'Pôr capa') + '</button><button class="leve" data-tirar-video="' + esc(v.id) + '">Tirar do ar</button></span></div>').join('');
 }
 async function mudarVideos(fn, mensagem) {
   for (let tentativa = 0; tentativa < 3; tentativa++) {
@@ -580,7 +583,7 @@ $('#publicar-video').onclick = async () => {
     if ($('#video-quando').value === 'hora' && /^\d{2}:\d{2}$/.test($('#video-hora').value)) em = hojeISO() + 'T' + $('#video-hora').value + ':00-03:00';
     let capa = null, arquivo = null;
     const arqCapa = $('#video-capa').files[0];
-    if (arqCapa) { const ext = (arqCapa.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg'); capa = 'videos/capas/' + id + '.' + ext; await gravar(capa, await b64DeBlob(arqCapa), 'Capa do vídeo ' + id); }
+    if (arqCapa) { capa = 'videos/capas/' + id + '.jpg'; await gravar(capa, await b64DeBlob(await capaLeve(arqCapa)), 'Capa do vídeo ' + id); }
     else if (videoArq && videoMeta.capa) { capa = 'videos/capas/' + id + '.jpg'; await gravar(capa, await b64DeBlob(videoMeta.capa), 'Capa do vídeo ' + id); }
     if (videoArq) {
       const ext = (/\.(mp4|mov|m4v|webm)$/i.exec(videoArq.name) || [, videoArq.type === 'video/quicktime' ? 'mov' : 'mp4'])[1].toLowerCase();
@@ -598,7 +601,30 @@ $('#publicar-video').onclick = async () => {
   } catch (er) { $('#video-status').textContent = ''; aviso('Não publicou: ' + er.message, true); }
   trava($('#card-video'), false); b.textContent = 'Publicar no $pot';
 };
+// reduz o print para até 720 px de largura em JPEG (print do iPhone tem 3 MB)
+function capaLeve(arq) {
+  return new Promise(ok => {
+    const u = URL.createObjectURL(arq), im = new Image();
+    im.onload = () => { try { const k = Math.min(1, 720 / im.naturalWidth), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(b => ok(b || arq), 'image/jpeg', 0.85); } catch (e) { ok(arq); } };
+    im.onerror = () => { URL.revokeObjectURL(u); ok(arq); };
+    im.src = u;
+  });
+}
+// capa de um vídeo já publicado (ex.: print do Reels quando só tem o link)
+let capaPara = null;
+const capaDepois = document.createElement('input'); capaDepois.type = 'file'; capaDepois.accept = 'image/*'; capaDepois.hidden = true; document.body.appendChild(capaDepois);
+capaDepois.onchange = async () => {
+  const arq = capaDepois.files[0], id = capaPara; capaDepois.value = ''; if (!arq || !id) return;
+  try {
+    const caminho = 'videos/capas/' + id + '-' + Date.now().toString(36) + '.jpg';
+    aviso('Enviando a capa...');
+    await gravar(caminho, await b64DeBlob(await capaLeve(arq)), 'Capa do vídeo ' + id);
+    await mudarVideos(l => { const v = l.find(x => x.id === id); if (v) v.capa = caminho; }, 'Capa do vídeo ' + id);
+    aviso('Capa no ar. Aparece no app em alguns minutos.');
+  } catch (er) { aviso('Não pôs a capa: ' + er.message, true); }
+};
 $('#videos-lista').addEventListener('click', async e => {
+  const bc = e.target.closest('[data-capa-video]'); if (bc) { capaPara = bc.dataset.capaVideo; capaDepois.click(); return; }
   const bt = e.target.closest('[data-tirar-video]'); if (!bt) return;
   if (!confirm('Tirar este vídeo do app?')) return;
   try { await mudarVideos(l => { const i = l.findIndex(v => v.id === bt.dataset.tirarVideo); if (i >= 0) l.splice(i, 1); }, 'Tira vídeo ' + bt.dataset.tirarVideo); aviso('Vídeo tirado do app.'); }
