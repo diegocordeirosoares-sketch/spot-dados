@@ -73,6 +73,14 @@ footer{margin-top:30px;font-size:13px;color:var(--mute)}
 button.link{background:none;border:0;color:var(--blue);padding:0;min-height:0;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .erro-senha{color:var(--red)}
 .video-dupla{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px}
+.video-dupla>div{min-width:0}
+.video-dupla input,.video-dupla select{width:100%;min-width:0;max-width:100%;box-sizing:border-box;display:block}
+.video-dupla input[type=time]{-webkit-appearance:none;appearance:none;min-height:3em}
+.video-dupla input[type=time]::-webkit-date-and-time-value{text-align:left}
+#video-comprimindo{display:flex;gap:12px;align-items:center;margin:8px 0}
+#video-comprimindo[hidden]{display:none}
+#video-comprimindo .vc-quadro{flex:0 0 72px;width:72px;height:128px}
+#video-comprimindo .vc-quadro video{width:72px!important;max-width:72px;height:128px;object-fit:cover;border-radius:8px;background:#000;display:block}
 .video-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid rgba(255,255,255,.08);margin-top:10px}
 .video-item b{display:block;font-size:14px}.video-item small{display:block;font-size:12px;opacity:.7}
 .video-item div{flex:1;min-width:0}
@@ -166,7 +174,8 @@ button.link{background:none;border:0;color:var(--blue);padding:0;min-height:0;fo
   <div class="card" id="card-video">
     <label for="video-arquivo">Arquivo do vídeo (toca dentro do app)</label>
     <input id="video-arquivo" type="file" accept="video/*">
-    <p class="lab" id="video-arq-info">Escolha o vídeo do rolo da câmera. Até 95 MB; vídeos de até 1 minuto em 1080p costumam passar.</p>
+    <p class="lab" id="video-arq-info">Escolha o vídeo do rolo da câmera. Acima de 25 MB o gerencial diminui o vídeo antes de enviar.</p>
+    <div id="video-comprimindo" hidden><div class="vc-quadro"></div><p class="lab">Diminuindo o vídeo para caber no app. Deixe a tela ligada e o gerencial aberto até terminar.</p></div>
     <label for="video-link">Link no Instagram ou YouTube (opcional, vira o botão "Abrir no Instagram")</label>
     <input id="video-link" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://www.instagram.com/reel/...">
     <label for="video-titulo">Título curto</label>
@@ -561,23 +570,82 @@ function lerVideo(arq) {
     setTimeout(() => fim({ dur: v.duration || null, capa: null }), 8000);
   });
 }
+// O GitHub recusa envios grandes pela API (na prática, acima de uns 40 MB). Acima de LIMITE_MB o
+// gerencial regrava o vídeo em 720p no próprio celular (MediaRecorder), em tempo real, e envia o menor.
+const LIMITE_MB = 25;
+function tipoGravacao() {
+  const l = ['video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm'];
+  try { return window.MediaRecorder && HTMLCanvasElement.prototype.captureStream ? l.find(t => MediaRecorder.isTypeSupported(t)) || null : null; } catch (e) { return null; }
+}
+// Precisa ser chamada direto no toque do botão (antes de qualquer await): o iPhone só deixa tocar com som assim.
+function comprimirVideo(arq, durSeg, mostrar) {
+  const tipo = tipoGravacao();
+  if (!tipo) return Promise.reject(new Error('este navegador não consegue diminuir o vídeo. Exporte em 720p (até ' + LIMITE_MB + ' MB) e tente de novo.'));
+  const caixa = $('#video-comprimindo'), u = URL.createObjectURL(arq), v = document.createElement('video');
+  v.src = u; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto';
+  caixa.hidden = false; caixa.querySelector('.vc-quadro').replaceChildren(v);
+  let ctx = null, dst = null;
+  try { const AC = window.AudioContext || window.webkitAudioContext; ctx = new AC(); dst = ctx.createMediaStreamDestination(); ctx.createMediaElementSource(v).connect(dst); ctx.resume(); } catch (e) { ctx = null; dst = null; }
+  const tocou = v.play(); // libera o som neste toque
+  return new Promise((ok, falha) => {
+    let rec = null, partes = [], acabou = false;
+    const limpar = () => { acabou = true; try { v.pause(); } catch (e) {} URL.revokeObjectURL(u); caixa.hidden = true; caixa.querySelector('.vc-quadro').replaceChildren(); if (ctx) ctx.close().catch(() => {}); };
+    const erro = m => { if (acabou) return; try { if (rec && rec.state !== 'inactive') rec.stop(); } catch (e) {} limpar(); falha(new Error(m)); };
+    v.onerror = () => erro('não consegui ler o vídeo para diminuir.');
+    (tocou && tocou.catch ? tocou : Promise.resolve()).catch(() => {}).then(() => new Promise(r => v.readyState >= 1 ? r() : v.addEventListener('loadedmetadata', r, { once: true }))).then(() => {
+      if (acabou) return;
+      v.pause(); v.currentTime = 0;
+      const dur = v.duration && isFinite(v.duration) ? v.duration : (durSeg || 60);
+      const w = v.videoWidth || 720, h = v.videoHeight || 1280, k = Math.min(1, 720 / Math.min(w, h));
+      const c = document.createElement('canvas'); c.width = Math.round(w * k / 2) * 2; c.height = Math.round(h * k / 2) * 2;
+      const g = c.getContext('2d'), stream = c.captureStream(30);
+      if (dst) dst.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+      const vbps = Math.max(600000, Math.min(2500000, Math.floor(LIMITE_MB * 0.8 * 1048576 * 8 / dur) - 96000));
+      rec = new MediaRecorder(stream, { mimeType: tipo, videoBitsPerSecond: vbps, audioBitsPerSecond: 96000 });
+      rec.ondataavailable = e => { if (e.data && e.data.size) partes.push(e.data); };
+      rec.onstop = () => { if (acabou) return; limpar(); ok(new Blob(partes, { type: tipo.split(';')[0] })); };
+      const desenha = () => {
+        if (acabou) return;
+        try { g.drawImage(v, 0, 0, c.width, c.height); } catch (e) {}
+        mostrar(Math.min(99, Math.round(v.currentTime / dur * 100)));
+        if (!v.ended) { if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(desenha); else requestAnimationFrame(desenha); }
+      };
+      v.onended = () => { try { g.drawImage(v, 0, 0, c.width, c.height); } catch (e) {} setTimeout(() => { if (rec.state !== 'inactive') rec.stop(); }, 400); };
+      v.onpause = () => { if (!v.ended && !acabou && rec.state === 'recording') v.play().catch(() => erro('o vídeo parou. Deixe a tela ligada e o gerencial aberto enquanto diminui.')); };
+      g.drawImage(v, 0, 0, c.width, c.height);
+      rec.start(1000);
+      v.play().then(desenha).catch(() => erro('o celular não deixou tocar o vídeo para diminuir. Toque em Publicar de novo.'));
+    });
+  });
+}
 $('#video-arquivo').onchange = async () => {
   videoArq = $('#video-arquivo').files[0] || null; videoMeta = { dur: null, capa: null };
   if (!videoArq) { $('#video-arq-info').textContent = 'Escolha o vídeo do rolo da câmera.'; return; }
   const mb = videoArq.size / 1048576;
-  if (mb > 95) { $('#video-arq-info').textContent = 'Este vídeo tem ' + mb.toFixed(0) + ' MB e passa do limite de 95 MB. Exporte em 1080p ou corte um pouco.'; videoArq = null; return; }
+  if (mb > 400) { $('#video-arq-info').textContent = 'Este vídeo tem ' + mb.toFixed(0) + ' MB, grande demais. Corte ou exporte em 720p.'; videoArq = null; return; }
   $('#video-arq-info').textContent = 'Lendo o vídeo…';
   videoMeta = await lerVideo(videoArq);
   if (videoMeta.dur && !$('#video-dur').value) $('#video-dur').value = mmssVideo(videoMeta.dur);
-  $('#video-arq-info').textContent = mb.toFixed(1).replace('.', ',') + ' MB' + (videoMeta.dur ? ' · ' + mmssVideo(videoMeta.dur) : '') + (videoMeta.capa ? ' · capa tirada do vídeo' : '');
+  $('#video-arq-info').textContent = mb.toFixed(1).replace('.', ',') + ' MB' + (videoMeta.dur ? ' · ' + mmssVideo(videoMeta.dur) : '') + (videoMeta.capa ? ' · capa tirada do vídeo' : '') +
+    (mb > LIMITE_MB ? '. Acima de ' + LIMITE_MB + ' MB o gerencial diminui o vídeo antes de enviar: leva o tempo do vídeo, deixe a tela ligada.' : '');
 };
 $('#publicar-video').onclick = async () => {
   const url = $('#video-link').value.trim(), titulo = $('#video-titulo').value.trim();
   if (!videoArq && !linkValido(url)) { aviso('Escolha o arquivo do vídeo ou cole o link do Reels ou do YouTube.', true); return; }
   if (url && !linkValido(url)) { aviso('O link precisa ser do Instagram ou do YouTube (começa com https://).', true); $('#video-link').focus(); return; }
   if (!titulo) { aviso('Escreva um título curto.', true); $('#video-titulo').focus(); return; }
-  const b = $('#publicar-video'); trava($('#card-video'), true); b.textContent = 'Publicando…';
+  const b = $('#publicar-video');
+  const menor = videoArq && videoArq.size > LIMITE_MB * 1048576
+    ? comprimirVideo(videoArq, videoMeta.dur, pc => { b.textContent = 'Diminuindo o vídeo… ' + pc + '%'; }) : null;
+  trava($('#card-video'), true); b.textContent = menor ? 'Diminuindo o vídeo…' : 'Publicando…';
   try {
+    let enviar = videoArq;
+    if (menor) {
+      $('#video-status').textContent = 'Diminuindo o vídeo…';
+      enviar = await menor;
+      if (enviar.size > 38 * 1048576) throw new Error('mesmo diminuído o vídeo ficou com ' + Math.round(enviar.size / 1048576) + ' MB. Corte um pouco e tente de novo.');
+      b.textContent = 'Publicando…';
+    }
     const id = carimbo();
     let em = agoraISO();
     if ($('#video-quando').value === 'hora' && /^\d{2}:\d{2}$/.test($('#video-hora').value)) em = hojeISO() + 'T' + $('#video-hora').value + ':00-03:00';
@@ -586,10 +654,10 @@ $('#publicar-video').onclick = async () => {
     if (arqCapa) { capa = 'videos/capas/' + id + '.jpg'; await gravar(capa, await b64DeBlob(await capaLeve(arqCapa)), 'Capa do vídeo ' + id); }
     else if (videoArq && videoMeta.capa) { capa = 'videos/capas/' + id + '.jpg'; await gravar(capa, await b64DeBlob(videoMeta.capa), 'Capa do vídeo ' + id); }
     if (videoArq) {
-      const ext = (/\.(mp4|mov|m4v|webm)$/i.exec(videoArq.name) || [, videoArq.type === 'video/quicktime' ? 'mov' : 'mp4'])[1].toLowerCase();
+      const ext = enviar !== videoArq ? (/webm/.test(enviar.type) ? 'webm' : 'mp4') : (/\.(mp4|mov|m4v|webm)$/i.exec(videoArq.name) || [, videoArq.type === 'video/quicktime' ? 'mov' : 'mp4'])[1].toLowerCase();
       arquivo = 'videos/' + id + '.' + ext;
-      $('#video-status').textContent = 'Enviando o vídeo…';
-      await gravar(arquivo, await b64DeBlob(videoArq), 'Vídeo ' + id);
+      $('#video-status').textContent = 'Enviando o vídeo (' + (enviar.size / 1048576).toFixed(1).replace('.', ',') + ' MB)…';
+      await gravar(arquivo, await b64DeBlob(enviar), 'Vídeo ' + id);
       const pronto = await esperarNoSite(PAGES + arquivo, $('#video-status'));
       if (!pronto) throw new Error('o GitHub demorou para liberar o vídeo. Tente publicar de novo em alguns minutos.');
     }
