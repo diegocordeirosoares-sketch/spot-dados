@@ -792,3 +792,17 @@ body.em-web .ag-info{padding-top:40px}
 body.em-web .ag-hero .spot-slot .sw-balao{right:calc(100% + 10px);left:auto;transform-origin:top right}
 body.em-web .ag-hero .spot-slot .sw-balao:after{left:auto;right:-7px;transform:rotate(-45deg)}
 .sw.tem-novo .spot-etiqueta{display:none!important}
+/* 04/12: contagem do próximo dado ao lado do "Do Diego", baixa como ele */
+body.em-web .ag-par .conta{flex:0 0 auto;width:auto;max-width:150px;height:52px;margin:0;padding:0 12px;border-radius:12px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px}
+body.em-web .ag-par .conta-rel{display:none}
+body.em-web .ag-par .conta-txt{min-width:0;max-width:100%}
+body.em-web .ag-par .conta-txt b{display:block;font-size:11px;font-weight:600;color:#BFD0FF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.em-web .ag-par .conta-txt small{display:none}
+body.em-web .ag-par .conta-t{font-size:19px;line-height:1.1}
+body.em-web .ag-par{flex-wrap:wrap}body.em-web .ag-par .dg-faixa{flex:1 1 170px}
+/* extensão (04/12): $pot menor no painel do computador e as opções "Mostrar na tela" e "Só na barra" */
+body.em-ext .ag-hero .spot-slot{width:88px}
+body.em-ext .ag-hero .spot-slot .sw-balao{width:calc(100vw - 2 * var(--gutter, 16px) - 88px - 10px)}
+body.em-ext .ag-info{padding-top:24px}
+.sw.menu-web .sw-acoes button.ac-seg{grid-column:span 2;display:block;padding:9px 6px;border-radius:10px;background:#F3F4F5;color:#0B0C0D;border:1px solid #F3F4F5;font:600 12.5px SpotInter,Inter,system-ui,sans-serif;text-align:center}
+.sw.menu-web .sw-acoes button.ac-seg.leve{background:#1d2024;color:#C9CED2;border-color:#33383d}

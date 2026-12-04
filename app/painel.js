@@ -8,6 +8,7 @@
   var EM_WEB = window.SPOT_WEB === true;   // versão do celular: o $pot fica ao lado da cotação
   if (EM_WEB) {
     document.body.classList.add('em-web');
+    if (typeof chrome !== 'undefined' && chrome.storage) document.body.classList.add('em-ext');
     var tw = document.querySelector('.tabs-wrap'), pop = document.querySelector('.popup');
     if (tw && pop) {
       pop.appendChild(tw); tw.classList.add('doca');
@@ -144,7 +145,7 @@
         ? '<div class="ag-hero"><div class="ag-info"><div class="par">' + parBandeiras() + '<div><b>' + esc(c.nome || 'Dólar à vista') + '</b></div></div>' +
           (c && c.valor != null ? '<span class="sr">R$ ' + F.num(c.valor, c.casas || 3) + '</span><div class="preco ag-preco" aria-hidden="true"><span class="rs">R$</span>' + F.num(c.valor, c.casas || 3) + '</div>' : '<div class="preco indisp">Dado indisponível</div>') + varLinha + '</div><div class="spot-slot" id="spot-slot"></div></div>'
         : '<div class="par">' + parBandeiras() + '<div><b>' + esc(c.nome || 'Dólar à vista') + '</b><small>USD / BRL</small></div></div>' + preco + varLinha) +
-      (EM_WEB ? faixaConta(d) + '<div class="ag-par">' + chipAlerta() + blocoDiego(d) + '</div>' : '') +
+      (EM_WEB ? '<div class="ag-par">' + faixaConta(d) + chipAlerta() + blocoDiego(d) + '</div>' : '') +
       '<p class="resumo" id="news"' + (newsHTML(d) ? '' : ' hidden') + '>' + newsHTML(d) + '</p>' + (newsHTML(d) ? '' : '<div style="height:16px"></div>') +
       (EM_WEB ? '' : blocoDiego(d)) +
       '</div><div>' +
@@ -244,6 +245,10 @@
     var dg = d.diego;
     if (!dg || (!dg.audio && !(dg.textos || []).length)) return '';
     var txs = (dg.textos || []).slice().sort(function (a, b) { return new Date(b.publicadoEm || b.criadoEm) - new Date(a.publicadoEm || a.criadoEm); });
+    // O viés para a abertura sai do cartão depois das 9h30 de Brasília (pedido do Diego, 04/12); continua em O que mexeu
+    var pa = F.partesBR(agoraRef(d).toISOString()), depois930 = +pa.hour * 60 + +pa.minute >= 9 * 60 + 30;
+    if (depois930) txs = txs.filter(function (t) { return !/vi[eé]s\s+(para\s+)?(a\s+)?abertura/i.test(t.titulo || ''); });
+    if (!txs.length && !dg.audio) return '';
     var ult = txs[0], nn = qtosNovos();
     var html = '<div class="dg-faixa">';
     if (ult) {
@@ -750,10 +755,13 @@
       { icone: IC_WEB.alerta, rotulo: 'Alerta', fn: function () { spot.fechar(); folhaAlerta(); } },
       { icone: IC_WEB.partilha, rotulo: 'Enviar', fn: function () { spot.fechar(); compartilhar(); } },
       { icone: IC_WEB.mesa, rotulo: 'Falar', fn: function () { spot.fechar(); folhaContato(); } },
-      { chave: 'sites', classe: 'ac-volta', rotulo: 'Tirar o $pot dos sites', leve: true, fn: function () { if (web.alternarSites) web.alternarSites(); } },
+      // só na extensão: as opções de sempre, $pot nos sites ou só na barra
+      { chave: 'mostrar', classe: 'ac-seg', rotulo: 'Mostrar na tela', fn: function () { if (web.mostrarNaTela) web.mostrarNaTela(true); } },
+      { chave: 'barra', classe: 'ac-seg', rotulo: 'Só na barra', leve: true, fn: function () { if (web.mostrarNaTela) web.mostrarNaTela(false); } },
+      { chave: 'lateral', classe: 'ac-volta', rotulo: 'Voltar para a lateral', leve: true, fn: function () { chrome.storage.local.set({ spotPos: { x: 14, desvio: 0 } }); if (web.mostrarNaTela) web.mostrarNaTela(true); } },
       { chave: 'volta', classe: 'ac-volta', rotulo: 'Voltar o $pot para o lugar', leve: true, fn: function () { web.pos = null; try { localStorage.removeItem('spot-pos'); } catch (e) {} spot.fechar(); colocarSpot(); } }];
     // no celular não há sites para o $pot acompanhar
-    if (!temChrome) a = a.filter(function (x) { return x.chave !== 'sites'; });
+    if (!temChrome) a = a.filter(function (x) { return ['mostrar', 'barra', 'lateral'].indexOf(x.chave) < 0; });
     return a;
   }
   // número de novidades no $pot (igual ao ícone da extensão no computador)
@@ -908,7 +916,7 @@
     ];
     // fora da extensão (versão do celular) não há $pot nos sites para mostrar ou esconder
     if (EM_WEB) acoes = acoesWeb();
-    spot = SpotWidget.montar({ alvo: $('#spot-dock'), raizCSS: document.head, canto: 'br', dock: true, tamanho: EM_WEB ? 124 : 54, semFonte: EM_WEB, semFraseDeCotacao: !EM_WEB, acoes: temChrome || EM_WEB ? acoes : [],
+    spot = SpotWidget.montar({ alvo: $('#spot-dock'), raizCSS: document.head, canto: 'br', dock: true, tamanho: EM_WEB ? (temChrome ? 88 : 124) : 54, semFonte: EM_WEB, semFraseDeCotacao: !EM_WEB, acoes: temChrome || EM_WEB ? acoes : [],
       trocaFrase: EM_WEB ? fraseProximo : null,
       aoClicar: function () { if (web.arrastou) { web.arrastou = false; return true; } return EM_WEB && Date.now() - (web.tocou || 0) < 900; } });
     if (EM_WEB) { ligarArrasto(); spot.el.classList.add("menu-web"); marcarSpot(); }
@@ -919,10 +927,8 @@
       var m = botao('mostrar'), b = botao('barra');
       m.classList.toggle('leve', !naTela); m.setAttribute('aria-pressed', naTela);
       b.classList.toggle('leve', naTela); b.setAttribute('aria-pressed', !naTela);
-      var st = spot.el.querySelector('[data-chave="sites"]');
-      if (st) { var t = st.querySelector('.ac-t') || st; t.textContent = naTela ? 'Tirar o $pot dos sites' : 'Mostrar o $pot nos sites'; }
     }
-    web.alternarSites = function () { mostrarNaTela(!naTela); };
+    web.mostrarNaTela = function (sim) { mostrarNaTela(sim); };
     ajustarBotoes();
     function mostrarNaTela(sim) {
       if (!temChrome) { naTela = sim; ajustarBotoes(); return; }
