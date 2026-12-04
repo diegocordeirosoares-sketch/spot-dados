@@ -1412,47 +1412,61 @@
   // 04/12 (Diego): o $pot fica em todas as abas, para o cliente estar sempre de olho na taxa.
   // Na Agora, enquanto o topo está à vista, ele fica ao lado da cotação. Fora disso ele flutua num canto da tela
   // e procura o lugar mais vazio; se não houver lugar livre, fica quase transparente até ser tocado.
-  var TAM_FLUTUA = 78;
   function slotVisivel() {
     var slot = $('#spot-slot'), rol = $('#rolagem');
     if (!slot || estado.aba !== 'agora' || !slot.offsetParent) return false;
     var r = slot.getBoundingClientRect(), rr = rol.getBoundingClientRect();
     return r.top >= rr.top - 30 && r.top + 60 < rr.bottom;
   }
-  // quanto um retângulo da tela cobre de informação (texto, número, imagem, gráfico): fração da área coberta
-  function cobertura(x, y, w, h) {
-    var pane = document.querySelector('.pane:not([hidden])'); if (!pane) return 0;
-    var area = 0, x2 = x + w, y2 = y + h;
-    var lista = pane.querySelectorAll('img, svg, canvas, input, button, a, b, i, small, strong, span, p, h1, h2, h3, li, dd, dt, td, div');
-    for (var k = 0; k < lista.length; k++) {
-      var el = lista[k];
-      if (el.closest('.sw') || (el.tagName !== 'svg' && el.closest('svg'))) continue;
-      var folha = /^(IMG|svg|CANVAS|INPUT)$/.test(el.tagName) || Array.prototype.some.call(el.childNodes, function (c) { return c.nodeType === 3 && c.textContent.trim(); });
-      if (!folha) continue;
-      var r = el.getBoundingClientRect(); if (!r.width || !r.height) continue;
-      // texto: conta só a parte ocupada pelas letras (aproximação pela largura do texto em uma linha)
-      var ix = Math.max(0, Math.min(x2, r.right) - Math.max(x, r.left)), iy = Math.max(0, Math.min(y2, r.bottom) - Math.max(y, r.top));
-      area += ix * iy;
+  // 04/12 (Diego): o $pot procura qualquer espaço vazio da tela, inclusive ao lado dos títulos e nos vãos dos cartões.
+  // Mede onde há letra de verdade (caixas das linhas de texto, não a largura inteira do parágrafo), imagens e botões,
+  // e testa uma grade de posições. Sem espaço livre, ele vai para a direita e fica quase transparente.
+  function caixasDeInformacao() {
+    var pane = document.querySelector('.pane:not([hidden])'), cx = []; if (!pane) return cx;
+    var rr = $('#rolagem').getBoundingClientRect();
+    var tw = document.createTreeWalker(pane, NodeFilter.SHOW_TEXT, { acceptNode: function (n) { return n.textContent.trim() && !n.parentNode.closest('.sw, svg, [hidden]') ? 1 : 3; } });
+    var rg = document.createRange(), n;
+    while ((n = tw.nextNode())) {
+      rg.selectNodeContents(n);
+      var rs = rg.getClientRects();
+      for (var k = 0; k < rs.length; k++) { var r = rs[k]; if (r.width && r.bottom > rr.top && r.top < rr.bottom) cx.push([r.left, r.top, r.right, r.bottom]); }
     }
-    return Math.min(1, area / (w * h));
+    pane.querySelectorAll('img, svg, canvas, input, video, iframe, .chip, .player, .fig, .vit, .video-capa, .pend-th, .fl-th').forEach(function (el) {
+      if (el.closest('.sw') || (el.tagName === 'svg' && el.parentNode.closest('svg'))) return;
+      var r = el.getBoundingClientRect(); if (r.width > 2 && r.height > 2 && r.bottom > rr.top && r.top < rr.bottom) cx.push([r.left, r.top, r.right, r.bottom]);
+    });
+    return cx;
   }
-  function lugaresLivres(w, h) {
-    var cab = ($('.popup-header') || { getBoundingClientRect: function () { return { bottom: 70 }; } }).getBoundingClientRect().bottom;
-    var doca = ($('.doca') || $('.spot-dock') || { getBoundingClientRect: function () { return { top: innerHeight }; } }).getBoundingClientRect().top;
-    var W = innerWidth, m = 8, baixo = doca - h - m, alto = cab + m + 18;
-    return [
-      { id: 'dir-baixo', x: W - w - m, y: baixo }, { id: 'esq-baixo', x: m, y: baixo },
-      { id: 'dir-meio', x: W - w - m, y: (alto + baixo) / 2 }, { id: 'esq-meio', x: m, y: (alto + baixo) / 2 },
-      { id: 'dir-alto', x: W - w - m, y: alto }, { id: 'esq-alto', x: m, y: alto }
-    ];
+  function cobre(cx, x, y, w, h) {
+    var a = 0, x2 = x + w, y2 = y + h;
+    for (var k = 0; k < cx.length; k++) { var c = cx[k]; var ix = Math.min(x2, c[2]) - Math.max(x, c[0]); if (ix <= 0) continue; var iy = Math.min(y2, c[3]) - Math.max(y, c[1]); if (iy > 0) a += ix * iy; }
+    return a / (w * h);
   }
   function escolherLugar() {
-    var w = TAM_FLUTUA + 8, h = TAM_FLUTUA + 26, melhor = null;
-    lugaresLivres(w, h).forEach(function (l) {
-      var c = cobertura(l.x + 6, l.y + 18, w - 12, h - 22) - (l.id === web.lugar ? 0.04 : 0); // fica onde está se a diferença for pequena
-      if (!melhor || c < melhor.c) melhor = { l: l, c: c };
-    });
-    return melhor;
+    var el = spot.el, w = el.offsetWidth || 86, h = (el.querySelector('.sw-botao') || el).offsetHeight || 100;
+    // o desenho passa da caixa (orelhas USD/BRL, plaquinha da cotação na antena, passeio de uns 9px): mede o que aparece de fato
+    var re = el.getBoundingClientRect(), u = null;
+    el.querySelectorAll('.sw-botao svg > *, .spot-n').forEach(function (k) { var r = k.getBoundingClientRect(); if (!r.width || !r.height) return; u = u ? { l: Math.min(u.l, r.left), t: Math.min(u.t, r.top), r: Math.max(u.r, r.right), b: Math.max(u.b, r.bottom) } : { l: r.left, t: r.top, r: r.right, b: r.bottom }; });
+    var vis = u ? { ox: u.l - re.left - 6, oy: u.t - re.top - 6, w: u.r - u.l + 12, h: u.b - u.t + 12 } : { ox: -6, oy: -6, w: w + 12, h: h + 12 };
+    var cab = $('#rolagem').getBoundingClientRect().top, doca = ($('.doca') || { getBoundingClientRect: function () { return { top: innerHeight }; } }).getBoundingClientRect().top;
+    var W = innerWidth, m = 6, alto = cab + m, baixo = doca - h - m, cx = caixasDeInformacao(), melhor = null;
+    var ant = web.lugarXY || { x: W - w - m, y: baixo };
+    // a área do desenho é menor que a caixa: as orelhas e a sombra podem encostar em algo sem atrapalhar
+    var xmin = Math.max(m, m - vis.ox), xmax = W - m - (vis.ox + vis.w), ymin = Math.max(alto, alto - vis.oy), ymax = Math.min(baixo, doca - m - (vis.oy + vis.h));
+    for (var y = ymin; y <= ymax; y += 8) for (var x = xmin; x <= xmax; x += 8) {
+      var c = cobre(cx, x + vis.ox, y + vis.oy, vis.w, vis.h);
+      // prefere vãos com folga em volta (ao lado de um título, meio de cartão vazio) a frestas espremidas entre textos
+      var folga = cobre(cx, x + vis.ox - 14, y + vis.oy - 14, vis.w + 28, vis.h + 28);
+      var custo = c * 400 + folga * 60 + Math.hypot(x - ant.x, y - ant.y) * 0.002 + (W - w - m - x) * 0.001; // se empatar: perto de onde estava e à direita
+      if (!melhor || custo < melhor.custo) melhor = { x: x, y: y, c: c, custo: custo };
+    }
+    if (!melhor || melhor.c > 0.015) {
+      // sem espaço livre: fica à direita, na altura em que cobre menos, quase transparente
+      var lado = null;
+      for (var y2 = ymin; y2 <= ymax; y2 += 8) { var c2 = cobre(cx, xmax + vis.ox, y2 + vis.oy, vis.w, vis.h) * 100 + Math.abs(y2 - ant.y) * 0.004; if (!lado || c2 < lado.custo) lado = { x: xmax, y: y2, custo: c2 }; }
+      return { x: lado.x, y: lado.y, cobrindo: true };
+    }
+    return { x: melhor.x, y: melhor.y, cobrindo: false };
   }
   var timerLugar = null;
   function colocarSpot() {
@@ -1467,8 +1481,8 @@
       spot.el.classList.add('solto');
       var w = spot.el.offsetWidth || 88, h = spot.el.querySelector('.sw-botao').offsetHeight || 82, esq, topo;
       if (flutua) {
-        var b = escolherLugar(); web.lugar = b.l.id; esq = b.l.x; topo = b.l.y;
-        spot.el.classList.toggle('cobrindo', b.c > 0.05 && !spot.aberto());
+        var b = escolherLugar(); web.lugarXY = { x: b.x, y: b.y }; esq = b.x; topo = b.y;
+        spot.el.classList.toggle('cobrindo', b.cobrindo && !spot.aberto());
       } else {
         spot.el.classList.remove('cobrindo');
         esq = Math.max(6, Math.min(innerWidth - w - 6, web.pos.x * innerWidth));
@@ -1495,6 +1509,8 @@
     var rolEl = document.getElementById('rolagem');
     if (rolEl) rolEl.addEventListener('scroll', function () { reposicionar(220); }, { passive: true });
     addEventListener('resize', function () { reposicionar(100); });
+    // conteúdo que chega depois (lista, vídeos, textos novos) pode ocupar o lugar dele: confere de novo
+    if (rolEl && window.MutationObserver) new MutationObserver(function () { if (spot && spot.el.classList.contains('flutua')) reposicionar(350); }).observe(rolEl, { childList: true, subtree: true });
     // tocar no $pot quase transparente traz ele de volta
     document.addEventListener('pointerdown', function (e) { if (spot && e.target.closest('.sw.cobrindo')) spot.el.classList.remove('cobrindo'); }, true);
   }
