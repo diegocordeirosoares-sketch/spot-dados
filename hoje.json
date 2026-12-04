@@ -96,7 +96,13 @@
       "titulo": "Confiança do consumidor de Michigan, dezembro",
       "descricao": "Projeção de 53,0 pontos, contra 51,5. Costuma mexer pouco no câmbio.",
       "fonte": "Universidade de Michigan",
-      "resultado": null
+      "resultado": {
+        "realizado": 55.7,
+        "consenso": 53.0,
+        "frase": "Subiu para 55,7, acima da projeção de 53,0 e no maior nível em 10 meses; expectativa de inflação recuou",
+        "em": "2026-12-04T12:00:00-03:00",
+        "fonte": "Bloomberg"
+      }
     },
     {
       "id": "a3",
@@ -277,5 +283,5 @@
     "Máxima do dólar à vista de 03/12 não incluída: as fontes divergem.",
     "O anúncio do pacote fiscal não tem horário divulgado; aparece às 18h só para ordenar a agenda."
   ],
-  "atualizadoEm": "2026-12-04T10:37:52-03:00"
+  "atualizadoEm": "2026-12-04T12:18:20-03:00"
 }
