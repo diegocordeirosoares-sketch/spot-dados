@@ -68,6 +68,10 @@ code{font:500 14px 'IBM Plex Mono',monospace;background:#eceef0;padding:1px 5px;
 footer{margin-top:30px;font-size:13px;color:var(--mute)}
 @media(max-width:520px){.rec .btn{flex:1 1 100%}}
 [hidden]{display:none!important}
+.cofre{max-width:440px;margin:24px auto}
+.cofre input{width:100%}
+button.link{background:none;border:0;color:var(--blue);padding:0;min-height:0;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.erro-senha{color:var(--red)}
 </style>
 </head>
 <body>
@@ -77,6 +81,39 @@ footer{margin-top:30px;font-size:13px;color:var(--mute)}
   <div class="lab" id="hoje" style="text-align:right"></div>
 </header>
 
+<!-- Senha do gerencial (04/12): a chave do GitHub fica trancada com a senha neste aparelho -->
+<section id="tela-senha" hidden>
+  <div class="card cofre">
+    <h2>Gerencial trancado</h2>
+    <p>Digite a senha do gerencial para abrir.</p>
+    <label for="senha">Senha</label>
+    <input id="senha" type="password" autocomplete="current-password">
+    <div class="acoes"><button id="abrir">Abrir</button></div>
+    <p class="lab erro-senha" id="erro-senha" hidden></p>
+    <p style="margin:16px 0 0"><button class="link" id="esqueci" type="button">Esqueci a senha</button></p>
+  </div>
+</section>
+<section id="tela-esqueci" hidden>
+  <div class="card cofre">
+    <h2>Recuperar o acesso</h2>
+    <p>A senha não fica guardada em lugar nenhum, nem com a Mesa, então não dá para mostrar ela de novo. Para entrar, você cria uma chave nova no GitHub (os passos aparecem na próxima tela) e escolhe uma senha nova. Leva uns 2 minutos.</p>
+    <p class="lab">Isso apaga a chave antiga só deste aparelho. Os textos no ar e a caixa não mudam.</p>
+    <div class="acoes"><button id="recomecar">Criar chave e senha novas</button><button class="leve" id="voltar-senha">Voltar</button></div>
+  </div>
+</section>
+<section id="tela-nova-senha" hidden>
+  <div class="card cofre">
+    <h2>Crie a senha do gerencial</h2>
+    <p>Ela vai ser pedida sempre que o gerencial abrir neste aparelho. Use pelo menos 8 caracteres.</p>
+    <label for="senha1">Senha</label>
+    <input id="senha1" type="password" autocomplete="new-password">
+    <label for="senha2">Repita a senha</label>
+    <input id="senha2" type="password" autocomplete="new-password">
+    <div class="acoes"><button id="guardar-senha">Guardar senha</button></div>
+    <p class="lab">Se esquecer, o caminho é o botão "Esqueci a senha": você cria uma chave nova no GitHub e uma senha nova.</p>
+  </div>
+</section>
+
 <!-- Primeiro acesso: chave do GitHub -->
 <section id="tela-chave" hidden>
   <div class="card">
@@ -84,7 +121,7 @@ footer{margin-top:30px;font-size:13px;color:var(--mute)}
     <p>Para publicar, o gerencial precisa de uma chave do seu GitHub que só abre o espaço <b>spot-dados</b>. Você faz isso uma vez em cada aparelho (computador e celular).</p>
     <ol class="passos">
       <li>Abra <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">a página de chave nova do GitHub</a>.</li>
-      <li>Em <b>Token name</b>, escreva <code>gerencial do spot</code>. Em <b>Expiration</b>, escolha <b>No expiration</b> ou 1 ano.</li>
+      <li>Em <b>Token name</b>, escreva <code>gerencial do spot</code>. Em <b>Expiration</b>, escolha <b>90 days</b>.</li>
       <li>Em <b>Repository access</b>, marque <b>Only select repositories</b> e escolha <b>spot-dados</b>.</li>
       <li>Em <b>Permissions</b>, abra <b>Repository permissions</b> e mude <b>Contents</b> para <b>Read and write</b>.</li>
       <li>Clique em <b>Generate token</b>, copie o código que começa com <code>github_pat_</code> e cole aqui embaixo.</li>
@@ -92,7 +129,7 @@ footer{margin-top:30px;font-size:13px;color:var(--mute)}
     <label for="chave">Chave do GitHub</label>
     <input id="chave" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_...">
     <div class="acoes"><button id="salvar-chave">Entrar</button></div>
-    <p class="lab" style="margin-top:12px">A chave fica guardada só neste navegador. Ninguém mais vê.</p>
+    <p class="lab" style="margin-top:12px">A chave fica só neste aparelho, trancada com a senha que você cria no próximo passo.</p>
   </div>
 </section>
 
@@ -152,7 +189,28 @@ const PAGES = new URL('../', location.href).href.split('?')[0];
 const TIPOS = { expectativa: 'Expectativa do dia', vies: 'Viés para a abertura', agenda: 'Agenda', 'expectativa-dado': 'Expectativa de dado', dado: 'Resultado de dado', leilao: 'Banco Central', fechamento: 'Fechamento', audio: 'Áudio', outro: 'Texto' };
 const $ = s => document.querySelector(s);
 let chave = '';
-try { chave = localStorage.getItem('spot-chave') || ''; } catch (e) {}
+// ---------- senha: a chave do GitHub fica cifrada (AES-GCM) com uma chave derivada da senha (PBKDF2) ----------
+const COFRE = 'spot-cofre';
+const b64 = u => btoa(String.fromCharCode(...new Uint8Array(u)));
+const deB64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+async function derivar(senha, sal) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(senha), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: sal, iterations: 310000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function trancar(segredo, senha) {
+  const sal = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await derivar(senha, sal), new TextEncoder().encode(segredo));
+  localStorage.setItem(COFRE, JSON.stringify({ v: 1, sal: b64(sal), iv: b64(iv), ct: b64(ct) }));
+}
+async function destrancar(senha) {
+  const c = JSON.parse(localStorage.getItem(COFRE));
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: deB64(c.iv) }, await derivar(senha, deB64(c.sal)), deB64(c.ct));
+  return new TextDecoder().decode(pt);
+}
+function temCofre() { try { return !!localStorage.getItem(COFRE); } catch (e) { return false; } }
+// chave antiga, de antes da senha: fica em memória até a senha ser criada e então sai do aparelho
+let chaveSolta = '';
+try { chaveSolta = localStorage.getItem('spot-chave') || ''; } catch (e) {}
 
 // ---------- datas no horário de Brasília ----------
 function partes(d) {
@@ -439,7 +497,7 @@ $('#auto-dado').onclick = async () => {
   try { const r = await gravar('config.json', b64DeTexto(JSON.stringify(Object.assign({}, config.dados, { autoPublicarDado: novo }), null, 2)), 'Ajuste: publicar dado direto = ' + novo, config.sha); config.sha = r.content.sha; config.dados.autoPublicarDado = novo; $('#auto-dado').setAttribute('aria-pressed', String(novo)); aviso(novo ? 'Resultado de dado vai direto ao ar.' : 'Resultado de dado volta a passar pela caixa.'); }
   catch (er) { aviso('Não salvou: ' + er.message, true); }
 };
-$('#sair').onclick = () => { try { localStorage.removeItem('spot-chave'); } catch (e) {} location.reload(); };
+$('#sair').onclick = () => { try { localStorage.removeItem('spot-chave'); localStorage.removeItem(COFRE); } catch (e) {} location.reload(); };
 $('#recarregar').onclick = () => tudo();
 
 // ---------- início ----------
@@ -450,16 +508,48 @@ async function tudo() {
     desenharNoAr(d.dados);
     if (d.dados && d.dados.data === hojeISO() && d.dados.audio) $('#audio-status').textContent = 'Áudio no ar desde ' + hora(d.dados.audio.em);
   } catch (er) {
-    if (er.status === 401 || er.status === 403) { aviso('A chave não abriu o spot-dados. Confira as permissões e cole de novo.', true); try { localStorage.removeItem('spot-chave'); } catch (e) {} chave = ''; entrar(); return; }
+    if (er.status === 401 || er.status === 403) { aviso('A chave não abriu o spot-dados (pode ter vencido). Crie uma nova e cole de novo.', true); try { localStorage.removeItem('spot-chave'); localStorage.removeItem(COFRE); } catch (e) {} chave = ''; chaveSolta = ''; entrar(); return; }
     aviso('Sem conexão com o GitHub: ' + er.message, true);
   }
 }
-function entrar() { $('#tela-chave').hidden = !!chave; $('#tela').hidden = !chave; if (chave) tudo(); }
+function mostrar(id) { ['tela-senha', 'tela-esqueci', 'tela-nova-senha', 'tela-chave', 'tela'].forEach(t => { $('#' + t).hidden = t !== id; }); }
+function entrar() {
+  if (chave) { mostrar('tela'); tudo(); return; }
+  if (chaveSolta) { mostrar('tela-nova-senha'); return; }      // tinha chave sem senha: cria a senha agora
+  if (temCofre()) { mostrar('tela-senha'); setTimeout(() => $('#senha').focus(), 50); return; }
+  mostrar('tela-chave');
+}
 $('#salvar-chave').onclick = async () => {
   const c = $('#chave').value.trim(); if (!c) return;
   chave = c;
-  try { await gh(''); try { localStorage.setItem('spot-chave', c); } catch (e) {} entrar(); }
+  try { await gh(''); chave = ''; chaveSolta = c; $('#chave').value = ''; entrar(); }
   catch (er) { chave = ''; aviso('Essa chave não abriu o spot-dados. Confira os passos.', true); }
+};
+let erros = 0, esperaAte = 0;
+async function abrir() {
+  const s = $('#senha').value; if (!s) return;
+  if (Date.now() < esperaAte) return;
+  $('#abrir').disabled = true;
+  try { chave = await destrancar(s); erros = 0; $('#senha').value = ''; $('#erro-senha').hidden = true; entrar(); }
+  catch (e) {
+    erros++; $('#senha').value = '';
+    const msg = erros >= 5 ? 'Senha errada 5 vezes. Espere 1 minuto para tentar de novo.' : 'Senha errada. Tente de novo.';
+    if (erros >= 5) { esperaAte = Date.now() + 60000; erros = 0; }
+    $('#erro-senha').textContent = msg; $('#erro-senha').hidden = false;
+  }
+  $('#abrir').disabled = false;
+}
+$('#abrir').onclick = abrir;
+$('#senha').addEventListener('keydown', e => { if (e.key === 'Enter') abrir(); });
+$('#esqueci').onclick = () => mostrar('tela-esqueci');
+$('#voltar-senha').onclick = () => mostrar('tela-senha');
+$('#recomecar').onclick = () => { try { localStorage.removeItem(COFRE); localStorage.removeItem('spot-chave'); } catch (e) {} chave = ''; chaveSolta = ''; mostrar('tela-chave'); };
+$('#guardar-senha').onclick = async () => {
+  const a = $('#senha1').value, b = $('#senha2').value;
+  if (a.length < 8) return aviso('A senha precisa de pelo menos 8 caracteres.', true);
+  if (a !== b) return aviso('As duas senhas não são iguais.', true);
+  try { await trancar(chaveSolta, a); localStorage.removeItem('spot-chave'); chave = chaveSolta; chaveSolta = ''; $('#senha1').value = $('#senha2').value = ''; aviso('Senha guardada. Ela será pedida sempre que o gerencial abrir.'); entrar(); }
+  catch (e) { aviso('Não deu para guardar a senha neste navegador.', true); }
 };
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && chave && !ocupado()) tudo(); });
 function ocupado() { return (gravador && gravador.state === 'recording') || document.querySelector('#caixa .editar:not([hidden]), #caixa [data-certeza="1"], #caixa button:disabled') || (document.activeElement && /TEXTAREA|INPUT/.test(document.activeElement.tagName)); }
