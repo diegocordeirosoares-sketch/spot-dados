@@ -140,7 +140,13 @@
       "titulo": "Balança comercial de novembro",
       "descricao": "Superávit forte indica entrada de dólares pelo comércio, o que pode aliviar a cotação.",
       "fonte": "Secex",
-      "resultado": null
+      "resultado": {
+        "realizado": 7.664,
+        "consenso": 8.7,
+        "frase": "Superávit de US$ 7,66 bilhões, abaixo dos US$ 8,7 bilhões esperados; dólar perto da estabilidade",
+        "em": "2026-12-04T15:00:00-03:00",
+        "fonte": "InfoMoney"
+      }
     },
     {
       "id": "a4",
@@ -311,5 +317,5 @@
     "Máxima do dólar à vista de 03/12 não incluída: as fontes divergem.",
     "O anúncio do pacote fiscal não tem horário divulgado; aparece às 18h só para ordenar a agenda."
   ],
-  "atualizadoEm": "2026-12-04T14:40:38-03:00"
+  "atualizadoEm": "2026-12-04T15:06:50-03:00"
 }
