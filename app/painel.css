@@ -906,3 +906,11 @@ body.em-web .ag-info .par>div{margin-top:-7px}
 .fita-midia{z-index:2}
 body.em-web .fita .fig{height:196px}
 body.em-web #p-agora .resumo{margin:10px 0 2px}
+/* 04/12, terceiro retorno: coluna da esquerda centrada no $pot, com respiro igual entre as linhas */
+body.em-web .ag-hero{align-items:center;padding-top:12px;margin-bottom:0}
+body.em-web .ag-info{padding-top:12px;gap:16px}
+body.em-web .ag-info .par>div{margin-top:-4px}
+body.em-web .ag-info .atualizado{padding-left:2px}
+body.em-web .ag-info .fita-seg{margin-top:0}
+body.em-web .ag-par{margin-top:20px}
+body.em-web #p-agora .resumo{margin-top:14px}
