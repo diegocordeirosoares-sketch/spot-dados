@@ -133,7 +133,7 @@
   function fitaHTML(d, vMin, vMax, ab) {
     var c = d.cotacao;
     return '<div class="fita" data-modo="' + estado.fita + '">' +
-      '<div class="fita-graf"><div class="fig" id="fig"><svg role="group" aria-label="Gráfico do dólar à vista. Use as setas para ir de um fato a outro."></svg></div><div class="fita-midia" id="fita-midia"></div></div>' +
+      '<div class="fita-graf"><div class="fita-leg leg"><span><i></i>À vista</span><span class="leg-ontem"><i class="ontem"></i>Ontem</span></div><div class="fig" id="fig"><svg role="group" aria-label="Gráfico do dólar à vista. Use as setas para ir de um fato a outro."></svg></div><div class="fita-midia" id="fita-midia"></div></div>' +
       '<div class="fita-faixa"><button type="button" class="stats-dobra" data-dobra aria-expanded="' + !!estado.statsAberto + '"><span>Faixa do dia</span><b>' + (vMin != null && vMax != null ? 'R$ ' + F.num(vMin, 3) + ' a ' + F.num(vMax, 3) : 'sem dados') + '</b><i aria-hidden="true"></i></button>' +
       '<div class="stats' + (!estado.statsAberto ? ' recolhido' : '') + '">' +
         '<div><span>' + (ab ? horaDe(ab.em) : 'Abertura') + '</span><b>' + (ab ? F.num(ab.valor, ab.casas || 3) : '—') + '</b></div>' +
@@ -165,7 +165,7 @@
           (c && c.valor != null ? '<span class="sr">R$ ' + F.num(c.valor, c.casas || 3) + '</span><div class="preco ag-preco" aria-hidden="true"><span class="rs">R$</span>' + F.num(c.valor, c.casas || 3) + '</div>' : '<div class="preco indisp">Dado indisponível</div>') + varLinha + segFita() + '</div><div class="spot-slot" id="spot-slot"></div></div>'
         : '<div class="par">' + parBandeiras() + '<div><b>' + esc(c.nome || 'Dólar à vista') + '</b><small>USD / BRL</small></div></div>' + preco + varLinha) +
       (EM_WEB ? '<div class="ag-par">' + faixaConta(d) + chipAlerta() + blocoDiego(d) + '</div>' : '') +
-      (EM_WEB ? '' : '<p class="resumo" id="news"' + (newsHTML(d) ? '' : ' hidden') + '>' + newsHTML(d) + '</p>' + (newsHTML(d) ? '' : '<div style="height:16px"></div>')) +
+      '<p class="resumo" id="news"' + (newsHTML(d) ? '' : ' hidden') + '>' + newsHTML(d) + '</p>' + (newsHTML(d) || EM_WEB ? '' : '<div style="height:16px"></div>') +
       (EM_WEB ? '' : blocoDiego(d)) +
       '</div><div>' + (EM_WEB ? fitaHTML(d, vMin, vMax, ab) :
       '<div class="card grafico"><div class="g-h"><h3>Dólar no dia' + (mesma || d._dataHoje ? '' : ' · ' + dataCurta(d.edicao.data)) + '</h3><div class="leg"><span><i></i>À vista</span><span><i class="ontem"></i>Ontem</span></div></div>' +
@@ -378,7 +378,7 @@
     if (EM_WEB && estado.fita !== 'dia') return desenharPeriodo();
     var svg = fig.querySelector('svg'), s = d.serie || [], c = d.cotacao;
     var W = fig.clientWidth || 360, H = fig.clientHeight || 170;
-    var pl = 36, pr = 14, pt = EM_WEB ? (midiaDoDia(hojeData(d)).length ? 64 : 24) : 22, pb = 22;
+    var pl = 36, pr = 14, pt = EM_WEB ? (midiaDoDia(hojeData(d)).length ? 62 : 30) : 22, pb = 22;
     if (EM_WEB) { var cm = $('#fita-midia'); if (cm) cm.innerHTML = ''; }
     if (!s.length) {
       svg.innerHTML = '<text x="' + W / 2 + '" y="' + H / 2 + '" text-anchor="middle">Sem cotações registradas hoje</text>';
@@ -746,7 +746,7 @@
         if (it.m) return '<button type="button" class="fl-lin fl-midia" data-midia="' + esc(it.m.id) + '">' + thumbMidia(it.m, 'fl-th') + '<span class="fl-t">' + esc(it.m.titulo) + '<small>' + (it.m.tipo === 'video' ? 'VÍDEO DO DIEGO · ' + horaDe(it.em).toUpperCase() : 'ÁUDIO DO DIEGO · ' + horaDe(it.em).toUpperCase()) + '</small></span>' + dir + '</button>';
         var on = fsel && it.f.id === fsel.id, tag = it.f.textoId ? 'DO DIEGO' : it.f.agenda ? 'DADO' : 'MERCADO';
         return '<button type="button" class="fl-lin' + (on ? ' on' : '') + '" data-fato="' + esc(it.f.id) + '" aria-pressed="' + !!on + '"><span class="fl-h">' + horaDe(it.em) + '</span><span class="fl-t">' + esc(it.f.titulo) +
-          (on && it.f.frase ? '<span class="fl-frase">' + esc(it.f.frase) + '</span>' : '') + '<small>' + tag + (it.f.fonte ? ' · ' + esc(String(it.f.fonte).toUpperCase()) : '') + '</small></span>' + dir + '</button>';
+           + '<small>' + tag + (it.f.fonte ? ' · ' + esc(String(it.f.fonte).toUpperCase()) : '') + '</small></span>' + dir + '</button>';
       }).join('');
     } else {
       var dias = diasDaFita(d, estado.fita === 'mes' ? 22 : 5).slice().reverse();

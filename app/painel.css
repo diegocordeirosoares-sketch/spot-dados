@@ -897,3 +897,12 @@ body.em-web .ag-par .alerta-chip,body.em-web .ag-par .conta{height:44px}
 body.em-web .fita .fig{height:214px}
 body.em-web .fita-faixa .stats-dobra{padding-top:9px;padding-bottom:9px}
 .fl-cab{margin-top:8px}
+/* 04/12, segundo retorno: News de volta, legenda do gráfico, texto alinhado à bandeira americana */
+body.em-web #p-agora .resumo{font-size:14px;line-height:1.45;margin:12px 0 0}
+.fita-leg{justify-content:flex-end;margin:10px 0 0;font-size:11px}
+.fita[data-modo="semana"] .leg-ontem,.fita[data-modo="mes"] .leg-ontem{display:none}
+body.em-web .ag-info .par>div{margin-top:-7px}
+.fita-leg{position:absolute;top:6px;right:var(--gutter);margin:0;z-index:1;pointer-events:none}
+.fita-midia{z-index:2}
+body.em-web .fita .fig{height:196px}
+body.em-web #p-agora .resumo{margin:10px 0 2px}
