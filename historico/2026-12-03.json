@@ -1,0 +1,58 @@
+{
+  "versao": 1,
+  "data": "2026-12-03",
+  "atualizadoEm": "2026-12-03T18:18:59-03:00",
+  "audio": null,
+  "textos": [
+    {
+      "id": "20261203-133452-dado-f6a1",
+      "tipo": "dado",
+      "titulo": "Produção industrial · outubro",
+      "texto": "*PRODUÇÃO INDUSTRIAL - OUTUBRO*\n\n*Resultado:* −0,2% no mês\nProjeção: +0,5% | Ante outubro de 2025: −2,8%\n\n• A indústria recua desde maio e já acumula perda de 4,5% no período.\n• Vem um dia depois do PIB negativo: mais um sinal de economia perdendo fôlego.\n\n*Dólar:* abriu em alta de 0,36%. O dado fraco soma, mas quem puxa é o exterior e a espera pelo pacote fiscal.\n\n_Próximo: ISM de serviços dos EUA às 12h._",
+      "resumo": "Resultado de −0,2% no mês, abaixo da projeção de +0,5%",
+      "criadoEm": "2026-12-03T13:34:52-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-03T14:23:57-03:00"
+    },
+    {
+      "id": "20261203-145422-outro-931e",
+      "tipo": "outro",
+      "titulo": "Dólar acelera à tarde · 03/12",
+      "texto": "*DÓLAR ACELERA À TARDE - 03/12*\n\n• *Dólar:* máxima de *+1,42% às 14h24 ▲*\n• *Ibovespa:* chegou a perder os 170 mil pontos (-1,52%) ▼\n\n*O que está no radar*\n• *Brasília:* a reunião de Lula com Câmara e Senado terminou sem anúncio do pacote fiscal.\n• *EUA:* dados fortes hoje e juros americanos em alta.\n\nO movimento ganhou força a partir das 14h, com bancos e varejo em queda na bolsa. Ainda não há um fato único confirmado para a virada.\n\n_Amanhã, 10h30: payroll dos EUA._",
+      "resumo": "Dólar bateu máxima de +1,42% às 14h24; Ibovespa chegou a perder os 170 mil pontos.",
+      "criadoEm": "2026-12-03T14:54:22-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-03T14:54:51-03:00"
+    },
+    {
+      "id": "20261203-150601-outro-c792",
+      "tipo": "outro",
+      "titulo": "Por que o dólar acelerou · 03/12",
+      "texto": "*POR QUE O DÓLAR ACELEROU - 03/12*\n\n• *Dólar:* máxima de *+1,42% às 14h24 ▲*\n• *Ibovespa:* chegou a perder os 170 mil pontos (-1,52%) ▼\n\n*O que mexeu*\n• *Brasília:* segundo o Estadão, Lula recuou de conter o crescimento dos gastos com saúde e educação no pacote fiscal.\n• *Leitura do mercado:* ajuste menor do que o esperado.\n\n*O que vem*\n• *Sexta:* governo e Congresso combinaram anunciar o ajuste fiscal.\n• *Sexta, 10h30:* payroll dos EUA.",
+      "resumo": "Dólar bateu máxima de +1,42% às 14h24 após notícia de recuo de Lula em saúde e educação no pacote fiscal.",
+      "criadoEm": "2026-12-03T15:06:01-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-03T15:41:42-03:00"
+    },
+    {
+      "id": "20261203-175113-fechamento-1abe",
+      "tipo": "fechamento",
+      "titulo": "Fechamento · 03/12",
+      "texto": "*FECHAMENTO DO CÂMBIO - 03/12*\n\n• *Dólar:* R$ 5,686 (+1,76%) ▲\n• *PTAX dólar:* R$ 5,6065\n• *PTAX euro:* R$ 6,0696\n• *Ibovespa:* perto de 170,7 mil (-1,1%) ▼\n\n*O filme do dia*\n• *9h:* indústria brasileira caiu 0,2% em outubro e o dólar abriu em leve alta.\n• *10h30 e 12h:* dados fortes dos EUA quase não mexeram no câmbio.\n• *14h:* virada. Segundo o Estadão, Lula recuou de conter gastos com saúde e educação no pacote fiscal. O dólar acelerou e o Ibovespa chegou a perder os 170 mil pontos.\n• *16h30:* o Planalto disse que Lula nunca cogitou limitar esses gastos. O dólar seguiu subindo e fechou na máxima do dia.\n\n*Em uma frase:* a dúvida sobre o tamanho do ajuste fiscal levou o dólar à quarta alta seguida.\n\n*Amanhã:* payroll dos EUA às 10h30 e anúncio do ajuste fiscal em Brasília.\n\n_Mesa de Câmbio_\n_Informação para decisões financeiras._",
+      "resumo": "Dólar fechou a R$ 5,686 (+1,76%), na máxima do dia; PTAX R$ 5,6065.",
+      "criadoEm": "2026-12-03T17:51:13-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-03T18:12:05-03:00"
+    },
+    {
+      "id": "20261203-181626-fechamento-0d3b",
+      "tipo": "fechamento",
+      "titulo": "Fechamento · 03/12",
+      "texto": "*FECHAMENTO DO CÂMBIO - 03/12*\n\n• *Dólar:* R$ 5,686 (+1,76%) ▲\n• *PTAX dólar:* R$ 5,6065\n• *PTAX euro:* R$ 6,0696\n• *Ibovespa:* perto de 170,7 mil (-1,1%) ▼\n\n*O filme do dia*\n• *Manhã:* leve alta, com indústria fraca aqui e dados fortes nos EUA.\n• *14h:* virada com a notícia de que Lula recuou de conter gastos com saúde e educação.\n• *Fim do dia:* dólar fechou na máxima.\n\n*Em uma frase:* dúvida sobre o ajuste fiscal levou o dólar à quarta alta seguida.\n\n*Amanhã:* payroll às 10h30 e anúncio do ajuste fiscal.\n\n_Mesa de Câmbio_\n_Informação para decisões financeiras._",
+      "resumo": "Dólar fechou a R$ 5,686 (+1,76%), na máxima do dia; PTAX R$ 5,6065.",
+      "criadoEm": "2026-12-03T18:16:26-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-03T18:18:59-03:00"
+    }
+  ]
+}
