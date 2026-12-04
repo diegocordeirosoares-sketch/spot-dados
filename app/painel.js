@@ -745,8 +745,7 @@
         var dir = v != null ? '<span class="fl-v c-' + sg + '">' + F.num(Math.round(v * 1000) / 1000, 3) + (pct != null ? '<small>' + (pct > 0 ? '+' : pct < 0 ? '−' : '') + F.pct(Math.abs(pct)) + '</small>' : '') + '</span>' : '<span></span>';
         if (it.m) return '<button type="button" class="fl-lin fl-midia" data-midia="' + esc(it.m.id) + '">' + thumbMidia(it.m, 'fl-th') + '<span class="fl-t">' + esc(it.m.titulo) + '<small>' + (it.m.tipo === 'video' ? 'VÍDEO DO DIEGO · ' + horaDe(it.em).toUpperCase() : 'ÁUDIO DO DIEGO · ' + horaDe(it.em).toUpperCase()) + '</small></span>' + dir + '</button>';
         var on = fsel && it.f.id === fsel.id, tag = it.f.textoId ? 'DO DIEGO' : it.f.agenda ? 'DADO' : 'MERCADO';
-        return '<button type="button" class="fl-lin' + (on ? ' on' : '') + '" data-fato="' + esc(it.f.id) + '" aria-pressed="' + !!on + '"><span class="fl-h">' + horaDe(it.em) + '</span><span class="fl-t">' + esc(it.f.titulo) +
-           + '<small>' + tag + (it.f.fonte ? ' · ' + esc(String(it.f.fonte).toUpperCase()) : '') + '</small></span>' + dir + '</button>';
+        return '<button type="button" class="fl-lin' + (on ? ' on' : '') + '" data-fato="' + esc(it.f.id) + '" aria-pressed="' + !!on + '"><span class="fl-h">' + horaDe(it.em) + '</span><span class="fl-t">' + esc(it.f.titulo) + '<small>' + tag + (it.f.fonte ? ' · ' + esc(String(it.f.fonte).toUpperCase()) : '') + '</small></span>' + dir + '</button>';
       }).join('');
     } else {
       var dias = diasDaFita(d, estado.fita === 'mes' ? 22 : 5).slice().reverse();

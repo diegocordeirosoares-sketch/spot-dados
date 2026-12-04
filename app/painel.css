@@ -914,3 +914,6 @@ body.em-web .ag-info .atualizado{padding-left:2px}
 body.em-web .ag-info .fita-seg{margin-top:0}
 body.em-web .ag-par{margin-top:20px}
 body.em-web #p-agora .resumo{margin-top:14px}
+
+/* 04/12: a taxa grande não volta nem com o $pot arrastado; a cotação fica na plaquinha da antena */
+body.em-web.spot-solto .ag-preco{display:none}
