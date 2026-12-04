@@ -861,7 +861,7 @@ body.em-web .fita .fig{height:236px;margin:0}
 .mesa-vitrine{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
 .vit{position:relative;aspect-ratio:9/14;border:0;padding:0;border-radius:10px;overflow:hidden;background:#1c2024;text-align:left;cursor:pointer;color:#fff}
 .vit-th{position:absolute;inset:0}
-.vit-th i{display:none}
+.vit-th i,.vit .vit-th b{display:none}
 .vit:after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.88) 32%,rgba(0,0,0,0) 68%)}
 .vit b{position:absolute;z-index:1;left:8px;right:8px;bottom:21px;font-size:11.5px;line-height:1.2;font-weight:600;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .vit small{position:absolute;z-index:1;left:8px;bottom:7px;font:600 9px ui-monospace,Menlo,monospace;color:#cfd3d7}
