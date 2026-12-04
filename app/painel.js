@@ -746,10 +746,16 @@
       spot.el.style.left = Math.max(6, Math.min(innerWidth - w - 6, web.pos.x * innerWidth)) + 'px';
       spot.el.style.top = Math.max(6, Math.min(innerHeight - h - 6, web.pos.y * innerHeight)) + 'px';
       var topo = Math.max(6, Math.min(innerHeight - h - 6, web.pos.y * innerHeight)), doca = ($('.doca') || { getBoundingClientRect: function () { return { top: innerHeight }; } }).getBoundingClientRect().top;
-      spot.el.classList.toggle('balao-cima', doca - (topo + h) < 300 && topo > 300);
-      spot.el.classList.toggle('balao-esq', web.pos.x < 0.4);
+      var abaixo = doca - (topo + h) - 12, acima = topo - 12; // o balão abre para o lado que tem espaço
+      spot.el.classList.toggle('balao-cima', abaixo < 280 && acima > abaixo);
+      // na horizontal, o balão fica inteiro na tela e a ponta aponta para o $pot
+      var esq = Math.max(6, Math.min(innerWidth - w - 6, web.pos.x * innerWidth)), bw = Math.min(286, innerWidth - 32);
+      var bl = Math.max(16, Math.min(innerWidth - 16 - bw, esq + w / 2 - bw / 2)), bal = spot.el.querySelector('.sw-balao');
+      spot.el.classList.remove('balao-esq');
+      if (bal) { bal.style.left = (bl - esq) + 'px'; bal.style.right = 'auto'; bal.style.setProperty('--seta', Math.max(14, Math.min(bw - 28, esq + w / 2 - bl - 7)) + 'px'); }
     } else {
       spot.el.classList.remove('solto', 'balao-cima', 'balao-esq'); spot.el.style.left = spot.el.style.top = '';
+      var bal0 = spot.el.querySelector('.sw-balao'); if (bal0) { bal0.style.left = bal0.style.right = ''; bal0.style.removeProperty('--seta'); }
       var slot = $('#spot-slot'); if (slot && spot.el.parentNode !== slot) slot.appendChild(spot.el);
     }
   }

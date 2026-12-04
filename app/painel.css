@@ -517,7 +517,7 @@ body.em-web .grupo{font-size:11.5px;margin:24px 2px 10px}
 .conta-txt small{display:block;font-size:12.5px;color:var(--text-muted);margin-top:1px}
 .conta-t{flex:none;font-size:22px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#fff}
 /* ---------- celular: $pot solto pela tela ---------- */
-.sw.dock.solto{position:fixed;z-index:60;display:block}
+.sw.dock.solto{position:fixed;z-index:60;display:block;right:auto;bottom:auto;height:auto;width:var(--sw-tam,88px)}
 .sw.dock.solto.arrastando .sw-botao{animation:none;cursor:grabbing;transform:scale(1.08)}
 .sw.dock.solto .sw-balao{position:absolute;right:0;top:calc(100% + 8px);bottom:auto;width:min(286px,calc(100vw - 32px))}
 .sw.dock.solto .sw-balao:after{bottom:auto;top:-7px;transform:rotate(225deg);right:calc(var(--sw-tam) / 2 - 7px)}
@@ -661,3 +661,4 @@ body.em-web .sw .sw-botao{touch-action:none}
 body.em-web .sw svg,body.em-web .sw img{pointer-events:none}
 body.em-web .sw .sw-balao,body.em-web .sw .sw-balao *{-webkit-user-select:text;user-select:text}
 body.em-web .sw .sw-balao button,body.em-web .sw .sw-balao svg{-webkit-user-select:none;user-select:none}
+.sw.dock.solto .sw-balao:after{right:auto;left:var(--seta,calc(100% - var(--sw-tam) / 2 - 7px))}
