@@ -53,6 +53,10 @@
   function juntarDiego(d, dg) {
     if (!dg || dg.versao !== 1 || dg.data !== hojeBR()) return d;
     var textos = (dg.textos || []).filter(function (t) { return t && t.id && t.texto; });
+    // o mesmo título publicado duas vezes (texto corrigido): fica só o mais novo
+    var porTitulo = {};
+    textos.forEach(function (t) { var k = String(t.titulo || '').toLowerCase(), q = porTitulo[k]; if (!q || new Date(t.publicadoEm || t.criadoEm) > new Date(q.publicadoEm || q.criadoEm)) porTitulo[k] = t; });
+    textos = textos.filter(function (t) { return porTitulo[String(t.titulo || '').toLowerCase()] === t; });
     if (!dg.audio && !textos.length) return d;
     d.diego = { data: dg.data, audio: dg.audio && dg.audio.url ? dg.audio : null, textos: textos };
     if (d.diego.audio) {

@@ -610,3 +610,48 @@ body.em-web .atualizado i{width:8px;height:8px;border-radius:50%;background:#2F6
 .quem-rodape img{width:34px;height:34px;border-radius:10px;object-fit:cover}
 .quem-rodape span{font-size:14px;line-height:1.35}
 .quem-rodape small{display:block;font-size:12px;color:var(--text-muted)}
+
+/* ---------- texto do Diego arrumado (O que mexeu) ---------- */
+.rico{margin:14px 0 2px;font-size:14px;line-height:1.55;color:var(--selected-text)}
+body.em-web .ev-mexeu .rico{margin-left:-64px}
+.rico b{display:inline;font-size:inherit;font-weight:700;letter-spacing:0}
+.rico .r-k{display:block;font:600 10.5px/1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--selected-muted);margin-bottom:8px}
+.rico .r-sec{font:600 10.5px/1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:#2F6BFF;margin:22px 0 10px;display:flex;align-items:center;gap:10px}
+.rico .r-sec:after{content:"";flex:1;height:1px;background:#d9dbd8}
+.rico .r-placar{margin:0;border-radius:14px;background:#fff;border:1px solid #e2e3e0;overflow:hidden}
+.rico .r-lin{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:11px 14px;border-top:1px solid #ecedea}
+.rico .r-lin:first-child{border-top:0}
+.rico dt{font-size:13px;color:var(--selected-muted);flex:none}
+.rico dd{margin:0;text-align:right;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:baseline;gap:2px 8px}
+.rico .rv{font-weight:700;font-variant-numeric:tabular-nums;font-size:15px}
+.rico .rp{font-size:12.5px;font-weight:700;padding:2px 7px;border-radius:99px;font-variant-numeric:tabular-nums}
+.rico .rp.up{color:var(--positive-dark);background:color-mix(in srgb,var(--positive-dark) 12%,transparent)}
+.rico .rp.dn{color:var(--negative-dark);background:color-mix(in srgb,var(--negative-dark) 12%,transparent)}
+.rico .rx{flex-basis:100%;font-size:12px;color:var(--selected-muted)}
+.rico .r-dado{padding:14px 16px;border-radius:14px;background:#fff;border:1px solid #e2e3e0}
+.rico .r-dado strong{display:block;font-size:24px;line-height:1.15;font-weight:750;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.rico .r-dado small{display:block;margin-top:6px;font-size:12.5px;color:var(--selected-muted)}
+.rico .r-lista{list-style:none;margin:0;padding:0}
+.rico .r-lista li{position:relative;padding-left:16px;margin:0 0 9px}
+.rico .r-lista li:before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:2px;background:#2F6BFF}
+.rico .r-filme{list-style:none;margin:0;padding:0 0 0 2px}
+.rico .r-filme li{position:relative;display:grid;grid-template-columns:54px minmax(0,1fr);gap:6px;padding:0 0 12px 18px}
+.rico .r-filme li:before{content:"";position:absolute;left:0;top:7px;width:7px;height:7px;border-radius:50%;background:var(--selected-text)}
+.rico .r-filme li:after{content:"";position:absolute;left:3px;top:16px;bottom:-2px;width:1px;background:#cfd1ce}
+.rico .r-filme li:last-child:after{display:none}
+.rico .r-h{font:700 12px/1.6 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:var(--selected-text)}
+.rico .r-frase{margin:18px 0 4px;padding:2px 0 2px 14px;border-left:3px solid #2F6BFF;font-family:ui-serif,"New York",Georgia,serif;font-size:17px;line-height:1.45}
+.rico .r-cambio{margin-top:16px;padding:13px 15px;border-radius:14px;background:#0f1114;color:#f3f3f1}
+.rico .r-cambio .r-k{color:#8fb0ff}
+.rico .r-cambio p{margin:0}
+.rico .r-prox{margin-top:16px;display:flex;gap:12px;align-items:baseline;padding-top:12px;border-top:1px dashed #cfd1ce}
+.rico .r-prox .r-k{margin:0;flex:none;color:#2F6BFF}
+.rico .r-prox p{margin:0;font-size:13.5px}
+.rico .r-p{margin:12px 0 0}
+.rico .r-nota{margin:12px 0 0;font-size:13px;color:var(--selected-muted)}
+.rico .r-lista{margin-top:14px}
+.rico .r-filme li>span:last-child:first-letter,.rico .r-cambio p:first-letter,.rico .r-frase:first-letter,.rico .r-prox p:first-letter{text-transform:uppercase}
+.folha-wa{display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;margin-top:18px}
+.folha-wa svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+.folha-wa svg .ch{fill:currentColor;stroke:none}
+.sw.dock.pega .sw-botao{animation:none;transform:scale(1.1);transition:transform .15s}

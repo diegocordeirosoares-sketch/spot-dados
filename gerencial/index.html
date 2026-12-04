@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob: https://api.github.com; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Gerencial do $pot</title>
@@ -280,18 +281,22 @@ $('#caixa').addEventListener('click', async e => {
   if (ac === 'publicar') {
     trava(card, true); b.textContent = 'Publicando…';
     try {
-      await publicarTexto({ id: x.id || x.arquivo.replace(/\.json$/, ''), tipo: x.tipo || 'outro', titulo, texto, resumo: x.resumo || null, criadoEm: x.criadoEm, origem: x.origem || 'rotina' });
+      const pub = { id: x.id || x.arquivo.replace(/\.json$/, ''), tipo: x.tipo || 'outro', titulo, texto, resumo: x.resumo || null, criadoEm: x.criadoEm, origem: x.origem || 'rotina' };
+      await publicarTexto(pub);
       await apagar('caixa/' + x.arquivo, x.sha, 'Publicado: ' + titulo).catch(() => {});
       caixa.splice(caixa.indexOf(x), 1); desenharCaixa();
-      aviso('No ar. O $pot avisa em cerca de 1 minuto.');
+      aviso(pub.substituiu ? 'No ar, no lugar do texto com o mesmo título.' : 'No ar. O $pot avisa em cerca de 1 minuto.');
     } catch (er) { trava(card, false); b.textContent = 'Publicar no $pot'; aviso('Não publicou: ' + er.message, true); }
   }
 });
 function trava(el, sim) { el.querySelectorAll('button').forEach(b => { b.disabled = sim; }); }
 async function publicarTexto(t) {
   const d = await mudarNoAr(d => {
-    d.textos = (d.textos || []).filter(x => x.id !== t.id);
-    d.textos.push(Object.assign({}, t, { publicadoEm: agoraISO() }));
+    // mesmo título já no ar (texto corrigido): o novo substitui o antigo, para não aparecer repetido no $pot
+    const igual = x => String(x.titulo || '').trim().toLowerCase() === String(t.titulo || '').trim().toLowerCase();
+    t.substituiu = (d.textos || []).some(x => x.id !== t.id && igual(x));
+    d.textos = (d.textos || []).filter(x => x.id !== t.id && !igual(x));
+    const novo = Object.assign({}, t, { publicadoEm: agoraISO() }); delete novo.substituiu; d.textos.push(novo);
   }, 'No ar: ' + t.titulo);
   desenharNoAr(d);
 }

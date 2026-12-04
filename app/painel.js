@@ -171,13 +171,68 @@
     return esc(t).replace(/^```|```$/gm, '').replace(/\*([^*\n]+)\*/g, '<b>$1</b>')
       .replace(/(^|[\s(])_([^_\n]+)_(?=[\s.,;:)!?]|$)/gm, '$1<i>$2</i>').replace(/\n/g, '<br>');
   }
+
+  // Texto do Diego arrumado para leitura: placar, seções, filme do dia, frase, efeito no câmbio e próximo passo.
+  // Lê o formato do WhatsApp que a rotina escreve; o que não reconhece vira parágrafo comum (sempre escapado).
+  function negr(t) { return esc(t).replace(/\*([^*\n]+)\*/g, '<b>$1</b>').replace(/(^|[\s(])_([^_\n]+)_(?=[\s.,;:)!?]|$)/g, '$1<i>$2</i>'); }
+  function seta(v) { return /▲/.test(v) ? 'up' : /▼/.test(v) ? 'dn' : ''; }
+  function valorRico(v) {
+    var cls = seta(v); v = v.replace(/[▲▼]/g, '').replace(/\*/g, '').trim();
+    var m = v.match(/^(.*?)\s*\(([+\-−]?\d[\d.,]*%)\)\s*(.*)$/);
+    if (m) return '<span class="rv">' + esc(m[1]) + '</span><span class="rp ' + (cls || (/^[\-−]/.test(m[2]) ? 'dn' : 'up')) + '">' + (cls === 'dn' || /^[\-−]/.test(m[2]) ? '▼ ' : '▲ ') + esc(m[2].replace(/^[+\-−]/, '')) + '</span>' + (m[3] ? '<span class="rx">' + negr(m[3]) + '</span>' : '');
+    return '<span class="rv">' + negr(v) + '</span>' + (cls ? '<span class="rp ' + cls + '">' + (cls === 'up' ? '▲' : '▼') + '</span>' : '');
+  }
+  var TEMPO = /^(\d{1,2}h(\d{2})?( e \d{1,2}h(\d{2})?)?|manhã|tarde|noite|fim do dia|abertura|fechamento|segunda|terça|quarta|quinta|sexta|sábado|domingo|amanhã|hoje)(,? \d{1,2}h(\d{2})?)?$/i;
+  function textoRico(texto) {
+    var linhas = String(texto || '').replace(/```/g, '').split('\n').map(function (l) { return l.trim(); });
+    var out = [], lista = null, tipoLista = '', secao = '';
+    function fecha() { if (lista) { out.push('<' + (tipoLista === 'filme' ? 'ol class="r-filme"' : tipoLista === 'placar' ? 'dl class="r-placar"' : 'ul class="r-lista"') + '>' + lista.join('') + '</' + (tipoLista === 'filme' ? 'ol' : tipoLista === 'placar' ? 'dl' : 'ul') + '>'); lista = null; } }
+    function item(tipo, h) { if (tipoLista !== tipo) fecha(); if (!lista) { lista = []; tipoLista = tipo; } lista.push(h); }
+    linhas.forEach(function (l, i) {
+      if (!l) return;
+      if (/^_?\s*(Mesa de Câmbio|Informação para decisões financeiras\.?)\s*_?$/i.test(l)) return;
+      var tit = l.match(/^\*([^*]+)\*$/);
+      if (tit && i === linhas.findIndex(function (x) { return x; }) && tit[1] === tit[1].toUpperCase()) return; // título em caixa alta: já está no cabeçalho
+      if (tit) { fecha(); secao = tit[1].toLowerCase(); out.push('<h4 class="r-sec">' + esc(tit[1]) + '</h4>'); return; }
+      var bul = l.match(/^[•\-·]\s*(.*)$/);
+      var corpo = bul ? bul[1] : l;
+      var rot = corpo.match(/^\*([^*]+?):?\*:?\s*(.*)$/);
+      if (bul && rot) {
+        var r = rot[1].replace(/:$/, ''), v = rot[2];
+        if (TEMPO.test(r) || /filme/.test(secao)) return item('filme', '<li><span class="r-h">' + esc(r) + '</span><span>' + negr(v.replace(/[▲▼]/g, '')) + '</span></li>');
+        if (!secao && /\d/.test(v) && v.length < 70) return item('placar', '<div class="r-lin"><dt>' + esc(r) + '</dt><dd>' + valorRico(v) + '</dd></div>');
+        return item('lista', '<li><b>' + esc(r) + '</b> ' + negr(v.replace(/[▲▼]/g, '')) + '</li>');
+      }
+      if (bul) return item('lista', '<li>' + negr(corpo) + '</li>');
+      fecha();
+      if (rot) {
+        var r2 = rot[1].replace(/:$/, '').toLowerCase(), v2 = rot[2];
+        if (r2 === 'resultado') { out.push('<div class="r-dado"><span class="r-k">Resultado</span><strong>' + negr(v2) + '</strong></div>'); return; }
+        if (r2 === 'em uma frase') { out.push('<blockquote class="r-frase">' + negr(v2) + '</blockquote>'); return; }
+        if (/^(dólar|câmbio|no câmbio|efeito no câmbio)$/.test(r2)) { out.push('<div class="r-cambio"><span class="r-k">No câmbio</span><p>' + negr(v2.replace(/[▲▼]/g, '')) + '</p></div>'); return; }
+        if (/^(amanhã|próximo|o que vem|fique de olho)$/.test(r2)) { out.push('<div class="r-prox"><span class="r-k">' + esc(rot[1].replace(/:$/, '')) + '</span><p>' + negr(v2) + '</p></div>'); return; }
+        out.push('<p class="r-p"><b>' + esc(rot[1].replace(/:$/, '')) + ':</b> ' + negr(v2) + '</p>'); return;
+      }
+      var it = l.match(/^_(.+)_$/);
+      if (it) {
+        var pr = it[1].match(/^(Próximo|Amanhã|Sexta|Segunda|Hoje)[^:]*:\s*(.*)$/i) || it[1].match(/^(Amanhã|Sexta|Segunda)\s*,?\s*(.*)$/i);
+        if (pr) { out.push('<div class="r-prox"><span class="r-k">' + esc(it[1].split(':')[0]) + '</span><p>' + esc(it[1].indexOf(':') > 0 ? it[1].slice(it[1].indexOf(':') + 1).trim() : pr[2]) + '</p></div>'); return; }
+        out.push('<p class="r-nota">' + esc(it[1]) + '</p>'); return;
+      }
+      if (/^projeção|^anterior|\|/i.test(l) && out.length && /r-dado/.test(out[out.length - 1])) { out[out.length - 1] = out[out.length - 1].replace('</div>', '<small>' + negr(l).replace(/\s*\|\s*/g, ' · ') + '</small></div>'); return; }
+      out.push('<p class="r-p">' + negr(l) + '</p>');
+    });
+    fecha();
+    return '<div class="rico">' + out.join('') + '</div>';
+  }
+  function urlSegura(u) { return /^https:\/\//i.test(String(u || '')) ? u : ''; }
   function textoPlano(t) { return String(t || '').replace(/```/g, '').replace(/[*_]/g, '').replace(/\s+/g, ' ').trim(); }
   function playerHTML(url, titulo, dur, extra) {
     return '<div class="player' + (extra ? ' ' + extra : '') + '">' + ILU_MIC +
       '<button class="play" type="button" aria-label="Tocar o áudio"' + (url ? '' : ' disabled') + '>' + PLAY + '</button>' +
       '<div class="who"><b>' + esc(titulo) + '</b><small>' + I.fone + '<span data-tempo>' + (url ? (dur ? 'Áudio da Mesa · ' + mmss(dur) : 'Carregando…') : 'Ainda não gravado nesta edição') + '</span></small>' +
       (url ? '<div class="barra"><i data-progresso></i></div>' : '') + '</div>' +
-      (url ? '<audio preload="metadata" src="' + esc(url) + '"></audio>' : '') + '</div>';
+      (urlSegura(url) ? '<audio preload="metadata" src="' + esc(url) + '"></audio>' : '') + '</div>';
   }
   // Faixa fina do Diego: uma linha com o último texto; tocar leva a O que mexeu. O áudio, quando há, fica logo abaixo.
   function blocoDiego(d) {
@@ -388,10 +443,10 @@
       if (e.variacaoPct != null) m.push('<span class="v ' + sinal(e.variacaoPct) + '">' + F.pct(e.variacaoPct, true) + '</span>');
       var acoes = '';
       if (pt) acoes += '<span class="mini" data-grafico="' + pt.id + '" role="button" tabindex="0">' + I.grafico + 'Ver no gráfico</span>';
-      if (e.url) acoes += '<a class="mini" href="' + esc(e.url) + '" target="_blank" rel="noopener">' + I.externo + 'Abrir a fonte</a>';
+      if (urlSegura(e.url)) acoes += '<a class="mini" href="' + esc(e.url) + '" target="_blank" rel="noopener">' + I.externo + 'Abrir a fonte</a>';
       html += '<li><div class="ev-mexeu' + (on ? ' sel' : '') + (e.decisivo ? ' decisivo' : '') + '" role="button" tabindex="0" aria-pressed="' + on + '" data-ev="' + e.id + '">' +
         '<span class="h">' + horaDe(e.em) + '</span><div><b>' + esc(e.titulo) + '</b><div class="m">' + m.join('') + '</div>' +
-        (e.tipo === 'diego' && e.texto ? '<div class="zap' + (on ? '' : ' curto') + '">' + (on ? zap(e.texto) : esc(textoPlano(e.texto))) + '</div>' : '') +
+        (e.tipo === 'diego' && e.texto ? (on ? textoRico(e.texto) : '<div class="zap curto">' + esc(e.resumo || textoPlano(e.texto)) + '</div>') : '') +
         (acoes ? '<div class="acoes">' + acoes + '</div>' : '') + '</div></div></li>';
     });
     html += '</ul>' + (evs.length ? '' : '<p class="sub">Nada registrado ainda hoje.</p>') + RODAPE;
@@ -503,7 +558,7 @@
     if (fora.length) { html += '<p class="grupo">' + (ag.length ? 'Lá fora' : 'Lá fora, pré-mercado e véspera') + '</p><div class="linhas">'; fora.forEach(function (it) { html += linha(it, it.id === dest, it.id === dest); }); html += '</div>'; }
     html += '</div><div><div class="sec-h"><h2>Fontes e horários</h2><span>Brasília</span></div><ul class="fontes">';
     (d.fontes || []).forEach(function (f) {
-      html += '<li>' + (f.url ? '<a href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(f.nome) + '</a>' : '<b>' + esc(f.nome) + '</b>') + '<small>' + esc(f.sobre) + '</small><span>' + esc(f.hora) + '</span></li>';
+      html += '<li>' + (urlSegura(f.url) ? '<a href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(f.nome) + '</a>' : '<b>' + esc(f.nome) + '</b>') + '<small>' + esc(f.sobre) + '</small><span>' + esc(f.hora) + '</span></li>';
     });
     html += '</ul><p class="nota">Mínima e máxima do dia vêm das cotações registradas com horário. Entre um ponto e outro o dólar pode ter ido mais longe.</p>';
     if (VERSAO_DIEGO) {
@@ -546,6 +601,7 @@
   // cliques dentro dos painéis
   document.addEventListener('click', function (e) {
     if (EM_WEB && e.target.closest('[data-quem]')) { folhaContato(); return; }
+    if (EM_WEB && e.target.closest('[data-compartilhar]')) { fecharFolha(); compartilhar(); return; }
     var go = e.target.closest('[data-ir]');
     if (go) {
       if (go.dataset.selEv) { estado.selEvento = go.dataset.selEv; renderMexeu(estado.dados); }
@@ -642,9 +698,18 @@
       '<div class="quem-redes"><a href="https://www.instagram.com/diegocordeirosoares" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" class="ch"/></svg> Instagram</a>' +
       '<a href="https://www.linkedin.com/in/diegocordeirosoares" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3.5"/><path d="M7.5 10.5v6M7.5 7.4v.1M11.2 16.5v-6M11.2 13.2c0-1.6 1-2.8 2.5-2.8s2.4 1 2.4 2.8v3.3"/></svg> LinkedIn</a></div>';
   }
+  function varDia(c) { return c.variacaoPct != null ? c.variacaoPct : c.fechamentoAnterior ? (c.valor / c.fechamentoAnterior - 1) * 100 : null; }
+  function compartilhar() {
+    var c = estado.dados && estado.dados.cotacao, url = 'https://diegocordeirosoares-sketch.github.io/spot-dados/app/';
+    var txt = c && c.valor ? 'Dólar agora: R$ ' + F.num(c.valor, 3) + (varDia(c) != null ? ' (' + F.pct(varDia(c), true) + ')' : '') + '. Acompanho pelo $pot, da Mesa de Câmbio:' : 'Acompanho o dólar pelo $pot, da Mesa de Câmbio:';
+    if (navigator.share) { navigator.share({ title: '$pot · dólar hoje', text: txt, url: url }).catch(function () {}); return; }
+    try { navigator.clipboard.writeText(txt + ' ' + url); } catch (e) {}
+    spot.avisar('Link copiado', 'Cole no WhatsApp para mandar o $pot para alguém.');
+  }
   function folhaContato() {
     if (!window.SPOT_FORM_CONTATO) {
-      abrirFolha(cartaoDiego() + '<button class="folha-leve" type="button" data-fechar>Fechar</button>', true);
+      abrirFolha(cartaoDiego() + '<a class="folha-ok folha-wa" href="https://wa.me/message/DPN65ZSA67PEL1" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5l1.1-3.6A7.8 7.8 0 1 1 8.4 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.4c.2 0 .3.1.4.3l.6 1.5c.1.2 0 .4-.1.5l-.4.5c-.1.1-.1.3 0 .4.6 1 1.4 1.7 2.4 2.2.2.1.3.1.4 0l.5-.6c.1-.2.3-.2.5-.1l1.5.7c.2.1.3.2.3.4 0 .5-.2 1.1-.7 1.4-.5.3-1.3.5-2.6 0-2.1-.8-3.6-2.4-4.3-4-.4-.9-.3-1.7-.1-2.2z" class="ch"/></svg>Chamar no WhatsApp</a>' +
+        '<button class="folha-leve" type="button" data-compartilhar>Compartilhar o $pot</button>', true);
       return;
     }
     var f = abrirFolha(cartaoDiego() + '<div class="quem-corte"><h3>Mande uma mensagem</h3><p class="folha-sub">Deixe seu nome e telefone. O Diego responde pelo WhatsApp.</p></div>' +
@@ -666,6 +731,7 @@
   function acoesWeb() {
     var a = [{ rotulo: 'Ver o que mexeu', fn: function () { spot.fechar(); irPara('mexeu'); } },
       { rotulo: 'Avisar num valor', leve: true, fn: function () { spot.fechar(); folhaAlerta(); } }];
+    a.push({ rotulo: 'Compartilhar', leve: true, fn: function () { spot.fechar(); compartilhar(); } });
     a.push({ rotulo: 'Falar com a Mesa', leve: true, fn: function () { spot.fechar(); folhaContato(); } });
     a.push({ chave: 'volta', rotulo: 'Voltar para o lugar', leve: true, fn: function () { web.pos = null; try { localStorage.removeItem('spot-pos'); } catch (e) {} spot.fechar(); colocarSpot(); } });
     return a;
@@ -679,7 +745,8 @@
       var w = spot.el.offsetWidth || 88, h = spot.el.querySelector('.sw-botao').offsetHeight || 82;
       spot.el.style.left = Math.max(6, Math.min(innerWidth - w - 6, web.pos.x * innerWidth)) + 'px';
       spot.el.style.top = Math.max(6, Math.min(innerHeight - h - 6, web.pos.y * innerHeight)) + 'px';
-      spot.el.classList.toggle('balao-cima', web.pos.y > 0.55);
+      var topo = Math.max(6, Math.min(innerHeight - h - 6, web.pos.y * innerHeight)), doca = ($('.doca') || { getBoundingClientRect: function () { return { top: innerHeight }; } }).getBoundingClientRect().top;
+      spot.el.classList.toggle('balao-cima', doca - (topo + h) < 300 && topo > 300);
       spot.el.classList.toggle('balao-esq', web.pos.x < 0.4);
     } else {
       spot.el.classList.remove('solto', 'balao-cima', 'balao-esq'); spot.el.style.left = spot.el.style.top = '';
@@ -687,21 +754,27 @@
     }
   }
   function ligarArrasto() {
-    var b = spot.el.querySelector('.sw-botao'), x0, y0, l0, t0, ativo = false, moveu = false;
-    b.style.touchAction = 'none';
+    var b = spot.el.querySelector('.sw-botao'), x0, y0, l0, t0, ativo = false, moveu = false, pronto = false, segura = null;
+    b.style.touchAction = 'manipulation';
+    b.addEventListener('touchmove', function (e) { if (pronto) e.preventDefault(); }, { passive: false });
+    b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     b.addEventListener('pointerdown', function (e) {
-      var r = spot.el.getBoundingClientRect(); ativo = true; moveu = false; x0 = e.clientX; y0 = e.clientY; l0 = r.left; t0 = r.top;
-      try { b.setPointerCapture(e.pointerId); } catch (er) {}
+      var r = spot.el.getBoundingClientRect(); ativo = true; moveu = false; pronto = false; x0 = e.clientX; y0 = e.clientY; l0 = r.left; t0 = r.top;
+      // toque rápido abre o balão; para arrastar, segura meio segundo (o $pot pulsa avisando)
+      clearTimeout(segura); segura = setTimeout(function () { if (!ativo) return; pronto = true; spot.el.classList.add('pega'); try { b.setPointerCapture(e.pointerId); } catch (er) {} if (navigator.vibrate) navigator.vibrate(15); }, 450);
     });
     b.addEventListener('pointermove', function (e) {
       if (!ativo) return;
       var dx = e.clientX - x0, dy = e.clientY - y0;
-      if (!moveu && Math.abs(dx) + Math.abs(dy) < 8) return;
+      if (!pronto) { if (Math.abs(dx) + Math.abs(dy) > 12) { ativo = false; clearTimeout(segura); } return; }
+      if (!moveu && Math.abs(dx) + Math.abs(dy) < 4) return;
       if (!moveu) { moveu = true; spot.fechar(); if (spot.el.parentNode !== document.body) document.body.appendChild(spot.el); spot.el.classList.add('solto', 'arrastando'); }
       spot.el.style.left = (l0 + dx) + 'px'; spot.el.style.top = (t0 + dy) + 'px';
     });
     function solta() {
-      if (!ativo) return; ativo = false; if (!moveu) return;
+      clearTimeout(segura); spot.el.classList.remove('pega');
+      if (!ativo) return; ativo = false; var segurou = pronto; pronto = false;
+      if (!moveu) { if (segurou) { web.arrastou = true; setTimeout(function () { web.arrastou = false; }, 60); } return; }
       web.arrastou = true; setTimeout(function () { web.arrastou = false; }, 60);
       spot.el.classList.remove('arrastando');
       var r = spot.el.getBoundingClientRect();
@@ -771,7 +844,7 @@
     ];
     // fora da extensão (versão do celular) não há $pot nos sites para mostrar ou esconder
     if (EM_WEB) acoes = acoesWeb();
-    spot = SpotWidget.montar({ alvo: $('#spot-dock'), raizCSS: document.head, canto: 'br', dock: true, tamanho: EM_WEB ? 88 : 54, semFraseDeCotacao: !EM_WEB, acoes: temChrome || EM_WEB ? acoes : [],
+    spot = SpotWidget.montar({ alvo: $('#spot-dock'), raizCSS: document.head, canto: 'br', dock: true, tamanho: EM_WEB ? 88 : 54, semFonte: EM_WEB, semFraseDeCotacao: !EM_WEB, acoes: temChrome || EM_WEB ? acoes : [],
       aoClicar: function () { if (web.arrastou) { web.arrastou = false; return true; } return false; } });
     if (EM_WEB) ligarArrasto();
     var naTela = true, cfgTela = { acompanhar: 'todos', acompanharAntes: 'todos' };

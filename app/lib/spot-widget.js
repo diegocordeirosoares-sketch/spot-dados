@@ -127,7 +127,7 @@
       var semFrase = !!op.semFraseDeCotacao && dec.etiqueta === 'note-us';
       $('.sw-msg').hidden = semFrase; balao.classList.toggle('enxuto', semFrase);
       var meta = [];
-      if (dec.fonte) meta.push(esc(dec.fonte));
+      if (dec.fonte && !op.semFonte) meta.push(esc(dec.fonte));
       if (dec.hora) meta.push(esc(dec.hora) + ' de Brasília');
       else if (dec.agendadoPara) meta.push('agendado para ' + esc(dec.agendadoPara) + ' de Brasília');
       $('.sw-meta').innerHTML = meta.length ? RELOGIO + '<span>' + meta.join(' · ') + '</span>' : '';
