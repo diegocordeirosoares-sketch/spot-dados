@@ -927,3 +927,39 @@ a.folha-link{display:block;text-align:center;text-decoration:none}
 .video-capa i{position:absolute;left:50%;top:45%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.7);z-index:1}
 .video-capa i:after{content:"";position:absolute;left:25px;top:19px;border-left:20px solid #fff;border-top:13px solid transparent;border-bottom:13px solid transparent}
 .video-capa span{position:absolute;left:0;right:0;bottom:16px;text-align:center;font-weight:600;font-size:14px;z-index:1}
+
+/* ---------- 04/12 Fase 1: seu lado, E eu com isso?, toque e explico ---------- */
+.sw-voce{display:block;width:100%;margin:2px 0 9px;padding:8px 10px;border-radius:10px;border:1px solid #31363b;background:#1b1f22;color:#D9DCDF;font:500 13px/1.4 SpotInter,Inter,system-ui,sans-serif;text-align:left;cursor:pointer;-webkit-user-select:none;user-select:none}
+.sw-voce[hidden]{display:none}
+.sw-voce b{color:#fff;font-weight:700;white-space:nowrap}
+.sw-voce .up{color:var(--positive);font-weight:650;white-space:nowrap}.sw-voce .dn{color:var(--negative);font-weight:650;white-space:nowrap}
+.sw-voce.pergunta{border-color:#2F6BFF;background:linear-gradient(90deg,rgba(47,107,255,.2),rgba(47,107,255,.06))}
+.sw-voce.pergunta b{color:#9DBBFF;text-decoration:underline;text-underline-offset:3px}
+.sw-voce:active{transform:scale(.98)}
+.lados{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.lados.chama{animation:lados-chama .5s}
+@keyframes lados-chama{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.lado{display:block;width:100%;text-align:center;padding:11px 6px;border-radius:14px;border:1px solid #2b2f33;background:#1c2023;color:#fff;font:inherit;cursor:pointer}
+.lado b{display:block;font-size:15px;font-weight:650}
+.lado-ajuda{font-size:13px;color:var(--text-muted);margin:0 0 18px;min-height:18px}
+.lado small{display:block;font-size:12.5px;color:var(--text-muted);margin-top:2px}
+.lado.on{border-color:#2F6BFF;background:#15203a;box-shadow:0 0 0 3px rgba(47,107,255,.18)}
+.lado-valor[hidden]{display:none}
+.folha-rot{font-size:12.5px;color:var(--text-muted);margin:0 0 4px}
+.eeu-bt{display:inline-flex;align-items:center;gap:5px;margin-top:9px;padding:5px 10px 5px 8px;border-radius:999px;border:1px solid #2F6BFF;color:#9DBBFF;font-size:12px;font-weight:650;cursor:pointer;-webkit-user-select:none;user-select:none}
+.eeu-bt svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+.eeu-bt.on{background:#2F6BFF;color:#fff}
+.eeu{margin-top:8px;padding:10px 12px;border-radius:12px;background:rgba(47,107,255,.1);border:1px solid rgba(47,107,255,.35)}
+.eeu p{margin:0;font-size:13px;line-height:1.45;color:inherit}
+.eeu p+p{margin-top:7px}
+.eeu p b{display:block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#7FA6FF;margin-bottom:1px}
+.eeu-lado{display:inline-block;margin-top:8px;font-size:12px;font-weight:600;color:#9DBBFF;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.ev-mexeu.sel .eeu-bt{border-color:#2F6BFF;color:#1F4FD0}.ev-mexeu.sel .eeu-bt.on{color:#fff}
+.ev-mexeu.sel .eeu{background:rgba(47,107,255,.08)}.ev-mexeu.sel .eeu p b,.ev-mexeu.sel .eeu-lado{color:#1F4FD0}
+.termo{text-decoration:underline dotted #7FA6FF;text-decoration-thickness:1.5px;text-underline-offset:3px;cursor:pointer}
+.ev-mexeu.sel .termo{text-decoration-color:#2F6BFF}
+.termo-cab{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.termo-cab small{display:block;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted)}
+.termo-cab h3{margin:2px 0 0}
+.termo-spot{flex:none;width:58px;height:58px;display:grid;place-items:center}.termo-spot svg{width:58px;height:58px;overflow:visible}
+.termo-txt{font-size:15.5px;line-height:1.55;color:#E3E5E7;margin:0 0 20px}

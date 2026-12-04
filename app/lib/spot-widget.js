@@ -72,6 +72,7 @@
     el.innerHTML =
       '<div class="sw-balao" hidden role="status" aria-live="polite">' +
         '<div class="sw-rot"><i></i><span class="sw-leg"></span></div>' +
+        '<button class="sw-voce" type="button" hidden></button>' +
         '<p class="sw-msg"></p>' +
         '<div class="sw-meta"></div>' +
         '<div class="sw-aviso" hidden></div>' +
@@ -122,7 +123,14 @@
       textos(d, dec);
       return novidades(d, dec);
     }
+    // linha "para você" (app): a conta do cliente em reais, acima da mensagem do dia
+    function voce(d) {
+      var v = op.paraVoce ? op.paraVoce(d) : null, b = $('.sw-voce');
+      b.hidden = !v; b.innerHTML = v ? v.html : ''; b.classList.toggle('pergunta', !!(v && v.pergunta));
+    }
+    if (op.aoVoce) $('.sw-voce').addEventListener('click', function (e) { e.stopPropagation(); fechar(); op.aoVoce(); });
     function textos(d, dec) {
+      voce(d);
       $('.sw-leg').textContent = dec.legenda;
       $('.sw-msg').innerHTML = msgHTML(dec.mensagem, dec);
       // Nos sites a cotação já está na antena e a variação nos olhos: a frase da cotação sai do balão; notícias continuam.
@@ -178,7 +186,7 @@
         (x.resumo ? ' ' + esc(x.resumo) + (/[.!?]$/.test(x.resumo) ? '' : '.') : '') +
         (n > 1 ? ' Mais ' + (n - 1) + (n === 2 ? ' novidade' : ' novidades') + ' no painel.' : '') +
         ' Abra o painel para ' + (x.tipo === 'audio' ? 'ouvir.' : 'ler.');
-      $('.sw-msg').innerHTML = frase; $('.sw-msg').hidden = false; balao.classList.remove('enxuto');
+      $('.sw-msg').innerHTML = frase; $('.sw-msg').hidden = false; balao.classList.remove('enxuto'); $('.sw-voce').hidden = true;
       $('.sw-meta').innerHTML = RELOGIO + '<span>Mesa de Câmbio · ' + esc(h) + ' de Brasília</span>';
       $('.sw-aviso').hidden = true;
       $('.sw-rot').classList.add('novo');
@@ -188,7 +196,7 @@
 
     // recado avulso no balão (ex.: alerta de preço do usuário)
     function avisar(titulo, texto) {
-      $('.sw-leg').textContent = titulo; $('.sw-msg').textContent = texto; $('.sw-msg').hidden = false; balao.classList.remove('enxuto');
+      $('.sw-leg').textContent = titulo; $('.sw-msg').textContent = texto; $('.sw-msg').hidden = false; balao.classList.remove('enxuto'); $('.sw-voce').hidden = true;
       $('.sw-meta').innerHTML = ''; $('.sw-aviso').hidden = true; $('.sw-rot').classList.add('novo');
       if (ultimoDec) pendente = pendente || { d: null, dec: ultimoDec };
       abrir(14); D.pulsar(svg, pre);

@@ -105,7 +105,7 @@ def main():
     m = sub.add_parser('manha'); m.add_argument('arquivo')
     p = sub.add_parser('ponto'); p.add_argument('--valor', type=float, required=True); p.add_argument('--fonte', default='Mesa de Câmbio'); p.add_argument('--hora'); p.add_argument('--url')
     r = sub.add_parser('resultado'); r.add_argument('--evento', required=True); r.add_argument('--frase', required=True); r.add_argument('--fonte'); r.add_argument('--hora'); r.add_argument('--json', default='{}')
-    f = sub.add_parser('fato'); f.add_argument('--titulo', required=True); f.add_argument('--hora'); f.add_argument('--tipo', default='macro'); f.add_argument('--fonte', default='Mesa de Câmbio'); f.add_argument('--url')
+    f = sub.add_parser('fato'); f.add_argument('--titulo', required=True); f.add_argument('--hora'); f.add_argument('--tipo', default='macro'); f.add_argument('--fonte', default='Mesa de Câmbio'); f.add_argument('--url'); f.add_argument('--paga'); f.add_argument('--recebe')
     s = sub.add_parser('resumo'); s.add_argument('--texto', required=True)
     t = sub.add_parser('termometro'); t.add_argument('--id', required=True); t.add_argument('--valor', type=float); t.add_argument('--variacao', type=float); t.add_argument('--detalhe'); t.add_argument('--hora')
     a = ap.parse_args()
@@ -154,7 +154,10 @@ def main():
             elif a.cmd == 'fato':
                 em = iso_hora(a.hora)
                 fid = 'f' + em[11:16].replace(':', '') + '-' + str(len(d['linhaDoTempo']))
-                d['linhaDoTempo'].append({'id': fid, 'em': em, 'pais': 'BR', 'titulo': a.titulo, 'fonte': a.fonte, 'url': a.url, 'tipo': a.tipo, 'decisivo': True})
+                item = {'id': fid, 'em': em, 'pais': 'BR', 'titulo': a.titulo, 'fonte': a.fonte, 'url': a.url, 'tipo': a.tipo, 'decisivo': True}
+                if a.paga or a.recebe:
+                    item['paraVoce'] = {k: v for k, v in (('paga', a.paga), ('recebe', a.recebe)) if v}
+                d['linhaDoTempo'].append(item)
                 msg = 'Fato: ' + a.titulo
             elif a.cmd == 'termometro':
                 te = d.setdefault('termometros', {'itens': []})

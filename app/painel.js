@@ -486,8 +486,8 @@
       if (urlSegura(e.url)) acoes += '<a class="mini" href="' + esc(e.url) + '" target="_blank" rel="noopener">' + I.externo + 'Abrir a fonte</a>';
       html += '<li><div class="ev-mexeu' + (on ? ' sel' : '') + (e.decisivo ? ' decisivo' : '') + '" role="button" tabindex="0" aria-pressed="' + on + '" data-ev="' + e.id + '">' +
         '<span class="h">' + horaDe(e.em) + '</span><div><b>' + esc(e.titulo) + '</b><div class="m">' + m.join('') + '</div>' +
-        (e.tipo === 'diego' && e.texto ? (on ? textoRico(e.texto) : '<div class="zap curto">' + esc(e.resumo || textoPlano(e.texto)) + '</div>') : '') +
-        (acoes ? '<div class="acoes">' + acoes + '</div>' : '') + '</div></div></li>';
+        (e.tipo === 'diego' && e.texto ? (on ? glossar(textoRico(e.texto)) : '<div class="zap curto">' + esc(e.resumo || textoPlano(e.texto)) + '</div>') : '') +
+        (acoes ? '<div class="acoes">' + acoes + '</div>' : '') + (EM_WEB ? eEuHTML(e, 'ev-' + e.id) : '') + '</div></div></li>';
     });
     html += '</ul>' + (evs.length ? '' : '<p class="sub">Nada registrado ainda hoje.</p>') + RODAPE_ABA;
     $('#p-mexeu').innerHTML = html;
@@ -526,12 +526,12 @@
         '<div class="ag-c"><div class="dia"><b>' + p.day + '</b><span>' + MESES[+p.month - 1].toUpperCase() + '</span></div>' +
         '<div><small>' + quando + ' · ' + horaDe(e.em) + ' de Brasília</small><b>' + esc(e.titulo) + '</b></div></div>' +
         (fr ? '<div class="res">' + fr.map(function (x) { return x.t != null ? esc(x.t) : '<strong>' + esc(x.n) + '</strong>'; }).join('') + '</div>' : '') +
-        '<p>' + esc(e.descricao || '') + '</p></article>';
+        '<p>' + glossar(esc(e.descricao || '')) + '</p>' + (EM_WEB ? eEuHTML(e, 'ag-' + e.id) : '') + '</article>';
     });
     var le = d.leitura || {};
     html += '</div><div><div class="sec-h" id="leitura"><h2>Leitura do Diego</h2></div>' +
       playerHTML(le.audioUrl, le.audioUrl ? (le.audioTitulo || 'Ouça a leitura do Diego') : 'Áudio da Mesa', le.audioDuracao) +
-      '<p class="leitura-txt">' + esc(le.texto || 'A leitura do dia ainda não saiu.') + '</p>' + RODAPE_ABA + '</div></div>';
+      '<p class="leitura-txt">' + glossar(esc(le.texto || 'A leitura do dia ainda não saiu.')) + '</p>' + RODAPE_ABA + '</div></div>';
     $('#p-vem').innerHTML = html;
     ligarPlayer($('#p-vem .player'));
   }
@@ -983,6 +983,150 @@
     var b = e.target.closest('[data-tirar-alerta]'); if (!b) return;
     var a = alertas(); a.splice(+b.dataset.tirarAlerta, 1); salvarAlertas(a); ultimaChave = null; render(estado.dados);
   });
+  // ---------- Qual é o seu lado (04/12, Fase 1 da proposta "$pot com utilidade") ----------
+  // O cliente diz se paga ou recebe em dólar e um valor de referência. Fica só neste aparelho.
+  // O $pot passa a falar em reais, com o valor dele, e cada dado ganha o "E eu com isso?".
+  function perfil() { try { var p = JSON.parse(localStorage.getItem('spot-perfil')); return p && p.lado ? p : null; } catch (e) { return null; } }
+  function salvarPerfil(p) { try { localStorage.setItem('spot-perfil', JSON.stringify(p)); } catch (e) {} }
+  function usdCurto(v) {
+    if (v >= 1e6) { var m = v / 1e6; return 'US$ ' + F.num(m, m % 1 ? 1 : 0) + (m >= 2 ? ' milhões' : ' milhão'); }
+    if (v >= 1000) { var k = v / 1000; return 'US$ ' + F.num(k, k % 1 ? 1 : 0) + ' mil'; }
+    return 'US$ ' + F.num(v, 0);
+  }
+  function lerUSD(s) {
+    s = String(s || '').toLowerCase().replace(/us\$|\$|usd/g, '').trim();
+    var mult = /milh/.test(s) ? 1e6 : /mil|k$/.test(s) ? 1e3 : 1;
+    var n = parseFloat(s.replace(/[^\d,.]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'));
+    return n > 0 ? Math.round(n * mult) : 0;
+  }
+  // linha do balão do $pot: a conta do cliente em reais, comparada com ontem
+  function linhaVoce(d) {
+    var p = perfil(), c = d && d.cotacao;
+    if (!p) return { html: 'Você paga ou recebe em dólar? <b>Me conta</b> e eu faço a conta em reais para você.', pergunta: true };
+    if (p.lado === 'acompanha' || !p.valor || !c || c.valor == null) return null;
+    var total = p.valor * c.valor, ant = c.fechamentoAnterior, dif = ant ? p.valor * (c.valor - ant) : null;
+    var verbo = p.lado === 'paga' ? 'custam' : 'valem';
+    var h = 'Seus <b>' + esc(usdCurto(p.valor)) + '</b> hoje ' + verbo + ' <b>R$ ' + F.num(total, 0) + '</b>.';
+    if (dif != null && Math.abs(dif) >= 1) h += ' <span class="' + (dif > 0 ? 'up' : 'dn') + '">R$ ' + F.num(Math.abs(dif), 0) + (dif > 0 ? ' a mais' : ' a menos') + '</span> que ontem.';
+    else if (dif != null) h += ' O mesmo que ontem.';
+    return { html: h };
+  }
+  function folhaPerfil() {
+    conta('toque/meu-lado');
+    var p = perfil() || {}, c = estado.dados && estado.dados.cotacao;
+    var LADOS = [
+      { id: 'paga', t: 'Pago', s: 'Importo, pago fornecedor ou mando dinheiro para fora' },
+      { id: 'recebe', t: 'Recebo', s: 'Exporto ou recebo do exterior' },
+      { id: 'acompanha', t: 'Só acompanho', s: 'Quero ver o dólar, sem conta' }
+    ];
+    var f = abrirFolha('<h3>Qual é o seu lado no dólar?</h3><p class="folha-sub">Assim eu explico cada movimento pelo seu lado e faço a conta em reais. Fica guardado só neste aparelho.</p>' +
+      '<div class="lados" role="radiogroup">' + LADOS.map(function (l) { return '<button type="button" role="radio" class="lado' + (p.lado === l.id ? ' on' : '') + '" aria-checked="' + (p.lado === l.id) + '" data-lado="' + l.id + '" data-ajuda="' + l.s + '"><b>' + l.t + '</b></button>'; }).join('') + '</div>' +
+      '<p class="lado-ajuda">' + (p.lado ? LADOS.filter(function (l) { return l.id === p.lado; })[0].s : 'Escolha uma opção') + '</p>' +
+      '<div class="lado-valor"' + (p.lado === 'acompanha' ? ' hidden' : '') + '><p class="folha-rot">Valor que costuma ' + (p.lado === 'recebe' ? 'receber' : 'pagar') + ' por vez</p>' +
+      '<label class="campo-valor"><span>US$</span><input id="perfil-valor" inputmode="decimal" placeholder="10.000" value="' + (p.valor ? F.num(p.valor, 0) : '') + '"></label>' +
+      '<div class="atalhos-valor">' + [5000, 10000, 50000, 100000].map(function (v) { return '<button type="button" data-usd="' + v + '">' + usdCurto(v).replace('US$ ', '') + (c && c.valor ? '<small>R$ ' + F.mil(v * c.valor) + '</small>' : '') + '</button>'; }).join('') + '</div></div>' +
+      '<button class="folha-ok" type="button" id="perfil-ok">Pronto</button>' + (perfil() ? '<button class="folha-leve" type="button" id="perfil-tirar">Apagar meu lado</button>' : '<button class="folha-leve" type="button" data-fechar>Agora não</button>'), true);
+    var lado = p.lado || null;
+    f.querySelectorAll('[data-lado]').forEach(function (b) {
+      b.onclick = function () {
+        lado = b.dataset.lado;
+        f.querySelectorAll('[data-lado]').forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); });
+        f.querySelector('.lado-ajuda').textContent = b.dataset.ajuda;
+        var lv = f.querySelector('.lado-valor'); lv.hidden = lado === 'acompanha';
+        lv.querySelector('.folha-rot').textContent = 'Valor que costuma ' + (lado === 'recebe' ? 'receber' : 'pagar') + ' por vez';
+      };
+    });
+    f.querySelectorAll('[data-usd]').forEach(function (b) { b.onclick = function () { $('#perfil-valor').value = F.num(+b.dataset.usd, 0); }; });
+    $('#perfil-ok').onclick = function () {
+      if (!lado) { f.querySelector('.lados').classList.add('chama'); setTimeout(function () { f.querySelector('.lados').classList.remove('chama'); }, 600); return; }
+      var v = lado === 'acompanha' ? 0 : lerUSD($('#perfil-valor').value) || 10000;
+      salvarPerfil({ lado: lado, valor: v, em: Date.now() });
+      conta('perfil/' + lado);
+      fecharFolha(); ultimaChave = null; render(estado.dados);
+      var lv = linhaVoce(estado.dados);
+      if (spot && lv) setTimeout(function () { spot.abrir(10); }, 320);
+    };
+    var tirar = $('#perfil-tirar'); if (tirar) tirar.onclick = function () { try { localStorage.removeItem('spot-perfil'); } catch (e) {} fecharFolha(); ultimaChave = null; render(estado.dados); };
+  }
+
+  // ---------- E eu com isso? ----------
+  // Uma linha para quem paga e outra para quem recebe em dólar. Se a rotina mandar "paraVoce" no item, vale o texto dela;
+  // nos dados da agenda sem esse campo, vale o texto padrão do tipo de dado. Sempre com "pode" e "tende a".
+  var EFEITO_TIPO = {
+    payroll: { paga: 'Emprego forte nos EUA tende a fortalecer o dólar. Se vier acima do esperado, sua conta em reais pode ficar mais cara.', recebe: 'Emprego forte nos EUA tende a fortalecer o dólar. Se vier acima do esperado, o que você recebe pode valer mais em reais.' },
+    inflacao: { paga: 'Inflação alta nos EUA pode adiar o corte de juros por lá, o que tende a segurar o dólar alto. Sua conta pode encarecer.', recebe: 'Inflação alta nos EUA pode adiar o corte de juros por lá, o que tende a segurar o dólar alto. Bom para quem tem dólar a receber.' },
+    'dados-eua': { paga: 'Dado forte nos EUA tende a puxar o dólar para cima. Dado fraco costuma aliviar a sua conta em reais.', recebe: 'Dado forte nos EUA tende a puxar o dólar para cima, o que ajuda quem recebe. Dado fraco pode reduzir o valor em reais.' },
+    fed: { paga: 'Juro mais alto nos EUA atrai dinheiro para lá e o dólar tende a subir. Corte de juros costuma aliviar quem paga em dólar.', recebe: 'Juro mais alto nos EUA atrai dinheiro para lá e o dólar tende a subir. Corte de juros pode reduzir o que você recebe em reais.' },
+    copom: { paga: 'Selic alta atrai capital para o Brasil, ou seja, o real fortalece e o dólar pode cair. Isso tende a ajudar quem paga em dólar.', recebe: 'Selic alta atrai capital para o Brasil, ou seja, o real fortalece e o dólar pode cair. Pode reduzir o que você recebe em reais.' },
+    leilao: { paga: 'Quando o Banco Central oferta dólar, entra mais moeda no mercado e a cotação tende a ceder. Pode aliviar a sua conta.', recebe: 'Quando o Banco Central oferta dólar, entra mais moeda no mercado e a cotação tende a ceder. Pode reduzir o valor em reais.' },
+    ptax: { paga: 'Fim de mês costuma ter disputa pela PTAX e o dólar pode oscilar mais até as 13h. Se fecha pela PTAX, vale acompanhar.', recebe: 'Fim de mês costuma ter disputa pela PTAX e o dólar pode oscilar mais até as 13h. Se recebe pela PTAX, vale acompanhar.' },
+    'dado-br': { paga: 'Dado bom da economia brasileira tende a fortalecer o real e aliviar o dólar. Dado ruim pode encarecer a sua conta.', recebe: 'Dado bom da economia brasileira tende a fortalecer o real e o dólar pode cair. Dado ruim pode favorecer quem recebe.' }
+  };
+  function efeito(item) {
+    var pv = item && item.paraVoce;
+    if (pv && (pv.paga || pv.recebe)) return pv;
+    return item && EFEITO_TIPO[item.tipo] || null;
+  }
+  function eEuHTML(item, chave) {
+    var ef = efeito(item); if (!ef) return '';
+    var p = perfil(), aberto = estado.eEu === chave, lados = [];
+    if (!p || p.lado !== 'recebe') if (ef.paga) lados.push({ t: 'Se você paga em dólar', x: ef.paga, seu: p && p.lado === 'paga' });
+    if (!p || p.lado !== 'paga') if (ef.recebe) lados.push({ t: 'Se você recebe em dólar', x: ef.recebe, seu: p && p.lado === 'recebe' });
+    return '<span class="eeu-bt' + (aberto ? ' on' : '') + '" role="button" tabindex="0" aria-expanded="' + aberto + '" data-eeu="' + esc(chave) + '">' + IC_EEU + 'E eu com isso?</span>' +
+      (aberto ? '<div class="eeu">' + lados.map(function (l) { return '<p><b>' + l.t + '</b>' + esc(l.x) + '</p>'; }).join('') +
+        (!p ? '<span class="eeu-lado" role="button" tabindex="0" data-meu-lado>Me diga o seu lado e eu mostro só o que importa para você</span>' : '') + '</div>' : '');
+  }
+  var IC_EEU = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5.5 20c.6-3.6 3.2-5.6 6.5-5.6s5.9 2 6.5 5.6"/></svg>';
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-eeu]');
+    if (b) { e.stopPropagation(); var k = b.dataset.eeu; estado.eEu = estado.eEu === k ? null : k; if (estado.eEu) conta('toque/e-eu-com-isso'); renderMexeu(estado.dados); if (k.indexOf('ag-') === 0) renderVem(estado.dados); return; }
+    if (e.target.closest('[data-meu-lado]')) { e.stopPropagation(); folhaPerfil(); }
+  }, true);
+
+  // ---------- Toque e explico (glossário) ----------
+  // Na primeira vez que um termo aparece em cada texto, ele fica sublinhado. Tocar abre a explicação do $pot.
+  var GLOSSARIO = [
+    { k: 'PTAX', re: /\bPtax\b/i, x: 'É a taxa oficial do dólar, calculada pelo Banco Central com a média de quatro consultas aos bancos entre 10h e 13h. Muitos contratos, faturas e impostos usam a PTAX como referência.' },
+    { k: 'Spread', re: /\bspread\b/i, x: 'É a diferença entre o preço do dólar no mercado e o preço que você paga ou recebe no banco ou na corretora. Quanto menor o spread, mais dinheiro fica com você.' },
+    { k: 'Dólar à vista', re: /\bd[óo]lar à vista\b/i, x: 'É o dólar negociado entre os bancos para entrega em até dois dias úteis. É a referência para as operações de câmbio do dia.' },
+    { k: 'Dólar futuro', re: /\bd[óo]lar futuro\b/i, x: 'É o contrato de dólar negociado na B3 para uma data à frente. Abre antes do à vista e costuma mostrar o humor do mercado logo cedo.' },
+    { k: 'Hedge', re: /\bhedge\b/i, x: 'É a proteção contra a variação do dólar. A empresa trava hoje a taxa de uma conta futura e deixa de depender de para onde o dólar vai.' },
+    { k: 'NDF', re: /\bNDF\b/, x: 'É um contrato de proteção em que só se paga a diferença entre a taxa travada e a taxa do vencimento, sem entrega de dólar. É uma das formas mais comuns de hedge para empresas.' },
+    { k: 'Liquidação', re: /\bliquida[çc][ãa]o\b/i, x: 'É o dia em que o dinheiro troca de mãos de fato. D+0 é no mesmo dia, D+1 no dia útil seguinte, D+2 em dois dias úteis.' },
+    { k: 'Payroll', re: /\bpayroll\b/i, x: 'É o relatório mensal de emprego dos EUA, que sai em geral na primeira sexta do mês. Mexe com a expectativa de juros por lá e, por isso, com o dólar no mundo todo.' },
+    { k: 'Copom', re: /\bCopom\b/i, x: 'É o comitê do Banco Central que decide a Selic, a taxa básica de juros do Brasil. Se reúne a cada 45 dias, mais ou menos.' },
+    { k: 'Selic', re: /\bSelic\b/i, x: 'É a taxa básica de juros do Brasil. Juro alto aqui atrai capital estrangeiro, o que fortalece o real, ou seja, o dólar pode cair.' },
+    { k: 'Fed', re: /\bFed\b/, x: 'É o Banco Central dos EUA. Quando ele mexe nos juros americanos, o dinheiro do mundo muda de lugar e o dólar sente.' },
+    { k: 'DXY', re: /\bDXY\b/, x: 'É o índice que mede a força do dólar contra seis moedas fortes, como euro e iene. DXY subindo quer dizer dólar forte no mundo.' },
+    { k: 'EWZ', re: /\bEWZ\b/, x: 'É um fundo negociado em Nova York que reúne ações brasileiras. De madrugada, mostra como o investidor de fora está olhando para o Brasil.' },
+    { k: 'Swap cambial', re: /\bswaps?( cambia(l|is))?\b/i, x: 'É um leilão em que o Banco Central oferece proteção contra a alta do dólar sem vender as reservas. Costuma acalmar a cotação.' },
+    { k: 'Leilão de linha', re: /\bleil[ãa]o de linha\b/i, x: 'É quando o Banco Central vende dólar das reservas com compromisso de recomprar depois. Aumenta a oferta de dólar e tende a segurar a cotação.' },
+    { k: 'IOF', re: /\bIOF\b/, x: 'É o imposto federal cobrado sobre operações de câmbio. A alíquota muda conforme o tipo de operação, por isso vale conferir antes de fechar.' }
+  ];
+  // marca a primeira vez de cada termo, só no texto (nunca dentro de tag ou link)
+  function glossar(html) {
+    if (!html) return html;
+    var usados = {};
+    return String(html).split(/(<a\b[\s\S]*?<\/a>|<[^>]+>)/).map(function (parte) {
+      if (!parte || parte.charAt(0) === '<') return parte;
+      GLOSSARIO.forEach(function (g, i) {
+        if (usados[i]) return;
+        parte = parte.replace(g.re, function (m) { usados[i] = true; return '\u0001' + i + '\u0002' + m + '\u0003'; });
+      });
+      return parte.replace(/\u0001(\d+)\u0002([^\u0003]*)\u0003/g, '<span class="termo" role="button" tabindex="0" data-termo="$1">$2</span>');
+    }).join('');
+  }
+  function folhaTermo(i) {
+    var g = GLOSSARIO[i]; if (!g) return;
+    conta('termo/' + g.k.toLowerCase());
+    abrirFolha('<div class="termo-cab"><span class="termo-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('tm' + i + '-') : '') + '</span><div><small>O $pot explica</small><h3>' + esc(g.k) + '</h3></div></div><p class="termo-txt">' + esc(g.x) + '</p>' +
+      '<button class="folha-ok" type="button" data-fechar>Entendi</button>', true);
+    var sv = document.querySelector('#folha .termo-spot svg');
+    if (sv && spot && spot.decisao()) try { SpotDesenho.aplicar(sv, 'tm' + i + '-', spot.decisao()); } catch (e) {}
+  }
+  document.addEventListener('click', function (e) { var t = e.target.closest('[data-termo]'); if (t) { e.stopPropagation(); e.preventDefault(); folhaTermo(+t.dataset.termo); } }, true);
+  document.addEventListener('keydown', function (e) { if (e.key !== 'Enter') return; var t = e.target.closest && e.target.closest('[data-termo],[data-eeu],[data-meu-lado]'); if (t) t.click(); });
+
   // ---------- falar com a Mesa (formulário; o envio depende do serviço de mensagens) ----------
   // quem está do outro lado: cartão do Diego no topo do Falar com a Mesa
   function cartaoDiego() {
@@ -1204,8 +1348,12 @@
     if (EM_WEB) acoes = acoesWeb();
     spot = SpotWidget.montar({ alvo: $('#spot-dock'), raizCSS: document.head, canto: 'br', dock: true, tamanho: EM_WEB ? (temChrome ? 88 : 124) : 54, semFonte: EM_WEB, semFraseDeCotacao: !EM_WEB, acoes: temChrome || EM_WEB ? acoes : [],
       trocaFrase: EM_WEB ? fraseProximo : null,
+      paraVoce: EM_WEB ? linhaVoce : null, aoVoce: EM_WEB ? folhaPerfil : null,
       aoClicar: function () { if (web.arrastou) { web.arrastou = false; return true; } return EM_WEB && Date.now() - (web.tocou || 0) < 900; } });
     if (EM_WEB) { ligarArrasto(); spot.el.classList.add("menu-web"); marcarSpot(); }
+    // primeira visita: o $pot pergunta o lado do cliente uma vez só (a pergunta fica no balão até ele responder)
+    if (EM_WEB && !perfil()) { var jaPerguntou = null; try { jaPerguntou = localStorage.getItem('spot-perfil-perguntou'); } catch (e) {}
+      if (!jaPerguntou) setTimeout(function () { if (perfil() || spot.aberto() || $('#folha:not([hidden])')) return; try { localStorage.setItem('spot-perfil-perguntou', '1'); } catch (e) {} spot.abrir(12); }, 3500); }
     var naTela = true, cfgTela = { acompanhar: 'todos', acompanharAntes: 'todos' };
     function botao(ch) { return spot.el.querySelector('.sw-acoes [data-chave="' + ch + '"]') || document.createElement('button'); }
     // Sempre as mesmas três opções, no mesmo lugar. A escolha atual fica clara (branca) e a outra escura.

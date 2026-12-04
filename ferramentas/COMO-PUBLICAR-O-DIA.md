@@ -14,6 +14,7 @@ Monte a edição do dia num JSON no formato de `exemplo-hoje.json` e rode `publi
 - `leitura.texto`: a leitura de mesa do dia em um parágrafo (sem números do modelo).
 - `resumo`: uma frase do dia (aparece no News até sair o primeiro fato).
 - `linhaDoTempo`: notícias da noite e da madrugada que mexem no câmbio, `tipo` "policy" ou "macro", com hora e fonte.
+- `paraVoce` (opcional, em cada item da `agenda` e da `linhaDoTempo`): `{"paga": "...", "recebe": "..."}`, uma frase para quem paga em dólar (importador, remessa para fora) e uma para quem recebe (exportador). Aparece no botão "E eu com isso?" do app. Sem o campo, os itens da agenda usam um texto padrão do tipo de dado e as notícias ficam sem o botão. Sempre com "pode" e "tende a", sem previsão de preço.
 - Regras do projeto: sem emojis, sem travessão, "pode", "tende a", nunca número de memória, fonte e horário em tudo.
 
 ## A cada resultado da agenda (junto com o texto de RESULTADO)
@@ -24,6 +25,7 @@ Monte a edição do dia num JSON no formato de `exemplo-hoje.json` e rode `publi
 
 ## Fato fora da agenda (leilão surpresa, decisão em Brasília)
 `publicar_hoje.py fato --titulo "BC vende US$ 2 bilhões em leilão de linha" --tipo central_bank --fonte "Banco Central" --hora 10:30`
+- Opcional: `--paga "Mais dólar no mercado tende a segurar a cotação, o que pode aliviar a sua conta."` e `--recebe "..."` para o "E eu com isso?" do app.
 
 ## 17h50, no fechamento
 `publicar_hoje.py ponto --valor <fechamento> --fonte <fonte> --hora 17:00` e `publicar_hoje.py resumo --texto "<frase do filme do dia>"`.
