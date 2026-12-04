@@ -40,7 +40,7 @@
   function comecar(x) {
     if (x.d) window.SPOT_DADOS_EMBUTIDOS = x.d;
     window.__diego = x.dg || null;
-    var s = document.createElement('script'); s.src = 'painel.js?v=8';
+    var s = document.createElement('script'); s.src = 'painel.js?v=9';
     s.onload = function () { if (x.d) SpotDados.injetar(x.d, x.dg || null, x.viva); };
     document.body.appendChild(s);
   }
@@ -51,5 +51,40 @@
     buscar().then(function (x) { if (x.d) SpotDados.injetar(x.d, x.dg || null, x.viva); });
   }
   setInterval(atualizar, 60000);
+  // Fita e Mesa: vídeos do Diego (videos.json) e os dias guardados em historico/ (desde 03/12/2026, quando começou o arquivo)
+  var extra = { videos: (ler('spot-videos') || {}).videos || [], dias: {}, diegoDias: {} };
+  function avisarPainel() { if (window.SpotFita) window.SpotFita(extra); else setTimeout(avisarPainel, 300); }
+  function diasUteis(n) {
+    var out = [], dt = new Date(Date.now() - 3 * 3600000);
+    while (out.length < n) {
+      dt = new Date(dt.getTime() - 86400000);
+      var iso = dt.toISOString().slice(0, 10), w = dt.getUTCDay();
+      if (iso < '2026-12-03') break;
+      if (w !== 0 && w !== 6) out.push(iso);
+    }
+    return out;
+  }
+  function carregarExtra() {
+    pegar('videos.json').then(function (v) {
+      if (v && Array.isArray(v.videos)) { extra.videos = v.videos; guardar('spot-videos', v); avisarPainel(); }
+    });
+    var dias = diasUteis(22), guardados = ler('spot-dias') || {};
+    Promise.all(dias.map(function (iso) {
+      if (guardados[iso]) return Promise.resolve([iso, guardados[iso].d, guardados[iso].dg]);
+      return Promise.all([pegar('historico/hoje-' + iso + '.json'), pegar('historico/' + iso + '.json')]).then(function (r) { return [iso, valido(r[0]) ? r[0] : null, r[1]]; });
+    })).then(function (lista) {
+      var novo = {};
+      lista.forEach(function (x) {
+        if (!x[1]) return;
+        extra.dias[x[0]] = x[1]; if (x[2]) extra.diegoDias[x[0]] = x[2];
+        novo[x[0]] = { d: x[1], dg: x[2] || null };
+      });
+      // dias passados não mudam: ficam no aparelho (só os últimos 22)
+      try { localStorage.setItem('spot-dias', JSON.stringify(novo)); } catch (e) {}
+      avisarPainel();
+    });
+  }
+  carregarExtra();
+  setInterval(function () { if (document.visibilityState !== 'hidden') pegar('videos.json').then(function (v) { if (v && Array.isArray(v.videos)) { extra.videos = v.videos; guardar('spot-videos', v); avisarPainel(); } }); }, 300000);
   document.addEventListener('visibilitychange', atualizar);
 })();

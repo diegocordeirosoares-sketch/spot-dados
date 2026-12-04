@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self' https://economia.awesomeapi.com.br; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.ytimg.com; font-src 'self'; media-src 'self' blob:; connect-src 'self' https://economia.awesomeapi.com.br; worker-src 'self'; frame-src https://www.instagram.com https://www.youtube-nocookie.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>$pot · Expectativa do dólar hoje</title>
 <meta name="description" content="Expectativa do dólar hoje, da Mesa de Câmbio, com o $pot.">
@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="$pot">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#090B0D">
-<link rel="stylesheet" href="painel.css?v=8">
+<link rel="stylesheet" href="painel.css?v=9">
 </head>
 <body>
 <div class="popup">
@@ -28,6 +28,7 @@
     <div class="tabbar" role="tablist" aria-label="Seções">
       <button class="tab" role="tab" id="t-agora" aria-controls="p-agora" aria-selected="true">Agora</button>
       <button class="tab" role="tab" id="t-mexeu" aria-controls="p-mexeu" aria-selected="false" tabindex="-1">O que mexeu</button>
+      <button class="tab" role="tab" id="t-mesa" aria-controls="p-mesa" aria-selected="false" tabindex="-1">Mesa</button>
       <button class="tab" role="tab" id="t-vem" aria-controls="p-vem" aria-selected="false" tabindex="-1">Vem aí</button>
       <button class="tab" role="tab" id="t-consulta" aria-controls="p-consulta" aria-selected="false" tabindex="-1">Consulta</button>
     </div>
@@ -35,16 +36,17 @@
   <main class="popup-scroll" id="rolagem">
     <section class="pane" id="p-agora" role="tabpanel" aria-labelledby="t-agora"><p class="aviso">Carregando os dados do dia…</p></section>
     <section class="pane" id="p-mexeu" role="tabpanel" aria-labelledby="t-mexeu" hidden></section>
+    <section class="pane" id="p-mesa" role="tabpanel" aria-labelledby="t-mesa" hidden></section>
     <section class="pane" id="p-vem" role="tabpanel" aria-labelledby="t-vem" hidden></section>
     <section class="pane" id="p-consulta" role="tabpanel" aria-labelledby="t-consulta" hidden></section>
   </main>
   <footer class="spot-dock" id="spot-dock"><button class="dock-txt" id="dock-txt" type="button"><span class="dock-eti" id="dock-eti" aria-hidden="true"></span><b id="dock-leg"></b><span id="dock-meta"></span></button></footer>
 </div>
-<script src="lib/spot-logica.js?v=8"></script>
-<script src="lib/spot-desenho.js?v=8"></script>
-<script src="lib/dados.js?v=8"></script>
-<script src="lib/spot-widget.js?v=8"></script>
-<script src="instalar.js?v=8"></script>
-<script src="web.js?v=8"></script>
+<script src="lib/spot-logica.js?v=9"></script>
+<script src="lib/spot-desenho.js?v=9"></script>
+<script src="lib/dados.js?v=9"></script>
+<script src="lib/spot-widget.js?v=9"></script>
+<script src="instalar.js?v=9"></script>
+<script src="web.js?v=9"></script>
 </body>
 </html>

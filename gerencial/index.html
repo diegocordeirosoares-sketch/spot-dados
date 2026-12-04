@@ -72,6 +72,10 @@ footer{margin-top:30px;font-size:13px;color:var(--mute)}
 .cofre input{width:100%}
 button.link{background:none;border:0;color:var(--blue);padding:0;min-height:0;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .erro-senha{color:var(--red)}
+.video-dupla{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px}
+.video-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid rgba(255,255,255,.08);margin-top:10px}
+.video-item b{display:block;font-size:14px}.video-item small{display:block;font-size:12px;opacity:.7}
+.video-item div{flex:1;min-width:0}
 </style>
 </head>
 <body>
@@ -153,6 +157,24 @@ button.link{background:none;border:0;color:var(--blue);padding:0;min-height:0;fo
       <input id="audio-resumo" maxlength="140" placeholder="Ex.: pacote fiscal e o ISM de serviços dos EUA">
       <div class="acoes"><button class="azul" id="publicar-audio">Publicar no $pot</button><button class="leve" id="regravar">Gravar de novo</button><button class="leve" id="descartar-audio">Descartar</button></div>
     </div>
+  </div>
+
+  <div class="sec"><h2>Vídeos</h2><span class="lab" id="video-status"></span></div>
+  <div class="card" id="card-video">
+    <label for="video-link">Link do vídeo (Instagram ou YouTube)</label>
+    <input id="video-link" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://www.instagram.com/reel/...">
+    <label for="video-titulo">Título curto</label>
+    <input id="video-titulo" maxlength="80" placeholder="Ex.: Payroll fraco: o que muda no seu câmbio">
+    <div class="video-dupla">
+      <div><label for="video-quando">Ponto no gráfico</label>
+        <select id="video-quando"><option value="agora">Agora</option><option value="hora">Escolher a hora</option></select></div>
+      <div><label for="video-hora">Hora</label><input id="video-hora" type="time" step="60" disabled></div>
+      <div><label for="video-dur">Duração</label><input id="video-dur" maxlength="6" placeholder="0:58"></div>
+    </div>
+    <label for="video-capa">Capa (opcional; no YouTube vem sozinha)</label>
+    <input id="video-capa" type="file" accept="image/*">
+    <div class="acoes"><button class="azul" id="publicar-video">Publicar no $pot</button></div>
+    <div id="videos-lista"></div>
   </div>
 
   <div class="sec"><h2>Caixa de entrada</h2><span class="lab" id="caixa-n"></span></div>
@@ -489,6 +511,55 @@ $('#publicar-audio').onclick = async () => {
   trava($('#card-audio'), false); b.textContent = 'Publicar no $pot';
 };
 
+
+// ---------- vídeos (videos.json): ficam no app em Agora (no ponto do gráfico) e na aba Mesa ----------
+let videos = { sha: null, dados: { versao: 1, videos: [] } };
+function linkValido(u) { return /^https:\/\/(www\.)?(instagram\.com\/(reel|reels|p|tv)\/[\w-]+|youtube\.com\/(watch\?v=|shorts\/|live\/)[\w-]{11}|youtu\.be\/[\w-]{11})/i.test(u); }
+async function carregarVideos() {
+  const v = await lerJSON('videos.json');
+  videos = { sha: v.sha, dados: v.dados && Array.isArray(v.dados.videos) ? v.dados : { versao: 1, videos: [] } };
+  desenharVideos();
+}
+function desenharVideos() {
+  const l = videos.dados.videos.slice().sort((a, b) => (a.em < b.em ? 1 : -1)).slice(0, 8);
+  $('#videos-lista').innerHTML = l.map(v => '<div class="video-item"><div><b>' + esc(v.titulo) + '</b><small>' + esc(v.em.slice(8, 10) + '/' + v.em.slice(5, 7) + ' às ' + hora(v.em)) + (v.duracao ? ' · ' + esc(v.duracao) : '') + '</small></div><button class="leve" data-tirar-video="' + esc(v.id) + '">Tirar do ar</button></div>').join('');
+}
+async function mudarVideos(fn, mensagem) {
+  for (let tentativa = 0; tentativa < 3; tentativa++) {
+    await carregarVideos();
+    fn(videos.dados.videos);
+    try { const r = await gravar('videos.json', b64DeTexto(JSON.stringify(videos.dados, null, 2)), mensagem, videos.sha); videos.sha = r.content.sha; desenharVideos(); return; }
+    catch (e) { if (e.status !== 409 && e.status !== 422) throw e; }
+  }
+  throw new Error('Não consegui gravar agora. Tente de novo em alguns segundos.');
+}
+$('#video-quando').onchange = () => { const h = $('#video-quando').value === 'hora'; $('#video-hora').disabled = !h; if (h && !$('#video-hora').value) { const p = partes(); $('#video-hora').value = p.hour + ':' + p.minute; } };
+$('#publicar-video').onclick = async () => {
+  const url = $('#video-link').value.trim(), titulo = $('#video-titulo').value.trim();
+  if (!linkValido(url)) { aviso('Cole o link do Reels ou do YouTube (começa com https://).', true); $('#video-link').focus(); return; }
+  if (!titulo) { aviso('Escreva um título curto.', true); $('#video-titulo').focus(); return; }
+  const b = $('#publicar-video'); trava($('#card-video'), true); b.textContent = 'Publicando…';
+  try {
+    const id = carimbo();
+    let em = agoraISO();
+    if ($('#video-quando').value === 'hora' && /^\d{2}:\d{2}$/.test($('#video-hora').value)) em = hojeISO() + 'T' + $('#video-hora').value + ':00-03:00';
+    let capa = null;
+    const arq = $('#video-capa').files[0];
+    if (arq) { const ext = (arq.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg'); capa = 'videos/capas/' + id + '.' + ext; await gravar(capa, await b64DeBlob(arq), 'Capa do vídeo ' + id); }
+    await mudarVideos(l => { l.push({ id, url, titulo, em, duracao: $('#video-dur').value.trim() || null, capa }); }, 'Vídeo: ' + titulo);
+    ['#video-link', '#video-titulo', '#video-dur', '#video-capa'].forEach(k => { $(k).value = ''; });
+    $('#video-status').textContent = 'Último vídeo às ' + hora(em);
+    aviso('Vídeo no ar. Aparece no app em alguns minutos.');
+  } catch (er) { aviso('Não publicou: ' + er.message, true); }
+  trava($('#card-video'), false); b.textContent = 'Publicar no $pot';
+};
+$('#videos-lista').addEventListener('click', async e => {
+  const bt = e.target.closest('[data-tirar-video]'); if (!bt) return;
+  if (!confirm('Tirar este vídeo do app?')) return;
+  try { await mudarVideos(l => { const i = l.findIndex(v => v.id === bt.dataset.tirarVideo); if (i >= 0) l.splice(i, 1); }, 'Tira vídeo ' + bt.dataset.tirarVideo); aviso('Vídeo tirado do app.'); }
+  catch (er) { aviso('Não tirou: ' + er.message, true); }
+});
+
 // ---------- ajustes ----------
 let config = { sha: null, dados: { autoPublicarDado: false } };
 async function carregarConfig() { const c = await lerJSON('config.json'); config = { sha: c.sha, dados: Object.assign({ autoPublicarDado: false }, c.dados || {}) }; $('#auto-dado').setAttribute('aria-pressed', String(!!config.dados.autoPublicarDado)); }
@@ -504,7 +575,7 @@ $('#recarregar').onclick = () => tudo();
 async function tudo() {
   $('#hoje').textContent = (() => { const p = partes(); return p.weekday.charAt(0).toUpperCase() + p.weekday.slice(1) + ', ' + p.day + '/' + p.month; })();
   try {
-    const [d] = await Promise.all([lerJSON('diego.json'), carregarCaixa(), carregarConfig()]);
+    const [d] = await Promise.all([lerJSON('diego.json'), carregarCaixa(), carregarConfig(), carregarVideos().catch(() => {})]);
     desenharNoAr(d.dados);
     if (d.dados && d.dados.data === hojeISO() && d.dados.audio) $('#audio-status').textContent = 'Áudio no ar desde ' + hora(d.dados.audio.em);
   } catch (er) {
