@@ -755,9 +755,10 @@
   }
   function ligarArrasto() {
     var b = spot.el.querySelector('.sw-botao'), x0, y0, l0, t0, ativo = false, moveu = false, pronto = false, segura = null;
-    b.style.touchAction = 'manipulation';
-    b.addEventListener('touchmove', function (e) { if (pronto) e.preventDefault(); }, { passive: false });
-    b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    // no iPhone, segurar o desenho abria a seleção de texto/imagem: aqui o toque é só do $pot
+    b.style.touchAction = 'none';
+    ['selectstart', 'contextmenu', 'dragstart', 'gesturestart'].forEach(function (ev) { spot.el.addEventListener(ev, function (e) { e.preventDefault(); }); });
+    b.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
     b.addEventListener('pointerdown', function (e) {
       var r = spot.el.getBoundingClientRect(); ativo = true; moveu = false; pronto = false; x0 = e.clientX; y0 = e.clientY; l0 = r.left; t0 = r.top;
       // toque rápido abre o balão; para arrastar, segura meio segundo (o $pot pulsa avisando)
