@@ -276,6 +276,8 @@
     if (depois930) txs = txs.filter(function (t) { return !/vi[eé]s\s+(para\s+)?(a\s+)?abertura/i.test(t.titulo || ''); });
     if (!txs.length && (!dg.audio || EM_WEB)) return '';
     var ult = txs[0], nn = qtosNovos();
+    // no app, depois de lido sai da Agora (pedido do Diego, 04/12); volta quando chega texto novo
+    if (EM_WEB && !nn) return '';
     var html = '<div class="dg-faixa">';
     if (ult) {
       var dir = nn ? '<b class="dg-n">' + nn + (nn === 1 ? ' novo' : ' novos') + '</b>' : '<span>' + horaDe(ult.publicadoEm || ult.criadoEm) + (txs.length > 1 ? ' · ' + txs.length + ' textos' : '') + '</span>';
@@ -995,11 +997,32 @@
     if (v >= 1000) { var k = v / 1000; return 'US$ ' + F.num(k, k % 1 ? 1 : 0) + ' mil'; }
     return 'US$ ' + F.num(v, 0);
   }
+  // campos em US$: formata enquanto digita (1.000 / 100.000,50), mantendo o cursor no lugar
+  function formatarUSD(v) {
+    v = String(v || '').replace(/[^\d,]/g, '');
+    var i = v.indexOf(','), inteiro = i < 0 ? v : v.slice(0, i), dec = i < 0 ? null : v.slice(i + 1).replace(/,/g, '').slice(0, 2);
+    inteiro = inteiro.replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    if (dec !== null && !inteiro) inteiro = '0';
+    return inteiro + (dec !== null ? ',' + dec : '');
+  }
+  document.addEventListener('input', function (e) {
+    var el = e.target; if (!el || !el.hasAttribute || !el.hasAttribute('data-moeda')) return;
+    var pos = el.selectionStart == null ? el.value.length : el.selectionStart;
+    var val = el.value;
+    // apagou só o ponto de milhar: apaga o algarismo antes dele
+    if (e.inputType === 'deleteContentBackward' && el._usdAnt && el._usdAnt[pos] === '.' && val.length === el._usdAnt.length - 1 && pos > 0) { val = val.slice(0, pos - 1) + val.slice(pos); pos--; }
+    var antes = val.slice(0, pos).replace(/[^\d,]/g, '').length, novo = formatarUSD(val);
+    el._usdAnt = novo;
+    if (novo === el.value) return;
+    el.value = novo;
+    var c = 0, k = 0; while (k < novo.length && c < antes) { if (/[\d,]/.test(novo[k])) c++; k++; }
+    try { el.setSelectionRange(k, k); } catch (x) {}
+  }, true);
   function lerUSD(s) {
     s = String(s || '').toLowerCase().replace(/us\$|\$|usd/g, '').trim();
     var mult = /milh/.test(s) ? 1e6 : /mil|k$/.test(s) ? 1e3 : 1;
     var n = parseFloat(s.replace(/[^\d,.]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'));
-    return n > 0 ? Math.round(n * mult) : 0;
+    return n > 0 ? Math.round(n * mult * 100) / 100 : 0;
   }
   // linha do balão do $pot: a conta do cliente em reais, comparada com ontem
   function linhaVoce(d) {
@@ -1025,7 +1048,7 @@
       '<div class="lados" role="radiogroup">' + LADOS.map(function (l) { return '<button type="button" role="radio" class="lado' + (p.lado === l.id ? ' on' : '') + '" aria-checked="' + (p.lado === l.id) + '" data-lado="' + l.id + '" data-ajuda="' + l.s + '"><b>' + l.t + '</b></button>'; }).join('') + '</div>' +
       '<p class="lado-ajuda">' + (p.lado ? LADOS.filter(function (l) { return l.id === p.lado; })[0].s : 'Escolha uma opção') + '</p>' +
       '<div class="lado-valor"' + (p.lado === 'acompanha' ? ' hidden' : '') + '><p class="folha-rot">Valor que costuma ' + (p.lado === 'recebe' ? 'receber' : 'pagar') + ' por vez</p>' +
-      '<label class="campo-valor"><span>US$</span><input id="perfil-valor" inputmode="decimal" placeholder="10.000" value="' + (p.valor ? F.num(p.valor, 0) : '') + '"></label>' +
+      '<label class="campo-valor"><span>US$</span><input id="perfil-valor" inputmode="decimal" data-moeda placeholder="10.000" value="' + (p.valor ? F.num(p.valor, 0) : '') + '"></label>' +
       '<div class="atalhos-valor">' + [5000, 10000, 50000, 100000].map(function (v) { return '<button type="button" data-usd="' + v + '">' + usdCurto(v).replace('US$ ', '') + (c && c.valor ? '<small>R$ ' + F.mil(v * c.valor) + '</small>' : '') + '</button>'; }).join('') + '</div></div>' +
       '<button class="folha-ok" type="button" id="perfil-ok">Pronto</button>' + (perfil() ? '<button class="folha-leve" type="button" id="perfil-tirar">Apagar meu lado</button>' : '<button class="folha-leve" type="button" data-fechar>Agora não</button>'), true);
     var lado = p.lado || null;
@@ -1148,7 +1171,7 @@
     try { var g = JSON.parse(localStorage.getItem('spot-calc')); if (g && g.tipo) calc = g; } catch (e) {}
     var f = abrirFolha('<h3>Quanto fica em reais</h3><p class="folha-sub">Simulação com o preço de mercado' + (c && c.observadoEm ? ' das ' + horaDe(c.observadoEm) : '') + ': <b class="nw">R$ ' + (cot ? F.num(cot, 4) : '…') + '</b>.</p>' +
       '<div class="calc-tipos" role="radiogroup">' + TIPOS_CALC.map(function (t) { return '<button type="button" role="radio" data-tipo="' + t.id + '">' + t.t + '</button>'; }).join('') + '</div>' +
-      '<label class="campo-valor"><span>US$</span><input id="calc-valor" inputmode="decimal" value="' + F.num(calc.valor, 0) + '"></label>' +
+      '<label class="campo-valor"><span>US$</span><input id="calc-valor" inputmode="decimal" data-moeda value="' + F.num(calc.valor, calc.valor % 1 ? 2 : 0) + '"></label>' +
       '<div class="calc-res" id="calc-res"></div>' +
       '<a class="folha-ok folha-wa" id="calc-wa" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5l1.1-3.6A7.8 7.8 0 1 1 8.4 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.4c.2 0 .3.1.4.3l.6 1.5c.1.2 0 .4-.1.5l-.4.5c-.1.1-.1.3 0 .4.6 1 1.4 1.7 2.4 2.2.2.1.3.1.4 0l.5-.6c.1-.2.3-.2.5-.1l1.5.7c.2.1.3.2.3.4 0 .5-.2 1.1-.7 1.4-.5.3-1.3.5-2.6 0-2.1-.8-3.6-2.4-4.3-4-.4-.9-.3-1.7-.1-2.2z" class="ch"/></svg>Pedir cotação à Mesa</a>' +
       '<p class="folha-nota">Na Mesa: sem tarifa de contrato e sem despesa de banqueiro. Câmbio em até D+5 para empresa, sem limite de crédito. Simulação informativa: o preço final é o da cotação da Mesa.</p>', true);
@@ -1158,7 +1181,7 @@
       var v = calc.valor, base = cot ? v * cot : null, iof = base != null ? base * t.iof / 100 : null;
       var linhas = [];
       if (base != null) {
-        linhas.push(['US$ ' + F.num(v, 0) + ' a R$ ' + F.num(cot, 4), 'R$ ' + F.num(base, 2)]);
+        linhas.push(['US$ ' + F.num(v, v % 1 ? 2 : 0) + ' a R$ ' + F.num(cot, 4), 'R$ ' + F.num(base, 2)]);
         linhas.push(['IOF' + (t.iof ? ' de ' + F.num(t.iof, t.iof % 1 ? 1 : 0) + '%' : ''), t.iof ? 'R$ ' + F.num(iof, 2) : 'Não incide']);
         linhas.push(['IR', t.ir ? 'Analisado caso a caso' : 'Não incide']);
         linhas.push(['Tarifa e despesa de banqueiro', 'Zero na Mesa']);
@@ -1167,7 +1190,7 @@
       $('#calc-res').innerHTML = base == null ? '<p class="folha-sub">Cotação indisponível agora.</p>' :
         '<dl>' + linhas.map(function (l) { return '<div><dt>' + l[0] + '</dt><dd>' + l[1] + '</dd></div>'; }).join('') + '</dl>' +
         '<div class="calc-total"><span>' + (t.paga ? 'Você paga' : 'Você recebe') + '</span><b>R$ ' + F.num(total, 2) + '</b></div>';
-      var msg = 'Olá, Diego! Vim pelo $pot e quero cotar uma operação.\n' + t.t + ': US$ ' + F.num(v, 0) + '.' + (cot ? '\nSimulei no app com o dólar a R$ ' + F.num(cot, 4) + '.' : '');
+      var msg = 'Olá, Diego! Vim pelo $pot e quero cotar uma operação.\n' + t.t + ': US$ ' + F.num(v, v % 1 ? 2 : 0) + '.' + (cot ? '\nSimulei no app com o dólar a R$ ' + F.num(cot, 4) + '.' : '');
       $('#calc-wa').href = linkWhats(msg);
       try { localStorage.setItem('spot-calc', JSON.stringify(calc)); } catch (e) {}
     }
@@ -1242,7 +1265,7 @@
       }).join('') + '</ul>' : '<p class="md-vazio">Anote uma conta em dólar com data, como uma fatura de importação ou um recebimento de exportação. O $pot mostra quanto ela vale hoje em reais e quanto mudou desde que você anotou.</p>';
       if (meuDolar.form === 'venc') {
         h += '<div class="md-form"><div class="md-seg"><button type="button" data-f-lado="paga"' + (!p || p.lado !== 'recebe' ? ' class="on"' : '') + '>Vou pagar</button><button type="button" data-f-lado="recebe"' + (p && p.lado === 'recebe' ? ' class="on"' : '') + '>Vou receber</button></div>' +
-          '<label class="campo"><span>Valor em US$</span><input id="f-valor" inputmode="decimal" placeholder="50.000"></label>' +
+          '<label class="campo"><span>Valor em US$</span><input id="f-valor" inputmode="decimal" data-moeda placeholder="50.000"></label>' +
           '<label class="campo"><span>Data</span><input id="f-data" type="date" min="' + hojeBR() + '"></label>' +
           '<label class="campo"><span>Nome (opcional)</span><input id="f-desc" maxlength="40" placeholder="Ex.: Fornecedor China"></label>' +
           '<button class="folha-ok" type="button" id="f-ok">Anotar</button><button class="folha-leve" type="button" data-md-form="">Cancelar</button></div>';
