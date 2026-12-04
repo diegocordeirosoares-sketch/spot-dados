@@ -78,6 +78,16 @@
       "fonte": "InfoMoney",
       "url": "https://www.infomoney.com.br/mercados/payroll-balanca-comercial-pacote-fiscal-agenda-04122026/",
       "tipo": "macro"
+    },
+    {
+      "id": "f1248-3",
+      "em": "2026-12-04T12:48:00-03:00",
+      "pais": "BR",
+      "titulo": "Anúncio do pacote fiscal é adiado e deve sair na segunda-feira (07/12)",
+      "fonte": "InfoMoney / O Globo",
+      "url": "https://www.infomoney.com.br/politica/anuncio-de-novo-pacote-fiscal-do-governo-deve-acontecer-na-proxima-semana/",
+      "tipo": "policy",
+      "decisivo": true
     }
   ],
   "agenda": [
@@ -292,5 +302,5 @@
     "Máxima do dólar à vista de 03/12 não incluída: as fontes divergem.",
     "O anúncio do pacote fiscal não tem horário divulgado; aparece às 18h só para ordenar a agenda."
   ],
-  "atualizadoEm": "2026-12-04T12:18:22-03:00"
+  "atualizadoEm": "2026-12-04T14:40:36-03:00"
 }
