@@ -87,6 +87,8 @@
     var svg = $('svg'), balao = $('.sw-balao'), timer = null, ultimoDec = null, pendente = null;
     (op.acoes || []).forEach(function (a) {
       var b = document.createElement('button'); b.type = 'button'; b.textContent = a.rotulo; if (a.leve) b.className = 'leve'; if (a.chave) b.dataset.chave = a.chave;
+      if (a.icone) { b.className = 'com-ic' + (a.classe ? ' ' + a.classe : ''); b.innerHTML = '<span class="ac-i" aria-hidden="true">' + a.icone + '</span><span class="ac-t">' + esc(a.rotulo) + '</span>'; }
+      else if (a.classe) b.className += ' ' + a.classe;
       b.addEventListener('click', function (e) { e.stopPropagation(); a.fn(); });
       $('.sw-acoes').appendChild(b);
     });

@@ -147,7 +147,8 @@
       '<div class="card grafico"><div class="g-h"><h3>Dólar no dia' + (mesma || d._dataHoje ? '' : ' · ' + dataCurta(d.edicao.data)) + '</h3><div class="leg"><span><i></i>À vista</span><span><i class="ontem"></i>Ontem</span></div></div>' +
       '<div class="fig" id="fig"><svg role="group" aria-label="Gráfico do dólar à vista no dia. Use as setas para ir de um ponto a outro."></svg></div>' +
       '<div class="cap" id="cap"></div>' +
-      '<div class="stats">' +
+      (EM_WEB ? '<button type="button" class="stats-dobra" data-dobra aria-expanded="' + !!estado.statsAberto + '"><span>Faixa do dia</span><b>' + (vMin != null && vMax != null ? 'R$ ' + F.num(vMin, 3) + ' a ' + F.num(vMax, 3) : 'sem dados') + '</b><i aria-hidden="true"></i></button>' : '') +
+      '<div class="stats' + (EM_WEB && !estado.statsAberto ? ' recolhido' : '') + '">' +
         '<div><span>' + (ab ? horaDe(ab.em) : 'Abertura') + '</span><b>' + (ab ? F.num(ab.valor, ab.casas || 3) : '—') + '</b></div>' +
         '<div><span>Mínima</span><b>' + (vMin != null ? F.num(vMin, 4) : '—') + '</b></div>' +
         '<div><span>Máxima</span><b>' + (vMax != null ? F.num(vMax, 4) : '—') + '</b></div>' +
@@ -574,7 +575,7 @@
   var ABAS = ['agora', 'mexeu', 'vem', 'consulta'];
   function irPara(aba, ancora) {
     if (estado.aba === 'mexeu' && aba !== 'mexeu' && estado.viuMexeu) limparNovos();
-    if (aba === 'mexeu') estado.viuMexeu = true;
+    if (aba === 'mexeu') { estado.viuMexeu = true; gravarVistosWeb(); }
     estado.aba = aba;
     ABAS.forEach(function (a) {
       var on = a === aba;
@@ -601,6 +602,8 @@
   // cliques dentro dos painéis
   document.addEventListener('click', function (e) {
     if (EM_WEB && e.target.closest('[data-quem]')) { folhaContato(); return; }
+    var dob = EM_WEB && e.target.closest('[data-dobra]');
+    if (dob) { estado.statsAberto = !estado.statsAberto; dob.setAttribute('aria-expanded', estado.statsAberto); var st = dob.nextElementSibling; if (st) st.classList.toggle('recolhido', !estado.statsAberto); return; }
     if (EM_WEB && e.target.closest('[data-compartilhar]')) { fecharFolha(); compartilhar(); return; }
     var go = e.target.closest('[data-ir]');
     if (go) {
@@ -728,13 +731,35 @@
       }).catch(function () { $('#ct-enviar').disabled = false; $('#ct-enviar').textContent = 'Não foi. Tentar de novo'; });
     };
   }
+  var IC_WEB = {
+    mexeu: '<svg viewBox="0 0 24 24"><path d="M13 3 5 13.5h6L10 21l8-11h-6z"/></svg>',
+    alerta: '<svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2H4.5z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>',
+    partilha: '<svg viewBox="0 0 24 24"><path d="M12 3.5v11M8 7.2 12 3.5l4 3.7"/><path d="M7 10.5H5.5v9.5h13v-9.5H17"/></svg>',
+    mesa: '<svg viewBox="0 0 24 24"><path d="M4.5 19.5l1.1-3.6A7.8 7.8 0 1 1 8.4 18.6z"/><path d="M9 11.5h6M9 8.5h4"/></svg>',
+    novo: '<svg viewBox="0 0 24 24"><path d="M5 4.5h14v11H9.5L5 19.5z"/><path d="M9 9h6M9 12h4"/></svg>'
+  };
+  // Menu do $pot: uma linha de destaque quando há texto novo do Diego, e quatro atalhos com ícone.
   function acoesWeb() {
-    var a = [{ rotulo: 'Ver o que mexeu', fn: function () { spot.fechar(); irPara('mexeu'); } },
-      { rotulo: 'Avisar num valor', leve: true, fn: function () { spot.fechar(); folhaAlerta(); } }];
-    a.push({ rotulo: 'Compartilhar', leve: true, fn: function () { spot.fechar(); compartilhar(); } });
-    a.push({ rotulo: 'Falar com a Mesa', leve: true, fn: function () { spot.fechar(); folhaContato(); } });
-    a.push({ chave: 'volta', rotulo: 'Voltar para o lugar', leve: true, fn: function () { web.pos = null; try { localStorage.removeItem('spot-pos'); } catch (e) {} spot.fechar(); colocarSpot(); } });
+    var a = [{ chave: 'novo', classe: 'ac-novo', icone: IC_WEB.novo, rotulo: 'Texto novo do Diego', fn: function () { spot.fechar(); irPara('mexeu'); } },
+      { icone: IC_WEB.mexeu, rotulo: 'Mexeu', fn: function () { spot.fechar(); irPara('mexeu'); } },
+      { icone: IC_WEB.alerta, rotulo: 'Alerta', fn: function () { spot.fechar(); folhaAlerta(); } },
+      { icone: IC_WEB.partilha, rotulo: 'Enviar', fn: function () { spot.fechar(); compartilhar(); } },
+      { icone: IC_WEB.mesa, rotulo: 'Falar', fn: function () { spot.fechar(); folhaContato(); } },
+      { chave: 'volta', classe: 'ac-volta', rotulo: 'Voltar o $pot para o lugar', leve: true, fn: function () { web.pos = null; try { localStorage.removeItem('spot-pos'); } catch (e) {} spot.fechar(); colocarSpot(); } }];
     return a;
+  }
+  // número de novidades no $pot (igual ao ícone da extensão no computador)
+  function marcarSpot() {
+    if (!spot || !EM_WEB) return;
+    var n = qtosNovos(), bd = spot.el.querySelector('.spot-n');
+    if (!bd) { bd = document.createElement('span'); bd.className = 'spot-n'; bd.setAttribute('aria-hidden', 'true'); spot.el.querySelector('.sw-botao').appendChild(bd); }
+    bd.textContent = n; bd.hidden = !n;
+    var nv = spot.el.querySelector('[data-chave="novo"]');
+    if (nv) {
+      nv.hidden = !n;
+      var ult = estado.dados && estado.dados.diego && (estado.dados.diego.textos || []).slice().sort(function (x, y) { return new Date(y.publicadoEm || y.criadoEm) - new Date(x.publicadoEm || x.criadoEm); })[0];
+      var t = nv.querySelector('.ac-t'); if (t) t.innerHTML = (n > 1 ? n + ' textos novos do Diego' : 'Texto novo do Diego') + (ult ? '<small>' + esc(ult.titulo) + '</small>' : '');
+    }
   }
   function colocarSpot() {
     if (!spot) return;
@@ -858,7 +883,7 @@
     if (EM_WEB) acoes = acoesWeb();
     spot = SpotWidget.montar({ alvo: $('#spot-dock'), raizCSS: document.head, canto: 'br', dock: true, tamanho: EM_WEB ? 88 : 54, semFonte: EM_WEB, semFraseDeCotacao: !EM_WEB, acoes: temChrome || EM_WEB ? acoes : [],
       aoClicar: function () { if (web.arrastou) { web.arrastou = false; return true; } return EM_WEB && Date.now() - (web.tocou || 0) < 900; } });
-    if (EM_WEB) ligarArrasto();
+    if (EM_WEB) { ligarArrasto(); spot.el.classList.add("menu-web"); marcarSpot(); }
     var naTela = true, cfgTela = { acompanhar: 'todos', acompanharAntes: 'todos' };
     function botao(ch) { return spot.el.querySelector('.sw-acoes [data-chave="' + ch + '"]') || document.createElement('button'); }
     // Sempre as mesmas três opções, no mesmo lugar. A escolha atual fica clara (branca) e a outra escura.
@@ -903,6 +928,13 @@
     var chave = JSON.stringify(Object.assign({}, d, { _fonte: d && d._fonte ? { ok: d._fonte.ok } : null }));
     if (chave === ultimaChave) return;
     ultimaChave = chave;
+    if (EM_WEB) {
+      // no celular, o que o leitor ainda não viu fica guardado no aparelho: número no $pot e na aba
+      var vistos = lerVistosWeb();
+      SpotDados.itensDiego(d).forEach(function (x) {
+        if (vistos.indexOf(x.chave) < 0) estado.novos[x.tipo === 'texto' ? 'dg-' + x.chave.split(':').slice(2).join(':') : x.chave] = true;
+      });
+    }
     if (temChrome) {
       // o que o leitor ainda não viu ganha a marca de novo aqui dentro também; depois o número do ícone apaga
       chrome.storage.local.get({ diegoVistos: [] }, function (o) {
@@ -916,16 +948,25 @@
       });
     }
     desenharTudo(d);
+    if (EM_WEB) marcarAba();
   }
   function qtosNovos() { return Object.keys(estado.novos).length; }
+  function lerVistosWeb() { try { return JSON.parse(localStorage.getItem('spot-diego-vistos')) || []; } catch (e) { return []; } }
+  function gravarVistosWeb() {
+    if (!EM_WEB || !estado.dados) return;
+    var v = lerVistosWeb(); SpotDados.itensDiego(estado.dados).forEach(function (x) { if (v.indexOf(x.chave) < 0) v.push(x.chave); });
+    try { localStorage.setItem('spot-diego-vistos', JSON.stringify(v.slice(-300))); } catch (e) {}
+  }
   function marcarAba() {
     var n = qtosNovos(), t = $('#t-mexeu'); if (!t) return;
     var b = t.querySelector('.tab-n');
+    marcarSpot();
     if (!n) { if (b) b.remove(); return; }
     if (!b) { b = document.createElement('span'); b.className = 'tab-n'; t.appendChild(b); }
     b.textContent = n; b.setAttribute('aria-label', n + (n === 1 ? ' novidade' : ' novidades'));
   }
   function limparNovos() {
+    gravarVistosWeb();
     estado.novos = {}; estado.viuMexeu = false; marcarAba();
     if (estado.dados) { ultimaChave = null; render(estado.dados); }
   }
