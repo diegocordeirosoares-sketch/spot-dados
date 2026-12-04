@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "data": "2026-12-04",
-  "atualizadoEm": "2026-12-04T07:00:29-03:00",
+  "atualizadoEm": "2026-12-04T09:14:25-03:00",
   "audio": null,
   "textos": [
     {
@@ -43,6 +43,16 @@
       "criadoEm": "2026-12-04T06:29:16-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-04T07:00:29-03:00"
+    },
+    {
+      "id": "20261204-084606-vies-5e1c",
+      "tipo": "vies",
+      "titulo": "Viés para a abertura - 04/12 (atualizado 8h45)",
+      "texto": "*Viés para a abertura - 04/12 (atualizado 8h45)*\n\n*sem direção definida*. O rumo do dia depende do *payroll dos EUA às 10h30* e do *anúncio do pacote fiscal em Brasília*.",
+      "resumo": "Viés passou de leve alta para sem direção definida; payroll às 10h30 e pacote fiscal definem o dia.",
+      "criadoEm": "2026-12-04T08:46:06-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-04T09:14:25-03:00"
     }
   ]
 }
