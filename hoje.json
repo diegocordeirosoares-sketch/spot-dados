@@ -71,7 +71,13 @@
       "titulo": "Payroll, emprego nos EUA em novembro",
       "descricao": "O dado mais forte da semana lá fora. Projeção de 90 mil vagas, contra 165 mil em outubro. Emprego forte tende a fortalecer o dólar no mundo, e isso costuma chegar ao real.",
       "fonte": "Departamento do Trabalho dos EUA",
-      "resultado": null
+      "resultado": {
+        "realizado": -6000,
+        "consenso": 90000,
+        "frase": "EUA fecharam 6 mil vagas, contra projeção de criação de 90 mil; dólar virou para leve queda de 0,07%",
+        "em": "2026-12-04T10:30:00-03:00",
+        "fonte": "InfoMoney"
+      }
     },
     {
       "id": "a2",
@@ -262,5 +268,5 @@
     "Máxima do dólar à vista de 03/12 não incluída: as fontes divergem.",
     "O anúncio do pacote fiscal não tem horário divulgado; aparece às 18h só para ordenar a agenda."
   ],
-  "atualizadoEm": "2026-12-04T09:06:46-03:00"
+  "atualizadoEm": "2026-12-04T10:37:50-03:00"
 }
