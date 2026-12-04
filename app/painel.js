@@ -140,9 +140,9 @@
     var html = blocoAviso(d) +
       '<div class="agora-grid"><div class="agora-topo">' + (EM_WEB ? '<div class="spot-slot" id="spot-slot"></div>' : '') +
       '<div class="par">' + parBandeiras() + '<div><b>' + esc(c.nome || 'Dólar à vista') + '</b><small>USD / BRL</small></div></div>' +
-      preco + varLinha + (EM_WEB ? faixaConta(d) + chipAlerta() : '') +
+      preco + varLinha + (EM_WEB ? faixaConta(d) + '<div class="ag-par">' + chipAlerta() + blocoDiego(d) + '</div>' : '') +
       '<p class="resumo" id="news"' + (newsHTML(d) ? '' : ' hidden') + '>' + newsHTML(d) + '</p>' + (newsHTML(d) ? '' : '<div style="height:16px"></div>') +
-      blocoDiego(d) +
+      (EM_WEB ? '' : blocoDiego(d)) +
       '</div><div>' +
       '<div class="card grafico"><div class="g-h"><h3>Dólar no dia' + (mesma || d._dataHoje ? '' : ' · ' + dataCurta(d.edicao.data)) + '</h3><div class="leg"><span><i></i>À vista</span><span><i class="ontem"></i>Ontem</span></div></div>' +
       '<div class="fig" id="fig"><svg role="group" aria-label="Gráfico do dólar à vista no dia. Use as setas para ir de um ponto a outro."></svg></div>' +
@@ -649,6 +649,7 @@
   function chipAlerta() {
     var a = alertas(); if (!a.length) return '';
     return '<div class="alertas">' + a.map(function (x, i) {
+      if (EM_WEB) return '<button class="alerta-chip" type="button" data-tirar-alerta="' + i + '" aria-label="Aviso em R$ ' + F.num(x.valor, 3) + '. Tocar para tirar"><small>Aviso ' + (x.dir === 'acima' ? 'acima de' : 'abaixo de') + '</small><b>R$ ' + F.num(x.valor, 3) + '</b></button>';
       return '<button class="alerta-chip" type="button" data-tirar-alerta="' + i + '"><span aria-hidden="true">' + (x.dir === 'acima' ? '↑' : '↓') + '</span>Aviso em R$ ' + F.num(x.valor, 3) + '<small>tocar para tirar</small></button>';
     }).join('') + '</div>';
   }

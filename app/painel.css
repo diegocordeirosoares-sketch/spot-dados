@@ -713,3 +713,26 @@ body.em-web .atalho .ilu{width:120px;height:90px;right:30px;opacity:.22}
 .cab-comp svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .cab-comp:active{background:rgba(47,107,255,.25)}
 @media(max-width:375px){.cab-comp{padding:0 9px}.cab-comp span{display:none}}
+/* App: Aviso e Do Diego lado a lado; atalhos lado a lado e baixos (04/12) */
+body.em-web .ag-par{display:flex;gap:8px;margin:16px 0 0;align-items:stretch}
+body.em-web .ag-par:empty{display:none}
+body.em-web .ag-par .alertas{margin:0;flex:0 0 auto;display:flex;gap:8px}
+body.em-web .ag-par .alerta-chip{flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;height:52px;padding:0 12px;border-radius:12px;border:1px dashed #4C74C9;background:#121724}
+body.em-web .ag-par .alerta-chip small{font-size:10.5px;color:#8C97AE;letter-spacing:.01em}
+body.em-web .ag-par .alerta-chip b{font-size:14px;font-weight:650;color:#DDE6FF;font-variant-numeric:tabular-nums}
+body.em-web .ag-par .dg-faixa{flex:1;min-width:0;margin:0;gap:8px}
+body.em-web .ag-par .dg-linha{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"tag dir" "tit tit";align-content:center;row-gap:3px;column-gap:8px;height:52px;min-height:0;padding:0 12px;border-radius:12px}
+body.em-web .ag-par .dg-tag{grid-area:tag;font-size:10px;padding:1px 6px}
+body.em-web .ag-par .dg-dir{grid-area:dir;justify-self:end;font-size:11px}
+body.em-web .ag-par .dg-tit{grid-area:tit;font-size:13px}
+body.em-web .ag-par .dg-linha.tem-novo{box-shadow:none}
+body.em-web .resumo{margin:22px 0 24px}
+body.em-web .atalhos{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:14px}
+body.em-web .atalho,body.em-web .atalho.com-foto{height:60px;padding:0 10px;gap:9px}
+body.em-web .atalho .ic,body.em-web .atalho.com-foto .ic{width:30px;height:30px}
+body.em-web .atalho b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.em-web .atalho small{font-size:11px}
+body.em-web .atalho>span:last-child:before{display:none}
+body.em-web .atalho.com-foto:after{background:linear-gradient(90deg,rgba(8,13,22,.95) 0%,rgba(8,13,22,.8) 60%,rgba(8,13,22,.5) 100%)}
+body.em-web .atalho b{white-space:normal;line-height:1.2;font-size:13.5px}body.em-web .atalho small{display:none}body.em-web .atalho b:after{display:none}
+.cab-comp{width:36px;height:36px;padding:0;justify-content:center;border-radius:50%}.cab-comp svg{width:17px;height:17px}
