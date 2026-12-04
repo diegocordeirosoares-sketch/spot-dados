@@ -132,7 +132,7 @@
   // No app: o gráfico vira a Fita (Dia, Semana, Mês), sem os atalhos de Leitura e Dados e sem a foto no rodapé
   function fitaHTML(d, vMin, vMax, ab) {
     var c = d.cotacao;
-    return '<div class="fita" data-modo="' + estado.fita + '"><div class="fita-cab"><h3>Dólar</h3>' + segFita() + '</div>' +
+    return '<div class="fita" data-modo="' + estado.fita + '">' +
       '<div class="fita-graf"><div class="fig" id="fig"><svg role="group" aria-label="Gráfico do dólar à vista. Use as setas para ir de um fato a outro."></svg></div><div class="fita-midia" id="fita-midia"></div></div>' +
       '<div class="fita-faixa"><button type="button" class="stats-dobra" data-dobra aria-expanded="' + !!estado.statsAberto + '"><span>Faixa do dia</span><b>' + (vMin != null && vMax != null ? 'R$ ' + F.num(vMin, 3) + ' a ' + F.num(vMax, 3) : 'sem dados') + '</b><i aria-hidden="true"></i></button>' +
       '<div class="stats' + (!estado.statsAberto ? ' recolhido' : '') + '">' +
@@ -162,7 +162,7 @@
       (EM_WEB
         // 04/12 (pedido do Diego): a cotação vai na antena do $pot, no lugar do número grande; bandeira e "Atualizado" ao lado
         ? '<div class="ag-hero"><div class="ag-info"><div class="par">' + parBandeiras() + '<div><b>' + esc(c.nome || 'Dólar à vista') + '</b></div></div>' +
-          (c && c.valor != null ? '<span class="sr">R$ ' + F.num(c.valor, c.casas || 3) + '</span><div class="preco ag-preco" aria-hidden="true"><span class="rs">R$</span>' + F.num(c.valor, c.casas || 3) + '</div>' : '<div class="preco indisp">Dado indisponível</div>') + varLinha + '</div><div class="spot-slot" id="spot-slot"></div></div>'
+          (c && c.valor != null ? '<span class="sr">R$ ' + F.num(c.valor, c.casas || 3) + '</span><div class="preco ag-preco" aria-hidden="true"><span class="rs">R$</span>' + F.num(c.valor, c.casas || 3) + '</div>' : '<div class="preco indisp">Dado indisponível</div>') + varLinha + segFita() + '</div><div class="spot-slot" id="spot-slot"></div></div>'
         : '<div class="par">' + parBandeiras() + '<div><b>' + esc(c.nome || 'Dólar à vista') + '</b><small>USD / BRL</small></div></div>' + preco + varLinha) +
       (EM_WEB ? '<div class="ag-par">' + faixaConta(d) + chipAlerta() + blocoDiego(d) + '</div>' : '') +
       (EM_WEB ? '' : '<p class="resumo" id="news"' + (newsHTML(d) ? '' : ' hidden') + '>' + newsHTML(d) + '</p>' + (newsHTML(d) ? '' : '<div style="height:16px"></div>')) +
@@ -272,7 +272,7 @@
     // O viés para a abertura sai do cartão depois das 9h30 de Brasília (pedido do Diego, 04/12); continua em O que mexeu
     var pa = F.partesBR(agoraRef(d).toISOString()), depois930 = +pa.hour * 60 + +pa.minute >= 9 * 60 + 30;
     if (depois930) txs = txs.filter(function (t) { return !/vi[eé]s\s+(para\s+)?(a\s+)?abertura/i.test(t.titulo || ''); });
-    if (!txs.length && !dg.audio) return '';
+    if (!txs.length && (!dg.audio || EM_WEB)) return '';
     var ult = txs[0], nn = qtosNovos();
     var html = '<div class="dg-faixa">';
     if (ult) {
@@ -281,7 +281,8 @@
         '<span class="dg-tag">Do Diego</span><span class="dg-tit">' + esc(ult.titulo) + '</span><span class="dg-dir">' + dir +
         '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></button>';
     }
-    if (dg.audio) html += playerHTML(dg.audio.url, dg.audio.titulo || 'Áudio do Diego', dg.audio.duracaoSeg, 'compacto');
+    // no app o áudio fica preso no gráfico da Fita (e na lista embaixo); sem o cartão do player aqui
+    if (dg.audio && !EM_WEB) html += playerHTML(dg.audio.url, dg.audio.titulo || 'Áudio do Diego', dg.audio.duracaoSeg, 'compacto');
     return html + '</div>';
   }
 
@@ -377,7 +378,7 @@
     if (EM_WEB && estado.fita !== 'dia') return desenharPeriodo();
     var svg = fig.querySelector('svg'), s = d.serie || [], c = d.cotacao;
     var W = fig.clientWidth || 360, H = fig.clientHeight || 170;
-    var pl = 36, pr = 14, pt = EM_WEB ? 70 : 22, pb = 22;
+    var pl = 36, pr = 14, pt = EM_WEB ? (midiaDoDia(hojeData(d)).length ? 64 : 24) : 22, pb = 22;
     if (EM_WEB) { var cm = $('#fita-midia'); if (cm) cm.innerHTML = ''; }
     if (!s.length) {
       svg.innerHTML = '<text x="' + W / 2 + '" y="' + H / 2 + '" text-anchor="middle">Sem cotações registradas hoje</text>';

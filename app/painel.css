@@ -883,3 +883,17 @@ body.em-web .fita .fig{height:236px;margin:0}
 a.folha-ok{display:block;text-align:center;text-decoration:none}
 .folha .rico-claro{background:#F1F2F0;border-radius:16px;padding:4px 16px 14px;margin:10px 0 12px}
 .folha .rico-claro .rico{margin-top:10px}
+/* Agora mais enxuta (04/12, retorno do Diego): Dia/Semana/Mês ao lado do $pot, Do Diego numa linha só, gráfico colado */
+body.em-web .ag-info .fita-seg{align-self:flex-start;margin-top:2px}
+body.em-web .ag-info .fita-seg button{padding:5px 10px;font-size:10.5px}
+body.em-web .ag-par{margin-top:12px}
+body.em-web .ag-par .dg-linha{display:flex;height:44px;padding:0 10px 0 8px;gap:8px}
+body.em-web .ag-par .dg-tag{flex:none}
+body.em-web .ag-par .dg-tit{flex:1;min-width:0;font-size:13px}
+body.em-web .ag-par .dg-dir{flex:none;font-size:11.5px}
+body.em-web .ag-par .alerta-chip,body.em-web .ag-par .conta{height:44px}
+.fita{margin-top:4px}
+.fita-graf{border-top:0}
+body.em-web .fita .fig{height:214px}
+body.em-web .fita-faixa .stats-dobra{padding-top:9px;padding-bottom:9px}
+.fl-cab{margin-top:8px}
