@@ -36,14 +36,14 @@
     f.onclick = function (e) { if (e.target === f || e.target.closest('.folha-ok')) { f.classList.remove('aberta'); setTimeout(function () { f.remove(); }, 260); } };
   }
   function pronto(fn) { if (document.getElementById('rolagem')) fn(); else addEventListener('DOMContentLoaded', fn); }
-  if (safari) pronto(function () { barra('Como instalar').querySelector('.instalar-ok').onclick = guiaIOS; });
+  if (safari) pronto(function () { barra('Como instalar').querySelector('.instalar-ok').onclick = function () { if (window.SpotConta) SpotConta('toque/instalar-iphone'); guiaIOS(); }; });
   else if (iOS) pronto(function () { barra('Abrir no Safari').querySelector('.instalar-ok').onclick = function () { alert('No iPhone, só o Safari instala apps da web. Copie o link e abra no Safari.'); }; });
   addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault(); pedido = e;
     pronto(function () {
       if (document.querySelector('.instalar')) return;
       var b = barra('Instalar');
-      b.querySelector('.instalar-ok').onclick = function () { pedido.prompt(); pedido.userChoice.then(function (r) { if (r.outcome === 'accepted') b.remove(); }); };
+      b.querySelector('.instalar-ok').onclick = function () { if (window.SpotConta) SpotConta('toque/instalar'); pedido.prompt(); pedido.userChoice.then(function (r) { if (r.outcome === 'accepted') b.remove(); }); };
     });
   });
   addEventListener('appinstalled', function () { var b = document.querySelector('.instalar'); if (b) b.remove(); });

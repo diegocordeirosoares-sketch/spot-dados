@@ -554,7 +554,7 @@
       document.querySelectorAll('.player audio').forEach(function (o) { if (o !== au && !o.paused) o.pause(); });
       pl.classList.add('tocando'); bt.setAttribute('aria-label', 'Pausar');
     });
-    bt.addEventListener('click', function () { if (au.paused) au.play().catch(function () {}); else au.pause(); });
+    bt.addEventListener('click', function () { if (au.paused) { conta('toque/ouvir-audio'); au.play().catch(function () {}); } else au.pause(); });
   }
 
   // ---------- Consulta ----------
@@ -854,7 +854,7 @@
   }
   ABAS.forEach(function (a, i) {
     var t = $('#t-' + a);
-    t.addEventListener('click', function () { irPara(a); });
+    t.addEventListener('click', function () { conta('aba/' + a); irPara(a); });
     t.addEventListener('keydown', function (e) {
       var j = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : null;
       if (j == null) return;
@@ -864,10 +864,13 @@
 
   // cliques dentro dos painéis
   document.addEventListener('click', function (e) {
+    if (EM_WEB && e.target.closest('.folha-wa')) conta('toque/whatsapp');
+    if (EM_WEB && e.target.closest('a[href*="instagram.com/diegocordeirosoares"]')) conta('toque/instagram-do-diego');
+    if (EM_WEB && e.target.closest('a[href*="linkedin.com"]')) conta('toque/linkedin-do-diego');
     if (EM_WEB && e.target.closest('[data-quem]')) { folhaContato(); return; }
-    var fi = e.target.closest('[data-fita]'); if (fi) { trocarFita(fi.dataset.fita); return; }
-    var md = e.target.closest('[data-midia]'); if (md) { abrirMidia(md.dataset.midia); return; }
-    var mf = e.target.closest('[data-mesa-filtro]'); if (mf) { estado.mesaFiltro = mf.dataset.mesaFiltro; renderMesa(estado.dados); return; }
+    var fi = e.target.closest('[data-fita]'); if (fi) { conta('toque/fita-' + fi.dataset.fita); trocarFita(fi.dataset.fita); return; }
+    var md = e.target.closest('[data-midia]'); if (md) { conta('toque/' + (/^au-/.test(md.dataset.midia) ? 'audio' : 'video') + '-' + (md.closest('.fita-midia') ? 'grafico' : md.closest('#p-mesa') ? 'mesa' : 'lista')); abrirMidia(md.dataset.midia); return; }
+    var mf = e.target.closest('[data-mesa-filtro]'); if (mf) { conta('toque/mesa-filtro-' + mf.dataset.mesaFiltro); estado.mesaFiltro = mf.dataset.mesaFiltro; renderMesa(estado.dados); return; }
     var mi = e.target.closest('[data-mesa-item]'); if (mi) { abrirItemMesa(mi.dataset.mesaItem); return; }
     var fl = e.target.closest('[data-fato]'); if (fl) { selecionarPonto(fl.dataset.fato); return; }
     var dob = EM_WEB && e.target.closest('[data-dobra]');
@@ -931,6 +934,7 @@
   }
   function fecharFolha() { var f = $('#folha'); if (!f) return; f.classList.remove('aberta'); setTimeout(function () { f.hidden = true; }, 250); }
   function folhaAlerta() {
+    conta('toque/alerta-de-preco');
     var c = estado.dados && estado.dados.cotacao, atual = c && c.valor;
     var f = abrirFolha('<h3>Me avise quando o dólar chegar em</h3><p class="folha-sub">Agora: R$ ' + (atual ? F.num(atual, 3) : '…') + '</p>' +
       '<label class="campo-valor"><span>R$</span><input id="alerta-valor" inputmode="decimal" placeholder="' + (atual ? F.num(atual * 1.01, 2) : '5,70') + '"></label>' +
@@ -970,8 +974,11 @@
       '<div class="quem-redes"><a href="https://www.instagram.com/diegocordeirosoares" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" class="ch"/></svg> Instagram</a>' +
       '<a href="https://www.linkedin.com/in/diegocordeirosoares" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3.5"/><path d="M7.5 10.5v6M7.5 7.4v.1M11.2 16.5v-6M11.2 13.2c0-1.6 1-2.8 2.5-2.8s2.4 1 2.4 2.8v3.3"/></svg> LinkedIn</a></div>';
   }
+  // contagem de uso no GoatCounter (só no app; lib/contagem.js)
+  function conta(nome) { if (EM_WEB && window.SpotConta) window.SpotConta(nome); }
   function varDia(c) { return c.variacaoPct != null ? c.variacaoPct : c.fechamentoAnterior ? (c.valor / c.fechamentoAnterior - 1) * 100 : null; }
   function compartilhar() {
+    conta('toque/compartilhar');
     var c = estado.dados && estado.dados.cotacao, url = window.SPOT_WEB ? new URL('./', location.href).href.split('?')[0] : SITE_GH + 'app/';
     var txt = c && c.valor ? 'Dólar agora: R$ ' + F.num(c.valor, 3) + (varDia(c) != null ? ' (' + F.pct(varDia(c), true) + ')' : '') + '. Acompanho pelo $pot, da Mesa de Câmbio:' : 'Acompanho o dólar pelo $pot, da Mesa de Câmbio:';
     if (navigator.share) { navigator.share({ title: '$pot · dólar hoje', text: txt, url: url }).catch(function () {}); return; }
@@ -979,6 +986,7 @@
     spot.avisar('Link copiado', 'Cole no WhatsApp para mandar o $pot para alguém.');
   }
   function folhaContato() {
+    conta('toque/falar-com-a-mesa');
     if (!window.SPOT_FORM_CONTATO) {
       abrirFolha(cartaoDiego() + '<a class="folha-ok folha-wa" href="https://wa.me/message/DPN65ZSA67PEL1" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5l1.1-3.6A7.8 7.8 0 1 1 8.4 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.4c.2 0 .3.1.4.3l.6 1.5c.1.2 0 .4-.1.5l-.4.5c-.1.1-.1.3 0 .4.6 1 1.4 1.7 2.4 2.2.2.1.3.1.4 0l.5-.6c.1-.2.3-.2.5-.1l1.5.7c.2.1.3.2.3.4 0 .5-.2 1.1-.7 1.4-.5.3-1.3.5-2.6 0-2.1-.8-3.6-2.4-4.3-4-.4-.9-.3-1.7-.1-2.2z" class="ch"/></svg>Chamar no WhatsApp</a>' +
         '<button class="folha-leve" type="button" data-compartilhar>Compartilhar o $pot</button>', true);
