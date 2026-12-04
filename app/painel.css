@@ -736,3 +736,59 @@ body.em-web .atalho>span:last-child:before{display:none}
 body.em-web .atalho.com-foto:after{background:linear-gradient(90deg,rgba(8,13,22,.95) 0%,rgba(8,13,22,.8) 60%,rgba(8,13,22,.5) 100%)}
 body.em-web .atalho b{white-space:normal;line-height:1.2;font-size:13.5px}body.em-web .atalho small{display:none}body.em-web .atalho b:after{display:none}
 .cab-comp{width:36px;height:36px;padding:0;justify-content:center;border-radius:50%}.cab-comp svg{width:17px;height:17px}
+/* 04/12: $pot no lugar do número grande, cotação na antena, balão abre ao lado */
+body.em-web .ag-hero{display:flex;align-items:center;gap:14px;margin:2px 0 0;min-height:128px}
+body.em-web .ag-hero .spot-slot{position:relative;top:auto;right:auto;flex:0 0 auto;width:124px;min-height:116px}
+body.em-web .ag-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px;padding-top:22px}
+body.em-web .ag-info .par{gap:10px}
+body.em-web .ag-info .par b{font-size:17px}
+body.em-web .ag-info .atualizado{font-size:13.5px}
+body.em-web .ag-hero .spot-slot .sw-balao{left:calc(100% + 10px);right:auto;top:6px;transform-origin:top left;width:calc(100vw - 2 * var(--gutter, 16px) - 124px - 10px);max-width:300px}
+body.em-web .ag-hero .spot-slot .sw-balao:after{top:34px;left:-7px;right:auto;bottom:auto;transform:rotate(135deg)}
+body.em-web .ag-hero .sw.menu-web .sw-acoes{gap:2px}
+body.em-web .ag-hero .sw.menu-web .ac-i{width:36px;height:36px}
+.sw.dock.solto{--sw-tam:96px!important}
+/* mais movimento: olhos que olham para os lados, antena que balança, orelhas que mexem */
+.sw-botao .spot-antena{transform-box:fill-box;transform-origin:50% 100%;animation:sw-antena 2.8s ease-in-out infinite}
+@keyframes sw-antena{0%,100%{transform:rotate(0)}30%{transform:rotate(-4deg)}65%{transform:rotate(3.5deg)}}
+.sw-botao svg [id$="ears"]{transform-box:fill-box;transform-origin:50% 50%;animation:sw-orelha 5.5s ease-in-out infinite}
+@keyframes sw-orelha{0%,70%,100%{transform:scaleX(1)}76%{transform:scaleX(1.05)}82%{transform:scaleX(.98)}88%{transform:scaleX(1)}}
+.sw-botao .spot-olhos{animation:sw-olha 7s ease-in-out infinite}
+@keyframes sw-olha{0%,18%{transform:translateX(0) scaleY(1)}22%,36%{transform:translateX(-9px)}40%,54%{transform:translateX(9px)}58%,86%{transform:translateX(0) scaleY(1)}89%{transform:scaleY(.12)}92%,100%{transform:scaleY(1)}}
+.sw-botao{animation-name:sw-flutua2}
+@keyframes sw-flutua2{0%,100%{transform:translateY(0) rotate(0)}20%{transform:translateY(-5px) rotate(-2deg)}40%{transform:translateY(-9px) rotate(0)}48%{transform:translateY(-11px) rotate(1deg)}60%{transform:translateY(-6px) rotate(2deg)}80%{transform:translateY(-2px) rotate(0)}}
+@media (prefers-reduced-motion:reduce){.sw-botao .spot-antena,.sw-botao svg [id$="ears"],.sw-botao .spot-olhos,.sw-botao{animation:none}}
+/* 04/12: tudo na primeira tela, até o "Feito por" */
+body.em-web #rolagem{padding-top:8px}
+body.em-web .ag-hero{min-height:0;margin:0}
+body.em-web .ag-info{gap:10px;padding-top:18px}
+body.em-web .ag-info .par small{display:block;margin:2px 0 0}
+body.em-web .ag-par{margin-top:10px}
+body.em-web .resumo{margin:16px 0 16px}
+body.em-web .card.grafico .fig{height:104px}
+body.em-web .atalhos{margin-top:10px}
+body.em-web .atalho,body.em-web .atalho.com-foto{height:54px}
+body.em-web .quem-rodape{margin-top:10px;padding:8px 12px}
+body.em-web #p-agora{padding-top:4px}
+body.em-web .card.grafico{padding-top:14px}
+body.em-web .stats-dobra{padding-top:10px;padding-bottom:10px}
+body.em-web .card.grafico .fig{height:96px}
+body.em-web .ag-hero{padding-top:18px;align-items:flex-start}
+body.em-web .ag-hero .spot-slot{min-height:0}
+body.em-web .ag-info{padding-top:34px}
+body.em-web .resumo{margin:14px 0 14px}
+body.em-web .ag-hero{margin-bottom:-8px}
+body.em-web .ag-preco{display:none;font-size:46px;margin:0}
+body.em-web.spot-solto .ag-preco{display:block}
+body.em-web.spot-solto .ag-hero .spot-slot{display:none}
+body.em-web.spot-solto .ag-info{padding-top:0}
+body.em-web .ag-hero{padding-top:2px}body.em-web .ag-info{padding-top:44px}
+body.em-web .ag-hero{margin-bottom:-14px}
+body.em-web .ag-hero{padding-top:14px}body.em-web .ag-hero .spot-slot{width:116px}body.em-web .ag-info{padding-top:46px}body.em-web .ag-hero .spot-slot .sw-balao{width:calc(100vw - 2 * var(--gutter, 16px) - 116px - 10px)}
+body.em-web .ag-info{padding-top:34px}
+body.em-web .ag-hero .spot-slot{width:124px}body.em-web .ag-hero .spot-slot .sw-balao{width:calc(100vw - 2 * var(--gutter, 16px) - 124px - 10px)}body.em-web .ag-hero{margin-bottom:-4px}body.em-web .ag-info{padding-top:30px}
+/* 04/12: bandeira e "Atualizado" à esquerda, $pot à direita; balão abre à esquerda dele */
+body.em-web .ag-info{padding-top:40px}
+body.em-web .ag-hero .spot-slot .sw-balao{right:calc(100% + 10px);left:auto;transform-origin:top right}
+body.em-web .ag-hero .spot-slot .sw-balao:after{left:auto;right:-7px;transform:rotate(-45deg)}
+.sw.tem-novo .spot-etiqueta{display:none!important}

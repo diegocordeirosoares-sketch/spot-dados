@@ -138,9 +138,13 @@
     // Ao vivo, mínima e máxima do dia vêm da própria fonte (mais completas que os pontos registrados).
     var vMin = d._viva && c.minima != null ? c.minima : (ext ? ext.min : null), vMax = d._viva && c.maxima != null ? c.maxima : (ext ? ext.max : null);
     var html = blocoAviso(d) +
-      '<div class="agora-grid"><div class="agora-topo">' + (EM_WEB ? '<div class="spot-slot" id="spot-slot"></div>' : '') +
-      '<div class="par">' + parBandeiras() + '<div><b>' + esc(c.nome || 'Dólar à vista') + '</b><small>USD / BRL</small></div></div>' +
-      preco + varLinha + (EM_WEB ? faixaConta(d) + '<div class="ag-par">' + chipAlerta() + blocoDiego(d) + '</div>' : '') +
+      '<div class="agora-grid"><div class="agora-topo">' +
+      (EM_WEB
+        // 04/12 (pedido do Diego): a cotação vai na antena do $pot, no lugar do número grande; bandeira e "Atualizado" ao lado
+        ? '<div class="ag-hero"><div class="ag-info"><div class="par">' + parBandeiras() + '<div><b>' + esc(c.nome || 'Dólar à vista') + '</b></div></div>' +
+          (c && c.valor != null ? '<span class="sr">R$ ' + F.num(c.valor, c.casas || 3) + '</span><div class="preco ag-preco" aria-hidden="true"><span class="rs">R$</span>' + F.num(c.valor, c.casas || 3) + '</div>' : '<div class="preco indisp">Dado indisponível</div>') + varLinha + '</div><div class="spot-slot" id="spot-slot"></div></div>'
+        : '<div class="par">' + parBandeiras() + '<div><b>' + esc(c.nome || 'Dólar à vista') + '</b><small>USD / BRL</small></div></div>' + preco + varLinha) +
+      (EM_WEB ? faixaConta(d) + '<div class="ag-par">' + chipAlerta() + blocoDiego(d) + '</div>' : '') +
       '<p class="resumo" id="news"' + (newsHTML(d) ? '' : ' hidden') + '>' + newsHTML(d) + '</p>' + (newsHTML(d) ? '' : '<div style="height:16px"></div>') +
       (EM_WEB ? '' : blocoDiego(d)) +
       '</div><div>' +
@@ -746,7 +750,10 @@
       { icone: IC_WEB.alerta, rotulo: 'Alerta', fn: function () { spot.fechar(); folhaAlerta(); } },
       { icone: IC_WEB.partilha, rotulo: 'Enviar', fn: function () { spot.fechar(); compartilhar(); } },
       { icone: IC_WEB.mesa, rotulo: 'Falar', fn: function () { spot.fechar(); folhaContato(); } },
+      { chave: 'sites', classe: 'ac-volta', rotulo: 'Tirar o $pot dos sites', leve: true, fn: function () { if (web.alternarSites) web.alternarSites(); } },
       { chave: 'volta', classe: 'ac-volta', rotulo: 'Voltar o $pot para o lugar', leve: true, fn: function () { web.pos = null; try { localStorage.removeItem('spot-pos'); } catch (e) {} spot.fechar(); colocarSpot(); } }];
+    // no celular não há sites para o $pot acompanhar
+    if (!temChrome) a = a.filter(function (x) { return x.chave !== 'sites'; });
     return a;
   }
   // número de novidades no $pot (igual ao ícone da extensão no computador)
@@ -755,6 +762,8 @@
     var n = qtosNovos(), bd = spot.el.querySelector('.spot-n');
     if (!bd) { bd = document.createElement('span'); bd.className = 'spot-n'; bd.setAttribute('aria-hidden', 'true'); spot.el.querySelector('.sw-botao').appendChild(bd); }
     bd.textContent = n; bd.hidden = !n;
+    // com aviso de texto novo, o adesivo da cabeça sai para não poluir o $pot (pedido do Diego, 04/12)
+    spot.el.classList.toggle('tem-novo', !!n);
     var nv = spot.el.querySelector('[data-chave="novo"]');
     if (nv) {
       nv.hidden = !n;
@@ -765,6 +774,8 @@
   function colocarSpot() {
     if (!spot) return;
     var volta = spot.el.querySelector('[data-chave="volta"]'); if (volta) volta.hidden = !web.pos;
+    // com o $pot solto pela tela, a cotação volta a aparecer em número no topo
+    document.body.classList.toggle('spot-solto', !!web.pos);
     if (web.pos) {
       if (spot.el.parentNode !== document.body) document.body.appendChild(spot.el);
       spot.el.classList.add('solto');
@@ -825,6 +836,12 @@
   }
   // olhos que viram placar: seta e variação do dia, alternando com os olhos (igual ao $pot do computador)
   var timerPlacar = null, mostrandoPlacar = false;
+  // cotação na antena do $pot (app e painel): vermelho na alta, verde na queda
+  function antenaWeb(d, dec) {
+    var c = d && d.cotacao, svg = spot && spot.el.querySelector('svg.spot-svg'); if (!svg) return;
+    var v = dec && dec.variacao, sentido = v == null || isNaN(v) ? 'eq' : v > 0.0049 ? 'up' : v < -0.0049 ? 'dn' : 'eq';
+    SpotDesenho.antena(svg, spot.prefixo, c && c.valor != null ? F.num(c.valor, c.casas || 3) : '', sentido);
+  }
   function cicloPlacar() {
     if (!spot || timerPlacar) return;
     var passo = function () {
@@ -855,6 +872,15 @@
     });
     return r;
   }
+  // balão do $pot no app: o próximo dado da agenda, com hora e quanto falta
+  function fraseProximo(d) {
+    var agora = agoraRef(d).getTime(), r = null;
+    (d.agenda || []).forEach(function (e) { var t = new Date(e.em).getTime(); if (!e.resultado && t > agora && (!r || t < new Date(r.em).getTime())) r = e; });
+    if (!r) return null;
+    var min = Math.round((new Date(r.em).getTime() - agora) / 60000), falta = min < 60 ? min + ' min' : Math.floor(min / 60) + 'h' + (min % 60 ? String(min % 60).padStart(2, '0') : '');
+    var dia = F.dataISO(r.em) !== F.dataISO(new Date(agora).toISOString()) ? 'amanhã ' : '';
+    return { html: 'Próximo dado: <b>' + esc(r.nomeCurto || r.titulo) + '</b>, ' + dia + 'às ' + horaDe(r.em) + '.', meta: dia ? '' : 'Faltam ' + falta };
+  }
   function faixaConta(d) {
     var e = proximoDado(d);
     if (!e) return '';
@@ -882,7 +908,8 @@
     ];
     // fora da extensão (versão do celular) não há $pot nos sites para mostrar ou esconder
     if (EM_WEB) acoes = acoesWeb();
-    spot = SpotWidget.montar({ alvo: $('#spot-dock'), raizCSS: document.head, canto: 'br', dock: true, tamanho: EM_WEB ? 88 : 54, semFonte: EM_WEB, semFraseDeCotacao: !EM_WEB, acoes: temChrome || EM_WEB ? acoes : [],
+    spot = SpotWidget.montar({ alvo: $('#spot-dock'), raizCSS: document.head, canto: 'br', dock: true, tamanho: EM_WEB ? 124 : 54, semFonte: EM_WEB, semFraseDeCotacao: !EM_WEB, acoes: temChrome || EM_WEB ? acoes : [],
+      trocaFrase: EM_WEB ? fraseProximo : null,
       aoClicar: function () { if (web.arrastou) { web.arrastou = false; return true; } return EM_WEB && Date.now() - (web.tocou || 0) < 900; } });
     if (EM_WEB) { ligarArrasto(); spot.el.classList.add("menu-web"); marcarSpot(); }
     var naTela = true, cfgTela = { acompanhar: 'todos', acompanharAntes: 'todos' };
@@ -892,7 +919,10 @@
       var m = botao('mostrar'), b = botao('barra');
       m.classList.toggle('leve', !naTela); m.setAttribute('aria-pressed', naTela);
       b.classList.toggle('leve', naTela); b.setAttribute('aria-pressed', !naTela);
+      var st = spot.el.querySelector('[data-chave="sites"]');
+      if (st) { var t = st.querySelector('.ac-t') || st; t.textContent = naTela ? 'Tirar o $pot dos sites' : 'Mostrar o $pot nos sites'; }
     }
+    web.alternarSites = function () { mostrarNaTela(!naTela); };
     ajustarBotoes();
     function mostrarNaTela(sim) {
       if (!temChrome) { naTela = sim; ajustarBotoes(); return; }
@@ -962,7 +992,8 @@
     var n = qtosNovos(), t = $('#t-mexeu'); if (!t) return;
     var b = t.querySelector('.tab-n');
     marcarSpot();
-    if (!n) { if (b) b.remove(); return; }
+    // no app o número fica só no $pot e no cartão do Diego; a aba O que mexeu não repete
+    if (!n || EM_WEB) { if (b) b.remove(); return; }
     if (!b) { b = document.createElement('span'); b.className = 'tab-n'; t.appendChild(b); }
     b.textContent = n; b.setAttribute('aria-label', n + (n === 1 ? ' novidade' : ' novidades'));
   }
@@ -985,7 +1016,7 @@
     var tocando = Array.prototype.some.call(document.querySelectorAll('.player audio'), function (a) { return !a.paused; });
     if (!tocando) renderAgora(d);
     renderMexeu(d); if (!tocando) renderVem(d); renderConsulta(d);
-    if (spot) { var dec = spot.atualizar(d); rodape(dec); reagir(dec); if (EM_WEB) { conferirAlertas(d); cicloPlacar(); } }
+    if (spot) { var dec = spot.atualizar(d); rodape(dec); reagir(dec); if (EM_WEB) { antenaWeb(d, dec); conferirAlertas(d); cicloPlacar(); } }
   }
 
   function avisarAberto() {

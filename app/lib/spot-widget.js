@@ -127,8 +127,12 @@
       $('.sw-msg').innerHTML = msgHTML(dec.mensagem, dec);
       // Nos sites a cotação já está na antena e a variação nos olhos: a frase da cotação sai do balão; notícias continuam.
       var semFrase = !!op.semFraseDeCotacao && dec.etiqueta === 'note-us';
+      // App e painel (04/12): a cotação já está na plaquinha; no lugar da frase vai o que vem pela frente
+      var troca = op.trocaFrase && dec.etiqueta === 'note-us' ? op.trocaFrase(d, dec) : null;
+      if (op.trocaFrase && dec.etiqueta === 'note-us') { semFrase = !troca; if (troca) $('.sw-msg').innerHTML = troca.html; }
       $('.sw-msg').hidden = semFrase; balao.classList.toggle('enxuto', semFrase);
       var meta = [];
+      if (troca) { $('.sw-meta').innerHTML = troca.meta ? RELOGIO + '<span>' + esc(troca.meta) + '</span>' : ''; var av0 = Dd.aviso(d); $('.sw-aviso').hidden = !av0; $('.sw-aviso').textContent = av0 || ''; return; }
       if (dec.fonte && !op.semFonte) meta.push(esc(dec.fonte));
       if (dec.hora) meta.push(esc(dec.hora) + ' de Brasília');
       else if (dec.agendadoPara) meta.push('agendado para ' + esc(dec.agendadoPara) + ' de Brasília');
