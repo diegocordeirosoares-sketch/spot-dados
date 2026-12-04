@@ -767,15 +767,20 @@
     b.addEventListener('pointermove', function (e) {
       if (!ativo) return;
       var dx = e.clientX - x0, dy = e.clientY - y0;
-      if (!pronto) { if (Math.abs(dx) + Math.abs(dy) > 12) { ativo = false; clearTimeout(segura); } return; }
+      if (!pronto) { if (Math.abs(dx) + Math.abs(dy) > 18) { ativo = false; clearTimeout(segura); } return; }
       if (!moveu && Math.abs(dx) + Math.abs(dy) < 4) return;
       if (!moveu) { moveu = true; spot.fechar(); if (spot.el.parentNode !== document.body) document.body.appendChild(spot.el); spot.el.classList.add('solto', 'arrastando'); }
       spot.el.style.left = (l0 + dx) + 'px'; spot.el.style.top = (t0 + dy) + 'px';
     });
-    function solta() {
+    function solta(e) {
       clearTimeout(segura); spot.el.classList.remove('pega');
       if (!ativo) return; ativo = false; var segurou = pronto; pronto = false;
-      if (!moveu) { if (segurou) { web.arrastou = true; setTimeout(function () { web.arrastou = false; }, 60); } return; }
+      if (!moveu) {
+        if (segurou) { web.arrastou = true; setTimeout(function () { web.arrastou = false; }, 60); return; }
+        // toque curto: abre ou fecha aqui mesmo, sem esperar o "click" (o iPhone às vezes não manda)
+        if (e && e.type === 'pointerup') { web.tocou = Date.now(); if (spot.aberto()) spot.fechar(); else spot.abrir(); }
+        return;
+      }
       web.arrastou = true; setTimeout(function () { web.arrastou = false; }, 60);
       spot.el.classList.remove('arrastando');
       var r = spot.el.getBoundingClientRect();
@@ -846,7 +851,7 @@
     // fora da extensão (versão do celular) não há $pot nos sites para mostrar ou esconder
     if (EM_WEB) acoes = acoesWeb();
     spot = SpotWidget.montar({ alvo: $('#spot-dock'), raizCSS: document.head, canto: 'br', dock: true, tamanho: EM_WEB ? 88 : 54, semFonte: EM_WEB, semFraseDeCotacao: !EM_WEB, acoes: temChrome || EM_WEB ? acoes : [],
-      aoClicar: function () { if (web.arrastou) { web.arrastou = false; return true; } return false; } });
+      aoClicar: function () { if (web.arrastou) { web.arrastou = false; return true; } return EM_WEB && Date.now() - (web.tocou || 0) < 900; } });
     if (EM_WEB) ligarArrasto();
     var naTela = true, cfgTela = { acompanhar: 'todos', acompanharAntes: 'todos' };
     function botao(ch) { return spot.el.querySelector('.sw-acoes [data-chave="' + ch + '"]') || document.createElement('button'); }
