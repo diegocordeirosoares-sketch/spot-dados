@@ -1,0 +1,364 @@
+{
+  "versao": 1,
+  "edicao": {
+    "data": "2026-12-03",
+    "status": "live",
+    "rotulo": null,
+    "publicadaEm": "2026-12-03T15:30:55-03:00"
+  },
+  "feriado": false,
+  "mercadoFechado": false,
+  "destaqueEvento": null,
+  "cotacao": {
+    "simbolo": "USD/BRL",
+    "nome": "Dólar à vista",
+    "tipo": "à vista",
+    "valor": 5.686,
+    "casas": 3,
+    "fechamentoAnterior": 5.587,
+    "variacaoPct": null,
+    "observadoEm": "2026-12-03T17:00:00-03:00",
+    "fonte": "InfoMoney",
+    "fonteUrl": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-03122026/"
+  },
+  "resumo": "Dólar fechou em alta de 1,76%, na máxima do dia e na quarta alta seguida, com a dúvida sobre o tamanho do ajuste fiscal em Brasília.",
+  "serie": [
+    {
+      "id": "p1054",
+      "em": "2026-12-03T10:54:00-03:00",
+      "valor": 5.61,
+      "casas": 3,
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-03122026/",
+      "evento": null
+    },
+    {
+      "id": "p1150",
+      "em": "2026-12-03T11:50:00-03:00",
+      "valor": 5.592,
+      "casas": 3,
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-03122026/",
+      "evento": null
+    },
+    {
+      "id": "p1403",
+      "em": "2026-12-03T14:03:00-03:00",
+      "valor": 5.619,
+      "casas": 3,
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-03122026/",
+      "evento": null
+    },
+    {
+      "id": "p1408",
+      "em": "2026-12-03T14:08:00-03:00",
+      "valor": 5.63,
+      "casas": 3,
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-03122026/",
+      "evento": null
+    },
+    {
+      "id": "p1410",
+      "em": "2026-12-03T14:10:00-03:00",
+      "valor": 5.641,
+      "casas": 3,
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-03122026/",
+      "evento": null
+    },
+    {
+      "id": "p1415",
+      "em": "2026-12-03T14:15:00-03:00",
+      "valor": 5.65,
+      "casas": 3,
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-03122026/",
+      "evento": null
+    },
+    {
+      "id": "p1419",
+      "em": "2026-12-03T14:19:00-03:00",
+      "valor": 5.655,
+      "casas": 3,
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-03122026/",
+      "evento": null
+    },
+    {
+      "id": "p1424",
+      "em": "2026-12-03T14:24:00-03:00",
+      "valor": 5.667,
+      "casas": 3,
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-03122026/",
+      "evento": "n5"
+    },
+    {
+      "id": "p1700",
+      "em": "2026-12-03T17:00:00-03:00",
+      "valor": 5.686,
+      "casas": 3,
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-03122026/",
+      "evento": null
+    }
+  ],
+  "linhaDoTempo": [
+    {
+      "id": "n1",
+      "em": "2026-12-03T12:22:00-03:00",
+      "pais": "BR",
+      "titulo": "Lula reúne ministros, Motta e Alcolumbre no Alvorada para tratar do ajuste fiscal",
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-03122026/",
+      "tipo": "policy"
+    },
+    {
+      "id": "n2",
+      "em": "2026-12-03T14:10:00-03:00",
+      "pais": "BR",
+      "titulo": "Dólar renova a máxima do dia, com alta de 0,95%",
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-03122026/",
+      "tipo": "price",
+      "cotacao": 5.641,
+      "variacaoPct": 0.95
+    },
+    {
+      "id": "n3",
+      "em": "2026-12-03T14:22:00-03:00",
+      "pais": "BR",
+      "titulo": "Ibovespa perde os 170 mil pontos, queda de 1,52%",
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-03122026/",
+      "tipo": "news"
+    },
+    {
+      "id": "n5",
+      "em": "2026-12-03T14:24:00-03:00",
+      "pais": "BR",
+      "titulo": "Dólar faz a máxima do dia, com alta de 1,42%",
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-03122026/",
+      "tipo": "price",
+      "cotacao": 5.667,
+      "variacaoPct": 1.42
+    },
+    {
+      "id": "n6",
+      "em": "2026-12-03T14:49:00-03:00",
+      "pais": "BR",
+      "titulo": "Lula, Alcolumbre e Motta combinam anunciar o ajuste fiscal na sexta-feira",
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-03122026/",
+      "tipo": "policy"
+    },
+    {
+      "id": "n7",
+      "em": "2026-12-03T14:58:00-03:00",
+      "pais": "BR",
+      "titulo": "Lula recua de conter gastos com saúde e educação no pacote fiscal, diz Estadão",
+      "fonte": "Reuters, via InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-03122026/",
+      "tipo": "policy",
+      "decisivo": true
+    },
+    {
+      "id": "f1630-6",
+      "em": "2026-12-03T16:30:00-03:00",
+      "pais": "BR",
+      "titulo": "Planalto diz que Lula nunca cogitou limitar gastos com saúde e educação",
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-03122026/",
+      "tipo": "policy",
+      "decisivo": true
+    }
+  ],
+  "agenda": [
+    {
+      "id": "a1",
+      "em": "2026-12-03T09:00:00-03:00",
+      "pais": "BR",
+      "tipo": "dado-br",
+      "titulo": "Produção industrial de outubro",
+      "descricao": "Indústria fraca reforça a leitura de economia esfriando, o que pode pesar contra o real.",
+      "fonte": "IBGE",
+      "resultado": {
+        "frase": "−0,2% no mês, abaixo da projeção de +0,5%",
+        "em": "2026-12-03T09:00:00-03:00",
+        "fonte": "IBGE"
+      }
+    },
+    {
+      "id": "a2",
+      "em": "2026-12-03T10:30:00-03:00",
+      "pais": "US",
+      "tipo": "dados-eua",
+      "titulo": "Pedidos de auxílio-desemprego nos EUA",
+      "descricao": "Menos pedidos indicam emprego firme, o que tende a fortalecer o dólar no mundo.",
+      "fonte": "Departamento do Trabalho dos EUA",
+      "resultado": {
+        "frase": "181 mil pedidos, abaixo dos 192 mil esperados",
+        "em": "2026-12-03T10:30:00-03:00",
+        "fonte": "InfoMoney"
+      }
+    },
+    {
+      "id": "a3",
+      "em": "2026-12-03T12:00:00-03:00",
+      "pais": "US",
+      "tipo": "dados-eua",
+      "titulo": "ISM de serviços dos EUA, novembro",
+      "descricao": "Serviços fortes sustentam os juros americanos altos, o que tende a fortalecer o dólar.",
+      "fonte": "ISM",
+      "resultado": {
+        "frase": "55,8, acima da projeção de 54,5; mês anterior 54,5",
+        "em": "2026-12-03T12:00:00-03:00",
+        "fonte": "ISM"
+      }
+    },
+    {
+      "id": "a4",
+      "em": "2026-12-04T10:30:00-03:00",
+      "pais": "US",
+      "tipo": "payroll",
+      "titulo": "Payroll, emprego nos EUA",
+      "descricao": "O dado mais forte da semana lá fora. Emprego forte tende a fortalecer o dólar no mundo, e isso costuma chegar ao real.",
+      "fonte": "Agenda da Mesa",
+      "resultado": null
+    }
+  ],
+  "leitura": {
+    "texto": "O dia virou à tarde por causa de Brasília. De manhã o dólar subiu pouco, mesmo com a indústria brasileira fraca e com dados fortes nos Estados Unidos. A partir das 14h o movimento acelerou, com bancos e varejo em queda na bolsa. A explicação veio em seguida: segundo o Estadão, Lula recuou de conter o crescimento dos gastos com saúde e educação no pacote fiscal, e o mercado tende a ler isso como um ajuste menor. O governo e o Congresso combinaram anunciar o ajuste na sexta-feira, mesmo dia do payroll dos Estados Unidos, às 10h30. Para quem precisa fechar câmbio, o dia pode continuar com oscilação forte, então vale conversar com a mesa antes de decidir.",
+    "audioUrl": null
+  },
+  "fechamento": {
+    "data": "2026-12-02",
+    "itens": [
+      {
+        "id": "usd",
+        "nome": "Dólar à vista",
+        "pais": "USBR",
+        "detalhe": "Fechamento · 02/12",
+        "valor": 5.587,
+        "casas": 3,
+        "prefixo": "R$ ",
+        "variacaoPct": null,
+        "fonte": "InfoMoney"
+      },
+      {
+        "id": "ptax",
+        "nome": "PTAX dólar",
+        "pais": "BR",
+        "detalhe": "Venda · 02/12",
+        "valor": 5.5912,
+        "casas": 4,
+        "prefixo": "R$ ",
+        "variacaoPct": null,
+        "fonte": "Banco Central"
+      },
+      {
+        "id": "ptaxeur",
+        "nome": "PTAX euro",
+        "pais": "EU",
+        "detalhe": "Venda · 02/12",
+        "valor": 6.0698,
+        "casas": 4,
+        "prefixo": "R$ ",
+        "variacaoPct": null,
+        "fonte": "Banco Central"
+      },
+      {
+        "id": "fut",
+        "nome": "Dólar futuro",
+        "pais": "BR",
+        "detalhe": "B3 · 02/12",
+        "valor": 5.622,
+        "casas": 3,
+        "prefixo": "R$ ",
+        "variacaoPct": -0.05,
+        "fonte": "B3"
+      },
+      {
+        "id": "ibov",
+        "nome": "Ibovespa",
+        "pais": "BR",
+        "detalhe": "Pontos · 02/12",
+        "valor": 172625,
+        "casas": 0,
+        "prefixo": "",
+        "variacaoPct": -1.15,
+        "fonte": "B3"
+      }
+    ]
+  },
+  "termometros": {
+    "hora": "8h45",
+    "fonte": "Mesa de Câmbio",
+    "destaque": null,
+    "itens": [
+      {
+        "id": "ewz",
+        "grupo": "agenda",
+        "nome": "EWZ",
+        "pais": "BR",
+        "detalhe": "Brasil em Nova York · pré-mercado",
+        "valor": null,
+        "variacaoPct": null,
+        "falta": "Em queda no pré-mercado, sem número confiável (poucos negócios)."
+      },
+      {
+        "id": "eem",
+        "grupo": "agenda",
+        "nome": "EEM",
+        "pais": "MUNDO",
+        "detalhe": "Emergentes em Nova York · pré-mercado",
+        "valor": null,
+        "variacaoPct": null,
+        "falta": "Leve alta no pré-mercado, sem número confiável."
+      },
+      {
+        "id": "dxy",
+        "grupo": "agenda",
+        "nome": "DXY",
+        "pais": "US",
+        "detalhe": "Dólar contra moedas fortes",
+        "valor": 105.04,
+        "casas": 2,
+        "variacaoPct": 0.2
+      },
+      {
+        "id": "ust10",
+        "grupo": "fora",
+        "nome": "Treasury 10 anos",
+        "pais": "US",
+        "detalhe": "Taxa, manhã",
+        "valor": 5.06,
+        "casas": 2,
+        "sufixo": "%",
+        "variacaoPct": null
+      }
+    ]
+  },
+  "fontes": [
+    {
+      "nome": "InfoMoney",
+      "sobre": "Cotações e notícias do dia, ao vivo",
+      "hora": "14h58",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-03122026/"
+    },
+    {
+      "nome": "Banco Central",
+      "sobre": "PTAX de 02/12",
+      "hora": "fechamento",
+      "url": "https://www.bcb.gov.br/estabilidadefinanceira/historicocotacoes"
+    }
+  ],
+  "observacoes": [
+    "Edição publicada às 15h30, com o dia em andamento. Cotações anteriores às 10h54 não foram incluídas no gráfico.",
+    "Variação e faixa do dólar à vista de 02/12 não foram incluídas por falta de fonte conferida."
+  ],
+  "atualizadoEm": "2026-12-03T17:51:21-03:00"
+}
