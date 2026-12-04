@@ -13,13 +13,13 @@
     "simbolo": "USD/BRL",
     "nome": "Dólar à vista",
     "tipo": "à vista",
-    "valor": 5.7039,
-    "casas": 4,
+    "valor": 5.68,
+    "casas": 3,
     "fechamentoAnterior": 5.679,
     "variacaoPct": null,
-    "observadoEm": "2026-12-04T12:18:00-03:00",
-    "fonte": "Yahoo Finance",
-    "fonteUrl": "https://finance.yahoo.com/quote/BRL=X/"
+    "observadoEm": "2026-12-04T14:20:00-03:00",
+    "fonte": "InfoMoney",
+    "fonteUrl": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-04122026/"
   },
   "resumo": "Dia de payroll nos Estados Unidos, às 10h30, e de anúncio do pacote fiscal em Brasília. Ontem o dólar subiu 1,64%.",
   "serie": [
@@ -48,6 +48,15 @@
       "casas": 4,
       "fonte": "Yahoo Finance",
       "url": "https://finance.yahoo.com/quote/BRL=X/",
+      "evento": null
+    },
+    {
+      "id": "p1420",
+      "em": "2026-12-04T14:20:00-03:00",
+      "valor": 5.68,
+      "casas": 3,
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-04122026/",
       "evento": null
     }
   ],
@@ -302,5 +311,5 @@
     "Máxima do dólar à vista de 03/12 não incluída: as fontes divergem.",
     "O anúncio do pacote fiscal não tem horário divulgado; aparece às 18h só para ordenar a agenda."
   ],
-  "atualizadoEm": "2026-12-04T14:40:36-03:00"
+  "atualizadoEm": "2026-12-04T14:40:38-03:00"
 }
