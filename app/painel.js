@@ -437,7 +437,7 @@
     });
     if (!fsel || !marcas.some(function (m) { return m.f.id === fsel.id; })) g += tag(xu, yu, cv(ult.valor));
     svg.innerHTML = g;
-    if (EM_WEB) pendurarMidia(midiaDoDia(hojeData(d)).map(function (m) { return { m: m, x: X(Math.max(h0, Math.min(h1, horaNum(m.em)))), y: Y(valorEm(s, m.em)) }; }));
+    if (EM_WEB) pendurarMidia(midiaDoDia(hojeData(d)).map(function (m) { var h = Math.max(hs[0], Math.min(hs[hs.length - 1], horaNum(m.em))); return { m: m, x: X(h), y: Y(valorEm(s, m.em)) }; }));
     if (!$('#cap')) return;
     // linha abaixo do gráfico: o movimento do dólar no horário do fato (ou o último registro)
     var cap;
@@ -622,7 +622,10 @@
   function diaLongo(data) { return diaCurto(data) + ' ' + MESES[+data.slice(5, 7) - 1].toUpperCase(); }
   function hojeData(d) { return d._dataHoje || d.edicao.data; }
   function urlVideo(v) { return urlSegura(v && v.url); }
-  function plataforma(v) { return /youtu\.?be/i.test(v.url || '') ? 'youtube' : 'instagram'; }
+  // vídeo enviado pelo gerencial: arquivo no próprio site (toca aqui dentro); o link do Instagram/YouTube fica opcional
+  function arqVideo(v) { var a = v && v.arquivo; return a && /^videos\/[\w.-]+\.(mp4|mov|m4v|webm)$/i.test(a) ? '../' + a : ''; }
+  function temVideo(v) { return !!(v && v.em && (arqVideo(v) || urlVideo(v))); }
+  function plataforma(v) { return arqVideo(v) ? 'app' : /youtu\.?be/i.test(v.url || '') ? 'youtube' : 'instagram'; }
   function idYoutube(u) { var m = String(u || '').match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([\w-]{11})/); return m ? m[1] : null; }
   function capaVideo(v) {
     if (v.capa) return /^https:\/\//.test(v.capa) ? v.capa : '../' + String(v.capa).replace(/^\/+/, '');
@@ -642,7 +645,7 @@
   }
   // vídeos e áudios de um dia
   function midiaDoDia(data) {
-    var out = (EXTRA.videos || []).filter(function (v) { return v && v.em && urlVideo(v) && F.dataISO(v.em) === data; }).map(function (v) {
+    var out = (EXTRA.videos || []).filter(function (v) { return temVideo(v) && F.dataISO(v.em) === data; }).map(function (v) {
       return { tipo: 'video', id: 'vd-' + v.id, em: v.em, titulo: v.titulo || 'Vídeo do Diego', capa: capaVideo(v), dur: v.duracao || '', v: v };
     });
     var a = data === hojeData(estado.dados) ? estado.dados.diego && estado.dados.diego.audio : (EXTRA.diegoDias[data] || {}).audio;
@@ -652,12 +655,14 @@
   function thumbMidia(m, cls) {
     var bg = m.tipo === 'video' ? m.capa : 'imagens/atalho-microfone.jpg';
     return '<span class="' + cls + ' md-' + m.tipo + (bg ? '' : ' sem-capa') + '"' + (bg ? ' style="background-image:url(&quot;' + esc(bg) + '&quot;)"' : '') + '>' +
-      (bg ? '' : '<b>' + (plataforma(m.v) === 'youtube' ? 'YouTube' : 'Reels') + '</b>') + '<i aria-hidden="true"></i>' + (m.tipo === 'audio' ? '<u>ÁUDIO</u>' : '') + (m.dur ? '<em>' + esc(m.dur) + '</em>' : '') + '</span>';
+      (bg ? '' : '<b>' + (plataforma(m.v) === 'youtube' ? 'YouTube' : plataforma(m.v) === 'app' ? 'Vídeo' : 'Reels') + '</b>') + '<i aria-hidden="true"></i>' + (m.tipo === 'audio' ? '<u>ÁUDIO</u>' : '') + (m.dur ? '<em>' + esc(m.dur) + '</em>' : '') + '</span>';
   }
   // camada dos vídeos e áudios por cima do gráfico: miniatura em pé, presa por uma linha ao ponto
   function pendurarMidia(itens) {
     var cam = $('#fita-midia'); if (!cam) return;
     cam.innerHTML = itens.map(function (it) {
+      var cam2 = $('#fita-midia'), lw = cam2 ? cam2.clientWidth : 390;
+      it.x = Math.max(24, Math.min(lw - 24, it.x));
       var top = Math.max(2, it.y - 62);
       return '<button type="button" class="pend" data-midia="' + esc(it.m.id) + '" style="left:' + it.x.toFixed(1) + 'px;top:' + top.toFixed(1) + 'px" aria-label="' + (it.m.tipo === 'video' ? 'Vídeo' : 'Áudio') + ' do Diego às ' + horaDe(it.m.em) + ': ' + esc(it.m.titulo) + '">' +
         thumbMidia(it.m, 'pend-th') + '<span class="pend-haste" style="height:' + Math.max(4, it.y - top - 50).toFixed(1) + 'px"></span></button>';
@@ -667,7 +672,7 @@
     var hoje = hojeData(estado.dados), todas = [];
     diasDaFita(estado.dados, 40).forEach(function (x) { todas = todas.concat(midiaDoDia(x.data)); });
     if (!diasDaFita(estado.dados, 40).some(function (x) { return x.data === hoje; })) todas = todas.concat(midiaDoDia(hoje));
-    (EXTRA.videos || []).forEach(function (v) { if (v && v.em && urlVideo(v) && !todas.some(function (m) { return m.id === 'vd-' + v.id; })) todas.push({ tipo: 'video', id: 'vd-' + v.id, em: v.em, titulo: v.titulo || 'Vídeo do Diego', capa: capaVideo(v), dur: v.duracao || '', v: v }); });
+    (EXTRA.videos || []).forEach(function (v) { if (temVideo(v) && !todas.some(function (m) { return m.id === 'vd-' + v.id; })) todas.push({ tipo: 'video', id: 'vd-' + v.id, em: v.em, titulo: v.titulo || 'Vídeo do Diego', capa: capaVideo(v), dur: v.duracao || '', v: v }); });
     return todas.filter(function (m) { return m.id === id; })[0];
   }
   function abrirMidia(id) {
@@ -676,12 +681,26 @@
       var f = abrirFolha('<p class="folha-eti">ÁUDIO DO DIEGO · ' + diaLongo(F.dataISO(m.em)) + ' · ' + horaDe(m.em).toUpperCase() + '</p>' + playerHTML(m.a.url, m.titulo, m.a.duracaoSeg) + '<button class="folha-leve" type="button" data-fechar>Fechar</button>', true);
       ligarPlayer(f.querySelector('.player')); return;
     }
-    var v = m.v, u = urlVideo(v), yt = plataforma(v) === 'youtube', idy = idYoutube(u);
-    var ig = !yt && String(u).match(/instagram\.com\/(reel|p|tv)\/([\w-]+)/);
-    var emb = yt && idy ? 'https://www.youtube-nocookie.com/embed/' + idy + '?playsinline=1&rel=0' : ig ? 'https://www.instagram.com/' + ig[1] + '/' + ig[2] + '/embed/' : '';
-    abrirFolha('<p class="folha-eti">VÍDEO DO DIEGO · ' + diaLongo(F.dataISO(v.em)) + ' · ' + horaDe(v.em).toUpperCase() + '</p><h3>' + esc(m.titulo) + '</h3>' +
-      (emb ? '<div class="video-quadro' + (yt && !/shorts\//.test(u) ? ' deitado' : '') + '"><iframe src="' + esc(emb) + '" title="' + esc(m.titulo) + '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>' : '') +
-      '<a class="folha-ok" href="' + esc(u) + '" target="_blank" rel="noopener">Abrir no ' + (yt ? 'YouTube' : 'Instagram') + '</a><button class="folha-leve" type="button" data-fechar>Fechar</button>', true);
+    var v = m.v, u = urlVideo(v), arq = arqVideo(v), yt = /youtu\.?be/i.test(u), idy = yt && idYoutube(u), capa = capaVideo(v);
+    var eti = '<p class="folha-eti">VÍDEO DO DIEGO · ' + diaLongo(F.dataISO(v.em)) + ' · ' + horaDe(v.em).toUpperCase() + '</p><h3>' + esc(m.titulo) + '</h3>';
+    var fora = u ? '<a class="folha-leve folha-link" href="' + esc(u) + '" target="_blank" rel="noopener">Abrir no ' + (yt ? 'YouTube' : 'Instagram') + '</a>' : '';
+    var corpo;
+    if (arq) {
+      // arquivo do próprio site: toca aqui dentro, sem cortar (proporção do vídeo)
+      corpo = '<div class="video-quadro proprio"><video src="' + esc(arq) + '"' + (capa ? ' poster="' + esc(capa) + '"' : '') + ' controls playsinline preload="metadata"></video></div>' + fora;
+    } else if (idy) {
+      corpo = '<div class="video-quadro' + (/shorts\//.test(u) ? '' : ' deitado') + '"><iframe src="https://www.youtube-nocookie.com/embed/' + idy + '?playsinline=1&rel=0" title="' + esc(m.titulo) + '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>' + fora;
+    } else {
+      // só o link do Instagram: o Instagram não deixa tocar dentro de outro app, então capa + botão
+      corpo = '<a class="video-capa" href="' + esc(u) + '" target="_blank" rel="noopener"' + (capa ? ' style="background-image:url(&quot;' + esc(capa) + '&quot;)"' : '') + '><i aria-hidden="true"></i><span>Assistir no Instagram</span></a>';
+    }
+    var f = abrirFolha(eti + corpo + '<button class="folha-leve" type="button" data-fechar>Fechar</button>', true);
+    var vd = f.querySelector('video');
+    if (vd) {
+      var parar = function () { try { vd.pause(); } catch (e) {} };
+      f.addEventListener('click', function (e) { if (e.target === f || e.target.closest('[data-fechar]')) parar(); });
+      vd.play().catch(function () {});
+    }
   }
   function segFita() {
     return '<div class="fita-seg" role="group" aria-label="Período do gráfico">' + [['dia', 'Dia'], ['semana', 'Semana'], ['mes', 'Mês']].map(function (o) {
@@ -709,7 +728,7 @@
       var dx = x.d === d ? d : x.d;
       var t0 = s.length ? new Date(s[0].em).getTime() : 0, t1 = s.length ? new Date(s[s.length - 1].em).getTime() : 0;
       (fatosDoDia(dx) || []).forEach(function (f) { var t = new Date(f.em).getTime(); if (t >= t0 && t <= t1) fatos.push([Xd(i, f.em), Y(valorEm(s, f.em))]); });
-      midiaDoDia(x.data).forEach(function (m) { pend.push({ m: m, x: Xd(i, m.em), y: Y(valorEm(s, m.em)) }); });
+      midiaDoDia(x.data).forEach(function (m) { if (!s.length) return; var t = Math.max(t0, Math.min(t1, new Date(m.em).getTime())), iso = new Date(t).toISOString(); pend.push({ m: m, x: Xd(i, iso), y: Y(valorEm(s, iso)) }); });
     });
     if (!pts.length) { svg.innerHTML = ''; return; }
     var linha = pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
@@ -774,7 +793,7 @@
   }
   function renderMesa(d) {
     var p = $('#p-mesa'); if (!p) return;
-    var vids = (EXTRA.videos || []).filter(function (v) { return v && v.em && urlVideo(v); }).sort(function (a, b) { return new Date(b.em) - new Date(a.em); });
+    var vids = (EXTRA.videos || []).filter(function (v) { return temVideo(v); }).sort(function (a, b) { return new Date(b.em) - new Date(a.em); });
     var filtro = estado.mesaFiltro, dias = diasDaFita(d, 40).slice().reverse();
     if (!dias.some(function (x) { return x.data === hojeData(d); })) dias.unshift({ data: hojeData(d), d: d });
     var html = '<div class="mesa-top"><h1 class="sec">Mesa</h1><span>' + (dias.length > 1 ? 'DESDE ' + diaLongo(dias[dias.length - 1].data) : 'HOJE') + '</span></div>' +
@@ -785,7 +804,7 @@
       html += '<div class="mesa-vitrine">' + vids.slice(0, filtro === 'videos' ? 30 : 3).map(function (v, i) {
         var m = { tipo: 'video', id: 'vd-' + v.id, em: v.em, titulo: v.titulo || 'Vídeo do Diego', capa: capaVideo(v), dur: v.duracao || '', v: v };
         return '<button type="button" class="vit" data-midia="' + esc(m.id) + '">' + thumbMidia(m, 'vit-th') + (i === 0 && F.dataISO(v.em) === hojeData(d) ? '<span class="vit-novo">HOJE</span>' : '') +
-          '<b>' + esc(m.titulo) + '</b><small>' + (plataforma(v) === 'youtube' ? 'YOUTUBE' : 'REELS') + (m.dur ? ' · ' + esc(m.dur) : '') + '</small></button>';
+          '<b>' + esc(m.titulo) + '</b><small>' + (plataforma(v) === 'youtube' ? 'YOUTUBE' : plataforma(v) === 'app' ? 'VÍDEO' : 'REELS') + (m.dur ? ' · ' + esc(m.dur) : '') + '</small></button>';
       }).join('') + '</div>';
     }
     if (filtro !== 'videos') {

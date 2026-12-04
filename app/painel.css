@@ -917,3 +917,13 @@ body.em-web #p-agora .resumo{margin-top:14px}
 
 /* 04/12: a taxa grande não volta nem com o $pot arrastado; a cotação fica na plaquinha da antena */
 body.em-web.spot-solto .ag-preco{display:none}
+
+/* 04/12: vídeo enviado pelo gerencial toca aqui dentro; Instagram só como opção */
+.video-quadro.proprio{aspect-ratio:auto;max-height:64vh;display:flex;justify-content:center;background:#000}
+.video-quadro.proprio video{position:static;display:block;width:100%;max-height:64vh;object-fit:contain;background:#000}
+a.folha-link{display:block;text-align:center;text-decoration:none}
+.video-capa{position:relative;display:block;width:100%;max-width:300px;margin:10px auto 12px;aspect-ratio:9/16;max-height:56vh;border-radius:14px;background:linear-gradient(160deg,#1f2a44,#0d0f12) center/cover no-repeat;text-decoration:none;color:#fff;overflow:hidden}
+.video-capa:after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.75),rgba(0,0,0,0) 55%)}
+.video-capa i{position:absolute;left:50%;top:45%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.7);z-index:1}
+.video-capa i:after{content:"";position:absolute;left:25px;top:19px;border-left:20px solid #fff;border-top:13px solid transparent;border-bottom:13px solid transparent}
+.video-capa span{position:absolute;left:0;right:0;bottom:16px;text-align:center;font-weight:600;font-size:14px;z-index:1}

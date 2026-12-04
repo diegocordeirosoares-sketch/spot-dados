@@ -161,7 +161,10 @@ button.link{background:none;border:0;color:var(--blue);padding:0;min-height:0;fo
 
   <div class="sec"><h2>Vídeos</h2><span class="lab" id="video-status"></span></div>
   <div class="card" id="card-video">
-    <label for="video-link">Link do vídeo (Instagram ou YouTube)</label>
+    <label for="video-arquivo">Arquivo do vídeo (toca dentro do app)</label>
+    <input id="video-arquivo" type="file" accept="video/*">
+    <p class="lab" id="video-arq-info">Escolha o vídeo do rolo da câmera. Até 95 MB; vídeos de até 1 minuto em 1080p costumam passar.</p>
+    <label for="video-link">Link no Instagram ou YouTube (opcional, vira o botão "Abrir no Instagram")</label>
     <input id="video-link" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://www.instagram.com/reel/...">
     <label for="video-titulo">Título curto</label>
     <input id="video-titulo" maxlength="80" placeholder="Ex.: Payroll fraco: o que muda no seu câmbio">
@@ -171,7 +174,7 @@ button.link{background:none;border:0;color:var(--blue);padding:0;min-height:0;fo
       <div><label for="video-hora">Hora</label><input id="video-hora" type="time" step="60" disabled></div>
       <div><label for="video-dur">Duração</label><input id="video-dur" maxlength="6" placeholder="0:58"></div>
     </div>
-    <label for="video-capa">Capa (opcional; no YouTube vem sozinha)</label>
+    <label for="video-capa">Capa (opcional; sem capa, o gerencial tira uma imagem do próprio vídeo)</label>
     <input id="video-capa" type="file" accept="image/*">
     <div class="acoes"><button class="azul" id="publicar-video">Publicar no $pot</button></div>
     <div id="videos-lista"></div>
@@ -484,10 +487,10 @@ $('#arquivo').onchange = e => { const f = e.target.files[0]; if (!f) return; if 
 function limparAudio() { blob = null; $('#previa').hidden = true; $('#tempo').textContent = '0:00'; $('#rec-dica').textContent = 'Toque no botão vermelho para gravar. Toque de novo para parar.'; }
 $('#descartar-audio').onclick = limparAudio;
 function b64DeBlob(b) { return new Promise((ok, falha) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = falha; r.readAsDataURL(b); }); }
-async function esperarNoSite(url) {
+async function esperarNoSite(url, status) {
   for (let i = 0; i < 40; i++) {
     try { const r = await fetch(url + '?v=' + Date.now(), { method: 'HEAD', cache: 'no-store' }); if (r.ok) return true; } catch (e) {}
-    $('#audio-status').textContent = 'Subindo o áudio… ' + (i * 5) + ' s';
+    (status || $('#audio-status')).textContent = (status ? 'Subindo o vídeo… ' : 'Subindo o áudio… ') + (i * 5) + ' s';
     await new Promise(r => setTimeout(r, 5000));
   }
   return false;
@@ -534,23 +537,65 @@ async function mudarVideos(fn, mensagem) {
   throw new Error('Não consegui gravar agora. Tente de novo em alguns segundos.');
 }
 $('#video-quando').onchange = () => { const h = $('#video-quando').value === 'hora'; $('#video-hora').disabled = !h; if (h && !$('#video-hora').value) { const p = partes(); $('#video-hora').value = p.hour + ':' + p.minute; } };
+// arquivo de vídeo: duração e uma imagem do próprio vídeo para a capa
+let videoArq = null, videoMeta = { dur: null, capa: null };
+function mmssVideo(s) { s = Math.round(s || 0); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function lerVideo(arq) {
+  return new Promise(ok => {
+    const v = document.createElement('video'), url = URL.createObjectURL(arq);
+    let feito = false; const fim = r => { if (feito) return; feito = true; URL.revokeObjectURL(url); ok(r); };
+    v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url;
+    v.onloadedmetadata = () => { try { v.currentTime = Math.min(1, (v.duration || 2) / 3); } catch (e) { fim({ dur: v.duration, capa: null }); } };
+    v.onseeked = () => {
+      try {
+        const w = v.videoWidth, h = v.videoHeight, k = Math.min(1, 720 / Math.max(w, h));
+        const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+        c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+        c.toBlob(b => fim({ dur: v.duration, capa: b }), 'image/jpeg', 0.82);
+      } catch (e) { fim({ dur: v.duration, capa: null }); }
+    };
+    v.onerror = () => fim({ dur: null, capa: null });
+    setTimeout(() => fim({ dur: v.duration || null, capa: null }), 8000);
+  });
+}
+$('#video-arquivo').onchange = async () => {
+  videoArq = $('#video-arquivo').files[0] || null; videoMeta = { dur: null, capa: null };
+  if (!videoArq) { $('#video-arq-info').textContent = 'Escolha o vídeo do rolo da câmera.'; return; }
+  const mb = videoArq.size / 1048576;
+  if (mb > 95) { $('#video-arq-info').textContent = 'Este vídeo tem ' + mb.toFixed(0) + ' MB e passa do limite de 95 MB. Exporte em 1080p ou corte um pouco.'; videoArq = null; return; }
+  $('#video-arq-info').textContent = 'Lendo o vídeo…';
+  videoMeta = await lerVideo(videoArq);
+  if (videoMeta.dur && !$('#video-dur').value) $('#video-dur').value = mmssVideo(videoMeta.dur);
+  $('#video-arq-info').textContent = mb.toFixed(1).replace('.', ',') + ' MB' + (videoMeta.dur ? ' · ' + mmssVideo(videoMeta.dur) : '') + (videoMeta.capa ? ' · capa tirada do vídeo' : '');
+};
 $('#publicar-video').onclick = async () => {
   const url = $('#video-link').value.trim(), titulo = $('#video-titulo').value.trim();
-  if (!linkValido(url)) { aviso('Cole o link do Reels ou do YouTube (começa com https://).', true); $('#video-link').focus(); return; }
+  if (!videoArq && !linkValido(url)) { aviso('Escolha o arquivo do vídeo ou cole o link do Reels ou do YouTube.', true); return; }
+  if (url && !linkValido(url)) { aviso('O link precisa ser do Instagram ou do YouTube (começa com https://).', true); $('#video-link').focus(); return; }
   if (!titulo) { aviso('Escreva um título curto.', true); $('#video-titulo').focus(); return; }
   const b = $('#publicar-video'); trava($('#card-video'), true); b.textContent = 'Publicando…';
   try {
     const id = carimbo();
     let em = agoraISO();
     if ($('#video-quando').value === 'hora' && /^\d{2}:\d{2}$/.test($('#video-hora').value)) em = hojeISO() + 'T' + $('#video-hora').value + ':00-03:00';
-    let capa = null;
-    const arq = $('#video-capa').files[0];
-    if (arq) { const ext = (arq.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg'); capa = 'videos/capas/' + id + '.' + ext; await gravar(capa, await b64DeBlob(arq), 'Capa do vídeo ' + id); }
-    await mudarVideos(l => { l.push({ id, url, titulo, em, duracao: $('#video-dur').value.trim() || null, capa }); }, 'Vídeo: ' + titulo);
-    ['#video-link', '#video-titulo', '#video-dur', '#video-capa'].forEach(k => { $(k).value = ''; });
+    let capa = null, arquivo = null;
+    const arqCapa = $('#video-capa').files[0];
+    if (arqCapa) { const ext = (arqCapa.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg'); capa = 'videos/capas/' + id + '.' + ext; await gravar(capa, await b64DeBlob(arqCapa), 'Capa do vídeo ' + id); }
+    else if (videoArq && videoMeta.capa) { capa = 'videos/capas/' + id + '.jpg'; await gravar(capa, await b64DeBlob(videoMeta.capa), 'Capa do vídeo ' + id); }
+    if (videoArq) {
+      const ext = (/\.(mp4|mov|m4v|webm)$/i.exec(videoArq.name) || [, videoArq.type === 'video/quicktime' ? 'mov' : 'mp4'])[1].toLowerCase();
+      arquivo = 'videos/' + id + '.' + ext;
+      $('#video-status').textContent = 'Enviando o vídeo…';
+      await gravar(arquivo, await b64DeBlob(videoArq), 'Vídeo ' + id);
+      const pronto = await esperarNoSite(PAGES + arquivo, $('#video-status'));
+      if (!pronto) throw new Error('o GitHub demorou para liberar o vídeo. Tente publicar de novo em alguns minutos.');
+    }
+    await mudarVideos(l => { l.push({ id, arquivo, url: url || null, titulo, em, duracao: $('#video-dur').value.trim() || null, capa }); }, 'Vídeo: ' + titulo);
+    ['#video-link', '#video-titulo', '#video-dur', '#video-capa', '#video-arquivo'].forEach(k => { $(k).value = ''; });
+    videoArq = null; videoMeta = { dur: null, capa: null }; $('#video-arq-info').textContent = 'Escolha o vídeo do rolo da câmera.';
     $('#video-status').textContent = 'Último vídeo às ' + hora(em);
     aviso('Vídeo no ar. Aparece no app em alguns minutos.');
-  } catch (er) { aviso('Não publicou: ' + er.message, true); }
+  } catch (er) { $('#video-status').textContent = ''; aviso('Não publicou: ' + er.message, true); }
   trava($('#card-video'), false); b.textContent = 'Publicar no $pot';
 };
 $('#videos-lista').addEventListener('click', async e => {
