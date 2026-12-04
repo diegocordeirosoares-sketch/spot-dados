@@ -871,7 +871,7 @@
     if (aba === 'agora') desenharGrafico();
     if (ancora) { var el = document.getElementById(ancora); if (el) el.scrollIntoView({ block: 'start' }); }
     try { sessionStorage.setItem('spot-aba', aba); } catch (e) {}
-    if (EM_WEB) moverIndicador();
+    if (EM_WEB) { moverIndicador(); reposicionar(60); }
   }
   ABAS.forEach(function (a, i) {
     var t = $('#t-' + a);
@@ -1226,7 +1226,9 @@
   function desenharMeuDolar(f) {
     var p = perfil(), cot = cotAgora(), L2 = { paga: 'Pago em dólar', recebe: 'Recebo em dólar', acompanha: 'Só acompanho' };
     var h = '<div class="md-cab"><h3>Meu dólar</h3><button type="button" class="md-lado" data-meu-lado>' + (p ? L2[p.lado] + (p.valor && p.lado !== 'acompanha' ? ' · ' + esc(usdCurto(p.valor)) : '') : 'Escolher meu lado') + '</button></div>' +
-      '<div class="md-abas" role="tablist"><button type="button" role="tab" data-md-aba="venc" aria-selected="' + (meuDolar.aba === 'venc') + '">Vencimentos</button><button type="button" role="tab" data-md-aba="ops" aria-selected="' + (meuDolar.aba === 'ops') + '">Operações fechadas</button></div>';
+      '<p class="folha-sub md-sub">Suas contas em dólar com data. O $pot mostra quanto valem hoje em reais.</p>';
+    // 04/12 (Diego): sem "Operações fechadas", porque o app não executa operação
+    meuDolar.aba = 'venc';
     if (meuDolar.aba === 'venc') {
       var vs = vencs();
       h += vs.length ? '<ul class="md-lista">' + vs.map(function (v) {
@@ -1407,30 +1409,94 @@
       var t = nv.querySelector('.ac-t'); if (t) t.innerHTML = (n > 1 ? n + ' textos novos do Diego' : 'Texto novo do Diego') + (ult ? '<small>' + esc(ult.titulo) + '</small>' : '');
     }
   }
+  // 04/12 (Diego): o $pot fica em todas as abas, para o cliente estar sempre de olho na taxa.
+  // Na Agora, enquanto o topo está à vista, ele fica ao lado da cotação. Fora disso ele flutua num canto da tela
+  // e procura o lugar mais vazio; se não houver lugar livre, fica quase transparente até ser tocado.
+  var TAM_FLUTUA = 78;
+  function slotVisivel() {
+    var slot = $('#spot-slot'), rol = $('#rolagem');
+    if (!slot || estado.aba !== 'agora' || !slot.offsetParent) return false;
+    var r = slot.getBoundingClientRect(), rr = rol.getBoundingClientRect();
+    return r.top >= rr.top - 30 && r.top + 60 < rr.bottom;
+  }
+  // quanto um retângulo da tela cobre de informação (texto, número, imagem, gráfico): fração da área coberta
+  function cobertura(x, y, w, h) {
+    var pane = document.querySelector('.pane:not([hidden])'); if (!pane) return 0;
+    var area = 0, x2 = x + w, y2 = y + h;
+    var lista = pane.querySelectorAll('img, svg, canvas, input, button, a, b, i, small, strong, span, p, h1, h2, h3, li, dd, dt, td, div');
+    for (var k = 0; k < lista.length; k++) {
+      var el = lista[k];
+      if (el.closest('.sw') || (el.tagName !== 'svg' && el.closest('svg'))) continue;
+      var folha = /^(IMG|svg|CANVAS|INPUT)$/.test(el.tagName) || Array.prototype.some.call(el.childNodes, function (c) { return c.nodeType === 3 && c.textContent.trim(); });
+      if (!folha) continue;
+      var r = el.getBoundingClientRect(); if (!r.width || !r.height) continue;
+      // texto: conta só a parte ocupada pelas letras (aproximação pela largura do texto em uma linha)
+      var ix = Math.max(0, Math.min(x2, r.right) - Math.max(x, r.left)), iy = Math.max(0, Math.min(y2, r.bottom) - Math.max(y, r.top));
+      area += ix * iy;
+    }
+    return Math.min(1, area / (w * h));
+  }
+  function lugaresLivres(w, h) {
+    var cab = ($('.popup-header') || { getBoundingClientRect: function () { return { bottom: 70 }; } }).getBoundingClientRect().bottom;
+    var doca = ($('.doca') || $('.spot-dock') || { getBoundingClientRect: function () { return { top: innerHeight }; } }).getBoundingClientRect().top;
+    var W = innerWidth, m = 8, baixo = doca - h - m, alto = cab + m + 18;
+    return [
+      { id: 'dir-baixo', x: W - w - m, y: baixo }, { id: 'esq-baixo', x: m, y: baixo },
+      { id: 'dir-meio', x: W - w - m, y: (alto + baixo) / 2 }, { id: 'esq-meio', x: m, y: (alto + baixo) / 2 },
+      { id: 'dir-alto', x: W - w - m, y: alto }, { id: 'esq-alto', x: m, y: alto }
+    ];
+  }
+  function escolherLugar() {
+    var w = TAM_FLUTUA + 8, h = TAM_FLUTUA + 26, melhor = null;
+    lugaresLivres(w, h).forEach(function (l) {
+      var c = cobertura(l.x + 6, l.y + 18, w - 12, h - 22) - (l.id === web.lugar ? 0.04 : 0); // fica onde está se a diferença for pequena
+      if (!melhor || c < melhor.c) melhor = { l: l, c: c };
+    });
+    return melhor;
+  }
+  var timerLugar = null;
   function colocarSpot() {
     if (!spot) return;
     var volta = spot.el.querySelector('[data-chave="volta"]'); if (volta) volta.hidden = !web.pos;
     // com o $pot solto pela tela, a cotação volta a aparecer em número no topo
     document.body.classList.toggle('spot-solto', !!web.pos);
-    if (web.pos) {
+    var flutua = !web.pos && EM_WEB && !temChrome && !slotVisivel();
+    spot.el.classList.toggle('flutua', flutua);
+    if (web.pos || flutua) {
       if (spot.el.parentNode !== document.body) document.body.appendChild(spot.el);
       spot.el.classList.add('solto');
-      var w = spot.el.offsetWidth || 88, h = spot.el.querySelector('.sw-botao').offsetHeight || 82;
-      spot.el.style.left = Math.max(6, Math.min(innerWidth - w - 6, web.pos.x * innerWidth)) + 'px';
-      spot.el.style.top = Math.max(6, Math.min(innerHeight - h - 6, web.pos.y * innerHeight)) + 'px';
-      var topo = Math.max(6, Math.min(innerHeight - h - 6, web.pos.y * innerHeight)), doca = ($('.doca') || { getBoundingClientRect: function () { return { top: innerHeight }; } }).getBoundingClientRect().top;
+      var w = spot.el.offsetWidth || 88, h = spot.el.querySelector('.sw-botao').offsetHeight || 82, esq, topo;
+      if (flutua) {
+        var b = escolherLugar(); web.lugar = b.l.id; esq = b.l.x; topo = b.l.y;
+        spot.el.classList.toggle('cobrindo', b.c > 0.05 && !spot.aberto());
+      } else {
+        spot.el.classList.remove('cobrindo');
+        esq = Math.max(6, Math.min(innerWidth - w - 6, web.pos.x * innerWidth));
+        topo = Math.max(6, Math.min(innerHeight - h - 6, web.pos.y * innerHeight));
+      }
+      spot.el.style.left = esq + 'px'; spot.el.style.top = topo + 'px';
+      var doca = ($('.doca') || $('.spot-dock') || { getBoundingClientRect: function () { return { top: innerHeight }; } }).getBoundingClientRect().top;
       var abaixo = doca - (topo + h) - 12, acima = topo - 12; // o balão abre para o lado que tem espaço
       spot.el.classList.toggle('balao-cima', abaixo < 280 && acima > abaixo);
       // na horizontal, o balão fica inteiro na tela e a ponta aponta para o $pot
-      var esq = Math.max(6, Math.min(innerWidth - w - 6, web.pos.x * innerWidth)), bw = Math.min(286, innerWidth - 32);
+      var bw = Math.min(286, innerWidth - 32);
       var bl = Math.max(16, Math.min(innerWidth - 16 - bw, esq + w / 2 - bw / 2)), bal = spot.el.querySelector('.sw-balao');
       spot.el.classList.remove('balao-esq');
       if (bal) { bal.style.left = (bl - esq) + 'px'; bal.style.right = 'auto'; bal.style.setProperty('--seta', Math.max(14, Math.min(bw - 28, esq + w / 2 - bl - 7)) + 'px'); }
     } else {
-      spot.el.classList.remove('solto', 'balao-cima', 'balao-esq'); spot.el.style.left = spot.el.style.top = '';
+      spot.el.classList.remove('solto', 'balao-cima', 'balao-esq', 'cobrindo'); spot.el.style.left = spot.el.style.top = '';
       var bal0 = spot.el.querySelector('.sw-balao'); if (bal0) { bal0.style.left = bal0.style.right = ''; bal0.style.removeProperty('--seta'); }
       var slot = $('#spot-slot'); if (slot && spot.el.parentNode !== slot) slot.appendChild(spot.el);
     }
+  }
+  // depois de rolar ou trocar de aba, o $pot confere se precisa mudar de lugar
+  function reposicionar(espera) { clearTimeout(timerLugar); timerLugar = setTimeout(function () { if (spot && !spot.aberto()) colocarSpot(); }, espera == null ? 180 : espera); }
+  if (EM_WEB) {
+    var rolEl = document.getElementById('rolagem');
+    if (rolEl) rolEl.addEventListener('scroll', function () { reposicionar(220); }, { passive: true });
+    addEventListener('resize', function () { reposicionar(100); });
+    // tocar no $pot quase transparente traz ele de volta
+    document.addEventListener('pointerdown', function (e) { if (spot && e.target.closest('.sw.cobrindo')) spot.el.classList.remove('cobrindo'); }, true);
   }
   function ligarArrasto() {
     var b = spot.el.querySelector('.sw-botao'), x0, y0, l0, t0, ativo = false, moveu = false, pronto = false, segura = null;
@@ -1546,7 +1612,7 @@
     ];
     // fora da extensão (versão do celular) não há $pot nos sites para mostrar ou esconder
     if (EM_WEB) acoes = acoesWeb();
-    spot = SpotWidget.montar({ alvo: $('#spot-dock'), raizCSS: document.head, canto: 'br', dock: true, tamanho: EM_WEB ? (temChrome ? 88 : 124) : 54, semFonte: EM_WEB, semFraseDeCotacao: !EM_WEB, acoes: temChrome || EM_WEB ? acoes : [],
+    spot = SpotWidget.montar({ alvo: $('#spot-dock'), raizCSS: document.head, canto: 'br', dock: true, tamanho: EM_WEB ? (temChrome ? 88 : 106) : 54, semFonte: EM_WEB, semFraseDeCotacao: !EM_WEB, acoes: temChrome || EM_WEB ? acoes : [],
       trocaFrase: EM_WEB ? fraseProximo : null,
       paraVoce: EM_WEB ? linhaVoce : null, aoVoce: EM_WEB ? function () { if (perfil()) folhaMeuDolar(); else folhaPerfil(); } : null,
       perguntas: EM_WEB ? PERGUNTAS : null,
