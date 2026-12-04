@@ -233,7 +233,11 @@
   }
   function urlSegura(u) { return /^https:\/\//i.test(String(u || '')) ? u : ''; }
   function textoPlano(t) { return String(t || '').replace(/```/g, '').replace(/[*_]/g, '').replace(/\s+/g, ' ').trim(); }
+  // No app (site), arquivos do proprio repositorio viram endereco relativo: funciona no github.io e em dominio proprio.
+  var SITE_GH = 'https://diegocordeirosoares-sketch.github.io/spot-dados/';
+  function urlDoSite(u) { return (window.SPOT_WEB && typeof u === 'string' && u.indexOf(SITE_GH) === 0) ? new URL('../' + u.slice(SITE_GH.length), location.href).href : u; }
   function playerHTML(url, titulo, dur, extra) {
+    url = urlDoSite(url);
     return '<div class="player' + (extra ? ' ' + extra : '') + '">' + ILU_MIC +
       '<button class="play" type="button" aria-label="Tocar o áudio"' + (url ? '' : ' disabled') + '>' + PLAY + '</button>' +
       '<div class="who"><b>' + esc(titulo) + '</b><small>' + I.fone + '<span data-tempo>' + (url ? (dur ? 'Áudio da Mesa · ' + mmss(dur) : 'Carregando…') : 'Ainda não gravado nesta edição') + '</span></small>' +
@@ -713,7 +717,7 @@
   }
   function varDia(c) { return c.variacaoPct != null ? c.variacaoPct : c.fechamentoAnterior ? (c.valor / c.fechamentoAnterior - 1) * 100 : null; }
   function compartilhar() {
-    var c = estado.dados && estado.dados.cotacao, url = 'https://diegocordeirosoares-sketch.github.io/spot-dados/app/';
+    var c = estado.dados && estado.dados.cotacao, url = window.SPOT_WEB ? new URL('./', location.href).href.split('?')[0] : SITE_GH + 'app/';
     var txt = c && c.valor ? 'Dólar agora: R$ ' + F.num(c.valor, 3) + (varDia(c) != null ? ' (' + F.pct(varDia(c), true) + ')' : '') + '. Acompanho pelo $pot, da Mesa de Câmbio:' : 'Acompanho o dólar pelo $pot, da Mesa de Câmbio:';
     if (navigator.share) { navigator.share({ title: '$pot · dólar hoje', text: txt, url: url }).catch(function () {}); return; }
     try { navigator.clipboard.writeText(txt + ' ' + url); } catch (e) {}

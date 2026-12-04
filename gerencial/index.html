@@ -147,7 +147,8 @@ footer{margin-top:30px;font-size:13px;color:var(--mute)}
 {
 const DONO = 'diegocordeirosoares-sketch', REPO = 'spot-dados';
 const API = 'https://api.github.com/repos/' + DONO + '/' + REPO;
-const PAGES = 'https://' + DONO + '.github.io/' + REPO + '/';
+// Endereco do site a partir de onde o gerencial esta aberto (github.io ou dominio proprio).
+const PAGES = new URL('../', location.href).href.split('?')[0];
 const TIPOS = { expectativa: 'Expectativa do dia', vies: 'Viés para a abertura', agenda: 'Agenda', 'expectativa-dado': 'Expectativa de dado', dado: 'Resultado de dado', leilao: 'Banco Central', fechamento: 'Fechamento', audio: 'Áudio', outro: 'Texto' };
 const $ = s => document.querySelector(s);
 let chave = '';
