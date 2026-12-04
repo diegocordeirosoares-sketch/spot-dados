@@ -976,3 +976,9 @@ a.folha-link{display:block;text-align:center;text-decoration:none}
 .nw{white-space:nowrap;font-weight:600;color:#E6E8EA}
 .sw.menu-web .sw-acoes button.ac-calc{grid-column:1/-1;flex-direction:row;justify-content:flex-start;gap:11px;padding:8px 11px;border:1px solid #2F6BFF;background:rgba(47,107,255,.12);color:#fff;font:600 13px SpotInter,Inter,system-ui,sans-serif;text-align:left}
 .sw.menu-web .ac-calc .ac-i{width:32px;height:32px;background:rgba(47,107,255,.25);border:0}
+
+/* 04/12 (Diego): o $pot flutua pela área dele, devagar, além do balanço de sempre. Para quando o balão está aberto. */
+body.em-web .sw-botao > svg{animation:sw-deriva 11s ease-in-out infinite;will-change:transform}
+@keyframes sw-deriva{0%,100%{transform:translate(0,0)}20%{transform:translate(-9px,-6px)}40%{transform:translate(-4px,5px)}60%{transform:translate(8px,-4px)}80%{transform:translate(5px,6px)}}
+body.em-web .sw:has(.sw-balao:not([hidden])) .sw-botao > svg,body.em-web .sw.arrastando .sw-botao > svg,body.em-web .sw.pega .sw-botao > svg{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){body.em-web .sw-botao > svg{animation:none}}

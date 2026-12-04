@@ -141,7 +141,8 @@
         '<div><span>Máxima</span><b>' + (vMax != null ? F.num(vMax, 4) : '—') + '</b></div>' +
         '<div><span>Ontem</span><b>' + (c.fechamentoAnterior ? F.num(c.fechamentoAnterior, 4) : '—') + '</b></div>' +
       '</div></div>' +
-      '<div class="fita-lista" id="fita-lista"></div></div>' + RODAPE_TXT;
+      // 04/12 (Diego): a foto e o "Feito por" voltam para o fim da aba Agora
+      '<div class="fita-lista" id="fita-lista"></div></div>' + RODAPE;
   }
   function renderAgora(d) {
     var c = d.cotacao, v = L.variacao(c);
