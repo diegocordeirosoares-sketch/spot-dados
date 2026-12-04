@@ -1081,6 +1081,7 @@
     var b = e.target.closest('[data-eeu]');
     if (b) { e.stopPropagation(); var k = b.dataset.eeu; estado.eEu = estado.eEu === k ? null : k; if (estado.eEu) conta('toque/e-eu-com-isso'); renderMexeu(estado.dados); if (k.indexOf('ag-') === 0) renderVem(estado.dados); return; }
     if (e.target.closest('[data-meu-lado]')) { e.stopPropagation(); folhaPerfil(); }
+    if (e.target.closest('[data-calc]')) { e.stopPropagation(); fecharFolha(); setTimeout(folhaCalc, 260); }
   }, true);
 
   // ---------- Toque e explico (glossário) ----------
@@ -1127,6 +1128,53 @@
   document.addEventListener('click', function (e) { var t = e.target.closest('[data-termo]'); if (t) { e.stopPropagation(); e.preventDefault(); folhaTermo(+t.dataset.termo); } }, true);
   document.addEventListener('keydown', function (e) { if (e.key !== 'Enter') return; var t = e.target.closest && e.target.closest('[data-termo],[data-eeu],[data-meu-lado]'); if (t) t.click(); });
 
+  // ---------- Quanto fica em reais (calculadora) e pedido de cotação no WhatsApp da Mesa ----------
+  // Regras de custo do Diego (04/12): importação e exportação sem IR e sem IOF; investimentos só IOF 1,1%;
+  // outros pagamentos IOF 3,5% e IR analisado caso a caso. Sem spread: simula com o preço de mercado do momento.
+  var WA_MESA = '5527981145854';
+  var TIPOS_CALC = [
+    { id: 'importacao', t: 'Importação', paga: true, iof: 0 },
+    { id: 'exportacao', t: 'Exportação', paga: false, iof: 0 },
+    { id: 'investimento', t: 'Investimento', paga: true, iof: 1.1 },
+    { id: 'outros', t: 'Outros pagamentos', paga: true, iof: 3.5, ir: true }
+  ];
+  function linkWhats(txt) { return 'https://wa.me/' + WA_MESA + '?text=' + encodeURIComponent(txt); }
+  function folhaCalc() {
+    conta('toque/calculadora');
+    var c = estado.dados && estado.dados.cotacao, cot = c && c.valor, p = perfil() || {};
+    var calc = { tipo: p.lado === 'recebe' ? 'exportacao' : 'importacao', valor: p.valor || 10000 };
+    try { var g = JSON.parse(localStorage.getItem('spot-calc')); if (g && g.tipo) calc = g; } catch (e) {}
+    var f = abrirFolha('<h3>Quanto fica em reais</h3><p class="folha-sub">Simulação com o preço de mercado' + (c && c.observadoEm ? ' das ' + horaDe(c.observadoEm) : '') + ': <b class="nw">R$ ' + (cot ? F.num(cot, 4) : '…') + '</b>.</p>' +
+      '<div class="calc-tipos" role="radiogroup">' + TIPOS_CALC.map(function (t) { return '<button type="button" role="radio" data-tipo="' + t.id + '">' + t.t + '</button>'; }).join('') + '</div>' +
+      '<label class="campo-valor"><span>US$</span><input id="calc-valor" inputmode="decimal" value="' + F.num(calc.valor, 0) + '"></label>' +
+      '<div class="calc-res" id="calc-res"></div>' +
+      '<a class="folha-ok folha-wa" id="calc-wa" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5l1.1-3.6A7.8 7.8 0 1 1 8.4 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.4c.2 0 .3.1.4.3l.6 1.5c.1.2 0 .4-.1.5l-.4.5c-.1.1-.1.3 0 .4.6 1 1.4 1.7 2.4 2.2.2.1.3.1.4 0l.5-.6c.1-.2.3-.2.5-.1l1.5.7c.2.1.3.2.3.4 0 .5-.2 1.1-.7 1.4-.5.3-1.3.5-2.6 0-2.1-.8-3.6-2.4-4.3-4-.4-.9-.3-1.7-.1-2.2z" class="ch"/></svg>Pedir cotação à Mesa</a>' +
+      '<p class="folha-nota">Na Mesa: sem tarifa de contrato e sem despesa de banqueiro. Câmbio em até D+5 para empresa, sem limite de crédito. Simulação informativa: o preço final é o da cotação da Mesa.</p>', true);
+    function conta2() {
+      var t = TIPOS_CALC.filter(function (x) { return x.id === calc.tipo; })[0];
+      f.querySelectorAll('[data-tipo]').forEach(function (b) { var on = b.dataset.tipo === calc.tipo; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+      var v = calc.valor, base = cot ? v * cot : null, iof = base != null ? base * t.iof / 100 : null;
+      var linhas = [];
+      if (base != null) {
+        linhas.push(['US$ ' + F.num(v, 0) + ' a R$ ' + F.num(cot, 4), 'R$ ' + F.num(base, 2)]);
+        linhas.push(['IOF' + (t.iof ? ' de ' + F.num(t.iof, t.iof % 1 ? 1 : 0) + '%' : ''), t.iof ? 'R$ ' + F.num(iof, 2) : 'Não incide']);
+        linhas.push(['IR', t.ir ? 'Analisado caso a caso' : 'Não incide']);
+        linhas.push(['Tarifa e despesa de banqueiro', 'Zero na Mesa']);
+      }
+      var total = base != null ? base + (t.paga ? iof : -iof) : null;
+      $('#calc-res').innerHTML = base == null ? '<p class="folha-sub">Cotação indisponível agora.</p>' :
+        '<dl>' + linhas.map(function (l) { return '<div><dt>' + l[0] + '</dt><dd>' + l[1] + '</dd></div>'; }).join('') + '</dl>' +
+        '<div class="calc-total"><span>' + (t.paga ? 'Você paga' : 'Você recebe') + '</span><b>R$ ' + F.num(total, 2) + '</b></div>';
+      var msg = 'Olá, Diego! Vim pelo $pot e quero cotar uma operação.\n' + t.t + ': US$ ' + F.num(v, 0) + '.' + (cot ? '\nSimulei no app com o dólar a R$ ' + F.num(cot, 4) + '.' : '');
+      $('#calc-wa').href = linkWhats(msg);
+      try { localStorage.setItem('spot-calc', JSON.stringify(calc)); } catch (e) {}
+    }
+    f.querySelectorAll('[data-tipo]').forEach(function (b) { b.onclick = function () { calc.tipo = b.dataset.tipo; conta2(); }; });
+    $('#calc-valor').addEventListener('input', function () { calc.valor = lerUSD(this.value) || 0; conta2(); });
+    $('#calc-wa').addEventListener('click', function () { conta('toque/pedir-cotacao/' + calc.tipo); });
+    conta2();
+  }
+
   // ---------- falar com a Mesa (formulário; o envio depende do serviço de mensagens) ----------
   // quem está do outro lado: cartão do Diego no topo do Falar com a Mesa
   function cartaoDiego() {
@@ -1152,6 +1200,7 @@
     conta('toque/falar-com-a-mesa');
     if (!window.SPOT_FORM_CONTATO) {
       abrirFolha(cartaoDiego() + '<a class="folha-ok folha-wa" href="https://wa.me/message/DPN65ZSA67PEL1" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5l1.1-3.6A7.8 7.8 0 1 1 8.4 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.4c.2 0 .3.1.4.3l.6 1.5c.1.2 0 .4-.1.5l-.4.5c-.1.1-.1.3 0 .4.6 1 1.4 1.7 2.4 2.2.2.1.3.1.4 0l.5-.6c.1-.2.3-.2.5-.1l1.5.7c.2.1.3.2.3.4 0 .5-.2 1.1-.7 1.4-.5.3-1.3.5-2.6 0-2.1-.8-3.6-2.4-4.3-4-.4-.9-.3-1.7-.1-2.2z" class="ch"/></svg>Chamar no WhatsApp</a>' +
+        '<button class="folha-leve" type="button" data-calc>Simular quanto fica em reais</button>' +
         '<button class="folha-leve" type="button" data-compartilhar>Compartilhar o $pot</button>', true);
       return;
     }
@@ -1176,14 +1225,16 @@
     alerta: '<svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2H4.5z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>',
     partilha: '<svg viewBox="0 0 24 24"><path d="M12 3.5v11M8 7.2 12 3.5l4 3.7"/><path d="M7 10.5H5.5v9.5h13v-9.5H17"/></svg>',
     mesa: '<svg viewBox="0 0 24 24"><path d="M4.5 19.5l1.1-3.6A7.8 7.8 0 1 1 8.4 18.6z"/><path d="M9 11.5h6M9 8.5h4"/></svg>',
-    novo: '<svg viewBox="0 0 24 24"><path d="M5 4.5h14v11H9.5L5 19.5z"/><path d="M9 9h6M9 12h4"/></svg>'
+    novo: '<svg viewBox="0 0 24 24"><path d="M5 4.5h14v11H9.5L5 19.5z"/><path d="M9 9h6M9 12h4"/></svg>',
+    conta: '<svg viewBox="0 0 24 24"><rect x="5.5" y="3.5" width="13" height="17" rx="2.5"/><path d="M8.5 7.5h7M8.5 11.5h1M11.5 11.5h1M14.5 11.5h1M8.5 14.5h1M11.5 14.5h1M14.5 14.5h1M8.5 17.5h1M11.5 17.5h4"/></svg>'
   };
   // Menu do $pot: uma linha de destaque quando há texto novo do Diego, e quatro atalhos com ícone.
   function acoesWeb() {
     var a = [{ chave: 'novo', classe: 'ac-novo', icone: IC_WEB.novo, rotulo: 'Texto novo do Diego', fn: function () { spot.fechar(); irPara('mexeu'); } },
       { icone: IC_WEB.mexeu, rotulo: 'Mexeu', fn: function () { spot.fechar(); irPara('mexeu'); } },
       { icone: IC_WEB.alerta, rotulo: 'Alerta', fn: function () { spot.fechar(); folhaAlerta(); } },
-      { icone: IC_WEB.partilha, rotulo: 'Enviar', fn: function () { spot.fechar(); compartilhar(); } },
+      // 04/12: Enviar saiu do menu (já está no topo de todas as abas) e deu lugar à calculadora
+      { chave: 'calc', icone: IC_WEB.conta, rotulo: 'Conta', fn: function () { spot.fechar(); folhaCalc(); } },
       { icone: IC_WEB.mesa, rotulo: 'Falar', fn: function () { spot.fechar(); folhaContato(); } },
       // só na extensão: as opções de sempre, $pot nos sites ou só na barra
       { chave: 'mostrar', classe: 'ac-seg', rotulo: 'Mostrar na tela', fn: function () { if (web.mostrarNaTela) web.mostrarNaTela(true); } },

@@ -963,3 +963,16 @@ a.folha-link{display:block;text-align:center;text-decoration:none}
 .termo-cab h3{margin:2px 0 0}
 .termo-spot{flex:none;width:58px;height:58px;display:grid;place-items:center}.termo-spot svg{width:58px;height:58px;overflow:visible}
 .termo-txt{font-size:15.5px;line-height:1.55;color:#E3E5E7;margin:0 0 20px}
+
+.calc-tipos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.calc-tipos button{padding:10px 6px;border-radius:12px;border:1px solid #2b2f33;background:#1c2023;color:#fff;font:600 14px SpotInter,Inter,system-ui,sans-serif;cursor:pointer}
+.calc-tipos button.on{border-color:#2F6BFF;background:#15203a;box-shadow:0 0 0 3px rgba(47,107,255,.18)}
+.calc-res dl{margin:0 0 10px}
+.calc-res dl div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #24282c;font-size:13.5px}
+.calc-res dt{color:var(--text-muted)}.calc-res dd{margin:0;color:#E6E8EA;font-variant-numeric:tabular-nums;text-align:right}
+.calc-total{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:4px 0 18px}
+.calc-total span{font-size:14px;color:var(--text-muted)}
+.calc-total b{white-space:nowrap;font-size:28px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.nw{white-space:nowrap;font-weight:600;color:#E6E8EA}
+.sw.menu-web .sw-acoes button.ac-calc{grid-column:1/-1;flex-direction:row;justify-content:flex-start;gap:11px;padding:8px 11px;border:1px solid #2F6BFF;background:rgba(47,107,255,.12);color:#fff;font:600 13px SpotInter,Inter,system-ui,sans-serif;text-align:left}
+.sw.menu-web .ac-calc .ac-i{width:32px;height:32px;background:rgba(47,107,255,.25);border:0}
