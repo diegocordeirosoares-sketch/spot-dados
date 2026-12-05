@@ -95,6 +95,19 @@
     '.sr-menu.on .sr-fundo{opacity:1}',
     '.sr-fechar{position:absolute;top:calc(env(safe-area-inset-top,0px) + 20px);right:24px;z-index:3;font:400 13px "Plex Mono",ui-monospace,monospace;color:#8E8E8E;background:none;border:0;padding:6px 0;cursor:pointer;opacity:0;transition:opacity .3s}',
     '.sr-menu.on .sr-fechar{opacity:1}',
+    // 05/12 (Diego): fechar e voltar no padrão atual: botões redondos com X e seta, no alto
+    '.sr-x,.sr-volta{width:40px;height:40px;border-radius:50%;border:1px solid #2E2E2E;background:#1C1C1C;color:#C9C9C6;display:grid;place-items:center;padding:0;cursor:pointer}',
+    '.sr-x svg,.sr-volta svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}',
+    '.sr-x:active,.sr-volta:active{transform:scale(.94);background:#262626}',
+    '.sr-menu .sr-fechar{top:calc(env(safe-area-inset-top,0px) + 14px);right:20px;padding:0}',
+    '.sr-menu .sr-volta{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);left:20px;z-index:3;opacity:0;pointer-events:none;transition:opacity .3s}',
+    '.sr-menu.lendo .sr-volta{opacity:1;pointer-events:auto}',
+    '.sr-x[hidden]{display:none}',
+    '.sr-fita .sr-x{width:34px;height:34px;margin:-11px 0 -11px}',
+    '.sr-fita .sr-x svg{width:16px;height:16px}',
+    '.sr-ir{font-style:normal;font:400 22px/1 "Plex Sans",system-ui,sans-serif;color:#8E8E8E;margin-left:12px;opacity:0;transition:opacity .2s}',
+    '.sr-opc.c .sr-ir{opacity:1}',
+    '.sr-toque{font:400 12px "Plex Mono",ui-monospace,monospace;color:#6F6F6C;margin:6px 0 0;padding-left:var(--sr-esq,108px)}',
     '.sr-menu .sr-tela{padding-top:calc(env(safe-area-inset-top,0px) + 64px)}',
     '.sr-aberto h2{font:300 28px/1.15 "Plex Serif",Georgia,serif;padding-left:104px;min-height:84px;display:flex;flex-direction:column;justify-content:center;margin:0}',
     '.sr-aberto h2 small{font:400 12px "Plex Mono",ui-monospace,monospace;color:#8E8E8E;margin-top:6px}',
@@ -174,10 +187,10 @@
   }
 
   // ---------- roda ----------
-  function Roda(itens, aoMudar) {
+  function Roda(itens, aoMudar, aoTocar) {
     var wrap = el('div', 'sr-rw'), roda = el('div', 'sr-roda');
     wrap.appendChild(el('div', 'sr-mira')); wrap.appendChild(roda);
-    roda.innerHTML = itens.map(function (o) { return '<div class="sr-opc' + (o.novo ? ' novo' : '') + '" role="option">' + esc(o.t) + '</div>'; }).join('');
+    roda.innerHTML = itens.map(function (o) { return '<div class="sr-opc' + (o.novo ? ' novo' : '') + '" role="option">' + esc(o.t) + (aoTocar ? '<i class="sr-ir" aria-hidden="true">›</i>' : '') + '</div>'; }).join('');
     roda.setAttribute('role', 'listbox');
     var opcs = [].slice.call(roda.children), atual = -1;
     function centrar() {
@@ -191,7 +204,13 @@
       if (mais !== atual) { var antes = atual; atual = mais; aoMudar(atual, antes); }
     }
     roda.addEventListener('scroll', function () { requestAnimationFrame(centrar); }, { passive: true });
-    opcs.forEach(function (o, i) { o.addEventListener('click', function () { ir(i, true); }); });
+    // 05/12 (Diego): o toque na opção já escolhe. Se ela não está no meio, a roda gira até ela e abre.
+    var ocupado = false;
+    opcs.forEach(function (o, i) { o.addEventListener('click', function () {
+      if (!aoTocar) { ir(i, true); return; }
+      if (ocupado) return; ocupado = true; setTimeout(function () { ocupado = false; }, 900);
+      if (i === atual) aoTocar(i); else { ir(i, true); setTimeout(function () { aoTocar(i); }, 380); }
+    }); });
     function ir(i, suave) { roda.scrollTo({ top: opcs[i].offsetTop + 26 - roda.clientHeight / 2, behavior: suave ? 'smooth' : 'auto' }); if (!suave) centrar(); }
     return { el: wrap, centrar: centrar, ir: ir, atual: function () { return atual; }, opc: function (i) { return opcs[i]; } };
   }
@@ -213,17 +232,17 @@
     var o = el('div', NS + ' sr-ini'); o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Boas-vindas do $pot');
     var dentro = el('div', 'sr-in'); o.appendChild(dentro);
     dentro.innerHTML =
-      '<div class="sr-fita"><b>MESA DE CÂMBIO</b><span>' + (op.direto ? '<button class="sr-pular" type="button" data-sair>Fechar</button>' : 'USD/BRL · ' + esc(hoje)) + '</span></div>' + etapasHTML() +
+      '<div class="sr-fita"><b>MESA DE CÂMBIO</b><span>' + '<em data-data style="font-style:normal">' + (op.direto ? '' : 'USD/BRL · ' + esc(hoje)) + '</em><button class="sr-x" type="button" data-sair aria-label="Fechar"' + (op.direto ? '' : ' hidden') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' + '</span></div>' + etapasHTML() +
       '<section class="sr-tela" data-t="0"><div style="flex:0 0 ' + Math.round(Math.min(290, innerHeight * .34)) + 'px"></div><h1>Quanto vale<br>um dólar?</h1>' +
         '<p class="sr-sub">Depende do que você precisa fazer com ele, e de quando.</p><p class="sr-dica"><i></i>Toque no $pot</p></section>' +
       '<section class="sr-tela" data-t="1"><div class="sr-balao" style="left:24px;top:calc(env(safe-area-inset-top,0px) + 106px);width:250px">Qual é o seu lado no dólar?</div>' +
         '<div style="flex:0 0 ' + Math.round(Math.min(150, Math.max(70, innerHeight * .18))) + 'px"></div><div data-roda></div><p class="sr-leg"></p>' +
-        '<div class="sr-rodape"><button class="sr-btn" type="button" data-ok1>É esse o meu lado</button><button class="sr-leve" type="button" data-depois>Agora não</button></div></section>' +
+        '<p class="sr-toque">toque no seu lado</p></section>' +
       '<section class="sr-tela" data-t="2"><div style="flex:0 0 ' + Math.round(Math.min(150, innerHeight * .17)) + 'px"></div>' +
         '<div class="sr-escolha"><span data-sel></span><button type="button" data-trocar>Trocar</button></div><p class="sr-frase"></p><p class="sr-regra">' + REGRA + '</p>' +
         '<div class="sr-valor"><p data-rot></p><div class="sr-fichas">' + FICHAS.map(function (v) { return '<button class="sr-ficha" type="button" data-v="' + v + '">' + (v / 1000) + ' mil</button>'; }).join('') +
         '<button class="sr-ficha" type="button" data-v="0">Depois</button></div><p class="sr-conta"></p></div>' +
-        '<div class="sr-rodape"><button class="sr-btn" type="button" data-ok2>Entrar</button></div></section>' +
+        '<div class="sr-rodape" data-so-acompanha><button class="sr-btn" type="button" data-ok2>Entrar</button></div></section>' +
       '<section class="sr-tela" data-t="3"><div style="flex:0 0 ' + Math.round(innerHeight * .36) + 'px"></div><h1>Pronto.</h1><p class="sr-sub">Agora eu te mostro o dólar pelo seu lado.</p></section>';
     document.body.appendChild(o);
     var T = function (n) { return dentro.querySelector('[data-t="' + n + '"]'); };
@@ -235,11 +254,12 @@
     if (op.atual && op.atual.objetivo) LADOS.forEach(function (l, i) { if (l.id === op.atual.objetivo) inicial = i; });
     else if (op.atual && op.atual.lado) LADOS.forEach(function (l, i) { if (l.conta === op.atual.lado && !inicial) inicial = i; });
 
-    var roda = Roda(LADOS, function (i, antes) { leg.textContent = LADOS[i].s; ator.olhar(.9, (i - 4) / 8); if (antes >= 0) ator.pular(); });
+    var roda = Roda(LADOS, function (i, antes) { leg.textContent = LADOS[i].s; ator.olhar(.9, (i - 4) / 8); if (antes >= 0) ator.pular(); }, escolher);
     T(1).querySelector('[data-roda]').replaceWith(roda.el);
 
     function irRoda(primeira) {
       etapa(dentro, 1, op.direto ? 'Seu lado no dólar' : 'Falta pouco, são dois toques');
+      mostrarX();
       trocar(primeira ? null : T(0), T(1));
       ator.livre(false); ator.estilo('neutral');
       setTimeout(function () {
@@ -260,12 +280,13 @@
         setTimeout(function () { irRoda(false); }, 520);
       });
     }
-    T(1).querySelector('[data-ok1]').addEventListener('click', function () {
-      escolhido = LADOS[roda.atual()]; balao.classList.remove('on');
+    function mostrarX() { var x = dentro.querySelector('[data-sair]'), d = dentro.querySelector('[data-data]'); x.hidden = false; d.style.display = 'none'; }
+    function escolher(i) {
+      if (!T(1).classList.contains('on')) return;
+      escolhido = LADOS[i]; balao.classList.remove('on');
       if (op.aoEvento) op.aoEvento('inicio/lado/' + escolhido.id);
-      ator.entrar(this, irResultado);
-    });
-    T(1).querySelector('[data-depois]').addEventListener('click', function () { if (op.aoEvento) op.aoEvento('inicio/agora-nao'); sair(null); });
+      ator.entrar(roda.opc(i), irResultado);
+    }
     function irResultado(r) {
       etapa(dentro, 2, 'Último passo');
       trocar(T(1), T(2));
@@ -275,6 +296,7 @@
       [].forEach.call(fr.children, function (s, i) { setTimeout(function () { s.classList.add('on'); }, quieto ? 0 : 450 + i * 32); });
       var vEl = T(2).querySelector('.sr-valor');
       vEl.style.display = escolhido.conta === 'acompanha' ? 'none' : '';
+      T(2).querySelector('[data-so-acompanha]').style.display = escolhido.conta === 'acompanha' ? '' : 'none';
       T(2).querySelector('[data-rot]').textContent = escolhido.rot;
       valor = op.atual && op.atual.valor && escolhido.conta !== 'acompanha' ? op.atual.valor : null;
       T(2).querySelectorAll('.sr-ficha').forEach(function (f) { f.classList.toggle('on', valor != null && +f.dataset.v === valor); });
@@ -293,6 +315,8 @@
         valor = +f.dataset.v;
         T(2).querySelectorAll('.sr-ficha').forEach(function (x) { x.classList.toggle('on', x === f); });
         mostrarConta(); ator.pular(); ator.olhar(.3, .8);
+        // 05/12 (Diego): a ficha já é o último toque; o $pot entra nela e o app abre
+        entrar(f);
       });
     });
     T(2).querySelector('[data-trocar]').addEventListener('click', function () {
@@ -300,16 +324,20 @@
       var r = roda.el.getBoundingClientRect(); ator.pos(X0 + 58, r.top + 130 + 26 - 40, 92, 600, MOLA);
       setTimeout(function () { balao.classList.add('on'); }, 400);
     });
-    T(2).querySelector('[data-ok2]').addEventListener('click', function () {
+    T(2).querySelector('[data-ok2]').addEventListener('click', function () { entrar(this); });
+    var entrando = false;
+    function entrar(alvo) {
+      if (entrando) return; entrando = true;
       var p = { lado: escolhido.conta, objetivo: escolhido.id, valor: escolhido.conta === 'acompanha' ? 0 : (valor || 0), em: Date.now() };
       if (op.aoEvento) op.aoEvento('inicio/entrou/' + escolhido.id);
-      ator.entrar(this, function () {
+      ator.entrar(alvo, function () {
+        dentro.querySelector('[data-sair]').hidden = true;
         etapa(dentro, 3, 'Tudo certo'); trocar(T(2), T(3));
         setTimeout(function () { ator.surgir({ left: X0 + L / 2, top: innerHeight * .7, width: 0, height: 0 }, X0 + L / 2, topo(130), 150); ator.estilo('wink'); }, 200);
         setTimeout(function () { sair(p); }, 2300);
       });
-    });
-    var sx = dentro.querySelector('[data-sair]'); if (sx) sx.addEventListener('click', function () { sair(null); });
+    }
+    dentro.querySelector('[data-sair]').addEventListener('click', function () { if (op.aoEvento) op.aoEvento('inicio/agora-nao'); sair(null); });
     function sair(p) {
       // o $pot desce até o lugar dele no app, e a tela inicial some
       var dest = op.destino && op.destino();
@@ -325,11 +353,10 @@
   function menu(op) {
     css();
     var o = el('div', NS + ' sr-menu'); o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Menu do $pot');
-    o.innerHTML = '<div class="sr-fundo"></div><div class="sr-in"><button class="sr-fechar" type="button">Fechar</button>' +
+    o.innerHTML = '<div class="sr-fundo"></div><div class="sr-in"><button class="sr-fechar sr-x" type="button" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="sr-volta" type="button" data-voltar aria-label="Voltar para as opções"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>' +
       '<section class="sr-tela" data-t="r"><div class="sr-balao" style="left:24px;top:calc(env(safe-area-inset-top,0px) + 120px);width:260px">O que você quer ver?</div>' +
-        '<div style="flex:0 0 ' + Math.round(Math.min(170, Math.max(90, innerHeight * .2))) + 'px"></div><div data-roda></div><p class="sr-leg"></p>' +
-        '<div class="sr-rodape"><button class="sr-btn" type="button" data-abrir>Abrir</button></div></section>' +
-      '<section class="sr-tela sr-aberto" data-t="a"><h2></h2><div class="sr-corpo"></div><div class="sr-acoes"><button class="leve" type="button" data-voltar>Voltar para a roda</button></div></section></div>';
+        '<div style="flex:0 0 ' + Math.round(Math.min(170, Math.max(90, innerHeight * .2))) + 'px"></div><div data-roda></div><p class="sr-leg"></p><p class="sr-toque">toque para abrir</p></section>' +
+      '<section class="sr-tela sr-aberto" data-t="a"><h2></h2><div class="sr-corpo"></div></section></div>';
     document.body.appendChild(o);
     document.documentElement.classList.add('sr-aberto-menu');
     var TR = o.querySelector('[data-t="r"]'), TA = o.querySelector('[data-t="a"]'), balao = TR.querySelector('.sr-balao'), leg = TR.querySelector('.sr-leg');
@@ -337,15 +364,16 @@
     var ator = Ator({ taxa: op.taxa, sentido: op.sentido, taxaPrimeiro: true }); document.body.appendChild(ator.el);
     var X0 = esquerda(), org = op.origem;
     ator.pos(org.left + org.width / 2, org.top, org.width, 0);
-    var roda = Roda(op.opcoes, function (i, antes) { leg.textContent = op.opcoes[i].s || ''; ator.olhar(.9, (i - 3) / 7); if (antes >= 0) ator.pular(); });
+    var roda = Roda(op.opcoes, function (i, antes) { leg.textContent = op.opcoes[i].s || ''; ator.olhar(.9, (i - 3) / 7); if (antes >= 0) ator.pular(); }, abrir);
     TR.querySelector('[data-roda]').replaceWith(roda.el);
     function lugarNaRoda(ms) { var r = roda.el.getBoundingClientRect(); ator.pos(X0 + 70, r.top + 130 + 26 - 42, 96, ms, MOLA); }
     requestAnimationFrame(function () {
       o.classList.add('on'); ator.pular();
       setTimeout(function () { TR.classList.add('on'); roda.ir(0, false); leg.textContent = op.opcoes[0].s || ''; lugarNaRoda(600); setTimeout(function () { balao.classList.add('on'); }, 450); }, 150);
     });
-    TR.querySelector('[data-abrir]').addEventListener('click', function () {
-      var i = roda.atual(), item = op.opcoes[i], alvo = roda.opc(i);
+    function abrir(i) {
+      if (!TR.classList.contains('on')) return;
+      var item = op.opcoes[i], alvo = roda.opc(i);
       if (op.aoEvento) op.aoEvento('menu/' + (item.id || i));
       balao.classList.remove('on');
       ator.entrar(alvo, function (r) {
@@ -353,13 +381,13 @@
         var c = item.abrir();
         TA.querySelector('h2').innerHTML = esc(c.titulo) + (c.sub ? '<small>' + esc(c.sub) + '</small>' : '');
         TA.querySelector('.sr-corpo').innerHTML = c.html;
-        trocar(TR, TA);
+        trocar(TR, TA); o.classList.add('lendo');
         if (c.ligar) c.ligar(TA.querySelector('.sr-corpo'), function () { fechar(true); });
         var h = TA.querySelector('h2').getBoundingClientRect();
         ator.surgir({ left: r.left + 150, top: r.top, width: 0, height: 0 }, X0 + 70, h.top + h.height / 2 - 42, 92);
       });
-    });
-    TA.querySelector('[data-voltar]').addEventListener('click', function () { trocar(TA, TR); lugarNaRoda(600); setTimeout(function () { balao.classList.add('on'); }, 400); });
+    }
+    o.querySelector('[data-voltar]').addEventListener('click', function () { o.classList.remove('lendo'); trocar(TA, TR); lugarNaRoda(600); setTimeout(function () { balao.classList.add('on'); }, 400); });
     o.querySelector('.sr-fechar').addEventListener('click', function () { fechar(false); });
     o.querySelector('.sr-fundo').addEventListener('click', function () { fechar(false); });
     var fechado = false;
