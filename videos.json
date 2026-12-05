@@ -1,4 +1,21 @@
 {
   "versao": 1,
-  "videos": []
+  "videos": [
+    {
+      "id": "20261205-114001",
+      "arquivo": null,
+      "partes": [
+        "videos/20261205-114001.p1.mp4",
+        "videos/20261205-114001.p2.mp4",
+        "videos/20261205-114001.p3.mp4",
+        "videos/20261205-114001.p4.mp4",
+        "videos/20261205-114001.p5.mp4"
+      ],
+      "url": null,
+      "titulo": "É hora de comprar?",
+      "em": "2026-12-05T11:40:01-03:00",
+      "duracao": "1:40",
+      "capa": "videos/capas/20261205-114001.jpg"
+    }
+  ]
 }
