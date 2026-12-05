@@ -1,0 +1,239 @@
+// Servidor de avisos do $pot (Fase 3, 05/12/2026).
+// Guarda quem quer receber aviso com o app fechado (KV INSCRICOES) e, a cada 5 minutos:
+//  - confere o dólar e avisa quem pediu alerta de preço (dias úteis, 9h às 18h30 de Brasília);
+//  - confere os textos e o áudio do Diego (diego.json) e avisa quem pediu.
+// O aviso usa Web Push (RFC 8030/8291/8292) só com WebCrypto, sem biblioteca externa.
+
+const ORIGENS = ['https://app.mesadecambio.com.br', 'https://diegocordeirosoares-sketch.github.io'];
+const SERVICOS_PUSH = /^(fcm\.googleapis\.com|android\.googleapis\.com|web\.push\.apple\.com|[a-z0-9.-]+\.push\.apple\.com|updates\.push\.services\.mozilla\.com|[a-z0-9.-]+\.push\.services\.mozilla\.com|[a-z0-9.-]+\.notify\.windows\.com)$/;
+const URL_DOLAR = 'https://economia.awesomeapi.com.br/json/last/USD-BRL';
+const URL_HOJE = 'https://raw.githubusercontent.com/diegocordeirosoares-sketch/spot-dados/main/hoje.json';
+const URL_DIEGO = 'https://raw.githubusercontent.com/diegocordeirosoares-sketch/spot-dados/main/diego.json';
+const MAX_ALERTAS = 5;
+
+// ---------------------------------------------------------------- utilidades
+const te = new TextEncoder();
+function b64u(buf) {
+  const b = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+  let s = ''; for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function deB64u(s) {
+  s = String(s).replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '=';
+  const bin = atob(s), out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function juntar(...partes) {
+  const n = partes.reduce((t, p) => t + p.length, 0), out = new Uint8Array(n); let o = 0;
+  for (const p of partes) { out.set(p, o); o += p.length; }
+  return out;
+}
+async function sha256hex(txt) {
+  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', te.encode(txt)));
+  return Array.from(h).map((x) => x.toString(16).padStart(2, '0')).join('');
+}
+async function hkdf(salt, ikm, info, tam) {
+  const k = await crypto.subtle.importKey('raw', ikm, 'HKDF', false, ['deriveBits']);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt, info }, k, tam * 8));
+}
+function num(v, casas) { return Number(v).toFixed(casas).replace('.', ','); }
+
+// ---------------------------------------------------------------- Web Push
+async function chaveVapid(env) {
+  const pub = deB64u(env.VAPID_PUBLIC_KEY);
+  const jwk = { kty: 'EC', crv: 'P-256', d: env.VAPID_PRIVATE_KEY, x: b64u(pub.slice(1, 33)), y: b64u(pub.slice(33, 65)), ext: true };
+  return crypto.subtle.importKey('jwk', jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+}
+async function jwtVapid(env, aud) {
+  const cab = b64u(te.encode(JSON.stringify({ typ: 'JWT', alg: 'ES256' })));
+  const corpo = b64u(te.encode(JSON.stringify({ aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: env.VAPID_SUBJECT })));
+  const k = await chaveVapid(env);
+  const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, k, te.encode(cab + '.' + corpo));
+  return cab + '.' + corpo + '.' + b64u(sig);
+}
+// cifra a mensagem para o aparelho (RFC 8291, aes128gcm, um registro só)
+export async function cifrar(sub, texto) {
+  const uaPub = deB64u(sub.keys.p256dh), auth = deB64u(sub.keys.auth);
+  const local = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+  const asPub = new Uint8Array(await crypto.subtle.exportKey('raw', local.publicKey));
+  const uaKey = await crypto.subtle.importKey('raw', uaPub, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+  const segredo = new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: uaKey }, local.privateKey, 256));
+  const ikm = await hkdf(auth, segredo, juntar(te.encode('WebPush: info\0'), uaPub, asPub), 32);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const cek = await hkdf(salt, ikm, te.encode('Content-Encoding: aes128gcm\0'), 16);
+  const nonce = await hkdf(salt, ikm, te.encode('Content-Encoding: nonce\0'), 12);
+  const k = await crypto.subtle.importKey('raw', cek, 'AES-GCM', false, ['encrypt']);
+  const claro = juntar(te.encode(texto), new Uint8Array([2]));
+  const cifrado = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: nonce }, k, claro));
+  const rs = new Uint8Array([0, 0, 16, 0]); // 4096
+  return juntar(salt, rs, new Uint8Array([asPub.length]), asPub, cifrado);
+}
+// devolve o status HTTP do serviço de push (201 = entregue; 404/410 = inscrição morta)
+export async function enviar(env, sub, msg, fetcher = fetch) {
+  const u = new URL(sub.endpoint);
+  const jwt = await jwtVapid(env, u.origin);
+  const corpo = await cifrar(sub, JSON.stringify(msg));
+  const r = await fetcher(sub.endpoint, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/octet-stream', 'Content-Encoding': 'aes128gcm', TTL: String(msg.ttl || 3600), Urgency: 'high',
+      ...(msg.tag ? { Topic: String(msg.tag).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32) } : {}),
+      Authorization: 'vapid t=' + jwt + ', k=' + env.VAPID_PUBLIC_KEY
+    },
+    body: corpo
+  });
+  return r.status;
+}
+
+// ---------------------------------------------------------------- inscrições
+function validarSub(s) {
+  if (!s || typeof s.endpoint !== 'string' || !s.keys || typeof s.keys.p256dh !== 'string' || typeof s.keys.auth !== 'string') return null;
+  let u; try { u = new URL(s.endpoint); } catch (e) { return null; }
+  if (u.protocol !== 'https:' || !SERVICOS_PUSH.test(u.hostname)) return null;
+  if (s.endpoint.length > 600 || s.keys.p256dh.length > 120 || s.keys.auth.length > 40) return null;
+  return { endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth } };
+}
+function validarAlertas(a) {
+  if (!Array.isArray(a)) return [];
+  return a.slice(0, MAX_ALERTAS).map((x) => ({ v: Math.round(+x.valor * 10000) / 10000, d: x.dir === 'abaixo' ? 'abaixo' : 'acima' }))
+    .filter((x) => x.v > 1 && x.v < 50);
+}
+const chaveDe = async (endpoint) => 'i:' + (await sha256hex(endpoint)).slice(0, 40);
+async function gravar(env, chave, meta) {
+  if (JSON.stringify(meta).length > 1000) throw new Error('grande');
+  await env.INSCRICOES.put(chave, '1', { metadata: meta });
+}
+async function todas(env) {
+  const out = []; let cursor;
+  do {
+    const r = await env.INSCRICOES.list({ prefix: 'i:', cursor });
+    r.keys.forEach((k) => k.metadata && out.push({ chave: k.name, meta: k.metadata }));
+    cursor = r.list_complete ? null : r.cursor;
+  } while (cursor);
+  return out;
+}
+
+// ---------------------------------------------------------------- HTTP
+function cors(req) {
+  const o = req.headers.get('Origin') || '';
+  const ok = ORIGENS.includes(o) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o);
+  return { 'Access-Control-Allow-Origin': ok ? o : ORIGENS[0], 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400', Vary: 'Origin' };
+}
+function json(req, obj, status = 200) {
+  return new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', ...cors(req) } });
+}
+
+export async function tratar(req, env) {
+  const u = new URL(req.url);
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
+  if (req.method === 'GET' && u.pathname === '/') return json(req, { ok: true, servico: 'spot-avisos' });
+  if (req.method === 'GET' && u.pathname === '/chave') return json(req, { publica: env.VAPID_PUBLIC_KEY });
+  if (req.method !== 'POST') return json(req, { erro: 'não encontrado' }, 404);
+  if (+(req.headers.get('Content-Length') || 0) > 4000) return json(req, { erro: 'grande' }, 413);
+  let b; try { b = JSON.parse(await req.text()); } catch (e) { return json(req, { erro: 'json' }, 400); }
+
+  if (u.pathname === '/inscrever') {
+    const sub = validarSub(b.sub); if (!sub) return json(req, { erro: 'inscrição inválida' }, 400);
+    const chave = await chaveDe(sub.endpoint);
+    const meta = { s: sub, a: validarAlertas(b.alertas), t: b.textos ? 1 : 0, u: Date.now() };
+    try { await gravar(env, chave, meta); } catch (e) { return json(req, { erro: 'grande' }, 413); }
+    if (b.testar) { try { await enviar(env, sub, { titulo: '$pot', corpo: 'Pronto. Vou te avisar por aqui, mesmo com o app fechado.', url: env.APP_URL, tag: 'teste', ttl: 600 }); } catch (e) {} }
+    return json(req, { ok: true, alertas: meta.a.map((x) => ({ valor: x.v, dir: x.d })), textos: !!meta.t });
+  }
+  if (u.pathname === '/estado') {
+    if (typeof b.endpoint !== 'string') return json(req, { erro: 'endpoint' }, 400);
+    const r = await env.INSCRICOES.getWithMetadata(await chaveDe(b.endpoint));
+    if (!r || !r.metadata) return json(req, { inscrito: false });
+    return json(req, { inscrito: true, alertas: (r.metadata.a || []).map((x) => ({ valor: x.v, dir: x.d })), textos: !!r.metadata.t });
+  }
+  if (u.pathname === '/cancelar') {
+    if (typeof b.endpoint !== 'string') return json(req, { erro: 'endpoint' }, 400);
+    await env.INSCRICOES.delete(await chaveDe(b.endpoint));
+    return json(req, { ok: true });
+  }
+  return json(req, { erro: 'não encontrado' }, 404);
+}
+
+// ---------------------------------------------------------------- rotina de 5 em 5 minutos
+function horaBR(d) { const b = new Date(d.getTime() - 3 * 3600e3); return { dia: b.getUTCDay(), min: b.getUTCHours() * 60 + b.getUTCMinutes() }; }
+
+async function pegarJSON(url, fetcher) {
+  const r = await fetcher(url, { headers: { 'User-Agent': 'spot-avisos', Accept: 'application/json' }, cf: { cacheTtl: 60 } });
+  if (!r.ok) throw new Error(url + ' ' + r.status);
+  return r.json();
+}
+
+// dólar agora (AwesomeAPI), descartado se fugir mais de 3% da última cotação da Mesa (mesma regra do app)
+async function dolarAgora(fetcher) {
+  const q = (await pegarJSON(URL_DOLAR, fetcher)).USDBRL; const v = +q.bid;
+  if (!(v > 1)) return null;
+  try { const h = await pegarJSON(URL_HOJE, fetcher); const ref = h.cotacao && (h.cotacao.valor || h.cotacao.fechamentoAnterior); if (ref && Math.abs(v / ref - 1) > 0.03) return null; } catch (e) {}
+  return v;
+}
+
+async function entregar(env, lista, msg, fetcher, log) {
+  let ok = 0;
+  await Promise.all(lista.map(async (i) => {
+    try {
+      const st = await enviar(env, i.meta.s, msg, fetcher);
+      if (st === 404 || st === 410) { i.morta = true; await env.INSCRICOES.delete(i.chave); } else if (st < 300) ok++;
+      else log.push('push ' + st);
+    } catch (e) { log.push('erro ' + e.message); }
+  }));
+  return ok;
+}
+
+export async function rotina(env, agora = new Date(), fetcher = fetch) {
+  const log = [], h = horaBR(agora);
+  let subs = null; const carregar = async () => subs || (subs = await todas(env));
+
+  // 1) textos e áudio novos do Diego (o dia todo)
+  try {
+    const dg = await pegarJSON(URL_DIEGO, fetcher);
+    const itens = (dg.textos || []).map((t) => ({ id: 't:' + t.id, titulo: t.titulo, em: t.publicadoEm || t.criadoEm }));
+    if (dg.audio && dg.audio.id) itens.push({ id: 'a:' + dg.audio.id, titulo: dg.audio.titulo || 'Áudio do Diego', em: dg.audio.em, audio: true });
+    const est = (await env.INSCRICOES.get('estado:diego', 'json')) || null;
+    const vistos = new Set(est ? est.ids : []);
+    const novos = itens.filter((x) => !vistos.has(x.id) && (!x.em || agora - new Date(x.em) < 6 * 3600e3));
+    if (est && novos.length) {
+      const quer = (await carregar()).filter((i) => i.meta.t);
+      const msg = novos.length === 1
+        ? { titulo: novos[0].audio ? 'Áudio novo do Diego' : 'Texto novo do Diego', corpo: novos[0].titulo, url: env.APP_URL + '?aba=mexeu', tag: 'diego' }
+        : { titulo: novos.length + ' textos novos do Diego', corpo: novos.map((x) => x.titulo).join(' · ').slice(0, 180), url: env.APP_URL + '?aba=mexeu', tag: 'diego' };
+      log.push('diego: ' + novos.length + ' novo(s), avisados ' + (await entregar(env, quer, msg, fetcher, log)) + '/' + quer.length);
+    }
+    const ids = itens.map((x) => x.id);
+    if (!est || ids.some((id) => !vistos.has(id))) await env.INSCRICOES.put('estado:diego', JSON.stringify({ ids: Array.from(new Set([...(est ? est.ids : []), ...ids])).slice(-200) }));
+  } catch (e) { log.push('diego: ' + e.message); }
+
+  // 2) alertas de preço (dias úteis, 9h às 18h30 de Brasília)
+  if (h.dia >= 1 && h.dia <= 5 && h.min >= 9 * 60 && h.min <= 18 * 60 + 30) {
+    try {
+      const comAlerta = (await carregar()).filter((i) => i.meta.a && i.meta.a.length);
+      if (comAlerta.length) {
+        const v = await dolarAgora(fetcher);
+        if (v) {
+          let n = 0;
+          for (const i of comAlerta) {
+            const batidos = i.meta.a.filter((x) => (x.d === 'acima' ? v >= x.v : v <= x.v));
+            if (!batidos.length) continue;
+            const x = batidos[0];
+            const msg = { titulo: 'Dólar a R$ ' + num(v, 3), corpo: 'Chegou ' + (x.d === 'acima' ? 'acima' : 'abaixo') + ' do seu alerta de R$ ' + num(x.v, 3) + '. Toque para ver o dia.', url: env.APP_URL, tag: 'alerta', ttl: 1800 };
+            const st = await entregar(env, [i], msg, fetcher, log);
+            const resto = i.meta.a.filter((y) => !batidos.includes(y));
+            if (!i.morta) { try { await gravar(env, i.chave, { ...i.meta, a: resto, u: Date.now() }); } catch (e) {} }
+            n += st;
+          }
+          log.push('preço ' + v + ': ' + n + ' aviso(s)');
+        }
+      }
+    } catch (e) { log.push('preço: ' + e.message); }
+  }
+  return log;
+}
+
+export default {
+  fetch: (req, env) => tratar(req, env).catch((e) => json(req, { erro: 'falha' }, 500)),
+  scheduled: (ev, env, ctx) => { ctx.waitUntil(rotina(env, new Date(ev.scheduledTime)).then((l) => l.length && console.log(l.join(' | ')))); }
+};

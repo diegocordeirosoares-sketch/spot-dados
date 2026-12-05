@@ -1,0 +1,22 @@
+# Publica o servidor de avisos do $pot (pasta worker/) na Cloudflare quando o código muda.
+name: Publicar servidor de avisos
+on:
+  push:
+    branches: [main]
+    paths: ['worker/**', '.github/workflows/worker.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: worker
+          command: deploy
+      - name: Conferir se respondeu
+        run: sleep 5 && curl -fsS https://spot-avisos.mesadecambio.workers.dev/
