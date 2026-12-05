@@ -1,98 +1,18 @@
 {
   "versao": 1,
-  "data": "2026-12-04",
-  "atualizadoEm": "2026-12-04T17:54:15-03:00",
+  "data": "2026-12-05",
+  "atualizadoEm": "2026-12-05T01:33:32-03:00",
   "audio": null,
   "textos": [
     {
-      "id": "20261204-062910-expectativa-cc01",
-      "tipo": "expectativa",
-      "titulo": "Expectativa do dólar · 04/12",
-      "texto": "*EXPECTATIVA DO DÓLAR HOJE - 04/12*\n\n*Termômetros desta manhã*\n• *Brasil exterior (EWZ):* leve queda ▼\n• *Emergentes (EEM):* +1,0% ontem ▲\n• *Dólar global (DXY):* 105,20 (+0,2%) ▲\n• *Juros EUA 10 anos:* 5,08%\n• *Dólar futuro:* R$ 5,699 de ontem\n\n_Ontem: dólar R$ 5,679 | PTAX R$ 5,6065_\n\n*Da noite para cá*\n• *Brasília:* Planalto negou recuo de Lula; pacote fiscal sai hoje.\n• *EUA:* Nasdaq futuro cai 2% antes do payroll.\n\n*Hoje:* 12h confiança Michigan | 15h balança comercial\n\n*DESTAQUE DO DIA*\n*10h30 → payroll dos EUA*\nProjeção: 90 mil vagas. Anterior: 165 mil.",
-      "resumo": "Ontem o dólar fechou a R$ 5,679. Destaque de hoje: payroll dos EUA às 10h30, projeção de 90 mil vagas.",
-      "criadoEm": "2026-12-04T06:29:10-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-04T07:00:10-03:00"
-    },
-    {
-      "id": "20261204-062913-vies-f066",
-      "tipo": "vies",
-      "titulo": "Viés para a abertura · 04/12",
-      "texto": "*Viés para a abertura - 04/12*\n\n*leve alta* ▲. O rumo do dia depende do *payroll dos EUA às 10h30* e do *anúncio do pacote fiscal em Brasília*.",
-      "resumo": "Leve alta. O dia depende do payroll às 10h30 e do pacote fiscal.",
-      "criadoEm": "2026-12-04T06:29:13-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-04T07:00:18-03:00"
-    },
-    {
-      "id": "20261204-062916-agenda-25a3",
-      "tipo": "agenda",
-      "titulo": "Agenda do câmbio · 04/12",
-      "texto": "*AGENDA DO CÂMBIO DA SEXTA-FEIRA - 04/12*\n\n• *10:00* - Lula na Cúpula do Mercosul (Uruguai)\n• *10:30* - Payroll dos EUA, novembro (projeção 90 mil; anterior 165 mil)\n• *10:30* - Taxa de desemprego dos EUA (projeção 4,1%; anterior 4,1%)\n• *12:00* - Confiança do consumidor Michigan (projeção 53,0; anterior 51,5)\n• *15:00* - Balança comercial de novembro\n• *Ao longo do dia* - Governo anuncia o pacote fiscal",
-      "resumo": "10h30 payroll dos EUA; 12h Michigan; 15h balança comercial; pacote fiscal ao longo do dia.",
-      "criadoEm": "2026-12-04T06:29:16-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-04T07:00:29-03:00"
-    },
-    {
-      "id": "20261204-084606-vies-5e1c",
-      "tipo": "vies",
-      "titulo": "Viés para a abertura - 04/12 (atualizado 8h45)",
-      "texto": "*Viés para a abertura - 04/12 (atualizado 8h45)*\n\n*sem direção definida*. O rumo do dia depende do *payroll dos EUA às 10h30* e do *anúncio do pacote fiscal em Brasília*.",
-      "resumo": "Viés passou de leve alta para sem direção definida; payroll às 10h30 e pacote fiscal definem o dia.",
-      "criadoEm": "2026-12-04T08:46:06-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-04T09:14:25-03:00"
-    },
-    {
-      "id": "20261204-102041-expectativa-dado-3a88",
-      "tipo": "expectativa-dado",
-      "titulo": "Payroll dos EUA · novembro (expectativa)",
-      "texto": "*Expectativa para 10h30 quando sai o Payroll, desemprego EUA*\n\n*O que o mercado espera*\n• Payroll: *90 mil vagas* (anterior: 165 mil)\n• Desemprego: *4,1%* (anterior: 4,1%)\n\n*Cenários para o dólar*\n• Dados *acima* do esperado → reforça a alta de juros nos EUA na quarta (09/12) → *dólar tende a subir*\n• Dados *abaixo* do esperado → alívio nos juros americanos → *dólar tende a cair*\n\nDólar opera em *leve alta* ▲ antes do dado\n\nQuando sair o resultado volto aqui para informar como ficou",
-      "resumo": "Payroll sai às 10h30: projeção de 90 mil vagas, contra 165 mil no mês anterior.",
-      "criadoEm": "2026-12-04T10:20:41-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-04T10:22:03-03:00"
-    },
-    {
-      "id": "20261204-103747-dado-ef46",
+      "id": "20261205-013330-diego",
       "tipo": "dado",
-      "titulo": "Payroll dos EUA · novembro",
-      "texto": "*10h36 · Resultado · PAYROLL EUA (NOV)*\n\n• Payroll: *-6 mil vagas* (esperado: +90 mil) ▼ fraco\n• Desemprego: *4,0%* (esperado: 4,1%) ▲ forte\n• Salário por hora: *+0,2%* (esperado: +0,3%) ▼ fraco\n• Outubro revisado: de 165 mil para *144 mil vagas*\n\n*Leitura:* os EUA fecharam vagas em novembro, quando o mercado esperava criação. Isso tende a reduzir a aposta em alta de juros americana na quarta (09/12).\n\n• *Dólar:* virou para *leve queda*, de +0,34% antes do dado para *-0,07% às 10h35 ▼*\n\nAinda hoje: anúncio do pacote fiscal em Brasília, sem horário definido.",
-      "resumo": "EUA fecharam 6 mil vagas em novembro, contra projeção de criação de 90 mil; dólar virou para leve queda.",
-      "criadoEm": "2026-12-04T10:37:47-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-04T12:28:19-03:00"
-    },
-    {
-      "id": "20261204-144032-outro-af98",
-      "tipo": "outro",
-      "titulo": "Pacote fiscal adiado para a semana que vem",
-      "texto": "*PACOTE FISCAL FICA PARA A SEMANA QUE VEM - 04/12*\n\n• *O que mudou:* o anúncio previsto para hoje foi adiado; deve sair na *segunda-feira (07/12)*\n• *Motivo:* a equipe econômica ainda está fechando as medidas\n• *Tamanho estimado:* de R$ 50 bilhões a R$ 80 bilhões\n• *Dólar:* perto da estabilidade, *-0,11% às 14h20* ▼\n\n*Leitura:* o mercado segue sem ver o texto. A dúvida fiscal continua aberta e pode voltar a pesar no câmbio na segunda.",
-      "resumo": "Anúncio do pacote fiscal previsto para hoje foi adiado e deve sair na segunda-feira (07/12).",
-      "criadoEm": "2026-12-04T14:40:32-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-04T15:06:45-03:00"
-    },
-    {
-      "id": "20261204-150645-dado-fb14",
-      "tipo": "dado",
-      "titulo": "Balança comercial · novembro",
-      "texto": "*15h06 · Resultado · BALANÇA COMERCIAL (NOV)*\n\n• Saldo: *superávit de US$ 7,66 bilhões* (esperado: US$ 8,7 bilhões) ▼ abaixo\n• Outubro: US$ 9,32 bilhões\n\n*Leitura:* o saldo veio menor que o esperado e que o do mês anterior, mas segue positivo. Não costuma mexer no câmbio no dia.\n\n• *Dólar:* perto da estabilidade ao longo da tarde\n\nO foco segue no pacote fiscal, adiado para a segunda-feira (07/12).",
-      "resumo": "Superávit de US$ 7,66 bilhões em novembro, abaixo dos US$ 8,7 bilhões esperados.",
-      "criadoEm": "2026-12-04T15:06:45-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-04T15:13:21-03:00"
-    },
-    {
-      "id": "20261204-175057-fechamento-70b3",
-      "tipo": "fechamento",
-      "titulo": "Fechamento · 04/12",
-      "texto": "*FECHAMENTO DO CÂMBIO - 04/12*\n\n• *Dólar:* R$ 5,708 (+0,51%) ▲\n• *PTAX dólar:* R$ 5,6934\n• *PTAX euro:* R$ 6,1728\n• *Ibovespa:* perto de 170,4 mil (leve queda) ▼\n\n*O filme do dia*\n• *Manhã:* dólar chegou a cair após o payroll fraco nos EUA (-6 mil vagas).\n• *12h48:* pacote fiscal adiado para a semana que vem.\n• *Fim do dia:* dólar fechou perto da máxima, apesar do dado americano.\n\n*Em uma frase:* a espera pelo pacote fiscal levou o dólar à quinta alta seguida; na semana, +3,50%.\n\n*Semana que vem:* pacote fiscal na segunda; Fed e Copom na quarta (09/12).\n\n_Mesa de Câmbio_\n_Informação para decisões financeiras._",
-      "resumo": "Dólar fechou a R$ 5,708 (+0,51%), quinta alta seguida; na semana, +3,50%.",
-      "criadoEm": "2026-12-04T17:50:57-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-04T17:54:14-03:00"
+      "titulo": "Teste",
+      "texto": "Teste",
+      "resumo": null,
+      "criadoEm": "2026-12-05T01:33:30-03:00",
+      "origem": "diego",
+      "publicadoEm": "2026-12-05T01:33:32-03:00"
     }
   ]
 }
