@@ -29,3 +29,11 @@ Monte a edição do dia num JSON no formato de `exemplo-hoje.json` e rode `publi
 
 ## 17h50, no fechamento
 `publicar_hoje.py ponto --valor <fechamento> --fonte <fonte> --hora 17:00` e `publicar_hoje.py resumo --texto "<frase do filme do dia>"`.
+
+## Foto da notícia (aba Mesa)
+
+O cartão do dia na aba Mesa usa a foto guardada no fato. Só foto da Agência Brasil, com crédito "Fotógrafo/Agência Brasil"
+(livre com crédito; parceiros e "direitos reservados" não). O script recusa outra origem e tenta guardar uma cópia em `fotos/`.
+
+`publicar_hoje.py fato --titulo "..." --foto URL --credito "Fotógrafo/Agência Brasil" --foto-link URL_DA_MATERIA`
+`publicar_hoje.py foto --id ID --url URL --credito "Fotógrafo/Agência Brasil" [--link URL_DA_MATERIA]`

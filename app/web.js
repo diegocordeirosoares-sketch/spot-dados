@@ -52,7 +52,7 @@
   }
   setInterval(atualizar, 60000);
   // Fita e Mesa: vídeos do Diego (videos.json) e os dias guardados em historico/ (desde 03/12/2026, quando começou o arquivo)
-  var extra = { videos: (ler('spot-videos') || {}).videos || [], fotos: (ler('spot-fotos') || {}).temas || [], dias: {}, diegoDias: {} };
+  var extra = { videos: (ler('spot-videos') || {}).videos || [], dias: {}, diegoDias: {} };
   function avisarPainel() { if (window.SpotFita) window.SpotFita(extra); else setTimeout(avisarPainel, 300); }
   function diasUteis(n) {
     var out = [], dt = new Date(Date.now() - 3 * 3600000);
@@ -67,10 +67,6 @@
   function carregarExtra() {
     pegar('videos.json').then(function (v) {
       if (v && Array.isArray(v.videos)) { extra.videos = v.videos; guardar('spot-videos', v); avisarPainel(); }
-    });
-    // fotos da Mesa por tema (fotos.json): fundo dos cartões do dia na aba Mesa
-    pegar('fotos.json').then(function (f) {
-      if (f && Array.isArray(f.temas)) { extra.fotos = f.temas; guardar('spot-fotos', f); avisarPainel(); }
     });
     var dias = diasUteis(22), guardados = ler('spot-dias') || {};
     Promise.all(dias.map(function (iso) {

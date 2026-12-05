@@ -619,7 +619,7 @@
   // A aba Agora ganha a cara da Fita: Dia, Semana e Mês no topo (sempre abre em Dia), vídeos e áudios do Diego
   // pendurados no ponto da linha em que foram gravados e uma lista compacta embaixo que acompanha o gráfico.
   // A aba Mesa junta o que passou pelo app nos últimos dias: vitrine de vídeos e o feed por dia, estilo boleta.
-  var EXTRA = { videos: [], fotos: [], dias: {}, diegoDias: {} };
+  var EXTRA = { videos: [], dias: {}, diegoDias: {} };
   estado.fita = 'dia'; estado.mesaFiltro = 'tudo';
   var SEMANA_CURTA = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
   function diaCurto(data) { var dt = new Date(data + 'T12:00:00-03:00'); return SEMANA_CURTA[dt.getUTCDay()] + ' ' + data.slice(8, 10); }
@@ -830,30 +830,23 @@
     var mov = function (f) { var t = new Date(f.em).getTime(); return Math.abs(valorEm(s, new Date(t + 30 * 60000).toISOString()) - valorEm(s, new Date(t - 5 * 60000).toISOString())); };
     return fs.slice().sort(function (p, q) { return mov(q) - mov(p); })[0];
   }
-  // Foto do cartão do dia: banco de fotos da Mesa por tema (fotos.json, gerencial). Nunca a foto do site da notícia.
-  var TEMAS_FOTO = [
-    ['copom', /copom|selic|galípolo|banco central|\bbc\b|juros no brasil/i],
-    ['fed', /\bfed\b|fomc|powell|federal reserve|treasur/i],
-    ['emprego-eua', /payroll|emprego|desemprego|jolts|vagas/i],
-    ['inflacao', /ipca|inflação|\bcpi\b|\bpce\b|igp/i],
-    ['balanca', /balança comercial|exporta|importa/i],
-    ['china', /china|pequim|yuan/i],
-    ['petroleo', /petróleo|opep|brent|petrobras/i],
-    ['fiscal', /fiscal|pacote|gastos|arcabouço|orçamento|haddad|tesouro|déficit|congresso|planalto|lula|alcolumbre|motta|brasília/i],
-    ['dolar', /./]
-  ];
+  // Foto do cartão do dia: vem junto com a notícia (a rotina guarda a foto da Agência Brasil, livre com crédito,
+  // no próprio fato: foto {url, credito, link}). Nunca a foto do site de onde veio a notícia.
+  function fotoSegura(ft) {
+    if (!ft || typeof ft !== 'object') return null;
+    var u = String(ft.url || '');
+    if (/^fotos\/[\w.-]+\.(jpe?g|png|webp)$/i.test(u)) u = '../' + u;
+    else if (!/^https:\/\/(imagens\.ebc\.com\.br|agenciabrasil\.ebc\.com\.br)\/[^\s"'()<>]+$/i.test(u)) return null;
+    return { url: u, credito: String(ft.credito || '').slice(0, 80) };
+  }
   function fotoDoDia(x, f) {
-    var bancos = EXTRA.fotos || []; if (!bancos.length) return null;
-    var txt = [f.titulo, f.frase].concat(fatosDoDia(x.d).map(function (o) { return o.titulo; })).join(' ');
-    for (var i = 0; i < TEMAS_FOTO.length; i++) {
-      if (!TEMAS_FOTO[i][1].test(txt)) continue;
-      var b = bancos.filter(function (t) { return t && t.tema === TEMAS_FOTO[i][0]; })[0];
-      var l = b && Array.isArray(b.fotos) ? b.fotos.filter(function (ft) { return ft && /^fotos\/[\w.-]+\.(jpe?g|png|webp)$/i.test(ft.arquivo); }) : [];
-      if (!l.length) continue;
-      var n = +x.data.replace(/-/g, '') % l.length;
-      return { url: '../' + l[n].arquivo, credito: l[n].credito || '' };
-    }
-    return null;
+    var achar = function (id) { return (x.d.linhaDoTempo || []).concat(x.d.agenda || []).filter(function (e) { return e && e.id === id; })[0]; };
+    var e = achar(f.id), ft = fotoSegura(e && (e.foto || (e.resultado && e.resultado.foto)));
+    if (ft) return ft;
+    // sem foto no fato mais forte: a do fato mais novo do dia que tiver foto
+    var com = (x.d.linhaDoTempo || []).concat(x.d.agenda || []).filter(function (y) { return fotoSegura(y.foto || (y.resultado && y.resultado.foto)); });
+    com.sort(function (p, q) { return new Date(q.em) - new Date(p.em); });
+    return com.length ? fotoSegura(com[0].foto || (com[0].resultado && com[0].resultado.foto)) : null;
   }
   function ddmm(data) { return data.slice(8, 10) + '/' + data.slice(5, 7); }
   // gráfico pequeno do card: linha fina, fechamento de ontem tracejado, ponto final com o valor, 9h e 17h embaixo
@@ -935,7 +928,6 @@
   }
   window.SpotFita = function (x) {
     if (x.videos) EXTRA.videos = x.videos;
-    if (x.fotos) EXTRA.fotos = x.fotos;
     if (x.dias) EXTRA.dias = x.dias;
     if (x.diegoDias) EXTRA.diegoDias = x.diegoDias;
     if (!estado.dados) return;

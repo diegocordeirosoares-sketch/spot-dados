@@ -74,10 +74,6 @@ button.link{background:none;border:0;color:var(--blue);padding:0;min-height:0;fo
 .erro-senha{color:var(--red)}
 .video-dupla{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px}
 .video-dupla>div{min-width:0}
-.foto-tema{margin-top:14px}.foto-tema b{font-size:14px}
-.foto-grade{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
-.foto-mini{position:relative;aspect-ratio:4/3;border-radius:8px;background:#ddd center/cover no-repeat;display:flex;align-items:flex-end;justify-content:flex-end;padding:4px}
-.foto-mini button{padding:3px 8px;font-size:12px}
 .video-dupla input,.video-dupla select{width:100%;min-width:0;max-width:100%;box-sizing:border-box;display:block}
 .video-dupla input[type=time]{-webkit-appearance:none;appearance:none;min-height:3em}
 .video-dupla input[type=time]::-webkit-date-and-time-value{text-align:left}
@@ -194,22 +190,6 @@ button.link{background:none;border:0;color:var(--blue);padding:0;min-height:0;fo
     <input id="video-capa" type="file" accept="image/*">
     <div class="acoes"><button class="azul" id="publicar-video">Publicar no $pot</button></div>
     <div id="videos-lista"></div>
-  </div>
-
-  <div class="sec"><h2>Fotos da Mesa</h2><span class="lab" id="fotos-status"></span></div>
-  <div class="card" id="card-fotos">
-    <p class="lab">Fundo dos cartões do dia na aba Mesa. O app escolhe o tema pela notícia mais forte do dia. Use fotos suas, compradas ou da Agência Brasil (com o crédito). Não use foto de site de notícia.</p>
-    <div class="video-dupla" style="grid-template-columns:1fr 1fr">
-      <div><label for="foto-tema">Tema</label><select id="foto-tema">
-        <option value="fiscal">Fiscal / Brasília</option><option value="copom">Copom / Selic / BC</option><option value="fed">Fed / juros EUA</option>
-        <option value="emprego-eua">Emprego EUA / payroll</option><option value="inflacao">Inflação</option><option value="balanca">Balança comercial</option>
-        <option value="china">China</option><option value="petroleo">Petróleo</option><option value="dolar">Dólar (qualquer dia)</option></select></div>
-      <div><label for="foto-credito">Crédito</label><input id="foto-credito" maxlength="60" placeholder="Ex.: Mesa de Câmbio"></div>
-    </div>
-    <label for="foto-arquivo">Foto (deitada fica melhor)</label>
-    <input id="foto-arquivo" type="file" accept="image/*">
-    <div class="acoes"><button class="azul" id="publicar-foto">Guardar foto</button></div>
-    <div id="fotos-lista"></div>
   </div>
 
   <div class="sec"><h2>Caixa de entrada</h2><span class="lab" id="caixa-n"></span></div>
@@ -711,11 +691,10 @@ $('#publicar-video').onclick = async () => {
   trava($('#card-video'), false); b.textContent = 'Publicar no $pot';
 };
 // reduz o print para até 720 px de largura em JPEG (print do iPhone tem 3 MB)
-function capaLeve(arq, larg) {
-  larg = larg || 720;
+function capaLeve(arq) {
   return new Promise(ok => {
     const u = URL.createObjectURL(arq), im = new Image();
-    im.onload = () => { try { const k = Math.min(1, larg / im.naturalWidth), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(b => ok(b || arq), 'image/jpeg', 0.85); } catch (e) { ok(arq); } };
+    im.onload = () => { try { const k = Math.min(1, 720 / im.naturalWidth), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(b => ok(b || arq), 'image/jpeg', 0.85); } catch (e) { ok(arq); } };
     im.onerror = () => { URL.revokeObjectURL(u); ok(arq); };
     im.src = u;
   });
@@ -741,49 +720,6 @@ $('#videos-lista').addEventListener('click', async e => {
   catch (er) { aviso('Não tirou: ' + er.message, true); }
 });
 
-// ---------- fotos da Mesa (fotos.json): banco de fotos por tema para os cartões do dia ----------
-const NOMES_TEMA = { fiscal: 'Fiscal / Brasília', copom: 'Copom / Selic / BC', fed: 'Fed / juros EUA', 'emprego-eua': 'Emprego EUA', inflacao: 'Inflação', balanca: 'Balança comercial', china: 'China', petroleo: 'Petróleo', dolar: 'Dólar' };
-let fotos = { sha: null, dados: { versao: 1, temas: [] } };
-async function carregarFotos() {
-  const f = await lerJSON('fotos.json');
-  fotos = { sha: f.sha, dados: f.dados && Array.isArray(f.dados.temas) ? f.dados : { versao: 1, temas: [] } };
-  desenharFotos();
-}
-function desenharFotos() {
-  const l = fotos.dados.temas.filter(t => t.fotos && t.fotos.length);
-  $('#fotos-lista').innerHTML = l.length ? l.map(t => '<div class="foto-tema"><b>' + esc(NOMES_TEMA[t.tema] || t.tema) + '</b><div class="foto-grade">' +
-    t.fotos.map(ft => '<span class="foto-mini" style="background-image:url(&quot;../' + esc(ft.arquivo) + '&quot;)"><button class="leve" data-tirar-foto="' + esc(t.tema + '|' + ft.arquivo) + '">Tirar</button></span>').join('') + '</div></div>').join('') : '<p class="lab">Nenhuma foto ainda. Sem foto, o cartão do dia fica claro, como hoje.</p>';
-}
-async function mudarFotos(fn, mensagem) {
-  for (let tentativa = 0; tentativa < 3; tentativa++) {
-    await carregarFotos();
-    fn(fotos.dados.temas);
-    try { const r = await gravar('fotos.json', b64DeTexto(JSON.stringify(fotos.dados, null, 2)), mensagem, fotos.sha); fotos.sha = r.content.sha; desenharFotos(); return; }
-    catch (e) { if (e.status !== 409 && e.status !== 422) throw e; }
-  }
-  throw new Error('Não consegui gravar agora. Tente de novo em alguns segundos.');
-}
-$('#publicar-foto').onclick = async () => {
-  const arq = $('#foto-arquivo').files[0], tema = $('#foto-tema').value, credito = $('#foto-credito').value.trim();
-  if (!arq) { aviso('Escolha a foto.', true); return; }
-  const b = $('#publicar-foto'); trava($('#card-fotos'), true); b.textContent = 'Guardando…';
-  try {
-    const caminho = 'fotos/' + tema + '-' + carimbo() + '.jpg';
-    await gravar(caminho, await b64DeBlob(await capaLeve(arq, 1080)), 'Foto da Mesa: ' + tema);
-    await mudarFotos(l => { let t = l.find(x => x.tema === tema); if (!t) { t = { tema, fotos: [] }; l.push(t); } t.fotos.push({ arquivo: caminho, credito: credito || null }); }, 'Fotos da Mesa: + ' + tema);
-    $('#foto-arquivo').value = '';
-    aviso('Foto guardada. Aparece nos cartões de ' + (NOMES_TEMA[tema] || tema) + ' em alguns minutos.');
-  } catch (er) { aviso('Não guardou: ' + er.message, true); }
-  trava($('#card-fotos'), false); b.textContent = 'Guardar foto';
-};
-$('#fotos-lista').addEventListener('click', async e => {
-  const bt = e.target.closest('[data-tirar-foto]'); if (!bt) return;
-  if (!confirm('Tirar esta foto do app?')) return;
-  const [tema, arq] = bt.dataset.tirarFoto.split('|');
-  try { await mudarFotos(l => { const t = l.find(x => x.tema === tema); if (t) t.fotos = t.fotos.filter(f => f.arquivo !== arq); }, 'Fotos da Mesa: - ' + tema); aviso('Foto tirada.'); }
-  catch (er) { aviso('Não tirou: ' + er.message, true); }
-});
-
 // ---------- ajustes ----------
 let config = { sha: null, dados: { autoPublicarDado: false } };
 async function carregarConfig() { const c = await lerJSON('config.json'); config = { sha: c.sha, dados: Object.assign({ autoPublicarDado: false }, c.dados || {}) }; $('#auto-dado').setAttribute('aria-pressed', String(!!config.dados.autoPublicarDado)); }
@@ -799,7 +735,7 @@ $('#recarregar').onclick = () => tudo();
 async function tudo() {
   $('#hoje').textContent = (() => { const p = partes(); return p.weekday.charAt(0).toUpperCase() + p.weekday.slice(1) + ', ' + p.day + '/' + p.month; })();
   try {
-    const [d] = await Promise.all([lerJSON('diego.json'), carregarCaixa(), carregarConfig(), carregarVideos().catch(() => {}), carregarFotos().catch(() => {})]);
+    const [d] = await Promise.all([lerJSON('diego.json'), carregarCaixa(), carregarConfig(), carregarVideos().catch(() => {})]);
     desenharNoAr(d.dados);
     if (d.dados && d.dados.data === hojeISO() && d.dados.audio) $('#audio-status').textContent = 'Áudio no ar desde ' + hora(d.dados.audio.em);
   } catch (er) {

@@ -14,15 +14,50 @@ Comandos:
       Grava o resultado de um evento da agenda. Vira um ponto no gráfico e a frase do News.
   fato --titulo "BC vende US$ 2 bilhões em leilão de linha" [--hora 10:30] [--tipo central_bank|macro|policy] [--fonte ...] [--url ...]
       Fato fora da agenda que mexeu no dólar (leilão surpresa, decisão do governo). Também vira ponto no gráfico.
+  foto --id ID --url URL --credito "Fotógrafo/Agência Brasil" [--link URL_DA_MATERIA]
+      Põe a foto da notícia no fato (ou no evento da agenda). Aparece de fundo no cartão do dia, na aba Mesa.
+      Só foto da Agência Brasil (livre com crédito "Fotógrafo/Agência Brasil"). Nunca foto de parceiro
+      (Reuters, AFP, AP, EFE, "direitos reservados") nem do site de onde veio a notícia (InfoMoney, Globo...).
+      fato e resultado também aceitam --foto URL --credito "..." [--foto-link URL].
   resumo --texto "Uma frase do dia"
       Troca a frase do dia (aparece no News quando ainda não saiu nenhum fato).
 Todas as horas são de Brasília. Se o arquivo do repositório for de outro dia, só "manha" é aceito.
 """
-import argparse, datetime, json, os, subprocess, sys
+import argparse, datetime, json, os, re, subprocess, sys, urllib.request
 
 URL = 'https://github.com/diegocordeirosoares-sketch/spot-dados'
 BR = datetime.timezone(datetime.timedelta(hours=-3))
 TIPOS_AGENDA = {'payroll', 'inflacao', 'dados-eua', 'fed', 'copom', 'ptax', 'leilao', 'outro', 'dado-br'}
+
+
+FOTO_HOST = re.compile(r'^https://(agenciabrasil\.ebc\.com\.br|imagens\.ebc\.com\.br)/[^\s"\'()<>]+$', re.I)
+PARCEIRO = re.compile(r'reuters|afp|\bap\b|associated press|\befe\b|getty|direitos reservados|bloomberg|xinhua', re.I)
+
+
+def foto_item(pasta, url, credito, link, nome):
+    """Valida a foto (só Agência Brasil, com crédito) e tenta guardar uma cópia em fotos/ do repositório."""
+    if not url:
+        return None
+    if not FOTO_HOST.match(url):
+        raise SystemExit('foto recusada: use só foto da Agência Brasil (agenciabrasil.ebc.com.br ou imagens.ebc.com.br)')
+    credito = (credito or '').strip()
+    if not credito or 'agência brasil' not in credito.lower() or PARCEIRO.search(credito):
+        raise SystemExit('foto recusada: o crédito precisa ser "Fotógrafo/Agência Brasil" (foto de parceiro ou "direitos reservados" não pode)')
+    item = {'url': url, 'credito': credito, 'link': link or None}
+    try:
+        req = urllib.request.Request(url, headers={'User-Agent': 'spot-dados'})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            tipo, dados = r.headers.get('Content-Type', ''), r.read(6_000_000)
+        ext = 'png' if 'png' in tipo else 'webp' if 'webp' in tipo else 'jpg'
+        if dados and tipo.startswith('image/') and len(dados) < 5_900_000:
+            os.makedirs(os.path.join(pasta, 'fotos'), exist_ok=True)
+            arq = 'fotos/' + nome + '.' + ext
+            with open(os.path.join(pasta, arq), 'wb') as fh:
+                fh.write(dados)
+            item['url'], item['original'] = arq, url
+    except Exception as e:  # sem rede para a EBC: fica o endereço de lá (o app também aceita)
+        print('aviso: não baixei a foto (' + str(e)[:80] + '); fica o endereço da Agência Brasil')
+    return item
 
 
 def git(pasta, *args, ok=False):
@@ -106,6 +141,9 @@ def main():
     p = sub.add_parser('ponto'); p.add_argument('--valor', type=float, required=True); p.add_argument('--fonte', default='Mesa de Câmbio'); p.add_argument('--hora'); p.add_argument('--url')
     r = sub.add_parser('resultado'); r.add_argument('--evento', required=True); r.add_argument('--frase', required=True); r.add_argument('--fonte'); r.add_argument('--hora'); r.add_argument('--json', default='{}')
     f = sub.add_parser('fato'); f.add_argument('--titulo', required=True); f.add_argument('--hora'); f.add_argument('--tipo', default='macro'); f.add_argument('--fonte', default='Mesa de Câmbio'); f.add_argument('--url'); f.add_argument('--paga'); f.add_argument('--recebe')
+    for q in (r, f):
+        q.add_argument('--foto'); q.add_argument('--credito'); q.add_argument('--foto-link')
+    fo = sub.add_parser('foto'); fo.add_argument('--id', required=True); fo.add_argument('--url', required=True); fo.add_argument('--credito', required=True); fo.add_argument('--link')
     s = sub.add_parser('resumo'); s.add_argument('--texto', required=True)
     t = sub.add_parser('termometro'); t.add_argument('--id', required=True); t.add_argument('--valor', type=float); t.add_argument('--variacao', type=float); t.add_argument('--detalhe'); t.add_argument('--hora')
     a = ap.parse_args()
@@ -150,15 +188,25 @@ def main():
                     raise SystemExit('evento não encontrado na agenda: ' + a.evento + ' (ids: ' + ', '.join(e['id'] for e in d['agenda']) + ')')
                 extra = json.loads(a.json)
                 ev['resultado'] = dict(extra, frase=a.frase, em=iso_hora(a.hora or ev['em'][11:16]), fonte=a.fonte or ev.get('fonte'))
+                ft = foto_item(pasta, a.foto, a.credito, a.foto_link, hoje + '-' + ev['id'])
+                if ft: ev['foto'] = ft
                 msg = 'Resultado: ' + ev['titulo']
             elif a.cmd == 'fato':
                 em = iso_hora(a.hora)
                 fid = 'f' + em[11:16].replace(':', '') + '-' + str(len(d['linhaDoTempo']))
                 item = {'id': fid, 'em': em, 'pais': 'BR', 'titulo': a.titulo, 'fonte': a.fonte, 'url': a.url, 'tipo': a.tipo, 'decisivo': True}
+                ft = foto_item(pasta, a.foto, a.credito, a.foto_link, hoje + '-' + fid)
+                if ft: item['foto'] = ft
                 if a.paga or a.recebe:
                     item['paraVoce'] = {k: v for k, v in (('paga', a.paga), ('recebe', a.recebe)) if v}
                 d['linhaDoTempo'].append(item)
                 msg = 'Fato: ' + a.titulo
+            elif a.cmd == 'foto':
+                alvo = next((e for e in d['linhaDoTempo'] + d['agenda'] if e.get('id') == a.id), None)
+                if not alvo:
+                    raise SystemExit('fato ou evento não encontrado: ' + a.id + ' (ids: ' + ', '.join(e['id'] for e in d['linhaDoTempo'] + d['agenda']) + ')')
+                alvo['foto'] = foto_item(pasta, a.url, a.credito, a.link, hoje + '-' + a.id)
+                msg = 'Foto: ' + alvo.get('titulo', a.id)
             elif a.cmd == 'termometro':
                 te = d.setdefault('termometros', {'itens': []})
                 it = next((x for x in te['itens'] if x['id'] == a.id), None)
