@@ -1188,8 +1188,6 @@ body.com-roda .sw .sw-balao{display:none!important}
 .mc-dia b{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .mc-dia p{margin:12px 0 0;font-size:14.5px;line-height:1.42;color:#2a2d30;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .mc-pe{margin-top:auto;display:flex;align-items:flex-end;gap:12px;border-top:1px solid #d5d7d4;padding-top:12px}
-.mc-linha{flex:1;height:38px;display:block}
-.mc-linha svg{width:100%;height:38px;display:block}
 .mc-num{text-align:right}
 .mc-num small{margin:0 0 2px;font:600 9.5px ui-monospace,Menlo,monospace;color:#55595d;opacity:1;letter-spacing:.05em}
 .mc-num em{font:700 22px ui-monospace,Menlo,monospace;font-style:normal}
@@ -1199,3 +1197,15 @@ body.com-roda .sw .sw-balao{display:none!important}
 .mc-outros{list-style:none;margin:14px 0 0;padding:12px 0 0;border-top:1px solid #d5d7d4;display:flex;flex-direction:column;gap:8px}
 .mc-outros li{font-size:13.5px;line-height:1.3;color:#2a2d30;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .mc-outros span{font:600 11px ui-monospace,Menlo,monospace;color:#6b6f73;margin-right:8px}
+.mc-linha{flex:1;min-width:0;display:block;padding-right:8px}
+.ml-area{position:relative;display:block;height:46px}
+.ml-area svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ml-linha{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.ml-fundo{fill:currentColor;opacity:.08}
+.ml-ontem{stroke:#8a8e92;stroke-width:1;stroke-dasharray:3 3}
+.ml-ponto{position:absolute;right:-4px;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:currentColor;box-shadow:0 0 0 2.5px #F1F2F0}
+.ml-tag-ontem{position:absolute;left:0;transform:translateY(-120%);font:500 9px ui-monospace,Menlo,monospace;color:#7a7e82;background:#F1F2F0;padding-right:4px}
+.ml-eixo{display:flex;justify-content:space-between;margin-top:5px;font:500 9.5px ui-monospace,Menlo,monospace;color:#7a7e82}
+.mc-pe{align-items:flex-end}
+.ml-eixo i{display:inline-block;width:12px;border-top:1px dashed #8a8e92;vertical-align:middle;margin-right:5px}
+.ml-eixo .ml-v{color:#2a2d30;font-weight:600}

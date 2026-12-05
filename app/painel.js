@@ -831,11 +831,22 @@
     return fs.slice().sort(function (p, q) { return mov(q) - mov(p); })[0];
   }
   function ddmm(data) { return data.slice(8, 10) + '/' + data.slice(5, 7); }
-  function miniLinha(s) {
+  // gráfico pequeno do card: linha fina, fechamento de ontem tracejado, ponto final com o valor, 9h e 17h embaixo
+  function miniLinha(s, ant) {
     if (s.length < 2) return '';
-    var vs = s.map(function (p) { return p.valor; }), mn = Math.min.apply(null, vs), mx = Math.max.apply(null, vs), dv = mx - mn || 1;
-    var pts = vs.map(function (v, i) { return (i / (vs.length - 1) * 200).toFixed(1) + ',' + (34 - (v - mn) / dv * 30).toFixed(1); }).join(' ');
-    return '<svg viewBox="0 0 200 38" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts + '" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>';
+    var vs = s.map(function (p) { return p.valor; }), mn = Math.min.apply(null, vs.concat(ant ? [ant] : [])), mx = Math.max.apply(null, vs.concat(ant ? [ant] : []));
+    var dv = (mx - mn) || 0.01; mn -= dv * 0.12; mx += dv * 0.12; dv = mx - mn;
+    var t0 = new Date(s[0].em).getTime(), t1 = new Date(s[s.length - 1].em).getTime(), dt = Math.max(1, t1 - t0);
+    var X = function (p) { return (new Date(p.em).getTime() - t0) / dt * 100; }, Y = function (v) { return (1 - (v - mn) / dv) * 100; };
+    var pts = s.map(function (p) { return X(p).toFixed(2) + ',' + Y(p.valor).toFixed(2); });
+    var ult = s[s.length - 1], yu = Y(ult.valor), ya = ant ? Y(ant) : null;
+    return '<span class="ml-area">' +
+      '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
+        (ant ? '<line x1="0" x2="100" y1="' + ya.toFixed(2) + '" y2="' + ya.toFixed(2) + '" class="ml-ontem" vector-effect="non-scaling-stroke"/>' : '') +
+        '<polygon points="0,100 ' + pts.join(' ') + ' 100,100" class="ml-fundo"/>' +
+        '<polyline points="' + pts.join(' ') + '" class="ml-linha" vector-effect="non-scaling-stroke"/></svg>' +
+      '<i class="ml-ponto" style="top:' + yu.toFixed(1) + '%"></i>' +
+      '</span><span class="ml-eixo"><span>' + (ant ? '<i></i>ontem ' + F.num(ant, 3) : horaDe(s[0].em)) + '</span><span>' + horaDe(ult.em) + ' · <span class="ml-v">' + F.num(ult.valor, 3) + '</span></span></span>';
   }
   function renderMesa(d) {
     var p = $('#p-mesa'); if (!p) return;
@@ -856,7 +867,7 @@
       cards.push('<button type="button" class="mc mc-dia" data-mesa-dia="' + x.data + '"><span class="mc-eti">' + diaLongo(x.data) + (x.data === hojeData(d) ? ' · HOJE' : '') + '</span><b>' + esc(f.titulo) + '</b>' +
         (f.frase ? '<p>' + esc(f.frase) + '</p>' : '') +
         (function () { var outros = fatosDoDia(x.d).filter(function (o) { return o.id !== f.id && !o.textoId; }).slice(-(f.frase ? 1 : 3)).reverse(); return outros.length ? '<ul class="mc-outros">' + outros.map(function (o) { return '<li><span>' + horaDe(o.em) + '</span>' + esc(o.titulo) + '</li>'; }).join('') + '</ul>' : ''; })() +
-        '<span class="mc-pe"><span class="mc-linha c-' + sg + '">' + miniLinha(x.d.serie || []) + '</span><span class="mc-num"><small>DÓLAR NO DIA</small><em class="c-' + sg + '">' + (fc.pct != null ? (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + F.pct(Math.abs(fc.pct)) : '') + '</em></span></span></button>');
+        '<span class="mc-pe"><span class="mc-linha c-' + sg + '">' + miniLinha(x.d.serie || [], (x.d.cotacao || {}).fechamentoAnterior) + '</span><span class="mc-num"><small>DÓLAR NO DIA</small><em class="c-' + sg + '">' + (fc.pct != null ? (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + F.pct(Math.abs(fc.pct)) : '') + '</em></span></span></button>');
     });
     if (cards.length) html += '<div class="mesa-cards">' + cards.join('') + '</div>';
     // linhas no formato do "O que mexeu", por dia
