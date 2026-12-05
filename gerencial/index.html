@@ -618,6 +618,26 @@ function comprimirVideo(arq, durSeg, mostrar) {
     });
   });
 }
+// Envia em partes de até PARTE_MB: o GitHub recusa um envio grande de uma vez (no iPhone aparece "Load failed").
+const PARTE_MB = 7;
+async function enviarVideo(blob, base, ext, progresso) {
+  const tam = PARTE_MB * 1048576, n = Math.ceil(blob.size / tam);
+  const nomes = n <= 1 ? [base + '.' + ext] : Array.from({ length: n }, (_, i) => base + '.p' + (i + 1) + '.' + ext);
+  for (let i = 0; i < nomes.length; i++) {
+    $('#video-status').textContent = n > 1 ? 'Enviando parte ' + (i + 1) + ' de ' + n + '…' : 'Enviando o vídeo…';
+    const pedaco = await b64DeBlob(blob.slice(i * tam, (i + 1) * tam));
+    for (let t = 1; ; t++) {
+      try { await gravar(nomes[i], pedaco, 'Vídeo ' + base.split('/').pop() + (n > 1 ? ' (parte ' + (i + 1) + ' de ' + n + ')' : '')); break; }
+      catch (er) {
+        if (er.status === 422 && t > 1) break; // já tinha gravado numa tentativa que pareceu falhar
+        if (t >= 3) throw new Error('a internet falhou na parte ' + (i + 1) + ' de ' + n + ' (' + er.message + '). Tente de novo com Wi-Fi.');
+        await new Promise(r => setTimeout(r, 3000 * t));
+      }
+    }
+    progresso(Math.round((i + 1) / n * 100));
+  }
+  return n <= 1 ? { arquivo: nomes[0], partes: null } : { arquivo: null, partes: nomes };
+}
 $('#video-arquivo').onchange = async () => {
   videoArq = $('#video-arquivo').files[0] || null; videoMeta = { dur: null, capa: null };
   if (!videoArq) { $('#video-arq-info').textContent = 'Escolha o vídeo do rolo da câmera.'; return; }
@@ -635,7 +655,8 @@ $('#publicar-video').onclick = async () => {
   if (url && !linkValido(url)) { aviso('O link precisa ser do Instagram ou do YouTube (começa com https://).', true); $('#video-link').focus(); return; }
   if (!titulo) { aviso('Escreva um título curto.', true); $('#video-titulo').focus(); return; }
   const b = $('#publicar-video');
-  const menor = videoArq && videoArq.size > LIMITE_MB * 1048576
+  if (videoArq && videoArq.size > 60 * 1048576 && !tipoGravacao()) { aviso('Este navegador não consegue diminuir o vídeo. Exporte em 720p (até 60 MB) e tente de novo.', true); return; }
+  const menor = videoArq && videoArq.size > LIMITE_MB * 1048576 && tipoGravacao()
     ? comprimirVideo(videoArq, videoMeta.dur, pc => { b.textContent = 'Diminuindo o vídeo… ' + pc + '%'; }) : null;
   trava($('#card-video'), true); b.textContent = menor ? 'Diminuindo o vídeo…' : 'Publicando…';
   try {
@@ -643,7 +664,7 @@ $('#publicar-video').onclick = async () => {
     if (menor) {
       $('#video-status').textContent = 'Diminuindo o vídeo…';
       enviar = await menor;
-      if (enviar.size > 38 * 1048576) throw new Error('mesmo diminuído o vídeo ficou com ' + Math.round(enviar.size / 1048576) + ' MB. Corte um pouco e tente de novo.');
+      if (enviar.size > 60 * 1048576) throw new Error('mesmo diminuído o vídeo ficou com ' + Math.round(enviar.size / 1048576) + ' MB. Corte um pouco e tente de novo.');
       b.textContent = 'Publicando…';
     }
     const id = carimbo();
@@ -653,15 +674,15 @@ $('#publicar-video').onclick = async () => {
     const arqCapa = $('#video-capa').files[0];
     if (arqCapa) { capa = 'videos/capas/' + id + '.jpg'; await gravar(capa, await b64DeBlob(await capaLeve(arqCapa)), 'Capa do vídeo ' + id); }
     else if (videoArq && videoMeta.capa) { capa = 'videos/capas/' + id + '.jpg'; await gravar(capa, await b64DeBlob(videoMeta.capa), 'Capa do vídeo ' + id); }
+    let partes = null;
     if (videoArq) {
       const ext = enviar !== videoArq ? (/webm/.test(enviar.type) ? 'webm' : 'mp4') : (/\.(mp4|mov|m4v|webm)$/i.exec(videoArq.name) || [, videoArq.type === 'video/quicktime' ? 'mov' : 'mp4'])[1].toLowerCase();
-      arquivo = 'videos/' + id + '.' + ext;
-      $('#video-status').textContent = 'Enviando o vídeo (' + (enviar.size / 1048576).toFixed(1).replace('.', ',') + ' MB)…';
-      await gravar(arquivo, await b64DeBlob(enviar), 'Vídeo ' + id);
-      const pronto = await esperarNoSite(PAGES + arquivo, $('#video-status'));
+      const r = await enviarVideo(enviar, 'videos/' + id, ext, pc => { b.textContent = 'Enviando… ' + pc + '%'; });
+      arquivo = r.arquivo; partes = r.partes;
+      const pronto = await esperarNoSite(PAGES + (arquivo || partes[partes.length - 1]), $('#video-status'));
       if (!pronto) throw new Error('o GitHub demorou para liberar o vídeo. Tente publicar de novo em alguns minutos.');
     }
-    await mudarVideos(l => { l.push({ id, arquivo, url: url || null, titulo, em, duracao: $('#video-dur').value.trim() || null, capa }); }, 'Vídeo: ' + titulo);
+    await mudarVideos(l => { l.push({ id, arquivo, ...(partes ? { partes } : {}), url: url || null, titulo, em, duracao: $('#video-dur').value.trim() || null, capa }); }, 'Vídeo: ' + titulo);
     ['#video-link', '#video-titulo', '#video-dur', '#video-capa', '#video-arquivo'].forEach(k => { $(k).value = ''; });
     videoArq = null; videoMeta = { dur: null, capa: null }; $('#video-arq-info').textContent = 'Escolha o vídeo do rolo da câmera.';
     $('#video-status').textContent = 'Último vídeo às ' + hora(em);

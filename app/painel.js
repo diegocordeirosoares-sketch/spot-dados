@@ -628,8 +628,24 @@
   function urlVideo(v) { return urlSegura(v && v.url); }
   // vídeo enviado pelo gerencial: arquivo no próprio site (toca aqui dentro); o link do Instagram/YouTube fica opcional
   function arqVideo(v) { var a = v && v.arquivo; return a && /^videos\/[\w.-]+\.(mp4|mov|m4v|webm)$/i.test(a) ? '../' + a : ''; }
-  function temVideo(v) { return !!(v && v.em && (arqVideo(v) || urlVideo(v))); }
-  function plataforma(v) { return arqVideo(v) ? 'app' : /youtu\.?be/i.test(v.url || '') ? 'youtube' : 'instagram'; }
+  // vídeo grande vem em partes (o GitHub não aceita um envio grande de uma vez); o app junta antes de tocar
+  function partesVideo(v) {
+    var l = v && Array.isArray(v.partes) ? v.partes : [];
+    return l.length && l.length < 40 && l.every(function (p) { return /^videos\/[\w.-]+\.p\d+\.(mp4|mov|m4v|webm)$/i.test(p); }) ? l.map(function (p) { return '../' + p; }) : [];
+  }
+  function temVideo(v) { return !!(v && v.em && (arqVideo(v) || partesVideo(v).length || urlVideo(v))); }
+  var BLOB_VIDEO = {};
+  function juntarPartes(v, progresso) {
+    if (BLOB_VIDEO[v.id]) return Promise.resolve(BLOB_VIDEO[v.id]);
+    var l = partesVideo(v), pedacos = [], i = 0;
+    var tipo = /\.webm$/i.test(l[0]) ? 'video/webm' : /\.mov$/i.test(l[0]) ? 'video/quicktime' : 'video/mp4';
+    function proxima() {
+      if (i >= l.length) { var u = URL.createObjectURL(new Blob(pedacos, { type: tipo })); BLOB_VIDEO[v.id] = u; return u; }
+      return fetch(l[i]).then(function (r) { if (!r.ok) throw new Error('parte ' + (i + 1)); return r.blob(); }).then(function (b) { pedacos.push(b); i++; progresso(Math.round(i / l.length * 100)); return proxima(); });
+    }
+    return proxima();
+  }
+  function plataforma(v) { return arqVideo(v) || partesVideo(v).length ? 'app' : /youtu\.?be/i.test(v.url || '') ? 'youtube' : 'instagram'; }
   function idYoutube(u) { var m = String(u || '').match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([\w-]{11})/); return m ? m[1] : null; }
   function capaVideo(v) {
     if (v.capa) return /^https:\/\//.test(v.capa) ? v.capa : '../' + String(v.capa).replace(/^\/+/, '');
@@ -689,7 +705,10 @@
     var eti = '<p class="folha-eti">vídeo do Diego · ' + diaLongo(F.dataISO(v.em)).toLowerCase() + ' · ' + horaDe(v.em) + '</p><h3>' + esc(m.titulo) + '</h3>';
     var fora = u ? '<a class="folha-leve folha-link" href="' + esc(u) + '" target="_blank" rel="noopener">Abrir no ' + (yt ? 'YouTube' : 'Instagram') + '</a>' : '';
     var corpo;
-    if (arq) {
+    var partes = !arq && partesVideo(v).length;
+    if (partes) {
+      corpo = '<div class="video-quadro proprio"><video' + (capa ? ' poster="' + esc(capa) + '"' : '') + ' controls playsinline preload="auto"></video><p class="video-carregando">Carregando o vídeo… 0%</p></div>' + fora;
+    } else if (arq) {
       // arquivo do próprio site: toca aqui dentro, sem cortar (proporção do vídeo)
       corpo = '<div class="video-quadro proprio"><video src="' + esc(arq) + '"' + (capa ? ' poster="' + esc(capa) + '"' : '') + ' controls playsinline preload="metadata"></video></div>' + fora;
     } else if (idy) {
@@ -703,7 +722,12 @@
     if (vd) {
       var parar = function () { try { vd.pause(); } catch (e) {} };
       f.addEventListener('click', function (e) { if (e.target === f || e.target.closest('[data-fechar]')) parar(); });
-      vd.play().catch(function () {});
+      if (partes) {
+        var aviso = f.querySelector('.video-carregando');
+        juntarPartes(v, function (pc) { if (aviso) aviso.textContent = 'Carregando o vídeo… ' + pc + '%'; }).then(function (u) {
+          if (aviso) aviso.remove(); vd.src = u; vd.play().catch(function () {});
+        }).catch(function () { if (aviso) aviso.textContent = 'Não consegui carregar o vídeo agora. Tente de novo.'; });
+      } else vd.play().catch(function () {});
     }
   }
   function segFita() {
