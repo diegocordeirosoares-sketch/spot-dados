@@ -357,8 +357,8 @@
   function fatoDe(id) { return estado.dados ? fatosDoDia(estado.dados).filter(function (f) { return f.id === id; })[0] : null; }
   function newsHTML(d) {
     var f = fatoSel(d);
-    if (f) return '<span class="news">News</span><b class="nh">' + horaDe(f.em) + '</b> ' + esc(f.titulo) + (f.frase ? ': ' + esc(f.frase.replace(/\.$/, '')) + '.' : '.');
-    if (d.resumo && !d._edicaoAntiga) return '<span class="news">News</span>' + esc(d.resumo);
+    if (f) return '<span class="news">news</span><b class="nh">' + horaDe(f.em) + '</b> ' + esc(f.titulo) + (f.frase ? ': ' + esc(f.frase.replace(/\.$/, '')) + '.' : '.');
+    if (d.resumo && !d._edicaoAntiga) return '<span class="news">news</span>' + esc(d.resumo);
     return '';
   }
   // valor do dólar num horário, pela linha do dia (interpolado entre dois pontos)
@@ -682,11 +682,11 @@
   function abrirMidia(id) {
     var m = midiaPorId(id); if (!m) return;
     if (m.tipo === 'audio') {
-      var f = abrirFolha('<p class="folha-eti">ÁUDIO DO DIEGO · ' + diaLongo(F.dataISO(m.em)) + ' · ' + horaDe(m.em).toUpperCase() + '</p>' + playerHTML(m.a.url, m.titulo, m.a.duracaoSeg) + '<button class="folha-leve" type="button" data-fechar>Fechar</button>', true);
+      var f = abrirFolha('<p class="folha-eti">áudio do Diego · ' + diaLongo(F.dataISO(m.em)).toLowerCase() + ' · ' + horaDe(m.em) + '</p>' + playerHTML(m.a.url, m.titulo, m.a.duracaoSeg) + '<button class="folha-leve" type="button" data-fechar>Fechar</button>', true);
       ligarPlayer(f.querySelector('.player')); return;
     }
     var v = m.v, u = urlVideo(v), arq = arqVideo(v), yt = /youtu\.?be/i.test(u), idy = yt && idYoutube(u), capa = capaVideo(v);
-    var eti = '<p class="folha-eti">VÍDEO DO DIEGO · ' + diaLongo(F.dataISO(v.em)) + ' · ' + horaDe(v.em).toUpperCase() + '</p><h3>' + esc(m.titulo) + '</h3>';
+    var eti = '<p class="folha-eti">vídeo do Diego · ' + diaLongo(F.dataISO(v.em)).toLowerCase() + ' · ' + horaDe(v.em) + '</p><h3>' + esc(m.titulo) + '</h3>';
     var fora = u ? '<a class="folha-leve folha-link" href="' + esc(u) + '" target="_blank" rel="noopener">Abrir no ' + (yt ? 'YouTube' : 'Instagram') + '</a>' : '';
     var corpo;
     if (arq) {
@@ -761,22 +761,22 @@
       var s = d.serie || [], ant = d.cotacao && d.cotacao.fechamentoAnterior, fsel = fatoSel(d);
       var itens = fatosDoDia(d).map(function (f) { return { f: f, em: f.em }; }).concat(midiaDoDia(hojeData(d)).map(function (m) { return { m: m, em: m.em }; }))
         .sort(function (a, b) { return new Date(b.em) - new Date(a.em); });
-      html = '<div class="fl-cab"><span>HOJE · ' + itens.length + (itens.length === 1 ? ' REGISTRO' : ' REGISTROS') + '</span><span>DÓLAR NA HORA</span></div>';
+      html = '<div class="fl-cab"><span>Hoje · ' + itens.length + (itens.length === 1 ? ' registro' : ' registros') + '</span><span>dólar · % sobre ontem</span></div>';
       if (!itens.length) html += '<p class="fl-vazio">Os fatos do dia entram aqui conforme acontecem.</p>';
       html += itens.map(function (it) {
         var v = s.length ? valorEm(s, it.em) : null, pct = v != null && ant ? (v / ant - 1) * 100 : null, sg = sinal(pct);
         var dir = v != null ? '<span class="fl-v c-' + sg + '">' + F.num(Math.round(v * 1000) / 1000, 3) + (pct != null ? '<small>' + (pct > 0 ? '+' : pct < 0 ? '−' : '') + F.pct(Math.abs(pct)) + '</small>' : '') + '</span>' : '<span></span>';
-        if (it.m) return '<button type="button" class="fl-lin fl-midia" data-midia="' + esc(it.m.id) + '">' + thumbMidia(it.m, 'fl-th') + '<span class="fl-t">' + esc(it.m.titulo) + '<small>' + (it.m.tipo === 'video' ? 'VÍDEO DO DIEGO · ' + horaDe(it.em).toUpperCase() : 'ÁUDIO DO DIEGO · ' + horaDe(it.em).toUpperCase()) + '</small></span>' + dir + '</button>';
-        var on = fsel && it.f.id === fsel.id, tag = it.f.textoId ? 'DO DIEGO' : it.f.agenda ? 'DADO' : 'MERCADO';
-        return '<button type="button" class="fl-lin' + (on ? ' on' : '') + '" data-fato="' + esc(it.f.id) + '" aria-pressed="' + !!on + '"><span class="fl-h">' + horaDe(it.em) + '</span><span class="fl-t">' + esc(it.f.titulo) + '<small>' + tag + (it.f.fonte ? ' · ' + esc(String(it.f.fonte).toUpperCase()) : '') + '</small></span>' + dir + '</button>';
+        if (it.m) return '<button type="button" class="fl-lin fl-midia" data-midia="' + esc(it.m.id) + '">' + thumbMidia(it.m, 'fl-th') + '<span class="fl-t">' + esc(it.m.titulo) + '<small>' + (it.m.tipo === 'video' ? 'vídeo do Diego · ' + horaDe(it.em) : 'áudio do Diego · ' + horaDe(it.em)) + '</small></span>' + dir + '</button>';
+        var on = fsel && it.f.id === fsel.id, tag = it.f.textoId ? 'do Diego' : it.f.agenda ? 'dado' : 'mercado';
+        return '<button type="button" class="fl-lin' + (on ? ' on' : '') + '" data-fato="' + esc(it.f.id) + '" aria-pressed="' + !!on + '"><span class="fl-h">' + horaDe(it.em) + '</span><span class="fl-t">' + esc(it.f.titulo) + '<small>' + tag + (it.f.fonte ? ' · ' + esc(String(it.f.fonte)) : '') + '</small></span>' + dir + '</button>';
       }).join('');
     } else {
       var dias = diasDaFita(d, estado.fita === 'mes' ? 22 : 5).slice().reverse();
-      html = '<div class="fl-cab"><span>' + (dias.length > 1 ? diaLongo(dias[dias.length - 1].data) + ' A ' + diaLongo(dias[0].data) : 'SÓ HOJE POR ENQUANTO') + '</span><span>FECHAMENTO</span></div>';
+      html = '<div class="fl-cab"><span>' + (dias.length > 1 ? diaLongo(dias[dias.length - 1].data).toLowerCase() + ' a ' + diaLongo(dias[0].data).toLowerCase() : 'só hoje por enquanto') + '</span><span>fechamento · % sobre a véspera</span></div>';
       html += dias.map(function (x) {
         var fs = fatosDoDia(x.d), dec = (x.d.linhaDoTempo || []).filter(function (e) { return e.decisivo && F.dataISO(e.em) === x.data; }).pop(), top = (dec && fs.filter(function (f) { return f.id === dec.id; })[0]) || fs.filter(function (f) { return !f.agenda; }).pop() || fs[fs.length - 1], fc = fechamentoDia(x), sg = sinal(fc.pct), md = midiaDoDia(x.data);
         return '<button type="button" class="fl-lin fl-dia" data-ir="mesa" data-ancora="mesa-' + x.data + '"><span class="fl-h">' + diaCurto(x.data) + '</span><span class="fl-t">' + esc(top ? top.titulo : 'Sem fato marcado') +
-          '<small>' + fs.length + (fs.length === 1 ? ' FATO' : ' FATOS') + (md.length ? ' · ' + md.length + (md.length === 1 ? ' VÍDEO OU ÁUDIO' : ' VÍDEOS E ÁUDIOS') : '') + '</small></span>' +
+          '<small>' + fs.length + (fs.length === 1 ? ' fato' : ' fatos') + (md.length ? ' · ' + md.length + (md.length === 1 ? ' vídeo ou áudio' : ' vídeos e áudios') : '') + '</small></span>' +
           '<span class="fl-v c-' + sg + '">' + (fc.valor != null ? F.num(fc.valor, 3) : '—') + (fc.pct != null ? '<small>' + (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + F.pct(Math.abs(fc.pct)) + '</small>' : '') + '</span></button>';
       }).join('');
       if (dias.length < 2) html += '<p class="fl-vazio">A semana vai se formando aqui: cada dia fica guardado no fim do pregão.</p>';
@@ -837,14 +837,14 @@
     var pz = chave.split(':'), tipo = pz[0], data = pz[1], id = pz.slice(2).join(':');
     if (tipo === 'tx') {
       var t = textosDoDia(data).filter(function (x) { return x.id === id; })[0]; if (!t) return;
-      abrirFolha('<p class="folha-eti">DO DIEGO · ' + diaLongo(data) + ' · ' + horaDe(t.publicadoEm || t.criadoEm).toUpperCase() + '</p><h3>' + esc(t.titulo) + '</h3><div class="rico-claro">' + textoRico(t.texto) + '</div><button class="folha-leve" type="button" data-fechar>Fechar</button>', true);
+      abrirFolha('<p class="folha-eti">do Diego · ' + diaLongo(data).toLowerCase() + ' · ' + horaDe(t.publicadoEm || t.criadoEm) + '</p><h3>' + esc(t.titulo) + '</h3><div class="rico-claro">' + textoRico(t.texto) + '</div><button class="folha-leve" type="button" data-fechar>Fechar</button>', true);
       return;
     }
     var x = diasDaFita(estado.dados, 40).filter(function (y) { return y.data === data; })[0]; if (!x) return;
     var f = fatosDoDia(x.d).filter(function (y) { return y.id === id; })[0]; if (!f) return;
     var ev = (x.d.linhaDoTempo || []).filter(function (e) { return e.id === f.id; })[0] || (x.d.agenda || []).filter(function (e) { return e.id === f.id; })[0] || {};
     var link = urlSegura(ev.url || ev.fonteUrl || (ev.resultado && ev.resultado.url));
-    abrirFolha('<p class="folha-eti">' + (f.agenda ? 'DADO' : 'MERCADO') + ' · ' + diaLongo(data) + ' · ' + horaDe(f.em).toUpperCase() + '</p><h3>' + esc(f.titulo) + '</h3>' +
+    abrirFolha('<p class="folha-eti">' + (f.agenda ? 'dado' : 'mercado') + ' · ' + diaLongo(data).toLowerCase() + ' · ' + horaDe(f.em) + '</p><h3>' + esc(f.titulo) + '</h3>' +
       (f.frase ? '<p class="folha-sub">' + esc(f.frase) + '</p>' : '') + (f.fonte ? '<p class="folha-nota">Fonte: ' + esc(f.fonte) + '</p>' : '') +
       (link ? '<a class="folha-ok" href="' + esc(link) + '" target="_blank" rel="noopener">Ver na fonte</a>' : '') + '<button class="folha-leve" type="button" data-fechar>Fechar</button>', true);
   }
@@ -1037,6 +1037,7 @@
     return { html: h };
   }
   function folhaPerfil() {
+    if (EM_WEB && window.SpotRoda) { conta('toque/meu-lado'); return telaInicial(true); }
     conta('toque/meu-lado');
     var p = perfil() || {}, c = estado.dados && estado.dados.cotacao;
     var LADOS = [
@@ -1458,6 +1459,11 @@
       if (el.closest('.sw') || (el.tagName === 'svg' && el.parentNode.closest('svg'))) return;
       var r = el.getBoundingClientRect(); if (r.width > 2 && r.height > 2 && r.bottom > rr.top && r.top < rr.bottom) cx.push([r.left, r.top, r.right, r.bottom]);
     });
+    // 05/12: o aviso de instalar e os botões também contam inteiros (o $pot não senta em cima de botão)
+    document.querySelectorAll('.instalar, .pane:not([hidden]) button.mini, .pane:not([hidden]) .eeu-bt, .pane:not([hidden]) .mesa-chips').forEach(function (el) {
+      if (el.hidden || !el.offsetParent) return;
+      var r = el.getBoundingClientRect(); if (r.width > 2 && r.height > 2 && r.bottom > rr.top && r.top < rr.bottom) cx.push([r.left, r.top, r.right, r.bottom]);
+    });
     return cx;
   }
   function cobre(cx, x, y, w, h) {
@@ -1562,7 +1568,7 @@
       if (!moveu) {
         if (segurou) { web.arrastou = true; setTimeout(function () { web.arrastou = false; }, 60); return; }
         // toque curto: abre ou fecha aqui mesmo, sem esperar o "click" (o iPhone às vezes não manda)
-        if (e && e.type === 'pointerup') { web.tocou = Date.now(); if (spot.aberto()) spot.fechar(); else spot.abrir(); }
+        if (e && e.type === 'pointerup') { web.tocou = Date.now(); if (RODA) { if (!document.querySelector('.sroda')) abrirMenuRoda(); } else if (spot.aberto()) spot.fechar(); else spot.abrir(); }
         return;
       }
       web.arrastou = true; setTimeout(function () { web.arrastou = false; }, 60);
@@ -1642,6 +1648,68 @@
     };
     passo(); timerConta = setInterval(passo, 1000);
   }
+  // ---------- 05/12 (Diego aprovou): tela inicial e menu do $pot em roda, só no app do celular ----------
+  var RODA = EM_WEB && window.SpotRoda ? window.SpotRoda : null;
+  function svgDoSpot() { return spot && spot.el.querySelector('.sw-botao svg.spot-svg'); }
+  function retSpot() { var s = svgDoSpot(); return s ? s.getBoundingClientRect() : null; }
+  function taxaDoSpot() {
+    var c = estado.dados && estado.dados.cotacao, dec = spot && spot.decisao(), v = dec && dec.variacao;
+    return { taxa: c && c.valor != null ? F.num(c.valor, c.casas || 3) : '', sentido: v == null || isNaN(v) ? 'eq' : v > 0.0049 ? 'up' : v < -0.0049 ? 'dn' : 'eq', cotacao: c && c.valor };
+  }
+  function esconderSpot(sim) { if (spot) spot.el.querySelector('.sw-botao').style.visibility = sim ? 'hidden' : ''; }
+  function telaInicial(direto) {
+    if (!RODA) return;
+    var t = taxaDoSpot();
+    if (spot) spot.fechar();
+    esconderSpot(true);
+    RODA.inicio({ direto: !!direto, atual: perfil(), taxa: t.taxa, sentido: t.sentido, cotacao: t.cotacao,
+      destino: retSpot, aoEvento: conta,
+      aoTerminar: function (p) {
+        try { localStorage.setItem('spot-inicio-visto', '1'); localStorage.setItem('spot-perfil-perguntou', '1'); } catch (e) {}
+        if (p) { salvarPerfil(p); conta('perfil/' + p.lado); }
+        esconderSpot(false); atualizarBalao();
+      } });
+  }
+  function abrirMenuRoda() {
+    var r = retSpot(); if (!r || !estado.dados) return false;
+    var d = estado.dados, t = taxaDoSpot(), p = perfil(), vs = vencs().filter(function (x) { return diasAte(x.data) >= 0; }), n = qtosNovos(), al = alertas();
+    var nomeLado = p ? ((RODA.LADOS.filter(function (l) { return l.id === p.objetivo; })[0] || RODA.LADOS.filter(function (l) { return l.conta === p.lado; })[0] || {}).t || '') : '';
+    var nFatos = fatosDoDia(d).length;
+    var opcoes = [
+      { id: 'mexeu', t: 'Por que mexeu hoje', s: nFatos ? nFatos + (nFatos === 1 ? ' fato hoje' : ' fatos hoje') : 'o dia até agora',
+        abrir: function () { return { titulo: 'Por que mexeu hoje', sub: 'até ' + horaDe(new Date(agoraRef(d)).toISOString()), html: '<p class="sr-txt">' + respostaMexeu(d) + '</p><div class="sr-acoes"><button type="button" data-ir-sr="mexeu">Ver tudo o que mexeu</button></div>',
+          ligar: function (c, fechar) { c.querySelector('[data-ir-sr]').onclick = function () { fechar(); irPara('mexeu'); }; } }; } },
+      { id: 'mim', t: 'E para mim', s: nomeLado ? 'seu lado · ' + nomeLado : 'conte o seu lado',
+        abrir: function () { return { titulo: 'E para mim', sub: nomeLado ? 'seu lado · ' + nomeLado : '', html: '<p class="sr-txt">' + respostaParaMim(d) + '</p><div class="sr-acoes"><button type="button" data-lado-sr>' + (p ? 'Trocar meu lado' : 'Contar o meu lado') + '</button><button type="button" class="leve" data-ir-sr>Ver a agenda</button></div>',
+          ligar: function (c, fechar) { c.querySelector('[data-lado-sr]').onclick = function () { fechar(); setTimeout(function () { telaInicial(true); }, 260); }; c.querySelector('[data-ir-sr]').onclick = function () { fechar(); irPara('vem'); }; } }; } },
+      { id: 'vencs', t: 'Meus vencimentos', s: vs.length ? vs.length + (vs.length === 1 ? ' anotado' : ' anotados') + ' · próximo ' + dataBR(vs[0].data) : 'nenhum anotado',
+        abrir: function () {
+          var cot = cotAgora(), h = '';
+          vs.forEach(function (v, i) {
+            var hoje = cot != null ? v.valor * cot : null;
+            h += '<div class="sr-venc"><b>' + esc(v.desc || (v.lado === 'recebe' ? 'Recebimento' : 'Pagamento')) + '</b><span class="r">' + esc(usdCurto(v.valor)) + '</span>' +
+              '<span>vence ' + dataBR(v.data) + ' · ' + quandoTxt(diasAte(v.data)).replace('vence ', '') + '</span><span class="r2">' + (hoje != null ? 'hoje ' + reais(hoje) : '') + '</span>' +
+              (i === 0 && hoje != null ? '<div class="sr-cen">' + [-3, 0, 3, 5].map(function (q) { return '<span' + (q ? '' : ' class="hj"') + '>' + (q ? (q > 0 ? '+' : '−') + Math.abs(q) + '%' : 'hoje') + '<b>' + F.num(hoje * (1 + q / 100), 0) + '</b></span>'; }).join('') + '</div>' : '') + '</div>';
+          });
+          if (!vs.length) h = '<p class="sr-txt">Você ainda não anotou nenhuma conta em dólar. Anote a data e o valor, e eu acompanho quanto ela vale em reais até lá.</p>';
+          var prox = vs[0];
+          return { titulo: 'Meus vencimentos', sub: vs.length ? vs.length + (vs.length === 1 ? ' anotado' : ' anotados') + ' · próximo ' + quandoTxt(diasAte(prox.data)).replace('vence ', '') : '', html: h +
+            '<div class="sr-acoes">' + (prox ? '<a href="' + esc(linkWhats('Olá, Diego. Quero travar a taxa de um ' + (prox.lado === 'recebe' ? 'recebimento' : 'pagamento') + ' de ' + usdCurto(prox.valor) + ' que vence em ' + dataBR(prox.data) + '.')) + '" target="_blank" rel="noopener" data-wa-sr>Travar a taxa com a Mesa</a>' : '') +
+            '<button type="button" data-anotar-sr>Anotar vencimento</button></div>',
+            ligar: function (c, fechar) { c.querySelector('[data-anotar-sr]').onclick = function () { fechar(); meuDolar.aba = 'venc'; meuDolar.form = 'venc'; folhaMeuDolar(); };
+              var wa = c.querySelector('[data-wa-sr]'); if (wa) wa.addEventListener('click', function () { conta('toque/pedir-cotacao/vencimento'); }); } };
+        } },
+      { id: 'diego', t: 'Textos do Diego', s: n ? n + (n === 1 ? ' novo' : ' novos') : 'leitura do dia', novo: !!n, acao: function () { irPara('mexeu'); } },
+      { id: 'alerta', t: 'Alerta de preço', s: al.length ? 'aviso em R$ ' + F.num(al[0].valor, 3) : 'desligado', acao: function () { folhaAlerta(); } },
+      { id: 'conta', t: 'Fazer a conta', s: 'dólar em reais', acao: function () { folhaCalc(); } },
+      { id: 'falar', t: 'Falar com a Mesa', s: 'WhatsApp', acao: function () { folhaContato(); } }
+    ];
+    if (spot) spot.fechar();
+    esconderSpot(true);
+    RODA.menu({ origem: r, taxa: t.taxa, sentido: t.sentido, opcoes: opcoes, destino: retSpot, aoEvento: conta,
+      aoFechar: function () { esconderSpot(false); } });
+    return true;
+  }
   if (!EM_JANELA && typeof SpotWidget !== 'undefined') {
     var temChrome = typeof chrome !== 'undefined' && chrome.storage && chrome.storage.sync;
     var acoes = [
@@ -1656,7 +1724,7 @@
       paraVoce: EM_WEB ? linhaVoce : null, aoVoce: EM_WEB ? function () { if (perfil()) folhaMeuDolar(); else folhaPerfil(); } : null,
       perguntas: EM_WEB ? PERGUNTAS : null,
       aoPerguntar: function (id) { conta('pergunta/' + id); },
-      aoClicar: function () { if (web.arrastou) { web.arrastou = false; return true; } return EM_WEB && Date.now() - (web.tocou || 0) < 900; } });
+      aoClicar: function () { if (web.arrastou) { web.arrastou = false; return true; } if (EM_WEB && Date.now() - (web.tocou || 0) < 900) return true; if (RODA) { abrirMenuRoda(); return true; } return false; } });
     if (EM_WEB) { ligarArrasto(); spot.el.classList.add("menu-web"); marcarSpot(); }
     // o balão nunca passa da doca de abas: se faltar espaço, ele rola por dentro
     if (EM_WEB && window.MutationObserver) (function () {
@@ -1665,7 +1733,10 @@
       new MutationObserver(function () { requestAnimationFrame(ajusta); }).observe(bal, { attributes: true, attributeFilter: ['hidden'] });
     })();
     // primeira visita: o $pot pergunta o lado do cliente uma vez só (a pergunta fica no balão até ele responder)
-    if (EM_WEB && !perfil()) { var jaPerguntou = null; try { jaPerguntou = localStorage.getItem('spot-perfil-perguntou'); } catch (e) {}
+    // 05/12: primeira abertura do app mostra a tela inicial (no lugar da pergunta no balão)
+    if (RODA && !perfil()) { var viuInicio = null; try { viuInicio = localStorage.getItem('spot-inicio-visto'); } catch (e) {}
+      if (!viuInicio) { var esperaDados = 0; (function quandoTiverDados() { if (!estado.dados && esperaDados++ < 15) return setTimeout(quandoTiverDados, 100); telaInicial(false); })(); } }
+    else if (EM_WEB && !perfil()) { var jaPerguntou = null; try { jaPerguntou = localStorage.getItem('spot-perfil-perguntou'); } catch (e) {}
       if (!jaPerguntou) setTimeout(function () { if (perfil() || spot.aberto() || $('#folha:not([hidden])')) return; try { localStorage.setItem('spot-perfil-perguntou', '1'); } catch (e) {} spot.abrir(12); }, 3500); }
     var naTela = true, cfgTela = { acompanhar: 'todos', acompanharAntes: 'todos' };
     function botao(ch) { return spot.el.querySelector('.sw-acoes [data-chave="' + ch + '"]') || document.createElement('button'); }
@@ -1694,7 +1765,7 @@
     }
     lerTela();
     if (temChrome) chrome.storage.onChanged.addListener(function (m) { if (m.acompanhar) lerTela(); });
-    $('#dock-txt').addEventListener('click', function (e) { e.stopPropagation(); if (spot.aberto()) spot.fechar(); else spot.abrir(); });
+    $('#dock-txt').addEventListener('click', function (e) { e.stopPropagation(); if (RODA) { abrirMenuRoda(); return; } if (spot.aberto()) spot.fechar(); else spot.abrir(); });
     document.addEventListener('click', function (e) { if (!e.target.closest('.spot-dock, .spot-slot')) spot.fechar(); });
   }
   function rodape(dec) {

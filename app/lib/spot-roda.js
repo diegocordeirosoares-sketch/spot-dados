@@ -1,0 +1,380 @@
+// Tela inicial e menu do $pot em roda (05/12/2026, aprovados pelo Diego).
+// Só no app do celular. O desenho do $pot vem do SpotDesenho (não redesenhar aqui).
+// - SpotRoda.inicio(op): primeira abertura. "Quanto vale um dólar?", depois a roda com o lado do cliente,
+//   a frase daquele lado e o valor em fichas. Barra de etapas no alto. O $pot pula para dentro do botão
+//   tocado e surge na tela seguinte.
+// - SpotRoda.menu(op): toque no $pot dentro do app. O app escurece, o $pot vai para a esquerda da roda de
+//   opções, olha para a opção do meio e mantém a taxa na antena. Em "Abrir" ele pula para a opção.
+(function (raiz) {
+  'use strict';
+  var NS = 'sroda';
+  var EASE = 'cubic-bezier(.2,.8,.2,1)', MOLA = 'cubic-bezier(.3,1.3,.5,1)', CAI = 'cubic-bezier(.5,0,.75,0)';
+
+  var LADOS = [
+    { id: 'paga', t: 'Pago', s: 'importo, pago fornecedor', conta: 'paga', rot: 'Quanto costuma pagar por vez',
+      f: 'Para quem paga fornecedor lá fora, o dólar vale a margem do negócio. Existe uma cotação que garante a sua margem de lucro. Eu fico de olho nela com você.' },
+    { id: 'recebe', t: 'Recebo', s: 'exporto, recebo de fora', conta: 'recebe', rot: 'Quanto costuma receber por vez',
+      f: 'Para quem exporta, o dólar vale o que paga a folha e os fornecedores aqui, em reais. Eu te mostro quanto o que você recebe está valendo hoje.' },
+    { id: 'familia', t: 'Família', s: 'mando dinheiro para casa', conta: 'paga', rot: 'Quanto costuma enviar por vez',
+      f: 'Para quem manda dinheiro para a família, o dólar vale a tranquilidade de saber que ele chega na data certa. Eu te aviso do que pode mexer antes do dia da remessa.' },
+    { id: 'investe', t: 'Investimentos', s: 'patrimônio em dólar', conta: 'paga', rot: 'Quanto costuma enviar por vez',
+      f: 'Para quem investe lá fora, o dólar vale a porta de entrada do patrimônio em outra moeda. A cotação de um dia pesa menos que o plano de longo prazo.' },
+    { id: 'empresa', t: 'Empresa no exterior', s: 'capital e lucro', conta: 'paga', rot: 'Quanto costuma enviar por vez',
+      f: 'Para quem tem empresa lá fora, o dólar vale o capital que vai e o lucro que volta. Cada remessa tem uma data e um custo, e eu te ajudo a acompanhar os dois.' },
+    { id: 'mudanca', t: 'Mudar de país', s: 'levar a vida para fora', conta: 'paga', rot: 'Quanto pretende levar, em dólar',
+      f: 'Para quem está de mudança, a cotação do dia da viagem pesa pouco perto do patrimônio que vai ser construído do outro lado. Eu te mostro o que mexe com o dólar enquanto você planeja.' },
+    { id: 'estudo', t: 'Intercâmbio', s: 'estudar fora', conta: 'paga', rot: 'Quanto pretende levar, em dólar',
+      f: 'Para quem vai estudar fora, o dólar vale meses de aluguel e de curso. Ter as datas de pagamento à vista ajuda a decidir sem pressa.' },
+    { id: 'viagem', t: 'Viagem', s: 'gastar lá fora', conta: 'paga', rot: 'Quanto pretende levar, em dólar',
+      f: 'Para quem vai viajar, o dólar vale cada dia do roteiro. Saber quanto vai precisar e quando ajuda mais que tentar acertar o dia.' },
+    { id: 'acompanha', t: 'Só acompanho', s: 'ver o dólar, sem conta', conta: 'acompanha', rot: '',
+      f: 'Para quem acompanha, o dólar vale entender o que mexe com o seu bolso. Eu te conto o que aconteceu e o que vem por aí, sem jargão.' }
+  ];
+  var FICHAS = [10000, 50000, 200000];
+  var REGRA = 'Em qualquer lado, o planejamento vale mais que a cotação.';
+
+  var CSS = [
+    '.sroda{position:fixed;inset:0;z-index:2000;color:#F7F7F5;font:400 15px/1.45 "Plex Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}',
+    '.sr-ini{background:#121212;transition:opacity .4s ' + EASE + '}',
+    '.sr-menu{transition:opacity .3s}',
+    '.sr-in{position:absolute;inset:0;max-width:440px;margin:0 auto}',
+    '.sr-fita{position:absolute;left:24px;right:24px;top:calc(env(safe-area-inset-top,0px) + 20px);display:flex;justify-content:space-between;font:500 11px/1 "Plex Mono",ui-monospace,monospace;letter-spacing:.08em;color:#8E8E8E;padding-bottom:12px;border-bottom:1px solid #2E2E2E}',
+    '.sr-fita b{font-weight:500;color:#C9C9C6}',
+    '.sr-pular{font:400 13px "Plex Sans",system-ui,sans-serif;letter-spacing:0;color:#8E8E8E;background:none;border:0;padding:0;cursor:pointer}',
+    '.sr-etapas{position:absolute;left:24px;right:24px;top:calc(env(safe-area-inset-top,0px) + 54px);opacity:0;transform:translateY(-6px);transition:opacity .4s ' + EASE + ',transform .4s ' + EASE + '}',
+    '.sr-etapas.on{opacity:1;transform:none}',
+    '.sr-barras{display:flex;gap:6px}',
+    '.sr-barras i{flex:1;height:3px;border-radius:2px;background:#2a2a2a;overflow:hidden;position:relative}',
+    '.sr-barras i:after{content:"";position:absolute;inset:0;background:#F7F7F5;transform:scaleX(0);transform-origin:left;transition:transform .6s ' + EASE + '}',
+    '.sr-barras i.ok:after{transform:scaleX(1)}',
+    '.sr-etapas p{display:flex;justify-content:space-between;font:400 12px "Plex Mono",ui-monospace,monospace;color:#8E8E8E;margin:8px 0 0}',
+    '.sr-etapas p b{font-weight:400;color:#C9C9C6}',
+    '.sr-tela{position:absolute;inset:0;padding:calc(env(safe-area-inset-top,0px) + 96px) 24px calc(env(safe-area-inset-bottom,0px) + 28px);display:flex;flex-direction:column;opacity:0;pointer-events:none;transform:translateX(24px);transition:opacity .35s ' + EASE + ',transform .45s ' + EASE + '}',
+    '.sr-tela.on{opacity:1;pointer-events:auto;transform:none}',
+    '.sr-tela.sai{opacity:0;transform:translateX(-24px)}',
+    '.sroda h1{font:300 36px/1.12 "Plex Serif",Georgia,serif;text-align:center;letter-spacing:-.01em;margin:0}',
+    '.sr-sub{color:#C9C9C6;font-size:17px;text-align:center;margin:14px 0 0}',
+    '.sr-dica{font:400 12px "Plex Mono",ui-monospace,monospace;color:#8E8E8E;text-align:center;margin:auto 0 0}',
+    '.sr-dica i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#4F86C6;margin-right:8px;vertical-align:1px}',
+    '.sr-spot{position:fixed;left:0;top:0;z-index:2010;will-change:transform;cursor:pointer}',
+    '.sr-spot svg{width:100%;height:auto;display:block;overflow:visible}',
+    '.sr-flut{animation:sr-flutua 3.6s ease-in-out infinite}',
+    '@keyframes sr-flutua{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}',
+    '.sr-spot.pula .sr-flut{animation:sr-pula .5s ' + EASE + '}',
+    '@keyframes sr-pula{0%{transform:none}35%{transform:translateY(-20px) scale(1.03,.97)}70%{transform:scale(.98,1.02)}100%{transform:none}}',
+    '.sr-balao{position:absolute;z-index:2;background:#1E1E1E;border:1px solid #2E2E2E;border-radius:12px;padding:12px 14px;font:300 21px/1.25 "Plex Serif",Georgia,serif;opacity:0;transform:translateY(6px);transition:opacity .3s ' + EASE + ',transform .3s ' + EASE + ';pointer-events:none}',
+    '.sr-balao.on{opacity:1;transform:none}',
+    '.sr-balao:after{content:"";position:absolute;left:22px;bottom:-7px;width:12px;height:12px;background:#1E1E1E;border-right:1px solid #2E2E2E;border-bottom:1px solid #2E2E2E;transform:rotate(45deg)}',
+    '.sr-rw{position:relative;height:312px;-webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent)}',
+    '.sr-roda{height:100%;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;padding:130px 0;perspective:600px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}',
+    '.sr-roda::-webkit-scrollbar{display:none}',
+    '.sr-opc{height:52px;scroll-snap-align:center;display:flex;align-items:center;padding-left:var(--sr-esq,108px);color:#5c5c5c;font:300 23px/1 "Plex Serif",Georgia,serif;white-space:nowrap;transition:color .2s;cursor:pointer}',
+    '.sr-opc.c{color:#F7F7F5}',
+    '.sr-opc.novo.c:after{content:"";width:6px;height:6px;border-radius:50%;background:#4F86C6;margin-left:10px;flex:none}',
+    '.sr-mira{position:absolute;left:calc(var(--sr-esq,108px) - 12px);right:0;top:130px;height:52px;border-top:1px solid #2E2E2E;border-bottom:1px solid #2E2E2E;pointer-events:none}',
+    '.sr-leg{font:400 13px "Plex Mono",ui-monospace,monospace;color:#8E8E8E;margin:10px 0 0 var(--sr-esq,108px);min-height:20px}',
+    '.sr-btn{display:block;width:100%;height:52px;border-radius:10px;background:#F7F7F5;color:#121212;font:500 16px/52px "Plex Sans",system-ui,sans-serif;text-align:center;border:0;position:relative;overflow:hidden;cursor:pointer;padding:0;transition:transform .15s}',
+    '.sr-btn:active{transform:scale(.98)}',
+    '.sr-btn.engole:before{content:"";position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px;border-radius:50%;background:#25ab58;animation:sr-engole .55s ' + EASE + ' forwards}',
+    '@keyframes sr-engole{0%{transform:scale(0);opacity:.9}100%{transform:scale(22);opacity:0}}',
+    '.sr-rodape{margin-top:auto}',
+    '.sr-leve{display:block;width:100%;text-align:center;font:400 14px "Plex Sans",system-ui,sans-serif;color:#8E8E8E;margin-top:12px;background:none;border:0;cursor:pointer}',
+    '.sr-escolha{display:flex;justify-content:space-between;align-items:baseline;font:400 12px "Plex Mono",ui-monospace,monospace;color:#8E8E8E}',
+    '.sr-escolha button{font:inherit;color:#C9C9C6;text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:0;cursor:pointer}',
+    '.sr-frase{font:300 23px/1.32 "Plex Serif",Georgia,serif;margin:12px 0 0}',
+    '.sr-frase span{opacity:0;transition:opacity .25s}.sr-frase span.on{opacity:1}',
+    '.sr-regra{border-top:1px solid #2E2E2E;margin:18px 0 0;padding-top:12px;color:#C9C9C6;font-size:15px}',
+    '.sr-valor>p{font:400 12px "Plex Mono",ui-monospace,monospace;color:#8E8E8E;margin:18px 0 8px}',
+    '.sr-fichas{display:flex;gap:8px}',
+    '.sr-ficha{flex:1;height:44px;border:1px solid #2E2E2E;border-radius:8px;font:400 14px/42px "Plex Mono",ui-monospace,monospace;text-align:center;color:#C9C9C6;background:none;cursor:pointer;padding:0;transition:border-color .2s,color .2s,background-color .2s}',
+    '.sr-ficha.on{border-color:#F7F7F5;color:#F7F7F5;background:#1e1e1e}',
+    '.sr-conta{font:400 13px "Plex Mono",ui-monospace,monospace;color:#8E8E8E;margin:10px 0 0;min-height:20px}',
+    '.sr-conta b{font-weight:400;color:#F7F7F5}',
+    // menu
+    '.sr-menu .sr-fundo{position:absolute;inset:0;background:rgba(18,18,18,.86);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;transition:opacity .35s}',
+    '.sr-menu.on .sr-fundo{opacity:1}',
+    '.sr-fechar{position:absolute;top:calc(env(safe-area-inset-top,0px) + 20px);right:24px;z-index:3;font:400 13px "Plex Mono",ui-monospace,monospace;color:#8E8E8E;background:none;border:0;padding:6px 0;cursor:pointer;opacity:0;transition:opacity .3s}',
+    '.sr-menu.on .sr-fechar{opacity:1}',
+    '.sr-menu .sr-tela{padding-top:calc(env(safe-area-inset-top,0px) + 64px)}',
+    '.sr-aberto h2{font:300 28px/1.15 "Plex Serif",Georgia,serif;padding-left:104px;min-height:84px;display:flex;flex-direction:column;justify-content:center;margin:0}',
+    '.sr-aberto h2 small{font:400 12px "Plex Mono",ui-monospace,monospace;color:#8E8E8E;margin-top:6px}',
+    '.sr-corpo{margin-top:12px;overflow-y:auto;flex:1;min-height:0}',
+    '.sr-txt{font-size:16px;line-height:1.5;color:#C9C9C6;margin:0}',
+    '.sr-txt b{font-weight:500;color:#F7F7F5}',
+    '.sr-venc{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:12px 0;border-bottom:1px solid #2E2E2E}',
+    '.sr-venc:first-child{border-top:1px solid #2E2E2E}',
+    '.sr-venc b{font:500 15px "Plex Sans",system-ui,sans-serif}.sr-venc span{font:400 12px "Plex Mono",ui-monospace,monospace;color:#8E8E8E}',
+    '.sr-venc .r{text-align:right;font:400 15px "Plex Mono",ui-monospace,monospace;color:#F7F7F5}.sr-venc .r2{text-align:right;color:#C9C9C6}',
+    '.sr-cen{display:flex;justify-content:space-between;padding:10px 0 2px;font:400 12px "Plex Mono",ui-monospace,monospace;color:#8E8E8E;grid-column:1/-1}',
+    '.sr-cen span b{display:block;font-weight:400;color:#C9C9C6;font-size:12.5px}.sr-cen .hj b{color:#F7F7F5}',
+    '.sr-acoes{display:flex;flex-wrap:wrap;gap:12px 20px;margin-top:16px}',
+    '.sr-acoes a,.sr-acoes button{font:400 14px "Plex Sans",system-ui,sans-serif;color:#F7F7F5;text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:0;cursor:pointer}',
+    '.sr-acoes .leve{color:#8E8E8E}',
+    '@media (prefers-reduced-motion:reduce){.sr-flut,.sr-spot.pula .sr-flut{animation:none}}'
+  ].join('\n');
+
+  var cssPosto = false;
+  function css() { if (cssPosto) return; cssPosto = true; var s = document.createElement('style'); s.textContent = CSS; document.head.appendChild(s); }
+  function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function reais(v) { return 'R$ ' + Math.round(v).toLocaleString('pt-BR'); }
+  function usd(v) { return v >= 1000 ? 'US$ ' + (v / 1000).toLocaleString('pt-BR') + ' mil' : 'US$ ' + v.toLocaleString('pt-BR'); }
+  var quieto = raiz.matchMedia && raiz.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- o $pot que anda pela tela ----------
+  var conta = 0;
+  function Ator(op) {
+    var pre = 'sr' + (++conta) + '-';
+    var box = el('div', 'sr-spot'), flut = el('div', 'sr-flut');
+    flut.innerHTML = SpotDesenho.svg(pre); box.appendChild(flut);
+    var svg = flut.querySelector('svg');
+    SpotDesenho.aplicar(svg, pre, { olhos: 'neutral', etiqueta: null, legenda: '' });
+    var badge = svg.querySelector('#' + pre + 'badge'); if (badge) badge.style.display = 'none';
+    var olhos = svg.querySelector('#' + pre + 'eyes');
+    olhos.style.transition = 'transform .35s ' + EASE; olhos.style.transformBox = 'fill-box'; olhos.style.transformOrigin = '50% 50%';
+    var ox = 0, oy = 0, livre = true, vivo = true, w = 100;
+    function olhar(x, y) { ox = x; oy = y; olhos.style.transform = 'translate(' + (x * 22) + 'px,' + (y * 9) + 'px)'; }
+    function piscar() { olhos.style.transitionDuration = '.08s'; olhos.style.transform += ' scaleY(.12)'; setTimeout(function () { olhar(ox, oy); setTimeout(function () { olhos.style.transitionDuration = '.35s'; }, 90); }, 110); }
+    var t1 = setInterval(function () { if (!livre || quieto) return; if (Math.random() < .35) piscar(); else olhar((Math.random() * 2 - 1) * .8, (Math.random() * 2 - 1) * .6); }, 1400);
+    // a taxa fica na antena (plaquinha curta). O cifrão volta por um instante e a taxa reaparece.
+    var comTaxa = false, t2 = null;
+    function ciclo() { if (!vivo) return; comTaxa = !comTaxa && !!op.taxa; SpotDesenho.antena(svg, pre, comTaxa ? op.taxa : '', op.sentido || 'eq', false); t2 = setTimeout(ciclo, comTaxa ? 3200 : 1100); }
+    if (op.taxa) { if (op.taxaPrimeiro) ciclo(); else t2 = setTimeout(ciclo, 1100); }
+    var a = {
+      el: box, svg: svg, pre: pre,
+      olhar: olhar, piscar: piscar,
+      livre: function (s) { livre = s; },
+      estilo: function (e) { SpotDesenho.aplicar(svg, pre, { olhos: e, etiqueta: null, legenda: '' }); if (badge) badge.style.display = 'none'; olhar(ox, oy); },
+      pos: function (x, y, larg, ms, curva) {
+        w = larg; var c = curva || EASE;
+        box.style.transition = ms ? 'transform ' + ms + 'ms ' + c + ',width ' + ms + 'ms ' + c + ',opacity .3s' : 'none';
+        box.style.width = larg + 'px'; box.style.transform = 'translate(' + (x - larg / 2) + 'px,' + y + 'px)';
+      },
+      pular: function () { box.classList.remove('pula'); void box.offsetWidth; box.classList.add('pula'); },
+      // entra num elemento (botão ou opção) e some
+      entrar: function (alvo, cb) {
+        livre = false; olhar(0, .6);
+        var r = alvo.getBoundingClientRect();
+        box.style.transition = 'transform .5s ' + CAI + ',width .5s ' + CAI + ',opacity .5s';
+        box.style.width = '28px'; box.style.transform = 'translate(' + (r.left + r.width / 2 - 14) + 'px,' + (r.top + r.height / 2 - 14) + 'px)'; box.style.opacity = '0';
+        if (alvo.classList.contains('sr-btn')) setTimeout(function () { alvo.classList.add('engole'); }, 380);
+        setTimeout(function () { alvo.classList.remove('engole'); cb(r); }, quieto ? 50 : 900);
+      },
+      // surge de um ponto e vai para o lugar
+      surgir: function (r, x, y, larg) {
+        a.pos(r.left + r.width / 2, r.top + r.height / 2 - 14, 28, 0); box.style.opacity = '0';
+        requestAnimationFrame(function () { requestAnimationFrame(function () {
+          box.style.opacity = '1'; a.pos(x, y, larg, 600, MOLA);
+          setTimeout(function () { livre = true; a.pular(); }, 620);
+        }); });
+      },
+      fim: function () { vivo = false; clearInterval(t1); clearTimeout(t2); if (box.parentNode) box.parentNode.removeChild(box); }
+    };
+    return a;
+  }
+
+  // ---------- roda ----------
+  function Roda(itens, aoMudar) {
+    var wrap = el('div', 'sr-rw'), roda = el('div', 'sr-roda');
+    wrap.appendChild(el('div', 'sr-mira')); wrap.appendChild(roda);
+    roda.innerHTML = itens.map(function (o) { return '<div class="sr-opc' + (o.novo ? ' novo' : '') + '" role="option">' + esc(o.t) + '</div>'; }).join('');
+    roda.setAttribute('role', 'listbox');
+    var opcs = [].slice.call(roda.children), atual = -1;
+    function centrar() {
+      var c = roda.scrollTop + roda.clientHeight / 2, mais = 0, md = 1e9;
+      opcs.forEach(function (o, i) {
+        var d = (o.offsetTop + o.offsetHeight / 2 - c) / 52, a = Math.max(-1, Math.min(1, d / 3));
+        o.style.transform = 'rotateX(' + (-a * 62) + 'deg) scale(' + (1 - Math.abs(a) * .18) + ')';
+        var cc = Math.abs(d) < .5; o.classList.toggle('c', cc); o.setAttribute('aria-selected', cc);
+        if (Math.abs(d) < md) { md = Math.abs(d); mais = i; }
+      });
+      if (mais !== atual) { var antes = atual; atual = mais; aoMudar(atual, antes); }
+    }
+    roda.addEventListener('scroll', function () { requestAnimationFrame(centrar); }, { passive: true });
+    opcs.forEach(function (o, i) { o.addEventListener('click', function () { ir(i, true); }); });
+    function ir(i, suave) { roda.scrollTo({ top: opcs[i].offsetTop + 26 - roda.clientHeight / 2, behavior: suave ? 'smooth' : 'auto' }); if (!suave) centrar(); }
+    return { el: wrap, centrar: centrar, ir: ir, atual: function () { return atual; }, opc: function (i) { return opcs[i]; } };
+  }
+
+  function etapasHTML() { return '<div class="sr-etapas"><div class="sr-barras"><i></i><i></i><i></i></div><p><b></b><span></span></p></div>'; }
+  function etapa(raizEl, n, txt) {
+    var e = raizEl.querySelector('.sr-etapas'); e.classList.add('on');
+    e.querySelectorAll('i').forEach(function (b, i) { b.classList.toggle('ok', i < n); });
+    e.querySelector('b').textContent = txt; e.querySelector('span').textContent = Math.min(n + 1, 3) + ' de 3';
+  }
+  function trocar(a, b) { if (a) { a.classList.remove('on'); a.classList.add('sai'); setTimeout(function () { a.classList.remove('sai'); }, 500); } b.classList.add('on'); }
+  function larguraTela() { return Math.min(innerWidth, 440); }
+  function esquerda() { return (innerWidth - larguraTela()) / 2; }
+
+  // ---------- tela inicial ----------
+  function inicio(op) {
+    css(); op = op || {};
+    var hoje = new Date().toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short', timeZone: 'America/Sao_Paulo' }).replace(/\./g, '').replace(',', '');
+    var o = el('div', NS + ' sr-ini'); o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Boas-vindas do $pot');
+    var dentro = el('div', 'sr-in'); o.appendChild(dentro);
+    dentro.innerHTML =
+      '<div class="sr-fita"><b>MESA DE CÂMBIO</b><span>' + (op.direto ? '<button class="sr-pular" type="button" data-sair>Fechar</button>' : 'USD/BRL · ' + esc(hoje)) + '</span></div>' + etapasHTML() +
+      '<section class="sr-tela" data-t="0"><div style="flex:0 0 ' + Math.round(Math.min(290, innerHeight * .34)) + 'px"></div><h1>Quanto vale<br>um dólar?</h1>' +
+        '<p class="sr-sub">Depende do que você precisa fazer com ele, e de quando.</p><p class="sr-dica"><i></i>Toque no $pot</p></section>' +
+      '<section class="sr-tela" data-t="1"><div class="sr-balao" style="left:24px;top:calc(env(safe-area-inset-top,0px) + 106px);width:250px">Qual é o seu lado no dólar?</div>' +
+        '<div style="flex:0 0 ' + Math.round(Math.min(150, Math.max(70, innerHeight * .18))) + 'px"></div><div data-roda></div><p class="sr-leg"></p>' +
+        '<div class="sr-rodape"><button class="sr-btn" type="button" data-ok1>É esse o meu lado</button><button class="sr-leve" type="button" data-depois>Agora não</button></div></section>' +
+      '<section class="sr-tela" data-t="2"><div style="flex:0 0 ' + Math.round(Math.min(150, innerHeight * .17)) + 'px"></div>' +
+        '<div class="sr-escolha"><span data-sel></span><button type="button" data-trocar>Trocar</button></div><p class="sr-frase"></p><p class="sr-regra">' + REGRA + '</p>' +
+        '<div class="sr-valor"><p data-rot></p><div class="sr-fichas">' + FICHAS.map(function (v) { return '<button class="sr-ficha" type="button" data-v="' + v + '">' + (v / 1000) + ' mil</button>'; }).join('') +
+        '<button class="sr-ficha" type="button" data-v="0">Depois</button></div><p class="sr-conta"></p></div>' +
+        '<div class="sr-rodape"><button class="sr-btn" type="button" data-ok2>Entrar</button></div></section>' +
+      '<section class="sr-tela" data-t="3"><div style="flex:0 0 ' + Math.round(innerHeight * .36) + 'px"></div><h1>Pronto.</h1><p class="sr-sub">Agora eu te mostro o dólar pelo seu lado.</p></section>';
+    document.body.appendChild(o);
+    var T = function (n) { return dentro.querySelector('[data-t="' + n + '"]'); };
+    var ator = Ator({ taxa: op.taxa, sentido: op.sentido }); document.body.appendChild(ator.el);
+    var L = larguraTela(), X0 = esquerda();
+    var topo = function (px) { return (parseFloat(getComputedStyle(dentro.querySelector('.sr-fita')).top) || 20) - 20 + px; };
+    var escolhido = null, valor = null, balao = T(1).querySelector('.sr-balao'), leg = T(1).querySelector('.sr-leg');
+    var inicial = 0;
+    if (op.atual && op.atual.objetivo) LADOS.forEach(function (l, i) { if (l.id === op.atual.objetivo) inicial = i; });
+    else if (op.atual && op.atual.lado) LADOS.forEach(function (l, i) { if (l.conta === op.atual.lado && !inicial) inicial = i; });
+
+    var roda = Roda(LADOS, function (i, antes) { leg.textContent = LADOS[i].s; ator.olhar(.9, (i - 4) / 8); if (antes >= 0) ator.pular(); });
+    T(1).querySelector('[data-roda]').replaceWith(roda.el);
+
+    function irRoda(primeira) {
+      etapa(dentro, 1, op.direto ? 'Seu lado no dólar' : 'Falta pouco, são dois toques');
+      trocar(primeira ? null : T(0), T(1));
+      ator.livre(false); ator.estilo('neutral');
+      setTimeout(function () {
+        var r = roda.el.getBoundingClientRect();
+        ator.pos(X0 + 58, r.top + 130 + 26 - 40, 92, primeira ? 0 : 650, MOLA);
+        roda.ir(inicial, false); leg.textContent = LADOS[inicial].s;
+        setTimeout(function () { balao.classList.add('on'); }, primeira ? 0 : 400);
+      }, primeira ? 30 : 300);
+    }
+    if (op.direto) { irRoda(true); }
+    else {
+      T(0).classList.add('on');
+      ator.pos(X0 + L / 2, topo(Math.round(Math.min(150, innerHeight * .17))), Math.min(236, L * .6), 0);
+      ator.el.addEventListener('click', function () {
+        if (!T(0).classList.contains('on')) return;
+        if (op.aoEvento) op.aoEvento('inicio/tocou-spot');
+        ator.pular(); ator.estilo('wink');
+        setTimeout(function () { irRoda(false); }, 520);
+      });
+    }
+    T(1).querySelector('[data-ok1]').addEventListener('click', function () {
+      escolhido = LADOS[roda.atual()]; balao.classList.remove('on');
+      if (op.aoEvento) op.aoEvento('inicio/lado/' + escolhido.id);
+      ator.entrar(this, irResultado);
+    });
+    T(1).querySelector('[data-depois]').addEventListener('click', function () { if (op.aoEvento) op.aoEvento('inicio/agora-nao'); sair(null); });
+    function irResultado(r) {
+      etapa(dentro, 2, 'Último passo');
+      trocar(T(1), T(2));
+      T(2).querySelector('[data-sel]').textContent = 'Seu lado · ' + escolhido.t;
+      var fr = T(2).querySelector('.sr-frase');
+      fr.innerHTML = escolhido.f.split(' ').map(function (w) { return '<span>' + esc(w) + '</span>'; }).join(' ');
+      [].forEach.call(fr.children, function (s, i) { setTimeout(function () { s.classList.add('on'); }, quieto ? 0 : 450 + i * 32); });
+      var vEl = T(2).querySelector('.sr-valor');
+      vEl.style.display = escolhido.conta === 'acompanha' ? 'none' : '';
+      T(2).querySelector('[data-rot]').textContent = escolhido.rot;
+      valor = op.atual && op.atual.valor && escolhido.conta !== 'acompanha' ? op.atual.valor : null;
+      T(2).querySelectorAll('.sr-ficha').forEach(function (f) { f.classList.toggle('on', valor != null && +f.dataset.v === valor); });
+      mostrarConta();
+      ator.surgir(r, X0 + 70, topo(84), 104);
+      setTimeout(function () { ator.estilo('wink'); setTimeout(function () { ator.estilo('neutral'); }, 700); }, 900);
+    }
+    function mostrarConta() {
+      var c = T(2).querySelector('.sr-conta');
+      if (valor == null) { c.textContent = ''; return; }
+      if (!valor) { c.textContent = 'Sem problema, dá para pôr depois.'; return; }
+      c.innerHTML = op.cotacao ? 'Hoje ' + usd(valor) + (escolhido.conta === 'recebe' ? ' valem ' : ' custam ') + '<b>' + reais(valor * op.cotacao) + '</b>' : '';
+    }
+    T(2).querySelectorAll('.sr-ficha').forEach(function (f) {
+      f.addEventListener('click', function () {
+        valor = +f.dataset.v;
+        T(2).querySelectorAll('.sr-ficha').forEach(function (x) { x.classList.toggle('on', x === f); });
+        mostrarConta(); ator.pular(); ator.olhar(.3, .8);
+      });
+    });
+    T(2).querySelector('[data-trocar]').addEventListener('click', function () {
+      trocar(T(2), T(1)); etapa(dentro, 1, 'Seu lado no dólar');
+      var r = roda.el.getBoundingClientRect(); ator.pos(X0 + 58, r.top + 130 + 26 - 40, 92, 600, MOLA);
+      setTimeout(function () { balao.classList.add('on'); }, 400);
+    });
+    T(2).querySelector('[data-ok2]').addEventListener('click', function () {
+      var p = { lado: escolhido.conta, objetivo: escolhido.id, valor: escolhido.conta === 'acompanha' ? 0 : (valor || 0), em: Date.now() };
+      if (op.aoEvento) op.aoEvento('inicio/entrou/' + escolhido.id);
+      ator.entrar(this, function () {
+        etapa(dentro, 3, 'Tudo certo'); trocar(T(2), T(3));
+        setTimeout(function () { ator.surgir({ left: X0 + L / 2, top: innerHeight * .7, width: 0, height: 0 }, X0 + L / 2, topo(130), 150); ator.estilo('wink'); }, 200);
+        setTimeout(function () { sair(p); }, 2300);
+      });
+    });
+    var sx = dentro.querySelector('[data-sair]'); if (sx) sx.addEventListener('click', function () { sair(null); });
+    function sair(p) {
+      // o $pot desce até o lugar dele no app, e a tela inicial some
+      var dest = op.destino && op.destino();
+      if (dest && dest.width) { ator.livre(false); ator.pos(dest.left + dest.width / 2, dest.top, dest.width, 550, EASE); }
+      o.style.opacity = '0';
+      setTimeout(function () { ator.fim(); if (o.parentNode) o.parentNode.removeChild(o); if (op.aoTerminar) op.aoTerminar(p); }, 560);
+    }
+    return { fechar: function () { sair(null); } };
+  }
+
+  // ---------- menu do $pot ----------
+  // op: { origem: DOMRect do $pot no app, taxa, sentido, opcoes: [{t, s, novo, abrir: fn -> {titulo, sub, html, ligar(elCorpo, fechar)} | acao: fn}], aoFechar, aoEvento }
+  function menu(op) {
+    css();
+    var o = el('div', NS + ' sr-menu'); o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Menu do $pot');
+    o.innerHTML = '<div class="sr-fundo"></div><div class="sr-in"><button class="sr-fechar" type="button">Fechar</button>' +
+      '<section class="sr-tela" data-t="r"><div class="sr-balao" style="left:24px;top:calc(env(safe-area-inset-top,0px) + 120px);width:260px">O que você quer ver?</div>' +
+        '<div style="flex:0 0 ' + Math.round(Math.min(170, Math.max(90, innerHeight * .2))) + 'px"></div><div data-roda></div><p class="sr-leg"></p>' +
+        '<div class="sr-rodape"><button class="sr-btn" type="button" data-abrir>Abrir</button></div></section>' +
+      '<section class="sr-tela sr-aberto" data-t="a"><h2></h2><div class="sr-corpo"></div><div class="sr-acoes"><button class="leve" type="button" data-voltar>Voltar para a roda</button></div></section></div>';
+    document.body.appendChild(o);
+    document.documentElement.classList.add('sr-aberto-menu');
+    var TR = o.querySelector('[data-t="r"]'), TA = o.querySelector('[data-t="a"]'), balao = TR.querySelector('.sr-balao'), leg = TR.querySelector('.sr-leg');
+    TR.style.setProperty('--sr-esq', '132px');
+    var ator = Ator({ taxa: op.taxa, sentido: op.sentido, taxaPrimeiro: true }); document.body.appendChild(ator.el);
+    var X0 = esquerda(), org = op.origem;
+    ator.pos(org.left + org.width / 2, org.top, org.width, 0);
+    var roda = Roda(op.opcoes, function (i, antes) { leg.textContent = op.opcoes[i].s || ''; ator.olhar(.9, (i - 3) / 7); if (antes >= 0) ator.pular(); });
+    TR.querySelector('[data-roda]').replaceWith(roda.el);
+    function lugarNaRoda(ms) { var r = roda.el.getBoundingClientRect(); ator.pos(X0 + 70, r.top + 130 + 26 - 42, 96, ms, MOLA); }
+    requestAnimationFrame(function () {
+      o.classList.add('on'); ator.pular();
+      setTimeout(function () { TR.classList.add('on'); roda.ir(0, false); leg.textContent = op.opcoes[0].s || ''; lugarNaRoda(600); setTimeout(function () { balao.classList.add('on'); }, 450); }, 150);
+    });
+    TR.querySelector('[data-abrir]').addEventListener('click', function () {
+      var i = roda.atual(), item = op.opcoes[i], alvo = roda.opc(i);
+      if (op.aoEvento) op.aoEvento('menu/' + (item.id || i));
+      balao.classList.remove('on');
+      ator.entrar(alvo, function (r) {
+        if (item.acao) { fechar(true); item.acao(); return; }
+        var c = item.abrir();
+        TA.querySelector('h2').innerHTML = esc(c.titulo) + (c.sub ? '<small>' + esc(c.sub) + '</small>' : '');
+        TA.querySelector('.sr-corpo').innerHTML = c.html;
+        trocar(TR, TA);
+        if (c.ligar) c.ligar(TA.querySelector('.sr-corpo'), function () { fechar(true); });
+        var h = TA.querySelector('h2').getBoundingClientRect();
+        ator.surgir({ left: r.left + 150, top: r.top, width: 0, height: 0 }, X0 + 70, h.top + h.height / 2 - 42, 92);
+      });
+    });
+    TA.querySelector('[data-voltar]').addEventListener('click', function () { trocar(TA, TR); lugarNaRoda(600); setTimeout(function () { balao.classList.add('on'); }, 400); });
+    o.querySelector('.sr-fechar').addEventListener('click', function () { fechar(false); });
+    o.querySelector('.sr-fundo').addEventListener('click', function () { fechar(false); });
+    var fechado = false;
+    function fechar(rapido) {
+      if (fechado) return; fechado = true;
+      document.documentElement.classList.remove('sr-aberto-menu');
+      var dest = op.destino ? op.destino() : org;
+      [TR, TA, balao].forEach(function (e) { e.classList.remove('on'); });
+      o.classList.remove('on');
+      if (!rapido && dest && dest.width) { ator.el.style.opacity = '1'; ator.pos(dest.left + dest.width / 2, dest.top, dest.width, 550, MOLA); }
+      else ator.el.style.opacity = '0';
+      setTimeout(function () { ator.fim(); if (o.parentNode) o.parentNode.removeChild(o); if (op.aoFechar) op.aoFechar(); }, rapido ? 250 : 560);
+    }
+    return { fechar: fechar };
+  }
+
+  raiz.SpotRoda = { inicio: inicio, menu: menu, LADOS: LADOS };
+})(typeof globalThis !== 'undefined' ? globalThis : this);
