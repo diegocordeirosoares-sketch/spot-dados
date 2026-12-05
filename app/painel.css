@@ -1209,3 +1209,18 @@ body.com-roda .sw .sw-balao{display:none!important}
 .mc-pe{align-items:flex-end}
 .ml-eixo i{display:inline-block;width:12px;border-top:1px dashed #8a8e92;vertical-align:middle;margin-right:5px}
 .ml-eixo .ml-v{color:#2a2d30;font-weight:600}
+/* 05/12 ajustes: título inteiro no card, eixo numa linha só, semana abaixo do título Mesa (o $pot fica à direita) */
+.mc{height:auto;min-height:380px}
+.mc b{flex-shrink:0}
+.mc-dia b{display:block;-webkit-line-clamp:unset;overflow:visible}
+.mc-dia.mc-longo b{font-size:21px}
+.mc-num{flex:0 0 auto}
+.ml-eixo{white-space:nowrap;gap:8px;font-size:9px}
+.ml-eixo>span{overflow:hidden;text-overflow:ellipsis}
+.mesa-top{display:block!important}
+.mesa-top>span{display:block;margin-top:4px}
+.mc-pe{flex-direction:column-reverse;align-items:stretch;gap:8px}
+.mc-linha{padding-right:6px}
+.mc-num{display:flex;justify-content:space-between;align-items:baseline;text-align:left}
+.mc-num em{font-size:20px}
+.ml-eixo{font-size:10px}

@@ -864,7 +864,7 @@
     semana.forEach(function (x) {
       var f = fatoForte(x); if (!f) return;
       var fc = fechamentoDia(x), sg = sinal(fc.pct);
-      cards.push('<button type="button" class="mc mc-dia" data-mesa-dia="' + x.data + '"><span class="mc-eti">' + diaLongo(x.data) + (x.data === hojeData(d) ? ' · HOJE' : '') + '</span><b>' + esc(f.titulo) + '</b>' +
+      cards.push('<button type="button" class="mc mc-dia' + (f.titulo.length > 60 ? ' mc-longo' : '') + '" data-mesa-dia="' + x.data + '"><span class="mc-eti">' + diaLongo(x.data) + (x.data === hojeData(d) ? ' · HOJE' : '') + '</span><b>' + esc(f.titulo) + '</b>' +
         (f.frase ? '<p>' + esc(f.frase) + '</p>' : '') +
         (function () { var outros = fatosDoDia(x.d).filter(function (o) { return o.id !== f.id && !o.textoId; }).slice(-(f.frase ? 1 : 3)).reverse(); return outros.length ? '<ul class="mc-outros">' + outros.map(function (o) { return '<li><span>' + horaDe(o.em) + '</span>' + esc(o.titulo) + '</li>'; }).join('') + '</ul>' : ''; })() +
         '<span class="mc-pe"><span class="mc-linha c-' + sg + '">' + miniLinha(x.d.serie || [], (x.d.cotacao || {}).fechamentoAnterior) + '</span><span class="mc-num"><small>DÓLAR NO DIA</small><em class="c-' + sg + '">' + (fc.pct != null ? (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + F.pct(Math.abs(fc.pct)) : '') + '</em></span></span></button>');
