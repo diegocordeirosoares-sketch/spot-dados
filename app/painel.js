@@ -441,7 +441,7 @@
     });
     if (!fsel || !marcas.some(function (m) { return m.f.id === fsel.id; })) g += tag(xu, yu, cv(ult.valor));
     svg.innerHTML = g;
-    if (EM_WEB) pendurarMidia(midiaDoDia(hojeData(d)).map(function (m) { var h = Math.max(hs[0], Math.min(hs[hs.length - 1], horaNum(m.em))); return { m: m, x: X(h), y: Y(valorEm(s, m.em)) }; }));
+    if (EM_WEB) pendurarMidia(midiaDoDia(hojeData(d)).map(function (m) { var depois = F.dataISO(m.em) > hojeData(d), h = depois ? hs[hs.length - 1] : Math.max(hs[0], Math.min(hs[hs.length - 1], horaNum(m.em))); return { m: m, x: X(h), y: Y(valorEm(s, m.em)) }; }));
     if (!$('#cap')) return;
     // linha abaixo do gráfico: o movimento do dólar no horário do fato (ou o último registro)
     var cap;
@@ -665,7 +665,9 @@
   }
   // vídeos e áudios de um dia
   function midiaDoDia(data) {
-    var out = (EXTRA.videos || []).filter(function (v) { return temVideo(v) && F.dataISO(v.em) === data; }).map(function (v) {
+    // fim de semana e feriado: o app mostra o último pregão, então vídeo publicado depois dele fica pendurado nesse dia
+    var ultimo = data === hojeData(estado.dados);
+    var out = (EXTRA.videos || []).filter(function (v) { if (!temVideo(v)) return false; var dv = F.dataISO(v.em); return dv === data || (ultimo && dv > data); }).map(function (v) {
       return { tipo: 'video', id: 'vd-' + v.id, em: v.em, titulo: v.titulo || 'Vídeo do Diego', capa: capaVideo(v), dur: v.duracao || '', v: v };
     });
     var a = data === hojeData(estado.dados) ? estado.dados.diego && estado.dados.diego.audio : (EXTRA.diegoDias[data] || {}).audio;
