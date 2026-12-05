@@ -956,28 +956,68 @@
     return f;
   }
   function fecharFolha() { var f = $('#folha'); if (!f) return; f.classList.remove('aberta'); setTimeout(function () { f.hidden = true; }, 250); }
+  // Avisos com o app fechado (Fase 3): bloco dentro da folha do alerta. SpotAvisos fica em lib/avisos.js
+  function blocoAvisos() {
+    var A = window.SpotAvisos; if (!A || !EM_WEB) return '';
+    var sit = A.situacao(), lig = A.ligado(), tx = lig ? A.textos() : true;
+    var h = '<div class="av">';
+    if (sit === 'instalar') h += '<div class="av-lin"><span><b>Avisar com o app fechado</b><small>No iPhone, funciona com o $pot na tela de início.</small></span><button type="button" class="av-como" data-av-instalar>Como instalar</button></div>';
+    else if (sit === 'bloqueado') h += '<div class="av-lin"><span><b>Avisos bloqueados</b><small>Para receber com o app fechado, libere em Ajustes, Notificações, $pot.</small></span></div>';
+    else if (sit === 'nao') h += '<div class="av-lin"><span><b>Avisar com o app fechado</b><small>Este navegador não recebe avisos com o app fechado.</small></span></div>';
+    else h += '<label class="av-lin"><span><b>Avisar com o app fechado</b><small data-av-st>' + (lig ? 'Ligado neste celular' : 'Chega como mensagem no celular') + '</small></span><input type="checkbox" class="av-chave" id="av-lig"' + (lig ? ' checked' : '') + '></label>' +
+      '<label class="av-lin av-sub"><span><b>Textos novos do Diego</b><small>Leitura do dia, fechamento e áudio</small></span><input type="checkbox" class="av-chave" id="av-tx"' + (tx ? ' checked' : '') + '></label>';
+    return h + '</div>';
+  }
+  function ligarBlocoAvisos(f) {
+    var A = window.SpotAvisos; if (!A) return;
+    var bi = f.querySelector('[data-av-instalar]'); if (bi) bi.onclick = function () { fecharFolha(); if (window.SpotGuiaIOS) setTimeout(window.SpotGuiaIOS, 260); };
+    var lig = f.querySelector('#av-lig'), tx = f.querySelector('#av-tx'), st = f.querySelector('[data-av-st]');
+    if (!lig) return;
+    var sub = function () { tx.closest('.av-lin').classList.toggle('off', !lig.checked); };
+    sub();
+    lig.onchange = function () {
+      sub();
+      if (lig.checked) {
+        st.textContent = 'Ligando…'; conta('toque/avisos/ligar');
+        A.ligar(alertas(), tx.checked).then(function () { st.textContent = 'Ligado. Mandei um aviso de teste.'; })
+          .catch(function (e) { lig.checked = false; sub(); st.textContent = e && e.message === 'negado' ? 'Você não permitiu os avisos.' : 'Não consegui ligar agora. Tente de novo.'; });
+      } else { conta('toque/avisos/desligar'); A.desligar(); st.textContent = 'Desligado'; }
+    };
+    tx.onchange = function () { if (A.ligado()) A.trocarTextos(tx.checked, alertas()); };
+  }
+  function sincronizarAvisos() { if (window.SpotAvisos) SpotAvisos.sincronizar(alertas()); }
   function folhaAlerta() {
     conta('toque/alerta-de-preco');
-    var c = estado.dados && estado.dados.cotacao, atual = c && c.valor;
+    var c = estado.dados && estado.dados.cotacao, atual = c && c.valor, A = window.SpotAvisos;
     var f = abrirFolha('<h3>Me avise quando o dólar chegar em</h3><p class="folha-sub">Agora: R$ ' + (atual ? F.num(atual, 3) : '…') + '</p>' +
       '<label class="campo-valor"><span>R$</span><input id="alerta-valor" inputmode="decimal" placeholder="' + (atual ? F.num(atual * 1.01, 2) : '5,70') + '"></label>' +
       '<div class="atalhos-valor">' + (atual ? [-1, -0.5, 0.5, 1].map(function (p) { var v = atual * (1 + p / 100); return '<button type="button" data-valor="' + v.toFixed(3) + '">' + (p > 0 ? '+' : '') + String(p).replace('.', ',') + '%<small>' + F.num(v, 3) + '</small></button>'; }).join('') : '') + '</div>' +
+      blocoAvisos() +
       '<button class="folha-ok" type="button" id="alerta-criar">Avisar</button><button class="folha-leve" type="button" data-fechar>Agora não</button>' +
-      '<p class="folha-nota">O $pot avisa com o app aberto ou quando você volta para ele.</p>');
+      '<p class="folha-nota">' + (A && A.situacao() === 'pode' ? 'Com o app fechado, o aviso chega em até 5 minutos, nos dias úteis das 9h às 18h30.' : 'O $pot avisa com o app aberto ou quando você volta para ele.') + '</p>');
     f.querySelectorAll('[data-valor]').forEach(function (b) { b.onclick = function () { $('#alerta-valor').value = F.num(+b.dataset.valor, 3); }; });
+    ligarBlocoAvisos(f);
     $('#alerta-criar').onclick = function () {
       var v = parseFloat(String($('#alerta-valor').value).replace(/\./g, '').replace(',', '.'));
       if (!v || !atual) { $('#alerta-valor').focus(); return; }
       var a = alertas(); a.push({ valor: v, dir: v >= atual ? 'acima' : 'abaixo', criadoEm: Date.now() }); salvarAlertas(a);
       fecharFolha(); ultimaChave = null; render(estado.dados);
-      if (window.Notification && Notification.permission === 'default') Notification.requestPermission();
+      sincronizarAvisos();
+      if (!(A && A.situacao() === 'pode') && window.Notification && Notification.permission === 'default') Notification.requestPermission();
     };
   }
+  // ao abrir: se os avisos estão ligados, a lista do servidor manda (ele tira o alerta que já avisou)
+  if (EM_WEB && window.SpotAvisos) SpotAvisos.puxar().then(function (a) {
+    if (!a) return;
+    salvarAlertas(a.map(function (x) { return { valor: x.valor, dir: x.dir, criadoEm: Date.now() }; }));
+    ultimaChave = null; if (estado.dados) render(estado.dados);
+  });
   function conferirAlertas(d) {
     var c = d && d.cotacao; if (!c || c.valor == null) return;
     var a = alertas(), batidos = a.filter(function (x) { return x.dir === 'acima' ? c.valor >= x.valor : c.valor <= x.valor; });
     if (!batidos.length) return;
     salvarAlertas(a.filter(function (x) { return batidos.indexOf(x) < 0; }));
+    sincronizarAvisos();
     var x = batidos[0], txt = 'O dólar chegou a R$ ' + F.num(c.valor, 3) + '. Você pediu aviso em R$ ' + F.num(x.valor, 3) + '.';
     if (spot) { spot.avisar && spot.avisar('Seu alerta', txt); var b = spot.el.querySelector('.sw-botao'); b.classList.remove('reage-sobe', 'reage-cai'); void b.offsetWidth; b.classList.add(x.dir === 'acima' ? 'reage-sobe' : 'reage-cai'); }
     try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch (e) {}
@@ -986,6 +1026,7 @@
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-tirar-alerta]'); if (!b) return;
     var a = alertas(); a.splice(+b.dataset.tirarAlerta, 1); salvarAlertas(a); ultimaChave = null; render(estado.dados);
+    sincronizarAvisos();
   });
   // ---------- Qual é o seu lado (04/12, Fase 1 da proposta "$pot com utilidade") ----------
   // O cliente diz se paga ou recebe em dólar e um valor de referência. Fica só neste aparelho.

@@ -3,6 +3,9 @@
 (function () {
   'use strict';
   var instalado = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  var COMPART = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+  var MAIS = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+  window.SpotGuiaIOS = function () { guiaIOS(); };
   if ('serviceWorker' in navigator) {
     // quando uma versão nova do app assume, a tela recarrega uma vez sozinha
     var tinha = !!navigator.serviceWorker.controller, recarregou = false;
@@ -14,8 +17,6 @@
   var safari = iOS && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|Instagram|FBAN|FBAV/.test(ua);
   var pedido = null;
   try { var ate = +localStorage.getItem('spot-instalar-fechado'); if (ate && Date.now() < ate) return; } catch (e) {}
-  var COMPART = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
-  var MAIS = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
   function barra(botao) {
     var b = document.createElement('div'); b.className = 'instalar';
     b.innerHTML = '<img src="../icone-gerencial.png" alt="" width="40" height="40"><div><b>Instale o $pot</b><small>' + (safari ? 'Fica na tela de início, como um app' : 'Um toque e ele fica na tela de início') + '</small></div>' +

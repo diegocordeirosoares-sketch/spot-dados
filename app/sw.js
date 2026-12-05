@@ -1,5 +1,5 @@
 // Guarda a última versão do app para ele abrir mesmo sem internet. Sempre tenta a rede primeiro.
-var CACHE = 'spot-app-v21';
+var CACHE = 'spot-app-v22';
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); }));
@@ -15,4 +15,20 @@ self.addEventListener('fetch', function (e) {
     if (res.ok) { var c = res.clone(); caches.open(CACHE).then(function (ca) { ca.put(chave, c); }); }
     return res;
   }).catch(function () { return caches.match(chave).then(function (m) { return m || Response.error(); }); }));
+});
+// Avisos com o app fechado (Fase 3): o servidor spot-avisos manda {titulo, corpo, url, tag}
+self.addEventListener('push', function (e) {
+  var m = {}; try { m = e.data ? e.data.json() : {}; } catch (x) { m = { corpo: e.data && e.data.text() }; }
+  e.waitUntil(self.registration.showNotification(m.titulo || '$pot', {
+    body: m.corpo || '', icon: 'icone-192.png', badge: 'icone-192.png', tag: m.tag || 'spot', renotify: true,
+    data: { url: m.url || './' }
+  }));
+});
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close();
+  var alvo = new URL((e.notification.data && e.notification.data.url) || './', self.location.href).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) {
+    for (var i = 0; i < cs.length; i++) { if (cs[i].url.indexOf(self.registration.scope) === 0 && 'focus' in cs[i]) { return cs[i].navigate ? cs[i].navigate(alvo).then(function (c) { return c && c.focus(); }) : cs[i].focus(); } }
+    return self.clients.openWindow(alvo);
+  }));
 });
