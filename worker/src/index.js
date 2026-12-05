@@ -85,7 +85,6 @@ export async function enviar(env, sub, msg, fetcher = fetch) {
     method: 'POST',
     headers: {
       'Content-Type': 'application/octet-stream', 'Content-Encoding': 'aes128gcm', TTL: String(msg.ttl || 3600), Urgency: 'high',
-      ...(msg.tag ? { Topic: String(msg.tag).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32) } : {}),
       Authorization: 'vapid t=' + jwt + ', k=' + env.VAPID_PUBLIC_KEY
     },
     body: corpo
