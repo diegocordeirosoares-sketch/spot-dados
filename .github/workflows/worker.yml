@@ -20,3 +20,5 @@ jobs:
           command: deploy
       - name: Conferir se respondeu
         run: sleep 5 && curl -fsS https://spot-avisos.mesadecambio.workers.dev/
+      - name: Diagnóstico dos avisos
+        run: curl -fsS https://spot-avisos.mesadecambio.workers.dev/diag

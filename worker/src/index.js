@@ -70,10 +70,17 @@ export async function cifrar(sub, texto) {
   return juntar(salt, rs, new Uint8Array([asPub.length]), asPub, cifrado);
 }
 // devolve o status HTTP do serviço de push (201 = entregue; 404/410 = inscrição morta)
+async function registrar(env, item) {
+  try {
+    const l = (await env.INSCRICOES.get('log:push', 'json')) || [];
+    l.unshift({ em: new Date().toISOString(), ...item }); await env.INSCRICOES.put('log:push', JSON.stringify(l.slice(0, 30)));
+  } catch (e) {}
+}
 export async function enviar(env, sub, msg, fetcher = fetch) {
   const u = new URL(sub.endpoint);
-  const jwt = await jwtVapid(env, u.origin);
-  const corpo = await cifrar(sub, JSON.stringify(msg));
+  let jwt, corpo;
+  try { jwt = await jwtVapid(env, u.origin); } catch (e) { await registrar(env, { host: u.hostname, etapa: 'chave VAPID', erro: String(e && e.message || e) }); throw e; }
+  try { corpo = await cifrar(sub, JSON.stringify(msg)); } catch (e) { await registrar(env, { host: u.hostname, etapa: 'cifrar', erro: String(e && e.message || e) }); throw e; }
   const r = await fetcher(sub.endpoint, {
     method: 'POST',
     headers: {
@@ -83,6 +90,10 @@ export async function enviar(env, sub, msg, fetcher = fetch) {
     },
     body: corpo
   });
+  if (r.status >= 300 || msg.tag === 'teste') {
+    let txt = ''; try { txt = (await r.text()).slice(0, 300); } catch (e) {}
+    await registrar(env, { host: u.hostname, tag: msg.tag || '', status: r.status, resposta: txt });
+  }
   return r.status;
 }
 
@@ -128,6 +139,13 @@ export async function tratar(req, env) {
   const u = new URL(req.url);
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
   if (req.method === 'GET' && u.pathname === '/') return json(req, { ok: true, servico: 'spot-avisos' });
+  // diagnóstico: quantos aparelhos inscritos e os últimos envios (sem endereço de aparelho nem chave)
+  if (req.method === 'GET' && u.pathname === '/diag') {
+    const l = (await env.INSCRICOES.get('log:push', 'json')) || [];
+    const n = (await env.INSCRICOES.list({ prefix: 'i:' })).keys.length;
+    const pub = env.VAPID_PUBLIC_KEY || '', priv = env.VAPID_PRIVATE_KEY || '';
+    return json(req, { inscritos: n, chavePublica: pub.slice(0, 12) + '…', chavePrivada: priv ? priv.length + ' caracteres' + (/^[A-Za-z0-9_-]+$/.test(priv) ? '' : ' (com caractere estranho)') : 'faltando', ultimos: l });
+  }
   if (req.method === 'GET' && u.pathname === '/chave') return json(req, { publica: env.VAPID_PUBLIC_KEY });
   if (req.method !== 'POST') return json(req, { erro: 'não encontrado' }, 404);
   if (+(req.headers.get('Content-Length') || 0) > 4000) return json(req, { erro: 'grande' }, 413);
@@ -138,8 +156,9 @@ export async function tratar(req, env) {
     const chave = await chaveDe(sub.endpoint);
     const meta = { s: sub, a: validarAlertas(b.alertas), t: b.textos ? 1 : 0, u: Date.now() };
     try { await gravar(env, chave, meta); } catch (e) { return json(req, { erro: 'grande' }, 413); }
-    if (b.testar) { try { await enviar(env, sub, { titulo: '$pot', corpo: 'Pronto. Vou te avisar por aqui, mesmo com o app fechado.', url: env.APP_URL, tag: 'teste', ttl: 600 }); } catch (e) {} }
-    return json(req, { ok: true, alertas: meta.a.map((x) => ({ valor: x.v, dir: x.d })), textos: !!meta.t });
+    let teste = null;
+    if (b.testar) { try { teste = await enviar(env, sub, { titulo: '$pot', corpo: 'Pronto. Vou te avisar por aqui, mesmo com o app fechado.', url: env.APP_URL, tag: 'teste', ttl: 600 }); } catch (e) { teste = 'erro'; } }
+    return json(req, { ok: true, teste, alertas: meta.a.map((x) => ({ valor: x.v, dir: x.d })), textos: !!meta.t });
   }
   if (u.pathname === '/estado') {
     if (typeof b.endpoint !== 'string') return json(req, { erro: 'endpoint' }, 400);

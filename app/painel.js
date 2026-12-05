@@ -979,7 +979,7 @@
       sub();
       if (lig.checked) {
         st.textContent = 'Ligando…'; conta('toque/avisos/ligar');
-        A.ligar(alertas(), tx.checked).then(function () { st.textContent = 'Ligado. Mandei um aviso de teste.'; })
+        A.ligar(alertas(), tx.checked).then(function (r) { st.textContent = r && r.teste && r.teste !== 201 ? 'Ligado, mas o aviso de teste falhou (código ' + r.teste + ').' : 'Ligado. Mandei um aviso de teste.'; })
           .catch(function (e) { lig.checked = false; sub(); st.textContent = e && e.message === 'negado' ? 'Você não permitiu os avisos.' : 'Não consegui ligar agora. Tente de novo.'; });
       } else { conta('toque/avisos/desligar'); A.desligar(); st.textContent = 'Desligado'; }
     };
