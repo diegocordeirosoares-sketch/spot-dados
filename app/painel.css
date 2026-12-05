@@ -1163,3 +1163,8 @@ body.em-web .bol-k.k-dg{background:none;color:var(--text);border-color:#8E8E8E}
 .av-chave:checked{background:#4F86C6}
 .av-chave:checked::after{transform:translateX(18px)}
 .av-como{flex:none;padding:8px 12px;border-radius:10px;border:1px solid #3a3f44;background:none;color:#EDEEEC;font:600 13px SpotInter,Inter,system-ui,sans-serif;cursor:pointer}
+/* recado curto do $pot no app (05/12): linha fina sobre a doca, no lugar do balão antigo */
+#sroda-recado{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);z-index:1500;max-width:420px;margin:0 auto;padding:12px 14px;border:1px solid #2E2E2E;border-radius:10px;background:#1A1A1A;color:#F7F7F5;font:400 14px/1.4 "Plex Sans",system-ui,sans-serif;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .3s,transform .3s}
+#sroda-recado.on{opacity:1;transform:none;pointer-events:auto}
+#sroda-recado b{display:block;font:500 11px "Plex Mono",ui-monospace,monospace;color:#8E8E8E;margin-bottom:2px}
+body.com-roda .sw .sw-balao{display:none!important}

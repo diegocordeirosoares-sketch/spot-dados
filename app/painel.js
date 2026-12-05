@@ -1785,13 +1785,24 @@
     ];
     // fora da extensão (versão do celular) não há $pot nos sites para mostrar ou esconder
     if (EM_WEB) acoes = acoesWeb();
+    // 05/12 (Diego): no app o toque no $pot abre a roda; recados curtos (alerta, link copiado) aparecem numa linha fina sobre a doca
+    function recado(titulo, texto) {
+      var r = document.getElementById('sroda-recado');
+      if (!r) { r = document.createElement('div'); r.id = 'sroda-recado'; r.setAttribute('role', 'status'); document.body.appendChild(r); }
+      r.innerHTML = '<b>' + esc(titulo) + '</b><span>' + esc(texto) + '</span>';
+      r.classList.remove('on'); void r.offsetWidth; r.classList.add('on');
+      clearTimeout(recado.t); recado.t = setTimeout(function () { r.classList.remove('on'); }, 5000);
+      r.onclick = function () { r.classList.remove('on'); };
+    }
     spot = SpotWidget.montar({ alvo: $('#spot-dock'), raizCSS: document.head, canto: 'br', dock: true, tamanho: EM_WEB ? (temChrome ? 88 : 106) : 54, semFonte: EM_WEB, semFraseDeCotacao: !EM_WEB, acoes: temChrome || EM_WEB ? acoes : [],
       trocaFrase: EM_WEB ? fraseProximo : null,
       paraVoce: EM_WEB ? linhaVoce : null, aoVoce: EM_WEB ? function () { if (perfil()) folhaMeuDolar(); else folhaPerfil(); } : null,
       perguntas: EM_WEB ? PERGUNTAS : null,
       aoPerguntar: function (id) { conta('pergunta/' + id); },
+      semBalao: !!RODA, aoAvisar: recado,
       aoClicar: function () { if (web.arrastou) { web.arrastou = false; return true; } if (EM_WEB && Date.now() - (web.tocou || 0) < 900) return true; if (RODA) { abrirMenuRoda(); return true; } return false; } });
     if (EM_WEB) { ligarArrasto(); spot.el.classList.add("menu-web"); marcarSpot(); }
+    if (RODA) document.body.classList.add('com-roda');
     // o balão nunca passa da doca de abas: se faltar espaço, ele rola por dentro
     if (EM_WEB && window.MutationObserver) (function () {
       var bal = spot.el.querySelector('.sw-balao');

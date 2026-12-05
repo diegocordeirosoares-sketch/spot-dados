@@ -191,7 +191,7 @@
           mem.vistos[nov] = true;
           var ks = Object.keys(mem.vistos); if (ks.length > 200) ks.slice(0, ks.length - 200).forEach(function (k) { delete mem.vistos[k]; });
           $('.sw-rot').classList.add('novo');
-          abrir(10);
+          if (!op.semBalao) abrir(10);
           D.pulsar(svg, pre);
         }
         if (nov || mudou) { mem.ultimaFaixa = dec.faixa; Dd.gravarMemoria(mem); }
@@ -212,12 +212,14 @@
       $('.sw-meta').innerHTML = RELOGIO + '<span>Mesa de Câmbio · ' + esc(h) + ' de Brasília</span>';
       $('.sw-aviso').hidden = true;
       $('.sw-rot').classList.add('novo');
-      abrir(14);
+      if (!op.semBalao) abrir(14);
       D.pulsar(svg, pre);
     }
 
     // recado avulso no balão (ex.: alerta de preço do usuário)
     function avisar(titulo, texto) {
+      // 05/12: no app do celular o balão antigo não aparece mais; o recado vai para quem montou o $pot
+      if (op.semBalao) { if (op.aoAvisar) op.aoAvisar(titulo, texto); D.pulsar(svg, pre); return; }
       $('.sw-leg').textContent = titulo; $('.sw-msg').textContent = texto; $('.sw-msg').hidden = false; balao.classList.remove('enxuto'); $('.sw-voce').hidden = true;
       $('.sw-meta').innerHTML = ''; $('.sw-aviso').hidden = true; $('.sw-rot').classList.add('novo');
       if (ultimoDec) pendente = pendente || { d: null, dec: ultimoDec };
