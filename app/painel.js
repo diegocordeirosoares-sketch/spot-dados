@@ -1405,7 +1405,8 @@
   function compartilhar() {
     conta('toque/compartilhar');
     var c = estado.dados && estado.dados.cotacao, url = window.SPOT_WEB ? new URL('./', location.href).href.split('?')[0] : SITE_GH + 'app/';
-    var txt = c && c.valor ? 'Dólar agora: R$ ' + F.num(c.valor, 3) + (varDia(c) != null ? ' (' + F.pct(varDia(c), true) + ')' : '') + '. Acompanho pelo $pot, da Mesa de Câmbio:' : 'Acompanho o dólar pelo $pot, da Mesa de Câmbio:';
+    // texto fixo escolhido pelo Diego em 05/12 (não fica velho fora do horário de mercado)
+    var txt = 'Por que o dólar mexeu hoje? O $pot, da Mesa de Câmbio, mostra a cotação e explica em um minuto.';
     if (navigator.share) { navigator.share({ title: '$pot · dólar hoje', text: txt, url: url }).catch(function () {}); return; }
     try { navigator.clipboard.writeText(txt + ' ' + url); } catch (e) {}
     spot.avisar('Link copiado', 'Cole no WhatsApp para mandar o $pot para alguém.');
