@@ -619,7 +619,7 @@
   // A aba Agora ganha a cara da Fita: Dia, Semana e Mês no topo (sempre abre em Dia), vídeos e áudios do Diego
   // pendurados no ponto da linha em que foram gravados e uma lista compacta embaixo que acompanha o gráfico.
   // A aba Mesa junta o que passou pelo app nos últimos dias: vitrine de vídeos e o feed por dia, estilo boleta.
-  var EXTRA = { videos: [], dias: {}, diegoDias: {} };
+  var EXTRA = { videos: [], fotos: [], dias: {}, diegoDias: {} };
   estado.fita = 'dia'; estado.mesaFiltro = 'tudo';
   var SEMANA_CURTA = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
   function diaCurto(data) { var dt = new Date(data + 'T12:00:00-03:00'); return SEMANA_CURTA[dt.getUTCDay()] + ' ' + data.slice(8, 10); }
@@ -830,6 +830,31 @@
     var mov = function (f) { var t = new Date(f.em).getTime(); return Math.abs(valorEm(s, new Date(t + 30 * 60000).toISOString()) - valorEm(s, new Date(t - 5 * 60000).toISOString())); };
     return fs.slice().sort(function (p, q) { return mov(q) - mov(p); })[0];
   }
+  // Foto do cartão do dia: banco de fotos da Mesa por tema (fotos.json, gerencial). Nunca a foto do site da notícia.
+  var TEMAS_FOTO = [
+    ['copom', /copom|selic|galípolo|banco central|\bbc\b|juros no brasil/i],
+    ['fed', /\bfed\b|fomc|powell|federal reserve|treasur/i],
+    ['emprego-eua', /payroll|emprego|desemprego|jolts|vagas/i],
+    ['inflacao', /ipca|inflação|\bcpi\b|\bpce\b|igp/i],
+    ['balanca', /balança comercial|exporta|importa/i],
+    ['china', /china|pequim|yuan/i],
+    ['petroleo', /petróleo|opep|brent|petrobras/i],
+    ['fiscal', /fiscal|pacote|gastos|arcabouço|orçamento|haddad|tesouro|déficit|congresso|planalto|lula|alcolumbre|motta|brasília/i],
+    ['dolar', /./]
+  ];
+  function fotoDoDia(x, f) {
+    var bancos = EXTRA.fotos || []; if (!bancos.length) return null;
+    var txt = [f.titulo, f.frase].concat(fatosDoDia(x.d).map(function (o) { return o.titulo; })).join(' ');
+    for (var i = 0; i < TEMAS_FOTO.length; i++) {
+      if (!TEMAS_FOTO[i][1].test(txt)) continue;
+      var b = bancos.filter(function (t) { return t && t.tema === TEMAS_FOTO[i][0]; })[0];
+      var l = b && Array.isArray(b.fotos) ? b.fotos.filter(function (ft) { return ft && /^fotos\/[\w.-]+\.(jpe?g|png|webp)$/i.test(ft.arquivo); }) : [];
+      if (!l.length) continue;
+      var n = +x.data.replace(/-/g, '') % l.length;
+      return { url: '../' + l[n].arquivo, credito: l[n].credito || '' };
+    }
+    return null;
+  }
   function ddmm(data) { return data.slice(8, 10) + '/' + data.slice(5, 7); }
   // gráfico pequeno do card: linha fina, fechamento de ontem tracejado, ponto final com o valor, 9h e 17h embaixo
   function miniLinha(s, ant) {
@@ -864,10 +889,13 @@
     semana.forEach(function (x) {
       var f = fatoForte(x); if (!f) return;
       var fc = fechamentoDia(x), sg = sinal(fc.pct);
-      cards.push('<button type="button" class="mc mc-dia' + (f.titulo.length > 60 ? ' mc-longo' : '') + '" data-mesa-dia="' + x.data + '"><span class="mc-eti">' + diaLongo(x.data) + (x.data === hojeData(d) ? ' · HOJE' : '') + '</span><b>' + esc(f.titulo) + '</b>' +
+      var ft = fotoDoDia(x, f);
+      var topo = '<span class="mc-eti">' + diaLongo(x.data) + (x.data === hojeData(d) ? ' · HOJE' : '') + '</span><b>' + esc(f.titulo) + '</b>';
+      cards.push('<button type="button" class="mc mc-dia' + (f.titulo.length > 60 ? ' mc-longo' : '') + (ft ? ' foto' : '') + '" data-mesa-dia="' + x.data + '">' +
+        (ft ? '<span class="mc-img" style="background-image:url(&quot;' + esc(ft.url) + '&quot;)">' + (ft.credito ? '<span class="mc-cred">' + esc(ft.credito) + '</span>' : '') + topo + '</span><span class="mc-resto">' : topo) +
         (f.frase ? '<p>' + esc(f.frase) + '</p>' : '') +
         (function () { var outros = fatosDoDia(x.d).filter(function (o) { return o.id !== f.id && !o.textoId; }).slice(-(f.frase ? 1 : 3)).reverse(); return outros.length ? '<ul class="mc-outros">' + outros.map(function (o) { return '<li><span>' + horaDe(o.em) + '</span>' + esc(o.titulo) + '</li>'; }).join('') + '</ul>' : ''; })() +
-        '<span class="mc-pe"><span class="mc-linha c-' + sg + '">' + miniLinha(x.d.serie || [], (x.d.cotacao || {}).fechamentoAnterior) + '</span><span class="mc-num"><small>DÓLAR NO DIA</small><em class="c-' + sg + '">' + (fc.pct != null ? (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + F.pct(Math.abs(fc.pct)) : '') + '</em></span></span></button>');
+        '<span class="mc-pe"><span class="mc-linha c-' + sg + '">' + miniLinha(x.d.serie || [], (x.d.cotacao || {}).fechamentoAnterior) + '</span><span class="mc-num"><small>DÓLAR NO DIA</small><em class="c-' + sg + '">' + (fc.pct != null ? (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + F.pct(Math.abs(fc.pct)) : '') + '</em></span></span>' + (ft ? '</span>' : '') + '</button>');
     });
     if (cards.length) html += '<div class="mesa-cards">' + cards.join('') + '</div>';
     // linhas no formato do "O que mexeu", por dia
@@ -907,6 +935,7 @@
   }
   window.SpotFita = function (x) {
     if (x.videos) EXTRA.videos = x.videos;
+    if (x.fotos) EXTRA.fotos = x.fotos;
     if (x.dias) EXTRA.dias = x.dias;
     if (x.diegoDias) EXTRA.diegoDias = x.diegoDias;
     if (!estado.dados) return;

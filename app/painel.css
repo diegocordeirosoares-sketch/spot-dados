@@ -1224,3 +1224,21 @@ body.com-roda .sw .sw-balao{display:none!important}
 .mc-num{display:flex;justify-content:space-between;align-items:baseline;text-align:left}
 .mc-num em{font-size:20px}
 .ml-eixo{font-size:10px}
+/* cartão do dia com foto do banco da Mesa */
+.mc-dia.foto{background:#15181b;color:#fff;padding:0}
+.mc-dia.foto .mc-img{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:210px;background:#222 center/cover no-repeat;padding:16px 18px 14px}
+.mc-dia.foto .mc-img:before{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(10,12,14,.95) 8%,rgba(10,12,14,.35) 55%,rgba(10,12,14,.1))}
+.mc-dia.foto .mc-img>*{position:relative}
+.mc-dia.foto .mc-cred{position:absolute;top:10px;right:12px;max-width:70%;font:500 9px ui-monospace,Menlo,monospace;color:rgba(255,255,255,.8);background:rgba(0,0,0,.45);padding:2px 6px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc-dia.foto .mc-eti{color:rgba(255,255,255,.8)}
+.mc-dia.foto b{color:#fff;font-size:22px;margin-top:6px}
+.mc-dia.foto .mc-resto{padding:4px 18px 16px;display:flex;flex-direction:column;flex:1}
+.mc-dia.foto p{color:#c9cdd1}
+.mc-dia.foto .mc-outros{border-top:0;padding-top:6px}
+.mc-dia.foto .mc-outros li{color:#d6d9dc}
+.mc-dia.foto .mc-outros span,.mc-dia.foto .mc-num small,.mc-dia.foto .ml-eixo{color:#8d9296}
+.mc-dia.foto .mc-pe{border-top-color:#2b2f33}
+.mc-dia.foto .ml-eixo .ml-v{color:#fff}
+.mc-dia.foto .ml-ponto{box-shadow:0 0 0 2.5px #15181b}
+.mc-dia.foto .ml-tag-ontem{background:#15181b}
+.mc-dia.foto .c-up{color:#FF5A5A}.mc-dia.foto .c-dn{color:#3DDC84}
