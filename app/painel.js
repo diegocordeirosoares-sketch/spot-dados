@@ -32,6 +32,9 @@
     var cab = document.querySelector('.popup-header'), comp = cab && cab.querySelector('.cab-comp'), ta = cab && cab.querySelector('.titulo-app'), da = cab && cab.querySelector('.data-app');
     if (cab && comp) {
       if (ta && da) { var sub = ta.querySelector('span'); if (sub) sub.remove(); ta.appendChild(da); }
+      // 06/12 (Diego): a marca oficial da Mesa no lugar do nome escrito
+      var nome = ta && ta.querySelector('b'); if (nome) nome.outerHTML = '<img class="marca-mesa" src="imagens/marca-mesa.png" alt="Mesa de Câmbio" width="98" height="34">';
+      var mc = cab.querySelector('.marca'); if (mc) mc.style.display = 'none';
       var grupo = document.createElement('div'); grupo.className = 'cab-bts';
       grupo.innerHTML = '<button type="button" class="cab-bt" data-tour aria-label="Conhecer o app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4.1"/><circle cx="12" cy="17.6" r=".6" fill="currentColor"/></svg></button>' +
         '<button type="button" class="cab-bt" data-avisos aria-label="Avisos de taxa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3.5v3M8 16v4.5"/><rect x="5.5" y="6.5" width="5" height="9.5" rx="1.2"/><path d="M16 7v3.5M16 17.5v3"/><rect x="13.5" y="10.5" width="5" height="7" rx="1.2" fill="currentColor"/></svg><b class="cab-n" id="avisos-n" hidden></b></button>';
@@ -247,7 +250,7 @@
       diaEdicao: pd.weekday.replace('-feira', ''), perfil: perfil(), usdCurto: usdCurto, fatos: fatosDoDia(d),
       proximo: proximo, aguardando: pend ? { id: pend.id, em: pend.em, nome: pend.nomeCurto || pend.titulo } : null,
       vencimento: vs ? { valor: vs.valor, lado: vs.lado, quando: quandoTxt(diasAte(vs.data)) } : null,
-      temAlerta: alertas().length > 0, movimento: movimentoDesde, fezTour: jaUsou('tour'), leitura: !!(d.leitura && d.leitura.texto && !d._edicaoAntiga && mom !== 'fimdesemana'), jaDisse: disse || {} };
+      temAlerta: alertas().length > 0, alertas: alertas(), movimento: movimentoDesde, fezTour: jaUsou('tour'), leitura: !!(d.leitura && d.leitura.texto && !d._edicaoAntiga && mom !== 'fimdesemana'), jaDisse: disse || {} };
   }
   // dólar no momento do fato e agora, pela linha do dia (só se há ponto antes do fato e passaram 3 min)
   function movimentoDesde(f) {
@@ -258,7 +261,7 @@
   function ligarConversa(d) {
     var fatos = fatosDoDia(d);
     if (!conversa) {
-      conversa = CONVERSA.criar({ F: F, movimento: movimentoDesde, hoje: function () { return hojeData(d); }, roteiro: function (disse) { return CONVERSA.roteiro(ctxConversa(estado.dados, disse)); },
+      conversa = CONVERSA.criar({ F: F, movimento: movimentoDesde, alvo: function () { var c = estado.dados && estado.dados.cotacao, a = alertas()[0]; return c && c.valor && a ? { valor: a.valor, agora: c.valor } : null; }, hoje: function () { return hojeData(d); }, roteiro: function (disse) { return CONVERSA.roteiro(ctxConversa(estado.dados, disse)); },
         aoFalar: function (f) { if (spot) { var sv = spot.el.querySelector('.sw-botao svg'); if (sv) try { SpotDesenho.pulsar(sv, spot.prefixo); } catch (x) {} }; if (f.novo) conta('conversa/novo'); } });
       conversa.montar($('#conversa'));
       conversa.comecar(fatos);
@@ -302,11 +305,18 @@
   // Mesma ideia do driver.js e do Shepherd (bibliotecas abertas de tour), feito aqui em poucas linhas para não pesar o app.
   var PASSOS = [
     { alvo: '#conversa', aba: 'agora', t: 'Aqui eu converso com você', x: 'Conto como está o dia, qual é o próximo dado e o que ele pode fazer com o seu lado. Quando sai algo novo, eu interrompo e aviso.' },
-    { alvo: '#fig', aba: 'agora', t: 'O gráfico do dia', x: 'Cada ponto numerado é um fato. Toque nele e eu te conto o que aconteceu naquela hora.' },
+    { alvo: '#fig', aba: 'agora', t: 'O gráfico do dia', x: 'A linha anda o dia todo. Cada ponto numerado é um fato: toque e eu conto o que aconteceu naquela hora. A linha pontilhada azul é o seu aviso de taxa.' },
     { alvo: '[data-avisos]', t: 'Seus avisos de taxa', x: 'Escolha um valor e eu te aviso quando o dólar chegar lá. O número mostra quantos avisos estão ligados.' },
     { alvo: '#spot-slot', aba: 'agora', t: 'Toque em mim', x: 'Abro o menu com por que mexeu, seus vencimentos, a conta em reais e o contato da Mesa.' },
-    { alvo: '.doca .tabbar', t: 'As outras abas', x: 'O que mexeu no dia, a Mesa com os vídeos do Diego, o que vem aí na agenda e os dados para consulta.' },
-    { alvo: '[data-tour]', t: 'Quer rever?', x: 'É só tocar aqui. Bom proveito.' }
+    { alvo: '#p-mexeu .lista', aba: 'mexeu', t: 'O que mexeu', x: 'Tudo o que moveu o dólar hoje, na ordem. Em cada fato, "E eu com isso?" explica o efeito no seu lado.' },
+    { alvo: '#p-mesa .mesa-cards', aba: 'mesa', t: 'A Mesa', x: 'Os vídeos do Diego e o fato que mais mexeu em cada dia da semana.' },
+    { alvo: '#p-vem .ag.prox, #p-vem .ag', aba: 'vem', t: 'Vem aí', x: 'A agenda dos próximos dados, com a hora de Brasília e quanto falta.' },
+    { alvo: '#leitura', aba: 'vem', t: 'Leitura do Diego', x: 'O que o Diego vai acompanhar no dia, em texto e, quando tem, em áudio.' },
+    { alvo: '#p-consulta .sec-h', aba: 'consulta', t: 'Fechamento de ontem', x: 'Dólar, PTAX, euro, dólar futuro e Ibovespa do pregão anterior, com fonte e horário.' },
+    { alvo: '#termometros', aba: 'consulta', t: 'Termômetros da manhã', x: 'EWZ, EEM e DXY e o que mais mexe lá fora antes de o mercado abrir aqui. Toque em cada um e eu explico.' },
+    { alvo: '.pane:not([hidden]) .quem-rodape', aba: 'consulta', t: 'Falar com a Mesa', x: 'Aqui você fala com o Diego e a equipe pelo WhatsApp, para cotar ou tirar dúvida antes de fechar câmbio.' },
+    { alvo: '.doca .tabbar', t: 'As abas', x: 'Agora, Mexeu, Mesa, Vem aí e Consulta. A aba aberta mostra o nome.' },
+    { alvo: '[data-tour]', aba: 'agora', t: 'Quer rever?', x: 'É só tocar aqui. Bom proveito.' }
   ];
   function tour() {
     usou('tour'); conta('toque/tour');
@@ -314,11 +324,12 @@
     var fundo = document.createElement('div'); fundo.className = 'tour'; fundo.innerHTML = '<div class="tour-luz"></div><div class="tour-bal" role="dialog" aria-live="polite"></div>';
     document.body.appendChild(fundo);
     var i = 0, luz = fundo.querySelector('.tour-luz'), bal = fundo.querySelector('.tour-bal');
-    function fim() { fundo.remove(); if (conversa) conversa.pausar(estado.aba !== 'agora'); }
+    function fim() { fundo.remove(); if (conversa) conversa.pausar(estado.aba !== 'agora'); reposicionar(50); }
     function ir(n) {
       i = n; if (i >= PASSOS.length) return fim();
       var p = PASSOS[i]; if (p.aba && estado.aba !== p.aba) irPara(p.aba);
       var el = document.querySelector(p.alvo); if (!el || !el.offsetParent) return ir(i + 1);
+      if (spot) spot.el.classList.add('cobrindo');
       var r0 = el.getBoundingClientRect();
       if (r0.top < 60 || r0.bottom > innerHeight - 110) el.scrollIntoView({ block: 'center' });
       setTimeout(function () {
@@ -578,6 +589,9 @@
     if (hs[hs.length - 1] > h1) { s = s.filter(function (p) { return horaNum(p.em) <= h1; }); hs = s.map(function (p) { return horaNum(p.em); }); }
     h0 = Math.min(h0, Math.floor(hs[0]));
     var vals = s.map(function (p) { return p.valor; }); if (c.fechamentoAnterior) vals.push(c.fechamentoAnterior);
+    // 06/12 (Diego): a taxa do aviso do cliente aparece no gráfico; se estiver perto (até 2%), a escala abre para ela caber
+    var avs = EM_WEB ? alertas() : [], ref0 = c.valor || s[s.length - 1].valor;
+    avs.forEach(function (a) { if (Math.abs(a.valor / ref0 - 1) <= 0.02) vals.push(a.valor); });
     var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), rg = Math.max(hi - lo, 0.02);
     lo -= rg * 0.25; hi += rg * 0.3;
     var X = function (h) { return pl + (h - h0) / (h1 - h0) * (W - pl - pr); };
@@ -591,6 +605,12 @@
     }
     for (var hx = h0, passoH = h1 - h0 > 9 ? 2 : 1; hx <= h1; hx += passoH) g += '<text x="' + X(hx) + '" y="' + (H - 4) + '" text-anchor="middle">' + hx + 'h</text>';
     if (c.fechamentoAnterior) g += '<line class="ontem" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(c.fechamentoAnterior) + '" y2="' + Y(c.fechamentoAnterior) + '"/>';
+    avs.forEach(function (a) {
+      var dentro = a.valor >= lo && a.valor <= hi, ya = dentro ? Y(a.valor) : (a.valor > hi ? pt - 2 : H - pb + 2);
+      var txt = 'seu aviso ' + F.num(a.valor, 3) + (dentro ? '' : a.valor > hi ? ' (acima)' : ' (abaixo)');
+      if (dentro) g += '<line class="aviso-lin" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + ya.toFixed(1) + '" y2="' + ya.toFixed(1) + '"/>';
+      g += '<text class="aviso-txt" x="' + (pl + 4) + '" y="' + (dentro ? ya - 4 : a.valor > hi ? pt + 8 : H - pb - 4).toFixed(1) + '">' + txt + '</text>';
+    });
     var pts = s.map(function (p, i) { return [X(hs[i]), Y(p.valor)]; });
     var linha = pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
     g += '<path d="' + linha + ' L' + pts[pts.length - 1][0].toFixed(1) + ' ' + (H - pb) + ' L' + pts[0][0].toFixed(1) + ' ' + (H - pb) + 'Z" fill="url(#area)"/>';
@@ -779,7 +799,7 @@
       dest = cand.length ? cand[0].id : null;
     }
     var ag = vis.filter(function (x) { return x.grupo === 'agenda'; }), fora = vis.filter(function (x) { return x.grupo !== 'agenda'; });
-    html += '<div class="sec-h"><h2>Termômetros da manhã</h2><span>' + esc([te.hora, te.fonte].filter(Boolean).join(' · ')) + '</span></div>';
+    html += '<div class="sec-h" id="termometros"><h2>Termômetros da manhã</h2><span>' + esc([te.hora, te.fonte].filter(Boolean).join(' · ')) + '</span></div>';
     if (ag.length) { html += '<p class="grupo">Agenda do Câmbio</p><div class="linhas">'; ag.forEach(function (it) { html += linha(it, it.id === dest, it.id === dest); }); html += '</div>'; }
     if (fora.length) { html += '<p class="grupo">' + (ag.length ? 'Lá fora' : 'Lá fora, pré-mercado e véspera') + '</p><div class="linhas">'; fora.forEach(function (it) { html += linha(it, it.id === dest, it.id === dest); }); html += '</div>'; }
     html += '</div><div><div class="sec-h"><h2>Fontes e horários</h2><span>Brasília</span></div><ul class="fontes">';
@@ -1765,6 +1785,11 @@
     pane.querySelectorAll('img, svg, canvas, input, video, iframe, .chip, .player, .fig, .vit, .video-capa, .pend-th, .fl-th').forEach(function (el) {
       if (el.closest('.sw') || (el.tagName === 'svg' && el.parentNode.closest('svg'))) return;
       var r = el.getBoundingClientRect(); if (r.width > 2 && r.height > 2 && r.bottom > rr.top && r.top < rr.bottom) cx.push([r.left, r.top, r.right, r.bottom]);
+    });
+    // 06/12 (Diego): linhas de lista, cartões e botões contam inteiros (antes o vão entre o título e o número parecia livre)
+    pane.querySelectorAll('button, [role=button], article, li, .mc, .lin, .card, .stats-dobra, .conversa, .fita-seg, .ag-par > *').forEach(function (el) {
+      if (el.closest('.sw') || el.hidden || !el.offsetParent) return;
+      var r = el.getBoundingClientRect(); if (r.width > 2 && r.height > 2 && r.height < rr.height * 0.8 && r.bottom > rr.top && r.top < rr.bottom) cx.push([r.left, r.top, r.right, r.bottom]);
     });
     // 05/12: o aviso de instalar e os botões também contam inteiros (o $pot não senta em cima de botão)
     document.querySelectorAll('.instalar, .pane:not([hidden]) button.mini, .pane:not([hidden]) .eeu-bt, .pane:not([hidden]) .mesa-chips').forEach(function (el) {

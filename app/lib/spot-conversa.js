@@ -36,7 +36,7 @@
   function andou(f, c) {
     var m = c.movimento && c.movimento(f); if (!m) return '';
     var F = c.F, pc = (m.para / m.de - 1) * 100;
-    if (Math.abs(pc) < 0.05) return ' Desde as ' + hr(F, f.em) + ' eu fiquei praticamente parado, em R$ ' + F.num(m.para, 3) + '.';
+    if (Math.abs(pc) < 0.05) return '';
     return ' Desde as ' + hr(F, f.em) + ' eu ' + (pc > 0 ? 'subi ' : 'caí ') + F.pct(Math.abs(pc)) + ', de R$ ' + F.num(m.de, 3) + ' para R$ ' + F.num(m.para, 3) + '.';
   }
   // Monta a conversa do momento. ctx vem pronto do painel (ver painel.js, ctxConversa).
@@ -62,6 +62,11 @@
       out.push({ id: 'lado', rot: 'seu lado', html: 'Seus <b>' + esc(c.usdCurto(p.valor)) + '</b> ' + (NOME_LADO[p.objetivo] || '') + (NOME_LADO[p.objetivo] ? ' ' : '') + (lado === 'recebe' ? 'valem' : 'custam') + (dia === 'aberto' || dia === 'depois' ? ' hoje' : ', pela última cotação,') + ' <b>R$ ' + F.num(total, 0) + '</b>' +
         (dif != null && Math.abs(dif) >= 1 ? ', <span class="' + (dif > 0 ? 'up' : 'dn') + '">R$ ' + F.num(Math.abs(dif), 0) + (dif > 0 ? ' a mais' : ' a menos') + '</span> que ' + (dia === 'aberto' || dia === 'depois' ? 'ontem.' : 'no dia anterior.') : '.') });
     } else if (!p) out.push({ id: 'lado', rot: 'seu lado', html: 'Me conta o seu lado no dólar e eu passo a falar do seu bolso, em reais.', acao: { t: 'Escolher meu lado', ir: 'lado' } });
+
+    // 2b. o aviso de taxa do cliente: quanto falta
+    var alv = c.alertas && c.alertas[0];
+    if (alv && cot) { var fx = (alv.valor / cot - 1) * 100;
+      out.push({ id: 'alvo:' + alv.valor, rot: 'seu aviso', html: 'Seu aviso está em <b>R$ ' + F.num(alv.valor, 3) + '</b>. Para chegar lá eu preciso ' + (fx > 0 ? 'subir' : 'cair') + ' <b>' + F.pct(Math.abs(fx)) + '</b> de onde estou agora.', acao: { t: 'Ver no gráfico', ir: 'grafico:' } }); }
 
     // 3. o último dado e o que o mercado fez
     var ult = c.fatos.filter(function (f) { return f.frase; }).slice(-1)[0];
@@ -106,8 +111,13 @@
   function falaNova(f, c) {
     if (f.diego) return { id: 'novo:' + f.id, rot: 'saiu agora', novo: true, html: 'O Diego acabou de escrever: <b>' + esc(f.titulo) + '</b>.', acao: { t: 'Ler o texto', ir: 'mexeu' } };
     return { id: 'novo:' + f.id, rot: c.foraDoApp ? 'enquanto você estava fora' : 'saiu agora', novo: true,
-      html: (c.foraDoApp ? 'Saiu ' : 'Saiu agora ') + '<b>' + esc(f.titulo) + '</b>' + (f.frase ? '. ' + esc(frases(f.frase)) : ', às ' + hr(c.F, f.em) + '.') + andou(f, c),
+      html: (c.foraDoApp ? 'Saiu ' : 'Saiu agora ') + '<b>' + esc(f.titulo) + '</b>' + (f.frase ? '. ' + esc(frases(f.frase)) : ', às ' + hr(c.F, f.em) + '.') + andou(f, c) + faltaAlvo(c),
       acao: { t: 'Ver no gráfico', ir: 'grafico:' + f.id } };
+  }
+  function faltaAlvo(c) {
+    var a = c.alvo && c.alvo(); if (!a) return '';
+    var fx = (a.valor / a.agora - 1) * 100;
+    return ' Para o seu aviso de R$ ' + c.F.num(a.valor, 3) + ', agora falta ' + (fx > 0 ? 'subir ' : 'cair ') + c.F.pct(Math.abs(fx)) + '.';
   }
 
   // Controlador: guarda o que já foi dito, mostra uma fala por vez e para quando o leitor sai da aba
@@ -116,7 +126,7 @@
     var hoje = op.hoje(), guard = lerDisse();
     function lerDisse() { try { var g = JSON.parse(localStorage.getItem('spot-conversa')); return g && g.dia === hoje ? g : { dia: hoje, disse: {}, fatos: null }; } catch (e) { return { dia: hoje, disse: {}, fatos: null }; } }
     function gravar() { try { localStorage.setItem('spot-conversa', JSON.stringify(guard)); } catch (e) {} }
-    function tempoDe(f) { var n = f.html.replace(/<[^>]+>/g, '').split(/\s+/).length; return Math.min(9000, Math.max(4200, n * 300)); }
+    function tempoDe(f) { var n = f.html.replace(/<[^>]+>/g, '').split(/\s+/).length; return Math.min(16000, Math.max(6500, 2500 + n * 420)); } // 06/12 (Diego): mais tempo para ler
     function html() {
       if (!ditas.length) return '<div class="cv-linha cv-pensa"><span class="cv-rot"><i></i>$pot</span><span class="cv-pontos"><b></b><b></b><b></b></span></div>';
       var a = ditas[ditas.length - 1], b = ditas[ditas.length - 2];
@@ -173,7 +183,7 @@
         // fatos que saíram desde a última visita de hoje: o $pot conta primeiro
         var novos = guard.fatos ? fatos.filter(function (f) { return (guard.fatos.indexOf(f.id) < 0 || (f.frase && (guard.semFrase || []).indexOf(f.id) >= 0)) && conta(f); }) : [];
         guard.fatos = idsFatos(fatos); guard.semFrase = fatos.filter(function (f) { return !conta(f); }).map(function (f) { return f.id; }); gravar();
-        if (novos.length) { var n = falaNova(novos[novos.length - 1], { F: op.F, movimento: op.movimento, foraDoApp: true }); n.novo = false; fila.splice(1, 0, n); }
+        if (novos.length) { var n = falaNova(novos[novos.length - 1], { F: op.F, movimento: op.movimento, alvo: op.alvo, foraDoApp: true }); n.novo = false; fila.splice(1, 0, n); }
         proxima();
       },
       // chamado a cada atualização dos dados: se apareceu fato novo, interrompe
@@ -184,7 +194,7 @@
         guard.fatos = idsFatos(fatos); guard.semFrase = fatos.filter(function (f) { return !conta(f); }).map(function (f) { return f.id; }); gravar();
         if (!novos.length) return false;
         clearTimeout(timer); timer = null; fila = [];
-        var f = falaNova(novos[novos.length - 1], { F: op.F, movimento: op.movimento });
+        var f = falaNova(novos[novos.length - 1], { F: op.F, movimento: op.movimento, alvo: op.alvo });
         fila.push(f); proxima();
         return novos[novos.length - 1];
       },
