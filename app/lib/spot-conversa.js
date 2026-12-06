@@ -117,7 +117,7 @@
   function faltaAlvo(c) {
     var a = c.alvo && c.alvo(); if (!a) return '';
     var fx = (a.valor / a.agora - 1) * 100;
-    return ' Com isso, para chegar no seu aviso de <b>R$ ' + c.F.num(a.valor, 3) + '</b>, agora falta eu ' + (fx > 0 ? 'subir ' : 'cair ') + '<b>' + c.F.pct(Math.abs(fx)) + '</b>.';
+    return ' Com isso, para chegar ao seu aviso de <b>R$ ' + c.F.num(a.valor, 3) + '</b>, agora eu preciso ' + (fx > 0 ? 'subir ' : 'cair ') + '<b>' + c.F.pct(Math.abs(fx)) + '</b>.';
   }
 
   // Controlador: guarda o que já foi dito, mostra uma fala por vez e para quando o leitor sai da aba
