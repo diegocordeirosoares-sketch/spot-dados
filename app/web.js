@@ -24,9 +24,26 @@
       return v;
     }).catch(function () { return null; });
   }
+  // 06/12: a linha do dia inteiro vem do servidor de avisos, que grava o dólar a cada 5 minutos (9h às 18h, dias úteis)
+  var URL_SERIE = 'https://spot-avisos.mesadecambio.workers.dev/serie';
+  function serieDoDia() {
+    return fetch(URL_SERIE, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  }
+  function mesclar(d, s) {
+    if (!d || !s || !Array.isArray(s.pontos) || s.dia !== d.edicao.data) return d;
+    var ref = d.cotacao && (d.cotacao.valor || d.cotacao.fechamentoAnterior), x = JSON.parse(JSON.stringify(d));
+    var tem = x.serie.map(function (p) { return new Date(p.em).getTime(); });
+    s.pontos.forEach(function (p) {
+      var t = new Date(p.em).getTime();
+      if (!(p.valor > 1) || (ref && Math.abs(p.valor / ref - 1) > 0.03) || tem.some(function (y) { return Math.abs(y - t) < 120000; })) return;
+      x.serie.push({ id: 's' + p.em, em: p.em, valor: +p.valor, casas: 4, fonte: 'AwesomeAPI', url: null, evento: null }); tem.push(t);
+    });
+    x.serie.sort(function (a, b) { return new Date(a.em) - new Date(b.em); });
+    return x;
+  }
   function buscar() {
-    return Promise.all([pegar('hoje.json'), pegar('diego.json'), viva()]).then(function (r) {
-      var d = valido(r[0]) ? r[0] : ultimo.d, dg = r[1] || ultimo.dg;
+    return Promise.all([pegar('hoje.json'), pegar('diego.json'), viva(), serieDoDia()]).then(function (r) {
+      var d = valido(r[0]) ? mesclar(r[0], r[3]) : ultimo.d, dg = r[1] || ultimo.dg;
       if (d) { ultimo.d = d; guardar('spot-hoje', d); }
       if (dg) { ultimo.dg = dg; guardar('spot-diego', dg); }
       // a cotação ao vivo vem de um serviço gratuito: se fugir mais de 3% da última da Mesa, não entra

@@ -49,6 +49,17 @@
     clearTimeout(moverIndicador.t); moverIndicador.t = setTimeout(function () { ind.style.width = at.offsetWidth + 'px'; ind.style.transform = 'translateX(' + at.offsetLeft + 'px)'; }, 380);
   }
   if (EM_WEB) { addEventListener('resize', moverIndicador); setTimeout(moverIndicador, 50); }
+  // 06/12 (Diego): a barra flutuante não pode esconder informação. Rolando para baixo ela desce e some;
+  // ao parar de rolar, rolar para cima ou chegar ao fim da página, ela volta.
+  if (EM_WEB) (function () {
+    var r = document.getElementById('rolagem'), ant = 0, t = null; if (!r) return;
+    r.addEventListener('scroll', function () {
+      var y = r.scrollTop, fim = y + r.clientHeight >= r.scrollHeight - 4;
+      if (y - ant > 6 && y > 60 && !fim) document.body.classList.add('doca-some');
+      else if (ant - y > 6 || fim) document.body.classList.remove('doca-some');
+      ant = y; clearTimeout(t); t = setTimeout(function () { document.body.classList.remove('doca-some'); }, 1200);
+    }, { passive: true });
+  })();
   var VERSAO_DIEGO = params.get('versao') === 'diego' || window.SPOT_VERSAO_DIEGO === true;
   var temChrome = typeof chrome !== 'undefined' && chrome.storage && chrome.storage.sync;
   var MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];

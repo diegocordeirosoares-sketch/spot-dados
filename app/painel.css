@@ -1309,3 +1309,6 @@ body.em-web #rolagem{padding-bottom:84px}
 .tour-bts [data-tour-seg]{color:#121212;background:#F1F2F0;padding:7px 14px;border-radius:99px}
 @media (prefers-reduced-motion:reduce){.tour-luz,.tour-bal,body.em-web .doca .tab .doca-txt{transition:none}}
 body.em-web .doca .tabbar.medindo .doca-txt{transition:none!important}
+body.em-web .tabs-wrap.doca{transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .25s}
+body.em-web.doca-some .tabs-wrap.doca{transform:translateY(130%);opacity:0}
+@media (prefers-reduced-motion:reduce){body.em-web .tabs-wrap.doca{transition:none}}

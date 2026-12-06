@@ -27,10 +27,13 @@
       d._viva = true;
       d._edicaoAntiga = !mesmaData;
       if (mesmaData && viva.pontos) {
-        var ult = d.serie.length ? new Date(d.serie[d.serie.length - 1].em).getTime() : 0;
+        // 06/12: os pontos ao vivo entram no meio da linha também (antes só depois do último ponto da Mesa)
+        var tem = d.serie.map(function (p) { return new Date(p.em).getTime(); });
         viva.pontos.forEach(function (p) {
-          if (new Date(p.em).getTime() > ult) d.serie.push({ id: 'v' + p.em, em: p.em, valor: p.valor, casas: 4, fonte: viva.fonte, url: null, evento: null });
+          var t = new Date(p.em).getTime();
+          if (!tem.some(function (x) { return Math.abs(x - t) < 120000; })) { d.serie.push({ id: 'v' + p.em, em: p.em, valor: p.valor, casas: 4, fonte: p.fonte || viva.fonte, url: null, evento: null }); tem.push(t); }
         });
+        d.serie.sort(function (a, b) { return new Date(a.em) - new Date(b.em); });
       }
       if (!mesmaData) {
         // A edição é de outro dia: o gráfico mostra só as cotações ao vivo registradas hoje.
