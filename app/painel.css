@@ -1291,8 +1291,8 @@ body.em-web .doca-ind{top:6px;bottom:6px;border-radius:999px;background:#F1F2F0}
 body.em-web .doca .tab .tab-n{top:9px;right:9px}
 body.em-web #rolagem{padding-bottom:84px}
 /* folha de avisos: os avisos ligados ficam no alto, lado a lado */
-.av-lista{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
-.av-lista button{display:flex;align-items:baseline;gap:6px;padding:8px 10px;border:1px solid #2E2E2E;border-radius:8px;background:none;color:inherit;font:inherit;cursor:pointer}
+.av-lista{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 16px}
+.av-lista button{display:flex;align-items:baseline;gap:6px;padding:8px 9px;white-space:nowrap;min-width:0;border:1px solid #2E2E2E;border-radius:8px;background:none;color:inherit;font:inherit;cursor:pointer}
 .av-lista span{font:500 11px "Plex Mono",ui-monospace,monospace;color:#8E8E8E}.av-lista b{font-weight:600}.av-lista i{font-style:normal;font:500 11px "Plex Mono",ui-monospace,monospace;color:#83B8F2}
 #sroda-recado u{color:#83B8F2;text-underline-offset:3px;cursor:pointer;font:500 13px "Plex Mono",ui-monospace,monospace;white-space:nowrap}
 /* tour: holofote e balão do $pot */
@@ -1317,9 +1317,17 @@ body.em-web.doca-some .tabs-wrap.doca{transform:translateY(130%);opacity:0}
 body.em-web .marca-mesa{display:block;height:34px;width:auto}
 body.em-web .agora-topo{position:relative;isolation:isolate}
 body.em-web .ag-hero{position:relative}
-body.em-web .ag-hero:before{content:"";position:absolute;z-index:-1;right:-6px;top:-18px;width:250px;height:122px;background:url(imagens/nota-detalhe.png) right top/contain no-repeat;opacity:.16;pointer-events:none;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 40%);mask-image:linear-gradient(to right,transparent 0,#000 40%)}
+body.em-web .ag-hero:before{content:"";position:absolute;z-index:-1;right:100px;top:-16px;width:150px;height:192px;background:url(imagens/nota-franklin.png) center 0/cover no-repeat;opacity:.13;pointer-events:none;-webkit-mask-image:radial-gradient(closest-side,#000 55%,transparent);mask-image:radial-gradient(closest-side,#000 55%,transparent)}
 .fig .aviso-lin{stroke:#83B8F2;stroke-width:1.2;stroke-dasharray:2 4;opacity:.9}
-.fig .aviso-txt{fill:#83B8F2;font:500 10px "Plex Mono",ui-monospace,monospace}
+.fig .aviso-txt{fill:#83B8F2;font:500 10.5px "Plex Mono",ui-monospace,monospace}
 .sw.dock.solto.flutua.cobrindo .sw-botao,.sw.dock.solto.flutua.cobrindo .spot-n{opacity:.2!important}
 .tour ~ .sw .sw-botao{opacity:.2}
 .fig .aviso-tag rect{fill:#121212;stroke:rgba(131,184,242,.45);stroke-width:1}
+
+/* 06/12: recado da folha do aviso (travas) */
+.alerta-msg{margin:6px 2px 0;min-height:0;font-size:13px;line-height:1.35;color:#E8A0A0}
+.alerta-msg:empty{display:none}
+.folha button:disabled,.folha input:disabled{opacity:.45}
+.leg .leg-aviso i{background:none;height:0;border-top:1.5px dotted #83B8F2}
+.fita[data-modo="semana"] .fita-leg>span:first-child,.fita[data-modo="mes"] .fita-leg>span:first-child{display:none}
+.av-lista i{margin-left:auto}

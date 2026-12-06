@@ -9,7 +9,7 @@ const SERVICOS_PUSH = /^(fcm\.googleapis\.com|android\.googleapis\.com|web\.push
 const URL_DOLAR = 'https://economia.awesomeapi.com.br/json/last/USD-BRL';
 const URL_HOJE = 'https://raw.githubusercontent.com/diegocordeirosoares-sketch/spot-dados/main/hoje.json';
 const URL_DIEGO = 'https://raw.githubusercontent.com/diegocordeirosoares-sketch/spot-dados/main/diego.json';
-const MAX_ALERTAS = 5;
+const MAX_ALERTAS = 4;
 
 // ---------------------------------------------------------------- utilidades
 const te = new TextEncoder();
@@ -106,8 +106,11 @@ function validarSub(s) {
 }
 function validarAlertas(a) {
   if (!Array.isArray(a)) return [];
-  return a.slice(0, MAX_ALERTAS).map((x) => ({ v: Math.round(+x.valor * 10000) / 10000, d: x.dir === 'abaixo' ? 'abaixo' : 'acima' }))
-    .filter((x) => x.v > 1 && x.v < 50);
+  // 06/12: no máximo 4, só valores possíveis (R$ 2 a R$ 15) e sem repetido
+  const vistos = new Set();
+  return a.slice(0, 20).map((x) => ({ v: Math.round(+(x && x.valor) * 1000) / 1000, d: x && x.dir === 'abaixo' ? 'abaixo' : 'acima' }))
+    .filter((x) => Number.isFinite(x.v) && x.v >= 2 && x.v <= 15 && !vistos.has(x.v) && vistos.add(x.v))
+    .slice(0, MAX_ALERTAS);
 }
 const chaveDe = async (endpoint) => 'i:' + (await sha256hex(endpoint)).slice(0, 40);
 async function gravar(env, chave, meta) {
@@ -161,9 +164,15 @@ export async function tratar(req, env) {
     const sub = validarSub(b.sub); if (!sub) return json(req, { erro: 'inscrição inválida' }, 400);
     const chave = await chaveDe(sub.endpoint);
     const meta = { s: sub, a: validarAlertas(b.alertas), t: b.textos ? 1 : 0, u: Date.now() };
-    try { await gravar(env, chave, meta); } catch (e) { return json(req, { erro: 'grande' }, 413); }
+    // 06/12: travas. Nada mudou = não grava de novo (poupa o limite diário do KV);
+    // aviso de teste no máximo 1 por minuto por aparelho.
+    const antes = await env.INSCRICOES.getWithMetadata(chave);
+    const m0 = antes && antes.metadata;
+    const igual = m0 && m0.t === meta.t && JSON.stringify(m0.a || []) === JSON.stringify(meta.a) && m0.s && m0.s.keys && m0.s.keys.auth === sub.keys.auth;
+    const testeRecente = m0 && m0.u && Date.now() - m0.u < 60000;
+    if (!igual) { try { await gravar(env, chave, meta); } catch (e) { return json(req, { erro: 'grande' }, 413); } }
     let teste = null;
-    if (b.testar) { try { teste = await enviar(env, sub, { titulo: '$pot', corpo: 'Pronto. Vou te avisar por aqui, mesmo com o app fechado.', url: env.APP_URL, tag: 'teste', ttl: 600 }); } catch (e) { teste = 'erro'; } }
+    if (b.testar && !testeRecente) { try { teste = await enviar(env, sub, { titulo: '$pot', corpo: 'Pronto. Vou te avisar por aqui, mesmo com o app fechado.', url: env.APP_URL, tag: 'teste', ttl: 600 }); } catch (e) { teste = 'erro'; } }
     return json(req, { ok: true, teste, alertas: meta.a.map((x) => ({ valor: x.v, dir: x.d })), textos: !!meta.t });
   }
   if (u.pathname === '/estado') {

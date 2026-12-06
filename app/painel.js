@@ -161,7 +161,7 @@
   function fitaHTML(d, vMin, vMax, ab) {
     var c = d.cotacao;
     return '<div class="fita" data-modo="' + estado.fita + '">' +
-      '<div class="fita-graf"><div class="fita-leg leg"><span><i></i>À vista</span><span class="leg-ontem"><i class="ontem"></i>Ontem</span></div><div class="fig" id="fig"><svg role="group" aria-label="Gráfico do dólar à vista. Use as setas para ir de um fato a outro."></svg></div><div class="fita-midia" id="fita-midia"></div></div>' +
+      '<div class="fita-graf"><div class="fita-leg leg"><span><i></i>À vista</span><span class="leg-ontem"><i class="ontem"></i>Ontem</span>' + (alertas().length ? '<span class="leg-aviso"><i></i>' + (alertas().length > 1 ? 'Seus avisos' : 'Seu aviso') + '</span>' : '') + '</div><div class="fig" id="fig"><svg role="group" aria-label="Gráfico do dólar à vista. Use as setas para ir de um fato a outro."></svg></div><div class="fita-midia" id="fita-midia"></div></div>' +
       '<div class="fita-faixa"><button type="button" class="stats-dobra" data-dobra aria-expanded="' + !!estado.statsAberto + '"><span>Faixa do dia</span><b>' + (vMin != null && vMax != null ? 'R$ ' + F.num(vMin, 3) + ' a ' + F.num(vMax, 3) : 'sem dados') + '</b><i aria-hidden="true"></i></button>' +
       '<div class="stats' + (!estado.statsAberto ? ' recolhido' : '') + '">' +
         '<div><span>' + (ab ? horaDe(ab.em) : 'Abertura') + '</span><b>' + (ab ? F.num(ab.valor, ab.casas || 3) : '—') + '</b></div>' +
@@ -568,6 +568,23 @@
     return s[s.length - 1].valor;
   }
 
+  // 06/12 (Diego): a linha do aviso aparece no Dia, na Semana e no Mês, até o dólar chegar lá ou o cliente tirar.
+  // Rótulos à direita, um embaixo do outro quando há mais de um aviso perto (no máximo 4 avisos).
+  function linhasDeAviso(avs, lo, hi, Y, x0, x1, topo, base) {
+    // a linha pontilhada e o valor colado na borda esquerda, na altura da linha (a direita é do ponto de agora e do vídeo).
+    // Linhas primeiro, etiquetas por cima; etiquetas muito perto descem para não se cobrir.
+    var linhas = '', tags = '', usados = [];
+    avs.slice().sort(function (a, b) { return b.valor - a.valor; }).forEach(function (a) {
+      var dentro = a.valor >= lo && a.valor <= hi, ya = dentro ? Y(a.valor) : a.valor > hi ? topo + 8 : base - 8;
+      var txt = (dentro ? '' : a.valor > hi ? 'acima ' : 'abaixo ') + F.num(a.valor, 3);
+      if (dentro) linhas += '<line class="aviso-lin" x1="' + x0 + '" x2="' + x1 + '" y1="' + ya.toFixed(1) + '" y2="' + ya.toFixed(1) + '"/>';
+      var tw = txt.length * 6.1 + 10, tx = x0 + 2, ty = Math.max(topo - 4, Math.min(base - 16, ya - 8));
+      for (var k = 0; k < 6 && usados.some(function (u) { return Math.abs(u - ty) < 17; }); k++) ty += 17;
+      usados.push(ty);
+      tags += '<g class="aviso-tag"><rect x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '" width="' + tw.toFixed(1) + '" height="16" rx="4"/><text class="aviso-txt" x="' + (tx + 5).toFixed(1) + '" y="' + (ty + 11.5).toFixed(1) + '">' + txt + '</text></g>';
+    });
+    return { linhas: linhas, tags: tags };
+  }
   function desenharGrafico() {
     var d = estado.dados, fig = $('#fig');
     if (!fig) return;
@@ -605,14 +622,7 @@
     }
     for (var hx = h0, passoH = h1 - h0 > 9 ? 2 : 1; hx <= h1; hx += passoH) g += '<text x="' + X(hx) + '" y="' + (H - 4) + '" text-anchor="middle">' + hx + 'h</text>';
     if (c.fechamentoAnterior) g += '<line class="ontem" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(c.fechamentoAnterior) + '" y2="' + Y(c.fechamentoAnterior) + '"/>';
-    avs.forEach(function (a) {
-      var dentro = a.valor >= lo && a.valor <= hi, ya = dentro ? Y(a.valor) : (a.valor > hi ? pt - 2 : H - pb + 2);
-      var txt = 'seu aviso ' + F.num(a.valor, 3) + (dentro ? '' : a.valor > hi ? ' (acima)' : ' (abaixo)');
-      if (dentro) g += '<line class="aviso-lin" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + ya.toFixed(1) + '" y2="' + ya.toFixed(1) + '"/>';
-      // 06/12 (Diego): o rótulo fica no alto, à direita, com fundo, para não sumir atrás da barra nem da linha
-      var tw = txt.length * 6.1 + 12, tx = W - pr - tw, tyy = dentro ? Math.max(pt, ya - 20) : a.valor > hi ? pt : H - pb - 20;
-      g += '<g class="aviso-tag"><rect x="' + tx.toFixed(1) + '" y="' + tyy.toFixed(1) + '" width="' + tw.toFixed(1) + '" height="17" rx="4"/><text class="aviso-txt" x="' + (tx + 6).toFixed(1) + '" y="' + (tyy + 12).toFixed(1) + '">' + txt + '</text></g>';
-    });
+    var lav = linhasDeAviso(avs, lo, hi, Y, pl, W - pr, pt, H - pb); g += lav.linhas;
     var pts = s.map(function (p, i) { return [X(hs[i]), Y(p.valor)]; });
     var linha = pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
     g += '<path d="' + linha + ' L' + pts[pts.length - 1][0].toFixed(1) + ' ' + (H - pb) + ' L' + pts[0][0].toFixed(1) + ' ' + (H - pb) + 'Z" fill="url(#area)"/>';
@@ -631,6 +641,7 @@
       if (ty < 2) ty = y + 9;
       return '<g class="tag-valor" aria-hidden="true"><rect x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '" width="' + tw.toFixed(1) + '" height="18" rx="5"/><text x="' + (tx + tw / 2).toFixed(1) + '" y="' + (ty + 12.5).toFixed(1) + '" text-anchor="middle">' + txt + '</text></g>';
     }
+    g += lav.tags;
     // ponto de agora, no fim da linha
     g += '<circle class="agora-pt" cx="' + xu.toFixed(1) + '" cy="' + yu.toFixed(1) + '" r="3.4"/>';
     marcas.forEach(function (m, i) {
@@ -949,6 +960,8 @@
     var pl = 14, pr = 14, pt = 92, pb = 14, slot = (W - pl - pr) / Math.max(1, k);
     var vals = []; dias.forEach(function (x) { (x.d.serie || []).forEach(function (p) { vals.push(p.valor); }); });
     if (dias[0] && dias[0].d.cotacao && dias[0].d.cotacao.fechamentoAnterior) vals.push(dias[0].d.cotacao.fechamentoAnterior);
+    var avs = alertas(), ref0 = (d.cotacao && d.cotacao.valor) || vals[vals.length - 1] || 0;
+    avs.forEach(function (a) { if (ref0 && Math.abs(a.valor / ref0 - 1) <= 0.03) vals.push(a.valor); });
     var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), rg = Math.max(hi - lo, 0.02); lo -= rg * 0.12; hi += rg * 0.08;
     var Y = function (v) { return pt + (hi - v) / (hi - lo) * (H - pt - pb); };
     var Xd = function (i, iso) { var h = Math.max(9, Math.min(18, horaNum(iso))); return pl + slot * i + (h - 9) / 9 * slot; };
@@ -969,7 +982,9 @@
     var cor = (fechamentoDia(dias[k - 1]).valor || 0) >= ((dias[0].d.cotacao || {}).fechamentoAnterior || 0) ? 'sobe' : 'cai';
     g += '<path d="' + linha + ' L' + pts[pts.length - 1][0].toFixed(1) + ' ' + H + ' L' + pts[0][0].toFixed(1) + ' ' + H + 'Z" fill="url(#area-p)"/>';
     g += '<path class="linha" d="' + linha + '"/>';
+    var lav = linhasDeAviso(avs, lo, hi, Y, pl, W - pr, pt, H - pb); g += lav.linhas;
     fatos.forEach(function (p) { g += '<circle class="fita-fato" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.6"/>'; });
+    g += lav.tags;
     var u = pts[pts.length - 1]; g += '<circle class="agora-pt" cx="' + u[0].toFixed(1) + '" cy="' + u[1].toFixed(1) + '" r="3.6"/>';
     svg.innerHTML = g;
     // rótulo de cada dia (fechamento e variação), por cima do gráfico
@@ -1222,8 +1237,37 @@
   var web = { arrastou: false, pos: null, faixaAnt: null };
   try { web.pos = JSON.parse(localStorage.getItem('spot-pos')); } catch (e) {}
   // ---------- alerta de preço (com o app aberto; com ele fechado precisa do serviço de avisos) ----------
-  function alertas() { try { return JSON.parse(localStorage.getItem('spot-alertas')) || []; } catch (e) { return []; } }
-  function salvarAlertas(a) { try { localStorage.setItem('spot-alertas', JSON.stringify(a)); } catch (e) {} }
+  // 06/12 (Diego): travas. No máximo 4 avisos; só valores possíveis; sem repetido; lista estragada não quebra o app.
+  var MAX_AVISOS = 4, AVISO_MIN = 2, AVISO_MAX = 15, AVISO_FAIXA = 0.2;
+  function limparAlertas(a) {
+    var vistos = {};
+    return (Array.isArray(a) ? a : []).filter(function (x) {
+      if (!x || typeof x !== 'object') return false;
+      var v = Math.round(+x.valor * 1000) / 1000;
+      if (!isFinite(v) || v < AVISO_MIN || v > AVISO_MAX || vistos[v]) return false;
+      vistos[v] = 1; x.valor = v; x.dir = x.dir === 'acima' ? 'acima' : 'abaixo'; return true;
+    }).slice(0, MAX_AVISOS);
+  }
+  function alertas() { try { return limparAlertas(JSON.parse(localStorage.getItem('spot-alertas'))); } catch (e) { return []; } }
+  function salvarAlertas(a) { try { localStorage.setItem('spot-alertas', JSON.stringify(limparAlertas(a))); } catch (e) {} }
+  // "5,70", "5.70", "R$ 5,700" e "5.700,5" viram número; o resto não
+  function lerValor(t) {
+    t = String(t || '').replace(/R\$|\s/g, '');
+    if (!/^[0-9.,]{1,9}$/.test(t)) return NaN;
+    if (t.indexOf(',') >= 0) t = t.replace(/\./g, '').replace(',', '.');
+    else if ((t.match(/\./g) || []).length > 1) return NaN;
+    return parseFloat(t);
+  }
+  function validarAviso(v, atual, lista) {
+    if (lista.length >= MAX_AVISOS) return 'Você já tem ' + MAX_AVISOS + ' avisos ligados. Tire um para criar outro.';
+    if (!isFinite(v) || !v) return 'Digite um valor em reais, por exemplo ' + F.num(atual * 1.01, 2) + '.';
+    v = Math.round(v * 1000) / 1000;
+    var lo = Math.max(AVISO_MIN, atual * (1 - AVISO_FAIXA)), hi = Math.min(AVISO_MAX, atual * (1 + AVISO_FAIXA));
+    if (v < lo || v > hi) return 'Escolha um valor entre R$ ' + F.num(lo, 2) + ' e R$ ' + F.num(hi, 2) + '.';
+    if (Math.abs(v / atual - 1) < 0.0005) return 'Esse valor é praticamente o de agora. Escolha um pouco acima ou abaixo.';
+    if (lista.some(function (x) { return Math.abs(x.valor - v) < 0.0005; })) return 'Você já tem um aviso em R$ ' + F.num(v, 3) + '.';
+    return '';
+  }
   function chipAlerta() {
     var a = alertas(); if (!a.length) return '';
     return '<div class="alertas">' + a.map(function (x, i) {
@@ -1269,24 +1313,35 @@
     };
     tx.onchange = function () { if (A.ligado()) A.trocarTextos(tx.checked, alertas()); };
   }
-  function sincronizarAvisos() { if (window.SpotAvisos) SpotAvisos.sincronizar(alertas()); }
+  // espera 1,5 s: tirar e pôr vários seguidos manda uma vez só ao servidor
+  var tSinc = 0;
+  function sincronizarAvisos() { clearTimeout(tSinc); tSinc = setTimeout(function () { if (window.SpotAvisos) SpotAvisos.sincronizar(alertas()); }, 1500); }
   function folhaAlerta() {
     conta('toque/alerta-de-preco');
     var c = estado.dados && estado.dados.cotacao, atual = c && c.valor, A = window.SpotAvisos;
     var ja = alertas();
-    var f = abrirFolha((ja.length ? '<div class="folha-eti">Seus avisos</div><div class="av-lista">' + ja.map(function (x, i) { return '<button type="button" data-tirar-alerta="' + i + '"><span>' + (x.dir === 'acima' ? 'acima de' : 'abaixo de') + '</span><b>R$ ' + F.num(x.valor, 3) + '</b><i>tirar</i></button>'; }).join('') + '</div>' : '') +
+    var f = abrirFolha((ja.length ? '<div class="folha-eti">Seus avisos</div><div class="av-lista">' + ja.map(function (x, i) { return '<button type="button" data-tirar-alerta="' + i + '"><span>' + (x.dir === 'acima' ? 'acima' : 'abaixo') + '</span><b>R$ ' + F.num(x.valor, 3) + '</b><i>tirar</i></button>'; }).join('') + '</div>' : '') +
       '<h3>Me avise quando o dólar chegar em</h3><p class="folha-sub">Agora: R$ ' + (atual ? F.num(atual, 3) : '…') + '</p>' +
-      '<label class="campo-valor"><span>R$</span><input id="alerta-valor" inputmode="decimal" placeholder="' + (atual ? F.num(atual * 1.01, 2) : '5,70') + '"></label>' +
+      (ja.length >= MAX_AVISOS ? '<p class="alerta-msg">Você já tem ' + MAX_AVISOS + ' avisos ligados, o máximo. Tire um acima para criar outro.</p>' : '') +
+      '<label class="campo-valor"><span>R$</span><input id="alerta-valor" inputmode="decimal" maxlength="9" autocomplete="off" placeholder="' + (atual ? F.num(atual * 1.01, 2) : '5,70') + '"></label>' +
       '<div class="atalhos-valor">' + (atual ? [-1, -0.5, 0.5, 1].map(function (p) { var v = atual * (1 + p / 100); return '<button type="button" data-valor="' + v.toFixed(3) + '">' + (p > 0 ? '+' : '') + String(p).replace('.', ',') + '%<small>' + F.num(v, 3) + '</small></button>'; }).join('') : '') + '</div>' +
+      '<p class="alerta-msg" id="alerta-msg" role="status" aria-live="polite"></p>' +
       blocoAvisos() +
       '<button class="folha-ok" type="button" id="alerta-criar">Avisar</button><button class="folha-leve" type="button" data-fechar>Agora não</button>' +
       '<p class="folha-nota">' + (A && A.situacao() === 'pode' ? 'Com o app fechado, o aviso chega em até 5 minutos, nos dias úteis das 9h às 18h30.' : 'O $pot avisa com o app aberto ou quando você volta para ele.') + '</p>');
     f.querySelectorAll('[data-valor]').forEach(function (b) { b.onclick = function () { $('#alerta-valor').value = F.num(+b.dataset.valor, 3); }; });
     ligarBlocoAvisos(f);
-    $('#alerta-criar').onclick = function () {
-      var v = parseFloat(String($('#alerta-valor').value).replace(/\./g, '').replace(',', '.'));
-      if (!v || !atual) { $('#alerta-valor').focus(); return; }
-      var a = alertas(); a.push({ valor: v, dir: v >= atual ? 'acima' : 'abaixo', criadoEm: Date.now() }); salvarAlertas(a);
+    var inp = $('#alerta-valor'), bt = $('#alerta-criar'), msg = $('#alerta-msg'), criando = false;
+    if (ja.length >= MAX_AVISOS) { inp.disabled = true; bt.disabled = true; f.querySelectorAll('[data-valor]').forEach(function (b) { b.disabled = true; }); }
+    inp.oninput = function () { if (msg) msg.textContent = ''; };
+    bt.onclick = function () {
+      if (criando) return; // toque duplo não cria dois avisos
+      if (!atual) { msg.textContent = 'Ainda estou buscando o dólar de agora. Tente em alguns segundos.'; return; }
+      var v = lerValor(inp.value), lista = alertas(), erro = validarAviso(v, atual, lista);
+      if (erro) { msg.textContent = erro; inp.focus(); return; }
+      criando = true; bt.disabled = true;
+      v = Math.round(v * 1000) / 1000;
+      lista.push({ valor: v, dir: v >= atual ? 'acima' : 'abaixo', criadoEm: Date.now() }); salvarAlertas(lista);
       fecharFolha(); ultimaChave = null; render(estado.dados);
       sincronizarAvisos();
       if (!(A && A.situacao() === 'pode') && window.Notification && Notification.permission === 'default') Notification.requestPermission();
