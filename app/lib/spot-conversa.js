@@ -111,13 +111,13 @@
   function falaNova(f, c) {
     if (f.diego) return { id: 'novo:' + f.id, rot: 'saiu agora', novo: true, html: 'O Diego acabou de escrever: <b>' + esc(f.titulo) + '</b>.', acao: { t: 'Ler o texto', ir: 'mexeu' } };
     return { id: 'novo:' + f.id, rot: c.foraDoApp ? 'enquanto você estava fora' : 'saiu agora', novo: true,
-      html: (c.foraDoApp ? 'Saiu ' : 'Saiu agora ') + '<b>' + esc(f.titulo) + '</b>' + (f.frase ? '. ' + esc(frases(f.frase)) : ', às ' + hr(c.F, f.em) + '.') + andou(f, c) + faltaAlvo(c),
+      html: (c.foraDoApp ? 'Saiu ' : 'Saiu agora ') + '<b>' + esc(f.titulo) + '</b>' + (f.frase ? '. ' + esc(frases(f.frase)) : ', às ' + hr(c.F, f.em) + '.') + andou(f, c),
       acao: { t: 'Ver no gráfico', ir: 'grafico:' + f.id } };
   }
   function faltaAlvo(c) {
     var a = c.alvo && c.alvo(); if (!a) return '';
     var fx = (a.valor / a.agora - 1) * 100;
-    return ' Para o seu aviso de R$ ' + c.F.num(a.valor, 3) + ', agora falta ' + (fx > 0 ? 'subir ' : 'cair ') + c.F.pct(Math.abs(fx)) + '.';
+    return ' Com isso, para chegar no seu aviso de <b>R$ ' + c.F.num(a.valor, 3) + '</b>, agora falta eu ' + (fx > 0 ? 'subir ' : 'cair ') + '<b>' + c.F.pct(Math.abs(fx)) + '</b>.';
   }
 
   // Controlador: guarda o que já foi dito, mostra uma fala por vez e para quando o leitor sai da aba
@@ -167,10 +167,13 @@
     function visivel() { var r = el.getBoundingClientRect(); return r.bottom > 60 && r.top < innerHeight - 90 && document.visibilityState !== 'hidden'; }
     function vistoFato() {
       if (!esperandoVer) return;
-      esperandoVer = null;
+      var ultimoNovo = esperandoVer; esperandoVer = null;
       // depois do fato, refaz a conversa: o próximo dado e os cenários mudaram
       fila = op.roteiro(guard.disse).filter(function (f) { return f.id !== 'abre' && f.id !== 'resumo' && f.id.indexOf('ult:') !== 0; });
       fila.unshift({ id: 'volta', rot: 'voltando', html: 'Pronto, anotei no gráfico. Voltando ao que eu estava te contando.', fim: false });
+      // 06/12 (Diego): o quanto falta para o aviso vira uma fala própria, para caber inteira
+      var fa = faltaAlvo({ F: op.F, alvo: op.alvo });
+      if (fa) fila.unshift({ id: 'alvo-pos:' + ultimoNovo.id, rot: 'seu aviso', html: fa.trim(), acao: { t: 'Ver no gráfico', ir: 'grafico:' } });
       timer = setTimeout(proxima, 2600);
     }
     function idsFatos(fs) { return fs.map(function (f) { return f.id; }); }

@@ -609,7 +609,9 @@
       var dentro = a.valor >= lo && a.valor <= hi, ya = dentro ? Y(a.valor) : (a.valor > hi ? pt - 2 : H - pb + 2);
       var txt = 'seu aviso ' + F.num(a.valor, 3) + (dentro ? '' : a.valor > hi ? ' (acima)' : ' (abaixo)');
       if (dentro) g += '<line class="aviso-lin" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + ya.toFixed(1) + '" y2="' + ya.toFixed(1) + '"/>';
-      g += '<text class="aviso-txt" x="' + (pl + 4) + '" y="' + (dentro ? ya - 4 : a.valor > hi ? pt + 8 : H - pb - 4).toFixed(1) + '">' + txt + '</text>';
+      // 06/12 (Diego): o rótulo fica no alto, à direita, com fundo, para não sumir atrás da barra nem da linha
+      var tw = txt.length * 6.1 + 12, tx = W - pr - tw, tyy = dentro ? Math.max(pt, ya - 20) : a.valor > hi ? pt : H - pb - 20;
+      g += '<g class="aviso-tag"><rect x="' + tx.toFixed(1) + '" y="' + tyy.toFixed(1) + '" width="' + tw.toFixed(1) + '" height="17" rx="4"/><text class="aviso-txt" x="' + (tx + 6).toFixed(1) + '" y="' + (tyy + 12).toFixed(1) + '">' + txt + '</text></g>';
     });
     var pts = s.map(function (p, i) { return [X(hs[i]), Y(p.valor)]; });
     var linha = pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');

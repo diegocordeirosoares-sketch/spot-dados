@@ -1317,9 +1317,10 @@ body.em-web.doca-some .tabs-wrap.doca{transform:translateY(130%);opacity:0}
 body.em-web .marca-mesa{display:block;height:34px;width:auto}
 body.em-web .agora-topo{position:relative;isolation:isolate}
 body.em-web .ag-hero{position:relative}
-body.em-web .ag-hero:before{content:"";position:absolute;z-index:-1;left:calc(-1 * var(--gutter));right:calc(-1 * var(--gutter));top:-14px;bottom:-62px;background:url(imagens/nota-detalhe.png) 62% 40%/auto 128% no-repeat;opacity:.075;pointer-events:none;
-  -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,1) 30%,rgba(0,0,0,0) 100%),linear-gradient(to right,rgba(0,0,0,.35),#000 45%);mask-image:linear-gradient(to bottom,#000 30%,transparent 100%);}
+body.em-web .ag-hero:before{content:"";position:absolute;z-index:-1;right:calc(-1 * var(--gutter));width:62%;top:-10px;bottom:-30px;background:url(imagens/nota-detalhe.png) 70% 45%/auto 150% no-repeat;opacity:.09;pointer-events:none;
+  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 55%),linear-gradient(to bottom,#000 40%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0,#000 55%),linear-gradient(to bottom,#000 40%,transparent 100%);mask-composite:intersect}
 .fig .aviso-lin{stroke:#83B8F2;stroke-width:1.2;stroke-dasharray:2 4;opacity:.9}
 .fig .aviso-txt{fill:#83B8F2;font:500 10px "Plex Mono",ui-monospace,monospace}
 .sw.dock.solto.flutua.cobrindo .sw-botao,.sw.dock.solto.flutua.cobrindo .spot-n{opacity:.2!important}
 .tour ~ .sw .sw-botao{opacity:.2}
+.fig .aviso-tag rect{fill:#121212;stroke:rgba(131,184,242,.45);stroke-width:1}
