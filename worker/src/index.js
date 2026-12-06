@@ -145,6 +145,13 @@ export async function tratar(req, env) {
     const pub = env.VAPID_PUBLIC_KEY || '', priv = env.VAPID_PRIVATE_KEY || '';
     return json(req, { inscritos: n, chavePublica: pub.slice(0, 12) + '…', chavePrivada: priv ? priv.length + ' caracteres' + (/^[A-Za-z0-9_-]+$/.test(priv) ? '' : ' (com caractere estranho)') : 'faltando', ultimos: l });
   }
+  // 06/12: linha do dólar no dia, gravada a cada 5 min pela rotina (o gráfico do app anda o dia todo)
+  if (req.method === 'GET' && u.pathname === '/serie') {
+    let dia = u.searchParams.get('dia');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dia || '')) dia = (await env.INSCRICOES.get('serie:ultimo')) || '';
+    const pontos = dia ? (await env.INSCRICOES.get('serie:' + dia, 'json')) || [] : [];
+    return json(req, { dia, pontos, fonte: 'AwesomeAPI' });
+  }
   if (req.method === 'GET' && u.pathname === '/chave') return json(req, { publica: env.VAPID_PUBLIC_KEY });
   if (req.method !== 'POST') return json(req, { erro: 'não encontrado' }, 404);
   if (+(req.headers.get('Content-Length') || 0) > 4000) return json(req, { erro: 'grande' }, 413);
@@ -225,12 +232,30 @@ export async function rotina(env, agora = new Date(), fetcher = fetch) {
     if (!est || ids.some((id) => !vistos.has(id))) await env.INSCRICOES.put('estado:diego', JSON.stringify({ ids: Array.from(new Set([...(est ? est.ids : []), ...ids])).slice(-200) }));
   } catch (e) { log.push('diego: ' + e.message); }
 
-  // 2) alertas de preço (dias úteis, 9h às 18h30 de Brasília)
+  // 2) linha do dia: grava o dólar a cada 5 min nos dias úteis, das 9h às 18h (some sozinha em 40 dias)
+  let vDia;
+  if (h.dia >= 1 && h.dia <= 5 && h.min >= 9 * 60 && h.min <= 18 * 60) {
+    try {
+      vDia = await dolarAgora(fetcher);
+      if (vDia) {
+        const b = new Date(agora.getTime() - 3 * 3600e3), dia = b.toISOString().slice(0, 10);
+        const em = dia + 'T' + b.toISOString().slice(11, 16) + ':00-03:00';
+        const l = (await env.INSCRICOES.get('serie:' + dia, 'json')) || [];
+        if (!l.length || l[l.length - 1].em !== em) {
+          l.push({ em, valor: vDia });
+          await env.INSCRICOES.put('serie:' + dia, JSON.stringify(l), { expirationTtl: 40 * 86400 });
+          if (l.length === 1) await env.INSCRICOES.put('serie:ultimo', dia);
+        }
+      }
+    } catch (e) { log.push('serie: ' + e.message); }
+  }
+
+  // 3) alertas de preço (dias úteis, 9h às 18h30 de Brasília)
   if (h.dia >= 1 && h.dia <= 5 && h.min >= 9 * 60 && h.min <= 18 * 60 + 30) {
     try {
       const comAlerta = (await carregar()).filter((i) => i.meta.a && i.meta.a.length);
       if (comAlerta.length) {
-        const v = await dolarAgora(fetcher);
+        const v = vDia !== undefined ? vDia : await dolarAgora(fetcher);
         if (v) {
           let n = 0;
           for (const i of comAlerta) {
