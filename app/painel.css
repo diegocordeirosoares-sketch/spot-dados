@@ -1242,3 +1242,27 @@ body.com-roda .sw .sw-balao{display:none!important}
 .mc-dia.foto .ml-ponto{box-shadow:0 0 0 2.5px #15181b}
 .mc-dia.foto .ml-tag-ontem{background:#15181b}
 .mc-dia.foto .c-up{color:#FF5A5A}.mc-dia.foto .c-dn{color:#3DDC84}
+/* 06/12 (proposta): conversa do $pot no lugar da linha de news. Sem caixa: texto com um bico apontando para o $pot,
+   a fala anterior fica apagada em cima, a atual embaixo. Verde só no pontinho do $pot; vermelho só em "saiu agora". */
+body.em-web .conversa{position:relative;margin:16px 0 18px;padding:12px 0 0;border-top:1px solid var(--border,#2A2A2A);min-height:92px}
+body.em-web .conversa:before{content:"";position:absolute;right:62px;top:-7px;width:12px;height:12px;background:#121212;border-left:1px solid var(--border,#2A2A2A);border-top:1px solid var(--border,#2A2A2A);transform:rotate(45deg)}
+body.em-web .cv-ant{margin:0 0 8px;font-size:13.5px;line-height:1.4;color:#8E8E8E;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+body.em-web .cv-ant b{font-weight:500;color:#A8A8A8}
+body.em-web .cv-ant .up,body.em-web .cv-ant .dn{color:inherit}
+body.em-web .cv-rot{display:flex;align-items:center;gap:6px;font:500 10.5px var(--mono);color:#8E8E8E;margin-bottom:4px}
+body.em-web .cv-rot i{width:6px;height:6px;border-radius:50%;background:#25AB58;flex:none}
+body.em-web .cv-novo .cv-rot{color:#FF6B6B}
+body.em-web .cv-novo .cv-rot i{background:#FF6B6B}
+body.em-web .cv-txt{margin:0;font-size:16px;line-height:1.5;color:#F1F3F5;letter-spacing:-.005em}
+body.em-web .cv-txt b{font-weight:600;color:#fff}
+body.em-web .cv-txt .up{color:#FF8A8E}body.em-web .cv-txt .dn{color:#5EE0A0}
+body.em-web .cv-acao{display:inline;border:0;background:none;padding:0;margin:0 0 0 2px;font:500 13px var(--mono);color:#83B8F2;text-decoration:underline;text-underline-offset:3px;cursor:pointer;white-space:nowrap}
+body.em-web .cv-pontos{display:inline-flex;gap:5px;padding:6px 0 4px}
+body.em-web .cv-pontos b{width:6px;height:6px;border-radius:50%;background:#8E8E8E;animation:cv-pt 1s ease-in-out infinite}
+body.em-web .cv-pontos b:nth-child(2){animation-delay:.15s}body.em-web .cv-pontos b:nth-child(3){animation-delay:.3s}
+@keyframes cv-pt{0%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-2px)}}
+body.em-web .conversa.cv-chega .cv-linha{animation:cv-chega .42s cubic-bezier(.2,.8,.2,1)}
+body.em-web .conversa.cv-chega .cv-ant{animation:cv-sobe .42s cubic-bezier(.2,.8,.2,1)}
+@keyframes cv-chega{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes cv-sobe{from{opacity:1;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){body.em-web .conversa.cv-chega .cv-linha,body.em-web .conversa.cv-chega .cv-ant,body.em-web .cv-pontos b{animation:none}}

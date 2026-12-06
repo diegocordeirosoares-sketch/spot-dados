@@ -1,0 +1,203 @@
+// Conversa do $pot na aba Agora (proposta de 06/12/2026, pedido do Diego).
+// No lugar da linha de news, o $pot vai falando enquanto o leitor fica na tela: como está o dia,
+// o que isso faz com o lado dele, o último dado, o próximo e o que pode acontecer, e um convite
+// para planejar (vencimentos, conta, alerta, leitura do Diego). Quando sai fato novo, ele
+// interrompe, avisa e só volta a conversar depois que o leitor viu.
+// Nada é inventado: toda fala sai do hoje.json, da agenda, do diego.json e do que o leitor
+// guardou no aparelho (lado, vencimentos, alertas). Não há IA gerando texto.
+(function (raiz) {
+  'use strict';
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function hr(F, iso) { return F.hora(iso).replace(/h00$/, 'h'); }
+  function frases(t) {
+    // "EUA fecharam 6 mil vagas, ...; dólar virou para leve queda" vira duas frases curtas
+    return String(t || '').replace(/\s*;\s*/g, '. ').replace(/\.?\s*$/, '.').replace(/\. ([a-zà-ú])/g, function (m, l) { return '. ' + l.toUpperCase(); });
+  }
+
+  // Cenário de cada tipo de dado: o que acontece se vier acima ou abaixo do esperado.
+  // dir = para onde o dólar tende a ir se vier "acima". A rotina pode trocar por evento (campo cenarios).
+  var CENARIO = {
+    payroll: { acima: 'Se o emprego vier acima do esperado', abaixo: 'Se vier abaixo', dir: 1 },
+    inflacao: { acima: 'Se a inflação vier acima do esperado', abaixo: 'Se vier abaixo', dir: 1 },
+    'dados-eua': { acima: 'Se o dado vier forte', abaixo: 'Se vier fraco', dir: 1 },
+    fed: { acima: 'Se o Fed indicar juro alto por mais tempo', abaixo: 'Se indicar cortes', dir: 1 },
+    copom: { acima: 'Se a Selic vier mais alta que o esperado', abaixo: 'Se vier mais baixa', dir: -1 },
+    'dado-br': { acima: 'Se o dado vier forte', abaixo: 'Se vier fraco', dir: -1 }
+  };
+  function efeito(dir, lado) {
+    if (dir > 0) return lado === 'paga' ? 'eu tendo a subir e a sua conta em reais pode ficar mais cara'
+      : lado === 'recebe' ? 'eu tendo a subir e o que você recebe pode valer mais em reais' : 'eu tendo a subir';
+    return lado === 'paga' ? 'eu posso ceder e a sua conta pode aliviar'
+      : lado === 'recebe' ? 'eu posso ceder e o que você recebe pode valer menos em reais' : 'eu posso ceder';
+  }
+  var NOME_LADO = { paga: 'de fornecedor', familia: 'da família', investe: 'do investimento', empresa: 'da empresa', mudanca: 'da mudança', estudo: 'do intercâmbio', viagem: 'da viagem' };
+
+  // quanto o dólar andou desde o fato (pela linha do dia): "Desde as 10h30 eu caí 0,14%, de R$ 5,689 para R$ 5,681."
+  function andou(f, c) {
+    var m = c.movimento && c.movimento(f); if (!m) return '';
+    var F = c.F, pc = (m.para / m.de - 1) * 100;
+    if (Math.abs(pc) < 0.05) return ' Desde as ' + hr(F, f.em) + ' eu fiquei praticamente parado, em R$ ' + F.num(m.para, 3) + '.';
+    return ' Desde as ' + hr(F, f.em) + ' eu ' + (pc > 0 ? 'subi ' : 'caí ') + F.pct(Math.abs(pc)) + ', de R$ ' + F.num(m.de, 3) + ' para R$ ' + F.num(m.para, 3) + '.';
+  }
+  // Monta a conversa do momento. ctx vem pronto do painel (ver painel.js, ctxConversa).
+  function roteiro(c) {
+    var F = c.F, out = [], p = c.perfil, lado = p ? p.lado : null;
+    var dia = c.momento; // 'aberto', 'antes', 'depois', 'fimdesemana', 'feriado'
+    var v = c.variacao, cot = c.cotacao;
+    var movi = function (x) { return x >= 0.05 ? 'subindo <b>' + F.pct(x) + '</b>' : x <= -0.05 ? 'caindo <b>' + F.pct(-x) + '</b>' : 'de lado, perto de ontem'; };
+
+    // 1. como está o dia
+    if (dia === 'aberto' && v != null) out.push({ id: 'abre', rot: 'agora', html: 'Hoje estou ' + movi(v) + (Math.abs(v) >= 0.05 ? ' sobre ontem.' : '.') });
+    else if (dia === 'antes') out.push({ id: 'abre', rot: 'antes da abertura', html: 'O mercado abre às 9h. ' + (cot ? 'Ontem eu fechei em <b>R$ ' + F.num(cot, 4) + '</b>.' : '') });
+    else if (dia === 'depois' || dia === 'fimdesemana') {
+      var quando = dia === 'fimdesemana' ? 'Mercado fechado no fim de semana. Na ' + c.diaEdicao + ' eu fechei' : 'O mercado já fechou. Hoje eu terminei';
+      out.push({ id: 'abre', rot: 'fechamento', html: quando + (cot ? ' em <b>R$ ' + F.num(cot, 4) + '</b>' + (v != null && Math.abs(v) > 0.0049 ? ', ' + (v > 0 ? 'alta' : 'queda') + ' de ' + F.pct(Math.abs(v)) : '') : '') + '.' });
+      if (c.resumo) out.push({ id: 'resumo', rot: 'como foi', html: esc(c.resumo) });
+    }
+    else if (dia === 'feriado') out.push({ id: 'abre', rot: 'feriado', html: 'Feriado, mercado fechado por aqui. Eu também descanso.' });
+
+    // 2. o lado do leitor, em reais
+    if (p && p.valor && cot && lado !== 'acompanha') {
+      var total = p.valor * cot, dif = c.ontem ? p.valor * (cot - c.ontem) : null;
+      out.push({ id: 'lado', rot: 'seu lado', html: 'Seus <b>' + esc(c.usdCurto(p.valor)) + '</b> ' + (NOME_LADO[p.objetivo] || '') + (NOME_LADO[p.objetivo] ? ' ' : '') + (lado === 'recebe' ? 'valem' : 'custam') + (dia === 'aberto' || dia === 'depois' ? ' hoje' : ', pela última cotação,') + ' <b>R$ ' + F.num(total, 0) + '</b>' +
+        (dif != null && Math.abs(dif) >= 1 ? ', <span class="' + (dif > 0 ? 'up' : 'dn') + '">R$ ' + F.num(Math.abs(dif), 0) + (dif > 0 ? ' a mais' : ' a menos') + '</span> que ' + (dia === 'aberto' || dia === 'depois' ? 'ontem.' : 'no dia anterior.') : '.') });
+    } else if (!p) out.push({ id: 'lado', rot: 'seu lado', html: 'Me conta o seu lado no dólar e eu passo a falar do seu bolso, em reais.', acao: { t: 'Escolher meu lado', ir: 'lado' } });
+
+    // 3. o último dado e o que o mercado fez
+    var ult = c.fatos.filter(function (f) { return f.frase; }).slice(-1)[0];
+    if (ult && (dia === 'aberto' || dia === 'depois')) out.push({ id: 'ult:' + ult.id, rot: 'último dado', html: 'O último dado foi <b>' + esc(ult.titulo) + '</b>, às ' + hr(F, ult.em) + '. ' + esc(frases(ult.frase)) + andou(ult, c), acao: { t: 'Ver no gráfico', ir: 'grafico:' + ult.id } });
+
+    // 4. o que estou esperando
+    var pend = c.aguardando;
+    if (pend && dia === 'aberto') out.push({ id: 'pend:' + pend.id, rot: 'esperando', html: 'Ainda espero o resultado de <b>' + esc(pend.nome) + '</b>, que era às ' + hr(F, pend.em) + '. Assim que sair, eu te conto.' });
+    var px = c.proximo;
+    if (px) {
+      var falta = px.hoje && px.min != null ? (px.min < 60 ? ', daqui a ' + px.min + ' min' : ', daqui a ' + Math.floor(px.min / 60) + 'h' + (px.min % 60 ? String(px.min % 60).padStart(2, '0') : '')) : '';
+      var abre = dia === 'aberto' && !pend ? 'Nenhum dado novo agora. ' : '';
+      out.push({ id: 'prox:' + px.id, rot: 'próximo dado', html: abre + (px.hoje ? 'O próximo é <b>' + esc(px.nome) + '</b>, às ' + hr(F, px.em) + falta + '.' : 'O próximo dado forte é <b>' + esc(px.nome) + '</b>, ' + esc(px.dia) + ', às ' + hr(F, px.em) + '.') + (px.hoje ? ' Quando sair, eu te aviso aqui.' : '') });
+      var cen = px.cenarios || CENARIO[px.tipo];
+      if (cen) {
+        var txt = cen.texto ? esc(cen.texto) : cen.acima + ', ' + efeito(cen.dir, lado === 'recebe' ? 'recebe' : lado && lado !== 'acompanha' ? 'paga' : null) + '. ' + cen.abaixo + ', tende a ser o contrário.';
+        out.push({ id: 'cen:' + px.id, rot: 'se vier assim', html: txt, acao: { t: 'Ver a agenda', ir: 'vem' } });
+      }
+    } else if (dia === 'aberto') out.push({ id: 'prox:nada', rot: 'agenda', html: 'Hoje não tem mais dado na agenda. Se sair notícia que mexa comigo, eu te aviso aqui.' });
+
+    // 5. convites para planejar (no máximo dois, pelo lado do leitor e pelo que ele ainda não usou)
+    var conv = [];
+    if (c.vencimento) conv.push({ id: 'conv:venc', rot: 'para planejar', html: 'Sua conta de <b>' + esc(c.usdCurto(c.vencimento.valor)) + '</b> ' + esc(c.vencimento.quando) + '. Hoje ela ' + (c.vencimento.lado === 'recebe' ? 'vale' : 'custa') + ' <b>R$ ' + F.num(c.vencimento.valor * cot, 0) + '</b>.', acao: { t: 'Meus vencimentos', ir: 'vencs' } });
+    else if (p && /^(paga|recebe|familia|empresa|investe)$/.test(p.objetivo || p.lado)) conv.push({ id: 'conv:venc', rot: 'para planejar', html: 'Tem data marcada para ' + (lado === 'recebe' ? 'receber' : 'pagar') + '? Anote o vencimento e eu acompanho quanto ele vale até lá.', acao: { t: 'Anotar vencimento', ir: 'anotar' } });
+    if (p && /^(viagem|estudo|mudanca)$/.test(p.objetivo)) conv.push({ id: 'conv:conta', rot: 'para planejar', html: 'Quer ver quanto ' + (p.objetivo === 'viagem' ? 'a sua viagem' : p.objetivo === 'estudo' ? 'o intercâmbio' : 'a mudança') + ' custa hoje em reais? Eu faço a conta.', acao: { t: 'Fazer a conta', ir: 'calc' } });
+    if (!c.temAlerta && cot) {
+      var alvo = lado === 'recebe' ? Math.ceil(cot * 1.01 * 20) / 20 : Math.floor(cot * 0.99 * 20) / 20;
+      conv.push({ id: 'conv:alerta', rot: 'para planejar', html: 'Quer que eu te avise se eu ' + (lado === 'recebe' ? 'passar de' : 'cair abaixo de') + ' <b>R$ ' + F.num(alvo, 2) + '</b>?', acao: { t: 'Criar alerta', ir: 'alerta' } });
+    }
+    if (c.leitura) conv.unshift({ id: 'conv:leitura', rot: 'do Diego', html: 'O Diego deixou a leitura do dia, com o que ele vai acompanhar.', acao: { t: 'Ler a leitura', ir: 'leitura' } });
+    out = out.concat(conv.filter(function (x) { return !c.jaDisse[x.id]; }).slice(0, 2));
+
+    // 6. fecho: o $pot fica quieto até ter novidade
+    out.push({ id: 'fim', rot: 'por enquanto', html: dia === 'aberto' ? 'Por enquanto é isso. Quando sair dado novo, eu te aviso aqui.'
+      : dia === 'fimdesemana' ? 'Até segunda cedo. Se sair algo antes, eu te aviso aqui.'
+      : dia === 'antes' ? 'Às 6h tem a página do dia. Quando o mercado abrir, eu volto a falar.' : 'Amanhã cedo tem página nova. Até lá.', fim: true });
+    return out;
+  }
+
+  // Interrupção: fato novo que chegou com o leitor no app (ou desde a última visita)
+  function falaNova(f, c) {
+    if (f.diego) return { id: 'novo:' + f.id, rot: 'saiu agora', novo: true, html: 'O Diego acabou de escrever: <b>' + esc(f.titulo) + '</b>.', acao: { t: 'Ler o texto', ir: 'mexeu' } };
+    return { id: 'novo:' + f.id, rot: c.foraDoApp ? 'enquanto você estava fora' : 'saiu agora', novo: true,
+      html: (c.foraDoApp ? 'Saiu ' : 'Saiu agora ') + '<b>' + esc(f.titulo) + '</b>' + (f.frase ? '. ' + esc(frases(f.frase)) : ', às ' + hr(c.F, f.em) + '.') + andou(f, c),
+      acao: { t: 'Ver no gráfico', ir: 'grafico:' + f.id } };
+  }
+
+  // Controlador: guarda o que já foi dito, mostra uma fala por vez e para quando o leitor sai da aba
+  function criar(op) {
+    var fila = [], ditas = [], timer = null, el = null, pausado = false, esperandoVer = null, vistoT = null;
+    var hoje = op.hoje(), guard = lerDisse();
+    function lerDisse() { try { var g = JSON.parse(localStorage.getItem('spot-conversa')); return g && g.dia === hoje ? g : { dia: hoje, disse: {}, fatos: null }; } catch (e) { return { dia: hoje, disse: {}, fatos: null }; } }
+    function gravar() { try { localStorage.setItem('spot-conversa', JSON.stringify(guard)); } catch (e) {} }
+    function tempoDe(f) { var n = f.html.replace(/<[^>]+>/g, '').split(/\s+/).length; return Math.min(9000, Math.max(4200, n * 300)); }
+    function html() {
+      if (!ditas.length) return '<div class="cv-linha cv-pensa"><span class="cv-rot"><i></i>$pot</span><span class="cv-pontos"><b></b><b></b><b></b></span></div>';
+      var a = ditas[ditas.length - 1], b = ditas[ditas.length - 2];
+      return (b ? '<p class="cv-ant">' + b.html + '</p>' : '') +
+        '<div class="cv-linha' + (a.novo ? ' cv-novo' : '') + '"><span class="cv-rot"><i></i>' + esc(a.rot) + '</span><p class="cv-txt">' + a.html +
+        (a.acao ? ' <button type="button" class="cv-acao" data-cv-ir="' + esc(a.acao.ir) + '">' + esc(a.acao.t) + '</button>' : '') + '</p></div>';
+    }
+    function pintar(anima) {
+      if (!el) return;
+      el.innerHTML = html();
+      if (anima) { el.classList.remove('cv-chega'); void el.offsetWidth; el.classList.add('cv-chega'); }
+    }
+    function proxima() {
+      clearTimeout(timer); timer = null;
+      if (pausado || esperandoVer || !fila.length) return;
+      var f = fila.shift();
+      // já dito hoje: convite não repete no dia; o resto só volta depois de 2 horas
+      var quando = guard.disse[f.id];
+      if (quando && !f.fim && f.id !== 'abre' && (f.id.indexOf('conv:') === 0 || Date.now() - quando < 2 * 3600000)) return proxima();
+      // reticências do $pot antes de falar
+      if (el) { el.innerHTML = (ditas.length ? '<p class="cv-ant">' + ditas[ditas.length - 1].html + '</p>' : '') + '<div class="cv-linha cv-pensa"><span class="cv-rot"><i></i>$pot</span><span class="cv-pontos"><b></b><b></b><b></b></span></div>'; }
+      timer = setTimeout(function () {
+        ditas.push(f); if (!f.fim) { guard.disse[f.id] = Date.now(); gravar(); }
+        pintar(true); if (op.aoFalar) op.aoFalar(f);
+        if (f.novo) { esperandoVer = f; observarVisto(); return; }
+        if (!f.fim) timer = setTimeout(proxima, tempoDe(f));
+      }, ditas.length ? 900 : 500);
+    }
+    // a fala de fato novo fica parada até o leitor ver: 4 s na tela, com a aba Agora aberta, ou um toque
+    function observarVisto() {
+      clearTimeout(vistoT);
+      vistoT = setTimeout(function () {
+        if (!esperandoVer) return;
+        if (pausado || !el || !visivel()) return observarVisto();
+        vistoFato();
+      }, 4000);
+    }
+    function visivel() { var r = el.getBoundingClientRect(); return r.bottom > 60 && r.top < innerHeight - 90 && document.visibilityState !== 'hidden'; }
+    function vistoFato() {
+      if (!esperandoVer) return;
+      esperandoVer = null;
+      // depois do fato, refaz a conversa: o próximo dado e os cenários mudaram
+      fila = op.roteiro(guard.disse).filter(function (f) { return f.id !== 'abre' && f.id !== 'resumo' && f.id.indexOf('ult:') !== 0; });
+      fila.unshift({ id: 'volta', rot: 'voltando', html: 'Pronto, anotei no gráfico. Voltando ao que eu estava te contando.', fim: false });
+      timer = setTimeout(proxima, 2600);
+    }
+    function idsFatos(fs) { return fs.map(function (f) { return f.id; }); }
+    // vale contar: dado da agenda com resultado, notícia forte da linha do tempo ou texto do Diego
+    function conta(f) { return f.frase || !f.agenda; }
+    return {
+      montar: function (alvo) { el = alvo; pintar(false); if (!timer && !esperandoVer && fila.length && !pausado) proxima(); },
+      comecar: function (fatos) {
+        fila = op.roteiro(guard.disse);
+        // fatos que saíram desde a última visita de hoje: o $pot conta primeiro
+        var novos = guard.fatos ? fatos.filter(function (f) { return (guard.fatos.indexOf(f.id) < 0 || (f.frase && (guard.semFrase || []).indexOf(f.id) >= 0)) && conta(f); }) : [];
+        guard.fatos = idsFatos(fatos); guard.semFrase = fatos.filter(function (f) { return !conta(f); }).map(function (f) { return f.id; }); gravar();
+        if (novos.length) { var n = falaNova(novos[novos.length - 1], { F: op.F, movimento: op.movimento, foraDoApp: true }); n.novo = false; fila.splice(1, 0, n); }
+        proxima();
+      },
+      // chamado a cada atualização dos dados: se apareceu fato novo, interrompe
+      checar: function (fatos) {
+        var conhecidos = guard.fatos || [], novos = fatos.filter(function (f) { return conhecidos.indexOf(f.id) < 0 && conta(f); });
+        // fato que já existia mas ganhou resultado agora também conta
+        fatos.forEach(function (f) { if (f.frase && guard.semFrase && guard.semFrase.indexOf(f.id) >= 0 && novos.indexOf(f) < 0) novos.push(f); });
+        guard.fatos = idsFatos(fatos); guard.semFrase = fatos.filter(function (f) { return !conta(f); }).map(function (f) { return f.id; }); gravar();
+        if (!novos.length) return false;
+        clearTimeout(timer); timer = null; fila = [];
+        var f = falaNova(novos[novos.length - 1], { F: op.F, movimento: op.movimento });
+        fila.push(f); proxima();
+        return novos[novos.length - 1];
+      },
+      // o leitor tocou num ponto do gráfico: o $pot fala daquele ponto e depois segue
+      sobre: function (f) {
+        if (!f) return;
+        clearTimeout(timer); timer = null;
+        fila.unshift({ id: 'ponto:' + f.id + ':' + Date.now(), rot: 'às ' + hr(op.F, f.em), html: '<b>' + esc(f.titulo) + '</b>' + (f.frase ? '. ' + esc(frases(f.frase)) : '.') });
+        proxima();
+      },
+      visto: vistoFato,
+      pausar: function (sim) { pausado = sim; if (sim) { clearTimeout(timer); timer = null; } else if (esperandoVer) observarVisto(); else if (!timer) proxima(); },
+      historico: function () { return ditas.slice(); }
+    };
+  }
+  raiz.SpotConversa = { roteiro: roteiro, criar: criar, CENARIO: CENARIO };
+})(typeof window !== 'undefined' ? window : globalThis);

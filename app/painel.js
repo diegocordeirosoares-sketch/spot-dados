@@ -166,8 +166,10 @@
         ? '<div class="ag-hero"><div class="ag-info"><div class="par">' + parBandeiras() + '<div><b>' + esc(c.nome || 'Dólar à vista') + '</b></div></div>' +
           (c && c.valor != null ? '<span class="sr">R$ ' + F.num(c.valor, c.casas || 3) + '</span><div class="preco ag-preco" aria-hidden="true"><span class="rs">R$</span>' + F.num(c.valor, c.casas || 3) + '</div>' : '<div class="preco indisp">Dado indisponível</div>') + varLinha + segFita() + '</div><div class="spot-slot" id="spot-slot"></div></div>'
         : '<div class="par">' + parBandeiras() + '<div><b>' + esc(c.nome || 'Dólar à vista') + '</b><small>USD / BRL</small></div></div>' + preco + varLinha) +
-      (EM_WEB ? '<div class="ag-par">' + faixaConta(d) + chipAlerta() + blocoDiego(d) + '</div>' : '') +
-      '<p class="resumo" id="news"' + (newsHTML(d) ? '' : ' hidden') + '>' + newsHTML(d) + '</p>' + (newsHTML(d) || EM_WEB ? '' : '<div style="height:16px"></div>') +
+      (EM_WEB ? '<div class="ag-par">' + (CONVERSA ? '' : faixaConta(d)) + chipAlerta() + blocoDiego(d) + '</div>' : '') +
+      // 06/12 (proposta): no app, o $pot conversa no lugar da linha de news
+      (CONVERSA ? '<div class="conversa" id="conversa" aria-live="polite"></div>' :
+      '<p class="resumo" id="news"' + (newsHTML(d) ? '' : ' hidden') + '>' + newsHTML(d) + '</p>' + (newsHTML(d) || EM_WEB ? '' : '<div style="height:16px"></div>')) +
       (EM_WEB ? '' : blocoDiego(d)) +
       '</div><div>' + (EM_WEB ? fitaHTML(d, vMin, vMax, ab) :
       '<div class="card grafico"><div class="g-h"><h3>Dólar no dia' + (mesma || d._dataHoje ? '' : ' · ' + dataCurta(d.edicao.data)) + '</h3><div class="leg"><span><i></i>À vista</span><span><i class="ontem"></i>Ontem</span></div></div>' +
@@ -191,7 +193,76 @@
     desenharGrafico();
     if (EM_WEB) renderFitaLista();
     if (EM_WEB) { estado.relogioBase = Date.now(); colocarSpot(); tictac(); }
+    if (CONVERSA) ligarConversa(d);
   }
+
+  // ---------- Conversa do $pot (06/12, proposta) ----------
+  // As falas saem de lib/spot-conversa.js; aqui o painel entrega os dados do momento e faz as ações dos botões.
+  var CONVERSA = EM_WEB && window.SpotConversa ? window.SpotConversa : null, conversa = null;
+  function momentoDoDia(d) {
+    var a = agoraRef(d), p = F.partesBR(a.toISOString()), w = new Date(F.dataISO(a.toISOString()) + 'T12:00:00-03:00').getUTCDay(), h = +p.hour + +p.minute / 60;
+    if (w === 0 || w === 6) return 'fimdesemana';
+    if (d.feriado || d.mercadoFechado) return 'feriado';
+    if (h < 9) return 'antes';
+    if (h >= 17.5) return 'depois';
+    return 'aberto';
+  }
+  function ctxConversa(d, disse) {
+    var c = d.cotacao || {}, agora = agoraRef(d), ag = (d.agenda || []).slice().sort(function (a, b) { return new Date(a.em) - new Date(b.em); });
+    var hojeISO = F.dataISO(agora.toISOString()), mom = momentoDoDia(d);
+    var px = ag.filter(function (e) { return !e.resultado && new Date(e.em) > agora; })[0], proximo = null;
+    if (px) {
+      var nd = Math.round((new Date(F.dataISO(px.em) + 'T12:00:00-03:00') - new Date(hojeISO + 'T12:00:00-03:00')) / 864e5), pp = F.partesBR(px.em);
+      proximo = { id: px.id, em: px.em, tipo: px.tipo, cenarios: px.cenarios || null, nome: px.nomeCurto || px.titulo, hoje: nd === 0, min: Math.round((new Date(px.em) - agora) / 60000),
+        dia: nd === 1 ? 'amanhã' : (nd < 7 ? pp.weekday.replace('-feira', '') + ', ' : '') + 'dia ' + (+pp.day) };
+    }
+    var pend = ag.filter(function (e) { var dt = agora - new Date(e.em); return !e.resultado && F.dataISO(e.em) === hojeISO && dt > 0 && dt < 3 * 3600000 && /^(payroll|inflacao|dados-eua|fed|copom|dado-br)$/.test(e.tipo); }).slice(-1)[0];
+    var vs = vencs().filter(function (x) { return diasAte(x.data) >= 0; })[0];
+    var pd = F.partesBR(d.edicao.data + 'T12:00:00-03:00');
+    return { F: F, momento: mom, variacao: L.variacao(c), cotacao: c.valor, ontem: c.fechamentoAnterior, resumo: mom === 'depois' || mom === 'fimdesemana' ? d.resumo : null,
+      diaEdicao: pd.weekday.replace('-feira', ''), perfil: perfil(), usdCurto: usdCurto, fatos: fatosDoDia(d),
+      proximo: proximo, aguardando: pend ? { id: pend.id, em: pend.em, nome: pend.nomeCurto || pend.titulo } : null,
+      vencimento: vs ? { valor: vs.valor, lado: vs.lado, quando: quandoTxt(diasAte(vs.data)) } : null,
+      temAlerta: alertas().length > 0, movimento: movimentoDesde, leitura: !!(d.leitura && d.leitura.texto && !d._edicaoAntiga && mom !== 'fimdesemana'), jaDisse: disse || {} };
+  }
+  // dólar no momento do fato e agora, pela linha do dia (só se há ponto antes do fato e passaram 3 min)
+  function movimentoDesde(f) {
+    var d = estado.dados, s = d && d.serie || [], c = d && d.cotacao, t = new Date(f.em).getTime();
+    if (!c || c.valor == null || !s.length || new Date(s[0].em).getTime() > t || new Date(c.observadoEm).getTime() - t < 3 * 60000) return null;
+    return { de: valorEm(s, f.em), para: c.valor };
+  }
+  function ligarConversa(d) {
+    var fatos = fatosDoDia(d);
+    if (!conversa) {
+      conversa = CONVERSA.criar({ F: F, movimento: movimentoDesde, hoje: function () { return hojeData(d); }, roteiro: function (disse) { return CONVERSA.roteiro(ctxConversa(estado.dados, disse)); },
+        aoFalar: function (f) { if (spot) { var sv = spot.el.querySelector('.sw-botao svg'); if (sv) try { SpotDesenho.pulsar(sv, spot.prefixo); } catch (x) {} }; if (f.novo) conta('conversa/novo'); } });
+      conversa.montar($('#conversa'));
+      conversa.comecar(fatos);
+      conversa.pausar(estado.aba !== 'agora');
+      return;
+    }
+    conversa.montar($('#conversa'));
+    var novo = conversa.checar(fatos);
+    if (novo) { estado.selFato = novo.id; desenharGrafico(); }
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-cv-ir]');
+    if (b) {
+      e.stopPropagation(); var ir = b.dataset.cvIr; conta('conversa/' + ir.split(':')[0]);
+      if (conversa) conversa.visto();
+      if (ir.indexOf('grafico:') === 0) { estado.selFato = ir.slice(8); desenharGrafico(); var fig = $('#fig'); if (fig) fig.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+      else if (ir === 'vem') irPara('vem');
+      else if (ir === 'leitura') irPara('vem', 'leitura');
+      else if (ir === 'mexeu') irPara('mexeu');
+      else if (ir === 'lado') folhaPerfil();
+      else if (ir === 'calc') folhaCalc();
+      else if (ir === 'alerta') folhaAlerta();
+      else if (ir === 'vencs' || ir === 'anotar') { meuDolar.aba = 'venc'; meuDolar.form = ir === 'anotar' ? 'venc' : null; folhaMeuDolar(); }
+      return;
+    }
+    if (conversa && e.target.closest('#conversa')) conversa.visto();
+  }, true);
+  document.addEventListener('visibilitychange', function () { if (conversa) conversa.pausar(document.visibilityState === 'hidden' || estado.aba !== 'agora'); });
 
   // ---------- Do Diego (gerencial): áudio e textos do dia ----------
   // Texto no formato do WhatsApp: *negrito*, _itálico_, quebras de linha. Sempre escapado antes.
@@ -464,6 +535,7 @@
     if (f) estado.selEvento = f.textoId || f.id;
     desenharGrafico();
     var n = $('#news'); if (n) { var h = newsHTML(estado.dados); n.innerHTML = h; n.hidden = !h; }
+    if (conversa && f) conversa.sobre(f);
     if (EM_WEB) renderFitaLista();
     renderMexeu(estado.dados);
     if (foco) { var el = document.querySelector('.market-point[data-id="' + id + '"]'); if (el) el.focus(); }
@@ -949,6 +1021,7 @@
     });
     $('#rolagem').scrollTop = 0;
     if (aba === 'agora') desenharGrafico();
+    if (conversa) conversa.pausar(aba !== 'agora');
     if (ancora) { var el = document.getElementById(ancora); if (el) el.scrollIntoView({ block: 'start' }); }
     try { sessionStorage.setItem('spot-aba', aba); } catch (e) {}
     if (EM_WEB) { moverIndicador(); reposicionar(60); }
