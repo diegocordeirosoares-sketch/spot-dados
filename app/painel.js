@@ -28,12 +28,25 @@
       ind.innerHTML = '<svg class="doca-antena" viewBox="0 0 20 26" width="16" height="21"><path d="M10 12v12" stroke="#57B67C" stroke-width="2.4" stroke-linecap="round"/><text x="10" y="11" text-anchor="middle" font-size="13" font-weight="800" fill="#7ED29C" font-family="SpotInter,Inter,system-ui,sans-serif">$</text></svg>';
       tw.querySelector('.tabbar').appendChild(ind);
     }
+    // 06/12 (proposta): topo com botões redondos. Candle = avisos de taxa (sai de dentro do $pot), ? = tour do app.
+    var cab = document.querySelector('.popup-header'), comp = cab && cab.querySelector('.cab-comp'), ta = cab && cab.querySelector('.titulo-app'), da = cab && cab.querySelector('.data-app');
+    if (cab && comp) {
+      if (ta && da) { var sub = ta.querySelector('span'); if (sub) sub.remove(); ta.appendChild(da); }
+      var grupo = document.createElement('div'); grupo.className = 'cab-bts';
+      grupo.innerHTML = '<button type="button" class="cab-bt" data-tour aria-label="Conhecer o app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4.1"/><circle cx="12" cy="17.6" r=".6" fill="currentColor"/></svg></button>' +
+        '<button type="button" class="cab-bt" data-avisos aria-label="Avisos de taxa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3.5v3M8 16v4.5"/><rect x="5.5" y="6.5" width="5" height="9.5" rx="1.2"/><path d="M16 7v3.5M16 17.5v3"/><rect x="13.5" y="10.5" width="5" height="7" rx="1.2" fill="currentColor"/></svg><b class="cab-n" id="avisos-n" hidden></b></button>';
+      cab.insertBefore(grupo, comp); grupo.appendChild(comp); comp.classList.add('cab-bt');
+    }
   }
   function moverIndicador() {
     var ind = document.querySelector('.doca-ind'), at = document.querySelector('.tab[aria-selected="true"]');
     if (!ind || !at) return;
+    var tb = at.parentNode; tb.classList.add('medindo'); void tb.offsetWidth;
     ind.style.width = at.offsetWidth + 'px'; ind.style.transform = 'translateX(' + at.offsetLeft + 'px)';
+    tb.classList.remove('medindo');
     ind.classList.remove('pula'); void ind.offsetWidth; ind.classList.add('pula');
+    // 06/12: o nome da aba aberta cresce ao lado do ícone; mede de novo quando ele termina de abrir
+    clearTimeout(moverIndicador.t); moverIndicador.t = setTimeout(function () { ind.style.width = at.offsetWidth + 'px'; ind.style.transform = 'translateX(' + at.offsetLeft + 'px)'; }, 380);
   }
   if (EM_WEB) { addEventListener('resize', moverIndicador); setTimeout(moverIndicador, 50); }
   var VERSAO_DIEGO = params.get('versao') === 'diego' || window.SPOT_VERSAO_DIEGO === true;
@@ -166,7 +179,7 @@
         ? '<div class="ag-hero"><div class="ag-info"><div class="par">' + parBandeiras() + '<div><b>' + esc(c.nome || 'Dólar à vista') + '</b></div></div>' +
           (c && c.valor != null ? '<span class="sr">R$ ' + F.num(c.valor, c.casas || 3) + '</span><div class="preco ag-preco" aria-hidden="true"><span class="rs">R$</span>' + F.num(c.valor, c.casas || 3) + '</div>' : '<div class="preco indisp">Dado indisponível</div>') + varLinha + segFita() + '</div><div class="spot-slot" id="spot-slot"></div></div>'
         : '<div class="par">' + parBandeiras() + '<div><b>' + esc(c.nome || 'Dólar à vista') + '</b><small>USD / BRL</small></div></div>' + preco + varLinha) +
-      (EM_WEB ? '<div class="ag-par">' + (CONVERSA ? '' : faixaConta(d)) + chipAlerta() + blocoDiego(d) + '</div>' : '') +
+      (EM_WEB ? '<div class="ag-par">' + (CONVERSA ? '' : faixaConta(d) + chipAlerta()) + blocoDiego(d) + '</div>' : '') +
       // 06/12 (proposta): no app, o $pot conversa no lugar da linha de news
       (CONVERSA ? '<div class="conversa" id="conversa" aria-live="polite"></div>' :
       '<p class="resumo" id="news"' + (newsHTML(d) ? '' : ' hidden') + '>' + newsHTML(d) + '</p>' + (newsHTML(d) || EM_WEB ? '' : '<div style="height:16px"></div>')) +
@@ -223,7 +236,7 @@
       diaEdicao: pd.weekday.replace('-feira', ''), perfil: perfil(), usdCurto: usdCurto, fatos: fatosDoDia(d),
       proximo: proximo, aguardando: pend ? { id: pend.id, em: pend.em, nome: pend.nomeCurto || pend.titulo } : null,
       vencimento: vs ? { valor: vs.valor, lado: vs.lado, quando: quandoTxt(diasAte(vs.data)) } : null,
-      temAlerta: alertas().length > 0, movimento: movimentoDesde, leitura: !!(d.leitura && d.leitura.texto && !d._edicaoAntiga && mom !== 'fimdesemana'), jaDisse: disse || {} };
+      temAlerta: alertas().length > 0, movimento: movimentoDesde, fezTour: jaUsou('tour'), leitura: !!(d.leitura && d.leitura.texto && !d._edicaoAntiga && mom !== 'fimdesemana'), jaDisse: disse || {} };
   }
   // dólar no momento do fato e agora, pela linha do dia (só se há ponto antes do fato e passaram 3 min)
   function movimentoDesde(f) {
@@ -255,14 +268,100 @@
       else if (ir === 'leitura') irPara('vem', 'leitura');
       else if (ir === 'mexeu') irPara('mexeu');
       else if (ir === 'lado') folhaPerfil();
-      else if (ir === 'calc') folhaCalc();
-      else if (ir === 'alerta') folhaAlerta();
-      else if (ir === 'vencs' || ir === 'anotar') { meuDolar.aba = 'venc'; meuDolar.form = ir === 'anotar' ? 'venc' : null; folhaMeuDolar(); }
+      else if (ir === 'calc') { usou('calc'); folhaCalc(); }
+      else if (ir === 'alerta') { usou('alerta'); folhaAlerta(); }
+      else if (ir === 'tour') tour();
+      else if (ir === 'mesa') irPara('mesa');
+      else if (ir === 'vencs' || ir === 'anotar') { usou('vencs'); meuDolar.aba = 'venc'; meuDolar.form = ir === 'anotar' ? 'venc' : null; folhaMeuDolar(); }
       return;
     }
     if (conversa && e.target.closest('#conversa')) conversa.visto();
   }, true);
   document.addEventListener('visibilitychange', function () { if (conversa) conversa.pausar(document.visibilityState === 'hidden' || estado.aba !== 'agora'); });
+
+  // ---------- Topo: avisos (candle) e tour ----------
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('[data-avisos]')) { e.stopPropagation(); usou('alerta'); folhaAlerta(); return; }
+    if (e.target.closest('[data-tour]')) { e.stopPropagation(); tour(); }
+  }, true);
+  function usou(k) { try { var u = JSON.parse(localStorage.getItem('spot-usou')) || {}; u[k] = Date.now(); localStorage.setItem('spot-usou', JSON.stringify(u)); } catch (x) {} }
+  function jaUsou(k) { try { return !!(JSON.parse(localStorage.getItem('spot-usou')) || {})[k]; } catch (x) { return false; } }
+
+  // Tour (06/12, proposta): holofote sobre cada parte do app e o $pot explicando em uma frase.
+  // Mesma ideia do driver.js e do Shepherd (bibliotecas abertas de tour), feito aqui em poucas linhas para não pesar o app.
+  var PASSOS = [
+    { alvo: '#conversa', aba: 'agora', t: 'Aqui eu converso com você', x: 'Conto como está o dia, qual é o próximo dado e o que ele pode fazer com o seu lado. Quando sai algo novo, eu interrompo e aviso.' },
+    { alvo: '#fig', aba: 'agora', t: 'O gráfico do dia', x: 'Cada ponto numerado é um fato. Toque nele e eu te conto o que aconteceu naquela hora.' },
+    { alvo: '[data-avisos]', t: 'Seus avisos de taxa', x: 'Escolha um valor e eu te aviso quando o dólar chegar lá. O número mostra quantos avisos estão ligados.' },
+    { alvo: '#spot-slot', aba: 'agora', t: 'Toque em mim', x: 'Abro o menu com por que mexeu, seus vencimentos, a conta em reais e o contato da Mesa.' },
+    { alvo: '.doca .tabbar', t: 'As outras abas', x: 'O que mexeu no dia, a Mesa com os vídeos do Diego, o que vem aí na agenda e os dados para consulta.' },
+    { alvo: '[data-tour]', t: 'Quer rever?', x: 'É só tocar aqui. Bom proveito.' }
+  ];
+  function tour() {
+    usou('tour'); conta('toque/tour');
+    if (conversa) conversa.pausar(true);
+    var fundo = document.createElement('div'); fundo.className = 'tour'; fundo.innerHTML = '<div class="tour-luz"></div><div class="tour-bal" role="dialog" aria-live="polite"></div>';
+    document.body.appendChild(fundo);
+    var i = 0, luz = fundo.querySelector('.tour-luz'), bal = fundo.querySelector('.tour-bal');
+    function fim() { fundo.remove(); if (conversa) conversa.pausar(estado.aba !== 'agora'); }
+    function ir(n) {
+      i = n; if (i >= PASSOS.length) return fim();
+      var p = PASSOS[i]; if (p.aba && estado.aba !== p.aba) irPara(p.aba);
+      var el = document.querySelector(p.alvo); if (!el || !el.offsetParent) return ir(i + 1);
+      var r0 = el.getBoundingClientRect();
+      if (r0.top < 60 || r0.bottom > innerHeight - 110) el.scrollIntoView({ block: 'center' });
+      setTimeout(function () {
+        var r = el.getBoundingClientRect(), m = 6;
+        luz.style.cssText = 'left:' + (r.left - m) + 'px;top:' + (r.top - m) + 'px;width:' + (r.width + 2 * m) + 'px;height:' + (r.height + 2 * m) + 'px';
+        bal.innerHTML = '<span class="tour-n">' + (i + 1) + ' de ' + PASSOS.length + '</span><b>' + esc(p.t) + '</b><p>' + esc(p.x) + '</p><div class="tour-bts"><button type="button" data-tour-sair>Sair</button><button type="button" data-tour-seg>' + (i === PASSOS.length - 1 ? 'Terminar' : 'Próximo') + '</button></div>';
+        var embaixo = r.bottom + 14 + 170 < innerHeight - 20;
+        bal.style.top = (embaixo ? r.bottom + 14 : Math.max(16, r.top - 14 - bal.offsetHeight)) + 'px';
+        bal.classList.remove('on'); void bal.offsetWidth; bal.classList.add('on');
+      }, 260);
+    }
+    fundo.addEventListener('click', function (e) { e.stopPropagation(); if (e.target.closest('[data-tour-sair]')) return fim(); ir(i + 1); });
+    ir(0);
+  }
+
+  // Dicas com o app parado (06/12, proposta): depois de 25 s sem toque, o $pot lembra uma função que o leitor ainda não usou.
+  // Na Agora a dica entra na conversa (quando ela já terminou); nas outras abas aparece na linha fina sobre a doca.
+  var DICAS = [
+    { k: 'tour', x: 'Quer um tour rápido? Leva meio minuto.', ir: 'tour', t: 'Fazer o tour' },
+    { k: 'alerta', x: 'Quer saber quando o dólar chegar num valor? Toque no candle lá em cima e eu te aviso.', ir: 'alerta', t: 'Criar aviso' },
+    { k: 'menu', x: 'Toque em mim e eu abro o menu com tudo o que sei fazer.' },
+    { k: 'ponto', x: 'Toque num ponto do gráfico e eu conto o que aconteceu naquela hora.', aba: 'agora' },
+    { k: 'vencs', x: 'Anote seus vencimentos em dólar e eu acompanho quanto eles valem em reais até lá.', ir: 'anotar', t: 'Anotar' },
+    { k: 'calc', x: 'Eu faço a conta em reais do que você precisa pagar ou receber.', ir: 'calc', t: 'Fazer a conta' },
+    { k: 'mesa', x: 'Na aba Mesa ficam os vídeos do Diego e tudo o que passou no app.', ir: 'mesa', t: 'Abrir a Mesa' }
+  ];
+  var parado = { t: null, n: 0, ultima: 0 };
+  function proximaDica() { return DICAS.filter(function (x) { return !jaUsou(x.k) && !jaUsou('dica-' + x.k) && !(x.k === 'alerta' && alertas().length) && !(x.k === 'vencs' && vencs().length) && (!x.aba || x.aba === estado.aba); })[0]; }
+  function armarDica() {
+    clearTimeout(parado.t);
+    if (!EM_WEB || parado.n >= 4) return;
+    parado.t = setTimeout(function () {
+      if (document.visibilityState === 'hidden' || document.querySelector('.tour, #folha:not([hidden]), .sroda')) return armarDica();
+      if (estado.aba === 'agora' && conversa && !conversa.terminou()) return armarDica();
+      var dc = proximaDica(); if (!dc) return;
+      parado.n++; usou('dica-' + dc.k);
+      if (estado.aba === 'agora' && conversa) conversa.dica({ id: 'dica:' + dc.k, rot: 'você sabia', html: esc(dc.x), acao: dc.ir ? { t: dc.t, ir: dc.ir } : null });
+      else dicaNaDoca(dc);
+      armarDica();
+    }, 25000);
+  }
+  function dicaNaDoca(dc) {
+    var r = document.getElementById('sroda-recado');
+    if (!r) { r = document.createElement('div'); r.id = 'sroda-recado'; r.setAttribute('role', 'status'); document.body.appendChild(r); }
+    r.innerHTML = '<b>você sabia</b><span>' + esc(dc.x) + (dc.ir ? ' <u data-cv-ir="' + dc.ir + '">' + esc(dc.t) + '</u>' : '') + '</span>';
+    r.classList.remove('on'); void r.offsetWidth; r.classList.add('on');
+    clearTimeout(dicaNaDoca.t); dicaNaDoca.t = setTimeout(function () { r.classList.remove('on'); }, 9000);
+  }
+  if (EM_WEB) { ['pointerdown', 'scroll', 'keydown'].forEach(function (ev) { document.addEventListener(ev, armarDica, { passive: true, capture: true }); }); armarDica(); }
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('.spot-slot, .sw-botao')) usou('menu');
+    if (e.target.closest('.market-point, [data-fato]')) usou('ponto');
+    if (e.target.closest('#t-mesa')) usou('mesa');
+  }, true);
 
   // ---------- Do Diego (gerencial): áudio e textos do dia ----------
   // Texto no formato do WhatsApp: *negrito*, _itálico_, quebras de linha. Sempre escapado antes.
@@ -1141,7 +1240,9 @@
   function folhaAlerta() {
     conta('toque/alerta-de-preco');
     var c = estado.dados && estado.dados.cotacao, atual = c && c.valor, A = window.SpotAvisos;
-    var f = abrirFolha('<h3>Me avise quando o dólar chegar em</h3><p class="folha-sub">Agora: R$ ' + (atual ? F.num(atual, 3) : '…') + '</p>' +
+    var ja = alertas();
+    var f = abrirFolha((ja.length ? '<div class="folha-eti">Seus avisos</div><div class="av-lista">' + ja.map(function (x, i) { return '<button type="button" data-tirar-alerta="' + i + '"><span>' + (x.dir === 'acima' ? 'acima de' : 'abaixo de') + '</span><b>R$ ' + F.num(x.valor, 3) + '</b><i>tirar</i></button>'; }).join('') + '</div>' : '') +
+      '<h3>Me avise quando o dólar chegar em</h3><p class="folha-sub">Agora: R$ ' + (atual ? F.num(atual, 3) : '…') + '</p>' +
       '<label class="campo-valor"><span>R$</span><input id="alerta-valor" inputmode="decimal" placeholder="' + (atual ? F.num(atual * 1.01, 2) : '5,70') + '"></label>' +
       '<div class="atalhos-valor">' + (atual ? [-1, -0.5, 0.5, 1].map(function (p) { var v = atual * (1 + p / 100); return '<button type="button" data-valor="' + v.toFixed(3) + '">' + (p > 0 ? '+' : '') + String(p).replace('.', ',') + '%<small>' + F.num(v, 3) + '</small></button>'; }).join('') : '') + '</div>' +
       blocoAvisos() +
@@ -1179,6 +1280,7 @@
     var b = e.target.closest('[data-tirar-alerta]'); if (!b) return;
     var a = alertas(); a.splice(+b.dataset.tirarAlerta, 1); salvarAlertas(a); ultimaChave = null; render(estado.dados);
     sincronizarAvisos();
+    if (b.closest('.folha')) folhaAlerta();
   });
   // ---------- Qual é o seu lado (04/12, Fase 1 da proposta "$pot com utilidade") ----------
   // O cliente diz se paga ou recebe em dólar e um valor de referência. Fica só neste aparelho.
@@ -2009,6 +2111,7 @@
     }
     desenharTudo(d);
     if (EM_WEB) marcarAba();
+    var an = document.getElementById('avisos-n'); if (an) { var na = alertas().length; an.hidden = !na; an.textContent = na; }
   }
   function qtosNovos() { return Object.keys(estado.novos).length; }
   function lerVistosWeb() { try { return JSON.parse(localStorage.getItem('spot-diego-vistos')) || []; } catch (e) { return []; } }

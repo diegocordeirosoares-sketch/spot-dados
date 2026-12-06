@@ -91,6 +91,7 @@
       var alvo = lado === 'recebe' ? Math.ceil(cot * 1.01 * 20) / 20 : Math.floor(cot * 0.99 * 20) / 20;
       conv.push({ id: 'conv:alerta', rot: 'para planejar', html: 'Quer que eu te avise se eu ' + (lado === 'recebe' ? 'passar de' : 'cair abaixo de') + ' <b>R$ ' + F.num(alvo, 2) + '</b>?', acao: { t: 'Criar alerta', ir: 'alerta' } });
     }
+    if (!c.fezTour) conv.unshift({ id: 'conv:tour', rot: 'primeira vez?', html: 'Quer que eu te mostre o app? Leva meio minuto.', acao: { t: 'Fazer o tour', ir: 'tour' } });
     if (c.leitura) conv.unshift({ id: 'conv:leitura', rot: 'do Diego', html: 'O Diego deixou a leitura do dia, com o que ele vai acompanhar.', acao: { t: 'Ler a leitura', ir: 'leitura' } });
     out = out.concat(conv.filter(function (x) { return !c.jaDisse[x.id]; }).slice(0, 2));
 
@@ -195,6 +196,8 @@
         proxima();
       },
       visto: vistoFato,
+      terminou: function () { return !fila.length && !timer && !esperandoVer; },
+      dica: function (f) { if (fila.length || timer || esperandoVer) return; fila.push(f); proxima(); },
       pausar: function (sim) { pausado = sim; if (sim) { clearTimeout(timer); timer = null; } else if (esperandoVer) observarVisto(); else if (!timer) proxima(); },
       historico: function () { return ditas.slice(); }
     };

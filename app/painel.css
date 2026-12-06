@@ -1244,7 +1244,7 @@ body.com-roda .sw .sw-balao{display:none!important}
 .mc-dia.foto .c-up{color:#FF5A5A}.mc-dia.foto .c-dn{color:#3DDC84}
 /* 06/12 (proposta): conversa do $pot no lugar da linha de news. Sem caixa: texto com um bico apontando para o $pot,
    a fala anterior fica apagada em cima, a atual embaixo. Verde só no pontinho do $pot; vermelho só em "saiu agora". */
-body.em-web .conversa{position:relative;margin:16px 0 18px;padding:12px 0 0;border-top:1px solid var(--border,#2A2A2A);min-height:92px}
+body.em-web .conversa{position:relative;margin:16px 0 14px;padding:12px 0 0;border-top:1px solid var(--border,#2A2A2A);height:168px;overflow:hidden}
 body.em-web .conversa:before{content:"";position:absolute;right:62px;top:-7px;width:12px;height:12px;background:#121212;border-left:1px solid var(--border,#2A2A2A);border-top:1px solid var(--border,#2A2A2A);transform:rotate(45deg)}
 body.em-web .cv-ant{margin:0 0 8px;font-size:13.5px;line-height:1.4;color:#8E8E8E;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 body.em-web .cv-ant b{font-weight:500;color:#A8A8A8}
@@ -1253,7 +1253,7 @@ body.em-web .cv-rot{display:flex;align-items:center;gap:6px;font:500 10.5px var(
 body.em-web .cv-rot i{width:6px;height:6px;border-radius:50%;background:#25AB58;flex:none}
 body.em-web .cv-novo .cv-rot{color:#FF6B6B}
 body.em-web .cv-novo .cv-rot i{background:#FF6B6B}
-body.em-web .cv-txt{margin:0;font-size:16px;line-height:1.5;color:#F1F3F5;letter-spacing:-.005em}
+body.em-web .cv-txt{margin:0;font-size:15px;line-height:1.46;color:#F1F3F5;letter-spacing:-.005em;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
 body.em-web .cv-txt b{font-weight:600;color:#fff}
 body.em-web .cv-txt .up{color:#FF8A8E}body.em-web .cv-txt .dn{color:#5EE0A0}
 body.em-web .cv-acao{display:inline;border:0;background:none;padding:0;margin:0 0 0 2px;font:500 13px var(--mono);color:#83B8F2;text-decoration:underline;text-underline-offset:3px;cursor:pointer;white-space:nowrap}
@@ -1266,3 +1266,46 @@ body.em-web .conversa.cv-chega .cv-ant{animation:cv-sobe .42s cubic-bezier(.2,.8
 @keyframes cv-chega{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes cv-sobe{from{opacity:1;transform:translateY(14px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){body.em-web .conversa.cv-chega .cv-linha,body.em-web .conversa.cv-chega .cv-ant,body.em-web .cv-pontos b{animation:none}}
+
+/* 06/12 (proposta 2): topo com botões redondos (tour, avisos em candle, compartilhar) e data embaixo do nome */
+body.em-web .popup-header{gap:10px}
+body.em-web .titulo-app{min-width:0}
+body.em-web .titulo-app .data-app{text-align:left;display:flex;gap:5px;margin-top:2px}
+body.em-web .titulo-app .data-app b,body.em-web .titulo-app .data-app span{display:inline;font:500 11px var(--mono);color:#8E8E8E}
+body.em-web .titulo-app .data-app b{order:2}body.em-web .titulo-app .data-app span:after{content:","}
+body.em-web .cab-bts{display:flex;gap:8px;flex:none}
+body.em-web .cab-bt,body.em-web .cab-bts .cab-comp{position:relative;width:40px;height:40px;padding:0;margin:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid #2E2E2E;background:#1A1A1A;color:#F1F3F5;cursor:pointer;-webkit-tap-highlight-color:transparent}
+body.em-web .cab-bt svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+body.em-web .cab-bt:active{background:#262626}
+body.em-web .cab-n{position:absolute;top:-3px;right:-3px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#4F86C6;color:#fff;font:600 10px/17px var(--mono);text-align:center;border:2px solid #121212}
+body.em-web .cab-n[hidden]{display:none}
+/* rodapé flutuante e translúcido: só ícones, a aba aberta mostra o nome ao lado */
+body.em-web .popup{position:relative}
+body.em-web .tabs-wrap.doca{position:absolute;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;padding:0 16px calc(12px + env(safe-area-inset-bottom));background:none;pointer-events:none}
+body.em-web .doca .tabbar{pointer-events:auto;display:flex!important;gap:2px;width:auto;padding:6px;border-radius:999px;background:rgba(32,32,34,.62);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(255,255,255,.09);box-shadow:0 12px 32px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06)}
+body.em-web .doca .tab{flex:none;flex-direction:row!important;gap:0!important;height:46px;min-width:46px;padding:0 13px!important;border-radius:999px;color:#C7C9CC}
+body.em-web .doca .tab .doca-txt{max-width:0;overflow:hidden;opacity:0;transition:max-width .35s cubic-bezier(.2,.8,.2,1),opacity .25s,margin .35s;font-size:12px!important}
+body.em-web .doca .tab[aria-selected="true"] .doca-txt{max-width:90px;opacity:1;margin-left:7px}
+body.em-web .doca .tab[aria-selected="true"]{color:#0B0B0C}
+body.em-web .doca-ind{top:6px;bottom:6px;border-radius:999px;background:#F1F2F0}
+body.em-web .doca .tab .tab-n{top:9px;right:9px}
+body.em-web #rolagem{padding-bottom:84px}
+/* folha de avisos: os avisos ligados ficam no alto, lado a lado */
+.av-lista{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.av-lista button{display:flex;align-items:baseline;gap:6px;padding:8px 10px;border:1px solid #2E2E2E;border-radius:8px;background:none;color:inherit;font:inherit;cursor:pointer}
+.av-lista span{font:500 11px "Plex Mono",ui-monospace,monospace;color:#8E8E8E}.av-lista b{font-weight:600}.av-lista i{font-style:normal;font:500 11px "Plex Mono",ui-monospace,monospace;color:#83B8F2}
+#sroda-recado u{color:#83B8F2;text-underline-offset:3px;cursor:pointer;font:500 13px "Plex Mono",ui-monospace,monospace;white-space:nowrap}
+/* tour: holofote e balão do $pot */
+.tour{position:fixed;inset:0;z-index:3000}
+.tour-luz{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.74);transition:all .35s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.tour-bal{position:fixed;left:16px;right:16px;max-width:420px;margin:0 auto;padding:14px 16px 12px;border:1px solid #2E2E2E;border-radius:12px;background:#1A1A1A;color:#F7F7F5;font:400 14.5px/1.45 "Plex Sans",system-ui,sans-serif;opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s}
+.tour-bal.on{opacity:1;transform:none}
+.tour-n{display:flex;align-items:center;gap:6px;font:500 11px "Plex Mono",ui-monospace,monospace;color:#8E8E8E}
+.tour-n:before{content:"";width:6px;height:6px;border-radius:50%;background:#25AB58}
+.tour-bal b{display:block;margin:4px 0 2px;font:300 20px/1.2 "Plex Serif",Georgia,serif}
+.tour-bal p{margin:0 0 10px;color:#D6D6D4}
+.tour-bts{display:flex;justify-content:space-between}
+.tour-bts button{border:0;background:none;padding:6px 0;font:500 13px "Plex Mono",ui-monospace,monospace;color:#8E8E8E;cursor:pointer}
+.tour-bts [data-tour-seg]{color:#121212;background:#F1F2F0;padding:7px 14px;border-radius:99px}
+@media (prefers-reduced-motion:reduce){.tour-luz,.tour-bal,body.em-web .doca .tab .doca-txt{transition:none}}
+body.em-web .doca .tabbar.medindo .doca-txt{transition:none!important}
