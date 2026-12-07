@@ -273,5 +273,5 @@
     });
   }
 
-  window.MesaSlides = { W: W, H: H, carregarFontes: carregarFontes, desenhar: desenhar, MAX_SLIDES: MAX_SLIDES, LIMITE_LEGENDA: LIMITE_LEGENDA };
+  window.MesaSlides = { W: W, H: H, quebrar: quebrar, fonte: f, carregarFontes: carregarFontes, desenhar: desenhar, MAX_SLIDES: MAX_SLIDES, LIMITE_LEGENDA: LIMITE_LEGENDA };
 })();

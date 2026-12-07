@@ -136,9 +136,24 @@
     post.slides.splice(atual, 1); atual = Math.max(0, atual - 1); mudou(true);
   });
 
+  var MODO = 'mesa-conteudo-modo';
+  function modoVideo(sim) {
+    document.body.classList.toggle('modo-v', sim);
+    $('#modo-video').hidden = !sim; $('#modo-post').hidden = sim;
+    try { localStorage.setItem(MODO, sim ? 'V' : 'P'); } catch (e) {}
+    Array.prototype.forEach.call(document.querySelectorAll('.tipos button'), function (b) {
+      b.classList.toggle('sel', sim ? b.dataset.tipo === 'V' : b.dataset.tipo === post.tipo);
+    });
+    if (sim) window.MesaVideo.quadro();
+    var sel = document.querySelector('.tipos .sel'); if (sel && sel.scrollIntoView) sel.scrollIntoView({ inline: 'center', block: 'nearest' });
+  }
+  window.__aviso = aviso;
   Array.prototype.forEach.call(document.querySelectorAll('.tipos button'), function (b) {
     b.addEventListener('click', function () {
-      var tipo = b.dataset.tipo; if (tipo === post.tipo || b.disabled) return;
+      var tipo = b.dataset.tipo; if (b.disabled) return;
+      if (tipo === 'V') { modoVideo(true); return; }
+      if (document.body.classList.contains('modo-v')) { modoVideo(false); if (tipo === post.tipo) return; }
+      if (tipo === post.tipo) return;
       if (tipo === 'C') { var c = clonar(EXEMPLO_C); c.cfg = post.cfg; post = c; }
       else if (post.tipo === 'C') { var a = clonar(EXEMPLO_A); a.tipo = tipo; a.cfg = post.cfg; post = a; }
       else post.tipo = tipo;
@@ -193,6 +208,16 @@
   });
   window.__gerarArquivos = gerarArquivos; // usado nos testes
 
-  M.carregarFontes().then(function () { montarTira(); montarCampos(); document.body.classList.add('pronto'); },
+  function comecar() {
+    var q = (location.search.match(/tipo=([ABCV])/) || [])[1];
+    var m; try { m = localStorage.getItem(MODO); } catch (e) {}
+    window.MesaVideo.iniciar();
+    if (q && q !== 'V' && q !== post.tipo) {
+      var btn = document.querySelector('.tipos [data-tipo="' + q + '"]'); montarTira(); montarCampos(); btn.click();
+    } else { montarTira(); montarCampos(); }
+    modoVideo(q ? q === 'V' : m === 'V');
+    document.body.classList.add('pronto');
+  }
+  M.carregarFontes().then(comecar,
     function () { aviso('Não carregou as letras. Recarregue a página.', true); montarTira(); montarCampos(); });
 })();
