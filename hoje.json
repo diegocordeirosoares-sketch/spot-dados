@@ -4,7 +4,7 @@
     "data": "2026-12-07",
     "status": "live",
     "rotulo": null,
-    "publicadaEm": "2026-12-07T06:45:00-03:00"
+    "publicadaEm": "2026-12-07T08:40:00-03:00"
   },
   "feriado": false,
   "mercadoFechado": false,
@@ -21,7 +21,7 @@
     "fonte": "InfoMoney / Reuters",
     "fonteUrl": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-04122026/"
   },
-  "resumo": "Dia de espera pelo pacote fiscal, que o governo deve apresentar hoje. Na sexta o dólar subiu 0,51%, na quinta alta seguida.",
+  "resumo": "Governo anuncia o pacote fiscal às 15h. No pré-mercado, o dólar global cai 0,3% e o EWZ sobe 0,2%; emergentes e Nasdaq futuro recuam.",
   "serie": [],
   "linhaDoTempo": [
     {
@@ -34,15 +34,6 @@
       "tipo": "policy"
     },
     {
-      "id": "n2",
-      "em": "2026-12-07T05:55:00-03:00",
-      "pais": "BR",
-      "titulo": "Governo deve apresentar hoje o pacote fiscal, com impacto de até R$ 80 bilhões",
-      "fonte": "InfoMoney",
-      "url": "https://www.infomoney.com.br/mercados/novo-pacote-fiscal-focus-pib-europa-071222026/",
-      "tipo": "policy"
-    },
-    {
       "id": "n3",
       "em": "2026-12-07T05:29:00-03:00",
       "pais": "US",
@@ -50,6 +41,24 @@
       "fonte": "InfoMoney",
       "url": "https://www.infomoney.com.br/mercados/novo-pacote-fiscal-focus-pib-europa-071222026/",
       "tipo": "macro"
+    },
+    {
+      "id": "n4",
+      "em": "2026-12-07T08:16:00-03:00",
+      "pais": "BR",
+      "titulo": "Pacote fiscal deve limitar o crescimento das despesas a 2% por quatro anos, diz O Globo",
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-07122026/",
+      "tipo": "policy"
+    },
+    {
+      "id": "n5",
+      "em": "2026-12-07T08:30:00-03:00",
+      "pais": "BR",
+      "titulo": "Governo anuncia às 15h a nova etapa do plano de equilíbrio das contas públicas",
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-07122026/",
+      "tipo": "policy"
     }
   ],
   "agenda": [
@@ -73,11 +82,11 @@
     },
     {
       "id": "a3",
-      "em": "2026-12-07T18:00:00-03:00",
+      "em": "2026-12-07T15:00:00-03:00",
       "pais": "BR",
       "tipo": "politica",
       "titulo": "Governo apresenta o pacote fiscal",
-      "descricao": "Sem horário definido. Medidas de contenção de gastos com impacto de até R$ 80 bilhões. O mercado quer ver o texto; pacote fraco tende a pressionar o dólar, pacote forte pode trazer alívio.",
+      "descricao": "Anúncio às 15h, segundo o Ministério do Planejamento. Segundo O Globo, o pacote limita o crescimento das despesas a 2% por quatro anos. Pacote visto como fraco tende a pressionar o dólar; pacote forte pode trazer alívio.",
       "fonte": "Governo federal"
     },
     {
@@ -100,7 +109,7 @@
     }
   ],
   "leitura": {
-    "texto": "Na sexta o dólar subiu 0,51% e teve a quinta alta seguida, mesmo com o emprego fraco nos EUA, porque o pacote fiscal foi adiado. No domingo Lula repetiu que não haverá cortes em saúde e educação. Hoje o governo deve apresentar o pacote. Se o mercado achar as medidas fracas, o dólar tende a subir; se convencerem, pode haver alívio. Na quarta saem as decisões de juros nos EUA e no Brasil.",
+    "texto": "Na sexta o dólar subiu 0,51%, na quinta alta seguida, porque o pacote fiscal foi adiado. O anúncio ficou para hoje às 15h. Segundo O Globo, o texto limita o crescimento das despesas a 2% por quatro anos. No pré-mercado, o dólar global cai 0,3% e o EWZ sobe 0,2%, mas emergentes e Nasdaq futuro recuam. Se o mercado achar as medidas fracas, o dólar tende a subir; se convencerem, pode haver alívio. Na quarta saem as decisões de juros nos EUA e no Brasil.",
     "audioUrl": null
   },
   "fechamento": {
@@ -168,7 +177,7 @@
     ]
   },
   "termometros": {
-    "hora": "6h40",
+    "hora": "8h33",
     "fonte": "Yahoo Finance",
     "destaque": null,
     "itens": [
@@ -177,32 +186,32 @@
         "grupo": "agenda",
         "nome": "EWZ",
         "pais": "BR",
-        "detalhe": "Fechamento de sexta em Nova York",
-        "valor": 31.15,
+        "detalhe": "Pré-mercado em Nova York, 7h38",
+        "valor": 31.21,
         "casas": 2,
         "prefixo": "US$ ",
-        "variacaoPct": -0.67
+        "variacaoPct": 0.19
       },
       {
         "id": "eem",
         "grupo": "agenda",
         "nome": "EEM",
         "pais": "MUNDO",
-        "detalhe": "Fechamento de sexta em Nova York",
-        "valor": 59.13,
+        "detalhe": "Pré-mercado em Nova York, 7h21",
+        "valor": 58.45,
         "casas": 2,
         "prefixo": "US$ ",
-        "variacaoPct": -2.35
+        "variacaoPct": -1.15
       },
       {
         "id": "dxy",
         "grupo": "agenda",
         "nome": "DXY",
         "pais": "US",
-        "detalhe": "Nesta manhã",
-        "valor": 104.7,
+        "detalhe": "Às 8h23",
+        "valor": 104.59,
         "casas": 2,
-        "variacaoPct": -0.19
+        "variacaoPct": -0.3
       },
       {
         "id": "ust10",
@@ -220,10 +229,10 @@
         "grupo": "fora",
         "nome": "Nasdaq futuro",
         "pais": "US",
-        "detalhe": "Pré-mercado",
-        "valor": null,
-        "variacaoPct": null,
-        "falta": "não conferido nesta manhã"
+        "detalhe": "Às 8h23",
+        "valor": 26809.75,
+        "variacaoPct": -0.48,
+        "casas": 0
       }
     ]
   },
@@ -248,5 +257,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-07T06:29:31-03:00"
+  "atualizadoEm": "2026-12-07T08:36:29-03:00"
 }
