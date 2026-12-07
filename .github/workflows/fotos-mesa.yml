@@ -1,7 +1,9 @@
 # Foto do cartão de cada dia da aba Mesa: Agência Brasil (só crédito "/Agência Brasil"), em fotos/mesa.json.
-# Por enquanto roda só neste branch, para conferir as fotos antes do OK do Diego.
+# 07/12: aprovado pelo Diego (v48). Roda a cada 30 min em dias úteis; só faz commit quando a foto muda.
 name: Fotos da Mesa
 on:
+  schedule:
+    - cron: '20,50 11-22 * * 1-5'   # das 8h20 às 19h50 de Brasília
   workflow_dispatch:
   push:
     branches: [claude/project-thread-ljkc5i]
@@ -20,4 +22,5 @@ jobs:
           git diff --cached --quiet && { echo "nada mudou"; exit 0; }
           git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git commit -m "Mesa: fotos da Agência Brasil"
-          git push origin "HEAD:claude/project-thread-ljkc5i"
+          B="${GITHUB_REF_NAME}"
+          for i in 1 2 3 4; do git pull --rebase -q origin "$B" && git push origin "HEAD:$B" && exit 0; sleep $((i*10)); done; exit 1
