@@ -17,6 +17,10 @@
   // Junta a cotação ao vivo (se ligada nas opções) com a edição do dia.
   function juntar(d, viva, fonte) {
     d._fonte = fonte || null;
+    // 07/12 (Diego: sumiu o histórico no fim de semana): sábado e domingo não há pregão. A AwesomeAPI
+    // às vezes manda cotação com data do fim de semana; aí o app achava que era um dia novo e trocava a
+    // linha de sexta por um ponto só. No fim de semana a cotação ao vivo é ignorada e fica o fechamento.
+    if (viva && viva.data && viva.data !== d.edicao.data && fimDeSemana(viva.data)) viva = null;
     if (viva && viva.valor != null) {
       var mesmaData = viva.data === d.edicao.data;
       var ant = viva.variacaoPct != null ? viva.valor / (1 + viva.variacaoPct / 100) : null;
@@ -43,6 +47,8 @@
     }
     return d;
   }
+
+  function fimDeSemana(iso) { var w = new Date(iso + 'T12:00:00-03:00').getUTCDay(); return w === 0 || w === 6; }
 
   // Data de hoje no horário de Brasília (AAAA-MM-DD).
   function hojeBR() {
