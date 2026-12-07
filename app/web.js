@@ -57,7 +57,7 @@
   function comecar(x) {
     if (x.d) window.SPOT_DADOS_EMBUTIDOS = x.d;
     window.__diego = x.dg || null;
-    var s = document.createElement('script'); s.src = 'painel.js?v=36';
+    var s = document.createElement('script'); s.src = 'painel.js?v=37';
     s.onload = function () { if (x.d) SpotDados.injetar(x.d, x.dg || null, x.viva); };
     document.body.appendChild(s);
   }
@@ -103,6 +103,16 @@
       // dias passados não mudam: ficam no aparelho (só os últimos 22)
       try { localStorage.setItem('spot-dias', JSON.stringify(novo)); } catch (e) {}
       avisarPainel();
+      // 07/12: a Semana ganha a linha de 5 em 5 minutos que o servidor gravou em cada dia (só os 5 últimos, uma vez)
+      dias.slice(0, 5).forEach(function (iso) {
+        var x = novo[iso]; if (!x || !x.d || (x.d.serie || []).length >= 30) return;
+        fetch(URL_SERIE + '?dia=' + iso, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (sr) {
+          if (!sr || !Array.isArray(sr.pontos) || sr.pontos.length < 3) return;
+          x.d = mesclar(x.d, sr); extra.dias[iso] = x.d;
+          try { localStorage.setItem('spot-dias', JSON.stringify(novo)); } catch (e) {}
+          avisarPainel();
+        }).catch(function () {});
+      });
     });
   }
   carregarExtra();

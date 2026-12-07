@@ -1340,3 +1340,4 @@ body.em-web .ag-hero:before{content:"";position:absolute;z-index:-1;right:100px;
 .fita-seg button{padding:6px 9px}
 .fita[data-modo="ano"] .leg-ontem{display:none}
 .fita[data-modo="ano"] .fita-leg>span:first-child,.fita[data-modo="ano"] .fita-faixa{display:none}
+.fita.ptax .fita-leg>span:first-child,.fita.ptax .fita-faixa,.fita.ptax .leg-ontem{display:none}

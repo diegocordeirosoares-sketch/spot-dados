@@ -641,6 +641,7 @@
       if (ty < 2) ty = y + 9;
       return '<g class="tag-valor" aria-hidden="true"><rect x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '" width="' + tw.toFixed(1) + '" height="18" rx="5"/><text x="' + (tx + tw / 2).toFixed(1) + '" y="' + (ty + 12.5).toFixed(1) + '" text-anchor="middle">' + txt + '</text></g>';
     }
+    g += extremos(pts.map(function (q, i) { return [q[0], q[1], s[i].valor]; }), pl, W - pr, H - pb, 3);
     g += lav.tags;
     // ponto de agora, no fim da linha
     g += '<circle class="agora-pt" cx="' + xu.toFixed(1) + '" cy="' + yu.toFixed(1) + '" r="3.4"/>';
@@ -955,55 +956,78 @@
   // Semana (5 dias úteis) e Mês (até 22): os dias guardados lado a lado, cada dia com a mesma largura
   // 07/12 (Diego): botão Ano. PTAX de venda de cada dia dos últimos 12 meses (Banco Central), com os meses embaixo,
   // máxima e mínima marcadas e a linha dos avisos. Quando os meses passam, a janela anda sozinha.
+  // máxima e mínima marcadas na linha (Ano, Mês, Semana e Dia). pts = [[x, y, valor], ...]
+  function extremos(pts, x0, x1, chao, casas) {
+    if (pts.length < 4) return '';
+    var iMax = 0, iMin = 0, g = '';
+    pts.forEach(function (q, i) { if (q[2] > pts[iMax][2]) iMax = i; if (q[2] < pts[iMin][2]) iMin = i; });
+    if (pts[iMax][2] === pts[iMin][2]) return '';
+    [[iMax, 'máx', -8], [iMin, 'mín', 15]].forEach(function (m) {
+      if (m[0] === pts.length - 1) return; // no último ponto já aparece o valor de agora
+      var q = pts[m[0]], txt = m[1] + ' ' + F.num(q[2], casas), tw = txt.length * 6;
+      var tx = Math.max(x0, Math.min(x1 - tw, q[0] - tw / 2)), ty = q[1] + m[2];
+      if (ty > chao - 2) { tx = q[0] + 7 + tw > x1 ? q[0] - 7 - tw : q[0] + 7; ty = q[1] + 3.5; } // colada no chão: o texto vai para o lado
+      g += '<circle class="ano-ext" cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="2.6"/><text class="ano-ext-t" x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '">' + txt + '</text>';
+    });
+    return g;
+  }
   function pontosDoAno() {
     var a = EXTRA.ano, p = a && Array.isArray(a.pontos) ? a.pontos : [];
     if (!p.length) return [];
     var ult = p[p.length - 1].d, ini = (+ult.slice(0, 4) - 1) + ult.slice(4);
     return p.filter(function (x) { return x.d > ini && x.v > 1; });
   }
-  function desenharAno() {
+  // 07/12 (Diego gostou do Ano): o Mês usa a mesma PTAX diária, os últimos 22 pregões, no mesmo desenho
+  function desenharAno(mes) {
     var fig = $('#fig'), svg = fig.querySelector('svg'), W = fig.clientWidth || 360, H = fig.clientHeight || 230;
     var cam = $('#fita-midia'); if (cam) cam.innerHTML = '';
-    var p = pontosDoAno();
-    if (p.length < 20) { svg.innerHTML = '<text x="' + W / 2 + '" y="' + H / 2 + '" text-anchor="middle">Carregando os 12 meses…</text>'; return; }
+    var p = pontosDoAno(); if (mes) p = p.slice(-22);
+    var fx = fig.closest('.fita'); if (fx) fx.classList.add('ptax');
+    if (p.length < (mes ? 8 : 20)) { svg.innerHTML = '<text x="' + W / 2 + '" y="' + H / 2 + '" text-anchor="middle">Carregando os 12 meses…</text>'; return; }
     var pl = 14, pr = 14, pt = 92, pb = 22, k = p.length;
     var vals = p.map(function (x) { return x.v; }), ref = vals[k - 1];
     var avs = alertas(); avs.forEach(function (a) { if (Math.abs(a.valor / ref - 1) <= 0.06) vals.push(a.valor); });
-    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), rg = Math.max(hi - lo, 0.05); lo -= rg * 0.1; hi += rg * 0.08;
+    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), rg = Math.max(hi - lo, mes ? 0.02 : 0.05); lo -= rg * 0.1; hi += rg * 0.08;
     var X = function (i) { return pl + i / (k - 1) * (W - pl - pr); }, Y = function (v) { return pt + (hi - v) / (hi - lo) * (H - pt - pb); };
     var g = '<defs><linearGradient id="area-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#83B8F2" stop-opacity=".16"/><stop offset="1" stop-color="#83B8F2" stop-opacity="0"/></linearGradient></defs>';
-    // meses: linha fina no primeiro dia de cada mês e o nome embaixo (um sim, um não se não couber)
-    var meses = []; p.forEach(function (x, i) { if (!i || x.d.slice(5, 7) !== p[i - 1].d.slice(5, 7)) meses.push(i); });
-    var passoM = (W - pl - pr) / Math.max(1, meses.length) < 26 ? 2 : 1;
-    meses.forEach(function (i, n) {
-      if (i) g += '<line class="fita-sep" x1="' + X(i).toFixed(1) + '" x2="' + X(i).toFixed(1) + '" y1="' + (pt - 6) + '" y2="' + (H - pb) + '"/>';
-      if (n % passoM) return;
-      var fim = n + 1 < meses.length ? meses[n + 1] : k - 1, xm = (X(i) + X(fim)) / 2;
-      if (fim - i < 6) return; // mês que mal começou fica sem nome
-      g += '<text class="ano-mes" x="' + xm.toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + MESES[+p[i].d.slice(5, 7) - 1] + '</text>';
-    });
+    if (mes) {
+      // Mês: linha fina em cada segunda-feira e a data embaixo
+      p.forEach(function (x, i) {
+        var w = new Date(x.d + 'T12:00:00-03:00').getUTCDay(), novo = !i || w < new Date(p[i - 1].d + 'T12:00:00-03:00').getUTCDay();
+        if (!novo) return;
+        if (i) g += '<line class="fita-sep" x1="' + X(i).toFixed(1) + '" x2="' + X(i).toFixed(1) + '" y1="' + (pt - 6) + '" y2="' + (H - pb) + '"/>';
+        if (i < k - 2) g += '<text class="ano-mes" x="' + (X(i) + 3).toFixed(1) + '" y="' + (H - 6) + '">' + x.d.slice(8, 10) + '/' + x.d.slice(5, 7) + '</text>';
+      });
+    } else {
+      // meses: linha fina no primeiro dia de cada mês e o nome embaixo (um sim, um não se não couber)
+      var meses = []; p.forEach(function (x, i) { if (!i || x.d.slice(5, 7) !== p[i - 1].d.slice(5, 7)) meses.push(i); });
+      var passoM = (W - pl - pr) / Math.max(1, meses.length) < 26 ? 2 : 1;
+      meses.forEach(function (i, n) {
+        if (i) g += '<line class="fita-sep" x1="' + X(i).toFixed(1) + '" x2="' + X(i).toFixed(1) + '" y1="' + (pt - 6) + '" y2="' + (H - pb) + '"/>';
+        if (n % passoM) return;
+        var fim = n + 1 < meses.length ? meses[n + 1] : k - 1, xm = (X(i) + X(fim)) / 2;
+        if (fim - i < 6) return; // mês que mal começou fica sem nome
+        g += '<text class="ano-mes" x="' + xm.toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + MESES[+p[i].d.slice(5, 7) - 1] + '</text>';
+      });
+    }
     var lav = linhasDeAviso(avs, lo, hi, Y, pl, W - pr, pt, H - pb); g += lav.linhas;
     var linha = p.map(function (x, i) { return (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(x.v).toFixed(1); }).join(' ');
     g += '<path d="' + linha + ' L' + X(k - 1).toFixed(1) + ' ' + (H - pb) + ' L' + X(0).toFixed(1) + ' ' + (H - pb) + 'Z" fill="url(#area-a)"/>';
     g += '<path class="linha" d="' + linha + '"/>';
     // máxima e mínima do período
-    var iMax = 0, iMin = 0; p.forEach(function (x, i) { if (x.v > p[iMax].v) iMax = i; if (x.v < p[iMin].v) iMin = i; });
-    [[iMax, 'máx', -8], [iMin, 'mín', 15]].forEach(function (m) {
-      var x = X(m[0]), y = Y(p[m[0]].v), txt = m[1] + ' ' + F.num(p[m[0]].v, 2), tw = txt.length * 6;
-      var tx = Math.max(pl, Math.min(W - pr - tw, x - tw / 2)), ty = y + m[2];
-      if (ty > H - pb - 2) { tx = x + 7 + tw > W - pr ? x - 7 - tw : x + 7; ty = y + 3.5; } // mínima colada no chão: o texto vai para o lado
-      g += '<circle class="ano-ext" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="2.6"/><text class="ano-ext-t" x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '">' + txt + '</text>';
-    });
+    g += extremos(p.map(function (x, i) { return [X(i), Y(x.v), x.v]; }), pl, W - pr, H - pb, 2);
     g += lav.tags;
     g += '<circle class="agora-pt" cx="' + X(k - 1).toFixed(1) + '" cy="' + Y(p[k - 1].v).toFixed(1) + '" r="3.6"/>';
     svg.innerHTML = g;
     // no alto: a PTAX mais recente e quanto andou em 12 meses
     var pct = (p[k - 1].v / p[0].v - 1) * 100, sg = sinal(pct);
     if (cam) cam.innerHTML = '<span class="fita-dia" style="left:' + pl + 'px"><small>PTAX DO BANCO CENTRAL ' + p[k - 1].d.slice(8, 10) + '/' + p[k - 1].d.slice(5, 7) + '</small><b>' + F.num(p[k - 1].v, 3) + '</b></span>' +
-      '<span class="fita-dia" style="left:' + (pl + 196) + 'px"><small>EM 12 MESES</small><em class="c-' + sg + '">' + (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + F.pct(Math.abs(pct)) + '</em></span>';
+      '<span class="fita-dia" style="left:' + (pl + 196) + 'px"><small>' + (mes ? 'EM UM MÊS' : 'EM 12 MESES') + '</small><em class="c-' + sg + '">' + (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + F.pct(Math.abs(pct)) + '</em></span>';
   }
   function desenharPeriodo() {
+    var fx0 = $('.fita'); if (fx0) fx0.classList.remove('ptax');
     if (estado.fita === 'ano') return desenharAno();
+    if (estado.fita === 'mes' && pontosDoAno().length >= 8) return desenharAno(true);
     var d = estado.dados, fig = $('#fig'); if (!fig) return;
     var svg = fig.querySelector('svg'), W = fig.clientWidth || 360, H = fig.clientHeight || 230;
     var dias = diasDaFita(d, estado.fita === 'mes' ? 22 : 5), k = dias.length;
@@ -1034,6 +1058,7 @@
     g += '<path class="linha" d="' + linha + '"/>';
     var lav = linhasDeAviso(avs, lo, hi, Y, pl, W - pr, pt, H - pb); g += lav.linhas;
     fatos.forEach(function (p) { g += '<circle class="fita-fato" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.6"/>'; });
+    g += extremos(pts.map(function (q) { return [q[0], q[1], Math.round((hi - (q[1] - pt) / (H - pt - pb) * (hi - lo)) * 1000) / 1000]; }), pl, W - pr, H - pb, 3);
     g += lav.tags;
     var u = pts[pts.length - 1]; g += '<circle class="agora-pt" cx="' + u[0].toFixed(1) + '" cy="' + u[1].toFixed(1) + '" r="3.6"/>';
     svg.innerHTML = g;
@@ -1065,6 +1090,17 @@
         var on = fsel && it.f.id === fsel.id, tag = it.f.textoId ? 'do Diego' : it.f.agenda ? 'dado' : 'mercado';
         return '<button type="button" class="fl-lin' + (on ? ' on' : '') + '" data-fato="' + esc(it.f.id) + '" aria-pressed="' + !!on + '"><span class="fl-h">' + horaDe(it.em) + '</span><span class="fl-t">' + esc(it.f.titulo) + '<small>' + tag + (it.f.fonte ? ' · ' + esc(String(it.f.fonte)) : '') + '</small></span>' + dir + '</button>';
       }).join('');
+    } else if (estado.fita === 'mes' && pontosDoAno().length >= 8) {
+      var pm = pontosDoAno().slice(-23), linhas = [];
+      for (var i = pm.length - 1; i >= 1 && linhas.length < 22; i--) linhas.push({ d: pm[i].d, v: pm[i].v, pc: (pm[i].v / pm[i - 1].v - 1) * 100 });
+      html = '<div class="fl-cab"><span>' + diaLongo(linhas[linhas.length - 1].d).toLowerCase() + ' a ' + diaLongo(linhas[0].d).toLowerCase() + '</span><span>ptax · % sobre a véspera</span></div>';
+      html += linhas.map(function (x) {
+        var dx = EXTRA.dias[x.d] || (estado.dados && hojeData(estado.dados) === x.d ? estado.dados : null), fs = dx ? fatosDoDia(dx) : [], top = fs.filter(function (f) { return !f.agenda; }).pop() || fs[fs.length - 1], sg = sinal(x.pc);
+        var dir = '<span class="fl-v c-' + sg + '">' + F.num(x.v, 3) + '<small>' + (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + F.pct(Math.abs(x.pc)) + '</small></span>';
+        if (dx) return '<button type="button" class="fl-lin fl-dia" data-ir="mesa" data-ancora="mesa-' + x.d + '"><span class="fl-h">' + diaCurto(x.d) + '</span><span class="fl-t">' + esc(top ? top.titulo : 'Sem fato marcado') + '<small>' + fs.length + (fs.length === 1 ? ' fato' : ' fatos') + '</small></span>' + dir + '</button>';
+        return '<div class="fl-lin fl-mes"><span class="fl-h">' + diaCurto(x.d) + '</span><span class="fl-t"><small>' + MESES[+x.d.slice(5, 7) - 1] + ' ' + x.d.slice(0, 4) + '</small></span>' + dir + '</div>';
+      }).join('');
+      html += '<p class="fl-fonte">Gráfico e valores: Banco Central do Brasil, PTAX de venda de cada dia útil.</p>';
     } else if (estado.fita === 'ano') {
       var p = pontosDoAno(), grupos = [];
       p.forEach(function (x) { var m = x.d.slice(0, 7), gr = grupos[grupos.length - 1]; if (!gr || gr.m !== m) grupos.push(gr = { m: m, v: [] }); gr.v.push(x.v); });
