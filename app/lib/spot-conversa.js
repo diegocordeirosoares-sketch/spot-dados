@@ -44,14 +44,16 @@
     var F = c.F, out = [], p = c.perfil, lado = p ? p.lado : null;
     var dia = c.momento; // 'aberto', 'antes', 'depois', 'fimdesemana', 'feriado'
     var v = c.variacao, cot = c.cotacao;
-    var movi = function (x) { return x >= 0.05 ? 'subindo <b>' + F.pct(x) + '</b>' : x <= -0.05 ? 'caindo <b>' + F.pct(-x) + '</b>' : 'de lado, perto de ontem'; };
+    var R = c.ref || { nome: 'ontem', sobre: 'sobre ontem', perto: 'perto de ontem', que: 'que ontem' };
+    var quandoRef = R.nome === 'ontem' ? 'Ontem' : (R.nome === 'sábado' || R.nome === 'domingo' ? 'No ' : 'Na ') + R.nome;
+    var movi = function (x) { return x >= 0.05 ? 'subindo <b>' + F.pct(x) + '</b>' : x <= -0.05 ? 'caindo <b>' + F.pct(-x) + '</b>' : 'de lado, ' + R.perto; };
 
     // 1. como está o dia
-    if (dia === 'aberto' && v != null) out.push({ id: 'abre', rot: 'agora', html: 'Hoje estou ' + movi(v) + (Math.abs(v) >= 0.05 ? ' sobre ontem.' : '.') });
+    if (dia === 'aberto' && v != null) out.push({ id: 'abre', rot: 'agora', html: 'Hoje estou ' + movi(v) + (Math.abs(v) >= 0.05 ? ' ' + R.sobre + '.' : '.') });
     else if (dia === 'antes') {
       // 07/12: antes das 9h vale o fechamento da última sessão (não a cotação de agora); na segunda, ela foi na sexta
-      var fech = c.ontem || cot, seg = new Date(Date.now() - 3 * 3600000).getUTCDay() === 1;
-      out.push({ id: 'abre', rot: 'antes da abertura', html: 'O mercado abre às 9h. ' + (fech ? (seg ? 'Na sexta' : 'Ontem') + ' eu fechei em <b>R$ ' + F.num(fech, 4) + '</b>.' : '') });
+      var fech = c.ontem || cot;
+      out.push({ id: 'abre', rot: 'antes da abertura', html: 'O mercado abre às 9h. ' + (fech ? quandoRef + ' eu fechei em <b>R$ ' + F.num(fech, 4) + '</b>.' : '') });
     }
     else if (dia === 'depois' || dia === 'fimdesemana') {
       var quando = dia === 'fimdesemana' ? 'Mercado fechado no fim de semana. Na ' + c.diaEdicao + ' eu fechei' : 'O mercado já fechou. Hoje eu terminei';
@@ -64,7 +66,7 @@
     if (p && p.valor && cot && lado !== 'acompanha') {
       var total = p.valor * cot, dif = c.ontem ? p.valor * (cot - c.ontem) : null;
       out.push({ id: 'lado', rot: 'seu lado', html: 'Seus <b>' + esc(c.usdCurto(p.valor)) + '</b> ' + (NOME_LADO[p.objetivo] || '') + (NOME_LADO[p.objetivo] ? ' ' : '') + (lado === 'recebe' ? 'valem' : 'custam') + (dia === 'aberto' || dia === 'depois' ? ' hoje' : ', pela última cotação,') + ' <b>R$ ' + F.num(total, 0) + '</b>' +
-        (dif != null && Math.abs(dif) >= 1 ? ', <span class="' + (dif > 0 ? 'up' : 'dn') + '">R$ ' + F.num(Math.abs(dif), 0) + (dif > 0 ? ' a mais' : ' a menos') + '</span> que ' + (dia === 'aberto' || dia === 'depois' ? 'ontem.' : 'no dia anterior.') : '.') });
+        (dif != null && Math.abs(dif) >= 1 ? ', <span class="' + (dif > 0 ? 'up' : 'dn') + '">R$ ' + F.num(Math.abs(dif), 0) + (dif > 0 ? ' a mais' : ' a menos') + '</span> ' + (dia === 'aberto' || dia === 'depois' ? R.que + '.' : 'que no dia anterior.') : '.') });
     } else if (!p) out.push({ id: 'lado', rot: 'seu lado', html: 'Me conta o seu lado no dólar e eu passo a falar do seu bolso, em reais.', acao: { t: 'Escolher meu lado', ir: 'lado' } });
 
     // 2b. o aviso de taxa do cliente: quanto falta

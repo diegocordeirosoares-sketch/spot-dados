@@ -131,6 +131,22 @@
   function horaDe(iso) { return F.hora(iso); }
   function horaNum(iso) { var p = F.partesBR(iso); return +p.hour + +p.minute / 60; }
   function dataCurta(isoData) { var p = isoData.split('-'); return p[2] + ' ' + MESES[+p[1] - 1]; }
+  // 07/12 (Diego): na segunda a comparação é com sexta, não com "ontem". Vale também depois de feriado:
+  // o dia de referência é o do último fechamento (fechamento.data); se for o dia anterior, é "ontem".
+  var NOME_DIA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+  function refDia(d) {
+    d = d || estado.dados; if (!d) return refDia.padrao;
+    var hoje = d._dataHoje || (d.edicao && d.edicao.data), ref = d.fechamento && d.fechamento.data;
+    if (!hoje) return refDia.padrao;
+    var meio = function (x) { return new Date(x + 'T12:00:00-03:00'); };
+    if (!ref || ref >= hoje) { var t = meio(hoje); do { t = new Date(t.getTime() - 86400000); } while (t.getUTCDay() === 0 || t.getUTCDay() === 6); ref = t.toISOString().slice(0, 10); }
+    // "ontem" só quando o dia mostrado é hoje e o fechamento é do dia anterior; num dia passado (sábado mostrando sexta, card da Mesa) vai o nome do dia
+    var agora = new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10);
+    if (hoje === agora && Math.round((meio(hoje) - meio(ref)) / 86400000) <= 1) return refDia.padrao;
+    var nome = NOME_DIA[meio(ref).getUTCDay()];
+    return { nome: nome, Nome: nome.charAt(0).toUpperCase() + nome.slice(1), sobre: 'sobre ' + nome, perto: 'perto de ' + nome, que: 'que ' + (nome === 'sábado' || nome === 'domingo' ? 'no ' : 'na ') + nome, fech: 'Fechamento de ' + nome };
+  }
+  refDia.padrao = { nome: 'ontem', Nome: 'Ontem', sobre: 'sobre ontem', perto: 'perto de ontem', que: 'que ontem', fech: 'Fechamento de ontem' };
   function agoraRef(d) {
     // Numa foto histórica, o "agora" é o horário da foto. Assim nada passado aparece com contagem positiva.
     return d.edicao.status === 'historical' ? new Date(d.atualizadoEm) : new Date();
@@ -161,13 +177,13 @@
   function fitaHTML(d, vMin, vMax, ab) {
     var c = d.cotacao;
     return '<div class="fita" data-modo="' + estado.fita + '">' +
-      '<div class="fita-graf"><div class="fita-leg leg"><span><i></i>À vista</span><span class="leg-ontem"><i class="ontem"></i>Ontem</span>' + (alertas().length ? '<span class="leg-aviso"><i></i>' + (alertas().length > 1 ? 'Seus avisos' : 'Seu aviso') + '</span>' : '') + '</div><div class="fig" id="fig"><svg role="group" aria-label="Gráfico do dólar à vista. Use as setas para ir de um fato a outro."></svg></div><div class="fita-midia" id="fita-midia"></div></div>' +
+      '<div class="fita-graf"><div class="fita-leg leg"><span><i></i>À vista</span><span class="leg-ontem"><i class="ontem"></i>' + refDia(d).Nome + '</span>' + (alertas().length ? '<span class="leg-aviso"><i></i>' + (alertas().length > 1 ? 'Seus avisos' : 'Seu aviso') + '</span>' : '') + '</div><div class="fig" id="fig"><svg role="group" aria-label="Gráfico do dólar à vista. Use as setas para ir de um fato a outro."></svg></div><div class="fita-midia" id="fita-midia"></div></div>' +
       '<div class="fita-faixa"><button type="button" class="stats-dobra" data-dobra aria-expanded="' + !!estado.statsAberto + '"><span>Faixa do dia</span><b>' + (vMin != null && vMax != null ? 'R$ ' + F.num(vMin, 3) + ' a ' + F.num(vMax, 3) : 'sem dados') + '</b><i aria-hidden="true"></i></button>' +
       '<div class="stats' + (!estado.statsAberto ? ' recolhido' : '') + '">' +
         '<div><span>' + (ab ? horaDe(ab.em) : 'Abertura') + '</span><b>' + (ab ? F.num(ab.valor, ab.casas || 3) : '—') + '</b></div>' +
         '<div><span>Mínima</span><b>' + (vMin != null ? F.num(vMin, 4) : '—') + '</b></div>' +
         '<div><span>Máxima</span><b>' + (vMax != null ? F.num(vMax, 4) : '—') + '</b></div>' +
-        '<div><span>Ontem</span><b>' + (c.fechamentoAnterior ? F.num(c.fechamentoAnterior, 4) : '—') + '</b></div>' +
+        '<div><span>' + refDia(d).Nome + '</span><b>' + (c.fechamentoAnterior ? F.num(c.fechamentoAnterior, 4) : '—') + '</b></div>' +
       '</div></div>' +
       // 04/12 (Diego): a foto e o "Feito por" voltam para o fim da aba Agora
       '<div class="fita-lista" id="fita-lista"></div></div>' + RODAPE;
@@ -178,9 +194,9 @@
       ? '<div class="preco"><span class="rs">R$</span>' + F.num(c.valor, c.casas || 3) + '</div>'
       : '<div class="preco indisp">Dado indisponível</div>';
     var varLinha = EM_WEB && c && c.valor != null
-      ? '<div class="atualizado"><i aria-hidden="true"></i>Atualizado às ' + horaDe(c.observadoEm) + (v != null ? '<span class="sr">, ' + (v > 0 ? 'alta' : v < 0 ? 'queda' : 'estável') + ' de ' + F.pct(Math.abs(v)) + ' sobre ontem</span>' : '') + '</div>'
+      ? '<div class="atualizado"><i aria-hidden="true"></i>Atualizado às ' + horaDe(c.observadoEm) + (v != null ? '<span class="sr">, ' + (v > 0 ? 'alta' : v < 0 ? 'queda' : 'estável') + ' de ' + F.pct(Math.abs(v)) + ' ' + refDia(d).sobre + '</span>' : '') + '</div>'
       : c && c.valor != null
-      ? '<div class="var-linha">' + (v != null ? chipVar(v) + '<span>sobre ontem</span><span>·</span>' : '') + '<span>' + horaDe(c.observadoEm) + ' · ' + esc(c.fonte) + '</span></div>'
+      ? '<div class="var-linha">' + (v != null ? chipVar(v) + '<span>' + refDia(d).sobre + '</span><span>·</span>' : '') + '<span>' + horaDe(c.observadoEm) + ' · ' + esc(c.fonte) + '</span></div>'
       : '<div class="var-linha"><span>Última leitura indisponível</span></div>';
     var s = d.serie || [], ext = L.extremos({ serie: s, cotacao: {} }), ab = s[0];
     var mesma = !d._edicaoAntiga;
@@ -199,7 +215,7 @@
       '<p class="resumo" id="news"' + (newsHTML(d) ? '' : ' hidden') + '>' + newsHTML(d) + '</p>' + (newsHTML(d) || EM_WEB ? '' : '<div style="height:16px"></div>')) +
       (EM_WEB ? '' : blocoDiego(d)) +
       '</div><div>' + (EM_WEB ? fitaHTML(d, vMin, vMax, ab) :
-      '<div class="card grafico"><div class="g-h"><h3>Dólar no dia' + (mesma || d._dataHoje ? '' : ' · ' + dataCurta(d.edicao.data)) + '</h3><div class="leg"><span><i></i>À vista</span><span><i class="ontem"></i>Ontem</span></div></div>' +
+      '<div class="card grafico"><div class="g-h"><h3>Dólar no dia' + (mesma || d._dataHoje ? '' : ' · ' + dataCurta(d.edicao.data)) + '</h3><div class="leg"><span><i></i>À vista</span><span><i class="ontem"></i>' + refDia(d).Nome + '</span></div></div>' +
       '<div class="fig" id="fig"><svg role="group" aria-label="Gráfico do dólar à vista no dia. Use as setas para ir de um ponto a outro."></svg></div>' +
       '<div class="cap" id="cap"></div>' +
       (EM_WEB ? '<button type="button" class="stats-dobra" data-dobra aria-expanded="' + !!estado.statsAberto + '"><span>Faixa do dia</span><b>' + (vMin != null && vMax != null ? 'R$ ' + F.num(vMin, 3) + ' a ' + F.num(vMax, 3) : 'sem dados') + '</b><i aria-hidden="true"></i></button>' : '') +
@@ -207,7 +223,7 @@
         '<div><span>' + (ab ? horaDe(ab.em) : 'Abertura') + '</span><b>' + (ab ? F.num(ab.valor, ab.casas || 3) : '—') + '</b></div>' +
         '<div><span>Mínima</span><b>' + (vMin != null ? F.num(vMin, 4) : '—') + '</b></div>' +
         '<div><span>Máxima</span><b>' + (vMax != null ? F.num(vMax, 4) : '—') + '</b></div>' +
-        '<div><span>Ontem</span><b>' + (c.fechamentoAnterior ? F.num(c.fechamentoAnterior, 4) : '—') + '</b></div>' +
+        '<div><span>' + refDia(d).Nome + '</span><b>' + (c.fechamentoAnterior ? F.num(c.fechamentoAnterior, 4) : '—') + '</b></div>' +
       '</div></div>' +
 
       '<div class="atalhos">' +
@@ -246,7 +262,7 @@
     var pend = ag.filter(function (e) { var dt = agora - new Date(e.em); return !e.resultado && F.dataISO(e.em) === hojeISO && dt > 0 && dt < 3 * 3600000 && /^(payroll|inflacao|dados-eua|fed|copom|dado-br)$/.test(e.tipo); }).slice(-1)[0];
     var vs = vencs().filter(function (x) { return diasAte(x.data) >= 0; })[0];
     var pd = F.partesBR(d.edicao.data + 'T12:00:00-03:00');
-    return { F: F, momento: mom, variacao: L.variacao(c), cotacao: c.valor, ontem: c.fechamentoAnterior, resumo: mom === 'depois' || mom === 'fimdesemana' ? d.resumo : null,
+    return { F: F, momento: mom, variacao: L.variacao(c), cotacao: c.valor, ontem: c.fechamentoAnterior, ref: refDia(d), resumo: mom === 'depois' || mom === 'fimdesemana' ? d.resumo : null,
       diaEdicao: pd.weekday.replace('-feira', ''), perfil: perfil(), usdCurto: usdCurto, fatos: fatosDoDia(d),
       proximo: proximo, aguardando: pend ? { id: pend.id, em: pend.em, nome: pend.nomeCurto || pend.titulo } : null,
       vencimento: vs ? { valor: vs.valor, lado: vs.lado, quando: quandoTxt(diasAte(vs.data)) } : null,
@@ -312,7 +328,7 @@
     { alvo: '#p-mesa .mesa-cards', aba: 'mesa', t: 'A Mesa', x: 'Os vídeos do Diego e o fato que mais mexeu em cada dia da semana.' },
     { alvo: '#p-vem .ag.prox, #p-vem .ag', aba: 'vem', t: 'Vem aí', x: 'A agenda dos próximos dados, com a hora de Brasília e quanto falta.' },
     { alvo: '#leitura', aba: 'vem', t: 'Leitura do Diego', x: 'O que o Diego vai acompanhar no dia, em texto e, quando tem, em áudio.' },
-    { alvo: '#p-consulta .sec-h', aba: 'consulta', t: 'Fechamento de ontem', x: 'Dólar, PTAX, euro, dólar futuro e Ibovespa do pregão anterior, com fonte e horário.' },
+    { alvo: '#p-consulta .sec-h', aba: 'consulta', t: 'Fechamento do pregão anterior', x: 'Dólar, PTAX, euro, dólar futuro e Ibovespa do pregão anterior, com fonte e horário.' },
     { alvo: '#termometros', aba: 'consulta', t: 'Termômetros da manhã', x: 'EWZ, EEM e DXY e o que mais mexe lá fora antes de o mercado abrir aqui. Toque em cada um e eu explico.' },
     { alvo: '.pane:not([hidden]) .quem-rodape', aba: 'consulta', t: 'Falar com a Mesa', x: 'Aqui você fala com o Diego e a equipe pelo WhatsApp, para cotar ou tirar dúvida antes de fechar câmbio.' },
     { alvo: '.doca .tabbar', t: 'As abas', x: 'Agora, Mexeu, Mesa, Vem aí e Consulta. A aba aberta mostra o nome.' },
@@ -818,7 +834,7 @@
   function renderConsulta(d) {
     var fe = d.fechamento || { itens: [] }, te = d.termometros || { itens: [] };
     var html = blocoAviso(d) + '<h1 class="sec">Consulta</h1><p class="sub">Cotações e indicadores de referência</p><div class="duas"><div>' +
-      '<div class="sec-h"><h2>Fechamento de ontem</h2><span>' + (fe.data ? dataCurta(fe.data) : '') + '</span></div><div class="linhas">';
+      '<div class="sec-h"><h2>' + refDia(d).fech + '</h2><span>' + (fe.data ? dataCurta(fe.data) : '') + '</span></div><div class="linhas">';
     fe.itens.filter(visivel).forEach(function (it, i) { html += linha(it, i === 0); });
     html += '</div>';
     // Termômetros: primeiro os da Agenda do Câmbio diária (EWZ, EEM, DXY), depois o resto de fora.
@@ -1098,7 +1114,7 @@
       var s = d.serie || [], ant = d.cotacao && d.cotacao.fechamentoAnterior, fsel = fatoSel(d);
       var itens = fatosDoDia(d).map(function (f) { return { f: f, em: f.em }; }).concat(midiaDoDia(hojeData(d)).map(function (m) { return { m: m, em: m.em }; }))
         .sort(function (a, b) { return new Date(b.em) - new Date(a.em); });
-      html = '<div class="fl-cab"><span>Hoje · ' + itens.length + (itens.length === 1 ? ' registro' : ' registros') + '</span><span>dólar · % sobre ontem</span></div>';
+      html = '<div class="fl-cab"><span>Hoje · ' + itens.length + (itens.length === 1 ? ' registro' : ' registros') + '</span><span>dólar · % ' + refDia(d).sobre + '</span></div>';
       if (!itens.length) html += '<p class="fl-vazio">Os fatos do dia entram aqui conforme acontecem.</p>';
       html += itens.map(function (it) {
         var v = s.length ? valorEm(s, it.em) : null, pct = v != null && ant ? (v / ant - 1) * 100 : null, sg = sinal(pct);
@@ -1184,7 +1200,7 @@
   }
   function ddmm(data) { return data.slice(8, 10) + '/' + data.slice(5, 7); }
   // gráfico pequeno do card: linha fina, fechamento de ontem tracejado, ponto final com o valor, 9h e 17h embaixo
-  function miniLinha(s, ant) {
+  function miniLinha(s, ant, ref) {
     if (s.length < 2) return '';
     var vs = s.map(function (p) { return p.valor; }), mn = Math.min.apply(null, vs.concat(ant ? [ant] : [])), mx = Math.max.apply(null, vs.concat(ant ? [ant] : []));
     var dv = (mx - mn) || 0.01; mn -= dv * 0.12; mx += dv * 0.12; dv = mx - mn;
@@ -1198,7 +1214,7 @@
         '<polygon points="0,100 ' + pts.join(' ') + ' 100,100" class="ml-fundo"/>' +
         '<polyline points="' + pts.join(' ') + '" class="ml-linha" vector-effect="non-scaling-stroke"/></svg>' +
       '<i class="ml-ponto" style="top:' + yu.toFixed(1) + '%"></i>' +
-      '</span><span class="ml-eixo"><span>' + (ant ? '<i></i>ontem ' + F.num(ant, 3) : horaDe(s[0].em)) + '</span><span>' + horaDe(ult.em) + ' · <span class="ml-v">' + F.num(ult.valor, 3) + '</span></span></span>';
+      '</span><span class="ml-eixo"><span>' + (ant ? '<i></i>' + (ref || 'ontem') + ' ' + F.num(ant, 3) : horaDe(s[0].em)) + '</span><span>' + horaDe(ult.em) + ' · <span class="ml-v">' + F.num(ult.valor, 3) + '</span></span></span>';
   }
   function renderMesa(d) {
     var p = $('#p-mesa'); if (!p) return;
@@ -1222,7 +1238,7 @@
         (ft ? '<span class="mc-img" style="background-image:url(&quot;' + esc(ft.url) + '&quot;)">' + (ft.credito ? '<span class="mc-cred">' + esc(ft.credito) + '</span>' : '') + topo + '</span><span class="mc-resto">' : topo) +
         (f.frase ? '<p>' + esc(f.frase) + '</p>' : '') +
         (function () { var outros = fatosDoDia(x.d).filter(function (o) { return o.id !== f.id && !o.textoId; }).slice(-(f.frase ? 1 : 3)).reverse(); return outros.length ? '<ul class="mc-outros">' + outros.map(function (o) { return '<li><span>' + horaDe(o.em) + '</span>' + esc(o.titulo) + '</li>'; }).join('') + '</ul>' : ''; })() +
-        '<span class="mc-pe"><span class="mc-linha c-' + sg + '">' + miniLinha(x.d.serie || [], (x.d.cotacao || {}).fechamentoAnterior) + '</span><span class="mc-num"><small>DÓLAR NO DIA</small><em class="c-' + sg + '">' + (fc.pct != null ? (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + F.pct(Math.abs(fc.pct)) : '') + '</em></span></span>' + (ft ? '</span>' : '') + '</button>');
+        '<span class="mc-pe"><span class="mc-linha c-' + sg + '">' + miniLinha(x.d.serie || [], (x.d.cotacao || {}).fechamentoAnterior, refDia(x.d).nome) + '</span><span class="mc-num"><small>DÓLAR NO DIA</small><em class="c-' + sg + '">' + (fc.pct != null ? (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + F.pct(Math.abs(fc.pct)) : '') + '</em></span></span>' + (ft ? '</span>' : '') + '</button>');
     });
     if (cards.length) html += '<div class="mesa-cards">' + cards.join('') + '</div>';
     // linhas no formato do "O que mexeu", por dia
@@ -1533,7 +1549,7 @@
     var total = p.valor * c.valor, ant = c.fechamentoAnterior, dif = ant ? p.valor * (c.valor - ant) : null;
     var verbo = p.lado === 'paga' ? 'custam' : 'valem';
     var h = 'Seus <b>' + esc(usdCurto(p.valor)) + '</b> hoje ' + verbo + ' <b>R$ ' + F.num(total, 0) + '</b>';
-    if (dif != null && Math.abs(dif) >= 1) h += ' <span class="' + (dif > 0 ? 'up' : 'dn') + '">' + (dif > 0 ? '+' : '−') + 'R$ ' + F.num(Math.abs(dif), 0) + '</span> sobre ontem';
+    if (dif != null && Math.abs(dif) >= 1) h += ' <span class="' + (dif > 0 ? 'up' : 'dn') + '">' + (dif > 0 ? '+' : '−') + 'R$ ' + F.num(Math.abs(dif), 0) + '</span> ' + refDia().sobre;
     return { html: h };
   }
   function folhaPerfil() {
@@ -1674,7 +1690,7 @@
       '<div class="calc-tipos" role="radiogroup">' + TIPOS_CALC.map(function (t) { return '<button type="button" role="radio" data-tipo="' + t.id + '">' + t.t + '</button>'; }).join('') + '</div>' +
       '<label class="campo-valor"><span>US$</span><input id="calc-valor" inputmode="decimal" data-moeda value="' + F.num(calc.valor, calc.valor % 1 ? 2 : 0) + '"></label>' +
       '<div class="calc-res" id="calc-res"></div>' +
-      '<a class="folha-ok folha-wa" id="calc-wa" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5l1.1-3.6A7.8 7.8 0 1 1 8.4 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.4c.2 0 .3.1.4.3l.6 1.5c.1.2 0 .4-.1.5l-.4.5c-.1.1-.1.3 0 .4.6 1 1.4 1.7 2.4 2.2.2.1.3.1.4 0l.5-.6c.1-.2.3-.2.5-.1l1.5.7c.2.1.3.2.3.4 0 .5-.2 1.1-.7 1.4-.5.3-1.3.5-2.6 0-2.1-.8-3.6-2.4-4.3-4-.4-.9-.3-1.7-.1-2.2z" class="ch"/></svg>Pedir cotação à Mesa</a>' +
+      '<a class="folha-ok folha-wa" id="calc-wa" href="#" target="_blank" rel="noopener"><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 20.4l1.3-4.3A8.6 8.6 0 1 1 8.1 19.3z" fill="#25D366"/><path fill="#fff" d="M9.2 8.6c.2-.5.5-.5.8-.5h.4c.2 0 .3.1.4.3l.6 1.5c.1.2 0 .4-.1.5l-.4.5c-.1.1-.1.3 0 .4.6 1 1.4 1.7 2.4 2.2.2.1.3.1.4 0l.5-.6c.1-.2.3-.2.5-.1l1.5.7c.2.1.3.2.3.4 0 .5-.2 1.1-.7 1.4-.5.3-1.3.5-2.6 0-2.1-.8-3.6-2.4-4.3-4-.4-.9-.3-1.7-.1-2.2z"/></svg>Pedir cotação à Mesa</a>' +
       '<p class="folha-nota">Na Mesa: sem tarifa de contrato e sem despesa de banqueiro. Câmbio em até D+5 para empresa, sem limite de crédito. Simulação informativa: o preço final é o da cotação da Mesa.</p>', true);
     function conta2() {
       var t = TIPOS_CALC.filter(function (x) { return x.id === calc.tipo; })[0];
@@ -1855,8 +1871,8 @@
       '<div><span class="quem-rot">Cuida da mesa</span><h3 class="quem-nome">Diego Cordeiro</h3>' +
       '<p class="quem-faz">Diagnóstico da exposição cambial e estruturação do hedge até a liquidação.</p></div></div>' +
       '<p class="quem-cv">Assessor especialista em câmbio. Certificação de Câmbio da FEBRABAN (FBB600). Administrador com MBA em Investimentos e Mercado Financeiro pela Fucape. 15 anos de mercado. Sócio da Golden Invest XP.</p>' +
-      '<div class="quem-redes"><a href="https://www.instagram.com/diegocordeirosoares" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" class="ch"/></svg> Instagram</a>' +
-      '<a href="https://www.linkedin.com/in/diegocordeirosoares" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3.5"/><path d="M7.5 10.5v6M7.5 7.4v.1M11.2 16.5v-6M11.2 13.2c0-1.6 1-2.8 2.5-2.8s2.4 1 2.4 2.8v3.3"/></svg> LinkedIn</a></div>';
+      '<div class="quem-redes"><a href="https://www.instagram.com/diegocordeirosoares" target="_blank" rel="noopener"><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><defs><radialGradient id="ig-cor" cx="30%" cy="107%" r="150%"><stop offset="0" stop-color="#FDF497"/><stop offset=".05" stop-color="#FDF497"/><stop offset=".45" stop-color="#FD5949"/><stop offset=".6" stop-color="#D6249F"/><stop offset=".9" stop-color="#285AEB"/></radialGradient></defs><rect x="1.5" y="1.5" width="21" height="21" rx="6" fill="url(#ig-cor)"/><rect x="6" y="6" width="12" height="12" rx="3.6" fill="none" stroke="#fff" stroke-width="1.7"/><circle cx="12" cy="12" r="2.9" fill="none" stroke="#fff" stroke-width="1.7"/><circle cx="15.6" cy="8.4" r=".9" fill="#fff"/></svg> Instagram</a>' +
+      '<a href="https://www.linkedin.com/in/diegocordeirosoares" target="_blank" rel="noopener"><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="3.5" fill="#0A66C2"/><path d="M7.4 10.4v6.6M7.4 7.3v.1M11 17v-6.6M11 13.4c0-1.8 1.1-3.1 2.7-3.1s2.6 1.1 2.6 3.1V17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg> LinkedIn</a></div>';
   }
   // contagem de uso no GoatCounter (só no app; lib/contagem.js)
   function conta(nome) { if (EM_WEB && window.SpotConta) window.SpotConta(nome); }
@@ -1873,9 +1889,10 @@
   function folhaContato() {
     conta('toque/falar-com-a-mesa');
     if (!window.SPOT_FORM_CONTATO) {
-      abrirFolha(cartaoDiego() + '<a class="folha-ok folha-wa" href="https://wa.me/message/DPN65ZSA67PEL1" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5l1.1-3.6A7.8 7.8 0 1 1 8.4 18.6z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.4c.2 0 .3.1.4.3l.6 1.5c.1.2 0 .4-.1.5l-.4.5c-.1.1-.1.3 0 .4.6 1 1.4 1.7 2.4 2.2.2.1.3.1.4 0l.5-.6c.1-.2.3-.2.5-.1l1.5.7c.2.1.3.2.3.4 0 .5-.2 1.1-.7 1.4-.5.3-1.3.5-2.6 0-2.1-.8-3.6-2.4-4.3-4-.4-.9-.3-1.7-.1-2.2z" class="ch"/></svg>Chamar no WhatsApp</a>' +
-        '<button class="folha-leve" type="button" data-calc>Simular quanto fica em reais</button>' +
-        '<button class="folha-leve" type="button" data-compartilhar>Compartilhar o $pot</button>', true);
+      abrirFolha(cartaoDiego() + '<a class="folha-ok folha-wa" href="https://wa.me/message/DPN65ZSA67PEL1" target="_blank" rel="noopener"><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 20.4l1.3-4.3A8.6 8.6 0 1 1 8.1 19.3z" fill="#25D366"/><path fill="#fff" d="M9.2 8.6c.2-.5.5-.5.8-.5h.4c.2 0 .3.1.4.3l.6 1.5c.1.2 0 .4-.1.5l-.4.5c-.1.1-.1.3 0 .4.6 1 1.4 1.7 2.4 2.2.2.1.3.1.4 0l.5-.6c.1-.2.3-.2.5-.1l1.5.7c.2.1.3.2.3.4 0 .5-.2 1.1-.7 1.4-.5.3-1.3.5-2.6 0-2.1-.8-3.6-2.4-4.3-4-.4-.9-.3-1.7-.1-2.2z"/></svg>Chamar no WhatsApp</a>' +
+        '<button class="folha-leve folha-ic" type="button" data-calc><span class="fl-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('fc-') : '') + '</span>Simular quanto fica em reais</button>' +
+        '<button class="folha-leve folha-ic" type="button" data-compartilhar><svg class="fl-share" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.5V3.5M8 7.2l4-3.9 4 3.9M8.5 10H6.2v10.5h11.6V10h-2.3"/></svg>Compartilhar o $pot</button>', true);
+      try { var fcs = document.querySelector('.fl-spot svg'); if (fcs) SpotDesenho.aplicar(fcs, 'fc-', { olhos: 'neutral', etiqueta: null, legenda: '' }); } catch (e) {}
       return;
     }
     var f = abrirFolha(cartaoDiego() + '<div class="quem-corte"><h3>Mande uma mensagem</h3><p class="folha-sub">Deixe seu nome e telefone. O Diego responde pelo WhatsApp.</p></div>' +
