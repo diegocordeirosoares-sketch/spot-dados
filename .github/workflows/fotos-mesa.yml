@@ -1,0 +1,23 @@
+# Foto do cartão de cada dia da aba Mesa: Agência Brasil (só crédito "/Agência Brasil"), em fotos/mesa.json.
+# Por enquanto roda só neste branch, para conferir as fotos antes do OK do Diego.
+name: Fotos da Mesa
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-ljkc5i]
+    paths: [ferramentas/fotos_mesa.py, .github/workflows/fotos-mesa.yml]
+permissions:
+  contents: write
+concurrency: { group: fotos-mesa, cancel-in-progress: false }
+jobs:
+  fotos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 ferramentas/fotos_mesa.py
+      - run: |
+          git add -A fotos
+          git diff --cached --quiet && { echo "nada mudou"; exit 0; }
+          git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Mesa: fotos da Agência Brasil"
+          git push origin "HEAD:claude/project-thread-ljkc5i"
