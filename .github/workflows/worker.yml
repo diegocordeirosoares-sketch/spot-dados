@@ -10,6 +10,9 @@ permissions:
 jobs:
   publicar:
     runs-on: ubuntu-latest
+    # 07/12 (revisão de segurança): ambiente "producao". Se o Diego ligar nele "Required reviewers" com o nome dele
+    # (Settings > Environments > producao), nenhuma publicação do servidor sai sem o OK dele no GitHub, nem com chave vazada.
+    environment: producao
     steps:
       - uses: actions/checkout@v4
       - uses: cloudflare/wrangler-action@v3

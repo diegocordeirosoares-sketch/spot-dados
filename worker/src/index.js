@@ -133,6 +133,15 @@ async function todas(env) {
 }
 
 // ---------------------------------------------------------------- HTTP
+// Freio de pedidos por minuto (07/12). Usa o limitador da Cloudflare (LIMITE_CONTA e LIMITE_GERAL, no wrangler.toml),
+// e também um contador na memória do próprio servidor (menos preciso, mas segura rajadas mesmo sem o limitador).
+const memoria = new Map();
+export async function freio(limitador, chave, porMinuto) {
+  try { if (limitador) { const r = await limitador.limit({ key: chave }); if (!r.success) return false; } } catch (e) {}
+  const agora = Date.now(), m = memoria.get(chave);
+  if (!m || agora - m.de > 60e3) { if (memoria.size > 5000) memoria.clear(); memoria.set(chave, { de: agora, n: 1 }); return true; }
+  return ++m.n <= porMinuto;
+}
 function cors(req) {
   const o = req.headers.get('Origin') || '';
   const ok = ORIGENS.includes(o) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o);
@@ -164,12 +173,19 @@ export async function tratar(req, env) {
   if (req.method === 'GET' && u.pathname === '/chave') return json(req, { publica: env.VAPID_PUBLIC_KEY });
   if (req.method !== 'POST') return json(req, { erro: 'não encontrado' }, 404);
   const ehConta = u.pathname.startsWith('/conta/');
+  // 07/12 (revisão de segurança): freio por aparelho/rede antes de qualquer gravação. Sem ele, alguém podia
+  // disparar milhares de tentativas de código ao mesmo tempo ou gastar o limite diário de gravações do KV.
+  const ip = req.headers.get('CF-Connecting-IP') || '';
+  // Código e entrada são raros (cadastro, celular novo): freio apertado. O resto (sincronizar perfil, avisos) é folgado,
+  // porque várias pessoas podem sair pelo mesmo IP da operadora do celular.
+  const estreito = u.pathname === '/conta/codigo' || u.pathname === '/conta/entrar';
+  if (!(await freio(estreito ? env.LIMITE_CONTA : env.LIMITE_GERAL, (estreito ? 'c:' : 'g:') + ip, estreito ? 10 : 60))) return json(req, { erro: 'limite' }, 429);
   if (+(req.headers.get('Content-Length') || 0) > (ehConta ? 16000 : 4000)) return json(req, { erro: 'grande' }, 413);
   let b; try { b = JSON.parse(await req.text()); } catch (e) { return json(req, { erro: 'json' }, 400); }
   if (!b || typeof b !== 'object') return json(req, { erro: 'json' }, 400);
   // 07/12: perfil com e-mail e código (worker/src/conta.js)
   if (ehConta) {
-    const r = await tratarConta(u.pathname, b, env, req.headers.get('CF-Connecting-IP') || '', env.FETCH || fetch);
+    const r = await tratarConta(u.pathname, b, env, ip, env.FETCH || fetch);
     return json(req, r[0], r[1]);
   }
 
