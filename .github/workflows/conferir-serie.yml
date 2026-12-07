@@ -7,11 +7,13 @@ jobs:
   ver:
     runs-on: ubuntu-latest
     steps:
-      - name: Serie de hoje
+      - name: Site publicado e fotos da Mesa
         run: |
           date -u
-          curl -sS -A "Mozilla/5.0" -o /tmp/ab.html -w "agencia %{http_code} %{size_download}\n" "https://agenciabrasil.ebc.com.br/economia"
-          grep -o 'href="/[a-z-]*/noticia/20[0-9-]*/[^"]*"' /tmp/ab.html | head -5
-          U=$(grep -o 'href="/[a-z-]*/noticia/20[0-9-]*/[^"]*"' /tmp/ab.html | head -1 | cut -d'"' -f2)
-          curl -sS -A "Mozilla/5.0" "https://agenciabrasil.ebc.com.br$U" | grep -o 'credito-foto[^<]*<\|og:image" content="[^"]*"' | head -4
-# 1413
+          B=https://diegocordeirosoares-sketch.github.io/spot-dados
+          curl -sS "$B/fotos/mesa.json" | head -c 500; echo
+          for f in mesa-2026-12-07.jpg mesa-2026-12-04.jpg mesa-2026-12-04-a1.jpg mesa-2026-12-03.jpg; do curl -sS -o /dev/null -w "$f %{http_code} %{size_download}\n" "$B/fotos/$f"; done
+          curl -sS "$B/app/painel.js?v=48" | grep -c fotosMesa || true
+          curl -sS "$B/app/web.js" | grep -o "painel.js?v=[0-9]*" || true
+          curl -sS "https://app.mesadecambio.com.br/fotos/mesa.json" | head -c 120; echo
+# 1415
