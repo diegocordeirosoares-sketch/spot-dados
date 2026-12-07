@@ -1810,7 +1810,20 @@
   var IC_EEU = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5.5 20c.6-3.6 3.2-5.6 6.5-5.6s5.9 2 6.5 5.6"/></svg>';
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-eeu]');
-    if (b) { e.stopPropagation(); var k = b.dataset.eeu; estado.eEu = estado.eEu === k ? null : k; if (estado.eEu) conta('toque/e-eu-com-isso'); renderMexeu(estado.dados); if (k.indexOf('ag-') === 0) renderVem(estado.dados); return; }
+    if (b) {
+      e.stopPropagation(); e.preventDefault(); var k = b.dataset.eeu; estado.eEu = estado.eEu === k ? null : k; if (estado.eEu) conta('toque/e-eu-com-isso');
+      // 07/12 (Diego): a tela não pode pular para o topo. Guarda onde o botão estava e devolve a rolagem para
+      // o mesmo ponto depois de redesenhar (o Safari do iPhone não segura a rolagem sozinho ao trocar a lista).
+      var rol = $('#rolagem'), y0 = b.getBoundingClientRect().top, s0 = rol ? rol.scrollTop : 0, pane = b.closest('.pane');
+      try { b.blur(); } catch (er) {}
+      var segurar = function () {
+        if (!rol) return; var nb = pane && pane.querySelector('[data-eeu="' + (window.CSS && CSS.escape ? CSS.escape(k) : k) + '"]');
+        rol.scrollTop = nb ? rol.scrollTop + (nb.getBoundingClientRect().top - y0) : s0;
+      };
+      renderMexeu(estado.dados); if (k.indexOf('ag-') === 0) renderVem(estado.dados);
+      segurar(); requestAnimationFrame(segurar); setTimeout(segurar, 80); reposicionar(160);
+      return;
+    }
     if (e.target.closest('[data-meu-lado]')) { e.stopPropagation(); folhaPerfil(); }
     if (e.target.closest('[data-calc]')) { e.stopPropagation(); fecharFolha(); setTimeout(folhaCalc, 260); }
   }, true);

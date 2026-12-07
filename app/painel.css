@@ -1544,3 +1544,8 @@ body.em-web .mc-novo:has(.mc-atual) .mc-cab b{-webkit-line-clamp:2}
 .pf-mais{margin-top:10px}
 .folha-ok.pf-perigo{background:#FF5C5C;color:#fff}
 .pf-nb{white-space:nowrap}
+/* 07/12 (Diego): "E eu com isso?" mais evidente, não apagado */
+body.em-web .eeu-bt{color:#F7F7F5;border-color:#5b6470;font-weight:600;font-size:13px;padding:7px 12px 7px 10px}
+body.em-web .eeu-bt svg{color:#83B8F2;width:15px;height:15px}
+body.em-web .eeu-bt.on svg{color:#121212}
+body.em-web .eeu p{color:#e6e8ea}
