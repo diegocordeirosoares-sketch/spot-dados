@@ -1,0 +1,15 @@
+# Temporário (07/12): baixa os fechamentos do último ano para montar a prévia do botão Ano. Sai antes de ir ao main.
+name: Teste fechamentos do ano
+on:
+  push:
+    branches: [claude/project-thread-ljkc5i]
+    paths: ['.github/workflows/teste-ano.yml']
+jobs:
+  baixar:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -s -m 30 'https://economia.awesomeapi.com.br/json/daily/USD-BRL/400' -o awesome.json; head -c 600 awesome.json; echo
+          curl -s -m 30 "https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/CotacaoDolarPeriodo(dataInicial=@dataInicial,dataFinalCotacao=@dataFinalCotacao)?@dataInicial='12-01-2025'&@dataFinalCotacao='12-06-2026'&\$format=json" -o ptax.json; head -c 300 ptax.json; echo
+      - uses: actions/upload-artifact@v4
+        with: { name: ano, path: '*.json' }
