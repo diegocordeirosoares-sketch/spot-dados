@@ -1044,7 +1044,7 @@ body.em-web .sw-balao{overflow-y:auto;overscroll-behavior:contain}
 body.em-web .ag-hero .spot-slot{width:106px}
 body.em-web .ag-hero .spot-slot .sw-balao{width:calc(100vw - 2 * var(--gutter, 16px) - 106px - 10px)}
 .sw.dock.solto{--sw-tam:84px!important}
-.sw.dock.solto.flutua{--sw-tam:78px!important;transition:left .45s cubic-bezier(.2,.9,.3,1),top .45s cubic-bezier(.2,.9,.3,1),opacity .3s}
+.sw.dock.solto.flutua{--sw-tam:64px!important;transition:left .45s cubic-bezier(.2,.9,.3,1),top .45s cubic-bezier(.2,.9,.3,1),opacity .3s}
 .sw.dock.solto.flutua.cobrindo .sw-botao,.sw.dock.solto.flutua.cobrindo .spot-n{opacity:.32;transition:opacity .3s}
 .popup.rolando ~ .sw.flutua .sw-botao{opacity:.3;transition:opacity .2s}
 @media (prefers-reduced-motion:reduce){.sw.dock.solto.flutua{transition:opacity .3s}}

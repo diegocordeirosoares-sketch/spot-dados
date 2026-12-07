@@ -1940,10 +1940,22 @@
     }
     pane.querySelectorAll('img, svg, canvas, input, video, iframe, .chip, .player, .fig, .vit, .video-capa, .pend-th, .fl-th').forEach(function (el) {
       if (el.closest('.sw') || (el.tagName === 'svg' && el.parentNode.closest('svg'))) return;
+      // 07/12 (Diego): o gráfico não conta inteiro. Contam a linha (amostrada), os pontos, os números e as etiquetas;
+      // o céu vazio acima ou abaixo da linha é lugar livre para o $pot ficar inteiro, sem apagar.
+      if (el.classList.contains('fig') || (el.tagName === 'svg' && el.closest('.fig'))) {
+        if (el.tagName !== 'svg') return;
+        el.querySelectorAll('text, circle, rect, line.aviso-lin').forEach(function (k) { var r = k.getBoundingClientRect(); if (r.width || r.height) cx.push([r.left - 3, r.top - 3, r.right + 3, r.bottom + 3]); });
+        el.querySelectorAll('path.linha').forEach(function (ln) {
+          var tot = 0; try { tot = ln.getTotalLength(); } catch (e) {}
+          var m = ln.getScreenCTM(); if (!tot || !m) return;
+          for (var d = 0; d <= tot; d += 8) { var q = ln.getPointAtLength(d), x = m.a * q.x + m.c * q.y + m.e, y = m.b * q.x + m.d * q.y + m.f; cx.push([x - 6, y - 6, x + 6, y + 6]); }
+        });
+        return;
+      }
       var r = el.getBoundingClientRect(); if (r.width > 2 && r.height > 2 && r.bottom > rr.top && r.top < rr.bottom) cx.push([r.left, r.top, r.right, r.bottom]);
     });
     // 06/12 (Diego): linhas de lista, cartões e botões contam inteiros (antes o vão entre o título e o número parecia livre)
-    pane.querySelectorAll('button, [role=button], article, li, .mc, .lin, .card, .stats-dobra, .conversa, .fita-seg, .ag-par > *').forEach(function (el) {
+    pane.querySelectorAll('button, [role=button], article, li, .mc, .lin, .card, .stats-dobra, .fita-seg, .ag-par > *').forEach(function (el) {
       if (el.closest('.sw') || el.hidden || !el.offsetParent) return;
       var r = el.getBoundingClientRect(); if (r.width > 2 && r.height > 2 && r.height < rr.height * 0.8 && r.bottom > rr.top && r.top < rr.bottom) cx.push([r.left, r.top, r.right, r.bottom]);
     });
@@ -1964,7 +1976,7 @@
     // o desenho passa da caixa (orelhas USD/BRL, plaquinha da cotação na antena, passeio de uns 9px): mede o que aparece de fato
     var re = el.getBoundingClientRect(), u = null;
     el.querySelectorAll('.sw-botao svg > *, .spot-n').forEach(function (k) { var r = k.getBoundingClientRect(); if (!r.width || !r.height) return; u = u ? { l: Math.min(u.l, r.left), t: Math.min(u.t, r.top), r: Math.max(u.r, r.right), b: Math.max(u.b, r.bottom) } : { l: r.left, t: r.top, r: r.right, b: r.bottom }; });
-    var vis = u ? { ox: u.l - re.left - 6, oy: u.t - re.top - 6, w: u.r - u.l + 12, h: u.b - u.t + 12 } : { ox: -6, oy: -6, w: w + 12, h: h + 12 };
+    var vis = u ? { ox: u.l - re.left - 3, oy: u.t - re.top - 3, w: u.r - u.l + 6, h: u.b - u.t + 6 } : { ox: -3, oy: -3, w: w + 6, h: h + 6 };
     var cab = $('#rolagem').getBoundingClientRect().top, doca = ($('.doca') || { getBoundingClientRect: function () { return { top: innerHeight }; } }).getBoundingClientRect().top;
     var W = innerWidth, m = 6, alto = cab + m, baixo = doca - h - m, cx = caixasDeInformacao(), melhor = null;
     var ant = web.lugarXY || { x: W - w - m, y: baixo };
@@ -1977,7 +1989,7 @@
       var custo = c * 400 + folga * 60 + Math.hypot(x - ant.x, y - ant.y) * 0.002 + (W - w - m - x) * 0.001; // se empatar: perto de onde estava e à direita
       if (!melhor || custo < melhor.custo) melhor = { x: x, y: y, c: c, custo: custo };
     }
-    if (!melhor || melhor.c > 0.015) {
+    if (!melhor || melhor.c > 0.03) {
       // sem espaço livre: fica à direita, na altura em que cobre menos, quase transparente
       var lado = null;
       for (var y2 = ymin; y2 <= ymax; y2 += 8) { var c2 = cobre(cx, xmax + vis.ox, y2 + vis.oy, vis.w, vis.h) * 100 + Math.abs(y2 - ant.y) * 0.004; if (!lado || c2 < lado.custo) lado = { x: xmax, y: y2, custo: c2 }; }
