@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "data": "2026-12-07",
-  "atualizadoEm": "2026-12-07T16:17:12-03:00",
+  "atualizadoEm": "2026-12-07T16:17:16-03:00",
   "audio": {
     "id": "20261207-090308",
     "url": "https://app.mesadecambio.com.br/audios/20261207-090240.m4a",
@@ -50,6 +50,16 @@
       "criadoEm": "2026-12-07T16:17:12-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-07T16:17:12-03:00"
+    },
+    {
+      "id": "20261207-161716-alerta-motivo-1cd0",
+      "tipo": "alerta-motivo",
+      "titulo": "Por que o dólar reduziu a queda",
+      "texto": "*POR QUE O DÓLAR REDUZIU A QUEDA - 16h17*\n\n• O mercado antecipou o pacote fiscal pela manhã, com o dólar caindo 1,0%; com o anúncio feito, parte desse movimento foi devolvida\n• As medidas confirmadas: limite de 1,8% para o crescimento real dos gastos e corte de 30% nas emendas, ainda dependentes de aprovação no Congresso",
+      "resumo": "Mercado devolve parte do movimento após o anúncio do pacote fiscal",
+      "criadoEm": "2026-12-07T16:17:16-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-07T16:17:16-03:00"
     }
   ]
 }
