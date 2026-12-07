@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "data": "2026-12-07",
-  "atualizadoEm": "2026-12-07T09:03:08-03:00",
+  "atualizadoEm": "2026-12-07T13:07:58-03:00",
   "audio": {
     "id": "20261207-090308",
     "url": "https://app.mesadecambio.com.br/audios/20261207-090240.m4a",
@@ -40,6 +40,16 @@
       "criadoEm": "2026-12-07T08:36:21-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-07T08:55:21-03:00"
+    },
+    {
+      "id": "20261207-130758-dado-ba68",
+      "tipo": "dado",
+      "titulo": "🔻 USD/BRL -1,0% (teste de aviso)",
+      "texto": "Teste de aviso: o dólar recua *1,1%* frente ao real agora. O motivo vem em seguida.",
+      "resumo": "Teste: dólar em queda de 1,0%",
+      "criadoEm": "2026-12-07T13:07:58-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-07T13:07:58-03:00"
     }
   ]
 }
