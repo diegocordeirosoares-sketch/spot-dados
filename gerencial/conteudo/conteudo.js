@@ -13,22 +13,20 @@
     azulE: '#4F86C6', azulC: '#173F67'
   };
   var F = {
-    serif: "300 {s}px 'Plex Serif'", serifI: "italic 300 {s}px 'Plex Serif'",
-    sans: "400 {s}px 'Plex Sans'", sansL: "300 {s}px 'Plex Sans'", sansB: "600 {s}px 'Plex Sans'",
-    mono: "500 {s}px 'Plex Mono'", monoB: "600 {s}px 'Plex Mono'"
+    serif: "400 {s}px 'Source Serif'", serifI: "italic 400 {s}px 'Source Serif'",
+    sans: "400 {s}px 'Inter'", sansB: "600 {s}px 'Inter'",
+    mono: "500 {s}px 'Inter'", monoB: "600 {s}px 'Inter'"
   };
   function f(k, s) { return F[k].replace('{s}', s); }
   var MAX_SLIDES = 10, LIMITE_LEGENDA = 2200;
 
   /* ---------- fontes e imagens ---------- */
   var fontes = [
-    ['Plex Serif', 'fontes/ibm-plex-serif-latin-300-normal.woff2', { weight: '300' }],
-    ['Plex Serif', 'fontes/ibm-plex-serif-latin-300-italic.woff2', { weight: '300', style: 'italic' }],
-    ['Plex Sans', 'fontes/ibm-plex-sans-latin-300-normal.woff2', { weight: '300' }],
-    ['Plex Sans', 'fontes/ibm-plex-sans-latin-400-normal.woff2', { weight: '400' }],
-    ['Plex Sans', 'fontes/ibm-plex-sans-latin-600-normal.woff2', { weight: '600' }],
-    ['Plex Mono', 'fontes/ibm-plex-mono-latin-500-normal.woff2', { weight: '500' }],
-    ['Plex Mono', 'fontes/ibm-plex-mono-latin-600-normal.woff2', { weight: '600' }]
+    ['Source Serif', 'fontes/source-serif-4-latin-400-normal.woff2', { weight: '400' }],
+    ['Source Serif', 'fontes/source-serif-4-latin-400-italic.woff2', { weight: '400', style: 'italic' }],
+    ['Inter', 'fontes/inter-latin-400-normal.woff2', { weight: '400' }],
+    ['Inter', 'fontes/inter-latin-600-normal.woff2', { weight: '600' }],
+    ['Inter', 'fontes/inter-latin-500-normal.woff2', { weight: '500' }]
   ];
   function carregarFontes() {
     return Promise.all(fontes.map(function (x) {
@@ -170,7 +168,7 @@
     ctx.fillText(nome, nx, base);
     var nw = ctx.measureText(nome).width;
     ctx.fillStyle = t.azul; ctx.beginPath(); ctx.arc(nx + nw + 10, base - 5, 5, 0, Math.PI * 2); ctx.fill();
-    ctx.font = f('mono', 22); ctx.fillStyle = t.cinza; ctx.fillText(arroba, nx, base + 38);
+    ctx.font = f('sans', 24); ctx.fillStyle = t.cinza; ctx.fillText(arroba, nx, base + 38);
     return d + 18;
   }
 
@@ -182,10 +180,10 @@
     faixaTopo(ctx, t, cfg.serie, n, total);
     var x = 84, larg = W - 168;
     var capa = n === 1;
-    var tt = capa ? 76 : 66, tlh = Math.round(tt * 1.17);
+    var tt = capa ? 70 : 60, tlh = Math.round(tt * 1.2);
     var serifF = function (it) { return f(it ? 'serifI' : 'serif', tt); };
     var linT = quebrar(ctx, s.titulo, larg, serifF);
-    var bt = 36, blh = Math.round(bt * 1.45);
+    var bt = 34, blh = Math.round(bt * 1.5);
     var paras = String(s.texto || '').split(/\n\s*\n/).filter(function (p) { return p.trim(); });
     var linP = paras.map(function (p) { return quebrar(ctx, p.replace(/\n/g, ' '), larg, function () { return f('sans', bt); }); });
     var temCab = cfg.cabecalho !== false;
@@ -234,7 +232,7 @@
       ctx.translate(W - 40, hImg - 330); ctx.rotate(-Math.PI / 2); ctx.fillText(s.credito, 0, 0); ctx.restore();
     }
     var x = 84, larg = W - 168;
-    var tt = 74, tlh = Math.round(tt * 1.12);
+    var tt = 68, tlh = Math.round(tt * 1.16);
     var serifF = function (it) { return f(it ? 'serifI' : 'serif', tt); };
     var linT = quebrar(ctx, s.titulo, larg, serifF);
     var hT = (linT.length - 1) * tlh + tt;
