@@ -589,17 +589,17 @@
   function linhasDeAviso(avs, lo, hi, Y, x0, x1, topo, base) {
     // a linha pontilhada e o valor colado na borda esquerda, na altura da linha (a direita é do ponto de agora e do vídeo).
     // Linhas primeiro, etiquetas por cima; etiquetas muito perto descem para não se cobrir.
-    var linhas = '', tags = '', usados = [];
+    var linhas = '', tags = '', usados = [], caixas = [];
     avs.slice().sort(function (a, b) { return b.valor - a.valor; }).forEach(function (a) {
       var dentro = a.valor >= lo && a.valor <= hi, ya = dentro ? Y(a.valor) : a.valor > hi ? topo + 8 : base - 8;
       var txt = (dentro ? '' : a.valor > hi ? 'acima ' : 'abaixo ') + F.num(a.valor, 3);
       if (dentro) linhas += '<line class="aviso-lin" x1="' + x0 + '" x2="' + x1 + '" y1="' + ya.toFixed(1) + '" y2="' + ya.toFixed(1) + '"/>';
       var tw = txt.length * 6.1 + 10, tx = x0 + 2, ty = Math.max(topo - 4, Math.min(base - 16, ya - 8));
       for (var k = 0; k < 6 && usados.some(function (u) { return Math.abs(u - ty) < 17; }); k++) ty += 17;
-      usados.push(ty);
+      usados.push(ty); caixas.push({ x: tx, y: ty, w: tw, h: 16 });
       tags += '<g class="aviso-tag"><rect x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '" width="' + tw.toFixed(1) + '" height="16" rx="4"/><text class="aviso-txt" x="' + (tx + 5).toFixed(1) + '" y="' + (ty + 11.5).toFixed(1) + '">' + txt + '</text></g>';
     });
-    return { linhas: linhas, tags: tags };
+    return { linhas: linhas, tags: tags, caixas: caixas };
   }
   // 07/12 (Diego): a Agora cabe numa tela só, sem rolar. O gráfico ocupa o que sobra entre a fala e o Feito por,
   // até o aviso legal ficar acima da barra flutuante (mín. 170 px; em telas maiores ele cresce até 320 px).
@@ -609,7 +609,7 @@
     if (!rol || !doca || !fim || !fig.offsetHeight) return;
     var limite = innerHeight - doca.offsetHeight - 22;
     var sobra = limite - (fim.getBoundingClientRect().bottom + rol.scrollTop);
-    var h = Math.round(Math.max(170, Math.min(320, fig.offsetHeight + sobra)));
+    var h = Math.round(Math.max(innerHeight < 720 ? 150 : 170, Math.min(320, fig.offsetHeight + sobra)));
     if (Math.abs(h - fig.offsetHeight) > 2) fig.style.height = h + 'px';
   }
   function desenharGrafico() {
@@ -619,7 +619,7 @@
     if (EM_WEB && estado.fita !== 'dia') return desenharPeriodo();
     var svg = fig.querySelector('svg'), s = d.serie || [], c = d.cotacao;
     var W = fig.clientWidth || 360, H = fig.clientHeight || 170;
-    var pl = 36, pr = 14, pt = EM_WEB ? (midiaDoDia(hojeData(d)).length ? 62 : 30) : 22, pb = 22;
+    var pl = 36, pr = 14, pt = EM_WEB ? (midiaDoDia(hojeData(d)).length ? FAIXA_MIDIA.topo + FAIXA_MIDIA.alt + 10 : 30) : 22, pb = 22;
     if (EM_WEB) { var cm = $('#fita-midia'); if (cm) cm.innerHTML = ''; }
     if (!s.length) {
       // 07/12 (Diego: app sem informação de manhã): sem preço do dia ainda, nada quebra; avisa quando a linha começa
@@ -672,7 +672,11 @@
       if (ty < 2) ty = y + 9;
       return '<g class="tag-valor" aria-hidden="true"><rect x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '" width="' + tw.toFixed(1) + '" height="18" rx="5"/><text x="' + (tx + tw / 2).toFixed(1) + '" y="' + (ty + 12.5).toFixed(1) + '" text-anchor="middle">' + txt + '</text></g>';
     }
-    g += extremos(pts.map(function (q, i) { return [q[0], q[1], s[i].valor]; }), pl, W - pr, H - pb, 3);
+    // 07/12 (Diego): máx/mín também não encostam no ponto de agora nem na etiqueta dele
+    function caixaTag(x, y, txt) { var tw = String(txt).length * 6.2 + 12; return { x: x + 10 + tw > W - 2 ? x - 10 - tw : x + 10, y: y - 9 < 2 ? y + 9 : y - 9, w: tw, h: 18 }; }
+    var evitarDia = lav.caixas.concat([caixaTag(xu, yu, cv(ult.valor)), { x: xu - 8, y: yu - 8, w: 16, h: 16 }]);
+    marcas.forEach(function (m) { var y = Y(m.v); evitarDia.push({ x: m.x - 7, y: y - 20, w: 14, h: 26 }); if (fsel && m.f.id === fsel.id) evitarDia.push(caixaTag(m.x, y, cv(Math.round(m.v * 1000) / 1000))); });
+    g += extremos(pts.map(function (q, i) { return [q[0], q[1], s[i].valor]; }), pl, W - pr, H - pb, 3, evitarDia);
     g += lav.tags;
     // ponto de agora, no fim da linha
     g += '<circle class="agora-pt" cx="' + xu.toFixed(1) + '" cy="' + yu.toFixed(1) + '" r="3.4"/>';
@@ -687,7 +691,7 @@
     });
     if (!fsel || !marcas.some(function (m) { return m.f.id === fsel.id; })) g += tag(xu, yu, cv(ult.valor));
     svg.innerHTML = g;
-    if (EM_WEB) pendurarMidia(midiaDoDia(hojeData(d)).map(function (m) { var depois = F.dataISO(m.em) > hojeData(d), h = depois ? hs[hs.length - 1] : Math.max(hs[0], Math.min(hs[hs.length - 1], horaNum(m.em))); return { m: m, x: X(h), y: Y(valorEm(s, m.em)) }; }));
+    if (EM_WEB) pendurarMidia(midiaDoDia(hojeData(d)).map(function (m) { var depois = F.dataISO(m.em) > hojeData(d), h = depois ? hs[hs.length - 1] : Math.max(hs[0], Math.min(hs[hs.length - 1], horaNum(m.em))); return { m: m, x: X(h), y: Y(valorEm(s, m.em)) }; }), FAIXA_MIDIA);
     if (!$('#cap')) return;
     // linha abaixo do gráfico: o movimento do dólar no horário do fato (ou o último registro)
     var cap;
@@ -939,15 +943,27 @@
       (bg ? '' : '<b>' + (plataforma(m.v) === 'youtube' ? 'YouTube' : plataforma(m.v) === 'app' ? 'Vídeo' : 'Reels') + '</b>') + '<i aria-hidden="true"></i>' + (m.tipo === 'audio' ? '<u>ÁUDIO</u>' : '') + (m.dur ? '<em>' + esc(m.dur) + '</em>' : '') + '</span>';
   }
   // camada dos vídeos e áudios por cima do gráfico: miniatura em pé, presa por uma linha ao ponto
-  function pendurarMidia(itens) {
+  // 07/12 (Diego): no Dia a capa do vídeo/áudio fica numa faixa no alto do gráfico, abaixo da legenda, e não cobre
+  // linha, eixo nem a etiqueta do aviso; um fio fino desce até o ponto da hora certa. Semana/Mês seguem pendurados.
+  var FAIXA_MIDIA = { topo: 24, alt: 40, esq: 36 };
+  function pendurarMidia(itens, faixa) {
     var cam = $('#fita-midia'); if (!cam) return;
+    var lw = cam.clientWidth || 390, fios = '';
     cam.innerHTML = itens.map(function (it) {
-      var cam2 = $('#fita-midia'), lw = cam2 ? cam2.clientWidth : 390;
+      var rot = (it.m.tipo === 'video' ? 'Vídeo' : 'Áudio') + ' do Diego às ' + horaDe(it.m.em) + ': ' + esc(it.m.titulo);
+      if (faixa) {
+        var meia = 16, x = Math.max(faixa.esq + meia + 2, Math.min(lw - meia - 4, it.x)), base = faixa.topo + faixa.alt + 2;
+        fios += '<line class="fio-m" x1="' + it.x.toFixed(1) + '" x2="' + it.x.toFixed(1) + '" y1="' + base + '" y2="' + it.y.toFixed(1) + '"/>';
+        return '<button type="button" class="pend pend-faixa" data-midia="' + esc(it.m.id) + '" style="left:' + x.toFixed(1) + 'px;top:' + faixa.topo + 'px" aria-label="' + rot + '">' + thumbMidia(it.m, 'pend-th') + '</button>';
+      }
       it.x = Math.max(24, Math.min(lw - 24, it.x));
       var top = Math.max(2, it.y - 62);
-      return '<button type="button" class="pend" data-midia="' + esc(it.m.id) + '" style="left:' + it.x.toFixed(1) + 'px;top:' + top.toFixed(1) + 'px" aria-label="' + (it.m.tipo === 'video' ? 'Vídeo' : 'Áudio') + ' do Diego às ' + horaDe(it.m.em) + ': ' + esc(it.m.titulo) + '">' +
+      return '<button type="button" class="pend" data-midia="' + esc(it.m.id) + '" style="left:' + it.x.toFixed(1) + 'px;top:' + top.toFixed(1) + 'px" aria-label="' + rot + '">' +
         thumbMidia(it.m, 'pend-th') + '<span class="pend-haste" style="height:' + Math.max(4, it.y - top - 50).toFixed(1) + 'px"></span></button>';
     }).join('');
+    // o fio vai dentro do gráfico, por baixo da linha e das etiquetas dos avisos
+    var sv = $('#fig svg');
+    if (sv) { sv.querySelectorAll('.fio-m').forEach(function (e) { e.remove(); }); if (fios) { var df = sv.querySelector('defs'); if (df) df.insertAdjacentHTML('afterend', fios); else sv.insertAdjacentHTML('afterbegin', fios); } }
   }
   function midiaPorId(id) {
     var hoje = hojeData(estado.dados), todas = [];
@@ -1001,7 +1017,7 @@
   // 07/12 (Diego): botão Ano. PTAX de venda de cada dia dos últimos 12 meses (Banco Central), com os meses embaixo,
   // máxima e mínima marcadas e a linha dos avisos. Quando os meses passam, a janela anda sozinha.
   // máxima e mínima marcadas na linha (Ano, Mês, Semana e Dia). pts = [[x, y, valor], ...]
-  function extremos(pts, x0, x1, chao, casas) {
+  function extremos(pts, x0, x1, chao, casas, evitar) {
     if (pts.length < 4) return '';
     var iMax = 0, iMin = 0, g = '';
     pts.forEach(function (q, i) { if (q[2] > pts[iMax][2]) iMax = i; if (q[2] < pts[iMin][2]) iMin = i; });
@@ -1011,6 +1027,9 @@
       var q = pts[m[0]], txt = m[1] + ' ' + F.num(q[2], casas), tw = txt.length * 6;
       var tx = Math.max(x0, Math.min(x1 - tw, q[0] - tw / 2)), ty = q[1] + m[2];
       if (ty > chao - 2) { tx = q[0] + 7 + tw > x1 ? q[0] - 7 - tw : q[0] + 7; ty = q[1] + 3.5; } // colada no chão: o texto vai para o lado
+      // 07/12: não cobre a etiqueta de um aviso; tenta o outro lado do ponto, depois ao lado da etiqueta
+      var bate = function (x, y) { return (evitar || []).some(function (r) { return x < r.x + r.w + 3 && x + tw > r.x - 3 && y - 10 < r.y + r.h + 2 && y + 2 > r.y - 2; }); };
+      if (bate(tx, ty)) return; // o valor já aparece na Faixa do dia, embaixo do gráfico
       g += '<circle class="ano-ext" cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="2.6"/><text class="ano-ext-t" x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '">' + txt + '</text>';
     });
     return g;
@@ -1059,7 +1078,7 @@
     g += '<path d="' + linha + ' L' + X(k - 1).toFixed(1) + ' ' + (H - pb) + ' L' + X(0).toFixed(1) + ' ' + (H - pb) + 'Z" fill="url(#area-a)"/>';
     g += '<path class="linha" d="' + linha + '"/>';
     // máxima e mínima do período
-    g += extremos(p.map(function (x, i) { return [X(i), Y(x.v), x.v]; }), pl, W - pr, H - pb, 2);
+    g += extremos(p.map(function (x, i) { return [X(i), Y(x.v), x.v]; }), pl, W - pr, H - pb, 2, lav.caixas);
     g += lav.tags;
     g += '<circle class="agora-pt" cx="' + X(k - 1).toFixed(1) + '" cy="' + Y(p[k - 1].v).toFixed(1) + '" r="3.6"/>';
     svg.innerHTML = g;
@@ -1102,7 +1121,7 @@
     g += '<path class="linha" d="' + linha + '"/>';
     var lav = linhasDeAviso(avs, lo, hi, Y, pl, W - pr, pt, H - pb); g += lav.linhas;
     fatos.forEach(function (p) { g += '<circle class="fita-fato" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.6"/>'; });
-    g += extremos(pts.map(function (q) { return [q[0], q[1], Math.round((hi - (q[1] - pt) / (H - pt - pb) * (hi - lo)) * 1000) / 1000]; }), pl, W - pr, H - pb, 3);
+    g += extremos(pts.map(function (q) { return [q[0], q[1], Math.round((hi - (q[1] - pt) / (H - pt - pb) * (hi - lo)) * 1000) / 1000]; }), pl, W - pr, H - pb, 3, lav.caixas);
     g += lav.tags;
     var u = pts[pts.length - 1]; g += '<circle class="agora-pt" cx="' + u[0].toFixed(1) + '" cy="' + u[1].toFixed(1) + '" r="3.6"/>';
     svg.innerHTML = g;

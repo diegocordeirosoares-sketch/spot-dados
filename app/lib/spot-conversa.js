@@ -140,9 +140,29 @@
         '<div class="cv-linha' + (a.novo ? ' cv-novo' : '') + '"><span class="cv-rot"><i></i>' + esc(a.rot) + '</span><p class="cv-txt">' + a.html +
         (a.acao ? ' <button type="button" class="cv-acao" data-cv-ir="' + esc(a.acao.ir) + '">' + esc(a.acao.t) + '</button>' : '') + '</p></div>';
     }
+    // 07/12 (Diego): fala nunca sai cortada. Se não cabe na caixa, some a frase anterior; se ainda não cabe,
+    // a fala é dividida em duas (por frases) e a segunda parte vem logo em seguida.
+    function cabe() { return el.scrollHeight <= el.clientHeight + 1; }
+    function ajustar() {
+      if (!ditas.length || cabe()) return;
+      var ant = el.querySelector('.cv-ant'); if (ant) ant.remove();
+      if (cabe()) return;
+      var a = ditas[ditas.length - 1], partes = a.html.replace(/\.\s+(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ<])/g, '.\u0001').split('\u0001');
+      if (partes.length < 2) { el.classList.add('cv-menor'); return; }
+      var txt = el.querySelector('.cv-txt'), n = partes.length - 1;
+      for (; n >= 1; n--) { txt.innerHTML = partes.slice(0, n).join(' '); if (cabe()) break; }
+      if (n < 1) n = 1;
+      var resto = { id: a.id + ':cont', rot: a.rot, html: partes.slice(n).join(' '), acao: a.acao, novo: false, fim: a.fim };
+      a.html = partes.slice(0, n).join(' '); a.acao = null;
+      if (a.fim) a.fim = false;
+      fila.unshift(resto);
+      el.innerHTML = html().replace(/<p class="cv-ant">[\s\S]*?<\/p>/, '');
+    }
     function pintar(anima) {
       if (!el) return;
+      el.classList.remove('cv-menor');
       el.innerHTML = html();
+      ajustar();
       if (anima) { el.classList.remove('cv-chega'); void el.offsetWidth; el.classList.add('cv-chega'); }
     }
     function proxima() {
@@ -175,12 +195,14 @@
       if (!esperandoVer) return;
       var ultimoNovo = esperandoVer; esperandoVer = null;
       // depois do fato, refaz a conversa: o próximo dado e os cenários mudaram
+      var resto = fila.filter(function (f) { return /:cont$/.test(f.id); }); // segunda parte do fato, se ele foi dividido
       fila = op.roteiro(guard.disse).filter(function (f) { return f.id !== 'abre' && f.id !== 'resumo' && f.id.indexOf('ult:') !== 0; });
       fila.unshift({ id: 'volta', rot: 'voltando', html: 'Pronto, anotei no gráfico. Voltando ao que eu estava te contando.', fim: false });
       // 06/12 (Diego): o quanto falta para o aviso vira uma fala própria, para caber inteira
       var fa = faltaAlvo({ F: op.F, alvo: op.alvo });
       if (fa) fila.unshift({ id: 'alvo-pos:' + ultimoNovo.id, rot: 'seu aviso', html: fa.trim(), acao: { t: 'Ver no gráfico', ir: 'grafico:' } });
-      timer = setTimeout(proxima, 2600);
+      fila = resto.concat(fila);
+      timer = setTimeout(proxima, resto.length ? 300 : 2600);
     }
     function idsFatos(fs) { return fs.map(function (f) { return f.id; }); }
     // vale contar: dado da agenda com resultado, notícia forte da linha do tempo ou texto do Diego

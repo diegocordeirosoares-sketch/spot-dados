@@ -1,0 +1,108 @@
+// Teste de navegação do app (rodar antes de cada subida):
+//   (cd <repo> && python3 -m http.server 8765 &) ; node ferramentas/teste-navegacao.js
+// Abre o app no tamanho do iPhone (app instalado, 390x844), percorre os caminhos e confere que cada tela abre
+// e fecha (X, Voltar, Fechar, toque fora, voltar do navegador) sem deixar nada cobrindo o app.
+const { chromium, devices } = require('playwright');
+const BASE = process.env.APP || 'http://localhost:8765/app/';
+let falhas = 0, ok = 0;
+const conta = (cond, nome, extra) => { if (cond) { ok++; } else { falhas++; console.log('FALHOU:', nome, extra || ''); } };
+
+(async () => {
+  const b = await chromium.launch();
+  const ctx = await b.newContext({ ...devices['iPhone 14'], viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+  await ctx.route('**/economia.awesomeapi.com.br/**', r => r.abort());
+  await ctx.route('https://spot-avisos.mesadecambio.workers.dev/**', r => r.fulfill({ contentType: 'application/json', body: '{"dia":"","pontos":[]}' }));
+  const p = await ctx.newPage();
+  const erros = []; p.on('pageerror', e => erros.push(e.message));
+  await p.addInitScript(() => {
+    try { if (sessionStorage.getItem('nav-ok')) return; sessionStorage.setItem('nav-ok', '1'); } catch (e) { return; }
+    localStorage.setItem('spot-inicio-visto', '1'); localStorage.setItem('spot-perfil-perguntou', '1'); localStorage.setItem('spot-instalar-fechado', '9999999999999');
+    localStorage.setItem('spot-usou', '{"tour":1}'); localStorage.setItem('spot-perfil', JSON.stringify({ lado: 'paga', objetivo: 'paga', valor: 50000 }));
+    localStorage.setItem('spot-alertas', JSON.stringify([{ valor: 5.75, dir: 'acima' }]));
+  });
+  await p.goto(BASE); await p.waitForTimeout(3500);
+
+  // nada cobrindo o app: sem folha aberta, sem tela em roda, toque no meio cai no app
+  const limpo = async (nome) => {
+    await p.waitForTimeout(900);
+    const r = await p.evaluate(() => {
+      const f = document.getElementById('folha'), roda = document.querySelector('.sroda'), tour = document.querySelector('.tour');
+      const alvo = document.elementFromPoint(195, 420), doca = document.elementFromPoint(195, 800);
+      return { folha: !!(f && !f.hidden), roda: !!roda, tour: !!(tour && tour.offsetParent), alvo: alvo ? (alvo.closest('#rolagem') ? 'app' : alvo.className || alvo.tagName) : null, doca: !!(doca && doca.closest('.doca')), bodyCls: document.body.className };
+    });
+    conta(!r.folha && !r.roda && !r.tour && r.alvo === 'app' && r.doca, nome + ': app livre depois de fechar', JSON.stringify(r));
+  };
+  const clica = async (sel, nome) => { const e = await p.$(sel); conta(!!e, nome + ': achou ' + sel); if (e) { await e.click(); await p.waitForTimeout(700); } return !!e; };
+  const folhaAberta = async () => p.evaluate(() => { const f = document.getElementById('folha'); return !!(f && !f.hidden && f.classList.contains('aberta')); });
+  const fecharFolhaFora = async () => { await p.mouse.click(195, 30); };
+
+  // 1) as 5 abas
+  for (let i = 0; i < 5; i++) {
+    await p.click('.doca .tabbar button >> nth=' + i); await p.waitForTimeout(600);
+    const vis = await p.evaluate(() => [...document.querySelectorAll('.pane')].filter(x => !x.hidden).map(x => x.id));
+    conta(vis.length === 1, 'aba ' + i + ' mostra um painel', vis.join(','));
+  }
+  await p.click('.doca .tabbar button >> nth=0'); await p.waitForTimeout(500);
+  // Dia/Semana/Mês/Ano
+  for (const m of ['semana', 'mes', 'ano', 'dia']) { const e = await p.$('[data-fita="' + m + '"]'); if (e) { await e.click(); await p.waitForTimeout(400); } }
+  conta(erros.length === 0, 'sem erro de página nas abas', erros.join(' | '));
+
+  // 2) painel da marca: cada item abre e fecha
+  const itens = ['lado', 'avisos', 'vencs', 'conta', 'mim', 'mexeu', 'falar'];
+  for (const it of itens) {
+    await clica('[data-painel]', 'painel');
+    conta(await folhaAberta(), 'painel abre');
+    await clica('[data-pn="' + it + '"]', 'painel/' + it);
+    if (it === 'lado') {
+      await p.waitForTimeout(1500);
+      conta(!!(await p.$('.sroda')), 'lado: tela do lado abriu');
+      const x = await p.$('.sroda [data-sair]:not([hidden])');
+      conta(!!x, 'lado: X visível');
+      if (x) { await x.click(); await p.waitForTimeout(1200); }
+      await limpo('painel/lado (X)');
+      continue;
+    }
+    if (it === 'mim' || it === 'mexeu') {
+      await clica('#folha [data-pn="painel"]', it + ' voltar'); conta(await folhaAberta(), it + ': Voltar volta ao painel');
+    }
+    await fecharFolhaFora(); await limpo('painel/' + it + ' (toque fora)');
+  }
+  // fechar pelo botão Fechar/data-fechar onde existe
+  await clica('[data-quem]', 'feito por'); const bf = await p.$('#folha [data-fechar]'); if (bf) await bf.click(); else await fecharFolhaFora(); await limpo('falar com a mesa');
+
+  // 3) topo: avisos (candle), compartilhar, tour
+  await clica('[data-avisos]', 'avisos'); conta(await folhaAberta(), 'avisos abre'); await fecharFolhaFora(); await limpo('avisos');
+  await clica('[data-tour]', 'tour'); await p.waitForTimeout(800);
+  for (let k = 0; k < 20; k++) { const prox = await p.$('[data-tour-seg]'); if (!prox) break; await prox.click().catch(() => {}); await p.waitForTimeout(450); }
+  const fimT = await p.$('[data-tour-sair]'); if (fimT) await fimT.click().catch(() => {});
+  await p.click('.doca .tabbar button >> nth=0').catch(() => {}); await limpo('tour');
+
+  // 4) menu do $pot (roda): abre, cada opção que abre resposta tem Voltar e X
+  const abrirRoda = async () => { await p.evaluate(() => { const b = document.querySelector('#spot-slot .sw-botao, .spot-widget .sw-botao, .sw-botao'); b && b.click(); }); await p.waitForTimeout(1300); return !!(await p.$('.sroda')); };
+  conta(await abrirRoda(), 'menu do $pot abre');
+  await clica('.sroda .sr-fechar', 'menu X'); await limpo('menu do $pot (X)');
+  conta(await abrirRoda(), 'menu do $pot abre de novo');
+  await p.evaluate(() => { const f = document.querySelector('.sroda .sr-fundo'); f && f.click(); }); await limpo('menu do $pot (toque fora)');
+  const nOp = await (async () => { await abrirRoda(); const n = await p.$$eval('.sroda .sr-opc', l => l.length); await p.click('.sroda .sr-fechar').catch(() => {}); await p.waitForTimeout(800); return n; })();
+  for (let i = 0; i < nOp; i++) {
+    await abrirRoda();
+    const ops = await p.$$('.sroda .sr-opc'); if (!ops[i]) continue;
+    await ops[i].evaluate(e => e.click()); await p.waitForTimeout(1500);
+    const roda = await p.$('.sroda.on'), volta = roda && await p.$('.sroda [data-voltar]');
+    const tela = await p.evaluate(() => { const r = document.querySelector('.sroda'); return r ? r.className + ' | ' + (r.querySelector('.sr-corpo') ? r.querySelector('.sr-corpo').textContent.slice(0, 40) : '') : 'fechou'; });
+    if (roda && volta && await volta.isVisible()) { await volta.evaluate(e => e.click()); await p.waitForTimeout(800); conta(!!(await p.$('.sroda .sr-opc')), 'menu opção ' + i + ': Voltar volta às opções', tela); await p.evaluate(() => { const x = document.querySelector('.sroda .sr-fechar'); x && x.click(); }); }
+    else if (roda) { const x = await p.$('.sroda .sr-fechar'); if (x) await x.evaluate(e => e.click()); }
+    await p.waitForTimeout(1200); if (await folhaAberta()) await fecharFolhaFora();
+    await p.waitForTimeout(500); await p.click('.doca .tabbar button >> nth=0').catch(() => {});
+    await limpo('menu opção ' + i);
+  }
+
+  // 5) voltar do navegador com folha aberta não deve deixar a folha presa
+  await clica('[data-painel]', 'painel p/ voltar'); await p.goBack().catch(() => {}); await p.waitForTimeout(800);
+  if (!(await p.$('#rolagem'))) { await p.goto(BASE); await p.waitForTimeout(3000); }
+  await fecharFolhaFora(); await limpo('voltar do navegador');
+
+  conta(erros.length === 0, 'sem erro de página', erros.join(' | '));
+  console.log('ok:', ok, 'falhas:', falhas);
+  await b.close(); process.exit(falhas ? 1 : 0);
+})();

@@ -1384,7 +1384,8 @@ body.em-web .marca-bt:active{opacity:.7}
 .pn-spot svg{width:92px;height:84px;overflow:visible}
 /* 07/12 (Diego): Agora numa tela só; a altura do gráfico é calculada no painel.js (encaixarFig) */
 body.em-web #p-agora .conversa{height:138px;margin:12px 0 8px}
-body.em-web #p-agora .cv-txt{-webkit-line-clamp:4}
+body.em-web #p-agora .cv-txt{-webkit-line-clamp:unset;display:block;overflow:visible}
+body.em-web .conversa.cv-menor .cv-txt{font-size:13.5px;line-height:1.4}
 body.em-web #p-agora .dg-faixa{margin-bottom:10px}
 body.em-web #p-agora .quem-rodape{margin-top:16px;padding:9px 12px}
 body.em-web #p-agora .rodape{margin:10px 2px 0;font-size:11px;line-height:1.35}
@@ -1396,3 +1397,13 @@ body.em-web #p-agora .quem-rodape{margin-top:12px}
 /* 07/12 (Diego): sem a linha Do Diego (tudo lido), a fala não pode subir sobre as abas Dia/Semana/Mês/Ano */
 body.em-web #p-agora .ag-par:empty{display:none}
 body.em-web #p-agora .ag-hero + .ag-par:empty + .conversa{margin-top:20px}
+/* 07/12 (Diego): capa da mídia no Dia numa faixa própria, menor, sem cobrir dados */
+.pend-faixa .pend-th{width:30px;height:40px;border-radius:6px;border-width:1.2px}
+.pend-faixa .pend-th u{font-size:6.5px}
+.fio-m{stroke:rgba(255,255,255,.45);stroke-width:1;stroke-dasharray:2 3}
+/* 07/12 (Diego): no iPhone SE a Agora também cabe numa tela; fala maior que a caixa vira duas */
+@media (max-height: 720px) {
+  body.em-web #p-agora .conversa { height: 112px; margin-bottom: 4px; }
+  body.em-web #p-agora .ag-hero { margin-bottom: -14px; }
+  body.em-web #p-agora .quem-rodape { margin-top: 8px; padding: 7px 12px; }
+}
