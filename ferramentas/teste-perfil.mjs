@@ -63,6 +63,9 @@ ok(await p1.locator('.pf-ok-msg', { hasText: 'guardado' }).count() === 1, 'códi
 await p1.fill('#pf-tel', '(27) 99999-0000'); await p1.click('#pf-ok'); await p1.waitForTimeout(800);
 await p1.click('.pn-lin[data-pn="perfil"]'); await p1.waitForTimeout(500);
 await p1.screenshot({ path: PASTA + '/6-perfil-guardado.png' });
+const nEmails = emails.length; await p1.reload(); await p1.waitForTimeout(3000); await p1.clock.runFor(5000);
+ok(await p1.evaluate(() => SpotPerfil.logado()) && emails.length === nEmails, 'ao abrir o app de novo continua conectado, sem pedir código');
+await p1.click('[data-painel]'); await p1.waitForTimeout(400); await p1.click('.pn-lin[data-pn="perfil"]'); await p1.waitForTimeout(400);
 let c = contaGuardada();
 ok(c && c.email === 'ana@teste.com' && c.apelido === 'ana.souza' && c.telefone === '27999990000' && c.aceite && c.aceite.versao === '2026-12-07', 'servidor guardou e-mail, apelido, telefone e o aceite dos termos');
 ok(c && c.dados && /paga/.test(c.dados['spot-perfil']) && /Fornecedor/.test(c.dados['spot-vencs']), 'servidor guardou lado e vencimentos');

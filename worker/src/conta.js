@@ -5,7 +5,8 @@
 // - /conta/salvar  {token, apelido, telefone, dados}  grava (dados = preferências do app, até 12 KB)
 // - /conta/sair    {token}          esquece este aparelho
 // - /conta/apagar  {token}          apaga a conta inteira e todos os aparelhos ligados a ela
-// Sem senha, não existe "esqueci a senha": cada entrada pede um código novo.
+// Sem senha, não existe "esqueci a senha". O código só é pedido no primeiro cadastro, num celular novo ou depois
+// de "Sair": o acesso fica salvo no celular e se renova sozinho a cada uso.
 // Guardado no KV INSCRICOES: conta:<sha do e-mail>, tok:<sha do token>, cod:<sha do e-mail>, lim:*.
 
 export const VERSAO_TERMOS = '2026-12-07';
@@ -44,10 +45,14 @@ function publico(c) {
 }
 async function contaDoToken(env, token) {
   if (typeof token !== 'string' || token.length !== 64) return null;
-  const t = await env.INSCRICOES.get('tok:' + (await sha(token)), 'json');
+  const ts = await sha(token), t = await env.INSCRICOES.get('tok:' + ts, 'json');
   if (!t || !t.c) return null;
   const c = await env.INSCRICOES.get('conta:' + t.c, 'json');
-  return c ? { chave: t.c, conta: c, tokSha: await sha(token) } : null;
+  if (!c) return null;
+  // acesso fica salvo: cada uso renova o prazo (no máximo 1 gravação a cada 7 dias); só vence se o
+  // celular ficar 180 dias sem abrir o app
+  if (!t.r || Date.now() - t.r > 7 * DIA_MS) await env.INSCRICOES.put('tok:' + ts, JSON.stringify({ c: t.c, r: Date.now() }), { expirationTtl: VIDA_TOKEN });
+  return { chave: t.c, conta: c, tokSha: ts };
 }
 // contador simples com prazo (KV é eventual: serve de freio, não de cofre)
 async function contar(env, chave, ttl) {
@@ -116,7 +121,7 @@ export async function tratarConta(path, b, env, ip, fetcher) {
     const token = aleatorio(32), ts = await sha(token);
     c.toks = (c.toks || []).concat(ts).slice(-10);
     await KV.put('conta:' + ce, JSON.stringify(c));
-    await KV.put('tok:' + ts, JSON.stringify({ c: ce }), { expirationTtl: VIDA_TOKEN });
+    await KV.put('tok:' + ts, JSON.stringify({ c: ce, r: Date.now() }), { expirationTtl: VIDA_TOKEN });
     return [{ ok: true, token, conta: publico(c) }, 200];
   }
 

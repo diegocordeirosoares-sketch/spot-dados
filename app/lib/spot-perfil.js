@@ -1,8 +1,8 @@
 /* Perfil do $pot (07/12/2026, pedido do Diego).
    1) Apelido: só um nome de como a pessoa quer ser chamada, guardado no celular (spot-apelido). Não trava nada.
    2) Opcional: e-mail para guardar o perfil e recuperar em outro aparelho. Sem senha: cada entrada pede um
-      código de 6 dígitos que chega por e-mail (servidor spot-avisos, rotas /conta/*). Por isso não existe
-      "esqueci a senha".
+      código de 6 dígitos que chega por e-mail, só no primeiro cadastro, num celular novo ou depois de "Sair".
+      O acesso fica salvo no celular e se renova a cada uso. Por isso não existe "esqueci a senha".
    3) Telefone opcional, só para quem quiser contato da Mesa (fica só no servidor, junto da conta).
    O que vai junto com a conta: lado escolhido, valores, avisos de preço, vencimentos e a última conta feita. */
 (function () {

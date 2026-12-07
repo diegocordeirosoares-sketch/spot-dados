@@ -2148,7 +2148,7 @@
     var f, msg, bt;
     if (passo === 'email') {
       f = abrirFolha('<div class="pn-cab"><small>Perfil</small><h3>Guardar com e-mail</h3></div>' +
-        '<p class="pn-txt">Sem senha. Cada vez que você entrar, eu mando um código de 6 dígitos para o seu e-mail.</p>' +
+        '<p class="pn-txt">Sem senha. Mando um código de 6 dígitos só para confirmar o seu e-mail. Depois, você fica conectado neste celular.</p>' +
         '<label class="campo-valor pf-campo"><input id="pf-email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" placeholder="seu@email.com" value="' + esc(email || '') + '" aria-label="E-mail"></label>' +
         '<label class="pf-aceite"><input type="checkbox" id="pf-aceite"><span>Li e aceito os ' + LINKS_TERMOS + '.</span></label>' +
         '<p class="alerta-msg" id="pf-msg" role="status" aria-live="polite"></p>' +

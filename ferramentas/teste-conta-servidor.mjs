@@ -18,6 +18,9 @@ ok(![...mapa.values()].some((v) => v.includes(codigoDe(0))), 'código não fica 
 [s, j] = await post('/conta/entrar', { email: 'ana@teste.com', codigo: '000000' === codigoDe(0) ? '111111' : '000000' }); ok(s === 400 && j.restam === 4, 'código errado conta tentativa');
 [s, j] = await post('/conta/entrar', { email: 'ana@teste.com', codigo: codigoDe(0) }); ok(s === 200 && j.token && j.token.length === 64 && j.conta.email === 'ana@teste.com' && j.conta.aceite.versao === VERSAO_TERMOS, 'código certo entra e guarda o aceite');
 const tok = j.token;
+// acesso salvo: o prazo da chave se renova com o uso (sem pedir código de novo)
+{ const k = [...mapa.keys()].find((x) => x.startsWith('tok:')); const t = JSON.parse(mapa.get(k)); t.r = Date.now() - 8 * 86400e3; mapa.set(k, JSON.stringify(t));
+  const [s2] = await post('/conta/ler', { token: tok }); ok(s2 === 200 && JSON.parse(mapa.get(k)).r > Date.now() - 60e3, 'usar o app renova o acesso salvo, sem código'); }
 [s, j] = await post('/conta/entrar', { email: 'ana@teste.com', codigo: codigoDe(0) }); ok(s === 400 && j.erro === 'expirou', 'código não vale duas vezes');
 [s, j] = await post('/conta/salvar', { token: tok, apelido: '@ana<b>', telefone: '(27) 99999-0000', dados: { perfil: { lado: 'paga' } } }); ok(s === 200 && j.conta.apelido === 'anab' && j.conta.telefone === '27999990000' && j.conta.dados.perfil.lado === 'paga', 'salva apelido, telefone e dados');
 [s, j] = await post('/conta/salvar', { token: tok, dados: { x: 'a'.repeat(13000) } }); ok(s === 413, 'dados grandes recusados');
