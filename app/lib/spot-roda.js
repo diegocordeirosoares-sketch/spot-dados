@@ -38,7 +38,7 @@
     '.sr-ini{background:#121212;transition:opacity .4s ' + EASE + '}',
     '.sr-menu{transition:opacity .3s}',
     '.sr-in{position:absolute;inset:0;max-width:440px;margin:0 auto}',
-    '.sr-fita{position:absolute;left:24px;right:24px;top:calc(env(safe-area-inset-top,0px) + 20px);display:flex;justify-content:space-between;font:500 11px/1 "Plex Mono",ui-monospace,monospace;letter-spacing:.08em;color:#8E8E8E;padding-bottom:12px;border-bottom:1px solid #2E2E2E}',
+    '.sr-fita{position:absolute;left:24px;right:24px;top:calc(env(safe-area-inset-top,0px) + 20px);display:flex;justify-content:space-between;font:500 11px/1 "Plex Mono",ui-monospace,monospace;letter-spacing:.08em;color:#8E8E8E;padding-bottom:12px;border-bottom:1px solid #2E2E2E;z-index:5}',
     '.sr-fita b{font-weight:500;color:#C9C9C6}',
     '.sr-pular{font:400 13px "Plex Sans",system-ui,sans-serif;letter-spacing:0;color:#8E8E8E;background:none;border:0;padding:0;cursor:pointer}',
     '.sr-etapas{position:absolute;left:24px;right:24px;top:calc(env(safe-area-inset-top,0px) + 54px);opacity:0;transform:translateY(-6px);transition:opacity .4s ' + EASE + ',transform .4s ' + EASE + '}',
