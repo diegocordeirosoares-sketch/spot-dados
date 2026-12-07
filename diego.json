@@ -1,7 +1,18 @@
 {
   "versao": 1,
-  "data": "2026-12-05",
-  "atualizadoEm": "2026-12-05T11:36:23-03:00",
+  "data": "2026-12-07",
+  "atualizadoEm": "2026-12-07T07:14:32-03:00",
   "audio": null,
-  "textos": []
+  "textos": [
+    {
+      "id": "20261207-062921-expectativa-940b",
+      "tipo": "expectativa",
+      "titulo": "Expectativa do dólar · 07/12",
+      "texto": "*EXPECTATIVA DO DÓLAR HOJE - 07/12*\n\n*Termômetros desta manhã*\n• *Brasil exterior (EWZ):* -0,7% na sexta ▼\n• *Emergentes (EEM):* -2,3% na sexta ▼\n• *Dólar global (DXY):* 104,70 (-0,2%) ▼\n• *Juros EUA 10 anos:* 5,02%\n• *Dólar futuro:* R$ 5,737 de sexta\n\n_Sexta: dólar R$ 5,708 | PTAX R$ 5,6934_\n\n*Do fim de semana para cá*\n• *Brasília:* Lula disse que não haverá cortes em saúde e educação.\n• *Exterior:* bolsas em leve queda antes da decisão de juros nos EUA.\n\n*Hoje:* 8h25 Focus | 15h balança semanal\n\n*DESTAQUE DO DIA*\n*Sem horário → pacote fiscal*\nGoverno deve apresentar medidas de até R$ 80 bilhões.",
+      "resumo": "Sexta o dólar fechou a R$ 5,708; hoje o governo deve apresentar o pacote fiscal.",
+      "criadoEm": "2026-12-07T06:29:21-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-07T07:14:32-03:00"
+    }
+  ]
 }
