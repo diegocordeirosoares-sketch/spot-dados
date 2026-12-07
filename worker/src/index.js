@@ -7,6 +7,9 @@
 const ORIGENS = ['https://app.mesadecambio.com.br', 'https://diegocordeirosoares-sketch.github.io'];
 const SERVICOS_PUSH = /^(fcm\.googleapis\.com|android\.googleapis\.com|web\.push\.apple\.com|[a-z0-9.-]+\.push\.apple\.com|updates\.push\.services\.mozilla\.com|[a-z0-9.-]+\.push\.services\.mozilla\.com|[a-z0-9.-]+\.notify\.windows\.com)$/;
 const URL_DOLAR = 'https://economia.awesomeapi.com.br/json/last/USD-BRL';
+// 07/12: a AwesomeAPI responde 429 (cota) para os IPs da Cloudflare; o Yahoo (BRL=X) entra como reserva e também
+// preenche a linha do dia de 5 em 5 minutos desde as 9h quando o servidor ficou sem gravar.
+const URL_YAHOO = 'https://query1.finance.yahoo.com/v8/finance/chart/BRL=X?interval=5m&range=1d';
 const URL_HOJE = 'https://raw.githubusercontent.com/diegocordeirosoares-sketch/spot-dados/main/hoje.json';
 const URL_DIEGO = 'https://raw.githubusercontent.com/diegocordeirosoares-sketch/spot-dados/main/diego.json';
 const MAX_ALERTAS = 4;
@@ -146,7 +149,8 @@ export async function tratar(req, env) {
     const l = (await env.INSCRICOES.get('log:push', 'json')) || [];
     const n = (await env.INSCRICOES.list({ prefix: 'i:' })).keys.length;
     const pub = env.VAPID_PUBLIC_KEY || '', priv = env.VAPID_PRIVATE_KEY || '';
-    return json(req, { inscritos: n, chavePublica: pub.slice(0, 12) + '…', chavePrivada: priv ? priv.length + ' caracteres' + (/^[A-Za-z0-9_-]+$/.test(priv) ? '' : ' (com caractere estranho)') : 'faltando', ultimos: l });
+    const ls = await env.INSCRICOES.get('log:serie', 'json');
+    return json(req, { serie: ls, inscritos: n, chavePublica: pub.slice(0, 12) + '…', chavePrivada: priv ? priv.length + ' caracteres' + (/^[A-Za-z0-9_-]+$/.test(priv) ? '' : ' (com caractere estranho)') : 'faltando', ultimos: l });
   }
   // 06/12: linha do dólar no dia, gravada a cada 5 min pela rotina (o gráfico do app anda o dia todo)
   if (req.method === 'GET' && u.pathname === '/serie') {
@@ -199,11 +203,33 @@ async function pegarJSON(url, fetcher) {
 }
 
 // dólar agora (AwesomeAPI), descartado se fugir mais de 3% da última cotação da Mesa (mesma regra do app)
-async function dolarAgora(fetcher) {
-  const q = (await pegarJSON(URL_DOLAR, fetcher)).USDBRL; const v = +q.bid;
+async function yahoo(fetcher) {
+  const r = await fetcher(URL_YAHOO, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; spot-avisos)', Accept: 'application/json' }, cf: { cacheTtl: 60 } });
+  if (!r.ok) throw new Error('yahoo ' + r.status);
+  const res = ((await r.json()).chart || {}).result; if (!res || !res[0]) throw new Error('yahoo vazio');
+  return res[0];
+}
+async function dolarAgora(fetcher, info) {
+  let v = null;
+  try { v = +(await pegarJSON(URL_DOLAR, fetcher)).USDBRL.bid; if (info) info.fonte = 'AwesomeAPI'; }
+  catch (e) {
+    if (info) info.erro = e.message;
+    const y = await yahoo(fetcher); v = +y.meta.regularMarketPrice; if (info) { info.fonte = 'Yahoo'; info.y = y; }
+  }
   if (!(v > 1)) return null;
   try { const h = await pegarJSON(URL_HOJE, fetcher); const ref = h.cotacao && (h.cotacao.valor || h.cotacao.fechamentoAnterior); if (ref && Math.abs(v / ref - 1) > 0.03) return null; } catch (e) {}
   return v;
+}
+// pontos de 5 em 5 minutos do dia (Brasília), das 9h até agora, a partir da resposta do Yahoo
+function pontosYahoo(y, dia) {
+  const ts = y.timestamp || [], cl = (((y.indicators || {}).quote || [])[0] || {}).close || [], out = [];
+  for (let i = 0; i < ts.length; i++) {
+    if (!(cl[i] > 1)) continue;
+    const b = new Date(ts[i] * 1000 - 3 * 3600e3), d = b.toISOString().slice(0, 10), hm = b.toISOString().slice(11, 16);
+    if (d !== dia || hm < '09:00' || hm > '18:00') continue;
+    out.push({ em: d + 'T' + hm + ':00-03:00', valor: Math.round(cl[i] * 10000) / 10000 });
+  }
+  return out;
 }
 
 async function entregar(env, lista, msg, fetcher, log) {
@@ -245,18 +271,26 @@ export async function rotina(env, agora = new Date(), fetcher = fetch) {
   let vDia;
   if (h.dia >= 1 && h.dia <= 5 && h.min >= 9 * 60 && h.min <= 18 * 60) {
     try {
-      vDia = await dolarAgora(fetcher);
+      const info = {};
+      vDia = await dolarAgora(fetcher, info);
       if (vDia) {
         const b = new Date(agora.getTime() - 3 * 3600e3), dia = b.toISOString().slice(0, 10);
         const em = dia + 'T' + b.toISOString().slice(11, 16) + ':00-03:00';
-        const l = (await env.INSCRICOES.get('serie:' + dia, 'json')) || [];
+        let l = (await env.INSCRICOES.get('serie:' + dia, 'json')) || [];
+        // buraco no dia (servidor sem gravar): completa com os pontos de 5 min do Yahoo desde as 9h
+        if (info.y && (!l.length || new Date(em) - new Date(l[l.length - 1].em) > 15 * 60e3)) {
+          const tem = new Set(l.map((x) => x.em.slice(0, 16)));
+          const extra = pontosYahoo(info.y, dia).filter((x) => !tem.has(x.em.slice(0, 16)) && x.em < em);
+          if (extra.length) l = l.concat(extra).sort((a, c) => (a.em < c.em ? -1 : 1));
+        }
         if (!l.length || l[l.length - 1].em !== em) {
           l.push({ em, valor: vDia });
           await env.INSCRICOES.put('serie:' + dia, JSON.stringify(l), { expirationTtl: 40 * 86400 });
-          if (l.length === 1) await env.INSCRICOES.put('serie:ultimo', dia);
+          if ((await env.INSCRICOES.get('serie:ultimo')) !== dia) await env.INSCRICOES.put('serie:ultimo', dia);
         }
       }
-    } catch (e) { log.push('serie: ' + e.message); }
+      await env.INSCRICOES.put('log:serie', JSON.stringify({ em: agora.toISOString(), fonte: info.fonte || null, erro: info.erro || null, valor: vDia || null }));
+    } catch (e) { log.push('serie: ' + e.message); try { await env.INSCRICOES.put('log:serie', JSON.stringify({ em: agora.toISOString(), erro: e.message })); } catch (x) {} }
   }
 
   // 3) alertas de preço (dias úteis, 9h às 18h30 de Brasília)
