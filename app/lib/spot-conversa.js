@@ -48,7 +48,11 @@
 
     // 1. como está o dia
     if (dia === 'aberto' && v != null) out.push({ id: 'abre', rot: 'agora', html: 'Hoje estou ' + movi(v) + (Math.abs(v) >= 0.05 ? ' sobre ontem.' : '.') });
-    else if (dia === 'antes') out.push({ id: 'abre', rot: 'antes da abertura', html: 'O mercado abre às 9h. ' + (cot ? 'Ontem eu fechei em <b>R$ ' + F.num(cot, 4) + '</b>.' : '') });
+    else if (dia === 'antes') {
+      // 07/12: antes das 9h vale o fechamento da última sessão (não a cotação de agora); na segunda, ela foi na sexta
+      var fech = c.ontem || cot, seg = new Date(Date.now() - 3 * 3600000).getUTCDay() === 1;
+      out.push({ id: 'abre', rot: 'antes da abertura', html: 'O mercado abre às 9h. ' + (fech ? (seg ? 'Na sexta' : 'Ontem') + ' eu fechei em <b>R$ ' + F.num(fech, 4) + '</b>.' : '') });
+    }
     else if (dia === 'depois' || dia === 'fimdesemana') {
       var quando = dia === 'fimdesemana' ? 'Mercado fechado no fim de semana. Na ' + c.diaEdicao + ' eu fechei' : 'O mercado já fechou. Hoje eu terminei';
       out.push({ id: 'abre', rot: 'fechamento', html: quando + (cot ? ' em <b>R$ ' + F.num(cot, 4) + '</b>' + (v != null && Math.abs(v) > 0.0049 ? ', ' + (v > 0 ? 'alta' : 'queda') + ' de ' + F.pct(Math.abs(v)) : '') : '') + '.' });

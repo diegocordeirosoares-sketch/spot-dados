@@ -594,8 +594,11 @@
     var pl = 36, pr = 14, pt = EM_WEB ? (midiaDoDia(hojeData(d)).length ? 62 : 30) : 22, pb = 22;
     if (EM_WEB) { var cm = $('#fita-midia'); if (cm) cm.innerHTML = ''; }
     if (!s.length) {
-      svg.innerHTML = '<text x="' + W / 2 + '" y="' + H / 2 + '" text-anchor="middle">Sem cotações registradas hoje</text>';
-      $('#cap').innerHTML = '';
+      // 07/12 (Diego: app sem informação de manhã): sem preço do dia ainda, nada quebra; avisa quando a linha começa
+      var hAg = horaNum(new Date().toISOString());
+      svg.innerHTML = '<text x="' + W / 2 + '" y="' + H / 2 + '" text-anchor="middle">' + (EM_WEB && hAg < 9 ? 'A linha do dia começa às 9h, com o primeiro preço' : 'Sem cotações registradas hoje') + '</text>' +
+        (EM_WEB ? '<text x="' + W / 2 + '" y="' + (H / 2 + 18) + '" text-anchor="middle" class="sem-sub">Toque em Semana para ver os últimos dias</text>' : '');
+      var cap0 = $('#cap'); if (cap0) cap0.innerHTML = '';
       return;
     }
     var h0 = 9, hs = s.map(function (p) { return horaNum(p.em); });
@@ -669,7 +672,7 @@
       cap = '<span class="h">' + horaDe(ult.em) + '</span><span class="t">' + esc(evs ? evs.titulo : 'Cotação registrada: ' + F.brl(ult.valor, ult.casas || 3)) + '</span>' +
         '<span class="f">' + esc(ult.fonte) + ' · ' + F.brl(ult.valor, ult.casas || 3) + '</span>';
     }
-    $('#cap').innerHTML = cap;
+    var capEl = $('#cap'); if (capEl) capEl.innerHTML = cap;
   }
   function evento(id) { return (estado.dados.linhaDoTempo || []).filter(function (e) { return e.id === id; })[0]; }
   function pontoDoEvento(id) { return (estado.dados.serie || []).filter(function (p) { return p.evento === id; })[0]; }

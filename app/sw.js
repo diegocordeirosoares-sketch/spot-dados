@@ -1,5 +1,5 @@
 // Guarda a última versão do app para ele abrir mesmo sem internet. Sempre tenta a rede primeiro.
-var CACHE = 'spot-app-v38';
+var CACHE = 'spot-app-v39';
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); }));
@@ -22,10 +22,16 @@ self.addEventListener('push', function (e) {
   e.waitUntil(self.registration.showNotification(m.titulo || '$pot', {
     body: m.corpo || '', icon: 'icone-192.png', badge: 'icone-192.png', tag: m.tag || 'spot', renotify: true,
     data: { url: m.url || './' }
-  }));
+  }).then(selo));
 });
+// 07/12 (Diego): o ícone do app na tela de início mostra o número de avisos ainda não vistos (iPhone 16.4+ e Android)
+function selo() {
+  if (!self.navigator || !self.navigator.setAppBadge) return;
+  return self.registration.getNotifications().then(function (ns) { return ns.length ? self.navigator.setAppBadge(ns.length) : self.navigator.clearAppBadge(); }).catch(function () {});
+}
+self.addEventListener('notificationclose', function (e) { e.waitUntil(selo() || Promise.resolve()); });
 self.addEventListener('notificationclick', function (e) {
-  e.notification.close();
+  e.notification.close(); selo();
   var alvo = new URL((e.notification.data && e.notification.data.url) || './', self.location.href).href;
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) {
     for (var i = 0; i < cs.length; i++) { if (cs[i].url.indexOf(self.registration.scope) === 0 && 'focus' in cs[i]) { return cs[i].navigate ? cs[i].navigate(alvo).then(function (c) { return c && c.focus(); }) : cs[i].focus(); } }

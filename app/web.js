@@ -57,7 +57,7 @@
   function comecar(x) {
     if (x.d) window.SPOT_DADOS_EMBUTIDOS = x.d;
     window.__diego = x.dg || null;
-    var s = document.createElement('script'); s.src = 'painel.js?v=38';
+    var s = document.createElement('script'); s.src = 'painel.js?v=39';
     s.onload = function () { if (x.d) SpotDados.injetar(x.d, x.dg || null, x.viva); };
     document.body.appendChild(s);
   }
@@ -118,4 +118,11 @@
   carregarExtra();
   setInterval(function () { if (document.visibilityState !== 'hidden') pegar('videos.json').then(function (v) { if (v && Array.isArray(v.videos)) { extra.videos = v.videos; guardar('spot-videos', v); avisarPainel(); } }); }, 300000);
   document.addEventListener('visibilitychange', atualizar);
+  // 07/12: abriu o app, os avisos foram vistos: tira o número do ícone e limpa a central de notificações do $pot
+  function vistos() {
+    if (document.visibilityState === 'hidden') return;
+    try { if (navigator.clearAppBadge) navigator.clearAppBadge().catch(function () {}); } catch (e) {}
+    if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(function (r) { if (r && r.getNotifications) r.getNotifications().then(function (ns) { ns.forEach(function (n) { n.close(); }); }); }).catch(function () {});
+  }
+  vistos(); document.addEventListener('visibilitychange', vistos);
 })();
