@@ -1,217 +1,131 @@
 {
   "versao": 1,
   "edicao": {
-    "data": "2026-12-04",
+    "data": "2026-12-07",
     "status": "live",
     "rotulo": null,
-    "publicadaEm": "2026-12-04T06:29:52-03:00"
+    "publicadaEm": "2026-12-07T06:45:00-03:00"
   },
   "feriado": false,
   "mercadoFechado": false,
-  "destaqueEvento": "a1",
+  "destaqueEvento": "a3",
   "cotacao": {
     "simbolo": "USD/BRL",
     "nome": "Dólar à vista",
     "tipo": "à vista",
     "valor": 5.7081,
     "casas": 4,
-    "fechamentoAnterior": 5.679,
+    "fechamentoAnterior": 5.7081,
     "variacaoPct": null,
     "observadoEm": "2026-12-04T17:00:00-03:00",
     "fonte": "InfoMoney / Reuters",
     "fonteUrl": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-04122026/"
   },
-  "resumo": "Dólar subiu 0,51% e teve a quinta alta seguida, apesar do emprego fraco nos EUA: o pacote fiscal foi adiado para a semana que vem. Na semana, alta de 3,50%.",
-  "serie": [
-    {
-      "id": "p0906",
-      "em": "2026-12-04T09:06:00-03:00",
-      "valor": 5.6886,
-      "casas": 4,
-      "fonte": "Yahoo Finance",
-      "url": "https://finance.yahoo.com/quote/BRL=X/",
-      "evento": null
-    },
-    {
-      "id": "p1035",
-      "em": "2026-12-04T10:35:00-03:00",
-      "valor": 5.681,
-      "casas": 3,
-      "fonte": "InfoMoney",
-      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-04122026/",
-      "evento": null
-    },
-    {
-      "id": "p1218",
-      "em": "2026-12-04T12:18:00-03:00",
-      "valor": 5.7039,
-      "casas": 4,
-      "fonte": "Yahoo Finance",
-      "url": "https://finance.yahoo.com/quote/BRL=X/",
-      "evento": null
-    },
-    {
-      "id": "p1420",
-      "em": "2026-12-04T14:20:00-03:00",
-      "valor": 5.68,
-      "casas": 3,
-      "fonte": "InfoMoney",
-      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-04122026/",
-      "evento": null
-    },
-    {
-      "id": "p1506",
-      "em": "2026-12-04T15:06:00-03:00",
-      "valor": 5.6885,
-      "casas": 4,
-      "fonte": "Yahoo Finance",
-      "url": "https://finance.yahoo.com/quote/BRL=X/",
-      "evento": null
-    },
-    {
-      "id": "p1700",
-      "em": "2026-12-04T17:00:00-03:00",
-      "valor": 5.7081,
-      "casas": 4,
-      "fonte": "InfoMoney / Reuters",
-      "url": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-04122026/",
-      "evento": null
-    }
-  ],
+  "resumo": "Dia de espera pelo pacote fiscal, que o governo deve apresentar hoje. Na sexta o dólar subiu 0,51%, na quinta alta seguida.",
+  "serie": [],
   "linhaDoTempo": [
     {
       "id": "n1",
-      "em": "2026-12-03T16:30:00-03:00",
+      "em": "2026-12-06T18:00:00-03:00",
       "pais": "BR",
-      "titulo": "Planalto nega recuo de Lula e diz que ele nunca cogitou limitar gastos com saúde e educação",
+      "titulo": "Lula diz que não haverá cortes em saúde e educação nem mudança em benefícios sociais",
       "fonte": "InfoMoney",
-      "url": "https://www.infomoney.com.br/mercados/payroll-balanca-comercial-pacote-fiscal-agenda-04122026/",
+      "url": "https://www.infomoney.com.br/mercados/novo-pacote-fiscal-focus-pib-europa-071222026/",
       "tipo": "policy"
     },
     {
       "id": "n2",
-      "em": "2026-12-04T06:17:00-03:00",
+      "em": "2026-12-07T05:55:00-03:00",
       "pais": "BR",
-      "titulo": "Governo pretende divulgar hoje os detalhes da segunda etapa do pacote fiscal",
+      "titulo": "Governo deve apresentar hoje o pacote fiscal, com impacto de até R$ 80 bilhões",
       "fonte": "InfoMoney",
-      "url": "https://www.infomoney.com.br/mercados/payroll-balanca-comercial-pacote-fiscal-agenda-04122026/",
+      "url": "https://www.infomoney.com.br/mercados/novo-pacote-fiscal-focus-pib-europa-071222026/",
       "tipo": "policy"
     },
     {
       "id": "n3",
-      "em": "2026-12-04T06:17:00-03:00",
+      "em": "2026-12-07T05:29:00-03:00",
       "pais": "US",
-      "titulo": "Nasdaq futuro cai 2% com dúvidas sobre a inteligência artificial, antes do payroll",
+      "titulo": "Bolsas dos EUA em leve queda no pré-mercado, à espera da decisão de juros de quarta",
       "fonte": "InfoMoney",
-      "url": "https://www.infomoney.com.br/mercados/payroll-balanca-comercial-pacote-fiscal-agenda-04122026/",
+      "url": "https://www.infomoney.com.br/mercados/novo-pacote-fiscal-focus-pib-europa-071222026/",
       "tipo": "macro"
-    },
-    {
-      "id": "f1248-3",
-      "em": "2026-12-04T12:48:00-03:00",
-      "pais": "BR",
-      "titulo": "Anúncio do pacote fiscal é adiado e deve sair na segunda-feira (07/12)",
-      "fonte": "InfoMoney / O Globo",
-      "url": "https://www.infomoney.com.br/politica/anuncio-de-novo-pacote-fiscal-do-governo-deve-acontecer-na-proxima-semana/",
-      "tipo": "policy",
-      "decisivo": true
     }
   ],
   "agenda": [
     {
       "id": "a1",
-      "em": "2026-12-04T10:30:00-03:00",
-      "pais": "US",
-      "tipo": "payroll",
-      "titulo": "Payroll, emprego nos EUA em novembro",
-      "descricao": "O dado mais forte da semana lá fora. Projeção de 90 mil vagas, contra 165 mil em outubro. Emprego forte tende a fortalecer o dólar no mundo, e isso costuma chegar ao real.",
-      "fonte": "Departamento do Trabalho dos EUA",
-      "resultado": {
-        "realizado": -6000,
-        "consenso": 90000,
-        "frase": "EUA fecharam 6 mil vagas, contra projeção de criação de 90 mil; dólar virou para leve queda de 0,07%",
-        "em": "2026-12-04T10:30:00-03:00",
-        "fonte": "InfoMoney"
-      }
+      "em": "2026-12-07T08:25:00-03:00",
+      "pais": "BR",
+      "tipo": "dados-br",
+      "titulo": "Boletim Focus",
+      "descricao": "Último Focus antes do Copom de quarta. Mostra as projeções do mercado para dólar, inflação e Selic.",
+      "fonte": "Banco Central"
     },
     {
       "id": "a2",
-      "em": "2026-12-04T12:00:00-03:00",
-      "pais": "US",
-      "tipo": "dados-eua",
-      "titulo": "Confiança do consumidor de Michigan, dezembro",
-      "descricao": "Projeção de 53,0 pontos, contra 51,5. Costuma mexer pouco no câmbio.",
-      "fonte": "Universidade de Michigan",
-      "resultado": {
-        "realizado": 55.7,
-        "consenso": 53.0,
-        "frase": "Subiu para 55,7, acima da projeção de 53,0 e no maior nível em 10 meses; expectativa de inflação recuou",
-        "em": "2026-12-04T12:00:00-03:00",
-        "fonte": "Bloomberg"
-      }
+      "em": "2026-12-07T15:00:00-03:00",
+      "pais": "BR",
+      "tipo": "dados-br",
+      "titulo": "Balança comercial semanal",
+      "descricao": "Saldo da primeira semana de dezembro. Costuma mexer pouco no câmbio.",
+      "fonte": "MDIC"
     },
     {
       "id": "a3",
-      "em": "2026-12-04T15:00:00-03:00",
+      "em": "2026-12-07T18:00:00-03:00",
       "pais": "BR",
-      "tipo": "dado-br",
-      "titulo": "Balança comercial de novembro",
-      "descricao": "Superávit forte indica entrada de dólares pelo comércio, o que pode aliviar a cotação.",
-      "fonte": "Secex",
-      "resultado": {
-        "realizado": 7.664,
-        "consenso": 8.7,
-        "frase": "Superávit de US$ 7,66 bilhões, abaixo dos US$ 8,7 bilhões esperados; dólar perto da estabilidade",
-        "em": "2026-12-04T15:00:00-03:00",
-        "fonte": "InfoMoney"
-      }
+      "tipo": "politica",
+      "titulo": "Governo apresenta o pacote fiscal",
+      "descricao": "Sem horário definido. Medidas de contenção de gastos com impacto de até R$ 80 bilhões. O mercado quer ver o texto; pacote fraco tende a pressionar o dólar, pacote forte pode trazer alívio.",
+      "fonte": "Governo federal"
     },
     {
       "id": "a4",
-      "em": "2026-12-04T18:00:00-03:00",
-      "pais": "BR",
-      "tipo": "outro",
-      "titulo": "Anúncio do pacote fiscal (sem horário definido)",
-      "descricao": "Governo e Congresso combinaram apresentar hoje uma PEC e um projeto de lei. Ajuste visto como fraco pode pressionar o dólar; ajuste firme pode aliviar.",
-      "fonte": "InfoMoney",
-      "resultado": null
-    },
-    {
-      "id": "a5",
       "em": "2026-12-09T16:00:00-03:00",
       "pais": "US",
       "tipo": "fed",
-      "titulo": "Decisão de juros do Fed",
-      "descricao": "Reunião em 8 e 9 de dezembro. Juro americano mais alto tende a fortalecer o dólar.",
-      "fonte": "Agenda da Mesa",
-      "resultado": null
+      "titulo": "Decisão de juros nos EUA (Fed)",
+      "descricao": "A maioria do mercado espera alta de 0,25 ponto. Juros mais altos lá fora tendem a fortalecer o dólar.",
+      "fonte": "Federal Reserve"
+    },
+    {
+      "id": "a5",
+      "em": "2026-12-09T18:30:00-03:00",
+      "pais": "BR",
+      "tipo": "copom",
+      "titulo": "Decisão de juros no Brasil (Copom)",
+      "descricao": "Decisão da Selic, hoje em 13,75%.",
+      "fonte": "Banco Central"
     }
   ],
   "leitura": {
-    "texto": "Ontem o dólar teve a quarta alta seguida e subiu 1,64%, depois da notícia de que Lula teria recuado de conter gastos com saúde e educação. O Planalto negou o recuo, mas o mercado quer ver o texto do pacote fiscal, que o governo e o Congresso combinaram apresentar hoje. Lá fora, o payroll das 10h30 é o último dado forte antes da decisão de juros dos Estados Unidos na semana que vem. Emprego acima do esperado tende a fortalecer o dólar no mundo; emprego fraco pode aliviar. Com dois eventos fortes no mesmo dia, a oscilação pode ser grande, então vale conversar com a mesa antes de fechar câmbio.",
+    "texto": "Na sexta o dólar subiu 0,51% e teve a quinta alta seguida, mesmo com o emprego fraco nos EUA, porque o pacote fiscal foi adiado. No domingo Lula repetiu que não haverá cortes em saúde e educação. Hoje o governo deve apresentar o pacote. Se o mercado achar as medidas fracas, o dólar tende a subir; se convencerem, pode haver alívio. Na quarta saem as decisões de juros nos EUA e no Brasil.",
     "audioUrl": null
   },
   "fechamento": {
-    "data": "2026-12-03",
+    "data": "2026-12-04",
     "itens": [
       {
         "id": "usd",
         "nome": "Dólar à vista",
         "pais": "USBR",
-        "detalhe": "Fechamento · 03/12",
-        "valor": 5.679,
+        "detalhe": "Fechamento · 04/12",
+        "valor": 5.708,
         "casas": 3,
         "prefixo": "R$ ",
-        "variacaoPct": 1.64,
-        "minima": 5.588,
-        "fonte": "InfoMoney"
+        "variacaoPct": 0.51,
+        "minima": 5.668,
+        "fonte": "InfoMoney",
+        "maxima": 5.711,
+        "fonteUrl": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-04122026/"
       },
       {
         "id": "ptax",
         "nome": "PTAX dólar",
         "pais": "BR",
-        "detalhe": "Venda · 03/12",
-        "valor": 5.6065,
+        "detalhe": "Venda · 04/12",
+        "valor": 5.6934,
         "casas": 4,
         "prefixo": "R$ ",
         "variacaoPct": null,
@@ -221,8 +135,8 @@
         "id": "ptaxeur",
         "nome": "PTAX euro",
         "pais": "EU",
-        "detalhe": "Venda · 03/12",
-        "valor": 6.0696,
+        "detalhe": "Venda · 04/12",
+        "valor": 6.1728,
         "casas": 4,
         "prefixo": "R$ ",
         "variacaoPct": null,
@@ -232,28 +146,29 @@
         "id": "fut",
         "nome": "Dólar futuro jan",
         "pais": "BR",
-        "detalhe": "B3 · 03/12, às 17h23",
-        "valor": 5.699,
+        "detalhe": "Às 17h05 de 04/12",
+        "valor": 5.737,
         "casas": 3,
         "prefixo": "R$ ",
-        "variacaoPct": 1.37,
+        "variacaoPct": 0.83,
         "fonte": "InfoMoney"
       },
       {
         "id": "ibov",
         "nome": "Ibovespa",
         "pais": "BR",
-        "detalhe": "Pontos · 03/12, preliminar",
-        "valor": 170840,
+        "detalhe": "04/12",
+        "valor": null,
         "casas": 0,
         "prefixo": "",
-        "variacaoPct": -1.03,
-        "fonte": "InfoMoney"
+        "variacaoPct": null,
+        "fonte": "InfoMoney",
+        "falta": "fechamento oficial do Ibovespa não conferido"
       }
     ]
   },
   "termometros": {
-    "hora": "6h30",
+    "hora": "6h40",
     "fonte": "Yahoo Finance",
     "destaque": null,
     "itens": [
@@ -262,40 +177,40 @@
         "grupo": "agenda",
         "nome": "EWZ",
         "pais": "BR",
-        "detalhe": "Fechamento de ontem em Nova York",
-        "valor": 31.36,
+        "detalhe": "Fechamento de sexta em Nova York",
+        "valor": 31.15,
         "casas": 2,
         "prefixo": "US$ ",
-        "variacaoPct": -2.64
+        "variacaoPct": -0.67
       },
       {
         "id": "eem",
         "grupo": "agenda",
         "nome": "EEM",
         "pais": "MUNDO",
-        "detalhe": "Fechamento de ontem em Nova York",
-        "valor": 60.55,
+        "detalhe": "Fechamento de sexta em Nova York",
+        "valor": 59.13,
         "casas": 2,
         "prefixo": "US$ ",
-        "variacaoPct": 0.98
+        "variacaoPct": -2.35
       },
       {
         "id": "dxy",
         "grupo": "agenda",
         "nome": "DXY",
         "pais": "US",
-        "detalhe": "Dólar contra moedas fortes",
-        "valor": 105.2,
+        "detalhe": "Nesta manhã",
+        "valor": 104.7,
         "casas": 2,
-        "variacaoPct": 0.15
+        "variacaoPct": -0.19
       },
       {
         "id": "ust10",
         "grupo": "fora",
         "nome": "Treasury 10 anos",
         "pais": "US",
-        "detalhe": "Taxa, manhã",
-        "valor": 5.08,
+        "detalhe": "Fechamento de sexta",
+        "valor": 5.02,
         "casas": 2,
         "sufixo": "%",
         "variacaoPct": null
@@ -307,7 +222,8 @@
         "pais": "US",
         "detalhe": "Pré-mercado",
         "valor": null,
-        "variacaoPct": -2.0
+        "variacaoPct": null,
+        "falta": "não conferido nesta manhã"
       }
     ]
   },
@@ -315,25 +231,22 @@
     {
       "nome": "InfoMoney",
       "sobre": "Agenda e notícias da manhã",
-      "hora": "6h17",
-      "url": "https://www.infomoney.com.br/mercados/payroll-balanca-comercial-pacote-fiscal-agenda-04122026/"
+      "hora": "5h55",
+      "url": "https://www.infomoney.com.br/mercados/novo-pacote-fiscal-focus-pib-europa-071222026/"
     },
     {
       "nome": "InfoMoney",
-      "sobre": "Fechamento do dólar em 03/12",
+      "sobre": "Fechamento do dólar em 04/12",
       "hora": "fechamento",
-      "url": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-03122026/"
+      "url": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-04122026/"
     },
     {
-      "nome": "Banco Central",
-      "sobre": "PTAX de 03/12",
-      "hora": "fechamento",
-      "url": "https://www.bcb.gov.br/estabilidadefinanceira/historicocotacoes"
+      "nome": "Yahoo Finance",
+      "sobre": "Termômetros",
+      "hora": "6h40",
+      "url": "https://finance.yahoo.com/"
     }
   ],
-  "observacoes": [
-    "Máxima do dólar à vista de 03/12 não incluída: as fontes divergem.",
-    "O anúncio do pacote fiscal não tem horário divulgado; aparece às 18h só para ordenar a agenda."
-  ],
-  "atualizadoEm": "2026-12-04T17:51:02-03:00"
+  "observacoes": [],
+  "atualizadoEm": "2026-12-07T06:29:31-03:00"
 }
