@@ -69,6 +69,16 @@
       "fonte": "InfoMoney",
       "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-07122026/",
       "tipo": "policy"
+    },
+    {
+      "id": "f1116-4",
+      "em": "2026-12-07T11:16:00-03:00",
+      "pais": "BR",
+      "titulo": "🔻 USD/BRL -1,0%",
+      "fonte": "Yahoo Finance / TradingView",
+      "url": null,
+      "tipo": "macro",
+      "decisivo": true
     }
   ],
   "agenda": [
@@ -272,5 +282,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-07T09:06:04-03:00"
+  "atualizadoEm": "2026-12-07T11:16:28-03:00"
 }
