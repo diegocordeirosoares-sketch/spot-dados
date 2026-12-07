@@ -72,6 +72,10 @@
       d.leitura = Object.assign({}, d.leitura, { audioUrl: dg.audio.url, audioTitulo: dg.audio.titulo || null, audioDuracao: dg.audio.duracaoSeg || null });
     }
     d.linhaDoTempo = (d.linhaDoTempo || []).filter(function (e) { return e.tipo !== 'diego'; });
+    // 07/12: alerta da escada do dólar vem com emoji no título (🔻/🔺); no app vira ▼/▲ e o resto some
+    var semEmoji = function (x) { return String(x || '').replace(/\u{1F53B}|\u{1F4C9}/gu, '▼').replace(/\u{1F53A}|\u{1F4C8}/gu, '▲').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/\s+/g, ' ').trim(); };
+    textos = textos.map(function (t) { var c = {}; for (var k in t) c[k] = t[k]; c.titulo = semEmoji(t.titulo); return c; });
+    d.diego.textos = textos;
     textos.forEach(function (t) {
       d.linhaDoTempo.push({ id: 'dg-' + t.id, em: t.publicadoEm || t.criadoEm, pais: 'BR', titulo: t.titulo, fonte: 'Mesa de Câmbio', tipo: 'diego', texto: t.texto, resumo: t.resumo || null });
     });

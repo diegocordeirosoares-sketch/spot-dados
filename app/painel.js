@@ -533,13 +533,24 @@
       if (e.tipo === 'diego' || !(TIPOS_FATO[e.tipo] || e.decisivo) || !hoje(e.em)) return;
       // o mesmo evento pode vir na agenda e na linha do tempo: fica o da agenda
       if (fatos.some(function (f) { return f.agenda && Math.abs(new Date(f.em) - new Date(e.em)) < 20 * 60000 && parecidos(f.titulo, e.titulo); })) return;
-      fatos.push({ id: e.id, em: e.em, titulo: e.titulo, frase: null, fonte: e.fonte || null });
+      fatos.push({ id: e.id, em: e.em, titulo: semEmoji(e.titulo), frase: null, fonte: e.fonte || null });
     });
-    var dg = d.diego && d.diego.textos || [];
+    var dg = (d.diego && d.diego.textos || []).slice().sort(function (a, b) { return new Date(a.publicadoEm || a.criadoEm) - new Date(b.publicadoEm || b.criadoEm); });
     dg.forEach(function (t) {
-      if (!/^(dado|leilao)$/.test(t.tipo)) return;
+      if (!/^(dado|leilao|alerta|alerta-motivo)$/.test(t.tipo)) return;
       var em = t.publicadoEm || t.criadoEm; if (!hoje(em)) return;
       var frase = t.resumo || resumoDoTexto(t.texto);
+      // 07/12: alerta da escada do dólar é um fato próprio (o $pot fala na hora); o motivo, que vem depois, vira a frase dele
+      if (t.tipo === 'alerta') {
+        // a rotina já pôs o mesmo alerta na linha do tempo: junta nele (o $pot não fala duas vezes)
+        var ja = fatos.filter(function (f) { return !f.agenda && mesmoTitulo(f.titulo, t.titulo) && Math.abs(new Date(f.em) - new Date(em)) <= 30 * 60000; })[0];
+        if (ja) { ja.frase = frase; ja.fonte = 'Mesa de Câmbio'; ja.textoId = 'dg-' + t.id; ja.alerta = true; return; }
+        fatos.push({ id: 'dg-' + t.id, em: em, titulo: t.titulo, frase: frase, fonte: 'Mesa de Câmbio', textoId: 'dg-' + t.id, alerta: true }); return; }
+      if (t.tipo === 'alerta-motivo') {
+        var al = fatos.filter(function (f) { var dt = (new Date(em) - new Date(f.em)) / 60000; return f.alerta && dt >= 0 && dt <= 120; }).pop();
+        if (al) { al.motivo = frase; al.motivoId = 'dg-' + t.id; al.frase = String(al.frase || '').replace(/\.\s*$/, '') + '. ' + frase; return; }
+        fatos.push({ id: 'dg-' + t.id, em: em, titulo: t.titulo, frase: frase, fonte: 'Mesa de Câmbio', textoId: 'dg-' + t.id }); return;
+      }
       // texto do Diego logo depois de um fato da agenda: vira a frase daquele fato
       var par = fatos.filter(function (f) { var dt = (new Date(em) - new Date(f.em)) / 60000; return dt >= -40 && dt <= 90; })[0];
       if (par) { par.frase = frase; par.fonte = 'Mesa de Câmbio'; par.textoId = 'dg-' + t.id; return; }
@@ -547,6 +558,11 @@
     });
     return fatos.sort(function (a, b) { return new Date(a.em) - new Date(b.em); });
   }
+  // 07/12: a rotina manda o alerta da escada com emoji (🔻/🔺); no app vira ▼/▲ e emoji nenhum aparece
+  function semEmoji(x) { return String(x || '').replace(/\u{1F53B}|\u{1F4C9}/gu, '▼').replace(/\u{1F53A}|\u{1F4C8}/gu, '▲').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/\s+/g, ' ').trim(); }
+  function mesmoTitulo(a, b) { var n = function (t) { return semEmoji(t).toLowerCase().replace(/[^a-z0-9%,]/g, ''); }; return n(a) && n(a) === n(b); }
+  // o alerta também chega pela linha do tempo da rotina: fica um só
+  function alertaRepetido(e, d) { return e.tipo !== 'diego' && (d.linhaDoTempo || []).some(function (x) { return x.tipo === 'diego' && mesmoTitulo(x.titulo, e.titulo) && Math.abs(new Date(x.em) - new Date(e.em)) <= 30 * 60000; }); }
   // dois títulos falam do mesmo assunto? (alguma palavra de 5 letras ou mais em comum)
   function parecidos(a, b) {
     var pal = function (t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').match(/[a-z]{5,}/g) || []; };
@@ -783,7 +799,7 @@
   // ---------- O que mexeu ----------
   function renderMexeu(d) {
     var ref = agoraRef(d).getTime();
-    var evs = (d.linhaDoTempo || []).filter(function (e) { return e.tipo === 'diego' || new Date(e.em).getTime() <= ref; })
+    var evs = (d.linhaDoTempo || []).filter(function (e) { return (e.tipo === 'diego' || new Date(e.em).getTime() <= ref) && !alertaRepetido(e, d); })
       .sort(function (a, b) { return new Date(b.em) - new Date(a.em); });
     if (!estado.selEvento && evs.length) estado.selEvento = evs[0].id;
     var cab = cabecalho(d);
@@ -791,7 +807,7 @@
     var html = blocoAviso(d) + '<h1 class="sec">O que mexeu</h1><p class="sub">' + esc(titulo) + '</p>' +
       '<div class="sec-h"><h2>Linha do tempo</h2><span>' + evs.length + (evs.length === 1 ? ' registro' : ' registros') + '</span></div><ul class="lista">';
     evs.forEach(function (e) {
-      var on = e.id === estado.selEvento, pt = fatoDe(e.id) || (estado.dados && fatosDoDia(d).filter(function (f) { return f.textoId === e.id; })[0]);
+      var on = e.id === estado.selEvento, pt = fatoDe(e.id) || (estado.dados && fatosDoDia(d).filter(function (f) { return f.textoId === e.id || f.motivoId === e.id; })[0]);
       var m = [];
       m.push(e.tipo === 'diego' ? '<span class="dg-tag">Do Diego</span>' + (estado.novos[e.id] ? '<span class="dg-novo">Novo</span>' : '') : '<span>' + esc(e.fonte) + '</span>');
       if (e.cotacao != null) m.push('<span class="dot"></span><span class="p">R$ ' + cv(e.cotacao) + '</span>');
@@ -800,7 +816,7 @@
       if (pt) acoes += '<span class="mini" data-grafico="' + pt.id + '" role="button" tabindex="0">' + I.grafico + 'Ver no gráfico</span>';
       if (urlSegura(e.url)) acoes += '<a class="mini" href="' + esc(e.url) + '" target="_blank" rel="noopener">' + I.externo + 'Abrir a fonte</a>';
       html += '<li><div class="ev-mexeu' + (on ? ' sel' : '') + (e.decisivo ? ' decisivo' : '') + '" role="button" tabindex="0" aria-pressed="' + on + '" data-ev="' + e.id + '">' +
-        '<span class="h">' + horaDe(e.em) + '</span><div><b>' + esc(e.titulo) + '</b><div class="m">' + m.join('') + '</div>' +
+        '<span class="h">' + horaDe(e.em) + '</span><div><b>' + esc(semEmoji(e.titulo)) + '</b><div class="m">' + m.join('') + '</div>' +
         (e.tipo === 'diego' && e.texto ? (on ? glossar(textoRico(e.texto)) : '<div class="zap curto">' + esc(e.resumo || textoPlano(e.texto)) + '</div>') : '') +
         (acoes ? '<div class="acoes">' + acoes + '</div>' : '') + (EM_WEB ? eEuHTML(e, 'ev-' + e.id) : '') + '</div></div></li>';
     });

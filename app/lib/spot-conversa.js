@@ -116,7 +116,7 @@
   // Interrupção: fato novo que chegou com o leitor no app (ou desde a última visita)
   function falaNova(f, c) {
     if (f.diego) return { id: 'novo:' + f.id, rot: 'saiu agora', novo: true, html: 'O Diego acabou de escrever: <b>' + esc(f.titulo) + '</b>.', acao: { t: 'Ler o texto', ir: 'mexeu' } };
-    return { id: 'novo:' + f.id, rot: c.foraDoApp ? 'enquanto você estava fora' : 'saiu agora', novo: true,
+    return { id: 'novo:' + f.id + (f.frase ? ':com-frase' : ''), rot: c.foraDoApp ? 'enquanto você estava fora' : 'saiu agora', novo: true,
       html: (c.foraDoApp ? 'Saiu ' : 'Saiu agora ') + '<b>' + esc(f.titulo) + '</b>' + (f.frase ? '. ' + esc(frases(f.frase)) : ', às ' + hr(c.F, f.em) + '.') + andou(f, c),
       acao: { t: 'Ver no gráfico', ir: 'grafico:' + f.id } };
   }
@@ -213,7 +213,7 @@
         fila = op.roteiro(guard.disse);
         // fatos que saíram desde a última visita de hoje: o $pot conta primeiro
         var novos = guard.fatos ? fatos.filter(function (f) { return (guard.fatos.indexOf(f.id) < 0 || (f.frase && (guard.semFrase || []).indexOf(f.id) >= 0)) && conta(f); }) : [];
-        guard.fatos = idsFatos(fatos); guard.semFrase = fatos.filter(function (f) { return !conta(f); }).map(function (f) { return f.id; }); gravar();
+        guard.fatos = idsFatos(fatos); guard.semFrase = fatos.filter(function (f) { return !f.frase; }).map(function (f) { return f.id; }); gravar();
         if (novos.length) { var n = falaNova(novos[novos.length - 1], { F: op.F, movimento: op.movimento, alvo: op.alvo, foraDoApp: true }); n.novo = false; fila.splice(1, 0, n); }
         proxima();
       },
@@ -222,7 +222,7 @@
         var conhecidos = guard.fatos || [], novos = fatos.filter(function (f) { return conhecidos.indexOf(f.id) < 0 && conta(f); });
         // fato que já existia mas ganhou resultado agora também conta
         fatos.forEach(function (f) { if (f.frase && guard.semFrase && guard.semFrase.indexOf(f.id) >= 0 && novos.indexOf(f) < 0) novos.push(f); });
-        guard.fatos = idsFatos(fatos); guard.semFrase = fatos.filter(function (f) { return !conta(f); }).map(function (f) { return f.id; }); gravar();
+        guard.fatos = idsFatos(fatos); guard.semFrase = fatos.filter(function (f) { return !f.frase; }).map(function (f) { return f.id; }); gravar();
         if (!novos.length) return false;
         clearTimeout(timer); timer = null; fila = [];
         var f = falaNova(novos[novos.length - 1], { F: op.F, movimento: op.movimento, alvo: op.alvo });
