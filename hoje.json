@@ -69,7 +69,12 @@
       "tipo": "dados-br",
       "titulo": "Boletim Focus",
       "descricao": "Último Focus antes do Copom de quarta. Mostra as projeções do mercado para dólar, inflação e Selic.",
-      "fonte": "Banco Central"
+      "fonte": "Banco Central",
+      "resultado": {
+        "frase": "Focus manteve a projeção do dólar para o fim de 2026 em R$ 5,60 e a Selic em 13,75%. A inflação de 2026 subiu de 5,17% para 5,18%.",
+        "em": "2026-12-07T08:29:00-03:00",
+        "fonte": "Banco Central / InfoMoney"
+      }
     },
     {
       "id": "a2",
@@ -257,5 +262,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-07T08:36:29-03:00"
+  "atualizadoEm": "2026-12-07T08:36:32-03:00"
 }
