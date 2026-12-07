@@ -2092,6 +2092,7 @@
     var nF = d ? fatosDoDia(d).length : 0;
     var fp = abrirFolha('<div class="pn-cab pn-com-spot"><div><small>Mesa de Câmbio</small><h3>$pot</h3></div><span class="pn-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('pn-') : '') + '</span></div>' +
       '<div class="pn-lista">' +
+      (window.SpotPerfil ? linhaPainel('perfil', SpotPerfil.apelido() ? '@' + SpotPerfil.apelido() : 'Perfil', '', SpotPerfil.logado() ? 'guardado' : SpotPerfil.apelido() ? 'neste celular' : 'criar') : '') +
       linhaPainel('lado', 'Meu lado', '', lado || 'contar') +
       linhaPainel('avisos', 'Avisos de preço', '', al.length ? al.length + (al.length === 1 ? ' ligado' : ' ligados') : 'nenhum') +
       linhaPainel('vencs', 'Meus vencimentos', '', vs.length ? 'próximo ' + dataBR(vs[0].data) : 'nenhum') +
@@ -2107,6 +2108,7 @@
     conta('toque/painel/' + id);
     var voltar = '<button class="folha-leve" type="button" data-pn="painel">Voltar</button>';
     if (id === 'painel') return folhaPainel();
+    if (id === 'perfil') return folhaPerfil();
     if (id === 'lado') { fecharFolha(); setTimeout(function () { telaInicial(true); }, 260); return; }
     if (id === 'avisos') return folhaAlerta();
     if (id === 'vencs') return folhaMeuDolar('venc');
@@ -2118,10 +2120,129 @@
       var b = f.querySelector('[data-pn-ir]'); if (b) b.onclick = function () { fecharFolha(); irPara('mexeu'); };
     }
   }
+  // ---------- Perfil (07/12, pedido do Diego): apelido no celular; e-mail opcional com código de 6 dígitos, sem senha ----------
+  var LINKS_TERMOS = '<a href="../termos/" target="_blank" rel="noopener">Termos de uso</a> e a <a href="../privacidade/" target="_blank" rel="noopener">Política de privacidade</a>';
+  function campoApelido(v) {
+    return '<label class="campo-valor pf-campo"><span>@</span><input id="pf-apelido" maxlength="24" autocomplete="nickname" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="seunome" value="' + esc(v || '') + '" aria-label="Como quer ser chamado"></label>';
+  }
+  function erroConta(j) {
+    var e = j && j.erro;
+    if (e === 'email-desligado') return 'O envio por e-mail ainda está sendo ligado. Por enquanto, seu perfil fica guardado neste celular.';
+    if (e === 'espere') return 'Mandei um código agora há pouco. Espere ' + (j.segundos || 60) + ' segundos para pedir outro.';
+    if (e === 'limite' || e === 'limite-dia') return 'Muitos pedidos de código. Tente de novo mais tarde.';
+    if (e === 'email') return 'Confira o e-mail digitado.';
+    if (e === 'aceite') return 'Para guardar com e-mail, marque que leu os Termos e a Política de privacidade.';
+    if (e === 'codigo') return 'Código errado.' + (j.restam ? ' Restam ' + j.restam + (j.restam === 1 ? ' tentativa.' : ' tentativas.') : '');
+    if (e === 'expirou') return 'Esse código não vale mais. Peça um novo.';
+    if (e === 'envio') return 'Não consegui mandar o e-mail agora. Tente de novo em instantes.';
+    return 'Sem conexão com o servidor. Tente de novo em instantes.';
+  }
+  function foneBR(t) {
+    var d = String(t || '').replace(/\D/g, ''); if (d.length > 11 && d.indexOf('55') === 0) d = d.slice(2);
+    return d.length === 11 ? '(' + d.slice(0, 2) + ') ' + d.slice(2, 7) + '-' + d.slice(7) : d.length === 10 ? '(' + d.slice(0, 2) + ') ' + d.slice(2, 6) + '-' + d.slice(6) : (t || '');
+  }
+  function folhaPerfil(passo, email) {
+    var SC = window.SpotPerfil; if (!SC) return;
+    conta('toque/perfil' + (passo ? '/' + passo : ''));
+    var voltarPerfil = '<button class="folha-leve" type="button" data-pf="perfil">Voltar</button>';
+    var f, msg, bt;
+    if (passo === 'email') {
+      f = abrirFolha('<div class="pn-cab"><small>Perfil</small><h3>Guardar com e-mail</h3></div>' +
+        '<p class="pn-txt">Sem senha. Mando um código de 6 dígitos só para confirmar o seu e-mail. Depois, você fica conectado neste celular.</p>' +
+        '<label class="campo-valor pf-campo"><input id="pf-email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" placeholder="seu@email.com" value="' + esc(email || '') + '" aria-label="E-mail"></label>' +
+        '<label class="pf-aceite"><input type="checkbox" id="pf-aceite"><span>Li e aceito os ' + LINKS_TERMOS + '.</span></label>' +
+        '<p class="alerta-msg" id="pf-msg" role="status" aria-live="polite"></p>' +
+        '<button class="folha-ok" type="button" id="pf-ok">Enviar código</button>' + voltarPerfil);
+      msg = f.querySelector('#pf-msg'); bt = f.querySelector('#pf-ok');
+      f.querySelector('#pf-aceite').onchange = f.querySelector('#pf-email').oninput = function () { msg.textContent = ''; };
+      bt.onclick = function () {
+        var e = f.querySelector('#pf-email').value.trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(e)) { msg.textContent = erroConta({ erro: 'email' }); return; }
+        if (!f.querySelector('#pf-aceite').checked) { msg.textContent = erroConta({ erro: 'aceite' }); return; }
+        bt.disabled = true; bt.textContent = 'Enviando…';
+        SC.pedirCodigo(e).then(function (j) { if (j.ok) folhaPerfil('codigo', e); else { msg.textContent = erroConta(j); bt.disabled = false; bt.textContent = 'Enviar código'; } })
+          .catch(function () { msg.textContent = erroConta(null); bt.disabled = false; bt.textContent = 'Enviar código'; });
+      };
+      return;
+    }
+    if (passo === 'codigo') {
+      f = abrirFolha('<div class="pn-cab"><small>Perfil</small><h3>Digite o código</h3></div>' +
+        '<p class="pn-txt">Mandei para <b>' + esc(email) + '</b>. Ele vale por 10 minutos. Se não chegar, veja o lixo eletrônico.</p>' +
+        '<label class="campo-valor pf-campo pf-cod"><input id="pf-cod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" aria-label="Código de 6 dígitos"></label>' +
+        '<p class="alerta-msg" id="pf-msg" role="status" aria-live="polite"></p>' +
+        '<button class="folha-ok" type="button" id="pf-ok">Entrar</button>' +
+        '<button class="folha-leve" type="button" id="pf-outro">Mandar outro código</button>' + voltarPerfil);
+      msg = f.querySelector('#pf-msg'); bt = f.querySelector('#pf-ok');
+      var cod = f.querySelector('#pf-cod');
+      cod.oninput = function () { cod.value = cod.value.replace(/\D/g, '').slice(0, 6); msg.textContent = ''; if (cod.value.length === 6) bt.click(); };
+      bt.onclick = function () {
+        if (cod.value.length !== 6 || bt.disabled) { if (cod.value.length !== 6) msg.textContent = 'O código tem 6 números.'; return; }
+        bt.disabled = true; bt.textContent = 'Entrando…';
+        SC.entrar(email, cod.value).then(function (j) {
+          if (!j.ok) { msg.textContent = erroConta(j); bt.disabled = false; bt.textContent = 'Entrar'; cod.select(); return; }
+          if (j.restaurou) { ultimaChave = null; render(estado.dados); sincronizarAvisos(); }
+          folhaPerfil(null, null, j.restaurou ? 'Pronto. Trouxe o que estava guardado na sua conta.' : 'Pronto. Seu perfil está guardado.');
+        }).catch(function () { msg.textContent = erroConta(null); bt.disabled = false; bt.textContent = 'Entrar'; });
+      };
+      f.querySelector('#pf-outro').onclick = function () { SC.pedirCodigo(email).then(function (j) { msg.textContent = j.ok ? 'Mandei outro código.' : erroConta(j); }).catch(function () { msg.textContent = erroConta(null); }); };
+      return;
+    }
+    if (passo === 'apagar') {
+      f = abrirFolha('<div class="pn-cab"><small>Perfil</small><h3>Apagar sua conta?</h3></div>' +
+        '<p class="pn-txt">Apago o seu e-mail, o apelido, o telefone e tudo o que estava guardado na conta. Neste celular, suas escolhas continuam até você apagar os dados do app.</p>' +
+        '<p class="alerta-msg" id="pf-msg" role="status" aria-live="polite"></p>' +
+        '<button class="folha-ok pf-perigo" type="button" id="pf-ok">Apagar minha conta</button>' + voltarPerfil, true);
+      msg = f.querySelector('#pf-msg'); bt = f.querySelector('#pf-ok');
+      bt.onclick = function () { bt.disabled = true; SC.apagar().then(function (j) { if (j.ok) folhaPerfil(null, null, 'Conta apagada.'); else { msg.textContent = erroConta(j); bt.disabled = false; } }).catch(function () { msg.textContent = erroConta(null); bt.disabled = false; }); };
+      return;
+    }
+    var aviso = arguments[2] || '', log = SC.logado();
+    f = abrirFolha('<div class="pn-cab"><small>$pot</small><h3>Perfil</h3></div>' +
+      '<p class="folha-eti">Como quer ser chamado</p>' + campoApelido(SC.apelido()) +
+      (log ? '<div class="pf-lin"><span>E-mail</span><b>' + esc(SC.email()) + '</b></div>' +
+        '<p class="folha-eti">Telefone, se quiser contato da Mesa</p><label class="campo-valor pf-campo pf-tel"><input id="pf-tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="(27) 99999-0000" value="' + esc(foneBR(SC.telefone())) + '" aria-label="Telefone"></label>' +
+        '<label class="pf-aceite"><input type="checkbox" id="pf-contato"' + (SC.aceitaContato() ? ' checked' : '') + '><span>Aceito que o Diego me procure, pelo <span class="pf-nb">(27) 9 8114&#8209;5854</span>, para saber da minha experiência no app. Dá para desmarcar quando quiser.</span></label>' : '') +
+      '<p class="pf-ok-msg" role="status">' + esc(aviso) + '</p><p class="alerta-msg" id="pf-msg" role="status" aria-live="polite"></p>' +
+      '<button class="folha-ok" type="button" id="pf-ok">Pronto</button>' +
+      '<div class="pn-lista pf-mais">' + (log ? '<button type="button" class="pn-lin" data-pf="sair"><span class="pn-t">Sair deste celular</span>' + SETA_PN + '</button><button type="button" class="pn-lin" data-pf="apagar"><span class="pn-t">Apagar minha conta</span>' + SETA_PN + '</button>'
+        : '<button type="button" class="pn-lin" data-pf="email"><span class="pn-t">Guardar com e-mail</span><span class="pn-d">opcional</span>' + SETA_PN + '</button>') + '</div>' +
+      '<p class="folha-nota">' + (log ? 'Guardado na sua conta: lado, avisos, vencimentos e a última conta. Volta em outro celular com o mesmo e-mail.' : 'Por enquanto, tudo fica só neste celular.') + '<br><a href="../termos/" target="_blank" rel="noopener">Termos de uso</a> · <a href="../privacidade/" target="_blank" rel="noopener">Privacidade</a></p>' +
+      '<button class="folha-leve" type="button" data-pn="painel">Voltar</button>', true);
+    msg = f.querySelector('#pf-msg'); bt = f.querySelector('#pf-ok');
+    bt.onclick = function () {
+      SC.definirApelido(f.querySelector('#pf-apelido').value);
+      var tel = f.querySelector('#pf-tel');
+      if (tel && log) { var t = tel.value.replace(/[^\d+]/g, ''); if (t && (t.length < 10 || t.length > 16)) { msg.textContent = 'Confira o telefone, com DDD.'; return; } var ct = f.querySelector('#pf-contato'); if (ct && ct.checked && !t) { msg.textContent = 'Para o Diego te procurar, informe o telefone com DDD.'; return; } SC.salvar({ telefone: t, contato: !!(ct && ct.checked) }); }
+      folhaPainel();
+    };
+  }
+  // clique nos botões do perfil (Voltar, Guardar com e-mail, Sair, Apagar)
+  document.addEventListener('click', function (e) {
+    var b = EM_WEB && e.target.closest('[data-pf]'); if (!b) return;
+    var a = b.getAttribute('data-pf'), SC = window.SpotPerfil;
+    var em = $('#pf-email'), apx = $('#pf-apelido'); if (apx && SC) SC.definirApelido(apx.value);
+    if (a === 'sair' && SC) { SC.sair(); return folhaPerfil(null, null, 'Você saiu deste celular. Suas escolhas continuam aqui.'); }
+    folhaPerfil(a === 'perfil' ? null : a, em ? em.value : null);
+  });
+  // o $pot pergunta o apelido uma vez só, sem travar: "Agora não" fecha e ele não pergunta de novo
+  function perguntarApelido() {
+    var SC = window.SpotPerfil; if (!SC || SC.apelido()) return;
+    try { if (localStorage.getItem('spot-apelido-perguntou')) return; } catch (e) { return; }
+    if (document.querySelector('.tour, .sr-ini, .sr-menu, #folha:not([hidden])') || (spot && spot.aberto && spot.aberto())) return setTimeout(perguntarApelido, 15000);
+    try { localStorage.setItem('spot-apelido-perguntou', '1'); } catch (e) {}
+    conta('perfil/pergunta');
+    var f = abrirFolha('<div class="pn-cab pn-com-spot"><div><small>$pot</small><h3>Como você quer ser chamado?</h3></div><span class="pn-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('pa-') : '') + '</span></div>' +
+      campoApelido('') + '<p class="alerta-msg" id="pf-msg" role="status" aria-live="polite"></p>' +
+      '<button class="folha-ok" type="button" id="pf-ok">Pronto</button><button class="folha-leve" type="button" data-fechar>Agora não</button>' +
+      '<p class="folha-nota">Fica só neste celular. Dá para mudar quando quiser, tocando na marca da Mesa.</p>', true);
+    var inp = f.querySelector('#pf-apelido');
+    f.querySelector('#pf-ok').onclick = function () { var v = SC.definirApelido(inp.value); if (!v) { f.querySelector('#pf-msg').textContent = 'Escreva um nome ou toque em Agora não.'; return; } fecharFolha(); conta('perfil/apelido'); };
+  }
   // 07/12 (Diego): "Falar com a Mesa" abre o WhatsApp com a mensagem pronta, dizendo que veio do app
   function msgContato() {
     var p = perfil(), lado = nomeDoLado();
-    return 'Olá, Diego. Vim pelo app do $pot e quero falar com a Mesa.' + (lado ? ' Meu lado: ' + lado + (p && p.valor ? ', cerca de ' + usdCurto(p.valor) + ' por vez' : '') + '.' : '');
+    var ap = window.SpotPerfil && SpotPerfil.apelido();
+    return 'Olá, Diego. ' + (ap ? 'Sou @' + ap + '. ' : '') + 'Vim pelo app do $pot e quero falar com a Mesa.' + (lado ? ' Meu lado: ' + lado + (p && p.valor ? ', cerca de ' + usdCurto(p.valor) + ' por vez' : '') + '.' : '');
   }
   function folhaContato() {
     conta('toque/falar-com-a-mesa');
@@ -2542,6 +2663,13 @@
       if (!viuInicio) { var esperaDados = 0; (function quandoTiverDados() { if (!estado.dados && esperaDados++ < 15) return setTimeout(quandoTiverDados, 100); telaInicial(false); })(); } }
     else if (EM_WEB && !perfil()) { var jaPerguntou = null; try { jaPerguntou = localStorage.getItem('spot-perfil-perguntou'); } catch (e) {}
       if (!jaPerguntou) setTimeout(function () { if (perfil() || spot.aberto() || $('#folha:not([hidden])')) return; try { localStorage.setItem('spot-perfil-perguntou', '1'); } catch (e) {} spot.abrir(12); }, 3500); }
+    if (EM_WEB && window.SpotPerfil) {
+      setTimeout(perguntarApelido, 12000);
+      var aoMudarConta = function () { ultimaChave = null; render(estado.dados); sincronizarAvisos(); };
+      setTimeout(function () { SpotPerfil.sincronizar(aoMudarConta); }, 2500);
+      setInterval(function () { SpotPerfil.sincronizar(null, { soEnviar: true }); }, 60000);
+      document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') SpotPerfil.sincronizar(null, { soEnviar: true, keepalive: true }); else SpotPerfil.sincronizar(aoMudarConta); });
+    }
     var naTela = true, cfgTela = { acompanhar: 'todos', acompanharAntes: 'todos' };
     function botao(ch) { return spot.el.querySelector('.sw-acoes [data-chave="' + ch + '"]') || document.createElement('button'); }
     // Sempre as mesmas três opções, no mesmo lugar. A escolha atual fica clara (branca) e a outra escura.

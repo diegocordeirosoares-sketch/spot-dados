@@ -11,6 +11,8 @@ keep_vars = true
 VAPID_PUBLIC_KEY = "BNPMBGPmC41VcA3zKMT8SdPzYT5_BR7VhDQiUsASNC-y7FIne-84oQvsKl9GE2-b-NPLiThAKFRe65w1iShFIFo"
 VAPID_SUBJECT = "mailto:diego@mesadecambio.com.br"
 APP_URL = "https://app.mesadecambio.com.br/app/"
+# 07/12: remetente do código de entrada (perfil). A chave RESEND_API_KEY é segredo e fica só na Cloudflare.
+EMAIL_DE = "Mesa de Câmbio <codigo@envio.mesadecambio.com.br>"
 
 [[kv_namespaces]]
 binding = "INSCRICOES"

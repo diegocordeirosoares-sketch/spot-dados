@@ -21,7 +21,7 @@ let falhas = 0;
     await ctx.route('**/economia.awesomeapi.com.br/**', r => r.abort());
     await ctx.route('https://spot-avisos.mesadecambio.workers.dev/**', r => r.fulfill({ contentType: 'application/json', body: '{"dia":"","pontos":[]}' }));
     const p = await ctx.newPage(); const erros = []; p.on('pageerror', e => erros.push(e.message));
-    await p.addInitScript(() => { localStorage.setItem('spot-inicio-visto', '1'); localStorage.setItem('spot-perfil-perguntou', '1'); localStorage.setItem('spot-instalar-fechado', '9999999999999'); localStorage.setItem('spot-usou', '{"tour":1}'); });
+    await p.addInitScript(() => { localStorage.setItem('spot-inicio-visto', '1'); localStorage.setItem('spot-apelido-perguntou', '1'); localStorage.setItem('spot-perfil-perguntou', '1'); localStorage.setItem('spot-instalar-fechado', '9999999999999'); localStorage.setItem('spot-usou', '{"tour":1}'); });
     await p.goto(BASE); await p.waitForTimeout(3000);
     for (const f of FALAS) {
       const r = await p.evaluate(async (f) => {

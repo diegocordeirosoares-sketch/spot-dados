@@ -1,0 +1,163 @@
+// Perfil do $pot (07/12/2026, pedido do Diego): entrar com e-mail e código de 6 dígitos, sem senha.
+// - /conta/codigo  {email, aceite}  manda o código por e-mail (Resend) e guarda só o resumo (hash) por 10 min
+// - /conta/entrar  {email, codigo}  confere (até 5 tentativas) e devolve uma chave do aparelho (token)
+// - /conta/ler     {token}          devolve o perfil guardado
+// - /conta/salvar  {token, apelido, telefone, dados}  grava (dados = preferências do app, até 12 KB)
+// - /conta/sair    {token}          esquece este aparelho
+// - /conta/apagar  {token}          apaga a conta inteira e todos os aparelhos ligados a ela
+// Sem senha, não existe "esqueci a senha". O código só é pedido no primeiro cadastro, num celular novo ou depois
+// de "Sair": o acesso fica salvo no celular e se renova sozinho a cada uso.
+// Guardado no KV INSCRICOES: conta:<sha do e-mail>, tok:<sha do token>, cod:<sha do e-mail>, lim:*.
+
+export const VERSAO_TERMOS = '2026-12-07';
+const DIA_MS = 86400e3;
+const VIDA_TOKEN = 180 * 86400; // segundos
+const MAX_ENVIOS_DIA = 90; // o plano grátis do Resend manda 100 por dia
+const te = new TextEncoder();
+
+async function sha(txt) {
+  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', te.encode(txt)));
+  return Array.from(h).map((x) => x.toString(16).padStart(2, '0')).join('');
+}
+function aleatorio(n) {
+  const b = crypto.getRandomValues(new Uint8Array(n));
+  return Array.from(b).map((x) => x.toString(16).padStart(2, '0')).join('');
+}
+export function limparEmail(e) {
+  e = String(e || '').trim().toLowerCase();
+  return e.length <= 120 && /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(e) ? e : null;
+}
+export function limparApelido(a) {
+  a = String(a || '').trim().replace(/^@+/, '').replace(/\s+/g, ' ');
+  if (!a) return '';
+  return a.slice(0, 24).replace(/[<>"'`\\]/g, '');
+}
+function limparTelefone(t) {
+  t = String(t || '').replace(/[^\d+]/g, '');
+  return t.length >= 10 && t.length <= 16 ? t : '';
+}
+function codigo6() {
+  const n = crypto.getRandomValues(new Uint32Array(1))[0] % 1000000;
+  return String(n).padStart(6, '0');
+}
+function publico(c) {
+  return { email: c.email, apelido: c.apelido || '', telefone: c.telefone || '', contato: !!(c.contato && c.contato.sim), dados: c.dados || null, atualizadoEm: c.atualizadoEm || null, criadaEm: c.criadaEm, aceite: c.aceite || null };
+}
+async function contaDoToken(env, token) {
+  if (typeof token !== 'string' || token.length !== 64) return null;
+  const ts = await sha(token), t = await env.INSCRICOES.get('tok:' + ts, 'json');
+  if (!t || !t.c) return null;
+  const c = await env.INSCRICOES.get('conta:' + t.c, 'json');
+  if (!c) return null;
+  // acesso fica salvo: cada uso renova o prazo (no máximo 1 gravação a cada 7 dias); só vence se o
+  // celular ficar 180 dias sem abrir o app
+  if (!t.r || Date.now() - t.r > 7 * DIA_MS) await env.INSCRICOES.put('tok:' + ts, JSON.stringify({ c: t.c, r: Date.now() }), { expirationTtl: VIDA_TOKEN });
+  return { chave: t.c, conta: c, tokSha: ts };
+}
+// contador simples com prazo (KV é eventual: serve de freio, não de cofre)
+async function contar(env, chave, ttl) {
+  const n = +(await env.INSCRICOES.get(chave)) || 0;
+  await env.INSCRICOES.put(chave, String(n + 1), { expirationTtl: ttl });
+  return n + 1;
+}
+
+export async function enviarEmail(env, para, cod, fetcher) {
+  const texto = 'Seu código para entrar no $pot, da Mesa de Câmbio: ' + cod + '\n\nEle vale por 10 minutos. Se não foi você que pediu, é só ignorar este e-mail.\n\nMesa de Câmbio';
+  const html = '<div style="font-family:Arial,sans-serif;color:#111;max-width:420px">' +
+    '<p style="margin:0 0 6px;font-size:13px;color:#555">Mesa de Câmbio · $pot</p>' +
+    '<p style="margin:0 0 18px;font-size:16px">Seu código para entrar no app:</p>' +
+    '<p style="margin:0 0 18px;font:600 34px/1 monospace;letter-spacing:8px">' + cod + '</p>' +
+    '<p style="margin:0 0 6px;font-size:14px;color:#555">Ele vale por 10 minutos. Se não foi você que pediu, é só ignorar este e-mail.</p></div>';
+  const r = await fetcher('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from: env.EMAIL_DE || 'Mesa de Câmbio <codigo@envio.mesadecambio.com.br>', to: [para], subject: 'Seu código do $pot: ' + cod, text: texto, html }),
+  });
+  return r.status;
+}
+
+// devolve [obj, status] ou null se a rota não é de conta
+export async function tratarConta(path, b, env, ip, fetcher) {
+  if (!path.startsWith('/conta/')) return null;
+  const KV = env.INSCRICOES;
+
+  if (path === '/conta/codigo') {
+    if (!env.RESEND_API_KEY) return [{ erro: 'email-desligado' }, 503];
+    const email = limparEmail(b.email); if (!email) return [{ erro: 'email' }, 400];
+    if (b.aceite !== VERSAO_TERMOS) return [{ erro: 'aceite' }, 400];
+    const ce = await sha('e:' + email), ci = await sha('ip:' + (ip || '?'));
+    const ant = await KV.get('cod:' + ce, 'json');
+    if (ant && Date.now() - ant.em < 60e3) return [{ erro: 'espere', segundos: Math.ceil((60e3 - (Date.now() - ant.em)) / 1000) }, 429];
+    const dia = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
+    if ((+(await KV.get('lim:dia:' + dia)) || 0) >= MAX_ENVIOS_DIA) return [{ erro: 'limite-dia' }, 429];
+    if ((+(await KV.get('lim:ip:' + ci)) || 0) >= 8) return [{ erro: 'limite' }, 429];
+    if ((+(await KV.get('lim:em:' + ce)) || 0) >= 5) return [{ erro: 'limite' }, 429];
+    const cod = codigo6();
+    let st; try { st = await enviarEmail(env, email, cod, fetcher); } catch (e) { st = 0; }
+    if (st < 200 || st >= 300) return [{ erro: 'envio', status: st }, 502];
+    await KV.put('cod:' + ce, JSON.stringify({ h: await sha(email + ':' + cod), em: Date.now(), t: 0, aceite: b.aceite }), { expirationTtl: 600 });
+    await contar(env, 'lim:dia:' + dia, 2 * 86400);
+    await contar(env, 'lim:ip:' + ci, 3600);
+    await contar(env, 'lim:em:' + ce, 3600);
+    return [{ ok: true }, 200];
+  }
+
+  if (path === '/conta/entrar') {
+    const email = limparEmail(b.email), cod = String(b.codigo || '').replace(/\D/g, '');
+    if (!email || cod.length !== 6) return [{ erro: 'codigo' }, 400];
+    const ce = await sha('e:' + email), reg = await KV.get('cod:' + ce, 'json');
+    if (!reg) return [{ erro: 'expirou' }, 400];
+    if (reg.h !== (await sha(email + ':' + cod))) {
+      reg.t = (reg.t || 0) + 1;
+      if (reg.t >= 5) { await KV.delete('cod:' + ce); return [{ erro: 'expirou' }, 400]; }
+      await KV.put('cod:' + ce, JSON.stringify(reg), { expirationTtl: 600 });
+      return [{ erro: 'codigo', restam: 5 - reg.t }, 400];
+    }
+    await KV.delete('cod:' + ce);
+    let c = await KV.get('conta:' + ce, 'json');
+    const agora = new Date().toISOString();
+    if (!c) c = { email, criadaEm: agora, toks: [] };
+    c.aceite = { versao: reg.aceite || VERSAO_TERMOS, em: agora };
+    const token = aleatorio(32), ts = await sha(token);
+    c.toks = (c.toks || []).concat(ts).slice(-10);
+    await KV.put('conta:' + ce, JSON.stringify(c));
+    await KV.put('tok:' + ts, JSON.stringify({ c: ce, r: Date.now() }), { expirationTtl: VIDA_TOKEN });
+    return [{ ok: true, token, conta: publico(c) }, 200];
+  }
+
+  const s = await contaDoToken(env, b.token);
+  if (!s) return [{ erro: 'sessao' }, 401];
+
+  if (path === '/conta/ler') return [{ ok: true, conta: publico(s.conta) }, 200];
+
+  if (path === '/conta/salvar') {
+    const c = s.conta;
+    if ('apelido' in b) c.apelido = limparApelido(b.apelido);
+    if ('telefone' in b) c.telefone = limparTelefone(b.telefone);
+    // 07/12 (Diego): consentimento opcional para o Diego ligar e saber da experiência no app (só com telefone)
+    if ('contato' in b) c.contato = b.contato && c.telefone ? { sim: true, em: new Date().toISOString() } : { sim: false, em: new Date().toISOString() };
+    if (!c.telefone && c.contato && c.contato.sim) c.contato = { sim: false, em: new Date().toISOString() };
+    if ('dados' in b) {
+      const txt = JSON.stringify(b.dados || null);
+      if (txt.length > 12000) return [{ erro: 'grande' }, 413];
+      c.dados = b.dados || null;
+    }
+    c.atualizadoEm = new Date().toISOString();
+    await KV.put('conta:' + s.chave, JSON.stringify(c));
+    return [{ ok: true, conta: publico(c) }, 200];
+  }
+
+  if (path === '/conta/sair') {
+    await KV.delete('tok:' + s.tokSha);
+    s.conta.toks = (s.conta.toks || []).filter((x) => x !== s.tokSha);
+    await KV.put('conta:' + s.chave, JSON.stringify(s.conta));
+    return [{ ok: true }, 200];
+  }
+
+  if (path === '/conta/apagar') {
+    for (const t of s.conta.toks || []) await KV.delete('tok:' + t);
+    await KV.delete('conta:' + s.chave);
+    return [{ ok: true, apagada: true }, 200];
+  }
+  return [{ erro: 'não encontrado' }, 404];
+}
