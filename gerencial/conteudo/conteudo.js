@@ -13,7 +13,7 @@
     azulE: '#4F86C6', azulC: '#173F67'
   };
   var F = {
-    serif: "400 {s}px 'Source Serif'", serifI: "italic 400 {s}px 'Source Serif'",
+    serif: "400 {s}px 'Source Serif'", serifI: "600 {s}px 'Source Serif'",
     sans: "400 {s}px 'Inter'", sansB: "600 {s}px 'Inter'",
     mono: "500 {s}px 'Inter'", monoB: "600 {s}px 'Inter'"
   };
@@ -23,7 +23,7 @@
   /* ---------- fontes e imagens ---------- */
   var fontes = [
     ['Source Serif', 'fontes/source-serif-4-latin-400-normal.woff2', { weight: '400' }],
-    ['Source Serif', 'fontes/source-serif-4-latin-400-italic.woff2', { weight: '400', style: 'italic' }],
+    ['Source Serif', 'fontes/source-serif-4-latin-600-normal.woff2', { weight: '600' }],
     ['Inter', 'fontes/inter-latin-400-normal.woff2', { weight: '400' }],
     ['Inter', 'fontes/inter-latin-600-normal.woff2', { weight: '600' }],
     ['Inter', 'fontes/inter-latin-500-normal.woff2', { weight: '500' }]
@@ -48,7 +48,7 @@
   }
 
   /* ---------- texto ---------- */
-  // *trecho* vira itálico. Devolve lista de palavras {t, it}.
+  // *trecho* vira negrito (sem itálico, pedido do Diego). Devolve lista de palavras {t, it}.
   function palavras(txt) {
     var out = [], it = false;
     String(txt || '').split(/(\*)/).forEach(function (p) {
