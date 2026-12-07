@@ -470,9 +470,8 @@
     url = urlDoSite(url);
     return '<div class="player' + (extra ? ' ' + extra : '') + '">' + ILU_MIC +
       '<button class="play" type="button" aria-label="Tocar o áudio"' + (url ? '' : ' disabled') + '>' + PLAY + '</button>' +
-      '<div class="who"><b>' + esc(titulo) + '</b><small>' + I.fone + '<span data-tempo>' + (url ? (dur ? 'Áudio da Mesa · ' + mmss(dur) : 'Carregando…') : 'Ainda não gravado nesta edição') + '</span></small>' +
+      '<div class="who"><b>' + esc(titulo) + '</b><small>' + I.fone + '<span data-tempo>' + (url ? (dur ? 'Áudio da Mesa · ' + mmss(dur) : 'Carregando…') : 'Ainda não gravado nesta edição') + '</span>' + (urlSegura(url) ? '<button class="vel" type="button" data-vel aria-label="Velocidade do áudio">' + VEL_ROT[velAudio()] + '</button>' : '') + '</small>' +
       (url ? '<div class="barra"><i data-progresso></i></div>' : '') + '</div>' +
-      (urlSegura(url) ? '<button class="vel" type="button" data-vel aria-label="Velocidade do áudio">' + VEL_ROT[velAudio()] + '</button>' : '') +
       (urlSegura(url) ? '<audio preload="metadata" src="' + esc(url) + '"></audio>' : '') + '</div>';
   }
   // Faixa fina do Diego: uma linha com o último texto; tocar leva a O que mexeu. O áudio, quando há, fica logo abaixo.

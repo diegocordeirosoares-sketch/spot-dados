@@ -1353,3 +1353,5 @@ body.em-web .ag-hero:before{content:"";position:absolute;z-index:-1;right:100px;
 .fl-spot svg{width:30px;height:30px;overflow:visible}
 .fl-share{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 a.folha-ok.folha-wa{display:flex}
+/* 07/12 (Diego): velocidade na linha do tempo do áudio, para o microfone de fundo continuar à vista */
+.player .who small .vel{min-width:0;height:20px;padding:0 7px;margin-left:4px;font-size:10.5px;border-color:#33383d;background:rgba(34,39,43,.85)}
