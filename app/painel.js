@@ -818,7 +818,8 @@
       html += '<li><div class="ev-mexeu' + (on ? ' sel' : '') + (e.decisivo ? ' decisivo' : '') + '" role="button" tabindex="0" aria-pressed="' + on + '" data-ev="' + e.id + '">' +
         '<span class="h">' + horaDe(e.em) + '</span><div><b>' + esc(semEmoji(e.titulo)) + '</b><div class="m">' + m.join('') + '</div>' +
         (e.tipo === 'diego' && e.texto ? (on ? glossar(textoRico(e.texto)) : '<div class="zap curto">' + esc(e.resumo || textoPlano(e.texto)) + '</div>') : '') +
-        (acoes ? '<div class="acoes">' + acoes + '</div>' : '') + (EM_WEB ? eEuHTML(e, 'ev-' + e.id) : '') + '</div></div></li>';
+        (acoes ? '<div class="acoes">' + acoes + '</div>' : '') + (EM_WEB ? eEuHTML(e, 'ev-' + e.id) : '') + '</div>' +
+        (EM_WEB && e.tipo === 'diego' && e.texto && window.SpotCartaoImagem ? '<span class="mc-env ev-env" role="button" tabindex="0" data-texto-enviar="' + esc(e.id) + '" aria-label="Enviar este texto como imagem">' + I_ENVIAR + '</span>' : '') + '</div></li>';
     });
     html += '</ul>' + (evs.length ? '' : '<p class="sub">Nada registrado ainda hoje.</p>') + RODAPE_ABA;
     $('#p-mexeu').innerHTML = html;
@@ -1342,6 +1343,40 @@
   // toque na seta: monta a imagem do cartão e abre a folha com a prévia; "Enviar" chama o compartilhar do celular
   // dentro do próprio toque (o iPhone só abre o compartilhar com toque recente)
   var cartaoPronto = null;
+  // 07/12 (Diego): texto do Diego (Linha do tempo) vira cartão para enviar, como os cartões da Mesa.
+  // O texto vem no formato do WhatsApp: *Título*, "• *Rótulo:* valor", "*Em uma frase:* ...", _assinatura_.
+  function blocosDoTexto(txt) {
+    var out = [], ls = String(txt || '').replace(/\r/g, '').split('\n'), lim = function (x) { return semEmoji(String(x).replace(/[*_]/g, '')).trim(); };
+    ls.forEach(function (l, i) {
+      l = l.trim(); if (!l) return;
+      if (/^_.*_$/.test(l)) return; // assinatura do rodapé
+      if (i === 0 && /^\*[^*]+\*$/.test(l)) return; // título em maiúsculas (já vai na manchete)
+      var ult = out[out.length - 1], m;
+      if ((m = /^[•\-]\s*\*([^*]+?):?\*:?\s*(.+)$/.exec(l))) {
+        var k = lim(m[1]).replace(/:$/, ''), v = lim(m[2]).replace(/\s*[▲▼]\s*$/, ''), pm = /\(([+-]?\s?[\d.,]+%)\)/.exec(v);
+        if (v.length <= 42 && /\d/.test(v)) {
+          var it = { k: k, v: v.replace(/\s*\([^)]*%\)/, '').trim() };
+          if (pm) { it.pct = pm[1].replace(/^[+-]\s?/, ''); it.sg = /^-/.test(pm[1]) ? 'dn' : /^\+/.test(pm[1]) ? 'up' : (/▲/.test(m[2]) ? 'up' : /▼/.test(m[2]) ? 'dn' : 'eq'); if (/▼/.test(m[2])) it.sg = 'dn'; if (/▲/.test(m[2])) it.sg = 'up'; }
+          if (ult && ult.t === 'linhas') ult.itens.push(it); else out.push({ t: 'linhas', itens: [it] });
+        } else { v = v.charAt(0).toUpperCase() + v.slice(1); if (ult && ult.t === 'lista') ult.itens.push({ k: k, x: v }); else out.push({ t: 'lista', itens: [{ k: k, x: v }] }); }
+        return;
+      }
+      if ((m = /^[•\-]\s*(.+)$/.exec(l))) { if (ult && ult.t === 'lista') ult.itens.push({ x: lim(m[1]) }); else out.push({ t: 'lista', itens: [{ x: lim(m[1]) }] }); return; }
+      if ((m = /^\*em uma frase:?\*:?\s*(.+)$/i.exec(l))) { var f = lim(m[1]); out.push({ t: 'frase', x: f.charAt(0).toUpperCase() + f.slice(1) }); return; }
+      if ((m = /^\*([^*]+?):?\*:?\s*(.+)$/.exec(l))) { var px = lim(m[2]); out.push({ t: 'p', k: lim(m[1]).replace(/:$/, ''), x: px.charAt(0).toUpperCase() + px.slice(1) }); return; }
+      if (/^\*[^*]+\*$/.test(l)) { out.push({ t: 'titulo', x: lim(l) }); return; }
+      out.push({ t: 'p', x: lim(l) });
+    });
+    return out;
+  }
+  function infoDoTexto(id) {
+    var d = estado.dados || {}, e = (d.linhaDoTempo || []).filter(function (x) { return x.id === id; })[0];
+    if (!e) return null;
+    var data = F.dataISO(e.em), ft = (EXTRA.fotosMesa || {})[data];
+    var rot = diaCurto(data).toUpperCase() + ' ' + MESES[+data.slice(5, 7) - 1].toUpperCase() + '  ·  ' + horaDe(e.em).toUpperCase() + '  ·  DO DIEGO';
+    return { tipo: 'texto', data: data, sub: 'Do Diego', rotulo: rot, manchete: semEmoji(e.titulo || '').replace(/\s+-\s+\d{1,2}h\d{0,2}$/, ''), blocos: blocosDoTexto(e.texto),
+      foto: ft && /\/Ag[êe]ncia Brasil$/.test(ft.credito || '') ? fotoSegura(ft) : null };
+  }
   function enviarCartao(info) {
     if (!info || !window.SpotCartaoImagem) return;
     abrirFolha('<p class="folha-eti">cartão da Mesa</p><p class="folha-sub">Preparando a imagem…</p>', true);
@@ -1514,6 +1549,7 @@
     var md = e.target.closest('[data-midia]'); if (md) { conta('toque/' + (/^au-/.test(md.dataset.midia) ? 'audio' : 'video') + '-' + (md.closest('.fita-midia') ? 'grafico' : md.closest('#p-mesa') ? 'mesa' : 'lista')); abrirMidia(md.dataset.midia); return; }
     var mf = e.target.closest('[data-mesa-filtro]'); if (mf) { conta('toque/mesa-filtro-' + mf.dataset.mesaFiltro); estado.mesaFiltro = mf.dataset.mesaFiltro; renderMesa(estado.dados); return; }
     var mi = e.target.closest('[data-mesa-item]'); if (mi) { abrirItemMesa(mi.dataset.mesaItem); return; }
+    var tev = EM_WEB && e.target.closest('[data-texto-enviar]'); if (tev) { e.preventDefault(); e.stopPropagation(); conta('toque/texto-enviar'); enviarCartao(infoDoTexto(tev.dataset.textoEnviar)); return; }
     var ce = EM_WEB && e.target.closest('[data-cartao-enviar]'); if (ce) { e.preventDefault(); conta('toque/mesa-cartao-enviar'); enviarCartao(CARTOES[+ce.dataset.cartaoEnviar]); return; }
     var md = e.target.closest('[data-mesa-dia]'); if (md) { conta('toque/mesa-cartao-dia'); var alvo = document.getElementById('mesa-' + md.dataset.mesaDia); if (alvo) alvo.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
     var fl = e.target.closest('[data-fato]'); if (fl) { selecionarPonto(fl.dataset.fato); return; }

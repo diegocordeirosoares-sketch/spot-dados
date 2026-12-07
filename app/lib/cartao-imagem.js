@@ -93,6 +93,47 @@
           if (!so && info.anterior) { ctx.fillStyle = COR.fio; ctx.fillRect(IX + IW / 2, y - 28, 2, 100); }
           y += 100; fio();
           if (info.texto) { T('400 30px ' + F.sans, COR.suave); y += 22; quebrar(ctx, info.texto, IW).forEach(function (l) { y += 44; if (!so) ctx.fillText(l, IX, y); }); }
+        } else if (info.tipo === 'texto') {
+          // 07/12 (Diego): texto do Diego (fechamento, alerta, leitura) vira cartão: linhas de valores, listas e a frase
+          y += 20;
+          (info.blocos || []).forEach(function (b) {
+            if (b.t === 'linhas') {
+              y += 30; fio();
+              b.itens.forEach(function (it) {
+                y += 64;
+                T('400 30px ' + F.sans, COR.suave); if (!so) ctx.fillText(it.k, IX, y);
+                ctx.textAlign = 'right'; var xr = IX + IW;
+                if (it.pct) { T('500 30px ' + F.mono, COR[it.sg] || COR.eq); if (!so) ctx.fillText((it.sg === 'up' ? '▲ ' : it.sg === 'dn' ? '▼ ' : '') + it.pct, xr, y); xr -= ctx.measureText((it.sg ? '▲ ' : '') + it.pct).width + 26; }
+                T('600 32px ' + F.mono, COR.texto); var vl = it.v;
+                while (ctx.measureText(vl).width > xr - IX - 200 && vl.length > 8) vl = vl.slice(0, -2);
+                if (vl !== it.v) vl = vl.replace(/\s*\S?$/, '') + '…';
+                if (!so) ctx.fillText(vl, xr, y);
+                ctx.textAlign = 'left'; y += 30; fio();
+              });
+            } else if (b.t === 'titulo') {
+              y += 76; T('600 24px ' + F.mono, COR.azul); if (!so) espacado(ctx, b.x.toUpperCase(), IX, y, 1.5); y += 4;
+            } else if (b.t === 'lista') {
+              y += 14;
+              b.itens.forEach(function (it) {
+                var col = it.k ? 200 : 34;
+                T('400 30px ' + F.sans, COR.suave); var ls = quebrar(ctx, it.x, IW - col);
+                y += 48; var y0 = y;
+                ls.forEach(function (l, k) { if (k) y += 42; if (!so) ctx.fillText(l, IX + col, y); });
+                if (!so) { ctx.fillStyle = COR.texto; ctx.beginPath(); ctx.arc(IX + 7, y0 - 10, 6, 0, Math.PI * 2); ctx.fill(); }
+                if (it.k) { T('600 26px ' + F.mono, COR.texto); quebrar(ctx, it.k, col - 44).forEach(function (l, k) { if (!so) ctx.fillText(l, IX + 30, y0 + k * 36); }); }
+                y += 8;
+              });
+            } else if (b.t === 'frase') {
+              y += 50; var yf = y; T('300 42px ' + F.serif, COR.texto);
+              quebrar(ctx, b.x, IW - 40).forEach(function (l, k) { y += k ? 54 : 30; if (!so) ctx.fillText(l, IX + 34, y); });
+              if (!so) { ctx.fillStyle = COR.azul; ctx.fillRect(IX, yf - 6, 5, y - yf + 22); }
+              y += 10;
+            } else {
+              y += b.k ? 64 : 40;
+              if (b.k) { T('600 24px ' + F.mono, COR.rot); if (!so) espacado(ctx, b.k.toUpperCase(), IX, y, 1.5); y += 12; }
+              T('400 30px ' + F.sans, COR.suave); quebrar(ctx, b.x, IW).forEach(function (l) { y += 44; if (!so) ctx.fillText(l, IX, y); });
+            }
+          });
         } else {
           y += 36;
           (info.itens || []).forEach(function (it) {
@@ -103,7 +144,8 @@
             y += 18;
           });
         }
-        // pé: dólar no dia
+        // pé: dólar no dia (o texto do Diego já traz os números, então fica sem pé)
+        if (!info.peRot) { y += 56; return { top: top, fim: y, fh: fh }; }
         y += 30; fio(); y += 70;
         T('500 26px ' + F.mono, COR.rot); if (!so) espacado(ctx, info.peRot || '', IX, y, 1.5);
         if (!so && info.peValor) {
@@ -124,6 +166,8 @@
       var abaixo = info.tipo === 'dado' && info.fonte ? 60 : 0;
       var H = Math.max(1350, med.fim + abaixo + 230);
       c.height = H; ctx = c.getContext('2d');
+      // texto curto do Diego: o cartão desce até perto da assinatura (sem um vão vazio no meio da imagem)
+      if (info.tipo === 'texto' && med.fim < H - 230) med.fim = H - 230;
       ctx.fillStyle = COR.fundo; ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = COR.cartao; redondo(ctx, CX, med.top, CW, med.fim - med.top, 44); ctx.fill();
       if (foto) {

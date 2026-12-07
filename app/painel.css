@@ -1549,3 +1549,9 @@ body.em-web .eeu-bt{color:#F7F7F5;border-color:#5b6470;font-weight:600;font-size
 body.em-web .eeu-bt svg{color:#83B8F2;width:15px;height:15px}
 body.em-web .eeu-bt.on svg{color:#121212}
 body.em-web .eeu p{color:#e6e8ea}
+/* 07/12 (Diego): seta de enviar nos textos do Diego da Linha do tempo (mesma dos cartões da Mesa) */
+body.em-web .ev-mexeu{position:relative}
+body.em-web .ev-mexeu:has(.ev-env)>div>b{display:block;padding-right:44px}
+body.em-web .ev-env{position:absolute;right:0;top:0;z-index:2;width:36px;height:36px;border-radius:50%;background:#22262b;color:#F7F7F5;display:flex;align-items:center;justify-content:center;cursor:pointer}
+body.em-web .ev-env svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+body.em-web .ev-mexeu.sel .ev-env{right:12px;top:12px;background:#E4E4E0;color:#121212}
