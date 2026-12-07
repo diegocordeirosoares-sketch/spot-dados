@@ -211,7 +211,7 @@
     ]
   },
   "termometros": {
-    "hora": "8h33",
+    "hora": "11:40",
     "fonte": "Yahoo Finance",
     "destaque": null,
     "itens": [
@@ -220,11 +220,11 @@
         "grupo": "agenda",
         "nome": "EWZ",
         "pais": "BR",
-        "detalhe": "Pré-mercado em Nova York, 7h38",
-        "valor": 31.21,
+        "detalhe": "Nova York, 11:40",
+        "valor": 31.73,
         "casas": 2,
         "prefixo": "US$ ",
-        "variacaoPct": 0.19
+        "variacaoPct": 1.86
       },
       {
         "id": "eem",
@@ -291,5 +291,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-07T11:16:30-03:00"
+  "atualizadoEm": "2026-12-07T11:40:46-03:00"
 }
