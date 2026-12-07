@@ -1334,12 +1334,39 @@
       '<i class="ml-ponto" style="top:' + yu.toFixed(1) + '%"></i>' +
       '</span><span class="ml-eixo"><span>' + (ant ? '<i></i>' + (ref || 'ontem') + ' ' + F.num(ant, 3) : horaDe(s[0].em)) + '</span><span>' + horaDe(ult.em) + ' · <span class="ml-v">' + F.num(ult.valor, 3) + '</span></span></span>';
   }
+  // 07/12 (Diego): assinatura dos cards aprovados da Agenda e envio do cartão como imagem (seta do Instagram)
+  var CARTOES = [];
+  var I_ENVIAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 3 9.6 10.6M21.5 3l-7 18.3-3.3-8.1L3 9.9z"/></svg>';
+  var SELO_V = '<svg class="mc-verif" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4F86C6" d="M12 1.6l2.5 1.8 3.1-.1 1 2.9 2.5 1.8-.9 3 .9 3-2.5 1.8-1 2.9-3.1-.1L12 22.4l-2.5-1.8-3.1.1-1-2.9-2.5-1.8.9-3-.9-3 2.5-1.8 1-2.9 3.1.1z"/><path d="M7.6 12.2l3 3 5.8-6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var ASSINATURA = '<span class="mc-ass"><span class="mc-ass-f"><img src="imagens/diego.jpg" alt="" width="34" height="34"><i></i></span><b>diegocordeirosoares</b>' + SELO_V + '<small>GOLDEN XP</small></span>';
+  // toque na seta: monta a imagem do cartão e abre a folha com a prévia; "Enviar" chama o compartilhar do celular
+  // dentro do próprio toque (o iPhone só abre o compartilhar com toque recente)
+  var cartaoPronto = null;
+  function enviarCartao(info) {
+    if (!info || !window.SpotCartaoImagem) return;
+    abrirFolha('<p class="folha-eti">cartão da Mesa</p><p class="folha-sub">Preparando a imagem…</p>', true);
+    SpotCartaoImagem.desenhar(info).then(function (blob) {
+      if (!blob) return;
+      var nome = 'mesa-de-cambio-' + info.data + '.png', url = URL.createObjectURL(blob);
+      cartaoPronto = { file: new File([blob], nome, { type: 'image/png' }), url: url };
+      var pode = navigator.canShare && navigator.canShare({ files: [cartaoPronto.file] });
+      abrirFolha('<p class="folha-eti">cartão da Mesa</p><img class="folha-cartao" src="' + url + '" alt="Cartão da Mesa de Câmbio">' +
+        (pode ? '<button class="folha-ok folha-env" type="button" data-cartao-ir>' + I_ENVIAR + 'Enviar</button>' : '') +
+        '<a class="folha-leve" href="' + url + '" download="' + nome + '">Salvar a imagem</a><button class="folha-leve" type="button" data-fechar>Fechar</button>', true);
+    });
+  }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest || !e.target.closest('[data-cartao-ir]') || !cartaoPronto) return;
+    conta('toque/mesa-cartao-enviado');
+    navigator.share({ files: [cartaoPronto.file] }).catch(function () {});
+  });
   function renderMesa(d) {
     var p = $('#p-mesa'); if (!p) return;
     var vids = (EXTRA.videos || []).filter(function (v) { return temVideo(v); }).sort(function (a, b) { return new Date(b.em) - new Date(a.em); });
     var dias = diasDaFita(d, 40).slice().reverse();
     if (!dias.some(function (x) { return x.data === hojeData(d); })) dias.unshift({ data: hojeData(d), d: d });
     var semana = dias.slice(0, 5);
+    CARTOES = [];
     var html = '<div class="mesa-top"><h1 class="sec">Mesa</h1><span>' + (semana.length > 1 ? 'SEMANA ' + ddmm(semana[semana.length - 1].data) + ' A ' + ddmm(semana[0].data) : 'HOJE') + '</span></div>';
     // cartões grandes: vídeos mais novos e, depois, o fato que mais mexeu em cada dia
     // 07/12 (Diego): cartões no visual dos cards aprovados da Agenda do Câmbio: cartão escuro, foto da Agência Brasil
@@ -1364,6 +1391,7 @@
       });
     });
     function cartao(x, f, soDado) {
+      var info = { data: x.data, sub: 'Agenda do câmbio' }, nI = CARTOES.length; CARTOES.push(info);
       var fc = fechamentoDia(x), sg = sinal(fc.pct), ft = soDado ? fotoDoDado(x, f) : fotoDoDia(x, f), hoje = x.data === hojeData(d);
       var ev = f.agenda ? (x.d.agenda || []).filter(function (e) { return e.id === f.id; })[0] : null, r = ev && ev.resultado;
       var pe = '<span class="mc-pe"><small>' + (hoje ? 'DÓLAR AGORA' : 'DÓLAR NO DIA') + '</small><span>' + (fc.valor != null ? 'R$ ' + F.num(fc.valor, 3) : '') +
@@ -1375,6 +1403,10 @@
         var dif = r.realizado - r.consenso, rel = Math.abs(dif) <= Math.abs(r.consenso) * 0.005 ? 'eq' : dif > 0 ? 'acima' : 'abaixo';
         var cor = rel === 'eq' ? 'eq' : ((rel === 'acima') !== inv ? 'dn' : 'up'); // verde = veio melhor, vermelho = pior
         var nfmt = function (v) { return Math.abs(v) >= 1000 ? F.num(v / 1000, Math.abs(v) % 1000 ? 1 : 0).replace(/,0$/, '') + ' mil' : F.num(v, (String(v).split('.')[1] || '').length > 2 ? 2 : (String(v).split('.')[1] || '').length); };
+        info.tipo = 'dado'; info.sub = 'Resultado do dado'; info.rotulo = rotDia(x.data) + '  ·  ' + horaDe(r.em || f.em).toUpperCase() + (ev.pais ? '  ·  ' + (ev.pais === 'US' ? 'EUA' : ev.pais === 'BR' ? 'BRASIL' : ev.pais) : '');
+        info.atual = nfmt(r.realizado); info.cor = cor; info.selo = rel === 'eq' ? 'EM LINHA' : rel === 'acima' ? 'ACIMA DO ESPERADO' : 'ABAIXO DO ESPERADO';
+        info.projecao = nfmt(r.consenso); info.anterior = typeof r.anterior === 'number' ? nfmt(r.anterior) : null;
+        info.texto = r.frase ? r.frase.replace(/;\s*(\S)/g, function (m, c) { return '. ' + c.toUpperCase(); }).replace(/\.?\s*$/, '.') : ''; info.fonte = ev.fonte || r.fonte || '';
         corpo = '<span class="mc-cab"><span class="mc-eti">' + rotDia(x.data) + ' · ' + horaDe(r.em || f.em).toUpperCase() + (ev.pais ? ' · ' + (ev.pais === 'US' ? 'EUA' : ev.pais === 'BR' ? 'BRASIL' : esc(ev.pais)) : '') + '</span><b>' + esc(f.titulo) + '</b></span>' +
           '<span class="mc-atual"><small>ATUAL</small><span><strong class="c-' + cor + '">' + nfmt(r.realizado) + '</strong><i class="mc-selo c-' + cor + '">' + (rel === 'eq' ? 'EM LINHA' : rel === 'acima' ? 'ACIMA DO ESPERADO' : 'ABAIXO DO ESPERADO') + '</i></span></span>' +
           '<span class="mc-duas"><span><small>PROJEÇÃO</small><b>' + nfmt(r.consenso) + '</b></span>' + (typeof r.anterior === 'number' ? '<span><small>ANTERIOR</small><b>' + nfmt(r.anterior) + '</b></span>' : '') + '</span>' +
@@ -1383,10 +1415,14 @@
         var itens = fatosDoDia(x.d).filter(function (o) { return !o.textoId || o.id === f.id; });
         // até 5 linhas, sempre com o destaque
         while (itens.length > 5) { var i0 = itens[0].id === f.id ? 1 : 0; itens.splice(i0, 1); }
+        info.tipo = 'dia'; info.rotulo = rotDia(x.data) + '  ·  ' + (hoje ? 'HOJE' : 'DESTAQUE DO DIA');
+        info.itens = itens.map(function (o) { return { hora: horaDe(o.em), texto: o.titulo, dest: o.id === f.id }; });
         corpo = '<span class="mc-cab"><span class="mc-eti">' + rotDia(x.data) + ' · ' + (hoje ? 'HOJE' : 'DESTAQUE DO DIA') + '</span><b>' + esc(f.titulo) + '</b></span>' +
           '<ul class="mc-lista">' + itens.map(function (o) { return '<li' + (o.id === f.id ? ' class="dest"' : '') + '><span>' + horaDe(o.em) + '</span>' + esc(o.titulo) + '</li>'; }).join('') + '</ul>' + pe;
       }
-      return '<button type="button" class="mc mc-novo mc-dia' + (ft ? ' com-foto' : '') + '" data-mesa-dia="' + x.data + '">' + topoFoto(ft && ft.url, ft && ft.credito) + corpo + '</button>';
+      info.manchete = f.titulo; info.foto = ft; info.peRot = hoje ? 'DÓLAR AGORA' : 'DÓLAR NO DIA'; info.peValor = fc.valor != null ? 'R$ ' + F.num(fc.valor, 3) : ''; info.pePct = fc.pct != null ? F.pct(Math.abs(fc.pct)) : ''; info.peSg = sg;
+      return '<button type="button" class="mc mc-novo mc-dia' + (ft ? ' com-foto' : '') + '" data-mesa-dia="' + x.data + '">' + topoFoto(ft && ft.url, ft && ft.credito) +
+        '<span class="mc-env" role="button" tabindex="0" data-cartao-enviar="' + nI + '" aria-label="Enviar este cartão como imagem">' + I_ENVIAR + '</span>' + corpo + ASSINATURA + '</button>';
     }
     if (cards.length) html += '<div class="mesa-cards">' + cards.join('') + '</div>';
     // linhas no formato do "O que mexeu", por dia
@@ -1477,6 +1513,7 @@
     var md = e.target.closest('[data-midia]'); if (md) { conta('toque/' + (/^au-/.test(md.dataset.midia) ? 'audio' : 'video') + '-' + (md.closest('.fita-midia') ? 'grafico' : md.closest('#p-mesa') ? 'mesa' : 'lista')); abrirMidia(md.dataset.midia); return; }
     var mf = e.target.closest('[data-mesa-filtro]'); if (mf) { conta('toque/mesa-filtro-' + mf.dataset.mesaFiltro); estado.mesaFiltro = mf.dataset.mesaFiltro; renderMesa(estado.dados); return; }
     var mi = e.target.closest('[data-mesa-item]'); if (mi) { abrirItemMesa(mi.dataset.mesaItem); return; }
+    var ce = EM_WEB && e.target.closest('[data-cartao-enviar]'); if (ce) { e.preventDefault(); conta('toque/mesa-cartao-enviar'); enviarCartao(CARTOES[+ce.dataset.cartaoEnviar]); return; }
     var md = e.target.closest('[data-mesa-dia]'); if (md) { conta('toque/mesa-cartao-dia'); var alvo = document.getElementById('mesa-' + md.dataset.mesaDia); if (alvo) alvo.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
     var fl = e.target.closest('[data-fato]'); if (fl) { selecionarPonto(fl.dataset.fato); return; }
     var dob = EM_WEB && e.target.closest('[data-dobra]');
@@ -2090,7 +2127,7 @@
     if (!window.SPOT_FORM_CONTATO) {
       abrirFolha(cartaoDiego() + '<a class="folha-ok folha-wa" href="' + esc(linkWhats(msgContato())) + '" target="_blank" rel="noopener"><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 20.4l1.3-4.3A8.6 8.6 0 1 1 8.1 19.3z" fill="#25D366"/><path fill="#fff" d="M9.2 8.6c.2-.5.5-.5.8-.5h.4c.2 0 .3.1.4.3l.6 1.5c.1.2 0 .4-.1.5l-.4.5c-.1.1-.1.3 0 .4.6 1 1.4 1.7 2.4 2.2.2.1.3.1.4 0l.5-.6c.1-.2.3-.2.5-.1l1.5.7c.2.1.3.2.3.4 0 .5-.2 1.1-.7 1.4-.5.3-1.3.5-2.6 0-2.1-.8-3.6-2.4-4.3-4-.4-.9-.3-1.7-.1-2.2z"/></svg>Chamar no WhatsApp</a>' +
         '<button class="folha-leve folha-ic" type="button" data-calc><span class="fl-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('fc-') : '') + '</span>Simular quanto fica em reais</button>' +
-        '<button class="folha-leve folha-ic" type="button" data-compartilhar><svg class="fl-share" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.5V3.5M8 7.2l4-3.9 4 3.9M8.5 10H6.2v10.5h11.6V10h-2.3"/></svg>Compartilhar o $pot</button>', true);
+        '<button class="folha-leve folha-ic" type="button" data-compartilhar><svg class="fl-share" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 3 9.6 10.6M21.5 3l-7 18.3-3.3-8.1L3 9.9z"/></svg>Compartilhar o $pot</button>', true);
       try { var fcs = document.querySelector('.fl-spot svg'); if (fcs) SpotDesenho.aplicar(fcs, 'fc-', { olhos: 'neutral', etiqueta: null, legenda: '' }); } catch (e) {}
       return;
     }
