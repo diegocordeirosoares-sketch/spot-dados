@@ -1898,22 +1898,23 @@
   }
   var SETA_PN = '<svg class="pn-seta" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5"/></svg>';
   function linhaPainel(id, t, sub, dir) {
-    return '<button type="button" class="pn-lin" data-pn="' + id + '"><span class="pn-t">' + esc(t) + '<small>' + esc(sub) + '</small></span>' + (dir ? '<span class="pn-d">' + esc(dir) + '</span>' : '') + SETA_PN + '</button>';
+    return '<button type="button" class="pn-lin" data-pn="' + id + '"><span class="pn-t">' + esc(t) + '</span>' + (dir ? '<span class="pn-d">' + esc(dir) + '</span>' : '') + SETA_PN + '</button>';
   }
   function folhaPainel() {
     conta('toque/painel-marca');
     var d = estado.dados, p = perfil(), lado = nomeDoLado(), al = alertas(), vs = vencs().filter(function (x) { return diasAte(x.data) >= 0; });
     var nF = d ? fatosDoDia(d).length : 0;
-    abrirFolha('<div class="pn-cab"><small>Mesa de Câmbio</small><h3>Seu $pot</h3></div>' +
+    var fp = abrirFolha('<div class="pn-cab pn-com-spot"><div><small>Mesa de Câmbio</small><h3>Seu $pot</h3></div><span class="pn-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('pn-') : '') + '</span></div>' +
       '<div class="pn-lista">' +
-      linhaPainel('lado', 'Meu lado', lado ? lado + (p && p.valor ? ' · ' + usdCurto(p.valor) + ' por vez' : '') : 'ainda não contou', p ? 'trocar' : 'contar') +
-      linhaPainel('avisos', 'Avisos de preço', al.length ? al.map(function (a) { return 'R$ ' + F.num(a.valor, 3); }).join(' · ') : 'nenhum ligado', al.length ? al.length + (al.length === 1 ? ' ligado' : ' ligados') : 'ligar') +
-      linhaPainel('vencs', 'Meus vencimentos', vs.length ? 'próximo em ' + dataBR(vs[0].data) : 'nenhum anotado', vs.length ? String(vs.length) : 'anotar') +
-      linhaPainel('conta', 'Fazer a conta', 'quanto fica em reais', '') +
-      linhaPainel('mim', 'E para mim', lado ? 'o próximo dado, do seu lado' : 'o próximo dado e o que ele pode mexer', '') +
-      linhaPainel('mexeu', 'Por que mexeu hoje', nF ? nF + (nF === 1 ? ' fato hoje' : ' fatos hoje') : 'o dia até agora', '') +
-      linhaPainel('falar', 'Falar com a Mesa', 'WhatsApp do Diego', '') +
+      linhaPainel('lado', 'Meu lado', '', lado || 'contar') +
+      linhaPainel('avisos', 'Avisos de preço', '', al.length ? al.length + (al.length === 1 ? ' ligado' : ' ligados') : 'nenhum') +
+      linhaPainel('vencs', 'Meus vencimentos', '', vs.length ? 'próximo ' + dataBR(vs[0].data) : 'nenhum') +
+      linhaPainel('conta', 'Fazer a conta', '', '') +
+      linhaPainel('mim', 'E para mim', '', '') +
+      linhaPainel('mexeu', 'Por que mexeu hoje', '', nF ? nF + (nF === 1 ? ' fato' : ' fatos') : '') +
+      linhaPainel('falar', 'Falar com a Mesa', '', 'WhatsApp') +
       '</div>', true);
+    try { var ps = fp.querySelector('.pn-spot svg'); if (ps && spot && spot.decisao()) { var dc = {}, d0 = spot.decisao(); for (var k in d0) dc[k] = d0[k]; dc.etiqueta = null; dc.legenda = ''; SpotDesenho.aplicar(ps, 'pn-', dc); var tx = taxaDoSpot(); if (tx && tx.taxa) SpotDesenho.antena(ps, 'pn-', tx.taxa, tx.sentido || 'eq', false); } } catch (e) {}
   }
   function acaoPainel(id) {
     var d = estado.dados;
