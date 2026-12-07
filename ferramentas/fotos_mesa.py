@@ -161,35 +161,45 @@ def main():
     dias = dias_recentes()
     hoje = datetime.now(timezone(timedelta(hours=-3))).date().isoformat()
     # refaz hoje (o fato forte muda ao longo do dia) e os dias que ainda não têm foto
-    faltam = {k: v for k, v in dias.items() if k == hoje or k not in atual['dias']}
+    # refaz hoje e qualquer dia que ainda não tenha foto (do dia ou de um dado com resultado)
+    faltam = {k: v for k, v in dias.items() if k == hoje or k not in atual['dias'] or any(
+        str(a.get('em', '')).startswith(k) and isinstance((a.get('resultado') or {}).get('realizado'), (int, float)) and k + ':' + a.get('id', '') not in atual['dias']
+        and re.search(r'payroll|infla|cpi|ipca|pib|pce', norm(str(a.get('tipo', '')) + ' ' + a.get('titulo', ''))) for a in v.get('agenda') or [])}
     if not faltam:
         print('nada a fazer'); return
     banco = coletar()
     print(f'{len(banco)} fotos com crédito da Agência Brasil nas matérias recentes')
-    usadas = {v.get('imagem') for k, v in atual['dias'].items() if k not in faltam}
+    usadas = {v.get('imagem') for k, v in atual['dias'].items() if k[:10] not in faltam}
+    pedidos = []
     for data, d in sorted(faltam.items()):
-        tits = titulos_do_dia(data, d)
+        pedidos.append((data, data, titulos_do_dia(data, d)))
+        # dado forte com resultado (Payroll, inflação, PIB) tem cartão próprio na Mesa: foto própria
+        for a in d.get('agenda') or []:
+            r = a.get('resultado') or {}
+            if str(a.get('em', '')).startswith(data) and isinstance(r.get('realizado'), (int, float)) and re.search(r'payroll|infla|cpi|ipca|pib|pce', norm(str(a.get('tipo', '')) + ' ' + a.get('titulo', ''))):
+                pedidos.append((data + ':' + a['id'], data, [a.get('titulo', '')]))
+    for chave, data, tits in pedidos:
         if not tits:
             continue
         ps, tema = palavras(tits)
         x = escolher(data, ps, tema, banco, usadas)
         if not x:
-            print(data, 'sem foto que combine:', tits[0][:70]); continue
-        arq = f'mesa-{data}.jpg'
+            print(chave, 'sem foto que combine:', tits[0][:70]); continue
+        arq = 'mesa-' + chave.replace(':', '-') + '.jpg'
         try:
             img = get(x['imagem'], True)
             if len(img) < 5000:
                 raise ValueError('imagem pequena demais')
             open(os.path.join(PASTA, arq), 'wb').write(img)
         except Exception as e:
-            print(data, 'não baixou:', e); continue
+            print(chave, 'não baixou:', e); continue
         usadas.add(x['imagem'])
-        atual['dias'][data] = {'url': 'fotos/' + arq, 'credito': x['credito'], 'link': x['link'], 'titulo': x['titulo'], 'imagem': x['imagem'], 'assunto': tits[0]}
-        print(data, '->', x['credito'], '|', x['titulo'][:70], '| assunto:', tits[0][:60])
+        atual['dias'][chave] = {'url': 'fotos/' + arq, 'credito': x['credito'], 'link': x['link'], 'titulo': x['titulo'], 'imagem': x['imagem'], 'assunto': tits[0]}
+        print(chave, '->', x['credito'], '|', x['titulo'][:70], '| assunto:', tits[0][:60])
     # guarda só os dias que a Mesa ainda mostra
     for k in list(atual['dias']):
-        if k not in dias and k < min(dias):
-            try: os.remove(os.path.join(PASTA, f'mesa-{k}.jpg'))
+        if k[:10] not in dias and k[:10] < min(dias):
+            try: os.remove(os.path.join(PASTA, 'mesa-' + k.replace(':', '-') + '.jpg'))
             except OSError: pass
             del atual['dias'][k]
     json.dump(atual, open(SAIDA, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

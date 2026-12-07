@@ -1312,6 +1312,10 @@
     var fm = EXTRA.fotosMesa && EXTRA.fotosMesa[x.data];
     return fm && /\/Ag[êe]ncia Brasil$/.test(fm.credito || '') ? fotoSegura(fm) : null;
   }
+  function fotoDoDado(x, f) {
+    var fm = EXTRA.fotosMesa && EXTRA.fotosMesa[x.data + ':' + f.id];
+    return fm && /\/Ag[êe]ncia Brasil$/.test(fm.credito || '') ? fotoSegura(fm) : null;
+  }
   function ddmm(data) { return data.slice(8, 10) + '/' + data.slice(5, 7); }
   // gráfico pequeno do card: linha fina, fechamento de ontem tracejado, ponto final com o valor, 9h e 17h embaixo
   function miniLinha(s, ant, ref) {
@@ -1360,7 +1364,7 @@
       });
     });
     function cartao(x, f, soDado) {
-      var fc = fechamentoDia(x), sg = sinal(fc.pct), ft = soDado ? null : fotoDoDia(x, f), hoje = x.data === hojeData(d);
+      var fc = fechamentoDia(x), sg = sinal(fc.pct), ft = soDado ? fotoDoDado(x, f) : fotoDoDia(x, f), hoje = x.data === hojeData(d);
       var ev = f.agenda ? (x.d.agenda || []).filter(function (e) { return e.id === f.id; })[0] : null, r = ev && ev.resultado;
       var pe = '<span class="mc-pe"><small>' + (hoje ? 'DÓLAR AGORA' : 'DÓLAR NO DIA') + '</small><span>' + (fc.valor != null ? 'R$ ' + F.num(fc.valor, 3) : '') +
         (fc.pct != null ? '<em class="c-' + sg + '">' + (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + ' ' + F.pct(Math.abs(fc.pct)) + '</em>' : '') + '</span></span>';
@@ -2189,6 +2193,11 @@
       if (el.closest('.sw') || el.hidden || !el.offsetParent) return;
       var r = el.getBoundingClientRect(); if (r.width > 2 && r.height > 2 && r.height < rr.height * 0.8 && r.bottom > rr.top && r.top < rr.bottom) cx.push([r.left, r.top, r.right, r.bottom]);
     });
+    // 07/12 (Diego): a legenda do gráfico e os rótulos do alto da fita contam com folga (o $pot encostava em "Seu aviso")
+    pane.querySelectorAll('.fita-leg > span, .fita-dia, .arr-info').forEach(function (el) {
+      if (!el.offsetParent) return;
+      var r = el.getBoundingClientRect(); if (r.width > 2 && r.bottom > rr.top && r.top < rr.bottom) cx.push([r.left - 10, r.top - 10, r.right + 10, r.bottom + 10]);
+    });
     // 05/12: o aviso de instalar e os botões também contam inteiros (o $pot não senta em cima de botão)
     document.querySelectorAll('.instalar, .pane:not([hidden]) button.mini, .pane:not([hidden]) .eeu-bt, .pane:not([hidden]) .mesa-chips').forEach(function (el) {
       if (el.hidden || !el.offsetParent) return;
@@ -2263,6 +2272,8 @@
     }
   }
   // depois de rolar ou trocar de aba, o $pot confere se precisa mudar de lugar
+  // 07/12 (Diego): texto que sobe para trás do topo some aos poucos, em vez de parecer cortado
+  (function () { var rol = $('#rolagem'); if (!rol || !EM_WEB) return; var f = function () { document.body.classList.toggle('rolou-topo', rol.scrollTop > 4); }; rol.addEventListener('scroll', f, { passive: true }); f(); })();
   function reposicionar(espera) { clearTimeout(timerLugar); timerLugar = setTimeout(function () { if (spot && !spot.aberto()) colocarSpot(); }, espera == null ? 180 : espera); }
   if (EM_WEB) {
     var rolEl = document.getElementById('rolagem');
