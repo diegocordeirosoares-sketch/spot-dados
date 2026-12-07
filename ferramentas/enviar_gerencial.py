@@ -10,9 +10,9 @@ alerta (aviso da escada do dólar, ex.: "🔻 USD/BRL -1,0%") e alerta-motivo (o
 que vem logo depois) vão SEMPRE direto ao ar, sem passar pela caixa. O --titulo do alerta vira o
 título da notificação no celular e o --resumo é o que o $pot fala.
 O texto vai no formato do WhatsApp (com *negrito*), igual ao que é mandado ao Diego.
-Por padrão cai na caixa de entrada do gerencial. Se o Diego ligou "Publicar resultado de dado
-direto" (config.json), o tipo dado vai direto ao ar, e também a nova versão de um texto
-de expectativa, viés, agenda ou fechamento que já está no ar hoje (substitui a antiga).
+Por padrão cai na caixa de entrada do gerencial. Se o Diego ligou "Publicar direto" (config.json,
+autoPublicarDado), TODO texto da rotina vai direto ao ar (decisão do Diego em 07/12); a nova versão de
+expectativa, viés, agenda ou fechamento substitui a antiga que já está no ar hoje.
 
 Grava por git (clone raso guardado em --pasta, padrão ~/spot-dados): pull, grava, commit, push.
 Precisa do repositório diegocordeirosoares-sketch/spot-dados anexado à sessão com acesso de escrita.
@@ -84,7 +84,7 @@ def main():
         no_ar = ler(pasta, 'diego.json')
         atualiza = (a.tipo in ATUALIZAVEIS and no_ar and no_ar.get('data') == hoje
                     and any(t.get('tipo') == a.tipo for t in no_ar.get('textos', [])))
-        if a.tipo in SEMPRE_DIRETO or (cfg.get('autoPublicarDado') and (a.tipo == 'dado' or atualiza)):
+        if a.tipo in SEMPRE_DIRETO or cfg.get('autoPublicarDado'):
             d = no_ar
             if d and d.get('data') != hoje:
                 escrever(pasta, f"historico/{d['data']}.json", d)

@@ -209,7 +209,7 @@ button.link{background:none;border:0;color:var(--blue);padding:0;min-height:0;fo
 
   <div class="sec"><h2>Ajustes</h2></div>
   <div class="card">
-    <div class="cfg"><div><b>Publicar resultado de dado direto</b><small>O resultado de dado que a rotina mandar vai ao ar sem passar pela caixa. Também a nova versão de expectativa, viés, agenda ou fechamento que já está no ar hoje: ela substitui a antiga.</small></div><button class="switch" id="auto-dado" aria-pressed="false" aria-label="Publicar resultado de dado direto"></button></div>
+    <div class="cfg"><div><b>Publicar direto o que a rotina mandar</b><small>Todo texto da rotina vai ao ar sem passar pela caixa. A nova versão de expectativa, viés, agenda ou fechamento substitui a antiga. Desligado, tudo passa pela caixa (menos os alertas do dólar).</small></div><button class="switch" id="auto-dado" aria-pressed="false" aria-label="Publicar direto o que a rotina mandar"></button></div>
     <div class="cfg" style="margin-top:16px"><div><b>Avisar neste aparelho</b><small id="aviso-estado">Notificação quando chegar texto na caixa, enquanto o gerencial estiver aberto ou em segundo plano. No iPhone, só funciona com o gerencial salvo na tela de início.</small></div><button class="switch" id="avisar" aria-pressed="false" aria-label="Avisar neste aparelho"></button></div>
     <div class="acoes"><button class="leve" id="sair">Trocar a chave deste aparelho</button></div>
   </div>
@@ -752,7 +752,7 @@ let config = { sha: null, dados: { autoPublicarDado: false } };
 async function carregarConfig() { const c = await lerJSON('config.json'); config = { sha: c.sha, dados: Object.assign({ autoPublicarDado: false }, c.dados || {}) }; $('#auto-dado').setAttribute('aria-pressed', String(!!config.dados.autoPublicarDado)); }
 $('#auto-dado').onclick = async () => {
   const novo = !config.dados.autoPublicarDado;
-  try { const r = await gravar('config.json', b64DeTexto(JSON.stringify(Object.assign({}, config.dados, { autoPublicarDado: novo }), null, 2)), 'Ajuste: publicar dado direto = ' + novo, config.sha); config.sha = r.content.sha; config.dados.autoPublicarDado = novo; $('#auto-dado').setAttribute('aria-pressed', String(novo)); aviso(novo ? 'Resultado de dado vai direto ao ar.' : 'Resultado de dado volta a passar pela caixa.'); }
+  try { const r = await gravar('config.json', b64DeTexto(JSON.stringify(Object.assign({}, config.dados, { autoPublicarDado: novo }), null, 2)), 'Ajuste: publicar dado direto = ' + novo, config.sha); config.sha = r.content.sha; config.dados.autoPublicarDado = novo; $('#auto-dado').setAttribute('aria-pressed', String(novo)); aviso(novo ? 'Textos da rotina vão direto ao ar.' : 'Textos da rotina voltam a passar pela caixa.'); }
   catch (er) { aviso('Não salvou: ' + er.message, true); }
 };
 $('#sair').onclick = () => { try { localStorage.removeItem('spot-chave'); localStorage.removeItem(COFRE); } catch (e) {} location.reload(); };
