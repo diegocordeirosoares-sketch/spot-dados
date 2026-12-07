@@ -999,8 +999,8 @@
     svg.innerHTML = g;
     // no alto: a PTAX mais recente e quanto andou em 12 meses
     var pct = (p[k - 1].v / p[0].v - 1) * 100, sg = sinal(pct);
-    if (cam) cam.innerHTML = '<span class="fita-dia" style="left:' + pl + 'px"><small>PTAX ' + p[k - 1].d.slice(8, 10) + '/' + p[k - 1].d.slice(5, 7) + '</small><b>' + F.num(p[k - 1].v, 3) + '</b></span>' +
-      '<span class="fita-dia" style="left:' + (pl + 110) + 'px"><small>EM 12 MESES</small><em class="c-' + sg + '">' + (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + F.pct(Math.abs(pct)) + '</em></span>';
+    if (cam) cam.innerHTML = '<span class="fita-dia" style="left:' + pl + 'px"><small>PTAX DO BANCO CENTRAL ' + p[k - 1].d.slice(8, 10) + '/' + p[k - 1].d.slice(5, 7) + '</small><b>' + F.num(p[k - 1].v, 3) + '</b></span>' +
+      '<span class="fita-dia" style="left:' + (pl + 196) + 'px"><small>EM 12 MESES</small><em class="c-' + sg + '">' + (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + F.pct(Math.abs(pct)) + '</em></span>';
   }
   function desenharPeriodo() {
     if (estado.fita === 'ano') return desenharAno();
