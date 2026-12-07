@@ -2108,7 +2108,7 @@
     conta('toque/painel/' + id);
     var voltar = '<button class="folha-leve" type="button" data-pn="painel">Voltar</button>';
     if (id === 'painel') return folhaPainel();
-    if (id === 'perfil') return folhaPerfil();
+    if (id === 'perfil') return folhaConta();
     if (id === 'lado') { fecharFolha(); setTimeout(function () { telaInicial(true); }, 260); return; }
     if (id === 'avisos') return folhaAlerta();
     if (id === 'vencs') return folhaMeuDolar('venc');
@@ -2141,7 +2141,7 @@
     var d = String(t || '').replace(/\D/g, ''); if (d.length > 11 && d.indexOf('55') === 0) d = d.slice(2);
     return d.length === 11 ? '(' + d.slice(0, 2) + ') ' + d.slice(2, 7) + '-' + d.slice(7) : d.length === 10 ? '(' + d.slice(0, 2) + ') ' + d.slice(2, 6) + '-' + d.slice(6) : (t || '');
   }
-  function folhaPerfil(passo, email) {
+  function folhaConta(passo, email) {
     var SC = window.SpotPerfil; if (!SC) return;
     conta('toque/perfil' + (passo ? '/' + passo : ''));
     var voltarPerfil = '<button class="folha-leve" type="button" data-pf="perfil">Voltar</button>';
@@ -2160,7 +2160,7 @@
         if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(e)) { msg.textContent = erroConta({ erro: 'email' }); return; }
         if (!f.querySelector('#pf-aceite').checked) { msg.textContent = erroConta({ erro: 'aceite' }); return; }
         bt.disabled = true; bt.textContent = 'Enviando…';
-        SC.pedirCodigo(e).then(function (j) { if (j.ok) folhaPerfil('codigo', e); else { msg.textContent = erroConta(j); bt.disabled = false; bt.textContent = 'Enviar código'; } })
+        SC.pedirCodigo(e).then(function (j) { if (j.ok) folhaConta('codigo', e); else { msg.textContent = erroConta(j); bt.disabled = false; bt.textContent = 'Enviar código'; } })
           .catch(function () { msg.textContent = erroConta(null); bt.disabled = false; bt.textContent = 'Enviar código'; });
       };
       return;
@@ -2181,7 +2181,7 @@
         SC.entrar(email, cod.value).then(function (j) {
           if (!j.ok) { msg.textContent = erroConta(j); bt.disabled = false; bt.textContent = 'Entrar'; cod.select(); return; }
           if (j.restaurou) { ultimaChave = null; render(estado.dados); sincronizarAvisos(); }
-          folhaPerfil(null, null, j.restaurou ? 'Pronto. Trouxe o que estava guardado na sua conta.' : 'Pronto. Seu perfil está guardado.');
+          folhaConta(null, null, j.restaurou ? 'Pronto. Trouxe o que estava guardado na sua conta.' : 'Pronto. Seu perfil está guardado.');
         }).catch(function () { msg.textContent = erroConta(null); bt.disabled = false; bt.textContent = 'Entrar'; });
       };
       f.querySelector('#pf-outro').onclick = function () { SC.pedirCodigo(email).then(function (j) { msg.textContent = j.ok ? 'Mandei outro código.' : erroConta(j); }).catch(function () { msg.textContent = erroConta(null); }); };
@@ -2193,7 +2193,7 @@
         '<p class="alerta-msg" id="pf-msg" role="status" aria-live="polite"></p>' +
         '<button class="folha-ok pf-perigo" type="button" id="pf-ok">Apagar minha conta</button>' + voltarPerfil, true);
       msg = f.querySelector('#pf-msg'); bt = f.querySelector('#pf-ok');
-      bt.onclick = function () { bt.disabled = true; SC.apagar().then(function (j) { if (j.ok) folhaPerfil(null, null, 'Conta apagada.'); else { msg.textContent = erroConta(j); bt.disabled = false; } }).catch(function () { msg.textContent = erroConta(null); bt.disabled = false; }); };
+      bt.onclick = function () { bt.disabled = true; SC.apagar().then(function (j) { if (j.ok) folhaConta(null, null, 'Conta apagada.'); else { msg.textContent = erroConta(j); bt.disabled = false; } }).catch(function () { msg.textContent = erroConta(null); bt.disabled = false; }); };
       return;
     }
     var aviso = arguments[2] || '', log = SC.logado();
@@ -2221,8 +2221,8 @@
     var b = EM_WEB && e.target.closest('[data-pf]'); if (!b) return;
     var a = b.getAttribute('data-pf'), SC = window.SpotPerfil;
     var em = $('#pf-email'), apx = $('#pf-apelido'); if (apx && SC) SC.definirApelido(apx.value);
-    if (a === 'sair' && SC) { SC.sair(); return folhaPerfil(null, null, 'Você saiu deste celular. Suas escolhas continuam aqui.'); }
-    folhaPerfil(a === 'perfil' ? null : a, em ? em.value : null);
+    if (a === 'sair' && SC) { SC.sair(); return folhaConta(null, null, 'Você saiu deste celular. Suas escolhas continuam aqui.'); }
+    folhaConta(a === 'perfil' ? null : a, em ? em.value : null);
   });
   // o $pot pergunta o apelido uma vez só, sem travar: "Agora não" fecha e ele não pergunta de novo
   function perguntarApelido() {
