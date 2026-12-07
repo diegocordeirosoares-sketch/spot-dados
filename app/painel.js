@@ -33,7 +33,7 @@
     if (cab && comp) {
       if (ta && da) { var sub = ta.querySelector('span'); if (sub) sub.remove(); ta.appendChild(da); }
       // 06/12 (Diego): a marca oficial da Mesa no lugar do nome escrito
-      var nome = ta && ta.querySelector('b'); if (nome) nome.outerHTML = '<img class="marca-mesa" src="imagens/marca-mesa.png" alt="Mesa de Câmbio" width="98" height="34">';
+      var nome = ta && ta.querySelector('b'); if (nome) nome.outerHTML = '<button type="button" class="marca-bt" data-painel aria-label="Mesa de Câmbio: seu lado, avisos, vencimentos e mais"><img class="marca-mesa" src="imagens/marca-mesa.png" alt="Mesa de Câmbio" width="98" height="34"><svg class="marca-seta" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.6l3 3 3-3"/></svg></button>';
       var mc = cab.querySelector('.marca'); if (mc) mc.style.display = 'none';
       var grupo = document.createElement('div'); grupo.className = 'cab-bts';
       grupo.innerHTML = '<button type="button" class="cab-bt" data-tour aria-label="Conhecer o app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4.1"/><circle cx="12" cy="17.6" r=".6" fill="currentColor"/></svg></button>' +
@@ -601,9 +601,21 @@
     });
     return { linhas: linhas, tags: tags };
   }
+  // 07/12 (Diego): a Agora cabe numa tela só, sem rolar. O gráfico ocupa o que sobra entre a fala e o Feito por,
+  // até o aviso legal ficar acima da barra flutuante (mín. 170 px; em telas maiores ele cresce até 320 px).
+  function encaixarFig(fig) {
+    if (estado.aba !== 'agora' || estado.fita !== 'dia') return;
+    var rol = $('#rolagem'), doca = document.querySelector('.tabs-wrap.doca'), fim = document.querySelector('#p-agora .rodape');
+    if (!rol || !doca || !fim || !fig.offsetHeight) return;
+    var limite = innerHeight - doca.offsetHeight - 22;
+    var sobra = limite - (fim.getBoundingClientRect().bottom + rol.scrollTop);
+    var h = Math.round(Math.max(170, Math.min(320, fig.offsetHeight + sobra)));
+    if (Math.abs(h - fig.offsetHeight) > 2) fig.style.height = h + 'px';
+  }
   function desenharGrafico() {
     var d = estado.dados, fig = $('#fig');
     if (!fig) return;
+    if (EM_WEB) encaixarFig(fig);
     if (EM_WEB && estado.fita !== 'dia') return desenharPeriodo();
     var svg = fig.querySelector('svg'), s = d.serie || [], c = d.cotacao;
     var W = fig.clientWidth || 360, H = fig.clientHeight || 170;
@@ -1109,6 +1121,8 @@
   function renderFitaLista() {
     var el = $('#fita-lista'), d = estado.dados; if (!el || !d) return;
     var html = '';
+    // 07/12 (Diego): no Dia a lista embaixo do gráfico saiu da Agora (os mesmos registros estão na Mesa); fica só o Feito por
+    if (estado.fita === 'dia' && EM_WEB) { el.innerHTML = ''; return; }
     if (estado.fita === 'dia') {
       var s = d.serie || [], ant = d.cotacao && d.cotacao.fechamentoAnterior, fsel = fatoSel(d);
       var itens = fatosDoDia(d).map(function (f) { return { f: f, em: f.em }; }).concat(midiaDoDia(hojeData(d)).map(function (m) { return { m: m, em: m.em }; }))
@@ -1321,6 +1335,8 @@
     if (EM_WEB && e.target.closest('a[href*="instagram.com/diegocordeirosoares"]')) conta('toque/instagram-do-diego');
     if (EM_WEB && e.target.closest('a[href*="linkedin.com"]')) conta('toque/linkedin-do-diego');
     if (EM_WEB && e.target.closest('[data-quem]')) { folhaContato(); return; }
+    if (EM_WEB && e.target.closest('[data-painel]')) { folhaPainel(); return; }
+    var pn = EM_WEB && e.target.closest('[data-pn]'); if (pn) { acaoPainel(pn.getAttribute('data-pn')); return; }
     var fi = e.target.closest('[data-fita]'); if (fi) { conta('toque/fita-' + fi.dataset.fita); trocarFita(fi.dataset.fita); return; }
     var md = e.target.closest('[data-midia]'); if (md) { conta('toque/' + (/^au-/.test(md.dataset.midia) ? 'audio' : 'video') + '-' + (md.closest('.fita-midia') ? 'grafico' : md.closest('#p-mesa') ? 'mesa' : 'lista')); abrirMidia(md.dataset.midia); return; }
     var mf = e.target.closest('[data-mesa-filtro]'); if (mf) { conta('toque/mesa-filtro-' + mf.dataset.mesaFiltro); estado.mesaFiltro = mf.dataset.mesaFiltro; renderMesa(estado.dados); return; }
@@ -1885,10 +1901,58 @@
     try { navigator.clipboard.writeText(txt + ' ' + url); } catch (e) {}
     spot.avisar('Link copiado', 'Cole no WhatsApp para mandar o $pot para alguém.');
   }
+  // 07/12 (Diego): toque na marca "Mesa de Câmbio" abre o painel com tudo o que o $pot oferece, para ver e editar.
+  // O $pot continua sendo o atalho rápido (roda); aqui fica a lista completa.
+  function nomeDoLado() {
+    var p = perfil(); if (!p || !RODA) return '';
+    var l = RODA.LADOS.filter(function (x) { return x.id === p.objetivo; })[0] || RODA.LADOS.filter(function (x) { return x.conta === p.lado; })[0];
+    return l ? l.t : '';
+  }
+  var SETA_PN = '<svg class="pn-seta" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5"/></svg>';
+  function linhaPainel(id, t, sub, dir) {
+    return '<button type="button" class="pn-lin" data-pn="' + id + '"><span class="pn-t">' + esc(t) + '</span>' + (dir ? '<span class="pn-d">' + esc(dir) + '</span>' : '') + SETA_PN + '</button>';
+  }
+  function folhaPainel() {
+    conta('toque/painel-marca');
+    var d = estado.dados, p = perfil(), lado = nomeDoLado(), al = alertas(), vs = vencs().filter(function (x) { return diasAte(x.data) >= 0; });
+    var nF = d ? fatosDoDia(d).length : 0;
+    var fp = abrirFolha('<div class="pn-cab pn-com-spot"><div><small>Mesa de Câmbio</small><h3>$pot</h3></div><span class="pn-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('pn-') : '') + '</span></div>' +
+      '<div class="pn-lista">' +
+      linhaPainel('lado', 'Meu lado', '', lado || 'contar') +
+      linhaPainel('avisos', 'Avisos de preço', '', al.length ? al.length + (al.length === 1 ? ' ligado' : ' ligados') : 'nenhum') +
+      linhaPainel('vencs', 'Meus vencimentos', '', vs.length ? 'próximo ' + dataBR(vs[0].data) : 'nenhum') +
+      linhaPainel('conta', 'Fazer a conta', '', '') +
+      linhaPainel('mim', 'E para mim', '', '') +
+      linhaPainel('mexeu', 'Por que mexeu hoje', '', nF ? nF + (nF === 1 ? ' fato' : ' fatos') : '') +
+      linhaPainel('falar', 'Falar com a Mesa', '', 'WhatsApp') +
+      '</div>', true);
+    try { var ps = fp.querySelector('.pn-spot svg'); if (ps && spot && spot.decisao()) { var dc = {}, d0 = spot.decisao(); for (var k in d0) dc[k] = d0[k]; dc.etiqueta = null; dc.legenda = ''; SpotDesenho.aplicar(ps, 'pn-', dc); var tx = taxaDoSpot(); if (tx && tx.taxa) SpotDesenho.antena(ps, 'pn-', tx.taxa, tx.sentido || 'eq', false); } } catch (e) {}
+  }
+  function acaoPainel(id) {
+    var d = estado.dados;
+    conta('toque/painel/' + id);
+    var voltar = '<button class="folha-leve" type="button" data-pn="painel">Voltar</button>';
+    if (id === 'painel') return folhaPainel();
+    if (id === 'lado') { fecharFolha(); setTimeout(function () { telaInicial(true); }, 260); return; }
+    if (id === 'avisos') return folhaAlerta();
+    if (id === 'vencs') return folhaMeuDolar('venc');
+    if (id === 'conta') return folhaCalc();
+    if (id === 'falar') return folhaContato();
+    if (id === 'mim' && d) return abrirFolha('<div class="pn-cab"><small>$pot</small><h3>E para mim</h3></div><p class="pn-txt">' + respostaParaMim(d) + '</p>' + voltar, true);
+    if (id === 'mexeu' && d) {
+      var f = abrirFolha('<div class="pn-cab"><small>$pot</small><h3>Por que mexeu hoje</h3></div><p class="pn-txt">' + respostaMexeu(d) + '</p><button class="folha-ok" type="button" data-pn-ir>Ver tudo o que mexeu</button>' + voltar, true);
+      var b = f.querySelector('[data-pn-ir]'); if (b) b.onclick = function () { fecharFolha(); irPara('mexeu'); };
+    }
+  }
+  // 07/12 (Diego): "Falar com a Mesa" abre o WhatsApp com a mensagem pronta, dizendo que veio do app
+  function msgContato() {
+    var p = perfil(), lado = nomeDoLado();
+    return 'Olá, Diego. Vim pelo app do $pot e quero falar com a Mesa.' + (lado ? ' Meu lado: ' + lado + (p && p.valor ? ', cerca de ' + usdCurto(p.valor) + ' por vez' : '') + '.' : '');
+  }
   function folhaContato() {
     conta('toque/falar-com-a-mesa');
     if (!window.SPOT_FORM_CONTATO) {
-      abrirFolha(cartaoDiego() + '<a class="folha-ok folha-wa" href="https://wa.me/message/DPN65ZSA67PEL1" target="_blank" rel="noopener"><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 20.4l1.3-4.3A8.6 8.6 0 1 1 8.1 19.3z" fill="#25D366"/><path fill="#fff" d="M9.2 8.6c.2-.5.5-.5.8-.5h.4c.2 0 .3.1.4.3l.6 1.5c.1.2 0 .4-.1.5l-.4.5c-.1.1-.1.3 0 .4.6 1 1.4 1.7 2.4 2.2.2.1.3.1.4 0l.5-.6c.1-.2.3-.2.5-.1l1.5.7c.2.1.3.2.3.4 0 .5-.2 1.1-.7 1.4-.5.3-1.3.5-2.6 0-2.1-.8-3.6-2.4-4.3-4-.4-.9-.3-1.7-.1-2.2z"/></svg>Chamar no WhatsApp</a>' +
+      abrirFolha(cartaoDiego() + '<a class="folha-ok folha-wa" href="' + esc(linkWhats(msgContato())) + '" target="_blank" rel="noopener"><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 20.4l1.3-4.3A8.6 8.6 0 1 1 8.1 19.3z" fill="#25D366"/><path fill="#fff" d="M9.2 8.6c.2-.5.5-.5.8-.5h.4c.2 0 .3.1.4.3l.6 1.5c.1.2 0 .4-.1.5l-.4.5c-.1.1-.1.3 0 .4.6 1 1.4 1.7 2.4 2.2.2.1.3.1.4 0l.5-.6c.1-.2.3-.2.5-.1l1.5.7c.2.1.3.2.3.4 0 .5-.2 1.1-.7 1.4-.5.3-1.3.5-2.6 0-2.1-.8-3.6-2.4-4.3-4-.4-.9-.3-1.7-.1-2.2z"/></svg>Chamar no WhatsApp</a>' +
         '<button class="folha-leve folha-ic" type="button" data-calc><span class="fl-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('fc-') : '') + '</span>Simular quanto fica em reais</button>' +
         '<button class="folha-leve folha-ic" type="button" data-compartilhar><svg class="fl-share" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.5V3.5M8 7.2l4-3.9 4 3.9M8.5 10H6.2v10.5h11.6V10h-2.3"/></svg>Compartilhar o $pot</button>', true);
       try { var fcs = document.querySelector('.fl-spot svg'); if (fcs) SpotDesenho.aplicar(fcs, 'fc-', { olhos: 'neutral', etiqueta: null, legenda: '' }); } catch (e) {}
