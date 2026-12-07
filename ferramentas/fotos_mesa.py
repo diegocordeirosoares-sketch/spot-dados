@@ -25,6 +25,7 @@ TEMAS = [
     (r'copom|selic|juros|banco central|galipolo', ['copom', 'selic', 'juros', 'banco central', 'galipolo']),
     (r'fed\b|payroll|eua|estados unidos|trump|powell', ['estados unidos', 'eua', 'dolar', 'washington', 'fed']),
     (r'inflacao|ipca|igp|precos', ['inflacao', 'ipca', 'precos', 'supermercado', 'alimentos']),
+    (r'focus|projec|previs|expectativa', ['mercado', 'projecoes', 'previsao', 'inflacao', 'focus', 'expectativas']),
     (r'dolar|cambio|usd|real\b', ['dolar', 'cambio', 'moeda', 'notas', 'real']),
     (r'petroleo|petrobras|opep', ['petroleo', 'petrobras', 'combustiveis']),
     (r'china|exporta|balanca|comercio', ['exportacoes', 'porto', 'comercio', 'china', 'balanca']),
@@ -103,7 +104,8 @@ def materia(caminho):
     if not nome:
         return None
     tit = re.search(r'property="og:title" content="([^"]+)"', h)
-    alt = re.findall(r'<img[^>]+alt="([^"]{8,})"', h)
+    alt = re.findall(r'property="og:image:alt" content="([^"]{8,})"', h) or \
+        [a for a in re.findall(r'<img[^>]+alt="([^"]{8,})"', h) if 'logo' not in a.lower()]
     quando = re.search(r'(20\d\d)-(\d\d)/', caminho)
     pub = re.search(r'"datePublished":\s*"(\d{4}-\d{2}-\d{2})', h) or re.search(r'article:published_time" content="(\d{4}-\d{2}-\d{2})', h)
     return {'link': SITE + caminho, 'titulo': html.unescape(tit.group(1)) if tit else '', 'imagem': html.unescape(og.group(1)),
@@ -150,7 +152,7 @@ def escolher(data, ps, tema, banco, usadas):
     notas.sort(key=lambda n: -n[0])
     for n, x in notas[:3]:
         print('   ', n, x['credito'], '|', x['titulo'][:70], '| alt:', x['alt'][:60])
-    return notas[0][1] if notas and notas[0][0] >= 4 else None
+    return notas[0][1] if notas else None
 
 
 def main():
