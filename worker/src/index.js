@@ -251,17 +251,27 @@ export async function rotina(env, agora = new Date(), fetcher = fetch) {
   // 1) textos e áudio novos do Diego (o dia todo)
   try {
     const dg = await pegarJSON(URL_DIEGO, fetcher);
-    const itens = (dg.textos || []).map((t) => ({ id: 't:' + t.id, titulo: t.titulo, em: t.publicadoEm || t.criadoEm }));
+    const itens = (dg.textos || []).map((t) => ({ id: 't:' + t.id, titulo: t.titulo, em: t.publicadoEm || t.criadoEm, tipo: t.tipo, resumo: t.resumo, texto: t.texto }));
     if (dg.audio && dg.audio.id) itens.push({ id: 'a:' + dg.audio.id, titulo: dg.audio.titulo || 'Áudio do Diego', em: dg.audio.em, audio: true });
     const est = (await env.INSCRICOES.get('estado:diego', 'json')) || null;
     const vistos = new Set(est ? est.ids : []);
     const novos = itens.filter((x) => !vistos.has(x.id) && (!x.em || agora - new Date(x.em) < 6 * 3600e3));
     if (est && novos.length) {
       const quer = (await carregar()).filter((i) => i.meta.t);
-      const msg = novos.length === 1
-        ? { titulo: novos[0].audio ? 'Áudio novo do Diego' : 'Texto novo do Diego', corpo: novos[0].titulo, url: env.APP_URL + '?aba=mexeu', tag: 'diego' }
-        : { titulo: novos.length + ' textos novos do Diego', corpo: novos.map((x) => x.titulo).join(' · ').slice(0, 180), url: env.APP_URL + '?aba=mexeu', tag: 'diego' };
-      log.push('diego: ' + novos.length + ' novo(s), avisados ' + (await entregar(env, quer, msg, fetcher, log)) + '/' + quer.length);
+      // alerta da escada do dólar (e o motivo que vem depois): um aviso para cada, com o título do próprio alerta
+      const alertas = novos.filter((x) => /^alerta(-motivo)?$/.test(x.tipo || ''));
+      for (const x of alertas) {
+        const corpo = (x.resumo || String(x.texto || '').replace(/[*_~]/g, '').replace(/\s+/g, ' ').trim()).slice(0, 180);
+        const msg = { titulo: x.titulo, corpo, url: env.APP_URL + '?aba=mexeu', tag: 'diego-' + x.id, ttl: 1800 };
+        log.push('alerta: ' + x.titulo + ', avisados ' + (await entregar(env, quer, msg, fetcher, log)) + '/' + quer.length);
+      }
+      const resto = novos.filter((x) => !alertas.includes(x));
+      if (resto.length) {
+        const msg = resto.length === 1
+          ? { titulo: resto[0].audio ? 'Áudio novo do Diego' : 'Texto novo do Diego', corpo: resto[0].titulo, url: env.APP_URL + '?aba=mexeu', tag: 'diego' }
+          : { titulo: resto.length + ' textos novos do Diego', corpo: resto.map((x) => x.titulo).join(' · ').slice(0, 180), url: env.APP_URL + '?aba=mexeu', tag: 'diego' };
+        log.push('diego: ' + resto.length + ' novo(s), avisados ' + (await entregar(env, quer, msg, fetcher, log)) + '/' + quer.length);
+      }
     }
     const ids = itens.map((x) => x.id);
     if (!est || ids.some((id) => !vistos.has(id))) await env.INSCRICOES.put('estado:diego', JSON.stringify({ ids: Array.from(new Set([...(est ? est.ids : []), ...ids])).slice(-200) }));
