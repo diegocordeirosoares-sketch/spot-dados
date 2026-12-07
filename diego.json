@@ -1,18 +1,7 @@
 {
   "versao": 1,
   "data": "2026-12-07",
-  "atualizadoEm": "2026-12-07T08:43:27-03:00",
+  "atualizadoEm": "2026-12-07T08:43:31-03:00",
   "audio": null,
-  "textos": [
-    {
-      "id": "20261207-062929-agenda-fcf8",
-      "tipo": "agenda",
-      "titulo": "Agenda do câmbio · 07/12",
-      "texto": "*AGENDA DO CÂMBIO DA SEGUNDA-FEIRA - 07/12*\n\n• *08:00* - IGP-DI de novembro\n• *08:25* - Boletim Focus\n• *09:00* - Durigan (Fazenda) em evento da XP\n• *15:00* - Balança comercial semanal\n• *Ao longo do dia* - Governo apresenta o pacote fiscal\n\n*Na semana:* quarta (09/12), decisão de juros nos EUA e no Brasil (Copom)",
-      "resumo": "8h25 Focus, 15h balança semanal e pacote fiscal ao longo do dia.",
-      "criadoEm": "2026-12-07T06:29:29-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-07T08:21:34-03:00"
-    }
-  ]
+  "textos": []
 }
