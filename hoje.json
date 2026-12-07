@@ -97,6 +97,16 @@
       "url": null,
       "tipo": "macro",
       "decisivo": true
+    },
+    {
+      "id": "f1302-5",
+      "em": "2026-12-07T13:02:00-03:00",
+      "pais": "BR",
+      "titulo": "🔻 USD/BRL -1,0% (teste de aviso)",
+      "fonte": "Mesa de Câmbio",
+      "url": null,
+      "tipo": "macro",
+      "decisivo": true
     }
   ],
   "agenda": [
@@ -300,5 +310,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-07T11:40:51-03:00"
+  "atualizadoEm": "2026-12-07T13:02:15-03:00"
 }
