@@ -1,19 +1,9 @@
 {
   "versao": 1,
   "data": "2026-12-07",
-  "atualizadoEm": "2026-12-07T08:43:23-03:00",
+  "atualizadoEm": "2026-12-07T08:43:27-03:00",
   "audio": null,
   "textos": [
-    {
-      "id": "20261207-062926-vies-458e",
-      "tipo": "vies",
-      "titulo": "Viés para a abertura · 07/12",
-      "texto": "*Viés para a abertura - 07/12*\n\n*sem direção definida*. O rumo do dia depende do *anúncio do pacote fiscal em Brasília*.",
-      "resumo": "Abertura sem direção definida; o dia depende do pacote fiscal.",
-      "criadoEm": "2026-12-07T06:29:26-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-07T07:14:46-03:00"
-    },
     {
       "id": "20261207-062929-agenda-fcf8",
       "tipo": "agenda",
