@@ -113,7 +113,7 @@ def materia(caminho):
 def coletar():
     caminhos = []
     for s in SECOES:
-        for pg in range(3):
+        for pg in range(5):
             try:
                 h = get(f'{SITE}/{s}' + (f'?page={pg}' if pg else ''))
             except Exception:
@@ -122,25 +122,35 @@ def coletar():
                 if c not in caminhos:
                     caminhos.append(c)
     with ThreadPoolExecutor(8) as ex:
-        return [r for r in ex.map(materia, caminhos[:160]) if r]
+        return [r for r in ex.map(materia, caminhos[:260]) if r]
+
+
+def tem(texto, termo):
+    """palavra inteira (ou expressão) no texto já normalizado: "fiscal" não casa com "fiscalizacao"."""
+    return re.search(r'\b' + re.escape(termo) + r'\b', texto) is not None
 
 
 def escolher(data, ps, tema, banco, usadas):
-    melhor, nota_m = None, 0
     d0 = date.fromisoformat(data)
+    notas = []
     for x in banco:
         if x['imagem'] in usadas:
             continue
         a, t = norm(x['alt']), norm(x['titulo'])
-        nota = sum(3 for p in ps if p in a) + sum(2 for p in ps if p in t) + sum(2 for p in tema if p in a) + sum(1 for p in tema if p in t)
-        if not nota:
+        if re.search(r'big tech|celular|futebol|policia|cigarro|apreen', a + ' ' + t):
+            continue  # assunto que não tem nada a ver com câmbio
+        nota = sum(3 for p in set(ps) if tem(a, p)) + sum(2 for p in set(ps) if tem(t, p)) + \
+            sum(2 for p in tema if tem(a, p)) + sum(1 for p in tema if tem(t, p))
+        if nota < 3:
             continue
         if x['data']:
             dd = abs((date.fromisoformat(x['data']) - d0).days)
-            nota += 3 if dd == 0 else 1 if dd <= 2 else 0
-        if nota > nota_m:
-            melhor, nota_m = x, nota
-    return melhor if nota_m >= 3 else None
+            nota += 2 if dd == 0 else 1 if dd <= 2 else 0
+        notas.append((nota, x))
+    notas.sort(key=lambda n: -n[0])
+    for n, x in notas[:3]:
+        print('   ', n, x['credito'], '|', x['titulo'][:70], '| alt:', x['alt'][:60])
+    return notas[0][1] if notas and notas[0][0] >= 4 else None
 
 
 def main():
