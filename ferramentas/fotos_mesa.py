@@ -132,7 +132,7 @@ def tem(texto, termo):
     return re.search(r'\b' + re.escape(termo) + r'\b', texto) is not None
 
 
-def escolher(data, ps, tema, banco, usadas):
+def escolher(data, ps, tema, banco, usadas, minimo=3):
     d0 = date.fromisoformat(data)
     notas = []
     for x in banco:
@@ -143,7 +143,7 @@ def escolher(data, ps, tema, banco, usadas):
             continue  # assunto que não tem nada a ver com câmbio
         nota = sum(3 for p in set(ps) if tem(a, p)) + sum(2 for p in set(ps) if tem(t, p)) + \
             sum(2 for p in tema if tem(a, p)) + sum(1 for p in tema if tem(t, p))
-        if nota < 3:
+        if nota < minimo:
             continue
         if x['data']:
             dd = abs((date.fromisoformat(x['data']) - d0).days)
@@ -183,6 +183,9 @@ def main():
             continue
         ps, tema = palavras(tits)
         x = escolher(data, ps, tema, banco, usadas)
+        if not x and ':' in chave:
+            # dado de fora (Payroll, CPI): a Agência Brasil quase nunca tem foto do assunto; vale uma foto do dólar ou do tema
+            x = escolher(data, ps, tema + ['dolar', 'cambio', 'moeda'], banco, usadas, 1)
         if not x:
             print(chave, 'sem foto que combine:', tits[0][:70]); continue
         arq = 'mesa-' + chave.replace(':', '-') + '.jpg'
