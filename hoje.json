@@ -13,13 +13,13 @@
     "simbolo": "USD/BRL",
     "nome": "Dólar à vista",
     "tipo": "à vista",
-    "valor": 5.701,
+    "valor": 5.648,
     "casas": 3,
     "fechamentoAnterior": 5.7081,
     "variacaoPct": null,
-    "observadoEm": "2026-12-07T09:04:00-03:00",
-    "fonte": "InfoMoney",
-    "fonteUrl": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-07122026/"
+    "observadoEm": "2026-12-07T11:16:00-03:00",
+    "fonte": "Yahoo Finance",
+    "fonteUrl": null
   },
   "resumo": "Governo anuncia o pacote fiscal às 15h. No pré-mercado, o dólar global cai 0,3% e o EWZ sobe 0,2%; emergentes e Nasdaq futuro recuam.",
   "serie": [
@@ -30,6 +30,15 @@
       "casas": 3,
       "fonte": "InfoMoney",
       "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-07122026/",
+      "evento": null
+    },
+    {
+      "id": "p1116",
+      "em": "2026-12-07T11:16:00-03:00",
+      "valor": 5.648,
+      "casas": 3,
+      "fonte": "Yahoo Finance",
+      "url": null,
       "evento": null
     }
   ],
@@ -282,5 +291,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-07T11:16:28-03:00"
+  "atualizadoEm": "2026-12-07T11:16:30-03:00"
 }
