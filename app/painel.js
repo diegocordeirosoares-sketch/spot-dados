@@ -1335,22 +1335,52 @@
     var semana = dias.slice(0, 5);
     var html = '<div class="mesa-top"><h1 class="sec">Mesa</h1><span>' + (semana.length > 1 ? 'SEMANA ' + ddmm(semana[semana.length - 1].data) + ' A ' + ddmm(semana[0].data) : 'HOJE') + '</span></div>';
     // cartões grandes: vídeos mais novos e, depois, o fato que mais mexeu em cada dia
+    // 07/12 (Diego): cartões no visual dos cards aprovados da Agenda do Câmbio: cartão escuro, foto da Agência Brasil
+    // em preto e branco no alto (escurecida, com crédito no canto), rótulo em letra de terminal, manchete em serifa,
+    // lista do dia com o fato decisivo em azul, dólar no pé. Dado com resultado vira o cartão de Atual x Projeção.
+    var rotDia = function (data) { return diaCurto(data).toUpperCase() + ' ' + MESES[+data.slice(5, 7) - 1].toUpperCase(); };
+    var topoFoto = function (url, cred) { return url ? '<span class="mc-foto" style="background-image:url(&quot;' + esc(url) + '&quot;)"></span>' + (cred ? '<span class="mc-cred">' + esc(cred) + '</span>' : '') : ''; };
     var cards = vids.slice(0, 3).map(function (v) {
-      var m = { tipo: 'video', id: 'vd-' + v.id, em: v.em, titulo: v.titulo || 'Vídeo do Diego', capa: capaVideo(v), dur: v.duracao || '', v: v };
-      return '<button type="button" class="mc mc-video' + (m.capa ? '' : ' sem-capa') + '" data-midia="' + esc(m.id) + '"' + (m.capa ? ' style="background-image:url(&quot;' + esc(m.capa) + '&quot;)"' : '') + '>' +
-        '<i class="mc-play" aria-hidden="true"></i><span class="mc-eti">VÍDEO DO DIEGO' + (m.dur ? ' · ' + esc(m.dur) : '') + '</span><b>' + esc(m.titulo) + '</b><small>' + diaLongo(F.dataISO(v.em)) + ' · ' + horaDe(v.em) + '</small></button>';
+      var capa = capaVideo(v), dur = v.duracao || '';
+      return '<button type="button" class="mc mc-novo mc-video' + (capa ? ' com-foto' : '') + '" data-midia="' + esc('vd-' + v.id) + '">' + topoFoto(capa, '') +
+        '<span class="mc-cab"><span class="mc-eti">' + rotDia(F.dataISO(v.em)) + ' · VÍDEO DO DIEGO' + (dur ? ' · ' + esc(dur) : '') + '</span><b>' + esc(v.titulo || 'Vídeo do Diego') + '</b></span>' +
+        '<i class="mc-play" aria-hidden="true"></i><span class="mc-pe"><small>ASSISTIR</small><span>' + horaDe(v.em) + '</span></span></button>';
     });
     semana.forEach(function (x) {
       var f = fatoForte(x); if (!f) return;
-      var fc = fechamentoDia(x), sg = sinal(fc.pct);
-      var ft = fotoDoDia(x, f);
-      var topo = '<span class="mc-eti">' + diaLongo(x.data) + (x.data === hojeData(d) ? ' · HOJE' : '') + '</span><b>' + esc(f.titulo) + '</b>';
-      cards.push('<button type="button" class="mc mc-dia' + (f.titulo.length > 60 ? ' mc-longo' : '') + (ft ? ' foto' : '') + '" data-mesa-dia="' + x.data + '">' +
-        (ft ? '<span class="mc-img" style="background-image:url(&quot;' + esc(ft.url) + '&quot;)">' + (ft.credito ? '<span class="mc-cred">' + esc(ft.credito) + '</span>' : '') + topo + '</span><span class="mc-resto">' : topo) +
-        (f.frase ? '<p>' + esc(f.frase) + '</p>' : '') +
-        (function () { var outros = fatosDoDia(x.d).filter(function (o) { return o.id !== f.id && !o.textoId; }).slice(-(f.frase ? 1 : 3)).reverse(); return outros.length ? '<ul class="mc-outros">' + outros.map(function (o) { return '<li><span>' + horaDe(o.em) + '</span>' + esc(o.titulo) + '</li>'; }).join('') + '</ul>' : ''; })() +
-        '<span class="mc-pe"><span class="mc-linha c-' + sg + '">' + miniLinha(x.d.serie || [], (x.d.cotacao || {}).fechamentoAnterior, refDia(x.d).nome) + '</span><span class="mc-num"><small>DÓLAR NO DIA</small><em class="c-' + sg + '">' + (fc.pct != null ? (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + F.pct(Math.abs(fc.pct)) : '') + '</em></span></span>' + (ft ? '</span>' : '') + '</button>');
+      cards.push(cartao(x, f));
+      // dado forte com resultado (payroll, inflação, PIB) ganha o cartão de resultado logo depois do dia
+      fatosDoDia(x.d).forEach(function (o) {
+        if (o.id === f.id || !o.agenda) return;
+        var e = (x.d.agenda || []).filter(function (y) { return y.id === o.id; })[0], rr = e && e.resultado;
+        if (rr && typeof rr.realizado === 'number' && typeof rr.consenso === 'number' && /payroll|infla|cpi|ipca|pib|pce/i.test((e.tipo || '') + ' ' + (e.titulo || ''))) cards.push(cartao(x, o, true));
+      });
     });
+    function cartao(x, f, soDado) {
+      var fc = fechamentoDia(x), sg = sinal(fc.pct), ft = soDado ? null : fotoDoDia(x, f), hoje = x.data === hojeData(d);
+      var ev = f.agenda ? (x.d.agenda || []).filter(function (e) { return e.id === f.id; })[0] : null, r = ev && ev.resultado;
+      var pe = '<span class="mc-pe"><small>' + (hoje ? 'DÓLAR AGORA' : 'DÓLAR NO DIA') + '</small><span>' + (fc.valor != null ? 'R$ ' + F.num(fc.valor, 3) : '') +
+        (fc.pct != null ? '<em class="c-' + sg + '">' + (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + ' ' + F.pct(Math.abs(fc.pct)) + '</em>' : '') + '</span></span>';
+      var corpo;
+      if (r && typeof r.realizado === 'number' && typeof r.consenso === 'number') {
+        // resultado de dado: Atual grande, Projeção e Anterior lado a lado, frase de leitura
+        var inv = /infla|ipca|igp|cpi|pce|desemprego|seguro/i.test((ev.tipo || '') + ' ' + (ev.titulo || ''));
+        var dif = r.realizado - r.consenso, rel = Math.abs(dif) <= Math.abs(r.consenso) * 0.005 ? 'eq' : dif > 0 ? 'acima' : 'abaixo';
+        var cor = rel === 'eq' ? 'eq' : ((rel === 'acima') !== inv ? 'dn' : 'up'); // verde = veio melhor, vermelho = pior
+        var nfmt = function (v) { return Math.abs(v) >= 1000 ? F.num(v / 1000, Math.abs(v) % 1000 ? 1 : 0).replace(/,0$/, '') + ' mil' : F.num(v, (String(v).split('.')[1] || '').length > 2 ? 2 : (String(v).split('.')[1] || '').length); };
+        corpo = '<span class="mc-cab"><span class="mc-eti">' + rotDia(x.data) + ' · ' + horaDe(r.em || f.em).toUpperCase() + (ev.pais ? ' · ' + (ev.pais === 'US' ? 'EUA' : ev.pais === 'BR' ? 'BRASIL' : esc(ev.pais)) : '') + '</span><b>' + esc(f.titulo) + '</b></span>' +
+          '<span class="mc-atual"><small>ATUAL</small><span><strong class="c-' + cor + '">' + nfmt(r.realizado) + '</strong><i class="mc-selo c-' + cor + '">' + (rel === 'eq' ? 'EM LINHA' : rel === 'acima' ? 'ACIMA DO ESPERADO' : 'ABAIXO DO ESPERADO') + '</i></span></span>' +
+          '<span class="mc-duas"><span><small>PROJEÇÃO</small><b>' + nfmt(r.consenso) + '</b></span>' + (typeof r.anterior === 'number' ? '<span><small>ANTERIOR</small><b>' + nfmt(r.anterior) + '</b></span>' : '') + '</span>' +
+          (r.frase ? '<p>' + esc(r.frase.replace(/;\s*(\S)/g, function (m, c) { return '. ' + c.toUpperCase(); }).replace(/\.?\s*$/, '.')) + '</p>' : '') + pe;
+      } else {
+        var itens = fatosDoDia(x.d).filter(function (o) { return !o.textoId || o.id === f.id; });
+        // até 5 linhas, sempre com o destaque
+        while (itens.length > 5) { var i0 = itens[0].id === f.id ? 1 : 0; itens.splice(i0, 1); }
+        corpo = '<span class="mc-cab"><span class="mc-eti">' + rotDia(x.data) + ' · ' + (hoje ? 'HOJE' : 'DESTAQUE DO DIA') + '</span><b>' + esc(f.titulo) + '</b></span>' +
+          '<ul class="mc-lista">' + itens.map(function (o) { return '<li' + (o.id === f.id ? ' class="dest"' : '') + '><span>' + horaDe(o.em) + '</span>' + esc(o.titulo) + '</li>'; }).join('') + '</ul>' + pe;
+      }
+      return '<button type="button" class="mc mc-novo mc-dia' + (ft ? ' com-foto' : '') + '" data-mesa-dia="' + x.data + '">' + topoFoto(ft && ft.url, ft && ft.credito) + corpo + '</button>';
+    }
     if (cards.length) html += '<div class="mesa-cards">' + cards.join('') + '</div>';
     // linhas no formato do "O que mexeu", por dia
     html += '<div class="sec-h"><h2>Linha do tempo</h2><span>' + dias.length + (dias.length === 1 ? ' dia' : ' dias') + '</span></div>';
