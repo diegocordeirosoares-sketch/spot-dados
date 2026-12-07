@@ -603,6 +603,64 @@
   }
   // 07/12 (Diego): a Agora cabe numa tela só, sem rolar. O gráfico ocupa o que sobra entre a fala e o Feito por,
   // até o aviso legal ficar acima da barra flutuante (mín. 170 px; em telas maiores ele cresce até 320 px).
+  // 07/12 (Diego, vídeo de outro app): arrastar o dedo na linha mostra hora e valor de cada ponto, com um tique leve.
+  // O tique é Web Audio: no iPhone obedece à chave do silencioso; vibração só no Android (o Safari não tem).
+  var ARRASTE = null;
+  (function () {
+    var ini = null, ativo = false, ult = -1, ac = null, tT = 0, segurar = null, engolirClique = false;
+    function tique() {
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+        if (!ac) ac = new AC(); if (ac.state === 'suspended') ac.resume();
+        var n = Date.now(); if (n - tT < 30) return; tT = n;
+        var o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+        o.type = 'triangle'; o.frequency.value = 2200;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.06, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.022);
+        o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.03);
+      } catch (e) {}
+      try { if (navigator.vibrate) navigator.vibrate(3); } catch (e) {}
+    }
+    function mostrar(fig, cx) {
+      var A = ARRASTE; if (!A || !A.pts.length) return;
+      var r = fig.getBoundingClientRect(), x = cx - r.left, i = 0, dm = 1e9;
+      A.pts.forEach(function (q, k) { if (q.v == null) return; var dd = Math.abs(q.x - x); if (dd < dm) { dm = dd; i = k; } });
+      if (i === ult) return; ult = i;
+      var q = A.pts[i], gl = fig.querySelector('.arr-guia');
+      if (!gl) { fig.insertAdjacentHTML('beforeend', '<i class="arr-guia"></i><i class="arr-pt"></i>'); gl = fig.querySelector('.arr-guia'); }
+      gl.style.left = q.x + 'px'; var pt = fig.querySelector('.arr-pt'); pt.style.left = q.x + 'px'; pt.style.top = q.y + 'px';
+      var gf = fig.closest('.fita-graf'), leg = gf && gf.querySelector('.fita-leg');
+      if (leg) {
+        var inf = leg.querySelector('.arr-info'); if (!inf) { leg.insertAdjacentHTML('beforeend', '<span class="arr-info"></span>'); inf = leg.querySelector('.arr-info'); }
+        var pct = A.ref ? (q.v / A.ref - 1) * 100 : null, sg = sinal(pct);
+        inf.innerHTML = '<b>' + esc(q.rot || '') + '</b><strong>' + F.num(q.v, A.casas) + '</strong>' + (pct == null ? '' : '<em class="c-' + sg + '">' + (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + F.pct(Math.abs(pct)) + '</em><small>' + esc(A.sobre) + '</small>');
+      }
+      tique();
+    }
+    function comecar(fig, cx) { ativo = true; ult = -1; engolirClique = true; fig.classList.add('arrastando'); var gf = fig.closest('.fita-graf'); if (gf) gf.classList.add('arrastando'); mostrar(fig, cx); }
+    function acabar() {
+      clearTimeout(segurar); segurar = null;
+      if (ativo) { var fig = $('#fig'); if (fig) { fig.classList.remove('arrastando'); fig.querySelectorAll('.arr-guia,.arr-pt').forEach(function (e) { e.remove(); }); var gf = fig.closest('.fita-graf'); if (gf) { gf.classList.remove('arrastando'); var inf = gf.querySelector('.arr-info'); if (inf) inf.remove(); } } }
+      ativo = false; ini = null; setTimeout(function () { engolirClique = false; }, 60);
+    }
+    document.addEventListener('pointerdown', function (e) {
+      var fig = e.target.closest && e.target.closest('#fig'); if (!EM_WEB || !fig || !ARRASTE || e.target.closest('.pend')) return;
+      ini = { x: e.clientX, y: e.clientY, fig: fig };
+      // dedo parado por um instante também começa (como no app de referência)
+      segurar = setTimeout(function () { if (ini && !ativo) comecar(ini.fig, ini.x); }, 260);
+    }, true);
+    document.addEventListener('pointermove', function (e) {
+      if (!ini) return;
+      if (!ativo) {
+        var dx = Math.abs(e.clientX - ini.x), dy = Math.abs(e.clientY - ini.y);
+        if (dy > 8 && dy > dx) { clearTimeout(segurar); ini = null; return; } // rolagem da tela
+        if (dx > 6 && dx > dy) { clearTimeout(segurar); comecar(ini.fig, e.clientX); }
+        return;
+      }
+      mostrar(ini.fig, e.clientX);
+    }, true);
+    ['pointerup', 'pointercancel'].forEach(function (t) { document.addEventListener(t, function () { if (ini || ativo) acabar(); }, true); });
+    document.addEventListener('click', function (e) { if (engolirClique && e.target.closest && e.target.closest('#fig')) { e.stopPropagation(); e.preventDefault(); engolirClique = false; } }, true);
+  })();
   function encaixarFig(fig) {
     if (estado.aba !== 'agora' || estado.fita !== 'dia') return;
     var rol = $('#rolagem'), doca = document.querySelector('.tabs-wrap.doca'), fim = document.querySelector('#p-agora .rodape');
@@ -613,6 +671,7 @@
     if (Math.abs(h - fig.offsetHeight) > 2) fig.style.height = h + 'px';
   }
   function desenharGrafico() {
+    ARRASTE = null;
     var d = estado.dados, fig = $('#fig');
     if (!fig) return;
     if (EM_WEB) encaixarFig(fig);
@@ -690,6 +749,7 @@
       if (on) g += tag(m.x, y, cv(Math.round(m.v * 1000) / 1000));
     });
     if (!fsel || !marcas.some(function (m) { return m.f.id === fsel.id; })) g += tag(xu, yu, cv(ult.valor));
+    ARRASTE = { pts: pts.map(function (q, i) { return { x: q[0], y: q[1], v: s[i].valor, rot: horaDe(s[i].em) }; }), ref: c.fechamentoAnterior, sobre: refDia(d).sobre, casas: 3 };
     svg.innerHTML = g;
     if (EM_WEB) pendurarMidia(midiaDoDia(hojeData(d)).map(function (m) { var depois = F.dataISO(m.em) > hojeData(d), h = depois ? hs[hs.length - 1] : Math.max(hs[0], Math.min(hs[hs.length - 1], horaNum(m.em))); return { m: m, x: X(h), y: Y(valorEm(s, m.em)) }; }), FAIXA_MIDIA);
     if (!$('#cap')) return;
@@ -1082,12 +1142,14 @@
     g += lav.tags;
     g += '<circle class="agora-pt" cx="' + X(k - 1).toFixed(1) + '" cy="' + Y(p[k - 1].v).toFixed(1) + '" r="3.6"/>';
     svg.innerHTML = g;
+    ARRASTE = { pts: p.map(function (x, i) { return { x: X(i), y: Y(x.v), v: x.v, rot: x.d.slice(8, 10) + '/' + x.d.slice(5, 7) + '/' + x.d.slice(2, 4) + ' PTAX' }; }), ref: p[0].v, sobre: mes ? 'no mês' : 'em 12 meses', casas: 4 };
     // no alto: a PTAX mais recente e quanto andou em 12 meses
     var pct = (p[k - 1].v / p[0].v - 1) * 100, sg = sinal(pct);
     if (cam) cam.innerHTML = '<span class="fita-dia" style="left:' + pl + 'px"><small>PTAX DO BANCO CENTRAL ' + p[k - 1].d.slice(8, 10) + '/' + p[k - 1].d.slice(5, 7) + '</small><b>' + F.num(p[k - 1].v, 3) + '</b></span>' +
       '<span class="fita-dia" style="left:' + (pl + 196) + 'px"><small>' + (mes ? 'EM UM MÊS' : 'EM 12 MESES') + '</small><em class="c-' + sg + '">' + (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + F.pct(Math.abs(pct)) + '</em></span>';
   }
   function desenharPeriodo() {
+    ARRASTE = null;
     var fx0 = $('.fita'); if (fx0) fx0.classList.remove('ptax');
     if (estado.fita === 'ano') return desenharAno();
     if (estado.fita === 'mes' && pontosDoAno().length >= 8) return desenharAno(true);
@@ -1104,11 +1166,11 @@
     var Xd = function (i, iso) { var h = Math.max(9, Math.min(18, horaNum(iso))); return pl + slot * i + (h - 9) / 9 * slot; };
     var g = '<defs><linearGradient id="area-p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#83B8F2" stop-opacity=".16"/><stop offset="1" stop-color="#83B8F2" stop-opacity="0"/></linearGradient></defs>';
     var pts = [], fatos = [], pend = [], passoRot = k > 10 ? 5 : k > 5 ? 2 : 1;
-    if (dias[0] && dias[0].d.cotacao && dias[0].d.cotacao.fechamentoAnterior) pts.push([pl, Y(dias[0].d.cotacao.fechamentoAnterior)]);
+    if (dias[0] && dias[0].d.cotacao && dias[0].d.cotacao.fechamentoAnterior) pts.push([pl, Y(dias[0].d.cotacao.fechamentoAnterior), dias[0].d.cotacao.fechamentoAnterior, 'fechamento anterior']);
     dias.forEach(function (x, i) {
       var s = x.d.serie || [];
       if (i) g += '<line class="fita-sep" x1="' + (pl + slot * i).toFixed(1) + '" x2="' + (pl + slot * i).toFixed(1) + '" y1="0" y2="' + H + '"/>';
-      s.forEach(function (p) { pts.push([Xd(i, p.em), Y(p.valor)]); });
+      s.forEach(function (p) { pts.push([Xd(i, p.em), Y(p.valor), p.valor, diaCurto(x.data) + ', ' + horaDe(p.em)]); });
       var dx = x.d === d ? d : x.d;
       var t0 = s.length ? new Date(s[0].em).getTime() : 0, t1 = s.length ? new Date(s[s.length - 1].em).getTime() : 0;
       (fatosDoDia(dx) || []).forEach(function (f) { var t = new Date(f.em).getTime(); if (t >= t0 && t <= t1) fatos.push([Xd(i, f.em), Y(valorEm(s, f.em))]); });
@@ -1123,6 +1185,7 @@
     fatos.forEach(function (p) { g += '<circle class="fita-fato" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.6"/>'; });
     g += extremos(pts.map(function (q) { return [q[0], q[1], Math.round((hi - (q[1] - pt) / (H - pt - pb) * (hi - lo)) * 1000) / 1000]; }), pl, W - pr, H - pb, 3, lav.caixas);
     g += lav.tags;
+    ARRASTE = { pts: pts.map(function (q) { return { x: q[0], y: q[1], v: q[2], rot: q[3] }; }), ref: pts[0][2], sobre: estado.fita === 'mes' ? 'no mês' : 'na semana', casas: 3 };
     var u = pts[pts.length - 1]; g += '<circle class="agora-pt" cx="' + u[0].toFixed(1) + '" cy="' + u[1].toFixed(1) + '" r="3.6"/>';
     svg.innerHTML = g;
     // rótulo de cada dia (fechamento e variação), por cima do gráfico
