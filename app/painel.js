@@ -1307,7 +1307,14 @@
     // sem foto no fato mais forte: a do fato mais novo do dia que tiver foto
     var com = (x.d.linhaDoTempo || []).concat(x.d.agenda || []).filter(function (y) { return fotoSegura(y.foto || (y.resultado && y.resultado.foto)); });
     com.sort(function (p, q) { return new Date(q.em) - new Date(p.em); });
-    return com.length ? fotoSegura(com[0].foto || (com[0].resultado && com[0].resultado.foto)) : null;
+    if (com.length) return fotoSegura(com[0].foto || (com[0].resultado && com[0].resultado.foto));
+    // sem foto mandada pela rotina: a que o robô do GitHub achou na Agência Brasil para o dia
+    var fm = EXTRA.fotosMesa && EXTRA.fotosMesa[x.data];
+    return fm && /\/Ag[êe]ncia Brasil$/.test(fm.credito || '') ? fotoSegura(fm) : null;
+  }
+  function fotoDoDado(x, f) {
+    var fm = EXTRA.fotosMesa && EXTRA.fotosMesa[x.data + ':' + f.id];
+    return fm && /\/Ag[êe]ncia Brasil$/.test(fm.credito || '') ? fotoSegura(fm) : null;
   }
   function ddmm(data) { return data.slice(8, 10) + '/' + data.slice(5, 7); }
   // gráfico pequeno do card: linha fina, fechamento de ontem tracejado, ponto final com o valor, 9h e 17h embaixo
@@ -1357,7 +1364,7 @@
       });
     });
     function cartao(x, f, soDado) {
-      var fc = fechamentoDia(x), sg = sinal(fc.pct), ft = soDado ? null : fotoDoDia(x, f), hoje = x.data === hojeData(d);
+      var fc = fechamentoDia(x), sg = sinal(fc.pct), ft = soDado ? fotoDoDado(x, f) : fotoDoDia(x, f), hoje = x.data === hojeData(d);
       var ev = f.agenda ? (x.d.agenda || []).filter(function (e) { return e.id === f.id; })[0] : null, r = ev && ev.resultado;
       var pe = '<span class="mc-pe"><small>' + (hoje ? 'DÓLAR AGORA' : 'DÓLAR NO DIA') + '</small><span>' + (fc.valor != null ? 'R$ ' + F.num(fc.valor, 3) : '') +
         (fc.pct != null ? '<em class="c-' + sg + '">' + (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + ' ' + F.pct(Math.abs(fc.pct)) + '</em>' : '') + '</span></span>';
@@ -1423,6 +1430,7 @@
     if (x.dias) EXTRA.dias = x.dias;
     if (x.diegoDias) EXTRA.diegoDias = x.diegoDias;
     if (x.ano) EXTRA.ano = x.ano;
+    if (x.fotosMesa) EXTRA.fotosMesa = x.fotosMesa;
     if (!estado.dados) return;
     if (estado.aba === 'agora') { desenharGrafico(); renderFitaLista(); }
     renderMesa(estado.dados);
@@ -2185,6 +2193,11 @@
       if (el.closest('.sw') || el.hidden || !el.offsetParent) return;
       var r = el.getBoundingClientRect(); if (r.width > 2 && r.height > 2 && r.height < rr.height * 0.8 && r.bottom > rr.top && r.top < rr.bottom) cx.push([r.left, r.top, r.right, r.bottom]);
     });
+    // 07/12 (Diego): a legenda do gráfico e os rótulos do alto da fita contam com folga (o $pot encostava em "Seu aviso")
+    pane.querySelectorAll('.fita-leg > span, .fita-dia, .arr-info').forEach(function (el) {
+      if (!el.offsetParent) return;
+      var r = el.getBoundingClientRect(); if (r.width > 2 && r.bottom > rr.top && r.top < rr.bottom) cx.push([r.left - 10, r.top - 10, r.right + 10, r.bottom + 10]);
+    });
     // 05/12: o aviso de instalar e os botões também contam inteiros (o $pot não senta em cima de botão)
     document.querySelectorAll('.instalar, .pane:not([hidden]) button.mini, .pane:not([hidden]) .eeu-bt, .pane:not([hidden]) .mesa-chips').forEach(function (el) {
       if (el.hidden || !el.offsetParent) return;
@@ -2203,7 +2216,7 @@
     var re = el.getBoundingClientRect(), u = null;
     el.querySelectorAll('.sw-botao svg > *, .spot-n').forEach(function (k) { var r = k.getBoundingClientRect(); if (!r.width || !r.height) return; u = u ? { l: Math.min(u.l, r.left), t: Math.min(u.t, r.top), r: Math.max(u.r, r.right), b: Math.max(u.b, r.bottom) } : { l: r.left, t: r.top, r: r.right, b: r.bottom }; });
     var vis = u ? { ox: u.l - re.left - 3, oy: u.t - re.top - 3, w: u.r - u.l + 6, h: u.b - u.t + 6 } : { ox: -3, oy: -3, w: w + 6, h: h + 6 };
-    var cab = $('#rolagem').getBoundingClientRect().top, doca = ($('.doca') || { getBoundingClientRect: function () { return { top: innerHeight }; } }).getBoundingClientRect().top;
+    var cab = $('#rolagem').getBoundingClientRect().top, dk = $('.doca'), doca = dk ? Math.min(dk.getBoundingClientRect().top, innerHeight - dk.offsetHeight - 12) : innerHeight; // 07/12: a barra some ao rolar, mas volta: o $pot nunca senta no lugar dela
     var W = innerWidth, m = 6, alto = cab + m, baixo = doca - h - m, cx = caixasDeInformacao(), melhor = null;
     var ant = web.lugarXY || { x: W - w - m, y: baixo };
     // a área do desenho é menor que a caixa: as orelhas e a sombra podem encostar em algo sem atrapalhar
@@ -2259,6 +2272,8 @@
     }
   }
   // depois de rolar ou trocar de aba, o $pot confere se precisa mudar de lugar
+  // 07/12 (Diego): texto que sobe para trás do topo some aos poucos, em vez de parecer cortado
+  (function () { var rol = $('#rolagem'); if (!rol || !EM_WEB) return; var f = function () { document.body.classList.toggle('rolou-topo', rol.scrollTop > 4); }; rol.addEventListener('scroll', f, { passive: true }); f(); })();
   function reposicionar(espera) { clearTimeout(timerLugar); timerLugar = setTimeout(function () { if (spot && !spot.aberto()) colocarSpot(); }, espera == null ? 180 : espera); }
   if (EM_WEB) {
     var rolEl = document.getElementById('rolagem');

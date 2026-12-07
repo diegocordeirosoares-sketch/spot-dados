@@ -1,0 +1,26 @@
+# Foto do cartão de cada dia da aba Mesa: Agência Brasil (só crédito "/Agência Brasil"), em fotos/mesa.json.
+# 07/12: aprovado pelo Diego (v48). Roda a cada 30 min em dias úteis; só faz commit quando a foto muda.
+name: Fotos da Mesa
+on:
+  schedule:
+    - cron: '20,50 11-22 * * 1-5'   # das 8h20 às 19h50 de Brasília
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-ljkc5i]
+    paths: [ferramentas/fotos_mesa.py, .github/workflows/fotos-mesa.yml]
+permissions:
+  contents: write
+concurrency: { group: fotos-mesa, cancel-in-progress: false }
+jobs:
+  fotos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 ferramentas/fotos_mesa.py
+      - run: |
+          git add -A fotos
+          git diff --cached --quiet && { echo "nada mudou"; exit 0; }
+          git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Mesa: fotos da Agência Brasil"
+          B="${GITHUB_REF_NAME}"
+          for i in 1 2 3 4; do git pull --rebase -q origin "$B" && git push origin "HEAD:$B" && exit 0; sleep $((i*10)); done; exit 1
