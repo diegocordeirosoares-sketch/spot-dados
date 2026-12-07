@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "data": "2026-12-07",
-  "atualizadoEm": "2026-12-07T13:07:58-03:00",
+  "atualizadoEm": "2026-12-07T18:36:06-03:00",
   "audio": {
     "id": "20261207-090308",
     "url": "https://app.mesadecambio.com.br/audios/20261207-090240.m4a",
@@ -42,14 +42,44 @@
       "publicadoEm": "2026-12-07T08:55:21-03:00"
     },
     {
-      "id": "20261207-130758-dado-ba68",
-      "tipo": "dado",
-      "titulo": "🔻 USD/BRL -1,0% (teste de aviso)",
-      "texto": "Teste de aviso: o dólar recua *1,1%* frente ao real agora. O motivo vem em seguida.",
-      "resumo": "Teste: dólar em queda de 1,0%",
-      "criadoEm": "2026-12-07T13:07:58-03:00",
+      "id": "20261207-161712-alerta-f1ad",
+      "tipo": "alerta",
+      "titulo": "🔻 USD/BRL -0,5%",
+      "texto": "*DÓLAR REDUZ A QUEDA PARA 0,5% - 16h17*\n\nO dólar, que caía 1,0% pela manhã, devolveu metade do movimento e agora recua 0,5% no dia.",
+      "resumo": "Dólar reduz a queda para 0,5% e vai a R$ 5,68",
+      "criadoEm": "2026-12-07T16:17:12-03:00",
       "origem": "rotina",
-      "publicadoEm": "2026-12-07T13:07:58-03:00"
+      "publicadoEm": "2026-12-07T16:17:12-03:00"
+    },
+    {
+      "id": "20261207-161716-alerta-motivo-1cd0",
+      "tipo": "alerta-motivo",
+      "titulo": "Por que o dólar reduziu a queda",
+      "texto": "*POR QUE O DÓLAR REDUZIU A QUEDA - 16h17*\n\n• O mercado antecipou o pacote fiscal pela manhã, com o dólar caindo 1,0%; com o anúncio feito, parte desse movimento foi devolvida\n• As medidas confirmadas: limite de 1,8% para o crescimento real dos gastos e corte de 30% nas emendas, ainda dependentes de aprovação no Congresso",
+      "resumo": "Mercado devolve parte do movimento após o anúncio do pacote fiscal",
+      "criadoEm": "2026-12-07T16:17:16-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-07T16:17:16-03:00"
+    },
+    {
+      "id": "20261207-161152-outro-00e4",
+      "tipo": "outro",
+      "titulo": "Pacote fiscal anunciado - 16h15",
+      "texto": "*PACOTE FISCAL ANUNCIADO - 16h15*\n\n• Governo propõe limitar o crescimento real dos gastos a 1,8% ao ano, com gatilhos automáticos enquanto a dívida subir\n• Corte de 30% nas emendas parlamentares e no custeio; PEC e projeto de lei seguem para o Congresso\n• Dólar reduziu a queda durante a coletiva: de -1,0% para -0,65%\n\n*Em uma frase:* o anúncio confirmou o que o mercado antecipou pela manhã, e o dólar devolveu parte do movimento.",
+      "resumo": "Limite de 1,8% para os gastos e corte de 30% nas emendas",
+      "criadoEm": "2026-12-07T16:11:52-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-07T17:18:30-03:00"
+    },
+    {
+      "id": "20261207-175120-fechamento-34ec",
+      "tipo": "fechamento",
+      "titulo": "Fechamento · 07/12",
+      "texto": "*FECHAMENTO DO CÂMBIO - 07/12*\n\n• *Dólar:* R$ 5,691 (-0,30%) ▼\n• *PTAX dólar:* R$ 5,6706\n• *PTAX euro:* R$ 6,1617\n• *Ibovespa:* perto de 168,9 mil (-0,8%) ▼\n\n*O filme do dia*\n• *Manhã:* dólar caiu até 1,3% com a expectativa pelo pacote fiscal.\n• *15h:* governo anunciou limite de 1,8% para o crescimento real dos gastos e corte de 30% nas emendas.\n• *Fim do dia:* dólar devolveu a maior parte da queda e fechou longe da mínima.\n\n*Em uma frase:* o mercado comprou a expectativa e vendeu o anúncio; ainda assim, o dólar interrompeu cinco altas seguidas.\n\n*Amanhã:* vendas no varejo (9h) e balança comercial dos EUA (10h30); Fed e Copom na quarta (09/12).\n\n_Mesa de Câmbio_\n_Informação para decisões financeiras._",
+      "resumo": "Dólar fechou a R$ 5,691 (-0,30%), primeira queda após cinco altas",
+      "criadoEm": "2026-12-07T17:51:20-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-07T18:36:06-03:00"
     }
   ]
 }
