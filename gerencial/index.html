@@ -52,6 +52,7 @@ audio{width:100%;margin-top:12px}
 .linha{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
 .linha:first-child{border-top:0}
 .linha button{white-space:nowrap;flex:none}
+.linha .bts{display:flex;gap:8px;flex:none}
 .linha .h{font:500 13px 'IBM Plex Mono',monospace;color:var(--mute);white-space:nowrap}
 .linha b{font-weight:600}
 .vazio{color:var(--mute);font-size:15px;padding:6px 0}
@@ -166,7 +167,7 @@ button.link{background:none;border:0;color:var(--blue);padding:0;min-height:0;fo
       <input id="audio-titulo" maxlength="80">
       <label for="audio-resumo">Uma linha sobre o áudio (aparece no balão do $pot)</label>
       <input id="audio-resumo" maxlength="140" placeholder="Ex.: pacote fiscal e o ISM de serviços dos EUA">
-      <div class="acoes"><button class="azul" id="publicar-audio">Publicar no $pot</button><button class="leve" id="regravar">Gravar de novo</button><button class="leve" id="descartar-audio">Descartar</button></div>
+      <div class="acoes"><button class="azul" id="publicar-audio">Publicar no $pot</button><button class="leve" id="baixar-previa">Baixar para o WhatsApp</button><button class="leve" id="regravar">Gravar de novo</button><button class="leve" id="descartar-audio">Descartar</button></div>
     </div>
   </div>
 
@@ -425,10 +426,20 @@ function desenharNoAr(d) {
   if (hoje && d.audio) itens.push({ id: 'audio', h: d.audio.em, t: (d.audio.titulo || 'Áudio') + (d.audio.duracaoSeg ? ', ' + mmss(d.audio.duracaoSeg) : '') });
   if (hoje) (d.textos || []).forEach(x => itens.push({ id: x.id, h: x.publicadoEm || x.criadoEm, t: x.titulo }));
   itens.sort((a, b) => (a.h < b.h ? 1 : -1));
-  $('#noar').innerHTML = itens.length ? itens.map(x => '<div class="linha"><div><b>' + esc(x.t) + '</b><div class="h">' + esc(hora(x.h)) + '</div></div><button class="perigo" data-tirar="' + esc(x.id) + '">Tirar do ar</button></div>').join('')
+  $('#noar').innerHTML = itens.length ? itens.map(x => '<div class="linha"><div><b>' + esc(x.t) + '</b><div class="h">' + esc(hora(x.h)) + '</div></div><div class="bts">' + (x.id === 'audio' ? '<button class="leve" data-baixar="1">Baixar</button>' : '') + '<button class="perigo" data-tirar="' + esc(x.id) + '">Tirar do ar</button></div></div>').join('')
     : '<p class="vazio">Nada no ar hoje ainda.</p>';
 }
 $('#noar').addEventListener('click', async e => {
+  const bx = e.target.closest('[data-baixar]');
+  if (bx && noAr && noAr.audio) {
+    bx.disabled = true; bx.textContent = 'Baixando…';
+    try {
+      const r = await fetch(noAr.audio.url, { cache: 'no-store' }); if (!r.ok) throw new Error('arquivo não encontrado');
+      const u = noAr.audio.url.split('?')[0];
+      await entregarAudio(await r.blob(), noAr.audio.titulo, extDe('', u));
+    } catch (er) { aviso('Não baixou: ' + er.message, true); }
+    bx.disabled = false; bx.textContent = 'Baixar'; return;
+  }
   const b = e.target.closest('[data-tirar]'); if (!b) return;
   if (b.dataset.certeza !== '1') { b.dataset.certeza = '1'; b.textContent = 'Confirmar'; return; }
   b.disabled = true; const id = b.dataset.tirar;
@@ -498,6 +509,22 @@ $('#regravar').onclick = () => { limparAudio(); $('#mic').click(); };
 $('#arquivo').onchange = e => { const f = e.target.files[0]; if (!f) return; if (f.size > 40e6) { aviso('Arquivo grande demais (máximo 40 MB).', true); return; } duracao = 0; mostrarPrevia(f, f.name); $('#tempo').textContent = f.name.length > 28 ? f.name.slice(0, 26) + '…' : f.name; e.target.value = ''; };
 function limparAudio() { blob = null; $('#previa').hidden = true; $('#tempo').textContent = '0:00'; $('#rec-dica').textContent = 'Toque no botão vermelho para gravar. Toque de novo para parar.'; }
 $('#descartar-audio').onclick = limparAudio;
+// Baixar o áudio: no celular abre o compartilhar (escolhe WhatsApp direto); no computador salva o arquivo.
+function nomeAudio(titulo, e) {
+  const base = (titulo || 'Audio').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w ]+/g, '').trim().replace(/\s+/g, '-');
+  return base + '-' + hojeISO().split('-').reverse().slice(0, 2).join('-') + '.' + (e || 'm4a');
+}
+async function entregarAudio(b, titulo, e) {
+  const tipo = e === 'm4a' ? 'audio/mp4' : (b.type || 'audio/' + e).split(';')[0];
+  const f = new File([b], nomeAudio(titulo, e), { type: tipo });
+  if (navigator.canShare && navigator.canShare({ files: [f] }) && /iPhone|iPad|Android/i.test(navigator.userAgent)) {
+    try { await navigator.share({ files: [f] }); return; } catch (er) { if (er && er.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  aviso('Áudio salvo em Downloads: ' + f.name);
+}
+$('#baixar-previa').onclick = () => { if (blob) entregarAudio(blob, $('#audio-titulo').value.trim() || tituloPadrao(), ext); };
 function b64DeBlob(b) { return new Promise((ok, falha) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = falha; r.readAsDataURL(b); }); }
 async function esperarNoSite(url, status) {
   for (let i = 0; i < 40; i++) {
