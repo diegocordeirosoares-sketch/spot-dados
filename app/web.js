@@ -57,7 +57,7 @@
   function comecar(x) {
     if (x.d) window.SPOT_DADOS_EMBUTIDOS = x.d;
     window.__diego = x.dg || null;
-    var s = document.createElement('script'); s.src = 'painel.js?v=35';
+    var s = document.createElement('script'); s.src = 'painel.js?v=36';
     s.onload = function () { if (x.d) SpotDados.injetar(x.d, x.dg || null, x.viva); };
     document.body.appendChild(s);
   }
@@ -69,7 +69,7 @@
   }
   setInterval(atualizar, 60000);
   // Fita e Mesa: vídeos do Diego (videos.json) e os dias guardados em historico/ (desde 03/12/2026, quando começou o arquivo)
-  var extra = { videos: (ler('spot-videos') || {}).videos || [], dias: {}, diegoDias: {} };
+  var extra = { videos: (ler('spot-videos') || {}).videos || [], dias: {}, diegoDias: {}, ano: ler('spot-ano') };
   function avisarPainel() { if (window.SpotFita) window.SpotFita(extra); else setTimeout(avisarPainel, 300); }
   function diasUteis(n) {
     var out = [], dt = new Date(Date.now() - 3 * 3600000);
@@ -84,6 +84,10 @@
   function carregarExtra() {
     pegar('videos.json').then(function (v) {
       if (v && Array.isArray(v.videos)) { extra.videos = v.videos; guardar('spot-videos', v); avisarPainel(); }
+    });
+    // 07/12: botão Ano = PTAX de cada dia dos últimos 13 meses (historico/ano.json, gravado todo dia útil pelo GitHub Actions)
+    pegar('historico/ano.json').then(function (a) {
+      if (a && a.versao === 1 && Array.isArray(a.pontos) && a.pontos.length) { extra.ano = a; guardar('spot-ano', a); avisarPainel(); }
     });
     var dias = diasUteis(22), guardados = ler('spot-dias') || {};
     Promise.all(dias.map(function (iso) {

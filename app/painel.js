@@ -834,7 +834,7 @@
   // A aba Agora ganha a cara da Fita: Dia, Semana e Mês no topo (sempre abre em Dia), vídeos e áudios do Diego
   // pendurados no ponto da linha em que foram gravados e uma lista compacta embaixo que acompanha o gráfico.
   // A aba Mesa junta o que passou pelo app nos últimos dias: vitrine de vídeos e o feed por dia, estilo boleta.
-  var EXTRA = { videos: [], dias: {}, diegoDias: {} };
+  var EXTRA = { videos: [], dias: {}, diegoDias: {}, ano: null };
   estado.fita = 'dia'; estado.mesaFiltro = 'tudo';
   var SEMANA_CURTA = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
   function diaCurto(data) { var dt = new Date(data + 'T12:00:00-03:00'); return SEMANA_CURTA[dt.getUTCDay()] + ' ' + data.slice(8, 10); }
@@ -948,12 +948,62 @@
     }
   }
   function segFita() {
-    return '<div class="fita-seg" role="group" aria-label="Período do gráfico">' + [['dia', 'Dia'], ['semana', 'Semana'], ['mes', 'Mês']].map(function (o) {
+    return '<div class="fita-seg" role="group" aria-label="Período do gráfico">' + [['dia', 'Dia'], ['semana', 'Semana'], ['mes', 'Mês'], ['ano', 'Ano']].map(function (o) {
       return '<button type="button" data-fita="' + o[0] + '" aria-pressed="' + (estado.fita === o[0]) + '">' + o[1] + '</button>';
     }).join('') + '</div>';
   }
   // Semana (5 dias úteis) e Mês (até 22): os dias guardados lado a lado, cada dia com a mesma largura
+  // 07/12 (Diego): botão Ano. PTAX de venda de cada dia dos últimos 12 meses (Banco Central), com os meses embaixo,
+  // máxima e mínima marcadas e a linha dos avisos. Quando os meses passam, a janela anda sozinha.
+  function pontosDoAno() {
+    var a = EXTRA.ano, p = a && Array.isArray(a.pontos) ? a.pontos : [];
+    if (!p.length) return [];
+    var ult = p[p.length - 1].d, ini = (+ult.slice(0, 4) - 1) + ult.slice(4);
+    return p.filter(function (x) { return x.d > ini && x.v > 1; });
+  }
+  function desenharAno() {
+    var fig = $('#fig'), svg = fig.querySelector('svg'), W = fig.clientWidth || 360, H = fig.clientHeight || 230;
+    var cam = $('#fita-midia'); if (cam) cam.innerHTML = '';
+    var p = pontosDoAno();
+    if (p.length < 20) { svg.innerHTML = '<text x="' + W / 2 + '" y="' + H / 2 + '" text-anchor="middle">Carregando os 12 meses…</text>'; return; }
+    var pl = 14, pr = 14, pt = 92, pb = 22, k = p.length;
+    var vals = p.map(function (x) { return x.v; }), ref = vals[k - 1];
+    var avs = alertas(); avs.forEach(function (a) { if (Math.abs(a.valor / ref - 1) <= 0.06) vals.push(a.valor); });
+    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), rg = Math.max(hi - lo, 0.05); lo -= rg * 0.1; hi += rg * 0.08;
+    var X = function (i) { return pl + i / (k - 1) * (W - pl - pr); }, Y = function (v) { return pt + (hi - v) / (hi - lo) * (H - pt - pb); };
+    var g = '<defs><linearGradient id="area-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#83B8F2" stop-opacity=".16"/><stop offset="1" stop-color="#83B8F2" stop-opacity="0"/></linearGradient></defs>';
+    // meses: linha fina no primeiro dia de cada mês e o nome embaixo (um sim, um não se não couber)
+    var meses = []; p.forEach(function (x, i) { if (!i || x.d.slice(5, 7) !== p[i - 1].d.slice(5, 7)) meses.push(i); });
+    var passoM = (W - pl - pr) / Math.max(1, meses.length) < 26 ? 2 : 1;
+    meses.forEach(function (i, n) {
+      if (i) g += '<line class="fita-sep" x1="' + X(i).toFixed(1) + '" x2="' + X(i).toFixed(1) + '" y1="' + (pt - 6) + '" y2="' + (H - pb) + '"/>';
+      if (n % passoM) return;
+      var fim = n + 1 < meses.length ? meses[n + 1] : k - 1, xm = (X(i) + X(fim)) / 2;
+      if (fim - i < 6) return; // mês que mal começou fica sem nome
+      g += '<text class="ano-mes" x="' + xm.toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + MESES[+p[i].d.slice(5, 7) - 1] + '</text>';
+    });
+    var lav = linhasDeAviso(avs, lo, hi, Y, pl, W - pr, pt, H - pb); g += lav.linhas;
+    var linha = p.map(function (x, i) { return (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(x.v).toFixed(1); }).join(' ');
+    g += '<path d="' + linha + ' L' + X(k - 1).toFixed(1) + ' ' + (H - pb) + ' L' + X(0).toFixed(1) + ' ' + (H - pb) + 'Z" fill="url(#area-a)"/>';
+    g += '<path class="linha" d="' + linha + '"/>';
+    // máxima e mínima do período
+    var iMax = 0, iMin = 0; p.forEach(function (x, i) { if (x.v > p[iMax].v) iMax = i; if (x.v < p[iMin].v) iMin = i; });
+    [[iMax, 'máx', -8], [iMin, 'mín', 15]].forEach(function (m) {
+      var x = X(m[0]), y = Y(p[m[0]].v), txt = m[1] + ' ' + F.num(p[m[0]].v, 2), tw = txt.length * 6;
+      var tx = Math.max(pl, Math.min(W - pr - tw, x - tw / 2)), ty = y + m[2];
+      if (ty > H - pb - 2) { tx = x + 7 + tw > W - pr ? x - 7 - tw : x + 7; ty = y + 3.5; } // mínima colada no chão: o texto vai para o lado
+      g += '<circle class="ano-ext" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="2.6"/><text class="ano-ext-t" x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '">' + txt + '</text>';
+    });
+    g += lav.tags;
+    g += '<circle class="agora-pt" cx="' + X(k - 1).toFixed(1) + '" cy="' + Y(p[k - 1].v).toFixed(1) + '" r="3.6"/>';
+    svg.innerHTML = g;
+    // no alto: a PTAX mais recente e quanto andou em 12 meses
+    var pct = (p[k - 1].v / p[0].v - 1) * 100, sg = sinal(pct);
+    if (cam) cam.innerHTML = '<span class="fita-dia" style="left:' + pl + 'px"><small>PTAX ' + p[k - 1].d.slice(8, 10) + '/' + p[k - 1].d.slice(5, 7) + '</small><b>' + F.num(p[k - 1].v, 3) + '</b></span>' +
+      '<span class="fita-dia" style="left:' + (pl + 110) + 'px"><small>EM 12 MESES</small><em class="c-' + sg + '">' + (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + F.pct(Math.abs(pct)) + '</em></span>';
+  }
   function desenharPeriodo() {
+    if (estado.fita === 'ano') return desenharAno();
     var d = estado.dados, fig = $('#fig'); if (!fig) return;
     var svg = fig.querySelector('svg'), W = fig.clientWidth || 360, H = fig.clientHeight || 230;
     var dias = diasDaFita(d, estado.fita === 'mes' ? 22 : 5), k = dias.length;
@@ -1015,6 +1065,18 @@
         var on = fsel && it.f.id === fsel.id, tag = it.f.textoId ? 'do Diego' : it.f.agenda ? 'dado' : 'mercado';
         return '<button type="button" class="fl-lin' + (on ? ' on' : '') + '" data-fato="' + esc(it.f.id) + '" aria-pressed="' + !!on + '"><span class="fl-h">' + horaDe(it.em) + '</span><span class="fl-t">' + esc(it.f.titulo) + '<small>' + tag + (it.f.fonte ? ' · ' + esc(String(it.f.fonte)) : '') + '</small></span>' + dir + '</button>';
       }).join('');
+    } else if (estado.fita === 'ano') {
+      var p = pontosDoAno(), grupos = [];
+      p.forEach(function (x) { var m = x.d.slice(0, 7), gr = grupos[grupos.length - 1]; if (!gr || gr.m !== m) grupos.push(gr = { m: m, v: [] }); gr.v.push(x.v); });
+      html = '<div class="fl-cab"><span>' + (grupos.length ? MESES[+grupos[0].m.slice(5) - 1] + ' ' + grupos[0].m.slice(2, 4) + ' a ' + MESES[+grupos[grupos.length - 1].m.slice(5) - 1] + ' ' + grupos[grupos.length - 1].m.slice(2, 4) : '') + '</span><span>ptax no fim do mês · % sobre o mês anterior</span></div>';
+      html += grupos.map(function (gr, i) {
+        var fim = gr.v[gr.v.length - 1], antes = i ? grupos[i - 1].v[grupos[i - 1].v.length - 1] : null, pc = antes ? (fim / antes - 1) * 100 : null, sg = sinal(pc);
+        var atual = i === grupos.length - 1;
+        return '<div class="fl-lin fl-mes"><span class="fl-h">' + MESES[+gr.m.slice(5) - 1] + ' ' + gr.m.slice(2, 4) + '</span><span class="fl-t">mín ' + F.num(Math.min.apply(null, gr.v), 3) + ' · máx ' + F.num(Math.max.apply(null, gr.v), 3) +
+          '<small>' + gr.v.length + (gr.v.length === 1 ? ' pregão' : ' pregões') + (atual ? ' até agora' : '') + '</small></span>' +
+          '<span class="fl-v c-' + sg + '">' + F.num(fim, 3) + (pc != null ? '<small>' + (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + F.pct(Math.abs(pc)) + '</small>' : '') + '</span></div>';
+      }).reverse().join('');
+      html += '<p class="fl-fonte">Fonte: Banco Central do Brasil, PTAX de venda de cada dia útil.</p>';
     } else {
       var dias = diasDaFita(d, estado.fita === 'mes' ? 22 : 5).slice().reverse();
       html = '<div class="fl-cab"><span>' + (dias.length > 1 ? diaLongo(dias[dias.length - 1].data).toLowerCase() + ' a ' + diaLongo(dias[0].data).toLowerCase() : 'só hoje por enquanto') + '</span><span>fechamento · % sobre a véspera</span></div>';
@@ -1149,6 +1211,7 @@
     if (x.videos) EXTRA.videos = x.videos;
     if (x.dias) EXTRA.dias = x.dias;
     if (x.diegoDias) EXTRA.diegoDias = x.diegoDias;
+    if (x.ano) EXTRA.ano = x.ano;
     if (!estado.dados) return;
     if (estado.aba === 'agora') { desenharGrafico(); renderFitaLista(); }
     renderMesa(estado.dados);

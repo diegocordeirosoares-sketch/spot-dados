@@ -1331,3 +1331,12 @@ body.em-web .ag-hero:before{content:"";position:absolute;z-index:-1;right:100px;
 .leg .leg-aviso i{background:none;height:0;border-top:1.5px dotted #83B8F2}
 .fita[data-modo="semana"] .fita-leg:has(.leg-aviso)>span:first-child,.fita[data-modo="mes"] .fita-leg:has(.leg-aviso)>span:first-child{display:none}
 .av-lista i{margin-left:auto}
+/* 07/12: botão Ano */
+.fig .ano-mes{fill:var(--text-soft);font:500 9.5px ui-monospace,Menlo,monospace}
+.fig .ano-ext{fill:#121212;stroke:#C9CED3;stroke-width:1.4}
+.fig .ano-ext-t{fill:#C9CED3;font:500 9.5px ui-monospace,Menlo,monospace}
+.fl-mes{cursor:default}
+.fl-fonte{margin:10px 0 0;font:500 10px ui-monospace,Menlo,monospace;color:var(--text-soft)}
+.fita-seg button{padding:6px 9px}
+.fita[data-modo="ano"] .leg-ontem{display:none}
+.fita[data-modo="ano"] .fita-leg>span:first-child,.fita[data-modo="ano"] .fita-faixa{display:none}
