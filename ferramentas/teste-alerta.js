@@ -2,7 +2,7 @@
 // Rodar com servidor em 8765; usa /tmp/pv/serie-hoje.json (série do dia gravada pelo Worker).
 const { chromium, devices } = require('playwright');
 const fs = require('fs');
-const base = JSON.parse(fs.readFileSync('require("path").join(__dirname, "..", "diego.json")', 'utf8'));
+const base = JSON.parse(fs.readFileSync(require('path').join(__dirname, '..', 'diego.json'), 'utf8'));
 base.textos = base.textos.filter(t => !/teste de aviso/.test(t.titulo));
 const AL = { id: 'al1', tipo: 'alerta', titulo: '🔻 USD/BRL -1,0%', texto: 'O dólar cai *1,0%* frente ao real agora e vai a R$ 5,648. O motivo vem em seguida.', resumo: 'Dólar cai 1,0% e vai a R$ 5,648', criadoEm: '2026-12-07T11:18:30-03:00', publicadoEm: '2026-12-07T11:18:30-03:00', origem: 'rotina' };
 const MO = { id: 'mo1', tipo: 'alerta-motivo', titulo: 'Por que o dólar caiu', texto: 'O governo anunciou corte de gastos maior que o esperado na nova etapa do plano fiscal.', resumo: 'Governo anunciou corte de gastos maior que o esperado', criadoEm: '2026-12-07T11:19:30-03:00', publicadoEm: '2026-12-07T11:19:30-03:00', origem: 'rotina' };
