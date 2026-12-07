@@ -8,7 +8,8 @@ Uso:
 Tipos: expectativa, vies, agenda, expectativa-dado, dado, leilao, fechamento, outro.
 O texto vai no formato do WhatsApp (com *negrito*), igual ao que é mandado ao Diego.
 Por padrão cai na caixa de entrada do gerencial. Se o Diego ligou "Publicar resultado de dado
-direto" (config.json), o tipo dado vai direto ao ar.
+direto" (config.json), o tipo dado vai direto ao ar, e também a nova versão de um texto
+de expectativa, viés, agenda ou fechamento que já está no ar hoje (substitui a antiga).
 
 Grava por git (clone raso guardado em --pasta, padrão ~/spot-dados): pull, grava, commit, push.
 Precisa do repositório diegocordeirosoares-sketch/spot-dados anexado à sessão com acesso de escrita.
@@ -17,6 +18,7 @@ import argparse, datetime, json, os, random, re, subprocess, sys
 
 URL = 'https://github.com/diegocordeirosoares-sketch/spot-dados'
 TIPOS = {'expectativa', 'vies', 'agenda', 'expectativa-dado', 'dado', 'leilao', 'fechamento', 'outro'}
+ATUALIZAVEIS = {'expectativa', 'vies', 'agenda', 'fechamento'}
 BR = datetime.timezone(datetime.timedelta(hours=-3))
 
 
@@ -74,15 +76,24 @@ def main():
     for _ in range(4):
         preparar(pasta)
         cfg = ler(pasta, 'config.json') or {}
-        if a.tipo == 'dado' and cfg.get('autoPublicarDado'):
-            hoje = agora.date().isoformat()
-            d = ler(pasta, 'diego.json')
+        hoje = agora.date().isoformat()
+        no_ar = ler(pasta, 'diego.json')
+        atualiza = (a.tipo in ATUALIZAVEIS and no_ar and no_ar.get('data') == hoje
+                    and any(t.get('tipo') == a.tipo for t in no_ar.get('textos', [])))
+        if cfg.get('autoPublicarDado') and (a.tipo == 'dado' or atualiza):
+            d = no_ar
             if d and d.get('data') != hoje:
                 escrever(pasta, f"historico/{d['data']}.json", d)
                 d = None
             d = d or {'versao': 1, 'data': hoje, 'audio': None, 'textos': []}
             item['publicadoEm'] = agora.isoformat()
-            d['textos'] = [t for t in d.get('textos', []) if t.get('id') != ident] + [item]
+            fica = [t for t in d.get('textos', []) if t.get('id') != ident and not (atualiza and t.get('tipo') == a.tipo)]
+            d['textos'] = fica + [item]
+            if atualiza:  # versões anteriores do mesmo texto que ainda estejam na caixa saem
+                cx = os.path.join(pasta, 'caixa')
+                for n in (os.listdir(cx) if os.path.isdir(cx) else []):
+                    if re.fullmatch(agora.strftime('%Y%m%d') + r'-\d{6}-' + re.escape(a.tipo) + r'-[0-9a-f]{4}\.json', n):
+                        os.remove(os.path.join(cx, n))
             d['atualizadoEm'] = agora.isoformat()
             escrever(pasta, 'diego.json', d)
             msg, fim = 'No ar (automático): ' + titulo, 'publicado direto no $pot: '
