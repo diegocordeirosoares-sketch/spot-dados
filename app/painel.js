@@ -1307,7 +1307,10 @@
     // sem foto no fato mais forte: a do fato mais novo do dia que tiver foto
     var com = (x.d.linhaDoTempo || []).concat(x.d.agenda || []).filter(function (y) { return fotoSegura(y.foto || (y.resultado && y.resultado.foto)); });
     com.sort(function (p, q) { return new Date(q.em) - new Date(p.em); });
-    return com.length ? fotoSegura(com[0].foto || (com[0].resultado && com[0].resultado.foto)) : null;
+    if (com.length) return fotoSegura(com[0].foto || (com[0].resultado && com[0].resultado.foto));
+    // sem foto mandada pela rotina: a que o robô do GitHub achou na Agência Brasil para o dia
+    var fm = EXTRA.fotosMesa && EXTRA.fotosMesa[x.data];
+    return fm && /\/Ag[êe]ncia Brasil$/.test(fm.credito || '') ? fotoSegura(fm) : null;
   }
   function ddmm(data) { return data.slice(8, 10) + '/' + data.slice(5, 7); }
   // gráfico pequeno do card: linha fina, fechamento de ontem tracejado, ponto final com o valor, 9h e 17h embaixo
@@ -1423,6 +1426,7 @@
     if (x.dias) EXTRA.dias = x.dias;
     if (x.diegoDias) EXTRA.diegoDias = x.diegoDias;
     if (x.ano) EXTRA.ano = x.ano;
+    if (x.fotosMesa) EXTRA.fotosMesa = x.fotosMesa;
     if (!estado.dados) return;
     if (estado.aba === 'agora') { desenharGrafico(); renderFitaLista(); }
     renderMesa(estado.dados);

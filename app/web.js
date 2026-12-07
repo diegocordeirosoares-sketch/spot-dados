@@ -85,6 +85,9 @@
     pegar('videos.json').then(function (v) {
       if (v && Array.isArray(v.videos)) { extra.videos = v.videos; guardar('spot-videos', v); avisarPainel(); }
     });
+    // 07/12 (Diego): foto da Agência Brasil para o cartão de cada dia da Mesa (fotos/mesa.json, gravado pelo GitHub)
+    var fotos = function () { pegar('fotos/mesa.json').then(function (f) { if (f && f.versao === 1 && f.dias) { extra.fotosMesa = f.dias; avisarPainel(); } }); };
+    fotos(); setInterval(function () { if (document.visibilityState !== 'hidden') fotos(); }, 600000);
     // 07/12: botão Ano = PTAX de cada dia dos últimos 13 meses (historico/ano.json, gravado todo dia útil pelo GitHub Actions)
     pegar('historico/ano.json').then(function (a) {
       if (a && a.versao === 1 && Array.isArray(a.pontos) && a.pontos.length) { extra.ano = a; guardar('spot-ano', a); avisarPainel(); }

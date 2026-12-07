@@ -54,15 +54,13 @@ def dias_recentes():
     h = ler(os.path.join(RAIZ, 'hoje.json'))
     if h and h.get('edicao', {}).get('data'):
         out[h['edicao']['data']] = h
-    for p in sorted(glob.glob(os.path.join(RAIZ, 'historico', '*.json'))):
-        m = re.search(r'(?:hoje-)?(\d{4}-\d{2}-\d{2})\.json$', p)
+    # historico/hoje-AAAA-MM-DD.json é o dia inteiro; historico/AAAA-MM-DD.json são só os textos do Diego
+    for p in sorted(glob.glob(os.path.join(RAIZ, 'historico', 'hoje-*.json'))):
+        m = re.search(r'hoje-(\d{4}-\d{2}-\d{2})\.json$', p)
         if not m or m.group(1) in out:
             continue
         d = ler(p)
         if d and isinstance(d.get('linhaDoTempo'), list):
-            # o arquivo fechado do dia vale mais que o hoje-AAAA-MM-DD da manhã
-            if os.path.basename(p).startswith('hoje-') and os.path.exists(os.path.join(RAIZ, 'historico', m.group(1) + '.json')):
-                continue
             out[m.group(1)] = d
     datas = sorted(out)[-6:]
     return {k: out[k] for k in datas}
@@ -72,7 +70,9 @@ def titulos_do_dia(data, d):
     lt = [e for e in d.get('linhaDoTempo') or [] if str(e.get('em', '')).startswith(data) and e.get('tipo') != 'diego']
     dec = [e['titulo'] for e in lt if e.get('decisivo')]
     ag = [a.get('titulo', '') for a in d.get('agenda') or [] if str(a.get('em', '')).startswith(data) and a.get('resultado')]
-    return dec + ag + [e['titulo'] for e in lt if not e.get('decisivo')]
+    # o alerta da escada ("USD/BRL -1,0%") não diz o assunto: fica de fora da busca
+    alerta = re.compile(r'USD/BRL|^\W*[-+]?\d+,\d+%')
+    return [t for t in dec + ag + [e['titulo'] for e in lt if not e.get('decisivo')] if t and not alerta.search(t)]
 
 
 def palavras(titulos):
