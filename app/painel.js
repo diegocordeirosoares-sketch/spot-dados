@@ -2216,7 +2216,7 @@
     var re = el.getBoundingClientRect(), u = null;
     el.querySelectorAll('.sw-botao svg > *, .spot-n').forEach(function (k) { var r = k.getBoundingClientRect(); if (!r.width || !r.height) return; u = u ? { l: Math.min(u.l, r.left), t: Math.min(u.t, r.top), r: Math.max(u.r, r.right), b: Math.max(u.b, r.bottom) } : { l: r.left, t: r.top, r: r.right, b: r.bottom }; });
     var vis = u ? { ox: u.l - re.left - 3, oy: u.t - re.top - 3, w: u.r - u.l + 6, h: u.b - u.t + 6 } : { ox: -3, oy: -3, w: w + 6, h: h + 6 };
-    var cab = $('#rolagem').getBoundingClientRect().top, doca = ($('.doca') || { getBoundingClientRect: function () { return { top: innerHeight }; } }).getBoundingClientRect().top;
+    var cab = $('#rolagem').getBoundingClientRect().top, dk = $('.doca'), doca = dk ? Math.min(dk.getBoundingClientRect().top, innerHeight - dk.offsetHeight - 12) : innerHeight; // 07/12: a barra some ao rolar, mas volta: o $pot nunca senta no lugar dela
     var W = innerWidth, m = 6, alto = cab + m, baixo = doca - h - m, cx = caixasDeInformacao(), melhor = null;
     var ant = web.lugarXY || { x: W - w - m, y: baixo };
     // a área do desenho é menor que a caixa: as orelhas e a sombra podem encostar em algo sem atrapalhar

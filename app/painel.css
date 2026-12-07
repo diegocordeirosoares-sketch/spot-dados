@@ -1426,11 +1426,12 @@ body.em-web .arr-info em.c-up{color:var(--positive)}body.em-web .arr-info em.c-d
 body.em-web .mesa-cards{gap:12px}
 body.em-web .mc.mc-novo{flex:0 0 86%;max-width:340px;min-height:0;height:auto;padding:0 18px 16px;border-radius:16px;background:#191C20;color:#F7F7F5;justify-content:flex-start;gap:0}
 body.em-web .mc.mc-novo:before{display:none}
-body.em-web .mc-novo .mc-foto{position:absolute;left:0;right:0;top:0;height:170px;background:#191C20 center/cover no-repeat;filter:grayscale(1) brightness(.42);-webkit-mask-image:linear-gradient(to bottom,#000 45%,transparent 100%);mask-image:linear-gradient(to bottom,#000 45%,transparent 100%)}
+body.em-web .mc-novo .mc-foto{position:absolute;left:0;right:0;top:0;height:200px;background:#191C20 center/cover no-repeat;filter:grayscale(1) brightness(.58) contrast(1.05);-webkit-mask-image:linear-gradient(to bottom,#000 50%,transparent 100%);mask-image:linear-gradient(to bottom,#000 50%,transparent 100%)}
 body.em-web .mc-novo .mc-cred{position:absolute;top:12px;right:12px;max-width:72%;padding:3px 7px;border-radius:5px;background:rgba(18,18,18,.82);font:400 9.5px "Plex Mono",ui-monospace,monospace;color:#d9dbde;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:1}
 body.em-web .mc-novo>*{position:relative}
 body.em-web .mc-novo .mc-cab{display:block;padding-top:22px}
-body.em-web .mc-novo.com-foto .mc-cab{padding-top:44px}
+body.em-web .mc-novo.com-foto .mc-cab{padding-top:62px}
+body.em-web .mc-novo.com-foto .mc-cab b{text-shadow:0 1px 12px rgba(0,0,0,.55)}
 body.em-web .mc-novo .mc-eti{display:block;font:600 11px "Plex Mono",ui-monospace,monospace;letter-spacing:.04em;color:#c9ccd0;opacity:1}
 body.em-web .mc-novo .mc-cab b{display:block;margin:8px 0 0;font:300 24px/1.16 "Plex Serif",Georgia,serif;letter-spacing:-.005em;color:#F7F7F5;-webkit-line-clamp:unset;overflow:visible}
 body.em-web .mc-novo .mc-lista{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-direction:column;gap:9px}
