@@ -14,3 +14,6 @@ jobs:
           curl -sS "https://spot-avisos.mesadecambio.workers.dev/serie"; echo
           curl -sS "https://spot-avisos.mesadecambio.workers.dev/diag"; echo
           curl -sS "https://economia.awesomeapi.com.br/json/last/USD-BRL"; echo
+          curl -sS -A "Mozilla/5.0" "https://query1.finance.yahoo.com/v8/finance/chart/BRL=X?interval=5m&range=1d" | head -c 600; echo
+          curl -sS "https://api.bcb.gov.br/dados/serie/bcdata.sgs.1/dados/ultimos/1?formato=json"; echo
+          curl -sS "https://economia.awesomeapi.com.br/json/last/USD-BRL" -D - -o /dev/null | head -20
