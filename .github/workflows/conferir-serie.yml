@@ -1,0 +1,16 @@
+name: Conferir linha do dia
+on:
+  push:
+    branches: [claude/project-thread-ljkc5i]
+    paths: [.github/workflows/conferir-serie.yml]
+jobs:
+  ver:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Serie de hoje
+        run: |
+          date -u
+          curl -sS "https://spot-avisos.mesadecambio.workers.dev/serie?dia=$(TZ=America/Sao_Paulo date +%F)"; echo
+          curl -sS "https://spot-avisos.mesadecambio.workers.dev/serie"; echo
+          curl -sS "https://spot-avisos.mesadecambio.workers.dev/diag"; echo
+          curl -sS "https://economia.awesomeapi.com.br/json/last/USD-BRL"; echo
