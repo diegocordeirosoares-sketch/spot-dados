@@ -7,12 +7,11 @@ jobs:
   ver:
     runs-on: ubuntu-latest
     steps:
-      - name: Site publicado v50
+      - name: Perfil, envio do codigo por e-mail (endereco de teste do Resend)
         run: |
           date -u
-          B=https://app.mesadecambio.com.br
-          curl -sSL "$B/app/sw.js" | grep -o "spot-app-v[0-9]*"
-          curl -sSL "$B/app/web.js" | grep -o "painel.js?v=[0-9]*"
-          curl -sSL "$B/app/painel.css?v=50" | grep -c "mesa-so-semana"
-          curl -sSL "$B/app/painel.js?v=50" | grep -c "mesa-so-semana"
-# v50
+          W=https://spot-avisos.mesadecambio.workers.dev
+          curl -sS -X POST "$W/conta/codigo" -H 'Content-Type: application/json' -H 'Origin: https://app.mesadecambio.com.br' --data '{"email":"delivered@resend.dev","aceite":"2026-12-07"}' -w ' HTTP %{http_code}\n'
+          curl -sS -X POST "$W/conta/entrar" -H 'Content-Type: application/json' --data '{"email":"delivered@resend.dev","codigo":"000000"}' -w ' HTTP %{http_code}\n'
+          curl -sS -X POST "$W/conta/ler" -H 'Content-Type: application/json' --data '{"token":"x"}' -w ' HTTP %{http_code}\n'
+# perfil
