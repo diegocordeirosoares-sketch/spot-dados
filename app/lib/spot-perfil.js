@@ -26,7 +26,7 @@
   }
   function aplicarConta(c) {
     if (!c) return false;
-    var s = sessao() || {}; s.email = c.email; s.telefone = c.telefone || ''; por('spot-conta', JSON.stringify(s));
+    var s = sessao() || {}; s.email = c.email; s.telefone = c.telefone || ''; s.contato = !!c.contato; por('spot-conta', JSON.stringify(s));
     if (c.apelido && !apelido()) por('spot-apelido', c.apelido);
     return true;
   }
@@ -48,11 +48,12 @@
     logado: function () { var s = sessao(); return !!(s && s.token); },
     email: function () { var s = sessao(); return (s && s.email) || ''; },
     telefone: function () { var s = sessao(); return (s && s.telefone) || ''; },
+    aceitaContato: function () { var s = sessao(); return !!(s && s.contato); },
     pedirCodigo: function (email) { return chamar('/conta/codigo', { email: email, aceite: VERSAO_TERMOS }); },
     entrar: function (email, codigo) {
       return chamar('/conta/entrar', { email: email, codigo: codigo }).then(function (j) {
         if (!j.ok) return j;
-        por('spot-conta', JSON.stringify({ token: j.token, email: j.conta.email, telefone: j.conta.telefone || '' }));
+        por('spot-conta', JSON.stringify({ token: j.token, email: j.conta.email, telefone: j.conta.telefone || '', contato: !!j.conta.contato }));
         if (j.conta.apelido && !apelido()) por('spot-apelido', j.conta.apelido);
         // aparelho novo (nada guardado aqui) recebe o que estava na conta; senão, este celular manda o que tem
         var loc = dadosLocais(), temLocal = Object.keys(loc).length > 0;

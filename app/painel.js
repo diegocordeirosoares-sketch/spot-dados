@@ -2200,7 +2200,8 @@
     f = abrirFolha('<div class="pn-cab"><small>$pot</small><h3>Perfil</h3></div>' +
       '<p class="folha-eti">Como quer ser chamado</p>' + campoApelido(SC.apelido()) +
       (log ? '<div class="pf-lin"><span>E-mail</span><b>' + esc(SC.email()) + '</b></div>' +
-        '<p class="folha-eti">Telefone, se quiser contato da Mesa</p><label class="campo-valor pf-campo pf-tel"><input id="pf-tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="(27) 99999-0000" value="' + esc(foneBR(SC.telefone())) + '" aria-label="Telefone"></label>' : '') +
+        '<p class="folha-eti">Telefone, se quiser contato da Mesa</p><label class="campo-valor pf-campo pf-tel"><input id="pf-tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="(27) 99999-0000" value="' + esc(foneBR(SC.telefone())) + '" aria-label="Telefone"></label>' +
+        '<label class="pf-aceite"><input type="checkbox" id="pf-contato"' + (SC.aceitaContato() ? ' checked' : '') + '><span>Aceito que o Diego me procure, pelo <span class="pf-nb">(27) 9 8114&#8209;5854</span>, para saber da minha experiência no app. Dá para desmarcar quando quiser.</span></label>' : '') +
       '<p class="pf-ok-msg" role="status">' + esc(aviso) + '</p><p class="alerta-msg" id="pf-msg" role="status" aria-live="polite"></p>' +
       '<button class="folha-ok" type="button" id="pf-ok">Pronto</button>' +
       '<div class="pn-lista pf-mais">' + (log ? '<button type="button" class="pn-lin" data-pf="sair"><span class="pn-t">Sair deste celular</span>' + SETA_PN + '</button><button type="button" class="pn-lin" data-pf="apagar"><span class="pn-t">Apagar minha conta</span>' + SETA_PN + '</button>'
@@ -2211,7 +2212,7 @@
     bt.onclick = function () {
       SC.definirApelido(f.querySelector('#pf-apelido').value);
       var tel = f.querySelector('#pf-tel');
-      if (tel && log) { var t = tel.value.replace(/[^\d+]/g, ''); if (t && (t.length < 10 || t.length > 16)) { msg.textContent = 'Confira o telefone, com DDD.'; return; } SC.salvar({ telefone: t }); }
+      if (tel && log) { var t = tel.value.replace(/[^\d+]/g, ''); if (t && (t.length < 10 || t.length > 16)) { msg.textContent = 'Confira o telefone, com DDD.'; return; } var ct = f.querySelector('#pf-contato'); if (ct && ct.checked && !t) { msg.textContent = 'Para o Diego te procurar, informe o telefone com DDD.'; return; } SC.salvar({ telefone: t, contato: !!(ct && ct.checked) }); }
       folhaPainel();
     };
   }

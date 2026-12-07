@@ -60,7 +60,7 @@ await p1.fill('#pf-cod', ultimoCodigo() === '123456' ? '654321' : '123456'); awa
 ok(/Código errado/.test(await p1.textContent('#pf-msg')), 'código errado avisa');
 await p1.fill('#pf-cod', ultimoCodigo()); await p1.waitForTimeout(1200);
 ok(await p1.locator('.pf-ok-msg', { hasText: 'guardado' }).count() === 1, 'código certo entra (sem senha)');
-await p1.fill('#pf-tel', '(27) 99999-0000'); await p1.click('#pf-ok'); await p1.waitForTimeout(800);
+await p1.fill('#pf-tel', '(27) 99999-0000'); await p1.check('#pf-contato'); await p1.click('#pf-ok'); await p1.waitForTimeout(800);
 await p1.click('.pn-lin[data-pn="perfil"]'); await p1.waitForTimeout(500);
 await p1.screenshot({ path: PASTA + '/6-perfil-guardado.png' });
 const nEmails = emails.length; await p1.reload(); await p1.waitForTimeout(3000); await p1.clock.runFor(5000);
@@ -68,6 +68,7 @@ ok(await p1.evaluate(() => SpotPerfil.logado()) && emails.length === nEmails, 'a
 await p1.click('[data-painel]'); await p1.waitForTimeout(400); await p1.click('.pn-lin[data-pn="perfil"]'); await p1.waitForTimeout(400);
 let c = contaGuardada();
 ok(c && c.email === 'ana@teste.com' && c.apelido === 'ana.souza' && c.telefone === '27999990000' && c.aceite && c.aceite.versao === '2026-12-07', 'servidor guardou e-mail, apelido, telefone e o aceite dos termos');
+ok(c && c.contato && c.contato.sim && c.contato.em, 'servidor guardou o aceite de contato do Diego, com data');
 ok(c && c.dados && /paga/.test(c.dados['spot-perfil']) && /Fornecedor/.test(c.dados['spot-vencs']), 'servidor guardou lado e vencimentos');
 ok(!JSON.stringify([...mapa.values()]).includes(ultimoCodigo()), 'código não fica guardado em texto');
 
@@ -87,6 +88,11 @@ await p2.clock.runFor(61000); await p2.waitForTimeout(800);
 ok(/Viagem/.test((contaGuardada().dados || {})['spot-vencs'] || ''), 'mudança no segundo celular sobe sozinha em até 1 minuto');
 await p1.evaluate(() => SpotPerfil.sincronizar()); await p1.waitForTimeout(800);
 ok(/Viagem/.test(await p1.evaluate(() => localStorage.getItem('spot-vencs'))), 'primeiro celular recebe a mudança ao voltar para o app');
+ok(await p1.isChecked('#pf-contato'), 'caixa de contato aparece marcada');
+await p1.screenshot({ path: PASTA + '/8-contato-do-diego.png' });
+await p1.uncheck('#pf-contato'); await p1.click('#pf-ok'); await p1.waitForTimeout(800);
+ok(contaGuardada().contato.sim === false, 'desmarcar a caixa tira o aceite no servidor');
+await p1.click('.pn-lin[data-pn="perfil"]'); await p1.waitForTimeout(400);
 // sair e apagar
 await p2.click('[data-pf="sair"]'); await p2.waitForTimeout(600);
 ok(await p2.evaluate(() => !SpotPerfil.logado() && localStorage.getItem('spot-apelido') === 'ana.souza'), 'sair deste celular mantém as escolhas no aparelho');

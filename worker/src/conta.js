@@ -41,7 +41,7 @@ function codigo6() {
   return String(n).padStart(6, '0');
 }
 function publico(c) {
-  return { email: c.email, apelido: c.apelido || '', telefone: c.telefone || '', dados: c.dados || null, atualizadoEm: c.atualizadoEm || null, criadaEm: c.criadaEm, aceite: c.aceite || null };
+  return { email: c.email, apelido: c.apelido || '', telefone: c.telefone || '', contato: !!(c.contato && c.contato.sim), dados: c.dados || null, atualizadoEm: c.atualizadoEm || null, criadaEm: c.criadaEm, aceite: c.aceite || null };
 }
 async function contaDoToken(env, token) {
   if (typeof token !== 'string' || token.length !== 64) return null;
@@ -134,6 +134,9 @@ export async function tratarConta(path, b, env, ip, fetcher) {
     const c = s.conta;
     if ('apelido' in b) c.apelido = limparApelido(b.apelido);
     if ('telefone' in b) c.telefone = limparTelefone(b.telefone);
+    // 07/12 (Diego): consentimento opcional para o Diego ligar e saber da experiência no app (só com telefone)
+    if ('contato' in b) c.contato = b.contato && c.telefone ? { sim: true, em: new Date().toISOString() } : { sim: false, em: new Date().toISOString() };
+    if (!c.telefone && c.contato && c.contato.sim) c.contato = { sim: false, em: new Date().toISOString() };
     if ('dados' in b) {
       const txt = JSON.stringify(b.dados || null);
       if (txt.length > 12000) return [{ erro: 'grande' }, 413];

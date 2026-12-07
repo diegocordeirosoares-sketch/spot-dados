@@ -1543,3 +1543,4 @@ body.em-web .mc-novo:has(.mc-atual) .mc-cab b{-webkit-line-clamp:2}
 .pf-ok-msg:empty{display:none}
 .pf-mais{margin-top:10px}
 .folha-ok.pf-perigo{background:#FF5C5C;color:#fff}
+.pf-nb{white-space:nowrap}
