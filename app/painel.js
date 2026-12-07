@@ -456,6 +456,7 @@
       '<button class="play" type="button" aria-label="Tocar o áudio"' + (url ? '' : ' disabled') + '>' + PLAY + '</button>' +
       '<div class="who"><b>' + esc(titulo) + '</b><small>' + I.fone + '<span data-tempo>' + (url ? (dur ? 'Áudio da Mesa · ' + mmss(dur) : 'Carregando…') : 'Ainda não gravado nesta edição') + '</span></small>' +
       (url ? '<div class="barra"><i data-progresso></i></div>' : '') + '</div>' +
+      (urlSegura(url) ? '<button class="vel" type="button" data-vel aria-label="Velocidade do áudio">' + VEL_ROT[velAudio()] + '</button>' : '') +
       (urlSegura(url) ? '<audio preload="metadata" src="' + esc(url) + '"></audio>' : '') + '</div>';
   }
   // Faixa fina do Diego: uma linha com o último texto; tocar leva a O que mexeu. O áudio, quando há, fica logo abaixo.
@@ -759,10 +760,21 @@
     ligarPlayer($('#p-vem .player'));
   }
   function mmss(s) { s = Math.round(s || 0); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+  // 07/12 (Diego): velocidade como no WhatsApp (1x, 1,5x, 2x). Fica guardada para os próximos áudios.
+  var VELS = [1, 1.5, 2], VEL_ROT = { 1: '1x', 1.5: '1,5x', 2: '2x' };
+  function velAudio() { var v = 1; try { v = +localStorage.getItem('spot-vel') || 1; } catch (e) {} return VELS.indexOf(v) >= 0 ? v : 1; }
   // Um player por vez: tocar um pausa o outro (Agora e Vem aí usam o mesmo áudio).
   function ligarPlayer(pl) {
     if (!pl) return;
     var au = pl.querySelector('audio'); if (!au) return;
+    var bv = pl.querySelector('[data-vel]');
+    au.playbackRate = au.defaultPlaybackRate = velAudio();
+    if (bv) bv.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var v = VELS[(VELS.indexOf(velAudio()) + 1) % VELS.length];
+      try { localStorage.setItem('spot-vel', v); } catch (x) {}
+      au.playbackRate = au.defaultPlaybackRate = v; bv.textContent = VEL_ROT[v]; conta('toque/audio-vel-' + v);
+    });
     var bt = pl.querySelector('.play'), tempo = pl.querySelector('[data-tempo]'), prog = pl.querySelector('[data-progresso]');
     // Áudio gravado no navegador às vezes não informa a duração: aí vale a que o gerencial mediu.
     au.addEventListener('loadedmetadata', function () { if (isFinite(au.duration)) tempo.textContent = 'Áudio da Mesa · ' + mmss(au.duration); });
@@ -775,6 +787,7 @@
     au.addEventListener('ended', function () { pl.classList.remove('tocando'); bt.setAttribute('aria-label', 'Tocar o áudio'); });
     au.addEventListener('pause', function () { pl.classList.remove('tocando'); bt.setAttribute('aria-label', 'Tocar o áudio'); });
     au.addEventListener('play', function () {
+      au.playbackRate = velAudio();
       document.querySelectorAll('.player audio').forEach(function (o) { if (o !== au && !o.paused) o.pause(); });
       pl.classList.add('tocando'); bt.setAttribute('aria-label', 'Pausar');
     });
@@ -918,6 +931,7 @@
   }
   function abrirMidia(id) {
     var m = midiaPorId(id); if (!m) return;
+    if (m.a) { var ka = 'diego:audio:' + (m.a.id || m.a.url); verNovidade(ka, ka); }
     if (m.tipo === 'audio') {
       var f = abrirFolha('<p class="folha-eti">áudio do Diego · ' + diaLongo(F.dataISO(m.em)).toLowerCase() + ' · ' + horaDe(m.em) + '</p>' + playerHTML(m.a.url, m.titulo, m.a.duracaoSeg) + '<button class="folha-leve" type="button" data-fechar>Fechar</button>', true);
       ligarPlayer(f.querySelector('.player')); return;
@@ -1215,8 +1229,8 @@
     html += '<div class="sec-h"><h2>Linha do tempo</h2><span>' + dias.length + (dias.length === 1 ? ' dia' : ' dias') + '</span></div>';
     dias.forEach(function (x) {
       var s = x.d.serie || [], fc = fechamentoDia(x), sg = sinal(fc.pct), linhas = [];
-      textosDoDia(x.data).forEach(function (t) { linhas.push({ em: t.publicadoEm || t.criadoEm, tag: 'Do Diego', tit: t.titulo, chave: 'tx:' + x.data + ':' + t.id }); });
-      midiaDoDia(x.data).forEach(function (m) { linhas.push({ em: m.em, tag: m.tipo === 'video' ? 'Vídeo do Diego' : 'Áudio do Diego', tit: m.titulo, midia: m.id }); });
+      textosDoDia(x.data).forEach(function (t) { linhas.push({ em: t.publicadoEm || t.criadoEm, tag: 'Do Diego', tit: t.titulo, chave: 'tx:' + x.data + ':' + t.id, novo: !!estado.novos['dg-' + t.id] }); });
+      midiaDoDia(x.data).forEach(function (m) { linhas.push({ em: m.em, tag: m.tipo === 'video' ? 'Vídeo do Diego' : 'Áudio do Diego', tit: m.titulo, midia: m.id, novo: !!(m.a && estado.novos['diego:audio:' + (m.a.id || m.a.url)]) }); });
       fatosDoDia(x.d).forEach(function (f) { if (!f.textoId) linhas.push({ em: f.em, fonte: f.agenda ? 'Dado' + (f.fonte ? ' · ' + f.fonte : '') : (f.fonte || 'Mercado'), tit: f.titulo, sub: f.frase, chave: 'ft:' + x.data + ':' + f.id }); });
       linhas.sort(function (a, b) { return new Date(b.em) - new Date(a.em); });
       html += '<div class="mesa-dia" id="mesa-' + x.data + '"><span>' + diaLongo(x.data) + (x.data === hojeData(d) ? ' · HOJE' : '') + '</span><span class="c-' + sg + '">' + (fc.valor != null ? F.num(fc.valor, 3) : '') + (fc.pct != null ? ' <em>' + (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + F.pct(Math.abs(fc.pct)) + '</em>' : '') + '</span></div>';
@@ -1224,7 +1238,7 @@
         var v = s.length ? valorEm(s, l.em) : null, m = [];
         m.push(l.tag ? '<span class="dg-tag">' + l.tag + '</span>' : '<span>' + esc(l.fonte) + '</span>');
         if (v != null) m.push('<span class="dot"></span><span class="p">R$ ' + F.num(Math.round(v * 1000) / 1000, 3) + '</span>');
-        return '<li><div class="ev-mexeu" role="button" tabindex="0"' + (l.midia ? ' data-midia="' + esc(l.midia) + '"' : ' data-mesa-item="' + esc(l.chave) + '"') + '><span class="h">' + (F.dataISO(l.em) !== x.data ? diaCurto(F.dataISO(l.em)).toLowerCase() + '<br>' : '') + horaDe(l.em) + '</span><div><b>' + esc(l.tit) + '</b>' +
+        return '<li><div class="ev-mexeu" role="button" tabindex="0"' + (l.midia ? ' data-midia="' + esc(l.midia) + '"' : ' data-mesa-item="' + esc(l.chave) + '"') + '><span class="h">' + (F.dataISO(l.em) !== x.data ? diaCurto(F.dataISO(l.em)).toLowerCase() + '<br>' : '') + horaDe(l.em) + '</span><div><b>' + (l.novo ? '<i class="nv" aria-label="ainda não visto"></i>' : '') + esc(l.tit) + '</b>' +
           (l.sub ? '<div class="zap curto">' + esc(l.sub) + '</div>' : '') + '<div class="m">' + m.join('') + '</div></div></div></li>';
       }).join('') + '</ul>' : '<p class="fl-vazio">Nada marcado neste dia.</p>';
     });
@@ -1235,6 +1249,7 @@
     var pz = chave.split(':'), tipo = pz[0], data = pz[1], id = pz.slice(2).join(':');
     if (tipo === 'tx') {
       var t = textosDoDia(data).filter(function (x) { return x.id === id; })[0]; if (!t) return;
+      verNovidade('diego:texto:' + id, 'dg-' + id);
       abrirFolha('<p class="folha-eti">do Diego · ' + diaLongo(data).toLowerCase() + ' · ' + horaDe(t.publicadoEm || t.criadoEm) + '</p><h3>' + esc(t.titulo) + '</h3><div class="rico-claro">' + textoRico(t.texto) + '</div><button class="folha-leve" type="button" data-fechar>Fechar</button>', true);
       return;
     }
@@ -2178,7 +2193,21 @@
     var d = estado.dados, t = taxaDoSpot(), p = perfil(), vs = vencs().filter(function (x) { return diasAte(x.data) >= 0; }), n = qtosNovos(), al = alertas();
     var nomeLado = p ? ((RODA.LADOS.filter(function (l) { return l.id === p.objetivo; })[0] || RODA.LADOS.filter(function (l) { return l.conta === p.lado; })[0] || {}).t || '') : '';
     var nFatos = fatosDoDia(d).length;
-    var opcoes = [
+    var opcoes = [];
+    // 07/12 (Diego): com novidades não vistas, a primeira opção leva à Mesa, onde elas têm o ponto azul.
+    // O recado com o número aparece uma vez por leva; nos toques seguintes a opção continua na frente, sem repetir o recado.
+    var fala = null;
+    if (n) {
+      opcoes.push({ id: 'novidades', t: n === 1 ? 'Ver a novidade' : 'Ver as ' + n + ' novidades', s: 'na Mesa, com o ponto azul', novo: true, acao: function () { irPara('mesa'); setTimeout(function () { var a = document.querySelector('#p-mesa .nv'); if (a) a.closest('li').scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 350); } });
+      var ids = Object.keys(estado.novos), avisadas = [];
+      try { avisadas = JSON.parse(localStorage.getItem('spot-novidades-avisadas')) || []; } catch (e) {}
+      if (!Array.isArray(avisadas)) avisadas = [];
+      if (ids.some(function (k) { return avisadas.indexOf(k) < 0; })) {
+        fala = (n === 1 ? 'Você tem 1 novidade.' : 'Você tem ' + n + ' novidades.') + ' Estão na Mesa, com o ponto azul.';
+        try { localStorage.setItem('spot-novidades-avisadas', JSON.stringify(avisadas.concat(ids).slice(-200))); } catch (e) {}
+      }
+    }
+    opcoes = opcoes.concat([
       { id: 'mexeu', t: 'Por que mexeu hoje', s: nFatos ? nFatos + (nFatos === 1 ? ' fato hoje' : ' fatos hoje') : 'o dia até agora',
         abrir: function () { return { titulo: 'Por que mexeu hoje', sub: 'até ' + horaDe(new Date(agoraRef(d)).toISOString()), html: '<p class="sr-txt">' + respostaMexeu(d) + '</p><div class="sr-acoes"><button type="button" data-ir-sr="mexeu">Ver tudo o que mexeu</button></div>',
           ligar: function (c, fechar) { c.querySelector('[data-ir-sr]').onclick = function () { fechar(); irPara('mexeu'); }; } }; } },
@@ -2202,14 +2231,14 @@
             ligar: function (c, fechar) { c.querySelector('[data-anotar-sr]').onclick = function () { fechar(); meuDolar.aba = 'venc'; meuDolar.form = 'venc'; folhaMeuDolar(); };
               var wa = c.querySelector('[data-wa-sr]'); if (wa) wa.addEventListener('click', function () { conta('toque/pedir-cotacao/vencimento'); }); } };
         } },
-      { id: 'diego', t: 'Textos do Diego', s: n ? n + (n === 1 ? ' novo' : ' novos') : 'leitura do dia', novo: !!n, acao: function () { irPara('mexeu'); } },
+      { id: 'diego', t: 'Textos do Diego', s: 'leitura do dia', acao: function () { irPara('mexeu'); } },
       { id: 'alerta', t: 'Alerta de preço', s: al.length ? 'aviso em R$ ' + F.num(al[0].valor, 3) : 'desligado', acao: function () { folhaAlerta(); } },
       { id: 'conta', t: 'Fazer a conta', s: 'dólar em reais', acao: function () { folhaCalc(); } },
       { id: 'falar', t: 'Falar com a Mesa', s: 'WhatsApp', acao: function () { folhaContato(); } }
-    ];
+    ]);
     if (spot) spot.fechar();
     esconderSpot(true);
-    RODA.menu({ origem: r, taxa: t.taxa, sentido: t.sentido, opcoes: opcoes, destino: retSpot, aoEvento: conta,
+    RODA.menu({ origem: r, taxa: t.taxa, sentido: t.sentido, opcoes: opcoes, fala: fala, destino: retSpot, aoEvento: conta,
       aoFechar: function () { esconderSpot(false); } });
     return true;
   }
@@ -2335,6 +2364,14 @@
     if (!n || EM_WEB) { if (b) b.remove(); return; }
     if (!b) { b = document.createElement('span'); b.className = 'tab-n'; t.appendChild(b); }
     b.textContent = n; b.setAttribute('aria-label', n + (n === 1 ? ' novidade' : ' novidades'));
+  }
+  // 07/12 (Diego): abriu uma novidade na Mesa, só ela sai da lista de não vistas (o ponto azul some, o número do $pot desce)
+  function verNovidade(chave, chaveNovo) {
+    if (!EM_WEB || !estado.novos[chaveNovo]) return;
+    var v = lerVistosWeb(); if (v.indexOf(chave) < 0) v.push(chave);
+    try { localStorage.setItem('spot-diego-vistos', JSON.stringify(v.slice(-300))); } catch (e) {}
+    delete estado.novos[chaveNovo]; marcarAba();
+    setTimeout(function () { if (estado.dados) renderMesa(estado.dados); }, 300);
   }
   function limparNovos() {
     gravarVistosWeb();

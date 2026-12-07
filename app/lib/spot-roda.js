@@ -354,7 +354,7 @@
     css();
     var o = el('div', NS + ' sr-menu'); o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Menu do $pot');
     o.innerHTML = '<div class="sr-fundo"></div><div class="sr-in"><button class="sr-fechar sr-x" type="button" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="sr-volta" type="button" data-voltar aria-label="Voltar para as opções"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>' +
-      '<section class="sr-tela" data-t="r"><div class="sr-balao" style="left:24px;top:calc(env(safe-area-inset-top,0px) + 120px);width:260px">O que você quer ver?</div>' +
+      '<section class="sr-tela" data-t="r"><div class="sr-balao" style="left:24px;top:calc(env(safe-area-inset-top,0px) + 120px);width:260px">' + esc(op.fala || 'O que você quer ver?') + '</div>' +
         '<div style="flex:0 0 ' + Math.round(Math.min(170, Math.max(90, innerHeight * .2))) + 'px"></div><div data-roda></div><p class="sr-leg"></p><p class="sr-toque">toque para abrir</p></section>' +
       '<section class="sr-tela sr-aberto" data-t="a"><h2></h2><div class="sr-corpo"></div></section></div>';
     document.body.appendChild(o);
