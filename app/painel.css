@@ -1379,10 +1379,17 @@ body.em-web .marca-bt:active{opacity:.7}
 .pn-seta{flex:none;width:12px;height:12px;fill:none;stroke:#8a9097;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .pn-txt{font-size:16px;line-height:1.5;margin:12px 0 16px}
 /* 07/12 (Diego): sem a lista do Dia, o gráfico cresce; respiro em volta do Feito por; aviso legal inteiro acima da barra */
-body.em-web .fita .fig{height:280px}
-body.em-web #p-agora .quem-rodape{margin-top:30px}
-body.em-web #p-agora .rodape{margin:22px 2px 0}
-body.em-web #p-agora.pane{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .pn-com-spot{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .pn-spot{flex:none;width:92px;height:84px;display:grid;place-items:center;margin:-4px 4px -8px 0}
 .pn-spot svg{width:92px;height:84px;overflow:visible}
+/* 07/12 (Diego): Agora numa tela só; a altura do gráfico é calculada no painel.js (encaixarFig) */
+body.em-web #p-agora .conversa{height:138px;margin:12px 0 8px}
+body.em-web #p-agora .cv-txt{-webkit-line-clamp:4}
+body.em-web #p-agora .dg-faixa{margin-bottom:10px}
+body.em-web #p-agora .quem-rodape{margin-top:16px;padding:9px 12px}
+body.em-web #p-agora .rodape{margin:10px 2px 0;font-size:11px;line-height:1.35}
+body.em-web #p-agora.pane{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+body.em-web #p-agora .ag-hero{margin-bottom:-8px}
+body.em-web #p-agora .conversa{margin-top:2px}
+body.em-web #p-agora .fita-faixa .stats-dobra{padding-top:6px;padding-bottom:6px}
+body.em-web #p-agora .quem-rodape{margin-top:12px}

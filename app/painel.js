@@ -601,9 +601,21 @@
     });
     return { linhas: linhas, tags: tags };
   }
+  // 07/12 (Diego): a Agora cabe numa tela só, sem rolar. O gráfico ocupa o que sobra entre a fala e o Feito por,
+  // até o aviso legal ficar acima da barra flutuante (mín. 170 px; em telas maiores ele cresce até 320 px).
+  function encaixarFig(fig) {
+    if (estado.aba !== 'agora' || estado.fita !== 'dia') return;
+    var rol = $('#rolagem'), doca = document.querySelector('.tabs-wrap.doca'), fim = document.querySelector('#p-agora .rodape');
+    if (!rol || !doca || !fim || !fig.offsetHeight) return;
+    var limite = innerHeight - doca.offsetHeight - 22;
+    var sobra = limite - (fim.getBoundingClientRect().bottom + rol.scrollTop);
+    var h = Math.round(Math.max(170, Math.min(320, fig.offsetHeight + sobra)));
+    if (Math.abs(h - fig.offsetHeight) > 2) fig.style.height = h + 'px';
+  }
   function desenharGrafico() {
     var d = estado.dados, fig = $('#fig');
     if (!fig) return;
+    if (EM_WEB) encaixarFig(fig);
     if (EM_WEB && estado.fita !== 'dia') return desenharPeriodo();
     var svg = fig.querySelector('svg'), s = d.serie || [], c = d.cotacao;
     var W = fig.clientWidth || 360, H = fig.clientHeight || 170;
@@ -1904,7 +1916,7 @@
     conta('toque/painel-marca');
     var d = estado.dados, p = perfil(), lado = nomeDoLado(), al = alertas(), vs = vencs().filter(function (x) { return diasAte(x.data) >= 0; });
     var nF = d ? fatosDoDia(d).length : 0;
-    var fp = abrirFolha('<div class="pn-cab pn-com-spot"><div><small>Mesa de Câmbio</small><h3>Seu $pot</h3></div><span class="pn-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('pn-') : '') + '</span></div>' +
+    var fp = abrirFolha('<div class="pn-cab pn-com-spot"><div><small>Mesa de Câmbio</small><h3>$pot</h3></div><span class="pn-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('pn-') : '') + '</span></div>' +
       '<div class="pn-lista">' +
       linhaPainel('lado', 'Meu lado', '', lado || 'contar') +
       linhaPainel('avisos', 'Avisos de preço', '', al.length ? al.length + (al.length === 1 ? ' ligado' : ' ligados') : 'nenhum') +
@@ -1926,9 +1938,9 @@
     if (id === 'vencs') return folhaMeuDolar('venc');
     if (id === 'conta') return folhaCalc();
     if (id === 'falar') return folhaContato();
-    if (id === 'mim' && d) return abrirFolha('<div class="pn-cab"><small>Seu $pot</small><h3>E para mim</h3></div><p class="pn-txt">' + respostaParaMim(d) + '</p>' + voltar, true);
+    if (id === 'mim' && d) return abrirFolha('<div class="pn-cab"><small>$pot</small><h3>E para mim</h3></div><p class="pn-txt">' + respostaParaMim(d) + '</p>' + voltar, true);
     if (id === 'mexeu' && d) {
-      var f = abrirFolha('<div class="pn-cab"><small>Seu $pot</small><h3>Por que mexeu hoje</h3></div><p class="pn-txt">' + respostaMexeu(d) + '</p><button class="folha-ok" type="button" data-pn-ir>Ver tudo o que mexeu</button>' + voltar, true);
+      var f = abrirFolha('<div class="pn-cab"><small>$pot</small><h3>Por que mexeu hoje</h3></div><p class="pn-txt">' + respostaMexeu(d) + '</p><button class="folha-ok" type="button" data-pn-ir>Ver tudo o que mexeu</button>' + voltar, true);
       var b = f.querySelector('[data-pn-ir]'); if (b) b.onclick = function () { fecharFolha(); irPara('mexeu'); };
     }
   }
