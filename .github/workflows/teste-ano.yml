@@ -4,12 +4,17 @@ on:
   push:
     branches: [claude/project-thread-ljkc5i]
     paths: ['.github/workflows/teste-ano.yml']
+permissions:
+  contents: write
 jobs:
   baixar:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - run: |
-          curl -s -m 30 'https://economia.awesomeapi.com.br/json/daily/USD-BRL/400' -o awesome.json; head -c 600 awesome.json; echo
-          curl -s -m 30 "https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/CotacaoDolarPeriodo(dataInicial=@dataInicial,dataFinalCotacao=@dataFinalCotacao)?@dataInicial='12-01-2025'&@dataFinalCotacao='12-06-2026'&\$format=json" -o ptax.json; head -c 300 ptax.json; echo
-      - uses: actions/upload-artifact@v4
-        with: { name: ano, path: '*.json' }
+          mkdir -p tmp-ano
+          curl -s -m 30 'https://economia.awesomeapi.com.br/json/daily/USD-BRL/400' -o tmp-ano/awesome.json
+          curl -s -m 30 "https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/CotacaoDolarPeriodo(dataInicial=@dataInicial,dataFinalCotacao=@dataFinalCotacao)?@dataInicial='12-01-2025'&@dataFinalCotacao='12-06-2026'&\$format=json" -o tmp-ano/ptax.json
+          ls -la tmp-ano
+          git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add tmp-ano && git commit -m "Teste: fechamentos do ano (temporário)" && git push
