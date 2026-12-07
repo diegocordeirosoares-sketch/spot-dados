@@ -4,6 +4,8 @@
 //  - confere os textos e o áudio do Diego (diego.json) e avisa quem pediu.
 // O aviso usa Web Push (RFC 8030/8291/8292) só com WebCrypto, sem biblioteca externa.
 
+import { tratarConta } from './conta.js';
+
 const ORIGENS = ['https://app.mesadecambio.com.br', 'https://diegocordeirosoares-sketch.github.io'];
 const SERVICOS_PUSH = /^(fcm\.googleapis\.com|android\.googleapis\.com|web\.push\.apple\.com|[a-z0-9.-]+\.push\.apple\.com|updates\.push\.services\.mozilla\.com|[a-z0-9.-]+\.push\.services\.mozilla\.com|[a-z0-9.-]+\.notify\.windows\.com)$/;
 const URL_DOLAR = 'https://economia.awesomeapi.com.br/json/last/USD-BRL';
@@ -161,8 +163,15 @@ export async function tratar(req, env) {
   }
   if (req.method === 'GET' && u.pathname === '/chave') return json(req, { publica: env.VAPID_PUBLIC_KEY });
   if (req.method !== 'POST') return json(req, { erro: 'não encontrado' }, 404);
-  if (+(req.headers.get('Content-Length') || 0) > 4000) return json(req, { erro: 'grande' }, 413);
+  const ehConta = u.pathname.startsWith('/conta/');
+  if (+(req.headers.get('Content-Length') || 0) > (ehConta ? 16000 : 4000)) return json(req, { erro: 'grande' }, 413);
   let b; try { b = JSON.parse(await req.text()); } catch (e) { return json(req, { erro: 'json' }, 400); }
+  if (!b || typeof b !== 'object') return json(req, { erro: 'json' }, 400);
+  // 07/12: perfil com e-mail e código (worker/src/conta.js)
+  if (ehConta) {
+    const r = await tratarConta(u.pathname, b, env, req.headers.get('CF-Connecting-IP') || '', env.FETCH || fetch);
+    return json(req, r[0], r[1]);
+  }
 
   if (u.pathname === '/inscrever') {
     const sub = validarSub(b.sub); if (!sub) return json(req, { erro: 'inscrição inválida' }, 400);

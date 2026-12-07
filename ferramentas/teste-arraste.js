@@ -7,7 +7,7 @@ const modo = 'todos', saida = 'x'; let falhas = 0;
  let SER = '{"dia":"","pontos":[]}'; try { SER = require('fs').readFileSync('/tmp/pv/serie-hoje.json', 'utf8'); } catch (e) {} await ctx.route('https://spot-avisos.mesadecambio.workers.dev/**', r => r.fulfill({ contentType: 'application/json', body: r.request().url().includes('serie') ? SER : '{}' }));
  const p = await ctx.newPage(); p.on('pageerror', e => { falhas++; console.log('PAGEERR', e.message); });
  await p.clock.install({ time: new Date('2026-12-07T11:18:00-03:00') });
- await p.addInitScript(() => { localStorage.setItem('spot-inicio-visto', '1'); localStorage.setItem('spot-perfil-perguntou', '1'); localStorage.setItem('spot-instalar-fechado', '9999999999999'); localStorage.setItem('spot-usou', '{"tour":1}'); localStorage.setItem('spot-perfil', JSON.stringify({ lado: 'paga', objetivo: 'paga', valor: 50000 })); localStorage.setItem('spot-alertas', JSON.stringify([{ valor: 5.732, dir: 'acima' }])); });
+ await p.addInitScript(() => { localStorage.setItem('spot-inicio-visto', '1'); localStorage.setItem('spot-apelido-perguntou', '1'); localStorage.setItem('spot-perfil-perguntou', '1'); localStorage.setItem('spot-instalar-fechado', '9999999999999'); localStorage.setItem('spot-usou', '{"tour":1}'); localStorage.setItem('spot-perfil', JSON.stringify({ lado: 'paga', objetivo: 'paga', valor: 50000 })); localStorage.setItem('spot-alertas', JSON.stringify([{ valor: 5.732, dir: 'acima' }])); });
  await p.goto((process.env.APP || 'http://localhost:8765/app/')); await p.waitForTimeout(9000);
  const modos = modo === 'todos' ? ['dia', 'semana', 'mes', 'ano'] : [modo];
  for (const m of modos) {

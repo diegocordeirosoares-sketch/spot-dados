@@ -6,7 +6,7 @@ const fs = require('fs'); fs.mkdirSync('/tmp/pv/W', { recursive: true });
  let SER = '{"dia":"","pontos":[]}'; try { SER = fs.readFileSync('/tmp/pv/serie-hoje.json', 'utf8'); } catch (e) {} await ctx.route('https://spot-avisos.mesadecambio.workers.dev/**', r => r.fulfill({ contentType: 'application/json', body: r.request().url().includes('serie') ? SER : '{}' }));
  const p = await ctx.newPage(); p.on('pageerror', e => console.log('PAGEERR', e.message)); p.on('console', m => { if (m.type() === 'error') console.log('CONSOLE', m.text()); });
  await p.clock.install({ time: new Date('2026-12-07T14:20:00-03:00') });
- await p.addInitScript(() => { localStorage.setItem('spot-inicio-visto', '1'); localStorage.setItem('spot-perfil-perguntou', '1'); localStorage.setItem('spot-instalar-fechado', '9999999999999'); localStorage.setItem('spot-usou', '{"tour":1}'); navigator.canShare = () => true; navigator.share = () => { window.__compartilhou = (window.__compartilhou || 0) + 1; return Promise.resolve(); }; });
+ await p.addInitScript(() => { localStorage.setItem('spot-inicio-visto', '1'); localStorage.setItem('spot-apelido-perguntou', '1'); localStorage.setItem('spot-perfil-perguntou', '1'); localStorage.setItem('spot-instalar-fechado', '9999999999999'); localStorage.setItem('spot-usou', '{"tour":1}'); navigator.canShare = () => true; navigator.share = () => { window.__compartilhou = (window.__compartilhou || 0) + 1; return Promise.resolve(); }; });
  await p.goto('http://localhost:8765/app/'); await p.waitForTimeout(8000);
  await p.click('#t-mesa'); await p.waitForTimeout(2500);
  await p.evaluate(() => { const c = document.querySelectorAll('.mc')[1]; c.parentNode.scrollLeft = c.offsetLeft - 20; }); await p.waitForTimeout(500);

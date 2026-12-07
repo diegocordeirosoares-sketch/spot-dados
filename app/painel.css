@@ -1528,3 +1528,18 @@ body.em-web .mc-novo .mc-duas small{display:inline!important}
 body.em-web .mc-novo .mc-duas b{display:inline;margin:0 0 0 6px;font-size:14px}
 body.em-web .mc-novo .mc-atual~p{margin:6px 0 2px}
 body.em-web .mc-novo:has(.mc-atual) .mc-cab b{-webkit-line-clamp:2}
+/* 07/12: Perfil (apelido, e-mail com código, telefone opcional) */
+.pf-campo{margin-bottom:6px}
+.pf-campo span{font:400 22px "Plex Mono",ui-monospace,monospace;color:#83B8F2}
+.pf-campo input{font:400 24px "Plex Sans",system-ui,sans-serif;letter-spacing:0}
+.pf-cod input{font:500 34px "Plex Mono",ui-monospace,monospace;letter-spacing:.3em}
+.pf-aceite{display:flex;gap:10px;align-items:flex-start;margin:14px 0 4px;font-size:14px;line-height:1.4;color:#d9dbde}
+.pf-aceite input{flex:0 0 20px;width:20px;height:20px;margin:0;accent-color:#4F86C6}
+.pf-aceite a,.folha-nota a{color:#83B8F2}
+.pf-lin{display:flex;justify-content:space-between;gap:12px;padding:12px 2px;border-bottom:1px solid #2b2f33;font-size:15px}
+.pf-lin span{color:var(--text-muted)}
+.pf-lin b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-ok-msg{margin:8px 2px 0;font-size:14px;color:#3DDC84}
+.pf-ok-msg:empty{display:none}
+.pf-mais{margin-top:10px}
+.folha-ok.pf-perigo{background:#FF5C5C;color:#fff}
