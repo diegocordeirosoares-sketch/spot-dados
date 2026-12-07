@@ -2252,11 +2252,8 @@
     f.querySelector('#pf-ok').onclick = function () { var v = SC.definirApelido(inp.value); if (!v) { f.querySelector('#pf-msg').textContent = 'Escreva um nome ou toque em Agora não.'; return; } fecharFolha(); conta('perfil/apelido'); };
   }
   // 07/12 (Diego): "Falar com a Mesa" abre o WhatsApp com a mensagem pronta, dizendo que veio do app
-  function msgContato() {
-    var p = perfil(), lado = nomeDoLado();
-    var ap = window.SpotPerfil && SpotPerfil.apelido();
-    return 'Olá, Diego. ' + (ap ? 'Sou @' + ap + '. ' : '') + 'Vim pelo app do $pot e quero falar com a Mesa.' + (lado ? ' Meu lado: ' + lado + (p && p.valor ? ', cerca de ' + usdCurto(p.valor) + ' por vez' : '') + '.' : '');
-  }
+  // 07/12 (Diego): texto fixo, exatamente este, sem acréscimos
+  function msgContato() { return 'Olá, Diego. Vim pelo app do $pot e quero falar com a Mesa.'; }
   function folhaContato() {
     conta('toque/falar-com-a-mesa');
     if (!window.SPOT_FORM_CONTATO) {
