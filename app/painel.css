@@ -1393,3 +1393,6 @@ body.em-web #p-agora .ag-hero{margin-bottom:-8px}
 body.em-web #p-agora .conversa{margin-top:2px}
 body.em-web #p-agora .fita-faixa .stats-dobra{padding-top:6px;padding-bottom:6px}
 body.em-web #p-agora .quem-rodape{margin-top:12px}
+/* 07/12 (Diego): sem a linha Do Diego (tudo lido), a fala não pode subir sobre as abas Dia/Semana/Mês/Ano */
+body.em-web #p-agora .ag-par:empty{display:none}
+body.em-web #p-agora .ag-hero + .ag-par:empty + .conversa{margin-top:20px}
