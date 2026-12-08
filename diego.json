@@ -159,7 +159,17 @@
       "criadoEm": "2026-12-08T14:10:34-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-08T14:10:34-03:00"
+    },
+    {
+      "id": "20261208-141046-alerta-motivo-ccb9",
+      "tipo": "alerta-motivo",
+      "titulo": "Por que o dólar perdeu força",
+      "texto": "*Por que o dólar perdeu força*\n\n• *Alívio parcial:* a alta chegou a 1,8% pela manhã e recuou para 1,0%. A Bolsa também reduziu a queda, de 1,5% para 0,7%.\n• *Sem fato novo:* o pacote fiscal segue mal recebido e o relator do Orçamento já fala em dificuldade de aprovação no Congresso.",
+      "resumo": "Alívio parcial, sem fato novo: a alta chegou a 1,8% pela manhã e recuou para 1,0%",
+      "criadoEm": "2026-12-08T14:10:46-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-08T14:10:46-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-08T14:10:34-03:00"
+  "atualizadoEm": "2026-12-08T14:10:46-03:00"
 }
