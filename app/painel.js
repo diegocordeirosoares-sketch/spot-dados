@@ -937,6 +937,14 @@
     ondaAudio.c = { k: chave, d: d, y: function (fr) { var x = fr * (N - 1), k = Math.min(N - 2, Math.floor(x)), t = x - k; return ys[k] + (ys[k + 1] - ys[k]) * t; } };
     return ondaAudio.c;
   }
+  // 08/12 (Diego): "Dólar · Áudio da manhã"
+  // cópia do $pot sempre com a taxa na antena (a tela alterna taxa e "$")
+  function spotComTaxa(svg, pre) {
+    if (!svg) return null; var cl = svg.cloneNode(true), tx = taxaDoSpot() || {};
+    try { if (tx.taxa && window.SpotDesenho) { delete cl.dataset.vbOriginal; if (svg.dataset.vbOriginal) cl.dataset.vbOriginal = svg.dataset.vbOriginal; SpotDesenho.antena(cl, pre, tx.taxa, tx.sentido || 'eq', false); } } catch (e) {}
+    return cl;
+  }
+  function tituloAudio(a) { var t = (a && a.titulo) || 'Áudio do Diego'; return /^d[óo]lar\b/i.test(t) ? t : 'Dólar · ' + t; }
   function ouvirAudio(a) {
     if (!a || !urlSegura(urlDoSite(a.url))) return;
     document.querySelectorAll('.player audio').forEach(function (o) { if (!o.paused) o.pause(); });
@@ -946,10 +954,10 @@
     var quando = a.em ? diaLongo(F.dataISO(a.em)).toLowerCase() + ' · ' + horaDe(a.em) : '';
     var o = document.createElement('div'); o.className = 'ouvir'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Áudio do Diego');
     o.innerHTML = '<div class="ou-fundo"></div><div class="ou-folha">' +
-      '<div class="ou-topo"><span>Áudio do Diego' + (quando ? ' · ' + esc(quando) : '') + '</span><button type="button" class="ou-x" aria-label="Fechar o áudio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
+      '<div class="ou-topo"><span>Áudio do Diego' + (quando ? ' · ' + esc(quando) : '') + '</span><span class="ou-acoes"><button type="button" class="ou-x ou-env" aria-label="Compartilhar o áudio">' + I_ENVIAR + '</button><button type="button" class="ou-x" aria-label="Fechar o áudio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div>' +
       '<div class="ou-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('ou-') : '') + '</div>' +
       // 08/12 (Diego): a taxa já está na antena do $pot, não repete em texto
-      '<h2 class="ou-tit">' + esc(a.titulo || 'Áudio do Diego') + '</h2>' +
+      '<h2 class="ou-tit">' + esc(tituloAudio(a)) + '</h2>' +
       // 08/12 (Diego): em vez da linha reta, a barra do áudio oscila como o dólar; a parte já ouvida fica escura
       '<div class="ou-onda"><svg viewBox="0 0 300 44" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="ou-clip"><rect x="0" y="0" width="0" height="44"/></clipPath></defs>' +
         '<path class="ou-l0" d="' + ondaAudio(a.url).d + '"/><path class="ou-l1" clip-path="url(#ou-clip)" d="' + ondaAudio(a.url).d + '"/></svg><i class="ou-ponto"></i>' +
@@ -969,7 +977,7 @@
     au.addEventListener('play', estadoBt); au.addEventListener('pause', estadoBt); au.addEventListener('ended', function () { estadoBt(); au.currentTime = 0; });
     au.addEventListener('loadedmetadata', function () { if (dur()) tD.textContent = mmss(dur()); });
     var onda = ondaAudio(a.url), clip = o.querySelector('#ou-clip rect'), ponto = o.querySelector('.ou-ponto');
-    function marcar(fr) { fr = Math.max(0, Math.min(1, fr)); clip.setAttribute('width', (fr * 300).toFixed(1)); ponto.style.left = (fr * 100) + '%'; ponto.style.top = onda.y(fr).toFixed(1) + 'px'; }
+    function marcar(fr) { fr = Math.max(0, Math.min(1, fr)); clip.setAttribute('width', (fr * 300).toFixed(1)); ponto.style.left = 'calc(19px + ' + (fr * 100) + '% - ' + (fr * 38).toFixed(2) + 'px)'; ponto.style.top = onda.y(fr).toFixed(1) + 'px'; }
     marcar(0);
     au.addEventListener('timeupdate', function () { if (arrastando) return; var d = dur(); tT.textContent = mmss(au.currentTime); if (d) { barra.value = Math.round(au.currentTime / d * 1000); marcar(au.currentTime / d); } });
     au.addEventListener('error', function () { tT.textContent = 'Áudio indisponível'; bt.disabled = true; });
@@ -981,7 +989,13 @@
     function fechar() { au.pause(); o.classList.remove('on'); document.removeEventListener('keydown', esc1); setTimeout(function () { o.remove(); }, 300); }
     function esc1(e) { if (e.key === 'Escape') fechar(); }
     document.addEventListener('keydown', esc1);
-    o.querySelector('.ou-x').addEventListener('click', fechar);
+    o.querySelector('.ou-x:not(.ou-env)').addEventListener('click', fechar);
+    // 08/12 (Diego): compartilhar o áudio como imagem da própria tela do áudio, com o link do app
+    o.querySelector('.ou-env').addEventListener('click', function () {
+      conta('toque/audio-compartilhar');
+      var dd = dur();
+      enviarCartao({ data: F.dataISO(a.em || new Date().toISOString()), titulo: tituloAudio(a), quando: 'Áudio do Diego' + (quando ? ' · ' + quando : ''), dur: dd ? mmss(dd) : '', onda: ondaAudio(a.url).d, svg: spotComTaxa(o.querySelector('.ou-spot svg'), 'ou-') }, 'audio');
+    });
     o.querySelector('.ou-fundo').addEventListener('click', fechar);
     requestAnimationFrame(function () { o.classList.add('on'); });
     au.play().catch(function () { estadoBt(); });
@@ -1478,13 +1492,19 @@
   }
   function enviarCartao(info, comoRecado) {
     if (!info || !window.SpotCartaoImagem) return;
-    abrirFolha('<p class="folha-eti">cartão da Mesa</p><p class="folha-sub">Preparando a imagem…</p>', true);
-    (comoRecado ? SpotCartaoImagem.recado(info) : SpotCartaoImagem.desenhar(info)).then(function (blob) {
+    var eti = comoRecado === 'audio' ? 'áudio do Diego' : 'cartão da Mesa';
+    var claro = comoRecado === 'audio' && EM_WEB, nav = '<div class="fc-nav"><span></span><button type="button" class="fc-x" data-fechar aria-label="Fechar">' + I_X + '</button></div>';
+    if (claro) abrirFolha(nav + '<div class="ilha ilha-form ilha-cartao"><p class="folha-sub">Preparando a imagem…</p></div>', true, 'clara');
+    else abrirFolha('<p class="folha-eti">' + eti + '</p><p class="folha-sub">Preparando a imagem…</p>', true);
+    (comoRecado === 'audio' ? SpotCartaoImagem.audio(info) : comoRecado ? SpotCartaoImagem.recado(info) : SpotCartaoImagem.desenhar(info)).then(function (blob) {
       if (!blob) return;
       var nome = 'mesa-de-cambio-' + info.data + '.png', url = URL.createObjectURL(blob);
       cartaoPronto = { file: new File([blob], nome, { type: 'image/png' }), url: url };
       var pode = navigator.canShare && navigator.canShare({ files: [cartaoPronto.file] });
-      abrirFolha('<p class="folha-eti">cartão da Mesa</p><img class="folha-cartao" src="' + url + '" alt="Cartão da Mesa de Câmbio">' +
+      if (claro) return abrirFolha(nav + '<div class="ilha ilha-form ilha-cartao"><img class="folha-cartao" src="' + url + '" alt="Imagem do áudio do Diego">' +
+        (pode ? '<button class="folha-ok folha-env" type="button" data-cartao-ir>' + I_ENVIAR + 'Enviar</button>' : '') +
+        '<a class="folha-leve" href="' + url + '" download="' + nome + '">Salvar a imagem</a></div>', true, 'clara');
+      abrirFolha('<p class="folha-eti">' + eti + '</p><img class="folha-cartao" src="' + url + '" alt="Cartão da Mesa de Câmbio">' +
         (pode ? '<button class="folha-ok folha-env" type="button" data-cartao-ir>' + I_ENVIAR + 'Enviar</button>' : '') +
         '<a class="folha-leve" href="' + url + '" download="' + nome + '">Salvar a imagem</a><button class="folha-leve" type="button" data-fechar>Fechar</button>', true);
     });

@@ -1923,3 +1923,13 @@ body.em-web .ilha-form .calc-tipos button{font-size:14px;padding:11px 4px;white-
 .ilha-form .calc-total span{white-space:nowrap}
 .ilha-form .calc-total b{font-size:22px}
 .ilha-form .calc-res dd{flex-shrink:0}.ilha-form .calc-res dt{min-width:0}
+/* v63 (08/12, Diego): tela do áudio parada quando o $pot alterna a taxa na antena; nota de US$ 100 no ponto da linha; compartilhar */
+.ou-spot{height:134px;display:flex;align-items:flex-end;justify-content:center}
+.ou-acoes{display:flex;gap:8px;flex:none}
+.ou-env svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.ou-ponto{width:38px;height:16px;margin:-8px 0 0 -19px;border-radius:2px;background:#E9EEE6 url(imagens/nota-100.jpg) center/100% 100% no-repeat;box-shadow:0 2px 7px rgba(0,0,0,.30),0 0 0 .5px rgba(0,0,0,.25)}
+body:has(.ouvir) .folha-fundo{z-index:2200}
+.ou-onda svg{left:19px;right:19px;width:auto}
+body.em-web .ilha-cartao .folha-cartao{background:none;border-radius:16px;max-height:56vh;margin:0 0 14px}
+.ilha-cartao .folha-leve{display:block;width:100%;text-align:center;margin-top:10px;color:#55524C}
+.ilha-cartao a.folha-leve{text-decoration:none;font:500 15px "Plex Sans",SpotInter,system-ui,sans-serif}

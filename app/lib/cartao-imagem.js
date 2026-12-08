@@ -249,5 +249,61 @@
       return new Promise(function (ok) { c.toBlob(function (b) { ok(b); }, 'image/png'); });
     });
   }
-  raiz.SpotCartaoImagem = { desenhar: desenhar, recado: recado };
+
+  // 08/12 (Diego): o áudio vira imagem com a cara da tela do áudio e o link do app
+  function audio(info) {
+    var I = '"Plex Sans", SpotInter, system-ui, sans-serif';
+    var fontes = document.fonts && document.fonts.load ? Promise.all(['400 60px ' + F.serif, '400 30px ' + I, '500 30px ' + I, '600 34px ' + I].map(function (f) { return document.fonts.load(f).catch(function () {}); })) : Promise.resolve();
+    var svgImg = new Promise(function (ok) {
+      if (!info.svg) return ok(null);
+      try {
+        var cl = info.svg.cloneNode(true); cl.removeAttribute('style'); cl.style.animation = 'none';
+        var xml = new XMLSerializer().serializeToString(cl);
+        if (!/xmlns=/.test(xml)) xml = xml.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+        var u = URL.createObjectURL(new Blob([xml], { type: 'image/svg+xml' })), im = new Image();
+        im.onload = function () { ok(im); }; im.onerror = function () { ok(null); }; im.src = u;
+      } catch (e) { ok(null); }
+    });
+    return Promise.all([fontes, svgImg, imagem('imagens/atalho-nota.jpg'), imagem('imagens/nota-100-grande.jpg')]).then(function (r) {
+      var sp = r[1], capa = r[2], nota = r[3], H = 1350;
+      var c = document.createElement('canvas'); c.width = W; c.height = H; var ctx = c.getContext('2d');
+      var g0 = ctx.createLinearGradient(0, 0, 0, H); g0.addColorStop(0, '#1b1e22'); g0.addColorStop(1, '#0e1012'); ctx.fillStyle = g0; ctx.fillRect(0, 0, W, H);
+      // cartão claro, como na tela do áudio
+      var CX0 = 90, CY = 96, CW0 = W - 180, CH = 1000, P = 64;
+      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 70; ctx.shadowOffsetY = 26; ctx.fillStyle = '#F5F4F0'; redondo(ctx, CX0, CY, CW0, CH, 64); ctx.fill(); ctx.restore();
+      ctx.fillStyle = '#6B6862'; ctx.font = '400 30px ' + I; ctx.fillText(info.quando || 'Áudio do Diego', CX0 + P, CY + 90);
+      var vb = sp ? (info.svg.getAttribute('viewBox') || '0 12 346 296').split(/\s+/).map(Number) : null;
+      var sw = 330, sh = vb ? sw * vb[3] / vb[2] : 0, sy = CY + 150 + (sw * 308 / 346 - sh);
+      if (sp) ctx.drawImage(sp, (W - sw) / 2, sy, sw, sh);
+      var ty = CY + 150 + sw * 308 / 346 + 96;
+      ctx.fillStyle = '#141414'; ctx.textAlign = 'center';
+      var tf = 60; ctx.font = '400 ' + tf + 'px ' + F.serif; while (ctx.measureText(info.titulo || '').width > CW0 - P * 2 && tf > 40) { tf -= 2; ctx.font = '400 ' + tf + 'px ' + F.serif; }
+      ctx.fillText(info.titulo || '', W / 2, ty); ctx.textAlign = 'left';
+      // linha do áudio oscilando e a nota de US$ 100 no começo
+      var LX = CX0 + P, LW = CW0 - P * 2, LY = ty + 70, LH = 100;
+      if (info.onda) {
+        var pts = info.onda.match(/[ML]\s*[\d.]+\s+[\d.]+/g) || [];
+        ctx.strokeStyle = '#D3CFC6'; ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.beginPath();
+        var p0 = null;
+        pts.forEach(function (t, k) { var n = t.slice(1).trim().split(/\s+/).map(Number), x = LX + n[0] / 300 * LW, y = LY + n[1] / 44 * LH; if (!k) { ctx.moveTo(x, y); p0 = [x, y]; } else ctx.lineTo(x, y); });
+        ctx.stroke();
+        if (p0 && nota) { var nw = 108, nh = nw * nota.naturalHeight / nota.naturalWidth; ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 4; ctx.drawImage(nota, p0[0] - 10, p0[1] - nh / 2, nw, nh); ctx.restore(); }
+      }
+      ctx.fillStyle = '#6B6862'; ctx.font = '400 30px ' + I; ctx.fillText('0:00', LX, LY + LH + 56);
+      if (info.dur) { ctx.textAlign = 'right'; ctx.fillText(info.dur, LX + LW, LY + LH + 56); ctx.textAlign = 'left'; }
+      // play sobre a nota de dólar
+      var PX = W / 2, PY = LY + LH + 150, PR = 84;
+      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 10; ctx.fillStyle = '#1d2a2a'; ctx.beginPath(); ctx.arc(PX, PY, PR, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      if (capa) { ctx.save(); ctx.beginPath(); ctx.arc(PX, PY, PR, 0, Math.PI * 2); ctx.clip(); var e = PR * 2 * 2.4 / capa.naturalWidth, iw = capa.naturalWidth * e, ih = capa.naturalHeight * e; ctx.drawImage(capa, PX - PR - (iw - PR * 2) * .42, PY - PR - (ih - PR * 2) * .30, iw, ih); ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(PX - PR, PY - PR, PR * 2, PR * 2); ctx.restore(); }
+      ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(PX, PY, PR - 2.5, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(PX - 22, PY - 34); ctx.lineTo(PX + 36, PY); ctx.lineTo(PX - 22, PY + 34); ctx.closePath(); ctx.fill();
+      // link do app
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(247,247,245,.62)'; ctx.font = '400 30px ' + I; ctx.fillText('Ouça no app do $pot', W / 2, CY + CH + 90);
+      ctx.fillStyle = '#F7F7F5'; ctx.font = '600 40px ' + I; ctx.fillText('app.mesadecambio.com.br', W / 2, CY + CH + 144);
+      ctx.textAlign = 'left';
+      return new Promise(function (ok) { c.toBlob(function (b) { ok(b); }, 'image/png'); });
+    });
+  }
+  raiz.SpotCartaoImagem = { desenhar: desenhar, recado: recado, audio: audio };
 })(window);
