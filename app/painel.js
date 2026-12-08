@@ -17,12 +17,14 @@
         mexeu: '<path d="M13.5 2.8 6 13.2h5.2l-1.2 8 7.7-10.6h-5.3z" />',
         vem: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M12 13.2v2.6l1.8 1.1"/>',
         consulta: '<path d="M6 3.5h12v17l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/>',
-        mesa: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M7.5 13h3M12.5 13h4M7.5 16h3M12.5 16h4"/>'
+        mesa: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M7.5 13h3M12.5 13h4M7.5 16h3M12.5 16h4"/>',
+        alertas: '<path d="M8 3.5v3M8 16v4.5"/><rect x="5.5" y="6.5" width="5" height="9.5" rx="1.2"/><path d="M16 7v3.5M16 17.5v3"/><rect x="13.5" y="10.5" width="5" height="7" rx="1.2" fill="currentColor"/>'
       };
-      ['agora', 'mexeu', 'mesa', 'vem', 'consulta'].forEach(function (a) {
+      // 08/12 (Diego): a doca fica com Agora, Mesa e Alertas. Mexeu saiu (a Mesa já tem tudo); Vem aí e Consulta
+      // foram para dentro do menu do $pot. Alertas é um botão (não aba) e mostra o nome sempre, porque avisar é a ideia do app.
+      ['agora', 'mexeu', 'mesa', 'vem', 'consulta', 'alertas'].forEach(function (a) {
         var b = document.getElementById('t-' + a); if (!b) return;
-        var rot = a === 'mexeu' && document.getElementById('t-mesa') ? 'Mexeu' : b.textContent;
-        b.innerHTML = '<svg class="doca-ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[a] + '</svg><span class="doca-txt">' + rot + '</span>';
+        b.innerHTML = '<svg class="doca-ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[a] + '</svg><span class="doca-txt">' + b.textContent + '</span>' + (a === 'alertas' ? '<b class="cab-n" id="avisos-n" hidden></b>' : '');
       });
       var ind = document.createElement('span'); ind.className = 'doca-ind'; ind.setAttribute('aria-hidden', 'true');
       ind.innerHTML = '<svg class="doca-antena" viewBox="0 0 20 26" width="16" height="21"><path d="M10 12v12" stroke="#57B67C" stroke-width="2.4" stroke-linecap="round"/><text x="10" y="11" text-anchor="middle" font-size="13" font-weight="800" fill="#7ED29C" font-family="SpotInter,Inter,system-ui,sans-serif">$</text></svg>';
@@ -36,13 +38,14 @@
       var nome = ta && ta.querySelector('b'); if (nome) nome.outerHTML = '<button type="button" class="marca-bt" data-painel aria-label="Mesa de Câmbio: seu lado, avisos, vencimentos e mais"><img class="marca-mesa" src="imagens/marca-mesa.png" alt="Mesa de Câmbio" width="98" height="34"><svg class="marca-seta" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.6l3 3 3-3"/></svg></button>';
       var mc = cab.querySelector('.marca'); if (mc) mc.style.display = 'none';
       var grupo = document.createElement('div'); grupo.className = 'cab-bts';
-      grupo.innerHTML = '<button type="button" class="cab-bt" data-tour aria-label="Conhecer o app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4.1"/><circle cx="12" cy="17.6" r=".6" fill="currentColor"/></svg></button>' +
-        '<button type="button" class="cab-bt" data-avisos aria-label="Avisos de taxa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3.5v3M8 16v4.5"/><rect x="5.5" y="6.5" width="5" height="9.5" rx="1.2"/><path d="M16 7v3.5M16 17.5v3"/><rect x="13.5" y="10.5" width="5" height="7" rx="1.2" fill="currentColor"/></svg><b class="cab-n" id="avisos-n" hidden></b></button>';
+      // 08/12: o candle dos avisos desceu para a doca (botão Alertas); no topo ficam o tour e o compartilhar
+      grupo.innerHTML = '<button type="button" class="cab-bt" data-tour aria-label="Conhecer o app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4.1"/><circle cx="12" cy="17.6" r=".6" fill="currentColor"/></svg></button>';
       cab.insertBefore(grupo, comp); grupo.appendChild(comp); comp.classList.add('cab-bt');
     }
   }
   function moverIndicador() {
     var ind = document.querySelector('.doca-ind'), at = document.querySelector('.tab[aria-selected="true"]');
+    if (ind) ind.style.opacity = at ? '' : '0'; // Vem aí e Consulta (abertas pelo $pot) não têm botão na doca
     if (!ind || !at) return;
     var tb = at.parentNode; tb.classList.add('medindo'); void tb.offsetWidth;
     ind.style.width = at.offsetWidth + 'px'; ind.style.transform = 'translateX(' + at.offsetLeft + 'px)';
@@ -75,6 +78,21 @@
   if (EM_JANELA) document.body.classList.add('em-janela');
 
   // ---------- ícones (SVG lineares, traço 1.9) ----------
+  // 08/12 (Diego): ícones próprios ao lado de cada opção (menu do $pot e painel da marca), o mesmo ícone para a mesma função
+  var ICONES = {
+    novidades: '<path d="M4 7.5h10M4 12h8M4 16.5h11"/><circle cx="18.6" cy="7.2" r="2.4" fill="currentColor" stroke="none"/>',
+    mexeu: '<path d="M3.5 17l5-5 3.5 3 5.5-6.5 3 2.5"/><path d="M17.5 8.5h-3.6M17.5 8.5v3.6"/>',
+    mim: '<rect x="3.5" y="7" width="17" height="12" rx="2.6"/><path d="M3.5 10.5h17"/><circle cx="16.3" cy="14.7" r="1.25" fill="currentColor" stroke="none"/><path d="M6.5 7l8.5-3 1.2 3"/>',
+    vem: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M12 13.2v2.6l1.8 1.1"/>',
+    consulta: '<path d="M6 3.5h12v17l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/>',
+    diego: '<path d="M6.5 3.5h8l3.5 3.5v13.5H6.5z"/><path d="M14.5 3.5V7H18"/><path d="M9.3 11.5h5.4M9.3 15h5.4"/>',
+    vencs: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M9 15.2l2 2 4-4"/>',
+    alertas: '<path d="M8 3.5v3M8 16v4.5"/><rect x="5.5" y="6.5" width="5" height="9.5" rx="1.2"/><path d="M16 7v3.5M16 17.5v3"/><rect x="13.5" y="10.5" width="5" height="7" rx="1.2" fill="currentColor"/>',
+    conta: '<rect x="5" y="3" width="14" height="18" rx="2.6"/><path d="M8.2 7h7.6"/><path d="M8.6 11.4h.01M12 11.4h.01M15.4 11.4h.01M8.6 14.8h.01M12 14.8h.01M8.6 18.1h.01M12 18.1h.01M15.4 14.8v3.3"/>',
+    falar: '<path d="M4 5h16v10.5H10.5L6 19.5v-4H4z"/><path d="M8 9.2h8M8 12.2h5"/>',
+    perfil: '<circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.9-3.6 3.6-5.6 7-5.6s6.1 2 7 5.6"/>',
+    lado: '<path d="M4 8.5h14.5L15 5M20 15.5H5.5L9 19"/>'
+  };
   function ic(d, t) { return '<svg viewBox="0 0 24 24" width="' + (t || 16) + '" height="' + (t || 16) + '" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
   var I = {
     relogio: ic('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', 14),
@@ -322,16 +340,15 @@
   var PASSOS = [
     { alvo: '#conversa', aba: 'agora', t: 'Aqui eu converso com você', x: 'Conto como está o dia, qual é o próximo dado e o que ele pode fazer com o seu lado. Quando sai algo novo, eu interrompo e aviso.' },
     { alvo: '#fig', aba: 'agora', t: 'O gráfico do dia', x: 'A linha anda o dia todo. Cada ponto numerado é um fato: toque e eu conto o que aconteceu naquela hora. A linha pontilhada azul é o seu aviso de taxa.' },
-    { alvo: '[data-avisos]', t: 'Seus avisos de taxa', x: 'Escolha um valor e eu te aviso quando o dólar chegar lá. O número mostra quantos avisos estão ligados.' },
-    { alvo: '#spot-slot', aba: 'agora', t: 'Toque em mim', x: 'Abro o menu com por que mexeu, seus vencimentos, a conta em reais e o contato da Mesa.' },
-    { alvo: '#p-mexeu .lista', aba: 'mexeu', t: 'O que mexeu', x: 'Tudo o que moveu o dólar hoje, na ordem. Em cada fato, "E eu com isso?" explica o efeito no seu lado.' },
-    { alvo: '#p-mesa .mesa-cards', aba: 'mesa', t: 'A Mesa', x: 'Os vídeos do Diego e o fato que mais mexeu em cada dia da semana.' },
-    { alvo: '#p-vem .ag.prox, #p-vem .ag', aba: 'vem', t: 'Vem aí', x: 'A agenda dos próximos dados, com a hora de Brasília e quanto falta.' },
+    { alvo: '#t-alertas', t: 'Alertas', x: 'Ligue e eu te aviso o que está acontecendo, mesmo com o app fechado. Aqui também você escolhe um valor e eu aviso quando o dólar chegar lá.' },
+    { alvo: '#spot-slot', aba: 'agora', t: 'Toque em mim', x: 'Abro tudo o que sei fazer: por que mexeu, vem aí, consultas, seus vencimentos, a conta em reais e o contato da Mesa.' },
+    { alvo: '#p-mesa .mesa-cards', aba: 'mesa', t: 'A Mesa', x: 'Os vídeos do Diego, o fato que mais mexeu em cada dia e tudo o que passou no app. Em cada linha, a seta envia como imagem.' },
+    { alvo: '#p-vem .ag.prox, #p-vem .ag', aba: 'vem', t: 'Vem aí', x: 'A agenda dos próximos dados, com a hora de Brasília e quanto falta. Fica no meu menu.' },
     { alvo: '#leitura', aba: 'vem', t: 'Leitura do Diego', x: 'O que o Diego vai acompanhar no dia, em texto e, quando tem, em áudio.' },
-    { alvo: '#p-consulta .sec-h', aba: 'consulta', t: 'Fechamento do pregão anterior', x: 'Dólar, PTAX, euro, dólar futuro e Ibovespa do pregão anterior, com fonte e horário.' },
+    { alvo: '#p-consulta .sec-h', aba: 'consulta', t: 'Consultas', x: 'Dólar, PTAX, euro, dólar futuro e Ibovespa do pregão anterior, com fonte e horário. Também fica no meu menu.' },
     { alvo: '#termometros', aba: 'consulta', t: 'Termômetros da manhã', x: 'EWZ, EEM e DXY e o que mais mexe lá fora antes de o mercado abrir aqui. Toque em cada um e eu explico.' },
     { alvo: '.pane:not([hidden]) .quem-rodape', aba: 'consulta', t: 'Falar com a Mesa', x: 'Aqui você fala com o Diego e a equipe pelo WhatsApp, para cotar ou tirar dúvida antes de fechar câmbio.' },
-    { alvo: '.doca .tabbar', t: 'As abas', x: 'Agora, Mexeu, Mesa, Vem aí e Consulta. A aba aberta mostra o nome.' },
+    { alvo: '.doca .tabbar', t: 'A barra de baixo', x: 'Agora, Mesa e Alertas. O resto fica no meu menu: é só tocar em mim.' },
     { alvo: '[data-tour]', aba: 'agora', t: 'Quer rever?', x: 'É só tocar aqui. Bom proveito.' }
   ];
   function tour() {
@@ -365,7 +382,7 @@
   // Na Agora a dica entra na conversa (quando ela já terminou); nas outras abas aparece na linha fina sobre a doca.
   var DICAS = [
     { k: 'tour', x: 'Quer um tour rápido? Leva meio minuto.', ir: 'tour', t: 'Fazer o tour' },
-    { k: 'alerta', x: 'Quer saber quando o dólar chegar num valor? Toque no candle lá em cima e eu te aviso.', ir: 'alerta', t: 'Criar aviso' },
+    { k: 'alerta', x: 'Quer saber o que está acontecendo sem abrir o app? Toque em Alertas, na barra de baixo.', ir: 'alerta', t: 'Criar aviso' },
     { k: 'menu', x: 'Toque em mim e eu abro o menu com tudo o que sei fazer.' },
     { k: 'ponto', x: 'Toque num ponto do gráfico e eu conto o que aconteceu naquela hora.', aba: 'agora' },
     { k: 'vencs', x: 'Anote seus vencimentos em dólar e eu acompanho quanto eles valem em reais até lá.', ir: 'anotar', t: 'Anotar' },
@@ -468,7 +485,7 @@
   function urlDoSite(u) { return (window.SPOT_WEB && typeof u === 'string' && u.indexOf(SITE_GH) === 0) ? new URL('../' + u.slice(SITE_GH.length), location.href).href : u; }
   function playerHTML(url, titulo, dur, extra) {
     url = urlDoSite(url);
-    return '<div class="player' + (extra ? ' ' + extra : '') + '">' + ILU_MIC +
+    return '<div class="player' + (extra ? ' ' + extra : '') + '"' + (dur ? ' data-dur="' + (+dur || 0) + '"' : '') + '>' + ILU_MIC +
       '<button class="play" type="button" aria-label="Tocar o áudio"' + (url ? '' : ' disabled') + '>' + PLAY + '</button>' +
       '<div class="who"><b>' + esc(titulo) + '</b><small>' + I.fone + '<span data-tempo>' + (url ? (dur ? 'Áudio da Mesa · ' + mmss(dur) : 'Carregando…') : 'Ainda não gravado nesta edição') + '</span>' + (urlSegura(url) ? '<button class="vel" type="button" data-vel aria-label="Velocidade do áudio">' + VEL_ROT[velAudio()] + '</button>' : '') + '</small>' +
       (url ? '<div class="barra"><i data-progresso></i></div>' : '') + '</div>' +
@@ -899,9 +916,75 @@
       document.querySelectorAll('.player audio').forEach(function (o) { if (o !== au && !o.paused) o.pause(); });
       pl.classList.add('tocando'); bt.setAttribute('aria-label', 'Pausar');
     });
-    bt.addEventListener('click', function () { if (au.paused) { conta('toque/ouvir-audio'); au.play().catch(function () {}); } else au.pause(); });
+    bt.addEventListener('click', function () {
+      if (EM_WEB) { ouvirAudio({ url: au.getAttribute('src'), titulo: (pl.querySelector('.who b') || {}).textContent, em: pl.dataset.em, dur: +pl.dataset.dur || 0 }); return; }
+      if (au.paused) { conta('toque/ouvir-audio'); au.play().catch(function () {}); } else au.pause();
+    });
   }
 
+  // 08/12 (Diego): o áudio tocava sozinho e a pessoa se perdia na tela. Agora o toque no áudio abre uma tela só dele,
+  // com o $pot e a taxa sempre à vista; o áudio só toca nesta tela e para quando a pessoa pausa ou fecha.
+  // linha que sobe e desce como o dólar num dia (sempre a mesma para o mesmo áudio)
+  function ondaAudio(chave) {
+    if (ondaAudio.c && ondaAudio.c.k === chave) return ondaAudio.c;
+    var h = 0, str = String(chave || 'audio'); for (var i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0;
+    var rnd = function () { h = (h * 1664525 + 1013904223) >>> 0; return h / 4294967296; };
+    var N = 64, v = 0, pts = [];
+    for (var j = 0; j < N; j++) { v += (rnd() - .5) * 1.6 + (j % 9 === 4 ? (rnd() - .5) * 3 : 0); v *= .9; pts.push(v); }
+    var lo = Math.min.apply(null, pts), hi = Math.max.apply(null, pts), Y = function (x) { return 6 + (1 - (x - lo) / ((hi - lo) || 1)) * 32; };
+    var ys = pts.map(Y), d = ys.map(function (y, k) { return (k ? 'L' : 'M') + (k / (N - 1) * 300).toFixed(1) + ' ' + y.toFixed(1); }).join('');
+    ondaAudio.c = { k: chave, d: d, y: function (fr) { var x = fr * (N - 1), k = Math.min(N - 2, Math.floor(x)), t = x - k; return ys[k] + (ys[k + 1] - ys[k]) * t; } };
+    return ondaAudio.c;
+  }
+  function ouvirAudio(a) {
+    if (!a || !urlSegura(urlDoSite(a.url))) return;
+    document.querySelectorAll('.player audio').forEach(function (o) { if (!o.paused) o.pause(); });
+    var velho = document.querySelector('.ouvir'); if (velho) velho.remove();
+    conta('toque/ouvir-audio');
+    var tx = taxaDoSpot(), c = estado.dados && estado.dados.cotacao, vd = c ? varDia(c) : null, sg = sinal(vd);
+    var quando = a.em ? diaLongo(F.dataISO(a.em)).toLowerCase() + ' · ' + horaDe(a.em) : '';
+    var o = document.createElement('div'); o.className = 'ouvir'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Áudio do Diego');
+    o.innerHTML = '<div class="ou-fundo"></div><div class="ou-folha">' +
+      '<div class="ou-topo"><span>Áudio do Diego' + (quando ? ' · ' + esc(quando) : '') + '</span><button type="button" class="ou-x" aria-label="Fechar o áudio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
+      '<div class="ou-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('ou-') : '') + '</div>' +
+      // 08/12 (Diego): a taxa já está na antena do $pot, não repete em texto
+      '<h2 class="ou-tit">' + esc(a.titulo || 'Áudio do Diego') + '</h2>' +
+      // 08/12 (Diego): em vez da linha reta, a barra do áudio oscila como o dólar; a parte já ouvida fica escura
+      '<div class="ou-onda"><svg viewBox="0 0 300 44" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="ou-clip"><rect x="0" y="0" width="0" height="44"/></clipPath></defs>' +
+        '<path class="ou-l0" d="' + ondaAudio(a.url).d + '"/><path class="ou-l1" clip-path="url(#ou-clip)" d="' + ondaAudio(a.url).d + '"/></svg><i class="ou-ponto"></i>' +
+        '<input class="ou-barra" type="range" min="0" max="1000" value="0" step="1" aria-label="Posição do áudio"></div>' +
+      '<div class="ou-tempos"><span data-ou-t>0:00</span><span data-ou-d>' + (a.dur ? mmss(a.dur) : '') + '</span></div>' +
+      '<div class="ou-bts"><button type="button" class="ou-pulo" data-ou-pulo="-15" aria-label="Voltar 15 segundos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4v4h4"/></svg><small>15</small></button>' +
+        '<button type="button" class="ou-play" aria-label="Pausar"><span class="ou-nota" aria-hidden="true"></span>' + PLAY + '</button>' +
+        '<button type="button" class="ou-pulo" data-ou-pulo="15" aria-label="Avançar 15 segundos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4v4h-4"/></svg><small>15</small></button></div>' +
+      '<button type="button" class="ou-vel" aria-label="Velocidade do áudio">' + VEL_ROT[velAudio()] + '</button>' +
+      '<audio preload="auto" src="' + esc(urlDoSite(a.url)) + '"></audio></div>';
+    document.body.appendChild(o);
+    spotVivo(o.querySelector('.ou-spot svg'), 'ou-');
+    var au = o.querySelector('audio'), bt = o.querySelector('.ou-play'), barra = o.querySelector('.ou-barra'), tT = o.querySelector('[data-ou-t]'), tD = o.querySelector('[data-ou-d]'), bv = o.querySelector('.ou-vel'), arrastando = false;
+    au.playbackRate = au.defaultPlaybackRate = velAudio();
+    var dur = function () { return isFinite(au.duration) && au.duration > 0 ? au.duration : (a.dur || 0); };
+    var estadoBt = function () { var t = !au.paused; o.classList.toggle('tocando', t); bt.setAttribute('aria-label', t ? 'Pausar' : 'Tocar o áudio'); };
+    au.addEventListener('play', estadoBt); au.addEventListener('pause', estadoBt); au.addEventListener('ended', function () { estadoBt(); au.currentTime = 0; });
+    au.addEventListener('loadedmetadata', function () { if (dur()) tD.textContent = mmss(dur()); });
+    var onda = ondaAudio(a.url), clip = o.querySelector('#ou-clip rect'), ponto = o.querySelector('.ou-ponto');
+    function marcar(fr) { fr = Math.max(0, Math.min(1, fr)); clip.setAttribute('width', (fr * 300).toFixed(1)); ponto.style.left = (fr * 100) + '%'; ponto.style.top = onda.y(fr).toFixed(1) + 'px'; }
+    marcar(0);
+    au.addEventListener('timeupdate', function () { if (arrastando) return; var d = dur(); tT.textContent = mmss(au.currentTime); if (d) { barra.value = Math.round(au.currentTime / d * 1000); marcar(au.currentTime / d); } });
+    au.addEventListener('error', function () { tT.textContent = 'Áudio indisponível'; bt.disabled = true; });
+    barra.addEventListener('input', function () { arrastando = true; var d = dur(); marcar(barra.value / 1000); if (d) tT.textContent = mmss(barra.value / 1000 * d); });
+    barra.addEventListener('change', function () { arrastando = false; var d = dur(); if (d) au.currentTime = barra.value / 1000 * d; });
+    bt.addEventListener('click', function () { if (au.paused) au.play().catch(function () {}); else au.pause(); });
+    o.querySelectorAll('[data-ou-pulo]').forEach(function (b) { b.addEventListener('click', function () { au.currentTime = Math.max(0, Math.min(dur() || 1e9, au.currentTime + +b.dataset.ouPulo)); }); });
+    bv.addEventListener('click', function () { var v = VELS[(VELS.indexOf(velAudio()) + 1) % VELS.length]; try { localStorage.setItem('spot-vel', v); } catch (x) {} au.playbackRate = au.defaultPlaybackRate = v; bv.textContent = VEL_ROT[v]; conta('toque/audio-vel-' + v); });
+    function fechar() { au.pause(); o.classList.remove('on'); document.removeEventListener('keydown', esc1); setTimeout(function () { o.remove(); }, 300); }
+    function esc1(e) { if (e.key === 'Escape') fechar(); }
+    document.addEventListener('keydown', esc1);
+    o.querySelector('.ou-x').addEventListener('click', fechar);
+    o.querySelector('.ou-fundo').addEventListener('click', fechar);
+    requestAnimationFrame(function () { o.classList.add('on'); });
+    au.play().catch(function () { estadoBt(); });
+  }
   // ---------- Consulta ----------
   function valorItem(it) {
     if (it.valor == null) return null;
@@ -975,15 +1058,14 @@
   }
   function temVideo(v) { return !!(v && v.em && (arqVideo(v) || partesVideo(v).length || urlVideo(v))); }
   var BLOB_VIDEO = {};
+  // 08/12: vídeo novo já vem num arquivo só (ferramentas/juntar_videos.py). Se ainda estiver em partes, baixa todas ao mesmo tempo.
   function juntarPartes(v, progresso) {
     if (BLOB_VIDEO[v.id]) return Promise.resolve(BLOB_VIDEO[v.id]);
-    var l = partesVideo(v), pedacos = [], i = 0;
+    var l = partesVideo(v), feitas = 0;
     var tipo = /\.webm$/i.test(l[0]) ? 'video/webm' : /\.mov$/i.test(l[0]) ? 'video/quicktime' : 'video/mp4';
-    function proxima() {
-      if (i >= l.length) { var u = URL.createObjectURL(new Blob(pedacos, { type: tipo })); BLOB_VIDEO[v.id] = u; return u; }
-      return fetch(l[i]).then(function (r) { if (!r.ok) throw new Error('parte ' + (i + 1)); return r.blob(); }).then(function (b) { pedacos.push(b); i++; progresso(Math.round(i / l.length * 100)); return proxima(); });
-    }
-    return proxima();
+    return Promise.all(l.map(function (u, i) {
+      return fetch(u).then(function (r) { if (!r.ok) throw new Error('parte ' + (i + 1)); return r.blob(); }).then(function (b) { feitas++; progresso(Math.round(feitas / l.length * 100)); return b; });
+    })).then(function (pedacos) { var u = URL.createObjectURL(new Blob(pedacos, { type: tipo })); BLOB_VIDEO[v.id] = u; return u; });
   }
   function plataforma(v) { return arqVideo(v) || partesVideo(v).length ? 'app' : /youtu\.?be/i.test(v.url || '') ? 'youtube' : 'instagram'; }
   function idYoutube(u) { var m = String(u || '').match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([\w-]{11})/); return m ? m[1] : null; }
@@ -1052,6 +1134,7 @@
   function abrirMidia(id) {
     var m = midiaPorId(id); if (!m) return;
     if (m.a) { var ka = 'diego:audio:' + (m.a.id || m.a.url); verNovidade(ka, ka); }
+    if (m.tipo === 'audio' && EM_WEB) { ouvirAudio({ url: m.a.url, titulo: m.titulo, em: m.em, dur: m.a.duracaoSeg }); return; }
     if (m.tipo === 'audio') {
       var f = abrirFolha('<p class="folha-eti">áudio do Diego · ' + diaLongo(F.dataISO(m.em)).toLowerCase() + ' · ' + horaDe(m.em) + '</p>' + playerHTML(m.a.url, m.titulo, m.a.duracaoSeg) + '<button class="folha-leve" type="button" data-fechar>Fechar</button>', true);
       ligarPlayer(f.querySelector('.player')); return;
@@ -1363,7 +1446,7 @@
       }
       if ((m = /^[•\-]\s*(.+)$/.exec(l))) { if (ult && ult.t === 'lista') ult.itens.push({ x: lim(m[1]) }); else out.push({ t: 'lista', itens: [{ x: lim(m[1]) }] }); return; }
       if ((m = /^\*em uma frase:?\*:?\s*(.+)$/i.exec(l))) { var f = lim(m[1]); out.push({ t: 'frase', x: f.charAt(0).toUpperCase() + f.slice(1) }); return; }
-      if ((m = /^\*([^*]+?):?\*:?\s*(.+)$/.exec(l))) { var px = lim(m[2]); out.push({ t: 'p', k: lim(m[1]).replace(/:$/, ''), x: px.charAt(0).toUpperCase() + px.slice(1) }); return; }
+      if ((m = /^\*([^*]+?):?\*:?\s*(.+)$/.exec(l))) { var px = lim(m[2]).replace(/^[.:;,\s]+/, ''); out.push({ t: 'p', k: lim(m[1]).replace(/:$/, ''), x: px.charAt(0).toUpperCase() + px.slice(1) }); return; }
       if (/^\*[^*]+\*$/.test(l)) { out.push({ t: 'titulo', x: lim(l) }); return; }
       out.push({ t: 'p', x: lim(l) });
     });
@@ -1372,15 +1455,30 @@
   function infoDoTexto(id) {
     var d = estado.dados || {}, e = (d.linhaDoTempo || []).filter(function (x) { return x.id === id; })[0];
     if (!e) return null;
-    var data = F.dataISO(e.em), ft = (EXTRA.fotosMesa || {})[data];
+    var data = F.dataISO(e.em), fm = EXTRA.fotosMesa || {}, ft = fm[data + ':tx:' + String(e.id).replace(/^dg-/, '')] || fm[data];
     var rot = diaCurto(data).toUpperCase() + ' ' + MESES[+data.slice(5, 7) - 1].toUpperCase() + '  ·  ' + horaDe(e.em).toUpperCase() + '  ·  DO DIEGO';
     return { tipo: 'texto', data: data, sub: 'Do Diego', rotulo: rot, manchete: semEmoji(e.titulo || '').replace(/\s+-\s+\d{1,2}h\d{0,2}$/, ''), blocos: blocosDoTexto(e.texto),
       foto: ft && /\/Ag[êe]ncia Brasil$/.test(ft.credito || '') ? fotoSegura(ft) : null };
   }
-  function enviarCartao(info) {
+  // cartão de uma linha da Mesa: tx:data:id (texto do Diego) ou ft:data:id (fato do dia)
+  function infoDaLinha(chave) {
+    var pz = chave.split(':'), tipo = pz[0], data = pz[1], id = pz.slice(2).join(':'), fm = EXTRA.fotosMesa || {}, ft = (tipo === 'tx' && fm[data + ':tx:' + id]) || fm[data];
+    var foto = ft && /\/Ag[êe]ncia Brasil$/.test(ft.credito || '') ? fotoSegura(ft) : null;
+    var rot = function (hora, quem) { return diaCurto(data).toUpperCase() + ' ' + MESES[+data.slice(5, 7) - 1].toUpperCase() + '  ·  ' + hora.toUpperCase() + '  ·  ' + quem; };
+    if (tipo === 'tx') {
+      var t = textosDoDia(data).filter(function (x) { return String(x.id) === id; })[0]; if (!t) return null;
+      return { tipo: 'texto', data: data, sub: 'Do Diego', rotulo: rot(horaDe(t.publicadoEm || t.criadoEm), 'DO DIEGO'), manchete: semEmoji(t.titulo || '').replace(/\s+-\s+\d{1,2}h\d{0,2}$/, ''), blocos: blocosDoTexto(t.texto), foto: foto };
+    }
+    var x = diasDaFita(estado.dados, 40).filter(function (y) { return y.data === data; })[0];
+    if (!x && estado.dados && data === hojeData(estado.dados)) x = { data: data, d: estado.dados };
+    var f = x && fatosDoDia(x.d).filter(function (y) { return y.id === id; })[0]; if (!f) return null;
+    var bl = []; if (f.frase) bl.push({ t: 'p', x: semEmoji(f.frase) }); if (f.fonte) bl.push({ t: 'p', k: 'Fonte', x: f.fonte });
+    return { tipo: 'texto', data: data, sub: f.agenda ? 'Agenda do câmbio' : 'Mercado', rotulo: rot(horaDe(f.em), f.agenda ? 'DADO' : 'MERCADO'), manchete: semEmoji(f.titulo), blocos: bl, foto: foto };
+  }
+  function enviarCartao(info, comoRecado) {
     if (!info || !window.SpotCartaoImagem) return;
     abrirFolha('<p class="folha-eti">cartão da Mesa</p><p class="folha-sub">Preparando a imagem…</p>', true);
-    SpotCartaoImagem.desenhar(info).then(function (blob) {
+    (comoRecado ? SpotCartaoImagem.recado(info) : SpotCartaoImagem.desenhar(info)).then(function (blob) {
       if (!blob) return;
       var nome = 'mesa-de-cambio-' + info.data + '.png', url = URL.createObjectURL(blob);
       cartaoPronto = { file: new File([blob], nome, { type: 'image/png' }), url: url };
@@ -1475,27 +1573,61 @@
         m.push(l.tag ? '<span class="dg-tag">' + l.tag + '</span>' : '<span>' + esc(l.fonte) + '</span>');
         if (v != null) m.push('<span class="dot"></span><span class="p">R$ ' + F.num(Math.round(v * 1000) / 1000, 3) + '</span>');
         return '<li><div class="ev-mexeu" role="button" tabindex="0"' + (l.midia ? ' data-midia="' + esc(l.midia) + '"' : ' data-mesa-item="' + esc(l.chave) + '"') + '><span class="h">' + (F.dataISO(l.em) !== x.data ? diaCurto(F.dataISO(l.em)).toLowerCase() + '<br>' : '') + horaDe(l.em) + '</span><div><b>' + (l.novo ? '<i class="nv" aria-label="ainda não visto"></i>' : '') + esc(l.tit) + '</b>' +
-          (l.sub ? '<div class="zap curto">' + esc(l.sub) + '</div>' : '') + '<div class="m">' + m.join('') + '</div></div></div></li>';
+          (l.sub ? '<div class="zap curto">' + esc(l.sub) + '</div>' : '') + '<div class="m">' + m.join('') + '</div></div>' +
+          // 08/12 (Diego): o compartilhar que havia no Mexeu, agora em cada linha da Mesa (texto ou fato vira cartão)
+          (EM_WEB && l.chave && window.SpotCartaoImagem ? '<span class="mc-env ev-env" role="button" tabindex="0" data-mesa-enviar="' + esc(l.chave) + '" aria-label="Enviar como imagem">' + I_ENVIAR + '</span>' : '') + '</div></li>';
       }).join('') + '</ul>' : '<p class="fl-vazio">Nada marcado neste dia.</p>';
     });
     html += RODAPE;
     p.innerHTML = '<div>' + html + '</div>';
   }
-  function abrirItemMesa(chave) {
+  function abrirItemMesaUm(chave) {
     var pz = chave.split(':'), tipo = pz[0], data = pz[1], id = pz.slice(2).join(':');
     if (tipo === 'tx') {
       var t = textosDoDia(data).filter(function (x) { return x.id === id; })[0]; if (!t) return;
       verNovidade('diego:texto:' + id, 'dg-' + id);
-      abrirFolha('<p class="folha-eti">do Diego · ' + diaLongo(data).toLowerCase() + ' · ' + horaDe(t.publicadoEm || t.criadoEm) + '</p><h3>' + esc(t.titulo) + '</h3><div class="rico-claro">' + textoRico(t.texto) + '</div><button class="folha-leve" type="button" data-fechar>Fechar</button>', true);
-      return;
+      return abrirFolha('<p class="folha-eti">do Diego · ' + diaLongo(data).toLowerCase() + ' · ' + horaDe(t.publicadoEm || t.criadoEm) + '</p><h3>' + esc(t.titulo) + '</h3><div class="rico-claro">' + textoRico(t.texto) + '</div><button class="folha-leve" type="button" data-fechar>Fechar</button>', true, 'item');
     }
     var x = diasDaFita(estado.dados, 40).filter(function (y) { return y.data === data; })[0]; if (!x) return;
     var f = fatosDoDia(x.d).filter(function (y) { return y.id === id; })[0]; if (!f) return;
     var ev = (x.d.linhaDoTempo || []).filter(function (e) { return e.id === f.id; })[0] || (x.d.agenda || []).filter(function (e) { return e.id === f.id; })[0] || {};
     var link = urlSegura(ev.url || ev.fonteUrl || (ev.resultado && ev.resultado.url));
-    abrirFolha('<p class="folha-eti">' + (f.agenda ? 'dado' : 'mercado') + ' · ' + diaLongo(data).toLowerCase() + ' · ' + horaDe(f.em) + '</p><h3>' + esc(f.titulo) + '</h3>' +
+    return abrirFolha('<p class="folha-eti">' + (f.agenda ? 'dado' : 'mercado') + ' · ' + diaLongo(data).toLowerCase() + ' · ' + horaDe(f.em) + '</p><h3>' + esc(f.titulo) + '</h3>' +
       (f.frase ? '<p class="folha-sub">' + esc(f.frase) + '</p>' : '') + (f.fonte ? '<p class="folha-nota">Fonte: ' + esc(f.fonte) + '</p>' : '') +
-      (link ? '<a class="folha-ok" href="' + esc(link) + '" target="_blank" rel="noopener">Ver na fonte</a>' : '') + '<button class="folha-leve" type="button" data-fechar>Fechar</button>', true);
+      (link ? '<a class="folha-ok" href="' + esc(link) + '" target="_blank" rel="noopener">Ver na fonte</a>' : '') + '<button class="folha-leve" type="button" data-fechar>Fechar</button>', true, 'item');
+  }
+  // 08/12 (Diego): aberto um item da Mesa, dá para deslizar para o lado (ou tocar nas setas) e ver o próximo,
+  // sem voltar à lista. A ordem é a mesma da linha do tempo na tela.
+  function chavesDaMesa() { return Array.prototype.map.call(document.querySelectorAll('#p-mesa [data-mesa-item]'), function (e) { return e.dataset.mesaItem; }); }
+  function abrirItemMesa(chave, dir) {
+    var f = abrirItemMesaUm(chave); if (!f) return;
+    var lista = chavesDaMesa(), i = lista.indexOf(chave), fo = f.querySelector('.folha'); if (!fo) return;
+    // 08/12 (Diego): compartilhar direto do aviso, na arte escura com a foto da notícia (a mesma da linha do tempo)
+    var eti = fo.querySelector('.folha-eti');
+    if (eti) {
+      var topo = document.createElement('div'); topo.className = 'mi-topo'; eti.parentNode.insertBefore(topo, eti); topo.appendChild(eti);
+      var acoes = document.createElement('div'); acoes.className = 'mi-acoes';
+      acoes.innerHTML = (EM_WEB && window.SpotCartaoImagem ? '<button type="button" class="mi-rd" data-mi-env aria-label="Compartilhar como imagem">' + I_ENVIAR + '</button>' : '') + '<button type="button" class="mi-rd" data-fechar aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+      topo.appendChild(acoes);
+      var be = acoes.querySelector('[data-mi-env]'); if (be) be.onclick = function () { conta('toque/mesa-aviso-enviar'); enviarCartao(infoDaLinha(chave)); };
+    }
+    // 08/12 (Diego): o $pot fica vivo acima do cartão, fora dele, na área desfocada e no meio da tela
+    var sp = document.createElement('div'); sp.className = 'mi-spot'; sp.setAttribute('aria-hidden', 'true'); sp.innerHTML = SpotDesenho.svg('mi-'); f.appendChild(sp);
+    spotVivo(sp.querySelector('svg'), 'mi-');
+    var poe = function () { if (!document.contains(sp)) return; var rr = fo.getBoundingClientRect(); sp.style.top = Math.round(rr.top - 104) + 'px'; };
+    poe(); [60, 160, 340, 600].forEach(function (ms) { setTimeout(poe, ms); });
+    if (i < 0 || lista.length < 2) return;
+    var ant = lista[i - 1], prox = lista[i + 1];
+    var seta = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (d < 0 ? 'M14.5 6l-6 6 6 6' : 'M9.5 6l6 6-6 6') + '"/></svg>'; };
+    var nav = document.createElement('div'); nav.className = 'mi-nav';
+    nav.innerHTML = '<button type="button" class="mi-bt" data-mi="-1"' + (ant ? '' : ' disabled') + ' aria-label="Anterior">' + seta(-1) + '</button><span><b>' + (i + 1) + '</b> de ' + lista.length + '</span><button type="button" class="mi-bt" data-mi="1"' + (prox ? '' : ' disabled') + ' aria-label="Próximo">' + seta(1) + '</button>';
+    var fim = fo.querySelector('.folha-leve[data-fechar]'); fo.insertBefore(nav, fim || null);
+    if (dir) { fo.classList.add(dir > 0 ? 'mi-vem-dir' : 'mi-vem-esq'); setTimeout(function () { fo.classList.remove('mi-vem-dir', 'mi-vem-esq'); }, 320); }
+    var ir = function (d) { var k = d > 0 ? prox : ant; if (!k) return; conta('mesa/deslizar'); fo.classList.add(d > 0 ? 'mi-sai-esq' : 'mi-sai-dir'); setTimeout(function () { abrirItemMesa(k, d); }, 160); };
+    nav.querySelectorAll('[data-mi]').forEach(function (b) { b.onclick = function () { ir(+b.dataset.mi); }; });
+    var x0 = null, y0 = 0;
+    fo.addEventListener('touchstart', function (e) { var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; }, { passive: true });
+    fo.addEventListener('touchend', function (e) { if (x0 == null) return; var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) ir(dx < 0 ? 1 : -1); }, { passive: true });
   }
   window.SpotFita = function (x) {
     if (x.videos) EXTRA.videos = x.videos;
@@ -1509,17 +1641,27 @@
   };
 
   // ---------- abas ----------
-  var ABAS = ['agora', 'mexeu', 'mesa', 'vem', 'consulta'].filter(function (a) { return document.getElementById('t-' + a); });
+  // 08/12 (Diego): Mexeu saiu da doca (a Mesa tem o mesmo conteúdo); Vem aí e Consulta abrem pelo menu do $pot,
+  // como telas com "Voltar". Quem ainda pedir "mexeu" (conversa, links antigos) vai para a Mesa.
+  var ABAS = ['agora', 'mexeu', 'mesa', 'vem', 'consulta'].filter(function (a) { return document.getElementById('p-' + a); });
+  var DENTRO_DO_SPOT = { vem: 'Vem aí', consulta: 'Consultas' };
+  var abaAntes = 'agora';
   function irPara(aba, ancora) {
+    if (EM_WEB && aba === 'mexeu' && document.getElementById('p-mesa')) aba = 'mesa';
     if (estado.aba === 'mexeu' && aba !== 'mexeu' && estado.viuMexeu) limparNovos();
     if (aba === 'mexeu') { estado.viuMexeu = true; gravarVistosWeb(); }
+    if (!DENTRO_DO_SPOT[estado.aba]) abaAntes = estado.aba;
     estado.aba = aba;
     ABAS.forEach(function (a) {
-      var on = a === aba;
-      $('#t-' + a).setAttribute('aria-selected', on);
-      $('#t-' + a).tabIndex = on ? 0 : -1;
+      var on = a === aba, t = $('#t-' + a);
+      if (t) { t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; }
       $('#p-' + a).hidden = !on;
     });
+    if (EM_WEB) {
+      document.body.classList.toggle('na-sub', !!DENTRO_DO_SPOT[aba]);
+      var pn = $('#p-' + aba), vb = pn && pn.querySelector('.sub-volta');
+      if (DENTRO_DO_SPOT[aba] && pn && !vb) pn.insertAdjacentHTML('afterbegin', '<button type="button" class="sub-volta" data-sub-volta><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Voltar</button>');
+    }
     $('#rolagem').scrollTop = 0;
     if (aba === 'agora') desenharGrafico();
     if (conversa) conversa.pausar(aba !== 'agora');
@@ -1527,13 +1669,15 @@
     try { sessionStorage.setItem('spot-aba', aba); } catch (e) {}
     if (EM_WEB) { moverIndicador(); reposicionar(60); }
   }
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-sub-volta]')) { e.stopPropagation(); irPara(abaAntes || 'agora'); } }, true);
   ABAS.forEach(function (a, i) {
-    var t = $('#t-' + a);
+    var t = $('#t-' + a); if (!t) return;
     t.addEventListener('click', function () { conta('aba/' + a); irPara(a); });
     t.addEventListener('keydown', function (e) {
       var j = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : null;
       if (j == null) return;
-      j = (j + ABAS.length) % ABAS.length; irPara(ABAS[j]); $('#t-' + ABAS[j]).focus();
+      var com = ABAS.filter(function (x) { return $('#t-' + x); }), k = com.indexOf(a);
+      k = ((e.key === 'ArrowRight' ? k + 1 : k - 1) + com.length) % com.length; irPara(com[k]); $('#t-' + com[k]).focus();
     });
   });
 
@@ -1548,6 +1692,7 @@
     var fi = e.target.closest('[data-fita]'); if (fi) { conta('toque/fita-' + fi.dataset.fita); trocarFita(fi.dataset.fita); return; }
     var md = e.target.closest('[data-midia]'); if (md) { conta('toque/' + (/^au-/.test(md.dataset.midia) ? 'audio' : 'video') + '-' + (md.closest('.fita-midia') ? 'grafico' : md.closest('#p-mesa') ? 'mesa' : 'lista')); abrirMidia(md.dataset.midia); return; }
     var mf = e.target.closest('[data-mesa-filtro]'); if (mf) { conta('toque/mesa-filtro-' + mf.dataset.mesaFiltro); estado.mesaFiltro = mf.dataset.mesaFiltro; renderMesa(estado.dados); return; }
+    var me = EM_WEB && e.target.closest('[data-mesa-enviar]'); if (me) { e.preventDefault(); e.stopPropagation(); conta('toque/mesa-linha-enviar'); enviarCartao(infoDaLinha(me.dataset.mesaEnviar)); return; }
     var mi = e.target.closest('[data-mesa-item]'); if (mi) { abrirItemMesa(mi.dataset.mesaItem); return; }
     var tev = EM_WEB && e.target.closest('[data-texto-enviar]'); if (tev) { e.preventDefault(); e.stopPropagation(); conta('toque/texto-enviar'); enviarCartao(infoDoTexto(tev.dataset.textoEnviar)); return; }
     var ce = EM_WEB && e.target.closest('[data-cartao-enviar]'); if (ce) { e.preventDefault(); conta('toque/mesa-cartao-enviar'); enviarCartao(CARTOES[+ce.dataset.cartaoEnviar]); return; }
@@ -1558,6 +1703,11 @@
     if (EM_WEB && e.target.closest('[data-compartilhar]')) { fecharFolha(); compartilhar(); return; }
     var go = e.target.closest('[data-ir]');
     if (go) {
+      // 08/12: sem a aba Mexeu, o texto do Diego abre direto (o mesmo da linha do tempo da Mesa)
+      if (EM_WEB && go.dataset.ir === 'mexeu' && /^dg-/.test(go.dataset.selEv || '') && estado.dados) {
+        var idT = go.dataset.selEv.slice(3), dT = hojeData(estado.dados);
+        if (textosDoDia(dT).some(function (t) { return String(t.id) === idT; })) { abrirItemMesa('tx:' + dT + ':' + idT); return; }
+      }
       if (go.dataset.selEv) { estado.selEvento = go.dataset.selEv; renderMexeu(estado.dados); }
       irPara(go.dataset.ir, go.dataset.ancora);
       if (go.dataset.selEv) { var alvo = document.querySelector('[data-ev="' + go.dataset.selEv + '"]'); if (alvo) alvo.scrollIntoView({ block: 'start' }); }
@@ -1633,9 +1783,42 @@
       return '<button class="alerta-chip" type="button" data-tirar-alerta="' + i + '"><span aria-hidden="true">' + (x.dir === 'acima' ? '↑' : '↓') + '</span>Aviso em R$ ' + F.num(x.valor, 3) + '<small>tocar para tirar</small></button>';
     }).join('') + '</div>';
   }
-  function abrirFolha(html, semFoco) {
-    var f = $('#folha'); if (!f) { f = document.createElement('div'); f.id = 'folha'; f.className = 'folha-fundo'; document.body.appendChild(f); }
-    f.innerHTML = '<div class="folha" role="dialog" aria-modal="true"><span class="folha-pega" aria-hidden="true"></span>' + html + '</div>';
+  // 08/12 (Diego): o $pot dentro dos quadros nunca fica parado: flutua, olha em volta, pisca e a antena alterna
+  // cifrão e taxa, como o da tela. Para sozinho quando o quadro sai da tela.
+  var QUIETO = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function spotVivo(svg, pre, op) {
+    if (!svg || !window.SpotDesenho) return;
+    op = op || {};
+    try {
+      var dc = { olhos: op.olhos || 'neutral', etiqueta: null, legenda: '' }, d0 = spot && spot.decisao && spot.decisao();
+      if (d0 && !op.olhos) dc.olhos = d0.olhos || 'neutral';
+      SpotDesenho.aplicar(svg, pre, dc);
+    } catch (e) {}
+    var caixa = svg.parentNode; if (caixa && caixa.classList) caixa.classList.add('spot-vivo');
+    var tx = taxaDoSpot() || {}, olhos = svg.querySelector('#' + pre + 'eyes');
+    if (olhos) { olhos.style.transition = 'transform .35s cubic-bezier(.2,.9,.3,1)'; olhos.style.transformBox = 'fill-box'; olhos.style.transformOrigin = '50% 50%'; }
+    var ox = 0, oy = 0, comTaxa = false;
+    function olhar(x, y) { ox = x; oy = y; if (olhos) olhos.style.transform = 'translate(' + (x * 20) + 'px,' + (y * 8) + 'px)'; }
+    function piscar() { if (!olhos) return; olhos.style.transitionDuration = '.08s'; olhos.style.transform += ' scaleY(.12)'; setTimeout(function () { olhar(ox, oy); setTimeout(function () { olhos.style.transitionDuration = '.35s'; }, 90); }, 110); }
+    function antena() { if (!document.contains(svg)) return; comTaxa = !comTaxa && !!tx.taxa; try { SpotDesenho.antena(svg, pre, comTaxa ? tx.taxa : '', tx.sentido || 'eq', false); } catch (e) {} setTimeout(antena, comTaxa ? 3200 : 1100); }
+    if (tx.taxa && !op.semAntena) antena();
+    if (QUIETO) return;
+    var t = setInterval(function () {
+      if (!document.contains(svg)) { clearInterval(t); return; }
+      if (Math.random() < .35) piscar(); else olhar((Math.random() * 2 - 1) * .8, (Math.random() * 2 - 1) * .6);
+    }, 1400);
+  }
+  // 08/12 (Diego): três famílias que combinam sem ser iguais. Menu do $pot = cartão branco que sobe do $pot;
+  // formulários (modo 'clara') = cartão areia flutuando com ilhas brancas soltas; menu da Mesa (modo 'suspensa') =
+  // lista suspensa de vidro escuro que desce da marca. Sem modo fica a folha escura de antes.
+  function abrirFolha(html, semFoco, modo) {
+    var f = $('#folha'); if (!f) { f = document.createElement('div'); f.id = 'folha'; document.body.appendChild(f); }
+    var aberta = f.classList.contains('aberta') && !f.hidden;
+    f.className = 'folha-fundo' + (modo === 'suspensa' ? ' suspensa' : modo === 'clara' ? ' clara' : modo === 'item' ? ' clara item' : '') + (aberta ? ' aberta' : '');
+    f.innerHTML = '<div class="folha' + (modo === 'item' ? ' folha-clara folha-item' : modo ? ' folha-' + modo : '') + '" role="dialog" aria-modal="true">' + (modo === 'suspensa' || modo === 'item' ? '' : '<span class="folha-pega" aria-hidden="true"></span>') + html + '</div>';
+    if (modo === 'suspensa') { var mb = document.querySelector('.marca-bt'), r = mb && mb.getBoundingClientRect(), fo = f.firstChild; if (r) { fo.style.top = Math.round(r.bottom + 10) + 'px'; fo.style.setProperty('--bico', Math.max(24, Math.round(r.left + r.width / 2 - 16)) + 'px');
+      // a marca continua nítida por cima do desfoque, para a lista parecer sair dela
+      var cl = mb.cloneNode(true); cl.removeAttribute('data-painel'); cl.setAttribute('data-fechar', ''); cl.classList.add('marca-viva'); cl.style.cssText = 'position:fixed;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;margin:0'; f.appendChild(cl); } }
     f.hidden = false; requestAnimationFrame(function () { f.classList.add('aberta'); });
     f.onclick = function (e) { if (e.target === f || e.target.closest('[data-fechar]')) fecharFolha(); };
     var primeiro = !semFoco && f.querySelector('input'); if (primeiro) setTimeout(function () { primeiro.focus(); }, 250);
@@ -1647,11 +1830,11 @@
     var A = window.SpotAvisos; if (!A || !EM_WEB) return '';
     var sit = A.situacao(), lig = A.ligado(), tx = lig ? A.textos() : true;
     var h = '<div class="av">';
-    if (sit === 'instalar') h += '<div class="av-lin"><span><b>Avisar com o app fechado</b><small>No iPhone, funciona com o $pot na tela de início.</small></span><button type="button" class="av-como" data-av-instalar>Como instalar</button></div>';
+    if (sit === 'instalar') h += '<div class="av-lin"><span><b>Avisar o que está acontecendo</b><small>No iPhone, funciona com o $pot na tela de início.</small></span><button type="button" class="av-como" data-av-instalar>Como instalar</button></div>';
     else if (sit === 'bloqueado') h += '<div class="av-lin"><span><b>Avisos bloqueados</b><small>Para receber com o app fechado, libere em Ajustes, Notificações, $pot.</small></span></div>';
-    else if (sit === 'nao') h += '<div class="av-lin"><span><b>Avisar com o app fechado</b><small>Este navegador não recebe avisos com o app fechado.</small></span></div>';
-    else h += '<label class="av-lin"><span><b>Avisar com o app fechado</b><small data-av-st>' + (lig ? 'Ligado neste celular' : 'Chega como mensagem no celular') + '</small></span><input type="checkbox" class="av-chave" id="av-lig"' + (lig ? ' checked' : '') + '></label>' +
-      '<label class="av-lin av-sub"><span><b>Textos novos do Diego</b><small>Leitura do dia, fechamento e áudio</small></span><input type="checkbox" class="av-chave" id="av-tx"' + (tx ? ' checked' : '') + '></label>';
+    else if (sit === 'nao') h += '<div class="av-lin"><span><b>Avisar o que está acontecendo</b><small>Este navegador não recebe avisos com o app fechado.</small></span></div>';
+    else h += '<label class="av-lin"><span><b>Avisar o que está acontecendo</b><small data-av-st>' + (lig ? 'Ligado neste celular' : 'Chega como mensagem, mesmo com o app fechado') + '</small></span><input type="checkbox" class="av-chave" id="av-lig"' + (lig ? ' checked' : '') + '></label>' +
+      '<label class="av-lin av-sub"><span><b>Textos e alertas do Diego</b><small>Leitura do dia, alertas do mercado e áudio</small></span><input type="checkbox" class="av-chave" id="av-tx"' + (tx ? ' checked' : '') + '></label>';
     return h + '</div>';
   }
   function ligarBlocoAvisos(f) {
@@ -1674,24 +1857,48 @@
   // espera 1,5 s: tirar e pôr vários seguidos manda uma vez só ao servidor
   var tSinc = 0;
   function sincronizarAvisos() { clearTimeout(tSinc); tSinc = setTimeout(function () { if (window.SpotAvisos) SpotAvisos.sincronizar(alertas()); }, 1500); }
+  // 08/12 (Diego): alerta que bateu fica guardado (e vai junto na conta, quando há e-mail)
+  function histHTML() {
+    var h = histAlertas(); if (!h.length) return '';
+    return '<div class="al-preco al-hist"><b>Alertas que já bateram</b></div><div class="al-hl">' + h.slice(0, 8).map(function (x) {
+      var em = x.em ? new Date(x.em) : null;
+      return '<div><span>' + (em ? dataBR(F.dataISO(em.toISOString())) + ' · ' + horaDe(em.toISOString()) : 'avisado pelo servidor') + '</span><b>R$ ' + F.num(x.valor, 3) + '</b><small>' + (x.cot ? 'chegou a R$ ' + F.num(x.cot, 3) : (x.dir === 'acima' ? 'acima' : 'abaixo')) + '</small></div>';
+    }).join('') + '</div>';
+  }
   function folhaAlerta() {
     conta('toque/alerta-de-preco');
     var c = estado.dados && estado.dados.cotacao, atual = c && c.valor, A = window.SpotAvisos;
     var ja = alertas();
-    var f = abrirFolha((ja.length ? '<div class="folha-eti">Seus avisos</div><div class="av-lista">' + ja.map(function (x, i) { return '<button type="button" data-tirar-alerta="' + i + '"><span>' + (x.dir === 'acima' ? 'acima' : 'abaixo') + '</span><b>R$ ' + F.num(x.valor, 3) + '</b><i>tirar</i></button>'; }).join('') + '</div>' : '') +
-      '<h3>Me avise quando o dólar chegar em</h3><p class="folha-sub">Agora: R$ ' + (atual ? F.num(atual, 3) : '…') + '</p>' +
+    // 08/12 (Diego): Alertas na doca. Primeiro o aviso geral (o que está acontecendo), depois o aviso de preço.
+    var geral = blocoAvisos();
+    var f = abrirFolha('<div class="fc-cab"><span class="fc-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('fa-') : '') + '</span><div><h3>Alertas</h3><p>Eu te aviso quando algo mexer com o dólar.</p></div><button type="button" class="fc-x" data-fechar aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
+      (geral ? '<div class="ilha">' + geral + '</div>' : '') +
+      '<div class="ilha"><div class="al-preco"><b>Aviso de preço</b></div>' +
+      (ja.length ? '<div class="av-lista">' + ja.map(function (x, i) { return '<button type="button" data-tirar-alerta="' + i + '"><span>' + (x.dir === 'acima' ? 'acima' : 'abaixo') + '</span><b>R$ ' + F.num(x.valor, 3) + '</b><i>tirar</i></button>'; }).join('') + '</div>' : '') +
+      '<p class="al-q">Me avise quando o dólar chegar em</p><p class="folha-sub">Agora: R$ ' + (atual ? F.num(atual, 3) : '…') + '</p>' +
       (ja.length >= MAX_AVISOS ? '<p class="alerta-msg">Você já tem ' + MAX_AVISOS + ' avisos ligados, o máximo. Tire um acima para criar outro.</p>' : '') +
-      '<label class="campo-valor"><span>R$</span><input id="alerta-valor" inputmode="decimal" maxlength="9" autocomplete="off" placeholder="' + (atual ? F.num(atual * 1.01, 2) : '5,70') + '"></label>' +
+      // 08/12 (Diego): sem número apagado de fundo. Já vem o dólar de agora (duas casas); − e + andam 1 centavo, e dá para digitar tudo.
+      '<div class="campo-passo"><button type="button" class="cp-bt" data-passo="-1" aria-label="Um centavo a menos"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>' +
+      '<label class="campo-valor"><span>R$</span><input id="alerta-valor" inputmode="decimal" maxlength="9" autocomplete="off" value="' + (atual ? F.num(atual, 2) : '5') + '" aria-label="Valor do aviso em reais"></label>' +
+      '<button type="button" class="cp-bt" data-passo="1" aria-label="Um centavo a mais"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></div>' +
       '<div class="atalhos-valor">' + (atual ? [-1, -0.5, 0.5, 1].map(function (p) { var v = atual * (1 + p / 100); return '<button type="button" data-valor="' + v.toFixed(3) + '">' + (p > 0 ? '+' : '') + String(p).replace('.', ',') + '%<small>' + F.num(v, 3) + '</small></button>'; }).join('') : '') + '</div>' +
       '<p class="alerta-msg" id="alerta-msg" role="status" aria-live="polite"></p>' +
-      blocoAvisos() +
-      '<button class="folha-ok" type="button" id="alerta-criar">Avisar</button><button class="folha-leve" type="button" data-fechar>Agora não</button>' +
-      '<p class="folha-nota">' + (A && A.situacao() === 'pode' ? 'Com o app fechado, o aviso chega em até 5 minutos, nos dias úteis das 9h às 18h30.' : 'O $pot avisa com o app aberto ou quando você volta para ele.') + '</p>');
+      '<button class="folha-ok" type="button" id="alerta-criar">Criar aviso de preço</button>' +
+      '<p class="folha-nota">' + (A && A.situacao() === 'pode' ? 'Com o app fechado, o aviso chega em até 5 minutos, nos dias úteis das 9h às 18h30.' : 'O $pot avisa com o app aberto ou quando você volta para ele.') + '</p></div>' +
+      (histAlertas().length ? '<div class="ilha">' + histHTML() + '</div>' : ''), true, 'clara');
+    spotVivo(f.querySelector('.fc-spot svg'), 'fa-');
     f.querySelectorAll('[data-valor]').forEach(function (b) { b.onclick = function () { $('#alerta-valor').value = F.num(+b.dataset.valor, 3); }; });
     ligarBlocoAvisos(f);
     var inp = $('#alerta-valor'), bt = $('#alerta-criar'), msg = $('#alerta-msg'), criando = false;
-    if (ja.length >= MAX_AVISOS) { inp.disabled = true; bt.disabled = true; f.querySelectorAll('[data-valor]').forEach(function (b) { b.disabled = true; }); }
+    if (ja.length >= MAX_AVISOS) { inp.disabled = true; bt.disabled = true; f.querySelectorAll('[data-valor],[data-passo]').forEach(function (b) { b.disabled = true; }); }
     inp.oninput = function () { if (msg) msg.textContent = ''; };
+    inp.onfocus = function () { setTimeout(function () { try { inp.select(); } catch (e) {} }, 0); };
+    f.querySelectorAll('[data-passo]').forEach(function (b) { b.onclick = function () {
+      if (inp.disabled) return;
+      var v = lerValor(inp.value); if (!(v > 0)) v = atual || 5;
+      v = Math.round((v + (+b.dataset.passo) * 0.01) * 100) / 100; if (v < 0.01) v = 0.01;
+      inp.value = F.num(v, 2); if (msg) msg.textContent = '';
+    }; });
     bt.onclick = function () {
       if (criando) return; // toque duplo não cria dois avisos
       if (!atual) { msg.textContent = 'Ainda estou buscando o dólar de agora. Tente em alguns segundos.'; return; }
@@ -1708,19 +1915,100 @@
   // ao abrir: se os avisos estão ligados, a lista do servidor manda (ele tira o alerta que já avisou)
   if (EM_WEB && window.SpotAvisos) SpotAvisos.puxar().then(function (a) {
     if (!a) return;
-    salvarAlertas(a.map(function (x) { return { valor: x.valor, dir: x.dir, criadoEm: Date.now() }; }));
+    var loc = alertas();
+    loc.filter(function (x) { return !a.some(function (y) { return y.valor === x.valor; }); }).forEach(function (x) {
+      var dados = estado.dados, cz = dados ? cruzamento(x, dados) : null;
+      if (!cz && !(x.criadoEm && Date.now() - x.criadoEm > 30000)) return; // recém-criado ainda não chegou ao servidor
+      var b = { valor: x.valor, dir: x.dir, criadoEm: x.criadoEm || null, em: cz ? cz.em : null, cot: cz ? cz.cot : null };
+      guardarHist(b); avisarAlertaBatido(b);
+    });
+    salvarAlertas(a.map(function (x) { var l = loc.filter(function (y) { return y.valor === x.valor; })[0]; return { valor: x.valor, dir: x.dir, criadoEm: (l && l.criadoEm) || Date.now() }; }));
     ultimaChave = null; if (estado.dados) render(estado.dados);
   });
+  // ---------- 08/12 (Diego): alerta que bate e vencimento que chega viram um aviso grande na tela ----------
+  // Antes o alerta batido virava uma linha fina por 5 s e sumia da lista sem deixar rastro. Agora: aviso no meio da
+  // tela (com o $pot e a taxa), sugestão de falar com a Mesa e histórico em "Alertas que já bateram" (vai na conta).
+  function histAlertas() { return lerLista('spot-alertas-hist'); }
+  function guardarHist(x) { var h = histAlertas(); h.unshift(x); gravarLista('spot-alertas-hist', h.slice(0, 20)); }
+  var filaAviso = [];
+  function avisoGrande(op) {
+    if (document.querySelector('.aviso-g')) { filaAviso.push(op); return; }
+    if (document.querySelector('.sr-ini, .tour')) { setTimeout(function () { avisoGrande(op); }, 4000); return; }
+    var tx = taxaDoSpot();
+    var o = document.createElement('div'); o.className = 'ouvir aviso-g'; o.setAttribute('role', 'alertdialog'); o.setAttribute('aria-label', op.titulo);
+    o.innerHTML = '<div class="ou-fundo"></div><div class="ou-folha ag-folha">' +
+      '<div class="ou-topo"><span>' + esc(op.eti || '') + '</span><button type="button" class="ou-x" data-ag-fim aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
+      '<div class="ou-spot ag-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('ag-') : '') + '</div>' +
+      '<h2 class="ag-tit">' + esc(op.titulo) + '</h2><p class="ag-txt">' + op.html + '</p>' +
+      '<div class="ag-bts"><a class="ag-ok" href="' + esc(linkWhats(op.whats)) + '" target="_blank" rel="noopener" data-ag-zap>' + ICONE_ZAP + 'Falar com a Mesa</a>' +
+      (op.extras || []).map(function (x, i) { return '<button type="button" class="ag-leve" data-ag-extra="' + i + '">' + esc(x.t) + '</button>'; }).join('') +
+      '<button type="button" class="ag-leve" data-ag-fim>Ok, entendi</button></div></div>';
+    document.body.appendChild(o);
+    spotVivo(o.querySelector('.ag-spot svg'), 'ag-', { olhos: op.olhos || 'wide' });
+    try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch (e) {}
+    function fim() { o.classList.remove('on'); setTimeout(function () { o.remove(); var prox = filaAviso.shift(); if (prox) avisoGrande(prox); }, 300); }
+    o.addEventListener('click', function (e) {
+      if (e.target.closest('[data-ag-zap]')) { conta('toque/aviso-grande/whatsapp/' + (op.id || '')); setTimeout(fim, 300); return; }
+      var ex = e.target.closest('[data-ag-extra]'); if (ex) { var it = op.extras[+ex.dataset.agExtra]; if (it && it.fn) it.fn(); fim(); return; }
+      if (e.target.closest('[data-ag-fim]') || e.target.classList.contains('ou-fundo')) fim();
+    });
+    requestAnimationFrame(function () { o.classList.add('on'); });
+    conta('aviso-grande/' + (op.id || ''));
+  }
+  var ICONE_ZAP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10.5H10.5L6 19.5v-4H4z"/><path d="M8 9.2h8M8 12.2h5"/></svg>';
+  function avisarAlertaBatido(x) {
+    var quando = x.em ? new Date(x.em) : new Date(), hoje = F.dataISO(quando.toISOString()) === hojeBR();
+    var hora = horaDe(quando.toISOString());
+    avisoGrande({ id: 'alerta', eti: 'Seu alerta de preço', olhos: x.dir === 'acima' ? 'up' : 'down',
+      titulo: 'O dólar chegou no seu alerta',
+      html: 'Você pediu aviso em <b>R$ ' + F.num(x.valor, 3) + '</b>. ' + (x.cot ? 'Às ' + hora + (hoje ? '' : ' de ' + dataBR(F.dataISO(quando.toISOString()))) + ' eu ' + (x.dir === 'acima' ? 'subi' : 'caí') + ' para <b>R$ ' + F.num(x.cot, 3) + '</b>.' : 'Eu cheguei lá.') +
+        ' Quer falar com a Mesa sobre a sua operação?',
+      whats: 'Olá, Diego. Vim pelo app do $pot. O dólar chegou no meu alerta de R$ ' + F.num(x.valor, 3) + ' e quero falar sobre uma operação.',
+      extras: [{ t: 'Criar outro alerta', fn: function () { setTimeout(folhaAlerta, 320); } }] });
+  }
+  // primeiro ponto do dia que cruzou o alerta depois que ele foi criado (pega o toque mesmo se o dólar já voltou)
+  function cruzamento(x, d) {
+    var desde = x.criadoEm || 0, s = (d.serie || []).filter(function (p) { return p.valor != null && new Date(p.em).getTime() >= desde; });
+    for (var i = 0; i < s.length; i++) if (x.dir === 'acima' ? s[i].valor >= x.valor : s[i].valor <= x.valor) return { em: s[i].em, cot: s[i].valor };
+    return null;
+  }
+  // vencimentos: aviso 2 dias antes, na véspera e no dia; dá para calar um ou deixar só o do dia
+  function avisosVenc() { try { return JSON.parse(localStorage.getItem('spot-venc-avisos')) || {}; } catch (e) { return {}; } }
+  function gravarAvisosVenc(o) { try { localStorage.setItem('spot-venc-avisos', JSON.stringify(o)); } catch (e) {} }
+  function conferirVencimentos() {
+    var cot = cotAgora(), reg = avisosVenc(), mudou = false;
+    vencs().forEach(function (v) {
+      var n = diasAte(v.data); if (n < 0 || n > 2) return;
+      var r = reg[v.id] || {}; if (r.calar || r[n] || (r.soDia && n > 0)) return;
+      r[n] = Date.now(); reg[v.id] = r; mudou = true;
+      var hojeR = cot != null ? v.valor * cot : null, antes = v.cotAnotada ? v.valor * v.cotAnotada : null, dif = hojeR != null && antes != null ? hojeR - antes : null;
+      var paga = v.lado !== 'recebe', nome = esc(v.desc || (paga ? 'pagamento' : 'recebimento'));
+      avisoGrande({ id: 'vencimento-' + n, eti: 'Seu vencimento · ' + dataBR(v.data), olhos: 'focus',
+        titulo: n === 0 ? 'Sua conta vence hoje' : n === 1 ? 'Sua conta vence amanhã' : 'Sua conta vence em 2 dias',
+        html: 'O ' + nome + ' de <b>' + esc(usdCurto(v.valor)) + '</b> vence ' + (n === 0 ? 'hoje' : n === 1 ? 'amanhã' : 'em ' + dataBR(v.data)) + '.' +
+          (hojeR != null ? ' Hoje ele ' + (paga ? 'custa' : 'vale') + ' <b>' + reais(hojeR) + '</b>' + (dif != null && Math.abs(dif) >= 1 ? ', <span class="' + (dif > 0 ? 'up' : 'dn') + '">' + reais(dif) + (dif > 0 ? ' a mais' : ' a menos') + '</span> que no dia em que você anotou' : '') + '.' : '') +
+          ' Quer falar com a Mesa sobre a sua operação?',
+        whats: 'Olá, Diego. Vim pelo app do $pot. Tenho um ' + (paga ? 'pagamento' : 'recebimento') + ' de ' + usdCurto(v.valor) + ' que vence em ' + dataBR(v.data) + ' e quero falar sobre a minha operação.',
+        extras: (n > 0 ? [{ t: 'Me lembre só no vencimento', fn: function () { var o = avisosVenc(); o[v.id] = o[v.id] || {}; o[v.id].soDia = 1; gravarAvisosVenc(o); conta('vencimento/so-no-dia'); } }] : [])
+          .concat([{ t: 'Não quero este aviso', fn: function () { var o = avisosVenc(); o[v.id] = o[v.id] || {}; o[v.id].calar = 1; gravarAvisosVenc(o); conta('vencimento/calar'); } }]) });
+    });
+    if (mudou) gravarAvisosVenc(reg);
+  }
   function conferirAlertas(d) {
     var c = d && d.cotacao; if (!c || c.valor == null) return;
-    var a = alertas(), batidos = a.filter(function (x) { return x.dir === 'acima' ? c.valor >= x.valor : c.valor <= x.valor; });
+    var a = alertas(), batidos = [];
+    a.forEach(function (x) {
+      var cz = cruzamento(x, d);
+      if (!cz && (x.dir === 'acima' ? c.valor >= x.valor : c.valor <= x.valor)) cz = { em: new Date().toISOString(), cot: c.valor };
+      if (cz) batidos.push({ valor: x.valor, dir: x.dir, criadoEm: x.criadoEm || null, em: cz.em, cot: cz.cot });
+    });
     if (!batidos.length) return;
-    salvarAlertas(a.filter(function (x) { return batidos.indexOf(x) < 0; }));
+    salvarAlertas(a.filter(function (x) { return !batidos.some(function (b) { return b.valor === x.valor; }); }));
     sincronizarAvisos();
-    var x = batidos[0], txt = 'O dólar chegou a R$ ' + F.num(c.valor, 3) + '. Você pediu aviso em R$ ' + F.num(x.valor, 3) + '.';
-    if (spot) { spot.avisar && spot.avisar('Seu alerta', txt); var b = spot.el.querySelector('.sw-botao'); b.classList.remove('reage-sobe', 'reage-cai'); void b.offsetWidth; b.classList.add(x.dir === 'acima' ? 'reage-sobe' : 'reage-cai'); }
-    try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch (e) {}
-    try { if (window.Notification && Notification.permission === 'granted' && document.visibilityState === 'hidden') new Notification('$pot · seu alerta', { body: txt }); } catch (e) {}
+    batidos.forEach(guardarHist);
+    if (spot) { var b0 = spot.el.querySelector('.sw-botao'); b0.classList.remove('reage-sobe', 'reage-cai'); void b0.offsetWidth; b0.classList.add(batidos[0].dir === 'acima' ? 'reage-sobe' : 'reage-cai'); }
+    try { if (window.Notification && Notification.permission === 'granted' && document.visibilityState === 'hidden') new Notification('$pot · seu alerta', { body: 'O dólar chegou a R$ ' + F.num(batidos[0].cot, 3) + '. Você pediu aviso em R$ ' + F.num(batidos[0].valor, 3) + '.' }); } catch (e) {}
+    batidos.forEach(avisarAlertaBatido);
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-tirar-alerta]'); if (!b) return;
@@ -1732,7 +2020,15 @@
   // O cliente diz se paga ou recebe em dólar e um valor de referência. Fica só neste aparelho.
   // O $pot passa a falar em reais, com o valor dele, e cada dado ganha o "E eu com isso?".
   function perfil() { try { var p = JSON.parse(localStorage.getItem('spot-perfil')); return p && p.lado ? p : null; } catch (e) { return null; } }
-  function salvarPerfil(p) { try { localStorage.setItem('spot-perfil', JSON.stringify(p)); } catch (e) {} }
+  // 08/12 (Diego): a conta do perfil também compara com o dólar do dia em que foi anotada
+  function salvarPerfil(p) {
+    var ant = perfil(), cot = cotAgora();
+    if (p && (!ant || ant.valor !== p.valor || ant.lado !== p.lado || !ant.cotAnotada)) { if (cot != null) { p.cotAnotada = cot; p.em = Date.now(); } }
+    else if (p && ant) { p.cotAnotada = ant.cotAnotada; p.em = ant.em; }
+    try { localStorage.setItem('spot-perfil', JSON.stringify(p)); } catch (e) {}
+  }
+  // perfil antigo, sem o dólar do dia em que foi anotado: passa a contar a partir de hoje
+  function completarPerfil() { var p = perfil(), cot = cotAgora(); if (p && p.valor && !p.cotAnotada && cot != null) { p.cotAnotada = cot; p.em = Date.now(); try { localStorage.setItem('spot-perfil', JSON.stringify(p)); } catch (e) {} } }
   function usdCurto(v) {
     if (v >= 1e6) { var m = v / 1e6; return 'US$ ' + F.num(m, m % 1 ? 1 : 0) + (m >= 2 ? ' milhões' : ' milhão'); }
     if (v >= 1000) { var k = v / 1000; return 'US$ ' + F.num(k, k % 1 ? 1 : 0) + ' mil'; }
@@ -2016,7 +2312,7 @@
           '<span class="md-txt"><b>' + esc(v.desc || (v.lado === 'recebe' ? 'Recebimento' : 'Pagamento')) + '</b><small>' + (v.lado === 'recebe' ? 'Recebe' : 'Paga') + ' ' + esc(usdCurto(v.valor)) + ' · ' + quandoTxt(n) + '</small></span>' +
           '<span class="md-val">' + (cot != null ? '<b>' + reais(v.valor * cot) + '</b>' : '') + (dif != null && Math.abs(dif) >= 1 ? '<small class="' + (dif > 0 ? 'up' : 'dn') + '">' + (dif > 0 ? '+' : '−') + reais(dif).replace('R$ ', 'R$ ') + '</small>' : '<small>desde que anotou</small>') + '</span></button>' +
           (ab ? '<div class="md-mais"><p class="md-nota">Anotado com o dólar a R$ ' + F.num(v.cotAnotada || 0, 4) + '.</p>' + cenariosHTML(v.valor, v.lado) +
-            '<div class="md-acoes"><a class="md-wa" target="_blank" rel="noopener" data-conta-wa href="' + linkWhats('Olá, Diego! Vim pelo $pot. Tenho um ' + (v.lado === 'recebe' ? 'recebimento' : 'pagamento') + ' de US$ ' + F.num(v.valor, 0) + ' em ' + dataBR(v.data) + (v.desc ? ' (' + v.desc + ')' : '') + ' e quero conversar sobre travar a taxa.') + '">Conversar sobre travar a taxa</a><button type="button" class="md-apagar" data-md-apagar="' + v.id + '">Apagar</button></div></div>' : '') + '</li>';
+            '<div class="md-acoes"><a class="md-wa" target="_blank" rel="noopener" data-conta-wa href="' + linkWhats('Olá, Diego! Vim pelo $pot. Tenho um ' + (v.lado === 'recebe' ? 'recebimento' : 'pagamento') + ' de US$ ' + F.num(v.valor, 0) + ' em ' + dataBR(v.data) + (v.desc ? ' (' + v.desc + ')' : '') + ' e quero falar sobre a minha operação.') + '">Falar com a Mesa sobre a operação</a><button type="button" class="md-apagar" data-md-apagar="' + v.id + '">Apagar</button></div></div>' : '') + '</li>';
       }).join('') + '</ul>' : '<p class="md-vazio">Anote uma conta em dólar com data, como uma fatura de importação ou um recebimento de exportação. O $pot mostra quanto ela vale hoje em reais e quanto mudou desde que você anotou.</p>';
       if (meuDolar.form === 'venc') {
         h += '<div class="md-form"><div class="md-seg"><button type="button" data-f-lado="paga"' + (!p || p.lado !== 'recebe' ? ' class="on"' : '') + '>Vou pagar</button><button type="button" data-f-lado="recebe"' + (p && p.lado === 'recebe' ? ' class="on"' : '') + '>Vou receber</button></div>' +
@@ -2132,25 +2428,35 @@
     return l ? l.t : '';
   }
   var SETA_PN = '<svg class="pn-seta" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5"/></svg>';
-  function linhaPainel(id, t, sub, dir) {
-    return '<button type="button" class="pn-lin" data-pn="' + id + '"><span class="pn-t">' + esc(t) + '</span>' + (dir ? '<span class="pn-d">' + esc(dir) + '</span>' : '') + SETA_PN + '</button>';
+  // 08/12 (Diego): opções com ícone próprio à esquerda e o dado curto em letra comum (sem letra de terminal)
+  function linhaPainel(id, t, sub, dir, icone) {
+    return '<button type="button" class="pn-lin" data-pn="' + id + '">' + (icone ? '<span class="pn-ic" aria-hidden="true"><svg viewBox="0 0 24 24">' + icone + '</svg></span>' : '') + '<span class="pn-t">' + esc(t) + '</span>' + (dir ? '<span class="pn-d">' + esc(dir) + '</span>' : '') + SETA_PN + '</button>';
+  }
+  // 08/12 (Diego): o toque em Mesa de Câmbio é a parte gerencial (perfil, lado, vencimentos, falar com a Mesa);
+  // o resto fica no menu do $pot, para não repetir as mesmas opções nos dois lugares.
+  // 08/12 (Diego): o vidro escuro não ficou bom. O menu da Mesa vira uma faixa clara que desce da marca, com as
+  // quatro opções lado a lado (ícone, nome e o dado curto), e o $pot vivo no alto. Diferente da lista do $pot
+  // (que sobe de baixo) e dos formulários (cartão areia com ilhas).
+  function estiloPn() { return window.PN_ESTILO || 'lista'; }
+  function itemFaixa(id, t, dir, icone) {
+    return '<button type="button" class="pf-it" data-pn="' + id + '"><span class="pf-ic" aria-hidden="true"><svg viewBox="0 0 24 24">' + icone + '</svg></span><b>' + esc(t) + '</b><small>' + esc(dir || '') + '</small></button>';
   }
   function folhaPainel() {
     conta('toque/painel-marca');
-    var d = estado.dados, p = perfil(), lado = nomeDoLado(), al = alertas(), vs = vencs().filter(function (x) { return diasAte(x.data) >= 0; });
-    var nF = d ? fatosDoDia(d).length : 0;
-    var fp = abrirFolha('<div class="pn-cab pn-com-spot"><div><small>Mesa de Câmbio</small><h3>$pot</h3></div><span class="pn-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('pn-') : '') + '</span></div>' +
-      '<div class="pn-lista">' +
-      (window.SpotPerfil ? linhaPainel('perfil', SpotPerfil.apelido() ? '@' + SpotPerfil.apelido() : 'Perfil', '', SpotPerfil.logado() ? 'guardado' : SpotPerfil.apelido() ? 'neste celular' : 'criar') : '') +
-      linhaPainel('lado', 'Meu lado', '', lado || 'contar') +
-      linhaPainel('avisos', 'Avisos de preço', '', al.length ? al.length + (al.length === 1 ? ' ligado' : ' ligados') : 'nenhum') +
-      linhaPainel('vencs', 'Meus vencimentos', '', vs.length ? 'próximo ' + dataBR(vs[0].data) : 'nenhum') +
-      linhaPainel('conta', 'Fazer a conta', '', '') +
-      linhaPainel('mim', 'E para mim', '', '') +
-      linhaPainel('mexeu', 'Por que mexeu hoje', '', nF ? nF + (nF === 1 ? ' fato' : ' fatos') : '') +
-      linhaPainel('falar', 'Falar com a Mesa', '', 'WhatsApp') +
-      '</div>', true);
-    try { var ps = fp.querySelector('.pn-spot svg'); if (ps && spot && spot.decisao()) { var dc = {}, d0 = spot.decisao(); for (var k in d0) dc[k] = d0[k]; dc.etiqueta = null; dc.legenda = ''; SpotDesenho.aplicar(ps, 'pn-', dc); var tx = taxaDoSpot(); if (tx && tx.taxa) SpotDesenho.antena(ps, 'pn-', tx.taxa, tx.sentido || 'eq', false); } } catch (e) {}
+    var p = perfil(), lado = nomeDoLado(), vs = vencs().filter(function (x) { return diasAte(x.data) >= 0; });
+    var ap = window.SpotPerfil && SpotPerfil.apelido();
+    var itens = [
+      window.SpotPerfil ? ['perfil', ap ? '@' + ap : 'Perfil', SpotPerfil.logado() ? 'guardado' : ap ? 'neste celular' : 'criar', ICONES.perfil] : null,
+      ['lado', 'Meu lado', lado || 'contar', ICONES.lado],
+      ['vencs', 'Vencimentos', vs.length ? (estiloPn() === 'lista' ? 'próximo ' : '') + dataBR(vs[0].data) : 'nenhum', ICONES.vencs],
+      ['falar', 'Falar com a Mesa', 'WhatsApp', ICONES.falar]
+    ].filter(Boolean);
+    var estilo = estiloPn(), corpo;
+    if (estilo === 'lista') corpo = '<div class="pn-lista">' + itens.map(function (x) { return linhaPainel(x[0], x[1], '', x[2], x[3]); }).join('') + '</div>';
+    else corpo = '<div class="pf-faixa">' + itens.map(function (x) { return itemFaixa(x[0], x[1], x[2], x[3]); }).join('') + '</div>';
+    var fp = abrirFolha('<div class="pf-cab"><span class="pn-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('pn-') : '') + '</span><p>' + (ap ? 'Oi, ' + esc(ap) + '. ' : '') + 'Seus dados e o contato da Mesa.</p></div>' + corpo, true, 'suspensa');
+    fp.firstChild.classList.add('pn-' + estilo);
+    spotVivo(fp.querySelector('.pn-spot svg'), 'pn-');
   }
   function acaoPainel(id) {
     var d = estado.dados;
@@ -2162,11 +2468,12 @@
     if (id === 'avisos') return folhaAlerta();
     if (id === 'vencs') return folhaMeuDolar('venc');
     if (id === 'conta') return folhaCalc();
+    if (id === 'vem' || id === 'consulta') { fecharFolha(); irPara(id); return; }
     if (id === 'falar') return folhaContato();
-    if (id === 'mim' && d) return abrirFolha('<div class="pn-cab"><small>$pot</small><h3>E para mim</h3></div><p class="pn-txt">' + respostaParaMim(d) + '</p>' + voltar, true);
+    if (id === 'mim' && d) return abrirFolha('<div class="pn-cab"><h3>E para mim</h3></div><p class="pn-txt">' + respostaParaMim(d) + '</p>' + voltar, true);
     if (id === 'mexeu' && d) {
-      var f = abrirFolha('<div class="pn-cab"><small>$pot</small><h3>Por que mexeu hoje</h3></div><p class="pn-txt">' + respostaMexeu(d) + '</p><button class="folha-ok" type="button" data-pn-ir>Ver tudo o que mexeu</button>' + voltar, true);
-      var b = f.querySelector('[data-pn-ir]'); if (b) b.onclick = function () { fecharFolha(); irPara('mexeu'); };
+      var f = abrirFolha('<div class="pn-cab"><h3>Por que mexeu hoje</h3></div><p class="pn-txt">' + respostaMexeu(d) + '</p><button class="folha-ok" type="button" data-pn-ir>Ver tudo na Mesa</button>' + voltar, true);
+      var b = f.querySelector('[data-pn-ir]'); if (b) b.onclick = function () { fecharFolha(); irPara('mesa'); };
     }
   }
   // ---------- Perfil (07/12, pedido do Diego): apelido no celular; e-mail opcional com código de 6 dígitos, sem senha ----------
@@ -2253,7 +2560,7 @@
         '<label class="pf-aceite"><input type="checkbox" id="pf-contato"' + (SC.aceitaContato() ? ' checked' : '') + '><span>Aceito que o Diego me procure, pelo <span class="pf-nb">(27) 9 8114&#8209;5854</span>, para saber da minha experiência no app. Dá para desmarcar quando quiser.</span></label>' : '') +
       '<p class="pf-ok-msg" role="status">' + esc(aviso) + '</p><p class="alerta-msg" id="pf-msg" role="status" aria-live="polite"></p>' +
       '<button class="folha-ok" type="button" id="pf-ok">Pronto</button>' +
-      '<div class="pn-lista pf-mais">' + (log ? '<button type="button" class="pn-lin" data-pf="sair"><span class="pn-t">Sair deste celular</span>' + SETA_PN + '</button><button type="button" class="pn-lin" data-pf="apagar"><span class="pn-t">Apagar minha conta</span>' + SETA_PN + '</button>'
+      '<div class="pn-lista pf-mais">' + (histAlertas().length ? '<button type="button" class="pn-lin" data-pn="avisos"><span class="pn-t">Alertas que já bateram</span><span class="pn-d">' + histAlertas().length + '</span>' + SETA_PN + '</button>' : '') + (log ? '<button type="button" class="pn-lin" data-pf="sair"><span class="pn-t">Sair deste celular</span>' + SETA_PN + '</button><button type="button" class="pn-lin" data-pf="apagar"><span class="pn-t">Apagar minha conta</span>' + SETA_PN + '</button>'
         : '<button type="button" class="pn-lin" data-pf="email"><span class="pn-t">Guardar com e-mail</span><span class="pn-d">opcional</span>' + SETA_PN + '</button>') + '</div>' +
       '<p class="folha-nota">' + (log ? 'Guardado na sua conta: lado, avisos, vencimentos e a última conta. Volta em outro celular com o mesmo e-mail.' : 'Por enquanto, tudo fica só neste celular.') + '<br><a href="../termos/" target="_blank" rel="noopener">Termos de uso</a> · <a href="../privacidade/" target="_blank" rel="noopener">Privacidade</a></p>' +
       '<button class="folha-leve" type="button" data-pn="painel">Voltar</button>', true);
@@ -2527,12 +2834,128 @@
     b.addEventListener('pointerup', solta); b.addEventListener('pointercancel', solta);
     addEventListener('resize', colocarSpot);
   }
+  // ---------- 08/12 (Diego): o $pot solta recados sozinho no dia a dia, sem incomodar ----------
+  // Antes de dado forte (Payroll, Fed, Copom, leilão do BC, inflação, PIB): um comentário 1 h antes; nos últimos
+  // 15 min a antena vira relógio; quando o resultado chega, ele conta o que saiu e a taxa de agora.
+  // Freios: cada recado uma vez; 15 min entre recados (o do resultado fura a fila); no máximo 6 por dia;
+  // nunca com menu, folha, aviso ou tour abertos; "Silenciar hoje" no próprio balão.
+  var FORTE = /payroll|fed\b|fomc|copom|leil[aã]o|ipca|pce|cpi|infla|pib|gdp|juros/i;
+  var CONTA = { em: 0, t: null, titulo: '' };
+  function regRecados() { try { var o = JSON.parse(localStorage.getItem('spot-recados')) || {}; return o.dia === hojeBR() ? o : { dia: hojeBR(), ja: {}, n: 0, ult: 0 }; } catch (e) { return { dia: hojeBR(), ja: {}, n: 0, ult: 0 }; } }
+  function gravarRecados(o) { try { localStorage.setItem('spot-recados', JSON.stringify(o)); } catch (e) {} }
+  function eventoForte(e) { return FORTE.test((e.tipo || '') + ' ' + (e.titulo || '')); }
+  function nomeEv(e) { return e.nomeCurto || String(e.titulo || '').replace(/\s*\(.*?\)\s*/g, ' ').trim(); }
+  function frase1(t) { t = String(t || ''); var m = t.match(/^.*?[.!?](\s|$)/); return (m ? m[0] : t).trim(); }
+  function ocupado() { return !!document.querySelector('#folha:not([hidden]).aberta, .sr-menu, .sr-ini, .tour, .aviso-g, .ouvir') || document.hidden; }
+  function recados(d) {
+    if (!EM_WEB || !spot || !d || !d.agenda || (d.edicao && d.edicao.status === 'historical')) return;
+    clearTimeout(recados.t); recados.t = setTimeout(function () { recados(estado.dados); }, 30000);
+    var reg = regRecados(), agora = Date.now();
+    contagem(d);
+    if (reg.calar || ocupado() || document.querySelector('.rc-fundo')) return;
+    var cands = [];
+    d.agenda.forEach(function (e) {
+      if (!eventoForte(e)) return;
+      var t = new Date(e.em).getTime(), min = (t - agora) / 60000, id = F.dataISO(e.em) + ':' + e.id;
+      if (e.resultado && !reg.ja[id + ':saiu']) {
+        var re = e.resultado, quando = re.em ? new Date(re.em).getTime() : t;
+        if (agora - quando < 40 * 60000) cands.push({ k: id + ':saiu', fura: 1, e: e, tipo: 'saiu' });
+      } else if (!e.resultado && min > 0 && min <= 15 && !reg.ja[id + ':15']) cands.push({ k: id + ':15', e: e, tipo: '15', min: min });
+      else if (!e.resultado && min > 15 && min <= 65 && !reg.ja[id + ':60']) cands.push({ k: id + ':60', e: e, tipo: '60', min: min });
+    });
+    if (!cands.length) return;
+    var c = cands.filter(function (x) { return x.fura; })[0] || cands[0];
+    if (!c.fura && (reg.n >= 6 || agora - (reg.ult || 0) < 15 * 60000)) return;
+    reg.ja[c.k] = agora; reg.n = (reg.n || 0) + 1; reg.ult = agora; gravarRecados(reg);
+    var e = c.e, tx = taxaDoSpot(), txt, meta;
+    if (c.tipo === 'saiu') {
+      var r = e.resultado;
+      txt = '<b>' + esc(nomeEv(e)) + '</b>: saiu. ' + esc(r.frase || (r.realizado ? 'Veio ' + r.realizado + (r.consenso ? ', esperado ' + r.consenso : '') + '.' : ''));
+      meta = tx.taxa ? 'Dólar agora: R$ ' + tx.taxa : 'Toque para ver na Mesa';
+    } else if (c.tipo === '15') {
+      txt = '<b>' + esc(nomeEv(e)) + '</b> sai daqui a pouco. Deixei o relógio na minha antena.';
+      meta = 'Às ' + horaDe(e.em);
+    } else {
+      txt = '<b>' + esc(nomeEv(e)) + '</b> às ' + horaDe(e.em) + '. ' + esc(frase1(e.descricao));
+      meta = 'Faltam ' + Math.round(c.min) + ' min';
+    }
+    var ld = infoDaLinha('ft:' + F.dataISO(e.em) + ':' + e.id) || {}, pt = F.partesBR(new Date().toISOString());
+    var comp = { partes: [{ t: (txt.match(/<b>(.*?)<\/b>/) || [])[1] || '', b: 1 }, { t: txt.replace(/<b>.*?<\/b>/, '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&') }], meta: meta, foto: ld.foto || null,
+      dataTxt: (+pt.day) + ' ' + MESES[+pt.month - 1].toLowerCase().slice(0, 3) + ' ' + pt.year, hora: horaDe(new Date().toISOString()), data: F.dataISO(e.em) };
+    balaoRecado(txt, meta, function () { var k = 'ft:' + F.dataISO(e.em) + ':' + e.id; irPara('mesa'); setTimeout(function () { if (document.querySelector('#p-mesa [data-mesa-item="' + k + '"]')) abrirItemMesa(k); }, 450); }, c.tipo === 'saiu' ? 'deal' : 'focus', false, comp);
+    conta('recado/' + c.tipo);
+  }
+  // relógio na antena nos últimos 15 min antes de um dado forte
+  function contagem(d) {
+    var agora = Date.now(), alvo = null;
+    (d.agenda || []).forEach(function (e) { if (e.resultado || !eventoForte(e)) return; var t = new Date(e.em).getTime(); if (t > agora && t - agora <= 15 * 60000 && (!alvo || t < new Date(alvo.em).getTime())) alvo = e; });
+    var svg = spot && spot.el.querySelector('svg.spot-svg'); if (!svg) return;
+    if (!alvo) { if (CONTA.em) { CONTA.em = 0; clearInterval(CONTA.t); antenaWeb(d, spot.decisao()); } return; }
+    var em = new Date(alvo.em).getTime(); if (CONTA.em === em) return;
+    CONTA.em = em; clearInterval(CONTA.t);
+    var passo = function () {
+      var ms = CONTA.em - Date.now();
+      if (ms <= 0) { CONTA.em = 0; clearInterval(CONTA.t); antenaWeb(estado.dados, spot.decisao()); return; }
+      var sg = Math.ceil(ms / 1000), tt = Math.floor(sg / 60) + ':' + String(sg % 60).padStart(2, '0'); SpotDesenho.antena(svg, spot.prefixo, tt, 'eq'); if (CONTA.copia && document.contains(CONTA.copia)) try { SpotDesenho.antena(CONTA.copia, 'rc-', tt, 'eq'); } catch (e) {}
+    };
+    passo(); CONTA.t = setInterval(passo, 1000);
+  }
+  // 08/12 (Diego): recado com o fundo desfocado (só o $pot e o balão nítidos), some em 7 s (dá para ler umas
+  // 25 palavras com calma), toque em qualquer lugar fecha, e tocar no $pot logo depois mostra o último recado de novo.
+  var ultimoRecado = null;
+  function balaoRecado(html, meta, aoTocar, olhos, rever, comp) {
+    var r = retSpot(); if (!r || document.querySelector('.rc-fundo')) return;
+    if (!rever) ultimoRecado = { html: html, meta: meta, aoTocar: aoTocar, olhos: olhos, comp: comp, em: Date.now(), revisto: false };
+    var o = document.createElement('div'); o.className = 'rc-fundo'; o.setAttribute('role', 'status');
+    var sp = document.createElement('div'); sp.className = 'rc-spot'; sp.setAttribute('aria-hidden', 'true'); sp.innerHTML = SpotDesenho.svg('rc-');
+    sp.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
+    var b = document.createElement('div'); b.className = 'sp-recado';
+    var podeEnv = comp && window.SpotCartaoImagem;
+    b.innerHTML = '<div class="spr-caixa' + (podeEnv ? ' com-env' : '') + '"><button type="button" class="spr-corpo"><span class="spr-t">' + html + '</span>' + (meta ? '<small>' + esc(meta) + '</small>' : '') + '</button>' +
+      (podeEnv ? '<button type="button" class="spr-env" aria-label="Compartilhar este recado como imagem">' + I_ENVIAR + '</button>' : '') + '</div><div class="spr-pe"><button type="button" class="spr-calar">Silenciar hoje</button></div>';
+    o.appendChild(sp); o.appendChild(b); document.body.appendChild(o);
+    esconderSpot(true);
+    spotVivo(sp.querySelector('svg'), 'rc-', { olhos: olhos || null, semAntena: !!CONTA.em });
+    if (CONTA.em) CONTA.copia = sp.querySelector('svg');
+    var W = innerWidth, bw = Math.min(260, W - 40); b.style.width = bw + 'px';
+    var h = b.offsetHeight, cx = r.left + r.width / 2, cy = r.top + r.height / 2, lado = null, x, y;
+    if (W - r.right - 24 >= bw) lado = 'dir'; else if (r.left - 24 >= bw) lado = 'esq';
+    if (lado) {
+      x = lado === 'dir' ? r.right + 8 : r.left - bw - 8;
+      y = Math.max(60, Math.min(innerHeight - h - 110, cy - h / 2));
+      b.style.setProperty('--bico', Math.max(18, Math.min(h - 18, cy - y)) + 'px');
+    } else {
+      lado = r.top - h - 44 > 60 ? 'cima' : 'baixo';
+      x = Math.max(16, Math.min(W - bw - 16, cx - bw / 2));
+      y = lado === 'cima' ? r.top - h - 10 : r.bottom + 10;
+      b.style.setProperty('--bicox', Math.max(22, Math.min(bw - 22, cx - x)) + 'px');
+    }
+    b.style.left = x + 'px'; b.style.top = y + 'px'; b.classList.add('spr-' + lado);
+    requestAnimationFrame(function () { o.classList.add('on'); b.classList.add('on'); });
+    var fim = function () { clearTimeout(t); if (CONTA.copia === sp.querySelector('svg')) CONTA.copia = null; o.classList.remove('on'); b.classList.remove('on'); setTimeout(function () { o.remove(); esconderSpot(false); }, 260); };
+    var t = setTimeout(fim, 7000);
+    o.addEventListener('click', function (e) {
+      if (e.target.closest('.spr-calar')) { fim(); var g = regRecados(); g.calar = 1; gravarRecados(g); conta('recado/calar'); return; }
+      if (e.target.closest('.spr-corpo')) { fim(); conta('recado/tocou'); if (aoTocar) aoTocar(); return; }
+      if (e.target.closest('.spr-env')) { fim(); conta('recado/compartilhar'); var cp = {}; for (var k in comp) cp[k] = comp[k]; cp.svg = sp.querySelector('svg').cloneNode(true); enviarCartao(cp, true); return; }
+      fim(); // toque em qualquer outro lugar só fecha
+    });
+  }
+  // tocar no $pot até 15 min depois de um recado mostra o último de novo (uma vez); o toque seguinte abre o menu
+  function reverRecado() {
+    var u = ultimoRecado; if (!u || u.revisto || Date.now() - u.em > 15 * 60000 || document.querySelector('.rc-fundo')) return false;
+    u.revisto = true; conta('recado/rever');
+    balaoRecado(u.html, u.meta, u.aoTocar, u.olhos, true, u.comp);
+    return true;
+  }
+  window.SpotRecadoTeste = balaoRecado;
   // olhos que viram placar: seta e variação do dia, alternando com os olhos (igual ao $pot do computador)
   var timerPlacar = null, mostrandoPlacar = false;
   // cotação na antena do $pot (app e painel): vermelho na alta, verde na queda
   function antenaWeb(d, dec) {
     var c = d && d.cotacao, svg = spot && spot.el.querySelector('svg.spot-svg'); if (!svg) return;
     var v = dec && dec.variacao, sentido = v == null || isNaN(v) ? 'eq' : v > 0.0049 ? 'up' : v < -0.0049 ? 'dn' : 'eq';
+    if (CONTA.em) return; // contando para um dado: a antena mostra o relógio
     SpotDesenho.antena(svg, spot.prefixo, c && c.valor != null ? F.num(c.valor, c.casas || 3) : '', sentido);
   }
   function cicloPlacar() {
@@ -2617,6 +3040,7 @@
       } });
   }
   function abrirMenuRoda() {
+    if (reverRecado()) return true;
     var r = retSpot(); if (!r || !estado.dados) return false;
     var d = estado.dados, t = taxaDoSpot(), p = perfil(), vs = vencs().filter(function (x) { return diasAte(x.data) >= 0; }), n = qtosNovos(), al = alertas();
     var nomeLado = p ? ((RODA.LADOS.filter(function (l) { return l.id === p.objetivo; })[0] || RODA.LADOS.filter(function (l) { return l.conta === p.lado; })[0] || {}).t || '') : '';
@@ -2626,7 +3050,7 @@
     // O recado com o número aparece uma vez por leva; nos toques seguintes a opção continua na frente, sem repetir o recado.
     var fala = null;
     if (n) {
-      opcoes.push({ id: 'novidades', t: n === 1 ? 'Ver a novidade' : 'Ver as ' + n + ' novidades', s: 'na Mesa, com o ponto azul', novo: true, acao: function () { irPara('mesa'); setTimeout(function () { var a = document.querySelector('#p-mesa .nv'); if (a) a.closest('li').scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 350); } });
+      opcoes.push({ id: 'novidades', ic: ICONES.novidades, t: n === 1 ? 'Ver a novidade' : 'Ver as ' + n + ' novidades', s: 'na Mesa, com o ponto azul', novo: true, acao: function () { irPara('mesa'); setTimeout(function () { var a = document.querySelector('#p-mesa .nv'); if (a) a.closest('li').scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 350); } });
       var ids = Object.keys(estado.novos), avisadas = [];
       try { avisadas = JSON.parse(localStorage.getItem('spot-novidades-avisadas')) || []; } catch (e) {}
       if (!Array.isArray(avisadas)) avisadas = [];
@@ -2635,14 +3059,19 @@
         try { localStorage.setItem('spot-novidades-avisadas', JSON.stringify(avisadas.concat(ids).slice(-200))); } catch (e) {}
       }
     }
+    // 08/12 (Diego): Vem aí e Consultas entraram aqui (saíram da doca); Textos do Diego leva à Mesa (Mexeu saiu)
+    var pd = proximoDado(d) || (d.agenda || []).filter(function (e) { return !e.resultado && new Date(e.em) > agoraRef(d); }).sort(function (x, y) { return new Date(x.em) - new Date(y.em); })[0];
     opcoes = opcoes.concat([
-      { id: 'mexeu', t: 'Por que mexeu hoje', s: nFatos ? nFatos + (nFatos === 1 ? ' fato hoje' : ' fatos hoje') : 'o dia até agora',
-        abrir: function () { return { titulo: 'Por que mexeu hoje', sub: 'até ' + horaDe(new Date(agoraRef(d)).toISOString()), html: '<p class="sr-txt">' + respostaMexeu(d) + '</p><div class="sr-acoes"><button type="button" data-ir-sr="mexeu">Ver tudo o que mexeu</button></div>',
-          ligar: function (c, fechar) { c.querySelector('[data-ir-sr]').onclick = function () { fechar(); irPara('mexeu'); }; } }; } },
-      { id: 'mim', t: 'E para mim', s: nomeLado ? 'seu lado · ' + nomeLado : 'conte o seu lado',
-        abrir: function () { return { titulo: 'E para mim', sub: nomeLado ? 'seu lado · ' + nomeLado : '', html: '<p class="sr-txt">' + respostaParaMim(d) + '</p><div class="sr-acoes"><button type="button" data-lado-sr>' + (p ? 'Trocar meu lado' : 'Contar o meu lado') + '</button><button type="button" class="leve" data-ir-sr>Ver a agenda</button></div>',
+      { id: 'mexeu', ic: ICONES.mexeu, t: 'Por que mexeu hoje', s: nFatos ? nFatos + (nFatos === 1 ? ' fato hoje' : ' fatos hoje') : 'o dia até agora',
+        abrir: function () { return { titulo: 'Por que mexeu hoje', sub: 'até ' + horaDe(new Date(agoraRef(d)).toISOString()), html: '<p class="sr-txt">' + respostaMexeu(d) + '</p><div class="sr-acoes"><button type="button" data-ir-sr="mesa">Ver tudo na Mesa</button></div>',
+          ligar: function (c, fechar) { c.querySelector('[data-ir-sr]').onclick = function () { fechar(); irPara('mesa'); }; } }; } },
+      { id: 'mim', ic: ICONES.mim, t: 'E para mim', s: nomeLado ? 'seu lado: ' + nomeLado : 'conte o seu lado',
+        abrir: function () { return { titulo: 'E para mim', sub: nomeLado ? 'seu lado: ' + nomeLado : '', html: '<p class="sr-txt">' + respostaParaMim(d) + '</p><div class="sr-acoes"><button type="button" data-lado-sr>' + (p ? 'Trocar meu lado' : 'Contar o meu lado') + '</button><button type="button" class="leve" data-ir-sr>Ver o que vem aí</button></div>',
           ligar: function (c, fechar) { c.querySelector('[data-lado-sr]').onclick = function () { fechar(); setTimeout(function () { telaInicial(true); }, 260); }; c.querySelector('[data-ir-sr]').onclick = function () { fechar(); irPara('vem'); }; } }; } },
-      { id: 'vencs', t: 'Meus vencimentos', s: vs.length ? vs.length + (vs.length === 1 ? ' anotado' : ' anotados') + ' · próximo ' + dataBR(vs[0].data) : 'nenhum anotado',
+      { id: 'vem', ic: ICONES.vem, t: 'Vem aí', s: pd ? 'próximo às ' + horaDe(pd.em) + ': ' + semEmoji(pd.titulo) : 'agenda dos próximos dados', acao: function () { irPara('vem'); } },
+      { id: 'consulta', ic: ICONES.consulta, t: 'Consultas', s: 'fechamento, PTAX e termômetros', acao: function () { irPara('consulta'); } },
+      { id: 'diego', ic: ICONES.diego, t: 'Textos do Diego', s: 'leitura do dia, na Mesa', acao: function () { irPara('mesa'); } },
+      { id: 'vencs', ic: ICONES.vencs, t: 'Meus vencimentos', s: vs.length ? vs.length + (vs.length === 1 ? ' anotado' : ' anotados') + ' · próximo ' + dataBR(vs[0].data) : 'nenhum anotado',
         abrir: function () {
           var cot = cotAgora(), h = '';
           vs.forEach(function (v, i) {
@@ -2654,15 +3083,14 @@
           if (!vs.length) h = '<p class="sr-txt">Você ainda não anotou nenhuma conta em dólar. Anote a data e o valor, e eu acompanho quanto ela vale em reais até lá.</p>';
           var prox = vs[0];
           return { titulo: 'Meus vencimentos', sub: vs.length ? vs.length + (vs.length === 1 ? ' anotado' : ' anotados') + ' · próximo ' + quandoTxt(diasAte(prox.data)).replace('vence ', '') : '', html: h +
-            '<div class="sr-acoes">' + (prox ? '<a href="' + esc(linkWhats('Olá, Diego. Quero travar a taxa de um ' + (prox.lado === 'recebe' ? 'recebimento' : 'pagamento') + ' de ' + usdCurto(prox.valor) + ' que vence em ' + dataBR(prox.data) + '.')) + '" target="_blank" rel="noopener" data-wa-sr>Travar a taxa com a Mesa</a>' : '') +
+            '<div class="sr-acoes">' + (prox ? '<a href="' + esc(linkWhats('Olá, Diego. Quero falar sobre a operação de um ' + (prox.lado === 'recebe' ? 'recebimento' : 'pagamento') + ' de ' + usdCurto(prox.valor) + ' que vence em ' + dataBR(prox.data) + '.')) + '" target="_blank" rel="noopener" data-wa-sr>Falar com a Mesa sobre a operação</a>' : '') +
             '<button type="button" data-anotar-sr>Anotar vencimento</button></div>',
             ligar: function (c, fechar) { c.querySelector('[data-anotar-sr]').onclick = function () { fechar(); meuDolar.aba = 'venc'; meuDolar.form = 'venc'; folhaMeuDolar(); };
               var wa = c.querySelector('[data-wa-sr]'); if (wa) wa.addEventListener('click', function () { conta('toque/pedir-cotacao/vencimento'); }); } };
         } },
-      { id: 'diego', t: 'Textos do Diego', s: 'leitura do dia', acao: function () { irPara('mexeu'); } },
-      { id: 'alerta', t: 'Alerta de preço', s: al.length ? 'aviso em R$ ' + F.num(al[0].valor, 3) : 'desligado', acao: function () { folhaAlerta(); } },
-      { id: 'conta', t: 'Fazer a conta', s: 'dólar em reais', acao: function () { folhaCalc(); } },
-      { id: 'falar', t: 'Falar com a Mesa', s: 'WhatsApp', acao: function () { folhaContato(); } }
+      { id: 'alerta', ic: ICONES.alertas, t: 'Alertas', s: al.length ? al.length + (al.length === 1 ? ' aviso de preço ligado' : ' avisos de preço ligados') : 'avisos do que está acontecendo', acao: function () { folhaAlerta(); } },
+      { id: 'conta', ic: ICONES.conta, t: 'Fazer a conta', s: 'dólar em reais', acao: function () { folhaCalc(); } },
+      { id: 'falar', ic: ICONES.falar, t: 'Falar com a Mesa', s: 'WhatsApp do Diego', acao: function () { folhaContato(); } }
     ]);
     if (spot) spot.fechar();
     esconderSpot(true);
@@ -2827,7 +3255,7 @@
     var tocando = Array.prototype.some.call(document.querySelectorAll('.player audio'), function (a) { return !a.paused; });
     if (!tocando) renderAgora(d);
     renderMexeu(d); if (!tocando) renderVem(d); renderConsulta(d); if (EM_WEB) renderMesa(d);
-    if (spot) { var dec = spot.atualizar(d); rodape(dec); reagir(dec); if (EM_WEB) { antenaWeb(d, dec); conferirAlertas(d); cicloPlacar(); } }
+    if (spot) { var dec = spot.atualizar(d); rodape(dec); reagir(dec); if (EM_WEB) { antenaWeb(d, dec); conferirAlertas(d); completarPerfil(); if (!conferirVencimentos.feito) { conferirVencimentos.feito = 1; setTimeout(conferirVencimentos, 2500); } if (!recados.t) recados.t = setTimeout(function () { recados(estado.dados); }, 4000); cicloPlacar(); } }
   }
 
   function avisarAberto() {

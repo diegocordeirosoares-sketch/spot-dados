@@ -179,6 +179,13 @@ def main():
             r = a.get('resultado') or {}
             if str(a.get('em', '')).startswith(data) and isinstance(r.get('realizado'), (int, float)) and re.search(r'payroll|infla|cpi|ipca|pib|pce', norm(str(a.get('tipo', '')) + ' ' + a.get('titulo', ''))):
                 pedidos.append((data + ':' + a['id'], data, [a.get('titulo', '')]))
+    # 08/12 (Diego): cada texto do Diego compartilhado como imagem ganha a sua foto (antes todos usavam a do dia)
+    dg = ler(os.path.join(RAIZ, 'diego.json')) or {}
+    for t in dg.get('textos') or []:
+        em = str(t.get('publicadoEm') or t.get('criadoEm') or '')
+        if em[:10] == hoje and hoje in faltam and t.get('id'):
+            corpo = re.sub(r'[*_~]', '', str(t.get('resumo') or t.get('texto') or ''))[:240]
+            pedidos.append((hoje + ':tx:' + str(t['id']), hoje, [t.get('titulo', ''), corpo]))
     for chave, data, tits in pedidos:
         if not tits:
             continue

@@ -1555,3 +1555,275 @@ body.em-web .ev-mexeu:has(.ev-env)>div>b{display:block;padding-right:44px}
 body.em-web .ev-env{position:absolute;right:0;top:0;z-index:2;width:36px;height:36px;border-radius:50%;background:#22262b;color:#F7F7F5;display:flex;align-items:center;justify-content:center;cursor:pointer}
 body.em-web .ev-env svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
 body.em-web .ev-mexeu.sel .ev-env{right:12px;top:12px;background:#E4E4E0;color:#121212}
+
+/* ---------- 08/12 (Diego): app mais simples ---------- */
+/* doca: Agora, Mesa e Alertas. Alertas mostra o nome sempre, porque avisar é a ideia do app */
+body.em-web .doca .tab.tab-acao{margin-left:4px;color:#EDEDED;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+body.em-web .doca .tab.tab-acao .doca-txt{max-width:90px;opacity:1;margin-left:7px}
+body.em-web .doca .tab.tab-acao .cab-n{position:static;margin-left:6px;min-width:18px;height:18px;line-height:18px;border-radius:9px;font-size:10.5px;padding:0 5px;width:auto}
+/* Vem aí e Consultas abertas pelo $pot: voltar no alto */
+body.em-web .sub-volta{display:inline-flex;align-items:center;gap:6px;margin:2px 0 10px;padding:8px 14px 8px 10px;border:0;border-radius:999px;background:#1F2226;color:#E8E8E6;font:500 14px "Plex Sans",SpotInter,system-ui,sans-serif;cursor:pointer}
+body.em-web .sub-volta svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* painel da marca: ícone próprio em cada opção, dado curto em letra comum */
+body.em-web .pn-cab small{font:400 13px "Plex Sans",SpotInter,system-ui,sans-serif;letter-spacing:0;text-transform:none}
+body.em-web .pn-sub{margin:0;font:400 14px/1.35 "Plex Sans",SpotInter,system-ui,sans-serif;color:#9BA0A5}
+body.em-web .pn-lista{border-top:0;margin-top:6px}
+body.em-web .pn-lin{gap:14px;padding:9px 2px;min-height:58px;border-bottom-color:#24282C}
+body.em-web .pn-lin:last-child{border-bottom:0}
+body.em-web .pn-ic{flex:none;width:40px;height:40px;border-radius:50%;background:#22262A;color:#ECECEA;display:grid;place-items:center}
+body.em-web .pn-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body.em-web .pn-t{font:500 16.5px "Plex Sans",SpotInter,system-ui,sans-serif;color:#F2F2F0}
+body.em-web .pn-d{font:400 14px "Plex Sans",SpotInter,system-ui,sans-serif;color:#9BA0A5;letter-spacing:0}
+/* folha de Alertas */
+body.em-web .al-cab{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+body.em-web .al-cab h3{margin:0 0 2px}
+body.em-web .al-cab .pn-ic{width:46px;height:46px;background:#1E2A38;color:#9CC3F0}
+body.em-web .al-preco{margin:18px 0 6px;font:500 13px "Plex Sans",SpotInter,system-ui,sans-serif;color:#9BA0A5}
+body.em-web .al-preco b{font-weight:500}
+body.em-web .al-q{margin:8px 0 0;font:500 16px/1.3 "Plex Sans",SpotInter,system-ui,sans-serif;color:#F2F2F0}
+body.em-web .av-lin b{font:500 15.5px/1.3 "Plex Sans",SpotInter,system-ui,sans-serif}
+body.em-web .av-lin small{font:400 13px/1.35 "Plex Sans",SpotInter,system-ui,sans-serif;color:#9BA0A5}
+/* tela do áudio: só o áudio, com o $pot e a taxa à vista */
+.ouvir{position:fixed;inset:0;z-index:2100;display:flex;align-items:flex-end;justify-content:center;-webkit-tap-highlight-color:transparent}
+.ou-fundo{position:absolute;inset:0;background:rgba(10,12,14,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .3s}
+.ouvir.on .ou-fundo{opacity:1}
+.ou-folha{position:relative;width:100%;max-width:440px;min-height:min(640px,86vh);background:#F5F4F0;color:#141414;border-radius:26px 26px 0 0;padding:16px 22px calc(env(safe-area-inset-bottom,0px) + 22px);display:flex;flex-direction:column;align-items:center;transform:translateY(102%);transition:transform .4s cubic-bezier(.2,.8,.2,1);box-shadow:0 -12px 40px rgba(0,0,0,.35)}
+.ouvir.on .ou-folha{transform:none}
+.ou-topo{align-self:stretch;display:flex;align-items:center;justify-content:space-between;gap:10px;font:400 14px "Plex Sans",SpotInter,system-ui,sans-serif;color:#6B6862}
+.ou-x{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:#E8E5DE;color:#141414;display:grid;place-items:center;cursor:pointer}
+.ou-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+.ou-spot{width:150px;margin:18px 0 0}
+.ou-spot svg{width:100%;height:auto;display:block;overflow:visible}
+.ouvir.tocando .ou-spot svg{animation:ou-fala 1.6s ease-in-out infinite}
+@keyframes ou-fala{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.ou-taxa{margin:10px 0 0;font:400 15px "Plex Sans",SpotInter,system-ui,sans-serif;color:#4A4843}
+.ou-taxa b{font-weight:600;color:#141414}
+.ou-taxa em{font-style:normal;font-weight:500;margin-left:4px}
+.ou-taxa .c-up{color:#C93A3A}.ou-taxa .c-dn{color:#1F8A4C}.ou-taxa .c-eq{color:#6B6862}
+.ou-tit{margin:18px 0 22px;font:400 25px/1.2 "Plex Serif",Georgia,serif;text-align:center;color:#141414}
+.ou-barra{-webkit-appearance:none;appearance:none;align-self:stretch;height:28px;background:none;margin:0;cursor:pointer}
+.ou-barra::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:#DAD6CD}
+.ou-barra::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#141414;margin-top:-7px}
+.ou-barra::-moz-range-track{height:4px;border-radius:2px;background:#DAD6CD}
+.ou-barra::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:#141414}
+.ou-tempos{align-self:stretch;display:flex;justify-content:space-between;font:400 13px "Plex Sans",SpotInter,system-ui,sans-serif;color:#6B6862;font-variant-numeric:tabular-nums}
+.ou-bts{display:flex;align-items:center;gap:30px;margin:18px 0 6px}
+.ou-play{width:78px;height:78px;border-radius:50%;border:0;background:#141414;color:#F5F4F0;display:grid;place-items:center;cursor:pointer}
+.ou-play svg{width:30px;height:30px}
+.ou-play .i-pause{display:none}.ouvir.tocando .ou-play .i-pause{display:block}.ouvir.tocando .ou-play .i-play{display:none}
+.ou-pulo{position:relative;width:52px;height:52px;border-radius:50%;border:0;background:#E8E5DE;color:#141414;display:grid;place-items:center;cursor:pointer}
+.ou-pulo svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ou-pulo small{position:absolute;inset:0;display:grid;place-items:center;font:600 10px "Plex Sans",SpotInter,system-ui,sans-serif;padding-top:2px}
+.ou-vel{margin-top:10px;border:0;border-radius:999px;background:#E8E5DE;color:#141414;font:500 14px "Plex Sans",SpotInter,system-ui,sans-serif;padding:8px 16px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.ouvir.tocando .ou-spot svg{animation:none}.ou-folha,.ou-fundo{transition:none}}
+body.em-web .doca .doca-txt,body.em-web .doca .tab .doca-txt{font:500 13px "Plex Sans",SpotInter,system-ui,sans-serif!important;letter-spacing:0}
+body.em-web .mesa-lista .ev-env{width:32px;height:32px;background:none;color:#8E9399}
+body.em-web .mesa-lista .ev-env:active{background:#22262b;color:#F7F7F5}
+.ou-folha{min-height:0}
+/* 08/12 (Diego, 2ª rodada): o áudio flutua no meio da tela, sem encostar nas bordas, com o fundo desfocado */
+.ouvir{align-items:center;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 16px)}
+.ou-fundo{background:rgba(10,12,14,.42);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%)}
+.ou-folha{max-width:400px;border-radius:30px;padding:16px 20px 22px;box-shadow:0 24px 60px rgba(0,0,0,.45);transform:translateY(24px) scale(.94);opacity:0;transition:transform .42s cubic-bezier(.3,1.3,.5,1),opacity .25s}
+.ouvir.on .ou-folha{transform:none;opacity:1}
+/* play em cima da nota de dólar, nítida */
+.ou-play{position:relative;overflow:hidden;background:#1d2a2a;box-shadow:0 6px 18px rgba(0,0,0,.28),inset 0 0 0 2px rgba(255,255,255,.9)}
+.ou-nota{position:absolute;inset:0;background:url(imagens/atalho-nota.jpg) 42% 30%/240% auto no-repeat;filter:contrast(1.15) saturate(.9)}
+.ou-play:after{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(0,0,0,.18),rgba(0,0,0,.42))}
+.ou-play svg{position:relative;z-index:1;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+.ou-play svg path,.ou-play svg rect{fill:#fff}
+/* barra do áudio oscilando como o dólar */
+.ou-onda{position:relative;align-self:stretch;height:44px;margin-top:2px}
+.ou-onda svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ou-onda path{fill:none;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.ou-l0{stroke:#D3CFC6}.ou-l1{stroke:#141414}
+.ou-ponto{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#141414;box-shadow:0 0 0 4px rgba(20,20,20,.12);pointer-events:none}
+.ou-onda .ou-barra{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0}
+@media (prefers-reduced-motion:reduce){.ou-folha{transition:none}}
+/* 08/12 (Diego, 3ª rodada): aviso grande no meio da tela (alerta que bateu, vencimento chegando) */
+.aviso-g{z-index:2200}
+.ag-folha{padding-bottom:20px}
+.ag-spot{width:120px;margin-top:8px}
+.ag-tit{margin:14px 0 6px;font:400 25px/1.2 "Plex Serif",Georgia,serif;text-align:center;color:#141414}
+.ag-txt{margin:0;font:400 16px/1.5 "Plex Sans",SpotInter,system-ui,sans-serif;color:#2B2A27;text-align:center}
+.ag-txt b{font-weight:600;color:#141414}.ag-txt .up{color:#C93A3A}.ag-txt .dn{color:#1F8A4C}
+.ag-bts{align-self:stretch;display:flex;flex-direction:column;gap:8px;margin-top:20px}
+.ag-ok{display:flex;align-items:center;justify-content:center;gap:9px;height:52px;border-radius:999px;background:#141414;color:#fff;font:500 16px "Plex Sans",SpotInter,system-ui,sans-serif;text-decoration:none}
+.ag-ok svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ag-leve{height:46px;border:0;border-radius:999px;background:#E8E5DE;color:#141414;font:500 15px "Plex Sans",SpotInter,system-ui,sans-serif;cursor:pointer}
+.ag-leve:last-child{background:none;color:#6B6862}
+/* histórico de alertas que bateram */
+body.em-web .al-hl{border-top:1px solid #24282C}
+body.em-web .al-hl>div{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid #24282C}
+body.em-web .al-hl span{font:400 13px "Plex Sans",SpotInter,system-ui,sans-serif;color:#9BA0A5}
+body.em-web .al-hl b{grid-row:span 2;align-self:center;font:500 16px "Plex Sans",SpotInter,system-ui,sans-serif;color:#F2F2F0}
+body.em-web .al-hl small{font:400 14px "Plex Sans",SpotInter,system-ui,sans-serif;color:#E8E8E6}
+
+/* ===== 08/12 (Diego): três famílias que combinam sem ser iguais =====
+   menu do $pot = cartão branco que sobe do $pot (spot-roda.js);
+   formulários = cartão areia flutuando, com ilhas brancas soltas (nada colado como formulário);
+   menu da Mesa = lista suspensa de vidro escuro que desce da marca. */
+@keyframes spotVivo{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.spot-vivo svg{animation:spotVivo 3.2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.spot-vivo svg{animation:none}}
+
+/* formulários */
+.folha-fundo.clara{align-items:flex-end;justify-content:center;background:rgba(10,12,14,0);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0);transition:background .25s,backdrop-filter .25s}
+.folha-fundo.clara.aberta{background:rgba(10,12,14,.42);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.folha.folha-clara{width:auto;flex:1;max-width:400px;margin:0 14px calc(14px + env(safe-area-inset-bottom));max-height:calc(100vh - 70px - env(safe-area-inset-top));background:#E9E6DF;border:0;border-radius:30px;padding:8px 10px 10px;color:#17191B;box-shadow:0 24px 60px rgba(0,0,0,.35);transform:translateY(40px) scale(.97);opacity:0;transition:transform .32s cubic-bezier(.2,.9,.3,1),opacity .2s}
+.folha-fundo.clara.aberta .folha-clara{transform:none;opacity:1}
+.folha-clara .folha-pega{background:#CFCAC0;margin:2px auto 8px}
+.fc-cab{display:flex;align-items:center;gap:10px;padding:0 6px 4px}
+.fc-spot{flex:none;width:68px;height:62px;display:grid;place-items:center;margin:-4px -2px -2px -6px}
+.fc-spot svg{width:68px;height:62px;overflow:visible}
+.fc-cab>div{flex:1;min-width:0}
+.fc-cab h3{margin:0 0 2px;font:300 26px/1.1 "Plex Serif",Georgia,serif;color:#17191B;letter-spacing:-.01em}
+.fc-cab p{margin:0;font:400 13.5px/1.35 "Plex Sans",SpotInter,system-ui,sans-serif;color:#6E6A62}
+.fc-x{flex:none;align-self:flex-start;width:36px;height:36px;border-radius:50%;border:0;background:#DDD9D0;display:grid;place-items:center;cursor:pointer}
+.fc-x svg{width:16px;height:16px;fill:none;stroke:#2A2C2E;stroke-width:2;stroke-linecap:round}
+.folha-clara .ilha{background:#FBFAF7;border-radius:22px;padding:14px 16px;margin-top:8px}
+body.em-web .folha-clara .av{margin:0;border:0}
+body.em-web .folha-clara .av-lin{padding:6px 0;border:0}
+body.em-web .folha-clara .av-lin+.av-lin{margin-top:6px;padding-top:12px;border-top:1px solid #ECE9E3}
+body.em-web .folha-clara .av-lin b{color:#17191B}
+body.em-web .folha-clara .av-lin small{color:#7A766E}
+.folha-clara .av-como{border:0;background:#17191B;color:#fff;border-radius:999px;padding:9px 14px}
+.folha-clara .av-chave{background:#D6D2C9}
+.folha-clara .av-chave:checked{background:#17191B}
+body.em-web .folha-clara .al-preco{margin:0 0 4px;color:#7A766E}
+body.em-web .folha-clara .al-q{color:#17191B;margin:2px 0 0}
+.folha-clara .folha-sub{color:#7A766E;margin:2px 0 6px}
+.folha-clara .campo-valor{border:0;background:#F1EEE8;border-radius:16px;padding:8px 14px 6px;margin:6px 0 10px}
+.folha-clara .campo-valor span{color:#7A766E}
+.folha-clara .campo-valor input{color:#17191B}
+.folha-clara .campo-valor input::placeholder{color:#B9B4AA}
+.folha-clara .atalhos-valor{margin-bottom:12px;gap:6px}
+.folha-clara .atalhos-valor button{border:0;background:#F1EEE8;color:#17191B;border-radius:999px;padding:8px 2px}
+.folha-clara .atalhos-valor small{color:#7A766E}
+.folha-clara .folha-ok{background:#17191B;color:#fff;border-radius:999px;font:500 16px "Plex Sans",SpotInter,system-ui,sans-serif}
+.folha-clara .folha-ok:disabled{opacity:.35}
+.folha-clara .folha-nota{color:#8C877E;margin:10px 0 0}
+.folha-clara .alerta-msg{color:#C0392B}
+.folha-clara .av-lista button{border-color:#E2DED6}
+.folha-clara .av-lista span,.folha-clara .av-lista i{color:#7A766E}
+body.em-web .folha-clara .al-hl{border:0}
+body.em-web .folha-clara .al-hl>div{border-bottom:1px solid #ECE9E3;padding:9px 0}
+body.em-web .folha-clara .al-hl>div:last-child{border-bottom:0;padding-bottom:2px}
+body.em-web .folha-clara .al-hl span{color:#7A766E}
+body.em-web .folha-clara .al-hl b,body.em-web .folha-clara .al-hl small{color:#17191B}
+body.em-web .folha-clara .al-hist{margin:0 0 2px}
+
+/* menu da Mesa: faixa clara que desce da marca (08/12: o vidro escuro não ficou bom) */
+.folha-fundo.suspensa{align-items:flex-start;background:rgba(10,12,14,0);transition:background .2s,backdrop-filter .2s}
+.folha-fundo.suspensa.aberta{background:rgba(10,12,14,.38);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.folha.folha-suspensa{position:absolute;left:14px;right:14px;width:auto;max-width:362px;overflow:visible;max-height:none;padding:10px 10px 10px;border:0;border-radius:26px;background:#FBFAF7;color:#17191B;box-shadow:0 22px 50px rgba(0,0,0,.45);transform-origin:var(--bico,40px) 0;transform:translateY(-8px) scale(.94);opacity:0;transition:transform .26s cubic-bezier(.2,.9,.3,1),opacity .18s}
+.folha.folha-suspensa::before{content:"";position:absolute;top:-6px;left:var(--bico,40px);width:14px;height:14px;border-radius:3px;background:#FBFAF7;transform:rotate(45deg)}
+.folha-fundo.suspensa.aberta .folha-suspensa{transform:none;opacity:1}
+.pf-cab{display:flex;align-items:center;gap:6px;padding:0 6px 6px}
+.pf-cab p{margin:0;font:400 14px/1.3 "Plex Sans",SpotInter,system-ui,sans-serif;color:#6E6A62}
+.folha-suspensa .pn-spot{flex:none;width:50px;height:46px;margin:-4px 0 -2px -4px;display:grid;place-items:center}
+.folha-suspensa .pn-spot svg{width:50px;height:46px;overflow:visible}
+.pf-faixa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.pf-it{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:12px 4px 10px;border:0;border-radius:20px;background:#F1EEE8;color:#17191B;cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent}
+.pf-it:active{transform:scale(.96);background:#E7E3DB}
+.pf-ic{width:40px;height:40px;border-radius:50%;background:#17191B;color:#fff;display:grid;place-items:center}
+.pf-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pf-it b{font:500 13.5px/1.2 "Plex Sans",SpotInter,system-ui,sans-serif;text-align:center;min-height:32px;display:flex;align-items:center}
+.pf-it small{font:400 11.5px/1.2 "Plex Sans",SpotInter,system-ui,sans-serif;color:#7A766E;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+body.em-web .folha-suspensa .pn-lista{margin:2px 0 0;border:0}
+body.em-web .folha-suspensa .pn-lin{min-height:50px;padding:6px 8px;border:0;border-radius:16px;gap:12px}
+body.em-web .folha-suspensa .pn-lin:active{background:#F1EEE8}
+body.em-web .folha-suspensa .pn-ic{width:36px;height:36px;background:#F1EEE8;color:#17191B}
+body.em-web .folha-suspensa .pn-t{color:#17191B;font-size:16px}
+body.em-web .folha-suspensa .pn-d{color:#7A766E;font-size:13.5px}
+.folha-suspensa .pn-seta{stroke:#A9A49A}
+.folha-fundo .marca-viva{z-index:2}
+.folha-fundo .marca-viva .marca-seta{transform:rotate(180deg)}
+
+.campo-passo{display:flex;align-items:center;gap:8px;margin:6px 0 10px}
+.campo-passo .campo-valor{flex:1;min-width:0;margin:0}
+.cp-bt{flex:none;width:52px;height:52px;border-radius:50%;border:0;background:#17191B;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cp-bt:active{transform:scale(.94)}
+.cp-bt:disabled{opacity:.3}
+.cp-bt svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round}
+.folha-clara .campo-passo .campo-valor input{font-size:34px;text-align:center}
+.folha-clara .campo-passo .campo-valor{justify-content:center;padding:6px 10px 4px}
+/* 08/12 (Diego): formulário com mais respiro nas laterais e embaixo, e centralizado na tela */
+.folha-fundo.clara{align-items:center;padding:calc(20px + env(safe-area-inset-top)) 0 calc(36px + env(safe-area-inset-bottom))}
+.folha.folha-clara{margin:0 24px;max-width:380px;max-height:100%}
+/* faixa sem quadros: só o círculo do ícone, o nome e o dado */
+.folha.folha-suspensa{left:20px;right:20px;padding:12px 12px 14px}
+.pf-faixa{gap:2px;margin-top:4px}
+.pf-it{background:none;padding:8px 2px 4px;border-radius:18px}
+.pf-it:active{background:#F1EEE8}
+.pf-ic{width:50px;height:50px}
+.pf-ic svg{width:22px;height:22px}
+/* 08/12 (Diego): lista da Mesa com ícones pretos */
+body.em-web .folha-suspensa .pn-ic{background:#17191B;color:#fff}
+/* deslizar entre itens da Mesa */
+.mi-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0 4px}
+.mi-nav span{flex:1;text-align:center;font:400 12.5px "Plex Sans",SpotInter,system-ui,sans-serif;color:var(--text-soft,#8a9097)}
+.mi-bt{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid #2b2f33;background:none;display:grid;place-items:center;cursor:pointer}
+.mi-bt:disabled{opacity:.25}
+.mi-bt svg{width:18px;height:18px;fill:none;stroke:#ECECEA;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.folha.mi-sai-esq{transition:transform .16s ease-in,opacity .16s;transform:translateX(-40px)!important;opacity:0}
+.folha.mi-sai-dir{transition:transform .16s ease-in,opacity .16s;transform:translateX(40px)!important;opacity:0}
+@keyframes miVemDir{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes miVemEsq{from{transform:translateX(-40px);opacity:0}to{transform:none;opacity:1}}
+.folha.mi-vem-dir{animation:miVemDir .26s cubic-bezier(.2,.9,.3,1)}
+.folha.mi-vem-esq{animation:miVemEsq .26s cubic-bezier(.2,.9,.3,1)}
+/* 08/12 (Diego): aviso da Mesa em cartão branco embaixo, com respiro, "1 de N" e compartilhar */
+.folha-fundo.clara.item{align-items:flex-end;padding:calc(20px + env(safe-area-inset-top)) 0 calc(28px + env(safe-area-inset-bottom))}
+.folha.folha-item{background:#FBFAF7;margin:0 20px;padding:16px 18px 10px}
+.mi-topo{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.mi-topo .folha-eti{flex:1;min-width:0;margin:0}
+.mi-acoes{display:flex;gap:8px;flex:none}
+.mi-rd{width:38px;height:38px;border-radius:50%;border:0;background:#EFECE6;display:grid;place-items:center;cursor:pointer;color:#17191B}
+.mi-rd svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.folha-item .folha-eti{color:#7A766E;font:400 13px "Plex Sans",SpotInter,system-ui,sans-serif;letter-spacing:0;text-transform:none}
+.folha-item h3{color:#17191B;font:300 24px/1.2 "Plex Serif",Georgia,serif;margin:4px 0 8px}
+.folha-item .folha-sub{color:#3E3B36}
+.folha-item .folha-nota{color:#8C877E;text-align:left}
+.folha-item .rico-claro,.folha-item .rico-claro *{color:#2A2C2E}
+.folha-item .folha-ok{background:#17191B;color:#fff;border-radius:999px;text-align:center;text-decoration:none;margin-top:12px}
+.folha-item .folha-leve{color:#7A766E}
+.folha-item .mi-nav span{color:#7A766E}
+.folha-item .mi-nav span b{color:#17191B;font-weight:600}
+.folha-item .mi-bt{border:0;background:#17191B}
+.folha-item .mi-bt svg{stroke:#fff}
+.folha-item .mi-bt:disabled{opacity:.18}
+.folha-item>.folha-leve[data-fechar]{display:none}
+body.em-web .folha-item .folha-eti{font:400 13px "Plex Sans",SpotInter,system-ui,sans-serif;color:#7A766E;letter-spacing:0;text-transform:none}
+/* $pot vivo acima do aviso da Mesa */
+.mi-spot{position:fixed;left:50%;width:96px;height:90px;margin-left:-48px;top:40%;z-index:1;pointer-events:none;display:grid;place-items:center;transition:top .25s cubic-bezier(.2,.9,.3,1)}
+.mi-spot svg{width:96px;height:90px;overflow:visible;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35))}
+/* recado do $pot: balão branco ao lado dele */
+.sp-recado{position:fixed;z-index:90;opacity:0;transform:scale(.92);transition:opacity .2s,transform .25s cubic-bezier(.2,.9,.3,1)}
+.sp-recado.spr-dir{transform-origin:0 var(--bico,40px)}.sp-recado.spr-esq{transform-origin:100% var(--bico,40px)}
+.sp-recado.on{opacity:1;transform:none}
+.sp-recado::before{content:"";position:absolute;top:calc(var(--bico,40px) - 8px);width:16px;height:16px;background:#FBFAF7;border-radius:3px;transform:rotate(45deg)}
+.sp-recado.spr-dir::before{left:-6px}.sp-recado.spr-esq::before{right:-6px}
+.spr-corpo{position:relative;display:block;width:100%;text-align:left;border:0;background:#FBFAF7;border-radius:20px;padding:13px 16px 12px;box-shadow:0 14px 34px rgba(0,0,0,.35);cursor:pointer;color:#17191B}
+.spr-t{display:block;font:300 17px/1.32 "Plex Serif",Georgia,serif}
+.spr-t b{font-weight:500}
+.spr-corpo small{display:block;margin-top:6px;font:400 12.5px "Plex Sans",SpotInter,system-ui,sans-serif;color:#7A766E}
+.spr-calar{display:block;margin:6px 0 0 auto;border:0;background:rgba(20,22,24,.7);color:#C9CCCF;border-radius:999px;padding:5px 11px;font:400 12px "Plex Sans",SpotInter,system-ui,sans-serif;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.sp-recado.spr-cima::before{top:auto;bottom:-6px;left:calc(var(--bicox,40px) - 8px)}
+.sp-recado.spr-baixo::before{top:-6px;left:calc(var(--bicox,40px) - 8px)}
+.sp-recado.spr-cima{transform-origin:var(--bicox,40px) 100%}.sp-recado.spr-baixo{transform-origin:var(--bicox,40px) 0}
+
+/* 08/12 (Diego): recado com fundo desfocado; só o $pot e o balão nítidos */
+.rc-fundo{position:fixed;inset:0;z-index:95;background:rgba(10,12,14,0);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0);transition:background .25s,backdrop-filter .25s,-webkit-backdrop-filter .25s}
+.rc-fundo.on{background:rgba(10,12,14,.45);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.rc-spot{position:fixed;display:grid;place-items:center;pointer-events:none}
+.rc-spot svg{width:100%;height:100%;overflow:visible}
+.rc-fundo .sp-recado{z-index:1}
+.spr-pe{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.spr-pe .spr-calar{margin:0}
+.spr-env{display:inline-flex;align-items:center;gap:7px;border:0;background:#FBFAF7;color:#17191B;border-radius:999px;padding:7px 14px;font:500 13px "Plex Sans",SpotInter,system-ui,sans-serif;cursor:pointer}
+.spr-env svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sp-recado.spr-cima .spr-pe{position:absolute;right:0;top:-44px;margin:0}
+/* 08/12 (Diego): compartilhar fica dentro do balão do recado */
+.spr-caixa{position:relative}
+.spr-caixa.com-env .spr-corpo{padding-right:54px}
+.spr-caixa .spr-env{position:absolute;top:10px;right:10px;width:36px;height:36px;padding:0;justify-content:center;border-radius:50%;background:#EFECE6;color:#17191B}
+.spr-caixa .spr-env svg{width:17px;height:17px}

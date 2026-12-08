@@ -8,7 +8,7 @@
 (function () {
   var URL = 'https://spot-avisos.mesadecambio.workers.dev';
   var VERSAO_TERMOS = '2026-12-07';
-  var CHAVES = ['spot-perfil', 'spot-vencs', 'spot-alertas', 'spot-calc'];
+  var CHAVES = ['spot-perfil', 'spot-vencs', 'spot-alertas', 'spot-calc', 'spot-alertas-hist', 'spot-venc-avisos']; // 08/12: histórico de alertas e avisos de vencimento calados
   var ls = window.localStorage;
   function ler(k) { try { return ls.getItem(k); } catch (e) { return null; } }
   function por(k, v) { try { if (v == null) ls.removeItem(k); else ls.setItem(k, v); } catch (e) {} }

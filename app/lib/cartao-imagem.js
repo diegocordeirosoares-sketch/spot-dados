@@ -191,5 +191,63 @@
       return new Promise(function (ok) { c.toBlob(function (b) { ok(b); }, 'image/png'); });
     });
   }
-  raiz.SpotCartaoImagem = { desenhar: desenhar };
+  // 08/12 (Diego escolheu o estilo B): o recado do $pot vira imagem. Foto da notícia em preto e branco no alto,
+  // o $pot sobre a foto, o balão branco com o recado e a assinatura. Subtextos em Inter (nada de letra de terminal).
+  function recado(info) {
+    var I = '"Inter", SpotInter, system-ui, sans-serif';
+    var fontes = document.fonts && document.fonts.load ? Promise.all(['300 56px ' + F.serif, '400 30px ' + I, '500 30px ' + I, '600 34px ' + I].map(function (f) { return document.fonts.load(f).catch(function () {}); })) : Promise.resolve();
+    var svgImg = new Promise(function (ok) {
+      if (!info.svg) return ok(null);
+      try {
+        var xml = new XMLSerializer().serializeToString(info.svg);
+        if (!/xmlns=/.test(xml)) xml = xml.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+        var u = URL.createObjectURL(new Blob([xml], { type: 'image/svg+xml' })), im = new Image();
+        im.onload = function () { ok(im); }; im.onerror = function () { ok(null); }; im.src = u;
+      } catch (e) { ok(null); }
+    });
+    return Promise.all([fontes, imagem(info.foto && info.foto.url), imagem('imagens/diego.jpg'), svgImg]).then(function (r) {
+      var foto = r[1], eu = r[2], sp = r[3], H = 1350;
+      var c = document.createElement('canvas'); c.width = W; c.height = H; var ctx = c.getContext('2d');
+      ctx.fillStyle = COR.cartao; ctx.fillRect(0, 0, W, H);
+      var FH = 780;
+      if (foto) { var pb = fotoPB(foto, W, FH); if (pb) ctx.drawImage(pb, 0, 0); }
+      else { var g0 = ctx.createRadialGradient(W * .75, 260, 40, W * .75, 260, 700); g0.addColorStop(0, '#2a2f35'); g0.addColorStop(1, COR.cartao); ctx.fillStyle = g0; ctx.fillRect(0, 0, W, FH); }
+      // topo
+      ctx.fillStyle = COR.texto; ctx.font = '600 34px ' + I; ctx.fillText('Mesa de Câmbio', 72, 104);
+      ctx.fillStyle = 'rgba(247,247,245,.62)'; ctx.font = '400 25px ' + I; ctx.fillText('o $pot avisou', 72, 142);
+      ctx.textAlign = 'right'; ctx.fillStyle = COR.texto; ctx.font = '600 34px ' + I; ctx.fillText(info.dataTxt || '', W - 72, 104);
+      ctx.fillStyle = 'rgba(247,247,245,.62)'; ctx.font = '400 25px ' + I; ctx.fillText(info.hora || '', W - 72, 142); ctx.textAlign = 'left';
+      // balão: mede o texto (negrito e normal na mesma linha)
+      var BX = 72, BW = W - 144, BP = 56, LH = 72, maxW = BW - BP * 2;
+      var pal = []; (info.partes || []).forEach(function (pt) { String(pt.t).split(/\s+/).filter(Boolean).forEach(function (w) { pal.push({ w: w, b: !!pt.b }); }); });
+      var fonte = function (b) { return (b ? '600 54px ' : '300 56px ') + F.serif; };
+      var linhas = [[]], lw = 0;
+      pal.forEach(function (p) {
+        ctx.font = fonte(p.b); var ww = ctx.measureText(p.w + ' ').width, cola = /^[:,.;!?]/.test(p.w) && linhas[linhas.length - 1].length;
+        if (cola) { lw -= ctx.measureText(' ').width; } // pontuação gruda na palavra anterior
+        else if (lw + ww > maxW && linhas[linhas.length - 1].length) { linhas.push([]); lw = 0; }
+        linhas[linhas.length - 1].push({ w: p.w, b: p.b, x: lw }); lw += ww;
+      });
+      if (linhas.length > 6) { linhas = linhas.slice(0, 6); var ul = linhas[5]; ul[ul.length - 1].w += '…'; }
+      var BH = BP + linhas.length * LH + (info.meta ? 62 : 0) + BP - 14, BY = Math.min(FH - 150, H - 250 - BH);
+      // $pot sobre a foto, acima do balão
+      if (sp) { var sw = 300, sh = sw * 296 / 346; ctx.drawImage(sp, W - 72 - sw - 20, BY - sh - 18, sw, sh); }
+      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 60; ctx.shadowOffsetY = 24; ctx.fillStyle = '#FBFAF7'; redondo(ctx, BX, BY, BW, BH, 44); ctx.fill(); ctx.restore();
+      ctx.fillStyle = '#FBFAF7'; ctx.save(); ctx.translate(W - 72 - 170, BY); ctx.rotate(Math.PI / 4); redondo(ctx, -20, -20, 40, 40, 8); ctx.fill(); ctx.restore();
+      ctx.fillStyle = '#17191B';
+      linhas.forEach(function (l, i) { l.forEach(function (p) { ctx.font = fonte(p.b); ctx.fillText(p.w, BX + BP + p.x, BY + BP + 44 + i * LH); }); });
+      if (info.meta) { ctx.font = '400 30px ' + I; ctx.fillStyle = '#7A766E'; ctx.fillText(info.meta, BX + BP, BY + BP + linhas.length * LH + 34); }
+      // crédito da foto
+      var cred = foto && info.foto.credito; if (cred) { ctx.font = '400 20px ' + I; var cw = ctx.measureText(cred).width + 28; ctx.fillStyle = 'rgba(18,18,18,.8)'; redondo(ctx, 72, 176, cw, 38, 19); ctx.fill(); ctx.fillStyle = '#e6e8ea'; ctx.fillText(cred, 86, 202); }
+      // assinatura
+      var ay = H - 112;
+      ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(72, ay - 72); ctx.lineTo(W - 72, ay - 72); ctx.stroke();
+      if (eu) { ctx.save(); ctx.beginPath(); ctx.arc(116, ay, 42, 0, Math.PI * 2); ctx.clip(); var e2 = Math.max(84 / eu.naturalWidth, 84 / eu.naturalHeight); ctx.drawImage(eu, 116 - eu.naturalWidth * e2 / 2, ay - eu.naturalHeight * e2 / 2, eu.naturalWidth * e2, eu.naturalHeight * e2); ctx.restore(); }
+      ctx.font = '600 30px ' + I; ctx.fillStyle = COR.texto; ctx.fillText('diegocordeirosoares', 180, ay + 10);
+      var nw = ctx.measureText('diegocordeirosoares').width; ctx.save(); ctx.translate(180 + nw + 30, ay); selo(ctx); ctx.restore();
+      ctx.font = '500 25px ' + I; ctx.fillStyle = 'rgba(247,247,245,.55)'; ctx.textAlign = 'right'; ctx.fillText('Golden XP', W - 72, ay + 9); ctx.textAlign = 'left';
+      return new Promise(function (ok) { c.toBlob(function (b) { ok(b); }, 'image/png'); });
+    });
+  }
+  raiz.SpotCartaoImagem = { desenhar: desenhar, recado: recado };
 })(window);
