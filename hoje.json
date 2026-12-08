@@ -69,7 +69,12 @@
       "tipo": "dados-br",
       "titulo": "Vendas no varejo de outubro",
       "descricao": "Mostra o ritmo do consumo. As projeções divulgadas divergem, perto da estabilidade. Costuma mexer pouco no câmbio.",
-      "fonte": "IBGE"
+      "fonte": "IBGE",
+      "resultado": {
+        "frase": "Alta de 0,1% em outubro, levemente acima do esperado",
+        "em": "2026-12-08T09:01:00-03:00",
+        "fonte": "IBGE"
+      }
     },
     {
       "id": "a2",
@@ -256,5 +261,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-08T08:36:03-03:00"
+  "atualizadoEm": "2026-12-08T09:07:06-03:00"
 }
