@@ -1641,29 +1641,31 @@
     if (tipo === 'tx') {
       var t = textosDoDia(data).filter(function (x) { return x.id === id; })[0]; if (!t) return;
       verNovidade('diego:texto:' + id, 'dg-' + id);
-      return abrirFolha('<p class="folha-eti">do Diego · ' + diaLongo(data).toLowerCase() + ' · ' + horaDe(t.publicadoEm || t.criadoEm) + '</p><h3>' + esc(t.titulo) + '</h3><div class="rico-claro">' + textoRico(t.texto) + '</div>' + naSuaMesa(t) + '<button class="folha-leve" type="button" data-fechar>Fechar</button>', true, 'item');
+      return abrirFolha('<p class="folha-eti">do Diego · ' + diaLongo(data).toLowerCase() + ' · ' + horaDe(t.publicadoEm || t.criadoEm) + '</p><h3>' + esc(t.titulo) + '</h3>' + naSuaMesa(t) + '<div class="rico-claro">' + textoRico(t.texto) + '</div><button class="folha-leve" type="button" data-fechar>Fechar</button>', true, 'item');
     }
     var x = diasDaFita(estado.dados, 40).filter(function (y) { return y.data === data; })[0]; if (!x) return;
     var f = fatosDoDia(x.d).filter(function (y) { return y.id === id; })[0]; if (!f) return;
     var ev = (x.d.linhaDoTempo || []).filter(function (e) { return e.id === f.id; })[0] || (x.d.agenda || []).filter(function (e) { return e.id === f.id; })[0] || {};
     var link = urlSegura(ev.url || ev.fonteUrl || (ev.resultado && ev.resultado.url));
     return abrirFolha('<p class="folha-eti">' + (f.agenda ? 'dado' : 'mercado') + ' · ' + diaLongo(data).toLowerCase() + ' · ' + horaDe(f.em) + '</p><h3>' + esc(f.titulo) + '</h3>' +
-      (f.frase ? '<p class="folha-sub">' + esc(f.frase) + '</p>' : '') + (f.fonte ? '<p class="folha-nota">Fonte: ' + esc(f.fonte) + '</p>' : '') +
-      (link ? '<a class="folha-ok" href="' + esc(link) + '" target="_blank" rel="noopener">Ver na fonte</a>' : '') + naSuaMesa(ev.tipo ? ev : { titulo: f.titulo, texto: f.frase }) + '<button class="folha-leve" type="button" data-fechar>Fechar</button>', true, 'item');
+      naSuaMesa(ev.tipo ? ev : { titulo: f.titulo, texto: f.frase }) + (f.frase ? '<p class="folha-sub">' + esc(f.frase) + '</p>' : '') + (f.fonte ? '<p class="folha-nota">Fonte: ' + esc(f.fonte) + '</p>' : '') +
+      (link ? '<a class="folha-ok" href="' + esc(link) + '" target="_blank" rel="noopener">Ver na fonte</a>' : '') + '<button class="folha-leve" type="button" data-fechar>Fechar</button>', true, 'item');
   }
   // 08/12 (proposta estratégica): cada aviso termina no que ele muda para quem importa ou exporta,
   // com o próximo passo à mão (Criar aviso / Falar com a Mesa). Com o lado anotado, só o lado da pessoa.
   var NSM = {
-    alta: { paga: 'Quem importa paga mais caro em reais com o dólar assim. Se tem pagamento perto, vale olhar a sua margem.', recebe: 'Quem exporta recebe mais em reais com o dólar assim.' },
+    alta: { paga: 'Quem importa paga mais caro em reais com o dólar assim.', recebe: 'Quem exporta recebe mais em reais com o dólar assim.' },
     alivio: { paga: 'Alívio para quem importa: o dólar devolveu parte da alta do dia.', recebe: 'Quem exporta vê parte do ganho do dia ficar para trás.' },
     queda: { paga: 'Quem importa paga menos em reais com o dólar mais baixo.', recebe: 'Quem exporta recebe menos em reais com o dólar mais baixo.' }
   };
   function sentidoDoTexto(t) {
+    // fechamento: vale o sentido do dia inteiro, não as frases de dentro do texto
+    if (/fechamento/i.test(t.titulo || '')) { var cq = estado.dados && estado.dados.cotacao, vf = cq && cq.valor != null && cq.fechamentoAnterior ? (cq.valor / cq.fechamentoAnterior - 1) * 100 : null; if (vf != null) return vf > 0.05 ? 'alta' : vf < -0.05 ? 'queda' : null; }
     var x = ((t.titulo || '') + ' ' + (t.texto || '')).toLowerCase();
     if (/perdeu força|perde força|reduz a alta|reduziu a alta|devolve|devolveu|alívio|recua|recuou/.test(x)) return 'alivio';
     if (/[▼🔻]|caiu|cai |queda|em baixa/.test(x)) return 'queda';
     if (/[▲🔺]|subiu|sobe|em alta|dispara/.test(x)) return 'alta';
-    var v = estado.dados && estado.dados.cotacao && estado.dados.cotacao.variacao;
+    var cq2 = estado.dados && estado.dados.cotacao, v = cq2 && cq2.valor != null && cq2.fechamentoAnterior ? (cq2.valor / cq2.fechamentoAnterior - 1) * 100 : null;
     return v == null ? null : v > 0.05 ? 'alta' : v < -0.05 ? 'queda' : null;
   }
   function naSuaMesa(t) {
@@ -1672,7 +1674,7 @@
     var p = perfil(), cot = cotAgora(), linhas = [];
     if (!p || p.lado !== 'recebe') linhas.push({ t: 'Quem importa', x: tx.paga });
     if (!p || p.lado !== 'paga') linhas.push({ t: 'Quem exporta', x: tx.recebe });
-    var minha = p && p.valor && cot != null ? '<p class="nsm-conta">Seus ' + usdCurto(p.valor) + (p.lado === 'recebe' ? ' valeriam ' : ' custariam ') + F.brl(p.valor * cot, 0) + ' com o dólar de agora.</p>' : '';
+    var minha = p && p.valor && cot != null ? '<p class="nsm-conta">Seus ' + usdCurto(p.valor) + (p.lado === 'recebe' ? ' valeriam ' : ' custariam ') + F.brl(p.valor * cot, 0) + ' agora.</p>' : '';
     return '<div class="nsm"><p class="nsm-tit">Na sua mesa</p>' + linhas.map(function (l) { return '<p class="nsm-l">' + (ef && linhas.length > 1 ? '<b>' + l.t + '.</b> ' : '') + esc(l.x) + '</p>'; }).join('') + minha +
       '<div class="nsm-acoes"><button type="button" class="nsm-bt" data-ct="aviso">Criar aviso</button><button type="button" class="nsm-bt nsm-escuro" data-ct="mesa">Falar com a Mesa</button></div></div>';
   }

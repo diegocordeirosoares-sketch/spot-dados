@@ -1994,3 +1994,23 @@ body.em-web #p-agora .ct-topo ~ .conversa{height:112px;margin-bottom:4px}
 body.em-web .titulo-app .data-app{gap:4px}
 body.em-web .titulo-app .data-app b,body.em-web .titulo-app .data-app span{font-size:12px;letter-spacing:0}
 body.em-web .mc-eti,body.em-web .mesa-top span,body.em-web .mc-pe small,body.em-web .mesa-dia span,body.em-web .mesa-so-semana span{letter-spacing:0!important;text-transform:none!important}
+/* 08/12 (Diego): o aviso aberto não pode esconder o "Na sua mesa" no rodapé; ele vem logo abaixo do título e o resto fica compacto */
+.folha-item .nsm{margin:8px 0 12px;padding:12px 14px 12px;border-radius:14px}
+.folha-item .nsm-tit{display:inline;margin:0 6px 0 0;font-size:13.5px}
+.folha-item .nsm-l{margin:4px 0 0;font-size:13.5px;line-height:1.4}
+.folha-item .nsm-tit + .nsm-l{display:inline}
+.folha-item .nsm-conta{margin:6px 0 0;font-size:13px}
+.folha-item .nsm-acoes{margin-top:10px}
+.folha-item .nsm-bt{height:36px;font-size:13.5px}
+.folha-item .rico-claro{padding:2px 12px 10px;margin:0 0 10px;font-size:14px}
+.folha-item .rico .r-lin{padding:7px 12px}
+.folha-item .rico .rv{font-size:14px}
+.folha-item .rico .r-filme li{padding-bottom:6px;font-size:13.5px;line-height:1.4;grid-template-columns:48px minmax(0,1fr)}
+.folha-item .rico .r-sec{margin:14px 0 8px}
+.folha-item .rico .r-frase{margin:12px 0 2px;font-size:15px;line-height:1.4}
+.folha-item .rico .r-prox{margin-top:10px;padding-top:8px}
+.folha-item .rico .r-prox p{font-size:13px}
+.folha-item .rico .r-lin{padding:6px 12px}
+.folha-item .rico .r-frase{font-size:14.5px}
+.folha-item .nsm-conta{font-size:12.5px}
+.folha-item h3{margin-bottom:4px}
