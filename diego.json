@@ -4,16 +4,6 @@
   "audio": null,
   "textos": [
     {
-      "id": "20261208-063036-expectativa-b241",
-      "tipo": "expectativa",
-      "titulo": "Expectativa do dólar · 08/12",
-      "texto": "*EXPECTATIVA DO DÓLAR HOJE - 08/12*\n\n*Termômetros do pré-mercado (6h45)*\n• *Dólar global (DXY):* 104,82 (+0,2%) ▲\n• *Juros EUA 10 anos:* leve alta ▲\n• *Nasdaq futuro:* +0,9% ▲\n• *Petróleo Brent:* estável\n• *EWZ e EEM:* ainda sem negócios\n\n_Ontem: dólar R$ 5,691 | PTAX R$ 5,6706_\n\n*Da noite para cá*\n• *Brasília:* pacote fiscal mal recebido, com mais imposto que corte.\n• *Exterior:* Ásia e futuros de Nova York em alta.\n\n*Hoje:* 9h varejo | 10h30 balança dos EUA\n\n*DESTAQUE DO DIA*\n*10h30 → leilão de linha do BC*\nAté US$ 2 bilhões em dólares com recompra.",
-      "resumo": "Leilão de linha do BC de até US$ 2 bilhões às 10h30; dólar global sobe 0,2%",
-      "criadoEm": "2026-12-08T06:30:36-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-08T06:30:36-03:00"
-    },
-    {
       "id": "20261208-063039-vies-2445",
       "tipo": "vies",
       "titulo": "Viés para a abertura · 08/12",
@@ -32,7 +22,17 @@
       "criadoEm": "2026-12-08T06:30:41-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-08T06:30:41-03:00"
+    },
+    {
+      "id": "20261208-083553-expectativa-7917",
+      "tipo": "expectativa",
+      "titulo": "Expectativa do dólar hoje - 08/12 (8h30)",
+      "texto": "*EXPECTATIVA DO DÓLAR HOJE - 08/12*\n\n*Termômetros do pré-mercado (8h30)*\n• *Dólar global (DXY):* 104,79 (+0,1%) ▲\n• *Juros EUA 10 anos:* estáveis\n• *Nasdaq futuro:* +0,6% ▲\n• *Petróleo Brent:* US$ 90,62 (+0,8%) ▲\n• *EWZ (Brasil em NY):* +0,5% ▲\n• *EEM (emergentes):* +0,7% ▲\n\n_Ontem: dólar R$ 5,691 | PTAX R$ 5,6706_\n\n*Da noite para cá*\n• *Brasília:* pacote fiscal mal recebido, com mais imposto que corte.\n• *Exterior:* Ásia e futuros de Nova York em alta.\n\n*Hoje:* 9h varejo | 10h30 balança dos EUA\n\n*DESTAQUE DO DIA*\n*10h30 → leilão de linha do BC*\nAté US$ 2 bilhões em dólares com recompra.",
+      "resumo": null,
+      "criadoEm": "2026-12-08T08:35:53-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-08T08:35:53-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-08T06:30:41-03:00"
+  "atualizadoEm": "2026-12-08T08:35:53-03:00"
 }
