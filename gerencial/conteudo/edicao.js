@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var DONO = 'diegocordeirosoares-sketch';
-  var REPO = 'spot-dados';
+  var REPO = 'spot-edicao'; // privado: os vídeos brutos não ficam no repositório público
   var RAMO = (location.search.match(/ramo=([\w\/.-]+)/) || [])[1] || 'main';
   var API = 'https://api.github.com/repos/' + DONO + '/' + REPO;
   var PARTE_MB = 7, MAX_MB = 90;
