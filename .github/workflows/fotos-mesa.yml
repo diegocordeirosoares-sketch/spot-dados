@@ -5,9 +5,11 @@ on:
   schedule:
     - cron: '20,50 11-22 * * 1-5'   # das 8h20 às 19h50 de Brasília
   workflow_dispatch:
+  # 08/12: o agendamento do GitHub atrasa ou pula horários (hoje não rodou de manhã). Roda também quando a rotina
+  # publica o dia (hoje.json, diego.json) e quando o próprio robô muda.
   push:
-    branches: [claude/project-thread-ljkc5i]
-    paths: [ferramentas/fotos_mesa.py, .github/workflows/fotos-mesa.yml]
+    branches: [main]
+    paths: [hoje.json, diego.json, ferramentas/fotos_mesa.py, .github/workflows/fotos-mesa.yml]
 permissions:
   contents: write
 concurrency: { group: fotos-mesa, cancel-in-progress: false }
