@@ -119,7 +119,17 @@
       "criadoEm": "2026-12-08T10:39:29-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-08T10:39:29-03:00"
+    },
+    {
+      "id": "20261208-103938-alerta-motivo-27c3",
+      "tipo": "alerta-motivo",
+      "titulo": "Por que o dólar subiu",
+      "texto": "*Por que o dólar subiu*\n\n• *Pacote fiscal:* a reação negativa ganhou força. Os juros dos títulos públicos foram ao maior nível desde novembro e a Bolsa cai 1,3%.\n• *Exterior pesa pouco:* o dólar sobe só 0,2% no mundo. A alta de hoje é do Brasil.",
+      "resumo": "Reação ao pacote fiscal ganha força: juros dos títulos públicos sobem e a Bolsa cai 1,3%",
+      "criadoEm": "2026-12-08T10:39:38-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-08T10:39:38-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-08T10:39:29-03:00"
+  "atualizadoEm": "2026-12-08T10:39:38-03:00"
 }
