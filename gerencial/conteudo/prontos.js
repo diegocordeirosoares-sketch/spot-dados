@@ -13,6 +13,19 @@
       .formatToParts(d).forEach(function (x) { p[x.type] = x.value; });
     return p.weekday.replace('.', '') + ' ' + p.day + '/' + p.month + ', ' + p.hour + 'h' + (p.minute !== '00' ? p.minute : '');
   }
+  function videos(lista) {
+    var el = $('#pr-videos'); el.innerHTML = '';
+    if (!lista.length) return;
+    el.insertAdjacentHTML('beforeend', '<div class="lab" style="margin:14px 0 6px">Vídeos para você gravar</div>');
+    lista.forEach(function (v) {
+      var d = document.createElement('details'); d.className = 'pr-item pr-video';
+      d.innerHTML = '<summary><div class="pr-info"><b>' + E.esc(v.titulo) + '</b><span class="pr-hora">Gravar até ' + quando(v.gravarAte) + '</span>' +
+        '<span class="nota">Sai ' + quando(v.sugestao.quando) + ' no ' + v.sugestao.destinos.map(function (x) { return NOMES[x]; }).join(' e ') + '. Toque para ver o roteiro.</span></div></summary>' +
+        '<p class="pr-roteiro">' + E.esc(v.roteiro).replace(/\*/g, '').replace(/\n/g, '<br>') + '</p><button type="button" class="mini-bt">Copiar roteiro</button>';
+      d.querySelector('button').onclick = function () { navigator.clipboard.writeText(v.roteiro.replace(/\*/g, '')); window.__aviso && window.__aviso('Roteiro copiado'); };
+      el.appendChild(d);
+    });
+  }
   function desenhar(lista) {
     var el = $('#pr-lista'); el.innerHTML = '';
     if (!lista.length) { el.innerHTML = '<p class="nota">Nada pronto agora.</p>'; return; }
@@ -32,7 +45,7 @@
   }
   function carregar() {
     return E.pedirSenha().then(function () { return E.lerJSON('semana/prontos.json', 'spot-edicao', 'main'); })
-      .then(function (j) { $('#pr-abrir').hidden = true; desenhar((j && j.posts) || []); return M.carregarFontes(); })
+      .then(function (j) { $('#pr-abrir').hidden = true; desenhar((j && j.posts) || []); videos((j && j.videos) || []); return M.carregarFontes(); })
       .catch(function (e) { if (e && e.message !== 'cancelado') window.__aviso('Não abriu os prontos: ' + e.message, true); });
   }
   $('#pr-abrir').addEventListener('click', carregar);
