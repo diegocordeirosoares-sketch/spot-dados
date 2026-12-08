@@ -1499,7 +1499,7 @@
     (comoRecado === 'audio' ? SpotCartaoImagem.audio(info) : comoRecado ? SpotCartaoImagem.recado(info) : SpotCartaoImagem.desenhar(info)).then(function (blob) {
       if (!blob) return;
       var nome = 'mesa-de-cambio-' + info.data + '.png', url = URL.createObjectURL(blob);
-      cartaoPronto = { file: new File([blob], nome, { type: 'image/png' }), url: url };
+      cartaoPronto = { file: new File([blob], nome, { type: 'image/png' }), url: url, texto: comoRecado === 'audio' ? 'Ouça o áudio do Diego no app do $pot: https://app.mesadecambio.com.br/' : '' };
       var pode = navigator.canShare && navigator.canShare({ files: [cartaoPronto.file] });
       if (claro) return abrirFolha(nav + '<div class="ilha ilha-form ilha-cartao"><img class="folha-cartao" src="' + url + '" alt="Imagem do áudio do Diego">' +
         (pode ? '<button class="folha-ok folha-env" type="button" data-cartao-ir>' + I_ENVIAR + 'Enviar</button>' : '') +
@@ -1512,7 +1512,8 @@
   document.addEventListener('click', function (e) {
     if (!e.target.closest || !e.target.closest('[data-cartao-ir]') || !cartaoPronto) return;
     conta('toque/mesa-cartao-enviado');
-    navigator.share({ files: [cartaoPronto.file] }).catch(function () {});
+    // 08/12 (Diego): no áudio, o link do app vai junto como texto para quem receber tocar e abrir
+    navigator.share(cartaoPronto.texto ? { files: [cartaoPronto.file], text: cartaoPronto.texto } : { files: [cartaoPronto.file] }).catch(function () {});
   });
   function renderMesa(d) {
     var p = $('#p-mesa'); if (!p) return;
