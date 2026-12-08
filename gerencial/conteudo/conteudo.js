@@ -211,7 +211,17 @@
     var t = tema(true);
     ctx.fillStyle = t.fundo; ctx.fillRect(0, 0, W, H);
     var hImg = Math.round(H * 0.696);
-    if (img) {
+    if (img && cfg.fotoInteira) {
+      // foto ocupando o slide inteiro, com um degradê suave só atrás do texto
+      if (s.caber) { // foto deitada inteira (ex.: foto de grupo): fundo com a própria foto desfocada
+        ctx.save(); ctx.filter = 'blur(36px) brightness(0.55)'; cobrir(ctx, img, -60, -60, W + 120, H + 120, 0.5, 0.5, 1); ctx.restore();
+        var lw = W, lh = Math.round(img.height * W / img.width), ly = Math.round(Math.max(cimaExtra + 60, (H - baixoExtra - 420 - lh) / 2));
+        ctx.drawImage(img, 0, ly, lw, lh);
+      } else cobrir(ctx, img, 0, 0, W, H, s.foco, s.focoX, s.zoom);
+      var gi = Math.round(H * 0.45), gs = ctx.createLinearGradient(0, gi, 0, H);
+      gs.addColorStop(0, 'rgba(12,12,12,0)'); gs.addColorStop(0.55, 'rgba(12,12,12,.55)'); gs.addColorStop(1, 'rgba(12,12,12,.78)');
+      ctx.fillStyle = gs; ctx.fillRect(0, gi, W, H - gi);
+    } else if (img) {
       cobrir(ctx, img, 0, 0, W, hImg, s.foco, s.focoX, s.zoom);
       var g = ctx.createLinearGradient(0, hImg - 300, 0, hImg);
       g.addColorStop(0, 'rgba(18,18,18,0)'); g.addColorStop(1, 'rgba(18,18,18,1)');
