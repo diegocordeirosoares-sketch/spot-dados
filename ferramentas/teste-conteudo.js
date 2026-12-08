@@ -6,7 +6,7 @@ const ctx=await b.newContext(modo==='fone'?{...devices['iPhone 13']}:{viewport:{
 const p=await ctx.newPage();const er=[];const falhas=[];const ok=(c,m)=>{if(!c)falhas.push(m)};
 p.on('pageerror',e=>er.push(String(e)));p.on('console',m=>{if(m.type()==='error'&&!/404/.test(m.text()))er.push(m.text())});p.setDefaultTimeout(20000);
 const reg={puts:[],leituras:0};await mock(p,reg);
-await p.goto('http://localhost:8765/gerencial/conteudo/');await mock.cofre(p);await p.reload();await p.waitForSelector('body.pronto');
+await p.goto('http://localhost:8765/gerencial/conteudo/');await mock.cofre(p);await p.reload();await p.evaluate(()=>localStorage.setItem('mesa-ig-v1',JSON.stringify([{id:'20261208-1500',postId:'v-2026-12-08',destinos:['reels'],n:1,video:true,quando:''},{id:'20261208-1400',postId:'2026-12-08-vespera',destinos:['feed'],n:1,quando:''}])));await p.reload();await p.waitForSelector('body.pronto');
 await p.screenshot({path:O+'0-inicio.png'});
 // 1. abrir a semana pede a senha uma vez
 await p.click('#pr-abrir');await p.fill('#senha-in','senha-teste');await p.click('#senha-ok');
@@ -54,7 +54,7 @@ ok(reg.ajuste&&reg.ajuste.pedido==='teste de ajuste','ajuste não gravado');ok(a
 const vp=ids.find(i=>i==='v-2026-12-08');if(vp){await p.click(`.it[data-id="${vp}"]`);await p.waitForFunction(()=>document.querySelector('#fv-video').src.startsWith('blob:'),null,{timeout:15000}).catch(()=>falhas.push('vídeo pronto não carregou'));
   await p.waitForTimeout(800);await p.screenshot({path:O+'6b-video-pronto.png'});reg.pedido=null;
   await p.click('#fv-publicar');await p.waitForSelector('#ig-dlg:not([hidden])');const mv=await p.$$eval('#ig-dlg input[type=checkbox]:checked',x=>x.map(e=>e.value));ok(mv.join()==='reels','vídeo não veio marcado para Reels: '+mv);
-  ok((await p.inputValue('#ig-hora'))==='2026-12-08T18:00','horário sugerido do vídeo errado');ok(/dois clientes/.test(await p.inputValue('#ig-legenda')),'legenda do vídeo não veio');
+  ok((await p.inputValue('#ig-hora'))==='2026-12-08T18:00','horário sugerido do vídeo errado');ok(/prazo e pela conta/.test(await p.inputValue('#ig-legenda')),'legenda do vídeo não veio');
   await p.screenshot({path:O+'6c-video-agendar.png'});await p.click('#ig-cancelar');}
 // 8. vídeo da semana e novo vídeo
 const vid=ids.find(i=>i.startsWith('v-')&&i!=='v-2026-12-08');await p.click(`.it[data-id="${vid}"]`);await p.waitForTimeout(400);await p.screenshot({path:O+'6-roteiro.png'});

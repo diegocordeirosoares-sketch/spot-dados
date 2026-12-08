@@ -29,7 +29,7 @@
     var e = I.estado(pub.id);
     if (e === 'publicado') return ['ok', 'No ar'];
     if (e === 'erro') return ['esp', 'Não publicou'];
-    if (pub.quando && new Date(pub.quando) > new Date()) var pq = partes(pub.quando); return ['az', 'Agendado ' + pq.day + '/' + pq.month + ' ' + hora(pub.quando)];
+    if (pub.quando && new Date(pub.quando) > new Date()) { var pq = partes(pub.quando); return ['az', 'Agendado ' + pq.day + '/' + pq.month + ' ' + hora(pub.quando)]; }
     return ['az', 'Publicando'];
   }
 
