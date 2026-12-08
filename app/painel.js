@@ -2191,15 +2191,15 @@
   function contaTopo(d) {
     var p = perfil(), c = d && d.cotacao, cot = c && c.valor != null ? c.valor : null;
     var temAl = alertas().length > 0;
-    var acao = temAl ? '<button type="button" class="ct-acao" data-ct="mesa">Falar com a Mesa</button>' : '<button type="button" class="ct-acao" data-ct="aviso">Criar aviso</button>';
+    var SETA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>', acao = temAl ? '<button type="button" class="ct-acao" data-ct="mesa">Falar com a Mesa' + SETA + '</button>' : '<button type="button" class="ct-acao" data-ct="aviso">Criar aviso' + SETA + '</button>';
     if (!p || !p.valor || cot == null)
-      return '<div class="ct-topo ct-convite"><button type="button" class="ct-txt" data-ct="perfil"><small>' + (nomeDaPessoa() ? esc(nomeDaPessoa()) + ', quanto custaria' : 'Quanto custaria') + ' o seu dólar hoje?</small><b>Anote o seu valor</b></button>' +
-        '<button type="button" class="ct-acao" data-ct="perfil">Anotar</button></div>';
+      return '<div class="ct-topo ct-convite"><small class="ct-rot">' + (nomeDaPessoa() ? esc(nomeDaPessoa()) + ', quanto custaria' : 'Quanto custaria') + ' o seu dólar hoje?</small><button type="button" class="ct-txt" data-ct="perfil"><b>Anote o seu valor</b></button>' +
+        '<button type="button" class="ct-acao" data-ct="perfil">Anotar' + SETA + '</button></div>';
     var rec = p.lado === 'recebe', tot = p.valor * cot, dif = p.cotAnotada ? p.valor * (cot - p.cotAnotada) : null;
     var nome = nomeDaPessoa();
     var quando = p.em ? new Date(p.em).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' }) : '';
     var dtxt = dif == null || Math.abs(dif) < 1 ? '' : '<span class="ct-dif">' + (dif > 0 ? 'R$ ' + F.num(Math.abs(dif), 0) + ' a mais' : 'R$ ' + F.num(Math.abs(dif), 0) + ' a menos') + ' que em ' + quando + '</span>';
-    return '<div class="ct-topo"><button type="button" class="ct-txt" data-ct="perfil"><small>' + (nome ? esc(nome) + ', seus ' : 'Seus ') + usdCurto(p.valor) + (rec ? ' valeriam hoje' : ' custariam hoje') + '</small><b>' + F.brl(tot, 0) + '</b>' + dtxt + '</button>' + acao + '</div>';
+    return '<div class="ct-topo"><small class="ct-rot">' + (nome ? esc(nome) + ', seus ' : 'Seus ') + usdCurto(p.valor) + (rec ? ' valeriam hoje' : ' custariam hoje') + '</small><button type="button" class="ct-txt" data-ct="perfil"><b>' + F.brl(tot, 0) + '</b>' + dtxt + '</button>' + acao + '</div>';
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-ct]'); if (!b) return;
