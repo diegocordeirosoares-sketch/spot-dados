@@ -109,7 +109,17 @@
       "criadoEm": "2026-12-08T10:20:53-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-08T10:20:53-03:00"
+    },
+    {
+      "id": "20261208-103929-alerta-008c",
+      "tipo": "alerta",
+      "titulo": "🔺 USD/BRL +1,5%",
+      "texto": "Dólar sobe 1,5% no dia (10h39).",
+      "resumo": "Dólar sobe 1,5% e vai a R$ 5,78",
+      "criadoEm": "2026-12-08T10:39:29-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-08T10:39:29-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-08T10:20:53-03:00"
+  "atualizadoEm": "2026-12-08T10:39:29-03:00"
 }
