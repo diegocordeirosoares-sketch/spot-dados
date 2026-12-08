@@ -1080,7 +1080,7 @@
   estado.fita = 'dia'; estado.mesaFiltro = 'tudo';
   var SEMANA_CURTA = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
   function diaCurto(data) { var dt = new Date(data + 'T12:00:00-03:00'); return SEMANA_CURTA[dt.getUTCDay()] + ' ' + data.slice(8, 10); }
-  function diaLongo(data) { return diaCurto(data) + ' ' + MESES[+data.slice(5, 7) - 1].toUpperCase(); }
+  function diaLongo(data) { return (function (t) { return t.charAt(0).toUpperCase() + t.slice(1); })((diaCurto(data) + ' ' + MESES[+data.slice(5, 7) - 1]).toLowerCase()); }
   function hojeData(d) { return d._dataHoje || d.edicao.data; }
   function urlVideo(v) { return urlSegura(v && v.url); }
   // vídeo enviado pelo gerencial: arquivo no próprio site (toca aqui dentro); o link do Instagram/YouTube fica opcional
@@ -1556,18 +1556,18 @@
     var semana = dias.slice(0, 5);
     CARTOES = [];
     // 07/12 (Diego): sem o título grande "Mesa" no alto, só a semana, legível
-    var html = '<div class="mesa-top mesa-so-semana"><span>' + (semana.length > 1 ? 'SEMANA ' + ddmm(semana[semana.length - 1].data) + ' A ' + ddmm(semana[0].data) : 'HOJE') + '</span></div>';
+    var html = '<div class="mesa-top mesa-so-semana"><span>' + (semana.length > 1 ? 'Semana ' + ddmm(semana[semana.length - 1].data) + ' a ' + ddmm(semana[0].data) : 'Hoje') + '</span></div>';
     // cartões grandes: vídeos mais novos e, depois, o fato que mais mexeu em cada dia
     // 07/12 (Diego): cartões no visual dos cards aprovados da Agenda do Câmbio: cartão escuro, foto da Agência Brasil
     // em preto e branco no alto (escurecida, com crédito no canto), rótulo em letra de terminal, manchete em serifa,
     // lista do dia com o fato decisivo em azul, dólar no pé. Dado com resultado vira o cartão de Atual x Projeção.
-    var rotDia = function (data) { return diaCurto(data).toUpperCase() + ' ' + MESES[+data.slice(5, 7) - 1].toUpperCase(); };
+    var rotDia = function (data) { return diaLongo(data); };
     var topoFoto = function (url, cred) { return url ? '<span class="mc-foto" style="background-image:url(&quot;' + esc(url) + '&quot;)"></span>' + (cred ? '<span class="mc-cred">' + esc(cred) + '</span>' : '') : ''; };
     var cards = vids.slice(0, 3).map(function (v) {
       var capa = capaVideo(v), dur = v.duracao || '';
       return '<button type="button" class="mc mc-novo mc-video' + (capa ? ' com-foto' : '') + '" data-midia="' + esc('vd-' + v.id) + '">' + topoFoto(capa, '') +
-        '<span class="mc-cab"><span class="mc-eti">' + rotDia(F.dataISO(v.em)) + ' · VÍDEO DO DIEGO' + (dur ? ' · ' + esc(dur) : '') + '</span><b>' + esc(v.titulo || 'Vídeo do Diego') + '</b></span>' +
-        '<i class="mc-play" aria-hidden="true"></i><span class="mc-pe"><small>ASSISTIR</small><span>' + horaDe(v.em) + '</span></span></button>';
+        '<span class="mc-cab"><span class="mc-eti">' + rotDia(F.dataISO(v.em)) + ' · vídeo do Diego' + (dur ? ' · ' + esc(dur) : '') + '</span><b>' + esc(v.titulo || 'Vídeo do Diego') + '</b></span>' +
+        '<i class="mc-play" aria-hidden="true"></i><span class="mc-pe"><small>Assistir</small><span>' + horaDe(v.em) + '</span></span></button>';
     });
     semana.forEach(function (x) {
       var f = fatoForte(x); if (!f) return;
@@ -1583,7 +1583,7 @@
       var info = { data: x.data, sub: 'Agenda do câmbio' }, nI = CARTOES.length; CARTOES.push(info);
       var fc = fechamentoDia(x), sg = sinal(fc.pct), ft = soDado ? fotoDoDado(x, f) : fotoDoDia(x, f), hoje = x.data === hojeData(d);
       var ev = f.agenda ? (x.d.agenda || []).filter(function (e) { return e.id === f.id; })[0] : null, r = ev && ev.resultado;
-      var pe = '<span class="mc-pe"><small>' + (hoje ? 'DÓLAR AGORA' : 'DÓLAR NO DIA') + '</small><span>' + (fc.valor != null ? 'R$ ' + F.num(fc.valor, 3) : '') +
+      var pe = '<span class="mc-pe"><small>' + (hoje ? 'Dólar agora' : 'Dólar no dia') + '</small><span>' + (fc.valor != null ? 'R$ ' + F.num(fc.valor, 3) : '') +
         (fc.pct != null ? '<em class="c-' + sg + '">' + (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + ' ' + F.pct(Math.abs(fc.pct)) + '</em>' : '') + '</span></span>';
       var corpo;
       if (r && typeof r.realizado === 'number' && typeof r.consenso === 'number') {
@@ -1592,11 +1592,11 @@
         var dif = r.realizado - r.consenso, rel = Math.abs(dif) <= Math.abs(r.consenso) * 0.005 ? 'eq' : dif > 0 ? 'acima' : 'abaixo';
         var cor = rel === 'eq' ? 'eq' : ((rel === 'acima') !== inv ? 'dn' : 'up'); // verde = veio melhor, vermelho = pior
         var nfmt = function (v) { return Math.abs(v) >= 1000 ? F.num(v / 1000, Math.abs(v) % 1000 ? 1 : 0).replace(/,0$/, '') + ' mil' : F.num(v, (String(v).split('.')[1] || '').length > 2 ? 2 : (String(v).split('.')[1] || '').length); };
-        info.tipo = 'dado'; info.sub = 'Resultado do dado'; info.rotulo = rotDia(x.data) + '  ·  ' + horaDe(r.em || f.em).toUpperCase() + (ev.pais ? '  ·  ' + (ev.pais === 'US' ? 'EUA' : ev.pais === 'BR' ? 'BRASIL' : ev.pais) : '');
+        info.tipo = 'dado'; info.sub = 'Resultado do dado'; info.rotulo = rotDia(x.data) + '  ·  ' + horaDe(r.em || f.em) + (ev.pais ? '  ·  ' + (ev.pais === 'US' ? 'EUA' : ev.pais === 'BR' ? 'Brasil' : ev.pais) : '');
         info.atual = nfmt(r.realizado); info.cor = cor; info.selo = rel === 'eq' ? 'EM LINHA' : rel === 'acima' ? 'ACIMA DO ESPERADO' : 'ABAIXO DO ESPERADO';
         info.projecao = nfmt(r.consenso); info.anterior = typeof r.anterior === 'number' ? nfmt(r.anterior) : null;
         info.texto = r.frase ? r.frase.replace(/;\s*(\S)/g, function (m, c) { return '. ' + c.toUpperCase(); }).replace(/\.?\s*$/, '.') : ''; info.fonte = ev.fonte || r.fonte || '';
-        corpo = '<span class="mc-cab"><span class="mc-eti">' + rotDia(x.data) + ' · ' + horaDe(r.em || f.em).toUpperCase() + (ev.pais ? ' · ' + (ev.pais === 'US' ? 'EUA' : ev.pais === 'BR' ? 'BRASIL' : esc(ev.pais)) : '') + '</span><b>' + esc(f.titulo) + '</b></span>' +
+        corpo = '<span class="mc-cab"><span class="mc-eti">' + rotDia(x.data) + ' · ' + horaDe(r.em || f.em) + (ev.pais ? ' · ' + (ev.pais === 'US' ? 'EUA' : ev.pais === 'BR' ? 'Brasil' : esc(ev.pais)) : '') + '</span><b>' + esc(f.titulo) + '</b></span>' +
           '<span class="mc-atual"><small>ATUAL</small><span><strong class="c-' + cor + '">' + nfmt(r.realizado) + '</strong><i class="mc-selo c-' + cor + '">' + (rel === 'eq' ? 'EM LINHA' : rel === 'acima' ? 'ACIMA DO ESPERADO' : 'ABAIXO DO ESPERADO') + '</i></span></span>' +
           '<span class="mc-duas"><span><small>PROJEÇÃO</small><b>' + nfmt(r.consenso) + '</b></span>' + (typeof r.anterior === 'number' ? '<span><small>ANTERIOR</small><b>' + nfmt(r.anterior) + '</b></span>' : '') + '</span>' +
           (r.frase ? '<p>' + esc(r.frase.replace(/;\s*(\S)/g, function (m, c) { return '. ' + c.toUpperCase(); }).replace(/\.?\s*$/, '.')) + '</p>' : '') + pe;
@@ -1604,12 +1604,12 @@
         var itens = fatosDoDia(x.d).filter(function (o) { return !o.textoId || o.id === f.id; });
         // até 5 linhas, sempre com o destaque
         while (itens.length > 5) { var i0 = itens[0].id === f.id ? 1 : 0; itens.splice(i0, 1); }
-        info.tipo = 'dia'; info.rotulo = rotDia(x.data) + '  ·  ' + (hoje ? 'HOJE' : 'DESTAQUE DO DIA');
+        info.tipo = 'dia'; info.rotulo = rotDia(x.data) + '  ·  ' + (hoje ? 'hoje' : 'destaque do dia');
         info.itens = itens.map(function (o) { return { hora: horaDe(o.em), texto: o.titulo, dest: o.id === f.id }; });
-        corpo = '<span class="mc-cab"><span class="mc-eti">' + rotDia(x.data) + ' · ' + (hoje ? 'HOJE' : 'DESTAQUE DO DIA') + '</span><b>' + esc(f.titulo) + '</b></span>' +
+        corpo = '<span class="mc-cab"><span class="mc-eti">' + rotDia(x.data) + ' · ' + (hoje ? 'hoje' : 'destaque do dia') + '</span><b>' + esc(f.titulo) + '</b></span>' +
           '<ul class="mc-lista">' + itens.map(function (o) { return '<li' + (o.id === f.id ? ' class="dest"' : '') + '><span>' + horaDe(o.em) + '</span>' + esc(o.titulo) + '</li>'; }).join('') + '</ul>' + pe;
       }
-      info.manchete = f.titulo; info.foto = ft; info.peRot = hoje ? 'DÓLAR AGORA' : 'DÓLAR NO DIA'; info.peValor = fc.valor != null ? 'R$ ' + F.num(fc.valor, 3) : ''; info.pePct = fc.pct != null ? F.pct(Math.abs(fc.pct)) : ''; info.peSg = sg;
+      info.manchete = f.titulo; info.foto = ft; info.peRot = hoje ? 'Dólar agora' : 'Dólar no dia'; info.peValor = fc.valor != null ? 'R$ ' + F.num(fc.valor, 3) : ''; info.pePct = fc.pct != null ? F.pct(Math.abs(fc.pct)) : ''; info.peSg = sg;
       return '<button type="button" class="mc mc-novo mc-dia' + (ft ? ' com-foto' : '') + '" data-mesa-dia="' + x.data + '">' + topoFoto(ft && ft.url, ft && ft.credito) +
         '<span class="mc-env" role="button" tabindex="0" data-cartao-enviar="' + nI + '" aria-label="Enviar este cartão como imagem">' + I_ENVIAR + '</span>' + corpo + ASSINATURA + '</button>';
     }
@@ -1622,7 +1622,7 @@
       midiaDoDia(x.data).forEach(function (m) { linhas.push({ em: m.em, tag: m.tipo === 'video' ? 'Vídeo do Diego' : 'Áudio do Diego', tit: m.titulo, midia: m.id, novo: !!(m.a && estado.novos['diego:audio:' + (m.a.id || m.a.url)]) }); });
       fatosDoDia(x.d).forEach(function (f) { if (!f.textoId) linhas.push({ em: f.em, fonte: f.agenda ? 'Dado' + (f.fonte ? ' · ' + f.fonte : '') : (f.fonte || 'Mercado'), tit: f.titulo, sub: f.frase, chave: 'ft:' + x.data + ':' + f.id }); });
       linhas.sort(function (a, b) { return new Date(b.em) - new Date(a.em); });
-      html += '<div class="mesa-dia" id="mesa-' + x.data + '"><span>' + diaLongo(x.data) + (x.data === hojeData(d) ? ' · HOJE' : '') + '</span><span class="c-' + sg + '">' + (fc.valor != null ? F.num(fc.valor, 3) : '') + (fc.pct != null ? ' <em>' + (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + F.pct(Math.abs(fc.pct)) + '</em>' : '') + '</span></div>';
+      html += '<div class="mesa-dia" id="mesa-' + x.data + '"><span>' + diaLongo(x.data) + (x.data === hojeData(d) ? ' · hoje' : '') + '</span><span class="c-' + sg + '">' + (fc.valor != null ? F.num(fc.valor, 3) : '') + (fc.pct != null ? ' <em>' + (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + F.pct(Math.abs(fc.pct)) + '</em>' : '') + '</span></div>';
       html += linhas.length ? '<ul class="lista mesa-lista">' + linhas.map(function (l) {
         var v = s.length ? valorEm(s, l.em) : null, m = [];
         m.push(l.tag ? '<span class="dg-tag">' + l.tag + '</span>' : '<span>' + esc(l.fonte) + '</span>');
