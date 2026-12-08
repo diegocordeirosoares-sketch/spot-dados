@@ -78,4 +78,24 @@
     b.addEventListener('click', function () { aba = b.dataset.v; mostrar(); });
   });
   window.MesaPrevia = { abrir: abrir };
+
+  /* prévia ao lado da edição (computador): o slide em foco como aparece no feed */
+  var ultimo = null;
+  function legendaCurta(t) { t = String(t || '').trim(); var l = t.split('\n')[0]; return l.length > 125 ? l.slice(0, 120).replace(/\s+\S*$/, '') + '...' : l; }
+  window.__aoDesenhar = function (post, atual) {
+    ultimo = post;
+    var g = $('#grande'), c = $('#lv-c'); if (!g || !c || !g.width) return;
+    var w = 680; c.width = w; c.height = Math.round(g.height * w / g.width);
+    c.getContext('2d').drawImage(g, 0, 0, c.width, c.height);
+    var nome = (post.cfg.arroba || '').replace('@', '');
+    if ($('#lv-foto').getAttribute('src') !== post.cfg.foto) $('#lv-foto').src = post.cfg.foto || '';
+    $('#lv-nome').textContent = nome;
+    var n = post.tipo === 'C' ? 1 : post.slides.length;
+    $('#lv-dots').innerHTML = n > 1 ? post.slides.map(function (s, i) { return '<i' + (i === atual ? ' class="on"' : '') + '></i>'; }).join('') : '';
+    var leg = legendaCurta(post.legenda);
+    $('#lv-leg').innerHTML = leg ? '<b>' + esc(nome) + '</b> ' + esc(leg) + ' <span>mais</span>' : '<span>Sem legenda ainda</span>';
+    var so9 = (post.cfg.formato || '4:5') === '9:16';
+    $('#lv-nota').textContent = so9 ? 'Tela cheia: sai só nos Stories' : 'Como vai aparecer no feed';
+  };
+  document.addEventListener('input', function (e) { if (e.target && e.target.id === 'f-legenda' && ultimo) window.__aoDesenhar(ultimo, Math.max(0, Array.prototype.indexOf.call(document.querySelectorAll('#tira .mini'), document.querySelector('#tira .mini.sel')))); });
 })();

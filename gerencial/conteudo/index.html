@@ -148,62 +148,141 @@ body.com-imagem .zoom-l{display:flex}
 .st .z{position:absolute;left:0;right:0;background:rgba(47,107,255,.28);border:1px dashed #9db8ff;color:#fff;font:600 11.5px Inter,sans-serif;display:flex;align-items:center;justify-content:center}
 #ac-texto{width:100%;margin-top:8px}
 
-/* ---------- mesa: lista à esquerda, post em foco à direita, edição embaixo ---------- */
+/* ---------- semana em agenda e post aberto ---------- */
 h2{font:400 22px/1.2 'Source Serif',serif;margin:0}
-.mesa{display:block}
-.col-lista{margin-bottom:14px}
-.lista{display:flex;gap:8px;overflow-x:auto;margin:8px -16px 0;padding:2px 16px 6px;scrollbar-width:none}
-.lista-dia{display:none}
-.it{flex:none;width:118px;display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;cursor:pointer;font:inherit;color:inherit}
-.it canvas,.it .vid-th{width:100%;border-radius:7px;display:block}
-.it .vid-th{aspect-ratio:4/5;width:100%}
-.it b{font:600 13px/1.25 'Inter',sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.it small{display:block;font:500 12px/1.3 'Inter',sans-serif;color:var(--mute)}
-.it .vid-th{display:flex;align-items:center;justify-content:center}
-.it .chip{max-width:100%;white-space:normal}
-.it.sel{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
-.it .chip{align-self:flex-start;font-size:11.5px;padding:2px 8px}
-.novos{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.sm-ev{background:#fff;border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:8px;padding:7px 10px;margin:8px 0 0;font-size:13px;line-height:1.5}
-.lista-ev{display:none}
-.vid-th svg{width:40%;max-width:26px;height:auto}
-.col-foco{border-top:1px solid var(--line);padding-top:14px}
-.foco-cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:6px 10px;margin-bottom:8px}
-.foco-cab .nota{margin-top:3px}
-.visor{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;margin-top:10px}
-.grande-wrap{position:relative;flex:1;max-width:440px;margin:0}
+.wrap{max-width:1600px}
+.bt-az{font:600 14px 'Inter',sans-serif;border-radius:9px;padding:7px 14px;border:1px solid var(--blue);background:var(--blue);color:#fff;cursor:pointer;min-height:36px}
+.mini-bt{min-height:36px}
+.topo{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 18px}
+.topo-t{display:flex;flex-direction:column;gap:2px}
+.topo-sem{flex:1;min-width:200px}
+#sm-titulo{font:500 15px 'Inter',sans-serif;margin:0}
+#sm-tema{margin:2px 0 0}
+.topo-acoes{display:flex;gap:6px;flex-wrap:wrap}
+body.v-aberto .topo,body.v-aberto #semana{display:none}
+body:not(.v-aberto) #aberto{display:none}
+/* agenda */
+.agenda{display:block}
+.dia{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;display:none;flex-direction:column;gap:8px}
+.dia.sel-m{display:flex}
+.dia.hoje{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.dia-t{display:flex;justify-content:space-between;font:600 14px 'Inter',sans-serif}
+.dia-t small{font:400 13px 'Inter',sans-serif;color:var(--mute)}
+.dia-ev{font:500 12.5px/1.35 'Inter',sans-serif;color:#7a5a12;background:#fbf3df;border-radius:8px;padding:6px 8px}
+.dia-nada{font-size:13px;color:#9a9ea3;text-align:center;padding:10px 0}
+.it{display:flex;gap:10px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;cursor:pointer;font:inherit;color:inherit;width:100%}
+.it canvas,.it .vid-th{width:72px;flex:none;border-radius:8px;display:block}
+.it .vid-th{aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;background:#1d1f22}
+.vid-th svg{width:26px;height:auto}
+.it-t{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.it b{font:500 14px/1.3 'Inter',sans-serif}
+.it small{font:400 12.5px/1.3 'Inter',sans-serif;color:var(--mute)}
+.it .chip{font-size:11.5px;padding:2px 8px}
+.it.gravar{border-style:dashed;border-color:#cdbff0;background:#faf8ff}
+.it.gravar .vid-th{display:none}
+.it:hover{border-color:#b9bcc0}
+.sm-dias{display:flex;gap:6px;overflow-x:auto;margin:4px -16px 10px;padding:2px 16px;scrollbar-width:none}
+.sm-dia{flex:none;width:48px;text-align:center;padding:7px 0;border-radius:12px;background:#fff;border:1px solid var(--line);font:500 11.5px 'Inter',sans-serif;color:var(--mute);cursor:pointer}
+.sm-dia b{display:block;font:600 17px 'Inter',sans-serif;color:var(--ink)}
+.sm-dia s{display:block;width:5px;height:5px;border-radius:5px;background:var(--blue);margin:3px auto 0;text-decoration:none}
+.sm-dia s.v{visibility:hidden}
+.sm-dia.sel{background:var(--blue);border-color:var(--blue);color:#dfe7fb}.sm-dia.sel b{color:#fff}.sm-dia.sel s{background:#fff}
+.sm-dia.hoje:not(.sel){border-color:var(--blue)}
+#sm-gravar .lab{margin:18px 0 6px}
+#sm-gravar .it{margin-bottom:8px}
+.publicadas{margin-top:22px}
+.publicadas summary{cursor:pointer;font:500 14px 'Inter',sans-serif;color:var(--mute)}
+/* post aberto */
+.ab-cab{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:calc(12px + env(safe-area-inset-top)) 0 10px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.ab-tit{flex:1;min-width:180px}
+.ab-tit .nota{margin:2px 0 0}
+#ab-voltar{position:static;transform:none}
+.ab-cab .seg{margin:0;min-width:260px}
+.ab-corpo{display:flex;flex-direction:column;gap:12px}
+.ab-meio{display:contents}
+#modo-post{order:1}.ab-tira{order:2}#ed-post{order:3}#foco-video,#foco-roteiro,#modo-video{order:4}.ab-lado{order:5}
+.ab-lado{display:none}
+.lv-nota{font:500 13px 'Inter',sans-serif;color:var(--mute);margin:0 0 8px}
+.lv{background:#fff;border:1px solid var(--line);border-radius:26px;padding:12px 0 12px;box-shadow:0 8px 30px rgba(0,0,0,.06);max-width:340px;margin:0 auto}
+.lv-h{display:flex;align-items:center;gap:8px;padding:0 12px 10px;font:600 13px 'Inter',sans-serif}
+.lv-h img{width:28px;height:28px;border-radius:28px;object-fit:cover}
+#lv-c{width:100%;display:block}
+.lv-dots{display:flex;justify-content:center;gap:4px;padding:8px 0}.lv-dots i{width:6px;height:6px;border-radius:6px;background:#cfd1d4}.lv-dots i.on{background:var(--blue)}
+.lv-leg{padding:0 12px;font-size:12.5px;line-height:1.45;white-space:pre-line}.lv-leg b{font-weight:600}.lv-leg span{color:#8a8f94}
+.ab-rod{position:sticky;bottom:0;z-index:5;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:rgba(244,244,242,.96);backdrop-filter:blur(6px);border-top:1px solid var(--line);margin:16px -16px 0;padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.ab-rod .esp{flex:1}
+.ab-rod button{min-height:42px;font:600 14.5px 'Inter',sans-serif;border-radius:10px;padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.ab-rod .leve{background:#fff;border:1px solid #c9cbce;color:var(--ink)}
+#ig-post{background:var(--blue);border:1px solid var(--blue);color:#fff}
+#rd-quando{font-size:13px;color:var(--mute)}
+body.modo-v .ab-tira,body.modo-v .ab-lado,body.modo-v #ab-rod,body.so-video .ab-tira,body.so-video .ab-lado,body.so-video #ig-post,body.so-video #bt-previa,body.so-roteiro .ab-tira,body.so-roteiro .ab-lado,body.so-roteiro #ab-rod,body.so-roteiro #modo-post{display:none!important}
+body.modo-v #ed-post,body.modo-v #modo-post,body.so-roteiro #ed-post,body.so-video #ed-post{display:none}
+.visor{position:relative;display:flex;align-items:center;justify-content:center;gap:12px}
+.grande-wrap{position:relative;flex:1;max-width:460px;margin:0}
 .seta{flex:none;width:40px;height:40px;border-radius:40px;border:1px solid #cfd1d4;background:#fff;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;z-index:2}
 .seta:disabled{opacity:.3;cursor:default}
 .g-n{text-align:center;font:500 13px 'Inter',sans-serif;color:var(--mute);margin:8px 0 0}
-.foco-acoes{justify-content:center}
 .cartao{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
-.col-edicao{margin-top:14px}
-.ed-grade .campos{margin-top:0;margin-bottom:12px}
+.ed-grade .campos{margin:0 0 12px}
 .zoom-l{display:flex;align-items:center;gap:12px;margin:10px 0 0}
-body.modo-v #ed-post,body.modo-v #modo-post,body.so-roteiro #ed-post{display:none}
 .lado{align-items:end}
+.pr-aj{margin:0 0 10px}
 @media (max-width:899px){
   .visor .seta{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.9)}
   #g-ant{left:4px}#g-prox{right:4px}
   .visor{display:block}
   .grande-wrap{max-width:none}
+  .ab-cab .seg{order:5;width:100%}
+  .topo{padding-bottom:6px}
+  .topo-sem{flex-basis:100%}
+  .topo-acoes{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:2px 16px;scrollbar-width:none;width:calc(100% + 32px)}
+  .topo-acoes button{flex:none}
+  .topo-acoes .bt-az{order:-1}
+  .ab-tit h2{font-size:19px}
+  .ab-cab{gap:10px}
+  .so-pc,#rd-quando{display:none}
+  .ab-rod{flex-wrap:nowrap;gap:6px}
+  .ab-rod .esp{display:none}
+  #ig-post{flex:1;justify-content:center}
+}
+@media (min-width:900px){.so-fone{display:none}}
+body.modo-v #f-destino,body.so-video #f-destino,body.so-roteiro #f-destino,body.so-video #rd-quando{display:none}
+#fv-publicar{background:var(--blue);border-color:var(--blue)}
+.fv-rot{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;line-height:1.5;color:#3a3f45}
+.fv-rot b{display:block;font:600 14px 'Inter',sans-serif;color:var(--ink);margin-bottom:4px}
+@media (min-width:900px){.fv{grid-template-columns:minmax(0,320px) 1fr;gap:22px}}
+.chip[hidden]{display:none}
+@media (min-width:900px){
+  #modo-video:not([hidden]){display:grid;grid-template-columns:340px minmax(0,1fr);column-gap:24px;align-items:start}
+  #modo-video>*{grid-column:2}
+  #modo-video>.v-lado{grid-column:1;grid-row:1/span 8;grid-template-columns:1fr;margin:0;position:sticky;top:12px}
+  #modo-video>.campos{margin-top:0;margin-bottom:12px}
 }
 @media (min-width:900px){
-  .mesa{display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-areas:"lista foco" "lista edicao";column-gap:32px;align-items:start}
-  .col-lista{grid-area:lista;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;margin:0;padding:0 6px 10px 0}
-  .col-foco{grid-area:foco;border-top:0;padding-top:0}
-  .col-edicao{grid-area:edicao}
-  .lista{display:block;overflow:visible;margin:0;padding:0}
-  .lista-dia{display:block;font:600 13.5px 'Inter',sans-serif;margin:14px 0 6px;color:#3a3f45}
-  .lista-ev{display:block;font:500 12.5px/1.35 'Inter',sans-serif;color:var(--blue);margin:-2px 0 6px}
-  #sm-eventos{display:none}
-  #sm-titulo{font-size:20px}
-  #grande{width:auto;max-width:100%;max-height:calc(100vh - 300px);margin:0 auto}
-  .it{width:100%;flex-direction:row;align-items:center;margin-bottom:6px;padding:7px}
-  .it canvas,.it .vid-th{width:46px;flex:none}
-  .it .it-t{display:flex;flex-direction:column;gap:3px}
-  .ed-grade{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  .sm-dias,#sm-gravar{display:none}
+  .agenda{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;align-items:start}
+  .dia{display:flex;min-height:420px}
+  .it{flex-direction:column;gap:7px;padding:7px}
+  .it canvas,.it .vid-th{width:100%}
+  .it.gravar{padding:9px}
+  .ab-corpo{display:grid;grid-template-columns:92px minmax(0,1fr) 340px;grid-template-areas:"tira meio lado";gap:22px;align-items:start}
+  .ab-tira{grid-area:tira;position:sticky;top:12px;max-height:calc(100vh - 110px);overflow:auto}
+  .ab-tira .tira{flex-direction:column;overflow:visible;padding:4px;justify-content:flex-start}
+  .ab-tira .mini{width:76px}
+  .ab-tira .mini.novo{width:76px}
+  .ab-meio{grid-area:meio;display:grid;grid-template-columns:1fr;gap:14px;align-items:start}
+  .ab-lado{grid-area:lado;display:block;position:sticky;top:12px}
+  body.modo-v .ab-corpo,body.so-video .ab-corpo,body.so-roteiro .ab-corpo{grid-template-columns:minmax(0,1fr);grid-template-areas:"meio"}
+  #grande{width:auto;max-width:100%;max-height:calc(100vh - 230px);margin:0 auto}
+  .ab-rod{margin:16px 0 0;border:1px solid var(--line);border-radius:14px;bottom:10px}
 }
+@media (min-width:1280px){
+  .ab-meio{grid-template-columns:minmax(320px,460px) minmax(0,1fr)}
+  #modo-post{grid-column:1}#ed-post{grid-column:2;grid-row:1}
+  #foco-video,#foco-roteiro,#modo-video{grid-column:1/3}
+  .ed-grade{display:block}
+}
+@media (min-width:900px) and (max-width:1279px){.ed-grade{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}}
 .fv{display:grid;grid-template-columns:minmax(0,260px) 1fr;gap:16px;align-items:start}
 #fv-video{width:100%;border-radius:10px;background:#000;display:block;aspect-ratio:9/16}
 @media (max-width:560px){.fv{grid-template-columns:1fr}#fv-video{max-width:280px;margin:0 auto}}
@@ -212,70 +291,49 @@ body.so-video #ed-post{display:none}
 </head>
 <body>
 <div class="wrap">
-<header>
-  <div><div class="lab" style="font-weight:500;color:var(--mute)">Gerencial do $pot</div><h1>Conteúdo<i>.</i></h1></div>
-  <a class="volta" href="../">Voltar</a>
+<header class="topo">
+  <div class="topo-t"><a class="volta" href="../">Gerencial do $pot</a><h1>Conteúdo<i>.</i></h1></div>
+  <div class="topo-sem"><h2 id="sm-titulo">Semana</h2><p class="nota" id="sm-tema"></p></div>
+  <div class="topo-acoes">
+    <button type="button" class="mini-bt" id="sm-atualizar" hidden>Atualizar</button>
+    <button type="button" class="mini-bt" id="sm-rascunho" hidden>Seu rascunho</button>
+    <button type="button" class="mini-bt" id="sm-acont">Contar um acontecimento</button>
+    <button type="button" class="mini-bt" id="nv-video">Novo vídeo</button>
+    <button type="button" class="bt-az" id="nv-post">Novo post</button>
+  </div>
 </header>
 
-<div class="mesa">
-<aside class="col-lista" aria-label="Posts da semana">
-  <div class="sm-cab"><h2 id="sm-titulo">Semana</h2><button type="button" class="mini-bt" id="sm-atualizar" hidden>Atualizar</button></div>
-  <p class="nota" id="sm-tema" style="margin-top:2px"></p>
+<section id="semana" aria-label="Semana">
   <div id="sm-vazio"><p class="nota">Os posts da semana ficam no seu GitHub privado.</p>
     <div class="acoes"><button type="button" id="pr-abrir">Abrir a semana</button></div></div>
-  <div id="sm-eventos"></div>
-  <div class="lista" id="pr-lista"></div>
-  <div class="novos">
-    <button type="button" class="mini-bt" id="nv-post">+ Novo post</button>
-    <button type="button" class="mini-bt" id="nv-video">+ Novo vídeo</button>
-    <button type="button" class="mini-bt" id="sm-acont">+ Contar um acontecimento</button>
-  </div>
-</aside>
+  <div class="sm-dias" id="sm-dias"></div>
+  <div class="agenda" id="pr-lista"></div>
+  <div id="sm-gravar"></div>
+  <details class="publicadas"><summary>Publicações feitas pelo gerencial</summary>
+    <div class="barra"><span class="lab">No Instagram</span><button type="button" class="mini-bt" id="ig-atualizar">Atualizar</button></div>
+    <div id="ig-lista"></div>
+  </details>
+</section>
 
-<section class="col-foco" id="col-foco">
-  <div class="foco-cab">
-    <div><h2 id="fc-titulo">Rascunho</h2><p class="nota" id="fc-sub"></p></div>
+<section id="aberto" aria-label="Post aberto">
+  <div class="ab-cab">
+    <button type="button" class="seta" id="ab-voltar" aria-label="Voltar para a semana"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <div class="ab-tit"><h2 id="fc-titulo">Rascunho</h2><p class="nota" id="fc-sub"></p></div>
     <span class="chip" id="fc-estado" hidden></span>
-  </div>
-
-  <div id="foco-video" hidden>
-    <div class="cartao fv">
-      <video id="fv-video" controls playsinline preload="metadata"></video>
-      <div class="fv-lado">
-        <label for="fv-legenda" style="margin-top:0">Legenda do post</label>
-        <textarea id="fv-legenda" rows="8"></textarea>
-        <div class="acoes"><button type="button" id="fv-publicar">Publicar ou agendar</button><button type="button" class="leve" id="fv-salvar">Salvar no aparelho</button></div>
-        <p class="nota" id="fv-nota"></p>
-      </div>
-    </div>
-  </div>
-
-  <div id="foco-roteiro" hidden>
-    <div class="cartao"><div class="pr-meta" id="rt-meta"></div>
-      <p class="pr-roteiro" id="rt-texto"></p>
-      <div class="acoes"><button type="button" class="leve" id="rt-copiar">Copiar roteiro</button><button type="button" id="rt-gravei">Já gravei: montar o vídeo</button></div>
-    </div>
-  </div>
-
-  <div id="modo-post">
     <div class="seg" id="f-destino" aria-label="Onde vai sair"><button type="button" data-d="feed">Feed</button><button type="button" data-d="stories">Stories</button><button type="button" data-d="feed,stories">Feed e Stories</button></div>
+  </div>
+  <p class="nota pr-aj" id="fc-ajuste" hidden></p>
+  <div class="ab-corpo" id="col-foco">
+    <div class="ab-tira"><div class="tira" id="tira"></div></div>
+    <div class="ab-meio" id="col-edicao">
+      <div id="modo-post">
     <div class="visor">
       <button type="button" class="seta" id="g-ant" aria-label="Slide anterior"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg></button>
       <div class="grande-wrap"><canvas id="grande" aria-label="Slide em foco"></canvas><span class="mao" id="mao">Arraste a foto para posicionar</span></div>
       <button type="button" class="seta" id="g-prox" aria-label="Próximo slide"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 6l6 6-6 6"/></svg></button>
     </div>
     <p class="g-n" id="g-n"></p>
-    <div class="tira" id="tira"></div>
-    <div class="acoes foco-acoes">
-      <button type="button" id="bt-previa" class="leve">Ver como fica no Instagram</button>
-      <button type="button" id="ig-post"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg>Publicar ou agendar</button>
-      <button type="button" id="bt-ajuste" class="leve" hidden>Pedir ajuste</button>
-    </div>
-    <p class="nota pr-aj" id="fc-ajuste" hidden></p>
-  </div>
-</section>
-
-<section class="col-edicao" id="col-edicao">
+      </div>
   <div class="ed-grade" id="ed-post">
     <section class="campos">
       <div class="cab">
@@ -328,6 +386,26 @@ body.so-video #ed-post{display:none}
       <p class="nota" id="salvo-em"></p>
     </section>
   </div>
+  <div id="foco-video" hidden>
+    <div class="cartao fv">
+      <video id="fv-video" controls playsinline preload="metadata"></video>
+      <div class="fv-lado">
+        <label for="fv-legenda" style="margin-top:0">Legenda do post</label>
+        <textarea id="fv-legenda" rows="8"></textarea>
+        <div class="acoes"><button type="button" id="fv-publicar">Publicar ou agendar</button><button type="button" class="leve" id="fv-salvar">Salvar no aparelho</button></div>
+        <p class="nota" id="fv-nota"></p>
+        <div class="fv-rot" id="fv-rot" hidden></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="foco-roteiro" hidden>
+    <div class="cartao"><div class="pr-meta" id="rt-meta"></div>
+      <p class="pr-roteiro" id="rt-texto"></p>
+      <div class="acoes"><button type="button" class="leve" id="rt-copiar">Copiar roteiro</button><button type="button" id="rt-gravei">Já gravei: montar o vídeo</button></div>
+    </div>
+  </div>
+
 <section id="modo-video" hidden>
   <div class="v-lado">
     <canvas id="v-canvas" aria-label="Prévia do vídeo"></canvas>
@@ -364,10 +442,21 @@ body.so-video #ed-post{display:none}
   <div class="barra"><span class="lab">Vídeos enviados</span><button type="button" class="mini-bt" id="ed-atualizar">Atualizar</button></div>
   <div id="ed-lista"></div>
 </section>
+    </div>
+    <aside class="ab-lado" aria-label="Como vai aparecer no Instagram">
+      <p class="lv-nota" id="lv-nota">Como vai aparecer no feed</p>
+      <div class="lv"><div class="lv-h"><img id="lv-foto" alt=""><span id="lv-nome"></span></div>
+        <canvas id="lv-c"></canvas><div class="lv-dots" id="lv-dots"></div><div class="lv-leg" id="lv-leg"></div></div>
+    </aside>
+  </div>
+  <div class="ab-rod" id="ab-rod">
+    <button type="button" class="leve" id="bt-ajuste" hidden><span class="so-pc">Pedir ajuste ao Claude</span><span class="so-fone">Ajuste</span></button>
+    <button type="button" class="leve" id="bt-previa"><span class="so-pc">Ver no perfil e nos Stories</span><span class="so-fone">Prévia</span></button>
+    <span class="esp"></span>
+    <span id="rd-quando"></span>
+    <button type="button" id="ig-post"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg>Publicar ou agendar</button>
+  </div>
 </section>
-</div>
-<div class="barra"><span class="lab">Publicações no Instagram</span><button type="button" class="mini-bt" id="ig-atualizar">Atualizar</button></div>
-<div id="ig-lista"></div>
 </div>
 <div class="msg" id="msg" hidden></div>
 <div class="dlg" id="pv-dlg" hidden><div class="dlg-c pv-c">

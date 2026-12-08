@@ -33,66 +33,98 @@
     return ['az', 'Publicando'];
   }
 
-  /* ---------- lista ---------- */
-  var dados = null, selecionado = 'rascunho', mexeu = false;
+  /* ---------- semana em agenda ---------- */
+  var dados = null, selecionado = 'rascunho', mexeu = false, diaSel = null;
   function itens() {
     if (!dados) return [];
     return (dados.posts || []).map(function (p) { return { id: p.id, p: p, q: p.sugestao.quando }; })
       .concat((dados.videos || []).map(function (v) { return { id: v.id, v: v, q: v.sugestao.quando }; }))
       .sort(function (a, b) { return new Date(a.q) - new Date(b.q); });
   }
+  function temRascunho() { try { var r = JSON.parse(localStorage.getItem('mesa-conteudo-rascunho-v1')); return !!(r && r.slides); } catch (e) { return false; } }
+  function diasDaSemana() {
+    var ini = new Date(dados.semana + 'T12:00:00-03:00'), l = [];
+    for (var i = 0; i < 7; i++) l.push(partes(new Date(ini.getTime() + i * 864e5).toISOString()).dia);
+    return l;
+  }
   function desenhar() {
-    var el = $('#pr-lista'); el.innerHTML = '';
-    el.appendChild(cartao({ id: 'rascunho' })); // rascunho deste aparelho
+    $('#sm-rascunho').hidden = !temRascunho();
+    var el = $('#pr-lista'), gr = $('#sm-gravar'), cd = $('#sm-dias');
+    el.innerHTML = ''; gr.innerHTML = ''; cd.innerHTML = '';
     if (!dados) return;
     var j = dados;
     $('#sm-vazio').hidden = true; $('#sm-atualizar').hidden = false;
-    var ini = new Date(j.semana + 'T12:00:00-03:00'), fim = partes(new Date(ini.getTime() + 6 * 864e5).toISOString());
-    $('#sm-titulo').textContent = 'Semana de ' + partes(ini.toISOString()).day + ' a ' + fim.day + '/' + fim.month;
+    var dias = diasDaSemana(), p0 = partes(dias[0] + 'T12:00:00-03:00'), p6 = partes(dias[6] + 'T12:00:00-03:00');
+    $('#sm-titulo').textContent = 'Semana de ' + p0.day + '/' + p0.month + ' a ' + p6.day + '/' + p6.month;
     $('#sm-tema').textContent = j.tema ? 'Tema: ' + j.tema : '';
-    var ev = $('#sm-eventos'); ev.innerHTML = '';
-    var evs = j.eventos || [];
-    // no celular: os eventos da semana num quadro só; no computador: dentro de cada dia
-    if (evs.length) ev.innerHTML = '<div class="sm-ev">' + evs.map(function (e) { return '<b>' + E.esc(partes(e.quando).sem + ' ' + hora(e.quando)) + '</b> ' + E.esc(e.titulo); }).join('<br>') + '</div>';
-    var hoje = hojeBR(), lista = itens(), dias = {};
-    lista.forEach(function (x) { dias[partes(x.q).dia] = 1; });
-    evs.forEach(function (e) { dias[partes(e.quando).dia] = 1; });
-    Object.keys(dias).sort().forEach(function (dia) {
-      var p = partes(dia + 'T12:00:00-03:00');
-      var t = document.createElement('div'); t.className = 'lista-dia';
-      t.textContent = (dia === hoje ? 'Hoje, ' : '') + SEMANA[new Date(dia + 'T12:00:00-03:00').getUTCDay()] + ' ' + p.day + '/' + p.month;
-      el.appendChild(t);
-      evs.filter(function (e) { return partes(e.quando).dia === dia; }).forEach(function (e) {
-        var d = document.createElement('div'); d.className = 'lista-ev'; d.textContent = hora(e.quando) + ' ' + e.titulo; el.appendChild(d);
-      });
-      lista.filter(function (x) { return partes(x.q).dia === dia; }).forEach(function (x) { el.appendChild(cartao(x)); });
+    var evs = j.eventos || [], hoje = hojeBR(), lista = itens();
+    var cheios = dias.filter(function (d) { return lista.some(function (x) { return partes(x.q).dia === d; }); });
+    if (!diaSel || dias.indexOf(diaSel) < 0) diaSel = dias.indexOf(hoje) >= 0 ? hoje : (cheios[0] || dias[0]);
+    dias.forEach(function (dia) {
+      var p = partes(dia + 'T12:00:00-03:00'), nome = SEMANA[new Date(dia + 'T12:00:00-03:00').getUTCDay()];
+      var doDia = lista.filter(function (x) { return partes(x.q).dia === dia; }), evDia = evs.filter(function (e) { return partes(e.quando).dia === dia; });
+      // chip do dia (celular)
+      var c = document.createElement('button'); c.type = 'button'; c.className = 'sm-dia' + (dia === diaSel ? ' sel' : '') + (dia === hoje ? ' hoje' : '');
+      c.innerHTML = nome.slice(0, 3) + '<b>' + Number(p.day) + '</b><s' + (doDia.length ? '' : ' class="v"') + '></s>';
+      c.addEventListener('click', function () { diaSel = dia; desenhar(); });
+      cd.appendChild(c);
+      // coluna do dia
+      var col = document.createElement('div'); col.className = 'dia' + (dia === hoje ? ' hoje' : '') + (dia === diaSel ? ' sel-m' : ''); col.dataset.dia = dia;
+      col.innerHTML = '<div class="dia-t"><span>' + (dia === hoje ? 'Hoje, ' + nome.toLowerCase() : nome) + '</span><small>' + p.day + '/' + p.month + '</small></div>';
+      evDia.forEach(function (e) { col.insertAdjacentHTML('beforeend', '<div class="dia-ev">' + E.esc(hora(e.quando) + ' ' + e.titulo) + '</div>'); });
+      doDia.forEach(function (x) { col.appendChild(cartao(x)); });
+      if (!doDia.length) col.insertAdjacentHTML('beforeend', '<div class="dia-nada">Nada marcado</div>');
+      el.appendChild(col);
     });
+    // celular: vídeos para gravar da semana
+    var gravar = lista.filter(function (x) { return x.v && !x.v.arquivo; });
+    if (gravar.length) {
+      gr.innerHTML = '<div class="lab">Para gravar esta semana</div>';
+      gravar.forEach(function (x) { gr.appendChild(cartao(x)); });
+    }
+  }
+  function tipoDe(post) { return post.tipo === 'C' || post.slides.length === 1 ? 'post único' : 'carrossel de ' + post.slides.length; }
+  function postDaSemana(p) { // com as mudanças feitas neste aparelho, se houver
+    var g = null; try { g = JSON.parse(localStorage.getItem('mesa-edit-' + p.id)); } catch (e) {}
+    return g && g.base === marca(JSON.stringify(p.post)) && g.post ? g.post : p.post;
   }
   function cartao(x) {
-    var b = document.createElement('button'); b.type = 'button'; b.className = 'it' + (x.id === selecionado ? ' sel' : ''); b.dataset.id = x.id;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'it'; b.dataset.id = x.id;
     var titulo, sub, chip;
-    if (x.id === 'rascunho') {
-      var r = null; try { r = JSON.parse(localStorage.getItem('mesa-conteudo-rascunho-v1')); } catch (e) {}
-      r = r && r.slides ? r : window.__post();
-      var c0 = document.createElement('canvas'); c0.width = M.W; c0.height = M.altura(r); M.desenhar(c0, r, 0); b.appendChild(c0);
-      titulo = 'Seu rascunho'; sub = 'Neste aparelho'; chip = ['', 'Livre'];
-    } else if (x.v) {
+    if (x.v) {
       b.insertAdjacentHTML('beforeend', '<div class="vid-th" aria-label="Vídeo"><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></div>');
-      titulo = x.v.titulo; sub = partes(x.q).sem + ' ' + hora(x.q) + ', ' + onde(x.v.sugestao.destinos);
-      chip = x.v.arquivo ? (estadoDe(x.v) || ['', 'Pronto para aprovar']) : ['esp', 'Gravar até ' + partes(x.v.gravarAte).sem + ' ' + hora(x.v.gravarAte)];
+      titulo = x.v.titulo; sub = hora(x.q) + ', ' + onde(x.v.sugestao.destinos);
+      if (x.v.arquivo) chip = estadoDe(x.v) || ['esp', 'Para aprovar'];
+      else { b.classList.add('gravar'); chip = ['esp', 'Gravar até ' + partes(x.v.gravarAte).sem + ' ' + hora(x.v.gravarAte)]; }
     } else {
-      var c = document.createElement('canvas'); c.width = M.W; c.height = M.altura(x.p.post); M.desenhar(c, x.p.post, 0); b.appendChild(c);
-      titulo = x.p.titulo; sub = partes(x.q).sem + ' ' + hora(x.q) + ', ' + onde(x.p.sugestao.destinos);
-      chip = estadoDe(x.p) || (window.__temEdicao(x.id) ? ['', 'Com mudanças suas'] : ['', 'Para aprovar']);
+      var post = postDaSemana(x.p);
+      var c = document.createElement('canvas'); c.width = M.W; c.height = M.altura(post); M.desenhar(c, post, 0); b.appendChild(c);
+      titulo = x.p.titulo; sub = hora(x.q) + ', ' + tipoDe(post) + ', ' + onde(x.p.sugestao.destinos).toLowerCase();
+      chip = estadoDe(x.p) || (window.__temEdicao(x.id) ? ['', 'Com mudanças suas'] : ['esp', 'Para aprovar']);
     }
     b.insertAdjacentHTML('beforeend', '<span class="it-t"><b>' + E.esc(titulo) + '</b><small>' + E.esc(sub) + '</small><span class="chip ' + chip[0] + '">' + E.esc(chip[1]) + '</span></span>');
-    b.addEventListener('click', function () { mexeu = true; focar(x.id, true); });
+    b.addEventListener('click', function () { mexeu = true; focar(x.id); });
     return b;
   }
-  window.__editado = function (id) {
-    var b = document.querySelector('.it[data-id="' + id + '"] .chip');
-    if (b && /Para aprovar/.test(b.textContent)) b.textContent = 'Com mudanças suas';
-  };
+  window.__editado = function () {};
+
+  /* ---------- trocar entre a semana e o post aberto ---------- */
+  var empilhou = false;
+  function mostrarAberto() {
+    if (!document.body.classList.contains('v-aberto')) {
+      document.body.classList.add('v-aberto');
+      try { history.pushState({ aberto: 1 }, ''); empilhou = true; } catch (e) {}
+    }
+    window.scrollTo(0, 0);
+  }
+  function mostrarSemana() {
+    document.body.classList.remove('v-aberto', 'so-video', 'so-roteiro');
+    var v = $('#fv-video'); if (v && !v.paused) v.pause();
+    desenhar(); window.scrollTo(0, 0);
+  }
+  window.addEventListener('popstate', function () { empilhou = false; mostrarSemana(); });
+  $('#ab-voltar').addEventListener('click', function () { if (empilhou) history.back(); else mostrarSemana(); });
+  window.__mostrarSemana = mostrarSemana;
 
   /* ---------- foco ---------- */
   function cabecalho(titulo, sub, chip) {
@@ -107,6 +139,7 @@
     if (id === 'rascunho' || id === 'novo') {
       window.__abrirRascunho(id === 'novo');
       cabecalho('Seu rascunho', 'Guardado neste aparelho. Escolha onde vai sair, confira e publique ou agende.', null);
+      $('#rd-quando').textContent = '';
     } else if (id === 'video') {
       window.__sugestao = null; window.__modoVideo(true);
       cabecalho('Vídeo', 'Escolha o vídeo gravado, escreva o texto na tela e mande editar ou publicar.', null);
@@ -132,13 +165,16 @@
       window.__abrirPost(it.post, { id: it.id, base: marca(JSON.stringify(it.post)) });
       cabecalho(it.titulo, 'Sugestão: ' + quando(it.sugestao.quando) + ' no ' + onde(it.sugestao.destinos) + '. ' + (it.porque || ''), estadoDe(it) || ['', 'Para aprovar']);
       $('#bt-ajuste').hidden = false; $('#bt-ajuste').onclick = function () { pedirAjuste(it); };
-      if (it.ajuste) {
-        $('#fc-ajuste').hidden = false;
-        $('#fc-ajuste').textContent = it.ajuste.estado === 'feito' ? 'Ajustado: ' + (it.ajuste.resposta || '') : 'Ajuste pedido: "' + it.ajuste.pedido + '". Fica pronto em alguns minutos; toque em Atualizar.';
-      }
+      $('#rd-quando').textContent = 'Sugestão: ' + quando(it.sugestao.quando);
+      mostrarAjuste(it);
     }
     document.body.classList.remove('so-roteiro');
     rolarFoco(rolar);
+  }
+  function mostrarAjuste(it) {
+    if (!it.ajuste) return;
+    $('#fc-ajuste').hidden = false;
+    $('#fc-ajuste').textContent = it.ajuste.estado === 'feito' ? 'Ajustado: ' + (it.ajuste.resposta || '') : 'Ajuste pedido: "' + it.ajuste.pedido + '". Fica pronto em alguns minutos; toque em Atualizar.';
   }
   // vídeo já editado (fica no GitHub privado): assistir, ajustar a legenda e publicar ou agendar
   var urlsVideo = {};
@@ -148,7 +184,8 @@
     window.__sugestao = Object.assign({ id: v.id }, v.sugestao);
     cabecalho(v.titulo, 'Sugestão: ' + quando(x.q) + ' no ' + onde(v.sugestao.destinos) + '. ' + (v.porque || ''), estadoDe(v) || ['', 'Pronto para aprovar']);
     $('#fv-legenda').value = v.legenda || '';
-    $('#bt-ajuste').hidden = false; $('#bt-ajuste').onclick = function () { pedirAjuste(v); };
+    $('#bt-ajuste').hidden = false; $('#bt-ajuste').onclick = function () { pedirAjuste(v); }; mostrarAjuste(v);
+    var rot = $('#fv-rot'); rot.hidden = !v.roteiro; if (v.roteiro) rot.innerHTML = '<b>O que está no vídeo</b>' + E.esc(v.roteiro).replace(/\*/g, '').replace(/\n/g, '<br>');
     var el = $('#fv-video'), nota = $('#fv-nota');
     function blob() {
       if (urlsVideo[v.id]) return Promise.resolve(urlsVideo[v.id]);
@@ -172,18 +209,14 @@
     };
     rolarFoco(rolar);
   }
-  function rolarFoco(rolar) { if (rolar && window.innerWidth < 900) document.getElementById('col-foco').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-  // o próximo post da semana que ainda não foi ao ar
-  function proximo() {
-    var agora = Date.now(), l = itens().filter(function (x) { return x.p && new Date(x.q).getTime() > agora - 3 * 36e5 && !estadoDe(x.p); });
-    return l[0] ? l[0].id : null;
-  }
+  function rolarFoco(rolar) { if (rolar !== false) mostrarAberto(); }
 
   $('#nv-post').addEventListener('click', function () {
-    if (!confirm('Começar um post novo? O seu rascunho atual dá lugar a um modelo.')) return;
-    mexeu = true; focar('novo', true); desenhar();
+    if (temRascunho() && !confirm('Começar um post novo? O seu rascunho atual dá lugar a um modelo.')) return;
+    mexeu = true; focar('novo');
   });
-  $('#nv-video').addEventListener('click', function () { mexeu = true; focar('video', true); });
+  $('#nv-video').addEventListener('click', function () { mexeu = true; focar('video'); });
+  $('#sm-rascunho').addEventListener('click', function () { mexeu = true; focar('rascunho'); });
 
   /* ---------- pedir ajuste: vai para spot-edicao/semana/pedidos/ e o Claude refaz ---------- */
   function pedirAjuste(it) {
@@ -255,8 +288,7 @@
         dados = j || { semana: hojeBR(), posts: [] };
         window.__semanaPosts = (dados.posts || []).map(function (x) { return x.post; });
         desenhar();
-        if (!mexeu) { var p = proximo(); if (p) focar(p); }
-        else if (selecionado !== 'rascunho' && selecionado !== 'video') focar(selecionado);
+        if (document.body.classList.contains('v-aberto') && selecionado !== 'rascunho' && selecionado !== 'video') focar(selecionado);
         var I = window.MesaInstagram; if (I && I.lista().length) I.atualizar().then(desenhar);
       })
       .catch(function (e) { if (e && e.message !== 'cancelado') window.__aviso('Não abriu a semana: ' + e.message, true); })
@@ -267,7 +299,7 @@
   $('#sm-atualizar').addEventListener('click', carregar);
   // quando o editor fica pronto: lista com o rascunho e, se a senha está lembrada neste aparelho, a semana abre sozinha
   window.__aoComecar = function () {
-    desenhar(); focar('rascunho');
+    desenhar(); focar('rascunho', false);
     var q = (location.search.match(/tipo=([ABCV])/) || [])[1];
     if (q === 'V') { mexeu = true; focar('video'); }
     if (window.SpotSessao) window.SpotSessao.ler().then(function (t) { if (t) carregar(); });
