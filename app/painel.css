@@ -1894,3 +1894,32 @@ body.em-web .doca .tab.tab-acao{box-shadow:none}
 body.em-web.com-alertas .tabs-wrap.doca{z-index:120;transform:none!important;opacity:1!important}
 body.em-web.com-alertas .folha-fundo.clara{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 body.em-web .doca .tab.tab-acao[aria-selected="true"]{color:#0B0B0C}
+/* v62: Quanto fica em reais, Seu lado e respostas do menu no padrão claro */
+.ilha-form .folha-sub b{color:#17191B}
+.ilha-form .calc-tipos{gap:6px;margin:14px 0 14px}
+body.em-web .ilha-form .calc-tipos button,body.em-web .ilha-form .lado{border:0;background:#F1EEE8;color:#17191B;border-radius:999px;box-shadow:none;font:500 14.5px "Plex Sans",SpotInter,system-ui,sans-serif;padding:11px 6px}
+body.em-web .ilha-form .lado b{font:500 14.5px "Plex Sans",SpotInter,system-ui,sans-serif}
+body.em-web .ilha-form .calc-tipos button.on,body.em-web .ilha-form .lado.on{background:#17191B;color:#fff;box-shadow:none}
+.ilha-form .campo-valor{align-items:baseline;margin-bottom:12px}
+.ilha-form .campo-valor span{color:#7A766E;font:400 18px "Plex Sans",SpotInter,system-ui,sans-serif}
+body.em-web .ilha-form .campo-valor input{font:500 34px "Plex Sans",SpotInter,system-ui,sans-serif;letter-spacing:-.02em;color:#17191B}
+.ilha-form .calc-res dl{margin:4px 0 6px}
+.ilha-form .calc-res dl div{border-bottom:1px solid #ECE9E3;padding:9px 0;font:400 14px "Plex Sans",SpotInter,system-ui,sans-serif}
+.ilha-form .calc-res dl div:last-child{border-bottom:0}
+.ilha-form .calc-res dt{color:#7A766E}
+.ilha-form .calc-res dd{color:#17191B}
+.ilha-form .calc-total{background:#F1EEE8;border-radius:16px;padding:12px 14px;margin:6px 0 4px}
+.ilha-form .calc-total span{color:#55524C;font:400 14px "Plex Sans",SpotInter,system-ui,sans-serif}
+.ilha-form .calc-total b{color:#17191B;font:500 24px "Plex Sans",SpotInter,system-ui,sans-serif;letter-spacing:-.02em}
+.ilha-form .folha-nota{font:400 12.5px/1.5 "Plex Sans",SpotInter,system-ui,sans-serif;text-align:center}
+.ilha-form .lado-ajuda,.ilha-form .folha-rot{color:#7A766E;font-family:"Plex Sans",SpotInter,system-ui,sans-serif}
+body.em-web .ilha-form .atalhos-valor button{border:0;background:#F1EEE8;color:#17191B;border-radius:999px;font:500 13px "Plex Sans",SpotInter,system-ui,sans-serif;padding:8px 2px}
+.ilha-form .atalhos-valor small{color:#7A766E}
+.ilha-form .pn-txt{color:#2A2C2F;font:400 16px/1.55 "Plex Sans",SpotInter,system-ui,sans-serif}
+body.em-web .ilha-form .calc-tipos button{font-size:14px;padding:11px 4px;white-space:nowrap}
+.ilha-form .calc-res dl div{align-items:baseline}
+.ilha-form .calc-res dd{white-space:nowrap}
+.ilha-form .calc-total{align-items:center}
+.ilha-form .calc-total span{white-space:nowrap}
+.ilha-form .calc-total b{font-size:22px}
+.ilha-form .calc-res dd{flex-shrink:0}.ilha-form .calc-res dt{min-width:0}

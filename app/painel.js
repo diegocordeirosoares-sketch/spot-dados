@@ -1841,28 +1841,29 @@
   }
   // 08/12 (Diego): os formulários que abrem pelo menu da Mesa (perfil, vencimentos, falar com a Mesa, apelido)
   // seguem o padrão claro, numa ilha, com seta redonda para voltar ao menu e X para fechar.
-  var FORM_CLARO = /id="md"|class="pn-cab"><small>(Perfil|\$pot)<\/small>|class="quem"|Como você quer ser chamado/;
-  var VOLTA_PAINEL = false;
+  var FORM_CLARO = /id="md"|class="pn-cab"><small>(Perfil|\$pot)<\/small>|class="pn-cab"><h3>|class="quem"|Como você quer ser chamado|<h3>Quanto fica em reais|<h3>Qual é o seu lado no dólar/;
+  var VOLTA_PAINEL = false, VOLTA_SPOT = false;
   var I_VOLTA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg>', I_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   function abrirFolha(html, semFoco, modo) {
     marcarAlertas(false);
     if (!modo && EM_WEB && FORM_CLARO.test(html)) {
       modo = 'clara';
-      html = '<div class="fc-nav">' + (VOLTA_PAINEL ? '<button type="button" class="fc-volta" data-pn="painel" aria-label="Voltar ao menu">' + I_VOLTA + '</button>' : '<span></span>') + '<button type="button" class="fc-x" data-fechar aria-label="Fechar">' + I_X + '</button></div><div class="ilha ilha-form">' + html + '</div>';
+      html = '<div class="fc-nav">' + (VOLTA_PAINEL ? '<button type="button" class="fc-volta" data-pn="painel" aria-label="Voltar ao menu">' + I_VOLTA + '</button>' : VOLTA_SPOT ? '<button type="button" class="fc-volta" data-volta-spot aria-label="Voltar ao menu do $pot">' + I_VOLTA + '</button>' : '<span></span>') + '<button type="button" class="fc-x" data-fechar aria-label="Fechar">' + I_X + '</button></div><div class="ilha ilha-form">' + html + '</div>';
     }
     var f = $('#folha'); if (!f) { f = document.createElement('div'); f.id = 'folha'; document.body.appendChild(f); }
     var aberta = f.classList.contains('aberta') && !f.hidden;
     f.className = 'folha-fundo' + (modo === 'suspensa' ? ' suspensa' : modo === 'clara' ? ' clara' : modo === 'item' ? ' clara item' : '') + (aberta ? ' aberta' : '');
     f.innerHTML = '<div class="folha' + (modo === 'item' ? ' folha-clara folha-item' : modo ? ' folha-' + modo : '') + '" role="dialog" aria-modal="true">' + (modo === 'suspensa' || modo === 'item' ? '' : '<span class="folha-pega" aria-hidden="true"></span>') + html + '</div>';
-    if (modo === 'suspensa') { var mb = document.querySelector('.marca-bt'), r = mb && mb.getBoundingClientRect(), fo = f.firstChild; if (r) { fo.style.top = Math.round(r.bottom + 10) + 'px'; fo.style.setProperty('--bico', Math.max(24, Math.round(r.left + r.width / 2 - 16)) + 'px');
+    if (modo === 'suspensa') { if (window.scrollY || (window.visualViewport && window.visualViewport.offsetTop)) window.scrollTo(0, 0);
+      var mb = document.querySelector('.marca-bt'), r = mb && mb.getBoundingClientRect(), fo = f.firstChild; if (r) { fo.style.top = Math.max(Math.round(r.bottom + 10), 60) + 'px'; fo.style.setProperty('--bico', Math.max(24, Math.round(r.left + r.width / 2 - 16)) + 'px');
       // a marca continua nítida por cima do desfoque, para a lista parecer sair dela
       var cl = mb.cloneNode(true); cl.removeAttribute('data-painel'); cl.setAttribute('data-fechar', ''); cl.classList.add('marca-viva'); cl.style.cssText = 'position:fixed;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;margin:0'; f.appendChild(cl); } }
     f.hidden = false; requestAnimationFrame(function () { f.classList.add('aberta'); });
-    f.onclick = function (e) { if (e.target === f || e.target.closest('[data-fechar]')) fecharFolha(); };
+    f.onclick = function (e) { if (e.target.closest('[data-volta-spot]')) { fecharFolha(); setTimeout(abrirMenuRoda, 280); return; } if (e.target === f || e.target.closest('[data-fechar]')) fecharFolha(); };
     var primeiro = !semFoco && f.querySelector('input'); if (primeiro) setTimeout(function () { primeiro.focus(); }, 250);
     return f;
   }
-  function fecharFolha() { VOLTA_PAINEL = false; marcarAlertas(false); var f = $('#folha'); if (!f) return; f.classList.remove('aberta'); setTimeout(function () { f.hidden = true; }, 250); }
+  function fecharFolha() { VOLTA_PAINEL = false; VOLTA_SPOT = false; marcarAlertas(false); var f = $('#folha'); if (!f) return; f.classList.remove('aberta'); setTimeout(function () { f.hidden = true; }, 250); }
   // Avisos com o app fechado (Fase 3): bloco dentro da folha do alerta. SpotAvisos fica em lib/avisos.js
   function blocoAvisos() {
     var A = window.SpotAvisos; if (!A || !EM_WEB) return '';
@@ -2609,7 +2610,8 @@
       SC.definirApelido(f.querySelector('#pf-apelido').value);
       var tel = f.querySelector('#pf-tel');
       if (tel && log) { var t = tel.value.replace(/[^\d+]/g, ''); if (t && (t.length < 10 || t.length > 16)) { msg.textContent = 'Confira o telefone, com DDD.'; return; } var ct = f.querySelector('#pf-contato'); if (ct && ct.checked && !t) { msg.textContent = 'Para o Diego te procurar, informe o telefone com DDD.'; return; } SC.salvar({ telefone: t, contato: !!(ct && ct.checked) }); }
-      folhaPainel();
+      // 08/12: com o teclado aberto o iPhone rola a página e o menu da Mesa abria cortado no topo; fecha o teclado antes
+      var foco = document.activeElement; if (foco && foco.blur && /INPUT|TEXTAREA/.test(foco.tagName)) { foco.blur(); setTimeout(folhaPainel, 350); } else folhaPainel();
     };
   }
   // clique nos botões do perfil (Voltar, Guardar com e-mail, Sair, Apagar)
@@ -3129,7 +3131,7 @@
               var wa = c.querySelector('[data-wa-sr]'); if (wa) wa.addEventListener('click', function () { conta('toque/pedir-cotacao/vencimento'); }); } };
         } },
       { id: 'alerta', ic: ICONES.alertas, t: 'Alertas', s: al.length ? al.length + (al.length === 1 ? ' aviso de preço ligado' : ' avisos de preço ligados') : 'avisos do que está acontecendo', acao: function () { folhaAlerta(); } },
-      { id: 'conta', ic: ICONES.conta, t: 'Fazer a conta', s: 'dólar em reais', acao: function () { folhaCalc(); } },
+      { id: 'conta', ic: ICONES.conta, t: 'Fazer a conta', s: 'dólar em reais', acao: function () { VOLTA_SPOT = true; folhaCalc(); VOLTA_SPOT = false; } },
       { id: 'falar', ic: ICONES.falar, t: 'Falar com a Mesa', s: 'WhatsApp do Diego', acao: function () { folhaContato(); } }
     ]);
     if (spot) spot.fechar();
