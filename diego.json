@@ -79,7 +79,17 @@
       "criadoEm": "2026-12-08T09:26:58-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-08T09:26:58-03:00"
+    },
+    {
+      "id": "20261208-094504-alerta-db37",
+      "tipo": "alerta",
+      "titulo": "🔺 USD/BRL +1,0%",
+      "texto": "Dólar sobe 1,0% no dia (9h44).",
+      "resumo": "Dólar sobe 1,0% e vai a R$ 5,75",
+      "criadoEm": "2026-12-08T09:45:04-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-08T09:45:04-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-08T09:26:58-03:00"
+  "atualizadoEm": "2026-12-08T09:45:04-03:00"
 }
