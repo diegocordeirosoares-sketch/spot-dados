@@ -168,6 +168,32 @@
       t2.textContent = texto; g.appendChild(t2);
       return;
     }
+    // Plaquinha (08/12, Diego não gostou da cápsula preta): window.SPOT_PLACA escolhe o desenho.
+    // 'solta' = só o número, com setinha colorida; 'etiqueta' = etiqueta clara retangular;
+    // 'traco' = número com um traço colorido embaixo. Sem valor = cápsula antiga.
+    var estilo = raiz.SPOT_PLACA;
+    if (estilo === 'solta' || estilo === 'etiqueta' || estilo === 'traco') {
+      var ehHora = /:/.test(texto), seta = !ehHora && (sentido === 'up' || sentido === 'dn');
+      var corSeta = sentido === 'up' ? '#E5484D' : '#1FA463';
+      var tw = texto.length * 25.5, fs = 44, larg = tw + (seta ? 38 : 0), x0 = 172 - larg / 2;
+      var corTx = estilo === 'etiqueta' ? '#16181B' : null;
+      if (estilo === 'etiqueta') {
+        g.appendChild(el('rect', { x: x0 - 16, y: 4, width: larg + 32, height: 52, rx: 8, fill: '#FFFFFF', stroke: '#C9CDD2', 'stroke-width': 2 }));
+      }
+      if (seta) {
+        var sx = x0 + 12, sy = sentido === 'up' ? 18 : 42;
+        g.appendChild(el('path', { d: sentido === 'up' ? 'M' + (sx - 13) + ' ' + (sy + 20) + 'L' + sx + ' ' + sy + 'L' + (sx + 13) + ' ' + (sy + 20) + 'Z'
+          : 'M' + (sx - 13) + ' ' + (sy - 20) + 'L' + sx + ' ' + sy + 'L' + (sx + 13) + ' ' + (sy - 20) + 'Z', fill: corSeta }));
+      }
+      var tt = el('text', { x: x0 + (seta ? 38 : 0) + tw / 2, y: 46, 'text-anchor': 'middle', 'font-size': fs, 'font-weight': 700,
+        'font-family': 'Manrope,system-ui,-apple-system,Segoe UI,sans-serif', 'letter-spacing': '-1' });
+      tt.setAttribute('style', 'fill:' + (corTx || 'var(--placa-tx,#F2F3F5)'));
+      tt.textContent = texto; g.appendChild(tt);
+      if (estilo === 'traco') {
+        g.appendChild(el('rect', { x: 172 - 22, y: 53, width: 44, height: 5, rx: 2.5, fill: seta ? corSeta : '#57B67C' }));
+      }
+      return;
+    }
     var w = Math.max(120, texto.length * 27 + 30), x = 172 - w / 2;
     g.appendChild(el('rect', { x: x, y: 2, width: w, height: 54, rx: 27, fill: '#0E1113', stroke: cor, 'stroke-opacity': '.55', 'stroke-width': 3 }));
     var t = el('text', { x: 172, y: 43, 'text-anchor': 'middle', fill: cor, 'font-size': 44, 'font-weight': 700,

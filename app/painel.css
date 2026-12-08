@@ -2017,3 +2017,8 @@ body.em-web .mc-eti,body.em-web .mesa-top span,body.em-web .mc-pe small,body.em-
 /* 08/12 (Diego): $pot pequeno no cabeçalho do aviso quando não cabe acima do cartão */
 .mi-spot.mi-spot-p{position:static;flex:none;width:54px;height:46px;margin:0 -2px 0 0;transition:none}
 .mi-spot.mi-spot-p svg{width:54px;height:46px;filter:none}
+
+/* plaquinha da taxa (08/12): número escuro quando o $pot está sobre fundo claro */
+.mi-topo,.fc-cab{--placa-tx:#16181B}
+/* 08/12: a plaquinha da antena não pode ser cortada pelo alto da rolagem quando o $pot flutua */
+body.em-web #p-agora .ag-hero .spot-slot{margin-top:28px;margin-bottom:-28px}
