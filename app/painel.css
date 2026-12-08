@@ -1810,10 +1810,20 @@ body.em-web .folha-item .folha-eti{font:400 13px "Plex Sans",SpotInter,system-ui
 .sp-recado.spr-cima::before{top:auto;bottom:-6px;left:calc(var(--bicox,40px) - 8px)}
 .sp-recado.spr-baixo::before{top:-6px;left:calc(var(--bicox,40px) - 8px)}
 .sp-recado.spr-cima{transform-origin:var(--bicox,40px) 100%}.sp-recado.spr-baixo{transform-origin:var(--bicox,40px) 0}
-.sp-recado.spr-cima .spr-calar{position:absolute;right:0;top:-34px;margin:0}
+
 /* 08/12 (Diego): recado com fundo desfocado; só o $pot e o balão nítidos */
 .rc-fundo{position:fixed;inset:0;z-index:95;background:rgba(10,12,14,0);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0);transition:background .25s,backdrop-filter .25s,-webkit-backdrop-filter .25s}
 .rc-fundo.on{background:rgba(10,12,14,.45);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .rc-spot{position:fixed;display:grid;place-items:center;pointer-events:none}
 .rc-spot svg{width:100%;height:100%;overflow:visible}
 .rc-fundo .sp-recado{z-index:1}
+.spr-pe{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.spr-pe .spr-calar{margin:0}
+.spr-env{display:inline-flex;align-items:center;gap:7px;border:0;background:#FBFAF7;color:#17191B;border-radius:999px;padding:7px 14px;font:500 13px "Plex Sans",SpotInter,system-ui,sans-serif;cursor:pointer}
+.spr-env svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sp-recado.spr-cima .spr-pe{position:absolute;right:0;top:-44px;margin:0}
+/* 08/12 (Diego): compartilhar fica dentro do balão do recado */
+.spr-caixa{position:relative}
+.spr-caixa.com-env .spr-corpo{padding-right:54px}
+.spr-caixa .spr-env{position:absolute;top:10px;right:10px;width:36px;height:36px;padding:0;justify-content:center;border-radius:50%;background:#EFECE6;color:#17191B}
+.spr-caixa .spr-env svg{width:17px;height:17px}

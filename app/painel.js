@@ -1475,10 +1475,10 @@
     var bl = []; if (f.frase) bl.push({ t: 'p', x: semEmoji(f.frase) }); if (f.fonte) bl.push({ t: 'p', k: 'Fonte', x: f.fonte });
     return { tipo: 'texto', data: data, sub: f.agenda ? 'Agenda do câmbio' : 'Mercado', rotulo: rot(horaDe(f.em), f.agenda ? 'DADO' : 'MERCADO'), manchete: semEmoji(f.titulo), blocos: bl, foto: foto };
   }
-  function enviarCartao(info) {
+  function enviarCartao(info, comoRecado) {
     if (!info || !window.SpotCartaoImagem) return;
     abrirFolha('<p class="folha-eti">cartão da Mesa</p><p class="folha-sub">Preparando a imagem…</p>', true);
-    SpotCartaoImagem.desenhar(info).then(function (blob) {
+    (comoRecado ? SpotCartaoImagem.recado(info) : SpotCartaoImagem.desenhar(info)).then(function (blob) {
       if (!blob) return;
       var nome = 'mesa-de-cambio-' + info.data + '.png', url = URL.createObjectURL(blob);
       cartaoPronto = { file: new File([blob], nome, { type: 'image/png' }), url: url };
@@ -2879,7 +2879,10 @@
       txt = '<b>' + esc(nomeEv(e)) + '</b> às ' + horaDe(e.em) + '. ' + esc(frase1(e.descricao));
       meta = 'Faltam ' + Math.round(c.min) + ' min';
     }
-    balaoRecado(txt, meta, function () { var k = 'ft:' + F.dataISO(e.em) + ':' + e.id; irPara('mesa'); setTimeout(function () { if (document.querySelector('#p-mesa [data-mesa-item="' + k + '"]')) abrirItemMesa(k); }, 450); }, c.tipo === 'saiu' ? 'deal' : 'focus');
+    var ld = infoDaLinha('ft:' + F.dataISO(e.em) + ':' + e.id) || {}, pt = F.partesBR(new Date().toISOString());
+    var comp = { partes: [{ t: (txt.match(/<b>(.*?)<\/b>/) || [])[1] || '', b: 1 }, { t: txt.replace(/<b>.*?<\/b>/, '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&') }], meta: meta, foto: ld.foto || null,
+      dataTxt: (+pt.day) + ' ' + MESES[+pt.month - 1].toLowerCase().slice(0, 3) + ' ' + pt.year, hora: horaDe(new Date().toISOString()), data: F.dataISO(e.em) };
+    balaoRecado(txt, meta, function () { var k = 'ft:' + F.dataISO(e.em) + ':' + e.id; irPara('mesa'); setTimeout(function () { if (document.querySelector('#p-mesa [data-mesa-item="' + k + '"]')) abrirItemMesa(k); }, 450); }, c.tipo === 'saiu' ? 'deal' : 'focus', false, comp);
     conta('recado/' + c.tipo);
   }
   // relógio na antena nos últimos 15 min antes de um dado forte
@@ -2900,14 +2903,16 @@
   // 08/12 (Diego): recado com o fundo desfocado (só o $pot e o balão nítidos), some em 7 s (dá para ler umas
   // 25 palavras com calma), toque em qualquer lugar fecha, e tocar no $pot logo depois mostra o último recado de novo.
   var ultimoRecado = null;
-  function balaoRecado(html, meta, aoTocar, olhos, rever) {
+  function balaoRecado(html, meta, aoTocar, olhos, rever, comp) {
     var r = retSpot(); if (!r || document.querySelector('.rc-fundo')) return;
-    if (!rever) ultimoRecado = { html: html, meta: meta, aoTocar: aoTocar, olhos: olhos, em: Date.now(), revisto: false };
+    if (!rever) ultimoRecado = { html: html, meta: meta, aoTocar: aoTocar, olhos: olhos, comp: comp, em: Date.now(), revisto: false };
     var o = document.createElement('div'); o.className = 'rc-fundo'; o.setAttribute('role', 'status');
     var sp = document.createElement('div'); sp.className = 'rc-spot'; sp.setAttribute('aria-hidden', 'true'); sp.innerHTML = SpotDesenho.svg('rc-');
     sp.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
     var b = document.createElement('div'); b.className = 'sp-recado';
-    b.innerHTML = '<button type="button" class="spr-corpo"><span class="spr-t">' + html + '</span>' + (meta ? '<small>' + esc(meta) + '</small>' : '') + '</button><button type="button" class="spr-calar">Silenciar hoje</button>';
+    var podeEnv = comp && window.SpotCartaoImagem;
+    b.innerHTML = '<div class="spr-caixa' + (podeEnv ? ' com-env' : '') + '"><button type="button" class="spr-corpo"><span class="spr-t">' + html + '</span>' + (meta ? '<small>' + esc(meta) + '</small>' : '') + '</button>' +
+      (podeEnv ? '<button type="button" class="spr-env" aria-label="Compartilhar este recado como imagem">' + I_ENVIAR + '</button>' : '') + '</div><div class="spr-pe"><button type="button" class="spr-calar">Silenciar hoje</button></div>';
     o.appendChild(sp); o.appendChild(b); document.body.appendChild(o);
     esconderSpot(true);
     spotVivo(sp.querySelector('svg'), 'rc-', { olhos: olhos || null, semAntena: !!CONTA.em });
@@ -2932,6 +2937,7 @@
     o.addEventListener('click', function (e) {
       if (e.target.closest('.spr-calar')) { fim(); var g = regRecados(); g.calar = 1; gravarRecados(g); conta('recado/calar'); return; }
       if (e.target.closest('.spr-corpo')) { fim(); conta('recado/tocou'); if (aoTocar) aoTocar(); return; }
+      if (e.target.closest('.spr-env')) { fim(); conta('recado/compartilhar'); var cp = {}; for (var k in comp) cp[k] = comp[k]; cp.svg = sp.querySelector('svg').cloneNode(true); enviarCartao(cp, true); return; }
       fim(); // toque em qualquer outro lugar só fecha
     });
   }
@@ -2939,7 +2945,7 @@
   function reverRecado() {
     var u = ultimoRecado; if (!u || u.revisto || Date.now() - u.em > 15 * 60000 || document.querySelector('.rc-fundo')) return false;
     u.revisto = true; conta('recado/rever');
-    balaoRecado(u.html, u.meta, u.aoTocar, u.olhos, true);
+    balaoRecado(u.html, u.meta, u.aoTocar, u.olhos, true, u.comp);
     return true;
   }
   window.SpotRecadoTeste = balaoRecado;
