@@ -135,6 +135,7 @@
     '.sr-ini .sr-etapas p{font:400 13px "Plex Sans",system-ui,sans-serif;color:#7A766E}',
     '.sr-ini .sr-etapas p b{color:#17191B;font-weight:500}',
     '.sr-ini .sr-sub{color:#55524C}',
+    '.sr-diz{margin:22px auto 0;max-width:330px;padding:12px 16px;border-radius:18px;background:#fff;color:#17191B;font-size:16px;line-height:1.4;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.06)}',
     '.sr-ini .sr-dica,.sr-ini .sr-toque,.sr-ini .sr-leg,.sr-ini .sr-conta,.sr-ini .sr-valor>p,.sr-ini .sr-escolha{font:400 14px "Plex Sans",system-ui,sans-serif;color:#7A766E}',
     '.sr-ini .sr-conta b{color:#17191B;font-weight:500}',
     '.sr-ini .sr-escolha button{color:#17191B}',
@@ -260,7 +261,7 @@
     dentro.innerHTML =
       '<div class="sr-fita"><b>Mesa de Câmbio</b><span>' + '<em data-data style="font-style:normal">' + (op.direto ? '' : 'USD/BRL · ' + esc(hoje)) + '</em><button class="sr-x" type="button" data-sair aria-label="Fechar"' + (op.direto ? '' : ' hidden') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' + '</span></div>' + etapasHTML() +
       '<section class="sr-tela" data-t="0"><div style="flex:0 0 ' + Math.round(Math.min(290, innerHeight * .34)) + 'px"></div><h1>Quanto vale<br>um dólar?</h1>' +
-        '<p class="sr-sub">Depende do que você precisa fazer com ele, e de quando.</p><p class="sr-dica"><i></i>Toque no $pot</p></section>' +
+        '<p class="sr-sub">Depende do que você precisa fazer com ele, e de quando.</p><p class="sr-diz">Eu acompanho o dólar para você decidir a hora certa de fechar seu câmbio.</p><p class="sr-dica"><i></i>Toque no $pot</p></section>' +
       '<section class="sr-tela" data-t="1"><div class="sr-balao" style="left:24px;top:calc(env(safe-area-inset-top,0px) + 106px);width:250px">Qual é o seu lado no dólar?</div>' +
         '<div style="flex:0 0 ' + Math.round(Math.min(150, Math.max(70, innerHeight * .18))) + 'px"></div><div data-roda></div><p class="sr-leg"></p>' +
         '<p class="sr-toque">toque no seu lado</p></section>' +

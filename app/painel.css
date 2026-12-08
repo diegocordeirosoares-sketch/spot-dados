@@ -1957,3 +1957,23 @@ body.em-web .ilha-cartao .folha-vid{display:flex;align-items:center;justify-cont
 body.em-web .ilha-cartao .folha-vid svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
 .vid-nota{margin:6px 0 0;text-align:center;font:400 12.5px "Plex Sans",SpotInter,system-ui,sans-serif;color:#7A766E}
 .vid-vaga[hidden]{display:none}
+/* v69 (proposta): a conta da pessoa no topo da Agora, com o próximo passo ao lado */
+body.em-web .ct-topo{display:flex;align-items:center;gap:10px;margin:10px 0 0;padding:8px 8px 8px 14px;border-radius:14px;background:#F5F4F0;color:#15171B}
+body.em-web .ct-txt{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:0;background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left}
+body.em-web .ct-txt small{font-size:12px;line-height:16px;color:#5B5F68;font-weight:500}
+body.em-web .ct-txt b{font-size:18px;line-height:22px;font-weight:650;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+body.em-web .ct-txt .ct-dif{font-style:normal;font-size:12px;line-height:15px;color:#5B5F68}
+body.em-web .ct-convite .ct-txt b{font-size:16px}
+body.em-web .ct-acao{flex:0 0 auto;height:36px;padding:0 14px;border-radius:18px;border:0;background:#15171B;color:#fff;font-weight:600;font-size:13.5px;font-family:inherit}
+body.em-web #p-agora .ct-topo + .ag-par:empty + .conversa{margin-top:14px}
+body.em-web #p-agora .ct-topo ~ .conversa{height:112px;margin-bottom:4px}
+/* v69 (proposta): "Na sua mesa" no fim de cada aviso, com o próximo passo */
+.nsm{margin:16px 0 4px;padding:14px 14px 12px;border-radius:16px;background:#F1EEE8;color:#17191B}
+.nsm-tit{margin:0 0 6px;font-weight:650;font-size:14px}
+.nsm-l{margin:0 0 6px;font-size:14px;line-height:1.45;color:#2C2F35}
+.nsm-l b{font-weight:600;color:#17191B}
+.nsm-conta{margin:2px 0 8px;font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.nsm-acoes{display:flex;gap:8px;margin-top:10px}
+.nsm-bt{flex:1;height:40px;border-radius:20px;border:1px solid #CFCAC0;background:#fff;color:#17191B;font-weight:600;font-size:14px;font-family:inherit}
+.nsm-bt.nsm-escuro{background:#17191B;border-color:#17191B;color:#fff}
+body.em-web #p-agora .ct-topo + .ag-par{margin-top:8px}

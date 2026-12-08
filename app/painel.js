@@ -228,7 +228,7 @@
         ? '<div class="ag-hero"><div class="ag-info"><div class="par">' + parBandeiras() + '<div><b>' + esc(c.nome || 'Dólar à vista') + '</b></div></div>' +
           (c && c.valor != null ? '<span class="sr">R$ ' + F.num(c.valor, c.casas || 3) + '</span><div class="preco ag-preco" aria-hidden="true"><span class="rs">R$</span>' + F.num(c.valor, c.casas || 3) + '</div>' : '<div class="preco indisp">Dado indisponível</div>') + varLinha + segFita() + '</div><div class="spot-slot" id="spot-slot"></div></div>'
         : '<div class="par">' + parBandeiras() + '<div><b>' + esc(c.nome || 'Dólar à vista') + '</b><small>USD / BRL</small></div></div>' + preco + varLinha) +
-      (EM_WEB ? '<div class="ag-par">' + (CONVERSA ? '' : faixaConta(d) + chipAlerta()) + blocoDiego(d) + '</div>' : '') +
+      (EM_WEB ? contaTopo(d) + '<div class="ag-par">' + (CONVERSA ? '' : faixaConta(d) + chipAlerta()) + blocoDiego(d) + '</div>' : '') +
       // 06/12 (proposta): no app, o $pot conversa no lugar da linha de news
       (CONVERSA ? '<div class="conversa" id="conversa" aria-live="polite"></div>' :
       '<p class="resumo" id="news"' + (newsHTML(d) ? '' : ' hidden') + '>' + newsHTML(d) + '</p>' + (newsHTML(d) || EM_WEB ? '' : '<div style="height:16px"></div>')) +
@@ -701,7 +701,7 @@
     if (!rol || !doca || !fim || !fig.offsetHeight) return;
     var limite = innerHeight - doca.offsetHeight - 22;
     var sobra = limite - (fim.getBoundingClientRect().bottom + rol.scrollTop);
-    var h = Math.round(Math.max(innerHeight < 720 ? 150 : 170, Math.min(320, fig.offsetHeight + sobra)));
+    var h = Math.round(Math.max(innerHeight < 720 || document.querySelector('#p-agora .ct-topo') ? 150 : 170, Math.min(320, fig.offsetHeight + sobra)));
     if (Math.abs(h - fig.offsetHeight) > 2) fig.style.height = h + 'px';
   }
   function desenharGrafico() {
@@ -1634,7 +1634,7 @@
     if (tipo === 'tx') {
       var t = textosDoDia(data).filter(function (x) { return x.id === id; })[0]; if (!t) return;
       verNovidade('diego:texto:' + id, 'dg-' + id);
-      return abrirFolha('<p class="folha-eti">do Diego · ' + diaLongo(data).toLowerCase() + ' · ' + horaDe(t.publicadoEm || t.criadoEm) + '</p><h3>' + esc(t.titulo) + '</h3><div class="rico-claro">' + textoRico(t.texto) + '</div><button class="folha-leve" type="button" data-fechar>Fechar</button>', true, 'item');
+      return abrirFolha('<p class="folha-eti">do Diego · ' + diaLongo(data).toLowerCase() + ' · ' + horaDe(t.publicadoEm || t.criadoEm) + '</p><h3>' + esc(t.titulo) + '</h3><div class="rico-claro">' + textoRico(t.texto) + '</div>' + naSuaMesa(t) + '<button class="folha-leve" type="button" data-fechar>Fechar</button>', true, 'item');
     }
     var x = diasDaFita(estado.dados, 40).filter(function (y) { return y.data === data; })[0]; if (!x) return;
     var f = fatosDoDia(x.d).filter(function (y) { return y.id === id; })[0]; if (!f) return;
@@ -1642,7 +1642,32 @@
     var link = urlSegura(ev.url || ev.fonteUrl || (ev.resultado && ev.resultado.url));
     return abrirFolha('<p class="folha-eti">' + (f.agenda ? 'dado' : 'mercado') + ' · ' + diaLongo(data).toLowerCase() + ' · ' + horaDe(f.em) + '</p><h3>' + esc(f.titulo) + '</h3>' +
       (f.frase ? '<p class="folha-sub">' + esc(f.frase) + '</p>' : '') + (f.fonte ? '<p class="folha-nota">Fonte: ' + esc(f.fonte) + '</p>' : '') +
-      (link ? '<a class="folha-ok" href="' + esc(link) + '" target="_blank" rel="noopener">Ver na fonte</a>' : '') + '<button class="folha-leve" type="button" data-fechar>Fechar</button>', true, 'item');
+      (link ? '<a class="folha-ok" href="' + esc(link) + '" target="_blank" rel="noopener">Ver na fonte</a>' : '') + naSuaMesa(ev.tipo ? ev : { titulo: f.titulo, texto: f.frase }) + '<button class="folha-leve" type="button" data-fechar>Fechar</button>', true, 'item');
+  }
+  // 08/12 (proposta estratégica): cada aviso termina no que ele muda para quem importa ou exporta,
+  // com o próximo passo à mão (Criar aviso / Falar com a Mesa). Com o lado anotado, só o lado da pessoa.
+  var NSM = {
+    alta: { paga: 'Quem importa paga mais caro em reais com o dólar assim. Se tem pagamento perto, vale olhar a sua margem.', recebe: 'Quem exporta recebe mais em reais com o dólar assim.' },
+    alivio: { paga: 'Alívio para quem importa: o dólar devolveu parte da alta do dia.', recebe: 'Quem exporta vê parte do ganho do dia ficar para trás.' },
+    queda: { paga: 'Quem importa paga menos em reais com o dólar mais baixo.', recebe: 'Quem exporta recebe menos em reais com o dólar mais baixo.' }
+  };
+  function sentidoDoTexto(t) {
+    var x = ((t.titulo || '') + ' ' + (t.texto || '')).toLowerCase();
+    if (/perdeu força|perde força|reduz a alta|reduziu a alta|devolve|devolveu|alívio|recua|recuou/.test(x)) return 'alivio';
+    if (/[▼🔻]|caiu|cai |queda|em baixa/.test(x)) return 'queda';
+    if (/[▲🔺]|subiu|sobe|em alta|dispara/.test(x)) return 'alta';
+    var v = estado.dados && estado.dados.cotacao && estado.dados.cotacao.variacao;
+    return v == null ? null : v > 0.05 ? 'alta' : v < -0.05 ? 'queda' : null;
+  }
+  function naSuaMesa(t) {
+    if (!EM_WEB || !t) return '';
+    var ef = efeito(t), sen = ef ? null : sentidoDoTexto(t), tx = ef || (sen && NSM[sen]); if (!tx) return '';
+    var p = perfil(), cot = cotAgora(), linhas = [];
+    if (!p || p.lado !== 'recebe') linhas.push({ t: 'Quem importa', x: tx.paga });
+    if (!p || p.lado !== 'paga') linhas.push({ t: 'Quem exporta', x: tx.recebe });
+    var minha = p && p.valor && cot != null ? '<p class="nsm-conta">Seus ' + usdCurto(p.valor) + (p.lado === 'recebe' ? ' valem ' : ' custam ') + F.brl(p.valor * cot, 0) + ' agora.</p>' : '';
+    return '<div class="nsm"><p class="nsm-tit">Na sua mesa</p>' + linhas.map(function (l) { return '<p class="nsm-l">' + (ef && linhas.length > 1 ? '<b>' + l.t + '.</b> ' : '') + esc(l.x) + '</p>'; }).join('') + minha +
+      '<div class="nsm-acoes"><button type="button" class="nsm-bt" data-ct="aviso">Criar aviso</button><button type="button" class="nsm-bt nsm-escuro" data-ct="mesa">Falar com a Mesa</button></div></div>';
   }
   // 08/12 (Diego): aberto um item da Mesa, dá para deslizar para o lado (ou tocar nas setas) e ver o próximo,
   // sem voltar à lista. A ordem é a mesma da linha do tempo na tela.
@@ -2152,6 +2177,25 @@
   }
   // perfil antigo, sem o dólar do dia em que foi anotado: passa a contar a partir de hoje
   function completarPerfil() { var p = perfil(), cot = cotAgora(); if (p && p.valor && !p.cotAnotada && cot != null) { p.cotAnotada = cot; p.em = Date.now(); try { localStorage.setItem('spot-perfil', JSON.stringify(p)); } catch (e) {} } }
+  // 08/12 (proposta estratégica): o topo da Agora mostra a conta da própria pessoa, com o próximo passo ao lado.
+  // Sem valor anotado, vira convite para anotar. O objetivo do app fica claro: acompanhar para decidir a hora de fechar.
+  function contaTopo(d) {
+    var p = perfil(), c = d && d.cotacao, cot = c && c.valor != null ? c.valor : null;
+    var temAl = alertas().length > 0;
+    var acao = temAl ? '<button type="button" class="ct-acao" data-ct="mesa">Falar com a Mesa</button>' : '<button type="button" class="ct-acao" data-ct="aviso">Criar aviso</button>';
+    if (!p || !p.valor || cot == null)
+      return '<div class="ct-topo ct-convite"><button type="button" class="ct-txt" data-ct="perfil"><small>Quanto custa o seu dólar hoje?</small><b>Anote o seu valor</b></button>' +
+        '<button type="button" class="ct-acao" data-ct="perfil">Anotar</button></div>';
+    var rec = p.lado === 'recebe', tot = p.valor * cot, dif = p.cotAnotada ? p.valor * (cot - p.cotAnotada) : null;
+    var quando = p.em ? new Date(p.em).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' }) : '';
+    var dtxt = dif == null || Math.abs(dif) < 1 ? '' : '<span class="ct-dif">' + (dif > 0 ? 'R$ ' + F.num(Math.abs(dif), 0) + ' a mais' : 'R$ ' + F.num(Math.abs(dif), 0) + ' a menos') + ' que em ' + quando + '</span>';
+    return '<div class="ct-topo"><button type="button" class="ct-txt" data-ct="perfil"><small>Seus ' + usdCurto(p.valor) + (rec ? ' valem hoje' : ' custam hoje') + '</small><b>' + F.brl(tot, 0) + '</b>' + dtxt + '</button>' + acao + '</div>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-ct]'); if (!b) return;
+    var k = b.dataset.ct; conta('toque/conta-topo-' + k);
+    if (k === 'perfil') folhaPerfil(); else if (k === 'aviso') caixaAlerta(); else folhaContato();
+  });
   function usdCurto(v) {
     if (v >= 1e6) { var m = v / 1e6; return 'US$ ' + F.num(m, m % 1 ? 1 : 0) + (m >= 2 ? ' milhões' : ' milhão'); }
     if (v >= 1000) { var k = v / 1000; return 'US$ ' + F.num(k, k % 1 ? 1 : 0) + ' mil'; }
