@@ -4,16 +4,6 @@
   "audio": null,
   "textos": [
     {
-      "id": "20261208-063039-vies-2445",
-      "tipo": "vies",
-      "titulo": "Viés para a abertura · 08/12",
-      "texto": "*Viés para a abertura - 08/12*\n\n*leve alta* ▲. O rumo do dia depende da *repercussão do pacote fiscal* e do *leilão de linha do BC, às 10h30*.",
-      "resumo": "Abertura em leve alta",
-      "criadoEm": "2026-12-08T06:30:39-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-08T06:30:39-03:00"
-    },
-    {
       "id": "20261208-063041-agenda-4e7a",
       "tipo": "agenda",
       "titulo": "Agenda do câmbio · 08/12",
@@ -32,7 +22,17 @@
       "criadoEm": "2026-12-08T08:35:53-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-08T08:35:53-03:00"
+    },
+    {
+      "id": "20261208-083555-vies-9958",
+      "tipo": "vies",
+      "titulo": "Viés para a abertura - 08/12 (atualizado 8h45)",
+      "texto": "*Viés para a abertura - 08/12 (atualizado 8h45)*\n\n*sem direção definida*. O rumo do dia depende da *repercussão do pacote fiscal* e do *leilão de linha do BC, às 10h30*.",
+      "resumo": null,
+      "criadoEm": "2026-12-08T08:35:55-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-08T08:35:55-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-08T08:35:53-03:00"
+  "atualizadoEm": "2026-12-08T08:35:55-03:00"
 }
