@@ -1888,3 +1888,5 @@ body.em-web .doca-antena{top:-22px;margin-left:-9px}
 .ilha-form .md-lado{font:500 12.5px "Plex Sans",SpotInter,system-ui,sans-serif}
 body.em-web .ilha-form .folha-eti,body.em-web .folha-item .folha-eti,body.em-web .ilha-form .quem-rot{font-family:"Plex Sans",SpotInter,system-ui,sans-serif!important;font-weight:400!important;letter-spacing:0!important;text-transform:none!important}
 body.em-web .ilha-form .quem-rot{font-weight:500!important;color:#2F6DB5}
+/* 08/12 (Diego): Alertas na doca sem contorno */
+body.em-web .doca .tab.tab-acao{box-shadow:none}
