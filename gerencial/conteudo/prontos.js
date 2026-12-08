@@ -1,5 +1,5 @@
-/* Semana: posts e vídeos que o Claude monta (spot-edicao/semana/prontos.json, privado), dia a dia.
-   Cada um vem com horário e destino sugeridos; o Diego abre, confere, publica ou agenda. */
+/* Semana: lista à esquerda com os posts e vídeos que o Claude monta (spot-edicao/semana/prontos.json, privado).
+   Tocar num item coloca o post em foco à direita; a edição fica embaixo. */
 (function () {
   'use strict';
   var E = window.MesaEdicao, M = window.MesaSlides;
@@ -8,29 +8,19 @@
   var SEMANA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
   window.__sugestao = null;
 
-  /* ---------- abas ---------- */
-  function abas(qual) {
-    Array.prototype.forEach.call(document.querySelectorAll('.abas button'), function (b) { b.classList.toggle('sel', b.dataset.aba === qual); });
-    $('#tela-semana').hidden = qual !== 'semana'; $('#tela-criar').hidden = qual !== 'criar';
-    try { localStorage.setItem('mesa-aba', qual); } catch (e) {}
-    if (qual === 'semana' && dados) desenhar();
-  }
-  window.__abas = abas;
-  Array.prototype.forEach.call(document.querySelectorAll('.abas button'), function (b) {
-    b.addEventListener('click', function () { abas(b.dataset.aba); window.scrollTo({ top: 0 }); });
-  });
-
   /* ---------- datas em horário de Brasília ---------- */
   function partes(iso) {
     var p = {};
     new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
       .formatToParts(new Date(iso)).forEach(function (x) { p[x.type] = x.value; });
-    p.dia = p.year + '-' + p.month + '-' + p.day;
+    p.dia = p.year + '-' + p.month + '-' + p.day; p.sem = p.weekday.replace('.', '');
     return p;
   }
   function hora(iso) { var p = partes(iso); return p.hour + 'h' + (p.minute !== '00' ? p.minute : ''); }
-  function quando(iso) { var p = partes(iso); return p.weekday.replace('.', '') + ' ' + p.day + '/' + p.month + ', ' + hora(iso); }
+  function quando(iso) { var p = partes(iso); return p.sem + ' ' + p.day + '/' + p.month + ', ' + hora(iso); }
   function hojeBR() { return partes(new Date().toISOString()).dia; }
+  function onde(l) { return l.map(function (x) { return NOMES[x] || x; }).join(' e '); }
+  function marca(t) { var h = 5381; for (var i = 0; i < t.length; i += 7) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0; return t.length + '-' + h; }
 
   function estadoDe(it) {
     var I = window.MesaInstagram; if (!I) return null;
@@ -39,79 +29,127 @@
     var e = I.estado(pub.id);
     if (e === 'publicado') return ['ok', 'No ar'];
     if (e === 'erro') return ['esp', 'Não publicou'];
-    if (pub.quando && new Date(pub.quando) > new Date()) return ['az', 'Agendado ' + hora(pub.quando)];
+    if (pub.quando && new Date(pub.quando) > new Date()) var pq = partes(pub.quando); return ['az', 'Agendado ' + pq.day + '/' + pq.month + ' ' + hora(pub.quando)];
     return ['az', 'Publicando'];
   }
 
-  /* ---------- tela ---------- */
-  var dados = null;
-  function desenhar() {
-    var j = dados, posts = j.posts || [], vids = j.videos || [], evs = j.eventos || [];
-    window.__semanaPosts = posts.map(function (x) { return x.post; });
-    $('#sm-vazio').hidden = true; $('#sm-conteudo').hidden = false;
-    var ini = new Date(j.semana + 'T12:00:00-03:00');
-    var dias = [];
-    for (var k = 0; k < 7; k++) dias.push(partes(new Date(ini.getTime() + k * 864e5).toISOString()));
-    $('#sm-titulo').textContent = 'Semana de ' + dias[0].day + ' a ' + dias[6].day + '/' + dias[6].month;
-    $('#sm-tema').textContent = j.tema ? 'Tema: ' + j.tema : '';
-    var itens = posts.map(function (p) { return { p: p, q: p.sugestao.quando }; })
-      .concat(vids.map(function (v) { return { v: v, q: v.sugestao.quando }; }))
+  /* ---------- lista ---------- */
+  var dados = null, selecionado = 'rascunho', mexeu = false;
+  function itens() {
+    if (!dados) return [];
+    return (dados.posts || []).map(function (p) { return { id: p.id, p: p, q: p.sugestao.quando }; })
+      .concat((dados.videos || []).map(function (v) { return { id: v.id, v: v, q: v.sugestao.quando }; }))
       .sort(function (a, b) { return new Date(a.q) - new Date(b.q); });
-    var hoje = hojeBR();
-    // tira de dias
-    var tira = $('#sm-dias'); tira.innerHTML = '';
-    dias.forEach(function (d) {
-      var tem = itens.some(function (x) { return partes(x.q).dia === d.dia; });
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'sm-dia' + (d.dia === hoje ? ' hoje' : '');
-      b.innerHTML = d.weekday.replace('.', '') + '<b>' + Number(d.day) + '</b>' + (tem ? '<s></s>' : '');
-      b.addEventListener('click', function () { var alvo = document.getElementById('dia-' + d.dia); if (alvo) alvo.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
-      tira.appendChild(b);
-    });
-    // eventos da semana (Copom, Fed, Payroll, acontecimentos)
-    var ev = $('#sm-eventos'); ev.innerHTML = '';
-    evs.forEach(function (e) {
-      ev.insertAdjacentHTML('beforeend', '<div class="sm-ev"><b>' + E.esc(quando(e.quando)) + '</b> ' + E.esc(e.titulo) + '</div>');
-    });
-    // lista por dia
+  }
+  function desenhar() {
     var el = $('#pr-lista'); el.innerHTML = '';
-    dias.forEach(function (d, k) {
-      var doDia = itens.filter(function (x) { return partes(x.q).dia === d.dia; });
-      if (!doDia.length) return;
-      var t = document.createElement('div'); t.className = 'sm-diat'; t.id = 'dia-' + d.dia;
-      t.innerHTML = '<span>' + (d.dia === hoje ? 'Hoje, ' : '') + SEMANA[new Date(ini.getTime() + k * 864e5).getUTCDay()] + ' ' + d.day + '/' + d.month + '</span>';
+    el.appendChild(cartao({ id: 'rascunho' })); // rascunho deste aparelho
+    if (!dados) return;
+    var j = dados;
+    $('#sm-vazio').hidden = true; $('#sm-atualizar').hidden = false;
+    var ini = new Date(j.semana + 'T12:00:00-03:00'), fim = partes(new Date(ini.getTime() + 6 * 864e5).toISOString());
+    $('#sm-titulo').textContent = 'Semana de ' + partes(ini.toISOString()).day + ' a ' + fim.day + '/' + fim.month;
+    $('#sm-tema').textContent = j.tema ? 'Tema: ' + j.tema : '';
+    var ev = $('#sm-eventos'); ev.innerHTML = '';
+    var evs = j.eventos || [];
+    // no celular: os eventos da semana num quadro só; no computador: dentro de cada dia
+    if (evs.length) ev.innerHTML = '<div class="sm-ev">' + evs.map(function (e) { return '<b>' + E.esc(partes(e.quando).sem + ' ' + hora(e.quando)) + '</b> ' + E.esc(e.titulo); }).join('<br>') + '</div>';
+    var hoje = hojeBR(), lista = itens(), dias = {};
+    lista.forEach(function (x) { dias[partes(x.q).dia] = 1; });
+    evs.forEach(function (e) { dias[partes(e.quando).dia] = 1; });
+    Object.keys(dias).sort().forEach(function (dia) {
+      var p = partes(dia + 'T12:00:00-03:00');
+      var t = document.createElement('div'); t.className = 'lista-dia';
+      t.textContent = (dia === hoje ? 'Hoje, ' : '') + SEMANA[new Date(dia + 'T12:00:00-03:00').getUTCDay()] + ' ' + p.day + '/' + p.month;
       el.appendChild(t);
-      doDia.forEach(function (x) { el.appendChild(x.p ? cartaoPost(x.p) : cartaoVideo(x.v)); });
+      evs.filter(function (e) { return partes(e.quando).dia === dia; }).forEach(function (e) {
+        var d = document.createElement('div'); d.className = 'lista-ev'; d.textContent = hora(e.quando) + ' ' + e.titulo; el.appendChild(d);
+      });
+      lista.filter(function (x) { return partes(x.q).dia === dia; }).forEach(function (x) { el.appendChild(cartao(x)); });
     });
-    if (!itens.length) el.innerHTML = '<p class="nota">Nada pronto agora.</p>';
   }
-  function cartaoPost(it) {
-    var d = document.createElement('div'); d.className = 'pr-item';
-    var c = document.createElement('canvas'); c.width = M.W; c.height = M.altura(it.post); M.desenhar(c, it.post, 0);
-    d.appendChild(c);
-    var est = estadoDe(it) || ['', 'Para aprovar'];
-    var onde = it.sugestao.destinos.map(function (x) { return NOMES[x]; }).join(' e ');
-    d.insertAdjacentHTML('beforeend', '<div class="pr-info"><b>' + E.esc(it.titulo) + '</b>' +
-      '<div class="pr-meta"><span class="chip">' + hora(it.sugestao.quando) + '</span><span class="chip">' + onde + '</span><span class="chip ' + est[0] + '">' + est[1] + '</span></div>' +
-      '<span class="nota">' + E.esc(it.tipo) + (it.porque ? '. ' + E.esc(it.porque) : '') + '</span>' +
-      (it.ajuste ? '<span class="nota pr-aj">' + (it.ajuste.estado === 'feito' ? 'Ajustado: ' + E.esc(it.ajuste.resposta || '') : 'Ajuste pedido: "' + E.esc(it.ajuste.pedido) + '". Fica pronto em alguns minutos.') + '</span>' : '') +
-      '<div class="pr-meta"><button type="button" class="mini-bt pr-bt-ab">Abrir e publicar</button><button type="button" class="mini-bt pr-bt-aj">Pedir ajuste</button></div></div>');
-    d.querySelector('.pr-bt-aj').addEventListener('click', function (ev) { ev.stopPropagation(); pedirAjuste(it); });
-    d.addEventListener('click', function () {
-      window.__sugestao = Object.assign({ id: it.id }, it.sugestao); window.__abrirPost(it.post);
-      window.__aviso && window.__aviso('Aberto para conferir. Quando estiver bom, toque em Publicar no Instagram.');
-    });
-    return d;
+  function cartao(x) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'it' + (x.id === selecionado ? ' sel' : ''); b.dataset.id = x.id;
+    var titulo, sub, chip;
+    if (x.id === 'rascunho') {
+      var r = null; try { r = JSON.parse(localStorage.getItem('mesa-conteudo-rascunho-v1')); } catch (e) {}
+      r = r && r.slides ? r : window.__post();
+      var c0 = document.createElement('canvas'); c0.width = M.W; c0.height = M.altura(r); M.desenhar(c0, r, 0); b.appendChild(c0);
+      titulo = 'Seu rascunho'; sub = 'Neste aparelho'; chip = ['', 'Livre'];
+    } else if (x.v) {
+      b.insertAdjacentHTML('beforeend', '<div class="vid-th" aria-label="Vídeo"><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></div>');
+      titulo = x.v.titulo; sub = partes(x.q).sem + ' ' + hora(x.q) + ', ' + onde(x.v.sugestao.destinos);
+      chip = ['esp', 'Gravar até ' + partes(x.v.gravarAte).sem + ' ' + hora(x.v.gravarAte)];
+    } else {
+      var c = document.createElement('canvas'); c.width = M.W; c.height = M.altura(x.p.post); M.desenhar(c, x.p.post, 0); b.appendChild(c);
+      titulo = x.p.titulo; sub = partes(x.q).sem + ' ' + hora(x.q) + ', ' + onde(x.p.sugestao.destinos);
+      chip = estadoDe(x.p) || (window.__temEdicao(x.id) ? ['', 'Com mudanças suas'] : ['', 'Para aprovar']);
+    }
+    b.insertAdjacentHTML('beforeend', '<span class="it-t"><b>' + E.esc(titulo) + '</b><small>' + E.esc(sub) + '</small><span class="chip ' + chip[0] + '">' + E.esc(chip[1]) + '</span></span>');
+    b.addEventListener('click', function () { mexeu = true; focar(x.id, true); });
+    return b;
   }
-  function cartaoVideo(v) {
-    var d = document.createElement('details'); d.className = 'pr-item pr-video';
-    var onde = v.sugestao.destinos.map(function (x) { return NOMES[x]; }).join(' e ');
-    d.innerHTML = '<summary><div class="vid-th">Vídeo</div><div class="pr-info"><b>' + E.esc(v.titulo) + '</b>' +
-      '<div class="pr-meta"><span class="chip">' + hora(v.sugestao.quando) + '</span><span class="chip">' + onde + '</span><span class="chip esp">Gravar até ' + quando(v.gravarAte) + '</span></div>' +
-      '<span class="nota">' + E.esc(v.tipo || '') + '. Toque para ver o roteiro.</span></div></summary>' +
-      '<p class="pr-roteiro">' + E.esc(v.roteiro).replace(/\*/g, '').replace(/\n/g, '<br>') + '</p><button type="button" class="mini-bt">Copiar roteiro</button>';
-    d.querySelector('p + button').onclick = function () { navigator.clipboard.writeText(v.roteiro.replace(/\*/g, '')); window.__aviso && window.__aviso('Roteiro copiado'); };
-    return d;
+  window.__editado = function (id) {
+    var b = document.querySelector('.it[data-id="' + id + '"] .chip');
+    if (b && /Para aprovar/.test(b.textContent)) b.textContent = 'Com mudanças suas';
+  };
+
+  /* ---------- foco ---------- */
+  function cabecalho(titulo, sub, chip) {
+    $('#fc-titulo').textContent = titulo; $('#fc-sub').textContent = sub || '';
+    var c = $('#fc-estado'); c.hidden = !chip; if (chip) { c.className = 'chip ' + chip[0]; c.textContent = chip[1]; }
   }
+  function focar(id, rolar) {
+    selecionado = id === 'novo' ? 'rascunho' : id;
+    Array.prototype.forEach.call(document.querySelectorAll('.it'), function (b) { b.classList.toggle('sel', b.dataset.id === selecionado); });
+    $('#foco-roteiro').hidden = true; $('#bt-ajuste').hidden = true; $('#fc-ajuste').hidden = true;
+    if (id === 'rascunho' || id === 'novo') {
+      window.__abrirRascunho(id === 'novo');
+      cabecalho('Seu rascunho', 'Guardado neste aparelho. Escolha onde vai sair, confira e publique ou agende.', null);
+    } else if (id === 'video') {
+      window.__sugestao = null; window.__modoVideo(true);
+      cabecalho('Vídeo', 'Escolha o vídeo gravado, escreva o texto na tela e mande editar ou publicar.', null);
+    } else {
+      var x = itens().filter(function (y) { return y.id === id; })[0]; if (!x) return;
+      if (x.v) {
+        window.__modoVideo(false); $('#modo-post').hidden = true; $('#foco-roteiro').hidden = false;
+        document.body.classList.add('so-roteiro');
+        cabecalho(x.v.titulo, 'Vai ao ar ' + quando(x.q) + ' no ' + onde(x.v.sugestao.destinos) + '.', ['esp', 'Gravar até ' + quando(x.v.gravarAte)]);
+        $('#rt-meta').innerHTML = '<span class="chip">' + E.esc(x.v.tipo || 'Vídeo') + '</span>';
+        $('#rt-texto').innerHTML = E.esc(x.v.roteiro).replace(/\*/g, '').replace(/\n/g, '<br>');
+        $('#rt-copiar').onclick = function () { navigator.clipboard.writeText(x.v.roteiro.replace(/\*/g, '')).then(function () { window.__aviso('Roteiro copiado'); }); };
+        $('#rt-gravei').onclick = function () {
+          document.body.classList.remove('so-roteiro');
+          window.__sugestao = Object.assign({ id: x.id }, x.v.sugestao); window.__modoVideo(true); $('#foco-roteiro').hidden = false;
+          document.getElementById('col-edicao').scrollIntoView({ behavior: 'smooth' });
+        };
+        return rolarFoco(rolar);
+      }
+      var it = x.p;
+      window.__sugestao = Object.assign({ id: it.id }, it.sugestao);
+      window.__abrirPost(it.post, { id: it.id, base: marca(JSON.stringify(it.post)) });
+      cabecalho(it.titulo, 'Sugestão: ' + quando(it.sugestao.quando) + ' no ' + onde(it.sugestao.destinos) + '. ' + (it.porque || ''), estadoDe(it) || ['', 'Para aprovar']);
+      $('#bt-ajuste').hidden = false; $('#bt-ajuste').onclick = function () { pedirAjuste(it); };
+      if (it.ajuste) {
+        $('#fc-ajuste').hidden = false;
+        $('#fc-ajuste').textContent = it.ajuste.estado === 'feito' ? 'Ajustado: ' + (it.ajuste.resposta || '') : 'Ajuste pedido: "' + it.ajuste.pedido + '". Fica pronto em alguns minutos; toque em Atualizar.';
+      }
+    }
+    document.body.classList.remove('so-roteiro');
+    rolarFoco(rolar);
+  }
+  function rolarFoco(rolar) { if (rolar && window.innerWidth < 900) document.getElementById('col-foco').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  // o próximo post da semana que ainda não foi ao ar
+  function proximo() {
+    var agora = Date.now(), l = itens().filter(function (x) { return x.p && new Date(x.q).getTime() > agora - 3 * 36e5 && !estadoDe(x.p); });
+    return l[0] ? l[0].id : null;
+  }
+
+  $('#nv-post').addEventListener('click', function () {
+    if (!confirm('Começar um post novo? O seu rascunho atual dá lugar a um modelo.')) return;
+    mexeu = true; focar('novo', true); desenhar();
+  });
+  $('#nv-video').addEventListener('click', function () { mexeu = true; focar('video', true); });
 
   /* ---------- pedir ajuste: vai para spot-edicao/semana/pedidos/ e o Claude refaz ---------- */
   function pedirAjuste(it) {
@@ -122,11 +160,12 @@
       var txt = $('#aj-texto').value.trim(); if (!txt) return;
       d.hidden = true;
       var id = E.carimbo(), ped = { versao: 1, post: it.id, pedido: txt, criadoEm: new Date().toISOString() };
-      E.gravar('semana/pedidos/' + id + '-' + it.id + '.json', E.b64DeTexto(JSON.stringify(ped, null, 1)), 'Ajuste pedido: ' + it.titulo, 'spot-edicao', 'main')
-        .then(function () {
-          it.ajuste = { pedido: txt, estado: 'pedido' }; desenhar();
-          window.__aviso('Pedido enviado. Toque em Atualizar daqui a alguns minutos.');
-        }, function (e) { window.__aviso('Não enviou: ' + e.message, true); });
+      E.pedirSenha().then(function () {
+        return E.gravar('semana/pedidos/' + id + '-' + it.id + '.json', E.b64DeTexto(JSON.stringify(ped, null, 1)), 'Ajuste pedido: ' + it.titulo, 'spot-edicao', 'main');
+      }).then(function () {
+        it.ajuste = { pedido: txt, estado: 'pedido' }; focar(it.id);
+        window.__aviso('Pedido enviado. Toque em Atualizar daqui a alguns minutos.');
+      }, function (e) { if (e && e.message !== 'cancelado') window.__aviso('Não enviou: ' + e.message, true); });
     };
   }
 
@@ -176,16 +215,27 @@
 
   /* ---------- carregar ---------- */
   function carregar() {
+    var bt = $('#pr-abrir'); bt.disabled = true; bt.textContent = 'Abrindo...';
     return E.pedirSenha().then(function () { return E.lerJSON('semana/prontos.json', 'spot-edicao', 'main'); })
-      .then(function (j) { dados = j || { semana: hojeBR(), posts: [] }; return M.carregarFontes(); })
-      .then(function () {
+      .then(function (j) {
+        dados = j || { semana: hojeBR(), posts: [] };
+        window.__semanaPosts = (dados.posts || []).map(function (x) { return x.post; });
         desenhar();
+        if (!mexeu) { var p = proximo(); if (p) focar(p); }
+        else if (selecionado !== 'rascunho' && selecionado !== 'video') focar(selecionado);
         var I = window.MesaInstagram; if (I && I.lista().length) I.atualizar().then(desenhar);
       })
-      .catch(function (e) { if (e && e.message !== 'cancelado') window.__aviso('Não abriu a semana: ' + e.message, true); });
+      .catch(function (e) { if (e && e.message !== 'cancelado') window.__aviso('Não abriu a semana: ' + e.message, true); })
+      .then(function () { bt.disabled = false; bt.textContent = 'Abrir a semana'; });
   }
+  window.__recarregarSemana = carregar;
   $('#pr-abrir').addEventListener('click', carregar);
   $('#sm-atualizar').addEventListener('click', carregar);
-  var q = /tipo=/.test(location.search), a; try { a = localStorage.getItem('mesa-aba'); } catch (e) {}
-  abas(q ? 'criar' : (a || 'semana'));
+  // quando o editor fica pronto: lista com o rascunho e, se a senha está lembrada neste aparelho, a semana abre sozinha
+  window.__aoComecar = function () {
+    desenhar(); focar('rascunho');
+    var q = (location.search.match(/tipo=([ABCV])/) || [])[1];
+    if (q === 'V') { mexeu = true; focar('video'); }
+    if (window.SpotSessao) window.SpotSessao.ler().then(function (t) { if (t) carregar(); });
+  };
 })();

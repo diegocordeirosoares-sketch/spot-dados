@@ -25,12 +25,19 @@
   }
   function pedirSenha() {
     if (chave) return Promise.resolve();
+    // lembrada neste aparelho (30 dias): não pede a senha de novo
+    return (window.SpotSessao ? window.SpotSessao.ler() : Promise.resolve('')).then(function (t) {
+      if (t) { chave = t; return; }
+      return perguntarSenha();
+    });
+  }
+  function perguntarSenha() {
     var temCofre = false; try { temCofre = !!localStorage.getItem(COFRE); } catch (e) {}
     if (!temCofre) return Promise.reject(new Error('Abra o gerencial uma vez neste aparelho e crie a senha.'));
     return new Promise(function (ok, falha) {
       var d = $('#senha-dlg'); d.hidden = false; $('#senha-in').value = ''; setTimeout(function () { $('#senha-in').focus(); }, 50);
       $('#senha-ok').onclick = function () {
-        destrancar($('#senha-in').value).then(function (c) { chave = c; d.hidden = true; ok(); }, function () { $('#senha-erro').hidden = false; });
+        destrancar($('#senha-in').value).then(function (c) { chave = c; if (window.SpotSessao) window.SpotSessao.guardar(c); d.hidden = true; ok(); }, function () { $('#senha-erro').hidden = false; });
       };
       $('#senha-cancelar').onclick = function () { d.hidden = true; falha(new Error('cancelado')); };
     });
@@ -50,7 +57,9 @@
   function gravar(caminho, b64, msg, repo, ramo) { return gh('/contents/' + caminho, { method: 'PUT', repo: repo, body: { message: msg, content: b64, branch: ramo || RAMO } }); }
   function b64DeBlob(b) { return new Promise(function (ok, falha) { var r = new FileReader(); r.onload = function () { ok(String(r.result).split(',')[1]); }; r.onerror = falha; r.readAsDataURL(b); }); }
   function b64DeTexto(s) { var b = new TextEncoder().encode(s), r = ''; for (var i = 0; i < b.length; i += 0x8000) r += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(r); }
-  function lerJSON(caminho, repo, ramo) { return gh('/contents/' + caminho + '?ref=' + (ramo || RAMO) + '&t=' + Date.now(), { pode404: true, repo: repo }).then(function (j) { return j ? JSON.parse(new TextDecoder().decode(deB64(j.content.replace(/\n/g, '')))) : null; }); }
+  function lerJSON(caminho, repo, ramo) { // raw: a API só manda o conteúdo em base64 até 1 MB; cru vai até 100 MB
+    return gh('/contents/' + caminho + '?ref=' + (ramo || RAMO) + '&t=' + Date.now(), { pode404: true, repo: repo, cru: true }).then(function (b) { return b ? b.text().then(JSON.parse) : null; });
+  }
 
   function carimbo() {
     var p = {}; new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' })

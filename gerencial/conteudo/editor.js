@@ -23,61 +23,87 @@
     legenda: 'A cotação muda a cada minuto, e ninguém acerta para onde ela vai. O que dá para saber hoje é até que taxa a sua operação fica de pé.\n\nCom esse número na mão, a decisão de travar deixa de ser palpite. Quer fazer essa conta comigo? Me chama no direct.'
   };
   function clonar(o) { return JSON.parse(JSON.stringify(o)); }
-
-  var post = carregar() || clonar(EXEMPLO_A);
-  var atual = 0;
   var $ = function (s) { return document.querySelector(s); };
+  var todos = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
 
-  function carregar() { try { return JSON.parse(localStorage.getItem(CHAVE)); } catch (e) { return null; } }
-  function salvar(silencioso) {
-    try { localStorage.setItem(CHAVE, JSON.stringify(post)); if (!silencioso) aviso('Rascunho salvo neste aparelho'); }
-    catch (e) { aviso('Não coube no aparelho. Use fotos menores.', true); }
+  /* O post em foco: o rascunho deste aparelho ou um post da semana (contexto = id do post).
+     Mudanças num post da semana ficam guardadas neste aparelho até ele ser publicado. */
+  var contexto = null; // { id, base } quando é post da semana
+  var post = carregar(CHAVE) || clonar(EXEMPLO_A);
+  var atual = 0;
+
+  function carregar(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+  function chaveAtual() { return contexto ? 'mesa-edit-' + contexto.id : CHAVE; }
+  var tSalvo;
+  function salvar() {
+    try {
+      var v = contexto ? { base: contexto.base, post: post } : post;
+      localStorage.setItem(chaveAtual(), JSON.stringify(v));
+      clearTimeout(tSalvo); tSalvo = setTimeout(function () { $('#salvo-em').textContent = 'Mudanças guardadas neste aparelho.'; }, 300);
+    } catch (e) { $('#salvo-em').textContent = 'Não coube no aparelho; as mudanças valem até fechar a página.'; }
+    if (contexto && window.__editado) window.__editado(contexto.id);
   }
   var tAviso;
   function aviso(txt, erro) {
     var el = $('#msg'); el.textContent = txt; el.className = 'msg' + (erro ? ' erro' : ''); el.hidden = false;
-    clearTimeout(tAviso); tAviso = setTimeout(function () { el.hidden = true; }, 2600);
+    clearTimeout(tAviso); tAviso = setTimeout(function () { el.hidden = true; }, 3200);
   }
+  window.__aviso = aviso;
 
-  /* ---------- tira de slides ---------- */
+  /* ---------- visor: slide grande com setas ---------- */
+  function desenharGrande() { var g = $('#grande'); g.width = M.W; g.height = M.altura(post); return M.desenhar(g, post, atual); }
+  function irPara(i) {
+    atual = Math.max(0, Math.min(post.slides.length - 1, i));
+    montarTira(); montarCampos();
+  }
+  $('#g-ant').addEventListener('click', function () { irPara(atual - 1); });
+  $('#g-prox').addEventListener('click', function () { irPara(atual + 1); });
+  document.addEventListener('keydown', function (e) {
+    if (/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '') || document.querySelector('.dlg:not([hidden])')) return;
+    if (e.key === 'ArrowLeft') irPara(atual - 1); else if (e.key === 'ArrowRight') irPara(atual + 1);
+  });
+
+  /* ---------- tira de miniaturas ---------- */
   function montarTira() {
     var tira = $('#tira'); tira.innerHTML = '';
+    var varios = post.tipo !== 'C';
     post.slides.forEach(function (s, i) {
       var b = document.createElement('button');
       b.className = 'mini' + (i === atual ? ' sel' : ''); b.type = 'button';
       b.setAttribute('aria-label', 'Slide ' + (i + 1));
       var c = document.createElement('canvas'); c.width = M.W; c.height = M.altura(post);
       b.appendChild(c);
-      if (post.tipo !== 'C') { var n = document.createElement('i'); n.textContent = i + 1; b.appendChild(n); }
-      b.addEventListener('click', function () { atual = i; montarTira(); montarCampos(); });
+      if (varios) { var n = document.createElement('i'); n.textContent = i + 1; b.appendChild(n); }
+      b.addEventListener('click', function () { irPara(i); });
       tira.appendChild(b);
       M.desenhar(c, post, i);
     });
-    if (post.tipo !== 'C' && post.slides.length < M.MAX_SLIDES) {
+    if (varios && post.slides.length < M.MAX_SLIDES) {
       var mais = document.createElement('button'); mais.type = 'button'; mais.className = 'mini novo';
-      mais.innerHTML = '<span>+</span><small>Slide</small>';
+      mais.innerHTML = '<span>+</span><small>Slide</small>'; mais.setAttribute('aria-label', 'Novo slide');
       mais.addEventListener('click', function () {
-        post.slides.push({ titulo: 'Novo slide', texto: '' }); atual = post.slides.length - 1; mudou(true);
+        post.slides.splice(atual + 1, 0, { titulo: 'Novo slide', texto: '' }); atual = atual + 1; mudou(true);
       });
       tira.appendChild(mais);
     }
+    tira.hidden = !varios;
+    var sel = tira.children[atual]; if (sel && sel.scrollIntoView && tira.scrollWidth > tira.clientWidth) tira.scrollLeft = sel.offsetLeft - tira.clientWidth / 2 + 32;
+    $('#g-ant').disabled = atual === 0; $('#g-prox').disabled = atual >= post.slides.length - 1;
+    $('#g-ant').hidden = $('#g-prox').hidden = !varios;
+    $('#g-n').textContent = varios ? 'Slide ' + (atual + 1) + ' de ' + post.slides.length : 'Post único';
+    $('#contagem').textContent = varios ? post.slides.length + ' slides' + (post.slides.length > 7 ? ' (acima do padrão de 7)' : '') : '';
     desenharGrande(); montarLayouts();
-    $('#contagem').textContent = post.tipo === 'C' ? 'Post único' : post.slides.length + ' slides' + (post.slides.length > 7 ? ' (acima do padrão de 7)' : '');
   }
-  function desenharGrande() { var g = $('#grande'); g.width = M.W; g.height = M.altura(post); return M.desenhar(g, post, atual); }
   function redesenharAtual() {
     desenharGrande();
-    var c = $('#tira').children[atual]; if (c) M.desenhar(c.querySelector('canvas'), post, atual);
-    if (post.tipo !== 'C') { // a régua e a numeração dependem do total
-      Array.prototype.forEach.call($('#tira').querySelectorAll('canvas'), function (cv, i) { if (i !== atual) M.desenhar(cv, post, i); });
-    }
+    var c = $('#tira').children[atual]; if (c && c.querySelector('canvas')) M.desenhar(c.querySelector('canvas'), post, atual);
   }
 
   /* ---------- campos ---------- */
   function comImagem() { return M.layout(post, atual) !== 'texto' || !!post.slides[atual].imagem; }
   function montarCampos() {
     var s = post.slides[atual];
-    $('#n-slide').textContent = post.tipo === 'C' ? 'Post' : 'Slide ' + (atual + 1) + ' de ' + post.slides.length;
+    $('#n-slide').textContent = post.tipo === 'C' ? 'Este post' : 'Slide ' + (atual + 1);
     $('#f-titulo').value = s.titulo || '';
     $('#f-texto').value = s.texto || '';
     $('#f-fonte').value = s.fonte || '';
@@ -85,7 +111,6 @@
     $('#f-credito').value = s.credito || '';
     $('#f-foco').value = Math.round((s.foco == null ? 0.5 : s.foco) * 100);
     $('#f-zoom').value = Math.round((s.zoom || 1) * 100);
-    marcarDestino();
     document.body.classList.toggle('com-imagem', comImagem());
     document.body.classList.toggle('tipo-c', post.tipo === 'C');
     $('#bt-esq').disabled = atual === 0; $('#bt-dir').disabled = atual === post.slides.length - 1;
@@ -93,7 +118,8 @@
     $('#f-legenda').value = post.legenda || ''; contarLegenda();
     $('#f-fundo').value = post.cfg.fundo || 'mesa';
     $('#f-formato').value = post.cfg.formato || '4:5';
-    Array.prototype.forEach.call(document.querySelectorAll('.tipos button'), function (b) { b.classList.toggle('sel', b.dataset.tipo === post.tipo); });
+    todos('.tipos button').forEach(function (b) { b.classList.toggle('sel', b.dataset.tipo === post.tipo); });
+    marcarDestino();
   }
   function contarLegenda() {
     var n = ($('#f-legenda').value || '').length;
@@ -101,7 +127,7 @@
   }
   var tRedes;
   function mudou(tudo) {
-    salvar(true);
+    salvar();
     if (tudo) { montarTira(); montarCampos(); return; }
     clearTimeout(tRedes); tRedes = setTimeout(redesenharAtual, 120);
   }
@@ -112,29 +138,43 @@
   ligar('#f-rotulos', 'rotulos'); ligar('#f-credito', 'credito');
   ligar('#f-foco', 'foco', function (v) { return Number(v) / 100; });
   ligar('#f-zoom', 'zoom', function (v) { return Number(v) / 100; });
+  $('#f-legenda').addEventListener('input', function (e) { post.legenda = e.target.value; contarLegenda(); salvar(); });
+  $('#f-fundo').addEventListener('change', function (e) { post.cfg.fundo = e.target.value; mudou(true); });
+  $('#f-formato').addEventListener('change', function (e) {
+    post.cfg.formato = e.target.value;
+    if (e.target.value === '9:16') post.destinos = ['stories'];
+    else if (destinos().join() === 'stories') post.destinos = ['feed'];
+    mudou(true);
+  });
 
-  /* ---------- arrastar a foto no slide grande ---------- */
+  /* ---------- arrastar a foto no slide grande (ou passar o slide, quando não há foto) ---------- */
   (function () {
     var g = $('#grande'), ini = null;
     g.addEventListener('pointerdown', function (e) {
-      var s = post.slides[atual]; if (!s.imagem || M.layout(post, atual) === 'texto') return;
-      ini = { x: e.clientX, y: e.clientY, fx: s.focoX == null ? 0.5 : s.focoX, fy: s.foco == null ? 0.5 : s.foco };
-      g.setPointerCapture(e.pointerId); $('#mao').hidden = true;
+      var s = post.slides[atual], foto = !!s.imagem && M.layout(post, atual) !== 'texto';
+      ini = { x: e.clientX, y: e.clientY, foto: foto, fx: s.focoX == null ? 0.5 : s.focoX, fy: s.foco == null ? 0.5 : s.foco };
+      if (foto) { g.setPointerCapture(e.pointerId); $('#mao').hidden = true; }
     });
     g.addEventListener('pointermove', function (e) {
-      if (!ini) return;
+      if (!ini || !ini.foto) return;
       var s = post.slides[atual], r = g.getBoundingClientRect(), k = 1.6 / Math.max(1, s.zoom || 1);
       // arrastar para a direita mostra mais da esquerda da foto
       s.focoX = Math.min(1, Math.max(0, ini.fx - (e.clientX - ini.x) / r.width * k));
       s.foco = Math.min(1, Math.max(0, ini.fy - (e.clientY - ini.y) / r.height * k));
       clearTimeout(tRedes); tRedes = setTimeout(desenharGrande, 16);
     });
-    function soltar() { if (!ini) return; ini = null; mudou(); }
-    g.addEventListener('pointerup', soltar); g.addEventListener('pointercancel', soltar);
+    function soltar(e) {
+      if (!ini) return;
+      var i = ini; ini = null;
+      if (i.foto) { mudou(); return; }
+      var dx = e.clientX - i.x; // slide de texto: deslizar passa o slide, como no Instagram
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(e.clientY - i.y)) irPara(atual + (dx < 0 ? 1 : -1));
+    }
+    g.addEventListener('pointerup', soltar); g.addEventListener('pointercancel', function () { ini = null; });
   })();
 
   /* ---------- desenho de cada slide ---------- */
-  var LAYS = [['texto', 'Só texto'], ['foto', 'Foto com título'], ['caixa', 'Frase na caixa sobre a foto']];
+  var LAYS = [['texto', 'Só texto'], ['foto', 'Foto com título'], ['caixa', 'Frase na caixa']];
   function montarLayouts() {
     var el = $('#lays'); el.innerHTML = '';
     var atualL = M.layout(post, atual);
@@ -147,7 +187,7 @@
       M.desenhar(c, cp, atual);
       b.addEventListener('click', function () {
         var s = post.slides[atual]; s.layout = l[0];
-        if (l[0] !== 'texto' && !s.imagem) aviso('Escolha uma foto para este slide logo abaixo');
+        if (l[0] !== 'texto' && !s.imagem) aviso('Escolha uma foto para este slide em "Trocar foto"');
         mudou(true);
       });
       el.appendChild(b);
@@ -158,9 +198,9 @@
   function destinos() { return post.destinos || (post.cfg.formato === '9:16' ? ['stories'] : ['feed']); }
   function marcarDestino() {
     var d = destinos().join(',');
-    Array.prototype.forEach.call(document.querySelectorAll('#f-destino button'), function (b) { b.classList.toggle('sel', b.dataset.d === d); });
+    todos('#f-destino button').forEach(function (b) { b.classList.toggle('sel', b.dataset.d === d); });
   }
-  Array.prototype.forEach.call(document.querySelectorAll('#f-destino button'), function (b) {
+  todos('#f-destino button').forEach(function (b) {
     b.addEventListener('click', function () {
       post.destinos = b.dataset.d.split(',');
       // só Stories: o desenho vira tela cheia; com Feed, volta ao retrato se estava em tela cheia
@@ -171,15 +211,7 @@
   });
   window.__destinos = destinos;
 
-  $('#f-legenda').addEventListener('input', function (e) { post.legenda = e.target.value; contarLegenda(); salvar(true); });
-  $('#f-fundo').addEventListener('change', function (e) { post.cfg.fundo = e.target.value; mudou(true); });
-  $('#f-formato').addEventListener('change', function (e) {
-    post.cfg.formato = e.target.value;
-    if (e.target.value === '9:16') post.destinos = ['stories'];
-    else if (destinos().join() === 'stories') post.destinos = ['feed'];
-    mudou(true);
-  });
-
+  /* ---------- foto, ordem, modelo ---------- */
   $('#f-foto').addEventListener('change', function (e) {
     var arq = e.target.files && e.target.files[0]; if (!arq) return;
     var leitor = new FileReader();
@@ -189,14 +221,15 @@
         var max = 1800, s = Math.min(1, max / Math.max(im.width, im.height));
         var c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
         c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-        post.slides[atual].imagem = c.toDataURL('image/jpeg', 0.86); post.slides[atual].credito = '';
+        var sl = post.slides[atual];
+        sl.imagem = c.toDataURL('image/jpeg', 0.86); sl.credito = ''; sl.foco = 0.5; sl.focoX = 0.5; sl.zoom = 1;
+        if (M.layout(post, atual) === 'texto') sl.layout = 'foto';
         mudou(true);
       };
       im.src = leitor.result;
     };
     leitor.readAsDataURL(arq); e.target.value = '';
   });
-
   $('#bt-esq').addEventListener('click', function () { mover(-1); });
   $('#bt-dir').addEventListener('click', function () { mover(1); });
   function mover(d) {
@@ -205,48 +238,30 @@
   }
   $('#bt-remover').addEventListener('click', function () {
     if (post.slides.length < 2 || !confirm('Remover o slide ' + (atual + 1) + '?')) return;
-    post.slides.splice(atual, 1); atual = Math.max(0, atual - 1); mudou(true);
+    post.slides.splice(atual, 1); atual = Math.min(atual, post.slides.length - 1); mudou(true);
   });
-
-  var MODO = 'mesa-conteudo-modo';
-  function modoVideo(sim) {
-    document.body.classList.toggle('modo-v', sim);
-    $('#modo-video').hidden = !sim; $('#modo-post').hidden = sim;
-    try { localStorage.setItem(MODO, sim ? 'V' : 'P'); } catch (e) {}
-    Array.prototype.forEach.call(document.querySelectorAll('.tipos button'), function (b) {
-      b.classList.toggle('sel', sim ? b.dataset.tipo === 'V' : b.dataset.tipo === post.tipo);
-    });
-    if (sim) window.MesaVideo.quadro();
-    var sel = document.querySelector('.tipos .sel'); if (sel && sel.scrollIntoView) sel.scrollIntoView({ inline: 'center', block: 'nearest' });
-  }
-  window.__aviso = aviso;
-  Array.prototype.forEach.call(document.querySelectorAll('.tipos button'), function (b) {
+  todos('.tipos button').forEach(function (b) {
     b.addEventListener('click', function () {
-      var tipo = b.dataset.tipo; if (b.disabled) return;
-      if (tipo === 'V') { modoVideo(true); return; }
-      if (document.body.classList.contains('modo-v')) { modoVideo(false); if (tipo === post.tipo) return; }
-      if (tipo === post.tipo) return;
-      if (tipo === 'C') { var c = clonar(EXEMPLO_C); c.cfg = post.cfg; post = c; }
-      else if (post.tipo === 'C') { var a = clonar(EXEMPLO_A); a.tipo = tipo; a.cfg = post.cfg; post = a; }
-      else post.tipo = tipo;
-      if (tipo === 'B' && !post.slides[0].imagem) { post.slides[0].imagem = EXEMPLO_C.slides[0].imagem; post.slides[0].credito = EXEMPLO_C.slides[0].credito; }
+      var tipo = b.dataset.tipo; if (tipo === post.tipo) return;
+      if (tipo === 'C') { if (!confirm('Post único usa só o primeiro slide. Continuar?')) return; post.slides = post.slides.slice(0, 1); }
+      post.tipo = tipo;
+      if (tipo !== 'A' && !post.slides[0].imagem) { post.slides[0].imagem = EXEMPLO_C.slides[0].imagem; post.slides[0].credito = EXEMPLO_C.slides[0].credito; }
+      if (tipo !== 'A' && !post.slides[0].layout) post.slides[0].layout = 'foto';
       atual = 0; mudou(true);
     });
   });
   $('#bt-exemplo').addEventListener('click', function () {
-    if (!confirm('Trocar o rascunho atual pelo exemplo?')) return;
-    var ex = clonar(post.tipo === 'C' ? EXEMPLO_C : EXEMPLO_A); ex.tipo = post.tipo;
+    if (!confirm('Trocar este post pelo exemplo?')) return;
+    var ex = clonar(post.tipo === 'C' ? EXEMPLO_C : EXEMPLO_A); ex.tipo = post.tipo; ex.cfg = post.cfg;
     if (post.tipo === 'B') { ex.slides[0].imagem = EXEMPLO_C.slides[0].imagem; ex.slides[0].credito = EXEMPLO_C.slides[0].credito; }
     post = ex; atual = 0; mudou(true);
   });
-
   $('#bt-copiar').addEventListener('click', function () {
     var t = post.legenda || '';
     (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { aviso('Legenda copiada'); }, function () {
       $('#f-legenda').select(); document.execCommand('copy'); aviso('Legenda copiada');
     });
   });
-  $('#bt-salvar').addEventListener('click', function () { salvar(false); });
 
   /* ---------- exportar ---------- */
   function gerarArquivos(formato) {
@@ -282,25 +297,42 @@
   });
   window.__gerarArquivos = gerarArquivos; // usado nos testes e na publicação
   window.__post = function () { return post; };
-  // abre um post pronto (da semana) no editor
-  window.__abrirPost = function (p) {
-    post = clonar(p); post.cfg = Object.assign({}, CFG, p.cfg || {}); atual = 0;
-    if (window.__sugestao && window.__sugestao.destinos) post.destinos = window.__sugestao.destinos.slice();
-    if (window.__abas) window.__abas('criar');
-    if (document.body.classList.contains('modo-v')) modoVideo(false);
-    mudou(true); window.scrollTo({ top: 0 });
+
+  /* ---------- modo vídeo ---------- */
+  function modoVideo(sim) {
+    document.body.classList.toggle('modo-v', sim);
+    $('#modo-video').hidden = !sim; $('#modo-post').hidden = sim;
+    if (sim) window.MesaVideo.quadro();
+  }
+  window.__modoVideo = modoVideo;
+
+  /* ---------- abrir no foco ---------- */
+  // p = post; ctx = { id, base } para posts da semana, null para o rascunho
+  window.__abrirPost = function (p, ctx) {
+    contexto = ctx || null;
+    var guardado = contexto ? carregar(chaveAtual()) : null;
+    if (guardado && guardado.base === contexto.base && guardado.post) post = guardado.post; // mudanças feitas neste aparelho
+    else { post = clonar(p); if (contexto) try { localStorage.removeItem(chaveAtual()); } catch (e) {} }
+    post.cfg = Object.assign({}, CFG, post.cfg || {});
+    if (!post.destinos && window.__sugestao && window.__sugestao.destinos) post.destinos = window.__sugestao.destinos.slice();
+    atual = 0; $('#salvo-em').textContent = '';
+    modoVideo(false); montarTira(); montarCampos();
   };
+  window.__abrirRascunho = function (novo) {
+    contexto = null; window.__sugestao = null;
+    if (novo) { post = clonar(EXEMPLO_A); post.cfg = clonar(CFG); salvar(); }
+    else post = carregar(CHAVE) || clonar(EXEMPLO_A);
+    atual = 0; modoVideo(false); montarTira(); montarCampos();
+  };
+  window.__temEdicao = function (id) { return !!carregar('mesa-edit-' + id); };
+  window.__descartarEdicao = function (id) { try { localStorage.removeItem('mesa-edit-' + id); } catch (e) {} };
 
   function comecar() {
-    var q = (location.search.match(/tipo=([ABCV])/) || [])[1];
-    var m; try { m = localStorage.getItem(MODO); } catch (e) {}
     window.MesaVideo.iniciar();
-    if (q && q !== 'V' && q !== post.tipo) {
-      var btn = document.querySelector('.tipos [data-tipo="' + q + '"]'); montarTira(); montarCampos(); btn.click();
-    } else { montarTira(); montarCampos(); }
-    modoVideo(q ? q === 'V' : m === 'V');
+    montarTira(); montarCampos(); modoVideo(false);
     document.body.classList.add('pronto');
+    if (window.__aoComecar) window.__aoComecar();
   }
   M.carregarFontes().then(comecar,
-    function () { aviso('Não carregou as letras. Recarregue a página.', true); montarTira(); montarCampos(); });
+    function () { aviso('Não carregou as letras. Recarregue a página.', true); comecar(); });
 })();

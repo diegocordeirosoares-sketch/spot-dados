@@ -126,7 +126,7 @@ button.link{background:none;border:0;color:var(--blue);padding:0;min-height:0;fo
 <section id="tela-nova-senha" hidden>
   <div class="card cofre">
     <h2>Crie a senha do gerencial</h2>
-    <p>Ela vai ser pedida sempre que o gerencial abrir neste aparelho. Use pelo menos 8 caracteres.</p>
+    <p>Neste aparelho ela fica lembrada por 30 dias. Use pelo menos 8 caracteres.</p>
     <label for="senha1">Senha</label>
     <input id="senha1" type="password" autocomplete="new-password">
     <label for="senha2">Repita a senha</label>
@@ -226,11 +226,13 @@ button.link{background:none;border:0;color:var(--blue);padding:0;min-height:0;fo
     <div class="cfg" style="margin-top:16px"><div><b>Avisar neste aparelho</b><small id="aviso-estado">Notificação quando chegar texto na caixa, enquanto o gerencial estiver aberto ou em segundo plano. No iPhone, só funciona com o gerencial salvo na tela de início.</small></div><button class="switch" id="avisar" aria-pressed="false" aria-label="Avisar neste aparelho"></button></div>
     <div class="acoes"><button class="leve" id="sair">Trocar a chave deste aparelho</button></div>
   </div>
+  <p style="text-align:center;margin:18px 0 0"><button class="link" id="sair-aparelho" type="button">Sair deste aparelho</button></p>
   <footer>O que vai ao ar aparece na extensão do $pot em cerca de 1 minuto. Conteúdo informativo. Não constitui recomendação de investimento.</footer>
 </main>
 </div>
 <div class="msg" id="msg" hidden role="status" aria-live="polite"></div>
 
+<script src="sessao.js"></script>
 <script>
 {
 const DONO = 'diegocordeirosoares-sketch', REPO = 'spot-dados';
@@ -779,7 +781,7 @@ async function tudo() {
     desenharNoAr(d.dados);
     if (d.dados && d.dados.data === hojeISO() && d.dados.audio) $('#audio-status').textContent = 'Áudio no ar desde ' + hora(d.dados.audio.em);
   } catch (er) {
-    if (er.status === 401 || er.status === 403) { aviso('A chave não abriu o spot-dados (pode ter vencido). Crie uma nova e cole de novo.', true); try { localStorage.removeItem('spot-chave'); localStorage.removeItem(COFRE); } catch (e) {} chave = ''; chaveSolta = ''; entrar(); return; }
+    if (er.status === 401 || er.status === 403) { aviso('A chave não abriu o spot-dados (pode ter vencido). Crie uma nova e cole de novo.', true); SpotSessao.sair(); try { localStorage.removeItem('spot-chave'); localStorage.removeItem(COFRE); } catch (e) {} chave = ''; chaveSolta = ''; entrar(); return; }
     aviso('Sem conexão com o GitHub: ' + er.message, true);
   }
 }
@@ -801,7 +803,7 @@ async function abrir() {
   const s = $('#senha').value; if (!s) return;
   if (Date.now() < esperaAte) return;
   $('#abrir').disabled = true;
-  try { chave = await destrancar(s); erros = 0; $('#senha').value = ''; $('#erro-senha').hidden = true; entrar(); }
+  try { chave = await destrancar(s); SpotSessao.guardar(chave); erros = 0; $('#senha').value = ''; $('#erro-senha').hidden = true; entrar(); }
   catch (e) {
     erros++; $('#senha').value = '';
     const msg = erros >= 5 ? 'Senha errada 5 vezes. Espere 1 minuto para tentar de novo.' : 'Senha errada. Tente de novo.';
@@ -814,18 +816,19 @@ $('#abrir').onclick = abrir;
 $('#senha').addEventListener('keydown', e => { if (e.key === 'Enter') abrir(); });
 $('#esqueci').onclick = () => mostrar('tela-esqueci');
 $('#voltar-senha').onclick = () => mostrar('tela-senha');
-$('#recomecar').onclick = () => { try { localStorage.removeItem(COFRE); localStorage.removeItem('spot-chave'); } catch (e) {} chave = ''; chaveSolta = ''; mostrar('tela-chave'); };
+$('#recomecar').onclick = () => { SpotSessao.sair(); try { localStorage.removeItem(COFRE); localStorage.removeItem('spot-chave'); } catch (e) {} chave = ''; chaveSolta = ''; mostrar('tela-chave'); };
 $('#guardar-senha').onclick = async () => {
   const a = $('#senha1').value, b = $('#senha2').value;
   if (a.length < 8) return aviso('A senha precisa de pelo menos 8 caracteres.', true);
   if (a !== b) return aviso('As duas senhas não são iguais.', true);
-  try { await trancar(chaveSolta, a); localStorage.removeItem('spot-chave'); chave = chaveSolta; chaveSolta = ''; $('#senha1').value = $('#senha2').value = ''; aviso('Senha guardada. Ela será pedida sempre que o gerencial abrir.'); entrar(); }
+  try { await trancar(chaveSolta, a); localStorage.removeItem('spot-chave'); chave = chaveSolta; SpotSessao.guardar(chave); chaveSolta = ''; $('#senha1').value = $('#senha2').value = ''; aviso('Senha guardada. Neste aparelho ela fica lembrada por 30 dias.'); entrar(); }
   catch (e) { aviso('Não deu para guardar a senha neste navegador.', true); }
 };
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && chave && !ocupado()) tudo(); });
 function ocupado() { return (gravador && gravador.state === 'recording') || document.querySelector('#caixa .editar:not([hidden]), #caixa [data-certeza="1"], #caixa button:disabled') || (document.activeElement && /TEXTAREA|INPUT/.test(document.activeElement.tagName)); }
 setInterval(() => { if (chave && !ocupado()) carregarCaixa().catch(() => {}); }, 30000);
-entrar();
+$('#sair-aparelho').onclick = async () => { await SpotSessao.sair(); chave = ''; entrar(); aviso('Saiu deste aparelho. Na próxima vez a senha será pedida.'); };
+SpotSessao.ler().then(t => { if (t && temCofre()) chave = t; entrar(); });
 }
 </script>
 </body>
