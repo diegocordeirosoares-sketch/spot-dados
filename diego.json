@@ -129,7 +129,17 @@
       "criadoEm": "2026-12-08T10:39:38-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-08T10:39:38-03:00"
+    },
+    {
+      "id": "20261208-105009-leilao-66b7",
+      "tipo": "leilao",
+      "titulo": "Leilão de linha do BC · resultado",
+      "texto": "*RESULTADO - LEILÃO DE LINHA DO BANCO CENTRAL*\n\n• *Total vendido:* US$ 2,0 bilhões (toda a oferta)\n• *Leilão A:* US$ 500 milhões, com recompra em fevereiro de 2027\n• *Leilão B:* US$ 1,5 bilhão, com recompra em outubro de 2027\n• Dólar vendido pelo BC a R$ 5,7645\n\n*Leitura:* o mercado tomou tudo o que o BC ofereceu, sinal de procura firme por dólares. A maior parte foi para o prazo mais longo.",
+      "resumo": "Banco Central vende US$ 2,0 bilhões em leilão de linha, toda a oferta",
+      "criadoEm": "2026-12-08T10:50:09-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-08T10:50:09-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-08T10:39:38-03:00"
+  "atualizadoEm": "2026-12-08T10:50:09-03:00"
 }
