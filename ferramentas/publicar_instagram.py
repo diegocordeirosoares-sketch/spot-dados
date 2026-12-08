@@ -47,7 +47,7 @@ def preparar():
     for pasta, ped, _ in pedidos('na-fila'):
         if ped.get('quando') and ped['quando'] > agora():
             continue  # agendado para depois (quando = '2026-12-08T12:00:00-03:00')
-        for m in ped['midias']:
+        for m in ped['midias'] + ped.get('midiasStories', []):
             if m.get('partes'):
                 destino = os.path.join(RAIZ, m['arquivo'])
                 with open(destino, 'wb') as o:
@@ -144,7 +144,7 @@ def publicar_um(ped, feitos):
             cid = container(midias[0], {'media_type': 'REELS', 'caption': legenda, 'share_to_feed': 'true'})
             feitos.append({'destino': 'reels', 'link': publicar_container(cid)})
         elif destino == 'stories':
-            for m in midias:  # cada imagem ou vídeo vira um story
+            for m in ped.get('midiasStories') or midias:  # cada imagem ou vídeo vira um story
                 feitos.append({'destino': 'story', 'link': publicar_container(container(m, {'media_type': 'STORIES'}))})
     return feitos
 
@@ -160,7 +160,7 @@ def publicar():
             publicar_um(ped, feitos)
             gravar_status(pasta, estado='publicado', publicados=feitos, erro='')
             print('Publicado', pasta, feitos)
-            for m in ped['midias']:  # a mídia já está no Instagram; não fica guardada aqui
+            for m in ped['midias'] + ped.get('midiasStories', []):  # a mídia já está no Instagram; não fica guardada aqui
                 c = os.path.join(RAIZ, m['arquivo'])
                 if os.path.exists(c):
                     os.remove(c)

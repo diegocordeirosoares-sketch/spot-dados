@@ -136,12 +136,13 @@
     } else { ctx.fillStyle = '#888'; ctx.fillRect(cx - d / 2, cy - d / 2, d, d); }
     ctx.restore();
   }
-  function cobrir(ctx, im, x, y, w, h, foco) {
-    var s = Math.max(w / im.width, h / im.height);
+  // foto cobrindo a área: foco (vertical) e focoX (horizontal) de 0 a 1, zoom a partir de 1
+  function cobrir(ctx, im, x, y, w, h, foco, focoX, zoom) {
+    var s = Math.max(w / im.width, h / im.height) * Math.max(1, zoom || 1);
     var iw = im.width * s, ih = im.height * s;
-    var fy = foco == null ? 0.5 : foco;
+    var fy = foco == null ? 0.5 : foco, fx = focoX == null ? 0.5 : focoX;
     ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
-    ctx.drawImage(im, x + (w - iw) / 2, y + (h - ih) * fy, iw, ih);
+    ctx.drawImage(im, x + (w - iw) * fx, y + (h - ih) * fy, iw, ih);
     ctx.restore();
   }
   function tema(escuro) {
@@ -222,7 +223,7 @@
     ctx.fillStyle = t.fundo; ctx.fillRect(0, 0, W, H);
     var hImg = Math.round(H * 0.696);
     if (img) {
-      cobrir(ctx, img, 0, 0, W, hImg, s.foco);
+      cobrir(ctx, img, 0, 0, W, hImg, s.foco, s.focoX, s.zoom);
       var g = ctx.createLinearGradient(0, hImg - 300, 0, hImg);
       g.addColorStop(0, 'rgba(18,18,18,0)'); g.addColorStop(1, 'rgba(18,18,18,1)');
       ctx.fillStyle = g; ctx.fillRect(0, hImg - 300, W, 300);
@@ -270,6 +271,33 @@
     return n === 1 || n === total; // "mesa": capa e fechamento escuros
   }
 
+  // cada slide tem o seu desenho: foto (foto inteira com título), caixa (frase numa caixa branca sobre a foto) ou texto
+  function layout(post, i) {
+    var s = post.slides[i];
+    if (s.layout) return s.layout;
+    return post.tipo === 'C' || (post.tipo === 'B' && i === 0) ? 'foto' : 'texto';
+  }
+  function slideCaixa(ctx, s, cfg, n, total, img) {
+    ctx.fillStyle = '#1d1d1d'; ctx.fillRect(0, 0, W, H);
+    if (img) cobrir(ctx, img, 0, 0, W, H, s.foco, s.focoX, s.zoom);
+    var tam = 64, lh = Math.round(tam * 1.2), larg = W - 2 * 130;
+    var fnt = function (it) { return f(it ? 'serifI' : 'serif', tam); };
+    var lin = quebrar(ctx, s.titulo || '', larg, fnt);
+    var hT = (lin.length - 1) * lh + tam, pad = 44;
+    var cx = 60, cw = W - 120, ch = hT + pad * 2 + 10;
+    var cy = Math.round(H * (s.caixaY == null ? 0.42 : s.caixaY) - ch / 2);
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(cx, cy, cw, ch);
+    // centraliza cada linha
+    lin.forEach(function (l, k) {
+      var w = 0; l.itens.forEach(function (it) { ctx.font = fnt(it.it); w = Math.max(w, it.x + ctx.measureText(it.t).width); });
+      desenharLinhas(ctx, [l], (W - w) / 2, cy + pad + tam * 0.85 + k * lh, lh, fnt, '#111111', k === lin.length - 1, COR.azulC, tam);
+    });
+    if (total > 1) {
+      ctx.font = f('sansB', 22); ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.textAlign = 'right';
+      ctx.fillText(n + '/' + total, W - 60, 70 + cimaExtra); ctx.textAlign = 'left';
+    }
+    if (s.credito) { ctx.font = f('sans', 19); ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fillText(s.credito, 60, H - 50 - baixoExtra); }
+  }
   function desenhar(canvas, post, i) {
     var ctx = canvas.getContext('2d');
     var s = post.slides[i], total = post.tipo === 'C' ? 1 : post.slides.length;
@@ -279,11 +307,12 @@
       H = canvas.height;
       var story = H === 1920; cimaExtra = story ? 200 : 0; baixoExtra = story ? 230 : 0;
       ctx.clearRect(0, 0, W, H);
-      var comImagem = post.tipo === 'C' || (post.tipo === 'B' && i === 0);
-      if (comImagem) slideImagem(ctx, s, post.cfg, i + 1, total, r[0], r[1]);
+      var lay = layout(post, i);
+      if (lay === 'foto') slideImagem(ctx, s, post.cfg, i + 1, total, r[0], r[1]);
+      else if (lay === 'caixa') slideCaixa(ctx, s, post.cfg, i + 1, total, r[1]);
       else slideTexto(ctx, s, post.cfg, i + 1, total, r[0]);
     });
   }
 
-  window.MesaSlides = { W: W, H: H, altura: altura, quebrar: quebrar, fonte: f, carregarFontes: carregarFontes, desenhar: desenhar, MAX_SLIDES: MAX_SLIDES, LIMITE_LEGENDA: LIMITE_LEGENDA };
+  window.MesaSlides = { layout: layout, W: W, H: H, altura: altura, quebrar: quebrar, fonte: f, carregarFontes: carregarFontes, desenhar: desenhar, MAX_SLIDES: MAX_SLIDES, LIMITE_LEGENDA: LIMITE_LEGENDA };
 })();

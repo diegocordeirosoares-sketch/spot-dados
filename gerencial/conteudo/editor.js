@@ -179,7 +179,9 @@
   $('#bt-salvar').addEventListener('click', function () { salvar(false); });
 
   /* ---------- exportar ---------- */
-  function gerarArquivos() {
+  function gerarArquivos(formato) {
+    var post = window.__post();
+    if (formato && formato !== post.cfg.formato) { post = clonar(post); post.cfg.formato = formato; } // ex.: versão 9:16 para o Stories
     var total = post.slides.length, arquivos = [], cadeia = Promise.resolve();
     var data = new Date().toISOString().slice(0, 10);
     post.slides.forEach(function (s, i) {
@@ -210,6 +212,12 @@
   });
   window.__gerarArquivos = gerarArquivos; // usado nos testes e na publicação
   window.__post = function () { return post; };
+  // abre um post pronto (da semana) no editor
+  window.__abrirPost = function (p) {
+    post = clonar(p); post.cfg = Object.assign({}, CFG, p.cfg || {}); atual = 0;
+    if (document.body.classList.contains('modo-v')) modoVideo(false);
+    mudou(true); window.scrollTo({ top: document.querySelector('#modo-post').offsetTop - 10, behavior: 'smooth' });
+  };
 
   function comecar() {
     var q = (location.search.match(/tipo=([ABCV])/) || [])[1];

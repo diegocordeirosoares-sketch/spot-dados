@@ -81,7 +81,12 @@ input[type=password]{font:16px 'Inter',sans-serif;width:100%;border:1px solid #c
 .ig-op{display:flex!important;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);font:500 15px 'Inter',sans-serif!important;text-transform:none!important;letter-spacing:0!important;color:var(--ink)!important;margin:0!important}
 .ig-op:first-child{border-top:0}.ig-op input{margin:1px 0 0;width:20px;height:20px;flex:none;accent-color:var(--blue)}
 .ig-op small{display:block;color:var(--mute);font:400 13px 'Inter',sans-serif;margin-top:3px}.ig-op.off{opacity:.45}
+#ig-hora{width:100%;font:500 15px Inter,sans-serif;border:1px solid #cfd1d4;border-radius:10px;padding:9px;margin:2px 0 8px}
 #ig-dlg .dlg-c{max-height:88vh;overflow:auto}#ig-legenda{min-height:90px}
+.pr-item{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;cursor:pointer;align-items:center}
+.pr-item canvas{width:64px;border-radius:7px;flex:none}
+.pr-info{display:flex;flex-direction:column;gap:2px}.pr-info b{font:600 14.5px/1.3 'Inter',sans-serif}.pr-info .nota{margin:0}
+.pr-hora{font:600 13px 'Inter',sans-serif;color:var(--blue)}
 .ed-item a{color:var(--blue);font-weight:600}
 .ed-item video{width:46%;max-width:220px;border-radius:8px;margin-top:10px;background:#000;display:block}
 .v-lado{display:grid;grid-template-columns:52% 1fr;gap:14px;align-items:start;margin:12px 0 6px}
@@ -100,6 +105,10 @@ label.chk input{width:20px;height:20px;accent-color:var(--blue)}
   <a class="volta" href="../">VOLTAR</a>
 </header>
 
+<section class="prontos">
+  <div class="barra" style="margin-top:4px"><span class="lab">Prontos para você</span><button type="button" class="mini-bt" id="pr-abrir">Ver os prontos</button></div>
+  <div id="pr-lista"></div>
+</section>
 <nav class="tipos" aria-label="Tipo de post">
   <button type="button" data-tipo="A"><b>A</b>Texto com a sua foto</button>
   <button type="button" data-tipo="B"><b>B</b>Imagem e texto</button>
@@ -206,8 +215,13 @@ label.chk input{width:20px;height:20px;accent-color:var(--blue)}
 <div class="dlg" id="ig-dlg" hidden><div class="dlg-c">
   <b id="ig-titulo">Publicar no Instagram</b>
   <p class="nota" id="ig-resumo"></p>
+  <div class="lab" style="margin-top:10px">Onde vai sair</div>
   <div id="ig-destinos"></div>
   <p class="nota" id="ig-alerta" hidden style="color:var(--red)"></p>
+  <div class="lab" style="margin-top:10px">Quando</div>
+  <div class="ig-quando"><label class="ig-op"><input type="radio" name="ig-q" value="agora" checked><span>Publicar agora</span></label>
+  <label class="ig-op"><input type="radio" name="ig-q" value="agendar"><span>Agendar<small id="ig-sug"></small></span></label>
+  <input type="datetime-local" id="ig-hora" hidden></div>
   <label for="ig-legenda" id="ig-leg-lab">Legenda</label>
   <textarea id="ig-legenda" rows="4"></textarea>
   <div class="acoes"><button type="button" id="ig-ok">Publicar agora</button><button type="button" class="leve" id="ig-cancelar">Cancelar</button></div>
@@ -221,6 +235,7 @@ label.chk input{width:20px;height:20px;accent-color:var(--blue)}
 <script src="conteudo.js"></script>
 <script src="edicao.js"></script>
 <script src="instagram.js"></script>
+<script src="prontos.js"></script>
 <script src="video.js"></script>
 <script src="editor.js"></script>
 </body>
