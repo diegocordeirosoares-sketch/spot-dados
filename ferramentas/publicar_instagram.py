@@ -8,7 +8,7 @@ buscar a mídia num endereço público) e a API oficial do Instagram publica.
 Destinos: feed (uma foto vira post; várias viram carrossel, até 10), reels (vídeo) e stories
 (cada foto ou vídeo vira um story). Um pedido pode ter mais de um destino.
 
-Segredos: IG_TOKEN (token de longa duração do Instagram) e IG_USER_ID.
+Segredos: IG_TOKEN (token de longa duração do Instagram); IG_USER_ID é opcional (sai do próprio token).
 Uso: python3 ferramentas/publicar_instagram.py preparar   (junta as partes)
      python3 ferramentas/publicar_instagram.py publicar   (depois que o site publicou)
      python3 ferramentas/publicar_instagram.py renovar    (estica o token por mais 60 dias)
@@ -148,9 +148,15 @@ def publicar_um(ped, feitos):
 
 
 def publicar():
+    global IG
+    if TOKEN and not IG:  # sem IG_USER_ID: descobre pela própria conta do token
+        try:
+            IG = str(chamar('me', {'fields': 'user_id'}, 'GET').get('user_id', ''))
+        except Exception as e:
+            print('Não achei a conta:', e)
     if not TOKEN or not IG:
         for pasta, _, _ in pedidos('enviando'):
-            gravar_status(pasta, estado='erro', erro='A conta do Instagram ainda não foi ligada (faltam IG_TOKEN e IG_USER_ID).')
+            gravar_status(pasta, estado='erro', erro='A conta do Instagram ainda não foi ligada no GitHub (falta o segredo IG_TOKEN).')
         print('sem token'); return
     for pasta, ped, _ in pedidos('enviando'):
         feitos = []
