@@ -196,11 +196,11 @@
         "grupo": "agenda",
         "nome": "EEM",
         "pais": "MUNDO",
-        "detalhe": "Fechamento de ontem em Nova York (pré-mercado ainda sem negócios)",
-        "valor": 58.03,
+        "detalhe": "pré-mercado",
+        "valor": 58.43,
         "casas": 2,
         "prefixo": "US$ ",
-        "variacaoPct": -1.86
+        "variacaoPct": 0.69
       },
       {
         "id": "dxy",
@@ -256,5 +256,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-08T08:36:01-03:00"
+  "atualizadoEm": "2026-12-08T08:36:03-03:00"
 }
