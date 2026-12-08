@@ -1,4 +1,11 @@
 {
- "estado": "enviando",
- "atualizadoEm": "2026-12-08T19:12:15-03:00"
+ "estado": "publicado",
+ "atualizadoEm": "2026-12-08T19:14:10-03:00",
+ "publicados": [
+  {
+   "destino": "carrossel",
+   "link": "https://www.instagram.com/p/DgtDTYEIJ29/"
+  }
+ ],
+ "erro": ""
 }
