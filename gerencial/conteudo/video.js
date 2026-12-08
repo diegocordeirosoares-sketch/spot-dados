@@ -20,7 +20,7 @@
   var video = document.createElement('video');
   video.playsInline = true; video.setAttribute('playsinline', ''); video.preload = 'auto'; video.crossOrigin = 'anonymous';
   var corte = { top: 0, bottom: 0 }; // faixas pretas detectadas
-  var canvas = null, ctx = null, rodando = false, urlAtual = null;
+  var canvas = null, ctx = null, rodando = false, urlAtual = null, arquivoAtual = null;
 
   /* ---------- desenho ---------- */
   function linhasCentro(txt, larg, fonte) { return M.quebrar(ctx, txt, larg, fonte); }
@@ -112,6 +112,7 @@
   }
 
   function abrirArquivo(arq) {
+    arquivoAtual = arq;
     if (urlAtual) URL.revokeObjectURL(urlAtual);
     urlAtual = URL.createObjectURL(arq);
     carregarSrc(urlAtual, arq.name);
@@ -128,6 +129,7 @@
     };
   }
   window.__videoCarregar = carregarSrc; // testes
+  window.__videoArquivo = function (a) { arquivoAtual = a; };
 
   function tocar() {
     if (!video.src) return;
@@ -184,13 +186,17 @@
     $('#v-copiar').addEventListener('click', function () {
       (navigator.clipboard ? navigator.clipboard.writeText(dados.legenda || '') : Promise.reject()).then(function () { window.__aviso && window.__aviso('Legenda do post copiada'); });
     });
+    $('#v-legfala').checked = !!dados.legendaFala; $('#v-pedido').value = dados.pedido || '';
+    $('#v-legfala').addEventListener('change', function (e) { dados.legendaFala = e.target.checked; salvar(); });
+    $('#v-pedido').addEventListener('input', function (e) { dados.pedido = e.target.value; salvar(); });
+    if (window.MesaEdicao) window.MesaEdicao.iniciar(function () { return dados; }, function () { return arquivoAtual; });
     $('#v-gerar').addEventListener('click', function () {
       var b = $('#v-gerar'); b.disabled = true; b.textContent = 'Gerando, deixe a tela aberta';
       gerar().then(function (arq) {
-        b.disabled = false; b.textContent = 'Gerar vídeo';
+        b.disabled = false; b.textContent = 'Gerar aqui no celular';
         if (navigator.canShare && navigator.canShare({ files: [arq] })) return navigator.share({ files: [arq] }).catch(function () {});
         var u = URL.createObjectURL(arq), l = document.createElement('a'); l.href = u; l.download = arq.name; document.body.appendChild(l); l.click(); l.remove();
-      }, function () { b.disabled = false; b.textContent = 'Gerar vídeo'; });
+      }, function () { b.disabled = false; b.textContent = 'Gerar aqui no celular'; });
     });
     quadro();
   }
