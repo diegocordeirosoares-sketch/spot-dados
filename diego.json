@@ -169,7 +169,17 @@
       "criadoEm": "2026-12-08T14:10:46-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-08T14:10:46-03:00"
+    },
+    {
+      "id": "20261208-162723-alerta-790b",
+      "tipo": "alerta",
+      "titulo": "🔺 USD/BRL +0,5%",
+      "texto": "*USD/BRL +0,5%*\n\nDólar reduz a alta para 0,5% e volta a R$ 5,72.",
+      "resumo": "Dólar reduz a alta para 0,5% e volta a R$ 5,72",
+      "criadoEm": "2026-12-08T16:27:23-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-08T16:27:23-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-08T14:10:46-03:00"
+  "atualizadoEm": "2026-12-08T16:27:23-03:00"
 }
