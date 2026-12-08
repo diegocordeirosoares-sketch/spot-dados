@@ -1801,7 +1801,7 @@
     function olhar(x, y) { ox = x; oy = y; if (olhos) olhos.style.transform = 'translate(' + (x * 20) + 'px,' + (y * 8) + 'px)'; }
     function piscar() { if (!olhos) return; olhos.style.transitionDuration = '.08s'; olhos.style.transform += ' scaleY(.12)'; setTimeout(function () { olhar(ox, oy); setTimeout(function () { olhos.style.transitionDuration = '.35s'; }, 90); }, 110); }
     function antena() { if (!document.contains(svg)) return; comTaxa = !comTaxa && !!tx.taxa; try { SpotDesenho.antena(svg, pre, comTaxa ? tx.taxa : '', tx.sentido || 'eq', false); } catch (e) {} setTimeout(antena, comTaxa ? 3200 : 1100); }
-    if (tx.taxa) antena();
+    if (tx.taxa && !op.semAntena) antena();
     if (QUIETO) return;
     var t = setInterval(function () {
       if (!document.contains(svg)) { clearInterval(t); return; }
@@ -2852,7 +2852,7 @@
     clearTimeout(recados.t); recados.t = setTimeout(function () { recados(estado.dados); }, 30000);
     var reg = regRecados(), agora = Date.now();
     contagem(d);
-    if (reg.calar || ocupado() || document.querySelector('.sp-recado')) return;
+    if (reg.calar || ocupado() || document.querySelector('.rc-fundo')) return;
     var cands = [];
     d.agenda.forEach(function (e) {
       if (!eventoForte(e)) return;
@@ -2893,44 +2893,54 @@
     var passo = function () {
       var ms = CONTA.em - Date.now();
       if (ms <= 0) { CONTA.em = 0; clearInterval(CONTA.t); antenaWeb(estado.dados, spot.decisao()); return; }
-      var sg = Math.ceil(ms / 1000); SpotDesenho.antena(svg, spot.prefixo, Math.floor(sg / 60) + ':' + String(sg % 60).padStart(2, '0'), 'eq');
+      var sg = Math.ceil(ms / 1000), tt = Math.floor(sg / 60) + ':' + String(sg % 60).padStart(2, '0'); SpotDesenho.antena(svg, spot.prefixo, tt, 'eq'); if (CONTA.copia && document.contains(CONTA.copia)) try { SpotDesenho.antena(CONTA.copia, 'rc-', tt, 'eq'); } catch (e) {}
     };
     passo(); CONTA.t = setInterval(passo, 1000);
   }
-  // balão branco ao lado do $pot (o mesmo desenho do balão do menu), some sozinho em 10 s
-  function balaoRecado(html, meta, aoTocar, olhos) {
-    var r = retSpot(); if (!r) return;
-    var b = document.createElement('div'); b.className = 'sp-recado'; b.setAttribute('role', 'status');
+  // 08/12 (Diego): recado com o fundo desfocado (só o $pot e o balão nítidos), some em 7 s (dá para ler umas
+  // 25 palavras com calma), toque em qualquer lugar fecha, e tocar no $pot logo depois mostra o último recado de novo.
+  var ultimoRecado = null;
+  function balaoRecado(html, meta, aoTocar, olhos, rever) {
+    var r = retSpot(); if (!r || document.querySelector('.rc-fundo')) return;
+    if (!rever) ultimoRecado = { html: html, meta: meta, aoTocar: aoTocar, olhos: olhos, em: Date.now(), revisto: false };
+    var o = document.createElement('div'); o.className = 'rc-fundo'; o.setAttribute('role', 'status');
+    var sp = document.createElement('div'); sp.className = 'rc-spot'; sp.setAttribute('aria-hidden', 'true'); sp.innerHTML = SpotDesenho.svg('rc-');
+    sp.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
+    var b = document.createElement('div'); b.className = 'sp-recado';
     b.innerHTML = '<button type="button" class="spr-corpo"><span class="spr-t">' + html + '</span>' + (meta ? '<small>' + esc(meta) + '</small>' : '') + '</button><button type="button" class="spr-calar">Silenciar hoje</button>';
-    document.body.appendChild(b);
-    var W = innerWidth, bw = Math.min(260, W - 40);
-    b.style.width = bw + 'px';
-    // acompanha o $pot (ele anda pela tela procurando espaço livre)
-    var pos = function () {
-      var r = retSpot(); if (!r || !document.contains(b)) return;
-      var h = b.offsetHeight, cx = r.left + r.width / 2, cy = r.top + r.height / 2, lado = null, x, y;
-      if (W - r.right - 24 >= bw) lado = 'dir'; else if (r.left - 24 >= bw) lado = 'esq';
-      if (lado) {
-        x = lado === 'dir' ? r.right + 8 : r.left - bw - 8;
-        y = Math.max(60, Math.min(innerHeight - h - 110, cy - h / 2));
-        b.style.setProperty('--bico', Math.max(18, Math.min(h - 18, cy - y)) + 'px');
-      } else {
-        // sem espaço do lado: o balão fica em cima do $pot (ou embaixo, se não couber), com o bico apontando para ele
-        lado = r.top - h - 44 > 60 ? 'cima' : 'baixo';
-        x = Math.max(16, Math.min(W - bw - 16, cx - bw / 2));
-        y = lado === 'cima' ? r.top - h - 10 : r.bottom + 10;
-        b.style.setProperty('--bicox', Math.max(22, Math.min(bw - 22, cx - x)) + 'px');
-      }
-      b.style.left = x + 'px'; b.style.top = y + 'px';
-      ['dir', 'esq', 'cima', 'baixo'].forEach(function (k) { b.classList.toggle('spr-' + k, k === lado); });
-    };
-    pos(); var tp = setInterval(function () { if (!document.contains(b)) { clearInterval(tp); return; } pos(); }, 250);
-    requestAnimationFrame(function () { b.classList.add('on'); });
-    try { var svg = svgDoSpot(); if (svg && olhos) { SpotDesenho.aplicar(svg, spot.prefixo, { olhos: olhos, etiqueta: null, legenda: '' }); setTimeout(function () { var dc = spot.decisao(); if (dc) SpotDesenho.aplicar(svg, spot.prefixo, dc); }, 9000); } } catch (e) {}
-    var fim = function () { b.classList.remove('on'); setTimeout(function () { b.remove(); }, 260); };
-    var t = setTimeout(fim, 10000);
-    b.querySelector('.spr-corpo').onclick = function () { clearTimeout(t); fim(); if (aoTocar) aoTocar(); };
-    b.querySelector('.spr-calar').onclick = function () { clearTimeout(t); fim(); var o = regRecados(); o.calar = 1; gravarRecados(o); conta('recado/calar'); };
+    o.appendChild(sp); o.appendChild(b); document.body.appendChild(o);
+    esconderSpot(true);
+    spotVivo(sp.querySelector('svg'), 'rc-', { olhos: olhos || null, semAntena: !!CONTA.em });
+    if (CONTA.em) CONTA.copia = sp.querySelector('svg');
+    var W = innerWidth, bw = Math.min(260, W - 40); b.style.width = bw + 'px';
+    var h = b.offsetHeight, cx = r.left + r.width / 2, cy = r.top + r.height / 2, lado = null, x, y;
+    if (W - r.right - 24 >= bw) lado = 'dir'; else if (r.left - 24 >= bw) lado = 'esq';
+    if (lado) {
+      x = lado === 'dir' ? r.right + 8 : r.left - bw - 8;
+      y = Math.max(60, Math.min(innerHeight - h - 110, cy - h / 2));
+      b.style.setProperty('--bico', Math.max(18, Math.min(h - 18, cy - y)) + 'px');
+    } else {
+      lado = r.top - h - 44 > 60 ? 'cima' : 'baixo';
+      x = Math.max(16, Math.min(W - bw - 16, cx - bw / 2));
+      y = lado === 'cima' ? r.top - h - 10 : r.bottom + 10;
+      b.style.setProperty('--bicox', Math.max(22, Math.min(bw - 22, cx - x)) + 'px');
+    }
+    b.style.left = x + 'px'; b.style.top = y + 'px'; b.classList.add('spr-' + lado);
+    requestAnimationFrame(function () { o.classList.add('on'); b.classList.add('on'); });
+    var fim = function () { clearTimeout(t); if (CONTA.copia === sp.querySelector('svg')) CONTA.copia = null; o.classList.remove('on'); b.classList.remove('on'); setTimeout(function () { o.remove(); esconderSpot(false); }, 260); };
+    var t = setTimeout(fim, 7000);
+    o.addEventListener('click', function (e) {
+      if (e.target.closest('.spr-calar')) { fim(); var g = regRecados(); g.calar = 1; gravarRecados(g); conta('recado/calar'); return; }
+      if (e.target.closest('.spr-corpo')) { fim(); conta('recado/tocou'); if (aoTocar) aoTocar(); return; }
+      fim(); // toque em qualquer outro lugar só fecha
+    });
+  }
+  // tocar no $pot até 15 min depois de um recado mostra o último de novo (uma vez); o toque seguinte abre o menu
+  function reverRecado() {
+    var u = ultimoRecado; if (!u || u.revisto || Date.now() - u.em > 15 * 60000 || document.querySelector('.rc-fundo')) return false;
+    u.revisto = true; conta('recado/rever');
+    balaoRecado(u.html, u.meta, u.aoTocar, u.olhos, true);
+    return true;
   }
   window.SpotRecadoTeste = balaoRecado;
   // olhos que viram placar: seta e variação do dia, alternando com os olhos (igual ao $pot do computador)
@@ -3024,6 +3034,7 @@
       } });
   }
   function abrirMenuRoda() {
+    if (reverRecado()) return true;
     var r = retSpot(); if (!r || !estado.dados) return false;
     var d = estado.dados, t = taxaDoSpot(), p = perfil(), vs = vencs().filter(function (x) { return diasAte(x.data) >= 0; }), n = qtosNovos(), al = alertas();
     var nomeLado = p ? ((RODA.LADOS.filter(function (l) { return l.id === p.objetivo; })[0] || RODA.LADOS.filter(function (l) { return l.conta === p.lado; })[0] || {}).t || '') : '';

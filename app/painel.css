@@ -1811,3 +1811,9 @@ body.em-web .folha-item .folha-eti{font:400 13px "Plex Sans",SpotInter,system-ui
 .sp-recado.spr-baixo::before{top:-6px;left:calc(var(--bicox,40px) - 8px)}
 .sp-recado.spr-cima{transform-origin:var(--bicox,40px) 100%}.sp-recado.spr-baixo{transform-origin:var(--bicox,40px) 0}
 .sp-recado.spr-cima .spr-calar{position:absolute;right:0;top:-34px;margin:0}
+/* 08/12 (Diego): recado com fundo desfocado; só o $pot e o balão nítidos */
+.rc-fundo{position:fixed;inset:0;z-index:95;background:rgba(10,12,14,0);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0);transition:background .25s,backdrop-filter .25s,-webkit-backdrop-filter .25s}
+.rc-fundo.on{background:rgba(10,12,14,.45);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.rc-spot{position:fixed;display:grid;place-items:center;pointer-events:none}
+.rc-spot svg{width:100%;height:100%;overflow:visible}
+.rc-fundo .sp-recado{z-index:1}
