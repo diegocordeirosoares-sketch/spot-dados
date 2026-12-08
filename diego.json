@@ -89,7 +89,17 @@
       "criadoEm": "2026-12-08T09:45:04-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-08T09:45:04-03:00"
+    },
+    {
+      "id": "20261208-094513-alerta-motivo-a2a7",
+      "tipo": "alerta-motivo",
+      "titulo": "Por que o dólar subiu",
+      "texto": "*Por que o dólar subiu*\n\n• *Pacote fiscal:* economistas veem teto de gastos frouxo e ajuste incompleto, com dúvida sobre a aprovação no Congresso.\n• *Mercado local:* juros futuros em alta e Ibovespa futuro em queda de 1%. O movimento é do Brasil, não do exterior.",
+      "resumo": "Pacote fiscal visto como ajuste incompleto; juros futuros sobem e a bolsa cai",
+      "criadoEm": "2026-12-08T09:45:13-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-08T09:45:13-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-08T09:45:04-03:00"
+  "atualizadoEm": "2026-12-08T09:45:13-03:00"
 }
