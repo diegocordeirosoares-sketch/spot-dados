@@ -139,7 +139,17 @@
       "criadoEm": "2026-12-08T10:50:09-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-08T10:50:09-03:00"
+    },
+    {
+      "id": "20261208-105305-leilao-f720",
+      "tipo": "leilao",
+      "titulo": "Leilão de linha do BC · resultado",
+      "texto": "*RESULTADO - LEILÃO DE LINHA DO BANCO CENTRAL*\n\n• *Volume vendido:* US$ 2,0 bilhões\n• *Dólar vendido pelo BC a R$ 5,7645*\n• *Procura:* o mercado tomou tudo o que o BC ofereceu.\n\n*Impacto no dólar:* nenhum alívio até agora. A alta era de 1,3% antes do leilão e passou para 1,7% depois.\n\n*Também às 10h30:* balança comercial dos EUA de outubro com déficit de US$ 120,3 bilhões, em linha com o esperado. Sem efeito no câmbio.",
+      "resumo": "Banco Central vende US$ 2,0 bilhões e o dólar segue em alta de 1,7%",
+      "criadoEm": "2026-12-08T10:53:05-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-08T10:53:05-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-08T10:50:09-03:00"
+  "atualizadoEm": "2026-12-08T10:53:05-03:00"
 }
