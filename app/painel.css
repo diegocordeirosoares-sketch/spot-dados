@@ -1555,3 +1555,68 @@ body.em-web .ev-mexeu:has(.ev-env)>div>b{display:block;padding-right:44px}
 body.em-web .ev-env{position:absolute;right:0;top:0;z-index:2;width:36px;height:36px;border-radius:50%;background:#22262b;color:#F7F7F5;display:flex;align-items:center;justify-content:center;cursor:pointer}
 body.em-web .ev-env svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
 body.em-web .ev-mexeu.sel .ev-env{right:12px;top:12px;background:#E4E4E0;color:#121212}
+
+/* ---------- 08/12 (Diego): app mais simples ---------- */
+/* doca: Agora, Mesa e Alertas. Alertas mostra o nome sempre, porque avisar é a ideia do app */
+body.em-web .doca .tab.tab-acao{margin-left:4px;color:#EDEDED;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+body.em-web .doca .tab.tab-acao .doca-txt{max-width:90px;opacity:1;margin-left:7px}
+body.em-web .doca .tab.tab-acao .cab-n{position:static;margin-left:6px;min-width:18px;height:18px;line-height:18px;border-radius:9px;font-size:10.5px;padding:0 5px;width:auto}
+/* Vem aí e Consultas abertas pelo $pot: voltar no alto */
+body.em-web .sub-volta{display:inline-flex;align-items:center;gap:6px;margin:2px 0 10px;padding:8px 14px 8px 10px;border:0;border-radius:999px;background:#1F2226;color:#E8E8E6;font:500 14px "Plex Sans",SpotInter,system-ui,sans-serif;cursor:pointer}
+body.em-web .sub-volta svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* painel da marca: ícone próprio em cada opção, dado curto em letra comum */
+body.em-web .pn-cab small{font:400 13px "Plex Sans",SpotInter,system-ui,sans-serif;letter-spacing:0;text-transform:none}
+body.em-web .pn-sub{margin:0;font:400 14px/1.35 "Plex Sans",SpotInter,system-ui,sans-serif;color:#9BA0A5}
+body.em-web .pn-lista{border-top:0;margin-top:6px}
+body.em-web .pn-lin{gap:14px;padding:9px 2px;min-height:58px;border-bottom-color:#24282C}
+body.em-web .pn-lin:last-child{border-bottom:0}
+body.em-web .pn-ic{flex:none;width:40px;height:40px;border-radius:50%;background:#22262A;color:#ECECEA;display:grid;place-items:center}
+body.em-web .pn-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body.em-web .pn-t{font:500 16.5px "Plex Sans",SpotInter,system-ui,sans-serif;color:#F2F2F0}
+body.em-web .pn-d{font:400 14px "Plex Sans",SpotInter,system-ui,sans-serif;color:#9BA0A5;letter-spacing:0}
+/* folha de Alertas */
+body.em-web .al-cab{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+body.em-web .al-cab h3{margin:0 0 2px}
+body.em-web .al-cab .pn-ic{width:46px;height:46px;background:#1E2A38;color:#9CC3F0}
+body.em-web .al-preco{margin:18px 0 6px;font:500 13px "Plex Sans",SpotInter,system-ui,sans-serif;color:#9BA0A5}
+body.em-web .al-preco b{font-weight:500}
+body.em-web .al-q{margin:8px 0 0;font:500 16px/1.3 "Plex Sans",SpotInter,system-ui,sans-serif;color:#F2F2F0}
+body.em-web .av-lin b{font:500 15.5px/1.3 "Plex Sans",SpotInter,system-ui,sans-serif}
+body.em-web .av-lin small{font:400 13px/1.35 "Plex Sans",SpotInter,system-ui,sans-serif;color:#9BA0A5}
+/* tela do áudio: só o áudio, com o $pot e a taxa à vista */
+.ouvir{position:fixed;inset:0;z-index:2100;display:flex;align-items:flex-end;justify-content:center;-webkit-tap-highlight-color:transparent}
+.ou-fundo{position:absolute;inset:0;background:rgba(10,12,14,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .3s}
+.ouvir.on .ou-fundo{opacity:1}
+.ou-folha{position:relative;width:100%;max-width:440px;min-height:min(640px,86vh);background:#F5F4F0;color:#141414;border-radius:26px 26px 0 0;padding:16px 22px calc(env(safe-area-inset-bottom,0px) + 22px);display:flex;flex-direction:column;align-items:center;transform:translateY(102%);transition:transform .4s cubic-bezier(.2,.8,.2,1);box-shadow:0 -12px 40px rgba(0,0,0,.35)}
+.ouvir.on .ou-folha{transform:none}
+.ou-topo{align-self:stretch;display:flex;align-items:center;justify-content:space-between;gap:10px;font:400 14px "Plex Sans",SpotInter,system-ui,sans-serif;color:#6B6862}
+.ou-x{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:#E8E5DE;color:#141414;display:grid;place-items:center;cursor:pointer}
+.ou-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+.ou-spot{width:150px;margin:18px 0 0}
+.ou-spot svg{width:100%;height:auto;display:block;overflow:visible}
+.ouvir.tocando .ou-spot svg{animation:ou-fala 1.6s ease-in-out infinite}
+@keyframes ou-fala{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.ou-taxa{margin:10px 0 0;font:400 15px "Plex Sans",SpotInter,system-ui,sans-serif;color:#4A4843}
+.ou-taxa b{font-weight:600;color:#141414}
+.ou-taxa em{font-style:normal;font-weight:500;margin-left:4px}
+.ou-taxa .c-up{color:#C93A3A}.ou-taxa .c-dn{color:#1F8A4C}.ou-taxa .c-eq{color:#6B6862}
+.ou-tit{margin:18px 0 22px;font:400 25px/1.2 "Plex Serif",Georgia,serif;text-align:center;color:#141414}
+.ou-barra{-webkit-appearance:none;appearance:none;align-self:stretch;height:28px;background:none;margin:0;cursor:pointer}
+.ou-barra::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:#DAD6CD}
+.ou-barra::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#141414;margin-top:-7px}
+.ou-barra::-moz-range-track{height:4px;border-radius:2px;background:#DAD6CD}
+.ou-barra::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:#141414}
+.ou-tempos{align-self:stretch;display:flex;justify-content:space-between;font:400 13px "Plex Sans",SpotInter,system-ui,sans-serif;color:#6B6862;font-variant-numeric:tabular-nums}
+.ou-bts{display:flex;align-items:center;gap:30px;margin:18px 0 6px}
+.ou-play{width:78px;height:78px;border-radius:50%;border:0;background:#141414;color:#F5F4F0;display:grid;place-items:center;cursor:pointer}
+.ou-play svg{width:30px;height:30px}
+.ou-play .i-pause{display:none}.ouvir.tocando .ou-play .i-pause{display:block}.ouvir.tocando .ou-play .i-play{display:none}
+.ou-pulo{position:relative;width:52px;height:52px;border-radius:50%;border:0;background:#E8E5DE;color:#141414;display:grid;place-items:center;cursor:pointer}
+.ou-pulo svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ou-pulo small{position:absolute;inset:0;display:grid;place-items:center;font:600 10px "Plex Sans",SpotInter,system-ui,sans-serif;padding-top:2px}
+.ou-vel{margin-top:10px;border:0;border-radius:999px;background:#E8E5DE;color:#141414;font:500 14px "Plex Sans",SpotInter,system-ui,sans-serif;padding:8px 16px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.ouvir.tocando .ou-spot svg{animation:none}.ou-folha,.ou-fundo{transition:none}}
+body.em-web .doca .doca-txt,body.em-web .doca .tab .doca-txt{font:500 13px "Plex Sans",SpotInter,system-ui,sans-serif!important;letter-spacing:0}
+body.em-web .mesa-lista .ev-env{width:32px;height:32px;background:none;color:#8E9399}
+body.em-web .mesa-lista .ev-env:active{background:#22262b;color:#F7F7F5}
+.ou-folha{min-height:0}

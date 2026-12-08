@@ -1,0 +1,25 @@
+# 08/12 (Diego: vídeo demorava a abrir no app). Junta as partes que o gerencial envia num arquivo só,
+# com o índice no começo, para o celular começar a tocar enquanto baixa. Ver ferramentas/juntar_videos.py.
+name: Juntar vídeos
+on:
+  push:
+    branches: [main]
+    paths: [videos.json]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: juntar-videos, cancel-in-progress: false }
+jobs:
+  juntar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y -qq ffmpeg >/dev/null || true
+      - run: python3 ferramentas/juntar_videos.py
+      - run: |
+          git add -A videos videos.json
+          git diff --cached --quiet && { echo "nada mudou"; exit 0; }
+          git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Vídeos: partes juntadas num arquivo só"
+          B="${GITHUB_REF_NAME}"
+          for i in 1 2 3 4; do git pull --rebase -q origin "$B" && git push origin "HEAD:$B" && exit 0; sleep $((i*10)); done; exit 1

@@ -36,19 +36,23 @@ const conta = (cond, nome, extra) => { if (cond) { ok++; } else { falhas++; cons
   const folhaAberta = async () => p.evaluate(() => { const f = document.getElementById('folha'); return !!(f && !f.hidden && f.classList.contains('aberta')); });
   const fecharFolhaFora = async () => { await p.mouse.click(195, 30); };
 
-  // 1) as 5 abas
-  for (let i = 0; i < 5; i++) {
-    await p.click('.doca .tabbar button >> nth=' + i); await p.waitForTimeout(600);
+  // 1) as abas da doca (08/12: Agora e Mesa; Alertas é botão) e as telas que abrem pelo $pot (Vem aí, Consulta)
+  const nAbas = await p.$$eval('.doca .tabbar [role=tab]', l => l.length);
+  conta(nAbas === 2, 'doca com 2 abas', nAbas);
+  for (let i = 0; i < nAbas; i++) {
+    await p.click('.doca .tabbar [role=tab] >> nth=' + i); await p.waitForTimeout(600);
     const vis = await p.evaluate(() => [...document.querySelectorAll('.pane')].filter(x => !x.hidden).map(x => x.id));
     conta(vis.length === 1, 'aba ' + i + ' mostra um painel', vis.join(','));
   }
-  await p.click('.doca .tabbar button >> nth=0'); await p.waitForTimeout(500);
+  conta(!(await p.$('#t-mexeu')) && !(await p.$('#t-vem')) && !(await p.$('#t-consulta')), 'Mexeu, Vem aí e Consulta fora da doca');
+  await clica('#t-alertas', 'Alertas na doca'); conta(await folhaAberta(), 'Alertas abre a folha'); await fecharFolhaFora(); await limpo('alertas da doca');
+  await p.click('#t-agora'); await p.waitForTimeout(500);
   // Dia/Semana/Mês/Ano
   for (const m of ['semana', 'mes', 'ano', 'dia']) { const e = await p.$('[data-fita="' + m + '"]'); if (e) { await e.click(); await p.waitForTimeout(400); } }
   conta(erros.length === 0, 'sem erro de página nas abas', erros.join(' | '));
 
   // 2) painel da marca: cada item abre e fecha
-  const itens = ['lado', 'avisos', 'vencs', 'conta', 'mim', 'mexeu', 'falar'];
+  const itens = ['lado', 'avisos', 'vencs', 'vem', 'consulta', 'conta', 'mim', 'mexeu', 'falar'];
   for (const it of itens) {
     await clica('[data-painel]', 'painel');
     conta(await folhaAberta(), 'painel abre');
@@ -60,6 +64,14 @@ const conta = (cond, nome, extra) => { if (cond) { ok++; } else { falhas++; cons
       conta(!!x, 'lado: X visível');
       if (x) { await x.click(); await p.waitForTimeout(1200); }
       await limpo('painel/lado (X)');
+      continue;
+    }
+    if (it === 'vem' || it === 'consulta') {
+      await p.waitForTimeout(500);
+      conta(await p.evaluate(a => !document.getElementById('p-' + a).hidden, it), it + ': abriu a tela');
+      await clica('#p-' + it + ' [data-sub-volta]', it + ' voltar');
+      conta(await p.evaluate(() => !document.getElementById('p-agora').hidden), it + ': Voltar volta para a Agora');
+      await limpo('painel/' + it + ' (voltar)');
       continue;
     }
     if (it === 'mim' || it === 'mexeu') {
@@ -75,7 +87,7 @@ const conta = (cond, nome, extra) => { if (cond) { ok++; } else { falhas++; cons
   await clica('[data-tour]', 'tour'); await p.waitForTimeout(800);
   for (let k = 0; k < 20; k++) { const prox = await p.$('[data-tour-seg]'); if (!prox) break; await prox.click().catch(() => {}); await p.waitForTimeout(450); }
   const fimT = await p.$('[data-tour-sair]'); if (fimT) await fimT.click().catch(() => {});
-  await p.click('.doca .tabbar button >> nth=0').catch(() => {}); await limpo('tour');
+  await p.click('#t-agora').catch(() => {}); await limpo('tour');
 
   // 4) menu do $pot (roda): abre, cada opção que abre resposta tem Voltar e X
   const abrirRoda = async () => { await p.evaluate(() => { const b = document.querySelector('#spot-slot .sw-botao, .spot-widget .sw-botao, .sw-botao'); b && b.click(); }); await p.waitForTimeout(1300); return !!(await p.$('.sroda')); };
@@ -83,17 +95,17 @@ const conta = (cond, nome, extra) => { if (cond) { ok++; } else { falhas++; cons
   await clica('.sroda .sr-fechar', 'menu X'); await limpo('menu do $pot (X)');
   conta(await abrirRoda(), 'menu do $pot abre de novo');
   await p.evaluate(() => { const f = document.querySelector('.sroda .sr-fundo'); f && f.click(); }); await limpo('menu do $pot (toque fora)');
-  const nOp = await (async () => { await abrirRoda(); const n = await p.$$eval('.sroda .sr-opc', l => l.length); await p.click('.sroda .sr-fechar').catch(() => {}); await p.waitForTimeout(800); return n; })();
+  const nOp = await (async () => { await abrirRoda(); const n = await p.$$eval('.sroda .sr-op', l => l.length); await p.click('.sroda .sr-fechar').catch(() => {}); await p.waitForTimeout(800); return n; })();
   for (let i = 0; i < nOp; i++) {
     await abrirRoda();
-    const ops = await p.$$('.sroda .sr-opc'); if (!ops[i]) continue;
+    const ops = await p.$$('.sroda .sr-op'); if (!ops[i]) continue;
     await ops[i].evaluate(e => e.click()); await p.waitForTimeout(1500);
     const roda = await p.$('.sroda.on'), volta = roda && await p.$('.sroda [data-voltar]');
     const tela = await p.evaluate(() => { const r = document.querySelector('.sroda'); return r ? r.className + ' | ' + (r.querySelector('.sr-corpo') ? r.querySelector('.sr-corpo').textContent.slice(0, 40) : '') : 'fechou'; });
-    if (roda && volta && await volta.isVisible()) { await volta.evaluate(e => e.click()); await p.waitForTimeout(800); conta(!!(await p.$('.sroda .sr-opc')), 'menu opção ' + i + ': Voltar volta às opções', tela); await p.evaluate(() => { const x = document.querySelector('.sroda .sr-fechar'); x && x.click(); }); }
+    if (roda && volta && await volta.isVisible()) { await volta.evaluate(e => e.click()); await p.waitForTimeout(800); conta(!!(await p.$('.sroda .sr-op')), 'menu opção ' + i + ': Voltar volta às opções', tela); await p.evaluate(() => { const x = document.querySelector('.sroda .sr-fechar'); x && x.click(); }); }
     else if (roda) { const x = await p.$('.sroda .sr-fechar'); if (x) await x.evaluate(e => e.click()); }
     await p.waitForTimeout(1200); if (await folhaAberta()) await fecharFolhaFora();
-    await p.waitForTimeout(500); await p.click('.doca .tabbar button >> nth=0').catch(() => {});
+    await p.waitForTimeout(500); await p.click('#t-agora').catch(() => {});
     await limpo('menu opção ' + i);
   }
 

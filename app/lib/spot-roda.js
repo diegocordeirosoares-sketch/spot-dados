@@ -349,45 +349,110 @@
   }
 
   // ---------- menu do $pot ----------
-  // op: { origem: DOMRect do $pot no app, taxa, sentido, opcoes: [{t, s, novo, abrir: fn -> {titulo, sub, html, ligar(elCorpo, fechar)} | acao: fn}], aoFechar, aoEvento }
+  // 08/12 (Diego): o menu em roda mostrava uma opção por vez, o balão ficava longe do $pot e tudo muito preto;
+  // quem abria não sabia o que fazer. Agora: o app só escurece um pouco, sobe uma folha clara com TODAS as opções
+  // à vista (ícone próprio, nome grande e uma linha curta em letra comum), e o $pot senta na borda da folha com
+  // o balão branco colado nele. Toque numa opção: o $pot pula para dentro do ícone e a resposta abre na mesma folha.
+  // op: { origem: DOMRect do $pot no app, taxa, sentido, fala, opcoes: [{id, t, s, ic, novo, abrir: fn -> {titulo, sub, html, ligar(elCorpo, fechar)} | acao: fn}], destino, aoFechar, aoEvento }
+  var CSS_MENU = [
+    '.sr-menu .sr-fundo{position:absolute;inset:0;background:rgba(10,12,14,.5);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);opacity:0;transition:opacity .3s}',
+    '.sr-menu.on .sr-fundo{opacity:1}',
+    '.sr-folha{position:absolute;left:0;right:0;bottom:0;max-width:440px;margin:0 auto;background:#F5F4F0;color:#141414;border-radius:26px 26px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.35);transform:translateY(102%);transition:transform .42s ' + EASE + ',top .35s ' + EASE + ';display:flex;flex-direction:column;padding:0 18px calc(env(safe-area-inset-bottom,0px) + 14px)}',
+    '.sr-menu.on .sr-folha{transform:none}',
+    '.sr-pega{width:38px;height:4px;border-radius:2px;background:#D6D3CB;margin:9px auto 0;flex:none}',
+    '.sr-lista,.sr-resp{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}',
+    '.sr-lista{padding-top:30px}',
+    '.sr-op{display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:14px;width:100%;min-height:57px;padding:7px 2px;border:0;border-bottom:1px solid #E4E1DA;background:none;color:inherit;text-align:left;cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent}',
+    '.sr-op:last-child{border-bottom:0}',
+    '.sr-op:active{background:#ECEAE4}',
+    '.sr-op .sr-ic{width:42px;height:42px;border-radius:50%;background:#E8E5DE;display:grid;place-items:center;color:#1A1A1A;transition:transform .2s}',
+    '.sr-op .sr-ic svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}',
+    '.sr-op.novo .sr-ic{background:#DCE7F4;color:#1F4E86}',
+    '.sr-op b{display:flex;align-items:center;gap:8px;font:500 17px/1.2 "Plex Sans",system-ui,sans-serif;color:#141414}',
+    '.sr-op.novo b:after{content:"";width:7px;height:7px;border-radius:50%;background:#2F6BFF;flex:none}',
+    '.sr-op small{display:block;margin-top:3px;font:400 13.5px/1.25 "Plex Sans",system-ui,sans-serif;color:#6B6862;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.sr-op .sr-seta{width:14px;height:14px;fill:none;stroke:#A19D94;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}',
+    '.sr-menu .sr-balao{position:absolute;z-index:2011;background:#fff;color:#141414;border:0;border-radius:16px;padding:11px 15px;font:400 18px/1.3 "Plex Serif",Georgia,serif;box-shadow:0 8px 24px rgba(0,0,0,.28);max-width:230px}',
+    '.sr-menu .sr-balao:after{left:-6px;top:50%;bottom:auto;margin-top:-6px;background:#fff;border:0;transform:rotate(45deg)}',
+    '.sr-menu .sr-balao small{display:block;font:400 13px/1.3 "Plex Sans",system-ui,sans-serif;color:#6B6862;margin-top:3px}',
+    '.sr-resp{display:none;padding-top:8px}',
+    '.sr-menu.lendo .sr-lista{display:none}.sr-menu.lendo .sr-resp{display:block}',
+    '.sr-menu.lendo .sr-balao{opacity:0}',
+    '.sr-resp h2{font:400 25px/1.15 "Plex Serif",Georgia,serif;color:#141414;padding-left:104px;padding-right:46px;min-height:62px;display:flex;flex-direction:column;justify-content:center;margin:0 0 6px}',
+    '.sr-resp h2 small{font:400 13.5px "Plex Sans",system-ui,sans-serif;color:#6B6862;margin-top:5px}',
+    '.sr-menu .sr-txt{font-size:16px;line-height:1.5;color:#2B2A27;margin:0}',
+    '.sr-menu .sr-txt b{color:#141414;font-weight:600}',
+    '.sr-menu .sr-acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}',
+    '.sr-menu .sr-acoes a,.sr-menu .sr-acoes button{font:500 15px "Plex Sans",system-ui,sans-serif;color:#fff;background:#141414;border:0;border-radius:999px;padding:12px 18px;text-decoration:none;cursor:pointer}',
+    '.sr-menu .sr-acoes .leve{background:none;color:#141414;box-shadow:inset 0 0 0 1px #CFCBC2}',
+    '.sr-menu .sr-venc{border-color:#E4E1DA}.sr-menu .sr-venc:first-child{border-top-color:#E4E1DA}',
+    '.sr-menu .sr-venc b{color:#141414}.sr-menu .sr-venc span{font-family:"Plex Sans",system-ui,sans-serif;font-size:13px;color:#6B6862}',
+    '.sr-menu .sr-venc .r{font-family:"Plex Sans",system-ui,sans-serif;color:#141414}.sr-menu .sr-venc .r2{color:#2B2A27}',
+    '.sr-menu .sr-cen{font-family:"Plex Sans",system-ui,sans-serif;color:#6B6862}.sr-menu .sr-cen span b{color:#2B2A27}.sr-menu .sr-cen .hj b{color:#141414}',
+    '.sr-menu .sr-volta{position:absolute;z-index:3;width:38px;height:38px;border:0;background:#E8E5DE;color:#141414;opacity:0;pointer-events:none;transition:opacity .3s}',
+    '.sr-menu.lendo .sr-volta{opacity:1;pointer-events:auto}',
+    '.sr-menu .sr-fechar{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);right:20px;z-index:3;opacity:0;transition:opacity .3s;border-color:rgba(255,255,255,.18);background:rgba(28,28,28,.7);color:#EDEDED}',
+    '.sr-menu.on .sr-fechar{opacity:1}'
+  ].join('\n');
+  var IC_SETA = '<svg class="sr-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+  var menuCss = false;
   function menu(op) {
     css();
+    if (!menuCss) { menuCss = true; var st = document.createElement('style'); st.textContent = CSS_MENU; document.head.appendChild(st); }
     var o = el('div', NS + ' sr-menu'); o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Menu do $pot');
-    o.innerHTML = '<div class="sr-fundo"></div><div class="sr-in"><button class="sr-fechar sr-x" type="button" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="sr-volta" type="button" data-voltar aria-label="Voltar para as opções"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>' +
-      '<section class="sr-tela" data-t="r"><div class="sr-balao" style="left:24px;top:calc(env(safe-area-inset-top,0px) + 120px);width:260px">' + esc(op.fala || 'O que você quer ver?') + '</div>' +
-        '<div style="flex:0 0 ' + Math.round(Math.min(170, Math.max(90, innerHeight * .2))) + 'px"></div><div data-roda></div><p class="sr-leg"></p><p class="sr-toque">toque para abrir</p></section>' +
-      '<section class="sr-tela sr-aberto" data-t="a"><h2></h2><div class="sr-corpo"></div></section></div>';
+    var lista = op.opcoes.map(function (x, i) {
+      return '<button type="button" class="sr-op' + (x.novo ? ' novo' : '') + '" data-i="' + i + '"><span class="sr-ic" aria-hidden="true">' + (x.ic ? '<svg viewBox="0 0 24 24">' + x.ic + '</svg>' : '') + '</span><span><b>' + esc(x.t) + '</b>' + (x.s ? '<small>' + esc(x.s) + '</small>' : '') + '</span>' + IC_SETA + '</button>';
+    }).join('');
+    o.innerHTML = '<div class="sr-fundo"></div><button class="sr-fechar sr-x" type="button" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+      '<div class="sr-balao" role="status">' + esc(op.fala || 'O que você quer ver?') + '<small>Toque numa opção.</small></div>' +
+      '<div class="sr-folha"><div class="sr-pega" aria-hidden="true"></div><button class="sr-volta sr-x" type="button" data-voltar aria-label="Voltar para as opções"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>' +
+      '<div class="sr-lista" role="list">' + lista + '</div><section class="sr-resp"><h2></h2><div class="sr-corpo"></div></section></div>';
     document.body.appendChild(o);
     document.documentElement.classList.add('sr-aberto-menu');
-    var TR = o.querySelector('[data-t="r"]'), TA = o.querySelector('[data-t="a"]'), balao = TR.querySelector('.sr-balao'), leg = TR.querySelector('.sr-leg');
-    TR.style.setProperty('--sr-esq', '132px');
+    var folha = o.querySelector('.sr-folha'), balao = o.querySelector('.sr-balao'), resp = o.querySelector('.sr-resp'), volta = o.querySelector('.sr-volta');
+    // a folha tem a altura das opções (cabe tudo sem rolar no iPhone); se não couber, rola por dentro
+    var SPOT = 92, alto = 30 + op.opcoes.length * 57 + 30, topoMin = 150;
+    var topo = Math.max(topoMin, innerHeight - alto);
+    folha.style.top = topo + 'px';
+    var X0 = esquerda();
+    function lugar() { return { x: X0 + 18 + SPOT / 2, y: topo - SPOT * .62 }; }
+    balao.style.left = (X0 + 18 + SPOT + 16) + 'px';
+    volta.style.cssText = 'left:auto;right:18px;top:18px';
     var ator = Ator({ taxa: op.taxa, sentido: op.sentido, taxaPrimeiro: true }); document.body.appendChild(ator.el);
-    var X0 = esquerda(), org = op.origem;
+    ator.el.style.zIndex = '2012';
+    var org = op.origem;
     ator.pos(org.left + org.width / 2, org.top, org.width, 0);
-    var roda = Roda(op.opcoes, function (i, antes) { leg.textContent = op.opcoes[i].s || ''; ator.olhar(.9, (i - 3) / 7); if (antes >= 0) ator.pular(); }, abrir);
-    TR.querySelector('[data-roda]').replaceWith(roda.el);
-    function lugarNaRoda(ms) { var r = roda.el.getBoundingClientRect(); ator.pos(X0 + 70, r.top + 130 + 26 - 42, 96, ms, MOLA); }
     requestAnimationFrame(function () {
-      o.classList.add('on'); ator.pular();
-      setTimeout(function () { TR.classList.add('on'); roda.ir(0, false); leg.textContent = op.opcoes[0].s || ''; lugarNaRoda(600); setTimeout(function () { balao.classList.add('on'); }, 450); }, 150);
+      o.classList.add('on');
+      setTimeout(function () {
+        var l = lugar(); ator.pos(l.x, l.y, SPOT, 600, MOLA); ator.olhar(.6, .5);
+        balao.style.top = (l.y + SPOT * .32 - balao.offsetHeight / 2) + 'px';
+        setTimeout(function () { balao.classList.add('on'); ator.pular(); }, 520);
+      }, 120);
     });
+    var ocupado = false;
+    o.querySelectorAll('.sr-op').forEach(function (b) { b.addEventListener('click', function () { abrir(+b.dataset.i); }); });
     function abrir(i) {
-      if (!TR.classList.contains('on')) return;
-      var item = op.opcoes[i], alvo = roda.opc(i);
+      if (ocupado) return; ocupado = true; setTimeout(function () { ocupado = false; }, 900);
+      var item = op.opcoes[i], alvo = o.querySelector('.sr-op[data-i="' + i + '"] .sr-ic');
       if (op.aoEvento) op.aoEvento('menu/' + (item.id || i));
       balao.classList.remove('on');
-      ator.entrar(alvo, function (r) {
+      ator.entrar(alvo, function () {
         if (item.acao) { fechar(true); item.acao(); return; }
         var c = item.abrir();
-        TA.querySelector('h2').innerHTML = esc(c.titulo) + (c.sub ? '<small>' + esc(c.sub) + '</small>' : '');
-        TA.querySelector('.sr-corpo').innerHTML = c.html;
-        trocar(TR, TA); o.classList.add('lendo');
-        if (c.ligar) c.ligar(TA.querySelector('.sr-corpo'), function () { fechar(true); });
-        var h = TA.querySelector('h2').getBoundingClientRect();
-        ator.surgir({ left: r.left + 150, top: r.top, width: 0, height: 0 }, X0 + 70, h.top + h.height / 2 - 42, 92);
+        resp.querySelector('h2').innerHTML = esc(c.titulo) + (c.sub ? '<small>' + esc(c.sub) + '</small>' : '');
+        resp.querySelector('.sr-corpo').innerHTML = c.html;
+        o.classList.add('lendo'); resp.scrollTop = 0;
+        if (c.ligar) c.ligar(resp.querySelector('.sr-corpo'), function () { fechar(true); });
+        var r = alvo.getBoundingClientRect(), h = resp.querySelector('h2').getBoundingClientRect();
+        ator.surgir({ left: r.left, top: r.top, width: r.width, height: r.height }, X0 + 18 + SPOT / 2, h.top + h.height / 2 - SPOT * .45, SPOT);
       });
     }
-    o.querySelector('[data-voltar]').addEventListener('click', function () { o.classList.remove('lendo'); trocar(TA, TR); lugarNaRoda(600); setTimeout(function () { balao.classList.add('on'); }, 400); });
+    volta.addEventListener('click', function () {
+      o.classList.remove('lendo');
+      var l = lugar(); ator.el.style.opacity = '1'; ator.pos(l.x, l.y, SPOT, 500, MOLA);
+      setTimeout(function () { balao.classList.add('on'); }, 350);
+    });
     o.querySelector('.sr-fechar').addEventListener('click', function () { fechar(false); });
     o.querySelector('.sr-fundo').addEventListener('click', function () { fechar(false); });
     var fechado = false;
@@ -395,7 +460,7 @@
       if (fechado) return; fechado = true;
       document.documentElement.classList.remove('sr-aberto-menu');
       var dest = op.destino ? op.destino() : org;
-      [TR, TA, balao].forEach(function (e) { e.classList.remove('on'); });
+      balao.classList.remove('on');
       o.classList.remove('on');
       if (!rapido && dest && dest.width) { ator.el.style.opacity = '1'; ator.pos(dest.left + dest.width / 2, dest.top, dest.width, 550, MOLA); }
       else ator.el.style.opacity = '0';
