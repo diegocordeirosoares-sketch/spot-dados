@@ -18,7 +18,7 @@ const conta = (cond, nome, extra) => { if (cond) { ok++; } else { falhas++; cons
     try { if (sessionStorage.getItem('nav-ok')) return; sessionStorage.setItem('nav-ok', '1'); } catch (e) { return; }
     localStorage.setItem('spot-inicio-visto', '1'); localStorage.setItem('spot-apelido-perguntou', '1'); localStorage.setItem('spot-perfil-perguntou', '1'); localStorage.setItem('spot-instalar-fechado', '9999999999999');
     localStorage.setItem('spot-usou', '{"tour":1}'); localStorage.setItem('spot-perfil', JSON.stringify({ lado: 'paga', objetivo: 'paga', valor: 50000 }));
-    localStorage.setItem('spot-alertas', JSON.stringify([{ valor: 5.75, dir: 'acima' }]));
+    localStorage.setItem('spot-alertas', JSON.stringify([{ valor: 6.90, dir: 'acima', criadoEm: Date.now() }]));
   });
   await p.goto(BASE); await p.waitForTimeout(3500);
 
