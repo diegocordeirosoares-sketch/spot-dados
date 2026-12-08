@@ -32,7 +32,17 @@
       "criadoEm": "2026-12-08T08:35:55-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-08T08:35:55-03:00"
+    },
+    {
+      "id": "20261208-085102-expectativa-dado-6993",
+      "tipo": "expectativa-dado",
+      "titulo": "Vendas no varejo · outubro (expectativa)",
+      "texto": "*EXPECTATIVA - VENDAS NO VAREJO DE OUTUBRO (IBGE)*\n\n*Sai às 9h*\n• *Anterior (setembro):* +0,2% no mês\n• *Projeção:* perto da estabilidade no mês\n\n*Como ler*\n• *Acima do esperado* → consumo firme, juros altos por mais tempo.\n• *Abaixo do esperado* → economia perdendo fôlego.\n\n*Peso para o dólar:* baixo. O mercado olha mais para o pacote fiscal e para o leilão de linha do BC, às 10h30.",
+      "resumo": "Às 9h saem as vendas no varejo de outubro; em setembro a alta foi de 0,2%",
+      "criadoEm": "2026-12-08T08:51:02-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-08T08:51:02-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-08T08:35:55-03:00"
+  "atualizadoEm": "2026-12-08T08:51:02-03:00"
 }
