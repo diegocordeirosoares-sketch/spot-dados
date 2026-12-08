@@ -120,7 +120,12 @@
       "tipo": "bc",
       "titulo": "Leilão de linha do Banco Central",
       "descricao": "O BC vende até US$ 2 bilhões com compromisso de recompra. Propostas das 10h30 às 10h35. Aumenta a oferta de dólares no mercado por um período.",
-      "fonte": "Banco Central"
+      "fonte": "Banco Central",
+      "resultado": {
+        "frase": "BC vende US$ 2,0 bilhões, toda a oferta, com recompra em 2027",
+        "em": "2026-12-08T10:44:00-03:00",
+        "fonte": "Banco Central"
+      }
     },
     {
       "id": "a3",
@@ -298,5 +303,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-08T10:39:32-03:00"
+  "atualizadoEm": "2026-12-08T10:50:12-03:00"
 }
