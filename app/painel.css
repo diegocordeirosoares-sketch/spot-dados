@@ -1757,3 +1757,17 @@ body.em-web .folha-suspensa .pn-d{color:#7A766E;font-size:13.5px}
 .pf-it:active{background:#F1EEE8}
 .pf-ic{width:50px;height:50px}
 .pf-ic svg{width:22px;height:22px}
+/* 08/12 (Diego): lista da Mesa com ícones pretos */
+body.em-web .folha-suspensa .pn-ic{background:#17191B;color:#fff}
+/* deslizar entre itens da Mesa */
+.mi-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0 4px}
+.mi-nav span{flex:1;text-align:center;font:400 12.5px "Plex Sans",SpotInter,system-ui,sans-serif;color:var(--text-soft,#8a9097)}
+.mi-bt{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid #2b2f33;background:none;display:grid;place-items:center;cursor:pointer}
+.mi-bt:disabled{opacity:.25}
+.mi-bt svg{width:18px;height:18px;fill:none;stroke:#ECECEA;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.folha.mi-sai-esq{transition:transform .16s ease-in,opacity .16s;transform:translateX(-40px)!important;opacity:0}
+.folha.mi-sai-dir{transition:transform .16s ease-in,opacity .16s;transform:translateX(40px)!important;opacity:0}
+@keyframes miVemDir{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes miVemEsq{from{transform:translateX(-40px);opacity:0}to{transform:none;opacity:1}}
+.folha.mi-vem-dir{animation:miVemDir .26s cubic-bezier(.2,.9,.3,1)}
+.folha.mi-vem-esq{animation:miVemEsq .26s cubic-bezier(.2,.9,.3,1)}
