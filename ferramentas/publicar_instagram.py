@@ -8,18 +8,17 @@ buscar a mídia num endereço público) e a API oficial do Instagram publica.
 Destinos: feed (uma foto vira post; várias viram carrossel, até 10), reels (vídeo) e stories
 (cada foto ou vídeo vira um story). Um pedido pode ter mais de um destino.
 
-Segredos: IG_TOKEN (token de longa duração do Instagram); IG_USER_ID é opcional (sai do próprio token).
+Segredo: IG_TOKEN (token EAA de usuário do sistema do app "Gerencial Mesa de Câmbio", não expira).
 Uso: python3 ferramentas/publicar_instagram.py preparar   (junta as partes)
      python3 ferramentas/publicar_instagram.py publicar   (depois que o site publicou)
-     python3 ferramentas/publicar_instagram.py renovar    (estica o token por mais 60 dias)
 """
 import datetime, glob, json, os, sys, time, urllib.parse, urllib.request
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.environ.get('SITE', 'https://app.mesadecambio.com.br/')
-API = os.environ.get('IG_API', 'https://graph.instagram.com/v25.0/')
+API = os.environ.get('IG_API', 'https://graph.facebook.com/v27.0/')  # API do Instagram com login do Facebook (token EAA)
 TOKEN = os.environ.get('IG_TOKEN', '')
-IG = os.environ.get('IG_USER_ID', '')
+IG = os.environ.get('IG_USER_ID', '') or '17841401684959698'  # conta @diegocordeirosoares
 
 
 def agora():
@@ -148,12 +147,6 @@ def publicar_um(ped, feitos):
 
 
 def publicar():
-    global IG
-    if TOKEN and not IG:  # sem IG_USER_ID: descobre pela própria conta do token
-        try:
-            IG = str(chamar('me', {'fields': 'user_id'}, 'GET').get('user_id', ''))
-        except Exception as e:
-            print('Não achei a conta:', e)
     if not TOKEN or not IG:
         for pasta, _, _ in pedidos('enviando'):
             gravar_status(pasta, estado='erro', erro='A conta do Instagram ainda não foi ligada no GitHub (falta o segredo IG_TOKEN).')
@@ -173,18 +166,5 @@ def publicar():
             print('Erro em', pasta, e)
 
 
-def renovar():
-    """O token do Instagram vale 60 dias; renovar estica por mais 60. Imprime o novo token (para o segredo)."""
-    url = 'https://graph.instagram.com/refresh_access_token?' + urllib.parse.urlencode({'grant_type': 'ig_refresh_token', 'access_token': TOKEN})
-    with urllib.request.urlopen(url, timeout=60) as r:
-        j = json.load(r)
-    vence = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(seconds=int(j.get('expires_in', 0)))).date().isoformat()
-    os.makedirs(os.path.join(RAIZ, 'ig'), exist_ok=True)
-    json.dump({'renovadoEm': agora(), 'venceEm': vence}, open(os.path.join(RAIZ, 'ig', 'conta.json'), 'w'), indent=1)
-    print('::add-mask::' + j['access_token'])
-    open(os.environ.get('NOVO_TOKEN_ARQ', '/tmp/novo-token'), 'w').write(j['access_token'])
-    print('Token renovado, vence em', vence)
-
-
 if __name__ == '__main__':
-    {'preparar': preparar, 'publicar': publicar, 'renovar': renovar}[sys.argv[1] if len(sys.argv) > 1 else 'publicar']()
+    {'preparar': preparar, 'publicar': publicar}[sys.argv[1] if len(sys.argv) > 1 else 'publicar']()

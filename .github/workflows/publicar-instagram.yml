@@ -2,14 +2,12 @@
 # O gerencial grava ig/<id>/ (imagens ou vídeo) e por último ig/<id>/pedido.json.
 # O Instagram busca a mídia num endereço público, por isso ela passa pelo site (GitHub Pages)
 # e é apagada daqui assim que publica.
-# Segredos: IG_TOKEN e IG_USER_ID (conta do Instagram), GH_SEGREDOS (só para renovar o token).
+# Segredo: IG_TOKEN (token EAA de usuário do sistema, não expira; API em graph.facebook.com).
 name: Publicar no Instagram
 on:
   push:
     branches: [main]
     paths: ['ig/**/pedido.json']
-  schedule:
-    - cron: '17 9 * * 1'   # toda segunda: renova o token (vale 60 dias)
   workflow_dispatch:
 permissions:
   contents: write
@@ -17,7 +15,6 @@ permissions:
 concurrency: { group: publicar-instagram, cancel-in-progress: false }
 jobs:
   publicar:
-    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -35,30 +32,9 @@ jobs:
       - name: Publicar
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
-          IG_USER_ID: ${{ secrets.IG_USER_ID }}
         run: python3 ferramentas/publicar_instagram.py publicar
       - name: Gravar o resultado
         run: |
           git add -A ig && git commit -qm "Instagram: resultado da publicação" || exit 0
           for i in 1 2 3 4; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep $((i*5)); done
 
-  renovar-token:
-    if: github.event_name != 'push'
-    runs-on: ubuntu-latest
-    env:
-      TEM: ${{ secrets.IG_TOKEN != '' && secrets.GH_SEGREDOS != '' }}
-    steps:
-      - uses: actions/checkout@v4
-        with: { fetch-depth: 1 }
-      - name: Renovar o token do Instagram
-        if: ${{ env.TEM == 'true' }}
-        env:
-          IG_TOKEN: ${{ secrets.IG_TOKEN }}
-          GH_TOKEN: ${{ secrets.GH_SEGREDOS }}
-        run: |
-          python3 ferramentas/publicar_instagram.py renovar
-          gh secret set IG_TOKEN --repo ${{ github.repository }} < /tmp/novo-token
-          rm -f /tmp/novo-token
-          git config user.name "Publicação no Instagram"; git config user.email "actions@users.noreply.github.com"
-          git add ig/conta.json && git commit -qm "Instagram: token renovado" || exit 0
-          for i in 1 2 3 4; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep $((i*5)); done
