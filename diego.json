@@ -1,85 +1,18 @@
 {
   "versao": 1,
-  "data": "2026-12-07",
-  "atualizadoEm": "2026-12-07T18:36:06-03:00",
-  "audio": {
-    "id": "20261207-090308",
-    "url": "https://app.mesadecambio.com.br/audios/20261207-090240.m4a",
-    "titulo": "Áudio da manhã",
-    "resumo": null,
-    "duracaoSeg": 140,
-    "em": "2026-12-07T09:03:08-03:00"
-  },
+  "data": "2026-12-08",
+  "audio": null,
   "textos": [
     {
-      "id": "20261207-083617-expectativa-e4b2",
+      "id": "20261208-063036-expectativa-b241",
       "tipo": "expectativa",
-      "titulo": "Expectativa do dólar hoje - 07/12 (atualizada com pré-mercado)",
-      "texto": "*EXPECTATIVA DO DÓLAR HOJE - 07/12*\n\n*Termômetros do pré-mercado (8h30)*\n• *Brasil exterior (EWZ):* +0,2% ▲\n• *Emergentes (EEM):* -1,2% ▼\n• *Dólar global (DXY):* 104,59 (-0,3%) ▼\n• *Nasdaq futuro:* -0,5% ▼\n• *Petróleo Brent:* +0,7% ▲\n\n_Sexta: dólar R$ 5,708 | PTAX R$ 5,6934_\n\n*Da noite para cá*\n• *Brasília:* pacote fiscal sai às 15h. Segundo O Globo, limita a alta dos gastos a 2% por 4 anos.\n• *Exterior:* ações de tecnologia em queda; mercado espera a decisão de juros nos EUA na quarta.\n\n*Hoje:* Focus manteve dólar de 2026 em R$ 5,60 | 15h balança semanal\n\n*DESTAQUE DO DIA*\n*15h → pacote fiscal*\nMercado quer ver o tamanho do corte de gastos.",
-      "resumo": null,
-      "criadoEm": "2026-12-07T08:36:17-03:00",
+      "titulo": "Expectativa do dólar · 08/12",
+      "texto": "*EXPECTATIVA DO DÓLAR HOJE - 08/12*\n\n*Termômetros do pré-mercado (6h45)*\n• *Dólar global (DXY):* 104,82 (+0,2%) ▲\n• *Juros EUA 10 anos:* leve alta ▲\n• *Nasdaq futuro:* +0,9% ▲\n• *Petróleo Brent:* estável\n• *EWZ e EEM:* ainda sem negócios\n\n_Ontem: dólar R$ 5,691 | PTAX R$ 5,6706_\n\n*Da noite para cá*\n• *Brasília:* pacote fiscal mal recebido, com mais imposto que corte.\n• *Exterior:* Ásia e futuros de Nova York em alta.\n\n*Hoje:* 9h varejo | 10h30 balança dos EUA\n\n*DESTAQUE DO DIA*\n*10h30 → leilão de linha do BC*\nAté US$ 2 bilhões em dólares com recompra.",
+      "resumo": "Leilão de linha do BC de até US$ 2 bilhões às 10h30; dólar global sobe 0,2%",
+      "criadoEm": "2026-12-08T06:30:36-03:00",
       "origem": "rotina",
-      "publicadoEm": "2026-12-07T08:55:02-03:00"
-    },
-    {
-      "id": "20261207-083624-agenda-ed8e",
-      "tipo": "agenda",
-      "titulo": "Agenda do câmbio - 07/12 (atualizada: pacote às 15h)",
-      "texto": "*AGENDA DO CÂMBIO DA SEGUNDA-FEIRA - 07/12*\n\n• *08:00* - IGP-DI de novembro\n• *08:25* - Boletim Focus\n• *09:00* - Durigan (Fazenda) em evento da XP\n• *15:00* - Governo anuncia o pacote fiscal\n• *15:00* - Balança comercial semanal\n\n*Na semana:* quarta (09/12), decisão de juros nos EUA e no Brasil (Copom)",
-      "resumo": null,
-      "criadoEm": "2026-12-07T08:36:24-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-07T08:55:13-03:00"
-    },
-    {
-      "id": "20261207-083621-vies-2ca6",
-      "tipo": "vies",
-      "titulo": "Viés para a abertura - 07/12 (atualizado)",
-      "texto": "*Viés para a abertura - 07/12*\n\n*sem direção definida*. O dólar global cai, mas emergentes e tecnologia também recuam. O rumo do dia depende do *pacote fiscal, às 15h*.",
-      "resumo": null,
-      "criadoEm": "2026-12-07T08:36:21-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-07T08:55:21-03:00"
-    },
-    {
-      "id": "20261207-161712-alerta-f1ad",
-      "tipo": "alerta",
-      "titulo": "🔻 USD/BRL -0,5%",
-      "texto": "*DÓLAR REDUZ A QUEDA PARA 0,5% - 16h17*\n\nO dólar, que caía 1,0% pela manhã, devolveu metade do movimento e agora recua 0,5% no dia.",
-      "resumo": "Dólar reduz a queda para 0,5% e vai a R$ 5,68",
-      "criadoEm": "2026-12-07T16:17:12-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-07T16:17:12-03:00"
-    },
-    {
-      "id": "20261207-161716-alerta-motivo-1cd0",
-      "tipo": "alerta-motivo",
-      "titulo": "Por que o dólar reduziu a queda",
-      "texto": "*POR QUE O DÓLAR REDUZIU A QUEDA - 16h17*\n\n• O mercado antecipou o pacote fiscal pela manhã, com o dólar caindo 1,0%; com o anúncio feito, parte desse movimento foi devolvida\n• As medidas confirmadas: limite de 1,8% para o crescimento real dos gastos e corte de 30% nas emendas, ainda dependentes de aprovação no Congresso",
-      "resumo": "Mercado devolve parte do movimento após o anúncio do pacote fiscal",
-      "criadoEm": "2026-12-07T16:17:16-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-07T16:17:16-03:00"
-    },
-    {
-      "id": "20261207-161152-outro-00e4",
-      "tipo": "outro",
-      "titulo": "Pacote fiscal anunciado - 16h15",
-      "texto": "*PACOTE FISCAL ANUNCIADO - 16h15*\n\n• Governo propõe limitar o crescimento real dos gastos a 1,8% ao ano, com gatilhos automáticos enquanto a dívida subir\n• Corte de 30% nas emendas parlamentares e no custeio; PEC e projeto de lei seguem para o Congresso\n• Dólar reduziu a queda durante a coletiva: de -1,0% para -0,65%\n\n*Em uma frase:* o anúncio confirmou o que o mercado antecipou pela manhã, e o dólar devolveu parte do movimento.",
-      "resumo": "Limite de 1,8% para os gastos e corte de 30% nas emendas",
-      "criadoEm": "2026-12-07T16:11:52-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-07T17:18:30-03:00"
-    },
-    {
-      "id": "20261207-175120-fechamento-34ec",
-      "tipo": "fechamento",
-      "titulo": "Fechamento · 07/12",
-      "texto": "*FECHAMENTO DO CÂMBIO - 07/12*\n\n• *Dólar:* R$ 5,691 (-0,30%) ▼\n• *PTAX dólar:* R$ 5,6706\n• *PTAX euro:* R$ 6,1617\n• *Ibovespa:* perto de 168,9 mil (-0,8%) ▼\n\n*O filme do dia*\n• *Manhã:* dólar caiu até 1,3% com a expectativa pelo pacote fiscal.\n• *15h:* governo anunciou limite de 1,8% para o crescimento real dos gastos e corte de 30% nas emendas.\n• *Fim do dia:* dólar devolveu a maior parte da queda e fechou longe da mínima.\n\n*Em uma frase:* o mercado comprou a expectativa e vendeu o anúncio; ainda assim, o dólar interrompeu cinco altas seguidas.\n\n*Amanhã:* vendas no varejo (9h) e balança comercial dos EUA (10h30); Fed e Copom na quarta (09/12).\n\n_Mesa de Câmbio_\n_Informação para decisões financeiras._",
-      "resumo": "Dólar fechou a R$ 5,691 (-0,30%), primeira queda após cinco altas",
-      "criadoEm": "2026-12-07T17:51:20-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-07T18:36:06-03:00"
+      "publicadoEm": "2026-12-08T06:30:36-03:00"
     }
-  ]
+  ],
+  "atualizadoEm": "2026-12-08T06:30:36-03:00"
 }
