@@ -1952,3 +1952,8 @@ body.em-web .ilha-cartao .folha-cartao{background:none;border-radius:16px;max-he
 .fig .aviso-txt{fill:#F5C542}
 .fig .aviso-tag rect{stroke:rgba(245,197,66,.55)}
 body.em-web .ilha-form .folha-leve.al-tirar{color:#B0413E}
+/* v66 (08/12, Diego): vídeo do áudio no compartilhar */
+body.em-web .ilha-cartao .folha-vid{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;background:#F1EEE8;color:#17191B;text-decoration:none}
+body.em-web .ilha-cartao .folha-vid svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.vid-nota{margin:6px 0 0;text-align:center;font:400 12.5px "Plex Sans",SpotInter,system-ui,sans-serif;color:#7A766E}
+.vid-vaga[hidden]{display:none}

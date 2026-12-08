@@ -310,5 +310,72 @@
       return new Promise(function (ok) { c.toBlob(function (b) { ok(b); }, 'image/png'); });
     });
   }
-  raiz.SpotCartaoImagem = { desenhar: desenhar, recado: recado, audio: audio };
+
+  // 08/12 (Diego): vídeo do áudio para Reels, Stories e grupos (1080 x 1920). Devolve o quadro pronto para
+  // desenhar cada instante: a nota de US$ 100 anda na linha, a parte ouvida escurece e o tempo corre.
+  function audioQuadro(info) {
+    var I = '"Plex Sans", SpotInter, system-ui, sans-serif', W2 = 1080, H2 = 1920;
+    var fontes = document.fonts && document.fonts.load ? Promise.all(['400 64px ' + F.serif, '400 30px ' + I, '500 30px ' + I, '600 34px ' + I].map(function (f) { return document.fonts.load(f).catch(function () {}); })) : Promise.resolve();
+    var svgImg = new Promise(function (ok) {
+      if (!info.svg) return ok(null);
+      try {
+        var cl = info.svg.cloneNode(true); cl.removeAttribute('style');
+        var xml = new XMLSerializer().serializeToString(cl);
+        if (!/xmlns=/.test(xml)) xml = xml.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+        var u = URL.createObjectURL(new Blob([xml], { type: 'image/svg+xml' })), im = new Image();
+        im.onload = function () { ok(im); }; im.onerror = function () { ok(null); }; im.src = u;
+      } catch (e) { ok(null); }
+    });
+    return Promise.all([fontes, svgImg, imagem('imagens/atalho-nota.jpg'), imagem('imagens/nota-100-grande.jpg'), imagem('imagens/diego.jpg')]).then(function (r) {
+      var sp = r[1], capa = r[2], nota = r[3], eu = r[4];
+      var base = document.createElement('canvas'); base.width = W2; base.height = H2; var ctx = base.getContext('2d');
+      var g0 = ctx.createLinearGradient(0, 0, 0, H2); g0.addColorStop(0, '#1b1e22'); g0.addColorStop(1, '#0e1012'); ctx.fillStyle = g0; ctx.fillRect(0, 0, W2, H2);
+      var CX0 = 80, CY = 250, CW0 = W2 - 160, CH = 1220, P = 64;
+      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 70; ctx.shadowOffsetY = 26; ctx.fillStyle = '#F5F4F0'; redondo(ctx, CX0, CY, CW0, CH, 64); ctx.fill(); ctx.restore();
+      var ay = CY + 92, ax = CX0 + P - 4;
+      if (eu) { ctx.save(); ctx.beginPath(); ctx.arc(ax + 36, ay, 36, 0, Math.PI * 2); ctx.clip(); var e2 = Math.max(72 / eu.naturalWidth, 72 / eu.naturalHeight); ctx.drawImage(eu, ax + 36 - eu.naturalWidth * e2 / 2, ay - eu.naturalHeight * e2 / 2, eu.naturalWidth * e2, eu.naturalHeight * e2); ctx.restore(); }
+      var nx = ax + 92; ctx.fillStyle = '#141414'; ctx.font = '600 31px ' + I; ctx.fillText('diegocordeirosoares', nx, ay + 11);
+      var nw = ctx.measureText('diegocordeirosoares').width; ctx.save(); ctx.translate(nx + nw + 28, ay); ctx.scale(.9, .9); selo(ctx); ctx.restore();
+      if (info.dataTxt) { ctx.fillStyle = '#6B6862'; ctx.font = '400 28px ' + I; ctx.textAlign = 'right'; ctx.fillText(info.dataTxt, CX0 + CW0 - P, ay + 10); ctx.textAlign = 'left'; }
+      var vb = sp ? (info.svg.getAttribute('viewBox') || '0 12 346 296').split(/\s+/).map(Number) : null;
+      var sw = 440, sh = vb ? sw * vb[3] / vb[2] : 0, topoSp = CY + 190, altSp = sw * 308 / 346;
+      var ty = topoSp + altSp + 120;
+      ctx.fillStyle = '#141414'; ctx.textAlign = 'center';
+      var tf = 66; ctx.font = '400 ' + tf + 'px ' + F.serif; while (ctx.measureText(info.titulo || '').width > CW0 - P * 2 && tf > 40) { tf -= 2; ctx.font = '400 ' + tf + 'px ' + F.serif; }
+      ctx.fillText(info.titulo || '', W2 / 2, ty); ctx.textAlign = 'left';
+      var LX = CX0 + P + 50, LW = CW0 - P * 2 - 100, LY = ty + 80, LHh = 110;
+      var pts = ((info.onda || '').match(/[ML]\s*[\d.]+\s+[\d.]+/g) || []).map(function (t) { var n = t.slice(1).trim().split(/\s+/).map(Number); return [LX + n[0] / 300 * LW, LY + n[1] / 44 * LHh]; });
+      var linha = function (g, cor) { g.strokeStyle = cor; g.lineWidth = 6; g.lineJoin = 'round'; g.lineCap = 'round'; g.beginPath(); pts.forEach(function (p, k) { if (!k) g.moveTo(p[0], p[1]); else g.lineTo(p[0], p[1]); }); g.stroke(); };
+      if (pts.length) linha(ctx, '#D3CFC6');
+      var PX = W2 / 2, PY = LY + LHh + 190, PR = 92;
+      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 10; ctx.fillStyle = '#1d2a2a'; ctx.beginPath(); ctx.arc(PX, PY, PR, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      if (capa) { ctx.save(); ctx.beginPath(); ctx.arc(PX, PY, PR, 0, Math.PI * 2); ctx.clip(); var e = PR * 2 * 2.4 / capa.naturalWidth, iw = capa.naturalWidth * e, ih = capa.naturalHeight * e; ctx.drawImage(capa, PX - PR - (iw - PR * 2) * .42, PY - PR - (ih - PR * 2) * .30, iw, ih); ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(PX - PR, PY - PR, PR * 2, PR * 2); ctx.restore(); }
+      ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(PX, PY, PR - 2.5, 0, Math.PI * 2); ctx.stroke();
+      // tocando: duas barras de pausa
+      ctx.fillStyle = '#fff'; redondo(ctx, PX - 26, PY - 34, 18, 68, 5); ctx.fill(); redondo(ctx, PX + 8, PY - 34, 18, 68, 5); ctx.fill();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(247,247,245,.62)'; ctx.font = '400 32px ' + I; ctx.fillText('Ouça no app do $pot', W2 / 2, CY + CH + 92);
+      ctx.fillStyle = '#F7F7F5'; ctx.font = '600 44px ' + I; ctx.fillText('app.mesadecambio.com.br', W2 / 2, CY + CH + 150);
+      ctx.textAlign = 'left';
+      var c = document.createElement('canvas'); c.width = W2; c.height = H2; var g = c.getContext('2d');
+      var dur = info.durSeg || 0;
+      function mmss(t) { t = Math.max(0, Math.round(t)); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
+      function yEm(x) { for (var k = 1; k < pts.length; k++) if (pts[k][0] >= x) { var a = pts[k - 1], b = pts[k], u = (x - a[0]) / ((b[0] - a[0]) || 1); return a[1] + (b[1] - a[1]) * u; } return pts.length ? pts[pts.length - 1][1] : LY; }
+      return {
+        canvas: c,
+        desenhar: function (fr) {
+          fr = Math.max(0, Math.min(1, fr));
+          g.drawImage(base, 0, 0);
+          // o $pot balança de leve enquanto "fala"
+          var t = fr * dur, bob = Math.sin(t * 5.2) * 6;
+          if (sp) g.drawImage(sp, (W2 - sw) / 2, topoSp + (altSp - sh) + bob, sw, sh);
+          if (pts.length) { var xf = LX + fr * LW; g.save(); g.beginPath(); g.rect(0, 0, xf, H2); g.clip(); linha(g, '#141414'); g.restore();
+            if (nota) { var nw2 = 120, nh2 = nw2 * nota.naturalHeight / nota.naturalWidth, yf = yEm(xf); g.save(); g.shadowColor = 'rgba(0,0,0,.3)'; g.shadowBlur = 14; g.shadowOffsetY = 4; g.drawImage(nota, xf - nw2 / 2, yf - nh2 / 2, nw2, nh2); g.restore(); } }
+          g.fillStyle = '#6B6862'; g.font = '400 32px ' + I; g.fillText(mmss(t), CX0 + P, LY + LHh + 64);
+          if (dur) { g.textAlign = 'right'; g.fillText(mmss(dur), CX0 + CW0 - P, LY + LHh + 64); g.textAlign = 'left'; }
+        }
+      };
+    });
+  }
+  raiz.SpotCartaoImagem = { desenhar: desenhar, recado: recado, audio: audio, audioQuadro: audioQuadro };
 })(window);
