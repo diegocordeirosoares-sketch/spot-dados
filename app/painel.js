@@ -939,12 +939,24 @@
   }
   // 08/12 (Diego): "Dólar · Áudio da manhã"
   // cópia do $pot sempre com a taxa na antena (a tela alterna taxa e "$")
-  function spotComTaxa(svg, pre) {
-    if (!svg) return null; var cl = svg.cloneNode(true), tx = taxaDoSpot() || {};
+  function spotComTaxa(svg, pre, taxa) {
+    if (!svg) return null; var cl = svg.cloneNode(true), tx = taxaDoSpot() || {}; tx.taxa = taxa || (tx.cotacao != null ? F.num(tx.cotacao, 3) : tx.taxa);
     try { if (tx.taxa && window.SpotDesenho) { delete cl.dataset.vbOriginal; if (svg.dataset.vbOriginal) cl.dataset.vbOriginal = svg.dataset.vbOriginal; SpotDesenho.antena(cl, pre, tx.taxa, tx.sentido || 'eq', false); } } catch (e) {}
     return cl;
   }
   function tituloAudio(a) { var t = (a && a.titulo) || 'Áudio do Diego'; return /^d[óo]lar\b/i.test(t) ? t : 'Dólar · ' + t; }
+  // 08/12 (Diego): o robô do GitHub usa isto para montar o vídeo do áudio (ferramentas/video_audio.js)
+  function infoVideoAudio(a) {
+    var svg = new DOMParser().parseFromString(SpotDesenho.svg('vq-'), 'image/svg+xml').documentElement;
+    try { var d0 = spot && spot.decisao && spot.decisao(); SpotDesenho.aplicar(svg, 'vq-', { olhos: (d0 && d0.olhos) || 'neutral', etiqueta: null, legenda: '' }); } catch (e) {}
+    var quando = a.em ? diaLongo(F.dataISO(a.em)).toLowerCase() + ' · ' + horaDe(a.em) : '';
+    // taxa da hora do áudio (ponto da linha do dia mais perto), com 3 casas como na antena do app
+    var dd = estado.dados || {}, t0 = a.em ? new Date(a.em).getTime() : Date.now(), melhor = null;
+    (dd.serie || []).forEach(function (p) { if (p.valor == null) return; var dt = Math.abs(new Date(p.em).getTime() - t0); if (!melhor || dt < melhor.dt) melhor = { dt: dt, v: p.valor }; });
+    var v = melhor && melhor.dt < 3 * 3600e3 ? melhor.v : dd.cotacao && dd.cotacao.valor;
+    return { svg: spotComTaxa(svg, 'vq-', v != null ? F.num(v, 3) : ''), titulo: tituloAudio(a), dataTxt: quando, onda: ondaAudio(a.url).d, durSeg: a.dur || 0 };
+  }
+  if (EM_WEB) window.SpotInfoVideoAudio = infoVideoAudio;
   function ouvirAudio(a) {
     if (!a || !urlSegura(urlDoSite(a.url))) return;
     document.querySelectorAll('.player audio').forEach(function (o) { if (!o.paused) o.pause(); });
@@ -994,7 +1006,7 @@
     o.querySelector('.ou-env').addEventListener('click', function () {
       conta('toque/audio-compartilhar');
       var dd = dur();
-      enviarCartao({ data: F.dataISO(a.em || new Date().toISOString()), titulo: tituloAudio(a), quando: 'Áudio do Diego' + (quando ? ' · ' + quando : ''), dataTxt: quando, dur: dd ? mmss(dd) : '', onda: ondaAudio(a.url).d, svg: spotComTaxa(o.querySelector('.ou-spot svg'), 'ou-') }, 'audio');
+      enviarCartao({ data: F.dataISO(a.em || new Date().toISOString()), titulo: tituloAudio(a), quando: 'Áudio do Diego' + (quando ? ' · ' + quando : ''), dataTxt: quando, video: /\/audios\/[^\/?#]+\.[a-z0-9]+(\?|#|$)/i.test(a.url || '') ? new URL('../audios/' + a.url.split(/[?#]/)[0].split('/').pop().replace(/\.[a-z0-9]+$/i, '.mp4'), location.href).href : '', dur: dd ? mmss(dd) : '', onda: ondaAudio(a.url).d, svg: spotComTaxa(o.querySelector('.ou-spot svg'), 'ou-') }, 'audio');
     });
     o.querySelector('.ou-fundo').addEventListener('click', fechar);
     requestAnimationFrame(function () { o.classList.add('on'); });
@@ -1435,6 +1447,7 @@
   }
   // 07/12 (Diego): assinatura dos cards aprovados da Agenda e envio do cartão como imagem (seta do Instagram)
   var CARTOES = [];
+  var I_VIDEO = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3z"/></svg>';
   var I_ENVIAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 3 9.6 10.6M21.5 3l-7 18.3-3.3-8.1L3 9.9z"/></svg>';
   var SELO_V = '<svg class="mc-verif" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4F86C6" d="M12 1.6l2.5 1.8 3.1-.1 1 2.9 2.5 1.8-.9 3 .9 3-2.5 1.8-1 2.9-3.1-.1L12 22.4l-2.5-1.8-3.1.1-1-2.9-2.5-1.8.9-3-.9-3 2.5-1.8 1-2.9 3.1.1z"/><path d="M7.6 12.2l3 3 5.8-6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var ASSINATURA = '<span class="mc-ass"><span class="mc-ass-f"><img src="imagens/diego.jpg" alt="" width="34" height="34"><i></i></span><b>diegocordeirosoares</b>' + SELO_V + '<small>GOLDEN XP</small></span>';
@@ -1501,9 +1514,22 @@
       var nome = 'mesa-de-cambio-' + info.data + '.png', url = URL.createObjectURL(blob);
       cartaoPronto = { file: new File([blob], nome, { type: 'image/png' }), url: url, texto: comoRecado === 'audio' ? 'Ouça o áudio do Diego no app do $pot: https://app.mesadecambio.com.br/' : '' };
       var pode = navigator.canShare && navigator.canShare({ files: [cartaoPronto.file] });
-      if (claro) return abrirFolha(nav + '<div class="ilha ilha-form ilha-cartao"><img class="folha-cartao" src="' + url + '" alt="Imagem do áudio do Diego">' +
-        (pode ? '<button class="folha-ok folha-env" type="button" data-cartao-ir>' + I_ENVIAR + 'Enviar</button>' : '') +
-        '<a class="folha-leve" href="' + url + '" download="' + nome + '">Salvar a imagem</a></div>', true, 'clara');
+      if (claro) {
+        var fc = abrirFolha(nav + '<div class="ilha ilha-form ilha-cartao"><img class="folha-cartao" src="' + url + '" alt="Imagem do áudio do Diego">' +
+          (pode ? '<button class="folha-ok folha-env" type="button" data-cartao-ir>' + I_ENVIAR + 'Enviar a imagem</button>' : '') +
+          '<div class="vid-vaga" hidden></div>' +
+          '<a class="folha-leve" href="' + url + '" download="' + nome + '">Salvar a imagem</a></div>', true, 'clara');
+        // 08/12 (Diego): o robô faz o vídeo do áudio (Reels, Stories, grupos); se já existe, aparece aqui
+        if (info.video) fetch(info.video, { cache: 'no-store' }).then(function (r) { return r.ok && /video|octet/.test(r.headers.get('content-type') || '') ? r.blob() : null; }).then(function (bl) {
+          var vg = fc.querySelector('.vid-vaga'); if (!bl || !vg || !document.contains(vg)) return;
+          var nv = nome.replace(/\.png$/, '.mp4'), fv = new File([bl], nv, { type: 'video/mp4' }), uv = URL.createObjectURL(bl);
+          var podeV = navigator.canShare && navigator.canShare({ files: [fv] });
+          vg.innerHTML = podeV ? '<button class="folha-ok folha-vid" type="button">' + I_VIDEO + 'Enviar o vídeo</button><p class="vid-nota">Para Reels, Stories e grupos</p>' : '<a class="folha-ok folha-vid" href="' + uv + '" download="' + nv + '">' + I_VIDEO + 'Baixar o vídeo</a><p class="vid-nota">Para Reels, Stories e grupos</p>';
+          vg.hidden = false;
+          var bv = vg.querySelector('button'); if (bv) bv.onclick = function () { conta('toque/audio-video-enviado'); navigator.share({ files: [fv], text: cartaoPronto && cartaoPronto.texto || '' }).catch(function () {}); };
+        }).catch(function () {});
+        return fc;
+      }
       abrirFolha('<p class="folha-eti">' + eti + '</p><img class="folha-cartao" src="' + url + '" alt="Cartão da Mesa de Câmbio">' +
         (pode ? '<button class="folha-ok folha-env" type="button" data-cartao-ir>' + I_ENVIAR + 'Enviar</button>' : '') +
         '<a class="folha-leve" href="' + url + '" download="' + nome + '">Salvar a imagem</a><button class="folha-leve" type="button" data-fechar>Fechar</button>', true);
