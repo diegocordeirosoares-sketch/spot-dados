@@ -357,15 +357,15 @@
   var CSS_MENU = [
     '.sr-menu .sr-fundo{position:absolute;inset:0;background:rgba(10,12,14,.42);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);opacity:0;transition:opacity .3s}',
     '.sr-menu.on .sr-fundo{opacity:1}',
-    '.sr-folha{position:absolute;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);max-width:412px;margin:0 auto;background:#F5F4F0;color:#141414;border-radius:30px;box-shadow:0 24px 60px rgba(0,0,0,.45);transform:translateY(30px) scale(.96);opacity:0;transition:transform .42s ' + MOLA + ',opacity .25s,top .35s ' + EASE + ';display:flex;flex-direction:column;padding:0 16px 10px}',
+    '.sr-folha{position:absolute;left:24px;right:24px;bottom:calc(env(safe-area-inset-bottom,0px) + 56px);max-width:392px;margin:0 auto;background:#F5F4F0;color:#141414;border-radius:30px;box-shadow:0 24px 60px rgba(0,0,0,.45);transform:translateY(30px) scale(.96);opacity:0;transition:transform .42s ' + MOLA + ',opacity .25s,top .35s ' + EASE + ';display:flex;flex-direction:column;padding:0 16px 10px}',
     '.sr-menu.on .sr-folha{transform:none;opacity:1}',
     '.sr-pega{width:38px;height:4px;border-radius:2px;background:#D6D3CB;margin:9px auto 0;flex:none}',
     '.sr-lista,.sr-resp{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}',
-    '.sr-lista{padding-top:30px}',
-    '.sr-op{display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:14px;width:100%;min-height:57px;padding:7px 2px;border:0;border-bottom:1px solid #E4E1DA;background:none;color:inherit;text-align:left;cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent}',
+    '.sr-lista{padding-top:30px;padding-bottom:4px}',
+    '.sr-op{display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:14px;width:100%;min-height:50px;padding:5px 2px;border:0;border-bottom:1px solid #E4E1DA;background:none;color:inherit;text-align:left;cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent}',
     '.sr-op:last-child{border-bottom:0}',
     '.sr-op:active{background:#ECEAE4}',
-    '.sr-op .sr-ic{width:42px;height:42px;border-radius:50%;background:#E8E5DE;display:grid;place-items:center;color:#1A1A1A;transition:transform .2s}',
+    '.sr-op .sr-ic{width:40px;height:40px;border-radius:50%;background:#E8E5DE;display:grid;place-items:center;color:#1A1A1A;transition:transform .2s}',
     '.sr-op .sr-ic svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}',
     '.sr-op.novo .sr-ic{background:#DCE7F4;color:#1F4E86}',
     '.sr-op b{display:flex;align-items:center;gap:8px;font:500 17px/1.2 "Plex Sans",system-ui,sans-serif;color:#141414}',
@@ -401,7 +401,8 @@
     if (!menuCss) { menuCss = true; var st = document.createElement('style'); st.textContent = CSS_MENU; document.head.appendChild(st); }
     var o = el('div', NS + ' sr-menu'); o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Menu do $pot');
     var lista = op.opcoes.map(function (x, i) {
-      return '<button type="button" class="sr-op' + (x.novo ? ' novo' : '') + '" data-i="' + i + '"><span class="sr-ic" aria-hidden="true">' + (x.ic ? '<svg viewBox="0 0 24 24">' + x.ic + '</svg>' : '') + '</span><span><b>' + esc(x.t) + '</b>' + (x.s ? '<small>' + esc(x.s) + '</small>' : '') + '</span>' + IC_SETA + '</button>';
+      // 08/12 (Diego): só o nome da opção, sem subtexto
+      return '<button type="button" class="sr-op' + (x.novo ? ' novo' : '') + '" data-i="' + i + '" aria-label="' + esc(x.t + (x.s ? ': ' + x.s : '')) + '"><span class="sr-ic" aria-hidden="true">' + (x.ic ? '<svg viewBox="0 0 24 24">' + x.ic + '</svg>' : '') + '</span><span><b>' + esc(x.t) + '</b></span>' + IC_SETA + '</button>';
     }).join('');
     o.innerHTML = '<div class="sr-fundo"></div><button class="sr-fechar sr-x" type="button" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
       '<div class="sr-balao" role="status">' + esc(op.fala || 'O que você quer ver?') + '<small>Toque numa opção.</small></div>' +
@@ -411,8 +412,8 @@
     document.documentElement.classList.add('sr-aberto-menu');
     var folha = o.querySelector('.sr-folha'), balao = o.querySelector('.sr-balao'), resp = o.querySelector('.sr-resp'), volta = o.querySelector('.sr-volta');
     // a folha tem a altura das opções (cabe tudo sem rolar no iPhone); se não couber, rola por dentro
-    var SPOT = 92, alto = 30 + op.opcoes.length * 57 + 26, topoMin = 150, BORDA = 14;
-    var topo = Math.max(topoMin, innerHeight - BORDA - alto);
+    var SPOT = 92, alto = 30 + op.opcoes.length * 51 + 34, topoMin = 132, BORDA = 24, BAIXO = 56;
+    var topo = Math.max(topoMin, innerHeight - BAIXO - alto);
     folha.style.top = topo + 'px';
     var X0 = esquerda();
     var XS = X0 + BORDA + 16 + SPOT / 2;
@@ -448,14 +449,15 @@
         // 08/12 (Diego): a resposta não deixa um vão vazio; a folha encolhe para o tamanho do texto
         var fr = folha.getBoundingClientRect(), h = resp.querySelector('h2').getBoundingClientRect(), off = h.top - fr.top;
         var corpo = resp.querySelector('.sr-corpo'), precisa = (corpo.getBoundingClientRect().top - fr.top) + corpo.offsetHeight + 26;
-        var novoTopo = Math.max(topoMin, innerHeight - BORDA - precisa);
-        folha.style.top = novoTopo + 'px';
+        // e fica no meio da tela, com respiro em cima e embaixo
+        var novoTopo = Math.max(110, Math.round((innerHeight - precisa) / 2));
+        folha.style.top = novoTopo + 'px'; folha.style.bottom = Math.max(BAIXO, innerHeight - novoTopo - precisa) + 'px';
         var r = alvo.getBoundingClientRect();
         ator.surgir({ left: r.left, top: r.top, width: r.width, height: r.height }, XS, novoTopo + off + h.height / 2 - SPOT * .45, SPOT);
       });
     }
     volta.addEventListener('click', function () {
-      o.classList.remove('lendo'); folha.style.top = topo + 'px';
+      o.classList.remove('lendo'); folha.style.top = topo + 'px'; folha.style.bottom = '';
       var l = lugar(); ator.el.style.opacity = '1'; ator.pos(l.x, l.y, SPOT, 500, MOLA);
       setTimeout(function () { balao.classList.add('on'); }, 350);
     });

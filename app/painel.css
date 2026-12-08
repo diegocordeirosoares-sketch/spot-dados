@@ -1639,3 +1639,21 @@ body.em-web .mesa-lista .ev-env:active{background:#22262b;color:#F7F7F5}
 .ou-ponto{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#141414;box-shadow:0 0 0 4px rgba(20,20,20,.12);pointer-events:none}
 .ou-onda .ou-barra{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0}
 @media (prefers-reduced-motion:reduce){.ou-folha{transition:none}}
+/* 08/12 (Diego, 3ª rodada): aviso grande no meio da tela (alerta que bateu, vencimento chegando) */
+.aviso-g{z-index:2200}
+.ag-folha{padding-bottom:20px}
+.ag-spot{width:120px;margin-top:8px}
+.ag-tit{margin:14px 0 6px;font:400 25px/1.2 "Plex Serif",Georgia,serif;text-align:center;color:#141414}
+.ag-txt{margin:0;font:400 16px/1.5 "Plex Sans",SpotInter,system-ui,sans-serif;color:#2B2A27;text-align:center}
+.ag-txt b{font-weight:600;color:#141414}.ag-txt .up{color:#C93A3A}.ag-txt .dn{color:#1F8A4C}
+.ag-bts{align-self:stretch;display:flex;flex-direction:column;gap:8px;margin-top:20px}
+.ag-ok{display:flex;align-items:center;justify-content:center;gap:9px;height:52px;border-radius:999px;background:#141414;color:#fff;font:500 16px "Plex Sans",SpotInter,system-ui,sans-serif;text-decoration:none}
+.ag-ok svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ag-leve{height:46px;border:0;border-radius:999px;background:#E8E5DE;color:#141414;font:500 15px "Plex Sans",SpotInter,system-ui,sans-serif;cursor:pointer}
+.ag-leve:last-child{background:none;color:#6B6862}
+/* histórico de alertas que bateram */
+body.em-web .al-hl{border-top:1px solid #24282C}
+body.em-web .al-hl>div{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid #24282C}
+body.em-web .al-hl span{font:400 13px "Plex Sans",SpotInter,system-ui,sans-serif;color:#9BA0A5}
+body.em-web .al-hl b{grid-row:span 2;align-self:center;font:500 16px "Plex Sans",SpotInter,system-ui,sans-serif;color:#F2F2F0}
+body.em-web .al-hl small{font:400 14px "Plex Sans",SpotInter,system-ui,sans-serif;color:#E8E8E6}

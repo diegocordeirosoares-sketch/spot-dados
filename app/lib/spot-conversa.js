@@ -39,6 +39,13 @@
     if (Math.abs(pc) < 0.05) return '';
     return ' Desde as ' + hr(F, f.em) + ' eu ' + (pc > 0 ? 'subi ' : 'caí ') + F.pct(Math.abs(pc)) + ', de R$ ' + F.num(m.de, 3) + ' para R$ ' + F.num(m.para, 3) + '.';
   }
+  // 08/12 (Diego): além de ontem, quanto a conta mudou desde o dia em que foi anotada
+  function desdeAnotou(p, cot, F) {
+    if (!p || !p.cotAnotada || !p.em || !cot) return '';
+    var d = F.dataISO(new Date(p.em).toISOString()), hoje = F.dataISO(new Date().toISOString()); if (d === hoje) return '';
+    var dif = p.valor * (cot - p.cotAnotada); if (Math.abs(dif) < 1) return ' Desde ' + d.slice(8, 10) + '/' + d.slice(5, 7) + ', quando você anotou, quase nada mudou.';
+    return ' Desde ' + d.slice(8, 10) + '/' + d.slice(5, 7) + ', quando você anotou, são <span class="' + (dif > 0 ? 'up' : 'dn') + '">R$ ' + F.num(Math.abs(dif), 0) + (dif > 0 ? ' a mais' : ' a menos') + '</span>.';
+  }
   // Monta a conversa do momento. ctx vem pronto do painel (ver painel.js, ctxConversa).
   function roteiro(c) {
     var F = c.F, out = [], p = c.perfil, lado = p ? p.lado : null;
@@ -66,7 +73,7 @@
     if (p && p.valor && cot && lado !== 'acompanha') {
       var total = p.valor * cot, dif = c.ontem ? p.valor * (cot - c.ontem) : null;
       out.push({ id: 'lado', rot: 'seu lado', html: 'Seus <b>' + esc(c.usdCurto(p.valor)) + '</b> ' + (NOME_LADO[p.objetivo] || '') + (NOME_LADO[p.objetivo] ? ' ' : '') + (lado === 'recebe' ? 'valem' : 'custam') + (dia === 'aberto' || dia === 'depois' ? ' hoje' : ', pela última cotação,') + ' <b>R$ ' + F.num(total, 0) + '</b>' +
-        (dif != null && Math.abs(dif) >= 1 ? ', <span class="' + (dif > 0 ? 'up' : 'dn') + '">R$ ' + F.num(Math.abs(dif), 0) + (dif > 0 ? ' a mais' : ' a menos') + '</span> ' + (dia === 'aberto' || dia === 'depois' ? R.que + '.' : 'que no dia anterior.') : '.') });
+        (dif != null && Math.abs(dif) >= 1 ? ', <span class="' + (dif > 0 ? 'up' : 'dn') + '">R$ ' + F.num(Math.abs(dif), 0) + (dif > 0 ? ' a mais' : ' a menos') + '</span> ' + (dia === 'aberto' || dia === 'depois' ? R.que + '.' : 'que no dia anterior.') : '.') + desdeAnotou(p, cot, F) });
     } else if (!p) out.push({ id: 'lado', rot: 'seu lado', html: 'Me conta o seu lado no dólar e eu passo a falar do seu bolso, em reais.', acao: { t: 'Escolher meu lado', ir: 'lado' } });
 
     // 2b. o aviso de taxa do cliente: quanto falta

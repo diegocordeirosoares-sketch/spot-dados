@@ -947,7 +947,7 @@
     o.innerHTML = '<div class="ou-fundo"></div><div class="ou-folha">' +
       '<div class="ou-topo"><span>Áudio do Diego' + (quando ? ' · ' + esc(quando) : '') + '</span><button type="button" class="ou-x" aria-label="Fechar o áudio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
       '<div class="ou-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('ou-') : '') + '</div>' +
-      (tx.taxa ? '<p class="ou-taxa">Dólar agora <b>R$ ' + esc(tx.taxa) + '</b>' + (vd != null ? ' <em class="c-' + sg + '">' + (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + ' ' + F.pct(Math.abs(vd)) + '</em>' : '') + '</p>' : '') +
+      // 08/12 (Diego): a taxa já está na antena do $pot, não repete em texto
       '<h2 class="ou-tit">' + esc(a.titulo || 'Áudio do Diego') + '</h2>' +
       // 08/12 (Diego): em vez da linha reta, a barra do áudio oscila como o dólar; a parte já ouvida fica escura
       '<div class="ou-onda"><svg viewBox="0 0 300 44" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="ou-clip"><rect x="0" y="0" width="0" height="44"/></clipPath></defs>' +
@@ -1455,14 +1455,14 @@
   function infoDoTexto(id) {
     var d = estado.dados || {}, e = (d.linhaDoTempo || []).filter(function (x) { return x.id === id; })[0];
     if (!e) return null;
-    var data = F.dataISO(e.em), ft = (EXTRA.fotosMesa || {})[data];
+    var data = F.dataISO(e.em), fm = EXTRA.fotosMesa || {}, ft = fm[data + ':tx:' + String(e.id).replace(/^dg-/, '')] || fm[data];
     var rot = diaCurto(data).toUpperCase() + ' ' + MESES[+data.slice(5, 7) - 1].toUpperCase() + '  ·  ' + horaDe(e.em).toUpperCase() + '  ·  DO DIEGO';
     return { tipo: 'texto', data: data, sub: 'Do Diego', rotulo: rot, manchete: semEmoji(e.titulo || '').replace(/\s+-\s+\d{1,2}h\d{0,2}$/, ''), blocos: blocosDoTexto(e.texto),
       foto: ft && /\/Ag[êe]ncia Brasil$/.test(ft.credito || '') ? fotoSegura(ft) : null };
   }
   // cartão de uma linha da Mesa: tx:data:id (texto do Diego) ou ft:data:id (fato do dia)
   function infoDaLinha(chave) {
-    var pz = chave.split(':'), tipo = pz[0], data = pz[1], id = pz.slice(2).join(':'), ft = (EXTRA.fotosMesa || {})[data];
+    var pz = chave.split(':'), tipo = pz[0], data = pz[1], id = pz.slice(2).join(':'), fm = EXTRA.fotosMesa || {}, ft = (tipo === 'tx' && fm[data + ':tx:' + id]) || fm[data];
     var foto = ft && /\/Ag[êe]ncia Brasil$/.test(ft.credito || '') ? fotoSegura(ft) : null;
     var rot = function (hora, quem) { return diaCurto(data).toUpperCase() + ' ' + MESES[+data.slice(5, 7) - 1].toUpperCase() + '  ·  ' + hora.toUpperCase() + '  ·  ' + quem; };
     if (tipo === 'tx') {
@@ -1792,6 +1792,14 @@
   // espera 1,5 s: tirar e pôr vários seguidos manda uma vez só ao servidor
   var tSinc = 0;
   function sincronizarAvisos() { clearTimeout(tSinc); tSinc = setTimeout(function () { if (window.SpotAvisos) SpotAvisos.sincronizar(alertas()); }, 1500); }
+  // 08/12 (Diego): alerta que bateu fica guardado (e vai junto na conta, quando há e-mail)
+  function histHTML() {
+    var h = histAlertas(); if (!h.length) return '';
+    return '<div class="al-preco al-hist"><b>Alertas que já bateram</b></div><div class="al-hl">' + h.slice(0, 8).map(function (x) {
+      var em = x.em ? new Date(x.em) : null;
+      return '<div><span>' + (em ? dataBR(F.dataISO(em.toISOString())) + ' · ' + horaDe(em.toISOString()) : 'avisado pelo servidor') + '</span><b>R$ ' + F.num(x.valor, 3) + '</b><small>' + (x.cot ? 'chegou a R$ ' + F.num(x.cot, 3) : (x.dir === 'acima' ? 'acima' : 'abaixo')) + '</small></div>';
+    }).join('') + '</div>';
+  }
   function folhaAlerta() {
     conta('toque/alerta-de-preco');
     var c = estado.dados && estado.dados.cotacao, atual = c && c.valor, A = window.SpotAvisos;
@@ -1807,7 +1815,7 @@
       '<div class="atalhos-valor">' + (atual ? [-1, -0.5, 0.5, 1].map(function (p) { var v = atual * (1 + p / 100); return '<button type="button" data-valor="' + v.toFixed(3) + '">' + (p > 0 ? '+' : '') + String(p).replace('.', ',') + '%<small>' + F.num(v, 3) + '</small></button>'; }).join('') : '') + '</div>' +
       '<p class="alerta-msg" id="alerta-msg" role="status" aria-live="polite"></p>' +
       '<button class="folha-ok" type="button" id="alerta-criar">Criar aviso de preço</button><button class="folha-leve" type="button" data-fechar>Agora não</button>' +
-      '<p class="folha-nota">' + (A && A.situacao() === 'pode' ? 'Com o app fechado, o aviso chega em até 5 minutos, nos dias úteis das 9h às 18h30.' : 'O $pot avisa com o app aberto ou quando você volta para ele.') + '</p>');
+      '<p class="folha-nota">' + (A && A.situacao() === 'pode' ? 'Com o app fechado, o aviso chega em até 5 minutos, nos dias úteis das 9h às 18h30.' : 'O $pot avisa com o app aberto ou quando você volta para ele.') + '</p>' + histHTML());
     f.querySelectorAll('[data-valor]').forEach(function (b) { b.onclick = function () { $('#alerta-valor').value = F.num(+b.dataset.valor, 3); }; });
     ligarBlocoAvisos(f);
     var inp = $('#alerta-valor'), bt = $('#alerta-criar'), msg = $('#alerta-msg'), criando = false;
@@ -1829,19 +1837,100 @@
   // ao abrir: se os avisos estão ligados, a lista do servidor manda (ele tira o alerta que já avisou)
   if (EM_WEB && window.SpotAvisos) SpotAvisos.puxar().then(function (a) {
     if (!a) return;
-    salvarAlertas(a.map(function (x) { return { valor: x.valor, dir: x.dir, criadoEm: Date.now() }; }));
+    var loc = alertas();
+    loc.filter(function (x) { return !a.some(function (y) { return y.valor === x.valor; }); }).forEach(function (x) {
+      var dados = estado.dados, cz = dados ? cruzamento(x, dados) : null;
+      if (!cz && !(x.criadoEm && Date.now() - x.criadoEm > 30000)) return; // recém-criado ainda não chegou ao servidor
+      var b = { valor: x.valor, dir: x.dir, criadoEm: x.criadoEm || null, em: cz ? cz.em : null, cot: cz ? cz.cot : null };
+      guardarHist(b); avisarAlertaBatido(b);
+    });
+    salvarAlertas(a.map(function (x) { var l = loc.filter(function (y) { return y.valor === x.valor; })[0]; return { valor: x.valor, dir: x.dir, criadoEm: (l && l.criadoEm) || Date.now() }; }));
     ultimaChave = null; if (estado.dados) render(estado.dados);
   });
+  // ---------- 08/12 (Diego): alerta que bate e vencimento que chega viram um aviso grande na tela ----------
+  // Antes o alerta batido virava uma linha fina por 5 s e sumia da lista sem deixar rastro. Agora: aviso no meio da
+  // tela (com o $pot e a taxa), sugestão de falar com a Mesa e histórico em "Alertas que já bateram" (vai na conta).
+  function histAlertas() { return lerLista('spot-alertas-hist'); }
+  function guardarHist(x) { var h = histAlertas(); h.unshift(x); gravarLista('spot-alertas-hist', h.slice(0, 20)); }
+  var filaAviso = [];
+  function avisoGrande(op) {
+    if (document.querySelector('.aviso-g')) { filaAviso.push(op); return; }
+    if (document.querySelector('.sr-ini, .tour')) { setTimeout(function () { avisoGrande(op); }, 4000); return; }
+    var tx = taxaDoSpot();
+    var o = document.createElement('div'); o.className = 'ouvir aviso-g'; o.setAttribute('role', 'alertdialog'); o.setAttribute('aria-label', op.titulo);
+    o.innerHTML = '<div class="ou-fundo"></div><div class="ou-folha ag-folha">' +
+      '<div class="ou-topo"><span>' + esc(op.eti || '') + '</span><button type="button" class="ou-x" data-ag-fim aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
+      '<div class="ou-spot ag-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('ag-') : '') + '</div>' +
+      '<h2 class="ag-tit">' + esc(op.titulo) + '</h2><p class="ag-txt">' + op.html + '</p>' +
+      '<div class="ag-bts"><a class="ag-ok" href="' + esc(linkWhats(op.whats)) + '" target="_blank" rel="noopener" data-ag-zap>' + ICONE_ZAP + 'Falar com a Mesa</a>' +
+      (op.extras || []).map(function (x, i) { return '<button type="button" class="ag-leve" data-ag-extra="' + i + '">' + esc(x.t) + '</button>'; }).join('') +
+      '<button type="button" class="ag-leve" data-ag-fim>Ok, entendi</button></div></div>';
+    document.body.appendChild(o);
+    try { var sv = o.querySelector('.ag-spot svg'); if (sv && spot && spot.decisao()) { var dc = {}, d0 = spot.decisao(); for (var k in d0) dc[k] = d0[k]; dc.etiqueta = null; dc.legenda = ''; dc.olhos = op.olhos || 'wide'; SpotDesenho.aplicar(sv, 'ag-', dc); if (tx.taxa) SpotDesenho.antena(sv, 'ag-', tx.taxa, tx.sentido || 'eq', false); } } catch (e) {}
+    try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch (e) {}
+    function fim() { o.classList.remove('on'); setTimeout(function () { o.remove(); var prox = filaAviso.shift(); if (prox) avisoGrande(prox); }, 300); }
+    o.addEventListener('click', function (e) {
+      if (e.target.closest('[data-ag-zap]')) { conta('toque/aviso-grande/whatsapp/' + (op.id || '')); setTimeout(fim, 300); return; }
+      var ex = e.target.closest('[data-ag-extra]'); if (ex) { var it = op.extras[+ex.dataset.agExtra]; if (it && it.fn) it.fn(); fim(); return; }
+      if (e.target.closest('[data-ag-fim]') || e.target.classList.contains('ou-fundo')) fim();
+    });
+    requestAnimationFrame(function () { o.classList.add('on'); });
+    conta('aviso-grande/' + (op.id || ''));
+  }
+  var ICONE_ZAP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10.5H10.5L6 19.5v-4H4z"/><path d="M8 9.2h8M8 12.2h5"/></svg>';
+  function avisarAlertaBatido(x) {
+    var quando = x.em ? new Date(x.em) : new Date(), hoje = F.dataISO(quando.toISOString()) === hojeBR();
+    var hora = horaDe(quando.toISOString());
+    avisoGrande({ id: 'alerta', eti: 'Seu alerta de preço', olhos: x.dir === 'acima' ? 'up' : 'down',
+      titulo: 'O dólar chegou no seu alerta',
+      html: 'Você pediu aviso em <b>R$ ' + F.num(x.valor, 3) + '</b>. ' + (x.cot ? 'Às ' + hora + (hoje ? '' : ' de ' + dataBR(F.dataISO(quando.toISOString()))) + ' eu ' + (x.dir === 'acima' ? 'subi' : 'caí') + ' para <b>R$ ' + F.num(x.cot, 3) + '</b>.' : 'Eu cheguei lá.') +
+        ' Se esse é o preço que você esperava, a Mesa pode travar a taxa para você.',
+      whats: 'Olá, Diego. Vim pelo app do $pot. O dólar chegou no meu alerta de R$ ' + F.num(x.valor, 3) + ' e quero falar sobre uma operação.',
+      extras: [{ t: 'Criar outro alerta', fn: function () { setTimeout(folhaAlerta, 320); } }] });
+  }
+  // primeiro ponto do dia que cruzou o alerta depois que ele foi criado (pega o toque mesmo se o dólar já voltou)
+  function cruzamento(x, d) {
+    var desde = x.criadoEm || 0, s = (d.serie || []).filter(function (p) { return p.valor != null && new Date(p.em).getTime() >= desde; });
+    for (var i = 0; i < s.length; i++) if (x.dir === 'acima' ? s[i].valor >= x.valor : s[i].valor <= x.valor) return { em: s[i].em, cot: s[i].valor };
+    return null;
+  }
+  // vencimentos: aviso 2 dias antes, na véspera e no dia; dá para calar um ou deixar só o do dia
+  function avisosVenc() { try { return JSON.parse(localStorage.getItem('spot-venc-avisos')) || {}; } catch (e) { return {}; } }
+  function gravarAvisosVenc(o) { try { localStorage.setItem('spot-venc-avisos', JSON.stringify(o)); } catch (e) {} }
+  function conferirVencimentos() {
+    var cot = cotAgora(), reg = avisosVenc(), mudou = false;
+    vencs().forEach(function (v) {
+      var n = diasAte(v.data); if (n < 0 || n > 2) return;
+      var r = reg[v.id] || {}; if (r.calar || r[n] || (r.soDia && n > 0)) return;
+      r[n] = Date.now(); reg[v.id] = r; mudou = true;
+      var hojeR = cot != null ? v.valor * cot : null, antes = v.cotAnotada ? v.valor * v.cotAnotada : null, dif = hojeR != null && antes != null ? hojeR - antes : null;
+      var paga = v.lado !== 'recebe', nome = esc(v.desc || (paga ? 'pagamento' : 'recebimento'));
+      avisoGrande({ id: 'vencimento-' + n, eti: 'Seu vencimento · ' + dataBR(v.data), olhos: 'focus',
+        titulo: n === 0 ? 'Sua conta vence hoje' : n === 1 ? 'Sua conta vence amanhã' : 'Sua conta vence em 2 dias',
+        html: 'O ' + nome + ' de <b>' + esc(usdCurto(v.valor)) + '</b> vence ' + (n === 0 ? 'hoje' : n === 1 ? 'amanhã' : 'em ' + dataBR(v.data)) + '.' +
+          (hojeR != null ? ' Hoje ele ' + (paga ? 'custa' : 'vale') + ' <b>' + reais(hojeR) + '</b>' + (dif != null && Math.abs(dif) >= 1 ? ', <span class="' + (dif > 0 ? 'up' : 'dn') + '">' + reais(dif) + (dif > 0 ? ' a mais' : ' a menos') + '</span> que no dia em que você anotou' : '') + '.' : '') +
+          ' Dá tempo de travar a taxa com a Mesa.',
+        whats: 'Olá, Diego. Vim pelo app do $pot. Tenho um ' + (paga ? 'pagamento' : 'recebimento') + ' de ' + usdCurto(v.valor) + ' que vence em ' + dataBR(v.data) + ' e quero travar a taxa.',
+        extras: (n > 0 ? [{ t: 'Me lembre só no vencimento', fn: function () { var o = avisosVenc(); o[v.id] = o[v.id] || {}; o[v.id].soDia = 1; gravarAvisosVenc(o); conta('vencimento/so-no-dia'); } }] : [])
+          .concat([{ t: 'Não quero este aviso', fn: function () { var o = avisosVenc(); o[v.id] = o[v.id] || {}; o[v.id].calar = 1; gravarAvisosVenc(o); conta('vencimento/calar'); } }]) });
+    });
+    if (mudou) gravarAvisosVenc(reg);
+  }
   function conferirAlertas(d) {
     var c = d && d.cotacao; if (!c || c.valor == null) return;
-    var a = alertas(), batidos = a.filter(function (x) { return x.dir === 'acima' ? c.valor >= x.valor : c.valor <= x.valor; });
+    var a = alertas(), batidos = [];
+    a.forEach(function (x) {
+      var cz = cruzamento(x, d);
+      if (!cz && (x.dir === 'acima' ? c.valor >= x.valor : c.valor <= x.valor)) cz = { em: new Date().toISOString(), cot: c.valor };
+      if (cz) batidos.push({ valor: x.valor, dir: x.dir, criadoEm: x.criadoEm || null, em: cz.em, cot: cz.cot });
+    });
     if (!batidos.length) return;
-    salvarAlertas(a.filter(function (x) { return batidos.indexOf(x) < 0; }));
+    salvarAlertas(a.filter(function (x) { return !batidos.some(function (b) { return b.valor === x.valor; }); }));
     sincronizarAvisos();
-    var x = batidos[0], txt = 'O dólar chegou a R$ ' + F.num(c.valor, 3) + '. Você pediu aviso em R$ ' + F.num(x.valor, 3) + '.';
-    if (spot) { spot.avisar && spot.avisar('Seu alerta', txt); var b = spot.el.querySelector('.sw-botao'); b.classList.remove('reage-sobe', 'reage-cai'); void b.offsetWidth; b.classList.add(x.dir === 'acima' ? 'reage-sobe' : 'reage-cai'); }
-    try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch (e) {}
-    try { if (window.Notification && Notification.permission === 'granted' && document.visibilityState === 'hidden') new Notification('$pot · seu alerta', { body: txt }); } catch (e) {}
+    batidos.forEach(guardarHist);
+    if (spot) { var b0 = spot.el.querySelector('.sw-botao'); b0.classList.remove('reage-sobe', 'reage-cai'); void b0.offsetWidth; b0.classList.add(batidos[0].dir === 'acima' ? 'reage-sobe' : 'reage-cai'); }
+    try { if (window.Notification && Notification.permission === 'granted' && document.visibilityState === 'hidden') new Notification('$pot · seu alerta', { body: 'O dólar chegou a R$ ' + F.num(batidos[0].cot, 3) + '. Você pediu aviso em R$ ' + F.num(batidos[0].valor, 3) + '.' }); } catch (e) {}
+    batidos.forEach(avisarAlertaBatido);
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-tirar-alerta]'); if (!b) return;
@@ -1853,7 +1942,15 @@
   // O cliente diz se paga ou recebe em dólar e um valor de referência. Fica só neste aparelho.
   // O $pot passa a falar em reais, com o valor dele, e cada dado ganha o "E eu com isso?".
   function perfil() { try { var p = JSON.parse(localStorage.getItem('spot-perfil')); return p && p.lado ? p : null; } catch (e) { return null; } }
-  function salvarPerfil(p) { try { localStorage.setItem('spot-perfil', JSON.stringify(p)); } catch (e) {} }
+  // 08/12 (Diego): a conta do perfil também compara com o dólar do dia em que foi anotada
+  function salvarPerfil(p) {
+    var ant = perfil(), cot = cotAgora();
+    if (p && (!ant || ant.valor !== p.valor || ant.lado !== p.lado || !ant.cotAnotada)) { if (cot != null) { p.cotAnotada = cot; p.em = Date.now(); } }
+    else if (p && ant) { p.cotAnotada = ant.cotAnotada; p.em = ant.em; }
+    try { localStorage.setItem('spot-perfil', JSON.stringify(p)); } catch (e) {}
+  }
+  // perfil antigo, sem o dólar do dia em que foi anotado: passa a contar a partir de hoje
+  function completarPerfil() { var p = perfil(), cot = cotAgora(); if (p && p.valor && !p.cotAnotada && cot != null) { p.cotAnotada = cot; p.em = Date.now(); try { localStorage.setItem('spot-perfil', JSON.stringify(p)); } catch (e) {} } }
   function usdCurto(v) {
     if (v >= 1e6) { var m = v / 1e6; return 'US$ ' + F.num(m, m % 1 ? 1 : 0) + (m >= 2 ? ' milhões' : ' milhão'); }
     if (v >= 1000) { var k = v / 1000; return 'US$ ' + F.num(k, k % 1 ? 1 : 0) + ' mil'; }
@@ -2374,7 +2471,7 @@
         '<label class="pf-aceite"><input type="checkbox" id="pf-contato"' + (SC.aceitaContato() ? ' checked' : '') + '><span>Aceito que o Diego me procure, pelo <span class="pf-nb">(27) 9 8114&#8209;5854</span>, para saber da minha experiência no app. Dá para desmarcar quando quiser.</span></label>' : '') +
       '<p class="pf-ok-msg" role="status">' + esc(aviso) + '</p><p class="alerta-msg" id="pf-msg" role="status" aria-live="polite"></p>' +
       '<button class="folha-ok" type="button" id="pf-ok">Pronto</button>' +
-      '<div class="pn-lista pf-mais">' + (log ? '<button type="button" class="pn-lin" data-pf="sair"><span class="pn-t">Sair deste celular</span>' + SETA_PN + '</button><button type="button" class="pn-lin" data-pf="apagar"><span class="pn-t">Apagar minha conta</span>' + SETA_PN + '</button>'
+      '<div class="pn-lista pf-mais">' + (histAlertas().length ? '<button type="button" class="pn-lin" data-pn="avisos"><span class="pn-t">Alertas que já bateram</span><span class="pn-d">' + histAlertas().length + '</span>' + SETA_PN + '</button>' : '') + (log ? '<button type="button" class="pn-lin" data-pf="sair"><span class="pn-t">Sair deste celular</span>' + SETA_PN + '</button><button type="button" class="pn-lin" data-pf="apagar"><span class="pn-t">Apagar minha conta</span>' + SETA_PN + '</button>'
         : '<button type="button" class="pn-lin" data-pf="email"><span class="pn-t">Guardar com e-mail</span><span class="pn-d">opcional</span>' + SETA_PN + '</button>') + '</div>' +
       '<p class="folha-nota">' + (log ? 'Guardado na sua conta: lado, avisos, vencimentos e a última conta. Volta em outro celular com o mesmo e-mail.' : 'Por enquanto, tudo fica só neste celular.') + '<br><a href="../termos/" target="_blank" rel="noopener">Termos de uso</a> · <a href="../privacidade/" target="_blank" rel="noopener">Privacidade</a></p>' +
       '<button class="folha-leve" type="button" data-pn="painel">Voltar</button>', true);
@@ -2952,7 +3049,7 @@
     var tocando = Array.prototype.some.call(document.querySelectorAll('.player audio'), function (a) { return !a.paused; });
     if (!tocando) renderAgora(d);
     renderMexeu(d); if (!tocando) renderVem(d); renderConsulta(d); if (EM_WEB) renderMesa(d);
-    if (spot) { var dec = spot.atualizar(d); rodape(dec); reagir(dec); if (EM_WEB) { antenaWeb(d, dec); conferirAlertas(d); cicloPlacar(); } }
+    if (spot) { var dec = spot.atualizar(d); rodape(dec); reagir(dec); if (EM_WEB) { antenaWeb(d, dec); conferirAlertas(d); completarPerfil(); if (!conferirVencimentos.feito) { conferirVencimentos.feito = 1; setTimeout(conferirVencimentos, 2500); } cicloPlacar(); } }
   }
 
   function avisarAberto() {
