@@ -59,7 +59,17 @@
       "criadoEm": "2026-12-08T09:07:03-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-08T09:07:03-03:00"
+    },
+    {
+      "id": "20261208-092647-alerta-0816",
+      "tipo": "alerta",
+      "titulo": "🔺 USD/BRL +0,7%",
+      "texto": "Dólar sobe mais de 0,7% no dia (9h26).",
+      "resumo": "Dólar sobe mais de 0,7% e vai a R$ 5,74",
+      "criadoEm": "2026-12-08T09:26:47-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-08T09:26:47-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-08T09:08:37-03:00"
+  "atualizadoEm": "2026-12-08T09:26:47-03:00"
 }
