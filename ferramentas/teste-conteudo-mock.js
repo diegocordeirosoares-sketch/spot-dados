@@ -8,6 +8,8 @@ module.exports=async function(p,reg){
   if(u.includes('spot-edicao/contents/semana/prontos.json')){reg.leituras++;const b=fs.readFileSync(process.env.PRONTOS||require('path').join(__dirname,'../../spot-edicao/semana/prontos.json'));
     if(/raw/.test(h.accept||''))return r.fulfill({status:200,contentType:'application/octet-stream',body:b,headers:{'access-control-allow-origin':'*'}});
     return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(b.length>1048576?{content:'',encoding:'none',size:b.length}:{content:b.toString('base64'),encoding:'base64'})});}
+  if(u.includes('spot-edicao/contents/semana/videos/')){const path=require('path');const f=path.join(path.dirname(process.env.PRONTOS||require('path').join(__dirname,'../../spot-edicao/semana/prontos.json')),'videos',u.split('/semana/videos/')[1].split('?')[0]);
+    if(fs.existsSync(f))return r.fulfill({status:200,contentType:'application/octet-stream',body:fs.readFileSync(f)});}
   if(/spot-dados(\/|$)/.test(u)&&m==='GET'&&!u.includes('/contents/'))return r.fulfill({status:200,contentType:'application/json',body:'{}'});
   return r.fulfill({status:404,contentType:'application/json',body:'{}'});});
 };

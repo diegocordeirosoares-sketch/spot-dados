@@ -79,7 +79,7 @@
     } else if (x.v) {
       b.insertAdjacentHTML('beforeend', '<div class="vid-th" aria-label="Vídeo"><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></div>');
       titulo = x.v.titulo; sub = partes(x.q).sem + ' ' + hora(x.q) + ', ' + onde(x.v.sugestao.destinos);
-      chip = ['esp', 'Gravar até ' + partes(x.v.gravarAte).sem + ' ' + hora(x.v.gravarAte)];
+      chip = x.v.arquivo ? (estadoDe(x.v) || ['', 'Pronto para aprovar']) : ['esp', 'Gravar até ' + partes(x.v.gravarAte).sem + ' ' + hora(x.v.gravarAte)];
     } else {
       var c = document.createElement('canvas'); c.width = M.W; c.height = M.altura(x.p.post); M.desenhar(c, x.p.post, 0); b.appendChild(c);
       titulo = x.p.titulo; sub = partes(x.q).sem + ' ' + hora(x.q) + ', ' + onde(x.p.sugestao.destinos);
@@ -102,7 +102,8 @@
   function focar(id, rolar) {
     selecionado = id === 'novo' ? 'rascunho' : id;
     Array.prototype.forEach.call(document.querySelectorAll('.it'), function (b) { b.classList.toggle('sel', b.dataset.id === selecionado); });
-    $('#foco-roteiro').hidden = true; $('#bt-ajuste').hidden = true; $('#fc-ajuste').hidden = true;
+    $('#foco-roteiro').hidden = true; $('#foco-video').hidden = true; document.body.classList.remove('so-video');
+    $('#bt-ajuste').hidden = true; $('#fc-ajuste').hidden = true;
     if (id === 'rascunho' || id === 'novo') {
       window.__abrirRascunho(id === 'novo');
       cabecalho('Seu rascunho', 'Guardado neste aparelho. Escolha onde vai sair, confira e publique ou agende.', null);
@@ -111,6 +112,7 @@
       cabecalho('Vídeo', 'Escolha o vídeo gravado, escreva o texto na tela e mande editar ou publicar.', null);
     } else {
       var x = itens().filter(function (y) { return y.id === id; })[0]; if (!x) return;
+      if (x.v && x.v.arquivo) return focarVideoPronto(x, rolar);
       if (x.v) {
         window.__modoVideo(false); $('#modo-post').hidden = true; $('#foco-roteiro').hidden = false;
         document.body.classList.add('so-roteiro');
@@ -136,6 +138,38 @@
       }
     }
     document.body.classList.remove('so-roteiro');
+    rolarFoco(rolar);
+  }
+  // vídeo já editado (fica no GitHub privado): assistir, ajustar a legenda e publicar ou agendar
+  var urlsVideo = {};
+  function focarVideoPronto(x, rolar) {
+    var v = x.v;
+    window.__modoVideo(false); $('#modo-post').hidden = true; $('#foco-video').hidden = false; document.body.classList.add('so-video');
+    window.__sugestao = Object.assign({ id: v.id }, v.sugestao);
+    cabecalho(v.titulo, 'Sugestão: ' + quando(x.q) + ' no ' + onde(v.sugestao.destinos) + '. ' + (v.porque || ''), estadoDe(v) || ['', 'Pronto para aprovar']);
+    $('#fv-legenda').value = v.legenda || '';
+    $('#bt-ajuste').hidden = false; $('#bt-ajuste').onclick = function () { pedirAjuste(v); };
+    var el = $('#fv-video'), nota = $('#fv-nota');
+    function blob() {
+      if (urlsVideo[v.id]) return Promise.resolve(urlsVideo[v.id]);
+      nota.textContent = 'Carregando o vídeo...';
+      return E.pedirSenha().then(function () { return E.lerArquivo(v.arquivo, 'spot-edicao', 'main'); }).then(function (b) {
+        var bb = new Blob([b], { type: 'video/mp4' }); urlsVideo[v.id] = { blob: bb, url: URL.createObjectURL(bb) }; nota.textContent = ''; return urlsVideo[v.id];
+      });
+    }
+    el.removeAttribute('src');
+    blob().then(function (o) { if (selecionado === v.id) el.src = o.url; }, function (e) { nota.textContent = 'Não carregou o vídeo: ' + e.message; });
+    $('#fv-publicar').onclick = function () {
+      blob().then(function (o) { return window.MesaInstagram.publicarVideo(o.blob, v.formato || '9:16', $('#fv-legenda').value); })
+        .then(function () { desenhar(); });
+    };
+    $('#fv-salvar').onclick = function () {
+      blob().then(function (o) {
+        var f = new File([o.blob], v.id + '.mp4', { type: 'video/mp4' });
+        if (navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f] }).catch(function () {});
+        var a = document.createElement('a'); a.href = o.url; a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+      });
+    };
     rolarFoco(rolar);
   }
   function rolarFoco(rolar) { if (rolar && window.innerWidth < 900) document.getElementById('col-foco').scrollIntoView({ behavior: 'smooth', block: 'start' }); }

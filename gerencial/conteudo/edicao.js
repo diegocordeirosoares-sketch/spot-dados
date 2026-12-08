@@ -178,5 +178,6 @@
   }
   window.MesaEdicao = { iniciar: iniciar, atualizar: atualizar, _definirChave: function (c) { chave = c; },
     // usados pela publicação no Instagram (instagram.js)
-    pedirSenha: pedirSenha, gravar: gravar, lerJSON: lerJSON, b64DeBlob: b64DeBlob, b64DeTexto: b64DeTexto, carimbo: carimbo, tentar: tentar, esc: esc };
+    pedirSenha: pedirSenha, gravar: gravar, lerJSON: lerJSON,
+    lerArquivo: function (caminho, repo, ramo) { return gh('/contents/' + caminho + '?ref=' + (ramo || RAMO), { repo: repo, cru: true }); }, b64DeBlob: b64DeBlob, b64DeTexto: b64DeTexto, carimbo: carimbo, tentar: tentar, esc: esc };
 })();
