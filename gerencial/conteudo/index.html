@@ -20,8 +20,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'Inter',syste
 header{padding:calc(16px + env(safe-area-inset-top)) 0 12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 h1{font:400 28px/1.1 'Source Serif',Georgia,serif;margin:0}
 h1 i{font-style:normal;color:var(--blue)}
-.lab{font:500 12px/1.3 'Inter',sans-serif;color:var(--mute);letter-spacing:.04em;text-transform:uppercase}
-a.volta{font:500 13px 'Inter',sans-serif;color:var(--mute);text-decoration:none}
+.lab{font:600 14px/1.3 'Inter',sans-serif;color:#3a3f45}
+a.volta{font:500 15px 'Inter',sans-serif;color:var(--mute);text-decoration:none}
 .tipos{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 4px}
 .tipos::-webkit-scrollbar{display:none}
 .tipos button{flex:none;border:1px solid #cfd1d4;background:#fff;color:var(--ink);border-radius:99px;padding:7px 12px;font:500 14px 'Inter',sans-serif;min-height:36px;cursor:pointer;white-space:nowrap}
@@ -33,23 +33,24 @@ a.volta{font:500 13px 'Inter',sans-serif;color:var(--mute);text-decoration:none}
 .barra{display:flex;justify-content:space-between;align-items:center;margin:14px 0 8px;gap:8px}
 select{font:500 14px 'Inter',sans-serif;border:1px solid #cfd1d4;border-radius:8px;padding:5px 8px;background:#fff;color:var(--ink)}
 body.tipo-c .so-carrossel{display:none}
-.tira{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 16px 10px;margin:0 -16px;scrollbar-width:none}
+.tira{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:4px 0 10px}
 .tira::-webkit-scrollbar{display:none}
-.mini{flex:none;width:68%;max-width:300px;padding:0;border:0;background:none;scroll-snap-align:center;border-radius:6px;cursor:pointer;outline:2px solid transparent;outline-offset:3px;transition:outline-color .15s}
+.mini{position:relative;width:100%;padding:0;border:0;background:none;scroll-snap-align:center;border-radius:6px;cursor:pointer;outline:2px solid transparent;outline-offset:3px;transition:outline-color .15s}
 .mini canvas{display:block;width:100%;height:auto;border-radius:6px;box-shadow:0 1px 0 rgba(0,0,0,.06),0 6px 18px rgba(0,0,0,.10)}
 .mini.sel{outline-color:var(--blue)}
-.mini.novo{width:22%;max-width:96px;aspect-ratio:4/5;border:1.5px dashed #b9bcc0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--mute);outline:0}
+.mini.novo{width:100%;aspect-ratio:4/5;border:1.5px dashed #b9bcc0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--mute);outline:0}
 .mini.novo span{font:400 34px/1 'Source Serif',serif}
 .mini.novo small{font:500 12px 'Inter',sans-serif}
-body.tipo-c .mini{width:82%;max-width:360px}
+body.tipo-c .tira{grid-template-columns:1fr 3fr}
+.mini i{position:absolute;top:4px;left:4px;background:rgba(0,0,0,.65);color:#fff;font:600 11px Inter,sans-serif;font-style:normal;border-radius:5px;padding:1px 6px}
 .campos{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:6px}
 .cab{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
 .mover{display:flex;gap:4px}
 .mover button{width:36px;height:32px;border:1px solid #cfd1d4;background:#fff;border-radius:8px;padding:0;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 .mover button:disabled{opacity:.35}
 .mover button.rem{color:var(--red);border-color:#efc3c6}
-label{display:block;font:500 12px 'Inter',sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin:10px 0 4px}
-label small{text-transform:none;letter-spacing:0;font:400 12px 'Inter',sans-serif;margin-left:6px}
+label{display:block;font:600 14px 'Inter',sans-serif;color:#3a3f45;margin:12px 0 4px}
+label small{font:400 13px 'Inter',sans-serif;margin-left:6px}
 textarea,input[type=text]{font:16px/1.45 'Inter',system-ui,sans-serif;width:100%;border:1px solid #cfd1d4;border-radius:8px;padding:8px 10px;background:#fff;color:var(--ink)}
 textarea{resize:vertical}
 #f-titulo{min-height:64px}#f-texto{min-height:130px}#f-legenda{min-height:150px}
@@ -100,33 +101,96 @@ input[type=password]{font:16px 'Inter',sans-serif;width:100%;border:1px solid #c
 .v-ctrl button{font:600 15px 'Inter',sans-serif;border-radius:10px;padding:8px 14px;border:1px solid #c9cbce;background:#fff;color:var(--ink);min-height:40px;cursor:pointer}
 label.chk{display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font:500 15px 'Inter',sans-serif;color:var(--ink);margin:0}
 label.chk input{width:20px;height:20px;accent-color:var(--blue)}
+.abas{display:flex;gap:6px;margin:4px 0 10px}
+.abas button{flex:1;border:1px solid #cfd1d4;background:#fff;border-radius:10px;padding:10px;font:600 15px 'Inter',sans-serif;color:var(--ink);cursor:pointer}
+.abas button.sel{background:var(--ink);color:#fff;border-color:var(--ink)}
+.seg{display:flex;background:#e8e9eb;border-radius:11px;padding:3px;margin:6px 0}
+.seg button{flex:1;border:0;background:none;font:500 14px 'Inter',sans-serif;padding:8px 4px;border-radius:9px;color:#3a3f45;cursor:pointer}
+.seg button.sel{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.sm-cab{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#sm-titulo{font:400 24px/1.15 'Source Serif',serif;margin:6px 0 0}
+.sm-dias{display:flex;gap:6px;overflow-x:auto;margin:12px -16px 4px;padding:0 16px;scrollbar-width:none}
+.sm-dia{flex:none;width:46px;text-align:center;padding:7px 0;border-radius:12px;background:#fff;border:1px solid var(--line);font:500 11px 'Inter',sans-serif;color:var(--mute);cursor:pointer}
+.sm-dia b{display:block;font:600 17px 'Inter',sans-serif;color:var(--ink)}
+.sm-dia.hoje{background:var(--ink);border-color:var(--ink);color:#ccc}.sm-dia.hoje b{color:#fff}
+.sm-dia s{display:block;width:5px;height:5px;border-radius:5px;background:var(--blue);margin:4px auto 0;text-decoration:none}
+.sm-ev{background:#fff;border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:10px;padding:9px 12px;margin:8px 0;font-size:14px}
+.sm-ev b{font-weight:600}
+.sm-diat{margin:18px 0 6px;font:600 15px 'Inter',sans-serif;display:flex;justify-content:space-between}
+.chip{display:inline-flex;align-items:center;gap:5px;font:500 12px 'Inter',sans-serif;padding:3px 9px;border-radius:99px;background:#eceef0;color:#3a3f45;white-space:nowrap}
+.chip.ok{background:#e3f3ea;color:#1f7a4d}.chip.esp{background:#fff3d6;color:#8a5a00}.chip.az{background:#e6edff;color:#1f4fd1}
+.pr-meta{display:flex;gap:6px;flex-wrap:wrap;margin:3px 0}
+.vid-th{width:64px;aspect-ratio:4/5;border-radius:7px;flex:none;background:#2a2a2a;color:#fff;display:flex;align-items:center;justify-content:center;font:600 12px Inter,sans-serif}
+.grande-wrap{position:relative;margin:6px auto 0;max-width:420px}
+#grande{width:100%;display:block;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.12);touch-action:none}
+.mao{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;font:500 12.5px Inter,sans-serif;padding:5px 11px;border-radius:99px;white-space:nowrap;pointer-events:none}
+body:not(.com-imagem) .mao{display:none}
+body.com-imagem .zoom-l{display:flex}
+.zoom-l{display:flex;align-items:center;gap:12px;max-width:420px;margin:10px auto 0}.zoom-l input{flex:1}
+.lays{display:flex;gap:8px;overflow-x:auto;margin:6px 0 4px}
+.lay{flex:none;width:84px;border:0;background:none;padding:0;font:500 11.5px/1.25 'Inter',sans-serif;color:#3a3f45;cursor:pointer;text-align:center}
+.lay canvas{width:84px;border-radius:8px;border:2px solid transparent;display:block;margin-bottom:4px}
+.lay.sel canvas{border-color:var(--blue)}
+.pv-c{max-width:420px;max-height:92vh;overflow:auto}
+.fone{background:#000;border-radius:24px;padding:8px 0 0;margin:10px 0 0;overflow:hidden;color:#fff}
+.ig-h{display:flex;align-items:center;gap:9px;padding:6px 12px 9px;font:600 13.5px 'Inter',sans-serif}
+.ig-h img{width:30px;height:30px;border-radius:30px;object-fit:cover}
+.ig-img{position:relative;overflow-x:auto;display:flex;scroll-snap-type:x mandatory}
+.ig-img canvas{width:100%;flex:none;scroll-snap-align:start;display:block}
+.ig-leg{padding:8px 12px 14px;font-size:13.5px;line-height:1.35}.ig-leg span{color:#aaa}
+.ig-dots{display:flex;justify-content:center;gap:4px;padding:8px}.ig-dots i{width:6px;height:6px;border-radius:6px;background:#555}.ig-dots i:first-child{background:#3897f0}
+.perfil{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:#000}
+.perfil div{position:relative;aspect-ratio:3/4;overflow:hidden;background:#1c1c1c}
+.perfil canvas{position:absolute;height:100%;left:50%;top:0;transform:translateX(-50%)}
+.perfil .alvo{outline:3px solid var(--blue);outline-offset:-3px}
+.corte{position:relative;margin:12px auto 0;max-width:280px}.corte canvas{width:100%;display:block}
+.faixa{position:absolute;background:rgba(217,60,69,.35);border:1px dashed #d93c45}
+.st{position:relative;max-width:280px;margin:10px auto 0}.st canvas{width:100%;display:block;border-radius:12px}
+.st .z{position:absolute;left:0;right:0;background:rgba(47,107,255,.28);border:1px dashed #9db8ff;color:#fff;font:600 11.5px Inter,sans-serif;display:flex;align-items:center;justify-content:center}
+#ac-texto{width:100%;margin-top:8px}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
-  <div><div class="lab">Gerencial do $pot</div><h1>Conteúdo<i>.</i></h1></div>
-  <a class="volta" href="../">VOLTAR</a>
+  <div><div class="lab" style="font-weight:500;color:var(--mute)">Gerencial do $pot</div><h1>Conteúdo<i>.</i></h1></div>
+  <a class="volta" href="../">Voltar</a>
 </header>
 
-<section class="prontos">
-  <div class="barra" style="margin-top:4px"><span class="lab">Prontos para você</span><button type="button" class="mini-bt" id="pr-abrir">Ver os prontos</button></div>
-  <div id="pr-lista"></div>
-  <div id="pr-videos"></div>
-</section>
-<nav class="tipos" aria-label="Tipo de post">
-  <button type="button" data-tipo="A"><b>A</b>Texto com a sua foto</button>
-  <button type="button" data-tipo="B"><b>B</b>Imagem e texto</button>
-  <button type="button" data-tipo="C"><b>C</b>Post único</button>
-  <button type="button" data-tipo="V"><b>V</b>Vídeo curto</button>
-  <button type="button" data-tipo="D" disabled><b>D</b>Semana do $pot</button>
+<nav class="abas" aria-label="Telas">
+  <button type="button" data-aba="semana" class="sel">Semana</button>
+  <button type="button" data-aba="criar">Criar e editar</button>
 </nav>
 
+<section id="tela-semana">
+  <div id="sm-vazio"><p class="nota">Os posts da semana ficam guardados no seu GitHub privado. Toque para abrir com a sua senha.</p>
+    <div class="acoes"><button type="button" id="pr-abrir">Abrir a semana</button></div></div>
+  <div id="sm-conteudo" hidden>
+    <div class="sm-cab"><h2 id="sm-titulo"></h2><button type="button" class="mini-bt" id="sm-atualizar">Atualizar</button></div>
+    <p class="nota" id="sm-tema" style="margin-top:2px"></p>
+    <div class="sm-dias" id="sm-dias"></div>
+    <div id="sm-eventos"></div>
+    <div id="pr-lista"></div>
+    <div class="acoes"><button type="button" class="leve" id="sm-acont">+ Contar um acontecimento</button></div>
+    <p class="nota">Um evento que você foi, um cliente, uma notícia: eu monto um post só dele e outro dentro do tema da semana.</p>
+  </div>
+</section>
+
+<section id="tela-criar" hidden>
+<nav class="tipos" aria-label="Tipo de post">
+  <button type="button" data-tipo="A">Só texto</button>
+  <button type="button" data-tipo="B">Capa com foto e texto</button>
+  <button type="button" data-tipo="C">Post único com foto</button>
+  <button type="button" data-tipo="V">Vídeo</button>
+  </nav>
+
 <div id="modo-post">
+<div class="lab" style="margin-top:12px">Onde vai sair</div>
+<div class="seg" id="f-destino"><button type="button" data-d="feed">Feed</button><button type="button" data-d="stories">Stories</button><button type="button" data-d="feed,stories">Feed e Stories</button></div>
 <div class="barra">
-  <span class="lab" id="contagem"></span>
+  <span class="lab" id="contagem" style="white-space:nowrap"></span>
   <span class="sels"><select id="f-formato" aria-label="Formato">
-    <option value="4:5">Feed 4:5</option><option value="1:1">Feed quadrado</option><option value="9:16">Stories 9:16</option>
+    <option value="4:5">Retrato 4:5</option><option value="1:1">Quadrado 1:1</option><option value="9:16">Tela cheia 9:16</option>
   </select>
   <span class="so-carrossel"><select id="f-fundo" aria-label="Fundo">
     <option value="mesa">Capa e fim escuros</option><option value="claro">Tudo claro</option><option value="escuro">Tudo escuro</option>
@@ -135,12 +199,16 @@ label.chk input{width:20px;height:20px;accent-color:var(--blue)}
 
 <div class="tira" id="tira"></div>
 
+<div class="grande-wrap"><canvas id="grande" aria-label="Slide selecionado"></canvas><span class="mao" id="mao">Arraste a foto para posicionar</span></div>
+<div class="img-so zoom-l"><label for="f-zoom" style="margin:0">Zoom</label><input type="range" id="f-zoom" min="100" max="250" value="100"></div>
+<div class="lab" style="margin-top:12px">Desenho deste slide</div>
+<div class="lays" id="lays"></div>
 <section class="campos">
   <div class="cab">
     <span class="lab" id="n-slide"></span>
     <span class="mover so-carrossel">
-      <button type="button" id="bt-esq" aria-label="Mover para a esquerda"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
-      <button type="button" id="bt-dir" aria-label="Mover para a direita"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button type="button" id="bt-esq" aria-label="Mover para antes"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <button type="button" id="bt-dir" aria-label="Mover para depois"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
       <button type="button" id="bt-remover" class="rem" aria-label="Remover slide"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
     </span>
   </div>
@@ -155,11 +223,9 @@ label.chk input{width:20px;height:20px;accent-color:var(--blue)}
   <div class="img-so">
     <label>Foto</label>
     <div class="arq"><label class="bt" for="f-foto"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-8 7"/></svg>Escolher foto</label><input type="file" id="f-foto" accept="image/*"></div>
-    <div class="lado">
-      <div><label for="f-foco">Posição da foto</label><input type="range" id="f-foco" min="0" max="100"></div>
-      <div><label for="f-credito">Crédito</label><input type="text" id="f-credito" placeholder="Foto: nome"></div>
-    </div>
-    <label for="f-rotulos">Rótulos <small>linha em letra de terminal</small></label>
+    <input type="range" id="f-foco" min="0" max="100" hidden>
+    <label for="f-credito">Crédito da foto</label><input type="text" id="f-credito" placeholder="Foto: nome">
+    <label for="f-rotulos">Linha abaixo do título <small>curta, escrita normal</small></label>
     <input type="text" id="f-rotulos">
   </div>
 </section>
@@ -170,6 +236,7 @@ label.chk input{width:20px;height:20px;accent-color:var(--blue)}
 </section>
 
 <div class="acoes">
+  <button type="button" id="bt-previa" class="leve">Ver como fica no Instagram</button>
   <button type="button" id="ig-post"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg>Publicar no Instagram</button>
   <button type="button" id="bt-baixar" class="leve"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Salvar imagens</button>
   <button type="button" id="bt-copiar" class="leve">Copiar legenda</button>
@@ -213,10 +280,25 @@ label.chk input{width:20px;height:20px;accent-color:var(--blue)}
   <div class="barra"><span class="lab">Vídeos enviados</span><button type="button" class="mini-bt" id="ed-atualizar">Atualizar</button></div>
   <div id="ed-lista"></div>
 </section>
+</section>
 <div class="barra"><span class="lab">Publicações no Instagram</span><button type="button" class="mini-bt" id="ig-atualizar">Atualizar</button></div>
 <div id="ig-lista"></div>
 </div>
 <div class="msg" id="msg" hidden></div>
+<div class="dlg" id="pv-dlg" hidden><div class="dlg-c pv-c">
+  <div class="sm-cab"><b>Como fica publicado</b><button type="button" class="mini-bt" id="pv-fechar">Fechar</button></div>
+  <div class="seg" id="pv-abas"><button type="button" data-v="feed" class="sel">Feed</button><button type="button" data-v="perfil">Perfil</button><button type="button" data-v="stories">Stories</button></div>
+  <div id="pv-corpo"></div>
+  <p class="nota" id="pv-nota"></p>
+</div></div>
+<div class="dlg" id="ac-dlg" hidden><div class="dlg-c">
+  <b>Contar um acontecimento</b>
+  <p class="nota">O que aconteceu, quando, quem estava. Pode mandar fotos.</p>
+  <textarea id="ac-texto" rows="5" placeholder="Ex.: sábado 05/12 foi a convenção de fim de ano da Golden Invest XP, com premiação e novos sócios."></textarea>
+  <div class="arq" style="margin-top:8px"><label class="bt" for="ac-fotos">Escolher fotos</label><input type="file" id="ac-fotos" accept="image/*" multiple></div>
+  <p class="nota" id="ac-n"></p>
+  <div class="acoes"><button type="button" id="ac-ok">Enviar</button><button type="button" class="leve" id="ac-cancelar">Cancelar</button></div>
+</div></div>
 <div class="dlg" id="aj-dlg" hidden><div class="dlg-c">
   <b>Pedir ajuste</b>
   <p class="nota" id="aj-titulo"></p>
@@ -248,6 +330,7 @@ label.chk input{width:20px;height:20px;accent-color:var(--blue)}
 <script src="edicao.js"></script>
 <script src="instagram.js"></script>
 <script src="prontos.js"></script>
+<script src="previa.js"></script>
 <script src="video.js"></script>
 <script src="editor.js"></script>
 </body>

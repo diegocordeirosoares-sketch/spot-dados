@@ -48,6 +48,7 @@
       b.setAttribute('aria-label', 'Slide ' + (i + 1));
       var c = document.createElement('canvas'); c.width = M.W; c.height = M.altura(post);
       b.appendChild(c);
+      if (post.tipo !== 'C') { var n = document.createElement('i'); n.textContent = i + 1; b.appendChild(n); }
       b.addEventListener('click', function () { atual = i; montarTira(); montarCampos(); });
       tira.appendChild(b);
       M.desenhar(c, post, i);
@@ -60,10 +61,12 @@
       });
       tira.appendChild(mais);
     }
-    var sel = tira.children[atual]; if (sel && sel.scrollIntoView) sel.scrollIntoView({ inline: 'center', block: 'nearest' });
+    desenharGrande(); montarLayouts();
     $('#contagem').textContent = post.tipo === 'C' ? 'Post único' : post.slides.length + ' slides' + (post.slides.length > 7 ? ' (acima do padrão de 7)' : '');
   }
+  function desenharGrande() { var g = $('#grande'); g.width = M.W; g.height = M.altura(post); return M.desenhar(g, post, atual); }
   function redesenharAtual() {
+    desenharGrande();
     var c = $('#tira').children[atual]; if (c) M.desenhar(c.querySelector('canvas'), post, atual);
     if (post.tipo !== 'C') { // a régua e a numeração dependem do total
       Array.prototype.forEach.call($('#tira').querySelectorAll('canvas'), function (cv, i) { if (i !== atual) M.desenhar(cv, post, i); });
@@ -71,7 +74,7 @@
   }
 
   /* ---------- campos ---------- */
-  function comImagem() { return post.tipo === 'C' || (post.tipo === 'B' && atual === 0); }
+  function comImagem() { return M.layout(post, atual) !== 'texto' || !!post.slides[atual].imagem; }
   function montarCampos() {
     var s = post.slides[atual];
     $('#n-slide').textContent = post.tipo === 'C' ? 'Post' : 'Slide ' + (atual + 1) + ' de ' + post.slides.length;
@@ -81,6 +84,8 @@
     $('#f-rotulos').value = s.rotulos || '';
     $('#f-credito').value = s.credito || '';
     $('#f-foco').value = Math.round((s.foco == null ? 0.5 : s.foco) * 100);
+    $('#f-zoom').value = Math.round((s.zoom || 1) * 100);
+    marcarDestino();
     document.body.classList.toggle('com-imagem', comImagem());
     document.body.classList.toggle('tipo-c', post.tipo === 'C');
     $('#bt-esq').disabled = atual === 0; $('#bt-dir').disabled = atual === post.slides.length - 1;
@@ -106,9 +111,74 @@
   ligar('#f-titulo', 'titulo'); ligar('#f-texto', 'texto'); ligar('#f-fonte', 'fonte');
   ligar('#f-rotulos', 'rotulos'); ligar('#f-credito', 'credito');
   ligar('#f-foco', 'foco', function (v) { return Number(v) / 100; });
+  ligar('#f-zoom', 'zoom', function (v) { return Number(v) / 100; });
+
+  /* ---------- arrastar a foto no slide grande ---------- */
+  (function () {
+    var g = $('#grande'), ini = null;
+    g.addEventListener('pointerdown', function (e) {
+      var s = post.slides[atual]; if (!s.imagem || M.layout(post, atual) === 'texto') return;
+      ini = { x: e.clientX, y: e.clientY, fx: s.focoX == null ? 0.5 : s.focoX, fy: s.foco == null ? 0.5 : s.foco };
+      g.setPointerCapture(e.pointerId); $('#mao').hidden = true;
+    });
+    g.addEventListener('pointermove', function (e) {
+      if (!ini) return;
+      var s = post.slides[atual], r = g.getBoundingClientRect(), k = 1.6 / Math.max(1, s.zoom || 1);
+      // arrastar para a direita mostra mais da esquerda da foto
+      s.focoX = Math.min(1, Math.max(0, ini.fx - (e.clientX - ini.x) / r.width * k));
+      s.foco = Math.min(1, Math.max(0, ini.fy - (e.clientY - ini.y) / r.height * k));
+      clearTimeout(tRedes); tRedes = setTimeout(desenharGrande, 16);
+    });
+    function soltar() { if (!ini) return; ini = null; mudou(); }
+    g.addEventListener('pointerup', soltar); g.addEventListener('pointercancel', soltar);
+  })();
+
+  /* ---------- desenho de cada slide ---------- */
+  var LAYS = [['texto', 'Só texto'], ['foto', 'Foto com título'], ['caixa', 'Frase na caixa sobre a foto']];
+  function montarLayouts() {
+    var el = $('#lays'); el.innerHTML = '';
+    var atualL = M.layout(post, atual);
+    LAYS.forEach(function (l) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'lay' + (l[0] === atualL ? ' sel' : '');
+      var c = document.createElement('canvas'); c.width = M.W; c.height = M.altura(post); b.appendChild(c);
+      b.appendChild(document.createTextNode(l[1]));
+      var cp = clonar(post); cp.slides[atual].layout = l[0];
+      if (l[0] !== 'texto' && !cp.slides[atual].imagem) cp.slides[atual].imagem = EXEMPLO_C.slides[0].imagem;
+      M.desenhar(c, cp, atual);
+      b.addEventListener('click', function () {
+        var s = post.slides[atual]; s.layout = l[0];
+        if (l[0] !== 'texto' && !s.imagem) aviso('Escolha uma foto para este slide logo abaixo');
+        mudou(true);
+      });
+      el.appendChild(b);
+    });
+  }
+
+  /* ---------- onde vai sair ---------- */
+  function destinos() { return post.destinos || (post.cfg.formato === '9:16' ? ['stories'] : ['feed']); }
+  function marcarDestino() {
+    var d = destinos().join(',');
+    Array.prototype.forEach.call(document.querySelectorAll('#f-destino button'), function (b) { b.classList.toggle('sel', b.dataset.d === d); });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('#f-destino button'), function (b) {
+    b.addEventListener('click', function () {
+      post.destinos = b.dataset.d.split(',');
+      // só Stories: o desenho vira tela cheia; com Feed, volta ao retrato se estava em tela cheia
+      if (b.dataset.d === 'stories') post.cfg.formato = '9:16';
+      else if (post.cfg.formato === '9:16') post.cfg.formato = '4:5';
+      mudou(true);
+    });
+  });
+  window.__destinos = destinos;
+
   $('#f-legenda').addEventListener('input', function (e) { post.legenda = e.target.value; contarLegenda(); salvar(true); });
   $('#f-fundo').addEventListener('change', function (e) { post.cfg.fundo = e.target.value; mudou(true); });
-  $('#f-formato').addEventListener('change', function (e) { post.cfg.formato = e.target.value; mudou(true); });
+  $('#f-formato').addEventListener('change', function (e) {
+    post.cfg.formato = e.target.value;
+    if (e.target.value === '9:16') post.destinos = ['stories'];
+    else if (destinos().join() === 'stories') post.destinos = ['feed'];
+    mudou(true);
+  });
 
   $('#f-foto').addEventListener('change', function (e) {
     var arq = e.target.files && e.target.files[0]; if (!arq) return;
@@ -215,8 +285,10 @@
   // abre um post pronto (da semana) no editor
   window.__abrirPost = function (p) {
     post = clonar(p); post.cfg = Object.assign({}, CFG, p.cfg || {}); atual = 0;
+    if (window.__sugestao && window.__sugestao.destinos) post.destinos = window.__sugestao.destinos.slice();
+    if (window.__abas) window.__abas('criar');
     if (document.body.classList.contains('modo-v')) modoVideo(false);
-    mudou(true); window.scrollTo({ top: document.querySelector('#modo-post').offsetTop - 10, behavior: 'smooth' });
+    mudou(true); window.scrollTo({ top: 0 });
   };
 
   function comecar() {

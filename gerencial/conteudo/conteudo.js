@@ -218,8 +218,8 @@
       ctx.fillStyle = g; ctx.fillRect(0, hImg - 300, W, 300);
     } else {
       ctx.fillStyle = '#1d1d1d'; ctx.fillRect(0, 0, W, hImg);
-      ctx.font = f('mono', 22); ctx.fillStyle = t.cinza; ctx.textAlign = 'center';
-      ctx.fillText('ESCOLHA UMA FOTO', W / 2, hImg / 2); ctx.textAlign = 'left';
+      ctx.font = f('sans', 30); ctx.fillStyle = t.cinza; ctx.textAlign = 'center';
+      ctx.fillText('Escolha uma foto', W / 2, hImg / 2); ctx.textAlign = 'left';
     }
     if (s.credito) {
       ctx.save(); ctx.font = f('sans', 19); ctx.fillStyle = 'rgba(247,247,245,.7)';
@@ -286,7 +286,7 @@
     if (canvas.height !== h) canvas.height = h;
     return Promise.all([imagem(post.cfg.foto), imagem(s.imagem)]).then(function (r) {
       H = canvas.height;
-      var story = H === 1920; cimaExtra = story ? 200 : 0; baixoExtra = story ? 230 : 0;
+      var story = H === 1920; cimaExtra = story ? 260 : 0; baixoExtra = story ? 310 : 0;
       ctx.clearRect(0, 0, W, H);
       var lay = layout(post, i);
       if (lay === 'foto') slideImagem(ctx, s, post.cfg, i + 1, total, r[0], r[1]);

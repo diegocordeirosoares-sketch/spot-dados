@@ -95,12 +95,12 @@
       if (midiasSt.length) pedido.midiasStories = midiasSt;
       if (escolha.quando) pedido.quando = escolha.quando;
       return E.gravar(base + 'pedido.json', E.b64DeTexto(JSON.stringify(pedido, null, 1)), 'Instagram ' + id + ': pedido', REPO, RAMO);
-    }).then(function () { guardar({ id: id, destinos: escolha.destinos, n: arquivos.length, video: /video/.test(arquivos[0].type), quando: escolha.quando || '' }); return id; });
+    }).then(function () { guardar({ id: id, postId: (window.__sugestao || {}).id || '', destinos: escolha.destinos, n: arquivos.length, video: /video/.test(arquivos[0].type), quando: escolha.quando || '' }); return id; });
   }
 
-  function publicar(arquivos, opcoes, resumo, legenda, botao, extraStories) {
+  function publicar(arquivos, opcoes, resumo, legenda, botao, extraStories, marcar) {
     var txt = botao && botao.textContent, sug = window.__sugestao || {}, escolhida;
-    return perguntar({ opcoes: opcoes, resumo: resumo, legenda: legenda, marcar: sug.destinos, quando: sug.quando }).then(function (escolha) {
+    return perguntar({ opcoes: opcoes, resumo: resumo, legenda: legenda, marcar: marcar || sug.destinos, quando: sug.quando }).then(function (escolha) {
       escolhida = escolha;
       return E.pedirSenha().then(function () {
         if (botao) botao.disabled = true;
@@ -127,7 +127,7 @@
       b.disabled = false;
       var n = arqs.length;
       var st = formato === '9:16' ? null : function () { return window.__gerarArquivos('9:16'); }; // Stories ganha versão própria em tela cheia
-      return publicar(arqs, opcoesImagens(formato, n), n + (n > 1 ? ' imagens' : ' imagem') + ', formato ' + formato + '.', post.legenda || '', b, st);
+      return publicar(arqs, opcoesImagens(formato, n), n + (n > 1 ? ' imagens' : ' imagem') + ', formato ' + formato + '.', post.legenda || '', b, st, window.__destinos && window.__destinos());
     }, function () { b.disabled = false; });
   }
 
@@ -179,6 +179,6 @@
     $('#ig-atualizar').addEventListener('click', function () { E.pedirSenha().then(atualizar, function () {}); });
     desenhar();
   }
-  window.MesaInstagram = { iniciar: iniciar, publicarVideo: publicarVideo, atualizar: atualizar, _opcoesImagens: opcoesImagens, _opcoesVideo: opcoesVideo };
+  window.MesaInstagram = { lista: lista, estado: function (id) { return (cache[id] || {}).estado; }, iniciar: iniciar, publicarVideo: publicarVideo, atualizar: atualizar, _opcoesImagens: opcoesImagens, _opcoesVideo: opcoesVideo };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
