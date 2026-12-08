@@ -237,7 +237,7 @@
     ]
   },
   "termometros": {
-    "hora": "8h30",
+    "hora": "11:40",
     "fonte": "Yahoo Finance",
     "destaque": null,
     "itens": [
@@ -246,11 +246,11 @@
         "grupo": "agenda",
         "nome": "EWZ",
         "pais": "BR",
-        "detalhe": "pré-mercado",
-        "valor": 31.16,
+        "detalhe": "Yahoo Finance, pregão de Nova York. Brasil cai com a reação ao pacote fiscal",
+        "valor": 30.38,
         "casas": 2,
         "prefixo": "US$ ",
-        "variacaoPct": 0.48
+        "variacaoPct": -2.05
       },
       {
         "id": "eem",
@@ -317,5 +317,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-08T10:53:10-03:00"
+  "atualizadoEm": "2026-12-08T11:40:37-03:00"
 }
