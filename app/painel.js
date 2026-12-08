@@ -1506,7 +1506,7 @@
   function enviarCartao(info, comoRecado) {
     if (!info || !window.SpotCartaoImagem) return;
     var eti = comoRecado === 'audio' ? 'áudio do Diego' : 'cartão da Mesa';
-    var claro = comoRecado === 'audio' && EM_WEB, nav = '<div class="fc-nav"><span></span><button type="button" class="fc-x" data-fechar aria-label="Fechar">' + I_X + '</button></div>';
+    var claro = EM_WEB, nav = '<div class="fc-nav"><span></span><button type="button" class="fc-x" data-fechar aria-label="Fechar">' + I_X + '</button></div>';
     if (claro) abrirFolha(nav + '<div class="ilha ilha-form ilha-cartao"><p class="folha-sub">Preparando a imagem…</p></div>', true, 'clara');
     else abrirFolha('<p class="folha-eti">' + eti + '</p><p class="folha-sub">Preparando a imagem…</p>', true);
     (comoRecado === 'audio' ? SpotCartaoImagem.audio(info) : comoRecado ? SpotCartaoImagem.recado(info) : SpotCartaoImagem.desenhar(info)).then(function (blob) {
@@ -1515,7 +1515,7 @@
       cartaoPronto = { file: new File([blob], nome, { type: 'image/png' }), url: url, texto: comoRecado === 'audio' ? 'Ouça o áudio do Diego no app do $pot: https://app.mesadecambio.com.br/' : '' };
       var pode = navigator.canShare && navigator.canShare({ files: [cartaoPronto.file] });
       if (claro) {
-        var fc = abrirFolha(nav + '<div class="ilha ilha-form ilha-cartao"><img class="folha-cartao" src="' + url + '" alt="Imagem do áudio do Diego">' +
+        var fc = abrirFolha(nav + '<div class="ilha ilha-form ilha-cartao"><img class="folha-cartao" src="' + url + '" alt="' + (comoRecado === 'audio' ? 'Imagem do áudio do Diego' : 'Cartão da Mesa de Câmbio') + '">' +
           (pode ? '<button class="folha-ok folha-env" type="button" data-cartao-ir>' + I_ENVIAR + 'Enviar a imagem</button>' : '') +
           '<div class="vid-vaga" hidden></div>' +
           '<a class="folha-leve" href="' + url + '" download="' + nome + '">Salvar a imagem</a></div>', true, 'clara');
