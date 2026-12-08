@@ -3,7 +3,10 @@
 (function (raiz) {
   var W = 1080, M = 64, CX = 64, CW = 952, PAD = 48;
   var COR = { fundo: '#121212', cartao: '#191C20', fio: '#34383d', texto: '#F7F7F5', suave: '#d9dbde', cinza: '#8E8E8E', rot: '#c9ccd0', azul: '#4F86C6', up: '#FF5C5C', dn: '#3DDC84', eq: '#d9dbde' };
-  var F = { serif: '"Plex Serif", Georgia, serif', sans: '"Plex Sans", system-ui, sans-serif', mono: '"Plex Mono", ui-monospace, monospace' };
+  var F = { serif: '"Plex Serif", Georgia, serif', sans: '"Plex Sans", system-ui, sans-serif', mono: '"Plex Sans", system-ui, sans-serif' };
+  // 08/12 (Diego): nada de letra de terminal em caixa alta espaçada nas peças; rótulo em escrita normal
+  var SIGLAS = /\b(usd|brl|eua|ipca|pce|cpi|pib|ptax|fed|bc|xp|ibge|dxy|ewz|eem|copom|ppi|jolts|ism|pmi|ue|ocde|fmi)\b/gi;
+  function normal(t) { t = String(t || ''); if (/[a-zà-ú]/.test(t)) return t; t = t.toLowerCase().replace(SIGLAS, function (m) { return m === 'copom' ? 'Copom' : m.toUpperCase(); }); t = t.replace(/\bdiego\b/g, 'Diego'); return t.charAt(0).toUpperCase() + t.slice(1); }
 
   function carregarFontes() {
     if (!document.fonts || !document.fonts.load) return Promise.resolve();
@@ -23,7 +26,8 @@
     return linhas;
   }
   function espacado(ctx, txt, x, y, esp, alinhar) {
-    // letra de terminal com espaço entre letras (rótulos em maiúsculas)
+    // 08/12: virou escrita normal, sem espaço entre letras
+    txt = normal(txt); esp = 0;
     var al = ctx.textAlign; ctx.textAlign = 'left';
     var w = 0, cs = Array.from(txt); cs.forEach(function (c) { w += ctx.measureText(c).width + esp; }); w -= esp;
     var px = alinhar === 'right' ? x - w : x;
@@ -60,7 +64,8 @@
     return Promise.all([carregarFontes(), imagem(info.foto && info.foto.url), imagem('imagens/diego.jpg')]).then(function (r) {
       var foto = r[1], eu = r[2];
       // 1ª passada mede a altura; 2ª desenha
-      function pintar(ctx, so) {
+      function pintar(ctx, so, desloca) {
+        desloca = desloca || 0;
         var y = 0, IX = CX + PAD, IW = CW - PAD * 2;
         var T = function (font, cor) { ctx.font = font; ctx.fillStyle = cor; };
         // cabeçalho
@@ -71,8 +76,9 @@
         T('600 30px ' + F.sans, COR.texto); if (!so) ctx.fillText(info.data.slice(8, 10) + ' ' + MES[+info.data.slice(5, 7) - 1] + ' ' + info.data.slice(0, 4), W - M, 98);
         T('400 26px ' + F.sans, COR.cinza); if (!so) ctx.fillText(DIA[dt.getUTCDay()], W - M, 140);
         ctx.textAlign = 'left';
-        var top = 190; y = top;
-        var fh = foto ? 300 : 0;
+        var top = 190; y = top + desloca;
+        // 08/12 (Diego): texto curto não deixa vão escuro embaixo; a foto cresce (ou, sem foto, o texto desce ao meio)
+        var fh = foto ? 300 + desloca : 0;
         y += foto ? 92 : 72;
         // rótulo e manchete
         T('600 24px ' + F.mono, COR.rot); if (!so) espacado(ctx, info.rotulo || '', IX, y, 1.5);
@@ -164,10 +170,12 @@
       c.width = W; c.height = 10;
       var med = pintar(ctx, true);
       var abaixo = info.tipo === 'dado' && info.fonte ? 60 : 0;
+      var sobra = 1350 - 230 - abaixo - med.fim, desl = sobra > 0 ? Math.round(foto ? sobra : sobra / 2) : 0;
+      if (desl) { med = pintar(ctx, true, desl); if (!foto) med.top = 190; }
       var H = Math.max(1350, med.fim + abaixo + 230);
       c.height = H; ctx = c.getContext('2d');
       // texto curto do Diego: o cartão desce até perto da assinatura (sem um vão vazio no meio da imagem)
-      if (info.tipo === 'texto' && med.fim < H - 230) med.fim = H - 230;
+      if (med.fim < H - 230 - abaixo) med.fim = H - 230 - abaixo;
       ctx.fillStyle = COR.fundo; ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = COR.cartao; redondo(ctx, CX, med.top, CW, med.fim - med.top, 44); ctx.fill();
       if (foto) {
@@ -178,7 +186,7 @@
           if (cred) { ctx.font = '400 19px ' + F.mono; var cw = ctx.measureText(cred).width + cred.length * 0.6 + 26; ctx.fillStyle = 'rgba(18,18,18,.86)'; redondo(ctx, CX + CW - 40 - cw, med.top + 28, cw, 36, 7); ctx.fill(); ctx.fillStyle = '#e6e8ea'; espacado(ctx, cred, CX + CW - 53, med.top + 53, 0.6, 'right'); }
         }
       }
-      pintar(ctx, false);
+      pintar(ctx, false, desl);
       if (abaixo) { ctx.font = '400 20px ' + F.sans; ctx.fillStyle = COR.cinza; ctx.fillText('Fonte: ' + info.fonte, CX + 8, med.fim + 46); }
       // assinatura
       var ay = H - 130;
