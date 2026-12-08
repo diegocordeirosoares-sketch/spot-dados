@@ -1611,6 +1611,11 @@
       topo.appendChild(acoes);
       var be = acoes.querySelector('[data-mi-env]'); if (be) be.onclick = function () { conta('toque/mesa-aviso-enviar'); enviarCartao(infoDaLinha(chave)); };
     }
+    // 08/12 (Diego): o $pot fica vivo acima do cartão, fora dele, na área desfocada e no meio da tela
+    var sp = document.createElement('div'); sp.className = 'mi-spot'; sp.setAttribute('aria-hidden', 'true'); sp.innerHTML = SpotDesenho.svg('mi-'); f.appendChild(sp);
+    spotVivo(sp.querySelector('svg'), 'mi-');
+    var poe = function () { if (!document.contains(sp)) return; var rr = fo.getBoundingClientRect(); sp.style.top = Math.round(rr.top - 104) + 'px'; };
+    poe(); [60, 160, 340, 600].forEach(function (ms) { setTimeout(poe, ms); });
     if (i < 0 || lista.length < 2) return;
     var ant = lista[i - 1], prox = lista[i + 1];
     var seta = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (d < 0 ? 'M14.5 6l-6 6 6 6' : 'M9.5 6l6 6-6 6') + '"/></svg>'; };
@@ -2829,12 +2834,112 @@
     b.addEventListener('pointerup', solta); b.addEventListener('pointercancel', solta);
     addEventListener('resize', colocarSpot);
   }
+  // ---------- 08/12 (Diego): o $pot solta recados sozinho no dia a dia, sem incomodar ----------
+  // Antes de dado forte (Payroll, Fed, Copom, leilão do BC, inflação, PIB): um comentário 1 h antes; nos últimos
+  // 15 min a antena vira relógio; quando o resultado chega, ele conta o que saiu e a taxa de agora.
+  // Freios: cada recado uma vez; 15 min entre recados (o do resultado fura a fila); no máximo 6 por dia;
+  // nunca com menu, folha, aviso ou tour abertos; "Silenciar hoje" no próprio balão.
+  var FORTE = /payroll|fed\b|fomc|copom|leil[aã]o|ipca|pce|cpi|infla|pib|gdp|juros/i;
+  var CONTA = { em: 0, t: null, titulo: '' };
+  function regRecados() { try { var o = JSON.parse(localStorage.getItem('spot-recados')) || {}; return o.dia === hojeBR() ? o : { dia: hojeBR(), ja: {}, n: 0, ult: 0 }; } catch (e) { return { dia: hojeBR(), ja: {}, n: 0, ult: 0 }; } }
+  function gravarRecados(o) { try { localStorage.setItem('spot-recados', JSON.stringify(o)); } catch (e) {} }
+  function eventoForte(e) { return FORTE.test((e.tipo || '') + ' ' + (e.titulo || '')); }
+  function nomeEv(e) { return e.nomeCurto || String(e.titulo || '').replace(/\s*\(.*?\)\s*/g, ' ').trim(); }
+  function frase1(t) { t = String(t || ''); var m = t.match(/^.*?[.!?](\s|$)/); return (m ? m[0] : t).trim(); }
+  function ocupado() { return !!document.querySelector('#folha:not([hidden]).aberta, .sr-menu, .sr-ini, .tour, .aviso-g, .ouvir') || document.hidden; }
+  function recados(d) {
+    if (!EM_WEB || !spot || !d || !d.agenda || (d.edicao && d.edicao.status === 'historical')) return;
+    clearTimeout(recados.t); recados.t = setTimeout(function () { recados(estado.dados); }, 30000);
+    var reg = regRecados(), agora = Date.now();
+    contagem(d);
+    if (reg.calar || ocupado() || document.querySelector('.sp-recado')) return;
+    var cands = [];
+    d.agenda.forEach(function (e) {
+      if (!eventoForte(e)) return;
+      var t = new Date(e.em).getTime(), min = (t - agora) / 60000, id = F.dataISO(e.em) + ':' + e.id;
+      if (e.resultado && !reg.ja[id + ':saiu']) {
+        var re = e.resultado, quando = re.em ? new Date(re.em).getTime() : t;
+        if (agora - quando < 40 * 60000) cands.push({ k: id + ':saiu', fura: 1, e: e, tipo: 'saiu' });
+      } else if (!e.resultado && min > 0 && min <= 15 && !reg.ja[id + ':15']) cands.push({ k: id + ':15', e: e, tipo: '15', min: min });
+      else if (!e.resultado && min > 15 && min <= 65 && !reg.ja[id + ':60']) cands.push({ k: id + ':60', e: e, tipo: '60', min: min });
+    });
+    if (!cands.length) return;
+    var c = cands.filter(function (x) { return x.fura; })[0] || cands[0];
+    if (!c.fura && (reg.n >= 6 || agora - (reg.ult || 0) < 15 * 60000)) return;
+    reg.ja[c.k] = agora; reg.n = (reg.n || 0) + 1; reg.ult = agora; gravarRecados(reg);
+    var e = c.e, tx = taxaDoSpot(), txt, meta;
+    if (c.tipo === 'saiu') {
+      var r = e.resultado;
+      txt = '<b>' + esc(nomeEv(e)) + '</b>: saiu. ' + esc(r.frase || (r.realizado ? 'Veio ' + r.realizado + (r.consenso ? ', esperado ' + r.consenso : '') + '.' : ''));
+      meta = tx.taxa ? 'Dólar agora: R$ ' + tx.taxa : 'Toque para ver na Mesa';
+    } else if (c.tipo === '15') {
+      txt = '<b>' + esc(nomeEv(e)) + '</b> sai daqui a pouco. Deixei o relógio na minha antena.';
+      meta = 'Às ' + horaDe(e.em);
+    } else {
+      txt = '<b>' + esc(nomeEv(e)) + '</b> às ' + horaDe(e.em) + '. ' + esc(frase1(e.descricao));
+      meta = 'Faltam ' + Math.round(c.min) + ' min';
+    }
+    balaoRecado(txt, meta, function () { var k = 'ft:' + F.dataISO(e.em) + ':' + e.id; irPara('mesa'); setTimeout(function () { if (document.querySelector('#p-mesa [data-mesa-item="' + k + '"]')) abrirItemMesa(k); }, 450); }, c.tipo === 'saiu' ? 'deal' : 'focus');
+    conta('recado/' + c.tipo);
+  }
+  // relógio na antena nos últimos 15 min antes de um dado forte
+  function contagem(d) {
+    var agora = Date.now(), alvo = null;
+    (d.agenda || []).forEach(function (e) { if (e.resultado || !eventoForte(e)) return; var t = new Date(e.em).getTime(); if (t > agora && t - agora <= 15 * 60000 && (!alvo || t < new Date(alvo.em).getTime())) alvo = e; });
+    var svg = spot && spot.el.querySelector('svg.spot-svg'); if (!svg) return;
+    if (!alvo) { if (CONTA.em) { CONTA.em = 0; clearInterval(CONTA.t); antenaWeb(d, spot.decisao()); } return; }
+    var em = new Date(alvo.em).getTime(); if (CONTA.em === em) return;
+    CONTA.em = em; clearInterval(CONTA.t);
+    var passo = function () {
+      var ms = CONTA.em - Date.now();
+      if (ms <= 0) { CONTA.em = 0; clearInterval(CONTA.t); antenaWeb(estado.dados, spot.decisao()); return; }
+      var sg = Math.ceil(ms / 1000); SpotDesenho.antena(svg, spot.prefixo, Math.floor(sg / 60) + ':' + String(sg % 60).padStart(2, '0'), 'eq');
+    };
+    passo(); CONTA.t = setInterval(passo, 1000);
+  }
+  // balão branco ao lado do $pot (o mesmo desenho do balão do menu), some sozinho em 10 s
+  function balaoRecado(html, meta, aoTocar, olhos) {
+    var r = retSpot(); if (!r) return;
+    var b = document.createElement('div'); b.className = 'sp-recado'; b.setAttribute('role', 'status');
+    b.innerHTML = '<button type="button" class="spr-corpo"><span class="spr-t">' + html + '</span>' + (meta ? '<small>' + esc(meta) + '</small>' : '') + '</button><button type="button" class="spr-calar">Silenciar hoje</button>';
+    document.body.appendChild(b);
+    var W = innerWidth, bw = Math.min(260, W - 40);
+    b.style.width = bw + 'px';
+    // acompanha o $pot (ele anda pela tela procurando espaço livre)
+    var pos = function () {
+      var r = retSpot(); if (!r || !document.contains(b)) return;
+      var h = b.offsetHeight, cx = r.left + r.width / 2, cy = r.top + r.height / 2, lado = null, x, y;
+      if (W - r.right - 24 >= bw) lado = 'dir'; else if (r.left - 24 >= bw) lado = 'esq';
+      if (lado) {
+        x = lado === 'dir' ? r.right + 8 : r.left - bw - 8;
+        y = Math.max(60, Math.min(innerHeight - h - 110, cy - h / 2));
+        b.style.setProperty('--bico', Math.max(18, Math.min(h - 18, cy - y)) + 'px');
+      } else {
+        // sem espaço do lado: o balão fica em cima do $pot (ou embaixo, se não couber), com o bico apontando para ele
+        lado = r.top - h - 44 > 60 ? 'cima' : 'baixo';
+        x = Math.max(16, Math.min(W - bw - 16, cx - bw / 2));
+        y = lado === 'cima' ? r.top - h - 10 : r.bottom + 10;
+        b.style.setProperty('--bicox', Math.max(22, Math.min(bw - 22, cx - x)) + 'px');
+      }
+      b.style.left = x + 'px'; b.style.top = y + 'px';
+      ['dir', 'esq', 'cima', 'baixo'].forEach(function (k) { b.classList.toggle('spr-' + k, k === lado); });
+    };
+    pos(); var tp = setInterval(function () { if (!document.contains(b)) { clearInterval(tp); return; } pos(); }, 250);
+    requestAnimationFrame(function () { b.classList.add('on'); });
+    try { var svg = svgDoSpot(); if (svg && olhos) { SpotDesenho.aplicar(svg, spot.prefixo, { olhos: olhos, etiqueta: null, legenda: '' }); setTimeout(function () { var dc = spot.decisao(); if (dc) SpotDesenho.aplicar(svg, spot.prefixo, dc); }, 9000); } } catch (e) {}
+    var fim = function () { b.classList.remove('on'); setTimeout(function () { b.remove(); }, 260); };
+    var t = setTimeout(fim, 10000);
+    b.querySelector('.spr-corpo').onclick = function () { clearTimeout(t); fim(); if (aoTocar) aoTocar(); };
+    b.querySelector('.spr-calar').onclick = function () { clearTimeout(t); fim(); var o = regRecados(); o.calar = 1; gravarRecados(o); conta('recado/calar'); };
+  }
+  window.SpotRecadoTeste = balaoRecado;
   // olhos que viram placar: seta e variação do dia, alternando com os olhos (igual ao $pot do computador)
   var timerPlacar = null, mostrandoPlacar = false;
   // cotação na antena do $pot (app e painel): vermelho na alta, verde na queda
   function antenaWeb(d, dec) {
     var c = d && d.cotacao, svg = spot && spot.el.querySelector('svg.spot-svg'); if (!svg) return;
     var v = dec && dec.variacao, sentido = v == null || isNaN(v) ? 'eq' : v > 0.0049 ? 'up' : v < -0.0049 ? 'dn' : 'eq';
+    if (CONTA.em) return; // contando para um dado: a antena mostra o relógio
     SpotDesenho.antena(svg, spot.prefixo, c && c.valor != null ? F.num(c.valor, c.casas || 3) : '', sentido);
   }
   function cicloPlacar() {
@@ -3133,7 +3238,7 @@
     var tocando = Array.prototype.some.call(document.querySelectorAll('.player audio'), function (a) { return !a.paused; });
     if (!tocando) renderAgora(d);
     renderMexeu(d); if (!tocando) renderVem(d); renderConsulta(d); if (EM_WEB) renderMesa(d);
-    if (spot) { var dec = spot.atualizar(d); rodape(dec); reagir(dec); if (EM_WEB) { antenaWeb(d, dec); conferirAlertas(d); completarPerfil(); if (!conferirVencimentos.feito) { conferirVencimentos.feito = 1; setTimeout(conferirVencimentos, 2500); } cicloPlacar(); } }
+    if (spot) { var dec = spot.atualizar(d); rodape(dec); reagir(dec); if (EM_WEB) { antenaWeb(d, dec); conferirAlertas(d); completarPerfil(); if (!conferirVencimentos.feito) { conferirVencimentos.feito = 1; setTimeout(conferirVencimentos, 2500); } if (!recados.t) recados.t = setTimeout(function () { recados(estado.dados); }, 4000); cicloPlacar(); } }
   }
 
   function avisarAberto() {

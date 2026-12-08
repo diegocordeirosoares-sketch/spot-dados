@@ -1793,3 +1793,21 @@ body.em-web .folha-suspensa .pn-ic{background:#17191B;color:#fff}
 .folha-item .mi-bt:disabled{opacity:.18}
 .folha-item>.folha-leve[data-fechar]{display:none}
 body.em-web .folha-item .folha-eti{font:400 13px "Plex Sans",SpotInter,system-ui,sans-serif;color:#7A766E;letter-spacing:0;text-transform:none}
+/* $pot vivo acima do aviso da Mesa */
+.mi-spot{position:fixed;left:50%;width:96px;height:90px;margin-left:-48px;top:40%;z-index:1;pointer-events:none;display:grid;place-items:center;transition:top .25s cubic-bezier(.2,.9,.3,1)}
+.mi-spot svg{width:96px;height:90px;overflow:visible;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35))}
+/* recado do $pot: balão branco ao lado dele */
+.sp-recado{position:fixed;z-index:90;opacity:0;transform:scale(.92);transition:opacity .2s,transform .25s cubic-bezier(.2,.9,.3,1)}
+.sp-recado.spr-dir{transform-origin:0 var(--bico,40px)}.sp-recado.spr-esq{transform-origin:100% var(--bico,40px)}
+.sp-recado.on{opacity:1;transform:none}
+.sp-recado::before{content:"";position:absolute;top:calc(var(--bico,40px) - 8px);width:16px;height:16px;background:#FBFAF7;border-radius:3px;transform:rotate(45deg)}
+.sp-recado.spr-dir::before{left:-6px}.sp-recado.spr-esq::before{right:-6px}
+.spr-corpo{position:relative;display:block;width:100%;text-align:left;border:0;background:#FBFAF7;border-radius:20px;padding:13px 16px 12px;box-shadow:0 14px 34px rgba(0,0,0,.35);cursor:pointer;color:#17191B}
+.spr-t{display:block;font:300 17px/1.32 "Plex Serif",Georgia,serif}
+.spr-t b{font-weight:500}
+.spr-corpo small{display:block;margin-top:6px;font:400 12.5px "Plex Sans",SpotInter,system-ui,sans-serif;color:#7A766E}
+.spr-calar{display:block;margin:6px 0 0 auto;border:0;background:rgba(20,22,24,.7);color:#C9CCCF;border-radius:999px;padding:5px 11px;font:400 12px "Plex Sans",SpotInter,system-ui,sans-serif;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.sp-recado.spr-cima::before{top:auto;bottom:-6px;left:calc(var(--bicox,40px) - 8px)}
+.sp-recado.spr-baixo::before{top:-6px;left:calc(var(--bicox,40px) - 8px)}
+.sp-recado.spr-cima{transform-origin:var(--bicox,40px) 100%}.sp-recado.spr-baixo{transform-origin:var(--bicox,40px) 0}
+.sp-recado.spr-cima .spr-calar{position:absolute;right:0;top:-34px;margin:0}
