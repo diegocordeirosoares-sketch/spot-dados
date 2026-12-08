@@ -40,16 +40,17 @@
   function gh(caminho, op) {
     op = op || {};
     var h = { Authorization: 'Bearer ' + chave, Accept: op.cru ? 'application/vnd.github.raw' : 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
-    return fetch(API + caminho, { method: op.method || 'GET', cache: 'no-store', headers: h, body: op.body ? JSON.stringify(op.body) : undefined }).then(function (r) {
+    var base = op.repo ? 'https://api.github.com/repos/' + DONO + '/' + op.repo : API;
+    return fetch(base + caminho, { method: op.method || 'GET', cache: 'no-store', headers: h, body: op.body ? JSON.stringify(op.body) : undefined }).then(function (r) {
       if (r.status === 404 && op.pode404) return null;
       if (!r.ok) return r.json().catch(function () { return {}; }).then(function (j) { var e = new Error(j.message || ('GitHub respondeu ' + r.status)); e.status = r.status; throw e; });
       return op.cru ? r.blob() : r.status === 204 ? {} : r.json();
     });
   }
-  function gravar(caminho, b64, msg) { return gh('/contents/' + caminho, { method: 'PUT', body: { message: msg, content: b64, branch: RAMO } }); }
+  function gravar(caminho, b64, msg, repo, ramo) { return gh('/contents/' + caminho, { method: 'PUT', repo: repo, body: { message: msg, content: b64, branch: ramo || RAMO } }); }
   function b64DeBlob(b) { return new Promise(function (ok, falha) { var r = new FileReader(); r.onload = function () { ok(String(r.result).split(',')[1]); }; r.onerror = falha; r.readAsDataURL(b); }); }
   function b64DeTexto(s) { var b = new TextEncoder().encode(s), r = ''; for (var i = 0; i < b.length; i += 0x8000) r += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(r); }
-  function lerJSON(caminho) { return gh('/contents/' + caminho + '?ref=' + RAMO + '&t=' + Date.now(), { pode404: true }).then(function (j) { return j ? JSON.parse(new TextDecoder().decode(deB64(j.content.replace(/\n/g, '')))) : null; }); }
+  function lerJSON(caminho, repo, ramo) { return gh('/contents/' + caminho + '?ref=' + (ramo || RAMO) + '&t=' + Date.now(), { pode404: true, repo: repo }).then(function (j) { return j ? JSON.parse(new TextDecoder().decode(deB64(j.content.replace(/\n/g, '')))) : null; }); }
 
   function carimbo() {
     var p = {}; new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' })
@@ -76,7 +77,7 @@
         versao: 1, id: id, criadoEm: new Date().toISOString(),
         video: n <= 1 ? { arquivo: nomes[0] } : { partes: nomes },
         topo: dados.topo || '', falas: String(dados.falas || '').split('\n').map(function (x) { return x.trim(); }).filter(Boolean),
-        zoom: !!dados.zoom, legendaFala: !!dados.legendaFala, pedido: dados.pedido || '', legendaPost: dados.legenda || ''
+        formato: dados.formato || '9:16', zoom: !!dados.zoom, legendaFala: !!dados.legendaFala, pedido: dados.pedido || '', legendaPost: dados.legenda || ''
       };
       // o pedido vai por último: é ele que faz o GitHub começar a editar
       return gravar(base + 'pedido.json', b64DeTexto(JSON.stringify(pedido, null, 1)), 'Edição ' + id + ': pedido');
@@ -106,12 +107,16 @@
         (s.aviso ? '<p class="nota">' + esc(s.aviso) + '</p>' : '') +
         (est === 'erro' ? '<p class="nota">' + esc(s.erro || '') + '</p>' : '') +
         (est === 'pronto' ? '<video controls playsinline preload="none"></video><div class="acoes"><button type="button" class="b-salvar">Salvar no celular</button>' +
+          (window.MesaInstagram ? '<button type="button" class="leve b-ig">Publicar no Instagram</button>' : '') +
           (s.transcricao ? '<button type="button" class="leve b-fala">Copiar o que foi falado</button>' : '') + '</div>' : '');
       el.appendChild(div);
       if (est === 'pronto') {
         var v = div.querySelector('video');
         baixar(id, s).then(function (u) { v.src = u; }).catch(function () {});
         div.querySelector('.b-salvar').onclick = function () { salvar(id, s); };
+        var bi = div.querySelector('.b-ig'); if (bi) bi.onclick = function () {
+          baixar(id, s).then(function () { window.MesaInstagram.publicarVideo(urls[id + ':blob'], s.formato || '9:16', s.legendaPost || ''); });
+        };
         var bf = div.querySelector('.b-fala'); if (bf) bf.onclick = function () { navigator.clipboard.writeText(s.transcricao); window.__aviso && window.__aviso('Texto da fala copiado'); };
       }
     });
@@ -119,7 +124,7 @@
   function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function baixar(id, s) {
     if (urls[id]) return Promise.resolve(urls[id]);
-    return gh('/contents/' + s.video + '?ref=' + RAMO, { cru: true }).then(function (b) { urls[id] = URL.createObjectURL(new Blob([b], { type: 'video/mp4' })); urls[id + ':blob'] = b; return urls[id]; });
+    return gh('/contents/' + s.video + '?ref=' + RAMO, { cru: true }).then(function (b) { var v = new Blob([b], { type: 'video/mp4' }); urls[id] = URL.createObjectURL(v); urls[id + ':blob'] = v; return urls[id]; });
   }
   function salvar(id, s) {
     baixar(id, s).then(function () {
@@ -162,5 +167,7 @@
     $('#senha-in').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('#senha-ok').click(); });
     desenharLista();
   }
-  window.MesaEdicao = { iniciar: iniciar, atualizar: atualizar, _definirChave: function (c) { chave = c; } };
+  window.MesaEdicao = { iniciar: iniciar, atualizar: atualizar, _definirChave: function (c) { chave = c; },
+    // usados pela publicação no Instagram (instagram.js)
+    pedirSenha: pedirSenha, gravar: gravar, lerJSON: lerJSON, b64DeBlob: b64DeBlob, b64DeTexto: b64DeTexto, carimbo: carimbo, tentar: tentar, esc: esc };
 })();

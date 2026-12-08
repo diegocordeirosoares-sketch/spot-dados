@@ -17,6 +17,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONTES = os.path.join(RAIZ, 'gerencial', 'conteudo', 'fontes')
 W, H, FPS = 1080, 1920, 30
+FORMATOS = {'9:16': (1080, 1920), '4:5': (1080, 1350), '1:1': (1080, 1080), '16:9': (1920, 1080)}
 AZUL = (23, 63, 103, 255)
 
 
@@ -77,11 +78,12 @@ def quebrar(ws, larg, f_normal, f_dest):
 def png_topo(txt, caminho):
     tam, lh = 64, int(64 * 1.18)
     fn, fb = fonte('serif', tam), fonte('serifB', tam)
-    ls = quebrar(palavras(txt), W - 140 - 72, fn, fb)
+    cw = min(W - 140, 1200); bx = (W - cw) / 2
+    ls = quebrar(palavras(txt), cw - 72, fn, fb)
     h = (len(ls) - 1) * lh + tam + 64
     im = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    y0 = 300
-    d.rectangle((70, y0, W - 70, y0 + h), fill=(255, 255, 255, 255))
+    y0 = round(H * 0.156)
+    d.rectangle((bx, y0, W - bx, y0 + h), fill=(255, 255, 255, 255))
     for i, (itens, lw) in enumerate(ls):
         x0 = (W - lw) / 2; base = y0 + 30 + tam * 0.82 + i * lh
         for j, (w, dest, x, _) in enumerate(itens):
@@ -95,12 +97,14 @@ def png_topo(txt, caminho):
     im.save(caminho)
 
 
-def png_fala(txt, caminho, y0=1380):
+def png_fala(txt, caminho, y0=None):
+    y0 = round(H * 0.72) if y0 is None else y0
     tam, lh = 54, int(54 * 1.3)
     f = fonte('sans600', tam)
-    ls = quebrar(palavras(txt), W - 180, f, f)
+    larg = min(W - 180, 1100)
+    ls = quebrar(palavras(txt), larg, f, f)
     if len(ls) == 2 and ls[1][1] < ls[0][1] * 0.5:
-        l2 = quebrar(palavras(txt), (W - 180) * 0.72, f, f)
+        l2 = quebrar(palavras(txt), larg * 0.72, f, f)
         if len(l2) == 2:
             ls = l2
     sombra = Image.new('RGBA', (W, H), (0, 0, 0, 0)); ds = ImageDraw.Draw(sombra)
@@ -169,7 +173,9 @@ def blocos_legenda(ws, max_chars=34, max_seg=2.6):
 
 
 def editar(pasta):
+    global W, H
     pedido = json.load(open(os.path.join(pasta, 'pedido.json'), encoding='utf-8'))
+    W, H = FORMATOS.get(pedido.get('formato') or '9:16', FORMATOS['9:16'])
     status_arq = os.path.join(pasta, 'status.json')
     def status(**k):
         s = json.load(open(status_arq, encoding='utf-8')) if os.path.exists(status_arq) else {}
@@ -215,14 +221,14 @@ def editar(pasta):
         except Exception as e:  # sem legenda, segue a edição
             print('Whisper falhou:', e)
     falas = [l.strip() for l in pedido.get('falas', []) if l.strip()]
-    y_falas = 1180 if legendas else 1380
+    y_falas = round(H * 0.615) if legendas else round(H * 0.72)
     if falas:
         passo = (dur - 0.4) / len(falas)
         for i, t in enumerate(falas):
             p = os.path.join(tmp, 'fala%d.png' % i); png_fala(t, p, y_falas)
             entrada_png(p, 0.4 + i * passo, 0.4 + (i + 1) * passo if i < len(falas) - 1 else dur + 1)
     for i, (t, a, b) in enumerate(legendas):
-        p = os.path.join(tmp, 'leg%d.png' % i); png_fala(t, p, 1380)
+        p = os.path.join(tmp, 'leg%d.png' % i); png_fala(t, p)
         entrada_png(p, a, b, fade=False)
 
     z = "1+0.08*on/%d" % max(1, int(dur * FPS)) if pedido.get('zoom', True) else '1'
@@ -248,6 +254,7 @@ def editar(pasta):
         codificar(27)
     status(estado='pronto', video=os.path.relpath(saida, RAIZ), duracao=round(dur, 1),
            temAudio=tem_audio, transcricao=transcricao,
+           formato=pedido.get('formato', '9:16'), legendaPost=pedido.get('legendaPost', ''),
            aviso='' if tem_audio or not pedido.get('legendaFala') else 'O vídeo veio sem som, então não teve legenda da fala.')
     # o vídeo bruto não fica guardado
     for p in partes + ([os.path.relpath(limpo, RAIZ)] if os.path.exists(limpo) else []):

@@ -46,7 +46,7 @@
       var b = document.createElement('button');
       b.className = 'mini' + (i === atual ? ' sel' : ''); b.type = 'button';
       b.setAttribute('aria-label', 'Slide ' + (i + 1));
-      var c = document.createElement('canvas'); c.width = M.W; c.height = M.H;
+      var c = document.createElement('canvas'); c.width = M.W; c.height = M.altura(post);
       b.appendChild(c);
       b.addEventListener('click', function () { atual = i; montarTira(); montarCampos(); });
       tira.appendChild(b);
@@ -87,6 +87,7 @@
     $('#bt-remover').disabled = post.slides.length < 2;
     $('#f-legenda').value = post.legenda || ''; contarLegenda();
     $('#f-fundo').value = post.cfg.fundo || 'mesa';
+    $('#f-formato').value = post.cfg.formato || '4:5';
     Array.prototype.forEach.call(document.querySelectorAll('.tipos button'), function (b) { b.classList.toggle('sel', b.dataset.tipo === post.tipo); });
   }
   function contarLegenda() {
@@ -107,6 +108,7 @@
   ligar('#f-foco', 'foco', function (v) { return Number(v) / 100; });
   $('#f-legenda').addEventListener('input', function (e) { post.legenda = e.target.value; contarLegenda(); salvar(true); });
   $('#f-fundo').addEventListener('change', function (e) { post.cfg.fundo = e.target.value; mudou(true); });
+  $('#f-formato').addEventListener('change', function (e) { post.cfg.formato = e.target.value; mudou(true); });
 
   $('#f-foto').addEventListener('change', function (e) {
     var arq = e.target.files && e.target.files[0]; if (!arq) return;
@@ -182,7 +184,7 @@
     var data = new Date().toISOString().slice(0, 10);
     post.slides.forEach(function (s, i) {
       cadeia = cadeia.then(function () {
-        var c = document.createElement('canvas'); c.width = M.W; c.height = M.H;
+        var c = document.createElement('canvas'); c.width = M.W; c.height = M.altura(post);
         return M.desenhar(c, post, i).then(function () {
           return new Promise(function (ok) { c.toBlob(function (b) { ok(b); }, 'image/jpeg', 0.92); });
         }).then(function (b) {
@@ -206,7 +208,8 @@
       aviso(arqs.length + (arqs.length > 1 ? ' imagens prontas' : ' imagem pronta'));
     });
   });
-  window.__gerarArquivos = gerarArquivos; // usado nos testes
+  window.__gerarArquivos = gerarArquivos; // usado nos testes e na publicação
+  window.__post = function () { return post; };
 
   function comecar() {
     var q = (location.search.match(/tipo=([ABCV])/) || [])[1];

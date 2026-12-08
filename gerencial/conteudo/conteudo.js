@@ -4,6 +4,9 @@
 (function () {
   'use strict';
   var W = 1080, H = 1350;
+  var cimaExtra = 0, baixoExtra = 0; // margens dos Stories (topo e caixa de resposta)
+  var ALTURAS = { '4:5': 1350, '1:1': 1080, '9:16': 1920 };
+  function altura(post) { return ALTURAS[(post.cfg && post.cfg.formato) || '4:5'] || 1350; }
   var COR = {
     escuro: '#121212', claro: '#F3F3F1',
     tituloE: '#F7F7F5', tituloC: '#111111',
@@ -147,14 +150,14 @@
   }
   function faixaTopo(ctx, t, serie, n, total) {
     ctx.font = f('mono', 22); ctx.fillStyle = t.cinza; ctx.textBaseline = 'alphabetic';
-    espacado(ctx, String(serie || 'MESA DE CÂMBIO').toUpperCase(), 84, 80, 2);
-    if (total > 1) { ctx.textAlign = 'right'; ctx.fillText(n + '/' + total, W - 84, 80); ctx.textAlign = 'left'; }
-    ctx.fillStyle = t.linha; ctx.fillRect(84, 104, W - 168, 1);
+    espacado(ctx, String(serie || 'MESA DE CÂMBIO').toUpperCase(), 84, 80 + cimaExtra, 2);
+    if (total > 1) { ctx.textAlign = 'right'; ctx.fillText(n + '/' + total, W - 84, 80 + cimaExtra); ctx.textAlign = 'left'; }
+    ctx.fillStyle = t.linha; ctx.fillRect(84, 104 + cimaExtra, W - 168, 1);
   }
   // régua de progresso no pé: marcas por slide e o trecho atual em azul
   function reguaProgresso(ctx, t, n, total, yy) {
     if (total < 2) return;
-    var y = yy || H - 92, x0 = 84, x1 = W - 84, seg = (x1 - x0) / total;
+    var y = yy || H - 92 - baixoExtra, x0 = 84, x1 = W - 84, seg = (x1 - x0) / total;
     ctx.fillStyle = t.linha; ctx.fillRect(x0, y, x1 - x0, 2);
     for (var i = 0; i <= total; i++) ctx.fillRect(Math.round(x0 + i * seg) - 1, y - 9, 2, 20);
     ctx.fillStyle = t.azul; ctx.fillRect(Math.round(x0 + (n - 1) * seg), y - 1, Math.round(seg), 4);
@@ -180,20 +183,25 @@
     faixaTopo(ctx, t, cfg.serie, n, total);
     var x = 84, larg = W - 168;
     var capa = n === 1;
-    var tt = capa ? 70 : 60, tlh = Math.round(tt * 1.2);
-    var serifF = function (it) { return f(it ? 'serifI' : 'serif', tt); };
-    var linT = quebrar(ctx, s.titulo, larg, serifF);
-    var bt = 34, blh = Math.round(bt * 1.5);
-    var paras = String(s.texto || '').split(/\n\s*\n/).filter(function (p) { return p.trim(); });
-    var linP = paras.map(function (p) { return quebrar(ctx, p.replace(/\n/g, ' '), larg, function () { return f('sans', bt); }); });
+    var topo = 150 + cimaExtra, fundo = H - 140 - baixoExtra;
     var temCab = cfg.cabecalho !== false;
-    var hCab = temCab ? 96 + 18 + 56 : 0;
-    var hT = linT.length ? (linT.length - 1) * tlh + tt : 0;
-    var hP = 0; linP.forEach(function (l, i) { hP += l.length * blh + (i ? 22 : 0); });
-    var hF = s.fonte ? 30 + 26 : 0;
-    var gap = hP ? 40 : 0;
-    var total_h = hCab + hT + gap + hP + hF;
-    var topo = 150, fundo = H - 140;
+    var tt, tlh, serifF, linT, bt, blh, linP, hCab, hT, hP, hF, gap, total_h;
+    var paras = String(s.texto || '').split(/\n\s*\n/).filter(function (p) { return p.trim(); });
+    // diminui a letra aos poucos se o texto não couber (quadrado tem menos altura)
+    [1, 0.93, 0.86, 0.8, 0.74].some(function (k) {
+      tt = Math.round((capa ? 70 : 60) * k); tlh = Math.round(tt * 1.2);
+      serifF = function (it) { return f(it ? 'serifI' : 'serif', tt); };
+      linT = quebrar(ctx, s.titulo, larg, serifF);
+      bt = Math.round(34 * k); blh = Math.round(bt * 1.5);
+      linP = paras.map(function (p) { return quebrar(ctx, p.replace(/\n/g, ' '), larg, function () { return f('sans', bt); }); });
+      hCab = temCab ? 96 + 18 + Math.round(56 * k) : 0;
+      hT = linT.length ? (linT.length - 1) * tlh + tt : 0;
+      hP = 0; linP.forEach(function (l, i) { hP += l.length * blh + (i ? 22 : 0); });
+      hF = s.fonte ? 30 + 26 : 0;
+      gap = hP ? Math.round(40 * k) : 0;
+      total_h = hCab + hT + gap + hP + hF;
+      return total_h <= fundo - topo;
+    });
     var y = Math.max(topo, topo + (fundo - topo - total_h) / 2);
     if (temCab) { assinaturaCabecalho(ctx, t, foto, x, y, cfg.nome, cfg.arroba); y += hCab; }
     desenharLinhas(ctx, linT, x, y + tt * 0.8, tlh, serifF, t.titulo, true, t.azul, tt);
@@ -212,7 +220,7 @@
   function slideImagem(ctx, s, cfg, n, total, foto, img) {
     var t = tema(true);
     ctx.fillStyle = t.fundo; ctx.fillRect(0, 0, W, H);
-    var hImg = 940;
+    var hImg = Math.round(H * 0.696);
     if (img) {
       cobrir(ctx, img, 0, 0, W, hImg, s.foco);
       var g = ctx.createLinearGradient(0, hImg - 300, 0, hImg);
@@ -225,7 +233,7 @@
     }
     if (total > 1) {
       ctx.font = f('mono', 22); ctx.fillStyle = 'rgba(247,247,245,.85)'; ctx.textAlign = 'right';
-      ctx.fillText(n + '/' + total, W - 84, 80); ctx.textAlign = 'left';
+      ctx.fillText(n + '/' + total, W - 84, 80 + cimaExtra); ctx.textAlign = 'left';
     }
     if (s.credito) {
       ctx.save(); ctx.font = f('sans', 19); ctx.fillStyle = 'rgba(247,247,245,.7)';
@@ -237,7 +245,7 @@
     var linT = quebrar(ctx, s.titulo, larg, serifF);
     var hT = (linT.length - 1) * tlh + tt;
     // o título sobe sobre a foto conforme o número de linhas, terminando acima dos rótulos
-    var yBase = total > 1 ? 1050 : 1080;
+    var yBase = H - baixoExtra - (total > 1 ? 300 : 270);
     var y0 = yBase - hT;
     desenharLinhas(ctx, linT, x, y0 + tt * 0.8, tlh, serifF, t.titulo, true, t.azul, tt);
     if (s.rotulos) {
@@ -245,7 +253,7 @@
       espacado(ctx, String(s.rotulos).toUpperCase(), x, yBase + 56, 2.5);
     }
     // assinatura
-    var yb = total > 1 ? H - 128 : H - 96;
+    var yb = (total > 1 ? H - 128 : H - 96) - baixoExtra;
     ctx.font = f('sansB', 30); ctx.fillStyle = t.titulo;
     ctx.fillText(cfg.nome, x, yb);
     var nw = ctx.measureText(cfg.nome).width;
@@ -253,7 +261,7 @@
     ctx.fillRect(x, yb + 20, 36, 4);
     ctx.font = f('mono', 22); ctx.fillStyle = t.cinza;
     espacado(ctx, String(cfg.empresa || '').toUpperCase(), W - 84, yb, 2.5, 'dir');
-    if (total > 1) reguaProgresso(ctx, t, n, total, H - 56);
+    if (total > 1) reguaProgresso(ctx, t, n, total, H - 56 - baixoExtra);
   }
 
   function fundoEscuro(cfg, n, total) {
@@ -265,7 +273,11 @@
   function desenhar(canvas, post, i) {
     var ctx = canvas.getContext('2d');
     var s = post.slides[i], total = post.tipo === 'C' ? 1 : post.slides.length;
+    var h = altura(post);
+    if (canvas.height !== h) canvas.height = h;
     return Promise.all([imagem(post.cfg.foto), imagem(s.imagem)]).then(function (r) {
+      H = canvas.height;
+      var story = H === 1920; cimaExtra = story ? 200 : 0; baixoExtra = story ? 230 : 0;
       ctx.clearRect(0, 0, W, H);
       var comImagem = post.tipo === 'C' || (post.tipo === 'B' && i === 0);
       if (comImagem) slideImagem(ctx, s, post.cfg, i + 1, total, r[0], r[1]);
@@ -273,5 +285,5 @@
     });
   }
 
-  window.MesaSlides = { W: W, H: H, quebrar: quebrar, fonte: f, carregarFontes: carregarFontes, desenhar: desenhar, MAX_SLIDES: MAX_SLIDES, LIMITE_LEGENDA: LIMITE_LEGENDA };
+  window.MesaSlides = { W: W, H: H, altura: altura, quebrar: quebrar, fonte: f, carregarFontes: carregarFontes, desenhar: desenhar, MAX_SLIDES: MAX_SLIDES, LIMITE_LEGENDA: LIMITE_LEGENDA };
 })();

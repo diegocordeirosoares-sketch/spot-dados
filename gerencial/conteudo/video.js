@@ -4,6 +4,8 @@
   'use strict';
   var M = window.MesaSlides;
   var VW = 1080, VH = 1920;
+  var FORMATOS = { '9:16': [1080, 1920], '4:5': [1080, 1350], '1:1': [1080, 1080], '16:9': [1920, 1080] };
+  function aplicarFormato() { var f = FORMATOS[dados.formato] || FORMATOS['9:16']; VW = f[0]; VH = f[1]; if (canvas && (canvas.width !== VW || canvas.height !== VH)) { canvas.width = VW; canvas.height = VH; } }
   var CHAVE = 'mesa-conteudo-video-v1';
   var AZUL = '#173F67';
   var EXEMPLO = {
@@ -26,13 +28,13 @@
   function linhasCentro(txt, larg, fonte) { return M.quebrar(ctx, txt, larg, fonte); }
   function caixaTopo(t) {
     if (!dados.topo) return;
-    var tam = 64, lh = Math.round(tam * 1.18), larg = VW - 140 - 72;
+    var tam = 64, lh = Math.round(tam * 1.18), larg = Math.min(VW - 140, 1200) - 72;
     var fonte = function (b) { return M.fonte(b ? 'serifI' : 'serif', tam); };
     var ls = linhasCentro(dados.topo, larg, fonte);
     var alpha = Math.min(1, Math.max(0, (t - 0.2) / 0.4));
-    var h = (ls.length - 1) * lh + tam + 64, y = 300;
+    var h = (ls.length - 1) * lh + tam + 64, y = Math.round(VH * 0.156);
     ctx.save(); ctx.globalAlpha = alpha;
-    ctx.fillStyle = '#fff'; ctx.fillRect(70, y, VW - 140, h);
+    var bx = Math.max(70, (VW - Math.min(VW - 140, 1200)) / 2); ctx.fillStyle = '#fff'; ctx.fillRect(bx, y, VW - 2 * bx, h);
     ctx.fillStyle = '#111'; ctx.textBaseline = 'alphabetic';
     ls.forEach(function (l, i) {
       var x0 = (VW - l.w) / 2, yy = y + 30 + tam * 0.82 + i * lh;
@@ -58,12 +60,12 @@
   }
   function fala(t, dur) {
     var f = falaAtual(t, dur); if (!f) return;
-    var tam = 54, lh = Math.round(tam * 1.3), larg = VW - 180;
+    var tam = 54, lh = Math.round(tam * 1.3), larg = Math.min(VW - 180, 1100);
     var fonte = function () { return M.fonte('sansB', tam); };
     var ls = linhasCentro(f.txt, larg, fonte);
     // equilibra duas linhas
     if (ls.length === 2 && ls[1].w < ls[0].w * 0.5) { var l2 = linhasCentro(f.txt, larg * 0.72, fonte); if (l2.length === 2) ls = l2; }
-    var y0 = 1380;
+    var y0 = Math.round(VH * 0.72);
     ctx.save(); ctx.globalAlpha = f.alpha; ctx.textBaseline = 'alphabetic'; ctx.font = fonte();
     ls.forEach(function (l, i) {
       var x0 = (VW - l.w) / 2, yy = y0 + tam * 0.85 + i * lh;
@@ -172,7 +174,9 @@
 
   /* ---------- tela ---------- */
   function iniciar() {
-    canvas = $('#v-canvas'); canvas.width = VW; canvas.height = VH; ctx = canvas.getContext('2d');
+    canvas = $('#v-canvas'); aplicarFormato(); canvas.width = VW; canvas.height = VH; ctx = canvas.getContext('2d');
+    $('#v-formato').value = dados.formato || '9:16';
+    $('#v-formato').addEventListener('change', function (e) { dados.formato = e.target.value; salvar(); aplicarFormato(); quadro(); });
     $('#v-topo').value = dados.topo || ''; $('#v-falas').value = dados.falas || '';
     $('#v-zoom').checked = !!dados.zoom; $('#v-legenda').value = dados.legenda || '';
     contar();
@@ -197,6 +201,14 @@
         if (navigator.canShare && navigator.canShare({ files: [arq] })) return navigator.share({ files: [arq] }).catch(function () {});
         var u = URL.createObjectURL(arq), l = document.createElement('a'); l.href = u; l.download = arq.name; document.body.appendChild(l); l.click(); l.remove();
       }, function () { b.disabled = false; b.textContent = 'Gerar aqui no celular'; });
+    });
+    $('#ig-video').addEventListener('click', function () {
+      if (!arquivoAtual) { window.__aviso('Escolha o vídeo primeiro', true); return; }
+      var b = $('#ig-video'); b.disabled = true; b.textContent = 'Gerando, deixe a tela aberta';
+      gerar().then(function (arq) {
+        b.disabled = false; b.textContent = 'Publicar no Instagram';
+        return window.MesaInstagram.publicarVideo(arq, dados.formato || '9:16', dados.legenda || '');
+      }, function () { b.disabled = false; b.textContent = 'Publicar no Instagram'; });
     });
     quadro();
   }
