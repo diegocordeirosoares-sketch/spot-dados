@@ -960,7 +960,7 @@
       '<button type="button" class="ou-vel" aria-label="Velocidade do áudio">' + VEL_ROT[velAudio()] + '</button>' +
       '<audio preload="auto" src="' + esc(urlDoSite(a.url)) + '"></audio></div>';
     document.body.appendChild(o);
-    try { var sv = o.querySelector('.ou-spot svg'); if (sv && spot && spot.decisao()) { var dc = {}, d0 = spot.decisao(); for (var k in d0) dc[k] = d0[k]; dc.etiqueta = null; dc.legenda = ''; SpotDesenho.aplicar(sv, 'ou-', dc); if (tx.taxa) SpotDesenho.antena(sv, 'ou-', tx.taxa, tx.sentido || 'eq', false); } } catch (e) {}
+    spotVivo(o.querySelector('.ou-spot svg'), 'ou-');
     var au = o.querySelector('audio'), bt = o.querySelector('.ou-play'), barra = o.querySelector('.ou-barra'), tT = o.querySelector('[data-ou-t]'), tD = o.querySelector('[data-ou-d]'), bv = o.querySelector('.ou-vel'), arrastando = false;
     au.playbackRate = au.defaultPlaybackRate = velAudio();
     var dur = function () { return isFinite(au.duration) && au.duration > 0 ? au.duration : (a.dur || 0); };
@@ -1751,9 +1751,42 @@
       return '<button class="alerta-chip" type="button" data-tirar-alerta="' + i + '"><span aria-hidden="true">' + (x.dir === 'acima' ? '↑' : '↓') + '</span>Aviso em R$ ' + F.num(x.valor, 3) + '<small>tocar para tirar</small></button>';
     }).join('') + '</div>';
   }
-  function abrirFolha(html, semFoco) {
-    var f = $('#folha'); if (!f) { f = document.createElement('div'); f.id = 'folha'; f.className = 'folha-fundo'; document.body.appendChild(f); }
-    f.innerHTML = '<div class="folha" role="dialog" aria-modal="true"><span class="folha-pega" aria-hidden="true"></span>' + html + '</div>';
+  // 08/12 (Diego): o $pot dentro dos quadros nunca fica parado: flutua, olha em volta, pisca e a antena alterna
+  // cifrão e taxa, como o da tela. Para sozinho quando o quadro sai da tela.
+  var QUIETO = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function spotVivo(svg, pre, op) {
+    if (!svg || !window.SpotDesenho) return;
+    op = op || {};
+    try {
+      var dc = { olhos: op.olhos || 'neutral', etiqueta: null, legenda: '' }, d0 = spot && spot.decisao && spot.decisao();
+      if (d0 && !op.olhos) dc.olhos = d0.olhos || 'neutral';
+      SpotDesenho.aplicar(svg, pre, dc);
+    } catch (e) {}
+    var caixa = svg.parentNode; if (caixa && caixa.classList) caixa.classList.add('spot-vivo');
+    var tx = taxaDoSpot() || {}, olhos = svg.querySelector('#' + pre + 'eyes');
+    if (olhos) { olhos.style.transition = 'transform .35s cubic-bezier(.2,.9,.3,1)'; olhos.style.transformBox = 'fill-box'; olhos.style.transformOrigin = '50% 50%'; }
+    var ox = 0, oy = 0, comTaxa = false;
+    function olhar(x, y) { ox = x; oy = y; if (olhos) olhos.style.transform = 'translate(' + (x * 20) + 'px,' + (y * 8) + 'px)'; }
+    function piscar() { if (!olhos) return; olhos.style.transitionDuration = '.08s'; olhos.style.transform += ' scaleY(.12)'; setTimeout(function () { olhar(ox, oy); setTimeout(function () { olhos.style.transitionDuration = '.35s'; }, 90); }, 110); }
+    function antena() { if (!document.contains(svg)) return; comTaxa = !comTaxa && !!tx.taxa; try { SpotDesenho.antena(svg, pre, comTaxa ? tx.taxa : '', tx.sentido || 'eq', false); } catch (e) {} setTimeout(antena, comTaxa ? 3200 : 1100); }
+    if (tx.taxa) antena();
+    if (QUIETO) return;
+    var t = setInterval(function () {
+      if (!document.contains(svg)) { clearInterval(t); return; }
+      if (Math.random() < .35) piscar(); else olhar((Math.random() * 2 - 1) * .8, (Math.random() * 2 - 1) * .6);
+    }, 1400);
+  }
+  // 08/12 (Diego): três famílias que combinam sem ser iguais. Menu do $pot = cartão branco que sobe do $pot;
+  // formulários (modo 'clara') = cartão areia flutuando com ilhas brancas soltas; menu da Mesa (modo 'suspensa') =
+  // lista suspensa de vidro escuro que desce da marca. Sem modo fica a folha escura de antes.
+  function abrirFolha(html, semFoco, modo) {
+    var f = $('#folha'); if (!f) { f = document.createElement('div'); f.id = 'folha'; document.body.appendChild(f); }
+    var aberta = f.classList.contains('aberta') && !f.hidden;
+    f.className = 'folha-fundo' + (modo === 'suspensa' ? ' suspensa' : modo === 'clara' ? ' clara' : '') + (aberta ? ' aberta' : '');
+    f.innerHTML = '<div class="folha' + (modo ? ' folha-' + modo : '') + '" role="dialog" aria-modal="true">' + (modo === 'suspensa' ? '' : '<span class="folha-pega" aria-hidden="true"></span>') + html + '</div>';
+    if (modo === 'suspensa') { var mb = document.querySelector('.marca-bt'), r = mb && mb.getBoundingClientRect(), fo = f.firstChild; if (r) { fo.style.top = Math.round(r.bottom + 10) + 'px'; fo.style.setProperty('--bico', Math.max(24, Math.round(r.left + r.width / 2 - 16)) + 'px');
+      // a marca continua nítida por cima do desfoque, para a lista parecer sair dela
+      var cl = mb.cloneNode(true); cl.removeAttribute('data-painel'); cl.setAttribute('data-fechar', ''); cl.classList.add('marca-viva'); cl.style.cssText = 'position:fixed;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;margin:0'; f.appendChild(cl); } }
     f.hidden = false; requestAnimationFrame(function () { f.classList.add('aberta'); });
     f.onclick = function (e) { if (e.target === f || e.target.closest('[data-fechar]')) fecharFolha(); };
     var primeiro = !semFoco && f.querySelector('input'); if (primeiro) setTimeout(function () { primeiro.focus(); }, 250);
@@ -1806,16 +1839,19 @@
     var ja = alertas();
     // 08/12 (Diego): Alertas na doca. Primeiro o aviso geral (o que está acontecendo), depois o aviso de preço.
     var geral = blocoAvisos();
-    var f = abrirFolha('<div class="pn-cab al-cab"><span class="pn-ic" aria-hidden="true"><svg viewBox="0 0 24 24">' + ICONES.alertas + '</svg></span><div><h3>Alertas</h3><p class="pn-sub">Eu te aviso quando algo mexer com o dólar.</p></div></div>' + geral +
-      '<div class="al-preco"><b>Aviso de preço</b></div>' +
-      (ja.length ? '<div class="av-lista"><div class="av-lista">' + ja.map(function (x, i) { return '<button type="button" data-tirar-alerta="' + i + '"><span>' + (x.dir === 'acima' ? 'acima' : 'abaixo') + '</span><b>R$ ' + F.num(x.valor, 3) + '</b><i>tirar</i></button>'; }).join('') + '</div>' : '') +
+    var f = abrirFolha('<div class="fc-cab"><span class="fc-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('fa-') : '') + '</span><div><h3>Alertas</h3><p>Eu te aviso quando algo mexer com o dólar.</p></div><button type="button" class="fc-x" data-fechar aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
+      (geral ? '<div class="ilha">' + geral + '</div>' : '') +
+      '<div class="ilha"><div class="al-preco"><b>Aviso de preço</b></div>' +
+      (ja.length ? '<div class="av-lista">' + ja.map(function (x, i) { return '<button type="button" data-tirar-alerta="' + i + '"><span>' + (x.dir === 'acima' ? 'acima' : 'abaixo') + '</span><b>R$ ' + F.num(x.valor, 3) + '</b><i>tirar</i></button>'; }).join('') + '</div>' : '') +
       '<p class="al-q">Me avise quando o dólar chegar em</p><p class="folha-sub">Agora: R$ ' + (atual ? F.num(atual, 3) : '…') + '</p>' +
       (ja.length >= MAX_AVISOS ? '<p class="alerta-msg">Você já tem ' + MAX_AVISOS + ' avisos ligados, o máximo. Tire um acima para criar outro.</p>' : '') +
       '<label class="campo-valor"><span>R$</span><input id="alerta-valor" inputmode="decimal" maxlength="9" autocomplete="off" placeholder="' + (atual ? F.num(atual * 1.01, 2) : '5,70') + '"></label>' +
       '<div class="atalhos-valor">' + (atual ? [-1, -0.5, 0.5, 1].map(function (p) { var v = atual * (1 + p / 100); return '<button type="button" data-valor="' + v.toFixed(3) + '">' + (p > 0 ? '+' : '') + String(p).replace('.', ',') + '%<small>' + F.num(v, 3) + '</small></button>'; }).join('') : '') + '</div>' +
       '<p class="alerta-msg" id="alerta-msg" role="status" aria-live="polite"></p>' +
-      '<button class="folha-ok" type="button" id="alerta-criar">Criar aviso de preço</button><button class="folha-leve" type="button" data-fechar>Agora não</button>' +
-      '<p class="folha-nota">' + (A && A.situacao() === 'pode' ? 'Com o app fechado, o aviso chega em até 5 minutos, nos dias úteis das 9h às 18h30.' : 'O $pot avisa com o app aberto ou quando você volta para ele.') + '</p>' + histHTML());
+      '<button class="folha-ok" type="button" id="alerta-criar">Criar aviso de preço</button>' +
+      '<p class="folha-nota">' + (A && A.situacao() === 'pode' ? 'Com o app fechado, o aviso chega em até 5 minutos, nos dias úteis das 9h às 18h30.' : 'O $pot avisa com o app aberto ou quando você volta para ele.') + '</p></div>' +
+      (histAlertas().length ? '<div class="ilha">' + histHTML() + '</div>' : ''), false, 'clara');
+    spotVivo(f.querySelector('.fc-spot svg'), 'fa-');
     f.querySelectorAll('[data-valor]').forEach(function (b) { b.onclick = function () { $('#alerta-valor').value = F.num(+b.dataset.valor, 3); }; });
     ligarBlocoAvisos(f);
     var inp = $('#alerta-valor'), bt = $('#alerta-criar'), msg = $('#alerta-msg'), criando = false;
@@ -1866,7 +1902,7 @@
       (op.extras || []).map(function (x, i) { return '<button type="button" class="ag-leve" data-ag-extra="' + i + '">' + esc(x.t) + '</button>'; }).join('') +
       '<button type="button" class="ag-leve" data-ag-fim>Ok, entendi</button></div></div>';
     document.body.appendChild(o);
-    try { var sv = o.querySelector('.ag-spot svg'); if (sv && spot && spot.decisao()) { var dc = {}, d0 = spot.decisao(); for (var k in d0) dc[k] = d0[k]; dc.etiqueta = null; dc.legenda = ''; dc.olhos = op.olhos || 'wide'; SpotDesenho.aplicar(sv, 'ag-', dc); if (tx.taxa) SpotDesenho.antena(sv, 'ag-', tx.taxa, tx.sentido || 'eq', false); } } catch (e) {}
+    spotVivo(o.querySelector('.ag-spot svg'), 'ag-', { olhos: op.olhos || 'wide' });
     try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch (e) {}
     function fim() { o.classList.remove('on'); setTimeout(function () { o.remove(); var prox = filaAviso.shift(); if (prox) avisoGrande(prox); }, 300); }
     o.addEventListener('click', function (e) {
@@ -2360,14 +2396,14 @@
     conta('toque/painel-marca');
     var d = estado.dados, p = perfil(), lado = nomeDoLado(), al = alertas(), vs = vencs().filter(function (x) { return diasAte(x.data) >= 0; });
     var nF = d ? fatosDoDia(d).length : 0;
-    var fp = abrirFolha('<div class="pn-cab pn-com-spot"><div><h3>$pot</h3><p class="pn-sub">Seus dados e o contato da Mesa</p></div><span class="pn-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('pn-') : '') + '</span></div>' +
+    var fp = abrirFolha('<div class="pn-cab pn-com-spot"><span class="pn-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('pn-') : '') + '</span><div><h3>$pot</h3><p class="pn-sub">Seus dados e o contato da Mesa</p></div></div>' +
       '<div class="pn-lista">' +
       (window.SpotPerfil ? linhaPainel('perfil', SpotPerfil.apelido() ? '@' + SpotPerfil.apelido() : 'Perfil', '', SpotPerfil.logado() ? 'guardado' : SpotPerfil.apelido() ? 'neste celular' : 'criar', ICONES.perfil) : '') +
       linhaPainel('lado', 'Meu lado', '', lado || 'contar', ICONES.lado) +
       linhaPainel('vencs', 'Meus vencimentos', '', vs.length ? 'próximo ' + dataBR(vs[0].data) : 'nenhum', ICONES.vencs) +
       linhaPainel('falar', 'Falar com a Mesa', '', 'WhatsApp', ICONES.falar) +
-      '</div>', true);
-    try { var ps = fp.querySelector('.pn-spot svg'); if (ps && spot && spot.decisao()) { var dc = {}, d0 = spot.decisao(); for (var k in d0) dc[k] = d0[k]; dc.etiqueta = null; dc.legenda = ''; SpotDesenho.aplicar(ps, 'pn-', dc); var tx = taxaDoSpot(); if (tx && tx.taxa) SpotDesenho.antena(ps, 'pn-', tx.taxa, tx.sentido || 'eq', false); } } catch (e) {}
+      '</div>', true, 'suspensa');
+    spotVivo(fp.querySelector('.pn-spot svg'), 'pn-');
   }
   function acaoPainel(id) {
     var d = estado.dados;
