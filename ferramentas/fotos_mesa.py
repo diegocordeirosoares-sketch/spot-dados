@@ -29,6 +29,7 @@ TEMAS = [
     (r'dolar|cambio|usd|real\b', ['dolar', 'cambio', 'moeda', 'notas', 'real']),
     (r'petroleo|petrobras|opep', ['petroleo', 'petrobras', 'combustiveis']),
     (r'china|exporta|balanca|comercio', ['exportacoes', 'porto', 'comercio', 'china', 'balanca']),
+    (r'bolsa|ibovespa|acoes|asia|wall street|nova york|futuros', ['bolsa', 'ibovespa', 'acoes', 'mercado', 'b3', 'investidores']),
     (r'lula|planalto|congresso|camara|senado|motta|alcolumbre', ['planalto', 'congresso', 'camara', 'senado', 'lula']),
 ]
 
@@ -183,9 +184,10 @@ def main():
             continue
         ps, tema = palavras(tits)
         x = escolher(data, ps, tema, banco, usadas)
-        if not x and ':' in chave:
-            # dado de fora (Payroll, CPI): a Agência Brasil quase nunca tem foto do assunto; vale uma foto do dólar ou do tema
-            x = escolher(data, ps, tema + ['dolar', 'cambio', 'moeda'], banco, usadas, 1)
+        if not x:
+            # 08/12 (Diego): cartão de hoje saiu sem foto porque o fato forte (bolsas da Ásia) não casou com nenhuma foto.
+            # Dado de fora (Payroll, CPI) ou assunto sem foto própria: vale uma foto do dólar, do mercado ou do tema.
+            x = escolher(data, ps, tema + ['dolar', 'cambio', 'moeda', 'mercado', 'bolsa', 'economia'], banco, usadas, 1)
         if not x:
             print(chave, 'sem foto que combine:', tits[0][:70]); continue
         arq = 'mesa-' + chave.replace(':', '-') + '.jpg'
