@@ -169,7 +169,37 @@
       "criadoEm": "2026-12-08T14:10:46-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-08T14:10:46-03:00"
+    },
+    {
+      "id": "20261208-162723-alerta-790b",
+      "tipo": "alerta",
+      "titulo": "🔺 USD/BRL +0,5%",
+      "texto": "*USD/BRL +0,5%*\n\nDólar reduz a alta para 0,5% e volta a R$ 5,72.",
+      "resumo": "Dólar reduz a alta para 0,5% e volta a R$ 5,72",
+      "criadoEm": "2026-12-08T16:27:23-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-08T16:27:23-03:00"
+    },
+    {
+      "id": "20261208-162743-alerta-motivo-8b14",
+      "tipo": "alerta-motivo",
+      "titulo": "Por que o dólar perdeu força",
+      "texto": "*Por que o dólar perdeu força*\n\n• *Alívio continua:* a alta chegou a 1,8% pela manhã e recuou para 0,5%. A Bolsa também reduziu a queda, de 1,5% para 0,7%.\n• *Sem fato novo:* o pacote fiscal segue em negociação no Congresso e o dólar está quase estável no mundo. O mercado ajusta posições antes das decisões de juros de amanhã, nos EUA e no Brasil.",
+      "resumo": "Alta do dólar recua de 1,8% para 0,5%, sem fato novo, na véspera das decisões de juros",
+      "criadoEm": "2026-12-08T16:27:43-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-08T16:27:43-03:00"
+    },
+    {
+      "id": "20261208-175101-fechamento-e318",
+      "tipo": "fechamento",
+      "titulo": "Fechamento · 08/12",
+      "texto": "*FECHAMENTO DO CÂMBIO - 08/12*\n\n• *Dólar:* R$ 5,724 (+0,57%) ▲\n• *PTAX dólar:* R$ 5,7726\n• *PTAX euro:* R$ 6,2783\n• *Ibovespa:* perto de 167,7 mil (-0,7%) ▼\n\n*O filme do dia*\n• *Manhã:* dólar subiu até 1,9% com a reação negativa ao pacote fiscal.\n• *10h30:* BC vendeu US$ 2,0 bilhões em leilão de linha, sem alívio na hora.\n• *Tarde:* a alta perdeu força e o dólar fechou longe da máxima.\n\n*Em uma frase:* o pacote fiscal foi mal recebido, mas o dólar devolveu dois terços da alta antes das decisões de juros.\n\n*Amanhã:* decisão de juros nos EUA (16h) e Copom (18h30).\n\n_Mesa de Câmbio_\n_Informação para decisões financeiras._",
+      "resumo": "Dólar fecha em alta de 0,57%, longe da máxima do dia",
+      "criadoEm": "2026-12-08T17:51:01-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-08T17:51:01-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-08T14:10:46-03:00"
+  "atualizadoEm": "2026-12-08T17:51:01-03:00"
 }

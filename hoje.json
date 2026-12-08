@@ -13,15 +13,15 @@
     "simbolo": "USD/BRL",
     "nome": "Dólar à vista",
     "tipo": "à vista",
-    "valor": 5.7469,
-    "casas": 4,
+    "valor": 5.724,
+    "casas": 3,
     "fechamentoAnterior": 5.691,
     "variacaoPct": null,
-    "observadoEm": "2026-12-08T14:10:00-03:00",
-    "fonte": "Yahoo Finance",
-    "fonteUrl": "https://finance.yahoo.com/quote/BRL=X"
+    "observadoEm": "2026-12-08T17:00:00-03:00",
+    "fonte": "InfoMoney",
+    "fonteUrl": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-08122026/"
   },
-  "resumo": "Banco Central faz leilão de linha de até US$ 2 bilhões às 10h30. O pacote fiscal foi mal recebido ontem e o dólar devolveu quase toda a queda. Nesta manhã o dólar global sobe 0,2%.",
+  "resumo": "Dólar fechou em alta de 0,57%. Chegou a subir 1,9% pela manhã, com a reação negativa ao pacote fiscal, e devolveu dois terços da alta à tarde. O BC vendeu US$ 2,0 bilhões em leilão de linha. Amanhã: juros nos EUA (16h) e Copom (18h30).",
   "serie": [
     {
       "id": "p0906",
@@ -75,6 +75,24 @@
       "casas": 4,
       "fonte": "Yahoo Finance",
       "url": "https://finance.yahoo.com/quote/BRL=X",
+      "evento": null
+    },
+    {
+      "id": "p1627",
+      "em": "2026-12-08T16:27:00-03:00",
+      "valor": 5.7178,
+      "casas": 4,
+      "fonte": "Yahoo Finance",
+      "url": "https://finance.yahoo.com/quote/BRL=X/",
+      "evento": null
+    },
+    {
+      "id": "p1700",
+      "em": "2026-12-08T17:00:00-03:00",
+      "valor": 5.724,
+      "casas": 3,
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-08122026/",
       "evento": null
     }
   ],
@@ -326,5 +344,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-08T14:10:39-03:00"
+  "atualizadoEm": "2026-12-08T17:51:08-03:00"
 }
