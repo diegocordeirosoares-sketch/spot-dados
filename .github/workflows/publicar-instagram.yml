@@ -8,6 +8,8 @@ on:
   push:
     branches: [main]
     paths: ['ig/**/pedido.json']
+  schedule:
+    - cron: '*/15 * * * *'   # posts agendados (campo "quando" do pedido); o GitHub pode atrasar alguns minutos
   workflow_dispatch:
 permissions:
   contents: write
@@ -21,8 +23,10 @@ jobs:
       - uses: actions/checkout@v4
         with: { fetch-depth: 1 }
       - name: Juntar as partes
+        id: prep
         run: python3 ferramentas/publicar_instagram.py preparar
       - name: Guardar e pedir ao site para publicar a mídia
+        if: steps.prep.outputs.n != '0'
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           git config user.name "Publicação no Instagram"; git config user.email "actions@users.noreply.github.com"
@@ -30,10 +34,12 @@ jobs:
           for i in 1 2 3 4; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep $((i*5)); done
           gh api -X POST repos/${{ github.repository }}/pages/builds >/dev/null || echo "o site publica sozinho"
       - name: Publicar
+        if: steps.prep.outputs.n != '0'
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
         run: python3 ferramentas/publicar_instagram.py publicar
       - name: Gravar o resultado
+        if: steps.prep.outputs.n != '0'
         run: |
           git add -A ig && git commit -qm "Instagram: resultado da publicação" || exit 0
           for i in 1 2 3 4; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep $((i*5)); done

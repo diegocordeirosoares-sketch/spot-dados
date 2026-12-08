@@ -46,7 +46,7 @@ def preparar():
     n = 0
     for pasta, ped, _ in pedidos('na-fila'):
         if ped.get('quando') and ped['quando'] > agora():
-            continue  # agendado para depois
+            continue  # agendado para depois (quando = '2026-12-08T12:00:00-03:00')
         for m in ped['midias']:
             if m.get('partes'):
                 destino = os.path.join(RAIZ, m['arquivo'])
@@ -58,6 +58,9 @@ def preparar():
         gravar_status(pasta, estado='enviando')
         n += 1
     print(n, 'pedido(s) preparado(s)')
+    if os.environ.get('GITHUB_OUTPUT'):
+        pend = n + sum(1 for _ in pedidos('enviando'))
+        open(os.environ['GITHUB_OUTPUT'], 'a').write('n=%d\n' % pend)
 
 
 def chamar(caminho, dados=None, metodo='POST'):
