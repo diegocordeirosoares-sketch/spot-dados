@@ -1884,7 +1884,7 @@
     avisoGrande({ id: 'alerta', eti: 'Seu alerta de preço', olhos: x.dir === 'acima' ? 'up' : 'down',
       titulo: 'O dólar chegou no seu alerta',
       html: 'Você pediu aviso em <b>R$ ' + F.num(x.valor, 3) + '</b>. ' + (x.cot ? 'Às ' + hora + (hoje ? '' : ' de ' + dataBR(F.dataISO(quando.toISOString()))) + ' eu ' + (x.dir === 'acima' ? 'subi' : 'caí') + ' para <b>R$ ' + F.num(x.cot, 3) + '</b>.' : 'Eu cheguei lá.') +
-        ' Se esse é o preço que você esperava, a Mesa pode travar a taxa para você.',
+        ' Quer falar com a Mesa sobre a sua operação?',
       whats: 'Olá, Diego. Vim pelo app do $pot. O dólar chegou no meu alerta de R$ ' + F.num(x.valor, 3) + ' e quero falar sobre uma operação.',
       extras: [{ t: 'Criar outro alerta', fn: function () { setTimeout(folhaAlerta, 320); } }] });
   }
@@ -1909,8 +1909,8 @@
         titulo: n === 0 ? 'Sua conta vence hoje' : n === 1 ? 'Sua conta vence amanhã' : 'Sua conta vence em 2 dias',
         html: 'O ' + nome + ' de <b>' + esc(usdCurto(v.valor)) + '</b> vence ' + (n === 0 ? 'hoje' : n === 1 ? 'amanhã' : 'em ' + dataBR(v.data)) + '.' +
           (hojeR != null ? ' Hoje ele ' + (paga ? 'custa' : 'vale') + ' <b>' + reais(hojeR) + '</b>' + (dif != null && Math.abs(dif) >= 1 ? ', <span class="' + (dif > 0 ? 'up' : 'dn') + '">' + reais(dif) + (dif > 0 ? ' a mais' : ' a menos') + '</span> que no dia em que você anotou' : '') + '.' : '') +
-          ' Dá tempo de travar a taxa com a Mesa.',
-        whats: 'Olá, Diego. Vim pelo app do $pot. Tenho um ' + (paga ? 'pagamento' : 'recebimento') + ' de ' + usdCurto(v.valor) + ' que vence em ' + dataBR(v.data) + ' e quero travar a taxa.',
+          ' Quer falar com a Mesa sobre a sua operação?',
+        whats: 'Olá, Diego. Vim pelo app do $pot. Tenho um ' + (paga ? 'pagamento' : 'recebimento') + ' de ' + usdCurto(v.valor) + ' que vence em ' + dataBR(v.data) + ' e quero falar sobre a minha operação.',
         extras: (n > 0 ? [{ t: 'Me lembre só no vencimento', fn: function () { var o = avisosVenc(); o[v.id] = o[v.id] || {}; o[v.id].soDia = 1; gravarAvisosVenc(o); conta('vencimento/so-no-dia'); } }] : [])
           .concat([{ t: 'Não quero este aviso', fn: function () { var o = avisosVenc(); o[v.id] = o[v.id] || {}; o[v.id].calar = 1; gravarAvisosVenc(o); conta('vencimento/calar'); } }]) });
     });
@@ -2234,7 +2234,7 @@
           '<span class="md-txt"><b>' + esc(v.desc || (v.lado === 'recebe' ? 'Recebimento' : 'Pagamento')) + '</b><small>' + (v.lado === 'recebe' ? 'Recebe' : 'Paga') + ' ' + esc(usdCurto(v.valor)) + ' · ' + quandoTxt(n) + '</small></span>' +
           '<span class="md-val">' + (cot != null ? '<b>' + reais(v.valor * cot) + '</b>' : '') + (dif != null && Math.abs(dif) >= 1 ? '<small class="' + (dif > 0 ? 'up' : 'dn') + '">' + (dif > 0 ? '+' : '−') + reais(dif).replace('R$ ', 'R$ ') + '</small>' : '<small>desde que anotou</small>') + '</span></button>' +
           (ab ? '<div class="md-mais"><p class="md-nota">Anotado com o dólar a R$ ' + F.num(v.cotAnotada || 0, 4) + '.</p>' + cenariosHTML(v.valor, v.lado) +
-            '<div class="md-acoes"><a class="md-wa" target="_blank" rel="noopener" data-conta-wa href="' + linkWhats('Olá, Diego! Vim pelo $pot. Tenho um ' + (v.lado === 'recebe' ? 'recebimento' : 'pagamento') + ' de US$ ' + F.num(v.valor, 0) + ' em ' + dataBR(v.data) + (v.desc ? ' (' + v.desc + ')' : '') + ' e quero conversar sobre travar a taxa.') + '">Conversar sobre travar a taxa</a><button type="button" class="md-apagar" data-md-apagar="' + v.id + '">Apagar</button></div></div>' : '') + '</li>';
+            '<div class="md-acoes"><a class="md-wa" target="_blank" rel="noopener" data-conta-wa href="' + linkWhats('Olá, Diego! Vim pelo $pot. Tenho um ' + (v.lado === 'recebe' ? 'recebimento' : 'pagamento') + ' de US$ ' + F.num(v.valor, 0) + ' em ' + dataBR(v.data) + (v.desc ? ' (' + v.desc + ')' : '') + ' e quero falar sobre a minha operação.') + '">Falar com a Mesa sobre a operação</a><button type="button" class="md-apagar" data-md-apagar="' + v.id + '">Apagar</button></div></div>' : '') + '</li>';
       }).join('') + '</ul>' : '<p class="md-vazio">Anote uma conta em dólar com data, como uma fatura de importação ou um recebimento de exportação. O $pot mostra quanto ela vale hoje em reais e quanto mudou desde que você anotou.</p>';
       if (meuDolar.form === 'venc') {
         h += '<div class="md-form"><div class="md-seg"><button type="button" data-f-lado="paga"' + (!p || p.lado !== 'recebe' ? ' class="on"' : '') + '>Vou pagar</button><button type="button" data-f-lado="recebe"' + (p && p.lado === 'recebe' ? ' class="on"' : '') + '>Vou receber</button></div>' +
@@ -2877,7 +2877,7 @@
           if (!vs.length) h = '<p class="sr-txt">Você ainda não anotou nenhuma conta em dólar. Anote a data e o valor, e eu acompanho quanto ela vale em reais até lá.</p>';
           var prox = vs[0];
           return { titulo: 'Meus vencimentos', sub: vs.length ? vs.length + (vs.length === 1 ? ' anotado' : ' anotados') + ' · próximo ' + quandoTxt(diasAte(prox.data)).replace('vence ', '') : '', html: h +
-            '<div class="sr-acoes">' + (prox ? '<a href="' + esc(linkWhats('Olá, Diego. Quero travar a taxa de um ' + (prox.lado === 'recebe' ? 'recebimento' : 'pagamento') + ' de ' + usdCurto(prox.valor) + ' que vence em ' + dataBR(prox.data) + '.')) + '" target="_blank" rel="noopener" data-wa-sr>Travar a taxa com a Mesa</a>' : '') +
+            '<div class="sr-acoes">' + (prox ? '<a href="' + esc(linkWhats('Olá, Diego. Quero falar sobre a operação de um ' + (prox.lado === 'recebe' ? 'recebimento' : 'pagamento') + ' de ' + usdCurto(prox.valor) + ' que vence em ' + dataBR(prox.data) + '.')) + '" target="_blank" rel="noopener" data-wa-sr>Falar com a Mesa sobre a operação</a>' : '') +
             '<button type="button" data-anotar-sr>Anotar vencimento</button></div>',
             ligar: function (c, fechar) { c.querySelector('[data-anotar-sr]').onclick = function () { fechar(); meuDolar.aba = 'venc'; meuDolar.form = 'venc'; folhaMeuDolar(); };
               var wa = c.querySelector('[data-wa-sr]'); if (wa) wa.addEventListener('click', function () { conta('toque/pedir-cotacao/vencimento'); }); } };
