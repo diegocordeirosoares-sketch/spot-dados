@@ -27,7 +27,8 @@
         b.innerHTML = '<svg class="doca-ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[a] + '</svg><span class="doca-txt">' + b.textContent + '</span>' + (a === 'alertas' ? '<b class="cab-n" id="avisos-n" hidden></b>' : '');
       });
       var ind = document.createElement('span'); ind.className = 'doca-ind'; ind.setAttribute('aria-hidden', 'true');
-      ind.innerHTML = '<svg class="doca-antena" viewBox="0 0 20 26" width="16" height="21"><path d="M10 12v12" stroke="#57B67C" stroke-width="2.4" stroke-linecap="round"/><text x="10" y="11" text-anchor="middle" font-size="13" font-weight="800" fill="#7ED29C" font-family="SpotInter,Inter,system-ui,sans-serif">$</text></svg>';
+      // 08/12 (Diego): a haste com o cifrão solto ficou sem refino; agora é uma moedinha verde com o $ e uma haste curta
+      ind.innerHTML = '<svg class="doca-antena" viewBox="0 0 22 26" width="18" height="21"><path d="M11 19v6" stroke="#3FAF6C" stroke-width="2.2" stroke-linecap="round"/><circle cx="11" cy="10" r="9" fill="#2FA866"/><circle cx="11" cy="10" r="9" fill="none" stroke="#7ED29C" stroke-width="1.2" opacity=".7"/><text x="11" y="14.2" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="SpotInter,Inter,system-ui,sans-serif">$</text></svg>';
       tw.querySelector('.tabbar').appendChild(ind);
     }
     // 06/12 (proposta): topo com botões redondos. Candle = avisos de taxa (sai de dentro do $pot), ? = tour do app.
@@ -1599,9 +1600,18 @@
   // 08/12 (Diego): aberto um item da Mesa, dá para deslizar para o lado (ou tocar nas setas) e ver o próximo,
   // sem voltar à lista. A ordem é a mesma da linha do tempo na tela.
   function chavesDaMesa() { return Array.prototype.map.call(document.querySelectorAll('#p-mesa [data-mesa-item]'), function (e) { return e.dataset.mesaItem; }); }
-  function abrirItemMesa(chave, dir) {
+  // 08/12 (Diego): o "1 de N" conta só as mensagens do dia que a pessoa ainda não abriu; o resto ela vê rolando a lista
+  function abertosMesa() { try { var o = JSON.parse(localStorage.getItem('spot-mesa-abertos')) || {}; return o.dia === hojeBR() ? o : { dia: hojeBR(), k: [] }; } catch (e) { return { dia: hojeBR(), k: [] }; } }
+  function marcarAberto(k) { var o = abertosMesa(); if (o.k.indexOf(k) < 0) { o.k.push(k); try { localStorage.setItem('spot-mesa-abertos', JSON.stringify(o)); } catch (e) {} } }
+  function abrirItemMesa(chave, dir, fila) {
+    if (!fila) {
+      var ab = abertosMesa().k, hj = hojeBR();
+      fila = chavesDaMesa().filter(function (k) { return k.split(':')[1] === hj && (k === chave || ab.indexOf(k) < 0); });
+      if (fila.indexOf(chave) < 0 || ab.indexOf(chave) >= 0) fila = [chave];
+    }
+    marcarAberto(chave);
     var f = abrirItemMesaUm(chave); if (!f) return;
-    var lista = chavesDaMesa(), i = lista.indexOf(chave), fo = f.querySelector('.folha'); if (!fo) return;
+    var lista = fila, i = lista.indexOf(chave), fo = f.querySelector('.folha'); if (!fo) return;
     // 08/12 (Diego): compartilhar direto do aviso, na arte escura com a foto da notícia (a mesma da linha do tempo)
     var eti = fo.querySelector('.folha-eti');
     if (eti) {
@@ -1623,7 +1633,7 @@
     nav.innerHTML = '<button type="button" class="mi-bt" data-mi="-1"' + (ant ? '' : ' disabled') + ' aria-label="Anterior">' + seta(-1) + '</button><span><b>' + (i + 1) + '</b> de ' + lista.length + '</span><button type="button" class="mi-bt" data-mi="1"' + (prox ? '' : ' disabled') + ' aria-label="Próximo">' + seta(1) + '</button>';
     var fim = fo.querySelector('.folha-leve[data-fechar]'); fo.insertBefore(nav, fim || null);
     if (dir) { fo.classList.add(dir > 0 ? 'mi-vem-dir' : 'mi-vem-esq'); setTimeout(function () { fo.classList.remove('mi-vem-dir', 'mi-vem-esq'); }, 320); }
-    var ir = function (d) { var k = d > 0 ? prox : ant; if (!k) return; conta('mesa/deslizar'); fo.classList.add(d > 0 ? 'mi-sai-esq' : 'mi-sai-dir'); setTimeout(function () { abrirItemMesa(k, d); }, 160); };
+    var ir = function (d) { var k = d > 0 ? prox : ant; if (!k) return; conta('mesa/deslizar'); fo.classList.add(d > 0 ? 'mi-sai-esq' : 'mi-sai-dir'); setTimeout(function () { abrirItemMesa(k, d, lista); }, 160); };
     nav.querySelectorAll('[data-mi]').forEach(function (b) { b.onclick = function () { ir(+b.dataset.mi); }; });
     var x0 = null, y0 = 0;
     fo.addEventListener('touchstart', function (e) { var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; }, { passive: true });
@@ -1811,7 +1821,16 @@
   // 08/12 (Diego): três famílias que combinam sem ser iguais. Menu do $pot = cartão branco que sobe do $pot;
   // formulários (modo 'clara') = cartão areia flutuando com ilhas brancas soltas; menu da Mesa (modo 'suspensa') =
   // lista suspensa de vidro escuro que desce da marca. Sem modo fica a folha escura de antes.
+  // 08/12 (Diego): os formulários que abrem pelo menu da Mesa (perfil, vencimentos, falar com a Mesa, apelido)
+  // seguem o padrão claro, numa ilha, com seta redonda para voltar ao menu e X para fechar.
+  var FORM_CLARO = /id="md"|class="pn-cab"><small>(Perfil|\$pot)<\/small>|class="quem"|Como você quer ser chamado/;
+  var VOLTA_PAINEL = false;
+  var I_VOLTA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg>', I_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   function abrirFolha(html, semFoco, modo) {
+    if (!modo && EM_WEB && FORM_CLARO.test(html)) {
+      modo = 'clara';
+      html = '<div class="fc-nav">' + (VOLTA_PAINEL ? '<button type="button" class="fc-volta" data-pn="painel" aria-label="Voltar ao menu">' + I_VOLTA + '</button>' : '<span></span>') + '<button type="button" class="fc-x" data-fechar aria-label="Fechar">' + I_X + '</button></div><div class="ilha ilha-form">' + html + '</div>';
+    }
     var f = $('#folha'); if (!f) { f = document.createElement('div'); f.id = 'folha'; document.body.appendChild(f); }
     var aberta = f.classList.contains('aberta') && !f.hidden;
     f.className = 'folha-fundo' + (modo === 'suspensa' ? ' suspensa' : modo === 'clara' ? ' clara' : modo === 'item' ? ' clara item' : '') + (aberta ? ' aberta' : '');
@@ -1824,7 +1843,7 @@
     var primeiro = !semFoco && f.querySelector('input'); if (primeiro) setTimeout(function () { primeiro.focus(); }, 250);
     return f;
   }
-  function fecharFolha() { var f = $('#folha'); if (!f) return; f.classList.remove('aberta'); setTimeout(function () { f.hidden = true; }, 250); }
+  function fecharFolha() { VOLTA_PAINEL = false; var f = $('#folha'); if (!f) return; f.classList.remove('aberta'); setTimeout(function () { f.hidden = true; }, 250); }
   // Avisos com o app fechado (Fase 3): bloco dentro da folha do alerta. SpotAvisos fica em lib/avisos.js
   function blocoAvisos() {
     var A = window.SpotAvisos; if (!A || !EM_WEB) return '';
@@ -2460,6 +2479,7 @@
   }
   function acaoPainel(id) {
     var d = estado.dados;
+    VOLTA_PAINEL = id !== 'painel';
     conta('toque/painel/' + id);
     var voltar = '<button class="folha-leve" type="button" data-pn="painel">Voltar</button>';
     if (id === 'painel') return folhaPainel();

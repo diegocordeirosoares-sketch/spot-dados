@@ -123,7 +123,33 @@
     '.sr-acoes{display:flex;flex-wrap:wrap;gap:12px 20px;margin-top:16px}',
     '.sr-acoes a,.sr-acoes button{font:400 14px "Plex Sans",system-ui,sans-serif;color:#F7F7F5;text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:0;cursor:pointer}',
     '.sr-acoes .leve{color:#8E8E8E}',
-    '@media (prefers-reduced-motion:reduce){.sr-flut,.sr-spot.pula .sr-flut{animation:none}}'
+    '@media (prefers-reduced-motion:reduce){.sr-flut,.sr-spot.pula .sr-flut{animation:none}}',
+    // 08/12 (Diego): a tela de entrada estava toda preta, fora do padrão dos formulários. Agora é clara (areia),
+    // letra comum no lugar da letra de terminal, balão e botões no mesmo desenho do resto.
+    '.sr-ini{background:#ECE9E2;color:#17191B}',
+    '.sr-ini .sr-fita{font:500 14px/1 "Plex Sans",system-ui,sans-serif;letter-spacing:0;text-transform:none;color:#7A766E;border-bottom-color:#DCD8CF;align-items:center}',
+    '.sr-ini .sr-fita b{font-weight:600;color:#17191B}',
+    '.sr-ini .sr-pular{color:#7A766E}',
+    '.sr-ini .sr-barras i{background:#DCD8CF}',
+    '.sr-ini .sr-barras i:after{background:#17191B}',
+    '.sr-ini .sr-etapas p{font:400 13px "Plex Sans",system-ui,sans-serif;color:#7A766E}',
+    '.sr-ini .sr-etapas p b{color:#17191B;font-weight:500}',
+    '.sr-ini .sr-sub{color:#55524C}',
+    '.sr-ini .sr-dica,.sr-ini .sr-toque,.sr-ini .sr-leg,.sr-ini .sr-conta,.sr-ini .sr-valor>p,.sr-ini .sr-escolha{font:400 14px "Plex Sans",system-ui,sans-serif;color:#7A766E}',
+    '.sr-ini .sr-conta b{color:#17191B;font-weight:500}',
+    '.sr-ini .sr-escolha button{color:#17191B}',
+    '.sr-ini .sr-balao{background:#FBFAF7;border:0;color:#17191B;box-shadow:0 12px 30px rgba(0,0,0,.10);border-radius:20px;padding:14px 16px}',
+    '.sr-ini .sr-balao:after{background:#FBFAF7;border:0}',
+    '.sr-ini .sr-opc{color:#B4AFA5}',
+    '.sr-ini .sr-opc.c{color:#17191B}',
+    '.sr-ini .sr-mira{border-color:#D3CEC4;border-radius:0}',
+    '.sr-ini .sr-regra{border-top-color:#DCD8CF;color:#55524C}',
+    '.sr-ini .sr-ficha{border:0;background:#FBFAF7;color:#17191B;border-radius:999px;font:500 14px/44px "Plex Sans",system-ui,sans-serif}',
+    '.sr-ini .sr-ficha.on{background:#17191B;color:#fff}',
+    '.sr-ini .sr-btn{background:#17191B;color:#fff;border-radius:999px}',
+    '.sr-ini .sr-leve{color:#7A766E}',
+    '.sr-ini .sr-x{border:0;background:#DDD9D0;color:#2A2C2E}',
+    '.sr-ini .sr-volta{border:0;background:#17191B;color:#fff}'
   ].join('\n');
 
   var cssPosto = false;
@@ -232,7 +258,7 @@
     var o = el('div', NS + ' sr-ini'); o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Boas-vindas do $pot');
     var dentro = el('div', 'sr-in'); o.appendChild(dentro);
     dentro.innerHTML =
-      '<div class="sr-fita"><b>MESA DE CÂMBIO</b><span>' + '<em data-data style="font-style:normal">' + (op.direto ? '' : 'USD/BRL · ' + esc(hoje)) + '</em><button class="sr-x" type="button" data-sair aria-label="Fechar"' + (op.direto ? '' : ' hidden') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' + '</span></div>' + etapasHTML() +
+      '<div class="sr-fita"><b>Mesa de Câmbio</b><span>' + '<em data-data style="font-style:normal">' + (op.direto ? '' : 'USD/BRL · ' + esc(hoje)) + '</em><button class="sr-x" type="button" data-sair aria-label="Fechar"' + (op.direto ? '' : ' hidden') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' + '</span></div>' + etapasHTML() +
       '<section class="sr-tela" data-t="0"><div style="flex:0 0 ' + Math.round(Math.min(290, innerHeight * .34)) + 'px"></div><h1>Quanto vale<br>um dólar?</h1>' +
         '<p class="sr-sub">Depende do que você precisa fazer com ele, e de quando.</p><p class="sr-dica"><i></i>Toque no $pot</p></section>' +
       '<section class="sr-tela" data-t="1"><div class="sr-balao" style="left:24px;top:calc(env(safe-area-inset-top,0px) + 106px);width:250px">Qual é o seu lado no dólar?</div>' +

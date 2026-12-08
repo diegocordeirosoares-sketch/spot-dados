@@ -1827,3 +1827,66 @@ body.em-web .folha-item .folha-eti{font:400 13px "Plex Sans",SpotInter,system-ui
 .spr-caixa.com-env .spr-corpo{padding-right:54px}
 .spr-caixa .spr-env{position:absolute;top:10px;right:10px;width:36px;height:36px;padding:0;justify-content:center;border-radius:50%;background:#EFECE6;color:#17191B}
 .spr-caixa .spr-env svg{width:17px;height:17px}
+/* ===== 08/12 (Diego): formulários do menu da Mesa no padrão claro (cartão areia + ilha) ===== */
+.fc-nav{display:flex;justify-content:space-between;align-items:center;padding:2px 2px 2px}
+.fc-volta{width:40px;height:40px;border-radius:50%;border:0;background:#17191B;display:grid;place-items:center;cursor:pointer}
+.fc-volta svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.fc-nav .fc-x{width:40px;height:40px;align-self:auto}
+.fc-nav .fc-x svg{width:17px;height:17px}
+.folha-clara .folha-pega{display:none}
+.ilha-form{--text-muted:#7A766E;--text-soft:#8C877E;color:#17191B;padding:16px 18px 18px}
+.ilha-form h3{color:#17191B;font:300 26px/1.15 "Plex Serif",Georgia,serif;letter-spacing:-.01em}
+body.em-web .ilha-form .pn-cab small,.ilha-form .folha-eti{font:400 13px "Plex Sans",SpotInter,system-ui,sans-serif;color:#7A766E;letter-spacing:0;text-transform:none}
+.ilha-form .folha-sub,.ilha-form .md-vazio,.ilha-form .quem-faz,.ilha-form .quem-cv{color:#55524C}
+.ilha-form .folha-nota{color:#8C877E}
+.ilha-form .folha-nota a,.ilha-form .pf-aceite a{color:#2F6DB5}
+.ilha-form .campo span{color:#7A766E}
+.ilha-form .campo input,.ilha-form .campo textarea{background:#F1EEE8;border:0;color:#17191B;border-radius:14px}
+.ilha-form .campo-valor{border:0;background:#F1EEE8;border-radius:14px;padding:8px 14px 6px}
+.ilha-form .campo-valor input{color:#17191B}
+.ilha-form .campo-valor input::placeholder,.ilha-form .campo input::placeholder{color:#B4AFA5}
+.ilha-form .pf-campo span{color:#7A766E;font-family:"Plex Sans",SpotInter,system-ui,sans-serif}
+.ilha-form .pf-lin{border-bottom-color:#ECE9E3}
+.ilha-form .pf-aceite{color:#3E3B36}
+.ilha-form .pf-ok-msg{color:#1E8E4E}
+.ilha-form .folha-ok{background:#17191B;color:#fff;border-radius:999px;font:500 16px "Plex Sans",SpotInter,system-ui,sans-serif}
+.ilha-form .folha-leve{color:#7A766E}
+.ilha-form .folha-leve[data-pn="painel"]{display:none}
+body.em-web .ilha-form .pn-lista{border-top:1px solid #ECE9E3}
+body.em-web .ilha-form .pn-lin{border-bottom-color:#ECE9E3}
+body.em-web .ilha-form .pn-lin:active{background:#F1EEE8}
+body.em-web .ilha-form .pn-t{color:#17191B}
+body.em-web .ilha-form .pn-d{color:#7A766E}
+.ilha-form .pn-seta{stroke:#A9A49A}
+/* Meu dólar */
+.ilha-form .md-lado{border-color:#17191B;background:#17191B;color:#fff}
+.ilha-form .md-dia{border-color:#E2DED6;color:#7A766E}
+.ilha-form .md-dia b{color:#17191B}
+.ilha-form .md-item{border-bottom:1px solid #ECE9E3}
+.ilha-form .cen-g div{background:#F1EEE8}
+.ilha-form .cen-t{color:#2F6DB5}
+.ilha-form .md-wa{background:#17191B;color:#fff;border-radius:999px}
+.ilha-form .md-apagar,.ilha-form .md-x{border-color:#E2DED6;color:#7A766E;border-radius:999px}
+.ilha-form .md-novo{border:0;background:#17191B;color:#fff;border-radius:999px}
+.ilha-form .md-seg button{border:0;background:#F1EEE8;color:#17191B;border-radius:999px}
+.ilha-form .md-seg button.on{background:#17191B;color:#fff;box-shadow:none}
+/* Falar com a Mesa */
+.ilha-form .quem img{background:#E2DED6}
+.ilha-form .quem-rot{font:500 12.5px "Plex Sans",SpotInter,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:#2F6DB5}
+.ilha-form .quem-cv,.ilha-form .quem-corte{border-top-color:#ECE9E3}
+.ilha-form .quem-redes a{border:0;background:#F1EEE8;color:#17191B;border-radius:999px}
+.ilha-form .quem-rodape{border-color:#E2DED6}
+.ilha-form .folha-wa{background:#1FAF55;color:#fff}
+/* 08/12 (Diego): ícone da Mesa espremido na doca */
+body.em-web .doca .tab{min-width:58px;padding:0 17px!important}
+body.em-web .doca .tabbar{gap:4px}
+body.em-web .doca-antena{top:-22px;margin-left:-9px}
+.ilha-form .folha-eti,.folha-item .folha-eti,.ilha-form .quem-rot{font:400 13px/1.35 "Plex Sans",SpotInter,system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important}
+.ilha-form .quem-rot{color:#2F6DB5!important;font-weight:500!important}
+.ilha-form .folha-eti{color:#7A766E!important}
+.ilha-form .md-cab{flex-wrap:wrap}
+.ilha-form .md-lado{font:500 12.5px "Plex Sans",SpotInter,system-ui,sans-serif}
+body.em-web .ilha-form .folha-eti,body.em-web .folha-item .folha-eti,body.em-web .ilha-form .quem-rot{font-family:"Plex Sans",SpotInter,system-ui,sans-serif!important;font-weight:400!important;letter-spacing:0!important;text-transform:none!important}
+body.em-web .ilha-form .quem-rot{font-weight:500!important;color:#2F6DB5}
+/* 08/12 (Diego): Alertas na doca sem contorno */
+body.em-web .doca .tab.tab-acao{box-shadow:none}
