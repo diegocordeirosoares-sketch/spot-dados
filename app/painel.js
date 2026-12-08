@@ -228,7 +228,7 @@
         ? '<div class="ag-hero"><div class="ag-info"><div class="par">' + parBandeiras() + '<div><b>' + esc(c.nome || 'Dólar à vista') + '</b></div></div>' +
           (c && c.valor != null ? '<span class="sr">R$ ' + F.num(c.valor, c.casas || 3) + '</span><div class="preco ag-preco" aria-hidden="true"><span class="rs">R$</span>' + F.num(c.valor, c.casas || 3) + '</div>' : '<div class="preco indisp">Dado indisponível</div>') + varLinha + segFita() + '</div><div class="spot-slot" id="spot-slot"></div></div>'
         : '<div class="par">' + parBandeiras() + '<div><b>' + esc(c.nome || 'Dólar à vista') + '</b><small>USD / BRL</small></div></div>' + preco + varLinha) +
-      (EM_WEB ? contaTopo(d) + '<div class="ag-par">' + (CONVERSA ? '' : faixaConta(d) + chipAlerta()) + blocoDiego(d) + '</div>' : '') +
+      (EM_WEB ? contaTopo(d) + '<div class="ag-par">' + (CONVERSA ? '' : faixaConta(d) + chipAlerta()) + '</div>' : '') +
       // 06/12 (proposta): no app, o $pot conversa no lugar da linha de news
       (CONVERSA ? '<div class="conversa" id="conversa" aria-live="polite"></div>' :
       '<p class="resumo" id="news"' + (newsHTML(d) ? '' : ' hidden') + '>' + newsHTML(d) + '</p>' + (newsHTML(d) || EM_WEB ? '' : '<div style="height:16px"></div>')) +
@@ -802,6 +802,13 @@
   }
   function evento(id) { return (estado.dados.linhaDoTempo || []).filter(function (e) { return e.id === id; })[0]; }
   function pontoDoEvento(id) { return (estado.dados.serie || []).filter(function (p) { return p.evento === id; })[0]; }
+  // 08/12 (Diego): o aviso sai do meio da Agora; tocar no fato novo do gráfico abre o aviso dele
+  function abrirAvisoDoFato(id) {
+    var f = fatoDe(id); if (!f) return;
+    var dia = F.dataISO(f.em), ks = (f.textoId ? ['tx:' + dia + ':' + String(f.textoId).replace(/^dg-/, '')] : []).concat(['ft:' + dia + ':' + f.id]);
+    var k = ks.filter(function (x) { return document.querySelector('#p-mesa [data-mesa-item="' + x + '"]'); })[0];
+    if (k) { conta('toque/grafico-abre-aviso'); abrirItemMesa(k); }
+  }
   function selecionarPonto(id, foco) {
     estado.selFato = id;
     var f = fatoDe(id);
@@ -1665,7 +1672,7 @@
     var p = perfil(), cot = cotAgora(), linhas = [];
     if (!p || p.lado !== 'recebe') linhas.push({ t: 'Quem importa', x: tx.paga });
     if (!p || p.lado !== 'paga') linhas.push({ t: 'Quem exporta', x: tx.recebe });
-    var minha = p && p.valor && cot != null ? '<p class="nsm-conta">Seus ' + usdCurto(p.valor) + (p.lado === 'recebe' ? ' valem ' : ' custam ') + F.brl(p.valor * cot, 0) + ' agora.</p>' : '';
+    var minha = p && p.valor && cot != null ? '<p class="nsm-conta">Seus ' + usdCurto(p.valor) + (p.lado === 'recebe' ? ' valeriam ' : ' custariam ') + F.brl(p.valor * cot, 0) + ' com o dólar de agora.</p>' : '';
     return '<div class="nsm"><p class="nsm-tit">Na sua mesa</p>' + linhas.map(function (l) { return '<p class="nsm-l">' + (ef && linhas.length > 1 ? '<b>' + l.t + '.</b> ' : '') + esc(l.x) + '</p>'; }).join('') + minha +
       '<div class="nsm-acoes"><button type="button" class="nsm-bt" data-ct="aviso">Criar aviso</button><button type="button" class="nsm-bt nsm-escuro" data-ct="mesa">Falar com a Mesa</button></div></div>';
   }
@@ -1812,7 +1819,7 @@
       return;
     }
     var pt = e.target.closest('.market-point');
-    if (pt) { selecionarPonto(pt.dataset.id); return; }
+    if (pt) { selecionarPonto(pt.dataset.id); if (EM_WEB) abrirAvisoDoFato(pt.dataset.id); return; }
     var gr = e.target.closest('[data-grafico]');
     if (gr) { e.stopPropagation(); estado.selFato = gr.dataset.grafico; irPara('agora'); var nw = $('#news'); if (nw) { var hh = newsHTML(estado.dados); nw.innerHTML = hh; nw.hidden = !hh; } return; }
     if (e.target.closest('a')) return;
@@ -2179,17 +2186,20 @@
   function completarPerfil() { var p = perfil(), cot = cotAgora(); if (p && p.valor && !p.cotAnotada && cot != null) { p.cotAnotada = cot; p.em = Date.now(); try { localStorage.setItem('spot-perfil', JSON.stringify(p)); } catch (e) {} } }
   // 08/12 (proposta estratégica): o topo da Agora mostra a conta da própria pessoa, com o próximo passo ao lado.
   // Sem valor anotado, vira convite para anotar. O objetivo do app fica claro: acompanhar para decidir a hora de fechar.
+  // 08/12 (Diego): chamar a pessoa pelo nome quando ela colocou um no app
+  function nomeDaPessoa() { var a = window.SpotPerfil && SpotPerfil.apelido && SpotPerfil.apelido(); if (!a) return ''; a = a.split(/[\s._-]+/)[0]; return a ? a.charAt(0).toUpperCase() + a.slice(1).toLowerCase() : ''; }
   function contaTopo(d) {
     var p = perfil(), c = d && d.cotacao, cot = c && c.valor != null ? c.valor : null;
     var temAl = alertas().length > 0;
     var acao = temAl ? '<button type="button" class="ct-acao" data-ct="mesa">Falar com a Mesa</button>' : '<button type="button" class="ct-acao" data-ct="aviso">Criar aviso</button>';
     if (!p || !p.valor || cot == null)
-      return '<div class="ct-topo ct-convite"><button type="button" class="ct-txt" data-ct="perfil"><small>Quanto custa o seu dólar hoje?</small><b>Anote o seu valor</b></button>' +
+      return '<div class="ct-topo ct-convite"><button type="button" class="ct-txt" data-ct="perfil"><small>' + (nomeDaPessoa() ? esc(nomeDaPessoa()) + ', quanto custaria' : 'Quanto custaria') + ' o seu dólar hoje?</small><b>Anote o seu valor</b></button>' +
         '<button type="button" class="ct-acao" data-ct="perfil">Anotar</button></div>';
     var rec = p.lado === 'recebe', tot = p.valor * cot, dif = p.cotAnotada ? p.valor * (cot - p.cotAnotada) : null;
+    var nome = nomeDaPessoa();
     var quando = p.em ? new Date(p.em).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' }) : '';
     var dtxt = dif == null || Math.abs(dif) < 1 ? '' : '<span class="ct-dif">' + (dif > 0 ? 'R$ ' + F.num(Math.abs(dif), 0) + ' a mais' : 'R$ ' + F.num(Math.abs(dif), 0) + ' a menos') + ' que em ' + quando + '</span>';
-    return '<div class="ct-topo"><button type="button" class="ct-txt" data-ct="perfil"><small>Seus ' + usdCurto(p.valor) + (rec ? ' valem hoje' : ' custam hoje') + '</small><b>' + F.brl(tot, 0) + '</b>' + dtxt + '</button>' + acao + '</div>';
+    return '<div class="ct-topo"><button type="button" class="ct-txt" data-ct="perfil"><small>' + (nome ? esc(nome) + ', seus ' : 'Seus ') + usdCurto(p.valor) + (rec ? ' valeriam hoje' : ' custariam hoje') + '</small><b>' + F.brl(tot, 0) + '</b>' + dtxt + '</button>' + acao + '</div>';
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-ct]'); if (!b) return;
@@ -3364,6 +3374,8 @@
       SpotDados.itensDiego(d).forEach(function (x) {
         if (vistos.indexOf(x.chave) < 0) estado.novos[x.tipo === 'texto' ? 'dg-' + x.chave.split(':').slice(2).join(':') : x.chave] = true;
       });
+      // 08/12: o número do $pot acompanha as novidades (a faixa "Do Diego" saiu do meio da Agora)
+      setTimeout(marcarSpot, 0);
     }
     if (temChrome) {
       // o que o leitor ainda não viu ganha a marca de novo aqui dentro também; depois o número do ícone apaga
@@ -3400,6 +3412,7 @@
   // 07/12 (Diego): abriu uma novidade na Mesa, só ela sai da lista de não vistas (o ponto azul some, o número do $pot desce)
   // 08/12 (Diego): o "N novos" da Agora acompanha na hora o que ele já abriu (antes só mudava ao reabrir o app)
   function faixaDiegoAtual() {
+    marcarSpot();
     var n = qtosNovos(), b = document.querySelector('#p-agora .dg-n'); if (!b) return;
     if (!n) { var fx = b.closest('.dg-faixa'); if (fx) fx.remove(); return; }
     b.textContent = n + (n === 1 ? ' novo' : ' novos');
