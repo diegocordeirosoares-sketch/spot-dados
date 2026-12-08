@@ -27,6 +27,7 @@
     });
   }
   function desenhar(lista) {
+    ultima = lista;
     var el = $('#pr-lista'); el.innerHTML = '';
     if (!lista.length) { el.innerHTML = '<p class="nota">Nada pronto agora.</p>'; return; }
     lista.forEach(function (it) {
@@ -35,7 +36,10 @@
       d.appendChild(c);
       d.insertAdjacentHTML('beforeend', '<div class="pr-info"><b>' + E.esc(it.titulo) + '</b><span class="nota">' + E.esc(it.tipo) + ' · ' +
         it.sugestao.destinos.map(function (x) { return NOMES[x]; }).join(' e ') + '</span><span class="pr-hora">Sugestão: ' + quando(it.sugestao.quando) + '</span>' +
-        (it.porque ? '<span class="nota">' + E.esc(it.porque) + '</span>' : '') + '</div>');
+        (it.porque ? '<span class="nota">' + E.esc(it.porque) + '</span>' : '') +
+        (it.ajuste ? '<span class="nota pr-aj">' + (it.ajuste.estado === 'feito' ? 'Ajustado: ' + E.esc(it.ajuste.resposta || '') : 'Ajuste pedido: "' + E.esc(it.ajuste.pedido) + '". Fica pronto em alguns minutos.') + '</span>' : '') +
+        '<button type="button" class="mini-bt pr-bt-aj">Pedir ajuste</button></div>');
+      d.querySelector('.pr-bt-aj').addEventListener('click', function (ev) { ev.stopPropagation(); pedirAjuste(it); });
       d.addEventListener('click', function () {
         window.__sugestao = it.sugestao; window.__abrirPost(it.post);
         window.__aviso && window.__aviso('Aberto no editor. Confira e toque em Publicar no Instagram.');
@@ -43,9 +47,26 @@
       el.appendChild(d);
     });
   }
+  // pedido de ajuste: vai para spot-edicao/semana/pedidos/ e o Claude refaz o post (texto, legenda ou fotos)
+  function pedirAjuste(it) {
+    var d = $('#aj-dlg'); $('#aj-titulo').textContent = it.titulo; $('#aj-texto').value = ''; d.hidden = false;
+    setTimeout(function () { $('#aj-texto').focus(); }, 50);
+    $('#aj-cancelar').onclick = function () { d.hidden = true; };
+    $('#aj-ok').onclick = function () {
+      var txt = $('#aj-texto').value.trim(); if (!txt) return;
+      d.hidden = true;
+      var id = E.carimbo(), ped = { versao: 1, post: it.id, pedido: txt, criadoEm: new Date().toISOString() };
+      E.gravar('semana/pedidos/' + id + '-' + it.id + '.json', E.b64DeTexto(JSON.stringify(ped, null, 1)), 'Ajuste pedido: ' + it.titulo, 'spot-edicao', 'main')
+        .then(function () {
+          it.ajuste = { pedido: txt, estado: 'pedido' }; desenhar(ultima);
+          window.__aviso('Pedido enviado. Toque em Atualizar daqui a alguns minutos.');
+        }, function (e) { window.__aviso('Não enviou: ' + e.message, true); });
+    };
+  }
+  var ultima = [];
   function carregar() {
     return E.pedirSenha().then(function () { return E.lerJSON('semana/prontos.json', 'spot-edicao', 'main'); })
-      .then(function (j) { $('#pr-abrir').hidden = true; desenhar((j && j.posts) || []); videos((j && j.videos) || []); return M.carregarFontes(); })
+      .then(function (j) { $('#pr-abrir').textContent = 'Atualizar'; desenhar((j && j.posts) || []); videos((j && j.videos) || []); return M.carregarFontes(); })
       .catch(function (e) { if (e && e.message !== 'cancelado') window.__aviso('Não abriu os prontos: ' + e.message, true); });
   }
   $('#pr-abrir').addEventListener('click', carregar);

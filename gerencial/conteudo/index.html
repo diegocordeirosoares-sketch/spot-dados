@@ -88,6 +88,8 @@ input[type=password]{font:16px 'Inter',sans-serif;width:100%;border:1px solid #c
 .pr-info{display:flex;flex-direction:column;gap:2px}.pr-info b{font:600 14.5px/1.3 'Inter',sans-serif}.pr-info .nota{margin:0}
 .pr-video{display:block}.pr-video summary{list-style:none;cursor:pointer}.pr-video summary::-webkit-details-marker{display:none}
 .pr-roteiro{font-size:14px;line-height:1.5;margin:10px 0 8px;white-space:normal}
+.pr-bt-aj{align-self:flex-start;margin-top:6px}.pr-aj{color:var(--blue)!important}
+#aj-texto{width:100%;margin-top:8px}
 .pr-hora{font:600 13px 'Inter',sans-serif;color:var(--blue)}
 .ed-item a{color:var(--blue);font-weight:600}
 .ed-item video{width:46%;max-width:220px;border-radius:8px;margin-top:10px;background:#000;display:block}
@@ -215,6 +217,13 @@ label.chk input{width:20px;height:20px;accent-color:var(--blue)}
 <div id="ig-lista"></div>
 </div>
 <div class="msg" id="msg" hidden></div>
+<div class="dlg" id="aj-dlg" hidden><div class="dlg-c">
+  <b>Pedir ajuste</b>
+  <p class="nota" id="aj-titulo"></p>
+  <textarea id="aj-texto" rows="5" placeholder="Ex.: a frase do último slide ficou solta; troque por uma que parabenize a equipe e fale do dólar."></textarea>
+  <p class="nota">Vale para texto dos slides, legenda e fotos. O post volta ajustado aqui em alguns minutos.</p>
+  <div class="acoes"><button type="button" id="aj-ok">Enviar pedido</button><button type="button" class="leve" id="aj-cancelar">Cancelar</button></div>
+</div></div>
 <div class="dlg" id="ig-dlg" hidden><div class="dlg-c">
   <b id="ig-titulo">Publicar no Instagram</b>
   <p class="nota" id="ig-resumo"></p>
