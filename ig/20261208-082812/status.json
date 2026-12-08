@@ -1,4 +1,11 @@
 {
- "estado": "enviando",
- "atualizadoEm": "2026-12-08T12:04:11-03:00"
+ "estado": "publicado",
+ "atualizadoEm": "2026-12-08T12:04:28-03:00",
+ "publicados": [
+  {
+   "destino": "post",
+   "link": "https://www.instagram.com/p/DgsSIRWIAF4/"
+  }
+ ],
+ "erro": ""
 }

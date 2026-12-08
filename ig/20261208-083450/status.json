@@ -1,4 +1,15 @@
 {
- "estado": "enviando",
- "atualizadoEm": "2026-12-08T12:04:11-03:00"
+ "estado": "publicado",
+ "atualizadoEm": "2026-12-08T12:04:48-03:00",
+ "publicados": [
+  {
+   "destino": "post",
+   "link": "https://www.instagram.com/p/DgsSJnOoOOj/"
+  },
+  {
+   "destino": "story",
+   "link": "https://www.instagram.com/stories/diegocordeirosoares/4047690086943350472"
+  }
+ ],
+ "erro": ""
 }
