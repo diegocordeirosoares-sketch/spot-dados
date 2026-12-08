@@ -330,7 +330,7 @@
 
   // ---------- Topo: avisos (candle) e tour ----------
   document.addEventListener('click', function (e) {
-    if (e.target.closest('[data-avisos]')) { e.stopPropagation(); usou('alerta'); folhaAlerta(); return; }
+    if (e.target.closest('[data-avisos]')) { e.stopPropagation(); usou('alerta'); if (EM_WEB && alertas().length) caixaAlerta(); else folhaAlerta(); return; }
     if (e.target.closest('[data-tour]')) { e.stopPropagation(); tour(); }
   }, true);
   function usou(k) { try { var u = JSON.parse(localStorage.getItem('spot-usou')) || {}; u[k] = Date.now(); localStorage.setItem('spot-usou', JSON.stringify(u)); } catch (x) {} }
@@ -937,6 +937,14 @@
     ondaAudio.c = { k: chave, d: d, y: function (fr) { var x = fr * (N - 1), k = Math.min(N - 2, Math.floor(x)), t = x - k; return ys[k] + (ys[k + 1] - ys[k]) * t; } };
     return ondaAudio.c;
   }
+  // 08/12 (Diego): "Dólar · Áudio da manhã"
+  // cópia do $pot sempre com a taxa na antena (a tela alterna taxa e "$")
+  function spotComTaxa(svg, pre) {
+    if (!svg) return null; var cl = svg.cloneNode(true), tx = taxaDoSpot() || {};
+    try { if (tx.taxa && window.SpotDesenho) { delete cl.dataset.vbOriginal; if (svg.dataset.vbOriginal) cl.dataset.vbOriginal = svg.dataset.vbOriginal; SpotDesenho.antena(cl, pre, tx.taxa, tx.sentido || 'eq', false); } } catch (e) {}
+    return cl;
+  }
+  function tituloAudio(a) { var t = (a && a.titulo) || 'Áudio do Diego'; return /^d[óo]lar\b/i.test(t) ? t : 'Dólar · ' + t; }
   function ouvirAudio(a) {
     if (!a || !urlSegura(urlDoSite(a.url))) return;
     document.querySelectorAll('.player audio').forEach(function (o) { if (!o.paused) o.pause(); });
@@ -946,10 +954,10 @@
     var quando = a.em ? diaLongo(F.dataISO(a.em)).toLowerCase() + ' · ' + horaDe(a.em) : '';
     var o = document.createElement('div'); o.className = 'ouvir'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Áudio do Diego');
     o.innerHTML = '<div class="ou-fundo"></div><div class="ou-folha">' +
-      '<div class="ou-topo"><span>Áudio do Diego' + (quando ? ' · ' + esc(quando) : '') + '</span><button type="button" class="ou-x" aria-label="Fechar o áudio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
+      '<div class="ou-topo"><span>Áudio do Diego' + (quando ? ' · ' + esc(quando) : '') + '</span><span class="ou-acoes"><button type="button" class="ou-x ou-env" aria-label="Compartilhar o áudio">' + I_ENVIAR + '</button><button type="button" class="ou-x" aria-label="Fechar o áudio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div>' +
       '<div class="ou-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('ou-') : '') + '</div>' +
       // 08/12 (Diego): a taxa já está na antena do $pot, não repete em texto
-      '<h2 class="ou-tit">' + esc(a.titulo || 'Áudio do Diego') + '</h2>' +
+      '<h2 class="ou-tit">' + esc(tituloAudio(a)) + '</h2>' +
       // 08/12 (Diego): em vez da linha reta, a barra do áudio oscila como o dólar; a parte já ouvida fica escura
       '<div class="ou-onda"><svg viewBox="0 0 300 44" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="ou-clip"><rect x="0" y="0" width="0" height="44"/></clipPath></defs>' +
         '<path class="ou-l0" d="' + ondaAudio(a.url).d + '"/><path class="ou-l1" clip-path="url(#ou-clip)" d="' + ondaAudio(a.url).d + '"/></svg><i class="ou-ponto"></i>' +
@@ -969,7 +977,7 @@
     au.addEventListener('play', estadoBt); au.addEventListener('pause', estadoBt); au.addEventListener('ended', function () { estadoBt(); au.currentTime = 0; });
     au.addEventListener('loadedmetadata', function () { if (dur()) tD.textContent = mmss(dur()); });
     var onda = ondaAudio(a.url), clip = o.querySelector('#ou-clip rect'), ponto = o.querySelector('.ou-ponto');
-    function marcar(fr) { fr = Math.max(0, Math.min(1, fr)); clip.setAttribute('width', (fr * 300).toFixed(1)); ponto.style.left = (fr * 100) + '%'; ponto.style.top = onda.y(fr).toFixed(1) + 'px'; }
+    function marcar(fr) { fr = Math.max(0, Math.min(1, fr)); clip.setAttribute('width', (fr * 300).toFixed(1)); ponto.style.left = 'calc(19px + ' + (fr * 100) + '% - ' + (fr * 38).toFixed(2) + 'px)'; ponto.style.top = onda.y(fr).toFixed(1) + 'px'; }
     marcar(0);
     au.addEventListener('timeupdate', function () { if (arrastando) return; var d = dur(); tT.textContent = mmss(au.currentTime); if (d) { barra.value = Math.round(au.currentTime / d * 1000); marcar(au.currentTime / d); } });
     au.addEventListener('error', function () { tT.textContent = 'Áudio indisponível'; bt.disabled = true; });
@@ -981,7 +989,13 @@
     function fechar() { au.pause(); o.classList.remove('on'); document.removeEventListener('keydown', esc1); setTimeout(function () { o.remove(); }, 300); }
     function esc1(e) { if (e.key === 'Escape') fechar(); }
     document.addEventListener('keydown', esc1);
-    o.querySelector('.ou-x').addEventListener('click', fechar);
+    o.querySelector('.ou-x:not(.ou-env)').addEventListener('click', fechar);
+    // 08/12 (Diego): compartilhar o áudio como imagem da própria tela do áudio, com o link do app
+    o.querySelector('.ou-env').addEventListener('click', function () {
+      conta('toque/audio-compartilhar');
+      var dd = dur();
+      enviarCartao({ data: F.dataISO(a.em || new Date().toISOString()), titulo: tituloAudio(a), quando: 'Áudio do Diego' + (quando ? ' · ' + quando : ''), dataTxt: quando, dur: dd ? mmss(dd) : '', onda: ondaAudio(a.url).d, svg: spotComTaxa(o.querySelector('.ou-spot svg'), 'ou-') }, 'audio');
+    });
     o.querySelector('.ou-fundo').addEventListener('click', fechar);
     requestAnimationFrame(function () { o.classList.add('on'); });
     au.play().catch(function () { estadoBt(); });
@@ -1478,13 +1492,19 @@
   }
   function enviarCartao(info, comoRecado) {
     if (!info || !window.SpotCartaoImagem) return;
-    abrirFolha('<p class="folha-eti">cartão da Mesa</p><p class="folha-sub">Preparando a imagem…</p>', true);
-    (comoRecado ? SpotCartaoImagem.recado(info) : SpotCartaoImagem.desenhar(info)).then(function (blob) {
+    var eti = comoRecado === 'audio' ? 'áudio do Diego' : 'cartão da Mesa';
+    var claro = comoRecado === 'audio' && EM_WEB, nav = '<div class="fc-nav"><span></span><button type="button" class="fc-x" data-fechar aria-label="Fechar">' + I_X + '</button></div>';
+    if (claro) abrirFolha(nav + '<div class="ilha ilha-form ilha-cartao"><p class="folha-sub">Preparando a imagem…</p></div>', true, 'clara');
+    else abrirFolha('<p class="folha-eti">' + eti + '</p><p class="folha-sub">Preparando a imagem…</p>', true);
+    (comoRecado === 'audio' ? SpotCartaoImagem.audio(info) : comoRecado ? SpotCartaoImagem.recado(info) : SpotCartaoImagem.desenhar(info)).then(function (blob) {
       if (!blob) return;
       var nome = 'mesa-de-cambio-' + info.data + '.png', url = URL.createObjectURL(blob);
       cartaoPronto = { file: new File([blob], nome, { type: 'image/png' }), url: url };
       var pode = navigator.canShare && navigator.canShare({ files: [cartaoPronto.file] });
-      abrirFolha('<p class="folha-eti">cartão da Mesa</p><img class="folha-cartao" src="' + url + '" alt="Cartão da Mesa de Câmbio">' +
+      if (claro) return abrirFolha(nav + '<div class="ilha ilha-form ilha-cartao"><img class="folha-cartao" src="' + url + '" alt="Imagem do áudio do Diego">' +
+        (pode ? '<button class="folha-ok folha-env" type="button" data-cartao-ir>' + I_ENVIAR + 'Enviar</button>' : '') +
+        '<a class="folha-leve" href="' + url + '" download="' + nome + '">Salvar a imagem</a></div>', true, 'clara');
+      abrirFolha('<p class="folha-eti">' + eti + '</p><img class="folha-cartao" src="' + url + '" alt="Cartão da Mesa de Câmbio">' +
         (pode ? '<button class="folha-ok folha-env" type="button" data-cartao-ir>' + I_ENVIAR + 'Enviar</button>' : '') +
         '<a class="folha-leve" href="' + url + '" download="' + nome + '">Salvar a imagem</a><button class="folha-leve" type="button" data-fechar>Fechar</button>', true);
     });
@@ -1603,10 +1623,19 @@
   // 08/12 (Diego): o "1 de N" conta só as mensagens do dia que a pessoa ainda não abriu; o resto ela vê rolando a lista
   function abertosMesa() { try { var o = JSON.parse(localStorage.getItem('spot-mesa-abertos')) || {}; return o.dia === hojeBR() ? o : { dia: hojeBR(), k: [] }; } catch (e) { return { dia: hojeBR(), k: [] }; } }
   function marcarAberto(k) { var o = abertosMesa(); if (o.k.indexOf(k) < 0) { o.k.push(k); try { localStorage.setItem('spot-mesa-abertos', JSON.stringify(o)); } catch (e) {} } }
+  // 08/12 (Diego): ao passar os avisos, só os que ele ainda não viu. Visto = aberto, ou já estava na lista
+  // da Mesa numa visita anterior hoje. Se nunca viu a lista hoje, todos do dia entram.
+  var novosMesa = null;
+  function entrarMesa() {
+    var hj = hojeBR(), o; try { o = JSON.parse(localStorage.getItem('spot-mesa-lista')) || {}; } catch (e) { o = {}; }
+    var ja = o.dia === hj ? o.k || [] : [], hoje = chavesDaMesa().filter(function (k) { return k.split(':')[1] === hj; });
+    novosMesa = hoje.filter(function (k) { return ja.indexOf(k) < 0; });
+    try { localStorage.setItem('spot-mesa-lista', JSON.stringify({ dia: hj, k: ja.concat(novosMesa).slice(-200) })); } catch (e) {}
+  }
   function abrirItemMesa(chave, dir, fila) {
     if (!fila) {
       var ab = abertosMesa().k, hj = hojeBR();
-      fila = chavesDaMesa().filter(function (k) { return k.split(':')[1] === hj && (k === chave || ab.indexOf(k) < 0); });
+      fila = chavesDaMesa().filter(function (k) { return k.split(':')[1] === hj && (k === chave || (ab.indexOf(k) < 0 && (!novosMesa || novosMesa.indexOf(k) >= 0))); });
       if (fila.indexOf(chave) < 0 || ab.indexOf(chave) >= 0) fila = [chave];
     }
     marcarAberto(chave);
@@ -1662,6 +1691,7 @@
     if (estado.aba === 'mexeu' && aba !== 'mexeu' && estado.viuMexeu) limparNovos();
     if (aba === 'mexeu') { estado.viuMexeu = true; gravarVistosWeb(); }
     if (!DENTRO_DO_SPOT[estado.aba]) abaAntes = estado.aba;
+    if (EM_WEB && aba === 'mesa' && estado.aba !== 'mesa') try { entrarMesa(); } catch (e) {}
     estado.aba = aba;
     ABAS.forEach(function (a) {
       var on = a === aba, t = $('#t-' + a);
@@ -1904,25 +1934,42 @@
       return '<div><span>' + (em ? dataBR(F.dataISO(em.toISOString())) + ' · ' + horaDe(em.toISOString()) : 'avisado pelo servidor') + '</span><b>R$ ' + F.num(x.valor, 3) + '</b><small>' + (x.cot ? 'chegou a R$ ' + F.num(x.cot, 3) : (x.dir === 'acima' ? 'acima' : 'abaixo')) + '</small></div>';
     }).join('') + '</div>';
   }
-  function folhaAlerta() {
+  // 08/12 (Diego): com um alerta já criado, o botão Alertas abre só uma caixinha com o valor e "Alterar alerta"
+  function caixaAlerta() {
+    conta('toque/alerta-caixa');
+    var c = estado.dados && estado.dados.cotacao, atual = c && c.valor, ja = alertas();
+    var linhas = ja.map(function (x, i) {
+      return '<div class="ca-lin"><div><b>R$ ' + F.num(x.valor, 3) + '</b><span>quando o dólar ' + (x.dir === 'acima' ? 'subir até aqui' : 'cair até aqui') + '</span></div>' +
+        (ja.length > 1 ? '<button type="button" class="ca-alt" data-ca-editar="' + i + '">Alterar</button>' : '') + '</div>';
+    }).join('');
+    var f = abrirFolha('<div class="ilha ilha-form ca-ilha"><div class="ca-cab"><span>' + (ja.length > 1 ? 'Seus alertas de preço' : 'Seu alerta de preço') + '</span><button type="button" class="fc-x" data-fechar aria-label="Fechar">' + I_X + '</button></div>' + linhas +
+      (atual ? '<p class="ca-agora">Agora o dólar está em R$ ' + F.num(atual, 3) + '</p>' : '') +
+      (ja.length === 1 ? '<button class="folha-ok" type="button" data-ca-editar="0">Alterar alerta</button>' : '') +
+      '<button class="folha-leve" type="button" data-ca-tudo>Avisos do mercado e outro alerta</button></div>', true, 'clara');
+    f.classList.add('mini'); marcarAlertas(true);
+    f.querySelectorAll('[data-ca-editar]').forEach(function (b) { b.onclick = function () { folhaAlerta(+b.dataset.caEditar); }; });
+    f.querySelector('[data-ca-tudo]').onclick = function () { folhaAlerta(); };
+  }
+  function folhaAlerta(editar) {
     conta('toque/alerta-de-preco');
     var c = estado.dados && estado.dados.cotacao, atual = c && c.valor, A = window.SpotAvisos;
-    var ja = alertas();
+    var ja = alertas(), ed = typeof editar === 'number' && ja[editar] ? ja[editar] : null;
     // 08/12 (Diego): Alertas na doca. Primeiro o aviso geral (o que está acontecendo), depois o aviso de preço.
-    var geral = blocoAvisos();
+    var geral = ed ? '' : blocoAvisos();
     var f = abrirFolha('<div class="fc-cab"><span class="fc-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('fa-') : '') + '</span><div><h3>Alertas</h3><p>Eu te aviso quando algo mexer com o dólar.</p></div><button type="button" class="fc-x" data-fechar aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
       (geral ? '<div class="ilha">' + geral + '</div>' : '') +
       '<div class="ilha"><div class="al-preco"><b>Aviso de preço</b></div>' +
-      (ja.length ? '<div class="av-lista">' + ja.map(function (x, i) { return '<button type="button" data-tirar-alerta="' + i + '"><span>' + (x.dir === 'acima' ? 'acima' : 'abaixo') + '</span><b>R$ ' + F.num(x.valor, 3) + '</b><i>tirar</i></button>'; }).join('') + '</div>' : '') +
-      '<p class="al-q">Me avise quando o dólar chegar em</p><p class="folha-sub">Agora: R$ ' + (atual ? F.num(atual, 3) : '…') + '</p>' +
-      (ja.length >= MAX_AVISOS ? '<p class="alerta-msg">Você já tem ' + MAX_AVISOS + ' avisos ligados, o máximo. Tire um acima para criar outro.</p>' : '') +
+      (ja.length && !ed && !EM_WEB ? '<div class="av-lista">' + ja.map(function (x, i) { return '<button type="button" data-tirar-alerta="' + i + '"><span>' + (x.dir === 'acima' ? 'acima' : 'abaixo') + '</span><b>R$ ' + F.num(x.valor, 3) + '</b><i>tirar</i></button>'; }).join('') + '</div>' : '') +
+      (ed ? '<p class="al-q">Alterar o alerta de R$ ' + F.num(ed.valor, 3) + '</p>' : '<p class="al-q">Me avise quando o dólar chegar em</p>') + '<p class="folha-sub">Agora: R$ ' + (atual ? F.num(atual, 3) : '…') + '</p>' +
+      (ja.length >= MAX_AVISOS && !ed ? '<p class="alerta-msg">Você já tem ' + MAX_AVISOS + ' avisos ligados, o máximo. Tire um acima para criar outro.</p>' : '') +
       // 08/12 (Diego): sem número apagado de fundo. Já vem o dólar de agora (duas casas); − e + andam 1 centavo, e dá para digitar tudo.
       '<div class="campo-passo"><button type="button" class="cp-bt" data-passo="-1" aria-label="Um centavo a menos"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>' +
-      '<label class="campo-valor"><span>R$</span><input id="alerta-valor" inputmode="decimal" maxlength="9" autocomplete="off" value="' + (atual ? F.num(atual, 2) : '5') + '" aria-label="Valor do aviso em reais"></label>' +
+      '<label class="campo-valor"><span>R$</span><input id="alerta-valor" inputmode="decimal" maxlength="9" autocomplete="off" value="' + (ed ? F.num(ed.valor, ed.valor * 100 % 1 ? 3 : 2) : atual ? F.num(atual, 2) : '5') + '" aria-label="Valor do aviso em reais"></label>' +
       '<button type="button" class="cp-bt" data-passo="1" aria-label="Um centavo a mais"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></div>' +
       '<div class="atalhos-valor">' + (atual ? [-1, -0.5, 0.5, 1].map(function (p) { var v = atual * (1 + p / 100); return '<button type="button" data-valor="' + v.toFixed(3) + '">' + (p > 0 ? '+' : '') + String(p).replace('.', ',') + '%<small>' + F.num(v, 3) + '</small></button>'; }).join('') : '') + '</div>' +
       '<p class="alerta-msg" id="alerta-msg" role="status" aria-live="polite"></p>' +
-      '<button class="folha-ok" type="button" id="alerta-criar">Criar aviso de preço</button>' +
+      '<button class="folha-ok" type="button" id="alerta-criar">' + (ed ? 'Salvar alerta' : 'Criar aviso de preço') + '</button>' +
+      (ed ? '<button class="folha-leve al-tirar" type="button" data-tirar-alerta="' + editar + '">Tirar este alerta</button>' : '') +
       '<p class="folha-nota">' + (A && A.situacao() === 'pode' ? 'Com o app fechado, o aviso chega em até 5 minutos, nos dias úteis das 9h às 18h30.' : 'O $pot avisa com o app aberto ou quando você volta para ele.') + '</p></div>' +
       (histAlertas().length ? '<div class="ilha">' + histHTML() + '</div>' : ''), true, 'clara');
     spotVivo(f.querySelector('.fc-spot svg'), 'fa-');
@@ -1930,7 +1977,7 @@
     f.querySelectorAll('[data-valor]').forEach(function (b) { b.onclick = function () { $('#alerta-valor').value = F.num(+b.dataset.valor, 3); }; });
     ligarBlocoAvisos(f);
     var inp = $('#alerta-valor'), bt = $('#alerta-criar'), msg = $('#alerta-msg'), criando = false;
-    if (ja.length >= MAX_AVISOS) { inp.disabled = true; bt.disabled = true; f.querySelectorAll('[data-valor],[data-passo]').forEach(function (b) { b.disabled = true; }); }
+    if (ja.length >= MAX_AVISOS && !ed) { inp.disabled = true; bt.disabled = true; f.querySelectorAll('[data-valor],[data-passo]').forEach(function (b) { b.disabled = true; }); }
     inp.oninput = function () { if (msg) msg.textContent = ''; };
     inp.onfocus = function () { setTimeout(function () { try { inp.select(); } catch (e) {} }, 0); };
     f.querySelectorAll('[data-passo]').forEach(function (b) { b.onclick = function () {
@@ -1942,7 +1989,8 @@
     bt.onclick = function () {
       if (criando) return; // toque duplo não cria dois avisos
       if (!atual) { msg.textContent = 'Ainda estou buscando o dólar de agora. Tente em alguns segundos.'; return; }
-      var v = lerValor(inp.value), lista = alertas(), erro = validarAviso(v, atual, lista);
+      var v = lerValor(inp.value), lista = alertas(); if (ed) lista = lista.filter(function (x) { return x.valor !== ed.valor; });
+      var erro = validarAviso(v, atual, lista);
       if (erro) { msg.textContent = erro; inp.focus(); return; }
       criando = true; bt.disabled = true;
       v = Math.round(v * 1000) / 1000;
@@ -1969,7 +2017,10 @@
   // Antes o alerta batido virava uma linha fina por 5 s e sumia da lista sem deixar rastro. Agora: aviso no meio da
   // tela (com o $pot e a taxa), sugestão de falar com a Mesa e histórico em "Alertas que já bateram" (vai na conta).
   function histAlertas() { return lerLista('spot-alertas-hist'); }
-  function guardarHist(x) { var h = histAlertas(); h.unshift(x); gravarLista('spot-alertas-hist', h.slice(0, 20)); }
+  function guardarHist(x) { x.vistoEm = x.vistoEm || Date.now(); var h = histAlertas(); h.unshift(x); gravarLista('spot-alertas-hist', h.slice(0, 20)); marcarBatidos(); }
+  // 08/12 (Diego): o número no botão Alertas só aparece quando um alerta bate, e some no dia seguinte
+  function batidosHoje() { var hj = hojeBR(); return histAlertas().filter(function (x) { var t = x.em || (x.vistoEm && new Date(x.vistoEm).toISOString()); return t && F.dataISO(t) === hj; }); }
+  function marcarBatidos() { var an = document.getElementById('avisos-n'); if (!an) return; var n = batidosHoje().length; an.hidden = !n; an.textContent = n; }
   var filaAviso = [];
   function avisoGrande(op) {
     if (document.querySelector('.aviso-g')) { filaAviso.push(op); return; }
@@ -2054,7 +2105,7 @@
     var b = e.target.closest('[data-tirar-alerta]'); if (!b) return;
     var a = alertas(); a.splice(+b.dataset.tirarAlerta, 1); salvarAlertas(a); ultimaChave = null; render(estado.dados);
     sincronizarAvisos();
-    if (b.closest('.folha')) folhaAlerta();
+    if (b.classList.contains('al-tirar')) fecharFolha(); else if (b.closest('.folha')) folhaAlerta();
   });
   // ---------- Qual é o seu lado (04/12, Fase 1 da proposta "$pot com utilidade") ----------
   // O cliente diz se paga ou recebe em dólar e um valor de referência. Fica só neste aparelho.
@@ -3252,7 +3303,7 @@
     }
     desenharTudo(d);
     if (EM_WEB) marcarAba();
-    var an = document.getElementById('avisos-n'); if (an) { var na = alertas().length; an.hidden = !na; an.textContent = na; }
+    marcarBatidos();
   }
   function qtosNovos() { return Object.keys(estado.novos).length; }
   function lerVistosWeb() { try { return JSON.parse(localStorage.getItem('spot-diego-vistos')) || []; } catch (e) { return []; } }

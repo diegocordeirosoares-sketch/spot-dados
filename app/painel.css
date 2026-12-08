@@ -1923,3 +1923,32 @@ body.em-web .ilha-form .calc-tipos button{font-size:14px;padding:11px 4px;white-
 .ilha-form .calc-total span{white-space:nowrap}
 .ilha-form .calc-total b{font-size:22px}
 .ilha-form .calc-res dd{flex-shrink:0}.ilha-form .calc-res dt{min-width:0}
+/* v63 (08/12, Diego): tela do áudio parada quando o $pot alterna a taxa na antena; nota de US$ 100 no ponto da linha; compartilhar */
+.ou-spot{height:134px;display:flex;align-items:flex-end;justify-content:center}
+.ou-acoes{display:flex;gap:8px;flex:none}
+.ou-env svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.ou-ponto{width:38px;height:16px;margin:-8px 0 0 -19px;border-radius:2px;background:#E9EEE6 url(imagens/nota-100.jpg) center/100% 100% no-repeat;box-shadow:0 2px 7px rgba(0,0,0,.30),0 0 0 .5px rgba(0,0,0,.25)}
+body:has(.ouvir) .folha-fundo{z-index:2200}
+.ou-onda svg{left:19px;right:19px;width:auto}
+body.em-web .ilha-cartao .folha-cartao{background:none;border-radius:16px;max-height:56vh;margin:0 0 14px}
+.ilha-cartao .folha-leve{display:block;width:100%;text-align:center;margin-top:10px;color:#55524C}
+.ilha-cartao a.folha-leve{text-decoration:none;font:500 15px "Plex Sans",SpotInter,system-ui,sans-serif}
+/* v64 (08/12, Diego): caixinha do alerta de preço sobre o botão Alertas; número do alerta amarelo no gráfico */
+.folha-fundo.clara.mini{align-items:flex-end;padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+.folha-fundo.clara.mini .folha-pega{display:none}
+.folha-fundo.clara.mini .folha.folha-clara{padding:8px}
+.ca-ilha{padding:14px 18px 14px}
+.ca-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 4px;font:400 14px "Plex Sans",SpotInter,system-ui,sans-serif;color:#7A766E}
+.ca-cab .fc-x{width:34px;height:34px;margin-right:-6px}
+.ca-lin{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid #ECE9E3}
+.ca-lin:last-of-type{border-bottom:0}
+.ca-lin b{display:block;font:400 32px/1.1 "Plex Serif",Georgia,serif;color:#17191B;letter-spacing:-.01em}
+.ca-lin span{display:block;font:400 14px "Plex Sans",SpotInter,system-ui,sans-serif;color:#55524C;margin-top:2px}
+.ca-alt{flex:none;border:0;background:#F1EEE8;color:#17191B;border-radius:999px;padding:8px 14px;font:500 14px "Plex Sans",SpotInter,system-ui,sans-serif;cursor:pointer}
+.ca-agora{margin:8px 0 12px;font:400 13.5px "Plex Sans",SpotInter,system-ui,sans-serif;color:#7A766E}
+.ca-ilha .folha-ok{margin-top:0}
+.ca-ilha .folha-leve{display:block;width:100%;text-align:center;margin-top:8px;color:#55524C;font:400 14px "Plex Sans",SpotInter,system-ui,sans-serif}
+.ilha-form .al-tirar{display:block;width:100%;text-align:center;color:#B0413E}
+.fig .aviso-txt{fill:#F5C542}
+.fig .aviso-tag rect{stroke:rgba(245,197,66,.55)}
+body.em-web .ilha-form .folha-leve.al-tirar{color:#B0413E}
