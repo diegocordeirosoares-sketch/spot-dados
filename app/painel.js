@@ -1657,6 +1657,7 @@
   var DENTRO_DO_SPOT = { vem: 'Vem aí', consulta: 'Consultas' };
   var abaAntes = 'agora';
   function irPara(aba, ancora) {
+    if (document.body.classList.contains('com-alertas')) fecharFolha();
     if (EM_WEB && aba === 'mexeu' && document.getElementById('p-mesa')) aba = 'mesa';
     if (estado.aba === 'mexeu' && aba !== 'mexeu' && estado.viuMexeu) limparNovos();
     if (aba === 'mexeu') { estado.viuMexeu = true; gravarVistosWeb(); }
@@ -1821,12 +1822,30 @@
   // 08/12 (Diego): três famílias que combinam sem ser iguais. Menu do $pot = cartão branco que sobe do $pot;
   // formulários (modo 'clara') = cartão areia flutuando com ilhas brancas soltas; menu da Mesa (modo 'suspensa') =
   // lista suspensa de vidro escuro que desce da marca. Sem modo fica a folha escura de antes.
+  // 08/12 (Diego): com a folha de Alertas aberta, o botão Alertas da doca fica selecionado igual aos outros
+  // (a doca fica nítida por cima do desfoque); fechando, volta a aba de antes.
+  var tabAntesAlertas = null;
+  function marcarAlertas(sim) {
+    var ta = document.getElementById('t-alertas'); if (!ta) return;
+    if (sim) {
+      if (document.body.classList.contains('com-alertas')) return;
+      tabAntesAlertas = document.querySelector('.doca .tab[aria-selected="true"]:not(#t-alertas)');
+      if (tabAntesAlertas) tabAntesAlertas.setAttribute('aria-selected', 'false');
+      ta.setAttribute('aria-selected', 'true'); document.body.classList.add('com-alertas');
+    } else {
+      if (!document.body.classList.contains('com-alertas')) return;
+      ta.removeAttribute('aria-selected'); document.body.classList.remove('com-alertas');
+      if (tabAntesAlertas) tabAntesAlertas.setAttribute('aria-selected', 'true'); tabAntesAlertas = null;
+    }
+    moverIndicador();
+  }
   // 08/12 (Diego): os formulários que abrem pelo menu da Mesa (perfil, vencimentos, falar com a Mesa, apelido)
   // seguem o padrão claro, numa ilha, com seta redonda para voltar ao menu e X para fechar.
   var FORM_CLARO = /id="md"|class="pn-cab"><small>(Perfil|\$pot)<\/small>|class="quem"|Como você quer ser chamado/;
   var VOLTA_PAINEL = false;
   var I_VOLTA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg>', I_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   function abrirFolha(html, semFoco, modo) {
+    marcarAlertas(false);
     if (!modo && EM_WEB && FORM_CLARO.test(html)) {
       modo = 'clara';
       html = '<div class="fc-nav">' + (VOLTA_PAINEL ? '<button type="button" class="fc-volta" data-pn="painel" aria-label="Voltar ao menu">' + I_VOLTA + '</button>' : '<span></span>') + '<button type="button" class="fc-x" data-fechar aria-label="Fechar">' + I_X + '</button></div><div class="ilha ilha-form">' + html + '</div>';
@@ -1843,7 +1862,7 @@
     var primeiro = !semFoco && f.querySelector('input'); if (primeiro) setTimeout(function () { primeiro.focus(); }, 250);
     return f;
   }
-  function fecharFolha() { VOLTA_PAINEL = false; var f = $('#folha'); if (!f) return; f.classList.remove('aberta'); setTimeout(function () { f.hidden = true; }, 250); }
+  function fecharFolha() { VOLTA_PAINEL = false; marcarAlertas(false); var f = $('#folha'); if (!f) return; f.classList.remove('aberta'); setTimeout(function () { f.hidden = true; }, 250); }
   // Avisos com o app fechado (Fase 3): bloco dentro da folha do alerta. SpotAvisos fica em lib/avisos.js
   function blocoAvisos() {
     var A = window.SpotAvisos; if (!A || !EM_WEB) return '';
@@ -1906,6 +1925,7 @@
       '<p class="folha-nota">' + (A && A.situacao() === 'pode' ? 'Com o app fechado, o aviso chega em até 5 minutos, nos dias úteis das 9h às 18h30.' : 'O $pot avisa com o app aberto ou quando você volta para ele.') + '</p></div>' +
       (histAlertas().length ? '<div class="ilha">' + histHTML() + '</div>' : ''), true, 'clara');
     spotVivo(f.querySelector('.fc-spot svg'), 'fa-');
+    marcarAlertas(true);
     f.querySelectorAll('[data-valor]').forEach(function (b) { b.onclick = function () { $('#alerta-valor').value = F.num(+b.dataset.valor, 3); }; });
     ligarBlocoAvisos(f);
     var inp = $('#alerta-valor'), bt = $('#alerta-criar'), msg = $('#alerta-msg'), criando = false;

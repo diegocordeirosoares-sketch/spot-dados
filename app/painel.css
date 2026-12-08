@@ -1890,3 +1890,7 @@ body.em-web .ilha-form .folha-eti,body.em-web .folha-item .folha-eti,body.em-web
 body.em-web .ilha-form .quem-rot{font-weight:500!important;color:#2F6DB5}
 /* 08/12 (Diego): Alertas na doca sem contorno */
 body.em-web .doca .tab.tab-acao{box-shadow:none}
+/* 08/12 (Diego): Alertas selecionado igual às outras abas, com a doca nítida por cima do desfoque */
+body.em-web.com-alertas .tabs-wrap.doca{z-index:120;transform:none!important;opacity:1!important}
+body.em-web.com-alertas .folha-fundo.clara{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+body.em-web .doca .tab.tab-acao[aria-selected="true"]{color:#0B0B0C}
