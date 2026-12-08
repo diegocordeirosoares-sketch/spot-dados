@@ -1771,3 +1771,25 @@ body.em-web .folha-suspensa .pn-ic{background:#17191B;color:#fff}
 @keyframes miVemEsq{from{transform:translateX(-40px);opacity:0}to{transform:none;opacity:1}}
 .folha.mi-vem-dir{animation:miVemDir .26s cubic-bezier(.2,.9,.3,1)}
 .folha.mi-vem-esq{animation:miVemEsq .26s cubic-bezier(.2,.9,.3,1)}
+/* 08/12 (Diego): aviso da Mesa em cartão branco embaixo, com respiro, "1 de N" e compartilhar */
+.folha-fundo.clara.item{align-items:flex-end;padding:calc(20px + env(safe-area-inset-top)) 0 calc(28px + env(safe-area-inset-bottom))}
+.folha.folha-item{background:#FBFAF7;margin:0 20px;padding:16px 18px 10px}
+.mi-topo{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.mi-topo .folha-eti{flex:1;min-width:0;margin:0}
+.mi-acoes{display:flex;gap:8px;flex:none}
+.mi-rd{width:38px;height:38px;border-radius:50%;border:0;background:#EFECE6;display:grid;place-items:center;cursor:pointer;color:#17191B}
+.mi-rd svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.folha-item .folha-eti{color:#7A766E;font:400 13px "Plex Sans",SpotInter,system-ui,sans-serif;letter-spacing:0;text-transform:none}
+.folha-item h3{color:#17191B;font:300 24px/1.2 "Plex Serif",Georgia,serif;margin:4px 0 8px}
+.folha-item .folha-sub{color:#3E3B36}
+.folha-item .folha-nota{color:#8C877E;text-align:left}
+.folha-item .rico-claro,.folha-item .rico-claro *{color:#2A2C2E}
+.folha-item .folha-ok{background:#17191B;color:#fff;border-radius:999px;text-align:center;text-decoration:none;margin-top:12px}
+.folha-item .folha-leve{color:#7A766E}
+.folha-item .mi-nav span{color:#7A766E}
+.folha-item .mi-nav span b{color:#17191B;font-weight:600}
+.folha-item .mi-bt{border:0;background:#17191B}
+.folha-item .mi-bt svg{stroke:#fff}
+.folha-item .mi-bt:disabled{opacity:.18}
+.folha-item>.folha-leve[data-fechar]{display:none}
+body.em-web .folha-item .folha-eti{font:400 13px "Plex Sans",SpotInter,system-ui,sans-serif;color:#7A766E;letter-spacing:0;text-transform:none}

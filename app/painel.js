@@ -1586,7 +1586,7 @@
     if (tipo === 'tx') {
       var t = textosDoDia(data).filter(function (x) { return x.id === id; })[0]; if (!t) return;
       verNovidade('diego:texto:' + id, 'dg-' + id);
-      return abrirFolha('<p class="folha-eti">do Diego · ' + diaLongo(data).toLowerCase() + ' · ' + horaDe(t.publicadoEm || t.criadoEm) + '</p><h3>' + esc(t.titulo) + '</h3><div class="rico-claro">' + textoRico(t.texto) + '</div><button class="folha-leve" type="button" data-fechar>Fechar</button>', true);
+      return abrirFolha('<p class="folha-eti">do Diego · ' + diaLongo(data).toLowerCase() + ' · ' + horaDe(t.publicadoEm || t.criadoEm) + '</p><h3>' + esc(t.titulo) + '</h3><div class="rico-claro">' + textoRico(t.texto) + '</div><button class="folha-leve" type="button" data-fechar>Fechar</button>', true, 'item');
     }
     var x = diasDaFita(estado.dados, 40).filter(function (y) { return y.data === data; })[0]; if (!x) return;
     var f = fatosDoDia(x.d).filter(function (y) { return y.id === id; })[0]; if (!f) return;
@@ -1594,18 +1594,28 @@
     var link = urlSegura(ev.url || ev.fonteUrl || (ev.resultado && ev.resultado.url));
     return abrirFolha('<p class="folha-eti">' + (f.agenda ? 'dado' : 'mercado') + ' · ' + diaLongo(data).toLowerCase() + ' · ' + horaDe(f.em) + '</p><h3>' + esc(f.titulo) + '</h3>' +
       (f.frase ? '<p class="folha-sub">' + esc(f.frase) + '</p>' : '') + (f.fonte ? '<p class="folha-nota">Fonte: ' + esc(f.fonte) + '</p>' : '') +
-      (link ? '<a class="folha-ok" href="' + esc(link) + '" target="_blank" rel="noopener">Ver na fonte</a>' : '') + '<button class="folha-leve" type="button" data-fechar>Fechar</button>', true);
+      (link ? '<a class="folha-ok" href="' + esc(link) + '" target="_blank" rel="noopener">Ver na fonte</a>' : '') + '<button class="folha-leve" type="button" data-fechar>Fechar</button>', true, 'item');
   }
   // 08/12 (Diego): aberto um item da Mesa, dá para deslizar para o lado (ou tocar nas setas) e ver o próximo,
   // sem voltar à lista. A ordem é a mesma da linha do tempo na tela.
   function chavesDaMesa() { return Array.prototype.map.call(document.querySelectorAll('#p-mesa [data-mesa-item]'), function (e) { return e.dataset.mesaItem; }); }
   function abrirItemMesa(chave, dir) {
     var f = abrirItemMesaUm(chave); if (!f) return;
-    var lista = chavesDaMesa(), i = lista.indexOf(chave), fo = f.querySelector('.folha'); if (!fo || i < 0 || lista.length < 2) return;
+    var lista = chavesDaMesa(), i = lista.indexOf(chave), fo = f.querySelector('.folha'); if (!fo) return;
+    // 08/12 (Diego): compartilhar direto do aviso, na arte escura com a foto da notícia (a mesma da linha do tempo)
+    var eti = fo.querySelector('.folha-eti');
+    if (eti) {
+      var topo = document.createElement('div'); topo.className = 'mi-topo'; eti.parentNode.insertBefore(topo, eti); topo.appendChild(eti);
+      var acoes = document.createElement('div'); acoes.className = 'mi-acoes';
+      acoes.innerHTML = (EM_WEB && window.SpotCartaoImagem ? '<button type="button" class="mi-rd" data-mi-env aria-label="Compartilhar como imagem">' + I_ENVIAR + '</button>' : '') + '<button type="button" class="mi-rd" data-fechar aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+      topo.appendChild(acoes);
+      var be = acoes.querySelector('[data-mi-env]'); if (be) be.onclick = function () { conta('toque/mesa-aviso-enviar'); enviarCartao(infoDaLinha(chave)); };
+    }
+    if (i < 0 || lista.length < 2) return;
     var ant = lista[i - 1], prox = lista[i + 1];
     var seta = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (d < 0 ? 'M14.5 6l-6 6 6 6' : 'M9.5 6l6 6-6 6') + '"/></svg>'; };
     var nav = document.createElement('div'); nav.className = 'mi-nav';
-    nav.innerHTML = '<button type="button" class="mi-bt" data-mi="-1"' + (ant ? '' : ' disabled') + ' aria-label="Anterior">' + seta(-1) + '</button><span>deslize para ver o ' + (prox ? 'próximo' : 'anterior') + '</span><button type="button" class="mi-bt" data-mi="1"' + (prox ? '' : ' disabled') + ' aria-label="Próximo">' + seta(1) + '</button>';
+    nav.innerHTML = '<button type="button" class="mi-bt" data-mi="-1"' + (ant ? '' : ' disabled') + ' aria-label="Anterior">' + seta(-1) + '</button><span><b>' + (i + 1) + '</b> de ' + lista.length + '</span><button type="button" class="mi-bt" data-mi="1"' + (prox ? '' : ' disabled') + ' aria-label="Próximo">' + seta(1) + '</button>';
     var fim = fo.querySelector('.folha-leve[data-fechar]'); fo.insertBefore(nav, fim || null);
     if (dir) { fo.classList.add(dir > 0 ? 'mi-vem-dir' : 'mi-vem-esq'); setTimeout(function () { fo.classList.remove('mi-vem-dir', 'mi-vem-esq'); }, 320); }
     var ir = function (d) { var k = d > 0 ? prox : ant; if (!k) return; conta('mesa/deslizar'); fo.classList.add(d > 0 ? 'mi-sai-esq' : 'mi-sai-dir'); setTimeout(function () { abrirItemMesa(k, d); }, 160); };
@@ -1799,8 +1809,8 @@
   function abrirFolha(html, semFoco, modo) {
     var f = $('#folha'); if (!f) { f = document.createElement('div'); f.id = 'folha'; document.body.appendChild(f); }
     var aberta = f.classList.contains('aberta') && !f.hidden;
-    f.className = 'folha-fundo' + (modo === 'suspensa' ? ' suspensa' : modo === 'clara' ? ' clara' : '') + (aberta ? ' aberta' : '');
-    f.innerHTML = '<div class="folha' + (modo ? ' folha-' + modo : '') + '" role="dialog" aria-modal="true">' + (modo === 'suspensa' ? '' : '<span class="folha-pega" aria-hidden="true"></span>') + html + '</div>';
+    f.className = 'folha-fundo' + (modo === 'suspensa' ? ' suspensa' : modo === 'clara' ? ' clara' : modo === 'item' ? ' clara item' : '') + (aberta ? ' aberta' : '');
+    f.innerHTML = '<div class="folha' + (modo === 'item' ? ' folha-clara folha-item' : modo ? ' folha-' + modo : '') + '" role="dialog" aria-modal="true">' + (modo === 'suspensa' || modo === 'item' ? '' : '<span class="folha-pega" aria-hidden="true"></span>') + html + '</div>';
     if (modo === 'suspensa') { var mb = document.querySelector('.marca-bt'), r = mb && mb.getBoundingClientRect(), fo = f.firstChild; if (r) { fo.style.top = Math.round(r.bottom + 10) + 'px'; fo.style.setProperty('--bico', Math.max(24, Math.round(r.left + r.width / 2 - 16)) + 'px');
       // a marca continua nítida por cima do desfoque, para a lista parecer sair dela
       var cl = mb.cloneNode(true); cl.removeAttribute('data-painel'); cl.setAttribute('data-fechar', ''); cl.classList.add('marca-viva'); cl.style.cssText = 'position:fixed;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;margin:0'; f.appendChild(cl); } }
