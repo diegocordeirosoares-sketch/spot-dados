@@ -99,7 +99,17 @@
       "criadoEm": "2026-12-08T09:45:13-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-08T09:45:13-03:00"
+    },
+    {
+      "id": "20261208-102053-expectativa-dado-0b89",
+      "tipo": "expectativa-dado",
+      "titulo": "Leilão de linha do BC e balança dos EUA · 10h30",
+      "texto": "*EXPECTATIVA - 10h30*\n\n*Leilão de linha do Banco Central*\n• *Oferta:* até US$ 2 bilhões, em dois leilões (A e B)\n• *Propostas:* das 10h30 às 10h35\n• *O que é:* o BC vende dólares agora e recompra lá na frente. É um empréstimo de dólares ao mercado.\n• *Como ler:* aumenta a oferta de dólares por um período e tende a aliviar a pressão sobre a taxa.\n\n*Balança comercial dos EUA de outubro*\n• *Anterior:* déficit de US$ 105,0 bilhões\n• *Projeção:* déficit de cerca de US$ 120 bilhões\n• *Peso para o dólar:* baixo.\n\n*Dólar agora:* alta acima de 1% no dia, com o pacote fiscal ainda mal recebido.",
+      "resumo": "Às 10h30 o Banco Central oferta até US$ 2 bilhões em leilão de linha",
+      "criadoEm": "2026-12-08T10:20:53-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-08T10:20:53-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-08T09:45:13-03:00"
+  "atualizadoEm": "2026-12-08T10:20:53-03:00"
 }
