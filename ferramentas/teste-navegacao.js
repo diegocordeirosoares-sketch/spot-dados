@@ -52,7 +52,7 @@ const conta = (cond, nome, extra) => { if (cond) { ok++; } else { falhas++; cons
   conta(erros.length === 0, 'sem erro de página nas abas', erros.join(' | '));
 
   // 2) painel da marca: cada item abre e fecha
-  const itens = ['lado', 'avisos', 'vencs', 'vem', 'consulta', 'conta', 'mim', 'mexeu', 'falar'];
+  const itens = ['lado', 'vencs', 'falar']; // 08/12: menu da marca só com a parte gerencial (o resto fica no $pot)
   for (const it of itens) {
     await clica('[data-painel]', 'painel');
     conta(await folhaAberta(), 'painel abre');

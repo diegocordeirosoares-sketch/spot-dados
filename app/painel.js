@@ -924,6 +924,18 @@
 
   // 08/12 (Diego): o áudio tocava sozinho e a pessoa se perdia na tela. Agora o toque no áudio abre uma tela só dele,
   // com o $pot e a taxa sempre à vista; o áudio só toca nesta tela e para quando a pessoa pausa ou fecha.
+  // linha que sobe e desce como o dólar num dia (sempre a mesma para o mesmo áudio)
+  function ondaAudio(chave) {
+    if (ondaAudio.c && ondaAudio.c.k === chave) return ondaAudio.c;
+    var h = 0, str = String(chave || 'audio'); for (var i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0;
+    var rnd = function () { h = (h * 1664525 + 1013904223) >>> 0; return h / 4294967296; };
+    var N = 64, v = 0, pts = [];
+    for (var j = 0; j < N; j++) { v += (rnd() - .5) * 1.6 + (j % 9 === 4 ? (rnd() - .5) * 3 : 0); v *= .9; pts.push(v); }
+    var lo = Math.min.apply(null, pts), hi = Math.max.apply(null, pts), Y = function (x) { return 6 + (1 - (x - lo) / ((hi - lo) || 1)) * 32; };
+    var ys = pts.map(Y), d = ys.map(function (y, k) { return (k ? 'L' : 'M') + (k / (N - 1) * 300).toFixed(1) + ' ' + y.toFixed(1); }).join('');
+    ondaAudio.c = { k: chave, d: d, y: function (fr) { var x = fr * (N - 1), k = Math.min(N - 2, Math.floor(x)), t = x - k; return ys[k] + (ys[k + 1] - ys[k]) * t; } };
+    return ondaAudio.c;
+  }
   function ouvirAudio(a) {
     if (!a || !urlSegura(urlDoSite(a.url))) return;
     document.querySelectorAll('.player audio').forEach(function (o) { if (!o.paused) o.pause(); });
@@ -937,10 +949,13 @@
       '<div class="ou-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('ou-') : '') + '</div>' +
       (tx.taxa ? '<p class="ou-taxa">Dólar agora <b>R$ ' + esc(tx.taxa) + '</b>' + (vd != null ? ' <em class="c-' + sg + '">' + (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + ' ' + F.pct(Math.abs(vd)) + '</em>' : '') + '</p>' : '') +
       '<h2 class="ou-tit">' + esc(a.titulo || 'Áudio do Diego') + '</h2>' +
-      '<input class="ou-barra" type="range" min="0" max="1000" value="0" step="1" aria-label="Posição do áudio">' +
+      // 08/12 (Diego): em vez da linha reta, a barra do áudio oscila como o dólar; a parte já ouvida fica escura
+      '<div class="ou-onda"><svg viewBox="0 0 300 44" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="ou-clip"><rect x="0" y="0" width="0" height="44"/></clipPath></defs>' +
+        '<path class="ou-l0" d="' + ondaAudio(a.url).d + '"/><path class="ou-l1" clip-path="url(#ou-clip)" d="' + ondaAudio(a.url).d + '"/></svg><i class="ou-ponto"></i>' +
+        '<input class="ou-barra" type="range" min="0" max="1000" value="0" step="1" aria-label="Posição do áudio"></div>' +
       '<div class="ou-tempos"><span data-ou-t>0:00</span><span data-ou-d>' + (a.dur ? mmss(a.dur) : '') + '</span></div>' +
       '<div class="ou-bts"><button type="button" class="ou-pulo" data-ou-pulo="-15" aria-label="Voltar 15 segundos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4v4h4"/></svg><small>15</small></button>' +
-        '<button type="button" class="ou-play" aria-label="Pausar">' + PLAY + '</button>' +
+        '<button type="button" class="ou-play" aria-label="Pausar"><span class="ou-nota" aria-hidden="true"></span>' + PLAY + '</button>' +
         '<button type="button" class="ou-pulo" data-ou-pulo="15" aria-label="Avançar 15 segundos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4v4h-4"/></svg><small>15</small></button></div>' +
       '<button type="button" class="ou-vel" aria-label="Velocidade do áudio">' + VEL_ROT[velAudio()] + '</button>' +
       '<audio preload="auto" src="' + esc(urlDoSite(a.url)) + '"></audio></div>';
@@ -952,9 +967,12 @@
     var estadoBt = function () { var t = !au.paused; o.classList.toggle('tocando', t); bt.setAttribute('aria-label', t ? 'Pausar' : 'Tocar o áudio'); };
     au.addEventListener('play', estadoBt); au.addEventListener('pause', estadoBt); au.addEventListener('ended', function () { estadoBt(); au.currentTime = 0; });
     au.addEventListener('loadedmetadata', function () { if (dur()) tD.textContent = mmss(dur()); });
-    au.addEventListener('timeupdate', function () { if (arrastando) return; var d = dur(); tT.textContent = mmss(au.currentTime); if (d) barra.value = Math.round(au.currentTime / d * 1000); });
+    var onda = ondaAudio(a.url), clip = o.querySelector('#ou-clip rect'), ponto = o.querySelector('.ou-ponto');
+    function marcar(fr) { fr = Math.max(0, Math.min(1, fr)); clip.setAttribute('width', (fr * 300).toFixed(1)); ponto.style.left = (fr * 100) + '%'; ponto.style.top = onda.y(fr).toFixed(1) + 'px'; }
+    marcar(0);
+    au.addEventListener('timeupdate', function () { if (arrastando) return; var d = dur(); tT.textContent = mmss(au.currentTime); if (d) { barra.value = Math.round(au.currentTime / d * 1000); marcar(au.currentTime / d); } });
     au.addEventListener('error', function () { tT.textContent = 'Áudio indisponível'; bt.disabled = true; });
-    barra.addEventListener('input', function () { arrastando = true; var d = dur(); if (d) tT.textContent = mmss(barra.value / 1000 * d); });
+    barra.addEventListener('input', function () { arrastando = true; var d = dur(); marcar(barra.value / 1000); if (d) tT.textContent = mmss(barra.value / 1000 * d); });
     barra.addEventListener('change', function () { arrastando = false; var d = dur(); if (d) au.currentTime = barra.value / 1000 * d; });
     bt.addEventListener('click', function () { if (au.paused) au.play().catch(function () {}); else au.pause(); });
     o.querySelectorAll('[data-ou-pulo]').forEach(function (b) { b.addEventListener('click', function () { au.currentTime = Math.max(0, Math.min(dur() || 1e9, au.currentTime + +b.dataset.ouPulo)); }); });
@@ -2239,21 +2257,17 @@
   function linhaPainel(id, t, sub, dir, icone) {
     return '<button type="button" class="pn-lin" data-pn="' + id + '">' + (icone ? '<span class="pn-ic" aria-hidden="true"><svg viewBox="0 0 24 24">' + icone + '</svg></span>' : '') + '<span class="pn-t">' + esc(t) + '</span>' + (dir ? '<span class="pn-d">' + esc(dir) + '</span>' : '') + SETA_PN + '</button>';
   }
+  // 08/12 (Diego): o toque em Mesa de Câmbio é a parte gerencial (perfil, lado, vencimentos, falar com a Mesa);
+  // o resto fica no menu do $pot, para não repetir as mesmas opções nos dois lugares.
   function folhaPainel() {
     conta('toque/painel-marca');
     var d = estado.dados, p = perfil(), lado = nomeDoLado(), al = alertas(), vs = vencs().filter(function (x) { return diasAte(x.data) >= 0; });
     var nF = d ? fatosDoDia(d).length : 0;
-    var fp = abrirFolha('<div class="pn-cab pn-com-spot"><div><h3>$pot</h3><p class="pn-sub">Tudo o que eu faço por você</p></div><span class="pn-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('pn-') : '') + '</span></div>' +
+    var fp = abrirFolha('<div class="pn-cab pn-com-spot"><div><h3>$pot</h3><p class="pn-sub">Seus dados e o contato da Mesa</p></div><span class="pn-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('pn-') : '') + '</span></div>' +
       '<div class="pn-lista">' +
       (window.SpotPerfil ? linhaPainel('perfil', SpotPerfil.apelido() ? '@' + SpotPerfil.apelido() : 'Perfil', '', SpotPerfil.logado() ? 'guardado' : SpotPerfil.apelido() ? 'neste celular' : 'criar', ICONES.perfil) : '') +
       linhaPainel('lado', 'Meu lado', '', lado || 'contar', ICONES.lado) +
-      linhaPainel('avisos', 'Alertas', '', al.length ? al.length + (al.length === 1 ? ' ligado' : ' ligados') : 'ligar', ICONES.alertas) +
       linhaPainel('vencs', 'Meus vencimentos', '', vs.length ? 'próximo ' + dataBR(vs[0].data) : 'nenhum', ICONES.vencs) +
-      linhaPainel('vem', 'Vem aí', '', '', ICONES.vem) +
-      linhaPainel('consulta', 'Consultas', '', '', ICONES.consulta) +
-      linhaPainel('conta', 'Fazer a conta', '', '', ICONES.conta) +
-      linhaPainel('mim', 'E para mim', '', '', ICONES.mim) +
-      linhaPainel('mexeu', 'Por que mexeu hoje', '', nF ? nF + (nF === 1 ? ' fato' : ' fatos') : '', ICONES.mexeu) +
       linhaPainel('falar', 'Falar com a Mesa', '', 'WhatsApp', ICONES.falar) +
       '</div>', true);
     try { var ps = fp.querySelector('.pn-spot svg'); if (ps && spot && spot.decisao()) { var dc = {}, d0 = spot.decisao(); for (var k in d0) dc[k] = d0[k]; dc.etiqueta = null; dc.legenda = ''; SpotDesenho.aplicar(ps, 'pn-', dc); var tx = taxaDoSpot(); if (tx && tx.taxa) SpotDesenho.antena(ps, 'pn-', tx.taxa, tx.sentido || 'eq', false); } } catch (e) {}
