@@ -1712,25 +1712,48 @@ body.em-web .folha-clara .al-hl span{color:#7A766E}
 body.em-web .folha-clara .al-hl b,body.em-web .folha-clara .al-hl small{color:#17191B}
 body.em-web .folha-clara .al-hist{margin:0 0 2px}
 
-/* menu da Mesa: lista suspensa que desce da marca */
+/* menu da Mesa: faixa clara que desce da marca (08/12: o vidro escuro não ficou bom) */
 .folha-fundo.suspensa{align-items:flex-start;background:rgba(10,12,14,0);transition:background .2s,backdrop-filter .2s}
 .folha-fundo.suspensa.aberta{background:rgba(10,12,14,.38);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.folha.folha-suspensa{position:absolute;left:14px;right:14px;width:auto;max-width:360px;overflow:visible;max-height:none;padding:8px 8px 6px;border:1px solid rgba(255,255,255,.09);border-radius:24px;background:rgba(30,33,37,.86);-webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5);box-shadow:0 22px 50px rgba(0,0,0,.5);transform-origin:var(--bico,40px) 0;transform:translateY(-8px) scale(.94);opacity:0;transition:transform .26s cubic-bezier(.2,.9,.3,1),opacity .18s}
-.folha.folha-suspensa::before{content:"";position:absolute;top:-7px;left:var(--bico,40px);width:14px;height:14px;border-radius:3px;background:rgba(30,33,37,.95);border-left:1px solid rgba(255,255,255,.09);border-top:1px solid rgba(255,255,255,.09);transform:rotate(45deg)}
+.folha.folha-suspensa{position:absolute;left:14px;right:14px;width:auto;max-width:362px;overflow:visible;max-height:none;padding:10px 10px 10px;border:0;border-radius:26px;background:#FBFAF7;color:#17191B;box-shadow:0 22px 50px rgba(0,0,0,.45);transform-origin:var(--bico,40px) 0;transform:translateY(-8px) scale(.94);opacity:0;transition:transform .26s cubic-bezier(.2,.9,.3,1),opacity .18s}
+.folha.folha-suspensa::before{content:"";position:absolute;top:-6px;left:var(--bico,40px);width:14px;height:14px;border-radius:3px;background:#FBFAF7;transform:rotate(45deg)}
 .folha-fundo.suspensa.aberta .folha-suspensa{transform:none;opacity:1}
-body.em-web .folha-suspensa .pn-cab{display:flex;align-items:center;gap:8px;padding:2px 8px 6px;margin:0;border-bottom:1px solid rgba(255,255,255,.07)}
-.folha-suspensa .pn-spot{width:54px;height:50px;margin:-2px -2px -2px -6px}
-.folha-suspensa .pn-spot svg{width:54px;height:50px}
-body.em-web .folha-suspensa .pn-cab h3{font:300 22px/1.1 "Plex Serif",Georgia,serif;margin:0}
-.folha-suspensa .pn-sub{margin:1px 0 0;font:400 12.5px "Plex Sans",SpotInter,system-ui,sans-serif;color:#9BA0A5}
-body.em-web .folha-suspensa .pn-lista{margin:4px 0 0}
+.pf-cab{display:flex;align-items:center;gap:6px;padding:0 6px 6px}
+.pf-cab p{margin:0;font:400 14px/1.3 "Plex Sans",SpotInter,system-ui,sans-serif;color:#6E6A62}
+.folha-suspensa .pn-spot{flex:none;width:50px;height:46px;margin:-4px 0 -2px -4px;display:grid;place-items:center}
+.folha-suspensa .pn-spot svg{width:50px;height:46px;overflow:visible}
+.pf-faixa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.pf-it{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:12px 4px 10px;border:0;border-radius:20px;background:#F1EEE8;color:#17191B;cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent}
+.pf-it:active{transform:scale(.96);background:#E7E3DB}
+.pf-ic{width:40px;height:40px;border-radius:50%;background:#17191B;color:#fff;display:grid;place-items:center}
+.pf-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pf-it b{font:500 13.5px/1.2 "Plex Sans",SpotInter,system-ui,sans-serif;text-align:center;min-height:32px;display:flex;align-items:center}
+.pf-it small{font:400 11.5px/1.2 "Plex Sans",SpotInter,system-ui,sans-serif;color:#7A766E;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+body.em-web .folha-suspensa .pn-lista{margin:2px 0 0;border:0}
 body.em-web .folha-suspensa .pn-lin{min-height:50px;padding:6px 8px;border:0;border-radius:16px;gap:12px}
-body.em-web .folha-suspensa .pn-lin:active{background:rgba(255,255,255,.07)}
-body.em-web .folha-suspensa .pn-ic{width:34px;height:34px;background:rgba(255,255,255,.08)}
-body.em-web .folha-suspensa .pn-ic svg{width:18px;height:18px}
-body.em-web .folha-suspensa .pn-t{font-size:16px}
-body.em-web .folha-suspensa .pn-d{font-size:13.5px}
-body.em-web .folha-suspensa .pn-cab{justify-content:flex-start}
-.folha-suspensa .pn-cab>div{flex:1;min-width:0}
+body.em-web .folha-suspensa .pn-lin:active{background:#F1EEE8}
+body.em-web .folha-suspensa .pn-ic{width:36px;height:36px;background:#F1EEE8;color:#17191B}
+body.em-web .folha-suspensa .pn-t{color:#17191B;font-size:16px}
+body.em-web .folha-suspensa .pn-d{color:#7A766E;font-size:13.5px}
+.folha-suspensa .pn-seta{stroke:#A9A49A}
 .folha-fundo .marca-viva{z-index:2}
 .folha-fundo .marca-viva .marca-seta{transform:rotate(180deg)}
+
+.campo-passo{display:flex;align-items:center;gap:8px;margin:6px 0 10px}
+.campo-passo .campo-valor{flex:1;min-width:0;margin:0}
+.cp-bt{flex:none;width:52px;height:52px;border-radius:50%;border:0;background:#17191B;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cp-bt:active{transform:scale(.94)}
+.cp-bt:disabled{opacity:.3}
+.cp-bt svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round}
+.folha-clara .campo-passo .campo-valor input{font-size:34px;text-align:center}
+.folha-clara .campo-passo .campo-valor{justify-content:center;padding:6px 10px 4px}
+/* 08/12 (Diego): formulário com mais respiro nas laterais e embaixo, e centralizado na tela */
+.folha-fundo.clara{align-items:center;padding:calc(20px + env(safe-area-inset-top)) 0 calc(36px + env(safe-area-inset-bottom))}
+.folha.folha-clara{margin:0 24px;max-width:380px;max-height:100%}
+/* faixa sem quadros: só o círculo do ícone, o nome e o dado */
+.folha.folha-suspensa{left:20px;right:20px;padding:12px 12px 14px}
+.pf-faixa{gap:2px;margin-top:4px}
+.pf-it{background:none;padding:8px 2px 4px;border-radius:18px}
+.pf-it:active{background:#F1EEE8}
+.pf-ic{width:50px;height:50px}
+.pf-ic svg{width:22px;height:22px}

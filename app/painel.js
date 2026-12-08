@@ -1845,18 +1845,28 @@
       (ja.length ? '<div class="av-lista">' + ja.map(function (x, i) { return '<button type="button" data-tirar-alerta="' + i + '"><span>' + (x.dir === 'acima' ? 'acima' : 'abaixo') + '</span><b>R$ ' + F.num(x.valor, 3) + '</b><i>tirar</i></button>'; }).join('') + '</div>' : '') +
       '<p class="al-q">Me avise quando o dólar chegar em</p><p class="folha-sub">Agora: R$ ' + (atual ? F.num(atual, 3) : '…') + '</p>' +
       (ja.length >= MAX_AVISOS ? '<p class="alerta-msg">Você já tem ' + MAX_AVISOS + ' avisos ligados, o máximo. Tire um acima para criar outro.</p>' : '') +
-      '<label class="campo-valor"><span>R$</span><input id="alerta-valor" inputmode="decimal" maxlength="9" autocomplete="off" placeholder="' + (atual ? F.num(atual * 1.01, 2) : '5,70') + '"></label>' +
+      // 08/12 (Diego): sem número apagado de fundo. Já vem o dólar de agora (duas casas); − e + andam 1 centavo, e dá para digitar tudo.
+      '<div class="campo-passo"><button type="button" class="cp-bt" data-passo="-1" aria-label="Um centavo a menos"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>' +
+      '<label class="campo-valor"><span>R$</span><input id="alerta-valor" inputmode="decimal" maxlength="9" autocomplete="off" value="' + (atual ? F.num(atual, 2) : '5') + '" aria-label="Valor do aviso em reais"></label>' +
+      '<button type="button" class="cp-bt" data-passo="1" aria-label="Um centavo a mais"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></div>' +
       '<div class="atalhos-valor">' + (atual ? [-1, -0.5, 0.5, 1].map(function (p) { var v = atual * (1 + p / 100); return '<button type="button" data-valor="' + v.toFixed(3) + '">' + (p > 0 ? '+' : '') + String(p).replace('.', ',') + '%<small>' + F.num(v, 3) + '</small></button>'; }).join('') : '') + '</div>' +
       '<p class="alerta-msg" id="alerta-msg" role="status" aria-live="polite"></p>' +
       '<button class="folha-ok" type="button" id="alerta-criar">Criar aviso de preço</button>' +
       '<p class="folha-nota">' + (A && A.situacao() === 'pode' ? 'Com o app fechado, o aviso chega em até 5 minutos, nos dias úteis das 9h às 18h30.' : 'O $pot avisa com o app aberto ou quando você volta para ele.') + '</p></div>' +
-      (histAlertas().length ? '<div class="ilha">' + histHTML() + '</div>' : ''), false, 'clara');
+      (histAlertas().length ? '<div class="ilha">' + histHTML() + '</div>' : ''), true, 'clara');
     spotVivo(f.querySelector('.fc-spot svg'), 'fa-');
     f.querySelectorAll('[data-valor]').forEach(function (b) { b.onclick = function () { $('#alerta-valor').value = F.num(+b.dataset.valor, 3); }; });
     ligarBlocoAvisos(f);
     var inp = $('#alerta-valor'), bt = $('#alerta-criar'), msg = $('#alerta-msg'), criando = false;
-    if (ja.length >= MAX_AVISOS) { inp.disabled = true; bt.disabled = true; f.querySelectorAll('[data-valor]').forEach(function (b) { b.disabled = true; }); }
+    if (ja.length >= MAX_AVISOS) { inp.disabled = true; bt.disabled = true; f.querySelectorAll('[data-valor],[data-passo]').forEach(function (b) { b.disabled = true; }); }
     inp.oninput = function () { if (msg) msg.textContent = ''; };
+    inp.onfocus = function () { setTimeout(function () { try { inp.select(); } catch (e) {} }, 0); };
+    f.querySelectorAll('[data-passo]').forEach(function (b) { b.onclick = function () {
+      if (inp.disabled) return;
+      var v = lerValor(inp.value); if (!(v > 0)) v = atual || 5;
+      v = Math.round((v + (+b.dataset.passo) * 0.01) * 100) / 100; if (v < 0.01) v = 0.01;
+      inp.value = F.num(v, 2); if (msg) msg.textContent = '';
+    }; });
     bt.onclick = function () {
       if (criando) return; // toque duplo não cria dois avisos
       if (!atual) { msg.textContent = 'Ainda estou buscando o dólar de agora. Tente em alguns segundos.'; return; }
@@ -2392,17 +2402,28 @@
   }
   // 08/12 (Diego): o toque em Mesa de Câmbio é a parte gerencial (perfil, lado, vencimentos, falar com a Mesa);
   // o resto fica no menu do $pot, para não repetir as mesmas opções nos dois lugares.
+  // 08/12 (Diego): o vidro escuro não ficou bom. O menu da Mesa vira uma faixa clara que desce da marca, com as
+  // quatro opções lado a lado (ícone, nome e o dado curto), e o $pot vivo no alto. Diferente da lista do $pot
+  // (que sobe de baixo) e dos formulários (cartão areia com ilhas).
+  function estiloPn() { return window.PN_ESTILO || 'faixa'; }
+  function itemFaixa(id, t, dir, icone) {
+    return '<button type="button" class="pf-it" data-pn="' + id + '"><span class="pf-ic" aria-hidden="true"><svg viewBox="0 0 24 24">' + icone + '</svg></span><b>' + esc(t) + '</b><small>' + esc(dir || '') + '</small></button>';
+  }
   function folhaPainel() {
     conta('toque/painel-marca');
-    var d = estado.dados, p = perfil(), lado = nomeDoLado(), al = alertas(), vs = vencs().filter(function (x) { return diasAte(x.data) >= 0; });
-    var nF = d ? fatosDoDia(d).length : 0;
-    var fp = abrirFolha('<div class="pn-cab pn-com-spot"><span class="pn-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('pn-') : '') + '</span><div><h3>$pot</h3><p class="pn-sub">Seus dados e o contato da Mesa</p></div></div>' +
-      '<div class="pn-lista">' +
-      (window.SpotPerfil ? linhaPainel('perfil', SpotPerfil.apelido() ? '@' + SpotPerfil.apelido() : 'Perfil', '', SpotPerfil.logado() ? 'guardado' : SpotPerfil.apelido() ? 'neste celular' : 'criar', ICONES.perfil) : '') +
-      linhaPainel('lado', 'Meu lado', '', lado || 'contar', ICONES.lado) +
-      linhaPainel('vencs', 'Meus vencimentos', '', vs.length ? 'próximo ' + dataBR(vs[0].data) : 'nenhum', ICONES.vencs) +
-      linhaPainel('falar', 'Falar com a Mesa', '', 'WhatsApp', ICONES.falar) +
-      '</div>', true, 'suspensa');
+    var p = perfil(), lado = nomeDoLado(), vs = vencs().filter(function (x) { return diasAte(x.data) >= 0; });
+    var ap = window.SpotPerfil && SpotPerfil.apelido();
+    var itens = [
+      window.SpotPerfil ? ['perfil', ap ? '@' + ap : 'Perfil', SpotPerfil.logado() ? 'guardado' : ap ? 'neste celular' : 'criar', ICONES.perfil] : null,
+      ['lado', 'Meu lado', lado || 'contar', ICONES.lado],
+      ['vencs', 'Vencimentos', vs.length ? (estiloPn() === 'lista' ? 'próximo ' : '') + dataBR(vs[0].data) : 'nenhum', ICONES.vencs],
+      ['falar', 'Falar com a Mesa', 'WhatsApp', ICONES.falar]
+    ].filter(Boolean);
+    var estilo = estiloPn(), corpo;
+    if (estilo === 'lista') corpo = '<div class="pn-lista">' + itens.map(function (x) { return linhaPainel(x[0], x[1], '', x[2], x[3]); }).join('') + '</div>';
+    else corpo = '<div class="pf-faixa">' + itens.map(function (x) { return itemFaixa(x[0], x[1], x[2], x[3]); }).join('') + '</div>';
+    var fp = abrirFolha('<div class="pf-cab"><span class="pn-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('pn-') : '') + '</span><p>' + (ap ? 'Oi, ' + esc(ap) + '. ' : '') + 'Seus dados e o contato da Mesa.</p></div>' + corpo, true, 'suspensa');
+    fp.firstChild.classList.add('pn-' + estilo);
     spotVivo(fp.querySelector('.pn-spot svg'), 'pn-');
   }
   function acaoPainel(id) {
