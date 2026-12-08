@@ -51,7 +51,12 @@
   window.__aviso = aviso;
 
   /* ---------- visor: slide grande com setas ---------- */
-  function desenharGrande() { var g = $('#grande'); g.width = M.W; g.height = M.altura(post); return M.desenhar(g, post, atual); }
+  function desenharGrande() {
+    var g = $('#grande'); g.width = M.W; g.height = M.altura(post);
+    var r = M.desenhar(g, post, atual);
+    Promise.resolve(r).then(function () { if (window.__aoDesenhar) window.__aoDesenhar(post, atual); });
+    return r;
+  }
   function irPara(i) {
     atual = Math.max(0, Math.min(post.slides.length - 1, i));
     montarTira(); montarCampos();
