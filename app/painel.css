@@ -2014,3 +2014,6 @@ body.em-web .mc-eti,body.em-web .mesa-top span,body.em-web .mc-pe small,body.em-
 .folha-item .rico .r-frase{font-size:14.5px}
 .folha-item .nsm-conta{font-size:12.5px}
 .folha-item h3{margin-bottom:4px}
+/* 08/12 (Diego): $pot pequeno no cabeçalho do aviso quando não cabe acima do cartão */
+.mi-spot.mi-spot-p{position:static;flex:none;width:54px;height:46px;margin:0 -2px 0 0;transition:none}
+.mi-spot.mi-spot-p svg{width:54px;height:46px;filter:none}

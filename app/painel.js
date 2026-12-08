@@ -1714,7 +1714,16 @@
     // 08/12 (Diego): o $pot fica vivo acima do cartão, fora dele, na área desfocada e no meio da tela
     var sp = document.createElement('div'); sp.className = 'mi-spot'; sp.setAttribute('aria-hidden', 'true'); sp.innerHTML = SpotDesenho.svg('mi-'); f.appendChild(sp);
     spotVivo(sp.querySelector('svg'), 'mi-');
-    var poe = function () { if (!document.contains(sp)) return; var rr = fo.getBoundingClientRect(); sp.style.top = Math.round(rr.top - 104) + 'px'; };
+    // 08/12 (Diego): o $pot nunca some. Se não cabe acima do cartão, ele diminui e vai para o cabeçalho, entre a hora e o enviar
+    var poe = function () {
+      if (!document.contains(sp) || sp.classList.contains('mi-spot-p')) return;
+      var rr = fo.getBoundingClientRect(), topoSeguro = 44;
+      if (rr.top - 104 < topoSeguro) {
+        var tp = fo.querySelector('.mi-topo'), ac = tp && tp.querySelector('.mi-acoes');
+        if (tp) { sp.classList.add('mi-spot-p'); sp.style.top = ''; tp.insertBefore(sp, ac || null); return; }
+      }
+      sp.style.top = Math.round(rr.top - 104) + 'px';
+    };
     poe(); [60, 160, 340, 600].forEach(function (ms) { setTimeout(poe, ms); });
     if (i < 0 || lista.length < 2) return;
     var ant = lista[i - 1], prox = lista[i + 1];

@@ -114,6 +114,23 @@ const conta = (cond, nome, extra) => { if (cond) { ok++; } else { falhas++; cons
   if (!(await p.$('#rolagem'))) { await p.goto(BASE); await p.waitForTimeout(3000); }
   await fecharFolhaFora(); await limpo('voltar do navegador');
 
+  // 6) 08/12 (Diego): com um aviso da Mesa aberto, o $pot nunca some (acima do cartão ou pequeno no cabeçalho)
+  await p.click('#t-mesa').catch(() => {}); await p.waitForTimeout(900);
+  const nItens = await p.$$eval('#p-mesa [data-mesa-item]', a => a.length);
+  for (let i = 0; i < Math.min(nItens, 8); i++) {
+    await p.evaluate((i) => document.querySelectorAll('#p-mesa [data-mesa-item]')[i].click(), i); await p.waitForTimeout(900);
+    const vis = await p.evaluate(() => {
+      const sp = document.querySelector('.mi-spot'), fo = document.querySelector('#folha .folha'); if (!sp || !fo) return 'sem $pot';
+      const r = sp.getBoundingClientRect(), rf = fo.getBoundingClientRect();
+      if (r.width < 30 || r.top < 0 || r.bottom > innerHeight) return 'fora da tela ' + Math.round(r.top);
+      if (!sp.classList.contains('mi-spot-p') && r.bottom - 10 > rf.top) return 'atrás do cartão';
+      return '';
+    });
+    conta(!vis, '$pot visível no aviso ' + (i + 1), vis);
+    await p.evaluate(() => { const x = document.querySelector('#folha [data-fechar]'); x && x.click(); }); await p.waitForTimeout(400);
+  }
+  await p.click('#t-agora').catch(() => {});
+
   conta(erros.length === 0, 'sem erro de página', erros.join(' | '));
   console.log('ok:', ok, 'falhas:', falhas);
   await b.close(); process.exit(falhas ? 1 : 0);
