@@ -1933,3 +1933,22 @@ body:has(.ouvir) .folha-fundo{z-index:2200}
 body.em-web .ilha-cartao .folha-cartao{background:none;border-radius:16px;max-height:56vh;margin:0 0 14px}
 .ilha-cartao .folha-leve{display:block;width:100%;text-align:center;margin-top:10px;color:#55524C}
 .ilha-cartao a.folha-leve{text-decoration:none;font:500 15px "Plex Sans",SpotInter,system-ui,sans-serif}
+/* v64 (08/12, Diego): caixinha do alerta de preço sobre o botão Alertas; número do alerta amarelo no gráfico */
+.folha-fundo.clara.mini{align-items:flex-end;padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+.folha-fundo.clara.mini .folha-pega{display:none}
+.folha-fundo.clara.mini .folha.folha-clara{padding:8px}
+.ca-ilha{padding:14px 18px 14px}
+.ca-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 4px;font:400 14px "Plex Sans",SpotInter,system-ui,sans-serif;color:#7A766E}
+.ca-cab .fc-x{width:34px;height:34px;margin-right:-6px}
+.ca-lin{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid #ECE9E3}
+.ca-lin:last-of-type{border-bottom:0}
+.ca-lin b{display:block;font:400 32px/1.1 "Plex Serif",Georgia,serif;color:#17191B;letter-spacing:-.01em}
+.ca-lin span{display:block;font:400 14px "Plex Sans",SpotInter,system-ui,sans-serif;color:#55524C;margin-top:2px}
+.ca-alt{flex:none;border:0;background:#F1EEE8;color:#17191B;border-radius:999px;padding:8px 14px;font:500 14px "Plex Sans",SpotInter,system-ui,sans-serif;cursor:pointer}
+.ca-agora{margin:8px 0 12px;font:400 13.5px "Plex Sans",SpotInter,system-ui,sans-serif;color:#7A766E}
+.ca-ilha .folha-ok{margin-top:0}
+.ca-ilha .folha-leve{display:block;width:100%;text-align:center;margin-top:8px;color:#55524C;font:400 14px "Plex Sans",SpotInter,system-ui,sans-serif}
+.ilha-form .al-tirar{display:block;width:100%;text-align:center;color:#B0413E}
+.fig .aviso-txt{fill:#F5C542}
+.fig .aviso-tag rect{stroke:rgba(245,197,66,.55)}
+body.em-web .ilha-form .folha-leve.al-tirar{color:#B0413E}

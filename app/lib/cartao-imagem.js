@@ -264,14 +264,19 @@
         im.onload = function () { ok(im); }; im.onerror = function () { ok(null); }; im.src = u;
       } catch (e) { ok(null); }
     });
-    return Promise.all([fontes, svgImg, imagem('imagens/atalho-nota.jpg'), imagem('imagens/nota-100-grande.jpg')]).then(function (r) {
-      var sp = r[1], capa = r[2], nota = r[3], H = 1350;
+    return Promise.all([fontes, svgImg, imagem('imagens/atalho-nota.jpg'), imagem('imagens/nota-100-grande.jpg'), imagem('imagens/diego.jpg')]).then(function (r) {
+      var sp = r[1], capa = r[2], nota = r[3], eu = r[4], H = 1350;
       var c = document.createElement('canvas'); c.width = W; c.height = H; var ctx = c.getContext('2d');
       var g0 = ctx.createLinearGradient(0, 0, 0, H); g0.addColorStop(0, '#1b1e22'); g0.addColorStop(1, '#0e1012'); ctx.fillStyle = g0; ctx.fillRect(0, 0, W, H);
       // cartão claro, como na tela do áudio
       var CX0 = 90, CY = 96, CW0 = W - 180, CH = 1000, P = 64;
       ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 70; ctx.shadowOffsetY = 26; ctx.fillStyle = '#F5F4F0'; redondo(ctx, CX0, CY, CW0, CH, 64); ctx.fill(); ctx.restore();
-      ctx.fillStyle = '#6B6862'; ctx.font = '400 30px ' + I; ctx.fillText(info.quando || 'Áudio do Diego', CX0 + P, CY + 90);
+      // 08/12 (Diego): no alto, a foto, o Instagram com o selo de verificado e depois a data e a hora
+      var ay = CY + 84, ax = CX0 + P - 4;
+      if (eu) { ctx.save(); ctx.beginPath(); ctx.arc(ax + 34, ay, 34, 0, Math.PI * 2); ctx.clip(); var e2 = Math.max(68 / eu.naturalWidth, 68 / eu.naturalHeight); ctx.drawImage(eu, ax + 34 - eu.naturalWidth * e2 / 2, ay - eu.naturalHeight * e2 / 2, eu.naturalWidth * e2, eu.naturalHeight * e2); ctx.restore(); }
+      var nx = ax + 86; ctx.fillStyle = '#141414'; ctx.font = '600 30px ' + I; ctx.fillText('diegocordeirosoares', nx, ay + 10);
+      var nw = ctx.measureText('diegocordeirosoares').width; ctx.save(); ctx.translate(nx + nw + 28, ay); ctx.scale(.9, .9); selo(ctx); ctx.restore();
+      if (info.dataTxt) { ctx.fillStyle = '#6B6862'; ctx.font = '400 28px ' + I; ctx.textAlign = 'right'; ctx.fillText(info.dataTxt, CX0 + CW0 - P, ay + 10); ctx.textAlign = 'left'; }
       var vb = sp ? (info.svg.getAttribute('viewBox') || '0 12 346 296').split(/\s+/).map(Number) : null;
       var sw = 330, sh = vb ? sw * vb[3] / vb[2] : 0, sy = CY + 150 + (sw * 308 / 346 - sh);
       if (sp) ctx.drawImage(sp, (W - sw) / 2, sy, sw, sh);
