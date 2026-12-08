@@ -1774,7 +1774,12 @@
       // 08/12: sem a aba Mexeu, o texto do Diego abre direto (o mesmo da linha do tempo da Mesa)
       if (EM_WEB && go.dataset.ir === 'mexeu' && /^dg-/.test(go.dataset.selEv || '') && estado.dados) {
         var idT = go.dataset.selEv.slice(3), dT = hojeData(estado.dados);
-        if (textosDoDia(dT).some(function (t) { return String(t.id) === idT; })) { abrirItemMesa('tx:' + dT + ':' + idT); return; }
+        if (textosDoDia(dT).some(function (t) { return String(t.id) === idT; })) {
+          // 08/12 (Diego): "2 novos" abre o primeiro e deixa passar só pelos novos (na ordem da linha do tempo)
+          var k0 = 'tx:' + dT + ':' + idT, filaN = chavesDaMesa().filter(function (k) { var pz = k.split(':'); return pz[0] === 'tx' && pz[1] === dT && estado.novos['dg-' + pz.slice(2).join(':')]; });
+          if (filaN.indexOf(k0) < 0) filaN.unshift(k0);
+          abrirItemMesa(k0, 0, filaN.length > 1 ? filaN : null); return;
+        }
       }
       if (go.dataset.selEv) { estado.selEvento = go.dataset.selEv; renderMexeu(estado.dados); }
       irPara(go.dataset.ir, go.dataset.ancora);
@@ -3349,11 +3354,17 @@
     b.textContent = n; b.setAttribute('aria-label', n + (n === 1 ? ' novidade' : ' novidades'));
   }
   // 07/12 (Diego): abriu uma novidade na Mesa, só ela sai da lista de não vistas (o ponto azul some, o número do $pot desce)
+  // 08/12 (Diego): o "N novos" da Agora acompanha na hora o que ele já abriu (antes só mudava ao reabrir o app)
+  function faixaDiegoAtual() {
+    var n = qtosNovos(), b = document.querySelector('#p-agora .dg-n'); if (!b) return;
+    if (!n) { var fx = b.closest('.dg-faixa'); if (fx) fx.remove(); return; }
+    b.textContent = n + (n === 1 ? ' novo' : ' novos');
+  }
   function verNovidade(chave, chaveNovo) {
     if (!EM_WEB || !estado.novos[chaveNovo]) return;
     var v = lerVistosWeb(); if (v.indexOf(chave) < 0) v.push(chave);
     try { localStorage.setItem('spot-diego-vistos', JSON.stringify(v.slice(-300))); } catch (e) {}
-    delete estado.novos[chaveNovo]; marcarAba();
+    delete estado.novos[chaveNovo]; marcarAba(); faixaDiegoAtual();
     setTimeout(function () { if (estado.dados) renderMesa(estado.dados); }, 300);
   }
   function limparNovos() {
