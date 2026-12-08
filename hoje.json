@@ -257,11 +257,11 @@
         "grupo": "agenda",
         "nome": "EEM",
         "pais": "MUNDO",
-        "detalhe": "pré-mercado",
-        "valor": 58.43,
+        "detalhe": "Yahoo Finance, pregão de Nova York. Emergentes sobem; a queda é só do Brasil",
+        "valor": 58.31,
         "casas": 2,
         "prefixo": "US$ ",
-        "variacaoPct": 0.69
+        "variacaoPct": 0.48
       },
       {
         "id": "dxy",
@@ -317,5 +317,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-08T11:40:37-03:00"
+  "atualizadoEm": "2026-12-08T11:40:39-03:00"
 }
