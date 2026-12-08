@@ -134,7 +134,12 @@
       "tipo": "dados-eua",
       "titulo": "Balança comercial dos EUA de outubro",
       "descricao": "Saldo do comércio exterior americano. Costuma mexer pouco no dólar.",
-      "fonte": "Departamento do Comércio dos EUA"
+      "fonte": "Departamento do Comércio dos EUA",
+      "resultado": {
+        "frase": "Déficit de US$ 120,3 bilhões em outubro, em linha com o esperado",
+        "em": "2026-12-08T10:30:00-03:00",
+        "fonte": "Departamento do Comércio dos EUA"
+      }
     },
     {
       "id": "a4",
@@ -303,5 +308,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-08T10:50:12-03:00"
+  "atualizadoEm": "2026-12-08T10:53:08-03:00"
 }
