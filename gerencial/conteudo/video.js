@@ -147,7 +147,7 @@
       var dest = audioCtx.createMediaStreamDestination(); fonteA.connect(dest);
       dest.stream.getAudioTracks().forEach(function (tr) { stream.addTrack(tr); });
     } catch (e) { audioCtx = null; }
-    var tipos = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
+    var tipos = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
     var mime = tipos.filter(function (t) { return window.MediaRecorder && MediaRecorder.isTypeSupported(t); })[0];
     var rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 8000000 } : {});
     var partes = [];
