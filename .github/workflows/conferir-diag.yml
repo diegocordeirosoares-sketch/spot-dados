@@ -1,0 +1,12 @@
+# Temporário (08/12): lê o diagnóstico do servidor de avisos (a nuvem do Claude não alcança o Worker)
+name: Conferir diag
+on:
+  push:
+    branches: [claude/project-thread-kz3oai]
+    paths: [.github/workflows/conferir-diag.yml]
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -s https://spot-avisos.mesadecambio.workers.dev/diag | python3 -m json.tool | grep -v chave
+      - run: curl -s "https://spot-avisos.mesadecambio.workers.dev/serie" | python3 -c "import json,sys;d=json.load(sys.stdin);p=d['pontos'];print(d['dia'],len(p));[print(x['em'][11:16],x['valor']) for x in p]"
