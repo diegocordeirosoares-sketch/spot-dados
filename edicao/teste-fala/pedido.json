@@ -1,2 +1,16 @@
-{"versao":1,"id":"teste-fala","criadoEm":"2026-12-08T00:30:00-03:00","video":{"arquivo":"edicao/teste-fala/entrada.mp4"},
-"topo":"Teste da edição *no GitHub.*","falas":[],"zoom":true,"legendaFala":true,"pedido":"","legendaPost":""}
+{
+ "versao": 1,
+ "id": "teste-fala",
+ "criadoEm": "2026-12-08T00:40:00-03:00",
+ "video": {
+  "arquivo": "edicao/teste-fala/entrada.mp4"
+ },
+ "topo": "Teste da edição *no GitHub.*",
+ "falas": [
+  "Fala escrita *por mim*"
+ ],
+ "zoom": true,
+ "legendaFala": true,
+ "pedido": "",
+ "legendaPost": ""
+}

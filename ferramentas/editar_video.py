@@ -143,7 +143,12 @@ def faixas_pretas(arq, dur):
 def transcrever(arq):
     from faster_whisper import WhisperModel
     modelo = WhisperModel(os.environ.get('WHISPER_MODELO', 'small'), device='cpu', compute_type='int8')
-    segs, _ = modelo.transcribe(arq, language='pt', word_timestamps=True, vad_filter=True)
+    # o áudio sai do FFmpeg (16 kHz, mono) para não depender do PyAV
+    import numpy as np
+    pcm = subprocess.run(['ffmpeg', '-v', 'error', '-i', arq, '-vn', '-ac', '1', '-ar', '16000', '-f', 's16le', '-'],
+                         check=True, capture_output=True).stdout
+    audio = np.frombuffer(pcm, np.int16).astype(np.float32) / 32768.0
+    segs, _ = modelo.transcribe(audio, language='pt', word_timestamps=True, vad_filter=True)
     ws = []
     for s in segs:
         for w in (s.words or []):
