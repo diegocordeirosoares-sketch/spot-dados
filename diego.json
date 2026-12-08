@@ -69,7 +69,17 @@
       "criadoEm": "2026-12-08T09:26:47-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-08T09:26:47-03:00"
+    },
+    {
+      "id": "20261208-092658-alerta-motivo-2c6d",
+      "tipo": "alerta-motivo",
+      "titulo": "Por que o dólar subiu",
+      "texto": "*Por que o dólar subiu*\n\n• *Movimento local:* juros futuros sobem em toda a curva e o Ibovespa futuro cai 1%, com o mercado ainda reagindo mal ao pacote fiscal.\n• *Exterior ajuda pouco:* o dólar sobe 0,25% no mundo, mas outras moedas emergentes estão quase estáveis.",
+      "resumo": "Movimento local: juros futuros sobem e a bolsa cai, com o pacote fiscal ainda mal recebido",
+      "criadoEm": "2026-12-08T09:26:58-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-08T09:26:58-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-08T09:26:47-03:00"
+  "atualizadoEm": "2026-12-08T09:26:58-03:00"
 }
