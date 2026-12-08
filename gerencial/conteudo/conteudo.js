@@ -149,20 +149,9 @@
     return escuro ? { fundo: COR.escuro, titulo: COR.tituloE, corrido: COR.corridoE, cinza: COR.cinzaE, linha: COR.linhaE, azul: COR.azulE }
                   : { fundo: COR.claro, titulo: COR.tituloC, corrido: COR.corridoC, cinza: COR.cinzaC, linha: COR.linhaC, azul: COR.azulC };
   }
-  function faixaTopo(ctx, t, serie, n, total) {
-    ctx.font = f('mono', 22); ctx.fillStyle = t.cinza; ctx.textBaseline = 'alphabetic';
-    espacado(ctx, String(serie || 'MESA DE CÂMBIO').toUpperCase(), 84, 80 + cimaExtra, 2);
-    if (total > 1) { ctx.textAlign = 'right'; ctx.fillText(n + '/' + total, W - 84, 80 + cimaExtra); ctx.textAlign = 'left'; }
-    ctx.fillStyle = t.linha; ctx.fillRect(84, 104 + cimaExtra, W - 168, 1);
-  }
-  // régua de progresso no pé: marcas por slide e o trecho atual em azul
-  function reguaProgresso(ctx, t, n, total, yy) {
-    if (total < 2) return;
-    var y = yy || H - 92 - baixoExtra, x0 = 84, x1 = W - 84, seg = (x1 - x0) / total;
-    ctx.fillStyle = t.linha; ctx.fillRect(x0, y, x1 - x0, 2);
-    for (var i = 0; i <= total; i++) ctx.fillRect(Math.round(x0 + i * seg) - 1, y - 9, 2, 20);
-    ctx.fillStyle = t.azul; ctx.fillRect(Math.round(x0 + (n - 1) * seg), y - 1, Math.round(seg), 4);
-  }
+  // 08/12: sem faixa de série em caixa alta, sem contador e sem régua (o Diego achou "cara de IA")
+  function faixaTopo() {}
+  function reguaProgresso() {}
   function assinaturaCabecalho(ctx, t, foto, x, y, nome, arroba) {
     var d = 96;
     fotoCirculo(ctx, foto, x + d / 2, y + d / 2, d);
@@ -232,10 +221,6 @@
       ctx.font = f('mono', 22); ctx.fillStyle = t.cinza; ctx.textAlign = 'center';
       ctx.fillText('ESCOLHA UMA FOTO', W / 2, hImg / 2); ctx.textAlign = 'left';
     }
-    if (total > 1) {
-      ctx.font = f('mono', 22); ctx.fillStyle = 'rgba(247,247,245,.85)'; ctx.textAlign = 'right';
-      ctx.fillText(n + '/' + total, W - 84, 80 + cimaExtra); ctx.textAlign = 'left';
-    }
     if (s.credito) {
       ctx.save(); ctx.font = f('sans', 19); ctx.fillStyle = 'rgba(247,247,245,.7)';
       ctx.translate(W - 40, hImg - 330); ctx.rotate(-Math.PI / 2); ctx.fillText(s.credito, 0, 0); ctx.restore();
@@ -246,23 +231,22 @@
     var linT = quebrar(ctx, s.titulo, larg, serifF);
     var hT = (linT.length - 1) * tlh + tt;
     // o título sobe sobre a foto conforme o número de linhas, terminando acima dos rótulos
-    var yBase = H - baixoExtra - (total > 1 ? 300 : 270);
+    var yBase = H - baixoExtra - 270;
     var y0 = yBase - hT;
     desenharLinhas(ctx, linT, x, y0 + tt * 0.8, tlh, serifF, t.titulo, true, t.azul, tt);
-    if (s.rotulos) {
-      ctx.font = f('mono', 22); ctx.fillStyle = t.cinza;
-      espacado(ctx, String(s.rotulos).toUpperCase(), x, yBase + 56, 2.5);
+    if (s.rotulos) { // linha de contexto escrita normal, como legenda de foto
+      ctx.font = f('serif', 32); ctx.fillStyle = t.corrido;
+      ctx.fillText(String(s.rotulos).trim().replace(/\s{2,}/g, ', '), x, yBase + 58);
     }
     // assinatura
-    var yb = (total > 1 ? H - 128 : H - 96) - baixoExtra;
+    var yb = H - 100 - baixoExtra;
     ctx.font = f('sansB', 30); ctx.fillStyle = t.titulo;
     ctx.fillText(cfg.nome, x, yb);
     var nw = ctx.measureText(cfg.nome).width;
     ctx.fillStyle = t.azul; ctx.beginPath(); ctx.arc(x + nw + 10, yb - 5, 5, 0, Math.PI * 2); ctx.fill();
     ctx.fillRect(x, yb + 20, 36, 4);
-    ctx.font = f('mono', 22); ctx.fillStyle = t.cinza;
-    espacado(ctx, String(cfg.empresa || '').toUpperCase(), W - 84, yb, 2.5, 'dir');
-    if (total > 1) reguaProgresso(ctx, t, n, total, H - 56 - baixoExtra);
+    ctx.font = f('sans', 26); ctx.fillStyle = t.cinza; ctx.textAlign = 'right';
+    ctx.fillText(String(cfg.empresa || ''), W - 84, yb); ctx.textAlign = 'left';
   }
 
   function fundoEscuro(cfg, n, total) {
@@ -292,10 +276,7 @@
       var w = 0; l.itens.forEach(function (it) { ctx.font = fnt(it.it); w = Math.max(w, it.x + ctx.measureText(it.t).width); });
       desenharLinhas(ctx, [l], (W - w) / 2, cy + pad + tam * 0.85 + k * lh, lh, fnt, '#111111', k === lin.length - 1, COR.azulC, tam);
     });
-    if (total > 1) {
-      ctx.font = f('sansB', 22); ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.textAlign = 'right';
-      ctx.fillText(n + '/' + total, W - 60, 70 + cimaExtra); ctx.textAlign = 'left';
-    }
+
     if (s.credito) { ctx.font = f('sans', 19); ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fillText(s.credito, 60, H - 50 - baixoExtra); }
   }
   function desenhar(canvas, post, i) {
