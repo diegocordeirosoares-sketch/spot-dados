@@ -204,6 +204,10 @@ body.modo-v #ed-post,body.modo-v #modo-post,body.so-roteiro #ed-post{display:non
   .it .it-t{display:flex;flex-direction:column;gap:3px}
   .ed-grade{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
 }
+.fv{display:grid;grid-template-columns:minmax(0,260px) 1fr;gap:16px;align-items:start}
+#fv-video{width:100%;border-radius:10px;background:#000;display:block;aspect-ratio:9/16}
+@media (max-width:560px){.fv{grid-template-columns:1fr}#fv-video{max-width:280px;margin:0 auto}}
+body.so-video #ed-post{display:none}
 </style>
 </head>
 <body>
@@ -232,6 +236,18 @@ body.modo-v #ed-post,body.modo-v #modo-post,body.so-roteiro #ed-post{display:non
   <div class="foco-cab">
     <div><h2 id="fc-titulo">Rascunho</h2><p class="nota" id="fc-sub"></p></div>
     <span class="chip" id="fc-estado" hidden></span>
+  </div>
+
+  <div id="foco-video" hidden>
+    <div class="cartao fv">
+      <video id="fv-video" controls playsinline preload="metadata"></video>
+      <div class="fv-lado">
+        <label for="fv-legenda" style="margin-top:0">Legenda do post</label>
+        <textarea id="fv-legenda" rows="8"></textarea>
+        <div class="acoes"><button type="button" id="fv-publicar">Publicar ou agendar</button><button type="button" class="leve" id="fv-salvar">Salvar no aparelho</button></div>
+        <p class="nota" id="fv-nota"></p>
+      </div>
+    </div>
   </div>
 
   <div id="foco-roteiro" hidden>

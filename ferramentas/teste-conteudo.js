@@ -21,7 +21,7 @@ ok(await p.$eval('#senha-dlg',e=>e.hidden),'pediu senha de novo');
 const ids=await p.$$eval('.it',x=>x.map(e=>e.dataset.id));
 for(const id of ids){await p.click(`.it[data-id="${id}"]`);await p.waitForTimeout(400);
   const t=await p.textContent('#fc-titulo');ok(t&&t.length>2,'foco vazio em '+id);
-  if(id.startsWith('v-'))ok(await p.isVisible('#rt-texto'),'roteiro não aparece '+id); else ok(await p.isVisible('#grande'),'slide não aparece '+id);}
+  if(id==='v-2026-12-08')ok(await p.isVisible('#fv-video'),'vídeo pronto não aparece'); else if(id.startsWith('v-'))ok(await p.isVisible('#rt-texto'),'roteiro não aparece '+id); else ok(await p.isVisible('#grande'),'slide não aparece '+id);}
 // 4. carrossel da convenção: setas, arrastar, desenho
 const conv=ids.find(i=>/convencao/.test(i));await p.click(`.it[data-id="${conv}"]`);await p.waitForTimeout(1200);
 await p.screenshot({path:O+'2-foco.png'});
@@ -50,8 +50,14 @@ ok(/Agendado/.test(await p.textContent(`.it[data-id="${conv}"] .chip`)),'selo Ag
 // 7. pedir ajuste
 await p.click(`.it[data-id="${ids[1]}"]`);await p.waitForTimeout(400);await p.click('#bt-ajuste');await p.fill('#aj-texto','teste de ajuste');await p.click('#aj-ok');await p.waitForTimeout(600);
 ok(reg.ajuste&&reg.ajuste.pedido==='teste de ajuste','ajuste não gravado');ok(await p.isVisible('#fc-ajuste'),'aviso de ajuste não aparece');
+// 7b. vídeo pronto: assiste e agenda
+const vp=ids.find(i=>i==='v-2026-12-08');if(vp){await p.click(`.it[data-id="${vp}"]`);await p.waitForFunction(()=>document.querySelector('#fv-video').src.startsWith('blob:'),null,{timeout:15000}).catch(()=>falhas.push('vídeo pronto não carregou'));
+  await p.waitForTimeout(800);await p.screenshot({path:O+'6b-video-pronto.png'});reg.pedido=null;
+  await p.click('#fv-publicar');await p.waitForSelector('#ig-dlg:not([hidden])');const mv=await p.$$eval('#ig-dlg input[type=checkbox]:checked',x=>x.map(e=>e.value));ok(mv.join()==='reels','vídeo não veio marcado para Reels: '+mv);
+  ok((await p.inputValue('#ig-hora'))==='2026-12-08T18:00','horário sugerido do vídeo errado');ok(/dois clientes/.test(await p.inputValue('#ig-legenda')),'legenda do vídeo não veio');
+  await p.screenshot({path:O+'6c-video-agendar.png'});await p.click('#ig-cancelar');}
 // 8. vídeo da semana e novo vídeo
-const vid=ids.find(i=>i.startsWith('v-'));await p.click(`.it[data-id="${vid}"]`);await p.waitForTimeout(400);await p.screenshot({path:O+'6-roteiro.png'});
+const vid=ids.find(i=>i.startsWith('v-')&&i!=='v-2026-12-08');await p.click(`.it[data-id="${vid}"]`);await p.waitForTimeout(400);await p.screenshot({path:O+'6-roteiro.png'});
 await p.click('#rt-gravei');await p.waitForTimeout(400);ok(await p.isVisible('#v-canvas'),'modo vídeo não abriu');
 await p.click('#nv-video');await p.waitForTimeout(300);ok(await p.isVisible('#ed-enviar'),'novo vídeo não abriu');
 // 9. rascunho e novo post
