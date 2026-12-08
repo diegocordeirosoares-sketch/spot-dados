@@ -1,0 +1,71 @@
+# Edição de vídeo pedida pelo gerencial (aba Conteúdo > Vídeo curto > Enviar para editar).
+# O gerencial grava edicao/<id>/pedido.json + o vídeo; aqui o vídeo sai pronto em edicao/<id>/pronto.mp4.
+# Pedido livre (ex.: "tirar a mancha da parede") vai para o Claude, se o segredo CLAUDE_CODE_OAUTH_TOKEN existir.
+name: Editar vídeo
+on:
+  push:
+    branches: [main, claude/project-thread-c8pjui]
+    paths: ['edicao/**/pedido.json']
+  workflow_dispatch:
+permissions:
+  contents: write
+  id-token: write
+concurrency: { group: editar-video, cancel-in-progress: false }
+jobs:
+  editar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      TEM_CLAUDE: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - name: Programas (FFmpeg e Whisper)
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+          pip install -q faster-whisper fonttools brotli pillow
+      - uses: actions/cache@v4
+        with: { path: ~/.cache/huggingface, key: whisper-small }
+      - name: Tem pedido livre?
+        id: livre
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import glob, json, os
+          ids = []
+          for p in glob.glob('edicao/*/pedido.json'):
+              d = json.load(open(p)); st = os.path.join(os.path.dirname(p), 'status.json')
+              estado = json.load(open(st)).get('estado') if os.path.exists(st) else 'na-fila'
+              if estado == 'na-fila' and (d.get('pedido') or '').strip():
+                  ids.append(os.path.dirname(p))
+          print('pastas=' + ' '.join(ids))
+          PY
+      - name: Claude atende o pedido livre
+        if: steps.livre.outputs.pastas != '' && env.TEM_CLAUDE == 'true'
+        continue-on-error: true
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            Você edita vídeos curtos do Diego Cordeiro (Mesa de Câmbio). Pastas com pedido: ${{ steps.livre.outputs.pastas }}.
+            Em cada pasta, leia pedido.json. O campo "pedido" diz o que fazer no vídeo bruto (o arquivo em video.arquivo, ou as partes em video.partes, que são pedaços de bytes do mesmo arquivo: junte com cat).
+            Faça só o que o pedido pede, com ffmpeg, e grave o resultado na mesma pasta como limpo.mp4 (H.264, áudio AAC, mesma resolução e duração).
+            Não ponha texto, legenda nem zoom: isso vem depois, por outro programa. Confira o resultado tirando quadros com ffmpeg e olhando.
+            Ao terminar, escreva em pedidoFeito.txt, em português simples e numa frase, o que você fez. Se não der para fazer, explique ali e não crie limpo.mp4.
+            Não mexa em nenhum outro arquivo do repositório.
+          claude_args: '--max-turns 40 --allowedTools "Bash(ffmpeg:*),Bash(ffprobe:*),Bash(cat:*),Bash(ls:*),Bash(python3:*),Read,Write"'
+      - name: Edição
+        run: python3 ferramentas/editar_video.py
+      - name: Guardar o resultado
+        run: |
+          for f in edicao/*/pedidoFeito.txt; do [ -f "$f" ] || continue; d=$(dirname "$f"); python3 - "$d" <<'PY'
+          import json, sys, os
+          d = sys.argv[1]; st = os.path.join(d, 'status.json'); s = json.load(open(st)) if os.path.exists(st) else {}
+          s['pedidoFeito'] = open(os.path.join(d, 'pedidoFeito.txt')).read().strip(); json.dump(s, open(st, 'w'), ensure_ascii=False, indent=1)
+          PY
+          rm "$f"; done
+          git add -A edicao
+          git diff --cached --quiet && { echo "nada mudou"; exit 0; }
+          git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Edição de vídeo pronta"
+          B="${GITHUB_REF_NAME}"
+          for i in 1 2 3 4; do git pull --rebase -q origin "$B" && git push origin "HEAD:$B" && exit 0; sleep $((i*10)); done; exit 1
