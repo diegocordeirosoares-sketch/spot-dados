@@ -1,7 +1,14 @@
 {
   "versao": 1,
   "data": "2026-12-08",
-  "audio": null,
+  "audio": {
+    "id": "20261208-090837",
+    "url": "https://app.mesadecambio.com.br/audios/20261208-090802.m4a",
+    "titulo": "Áudio da manhã",
+    "resumo": null,
+    "duracaoSeg": 165,
+    "em": "2026-12-08T09:08:37-03:00"
+  },
   "textos": [
     {
       "id": "20261208-063041-agenda-4e7a",
@@ -54,5 +61,5 @@
       "publicadoEm": "2026-12-08T09:07:03-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-08T09:07:03-03:00"
+  "atualizadoEm": "2026-12-08T09:08:37-03:00"
 }
