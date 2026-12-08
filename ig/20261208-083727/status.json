@@ -1,4 +1,35 @@
 {
- "estado": "enviando",
- "atualizadoEm": "2026-12-08T19:01:50-03:00"
+ "estado": "publicado",
+ "atualizadoEm": "2026-12-08T19:04:13-03:00",
+ "publicados": [
+  {
+   "destino": "carrossel",
+   "link": "https://www.instagram.com/p/DgtB_yGGtod/"
+  },
+  {
+   "destino": "story",
+   "link": "https://www.instagram.com/stories/diegocordeirosoares/4047900507197038223"
+  },
+  {
+   "destino": "story",
+   "link": "https://www.instagram.com/stories/diegocordeirosoares/4047900676001024124"
+  },
+  {
+   "destino": "story",
+   "link": "https://www.instagram.com/stories/diegocordeirosoares/4047900765633288505"
+  },
+  {
+   "destino": "story",
+   "link": "https://www.instagram.com/stories/diegocordeirosoares/4047900842540022760"
+  },
+  {
+   "destino": "story",
+   "link": "https://www.instagram.com/stories/diegocordeirosoares/4047901001638361943"
+  },
+  {
+   "destino": "story",
+   "link": "https://www.instagram.com/stories/diegocordeirosoares/4047901090607959874"
+  }
+ ],
+ "erro": ""
 }
