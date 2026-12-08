@@ -22,7 +22,17 @@
       "criadoEm": "2026-12-08T06:30:39-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-08T06:30:39-03:00"
+    },
+    {
+      "id": "20261208-063041-agenda-4e7a",
+      "tipo": "agenda",
+      "titulo": "Agenda do câmbio · 08/12",
+      "texto": "*AGENDA DO CÂMBIO DA TERÇA-FEIRA - 08/12*\n\n• *08:00* - IPC-S (FGV)\n• *09:00* - Vendas no varejo de outubro (IBGE)\n• *10:30* - Leilão de linha do Banco Central (até US$ 2 bilhões)\n• *10:30* - Balança comercial dos EUA de outubro\n• *22:30* - Inflação da China de novembro\n\n*Hoje* começam as reuniões do Fed e do Copom.\n*Amanhã (09/12):* decisão de juros nos EUA (16h) e no Brasil (18h30)",
+      "resumo": "9h vendas no varejo; 10h30 leilão de linha do BC e balança comercial dos EUA",
+      "criadoEm": "2026-12-08T06:30:41-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-08T06:30:41-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-08T06:30:39-03:00"
+  "atualizadoEm": "2026-12-08T06:30:41-03:00"
 }
