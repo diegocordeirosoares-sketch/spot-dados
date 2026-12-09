@@ -143,7 +143,12 @@
       "tipo": "copom",
       "titulo": "Decisão de juros no Brasil (Copom)",
       "descricao": "O mercado espera Selic mantida em 13,75%. A decisão sai com o mercado fechado e pode mexer na abertura de amanhã.",
-      "fonte": "Banco Central"
+      "fonte": "Banco Central",
+      "resultado": {
+        "frase": "Selic mantida em 13,75%, por unanimidade, sem sinal de corte.",
+        "em": "2026-12-09T19:00:00-03:00",
+        "fonte": "Banco Central"
+      }
     },
     {
       "id": "a4",
@@ -303,5 +308,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-09T17:50:55-03:00"
+  "atualizadoEm": "2026-12-09T19:02:58-03:00"
 }
