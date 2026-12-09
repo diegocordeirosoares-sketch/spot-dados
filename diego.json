@@ -59,7 +59,17 @@
       "criadoEm": "2026-12-09T11:50:57-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-09T11:50:57-03:00"
+    },
+    {
+      "id": "20261209-155031-expectativa-dado-4893",
+      "tipo": "expectativa-dado",
+      "titulo": "Expectativa - Juros nos EUA (16h)",
+      "texto": "*EXPECTATIVA - Juros nos EUA (16h) - 09/12*\n\n*Esperado:* alta de 0,25 ponto, para 4,00% a 4,25%.\n\n• *Tom duro, mais altas à frente* → dólar tende a subir ▲\n• *Sinal de pausa* → dólar tende a cair ▼\n\n*Dólar agora:* -0,6% no dia ▼\n*16h30:* entrevista do presidente do Fed.",
+      "resumo": null,
+      "criadoEm": "2026-12-09T15:50:31-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-09T15:50:31-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-09T11:50:57-03:00"
+  "atualizadoEm": "2026-12-09T15:50:31-03:00"
 }
