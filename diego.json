@@ -79,7 +79,17 @@
       "criadoEm": "2026-12-09T16:07:05-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-09T16:07:05-03:00"
+    },
+    {
+      "id": "20261209-170045-dado-7d9b",
+      "tipo": "dado",
+      "titulo": "Entrevista do presidente do Fed",
+      "texto": "*17h · Entrevista do presidente do Fed*\n\n• *Tom:* firme contra a inflação, mas sem sinal de aceleração das altas.\n• *Frase:* \"A inflação está alta demais\", mas \"o Fed não está atrás da curva\".\n\n*Dólar:* devolveu a reação à decisão e voltou a cair, de -0,4% para -0,7% no dia ▼",
+      "resumo": null,
+      "criadoEm": "2026-12-09T17:00:45-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-09T17:00:45-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-09T16:07:05-03:00"
+  "atualizadoEm": "2026-12-09T17:00:45-03:00"
 }
