@@ -28,6 +28,7 @@
 
   /* O post em foco: o rascunho deste aparelho ou um post da semana (contexto = id do post).
      Mudanças num post da semana ficam guardadas neste aparelho até ele ser publicado. */
+  var original = null;
   var contexto = null; // { id, base } quando é post da semana
   var post = carregar(CHAVE) || clonar(EXEMPLO_A);
   var atual = 0;
@@ -115,6 +116,8 @@
     $('#f-rotulos').value = s.rotulos || '';
     $('#f-credito').value = s.credito || '';
     document.body.classList.toggle('lay-res', M.layout(post, atual) === 'resultado');
+    var o = original && original.slides[atual];
+    $('#bt-foto-original').style.display = (o && o.imagem && o.imagem !== post.slides[atual].imagem) ? '' : 'none';
     ['rotulo', 'numeroRotulo', 'numero', 'antes'].forEach(function (k) { $('#f-' + k).value = s[k] || ''; });
     $('#f-foco').value = Math.round((s.foco == null ? 0.5 : s.foco) * 100);
     $('#f-zoom').value = Math.round((s.zoom || 1) * 100);
@@ -232,6 +235,7 @@
         c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
         var sl = post.slides[atual];
         sl.imagem = c.toDataURL('image/jpeg', 0.86); sl.credito = ''; sl.foco = 0.5; sl.focoX = 0.5; sl.zoom = 1;
+        if (window.__guardarFoto) window.__guardarFoto(sl.imagem, arq.name); // fica em Suas fotos para usar de novo
         if (M.layout(post, atual) === 'texto') sl.layout = 'foto';
         mudou(true);
       };
@@ -246,6 +250,13 @@
     if (M.layout(post, atual) === 'texto') sl.layout = 'foto';
     mudou(true);
   };
+  $('#bt-foto-original').addEventListener('click', function () {
+    var o = original && original.slides[atual]; if (!o) return;
+    var sl = post.slides[atual];
+    ['imagem', 'credito', 'foco', 'focoX', 'zoom', 'layout'].forEach(function (k) { if (o[k] == null) delete sl[k]; else sl[k] = o[k]; });
+    aviso('Imagem original de volta');
+    mudou(true);
+  });
   $('#bt-sem-foto').addEventListener('click', function () {
     var sl = post.slides[atual]; sl.imagem = ''; sl.credito = '';
     if (M.layout(post, atual) === 'foto' || M.layout(post, atual) === 'caixa') sl.layout = 'texto';
@@ -331,6 +342,7 @@
   // p = post; ctx = { id, base } para posts da semana, null para o rascunho
   window.__abrirPost = function (p, ctx) {
     contexto = ctx || null;
+    original = ctx ? clonar(p) : null; // versão que veio do sistema, para "Voltar à imagem original"
     var guardado = contexto ? carregar(chaveAtual()) : null;
     if (guardado && guardado.base === contexto.base && guardado.post) post = guardado.post; // mudanças feitas neste aparelho
     else { post = clonar(p); if (contexto) try { localStorage.removeItem(chaveAtual()); } catch (e) {} }
