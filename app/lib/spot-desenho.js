@@ -233,7 +233,10 @@
     else if (estilo === 'verde') { fundo = '#1E9E55'; borda = '#7ED29C'; bOp = '1'; }
     if (estilo === 'semfundo' || estilo === 'vidro') cor = sentido === 'up' ? '#F0484F' : sentido === 'dn' ? '#22B06A' : 'var(--placa-tx,#E8FFF6)';
     if (estilo === 'verde') cor = '#FFFFFF';
-    g.appendChild(el('rect', { x: x, y: 2, width: w, height: 54, rx: 27, fill: fundo, stroke: borda, 'stroke-opacity': bOp, 'stroke-width': 3 }));
+    if (estilo === 'semfundo' && /var\(/.test(cor)) borda = cor; // 09/12: em fundo claro (áudio, menu) a borda acompanha o número escuro
+    var rr = el('rect', { x: x, y: 2, width: w, height: 54, rx: 27, fill: fundo, stroke: /var\(/.test(borda) ? '#E8FFF6' : borda, 'stroke-opacity': bOp, 'stroke-width': 3 });
+    if (/var\(/.test(borda)) rr.setAttribute('style', 'stroke:' + borda);
+    g.appendChild(rr);
     var t = el('text', { x: 172, y: 43, 'text-anchor': 'middle', fill: cor, 'font-size': 44, 'font-weight': 700,
       'font-family': 'SpotInter,Inter,system-ui,-apple-system,Segoe UI,sans-serif', 'letter-spacing': '-1' });
     if (/var\(/.test(cor)) { t.removeAttribute('fill'); t.setAttribute('style', 'fill:' + cor); }

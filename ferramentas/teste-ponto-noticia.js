@@ -17,9 +17,9 @@ const SERIE = process.env.SERIE_DIR || '/tmp/pv/tmp-serie-copia';
   await p.goto(process.env.APP || 'http://localhost:8765/app/'); await p.waitForTimeout(5500);
   const texto = () => p.evaluate(() => (document.querySelector('#conversa') || {}).textContent.replace(/\s+/g, ' '));
   const arrastar = async () => {
-    const r = await p.evaluate(() => { const f = document.querySelector('#fig').getBoundingClientRect(); return { x: f.left, y: f.top + f.height * 0.6, w: f.width }; });
+    const r = await p.evaluate(() => { const f = document.querySelector('#fig').getBoundingClientRect(); return { x: f.left, y: f.top + f.height * 0.45, w: f.width }; });
     await p.mouse.move(r.x + 40, r.y); await p.mouse.down(); const vistos = new Set();
-    for (let x = r.x + 40; x < r.x + r.w - 10; x += 4) { await p.mouse.move(x, r.y); const t = await texto(); const m = /(?:às \d+h\d*|\w{3}, \d+h\d*)\s*(.{0,60})/i.exec(t); if (m && /às \d|, \d+h/.test(t)) vistos.add(t.slice(0, 120)); }
+    for (let x = r.x + 40; x < r.x + r.w - 10; x += 4) { await p.mouse.move(x, r.y); const t = await texto(); if (/(Seg|Ter|Qua|Qui|Sex) \d{2}, \d+h|às \d+h\d+/.test(t)) vistos.add(t.slice(-120)); }
     await p.mouse.up(); return [...vistos];
   };
   // Semana
