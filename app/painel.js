@@ -716,7 +716,18 @@
     var h = Math.round(Math.max(innerHeight < 720 || document.querySelector('#p-agora .ct-topo') ? 150 : 170, Math.min(320, fig.offsetHeight + sobra)));
     if (Math.abs(h - fig.offsetHeight) > 2) fig.style.height = h + 'px';
   }
+  // 09/12 (Diego): parado no app, o alto do gráfico mostra sempre a taxa mais recente (hora, valor, % sobre ontem),
+  // no mesmo formato de quando passa o dedo; a notícia só aparece ao tocar ou passar o dedo no ponto dela
+  function taxaDeAgora(fig, d, c, s) {
+    var gf = fig.closest('.fita-graf'), leg = gf && gf.querySelector('.fita-leg'); if (!leg) return;
+    var inf = leg.querySelector('.agora-info'), u = s[s.length - 1], v = c.valor != null ? c.valor : u.valor, em = c.valor != null ? c.observadoEm : u.em;
+    if (!inf) { leg.insertAdjacentHTML('afterbegin', '<span class="agora-info"></span>'); inf = leg.querySelector('.agora-info'); }
+    var ref = c.fechamentoAnterior, pct = ref ? (v / ref - 1) * 100 : null, sg = sinal(pct);
+    inf.innerHTML = '<b>' + horaDe(em) + '</b><strong>' + F.num(v, 3) + '</strong>' + (pct == null ? '' : '<em class="c-' + sg + '">' + (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + F.pct(Math.abs(pct)) + '</em><small>' + esc(refDia(d).sobre) + '</small>');
+    gf.classList.add('com-agora');
+  }
   function desenharGrafico() {
+    var gf0 = document.querySelector('.fita-graf.com-agora'); if (gf0 && estado.fita !== 'dia') { gf0.classList.remove('com-agora'); var ai = gf0.querySelector('.agora-info'); if (ai) ai.remove(); }
     ARRASTE = null;
     var d = estado.dados, fig = $('#fig');
     if (!fig) return;
@@ -724,7 +735,7 @@
     if (EM_WEB && estado.fita !== 'dia') return desenharPeriodo();
     var svg = fig.querySelector('svg'), s = d.serie || [], c = d.cotacao;
     var W = fig.clientWidth || 360, H = fig.clientHeight || 170;
-    var pl = 36, pr = 14, pt = EM_WEB ? (midiaDoDia(hojeData(d)).length ? FAIXA_MIDIA.topo + FAIXA_MIDIA.alt + 10 : 30) : 22, pb = 22;
+    var pl = 36, pr = 14, pt = EM_WEB ? (midiaDoDia(hojeData(d)).length ? FAIXA_MIDIA.topo + FAIXA_MIDIA.alt + 10 : 38) : 22, pb = 22;
     if (EM_WEB) { var cm = $('#fita-midia'); if (cm) cm.innerHTML = ''; }
     if (!s.length) {
       // 07/12 (Diego: app sem informação de manhã): sem preço do dia ainda, nada quebra; avisa quando a linha começa
@@ -784,7 +795,7 @@
     g += extremos(pts.map(function (q, i) { return [q[0], q[1], s[i].valor]; }), pl, W - pr, H - pb, 3, evitarDia);
     g += lav.tags;
     // ponto de agora, no fim da linha
-    g += '<circle class="agora-pt" cx="' + xu.toFixed(1) + '" cy="' + yu.toFixed(1) + '" r="3.4"/>';
+    g += '<circle class="agora-pt agora-dia" cx="' + xu.toFixed(1) + '" cy="' + yu.toFixed(1) + '" r="5"/>';
     marcas.forEach(function (m, i) {
       var on = fsel && m.f.id === fsel.id, y = Y(m.v);
       var rot = horaDe(m.f.em) + ', ' + m.f.titulo + (m.f.frase ? ': ' + m.f.frase : '') + '. Dólar a ' + F.brl(m.v, 3);
@@ -797,6 +808,7 @@
     if (!fsel || !marcas.some(function (m) { return m.f.id === fsel.id; })) g += tag(xu, yu, cv(ult.valor));
     ARRASTE = { pts: pts.map(function (q, i) { return { x: q[0], y: q[1], v: s[i].valor, rot: horaDe(s[i].em) }; }), ref: c.fechamentoAnterior, sobre: refDia(d).sobre, casas: 3, fatos: marcas.map(function (m) { return { x: m.x, f: m.f, data: hojeData(d) }; }) };
     svg.innerHTML = g;
+    if (EM_WEB) taxaDeAgora(fig, d, c, s);
     if (EM_WEB) pendurarMidia(midiaDoDia(hojeData(d)).map(function (m) { var depois = F.dataISO(m.em) > hojeData(d), h = depois ? hs[hs.length - 1] : Math.max(hs[0], Math.min(hs[hs.length - 1], horaNum(m.em))); return { m: m, x: X(h), y: Y(valorEm(s, m.em)) }; }), FAIXA_MIDIA);
     if (!$('#cap')) return;
     // linha abaixo do gráfico: o movimento do dólar no horário do fato (ou o último registro)
@@ -1174,7 +1186,7 @@
   // camada dos vídeos e áudios por cima do gráfico: miniatura em pé, presa por uma linha ao ponto
   // 07/12 (Diego): no Dia a capa do vídeo/áudio fica numa faixa no alto do gráfico, abaixo da legenda, e não cobre
   // linha, eixo nem a etiqueta do aviso; um fio fino desce até o ponto da hora certa. Semana/Mês seguem pendurados.
-  var FAIXA_MIDIA = { topo: 24, alt: 40, esq: 36 };
+  var FAIXA_MIDIA = { topo: 34, alt: 40, esq: 36 }; // 09/12: abaixo da linha da taxa de agora
   function pendurarMidia(itens, faixa) {
     var cam = $('#fita-midia'); if (!cam) return;
     var lw = cam.clientWidth || 390, fios = '';
