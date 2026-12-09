@@ -228,7 +228,7 @@
       ['Chave do gerencial no GitHub', 'Vence em 04/03/2027. Renovar antes.', ['', '04/03/2027']],
       ['Relógio do Instagram (Cloudflare)', 'Publica os agendados na hora. A chave vence em 08/12/2027.', ['', '08/12/2027']],
       ['Avisos do $pot no celular', 'A chave dos avisos vence em 05/03/2027.', ['', '05/03/2027']],
-      ['Mais ajustes do $pot', 'Publicar direto, áudio e caixa de entrada.', null, '<a class="mini-bt" href="../#ajustes">Abrir</a>']
+      ['Mais ajustes do $pot', 'Publicar direto, áudio e caixa de entrada.', null, '<a class="mini-bt" href="../?spot#ajustes">Abrir</a>']
     ];
     $('#aj-cartoes').innerHTML = '<div class="cartao" style="max-width:760px">' + linhas.map(function (l) {
       return '<div class="aj-linha"><div><b>' + esc(l[0]) + '</b><small>' + esc(l[1]) + '</small></div>' + (l[2] ? '<span class="chip ' + l[2][0] + '">' + esc(l[2][1]) + '</span>' : '') + (l[3] || '') + '</div>';
