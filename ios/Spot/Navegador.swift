@@ -54,6 +54,17 @@ final class Navegador: NSObject, ObservableObject {
         guard !iniciou else { return }
         iniciou = true
         if UserDefaults.standard.bool(forKey: "forcarOffline") { semInternet = true; return }
+        if UserDefaults.standard.bool(forKey: "preparar") {
+            // fotos da loja com um dia já fechado: sem a cotação ao vivo misturando o dia de hoje
+            let regra = #"[{"trigger":{"url-filter":"economia\\.awesomeapi\\.com\\.br"},"action":{"type":"block"}},{"trigger":{"url-filter":"goatcounter"},"action":{"type":"block"}}]"#
+            WKContentRuleListStore.default().compileContentRuleList(forIdentifier: "ensaio", encodedContentRuleList: regra) { lista, _ in
+                DispatchQueue.main.async {
+                    if let lista { self.web.configuration.userContentController.add(lista) }
+                    self.web.load(URLRequest(url: Navegador.inicio))
+                }
+            }
+            return
+        }
         web.load(URLRequest(url: Navegador.inicio))
     }
 
