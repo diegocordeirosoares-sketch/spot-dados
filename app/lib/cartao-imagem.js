@@ -405,7 +405,7 @@
     });
   }
   function grafico(info) {
-    var M = 'Manrope, system-ui, sans-serif', H = 1350, sem = info.periodo === 'semana';
+    var M = 'Manrope, system-ui, sans-serif', H = 1350, sem = info.periodo === 'semana' || info.periodo === 'mes'; // Mês segue o desenho escuro da Semana
     var C = sem ? { fundo: '#121416', tx: '#F2F3F5', suave: '#C9CCD0', cinza: '#8E9297', fio: '#3A3F45', linha: '#6FA3E8', area: '111,163,232', up: '#FF7A7A', dn: '#5EE0A0', ponto: '#121416' }
       : { fundo: '#FFFFFF', tx: '#141414', suave: '#3A3833', cinza: '#77736B', fio: '#E4E1DA', linha: '#2F6FBF', area: '47,111,191', up: '#D9363E', dn: '#1E9E55', ponto: '#FFFFFF' };
     var fontes = document.fonts && document.fonts.load ? Promise.all(['400 30px ' + M, '500 44px ' + M, '600 30px ' + M, '700 64px ' + M].map(function (f) { return document.fonts.load(f).catch(function () {}); })) : Promise.resolve();
@@ -429,7 +429,9 @@
       // gráfico
       var GX = X0, GW = IW, GY = y + 46, GB = H - (info.lei ? 300 : 230), pts = info.pontos || [];
       // 09/12 (Diego): a capa do áudio cobria o "máx"; a linha começa abaixo da capa, então rótulo e capa nunca se cruzam
-      var topoLinha = GY + (sem ? 112 : (info.midias && info.midias.length ? 172 : 40)), baseLinha = GB - 70;
+      // Semana com áudio: capas menores numa faixa logo abaixo dos dias, e a linha começa abaixo delas
+      var temMd = info.midias && info.midias.length, mdY = sem ? GY + 102 : GY + 4, mdW = sem ? 62 : 84, mdH = sem ? 82 : 112;
+      var topoLinha = sem ? (temMd ? mdY + mdH + 50 : GY + 150) : (temMd ? 172 + GY : GY + 40), baseLinha = GB - (sem ? 48 : 70);
       if (pts.length > 1) {
         var vs = pts.map(function (q) { return q.v; }); (info.avisos || []).forEach(function (a) { vs.push(a); });
         var lo = Math.min.apply(null, vs), hi = Math.max.apply(null, vs), rg = Math.max(hi - lo, 0.01); lo -= rg * .06; hi += rg * .06;
@@ -460,14 +462,14 @@
         var u = pts[pts.length - 1]; ctx.fillStyle = C.linha; ctx.beginPath(); ctx.arc(Xf(u.f), Yv(u.v), 10, 0, Math.PI * 2); ctx.fill();
         // Dia: o áudio pendurado na hora em que foi gravado (gera curiosidade)
         (info.midias || []).forEach(function (md) {
-          var px = Math.max(GX + 50, Math.min(GX + GW - 50, Xf(md.f))), py = Yv(md.v), tw2 = 84, th = 112, tx = px - tw2 / 2, ty = GY + 4;
-          ctx.save(); ctx.strokeStyle = '#141414'; ctx.globalAlpha = .55; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(Xf(md.f), ty + th); ctx.lineTo(Xf(md.f), py); ctx.stroke(); ctx.restore();
+          var tw2 = mdW, th = mdH, px = Math.max(GX + tw2 / 2 + 4, Math.min(GX + GW - tw2 / 2 - 4, Xf(md.f))), py = Yv(md.v), tx = px - tw2 / 2, ty = mdY, kk = tw2 / 84;
+          ctx.save(); ctx.strokeStyle = sem ? '#C9CCD0' : '#141414'; ctx.globalAlpha = .55; ctx.lineWidth = 2; if (sem) ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.moveTo(Xf(md.f), ty + th); ctx.lineTo(Xf(md.f), py); ctx.stroke(); ctx.restore();
           ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 6; ctx.fillStyle = '#1c2024'; redondo(ctx, tx, ty, tw2, th, 14); ctx.fill(); ctx.restore();
           ctx.save(); redondo(ctx, tx, ty, tw2, th, 14); ctx.clip(); if (mic) { var e3 = Math.max(tw2 / mic.naturalWidth, th / mic.naturalHeight); ctx.drawImage(mic, tx + tw2 / 2 - mic.naturalWidth * e3 / 2, ty + th / 2 - mic.naturalHeight * e3 / 2, mic.naturalWidth * e3, mic.naturalHeight * e3); }
-          ctx.fillStyle = '#4F86C6'; ctx.fillRect(tx, ty, tw2, 28); ctx.restore();
-          ctx.fillStyle = '#fff'; ctx.font = '700 17px ' + M; ctx.textAlign = 'center'; ctx.fillText('Áudio', px, ty + 20); ctx.textAlign = 'left';
-          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(px - 12, ty + 52); ctx.lineTo(px + 18, ty + 70); ctx.lineTo(px - 12, ty + 88); ctx.closePath(); ctx.fill();
-          ctx.strokeStyle = '#141414'; ctx.lineWidth = 2.5; redondo(ctx, tx, ty, tw2, th, 14); ctx.stroke();
+          ctx.fillStyle = '#4F86C6'; ctx.fillRect(tx, ty, tw2, 28 * kk); ctx.restore();
+          ctx.fillStyle = '#fff'; ctx.font = '700 ' + Math.round(17 * kk) + 'px ' + M; ctx.textAlign = 'center'; ctx.fillText('Áudio', px, ty + 20 * kk); ctx.textAlign = 'left';
+          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(px - 12 * kk, ty + 52 * kk); ctx.lineTo(px + 18 * kk, ty + 70 * kk); ctx.lineTo(px - 12 * kk, ty + 88 * kk); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = sem ? '#3A3F45' : '#141414'; ctx.lineWidth = 2.5; redondo(ctx, tx, ty, tw2, th, 14); ctx.stroke();
         });
       }
       if (info.lei) { ctx.fillStyle = C.fio; ctx.fillRect(X0, GB + 34, IW, 2); ctx.fillStyle = C.cinza; ctx.font = '500 29px ' + M; quebrar(ctx, info.lei, IW).slice(0, 2).forEach(function (l, k) { ctx.fillText(l, X0, GB + 84 + k * 38); }); }

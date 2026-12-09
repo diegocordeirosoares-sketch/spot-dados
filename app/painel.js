@@ -1296,6 +1296,11 @@
     return p.filter(function (x) { return x.d > ini && x.v > 1; });
   }
   // 07/12 (Diego gostou do Ano): o Mês usa a mesma PTAX diária, os últimos 22 pregões, no mesmo desenho
+  function faixaDoPeriodo(m) {
+    var fs = $('.fita-semana'); if (!fs) return;
+    fs.querySelector('span').textContent = m === 'mes' ? 'Faixa do mês' : 'Faixa da semana';
+    var bt = fs.querySelector('[data-graf-env]'); if (bt) bt.setAttribute('aria-label', m === 'mes' ? 'Enviar o gráfico do mês' : 'Enviar o gráfico da semana');
+  }
   function desenharAno(mes) {
     var fig = $('#fig'), svg = fig.querySelector('svg'), W = fig.clientWidth || 360, H = fig.clientHeight || 230;
     var cam = $('#fita-midia'); if (cam) cam.innerHTML = '';
@@ -1337,6 +1342,7 @@
     g += lav.tags;
     g += '<circle class="agora-pt" cx="' + X(k - 1).toFixed(1) + '" cy="' + Y(p[k - 1].v).toFixed(1) + '" r="3.6"/>';
     svg.innerHTML = g;
+    if (mes) { faixaDoPeriodo('mes'); var fsm = $('.fita-semana b'); if (fsm) fsm.textContent = 'R$ ' + F.num(Math.min.apply(null, p.map(function (x) { return x.v; })), 3) + ' a ' + F.num(Math.max.apply(null, p.map(function (x) { return x.v; })), 3); }
     ARRASTE = { pts: p.map(function (x, i) { return { x: X(i), y: Y(x.v), v: x.v, rot: x.d.slice(8, 10) + '/' + x.d.slice(5, 7) + '/' + x.d.slice(2, 4) + ' PTAX' }; }), ref: p[0].v, sobre: mes ? 'no mês' : 'em 12 meses', casas: 4 };
     // no alto: a PTAX mais recente e quanto andou em 12 meses
     var pct = (p[k - 1].v / p[0].v - 1) * 100, sg = sinal(pct);
@@ -1393,6 +1399,7 @@
     var cam = $('#fita-midia'); if (cam) cam.innerHTML = '';
     pendurarMidia(estado.fita === 'semana' ? pend : []); // 09/12 (Diego): no Mês não aparece o áudio
     if (cam) { cam.insertAdjacentHTML('afterbegin', rot); desviarPend(cam); }
+    faixaDoPeriodo('semana');
     var fs0 = $('.fita-semana b'), vv = pts.map(function (q) { return q[2]; });
     if (fs0 && vv.length) fs0.textContent = 'R$ ' + F.num(Math.min.apply(null, vv), 3) + ' a ' + F.num(Math.max.apply(null, vv), 3);
   }
@@ -1602,8 +1609,34 @@
     return (dec && fs.filter(function (f) { return f.id === dec.id; })[0]) || fs.filter(function (f) { return !f.agenda && !f.textoId; }).pop() || null;
   }
   function semPonto(t) { return String(t || '').replace(/\s+/g, ' ').trim().replace(/[.!]+$/, ''); }
+  function svgDoSpotDaImagem() {
+    if (localStorage.getItem('spot-graf-spot') === '0' || !window.SpotDesenho) return null;
+    try { var sv = new DOMParser().parseFromString(SpotDesenho.svg('gs-'), 'image/svg+xml').documentElement, d1 = spot && spot.decisao && spot.decisao(); SpotDesenho.aplicar(sv, 'gs-', { olhos: (d1 && d1.olhos) || 'neutral', etiqueta: null, legenda: '' }); return sv; } catch (e) { return null; }
+  }
+  // 09/12 (Diego): compartilhar o Mês no mesmo formato da Semana, sem as capas do áudio (seriam muitas)
+  function infoDoMes(tema) {
+    var p = pontosDoAno().slice(-22), k = p.length; if (k < 8) return null;
+    var pontos = p.map(function (x, i) { return { f: i / (k - 1), v: x.v }; }), seps = [], ini = p[0], fim = p[k - 1];
+    var dm = function (iso) { return iso.slice(8, 10) + '/' + iso.slice(5, 7); };
+    var semanas = []; p.forEach(function (x, i) { var w = new Date(x.d + 'T12:00:00-03:00').getUTCDay(); if (!i || w < new Date(p[i - 1].d + 'T12:00:00-03:00').getUTCDay()) semanas.push(i); });
+    semanas.forEach(function (i0, n) {
+      if (n + 1 < semanas.length && (semanas[n + 1] - i0) / (k - 1) < 0.14) return; // semana cortada na ponta: não cabe a coluna
+      var i1 = n + 1 < semanas.length ? semanas[n + 1] - 1 : k - 1, ant = i0 ? p[i0 - 1].v : null, pc = ant ? (p[i1].v / ant - 1) * 100 : null;
+      // semana com poucos pregões na ponta fica só com a data (não cabe valor)
+      seps.push({ f: i0 / (k - 1), rot: dm(p[i0].d), valor: i1 - i0 >= 2 ? F.num(p[i1].v, 3) : '', pct: i1 - i0 >= 2 && pc != null ? F.pct(Math.abs(pc)) : '', s: sinal(pc) });
+    });
+    var pct = (fim.v / ini.v - 1) * 100, mov = pct > 0.0049 ? 'em alta de ' + F.pct(pct) : pct < -0.0049 ? 'em queda de ' + F.pct(-pct) : 'praticamente estável';
+    var vs = p.map(function (x) { return x.v; }), mx = p[vs.indexOf(Math.max.apply(null, vs))], mn = p[vs.indexOf(Math.min.apply(null, vs))];
+    var frase = 'Em um mês, o dólar está ' + mov + ', de R$ ' + F.num(ini.v, 3) + ' para R$ ' + F.num(fim.v, 3) + '. A máxima foi R$ ' + F.num(mx.v, 3) + ' em ' + dm(mx.d) + ' e a mínima, R$ ' + F.num(mn.v, 3) + ' em ' + dm(mn.d) + '.';
+    var avisos = alertas().map(function (a) { return +a.valor; }).filter(function (a) { return Math.abs(a / fim.v - 1) <= 0.06; });
+    return { tema: tema || 'claro', frase: frase, lei: LEIS[+fim.d.slice(8, 10) % LEIS.length], rotulo: 'PTAX do Banco Central · ' + dm(ini.d) + ' a ' + dm(fim.d),
+      valorTxt: F.num(fim.v, 3), pctTxt: F.pct(Math.abs(pct)), sentido: sinal(pct), sobre: 'no mês', periodo: 'mes', midias: [], avisos: avisos,
+      spot: svgDoSpotDaImagem(), temSpot: true, pontos: pontos, seps: seps, eixo: [], dataTxt: 'Mês', data: fim.d + '-mes',
+      texto: frase + '\n\nAcompanhe o dólar no app do $pot: https://app.mesadecambio.com.br/' };
+  }
   function infoDoGrafico(tema) {
     var d = estado.dados; if (!d) return null;
+    if (estado.fita === 'mes') return infoDoMes(tema);
     var hoje = hojeData(d), semana = estado.fita === 'semana', dias = semana ? diasDaSemana(d) : [{ data: hoje, d: d }];
     if (!dias.length || !(dias[dias.length - 1].d.serie || []).length) return null;
     var k = dias.length, pontos = [], seps = [], eixo = [];
@@ -1614,12 +1647,17 @@
       (x.d.serie || []).forEach(function (p) { pontos.push({ f: semana ? (i + f9(p.em)) / k : f9(p.em), v: p.valor }); });
       if (semana) { var fc0 = fechamentoDia(x), sg0 = sinal(fc0.pct); seps.push({ f: i / k, rot: diaCurto(x.data).charAt(0) + diaCurto(x.data).slice(1).toLowerCase(), valor: fc0.valor != null ? F.num(fc0.valor, 3) : '', pct: fc0.pct != null ? F.pct(Math.abs(fc0.pct)) : '', s: sg0 }); }
     });
-    // Dia: o áudio vai pendurado na linha; Semana não leva áudio (09/12, Diego)
-    var midias = semana ? [] : midiaDoDia(hoje).filter(function (m) { return m.tipo === 'audio'; }).map(function (m) { var s0 = d.serie || []; return { f: f9(m.em), v: valorEm(s0, m.em) }; }).filter(function (m) { return m.v != null; });
+    // 09/12 (Diego): o áudio vai pendurado na linha no Dia e também na Semana (um por dia, no dia em que saiu)
+    var midias = [];
+    dias.forEach(function (x, i) {
+      midiaDoDia(x.data).filter(function (m) { return m.tipo === 'audio' && F.dataISO(m.em) === x.data; }).forEach(function (m) {
+        var v0 = valorEm(x.d.serie || [], m.em); if (v0 != null) midias.push({ f: semana ? (i + f9(m.em)) / k : f9(m.em), v: v0 });
+      });
+    });
     var vAll = pontos.map(function (q) { return q.v; }), lo0 = Math.min.apply(null, vAll), hi0 = Math.max.apply(null, vAll);
     var avisos = alertas().map(function (a) { return +a.valor; }).filter(function (a) { return a >= lo0 - (hi0 - lo0) * .5 && a <= hi0 + (hi0 - lo0) * .5; });
-    var comSpot = !semana && localStorage.getItem('spot-graf-spot') !== '0', svgSpot = null;
-    if (comSpot && window.SpotDesenho) { try { svgSpot = new DOMParser().parseFromString(SpotDesenho.svg('gs-'), 'image/svg+xml').documentElement; var d1 = spot && spot.decisao && spot.decisao(); SpotDesenho.aplicar(svgSpot, 'gs-', { olhos: (d1 && d1.olhos) || 'neutral', etiqueta: null, legenda: '' }); /* 09/12 (Diego): a taxa já está na imagem; o $pot vai com o cifrão na antena */ } catch (e) { svgSpot = null; } }
+    var comSpot = localStorage.getItem('spot-graf-spot') !== '0', svgSpot = null;
+    if (comSpot) svgSpot = svgDoSpotDaImagem();
     if (!semana) [9, 12, 15, 18].forEach(function (h) { eixo.push({ f: (h - 9) / 9, rot: h + 'h' }); });
     var u = fechamentoDia(dias[k - 1]), v = u.valor, pct, frase, fz = fatoForte(dias[k - 1]);
     var mov = function (p) { return p > 0.0049 ? 'em alta de ' + F.pct(p) : p < -0.0049 ? 'em queda de ' + F.pct(-p) : 'praticamente estável'; };
@@ -1635,7 +1673,7 @@
     var nDia = +hoje.slice(8, 10);
     return { tema: tema || 'claro', frase: frase, lei: LEIS[nDia % LEIS.length], rotulo: semana ? 'Dólar à vista · semana de ' + diaLongo(dias[0].data).toLowerCase() + ' a ' + diaLongo(hoje).toLowerCase() : 'Dólar à vista · ' + diaLongo(hoje).toLowerCase(),
       valorTxt: F.num(v, 3), pctTxt: pct != null ? F.pct(Math.abs(pct)) : '', sentido: sinal(pct), sobre: semana ? 'na semana' : 'no dia',
-      periodo: semana ? 'semana' : 'dia', midias: midias, avisos: avisos, spot: svgSpot, temSpot: !semana,
+      periodo: semana ? 'semana' : 'dia', midias: midias, avisos: avisos, spot: svgSpot, temSpot: true,
       pontos: pontos, seps: seps, eixo: eixo, dataTxt: semana ? 'Semana' : diaLongo(hoje), data: hoje + (semana ? '-semana' : '-dia'),
       texto: frase + '\n\nAcompanhe o dólar no app do $pot: https://app.mesadecambio.com.br/' };
   }
