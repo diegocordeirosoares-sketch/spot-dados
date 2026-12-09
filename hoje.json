@@ -88,7 +88,12 @@
       "tipo": "dados-br",
       "titulo": "Fluxo cambial semanal",
       "descricao": "Mostra quanto dólar entrou e saiu do país na semana. Em dezembro costuma haver saída, com remessas de empresas ao exterior.",
-      "fonte": "Banco Central"
+      "fonte": "Banco Central",
+      "resultado": {
+        "frase": "Entrada líquida de US$ 1,8 bilhão na semana de 30/11 a 04/12. Novembro fechou com saída de US$ 3,7 bilhões.",
+        "em": "2026-12-09T15:10:00-03:00",
+        "fonte": "Banco Central, via Reuters/InfoMoney"
+      }
     },
     {
       "id": "a2",
@@ -266,5 +271,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-09T11:50:41-03:00"
+  "atualizadoEm": "2026-12-09T15:06:49-03:00"
 }
