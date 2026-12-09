@@ -2087,3 +2087,17 @@ body.em-web .mc-novo p.mc-frase{-webkit-line-clamp:5;font-size:16px;line-height:
 .folha-item .rico-claro .r-cambio{background:#E3E6EA}
 .folha-item .rico-claro .r-cambio p,.folha-item .rico-claro .r-cambio p *{color:#17191B}
 .folha-item .rico-claro .r-cambio .r-k{color:#2F6FBF}
+/* 09/12 (Diego, referência de post do Fed): número decisivo grande, uma linha de apoio, a fonte; sem caixa alta */
+body.em-web .mc-novo .mc-num{display:block;margin-top:14px;padding-top:12px;border-top:1px solid #34383d}
+body.em-web .mc-novo .mc-num small{display:block;font-size:13px;color:#b9bdc2}
+body.em-web .mc-novo .mc-num strong{display:block;margin-top:2px;font:500 36px/1.1 Manrope,system-ui,sans-serif;color:#fff;letter-spacing:-.01em;white-space:nowrap}
+body.em-web .mc-novo .mc-num em{display:block;margin-top:6px;font-style:normal;font-size:15px;font-weight:600;color:#8FB0FF}
+body.em-web .mc-novo p.mc-resto{margin:8px 0 0;font-size:14px;line-height:1.4;color:#c9ccd0;-webkit-line-clamp:3}
+body.em-web .mc-novo .mc-fonte{display:block;margin-top:8px;font-size:12px;color:#8a9098}
+.folha-item .fi-num{display:block;margin:12px 0 4px}
+.folha-item .fi-num small{display:block;font-size:13px;color:#5B5F66}
+.folha-item .fi-num strong{display:block;font:500 38px/1.1 Manrope,system-ui,sans-serif;color:#17191B;letter-spacing:-.01em}
+.folha-item .fi-num em{display:block;margin-top:6px;font-style:normal;font-size:15px;font-weight:600;color:#2F6FBF}
+.folha-item .fi-num + .fi-noticia{font-size:15px;color:#3A3E44}
+body.em-web .mc-novo .mc-num small,body.em-web .mc-novo .mc-num em,body.em-web .mc-novo .mc-num strong{font-family:Manrope,system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important}
+@media (max-width:380px){body.em-web .mc-novo .mc-num strong{font-size:32px}.folha-item .fi-num strong{font-size:34px}}
