@@ -13,13 +13,13 @@
     "simbolo": "USD/BRL",
     "nome": "Dólar à vista",
     "tipo": "à vista",
-    "valor": 5.685,
+    "valor": 5.686,
     "casas": 3,
     "fechamentoAnterior": 5.724,
     "variacaoPct": null,
     "observadoEm": "2026-12-09T17:00:00-03:00",
-    "fonte": "Yahoo Finance",
-    "fonteUrl": "https://finance.yahoo.com/quote/BRL=X/"
+    "fonte": "InfoMoney",
+    "fonteUrl": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-09122026/"
   },
   "resumo": "Dia de decisão de juros: EUA às 16h e Copom às 18h30. O mercado espera alta de 0,25 ponto nos EUA e Selic mantida em 13,75%. Ontem o dólar subiu 0,57%, depois de chegar a subir 1,9% com a reação ao pacote fiscal.",
   "serie": [
@@ -53,10 +53,10 @@
     {
       "id": "p1700",
       "em": "2026-12-09T17:00:00-03:00",
-      "valor": 5.685,
+      "valor": 5.686,
       "casas": 3,
-      "fonte": "Yahoo Finance",
-      "url": "https://finance.yahoo.com/quote/BRL=X/",
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-09122026/",
       "evento": null
     }
   ],
@@ -303,5 +303,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-09T17:00:49-03:00"
+  "atualizadoEm": "2026-12-09T17:50:53-03:00"
 }
