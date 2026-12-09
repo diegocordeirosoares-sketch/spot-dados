@@ -139,6 +139,11 @@
   window.addEventListener('popstate', function () { empilhou = false; mostrarSemana(); });
   $('#ab-voltar').addEventListener('click', function () { if (empilhou) history.back(); else mostrarSemana(); });
   window.__mostrarSemana = mostrarSemana;
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || !document.body.classList.contains('v-aberto')) return;
+    if (Array.prototype.some.call(document.querySelectorAll('.dlg'), function (d) { return !d.hidden; })) return;
+    $('#ab-voltar').click();
+  });
 
   /* ---------- foco ---------- */
   function cabecalho(titulo, sub, chip) {
@@ -166,6 +171,13 @@
         cabecalho(x.v.titulo, 'Vai ao ar ' + quando(x.q) + ' no ' + onde(x.v.sugestao.destinos) + '.', ['esp', 'Gravar até ' + quando(x.v.gravarAte)]);
         $('#rt-meta').innerHTML = '<span class="chip">' + E.esc(x.v.tipo || 'Vídeo') + '</span>';
         $('#rt-texto').innerHTML = E.esc(x.v.roteiro).replace(/\*/g, '').replace(/\n/g, '<br>');
+        var falado = /^Fala \(1 min/.test(x.v.roteiro || '');
+        $('#rt-leg').hidden = !x.v.legenda; $('#rt-leg-t').textContent = x.v.legenda || '';
+        $('#rt-como').textContent = falado
+          ? 'Este é falado: grave olhando para a câmera e use "Já gravei" para montar com o texto na tela.'
+          : 'Não precisa gravar só para este vídeo. Suba qualquer gravação sua em Seus vídeos: eu corto os melhores trechos e este vídeo sai montado sozinho, com o texto na tela e a legenda.';
+        $('#rt-acervo').hidden = falado;
+        $('#rt-acervo').onclick = function () { mostrarSemana(); window.__aba('videos'); };
         $('#rt-copiar').onclick = function () { navigator.clipboard.writeText(x.v.roteiro.replace(/\*/g, '')).then(function () { window.__aviso('Roteiro copiado'); }); };
         $('#rt-gravei').onclick = function () {
           document.body.classList.remove('so-roteiro');
@@ -188,7 +200,11 @@
   function mostrarAjuste(it) {
     if (!it.ajuste) return;
     $('#fc-ajuste').hidden = false;
-    $('#fc-ajuste').textContent = it.ajuste.estado === 'feito' ? 'Ajustado: ' + (it.ajuste.resposta || '') : 'Ajuste pedido: "' + it.ajuste.pedido + '". Fica pronto em alguns minutos; toque em Atualizar.';
+    var a = it.ajuste, el = $('#fc-ajuste');
+    el.className = 'nota pr-aj' + (a.estado === 'sem-claude' ? ' alerta' : '');
+    el.textContent = a.estado === 'feito' ? 'Ajustado: ' + (a.resposta || 'pronto.')
+      : a.estado === 'sem-claude' ? 'Seu pedido ("' + a.pedido + '") está guardado, mas o ajuste automático ainda não foi ligado no GitHub. Eu faço por aqui na conversa até ele ser ligado.'
+      : 'Ajuste pedido: "' + a.pedido + '". Fica pronto em alguns minutos; toque em Atualizar.';
   }
   // vídeo já editado (fica no GitHub privado): assistir, ajustar a legenda e publicar ou agendar
   var urlsVideo = {};
@@ -198,6 +214,16 @@
     window.__sugestao = Object.assign({ id: v.id }, v.sugestao);
     cabecalho(v.titulo, 'Sugestão: ' + quando(x.q) + ' no ' + onde(v.sugestao.destinos) + '. ' + (v.porque || ''), estadoDe(v) || ['', 'Pronto para aprovar']);
     $('#fv-legenda').value = v.legenda || '';
+    var tela = v.tela || {}, temAcervo = !!v.trecho;
+    $('#fv-tela').hidden = !temAcervo && !v.tela;
+    $('#fv-topo').value = tela.topo || ''; $('#fv-cta').value = tela.cta || '';
+    $('#fv-trecho').hidden = false;
+    $('#fv-trecho').onclick = function () { window.__trocarTrecho(v); };
+    $('#fv-montar').onclick = function () {
+      var t = $('#fv-topo').value.trim(); if (!t) return window.__aviso('Escreva o texto da tela', true);
+      window.__mudarTela(v, t, $('#fv-cta').value.trim());
+    };
+    $('#fv-montando').hidden = !v.montando;
     $('#bt-ajuste').hidden = false; $('#bt-ajuste').onclick = function () { pedirAjuste(v); }; mostrarAjuste(v);
     var rot = $('#fv-rot'); rot.hidden = !v.roteiro; if (v.roteiro) rot.innerHTML = '<b>O que está no vídeo</b>' + E.esc(v.roteiro).replace(/\*/g, '').replace(/\n/g, '<br>');
     var el = $('#fv-video'), nota = $('#fv-nota');
@@ -223,6 +249,8 @@
     };
     rolarFoco(rolar);
   }
+  window.__dadosSemana = function () { return dados; };
+  window.__mostrarMontando = function (v) { if (selecionado === v.id) $('#fv-montando').hidden = false; };
   function rolarFoco(rolar) { if (rolar !== false) mostrarAberto(); }
 
   $('#nv-post').addEventListener('click', function () {
