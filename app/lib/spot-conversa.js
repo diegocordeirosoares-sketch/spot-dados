@@ -238,6 +238,14 @@
         return novos[novos.length - 1];
       },
       // o leitor tocou num ponto do gráfico: o $pot fala daquele ponto e depois segue
+      // 09/12 (Diego): passando o dedo (ou tocando) num ponto do gráfico, a notícia aparece na hora no texto de cima
+      agora: function (f, rot) {
+        if (!f) return;
+        clearTimeout(timer); timer = null; var c = fila.filter(function (x) { return /^ponto:/.test(x.id); }); fila = fila.filter(function (x) { return c.indexOf(x) < 0; });
+        var fala = { id: 'ponto:' + f.id + ':' + Date.now(), rot: rot || 'às ' + hr(op.F, f.em), html: '<b>' + esc(f.titulo) + '</b>' + (f.frase ? '. ' + esc(frases(f.frase)) : '.') };
+        if (ditas.length && /^ponto:/.test(ditas[ditas.length - 1].id)) ditas[ditas.length - 1] = fala; else ditas.push(fala);
+        pintar(false); if (!pausado && !esperandoVer) timer = setTimeout(proxima, tempoDe(fala) + 4000);
+      },
       sobre: function (f) {
         if (!f) return;
         clearTimeout(timer); timer = null;

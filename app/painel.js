@@ -642,7 +642,7 @@
   // O tique é Web Audio: no iPhone obedece à chave do silencioso; vibração só no Android (o Safari não tem).
   var ARRASTE = null;
   (function () {
-    var ini = null, ativo = false, ult = -1, ac = null, tT = 0, segurar = null, engolirClique = false;
+    var ini = null, ativo = false, ult = -1, ultFato = null, ac = null, tT = 0, segurar = null, engolirClique = false;
     function tique() {
       try {
         var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
@@ -669,9 +669,11 @@
         var pct = A.ref ? (q.v / A.ref - 1) * 100 : null, sg = sinal(pct);
         inf.innerHTML = '<b>' + esc(q.rot || '') + '</b><strong>' + F.num(q.v, A.casas) + '</strong>' + (pct == null ? '' : '<em class="c-' + sg + '">' + (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + F.pct(Math.abs(pct)) + '</em><small>' + esc(A.sobre) + '</small>');
       }
+      var fz = (A.fatos || []).filter(function (m) { return Math.abs(m.x - q.x) <= 9; }).sort(function (a, b) { return Math.abs(a.x - q.x) - Math.abs(b.x - q.x); })[0];
+      if (fz && fz.f.id !== ultFato) { ultFato = fz.f.id; mostrarFato(fz.f, fz.data); }
       tique();
     }
-    function comecar(fig, cx) { ativo = true; ult = -1; engolirClique = true; fig.classList.add('arrastando'); var gf = fig.closest('.fita-graf'); if (gf) gf.classList.add('arrastando'); mostrar(fig, cx); }
+    function comecar(fig, cx) { ativo = true; ult = -1; ultFato = null; engolirClique = true; fig.classList.add('arrastando'); var gf = fig.closest('.fita-graf'); if (gf) gf.classList.add('arrastando'); mostrar(fig, cx); }
     function acabar() {
       clearTimeout(segurar); segurar = null;
       if (ativo) { var fig = $('#fig'); if (fig) { fig.classList.remove('arrastando'); fig.querySelectorAll('.arr-guia,.arr-pt').forEach(function (e) { e.remove(); }); var gf = fig.closest('.fita-graf'); if (gf) { gf.classList.remove('arrastando'); var inf = gf.querySelector('.arr-info'); if (inf) inf.remove(); } } }
@@ -784,7 +786,7 @@
       if (on) g += tag(m.x, y, cv(Math.round(m.v * 1000) / 1000));
     });
     if (!fsel || !marcas.some(function (m) { return m.f.id === fsel.id; })) g += tag(xu, yu, cv(ult.valor));
-    ARRASTE = { pts: pts.map(function (q, i) { return { x: q[0], y: q[1], v: s[i].valor, rot: horaDe(s[i].em) }; }), ref: c.fechamentoAnterior, sobre: refDia(d).sobre, casas: 3 };
+    ARRASTE = { pts: pts.map(function (q, i) { return { x: q[0], y: q[1], v: s[i].valor, rot: horaDe(s[i].em) }; }), ref: c.fechamentoAnterior, sobre: refDia(d).sobre, casas: 3, fatos: marcas.map(function (m) { return { x: m.x, f: m.f, data: hojeData(d) }; }) };
     svg.innerHTML = g;
     if (EM_WEB) pendurarMidia(midiaDoDia(hojeData(d)).map(function (m) { var depois = F.dataISO(m.em) > hojeData(d), h = depois ? hs[hs.length - 1] : Math.max(hs[0], Math.min(hs[hs.length - 1], horaNum(m.em))); return { m: m, x: X(h), y: Y(valorEm(s, m.em)) }; }), FAIXA_MIDIA);
     if (!$('#cap')) return;
@@ -810,13 +812,20 @@
     var k = ks.filter(function (x) { return document.querySelector('#p-mesa [data-mesa-item="' + x + '"]'); })[0];
     if (k) { conta('toque/grafico-abre-aviso'); abrirItemMesa(k); }
   }
+  // 09/12 (Diego): a notícia do ponto aparece no texto de cima do gráfico (Dia e Semana), ao passar o dedo ou tocar
+  function mostrarFato(f, data) {
+    if (!conversa || !f) return;
+    var rot = data && estado.dados && data !== hojeData(estado.dados) ? diaCurto(data).charAt(0) + diaCurto(data).slice(1).toLowerCase() + ', ' + horaDe(f.em) : 'às ' + horaDe(f.em);
+    conversa.agora(f, rot);
+    document.querySelectorAll('#fig .fita-fato-g').forEach(function (g) { g.classList.toggle('sel', g.dataset.id === f.id); });
+  }
   function selecionarPonto(id, foco) {
     estado.selFato = id;
     var f = fatoDe(id);
     if (f) estado.selEvento = f.textoId || f.id;
     desenharGrafico();
     var n = $('#news'); if (n) { var h = newsHTML(estado.dados); n.innerHTML = h; n.hidden = !h; }
-    if (conversa && f) conversa.sobre(f);
+    if (conversa && f) mostrarFato(f);
     if (EM_WEB) renderFitaLista();
     renderMexeu(estado.dados);
     if (foco) { var el = document.querySelector('.market-point[data-id="' + id + '"]'); if (el) el.focus(); }
@@ -1322,7 +1331,7 @@
       s.forEach(function (p) { pts.push([Xd(i, p.em), Y(p.valor), p.valor, diaCurto(x.data) + ', ' + horaDe(p.em)]); });
       var dx = x.d === d ? d : x.d;
       var t0 = s.length ? new Date(s[0].em).getTime() : 0, t1 = s.length ? new Date(s[s.length - 1].em).getTime() : 0;
-      (fatosDoDia(dx) || []).forEach(function (f) { var t = new Date(f.em).getTime(); if (t >= t0 && t <= t1) fatos.push([Xd(i, f.em), Y(valorEm(s, f.em))]); });
+      (fatosDoDia(dx) || []).forEach(function (f) { var t = new Date(f.em).getTime(); if (t >= t0 && t <= t1) fatos.push([Xd(i, f.em), Y(valorEm(s, f.em)), f, x.data]); });
       midiaDoDia(x.data).forEach(function (m) { if (!s.length) return; var t = Math.max(t0, Math.min(t1, new Date(m.em).getTime())), iso = new Date(t).toISOString(); pend.push({ m: m, x: Xd(i, iso), y: Y(valorEm(s, iso)) }); });
     });
     if (!pts.length) { svg.innerHTML = ''; return; }
@@ -1331,10 +1340,10 @@
     g += '<path d="' + linha + ' L' + pts[pts.length - 1][0].toFixed(1) + ' ' + H + ' L' + pts[0][0].toFixed(1) + ' ' + H + 'Z" fill="url(#area-p)"/>';
     g += '<path class="linha" d="' + linha + '"/>';
     var lav = linhasDeAviso(avs, lo, hi, Y, pl, W - pr, pt, H - pb); g += lav.linhas;
-    fatos.forEach(function (p) { g += '<circle class="fita-fato" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.6"/>'; });
+    fatos.forEach(function (p, j) { g += '<g class="fita-fato-g" data-sem-fato="' + j + '" data-id="' + esc(p[2].id) + '" role="button" aria-label="' + esc(horaDe(p[2].em) + ', ' + p[2].titulo) + '"><circle class="hit-zone" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="14"/><circle class="fita-fato" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.6"/></g>'; });
     g += extremos(pts.map(function (q) { return [q[0], q[1], Math.round((hi - (q[1] - pt) / (H - pt - pb) * (hi - lo)) * 1000) / 1000]; }), pl, W - pr, H - pb, 3, lav.caixas);
     g += lav.tags;
-    ARRASTE = { pts: pts.map(function (q) { return { x: q[0], y: q[1], v: q[2], rot: q[3] }; }), ref: pts[0][2], sobre: estado.fita === 'mes' ? 'no mês' : 'na semana', casas: 3 };
+    ARRASTE = { pts: pts.map(function (q) { return { x: q[0], y: q[1], v: q[2], rot: q[3] }; }), ref: pts[0][2], sobre: estado.fita === 'mes' ? 'no mês' : 'na semana', casas: 3, fatos: fatos.map(function (p) { return { x: p[0], f: p[2], data: p[3] }; }) };
     var u = pts[pts.length - 1]; g += '<circle class="agora-pt" cx="' + u[0].toFixed(1) + '" cy="' + u[1].toFixed(1) + '" r="3.6"/>';
     svg.innerHTML = g;
     // rótulo de cada dia (fechamento e variação), por cima do gráfico
@@ -1928,6 +1937,8 @@
       if (go.dataset.selEv) { var alvo = document.querySelector('[data-ev="' + go.dataset.selEv + '"]'); if (alvo) alvo.scrollIntoView({ block: 'start' }); }
       return;
     }
+    var sf = e.target.closest('[data-sem-fato]');
+    if (sf && ARRASTE && ARRASTE.fatos) { var mf = ARRASTE.fatos[+sf.dataset.semFato]; if (mf) { conta('toque/semana-ponto'); mostrarFato(mf.f, mf.data); } return; }
     var pt = e.target.closest('.market-point');
     if (pt) { selecionarPonto(pt.dataset.id); if (EM_WEB) abrirAvisoDoFato(pt.dataset.id); return; }
     var gr = e.target.closest('[data-grafico]');
