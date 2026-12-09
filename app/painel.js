@@ -1532,8 +1532,14 @@
     if (semana && ini) pontos.push({ f: 0, v: ini });
     dias.forEach(function (x, i) {
       (x.d.serie || []).forEach(function (p) { pontos.push({ f: semana ? (i + f9(p.em)) / k : f9(p.em), v: p.valor }); });
-      if (semana) seps.push({ f: i / k, rot: diaCurto(x.data).toLowerCase() });
+      if (semana) { var fc0 = fechamentoDia(x), sg0 = sinal(fc0.pct); seps.push({ f: i / k, rot: diaCurto(x.data).charAt(0) + diaCurto(x.data).slice(1).toLowerCase(), valor: fc0.valor != null ? F.num(fc0.valor, 3) : '', pct: fc0.pct != null ? F.pct(Math.abs(fc0.pct)) : '', s: sg0 }); }
     });
+    // Dia: o áudio vai pendurado na linha; Semana não leva áudio (09/12, Diego)
+    var midias = semana ? [] : midiaDoDia(hoje).filter(function (m) { return m.tipo === 'audio'; }).map(function (m) { var s0 = d.serie || []; return { f: f9(m.em), v: valorEm(s0, m.em) }; }).filter(function (m) { return m.v != null; });
+    var vAll = pontos.map(function (q) { return q.v; }), lo0 = Math.min.apply(null, vAll), hi0 = Math.max.apply(null, vAll);
+    var avisos = alertas().map(function (a) { return +a.valor; }).filter(function (a) { return a >= lo0 - (hi0 - lo0) * .5 && a <= hi0 + (hi0 - lo0) * .5; });
+    var comSpot = !semana && localStorage.getItem('spot-graf-spot') !== '0', svgSpot = null;
+    if (comSpot && window.SpotDesenho) { try { svgSpot = new DOMParser().parseFromString(SpotDesenho.svg('gs-'), 'image/svg+xml').documentElement; var d1 = spot && spot.decisao && spot.decisao(); SpotDesenho.aplicar(svgSpot, 'gs-', { olhos: (d1 && d1.olhos) || 'neutral', etiqueta: null, legenda: '' }); svgSpot = spotComTaxa(svgSpot, 'gs-'); } catch (e) { svgSpot = null; } }
     if (!semana) [9, 12, 15, 18].forEach(function (h) { eixo.push({ f: (h - 9) / 9, rot: h + 'h' }); });
     var u = fechamentoDia(dias[k - 1]), v = u.valor, pct, frase, fz = fatoForte(dias[k - 1]);
     var mov = function (p) { return p > 0.0049 ? 'em alta de ' + F.pct(p) : p < -0.0049 ? 'em queda de ' + F.pct(-p) : 'praticamente estável'; };
@@ -1549,13 +1555,20 @@
     var nDia = +hoje.slice(8, 10);
     return { tema: tema || 'claro', frase: frase, lei: LEIS[nDia % LEIS.length], rotulo: semana ? 'Dólar à vista · semana de ' + diaLongo(dias[0].data).toLowerCase() + ' a ' + diaLongo(hoje).toLowerCase() : 'Dólar à vista · ' + diaLongo(hoje).toLowerCase(),
       valorTxt: F.num(v, 3), pctTxt: pct != null ? F.pct(Math.abs(pct)) : '', sentido: sinal(pct), sobre: semana ? 'na semana' : 'no dia',
+      periodo: semana ? 'semana' : 'dia', midias: midias, avisos: avisos, spot: svgSpot, temSpot: !semana,
       pontos: pontos, seps: seps, eixo: eixo, dataTxt: semana ? 'Semana' : diaLongo(hoje), data: hoje + (semana ? '-semana' : '-dia'),
       texto: frase + '\n\nAcompanhe o dólar no app do $pot: https://app.mesadecambio.com.br/' };
   }
   document.addEventListener('click', function (e) {
     if (!e.target.closest('[data-graf-env]')) return;
-    var info = infoDoGrafico(window.SPOT_GRAF_TEMA || 'claro'); if (!info) return;
+    var info = infoDoGrafico(); if (!info) return;
     conta('toque/grafico-enviar-' + estado.fita); enviarCartao(info, 'grafico');
+  });
+  // 09/12 (Diego): ele escolhe se o $pot aparece no rodapé da imagem do Dia
+  document.addEventListener('change', function (e) {
+    if (!e.target.matches || !e.target.matches('[data-graf-spot]')) return;
+    try { localStorage.setItem('spot-graf-spot', e.target.checked ? '1' : '0'); } catch (x) {}
+    var info = infoDoGrafico(); if (info) enviarCartao(info, 'grafico');
   });
   function enviarCartao(info, comoRecado) {
     if (!info || !window.SpotCartaoImagem) return;
@@ -1571,6 +1584,7 @@
       if (claro) {
         var fc = abrirFolha(nav + '<div class="ilha ilha-form ilha-cartao"><img class="folha-cartao" src="' + url + '" alt="' + (comoRecado === 'audio' ? 'Imagem do áudio do Diego' : 'Cartão da Mesa de Câmbio') + '">' +
           (pode ? '<button class="folha-ok folha-env" type="button" data-cartao-ir>' + I_ENVIAR + 'Enviar a imagem</button>' : '') +
+          (comoRecado === 'grafico' && info.temSpot ? '<label class="graf-spot"><input type="checkbox" data-graf-spot' + (info.spot ? ' checked' : '') + '><span>Mostrar o $pot na imagem</span></label>' : '') +
           '<div class="vid-vaga" hidden></div>' +
           '<a class="folha-leve" href="' + url + '" download="' + nome + '">Salvar a imagem</a></div>', true, 'clara');
         // 08/12 (Diego): o robô faz o vídeo do áudio (Reels, Stories, grupos); se já existe, aparece aqui
