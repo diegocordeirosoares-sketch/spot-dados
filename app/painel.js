@@ -2053,6 +2053,15 @@
     function piscar() { if (!olhos) return; olhos.style.transitionDuration = '.08s'; olhos.style.transform += ' scaleY(.12)'; setTimeout(function () { olhar(ox, oy); setTimeout(function () { olhos.style.transitionDuration = '.35s'; }, 90); }, 110); }
     function antena() { if (!document.contains(svg)) return; comTaxa = !comTaxa && !!tx.taxa; try { SpotDesenho.antena(svg, pre, comTaxa ? tx.taxa : '', tx.sentido || 'eq', false); } catch (e) {} setTimeout(antena, comTaxa ? 3200 : 1100); }
     if (tx.taxa && !op.semAntena) antena();
+    // 09/12 (Diego): no áudio (e nos outros quadros) os olhos não ficam parados: alternam entre a variação do dia e o humor dele
+    var placarOn = true;
+    (function placarVivo() {
+      if (!document.contains(svg)) return;
+      var dec = spot && spot.decisao && spot.decisao();
+      placarOn = !placarOn && !!(dec && dec.variacao != null && !isNaN(dec.variacao));
+      try { SpotDesenho.placar(svg, pre, dec, placarOn); } catch (e) {}
+      setTimeout(placarVivo, placarOn ? 4000 : 3500);
+    })();
     if (QUIETO) return;
     var t = setInterval(function () {
       if (!document.contains(svg)) { clearInterval(t); return; }
