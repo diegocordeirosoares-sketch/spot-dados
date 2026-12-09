@@ -15,6 +15,7 @@ enum Ensaio {
     """
 
     /// Nos testes, usa o dia já fechado que o site local mostra (hoje.json + linha do servidor daquele dia).
+    @MainActor
     static func doDiaFechado() async -> Cotacao? {
         guard UserDefaults.standard.string(forKey: "base") != nil,
               let u = URL(string: "../hoje.json", relativeTo: Navegador.inicio)?.absoluteURL,
