@@ -8,13 +8,13 @@
   var ALTURAS = { '4:5': 1350, '1:1': 1080, '9:16': 1920 };
   function altura(post) { return ALTURAS[(post.cfg && post.cfg.formato) || '4:5'] || 1350; }
   var COR = {
-    escuro: '#121212', claro: '#F3F3F1',
+    escuro: '#121212', claro: '#FFFFFF',
     tituloE: '#F7F7F5', tituloC: '#111111',
     corridoE: '#C9C9C6', corridoC: '#333331',
     cinzaE: '#8E8E8E', cinzaC: '#6B6B6B',
     linhaE: '#3C3C3C', linhaC: '#C4C4C0',
     azulE: '#4F86C6', azulC: '#173F67',
-    aco: '#385C85' // azul aço (09/12, o Diego gostou do azul do lote do GPT)
+    aco: '#23405F' // azul aço (09/12, o Diego gostou do azul do lote do GPT)
   };
   var F = {
     serif: "400 {s}px 'Source Serif'", serifI: "600 {s}px 'Source Serif'",
@@ -147,7 +147,7 @@
     ctx.restore();
   }
   function tema(escuro) {
-    if (escuro === 'azul') return { fundo: COR.aco, titulo: '#F5F3EE', corrido: '#DCE4EE', cinza: '#B9C7D8', linha: '#5B7BA0', azul: '#F5F3EE', caixa: '#141A21' };
+    if (escuro === 'azul') return { fundo: COR.aco, titulo: '#FFFFFF', corrido: '#DCE4EE', cinza: '#AFC0D4', linha: '#4A6688', azul: '#FFFFFF', caixa: '#141A21' };
     return escuro ? { fundo: COR.escuro, titulo: COR.tituloE, corrido: COR.corridoE, cinza: COR.cinzaE, linha: COR.linhaE, azul: COR.azulE }
                   : { fundo: COR.claro, titulo: COR.tituloC, corrido: COR.corridoC, cinza: COR.cinzaC, linha: COR.linhaC, azul: COR.azulC };
   }
@@ -225,7 +225,7 @@
         (c.linhas || []).forEach(function (ln) {
           if (ln[3]) { ctx.fillStyle = t.titulo; ctx.fillRect(xx, yy - 10, Math.min(cw, 520), 3); yy += 8; } // linha de total da conta
           ctx.font = f('sans', 26); ctx.fillStyle = t.cinza; ctx.fillText(ln[0], xx, yy + 26);
-          ctx.font = f('serifI', colT); ctx.fillStyle = ln[2] ? t.azul === '#F5F3EE' ? '#FFFFFF' : COR.aco : t.titulo; ctx.fillText(ln[1], xx, yy + 26 + 16 + colT * 0.85);
+          ctx.font = f('serifI', colT); ctx.fillStyle = ln[2] ? t.azul === '#FFFFFF' ? '#FFFFFF' : COR.aco : t.titulo; ctx.fillText(ln[1], xx, yy + 26 + 16 + colT * 0.85);
           yy += Math.round(132 * (colT / 64));
         });
       });
