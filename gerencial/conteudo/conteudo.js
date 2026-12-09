@@ -321,11 +321,19 @@
 
   // Resultado de decisão ou dado (Fed, Copom, payroll, inflação), 09/12: uma informação só, sem exagero.
   // Campos: rotulo (quem e quando), titulo (frase curta), apoio (uma linha), numeroRotulo, numero, antes, fonte.
-  function slideResultado(ctx, s, cfg, foto) {
+  function slideResultado(ctx, s, cfg, foto, img) {
     var claro = s.fundo === 'claro';
     var t = claro ? { fundo: '#FFFFFF', titulo: '#111111', corrido: '#333331', cinza: '#6B6B6B', linha: '#D6D6D2', azul: COR.aco, num: COR.aco }
                   : { fundo: COR.aco, titulo: '#FFFFFF', corrido: '#DCE4EE', cinza: '#AFC0D4', linha: '#4A6688', azul: '#9CC1EA', num: '#FFFFFF' };
     ctx.fillStyle = t.fundo; ctx.fillRect(0, 0, W, H);
+    if (img) { // 09/12: foto real de fundo, escurecida para o texto ler bem (Diego preferiu com imagem)
+      t = { fundo: '#000', titulo: '#FFFFFF', corrido: '#E6E6E3', cinza: '#C9CED6', linha: 'rgba(255,255,255,.35)', azul: '#9CC1EA', num: '#FFFFFF' };
+      cobrir(ctx, img, 0, 0, W, H, s.foco, s.focoX, s.zoom);
+      var g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, 'rgba(10,14,20,.78)'); g.addColorStop(0.42, 'rgba(10,14,20,.5)'); g.addColorStop(0.62, 'rgba(10,14,20,.86)'); g.addColorStop(1, 'rgba(10,14,20,.93)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      if (s.credito) { ctx.save(); ctx.font = f('sans', 19); ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.translate(W - 36, H - 200 - baixoExtra); ctx.rotate(-Math.PI / 2); ctx.fillText(s.credito, 0, 0); ctx.restore(); }
+    }
     var x = 84, larg = W - 168, y = 120 + cimaExtra;
     if (cfg.cabecalho !== false && foto) y += assinaturaCabecalho(ctx, t, foto, x, y, cfg.nome || '', cfg.arroba || '') + 70;
     else y += 40;
@@ -365,7 +373,7 @@
       var lay = layout(post, i);
       if (lay === 'foto') slideImagem(ctx, s, post.cfg, i + 1, total, r[0], r[1]);
       else if (lay === 'caixa') slideCaixa(ctx, s, post.cfg, i + 1, total, r[1]);
-      else if (lay === 'resultado') slideResultado(ctx, s, post.cfg, r[0]);
+      else if (lay === 'resultado') slideResultado(ctx, s, post.cfg, r[0], r[1]);
       else slideTexto(ctx, s, post.cfg, i + 1, total, r[0]);
     });
   }
