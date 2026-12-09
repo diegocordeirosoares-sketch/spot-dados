@@ -196,11 +196,11 @@
         "grupo": "agenda",
         "nome": "EEM",
         "pais": "MUNDO",
-        "detalhe": "pré-mercado",
-        "valor": 57.99,
+        "detalhe": "Yahoo Finance, pregão de Nova York",
+        "valor": 58.79,
         "casas": 2,
         "prefixo": "US$ ",
-        "variacaoPct": -0.74
+        "variacaoPct": 0.63
       },
       {
         "id": "dxy",
@@ -256,5 +256,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-09T11:40:48-03:00"
+  "atualizadoEm": "2026-12-09T11:40:51-03:00"
 }
