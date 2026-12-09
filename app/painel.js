@@ -649,7 +649,7 @@
   // até o aviso legal ficar acima da barra flutuante (mín. 170 px; em telas maiores ele cresce até 320 px).
   // 07/12 (Diego, vídeo de outro app): arrastar o dedo na linha mostra hora e valor de cada ponto, com um tique leve.
   // O tique é Web Audio: no iPhone obedece à chave do silencioso; vibração só no Android (o Safari não tem).
-  var ARRASTE = null;
+  var ARRASTE = null, FIXAR_PONTO = function () { return false; };
   (function () {
     var ini = null, ativo = false, ult = -1, ultFato = null, ac = null, tT = 0, segurar = null, engolirClique = false;
     function tique() {
@@ -683,6 +683,23 @@
       tique();
     }
     function comecar(fig, cx) { ativo = true; ult = -1; ultFato = null; engolirClique = true; fig.classList.add('arrastando'); var gf = fig.closest('.fita-graf'); if (gf) gf.classList.add('arrastando'); mostrar(fig, cx); }
+    // 09/12 (Diego): tocar no ponto de uma notícia não abre mais a folha; marca o ponto como no arraste (hora, valor, %)
+    // por 7 segundos e volta sozinho à taxa de agora. A notícia aparece na fala do $pot, como ao passar o dedo.
+    var fixT = null;
+    FIXAR_PONTO = function (id) {
+      var A = ARRASTE, fig = $('#fig'); if (!A || !fig || !A.fatos) return false;
+      var m = A.fatos.filter(function (z) { return z.f.id === id; })[0]; if (!m) return false;
+      clearTimeout(fixT); limpar(); ult = -1; ultFato = id;
+      fig.classList.add('arrastando'); var gf = fig.closest('.fita-graf'); if (gf) gf.classList.add('arrastando');
+      mostrar(fig, fig.getBoundingClientRect().left + m.x);
+      fixT = setTimeout(limpar, 7000); return true;
+    };
+    function limpar() {
+      clearTimeout(fixT); fixT = null;
+      var fig = $('#fig'); if (!fig) return;
+      fig.classList.remove('arrastando'); fig.querySelectorAll('.arr-guia,.arr-pt').forEach(function (e) { e.remove(); });
+      var gf = fig.closest('.fita-graf'); if (gf) { gf.classList.remove('arrastando'); var inf = gf.querySelector('.arr-info'); if (inf) inf.remove(); }
+    }
     function acabar() {
       clearTimeout(segurar); segurar = null;
       if (ativo) { var fig = $('#fig'); if (fig) { fig.classList.remove('arrastando'); fig.querySelectorAll('.arr-guia,.arr-pt').forEach(function (e) { e.remove(); }); var gf = fig.closest('.fita-graf'); if (gf) { gf.classList.remove('arrastando'); var inf = gf.querySelector('.arr-info'); if (inf) inf.remove(); } } }
@@ -690,6 +707,7 @@
     }
     document.addEventListener('pointerdown', function (e) {
       var fig = e.target.closest && e.target.closest('#fig'); if (!EM_WEB || !fig || !ARRASTE || e.target.closest('.pend')) return;
+      if (fixT) limpar();
       ini = { x: e.clientX, y: e.clientY, fig: fig };
       // dedo parado por um instante também começa (como no app de referência)
       segurar = setTimeout(function () { if (ini && !ativo) comecar(ini.fig, ini.x); }, 260);
@@ -2029,7 +2047,7 @@
     var sf = e.target.closest('[data-sem-fato]');
     if (sf && ARRASTE && ARRASTE.fatos) { var mf = ARRASTE.fatos[+sf.dataset.semFato]; if (mf) { conta('toque/semana-ponto'); mostrarFato(mf.f, mf.data); } return; }
     var pt = e.target.closest('.market-point');
-    if (pt) { selecionarPonto(pt.dataset.id); if (EM_WEB) abrirAvisoDoFato(pt.dataset.id); return; }
+    if (pt) { var idp = pt.dataset.id; selecionarPonto(idp); if (EM_WEB) { conta('toque/grafico-ponto'); FIXAR_PONTO(idp); } return; }
     var gr = e.target.closest('[data-grafico]');
     if (gr) { e.stopPropagation(); estado.selFato = gr.dataset.grafico; irPara('agora'); var nw = $('#news'); if (nw) { var hh = newsHTML(estado.dados); nw.innerHTML = hh; nw.hidden = !hh; } return; }
     if (e.target.closest('a')) return;
