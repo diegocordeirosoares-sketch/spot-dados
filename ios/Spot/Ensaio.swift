@@ -18,6 +18,7 @@ enum Ensaio {
     static func rodarSePedido() async {
         guard UserDefaults.standard.bool(forKey: "renderizarWidgets") else { return }
         let c = await Fonte.buscar() ?? Loja.ultima() ?? .exemplo
+        if Loja.ultima() == nil { Loja.guardar(c) } // para a foto da tela sem internet
         let pasta = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("ensaio")
         try? FileManager.default.createDirectory(at: pasta, withIntermediateDirectories: true)
         func salvar<V: View>(_ v: V, _ nome: String, _ w: CGFloat, _ h: CGFloat, raio: CGFloat = 22, fundo: Color = Cores.fundo) {
