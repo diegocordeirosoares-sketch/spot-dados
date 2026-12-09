@@ -107,6 +107,7 @@
   function placar(svgEl, prefixo, dec, mostrar) {
     var olhos = q(svgEl, prefixo, 'eyes');
     var g = q(svgEl, prefixo, 'placar');
+    if (raiz.SPOT_PLACA === 'visor' && q(svgEl, prefixo, 'visor-cot')) { if (g) g.remove(); return false; }
     if (!mostrar || dec == null || dec.variacao == null || isNaN(dec.variacao)) {
       if (g) g.remove();
       olhos.style.display = '';
@@ -137,6 +138,8 @@
   // texto = '5,587'; sentido = 'up' | 'dn' | 'eq' (vermelho na alta, verde na queda, verde-menta de lado).
   // texto vazio volta para o "$".
   function antena(svgEl, prefixo, texto, sentido, grande) {
+    var estiloN = raiz.SPOT_PLACA;
+    if (estiloN === 'visor' || estiloN === 'lado') return antenaNova(svgEl, prefixo, texto, sentido, estiloN);
     var a = q(svgEl, prefixo, 'antenna');
     var cif = a.querySelector('path[stroke]');
     var g = q(svgEl, prefixo, 'antena-cot');
@@ -168,12 +171,86 @@
       t2.textContent = texto; g.appendChild(t2);
       return;
     }
+    // Plaquinha (08/12, Diego não gostou da cápsula preta): window.SPOT_PLACA escolhe o desenho.
+    // 'solta' = só o número, com setinha colorida; 'etiqueta' = etiqueta clara retangular;
+    // 'traco' = número com um traço colorido embaixo. Sem valor = cápsula antiga.
+    var estilo = raiz.SPOT_PLACA || 'semfundo';
+    if (estilo === 'bandeira' || estilo === 'balao') {
+      var cs = sentido === 'up' ? '#E5484D' : sentido === 'dn' ? '#1FA463' : null, sg = cs && !/:/.test(texto);
+      var tw2 = texto.length * 24, lw = tw2 + (sg ? 34 : 0) + 30;
+      if (estilo === 'bandeira') {
+        g.appendChild(el('path', { d: 'M172 2V57', stroke: '#2E8B57', 'stroke-width': 6, 'stroke-linecap': 'round' }));
+        var fx = 175, fw = lw + 10;
+        g.appendChild(el('path', { d: 'M' + fx + ' 4H' + (fx + fw) + 'L' + (fx + fw - 14) + ' 25L' + (fx + fw) + ' 46H' + fx + 'Z', fill: '#FFFFFF', stroke: '#2E8B57', 'stroke-width': 2.5, 'stroke-linejoin': 'round' }));
+        var bx = fx + 14;
+        if (sg) g.appendChild(el('path', { d: sentido === 'up' ? 'M' + bx + ' 34L' + (bx + 11) + ' 16L' + (bx + 22) + ' 34Z' : 'M' + bx + ' 16L' + (bx + 11) + ' 34L' + (bx + 22) + ' 16Z', fill: cs }));
+        var tb = el('text', { x: bx + (sg ? 30 : 0), y: 40, 'font-size': 38, 'font-weight': 700, fill: '#16181B', 'font-family': 'Manrope,system-ui,sans-serif', 'letter-spacing': '-1' });
+        tb.textContent = texto; g.appendChild(tb);
+      } else {
+        var rx0 = 172 - lw / 2 - 70;
+        g.appendChild(el('path', { d: 'M' + (rx0 + 22) + ' 0H' + (rx0 + lw - 22) + 'Q' + (rx0 + lw) + ' 0 ' + (rx0 + lw) + ' 22V28Q' + (rx0 + lw) + ' 50 ' + (rx0 + lw - 22) + ' 50H' + (rx0 + lw - 40) + 'L' + (rx0 + lw - 10) + ' 70L' + (rx0 + lw - 62) + ' 50H' + (rx0 + 22) + 'Q' + rx0 + ' 50 ' + rx0 + ' 28V22Q' + rx0 + ' 0 ' + (rx0 + 22) + ' 0Z', fill: '#FFFFFF' }));
+        var ax = rx0 + 16;
+        if (sg) g.appendChild(el('path', { d: sentido === 'up' ? 'M' + ax + ' 35L' + (ax + 11) + ' 17L' + (ax + 22) + ' 35Z' : 'M' + ax + ' 17L' + (ax + 11) + ' 35L' + (ax + 22) + ' 17Z', fill: cs }));
+        var tl = el('text', { x: ax + (sg ? 30 : 0), y: 39, 'font-size': 36, 'font-weight': 700, fill: '#16181B', 'font-family': 'Manrope,system-ui,sans-serif', 'letter-spacing': '-1' });
+        tl.textContent = texto; g.appendChild(tl);
+        if (cif) cif.style.display = '';
+      }
+      return;
+    }
+    if (estilo === 'solta' || estilo === 'etiqueta' || estilo === 'traco') {
+      var ehHora = /:/.test(texto), seta = !ehHora && (sentido === 'up' || sentido === 'dn');
+      var corSeta = sentido === 'up' ? '#E5484D' : '#1FA463';
+      var tw = texto.length * 25.5, fs = 44, larg = tw + (seta ? 38 : 0), x0 = 172 - larg / 2;
+      var corTx = estilo === 'etiqueta' ? '#16181B' : null;
+      if (estilo === 'etiqueta') {
+        g.appendChild(el('rect', { x: x0 - 16, y: 4, width: larg + 32, height: 52, rx: 8, fill: '#FFFFFF', stroke: '#C9CDD2', 'stroke-width': 2 }));
+      }
+      if (seta) {
+        var sx = x0 + 12, sy = sentido === 'up' ? 18 : 42;
+        g.appendChild(el('path', { d: sentido === 'up' ? 'M' + (sx - 13) + ' ' + (sy + 20) + 'L' + sx + ' ' + sy + 'L' + (sx + 13) + ' ' + (sy + 20) + 'Z'
+          : 'M' + (sx - 13) + ' ' + (sy - 20) + 'L' + sx + ' ' + sy + 'L' + (sx + 13) + ' ' + (sy - 20) + 'Z', fill: corSeta }));
+      }
+      var tt = el('text', { x: x0 + (seta ? 38 : 0) + tw / 2, y: 46, 'text-anchor': 'middle', 'font-size': fs, 'font-weight': 700,
+        'font-family': 'Manrope,system-ui,-apple-system,Segoe UI,sans-serif', 'letter-spacing': '-1' });
+      tt.setAttribute('style', 'fill:' + (corTx || 'var(--placa-tx,#F2F3F5)'));
+      tt.textContent = texto; g.appendChild(tt);
+      if (estilo === 'traco') {
+        g.appendChild(el('rect', { x: 172 - 22, y: 53, width: 44, height: 5, rx: 2.5, fill: seta ? corSeta : '#57B67C' }));
+      }
+      return;
+    }
     var w = Math.max(120, texto.length * 27 + 30), x = 172 - w / 2;
-    g.appendChild(el('rect', { x: x, y: 2, width: w, height: 54, rx: 27, fill: '#0E1113', stroke: cor, 'stroke-opacity': '.55', 'stroke-width': 3 }));
+    // 09/12 Diego: mesma plaquinha do print, só sem o fundo preto ('semfundo'); 'vidro' e 'verde' são ideias extras.
+    var fundo = '#0E1113', borda = cor, bOp = '.55';
+    if (estilo === 'semfundo') { fundo = 'none'; bOp = '.9'; }
+    else if (estilo === 'vidro') { fundo = 'rgba(255,255,255,.16)'; bOp = '.9'; }
+    else if (estilo === 'verde') { fundo = '#1E9E55'; borda = '#7ED29C'; bOp = '1'; }
+    if (estilo === 'semfundo' || estilo === 'vidro') cor = sentido === 'up' ? '#F0484F' : sentido === 'dn' ? '#22B06A' : 'var(--placa-tx,#E8FFF6)';
+    if (estilo === 'verde') cor = '#FFFFFF';
+    g.appendChild(el('rect', { x: x, y: 2, width: w, height: 54, rx: 27, fill: fundo, stroke: borda, 'stroke-opacity': bOp, 'stroke-width': 3 }));
     var t = el('text', { x: 172, y: 43, 'text-anchor': 'middle', fill: cor, 'font-size': 44, 'font-weight': 700,
       'font-family': 'SpotInter,Inter,system-ui,-apple-system,Segoe UI,sans-serif', 'letter-spacing': '-1' });
+    if (/var\(/.test(cor)) { t.removeAttribute('fill'); t.setAttribute('style', 'fill:' + cor); }
+    if (estilo === 'semfundo' || estilo === 'vidro' || estilo === 'verde') t.setAttribute('font-family', 'Manrope,system-ui,sans-serif');
     t.textContent = texto;
     g.appendChild(t);
+  }
+
+  // Taxa no visor (D) ou fora do desenho (E): a antena fica com o "$" oficial.
+  function antenaNova(svgEl, prefixo, texto, sentido, estilo) {
+    var a = q(svgEl, prefixo, 'antenna'), cif = a.querySelector('path[stroke]'), velho = q(svgEl, prefixo, 'antena-cot');
+    if (velho) velho.remove(); if (cif) cif.style.display = '';
+    if (svgEl.dataset.vbOriginal) svgEl.setAttribute('viewBox', svgEl.dataset.vbOriginal);
+    if (!texto) return;
+    if (estilo === 'lado') { svgEl.dispatchEvent(new CustomEvent('spot-taxa', { bubbles: true, detail: { texto: texto, sentido: sentido } })); return; }
+    var olhos = q(svgEl, prefixo, 'eyes'), pl = q(svgEl, prefixo, 'placar'), g = q(svgEl, prefixo, 'visor-cot');
+    if (!olhos) return;
+    if (!g) { g = el('g', { id: prefixo + 'visor-cot', filter: 'url(#' + prefixo + 'eye-light)' }); olhos.parentNode.appendChild(g); }
+    while (g.firstChild) g.removeChild(g.firstChild);
+    olhos.style.display = 'none'; if (pl) pl.style.display = 'none';
+    var cor = sentido === 'up' ? '#ff6464' : sentido === 'dn' ? '#5EE0A0' : '#d1fff0';
+    var t = el('text', { x: 172, y: 203, 'text-anchor': 'middle', fill: cor, 'font-size': 50, 'font-weight': 700, 'font-family': 'Manrope,system-ui,sans-serif', 'letter-spacing': '-1' });
+    t.textContent = texto; g.appendChild(t);
   }
 
   raiz.SpotDesenho = { svg: svg, aplicar: aplicar, pulsar: pulsar, placar: placar, antena: antena, eyeStyles: eyeStyles, badges: badges };
