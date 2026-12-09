@@ -57,7 +57,7 @@
   function comecar(x) {
     if (x.d) window.SPOT_DADOS_EMBUTIDOS = x.d;
     window.__diego = x.dg || null;
-    var s = document.createElement('script'); s.src = 'painel.js?v=75';
+    var s = document.createElement('script'); s.src = 'painel.js?v=76';
     s.onload = function () { if (x.d) SpotDados.injetar(x.d, x.dg || null, x.viva); };
     document.body.appendChild(s);
   }
@@ -88,6 +88,8 @@
     // 07/12 (Diego): foto da Agência Brasil para o cartão de cada dia da Mesa (fotos/mesa.json, gravado pelo GitHub)
     var fotos = function () { pegar('fotos/mesa.json').then(function (f) { if (f && f.versao === 1 && f.dias) { extra.fotosMesa = f.dias; avisarPainel(); } }); };
     fotos(); setInterval(function () { if (document.visibilityState !== 'hidden') fotos(); }, 600000);
+    // 09/12 (Diego): a foto do dia chegou ao site minutos depois de ele abrir o app; ao voltar para o app, busca de novo
+    var fotosT = Date.now(); document.addEventListener('visibilitychange', function () { if (document.visibilityState !== 'hidden' && Date.now() - fotosT > 60000) { fotosT = Date.now(); fotos(); } });
     // 07/12: botão Ano = PTAX de cada dia dos últimos 13 meses (historico/ano.json, gravado todo dia útil pelo GitHub Actions)
     pegar('historico/ano.json').then(function (a) {
       if (a && a.versao === 1 && Array.isArray(a.pontos) && a.pontos.length) { extra.ano = a; guardar('spot-ano', a); avisarPainel(); }

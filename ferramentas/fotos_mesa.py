@@ -140,7 +140,7 @@ def escolher(data, ps, tema, banco, usadas, minimo=3):
         if x['imagem'] in usadas:
             continue
         a, t = norm(x['alt']), norm(x['titulo'])
-        if re.search(r'big tech|celular|futebol|policia|cigarro|apreen', a + ' ' + t):
+        if re.search(r'big tech|celular|futebol|policia|cigarro|apreen|lula', a + ' ' + t):  # 09/12: nunca foto do Lula (Diego)
             continue  # assunto que não tem nada a ver com câmbio
         nota = sum(3 for p in set(ps) if tem(a, p)) + sum(2 for p in set(ps) if tem(t, p)) + \
             sum(2 for p in tema if tem(a, p)) + sum(1 for p in tema if tem(t, p))
@@ -172,6 +172,7 @@ def main():
     print(f'{len(banco)} fotos com crédito da Agência Brasil nas matérias recentes')
     usadas = {v.get('imagem') for k, v in atual['dias'].items() if k[:10] not in faltam}
     pedidos = []
+    hoje_usadas = set()  # 09/12 (Diego): no mesmo dia, cada cartão com uma foto diferente
     for data, d in sorted(faltam.items()):
         pedidos.append((data, data, titulos_do_dia(data, d)))
         # dado forte com resultado (Payroll, inflação, PIB) tem cartão próprio na Mesa: foto própria
@@ -197,7 +198,7 @@ def main():
             x = escolher(data, ps, tema + ['dolar', 'cambio', 'moeda', 'mercado', 'bolsa', 'economia'], banco, usadas, 1)
         if not x:
             # 09/12 (Diego): ainda ficava sem foto quando as fotos do tema já tinham sido usadas: pode repetir uma foto de dias anteriores
-            x = escolher(data, ps, tema + ['dolar', 'cambio', 'moeda', 'mercado', 'bolsa', 'economia', 'juros', 'banco central', 'fazenda', 'inflacao'], banco, set(), 1)
+            x = escolher(data, ps, tema + ['dolar', 'cambio', 'moeda', 'mercado', 'bolsa', 'economia', 'juros', 'banco central', 'fazenda', 'inflacao'], banco, {i for c, i in hoje_usadas if c == data}, 1)
         if not x:
             print(chave, 'sem foto que combine (o app usa a nota de US$ 100):', tits[0][:70]); continue
         arq = 'mesa-' + chave.replace(':', '-') + '.jpg'
@@ -208,7 +209,7 @@ def main():
             open(os.path.join(PASTA, arq), 'wb').write(img)
         except Exception as e:
             print(chave, 'não baixou:', e); continue
-        usadas.add(x['imagem'])
+        usadas.add(x['imagem']); hoje_usadas.add((data, x['imagem']))
         atual['dias'][chave] = {'url': 'fotos/' + arq, 'credito': x['credito'], 'link': x['link'], 'titulo': x['titulo'], 'imagem': x['imagem'], 'assunto': tits[0]}
         print(chave, '->', x['credito'], '|', x['titulo'][:70], '| assunto:', tits[0][:60])
     # guarda só os dias que a Mesa ainda mostra

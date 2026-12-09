@@ -1447,10 +1447,26 @@
     if (com.length) return fotoSegura(com[0].foto || (com[0].resultado && com[0].resultado.foto));
     // sem foto mandada pela rotina: a que o robô do GitHub achou na Agência Brasil para o dia
     var fm = EXTRA.fotosMesa && EXTRA.fotosMesa[x.data];
-    return (fm && /\/Ag[êe]ncia Brasil$/.test(fm.credito || '') ? fotoSegura(fm) : null) || fotoReserva();
+    return (fm && /\/Ag[êe]ncia Brasil$/.test(fm.credito || '') ? fotoSegura(fm) : null) || fotoReserva(x.data + ':' + f.id);
   }
   // 09/12 (Diego, 5ª vez): o cartão nunca fica sem imagem. Sem foto da Agência Brasil para o assunto, vai a nota de US$ 100 (imagem do Diego)
-  function fotoReserva() { return { url: 'imagens/nota-100-grande.jpg', credito: '' }; }
+  // 09/12 (Diego): "as imagens de fundo deveriam variar". A reserva tem 8 imagens (7 fotos da Agência Brasil de dólar, real,
+  // Banco Central e calculadora, guardadas no app, e a nota de US$ 100); cada cartão pega sempre a mesma, pela sua chave.
+  var RESERVA = [['imagens/reserva/r1.jpg', 'Valter Campanato/Agência Brasil'], ['imagens/reserva/r2.jpg', 'Marcello Casal Jr/Agência Brasil'], ['imagens/reserva/r3.jpg', 'Marcello Casal Jr/Agência Brasil'],
+    ['imagens/nota-100-grande.jpg', ''], ['imagens/reserva/r4.jpg', 'Valter Campanato/Agência Brasil'], ['imagens/reserva/r5.jpg', 'Rafa Neddermeyer/Agência Brasil'],
+    ['imagens/reserva/r6.jpg', 'Valter Campanato/Agência Brasil'], ['imagens/reserva/r7.jpg', 'Rafa Neddermeyer/Agência Brasil']];
+  // cada chave fica com a sua imagem; a próxima chave pega uma que ainda não saiu (só repete depois das 8)
+  var RES_DE = {}, RES_ORDEM = [];
+  function fotoReserva(chave) {
+    var k = String(chave || ''), ix = RES_DE[k];
+    if (ix == null) {
+      var h = 0; for (var i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0;
+      var recentes = RES_ORDEM.slice(-(RESERVA.length - 1)); ix = h % RESERVA.length;
+      for (var n = 0; n < RESERVA.length && recentes.indexOf(ix) >= 0; n++) ix = (ix + 1) % RESERVA.length;
+      RES_DE[k] = ix; RES_ORDEM.push(ix);
+    }
+    return { url: RESERVA[ix][0], credito: RESERVA[ix][1] };
+  }
   function fotoDoDado(x, f) {
     var fm = EXTRA.fotosMesa && EXTRA.fotosMesa[x.data + ':' + f.id];
     return (fm && /\/Ag[êe]ncia Brasil$/.test(fm.credito || '') ? fotoSegura(fm) : null) || fotoDoDia(x, f);
@@ -1511,15 +1527,17 @@
   function infoDoTexto(id) {
     var d = estado.dados || {}, e = (d.linhaDoTempo || []).filter(function (x) { return x.id === id; })[0];
     if (!e) return null;
-    var data = F.dataISO(e.em), fm = EXTRA.fotosMesa || {}, ft = fm[data + ':tx:' + String(e.id).replace(/^dg-/, '')] || fm[data];
+    var data = F.dataISO(e.em), fm = EXTRA.fotosMesa || {}, ft = fm[data + ':tx:' + String(e.id).replace(/^dg-/, '')];
     var rot = diaCurto(data).toUpperCase() + ' ' + MESES[+data.slice(5, 7) - 1].toUpperCase() + '  ·  ' + horaDe(e.em).toUpperCase() + '  ·  DO DIEGO';
     return { tipo: 'texto', data: data, sub: 'Do Diego', rotulo: rot, manchete: semEmoji(e.titulo || '').replace(/\s+-\s+\d{1,2}h\d{0,2}$/, ''), blocos: blocosDoTexto(e.texto),
-      foto: (ft && /\/Ag[êe]ncia Brasil$/.test(ft.credito || '') ? fotoSegura(ft) : null) || fotoReserva() };
+      foto: (ft && /\/Ag[êe]ncia Brasil$/.test(ft.credito || '') ? fotoSegura(ft) : null) || fotoReserva('tx:' + data + ':' + e.id) };
   }
   // cartão de uma linha da Mesa: tx:data:id (texto do Diego) ou ft:data:id (fato do dia)
   function infoDaLinha(chave) {
-    var pz = chave.split(':'), tipo = pz[0], data = pz[1], id = pz.slice(2).join(':'), fm = EXTRA.fotosMesa || {}, ft = (tipo === 'tx' && fm[data + ':tx:' + id]) || fm[data];
-    var foto = (ft && /\/Ag[êe]ncia Brasil$/.test(ft.credito || '') ? fotoSegura(ft) : null) || fotoReserva();
+    var pz = chave.split(':'), tipo = pz[0], data = pz[1], id = pz.slice(2).join(':'), fm = EXTRA.fotosMesa || {}, ft = tipo === 'tx' ? fm[data + ':tx:' + id] : fm[data + ':' + id];
+    // fato do dia: a foto do dia só no fato que ela ilustra (o do cartão); os outros variam
+    if (!ft && tipo === 'ft' && fm[data]) { var xd = diaDaChave(data), fx = xd && fatosDoDia(xd.d).filter(function (y) { return y.id === id; })[0]; if (fx && fm[data].assunto && semEmoji(fx.titulo) === semEmoji(fm[data].assunto)) ft = fm[data]; }
+    var foto = (ft && /\/Ag[êe]ncia Brasil$/.test(ft.credito || '') ? fotoSegura(ft) : null) || fotoReserva(chave);
     var rot = function (hora, quem) { return diaCurto(data).toUpperCase() + ' ' + MESES[+data.slice(5, 7) - 1].toUpperCase() + '  ·  ' + hora.toUpperCase() + '  ·  ' + quem; };
     if (tipo === 'tx') {
       var t = textosDoDia(data).filter(function (x) { return String(x.id) === id; })[0]; if (!t) return null;

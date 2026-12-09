@@ -63,5 +63,11 @@ async function nsmDoPrimeiro(p) {
     const img = await p.evaluate(() => { const i = document.querySelector('.folha-cartao'); return i ? i.naturalWidth : 0; });
     ok(env && !!ult && img > 0, 'env=' + env + ' img=' + img + ' imagem de enviar de ' + k + ' com foto (' + ult + ')');
   }
+  await ctx.close();
+  // 4) sem foto do robô para nada: a reserva varia de cartão para cartão
+  ({ p, ctx } = await abrir(b, {}, async (c) => { await c.route(/fotos\/mesa\.json/, r => r.fulfill({ contentType: 'application/json', body: '{"versao":1,"dias":{}}' })); }));
+  await p.click('#t-mesa'); await p.waitForTimeout(1200);
+  const fundos = await p.evaluate(() => [...document.querySelectorAll('#p-mesa .mc-foto')].map(e => e.style.backgroundImage));
+  ok(new Set(fundos).size >= Math.min(3, fundos.length), 'reserva varia nos cartões: ' + new Set(fundos).size + ' de ' + fundos.length);
   await ctx.close(); await b.close(); console.log('falhas: ' + falhas); process.exit(falhas ? 1 : 0);
 })();
