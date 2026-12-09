@@ -21,6 +21,8 @@
       if (pontos.length > 600) pontos = pontos.slice(-600);
       var v = { data: data, valor: +q.bid, variacaoPct: +q.pctChange, minima: +q.low, maxima: +q.high, observadoEm: em, fonte: 'AwesomeAPI', pontos: pontos };
       guardar('spot-viva', v);
+      // 09/12: no app do iPhone, a cotação vai também para o widget da tela de início e para a tela sem internet
+      try { if (window.SpotNativo) SpotNativo.pedir('cotacao', { valor: v.valor, variacaoPct: v.variacaoPct, minima: v.minima, maxima: v.maxima, em: v.observadoEm }); } catch (e) {}
       return v;
     }).catch(function () { return null; });
   }

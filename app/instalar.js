@@ -2,7 +2,7 @@
 // Compartilhar > Adicionar à Tela de Início, porque a Apple não deixa um site instalar sozinho.
 (function () {
   'use strict';
-  var instalado = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  var instalado = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true || !!window.SPOT_NATIVO;
   var COMPART = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
   var MAIS = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
   window.SpotGuiaIOS = function () { guiaIOS(); };

@@ -81,7 +81,46 @@ async function registrar(env, item) {
     l.unshift({ em: new Date().toISOString(), ...item }); await env.INSCRICOES.put('log:push', JSON.stringify(l.slice(0, 30)));
   } catch (e) {}
 }
+// ---------------------------------------------------------------- APNs (app do iPhone, 09/12/2026)
+// O app nativo do iPhone não usa Web Push: manda o token do aparelho e o servidor fala direto com a Apple.
+// Segredo APNS_KEY_P8 (conteúdo do .p8) e variáveis APNS_KEY_ID, APNS_TEAM_ID e APNS_TOPIC. Sem eles, não envia.
+let tokApns = null;
+async function jwtApns(env) {
+  if (tokApns && tokApns.kid === env.APNS_KEY_ID && Date.now() - tokApns.em < 40 * 60e3) return tokApns.t;
+  const pem = String(env.APNS_KEY_P8).replace(/-----[^-]+-----/g, '').replace(/\s+/g, '');
+  const der = Uint8Array.from(atob(pem), (c) => c.charCodeAt(0));
+  const k = await crypto.subtle.importKey('pkcs8', der, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  const cab = b64u(te.encode(JSON.stringify({ alg: 'ES256', kid: env.APNS_KEY_ID })));
+  const corpo = b64u(te.encode(JSON.stringify({ iss: env.APNS_TEAM_ID, iat: Math.floor(Date.now() / 1000) })));
+  const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, k, te.encode(cab + '.' + corpo));
+  tokApns = { t: cab + '.' + corpo + '.' + b64u(sig), em: Date.now(), kid: env.APNS_KEY_ID };
+  return tokApns.t;
+}
+export async function enviarApns(env, sub, msg, fetcher = fetch) {
+  if (!env.APNS_KEY_P8 || !env.APNS_KEY_ID || !env.APNS_TEAM_ID) return 503;
+  let jwt; try { jwt = await jwtApns(env); } catch (e) { await registrar(env, { host: 'apns', etapa: 'chave APNs', erro: String(e && e.message || e) }); throw e; }
+  const host = sub.amb === 's' ? 'api.sandbox.push.apple.com' : 'api.push.apple.com';
+  const cab = {
+    authorization: 'bearer ' + jwt, 'apns-topic': env.APNS_TOPIC || 'br.com.mesadecambio.spot', 'apns-push-type': 'alert', 'apns-priority': '10',
+    'apns-expiration': String(Math.floor(Date.now() / 1000) + (msg.ttl || 3600)), 'content-type': 'application/json'
+  };
+  if (msg.tag) cab['apns-collapse-id'] = String(msg.tag).slice(0, 60);
+  const r = await fetcher('https://' + host + '/3/device/' + sub.apns, {
+    method: 'POST', headers: cab,
+    body: JSON.stringify({ aps: { alert: { title: msg.titulo || '$pot', body: msg.corpo || '' }, sound: 'default', 'thread-id': msg.tag || 'spot' }, url: msg.url || env.APP_URL })
+  });
+  let st = r.status;
+  if (st >= 300 || msg.tag === 'teste') {
+    let txt = ''; try { txt = (await r.text()).slice(0, 300); } catch (e) {}
+    // token que a Apple não reconhece mais: tratar como inscrição morta (apagada pela rotina)
+    if (st === 400 && /BadDeviceToken|DeviceTokenNotForTopic/.test(txt)) st = 410;
+    await registrar(env, { host, tag: msg.tag || '', status: r.status, resposta: txt });
+  }
+  return st;
+}
+
 export async function enviar(env, sub, msg, fetcher = fetch) {
+  if (sub && sub.apns) return enviarApns(env, sub, msg, fetcher);
   const u = new URL(sub.endpoint);
   let jwt, corpo;
   try { jwt = await jwtVapid(env, u.origin); } catch (e) { await registrar(env, { host: u.hostname, etapa: 'chave VAPID', erro: String(e && e.message || e) }); throw e; }
@@ -103,6 +142,12 @@ export async function enviar(env, sub, msg, fetcher = fetch) {
 
 // ---------------------------------------------------------------- inscrições
 function validarSub(s) {
+  // app nativo do iPhone: token APNs em hexadecimal e ambiente (p = produção, s = sandbox)
+  if (s && typeof s.apns === 'string') {
+    if (!/^[0-9a-f]{64,200}$/i.test(s.apns)) return null;
+    const amb = s.amb === 's' ? 's' : 'p';
+    return { endpoint: 'apns:' + amb + ':' + s.apns.toLowerCase(), apns: s.apns.toLowerCase(), amb };
+  }
   if (!s || typeof s.endpoint !== 'string' || !s.keys || typeof s.keys.p256dh !== 'string' || typeof s.keys.auth !== 'string') return null;
   let u; try { u = new URL(s.endpoint); } catch (e) { return null; }
   if (u.protocol !== 'https:' || !SERVICOS_PUSH.test(u.hostname)) return null;
@@ -181,7 +226,7 @@ export async function tratar(req, env) {
     // aviso de teste no máximo 1 por minuto por aparelho.
     const antes = await env.INSCRICOES.getWithMetadata(chave);
     const m0 = antes && antes.metadata;
-    const igual = m0 && m0.t === meta.t && JSON.stringify(m0.a || []) === JSON.stringify(meta.a) && m0.s && m0.s.keys && m0.s.keys.auth === sub.keys.auth;
+    const igual = m0 && m0.t === meta.t && JSON.stringify(m0.a || []) === JSON.stringify(meta.a) && m0.s && (sub.apns ? m0.s.endpoint === sub.endpoint : m0.s.keys && m0.s.keys.auth === sub.keys.auth);
     const testeRecente = m0 && m0.u && Date.now() - m0.u < 60000;
     if (!igual) { try { await gravar(env, chave, meta); } catch (e) { return json(req, { erro: 'grande' }, 413); } }
     let teste = null;

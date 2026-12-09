@@ -18,7 +18,7 @@
   var instalado = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   // Visita: conta o app uma vez por abertura (instalado na tela de início ou no navegador)
   function visita() {
-    enviar({ p: location.pathname, t: instalado ? '$pot (instalado)' : '$pot (navegador)', r: document.referrer, s: tela, b: robo });
+    enviar({ p: location.pathname, t: window.SPOT_NATIVO ? '$pot (app iPhone)' : /^android-app:/.test(document.referrer || '') ? '$pot (app Android)' : instalado ? '$pot (instalado)' : '$pot (navegador)', r: document.referrer, s: tela, b: robo });
   }
   // Evento: abas e toques principais (aparecem no painel com o nome do evento)
   window.SpotConta = function (nome) {
