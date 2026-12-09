@@ -94,6 +94,7 @@ button.link{background:none;border:0;color:var(--blue);padding:0;min-height:0;fo
 .video-item .mini{flex:0 0 36px;width:36px;height:48px;border-radius:6px;background:#1b2436 center/cover no-repeat}
 .video-item{flex-wrap:wrap}
 .video-item .acoes-v{flex:1 0 100%;display:flex;gap:8px;padding-left:46px}
+.pl-volta{margin:0 0 10px}.pl-volta a{color:#23405F;font-weight:600;text-decoration:none}
 </style>
 </head>
 <body>
@@ -156,6 +157,7 @@ button.link{background:none;border:0;color:var(--blue);padding:0;min-height:0;fo
 </section>
 
 <main id="tela" hidden>
+  <p class="pl-volta"><a href="conteudo/#inicio">&lsaquo; Voltar ao gerencial</a></p>
   <div class="sec"><h2>Instagram</h2><span class="lab">carrossel, post e vídeo</span></div>
   <nav class="ig-atalhos" aria-label="Criar para o Instagram">
     <a href="conteudo/?tipo=A"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="4" width="12" height="16" rx="2"/><path d="M3 6v12M21 6v12"/></svg><b>Carrossel</b><small>até 10 slides</small></a>
@@ -786,7 +788,10 @@ async function tudo() {
   }
 }
 function mostrar(id) { ['tela-senha', 'tela-esqueci', 'tela-nova-senha', 'tela-chave', 'tela'].forEach(t => { $('#' + t).hidden = t !== id; }); }
+// O gerencial agora abre na plataforma (conteudo/). Esta tela do $pot (áudio, caixa, publicar direto) abre com ?spot.
+const SO_SPOT = /[?&]spot\b/.test(location.search);
 function entrar() {
+  if (chave && !SO_SPOT) { location.replace('conteudo/#inicio'); return; }
   if (chave) { mostrar('tela'); tudo(); return; }
   if (chaveSolta) { mostrar('tela-nova-senha'); return; }      // tinha chave sem senha: cria a senha agora
   if (temCofre()) { mostrar('tela-senha'); setTimeout(() => $('#senha').focus(), 50); return; }
