@@ -324,18 +324,22 @@
   function audioQuadro(info) {
     var I = '"Plex Sans", SpotInter, system-ui, sans-serif', W2 = 1080, H2 = 1920;
     var fontes = document.fonts && document.fonts.load ? Promise.all(['400 64px ' + F.serif, '400 30px ' + I, '500 30px ' + I, '600 34px ' + I].map(function (f) { return document.fonts.load(f).catch(function () {}); })) : Promise.resolve();
-    var svgImg = new Promise(function (ok) {
-      if (!info.svg) return ok(null);
-      try {
-        var cl = info.svg.cloneNode(true); cl.removeAttribute('style');
-        var xml = new XMLSerializer().serializeToString(cl);
-        if (!/xmlns=/.test(xml)) xml = xml.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
-        var u = URL.createObjectURL(new Blob([xml], { type: 'image/svg+xml' })), im = new Image();
-        im.onload = function () { ok(im); }; im.onerror = function () { ok(null); }; im.src = u;
-      } catch (e) { ok(null); }
-    });
-    return Promise.all([fontes, svgImg, imagem('imagens/atalho-nota.jpg'), imagem('imagens/nota-100-grande.jpg'), imagem('imagens/diego.jpg')]).then(function (r) {
-      var sp = r[1], capa = r[2], nota = r[3], eu = r[4];
+    // 09/12 (Diego): a taxa da antena vinha clara demais no fundo claro do vídeo (a cor do app vem de uma variável de CSS,
+    // que não existe na imagem solta): aqui ela vira escura. Duas imagens do $pot: humor e variação do dia, alternando.
+    var rasterizar = function (svg) {
+      return new Promise(function (ok) {
+        if (!svg) return ok(null);
+        try {
+          var cl = svg.cloneNode(true); cl.removeAttribute('style');
+          var xml = new XMLSerializer().serializeToString(cl).replace(/var\(--placa-tx,[^)]*\)/g, '#16181B');
+          if (!/xmlns=/.test(xml)) xml = xml.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+          var u = URL.createObjectURL(new Blob([xml], { type: 'image/svg+xml' })), im = new Image();
+          im.onload = function () { ok(im); }; im.onerror = function () { ok(null); }; im.src = u;
+        } catch (e) { ok(null); }
+      });
+    };
+    return Promise.all([fontes, rasterizar(info.svg), imagem('imagens/atalho-nota.jpg'), imagem('imagens/nota-100-grande.jpg'), imagem('imagens/diego.jpg'), rasterizar(info.svg2)]).then(function (r) {
+      var sp = r[1], capa = r[2], nota = r[3], eu = r[4], sp2 = r[5];
       var base = document.createElement('canvas'); base.width = W2; base.height = H2; var ctx = base.getContext('2d');
       var g0 = ctx.createLinearGradient(0, 0, 0, H2); g0.addColorStop(0, '#1b1e22'); g0.addColorStop(1, '#0e1012'); ctx.fillStyle = g0; ctx.fillRect(0, 0, W2, H2);
       var CX0 = 80, CY = 250, CW0 = W2 - 160, CH = 1220, P = 64;
@@ -376,7 +380,8 @@
           g.drawImage(base, 0, 0);
           // o $pot balança de leve enquanto "fala"
           var t = fr * dur, bob = Math.sin(t * 5.2) * 6;
-          if (sp) g.drawImage(sp, (W2 - sw) / 2, topoSp + (altSp - sh) + bob, sw, sh);
+          var spAgora = sp2 && (t % 7.5) >= 3.5 ? sp2 : sp;
+          if (spAgora) g.drawImage(spAgora, (W2 - sw) / 2, topoSp + (altSp - sh) + bob, sw, sh);
           if (pts.length) { var xf = LX + fr * LW; g.save(); g.beginPath(); g.rect(0, 0, xf, H2); g.clip(); linha(g, '#141414'); g.restore();
             if (nota) { var nw2 = 120, nh2 = nw2 * nota.naturalHeight / nota.naturalWidth, yf = yEm(xf); g.save(); g.shadowColor = 'rgba(0,0,0,.3)'; g.shadowBlur = 14; g.shadowOffsetY = 4; g.drawImage(nota, xf - nw2 / 2, yf - nh2 / 2, nw2, nh2); g.restore(); } }
           g.fillStyle = '#6B6862'; g.font = '400 32px ' + I; g.fillText(mmss(t), CX0 + P, LY + LHh + 64);
