@@ -1630,10 +1630,39 @@
     });
     return out;
   }
+  // 09/12 (Diego: "o mais importante era o resultado"): texto da rotina "Resultado - Copom/Juros nos EUA" vira cartão de
+  // resultado: número grande, apoio em azul, uma linha curta, fonte e foto própria. A leitura longa fica só na tela aberta.
+  function resultadoDoTexto(t, data) {
+    if (!t || !/^\s*resultado\b/i.test(t.titulo || '')) return null;
+    var tit = String(t.titulo || ''), br = /copom|selic|brasil/i.test(tit + ' ' + (t.texto || '').slice(0, 200)), eua = /fed|fomc|eua/i.test(tit);
+    if (!br && !eua) return null;
+    var limpa = function (x) { return String(x || '').replace(/[*_]/g, '').replace(/[▲▼]/g, '').replace(/\s+/g, ' ').trim(); };
+    var bal = String(t.texto || '').split('\n').map(function (l) { return l.trim(); }).filter(function (l) { return /^[•\-]/.test(l); }).map(function (l) { return limpa(l.replace(/^[•\-]\s*/, '')); });
+    var i0 = -1; bal.forEach(function (b, i) { if (i0 < 0 && /\d%/.test(b) && /selic|juros|taxa/i.test(b.split(':')[0])) i0 = i; });
+    if (i0 < 0) return null;
+    var b0 = bal[i0], val = b0.indexOf(':') >= 0 ? b0.slice(b0.indexOf(':') + 1).trim() : b0, par = '';
+    val = val.replace(/\(([^)]*)\)/, function (m, c) { par = c.trim(); return ''; }).trim();
+    var dq = destaqueDoResultado(val, br ? 'Selic Copom' : 'Juros Fed'); if (!dq) return null;
+    dq.apoio = [dq.apoio, par].filter(Boolean).join(', '); dq.apoio = dq.apoio.charAt(0).toUpperCase() + dq.apoio.slice(1);
+    var curtas = bal.filter(function (b, i) { return i !== i0; }).map(function (b) { return b.split(/\.\s/)[0].replace(/\.$/, ''); }).filter(function (u) { return u.length <= 60; }).slice(0, 2);
+    dq.resto = curtas.length ? curtas.join('. ') + '.' : '';
+    var x = diaDaChave(data), ev = x && (x.d.agenda || []).filter(function (e) { return e.tipo === (br ? 'copom' : 'fed'); })[0];
+    var titulo = ev ? ev.titulo : (br ? 'Decisão de juros no Brasil (Copom)' : 'Decisão de juros nos EUA (Fed)');
+    var cart = CARTOES.filter(function (c) { return c.manchete === titulo && c.foto; })[0];
+    return { dq: dq, titulo: titulo, fonte: (ev && ev.fonte) || (br ? 'Banco Central' : 'Federal Reserve'), pais: br ? 'BR' : 'US',
+      foto: cart ? cart.foto : fotoDoResultado(data + ':' + (ev ? ev.id : 'tx'), br ? 'BR' : 'US', CARTOES.map(function (c) { return c.foto && c.foto.url; })) };
+  }
+  function infoDoResultadoTexto(rt, data, hora) {
+    var x = diaDaChave(data), fc = x ? fechamentoDia(x) : {}, sg = sinal(fc.pct), hoje = estado.dados && data === hojeData(estado.dados);
+    return { tipo: 'texto', data: data, sub: 'Resultado', rotulo: diaLongo(data) + '  ·  ' + hora + '  ·  ' + (rt.pais === 'BR' ? 'Brasil' : 'EUA'),
+      manchete: rt.titulo, blocos: blocosDestaque(rt.dq, rt.fonte), foto: rt.foto,
+      peRot: fc.valor != null ? (hoje ? 'Dólar agora' : 'Dólar no dia') : '', peValor: fc.valor != null ? 'R$ ' + F.num(fc.valor, 3) : '', pePct: fc.pct != null ? F.pct(Math.abs(fc.pct)) : '', peSg: sg };
+  }
   function infoDoTexto(id) {
     var d = estado.dados || {}, e = (d.linhaDoTempo || []).filter(function (x) { return x.id === id; })[0];
     if (!e) return null;
     var data = F.dataISO(e.em), fm = EXTRA.fotosMesa || {}, ft = fm[data + ':tx:' + String(e.id).replace(/^dg-/, '')];
+    var rtE = resultadoDoTexto(e, data); if (rtE) return infoDoResultadoTexto(rtE, data, horaDe(e.em));
     var rot = diaCurto(data).toUpperCase() + ' ' + MESES[+data.slice(5, 7) - 1].toUpperCase() + '  ·  ' + horaDe(e.em).toUpperCase() + '  ·  DO DIEGO';
     return { tipo: 'texto', data: data, sub: 'Do Diego', rotulo: rot, manchete: semEmoji(e.titulo || '').replace(/\s+-\s+\d{1,2}h\d{0,2}$/, ''), blocos: blocosDoTexto(e.texto),
       foto: (ft && /\/Ag[êe]ncia Brasil$/.test(ft.credito || '') ? fotoSegura(ft) : null) || fotoReserva('tx:' + data + ':' + e.id) };
@@ -1647,6 +1676,7 @@
     var rot = function (hora, quem) { return diaCurto(data).toUpperCase() + ' ' + MESES[+data.slice(5, 7) - 1].toUpperCase() + '  ·  ' + hora.toUpperCase() + '  ·  ' + quem; };
     if (tipo === 'tx') {
       var t = textosDoDia(data).filter(function (x) { return String(x.id) === id; })[0]; if (!t) return null;
+      var rtL = resultadoDoTexto(t, data); if (rtL) return infoDoResultadoTexto(rtL, data, horaDe(t.publicadoEm || t.criadoEm));
       return { tipo: 'texto', data: data, sub: 'Do Diego', rotulo: rot(horaDe(t.publicadoEm || t.criadoEm), 'DO DIEGO'), manchete: semEmoji(t.titulo || '').replace(/\s+-\s+\d{1,2}h\d{0,2}$/, ''), blocos: blocosDoTexto(t.texto), foto: foto };
     }
     var x = diaDaChave(data);
@@ -1898,7 +1928,9 @@
     if (tipo === 'tx') {
       var t = textosDoDia(data).filter(function (x) { return x.id === id; })[0]; if (!t) return;
       verNovidade('diego:texto:' + id, 'dg-' + id);
-      return abrirFolha('<p class="folha-eti">do Diego · ' + diaLongo(data).toLowerCase() + ' · ' + horaDe(t.publicadoEm || t.criadoEm) + '</p><h3>' + esc(t.titulo) + '</h3>' + '<div class="rico-claro">' + textoRico(t.texto) + '</div>' + naSuaMesa(t) + '<button class="folha-leve" type="button" data-fechar>Fechar</button>', true, 'item'); // 09/12 (Diego): o texto primeiro, "Na sua mesa" discreto depois
+      var rtF = resultadoDoTexto(t, data);
+      return abrirFolha('<p class="folha-eti">do Diego · ' + diaLongo(data).toLowerCase() + ' · ' + horaDe(t.publicadoEm || t.criadoEm) + '</p><h3>' + esc(rtF ? rtF.titulo : t.titulo) + '</h3>' +
+        (rtF ? htmlDestaque(rtF.dq, 'fi-num') + (rtF.dq.resto ? '<p class="folha-sub fi-noticia">' + esc(rtF.dq.resto) + '</p>' : '') + '<p class="fi-fonte">Fonte: ' + esc(rtF.fonte) + '</p>' : '') + '<div class="rico-claro">' + textoRico(t.texto) + '</div>' + naSuaMesa(t) + '<button class="folha-leve" type="button" data-fechar>Fechar</button>', true, 'item'); // 09/12 (Diego): o texto primeiro, "Na sua mesa" discreto depois
     }
     var x = diaDaChave(data); if (!x) return;
     var f = fatosDoDia(x.d).filter(function (y) { return y.id === id; })[0]; if (!f) return;

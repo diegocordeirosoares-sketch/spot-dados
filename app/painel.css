@@ -2101,3 +2101,4 @@ body.em-web .mc-novo .mc-fonte{display:block;margin-top:8px;font-size:12px;color
 .folha-item .fi-num + .fi-noticia{font-size:15px;color:#3A3E44}
 body.em-web .mc-novo .mc-num small,body.em-web .mc-novo .mc-num em,body.em-web .mc-novo .mc-num strong{font-family:Manrope,system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important}
 @media (max-width:380px){body.em-web .mc-novo .mc-num strong{font-size:32px}.folha-item .fi-num strong{font-size:34px}}
+.folha-item .fi-fonte{margin:4px 0 14px;font-size:13px;color:#6B7078}
