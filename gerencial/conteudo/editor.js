@@ -105,7 +105,7 @@
   }
 
   /* ---------- campos ---------- */
-  function comImagem() { var l = M.layout(post, atual); return l !== 'resultado' && (l !== 'texto' || !!post.slides[atual].imagem); }
+  function comImagem() { var l = M.layout(post, atual); return l === 'resultado' ? !!post.slides[atual].imagem : (l !== 'texto' || !!post.slides[atual].imagem); }
   function montarCampos() {
     var s = post.slides[atual];
     $('#n-slide').textContent = post.tipo === 'C' ? 'Este post' : 'Slide ' + (atual + 1);
@@ -246,6 +246,11 @@
     if (M.layout(post, atual) === 'texto') sl.layout = 'foto';
     mudou(true);
   };
+  $('#bt-sem-foto').addEventListener('click', function () {
+    var sl = post.slides[atual]; sl.imagem = ''; sl.credito = '';
+    if (M.layout(post, atual) === 'foto' || M.layout(post, atual) === 'caixa') sl.layout = 'texto';
+    mudou(true);
+  });
   $('#bt-esq').addEventListener('click', function () { mover(-1); });
   $('#bt-dir').addEventListener('click', function () { mover(1); });
   function mover(d) {
