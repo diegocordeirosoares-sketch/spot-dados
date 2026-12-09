@@ -69,7 +69,17 @@
       "criadoEm": "2026-12-09T15:50:31-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-09T15:50:31-03:00"
+    },
+    {
+      "id": "20261209-160705-dado-d9cc",
+      "tipo": "dado",
+      "titulo": "Resultado - Juros nos EUA",
+      "texto": "*16h10 · Resultado · JUROS NOS EUA*\n\n• Juros: *4,00% a 4,25%* (alta de 0,25 ponto, como esperado)\n• Votação: *unânime*, 12 a 0\n• Juros projetados para o fim de 2027: *4,6%* (antes: 4,1%) ▲ mais juros à frente\n\n*Leitura:* a alta veio como previsto, mas o Fed passou a indicar novas altas em 2027. Tom duro.\n\n*Dólar:* queda no dia diminuiu, de -0,6% para -0,4%.\n\n*16h30:* entrevista do presidente do Fed.",
+      "resumo": null,
+      "criadoEm": "2026-12-09T16:07:05-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-09T16:07:05-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-09T15:50:31-03:00"
+  "atualizadoEm": "2026-12-09T16:07:05-03:00"
 }
