@@ -1,0 +1,111 @@
+# App do $pot para iPhone: monta no Mac da nuvem, abre no simulador e tira as fotos da tela.
+# Com "enviar" ligado (botão Run workflow), assina e manda para o TestFlight (precisa dos segredos ASC_* e APPLE_TEAM_ID).
+name: App do iPhone
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['ios/**', 'app/**', '.github/workflows/ios.yml']
+  workflow_dispatch:
+    inputs:
+      enviar:
+        description: 'Mandar para o TestFlight'
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  simulador:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode
+        run: |
+          ls /Applications | grep -i xcode || true
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1); [ -n "$X" ] && sudo xcode-select -s "$X"
+          xcodebuild -version
+          brew install xcodegen >/dev/null
+      - name: Gerar projeto
+        run: cd ios && xcodegen generate
+      - name: Compilar para o simulador
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/Spot.xcodeproj -scheme Spot -configuration Debug -sdk iphonesimulator \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log | grep -E "error:|warning: .*(Spot|Compartilhado)|BUILD" || true
+          test -d build/Build/Products/Debug-iphonesimulator/Spot.app
+      - name: Fotos no simulador
+        run: |
+          set -x
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          DEV=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];l=[x for k,v in d.items() if 'iOS' in k for x in v if 'Pro Max' in x['name']];l.sort(key=lambda x:x['name']);print(l[-1]['udid'])")
+          xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b
+          xcrun simctl status_bar "$DEV" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
+          xcrun simctl install "$DEV" build/Build/Products/Debug-iphonesimulator/Spot.app
+          mkdir -p saida-iphone
+          B=br.com.mesadecambio.spot
+          xcrun simctl launch "$DEV" $B -base http://localhost:8765/app/ -preparar YES -renderizarWidgets YES
+          sleep 25; xcrun simctl io "$DEV" screenshot saida-iphone/1-agora.png
+          C=$(xcrun simctl get_app_container "$DEV" $B data); cp -R "$C/Documents/ensaio/." saida-iphone/ || true
+          xcrun simctl terminate "$DEV" $B
+          xcrun simctl launch "$DEV" $B -forcarOffline YES; sleep 6; xcrun simctl io "$DEV" screenshot saida-iphone/2-sem-internet.png
+          xcrun simctl terminate "$DEV" $B
+          xcrun simctl launch "$DEV" $B -base https://app.mesadecambio.com.br/app/ -preparar YES; sleep 20; xcrun simctl io "$DEV" screenshot saida-iphone/3-agora-site-no-ar.png
+          xcrun simctl terminate "$DEV" $B
+          for t in alertas mesa semana; do
+            xcrun simctl launch "$DEV" $B -base http://localhost:8765/app/ -preparar YES -abrir $t; sleep 16; xcrun simctl io "$DEV" screenshot saida-iphone/4-$t.png
+            xcrun simctl terminate "$DEV" $B
+          done
+          xcrun simctl spawn "$DEV" log show --last 5m --predicate 'process == "Spot"' --style compact > saida-iphone/log.txt 2>&1 || true
+          ls -la saida-iphone
+      - name: Guardar as fotos no próprio branch (para conferir de fora do GitHub)
+        if: ${{ always() && github.event_name == 'push' }}
+        run: |
+          rm -rf ios/previa && mkdir -p ios/previa && cp -R saida-iphone/. ios/previa/ 2>/dev/null || true
+          tail -c 20000 build.log > ios/previa/build-fim.log 2>/dev/null || true
+          rm -f ios/previa/log.txt
+          git add ios/previa
+          git -c user.name=spot-ci -c user.email=ci@users.noreply.github.com commit -qm "Fotos do simulador do iPhone [skip ci]" || exit 0
+          git push -q origin HEAD:${{ github.ref_name }} || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fotos-iphone
+          path: |
+            saida-iphone
+            build.log
+  testflight:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.enviar }}
+    needs: simulador
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode e projeto
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1); [ -n "$X" ] && sudo xcode-select -s "$X"
+          brew install xcodegen >/dev/null; cd ios && xcodegen generate
+      - name: Chave da App Store Connect
+        env: { ASC_KEY_P8: '${{ secrets.ASC_KEY_P8 }}', ASC_KEY_ID: '${{ secrets.ASC_KEY_ID }}' }
+        run: |
+          mkdir -p ~/.appstoreconnect/private_keys
+          printf '%s' "$ASC_KEY_P8" > ~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
+      - name: Arquivar, assinar e enviar
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -o pipefail
+          K=~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
+          AUTH="-allowProvisioningUpdates -authenticationKeyPath $K -authenticationKeyID $ASC_KEY_ID -authenticationKeyIssuerID $ASC_ISSUER_ID"
+          xcodebuild -project ios/Spot.xcodeproj -scheme Spot -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath build/Spot.xcarchive DEVELOPMENT_TEAM=$APPLE_TEAM_ID CURRENT_PROJECT_VERSION=${{ github.run_number }} $AUTH archive | tail -40
+          cat > export.plist <<PL
+          <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string>
+          <key>teamID</key><string>$APPLE_TEAM_ID</string><key>signingStyle</key><string>automatic</string></dict></plist>
+          PL
+          xcodebuild -exportArchive -archivePath build/Spot.xcarchive -exportOptionsPlist export.plist -exportPath build/exportado $AUTH | tail -40

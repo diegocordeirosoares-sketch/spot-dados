@@ -1,0 +1,109 @@
+// App do $pot para iPhone. A tela é o app da web (app.mesadecambio.com.br/app/), com partes próprias do iPhone:
+// aviso de preço pela Apple (APNs), widget, atalho da Siri, compartilhar e vibrar nativos e tela sem internet.
+import SwiftUI
+import UserNotifications
+import WidgetKit
+
+@main
+struct SpotApp: App {
+    @UIApplicationDelegateAdaptor(Delegado.self) var delegado
+    @StateObject private var nav = Navegador.compartilhado
+
+    var body: some Scene {
+        WindowGroup {
+            Raiz()
+                .environmentObject(nav)
+                .onOpenURL { nav.abrirLink($0) }
+                .preferredColorScheme(.dark)
+        }
+    }
+}
+
+struct Raiz: View {
+    @EnvironmentObject var nav: Navegador
+    @Environment(\.scenePhase) var fase
+    var body: some View {
+        ZStack {
+            Cores.fundo.ignoresSafeArea()
+            TelaWeb(nav: nav).opacity(nav.semInternet ? 0 : 1)
+            if nav.semInternet { SemInternet() }
+        }
+        .onAppear { nav.iniciar() }
+        .onChange(of: fase) { _, f in if f == .active { nav.voltouParaATela() } }
+        .task { await Ensaio.rodarSePedido() }
+    }
+}
+
+final class Delegado: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
+    func application(_ app: UIApplication, didFinishLaunchingWithOptions o: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        UNUserNotificationCenter.current().delegate = self
+        // se o aviso já estava ligado, renova o token com a Apple a cada abertura
+        UNUserNotificationCenter.current().getNotificationSettings { s in
+            if s.authorizationStatus == .authorized { DispatchQueue.main.async { app.registerForRemoteNotifications() } }
+        }
+        return true
+    }
+    func application(_ app: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken t: Data) {
+        Avisos.compartilhado.recebeu(token: t.map { String(format: "%02x", $0) }.joined())
+    }
+    func application(_ app: UIApplication, didFailToRegisterForRemoteNotificationsWithError e: Error) {
+        Avisos.compartilhado.falhou(e.localizedDescription)
+    }
+    // com o app aberto, o aviso aparece em cima, como nos outros apps
+    func userNotificationCenter(_ c: UNUserNotificationCenter, willPresent n: UNNotification) async -> UNNotificationPresentationOptions {
+        [.banner, .sound, .list]
+    }
+    // toque no aviso: abre o app no endereço que veio junto
+    func userNotificationCenter(_ c: UNUserNotificationCenter, didReceive r: UNNotificationResponse) async {
+        let u = (r.notification.request.content.userInfo["url"] as? String).flatMap(URL.init(string:))
+        await MainActor.run { Navegador.compartilhado.abrirLink(u ?? Navegador.inicio) }
+    }
+}
+
+/// Pedido de permissão e token da Apple para os avisos de preço.
+final class Avisos {
+    static let compartilhado = Avisos()
+    private var esperando: [(Result<String, Error>) -> Void] = []
+    private(set) var token: String?
+
+    #if DEBUG
+    let ambiente = "s"
+    #else
+    let ambiente = "p"
+    #endif
+
+    struct Erro: LocalizedError { let errorDescription: String? }
+
+    func recebeu(token t: String) {
+        token = t
+        let fila = esperando; esperando = []
+        fila.forEach { $0(.success(t)) }
+    }
+    func falhou(_ msg: String) {
+        let fila = esperando; esperando = []
+        fila.forEach { $0(.failure(Erro(errorDescription: msg))) }
+    }
+
+    /// Pede permissão (só pergunta na primeira vez) e devolve o token do aparelho.
+    func ligar() async -> [String: Any] {
+        let centro = UNUserNotificationCenter.current()
+        let ok = (try? await centro.requestAuthorization(options: [.alert, .sound, .badge])) ?? false
+        if !ok { return ["ok": false, "erro": "negado"] }
+        do {
+            let t: String = try await withCheckedThrowingContinuation { cont in
+                DispatchQueue.main.async {
+                    if let t = self.token { cont.resume(returning: t); return }
+                    var feito = false
+                    self.esperando.append { r in if !feito { feito = true; cont.resume(with: r) } }
+                    UIApplication.shared.registerForRemoteNotifications()
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 15) {
+                        if !feito { feito = true; cont.resume(throwing: Erro(errorDescription: "sem resposta da Apple")) }
+                    }
+                }
+            }
+            return ["ok": true, "token": t, "amb": ambiente]
+        } catch {
+            return ["ok": false, "erro": error.localizedDescription]
+        }
+    }
+}

@@ -8,6 +8,8 @@
   var ua = navigator.userAgent;
   var iOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var instalado = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  // 09/12: dentro do app nativo do iPhone (App Store) o aviso vem pela Apple (APNs), não pelo Web Push
+  var nativo = !!(window.SPOT_NATIVO && window.SPOT_NATIVO.plataforma === 'ios' && window.SpotNativo);
 
   function ler() { try { return JSON.parse(localStorage.getItem('spot-avisos')) || {}; } catch (e) { return {}; } }
   function gravar(o) { try { localStorage.setItem('spot-avisos', JSON.stringify(o)); } catch (e) {} }
@@ -19,13 +21,20 @@
     return fetch(URL_AVISOS + caminho, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) })
       .then(function (r) { if (!r.ok) throw new Error('servidor ' + r.status); return r.json(); });
   }
+  function subNativa(o) {
+    if (!o || !o.token) return null;
+    var amb = o.amb === 's' ? 's' : 'p', tk = o.token;
+    return { endpoint: 'apns:' + amb + ':' + tk, toJSON: function () { return { apns: tk, amb: amb }; }, unsubscribe: function () { return Promise.resolve(true); } };
+  }
   function inscricao() {
+    if (nativo) return Promise.resolve(subNativa(ler()));
     if (!('serviceWorker' in navigator)) return Promise.resolve(null);
     return navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); });
   }
 
   // 'pode' | 'instalar' (iPhone fora da tela de início) | 'bloqueado' (negou nos ajustes) | 'nao' (navegador sem suporte)
   function situacao() {
+    if (nativo) return ler().bloqueado ? 'bloqueado' : 'pode';
     var temPush = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
     if (iOS && !instalado) return 'instalar';
     if (!temPush) return 'nao';
@@ -35,6 +44,15 @@
 
   // liga: pede permissão (precisa ser no toque do usuário), inscreve e manda os alertas atuais
   function ligar(alertas, textos) {
+    if (nativo) {
+      return SpotNativo.pedir('avisos-ligar').then(function (r) {
+        if (!r || !r.ok) { var o0 = ler(); o0.bloqueado = r && r.erro === 'negado'; gravar(o0); throw new Error(r && r.erro || 'negado'); }
+        var s = subNativa({ token: r.token, amb: r.amb });
+        return post('/inscrever', { sub: s.toJSON(), alertas: alertas || [], textos: !!textos, testar: true }).then(function (res) {
+          gravar({ ligado: true, textos: !!textos, em: Date.now(), token: r.token, amb: r.amb }); return res;
+        });
+      });
+    }
     return Notification.requestPermission().then(function (p) {
       if (p !== 'granted') throw new Error('negado');
       return navigator.serviceWorker.ready;

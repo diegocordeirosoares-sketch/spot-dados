@@ -1,0 +1,236 @@
+// A tela do app da web dentro do iPhone e a ponte com as partes nativas.
+// A página fala com o iPhone por window.SpotNativo.pedir(acao, dados), que devolve uma Promise.
+import SwiftUI
+import WebKit
+import WidgetKit
+import UIKit
+
+@MainActor
+final class Navegador: NSObject, ObservableObject {
+    static let compartilhado = Navegador()
+    static let dominio = "app.mesadecambio.com.br"
+    static var inicio: URL {
+        // nos testes do Mac na nuvem o app abre a cópia local do site (-base http://localhost:8765/app/)
+        if let b = UserDefaults.standard.string(forKey: "base"), let u = URL(string: b) { return u }
+        return URL(string: "https://app.mesadecambio.com.br/app/")!
+    }
+    static let versao = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "1.0"
+
+    @Published var semInternet = false
+    let web: WKWebView
+    private var iniciou = false
+    private var saiuEm = Date()
+    fileprivate var abriuEnsaio = false
+
+    override init() {
+        let cfg = WKWebViewConfiguration()
+        cfg.websiteDataStore = .default()
+        cfg.allowsInlineMediaPlayback = true
+        cfg.mediaTypesRequiringUserActionForPlayback = []
+        cfg.applicationNameForUserAgent = "SpotApp-iOS/" + Navegador.versao
+        let uc = WKUserContentController()
+        uc.addUserScript(WKUserScript(source: Navegador.ponteJS, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        if UserDefaults.standard.bool(forKey: "preparar") {
+            uc.addUserScript(WKUserScript(source: Ensaio.prepararJS, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        }
+        cfg.userContentController = uc
+        web = WKWebView(frame: .zero, configuration: cfg)
+        super.init()
+        uc.add(PonteFraca(self), name: "spot")
+        web.navigationDelegate = self
+        web.uiDelegate = self
+        web.isOpaque = false
+        web.backgroundColor = UIColor(Cores.fundo)
+        web.scrollView.backgroundColor = UIColor(Cores.fundo)
+        web.allowsBackForwardNavigationGestures = false
+        if #available(iOS 16.4, *) { web.isInspectable = true }
+        let puxar = UIRefreshControl()
+        puxar.tintColor = .lightGray
+        puxar.addTarget(self, action: #selector(recarregarPuxando(_:)), for: .valueChanged)
+        web.scrollView.refreshControl = puxar
+    }
+
+    func iniciar() {
+        guard !iniciou else { return }
+        iniciou = true
+        if UserDefaults.standard.bool(forKey: "forcarOffline") { semInternet = true; return }
+        web.load(URLRequest(url: Navegador.inicio))
+    }
+
+    func tentarDeNovo() {
+        semInternet = false
+        web.load(URLRequest(url: web.url ?? Navegador.inicio))
+    }
+
+    @objc private func recarregarPuxando(_ c: UIRefreshControl) {
+        web.reload()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { c.endRefreshing() }
+    }
+
+    func voltouParaATela() {
+        // depois de muito tempo fora, recarrega para pegar o dia novo
+        if semInternet { if !UserDefaults.standard.bool(forKey: "forcarOffline") { tentarDeNovo() } }
+        else if Date().timeIntervalSince(saiuEm) > 30 * 60 { web.reload() }
+        saiuEm = Date()
+    }
+
+    func abrirLink(_ u: URL) {
+        if u.scheme == "spot" {
+            // spot://agora (widget) e spot://alertas
+            if web.url == nil { web.load(URLRequest(url: Navegador.inicio)) }
+            if u.host == "alertas" { web.evaluateJavaScript("var b=document.getElementById('t-alertas');if(b)b.click();", completionHandler: nil) }
+            return
+        }
+        if u.host == Navegador.dominio || u.host == Navegador.inicio.host { semInternet = false; web.load(URLRequest(url: u)) }
+        else { UIApplication.shared.open(u) }
+    }
+
+    // ------------------------------------------------------------ ponte com a página
+    static let ponteJS = """
+    window.SPOT_NATIVO = { plataforma: 'ios', versao: '\(Navegador.versao)' };
+    (function () {
+      var n = 0, esp = {};
+      window.__spotResposta = function (id, r) { var f = esp[id]; delete esp[id]; if (f) f(r); };
+      function mandar(m) { try { window.webkit.messageHandlers.spot.postMessage(m); } catch (e) {} }
+      window.SpotNativo = { pedir: function (acao, dados) {
+        return new Promise(function (ok) { var id = ++n; esp[id] = ok; var m = {}; for (var k in (dados || {})) m[k] = dados[k]; m.acao = acao; m.id = id; mandar(m); });
+      } };
+      function b64(f) { return new Promise(function (ok) { var r = new FileReader(); r.onload = function () { ok(String(r.result).split(',')[1] || ''); }; r.onerror = function () { ok(''); }; r.readAsDataURL(f); }); }
+      navigator.share = function (d) {
+        d = d || {}; var fs = d.files || [];
+        return Promise.all(fs.map(function (f) { return b64(f).then(function (x) { return { nome: f.name || 'spot', tipo: f.type || '', dados: x }; }); }))
+          .then(function (arqs) { return window.SpotNativo.pedir('compartilhar', { titulo: d.title || '', texto: d.text || '', url: d.url || '', arquivos: arqs }); })
+          .then(function (r) { if (!r || !r.ok) { var e = new Error('cancelado'); e.name = 'AbortError'; throw e; } });
+      };
+      navigator.canShare = function () { return true; };
+      navigator.vibrate = function (p) { mandar({ acao: 'vibrar', padrao: p }); return true; };
+    })();
+    """
+
+    fileprivate func receber(_ m: [String: Any]) {
+        let acao = m["acao"] as? String ?? ""
+        let id = m["id"] as? Int
+        func responder(_ r: [String: Any]) {
+            guard let id, let d = try? JSONSerialization.data(withJSONObject: r), let s = String(data: d, encoding: .utf8) else { return }
+            web.evaluateJavaScript("window.__spotResposta(\(id), \(s))", completionHandler: nil)
+        }
+        switch acao {
+        case "avisos-ligar":
+            Task { let r = await Avisos.compartilhado.ligar(); responder(r) }
+        case "cotacao":
+            if let v = Fonte.numero(m["valor"]), v > 1 {
+                var em = Date()
+                if let s = m["em"] as? String { em = ISO8601DateFormatter().date(from: s) ?? em }
+                Loja.guardar(Cotacao(valor: v, variacaoPct: Fonte.numero(m["variacaoPct"]) ?? 0, minima: Fonte.numero(m["minima"]), maxima: Fonte.numero(m["maxima"]), em: em, pontos: nil))
+                WidgetCenter.shared.reloadAllTimelines()
+            }
+            responder(["ok": true])
+        case "vibrar":
+            let forte = (m["padrao"] as? [Any])?.count ?? 0 > 1
+            if forte { UINotificationFeedbackGenerator().notificationOccurred(.success) }
+            else { UIImpactFeedbackGenerator(style: .light).impactOccurred() }
+            responder(["ok": true])
+        case "compartilhar":
+            compartilhar(m) { ok in responder(["ok": ok]) }
+        default:
+            responder(["ok": false, "erro": "desconhecido"])
+        }
+    }
+
+    private func compartilhar(_ m: [String: Any], fim: @escaping (Bool) -> Void) {
+        var itens: [Any] = []
+        let texto = [m["texto"] as? String, m["url"] as? String].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: "\n")
+        if !texto.isEmpty { itens.append(texto) }
+        for a in (m["arquivos"] as? [[String: Any]]) ?? [] {
+            guard let b = a["dados"] as? String, let d = Data(base64Encoded: b) else { continue }
+            let nome = ((a["nome"] as? String) ?? "spot").replacingOccurrences(of: "/", with: "-")
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent(nome)
+            if (try? d.write(to: url)) != nil { itens.append(url) }
+        }
+        guard !itens.isEmpty, let topo = Navegador.telaDeCima() else { fim(false); return }
+        let vc = UIActivityViewController(activityItems: itens, applicationActivities: nil)
+        vc.popoverPresentationController?.sourceView = topo.view
+        vc.completionWithItemsHandler = { _, ok, _, _ in fim(ok) }
+        topo.present(vc, animated: true)
+    }
+
+    static func telaDeCima() -> UIViewController? {
+        let cena = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+        var t = cena?.windows.first(where: { $0.isKeyWindow })?.rootViewController ?? cena?.windows.first?.rootViewController
+        while let p = t?.presentedViewController { t = p }
+        return t
+    }
+}
+
+/// Evita que a ponte segure o navegador na memória.
+private final class PonteFraca: NSObject, WKScriptMessageHandler {
+    weak var nav: Navegador?
+    init(_ n: Navegador) { nav = n }
+    func userContentController(_ c: WKUserContentController, didReceive msg: WKScriptMessage) {
+        guard let m = msg.body as? [String: Any] else { return }
+        Task { @MainActor in self.nav?.receber(m) }
+    }
+}
+
+extension Navegador: WKNavigationDelegate, WKUIDelegate {
+    func webView(_ w: WKWebView, decidePolicyFor a: WKNavigationAction) async -> WKNavigationActionPolicy {
+        guard let u = a.request.url else { return .cancel }
+        if ["about", "data", "blob"].contains(u.scheme ?? "") { return .allow }
+        // vídeos do Instagram e do YouTube dentro da página
+        if a.targetFrame?.isMainFrame == false { return .allow }
+        if u.host == Navegador.dominio || u.host == Navegador.inicio.host { return .allow }
+        // WhatsApp, Instagram, LinkedIn, e-mail: fora do app
+        await UIApplication.shared.open(u)
+        return .cancel
+    }
+    func webView(_ w: WKWebView, createWebViewWith c: WKWebViewConfiguration, for a: WKNavigationAction, windowFeatures f: WKWindowFeatures) -> WKWebView? {
+        if let u = a.request.url { abrirLink(u) }
+        return nil
+    }
+    func webView(_ w: WKWebView, didFailProvisionalNavigation n: WKNavigation!, withError e: Error) { falhou(e) }
+    func webView(_ w: WKWebView, didFail n: WKNavigation!, withError e: Error) { falhou(e) }
+    private func falhou(_ e: Error) {
+        let c = (e as NSError).code
+        if c == NSURLErrorCancelled { return }
+        if [NSURLErrorNotConnectedToInternet, NSURLErrorTimedOut, NSURLErrorNetworkConnectionLost, NSURLErrorCannotFindHost,
+            NSURLErrorCannotConnectToHost, NSURLErrorDNSLookupFailed, NSURLErrorDataNotAllowed, NSURLErrorInternationalRoamingOff].contains(c) {
+            semInternet = true
+        }
+    }
+    func webViewWebContentProcessDidTerminate(_ w: WKWebView) { w.reload() }
+    // só nos testes do Mac na nuvem: abre uma aba para a foto (-abrir alertas | mesa | semana)
+    func webView(_ w: WKWebView, didFinish n: WKNavigation!) {
+        guard let alvo = UserDefaults.standard.string(forKey: "abrir"), !abriuEnsaio else { return }
+        abriuEnsaio = true
+        let js: String
+        switch alvo {
+        case "alertas": js = "document.getElementById('t-alertas').click()"
+        case "mesa": js = "document.querySelectorAll('.doca .tabbar [role=tab]')[1].click()"
+        default: js = "var b=document.querySelector('[data-fita=\"" + alvo + "\"]');if(b)b.click()"
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 6) { w.evaluateJavaScript(js, completionHandler: nil) }
+    }
+
+    // alert() e confirm() da página
+    func webView(_ w: WKWebView, runJavaScriptAlertPanelWithMessage msg: String, initiatedByFrame f: WKFrameInfo) async {
+        await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in
+            let a = UIAlertController(title: nil, message: msg, preferredStyle: .alert)
+            a.addAction(UIAlertAction(title: "OK", style: .default) { _ in c.resume() })
+            if let t = Navegador.telaDeCima() { t.present(a, animated: true) } else { c.resume() }
+        }
+    }
+    func webView(_ w: WKWebView, runJavaScriptConfirmPanelWithMessage msg: String, initiatedByFrame f: WKFrameInfo) async -> Bool {
+        await withCheckedContinuation { (c: CheckedContinuation<Bool, Never>) in
+            let a = UIAlertController(title: nil, message: msg, preferredStyle: .alert)
+            a.addAction(UIAlertAction(title: "Cancelar", style: .cancel) { _ in c.resume(returning: false) })
+            a.addAction(UIAlertAction(title: "OK", style: .default) { _ in c.resume(returning: true) })
+            if let t = Navegador.telaDeCima() { t.present(a, animated: true) } else { c.resume(returning: false) }
+        }
+    }
+}
+
+struct TelaWeb: UIViewRepresentable {
+    let nav: Navegador
+    func makeUIView(context: Context) -> WKWebView { nav.web }
+    func updateUIView(_ v: WKWebView, context: Context) {}
+}
