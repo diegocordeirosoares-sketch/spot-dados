@@ -3,6 +3,7 @@ const fs=require('fs');
 module.exports=async function(p,reg){
  await p.route('https://api.github.com/**',async r=>{const u=r.request().url(),m=r.request().method(),h=r.request().headers();
   if(m==='PUT'){const body=JSON.parse(r.request().postData());const c=u.split('/contents/')[1];reg.puts.push(c);const txt=Buffer.from(body.content,'base64').toString();
+    reg.arquivos=reg.arquivos||{};if(u.includes('spot-edicao/'))reg.arquivos[c]=Buffer.from(body.content,'base64');
     if(c.startsWith('ig/')&&c.endsWith('pedido.json'))reg.pedido=JSON.parse(txt); if(c.includes('acontecimentos')&&c.endsWith('pedido.json'))reg.acont=JSON.parse(txt); if(c.includes('semana/pedidos/'))reg.ajuste=JSON.parse(txt);
     return r.fulfill({status:201,contentType:'application/json',body:'{}'});}
   if(u.includes('spot-edicao/contents/semana/prontos.json')){reg.leituras++;const b=fs.readFileSync(process.env.PRONTOS||require('path').join(__dirname,'../../spot-edicao/semana/prontos.json'));
@@ -10,6 +11,14 @@ module.exports=async function(p,reg){
     return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(b.length>1048576?{content:'',encoding:'none',size:b.length}:{content:b.toString('base64'),encoding:'base64'})});}
   if(u.includes('spot-edicao/contents/semana/videos/')){const path=require('path');const f=path.join(path.dirname(process.env.PRONTOS||require('path').join(__dirname,'../../spot-edicao/semana/prontos.json')),'videos',u.split('/semana/videos/')[1].split('?')[0]);
     if(fs.existsSync(f))return r.fulfill({status:200,contentType:'application/octet-stream',body:fs.readFileSync(f)});}
+  // acervo (spot-edicao): arquivos gravados no teste e a pasta REPO_EDICAO, se houver
+  if(u.includes('spot-edicao/contents/')&&m==='GET'){const path=require('path');const c=decodeURIComponent(u.split('/contents/')[1].split('?')[0]);
+    const raiz=process.env.REPO_EDICAO;const arqs=reg.arquivos||{};const local=raiz?path.join(raiz,c):null;
+    if(arqs[c])return r.fulfill({status:200,contentType:'application/octet-stream',body:arqs[c]});
+    if(local&&fs.existsSync(local)&&fs.statSync(local).isFile())return r.fulfill({status:200,contentType:'application/octet-stream',body:fs.readFileSync(local)});
+    const nomes=new Map();Object.keys(arqs).filter(k=>k.startsWith(c+'/')).forEach(k=>{const resto=k.slice(c.length+1);const n=resto.split('/')[0];nomes.set(n,resto.includes('/')?'dir':'file');});
+    if(local&&fs.existsSync(local)&&fs.statSync(local).isDirectory())fs.readdirSync(local).forEach(n=>nomes.set(n,fs.statSync(path.join(local,n)).isDirectory()?'dir':'file'));
+    if(nomes.size)return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify([...nomes].map(([n,t])=>({name:n,path:c+'/'+n,type:t})))});}
   if(/spot-dados(\/|$)/.test(u)&&m==='GET'&&!u.includes('/contents/'))return r.fulfill({status:200,contentType:'application/json',body:'{}'});
   return r.fulfill({status:404,contentType:'application/json',body:'{}'});});
 };

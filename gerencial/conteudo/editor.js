@@ -235,6 +235,13 @@
     };
     leitor.readAsDataURL(arq); e.target.value = '';
   });
+  // foto escolhida em "Suas fotos" (acervo.js)
+  window.__usarFoto = function (dataUrl) {
+    var sl = post.slides[atual];
+    sl.imagem = dataUrl; sl.credito = ''; sl.foco = 0.5; sl.focoX = 0.5; sl.zoom = 1;
+    if (M.layout(post, atual) === 'texto') sl.layout = 'foto';
+    mudou(true);
+  };
   $('#bt-esq').addEventListener('click', function () { mover(-1); });
   $('#bt-dir').addEventListener('click', function () { mover(1); });
   function mover(d) {
