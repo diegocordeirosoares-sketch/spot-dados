@@ -117,7 +117,7 @@
       chip = estadoDe(x.p) || (window.__temEdicao(x.id) ? ['', 'Com mudanças suas'] : ['esp', 'Para aprovar']);
     }
     b.insertAdjacentHTML('beforeend', '<span class="it-t"><b>' + E.esc(titulo) + '</b><small>' + E.esc(sub) + '</small><span class="chip ' + chip[0] + '">' + E.esc(chip[1]) + '</span></span>');
-    b.addEventListener('click', function () { mexeu = true; focar(x.id); });
+    b.addEventListener('click', function () { mexeu = true; if (window.__ir) window.__ir((x.v ? 'videos/' : 'posts/') + x.id); else focar(x.id); });
     return b;
   }
   window.__editado = function () {};
@@ -127,7 +127,7 @@
   function mostrarAberto() {
     if (!document.body.classList.contains('v-aberto')) {
       document.body.classList.add('v-aberto');
-      try { history.pushState({ aberto: 1 }, ''); empilhou = true; } catch (e) {}
+      if (!window.__plataforma) { try { history.pushState({ aberto: 1 }, ''); empilhou = true; } catch (e) {} }
     }
     window.scrollTo(0, 0);
   }
@@ -136,8 +136,8 @@
     var v = $('#fv-video'); if (v && !v.paused) v.pause();
     desenhar(); window.scrollTo(0, 0);
   }
-  window.addEventListener('popstate', function () { empilhou = false; mostrarSemana(); });
-  $('#ab-voltar').addEventListener('click', function () { if (empilhou) history.back(); else mostrarSemana(); });
+  window.addEventListener('popstate', function () { if (window.__plataforma) return; empilhou = false; mostrarSemana(); });
+  $('#ab-voltar').addEventListener('click', function () { if (window.__voltar) return window.__voltar(); if (empilhou) history.back(); else mostrarSemana(); });
   window.__mostrarSemana = mostrarSemana;
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape' || !document.body.classList.contains('v-aberto')) return;
@@ -177,7 +177,7 @@
           ? 'Este é falado: grave olhando para a câmera e use "Já gravei" para montar com o texto na tela.'
           : 'Não precisa gravar só para este vídeo. Suba qualquer gravação sua em Seus vídeos: eu corto os melhores trechos e este vídeo sai montado sozinho, com o texto na tela e a legenda.';
         $('#rt-acervo').hidden = falado;
-        $('#rt-acervo').onclick = function () { mostrarSemana(); window.__aba('videos'); };
+        $('#rt-acervo').onclick = function () { if (window.__ir) return window.__ir('videos'); mostrarSemana(); window.__aba('videos'); };
         $('#rt-copiar').onclick = function () { navigator.clipboard.writeText(x.v.roteiro.replace(/\*/g, '')).then(function () { window.__aviso('Roteiro copiado'); }); };
         $('#rt-gravei').onclick = function () {
           document.body.classList.remove('so-roteiro');
@@ -250,15 +250,18 @@
     rolarFoco(rolar);
   }
   window.__dadosSemana = function () { return dados; };
+  window.__focar = focar; window.__itens = itens; window.__cartao = cartao; window.__estadoDe = estadoDe;
+  window.__partes = partes; window.__quandoTxt = quando; window.__horaTxt = hora; window.__postDaSemana = postDaSemana; window.__hojeBR = hojeBR;
+  window.__desenharSemana = function () { desenhar(); };
   window.__mostrarMontando = function (v) { if (selecionado === v.id) $('#fv-montando').hidden = false; };
   function rolarFoco(rolar) { if (rolar !== false) mostrarAberto(); }
 
   $('#nv-post').addEventListener('click', function () {
     if (temRascunho() && !confirm('Começar um post novo? O seu rascunho atual dá lugar a um modelo.')) return;
-    mexeu = true; focar('novo');
+    mexeu = true; if (window.__ir) { window.__novo = true; return window.__ir('posts/novo'); } focar('novo');
   });
-  $('#nv-video').addEventListener('click', function () { mexeu = true; focar('video'); });
-  $('#sm-rascunho').addEventListener('click', function () { mexeu = true; focar('rascunho'); });
+  $('#nv-video').addEventListener('click', function () { mexeu = true; if (window.__ir) return window.__ir('videos/novo'); focar('video'); });
+  $('#sm-rascunho').addEventListener('click', function () { mexeu = true; if (window.__ir) return window.__ir('posts/rascunho'); focar('rascunho'); });
 
   /* ---------- pedir ajuste: vai para spot-edicao/semana/pedidos/ e o Claude refaz ---------- */
   function pedirAjuste(it) {
@@ -331,6 +334,7 @@
         window.__semanaPosts = (dados.posts || []).map(function (x) { return x.post; });
         desenhar();
         if (document.body.classList.contains('v-aberto') && selecionado !== 'rascunho' && selecionado !== 'video') focar(selecionado);
+        if (window.__aoCarregar) window.__aoCarregar();
         var I = window.MesaInstagram; if (I && I.lista().length) I.atualizar().then(desenhar);
       })
       .catch(function (e) { if (e && e.message !== 'cancelado') window.__aviso('Não abriu a semana: ' + e.message, true); })

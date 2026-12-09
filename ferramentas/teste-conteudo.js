@@ -6,7 +6,7 @@ const ctx=await b.newContext(modo==='fone'?{...devices['iPhone 13']}:{viewport:{
 const p=await ctx.newPage();const er=[];const falhas=[];const ok=(c,m)=>{if(!c)falhas.push(m)};
 p.on('pageerror',e=>er.push(String(e)));p.on('console',m=>{if(m.type()==='error'&&!/404/.test(m.text()))er.push(m.text())});p.setDefaultTimeout(20000);
 const reg={puts:[],leituras:0};await mock(p,reg);
-await p.goto('http://localhost:8765/gerencial/conteudo/');await mock.cofre(p);await p.reload();await p.evaluate(()=>localStorage.setItem('mesa-ig-v1',JSON.stringify([{id:'20261208-1500',postId:'v-2026-12-08',destinos:['reels'],n:1,video:true,quando:''},{id:'20261208-1400',postId:'2026-12-08-vespera',destinos:['feed'],n:1,quando:''}])));await p.reload();await p.waitForSelector('body.pronto');
+await p.goto('http://localhost:8765/gerencial/conteudo/#agenda');await mock.cofre(p);await p.reload();await p.evaluate(()=>localStorage.setItem('mesa-ig-v1',JSON.stringify([{id:'20261208-1500',postId:'v-2026-12-08',destinos:['reels'],n:1,video:true,quando:''},{id:'20261208-1400',postId:'2026-12-08-vespera',destinos:['feed'],n:1,quando:''}])));await p.reload();await p.waitForSelector('body.pronto');
 await p.screenshot({path:O+'0-inicio.png'});
 const fone=modo==='fone';
 // abre um item da semana como uma pessoa faria: volta para a semana, escolhe o dia (no celular) e toca no cartão

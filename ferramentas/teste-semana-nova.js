@@ -6,7 +6,7 @@ const dados=JSON.parse(fs.readFileSync(process.env.PRONTOS));
 const ctx=await b.newContext(fone?{...devices['iPhone 13']}:{viewport:{width:1440,height:900},deviceScaleFactor:1});
 const p=await ctx.newPage();const er=[],falhas=[];p.on('pageerror',e=>er.push(String(e)));p.setDefaultTimeout(20000);
 const reg={puts:[],leituras:0};await mock(p,reg);
-await p.goto('http://localhost:8765/gerencial/conteudo/');await mock.cofre(p);await p.reload();
+await p.goto('http://localhost:8765/gerencial/conteudo/#agenda');await mock.cofre(p);await p.reload();
 await p.click('#pr-abrir');await p.fill('#senha-in','senha-teste');await p.click('#senha-ok');
 await p.waitForSelector('#pr-lista .it[data-id^="2026"]',{state:'attached'});await p.waitForTimeout(1500);
 await p.screenshot({path:O+'semana.png'});

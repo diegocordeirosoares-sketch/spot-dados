@@ -31,7 +31,7 @@
     window.scrollTo(0, 0);
   }
   document.querySelectorAll('#c-abas button').forEach(function (b) { b.addEventListener('click', function () { aba(b.dataset.aba); }); });
-  window.__aba = aba;
+  window.__aba = aba; window.__listarVideos = listarVideos; window.__listarFotos = listarFotos;
 
   /* ---------- Seus vídeos ---------- */
   function subirVideos(arqs) {

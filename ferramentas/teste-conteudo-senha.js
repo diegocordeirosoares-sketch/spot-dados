@@ -7,7 +7,7 @@ await p.waitForSelector('#tela:not([hidden])');await p.waitForTimeout(800);
 // recarrega o gerencial: não pede senha
 await p.reload();await p.waitForTimeout(2500);const tela=await p.$eval('#tela',e=>!e.hidden),pede=await p.$eval('#tela-senha',e=>!e.hidden);
 // conteúdo: abre a semana sozinho
-await p.goto('http://localhost:8765/gerencial/conteudo/');await p.waitForSelector('.it[data-id^="2026"]',{timeout:15000}).catch(()=>er.push('semana não abriu sozinha'));
+await p.goto('http://localhost:8765/gerencial/conteudo/#agenda');await p.waitForSelector('.it[data-id^="2026"]',{state:'attached',timeout:15000}).catch(()=>er.push('semana não abriu sozinha'));
 const senhaConteudo=await p.$eval('#senha-dlg',e=>!e.hidden);
 // sair deste aparelho
 await p.goto('http://localhost:8765/gerencial/');await p.waitForSelector('#tela:not([hidden])');await p.click('#sair-aparelho');await p.waitForTimeout(800);
