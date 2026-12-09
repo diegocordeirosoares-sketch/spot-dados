@@ -1,0 +1,21 @@
+// Abre cada post e vídeo do prontos.json atual e confere que desenha sem erro. Uso: PRONTOS=... SAIDA=/tmp/x/ node ferramentas/teste-semana-nova.js pc|fone
+const { chromium, devices } = require('playwright');const mock=require('./teste-conteudo-mock.js');const fs=require('fs');
+const modo=process.argv[2]||'pc';const O=(process.env.SAIDA||'/tmp/')+modo+'-';const fone=modo==='fone';
+const dados=JSON.parse(fs.readFileSync(process.env.PRONTOS));
+(async()=>{const b=await chromium.launch();
+const ctx=await b.newContext(fone?{...devices['iPhone 13']}:{viewport:{width:1440,height:900},deviceScaleFactor:1});
+const p=await ctx.newPage();const er=[],falhas=[];p.on('pageerror',e=>er.push(String(e)));p.setDefaultTimeout(20000);
+const reg={puts:[],leituras:0};await mock(p,reg);
+await p.goto('http://localhost:8765/gerencial/conteudo/');await mock.cofre(p);await p.reload();
+await p.click('#pr-abrir');await p.fill('#senha-in','senha-teste');await p.click('#senha-ok');
+await p.waitForSelector('#pr-lista .it[data-id^="2026"]',{state:'attached'});await p.waitForTimeout(1500);
+await p.screenshot({path:O+'semana.png'});
+const ids=[...dados.posts.map(x=>x.id),...dados.videos.map(x=>x.id)];
+for(const id of ids){
+  if(await p.evaluate(()=>document.body.classList.contains('v-aberto'))){await p.click('#ab-voltar');await p.waitForTimeout(300);}
+  if(fone){const k=await p.$eval(`#pr-lista .it[data-id="${id}"]`,e=>[...document.querySelectorAll('#pr-lista .dia')].indexOf(e.closest('.dia')));await p.click(`.sm-dia >> nth=${k}`);await p.waitForTimeout(150);}
+  await p.click(`#pr-lista .it[data-id="${id}"]`);await p.waitForTimeout(1200);
+  if(id.startsWith('v-')&&dados.videos.find(v=>v.id===id).arquivo){await p.waitForFunction(()=>document.querySelector('#fv-video').src.startsWith('blob:'),null,{timeout:15000}).catch(()=>falhas.push(id+': vídeo não carregou'));await p.waitForTimeout(800);}
+  await p.screenshot({path:O+id+'.png'});
+}
+console.log(JSON.stringify({modo,itens:ids.length,falhas,er}));await b.close();})();
