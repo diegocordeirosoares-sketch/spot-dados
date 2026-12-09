@@ -436,6 +436,7 @@ body[data-r=agenda] #pl-sub{display:none}
   .pl-grade{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .pl-ped{min-height:0}
 }
+.res-so{display:none}body.lay-res .res-so{display:block}
 </style>
 </head>
 <body data-r="inicio">
@@ -563,6 +564,12 @@ body[data-r=agenda] #pl-sub{display:none}
       <div class="lays" id="lays"></div>
       <label for="f-titulo">Título <small>entre *asteriscos* fica em negrito</small></label>
       <textarea id="f-titulo" rows="2"></textarea>
+      <div class="res-so">
+        <label for="f-rotulo">Quem e quando <small>ex.: Copom, 9 de dezembro</small></label><input type="text" id="f-rotulo">
+        <label for="f-numero">Número principal</label><input type="text" id="f-numero" placeholder="Ex.: 15,00%">
+        <label for="f-numeroRotulo">Acima do número</label><input type="text" id="f-numeroRotulo" placeholder="Ex.: Selic agora">
+        <label for="f-antes">Abaixo do número <small>se tiver</small></label><input type="text" id="f-antes" placeholder="Ex.: Antes: 15,00% ao ano">
+      </div>
       <div class="txt-so">
         <label for="f-texto">Texto <small>linha em branco separa parágrafos</small></label>
         <textarea id="f-texto"></textarea>

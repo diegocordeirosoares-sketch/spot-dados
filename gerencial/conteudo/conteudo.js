@@ -318,6 +318,41 @@
 
     if (s.credito) { ctx.font = f('sans', 19); ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fillText(s.credito, 60, H - 50 - baixoExtra); }
   }
+
+  // Resultado de decisão ou dado (Fed, Copom, payroll, inflação), 09/12: uma informação só, sem exagero.
+  // Campos: rotulo (quem e quando), titulo (frase curta), apoio (uma linha), numeroRotulo, numero, antes, fonte.
+  function slideResultado(ctx, s, cfg, foto) {
+    var claro = s.fundo === 'claro';
+    var t = claro ? { fundo: '#FFFFFF', titulo: '#111111', corrido: '#333331', cinza: '#6B6B6B', linha: '#D6D6D2', azul: COR.aco, num: COR.aco }
+                  : { fundo: COR.aco, titulo: '#FFFFFF', corrido: '#DCE4EE', cinza: '#AFC0D4', linha: '#4A6688', azul: '#9CC1EA', num: '#FFFFFF' };
+    ctx.fillStyle = t.fundo; ctx.fillRect(0, 0, W, H);
+    var x = 84, larg = W - 168, y = 120 + cimaExtra;
+    if (cfg.cabecalho !== false && foto) y += assinaturaCabecalho(ctx, t, foto, x, y, cfg.nome || '', cfg.arroba || '') + 70;
+    else y += 40;
+    if (s.rotulo) { ctx.font = f('sansB', 30); ctx.fillStyle = t.cinza; ctx.textBaseline = 'alphabetic'; ctx.fillText(s.rotulo, x, y); y += 40; }
+    var tt = 84, tlh = Math.round(tt * 1.12), serifF = function (it) { return f(it ? 'serifI' : 'serif', tt); };
+    var linT = quebrar(ctx, s.titulo || '', larg, serifF);
+    while (linT.length > 3 && tt > 60) { tt -= 6; tlh = Math.round(tt * 1.12); linT = quebrar(ctx, s.titulo || '', larg, serifF); }
+    desenharLinhas(ctx, linT, x, y + tt * 0.85, tlh, serifF, t.titulo, true, t.azul, tt);
+    y += (linT.length - 1) * tlh + tt + 34;
+    var apoio = s.apoio || s.texto;
+    if (apoio) {
+      var linA = quebrar(ctx, apoio, larg, function () { return f('sans', 36); });
+      desenharLinhas(ctx, linA, x, y + 34, 52, function () { return f('sans', 36); }, t.corrido, false, t.azul, 36);
+    }
+    // número decisivo, embaixo, o maior elemento da peça
+    var yb = H - 120 - baixoExtra;           // linha da fonte
+    var yLinha = yb - 56;
+    ctx.fillStyle = t.linha; ctx.fillRect(x, yLinha, larg, 2);
+    var yNum = yLinha - (s.antes ? 104 : 56);
+    var nt = 190; ctx.font = f('serifI', nt);
+    while (ctx.measureText(s.numero || '').width > larg && nt > 90) { nt -= 6; ctx.font = f('serifI', nt); }
+    ctx.fillStyle = t.num; ctx.fillText(s.numero || '', x - 4, yNum);
+    if (s.numeroRotulo) { ctx.font = f('sansB', 30); ctx.fillStyle = t.cinza; ctx.fillText(s.numeroRotulo, x, yNum - nt * 0.78 - 20); }
+    if (s.antes) { ctx.font = f('sans', 30); ctx.fillStyle = t.cinza; ctx.fillText(s.antes, x, yNum + 66); }
+    ctx.font = f('sans', 24); ctx.fillStyle = t.cinza; ctx.fillText(s.fonte || '', x, yb);
+    ctx.textAlign = 'right'; ctx.font = f('sansB', 24); ctx.fillStyle = t.titulo; ctx.fillText(String(cfg.empresa || ''), W - 84, yb); ctx.textAlign = 'left';
+  }
   function desenhar(canvas, post, i) {
     var ctx = canvas.getContext('2d');
     var s = post.slides[i], total = post.tipo === 'C' ? 1 : post.slides.length;
@@ -330,6 +365,7 @@
       var lay = layout(post, i);
       if (lay === 'foto') slideImagem(ctx, s, post.cfg, i + 1, total, r[0], r[1]);
       else if (lay === 'caixa') slideCaixa(ctx, s, post.cfg, i + 1, total, r[1]);
+      else if (lay === 'resultado') slideResultado(ctx, s, post.cfg, r[0]);
       else slideTexto(ctx, s, post.cfg, i + 1, total, r[0]);
     });
   }
