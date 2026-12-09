@@ -283,7 +283,7 @@
     var vs = vencs().filter(function (x) { return diasAte(x.data) >= 0; })[0];
     var pd = F.partesBR(d.edicao.data + 'T12:00:00-03:00');
     return { F: F, momento: mom, variacao: L.variacao(c), cotacao: c.valor, ontem: c.fechamentoAnterior, ref: refDia(d), resumo: mom === 'depois' || mom === 'fimdesemana' ? d.resumo : null,
-      diaEdicao: pd.weekday.replace('-feira', ''), perfil: perfil(), usdCurto: usdCurto, fatos: fatosDoDia(d),
+      diaEdicao: pd.weekday.replace('-feira', ''), perfil: perfilDaConta(), usdCurto: usdCurto, fatos: fatosDoDia(d),
       proximo: proximo, aguardando: pend ? { id: pend.id, em: pend.em, nome: pend.nomeCurto || pend.titulo } : null,
       vencimento: vs ? { valor: vs.valor, lado: vs.lado, quando: quandoTxt(diasAte(vs.data)) } : null,
       temAlerta: alertas().length > 0, alertas: alertas(), movimento: movimentoDesde, fezTour: jaUsou('tour'), leitura: !!(d.leitura && d.leitura.texto && !d._edicaoAntiga && mom !== 'fimdesemana'), jaDisse: disse || {} };
@@ -642,7 +642,7 @@
   // O tique é Web Audio: no iPhone obedece à chave do silencioso; vibração só no Android (o Safari não tem).
   var ARRASTE = null;
   (function () {
-    var ini = null, ativo = false, ult = -1, ac = null, tT = 0, segurar = null, engolirClique = false;
+    var ini = null, ativo = false, ult = -1, ultFato = null, ac = null, tT = 0, segurar = null, engolirClique = false;
     function tique() {
       try {
         var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
@@ -669,9 +669,11 @@
         var pct = A.ref ? (q.v / A.ref - 1) * 100 : null, sg = sinal(pct);
         inf.innerHTML = '<b>' + esc(q.rot || '') + '</b><strong>' + F.num(q.v, A.casas) + '</strong>' + (pct == null ? '' : '<em class="c-' + sg + '">' + (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + F.pct(Math.abs(pct)) + '</em><small>' + esc(A.sobre) + '</small>');
       }
+      var fz = (A.fatos || []).filter(function (m) { return Math.abs(m.x - q.x) <= 9; }).sort(function (a, b) { return Math.abs(a.x - q.x) - Math.abs(b.x - q.x); })[0];
+      if (fz && fz.f.id !== ultFato) { ultFato = fz.f.id; mostrarFato(fz.f, fz.data); }
       tique();
     }
-    function comecar(fig, cx) { ativo = true; ult = -1; engolirClique = true; fig.classList.add('arrastando'); var gf = fig.closest('.fita-graf'); if (gf) gf.classList.add('arrastando'); mostrar(fig, cx); }
+    function comecar(fig, cx) { ativo = true; ult = -1; ultFato = null; engolirClique = true; fig.classList.add('arrastando'); var gf = fig.closest('.fita-graf'); if (gf) gf.classList.add('arrastando'); mostrar(fig, cx); }
     function acabar() {
       clearTimeout(segurar); segurar = null;
       if (ativo) { var fig = $('#fig'); if (fig) { fig.classList.remove('arrastando'); fig.querySelectorAll('.arr-guia,.arr-pt').forEach(function (e) { e.remove(); }); var gf = fig.closest('.fita-graf'); if (gf) { gf.classList.remove('arrastando'); var inf = gf.querySelector('.arr-info'); if (inf) inf.remove(); } } }
@@ -784,7 +786,7 @@
       if (on) g += tag(m.x, y, cv(Math.round(m.v * 1000) / 1000));
     });
     if (!fsel || !marcas.some(function (m) { return m.f.id === fsel.id; })) g += tag(xu, yu, cv(ult.valor));
-    ARRASTE = { pts: pts.map(function (q, i) { return { x: q[0], y: q[1], v: s[i].valor, rot: horaDe(s[i].em) }; }), ref: c.fechamentoAnterior, sobre: refDia(d).sobre, casas: 3 };
+    ARRASTE = { pts: pts.map(function (q, i) { return { x: q[0], y: q[1], v: s[i].valor, rot: horaDe(s[i].em) }; }), ref: c.fechamentoAnterior, sobre: refDia(d).sobre, casas: 3, fatos: marcas.map(function (m) { return { x: m.x, f: m.f, data: hojeData(d) }; }) };
     svg.innerHTML = g;
     if (EM_WEB) pendurarMidia(midiaDoDia(hojeData(d)).map(function (m) { var depois = F.dataISO(m.em) > hojeData(d), h = depois ? hs[hs.length - 1] : Math.max(hs[0], Math.min(hs[hs.length - 1], horaNum(m.em))); return { m: m, x: X(h), y: Y(valorEm(s, m.em)) }; }), FAIXA_MIDIA);
     if (!$('#cap')) return;
@@ -810,13 +812,20 @@
     var k = ks.filter(function (x) { return document.querySelector('#p-mesa [data-mesa-item="' + x + '"]'); })[0];
     if (k) { conta('toque/grafico-abre-aviso'); abrirItemMesa(k); }
   }
+  // 09/12 (Diego): a notícia do ponto aparece no texto de cima do gráfico (Dia e Semana), ao passar o dedo ou tocar
+  function mostrarFato(f, data) {
+    if (!conversa || !f) return;
+    var rot = data && estado.dados && data !== hojeData(estado.dados) ? diaCurto(data).charAt(0) + diaCurto(data).slice(1).toLowerCase() + ', ' + horaDe(f.em) : 'às ' + horaDe(f.em);
+    conversa.agora(f, rot);
+    document.querySelectorAll('#fig .fita-fato-g').forEach(function (g) { g.classList.toggle('sel', g.dataset.id === f.id); });
+  }
   function selecionarPonto(id, foco) {
     estado.selFato = id;
     var f = fatoDe(id);
     if (f) estado.selEvento = f.textoId || f.id;
     desenharGrafico();
     var n = $('#news'); if (n) { var h = newsHTML(estado.dados); n.innerHTML = h; n.hidden = !h; }
-    if (conversa && f) conversa.sobre(f);
+    if (conversa && f) mostrarFato(f);
     if (EM_WEB) renderFitaLista();
     renderMexeu(estado.dados);
     if (foco) { var el = document.querySelector('.market-point[data-id="' + id + '"]'); if (el) el.focus(); }
@@ -1115,6 +1124,20 @@
     dias.push({ data: hoje, d: d });
     return dias.filter(function (x) { return (x.d.serie || []).length; }).slice(-n);
   }
+  // 09/12 (Diego): a Semana começa sempre na segunda-feira (segunda a sexta da semana do dia mostrado).
+  // Na segunda antes da abertura, sem nenhum dia ainda, mostra a semana anterior inteira.
+  function diasDaSemana(d) {
+    var todos = diasDaFita(d, 15), seg = function (iso) { var t = new Date(iso + 'T12:00:00Z'); return new Date(t.getTime() - ((t.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10); };
+    var s1 = seg(hojeData(d)), da = todos.filter(function (x) { return x.data >= s1; });
+    if (!da.length) { var s0 = seg(new Date(new Date(s1 + 'T12:00:00Z').getTime() - 3 * 864e5).toISOString().slice(0, 10)); da = todos.filter(function (x) { return x.data >= s0 && x.data < s1; }); }
+    return da;
+  }
+  // 09/12: antes das 9h o dia de hoje ainda não tem série e saía da fita; o fato da manhã não abria nem ia para imagem
+  function diaDaChave(data) {
+    var x = diasDaFita(estado.dados, 40).filter(function (y) { return y.data === data; })[0]; if (x) return x;
+    if (estado.dados && data === hojeData(estado.dados)) return { data: data, d: estado.dados };
+    return EXTRA.dias[data] ? { data: data, d: EXTRA.dias[data] } : null;
+  }
   function fechamentoDia(x) {
     var s = x.d.serie || [], c = x.d.cotacao || {}, ult = s.length ? s[s.length - 1].valor : c.valor;
     var v = c.valor != null && x.d === estado.dados ? c.valor : ult, ant = c.fechamentoAnterior;
@@ -1290,7 +1313,7 @@
     if (estado.fita === 'mes' && pontosDoAno().length >= 8) return desenharAno(true);
     var d = estado.dados, fig = $('#fig'); if (!fig) return;
     var svg = fig.querySelector('svg'), W = fig.clientWidth || 360, H = fig.clientHeight || 230;
-    var dias = diasDaFita(d, estado.fita === 'mes' ? 22 : 5), k = dias.length;
+    var dias = (estado.fita === 'mes' ? diasDaFita(d, 22) : diasDaSemana(d)), k = dias.length;
     var pl = 14, pr = 14, pt = 92, pb = 14, slot = (W - pl - pr) / Math.max(1, k);
     var vals = []; dias.forEach(function (x) { (x.d.serie || []).forEach(function (p) { vals.push(p.valor); }); });
     if (dias[0] && dias[0].d.cotacao && dias[0].d.cotacao.fechamentoAnterior) vals.push(dias[0].d.cotacao.fechamentoAnterior);
@@ -1308,7 +1331,7 @@
       s.forEach(function (p) { pts.push([Xd(i, p.em), Y(p.valor), p.valor, diaCurto(x.data) + ', ' + horaDe(p.em)]); });
       var dx = x.d === d ? d : x.d;
       var t0 = s.length ? new Date(s[0].em).getTime() : 0, t1 = s.length ? new Date(s[s.length - 1].em).getTime() : 0;
-      (fatosDoDia(dx) || []).forEach(function (f) { var t = new Date(f.em).getTime(); if (t >= t0 && t <= t1) fatos.push([Xd(i, f.em), Y(valorEm(s, f.em))]); });
+      (fatosDoDia(dx) || []).forEach(function (f) { var t = new Date(f.em).getTime(); if (t >= t0 && t <= t1) fatos.push([Xd(i, f.em), Y(valorEm(s, f.em)), f, x.data]); });
       midiaDoDia(x.data).forEach(function (m) { if (!s.length) return; var t = Math.max(t0, Math.min(t1, new Date(m.em).getTime())), iso = new Date(t).toISOString(); pend.push({ m: m, x: Xd(i, iso), y: Y(valorEm(s, iso)) }); });
     });
     if (!pts.length) { svg.innerHTML = ''; return; }
@@ -1317,10 +1340,10 @@
     g += '<path d="' + linha + ' L' + pts[pts.length - 1][0].toFixed(1) + ' ' + H + ' L' + pts[0][0].toFixed(1) + ' ' + H + 'Z" fill="url(#area-p)"/>';
     g += '<path class="linha" d="' + linha + '"/>';
     var lav = linhasDeAviso(avs, lo, hi, Y, pl, W - pr, pt, H - pb); g += lav.linhas;
-    fatos.forEach(function (p) { g += '<circle class="fita-fato" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.6"/>'; });
+    fatos.forEach(function (p, j) { g += '<g class="fita-fato-g" data-sem-fato="' + j + '" data-id="' + esc(p[2].id) + '" role="button" aria-label="' + esc(horaDe(p[2].em) + ', ' + p[2].titulo) + '"><circle class="hit-zone" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="14"/><circle class="fita-fato" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.6"/></g>'; });
     g += extremos(pts.map(function (q) { return [q[0], q[1], Math.round((hi - (q[1] - pt) / (H - pt - pb) * (hi - lo)) * 1000) / 1000]; }), pl, W - pr, H - pb, 3, lav.caixas);
     g += lav.tags;
-    ARRASTE = { pts: pts.map(function (q) { return { x: q[0], y: q[1], v: q[2], rot: q[3] }; }), ref: pts[0][2], sobre: estado.fita === 'mes' ? 'no mês' : 'na semana', casas: 3 };
+    ARRASTE = { pts: pts.map(function (q) { return { x: q[0], y: q[1], v: q[2], rot: q[3] }; }), ref: pts[0][2], sobre: estado.fita === 'mes' ? 'no mês' : 'na semana', casas: 3, fatos: fatos.map(function (p) { return { x: p[0], f: p[2], data: p[3] }; }) };
     var u = pts[pts.length - 1]; g += '<circle class="agora-pt" cx="' + u[0].toFixed(1) + '" cy="' + u[1].toFixed(1) + '" r="3.6"/>';
     svg.innerHTML = g;
     // rótulo de cada dia (fechamento e variação), por cima do gráfico
@@ -1381,7 +1404,7 @@
       }).reverse().join('');
       html += '<p class="fl-fonte">Fonte: Banco Central do Brasil, PTAX de venda de cada dia útil.</p>';
     } else {
-      var dias = diasDaFita(d, estado.fita === 'mes' ? 22 : 5).slice().reverse();
+      var dias = (estado.fita === 'mes' ? diasDaFita(d, 22) : diasDaSemana(d)).slice().reverse();
       html = '<div class="fl-cab"><span>' + (dias.length > 1 ? diaLongo(dias[dias.length - 1].data).toLowerCase() + ' a ' + diaLongo(dias[0].data).toLowerCase() : 'só hoje por enquanto') + '</span><span>fechamento · % sobre a véspera</span></div>';
       html += dias.map(function (x) {
         var fs = fatosDoDia(x.d), dec = (x.d.linhaDoTempo || []).filter(function (e) { return e.decisivo && F.dataISO(e.em) === x.data; }).pop(), top = (dec && fs.filter(function (f) { return f.id === dec.id; })[0]) || fs.filter(function (f) { return !f.agenda; }).pop() || fs[fs.length - 1], fc = fechamentoDia(x), sg = sinal(fc.pct), md = midiaDoDia(x.data);
@@ -1433,11 +1456,29 @@
     if (com.length) return fotoSegura(com[0].foto || (com[0].resultado && com[0].resultado.foto));
     // sem foto mandada pela rotina: a que o robô do GitHub achou na Agência Brasil para o dia
     var fm = EXTRA.fotosMesa && EXTRA.fotosMesa[x.data];
-    return fm && /\/Ag[êe]ncia Brasil$/.test(fm.credito || '') ? fotoSegura(fm) : null;
+    return (fm && /\/Ag[êe]ncia Brasil$/.test(fm.credito || '') ? fotoSegura(fm) : null) || fotoReserva(x.data + ':' + f.id);
+  }
+  // 09/12 (Diego, 5ª vez): o cartão nunca fica sem imagem. Sem foto da Agência Brasil para o assunto, vai a nota de US$ 100 (imagem do Diego)
+  // 09/12 (Diego): "as imagens de fundo deveriam variar". A reserva tem 8 imagens (7 fotos da Agência Brasil de dólar, real,
+  // Banco Central e calculadora, guardadas no app, e a nota de US$ 100); cada cartão pega sempre a mesma, pela sua chave.
+  var RESERVA = [['imagens/reserva/r1.jpg', 'Valter Campanato/Agência Brasil'], ['imagens/reserva/r2.jpg', 'Marcello Casal Jr/Agência Brasil'], ['imagens/reserva/r3.jpg', 'Marcello Casal Jr/Agência Brasil'],
+    ['imagens/nota-100-grande.jpg', ''], ['imagens/reserva/r4.jpg', 'Valter Campanato/Agência Brasil'], ['imagens/reserva/r5.jpg', 'Rafa Neddermeyer/Agência Brasil'],
+    ['imagens/reserva/r6.jpg', 'Valter Campanato/Agência Brasil'], ['imagens/reserva/r7.jpg', 'Rafa Neddermeyer/Agência Brasil']];
+  // cada chave fica com a sua imagem; a próxima chave pega uma que ainda não saiu (só repete depois das 8)
+  var RES_DE = {}, RES_ORDEM = [];
+  function fotoReserva(chave) {
+    var k = String(chave || ''), ix = RES_DE[k];
+    if (ix == null) {
+      var h = 0; for (var i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0;
+      var recentes = RES_ORDEM.slice(-(RESERVA.length - 1)); ix = h % RESERVA.length;
+      for (var n = 0; n < RESERVA.length && recentes.indexOf(ix) >= 0; n++) ix = (ix + 1) % RESERVA.length;
+      RES_DE[k] = ix; RES_ORDEM.push(ix);
+    }
+    return { url: RESERVA[ix][0], credito: RESERVA[ix][1] };
   }
   function fotoDoDado(x, f) {
     var fm = EXTRA.fotosMesa && EXTRA.fotosMesa[x.data + ':' + f.id];
-    return fm && /\/Ag[êe]ncia Brasil$/.test(fm.credito || '') ? fotoSegura(fm) : null;
+    return (fm && /\/Ag[êe]ncia Brasil$/.test(fm.credito || '') ? fotoSegura(fm) : null) || fotoDoDia(x, f);
   }
   function ddmm(data) { return data.slice(8, 10) + '/' + data.slice(5, 7); }
   // gráfico pequeno do card: linha fina, fechamento de ontem tracejado, ponto final com o valor, 9h e 17h embaixo
@@ -1495,21 +1536,23 @@
   function infoDoTexto(id) {
     var d = estado.dados || {}, e = (d.linhaDoTempo || []).filter(function (x) { return x.id === id; })[0];
     if (!e) return null;
-    var data = F.dataISO(e.em), fm = EXTRA.fotosMesa || {}, ft = fm[data + ':tx:' + String(e.id).replace(/^dg-/, '')] || fm[data];
+    var data = F.dataISO(e.em), fm = EXTRA.fotosMesa || {}, ft = fm[data + ':tx:' + String(e.id).replace(/^dg-/, '')];
     var rot = diaCurto(data).toUpperCase() + ' ' + MESES[+data.slice(5, 7) - 1].toUpperCase() + '  ·  ' + horaDe(e.em).toUpperCase() + '  ·  DO DIEGO';
     return { tipo: 'texto', data: data, sub: 'Do Diego', rotulo: rot, manchete: semEmoji(e.titulo || '').replace(/\s+-\s+\d{1,2}h\d{0,2}$/, ''), blocos: blocosDoTexto(e.texto),
-      foto: ft && /\/Ag[êe]ncia Brasil$/.test(ft.credito || '') ? fotoSegura(ft) : null };
+      foto: (ft && /\/Ag[êe]ncia Brasil$/.test(ft.credito || '') ? fotoSegura(ft) : null) || fotoReserva('tx:' + data + ':' + e.id) };
   }
   // cartão de uma linha da Mesa: tx:data:id (texto do Diego) ou ft:data:id (fato do dia)
   function infoDaLinha(chave) {
-    var pz = chave.split(':'), tipo = pz[0], data = pz[1], id = pz.slice(2).join(':'), fm = EXTRA.fotosMesa || {}, ft = (tipo === 'tx' && fm[data + ':tx:' + id]) || fm[data];
-    var foto = ft && /\/Ag[êe]ncia Brasil$/.test(ft.credito || '') ? fotoSegura(ft) : null;
+    var pz = chave.split(':'), tipo = pz[0], data = pz[1], id = pz.slice(2).join(':'), fm = EXTRA.fotosMesa || {}, ft = tipo === 'tx' ? fm[data + ':tx:' + id] : fm[data + ':' + id];
+    // fato do dia: a foto do dia só no fato que ela ilustra (o do cartão); os outros variam
+    if (!ft && tipo === 'ft' && fm[data]) { var xd = diaDaChave(data), fx = xd && fatosDoDia(xd.d).filter(function (y) { return y.id === id; })[0]; if (fx && fm[data].assunto && semEmoji(fx.titulo) === semEmoji(fm[data].assunto)) ft = fm[data]; }
+    var foto = (ft && /\/Ag[êe]ncia Brasil$/.test(ft.credito || '') ? fotoSegura(ft) : null) || fotoReserva(chave);
     var rot = function (hora, quem) { return diaCurto(data).toUpperCase() + ' ' + MESES[+data.slice(5, 7) - 1].toUpperCase() + '  ·  ' + hora.toUpperCase() + '  ·  ' + quem; };
     if (tipo === 'tx') {
       var t = textosDoDia(data).filter(function (x) { return String(x.id) === id; })[0]; if (!t) return null;
       return { tipo: 'texto', data: data, sub: 'Do Diego', rotulo: rot(horaDe(t.publicadoEm || t.criadoEm), 'DO DIEGO'), manchete: semEmoji(t.titulo || '').replace(/\s+-\s+\d{1,2}h\d{0,2}$/, ''), blocos: blocosDoTexto(t.texto), foto: foto };
     }
-    var x = diasDaFita(estado.dados, 40).filter(function (y) { return y.data === data; })[0];
+    var x = diaDaChave(data);
     if (!x && estado.dados && data === hojeData(estado.dados)) x = { data: data, d: estado.dados };
     var f = x && fatosDoDia(x.d).filter(function (y) { return y.id === id; })[0]; if (!f) return null;
     var bl = []; if (f.frase) bl.push({ t: 'p', x: semEmoji(f.frase) }); if (f.fonte) bl.push({ t: 'p', k: 'Fonte', x: f.fonte });
@@ -1524,7 +1567,7 @@
   function semPonto(t) { return String(t || '').replace(/\s+/g, ' ').trim().replace(/[.!]+$/, ''); }
   function infoDoGrafico(tema) {
     var d = estado.dados; if (!d) return null;
-    var hoje = hojeData(d), semana = estado.fita === 'semana', dias = semana ? diasDaFita(d, 5) : [{ data: hoje, d: d }];
+    var hoje = hojeData(d), semana = estado.fita === 'semana', dias = semana ? diasDaSemana(d) : [{ data: hoje, d: d }];
     if (!dias.length || !(dias[dias.length - 1].d.serie || []).length) return null;
     var k = dias.length, pontos = [], seps = [], eixo = [];
     var f9 = function (iso) { return (Math.max(9, Math.min(18, horaNum(iso))) - 9) / 9; };
@@ -1614,10 +1657,14 @@
     var vids = (EXTRA.videos || []).filter(function (v) { return temVideo(v); }).sort(function (a, b) { return new Date(b.em) - new Date(a.em); });
     var dias = diasDaFita(d, 40).slice().reverse();
     if (!dias.some(function (x) { return x.data === hojeData(d); })) dias.unshift({ data: hojeData(d), d: d });
-    var semana = dias.slice(0, 5);
+    // 09/12 (Diego): a semana começa na segunda. Na segunda, os cartões de hoje vêm com os da semana passada.
+    var seg = function (iso) { var t = new Date(iso + 'T12:00:00Z'); return new Date(t.getTime() - ((t.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10); };
+    var s1 = seg(hojeData(d)), semana = dias.filter(function (x) { return x.data >= s1; }), rotSem;
+    if (semana.length > 1) rotSem = 'Semana ' + ddmm(s1) + ' a ' + ddmm(semana[0].data);
+    else { var s0 = seg(new Date(new Date(s1 + 'T12:00:00Z').getTime() - 3 * 864e5).toISOString().slice(0, 10)); semana = semana.concat(dias.filter(function (x) { return x.data >= s0 && x.data < s1; })); rotSem = semana.length > 1 ? 'Hoje e a semana passada' : 'Hoje'; }
     CARTOES = [];
     // 07/12 (Diego): sem o título grande "Mesa" no alto, só a semana, legível
-    var html = '<div class="mesa-top mesa-so-semana"><span>' + (semana.length > 1 ? 'Semana ' + ddmm(semana[semana.length - 1].data) + ' a ' + ddmm(semana[0].data) : 'Hoje') + '</span></div>';
+    var html = '<div class="mesa-top mesa-so-semana"><span>' + rotSem + '</span></div>';
     // cartões grandes: vídeos mais novos e, depois, o fato que mais mexeu em cada dia
     // 07/12 (Diego): cartões no visual dos cards aprovados da Agenda do Câmbio: cartão escuro, foto da Agência Brasil
     // em preto e branco no alto (escurecida, com crédito no canto), rótulo em letra de terminal, manchete em serifa,
@@ -1704,7 +1751,7 @@
       verNovidade('diego:texto:' + id, 'dg-' + id);
       return abrirFolha('<p class="folha-eti">do Diego · ' + diaLongo(data).toLowerCase() + ' · ' + horaDe(t.publicadoEm || t.criadoEm) + '</p><h3>' + esc(t.titulo) + '</h3>' + naSuaMesa(t) + '<div class="rico-claro">' + textoRico(t.texto) + '</div><button class="folha-leve" type="button" data-fechar>Fechar</button>', true, 'item');
     }
-    var x = diasDaFita(estado.dados, 40).filter(function (y) { return y.data === data; })[0]; if (!x) return;
+    var x = diaDaChave(data); if (!x) return;
     var f = fatosDoDia(x.d).filter(function (y) { return y.id === id; })[0]; if (!f) return;
     var ev = (x.d.linhaDoTempo || []).filter(function (e) { return e.id === f.id; })[0] || (x.d.agenda || []).filter(function (e) { return e.id === f.id; })[0] || {};
     var link = urlSegura(ev.url || ev.fonteUrl || (ev.resultado && ev.resultado.url));
@@ -1732,7 +1779,7 @@
   function naSuaMesa(t) {
     if (!EM_WEB || !t) return '';
     var ef = efeito(t), sen = ef ? null : sentidoDoTexto(t), tx = ef || (sen && NSM[sen]); if (!tx) return '';
-    var p = perfil(), cot = cotAgora(), linhas = [];
+    var p = contaDoTopo(), cot = cotAgora(), linhas = [];
     if (!p || p.lado !== 'recebe') linhas.push({ t: 'Quem importa', x: tx.paga });
     if (!p || p.lado !== 'paga') linhas.push({ t: 'Quem exporta', x: tx.recebe });
     var minha = p && p.valor && cot != null ? '<p class="nsm-conta">Seus ' + usdCurto(p.valor) + (p.lado === 'recebe' ? ' valeriam ' : ' custariam ') + F.brl(p.valor * cot, 0) + ' agora.</p>' : '';
@@ -1890,6 +1937,8 @@
       if (go.dataset.selEv) { var alvo = document.querySelector('[data-ev="' + go.dataset.selEv + '"]'); if (alvo) alvo.scrollIntoView({ block: 'start' }); }
       return;
     }
+    var sf = e.target.closest('[data-sem-fato]');
+    if (sf && ARRASTE && ARRASTE.fatos) { var mf = ARRASTE.fatos[+sf.dataset.semFato]; if (mf) { conta('toque/semana-ponto'); mostrarFato(mf.f, mf.data); } return; }
     var pt = e.target.closest('.market-point');
     if (pt) { selecionarPonto(pt.dataset.id); if (EM_WEB) abrirAvisoDoFato(pt.dataset.id); return; }
     var gr = e.target.closest('[data-grafico]');
@@ -2261,10 +2310,14 @@
   // 08/12 (Diego): chamar a pessoa pelo nome quando ela colocou um no app
   function nomeDaPessoa() { var a = window.SpotPerfil && SpotPerfil.apelido && SpotPerfil.apelido(); if (!a) return ''; a = a.split(/[\s._-]+/)[0]; return a ? a.charAt(0).toUpperCase() + a.slice(1).toLowerCase() : ''; }
   // 09/12 (Diego): o topo mostra o valor anotado por último, seja no perfil ou num vencimento que ainda vai chegar
+  // o perfil com o valor e o lado da conta mais recente (para as falas do $pot)
+  function perfilDaConta() { var p = perfil(), c = contaDoTopo(); if (!p || !c || c === p) return p; var o = {}; for (var k in p) o[k] = p[k]; o.valor = c.valor; o.lado = c.lado || p.lado; o.cotAnotada = c.cotAnotada; o.em = c.em; return o; }
   function contaDoTopo() {
     var p = perfil(), hoje = hojeBR(), op = [];
     if (p && p.valor) op.push({ lado: p.lado, valor: p.valor, cotAnotada: p.cotAnotada, em: p.em || 0 });
     vencs().forEach(function (v) { if (v && v.valor && v.data >= hoje) op.push({ lado: v.lado, valor: v.valor, cotAnotada: v.cotAnotada, em: v.em || 0, venc: v.data }); });
+    try { var cc = JSON.parse(localStorage.getItem('spot-calc') || 'null'), tc = cc && TIPOS_CALC.filter(function (t) { return t.id === cc.tipo; })[0];
+      if (cc && cc.valor > 0 && cc.em) op.push({ lado: tc && !tc.paga ? 'recebe' : 'paga', valor: cc.valor, cotAnotada: cc.cotAnotada, em: cc.em }); } catch (e) {}
     if (!op.length) return p;
     op.sort(function (a, b) { return b.em - a.em; });
     return op[0];
@@ -2515,10 +2568,13 @@
         '<div class="calc-total"><span>' + (t.paga ? 'Você paga' : 'Você recebe') + '</span><b>R$ ' + F.num(total, 2) + '</b></div>';
       var msg = 'Olá, Diego! Vim pelo $pot e quero cotar uma operação.\n' + t.t + ': US$ ' + F.num(v, v % 1 ? 2 : 0) + '.' + (cot ? '\nSimulei no app com o dólar a R$ ' + F.num(cot, 4) + '.' : '');
       $('#calc-wa').href = linkWhats(msg);
+      // 09/12 (Diego): o valor digitado aqui também vale para as contas do app (topo, Na sua mesa), se for o mais recente
+      try { var ant = JSON.parse(localStorage.getItem('spot-calc') || 'null'); if (calc.mexeu && (!ant || ant.valor !== calc.valor || ant.tipo !== calc.tipo)) { calc.em = Date.now(); calc.cotAnotada = cot || null; } delete calc.mexeu; } catch (e) {}
       try { localStorage.setItem('spot-calc', JSON.stringify(calc)); } catch (e) {}
+      clearTimeout(folhaCalc.t); folhaCalc.t = setTimeout(function () { if (estado.dados && document.querySelector('.ct-topo') && document.querySelector('.ct-topo').outerHTML !== contaTopo(estado.dados)) { ultimaChave = null; render(estado.dados); } if (conversa && estado.dados) { try { conversa.trocar(CONVERSA.roteiro(ctxConversa(estado.dados, {})).filter(function (l) { return l.id === 'lado'; })[0]); } catch (e) { console.warn('trocar', e); } } }, 700);
     }
-    f.querySelectorAll('[data-tipo]').forEach(function (b) { b.onclick = function () { calc.tipo = b.dataset.tipo; conta2(); }; });
-    $('#calc-valor').addEventListener('input', function () { calc.valor = lerUSD(this.value) || 0; conta2(); });
+    f.querySelectorAll('[data-tipo]').forEach(function (b) { b.onclick = function () { calc.tipo = b.dataset.tipo; calc.mexeu = 1; conta2(); }; });
+    $('#calc-valor').addEventListener('input', function () { calc.valor = lerUSD(this.value) || 0; calc.mexeu = 1; conta2(); });
     $('#calc-wa').addEventListener('click', function () { conta('toque/pedir-cotacao/' + calc.tipo); });
     conta2();
   }

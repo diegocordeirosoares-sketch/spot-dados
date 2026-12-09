@@ -59,7 +59,7 @@
   function comecar(x) {
     if (x.d) window.SPOT_DADOS_EMBUTIDOS = x.d;
     window.__diego = x.dg || null;
-    var s = document.createElement('script'); s.src = 'painel.js?v=74';
+    var s = document.createElement('script'); s.src = 'painel.js?v=78';
     s.onload = function () { if (x.d) SpotDados.injetar(x.d, x.dg || null, x.viva); };
     document.body.appendChild(s);
   }
@@ -90,10 +90,20 @@
     // 07/12 (Diego): foto da Agência Brasil para o cartão de cada dia da Mesa (fotos/mesa.json, gravado pelo GitHub)
     var fotos = function () { pegar('fotos/mesa.json').then(function (f) { if (f && f.versao === 1 && f.dias) { extra.fotosMesa = f.dias; avisarPainel(); } }); };
     fotos(); setInterval(function () { if (document.visibilityState !== 'hidden') fotos(); }, 600000);
+    // 09/12 (Diego): a foto do dia chegou ao site minutos depois de ele abrir o app; ao voltar para o app, busca de novo
+    var fotosT = Date.now(); document.addEventListener('visibilitychange', function () { if (document.visibilityState !== 'hidden' && Date.now() - fotosT > 60000) { fotosT = Date.now(); fotos(); } });
     // 07/12: botão Ano = PTAX de cada dia dos últimos 13 meses (historico/ano.json, gravado todo dia útil pelo GitHub Actions)
     pegar('historico/ano.json').then(function (a) {
       if (a && a.versao === 1 && Array.isArray(a.pontos) && a.pontos.length) { extra.ano = a; guardar('spot-ano', a); avisarPainel(); }
     });
+    carregarDias();
+  }
+  // 09/12 (Diego): a Semana pulou a terça. O arquivo de ontem (historico/hoje-AAAA-MM-DD.json) só sai por volta das 6h30;
+  // quem abriu antes ficava sem o dia até fechar o app. Agora: tenta de novo ao voltar para o app (no máx. a cada 3 min)
+  // e, enquanto o arquivo não chega, monta o dia com a linha de 5 em 5 minutos que o servidor gravou.
+  var diasT = 0;
+  function carregarDias() {
+    diasT = Date.now();
     var dias = diasUteis(22), guardados = ler('spot-dias') || {};
     Promise.all(dias.map(function (iso) {
       if (guardados[iso]) return Promise.resolve([iso, guardados[iso].d, guardados[iso].dg]);
@@ -110,16 +120,29 @@
       avisarPainel();
       // 07/12: a Semana ganha a linha de 5 em 5 minutos que o servidor gravou em cada dia (só os 5 últimos, uma vez)
       dias.slice(0, 5).forEach(function (iso) {
-        var x = novo[iso]; if (!x || !x.d || (x.d.serie || []).length >= 30) return;
+        var x = novo[iso];
+        if (x && x.d && (x.d.serie || []).length >= 30) return;
+        if (!x && extra.dias[iso] && extra.dias[iso]._provisorio) return; // já montado da série nesta sessão
         fetch(URL_SERIE + '?dia=' + iso, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (sr) {
           if (!sr || !Array.isArray(sr.pontos) || sr.pontos.length < 3) return;
-          x.d = mesclar(x.d, sr); extra.dias[iso] = x.d;
-          try { localStorage.setItem('spot-dias', JSON.stringify(novo)); } catch (e) {}
+          if (x && x.d) {
+            x.d = mesclar(x.d, sr); extra.dias[iso] = x.d;
+            try { localStorage.setItem('spot-dias', JSON.stringify(novo)); } catch (e) {}
+          } else {
+            // sem o arquivo do dia: dia provisório só com a linha do servidor (não fica guardado no aparelho)
+            var ant = dias.filter(function (k) { return k < iso && extra.dias[k]; })[0], sa = ant && extra.dias[ant].serie || [];
+            var base = { versao: 1, _provisorio: true, edicao: { data: iso }, serie: [], linhaDoTempo: [], agenda: [], cotacao: { fechamentoAnterior: sa.length ? sa[sa.length - 1].valor : null } };
+            var dd = mesclar(base, sr); if (!dd.serie.length) return;
+            dd.cotacao.valor = dd.serie[dd.serie.length - 1].valor; extra.dias[iso] = dd;
+          }
           avisarPainel();
         }).catch(function () {});
       });
     });
   }
+  function faltaDia() { return diasUteis(5).some(function (iso) { return !extra.dias[iso] || extra.dias[iso]._provisorio; }); }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState !== 'hidden' && faltaDia() && Date.now() - diasT > 180000) carregarDias(); });
+  setInterval(function () { if (document.visibilityState !== 'hidden' && faltaDia()) carregarDias(); }, 600000);
   carregarExtra();
   setInterval(function () { if (document.visibilityState !== 'hidden') pegar('videos.json').then(function (v) { if (v && Array.isArray(v.videos)) { extra.videos = v.videos; guardar('spot-videos', v); avisarPainel(); } }); }, 300000);
   document.addEventListener('visibilitychange', atualizar);
