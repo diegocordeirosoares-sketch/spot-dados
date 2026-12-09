@@ -1178,9 +1178,34 @@
       return '<button type="button" class="pend" data-midia="' + esc(it.m.id) + '" style="left:' + it.x.toFixed(1) + 'px;top:' + top.toFixed(1) + 'px" aria-label="' + rot + '">' +
         thumbMidia(it.m, 'pend-th') + '<span class="pend-haste" style="height:' + Math.max(4, it.y - top - alt - 2).toFixed(1) + 'px"></span></button>';
     }).join('');
+    if (!faixa) desviarPend(cam);
     // o fio vai dentro do gráfico, por baixo da linha e das etiquetas dos avisos
     var sv = $('#fig svg');
     if (sv) { sv.querySelectorAll('.fio-m').forEach(function (e) { e.remove(); }); if (fios) { var df = sv.querySelector('defs'); if (df) df.insertAdjacentHTML('afterend', fios); else sv.insertAdjacentHTML('afterbegin', fios); } }
+  }
+  // 09/12 (Diego): a capa do áudio no gráfico não pode cobrir informação (etiqueta do aviso, máx/mín, dia, pontos).
+  // Se cobre: desce para baixo do ponto; se ainda cobre, encolhe (em cima ou embaixo); por último fica bem apagada.
+  function desviarPend(cam) {
+    var fig = $('#fig'); if (!fig) return;
+    var obst = [];
+    fig.querySelectorAll('svg text, svg .tag-valor rect, svg .aviso-tag, svg .market-point .center, svg .fita-fato, svg .agora-pt').forEach(function (e) { var r = e.getBoundingClientRect(); if (r.width && r.height) obst.push(r); });
+    document.querySelectorAll('#fita-midia .fita-dia, .fita .fita-dia').forEach(function (e) { var r = e.getBoundingClientRect(); if (r.width) obst.push(r); });
+    var fr = fig.getBoundingClientRect();
+    var bate = function (r) { return r.top < fr.top - 2 || r.bottom > fr.bottom + 2 || obst.some(function (o) { return r.left < o.right + 2 && r.right > o.left - 2 && r.top < o.bottom + 2 && r.bottom > o.top - 2; }); };
+    cam.querySelectorAll('.pend:not(.pend-faixa)').forEach(function (b) {
+      var th = b.querySelector('.pend-th'), ha = b.querySelector('.pend-haste'); if (!th) return;
+      var yPt = +b.dataset.y; if (!yPt) { yPt = (parseFloat(b.style.top) || 0) + th.offsetHeight + (ha ? ha.offsetHeight : 0) + 2; b.dataset.y = yPt; } b.classList.remove('pend-apagada');
+      var tenta = function (mini, embaixo) {
+        b.classList.toggle('pend-mini', mini); b.classList.toggle('pend-baixo', embaixo);
+        var h = th.offsetHeight, gap = mini ? 6 : 10;
+        var top = embaixo ? yPt + 2 : Math.max(2, yPt - h - gap);
+        b.style.top = top.toFixed(1) + 'px';
+        if (ha) { ha.style.height = Math.max(3, embaixo ? gap : yPt - top - h - 2).toFixed(1) + 'px'; }
+        return !bate(th.getBoundingClientRect());
+      };
+      if (tenta(false, false) || tenta(false, true) || tenta(true, false) || tenta(true, true)) return;
+      tenta(true, false); b.classList.add('pend-apagada');
+    });
   }
   function midiaPorId(id) {
     var hoje = hojeData(estado.dados), todas = [];
@@ -1355,7 +1380,7 @@
     }).join('');
     var cam = $('#fita-midia'); if (cam) cam.innerHTML = '';
     pendurarMidia(estado.fita === 'semana' ? pend : []); // 09/12 (Diego): no Mês não aparece o áudio
-    if (cam) cam.insertAdjacentHTML('afterbegin', rot);
+    if (cam) { cam.insertAdjacentHTML('afterbegin', rot); desviarPend(cam); }
     var fs0 = $('.fita-semana b'), vv = pts.map(function (q) { return q[2]; });
     if (fs0 && vv.length) fs0.textContent = 'R$ ' + F.num(Math.min.apply(null, vv), 3) + ' a ' + F.num(Math.max.apply(null, vv), 3);
   }
@@ -2028,6 +2053,15 @@
     function piscar() { if (!olhos) return; olhos.style.transitionDuration = '.08s'; olhos.style.transform += ' scaleY(.12)'; setTimeout(function () { olhar(ox, oy); setTimeout(function () { olhos.style.transitionDuration = '.35s'; }, 90); }, 110); }
     function antena() { if (!document.contains(svg)) return; comTaxa = !comTaxa && !!tx.taxa; try { SpotDesenho.antena(svg, pre, comTaxa ? tx.taxa : '', tx.sentido || 'eq', false); } catch (e) {} setTimeout(antena, comTaxa ? 3200 : 1100); }
     if (tx.taxa && !op.semAntena) antena();
+    // 09/12 (Diego): no áudio (e nos outros quadros) os olhos não ficam parados: alternam entre a variação do dia e o humor dele
+    var placarOn = true;
+    (function placarVivo() {
+      if (!document.contains(svg)) return;
+      var dec = spot && spot.decisao && spot.decisao();
+      placarOn = !placarOn && !!(dec && dec.variacao != null && !isNaN(dec.variacao));
+      try { SpotDesenho.placar(svg, pre, dec, placarOn); } catch (e) {}
+      setTimeout(placarVivo, placarOn ? 4000 : 3500);
+    })();
     if (QUIETO) return;
     var t = setInterval(function () {
       if (!document.contains(svg)) { clearInterval(t); return; }
@@ -3091,12 +3125,18 @@
       spot.el.classList.add('solto');
       var w = spot.el.offsetWidth || 88, h = spot.el.querySelector('.sw-botao').offsetHeight || 82, esq, topo;
       if (flutua) {
-        var b = escolherLugar(); web.lugarXY = { x: b.x, y: b.y }; esq = b.x; topo = b.y;
+        // 09/12 (Diego): parado, ele procura um vão livre; se não acha, diminui e procura de novo; se nem assim cabe, fica bem apagado
+        spot.el.classList.remove('mini');
+        var b = escolherLugar();
+        if (b.cobrindo) { spot.el.classList.add('mini'); var b2 = escolherLugar(); b = b2; }
+        web.lugarXY = { x: b.x, y: b.y }; esq = b.x; topo = b.y;
         spot.el.classList.toggle('cobrindo', b.cobrindo && !spot.aberto());
       } else {
-        spot.el.classList.remove('cobrindo');
         esq = Math.max(6, Math.min(innerWidth - w - 6, web.pos.x * innerWidth));
         topo = Math.max(6, Math.min(innerHeight - h - 6, web.pos.y * innerHeight));
+        // 09/12 (Diego): mesmo onde a pessoa deixou, se cobre informação ele apaga (volta a acender ao tocar ou rolar)
+        var cbx = spot.el.querySelector('.sw-botao').getBoundingClientRect();
+        spot.el.classList.toggle('cobrindo', !spot.aberto() && cobre(caixasDeInformacao(), esq, topo, cbx.width || w, cbx.height || h) > 0.03);
       }
       spot.el.style.left = esq + 'px'; spot.el.style.top = topo + 'px';
       var doca = ($('.doca') || $('.spot-dock') || { getBoundingClientRect: function () { return { top: innerHeight }; } }).getBoundingClientRect().top;
@@ -3119,7 +3159,9 @@
   function reposicionar(espera) { clearTimeout(timerLugar); timerLugar = setTimeout(function () { if (spot && !spot.aberto()) colocarSpot(); }, espera == null ? 180 : espera); }
   if (EM_WEB) {
     var rolEl = document.getElementById('rolagem');
-    if (rolEl) rolEl.addEventListener('scroll', function () { reposicionar(220); }, { passive: true });
+    // 09/12 (Diego): rolando, o $pot fica aceso; quando a tela para, ele confere se está cobrindo algo
+    var tRol = null;
+    if (rolEl) rolEl.addEventListener('scroll', function () { document.body.classList.add('rolando-tela'); clearTimeout(tRol); tRol = setTimeout(function () { document.body.classList.remove('rolando-tela'); }, 260); reposicionar(280); }, { passive: true });
     addEventListener('resize', function () { reposicionar(100); });
     // conteúdo que chega depois (lista, vídeos, textos novos) pode ocupar o lugar dele: confere de novo
     if (rolEl && window.MutationObserver) new MutationObserver(function () { if (spot && spot.el.classList.contains('flutua')) reposicionar(350); }).observe(rolEl, { childList: true, subtree: true });

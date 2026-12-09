@@ -2046,3 +2046,15 @@ body.em-web .fita[data-modo="semana"] .fita-leg{display:none}
 .fita .fig .fita-fato-g{cursor:pointer}.fita .fig .fita-fato-g .hit-zone{fill:transparent;stroke:none;pointer-events:all}
 .fita .fig .fita-fato-g.sel .fita-fato{fill:var(--chart-blue);r:5.5}
 .fita .fig{-webkit-user-select:none;user-select:none}
+.ouvir,.sroda,.ou-spot{--placa-tx:#16181B}
+/* 09/12 (Diego): capa do áudio desvia da informação: embaixo do ponto, menor ou apagada */
+.pend.pend-baixo{flex-direction:column-reverse}
+body.em-web .fita .pend.pend-mini .pend-th{width:18px;height:24px;border-radius:4px;border-width:1px}
+body.em-web .fita .pend.pend-mini .pend-th u{display:none}
+body.em-web .fita .pend.pend-apagada .pend-th{opacity:.28}
+/* 09/12 (Diego): o $pot não incomoda. Parado e cobrindo informação: menor e/ou apagado; rolando a tela: aceso */
+.sw.solto.mini{transform:scale(.64);transform-origin:0 0}
+.sw.solto.cobrindo .sw-botao,.sw.solto.cobrindo .spot-n{opacity:.2!important;transition:opacity .3s}
+body.rolando-tela .sw.solto .sw-botao,body.rolando-tela .sw.solto .spot-n{opacity:1!important;transition:opacity .15s}
+.sw.solto{transition:left .35s ease,top .35s ease,transform .3s ease}
+.sw.solto.arrastando{transition:none}
