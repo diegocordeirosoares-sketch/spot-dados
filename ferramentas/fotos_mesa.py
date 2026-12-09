@@ -196,7 +196,10 @@ def main():
             # Dado de fora (Payroll, CPI) ou assunto sem foto própria: vale uma foto do dólar, do mercado ou do tema.
             x = escolher(data, ps, tema + ['dolar', 'cambio', 'moeda', 'mercado', 'bolsa', 'economia'], banco, usadas, 1)
         if not x:
-            print(chave, 'sem foto que combine:', tits[0][:70]); continue
+            # 09/12 (Diego): ainda ficava sem foto quando as fotos do tema já tinham sido usadas: pode repetir uma foto de dias anteriores
+            x = escolher(data, ps, tema + ['dolar', 'cambio', 'moeda', 'mercado', 'bolsa', 'economia', 'juros', 'banco central', 'fazenda', 'inflacao'], banco, set(), 1)
+        if not x:
+            print(chave, 'sem foto que combine (o app usa a nota de US$ 100):', tits[0][:70]); continue
         arq = 'mesa-' + chave.replace(':', '-') + '.jpg'
         try:
             img = get(x['imagem'], True)

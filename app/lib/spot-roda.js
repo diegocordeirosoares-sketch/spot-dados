@@ -30,7 +30,7 @@
     { id: 'acompanha', t: 'Só acompanho', s: 'ver o dólar, sem conta', conta: 'acompanha', rot: '',
       f: 'Para quem acompanha, o dólar vale entender o que mexe com o seu bolso. Eu te conto o que aconteceu e o que vem por aí, sem jargão.' }
   ];
-  var FICHAS = [10000, 50000, 200000];
+  var FICHAS = [10000, 50000, 100000, 200000]; // 09/12 (Diego): faltava 100 mil
   var REGRA = 'Em qualquer lado, o planejamento vale mais que a cotação.';
 
   var CSS = [
