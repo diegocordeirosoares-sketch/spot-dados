@@ -1503,6 +1503,22 @@
     return (dg && dg.textos || []).filter(function (t) { return t && t.titulo; });
   }
   // 05/12 (Diego): Mesa = cartões grandes no alto (vídeos e o fato de cada dia) + linhas como no "O que mexeu" + foto no fim
+  // 09/12 (Diego, post de referência): o resultado mostra o número decisivo grande, uma linha de apoio e a fonte.
+  // Tira o número da própria frase da rotina: faixa ("4,00% a 4,25%") ou valor único ("10,50%").
+  function destaqueDoResultado(frase, titulo) {
+    var t = String(frase || ''), m = /(\d+(?:,\d+)?%)\s*(?:a|e|-)\s*(\d+(?:,\d+)?%)/.exec(t) || /(\d+(?:,\d+)?%)/.exec(t); if (!m) return null;
+    var faixa = !!m[2], antes = t.slice(0, m.index).replace(/[,;:\s]*(para|em|a|de)?\s*$/i, '').trim(), depois = t.slice(m.index + m[0].length).replace(/^[\s,.;:]+/, '').trim();
+    var juros = /juro|fed|copom|selic|taxa/i.test((titulo || '') + ' ' + t), selic = /copom|selic/i.test((titulo || '') + ' ' + t);
+    antes = antes.replace(/^(a\s+)?(taxa\s+)?selic\s+/i, '').trim(); depois = depois.replace(/^ao\s+ano\b[\s,.;:]*/i, '').trim();
+    return { rot: faixa ? (selic ? 'Selic entre' : juros ? 'Juros entre' : 'Entre') : (selic ? 'Selic em' : juros ? 'Juros em' : ''), num: faixa ? m[1] + ' e ' + m[2] : m[1],
+      apoio: antes ? antes.charAt(0).toUpperCase() + antes.slice(1) : '', resto: depois ? depois.charAt(0).toUpperCase() + depois.slice(1).replace(/\.?\s*$/, '.') : '' };
+  }
+  function blocosDestaque(dq, fonte) {
+    return [{ t: 'destaque', rot: dq.rot, num: dq.num, apoio: dq.apoio, resto: dq.resto, fonte: fonte || '' }];
+  }
+  function htmlDestaque(dq, cls) {
+    return '<span class="' + cls + '">' + (dq.rot ? '<small>' + esc(dq.rot) + '</small>' : '') + '<strong>' + esc(dq.num) + '</strong>' + (dq.apoio ? '<em>' + esc(dq.apoio) + '</em>' : '') + '</span>';
+  }
   function fatoForte(x) {
     var s = x.d.serie || [], fs = fatosDoDia(x.d).filter(function (f) { return !f.textoId || f.frase; });
     if (!fs.length) return null;
@@ -1549,6 +1565,13 @@
       RES_DE[k] = ix; RES_ORDEM.push(ix);
     }
     return { url: RESERVA[ix][0], credito: RESERVA[ix][1] };
+  }
+  function fotoDoResultado(chave, pais, usadas) {
+    var ordem = pais === 'BR' ? [2, 5, 7, 1, 0, 3, 4, 6] : [0, 3, 4, 6, 2, 5, 7, 1], k = String(chave), h = 0;
+    for (var i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0;
+    var tema = 4, ini = h % tema;
+    for (var n = 0; n < ordem.length; n++) { var ix = ordem[n < tema ? (ini + n) % tema : n]; if (usadas.indexOf(RESERVA[ix][0]) < 0) return { url: RESERVA[ix][0], credito: RESERVA[ix][1] }; }
+    return fotoReserva(chave);
   }
   function fotoDoDado(x, f) {
     var fm = EXTRA.fotosMesa && EXTRA.fotosMesa[x.data + ':' + f.id];
@@ -1607,10 +1630,39 @@
     });
     return out;
   }
+  // 09/12 (Diego: "o mais importante era o resultado"): texto da rotina "Resultado - Copom/Juros nos EUA" vira cartão de
+  // resultado: número grande, apoio em azul, uma linha curta, fonte e foto própria. A leitura longa fica só na tela aberta.
+  function resultadoDoTexto(t, data) {
+    if (!t || !/^\s*resultado\b/i.test(t.titulo || '')) return null;
+    var tit = String(t.titulo || ''), br = /copom|selic|brasil/i.test(tit + ' ' + (t.texto || '').slice(0, 200)), eua = /fed|fomc|eua/i.test(tit);
+    if (!br && !eua) return null;
+    var limpa = function (x) { return String(x || '').replace(/[*_]/g, '').replace(/[▲▼]/g, '').replace(/\s+/g, ' ').trim(); };
+    var bal = String(t.texto || '').split('\n').map(function (l) { return l.trim(); }).filter(function (l) { return /^[•\-]/.test(l); }).map(function (l) { return limpa(l.replace(/^[•\-]\s*/, '')); });
+    var i0 = -1; bal.forEach(function (b, i) { if (i0 < 0 && /\d%/.test(b) && /selic|juros|taxa/i.test(b.split(':')[0])) i0 = i; });
+    if (i0 < 0) return null;
+    var b0 = bal[i0], val = b0.indexOf(':') >= 0 ? b0.slice(b0.indexOf(':') + 1).trim() : b0, par = '';
+    val = val.replace(/\(([^)]*)\)/, function (m, c) { par = c.trim(); return ''; }).trim();
+    var dq = destaqueDoResultado(val, br ? 'Selic Copom' : 'Juros Fed'); if (!dq) return null;
+    dq.apoio = [dq.apoio, par].filter(Boolean).join(', '); dq.apoio = dq.apoio.charAt(0).toUpperCase() + dq.apoio.slice(1);
+    var curtas = bal.filter(function (b, i) { return i !== i0; }).map(function (b) { return b.split(/\.\s/)[0].replace(/\.$/, ''); }).filter(function (u) { return u.length <= 60; }).slice(0, 2);
+    dq.resto = curtas.length ? curtas.join('. ') + '.' : '';
+    var x = diaDaChave(data), ev = x && (x.d.agenda || []).filter(function (e) { return e.tipo === (br ? 'copom' : 'fed'); })[0];
+    var titulo = ev ? ev.titulo : (br ? 'Decisão de juros no Brasil (Copom)' : 'Decisão de juros nos EUA (Fed)');
+    var cart = CARTOES.filter(function (c) { return c.manchete === titulo && c.foto; })[0];
+    return { dq: dq, titulo: titulo, fonte: (ev && ev.fonte) || (br ? 'Banco Central' : 'Federal Reserve'), pais: br ? 'BR' : 'US',
+      foto: cart ? cart.foto : fotoDoResultado(data + ':' + (ev ? ev.id : 'tx'), br ? 'BR' : 'US', CARTOES.map(function (c) { return c.foto && c.foto.url; })) };
+  }
+  function infoDoResultadoTexto(rt, data, hora) {
+    var x = diaDaChave(data), fc = x ? fechamentoDia(x) : {}, sg = sinal(fc.pct), hoje = estado.dados && data === hojeData(estado.dados);
+    return { tipo: 'texto', data: data, sub: 'Resultado', rotulo: diaLongo(data) + '  ·  ' + hora + '  ·  ' + (rt.pais === 'BR' ? 'Brasil' : 'EUA'),
+      manchete: rt.titulo, blocos: blocosDestaque(rt.dq, rt.fonte), foto: rt.foto,
+      peRot: fc.valor != null ? (hoje ? 'Dólar agora' : 'Dólar no dia') : '', peValor: fc.valor != null ? 'R$ ' + F.num(fc.valor, 3) : '', pePct: fc.pct != null ? F.pct(Math.abs(fc.pct)) : '', peSg: sg };
+  }
   function infoDoTexto(id) {
     var d = estado.dados || {}, e = (d.linhaDoTempo || []).filter(function (x) { return x.id === id; })[0];
     if (!e) return null;
     var data = F.dataISO(e.em), fm = EXTRA.fotosMesa || {}, ft = fm[data + ':tx:' + String(e.id).replace(/^dg-/, '')];
+    var rtE = resultadoDoTexto(e, data); if (rtE) return infoDoResultadoTexto(rtE, data, horaDe(e.em));
     var rot = diaCurto(data).toUpperCase() + ' ' + MESES[+data.slice(5, 7) - 1].toUpperCase() + '  ·  ' + horaDe(e.em).toUpperCase() + '  ·  DO DIEGO';
     return { tipo: 'texto', data: data, sub: 'Do Diego', rotulo: rot, manchete: semEmoji(e.titulo || '').replace(/\s+-\s+\d{1,2}h\d{0,2}$/, ''), blocos: blocosDoTexto(e.texto),
       foto: (ft && /\/Ag[êe]ncia Brasil$/.test(ft.credito || '') ? fotoSegura(ft) : null) || fotoReserva('tx:' + data + ':' + e.id) };
@@ -1624,13 +1676,16 @@
     var rot = function (hora, quem) { return diaCurto(data).toUpperCase() + ' ' + MESES[+data.slice(5, 7) - 1].toUpperCase() + '  ·  ' + hora.toUpperCase() + '  ·  ' + quem; };
     if (tipo === 'tx') {
       var t = textosDoDia(data).filter(function (x) { return String(x.id) === id; })[0]; if (!t) return null;
+      var rtL = resultadoDoTexto(t, data); if (rtL) return infoDoResultadoTexto(rtL, data, horaDe(t.publicadoEm || t.criadoEm));
       return { tipo: 'texto', data: data, sub: 'Do Diego', rotulo: rot(horaDe(t.publicadoEm || t.criadoEm), 'DO DIEGO'), manchete: semEmoji(t.titulo || '').replace(/\s+-\s+\d{1,2}h\d{0,2}$/, ''), blocos: blocosDoTexto(t.texto), foto: foto };
     }
     var x = diaDaChave(data);
     if (!x && estado.dados && data === hojeData(estado.dados)) x = { data: data, d: estado.dados };
     var f = x && fatosDoDia(x.d).filter(function (y) { return y.id === id; })[0]; if (!f) return null;
-    var bl = []; if (f.frase) bl.push({ t: 'p', x: semEmoji(f.frase) }); if (f.fonte) bl.push({ t: 'p', k: 'Fonte', x: f.fonte });
-    return { tipo: 'texto', data: data, sub: f.agenda ? 'Agenda do câmbio' : 'Mercado', rotulo: rot(horaDe(f.em), f.agenda ? 'DADO' : 'MERCADO'), manchete: semEmoji(f.titulo), blocos: bl, foto: foto };
+    // 09/12 (Diego): decisão de juros (Fed, Copom) sai na imagem com o número grande, como no cartão
+    var dqL = f.frase && /fed|fomc|copom|selic|juros/i.test((f.tipo || '') + ' ' + (f.titulo || '')) ? destaqueDoResultado(f.frase, f.titulo) : null;
+    var bl = dqL ? blocosDestaque(dqL, f.fonte) : []; if (!dqL) { if (f.frase) bl.push({ t: 'p', x: semEmoji(f.frase) }); if (f.fonte) bl.push({ t: 'p', k: 'Fonte', x: f.fonte }); }
+    return { tipo: 'texto', data: data, sub: dqL ? 'Resultado' : f.agenda ? 'Agenda do câmbio' : 'Mercado', rotulo: rot(horaDe(f.em), f.agenda ? 'DADO' : 'MERCADO'), manchete: semEmoji(f.titulo), blocos: bl, foto: foto };
   }
   // 09/12 (Diego): enviar o trecho do gráfico (Dia ou Semana) como imagem, com uma frase sobre o momento e o link do app
   var LEIS = ['O dólar da tela é igual para todos. O seu depende do que você precisa fazer, e quando.', 'Planejamento vale mais que a cotação.', 'Hedge: a capacidade de decidir o futuro antes que ele decida por você.'];
@@ -1821,11 +1876,17 @@
         // foto própria do resultado; sem ela, uma da reserva (nunca a mesma do cartão do dia)
         var fmR = EXTRA.fotosMesa && EXTRA.fotosMesa[x.data + ':' + f.id], ftDia = fotoDoDia(x, fatoForte(x) || f);
         ft = (fmR && /\/Ag[êe]ncia Brasil$/.test(fmR.credito || '') ? fotoSegura(fmR) : null);
-        if (!ft || (ftDia && ft.url === ftDia.url)) { ft = fotoReserva(x.data + ':' + f.id); for (var nR = 1; ftDia && ft && ft.credito === ftDia.credito && nR < 9; nR++) ft = fotoReserva(x.data + ':' + f.id + ':' + nR); } // a reserva tem a mesma foto que o robô às vezes acha
+        // 09/12 (Diego: "lembre de variar a imagem"): nunca a foto de outro cartão; Brasil (Copom) puxa foto brasileira (BC, reais), EUA puxa nota de dólar
+        var usadas = CARTOES.map(function (c) { return c.foto && c.foto.url; }).concat(ftDia ? [ftDia.url] : []);
+        // o robô às vezes baixa a mesma foto da reserva (mesmo crédito): conta como usada
+        CARTOES.concat(ftDia ? [{ foto: ftDia }] : []).forEach(function (c) { var cr = c.foto && c.foto.credito; RESERVA.forEach(function (rv) { if (cr && rv[1] === cr && /Casal|Neddermeyer/.test(cr) && /mesa-|fotos\//.test(c.foto.url)) usadas.push(rv[0]); }); });
+        if (!ft || usadas.indexOf(ft.url) >= 0) ft = fotoDoResultado(x.data + ':' + f.id, ev.pais, usadas);
         var paisR = ev.pais ? (ev.pais === 'US' ? 'EUA' : ev.pais === 'BR' ? 'Brasil' : ev.pais) : '', frR = r.frase.replace(/;\s*(\S)/g, function (m, c) { return '. ' + c.toUpperCase(); }).replace(/\.?\s*$/, '.');
-        info.tipo = 'texto'; info.sub = 'Resultado'; info.rotulo = rotDia(x.data) + '  ·  ' + horaDe(r.em || f.em) + (paisR ? '  ·  ' + paisR : ''); info.blocos = [{ t: 'frase', x: frR }];
+        var dq = destaqueDoResultado(r.frase, f.titulo);
+        info.tipo = 'texto'; info.sub = 'Resultado'; info.rotulo = rotDia(x.data) + '  ·  ' + horaDe(r.em || f.em) + (paisR ? '  ·  ' + paisR : '');
+        info.blocos = dq ? blocosDestaque(dq, ev.fonte || r.fonte) : [{ t: 'frase', x: frR }];
         corpo = '<span class="mc-cab"><span class="mc-eti">' + rotDia(x.data) + ' · ' + horaDe(r.em || f.em) + (paisR ? ' · ' + esc(paisR) : '') + ' · resultado</span><b>' + esc(f.titulo) + '</b></span>' +
-          '<p class="mc-frase">' + esc(frR) + '</p>' + pe;
+          (dq ? htmlDestaque(dq, 'mc-num') + (dq.resto ? '<p class="mc-resto">' + esc(dq.resto) + '</p>' : '') + ((ev.fonte || r.fonte) ? '<span class="mc-fonte">Fonte: ' + esc(ev.fonte || r.fonte) + '</span>' : '') : '<p class="mc-frase">' + esc(frR) + '</p>') + pe;
       } else {
         var itens = fatosDoDia(x.d).filter(function (o) { return !o.textoId || o.id === f.id; });
         // até 5 linhas, sempre com o destaque
@@ -1867,7 +1928,9 @@
     if (tipo === 'tx') {
       var t = textosDoDia(data).filter(function (x) { return x.id === id; })[0]; if (!t) return;
       verNovidade('diego:texto:' + id, 'dg-' + id);
-      return abrirFolha('<p class="folha-eti">do Diego · ' + diaLongo(data).toLowerCase() + ' · ' + horaDe(t.publicadoEm || t.criadoEm) + '</p><h3>' + esc(t.titulo) + '</h3>' + '<div class="rico-claro">' + textoRico(t.texto) + '</div>' + naSuaMesa(t) + '<button class="folha-leve" type="button" data-fechar>Fechar</button>', true, 'item'); // 09/12 (Diego): o texto primeiro, "Na sua mesa" discreto depois
+      var rtF = resultadoDoTexto(t, data);
+      return abrirFolha('<p class="folha-eti">do Diego · ' + diaLongo(data).toLowerCase() + ' · ' + horaDe(t.publicadoEm || t.criadoEm) + '</p><h3>' + esc(rtF ? rtF.titulo : t.titulo) + '</h3>' +
+        (rtF ? htmlDestaque(rtF.dq, 'fi-num') + (rtF.dq.resto ? '<p class="folha-sub fi-noticia">' + esc(rtF.dq.resto) + '</p>' : '') + '<p class="fi-fonte">Fonte: ' + esc(rtF.fonte) + '</p>' : '') + '<div class="rico-claro">' + textoRico(t.texto) + '</div>' + naSuaMesa(t) + '<button class="folha-leve" type="button" data-fechar>Fechar</button>', true, 'item'); // 09/12 (Diego): o texto primeiro, "Na sua mesa" discreto depois
     }
     var x = diaDaChave(data); if (!x) return;
     var f = fatosDoDia(x.d).filter(function (y) { return y.id === id; })[0]; if (!f) return;
@@ -1875,7 +1938,9 @@
     var link = urlSegura(ev.url || ev.fonteUrl || (ev.resultado && ev.resultado.url));
     return abrirFolha('<p class="folha-eti">' + (f.agenda ? 'dado' : 'mercado') + ' · ' + diaLongo(data).toLowerCase() + ' · ' + horaDe(f.em) + '</p><h3>' + esc(f.titulo) + '</h3>' +
       // 09/12 (Diego: "o quadro está maior que a notícia, parece propaganda"): a notícia vem primeiro e o "Na sua mesa" fica discreto embaixo
-      (f.frase ? '<p class="folha-sub fi-noticia">' + esc(f.frase) + '</p>' : '') + (f.fonte ? '<p class="folha-nota">Fonte: ' + esc(f.fonte) + '</p>' : '') + naSuaMesa(ev.tipo ? ev : { titulo: f.titulo, texto: f.frase }) +
+      (function () { var rr = ev.resultado, dq = rr && rr.frase && typeof rr.realizado !== 'number' ? destaqueDoResultado(rr.frase, f.titulo) : null;
+        if (!dq) return f.frase ? '<p class="folha-sub fi-noticia">' + esc(f.frase) + '</p>' : '';
+        return htmlDestaque(dq, 'fi-num') + (dq.resto ? '<p class="folha-sub fi-noticia">' + esc(dq.resto) + '</p>' : ''); })() + (f.fonte ? '<p class="folha-nota">Fonte: ' + esc(f.fonte) + '</p>' : '') + naSuaMesa(ev.tipo ? ev : { titulo: f.titulo, texto: f.frase }) +
       (link ? '<a class="folha-ok" href="' + esc(link) + '" target="_blank" rel="noopener">Ver na fonte</a>' : '') + '<button class="folha-leve" type="button" data-fechar>Fechar</button>', true, 'item');
   }
   // 08/12 (proposta estratégica): cada aviso termina no que ele muda para quem importa ou exporta,

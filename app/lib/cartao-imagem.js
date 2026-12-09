@@ -116,6 +116,16 @@
                 if (!so) ctx.fillText(vl, xr, y);
                 ctx.textAlign = 'left'; y += 30; fio();
               });
+            } else if (b.t === 'destaque') {
+              // 09/12 (Diego): resultado com o número decisivo grande, apoio em azul, o resto e a fonte (igual ao cartão do app)
+              y += 30; fio(); y += 66;
+              if (b.rot) { T('400 30px ' + F.sans, COR.rot); if (!so) ctx.fillText(b.rot, IX, y); }
+              var tn = 118; T('300 ' + tn + 'px ' + F.serif, COR.texto); while (ctx.measureText(b.num).width > IW && tn > 70) { tn -= 4; T('300 ' + tn + 'px ' + F.serif, COR.texto); }
+              y += tn + 6; if (!so) ctx.fillText(b.num, IX - 4, y);
+              if (b.apoio) { y += 70; T('600 36px ' + F.sans, '#8FB0FF'); if (!so) ctx.fillText(b.apoio, IX, y); }
+              if (b.resto) { y += 14; T('400 31px ' + F.sans, COR.suave); quebrar(ctx, b.resto, IW).forEach(function (l) { y += 46; if (!so) ctx.fillText(l, IX, y); }); }
+              if (b.fonte) { y += 52; T('400 26px ' + F.sans, COR.cinza); if (!so) ctx.fillText('Fonte: ' + b.fonte, IX, y); }
+              y += 6;
             } else if (b.t === 'titulo') {
               y += 76; T('600 24px ' + F.mono, COR.azul); if (!so) espacado(ctx, b.x.toUpperCase(), IX, y, 1.5); y += 4;
             } else if (b.t === 'lista') {
