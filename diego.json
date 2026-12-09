@@ -59,7 +59,37 @@
       "criadoEm": "2026-12-09T11:50:57-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-09T11:50:57-03:00"
+    },
+    {
+      "id": "20261209-155031-expectativa-dado-4893",
+      "tipo": "expectativa-dado",
+      "titulo": "Expectativa - Juros nos EUA (16h)",
+      "texto": "*EXPECTATIVA - Juros nos EUA (16h) - 09/12*\n\n*Esperado:* alta de 0,25 ponto, para 4,00% a 4,25%.\n\n• *Tom duro, mais altas à frente* → dólar tende a subir ▲\n• *Sinal de pausa* → dólar tende a cair ▼\n\n*Dólar agora:* -0,6% no dia ▼\n*16h30:* entrevista do presidente do Fed.",
+      "resumo": null,
+      "criadoEm": "2026-12-09T15:50:31-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-09T15:50:31-03:00"
+    },
+    {
+      "id": "20261209-160705-dado-d9cc",
+      "tipo": "dado",
+      "titulo": "Resultado - Juros nos EUA",
+      "texto": "*16h10 · Resultado · JUROS NOS EUA*\n\n• Juros: *4,00% a 4,25%* (alta de 0,25 ponto, como esperado)\n• Votação: *unânime*, 12 a 0\n• Juros projetados para o fim de 2027: *4,6%* (antes: 4,1%) ▲ mais juros à frente\n\n*Leitura:* a alta veio como previsto, mas o Fed passou a indicar novas altas em 2027. Tom duro.\n\n*Dólar:* queda no dia diminuiu, de -0,6% para -0,4%.\n\n*16h30:* entrevista do presidente do Fed.",
+      "resumo": null,
+      "criadoEm": "2026-12-09T16:07:05-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-09T16:07:05-03:00"
+    },
+    {
+      "id": "20261209-170045-dado-7d9b",
+      "tipo": "dado",
+      "titulo": "Entrevista do presidente do Fed",
+      "texto": "*17h · Entrevista do presidente do Fed*\n\n• *Tom:* firme contra a inflação, mas sem sinal de aceleração das altas.\n• *Frase:* \"A inflação está alta demais\", mas \"o Fed não está atrás da curva\".\n\n*Dólar:* devolveu a reação à decisão e voltou a cair, de -0,4% para -0,7% no dia ▼",
+      "resumo": null,
+      "criadoEm": "2026-12-09T17:00:45-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-09T17:00:45-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-09T11:50:57-03:00"
+  "atualizadoEm": "2026-12-09T17:00:45-03:00"
 }

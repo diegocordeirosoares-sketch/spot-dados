@@ -2012,7 +2012,7 @@ body.em-web .mc-eti,body.em-web .mesa-top span,body.em-web .mc-pe small,body.em-
 .folha-item .rico .r-prox p{font-size:13px}
 .folha-item .rico .r-lin{padding:6px 12px}
 .folha-item .rico .r-frase{font-size:14.5px}
-.folha-item .nsm-conta{font-size:12.5px}
+.folha-item .nsm-conta{font-size:12px}
 .folha-item h3{margin-bottom:4px}
 /* 08/12 (Diego): $pot pequeno no cabeçalho do aviso quando não cabe acima do cartão */
 .mi-spot.mi-spot-p{position:static;flex:none;width:54px;height:46px;margin:0 -2px 0 0;transition:none}
@@ -2062,3 +2062,28 @@ body.rolando-tela .sw.solto .sw-botao,body.rolando-tela .sw.solto .spot-n{opacit
 body.em-web .atualizado{flex-wrap:wrap;row-gap:1px}
 body.em-web .atualizado .atraso{flex-basis:100%;padding-left:16px;font-size:12px;font-weight:500;color:#8A8F96;white-space:nowrap}
 body.em-web .atualizado.parado i{background:#8A8F96;animation:none}
+/* 09/12 (Diego): no Dia, parado, o alto do gráfico mostra a taxa de agora; ao passar o dedo, mostra o ponto escolhido */
+body.em-web .fita-graf.com-agora .fita-leg{left:var(--gutter);justify-content:flex-start}
+body.em-web .fita-graf.com-agora .fita-leg>span:not(.agora-info):not(.arr-info){display:none!important}
+body.em-web .agora-info{display:flex!important;align-items:baseline;gap:8px;font-size:13px;color:#cfd3d8;white-space:nowrap}
+body.em-web .agora-info b{font-weight:500;color:#9aa1a9;font-size:12px}
+body.em-web .agora-info strong{font-size:17px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
+body.em-web .agora-info em{font-style:normal;font-weight:600;font-variant-numeric:tabular-nums}
+body.em-web .agora-info small{font-size:12px;color:#8a9098}
+body.em-web .fita-graf.arrastando .agora-info{display:none!important}
+body.em-web .fig .agora-dia{fill:#fff;stroke:#4F86C6;stroke-width:2.5}
+body.em-web .agora-info em.c-up{color:var(--positive)}body.em-web .agora-info em.c-dn{color:var(--negative)}
+/* 09/12 (Diego): a notícia é o principal; "Na sua mesa" vira uma nota discreta, sem caixa, com ações pequenas */
+.folha-item .fi-noticia{margin:10px 0 6px;font-size:17px;line-height:1.45;color:#17191B}
+.folha-item .nsm{margin:14px 0 6px;padding:12px 0 0;border-radius:0;background:none;border-top:1px solid #E4E0D8}
+.folha-item .nsm-tit,.folha-item .nsm-l{font-size:12.5px;color:#5B5F66}
+.folha-item .nsm-tit{color:#17191B}
+.folha-item .nsm-conta{font-size:12px;font-weight:600;color:#3A3E44}
+.folha-item .nsm-acoes{gap:6px;margin-top:8px}
+.folha-item .nsm-bt{flex:0 0 auto;height:30px;padding:0 13px;font-size:12.5px;border-radius:15px}
+body.em-web .mc-novo .mc-frase{margin:14px 0 0;padding-top:12px;border-top:1px solid #34383d;font-size:16px;line-height:1.45;color:#E6E8EA}
+body.em-web .mc-novo p.mc-frase{-webkit-line-clamp:5;font-size:16px;line-height:1.45}
+/* 09/12 (Diego: "No câmbio" ilegível): na folha clara, o quadro do câmbio fica claro com texto escuro */
+.folha-item .rico-claro .r-cambio{background:#E3E6EA}
+.folha-item .rico-claro .r-cambio p,.folha-item .rico-claro .r-cambio p *{color:#17191B}
+.folha-item .rico-claro .r-cambio .r-k{color:#2F6FBF}

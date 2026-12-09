@@ -649,7 +649,7 @@
   // até o aviso legal ficar acima da barra flutuante (mín. 170 px; em telas maiores ele cresce até 320 px).
   // 07/12 (Diego, vídeo de outro app): arrastar o dedo na linha mostra hora e valor de cada ponto, com um tique leve.
   // O tique é Web Audio: no iPhone obedece à chave do silencioso; vibração só no Android (o Safari não tem).
-  var ARRASTE = null;
+  var ARRASTE = null, FIXAR_PONTO = function () { return false; };
   (function () {
     var ini = null, ativo = false, ult = -1, ultFato = null, ac = null, tT = 0, segurar = null, engolirClique = false;
     function tique() {
@@ -683,6 +683,23 @@
       tique();
     }
     function comecar(fig, cx) { ativo = true; ult = -1; ultFato = null; engolirClique = true; fig.classList.add('arrastando'); var gf = fig.closest('.fita-graf'); if (gf) gf.classList.add('arrastando'); mostrar(fig, cx); }
+    // 09/12 (Diego): tocar no ponto de uma notícia não abre mais a folha; marca o ponto como no arraste (hora, valor, %)
+    // por 7 segundos e volta sozinho à taxa de agora. A notícia aparece na fala do $pot, como ao passar o dedo.
+    var fixT = null;
+    FIXAR_PONTO = function (id) {
+      var A = ARRASTE, fig = $('#fig'); if (!A || !fig || !A.fatos) return false;
+      var m = A.fatos.filter(function (z) { return z.f.id === id; })[0]; if (!m) return false;
+      clearTimeout(fixT); limpar(); ult = -1; ultFato = id;
+      fig.classList.add('arrastando'); var gf = fig.closest('.fita-graf'); if (gf) gf.classList.add('arrastando');
+      mostrar(fig, fig.getBoundingClientRect().left + m.x);
+      fixT = setTimeout(limpar, 7000); return true;
+    };
+    function limpar() {
+      clearTimeout(fixT); fixT = null;
+      var fig = $('#fig'); if (!fig) return;
+      fig.classList.remove('arrastando'); fig.querySelectorAll('.arr-guia,.arr-pt').forEach(function (e) { e.remove(); });
+      var gf = fig.closest('.fita-graf'); if (gf) { gf.classList.remove('arrastando'); var inf = gf.querySelector('.arr-info'); if (inf) inf.remove(); }
+    }
     function acabar() {
       clearTimeout(segurar); segurar = null;
       if (ativo) { var fig = $('#fig'); if (fig) { fig.classList.remove('arrastando'); fig.querySelectorAll('.arr-guia,.arr-pt').forEach(function (e) { e.remove(); }); var gf = fig.closest('.fita-graf'); if (gf) { gf.classList.remove('arrastando'); var inf = gf.querySelector('.arr-info'); if (inf) inf.remove(); } } }
@@ -690,6 +707,7 @@
     }
     document.addEventListener('pointerdown', function (e) {
       var fig = e.target.closest && e.target.closest('#fig'); if (!EM_WEB || !fig || !ARRASTE || e.target.closest('.pend')) return;
+      if (fixT) limpar();
       ini = { x: e.clientX, y: e.clientY, fig: fig };
       // dedo parado por um instante também começa (como no app de referência)
       segurar = setTimeout(function () { if (ini && !ativo) comecar(ini.fig, ini.x); }, 260);
@@ -716,7 +734,18 @@
     var h = Math.round(Math.max(innerHeight < 720 || document.querySelector('#p-agora .ct-topo') ? 150 : 170, Math.min(320, fig.offsetHeight + sobra)));
     if (Math.abs(h - fig.offsetHeight) > 2) fig.style.height = h + 'px';
   }
+  // 09/12 (Diego): parado no app, o alto do gráfico mostra sempre a taxa mais recente (hora, valor, % sobre ontem),
+  // no mesmo formato de quando passa o dedo; a notícia só aparece ao tocar ou passar o dedo no ponto dela
+  function taxaDeAgora(fig, d, c, s) {
+    var gf = fig.closest('.fita-graf'), leg = gf && gf.querySelector('.fita-leg'); if (!leg) return;
+    var inf = leg.querySelector('.agora-info'), u = s[s.length - 1], v = c.valor != null ? c.valor : u.valor, em = c.valor != null ? c.observadoEm : u.em;
+    if (!inf) { leg.insertAdjacentHTML('afterbegin', '<span class="agora-info"></span>'); inf = leg.querySelector('.agora-info'); }
+    var ref = c.fechamentoAnterior, pct = ref ? (v / ref - 1) * 100 : null, sg = sinal(pct);
+    inf.innerHTML = '<b>' + horaDe(em) + '</b><strong>' + F.num(v, 3) + '</strong>' + (pct == null ? '' : '<em class="c-' + sg + '">' + (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + F.pct(Math.abs(pct)) + '</em><small>' + esc(refDia(d).sobre) + '</small>');
+    gf.classList.add('com-agora');
+  }
   function desenharGrafico() {
+    var gf0 = document.querySelector('.fita-graf.com-agora'); if (gf0 && estado.fita !== 'dia') { gf0.classList.remove('com-agora'); var ai = gf0.querySelector('.agora-info'); if (ai) ai.remove(); }
     ARRASTE = null;
     var d = estado.dados, fig = $('#fig');
     if (!fig) return;
@@ -724,7 +753,7 @@
     if (EM_WEB && estado.fita !== 'dia') return desenharPeriodo();
     var svg = fig.querySelector('svg'), s = d.serie || [], c = d.cotacao;
     var W = fig.clientWidth || 360, H = fig.clientHeight || 170;
-    var pl = 36, pr = 14, pt = EM_WEB ? (midiaDoDia(hojeData(d)).length ? FAIXA_MIDIA.topo + FAIXA_MIDIA.alt + 10 : 30) : 22, pb = 22;
+    var pl = 36, pr = 14, pt = EM_WEB ? (midiaDoDia(hojeData(d)).length ? FAIXA_MIDIA.topo + FAIXA_MIDIA.alt + 10 : 38) : 22, pb = 22;
     if (EM_WEB) { var cm = $('#fita-midia'); if (cm) cm.innerHTML = ''; }
     if (!s.length) {
       // 07/12 (Diego: app sem informação de manhã): sem preço do dia ainda, nada quebra; avisa quando a linha começa
@@ -784,7 +813,7 @@
     g += extremos(pts.map(function (q, i) { return [q[0], q[1], s[i].valor]; }), pl, W - pr, H - pb, 3, evitarDia);
     g += lav.tags;
     // ponto de agora, no fim da linha
-    g += '<circle class="agora-pt" cx="' + xu.toFixed(1) + '" cy="' + yu.toFixed(1) + '" r="3.4"/>';
+    g += '<circle class="agora-pt agora-dia" cx="' + xu.toFixed(1) + '" cy="' + yu.toFixed(1) + '" r="5"/>';
     marcas.forEach(function (m, i) {
       var on = fsel && m.f.id === fsel.id, y = Y(m.v);
       var rot = horaDe(m.f.em) + ', ' + m.f.titulo + (m.f.frase ? ': ' + m.f.frase : '') + '. Dólar a ' + F.brl(m.v, 3);
@@ -797,6 +826,7 @@
     if (!fsel || !marcas.some(function (m) { return m.f.id === fsel.id; })) g += tag(xu, yu, cv(ult.valor));
     ARRASTE = { pts: pts.map(function (q, i) { return { x: q[0], y: q[1], v: s[i].valor, rot: horaDe(s[i].em) }; }), ref: c.fechamentoAnterior, sobre: refDia(d).sobre, casas: 3, fatos: marcas.map(function (m) { return { x: m.x, f: m.f, data: hojeData(d) }; }) };
     svg.innerHTML = g;
+    if (EM_WEB) taxaDeAgora(fig, d, c, s);
     if (EM_WEB) pendurarMidia(midiaDoDia(hojeData(d)).map(function (m) { var depois = F.dataISO(m.em) > hojeData(d), h = depois ? hs[hs.length - 1] : Math.max(hs[0], Math.min(hs[hs.length - 1], horaNum(m.em))); return { m: m, x: X(h), y: Y(valorEm(s, m.em)) }; }), FAIXA_MIDIA);
     if (!$('#cap')) return;
     // linha abaixo do gráfico: o movimento do dólar no horário do fato (ou o último registro)
@@ -1174,7 +1204,7 @@
   // camada dos vídeos e áudios por cima do gráfico: miniatura em pé, presa por uma linha ao ponto
   // 07/12 (Diego): no Dia a capa do vídeo/áudio fica numa faixa no alto do gráfico, abaixo da legenda, e não cobre
   // linha, eixo nem a etiqueta do aviso; um fio fino desce até o ponto da hora certa. Semana/Mês seguem pendurados.
-  var FAIXA_MIDIA = { topo: 24, alt: 40, esq: 36 };
+  var FAIXA_MIDIA = { topo: 34, alt: 40, esq: 36 }; // 09/12: abaixo da linha da taxa de agora
   function pendurarMidia(itens, faixa) {
     var cam = $('#fita-midia'); if (!cam) return;
     var lw = cam.clientWidth || 390, fios = '';
@@ -1762,6 +1792,8 @@
         if (o.id === f.id || !o.agenda) return;
         var e = (x.d.agenda || []).filter(function (y) { return y.id === o.id; })[0], rr = e && e.resultado;
         if (rr && typeof rr.realizado === 'number' && typeof rr.consenso === 'number' && /payroll|infla|cpi|ipca|pib|pce/i.test((e.tipo || '') + ' ' + (e.titulo || ''))) cards.push(cartao(x, o, true));
+        // 09/12 (Diego): decisão de juros (Fed, Copom) sai como frase, sem número de projeção; também vira cartão
+        else if (rr && rr.frase && /fed|fomc|copom|juros|payroll|infla|cpi|ipca|pib|pce/i.test((e.tipo || '') + ' ' + (e.titulo || ''))) cards.push(cartao(x, o, true));
       });
     });
     function cartao(x, f, soDado) {
@@ -1785,6 +1817,15 @@
           '<span class="mc-atual"><small>ATUAL</small><span><strong class="c-' + cor + '">' + nfmt(r.realizado) + '</strong><i class="mc-selo c-' + cor + '">' + (rel === 'eq' ? 'EM LINHA' : rel === 'acima' ? 'ACIMA DO ESPERADO' : 'ABAIXO DO ESPERADO') + '</i></span></span>' +
           '<span class="mc-duas"><span><small>PROJEÇÃO</small><b>' + nfmt(r.consenso) + '</b></span>' + (typeof r.anterior === 'number' ? '<span><small>ANTERIOR</small><b>' + nfmt(r.anterior) + '</b></span>' : '') + '</span>' +
           (r.frase ? '<p>' + esc(r.frase.replace(/;\s*(\S)/g, function (m, c) { return '. ' + c.toUpperCase(); }).replace(/\.?\s*$/, '.')) + '</p>' : '') + pe;
+      } else if (soDado && r && r.frase) {
+        // foto própria do resultado; sem ela, uma da reserva (nunca a mesma do cartão do dia)
+        var fmR = EXTRA.fotosMesa && EXTRA.fotosMesa[x.data + ':' + f.id], ftDia = fotoDoDia(x, fatoForte(x) || f);
+        ft = (fmR && /\/Ag[êe]ncia Brasil$/.test(fmR.credito || '') ? fotoSegura(fmR) : null);
+        if (!ft || (ftDia && ft.url === ftDia.url)) { ft = fotoReserva(x.data + ':' + f.id); for (var nR = 1; ftDia && ft && ft.credito === ftDia.credito && nR < 9; nR++) ft = fotoReserva(x.data + ':' + f.id + ':' + nR); } // a reserva tem a mesma foto que o robô às vezes acha
+        var paisR = ev.pais ? (ev.pais === 'US' ? 'EUA' : ev.pais === 'BR' ? 'Brasil' : ev.pais) : '', frR = r.frase.replace(/;\s*(\S)/g, function (m, c) { return '. ' + c.toUpperCase(); }).replace(/\.?\s*$/, '.');
+        info.tipo = 'texto'; info.sub = 'Resultado'; info.rotulo = rotDia(x.data) + '  ·  ' + horaDe(r.em || f.em) + (paisR ? '  ·  ' + paisR : ''); info.blocos = [{ t: 'frase', x: frR }];
+        corpo = '<span class="mc-cab"><span class="mc-eti">' + rotDia(x.data) + ' · ' + horaDe(r.em || f.em) + (paisR ? ' · ' + esc(paisR) : '') + ' · resultado</span><b>' + esc(f.titulo) + '</b></span>' +
+          '<p class="mc-frase">' + esc(frR) + '</p>' + pe;
       } else {
         var itens = fatosDoDia(x.d).filter(function (o) { return !o.textoId || o.id === f.id; });
         // até 5 linhas, sempre com o destaque
@@ -1826,14 +1867,15 @@
     if (tipo === 'tx') {
       var t = textosDoDia(data).filter(function (x) { return x.id === id; })[0]; if (!t) return;
       verNovidade('diego:texto:' + id, 'dg-' + id);
-      return abrirFolha('<p class="folha-eti">do Diego · ' + diaLongo(data).toLowerCase() + ' · ' + horaDe(t.publicadoEm || t.criadoEm) + '</p><h3>' + esc(t.titulo) + '</h3>' + naSuaMesa(t) + '<div class="rico-claro">' + textoRico(t.texto) + '</div><button class="folha-leve" type="button" data-fechar>Fechar</button>', true, 'item');
+      return abrirFolha('<p class="folha-eti">do Diego · ' + diaLongo(data).toLowerCase() + ' · ' + horaDe(t.publicadoEm || t.criadoEm) + '</p><h3>' + esc(t.titulo) + '</h3>' + '<div class="rico-claro">' + textoRico(t.texto) + '</div>' + naSuaMesa(t) + '<button class="folha-leve" type="button" data-fechar>Fechar</button>', true, 'item'); // 09/12 (Diego): o texto primeiro, "Na sua mesa" discreto depois
     }
     var x = diaDaChave(data); if (!x) return;
     var f = fatosDoDia(x.d).filter(function (y) { return y.id === id; })[0]; if (!f) return;
     var ev = (x.d.linhaDoTempo || []).filter(function (e) { return e.id === f.id; })[0] || (x.d.agenda || []).filter(function (e) { return e.id === f.id; })[0] || {};
     var link = urlSegura(ev.url || ev.fonteUrl || (ev.resultado && ev.resultado.url));
     return abrirFolha('<p class="folha-eti">' + (f.agenda ? 'dado' : 'mercado') + ' · ' + diaLongo(data).toLowerCase() + ' · ' + horaDe(f.em) + '</p><h3>' + esc(f.titulo) + '</h3>' +
-      naSuaMesa(ev.tipo ? ev : { titulo: f.titulo, texto: f.frase }) + (f.frase ? '<p class="folha-sub">' + esc(f.frase) + '</p>' : '') + (f.fonte ? '<p class="folha-nota">Fonte: ' + esc(f.fonte) + '</p>' : '') +
+      // 09/12 (Diego: "o quadro está maior que a notícia, parece propaganda"): a notícia vem primeiro e o "Na sua mesa" fica discreto embaixo
+      (f.frase ? '<p class="folha-sub fi-noticia">' + esc(f.frase) + '</p>' : '') + (f.fonte ? '<p class="folha-nota">Fonte: ' + esc(f.fonte) + '</p>' : '') + naSuaMesa(ev.tipo ? ev : { titulo: f.titulo, texto: f.frase }) +
       (link ? '<a class="folha-ok" href="' + esc(link) + '" target="_blank" rel="noopener">Ver na fonte</a>' : '') + '<button class="folha-leve" type="button" data-fechar>Fechar</button>', true, 'item');
   }
   // 08/12 (proposta estratégica): cada aviso termina no que ele muda para quem importa ou exporta,
@@ -2017,7 +2059,7 @@
     var sf = e.target.closest('[data-sem-fato]');
     if (sf && ARRASTE && ARRASTE.fatos) { var mf = ARRASTE.fatos[+sf.dataset.semFato]; if (mf) { conta('toque/semana-ponto'); mostrarFato(mf.f, mf.data); } return; }
     var pt = e.target.closest('.market-point');
-    if (pt) { selecionarPonto(pt.dataset.id); if (EM_WEB) abrirAvisoDoFato(pt.dataset.id); return; }
+    if (pt) { var idp = pt.dataset.id; selecionarPonto(idp); if (EM_WEB) { conta('toque/grafico-ponto'); FIXAR_PONTO(idp); } return; }
     var gr = e.target.closest('[data-grafico]');
     if (gr) { e.stopPropagation(); estado.selFato = gr.dataset.grafico; irPara('agora'); var nw = $('#news'); if (nw) { var hh = newsHTML(estado.dados); nw.innerHTML = hh; nw.hidden = !hh; } return; }
     if (e.target.closest('a')) return;
