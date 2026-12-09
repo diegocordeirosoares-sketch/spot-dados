@@ -223,6 +223,7 @@
         var xx = x + ci * (cw + 60), yy = y0c;
         if (ci) { ctx.fillStyle = t.linha; ctx.fillRect(xx - 30, y0c, 2, hCol - 40); }
         (c.linhas || []).forEach(function (ln) {
+          if (ln[3]) { ctx.fillStyle = t.titulo; ctx.fillRect(xx, yy - 10, Math.min(cw, 520), 3); yy += 8; } // linha de total da conta
           ctx.font = f('sans', 26); ctx.fillStyle = t.cinza; ctx.fillText(ln[0], xx, yy + 26);
           ctx.font = f('serifI', colT); ctx.fillStyle = ln[2] ? t.azul === '#F5F3EE' ? '#FFFFFF' : COR.aco : t.titulo; ctx.fillText(ln[1], xx, yy + 26 + 16 + colT * 0.85);
           yy += Math.round(132 * (colT / 64));
