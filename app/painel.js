@@ -197,7 +197,8 @@
     var c = d.cotacao;
     return '<div class="fita" data-modo="' + estado.fita + '">' +
       '<div class="fita-graf"><div class="fita-leg leg"><span><i></i>À vista</span><span class="leg-ontem"><i class="ontem"></i>' + refDia(d).Nome + '</span>' + (alertas().length ? '<span class="leg-aviso"><i></i>' + (alertas().length > 1 ? 'Seus avisos' : 'Seu aviso') + '</span>' : '') + '</div><div class="fig" id="fig"><svg role="group" aria-label="Gráfico do dólar à vista. Use as setas para ir de um fato a outro."></svg></div><div class="fita-midia" id="fita-midia"></div></div>' +
-      '<div class="fita-faixa"><button type="button" class="stats-dobra" data-dobra aria-expanded="' + !!estado.statsAberto + '"><span>Faixa do dia</span><b>' + (vMin != null && vMax != null ? 'R$ ' + F.num(vMin, 3) + ' a ' + F.num(vMax, 3) : 'sem dados') + '</b><i aria-hidden="true"></i></button>' +
+      (EM_WEB ? '<div class="fita-semana"><span>Faixa da semana</span><b></b><button type="button" class="graf-env" data-graf-env aria-label="Enviar o gráfico da semana">' + I_ENVIAR + '</button></div>' : '') +
+      '<div class="fita-faixa">' + (EM_WEB ? '<button type="button" class="graf-env" data-graf-env aria-label="Enviar o gráfico do dia">' + I_ENVIAR + '</button>' : '') + '<button type="button" class="stats-dobra" data-dobra aria-expanded="' + !!estado.statsAberto + '"><span>Faixa do dia</span><b>' + (vMin != null && vMax != null ? 'R$ ' + F.num(vMin, 3) + ' a ' + F.num(vMax, 3) : 'sem dados') + '</b><i aria-hidden="true"></i></button>' +
       '<div class="stats' + (!estado.statsAberto ? ' recolhido' : '') + '">' +
         '<div><span>' + (ab ? horaDe(ab.em) : 'Abertura') + '</span><b>' + (ab ? F.num(ab.valor, ab.casas || 3) : '—') + '</b></div>' +
         '<div><span>Mínima</span><b>' + (vMin != null ? F.num(vMin, 4) : '—') + '</b></div>' +
@@ -1150,9 +1151,9 @@
         return '<button type="button" class="pend pend-faixa" data-midia="' + esc(it.m.id) + '" style="left:' + x.toFixed(1) + 'px;top:' + faixa.topo + 'px" aria-label="' + rot + '">' + thumbMidia(it.m, 'pend-th') + '</button>';
       }
       it.x = Math.max(24, Math.min(lw - 24, it.x));
-      var top = Math.max(2, it.y - 62);
+      var pq = EM_WEB && estado.fita === 'semana', alt = pq ? 30 : 48, top = Math.max(2, it.y - alt - (pq ? 10 : 14));
       return '<button type="button" class="pend" data-midia="' + esc(it.m.id) + '" style="left:' + it.x.toFixed(1) + 'px;top:' + top.toFixed(1) + 'px" aria-label="' + rot + '">' +
-        thumbMidia(it.m, 'pend-th') + '<span class="pend-haste" style="height:' + Math.max(4, it.y - top - 50).toFixed(1) + 'px"></span></button>';
+        thumbMidia(it.m, 'pend-th') + '<span class="pend-haste" style="height:' + Math.max(4, it.y - top - alt - 2).toFixed(1) + 'px"></span></button>';
     }).join('');
     // o fio vai dentro do gráfico, por baixo da linha e das etiquetas dos avisos
     var sv = $('#fig svg');
@@ -1330,8 +1331,10 @@
         (fc.valor != null ? '<b>' + F.num(fc.valor, 3) + '</b>' + (fc.pct != null ? '<em class="c-' + s + '">' + (s === 'up' ? '▲' : s === 'dn' ? '▼' : '') + F.pct(Math.abs(fc.pct)) + '</em>' : '') : '') + '</span>';
     }).join('');
     var cam = $('#fita-midia'); if (cam) cam.innerHTML = '';
-    pendurarMidia(pend);
+    pendurarMidia(estado.fita === 'semana' ? pend : []); // 09/12 (Diego): no Mês não aparece o áudio
     if (cam) cam.insertAdjacentHTML('afterbegin', rot);
+    var fs0 = $('.fita-semana b'), vv = pts.map(function (q) { return q[2]; });
+    if (fs0 && vv.length) fs0.textContent = 'R$ ' + F.num(Math.min.apply(null, vv), 3) + ' a ' + F.num(Math.max.apply(null, vv), 3);
   }
   // lista embaixo do gráfico
   function renderFitaLista() {
@@ -1339,6 +1342,8 @@
     var html = '';
     // 07/12 (Diego): no Dia a lista embaixo do gráfico saiu da Agora (os mesmos registros estão na Mesa); fica só o Feito por
     if (estado.fita === 'dia' && EM_WEB) { el.innerHTML = ''; return; }
+    // 09/12 (Diego): Semana, Mês e Ano ficam como o Dia, sem a lista embaixo (só a fonte quando é PTAX)
+    if (EM_WEB) { el.innerHTML = document.querySelector('.fita.ptax') ? '<p class="fl-fonte">Fonte: Banco Central do Brasil, PTAX de venda de cada dia útil.</p>' : ''; return; }
     if (estado.fita === 'dia') {
       var s = d.serie || [], ant = d.cotacao && d.cotacao.fechamentoAnterior, fsel = fatoSel(d);
       var itens = fatosDoDia(d).map(function (f) { return { f: f, em: f.em }; }).concat(midiaDoDia(hojeData(d)).map(function (m) { return { m: m, em: m.em }; }))
@@ -1510,16 +1515,58 @@
     var bl = []; if (f.frase) bl.push({ t: 'p', x: semEmoji(f.frase) }); if (f.fonte) bl.push({ t: 'p', k: 'Fonte', x: f.fonte });
     return { tipo: 'texto', data: data, sub: f.agenda ? 'Agenda do câmbio' : 'Mercado', rotulo: rot(horaDe(f.em), f.agenda ? 'DADO' : 'MERCADO'), manchete: semEmoji(f.titulo), blocos: bl, foto: foto };
   }
+  // 09/12 (Diego): enviar o trecho do gráfico (Dia ou Semana) como imagem, com uma frase sobre o momento e o link do app
+  var LEIS = ['O dólar da tela é igual para todos. O seu depende do que você precisa fazer, e quando.', 'Planejamento vale mais que a cotação.', 'Hedge: a capacidade de decidir o futuro antes que ele decida por você.'];
+  function fatoForte(x) {
+    var fs = fatosDoDia(x.d), dec = (x.d.linhaDoTempo || []).filter(function (e) { return e.decisivo && F.dataISO(e.em) === x.data; }).pop();
+    return (dec && fs.filter(function (f) { return f.id === dec.id; })[0]) || fs.filter(function (f) { return !f.agenda && !f.textoId; }).pop() || null;
+  }
+  function semPonto(t) { return String(t || '').replace(/\s+/g, ' ').trim().replace(/[.!]+$/, ''); }
+  function infoDoGrafico(tema) {
+    var d = estado.dados; if (!d) return null;
+    var hoje = hojeData(d), semana = estado.fita === 'semana', dias = semana ? diasDaFita(d, 5) : [{ data: hoje, d: d }];
+    if (!dias.length || !(dias[dias.length - 1].d.serie || []).length) return null;
+    var k = dias.length, pontos = [], seps = [], eixo = [];
+    var f9 = function (iso) { return (Math.max(9, Math.min(18, horaNum(iso))) - 9) / 9; };
+    var ini = dias[0].d.cotacao && dias[0].d.cotacao.fechamentoAnterior;
+    if (semana && ini) pontos.push({ f: 0, v: ini });
+    dias.forEach(function (x, i) {
+      (x.d.serie || []).forEach(function (p) { pontos.push({ f: semana ? (i + f9(p.em)) / k : f9(p.em), v: p.valor }); });
+      if (semana) seps.push({ f: i / k, rot: diaCurto(x.data).toLowerCase() });
+    });
+    if (!semana) [9, 12, 15, 18].forEach(function (h) { eixo.push({ f: (h - 9) / 9, rot: h + 'h' }); });
+    var u = fechamentoDia(dias[k - 1]), v = u.valor, pct, frase, fz = fatoForte(dias[k - 1]);
+    var mov = function (p) { return p > 0.0049 ? 'em alta de ' + F.pct(p) : p < -0.0049 ? 'em queda de ' + F.pct(-p) : 'praticamente estável'; };
+    if (semana) {
+      pct = ini ? (v / ini - 1) * 100 : null;
+      var forte = dias.slice().sort(function (a, b) { return Math.abs(fechamentoDia(b).pct || 0) - Math.abs(fechamentoDia(a).pct || 0); })[0], pf = fechamentoDia(forte).pct, ff = fatoForte(forte);
+      frase = 'Na semana, o dólar está ' + mov(pct) + (ini ? ', de R$ ' + F.num(ini, 3) + ' para R$ ' + F.num(v, 3) : '') + '.';
+      if (pf != null && Math.abs(pf) >= 0.3) frase += ' O dia mais forte foi ' + diaLongo(forte.data).toLowerCase().replace(/^(\S+)/, function (w) { return w; }) + ' (' + (pf > 0 ? '+' : '−') + F.pct(Math.abs(pf)) + ')' + (ff ? ': ' + semPonto(ff.titulo) : '') + '.';
+    } else {
+      pct = u.pct;
+      frase = 'Hoje o dólar está ' + mov(pct) + ', a R$ ' + F.num(v, 3) + '.' + (fz ? ' Destaque do dia: ' + semPonto(fz.titulo) + '.' : '');
+    }
+    var nDia = +hoje.slice(8, 10);
+    return { tema: tema || 'claro', frase: frase, lei: LEIS[nDia % LEIS.length], rotulo: semana ? 'Dólar à vista · semana de ' + diaLongo(dias[0].data).toLowerCase() + ' a ' + diaLongo(hoje).toLowerCase() : 'Dólar à vista · ' + diaLongo(hoje).toLowerCase(),
+      valorTxt: F.num(v, 3), pctTxt: pct != null ? F.pct(Math.abs(pct)) : '', sentido: sinal(pct), sobre: semana ? 'na semana' : 'no dia',
+      pontos: pontos, seps: seps, eixo: eixo, dataTxt: semana ? 'Semana' : diaLongo(hoje), data: hoje + (semana ? '-semana' : '-dia'),
+      texto: frase + '\n\nAcompanhe o dólar no app do $pot: https://app.mesadecambio.com.br/' };
+  }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('[data-graf-env]')) return;
+    var info = infoDoGrafico(window.SPOT_GRAF_TEMA || 'claro'); if (!info) return;
+    conta('toque/grafico-enviar-' + estado.fita); enviarCartao(info, 'grafico');
+  });
   function enviarCartao(info, comoRecado) {
     if (!info || !window.SpotCartaoImagem) return;
     var eti = comoRecado === 'audio' ? 'áudio do Diego' : 'cartão da Mesa';
     var claro = EM_WEB, nav = '<div class="fc-nav"><span></span><button type="button" class="fc-x" data-fechar aria-label="Fechar">' + I_X + '</button></div>';
     if (claro) abrirFolha(nav + '<div class="ilha ilha-form ilha-cartao"><p class="folha-sub">Preparando a imagem…</p></div>', true, 'clara');
     else abrirFolha('<p class="folha-eti">' + eti + '</p><p class="folha-sub">Preparando a imagem…</p>', true);
-    (comoRecado === 'audio' ? SpotCartaoImagem.audio(info) : comoRecado ? SpotCartaoImagem.recado(info) : SpotCartaoImagem.desenhar(info)).then(function (blob) {
+    (comoRecado === 'grafico' ? SpotCartaoImagem.grafico(info) : comoRecado === 'audio' ? SpotCartaoImagem.audio(info) : comoRecado ? SpotCartaoImagem.recado(info) : SpotCartaoImagem.desenhar(info)).then(function (blob) {
       if (!blob) return;
       var nome = 'mesa-de-cambio-' + info.data + '.png', url = URL.createObjectURL(blob);
-      cartaoPronto = { file: new File([blob], nome, { type: 'image/png' }), url: url, texto: comoRecado === 'audio' ? 'Ouça o áudio do Diego no app do $pot: https://app.mesadecambio.com.br/' : '' };
+      cartaoPronto = { file: new File([blob], nome, { type: 'image/png' }), url: url, texto: comoRecado === 'grafico' ? info.texto : comoRecado === 'audio' ? 'Ouça o áudio do Diego no app do $pot: https://app.mesadecambio.com.br/' : '' };
       var pode = navigator.canShare && navigator.canShare({ files: [cartaoPronto.file] });
       if (claro) {
         var fc = abrirFolha(nav + '<div class="ilha ilha-form ilha-cartao"><img class="folha-cartao" src="' + url + '" alt="' + (comoRecado === 'audio' ? 'Imagem do áudio do Diego' : 'Cartão da Mesa de Câmbio') + '">' +

@@ -2022,3 +2022,19 @@ body.em-web .mc-eti,body.em-web .mesa-top span,body.em-web .mc-pe small,body.em-
 .mi-topo,.fc-cab{--placa-tx:#16181B}
 /* 08/12: a plaquinha da antena não pode ser cortada pelo alto da rolagem quando o $pot flutua */
 body.em-web #p-agora .ag-hero .spot-slot{margin-top:28px;margin-bottom:-28px}
+/* 09/12 (Diego): Semana com a faixa e o botão de enviar o gráfico; áudio pequeno e apagado na Semana */
+.fita-semana{display:none}
+body.em-web .fita[data-modo="semana"] .fita-semana{display:flex;align-items:center;gap:10px;margin:0 -14px;padding:6px 16px;border-top:1px solid rgba(255,255,255,.07)}
+body.em-web .fita-semana span{font-size:13px;color:var(--text-muted)}
+body.em-web .fita-semana b{flex:1;font-size:14.5px;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+body.em-web .fita-faixa{position:relative}
+.graf-env{display:none}
+body.em-web .graf-env{display:grid;place-items:center;width:26px;height:26px;padding:0;border-radius:50%;border:1px solid #33383d;background:none;color:#E4E5E8;cursor:pointer;flex:none}
+body.em-web .graf-env svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+body.em-web .fita-faixa>.graf-env{position:absolute;right:52px;top:50%;transform:translateY(-50%);z-index:1}
+body.em-web .fita[data-modo="semana"] .pend .pend-th{width:22px;height:30px;border-radius:5px;border-width:1px;opacity:.5}
+body.em-web .fita[data-modo="semana"] .pend .pend-th u{font-size:5px}
+body.em-web .fita[data-modo="semana"] .pend .pend-haste{opacity:.35}
+body.em-web .fita[data-modo="semana"] .pend:active .pend-th{opacity:1}
+body.em-web .fita-lista .fl-fonte{font:400 11.5px/1.4 Manrope,system-ui,sans-serif;letter-spacing:0;color:#7E838A;margin:6px 0 0}
+body.em-web .fita[data-modo="semana"] .fita-leg{display:none}
