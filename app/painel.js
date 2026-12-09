@@ -1867,7 +1867,7 @@
     if (tipo === 'tx') {
       var t = textosDoDia(data).filter(function (x) { return x.id === id; })[0]; if (!t) return;
       verNovidade('diego:texto:' + id, 'dg-' + id);
-      return abrirFolha('<p class="folha-eti">do Diego · ' + diaLongo(data).toLowerCase() + ' · ' + horaDe(t.publicadoEm || t.criadoEm) + '</p><h3>' + esc(t.titulo) + '</h3>' + naSuaMesa(t) + '<div class="rico-claro">' + textoRico(t.texto) + '</div><button class="folha-leve" type="button" data-fechar>Fechar</button>', true, 'item');
+      return abrirFolha('<p class="folha-eti">do Diego · ' + diaLongo(data).toLowerCase() + ' · ' + horaDe(t.publicadoEm || t.criadoEm) + '</p><h3>' + esc(t.titulo) + '</h3>' + '<div class="rico-claro">' + textoRico(t.texto) + '</div>' + naSuaMesa(t) + '<button class="folha-leve" type="button" data-fechar>Fechar</button>', true, 'item'); // 09/12 (Diego): o texto primeiro, "Na sua mesa" discreto depois
     }
     var x = diaDaChave(data); if (!x) return;
     var f = fatosDoDia(x.d).filter(function (y) { return y.id === id; })[0]; if (!f) return;

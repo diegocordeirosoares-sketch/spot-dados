@@ -2083,3 +2083,7 @@ body.em-web .agora-info em.c-up{color:var(--positive)}body.em-web .agora-info em
 .folha-item .nsm-bt{flex:0 0 auto;height:30px;padding:0 13px;font-size:12.5px;border-radius:15px}
 body.em-web .mc-novo .mc-frase{margin:14px 0 0;padding-top:12px;border-top:1px solid #34383d;font-size:16px;line-height:1.45;color:#E6E8EA}
 body.em-web .mc-novo p.mc-frase{-webkit-line-clamp:5;font-size:16px;line-height:1.45}
+/* 09/12 (Diego: "No câmbio" ilegível): na folha clara, o quadro do câmbio fica claro com texto escuro */
+.folha-item .rico-claro .r-cambio{background:#E3E6EA}
+.folha-item .rico-claro .r-cambio p,.folha-item .rico-claro .r-cambio p *{color:#17191B}
+.folha-item .rico-claro .r-cambio .r-k{color:#2F6FBF}
