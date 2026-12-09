@@ -1566,6 +1566,13 @@
     }
     return { url: RESERVA[ix][0], credito: RESERVA[ix][1] };
   }
+  function fotoDoResultado(chave, pais, usadas) {
+    var ordem = pais === 'BR' ? [2, 5, 7, 1, 0, 3, 4, 6] : [0, 3, 4, 6, 2, 5, 7, 1], k = String(chave), h = 0;
+    for (var i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0;
+    var tema = 4, ini = h % tema;
+    for (var n = 0; n < ordem.length; n++) { var ix = ordem[n < tema ? (ini + n) % tema : n]; if (usadas.indexOf(RESERVA[ix][0]) < 0) return { url: RESERVA[ix][0], credito: RESERVA[ix][1] }; }
+    return fotoReserva(chave);
+  }
   function fotoDoDado(x, f) {
     var fm = EXTRA.fotosMesa && EXTRA.fotosMesa[x.data + ':' + f.id];
     return (fm && /\/Ag[êe]ncia Brasil$/.test(fm.credito || '') ? fotoSegura(fm) : null) || fotoDoDia(x, f);
@@ -1839,7 +1846,11 @@
         // foto própria do resultado; sem ela, uma da reserva (nunca a mesma do cartão do dia)
         var fmR = EXTRA.fotosMesa && EXTRA.fotosMesa[x.data + ':' + f.id], ftDia = fotoDoDia(x, fatoForte(x) || f);
         ft = (fmR && /\/Ag[êe]ncia Brasil$/.test(fmR.credito || '') ? fotoSegura(fmR) : null);
-        if (!ft || (ftDia && ft.url === ftDia.url)) { ft = fotoReserva(x.data + ':' + f.id); for (var nR = 1; ftDia && ft && ft.credito === ftDia.credito && nR < 9; nR++) ft = fotoReserva(x.data + ':' + f.id + ':' + nR); } // a reserva tem a mesma foto que o robô às vezes acha
+        // 09/12 (Diego: "lembre de variar a imagem"): nunca a foto de outro cartão; Brasil (Copom) puxa foto brasileira (BC, reais), EUA puxa nota de dólar
+        var usadas = CARTOES.map(function (c) { return c.foto && c.foto.url; }).concat(ftDia ? [ftDia.url] : []);
+        // o robô às vezes baixa a mesma foto da reserva (mesmo crédito): conta como usada
+        CARTOES.concat(ftDia ? [{ foto: ftDia }] : []).forEach(function (c) { var cr = c.foto && c.foto.credito; RESERVA.forEach(function (rv) { if (cr && rv[1] === cr && /Casal|Neddermeyer/.test(cr) && /mesa-|fotos\//.test(c.foto.url)) usadas.push(rv[0]); }); });
+        if (!ft || usadas.indexOf(ft.url) >= 0) ft = fotoDoResultado(x.data + ':' + f.id, ev.pais, usadas);
         var paisR = ev.pais ? (ev.pais === 'US' ? 'EUA' : ev.pais === 'BR' ? 'Brasil' : ev.pais) : '', frR = r.frase.replace(/;\s*(\S)/g, function (m, c) { return '. ' + c.toUpperCase(); }).replace(/\.?\s*$/, '.');
         var dq = destaqueDoResultado(r.frase, f.titulo);
         info.tipo = 'texto'; info.sub = 'Resultado'; info.rotulo = rotDia(x.data) + '  ·  ' + horaDe(r.em || f.em) + (paisR ? '  ·  ' + paisR : '');
