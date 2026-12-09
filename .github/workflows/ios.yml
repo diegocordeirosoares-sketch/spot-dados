@@ -11,6 +11,8 @@ on:
         description: 'Mandar para o TestFlight'
         type: boolean
         default: false
+permissions:
+  contents: write
 concurrency:
   group: ios-${{ github.ref }}
   cancel-in-progress: true
@@ -54,6 +56,13 @@ jobs:
           xcrun simctl terminate "$DEV" $B
           xcrun simctl spawn "$DEV" log show --last 5m --predicate 'process == "Spot"' --style compact > fotos/log.txt 2>&1 || true
           ls -la fotos
+      - name: Guardar as fotos num branch só delas (para conferir de fora do GitHub)
+        if: always()
+        run: |
+          D=$(mktemp -d); cp -R fotos build.log "$D"/ 2>/dev/null || true
+          cd "$D" && git init -q && git checkout -q -b fotos && git add -A
+          git -c user.name=spot-ci -c user.email=ci@users.noreply.github.com commit -qm "fotos ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" fotos:refs/heads/ci-fotos-iphone
       - uses: actions/upload-artifact@v4
         if: always()
         with:
