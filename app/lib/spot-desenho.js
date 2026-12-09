@@ -52,8 +52,14 @@
   var ESTRELAS = estrelas();
 
   // Devolve o SVG com ids prefixados, para poder ter mais de um $pot na mesma página.
+  // 09/12 (Diego, "ajuste também a imagem do mascote"): a ficha (nota + bandeira) pode vir solta, sem o círculo branco,
+  // apoiada no canto do casco. window.SPOT_FICHA = 'circulo' volta ao desenho anterior.
+  var CIRCULO = '<circle cx="274" cy="84" r="55" fill="#000" opacity=".16" transform="translate(0 4)"/><circle cx="274" cy="84" r="55" fill="#FFFFFF"/><circle cx="274" cy="84" r="55" fill="none" stroke="#E4E1D6" stroke-width="2"/><use id="__P__badge-art" href="#__P__v-note-us" x="231" y="41" width="86" height="86"/>';
+  var SOLTA = '<use href="#__P__badge-art-s" x="0" y="0" width="0" height="0"/><g filter="url(#__P__ficha-sombra)"><use id="__P__badge-art" href="#__P__v-note-us" x="214" y="26" width="118" height="118"/></g>';
   function svg(prefixo) {
-    return SVG.replace(/__P__/g, prefixo).replace('<!--ESTRELAS-->', ESTRELAS);
+    var estilo = (typeof window !== 'undefined' && window.SPOT_FICHA) || 'solta', base = SVG;
+    if (estilo === 'solta' && base.indexOf(CIRCULO) >= 0) base = base.replace(CIRCULO, SOLTA.replace('<use href="#__P__badge-art-s" x="0" y="0" width="0" height="0"/>', '')).replace('</defs>', '<filter id="__P__ficha-sombra" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#06301A" flood-opacity=".35"/></filter></defs>');
+    return base.replace(/__P__/g, prefixo).replace('<!--ESTRELAS-->', ESTRELAS);
   }
 
   function el(nome, attrs) {
