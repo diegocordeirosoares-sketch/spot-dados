@@ -99,7 +99,17 @@
       "criadoEm": "2026-12-09T17:50:49-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-09T17:50:49-03:00"
+    },
+    {
+      "id": "20261209-190253-dado-8ed4",
+      "tipo": "dado",
+      "titulo": "Resultado - Copom",
+      "texto": "*19h · Resultado · COPOM*\n\n• Selic: *mantida em 13,75%* (como esperado)\n• Votação: *unânime*\n• Próximos passos: *sem sinal de corte*. O BC fala em \"serenidade e cautela\" e vê risco maior de a inflação subir.\n• Fiscal: o comitê diz que segue acompanhando as contas públicas, com \"postura de cautela\".\n\n*Leitura:* decisão em linha e comunicado firme. A inflação esperada para 2027 piorou, o que afasta cortes de juros no curto prazo.\n\n*Para o dólar amanhã:* sem surpresa, o efeito na abertura tende a ser pequeno. O juro alto por mais tempo pode ajudar o real; do outro lado, pesa a alta de juros nos EUA.",
+      "resumo": null,
+      "criadoEm": "2026-12-09T19:02:53-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-09T19:02:53-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-09T17:50:49-03:00"
+  "atualizadoEm": "2026-12-09T19:02:53-03:00"
 }
