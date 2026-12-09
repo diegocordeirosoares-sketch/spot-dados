@@ -1792,6 +1792,8 @@
         if (o.id === f.id || !o.agenda) return;
         var e = (x.d.agenda || []).filter(function (y) { return y.id === o.id; })[0], rr = e && e.resultado;
         if (rr && typeof rr.realizado === 'number' && typeof rr.consenso === 'number' && /payroll|infla|cpi|ipca|pib|pce/i.test((e.tipo || '') + ' ' + (e.titulo || ''))) cards.push(cartao(x, o, true));
+        // 09/12 (Diego): decisão de juros (Fed, Copom) sai como frase, sem número de projeção; também vira cartão
+        else if (rr && rr.frase && /fed|fomc|copom|juros|payroll|infla|cpi|ipca|pib|pce/i.test((e.tipo || '') + ' ' + (e.titulo || ''))) cards.push(cartao(x, o, true));
       });
     });
     function cartao(x, f, soDado) {
@@ -1815,6 +1817,15 @@
           '<span class="mc-atual"><small>ATUAL</small><span><strong class="c-' + cor + '">' + nfmt(r.realizado) + '</strong><i class="mc-selo c-' + cor + '">' + (rel === 'eq' ? 'EM LINHA' : rel === 'acima' ? 'ACIMA DO ESPERADO' : 'ABAIXO DO ESPERADO') + '</i></span></span>' +
           '<span class="mc-duas"><span><small>PROJEÇÃO</small><b>' + nfmt(r.consenso) + '</b></span>' + (typeof r.anterior === 'number' ? '<span><small>ANTERIOR</small><b>' + nfmt(r.anterior) + '</b></span>' : '') + '</span>' +
           (r.frase ? '<p>' + esc(r.frase.replace(/;\s*(\S)/g, function (m, c) { return '. ' + c.toUpperCase(); }).replace(/\.?\s*$/, '.')) + '</p>' : '') + pe;
+      } else if (soDado && r && r.frase) {
+        // foto própria do resultado; sem ela, uma da reserva (nunca a mesma do cartão do dia)
+        var fmR = EXTRA.fotosMesa && EXTRA.fotosMesa[x.data + ':' + f.id], ftDia = fotoDoDia(x, fatoForte(x) || f);
+        ft = (fmR && /\/Ag[êe]ncia Brasil$/.test(fmR.credito || '') ? fotoSegura(fmR) : null);
+        if (!ft || (ftDia && ft.url === ftDia.url)) { ft = fotoReserva(x.data + ':' + f.id); for (var nR = 1; ftDia && ft && ft.credito === ftDia.credito && nR < 9; nR++) ft = fotoReserva(x.data + ':' + f.id + ':' + nR); } // a reserva tem a mesma foto que o robô às vezes acha
+        var paisR = ev.pais ? (ev.pais === 'US' ? 'EUA' : ev.pais === 'BR' ? 'Brasil' : ev.pais) : '', frR = r.frase.replace(/;\s*(\S)/g, function (m, c) { return '. ' + c.toUpperCase(); }).replace(/\.?\s*$/, '.');
+        info.tipo = 'texto'; info.sub = 'Resultado'; info.rotulo = rotDia(x.data) + '  ·  ' + horaDe(r.em || f.em) + (paisR ? '  ·  ' + paisR : ''); info.blocos = [{ t: 'frase', x: frR }];
+        corpo = '<span class="mc-cab"><span class="mc-eti">' + rotDia(x.data) + ' · ' + horaDe(r.em || f.em) + (paisR ? ' · ' + esc(paisR) : '') + ' · resultado</span><b>' + esc(f.titulo) + '</b></span>' +
+          '<p class="mc-frase">' + esc(frR) + '</p>' + pe;
       } else {
         var itens = fatosDoDia(x.d).filter(function (o) { return !o.textoId || o.id === f.id; });
         // até 5 linhas, sempre com o destaque
@@ -1863,7 +1874,8 @@
     var ev = (x.d.linhaDoTempo || []).filter(function (e) { return e.id === f.id; })[0] || (x.d.agenda || []).filter(function (e) { return e.id === f.id; })[0] || {};
     var link = urlSegura(ev.url || ev.fonteUrl || (ev.resultado && ev.resultado.url));
     return abrirFolha('<p class="folha-eti">' + (f.agenda ? 'dado' : 'mercado') + ' · ' + diaLongo(data).toLowerCase() + ' · ' + horaDe(f.em) + '</p><h3>' + esc(f.titulo) + '</h3>' +
-      naSuaMesa(ev.tipo ? ev : { titulo: f.titulo, texto: f.frase }) + (f.frase ? '<p class="folha-sub">' + esc(f.frase) + '</p>' : '') + (f.fonte ? '<p class="folha-nota">Fonte: ' + esc(f.fonte) + '</p>' : '') +
+      // 09/12 (Diego: "o quadro está maior que a notícia, parece propaganda"): a notícia vem primeiro e o "Na sua mesa" fica discreto embaixo
+      (f.frase ? '<p class="folha-sub fi-noticia">' + esc(f.frase) + '</p>' : '') + (f.fonte ? '<p class="folha-nota">Fonte: ' + esc(f.fonte) + '</p>' : '') + naSuaMesa(ev.tipo ? ev : { titulo: f.titulo, texto: f.frase }) +
       (link ? '<a class="folha-ok" href="' + esc(link) + '" target="_blank" rel="noopener">Ver na fonte</a>' : '') + '<button class="folha-leve" type="button" data-fechar>Fechar</button>', true, 'item');
   }
   // 08/12 (proposta estratégica): cada aviso termina no que ele muda para quem importa ou exporta,
