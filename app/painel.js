@@ -1503,6 +1503,18 @@
     return (dg && dg.textos || []).filter(function (t) { return t && t.titulo; });
   }
   // 05/12 (Diego): Mesa = cartões grandes no alto (vídeos e o fato de cada dia) + linhas como no "O que mexeu" + foto no fim
+  // 09/12 (Diego, post de referência): o resultado mostra o número decisivo grande, uma linha de apoio e a fonte.
+  // Tira o número da própria frase da rotina: faixa ("4,00% a 4,25%") ou valor único ("10,50%").
+  function destaqueDoResultado(frase, titulo) {
+    var t = String(frase || ''), m = /(\d+(?:,\d+)?%)\s*(?:a|e|-)\s*(\d+(?:,\d+)?%)/.exec(t) || /(\d+(?:,\d+)?%)/.exec(t); if (!m) return null;
+    var faixa = !!m[2], antes = t.slice(0, m.index).replace(/[,;:\s]*(para|em|a|de)?\s*$/i, '').trim(), depois = t.slice(m.index + m[0].length).replace(/^[\s,.;:]+/, '').trim();
+    var juros = /juro|fed|copom|selic|taxa/i.test((titulo || '') + ' ' + t);
+    return { rot: faixa ? (juros ? 'Juros entre' : 'Entre') : (juros ? 'Juros em' : ''), num: faixa ? m[1] + ' e ' + m[2] : m[1],
+      apoio: antes ? antes.charAt(0).toUpperCase() + antes.slice(1) : '', resto: depois ? depois.charAt(0).toUpperCase() + depois.slice(1).replace(/\.?\s*$/, '.') : '' };
+  }
+  function htmlDestaque(dq, cls) {
+    return '<span class="' + cls + '">' + (dq.rot ? '<small>' + esc(dq.rot) + '</small>' : '') + '<strong>' + esc(dq.num) + '</strong>' + (dq.apoio ? '<em>' + esc(dq.apoio) + '</em>' : '') + '</span>';
+  }
   function fatoForte(x) {
     var s = x.d.serie || [], fs = fatosDoDia(x.d).filter(function (f) { return !f.textoId || f.frase; });
     if (!fs.length) return null;
@@ -1823,9 +1835,11 @@
         ft = (fmR && /\/Ag[êe]ncia Brasil$/.test(fmR.credito || '') ? fotoSegura(fmR) : null);
         if (!ft || (ftDia && ft.url === ftDia.url)) { ft = fotoReserva(x.data + ':' + f.id); for (var nR = 1; ftDia && ft && ft.credito === ftDia.credito && nR < 9; nR++) ft = fotoReserva(x.data + ':' + f.id + ':' + nR); } // a reserva tem a mesma foto que o robô às vezes acha
         var paisR = ev.pais ? (ev.pais === 'US' ? 'EUA' : ev.pais === 'BR' ? 'Brasil' : ev.pais) : '', frR = r.frase.replace(/;\s*(\S)/g, function (m, c) { return '. ' + c.toUpperCase(); }).replace(/\.?\s*$/, '.');
-        info.tipo = 'texto'; info.sub = 'Resultado'; info.rotulo = rotDia(x.data) + '  ·  ' + horaDe(r.em || f.em) + (paisR ? '  ·  ' + paisR : ''); info.blocos = [{ t: 'frase', x: frR }];
+        var dq = destaqueDoResultado(r.frase, f.titulo);
+        info.tipo = 'texto'; info.sub = 'Resultado'; info.rotulo = rotDia(x.data) + '  ·  ' + horaDe(r.em || f.em) + (paisR ? '  ·  ' + paisR : '');
+        info.blocos = dq ? [{ t: 'linhas', itens: [{ k: dq.rot || 'Resultado', v: dq.num }] }, { t: 'frase', x: [dq.apoio, dq.resto].filter(Boolean).join('. ').replace(/\.\./g, '.') || frR }] : [{ t: 'frase', x: frR }];
         corpo = '<span class="mc-cab"><span class="mc-eti">' + rotDia(x.data) + ' · ' + horaDe(r.em || f.em) + (paisR ? ' · ' + esc(paisR) : '') + ' · resultado</span><b>' + esc(f.titulo) + '</b></span>' +
-          '<p class="mc-frase">' + esc(frR) + '</p>' + pe;
+          (dq ? htmlDestaque(dq, 'mc-num') + (dq.resto ? '<p class="mc-resto">' + esc(dq.resto) + '</p>' : '') + ((ev.fonte || r.fonte) ? '<span class="mc-fonte">Fonte: ' + esc(ev.fonte || r.fonte) + '</span>' : '') : '<p class="mc-frase">' + esc(frR) + '</p>') + pe;
       } else {
         var itens = fatosDoDia(x.d).filter(function (o) { return !o.textoId || o.id === f.id; });
         // até 5 linhas, sempre com o destaque
@@ -1875,7 +1889,9 @@
     var link = urlSegura(ev.url || ev.fonteUrl || (ev.resultado && ev.resultado.url));
     return abrirFolha('<p class="folha-eti">' + (f.agenda ? 'dado' : 'mercado') + ' · ' + diaLongo(data).toLowerCase() + ' · ' + horaDe(f.em) + '</p><h3>' + esc(f.titulo) + '</h3>' +
       // 09/12 (Diego: "o quadro está maior que a notícia, parece propaganda"): a notícia vem primeiro e o "Na sua mesa" fica discreto embaixo
-      (f.frase ? '<p class="folha-sub fi-noticia">' + esc(f.frase) + '</p>' : '') + (f.fonte ? '<p class="folha-nota">Fonte: ' + esc(f.fonte) + '</p>' : '') + naSuaMesa(ev.tipo ? ev : { titulo: f.titulo, texto: f.frase }) +
+      (function () { var rr = ev.resultado, dq = rr && rr.frase && typeof rr.realizado !== 'number' ? destaqueDoResultado(rr.frase, f.titulo) : null;
+        if (!dq) return f.frase ? '<p class="folha-sub fi-noticia">' + esc(f.frase) + '</p>' : '';
+        return htmlDestaque(dq, 'fi-num') + (dq.resto ? '<p class="folha-sub fi-noticia">' + esc(dq.resto) + '</p>' : ''); })() + (f.fonte ? '<p class="folha-nota">Fonte: ' + esc(f.fonte) + '</p>' : '') + naSuaMesa(ev.tipo ? ev : { titulo: f.titulo, texto: f.frase }) +
       (link ? '<a class="folha-ok" href="' + esc(link) + '" target="_blank" rel="noopener">Ver na fonte</a>' : '') + '<button class="folha-leve" type="button" data-fechar>Fechar</button>', true, 'item');
   }
   // 08/12 (proposta estratégica): cada aviso termina no que ele muda para quem importa ou exporta,
