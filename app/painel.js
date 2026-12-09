@@ -1508,9 +1508,13 @@
   function destaqueDoResultado(frase, titulo) {
     var t = String(frase || ''), m = /(\d+(?:,\d+)?%)\s*(?:a|e|-)\s*(\d+(?:,\d+)?%)/.exec(t) || /(\d+(?:,\d+)?%)/.exec(t); if (!m) return null;
     var faixa = !!m[2], antes = t.slice(0, m.index).replace(/[,;:\s]*(para|em|a|de)?\s*$/i, '').trim(), depois = t.slice(m.index + m[0].length).replace(/^[\s,.;:]+/, '').trim();
-    var juros = /juro|fed|copom|selic|taxa/i.test((titulo || '') + ' ' + t);
-    return { rot: faixa ? (juros ? 'Juros entre' : 'Entre') : (juros ? 'Juros em' : ''), num: faixa ? m[1] + ' e ' + m[2] : m[1],
+    var juros = /juro|fed|copom|selic|taxa/i.test((titulo || '') + ' ' + t), selic = /copom|selic/i.test((titulo || '') + ' ' + t);
+    antes = antes.replace(/^(a\s+)?(taxa\s+)?selic\s+/i, '').trim(); depois = depois.replace(/^ao\s+ano\b[\s,.;:]*/i, '').trim();
+    return { rot: faixa ? (selic ? 'Selic entre' : juros ? 'Juros entre' : 'Entre') : (selic ? 'Selic em' : juros ? 'Juros em' : ''), num: faixa ? m[1] + ' e ' + m[2] : m[1],
       apoio: antes ? antes.charAt(0).toUpperCase() + antes.slice(1) : '', resto: depois ? depois.charAt(0).toUpperCase() + depois.slice(1).replace(/\.?\s*$/, '.') : '' };
+  }
+  function blocosDestaque(dq, fonte) {
+    return [{ t: 'destaque', rot: dq.rot, num: dq.num, apoio: dq.apoio, resto: dq.resto, fonte: fonte || '' }];
   }
   function htmlDestaque(dq, cls) {
     return '<span class="' + cls + '">' + (dq.rot ? '<small>' + esc(dq.rot) + '</small>' : '') + '<strong>' + esc(dq.num) + '</strong>' + (dq.apoio ? '<em>' + esc(dq.apoio) + '</em>' : '') + '</span>';
@@ -1641,8 +1645,10 @@
     var x = diaDaChave(data);
     if (!x && estado.dados && data === hojeData(estado.dados)) x = { data: data, d: estado.dados };
     var f = x && fatosDoDia(x.d).filter(function (y) { return y.id === id; })[0]; if (!f) return null;
-    var bl = []; if (f.frase) bl.push({ t: 'p', x: semEmoji(f.frase) }); if (f.fonte) bl.push({ t: 'p', k: 'Fonte', x: f.fonte });
-    return { tipo: 'texto', data: data, sub: f.agenda ? 'Agenda do câmbio' : 'Mercado', rotulo: rot(horaDe(f.em), f.agenda ? 'DADO' : 'MERCADO'), manchete: semEmoji(f.titulo), blocos: bl, foto: foto };
+    // 09/12 (Diego): decisão de juros (Fed, Copom) sai na imagem com o número grande, como no cartão
+    var dqL = f.frase && /fed|fomc|copom|selic|juros/i.test((f.tipo || '') + ' ' + (f.titulo || '')) ? destaqueDoResultado(f.frase, f.titulo) : null;
+    var bl = dqL ? blocosDestaque(dqL, f.fonte) : []; if (!dqL) { if (f.frase) bl.push({ t: 'p', x: semEmoji(f.frase) }); if (f.fonte) bl.push({ t: 'p', k: 'Fonte', x: f.fonte }); }
+    return { tipo: 'texto', data: data, sub: dqL ? 'Resultado' : f.agenda ? 'Agenda do câmbio' : 'Mercado', rotulo: rot(horaDe(f.em), f.agenda ? 'DADO' : 'MERCADO'), manchete: semEmoji(f.titulo), blocos: bl, foto: foto };
   }
   // 09/12 (Diego): enviar o trecho do gráfico (Dia ou Semana) como imagem, com uma frase sobre o momento e o link do app
   var LEIS = ['O dólar da tela é igual para todos. O seu depende do que você precisa fazer, e quando.', 'Planejamento vale mais que a cotação.', 'Hedge: a capacidade de decidir o futuro antes que ele decida por você.'];
@@ -1837,7 +1843,7 @@
         var paisR = ev.pais ? (ev.pais === 'US' ? 'EUA' : ev.pais === 'BR' ? 'Brasil' : ev.pais) : '', frR = r.frase.replace(/;\s*(\S)/g, function (m, c) { return '. ' + c.toUpperCase(); }).replace(/\.?\s*$/, '.');
         var dq = destaqueDoResultado(r.frase, f.titulo);
         info.tipo = 'texto'; info.sub = 'Resultado'; info.rotulo = rotDia(x.data) + '  ·  ' + horaDe(r.em || f.em) + (paisR ? '  ·  ' + paisR : '');
-        info.blocos = dq ? [{ t: 'linhas', itens: [{ k: dq.rot || 'Resultado', v: dq.num }] }, { t: 'frase', x: [dq.apoio, dq.resto].filter(Boolean).join('. ').replace(/\.\./g, '.') || frR }] : [{ t: 'frase', x: frR }];
+        info.blocos = dq ? blocosDestaque(dq, ev.fonte || r.fonte) : [{ t: 'frase', x: frR }];
         corpo = '<span class="mc-cab"><span class="mc-eti">' + rotDia(x.data) + ' · ' + horaDe(r.em || f.em) + (paisR ? ' · ' + esc(paisR) : '') + ' · resultado</span><b>' + esc(f.titulo) + '</b></span>' +
           (dq ? htmlDestaque(dq, 'mc-num') + (dq.resto ? '<p class="mc-resto">' + esc(dq.resto) + '</p>' : '') + ((ev.fonte || r.fonte) ? '<span class="mc-fonte">Fonte: ' + esc(ev.fonte || r.fonte) + '</span>' : '') : '<p class="mc-frase">' + esc(frR) + '</p>') + pe;
       } else {

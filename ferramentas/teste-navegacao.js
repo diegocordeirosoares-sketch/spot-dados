@@ -19,6 +19,8 @@ const conta = (cond, nome, extra) => { if (cond) { ok++; } else { falhas++; cons
     localStorage.setItem('spot-inicio-visto', '1'); localStorage.setItem('spot-apelido-perguntou', '1'); localStorage.setItem('spot-perfil-perguntou', '1'); localStorage.setItem('spot-instalar-fechado', '9999999999999');
     localStorage.setItem('spot-usou', '{"tour":1}'); localStorage.setItem('spot-perfil', JSON.stringify({ lado: 'paga', objetivo: 'paga', valor: 50000 }));
     localStorage.setItem('spot-alertas', JSON.stringify([{ valor: 6.90, dir: 'acima', criadoEm: Date.now() }]));
+    // recado de dado forte (ex.: Copom 1 h antes) depende do relógio real e cobre a tela: calado no teste
+    var hj = new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10); localStorage.setItem('spot-recados', JSON.stringify({ dia: hj, calar: true, ja: {}, n: 0, ult: 0 }));
   });
   await p.goto(BASE); await p.waitForTimeout(3500);
 
