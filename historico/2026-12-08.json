@@ -1,0 +1,205 @@
+{
+  "versao": 1,
+  "data": "2026-12-08",
+  "audio": {
+    "id": "20261208-090837",
+    "url": "https://app.mesadecambio.com.br/audios/20261208-090802.m4a",
+    "titulo": "Áudio da manhã",
+    "resumo": null,
+    "duracaoSeg": 165,
+    "em": "2026-12-08T09:08:37-03:00"
+  },
+  "textos": [
+    {
+      "id": "20261208-063041-agenda-4e7a",
+      "tipo": "agenda",
+      "titulo": "Agenda do câmbio · 08/12",
+      "texto": "*AGENDA DO CÂMBIO DA TERÇA-FEIRA - 08/12*\n\n• *08:00* - IPC-S (FGV)\n• *09:00* - Vendas no varejo de outubro (IBGE)\n• *10:30* - Leilão de linha do Banco Central (até US$ 2 bilhões)\n• *10:30* - Balança comercial dos EUA de outubro\n• *22:30* - Inflação da China de novembro\n\n*Hoje* começam as reuniões do Fed e do Copom.\n*Amanhã (09/12):* decisão de juros nos EUA (16h) e no Brasil (18h30)",
+      "resumo": "9h vendas no varejo; 10h30 leilão de linha do BC e balança comercial dos EUA",
+      "criadoEm": "2026-12-08T06:30:41-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-08T06:30:41-03:00"
+    },
+    {
+      "id": "20261208-083553-expectativa-7917",
+      "tipo": "expectativa",
+      "titulo": "Expectativa do dólar hoje - 08/12 (8h30)",
+      "texto": "*EXPECTATIVA DO DÓLAR HOJE - 08/12*\n\n*Termômetros do pré-mercado (8h30)*\n• *Dólar global (DXY):* 104,79 (+0,1%) ▲\n• *Juros EUA 10 anos:* estáveis\n• *Nasdaq futuro:* +0,6% ▲\n• *Petróleo Brent:* US$ 90,62 (+0,8%) ▲\n• *EWZ (Brasil em NY):* +0,5% ▲\n• *EEM (emergentes):* +0,7% ▲\n\n_Ontem: dólar R$ 5,691 | PTAX R$ 5,6706_\n\n*Da noite para cá*\n• *Brasília:* pacote fiscal mal recebido, com mais imposto que corte.\n• *Exterior:* Ásia e futuros de Nova York em alta.\n\n*Hoje:* 9h varejo | 10h30 balança dos EUA\n\n*DESTAQUE DO DIA*\n*10h30 → leilão de linha do BC*\nAté US$ 2 bilhões em dólares com recompra.",
+      "resumo": null,
+      "criadoEm": "2026-12-08T08:35:53-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-08T08:35:53-03:00"
+    },
+    {
+      "id": "20261208-085102-expectativa-dado-6993",
+      "tipo": "expectativa-dado",
+      "titulo": "Vendas no varejo · outubro (expectativa)",
+      "texto": "*EXPECTATIVA - VENDAS NO VAREJO DE OUTUBRO (IBGE)*\n\n*Sai às 9h*\n• *Anterior (setembro):* +0,2% no mês\n• *Projeção:* perto da estabilidade no mês\n\n*Como ler*\n• *Acima do esperado* → consumo firme, juros altos por mais tempo.\n• *Abaixo do esperado* → economia perdendo fôlego.\n\n*Peso para o dólar:* baixo. O mercado olha mais para o pacote fiscal e para o leilão de linha do BC, às 10h30.",
+      "resumo": "Às 9h saem as vendas no varejo de outubro; em setembro a alta foi de 0,2%",
+      "criadoEm": "2026-12-08T08:51:02-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-08T08:51:02-03:00"
+    },
+    {
+      "id": "20261208-090157-vies-decb",
+      "tipo": "vies",
+      "titulo": "Viés para a abertura - 08/12 (atualizado)",
+      "texto": "*Viés para a abertura - 08/12 (atualizado)*\n\n*leve baixa* ▼. O rumo do dia depende da *repercussão do pacote fiscal* e do *leilão de linha do BC, às 10h30*.",
+      "resumo": null,
+      "criadoEm": "2026-12-08T09:01:57-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-08T09:01:57-03:00"
+    },
+    {
+      "id": "20261208-090703-dado-8987",
+      "tipo": "dado",
+      "titulo": "Vendas no varejo · outubro",
+      "texto": "*RESULTADO - VENDAS NO VAREJO DE OUTUBRO (IBGE)*\n\n• *Atual:* +0,1% no mês\n• *Projeção:* 0,0%\n• *Anterior:* +0,2%\n• *Em 12 meses:* +1,7% (projeção +1,5%)\n\n*Leitura:* levemente acima do esperado. Consumo segue andando devagar, sem mudar o cenário de juros.\n\n*Dólar:* dólar futuro abriu em alta de 0,3% (9h02), com o dólar mais forte no mundo.\n\n*Próximo ponto:* 10h30, leilão de linha do BC.",
+      "resumo": "Vendas no varejo sobem 0,1% em outubro, levemente acima do esperado",
+      "criadoEm": "2026-12-08T09:07:03-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-08T09:07:03-03:00"
+    },
+    {
+      "id": "20261208-092647-alerta-0816",
+      "tipo": "alerta",
+      "titulo": "🔺 USD/BRL +0,7%",
+      "texto": "Dólar sobe mais de 0,7% no dia (9h26).",
+      "resumo": "Dólar sobe mais de 0,7% e vai a R$ 5,74",
+      "criadoEm": "2026-12-08T09:26:47-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-08T09:26:47-03:00"
+    },
+    {
+      "id": "20261208-092658-alerta-motivo-2c6d",
+      "tipo": "alerta-motivo",
+      "titulo": "Por que o dólar subiu",
+      "texto": "*Por que o dólar subiu*\n\n• *Movimento local:* juros futuros sobem em toda a curva e o Ibovespa futuro cai 1%, com o mercado ainda reagindo mal ao pacote fiscal.\n• *Exterior ajuda pouco:* o dólar sobe 0,25% no mundo, mas outras moedas emergentes estão quase estáveis.",
+      "resumo": "Movimento local: juros futuros sobem e a bolsa cai, com o pacote fiscal ainda mal recebido",
+      "criadoEm": "2026-12-08T09:26:58-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-08T09:26:58-03:00"
+    },
+    {
+      "id": "20261208-094504-alerta-db37",
+      "tipo": "alerta",
+      "titulo": "🔺 USD/BRL +1,0%",
+      "texto": "Dólar sobe 1,0% no dia (9h44).",
+      "resumo": "Dólar sobe 1,0% e vai a R$ 5,75",
+      "criadoEm": "2026-12-08T09:45:04-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-08T09:45:04-03:00"
+    },
+    {
+      "id": "20261208-094513-alerta-motivo-a2a7",
+      "tipo": "alerta-motivo",
+      "titulo": "Por que o dólar subiu",
+      "texto": "*Por que o dólar subiu*\n\n• *Pacote fiscal:* economistas veem teto de gastos frouxo e ajuste incompleto, com dúvida sobre a aprovação no Congresso.\n• *Mercado local:* juros futuros em alta e Ibovespa futuro em queda de 1%. O movimento é do Brasil, não do exterior.",
+      "resumo": "Pacote fiscal visto como ajuste incompleto; juros futuros sobem e a bolsa cai",
+      "criadoEm": "2026-12-08T09:45:13-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-08T09:45:13-03:00"
+    },
+    {
+      "id": "20261208-102053-expectativa-dado-0b89",
+      "tipo": "expectativa-dado",
+      "titulo": "Leilão de linha do BC e balança dos EUA · 10h30",
+      "texto": "*EXPECTATIVA - 10h30*\n\n*Leilão de linha do Banco Central*\n• *Oferta:* até US$ 2 bilhões, em dois leilões (A e B)\n• *Propostas:* das 10h30 às 10h35\n• *O que é:* o BC vende dólares agora e recompra lá na frente. É um empréstimo de dólares ao mercado.\n• *Como ler:* aumenta a oferta de dólares por um período e tende a aliviar a pressão sobre a taxa.\n\n*Balança comercial dos EUA de outubro*\n• *Anterior:* déficit de US$ 105,0 bilhões\n• *Projeção:* déficit de cerca de US$ 120 bilhões\n• *Peso para o dólar:* baixo.\n\n*Dólar agora:* alta acima de 1% no dia, com o pacote fiscal ainda mal recebido.",
+      "resumo": "Às 10h30 o Banco Central oferta até US$ 2 bilhões em leilão de linha",
+      "criadoEm": "2026-12-08T10:20:53-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-08T10:20:53-03:00"
+    },
+    {
+      "id": "20261208-103929-alerta-008c",
+      "tipo": "alerta",
+      "titulo": "🔺 USD/BRL +1,5%",
+      "texto": "Dólar sobe 1,5% no dia (10h39).",
+      "resumo": "Dólar sobe 1,5% e vai a R$ 5,78",
+      "criadoEm": "2026-12-08T10:39:29-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-08T10:39:29-03:00"
+    },
+    {
+      "id": "20261208-103938-alerta-motivo-27c3",
+      "tipo": "alerta-motivo",
+      "titulo": "Por que o dólar subiu",
+      "texto": "*Por que o dólar subiu*\n\n• *Pacote fiscal:* a reação negativa ganhou força. Os juros dos títulos públicos foram ao maior nível desde novembro e a Bolsa cai 1,3%.\n• *Exterior pesa pouco:* o dólar sobe só 0,2% no mundo. A alta de hoje é do Brasil.",
+      "resumo": "Reação ao pacote fiscal ganha força: juros dos títulos públicos sobem e a Bolsa cai 1,3%",
+      "criadoEm": "2026-12-08T10:39:38-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-08T10:39:38-03:00"
+    },
+    {
+      "id": "20261208-105009-leilao-66b7",
+      "tipo": "leilao",
+      "titulo": "Leilão de linha do BC · resultado",
+      "texto": "*RESULTADO - LEILÃO DE LINHA DO BANCO CENTRAL*\n\n• *Total vendido:* US$ 2,0 bilhões (toda a oferta)\n• *Leilão A:* US$ 500 milhões, com recompra em fevereiro de 2027\n• *Leilão B:* US$ 1,5 bilhão, com recompra em outubro de 2027\n• Dólar vendido pelo BC a R$ 5,7645\n\n*Leitura:* o mercado tomou tudo o que o BC ofereceu, sinal de procura firme por dólares. A maior parte foi para o prazo mais longo.",
+      "resumo": "Banco Central vende US$ 2,0 bilhões em leilão de linha, toda a oferta",
+      "criadoEm": "2026-12-08T10:50:09-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-08T10:50:09-03:00"
+    },
+    {
+      "id": "20261208-105305-leilao-f720",
+      "tipo": "leilao",
+      "titulo": "Leilão de linha do BC · resultado",
+      "texto": "*RESULTADO - LEILÃO DE LINHA DO BANCO CENTRAL*\n\n• *Volume vendido:* US$ 2,0 bilhões\n• *Dólar vendido pelo BC a R$ 5,7645*\n• *Procura:* o mercado tomou tudo o que o BC ofereceu.\n\n*Impacto no dólar:* nenhum alívio até agora. A alta era de 1,3% antes do leilão e passou para 1,7% depois.\n\n*Também às 10h30:* balança comercial dos EUA de outubro com déficit de US$ 120,3 bilhões, em linha com o esperado. Sem efeito no câmbio.",
+      "resumo": "Banco Central vende US$ 2,0 bilhões e o dólar segue em alta de 1,7%",
+      "criadoEm": "2026-12-08T10:53:05-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-08T10:53:05-03:00"
+    },
+    {
+      "id": "20261208-141034-alerta-285d",
+      "tipo": "alerta",
+      "titulo": "🔺 USD/BRL +1,0%",
+      "texto": "Dólar reduz a alta para 1,0% no dia (14h10).",
+      "resumo": "Dólar reduz a alta para 1,0% e volta a R$ 5,75",
+      "criadoEm": "2026-12-08T14:10:34-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-08T14:10:34-03:00"
+    },
+    {
+      "id": "20261208-141046-alerta-motivo-ccb9",
+      "tipo": "alerta-motivo",
+      "titulo": "Por que o dólar perdeu força",
+      "texto": "*Por que o dólar perdeu força*\n\n• *Alívio parcial:* a alta chegou a 1,8% pela manhã e recuou para 1,0%. A Bolsa também reduziu a queda, de 1,5% para 0,7%.\n• *Sem fato novo:* o pacote fiscal segue mal recebido e o relator do Orçamento já fala em dificuldade de aprovação no Congresso.",
+      "resumo": "Alívio parcial, sem fato novo: a alta chegou a 1,8% pela manhã e recuou para 1,0%",
+      "criadoEm": "2026-12-08T14:10:46-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-08T14:10:46-03:00"
+    },
+    {
+      "id": "20261208-162723-alerta-790b",
+      "tipo": "alerta",
+      "titulo": "🔺 USD/BRL +0,5%",
+      "texto": "*USD/BRL +0,5%*\n\nDólar reduz a alta para 0,5% e volta a R$ 5,72.",
+      "resumo": "Dólar reduz a alta para 0,5% e volta a R$ 5,72",
+      "criadoEm": "2026-12-08T16:27:23-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-08T16:27:23-03:00"
+    },
+    {
+      "id": "20261208-162743-alerta-motivo-8b14",
+      "tipo": "alerta-motivo",
+      "titulo": "Por que o dólar perdeu força",
+      "texto": "*Por que o dólar perdeu força*\n\n• *Alívio continua:* a alta chegou a 1,8% pela manhã e recuou para 0,5%. A Bolsa também reduziu a queda, de 1,5% para 0,7%.\n• *Sem fato novo:* o pacote fiscal segue em negociação no Congresso e o dólar está quase estável no mundo. O mercado ajusta posições antes das decisões de juros de amanhã, nos EUA e no Brasil.",
+      "resumo": "Alta do dólar recua de 1,8% para 0,5%, sem fato novo, na véspera das decisões de juros",
+      "criadoEm": "2026-12-08T16:27:43-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-08T16:27:43-03:00"
+    },
+    {
+      "id": "20261208-175101-fechamento-e318",
+      "tipo": "fechamento",
+      "titulo": "Fechamento · 08/12",
+      "texto": "*FECHAMENTO DO CÂMBIO - 08/12*\n\n• *Dólar:* R$ 5,724 (+0,57%) ▲\n• *PTAX dólar:* R$ 5,7726\n• *PTAX euro:* R$ 6,2783\n• *Ibovespa:* perto de 167,7 mil (-0,7%) ▼\n\n*O filme do dia*\n• *Manhã:* dólar subiu até 1,9% com a reação negativa ao pacote fiscal.\n• *10h30:* BC vendeu US$ 2,0 bilhões em leilão de linha, sem alívio na hora.\n• *Tarde:* a alta perdeu força e o dólar fechou longe da máxima.\n\n*Em uma frase:* o pacote fiscal foi mal recebido, mas o dólar devolveu dois terços da alta antes das decisões de juros.\n\n*Amanhã:* decisão de juros nos EUA (16h) e Copom (18h30).\n\n_Mesa de Câmbio_\n_Informação para decisões financeiras._",
+      "resumo": "Dólar fecha em alta de 0,57%, longe da máxima do dia",
+      "criadoEm": "2026-12-08T17:51:01-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-08T17:51:01-03:00"
+    }
+  ],
+  "atualizadoEm": "2026-12-08T17:51:01-03:00"
+}
