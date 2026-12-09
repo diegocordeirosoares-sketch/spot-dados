@@ -2062,3 +2062,14 @@ body.rolando-tela .sw.solto .sw-botao,body.rolando-tela .sw.solto .spot-n{opacit
 body.em-web .atualizado{flex-wrap:wrap;row-gap:1px}
 body.em-web .atualizado .atraso{flex-basis:100%;padding-left:16px;font-size:12px;font-weight:500;color:#8A8F96;white-space:nowrap}
 body.em-web .atualizado.parado i{background:#8A8F96;animation:none}
+/* 09/12 (Diego): no Dia, parado, o alto do gráfico mostra a taxa de agora; ao passar o dedo, mostra o ponto escolhido */
+body.em-web .fita-graf.com-agora .fita-leg{left:var(--gutter);justify-content:flex-start}
+body.em-web .fita-graf.com-agora .fita-leg>span:not(.agora-info):not(.arr-info){display:none!important}
+body.em-web .agora-info{display:flex!important;align-items:baseline;gap:8px;font-size:13px;color:#cfd3d8;white-space:nowrap}
+body.em-web .agora-info b{font-weight:500;color:#9aa1a9;font-size:12px}
+body.em-web .agora-info strong{font-size:17px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
+body.em-web .agora-info em{font-style:normal;font-weight:600;font-variant-numeric:tabular-nums}
+body.em-web .agora-info small{font-size:12px;color:#8a9098}
+body.em-web .fita-graf.arrastando .agora-info{display:none!important}
+body.em-web .fig .agora-dia{fill:#fff;stroke:#4F86C6;stroke-width:2.5}
+body.em-web .agora-info em.c-up{color:var(--positive)}body.em-web .agora-info em.c-dn{color:var(--negative)}
