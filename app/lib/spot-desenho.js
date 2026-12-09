@@ -174,7 +174,7 @@
     // Plaquinha (08/12, Diego não gostou da cápsula preta): window.SPOT_PLACA escolhe o desenho.
     // 'solta' = só o número, com setinha colorida; 'etiqueta' = etiqueta clara retangular;
     // 'traco' = número com um traço colorido embaixo. Sem valor = cápsula antiga.
-    var estilo = raiz.SPOT_PLACA;
+    var estilo = raiz.SPOT_PLACA || 'semfundo';
     if (estilo === 'bandeira' || estilo === 'balao') {
       var cs = sentido === 'up' ? '#E5484D' : sentido === 'dn' ? '#1FA463' : null, sg = cs && !/:/.test(texto);
       var tw2 = texto.length * 24, lw = tw2 + (sg ? 34 : 0) + 30;
