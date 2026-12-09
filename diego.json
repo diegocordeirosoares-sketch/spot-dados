@@ -12,7 +12,17 @@
       "criadoEm": "2026-12-09T06:30:38-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-09T06:30:38-03:00"
+    },
+    {
+      "id": "20261209-063040-vies-2174",
+      "tipo": "vies",
+      "titulo": "Viés para a abertura · 09/12",
+      "texto": "*Viés para a abertura - 09/12*\n\n*sem direção definida* na abertura. No radar: a *decisão de juros nos EUA, às 16h*, e o *Copom, às 18h30*.",
+      "resumo": "Sem direção definida na abertura. No radar, juros nos EUA às 16h e Copom às 18h30.",
+      "criadoEm": "2026-12-09T06:30:40-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-09T06:30:40-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-09T06:30:38-03:00"
+  "atualizadoEm": "2026-12-09T06:30:40-03:00"
 }
