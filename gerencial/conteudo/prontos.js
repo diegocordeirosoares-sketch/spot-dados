@@ -42,11 +42,23 @@
       .sort(function (a, b) { return new Date(a.q) - new Date(b.q); });
   }
   function temRascunho() { try { var r = JSON.parse(localStorage.getItem('mesa-conteudo-rascunho-v1')); return !!(r && r.slides); } catch (e) { return false; } }
+  // várias semanas no mesmo prontos.json: setas trocam a semana (semOff), começando pela semana de hoje
+  var semOff = null;
+  function inicioSemana() {
+    var base = new Date(dados.semana + 'T12:00:00-03:00');
+    if (semOff === null) { var d = Math.floor((new Date(hojeBR() + 'T12:00:00-03:00') - base) / (7 * 864e5)); semOff = Math.max(0, d); }
+    return new Date(base.getTime() + semOff * 7 * 864e5);
+  }
+  function temMaisAdiante(dias) {
+    var ult = dias[6]; return itens().some(function (x) { return partes(x.q).dia > ult; });
+  }
   function diasDaSemana() {
-    var ini = new Date(dados.semana + 'T12:00:00-03:00'), l = [];
+    var ini = inicioSemana(), l = [];
     for (var i = 0; i < 7; i++) l.push(partes(new Date(ini.getTime() + i * 864e5).toISOString()).dia);
     return l;
   }
+  $('#sm-ant').addEventListener('click', function () { semOff = Math.max(0, semOff - 1); diaSel = null; desenhar(); });
+  $('#sm-prox').addEventListener('click', function () { semOff++; diaSel = null; desenhar(); });
   function desenhar() {
     $('#sm-rascunho').hidden = !temRascunho();
     var el = $('#pr-lista'), gr = $('#sm-gravar'), cd = $('#sm-dias');
@@ -56,7 +68,9 @@
     $('#sm-vazio').hidden = true; $('#sm-atualizar').hidden = false;
     var dias = diasDaSemana(), p0 = partes(dias[0] + 'T12:00:00-03:00'), p6 = partes(dias[6] + 'T12:00:00-03:00');
     $('#sm-titulo').textContent = 'Semana de ' + p0.day + '/' + p0.month + ' a ' + p6.day + '/' + p6.month;
-    $('#sm-tema').textContent = j.tema ? 'Tema: ' + j.tema : '';
+    var tm = (j.temas && j.temas[dias[0]]) || (semOff ? '' : j.tema);
+    $('#sm-tema').textContent = tm ? 'Tema: ' + tm : '';
+    $('#sm-ant').hidden = !semOff; $('#sm-prox').hidden = !temMaisAdiante(dias);
     var evs = j.eventos || [], hoje = hojeBR(), lista = itens();
     var cheios = dias.filter(function (d) { return lista.some(function (x) { return partes(x.q).dia === d; }); });
     if (!diaSel || dias.indexOf(diaSel) < 0) diaSel = dias.indexOf(hoje) >= 0 ? hoje : (cheios[0] || dias[0]);

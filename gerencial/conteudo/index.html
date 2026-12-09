@@ -156,6 +156,10 @@ h2{font:400 22px/1.2 'Source Serif',serif;margin:0}
 .topo{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 18px}
 .topo-t{display:flex;flex-direction:column;gap:2px}
 .topo-sem{flex:1;min-width:200px}
+.sm-seta{border:1px solid #d6d6d2;background:#fff;border-radius:8px;width:30px;height:30px;font-size:20px;line-height:1;margin:0 8px;cursor:pointer;vertical-align:2px;color:#111}
+.sm-seta[hidden]{display:none}
+.sm-seta:first-child{margin-left:0}
+.topo-sem h2{margin:0;display:flex;align-items:center}
 #sm-titulo{font:500 15px 'Inter',sans-serif;margin:0}
 #sm-tema{margin:2px 0 0}
 .topo-acoes{display:flex;gap:6px;flex-wrap:wrap}
@@ -293,7 +297,7 @@ body.so-video #ed-post{display:none}
 <div class="wrap">
 <header class="topo">
   <div class="topo-t"><a class="volta" href="../">Gerencial do $pot</a><h1>Conteúdo<i>.</i></h1></div>
-  <div class="topo-sem"><h2 id="sm-titulo">Semana</h2><p class="nota" id="sm-tema"></p></div>
+  <div class="topo-sem"><h2><button type="button" class="sm-seta" id="sm-ant" hidden aria-label="Semana anterior">‹</button><span id="sm-titulo">Semana</span><button type="button" class="sm-seta" id="sm-prox" hidden aria-label="Próxima semana">›</button></h2><p class="nota" id="sm-tema"></p></div>
   <div class="topo-acoes">
     <button type="button" class="mini-bt" id="sm-atualizar" hidden>Atualizar</button>
     <button type="button" class="mini-bt" id="sm-rascunho" hidden>Seu rascunho</button>
