@@ -22,7 +22,17 @@
       "criadoEm": "2026-12-09T06:30:40-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-09T06:30:40-03:00"
+    },
+    {
+      "id": "20261209-063043-agenda-1fd5",
+      "tipo": "agenda",
+      "titulo": "Agenda do câmbio · 09/12",
+      "texto": "*AGENDA DO CÂMBIO DA QUARTA-FEIRA - 09/12*\n\n• *14:30* - Fluxo cambial semanal (Banco Central)\n• *16:00* - Decisão de juros nos EUA (Fed)\n• *16:30* - Entrevista do presidente do Fed\n• *18:30* - Decisão de juros no Brasil (Copom)\n\n*Sexta (11/12):* IPCA de novembro (9h)",
+      "resumo": "Hoje: fluxo cambial às 14h30, juros nos EUA às 16h e Copom às 18h30.",
+      "criadoEm": "2026-12-09T06:30:43-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-09T06:30:43-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-09T06:30:40-03:00"
+  "atualizadoEm": "2026-12-09T06:30:43-03:00"
 }
