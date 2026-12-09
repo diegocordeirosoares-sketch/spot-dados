@@ -56,13 +56,14 @@ jobs:
           xcrun simctl terminate "$DEV" $B
           xcrun simctl spawn "$DEV" log show --last 5m --predicate 'process == "Spot"' --style compact > fotos/log.txt 2>&1 || true
           ls -la fotos
-      - name: Guardar as fotos num branch só delas (para conferir de fora do GitHub)
-        if: always()
+      - name: Guardar as fotos no próprio branch (para conferir de fora do GitHub)
+        if: ${{ always() && github.event_name == 'push' }}
         run: |
-          D=$(mktemp -d); cp -R fotos build.log "$D"/ 2>/dev/null || true
-          cd "$D" && git init -q && git checkout -q -b fotos && git add -A
-          git -c user.name=spot-ci -c user.email=ci@users.noreply.github.com commit -qm "fotos ${{ github.sha }}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" fotos:refs/heads/ci-fotos-iphone
+          rm -rf ios/previa && mkdir -p ios/previa && cp -R fotos/. ios/previa/ 2>/dev/null || true
+          tail -c 20000 build.log > ios/previa/build-fim.log 2>/dev/null || true
+          git add ios/previa
+          git -c user.name=spot-ci -c user.email=ci@users.noreply.github.com commit -qm "Fotos do simulador do iPhone [skip ci]" || exit 0
+          git push -q origin HEAD:${{ github.ref_name }} || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
