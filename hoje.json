@@ -21,7 +21,7 @@
     "fonte": "InfoMoney",
     "fonteUrl": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-09122026/"
   },
-  "resumo": "Dia de decisão de juros: EUA às 16h e Copom às 18h30. O mercado espera alta de 0,25 ponto nos EUA e Selic mantida em 13,75%. Ontem o dólar subiu 0,57%, depois de chegar a subir 1,9% com a reação ao pacote fiscal.",
+  "resumo": "Dólar fechou em queda de 0,66%. O acordo que destravou o pacote fiscal pesou mais que o tom duro do Fed, que subiu os juros em 0,25 ponto e indicou novas altas em 2027.",
   "serie": [
     {
       "id": "p1150",
@@ -303,5 +303,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-09T17:50:53-03:00"
+  "atualizadoEm": "2026-12-09T17:50:55-03:00"
 }
