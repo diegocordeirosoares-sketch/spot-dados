@@ -208,13 +208,22 @@
       // 04/12 (Diego): a foto e o "Feito por" voltam para o fim da aba Agora
       '<div class="fita-lista" id="fita-lista"></div></div>' + RODAPE;
   }
+  // 09/12 (Diego): dizer de quando é a taxa e com quanto atraso. AwesomeAPI = até 1 min (cache do serviço gratuito);
+  // servidor do $pot = ponto de 5 em 5 min; sem nenhum dos dois, é o fechamento do último pregão (e não "Atualizado").
+  function linhaAtualizado(d, c) {
+    if (!d._viva) {
+      var dt = String(c.observadoEm || '').slice(0, 10), hj = new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10);
+      return 'Fechou às ' + horaDe(c.observadoEm) + '<span class="sr">, </span><small class="atraso">' + (dt && dt !== hj ? 'de ' + dt.slice(8, 10) + '/' + dt.slice(5, 7) + ', sem a de hoje' : 'última taxa recebida') + '</small>';
+    }
+    return 'Atualizado às ' + horaDe(c.observadoEm) + (c.atrasoMin ? '<span class="sr">, </span><small class="atraso">até ' + c.atrasoMin + ' min de atraso</small>' : '');
+  }
   function renderAgora(d) {
     var c = d.cotacao, v = L.variacao(c);
     var preco = c && c.valor != null
       ? '<div class="preco"><span class="rs">R$</span>' + F.num(c.valor, c.casas || 3) + '</div>'
       : '<div class="preco indisp">Dado indisponível</div>';
     var varLinha = EM_WEB && c && c.valor != null
-      ? '<div class="atualizado"><i aria-hidden="true"></i>Atualizado às ' + horaDe(c.observadoEm) + (v != null ? '<span class="sr">, ' + (v > 0 ? 'alta' : v < 0 ? 'queda' : 'estável') + ' de ' + F.pct(Math.abs(v)) + ' ' + refDia(d).sobre + '</span>' : '') + '</div>'
+      ? '<div class="atualizado' + (d._viva ? '' : ' parado') + '"><i aria-hidden="true"></i>' + linhaAtualizado(d, c) + (v != null ? '<span class="sr">, ' + (v > 0 ? 'alta' : v < 0 ? 'queda' : 'estável') + ' de ' + F.pct(Math.abs(v)) + ' ' + refDia(d).sobre + '</span>' : '') + '</div>'
       : c && c.valor != null
       ? '<div class="var-linha">' + (v != null ? chipVar(v) + '<span>' + refDia(d).sobre + '</span><span>·</span>' : '') + '<span>' + horaDe(c.observadoEm) + ' · ' + esc(c.fonte) + '</span></div>'
       : '<div class="var-linha"><span>Última leitura indisponível</span></div>';
@@ -1610,7 +1619,7 @@
     var vAll = pontos.map(function (q) { return q.v; }), lo0 = Math.min.apply(null, vAll), hi0 = Math.max.apply(null, vAll);
     var avisos = alertas().map(function (a) { return +a.valor; }).filter(function (a) { return a >= lo0 - (hi0 - lo0) * .5 && a <= hi0 + (hi0 - lo0) * .5; });
     var comSpot = !semana && localStorage.getItem('spot-graf-spot') !== '0', svgSpot = null;
-    if (comSpot && window.SpotDesenho) { try { svgSpot = new DOMParser().parseFromString(SpotDesenho.svg('gs-'), 'image/svg+xml').documentElement; var d1 = spot && spot.decisao && spot.decisao(); SpotDesenho.aplicar(svgSpot, 'gs-', { olhos: (d1 && d1.olhos) || 'neutral', etiqueta: null, legenda: '' }); svgSpot = spotComTaxa(svgSpot, 'gs-'); } catch (e) { svgSpot = null; } }
+    if (comSpot && window.SpotDesenho) { try { svgSpot = new DOMParser().parseFromString(SpotDesenho.svg('gs-'), 'image/svg+xml').documentElement; var d1 = spot && spot.decisao && spot.decisao(); SpotDesenho.aplicar(svgSpot, 'gs-', { olhos: (d1 && d1.olhos) || 'neutral', etiqueta: null, legenda: '' }); /* 09/12 (Diego): a taxa já está na imagem; o $pot vai com o cifrão na antena */ } catch (e) { svgSpot = null; } }
     if (!semana) [9, 12, 15, 18].forEach(function (h) { eixo.push({ f: (h - 9) / 9, rot: h + 'h' }); });
     var u = fechamentoDia(dias[k - 1]), v = u.valor, pct, frase, fz = fatoForte(dias[k - 1]);
     var mov = function (p) { return p > 0.0049 ? 'em alta de ' + F.pct(p) : p < -0.0049 ? 'em queda de ' + F.pct(-p) : 'praticamente estável'; };

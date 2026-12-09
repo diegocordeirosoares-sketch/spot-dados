@@ -428,7 +428,8 @@
       if (info.pctTxt) { var vx = X0 + ctx.measureText(vt).width + 26; ctx.fillStyle = info.sentido === 'up' ? C.up : info.sentido === 'dn' ? C.dn : C.cinza; ctx.font = '600 34px ' + M; ctx.fillText((info.sentido === 'up' ? '▲ ' : info.sentido === 'dn' ? '▼ ' : '') + info.pctTxt + (info.sobre ? ' ' + info.sobre : ''), vx, y); }
       // gráfico
       var GX = X0, GW = IW, GY = y + 46, GB = H - (info.lei ? 300 : 230), pts = info.pontos || [];
-      var topoLinha = GY + (sem ? 112 : (info.midias && info.midias.length ? 130 : 40)), baseLinha = GB - 70;
+      // 09/12 (Diego): a capa do áudio cobria o "máx"; a linha começa abaixo da capa, então rótulo e capa nunca se cruzam
+      var topoLinha = GY + (sem ? 112 : (info.midias && info.midias.length ? 172 : 40)), baseLinha = GB - 70;
       if (pts.length > 1) {
         var vs = pts.map(function (q) { return q.v; }); (info.avisos || []).forEach(function (a) { vs.push(a); });
         var lo = Math.min.apply(null, vs), hi = Math.max.apply(null, vs), rg = Math.max(hi - lo, 0.01); lo -= rg * .06; hi += rg * .06;

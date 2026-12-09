@@ -43,6 +43,15 @@
     x.serie.sort(function (a, b) { return new Date(a.em) - new Date(b.em); });
     return x;
   }
+  function hojeBR() { return new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10); }
+  function doServidor(s, ref) {
+    var p = s && s.dia === hojeBR() && Array.isArray(s.pontos) ? s.pontos.filter(function (x) { return x.valor > 1; }) : [];
+    if (!p.length) return null;
+    var u = p[p.length - 1], vs = p.map(function (x) { return +x.valor; });
+    if (ref && Math.abs(u.valor / ref - 1) > 0.03) return null;
+    return { data: s.dia, valor: +u.valor, variacaoPct: ref ? (u.valor / ref - 1) * 100 : null, minima: Math.min.apply(null, vs), maxima: Math.max.apply(null, vs),
+      observadoEm: u.em, fonte: 'Servidor do $pot', pontos: p.map(function (x) { return { em: x.em, valor: +x.valor }; }) };
+  }
   function buscar() {
     return Promise.all([pegar('hoje.json'), pegar('diego.json'), viva(), serieDoDia()]).then(function (r) {
       var d = valido(r[0]) ? mesclar(r[0], r[3]) : ultimo.d, dg = r[1] || ultimo.dg;
@@ -51,6 +60,11 @@
       // a cotação ao vivo vem de um serviço gratuito: se fugir mais de 3% da última da Mesa, não entra
       var v = r[2], ref = d && d.cotacao && (d.cotacao.valor || d.cotacao.fechamentoAnterior);
       if (v && ref && Math.abs(v.valor / ref - 1) > 0.03) v = null;
+      // 09/12 (Diego: o app dele ficou em "Atualizado às 17h00", o fechamento da véspera): quando a AwesomeAPI
+      // não responde (o serviço gratuito recusa o celular que consulta demais), a cotação vem do último ponto
+      // que o nosso servidor gravou (de 5 em 5 minutos), e não mais do fechamento de ontem.
+      if (!v) v = doServidor(r[3], d && d.cotacao && (d.cotacao.fechamentoAnterior || d.cotacao.valor));
+      if (v) v.atrasoMin = v.fonte === 'AwesomeAPI' ? 1 : 5;
       return { d: d, dg: dg, viva: v };
     });
   }
@@ -59,7 +73,7 @@
   function comecar(x) {
     if (x.d) window.SPOT_DADOS_EMBUTIDOS = x.d;
     window.__diego = x.dg || null;
-    var s = document.createElement('script'); s.src = 'painel.js?v=81';
+    var s = document.createElement('script'); s.src = 'painel.js?v=82';
     s.onload = function () { if (x.d) SpotDados.injetar(x.d, x.dg || null, x.viva); };
     document.body.appendChild(s);
   }

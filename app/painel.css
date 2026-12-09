@@ -2058,3 +2058,7 @@ body.em-web .fita .pend.pend-apagada .pend-th{opacity:.28}
 body.rolando-tela .sw.solto .sw-botao,body.rolando-tela .sw.solto .spot-n{opacity:1!important;transition:opacity .15s}
 .sw.solto{transition:left .35s ease,top .35s ease,transform .3s ease}
 .sw.solto.arrastando{transition:none}
+/* 09/12 (Diego): atraso da taxa ao lado do horário, discreto; sem cotação de hoje, o ponto não pisca */
+body.em-web .atualizado{flex-wrap:wrap;row-gap:1px}
+body.em-web .atualizado .atraso{flex-basis:100%;padding-left:16px;font-size:12px;font-weight:500;color:#8A8F96;white-space:nowrap}
+body.em-web .atualizado.parado i{background:#8A8F96;animation:none}
