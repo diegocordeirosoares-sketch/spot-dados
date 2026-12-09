@@ -39,7 +39,17 @@
       "criadoEm": "2026-12-09T08:45:55-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-09T08:45:55-03:00"
+    },
+    {
+      "id": "20261209-115038-alerta-6e9e",
+      "tipo": "alerta",
+      "titulo": "🔻 USD/BRL -0,7%",
+      "texto": "Dólar cai 0,7% e vai a R$ 5,68",
+      "resumo": "Dólar cai 0,7% e vai a R$ 5,68",
+      "criadoEm": "2026-12-09T11:50:38-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-09T11:50:38-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-09T09:08:31-03:00"
+  "atualizadoEm": "2026-12-09T11:50:38-03:00"
 }
