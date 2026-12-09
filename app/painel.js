@@ -971,7 +971,10 @@
     var dd = estado.dados || {}, t0 = a.em ? new Date(a.em).getTime() : Date.now(), melhor = null;
     (dd.serie || []).forEach(function (p) { if (p.valor == null) return; var dt = Math.abs(new Date(p.em).getTime() - t0); if (!melhor || dt < melhor.dt) melhor = { dt: dt, v: p.valor }; });
     var v = melhor && melhor.dt < 3 * 3600e3 ? melhor.v : dd.cotacao && dd.cotacao.valor;
-    return { svg: spotComTaxa(svg, 'vq-', v != null ? F.num(v, 3) : ''), titulo: tituloAudio(a), dataTxt: quando, onda: ondaAudio(a.url).d, durSeg: a.dur || 0 };
+    var sv1 = spotComTaxa(svg, 'vq-', v != null ? F.num(v, 3) : ''), sv2 = null;
+    // 09/12 (Diego): no vídeo os olhos também alternam entre o humor e a variação do dia
+    try { var dz = spot && spot.decisao && spot.decisao(); if (dz && dz.variacao != null && !isNaN(dz.variacao)) { sv2 = sv1.cloneNode(true); SpotDesenho.placar(sv2, 'vq-', dz, true); } } catch (e) { sv2 = null; }
+    return { svg: sv1, svg2: sv2, titulo: tituloAudio(a), dataTxt: quando, onda: ondaAudio(a.url).d, durSeg: a.dur || 0 };
   }
   if (EM_WEB) window.SpotInfoVideoAudio = infoVideoAudio;
   function ouvirAudio(a) {
