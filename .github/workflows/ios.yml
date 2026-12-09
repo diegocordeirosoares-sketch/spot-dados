@@ -11,7 +11,9 @@ on:
         description: 'Mandar para o TestFlight'
         type: boolean
         default: false
-concurrency: { group: ios-${{ github.ref }}, cancel-in-progress: true }
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   simulador:
     runs-on: macos-26
