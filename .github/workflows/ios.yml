@@ -65,6 +65,7 @@ jobs:
         run: |
           rm -rf ios/previa && mkdir -p ios/previa && cp -R saida-iphone/. ios/previa/ 2>/dev/null || true
           tail -c 20000 build.log > ios/previa/build-fim.log 2>/dev/null || true
+          rm -f ios/previa/log.txt
           git add ios/previa
           git -c user.name=spot-ci -c user.email=ci@users.noreply.github.com commit -qm "Fotos do simulador do iPhone [skip ci]" || exit 0
           git push -q origin HEAD:${{ github.ref_name }} || true

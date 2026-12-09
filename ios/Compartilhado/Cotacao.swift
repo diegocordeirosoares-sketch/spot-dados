@@ -39,13 +39,14 @@ enum Loja {
     static var defaults: UserDefaults { UserDefaults(suiteName: grupo) ?? .standard }
 
     static func ultima() -> Cotacao? {
-        guard let d = defaults.data(forKey: "cotacao") else { return nil }
+        // lê do grupo do app (widget) e, se não houver, da cópia do próprio app
+        guard let d = defaults.data(forKey: "cotacao") ?? UserDefaults.standard.data(forKey: "cotacao") else { return nil }
         return try? JSONDecoder().decode(Cotacao.self, from: d)
     }
     static func guardar(_ c: Cotacao) {
         var c = c
         if c.pontos == nil, let antes = ultima(), Calendar.brasilia.isDate(antes.em, inSameDayAs: c.em) { c.pontos = antes.pontos }
-        if let d = try? JSONEncoder().encode(c) { defaults.set(d, forKey: "cotacao") }
+        if let d = try? JSONEncoder().encode(c) { defaults.set(d, forKey: "cotacao"); UserDefaults.standard.set(d, forKey: "cotacao") }
     }
 }
 
