@@ -1623,7 +1623,9 @@
       if (n + 1 < semanas.length && (semanas[n + 1] - i0) / (k - 1) < 0.14) return; // semana cortada na ponta: não cabe a coluna
       var i1 = n + 1 < semanas.length ? semanas[n + 1] - 1 : k - 1, ant = i0 ? p[i0 - 1].v : null, pc = ant ? (p[i1].v / ant - 1) * 100 : null;
       // semana com poucos pregões na ponta fica só com a data (não cabe valor)
-      seps.push({ f: i0 / (k - 1), rot: dm(p[i0].d), valor: i1 - i0 >= 2 ? F.num(p[i1].v, 3) : '', pct: i1 - i0 >= 2 && pc != null ? F.pct(Math.abs(pc)) : '', s: sinal(pc) });
+      // 09/12 (Diego: "leu só até 07/12"): a semana atual sempre mostra o último pregão (rótulo com a data dele, alinhado à direita)
+      var ult = i1 === k - 1, cabe = i1 - i0 >= 2 || ult;
+      seps.push({ f: i0 / (k - 1), rot: ult && i1 !== i0 ? dm(p[i0].d) + ' a ' + dm(p[i1].d) : dm(p[i0].d), valor: cabe ? F.num(p[i1].v, 3) : '', pct: cabe && pc != null ? F.pct(Math.abs(pc)) : '', s: sinal(pc), direita: ult && (k - 1 - i0) / (k - 1) < 0.2 });
     });
     var pct = (fim.v / ini.v - 1) * 100, mov = pct > 0.0049 ? 'em alta de ' + F.pct(pct) : pct < -0.0049 ? 'em queda de ' + F.pct(-pct) : 'praticamente estável';
     var vs = p.map(function (x) { return x.v; }), mx = p[vs.indexOf(Math.max.apply(null, vs))], mn = p[vs.indexOf(Math.min.apply(null, vs))];

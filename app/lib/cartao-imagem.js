@@ -440,10 +440,12 @@
         // Semana: colunas com o dia, o fechamento e a variação (como na tela)
         (info.seps || []).forEach(function (sp2, k) {
           var sx = Xf(sp2.f), cw = GW / info.seps.length;
-          if (k) { ctx.save(); ctx.strokeStyle = C.fio; ctx.lineWidth = 2; ctx.setLineDash([7, 9]); ctx.beginPath(); ctx.moveTo(sx, GY); ctx.lineTo(sx, GB - 30); ctx.stroke(); ctx.restore(); }
-          var lx = sx + (k ? 14 : 0); ctx.fillStyle = C.cinza; ctx.font = '500 25px ' + M; ctx.fillText(sp2.rot, lx, GY + 26);
+          if (k) { ctx.save(); ctx.strokeStyle = C.fio; ctx.lineWidth = 2; ctx.setLineDash([7, 9]); ctx.beginPath(); ctx.moveTo(sx, sp2.direita ? GY + 108 : GY); ctx.lineTo(sx, GB - 30); ctx.stroke(); ctx.restore(); }
+          var lx = sx + (k ? 14 : 0), dir = !!sp2.direita; if (dir) { lx = GX + GW; ctx.textAlign = 'right'; }
+          ctx.fillStyle = C.cinza; ctx.font = '500 25px ' + M; ctx.fillText(sp2.rot, lx, GY + 26);
           if (sp2.valor) { ctx.fillStyle = C.tx; ctx.font = '600 30px ' + M; ctx.fillText(sp2.valor, lx, GY + 66); var w1 = ctx.measureText(sp2.valor).width;
-            if (sp2.pct) { ctx.fillStyle = sp2.s === 'up' ? C.up : sp2.s === 'dn' ? C.dn : C.cinza; ctx.font = '600 22px ' + M; var pt2 = (sp2.s === 'up' ? '▲' : sp2.s === 'dn' ? '▼' : '') + sp2.pct; if (w1 + 10 + ctx.measureText(pt2).width < cw - 20) ctx.fillText(pt2, lx + w1 + 8, GY + 66); else ctx.fillText(pt2, lx, GY + 94); } }
+            if (sp2.pct) { ctx.fillStyle = sp2.s === 'up' ? C.up : sp2.s === 'dn' ? C.dn : C.cinza; ctx.font = '600 22px ' + M; var pt2 = (sp2.s === 'up' ? '▲' : sp2.s === 'dn' ? '▼' : '') + sp2.pct; if (!dir && w1 + 10 + ctx.measureText(pt2).width < cw - 20) ctx.fillText(pt2, lx + w1 + 8, GY + 66); else ctx.fillText(pt2, lx, GY + 94); } }
+          ctx.textAlign = 'left';
         });
         (info.eixo || []).forEach(function (ex) { ctx.fillStyle = C.cinza; ctx.font = '500 24px ' + M; ctx.textAlign = 'center'; ctx.fillText(ex.rot, Xf(ex.f), GB - 4); ctx.textAlign = 'left'; });
         // linha do aviso
