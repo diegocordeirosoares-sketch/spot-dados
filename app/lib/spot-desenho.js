@@ -220,9 +220,18 @@
       return;
     }
     var w = Math.max(120, texto.length * 27 + 30), x = 172 - w / 2;
-    g.appendChild(el('rect', { x: x, y: 2, width: w, height: 54, rx: 27, fill: '#0E1113', stroke: cor, 'stroke-opacity': '.55', 'stroke-width': 3 }));
+    // 09/12 Diego: mesma plaquinha do print, só sem o fundo preto ('semfundo'); 'vidro' e 'verde' são ideias extras.
+    var fundo = '#0E1113', borda = cor, bOp = '.55';
+    if (estilo === 'semfundo') { fundo = 'none'; bOp = '.9'; }
+    else if (estilo === 'vidro') { fundo = 'rgba(255,255,255,.16)'; bOp = '.9'; }
+    else if (estilo === 'verde') { fundo = '#1E9E55'; borda = '#7ED29C'; bOp = '1'; }
+    if (estilo === 'semfundo' || estilo === 'vidro') cor = sentido === 'up' ? '#F0484F' : sentido === 'dn' ? '#22B06A' : 'var(--placa-tx,#E8FFF6)';
+    if (estilo === 'verde') cor = '#FFFFFF';
+    g.appendChild(el('rect', { x: x, y: 2, width: w, height: 54, rx: 27, fill: fundo, stroke: borda, 'stroke-opacity': bOp, 'stroke-width': 3 }));
     var t = el('text', { x: 172, y: 43, 'text-anchor': 'middle', fill: cor, 'font-size': 44, 'font-weight': 700,
       'font-family': 'SpotInter,Inter,system-ui,-apple-system,Segoe UI,sans-serif', 'letter-spacing': '-1' });
+    if (/var\(/.test(cor)) { t.removeAttribute('fill'); t.setAttribute('style', 'fill:' + cor); }
+    if (estilo === 'semfundo' || estilo === 'vidro' || estilo === 'verde') t.setAttribute('font-family', 'Manrope,system-ui,sans-serif');
     t.textContent = texto;
     g.appendChild(t);
   }
