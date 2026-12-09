@@ -49,7 +49,17 @@
       "criadoEm": "2026-12-09T11:50:38-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-09T11:50:38-03:00"
+    },
+    {
+      "id": "20261209-115057-alerta-motivo-8afc",
+      "tipo": "alerta-motivo",
+      "titulo": "Por que o dólar caiu",
+      "texto": "*Por que o dólar caiu - 09/12 (11h55)*\n\n• *Brasília:* acordo sobre o corte de emendas destrava o pacote fiscal, que pode ser votado hoje na Câmara.\n• *Exterior:* dólar perde força no mundo (-0,1%) e juros americanos recuam antes da decisão do Fed, às 16h.",
+      "resumo": "Acordo no pacote fiscal e dólar mais fraco no exterior antes do Fed",
+      "criadoEm": "2026-12-09T11:50:57-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-09T11:50:57-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-09T11:50:38-03:00"
+  "atualizadoEm": "2026-12-09T11:50:57-03:00"
 }
