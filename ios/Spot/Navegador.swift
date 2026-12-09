@@ -20,6 +20,7 @@ final class Navegador: NSObject, ObservableObject {
     let web: WKWebView
     private var iniciou = false
     private var saiuEm = Date()
+    fileprivate var abriuEnsaio = false
 
     override init() {
         let cfg = WKWebViewConfiguration()
@@ -68,7 +69,7 @@ final class Navegador: NSObject, ObservableObject {
 
     func voltouParaATela() {
         // depois de muito tempo fora, recarrega para pegar o dia novo
-        if semInternet { tentarDeNovo() }
+        if semInternet { if !UserDefaults.standard.bool(forKey: "forcarOffline") { tentarDeNovo() } }
         else if Date().timeIntervalSince(saiuEm) > 30 * 60 { web.reload() }
         saiuEm = Date()
     }
@@ -197,6 +198,18 @@ extension Navegador: WKNavigationDelegate, WKUIDelegate {
         }
     }
     func webViewWebContentProcessDidTerminate(_ w: WKWebView) { w.reload() }
+    // só nos testes do Mac na nuvem: abre uma aba para a foto (-abrir alertas | mesa | semana)
+    func webView(_ w: WKWebView, didFinish n: WKNavigation!) {
+        guard let alvo = UserDefaults.standard.string(forKey: "abrir"), !abriuEnsaio else { return }
+        abriuEnsaio = true
+        let js: String
+        switch alvo {
+        case "alertas": js = "document.getElementById('t-alertas').click()"
+        case "mesa": js = "document.querySelectorAll('.doca .tabbar [role=tab]')[1].click()"
+        default: js = "var b=document.querySelector('[data-fita=\"" + alvo + "\"]');if(b)b.click()"
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 6) { w.evaluateJavaScript(js, completionHandler: nil) }
+    }
 
     // alert() e confirm() da página
     func webView(_ w: WKWebView, runJavaScriptAlertPanelWithMessage msg: String, initiatedByFrame f: WKFrameInfo) async {

@@ -44,22 +44,26 @@ jobs:
           xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b
           xcrun simctl status_bar "$DEV" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
           xcrun simctl install "$DEV" build/Build/Products/Debug-iphonesimulator/Spot.app
-          mkdir -p fotos
+          mkdir -p saida-iphone
           B=br.com.mesadecambio.spot
           xcrun simctl launch "$DEV" $B -base http://localhost:8765/app/ -preparar YES -renderizarWidgets YES
-          sleep 25; xcrun simctl io "$DEV" screenshot fotos/1-agora.png
-          C=$(xcrun simctl get_app_container "$DEV" $B data); cp -R "$C/Documents/ensaio/." fotos/ || true
+          sleep 25; xcrun simctl io "$DEV" screenshot saida-iphone/1-agora.png
+          C=$(xcrun simctl get_app_container "$DEV" $B data); cp -R "$C/Documents/ensaio/." saida-iphone/ || true
           xcrun simctl terminate "$DEV" $B
-          xcrun simctl launch "$DEV" $B -forcarOffline YES; sleep 6; xcrun simctl io "$DEV" screenshot fotos/2-sem-internet.png
+          xcrun simctl launch "$DEV" $B -forcarOffline YES; sleep 6; xcrun simctl io "$DEV" screenshot saida-iphone/2-sem-internet.png
           xcrun simctl terminate "$DEV" $B
-          xcrun simctl launch "$DEV" $B -base https://app.mesadecambio.com.br/app/ -preparar YES; sleep 20; xcrun simctl io "$DEV" screenshot fotos/3-agora-site-no-ar.png
+          xcrun simctl launch "$DEV" $B -base https://app.mesadecambio.com.br/app/ -preparar YES; sleep 20; xcrun simctl io "$DEV" screenshot saida-iphone/3-agora-site-no-ar.png
           xcrun simctl terminate "$DEV" $B
-          xcrun simctl spawn "$DEV" log show --last 5m --predicate 'process == "Spot"' --style compact > fotos/log.txt 2>&1 || true
-          ls -la fotos
+          for t in alertas mesa semana; do
+            xcrun simctl launch "$DEV" $B -base http://localhost:8765/app/ -preparar YES -abrir $t; sleep 16; xcrun simctl io "$DEV" screenshot saida-iphone/4-$t.png
+            xcrun simctl terminate "$DEV" $B
+          done
+          xcrun simctl spawn "$DEV" log show --last 5m --predicate 'process == "Spot"' --style compact > saida-iphone/log.txt 2>&1 || true
+          ls -la saida-iphone
       - name: Guardar as fotos no próprio branch (para conferir de fora do GitHub)
         if: ${{ always() && github.event_name == 'push' }}
         run: |
-          rm -rf ios/previa && mkdir -p ios/previa && cp -R fotos/. ios/previa/ 2>/dev/null || true
+          rm -rf ios/previa && mkdir -p ios/previa && cp -R saida-iphone/. ios/previa/ 2>/dev/null || true
           tail -c 20000 build.log > ios/previa/build-fim.log 2>/dev/null || true
           git add ios/previa
           git -c user.name=spot-ci -c user.email=ci@users.noreply.github.com commit -qm "Fotos do simulador do iPhone [skip ci]" || exit 0
@@ -69,7 +73,7 @@ jobs:
         with:
           name: fotos-iphone
           path: |
-            fotos
+            saida-iphone
             build.log
   testflight:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.enviar }}

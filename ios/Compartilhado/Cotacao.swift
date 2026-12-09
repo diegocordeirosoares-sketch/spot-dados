@@ -152,7 +152,7 @@ enum Formatar {
     }
     /// Frase falada pela Siri. Sem previsão de preço.
     static func frase(_ c: Cotacao) -> String {
-        let quando = Calendar.brasilia.isDateInToday(c.em) ? "às " + hora(c.em) : "em " + diaCurto(c.em) + ", " + hora(c.em)
+        let quando = Calendar.brasilia.isDateInToday(c.em) ? "hoje, às " + hora(c.em) : diaCurto(c.em) + ", às " + hora(c.em)
         let mov: String
         if abs(c.variacaoPct) < 0.005 { mov = "estável no dia" }
         else if c.variacaoPct > 0 { mov = "alta de " + pct(c.variacaoPct) + " no dia" }

@@ -69,7 +69,7 @@ struct WidgetPequeno: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top) {
-                Image(c?.imagem ?? "spot-sono").resizable().scaledToFit().frame(height: 40)
+                Image(c?.imagem ?? "spot-sono").resizable().scaledToFit().frame(height: 50)
                 Spacer(minLength: 4)
                 if let c { Text(Formatar.hora(c.em)).font(.system(size: 10, design: .monospaced)).foregroundStyle(Cores.apagado) }
             }
