@@ -1,0 +1,348 @@
+{
+  "versao": 1,
+  "edicao": {
+    "data": "2026-12-08",
+    "status": "live",
+    "rotulo": null,
+    "publicadaEm": "2026-12-08T06:55:00-03:00"
+  },
+  "feriado": false,
+  "mercadoFechado": false,
+  "destaqueEvento": "a2",
+  "cotacao": {
+    "simbolo": "USD/BRL",
+    "nome": "Dólar à vista",
+    "tipo": "à vista",
+    "valor": 5.724,
+    "casas": 3,
+    "fechamentoAnterior": 5.691,
+    "variacaoPct": null,
+    "observadoEm": "2026-12-08T17:00:00-03:00",
+    "fonte": "InfoMoney",
+    "fonteUrl": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-08122026/"
+  },
+  "resumo": "Dólar fechou em alta de 0,57%. Chegou a subir 1,9% pela manhã, com a reação negativa ao pacote fiscal, e devolveu dois terços da alta à tarde. O BC vendeu US$ 2,0 bilhões em leilão de linha. Amanhã: juros nos EUA (16h) e Copom (18h30).",
+  "serie": [
+    {
+      "id": "p0906",
+      "em": "2026-12-08T09:06:00-03:00",
+      "valor": 5.713,
+      "casas": 3,
+      "fonte": "Yahoo Finance",
+      "url": "https://finance.yahoo.com/quote/BRL=X",
+      "evento": null
+    },
+    {
+      "id": "p0926",
+      "em": "2026-12-08T09:26:00-03:00",
+      "valor": 5.739,
+      "casas": 3,
+      "fonte": "Yahoo Finance",
+      "url": "https://finance.yahoo.com/quote/BRL=X",
+      "evento": null
+    },
+    {
+      "id": "p0944",
+      "em": "2026-12-08T09:44:00-03:00",
+      "valor": 5.7485,
+      "casas": 4,
+      "fonte": "Yahoo Finance",
+      "url": "https://finance.yahoo.com/quote/BRL=X",
+      "evento": null
+    },
+    {
+      "id": "p1039",
+      "em": "2026-12-08T10:39:00-03:00",
+      "valor": 5.7812,
+      "casas": 4,
+      "fonte": "Yahoo Finance",
+      "url": "https://finance.yahoo.com/quote/BRL=X",
+      "evento": null
+    },
+    {
+      "id": "p1045",
+      "em": "2026-12-08T10:45:00-03:00",
+      "valor": 5.785,
+      "casas": 3,
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-08122026/",
+      "evento": null
+    },
+    {
+      "id": "p1410",
+      "em": "2026-12-08T14:10:00-03:00",
+      "valor": 5.7469,
+      "casas": 4,
+      "fonte": "Yahoo Finance",
+      "url": "https://finance.yahoo.com/quote/BRL=X",
+      "evento": null
+    },
+    {
+      "id": "p1627",
+      "em": "2026-12-08T16:27:00-03:00",
+      "valor": 5.7178,
+      "casas": 4,
+      "fonte": "Yahoo Finance",
+      "url": "https://finance.yahoo.com/quote/BRL=X/",
+      "evento": null
+    },
+    {
+      "id": "p1700",
+      "em": "2026-12-08T17:00:00-03:00",
+      "valor": 5.724,
+      "casas": 3,
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-08122026/",
+      "evento": null
+    }
+  ],
+  "linhaDoTempo": [
+    {
+      "id": "n1",
+      "em": "2026-12-07T15:00:00-03:00",
+      "pais": "BR",
+      "titulo": "Governo anuncia pacote fiscal: limite de 1,8% para o crescimento real dos gastos, corte de 30% nas emendas e imposto maior para bancos",
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-07122026/",
+      "tipo": "policy"
+    },
+    {
+      "id": "n2",
+      "em": "2026-12-07T17:30:00-03:00",
+      "pais": "BR",
+      "titulo": "Pacote fica aquém do esperado pelo mercado; dólar reduz a queda para 0,30% e a bolsa cai 0,83%",
+      "fonte": "CNN Brasil",
+      "url": "https://www.cnnbrasil.com.br/economia/money/mercado/mercado-financeiro-ibovespa-dolar-7-dezembro-2026/",
+      "tipo": "macro"
+    },
+    {
+      "id": "n3",
+      "em": "2026-12-07T18:30:00-03:00",
+      "pais": "BR",
+      "titulo": "Banco Central anuncia leilão de linha de até US$ 2 bilhões para esta terça, às 10h30",
+      "fonte": "Banco Central",
+      "url": "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Comunicado&numero=46455",
+      "tipo": "central_bank"
+    },
+    {
+      "id": "n4",
+      "em": "2026-12-08T06:30:00-03:00",
+      "pais": "MUNDO",
+      "titulo": "Bolsas da Ásia fecham em alta e futuros de Nova York sobem no primeiro dia da reunião do Fed",
+      "fonte": "SpaceMoney",
+      "url": "https://www.spacemoney.com.br/investimentos/acoes/ibovespa-hoje/mercado-hoje-bolsas-asia-o-que-esperar-08-12-2026",
+      "tipo": "macro"
+    }
+  ],
+  "agenda": [
+    {
+      "id": "a1",
+      "em": "2026-12-08T09:00:00-03:00",
+      "pais": "BR",
+      "tipo": "dados-br",
+      "titulo": "Vendas no varejo de outubro",
+      "descricao": "Mostra o ritmo do consumo. As projeções divulgadas divergem, perto da estabilidade. Costuma mexer pouco no câmbio.",
+      "fonte": "IBGE",
+      "resultado": {
+        "frase": "Alta de 0,1% em outubro, levemente acima do esperado",
+        "em": "2026-12-08T09:01:00-03:00",
+        "fonte": "IBGE"
+      }
+    },
+    {
+      "id": "a2",
+      "em": "2026-12-08T10:30:00-03:00",
+      "pais": "BR",
+      "tipo": "bc",
+      "titulo": "Leilão de linha do Banco Central",
+      "descricao": "O BC vende até US$ 2 bilhões com compromisso de recompra. Propostas das 10h30 às 10h35. Aumenta a oferta de dólares no mercado por um período.",
+      "fonte": "Banco Central",
+      "resultado": {
+        "frase": "BC vende US$ 2,0 bilhões, toda a oferta, com recompra em 2027",
+        "em": "2026-12-08T10:44:00-03:00",
+        "fonte": "Banco Central"
+      }
+    },
+    {
+      "id": "a3",
+      "em": "2026-12-08T10:30:00-03:00",
+      "pais": "US",
+      "tipo": "dados-eua",
+      "titulo": "Balança comercial dos EUA de outubro",
+      "descricao": "Saldo do comércio exterior americano. Costuma mexer pouco no dólar.",
+      "fonte": "Departamento do Comércio dos EUA",
+      "resultado": {
+        "frase": "Déficit de US$ 120,3 bilhões em outubro, em linha com o esperado",
+        "em": "2026-12-08T10:30:00-03:00",
+        "fonte": "Departamento do Comércio dos EUA"
+      }
+    },
+    {
+      "id": "a4",
+      "em": "2026-12-09T16:00:00-03:00",
+      "pais": "US",
+      "tipo": "fed",
+      "titulo": "Decisão de juros nos EUA (Fed)",
+      "descricao": "A maioria do mercado espera alta de 0,25 ponto. Juros mais altos lá fora tendem a fortalecer o dólar.",
+      "fonte": "Federal Reserve"
+    },
+    {
+      "id": "a5",
+      "em": "2026-12-09T18:30:00-03:00",
+      "pais": "BR",
+      "tipo": "copom",
+      "titulo": "Decisão de juros no Brasil (Copom)",
+      "descricao": "Decisão da Selic, hoje em 13,75%.",
+      "fonte": "Banco Central"
+    }
+  ],
+  "leitura": {
+    "texto": "Ontem o dólar chegou a cair 1,3% à espera do pacote fiscal e fechou em queda de 0,30%, depois que o anúncio foi lido como aquém do esperado, com mais aumento de imposto do que corte de gasto. Hoje o mercado segue digerindo as medidas e a reação do Congresso. Às 10h30 o Banco Central faz leilão de linha de até US$ 2 bilhões. Lá fora, o dólar global sobe 0,2% e as bolsas avançam. Amanhã saem as decisões de juros nos EUA e no Brasil.",
+    "audioUrl": null
+  },
+  "fechamento": {
+    "data": "2026-12-07",
+    "itens": [
+      {
+        "id": "usd",
+        "nome": "Dólar à vista",
+        "pais": "USBR",
+        "detalhe": "Fechamento · 07/12",
+        "valor": 5.691,
+        "casas": 3,
+        "prefixo": "R$ ",
+        "variacaoPct": -0.3,
+        "minima": 5.634,
+        "fonte": "InfoMoney",
+        "maxima": 5.718,
+        "fonteUrl": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-071222026/"
+      },
+      {
+        "id": "ptax",
+        "nome": "PTAX dólar",
+        "pais": "BR",
+        "detalhe": "Venda · 07/12",
+        "valor": 5.6706,
+        "casas": 4,
+        "prefixo": "R$ ",
+        "variacaoPct": null,
+        "fonte": "Banco Central"
+      },
+      {
+        "id": "ptaxeur",
+        "nome": "PTAX euro",
+        "pais": "EU",
+        "detalhe": "Venda · 07/12",
+        "valor": 6.1617,
+        "casas": 4,
+        "prefixo": "R$ ",
+        "variacaoPct": null,
+        "fonte": "Banco Central"
+      },
+      {
+        "id": "fut",
+        "nome": "Dólar futuro jan",
+        "pais": "BR",
+        "detalhe": "Fechamento de 07/12",
+        "valor": 5.713,
+        "casas": 3,
+        "prefixo": "R$ ",
+        "variacaoPct": -0.27,
+        "fonte": "InfoMoney"
+      },
+      {
+        "id": "ibov",
+        "nome": "Ibovespa",
+        "pais": "BR",
+        "detalhe": "07/12",
+        "valor": 168867,
+        "casas": 0,
+        "prefixo": "",
+        "variacaoPct": -0.83,
+        "fonte": "InfoMoney"
+      }
+    ]
+  },
+  "termometros": {
+    "hora": "11:40",
+    "fonte": "Yahoo Finance",
+    "destaque": null,
+    "itens": [
+      {
+        "id": "ewz",
+        "grupo": "agenda",
+        "nome": "EWZ",
+        "pais": "BR",
+        "detalhe": "Yahoo Finance, pregão de Nova York. Brasil cai com a reação ao pacote fiscal",
+        "valor": 30.38,
+        "casas": 2,
+        "prefixo": "US$ ",
+        "variacaoPct": -2.05
+      },
+      {
+        "id": "eem",
+        "grupo": "agenda",
+        "nome": "EEM",
+        "pais": "MUNDO",
+        "detalhe": "Yahoo Finance, pregão de Nova York. Emergentes sobem; a queda é só do Brasil",
+        "valor": 58.31,
+        "casas": 2,
+        "prefixo": "US$ ",
+        "variacaoPct": 0.48
+      },
+      {
+        "id": "dxy",
+        "grupo": "agenda",
+        "nome": "DXY",
+        "pais": "US",
+        "detalhe": "Às 6h20",
+        "valor": 104.82,
+        "casas": 2,
+        "variacaoPct": 0.17
+      },
+      {
+        "id": "ust10",
+        "grupo": "fora",
+        "nome": "Treasury 10 anos",
+        "pais": "US",
+        "detalhe": "Fechamento de ontem",
+        "valor": 5.0,
+        "casas": 2,
+        "sufixo": "%",
+        "variacaoPct": null
+      },
+      {
+        "id": "nqf",
+        "grupo": "fora",
+        "nome": "Nasdaq futuro",
+        "pais": "US",
+        "detalhe": "Às 6h20",
+        "valor": 26716.75,
+        "variacaoPct": 0.85,
+        "casas": 0
+      }
+    ]
+  },
+  "fontes": [
+    {
+      "nome": "InfoMoney",
+      "sobre": "Fechamento do dólar em 07/12",
+      "hora": "fechamento",
+      "url": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-071222026/"
+    },
+    {
+      "nome": "Banco Central",
+      "sobre": "Leilão de linha e PTAX",
+      "hora": "6h28",
+      "url": "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Comunicado&numero=46455"
+    },
+    {
+      "nome": "Yahoo Finance",
+      "sobre": "Termômetros",
+      "hora": "6h45",
+      "url": "https://finance.yahoo.com/"
+    }
+  ],
+  "observacoes": [],
+  "atualizadoEm": "2026-12-08T17:51:08-03:00"
+}

@@ -72,7 +72,7 @@
     // 2. o lado do leitor, em reais
     if (p && p.valor && cot && lado !== 'acompanha') {
       var total = p.valor * cot, dif = c.ontem ? p.valor * (cot - c.ontem) : null;
-      out.push({ id: 'lado', rot: 'seu lado', html: 'Seus <b>' + esc(c.usdCurto(p.valor)) + '</b> ' + (NOME_LADO[p.objetivo] || '') + (NOME_LADO[p.objetivo] ? ' ' : '') + (lado === 'recebe' ? 'valem' : 'custam') + (dia === 'aberto' || dia === 'depois' ? ' hoje' : ', pela última cotação,') + ' <b>R$ ' + F.num(total, 0) + '</b>' +
+      out.push({ id: 'lado', rot: 'seu lado', html: 'Seus <b>' + esc(c.usdCurto(p.valor)) + '</b> ' + (NOME_LADO[p.objetivo] || '') + (NOME_LADO[p.objetivo] ? ' ' : '') + (lado === 'recebe' ? 'valeriam' : 'custariam') + (dia === 'aberto' || dia === 'depois' ? ' hoje' : ', pela última cotação,') + ' <b>R$ ' + F.num(total, 0) + '</b>' +
         (dif != null && Math.abs(dif) >= 1 ? ', <span class="' + (dif > 0 ? 'up' : 'dn') + '">R$ ' + F.num(Math.abs(dif), 0) + (dif > 0 ? ' a mais' : ' a menos') + '</span> ' + (dia === 'aberto' || dia === 'depois' ? R.que + '.' : 'que no dia anterior.') : '.') + desdeAnotou(p, cot, F) });
     } else if (!p) out.push({ id: 'lado', rot: 'seu lado', html: 'Me conta o seu lado no dólar e eu passo a falar do seu bolso, em reais.', acao: { t: 'Escolher meu lado', ir: 'lado' } });
 
@@ -135,7 +135,7 @@
 
   // Controlador: guarda o que já foi dito, mostra uma fala por vez e para quando o leitor sai da aba
   function criar(op) {
-    var fila = [], ditas = [], timer = null, el = null, pausado = false, esperandoVer = null, vistoT = null;
+    var trocas = {}, fila = [], ditas = [], timer = null, el = null, pausado = false, esperandoVer = null, vistoT = null;
     var hoje = op.hoje(), guard = lerDisse();
     function lerDisse() { try { var g = JSON.parse(localStorage.getItem('spot-conversa')); return g && g.dia === hoje ? g : { dia: hoje, disse: {}, fatos: null }; } catch (e) { return { dia: hoje, disse: {}, fatos: null }; } }
     function gravar() { try { localStorage.setItem('spot-conversa', JSON.stringify(guard)); } catch (e) {} }
@@ -182,6 +182,7 @@
       // reticências do $pot antes de falar
       if (el) { el.innerHTML = (ditas.length ? '<p class="cv-ant">' + ditas[ditas.length - 1].html + '</p>' : '') + '<div class="cv-linha cv-pensa"><span class="cv-rot"><i></i>$pot</span><span class="cv-pontos"><b></b><b></b><b></b></span></div>'; }
       timer = setTimeout(function () {
+        if (trocas[f.id]) { f = trocas[f.id]; delete trocas[f.id]; }
         ditas.push(f); if (!f.fim) { guard.disse[f.id] = Date.now(); gravar(); }
         pintar(true); if (op.aoFalar) op.aoFalar(f);
         if (f.novo) { esperandoVer = f; observarVisto(); return; }
@@ -237,6 +238,14 @@
         return novos[novos.length - 1];
       },
       // o leitor tocou num ponto do gráfico: o $pot fala daquele ponto e depois segue
+      // 09/12 (Diego): passando o dedo (ou tocando) num ponto do gráfico, a notícia aparece na hora no texto de cima
+      agora: function (f, rot) {
+        if (!f) return;
+        clearTimeout(timer); timer = null; var c = fila.filter(function (x) { return /^ponto:/.test(x.id); }); fila = fila.filter(function (x) { return c.indexOf(x) < 0; });
+        var fala = { id: 'ponto:' + f.id + ':' + Date.now(), rot: rot || 'às ' + hr(op.F, f.em), html: '<b>' + esc(f.titulo) + '</b>' + (f.frase ? '. ' + esc(frases(f.frase)) : '.') };
+        if (ditas.length && /^ponto:/.test(ditas[ditas.length - 1].id)) ditas[ditas.length - 1] = fala; else ditas.push(fala);
+        pintar(false); if (!pausado && !esperandoVer) timer = setTimeout(proxima, tempoDe(fala) + 4000);
+      },
       sobre: function (f) {
         if (!f) return;
         clearTimeout(timer); timer = null;
@@ -247,7 +256,9 @@
       terminou: function () { return !fila.length && !timer && !esperandoVer; },
       dica: function (f) { if (fila.length || timer || esperandoVer) return; fila.push(f); proxima(); },
       pausar: function (sim) { pausado = sim; if (sim) { clearTimeout(timer); timer = null; } else if (esperandoVer) observarVisto(); else if (!timer) proxima(); },
-      historico: function () { return ditas.slice(); }
+      historico: function () { return ditas.slice(); },
+      // 09/12: a pessoa mudou o valor; a fala que já está na tela passa a usar o valor novo
+      trocar: function (f) { if (!f) return; trocas[f.id] = f; var mudou = false; ditas.forEach(function (d, i) { if (d.id === f.id) { ditas[i] = f; mudou = true; } }); fila.forEach(function (d, i) { if (d.id === f.id) fila[i] = f; }); fila = fila.filter(function (d) { return d.id !== f.id + ':cont'; }); if (mudou) pintar(false); }
     };
   }
   raiz.SpotConversa = { roteiro: roteiro, criar: criar, CENARIO: CENARIO };

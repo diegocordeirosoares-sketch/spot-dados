@@ -5,7 +5,7 @@
   var L = raiz.SpotLogica, D = raiz.SpotDesenho, Dd = raiz.SpotDados;
 
   var CSS =
-    '.sw{position:fixed;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none;font:400 14px/1.4 SpotInter,Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#F7F8F8;-webkit-font-smoothing:antialiased}' +
+    '.sw{position:fixed;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none;font:400 14px/1.4 Manrope,Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#F7F8F8;-webkit-font-smoothing:antialiased}' +
     '.sw *{box-sizing:border-box}' +
     '.sw.br{right:16px;bottom:16px}.sw.bl{left:16px;bottom:16px;align-items:flex-start}' +
     '.sw.tr{right:16px;top:16px;flex-direction:column-reverse}.sw.tl{left:16px;top:16px;flex-direction:column-reverse;align-items:flex-start}' +
@@ -41,7 +41,7 @@
     '.sw-msg[hidden]{display:none}.sw-balao.enxuto{width:262px}.sw-balao.enxuto .sw-acoes{display:grid;grid-template-columns:1fr 1fr;gap:6px}.sw-balao.enxuto .sw-acoes button{padding:6px 4px;text-align:center;white-space:nowrap}.sw-balao.enxuto .sw-acoes button[hidden]{display:none}.sw-acoes button:last-child:nth-child(odd){grid-column:1/-1}.sw-balao.enxuto .sw-rot{margin-bottom:2px}.sw-balao.enxuto .sw-meta{margin-top:2px}' +
     '.sw-aviso{margin-top:6px;font-size:11px;color:#788088}' +
     '.sw-acoes{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}' +
-    '.sw-acoes button{font:600 11px SpotInter,Inter,system-ui,sans-serif;letter-spacing:.01em;padding:5px 9px;border-radius:6px;border:1px solid transparent;background:#F1F2F0;color:#101215;cursor:pointer;transition:transform .15s ease,background-color .15s ease,color .15s ease,border-color .15s ease}' +
+    '.sw-acoes button{font:600 11px Manrope,Inter,system-ui,sans-serif;letter-spacing:.01em;padding:5px 9px;border-radius:6px;border:1px solid transparent;background:#F1F2F0;color:#101215;cursor:pointer;transition:transform .15s ease,background-color .15s ease,color .15s ease,border-color .15s ease}' +
     '.sw-acoes button.leve{background:#202427;color:#C9CED2;border-color:#2E3337}' +
     '.sw-acoes button:hover{transform:translateY(-1px);background:#FFFFFF}' +
     '.sw-acoes button.leve:hover{background:#2A2F33;color:#fff;border-color:#454B50}' +
