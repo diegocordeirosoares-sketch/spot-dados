@@ -335,7 +335,7 @@
       var c = T(2).querySelector('.sr-conta');
       if (valor == null) { c.textContent = ''; return; }
       if (!valor) { c.textContent = 'Sem problema, dá para pôr depois.'; return; }
-      c.innerHTML = op.cotacao ? 'Hoje ' + usd(valor) + (escolhido.conta === 'recebe' ? ' valem ' : ' custam ') + '<b>' + reais(valor * op.cotacao) + '</b>' : '';
+      c.innerHTML = op.cotacao ? 'Hoje ' + usd(valor) + (escolhido.conta === 'recebe' ? ' valeriam ' : ' custariam ') + '<b>' + reais(valor * op.cotacao) + '</b>' : '';
     }
     T(2).querySelectorAll('.sr-ficha').forEach(function (f) {
       f.addEventListener('click', function () {

@@ -2199,8 +2199,31 @@
   // Sem valor anotado, vira convite para anotar. O objetivo do app fica claro: acompanhar para decidir a hora de fechar.
   // 08/12 (Diego): chamar a pessoa pelo nome quando ela colocou um no app
   function nomeDaPessoa() { var a = window.SpotPerfil && SpotPerfil.apelido && SpotPerfil.apelido(); if (!a) return ''; a = a.split(/[\s._-]+/)[0]; return a ? a.charAt(0).toUpperCase() + a.slice(1).toLowerCase() : ''; }
+  // 09/12 (Diego): o topo mostra o valor anotado por último, seja no perfil ou num vencimento que ainda vai chegar
+  function contaDoTopo() {
+    var p = perfil(), hoje = hojeBR(), op = [];
+    if (p && p.valor) op.push({ lado: p.lado, valor: p.valor, cotAnotada: p.cotAnotada, em: p.em || 0 });
+    vencs().forEach(function (v) { if (v && v.valor && v.data >= hoje) op.push({ lado: v.lado, valor: v.valor, cotAnotada: v.cotAnotada, em: v.em || 0, venc: v.data }); });
+    if (!op.length) return p;
+    op.sort(function (a, b) { return b.em - a.em; });
+    return op[0];
+  }
+  // 09/12 (Diego): "que em 08/12" no próprio dia 08/12 parecia ontem. Agora: "desde as 19h10" (hoje), "desde ontem", "desde 05/12".
+  function quandoAnotou(em) {
+    var o = { timeZone: 'America/Sao_Paulo' }, dia = function (t) { return new Date(t).toLocaleDateString('en-CA', o); };
+    var hoje = hojeBR(), d = dia(em), ontem = dia(new Date(hoje + 'T12:00:00-03:00').getTime() - 864e5);
+    if (d === hoje) { var h = new Date(em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' }).split(':'); return 'as ' + (+h[0]) + 'h' + h[1]; }
+    if (d === ontem) return 'ontem';
+    return new Date(em).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' });
+  }
+  // 09/12: ao voltar para o app (iPhone não recarrega a página), refaz a conta do topo com o que estiver anotado
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState !== 'visible' || !estado.dados || !document.querySelector('.ct-topo')) return;
+    var novo = contaTopo(estado.dados), velho = document.querySelector('.ct-topo');
+    if (velho.outerHTML !== novo) { ultimaChave = null; render(estado.dados); }
+  });
   function contaTopo(d) {
-    var p = perfil(), c = d && d.cotacao, cot = c && c.valor != null ? c.valor : null;
+    var p = contaDoTopo(), c = d && d.cotacao, cot = c && c.valor != null ? c.valor : null;
     var temAl = alertas().length > 0;
     var SETA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>', acao = temAl ? '<button type="button" class="ct-acao" data-ct="mesa">Falar com a Mesa' + SETA + '</button>' : '<button type="button" class="ct-acao" data-ct="aviso">Criar aviso' + SETA + '</button>';
     if (!p || !p.valor || cot == null)
@@ -2208,9 +2231,9 @@
         '<button type="button" class="ct-acao" data-ct="perfil">Anotar' + SETA + '</button></div>';
     var rec = p.lado === 'recebe', tot = p.valor * cot, dif = p.cotAnotada ? p.valor * (cot - p.cotAnotada) : null;
     var nome = nomeDaPessoa();
-    var quando = p.em ? new Date(p.em).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' }) : '';
-    var dtxt = dif == null || Math.abs(dif) < 1 ? '' : '<span class="ct-dif">' + (dif > 0 ? 'R$ ' + F.num(Math.abs(dif), 0) + ' a mais' : 'R$ ' + F.num(Math.abs(dif), 0) + ' a menos') + ' que em ' + quando + '</span>';
-    return '<div class="ct-topo"><small class="ct-rot">' + (nome ? esc(nome) + ', seus ' : 'Seus ') + usdCurto(p.valor) + (rec ? ' valeriam hoje' : ' custariam hoje') + '</small><button type="button" class="ct-txt" data-ct="perfil"><b>' + F.brl(tot, 0) + '</b>' + dtxt + '</button>' + acao + '</div>';
+    var dtxt = dif == null || Math.abs(dif) < 1 || !p.em ? '' : '<span class="ct-dif">' + (dif > 0 ? 'R$ ' + F.num(Math.abs(dif), 0) + ' a mais' : 'R$ ' + F.num(Math.abs(dif), 0) + ' a menos') + ' desde ' + quandoAnotou(p.em) + '</span>';
+    var de = p.venc ? ' de ' + p.venc.slice(8, 10) + '/' + p.venc.slice(5, 7) : '';
+    return '<div class="ct-topo"><small class="ct-rot">' + (nome ? esc(nome) + ', seus ' : 'Seus ') + usdCurto(p.valor) + de + (rec ? ' valeriam hoje' : ' custariam hoje') + '</small><button type="button" class="ct-txt" data-ct="perfil"><b>' + F.brl(tot, 0) + '</b>' + dtxt + '</button>' + acao + '</div>';
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-ct]'); if (!b) return;
