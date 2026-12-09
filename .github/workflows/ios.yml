@@ -39,6 +39,8 @@ jobs:
       - name: Fotos no simulador
         run: |
           set -x
+          # fotos da loja com o último dia inteiro já fechado (o site local mostra o histórico desse dia)
+          ULT=$(ls historico/hoje-*.json | sort | tail -1); cp "$ULT" hoje.json; echo "dia das fotos: $ULT"
           python3 -m http.server 8765 >/dev/null 2>&1 &
           DEV=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];l=[x for k,v in d.items() if 'iOS' in k for x in v if 'Pro Max' in x['name']];l.sort(key=lambda x:x['name']);print(l[-1]['udid'])")
           xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b
@@ -60,9 +62,17 @@ jobs:
           done
           xcrun simctl spawn "$DEV" log show --last 5m --predicate 'process == "Spot"' --style compact > saida-iphone/log.txt 2>&1 || true
           ls -la saida-iphone
+      - name: Fotos do Android para a Google Play
+        if: always()
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1 >/dev/null 2>&1 && npx playwright install chromium >/dev/null 2>&1
+          cd "$GITHUB_WORKSPACE" && mkdir -p saida-iphone/android
+          NODE_PATH=/tmp/pw/node_modules node ferramentas/fotos-loja-android.js saida-iphone/android || true
+          ls saida-iphone/android
       - name: Guardar as fotos no próprio branch (para conferir de fora do GitHub)
         if: ${{ always() && github.event_name == 'push' }}
         run: |
+          git checkout -- hoje.json
           rm -rf ios/previa && mkdir -p ios/previa && cp -R saida-iphone/. ios/previa/ 2>/dev/null || true
           tail -c 20000 build.log > ios/previa/build-fim.log 2>/dev/null || true
           rm -f ios/previa/log.txt
