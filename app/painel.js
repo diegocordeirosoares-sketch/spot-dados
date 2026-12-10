@@ -744,7 +744,9 @@
     if (estado.aba !== 'agora' || estado.fita !== 'dia') return;
     var rol = $('#rolagem'), doca = document.querySelector('.tabs-wrap.doca'), fim = document.querySelector('#p-agora .rodape');
     if (!rol || !doca || !fim || !fig.offsetHeight) return;
-    var limite = innerHeight - doca.offsetHeight - 8;
+    // 10/12 (Diego): o aviso legal fica acima da moedinha verde da barra, sem encostar
+    var tb = doca.querySelector('.tabbar'), an = doca.querySelector('.doca-antena'), topoDoca = Math.min(tb ? tb.getBoundingClientRect().top : innerHeight - doca.offsetHeight, an && an.getBoundingClientRect().height ? an.getBoundingClientRect().top : 1e9);
+    var limite = Math.min(innerHeight - doca.offsetHeight, topoDoca) - 8;
     var sobra = limite - (fim.getBoundingClientRect().bottom + rol.scrollTop);
     var h = Math.round(Math.max(innerHeight < 720 || document.querySelector('#p-agora .ct-topo') ? 150 : 170, Math.min(360, fig.offsetHeight + sobra)));
     if (Math.abs(h - fig.offsetHeight) > 2) fig.style.height = h + 'px';

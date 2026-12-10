@@ -2141,3 +2141,16 @@ body.em-web .fita-graf.arrastando .fita-leg>span.leg-ontem:not(.x):not(.y):not(.
 @keyframes entra-esq{from{opacity:.4;transform:translateX(-36px)}to{opacity:1;transform:none}}
 body.em-web .pane.entra-dir{animation:entra-dir .26s cubic-bezier(.2,.8,.2,1)}
 body.em-web .pane.entra-esq{animation:entra-esq .26s cubic-bezier(.2,.8,.2,1)}
+/* 10/12 (Diego): botões de ação da Faixa com destaque (como o "Dia" selecionado); o + continua discreto */
+body.em-web .fita-faixa>.graf-env,body.em-web .fita-semana .graf-env{width:32px;height:32px;background:#F1F2F0;border-color:#F1F2F0;color:#0B0B0C}
+body.em-web .fita-faixa>.graf-env svg,body.em-web .fita-semana .graf-env svg{width:15px;height:15px;stroke-width:2.1}
+body.em-web .fita-faixa>.graf-env:not(.graf-alerta){right:50px}
+body.em-web .fita-faixa>.graf-alerta{right:90px}
+body.em-web .graf-alerta .graf-n{border-color:#121212}
+/* 10/12 (Diego): barra de baixo mais baixa e mais larga, os dois nomes à vista; a moedinha não sobe sobre o texto de cima */
+body.em-web .doca .tabbar{padding:4px;gap:4px}
+body.em-web .doca .tab{height:40px;min-width:0;width:124px;padding:0 14px!important;justify-content:center}
+body.em-web .doca .tab .doca-txt{max-width:90px;opacity:.85;margin-left:8px}
+body.em-web .doca .tab[aria-selected="true"] .doca-txt{opacity:1}
+body.em-web .doca-ind{top:4px;bottom:4px}
+body.em-web .doca-antena{top:-15px;margin-left:-8px;width:15px;height:18px}
