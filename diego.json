@@ -109,7 +109,17 @@
       "criadoEm": "2026-12-10T12:03:32-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-10T12:03:32-03:00"
+    },
+    {
+      "id": "20261210-161006-alerta-motivo-470b",
+      "tipo": "alerta-motivo",
+      "titulo": "Por que o dólar subiu",
+      "texto": "*Por que o dólar subiu - 10/12 (16h10)*\n\n• *Exterior:* aversão a risco aumentou à tarde; as bolsas de Nova York caem 2,6% e o dólar ganha força no mundo (+0,8%), ainda sob o recado de mais juros nos EUA.\n• *Brasil:* o Senado aprovou a PEC do pacote fiscal em primeiro turno, mas o alívio não apareceu; o Ibovespa recua 1,8% com o exterior.\n\n*Dólar agora:* +1,4% ▲",
+      "resumo": "Bolsas de Nova York caem 2,6% e o dólar ganha força no mundo; moeda sobe 1,4% aqui.",
+      "criadoEm": "2026-12-10T16:10:06-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-10T16:10:06-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-10T12:03:32-03:00"
+  "atualizadoEm": "2026-12-10T16:10:06-03:00"
 }
