@@ -102,7 +102,12 @@
       "tipo": "dados-us",
       "titulo": "Inflação nos EUA (CPI de novembro)",
       "descricao": "O mercado espera 3,7% em 12 meses. Inflação acima do esperado reforça a chance de mais juros nos EUA e tende a fortalecer o dólar.",
-      "fonte": "BLS"
+      "fonte": "BLS",
+      "resultado": {
+        "frase": "Inflação de 3,7% em 12 meses, em linha com o esperado; no mês, -0,1%. Núcleo: 2,9% em 12 meses.",
+        "em": "2026-12-10T10:30:00-03:00",
+        "fonte": "BLS, via InfoMoney"
+      }
     },
     {
       "id": "a3",
@@ -262,5 +267,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-10T10:20:09-03:00"
+  "atualizadoEm": "2026-12-10T10:37:10-03:00"
 }
