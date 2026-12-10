@@ -129,7 +129,17 @@
       "criadoEm": "2026-12-10T16:12:21-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-10T16:12:21-03:00"
+    },
+    {
+      "id": "20261210-162435-alerta-4bad",
+      "tipo": "alerta",
+      "titulo": "🔺 USD/BRL +1,5%",
+      "texto": "*Dólar sobe 1,5%* e vai a R$ 5,77 ▲",
+      "resumo": "Dólar sobe 1,5% e vai a R$ 5,77",
+      "criadoEm": "2026-12-10T16:24:35-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-10T16:24:35-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-10T16:12:21-03:00"
+  "atualizadoEm": "2026-12-10T16:24:35-03:00"
 }
