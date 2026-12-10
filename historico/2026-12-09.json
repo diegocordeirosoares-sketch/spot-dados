@@ -1,0 +1,115 @@
+{
+  "versao": 1,
+  "data": "2026-12-09",
+  "audio": {
+    "id": "20261209-090831",
+    "url": "https://app.mesadecambio.com.br/audios/20261209-090715.m4a",
+    "titulo": "Áudio da manhã",
+    "resumo": null,
+    "duracaoSeg": 174,
+    "em": "2026-12-09T09:08:31-03:00"
+  },
+  "textos": [
+    {
+      "id": "20261209-063040-vies-2174",
+      "tipo": "vies",
+      "titulo": "Viés para a abertura · 09/12",
+      "texto": "*Viés para a abertura - 09/12*\n\n*sem direção definida* na abertura. No radar: a *decisão de juros nos EUA, às 16h*, e o *Copom, às 18h30*.",
+      "resumo": "Sem direção definida na abertura. No radar, juros nos EUA às 16h e Copom às 18h30.",
+      "criadoEm": "2026-12-09T06:30:40-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-09T06:30:40-03:00"
+    },
+    {
+      "id": "20261209-063043-agenda-1fd5",
+      "tipo": "agenda",
+      "titulo": "Agenda do câmbio · 09/12",
+      "texto": "*AGENDA DO CÂMBIO DA QUARTA-FEIRA - 09/12*\n\n• *14:30* - Fluxo cambial semanal (Banco Central)\n• *16:00* - Decisão de juros nos EUA (Fed)\n• *16:30* - Entrevista do presidente do Fed\n• *18:30* - Decisão de juros no Brasil (Copom)\n\n*Sexta (11/12):* IPCA de novembro (9h)",
+      "resumo": "Hoje: fluxo cambial às 14h30, juros nos EUA às 16h e Copom às 18h30.",
+      "criadoEm": "2026-12-09T06:30:43-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-09T06:30:43-03:00"
+    },
+    {
+      "id": "20261209-084555-expectativa-fa65",
+      "tipo": "expectativa",
+      "titulo": "Expectativa do dólar hoje - 09/12 (8h45)",
+      "texto": "*EXPECTATIVA DO DÓLAR HOJE - 09/12*\n\n*Termômetros do pré-mercado (8h45)*\n• *Dólar global (DXY):* 104,79 (estável)\n• *Juros EUA 10 anos:* leve queda ▼\n• *Nasdaq futuro:* -0,9% ▼\n• *Petróleo Brent:* US$ 88,15 (estável)\n• *EWZ (Brasil em NY):* estável\n\n_Ontem: dólar R$ 5,724 | PTAX R$ 5,7726_\n\n*Da noite para cá*\n• *Brasília:* acordo reduz corte de emendas a R$ 11 bi.\n• *Exterior:* Nasdaq futuro cai à espera do Fed.\n\n*Hoje:* 14h30 fluxo cambial | Câmara pode votar ajuste fiscal\n\n*DESTAQUE DO DIA*\n*16h → juros nos EUA | 18h30 → Copom*\nEsperado: +0,25 ponto lá e Selic mantida em 13,75%.",
+      "resumo": null,
+      "criadoEm": "2026-12-09T08:45:55-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-09T08:45:55-03:00"
+    },
+    {
+      "id": "20261209-115038-alerta-6e9e",
+      "tipo": "alerta",
+      "titulo": "🔻 USD/BRL -0,7%",
+      "texto": "Dólar cai 0,7% e vai a R$ 5,68",
+      "resumo": "Dólar cai 0,7% e vai a R$ 5,68",
+      "criadoEm": "2026-12-09T11:50:38-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-09T11:50:38-03:00"
+    },
+    {
+      "id": "20261209-115057-alerta-motivo-8afc",
+      "tipo": "alerta-motivo",
+      "titulo": "Por que o dólar caiu",
+      "texto": "*Por que o dólar caiu - 09/12 (11h55)*\n\n• *Brasília:* acordo sobre o corte de emendas destrava o pacote fiscal, que pode ser votado hoje na Câmara.\n• *Exterior:* dólar perde força no mundo (-0,1%) e juros americanos recuam antes da decisão do Fed, às 16h.",
+      "resumo": "Acordo no pacote fiscal e dólar mais fraco no exterior antes do Fed",
+      "criadoEm": "2026-12-09T11:50:57-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-09T11:50:57-03:00"
+    },
+    {
+      "id": "20261209-155031-expectativa-dado-4893",
+      "tipo": "expectativa-dado",
+      "titulo": "Expectativa - Juros nos EUA (16h)",
+      "texto": "*EXPECTATIVA - Juros nos EUA (16h) - 09/12*\n\n*Esperado:* alta de 0,25 ponto, para 4,00% a 4,25%.\n\n• *Tom duro, mais altas à frente* → dólar tende a subir ▲\n• *Sinal de pausa* → dólar tende a cair ▼\n\n*Dólar agora:* -0,6% no dia ▼\n*16h30:* entrevista do presidente do Fed.",
+      "resumo": null,
+      "criadoEm": "2026-12-09T15:50:31-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-09T15:50:31-03:00"
+    },
+    {
+      "id": "20261209-160705-dado-d9cc",
+      "tipo": "dado",
+      "titulo": "Resultado - Juros nos EUA",
+      "texto": "*16h10 · Resultado · JUROS NOS EUA*\n\n• Juros: *4,00% a 4,25%* (alta de 0,25 ponto, como esperado)\n• Votação: *unânime*, 12 a 0\n• Juros projetados para o fim de 2027: *4,6%* (antes: 4,1%) ▲ mais juros à frente\n\n*Leitura:* a alta veio como previsto, mas o Fed passou a indicar novas altas em 2027. Tom duro.\n\n*Dólar:* queda no dia diminuiu, de -0,6% para -0,4%.\n\n*16h30:* entrevista do presidente do Fed.",
+      "resumo": null,
+      "criadoEm": "2026-12-09T16:07:05-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-09T16:07:05-03:00"
+    },
+    {
+      "id": "20261209-170045-dado-7d9b",
+      "tipo": "dado",
+      "titulo": "Entrevista do presidente do Fed",
+      "texto": "*17h · Entrevista do presidente do Fed*\n\n• *Tom:* firme contra a inflação, mas sem sinal de aceleração das altas.\n• *Frase:* \"A inflação está alta demais\", mas \"o Fed não está atrás da curva\".\n\n*Dólar:* devolveu a reação à decisão e voltou a cair, de -0,4% para -0,7% no dia ▼",
+      "resumo": null,
+      "criadoEm": "2026-12-09T17:00:45-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-09T17:00:45-03:00"
+    },
+    {
+      "id": "20261209-175049-fechamento-465f",
+      "tipo": "fechamento",
+      "titulo": "Fechamento · 09/12",
+      "texto": "*FECHAMENTO DO CÂMBIO - 09/12*\n\n• *Dólar:* R$ 5,686 (-0,66%) ▼\n• *PTAX dólar:* R$ 5,6853\n• *PTAX euro:* R$ 6,1867\n• *Ibovespa:* perto de 167,8 mil (estável)\n\n*O filme do dia*\n• *Manhã:* dólar caiu até 0,9% com o acordo que destravou o pacote fiscal.\n• *16h:* Fed subiu os juros em 0,25 ponto e indicou novas altas; a queda diminuiu.\n• *16h30:* na entrevista do presidente do Fed, o dólar voltou a cair.\n\n*Em uma frase:* o alívio em Brasília pesou mais que o tom duro do Fed, e o dólar devolveu a alta de ontem.\n\n*Amanhã:* reação ao Copom, que sai hoje às 18h30. Sexta: IPCA de novembro (9h).\n\n_Mesa de Câmbio_\n_Informação para decisões financeiras._",
+      "resumo": null,
+      "criadoEm": "2026-12-09T17:50:49-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-09T17:50:49-03:00"
+    },
+    {
+      "id": "20261209-190253-dado-8ed4",
+      "tipo": "dado",
+      "titulo": "Resultado - Copom",
+      "texto": "*19h · Resultado · COPOM*\n\n• Selic: *mantida em 13,75%* (como esperado)\n• Votação: *unânime*\n• Próximos passos: *sem sinal de corte*. O BC fala em \"serenidade e cautela\" e vê risco maior de a inflação subir.\n• Fiscal: o comitê diz que segue acompanhando as contas públicas, com \"postura de cautela\".\n\n*Leitura:* decisão em linha e comunicado firme. A inflação esperada para 2027 piorou, o que afasta cortes de juros no curto prazo.\n\n*Para o dólar amanhã:* sem surpresa, o efeito na abertura tende a ser pequeno. O juro alto por mais tempo pode ajudar o real; do outro lado, pesa a alta de juros nos EUA.",
+      "resumo": null,
+      "criadoEm": "2026-12-09T19:02:53-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-09T19:02:53-03:00"
+    }
+  ],
+  "atualizadoEm": "2026-12-09T19:02:53-03:00"
+}
