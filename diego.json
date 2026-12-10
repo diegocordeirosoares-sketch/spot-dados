@@ -69,7 +69,17 @@
       "criadoEm": "2026-12-10T10:20:37-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-10T10:20:37-03:00"
+    },
+    {
+      "id": "20261210-103703-dado-4794",
+      "tipo": "dado",
+      "titulo": "Inflação nos EUA · novembro",
+      "texto": "*10h40 · Resultado · INFLAÇÃO NOS EUA (NOV)*\n\n• Em 12 meses: *3,7%* (esperado: 3,7%) em linha\n• No mês: *-0,1%* (anterior: +0,4%)\n• Núcleo em 12 meses: *2,9%* (esperado: 2,9%) em linha\n• Núcleo no mês: *+0,2%* (esperado: +0,2% a +0,3%)\n\n*Leitura:* inflação veio como previsto, sem surpresa. O dado não muda a expectativa de mais juros nos EUA indicada ontem pelo Fed.\n\n*Dólar:* pouca reação; subia 0,5% antes do dado e sobe 0,6% agora ▲",
+      "resumo": "Inflação nos EUA veio em 3,7% em 12 meses, como esperado. Dólar pouco reagiu e sobe 0,6%.",
+      "criadoEm": "2026-12-10T10:37:03-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-10T10:37:03-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-10T10:20:37-03:00"
+  "atualizadoEm": "2026-12-10T10:37:03-03:00"
 }
