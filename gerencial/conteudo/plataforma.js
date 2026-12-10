@@ -20,9 +20,9 @@
     mais: '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>'
   };
   function ic(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + IC[k] + '</svg>'; }
-  var MENU = [['inicio', 'Início'], ['agenda', 'Agenda'], ['posts', 'Posts'], ['videos', 'Vídeos'], ['fotos', 'Fotos'], ['acont', 'Acontecimentos'], '-', ['spot', '$pot'], ['pub', 'Publicados'], ['ajustes', 'Ajustes']];
+  var MENU = [['inicio', 'Início'], ['agenda', 'Agenda'], ['posts', 'Posts'], ['videos', 'Vídeos'], ['fotos', 'Fotos'], ['acont', 'Acontecimentos'], '-', ['spot', '$pot'], ['pub', 'Agendados'], ['ajustes', 'Ajustes']];
   var BAIXO = [['inicio', 'Início'], ['agenda', 'Agenda'], ['posts', 'Posts'], ['videos', 'Vídeos'], ['mais', 'Mais']];
-  var NOME = { inicio: 'Início', agenda: 'Agenda', posts: 'Posts', videos: 'Vídeos', fotos: 'Fotos', acont: 'Acontecimentos', spot: '$pot', pub: 'Publicados', ajustes: 'Ajustes', mais: 'Mais' };
+  var NOME = { inicio: 'Início', agenda: 'Agenda', posts: 'Posts', videos: 'Vídeos', fotos: 'Fotos', acont: 'Acontecimentos', spot: '$pot', pub: 'Agendados', ajustes: 'Ajustes', mais: 'Mais' };
   var SUB = {
     agenda: '',
     posts: 'Carrosséis, posts únicos e Stories. Abra um para revisar, pedir ajuste ou agendar.',
@@ -30,7 +30,7 @@
     fotos: 'Fotos suas para os posts. Eu escolho a que combina com cada post e não repito.',
     acont: 'Conte o que aconteceu e eu monto os posts.',
     spot: 'Áudio do dia, caixa de entrada e o que está no ar no $pot.',
-    pub: 'O que o gerencial mandou para o Instagram: agendado, publicando, no ar.',
+    pub: 'Tudo o que está na fila do Instagram, de qualquer aparelho: agendado, no ar e cancelado.',
     ajustes: 'Senha deste aparelho, ajuste automático e as chaves com data de vencimento.',
     mais: 'As outras partes do gerencial.'
   };
@@ -43,7 +43,9 @@
   function paraAprovar(x) { return x.p && !estado(x) && new Date(x.q) > agora(); }
   function semDias(n) { return new Date(agora().getTime() + n * 864e5); }
   function contas() {
-    var c = { posts: 0, videos: 0, ajustes: 0 }, d = dados(); if (!d) return c;
+    var c = { posts: 0, videos: 0, ajustes: 0 }, d = dados();
+    if (window.MesaFila && window.MesaFila.pronto()) c.pub = window.MesaFila.agendados().length;
+    if (!d) return c;
     itens().forEach(function (x) {
       if (paraAprovar(x) && new Date(x.q) < semDias(7)) c.posts++;
       if (x.v && !x.v.arquivo && new Date(x.q) > agora() && new Date(x.q) < semDias(8)) c.videos++;
@@ -95,12 +97,13 @@
   }
   function telaInicio() {
     $('#pl-h1').textContent = saudacao(); $('#pl-sub').textContent = hojeTexto();
-    var ped = $('#in-pedidos'), sem = $('#in-semana'), pubs = $('#in-pubs');
+    desenharFilaInicio();
+    var ped = $('#in-pedidos'), sem = $('#in-semana');
     var j = dados();
     if (!j) {
       ped.innerHTML = '<div class="cartao pl-ped"><div class="rot"><i></i>Semana</div><b>Abra a semana para ver o que precisa de você</b><p>Os posts e vídeos ficam no seu GitHub privado. A senha fica lembrada neste aparelho.</p><button type="button" class="mini-bt" id="in-abrir">Abrir a semana</button></div>';
       $('#in-abrir').onclick = function () { window.__recarregarSemana(); };
-      sem.innerHTML = ''; pubs.innerHTML = ''; $('#in-sem-t').textContent = ''; return;
+      sem.innerHTML = ''; $('#in-sem-t').textContent = ''; return;
     }
     var l = itens(), c = contas(), html = '';
     var prox = l.filter(paraAprovar)[0];
@@ -132,6 +135,7 @@
       doDia.forEach(function (x) {
         var b = document.createElement('button'); b.type = 'button'; b.className = 'pl-mini';
         var st = estado(x);
+        if (st && st[0] === 'ag') b.classList.add('agendado'); else if (st && st[0] === 'ok') b.classList.add('noar');
         if (x.p) { b.appendChild(miniatura(x.p)); }
         else b.insertAdjacentHTML('beforeend', '<span class="pl-vid' + (x.v.arquivo ? '' : ' gravar') + '">' + (x.v.arquivo ? '▶' : 'gravar') + '</span>');
         var sit = st ? st[1].toLowerCase() : x.v ? (x.v.arquivo ? 'pronto' : 'falta gravar') : (new Date(x.q) < agora() ? 'não agendado' : 'para aprovar');
@@ -142,22 +146,48 @@
       if (!doDia.length) box.insertAdjacentHTML('beforeend', '<span class="pl-nada">Nada marcado</span>');
       sem.appendChild(box);
     });
-    // publicados
-    var I = window.MesaInstagram, lp = I ? I.lista().slice(0, 3) : [];
-    if (!lp.length) { pubs.innerHTML = '<p class="pl-vazio">Nada publicado pelo gerencial ainda. Quando você publicar ou agendar, aparece aqui.</p>'; return; }
-    pubs.innerHTML = '';
-    lp.forEach(function (it) {
-      var x = l.filter(function (y) { return y.id === it.postId; })[0];
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'pl-pub';
-      var cap = document.createElement('div'); cap.className = 'cap';
-      if (x && x.p) cap.appendChild(miniatura(x.p)); else cap.textContent = it.video ? 'Vídeo' : 'Post';
-      b.appendChild(cap);
-      var est = I.estado(it.id), quando = it.quando && new Date(it.quando) > agora() ? 'Sai ' + window.__quandoTxt(it.quando) : 'Enviado ' + it.id.replace(/^(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2}).*/, '$3/$2 às $4h$5');
-      b.insertAdjacentHTML('beforeend', '<div><b>' + esc(x ? (x.p || x.v).titulo : (it.video ? 'Vídeo' : 'Post') + ' do gerencial') + '</b><small>' + esc((it.destinos || []).map(function (d) { return { feed: 'Feed', stories: 'Stories', reels: 'Reels' }[d] || d; }).join(' e ') + ' · ' + quando) + '</small><small>' + esc(est === 'publicado' ? 'No ar' : est === 'erro' ? 'Não publicou' : it.quando && new Date(it.quando) > agora() ? 'Agendado' : 'Publicando') + '</small></div>');
-      b.onclick = function () { ir('pub'); };
-      pubs.appendChild(b);
+  }
+
+
+  /* ---------- fila do Instagram (servidor) ---------- */
+  function F() { return window.MesaFila; }
+  function desenharFilaInicio() {
+    var ag = $('#in-agendados'), pb = $('#in-pubs'); if (!ag || !F()) return;
+    if (!F().pronto()) { ag.innerHTML = '<p class="pl-vazio">Abrindo a fila do Instagram…</p>'; pb.innerHTML = ''; return; }
+    var l = F().agendados();
+    $('#in-ag-t').textContent = l.length ? l.length + (l.length > 1 ? ' na fila' : ' na fila') : '';
+    ag.innerHTML = l.length ? '' : '<p class="pl-vazio">Nada agendado. Abra um post e use "Publicar ou agendar".</p>';
+    l.forEach(function (it) { ag.appendChild(F().linha(it)); });
+    var lim = semDias(-4), saiu = F().itens().filter(function (it) { return it.sit === 'publicado' && new Date(it.hora) > lim; }).reverse().slice(0, 4);
+    pb.innerHTML = saiu.length ? '' : '<p class="pl-vazio">Nada saiu nos últimos dias.</p>';
+    saiu.forEach(function (it) { pb.appendChild(F().linha(it)); });
+  }
+  function telaPub() {
+    var el = $('#pub-fila'); if (!F()) return;
+    if (!F().pronto()) { el.innerHTML = '<p class="pl-vazio">Abrindo a fila do Instagram…</p>'; return; }
+    var t = F().itens(), grupos = [
+      ['Agendados', t.filter(function (x) { return x.sit === 'agendado' || x.sit === 'publicando'; })],
+      ['Não publicaram', t.filter(function (x) { return x.sit === 'erro'; })],
+      ['No ar', t.filter(function (x) { return x.sit === 'publicado'; }).reverse()],
+      ['Cancelados', t.filter(function (x) { return x.sit === 'cancelado'; })]
+    ];
+    el.innerHTML = '';
+    grupos.forEach(function (g) {
+      if (!g[1].length && g[0] !== 'Agendados') return;
+      el.insertAdjacentHTML('beforeend', '<h3 class="fl-sub">' + g[0] + ' (' + g[1].length + ')</h3>');
+      var box = document.createElement('div'); box.className = 'fl-lista';
+      if (!g[1].length) box.innerHTML = '<p class="pl-vazio">Nada agendado.</p>';
+      g[1].forEach(function (it) { box.appendChild(F().linha(it)); });
+      el.appendChild(box);
     });
   }
+  function abrirFila(forcar) { if (F() && window.SpotSessao) window.SpotSessao.ler().then(function (t) { if (t || forcar) F().carregar(forcar).catch(function () {}); }); }
+  document.addEventListener('mesa-fila', function () {
+    var r = document.body.dataset.r;
+    if (document.body.classList.contains('v-aberto')) return;
+    desenharMenu(r);
+    if (r === 'inicio') telaInicio(); else if (r === 'pub') telaPub(); else if (r === 'posts') telaPosts(); else if (r === 'agenda' && window.__desenharSemana) window.__desenharSemana();
+  });
 
   /* ---------- Posts ---------- */
   var filtro = null;
@@ -165,7 +195,7 @@
   function classe(x) {
     var st = estado(x);
     if (st && st[0] === 'ok') return 'noar';
-    if (st && /Agendado/.test(st[1])) return 'agendado';
+    if (st && (st[0] === 'ag' || /Agendado/.test(st[1]))) return 'agendado';
     if (!st && new Date(x.q) > agora()) return 'aprovar';
     return 'outro';
   }
@@ -176,6 +206,7 @@
     else { b.classList.add('vid'); if (!x.v.arquivo) b.classList.add('gravar'); im.innerHTML = '<span class="pl-play">' + (x.v.arquivo ? '▶ Vídeo pronto' : /^Fala \(1 min/.test(x.v.roteiro || '') ? 'Falado, 1 minuto' : 'Sem fala, 10 s') + '</span>'; }
     b.appendChild(im);
     var st = estado(x) || (x.v ? (x.v.arquivo ? ['esp', 'Para aprovar'] : ['esp', 'Gravar até ' + window.__quandoTxt(x.v.gravarAte || x.q)]) : new Date(x.q) > agora() ? (window.__temEdicao && window.__temEdicao(x.id) ? ['', 'Com mudanças suas'] : ['esp', 'Para aprovar']) : ['', 'Não foi agendado']);
+    if (st[0] === 'ag') b.classList.add('agendado'); else if (st[0] === 'ok') b.classList.add('noar');
     var it = x.p || x.v;
     var rot = x.v && !x.v.arquivo && x.v.roteiro ? '<span class="rot">' + esc(x.v.roteiro.replace(/\*/g, '').replace(/^Fala \(1 min[^)]*\):?\s*/, '')) + '</span>' : '';
     b.insertAdjacentHTML('beforeend', '<div class="txt"><b>' + esc(it.titulo) + '</b><small>' + esc((it.tipo || 'Vídeo') + ' · ' + window.__quandoTxt(x.q)) + '</small>' + rot + '<span class="chip ' + st[0] + '">' + esc(st[1]) + '</span></div>');
@@ -242,7 +273,7 @@
     var s = $('#sec-mais');
     if (!s) { s = document.createElement('section'); s.id = 'sec-mais'; s.className = 'pl-sec'; $('#sec-inicio').parentNode.insertBefore(s, $('#sec-inicio')); }
     var c = contas();
-    s.innerHTML = '<div class="cartao" style="max-width:760px">' + [['fotos', 'Fotos'], ['acont', 'Acontecimentos'], ['spot', '$pot'], ['pub', 'Publicados'], ['ajustes', 'Ajustes']].map(function (m) {
+    s.innerHTML = '<div class="cartao" style="max-width:760px">' + [['fotos', 'Fotos'], ['acont', 'Acontecimentos'], ['spot', '$pot'], ['pub', 'Agendados'], ['ajustes', 'Ajustes']].map(function (m) {
       return '<a class="aj-linha" style="text-decoration:none;color:inherit;align-items:center" href="#' + m[0] + '"><span style="display:flex;gap:12px;align-items:center">' + ic(m[0]).replace('<svg', '<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"') + '<b>' + m[1] + '</b></span>' + (c[m[0]] ? '<span class="pl-n alerta">' + c[m[0]] + '</span>' : '<span style="color:var(--fraco)">›</span>') + '</a>';
     }).join('') + '</div>';
     s.style.display = 'block';
@@ -287,7 +318,7 @@
     else if (raiz === 'fotos') { if (window.SpotSessao) window.SpotSessao.ler().then(function (t) { if (t) window.__listarFotos(); }); }
     else if (raiz === 'ajustes') telaAjustes();
     else if (raiz === 'mais') telaMais();
-    else if (raiz === 'pub' && window.MesaInstagram && window.MesaInstagram.lista().length) window.MesaInstagram.atualizar();
+    else if (raiz === 'pub') { telaPub(); abrirFila(true); }
     window.scrollTo(0, 0);
     ultima = r;
   }
@@ -296,16 +327,17 @@
     if (passos > 0) { passos -= 2; history.back(); } else location.hash = origem;
   };
   window.__aba = function (q) { ir(q === 'semana' ? 'agenda' : q); };
-  window.__aoCarregar = function () { rota(); };
+  window.__aoCarregar = function () { rota(); abrirFila(); };
 
   // peças que mudam de lugar
   var igl = $('#ig-lista'); if (igl) $('#pub-lista').appendChild(igl);
   var pubd = document.querySelector('details.publicadas'); if (pubd) pubd.hidden = true;
-  $('#pub-atualizar').onclick = function () { $('#ig-atualizar').click(); };
+  $('#pub-atualizar').onclick = function () { abrirFila(true); };
   $('#ac-abrir').onclick = function () { $('#sm-acont').click(); };
   $('#pl-atualizar').onclick = function () { window.__recarregarSemana(); };
   var sub = document.querySelector('#sec-videos .av-topo h2'); if (sub) sub.hidden = true;
   var subf = document.querySelector('#sec-fotos .av-topo h2'); if (subf) subf.hidden = true;
 
   rota();
+  abrirFila();
 })();
