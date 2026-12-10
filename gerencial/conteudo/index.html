@@ -493,17 +493,25 @@ body.lay-res .txt-so{display:block}body.lay-res label[for=f-rotulos],body.lay-re
 .ia-erro{color:#a12a1d;font:600 14px 'Inter',sans-serif;margin:8px 0 0}
 @media (max-width:640px){.ia-grade{grid-template-columns:1fr 1fr;gap:8px;margin:0 0 6px}.ia-quadro{max-height:26vh}.ia-t{width:62px}.ia-t small{display:none}.ia-c .bt{padding:8px 11px;font-size:14px;min-height:40px}.ia-linha{gap:6px;margin-top:8px}.ia-linha .esp{display:none}#ia-sem-base{font-size:13px;padding:4px 8px}.ia-c .nota{font-size:13px}}
 </style>
+<link rel="stylesheet" href="tema.css">
 </head>
 <body data-r="inicio">
 <div class="pl-app">
 <aside class="pl-lado" aria-label="Menu do gerencial">
-  <div class="pl-marca"><img src="../../app/imagens/diego.jpg" alt=""><div><b>Gerencial</b><span>Mesa de Câmbio</span></div></div>
+  <div class="pl-marca"><i class="pl-traco"></i><b>Mesa de Câmbio</b><span>Estúdio editorial</span></div>
+  <p class="pl-grupo">Sua mesa</p>
   <nav class="pl-menu" id="pl-menu"></nav>
-  <div class="pl-pe"><button type="button" class="pl-sair" id="pl-atualizar">Atualizar tudo</button></div>
+  <div class="pl-pe">
+    <div class="pl-linha"><b>Linha editorial</b><span>Quanto vale um dólar para você?</span></div>
+    <a class="pl-ajustes" href="#ajustes" id="pl-ajustes"></a>
+    <div class="pl-eu"><img src="../../app/imagens/diego.jpg" alt=""><div><b>Diego Cordeiro</b><span>Mesa de Câmbio</span></div></div>
+    <button type="button" class="pl-sair" id="pl-atualizar">Atualizar tudo</button>
+  </div>
 </aside>
 <div class="wrap">
+<div class="pl-topbar"><span class="pl-trilha">Estúdio editorial <i>/</i> <span id="pl-trilha">Mesa de Câmbio</span></span><span class="pl-lido" id="pl-lido" hidden></span><img class="pl-av" src="../../app/imagens/diego.jpg" alt=""></div>
 <header class="topo">
-  <div class="topo-t"><h1 id="pl-h1">Início</h1><p class="nota" id="pl-sub"></p></div>
+  <div class="topo-t"><p class="pl-olho" id="pl-olho"></p><h1 id="pl-h1">Início</h1><p class="nota" id="pl-sub"></p></div>
   <div class="topo-sem"><h2><button type="button" class="sm-seta" id="sm-ant" hidden aria-label="Semana anterior">‹</button><span id="sm-titulo">Semana</span><button type="button" class="sm-seta" id="sm-prox" hidden aria-label="Próxima semana">›</button></h2><p class="nota" id="sm-tema"></p></div>
   <div class="topo-acoes" id="topo-acoes">
     <button type="button" class="mini-bt" id="sm-atualizar" hidden>Atualizar</button>
@@ -519,15 +527,53 @@ body.lay-res .txt-so{display:block}body.lay-res label[for=f-rotulos],body.lay-re
   <button type="button" data-aba="fotos">Suas fotos</button>
 </nav>
 
-<section id="sec-inicio" class="pl-sec" aria-label="Início">
-  <h2 class="pl-h2">Agendados <small id="in-ag-t"></small><a href="#pub">Ver tudo</a></h2>
-  <div class="fl-lista" id="in-agendados"><p class="pl-vazio">Carregando a fila do Instagram…</p></div>
-  <h2 class="pl-h2">Precisa de você</h2>
-  <div class="pl-pedidos" id="in-pedidos"></div>
-  <h2 class="pl-h2">Esta semana <small id="in-sem-t"></small><a href="#agenda">Abrir a agenda</a></h2>
+<section id="sec-inicio" class="pl-sec" aria-label="Hoje">
+  <div class="hj-cont" id="hj-cont"></div>
+  <div class="hj-atalhos">
+    <a href="#refs" class="hj-at"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Trazer referência<i>›</i></a>
+    <a href="#modelos" class="hj-at"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Usar um modelo<i>›</i></a>
+    <button type="button" class="hj-at" id="hj-acont"><svg viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="3.5"/></svg>Contar um acontecimento<i>›</i></button>
+    <a href="#videos" class="hj-at"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Enviar gravação<i>›</i></a>
+  </div>
+  <div class="hj-duas">
+    <div class="cartao hj-tema" id="hj-tema"></div>
+    <div class="cartao hj-caixa"><h2 class="hj-h">Precisa de você <small class="pl-qt" id="in-ped-n"></small></h2><div class="hj-peds" id="in-pedidos"></div></div>
+  </div>
+  <div class="hj-duas">
+    <div class="cartao hj-caixa"><h2 class="hj-h">Próximas publicações <small id="in-ag-t"></small><a href="#pub">Ver tudo</a></h2>
+      <div class="fl-lista hj-fila" id="in-agendados"><p class="pl-vazio">Carregando a fila do Instagram…</p></div></div>
+    <div class="cartao hj-caixa"><h2 class="hj-h">Saíram nos últimos dias <a href="#pub">Ver todos</a></h2><div class="fl-lista hj-fila" id="in-pubs"></div></div>
+  </div>
+  <h2 class="pl-h2">Esta semana <small id="in-sem-t"></small><a href="#agenda">Abrir o planejamento</a></h2>
   <div class="pl-semana" id="in-semana"></div>
-  <h2 class="pl-h2">Saíram nos últimos dias <a href="#pub">Ver todos</a></h2>
-  <div class="fl-lista" id="in-pubs"></div>
+</section>
+<section id="sec-modelos" class="pl-sec" aria-label="Modelos">
+  <div class="md-barra"><div class="pl-filtros" id="md-filtros"></div><button type="button" class="mini-bt" id="md-branco">+ Em branco</button></div>
+  <div class="md-grade" id="md-grade"></div>
+  <p class="md-nota">Usar um modelo abre um rascunho novo. O rascunho que estava aberto fica guardado neste aparelho. <button type="button" class="mini-bt" id="md-anterior" hidden>Voltar ao rascunho anterior</button></p>
+</section>
+<section id="sec-refs" class="pl-sec" aria-label="Referências">
+  <div class="rf-nova cartao">
+    <div class="rf-col">
+      <h2 class="hj-h">Adicionar referência <small>link ou arquivo</small></h2>
+      <input type="text" id="rf-link" placeholder="Cole o link do post, carrossel ou vídeo">
+      <label class="soltar rf-soltar" id="rf-soltar" for="rf-arq"><b>Selecione ou solte os arquivos aqui</b><span>Prints, imagens ou PDF. Para um carrossel, escolha todas as páginas de uma vez.</span></label>
+      <input type="file" id="rf-arq" accept="image/*,application/pdf" multiple hidden>
+      <div class="rf-pags" id="rf-pags"></div>
+      <p class="nota">O link fica salvo para consulta. Se o conteúdo for fechado, anexe os prints.</p>
+    </div>
+    <div class="rf-col">
+      <h2 class="hj-h">Formato</h2>
+      <div class="seg" id="rf-formato"><button type="button" data-f="post" class="sel">Post</button><button type="button" data-f="carrossel">Carrossel</button><button type="button" data-f="video">Vídeo</button><button type="button" data-f="capa">Capa</button></div>
+      <p class="rf-q">O que chamou a sua atenção? <small>opcional</small></p>
+      <div class="rf-chips" id="rf-chips"></div>
+      <textarea id="rf-nota" rows="3" placeholder="Observação livre (opcional)"></textarea>
+      <div class="rf-acoes"><button type="button" class="mini-bt" id="rf-limpar">Limpar</button><button type="button" class="bt-az" id="rf-salvar">+ Salvar referência</button></div>
+      <p class="nota" id="rf-status"></p>
+    </div>
+  </div>
+  <div class="md-barra"><h2 class="hj-h">Referências salvas <small class="pl-qt" id="rf-n"></small></h2><div class="pl-filtros" id="rf-filtros"></div></div>
+  <div class="rf-grade" id="rf-lista"></div>
 </section>
 <section id="sec-posts" class="pl-sec" aria-label="Posts">
   <div class="pl-filtros" id="ps-filtros"></div>
@@ -743,6 +789,7 @@ body.lay-res .txt-so{display:block}body.lay-res label[for=f-rotulos],body.lay-re
   <div class="ab-rod" id="ab-rod">
     <button type="button" class="leve" id="bt-manual" hidden><span class="so-pc">Já publiquei por fora</span><span class="so-fone">Publiquei</span></button>
     <button type="button" class="leve" id="bt-ajuste" hidden><span class="so-pc">Pedir ajuste ao Claude</span><span class="so-fone">Ajuste</span></button>
+    <button type="button" class="leve" id="bt-aprovar" hidden><span class="so-pc">Aprovar esta versão</span><span class="so-fone">Aprovar</span></button>
     <button type="button" class="leve" id="bt-previa"><span class="so-pc">Ver no perfil e nos Stories</span><span class="so-fone">Prévia</span></button>
     <span class="esp"></span>
     <span id="rd-quando"></span>
@@ -753,6 +800,24 @@ body.lay-res .txt-so{display:block}body.lay-res label[for=f-rotulos],body.lay-re
 </div>
 <nav class="pl-baixo" id="pl-baixo" aria-label="Menu"></nav>
 <div class="msg" id="msg" hidden></div>
+<div class="dlg" id="lote-dlg" hidden><div class="dlg-c dlg-larga lote-c">
+  <div class="sm-cab"><h2>Revisar a semana</h2><button type="button" class="mini-bt" id="lote-fechar">Fechar</button></div>
+  <p class="nota">Marque só as versões que você revisou. Aprovar não agenda nem publica: depois, abra cada peça e use "Publicar ou agendar".</p>
+  <div class="lote-sel"><button type="button" class="mini-bt" id="lote-todas">Marcar todas</button><span id="lote-soma"></span></div>
+  <div id="lote-lista"></div>
+  <div class="lote-rod"><span class="nota" id="lote-nota"></span><button type="button" class="bt-az" id="lote-ok" disabled>Aprovar 0 versões</button></div>
+</div></div>
+<div class="dlg" id="criar-dlg" hidden><div class="dlg-c criar-c">
+  <div class="sm-cab"><h2>Criar</h2><button type="button" class="mini-bt" id="criar-fechar">Fechar</button></div>
+  <div class="criar-l">
+    <button type="button" data-c="post"><b>Novo post</b><small>Carrossel, post único ou Stories</small></button>
+    <button type="button" data-c="modelos"><b>Usar um modelo</b><small>Comece de uma estrutura pronta</small></button>
+    <button type="button" data-c="video"><b>Novo vídeo</b><small>Escolha um vídeo do aparelho</small></button>
+    <button type="button" data-c="gravacao"><b>Enviar gravação</b><small>Eu corto os melhores trechos</small></button>
+    <button type="button" data-c="refs"><b>Trazer referência</b><small>Um post que você viu na internet</small></button>
+    <button type="button" data-c="acont"><b>Contar um acontecimento</b><small>Eu monto os posts</small></button>
+  </div>
+</div></div>
 <div class="dlg" id="pv-dlg" hidden><div class="dlg-c pv-c">
   <div class="sm-cab"><b>Como fica publicado</b><button type="button" class="mini-bt" id="pv-fechar">Fechar</button></div>
   <div class="seg" id="pv-abas"><button type="button" data-v="feed" class="sel">Feed</button><button type="button" data-v="perfil">Perfil</button><button type="button" data-v="stories">Stories</button></div>
@@ -833,6 +898,8 @@ body.lay-res .txt-so{display:block}body.lay-res label[for=f-rotulos],body.lay-re
 <script src="editor.js"></script>
 <script src="ia.js"></script>
 <script src="acervo.js"></script>
+<script src="modelos.js"></script>
+<script src="referencias.js"></script>
 <script src="plataforma.js"></script>
 </body>
 </html>

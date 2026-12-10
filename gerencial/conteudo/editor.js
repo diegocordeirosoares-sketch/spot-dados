@@ -354,10 +354,20 @@
   };
   window.__abrirRascunho = function (novo) {
     contexto = null; window.__sugestao = null;
-    if (novo) { post = clonar(EXEMPLO_A); post.cfg = clonar(CFG); salvar(); }
+    if (novo) { // modelo escolhido em Modelos, ou o exemplo; o rascunho anterior fica guardado
+      try { var ant = localStorage.getItem(CHAVE); if (ant) localStorage.setItem('mesa-conteudo-rascunho-anterior', ant); } catch (e) {}
+      post = window.__modeloNovo ? clonar(window.__modeloNovo) : clonar(EXEMPLO_A); window.__modeloNovo = null;
+      post.cfg = Object.assign(clonar(CFG), post.cfg || {}); salvar();
+    }
     else post = carregar(CHAVE) || clonar(EXEMPLO_A);
     atual = 0; modoVideo(false); montarTira(); montarCampos();
   };
+  window.__rascunhoAnterior = function () {
+    var a = carregar('mesa-conteudo-rascunho-anterior'); if (!a || !a.slides) return false;
+    try { localStorage.setItem('mesa-conteudo-rascunho-anterior', JSON.stringify(post)); } catch (e) {}
+    post = a; salvar(); atual = 0; montarTira(); montarCampos(); return true;
+  };
+  window.__CFG = CFG;
   window.__temEdicao = function (id) { return !!carregar('mesa-edit-' + id); };
   window.__descartarEdicao = function (id) { try { localStorage.removeItem('mesa-edit-' + id); } catch (e) {} };
 
