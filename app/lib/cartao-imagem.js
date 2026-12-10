@@ -63,6 +63,9 @@
   function desenhar(info) {
     return Promise.all([carregarFontes(), imagem(info.foto && info.foto.url), imagem('imagens/diego.jpg')]).then(function (r) {
       var foto = r[1], eu = r[2];
+      // 10/12 (Diego): texto curto do Diego (só parágrafos) sai em letra grande, não perdido embaixo da foto
+      var bl = info.blocos || [], grande = info.tipo === 'texto' && bl.length > 0 && bl.length <= 3 && bl.every(function (b) { return b.t === 'p' || b.t === 'frase'; }) &&
+        bl.reduce(function (n, b) { return n + String(b.x || '').length + String(b.k || '').length; }, 0) <= 360;
       // 1ª passada mede a altura; 2ª desenha
       function pintar(ctx, so, desloca) {
         desloca = desloca || 0;
@@ -84,7 +87,7 @@
         T('600 24px ' + F.mono, COR.rot); if (!so) espacado(ctx, info.rotulo || '', IX, y, 1.5);
         y += 18;
         T('300 ' + (info.tipo === 'dado' ? 58 : 62) + 'px ' + F.serif, COR.texto);
-        quebrar(ctx, info.manchete, IW).forEach(function (l) { y += 74; if (!so) ctx.fillText(l, IX, y); });
+        quebrar(ctx, grande ? String(info.manchete || '').replace(/\s+[-–]\s+\d{1,2}\/\d{1,2}$/, '') : info.manchete, IW).forEach(function (l) { y += 74; if (!so) ctx.fillText(l, IX, y); });
         var fio = function () { if (!so) { ctx.fillStyle = COR.fio; ctx.fillRect(IX, y, IW, 2); } };
         if (info.tipo === 'dado') {
           y += 44; fio(); y += 56;
@@ -144,6 +147,18 @@
               quebrar(ctx, b.x, IW - 40).forEach(function (l, k) { y += k ? 54 : 30; if (!so) ctx.fillText(l, IX + 34, y); });
               if (!so) { ctx.fillStyle = COR.azul; ctx.fillRect(IX, yf - 6, 5, y - yf + 22); }
               y += 10;
+            } else if (grande && b.partes && b.partes.length) {
+              // texto curto: parágrafo grande em serifa, negrito onde o Diego marcou, seta na cor da alta/queda
+              y += 40; var pal = [];
+              b.partes.forEach(function (pt) { String(pt.t).replace(/([▲▼])(?=\S)/g, '$1 ').split(/\s+/).filter(Boolean).forEach(function (w) { pal.push({ w: w, b: pt.b }); }); });
+              var fG = function (bb) { return (bb ? '600 ' : '300 ') + '50px ' + F.serif; }, LG = 68, lw = 0, lin = [[]];
+              pal.forEach(function (p) {
+                ctx.font = fG(p.b); var ww = ctx.measureText(p.w + ' ').width, cola = /^[:,.;!?]/.test(p.w) && lin[lin.length - 1].length;
+                if (cola) lw -= ctx.measureText(' ').width; else if (lw + ww > IW && lin[lin.length - 1].length) { lin.push([]); lw = 0; }
+                lin[lin.length - 1].push({ w: p.w, b: p.b, x: lw }); lw += ww;
+              });
+              lin.forEach(function (l, i) { y += i ? LG : 46; l.forEach(function (p) { ctx.font = fG(p.b); ctx.fillStyle = /^▲/.test(p.w) ? COR.up : /^▼/.test(p.w) ? COR.dn : COR.texto; if (!so) ctx.fillText(p.w, IX + p.x, y); }); });
+              y += 8;
             } else {
               y += b.k ? 64 : 40;
               if (b.k) { T('600 24px ' + F.mono, COR.rot); if (!so) espacado(ctx, b.k.toUpperCase(), IX, y, 1.5); y += 12; }
