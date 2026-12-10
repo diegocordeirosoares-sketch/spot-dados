@@ -99,7 +99,17 @@
       "criadoEm": "2026-12-10T12:03:21-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-10T12:03:21-03:00"
+    },
+    {
+      "id": "20261210-120332-alerta-motivo-f382",
+      "tipo": "alerta-motivo",
+      "titulo": "Por que o dólar subiu",
+      "texto": "*Por que o dólar subiu - 10/12 (12h10)*\n\n• *Exterior:* dólar acelera no mundo (+0,6%) e os juros americanos sobem depois da inflação dos EUA, que não aliviou o recado de mais juros; a bolsa de Nova York cai 0,8%.\n• *Brasil:* investidores temem que o Congresso enfraqueça o pacote fiscal na tramitação; o Ibovespa recua 1,3%.",
+      "resumo": "Dólar forte no mundo, juros americanos em alta e receio de enfraquecimento do pacote fiscal no Congresso.",
+      "criadoEm": "2026-12-10T12:03:32-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-10T12:03:32-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-10T12:03:21-03:00"
+  "atualizadoEm": "2026-12-10T12:03:32-03:00"
 }
