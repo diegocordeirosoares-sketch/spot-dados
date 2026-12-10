@@ -80,7 +80,7 @@
       "descricao": "Volume do setor de serviços no mês. O mercado espera estabilidade (0,0%). Costuma ter pouco efeito no dólar.",
       "fonte": "IBGE",
       "resultado": {
-        "frase": "Serviços recuaram 0,3% em outubro, abaixo do esperado (0,0%); queda de 1,3% em 12 meses.",
+        "frase": "Serviços recuaram 0,3% em outubro, abaixo do esperado (0,0%); queda de 1,3% ante outubro do ano passado.",
         "em": "2026-12-10T09:00:00-03:00",
         "fonte": "IBGE"
       }
@@ -252,5 +252,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-10T09:05:42-03:00"
+  "atualizadoEm": "2026-12-10T09:05:48-03:00"
 }
