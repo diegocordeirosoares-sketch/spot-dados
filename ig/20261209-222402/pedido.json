@@ -1,0 +1,51 @@
+{
+ "versao": 1,
+ "id": "20261209-222402",
+ "criadoEm": "2026-12-10T01:24:25.006Z",
+ "destinos": [
+  "feed",
+  "stories"
+ ],
+ "legenda": "Na mesa, a conversa mais difícil é a que começa depois da venda fechada. O preço já foi combinado com o cliente, a fatura em dólar vence em 90 dias e só então aparece a pergunta: qual dólar cabe nessa operação?\n\nEssa taxa existe antes de qualquer cotação. Ela sai da venda, dos custos em reais e do lucro que você quer manter. No exemplo do carrossel, até R$ 5,80 o plano fica de pé. A R$ 6,40, o lucro some.\n\nCom esse número na mão, travar deixa de ser aposta. Travar metade não acerta o mercado. Limita o estrago se o dólar subir e abre mão de parte do ganho se ele cair. A proporção certa é a que cabe no seu negócio, não a do exemplo.\n\nUm cuidado: no exemplo, frete e impostos estão fixos. Na vida real, parte dos impostos de importação é calculada sobre o valor em reais e sobe junto com o dólar, então a taxa limite de verdade fica um pouco abaixo. Por isso vale fazer a conta com os seus números.\n\nSimulação para pagamento em 90 dias, sem custo da trava. R$ 5,80 é uma taxa hipotética, não uma oferta.",
+ "midias": [
+  {
+   "arquivo": "ig/20261209-222402/01.jpg"
+  },
+  {
+   "arquivo": "ig/20261209-222402/02.jpg"
+  },
+  {
+   "arquivo": "ig/20261209-222402/03.jpg"
+  },
+  {
+   "arquivo": "ig/20261209-222402/04.jpg"
+  },
+  {
+   "arquivo": "ig/20261209-222402/05.jpg"
+  },
+  {
+   "arquivo": "ig/20261209-222402/06.jpg"
+  }
+ ],
+ "midiasStories": [
+  {
+   "arquivo": "ig/20261209-222402/s07.jpg"
+  },
+  {
+   "arquivo": "ig/20261209-222402/s08.jpg"
+  },
+  {
+   "arquivo": "ig/20261209-222402/s09.jpg"
+  },
+  {
+   "arquivo": "ig/20261209-222402/s10.jpg"
+  },
+  {
+   "arquivo": "ig/20261209-222402/s11.jpg"
+  },
+  {
+   "arquivo": "ig/20261209-222402/s12.jpg"
+  }
+ ],
+ "quando": "2026-12-10T12:15:00-03:00"
+}
