@@ -1,10 +1,10 @@
 {
   "versao": 1,
   "edicao": {
-    "data": "2026-12-09",
+    "data": "2026-12-10",
     "status": "live",
     "rotulo": null,
-    "publicadaEm": "2026-12-09T06:50:00-03:00"
+    "publicadaEm": "2026-12-10T06:45:00-03:00"
   },
   "feriado": false,
   "mercadoFechado": false,
@@ -13,58 +13,86 @@
     "simbolo": "USD/BRL",
     "nome": "Dólar à vista",
     "tipo": "à vista",
-    "valor": 5.724,
+    "valor": 5.747,
     "casas": 3,
-    "fechamentoAnterior": 5.724,
+    "fechamentoAnterior": 5.686,
     "variacaoPct": null,
-    "observadoEm": "2026-12-08T17:00:00-03:00",
-    "fonte": "InfoMoney",
-    "fonteUrl": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-08122026/"
+    "observadoEm": "2026-12-10T12:03:00-03:00",
+    "fonte": "Yahoo Finance",
+    "fonteUrl": "https://finance.yahoo.com/quote/BRL=X/"
   },
-  "resumo": "Dia de decisão de juros: EUA às 16h e Copom às 18h30. O mercado espera alta de 0,25 ponto nos EUA e Selic mantida em 13,75%. Ontem o dólar subiu 0,57%, depois de chegar a subir 1,9% com a reação ao pacote fiscal.",
-  "serie": [],
+  "resumo": "Hoje sai a inflação dos EUA, às 10h30, com expectativa de 3,7% em 12 meses. Ontem o dólar caiu 0,66%. O banco central americano subiu os juros em 0,25 ponto e indicou novas altas em 2027; o Copom manteve a Selic em 13,75%. A Câmara aprovou o ajuste fiscal, que segue para o Senado.",
+  "serie": [
+    {
+      "id": "p1019",
+      "em": "2026-12-10T10:19:00-03:00",
+      "valor": 5.7265,
+      "casas": 4,
+      "fonte": "Yahoo Finance",
+      "url": "https://finance.yahoo.com/quote/BRL=X/",
+      "evento": null
+    },
+    {
+      "id": "p1036",
+      "em": "2026-12-10T10:36:00-03:00",
+      "valor": 5.7231,
+      "casas": 4,
+      "fonte": "Yahoo Finance",
+      "url": "https://finance.yahoo.com/quote/BRL=X/",
+      "evento": null
+    },
+    {
+      "id": "p1203",
+      "em": "2026-12-10T12:03:00-03:00",
+      "valor": 5.747,
+      "casas": 3,
+      "fonte": "Yahoo Finance",
+      "url": "https://finance.yahoo.com/quote/BRL=X/",
+      "evento": null
+    }
+  ],
   "linhaDoTempo": [
     {
       "id": "n1",
-      "em": "2026-12-08T10:45:00-03:00",
-      "pais": "BR",
-      "titulo": "Banco Central vende US$ 2,0 bilhões em leilão de linha; o mercado tomou toda a oferta",
-      "fonte": "Banco Central",
-      "url": "https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Comunicado&numero=46461",
+      "em": "2026-12-09T16:00:00-03:00",
+      "pais": "US",
+      "titulo": "Banco central dos EUA sobe os juros em 0,25 ponto, por unanimidade, e projeta novas altas em 2027",
+      "fonte": "Federal Reserve",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
       "tipo": "central_bank"
     },
     {
       "id": "n2",
-      "em": "2026-12-08T17:00:00-03:00",
+      "em": "2026-12-09T17:00:00-03:00",
       "pais": "BR",
-      "titulo": "Dólar fecha em alta de 0,57%, longe da máxima do dia, com críticas ao pacote fiscal",
+      "titulo": "Dólar fecha em queda de 0,66%, depois de reduzir a perda com a decisão de juros nos EUA",
       "fonte": "InfoMoney",
-      "url": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-08122026/",
+      "url": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-09122026/",
       "tipo": "macro"
     },
     {
       "id": "n3",
-      "em": "2026-12-08T18:00:00-03:00",
+      "em": "2026-12-09T18:53:00-03:00",
       "pais": "BR",
-      "titulo": "Relator do Orçamento vê dificuldade para aprovar o corte de 30% nas emendas previsto no pacote fiscal",
-      "fonte": "InfoMoney",
-      "url": "https://www.infomoney.com.br/politica/corte-de-r-17-bilhoes-em-emendas-ameaca-acordo-para-aprovar-ajuste-de-lula/",
-      "tipo": "policy"
+      "titulo": "Copom mantém a Selic em 13,75%, por unanimidade, sem indicar quando volta a cortar",
+      "fonte": "Banco Central",
+      "url": "https://www.infomoney.com.br/economia/banco-central-copom-decisao-selic-09122026/",
+      "tipo": "central_bank"
     },
     {
       "id": "n4",
-      "em": "2026-12-08T22:30:00-03:00",
-      "pais": "CN",
-      "titulo": "Inflação ao consumidor da China fica em 0,6% em 12 meses em novembro, em linha com o esperado",
-      "fonte": "People's Daily",
-      "url": "http://en.people.cn/n3/2026/1209/c90000-20527565.html",
-      "tipo": "macro"
+      "em": "2026-12-09T23:00:00-03:00",
+      "pais": "BR",
+      "titulo": "Câmara aprova o projeto do ajuste fiscal por 361 votos a 122; texto segue para o Senado",
+      "fonte": "JOTA",
+      "url": "https://jota.info/tributos/camara-conclui-votacao-do-pl-do-ajuste-fiscal-que-segue-ao-senado",
+      "tipo": "policy"
     },
     {
       "id": "n5",
-      "em": "2026-12-09T06:30:00-03:00",
+      "em": "2026-12-10T06:30:00-03:00",
       "pais": "MUNDO",
-      "titulo": "Futuros de Nova York recuam antes da decisão de juros nos EUA; Nasdaq futuro cai 0,9%",
+      "titulo": "Futuros de Nova York caem após o sinal de mais juros nos EUA; Nasdaq futuro recua 1,2%",
       "fonte": "Yahoo Finance",
       "url": "https://finance.yahoo.com/quote/NQ=F/",
       "tipo": "macro"
@@ -73,33 +101,34 @@
   "agenda": [
     {
       "id": "a1",
-      "em": "2026-12-09T14:30:00-03:00",
+      "em": "2026-12-10T09:00:00-03:00",
       "pais": "BR",
       "tipo": "dados-br",
-      "titulo": "Fluxo cambial semanal",
-      "descricao": "Mostra quanto dólar entrou e saiu do país na semana. Em dezembro costuma haver saída, com remessas de empresas ao exterior.",
-      "fonte": "Banco Central"
+      "titulo": "Serviços de outubro",
+      "descricao": "Volume do setor de serviços no mês. O mercado espera estabilidade (0,0%). Costuma ter pouco efeito no dólar.",
+      "fonte": "IBGE",
+      "resultado": {
+        "frase": "Serviços recuaram 0,3% em outubro, abaixo do esperado (0,0%); queda de 1,3% ante outubro do ano passado.",
+        "em": "2026-12-10T09:00:00-03:00",
+        "fonte": "IBGE"
+      }
     },
     {
       "id": "a2",
-      "em": "2026-12-09T16:00:00-03:00",
+      "em": "2026-12-10T10:30:00-03:00",
       "pais": "US",
-      "tipo": "fed",
-      "titulo": "Decisão de juros nos EUA (Fed)",
-      "descricao": "O mercado espera alta de 0,25 ponto, para a faixa de 4,00% a 4,25%. Às 16h30 fala o presidente do Fed. Juros mais altos lá fora tendem a fortalecer o dólar.",
-      "fonte": "Federal Reserve"
+      "tipo": "dados-us",
+      "titulo": "Inflação nos EUA (CPI de novembro)",
+      "descricao": "O mercado espera 3,7% em 12 meses. Inflação acima do esperado reforça a chance de mais juros nos EUA e tende a fortalecer o dólar.",
+      "fonte": "BLS",
+      "resultado": {
+        "frase": "Inflação de 3,7% em 12 meses, em linha com o esperado; no mês, -0,1%. Núcleo: 2,9% em 12 meses.",
+        "em": "2026-12-10T10:30:00-03:00",
+        "fonte": "BLS, via InfoMoney"
+      }
     },
     {
       "id": "a3",
-      "em": "2026-12-09T18:30:00-03:00",
-      "pais": "BR",
-      "tipo": "copom",
-      "titulo": "Decisão de juros no Brasil (Copom)",
-      "descricao": "O mercado espera Selic mantida em 13,75%. A decisão sai com o mercado fechado e pode mexer na abertura de amanhã.",
-      "fonte": "Banco Central"
-    },
-    {
-      "id": "a4",
       "em": "2026-12-11T09:00:00-03:00",
       "pais": "BR",
       "tipo": "dados-br",
@@ -109,32 +138,32 @@
     }
   ],
   "leitura": {
-    "texto": "Ontem o dólar chegou a subir 1,9% com a reação negativa ao pacote fiscal e fechou em alta de 0,57%, depois de devolver boa parte do movimento à tarde. Hoje o dia é de espera. Às 16h sai a decisão de juros nos EUA, com o mercado esperando alta de 0,25 ponto, e às 16h30 fala o presidente do Fed. Às 18h30, com o mercado já fechado, o Copom decide a Selic, com expectativa de manutenção em 13,75%. Em Brasília, o pacote fiscal segue em negociação, com resistência ao corte de emendas.",
+    "texto": "Ontem o dólar caiu 0,66%, com o alívio trazido pelo acordo em torno do pacote fiscal. À tarde, o banco central americano subiu os juros em 0,25 ponto e indicou novas altas em 2027, o que reduziu a queda por alguns minutos. À noite, o Copom manteve a Selic em 13,75%, sem sinal de corte, e a Câmara aprovou o projeto do ajuste fiscal, que segue para o Senado. Hoje o ponto principal é a inflação dos EUA, às 10h30, com expectativa de 3,7% em 12 meses. O Senado também vota a PEC do pacote fiscal.",
     "audioUrl": null
   },
   "fechamento": {
-    "data": "2026-12-08",
+    "data": "2026-12-09",
     "itens": [
       {
         "id": "usd",
         "nome": "Dólar à vista",
         "pais": "USBR",
-        "detalhe": "Fechamento · 08/12",
-        "valor": 5.724,
+        "detalhe": "Fechamento · 09/12",
+        "valor": 5.686,
         "casas": 3,
         "prefixo": "R$ ",
-        "variacaoPct": 0.57,
-        "minima": 5.702,
+        "variacaoPct": -0.66,
+        "minima": 5.673,
         "fonte": "InfoMoney",
-        "maxima": 5.798,
-        "fonteUrl": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-08122026/"
+        "maxima": 5.717,
+        "fonteUrl": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-09122026/"
       },
       {
         "id": "ptax",
         "nome": "PTAX dólar",
         "pais": "BR",
-        "detalhe": "Venda · 08/12",
-        "valor": 5.7726,
+        "detalhe": "Venda · 09/12",
+        "valor": 5.6853,
         "casas": 4,
         "prefixo": "R$ ",
         "variacaoPct": null,
@@ -144,8 +173,8 @@
         "id": "ptaxeur",
         "nome": "PTAX euro",
         "pais": "EU",
-        "detalhe": "Venda · 08/12",
-        "valor": 6.2783,
+        "detalhe": "Venda · 09/12",
+        "valor": 6.1867,
         "casas": 4,
         "prefixo": "R$ ",
         "variacaoPct": null,
@@ -155,23 +184,23 @@
         "id": "fut",
         "nome": "Dólar futuro jan",
         "pais": "BR",
-        "detalhe": "08/12, às 17h03",
-        "valor": 5.7515,
+        "detalhe": "Fechamento · 09/12",
+        "valor": 5.7,
         "casas": 3,
         "prefixo": "R$ ",
-        "variacaoPct": 0.67,
+        "variacaoPct": -0.62,
         "fonte": "InfoMoney"
       },
       {
         "id": "ibov",
         "nome": "Ibovespa",
         "pais": "BR",
-        "detalhe": "08/12",
-        "valor": 167726,
+        "detalhe": "09/12",
+        "valor": 168112,
         "casas": 0,
         "prefixo": "",
-        "variacaoPct": -0.68,
-        "fonte": "SpaceMoney"
+        "variacaoPct": 0.23,
+        "fonte": "InfoMoney"
       }
     ]
   },
@@ -186,10 +215,10 @@
         "nome": "EWZ",
         "pais": "BR",
         "detalhe": "pré-mercado",
-        "valor": 30.73,
+        "valor": 31.03,
         "casas": 2,
         "prefixo": "US$ ",
-        "variacaoPct": 0.16
+        "variacaoPct": -0.48
       },
       {
         "id": "eem",
@@ -197,10 +226,10 @@
         "nome": "EEM",
         "pais": "MUNDO",
         "detalhe": "pré-mercado",
-        "valor": 57.99,
+        "valor": 58.44,
         "casas": 2,
         "prefixo": "US$ ",
-        "variacaoPct": -0.74
+        "variacaoPct": -0.95
       },
       {
         "id": "dxy",
@@ -208,9 +237,9 @@
         "nome": "DXY",
         "pais": "US",
         "detalhe": "Às 6h20",
-        "valor": 104.77,
+        "valor": 104.82,
         "casas": 2,
-        "variacaoPct": 0.02
+        "variacaoPct": 0.16
       },
       {
         "id": "ust10",
@@ -218,7 +247,7 @@
         "nome": "Treasury 10 anos",
         "pais": "US",
         "detalhe": "Fechamento de ontem",
-        "valor": 5.0,
+        "valor": 4.94,
         "casas": 2,
         "sufixo": "%",
         "variacaoPct": null
@@ -229,8 +258,8 @@
         "nome": "Nasdaq futuro",
         "pais": "US",
         "detalhe": "Às 6h20",
-        "valor": 26464.75,
-        "variacaoPct": -0.93,
+        "valor": 26548.25,
+        "variacaoPct": -1.25,
         "casas": 0
       }
     ]
@@ -238,14 +267,14 @@
   "fontes": [
     {
       "nome": "InfoMoney",
-      "sobre": "Fechamento do dólar em 08/12",
+      "sobre": "Fechamento do dólar em 09/12",
       "hora": "fechamento",
-      "url": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-08122026/"
+      "url": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-09122026/"
     },
     {
       "nome": "Banco Central",
       "sobre": "PTAX e consulta de leilões (nenhum hoje)",
-      "hora": "6h28",
+      "hora": "6h27",
       "url": "https://www.bcb.gov.br/estabilidadefinanceira/historicocotacoes"
     },
     {
@@ -256,5 +285,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-09T08:46:03-03:00"
+  "atualizadoEm": "2026-12-10T12:03:24-03:00"
 }

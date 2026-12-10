@@ -1,0 +1,38 @@
+name: diag-asc
+on:
+  push:
+    branches: ['claude/project-thread-8qbur3']
+    paths: ['.github/workflows/diag-asc.yml']
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Conferir a chave da App Store Connect (sem mostrar segredos)
+        env:
+          P8: ${{ secrets.ASC_KEY_P8 }}
+          KID: ${{ secrets.ASC_KEY_ID }}
+          ISS: ${{ secrets.ASC_ISSUER_ID }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          pip install -q pyjwt cryptography requests
+          python3 - <<'PY'
+          import os, re, time, jwt, requests
+          p8=os.environ['P8']; kid=os.environ['KID']; iss=os.environ['ISS']; team=os.environ['TEAM']
+          print('p8 chars', len(p8), 'linhas', p8.count('\n')+1)
+          print('comeca BEGIN PRIVATE KEY:', p8.strip().startswith('-----BEGIN PRIVATE KEY-----'), 'termina END:', p8.strip().endswith('-----END PRIVATE KEY-----'))
+          print('tem \\n literal:', '\\n' in p8, 'tem CR:', '\r' in p8, 'espacos nas pontas:', p8!=p8.strip())
+          print('key id len', len(kid), 'formato ok', bool(re.fullmatch(r'[A-Z0-9]{10}', kid)), 'igual HQVL7RQ826:', kid=='HQVL7RQ826', 'espacos', kid!=kid.strip())
+          print('issuer len', len(iss), 'uuid', bool(re.fullmatch(r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}', iss.strip())), 'espacos', iss!=iss.strip())
+          print('team len', len(team), 'igual 72D4FR469N:', team.strip()=='72D4FR469N')
+          k=p8.replace('\\n','\n').strip()
+          try:
+            tok=jwt.encode({'iss':iss.strip(),'iat':int(time.time()),'exp':int(time.time())+600,'aud':'appstoreconnect-v1'},k,algorithm='ES256',headers={'kid':kid.strip(),'typ':'JWT'})
+            for u in ['https://api.appstoreconnect.apple.com/v1/apps?limit=5','https://api.appstoreconnect.apple.com/v1/bundleIds?limit=20','https://api.appstoreconnect.apple.com/v1/certificates?limit=20','https://api.appstoreconnect.apple.com/v1/profiles?limit=20']:
+              r=requests.get(u,headers={'Authorization':'Bearer '+tok},timeout=30)
+              print(u.split('/v1/')[1], r.status_code)
+              if r.ok:
+                for d in r.json().get('data',[]):
+                  a=d.get('attributes',{}); print('   ', d['type'], a.get('identifier') or a.get('bundleId') or a.get('name'), a.get('certificateType') or a.get('profileType') or a.get('platform') or '')
+              else: print('   ', r.text[:300])
+          except Exception as e: print('erro ao montar token:', type(e).__name__, e)
+          PY

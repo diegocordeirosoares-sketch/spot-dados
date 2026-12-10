@@ -63,6 +63,9 @@
   function desenhar(info) {
     return Promise.all([carregarFontes(), imagem(info.foto && info.foto.url), imagem('imagens/diego.jpg')]).then(function (r) {
       var foto = r[1], eu = r[2];
+      // 10/12 (Diego): texto curto do Diego (só parágrafos) sai em letra grande, não perdido embaixo da foto
+      var bl = info.blocos || [], grande = info.tipo === 'texto' && bl.length > 0 && bl.length <= 3 && bl.every(function (b) { return b.t === 'p' || b.t === 'frase'; }) &&
+        bl.reduce(function (n, b) { return n + String(b.x || '').length + String(b.k || '').length; }, 0) <= 360;
       // 1ª passada mede a altura; 2ª desenha
       function pintar(ctx, so, desloca) {
         desloca = desloca || 0;
@@ -84,15 +87,15 @@
         T('600 24px ' + F.mono, COR.rot); if (!so) espacado(ctx, info.rotulo || '', IX, y, 1.5);
         y += 18;
         T('300 ' + (info.tipo === 'dado' ? 58 : 62) + 'px ' + F.serif, COR.texto);
-        quebrar(ctx, info.manchete, IW).forEach(function (l) { y += 74; if (!so) ctx.fillText(l, IX, y); });
+        quebrar(ctx, grande ? String(info.manchete || '').replace(/\s+[-–]\s+\d{1,2}\/\d{1,2}$/, '') : info.manchete, IW).forEach(function (l) { y += 74; if (!so) ctx.fillText(l, IX, y); });
         var fio = function () { if (!so) { ctx.fillStyle = COR.fio; ctx.fillRect(IX, y, IW, 2); } };
         if (info.tipo === 'dado') {
           y += 44; fio(); y += 56;
           T('600 24px ' + F.mono, COR.rot); if (!so) espacado(ctx, 'ATUAL', IX, y, 1.5);
           T('300 150px ' + F.serif, COR[info.cor] || COR.eq); var ya = y + 150; if (!so) ctx.fillText(info.atual, IX - 4, ya);
           // etiqueta contornada na mesma cor
-          T('600 24px ' + F.mono, COR[info.cor] || COR.eq); var sw = ctx.measureText(info.selo).width + info.selo.length * 1.2 + 36;
-          if (!so) { ctx.strokeStyle = COR[info.cor] || COR.eq; ctx.lineWidth = 2.5; redondo(ctx, IX + IW - sw, ya - 78, sw, 48, 24); ctx.stroke(); espacado(ctx, info.selo, IX + IW - 18, ya - 45, 1.2, 'right'); }
+          T('600 24px ' + F.mono, COR[info.cor] || COR.eq); var sw = ctx.measureText(normal(info.selo)).width + 38;
+          if (!so && info.selo) { ctx.strokeStyle = COR[info.cor] || COR.eq; ctx.lineWidth = 2.5; redondo(ctx, IX + IW - sw, ya - 78, sw, 48, 24); ctx.stroke(); espacado(ctx, info.selo, IX + IW - 18, ya - 45, 1.2, 'right'); }
           y = ya + 44; fio(); y += 46;
           T('600 24px ' + F.mono, COR.rot); if (!so) { espacado(ctx, 'PROJEÇÃO', IX, y, 1.5); if (info.anterior) espacado(ctx, 'ANTERIOR', IX + IW / 2 + 40, y, 1.5); }
           T('600 44px ' + F.mono, COR.texto); if (!so) { ctx.fillText(info.projecao, IX, y + 58); if (info.anterior) ctx.fillText(info.anterior, IX + IW / 2 + 40, y + 58); }
@@ -116,6 +119,16 @@
                 if (!so) ctx.fillText(vl, xr, y);
                 ctx.textAlign = 'left'; y += 30; fio();
               });
+            } else if (b.t === 'destaque') {
+              // 09/12 (Diego): resultado com o número decisivo grande, apoio em azul, o resto e a fonte (igual ao cartão do app)
+              y += 30; fio(); y += 66;
+              if (b.rot) { T('400 30px ' + F.sans, COR.rot); if (!so) ctx.fillText(b.rot, IX, y); }
+              var tn = 118; T('300 ' + tn + 'px ' + F.serif, COR.texto); while (ctx.measureText(b.num).width > IW && tn > 70) { tn -= 4; T('300 ' + tn + 'px ' + F.serif, COR.texto); }
+              y += tn + 6; if (!so) ctx.fillText(b.num, IX - 4, y);
+              if (b.apoio) { y += 70; T('600 36px ' + F.sans, '#8FB0FF'); if (!so) ctx.fillText(b.apoio, IX, y); }
+              if (b.resto) { y += 14; T('400 31px ' + F.sans, COR.suave); quebrar(ctx, b.resto, IW).forEach(function (l) { y += 46; if (!so) ctx.fillText(l, IX, y); }); }
+              if (b.fonte) { y += 52; T('400 26px ' + F.sans, COR.cinza); if (!so) ctx.fillText('Fonte: ' + b.fonte, IX, y); }
+              y += 6;
             } else if (b.t === 'titulo') {
               y += 76; T('600 24px ' + F.mono, COR.azul); if (!so) espacado(ctx, b.x.toUpperCase(), IX, y, 1.5); y += 4;
             } else if (b.t === 'lista') {
@@ -134,6 +147,18 @@
               quebrar(ctx, b.x, IW - 40).forEach(function (l, k) { y += k ? 54 : 30; if (!so) ctx.fillText(l, IX + 34, y); });
               if (!so) { ctx.fillStyle = COR.azul; ctx.fillRect(IX, yf - 6, 5, y - yf + 22); }
               y += 10;
+            } else if (grande && b.partes && b.partes.length) {
+              // texto curto: parágrafo grande em serifa, negrito onde o Diego marcou, seta na cor da alta/queda
+              y += 40; var pal = [];
+              b.partes.forEach(function (pt) { String(pt.t).replace(/([▲▼])(?=\S)/g, '$1 ').split(/\s+/).filter(Boolean).forEach(function (w) { pal.push({ w: w, b: pt.b }); }); });
+              var fG = function (bb) { return (bb ? '600 ' : '300 ') + '50px ' + F.serif; }, LG = 68, lw = 0, lin = [[]];
+              pal.forEach(function (p) {
+                ctx.font = fG(p.b); var ww = ctx.measureText(p.w + ' ').width, cola = /^[:,.;!?]/.test(p.w) && lin[lin.length - 1].length;
+                if (cola) lw -= ctx.measureText(' ').width; else if (lw + ww > IW && lin[lin.length - 1].length) { lin.push([]); lw = 0; }
+                lin[lin.length - 1].push({ w: p.w, b: p.b, x: lw }); lw += ww;
+              });
+              lin.forEach(function (l, i) { y += i ? LG : 46; l.forEach(function (p) { ctx.font = fG(p.b); ctx.fillStyle = /^▲/.test(p.w) ? COR.up : /^▼/.test(p.w) ? COR.dn : COR.texto; if (!so) ctx.fillText(p.w, IX + p.x, y); }); });
+              y += 8;
             } else {
               y += b.k ? 64 : 40;
               if (b.k) { T('600 24px ' + F.mono, COR.rot); if (!so) espacado(ctx, b.k.toUpperCase(), IX, y, 1.5); y += 12; }
@@ -405,7 +430,7 @@
     });
   }
   function grafico(info) {
-    var M = 'Manrope, system-ui, sans-serif', H = 1350, sem = info.periodo === 'semana';
+    var M = 'Manrope, system-ui, sans-serif', H = 1350, sem = info.periodo === 'semana' || info.periodo === 'mes'; // Mês segue o desenho escuro da Semana
     var C = sem ? { fundo: '#121416', tx: '#F2F3F5', suave: '#C9CCD0', cinza: '#8E9297', fio: '#3A3F45', linha: '#6FA3E8', area: '111,163,232', up: '#FF7A7A', dn: '#5EE0A0', ponto: '#121416' }
       : { fundo: '#FFFFFF', tx: '#141414', suave: '#3A3833', cinza: '#77736B', fio: '#E4E1DA', linha: '#2F6FBF', area: '47,111,191', up: '#D9363E', dn: '#1E9E55', ponto: '#FFFFFF' };
     var fontes = document.fonts && document.fonts.load ? Promise.all(['400 30px ' + M, '500 44px ' + M, '600 30px ' + M, '700 64px ' + M].map(function (f) { return document.fonts.load(f).catch(function () {}); })) : Promise.resolve();
@@ -428,7 +453,10 @@
       if (info.pctTxt) { var vx = X0 + ctx.measureText(vt).width + 26; ctx.fillStyle = info.sentido === 'up' ? C.up : info.sentido === 'dn' ? C.dn : C.cinza; ctx.font = '600 34px ' + M; ctx.fillText((info.sentido === 'up' ? '▲ ' : info.sentido === 'dn' ? '▼ ' : '') + info.pctTxt + (info.sobre ? ' ' + info.sobre : ''), vx, y); }
       // gráfico
       var GX = X0, GW = IW, GY = y + 46, GB = H - (info.lei ? 300 : 230), pts = info.pontos || [];
-      var topoLinha = GY + (sem ? 112 : (info.midias && info.midias.length ? 130 : 40)), baseLinha = GB - 70;
+      // 09/12 (Diego): a capa do áudio cobria o "máx"; a linha começa abaixo da capa, então rótulo e capa nunca se cruzam
+      // Semana com áudio: capas menores numa faixa logo abaixo dos dias, e a linha começa abaixo delas
+      var temMd = info.midias && info.midias.length, mdY = sem ? GY + 102 : GY + 4, mdW = sem ? 62 : 84, mdH = sem ? 82 : 112;
+      var topoLinha = sem ? (temMd ? mdY + mdH + 50 : GY + 150) : (temMd ? 172 + GY : GY + 40), baseLinha = GB - (sem ? 48 : 70);
       if (pts.length > 1) {
         var vs = pts.map(function (q) { return q.v; }); (info.avisos || []).forEach(function (a) { vs.push(a); });
         var lo = Math.min.apply(null, vs), hi = Math.max.apply(null, vs), rg = Math.max(hi - lo, 0.01); lo -= rg * .06; hi += rg * .06;
@@ -437,10 +465,12 @@
         // Semana: colunas com o dia, o fechamento e a variação (como na tela)
         (info.seps || []).forEach(function (sp2, k) {
           var sx = Xf(sp2.f), cw = GW / info.seps.length;
-          if (k) { ctx.save(); ctx.strokeStyle = C.fio; ctx.lineWidth = 2; ctx.setLineDash([7, 9]); ctx.beginPath(); ctx.moveTo(sx, GY); ctx.lineTo(sx, GB - 30); ctx.stroke(); ctx.restore(); }
-          var lx = sx + (k ? 14 : 0); ctx.fillStyle = C.cinza; ctx.font = '500 25px ' + M; ctx.fillText(sp2.rot, lx, GY + 26);
+          if (k) { ctx.save(); ctx.strokeStyle = C.fio; ctx.lineWidth = 2; ctx.setLineDash([7, 9]); ctx.beginPath(); ctx.moveTo(sx, sp2.direita ? GY + 108 : GY); ctx.lineTo(sx, GB - 30); ctx.stroke(); ctx.restore(); }
+          var lx = sx + (k ? 14 : 0), dir = !!sp2.direita; if (dir) { lx = GX + GW; ctx.textAlign = 'right'; }
+          ctx.fillStyle = C.cinza; ctx.font = '500 25px ' + M; ctx.fillText(sp2.rot, lx, GY + 26);
           if (sp2.valor) { ctx.fillStyle = C.tx; ctx.font = '600 30px ' + M; ctx.fillText(sp2.valor, lx, GY + 66); var w1 = ctx.measureText(sp2.valor).width;
-            if (sp2.pct) { ctx.fillStyle = sp2.s === 'up' ? C.up : sp2.s === 'dn' ? C.dn : C.cinza; ctx.font = '600 22px ' + M; var pt2 = (sp2.s === 'up' ? '▲' : sp2.s === 'dn' ? '▼' : '') + sp2.pct; if (w1 + 10 + ctx.measureText(pt2).width < cw - 20) ctx.fillText(pt2, lx + w1 + 8, GY + 66); else ctx.fillText(pt2, lx, GY + 94); } }
+            if (sp2.pct) { ctx.fillStyle = sp2.s === 'up' ? C.up : sp2.s === 'dn' ? C.dn : C.cinza; ctx.font = '600 22px ' + M; var pt2 = (sp2.s === 'up' ? '▲' : sp2.s === 'dn' ? '▼' : '') + sp2.pct; if (!dir && w1 + 10 + ctx.measureText(pt2).width < cw - 20) ctx.fillText(pt2, lx + w1 + 8, GY + 66); else ctx.fillText(pt2, lx, GY + 94); } }
+          ctx.textAlign = 'left';
         });
         (info.eixo || []).forEach(function (ex) { ctx.fillStyle = C.cinza; ctx.font = '500 24px ' + M; ctx.textAlign = 'center'; ctx.fillText(ex.rot, Xf(ex.f), GB - 4); ctx.textAlign = 'left'; });
         // linha do aviso
@@ -459,14 +489,14 @@
         var u = pts[pts.length - 1]; ctx.fillStyle = C.linha; ctx.beginPath(); ctx.arc(Xf(u.f), Yv(u.v), 10, 0, Math.PI * 2); ctx.fill();
         // Dia: o áudio pendurado na hora em que foi gravado (gera curiosidade)
         (info.midias || []).forEach(function (md) {
-          var px = Math.max(GX + 50, Math.min(GX + GW - 50, Xf(md.f))), py = Yv(md.v), tw2 = 84, th = 112, tx = px - tw2 / 2, ty = GY + 4;
-          ctx.save(); ctx.strokeStyle = '#141414'; ctx.globalAlpha = .55; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(Xf(md.f), ty + th); ctx.lineTo(Xf(md.f), py); ctx.stroke(); ctx.restore();
+          var tw2 = mdW, th = mdH, px = Math.max(GX + tw2 / 2 + 4, Math.min(GX + GW - tw2 / 2 - 4, Xf(md.f))), py = Yv(md.v), tx = px - tw2 / 2, ty = mdY, kk = tw2 / 84;
+          ctx.save(); ctx.strokeStyle = sem ? '#C9CCD0' : '#141414'; ctx.globalAlpha = .55; ctx.lineWidth = 2; if (sem) ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.moveTo(Xf(md.f), ty + th); ctx.lineTo(Xf(md.f), py); ctx.stroke(); ctx.restore();
           ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 6; ctx.fillStyle = '#1c2024'; redondo(ctx, tx, ty, tw2, th, 14); ctx.fill(); ctx.restore();
           ctx.save(); redondo(ctx, tx, ty, tw2, th, 14); ctx.clip(); if (mic) { var e3 = Math.max(tw2 / mic.naturalWidth, th / mic.naturalHeight); ctx.drawImage(mic, tx + tw2 / 2 - mic.naturalWidth * e3 / 2, ty + th / 2 - mic.naturalHeight * e3 / 2, mic.naturalWidth * e3, mic.naturalHeight * e3); }
-          ctx.fillStyle = '#4F86C6'; ctx.fillRect(tx, ty, tw2, 28); ctx.restore();
-          ctx.fillStyle = '#fff'; ctx.font = '700 17px ' + M; ctx.textAlign = 'center'; ctx.fillText('Áudio', px, ty + 20); ctx.textAlign = 'left';
-          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(px - 12, ty + 52); ctx.lineTo(px + 18, ty + 70); ctx.lineTo(px - 12, ty + 88); ctx.closePath(); ctx.fill();
-          ctx.strokeStyle = '#141414'; ctx.lineWidth = 2.5; redondo(ctx, tx, ty, tw2, th, 14); ctx.stroke();
+          ctx.fillStyle = '#4F86C6'; ctx.fillRect(tx, ty, tw2, 28 * kk); ctx.restore();
+          ctx.fillStyle = '#fff'; ctx.font = '700 ' + Math.round(17 * kk) + 'px ' + M; ctx.textAlign = 'center'; ctx.fillText('Áudio', px, ty + 20 * kk); ctx.textAlign = 'left';
+          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(px - 12 * kk, ty + 52 * kk); ctx.lineTo(px + 18 * kk, ty + 70 * kk); ctx.lineTo(px - 12 * kk, ty + 88 * kk); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = sem ? '#3A3F45' : '#141414'; ctx.lineWidth = 2.5; redondo(ctx, tx, ty, tw2, th, 14); ctx.stroke();
         });
       }
       if (info.lei) { ctx.fillStyle = C.fio; ctx.fillRect(X0, GB + 34, IW, 2); ctx.fillStyle = C.cinza; ctx.font = '500 29px ' + M; quebrar(ctx, info.lei, IW).slice(0, 2).forEach(function (l, k) { ctx.fillText(l, X0, GB + 84 + k * 38); }); }

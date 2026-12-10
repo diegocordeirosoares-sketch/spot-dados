@@ -26,7 +26,7 @@
       var ant = viva.variacaoPct != null ? viva.valor / (1 + viva.variacaoPct / 100) : null;
       d.cotacao = Object.assign({}, d.cotacao, {
         valor: viva.valor, casas: 4, variacaoPct: viva.variacaoPct, fechamentoAnterior: ant,
-        minima: viva.minima, maxima: viva.maxima, observadoEm: viva.observadoEm, fonte: viva.fonte, fonteUrl: null
+        minima: viva.minima, maxima: viva.maxima, observadoEm: viva.observadoEm, fonte: viva.fonte, fonteUrl: null, atrasoMin: viva.atrasoMin || null
       });
       d._viva = true;
       d._edicaoAntiga = !mesmaData;
@@ -38,6 +38,12 @@
           if (!tem.some(function (x) { return Math.abs(x - t) < 120000; })) { d.serie.push({ id: 'v' + p.em, em: p.em, valor: p.valor, casas: 4, fonte: p.fonte || viva.fonte, url: null, evento: null }); tem.push(t); }
         });
         d.serie.sort(function (a, b) { return new Date(a.em) - new Date(b.em); });
+        // 09/12 (Diego): o ponto de agora do gráfico é a taxa mais recente (o servidor grava de 5 em 5 min; a ao vivo pode ser mais nova)
+        var tv = new Date(viva.observadoEm).getTime(), ul = d.serie[d.serie.length - 1];
+        if (ul && tv >= new Date(ul.em).getTime() - 120000) {
+          if (Math.abs(new Date(ul.em).getTime() - tv) < 120000) { ul.valor = viva.valor; ul.em = viva.observadoEm; }
+          else d.serie.push({ id: 'v' + viva.observadoEm, em: viva.observadoEm, valor: viva.valor, casas: 4, fonte: viva.fonte, url: null, evento: null });
+        }
       }
       if (!mesmaData) {
         // A edição é de outro dia: o gráfico mostra só as cotações ao vivo registradas hoje.

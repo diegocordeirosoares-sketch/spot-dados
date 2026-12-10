@@ -19,6 +19,8 @@ const conta = (cond, nome, extra) => { if (cond) { ok++; } else { falhas++; cons
     localStorage.setItem('spot-inicio-visto', '1'); localStorage.setItem('spot-apelido-perguntou', '1'); localStorage.setItem('spot-perfil-perguntou', '1'); localStorage.setItem('spot-instalar-fechado', '9999999999999');
     localStorage.setItem('spot-usou', '{"tour":1}'); localStorage.setItem('spot-perfil', JSON.stringify({ lado: 'paga', objetivo: 'paga', valor: 50000 }));
     localStorage.setItem('spot-alertas', JSON.stringify([{ valor: 6.90, dir: 'acima', criadoEm: Date.now() }]));
+    // recado de dado forte (ex.: Copom 1 h antes) depende do relógio real e cobre a tela: calado no teste
+    var hj = new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10); localStorage.setItem('spot-recados', JSON.stringify({ dia: hj, calar: true, ja: {}, n: 0, ult: 0 }));
   });
   await p.goto(BASE); await p.waitForTimeout(3500);
 
@@ -37,15 +39,26 @@ const conta = (cond, nome, extra) => { if (cond) { ok++; } else { falhas++; cons
   const fecharFolhaFora = async () => { await p.mouse.click(195, 30); };
 
   // 1) as abas da doca (08/12: Agora e Mesa; Alertas é botão) e as telas que abrem pelo $pot (Vem aí, Consulta)
-  const nAbas = await p.$$eval('.doca .tabbar [role=tab]', l => l.length);
+  // 10/12 (Diego): doca só Agora e Mesa; Vem aí aparece na doca só quando se chega nele deslizando; Alertas fica na linha da Faixa
+  const nAbas = await p.$$eval('.doca .tabbar [role=tab]', l => l.filter(e => e.offsetParent).length);
   conta(nAbas === 2, 'doca com 2 abas', nAbas);
   for (let i = 0; i < nAbas; i++) {
-    await p.click('.doca .tabbar [role=tab] >> nth=' + i); await p.waitForTimeout(600);
+    await p.click('.doca .tabbar [role=tab]:visible >> nth=' + i); await p.waitForTimeout(600);
     const vis = await p.evaluate(() => [...document.querySelectorAll('.pane')].filter(x => !x.hidden).map(x => x.id));
     conta(vis.length === 1, 'aba ' + i + ' mostra um painel', vis.join(','));
   }
-  conta(!(await p.$('#t-mexeu')) && !(await p.$('#t-vem')) && !(await p.$('#t-consulta')), 'Mexeu, Vem aí e Consulta fora da doca');
-  await clica('#t-alertas', 'Alertas na doca'); conta(await folhaAberta(), 'Alertas abre a folha'); await fecharFolhaFora(); await limpo('alertas da doca');
+  conta(!(await p.$('#t-mexeu')) && !(await p.isVisible('#t-vem')) && !(await p.$('#t-consulta')) && !(await p.isVisible('#t-alertas')), 'Mexeu, Vem aí, Consulta e Alertas fora da doca');
+  await p.click('#t-agora'); await p.waitForTimeout(500);
+  await clica('.fita-faixa .graf-alerta', 'Alertas na Faixa do dia'); conta(await folhaAberta(), 'Alertas abre a folha'); await fecharFolhaFora(); await limpo('alertas da faixa');
+  // deslizar: Agora -> Mesa -> Vem aí (aparece na doca) -> Mesa -> Agora; em cima do gráfico não troca
+  const desliza = async (dx, y) => { await p.evaluate(([dx, y]) => { if (y < 0) { for (let yy = 120; yy < 720; yy += 20) { const e = document.elementFromPoint(195, yy); if (e && e.closest('#rolagem') && !e.closest('.fig, .fita-graf, .mesa-cards, .mesa-chips, button, a')) { y = yy; break; } } } const el = document.elementFromPoint(195, y) || document.querySelector('#rolagem'); const T = (x) => new Touch({ identifier: 1, target: el, clientX: x, clientY: y }); el.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [T(250)], changedTouches: [T(250)] })); el.dispatchEvent(new TouchEvent('touchend', { bubbles: true, touches: [], changedTouches: [T(250 + dx)] })); }, [dx, y]); await p.waitForTimeout(500); return p.evaluate(() => [...document.querySelectorAll('.pane')].filter(x => !x.hidden).map(x => x.id).join(',')); };
+  const yGraf = await p.evaluate(() => { const r = document.querySelector('#fig').getBoundingClientRect(); return Math.round(r.top + r.height / 2); });
+  conta(await desliza(-200, yGraf) === 'p-agora', 'deslizar no gráfico não troca de tela');
+  conta(await desliza(-200, -1) === 'p-mesa', 'deslizar leva à Mesa');
+  conta(await desliza(-200, -1) === 'p-vem', 'deslizar leva ao Vem aí');
+  conta(await p.isVisible('#t-vem'), 'Vem aí aceso na doca');
+  conta(await desliza(200, -1) === 'p-mesa' && !(await p.isVisible('#t-vem')), 'voltar deslizando à Mesa e Vem aí sai da doca');
+  conta(await desliza(200, -1) === 'p-agora', 'voltar deslizando à Agora');
   await p.click('#t-agora'); await p.waitForTimeout(500);
   // Dia/Semana/Mês/Ano
   for (const m of ['semana', 'mes', 'ano', 'dia']) { const e = await p.$('[data-fita="' + m + '"]'); if (e) { await e.click(); await p.waitForTimeout(400); } }
@@ -83,7 +96,7 @@ const conta = (cond, nome, extra) => { if (cond) { ok++; } else { falhas++; cons
   await clica('[data-quem]', 'feito por'); const bf = await p.$('#folha [data-fechar]'); if (bf) await bf.click(); else await fecharFolhaFora(); await limpo('falar com a mesa');
 
   // 3) topo: avisos (candle), compartilhar, tour
-  await clica('[data-avisos]', 'avisos'); conta(await folhaAberta(), 'avisos abre'); await fecharFolhaFora(); await limpo('avisos');
+  await clica('.fita-faixa [data-avisos]', 'avisos'); conta(await folhaAberta(), 'avisos abre'); await fecharFolhaFora(); await limpo('avisos');
   await clica('[data-tour]', 'tour'); await p.waitForTimeout(800);
   for (let k = 0; k < 20; k++) { const prox = await p.$('[data-tour-seg]'); if (!prox) break; await prox.click().catch(() => {}); await p.waitForTimeout(450); }
   const fimT = await p.$('[data-tour-sair]'); if (fimT) await fimT.click().catch(() => {});
