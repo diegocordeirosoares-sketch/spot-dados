@@ -207,8 +207,9 @@
         // 10/12 (Diego): o atraso não precisa ficar à vista o tempo todo; aparece aqui, ao abrir o +
         (EM_WEB && d._viva && c.atrasoMin ? '<p class="stats-nota">Taxa com até ' + c.atrasoMin + ' min de atraso</p>' : '') +
       '</div></div>' +
-      // 04/12 (Diego): a foto e o "Feito por" voltam para o fim da aba Agora
-      '<div class="fita-lista" id="fita-lista"></div></div>' + RODAPE;
+      // 10/12 (Diego): no app o gráfico é a estrela e sobe para o bloco azul do topo, com Dia/Semana/Mês/Ano embaixo dele;
+      // a lista e o "Feito por" ficam abaixo do bloco (renderAgora monta)
+      (EM_WEB ? segFita() + '</div>' : '<div class="fita-lista" id="fita-lista"></div></div>' + RODAPE);
   }
   // 09/12 (Diego): dizer de quando é a taxa e com quanto atraso. AwesomeAPI = até 1 min (cache do serviço gratuito);
   // servidor do $pot = ponto de 5 em 5 min; sem nenhum dos dois, é o fechamento do último pregão (e não "Atualizado").
@@ -246,15 +247,15 @@
       '<div class="agora-grid"><div class="agora-topo">' +
       (EM_WEB
         // 04/12 (pedido do Diego): a cotação vai na antena do $pot, no lugar do número grande; bandeira e "Atualizado" ao lado
-        ? '<div class="ag-hero"><div class="ag-info"><div class="par">' + parBandeiras() + '<div><b>' + esc(c.nome || 'Dólar à vista') + '</b></div></div>' +
-          (c && c.valor != null ? '<span class="sr">R$ ' + F.num(c.valor, c.casas || 3) + '</span><div class="preco ag-preco" aria-hidden="true"><span class="rs">R$</span>' + F.num(c.valor, c.casas || 3) + '</div>' : '<div class="preco indisp">Dado indisponível</div>') + varLinha + segFita() + '</div><div class="spot-slot" id="spot-slot"></div></div>'
+        ? '<div class="ag-bloco"><div class="ag-hero"><div class="ag-info"><div class="par">' + parBandeiras() + '<div><b>' + esc(c.nome || 'Dólar à vista') + '</b></div></div>' +
+          (c && c.valor != null ? '<span class="sr">R$ ' + F.num(c.valor, c.casas || 3) + '</span><div class="preco ag-preco" aria-hidden="true"><span class="rs">R$</span>' + F.num(c.valor, c.casas || 3) + '</div>' : '<div class="preco indisp">Dado indisponível</div>') + varLinha + '</div><div class="spot-slot" id="spot-slot"></div></div>' + fitaHTML(d, vMin, vMax, ab) + '</div>'
         : '<div class="par">' + parBandeiras() + '<div><b>' + esc(c.nome || 'Dólar à vista') + '</b><small>USD / BRL</small></div></div>' + preco + varLinha) +
       (EM_WEB ? contaTopo(d) + '<div class="ag-par">' + (CONVERSA ? '' : faixaConta(d) + chipAlerta()) + '</div>' : '') +
       // 06/12 (proposta): no app, o $pot conversa no lugar da linha de news
       (CONVERSA ? '<div class="conversa" id="conversa" aria-live="polite"></div>' :
       '<p class="resumo" id="news"' + (newsHTML(d) ? '' : ' hidden') + '>' + newsHTML(d) + '</p>' + (newsHTML(d) || EM_WEB ? '' : '<div style="height:16px"></div>')) +
       (EM_WEB ? '' : blocoDiego(d)) +
-      '</div><div>' + (EM_WEB ? fitaHTML(d, vMin, vMax, ab) :
+      '</div><div>' + (EM_WEB ? '<div class="fita-lista" id="fita-lista"></div>' + RODAPE :
       '<div class="card grafico"><div class="g-h"><h3>Dólar no dia' + (mesma || d._dataHoje ? '' : ' · ' + dataCurta(d.edicao.data)) + '</h3><div class="leg"><span><i></i>À vista</span><span><i class="ontem"></i>' + refDia(d).Nome + '</span></div></div>' +
       '<div class="fig" id="fig"><svg role="group" aria-label="Gráfico do dólar à vista no dia. Use as setas para ir de um ponto a outro."></svg></div>' +
       '<div class="cap" id="cap"></div>' +
@@ -757,7 +758,7 @@
     var tb = doca.querySelector('.tabbar'), an = doca.querySelector('.doca-antena'), topoDoca = Math.min(tb ? tb.getBoundingClientRect().top : innerHeight - doca.offsetHeight, an && an.getBoundingClientRect().height ? an.getBoundingClientRect().top : 1e9);
     var limite = Math.min(innerHeight - doca.offsetHeight, topoDoca) - 8;
     var sobra = limite - (fim.getBoundingClientRect().bottom + rol.scrollTop);
-    var h = Math.round(Math.max(innerHeight < 720 || document.querySelector('#p-agora .ct-topo') ? 150 : 170, Math.min(360, fig.offsetHeight + sobra)));
+    var h = Math.round(Math.max(innerHeight < 720 ? 150 : document.querySelector('#p-agora .ct-topo') ? 150 : 170, Math.min(360, fig.offsetHeight + sobra)));
     if (Math.abs(h - fig.offsetHeight) > 2) fig.style.height = h + 'px';
   }
   // 09/12 (Diego): parado no app, o alto do gráfico mostra sempre a taxa mais recente (hora, valor, % sobre ontem),

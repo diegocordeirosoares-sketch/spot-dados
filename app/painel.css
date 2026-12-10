@@ -2154,3 +2154,46 @@ body.em-web .doca .tab .doca-txt{max-width:90px;opacity:.85;margin-left:8px}
 body.em-web .doca .tab[aria-selected="true"] .doca-txt{opacity:1}
 body.em-web .doca-ind{top:4px;bottom:4px}
 body.em-web .doca-antena{top:-15px;margin-left:-8px;width:15px;height:18px}
+/* 10/12 (Diego): o gráfico é a estrela da Agora. Fica num bloco azul que começa no teto do app (atrás da marca e da data)
+   e embaixo escurece aos poucos até o preto, sem quina. Abaixo do bloco: a conta, a fala do $pot e o Feito por. */
+body.em-web{--azul-topo:#12213A}
+body.em-web:has(#p-agora:not([hidden])) .popup-header{background:var(--azul-topo)}
+body.em-web:has(#p-agora:not([hidden])) .popup-header:after{background:linear-gradient(var(--azul-topo),rgba(18,33,58,0))}
+body.em-web #p-agora.pane{padding-top:0}
+body.em-web #p-agora .ag-bloco{position:relative;z-index:0;margin:0 calc(-1 * var(--gutter));padding:0 var(--gutter) 26px;
+  background:linear-gradient(var(--azul-topo) 0,#13233D 55%,#12203A calc(100% - 58px),rgba(18,32,58,.55) calc(100% - 24px),var(--bg) 100%)}
+body.em-web #p-agora .ag-bloco .ag-hero{margin-top:0}
+body.em-web:has(#p-agora:not([hidden])) .popup-header{padding-bottom:0}
+body.em-web #p-agora .ag-bloco .ag-hero:before{opacity:.09}
+body.em-web #p-agora .ag-bloco .fita-graf{border:0;background:none}
+body.em-web #p-agora .ag-bloco .fita-faixa{border-top:0;margin-top:0}
+body.em-web #p-agora .ag-bloco .fita-faixa .stats-dobra{border-top:0}
+body.em-web #p-agora .ag-bloco .fita-semana{border-top:0}
+/* Dia/Semana/Mês/Ano de ponta a ponta embaixo do gráfico */
+body.em-web #p-agora .ag-bloco .fita-seg{display:grid;grid-template-columns:repeat(4,1fr);margin:6px 0 0;padding:3px;background:rgba(6,12,22,.45);border:1px solid rgba(255,255,255,.08);border-radius:10px}
+body.em-web #p-agora .ag-bloco .fita-seg button{padding:8px 4px;font-size:12px;border-radius:8px;color:#AEB4BC}
+body.em-web #p-agora .ag-bloco .fita-seg button[aria-pressed="true"]{color:#0B0B0C}
+/* abaixo do bloco */
+body.em-web #p-agora .ag-bloco + .ct-topo{margin-top:2px}
+/* Alertas em amarelo, como o tracejado e a etiqueta "Alerta" do gráfico */
+body.em-web .fita-faixa>.graf-alerta,body.em-web .fita-semana .graf-alerta{background:#F5C542;border-color:#F5C542;color:#17140A}
+body.em-web .graf-alerta .graf-n{background:#17140A;color:#F5C542;border-color:#F5C542}
+body.em-web:has(#p-agora:not([hidden])) #rolagem{padding-top:0}
+/* com o gráfico no bloco de cima, a fala do $pot fica mais baixa (fala longa vira duas, como no SE) e a altura vai para o gráfico */
+body.em-web #p-agora .ag-bloco ~ .conversa{height:104px;margin:8px 0 0;padding-top:10px}
+@media (max-height: 720px) {
+  body.em-web #p-agora .ag-bloco{padding-bottom:18px}
+  body.em-web #p-agora .ag-bloco .fita-seg button{padding:6px 4px}
+  body.em-web #p-agora .ag-bloco ~ .conversa{margin-top:4px}
+}
+body.em-web #p-agora .ag-bloco .fita{margin-top:-10px}
+body.em-web #p-agora .ag-bloco ~ .quem-rodape,body.em-web #p-agora .quem-rodape{margin-top:6px;padding:7px 12px}
+/* mais altura para o gráfico: fala colada na conta, Feito por mais baixo */
+body.em-web #p-agora .ag-bloco ~ .conversa{margin-top:4px;padding-top:8px}
+body.em-web #p-agora .quem-rodape{padding:5px 12px;min-height:0}
+body.em-web #p-agora .quem-rodape img{width:28px;height:28px}
+body.em-web #p-agora .quem-rodape small{font-size:11.5px;margin-top:0}
+body.em-web #p-agora .rodape{margin-top:8px}
+/* abas do período mais baixas; o fim do degradê passa por trás do título da conta */
+body.em-web #p-agora .ag-bloco .fita-seg button{padding:6px 4px}
+body.em-web #p-agora .ag-bloco + .ct-topo{position:relative;z-index:1;margin-top:-16px}
