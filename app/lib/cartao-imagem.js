@@ -63,6 +63,9 @@
   function desenhar(info) {
     return Promise.all([carregarFontes(), imagem(info.foto && info.foto.url), imagem('imagens/diego.jpg')]).then(function (r) {
       var foto = r[1], eu = r[2];
+      // 10/12 (Diego): texto curto do Diego (só parágrafos) sai em letra grande, não perdido embaixo da foto
+      var bl = info.blocos || [], grande = info.tipo === 'texto' && bl.length > 0 && bl.length <= 3 && bl.every(function (b) { return b.t === 'p' || b.t === 'frase'; }) &&
+        bl.reduce(function (n, b) { return n + String(b.x || '').length + String(b.k || '').length; }, 0) <= 360;
       // 1ª passada mede a altura; 2ª desenha
       function pintar(ctx, so, desloca) {
         desloca = desloca || 0;
@@ -84,22 +87,41 @@
         T('600 24px ' + F.mono, COR.rot); if (!so) espacado(ctx, info.rotulo || '', IX, y, 1.5);
         y += 18;
         T('300 ' + (info.tipo === 'dado' ? 58 : 62) + 'px ' + F.serif, COR.texto);
-        quebrar(ctx, info.manchete, IW).forEach(function (l) { y += 74; if (!so) ctx.fillText(l, IX, y); });
+        quebrar(ctx, grande ? String(info.manchete || '').replace(/\s+[-–]\s+\d{1,2}\/\d{1,2}$/, '') : info.manchete, IW).forEach(function (l) { y += 74; if (!so) ctx.fillText(l, IX, y); });
         var fio = function () { if (!so) { ctx.fillStyle = COR.fio; ctx.fillRect(IX, y, IW, 2); } };
         if (info.tipo === 'dado') {
           y += 44; fio(); y += 56;
           T('600 24px ' + F.mono, COR.rot); if (!so) espacado(ctx, 'ATUAL', IX, y, 1.5);
           T('300 150px ' + F.serif, COR[info.cor] || COR.eq); var ya = y + 150; if (!so) ctx.fillText(info.atual, IX - 4, ya);
           // etiqueta contornada na mesma cor
-          T('600 24px ' + F.mono, COR[info.cor] || COR.eq); var sw = ctx.measureText(info.selo).width + info.selo.length * 1.2 + 36;
-          if (!so) { ctx.strokeStyle = COR[info.cor] || COR.eq; ctx.lineWidth = 2.5; redondo(ctx, IX + IW - sw, ya - 78, sw, 48, 24); ctx.stroke(); espacado(ctx, info.selo, IX + IW - 18, ya - 45, 1.2, 'right'); }
+          T('600 24px ' + F.mono, COR[info.cor] || COR.eq); var sw = ctx.measureText(normal(info.selo)).width + 38;
+          if (!so && info.selo) { ctx.strokeStyle = COR[info.cor] || COR.eq; ctx.lineWidth = 2.5; redondo(ctx, IX + IW - sw, ya - 78, sw, 48, 24); ctx.stroke(); espacado(ctx, info.selo, IX + IW - 18, ya - 45, 1.2, 'right'); }
           y = ya + 44; fio(); y += 46;
           T('600 24px ' + F.mono, COR.rot); if (!so) { espacado(ctx, 'PROJEÇÃO', IX, y, 1.5); if (info.anterior) espacado(ctx, 'ANTERIOR', IX + IW / 2 + 40, y, 1.5); }
           T('600 44px ' + F.mono, COR.texto); if (!so) { ctx.fillText(info.projecao, IX, y + 58); if (info.anterior) ctx.fillText(info.anterior, IX + IW / 2 + 40, y + 58); }
           if (!so && info.anterior) { ctx.fillStyle = COR.fio; ctx.fillRect(IX + IW / 2, y - 28, 2, 100); }
           y += 100; fio();
           if (info.texto) { T('400 30px ' + F.sans, COR.suave); y += 22; quebrar(ctx, info.texto, IW).forEach(function (l) { y += 44; if (!so) ctx.fillText(l, IX, y); }); }
-        } else if (info.tipo === 'texto') {
+        } else if (info.tipo === 'texto' || info.tipo === 'motivo') {
+          // 10/12 (Diego: "faltou hierarquia"): por que o dólar subiu/caiu abre com a variação grande, como o ATUAL do dado
+          if (info.tipo === 'motivo') {
+            var cm = COR[info.cor] || COR.eq;
+            y += 44; fio(); y += 56;
+            T('400 28px ' + F.sans, COR.rot); if (!so) ctx.fillText(info.rotNum || 'Dólar agora', IX, y);
+            T('300 150px ' + F.serif, cm); var ym = y + 150; if (!so) ctx.fillText(info.num, IX - 4, ym);
+            if (info.selo) {
+              T('600 26px ' + F.sans, cm); var smw = ctx.measureText(info.selo).width + 44;
+              if (!so) { ctx.strokeStyle = cm; ctx.lineWidth = 2.5; redondo(ctx, IX + IW - smw, ym - 80, smw, 52, 26); ctx.stroke(); ctx.textAlign = 'right'; ctx.fillText(info.selo, IX + IW - 22, ym - 45); ctx.textAlign = 'left'; }
+            }
+            y = ym + 44; fio();
+            if (info.cotacao || info.ontem) {
+              y += 46; var x2 = info.cotacao ? IX + IW / 2 + 40 : IX;
+              T('400 26px ' + F.sans, COR.rot); if (!so) { if (info.cotacao) ctx.fillText('Cotação', IX, y); if (info.ontem) ctx.fillText('Fechamento de ontem', x2, y); }
+              T('500 44px ' + F.sans, COR.texto); if (!so) { if (info.cotacao) ctx.fillText(info.cotacao, IX, y + 58); if (info.ontem) ctx.fillText(info.ontem, x2, y + 58); }
+              if (!so && info.cotacao && info.ontem) { ctx.fillStyle = COR.fio; ctx.fillRect(IX + IW / 2, y - 28, 2, 100); }
+              y += 100; fio();
+            }
+          }
           // 07/12 (Diego): texto do Diego (fechamento, alerta, leitura) vira cartão: linhas de valores, listas e a frase
           y += 20;
           (info.blocos || []).forEach(function (b) {
@@ -144,6 +166,18 @@
               quebrar(ctx, b.x, IW - 40).forEach(function (l, k) { y += k ? 54 : 30; if (!so) ctx.fillText(l, IX + 34, y); });
               if (!so) { ctx.fillStyle = COR.azul; ctx.fillRect(IX, yf - 6, 5, y - yf + 22); }
               y += 10;
+            } else if (grande && b.partes && b.partes.length) {
+              // texto curto: parágrafo grande em serifa, negrito onde o Diego marcou, seta na cor da alta/queda
+              y += 40; var pal = [];
+              b.partes.forEach(function (pt) { String(pt.t).replace(/([▲▼])(?=\S)/g, '$1 ').split(/\s+/).filter(Boolean).forEach(function (w) { pal.push({ w: w, b: pt.b }); }); });
+              var fG = function (bb) { return (bb ? '600 ' : '300 ') + '50px ' + F.serif; }, LG = 68, lw = 0, lin = [[]];
+              pal.forEach(function (p) {
+                ctx.font = fG(p.b); var ww = ctx.measureText(p.w + ' ').width, cola = /^[:,.;!?]/.test(p.w) && lin[lin.length - 1].length;
+                if (cola) lw -= ctx.measureText(' ').width; else if (lw + ww > IW && lin[lin.length - 1].length) { lin.push([]); lw = 0; }
+                lin[lin.length - 1].push({ w: p.w, b: p.b, x: lw }); lw += ww;
+              });
+              lin.forEach(function (l, i) { y += i ? LG : 46; l.forEach(function (p) { ctx.font = fG(p.b); ctx.fillStyle = /^▲/.test(p.w) ? COR.up : /^▼/.test(p.w) ? COR.dn : COR.texto; if (!so) ctx.fillText(p.w, IX + p.x, y); }); });
+              y += 8;
             } else {
               y += b.k ? 64 : 40;
               if (b.k) { T('600 24px ' + F.mono, COR.rot); if (!so) espacado(ctx, b.k.toUpperCase(), IX, y, 1.5); y += 12; }

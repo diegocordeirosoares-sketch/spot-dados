@@ -2099,6 +2099,18 @@ body.em-web .mc-novo .mc-fonte{display:block;margin-top:8px;font-size:12px;color
 .folha-item .fi-num strong{display:block;font:500 38px/1.1 Manrope,system-ui,sans-serif;color:#17191B;letter-spacing:-.01em}
 .folha-item .fi-num em{display:block;margin-top:6px;font-style:normal;font-size:15px;font-weight:600;color:#2F6FBF}
 .folha-item .fi-num + .fi-noticia{font-size:15px;color:#3A3E44}
+/* 10/12 (Diego): por que o dólar subiu/caiu abre com a variação grande, selo na mesma cor, cotação e ontem lado a lado */
+.folha-item .fi-mot{display:block;margin:10px 0 12px}
+.folha-item .fi-mot>small{display:block;font-size:13px;color:#5B5F66}
+.folha-item .fi-mot-l{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:2px}
+.folha-item .fi-mot-l strong{font:500 44px/1.05 Manrope,system-ui,sans-serif;letter-spacing:-.02em}
+.folha-item .fi-mot-l i{font-style:normal;font-size:13px;font-weight:600;border:1.5px solid currentColor;border-radius:99px;padding:4px 11px;white-space:nowrap}
+.folha-item .fi-mot .c-up{color:#C93A3A}.folha-item .fi-mot .c-dn{color:#1F8A4C}.folha-item .fi-mot .c-eq{color:#5B5F66}
+.folha-item .fi-mot-d{display:flex;margin-top:10px;border-top:1px solid #E1E2DF;padding-top:9px}
+.folha-item .fi-mot-d>span{flex:1;display:flex;flex-direction:column;gap:2px}
+.folha-item .fi-mot-d>span+span{border-left:1px solid #E1E2DF;padding-left:14px}
+.folha-item .fi-mot-d small{font-size:12.5px;color:#5B5F66}
+.folha-item .fi-mot-d b{font:600 17px/1.2 Manrope,system-ui,sans-serif;color:#17191B}
 body.em-web .mc-novo .mc-num small,body.em-web .mc-novo .mc-num em,body.em-web .mc-novo .mc-num strong{font-family:Manrope,system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important}
 @media (max-width:380px){body.em-web .mc-novo .mc-num strong{font-size:32px}.folha-item .fi-num strong{font-size:34px}}
 .folha-item .fi-fonte{margin:4px 0 14px;font-size:13px;color:#6B7078}
@@ -2113,3 +2125,87 @@ body.em-web .atualizado,body.em-web .ag-info .atualizado{display:block;white-spa
 body.em-web .atualizado i{display:inline-block;vertical-align:middle;margin:-2px 6px 0 0}
 body.em-web .atualizado .atraso{display:inline;font-size:11.5px}
 body.em-web .stats .stats-nota{grid-column:1/-1;flex-basis:100%;margin:4px 0 0;padding:0 14px;font-size:12px;font-weight:500;color:#7E838A}
+.vid-prep{padding:14px 0 6px}
+/* 10/12 (Diego): doca só com Agora e Mesa; Vem aí aparece aceso só quando a pessoa chega nele deslizando; Alertas vai para a linha da Faixa */
+body.em-web .doca #t-alertas{display:none}
+body.em-web .doca #t-vem{display:none}
+body.em-web.na-vem .doca #t-vem{display:flex}
+body.em-web .fita-faixa>.graf-alerta{position:absolute;right:88px;top:var(--env-top,20px);transform:translateY(-50%);z-index:1}
+body.em-web .graf-alerta{position:relative}
+body.em-web .graf-alerta svg{width:14px;height:14px;stroke-width:1.9}
+body.em-web .graf-alerta .graf-n{position:absolute;top:-6px;right:-7px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#4F86C6;color:#fff;font:700 9.5px/16px Manrope,system-ui,sans-serif;text-align:center;border:2px solid #121212}
+body.em-web .graf-alerta .graf-n[hidden]{display:none}
+/* "Atualizado" pequeno, colado embaixo do nome */
+body.em-web #p-agora .ag-info .atualizado{margin-top:-14px;padding-left:0;font-size:10.5px;color:#9A9FA6;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25}
+body.em-web #p-agora .ag-info .atualizado i{width:4px;height:4px;margin:-2px 5px 0 0}
+body.em-web #p-agora .ag-info .atualizado .atraso{font-size:10.5px}
+/* 10/12 (Diego): a legenda de antes (À vista, Ontem, Seu aviso) volta no alto à direita; a taxa de agora fica na linha de baixo */
+body.em-web .fita-graf.com-agora .fita-leg{left:var(--gutter);right:var(--gutter);flex-wrap:wrap;justify-content:flex-end;row-gap:4px}
+body.em-web .fita-graf.com-agora .fita-leg>span.leg-ontem:not(.agora-info):not(.arr-info),body.em-web .fita-graf.com-agora .fita-leg>span.leg-vista:not(.agora-info):not(.arr-info),body.em-web .fita-graf.com-agora .fita-leg>span.leg-aviso:not(.agora-info):not(.arr-info){display:inline-flex!important;align-items:center;white-space:nowrap}
+body.em-web .fita-graf.com-agora .fita-leg>.agora-info{order:9;flex-basis:100%}
+body.em-web .fita-graf.arrastando .fita-leg>span.leg-ontem:not(.x):not(.y):not(.z),body.em-web .fita-graf.arrastando .fita-leg>span.leg-vista:not(.x):not(.y):not(.z),body.em-web .fita-graf.arrastando .fita-leg>span.leg-aviso:not(.x):not(.y):not(.z){display:none!important}
+/* alerta amarelo no gráfico */
+.fig .aviso-lin{stroke:#F5C542;opacity:.85}
+.leg .leg-aviso i{border-top-color:#F5C542}
+.fig .aviso-fora{fill:#F5C542}
+/* deslizar entre as telas */
+@keyframes entra-dir{from{opacity:.4;transform:translateX(36px)}to{opacity:1;transform:none}}
+@keyframes entra-esq{from{opacity:.4;transform:translateX(-36px)}to{opacity:1;transform:none}}
+body.em-web .pane.entra-dir{animation:entra-dir .26s cubic-bezier(.2,.8,.2,1)}
+body.em-web .pane.entra-esq{animation:entra-esq .26s cubic-bezier(.2,.8,.2,1)}
+/* 10/12 (Diego): botões de ação da Faixa com destaque (como o "Dia" selecionado); o + continua discreto */
+body.em-web .fita-faixa>.graf-env,body.em-web .fita-semana .graf-env{width:32px;height:32px;background:#F1F2F0;border-color:#F1F2F0;color:#0B0B0C}
+body.em-web .fita-faixa>.graf-env svg,body.em-web .fita-semana .graf-env svg{width:15px;height:15px;stroke-width:2.1}
+body.em-web .fita-faixa>.graf-env:not(.graf-alerta){right:50px}
+body.em-web .fita-faixa>.graf-alerta{right:90px}
+body.em-web .graf-alerta .graf-n{border-color:#121212}
+/* 10/12 (Diego): barra de baixo mais baixa e mais larga, os dois nomes à vista; a moedinha não sobe sobre o texto de cima */
+body.em-web .doca .tabbar{padding:4px;gap:4px}
+body.em-web .doca .tab{height:40px;min-width:0;width:124px;padding:0 14px!important;justify-content:center}
+body.em-web .doca .tab .doca-txt{max-width:90px;opacity:.85;margin-left:8px}
+body.em-web .doca .tab[aria-selected="true"] .doca-txt{opacity:1}
+body.em-web .doca-ind{top:4px;bottom:4px}
+body.em-web .doca-antena{top:-15px;margin-left:-8px;width:15px;height:18px}
+/* 10/12 (Diego): o gráfico é a estrela da Agora. Fica num bloco azul que começa no teto do app (atrás da marca e da data)
+   e embaixo escurece aos poucos até o preto, sem quina. Abaixo do bloco: a conta, a fala do $pot e o Feito por. */
+body.em-web{--azul-topo:#12213A}
+body.em-web:has(#p-agora:not([hidden])) .popup-header{background:var(--azul-topo)}
+body.em-web:has(#p-agora:not([hidden])) .popup-header:after{background:linear-gradient(var(--azul-topo),rgba(18,33,58,0))}
+body.em-web #p-agora.pane{padding-top:0}
+body.em-web #p-agora .ag-bloco{position:relative;z-index:0;margin:0 calc(-1 * var(--gutter));padding:0 var(--gutter) 26px;
+  background:linear-gradient(var(--azul-topo) 0,#13233D 55%,#12203A calc(100% - 58px),rgba(18,32,58,.55) calc(100% - 24px),var(--bg) 100%)}
+body.em-web #p-agora .ag-bloco .ag-hero{margin-top:0}
+body.em-web:has(#p-agora:not([hidden])) .popup-header{padding-bottom:0}
+body.em-web #p-agora .ag-bloco .ag-hero:before{opacity:.09}
+body.em-web #p-agora .ag-bloco .fita-graf{border:0;background:none}
+body.em-web #p-agora .ag-bloco .fita-faixa{border-top:0;margin-top:0}
+body.em-web #p-agora .ag-bloco .fita-faixa .stats-dobra{border-top:0}
+body.em-web #p-agora .ag-bloco .fita-semana{border-top:0}
+/* Dia/Semana/Mês/Ano de ponta a ponta embaixo do gráfico */
+body.em-web #p-agora .ag-bloco .fita-seg{display:grid;grid-template-columns:repeat(4,1fr);margin:6px 0 0;padding:3px;background:rgba(6,12,22,.45);border:1px solid rgba(255,255,255,.08);border-radius:10px}
+body.em-web #p-agora .ag-bloco .fita-seg button{padding:8px 4px;font-size:12px;border-radius:8px;color:#AEB4BC}
+body.em-web #p-agora .ag-bloco .fita-seg button[aria-pressed="true"]{color:#0B0B0C}
+/* abaixo do bloco */
+body.em-web #p-agora .ag-bloco + .ct-topo{margin-top:2px}
+/* Alertas em amarelo, como o tracejado e a etiqueta "Alerta" do gráfico */
+body.em-web .fita-faixa>.graf-alerta,body.em-web .fita-semana .graf-alerta{background:#F5C542;border-color:#F5C542;color:#17140A}
+body.em-web .graf-alerta .graf-n{background:#17140A;color:#F5C542;border-color:#F5C542}
+body.em-web:has(#p-agora:not([hidden])) #rolagem{padding-top:0}
+/* com o gráfico no bloco de cima, a fala do $pot fica mais baixa (fala longa vira duas, como no SE) e a altura vai para o gráfico */
+body.em-web #p-agora .ag-bloco ~ .conversa{height:104px;margin:8px 0 0;padding-top:10px}
+@media (max-height: 720px) {
+  body.em-web #p-agora .ag-bloco{padding-bottom:18px}
+  body.em-web #p-agora .ag-bloco .fita-seg button{padding:6px 4px}
+  body.em-web #p-agora .ag-bloco ~ .conversa{margin-top:4px}
+}
+body.em-web #p-agora .ag-bloco .fita{margin-top:-10px}
+body.em-web #p-agora .ag-bloco ~ .quem-rodape,body.em-web #p-agora .quem-rodape{margin-top:6px;padding:7px 12px}
+/* mais altura para o gráfico: fala colada na conta, Feito por mais baixo */
+body.em-web #p-agora .ag-bloco ~ .conversa{margin-top:4px;padding-top:8px}
+body.em-web #p-agora .quem-rodape{padding:5px 12px;min-height:0}
+body.em-web #p-agora .quem-rodape img{width:28px;height:28px}
+body.em-web #p-agora .quem-rodape small{font-size:11.5px;margin-top:0}
+body.em-web #p-agora .rodape{margin-top:8px}
+/* abas do período mais baixas; o fim do degradê passa por trás do título da conta */
+body.em-web #p-agora .ag-bloco .fita-seg button{padding:6px 4px}
+body.em-web #p-agora .ag-bloco + .ct-topo{position:relative;z-index:1;margin-top:-16px}
