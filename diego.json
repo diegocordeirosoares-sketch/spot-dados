@@ -139,7 +139,17 @@
       "criadoEm": "2026-12-10T16:24:35-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-10T16:24:35-03:00"
+    },
+    {
+      "id": "20261210-162446-alerta-motivo-3dde",
+      "tipo": "alerta-motivo",
+      "titulo": "Por que o dólar subiu",
+      "texto": "*Por que o dólar subiu - 10/12 (16h30)*\n\n• *Exterior:* aversão a risco segue forte; as bolsas de Nova York caem 2,6% e o dólar ganha força no mundo (+0,9%). Os mercados emergentes (EEM) recuam 3,1%, puxados pelas bolsas da Ásia, que têm o maior peso no índice.\n• *Brasil:* a aprovação da PEC do pacote fiscal em primeiro turno no Senado não trouxe alívio; o Ibovespa recua 1,8% com o exterior.",
+      "resumo": "Aversão a risco no exterior: Nova York cai 2,6% e emergentes recuam 3,1%.",
+      "criadoEm": "2026-12-10T16:24:46-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-10T16:24:46-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-10T16:24:35-03:00"
+  "atualizadoEm": "2026-12-10T16:24:46-03:00"
 }
