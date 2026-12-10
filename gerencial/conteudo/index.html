@@ -182,7 +182,7 @@ body:not(.v-aberto) #aberto{display:none}
 .it-t{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
 .it b{font:500 14px/1.3 'Inter',sans-serif}
 .it small{font:400 12.5px/1.3 'Inter',sans-serif;color:var(--mute)}
-.it .chip{font-size:11.5px;padding:2px 8px}
+.it .chip{font-size:11.5px;padding:2px 8px;white-space:normal}
 .it.gravar{border-style:dashed;border-color:#cdbff0;background:#faf8ff}
 .it.gravar .vid-th{display:none}
 .it:hover{border-color:#b9bcc0}
@@ -222,6 +222,9 @@ body.v-videos #semana,body.v-fotos #semana,body.v-videos .topo-sem>*,body.v-foto
 .av-grav{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
 .av-cab{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
 .av-cab .nota{margin:0}
+.av-cab b{flex:none}.av-cab [data-st]{flex:1}.av-nome{flex-basis:100%;order:3;margin:0}
+.av-apagar{color:#a12a1d!important;border-color:#e3b3ad!important}
+.av-rep{margin:8px 0 0;background:#fdecea;color:#a12a1d;font:600 13px 'Inter',sans-serif;padding:6px 10px;border-radius:8px}
 .av-trechos{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:10px}
 .av-t{margin:0;border:2px solid transparent;border-radius:10px;padding:0;background:none;cursor:pointer;text-align:left}
 .av-t img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:8px;background:#ddd;display:block}
@@ -439,6 +442,34 @@ body[data-r=agenda] #pl-sub{display:none}
 .res-so{display:none}body.lay-res .res-so{display:block}
 body:not(.com-imagem) #bt-sem-foto{display:none}
 body.lay-res .txt-so{display:block}body.lay-res label[for=f-rotulos],body.lay-res #f-rotulos{display:none}
+
+/* fila do Instagram: agendados bem visíveis */
+.chip.ag{background:#1f4fd1;color:#fff;font-weight:600}
+.chip.ag::before{content:"";width:7px;height:7px;border-radius:50%;background:#fff}
+.chip.ok{font-weight:600}
+.it.agendado,.pl-peca.agendado{box-shadow:inset 4px 0 0 #1f4fd1}
+.it.noar,.pl-peca.noar{box-shadow:inset 4px 0 0 #1f7a4d}
+.pl-mini.agendado small{color:#1f4fd1;font-weight:600}.pl-mini.noar small{color:#1f7a4d;font-weight:600}
+.fl-lista{display:grid;gap:10px;margin-bottom:8px}
+.fl-it{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:inset 5px 0 0 #c9cbce}
+.fl-it.agendado{box-shadow:inset 5px 0 0 #1f4fd1}.fl-it.publicado{box-shadow:inset 5px 0 0 #1f7a4d}.fl-it.erro,.fl-it.rep{box-shadow:inset 5px 0 0 #c0392b}
+.fl-it.cancelado{opacity:.62}
+.fl-capa{width:58px;height:72px;border-radius:8px;background:#EEF0F3;flex:none;overflow:hidden;display:grid;place-items:center;color:var(--fraco);font-size:11px}
+.fl-capa img{width:100%;height:100%;object-fit:cover}
+.fl-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.fl-quando{font:600 15px 'Inter',sans-serif;color:#1f4fd1}
+.fl-it.publicado .fl-quando{color:#1f7a4d}.fl-it.cancelado .fl-quando{color:var(--mute);text-decoration:line-through}
+.fl-txt b{font-size:15px;line-height:1.3}.fl-txt small{color:var(--mute);font-size:13px}
+.fl-rep{align-self:flex-start;margin-top:4px;background:#fdecea;color:#a12a1d;font:600 12.5px 'Inter',sans-serif;padding:3px 9px;border-radius:99px}
+.fl-erro{color:#a12a1d!important}
+.fl-links a{font-size:13px;margin-right:10px}
+.fl-acoes{display:flex;gap:8px;align-items:center;flex:none}
+.fl-acoes .fl-selo{order:-1}
+.fl-selo{font:600 12.5px 'Inter',sans-serif;padding:4px 10px;border-radius:99px;background:#eceef0;color:#3a3f45;white-space:nowrap}
+.fl-selo.agendado{background:#1f4fd1;color:#fff}.fl-selo.publicado{background:#e3f3ea;color:#1f7a4d}.fl-selo.erro{background:#fdecea;color:#a12a1d}.fl-selo.publicando{background:#e6edff;color:#1f4fd1}
+.fl-cancelar{color:#a12a1d!important;border-color:#e3b3ad!important;background:#fff!important}
+.fl-sub{font:600 14px 'Inter',sans-serif;color:var(--mute);margin:18px 0 8px}
+@media (max-width:640px){.fl-it{flex-wrap:wrap}.fl-acoes{flex-direction:row;width:100%;justify-content:flex-end}}
 </style>
 </head>
 <body data-r="inicio">
@@ -467,12 +498,14 @@ body.lay-res .txt-so{display:block}body.lay-res label[for=f-rotulos],body.lay-re
 </nav>
 
 <section id="sec-inicio" class="pl-sec" aria-label="Início">
+  <h2 class="pl-h2">Agendados <small id="in-ag-t"></small><a href="#pub">Ver tudo</a></h2>
+  <div class="fl-lista" id="in-agendados"><p class="pl-vazio">Carregando a fila do Instagram…</p></div>
   <h2 class="pl-h2">Precisa de você</h2>
   <div class="pl-pedidos" id="in-pedidos"></div>
   <h2 class="pl-h2">Esta semana <small id="in-sem-t"></small><a href="#agenda">Abrir a agenda</a></h2>
   <div class="pl-semana" id="in-semana"></div>
-  <h2 class="pl-h2">Últimos publicados <a href="#pub">Ver todos</a></h2>
-  <div class="pl-pubs" id="in-pubs"></div>
+  <h2 class="pl-h2">Saíram nos últimos dias <a href="#pub">Ver todos</a></h2>
+  <div class="fl-lista" id="in-pubs"></div>
 </section>
 <section id="sec-posts" class="pl-sec" aria-label="Posts">
   <div class="pl-filtros" id="ps-filtros"></div>
@@ -489,8 +522,9 @@ body.lay-res .txt-so{display:block}body.lay-res label[for=f-rotulos],body.lay-re
     <div class="acoes"><a class="pl-bt" href="../?spot">Abrir o $pot</a></div></div>
 </section>
 <section id="sec-pub" class="pl-sec" aria-label="Publicados">
-  <div class="barra"><span class="lab">Enviado pelo gerencial para o Instagram</span><button type="button" class="mini-bt" id="pub-atualizar">Atualizar</button></div>
-  <div id="pub-lista"></div>
+  <div class="barra"><span class="lab">Tudo o que foi para a fila do Instagram, de qualquer aparelho</span><button type="button" class="mini-bt" id="pub-atualizar">Atualizar</button></div>
+  <div id="pub-fila"></div>
+  <div id="pub-lista" hidden></div>
 </section>
 <section id="sec-ajustes" class="pl-sec" aria-label="Ajustes">
   <div id="aj-cartoes"></div>
@@ -505,6 +539,7 @@ body.lay-res .txt-so{display:block}body.lay-res label[for=f-rotulos],body.lay-re
   <label class="soltar" id="av-soltar" for="av-arquivo"><b>Escolher vídeos</b><span>ou arraste para cá. Pode escolher vários de uma vez.</span></label>
   <input type="file" id="av-arquivo" accept="video/*" multiple hidden>
   <p class="nota" id="av-status"></p>
+  <button type="button" class="mini-bt fl-cancelar" id="av-parar" hidden>Cancelar envio</button>
   <div id="av-lista"></div>
 </section>
 
@@ -684,6 +719,7 @@ body.lay-res .txt-so{display:block}body.lay-res label[for=f-rotulos],body.lay-re
     </aside>
   </div>
   <div class="ab-rod" id="ab-rod">
+    <button type="button" class="leve" id="bt-manual" hidden><span class="so-pc">Já publiquei por fora</span><span class="so-fone">Publiquei</span></button>
     <button type="button" class="leve" id="bt-ajuste" hidden><span class="so-pc">Pedir ajuste ao Claude</span><span class="so-fone">Ajuste</span></button>
     <button type="button" class="leve" id="bt-previa"><span class="so-pc">Ver no perfil e nos Stories</span><span class="so-fone">Prévia</span></button>
     <span class="esp"></span>
@@ -749,6 +785,7 @@ body.lay-res .txt-so{display:block}body.lay-res label[for=f-rotulos],body.lay-re
 <script src="conteudo.js"></script>
 <script src="edicao.js"></script>
 <script src="instagram.js"></script>
+<script src="fila.js"></script>
 <script src="prontos.js"></script>
 <script src="previa.js"></script>
 <script src="video.js"></script>

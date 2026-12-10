@@ -39,14 +39,29 @@
     if (!arqs.length) return;
     var grande = arqs.filter(function (a) { return a.size > MAX_MB * 1048576; });
     if (grande.length) { window.__aviso('Vídeo grande demais (até ' + MAX_MB + ' MB). Grave mais curto ou mande em partes.', true); return; }
-    var st = $('#av-status'), cadeia = E.pedirSenha();
-    arqs.forEach(function (arq, k) {
+    var st = $('#av-status'), parar = $('#av-parar'), parado = false, atual = null;
+    var cadeia = E.pedirSenha().then(jaEnviados).then(function (ja) {
+      // o mesmo arquivo (nome e tamanho) duas vezes na escolha ou já enviado antes
+      var vistos = {};
+      arqs = arqs.filter(function (a) {
+        var k = a.name + '|' + a.size, antes = ja[k];
+        if (vistos[k]) return false; vistos[k] = 1;
+        if (antes && !confirm('Você já enviou "' + a.name + '" em ' + dataQuando(antes) + '. Enviar de novo?')) return false;
+        return true;
+      });
+      if (!arqs.length) throw new Error('cancelado');
+      parar.hidden = false;
+      parar.onclick = function () { parado = true; parar.disabled = true; parar.textContent = 'Parando…'; };
+    });
+    arqs.forEach(function (arq0, k) {
       cadeia = cadeia.then(function () {
-        var id = E.carimbo() + (arqs.length > 1 ? '-' + (k + 1) : ''), base = 'acervo/videos/' + id + '/';
+        var arq = arqs[k]; if (!arq) return;
+        var id = E.carimbo() + (arqs.length > 1 ? '-' + (k + 1) : ''), base = 'acervo/videos/' + id + '/'; atual = base;
         var ext = (arq.name.match(/\.(\w+)$/) || [, 'mp4'])[1].toLowerCase(), n = Math.max(1, Math.ceil(arq.size / PARTE));
         var c2 = Promise.resolve();
         for (var i = 0; i < n; i++) (function (i) {
           c2 = c2.then(function () {
+            if (parado) throw new Error('parado');
             st.textContent = 'Enviando ' + (arqs.length > 1 ? 'o vídeo ' + (k + 1) + ' de ' + arqs.length + ', ' : '') + Math.round(i / n * 100) + '%';
             return E.b64DeBlob(arq.slice(i * PARTE, (i + 1) * PARTE)).then(function (b) {
               return E.tentar(function () { return E.gravar(base + (n === 1 ? 'entrada.' + ext : 'entrada.p' + (i + 1) + '.' + ext), b, 'Acervo: vídeo ' + id, REPO, 'main'); });
@@ -59,11 +74,49 @@
         });
       });
     });
+    function fim() { parar.hidden = true; parar.disabled = false; parar.textContent = 'Cancelar envio'; }
     cadeia.then(function () {
+      fim();
       st.textContent = 'Enviado. Em uns 3 minutos os trechos aparecem aqui e os vídeos da semana que estão esperando gravação saem montados.';
       listarVideos();
-    }, function (e) { if (e && e.message !== 'cancelado') { st.textContent = ''; window.__aviso('Não enviou: ' + e.message, true); } });
+    }, function (e) {
+      fim();
+      if (e && e.message === 'parado') {
+        st.textContent = 'Envio cancelado. Limpando o que já tinha subido…';
+        return apagarPasta(atual, 'Acervo: envio cancelado').then(function () { st.textContent = 'Envio cancelado. Nada ficou guardado.'; listarVideos(); }, function () { st.textContent = 'Envio cancelado. Uma parte ficou guardada; apague a gravação na lista.'; listarVideos(); });
+      }
+      if (e && e.message !== 'cancelado') { st.textContent = ''; window.__aviso('Não enviou: ' + e.message, true); }
+    });
   }
+  function jaEnviados() { // nome|tamanho -> id da gravação
+    return pasta('acervo/videos').then(function (itens) {
+      itens = (itens || []).filter(function (x) { return x.type === 'dir'; });
+      return Promise.all(itens.map(function (it) { return api('acervo/videos/' + it.name + '/info.json').then(function (i) { return i ? [i.nome + '|' + i.tamanho, it.name] : null; }); }));
+    }).then(function (l) { var m = {}; l.forEach(function (x) { if (x) m[x[0]] = x[1]; }); return m; }, function () { return {}; });
+  }
+  /* apaga uma pasta inteira num commit só (árvore do git), com nova tentativa se alguém gravou no meio */
+  function arquivosDe(caminho) {
+    return E.listar(caminho, REPO).then(function (l) {
+      return Promise.all((l || []).map(function (x) { return x.type === 'dir' ? arquivosDe(x.path) : [x.path]; }));
+    }).then(function (ls) { return [].concat.apply([], ls); });
+  }
+  function apagarPasta(caminho, msg, t) {
+    t = t || 1; caminho = caminho.replace(/\/$/, '');
+    return E.pedirSenha().then(function () { return arquivosDe(caminho); }).then(function (arqs) {
+      if (!arqs.length) return;
+      return E.gh('/git/ref/heads/main', { repo: REPO }).then(function (ref) {
+        var pai = ref.object.sha;
+        return E.gh('/git/commits/' + pai, { repo: REPO }).then(function (c) {
+          return E.gh('/git/trees', { method: 'POST', repo: REPO, body: { base_tree: c.tree.sha, tree: arqs.map(function (p) { return { path: p, mode: '100644', type: 'blob', sha: null }; }) } });
+        }).then(function (tr) {
+          return E.gh('/git/commits', { method: 'POST', repo: REPO, body: { message: msg, tree: tr.sha, parents: [pai] } });
+        }).then(function (nc) {
+          return E.gh('/git/refs/heads/main', { method: 'PATCH', repo: REPO, body: { sha: nc.sha } });
+        });
+      });
+    }).catch(function (e) { if (t < 4 && (e.status === 422 || e.status === 409)) return new Promise(function (r) { setTimeout(r, 1500 * t); }).then(function () { return apagarPasta(caminho, msg, t + 1); }); throw e; });
+  }
+  window.__apagarPasta = apagarPasta;
   $('#av-arquivo').addEventListener('change', function (e) { subirVideos(e.target.files); e.target.value = ''; });
   soltar($('#av-soltar'), subirVideos);
 
@@ -81,8 +134,19 @@
       var vids = titulosVideos();
       itens.forEach(function (it) {
         var card = document.createElement('div'); card.className = 'av-grav';
-        card.innerHTML = '<div class="av-cab"><b>Gravação de ' + dataQuando(it.name) + '</b><span class="nota" data-st>Preparando os trechos…</span></div><div class="av-trechos"></div>';
+        card.innerHTML = '<div class="av-cab"><b>Gravação de ' + dataQuando(it.name) + '</b><span class="nota" data-st>Preparando os trechos…</span><button type="button" class="mini-bt av-apagar">Apagar gravação</button></div><div class="av-trechos"></div>';
         el.appendChild(card);
+        var info = null; api('acervo/videos/' + it.name + '/info.json').then(function (i) { info = i; if (i && i.nome) card.querySelector('b').insertAdjacentHTML('afterend', '<small class="nota av-nome">' + E.esc(i.nome) + ', ' + (i.tamanho / 1048576).toFixed(1).replace('.', ',') + ' MB</small>'); marcarRepetida(); });
+        var bt = card.querySelector('.av-apagar');
+        bt.onclick = function () {
+          var emUso = card.querySelectorAll('.av-t.usado').length;
+          if (!confirm('Apagar a gravação de ' + dataQuando(it.name) + '?' + (emUso ? ' ' + emUso + (emUso > 1 ? ' trechos dela estão' : ' trecho dela está') + ' em vídeos prontos: esses vídeos continuam como estão.' : '') + ' Não dá para desfazer.')) return;
+          bt.disabled = true; bt.textContent = 'Apagando…';
+          apagarPasta('acervo/videos/' + it.name, 'Acervo: apaga a gravação ' + it.name).then(function () {
+            card.remove(); window.__aviso('Gravação apagada.');
+          }, function (e) { bt.disabled = false; bt.textContent = 'Apagar gravação'; window.__aviso('Não apagou: ' + e.message, true); });
+        };
+        card.dataset.id = it.name;
         api('acervo/videos/' + it.name + '/trechos.json').then(function (t) {
           var st = card.querySelector('[data-st]'), box = card.querySelector('.av-trechos');
           if (!t) { st.textContent = 'Preparando os trechos. Toque em Atualizar em alguns minutos.'; return; }
@@ -99,6 +163,16 @@
         });
       });
     }, function (e) { el.innerHTML = '<p class="nota">Não abriu: ' + E.esc(e.message || '') + '</p>'; });
+  }
+  function marcarRepetida() {
+    var vistos = {};
+    Array.prototype.slice.call(document.querySelectorAll('#av-lista .av-grav')).reverse().forEach(function (c) {
+      var n = c.querySelector('.av-nome'); if (!n) return;
+      var k = n.textContent, velho = vistos[k];
+      var aviso = c.querySelector('.av-rep');
+      if (velho && !aviso) c.querySelector('.av-cab').insertAdjacentHTML('afterend', '<p class="av-rep">Enviado duas vezes: é o mesmo arquivo da gravação de ' + dataQuando(velho) + ' logo abaixo. Pode apagar este.</p>');
+      if (!velho) vistos[k] = c.dataset.id;
+    });
   }
   $('#av-atualizar').addEventListener('click', listarVideos);
 
