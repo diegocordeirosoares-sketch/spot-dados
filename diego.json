@@ -1,18 +1,15 @@
 {
   "versao": 1,
   "data": "2026-12-10",
-  "audio": null,
+  "audio": {
+    "id": "20261210-092914",
+    "url": "https://app.mesadecambio.com.br/audios/20261210-092835.m4a",
+    "titulo": "Áudio da manhã",
+    "resumo": null,
+    "duracaoSeg": 191,
+    "em": "2026-12-10T09:29:14-03:00"
+  },
   "textos": [
-    {
-      "id": "20261210-062951-expectativa-4391",
-      "tipo": "expectativa",
-      "titulo": "Expectativa do dólar hoje - 10/12",
-      "texto": "*EXPECTATIVA DO DÓLAR HOJE - 10/12*\n\n*Termômetros do pré-mercado (6h30)*\n• *Dólar global (DXY):* 104,82 (+0,2%) ▲\n• *Juros EUA 10 anos:* estável\n• *Nasdaq futuro:* -1,2% ▼\n• *Petróleo Brent:* US$ 89,45 (estável)\n• *Emergentes em NY (EEM):* -1,3% ▼\n\n_Ontem: dólar R$ 5,686 | PTAX R$ 5,6853_\n\n*Da noite para cá*\n• *Brasília:* Câmara aprovou o ajuste fiscal; texto vai ao Senado.\n• *Copom:* Selic mantida em 13,75%, sem sinal de corte.\n\n*Hoje:* 9h serviços | Senado vota PEC do pacote fiscal\n\n*DESTAQUE DO DIA*\n*10h30 → inflação nos EUA (CPI de novembro)*\nEsperado: 3,7% em 12 meses.",
-      "resumo": "Destaque: inflação nos EUA às 10h30. Ontem: dólar R$ 5,686 | PTAX R$ 5,6853",
-      "criadoEm": "2026-12-10T06:29:51-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-10T06:29:51-03:00"
-    },
     {
       "id": "20261210-062955-vies-31d2",
       "tipo": "vies",
@@ -32,7 +29,57 @@
       "criadoEm": "2026-12-10T06:29:58-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-10T06:29:58-03:00"
+    },
+    {
+      "id": "20261210-084546-expectativa-6f91",
+      "tipo": "expectativa",
+      "titulo": "Expectativa do dólar · 10/12 (8h45)",
+      "texto": "*EXPECTATIVA DO DÓLAR HOJE - 10/12*\n\n*Termômetros do pré-mercado (8h45)*\n• *Dólar global (DXY):* 104,81 (+0,2%) ▲\n• *Juros EUA 10 anos:* estável\n• *Nasdaq futuro:* -0,7% ▼\n• *Petróleo Brent:* US$ 89,98 (+0,3%) ▲\n• *EWZ (Brasil em NY):* -0,5% ▼\n\n_Ontem: dólar R$ 5,686 | PTAX R$ 5,6853_\n\n*Da noite para cá*\n• *Brasília:* Câmara aprovou o ajuste fiscal; texto vai ao Senado.\n• *Copom:* Selic mantida em 13,75%, sem sinal de corte.\n\n*Hoje:* 9h serviços | Senado vota PEC do pacote fiscal\n\n*DESTAQUE DO DIA*\n*10h30 → inflação nos EUA (CPI de novembro)*\nEsperado: 3,7% em 12 meses.",
+      "resumo": "Termômetros atualizados: Brasil em NY cai 0,5% e Nasdaq futuro recua 0,7%. Destaque: inflação nos EUA às 10h30.",
+      "criadoEm": "2026-12-10T08:45:46-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-10T08:45:46-03:00"
+    },
+    {
+      "id": "20261210-102005-alerta-b1a4",
+      "tipo": "alerta",
+      "titulo": "🔺 USD/BRL +0,7%",
+      "texto": "*Dólar sobe 0,7%* e vai a R$ 5,73 ▲",
+      "resumo": "Dólar sobe 0,7% e vai a R$ 5,73",
+      "criadoEm": "2026-12-10T10:20:05-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-10T10:20:05-03:00"
+    },
+    {
+      "id": "20261210-102017-alerta-motivo-e6a7",
+      "tipo": "alerta-motivo",
+      "titulo": "Por que o dólar subiu",
+      "texto": "*Por que o dólar subiu - 10/12 (10h25)*\n\n• *Exterior:* dólar ganha força no mundo (+0,2%) e as bolsas americanas recuam (Nasdaq futuro -0,8%), ainda sob o recado de mais juros nos EUA e à espera da inflação americana, às 10h30.\n• *Brasil:* mercado local acompanha a cautela; o Ibovespa cai 0,9% enquanto o Senado se prepara para votar a PEC do pacote fiscal.",
+      "resumo": "Dólar forte no mundo e bolsas em queda antes da inflação dos EUA, às 10h30.",
+      "criadoEm": "2026-12-10T10:20:17-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-10T10:20:17-03:00"
+    },
+    {
+      "id": "20261210-102037-expectativa-dado-b007",
+      "tipo": "expectativa-dado",
+      "titulo": "Inflação nos EUA · novembro",
+      "texto": "*EXPECTATIVA - INFLAÇÃO NOS EUA (CPI DE NOVEMBRO) - 10h30*\n\n• *Esperado:* 3,7% em 12 meses\n• *Núcleo esperado:* +0,3% no mês\n\n*O que observar*\n• *Acima do esperado* → reforça a ideia de mais juros nos EUA; dólar tende a subir ▲\n• *Abaixo do esperado* → alívio; dólar tende a cair ▼\n\n*Dólar agora:* +0,7% ▲\n\n_Mesa de Câmbio_\n_Informação para decisões financeiras._",
+      "resumo": "Sai às 10h30. Esperado: 3,7% em 12 meses. Dólar sobe 0,7% antes do dado.",
+      "criadoEm": "2026-12-10T10:20:37-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-10T10:20:37-03:00"
+    },
+    {
+      "id": "20261210-103703-dado-4794",
+      "tipo": "dado",
+      "titulo": "Inflação nos EUA · novembro",
+      "texto": "*10h40 · Resultado · INFLAÇÃO NOS EUA (NOV)*\n\n• Em 12 meses: *3,7%* (esperado: 3,7%) em linha\n• No mês: *-0,1%* (anterior: +0,4%)\n• Núcleo em 12 meses: *2,9%* (esperado: 2,9%) em linha\n• Núcleo no mês: *+0,2%* (esperado: +0,2% a +0,3%)\n\n*Leitura:* inflação veio como previsto, sem surpresa. O dado não muda a expectativa de mais juros nos EUA indicada ontem pelo Fed.\n\n*Dólar:* pouca reação; subia 0,5% antes do dado e sobe 0,6% agora ▲",
+      "resumo": "Inflação nos EUA veio em 3,7% em 12 meses, como esperado. Dólar pouco reagiu e sobe 0,6%.",
+      "criadoEm": "2026-12-10T10:37:03-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-10T10:37:03-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-10T06:29:58-03:00"
+  "atualizadoEm": "2026-12-10T10:37:03-03:00"
 }
