@@ -109,7 +109,57 @@
       "criadoEm": "2026-12-10T12:03:32-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-10T12:03:32-03:00"
+    },
+    {
+      "id": "20261210-161006-alerta-motivo-470b",
+      "tipo": "alerta-motivo",
+      "titulo": "Por que o dólar subiu",
+      "texto": "*Por que o dólar subiu - 10/12 (16h10)*\n\n• *Exterior:* aversão a risco aumentou à tarde; as bolsas de Nova York caem 2,6% e o dólar ganha força no mundo (+0,8%), ainda sob o recado de mais juros nos EUA.\n• *Brasil:* o Senado aprovou a PEC do pacote fiscal em primeiro turno, mas o alívio não apareceu; o Ibovespa recua 1,8% com o exterior.\n\n*Dólar agora:* +1,4% ▲",
+      "resumo": "Bolsas de Nova York caem 2,6% e o dólar ganha força no mundo; moeda sobe 1,4% aqui.",
+      "criadoEm": "2026-12-10T16:10:06-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-10T16:10:06-03:00"
+    },
+    {
+      "id": "20261210-161221-alerta-motivo-e3ae",
+      "tipo": "alerta-motivo",
+      "titulo": "Por que o dólar subiu",
+      "texto": "*Por que o dólar subiu - 10/12 (16h15)*\n\n• *Exterior:* aversão a risco aumentou à tarde; as bolsas de Nova York caem 2,6% e o dólar ganha força no mundo (+0,8%). Os mercados emergentes (EEM) recuam 3,1%, puxados pelas bolsas da Ásia, que têm o maior peso no índice.\n• *Brasil:* o Senado aprovou a PEC do pacote fiscal em primeiro turno, mas o alívio não apareceu; o Ibovespa recua 1,8% com o exterior.\n\n*Dólar agora:* +1,4% ▲",
+      "resumo": "Bolsas de Nova York caem 2,6% e emergentes recuam 3,1%; dólar sobe 1,4% aqui.",
+      "criadoEm": "2026-12-10T16:12:21-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-10T16:12:21-03:00"
+    },
+    {
+      "id": "20261210-162435-alerta-4bad",
+      "tipo": "alerta",
+      "titulo": "🔺 USD/BRL +1,5%",
+      "texto": "*Dólar sobe 1,5%* e vai a R$ 5,77 ▲",
+      "resumo": "Dólar sobe 1,5% e vai a R$ 5,77",
+      "criadoEm": "2026-12-10T16:24:35-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-10T16:24:35-03:00"
+    },
+    {
+      "id": "20261210-162446-alerta-motivo-3dde",
+      "tipo": "alerta-motivo",
+      "titulo": "Por que o dólar subiu",
+      "texto": "*Por que o dólar subiu - 10/12 (16h30)*\n\n• *Exterior:* aversão a risco segue forte; as bolsas de Nova York caem 2,6% e o dólar ganha força no mundo (+0,9%). Os mercados emergentes (EEM) recuam 3,1%, puxados pelas bolsas da Ásia, que têm o maior peso no índice.\n• *Brasil:* a aprovação da PEC do pacote fiscal em primeiro turno no Senado não trouxe alívio; o Ibovespa recua 1,8% com o exterior.",
+      "resumo": "Aversão a risco no exterior: Nova York cai 2,6% e emergentes recuam 3,1%.",
+      "criadoEm": "2026-12-10T16:24:46-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-10T16:24:46-03:00"
+    },
+    {
+      "id": "20261210-174827-fechamento-46cd",
+      "tipo": "fechamento",
+      "titulo": "Fechamento do câmbio - 10/12",
+      "texto": "*FECHAMENTO DO CÂMBIO - 10/12*\n\n• *Dólar:* R$ 5,782 (+1,69%) ▲\n• *PTAX dólar:* R$ 5,7344\n• *PTAX euro:* R$ 6,1834\n• *Ibovespa:* perto de 165,7 mil (-1,4%)\n\n*O filme do dia*\n• *Abertura:* dólar já abriu em alta de 0,5%, com o Fed indicando mais juros nos EUA.\n• *10h30:* inflação nos EUA veio em linha com o esperado (3,7% em 12 meses); pouca reação.\n• *Tarde:* a aversão a risco ganhou força; as bolsas de Nova York caíam 2,7%, os emergentes (EEM) recuavam 3,1% e o dólar fechou perto da máxima, mesmo com a PEC do pacote fiscal aprovada em primeiro turno no Senado.\n\n*Em uma frase:* o exterior mandou no dia; o dólar ganhou força no mundo (+1,0%) e o real caiu junto com os emergentes.\n\n*Amanhã:* IPCA de novembro (9h).\n\n_Mesa de Câmbio_\n_Informação para decisões financeiras._",
+      "resumo": "Dólar fecha a R$ 5,782 (+1,69%)",
+      "criadoEm": "2026-12-10T17:48:27-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-10T17:48:27-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-10T12:03:32-03:00"
+  "atualizadoEm": "2026-12-10T17:48:27-03:00"
 }

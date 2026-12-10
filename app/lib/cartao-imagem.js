@@ -102,7 +102,26 @@
           if (!so && info.anterior) { ctx.fillStyle = COR.fio; ctx.fillRect(IX + IW / 2, y - 28, 2, 100); }
           y += 100; fio();
           if (info.texto) { T('400 30px ' + F.sans, COR.suave); y += 22; quebrar(ctx, info.texto, IW).forEach(function (l) { y += 44; if (!so) ctx.fillText(l, IX, y); }); }
-        } else if (info.tipo === 'texto') {
+        } else if (info.tipo === 'texto' || info.tipo === 'motivo') {
+          // 10/12 (Diego: "faltou hierarquia"): por que o dólar subiu/caiu abre com a variação grande, como o ATUAL do dado
+          if (info.tipo === 'motivo') {
+            var cm = COR[info.cor] || COR.eq;
+            y += 44; fio(); y += 56;
+            T('400 28px ' + F.sans, COR.rot); if (!so) ctx.fillText(info.rotNum || 'Dólar agora', IX, y);
+            T('300 150px ' + F.serif, cm); var ym = y + 150; if (!so) ctx.fillText(info.num, IX - 4, ym);
+            if (info.selo) {
+              T('600 26px ' + F.sans, cm); var smw = ctx.measureText(info.selo).width + 44;
+              if (!so) { ctx.strokeStyle = cm; ctx.lineWidth = 2.5; redondo(ctx, IX + IW - smw, ym - 80, smw, 52, 26); ctx.stroke(); ctx.textAlign = 'right'; ctx.fillText(info.selo, IX + IW - 22, ym - 45); ctx.textAlign = 'left'; }
+            }
+            y = ym + 44; fio();
+            if (info.cotacao || info.ontem) {
+              y += 46; var x2 = info.cotacao ? IX + IW / 2 + 40 : IX;
+              T('400 26px ' + F.sans, COR.rot); if (!so) { if (info.cotacao) ctx.fillText('Cotação', IX, y); if (info.ontem) ctx.fillText('Fechamento de ontem', x2, y); }
+              T('500 44px ' + F.sans, COR.texto); if (!so) { if (info.cotacao) ctx.fillText(info.cotacao, IX, y + 58); if (info.ontem) ctx.fillText(info.ontem, x2, y + 58); }
+              if (!so && info.cotacao && info.ontem) { ctx.fillStyle = COR.fio; ctx.fillRect(IX + IW / 2, y - 28, 2, 100); }
+              y += 100; fio();
+            }
+          }
           // 07/12 (Diego): texto do Diego (fechamento, alerta, leitura) vira cartão: linhas de valores, listas e a frase
           y += 20;
           (info.blocos || []).forEach(function (b) {
