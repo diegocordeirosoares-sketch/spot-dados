@@ -329,6 +329,7 @@
   });
   window.__gerarArquivos = gerarArquivos; // usado nos testes e na publicação
   window.__post = function () { return post; };
+  window.__slideAtual = function () { return atual; };
 
   /* ---------- modo vídeo ---------- */
   function modoVideo(sim) {
