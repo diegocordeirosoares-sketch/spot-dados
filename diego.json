@@ -59,7 +59,17 @@
       "criadoEm": "2026-12-10T10:20:17-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-10T10:20:17-03:00"
+    },
+    {
+      "id": "20261210-102037-expectativa-dado-b007",
+      "tipo": "expectativa-dado",
+      "titulo": "Inflação nos EUA · novembro",
+      "texto": "*EXPECTATIVA - INFLAÇÃO NOS EUA (CPI DE NOVEMBRO) - 10h30*\n\n• *Esperado:* 3,7% em 12 meses\n• *Núcleo esperado:* +0,3% no mês\n\n*O que observar*\n• *Acima do esperado* → reforça a ideia de mais juros nos EUA; dólar tende a subir ▲\n• *Abaixo do esperado* → alívio; dólar tende a cair ▼\n\n*Dólar agora:* +0,7% ▲\n\n_Mesa de Câmbio_\n_Informação para decisões financeiras._",
+      "resumo": "Sai às 10h30. Esperado: 3,7% em 12 meses. Dólar sobe 0,7% antes do dado.",
+      "criadoEm": "2026-12-10T10:20:37-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-10T10:20:37-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-10T10:20:17-03:00"
+  "atualizadoEm": "2026-12-10T10:20:37-03:00"
 }
