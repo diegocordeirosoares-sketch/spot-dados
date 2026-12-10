@@ -200,6 +200,16 @@
   }
   $('#af-atualizar').addEventListener('click', listarFotos);
 
+  // foto que entrou num slide pelo aparelho: guarda em Suas fotos para não sumir
+  window.__guardarFoto = function (dataUrl, nome) {
+    var id = E.carimbo() + '-s', b = String(dataUrl).split(',')[1];
+    return E.pedirSenha().then(function () {
+      return E.tentar(function () { return E.gravar('acervo/fotos/' + id + '.jpg', b, 'Acervo: foto do slide ' + id, REPO, 'main'); });
+    }).then(function () {
+      var info = { versao: 1, id: id, nome: nome || '', nota: 'Usada num slide', criadoEm: new Date().toISOString() };
+      return E.gravar('acervo/fotos/' + id + '.json', E.b64DeTexto(JSON.stringify(info, null, 1)), 'Acervo: foto ' + id + ' (nota)', REPO, 'main');
+    }).then(function () { window.__aviso('Foto guardada em Suas fotos'); }, function (e) { if (e && e.message !== 'cancelado') window.__aviso('A foto ficou no slide, mas não foi guardada em Suas fotos: ' + e.message, true); });
+  };
   // no post aberto: escolher uma das suas fotos para o slide
   $('#bt-acervo-foto').addEventListener('click', function () {
     var d = $('#fo-dlg'), g = $('#fo-grade'); g.innerHTML = '<p class="nota">Carregando…</p>'; d.hidden = false;
