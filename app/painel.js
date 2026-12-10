@@ -745,7 +745,7 @@
     var inf = leg.querySelector('.agora-info'), u = s[s.length - 1], v = c.valor != null ? c.valor : u.valor, em = c.valor != null ? c.observadoEm : u.em;
     if (!inf) { leg.insertAdjacentHTML('afterbegin', '<span class="agora-info"></span>'); inf = leg.querySelector('.agora-info'); }
     var ref = c.fechamentoAnterior, pct = ref ? (v / ref - 1) * 100 : null, sg = sinal(pct);
-    inf.innerHTML = '<b>' + horaDe(em) + '</b><strong>' + F.num(v, 3) + '</strong>' + (pct == null ? '' : '<em class="c-' + sg + '">' + (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + F.pct(Math.abs(pct)) + '</em><small>' + esc(refDia(d).sobre) + '</small>');
+    inf.innerHTML = '<strong>' + F.num(v, 3) + '</strong>' + (pct == null ? '' : '<em class="c-' + sg + '">' + (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + F.pct(Math.abs(pct)) + '</em><small>' + esc(refDia(d).sobre) + '</small>');
     gf.classList.add('com-agora');
   }
   function desenharGrafico() {
@@ -774,12 +774,14 @@
     var h1 = Math.min(21, Math.max(13, Math.ceil(Math.max.apply(null, fUlt) + 0.2)));
     if (hs[hs.length - 1] > h1) { s = s.filter(function (p) { return horaNum(p.em) <= h1; }); hs = s.map(function (p) { return horaNum(p.em); }); }
     h0 = Math.min(h0, Math.floor(hs[0]));
-    var vals = s.map(function (p) { return p.valor; }); if (c.fechamentoAnterior) vals.push(c.fechamentoAnterior);
+    // 10/12 (Diego: gráfico "deitado, tudo reto"): a escala vai da mínima à máxima do dia; o fechamento de ontem só entra se já estiver perto
+    var vals = s.map(function (p) { return p.valor; }), lo0 = Math.min.apply(null, vals), hi0 = Math.max.apply(null, vals);
+    if (EM_WEB ? c.fechamentoAnterior && c.fechamentoAnterior >= lo0 - (hi0 - lo0) * .15 && c.fechamentoAnterior <= hi0 + (hi0 - lo0) * .15 : c.fechamentoAnterior) vals.push(c.fechamentoAnterior);
     // 06/12 (Diego): a taxa do aviso do cliente aparece no gráfico; se estiver perto (até 2%), a escala abre para ela caber
     var avs = EM_WEB ? alertas() : [], ref0 = c.valor || s[s.length - 1].valor;
-    avs.forEach(function (a) { if (Math.abs(a.valor / ref0 - 1) <= 0.02) vals.push(a.valor); });
-    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), rg = Math.max(hi - lo, 0.02);
-    lo -= rg * 0.25; hi += rg * 0.3;
+    avs.forEach(function (a) { if (EM_WEB ? a.valor >= lo0 - (hi0 - lo0) * .3 && a.valor <= hi0 + (hi0 - lo0) * .3 : Math.abs(a.valor / ref0 - 1) <= 0.02) vals.push(a.valor); });
+    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), rg = Math.max(hi - lo, EM_WEB ? 0.008 : 0.02);
+    if (EM_WEB) { lo -= rg * 0.14; hi += rg * 0.12; } else { lo -= rg * 0.25; hi += rg * 0.3; }
     var X = function (h) { return pl + (h - h0) / (h1 - h0) * (W - pl - pr); };
     var Y = function (v) { return pt + (hi - v) / (hi - lo) * (H - pt - pb); };
     var g = '<defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#83B8F2" stop-opacity=".14"/><stop offset="1" stop-color="#83B8F2" stop-opacity="0"/></linearGradient></defs>';
@@ -789,8 +791,8 @@
       g += '<line class="grade" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(t) + '" y2="' + Y(t) + '"/>';
       g += '<text x="' + (pl - 6) + '" y="' + (Y(t) + 3.5) + '" text-anchor="end">' + F.num(t, passo < 0.01 ? 3 : 2) + '</text>';
     }
-    for (var hx = h0, passoH = h1 - h0 > 9 ? 2 : 1; hx <= h1; hx += passoH) g += '<text x="' + X(hx) + '" y="' + (H - 4) + '" text-anchor="middle">' + hx + 'h</text>';
-    if (c.fechamentoAnterior) g += '<line class="ontem" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(c.fechamentoAnterior) + '" y2="' + Y(c.fechamentoAnterior) + '"/>';
+    for (var hx = h0, passoH = h1 - h0 > 9 ? 2 : 1; hx <= h1; hx += passoH) if (!EM_WEB || hx < h1 - 0.01) g += '<text x="' + X(hx) + '" y="' + (H - 4) + '" text-anchor="middle">' + hx + 'h</text>';
+    if (c.fechamentoAnterior && c.fechamentoAnterior >= lo && c.fechamentoAnterior <= hi) g += '<line class="ontem" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(c.fechamentoAnterior) + '" y2="' + Y(c.fechamentoAnterior) + '"/>';
     var lav = linhasDeAviso(avs, lo, hi, Y, pl, W - pr, pt, H - pb); g += lav.linhas;
     var pts = s.map(function (p, i) { return [X(hs[i]), Y(p.valor)]; });
     var linha = pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
