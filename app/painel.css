@@ -2113,3 +2113,32 @@ body.em-web .atualizado,body.em-web .ag-info .atualizado{display:block;white-spa
 body.em-web .atualizado i{display:inline-block;vertical-align:middle;margin:-2px 6px 0 0}
 body.em-web .atualizado .atraso{display:inline;font-size:11.5px}
 body.em-web .stats .stats-nota{grid-column:1/-1;flex-basis:100%;margin:4px 0 0;padding:0 14px;font-size:12px;font-weight:500;color:#7E838A}
+.vid-prep{padding:14px 0 6px}
+/* 10/12 (Diego): doca só com Agora e Mesa; Vem aí aparece aceso só quando a pessoa chega nele deslizando; Alertas vai para a linha da Faixa */
+body.em-web .doca #t-alertas{display:none}
+body.em-web .doca #t-vem{display:none}
+body.em-web.na-vem .doca #t-vem{display:flex}
+body.em-web .fita-faixa>.graf-alerta{position:absolute;right:88px;top:var(--env-top,20px);transform:translateY(-50%);z-index:1}
+body.em-web .graf-alerta{position:relative}
+body.em-web .graf-alerta svg{width:14px;height:14px;stroke-width:1.9}
+body.em-web .graf-alerta .graf-n{position:absolute;top:-6px;right:-7px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#4F86C6;color:#fff;font:700 9.5px/16px Manrope,system-ui,sans-serif;text-align:center;border:2px solid #121212}
+body.em-web .graf-alerta .graf-n[hidden]{display:none}
+/* "Atualizado" pequeno, colado embaixo do nome */
+body.em-web #p-agora .ag-info .atualizado{margin-top:-14px;padding-left:0;font-size:10.5px;color:#9A9FA6;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25}
+body.em-web #p-agora .ag-info .atualizado i{width:4px;height:4px;margin:-2px 5px 0 0}
+body.em-web #p-agora .ag-info .atualizado .atraso{font-size:10.5px}
+/* legenda curta volta à direita da taxa de agora */
+body.em-web .fita-graf.com-agora .fita-leg{right:var(--gutter);gap:10px}
+body.em-web .fita-graf.com-agora .fita-leg>span.leg-ontem:not(.agora-info):not(.arr-info),body.em-web .fita-graf.com-agora .fita-leg>span.leg-aviso:not(.agora-info):not(.arr-info){display:inline-flex!important;align-items:center;font-size:10.5px;color:#8A8F96;white-space:nowrap}
+body.em-web .fita-graf.com-agora .fita-leg>span.leg-ontem{margin-left:auto}
+body.em-web .fita-graf.arrastando .fita-leg>span.leg-ontem:not(.x):not(.y):not(.z),body.em-web .fita-graf.arrastando .fita-leg>span.leg-aviso:not(.x):not(.y):not(.z){display:none!important}
+/* alerta amarelo no gráfico */
+.fig .aviso-lin{stroke:#F5C542;opacity:.85}
+.leg .leg-aviso i{border-top-color:#F5C542}
+.fig .aviso-fora{fill:#F5C542}
+/* deslizar entre as telas */
+@keyframes entra-dir{from{opacity:.4;transform:translateX(36px)}to{opacity:1;transform:none}}
+@keyframes entra-esq{from{opacity:.4;transform:translateX(-36px)}to{opacity:1;transform:none}}
+body.em-web .pane.entra-dir{animation:entra-dir .26s cubic-bezier(.2,.8,.2,1)}
+body.em-web .pane.entra-esq{animation:entra-esq .26s cubic-bezier(.2,.8,.2,1)}
+body.em-web .leg-al-fora{font-weight:600;color:#F5C542;font-size:10.5px}

@@ -94,8 +94,8 @@
           T('600 24px ' + F.mono, COR.rot); if (!so) espacado(ctx, 'ATUAL', IX, y, 1.5);
           T('300 150px ' + F.serif, COR[info.cor] || COR.eq); var ya = y + 150; if (!so) ctx.fillText(info.atual, IX - 4, ya);
           // etiqueta contornada na mesma cor
-          T('600 24px ' + F.mono, COR[info.cor] || COR.eq); var sw = ctx.measureText(info.selo).width + info.selo.length * 1.2 + 36;
-          if (!so) { ctx.strokeStyle = COR[info.cor] || COR.eq; ctx.lineWidth = 2.5; redondo(ctx, IX + IW - sw, ya - 78, sw, 48, 24); ctx.stroke(); espacado(ctx, info.selo, IX + IW - 18, ya - 45, 1.2, 'right'); }
+          T('600 24px ' + F.mono, COR[info.cor] || COR.eq); var sw = ctx.measureText(normal(info.selo)).width + 38;
+          if (!so && info.selo) { ctx.strokeStyle = COR[info.cor] || COR.eq; ctx.lineWidth = 2.5; redondo(ctx, IX + IW - sw, ya - 78, sw, 48, 24); ctx.stroke(); espacado(ctx, info.selo, IX + IW - 18, ya - 45, 1.2, 'right'); }
           y = ya + 44; fio(); y += 46;
           T('600 24px ' + F.mono, COR.rot); if (!so) { espacado(ctx, 'PROJEÇÃO', IX, y, 1.5); if (info.anterior) espacado(ctx, 'ANTERIOR', IX + IW / 2 + 40, y, 1.5); }
           T('600 44px ' + F.mono, COR.texto); if (!so) { ctx.fillText(info.projecao, IX, y + 58); if (info.anterior) ctx.fillText(info.anterior, IX + IW / 2 + 40, y + 58); }
