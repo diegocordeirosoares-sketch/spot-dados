@@ -289,7 +289,9 @@
     }
     el.removeAttribute('src');
     blob().then(function (o) { if (selecionado === v.id) el.src = o.url; }, function (e) { nota.textContent = 'Não carregou o vídeo: ' + e.message; });
+    window.__videoAberto = { v: v, blob: blob };
     $('#fv-publicar').onclick = function () {
+      if (window.MesaProva) return window.MesaProva.abrirVideo(v, blob, function () { return $('#fv-legenda').value; }, function (t) { $('#fv-legenda').value = t; });
       blob().then(function (o) { return window.MesaInstagram.publicarVideo(o.blob, v.formato || '9:16', $('#fv-legenda').value); })
         .then(function () { desenhar(); });
     };

@@ -141,7 +141,11 @@ def publicar_um(ped, feitos):
         elif destino == 'feed':
             feitos.append({'destino': 'post', 'link': publicar_container(container(midias[0], {'caption': legenda}))})
         elif destino == 'reels':
-            cid = container(midias[0], {'media_type': 'REELS', 'caption': legenda, 'share_to_feed': 'true'})
+            extra = {'media_type': 'REELS', 'caption': legenda, 'share_to_feed': 'false' if ped.get('feed') is False else 'true'}
+            if ped.get('capa'):  # capa escolhida em Capas de Reel (JPEG 1080x1920 na mesma pasta)
+                esperar_site(SITE + ped['capa'])
+                extra['cover_url'] = SITE + ped['capa']
+            cid = container(midias[0], extra)
             feitos.append({'destino': 'reels', 'link': publicar_container(cid)})
         elif destino == 'stories':
             for m in ped.get('midiasStories') or midias:  # cada imagem ou vídeo vira um story
@@ -160,7 +164,7 @@ def publicar():
             publicar_um(ped, feitos)
             gravar_status(pasta, estado='publicado', publicados=feitos, erro='')
             print('Publicado', pasta, feitos)
-            for m in ped['midias'] + ped.get('midiasStories', []):  # a mídia já está no Instagram; não fica guardada aqui
+            for m in ped['midias'] + ped.get('midiasStories', []) + ([{'arquivo': ped['capa']}] if ped.get('capa') else []):  # a mídia já está no Instagram; não fica guardada aqui
                 c = os.path.join(RAIZ, m['arquivo'])
                 if os.path.exists(c):
                     os.remove(c)

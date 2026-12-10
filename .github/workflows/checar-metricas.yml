@@ -1,0 +1,47 @@
+# Confere se o token do Instagram (IG_TOKEN) já lê métricas (insights) para o Radar e os Resultados do gerencial.
+# Repositório público: o log mostra só se cada leitura funcionou (código HTTP e nome do erro), nunca números nem o token.
+name: checar-metricas
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-c8pjui]
+    paths: ['.github/workflows/checar-metricas.yml']
+permissions:
+  contents: read
+jobs:
+  checar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Testar leituras
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.error
+          T = os.environ.get('IG_TOKEN', '').strip(); IG = '17841401684959698'; API = 'https://graph.facebook.com/v27.0/'
+          if not T: print('IG_TOKEN ausente'); raise SystemExit(0)
+          def ler(c):
+              sep = '&' if '?' in c else '?'
+              try:
+                  with urllib.request.urlopen(API + c + sep + 'access_token=' + T, timeout=30) as r: return r.status, json.load(r)
+              except urllib.error.HTTPError as e:
+                  try: j = json.load(e)
+                  except Exception: j = {}
+                  return e.code, j
+          st, j = ler('me/permissions')
+          print('permissoes:', st, sorted(p['permission'] + '=' + p['status'] for p in j.get('data', [])) if st == 200 else (j.get('error') or {}).get('message', '')[:120])
+          testes = {
+            'conta alcance (dia)': IG + '/insights?metric=reach&period=day&metric_type=total_value',
+            'conta visualizacoes (dia)': IG + '/insights?metric=views&period=day&metric_type=total_value',
+            'conta seguidores (cidade/idade)': IG + '/insights?metric=follower_demographics&period=lifetime&metric_type=total_value&breakdown=age',
+            'conta perfil e site': IG + '/insights?metric=profile_links_taps,website_clicks&period=day&metric_type=total_value',
+          }
+          for nome, c in testes.items():
+              s, r = ler(c); print(nome + ':', s, 'ok' if s == 200 else (r.get('error') or {}).get('message', '')[:140])
+          s, r = ler(IG + '/media?fields=id,media_type,media_product_type&limit=3')
+          print('lista de posts:', s)
+          for m in (r.get('data') or [])[:3]:
+              met = 'views,reach,saved,shares,total_interactions,ig_reels_avg_watch_time' if m.get('media_product_type') == 'REELS' else 'views,reach,saved,shares,total_interactions'
+              s2, r2 = ler(m['id'] + '/insights?metric=' + met)
+              print('  post', m.get('media_product_type'), m.get('media_type') + ':', s2, 'metricas=' + ','.join(x['name'] for x in r2.get('data', [])) if s2 == 200 else (r2.get('error') or {}).get('message', '')[:140])
+          PY

@@ -20,13 +20,14 @@
     mais: '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
     modelos: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
     refs: '<path d="M6 3h12v18l-6-4-6 4z"/>',
-    criar: '<path d="M12 5v14M5 12h14"/>'
+    criar: '<path d="M12 5v14M5 12h14"/>',
+    capas: '<rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M9 15h6M9 18h4"/>'
   };
   function ic(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + IC[k] + '</svg>'; }
-  var MENU = [['inicio', 'Hoje'], ['agenda', 'Planejamento'], ['posts', 'Posts'], ['videos', 'Vídeos'], ['modelos', 'Modelos'], ['refs', 'Referências'], ['fotos', 'Fotos'], ['acont', 'Acontecimentos'], '-', ['pub', 'Agendados'], ['spot', 'App $pot']];
+  var MENU = [['inicio', 'Hoje'], ['agenda', 'Planejamento'], ['posts', 'Posts'], ['videos', 'Vídeos'], ['capas', 'Capas de Reel'], ['modelos', 'Modelos'], ['refs', 'Referências'], ['fotos', 'Fotos'], ['acont', 'Acontecimentos'], '-', ['pub', 'Agendados'], ['spot', 'App $pot']];
   var BAIXO = [['inicio', 'Hoje'], ['agenda', 'Semana'], ['criar', 'Criar'], ['spot', '$pot'], ['mais', 'Mais']];
-  var NOME = { inicio: 'Hoje', agenda: 'Planejamento', posts: 'Posts', videos: 'Vídeos', modelos: 'Modelos', refs: 'Referências', fotos: 'Fotos', acont: 'Acontecimentos', spot: '$pot', pub: 'Agendados', ajustes: 'Ajustes', mais: 'Todas as áreas' };
-  var OLHO = { agenda: 'Planejamento', posts: 'Produção', videos: 'Produção', modelos: 'Identidade visual', refs: 'Estúdio', fotos: 'Acervo', acont: 'Pauta', spot: 'App $pot', pub: 'Distribuição', ajustes: 'Sua mesa', mais: 'Sua mesa' };
+  var NOME = { inicio: 'Hoje', agenda: 'Planejamento', posts: 'Posts', videos: 'Vídeos', modelos: 'Modelos', refs: 'Referências', capas: 'Capas de Reel', fotos: 'Fotos', acont: 'Acontecimentos', spot: '$pot', pub: 'Agendados', ajustes: 'Ajustes', mais: 'Todas as áreas' };
+  var OLHO = { agenda: 'Planejamento', posts: 'Produção', videos: 'Produção', modelos: 'Identidade visual', refs: 'Estúdio', capas: 'Estúdio / Instagram', fotos: 'Acervo', acont: 'Pauta', spot: 'App $pot', pub: 'Distribuição', ajustes: 'Sua mesa', mais: 'Sua mesa' };
   var H1 = { agenda: 'Uma ideia. Uma semana.', modelos: 'Modelos da Mesa', fotos: 'Suas fotos', spot: '$pot' };
   var SUB = {
     agenda: '',
@@ -39,6 +40,7 @@
     ajustes: 'Senha deste aparelho, ajuste automático e as chaves com data de vencimento.',
     mais: 'Escolha onde continuar.',
     modelos: 'Escolha uma estrutura, guarde as preferidas ou comece do zero.',
+    capas: 'Compare a capa inteira e o recorte no perfil e no Feed. A abertura do vídeo é uma escolha separada.',
     refs: 'Guarde uma ideia que viu na internet e diga o que chamou a sua atenção. Eu uso nas próximas peças.'
   };
 
@@ -72,7 +74,7 @@
     var aj = $('#pl-ajustes'); if (aj) { aj.className = 'pl-ajustes' + (raiz === 'ajustes' ? ' sel' : ''); aj.innerHTML = ic('ajustes') + 'Ajustes' + (c.ajustes ? '<span class="pl-n alerta">' + c.ajustes + '</span>' : ''); }
     var noMais = c.posts + c.videos + (c.ajustes || 0);
     $('#pl-baixo').innerHTML = BAIXO.map(function (m) {
-      var n = m[0] === 'mais' ? noMais : m[0] === 'criar' ? 0 : c[m[0]], sel = raiz === m[0] || (m[0] === 'mais' && ['posts', 'videos', 'modelos', 'refs', 'fotos', 'acont', 'pub', 'ajustes', 'mais'].indexOf(raiz) >= 0);
+      var n = m[0] === 'mais' ? noMais : m[0] === 'criar' ? 0 : c[m[0]], sel = raiz === m[0] || (m[0] === 'mais' && ['posts', 'videos', 'capas', 'modelos', 'refs', 'fotos', 'acont', 'pub', 'ajustes', 'mais'].indexOf(raiz) >= 0);
       return '<a href="#' + m[0] + '" class="' + (sel ? 'sel' : '') + (m[0] === 'criar' ? ' pl-criar' : '') + '">' + ic(m[0]) + m[1] + (n ? '<span class="pl-n">' + n + '</span>' : '') + '</a>';
     }).join('');
     var cr = $('#pl-baixo .pl-criar'); if (cr) cr.onclick = function (e) { e.preventDefault(); abrirCriar(); };
@@ -331,7 +333,7 @@
     var s = $('#sec-mais');
     if (!s) { s = document.createElement('section'); s.id = 'sec-mais'; s.className = 'pl-sec'; $('#sec-inicio').parentNode.insertBefore(s, $('#sec-inicio')); }
     var c = contas();
-    s.innerHTML = '<div class="mais-grade">' + [['inicio', 'Hoje'], ['agenda', 'Planejamento'], ['posts', 'Posts'], ['videos', 'Vídeos'], ['modelos', 'Modelos'], ['refs', 'Referências'], ['fotos', 'Fotos'], ['acont', 'Acontecimentos'], ['pub', 'Agendados'], ['spot', 'App $pot'], ['ajustes', 'Ajustes']].map(function (m) {
+    s.innerHTML = '<div class="mais-grade">' + [['inicio', 'Hoje'], ['agenda', 'Planejamento'], ['posts', 'Posts'], ['videos', 'Vídeos'], ['capas', 'Capas de Reel'], ['modelos', 'Modelos'], ['refs', 'Referências'], ['fotos', 'Fotos'], ['acont', 'Acontecimentos'], ['pub', 'Agendados'], ['spot', 'App $pot'], ['ajustes', 'Ajustes']].map(function (m) {
       return '<a href="#' + m[0] + '">' + ic(m[0]) + '<b>' + m[1] + '</b>' + (c[m[0]] ? '<span class="pl-n' + (m[0] === 'ajustes' ? ' alerta' : '') + '">' + c[m[0]] + '</span>' : '') + '</a>';
     }).join('') + '</div>';
     s.style.display = 'block';
@@ -491,6 +493,7 @@
     else if (raiz === 'agenda') { montarPlanejamento(); if (window.__desenharSemana) window.__desenharSemana(); extrasAgenda(); }
     else if (raiz === 'modelos') window.MesaModelos.desenhar();
     else if (raiz === 'refs') window.MesaReferencias.abrir();
+    else if (raiz === 'capas') window.MesaCapas.abrir();
     else if (raiz === 'posts') telaPosts();
     else if (raiz === 'videos') telaVideos();
     else if (raiz === 'fotos') { if (window.SpotSessao) window.SpotSessao.ler().then(function (t) { if (t) window.__listarFotos(); }); }
