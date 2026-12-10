@@ -204,6 +204,8 @@
         '<div><span>Mínima</span><b>' + (vMin != null ? F.num(vMin, 4) : '—') + '</b></div>' +
         '<div><span>Máxima</span><b>' + (vMax != null ? F.num(vMax, 4) : '—') + '</b></div>' +
         '<div><span>' + refDia(d).Nome + '</span><b>' + (c.fechamentoAnterior ? F.num(c.fechamentoAnterior, 4) : '—') + '</b></div>' +
+        // 10/12 (Diego): o atraso não precisa ficar à vista o tempo todo; aparece aqui, ao abrir o +
+        (EM_WEB && d._viva && c.atrasoMin ? '<p class="stats-nota">Taxa com até ' + c.atrasoMin + ' min de atraso</p>' : '') +
       '</div></div>' +
       // 04/12 (Diego): a foto e o "Feito por" voltam para o fim da aba Agora
       '<div class="fita-lista" id="fita-lista"></div></div>' + RODAPE;
@@ -215,7 +217,7 @@
       var dt = String(c.observadoEm || '').slice(0, 10), hj = new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10);
       return 'Fechou às ' + horaDe(c.observadoEm) + '<span class="sr">, </span><small class="atraso">' + (dt && dt !== hj ? 'de ' + dt.slice(8, 10) + '/' + dt.slice(5, 7) + ', sem a de hoje' : 'última taxa recebida') + '</small>';
     }
-    return 'Atualizado às ' + horaDe(c.observadoEm) + (c.atrasoMin ? '<span class="sr">, </span><small class="atraso">até ' + c.atrasoMin + ' min de atraso</small>' : '');
+    return 'Atualizado às ' + horaDe(c.observadoEm) + (c.atrasoMin ? '<span class="sr">, até ' + c.atrasoMin + ' min de atraso</span>' : '');
   }
   function renderAgora(d) {
     var c = d.cotacao, v = L.variacao(c);
@@ -253,6 +255,8 @@
         '<div><span>Mínima</span><b>' + (vMin != null ? F.num(vMin, 4) : '—') + '</b></div>' +
         '<div><span>Máxima</span><b>' + (vMax != null ? F.num(vMax, 4) : '—') + '</b></div>' +
         '<div><span>' + refDia(d).Nome + '</span><b>' + (c.fechamentoAnterior ? F.num(c.fechamentoAnterior, 4) : '—') + '</b></div>' +
+        // 10/12 (Diego): o atraso não precisa ficar à vista o tempo todo; aparece aqui, ao abrir o +
+        (EM_WEB && d._viva && c.atrasoMin ? '<p class="stats-nota">Taxa com até ' + c.atrasoMin + ' min de atraso</p>' : '') +
       '</div></div>' +
 
       '<div class="atalhos">' +
@@ -731,7 +735,7 @@
     if (!rol || !doca || !fim || !fig.offsetHeight) return;
     var limite = innerHeight - doca.offsetHeight - 22;
     var sobra = limite - (fim.getBoundingClientRect().bottom + rol.scrollTop);
-    var h = Math.round(Math.max(innerHeight < 720 || document.querySelector('#p-agora .ct-topo') ? 150 : 170, Math.min(320, fig.offsetHeight + sobra)));
+    var h = Math.round(Math.max(innerHeight < 720 || document.querySelector('#p-agora .ct-topo') ? 150 : 170, Math.min(360, fig.offsetHeight + sobra)));
     if (Math.abs(h - fig.offsetHeight) > 2) fig.style.height = h + 'px';
   }
   // 09/12 (Diego): parado no app, o alto do gráfico mostra sempre a taxa mais recente (hora, valor, % sobre ontem),
