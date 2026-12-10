@@ -2209,3 +2209,7 @@ body.em-web #p-agora .rodape{margin-top:8px}
 /* abas do período mais baixas; o fim do degradê passa por trás do título da conta */
 body.em-web #p-agora .ag-bloco .fita-seg button{padding:6px 4px}
 body.em-web #p-agora .ag-bloco + .ct-topo{position:relative;z-index:1;margin-top:-16px}
+/* 10/12 (TestFlight): sem rolar além do conteúdo e sem a faixa preta ao puxar a tela.
+   A Agora já reserva o lugar da doca no próprio pane; o espaço extra do #rolagem sobrava. */
+body.em-web #rolagem{overscroll-behavior-y:none}
+body.em-web:has(#p-agora:not([hidden])) #rolagem{padding-bottom:0}

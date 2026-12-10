@@ -44,10 +44,10 @@ final class Navegador: NSObject, ObservableObject {
         web.scrollView.backgroundColor = UIColor(Cores.fundo)
         web.allowsBackForwardNavigationGestures = false
         if #available(iOS 16.4, *) { web.isInspectable = true }
-        let puxar = UIRefreshControl()
-        puxar.tintColor = .lightGray
-        puxar.addTarget(self, action: #selector(recarregarPuxando(_:)), for: .valueChanged)
-        web.scrollView.refreshControl = puxar
+        // 10/12 (TestFlight): a página rola por dentro; a moldura não estica nem mostra fundo vazio
+        web.scrollView.bounces = false
+        web.scrollView.alwaysBounceVertical = false
+        web.scrollView.alwaysBounceHorizontal = false
     }
 
     func iniciar() {
