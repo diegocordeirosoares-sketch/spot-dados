@@ -167,7 +167,7 @@
     ]
   },
   "termometros": {
-    "hora": "6h30",
+    "hora": "8h45",
     "fonte": "Yahoo Finance",
     "destaque": null,
     "itens": [
@@ -176,11 +176,11 @@
         "grupo": "agenda",
         "nome": "EWZ",
         "pais": "BR",
-        "detalhe": "Último negócio de ontem em Nova York (pré-mercado ainda sem negócios)",
-        "valor": 30.98,
+        "detalhe": "pré-mercado",
+        "valor": 31.03,
         "casas": 2,
         "prefixo": "US$ ",
-        "variacaoPct": null
+        "variacaoPct": -0.48
       },
       {
         "id": "eem",
@@ -247,5 +247,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-10T06:30:00-03:00"
+  "atualizadoEm": "2026-12-10T08:45:49-03:00"
 }
