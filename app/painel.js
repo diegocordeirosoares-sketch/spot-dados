@@ -1740,6 +1740,37 @@
       fonte: fonte ? fonte + ', ' + data.slice(8, 10) + '/' + data.slice(5, 7) + '/' + data.slice(0, 4) + '. ' + rotA + (proj ? 'Projeção: consenso de mercado.' : '') : '',
       foto: cart ? cart.foto : fotoDoResultado(data + ':tx:' + t.id, pais, CARTOES.map(function (c) { return c.foto && c.foto.url; })) };
   }
+  // 10/12 (Diego: "um dado forte como uma alta de 1,4% deveria ter o mesmo peso"): "Por que o dólar subiu/caiu"
+  // segue a hierarquia do cartão da Agenda: a variação do dólar grande no topo (alta vermelha, queda verde) com o selo
+  // na faixa do $pot (até 0,30% de lado, até 0,70% alta/queda, acima disso forte), cotação e fechamento de ontem
+  // lado a lado, e só depois os motivos. A linha "Dólar agora" sai do texto (já está no topo).
+  var RX_AGORA = /^\*?d[óo]lar (?:agora|no dia|hoje):?\*?:?\s*([+\-−]?\s?\d+(?:[.,]\d+)?)\s*%\s*([▲▼])?/i;
+  function motivoDoTexto(t, data, hora) {
+    if (!t || !(t.tipo === 'alerta-motivo' || /^\s*por que o d[óo]lar\b/i.test(t.titulo || ''))) return null;
+    var ls = String(t.texto || '').replace(/\r/g, '').split('\n'), pct = null, em = t.publicadoEm || t.criadoEm || t.em;
+    var resto = ls.filter(function (l) {
+      var m = RX_AGORA.exec(l.trim()); if (!m || pct != null) return true;
+      pct = +m[1].replace(/[−\s]/g, function (c) { return c === '−' ? '-' : ''; }).replace(',', '.');
+      if (m[2] === '▼' && pct > 0) pct = -pct; return false;
+    }).join('\n').replace(/^\s*\*por que o d[óo]lar[^*\n]*\*\s*\n/i, '');
+    var x = diaDaChave(data), s = (x && x.d.serie) || [], c = (x && x.d.cotacao) || {}, ant = c.fechamentoAnterior, cot = null;
+    // cotação na hora do texto só se a linha do dia tem ponto perto (até 15 min); senão fica só o fechamento de ontem
+    if (em && s.length) { var te = new Date(em).getTime(), perto = s.some(function (q) { return Math.abs(new Date(q.em).getTime() - te) <= 15 * 60000; }); if (perto) cot = valorEm(s, em); }
+    if (pct == null && cot != null && ant) pct = (cot / ant - 1) * 100;
+    if (pct == null || !isFinite(pct)) return null;
+    var a = Math.abs(pct), sg = a < 0.005 ? 'eq' : pct > 0 ? 'up' : 'dn';
+    var selo = a <= 0.30 ? 'Andando de lado' : a <= 0.70 ? (pct > 0 ? 'Alta' : 'Queda') : (pct > 0 ? 'Alta forte' : 'Queda forte');
+    var num = (sg === 'up' ? '+' : sg === 'dn' ? '−' : '') + F.num(a, Math.round(a * 100) % 10 ? 2 : 1) + '%';
+    var fm = EXTRA.fotosMesa || {}, ft = fm[data + ':tx:' + String(t.id).replace(/^dg-/, '')];
+    return { tipo: 'motivo', data: data, sub: 'Do Diego', rotulo: diaLongo(data) + '  ·  ' + hora + '  ·  do Diego',
+      manchete: semEmoji(t.titulo || '').replace(/\s+-\s+\d{1,2}(h\d{0,2}|\/\d{1,2})$/, ''), rotNum: 'Dólar às ' + hora, num: num, cor: sg, selo: selo,
+      cotacao: cot != null ? 'R$ ' + F.num(cot, 3) : '', ontem: ant ? 'R$ ' + F.num(ant, 3) : '', blocos: blocosDoTexto(resto), texto: resto,
+      foto: (ft && /\/Ag[êe]ncia Brasil$/.test(ft.credito || '') ? fotoSegura(ft) : null) || fotoReserva('tx:' + data + ':' + t.id) };
+  }
+  function htmlMotivo(mt) {
+    return '<span class="fi-mot"><small>' + esc(mt.rotNum) + '</small><span class="fi-mot-l"><strong class="c-' + mt.cor + '">' + esc(mt.num) + '</strong><i class="c-' + mt.cor + '">' + esc(mt.selo) + '</i></span>' +
+      (mt.cotacao || mt.ontem ? '<span class="fi-mot-d">' + (mt.cotacao ? '<span><small>Cotação</small><b>' + esc(mt.cotacao) + '</b></span>' : '') + (mt.ontem ? '<span><small>Fechamento de ontem</small><b>' + esc(mt.ontem) + '</b></span>' : '') + '</span>' : '') + '</span>';
+  }
   function infoDoResultadoTexto(rt, data, hora) {
     var x = diaDaChave(data), fc = x ? fechamentoDia(x) : {}, sg = sinal(fc.pct), hoje = estado.dados && data === hojeData(estado.dados);
     return { tipo: 'texto', data: data, sub: 'Resultado', rotulo: diaLongo(data) + '  ·  ' + hora + '  ·  ' + (rt.pais === 'BR' ? 'Brasil' : 'EUA'),
@@ -1752,6 +1783,7 @@
     var data = F.dataISO(e.em), fm = EXTRA.fotosMesa || {}, ft = fm[data + ':tx:' + String(e.id).replace(/^dg-/, '')];
     var rtE = resultadoDoTexto(e, data); if (rtE) return infoDoResultadoTexto(rtE, data, horaDe(e.em));
     var nE = numeroDoTexto(e, data, horaDe(e.em)); if (nE) return nE;
+    var mE = motivoDoTexto(e, data, horaDe(e.em)); if (mE) return mE;
     var rot = diaCurto(data).toUpperCase() + ' ' + MESES[+data.slice(5, 7) - 1].toUpperCase() + '  ·  ' + horaDe(e.em).toUpperCase() + '  ·  DO DIEGO';
     return { tipo: 'texto', data: data, sub: 'Do Diego', rotulo: rot, manchete: semEmoji(e.titulo || '').replace(/\s+-\s+\d{1,2}h\d{0,2}$/, ''), blocos: blocosDoTexto(e.texto),
       foto: (ft && /\/Ag[êe]ncia Brasil$/.test(ft.credito || '') ? fotoSegura(ft) : null) || fotoReserva('tx:' + data + ':' + e.id) };
@@ -1767,6 +1799,7 @@
       var t = textosDoDia(data).filter(function (x) { return String(x.id) === id; })[0]; if (!t) return null;
       var rtL = resultadoDoTexto(t, data); if (rtL) return infoDoResultadoTexto(rtL, data, horaDe(t.publicadoEm || t.criadoEm));
       var nL = numeroDoTexto(t, data, horaDe(t.publicadoEm || t.criadoEm)); if (nL) return nL;
+      var mL = motivoDoTexto(t, data, horaDe(t.publicadoEm || t.criadoEm)); if (mL) return mL;
       return { tipo: 'texto', data: data, sub: 'Do Diego', rotulo: rot(horaDe(t.publicadoEm || t.criadoEm), 'DO DIEGO'), manchete: semEmoji(t.titulo || '').replace(/\s+-\s+\d{1,2}h\d{0,2}$/, ''), blocos: blocosDoTexto(t.texto), foto: foto };
     }
     var x = diaDaChave(data);
@@ -2020,8 +2053,9 @@
       var t = textosDoDia(data).filter(function (x) { return x.id === id; })[0]; if (!t) return;
       verNovidade('diego:texto:' + id, 'dg-' + id);
       var rtF = resultadoDoTexto(t, data);
+      var mtF = !rtF && motivoDoTexto(t, data, horaDe(t.publicadoEm || t.criadoEm));
       return abrirFolha('<p class="folha-eti">do Diego · ' + diaLongo(data).toLowerCase() + ' · ' + horaDe(t.publicadoEm || t.criadoEm) + '</p><h3>' + esc(rtF ? rtF.titulo : t.titulo) + '</h3>' +
-        (rtF ? htmlDestaque(rtF.dq, 'fi-num') + (rtF.dq.resto ? '<p class="folha-sub fi-noticia">' + esc(rtF.dq.resto) + '</p>' : '') + '<p class="fi-fonte">Fonte: ' + esc(rtF.fonte) + '</p>' : '') + '<div class="rico-claro">' + textoRico(t.texto) + '</div>' + naSuaMesa(t) + '<button class="folha-leve" type="button" data-fechar>Fechar</button>', true, 'item'); // 09/12 (Diego): o texto primeiro, "Na sua mesa" discreto depois
+        (rtF ? htmlDestaque(rtF.dq, 'fi-num') + (rtF.dq.resto ? '<p class="folha-sub fi-noticia">' + esc(rtF.dq.resto) + '</p>' : '') + '<p class="fi-fonte">Fonte: ' + esc(rtF.fonte) + '</p>' : mtF ? htmlMotivo(mtF) : '') + '<div class="rico-claro">' + textoRico(mtF ? mtF.texto : t.texto) + '</div>' + naSuaMesa(t) + '<button class="folha-leve" type="button" data-fechar>Fechar</button>', true, 'item'); // 09/12 (Diego): o texto primeiro, "Na sua mesa" discreto depois
     }
     var x = diaDaChave(data); if (!x) return;
     var f = fatosDoDia(x.d).filter(function (y) { return y.id === id; })[0]; if (!f) return;
@@ -2044,6 +2078,9 @@
   function sentidoDoTexto(t) {
     // fechamento: vale o sentido do dia inteiro, não as frases de dentro do texto
     if (/fechamento/i.test(t.titulo || '')) { var cq = estado.dados && estado.dados.cotacao, vf = cq && cq.valor != null && cq.fechamentoAnterior ? (cq.valor / cq.fechamentoAnterior - 1) * 100 : null; if (vf != null) return vf > 0.05 ? 'alta' : vf < -0.05 ? 'queda' : null; }
+    // 10/12: "por que o dólar subiu/caiu" vale o título ("o alívio não apareceu" no texto virava alívio numa alta de 1,4%)
+    if (/^\s*por que o d[óo]lar subiu/i.test(t.titulo || '')) return 'alta';
+    if (/^\s*por que o d[óo]lar caiu/i.test(t.titulo || '')) return 'queda';
     var x = ((t.titulo || '') + ' ' + (t.texto || '')).toLowerCase();
     if (/perdeu força|perde força|reduz a alta|reduziu a alta|devolve|devolveu|alívio|recua|recuou/.test(x)) return 'alivio';
     if (/[▼🔻]|caiu|cai |queda|em baixa/.test(x)) return 'queda';
