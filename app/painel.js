@@ -196,7 +196,7 @@
   function fitaHTML(d, vMin, vMax, ab) {
     var c = d.cotacao;
     return '<div class="fita" data-modo="' + estado.fita + '">' +
-      '<div class="fita-graf"><div class="fita-leg leg"><span><i></i>À vista</span><span class="leg-ontem"><i class="ontem"></i>' + refDia(d).Nome + '</span>' + (alertas().length ? '<span class="leg-aviso"><i></i>' + (alertas().length > 1 ? 'Seus avisos' : 'Seu aviso') + '</span>' : '') + '</div><div class="fig" id="fig"><svg role="group" aria-label="Gráfico do dólar à vista. Use as setas para ir de um fato a outro."></svg></div><div class="fita-midia" id="fita-midia"></div></div>' +
+      '<div class="fita-graf"><div class="fita-leg leg"><span class="leg-vista"><i></i>À vista</span><span class="leg-ontem"><i class="ontem"></i>' + refDia(d).Nome + '</span>' + (alertas().length ? '<span class="leg-aviso"><i></i>' + (alertas().length > 1 ? 'Seus avisos' : 'Seu aviso') + '</span>' : '') + '</div><div class="fig" id="fig"><svg role="group" aria-label="Gráfico do dólar à vista. Use as setas para ir de um fato a outro."></svg></div><div class="fita-midia" id="fita-midia"></div></div>' +
       (EM_WEB ? '<div class="fita-semana"><span>Faixa da semana</span><b></b>' + botaoAlerta() + '<button type="button" class="graf-env" data-graf-env aria-label="Enviar o gráfico da semana">' + I_ENVIAR + '</button></div>' : '') +
       '<div class="fita-faixa">' + (EM_WEB ? botaoAlerta() + '<button type="button" class="graf-env" data-graf-env aria-label="Enviar o gráfico do dia">' + I_ENVIAR + '</button>' : '') + '<button type="button" class="stats-dobra" data-dobra aria-expanded="' + !!estado.statsAberto + '"><span>Faixa do dia</span><b>' + (vMin != null && vMax != null ? 'R$ ' + F.num(vMin, 3) + ' a ' + F.num(vMax, 3) : 'sem dados') + '</b><i aria-hidden="true"></i></button>' +
       '<div class="stats' + (!estado.statsAberto ? ' recolhido' : '') + '">' +
@@ -643,16 +643,6 @@
 
   // 06/12 (Diego): a linha do aviso aparece no Dia, na Semana e no Mês, até o dólar chegar lá ou o cliente tirar.
   // Rótulos à direita, um embaixo do outro quando há mais de um aviso perto (no máximo 4 avisos).
-  // 10/12 (Diego): legenda curta ao lado da taxa de agora: Ontem (se a linha aparece) e Alerta; o alerta longe da taxa
-  // do dia mostra o valor e a setinha ali, em vez de uma etiqueta presa no alto da linha
-  function legendaAlerta(fig, avs, lo, hi, temOntem) {
-    var leg = fig.closest('.fita-graf'), lg = leg && leg.querySelector('.fita-leg'); if (!lg) return;
-    var on = lg.querySelector('.leg-ontem'); if (on) on.style.display = temOntem ? '' : 'none';
-    var la = lg.querySelector('.leg-aviso'); if (!la) return;
-    var fora = avs.filter(function (a) { return a.valor < lo || a.valor > hi; }).sort(function (a, b) { return Math.abs(a.valor - (lo + hi) / 2) - Math.abs(b.valor - (lo + hi) / 2); });
-    var dentro = avs.length - fora.length;
-    la.innerHTML = fora.length && !dentro ? '<b class="leg-al-fora">Alerta ' + F.num(fora[0].valor, 2) + (fora[0].valor > hi ? ' ↑' : ' ↓') + '</b>' : '<i></i>' + (avs.length > 1 ? 'Alertas' : 'Alerta');
-  }
   function linhasDeAviso(avs, lo, hi, Y, x0, x1, topo, base, foraNaLegenda) {
     // a linha pontilhada e o valor colado na borda esquerda, na altura da linha (a direita é do ponto de agora e do vídeo).
     // Linhas primeiro, etiquetas por cima; etiquetas muito perto descem para não se cobrir.
@@ -661,7 +651,7 @@
       var dentro = a.valor >= lo && a.valor <= hi, ya = dentro ? Y(a.valor) : a.valor > hi ? topo + 8 : base - 8;
       // 10/12 (Diego): o nome é "Alerta"; no Dia, alerta fora da escala vai para a legenda (não cobre a linha)
       if (!dentro && foraNaLegenda) return;
-      var txt = EM_WEB ? 'Alerta ' + F.num(a.valor, 3) + (dentro ? '' : a.valor > hi ? ' ↑' : ' ↓') : (dentro ? '' : a.valor > hi ? 'acima ' : 'abaixo ') + F.num(a.valor, 3);
+      var txt = EM_WEB ? 'Alerta ' + F.num(a.valor, 3) : (dentro ? '' : a.valor > hi ? 'acima ' : 'abaixo ') + F.num(a.valor, 3);
       if (dentro) linhas += '<line class="aviso-lin" x1="' + x0 + '" x2="' + x1 + '" y1="' + ya.toFixed(1) + '" y2="' + ya.toFixed(1) + '"/>';
       var tw = txt.length * 6.1 + 10, tx = x0 + 2, ty = Math.max(topo - 4, Math.min(base - 16, ya - 8));
       for (var k = 0; k < 6 && usados.some(function (u) { return Math.abs(u - ty) < 17; }); k++) ty += 17;
@@ -778,7 +768,7 @@
     if (EM_WEB && estado.fita !== 'dia') return desenharPeriodo();
     var svg = fig.querySelector('svg'), s = d.serie || [], c = d.cotacao;
     var W = fig.clientWidth || 360, H = fig.clientHeight || 170;
-    var pl = 36, pr = 14, pt = EM_WEB ? (midiaDoDia(hojeData(d)).length ? FAIXA_MIDIA.topo + FAIXA_MIDIA.alt + 10 : 38) : 22, pb = 22;
+    var pl = 36, pr = 14, pt = EM_WEB ? (midiaDoDia(hojeData(d)).length ? FAIXA_MIDIA.topo + FAIXA_MIDIA.alt + 10 : 58) : 22, pb = 22;
     if (EM_WEB) { var cm = $('#fita-midia'); if (cm) cm.innerHTML = ''; }
     if (!s.length) {
       // 07/12 (Diego: app sem informação de manhã): sem preço do dia ainda, nada quebra; avisa quando a linha começa
@@ -803,6 +793,8 @@
     avs.forEach(function (a) { if (EM_WEB ? a.valor >= lo0 - (hi0 - lo0) * .3 && a.valor <= hi0 + (hi0 - lo0) * .3 : Math.abs(a.valor / ref0 - 1) <= 0.02) vals.push(a.valor); });
     var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), rg = Math.max(hi - lo, EM_WEB ? 0.008 : 0.02);
     if (EM_WEB) { lo -= rg * 0.14; hi += rg * 0.12; } else { lo -= rg * 0.25; hi += rg * 0.3; }
+    // 10/12 (Diego): alerta longe da taxa do dia fica com a etiqueta no alto (ou embaixo), numa faixa livre, sem cobrir a linha
+    if (EM_WEB) { var sp = (hi - lo) / Math.max(40, H - pt - pb) * 24; if (avs.some(function (a) { return a.valor > hi; })) hi += sp; if (avs.some(function (a) { return a.valor < lo; })) lo -= sp; }
     var X = function (h) { return pl + (h - h0) / (h1 - h0) * (W - pl - pr); };
     var Y = function (v) { return pt + (hi - v) / (hi - lo) * (H - pt - pb); };
     var g = '<defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#83B8F2" stop-opacity=".14"/><stop offset="1" stop-color="#83B8F2" stop-opacity="0"/></linearGradient></defs>';
@@ -814,8 +806,7 @@
     }
     for (var hx = h0, passoH = h1 - h0 > 9 ? 2 : 1; hx <= h1; hx += passoH) if (!EM_WEB || hx < h1 - 0.01) g += '<text x="' + X(hx) + '" y="' + (H - 4) + '" text-anchor="middle">' + hx + 'h</text>';
     if (c.fechamentoAnterior && c.fechamentoAnterior >= lo && c.fechamentoAnterior <= hi) g += '<line class="ontem" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(c.fechamentoAnterior) + '" y2="' + Y(c.fechamentoAnterior) + '"/>';
-    var lav = linhasDeAviso(avs, lo, hi, Y, pl, W - pr, pt, H - pb, EM_WEB); g += lav.linhas;
-    if (EM_WEB) legendaAlerta(fig, avs, lo, hi, c.fechamentoAnterior && c.fechamentoAnterior >= lo && c.fechamentoAnterior <= hi);
+    var lav = linhasDeAviso(avs, lo, hi, Y, pl, W - pr, pt, H - pb); g += lav.linhas;
     var pts = s.map(function (p, i) { return [X(hs[i]), Y(p.valor)]; });
     var linha = pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
     g += '<path d="' + linha + ' L' + pts[pts.length - 1][0].toFixed(1) + ' ' + (H - pb) + ' L' + pts[0][0].toFixed(1) + ' ' + (H - pb) + 'Z" fill="url(#area)"/>';
@@ -1243,7 +1234,7 @@
   // camada dos vídeos e áudios por cima do gráfico: miniatura em pé, presa por uma linha ao ponto
   // 07/12 (Diego): no Dia a capa do vídeo/áudio fica numa faixa no alto do gráfico, abaixo da legenda, e não cobre
   // linha, eixo nem a etiqueta do aviso; um fio fino desce até o ponto da hora certa. Semana/Mês seguem pendurados.
-  var FAIXA_MIDIA = { topo: 34, alt: 40, esq: 36 }; // 09/12: abaixo da linha da taxa de agora
+  var FAIXA_MIDIA = { topo: 54, alt: 40, esq: 36 }; // 09/12: abaixo da linha da taxa de agora (10/12: e da legenda em cima dela)
   function pendurarMidia(itens, faixa) {
     var cam = $('#fita-midia'); if (!cam) return;
     var lw = cam.clientWidth || 390, fios = '';
