@@ -102,6 +102,14 @@ jobs:
         run: |
           mkdir -p ~/.appstoreconnect/private_keys
           printf '%s' "$ASC_KEY_P8" > ~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
+      - name: Certificado e perfis temporários (pela chave da App Store Connect)
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          pip3 install --break-system-packages -q pyjwt cryptography requests || pip3 install -q pyjwt cryptography requests
+          python3 ferramentas/assinar_ios.py preparar
       - name: Arquivar, assinar e enviar
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
@@ -110,12 +118,15 @@ jobs:
         run: |
           set -o pipefail
           K=~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
-          AUTH="-allowProvisioningUpdates -authenticationKeyPath $K -authenticationKeyID $ASC_KEY_ID -authenticationKeyIssuerID $ASC_ISSUER_ID"
           xcodebuild -project ios/Spot.xcodeproj -scheme Spot -configuration Release -destination 'generic/platform=iOS' \
-            -archivePath build/Spot.xcarchive DEVELOPMENT_TEAM=$APPLE_TEAM_ID CURRENT_PROJECT_VERSION=${{ github.run_number }} $AUTH archive | tail -40
-          cat > export.plist <<PL
-          <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string>
-          <key>teamID</key><string>$APPLE_TEAM_ID</string><key>signingStyle</key><string>automatic</string></dict></plist>
-          PL
-          xcodebuild -exportArchive -archivePath build/Spot.xcarchive -exportOptionsPlist export.plist -exportPath build/exportado $AUTH | tail -40
+            -archivePath build/Spot.xcarchive DEVELOPMENT_TEAM=$APPLE_TEAM_ID CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Apple Distribution" OTHER_CODE_SIGN_FLAGS="--keychain $SPOT_KEYCHAIN" \
+            SPOT_PERFIL_APP="$SPOT_PERFIL_APP" SPOT_PERFIL_WIDGET="$SPOT_PERFIL_WIDGET" archive | tail -60
+          xcodebuild -exportArchive -archivePath build/Spot.xcarchive -exportOptionsPlist export.plist -exportPath build/exportado \
+            -allowProvisioningUpdates -authenticationKeyPath $K -authenticationKeyID $ASC_KEY_ID -authenticationKeyIssuerID $ASC_ISSUER_ID | tail -60
+      - name: Revogar o certificado temporário
+        if: always()
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: python3 ferramentas/assinar_ios.py limpar
