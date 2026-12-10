@@ -21,7 +21,7 @@
     "fonte": "InfoMoney",
     "fonteUrl": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-10122026/"
   },
-  "resumo": "Hoje sai a inflação dos EUA, às 10h30, com expectativa de 3,7% em 12 meses. Ontem o dólar caiu 0,66%. O banco central americano subiu os juros em 0,25 ponto e indicou novas altas em 2027; o Copom manteve a Selic em 13,75%. A Câmara aprovou o ajuste fiscal, que segue para o Senado.",
+  "resumo": "Dólar fechou a R$ 5,782 (+1,69%). O exterior mandou no dia: o dólar ganhou força no mundo e o real caiu junto com os emergentes.",
   "serie": [
     {
       "id": "p1019",
@@ -303,5 +303,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-10T17:48:31-03:00"
+  "atualizadoEm": "2026-12-10T17:48:33-03:00"
 }
