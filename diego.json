@@ -49,7 +49,17 @@
       "criadoEm": "2026-12-10T10:20:05-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-10T10:20:05-03:00"
+    },
+    {
+      "id": "20261210-102017-alerta-motivo-e6a7",
+      "tipo": "alerta-motivo",
+      "titulo": "Por que o dólar subiu",
+      "texto": "*Por que o dólar subiu - 10/12 (10h25)*\n\n• *Exterior:* dólar ganha força no mundo (+0,2%) e as bolsas americanas recuam (Nasdaq futuro -0,8%), ainda sob o recado de mais juros nos EUA e à espera da inflação americana, às 10h30.\n• *Brasil:* mercado local acompanha a cautela; o Ibovespa cai 0,9% enquanto o Senado se prepara para votar a PEC do pacote fiscal.",
+      "resumo": "Dólar forte no mundo e bolsas em queda antes da inflação dos EUA, às 10h30.",
+      "criadoEm": "2026-12-10T10:20:17-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-10T10:20:17-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-10T10:20:05-03:00"
+  "atualizadoEm": "2026-12-10T10:20:17-03:00"
 }
