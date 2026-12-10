@@ -4,16 +4,6 @@
   "audio": null,
   "textos": [
     {
-      "id": "20261210-062951-expectativa-4391",
-      "tipo": "expectativa",
-      "titulo": "Expectativa do dólar hoje - 10/12",
-      "texto": "*EXPECTATIVA DO DÓLAR HOJE - 10/12*\n\n*Termômetros do pré-mercado (6h30)*\n• *Dólar global (DXY):* 104,82 (+0,2%) ▲\n• *Juros EUA 10 anos:* estável\n• *Nasdaq futuro:* -1,2% ▼\n• *Petróleo Brent:* US$ 89,45 (estável)\n• *Emergentes em NY (EEM):* -1,3% ▼\n\n_Ontem: dólar R$ 5,686 | PTAX R$ 5,6853_\n\n*Da noite para cá*\n• *Brasília:* Câmara aprovou o ajuste fiscal; texto vai ao Senado.\n• *Copom:* Selic mantida em 13,75%, sem sinal de corte.\n\n*Hoje:* 9h serviços | Senado vota PEC do pacote fiscal\n\n*DESTAQUE DO DIA*\n*10h30 → inflação nos EUA (CPI de novembro)*\nEsperado: 3,7% em 12 meses.",
-      "resumo": "Destaque: inflação nos EUA às 10h30. Ontem: dólar R$ 5,686 | PTAX R$ 5,6853",
-      "criadoEm": "2026-12-10T06:29:51-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-10T06:29:51-03:00"
-    },
-    {
       "id": "20261210-062955-vies-31d2",
       "tipo": "vies",
       "titulo": "Viés para a abertura - 10/12",
@@ -32,7 +22,17 @@
       "criadoEm": "2026-12-10T06:29:58-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-10T06:29:58-03:00"
+    },
+    {
+      "id": "20261210-084546-expectativa-6f91",
+      "tipo": "expectativa",
+      "titulo": "Expectativa do dólar · 10/12 (8h45)",
+      "texto": "*EXPECTATIVA DO DÓLAR HOJE - 10/12*\n\n*Termômetros do pré-mercado (8h45)*\n• *Dólar global (DXY):* 104,81 (+0,2%) ▲\n• *Juros EUA 10 anos:* estável\n• *Nasdaq futuro:* -0,7% ▼\n• *Petróleo Brent:* US$ 89,98 (+0,3%) ▲\n• *EWZ (Brasil em NY):* -0,5% ▼\n\n_Ontem: dólar R$ 5,686 | PTAX R$ 5,6853_\n\n*Da noite para cá*\n• *Brasília:* Câmara aprovou o ajuste fiscal; texto vai ao Senado.\n• *Copom:* Selic mantida em 13,75%, sem sinal de corte.\n\n*Hoje:* 9h serviços | Senado vota PEC do pacote fiscal\n\n*DESTAQUE DO DIA*\n*10h30 → inflação nos EUA (CPI de novembro)*\nEsperado: 3,7% em 12 meses.",
+      "resumo": "Termômetros atualizados: Brasil em NY cai 0,5% e Nasdaq futuro recua 0,7%. Destaque: inflação nos EUA às 10h30.",
+      "criadoEm": "2026-12-10T08:45:46-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-10T08:45:46-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-10T06:29:58-03:00"
+  "atualizadoEm": "2026-12-10T08:45:46-03:00"
 }
