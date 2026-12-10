@@ -1,45 +1,38 @@
 {
   "versao": 1,
-  "data": "2026-12-09",
-  "audio": {
-    "id": "20261209-090831",
-    "url": "https://app.mesadecambio.com.br/audios/20261209-090715.m4a",
-    "titulo": "Áudio da manhã",
-    "resumo": null,
-    "duracaoSeg": 174,
-    "em": "2026-12-09T09:08:31-03:00"
-  },
+  "data": "2026-12-10",
+  "audio": null,
   "textos": [
     {
-      "id": "20261209-063040-vies-2174",
-      "tipo": "vies",
-      "titulo": "Viés para a abertura · 09/12",
-      "texto": "*Viés para a abertura - 09/12*\n\n*sem direção definida* na abertura. No radar: a *decisão de juros nos EUA, às 16h*, e o *Copom, às 18h30*.",
-      "resumo": "Sem direção definida na abertura. No radar, juros nos EUA às 16h e Copom às 18h30.",
-      "criadoEm": "2026-12-09T06:30:40-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-09T06:30:40-03:00"
-    },
-    {
-      "id": "20261209-063043-agenda-1fd5",
-      "tipo": "agenda",
-      "titulo": "Agenda do câmbio · 09/12",
-      "texto": "*AGENDA DO CÂMBIO DA QUARTA-FEIRA - 09/12*\n\n• *14:30* - Fluxo cambial semanal (Banco Central)\n• *16:00* - Decisão de juros nos EUA (Fed)\n• *16:30* - Entrevista do presidente do Fed\n• *18:30* - Decisão de juros no Brasil (Copom)\n\n*Sexta (11/12):* IPCA de novembro (9h)",
-      "resumo": "Hoje: fluxo cambial às 14h30, juros nos EUA às 16h e Copom às 18h30.",
-      "criadoEm": "2026-12-09T06:30:43-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-09T06:30:43-03:00"
-    },
-    {
-      "id": "20261209-084555-expectativa-fa65",
+      "id": "20261210-062951-expectativa-4391",
       "tipo": "expectativa",
-      "titulo": "Expectativa do dólar hoje - 09/12 (8h45)",
-      "texto": "*EXPECTATIVA DO DÓLAR HOJE - 09/12*\n\n*Termômetros do pré-mercado (8h45)*\n• *Dólar global (DXY):* 104,79 (estável)\n• *Juros EUA 10 anos:* leve queda ▼\n• *Nasdaq futuro:* -0,9% ▼\n• *Petróleo Brent:* US$ 88,15 (estável)\n• *EWZ (Brasil em NY):* estável\n\n_Ontem: dólar R$ 5,724 | PTAX R$ 5,7726_\n\n*Da noite para cá*\n• *Brasília:* acordo reduz corte de emendas a R$ 11 bi.\n• *Exterior:* Nasdaq futuro cai à espera do Fed.\n\n*Hoje:* 14h30 fluxo cambial | Câmara pode votar ajuste fiscal\n\n*DESTAQUE DO DIA*\n*16h → juros nos EUA | 18h30 → Copom*\nEsperado: +0,25 ponto lá e Selic mantida em 13,75%.",
-      "resumo": null,
-      "criadoEm": "2026-12-09T08:45:55-03:00",
+      "titulo": "Expectativa do dólar hoje - 10/12",
+      "texto": "*EXPECTATIVA DO DÓLAR HOJE - 10/12*\n\n*Termômetros do pré-mercado (6h30)*\n• *Dólar global (DXY):* 104,82 (+0,2%) ▲\n• *Juros EUA 10 anos:* estável\n• *Nasdaq futuro:* -1,2% ▼\n• *Petróleo Brent:* US$ 89,45 (estável)\n• *Emergentes em NY (EEM):* -1,3% ▼\n\n_Ontem: dólar R$ 5,686 | PTAX R$ 5,6853_\n\n*Da noite para cá*\n• *Brasília:* Câmara aprovou o ajuste fiscal; texto vai ao Senado.\n• *Copom:* Selic mantida em 13,75%, sem sinal de corte.\n\n*Hoje:* 9h serviços | Senado vota PEC do pacote fiscal\n\n*DESTAQUE DO DIA*\n*10h30 → inflação nos EUA (CPI de novembro)*\nEsperado: 3,7% em 12 meses.",
+      "resumo": "Destaque: inflação nos EUA às 10h30. Ontem: dólar R$ 5,686 | PTAX R$ 5,6853",
+      "criadoEm": "2026-12-10T06:29:51-03:00",
       "origem": "rotina",
-      "publicadoEm": "2026-12-09T08:45:55-03:00"
+      "publicadoEm": "2026-12-10T06:29:51-03:00"
+    },
+    {
+      "id": "20261210-062955-vies-31d2",
+      "tipo": "vies",
+      "titulo": "Viés para a abertura - 10/12",
+      "texto": "*Viés para a abertura - 10/12*\n\n*leve alta* ▲ na abertura. No radar: a *inflação nos EUA, às 10h30*, e a *votação do pacote fiscal no Senado*.",
+      "resumo": "Leve alta na abertura",
+      "criadoEm": "2026-12-10T06:29:55-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-10T06:29:55-03:00"
+    },
+    {
+      "id": "20261210-062958-agenda-25df",
+      "tipo": "agenda",
+      "titulo": "Agenda do câmbio da quinta-feira - 10/12",
+      "texto": "*AGENDA DO CÂMBIO DA QUINTA-FEIRA - 10/12*\n\n• *09:00* - Serviços de outubro (IBGE)\n• *10:30* - Inflação nos EUA (CPI de novembro)\n• *10:30* - Pedidos de seguro-desemprego nos EUA\n• *Manhã* - Senado vota PEC do pacote fiscal\n\n*Sexta (11/12):* IPCA de novembro (9h)",
+      "resumo": "9h serviços | 10h30 inflação nos EUA | Senado vota PEC do pacote fiscal",
+      "criadoEm": "2026-12-10T06:29:58-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-10T06:29:58-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-09T09:08:31-03:00"
+  "atualizadoEm": "2026-12-10T06:29:58-03:00"
 }

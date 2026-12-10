@@ -92,6 +92,7 @@
     return cadeia.then(function () {
       progresso('Pedindo a publicação…');
       var pedido = { versao: 1, id: id, criadoEm: new Date().toISOString(), destinos: escolha.destinos, legenda: escolha.legenda, midias: midias };
+      var sug = window.__sugestao || {}; if (sug.id) { pedido.postId = sug.id; if (sug.titulo) pedido.titulo = sug.titulo; }
       if (midiasSt.length) pedido.midiasStories = midiasSt;
       if (escolha.quando) pedido.quando = escolha.quando;
       return E.gravar(base + 'pedido.json', E.b64DeTexto(JSON.stringify(pedido, null, 1)), 'Instagram ' + id + ': pedido', REPO, RAMO);
@@ -111,6 +112,7 @@
       if (botao) { botao.disabled = false; botao.textContent = txt; }
       aviso(escolhida.quando ? 'Agendado. Sai no horário marcado.' : 'Enviado. Entra no Instagram em poucos minutos.');
       atualizar();
+      if (window.MesaFila) window.MesaFila.carregar(true).catch(function () {});
     }, function (e) {
       if (botao) { botao.disabled = false; botao.textContent = txt; }
       if (e && e.message !== 'cancelado') aviso('Não publicou: ' + e.message, true);

@@ -28,6 +28,7 @@
 
   /* O post em foco: o rascunho deste aparelho ou um post da semana (contexto = id do post).
      Mudanças num post da semana ficam guardadas neste aparelho até ele ser publicado. */
+  var original = null;
   var contexto = null; // { id, base } quando é post da semana
   var post = carregar(CHAVE) || clonar(EXEMPLO_A);
   var atual = 0;
@@ -105,7 +106,7 @@
   }
 
   /* ---------- campos ---------- */
-  function comImagem() { return M.layout(post, atual) !== 'texto' || !!post.slides[atual].imagem; }
+  function comImagem() { var l = M.layout(post, atual); return l === 'resultado' ? !!post.slides[atual].imagem : (l !== 'texto' || !!post.slides[atual].imagem); }
   function montarCampos() {
     var s = post.slides[atual];
     $('#n-slide').textContent = post.tipo === 'C' ? 'Este post' : 'Slide ' + (atual + 1);
@@ -114,6 +115,10 @@
     $('#f-fonte').value = s.fonte || '';
     $('#f-rotulos').value = s.rotulos || '';
     $('#f-credito').value = s.credito || '';
+    document.body.classList.toggle('lay-res', M.layout(post, atual) === 'resultado');
+    var o = original && original.slides[atual];
+    $('#bt-foto-original').style.display = (o && o.imagem && o.imagem !== post.slides[atual].imagem) ? '' : 'none';
+    ['rotulo', 'numeroRotulo', 'numero', 'antes'].forEach(function (k) { $('#f-' + k).value = s[k] || ''; });
     $('#f-foco').value = Math.round((s.foco == null ? 0.5 : s.foco) * 100);
     $('#f-zoom').value = Math.round((s.zoom || 1) * 100);
     document.body.classList.toggle('com-imagem', comImagem());
@@ -141,6 +146,7 @@
   }
   ligar('#f-titulo', 'titulo'); ligar('#f-texto', 'texto'); ligar('#f-fonte', 'fonte');
   ligar('#f-rotulos', 'rotulos'); ligar('#f-credito', 'credito');
+  ['rotulo', 'numeroRotulo', 'numero', 'antes'].forEach(function (k) { ligar('#f-' + k, k); });
   ligar('#f-foco', 'foco', function (v) { return Number(v) / 100; });
   ligar('#f-zoom', 'zoom', function (v) { return Number(v) / 100; });
   $('#f-legenda').addEventListener('input', function (e) { post.legenda = e.target.value; contarLegenda(); salvar(); });
@@ -179,7 +185,7 @@
   })();
 
   /* ---------- desenho de cada slide ---------- */
-  var LAYS = [['texto', 'Só texto'], ['foto', 'Foto com título'], ['caixa', 'Frase na caixa']];
+  var LAYS = [['texto', 'Só texto'], ['foto', 'Foto com título'], ['caixa', 'Frase na caixa'], ['resultado', 'Resultado']];
   function montarLayouts() {
     var el = $('#lays'); el.innerHTML = '';
     var atualL = M.layout(post, atual);
@@ -188,11 +194,12 @@
       var c = document.createElement('canvas'); c.width = M.W; c.height = M.altura(post); b.appendChild(c);
       b.appendChild(document.createTextNode(l[1]));
       var cp = clonar(post); cp.slides[atual].layout = l[0];
-      if (l[0] !== 'texto' && !cp.slides[atual].imagem) cp.slides[atual].imagem = EXEMPLO_C.slides[0].imagem;
+      if (l[0] !== 'texto' && l[0] !== 'resultado' && !cp.slides[atual].imagem) cp.slides[atual].imagem = EXEMPLO_C.slides[0].imagem;
       M.desenhar(c, cp, atual);
       b.addEventListener('click', function () {
         var s = post.slides[atual]; s.layout = l[0];
-        if (l[0] !== 'texto' && !s.imagem) aviso('Escolha uma foto para este slide em "Trocar foto"');
+        if (l[0] === 'resultado' && !s.numero) s.numero = '0,00%';
+        if (l[0] !== 'texto' && l[0] !== 'resultado' && !s.imagem) aviso('Escolha uma foto para este slide em "Trocar foto"');
         mudou(true);
       });
       el.appendChild(b);
@@ -228,12 +235,32 @@
         c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
         var sl = post.slides[atual];
         sl.imagem = c.toDataURL('image/jpeg', 0.86); sl.credito = ''; sl.foco = 0.5; sl.focoX = 0.5; sl.zoom = 1;
+        if (window.__guardarFoto) window.__guardarFoto(sl.imagem, arq.name); // fica em Suas fotos para usar de novo
         if (M.layout(post, atual) === 'texto') sl.layout = 'foto';
         mudou(true);
       };
       im.src = leitor.result;
     };
     leitor.readAsDataURL(arq); e.target.value = '';
+  });
+  // foto escolhida em "Suas fotos" (acervo.js)
+  window.__usarFoto = function (dataUrl) {
+    var sl = post.slides[atual];
+    sl.imagem = dataUrl; sl.credito = ''; sl.foco = 0.5; sl.focoX = 0.5; sl.zoom = 1;
+    if (M.layout(post, atual) === 'texto') sl.layout = 'foto';
+    mudou(true);
+  };
+  $('#bt-foto-original').addEventListener('click', function () {
+    var o = original && original.slides[atual]; if (!o) return;
+    var sl = post.slides[atual];
+    ['imagem', 'credito', 'foco', 'focoX', 'zoom', 'layout'].forEach(function (k) { if (o[k] == null) delete sl[k]; else sl[k] = o[k]; });
+    aviso('Imagem original de volta');
+    mudou(true);
+  });
+  $('#bt-sem-foto').addEventListener('click', function () {
+    var sl = post.slides[atual]; sl.imagem = ''; sl.credito = '';
+    if (M.layout(post, atual) === 'foto' || M.layout(post, atual) === 'caixa') sl.layout = 'texto';
+    mudou(true);
   });
   $('#bt-esq').addEventListener('click', function () { mover(-1); });
   $('#bt-dir').addEventListener('click', function () { mover(1); });
@@ -315,6 +342,7 @@
   // p = post; ctx = { id, base } para posts da semana, null para o rascunho
   window.__abrirPost = function (p, ctx) {
     contexto = ctx || null;
+    original = ctx ? clonar(p) : null; // versão que veio do sistema, para "Voltar à imagem original"
     var guardado = contexto ? carregar(chaveAtual()) : null;
     if (guardado && guardado.base === contexto.base && guardado.post) post = guardado.post; // mudanças feitas neste aparelho
     else { post = clonar(p); if (contexto) try { localStorage.removeItem(chaveAtual()); } catch (e) {} }

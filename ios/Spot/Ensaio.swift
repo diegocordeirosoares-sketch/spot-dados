@@ -14,10 +14,36 @@ enum Ensaio {
     } catch (e) {}
     """
 
+    /// Nos testes, usa o dia já fechado que o site local mostra (hoje.json + linha do servidor daquele dia).
+    @MainActor
+    static func doDiaFechado() async -> Cotacao? {
+        guard UserDefaults.standard.string(forKey: "base") != nil,
+              let u = URL(string: "../hoje.json", relativeTo: Navegador.inicio)?.absoluteURL,
+              let d = await Fonte.pedir(u),
+              let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any],
+              let cot = j["cotacao"] as? [String: Any], let v = Fonte.numero(cot["valor"]),
+              let ed = j["edicao"] as? [String: Any], let dia = ed["data"] as? String else { return nil }
+        let ant = Fonte.numero(cot["fechamentoAnterior"])
+        var em = ISO8601DateFormatter().date(from: (cot["observadoEm"] as? String) ?? "") ?? Date()
+        if em.timeIntervalSince1970 < 1 { em = Date() }
+        var pontos: [Double]? = nil
+        if let su = URL(string: "https://spot-avisos.mesadecambio.workers.dev/serie?dia=" + dia), let sd = await Fonte.pedir(su),
+           let sj = try? JSONSerialization.jsonObject(with: sd) as? [String: Any], let p = sj["pontos"] as? [[String: Any]] {
+            let vs = p.compactMap { Fonte.numero($0["valor"]) }.filter { $0 > 1 }
+            if vs.count >= 2 { pontos = vs }
+        }
+        if pontos == nil, let se = j["serie"] as? [[String: Any]] { pontos = se.compactMap { Fonte.numero($0["valor"]) } }
+        let c = Cotacao(valor: v, variacaoPct: ant.map { (v / $0 - 1) * 100 } ?? 0, minima: pontos?.min(), maxima: pontos?.max(), em: em, pontos: pontos)
+        Loja.guardar(c)
+        return c
+    }
+
     @MainActor
     static func rodarSePedido() async {
         guard UserDefaults.standard.bool(forKey: "renderizarWidgets") else { return }
-        let c = await Fonte.buscar() ?? Loja.ultima() ?? .exemplo
+        var achou = await doDiaFechado()
+        if achou == nil { achou = await Fonte.buscar() }
+        let c = achou ?? Loja.ultima() ?? .exemplo
         if Loja.ultima() == nil { Loja.guardar(c) } // para a foto da tela sem internet
         let pasta = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("ensaio")
         try? FileManager.default.createDirectory(at: pasta, withIntermediateDirectories: true)
