@@ -43,7 +43,7 @@ await p.screenshot({path:O+'2-suas-fotos.png',fullPage:true});
 // 3. post: foto do acervo, voltar pelo botão, Esc e navegador, cabeçalho fixo
 const car=dados.posts.find(x=>x.post&&x.post.tipo==='B'&&x.sugestao.quando>'2026-12-10');
 await abrir(car.id);ok(await aberto(),'post não abriu');
-ok(/Agenda|Semana/.test(await p.textContent('#ab-voltar')),'botão Voltar sem nome');
+ok(/Agenda|Semana|Planejamento/.test(await p.textContent('#ab-voltar')),'botão Voltar sem nome');
 await p.click('#tira >> .mini >> nth=0').catch(()=>{});
 await p.click('#bt-acervo-foto');await p.waitForSelector('#fo-dlg:not([hidden]) .af-f');await p.waitForTimeout(500);
 await p.screenshot({path:O+'3-escolher-foto.png'});

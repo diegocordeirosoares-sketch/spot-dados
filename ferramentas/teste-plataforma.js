@@ -4,7 +4,7 @@ const { chromium, devices } = require('playwright'); const mock = require('./tes
 const modo = process.argv[2] || 'pc', fone = modo === 'fone', O = (process.env.SAIDA || '/tmp/') + 'pl-' + modo + '-';
 const BASE = 'http://localhost:8765/gerencial/conteudo/';
 const dados = JSON.parse(fs.readFileSync(process.env.PRONTOS));
-const ROTAS = ['inicio', 'agenda', 'posts', 'videos', 'fotos', 'acont', 'spot', 'pub', 'ajustes'];
+const ROTAS = ['inicio', 'agenda', 'posts', 'videos', 'modelos', 'refs', 'fotos', 'acont', 'spot', 'pub', 'ajustes'];
 (async () => {
   const b = await chromium.launch(); const er = [], falhas = [];
   const opts = fone ? { ...devices['iPhone 13'], timezoneId: 'America/Sao_Paulo' } : { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, timezoneId: 'America/Sao_Paulo' };
@@ -17,8 +17,8 @@ const ROTAS = ['inicio', 'agenda', 'posts', 'videos', 'fotos', 'acont', 'spot', 
   const hash = p => p.evaluate(() => location.hash);
   const aberto = p => p.evaluate(() => document.body.classList.contains('v-aberto'));
   async function menu(p, r) {
-    if (!fone) return p.click(`#pl-menu a[href="#${r}"]`);
-    if (['inicio', 'agenda', 'posts', 'videos'].includes(r)) return p.click(`#pl-baixo a[href="#${r}"]`);
+    if (!fone) return p.click(r === "ajustes" ? "#pl-ajustes" : `#pl-menu a[href="#${r}"]`);
+    if (['inicio', 'agenda', 'spot'].includes(r)) return p.click(`#pl-baixo a[href="#${r}"]`);
     await p.click('#pl-baixo a[href="#mais"]'); await p.waitForTimeout(200); await p.click(`#sec-mais a[href="#${r}"]`);
   }
 
@@ -38,9 +38,9 @@ const ROTAS = ['inicio', 'agenda', 'posts', 'videos', 'fotos', 'acont', 'spot', 
     if ((await hash(p)) !== '#' + r) falhas.push(`menu ${r}: endereço ${await hash(p)}`);
     const h1 = await p.textContent('#pl-h1');
     if (r !== 'inicio' && !h1) falhas.push(`tela ${r} sem título`);
-    const visivel = await p.evaluate(r => { const id = { inicio: 'sec-inicio', agenda: 'semana', posts: 'sec-posts', videos: 'sec-videos', fotos: 'sec-fotos', acont: 'sec-acont', spot: 'sec-spot', pub: 'sec-pub', ajustes: 'sec-ajustes' }[r]; const e = document.getElementById(id); return !!e && getComputedStyle(e).display !== 'none'; }, r);
+    const visivel = await p.evaluate(r => { const id = { modelos: 'sec-modelos', refs: 'sec-refs', inicio: 'sec-inicio', agenda: 'semana', posts: 'sec-posts', videos: 'sec-videos', fotos: 'sec-fotos', acont: 'sec-acont', spot: 'sec-spot', pub: 'sec-pub', ajustes: 'sec-ajustes' }[r]; const e = document.getElementById(id); return !!e && getComputedStyle(e).display !== 'none'; }, r);
     if (!visivel) falhas.push(`tela ${r} não aparece`);
-    const outras = await p.evaluate(r => ['sec-inicio', 'semana', 'sec-posts', 'sec-acont', 'sec-spot', 'sec-pub', 'sec-ajustes'].filter(id => { const e = document.getElementById(id); return e && getComputedStyle(e).display !== 'none'; }).length, r);
+    const outras = await p.evaluate(r => ['sec-inicio', 'semana', 'sec-posts', 'sec-acont', 'sec-spot', 'sec-pub', 'sec-ajustes', 'sec-modelos', 'sec-refs'].filter(id => { const e = document.getElementById(id); return e && getComputedStyle(e).display !== 'none'; }).length, r);
     if (outras > 1) falhas.push(`tela ${r}: ${outras} seções visíveis ao mesmo tempo`);
     await p.waitForTimeout(r === 'videos' || r === 'fotos' ? 1200 : 200);
     await p.screenshot({ path: O + '02-' + r + '.png' });
@@ -96,14 +96,16 @@ const ROTAS = ['inicio', 'agenda', 'posts', 'videos', 'fotos', 'acont', 'spot', 
   const nAg = await p.$$eval('#pr-lista .it', l => l.length); if (!nAg) falhas.push('agenda vazia');
   await p.click(fone ? '#pr-lista .dia.sel-m .it' : '#pr-lista .it'); await p.waitForTimeout(500);
   if (!(await aberto(p))) falhas.push('item da agenda não abriu');
-  const labA = await p.textContent('#ab-voltar'); if (!/Agenda/.test(labA)) falhas.push(`voltar da agenda diz "${labA}"`);
+  const labA = await p.textContent('#ab-voltar'); if (!/Planejamento/.test(labA)) falhas.push(`voltar da agenda diz "${labA}"`);
   await p.click('#ab-voltar'); await p.waitForTimeout(300);
   if ((await hash(p)) !== '#agenda') falhas.push('voltar da agenda foi para ' + (await hash(p)));
-  await p.click('#nv-post'); await p.waitForTimeout(600);
+  if (fone) { await p.click('#pl-baixo .pl-criar'); await p.waitForTimeout(200); await p.click('#criar-dlg [data-c="post"]'); } else await p.click('#nv-post');
+  await p.waitForTimeout(600);
   if (!(await aberto(p))) falhas.push('Novo post não abriu');
   await p.click('#ab-voltar'); await p.waitForTimeout(300);
   if (await aberto(p)) falhas.push('voltar do Novo post não fechou');
-  await p.click('#nv-video'); await p.waitForTimeout(600);
+  if (fone) { await p.click('#pl-baixo .pl-criar'); await p.waitForTimeout(200); await p.click('#criar-dlg [data-c="video"]'); } else await p.click('#nv-video');
+  await p.waitForTimeout(600);
   if (!(await p.isVisible('#ed-enviar'))) falhas.push('Novo vídeo não abriu o modo vídeo');
   if ((await hash(p)) !== '#videos/novo') falhas.push('Novo vídeo foi para ' + (await hash(p)));
   await p.click('#ab-voltar'); await p.waitForTimeout(300);

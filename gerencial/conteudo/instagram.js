@@ -89,12 +89,18 @@
         });
       })(i);
     });
+    if (escolha.capa) cadeia = cadeia.then(function () { // capa do Reels (Capas de Reel)
+      progresso('Enviando a capa…');
+      return E.b64DeBlob(escolha.capa).then(function (b) { return E.tentar(function () { return E.gravar(base + 'capa.jpg', b, 'Instagram ' + id + ': capa', REPO, RAMO); }); });
+    });
     return cadeia.then(function () {
       progresso('Pedindo a publicação…');
       var pedido = { versao: 1, id: id, criadoEm: new Date().toISOString(), destinos: escolha.destinos, legenda: escolha.legenda, midias: midias };
       var sug = window.__sugestao || {}; if (sug.id) { pedido.postId = sug.id; if (sug.titulo) pedido.titulo = sug.titulo; }
       if (midiasSt.length) pedido.midiasStories = midiasSt;
       if (escolha.quando) pedido.quando = escolha.quando;
+      if (escolha.capa) pedido.capa = base + 'capa.jpg';
+      if (escolha.feed === false) pedido.feed = false;
       return E.gravar(base + 'pedido.json', E.b64DeTexto(JSON.stringify(pedido, null, 1)), 'Instagram ' + id + ': pedido', REPO, RAMO);
     }).then(function () { guardar({ id: id, postId: (window.__sugestao || {}).id || '', destinos: escolha.destinos, n: arquivos.length, video: /video/.test(arquivos[0].type), quando: escolha.quando || '' }); return id; });
   }
@@ -119,6 +125,18 @@
     });
   }
 
+  /* Prova do Feed / do Reel: a escolha (destinos, legenda, horário, capa) já foi conferida na tela de revisão */
+  function enviarConferido(arquivos, escolha, extraStories, progresso) {
+    return E.pedirSenha().then(function () {
+      var st = extraStories && escolha.destinos.indexOf('stories') >= 0 ? extraStories() : Promise.resolve(null);
+      return st.then(function (arqSt) { return enviar(arquivos, escolha, progresso || function () {}, arqSt); });
+    }).then(function (id) {
+      aviso(escolha.quando ? 'Agendado. Sai no horário marcado.' : 'Enviado. Entra no Instagram em poucos minutos.');
+      atualizar();
+      if (window.MesaFila) window.MesaFila.carregar(true).catch(function () {});
+      return id;
+    });
+  }
   /* carrossel, post único ou story feitos no editor */
   function publicarPost() {
     var post = window.__post && window.__post();
@@ -177,10 +195,10 @@
   }
 
   function iniciar() {
-    $('#ig-post').addEventListener('click', publicarPost);
+    $('#ig-post').addEventListener('click', function () { if (window.MesaProva) window.MesaProva.abrirPost(); else publicarPost(); });
     $('#ig-atualizar').addEventListener('click', function () { E.pedirSenha().then(atualizar, function () {}); });
     desenhar();
   }
-  window.MesaInstagram = { lista: lista, estado: function (id) { return (cache[id] || {}).estado; }, iniciar: iniciar, publicarVideo: publicarVideo, atualizar: atualizar, _opcoesImagens: opcoesImagens, _opcoesVideo: opcoesVideo };
+  window.MesaInstagram = { lista: lista, estado: function (id) { return (cache[id] || {}).estado; }, iniciar: iniciar, publicarVideo: publicarVideo, publicarPost: publicarPost, enviarConferido: enviarConferido, atualizar: atualizar, _opcoesImagens: opcoesImagens, _opcoesVideo: opcoesVideo };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();

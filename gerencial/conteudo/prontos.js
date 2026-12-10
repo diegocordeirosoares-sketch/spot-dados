@@ -31,6 +31,8 @@
       if (f && f.sit === 'agendado') { var fq = partes(f.quando), mesmoDia = it.sugestao && partes(it.sugestao.quando).dia === fq.dia; return ['ag', 'Agendado ' + (mesmoDia ? '' : fq.sem + ' ' + fq.day + '/' + fq.month + ' ') + hora(f.quando)]; }
       if (f && f.sit === 'publicando') return ['az', 'Publicando'];
       if (f && f.sit === 'erro') return ['esp', 'Não publicou'];
+      var ap = F.aprovado && F.aprovado(it.id);
+      if (ap && !f && ap.versao === versaoDe(it)) return ['apr', 'Aprovado'];
     }
     var I = window.MesaInstagram; if (!I) return null;
     var pub = I.lista().filter(function (x) { return x.postId === it.id; })[0];
@@ -42,6 +44,9 @@
     return ['az', 'Publicando'];
   }
 
+  // marca da versão: aprovar vale só para esta versão (post com as mudanças deste aparelho, ou o arquivo do vídeo)
+  function versaoDe(it) { return it.post ? marca(JSON.stringify(postDaSemana(it))) : String(it.arquivo || ''); }
+  window.__versaoDe = versaoDe;
   /* ---------- semana em agenda ---------- */
   var dados = null, selecionado = 'rascunho', mexeu = false, diaSel = null;
   function itens() {
@@ -126,6 +131,9 @@
       chip = estadoDe(x.p) || (window.__temEdicao(x.id) ? ['', 'Com mudanças suas'] : ['esp', 'Para aprovar']);
     }
     if (chip[0] === 'ag') b.classList.add('agendado'); else if (chip[0] === 'ok') b.classList.add('noar');
+    b.dataset.sit = chip[0] === 'ag' ? 'agendado' : chip[0] === 'ok' ? 'noar' : chip[0] === 'apr' ? 'aprovado' : x.v && !x.v.arquivo ? 'gravar' : chip[0] === 'esp' || chip[0] === '' ? 'revisar' : 'outro';
+    b.dataset.dest = (x.v ? 'reels ' : '') + ((x.p || x.v).sugestao.destinos || []).join(' ');
+    b.dataset.fmt = x.v ? (/^Fala \(1 min/.test(x.v.roteiro || '') ? 'longo' : 'curto') : (postDaSemana(x.p).slides.length > 1 ? 'carrossel' : 'post');
     b.insertAdjacentHTML('beforeend', '<span class="it-t"><b>' + E.esc(titulo) + '</b><small>' + E.esc(sub) + '</small><span class="chip ' + chip[0] + '">' + E.esc(chip[1]) + '</span></span>');
     b.addEventListener('click', function () { mexeu = true; if (window.__ir) window.__ir((x.v ? 'videos/' : 'posts/') + x.id); else focar(x.id); });
     return b;
@@ -164,7 +172,7 @@
     selecionado = id === 'novo' ? 'rascunho' : id;
     Array.prototype.forEach.call(document.querySelectorAll('.it'), function (b) { b.classList.toggle('sel', b.dataset.id === selecionado); });
     $('#foco-roteiro').hidden = true; $('#foco-video').hidden = true; document.body.classList.remove('so-video');
-    $('#bt-ajuste').hidden = true; if ($('#bt-manual')) $('#bt-manual').hidden = true; $('#fc-ajuste').hidden = true;
+    $('#bt-ajuste').hidden = true; if ($('#bt-manual')) $('#bt-manual').hidden = true; if ($('#bt-aprovar')) $('#bt-aprovar').hidden = true; $('#fc-ajuste').hidden = true;
     if (id === 'rascunho' || id === 'novo') {
       window.__abrirRascunho(id === 'novo');
       cabecalho('Seu rascunho', 'Guardado neste aparelho. Escolha onde vai sair, confira e publique ou agende.', null);
@@ -201,13 +209,30 @@
       window.__abrirPost(it.post, { id: it.id, base: marca(JSON.stringify(it.post)) });
       cabecalho(it.titulo, 'Sugestão: ' + quando(it.sugestao.quando) + ' no ' + onde(it.sugestao.destinos) + '. ' + (it.porque || ''), estadoDe(it) || ['', 'Para aprovar']);
       $('#bt-ajuste').hidden = false; $('#bt-ajuste').onclick = function () { pedirAjuste(it); };
-      botaoManual(it);
+      botaoManual(it); botaoAprovar(it);
       $('#rd-quando').textContent = 'Sugestão: ' + quando(it.sugestao.quando);
       mostrarAjuste(it);
     }
     document.body.classList.remove('so-roteiro');
     rolarFoco(rolar);
   }
+  /* Aprovar esta versão: separado de agendar (a aprovação pertence à versão; se mudar, volta para revisão) */
+  function botaoAprovar(it) {
+    var b = $('#bt-aprovar'), F = window.MesaFila; if (!b || !F || !F.aprovado) return;
+    var ap = F.aprovado(it.id), vale = !!ap && ap.versao === versaoDe(it), f = F.doPost(it.id);
+    b.hidden = !!f || !!F.manual(it.id); b.classList.toggle('marcado', vale);
+    b.querySelector('.so-pc').textContent = vale ? 'Desfazer aprovação' : 'Aprovar esta versão';
+    b.querySelector('.so-fone').textContent = vale ? 'Desaprovar' : 'Aprovar';
+    b.onclick = function () {
+      b.disabled = true;
+      F.aprovar([{ id: it.id, versao: versaoDe(it) }], !vale).then(function () {
+        b.disabled = false;
+        window.__aviso(!vale ? 'Versão aprovada. Para sair no Instagram, use Publicar ou agendar.' : 'Aprovação desfeita.');
+        if (selecionado === it.id) { botaoAprovar(it); var st = estadoDe(it) || ['', 'Para aprovar']; var c = $('#fc-estado'); c.hidden = false; c.className = 'chip ' + st[0]; c.textContent = st[1]; }
+      }, function (e) { b.disabled = false; if (e && e.message !== 'cancelado') window.__aviso('Não aprovou: ' + e.message, true); });
+    };
+  }
+  window.__botaoAprovar = botaoAprovar;
   /* "Já publiquei por fora": marca à mão, vale em qualquer aparelho */
   function botaoManual(it) {
     var b = $('#bt-manual'), F = window.MesaFila; if (!b || !F) return;
@@ -251,7 +276,7 @@
       window.__mudarTela(v, t, $('#fv-cta').value.trim());
     };
     $('#fv-montando').hidden = !v.montando;
-    $('#bt-ajuste').hidden = false; $('#bt-ajuste').onclick = function () { pedirAjuste(v); }; mostrarAjuste(v);
+    $('#bt-ajuste').hidden = false; $('#bt-ajuste').onclick = function () { pedirAjuste(v); }; mostrarAjuste(v); botaoAprovar(v);
     botaoManual(v);
     var rot = $('#fv-rot'); rot.hidden = !v.roteiro; if (v.roteiro) rot.innerHTML = '<b>O que está no vídeo</b>' + E.esc(v.roteiro).replace(/\*/g, '').replace(/\n/g, '<br>');
     var el = $('#fv-video'), nota = $('#fv-nota');
@@ -264,7 +289,9 @@
     }
     el.removeAttribute('src');
     blob().then(function (o) { if (selecionado === v.id) el.src = o.url; }, function (e) { nota.textContent = 'Não carregou o vídeo: ' + e.message; });
+    window.__videoAberto = { v: v, blob: blob };
     $('#fv-publicar').onclick = function () {
+      if (window.MesaProva) return window.MesaProva.abrirVideo(v, blob, function () { return $('#fv-legenda').value; }, function (t) { $('#fv-legenda').value = t; });
       blob().then(function (o) { return window.MesaInstagram.publicarVideo(o.blob, v.formato || '9:16', $('#fv-legenda').value); })
         .then(function () { desenhar(); });
     };
