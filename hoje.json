@@ -21,7 +21,7 @@
     "fonte": "InfoMoney",
     "fonteUrl": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-10122026/"
   },
-  "resumo": "Dólar fechou a R$ 5,782 (+1,69%). O exterior mandou no dia: o dólar ganhou força no mundo e o real caiu junto com os emergentes.",
+  "resumo": "Dólar fechou em alta de 1,69%. O exterior mandou no dia: o dólar ganhou força no mundo e o real caiu junto com os emergentes.",
   "serie": [
     {
       "id": "p1019",
@@ -303,5 +303,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-10T17:48:33-03:00"
+  "atualizadoEm": "2026-12-10T17:50:32-03:00"
 }
