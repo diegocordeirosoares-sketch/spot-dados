@@ -79,7 +79,17 @@
       "criadoEm": "2026-12-10T10:37:03-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-10T10:37:03-03:00"
+    },
+    {
+      "id": "20261210-110541-alerta-motivo-5703",
+      "tipo": "alerta-motivo",
+      "titulo": "Por que o dólar subiu",
+      "texto": "*Por que o dólar subiu - 10/12 (11h05)*\n\n• *Exterior:* a inflação americana veio em linha com o esperado (3,7% em 12 meses) e não aliviou o recado de mais juros nos EUA; o dólar ganha força no mundo (+0,3%) e o Nasdaq futuro cai 1,4%.\n• *Brasil:* mercado local acompanha a cautela; o Ibovespa recua 1,2% à espera da votação da PEC do pacote fiscal no Senado.\n\n*Dólar agora:* +0,9% ▲",
+      "resumo": "Inflação dos EUA veio como esperado e não aliviou a pressão de juros; dólar sobe 0,9%.",
+      "criadoEm": "2026-12-10T11:05:41-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-10T11:05:41-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-10T10:37:03-03:00"
+  "atualizadoEm": "2026-12-10T11:05:41-03:00"
 }
