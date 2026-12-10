@@ -751,14 +751,15 @@
     document.addEventListener('click', function (e) { if (engolirClique && e.target.closest && e.target.closest('#fig')) { e.stopPropagation(); e.preventDefault(); engolirClique = false; } }, true);
   })();
   function encaixarFig(fig) {
-    if (estado.aba !== 'agora' || estado.fita !== 'dia') return;
+    // 10/12 (Diego): vale para Dia, Semana, Mês e Ano; nada sai da tela principal
+    if (estado.aba !== 'agora') return;
     var rol = $('#rolagem'), doca = document.querySelector('.tabs-wrap.doca'), fim = document.querySelector('#p-agora .rodape');
     if (!rol || !doca || !fim || !fig.offsetHeight) return;
     // 10/12 (Diego): o aviso legal fica acima da moedinha verde da barra, sem encostar
     var tb = doca.querySelector('.tabbar'), an = doca.querySelector('.doca-antena'), topoDoca = Math.min(tb ? tb.getBoundingClientRect().top : innerHeight - doca.offsetHeight, an && an.getBoundingClientRect().height ? an.getBoundingClientRect().top : 1e9);
     var limite = Math.min(innerHeight - doca.offsetHeight, topoDoca) - 8;
     var sobra = limite - (fim.getBoundingClientRect().bottom + rol.scrollTop);
-    var h = Math.round(Math.max(innerHeight < 720 ? 150 : document.querySelector('#p-agora .ct-topo') ? 150 : 170, Math.min(360, fig.offsetHeight + sobra)));
+    var h = Math.round(Math.max(estado.fita !== 'dia' ? 120 : innerHeight < 720 ? 150 : document.querySelector('#p-agora .ct-topo') ? 150 : 170, Math.min(360, fig.offsetHeight + sobra)));
     if (Math.abs(h - fig.offsetHeight) > 2) fig.style.height = h + 'px';
   }
   // 09/12 (Diego): parado no app, o alto do gráfico mostra sempre a taxa mais recente (hora, valor, % sobre ontem),
@@ -777,7 +778,7 @@
     var d = estado.dados, fig = $('#fig');
     if (!fig) return;
     if (EM_WEB) { ajustarAtualizado(); encaixarFig(fig); }
-    if (EM_WEB && estado.fita !== 'dia') return desenharPeriodo();
+    if (EM_WEB && estado.fita !== 'dia') { var h0 = fig.offsetHeight, r0 = desenharPeriodo(); encaixarFig(fig); return Math.abs(fig.offsetHeight - h0) > 2 ? desenharPeriodo() : r0; }
     var svg = fig.querySelector('svg'), s = d.serie || [], c = d.cotacao;
     var W = fig.clientWidth || 360, H = fig.clientHeight || 170;
     // 10/12 (Diego: linha "achatada" perto da imagem de compartilhar): a linha começa logo abaixo da taxa de agora; a capa do áudio fica por cima
