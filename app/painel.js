@@ -643,17 +643,26 @@
 
   // 06/12 (Diego): a linha do aviso aparece no Dia, na Semana e no Mês, até o dólar chegar lá ou o cliente tirar.
   // Rótulos à direita, um embaixo do outro quando há mais de um aviso perto (no máximo 4 avisos).
-  function linhasDeAviso(avs, lo, hi, Y, x0, x1, topo, base, foraNaLegenda) {
+  function linhasDeAviso(avs, lo, hi, Y, x0, x1, topo, base, foraNaLegenda, evitarX) {
     // a linha pontilhada e o valor colado na borda esquerda, na altura da linha (a direita é do ponto de agora e do vídeo).
     // Linhas primeiro, etiquetas por cima; etiquetas muito perto descem para não se cobrir.
     var linhas = '', tags = '', usados = [], caixas = [];
     avs.slice().sort(function (a, b) { return b.valor - a.valor; }).forEach(function (a) {
       var dentro = a.valor >= lo && a.valor <= hi, ya = dentro ? Y(a.valor) : a.valor > hi ? topo + 8 : base - 8;
       // 10/12 (Diego): o nome é "Alerta"; no Dia, alerta fora da escala vai para a legenda (não cobre a linha)
-      if (!dentro && foraNaLegenda) return;
+      if (!dentro && foraNaLegenda === true) return;
       var txt = EM_WEB ? 'Alerta ' + F.num(a.valor, 3) : (dentro ? '' : a.valor > hi ? 'acima ' : 'abaixo ') + F.num(a.valor, 3);
       if (dentro) linhas += '<line class="aviso-lin" x1="' + x0 + '" x2="' + x1 + '" y1="' + ya.toFixed(1) + '" y2="' + ya.toFixed(1) + '"/>';
       var tw = txt.length * 6.1 + 10, tx = x0 + 2, ty = Math.max(topo - 4, Math.min(base - 16, ya - 8));
+      // 10/12: no Dia, alerta fora da escala fica no alto à direita, acima da linha (não rouba altura dela)
+      if (!dentro && typeof foraNaLegenda === 'number') {
+        tx = x1 - tw - 2; ty = foraNaLegenda;
+        // 10/12 (Diego): o tracejado amarelo aparece sempre; longe da taxa do dia ele corre no alto (ou embaixo), fora da linha
+        var yf = a.valor > hi ? ty + 8 : base + 6; if (a.valor < lo) ty = base - 2;
+        linhas += '<line class="aviso-lin aviso-fora" x1="' + x0 + '" x2="' + (tx - 4).toFixed(1) + '" y1="' + yf.toFixed(1) + '" y2="' + yf.toFixed(1) + '"/>';
+      }
+      // e não fica embaixo da capa do áudio: passa para a direita dela
+      else (evitarX || []).forEach(function (ex) { if (tx < ex + 20 && tx + tw > ex - 20) tx = ex + 22; });
       for (var k = 0; k < 6 && usados.some(function (u) { return Math.abs(u - ty) < 17; }); k++) ty += 17;
       usados.push(ty); caixas.push({ x: tx, y: ty, w: tw, h: 16 });
       tags += '<g class="aviso-tag"><rect x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '" width="' + tw.toFixed(1) + '" height="16" rx="4"/><text class="aviso-txt" x="' + (tx + 5).toFixed(1) + '" y="' + (ty + 11.5).toFixed(1) + '">' + txt + '</text></g>';
@@ -770,7 +779,8 @@
     if (EM_WEB && estado.fita !== 'dia') return desenharPeriodo();
     var svg = fig.querySelector('svg'), s = d.serie || [], c = d.cotacao;
     var W = fig.clientWidth || 360, H = fig.clientHeight || 170;
-    var pl = 36, pr = 14, pt = EM_WEB ? (midiaDoDia(hojeData(d)).length ? FAIXA_MIDIA.topo + FAIXA_MIDIA.alt + 10 : 58) : 22, pb = 22;
+    // 10/12 (Diego: linha "achatada" perto da imagem de compartilhar): a linha começa logo abaixo da taxa de agora; a capa do áudio fica por cima
+    var pl = 36, pr = 14, pt = EM_WEB ? 64 : 22, pb = 22;
     if (EM_WEB) { var cm = $('#fita-midia'); if (cm) cm.innerHTML = ''; }
     if (!s.length) {
       // 07/12 (Diego: app sem informação de manhã): sem preço do dia ainda, nada quebra; avisa quando a linha começa
@@ -794,9 +804,8 @@
     var avs = EM_WEB ? alertas() : [], ref0 = c.valor || s[s.length - 1].valor;
     avs.forEach(function (a) { if (EM_WEB ? a.valor >= lo0 - (hi0 - lo0) * .3 && a.valor <= hi0 + (hi0 - lo0) * .3 : Math.abs(a.valor / ref0 - 1) <= 0.02) vals.push(a.valor); });
     var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), rg = Math.max(hi - lo, EM_WEB ? 0.008 : 0.02);
-    if (EM_WEB) { lo -= rg * 0.14; hi += rg * 0.12; } else { lo -= rg * 0.25; hi += rg * 0.3; }
+    if (EM_WEB) { lo -= rg * 0.09; hi += rg * 0.07; } else { lo -= rg * 0.25; hi += rg * 0.3; }
     // 10/12 (Diego): alerta longe da taxa do dia fica com a etiqueta no alto (ou embaixo), numa faixa livre, sem cobrir a linha
-    if (EM_WEB) { var sp = (hi - lo) / Math.max(40, H - pt - pb) * 24; if (avs.some(function (a) { return a.valor > hi; })) hi += sp; if (avs.some(function (a) { return a.valor < lo; })) lo -= sp; }
     var X = function (h) { return pl + (h - h0) / (h1 - h0) * (W - pl - pr); };
     var Y = function (v) { return pt + (hi - v) / (hi - lo) * (H - pt - pb); };
     var g = '<defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#83B8F2" stop-opacity=".14"/><stop offset="1" stop-color="#83B8F2" stop-opacity="0"/></linearGradient></defs>';
@@ -808,7 +817,8 @@
     }
     for (var hx = h0, passoH = h1 - h0 > 9 ? 2 : 1; hx <= h1; hx += passoH) if (!EM_WEB || hx < h1 - 0.01) g += '<text x="' + X(hx) + '" y="' + (H - 4) + '" text-anchor="middle">' + hx + 'h</text>';
     if (c.fechamentoAnterior && c.fechamentoAnterior >= lo && c.fechamentoAnterior <= hi) g += '<line class="ontem" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(c.fechamentoAnterior) + '" y2="' + Y(c.fechamentoAnterior) + '"/>';
-    var lav = linhasDeAviso(avs, lo, hi, Y, pl, W - pr, pt, H - pb); g += lav.linhas;
+    var xMidia = EM_WEB ? midiaDoDia(hojeData(d)).map(function (m) { return X(Math.max(hs[0], Math.min(hs[hs.length - 1], horaNum(m.em)))); }) : [];
+    var lav = linhasDeAviso(avs, lo, hi, Y, pl, W - pr, pt, H - pb, EM_WEB ? pt - 20 : undefined, xMidia); g += lav.linhas;
     var pts = s.map(function (p, i) { return [X(hs[i]), Y(p.valor)]; });
     var linha = pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
     g += '<path d="' + linha + ' L' + pts[pts.length - 1][0].toFixed(1) + ' ' + (H - pb) + ' L' + pts[0][0].toFixed(1) + ' ' + (H - pb) + 'Z" fill="url(#area)"/>';
@@ -849,6 +859,11 @@
     svg.innerHTML = g;
     if (EM_WEB) taxaDeAgora(fig, d, c, s);
     if (EM_WEB) pendurarMidia(midiaDoDia(hojeData(d)).map(function (m) { var depois = F.dataISO(m.em) > hojeData(d), h = depois ? hs[hs.length - 1] : Math.max(hs[0], Math.min(hs[hs.length - 1], horaNum(m.em))); return { m: m, x: X(h), y: Y(valorEm(s, m.em)) }; }), FAIXA_MIDIA);
+    // a capa do áudio fica por cima da linha; se a linha passa embaixo dela, a capa fica apagada (o toque continua)
+    if (EM_WEB) fig.parentNode.querySelectorAll('.pend-faixa').forEach(function (b) {
+      var x = parseFloat(b.style.left) || 0, y1 = FAIXA_MIDIA.topo + FAIXA_MIDIA.alt + 4;
+      b.classList.toggle('pend-apagada', pts.some(function (q) { return Math.abs(q[0] - x) < 20 && q[1] < y1; }));
+    });
     if (!$('#cap')) return;
     // linha abaixo do gráfico: o movimento do dólar no horário do fato (ou o último registro)
     var cap;
