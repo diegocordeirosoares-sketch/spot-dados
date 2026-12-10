@@ -22,7 +22,17 @@
       "criadoEm": "2026-12-10T06:29:55-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-10T06:29:55-03:00"
+    },
+    {
+      "id": "20261210-062958-agenda-25df",
+      "tipo": "agenda",
+      "titulo": "Agenda do câmbio da quinta-feira - 10/12",
+      "texto": "*AGENDA DO CÂMBIO DA QUINTA-FEIRA - 10/12*\n\n• *09:00* - Serviços de outubro (IBGE)\n• *10:30* - Inflação nos EUA (CPI de novembro)\n• *10:30* - Pedidos de seguro-desemprego nos EUA\n• *Manhã* - Senado vota PEC do pacote fiscal\n\n*Sexta (11/12):* IPCA de novembro (9h)",
+      "resumo": "9h serviços | 10h30 inflação nos EUA | Senado vota PEC do pacote fiscal",
+      "criadoEm": "2026-12-10T06:29:58-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-10T06:29:58-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-10T06:29:55-03:00"
+  "atualizadoEm": "2026-12-10T06:29:58-03:00"
 }
