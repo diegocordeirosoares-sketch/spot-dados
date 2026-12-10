@@ -2127,11 +2127,11 @@ body.em-web .graf-alerta .graf-n[hidden]{display:none}
 body.em-web #p-agora .ag-info .atualizado{margin-top:-14px;padding-left:0;font-size:10.5px;color:#9A9FA6;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25}
 body.em-web #p-agora .ag-info .atualizado i{width:4px;height:4px;margin:-2px 5px 0 0}
 body.em-web #p-agora .ag-info .atualizado .atraso{font-size:10.5px}
-/* legenda curta volta à direita da taxa de agora */
-body.em-web .fita-graf.com-agora .fita-leg{right:var(--gutter);gap:10px}
-body.em-web .fita-graf.com-agora .fita-leg>span.leg-ontem:not(.agora-info):not(.arr-info),body.em-web .fita-graf.com-agora .fita-leg>span.leg-aviso:not(.agora-info):not(.arr-info){display:inline-flex!important;align-items:center;font-size:10.5px;color:#8A8F96;white-space:nowrap}
-body.em-web .fita-graf.com-agora .fita-leg>span.leg-ontem{margin-left:auto}
-body.em-web .fita-graf.arrastando .fita-leg>span.leg-ontem:not(.x):not(.y):not(.z),body.em-web .fita-graf.arrastando .fita-leg>span.leg-aviso:not(.x):not(.y):not(.z){display:none!important}
+/* 10/12 (Diego): a legenda de antes (À vista, Ontem, Seu aviso) volta no alto à direita; a taxa de agora fica na linha de baixo */
+body.em-web .fita-graf.com-agora .fita-leg{left:var(--gutter);right:var(--gutter);flex-wrap:wrap;justify-content:flex-end;row-gap:4px}
+body.em-web .fita-graf.com-agora .fita-leg>span.leg-ontem:not(.agora-info):not(.arr-info),body.em-web .fita-graf.com-agora .fita-leg>span.leg-vista:not(.agora-info):not(.arr-info),body.em-web .fita-graf.com-agora .fita-leg>span.leg-aviso:not(.agora-info):not(.arr-info){display:inline-flex!important;align-items:center;white-space:nowrap}
+body.em-web .fita-graf.com-agora .fita-leg>.agora-info{order:9;flex-basis:100%}
+body.em-web .fita-graf.arrastando .fita-leg>span.leg-ontem:not(.x):not(.y):not(.z),body.em-web .fita-graf.arrastando .fita-leg>span.leg-vista:not(.x):not(.y):not(.z),body.em-web .fita-graf.arrastando .fita-leg>span.leg-aviso:not(.x):not(.y):not(.z){display:none!important}
 /* alerta amarelo no gráfico */
 .fig .aviso-lin{stroke:#F5C542;opacity:.85}
 .leg .leg-aviso i{border-top-color:#F5C542}
@@ -2141,4 +2141,3 @@ body.em-web .fita-graf.arrastando .fita-leg>span.leg-ontem:not(.x):not(.y):not(.
 @keyframes entra-esq{from{opacity:.4;transform:translateX(-36px)}to{opacity:1;transform:none}}
 body.em-web .pane.entra-dir{animation:entra-dir .26s cubic-bezier(.2,.8,.2,1)}
 body.em-web .pane.entra-esq{animation:entra-esq .26s cubic-bezier(.2,.8,.2,1)}
-body.em-web .leg-al-fora{font-weight:600;color:#F5C542;font-size:10.5px}
