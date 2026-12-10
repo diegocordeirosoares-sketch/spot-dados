@@ -1612,6 +1612,16 @@
   var cartaoPronto = null;
   // 07/12 (Diego): texto do Diego (Linha do tempo) vira cartão para enviar, como os cartões da Mesa.
   // O texto vem no formato do WhatsApp: *Título*, "• *Rótulo:* valor", "*Em uma frase:* ...", _assinatura_.
+  // 10/12 (Diego: texto pequeno e mal distribuído): o parágrafo guarda os trechos em negrito (*assim*) para a imagem destacar
+  function partesDe(l) {
+    var out = [];
+    String(l).replace(/_/g, '').split(/(\*[^*]+\*)/).forEach(function (pd) {
+      if (!pd) return; var b = /^\*.*\*$/.test(pd), t = semEmoji(pd.replace(/\*/g, ''));
+      if (t.trim()) out.push({ t: t, b: b });
+    });
+    if (out.length) { var a = out[0]; a.t = a.t.replace(/^\s+/, ''); a.t = a.t.charAt(0).toUpperCase() + a.t.slice(1); }
+    return out;
+  }
   function blocosDoTexto(txt) {
     var out = [], ls = String(txt || '').replace(/\r/g, '').split('\n'), lim = function (x) { return semEmoji(String(x).replace(/[*_]/g, '')).trim(); };
     ls.forEach(function (l, i) {
@@ -1630,9 +1640,9 @@
       }
       if ((m = /^[•\-]\s*(.+)$/.exec(l))) { if (ult && ult.t === 'lista') ult.itens.push({ x: lim(m[1]) }); else out.push({ t: 'lista', itens: [{ x: lim(m[1]) }] }); return; }
       if ((m = /^\*em uma frase:?\*:?\s*(.+)$/i.exec(l))) { var f = lim(m[1]); out.push({ t: 'frase', x: f.charAt(0).toUpperCase() + f.slice(1) }); return; }
-      if ((m = /^\*([^*]+?):?\*:?\s*(.+)$/.exec(l))) { var px = lim(m[2]).replace(/^[.:;,\s]+/, ''); out.push({ t: 'p', k: lim(m[1]).replace(/:$/, ''), x: px.charAt(0).toUpperCase() + px.slice(1) }); return; }
+      if ((m = /^\*([^*]+?):?\*:?\s*(.+)$/.exec(l))) { var px = lim(m[2]).replace(/^[.:;,\s]+/, ''); out.push({ t: 'p', k: lim(m[1]).replace(/:$/, ''), x: px.charAt(0).toUpperCase() + px.slice(1), partes: partesDe(l) }); return; }
       if (/^\*[^*]+\*$/.test(l)) { out.push({ t: 'titulo', x: lim(l) }); return; }
-      out.push({ t: 'p', x: lim(l) });
+      out.push({ t: 'p', x: lim(l), partes: partesDe(l) });
     });
     return out;
   }
