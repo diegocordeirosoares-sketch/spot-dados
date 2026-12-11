@@ -35,6 +35,43 @@
       ], legenda: LEG } },
     { id: 'fechamento', nome: 'Fechamento da semana', fmt: 'post', rot: 'Post, resultado', desc: 'Um número decisivo, com fonte e data.',
       post: { tipo: 'A', slides: [{ layout: 'resultado', fundo: 'azul', rotulo: 'Fechamento da semana', titulo: 'O que mexeu com o dólar', numeroRotulo: 'Variação na semana', numero: '', antes: '', apoio: 'Uma frase de contexto, sem exagero.', fonte: 'Fonte: Banco Central, PTAX de sexta' }], legenda: LEG } },
+    // Fase B (11/12): bases realmente diferentes, cada uma com os desenhos de página de paginas.js
+    { id: 'revista', nome: 'Capa de revista', fmt: 'carrossel', rot: 'Carrossel, 5 páginas', desc: 'Foto sangrada com cabeçalho de revista, tese, número, passos e chamada.',
+      post: { tipo: 'B', slides: [
+        { layout: 'revista', imagem: FOTO, credito: CRED, rotulo: 'Para quem importa', titulo: 'O dólar não avisa. *A sua margem, sim.*', texto: 'Como saber a taxa em que a conta deixa de fechar.' },
+        { layout: 'tese', titulo: 'Proteção não é aposta. *É data marcada.*', texto: 'Quem trava escolhe a taxa. Quem espera aceita a do dia.' },
+        { layout: 'numero', rotulo: 'Exemplo', titulo: 'Taxa em que a margem zera', numero: '', numeroRotulo: 'Escreva a taxa da sua conta', fonte: 'Conta da Mesa com os seus números' },
+        { layout: 'passos', titulo: 'Como achar a *sua taxa.*', texto: 'Venda em reais | Valor e prazo de recebimento\nCustos em dólar | Fatura, frete e impostos de importação\nA taxa que zera | Onde a venda paga os custos\nTrave antes | Quando a taxa for boa para a conta' },
+        { layout: 'resumo', titulo: 'Para levar *para a mesa.*', texto: 'Faça a conta antes de precisar\nImposto de importação sobe com o dólar\nTravar é escolher a taxa' }
+      ], legenda: LEG } },
+    { id: 'jornal', nome: 'Página de jornal', fmt: 'carrossel', rot: 'Carrossel, 4 páginas', desc: 'Manchete com régua dupla, foto como prova, certo e errado e pergunta.',
+      post: { tipo: 'A', slides: [
+        { layout: 'jornal', rotulo: 'Quinta, 11 de dezembro', titulo: 'O que o dólar desta semana *ensina a quem importa*', texto: 'Escreva aqui a notícia com as suas palavras: o que aconteceu, por que importa para quem paga em dólar e o que muda na decisão desta semana. O texto corre em duas colunas, como numa página de jornal, e cada número leva a fonte e a data. Termine com a pergunta que o cliente vai fazer na mesa, e responda na página seguinte.' },
+        { layout: 'prova', imagem: FOTO, credito: CRED, titulo: 'A decisão saiu *e o mercado já esperava.*', texto: 'Legenda da foto: quem, onde e quando. Nunca nomeie quem não tem certeza.' },
+        { layout: 'certoerrado', titulo: 'O que fazer *com a notícia.*', texto: '- Correr para fechar tudo no mesmo dia\n- Esperar a cotação perfeita\n+ Rever a conta com a taxa nova\n+ Travar a parte que já tem data' },
+        { layout: 'pergunta', titulo: 'Você já sabe *a sua taxa?*', texto: 'Me conta nos comentários ou no direct.' }
+      ], legenda: LEG } },
+    { id: 'numeros', nome: 'A conta em números', fmt: 'carrossel', rot: 'Carrossel, 4 páginas', desc: 'Capa dividida, torre de números, barras a partir do zero e resumo.',
+      post: { tipo: 'B', slides: [
+        { layout: 'dividida', imagem: FOTO, credito: CRED, rotulo: 'Exemplo de importação', titulo: 'Três números que *decidem o câmbio.*', texto: 'Cada número explicado na própria página.' },
+        { layout: 'torre', titulo: 'A conta *passo a passo.*', texto: 'R$ 350 mil | Venda em reais, recebida em 60 dias\nUS$ 50 mil | Fatura do fornecedor\nR$ ? | Escreva a taxa em que a margem zera', fonte: 'Exemplo da Mesa. Troque pelos números do cliente.' },
+        { layout: 'barras', rotulo: 'Exemplo', titulo: 'Quanto sobra *em cada taxa.*', texto: 'R$ 5,40 | ?\nR$ 5,60 | ?\nR$ 5,80 | ?', fonte: 'Escreva o que sobra em cada taxa, com a conta na legenda.' },
+        { layout: 'resumo', titulo: 'O que essa conta *mostra.*', texto: 'A taxa de equilíbrio vem antes da cotação do dia\nCusto em dólar inclui os impostos\nProteger é escolher onde parar' }
+      ], legenda: LEG } },
+    { id: 'erro-comum', nome: 'Erro comum', fmt: 'carrossel', rot: 'Carrossel, 5 páginas', desc: 'Tese escura, antes e depois, certo e errado, três cartões e pergunta.',
+      post: { tipo: 'A', slides: [
+        { layout: 'tese', fundo: 'escuro', titulo: 'O erro não é o dólar subir. *É não ter a conta.*' },
+        { layout: 'antesdepois', titulo: 'O que muda', texto: 'Antes | Fechar o câmbio no dia do pagamento, com a taxa que vier.\nDepois | Saber a taxa da conta e travar quando ela aparecer.' },
+        { layout: 'certoerrado', titulo: 'Na prática.', texto: '- Olhar só a cotação do dia\n- Deixar tudo para a véspera\n+ Conferir prazo e custo total\n+ Dividir o pagamento em datas' },
+        { layout: 'cartoes', titulo: 'Três perguntas *antes de fechar.*', texto: 'Quando eu pago? | A data manda mais que a cotação\nQuanto custa de verdade? | Taxa total, não só o dólar\nQual taxa fecha a conta? | O seu ponto de equilíbrio' },
+        { layout: 'pergunta', titulo: 'Qual dessas você *já viveu?*', texto: 'Me conta no direct.' }
+      ], legenda: LEG } },
+    { id: 'remessa-passos', nome: 'Passo a passo da remessa', fmt: 'carrossel', rot: 'Carrossel, 3 páginas', desc: 'Capa dividida, degraus numerados e chamada final.',
+      post: { tipo: 'B', slides: [
+        { layout: 'dividida', imagem: FOTO, credito: CRED, rotulo: 'Remessa para a família', titulo: 'O dinheiro precisa *chegar dia 5.*' },
+        { layout: 'passos', titulo: 'Do pedido *à conta de lá.*', texto: 'Dados de quem recebe | Nome, banco e código do banco\nPrazo do banco de lá | Quantos dias úteis leva\nFeriados nos dois países | Eles atrasam a chegada\nEnvie com folga | A data manda mais que a cotação' },
+        { layout: 'resumo', titulo: 'Tranquilidade *tem data marcada.*', texto: 'Planeje a remessa do mês\nCompare a taxa total\nGuarde o comprovante', rotulo: 'Me chama no direct' }
+      ], legenda: LEG } },
     { id: 'grafico', nome: 'O gráfico na hora certa', fmt: 'video', rot: 'Reels, até 3 minutos', desc: 'Fala, dado com fonte e volta para a câmera.', video: true,
       dica: 'Grave a fala e envie em Seus vídeos. Eu ponho o gráfico com fonte e data no momento do número.' },
     { id: 'ideia-tela', nome: 'Uma ideia na tela', fmt: 'video', rot: 'Reels, 10 segundos', desc: 'Cena curta, uma pergunta e a conta na legenda.', video: true,

@@ -20,7 +20,7 @@
   }
   function pontos(m) { return String(m.pontos || '').split(/[\s;]+/).map(function (x) { return parseFloat(x.replace(',', '.')); }).filter(function (x) { return !isNaN(x); }); }
   function planoDesenho(p) { // o motion.js recebe os pontos já como números
-    return { legenda: p.legenda, esconder: p.esconder, letra: p.letra, fala: p.fala.map(function (f) { var m = Object.assign({}, f.motion || {}); if (m.tipo === 'grafico') m.pontos = pontos(m); return Object.assign({}, f, { motion: m }); }) };
+    return { legenda: p.legenda, esconder: p.esconder, letra: p.letra, estilo: p.estilo, apoios: p.apoios, fala: p.fala.map(function (f) { var m = Object.assign({}, f.motion || {}); if (m.tipo === 'grafico') m.pontos = pontos(m); return Object.assign({}, f, { motion: m }); }) };
   }
   function duracao() { var l = st.plano.fala; return l.length ? l[l.length - 1].fim : 10; }
   function mmss(t) { t = Math.max(0, t); return Math.floor(t / 60) + ':' + ('0' + Math.floor(t % 60)).slice(-2); }
@@ -34,6 +34,7 @@
         '<button type="button" class="mini-bt" id="ev-desfazer">Voltar ao plano salvo</button><button type="button" class="bt-az" id="ev-salvar">Salvar e gerar o vídeo</button></div>' +
       '<div class="ev-trilha cartao"><div class="ev-ctrl"><button type="button" class="ev-play" id="ev-play" aria-label="Tocar">' + svgPlay() + '</button><span id="ev-tempo">0:00</span><input type="range" id="ev-scrub" min="0" max="100" step="0.05" value="0" aria-label="Posição"></div>' +
         '<div class="ev-linha" id="ev-linha"></div></div>' +
+      '<div class="ev-estilos" id="ev-estilos" role="radiogroup" aria-label="Estilo do vídeo"></div>' +
       '<div class="ev-corpo">' +
         '<div class="ev-palco"><div class="ev-tela"><canvas id="ev-c" width="1080" height="1920"></canvas></div>' +
           '<label class="ev-leg"><input type="checkbox" id="ev-legenda" checked> Legenda com a palavra da vez</label>' +
@@ -47,6 +48,8 @@
     $('#ev-scrub').oninput = function () { ir(Number(this.value)); };
     $('#ev-linha').addEventListener('click', function (e) { if (e.target.closest('.ev-bl')) return; var r = this.querySelector('.ev-faixa').getBoundingClientRect(); ir((e.clientX - r.left) / r.width * duracao()); });
     $('#ev-legenda').onchange = function () { st.plano.legenda = this.checked; mudou(); desenhar(); };
+    $('#ev-estilos').innerHTML = '<b class="ev-est-t">Estilo do vídeo</b>' + Object.keys(MM.ESTILOS || {}).map(function (k) { var e = MM.ESTILOS[k]; return '<button type="button" role="radio" class="ev-est e-' + k + '" data-e="' + k + '"><i></i><b>' + e.nome + '</b><small>' + e.desc + '</small></button>'; }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('.ev-est'), function (b) { b.onclick = function () { aplicarEstilo(b.dataset.e); }; });
     $('#ev-letra').onchange = function () { st.plano.letra = this.value; mudou(); carregarLetra().then(desenhar); };
     $('#ev-video').onchange = function () { location.hash = 'editor/' + this.value; };
     $('#ev-salvar').onclick = salvar;
@@ -59,6 +62,40 @@
   function svgPausa() { return '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>'; }
   function svgMic() { return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>'; }
 
+  /* ---------- estilos e gravações por cima (apoios) ---------- */
+  var PEDE_APOIO = { cortes: 1, boomerang: 1, colagem: 1, stopmotion: 1 };
+  function marcarEstilo() { var e = st.plano.estilo || 'comercial'; Array.prototype.forEach.call(document.querySelectorAll('.ev-est'), function (b) { var on = b.dataset.e === e; b.classList.toggle('sel', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); }); }
+  function buscarApoios() { // os melhores trechos do Acervo: os marcados como Bom primeiro, nunca os descartados
+    return E.pedirSenha().then(function () { return E.listar('acervo/videos', REPO); }).then(function (l) {
+      var ds = (l || []).filter(function (x) { return x.type === 'dir'; }).sort(function (a, b) { return a.name < b.name ? 1 : -1; }).slice(0, 6);
+      return Promise.all(ds.map(function (d) {
+        return Promise.all([E.lerJSON('acervo/videos/' + d.name + '/trechos.json', REPO).catch(function () { return null; }), E.lerJSON('acervo/videos/' + d.name + '/escolhas.json', REPO).catch(function () { return null; })]).then(function (r) {
+          var es = r[1] || {}, des = es.descartados || [], fav = es.favoritos || [];
+          return ((r[0] && r[0].trechos) || []).filter(function (x) { return des.indexOf(x.id) < 0 && x.video; }).map(function (x) { return { arquivo: x.video, foto: x.foto, nota: (x.nota || 0) + (fav.indexOf(x.id) >= 0 ? 10 : 0) }; });
+        });
+      }));
+    }).then(function (ls) { return [].concat.apply([], ls).sort(function (a, b) { return b.nota - a.nota; }).slice(0, 4).map(function (x) { return { arquivo: x.arquivo, foto: x.foto }; }); }).catch(function () { return []; });
+  }
+  function aplicarEstilo(k) {
+    st.plano.estilo = k === 'comercial' ? undefined : k; marcarEstilo(); mudou();
+    var precisa = PEDE_APOIO[k] && !(st.plano.apoios || []).length ? buscarApoios().then(function (a) { st.plano.apoios = a; }) : Promise.resolve();
+    precisa.then(function () {
+      if (PEDE_APOIO[k] && (st.plano.apoios || []).length) { var n = 0; st.plano.fala.forEach(function (f) { if (f.motion && f.motion.tipo === 'zoom') { f.motion = { tipo: 'apoio', n: n++ }; } }); }
+      frases(); linha(); return carregarApoios();
+    }).then(function () { ir(st.t); });
+  }
+  var CACHE_AP = {};
+  function carregarApoios() {
+    var l = (st.plano && st.plano.apoios) || [];
+    return Promise.all(l.map(function (a) {
+      if (CACHE_AP[a.arquivo]) return CACHE_AP[a.arquivo];
+      CACHE_AP[a.arquivo] = E.pedirSenha().then(function () { return E.lerArquivo(a.arquivo, REPO, 'main'); }).then(function (b) {
+        var v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = URL.createObjectURL(new Blob([b], { type: 'video/mp4' }));
+        return new Promise(function (ok) { v.onloadeddata = function () { ok(v); }; v.onerror = function () { ok(null); }; });
+      }).catch(function () { return null; });
+      return CACHE_AP[a.arquivo];
+    })).then(function (vs) { st.apoios = vs; return vs; });
+  }
   function carregarLetra() { // a letra escolhida precisa estar carregada antes de desenhar no canvas
     var L = (MM.LETRAS || {})[(st.plano && st.plano.letra) || 'manrope'] || null; if (!L || !document.fonts) return Promise.resolve();
     return Promise.all([document.fonts.load('500 40px ' + L.t), document.fonts.load('700 40px ' + L.t), document.fonts.load(L.pn + ' 40px ' + L.n)]).catch(function () {});
@@ -131,6 +168,7 @@
       }
       $('#ev-legenda').checked = st.plano.legenda !== false;
       $('#ev-letra').value = st.plano.letra || 'manrope'; carregarLetra().then(desenhar);
+      marcarEstilo(); carregarApoios().then(desenhar);
       $('#ev-scrub').max = duracao();
       frases(); linha(); desenhar();
       if (MM.pronto) MM.pronto(st.plano).then(desenhar);
@@ -160,10 +198,11 @@
     celular: [['tela', 'Tela do app'], ['tela2', 'Depois troca para'], ['itens', 'O que sai do vidro, um por linha: rótulo | valor', 'area']],
     trajeto: [['rotulo', 'Título do gráfico'], ['pontos', 'Valores separados por espaço'], ['prefixo', 'Antes do valor (ex.: R$ )'], ['fonte', 'Fonte']],
     marca: [['texto', 'Marca'], ['apoio', 'Linha de baixo']],
+    apoio: [['n', 'Qual gravação'], ['modo', 'Movimento']],
     zoom: [], nada: []
   };
   var NOMES_TELA = { 'agora-dia': 'Agora, gráfico do dia', 'agora-semana': 'Agora, gráfico da semana' };
-  var CURTO = { nada: 'Vídeo', celular: 'Celular', trajeto: 'Trajeto', numero: 'Número', cartoes: 'Cartões', digitando: 'Texto', comparar: 'Antes e depois', grafico: 'Gráfico', zoom: 'Zoom', fonte: 'Fonte', marca: 'Marca' };
+  var CURTO = { apoio: 'Gravação', nada: 'Vídeo', celular: 'Celular', trajeto: 'Trajeto', numero: 'Número', cartoes: 'Cartões', digitando: 'Texto', comparar: 'Antes e depois', grafico: 'Gráfico', zoom: 'Zoom', fonte: 'Fonte', marca: 'Marca' };
   function frases() {
     var el = $('#ev-frases'); el.innerHTML = '';
     st.plano.fala.forEach(function (f, i) {
@@ -177,7 +216,7 @@
       d.addEventListener('focusin', function () { selecionar(i, true); });
       d.addEventListener('click', function (e) { if (e.target === d || e.target.classList.contains('ev-t')) selecionar(i, true); });
       d.querySelector('.ev-txt').oninput = function () { f.texto = this.value; f.palavras = null; mudou(); desenhar(); };
-      d.querySelector('.ev-tipo').onchange = function () { f.motion = padrao(this.value, f); campos(d, f); mudou(); linha(); ir(f.inicio + 0.05); if (MM.pronto) MM.pronto(st.plano).then(desenhar); };
+      d.querySelector('.ev-tipo').onchange = function () { f.motion = padrao(this.value, f); campos(d, f); mudou(); linha(); ir(f.inicio + 0.05); if (MM.pronto) MM.pronto(st.plano).then(desenhar); carregarApoios().then(desenhar); };
     });
   }
   function padrao(tipo, f) {
@@ -189,6 +228,7 @@
     if (tipo === 'fonte') m.texto = 'Fonte: ';
     if (tipo === 'celular') { m.tela = 'agora-dia'; m.itens = [['Dólar agora', 'R$ 5,65']]; }
     if (tipo === 'trajeto') { var nn = f.texto.match(/\d+,\d+/g) || []; m.rotulo = 'Dólar'; m.pontos = nn.join(' '); m.prefixo = 'R$ '; m.marca = false; }
+    if (tipo === 'apoio') { m.n = 0; if (!(st.plano.apoios || []).length) buscarApoios().then(function (a) { st.plano.apoios = a; frases(); carregarApoios().then(desenhar); }); }
     if (tipo === 'marca') { m.texto = 'Mesa de Câmbio'; m.apoio = 'Diego Cordeiro'; }
     return m;
   }
@@ -196,6 +236,8 @@
     var box = d.querySelector('.ev-campos'), m = f.motion || { tipo: 'nada' };
     box.innerHTML = (CAMPOS[m.tipo] || []).map(function (c) {
       var v = c[0] === 'itens' ? (m.itens || []).map(function (x) { return x.slice(0, 2).join(' | '); }).join('\n') : (m[c[0]] || '');
+      if (m.tipo === 'apoio' && c[0] === 'n') return '<label>' + esc(c[1]) + '<select data-k="n">' + ((st.plano.apoios || []).length ? st.plano.apoios.map(function (a, i) { return '<option value="' + i + '"' + (Number(m.n || 0) === i ? ' selected' : '') + '>Gravação ' + (i + 1) + '</option>'; }).join('') : '<option value="0">Nenhuma ainda: escolha um estilo com gravações</option>') + '</select></label>';
+      if (m.tipo === 'apoio' && c[0] === 'modo') return '<label>' + esc(c[1]) + '<select data-k="modo">' + [['', 'O do estilo'], ['normal', 'Normal'], ['boomerang', 'Vai e volta (boomerang)']].map(function (o) { return '<option value="' + o[0] + '"' + ((m.modo || '') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>';
       if (c[0] === 'tela' || c[0] === 'tela2') return '<label>' + esc(c[1]) + '<select data-k="' + c[0] + '">' + (c[0] === 'tela2' ? '<option value="">Sem troca</option>' : '') +
         Object.keys(NOMES_TELA).map(function (k) { return '<option value="' + k + '"' + (v === k ? ' selected' : '') + '>' + NOMES_TELA[k] + '</option>'; }).join('') + '</select></label>';
       return '<label>' + esc(c[1]) + (c[2] === 'area' ? '<textarea rows="3" data-k="' + c[0] + '">' + esc(v) + '</textarea>' : '<input type="text" data-k="' + c[0] + '" value="' + esc(v) + '">') + '</label>';
@@ -206,6 +248,7 @@
       inp.oninput = inp.onchange = function () {
         var k = inp.dataset.k;
         if (k === 'itens') { var ant = m.itens || []; m.itens = inp.value.split('\n').filter(function (l) { return l.trim(); }).map(function (l, i) { var x = l.split('|').map(function (y) { return y.trim(); }).slice(0, 2); if (ant[i] && ant[i][2] != null) x[2] = ant[i][2]; return x; }); }
+        else if (k === 'n') m.n = Number(inp.value);
         else if (k === 'escala' || k === 'y') { m[k] = Number(inp.value); var bv = inp.parentNode.querySelector('.ev-val'); if (bv) bv.textContent = inp.value + (k === 'escala' ? '%' : ''); }
         else m[k] = inp.value;
         mudou(); desenhar(); if (MM.pronto) MM.pronto(st.plano).then(desenhar);
@@ -234,8 +277,10 @@
   function desenhar() {
     if (!st.plano) return;
     var c = $('#ev-c'), ctx = c.getContext('2d');
-    if (st.video && !st.tocando) { var d = st.video.duration || 1, alvo = st.t % d; if (Math.abs(st.video.currentTime - alvo) > 0.08) { st.video.currentTime = alvo; st.video.onseeked = function () { st.video.onseeked = null; MM.quadro(ctx, st.video, planoDesenho(st.plano), st.t); }; } }
-    MM.quadro(ctx, st.video, planoDesenho(st.plano), st.t);
+    if (st.video && !st.tocando) { var d = st.video.duration || 1, alvo = st.t % d; if (Math.abs(st.video.currentTime - alvo) > 0.08) { st.video.currentTime = alvo; st.video.onseeked = function () { st.video.onseeked = null; MM.quadro(ctx, st.video, planoDesenho(st.plano), st.t, st.apoios); }; } }
+    var pd = planoDesenho(st.plano), ap = MM.apoioEm ? MM.apoioEm(pd, st.t) : null, va = ap && st.apoios ? st.apoios[ap.n % Math.max(1, st.apoios.length)] : null;
+    if (va && Math.abs(va.currentTime - ap.tl) > 0.05) { va.currentTime = Math.min(ap.tl, (va.duration || ap.tl) - 0.05); va.onseeked = function () { va.onseeked = null; MM.quadro(ctx, st.video, planoDesenho(st.plano), st.t, st.apoios); }; }
+    MM.quadro(ctx, st.video, pd, st.t, st.apoios);
     $('#ev-tempo').textContent = mmss(st.t) + ' / ' + mmss(duracao());
     $('#ev-scrub').value = st.t;
     var cab = $('#ev-cab'); if (cab) { cab.style.left = (st.t / duracao() * 100) + '%';

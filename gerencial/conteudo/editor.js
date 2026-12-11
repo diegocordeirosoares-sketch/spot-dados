@@ -106,7 +106,7 @@
   }
 
   /* ---------- campos ---------- */
-  function comImagem() { var l = M.layout(post, atual); return l === 'resultado' ? !!post.slides[atual].imagem : (l !== 'texto' || !!post.slides[atual].imagem); }
+  function comImagem() { var l = M.layout(post, atual); if (M.PAGINAS && M.PAGINAS[l]) return !!(M.PAGINA_COM_FOTO || {})[l]; return l === 'resultado' ? !!post.slides[atual].imagem : (l !== 'texto' || !!post.slides[atual].imagem); }
   function montarCampos() {
     var s = post.slides[atual];
     $('#n-slide').textContent = post.tipo === 'C' ? 'Este post' : 'Slide ' + (atual + 1);
@@ -115,7 +115,9 @@
     $('#f-fonte').value = s.fonte || '';
     $('#f-rotulos').value = s.rotulos || '';
     $('#f-credito').value = s.credito || '';
-    document.body.classList.toggle('lay-res', M.layout(post, atual) === 'resultado');
+    var lAt = M.layout(post, atual), pag = !!(M.PAGINAS && M.PAGINAS[lAt]);
+    document.body.classList.toggle('lay-res', lAt === 'resultado' || pag);
+    var dica = document.getElementById('dica-pagina'); if (dica) { dica.textContent = pag ? (DICAS[lAt] || '') : ''; dica.hidden = !pag || !DICAS[lAt]; }
     var o = original && original.slides[atual];
     $('#bt-foto-original').style.display = (o && o.imagem && o.imagem !== post.slides[atual].imagem) ? '' : 'none';
     ['rotulo', 'numeroRotulo', 'numero', 'antes'].forEach(function (k) { $('#f-' + k).value = s[k] || ''; });
@@ -185,7 +187,23 @@
   })();
 
   /* ---------- desenho de cada slide ---------- */
-  var LAYS = [['texto', 'Só texto'], ['foto', 'Foto com título'], ['caixa', 'Frase na caixa'], ['resultado', 'Resultado']];
+  var LAYS = [['texto', 'Só texto'], ['foto', 'Foto com título'], ['caixa', 'Frase na caixa'], ['resultado', 'Resultado']].concat(Object.keys(M.NOMES_PAGINA || {}).map(function (k) { return [k, M.NOMES_PAGINA[k]]; }));
+  var DICAS = {
+    revista: 'Quem e quando vira a chamada em amarelo acima do título. Texto: uma linha de apoio.',
+    dividida: 'Quem e quando vira a chamada acima do título. Texto: uma ou duas linhas.',
+    tese: 'Só o título, grande. Texto opcional embaixo.',
+    numero: 'Use Número principal, o que ele mede (Acima do número) e a Fonte do dado.',
+    torre: 'Texto: até 3 linhas no formato  número | o que é. A última é a decisiva.',
+    barras: 'Texto: uma linha por barra no formato  rótulo | valor. As barras começam do zero.',
+    antesdepois: 'Texto: duas linhas no formato  Antes | frase  e  Depois | frase.',
+    certoerrado: 'Texto: linhas com - (em vez de) e linhas com + (faça assim).',
+    passos: 'Texto: até 5 linhas no formato  passo | explicação. O último fica em destaque.',
+    cartoes: 'Texto: até 3 linhas no formato  título do cartão | explicação.',
+    prova: 'Foto de ponta a ponta, título e a legenda da foto no Texto. Coloque o crédito.',
+    jornal: 'Quem e quando vira a linha da data. Texto corre em duas colunas.',
+    resumo: 'Texto: até 5 linhas, uma por ideia. Quem e quando vira o botão (padrão: Me chama no direct).',
+    pergunta: 'Título com a pergunta. Texto opcional embaixo.'
+  };
   function montarLayouts() {
     var el = $('#lays'); el.innerHTML = '';
     var atualL = M.layout(post, atual);
@@ -194,11 +212,11 @@
       var c = document.createElement('canvas'); c.width = M.W; c.height = M.altura(post); b.appendChild(c);
       b.appendChild(document.createTextNode(l[1]));
       var cp = clonar(post); cp.slides[atual].layout = l[0];
-      if (l[0] !== 'texto' && l[0] !== 'resultado' && !cp.slides[atual].imagem) cp.slides[atual].imagem = EXEMPLO_C.slides[0].imagem;
+      if (l[0] !== 'texto' && l[0] !== 'resultado' && !(M.PAGINAS[l[0]] && !M.PAGINA_COM_FOTO[l[0]]) && !cp.slides[atual].imagem) cp.slides[atual].imagem = EXEMPLO_C.slides[0].imagem;
       M.desenhar(c, cp, atual);
       b.addEventListener('click', function () {
         var s = post.slides[atual]; s.layout = l[0];
-        if (l[0] !== 'texto' && l[0] !== 'resultado' && !s.imagem) aviso('Escolha uma foto para este slide em "Trocar foto"');
+        if (l[0] !== 'texto' && l[0] !== 'resultado' && !(M.PAGINAS[l[0]] && !M.PAGINA_COM_FOTO[l[0]]) && !s.imagem) aviso('Escolha uma foto para este slide em "Trocar foto"');
         mudou(true);
       });
       el.appendChild(b);

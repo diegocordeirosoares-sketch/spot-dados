@@ -38,6 +38,20 @@ const BASE = 'http://localhost:8765/gerencial/conteudo/', ID = process.env.FALA 
   // trocar o tipo de uma frase para celular desenha o aparelho
   if (!fone) { await p.setViewportSize({ width: 1440, height: 900 }); await p.locator('.ev-fr').nth(4).locator('.ev-tipo').selectOption('celular'); await p.waitForTimeout(1500);
     if (!(await p.locator('.ev-fr').nth(4).locator('[data-k="tela"]').count())) falhas.push('campos do celular não apareceram'); }
+  // estilos: 6 opções, escolher colagem traz suas gravações do Acervo e desenha o recorte em papel
+  const ne = await p.$$eval('.ev-est', l => l.length); if (ne !== 6) falhas.push('estilos: ' + ne + ' opções');
+  await p.evaluate(() => window.scrollTo(0, 0)); await p.screenshot({ path: O + '04-estilos.png' });
+  for (const e of ['colagem', 'cortes', 'marca', 'stopmotion', 'boomerang', 'comercial']) {
+    await p.click('.ev-est[data-e="' + e + '"]'); await p.waitForTimeout(2500);
+    if (!(await p.$eval('.ev-est[data-e="' + e + '"]', b => b.classList.contains('sel')))) falhas.push('estilo ' + e + ' não ficou marcado');
+    for (const t of [2.8, 6.2, 8.6, 19.5, 24.0]) { await ir(t); await p.waitForTimeout(600); await p.locator('#ev-c').screenshot({ path: O + 'estilo-' + e + '-' + String(t).replace('.', '_') + '.png' }); }
+    if (e === 'colagem') {
+      const pl = await p.evaluate(() => { const ap = document.querySelectorAll('.ev-tipo'); let n = 0; ap.forEach(s => { if (s.value === 'apoio') n++; }); return n; });
+      if (pl < 1) falhas.push('colagem não colocou nenhuma gravação por cima');
+      const fr = await p.evaluate(() => { const s = [...document.querySelectorAll('.ev-tipo')].findIndex(s => s.value === 'apoio'); return s; });
+      if (fr >= 0) { const ini = await p.locator('.ev-fr').nth(fr).getAttribute('data-ini'); }
+    }
+  }
   console.log(modo, 'erros:', er.length ? er : 'nenhum'); console.log(modo, 'falhas:', falhas.length ? falhas : 'nenhuma');
   await b.close(); process.exit(falhas.length || er.length ? 1 : 0);
 })();

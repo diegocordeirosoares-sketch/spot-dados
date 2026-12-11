@@ -28,6 +28,11 @@ ok(await p.isVisible('#ac-abas'),'abas do Acervo não aparecem');
 ok(await p.$$eval('#av-lista .av-t',x=>x.length)>0,'trechos do acervo não aparecem');
 ok(/Em uso/.test(await p.textContent('#av-lista')),'trecho em uso não aparece');
 await p.waitForSelector('#av-lista .av-t .av-bom');
+// prévia do trecho: tocar ali mesmo antes de marcar Bom
+{const pl=await p.$('#av-lista .av-t .av-play');ok(!!pl,'trecho sem botão de ver');if(pl){await pl.click();await p.waitForSelector('#av-lista .av-t video',{timeout:8000}).catch(()=>{});
+ const tv=await p.evaluate(()=>new Promise(r=>{const v=document.querySelector('#av-lista .av-t video');if(!v)return r(null);setTimeout(()=>r({rs:v.readyState,t:v.currentTime}),1500);}));
+ ok(tv&&tv.rs>=2,'trecho não tocou: '+JSON.stringify(tv));await p.screenshot({path:(process.env.SAIDA||'/tmp/')+'acervo-'+modo+'-previa-trecho.png'});
+ await p.evaluate(()=>document.querySelector('#av-lista .av-t video').pause());}}
 // escolher trechos: Bom, Descartar livre, Descartar em uso (remonta o vídeo)
 const livre=await p.$('#av-lista .av-t:not(.usado)');await livre.$eval('.av-bom',b=>b.click());await p.waitForTimeout(600);
 let ej=reg.puts.filter(c=>/escolhas\.json$/.test(c)).pop();ok(ej&&JSON.parse(reg.arquivos[ej]).favoritos.length===1,'Bom não gravou o favorito');
