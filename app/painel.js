@@ -321,7 +321,7 @@
     var fatos = fatosDoDia(d);
     if (!conversa) {
       conversa = CONVERSA.criar({ F: F, movimento: movimentoDesde, alvo: function () { var c = estado.dados && estado.dados.cotacao, a = alertas()[0]; return c && c.valor && a ? { valor: a.valor, agora: c.valor } : null; }, hoje: function () { return hojeData(d); }, roteiro: function (disse) { return CONVERSA.roteiro(ctxConversa(estado.dados, disse)); },
-        aoFalar: function (f) { var g0 = guiaAgora; guiaAgora = !!(f.novo || (g0 && /:cont$/.test(f.id))); if (g0 !== guiaAgora) reposicionar(guiaAgora ? 120 : 600); if (spot) { var sv = spot.el.querySelector('.sw-botao svg'); if (sv) try { SpotDesenho.pulsar(sv, spot.prefixo); } catch (x) {} }; if (f.novo) conta('conversa/novo'); } });
+        aoFalar: function (f) { var g0 = guiaAgora; guiaAgora = !!(f.novo || /^(novo|ult):/.test(f.id) || (g0 && /:cont$/.test(f.id))); /* 11/12 (Diego): também no "último dado" */ if (g0 !== guiaAgora) reposicionar(guiaAgora ? 120 : 600); if (spot) { var sv = spot.el.querySelector('.sw-botao svg'); if (sv) try { SpotDesenho.pulsar(sv, spot.prefixo); } catch (x) {} }; if (f.novo) conta('conversa/novo'); } });
       conversa.montar($('#conversa'));
       conversa.comecar(fatos);
       conversa.pausar(estado.aba !== 'agora');
@@ -880,10 +880,9 @@
     if (EM_WEB) taxaDeAgora(fig, d, c, s);
     if (EM_WEB) pendurarMidia(midiaDoDia(hojeData(d)).map(function (m) { var depois = F.dataISO(m.em) > hojeData(d), h = depois ? hs[hs.length - 1] : Math.max(hs[0], Math.min(hs[hs.length - 1], horaNum(m.em))); return { m: m, x: X(h), y: Y(valorEm(s, m.em)) }; }), FAIXA_MIDIA);
     // a capa do áudio fica por cima da linha; se a linha passa embaixo dela, a capa fica apagada (o toque continua)
-    if (EM_WEB) fig.parentNode.querySelectorAll('.pend-faixa').forEach(function (b) {
-      var x = parseFloat(b.style.left) || 0, y1 = FAIXA_MIDIA.topo + FAIXA_MIDIA.alt + 4;
-      b.classList.toggle('pend-apagada', pts.some(function (q) { return Math.abs(q[0] - x) < 20 && q[1] < y1; }));
-    });
+    // 11/12 (Diego: "o áudio está encobrindo número"): se a capa cobre ponto, número, etiqueta ou a linha, ela encolhe;
+    // se ainda cobre, desce pequena para o pé do gráfico; se nem assim cabe, fica pequena e bem apagada (o toque continua)
+    if (EM_WEB) ajustarFaixaMidia(fig, H - pb);
     if (!$('#cap')) return;
     // linha abaixo do gráfico: o movimento do dólar no horário do fato (ou o último registro)
     var cap;
@@ -1294,6 +1293,31 @@
   }
   // 09/12 (Diego): a capa do áudio no gráfico não pode cobrir informação (etiqueta do aviso, máx/mín, dia, pontos).
   // Se cobre: desce para baixo do ponto; se ainda cobre, encolhe (em cima ou embaixo); por último fica bem apagada.
+  function ajustarFaixaMidia(fig, pe) {
+    var cam = $('#fita-midia'), sv = fig.querySelector('svg'); if (!cam || !sv) return;
+    var obst = [];
+    sv.querySelectorAll('.market-point .center, .num-fato, .tag-valor rect, .aviso-tag, .agora-pt, .extremo, text').forEach(function (e) { var r = e.getBoundingClientRect(); if (r.width || r.height) obst.push(r); });
+    var m = sv.getScreenCTM();
+    sv.querySelectorAll('path.linha').forEach(function (ln) {
+      var tot = 0; try { tot = ln.getTotalLength(); } catch (e) {} if (!tot || !m) return;
+      for (var d = 0; d <= tot; d += 5) { var q = ln.getPointAtLength(d), x = m.a * q.x + m.c * q.y + m.e, y = m.b * q.x + m.d * q.y + m.f; obst.push({ left: x - 2, right: x + 2, top: y - 2, bottom: y + 2 }); }
+    });
+    var fios = sv.querySelectorAll('.fio-m');
+    cam.querySelectorAll('.pend-faixa').forEach(function (b, i) {
+      var th = b.querySelector('.pend-th'), fio = fios[i]; if (!th) return;
+      var yPt = fio ? +fio.getAttribute('y2') : 0, cr = cam.getBoundingClientRect();
+      var bate = function () { var r = th.getBoundingClientRect(); return obst.some(function (o) { return r.left < o.right + 3 && r.right > o.left - 3 && r.top < o.bottom + 3 && r.bottom > o.top - 3; }); };
+      var por = function (mini, baixo) {
+        b.classList.toggle('pend-mini', mini); b.classList.toggle('pend-baixo', baixo); b.classList.remove('pend-apagada');
+        var h = th.offsetHeight || (mini ? 24 : 40), top = baixo ? pe - h - 2 : FAIXA_MIDIA.topo;
+        b.style.top = top + 'px';
+        if (fio) { if (baixo) { fio.setAttribute('y1', (top - 2).toFixed(1)); } else fio.setAttribute('y1', (top + h + 2).toFixed(1)); }
+        return !bate() && (!baixo || yPt < top - 6);
+      };
+      if (por(false, false) || por(true, false) || por(true, true)) return;
+      por(true, false); b.classList.add('pend-apagada');
+    });
+  }
   function desviarPend(cam) {
     var fig = $('#fig'); if (!fig) return;
     var obst = [];
@@ -3510,7 +3534,7 @@
     if (!EM_WEB || !spot || web.pos) return null;
     var rr = $('#rolagem').getBoundingClientRect(), dk = $('.doca'), fundo = dk ? Math.min(dk.getBoundingClientRect().top, innerHeight - dk.offsetHeight - 12) : innerHeight;
     var aVista = function (el, folga) { var r = el.getBoundingClientRect(); return r.height && r.top >= rr.top + (folga || 0) && r.bottom <= fundo - (folga || 0); };
-    if (estado.aba === 'agora' && guiaAgora) { var cr = document.querySelector('#conversa .cv-novo .cv-rot'); return cr && aVista(cr, 30) ? { el: cr, tipo: 'agora' } : null; }
+    if (estado.aba === 'agora' && guiaAgora) { var cr = document.querySelector('#conversa .cv-linha:not(.cv-pensa) .cv-rot'); return cr && aVista(cr, 30) ? { el: cr, tipo: 'agora' } : null; }
     if (estado.aba === 'mesa') {
       var nv = document.querySelectorAll('#p-mesa .ev-mexeu .nv');
       for (var i = 0; i < nv.length; i++) { var row = nv[i].closest('.ev-mexeu'); if (row && aVista(row, 0)) return { el: row.querySelector('.mc-env') || row, linha: row, tipo: 'mesa' }; }
@@ -3597,8 +3621,8 @@
         // 09/12 (Diego): parado, ele procura um vão livre; se não acha, diminui e procura de novo; se nem assim cabe, fica bem apagado
             spot.el.classList.remove('mini');
         var gp = null, ia = spot.el.classList.contains('guia');
-        if (guia) { spot.el.classList.add('mini', 'guia'); gp = lugarPerto(guia); }
-        if (!gp) spot.el.classList.remove('mini', 'guia');
+        if (guia) { spot.el.classList.add('mini', 'guia'); spot.el.classList.toggle('guia-ag', guia.tipo === 'agora'); gp = lugarPerto(guia); }
+        if (!gp) spot.el.classList.remove('mini', 'guia', 'guia-ag');
         if (gp && (!ia || !web.guiaEl || web.guiaEl !== guia.el)) { spot.el.classList.remove('guia-chega'); void spot.el.offsetWidth; spot.el.classList.add('guia-chega'); }
         web.guiaEl = gp ? guia.el : null;
         var b = gp ? { x: gp.x, y: gp.y, cobrindo: false } : escolherLugar();
@@ -3622,7 +3646,7 @@
       spot.el.classList.remove('balao-esq');
       if (bal) { bal.style.left = (bl - esq) + 'px'; bal.style.right = 'auto'; bal.style.setProperty('--seta', Math.max(14, Math.min(bw - 28, esq + w / 2 - bl - 7)) + 'px'); }
     } else {
-      spot.el.classList.remove('solto', 'balao-cima', 'balao-esq', 'cobrindo', 'guia', 'mini', 'guia-chega'); web.guiaEl = null; spot.el.style.left = spot.el.style.top = '';
+      spot.el.classList.remove('solto', 'balao-cima', 'balao-esq', 'cobrindo', 'guia', 'mini', 'guia-chega', 'guia-ag'); web.guiaEl = null; spot.el.style.left = spot.el.style.top = '';
       var bal0 = spot.el.querySelector('.sw-balao'); if (bal0) { bal0.style.left = bal0.style.right = ''; bal0.style.removeProperty('--seta'); }
       var slot = $('#spot-slot'); if (slot && spot.el.parentNode !== slot) slot.appendChild(spot.el);
       if (slot) slot.style.minHeight = '';
