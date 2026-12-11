@@ -7,7 +7,7 @@
   var EM_JANELA = params.get('modo') === 'janela';
   var EM_WEB = window.SPOT_WEB === true;   // versão do celular: o $pot fica ao lado da cotação
   if (EM_WEB) {
-    document.body.classList.add('em-web', 'relevo-' + (window.SPOT_RELEVO || 'suave'));
+    document.body.classList.add('em-web', 'relevo-' + (window.SPOT_RELEVO || 'forte'));
     if (typeof chrome !== 'undefined' && chrome.storage) document.body.classList.add('em-ext');
     var tw = document.querySelector('.tabs-wrap'), pop = document.querySelector('.popup');
     if (tw && pop) {
