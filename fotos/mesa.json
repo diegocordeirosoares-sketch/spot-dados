@@ -1,14 +1,6 @@
 {
  "versao": 1,
  "dias": {
-  "2026-12-03": {
-   "url": "fotos/mesa-2026-12-03.jpg",
-   "credito": "Marcelo Camargo/Agência Brasil",
-   "link": "https://agenciabrasil.ebc.com.br/politica/noticia/2026-11/lula-sanciona-ajuste-fiscal-aprovado-no-congresso",
-   "titulo": "Lula sanciona ajuste fiscal aprovado no Congresso",
-   "imagem": "https://imagens.ebc.com.br/WFQgyj2UfzbL-UQ8nfU54Oe-VvE=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/2026/11/19/decreto-escala-5x2-mc_abr_19112026-9.jpg?itok=nzsH5AVl",
-   "assunto": "Lula recua de conter gastos com saúde e educação no pacote fiscal, diz Estadão"
-  },
   "2026-12-04": {
    "url": "fotos/mesa-2026-12-04.jpg",
    "credito": "Valter Campanato/Agência Brasil",
@@ -376,6 +368,14 @@
    "titulo": "IBGE revisa crescimento da economia em 2025 de 2,3% para 2,5%",
    "imagem": "https://imagens.ebc.com.br/JfLETLcCiIPi1TYmX2GUekXjdmY=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/2026/07/10/img_7612_1.jpg?itok=0-i3hsAk",
    "assunto": "🔺 USD/BRL +1,5%"
+  },
+  "2026-12-11": {
+   "url": "fotos/mesa-2026-12-11.jpg",
+   "credito": "Wilson Dias/Agência Brasil",
+   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/emprego-na-industria-cai-05-e-atinge-menor-nivel-em-dois-anos",
+   "titulo": "Emprego na indústria cai 0,5% e atinge menor nível em dois anos",
+   "imagem": "https://imagens.ebc.com.br/CAF6dkXYNx0D3NaUfaeAwtzH5-o=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/atoms/image/industrias_wd2219.jpg?itok=jdES5zfY",
+   "assunto": "Petróleo cai mais de 4% com menor tensão no Oriente Médio; futuros de Nova York recuam"
   }
  }
 }
