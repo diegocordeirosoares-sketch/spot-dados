@@ -42,7 +42,17 @@
       "criadoEm": "2026-12-11T08:45:52-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-11T08:45:52-03:00"
+    },
+    {
+      "id": "20261211-090829-dado-c85f",
+      "tipo": "dado",
+      "titulo": "IPCA de novembro · resultado",
+      "texto": "*9h10 · Resultado · IPCA DE NOVEMBRO*\n\n• No mês: *+0,36%* (esperado: +0,35%) em linha\n• Em 12 meses: *4,82%* (esperado: 4,80%) em linha\n• Mês anterior: +0,14%\n\n*IBC-Br de outubro:* +0,1% (esperado: +0,2%)\n\n*Leitura:* inflação veio como previsto, sem surpresa. O dado não muda a expectativa de Selic parada em 13,75%.\n\n*Dólar:* abriu em queda de 0,6% ▼, acompanhando a perda de força do dólar no mundo.",
+      "resumo": "IPCA de novembro subiu 0,36%, em linha com o esperado. Em 12 meses, 4,82%.",
+      "criadoEm": "2026-12-11T09:08:29-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-11T09:08:29-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-11T08:45:52-03:00"
+  "atualizadoEm": "2026-12-11T09:08:29-03:00"
 }
