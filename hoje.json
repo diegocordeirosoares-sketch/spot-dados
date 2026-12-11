@@ -105,6 +105,16 @@
       "fonte": "InfoMoney",
       "url": "https://www.infomoney.com.br/mercados/dow-jones-futuro-cai-com-cautela-sobre-ia-e-petroleo-desaba-4/",
       "tipo": "macro"
+    },
+    {
+      "id": "f1331-6",
+      "em": "2026-12-11T13:31:00-03:00",
+      "pais": "BR",
+      "titulo": "Câmara aprova em 2º turno o texto-base da PEC do ajuste fiscal",
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-11122026/",
+      "tipo": "policy",
+      "decisivo": true
     }
   ],
   "agenda": [
@@ -308,5 +318,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-11T12:26:42-03:00"
+  "atualizadoEm": "2026-12-11T15:30:35-03:00"
 }
