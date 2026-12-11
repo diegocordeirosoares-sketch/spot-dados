@@ -321,7 +321,7 @@
     var fatos = fatosDoDia(d);
     if (!conversa) {
       conversa = CONVERSA.criar({ F: F, movimento: movimentoDesde, alvo: function () { var c = estado.dados && estado.dados.cotacao, a = alertas()[0]; return c && c.valor && a ? { valor: a.valor, agora: c.valor } : null; }, hoje: function () { return hojeData(d); }, roteiro: function (disse) { return CONVERSA.roteiro(ctxConversa(estado.dados, disse)); },
-        aoFalar: function (f) { if (spot) { var sv = spot.el.querySelector('.sw-botao svg'); if (sv) try { SpotDesenho.pulsar(sv, spot.prefixo); } catch (x) {} }; if (f.novo) conta('conversa/novo'); } });
+        aoFalar: function (f) { var g0 = guiaAgora; guiaAgora = !!(f.novo || (g0 && /:cont$/.test(f.id))); if (g0 !== guiaAgora) reposicionar(guiaAgora ? 120 : 600); if (spot) { var sv = spot.el.querySelector('.sw-botao svg'); if (sv) try { SpotDesenho.pulsar(sv, spot.prefixo); } catch (x) {} }; if (f.novo) conta('conversa/novo'); } });
       conversa.montar($('#conversa'));
       conversa.comecar(fatos);
       conversa.pausar(estado.aba !== 'agora');
@@ -1777,18 +1777,50 @@
     if (em && s.length) { var te = new Date(em).getTime(), perto = s.some(function (q) { return Math.abs(new Date(q.em).getTime() - te) <= 15 * 60000; }); if (perto) cot = valorEm(s, em); }
     if (pct == null && cot != null && ant) pct = (cot / ant - 1) * 100;
     if (pct == null || !isFinite(pct)) return null;
+    return montarDolar(t, data, hora, pct, cot != null ? 'R$ ' + F.num(cot, 3) : '', 'Cotação', ant, resto, null, 'Dólar às ' + hora);
+  }
+  // peça comum: variação grande + selo, duas colunas (cotação | ontem) e o resto do texto embaixo
+  function montarDolar(t, data, hora, pct, cotTxt, rotCot, ant, resto, manchete, rotNum) {
     var a = Math.abs(pct), sg = a < 0.005 ? 'eq' : pct > 0 ? 'up' : 'dn';
     var selo = a <= 0.30 ? 'Andando de lado' : a <= 0.70 ? (pct > 0 ? 'Alta' : 'Queda') : (pct > 0 ? 'Alta forte' : 'Queda forte');
     var num = (sg === 'up' ? '+' : sg === 'dn' ? '−' : '') + F.num(a, Math.round(a * 100) % 10 ? 2 : 1) + '%';
     var fm = EXTRA.fotosMesa || {}, ft = fm[data + ':tx:' + String(t.id).replace(/^dg-/, '')];
     return { tipo: 'motivo', data: data, sub: 'Do Diego', rotulo: diaLongo(data) + '  ·  ' + hora + '  ·  do Diego',
-      manchete: semEmoji(t.titulo || '').replace(/\s+-\s+\d{1,2}(h\d{0,2}|\/\d{1,2})$/, ''), rotNum: 'Dólar às ' + hora, num: num, cor: sg, selo: selo,
-      cotacao: cot != null ? 'R$ ' + F.num(cot, 3) : '', ontem: ant ? 'R$ ' + F.num(ant, 3) : '', blocos: blocosDoTexto(resto), texto: resto,
+      manchete: manchete || semEmoji(t.titulo || '').replace(/\s+-\s+\d{1,2}(h\d{0,2}|\/\d{1,2})$/, ''), rotNum: rotNum, num: num, cor: sg, selo: selo,
+      cotacao: cotTxt || '', rotCot: rotCot || 'Cotação', ontem: ant ? 'R$ ' + F.num(ant, 3) : '', blocos: resto ? blocosDoTexto(resto) : [], texto: resto || '',
       foto: (ft && /\/Ag[êe]ncia Brasil$/.test(ft.credito || '') ? fotoSegura(ft) : null) || fotoReserva('tx:' + data + ':' + t.id) };
   }
+  var pctDe = function (v, seta) { var p = +String(v).replace(/[−–]/g, '-').replace(/\s/g, '').replace(',', '.'); if (seta === '▼' && p > 0) p = -p; return isFinite(p) ? p : null; };
+  // 10/12 (Diego: "falta hierarquia no fechamento"): o dólar sai da lista e vai para o topo, grande; PTAX e Ibovespa ficam na lista
+  function fechamentoDoTexto(t, data, hora) {
+    if (!t || !(t.tipo === 'fechamento' || /^\s*fechamento do c[âa]mbio/i.test(t.titulo || ''))) return null;
+    var pct = null, val = null;
+    var resto = String(t.texto || '').replace(/\r/g, '').split('\n').filter(function (l) {
+      var m = /^[•\-]\s*\*d[óo]lar(?: à vista)?:?\*:?\s*R\$\s*([\d.,]+)\s*\(([+\-−–]?\s?\d+(?:,\d+)?)%\)\s*([▲▼])?/i.exec(l.trim());
+      if (!m || pct != null) return true;
+      val = +m[1].replace(/\./g, '').replace(',', '.'); pct = pctDe(m[2], m[3]); return false;
+    }).join('\n').replace(/^\s*\*fechamento do c[âa]mbio[^*\n]*\*\s*\n/i, '');
+    if (pct == null) return null;
+    var x = diaDaChave(data), c = (x && x.d.cotacao) || {}, ant = c.fechamentoAnterior;
+    return montarDolar(t, data, hora, pct, 'R$ ' + F.num(val, 3), 'Fechou em', ant, resto, null, 'Dólar no fechamento');
+  }
+  // 10/12 (Diego: "a imagem do dólar sobe também"): alerta curto da rotina ("🔺 USD/BRL +1,5%", "Dólar sobe 1,5% e vai a R$ 5,77")
+  function alertaDoTexto(t, data, hora) {
+    if (!t || t.tipo !== 'alerta') return null;
+    var tit = semEmoji(t.titulo || ''), tx = String(t.texto || '').replace(/[*_]/g, '').trim();
+    var m = /USD\/?BRL\s*([+\-−–]\s?\d+(?:,\d+)?)%/i.exec(tit) || /d[óo]lar\s+(?:sobe|sobre|avança|dispara)\s+(\d+(?:,\d+)?)%/i.exec(tx), pct;
+    if (m) pct = pctDe(m[1]); else if ((m = /d[óo]lar\s+(?:cai|recua|despenca|derrete)\s+(\d+(?:,\d+)?)%/i.exec(tx))) pct = -pctDe(m[1]);
+    if (pct == null) return null;
+    if (/[▼🔻]/.test(t.titulo + tx) && pct > 0) pct = -pct;
+    var mv = /R\$\s*([\d.,]+\d)/.exec(tx), cot = mv ? 'R$ ' + mv[1] : '';
+    var man = tx.split('\n')[0].replace(/[▲▼]/g, '').replace(/\s*[+\-]?\d+(?:,\d+)?%/, '').replace(/\s+/g, ' ').trim();
+    var x = diaDaChave(data), c = (x && x.d.cotacao) || {};
+    return montarDolar(t, data, hora, pct, cot, 'Cotação', c.fechamentoAnterior, tx.split('\n').slice(1).join('\n').trim(), man || null, 'Dólar às ' + hora);
+  }
+  function dolarDoTexto(t, data, hora) { return motivoDoTexto(t, data, hora) || fechamentoDoTexto(t, data, hora) || alertaDoTexto(t, data, hora); }
   function htmlMotivo(mt) {
     return '<span class="fi-mot"><small>' + esc(mt.rotNum) + '</small><span class="fi-mot-l"><strong class="c-' + mt.cor + '">' + esc(mt.num) + '</strong><i class="c-' + mt.cor + '">' + esc(mt.selo) + '</i></span>' +
-      (mt.cotacao || mt.ontem ? '<span class="fi-mot-d">' + (mt.cotacao ? '<span><small>Cotação</small><b>' + esc(mt.cotacao) + '</b></span>' : '') + (mt.ontem ? '<span><small>Fechamento de ontem</small><b>' + esc(mt.ontem) + '</b></span>' : '') + '</span>' : '') + '</span>';
+      (mt.cotacao || mt.ontem ? '<span class="fi-mot-d">' + (mt.cotacao ? '<span><small>' + esc(mt.rotCot || 'Cotação') + '</small><b>' + esc(mt.cotacao) + '</b></span>' : '') + (mt.ontem ? '<span><small>Fechamento de ontem</small><b>' + esc(mt.ontem) + '</b></span>' : '') + '</span>' : '') + '</span>';
   }
   function infoDoResultadoTexto(rt, data, hora) {
     var x = diaDaChave(data), fc = x ? fechamentoDia(x) : {}, sg = sinal(fc.pct), hoje = estado.dados && data === hojeData(estado.dados);
@@ -1802,7 +1834,7 @@
     var data = F.dataISO(e.em), fm = EXTRA.fotosMesa || {}, ft = fm[data + ':tx:' + String(e.id).replace(/^dg-/, '')];
     var rtE = resultadoDoTexto(e, data); if (rtE) return infoDoResultadoTexto(rtE, data, horaDe(e.em));
     var nE = numeroDoTexto(e, data, horaDe(e.em)); if (nE) return nE;
-    var mE = motivoDoTexto(e, data, horaDe(e.em)); if (mE) return mE;
+    var mE = dolarDoTexto(e, data, horaDe(e.em)); if (mE) return mE;
     var rot = diaCurto(data).toUpperCase() + ' ' + MESES[+data.slice(5, 7) - 1].toUpperCase() + '  ·  ' + horaDe(e.em).toUpperCase() + '  ·  DO DIEGO';
     return { tipo: 'texto', data: data, sub: 'Do Diego', rotulo: rot, manchete: semEmoji(e.titulo || '').replace(/\s+-\s+\d{1,2}h\d{0,2}$/, ''), blocos: blocosDoTexto(e.texto),
       foto: (ft && /\/Ag[êe]ncia Brasil$/.test(ft.credito || '') ? fotoSegura(ft) : null) || fotoReserva('tx:' + data + ':' + e.id) };
@@ -1818,7 +1850,7 @@
       var t = textosDoDia(data).filter(function (x) { return String(x.id) === id; })[0]; if (!t) return null;
       var rtL = resultadoDoTexto(t, data); if (rtL) return infoDoResultadoTexto(rtL, data, horaDe(t.publicadoEm || t.criadoEm));
       var nL = numeroDoTexto(t, data, horaDe(t.publicadoEm || t.criadoEm)); if (nL) return nL;
-      var mL = motivoDoTexto(t, data, horaDe(t.publicadoEm || t.criadoEm)); if (mL) return mL;
+      var mL = dolarDoTexto(t, data, horaDe(t.publicadoEm || t.criadoEm)); if (mL) return mL;
       return { tipo: 'texto', data: data, sub: 'Do Diego', rotulo: rot(horaDe(t.publicadoEm || t.criadoEm), 'DO DIEGO'), manchete: semEmoji(t.titulo || '').replace(/\s+-\s+\d{1,2}h\d{0,2}$/, ''), blocos: blocosDoTexto(t.texto), foto: foto };
     }
     var x = diaDaChave(data);
@@ -2064,7 +2096,13 @@
       }).join('') + '</ul>' : '<p class="fl-vazio">Nada marcado neste dia.</p>';
     });
     html += RODAPE;
+    // 10/12 (Diego): abrir e fechar uma notícia (ou a cotação nova de cada minuto) refazia a lista e a tela pulava para
+    // o início. A lista é refeita no mesmo lugar: guarda a rolagem da tela e dos cartões e devolve depois.
+    var rl = $('#rolagem'), naMesa = rl && !p.hidden, y0 = naMesa ? rl.scrollTop : 0, mc0 = p.querySelector('.mesa-cards'), x0 = mc0 ? mc0.scrollLeft : 0;
     p.innerHTML = '<div>' + html + '</div>';
+    if (naMesa && y0) { rl.scrollTop = y0; requestAnimationFrame(function () { if (Math.abs(rl.scrollTop - y0) > 2) rl.scrollTop = y0; }); }
+    var mc1 = p.querySelector('.mesa-cards'); if (mc1 && x0) mc1.scrollLeft = x0;
+    if (EM_WEB) setTimeout(guiaMesa, 0);
   }
   function abrirItemMesaUm(chave) {
     var pz = chave.split(':'), tipo = pz[0], data = pz[1], id = pz.slice(2).join(':');
@@ -2072,9 +2110,9 @@
       var t = textosDoDia(data).filter(function (x) { return x.id === id; })[0]; if (!t) return;
       verNovidade('diego:texto:' + id, 'dg-' + id);
       var rtF = resultadoDoTexto(t, data);
-      var mtF = !rtF && motivoDoTexto(t, data, horaDe(t.publicadoEm || t.criadoEm));
-      return abrirFolha('<p class="folha-eti">do Diego · ' + diaLongo(data).toLowerCase() + ' · ' + horaDe(t.publicadoEm || t.criadoEm) + '</p><h3>' + esc(rtF ? rtF.titulo : t.titulo) + '</h3>' +
-        (rtF ? htmlDestaque(rtF.dq, 'fi-num') + (rtF.dq.resto ? '<p class="folha-sub fi-noticia">' + esc(rtF.dq.resto) + '</p>' : '') + '<p class="fi-fonte">Fonte: ' + esc(rtF.fonte) + '</p>' : mtF ? htmlMotivo(mtF) : '') + '<div class="rico-claro">' + textoRico(mtF ? mtF.texto : t.texto) + '</div>' + naSuaMesa(t) + '<button class="folha-leve" type="button" data-fechar>Fechar</button>', true, 'item'); // 09/12 (Diego): o texto primeiro, "Na sua mesa" discreto depois
+      var mtF = !rtF && dolarDoTexto(t, data, horaDe(t.publicadoEm || t.criadoEm));
+      return abrirFolha('<p class="folha-eti">do Diego · ' + diaLongo(data).toLowerCase() + ' · ' + horaDe(t.publicadoEm || t.criadoEm) + '</p><h3>' + esc(rtF ? rtF.titulo : mtF ? mtF.manchete : t.titulo) + '</h3>' +
+        (rtF ? htmlDestaque(rtF.dq, 'fi-num') + (rtF.dq.resto ? '<p class="folha-sub fi-noticia">' + esc(rtF.dq.resto) + '</p>' : '') + '<p class="fi-fonte">Fonte: ' + esc(rtF.fonte) + '</p>' : mtF ? htmlMotivo(mtF) : '') + (mtF && !mtF.texto ? '' : '<div class="rico-claro">' + textoRico(mtF ? mtF.texto : t.texto) + '</div>') + naSuaMesa(t) + '<button class="folha-leve" type="button" data-fechar>Fechar</button>', true, 'item'); // 09/12 (Diego): o texto primeiro, "Na sua mesa" discreto depois
     }
     var x = diaDaChave(data); if (!x) return;
     var f = fatosDoDia(x.d).filter(function (y) { return y.id === id; })[0]; if (!f) return;
@@ -3417,6 +3455,57 @@
     for (var k = 0; k < cx.length; k++) { var c = cx[k]; var ix = Math.min(x2, c[2]) - Math.max(x, c[0]); if (ix <= 0) continue; var iy = Math.min(y2, c[3]) - Math.max(y, c[1]); if (iy > 0) a += ix * iy; }
     return a / (w * h);
   }
+  // 10/12 (Diego): o $pot aponta a notícia que a pessoa ainda não viu. Na Agora, quando sai fato novo na conversa,
+  // ele desce pequeno para perto da fala; na Mesa, fica pequeno ao lado da seta da primeira linha não lida que está à
+  // vista e passa para a próxima conforme ela lê. Lido tudo (ou fato já visto), volta ao lugar e ao tamanho de antes.
+  var guiaAgora = false;
+  function guiaMesa() { if (estado.aba === 'mesa') reposicionar(120); }
+  function alvoGuia() {
+    if (!EM_WEB || !spot || web.pos) return null;
+    var rr = $('#rolagem').getBoundingClientRect(), dk = $('.doca'), fundo = dk ? Math.min(dk.getBoundingClientRect().top, innerHeight - dk.offsetHeight - 12) : innerHeight;
+    var aVista = function (el, folga) { var r = el.getBoundingClientRect(); return r.height && r.top >= rr.top + (folga || 0) && r.bottom <= fundo - (folga || 0); };
+    if (estado.aba === 'agora' && guiaAgora) { var cr = document.querySelector('#conversa .cv-novo .cv-rot'); return cr && aVista(cr, 30) ? { el: cr, tipo: 'agora' } : null; }
+    if (estado.aba === 'mesa') {
+      var nv = document.querySelectorAll('#p-mesa .ev-mexeu .nv');
+      for (var i = 0; i < nv.length; i++) { var row = nv[i].closest('.ev-mexeu'); if (row && aVista(row, 0)) return { el: row.querySelector('.mc-env') || row, linha: row, tipo: 'mesa' }; }
+    }
+    return null;
+  }
+  function caixasFinas() {
+    // só letras, imagens e ícones (as linhas da lista contam inteiras no lugar normal; aqui o vão da linha é livre)
+    var pane = document.querySelector('.pane:not([hidden])'), cx = []; if (!pane) return cx;
+    var rr = $('#rolagem').getBoundingClientRect(), rg = document.createRange(), n;
+    var tw = document.createTreeWalker(pane, NodeFilter.SHOW_TEXT, { acceptNode: function (k) { return k.textContent.trim() && !k.parentNode.closest('.sw, svg, [hidden]') ? 1 : 3; } });
+    while ((n = tw.nextNode())) { rg.selectNodeContents(n); var rs = rg.getClientRects(); for (var k = 0; k < rs.length; k++) { var r = rs[k]; if (r.width && r.bottom > rr.top && r.top < rr.bottom) cx.push([r.left - 4, r.top - 2, r.right + 4, r.bottom + 2]); } }
+    pane.querySelectorAll('img, svg, canvas, button, .mc-env, .nv, hr').forEach(function (el) {
+      if (el.closest('.sw') || (el.tagName === 'svg' && el.parentNode.closest('svg'))) return;
+      var r = el.getBoundingClientRect(); if (r.width > 1 && r.height > 1 && r.bottom > rr.top && r.top < rr.bottom) cx.push([r.left - 4, r.top - 4, r.right + 4, r.bottom + 4]);
+    });
+    pane.querySelectorAll('li').forEach(function (li) { var r = li.getBoundingClientRect(); if (r.height && r.bottom > rr.top && r.top < rr.bottom) cx.push([r.left, r.bottom - 2, r.right, r.bottom + 2]); }); // fio entre linhas
+    return cx;
+  }
+  function medirVis() {
+    var el = spot.el, w = el.offsetWidth || 86, h = (el.querySelector('.sw-botao') || el).offsetHeight || 100, re = el.getBoundingClientRect(), u = null;
+    el.querySelectorAll('.sw-botao svg > *, .spot-n').forEach(function (k) { var r = k.getBoundingClientRect(); if (!r.width || !r.height) return; u = u ? { l: Math.min(u.l, r.left), t: Math.min(u.t, r.top), r: Math.max(u.r, r.right), b: Math.max(u.b, r.bottom) } : { l: r.left, t: r.top, r: r.right, b: r.bottom }; });
+    return u ? { ox: u.l - re.left - 2, oy: u.t - re.top - 2, w: u.r - u.l + 4, h: u.b - u.t + 4, bw: w, bh: h } : { ox: 0, oy: 0, w: w * .64, h: h * .64, bw: w, bh: h };
+  }
+  function lugarPerto(g) {
+    spot.el.style.transition = 'none'; void spot.el.offsetWidth; var v0 = medirVis(); spot.el.style.transition = '';
+    var r = g.el.getBoundingClientRect(), v = v0, cx = caixasFinas(), rr = $('#rolagem').getBoundingClientRect();
+    var dk = $('.doca'), doca = dk ? Math.min(dk.getBoundingClientRect().top, innerHeight - dk.offsetHeight - 12) : innerHeight;
+    // ponto ideal (canto de cima à esquerda do desenho): Mesa logo abaixo da seta; Agora à direita do rótulo da fala nova
+    // Mesa: dentro da própria linha (nunca na de baixo), de preferência logo à esquerda da seta, na altura do título
+    var lr = g.linha ? g.linha.getBoundingClientRect() : r;
+    var ix = g.tipo === 'mesa' ? r.left - v.w - 6 : innerWidth - 18 - v.w, iy = g.tipo === 'mesa' ? r.top + r.height / 2 - v.h / 2 : r.top + r.height / 2 - v.h / 2;
+    var y0 = Math.max(rr.top + 6, (g.tipo === 'mesa' ? lr.top + 2 : r.top - 70)), y1 = Math.min(doca - 6 - v.h, (g.tipo === 'mesa' ? lr.bottom - v.h - 2 : r.bottom + 70));
+    var x0 = Math.max(6, (g.tipo === 'mesa' ? lr.left + lr.width * 0.45 : 6)), x1 = innerWidth - 6 - v.w, melhor = null;
+    for (var y = y0; y <= y1; y += 4) for (var x = x0; x <= x1; x += 4) {
+      var c = cobre(cx, x, y, v.w, v.h), custo = c * 400 + Math.hypot(x - ix, y - iy) * 0.05;
+      if (!melhor || custo < melhor.custo) melhor = { x: x, y: y, c: c, custo: custo };
+    }
+    if (!melhor || melhor.c > 0.04) return null;
+    return { x: melhor.x - v.ox, y: melhor.y - v.oy };
+  }
   function escolherLugar() {
     var el = spot.el, w = el.offsetWidth || 86, h = (el.querySelector('.sw-botao') || el).offsetHeight || 100;
     // o desenho passa da caixa (orelhas USD/BRL, plaquinha da cotação na antena, passeio de uns 9px): mede o que aparece de fato
@@ -3449,18 +3538,26 @@
     var volta = spot.el.querySelector('[data-chave="volta"]'); if (volta) volta.hidden = !web.pos;
     // com o $pot solto pela tela, a cotação volta a aparecer em número no topo
     document.body.classList.toggle('spot-solto', !!web.pos);
-    var flutua = !web.pos && EM_WEB && !temChrome && !slotVisivel();
+    var guia = !web.pos && EM_WEB && !temChrome ? alvoGuia() : null;
+    var flutua = !web.pos && EM_WEB && !temChrome && (!!guia || !slotVisivel());
     spot.el.classList.toggle('flutua', flutua);
     if (web.pos || flutua) {
+      // 10/12: o lugar do $pot no topo guarda a altura quando ele sai (o topo não encolhe nem pula)
+      var sl0 = $('#spot-slot'); if (sl0 && spot.el.parentNode === sl0 && sl0.offsetHeight) sl0.style.minHeight = sl0.offsetHeight + 'px';
       if (spot.el.parentNode !== document.body) document.body.appendChild(spot.el);
       spot.el.classList.add('solto');
       var w = spot.el.offsetWidth || 88, h = spot.el.querySelector('.sw-botao').offsetHeight || 82, esq, topo;
       if (flutua) {
         // 09/12 (Diego): parado, ele procura um vão livre; se não acha, diminui e procura de novo; se nem assim cabe, fica bem apagado
-        spot.el.classList.remove('mini');
-        var b = escolherLugar();
-        if (b.cobrindo) { spot.el.classList.add('mini'); var b2 = escolherLugar(); b = b2; }
-        web.lugarXY = { x: b.x, y: b.y }; esq = b.x; topo = b.y;
+            spot.el.classList.remove('mini');
+        var gp = null, ia = spot.el.classList.contains('guia');
+        if (guia) { spot.el.classList.add('mini', 'guia'); gp = lugarPerto(guia); }
+        if (!gp) spot.el.classList.remove('mini', 'guia');
+        if (gp && (!ia || !web.guiaEl || web.guiaEl !== guia.el)) { spot.el.classList.remove('guia-chega'); void spot.el.offsetWidth; spot.el.classList.add('guia-chega'); }
+        web.guiaEl = gp ? guia.el : null;
+        var b = gp ? { x: gp.x, y: gp.y, cobrindo: false } : escolherLugar();
+        if (!gp && b.cobrindo) { spot.el.classList.add('mini'); var b2 = escolherLugar(); b = b2; }
+        if (!gp) web.lugarXY = { x: b.x, y: b.y }; esq = b.x; topo = b.y;
         spot.el.classList.toggle('cobrindo', b.cobrindo && !spot.aberto());
       } else {
         esq = Math.max(6, Math.min(innerWidth - w - 6, web.pos.x * innerWidth));
@@ -3479,9 +3576,10 @@
       spot.el.classList.remove('balao-esq');
       if (bal) { bal.style.left = (bl - esq) + 'px'; bal.style.right = 'auto'; bal.style.setProperty('--seta', Math.max(14, Math.min(bw - 28, esq + w / 2 - bl - 7)) + 'px'); }
     } else {
-      spot.el.classList.remove('solto', 'balao-cima', 'balao-esq', 'cobrindo'); spot.el.style.left = spot.el.style.top = '';
+      spot.el.classList.remove('solto', 'balao-cima', 'balao-esq', 'cobrindo', 'guia', 'mini', 'guia-chega'); web.guiaEl = null; spot.el.style.left = spot.el.style.top = '';
       var bal0 = spot.el.querySelector('.sw-balao'); if (bal0) { bal0.style.left = bal0.style.right = ''; bal0.style.removeProperty('--seta'); }
       var slot = $('#spot-slot'); if (slot && spot.el.parentNode !== slot) slot.appendChild(spot.el);
+      if (slot) slot.style.minHeight = '';
     }
   }
   // depois de rolar ou trocar de aba, o $pot confere se precisa mudar de lugar
