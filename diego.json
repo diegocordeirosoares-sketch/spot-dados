@@ -109,7 +109,17 @@
       "criadoEm": "2026-12-11T15:30:31-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-11T15:30:31-03:00"
+    },
+    {
+      "id": "20261211-175100-fechamento-eea0",
+      "tipo": "fechamento",
+      "titulo": "Fechamento do câmbio - 11/12",
+      "texto": "*FECHAMENTO DO CÂMBIO - 11/12*\n\n• *Dólar:* R$ 5,750 (-0,56%) ▼\n• *PTAX dólar:* R$ 5,7407\n• *PTAX euro:* R$ 6,1919\n• *Ibovespa:* perto de 165,2 mil (-0,2%)\n\n*O filme do dia*\n• *Abertura:* dólar já abriu em queda de 0,6%, devolvendo parte da alta de ontem.\n• *9h:* IPCA de novembro veio em linha (+0,36%); pouca reação.\n• *13h30:* Câmara aprovou a PEC do ajuste fiscal em 2º turno e o dólar foi à mínima do dia (-1,0%); depois perdeu fôlego.\n\n*Em uma frase:* dia de alívio, com dólar mais fraco no mundo e ajuste fiscal aprovado; na semana, o dólar ainda sobe 0,74%.\n\n*Segunda (14/12):* boletim Focus (8h25).\n\n_Mesa de Câmbio_\n_Informação para decisões financeiras._",
+      "resumo": "Dólar fechou em queda de 0,56%, com exterior mais calmo e PEC do ajuste aprovada na Câmara",
+      "criadoEm": "2026-12-11T17:51:00-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-11T17:51:00-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-11T15:30:31-03:00"
+  "atualizadoEm": "2026-12-11T17:51:00-03:00"
 }
