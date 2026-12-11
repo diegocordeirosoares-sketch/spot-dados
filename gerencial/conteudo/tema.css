@@ -610,6 +610,10 @@ body[data-r=editor] #sec-editor{display:block}
 .ev-campos textarea{grid-column:1/-1}
 .ev-campos select{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:500 13.5px Inter,sans-serif;background:#fff;color:var(--ink);min-height:38px}
 .ev-campos label:has(textarea){grid-column:1/-1}
+.ev-letra{display:flex;flex-direction:column;gap:6px;margin-top:12px;font:500 13px Inter,sans-serif;color:var(--mute)}
+.ev-letra select{min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:500 14px Inter,sans-serif;background:#fff;color:var(--ink)}
+.ev-campos input[type=range]{padding:0;border:0;accent-color:#1F3A5F}
+.ev-val{font-weight:600;color:var(--ink)}
 .ev-chamada{margin:0 0 8px;border-color:#1F3A5F}
 @media (max-width:900px){
   .ev-corpo{grid-template-columns:1fr}
