@@ -13,13 +13,13 @@
     "simbolo": "USD/BRL",
     "nome": "Dólar à vista",
     "tipo": "à vista",
-    "valor": 5.7378,
+    "valor": 5.7354,
     "casas": 4,
     "fechamentoAnterior": 5.782,
     "variacaoPct": null,
-    "observadoEm": "2026-12-11T09:51:00-03:00",
+    "observadoEm": "2026-12-11T12:26:00-03:00",
     "fonte": "Yahoo Finance",
-    "fonteUrl": "https://finance.yahoo.com/quote/BRL=X/"
+    "fonteUrl": null
   },
   "resumo": "Hoje sai o IPCA de novembro, às 9h, com expectativa de alta de 0,37% no mês. Ontem o dólar subiu 1,69%, em um dia de forte aversão a risco no exterior. À noite, a Câmara aprovou em primeiro turno a PEC do ajuste fiscal; o segundo turno está previsto para hoje.",
   "serie": [
@@ -39,6 +39,15 @@
       "casas": 4,
       "fonte": "Yahoo Finance",
       "url": "https://finance.yahoo.com/quote/BRL=X/",
+      "evento": null
+    },
+    {
+      "id": "p1226",
+      "em": "2026-12-11T12:26:00-03:00",
+      "valor": 5.7354,
+      "casas": 4,
+      "fonte": "Yahoo Finance",
+      "url": null,
       "evento": null
     }
   ],
@@ -299,5 +308,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-11T12:26:40-03:00"
+  "atualizadoEm": "2026-12-11T12:26:42-03:00"
 }
