@@ -19,7 +19,7 @@ module.exports=async function(p,reg){
     return r.fulfill({status:404,contentType:'application/json',body:'{}'});}
   if(m==='PUT'){const body=JSON.parse(r.request().postData());const c=u.split('/contents/')[1];reg.puts.push(c);const txt=Buffer.from(body.content,'base64').toString();
     reg.arquivos=reg.arquivos||{};if(u.includes('spot-edicao/'))reg.arquivos[c]=Buffer.from(body.content,'base64');if(u.includes('spot-dados/')){reg.dados=reg.dados||{};reg.dados[c]=Buffer.from(body.content,'base64');}
-    if(c.startsWith('ig/')&&c.endsWith('pedido.json'))reg.pedido=JSON.parse(txt); if(c.includes('acontecimentos')&&c.endsWith('pedido.json'))reg.acont=JSON.parse(txt); if(c.includes('semana/pedidos/'))reg.ajuste=JSON.parse(txt);
+    if(c.startsWith('ig/')&&c.endsWith('pedido.json'))reg.pedido=JSON.parse(txt); if(c.includes('acontecimentos')&&c.endsWith('pedido.json'))reg.acont=JSON.parse(txt); if(c.includes('semana/pedidos/')&&c.endsWith('.json'))reg.ajuste=JSON.parse(txt);
     return r.fulfill({status:201,contentType:'application/json',body:'{}'});}
   if(u.includes('spot-edicao/contents/semana/prontos.json')){reg.leituras++;const b=fs.readFileSync(process.env.PRONTOS||require('path').join(__dirname,'../../spot-edicao/semana/prontos.json'));
     if(/raw/.test(h.accept||''))return r.fulfill({status:200,contentType:'application/octet-stream',body:b,headers:{'access-control-allow-origin':'*'}});
