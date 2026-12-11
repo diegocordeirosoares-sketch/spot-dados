@@ -87,7 +87,12 @@
       "tipo": "dados-br",
       "titulo": "IPCA de novembro",
       "descricao": "Inflação oficial do mês. O mercado espera alta de 0,37%. Inflação acima do esperado pesa na expectativa para os juros no Brasil.",
-      "fonte": "IBGE"
+      "fonte": "IBGE",
+      "resultado": {
+        "frase": "Subiu 0,36% no mês, em linha com o esperado (0,35%); em 12 meses, 4,82%",
+        "em": "2026-12-11T09:01:00-03:00",
+        "fonte": "IBGE, via InfoMoney"
+      }
     },
     {
       "id": "a2",
@@ -265,5 +270,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-11T08:45:57-03:00"
+  "atualizadoEm": "2026-12-11T09:08:32-03:00"
 }
