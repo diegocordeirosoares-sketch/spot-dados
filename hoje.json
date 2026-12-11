@@ -21,7 +21,7 @@
     "fonte": "InfoMoney",
     "fonteUrl": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-11122026/"
   },
-  "resumo": "Hoje sai o IPCA de novembro, às 9h, com expectativa de alta de 0,37% no mês. Ontem o dólar subiu 1,69%, em um dia de forte aversão a risco no exterior. À noite, a Câmara aprovou em primeiro turno a PEC do ajuste fiscal; o segundo turno está previsto para hoje.",
+  "resumo": "Dólar fechou em queda de 0,56%. IPCA veio em linha, o dólar perdeu força no mundo e a Câmara aprovou a PEC do ajuste fiscal em 2º turno. Na semana, o dólar sobe 0,74%.",
   "serie": [
     {
       "id": "p0904",
@@ -336,5 +336,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-11T17:51:03-03:00"
+  "atualizadoEm": "2026-12-11T17:51:06-03:00"
 }
