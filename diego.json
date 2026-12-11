@@ -32,7 +32,17 @@
       "criadoEm": "2026-12-11T08:45:50-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-11T08:45:50-03:00"
+    },
+    {
+      "id": "20261211-084552-expectativa-dado-d416",
+      "tipo": "expectativa-dado",
+      "titulo": "IPCA de novembro · expectativa",
+      "texto": "*9h · Expectativa · IPCA DE NOVEMBRO*\n\n• *No mês:* esperado *+0,35%*\n• *Em 12 meses:* esperado *4,8%* (anterior: 4,6%)\n\n*Acima do esperado:* reforça juros altos por mais tempo no Brasil.\n*Abaixo do esperado:* alivia a pressão sobre os juros.\n\nNo mesmo horário sai o *IBC-Br de outubro*, a prévia do PIB (esperado: +0,2%).",
+      "resumo": "IPCA de novembro sai às 9h. Esperado: +0,35% no mês e 4,8% em 12 meses.",
+      "criadoEm": "2026-12-11T08:45:52-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-11T08:45:52-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-11T08:45:50-03:00"
+  "atualizadoEm": "2026-12-11T08:45:52-03:00"
 }
