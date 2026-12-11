@@ -158,6 +158,22 @@
     if (!d.length) return 'Nenhum destino escolhido.';
     return (st.tipo === 'post' ? (st.post.slides.length > 1 ? 'Carrossel' : 'Post') + ' no ' : '') + d.join(' e ') + '.' + (st.destinos.indexOf('stories') < 0 ? ' Stories não selecionado.' : '');
   }
+  /* O que não pode sair: número vazio ou de exemplo no desenho Resultado, número sem fonte */
+  var EXEMPLO_NUM = /^\s*0,00\s*%?\s*$|0,00%/;
+  function conferirSlides(post) {
+    var l = [];
+    (post.slides || []).forEach(function (sl, i) {
+      var pg = post.slides.length > 1 ? 'Página ' + (i + 1) + ': ' : '';
+      if (sl.layout === 'resultado') {
+        if (!String(sl.numero || '').trim()) l.push(pg + 'falta o número em destaque');
+        else if (EXEMPLO_NUM.test(sl.numero)) l.push(pg + 'o número ainda é o do exemplo (0,00%)');
+        if (sl.antes && EXEMPLO_NUM.test(sl.antes)) l.push(pg + 'a comparação ainda é a do exemplo (0,00%)');
+        if (String(sl.numero || '').trim() && !String(sl.fonte || '').trim()) l.push(pg + 'o número está sem fonte');
+      }
+    });
+    return l.map(function (t) { return t.charAt(0).toUpperCase() + t.slice(1); });
+  }
+  window.__conferirSlides = conferirSlides;
   function aprovado() {
     var F = window.MesaFila; if (!st.it || !F || !F.aprovado) return null;
     var a = F.aprovado(st.it.id); return a && a.versao === window.__versaoDe(st.it) ? a : null;
@@ -171,12 +187,14 @@
     ok.push([soStories || leg.length <= LIMITE, soStories ? 'Stories não leva legenda' : leg.length > LIMITE ? 'A legenda passou de ' + LIMITE + ' caracteres' : 'Legenda dentro do limite']);
     ok.push([!!q && new Date(q) > new Date(), !q ? 'Escolha a data e o horário para agendar' : new Date(q) < new Date() ? 'Esse horário já passou' : 'Horário: ' + porExtenso(q)]);
     if (st.tipo === 'video') ok.push([!!capaDoVideo(st.v.id), capaDoVideo(st.v.id) ? 'Capa escolhida em Capas de Reel' : 'Sem capa: o Instagram usa um quadro do vídeo']);
+    var trava = st.tipo === 'video' ? [] : conferirSlides(st.post);
+    trava.forEach(function (t) { ok.push([false, t]); });
     $('#pv-checa').innerHTML = ok.map(function (o) { return '<li class="' + (o[0] ? 'ok' : 'falta') + '">' + esc(o[1]) + '</li>'; }).join('');
     var a = aprovado();
     $('#pv-versao').textContent = st.it ? (a ? 'Versão aprovada' : 'Versão para revisar') : 'Rascunho';
     $('#pv-aprov').innerHTML = st.it ? '<p>' + (a ? 'Você aprovou esta versão. Se a peça mudar, volta para revisão.' : 'A aprovação pertence a esta versão. Aprovar não agenda nem publica.') + '</p><button type="button" class="mini-bt" id="pv-aprovar">' + (a ? 'Desfazer aprovação' : 'Aprovar esta versão') + '</button>' : '<p>Rascunho deste aparelho: não entra na revisão da semana.</p>';
     if (st.it) $('#pv-aprovar').onclick = aprovar;
-    var pode = st.destinos.length && (soStories || leg.length <= LIMITE);
+    var pode = st.destinos.length && (soStories || leg.length <= LIMITE) && !trava.length;
     var bt = $('#pv-agendar');
     bt.textContent = q && new Date(q) > new Date() ? 'Agendar ' + tipoNome() + ' para ' + porExtenso(q) : 'Escolha o horário para agendar';
     bt.disabled = !pode || !q || new Date(q) < new Date();

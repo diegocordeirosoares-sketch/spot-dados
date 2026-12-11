@@ -4,7 +4,7 @@ const { chromium, devices } = require('playwright'); const mock = require('./tes
 const modo = process.argv[2] || 'pc', fone = modo === 'fone', O = (process.env.SAIDA || '/tmp/') + 'pl-' + modo + '-';
 const BASE = 'http://localhost:8765/gerencial/conteudo/';
 const dados = JSON.parse(fs.readFileSync(process.env.PRONTOS));
-const ROTAS = ['inicio', 'agenda', 'posts', 'videos', 'modelos', 'refs', 'fotos', 'acont', 'spot', 'pub', 'ajustes'];
+const ROTAS = ['inicio', 'agenda', 'modelos', 'refs', 'carrossel', 'posts', 'videos', 'capas', 'acervo', 'radar', 'resultados', 'acont', 'spot', 'pub', 'ajustes'];
 (async () => {
   const b = await chromium.launch(); const er = [], falhas = [];
   const opts = fone ? { ...devices['iPhone 13'], timezoneId: 'America/Sao_Paulo' } : { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, timezoneId: 'America/Sao_Paulo' };
@@ -38,19 +38,27 @@ const ROTAS = ['inicio', 'agenda', 'posts', 'videos', 'modelos', 'refs', 'fotos'
     if ((await hash(p)) !== '#' + r) falhas.push(`menu ${r}: endereço ${await hash(p)}`);
     const h1 = await p.textContent('#pl-h1');
     if (r !== 'inicio' && !h1) falhas.push(`tela ${r} sem título`);
-    const visivel = await p.evaluate(r => { const id = { modelos: 'sec-modelos', refs: 'sec-refs', inicio: 'sec-inicio', agenda: 'semana', posts: 'sec-posts', videos: 'sec-videos', fotos: 'sec-fotos', acont: 'sec-acont', spot: 'sec-spot', pub: 'sec-pub', ajustes: 'sec-ajustes' }[r]; const e = document.getElementById(id); return !!e && getComputedStyle(e).display !== 'none'; }, r);
+    const visivel = await p.evaluate(r => { const id = { modelos: 'sec-modelos', refs: 'sec-refs', inicio: 'sec-inicio', agenda: 'semana', posts: 'sec-posts', carrossel: 'sec-posts', videos: 'sec-vsem', acervo: 'sec-fotos', capas: 'sec-capas', radar: 'sec-radar', resultados: 'sec-resultados', acont: 'sec-acont', spot: 'sec-spot', pub: 'sec-pub', ajustes: 'sec-ajustes' }[r]; const e = document.getElementById(id); return !!e && getComputedStyle(e).display !== 'none'; }, r);
     if (!visivel) falhas.push(`tela ${r} não aparece`);
-    const outras = await p.evaluate(r => ['sec-inicio', 'semana', 'sec-posts', 'sec-acont', 'sec-spot', 'sec-pub', 'sec-ajustes', 'sec-modelos', 'sec-refs'].filter(id => { const e = document.getElementById(id); return e && getComputedStyle(e).display !== 'none'; }).length, r);
+    const outras = await p.evaluate(r => ['sec-inicio', 'semana', 'sec-posts', 'sec-acont', 'sec-spot', 'sec-pub', 'sec-ajustes', 'sec-modelos', 'sec-refs', 'sec-vsem', 'sec-fotos', 'sec-videos', 'sec-radar', 'sec-resultados', 'sec-capas'].filter(id => { const e = document.getElementById(id); return e && getComputedStyle(e).display !== 'none'; }).length, r);
     if (outras > 1) falhas.push(`tela ${r}: ${outras} seções visíveis ao mesmo tempo`);
-    await p.waitForTimeout(r === 'videos' || r === 'fotos' ? 1200 : 200);
+    await p.waitForTimeout(r === 'videos' || r === 'acervo' ? 1200 : 200);
     await p.screenshot({ path: O + '02-' + r + '.png' });
   }
 
   // 3. cada post pela grade de Posts (filtro Todos): abre, confere o título, volta pelo botão
+  await menu(p, 'carrossel'); await p.waitForTimeout(300);
+  await p.click('#ps-filtros button[data-f="todos"]'); await p.waitForTimeout(400);
+  const nCarr = await p.$$eval('#ps-grade .pl-peca', l => l.length);
+  const soCarr = await p.evaluate(() => [...document.querySelectorAll('#ps-grade .pl-peca')].every(b => /Carrossel|carrossel|slides|Tipo A|Tipo B|·/.test(b.textContent)));
   await menu(p, 'posts'); await p.waitForTimeout(300);
   await p.click('#ps-filtros button[data-f="todos"]'); await p.waitForTimeout(400);
   const nGrade = await p.$$eval('#ps-grade .pl-peca', l => l.length);
-  if (nGrade !== dados.posts.length) falhas.push(`grade de posts com ${nGrade} de ${dados.posts.length}`);
+  const esperado = await p.evaluate(() => window.__itensTodos().filter(x => x.p).map(x => window.__postDaSemana(x.p).slides.length > 1));
+  if (nCarr !== esperado.filter(Boolean).length) falhas.push(`Carrossel com ${nCarr} de ${esperado.filter(Boolean).length}`);
+  if (nGrade !== esperado.filter(x => !x).length) falhas.push(`Post com ${nGrade} de ${esperado.filter(x => !x).length}`);
+  if (nCarr + nGrade !== dados.posts.length) falhas.push(`Carrossel + Post = ${nCarr + nGrade} de ${dados.posts.length}`);
+  void soCarr;
   for (let i = 0; i < nGrade; i++) {
     const tit = await p.$eval(`#ps-grade .pl-peca >> nth=${i}`, e => e.querySelector('b').textContent).catch(() => null);
     await p.click(`#ps-grade .pl-peca >> nth=${i}`); await p.waitForTimeout(500);
@@ -58,7 +66,7 @@ const ROTAS = ['inicio', 'agenda', 'posts', 'videos', 'modelos', 'refs', 'fotos'
     const t = await p.textContent('#fc-titulo'); if (t !== tit) falhas.push(`post ${i}: abriu "${t}" em vez de "${tit}"`);
     if (!(await hash(p)).startsWith('#posts/')) falhas.push(`post ${i}: endereço ${await hash(p)}`);
     if (i === 1) await p.screenshot({ path: O + '03-post-aberto.png' });
-    const lab = await p.textContent('#ab-voltar'); if (!/Posts/.test(lab)) falhas.push(`voltar diz "${lab}"`);
+    const lab = await p.textContent('#ab-voltar'); if (!/Post|Carrossel/.test(lab)) falhas.push(`voltar diz "${lab}"`);
     await p.click('#ab-voltar'); await p.waitForTimeout(400);
     if ((await hash(p)) !== '#posts' || (await aberto(p))) falhas.push(`post ${i}: voltar foi para ${await hash(p)}`);
     if (!(await p.isVisible('#ps-grade'))) falhas.push(`post ${i}: grade sumiu depois de voltar`);

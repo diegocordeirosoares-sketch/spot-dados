@@ -358,7 +358,7 @@ body.so-video #ed-post{display:none}
 body[data-r=inicio] #sec-inicio,body[data-r=posts] #sec-posts,body[data-r=acont] #sec-acont,body[data-r=spot] #sec-spot,body[data-r=pub] #sec-pub,body[data-r=ajustes] #sec-ajustes{display:block}
 body:not([data-r=agenda]) #semana,body:not([data-r=agenda]) .topo-sem{display:none}
 body.v-aberto .pl-sec{display:none!important}
-body:not([data-r=agenda]):not([data-r=inicio]):not([data-r=posts]) #topo-acoes{display:none}
+body:not([data-r=agenda]):not([data-r=inicio]):not([data-r=posts]):not([data-r=carrossel]) #topo-acoes{display:none}
 #pl-h1{font:400 32px/1.15 'Source Serif',Georgia,serif;margin:0}
 #pl-sub{margin:4px 0 0;font-size:15px;max-width:760px}
 body[data-r=agenda] #pl-sub{display:none}
@@ -533,7 +533,7 @@ body.lay-res .txt-so{display:block}body.lay-res label[for=f-rotulos],body.lay-re
     <a href="#refs" class="hj-at"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Trazer referência<i>›</i></a>
     <a href="#modelos" class="hj-at"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Usar um modelo<i>›</i></a>
     <button type="button" class="hj-at" id="hj-acont"><svg viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="3.5"/></svg>Contar um acontecimento<i>›</i></button>
-    <a href="#videos" class="hj-at"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Enviar gravação<i>›</i></a>
+    <a href="#acervo/videos" class="hj-at"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Enviar gravação<i>›</i></a>
   </div>
   <div class="hj-duas">
     <div class="cartao hj-tema" id="hj-tema"></div>
@@ -788,7 +788,8 @@ body.lay-res .txt-so{display:block}body.lay-res label[for=f-rotulos],body.lay-re
   </div>
   <div class="ab-rod" id="ab-rod">
     <button type="button" class="leve" id="bt-manual" hidden><span class="so-pc">Já publiquei por fora</span><span class="so-fone">Publiquei</span></button>
-    <button type="button" class="leve" id="bt-ajuste" hidden><span class="so-pc">Pedir ajuste ao Claude</span><span class="so-fone">Ajuste</span></button>
+    <button type="button" class="leve" id="bt-ajuste" hidden><span class="so-pc">Pedir ajuste por escrito</span><span class="so-fone">Escrever</span></button>
+    <button type="button" class="leve" id="bt-recusar" hidden><span class="so-pc">Recusar esta versão</span><span class="so-fone">Recusar</span></button>
     <button type="button" class="leve" id="bt-aprovar" hidden><span class="so-pc">Aprovar esta versão</span><span class="so-fone">Aprovar</span></button>
     <button type="button" class="leve" id="bt-previa"><span class="so-pc">Ver no perfil e nos Stories</span><span class="so-fone">Prévia</span></button>
     <span class="esp"></span>
@@ -861,11 +862,11 @@ body.lay-res .txt-so{display:block}body.lay-res label[for=f-rotulos],body.lay-re
   <div class="af-grade" id="fo-grade"></div>
 </div></div>
 <div class="dlg" id="aj-dlg" hidden><div class="dlg-c">
-  <b>Pedir ajuste</b>
+  <b>Pedir ajuste ao Claude</b>
   <p class="nota" id="aj-titulo"></p>
-  <label class="pv-lab" for="aj-texto">Ou escreva</label>
+  <label class="pv-lab" for="aj-texto">Escreva o que quer mudar</label>
   <textarea id="aj-texto" rows="5" placeholder="Ex.: a frase do último slide ficou solta; troque por uma que parabenize a equipe e fale do dólar."></textarea>
-  <p class="nota">Vale para texto dos slides, legenda e fotos. O post volta ajustado aqui em alguns minutos.</p>
+  <p class="nota">Escrito ou falado, vale para texto, legenda, fotos e cenas, em post, carrossel e vídeo. A peça volta ajustada aqui em alguns minutos.</p>
   <div class="acoes"><button type="button" id="aj-ok">Enviar pedido</button><button type="button" class="leve" id="aj-cancelar">Cancelar</button></div>
 </div></div>
 <div class="dlg" id="ig-dlg" hidden><div class="dlg-c">

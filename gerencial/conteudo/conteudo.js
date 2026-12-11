@@ -355,7 +355,11 @@
     var yNum = yLinha - (s.antes ? 104 : 56);
     var nt = 190; ctx.font = f('serifI', nt);
     while (ctx.measureText(s.numero || '').width > larg && nt > 90) { nt -= 6; ctx.font = f('serifI', nt); }
-    ctx.fillStyle = t.num; ctx.fillText(s.numero || '', x - 4, yNum);
+    if (String(s.numero || '').trim()) { ctx.fillStyle = t.num; ctx.fillText(s.numero, x - 4, yNum); }
+    else { // sem número: aviso visível no desenho (a revisão não deixa publicar assim)
+      ctx.save(); ctx.strokeStyle = t.cinza; ctx.lineWidth = 3; ctx.setLineDash([14, 10]); ctx.strokeRect(x, yNum - 150, Math.min(larg, 560), 170);
+      ctx.font = f('sansB', 34); ctx.fillStyle = t.cinza; ctx.fillText('Escreva o número', x + 32, yNum - 52); ctx.restore();
+    }
     if (s.numeroRotulo) { ctx.font = f('sansB', 30); ctx.fillStyle = t.cinza; ctx.fillText(s.numeroRotulo, x, yNum - nt * 0.78 - 20); }
     if (s.antes) { ctx.font = f('sans', 30); ctx.fillStyle = t.cinza; ctx.fillText(s.antes, x, yNum + 66); }
     ctx.font = f('sans', 24); ctx.fillStyle = t.cinza; ctx.fillText(s.fonte || '', x, yb);

@@ -515,3 +515,46 @@ body.v-prova .msg{z-index:60}
 #aj-ok:disabled{opacity:.5}
 #bt-falar{display:inline-flex;align-items:center;gap:6px}
 #bt-falar[hidden]{display:none}
+
+/* ---------- 11/12: Carrossel, Acervo, Radar, Resultados, recusar ---------- */
+body[data-r=carrossel] #sec-posts,body[data-r=videos] #sec-vsem,body[data-r=radar] #sec-radar,body[data-r=resultados] #sec-resultados{display:block}
+#ac-abas{display:none}
+body[data-r=acervo] #ac-abas{display:flex}
+body[data-r=acervo] #pl-vsem{display:none}
+.pl-ir-acervo{display:flex;align-items:center;gap:16px;padding:18px 20px;margin-top:28px;max-width:860px}
+.pl-ir-acervo div{flex:1}
+.pl-ir-acervo b{display:block;font:600 15px/1.35 Inter,sans-serif}
+.pl-ir-acervo small{display:block;color:var(--mute);font-size:13.5px;margin-top:3px}
+.pl-ir-acervo .bt-az{text-decoration:none;white-space:nowrap}
+.pl-breve{max-width:720px;padding:22px 24px}
+.pl-breve b{font:400 22px/1.25 'Source Serif',Georgia,serif;display:block;margin-bottom:6px}
+.rd-ideia{padding:16px 18px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.pl-recusados{margin-top:30px}
+.pl-recusados summary{cursor:pointer;font:600 14px Inter,sans-serif;color:var(--mute)}
+.pl-recusados summary i{font-style:normal;font-weight:500;margin-left:6px}
+.pl-rec{display:flex;flex-direction:column;gap:8px}
+.pl-peca.recusado{opacity:.55}
+@media (max-width:760px){.pl-ir-acervo{flex-direction:column;align-items:flex-start}}
+/* Acervo: escolher trechos e apagar fotos */
+.av-dica{font-size:13px;color:var(--mute);margin:6px 0 10px}
+.av-mesma{background:#FFF4D6;border:1px solid #F2D38A;color:#5A4300;border-radius:10px;padding:9px 12px;font-size:13.5px;margin:8px 0}
+.av-t .av-esc{display:flex;gap:4px;margin-top:6px}
+.av-t .av-esc button{flex:1;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 4px;font:500 12px Inter,sans-serif;color:var(--ink,#0B1320);cursor:pointer}
+.av-t.favorito{border-color:var(--blue)}
+.av-t.favorito .av-bom{background:var(--blue);border-color:var(--blue);color:#fff}
+.av-t.descartado img{opacity:.28;filter:grayscale(1)}
+.av-t.salvando{opacity:.6;pointer-events:none}
+.af-item{position:relative;display:flex;flex-direction:column}
+.af-item .af-uso{font-weight:400!important}
+.af-apagar{margin-top:6px;align-self:flex-start;border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;font:500 12px Inter,sans-serif;color:#B42318;cursor:pointer}
+.av-grav .av-trechos{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.av-t .av-esc button{white-space:nowrap}
+@media (max-width:760px){.av-grav .av-trechos{grid-template-columns:repeat(2,1fr)}}
+/* barra do post no celular: ações em grade de 3 e o botão principal em largura total */
+@media (max-width:760px){
+  .ab-rod{display:grid!important;grid-template-columns:repeat(3,1fr);gap:6px}
+  .ab-rod .leve,.ab-rod button{min-width:0;justify-content:center;padding:8px 6px;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ab-rod #ig-post{grid-column:1/-1;order:9;font-size:15px}
+  .ab-rod .esp,.ab-rod #rd-quando:empty{display:none}
+  .ab-rod #rd-quando{grid-column:1/-1;order:8;font-size:13px;color:var(--mute)}
+}

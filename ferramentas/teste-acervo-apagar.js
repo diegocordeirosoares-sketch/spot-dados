@@ -13,7 +13,7 @@ const BASE = 'http://localhost:8765/gerencial/conteudo/';
   const reg = { puts: [], leituras: 0 }; await mock(p, reg);
   await p.goto(BASE + '#inicio'); await mock.cofre(p); await p.reload();
   await p.click('#in-abrir'); await p.fill('#senha-in', 'senha-teste'); await p.click('#senha-ok');
-  await p.waitForTimeout(800); await p.goto(BASE + '#videos');
+  await p.waitForTimeout(800); await p.goto(BASE + '#acervo/videos');
   await p.waitForSelector('#av-lista .av-grav .av-nome'); await p.waitForTimeout(1500);
   await p.locator('#av-lista').scrollIntoViewIfNeeded();
   await p.screenshot({ path: O + '01-gravacoes.png', fullPage: !fone });
