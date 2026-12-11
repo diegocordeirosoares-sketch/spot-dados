@@ -79,7 +79,17 @@
       "criadoEm": "2026-12-11T09:52:15-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-11T09:52:15-03:00"
+    },
+    {
+      "id": "20261211-122637-alerta-motivo-1dd5",
+      "tipo": "alerta-motivo",
+      "titulo": "Por que o dólar caiu",
+      "texto": "*Por que o dólar caiu - 11/12 (12h28)*\n\n• *Exterior:* o dólar perde força no mundo (-0,2%), menos do que pela manhã, depois que Goolsbee, do Fed, disse apoiar alta de juros nos EUA. O mercado devolve parte da aversão a risco de ontem: o índice de mercados emergentes (EEM) sobe 0,2%, depois de cair 3,4% ontem; o fundo de ações brasileiras (EWZ) sobe 1,1%.\n• *Brasil:* a PEC do ajuste fiscal passou em 1º turno na Câmara e os deputados votam agora os destaques, antes do 2º turno; o IPCA de novembro veio em linha (+0,36%).",
+      "resumo": "Dólar cai 0,8%: exterior devolve parte da aversão a risco e PEC do ajuste avança na Câmara",
+      "criadoEm": "2026-12-11T12:26:37-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-11T12:26:37-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-11T09:52:15-03:00"
+  "atualizadoEm": "2026-12-11T12:26:37-03:00"
 }
