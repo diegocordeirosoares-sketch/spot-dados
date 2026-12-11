@@ -99,7 +99,17 @@
       "criadoEm": "2026-12-11T12:27:16-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-11T12:27:16-03:00"
+    },
+    {
+      "id": "20261211-153031-outro-318b",
+      "tipo": "outro",
+      "titulo": "PEC do ajuste fiscal · 2º turno na Câmara",
+      "texto": "*PEC do ajuste fiscal - 11/12 (15h35)*\n\n• A Câmara aprovou o texto-base da PEC em *2º turno* (13h31).\n• Os deputados mudaram pontos do texto do Senado: retiraram o limite de repasses a estados e municípios e liberaram doações de empresas a campanhas.\n\n*Dólar:* cai 0,6% ▼ no dia; chegou a cair 1,0% logo após a votação.",
+      "resumo": "Câmara aprova texto-base da PEC do ajuste em 2º turno; dólar cai 0,6%",
+      "criadoEm": "2026-12-11T15:30:31-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-11T15:30:31-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-11T12:27:16-03:00"
+  "atualizadoEm": "2026-12-11T15:30:31-03:00"
 }
