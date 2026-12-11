@@ -47,7 +47,7 @@
     $('#ev-scrub').oninput = function () { ir(Number(this.value)); };
     $('#ev-linha').addEventListener('click', function (e) { if (e.target.closest('.ev-bl')) return; var r = this.querySelector('.ev-faixa').getBoundingClientRect(); ir((e.clientX - r.left) / r.width * duracao()); });
     $('#ev-legenda').onchange = function () { st.plano.legenda = this.checked; mudou(); desenhar(); };
-    $('#ev-letra').onchange = function () { st.plano.letra = this.value === 'padrao' ? undefined : this.value; mudou(); carregarLetra().then(desenhar); };
+    $('#ev-letra').onchange = function () { st.plano.letra = this.value; mudou(); carregarLetra().then(desenhar); };
     $('#ev-video').onchange = function () { location.hash = 'editor/' + this.value; };
     $('#ev-salvar').onclick = salvar;
     $('#ev-desfazer').onclick = function () { abrir(st.id, true); };
@@ -60,7 +60,7 @@
   function svgMic() { return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>'; }
 
   function carregarLetra() { // a letra escolhida precisa estar carregada antes de desenhar no canvas
-    var L = (MM.LETRAS || {})[st.plano && st.plano.letra] || null; if (!L || !document.fonts) return Promise.resolve();
+    var L = (MM.LETRAS || {})[(st.plano && st.plano.letra) || 'manrope'] || null; if (!L || !document.fonts) return Promise.resolve();
     return Promise.all([document.fonts.load('500 40px ' + L.t), document.fonts.load('700 40px ' + L.t), document.fonts.load(L.pn + ' 40px ' + L.n)]).catch(function () {});
   }
   /* ---------- vídeos que dá para editar ---------- */
@@ -130,7 +130,7 @@
         $('#ev-desfazer').parentNode.insertBefore(bf, $('#ev-desfazer'));
       }
       $('#ev-legenda').checked = st.plano.legenda !== false;
-      $('#ev-letra').value = st.plano.letra || 'padrao'; carregarLetra().then(desenhar);
+      $('#ev-letra').value = st.plano.letra || 'manrope'; carregarLetra().then(desenhar);
       $('#ev-scrub').max = duracao();
       frases(); linha(); desenhar();
       if (MM.pronto) MM.pronto(st.plano).then(desenhar);

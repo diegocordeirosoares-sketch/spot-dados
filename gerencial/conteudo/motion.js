@@ -390,7 +390,7 @@
     ctx.save(); ctx.fillStyle = g; ctx.fillText(txt, x, y); ctx.restore();
   }
   function quadro(ctx, video, plano, t) {
-    LETRA = LETRAS[plano.letra] || LETRAS.padrao;
+    LETRA = LETRAS[plano.letra] || LETRAS.manrope; // Manrope é a padrão (escolha do Diego, 11/12)
     ctx.save(); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.globalAlpha = 1; ctx.filter = 'none';
     var cv = cartaoVideo(plano, t);
     cv.legendaY = mix(plano.esconder ? 1470 : 1600, cv.y + cv.h - 90, cv.k);
