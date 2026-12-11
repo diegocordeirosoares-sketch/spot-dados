@@ -4,16 +4,6 @@
   "audio": null,
   "textos": [
     {
-      "id": "20261211-063050-expectativa-753e",
-      "tipo": "expectativa",
-      "titulo": "Expectativa do dólar hoje - 11/12",
-      "texto": "*EXPECTATIVA DO DÓLAR HOJE - 11/12*\n\n*Termômetros do pré-mercado (6h20)*\n• *Dólar global (DXY):* 105,10 (-0,5%) ▼\n• *Juros EUA 10 anos:* em queda ▼\n• *Nasdaq futuro:* -1,0% ▼\n• *Petróleo Brent:* US$ 84,06 (-4,7%) ▼\n• *EWZ (Brasil em NY):* -0,7% ▼\n\n_Ontem: dólar R$ 5,782 | PTAX R$ 5,7344_\n\n*Da noite para cá*\n• *Brasília:* PEC do ajuste fiscal passou em 1º turno na Câmara.\n• *Exterior:* Nova York caiu 2,9% ontem; petróleo recua forte.\n\n*Hoje:* 9h IBC-Br | 15h CMN | Câmara vota 2º turno da PEC\n\n*DESTAQUE DO DIA*\n*9h → IPCA de novembro*\nEsperado: +0,37% no mês.",
-      "resumo": "Destaque do dia: IPCA de novembro, às 9h. Esperado: +0,37% no mês.",
-      "criadoEm": "2026-12-11T06:30:50-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-11T06:30:50-03:00"
-    },
-    {
       "id": "20261211-063052-vies-6ac6",
       "tipo": "vies",
       "titulo": "Viés para a abertura - 11/12",
@@ -32,7 +22,17 @@
       "criadoEm": "2026-12-11T06:30:54-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-11T06:30:54-03:00"
+    },
+    {
+      "id": "20261211-084548-expectativa-163d",
+      "tipo": "expectativa",
+      "titulo": "Expectativa do dólar hoje - 11/12 (8h45)",
+      "texto": "*EXPECTATIVA DO DÓLAR HOJE - 11/12*\n\n*Termômetros do pré-mercado (8h45)*\n• *Dólar global (DXY):* 105,15 (-0,5%) ▼\n• *Juros EUA 10 anos:* em queda ▼\n• *Nasdaq futuro:* +0,3% ▲\n• *Petróleo Brent:* US$ 83,54 (-5,3%) ▼\n• *EWZ (Brasil em NY):* +0,2% ▲\n\n_Ontem: dólar R$ 5,782 | PTAX R$ 5,7344_\n\n*Da noite para cá*\n• *Brasília:* PEC do ajuste fiscal passou em 1º turno na Câmara.\n• *Exterior:* Nova York caiu 2,9% ontem; petróleo recua forte.\n\n*Hoje:* 9h IBC-Br | 15h CMN | Câmara vota destaques da PEC\n\n*DESTAQUE DO DIA*\n*9h → IPCA de novembro*\nEsperado: +0,35% no mês.",
+      "resumo": "Destaque do dia: IPCA de novembro, às 9h. Esperado: +0,35% no mês.",
+      "criadoEm": "2026-12-11T08:45:48-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-11T08:45:48-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-11T06:30:54-03:00"
+  "atualizadoEm": "2026-12-11T08:45:48-03:00"
 }
