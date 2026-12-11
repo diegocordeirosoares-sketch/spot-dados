@@ -320,19 +320,29 @@
 
   /* ---------- pedir ajuste: vai para spot-edicao/semana/pedidos/ e o Claude refaz ---------- */
   function pedirAjuste(it) {
-    var d = $('#aj-dlg'); $('#aj-titulo').textContent = it.titulo; $('#aj-texto').value = ''; d.hidden = false;
-    setTimeout(function () { $('#aj-texto').focus(); }, 50);
+    var d = $('#aj-dlg'), FL = window.MesaFala; $('#aj-titulo').textContent = it.titulo; $('#aj-texto').value = ''; d.hidden = false;
+    if (FL) FL.limpar();
+    setTimeout(function () { if (!(FL && FL.gravando())) $('#aj-texto').focus(); }, 50);
     $('#aj-cancelar').onclick = function () { d.hidden = true; };
     $('#aj-ok').onclick = function () {
-      var txt = $('#aj-texto').value.trim(); if (!txt) return;
+      (FL ? FL.parar() : Promise.resolve()).then(function () {
+      var txt = $('#aj-texto').value.trim(), au = FL && FL.audio(); if (!txt && !au) return;
       d.hidden = true;
       var id = E.carimbo(), ped = { versao: 1, post: it.id, pedido: txt, criadoEm: new Date().toISOString() };
       E.pedirSenha().then(function () {
+        if (!au) return;
+        // fala gravada: o áudio vai antes do pedido (o workflow dispara pelo pedido e precisa achar o áudio)
+        var ext = /mp4|m4a|aac/.test(au.type) ? 'm4a' : 'webm', cam = 'semana/pedidos/audio/' + id + '-' + it.id + '.' + ext;
+        ped.audio = cam; if (!txt) ped.transcrever = true;
+        return E.b64DeBlob(au).then(function (b64) { return E.gravar(cam, b64, 'Fala do pedido: ' + it.titulo, 'spot-edicao', 'main'); });
+      }).then(function () {
         return E.gravar('semana/pedidos/' + id + '-' + it.id + '.json', E.b64DeTexto(JSON.stringify(ped, null, 1)), 'Ajuste pedido: ' + it.titulo, 'spot-edicao', 'main');
       }).then(function () {
-        it.ajuste = { pedido: txt, estado: 'pedido' }; focar(it.id);
+        if (FL) FL.limpar();
+        it.ajuste = { pedido: txt || 'Pedido falado (transcrevendo o áudio)', estado: 'pedido' }; focar(it.id);
         window.__aviso('Pedido enviado. Toque em Atualizar daqui a alguns minutos.');
       }, function (e) { if (e && e.message !== 'cancelado') window.__aviso('Não enviou: ' + e.message, true); });
+      });
     };
   }
 
