@@ -1,14 +1,6 @@
 {
  "versao": 1,
  "dias": {
-  "2026-12-03": {
-   "url": "fotos/mesa-2026-12-03.jpg",
-   "credito": "Marcelo Camargo/Agência Brasil",
-   "link": "https://agenciabrasil.ebc.com.br/politica/noticia/2026-11/lula-sanciona-ajuste-fiscal-aprovado-no-congresso",
-   "titulo": "Lula sanciona ajuste fiscal aprovado no Congresso",
-   "imagem": "https://imagens.ebc.com.br/WFQgyj2UfzbL-UQ8nfU54Oe-VvE=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/2026/11/19/decreto-escala-5x2-mc_abr_19112026-9.jpg?itok=nzsH5AVl",
-   "assunto": "Lula recua de conter gastos com saúde e educação no pacote fiscal, diz Estadão"
-  },
   "2026-12-04": {
    "url": "fotos/mesa-2026-12-04.jpg",
    "credito": "Valter Campanato/Agência Brasil",
@@ -376,6 +368,70 @@
    "titulo": "IBGE revisa crescimento da economia em 2025 de 2,3% para 2,5%",
    "imagem": "https://imagens.ebc.com.br/JfLETLcCiIPi1TYmX2GUekXjdmY=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/2026/07/10/img_7612_1.jpg?itok=0-i3hsAk",
    "assunto": "🔺 USD/BRL +1,5%"
+  },
+  "2026-12-11": {
+   "url": "fotos/mesa-2026-12-11.jpg",
+   "credito": "Marcello Casal Jr/Agência Brasil",
+   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/mercado-eleva-previsao-da-inflacao-para-518-em-2026",
+   "titulo": "Mercado eleva previsão da inflação para 5,18% em 2026",
+   "imagem": "https://imagens.ebc.com.br/5ACOjU0BmGT_Z-dyrOe8MeNxubI=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/economia_1609210412_0.jpg?itok=pEt_terf",
+   "assunto": "IPCA de novembro"
+  },
+  "2026-12-11:tx:20261211-063052-vies-6ac6": {
+   "url": "fotos/mesa-2026-12-11-tx-20261211-063052-vies-6ac6.jpg",
+   "credito": "Rafa Neddermeyer/Agência Brasil",
+   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/dolar-sobe-171-e-fecha-proximo-de-r-580-em-dia-de-aversao-ao-risco",
+   "titulo": "Dólar sobe 1,71% e fecha próximo de R$ 5,80 em dia de aversão ao risco",
+   "imagem": "https://imagens.ebc.com.br/HC6PhNU9RZRnPT1Tu5Kjxdw5jRA=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/2026/07/20/20190310_162000.jpg?itok=Jyj9cZ7G",
+   "assunto": "Viés para a abertura - 11/12"
+  },
+  "2026-12-11:tx:20261211-063054-agenda-a762": {
+   "url": "fotos/mesa-2026-12-11-tx-20261211-063054-agenda-a762.jpg",
+   "credito": "Rafa Neddermeyer/Agência Brasil",
+   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/dolar-sobe-171-e-fecha-proximo-de-r-580-em-dia-de-aversao-ao-risco",
+   "titulo": "Dólar sobe 1,71% e fecha próximo de R$ 5,80 em dia de aversão ao risco",
+   "imagem": "https://imagens.ebc.com.br/HC6PhNU9RZRnPT1Tu5Kjxdw5jRA=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/2026/07/20/20190310_162000.jpg?itok=Jyj9cZ7G",
+   "assunto": "Agenda do câmbio - sexta, 11/12"
+  },
+  "2026-12-11:tx:20261211-084548-expectativa-163d": {
+   "url": "fotos/mesa-2026-12-11-tx-20261211-084548-expectativa-163d.jpg",
+   "credito": "Valter Campanato/Agência Brasil",
+   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/dolar-cai-apenas-024-com-reacao-pacote-fiscal",
+   "titulo": "Dólar tem leve queda e cai 0,24% com reação a pacote fiscal",
+   "imagem": "https://imagens.ebc.com.br/ABCzDV1BNGLK1WelR64FGvUJtDs=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/dolar_moeda_0803221211.jpg?itok=9aRcSX3F",
+   "assunto": "Expectativa do dólar hoje - 11/12 (8h45)"
+  },
+  "2026-12-11:tx:20261211-084550-vies-f6dc": {
+   "url": "fotos/mesa-2026-12-11-tx-20261211-084550-vies-f6dc.jpg",
+   "credito": "Marcelo Camargo/Agência Brasil",
+   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/fazenda-trabuco-mantera-chefes-da-receita-federal-e-da-pgfn",
+   "titulo": "Fazenda: Trabuco manterá chefes da Receita Federal e da PGFN",
+   "imagem": "https://imagens.ebc.com.br/-fdrD2qpRl4ASFSeXwZYbdVN1Jw=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/fazenda_05.12.jpg?itok=Lkmf8Sml",
+   "assunto": "Viés para a abertura - 11/12 (atualizado 8h45)"
+  },
+  "2026-12-11:tx:20261211-084552-expectativa-dado-d416": {
+   "url": "fotos/mesa-2026-12-11-tx-20261211-084552-expectativa-dado-d416.jpg",
+   "credito": "Marcelo Camargo/Agência Brasil",
+   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/trabalho-temporario-nao-implica-perda-do-bolsa-familia-diz-ministro",
+   "titulo": "Trabalho temporário não implica perda do Bolsa Família, diz ministro",
+   "imagem": "https://imagens.ebc.com.br/VRlp0RSJHx751UZ0xdgdC7kPKmI=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/2026/12/10/wellington-dias-bdm-mc_abr_10122026-4.jpg?itok=KJ2oHmrN",
+   "assunto": "IPCA de novembro · expectativa"
+  },
+  "2026-12-11:tx:20261211-090829-dado-c85f": {
+   "url": "fotos/mesa-2026-12-11-tx-20261211-090829-dado-c85f.jpg",
+   "credito": "Rafa Neddermeyer/Agência Brasil",
+   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/caixa-paga-parcela-do-bolsa-familia-de-dezembro-nesta-quinta",
+   "titulo": "Caixa paga parcela do Bolsa Família de dezembro nesta quinta",
+   "imagem": "https://imagens.ebc.com.br/Th5B1h55txfIWJ0Y9CkHoAEkk_A=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/2026/07/10/img_7648_1.jpg?itok=5CAnz0hR",
+   "assunto": "IPCA de novembro · resultado"
+  },
+  "2026-12-11:tx:20261211-095202-alerta-4bf2": {
+   "url": "fotos/mesa-2026-12-11-tx-20261211-095202-alerta-4bf2.jpg",
+   "credito": "Marcello Casal Jr/Agência Brasil",
+   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/copom-mantem-juros-basicos-em-1375-ao-ano-por-segunda-vez-seguida",
+   "titulo": "Copom mantém juros básicos em 13,75% ao ano pela segunda vez seguida",
+   "imagem": "https://imagens.ebc.com.br/ub_gbw1C7CK4fmjXuu2iZ-lvGi0=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/banco_central_abr_30091923894.jpg?itok=r4u1sRkJ",
+   "assunto": "🔻 USD/BRL -0,7%"
   }
  }
 }

@@ -13,6 +13,10 @@ VAPID_SUBJECT = "mailto:diego@mesadecambio.com.br"
 APP_URL = "https://app.mesadecambio.com.br/app/"
 # 07/12: remetente do código de entrada (perfil). A chave RESEND_API_KEY é segredo e fica só na Cloudflare.
 EMAIL_DE = "Mesa de Câmbio <codigo@envio.mesadecambio.com.br>"
+# 10/12: avisos do app do iPhone (APNs). Também criadas no painel. A chave APNS_KEY_P8 é segredo e fica só na Cloudflare.
+APNS_KEY_ID = "9G6J7PBCSS"
+APNS_TEAM_ID = "72D4FR469N"
+APNS_TOPIC = "br.com.mesadecambio.spot"
 
 [[kv_namespaces]]
 binding = "INSCRICOES"

@@ -116,10 +116,10 @@
             y = ym + 44; fio();
             if (info.cotacao || info.ontem) {
               y += 46; var x2 = info.cotacao ? IX + IW / 2 + 40 : IX;
-              T('400 26px ' + F.sans, COR.rot); if (!so) { if (info.cotacao) ctx.fillText('Cotação', IX, y); if (info.ontem) ctx.fillText('Fechamento de ontem', x2, y); }
+              T('400 26px ' + F.sans, COR.rot); if (!so) { if (info.cotacao) ctx.fillText(info.rotCot || 'Cotação', IX, y); if (info.ontem) ctx.fillText('Fechamento de ontem', x2, y); }
               T('500 44px ' + F.sans, COR.texto); if (!so) { if (info.cotacao) ctx.fillText(info.cotacao, IX, y + 58); if (info.ontem) ctx.fillText(info.ontem, x2, y + 58); }
               if (!so && info.cotacao && info.ontem) { ctx.fillStyle = COR.fio; ctx.fillRect(IX + IW / 2, y - 28, 2, 100); }
-              y += 100; fio();
+              y += 100; if (!((info.blocos || [])[0] && info.blocos[0].t === 'linhas')) fio(); else y -= 30; // a lista de valores já abre com o próprio fio
             }
           }
           // 07/12 (Diego): texto do Diego (fechamento, alerta, leitura) vira cartão: linhas de valores, listas e a frase
