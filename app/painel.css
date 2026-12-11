@@ -2254,11 +2254,12 @@ body.em-web .mc-novo.mc-dia .mc-cab b{-webkit-line-clamp:4}
    Duas intensidades para escolher: body.relevo-suave e body.relevo-forte (padrão da prévia: suave) */
 body.em-web.relevo-suave #p-agora .conversa,body.em-web.relevo-forte #p-agora .conversa{margin-left:-12px!important;margin-right:-12px!important;padding-left:12px;padding-right:12px;border-radius:16px;border-top-color:transparent;background:#121212;box-shadow:0 0 0 rgba(0,0,0,0);transition:box-shadow .7s cubic-bezier(.2,.7,.2,1)}
 /* 11/12 (Diego): sem linha branca forte nem deslocamento; só a sombra cresce devagar, a placa "emerge" no mesmo preto */
-body.em-web.relevo-suave #p-agora .conversa.cv-info{box-shadow:inset 0 1px 0 rgba(255,255,255,.045),-3px -3px 9px rgba(255,255,255,.03),6px 8px 16px rgba(0,0,0,.85)}
-body.em-web.relevo-forte #p-agora .conversa.cv-info{box-shadow:inset 0 1px 0 rgba(255,255,255,.07),-5px -5px 13px rgba(255,255,255,.05),9px 13px 24px rgba(0,0,0,.95)}
-body.em-web.relevo-suave #p-agora .conversa:before,body.em-web.relevo-forte #p-agora .conversa:before{background:#121212;border-color:transparent;transition:border-color .7s ease}
-body.em-web.relevo-suave #p-agora .conversa.cv-info:before{border-color:rgba(255,255,255,.045)}
-body.em-web.relevo-forte #p-agora .conversa.cv-info:before{border-color:rgba(255,255,255,.07)}
+body.em-web.relevo-suave #p-agora .conversa.cv-info.cv-novo{box-shadow:inset 0 1px 0 rgba(255,255,255,.045),-3px -3px 9px rgba(255,255,255,.03),6px 8px 16px rgba(0,0,0,.85)}
+body.em-web.relevo-forte #p-agora .conversa.cv-info.cv-novo{box-shadow:inset 0 1px 0 rgba(255,255,255,.07),-5px -5px 13px rgba(255,255,255,.05),9px 13px 24px rgba(0,0,0,.95)}
+/* 11/12 (Diego): a pontinha do balão cortava a borda da placa; sem ela a borda corre inteira */
+body.em-web.relevo-suave #p-agora .conversa:before,body.em-web.relevo-forte #p-agora .conversa:before{display:none}
+body.em-web.relevo-suave #p-agora .conversa.cv-info.cv-novo:before{border-color:rgba(255,255,255,.045)}
+body.em-web.relevo-forte #p-agora .conversa.cv-info.cv-novo:before{border-color:rgba(255,255,255,.07)}
 @media (prefers-reduced-motion:reduce){body.em-web #p-agora .conversa{transition:none}}
 /* 11/12 (Diego): ponto do gráfico marcado enquanto a fala embaixo conta aquele dado */
 .market-point.falando .center{fill:#F7F8F8;stroke:#4F86C6;stroke-width:2.4}
@@ -2269,3 +2270,17 @@ body.em-web.relevo-forte #p-agora .conversa.cv-info:before{border-color:rgba(255
 @media (prefers-reduced-motion:reduce){.market-point .ring-fala{animation:none;opacity:.6;transform:scale(1.5)}}
 /* 11/12 (Diego): "Feito por" sem contorno, no preto liso; o relevo fica só na fala do $pot */
 body.em-web.relevo-suave #p-agora .quem-rodape,body.em-web.relevo-forte #p-agora .quem-rodape{border-color:transparent;background:transparent;padding-left:0;padding-right:0}
+
+/* 11/12 (Diego): taxa de agora só na ponta da linha; topo esquerdo A (variação em destaque) ou B (Selic e Fed) */
+.fig .tag-agora rect{fill:#F7F8F8}
+.fig .tag-agora text{fill:#0f1113;font-weight:700}
+body.em-web .agora-info.ai-a em.ai-var{font-size:20px;font-weight:700;letter-spacing:-.01em}
+body.em-web .agora-info.ai-a small{font-size:13px}
+body.em-web .agora-info.ai-b{gap:16px;align-items:baseline}
+body.em-web .agora-info .ai-juro{display:flex;align-items:baseline;gap:6px}
+body.em-web .agora-info .ai-juro small{font-size:13px;color:#8a9098}
+body.em-web .agora-info .ai-juro strong{font-size:16px;font-weight:600}
+body.em-web .agora-info .ai-fonte{font-size:11.5px;color:#6f767e}
+/* 11/12 (Diego): $pot da tela um pouco menor (106 → 96px, tamanho em painel.js), para não ser cortado quando se mexe */
+body.em-web .ag-hero .spot-slot{width:96px}
+body.em-web .ag-hero .spot-slot .sw-balao{width:calc(100vw - 2 * var(--gutter, 16px) - 96px - 10px)}

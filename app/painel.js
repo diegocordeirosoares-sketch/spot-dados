@@ -337,7 +337,7 @@
     var fatos = fatosDoDia(d);
     if (!conversa) {
       conversa = CONVERSA.criar({ F: F, movimento: movimentoDesde, alvo: function () { var c = estado.dados && estado.dados.cotacao, a = alertas()[0]; return c && c.valor && a ? { valor: a.valor, agora: c.valor } : null; }, hoje: function () { return hojeData(d); }, roteiro: function (disse) { return CONVERSA.roteiro(ctxConversa(estado.dados, disse)); },
-        aoFalar: function (f) { var g0 = guiaAgora; guiaAgora = !!(f.novo || /^(novo|ult):/.test(f.id) || (g0 && /:cont$/.test(f.id))); /* 11/12 (Diego): também no "último dado" */ if (g0 !== guiaAgora) reposicionar(guiaAgora ? 120 : 600); if (spot) { var sv = spot.el.querySelector('.sw-botao svg'); if (sv) try { SpotDesenho.pulsar(sv, spot.prefixo); } catch (x) {} }; if (f.novo) conta('conversa/novo'); marcarFala(f); } });
+        aoFalar: function (f) { var g0 = guiaAgora; guiaAgora = !!(f.novo || /^(novo|ult):/.test(f.id) || (g0 && /:cont$/.test(f.id))); var cvEl = document.getElementById('conversa'); if (cvEl) cvEl.classList.toggle('cv-novo', guiaAgora); /* 11/12 (Diego): também no "último dado" */ if (g0 !== guiaAgora) reposicionar(guiaAgora ? 120 : 600); if (spot) { var sv = spot.el.querySelector('.sw-botao svg'); if (sv) try { SpotDesenho.pulsar(sv, spot.prefixo); } catch (x) {} }; if (f.novo) conta('conversa/novo'); marcarFala(f); } });
       conversa.montar($('#conversa'));
       conversa.comecar(fatos);
       conversa.pausar(estado.aba !== 'agora');
@@ -798,12 +798,18 @@
   }
   // 09/12 (Diego): parado no app, o alto do gráfico mostra sempre a taxa mais recente (hora, valor, % sobre ontem),
   // no mesmo formato de quando passa o dedo; a notícia só aparece ao tocar ou passar o dedo no ponto dela
+  // 11/12: juros básicos (Copom e Fed de 09/12; conferido em federalreserve.gov e B3). Atualizar a cada decisão.
+  var JUROS = { selic: { v: '13,75%' }, fed: { v: '4,00% a 4,25%' }, em: '09/12' };
   function taxaDeAgora(fig, d, c, s) {
     var gf = fig.closest('.fita-graf'), leg = gf && gf.querySelector('.fita-leg'); if (!leg) return;
     var inf = leg.querySelector('.agora-info'), u = s[s.length - 1], v = c.valor != null ? c.valor : u.valor, em = c.valor != null ? c.observadoEm : u.em;
     if (!inf) { leg.insertAdjacentHTML('afterbegin', '<span class="agora-info"></span>'); inf = leg.querySelector('.agora-info'); }
     var ref = c.fechamentoAnterior, pct = ref ? (v / ref - 1) * 100 : null, sg = sinal(pct);
-    inf.innerHTML = '<strong>' + F.num(v, 3) + '</strong>' + (pct == null ? '' : '<em class="c-' + sg + '">' + (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + F.pct(Math.abs(pct)) + '</em><small>' + esc(refDia(d).sobre) + '</small>');
+    var topo = window.SPOT_TOPO || 'a';
+    if (topo === 'b') inf.innerHTML = '<span class="ai-juro"><small>Selic</small><strong>' + JUROS.selic.v + '</strong></span><span class="ai-juro"><small>Fed</small><strong>' + JUROS.fed.v + '</strong></span><span class="ai-fonte">em ' + JUROS.em + '</span>';
+    else if (topo === 'a') inf.innerHTML = pct == null ? '' : '<em class="ai-var c-' + sg + '">' + (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + F.pct(Math.abs(pct)) + '</em><small>' + esc(refDia(d).sobre) + '</small>';
+    else inf.innerHTML = '<strong>' + F.num(v, 3) + '</strong>' + (pct == null ? '' : '<em class="c-' + sg + '">' + (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + F.pct(Math.abs(pct)) + '</em><small>' + esc(refDia(d).sobre) + '</small>');
+    inf.classList.toggle('ai-b', topo === 'b'); inf.classList.toggle('ai-a', topo === 'a');
     gf.classList.add('com-agora');
   }
   function desenharGrafico() {
@@ -881,8 +887,10 @@
     g += lav.tags;
     // ponto de agora, no fim da linha
     g += '<circle class="agora-pt agora-dia" cx="' + xu.toFixed(1) + '" cy="' + yu.toFixed(1) + '" r="5"/>';
+    // 11/12 (Diego): a taxa de agora aparece uma vez só, na ponta da linha
+    if (window.SPOT_TOPO !== 'antigo') g += tag(xu, yu, cv(ult.valor)).replace('class="tag-valor"', 'class="tag-valor tag-agora"');
     marcas.forEach(function (m, i) {
-      var on = fsel && m.f.id === fsel.id, y = Y(m.v), fala = !on && estado.falaFato === m.f.id;
+      var on = !!(estado.selFato && fsel && m.f.id === fsel.id), y = Y(m.v), fala = !on && estado.falaFato === m.f.id;
       var rot = horaDe(m.f.em) + ', ' + m.f.titulo + (m.f.frase ? ': ' + m.f.frase : '') + '. Dólar a ' + F.brl(m.v, 3);
       g += '<g class="market-point fato' + (on ? ' is-selected' : '') + (fala ? ' falando' : '') + '" data-id="' + esc(m.f.id) + '" tabindex="' + (on ? 0 : -1) + '" role="button" aria-pressed="' + on + '" aria-label="' + esc(rot) + '" transform="translate(' + m.x.toFixed(1) + ' ' + y.toFixed(1) + ')">' +
         '<circle class="hit-zone" r="20"/>' + (fala ? '<circle class="halo-fala" r="10"/><circle class="ring-fala" r="7"/>' : '') +
@@ -3875,7 +3883,8 @@
     var c = d && d.cotacao, svg = spot && spot.el.querySelector('svg.spot-svg'); if (!svg) return;
     var v = dec && dec.variacao, sentido = v == null || isNaN(v) ? 'eq' : v > 0.0049 ? 'up' : v < -0.0049 ? 'dn' : 'eq';
     if (CONTA.em) return; // contando para um dado: a antena mostra o relógio
-    SpotDesenho.antena(svg, spot.prefixo, c && c.valor != null ? F.num(c.valor, c.casas || 3) : '', sentido);
+    // 11/12 (Diego): sem a taxa na antena do $pot da tela; ela fica só na ponta da linha do gráfico
+    SpotDesenho.antena(svg, spot.prefixo, window.SPOT_TOPO !== 'antigo' ? '' : c && c.valor != null ? F.num(c.valor, c.casas || 3) : '', sentido);
   }
   function cicloPlacar() {
     if (!spot || timerPlacar) return;
@@ -4035,7 +4044,7 @@
       clearTimeout(recado.t); recado.t = setTimeout(function () { r.classList.remove('on'); }, 5000);
       r.onclick = function () { r.classList.remove('on'); };
     }
-    spot = SpotWidget.montar({ alvo: $('#spot-dock'), raizCSS: document.head, canto: 'br', dock: true, tamanho: EM_WEB ? (temChrome ? 88 : 106) : 54, semFonte: EM_WEB, semFraseDeCotacao: !EM_WEB, acoes: temChrome || EM_WEB ? acoes : [],
+    spot = SpotWidget.montar({ alvo: $('#spot-dock'), raizCSS: document.head, canto: 'br', dock: true, tamanho: EM_WEB ? (temChrome ? 88 : 96) : 54, semFonte: EM_WEB, semFraseDeCotacao: !EM_WEB, acoes: temChrome || EM_WEB ? acoes : [],
       trocaFrase: EM_WEB ? fraseProximo : null,
       paraVoce: EM_WEB ? linhaVoce : null, aoVoce: EM_WEB ? function () { if (perfil()) folhaMeuDolar(); else folhaPerfil(); } : null,
       perguntas: EM_WEB ? PERGUNTAS : null,
