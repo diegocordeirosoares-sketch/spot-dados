@@ -799,14 +799,15 @@
   // 09/12 (Diego): parado no app, o alto do gráfico mostra sempre a taxa mais recente (hora, valor, % sobre ontem),
   // no mesmo formato de quando passa o dedo; a notícia só aparece ao tocar ou passar o dedo no ponto dela
   // 11/12: juros básicos (Copom e Fed de 09/12; conferido em federalreserve.gov e B3). Atualizar a cada decisão.
-  var JUROS = { selic: { v: '13,75%' }, fed: { v: '4,00% a 4,25%' }, em: '09/12' };
+  var JUROS = { selic: { v: '13,75%' }, fed: { v: '4,00–4,25%' }, em: '09/12' };
   function taxaDeAgora(fig, d, c, s) {
     var gf = fig.closest('.fita-graf'), leg = gf && gf.querySelector('.fita-leg'); if (!leg) return;
     var inf = leg.querySelector('.agora-info'), u = s[s.length - 1], v = c.valor != null ? c.valor : u.valor, em = c.valor != null ? c.observadoEm : u.em;
     if (!inf) { leg.insertAdjacentHTML('afterbegin', '<span class="agora-info"></span>'); inf = leg.querySelector('.agora-info'); }
     var ref = c.fechamentoAnterior, pct = ref ? (v / ref - 1) * 100 : null, sg = sinal(pct);
-    var topo = window.SPOT_TOPO || 'a';
-    if (topo === 'b') inf.innerHTML = '<span class="ai-juro"><small>Selic</small><strong>' + JUROS.selic.v + '</strong></span><span class="ai-juro"><small>Fed</small><strong>' + JUROS.fed.v + '</strong></span><span class="ai-fonte">em ' + JUROS.em + '</span>';
+    var topo = window.SPOT_TOPO || 'b';
+    if (topo === 'b') inf.innerHTML = '<span class="ai-juro"><small>Selic</small><strong>' + JUROS.selic.v + '</strong></span><span class="ai-juro"><small>Fed</small><strong>' + JUROS.fed.v + '</strong></span>';
+    if (topo === 'b') inf.title = 'Selic e Fed: decisões de ' + JUROS.em;
     else if (topo === 'a') inf.innerHTML = pct == null ? '' : '<em class="ai-var c-' + sg + '">' + (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + F.pct(Math.abs(pct)) + '</em><small>' + esc(refDia(d).sobre) + '</small>';
     else inf.innerHTML = '<strong>' + F.num(v, 3) + '</strong>' + (pct == null ? '' : '<em class="c-' + sg + '">' + (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + F.pct(Math.abs(pct)) + '</em><small>' + esc(refDia(d).sobre) + '</small>');
     inf.classList.toggle('ai-b', topo === 'b'); inf.classList.toggle('ai-a', topo === 'a');
@@ -3883,8 +3884,7 @@
     var c = d && d.cotacao, svg = spot && spot.el.querySelector('svg.spot-svg'); if (!svg) return;
     var v = dec && dec.variacao, sentido = v == null || isNaN(v) ? 'eq' : v > 0.0049 ? 'up' : v < -0.0049 ? 'dn' : 'eq';
     if (CONTA.em) return; // contando para um dado: a antena mostra o relógio
-    // 11/12 (Diego): sem a taxa na antena do $pot da tela; ela fica só na ponta da linha do gráfico
-    SpotDesenho.antena(svg, spot.prefixo, window.SPOT_TOPO !== 'antigo' ? '' : c && c.valor != null ? F.num(c.valor, c.casas || 3) : '', sentido);
+    SpotDesenho.antena(svg, spot.prefixo, c && c.valor != null ? F.num(c.valor, c.casas || 3) : '', sentido); // 11/12 (Diego): a taxa continua na cabeça do $pot
   }
   function cicloPlacar() {
     if (!spot || timerPlacar) return;

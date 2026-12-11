@@ -2276,10 +2276,10 @@ body.em-web.relevo-suave #p-agora .quem-rodape,body.em-web.relevo-forte #p-agora
 .fig .tag-agora text{fill:#0f1113;font-weight:700}
 body.em-web .agora-info.ai-a em.ai-var{font-size:20px;font-weight:700;letter-spacing:-.01em}
 body.em-web .agora-info.ai-a small{font-size:13px}
-body.em-web .agora-info.ai-b{gap:16px;align-items:baseline}
-body.em-web .agora-info .ai-juro{display:flex;align-items:baseline;gap:6px}
-body.em-web .agora-info .ai-juro small{font-size:13px;color:#8a9098}
-body.em-web .agora-info .ai-juro strong{font-size:16px;font-weight:600}
+body.em-web .agora-info.ai-b{gap:14px;align-items:baseline}
+body.em-web .agora-info .ai-juro{display:flex;align-items:baseline;gap:4px}
+body.em-web .agora-info .ai-juro small{font-size:15px;font-weight:700;color:#fff}
+body.em-web .agora-info .ai-juro strong{font-size:12.5px;font-weight:500;color:#8a9098}
 body.em-web .agora-info .ai-fonte{font-size:11.5px;color:#6f767e}
 /* 11/12 (Diego): $pot da tela um pouco menor (106 → 96px, tamanho em painel.js), para não ser cortado quando se mexe */
 body.em-web .ag-hero .spot-slot{width:96px}
