@@ -121,7 +121,10 @@ jobs:
           xcodebuild -project ios/Spot.xcodeproj -scheme Spot -configuration Release -destination 'generic/platform=iOS' \
             -archivePath build/Spot.xcarchive DEVELOPMENT_TEAM=$APPLE_TEAM_ID CURRENT_PROJECT_VERSION=${{ github.run_number }} \
             CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Apple Distribution" OTHER_CODE_SIGN_FLAGS="--keychain $SPOT_KEYCHAIN" \
-            SPOT_PERFIL_APP="$SPOT_PERFIL_APP" SPOT_PERFIL_WIDGET="$SPOT_PERFIL_WIDGET" archive | tail -60
+            SPOT_PERFIL_APP="$SPOT_PERFIL_APP" SPOT_PERFIL_WIDGET="$SPOT_PERFIL_WIDGET" TARGETED_DEVICE_FAMILY=1 archive | tail -60
+          # só iPhone: se o app sair compatível com iPad, a Apple exige capturas de iPad
+          FAM=$(/usr/libexec/PlistBuddy -c "Print :UIDeviceFamily" build/Spot.xcarchive/Products/Applications/Spot.app/Info.plist); echo "UIDeviceFamily: $FAM"
+          if echo "$FAM" | grep -qw 2; then echo "O app saiu compatível com iPad"; exit 1; fi
           xcodebuild -exportArchive -archivePath build/Spot.xcarchive -exportOptionsPlist export.plist -exportPath build/exportado \
             -allowProvisioningUpdates -authenticationKeyPath $K -authenticationKeyID $ASC_KEY_ID -authenticationKeyIssuerID $ASC_ISSUER_ID | tail -60
       - name: Revogar o certificado temporário
