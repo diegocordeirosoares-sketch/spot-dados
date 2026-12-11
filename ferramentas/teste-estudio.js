@@ -65,7 +65,7 @@ const BASE = 'http://localhost:8765/gerencial/conteudo/';
 
   // Modelos
   await p.goto(BASE + '#modelos'); await p.waitForTimeout(700);
-  if ((await p.$$eval('#md-grade .md-it', l => l.length)) !== 8) falhas.push('Modelos sem os 8');
+  if ((await p.$$eval('#md-grade .md-it', l => l.length)) !== 13) falhas.push('Modelos sem os 13');
   await p.click('#md-grade .md-it[data-id="regra-mesa"] .md-fav'); await p.waitForTimeout(100);
   await p.click('#md-filtros [data-f="fav"]'); await p.waitForTimeout(100);
   if ((await p.$$eval('#md-grade .md-it', l => l.map(e => e.dataset.id).join())) !== 'regra-mesa') falhas.push('favoritos não filtrou');
@@ -75,12 +75,22 @@ const BASE = 'http://localhost:8765/gerencial/conteudo/';
   if ((await p.textContent('#fc-titulo')) !== 'Seu rascunho') falhas.push('modelo não abriu como rascunho');
   if ((await p.$$eval('#tira .mini:not(.novo)', l => l.length)) !== 5) falhas.push('modelo A conta da venda sem 5 páginas');
   await p.click('#ab-voltar'); await p.waitForTimeout(300);
+  // Fase B: modelo com páginas novas, 18 desenhos para escolher e a dica de como preencher
+  await p.goto(BASE + '#modelos'); await p.waitForTimeout(500);
+  await p.click('#md-grade .md-it[data-id="numeros"] .md-usar'); await p.waitForTimeout(900);
+  if ((await p.$$eval('#tira .mini:not(.novo)', l => l.length)) !== 4) falhas.push('modelo A conta em números sem 4 páginas');
+  await p.locator('#tira .mini').nth(1).click(); await p.waitForTimeout(600);
+  if ((await p.$$eval('#lays .lay', l => l.length)) !== 18) falhas.push('editor sem os 18 desenhos de página');
+  if (!(await p.isVisible('#dica-pagina'))) falhas.push('torre de números sem a dica de preenchimento');
+  if (!(await p.isVisible('#f-texto'))) falhas.push('torre de números sem o campo Texto');
+  await p.screenshot({ path: O + '05-pagina-torre.png', fullPage: !fone });
+  await p.click('#ab-voltar'); await p.waitForTimeout(300);
   await p.goto(BASE + '#modelos'); await p.waitForTimeout(500);
   await p.click('#md-grade .md-it[data-id="checklist"] .md-usar'); await p.waitForTimeout(800); // o primeiro modelo vira o rascunho anterior
   if ((await p.$$eval('#tira .mini:not(.novo)', l => l.length)) !== 3) falhas.push('modelo Checklist sem 3 páginas');
   await p.goto(BASE + '#modelos'); await p.waitForTimeout(500);
   if (!(await p.isVisible('#md-anterior'))) falhas.push('sem o botão do rascunho anterior');
-  else { await p.click('#md-anterior'); await p.waitForTimeout(800); if ((await p.$$eval('#tira .mini:not(.novo)', l => l.length)) !== 5) falhas.push('rascunho anterior não voltou'); await p.click('#ab-voltar'); }
+  else { await p.click('#md-anterior'); await p.waitForTimeout(800); if ((await p.$$eval('#tira .mini:not(.novo)', l => l.length)) !== 4) falhas.push('rascunho anterior não voltou'); await p.click('#ab-voltar'); }
 
   // Referências: 5 imagens, inverter as duas primeiras, guardar, reabrir
   await p.goto(BASE + '#refs'); await p.waitForTimeout(700);

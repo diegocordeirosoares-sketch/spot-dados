@@ -13,11 +13,11 @@
 (function () {
   'use strict';
   var W = 1080, H = 1920;
-  var NAV = '#0B1320', DEST = '#FFB703', PAPEL = '#F7F5F2';
+  var NAV = '#0B1320', ACO = '#1F3A5F', DEST = '#FFB703', PAPEL = '#F7F5F2';
   var TIPOS = [
     ['nada', 'Só o vídeo'], ['celular', 'Celular com o app'], ['trajeto', 'Gráfico com trajeto até a marca'],
     ['numero', 'Número grande'], ['cartoes', 'Cartões'], ['digitando', 'Frase digitando'], ['comparar', 'Antes e depois'],
-    ['grafico', 'Gráfico simples'], ['zoom', 'Zoom no rosto'], ['fonte', 'Fonte na tela'], ['marca', 'Marca no fim']
+    ['grafico', 'Gráfico simples'], ['zoom', 'Zoom no rosto'], ['apoio', 'Sua gravação por cima'], ['fonte', 'Fonte na tela'], ['marca', 'Marca no fim']
   ];
   /* letras do vídeo: t = texto, n = números e marca. O Diego escolhe no editor (plano.letra). */
   var LETRAS = {
@@ -32,13 +32,24 @@
     if (LETRA.map) peso = peso >= 600 ? 700 : 500;
     return peso + ' ' + px + 'px ' + LETRA.t;
   }
+  /* estilos do vídeo (11/12, pedido do Diego: escolher o estilo; referências do GPT e skills de motion iart-ai e Charlie Hills, MIT) */
+  var ESTILOS = {
+    comercial: { nome: 'Comercial de app', desc: 'Celular 3D, cartão com sombra e luz de produto em fundo grafite. Calmo e preciso.', forma: 'card', fundo: 'grafite', legenda: 'karaoke', mola: 0.35 },
+    cortes: { nome: 'Cortes rápidos', desc: 'Cortes secos com zoom, suas gravações entrando por cima da fala e legenda curta, como anúncio.', forma: 'cheio', fundo: 'navy', legenda: 'curta', mola: 0.15, cortes: true },
+    boomerang: { nome: 'Boomerang', desc: 'Suas gravações vão e voltam no ritmo da fala, com cortes com zoom.', forma: 'cheio', fundo: 'navy', legenda: 'curta', mola: 0.3, cortes: true, boomerang: true },
+    colagem: { nome: 'Colagem animada', desc: 'Papel, recortes, fita e fotos que entram como colagem.', forma: 'polaroid', fundo: 'papel', legenda: 'tiras', mola: 0.55, recorte: true },
+    stopmotion: { nome: 'Stop motion', desc: 'Recortes de papel que andam quadro a quadro, com tremidinha de animação feita à mão.', forma: 'rasgado', fundo: 'kraft', legenda: 'tiras', mola: 0.45, recorte: true, passo: 10 },
+    marca: { nome: 'Marca forte', desc: 'Blocos de cor que varrem a tela, você num círculo e palavras grandes.', forma: 'circulo', fundo: 'cor', legenda: 'karaoke', mola: 0.2, faixas: true }
+  };
+  var EST = ESTILOS.comercial;
   var PALCO = ['celular', 'trajeto', 'numero', 'cartoes', 'digitando', 'comparar', 'grafico', 'marca'];
   var TELAS = { 'agora-dia': 'app-agora-dia.jpg', 'agora-semana': 'app-agora-semana.jpg' };
 
   function lim(x, a, b) { return Math.max(a, Math.min(b, x)); }
   function suave(x) { x = lim(x, 0, 1); return 1 - Math.pow(1 - x, 3); }
   function emio(x) { x = lim(x, 0, 1); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
-  function mola(x) { x = lim(x, 0, 1); return x >= 1 ? 1 : 1 - Math.cos(x * Math.PI * 2.4) * Math.exp(-6.5 * x); }
+  function molaCrua(x) { x = lim(x, 0, 1); return x >= 1 ? 1 : 1 - Math.cos(x * Math.PI * 2.4) * Math.exp(-6.5 * x); }
+  function mola(x) { var a = EST ? EST.mola : 0.5; return mix(suave(x), molaCrua(x), a); } // conteúdo financeiro: pouca sobra no fim do movimento
   function mix(a, b, k) { return a + (b - a) * k; }
   function rr(ctx, x, y, w, h, r) { r = Math.max(0, Math.min(r, w / 2, h / 2)); ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
   function quebrar(ctx, t, larg) {
@@ -94,23 +105,40 @@
     return z;
   }
 
-  /* ---------- vídeo como cartão que viaja entre tela cheia e palco ---------- */
+  /* ---------- vídeo: cartão que viaja entre tela cheia e palco, com a forma do estilo ---------- */
   function cartaoVideo(plano, t) {
-    var k = noPalco(plano, t), z = zoomEm(plano, t);
-    var cheio = { x: 0, y: 0, w: W, h: H, r: 0 }, palco = { x: 64, y: 960, w: W - 128, h: 860, r: 46 };
-    return { k: k, z: z, x: mix(cheio.x, palco.x, k), y: mix(cheio.y, palco.y, k), w: mix(cheio.w, palco.w, k), h: mix(cheio.h, palco.h, k), r: mix(cheio.r, palco.r, k) };
+    var k = EST.forma === 'cheio' ? 0 : noPalco(plano, t), z = zoomEm(plano, t);
+    var P = { card: { x: 64, y: 960, w: W - 128, h: 860, r: 46 }, polaroid: { x: 110, y: 990, w: W - 220, h: 760, r: 4 }, rasgado: { x: 80, y: 980, w: W - 160, h: 820, r: 0 }, circulo: { x: W / 2 - 390, y: 1010, w: 780, h: 780, r: 390 } }[EST.forma] || { x: 0, y: 0, w: W, h: H, r: 0 };
+    var c = { k: k, z: z, x: mix(0, P.x, k), y: mix(0, P.y, k), w: mix(W, P.w, k), h: mix(H, P.h, k), r: mix(0, P.r, k) };
+    c.rot = EST.forma === 'polaroid' ? -0.035 * k : EST.forma === 'rasgado' ? 0.02 * k : 0;
+    if (EST.cortes) { // corte seco: cada frase com um enquadramento, e um soco de zoom no corte
+      var i = (plano.fala || []).indexOf(fraseEm(plano, t)), Z = [1, 1.16, 1.05, 1.24], X = [0, -0.06, 0.04, 0.05];
+      if (i >= 0) { var f = plano.fala[i], u = (t - f.inicio) / 0.14; c.corteZ = Z[i % 4] + (u < 1 ? 0.06 * (1 - u) : 0); c.corteX = X[i % 4]; }
+    }
+    return c;
+  }
+  function formaVideo(ctx, c, seed) {
+    if (EST.forma === 'rasgado' && c.k > 0.01) { rasgado(ctx, c.x, c.y, c.w, c.h, seed || 7, 14 * c.k); return; }
+    rr(ctx, c.x, c.y, c.w, c.h, c.r);
   }
   var BANDA = null;
   function desenharVideo(ctx, video, plano, t, c) {
     var iw = video && (video.videoWidth || video.width), ih = video && (video.videoHeight || video.height);
     ctx.save();
-    if (c.k > 0.01) { ctx.shadowColor = 'rgba(0,0,0,' + (0.55 * c.k) + ')'; ctx.shadowBlur = 70 * c.k; ctx.shadowOffsetY = 30 * c.k; ctx.fillStyle = NAV; rr(ctx, c.x, c.y, c.w, c.h, c.r); ctx.fill(); ctx.shadowColor = 'transparent'; }
-    rr(ctx, c.x, c.y, c.w, c.h, c.r); ctx.clip();
+    if (c.rot) { ctx.translate(c.x + c.w / 2, c.y + c.h / 2); ctx.rotate(c.rot + tremer(3).r); ctx.translate(-(c.x + c.w / 2), -(c.y + c.h / 2)); }
+    if (c.k > 0.01) {
+      ctx.shadowColor = 'rgba(0,0,0,' + (0.5 * c.k) + ')'; ctx.shadowBlur = 60 * c.k; ctx.shadowOffsetY = 26 * c.k;
+      if (EST.forma === 'polaroid') { ctx.fillStyle = '#FBFAF7'; ctx.fillRect(c.x - 22 * c.k, c.y - 22 * c.k, c.w + 44 * c.k, c.h + 120 * c.k); }
+      else if (EST.forma === 'circulo') { ctx.fillStyle = DEST; ctx.beginPath(); ctx.arc(c.x + c.w / 2, c.y + c.h / 2, c.w / 2 + 14 * c.k, 0, 7); ctx.fill(); }
+      else { ctx.fillStyle = EST.forma === 'rasgado' ? '#FBFAF7' : NAV; if (EST.forma === 'rasgado') { rasgado(ctx, c.x - 16, c.y - 16, c.w + 32, c.h + 32, 11, 12); ctx.fill(); } else { formaVideo(ctx, c); ctx.fill(); } }
+      ctx.shadowColor = 'transparent';
+    }
+    formaVideo(ctx, c, 7); ctx.clip();
     if (iw) {
-      var push = 1 + 0.035 * (t % 12) / 12 + 0.17 * c.z; // a câmera nunca fica parada
+      var push = (1 + 0.035 * (t % 12) / 12 + 0.17 * c.z) * (c.corteZ || 1); // a câmera nunca fica parada
       var s = Math.max(c.w / iw, c.h / ih) * push, dw = iw * s, dh = ih * s;
-      var fy = mix(0.42, 0.14, c.k); if (c.z) fy = mix(fy, 0.18, c.z);
-      var x = c.x + (c.w - dw) / 2, y = c.y + (c.h - dh) * fy;
+      var fy = mix(0.42, EST.forma === 'circulo' ? 0.2 : 0.14, c.k); if (c.z) fy = mix(fy, 0.18, c.z);
+      var x = c.x + (c.w - dw) / 2 + (c.corteX || 0) * dw, y = c.y + (c.h - dh) * fy;
       ctx.drawImage(video, x, y, dw, dh);
       var esc = plano.esconder;
       if (esc && esc.length === 2) { // legenda que veio gravada no vídeo: desfoca a faixa, com bordas suaves
@@ -126,12 +154,95 @@
         }
       }
     }
-    if (c.k > 0.01) { ctx.strokeStyle = 'rgba(255,255,255,' + (0.14 * c.k) + ')'; ctx.lineWidth = 2; rr(ctx, c.x + 1, c.y + 1, c.w - 2, c.h - 2, c.r); ctx.stroke(); }
+    if (c.k > 0.01 && EST.forma === 'card') { ctx.strokeStyle = 'rgba(255,255,255,' + (0.14 * c.k) + ')'; ctx.lineWidth = 2; rr(ctx, c.x + 1, c.y + 1, c.w - 2, c.h - 2, c.r); ctx.stroke(); }
+    ctx.restore();
+    if (EST.forma === 'polaroid' && c.k > 0.3) fita(ctx, c.x + c.w / 2 - 90, c.y - 50, 180, 54, -0.05, c.k);
+  }
+
+  /* ---------- papel, recortes, fita e tremidinha (colagem e stop motion) ---------- */
+  var semente = 1;
+  function rnd(i) { var x = Math.sin(i * 127.1 + semente * 311.7) * 43758.5453; return x - Math.floor(x); }
+  var TQ = 0; // tempo em passos do stop motion
+  function tremer(i) { if (!EST.passo) return { x: 0, y: 0, r: 0 }; var n = TQ * 13 + i * 7; return { x: (rnd(n) - 0.5) * 5, y: (rnd(n + 1) - 0.5) * 5, r: (rnd(n + 2) - 0.5) * 0.012 }; }
+  function rasgado(ctx, x, y, w, h, seed, amp) {
+    var pts = [], n = 26, i;
+    for (i = 0; i <= n; i++) pts.push([x + w * i / n, y + (rnd(seed + i) - 0.5) * amp]);
+    for (i = 1; i <= n; i++) pts.push([x + w + (rnd(seed + 40 + i) - 0.5) * amp, y + h * i / n]);
+    for (i = 1; i <= n; i++) pts.push([x + w - w * i / n, y + h + (rnd(seed + 80 + i) - 0.5) * amp]);
+    for (i = 1; i < n; i++) pts.push([x + (rnd(seed + 120 + i) - 0.5) * amp, y + h - h * i / n]);
+    ctx.beginPath(); pts.forEach(function (p, k) { if (k) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.closePath();
+  }
+  function fita(ctx, x, y, w, h, rot, a) {
+    ctx.save(); ctx.globalAlpha = 0.82 * (a == null ? 1 : a); ctx.translate(x + w / 2, y + h / 2); ctx.rotate(rot);
+    ctx.fillStyle = '#EADFC6'; rasgado(ctx, -w / 2, -h / 2, w, h, 3, 5); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(-w / 2, -h / 2 + 6, w, 8); ctx.restore();
+  }
+  var TEXTURAS = {};
+  function textura(tipo) {
+    if (TEXTURAS[tipo]) return TEXTURAS[tipo];
+    var c = tela(); c.width = 540; c.height = 960; var g = c.getContext('2d'), base = tipo === 'kraft' ? [196, 164, 120] : [239, 233, 222];
+    g.fillStyle = 'rgb(' + base.join(',') + ')'; g.fillRect(0, 0, 540, 960);
+    for (var i = 0; i < 2600; i++) { var x = rnd(i) * 540, y = rnd(i + 9000) * 960, l = 4 + rnd(i + 5000) * 18, a = rnd(i + 7000) * Math.PI, d = rnd(i + 3000) > 0.5 ? 255 : 0;
+      g.strokeStyle = 'rgba(' + d + ',' + d + ',' + d + ',' + (0.025 + rnd(i + 1) * 0.04) + ')'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+    TEXTURAS[tipo] = c; return c;
+  }
+  var CAMADA = null, CONTORNO = null;
+  function recortar(ctx, desenhar, seed, k) { // desenha a cena num painel azul de papel rasgado, com borda branca de adesivo e fita
+    if (!CAMADA) { CAMADA = tela(); CAMADA.width = W; CAMADA.height = 960; CONTORNO = tela(); CONTORNO.width = W; CONTORNO.height = 960; }
+    var g = CAMADA.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, 960);
+    g.save(); g.fillStyle = NAV; rasgado(g, 60, 70, W - 120, 840, seed, 16); g.fill(); g.restore();
+    g.save(); desenhar(g); g.restore();
+    var o = CONTORNO.getContext('2d'); o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, W, 960); o.globalCompositeOperation = 'source-over';
+    for (var a = 0; a < 8; a++) o.drawImage(CAMADA, Math.cos(a * Math.PI / 4) * 9, Math.sin(a * Math.PI / 4) * 9);
+    o.globalCompositeOperation = 'source-in'; o.fillStyle = '#FBFAF7'; o.fillRect(0, 0, W, 960); o.globalCompositeOperation = 'source-over';
+    var tr = tremer(seed), rot = (rnd(seed) - 0.5) * 0.04 + tr.r;
+    ctx.save(); ctx.translate(W / 2 + tr.x, 480 + tr.y); ctx.rotate(rot); ctx.translate(-W / 2, -480);
+    ctx.shadowColor = 'rgba(40,30,15,.35)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 16; ctx.drawImage(CONTORNO, 0, 0); ctx.shadowColor = 'transparent';
+    ctx.drawImage(CAMADA, 0, 0);
+    fita(ctx, 90, 40, 170, 50, -0.3, k); fita(ctx, W - 260, 40, 170, 50, 0.25, k);
     ctx.restore();
   }
+  function adesivo(ctx, x, y, r, k, seed) { // selo amarelo de recorte com o cifrão
+    var tr = tremer(seed + 50), sc = mola(k);
+    ctx.save(); ctx.translate(x + tr.x, y + tr.y); ctx.rotate(-0.2 + tr.r * 3); ctx.scale(sc, sc);
+    ctx.shadowColor = 'rgba(40,30,15,.3)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 8;
+    ctx.fillStyle = '#FBFAF7'; ctx.beginPath(); ctx.arc(0, 0, r + 9, 0, 7); ctx.fill(); ctx.shadowColor = 'transparent';
+    ctx.fillStyle = DEST; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill();
+    ctx.fillStyle = NAV; ctx.font = F(700, r * 1.1); ctx.textAlign = 'center'; ctx.fillText('$', 0, r * 0.38); ctx.restore();
+  }
+
+  function rabisco(ctx, seed, k) { // contorno de giz feito à mão, aparece em saltos
+    k = lim(k, 0, 1); if (k <= 0) return; var n = Math.floor(k * 6) / 6, tr = tremer(seed + 90);
+    ctx.save(); ctx.translate(W / 2 + tr.x, 470 + tr.y); ctx.rotate(-0.06);
+    ctx.strokeStyle = 'rgba(255,183,3,.95)'; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.beginPath();
+    for (var a = 0; a <= n * Math.PI * 2.15; a += 0.08) { var r = 1 + (rnd(seed + Math.floor(a * 3)) - 0.5) * 0.05; var x = Math.cos(a - 2.6) * 470 * r, y = Math.sin(a - 2.6) * 300 * r; if (a === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+    ctx.stroke(); ctx.restore();
+  }
+  function confete(ctx) { // recortes de papel espalhados no kraft, que pulam a cada passo
+    var cores = ['#FBFAF7', DEST, '#385C85', NAV];
+    for (var i = 0; i < 18; i++) { var tr = tremer(200 + i), x = rnd(300 + i) * W, y = 980 + rnd(400 + i) * 900, w = 26 + rnd(500 + i) * 40;
+      ctx.save(); ctx.translate(x + tr.x * 2, y + tr.y * 2); ctx.rotate(rnd(600 + i) * 6 + tr.r * 20); ctx.fillStyle = cores[i % 4]; ctx.globalAlpha = 0.85;
+      if (i % 3) { ctx.fillRect(-w / 2, -w / 6, w, w / 3); } else { ctx.beginPath(); ctx.arc(0, 0, w / 3, 0, 7); ctx.fill(); } ctx.restore(); }
+  }
+  /* ---------- fundo do palco por estilo ---------- */
   function palcoFundo(ctx, k, t) {
     ctx.fillStyle = NAV; ctx.fillRect(0, 0, W, H);
+    if (EST.fundo === 'papel' || EST.fundo === 'kraft') { ctx.drawImage(textura(EST.fundo), 0, 0, W, H); if (EST.fundo === 'kraft' && k > 0.5) confete(ctx); return; }
+    if (EST.fundo === 'cor') {
+      ctx.fillStyle = ACO; ctx.fillRect(0, 0, W, H);
+      ctx.save(); ctx.translate(W - 120, 260); ctx.rotate(t * 0.15);
+      ctx.fillStyle = DEST; ctx.beginPath(); ctx.arc(0, 0, 330, 0, 7); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 3; [420, 520, 640].forEach(function (r) { ctx.beginPath(); ctx.arc(0, 0, r, 0.3, 4.2); ctx.stroke(); });
+      ctx.restore();
+      ctx.fillStyle = 'rgba(11,19,32,.35)'; ctx.fillRect(0, 0, W, H); return;
+    }
     if (k <= 0.01) return;
+    if (EST.fundo === 'grafite') { // regra do comercial do $pot: grafite neutro, luz suave, sem azul pesado
+      ctx.save(); ctx.globalAlpha = k; ctx.fillStyle = '#17191C'; ctx.fillRect(0, 0, W, H);
+      var gx = W * (0.5 + 0.1 * Math.sin(t * 0.3)), gg = ctx.createRadialGradient(gx, 520, 30, gx, 520, 1000);
+      gg.addColorStop(0, 'rgba(255,255,255,.13)'); gg.addColorStop(0.5, 'rgba(255,255,255,.04)'); gg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = gg; ctx.fillRect(0, 0, W, H); ctx.restore(); return;
+    }
     ctx.save(); ctx.globalAlpha = k;
     var cx = W * (0.55 + 0.08 * Math.sin(t * 0.35)), g = ctx.createRadialGradient(cx, 380, 40, cx, 380, 900);
     g.addColorStop(0, 'rgba(56,92,133,.55)'); g.addColorStop(0.55, 'rgba(31,58,95,.18)'); g.addColorStop(1, 'rgba(11,19,32,0)');
@@ -139,6 +250,50 @@
     ctx.strokeStyle = 'rgba(255,255,255,.035)'; ctx.lineWidth = 1;
     for (var x = 60; x < W; x += 120) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 940); ctx.stroke(); }
     ctx.restore();
+  }
+
+  /* ---------- sua gravação por cima da fala (apoio), normal ou indo e voltando ---------- */
+  function apoioEm(plano, t) {
+    var f = (plano.fala || []).filter(function (x) { return x.motion && x.motion.tipo === 'apoio' && t >= x.inicio && t < x.fim; })[0];
+    if (!f) return null;
+    var m = f.motion, n = Math.max(0, Number(m.n) || 0), s = t - f.inicio, de = m.de != null ? Number(m.de) : 0.6, tl;
+    if (m.modo === 'boomerang' || (EST.boomerang && m.modo !== 'normal')) { var P = 1.1, u = (s * 1.25) % (2 * P); tl = de + (u < P ? u : 2 * P - u); }
+    else tl = de + s;
+    if (EST.passo) tl = Math.floor(tl * 12) / 12;
+    return { f: f, n: n, tl: tl, s: s };
+  }
+  function desenharApoio(ctx, v, a, cv) {
+    if (!v || !(v.videoWidth || v.width)) return;
+    var iw = v.videoWidth || v.width, ih = v.videoHeight || v.height, s = a.s, dur = a.f.fim - a.f.inicio;
+    ctx.save();
+    if (EST.recorte) { // foto que cai sobre o papel
+      var k = mola(s / 0.6), tr = tremer(21), x = 90, y = 160, w = W - 180, h = 1480;
+      ctx.translate(W / 2 + tr.x, mix(-900, y + h / 2, k) + tr.y); ctx.rotate(mix(0.2, 0.025, k) + tr.r); ctx.translate(-W / 2, -(y + h / 2));
+      ctx.shadowColor = 'rgba(40,30,15,.4)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 20; ctx.fillStyle = '#FBFAF7'; ctx.fillRect(x - 24, y - 24, w + 48, h + 130); ctx.shadowColor = 'transparent';
+      ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+      var sc = Math.max(w / iw, h / ih); ctx.drawImage(v, x + (w - iw * sc) / 2, y + (h - ih * sc) / 2, iw * sc, ih * sc);
+      ctx.restore(); fita(ctx, W / 2 - 100, 100, 200, 56, 0.04, 1); return;
+    }
+    var punch = EST.cortes ? 1 + 0.08 * Math.max(0, 1 - s / 0.16) : 1 + 0.06 * s / Math.max(1, dur);
+    if (!EST.cortes && !EST.faixas) ctx.globalAlpha = lim(s / 0.25, 0, 1) * lim((dur - s) / 0.2, 0, 1);
+    var sc2 = Math.max(W / iw, H / ih) * punch; ctx.drawImage(v, (W - iw * sc2) / 2, (H - ih * sc2) / 2, iw * sc2, ih * sc2);
+    var g = ctx.createLinearGradient(0, H * 0.55, 0, H); g.addColorStop(0, 'rgba(11,19,32,0)'); g.addColorStop(1, 'rgba(11,19,32,.55)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+  }
+
+  /* ---------- faixas de cor que varrem a tela na troca de cena (marca forte) ---------- */
+  function faixas(ctx, plano, t) {
+    (plano.fala || []).forEach(function (f) {
+      var m = f.motion; if (!m || (PALCO.indexOf(m.tipo) < 0 && m.tipo !== 'apoio')) return;
+      [f.inicio, m.tipo === 'apoio' ? f.fim : -9].forEach(function (t0) {
+        var u = (t - t0 + 0.28) / 0.56; if (u <= 0 || u >= 1) return;
+        [[DEST, 0], [ACO, 0.14], [NAV, 0.26]].forEach(function (b) {
+          var q = emio((u - b[1]) / 0.74); if (q <= 0 || q >= 1) return;
+          var x0 = mix(-W * 1.6, W * 1.2, q);
+          ctx.fillStyle = b[0]; ctx.beginPath(); ctx.moveTo(x0, 0); ctx.lineTo(x0 + W * 0.9, 0); ctx.lineTo(x0 + W * 0.4, H); ctx.lineTo(x0 - W * 0.5, H); ctx.closePath(); ctx.fill();
+        });
+      });
+    });
   }
 
   /* ---------- celular em 3D ---------- */
@@ -383,45 +538,106 @@
     return ws.map(function (w) { var dur = d * (w.length + 1) / tot, o = { t: w, i: t, f: t + dur }; t += dur; return o; });
   }
 
+  /* legenda curta (cortes e boomerang): duas ou três palavras por vez, no meio da tela, a da vez em amarelo */
+  function legendaCurta(ctx, f, t, yBase) {
+    if (!f) return;
+    var pal = f.palavras && f.palavras.length ? f.palavras : distribuir(f), grupos = [[]];
+    pal.forEach(function (w, i) { var g = grupos[grupos.length - 1]; if (g.length >= 3 || (g.length && (w.i - g[g.length - 1].f > 0.35 || /[.,?!]$/.test(g[g.length - 1].t)))) grupos.push([w]); else g.push(w); });
+    var g = grupos.filter(function (x) { return t >= x[0].i - 0.05; }).pop(); if (!g) return;
+    var pop = mola((t - g[0].i) / 0.22), txt = g.map(function (w) { return w.t; }).join(' ');
+    ctx.save(); ctx.font = F(700, 70); ctx.textAlign = 'left';
+    var tw = ctx.measureText(txt).width, sc = mix(0.86, 1, pop) * Math.min(1, (W - 140) / tw), x = -tw / 2;
+    ctx.translate(W / 2, yBase); ctx.scale(sc, sc);
+    ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 4;
+    g.forEach(function (w) { ctx.fillStyle = t >= w.i && t < w.f + 0.12 ? DEST : '#fff'; ctx.fillText(w.t, x, 0); x += ctx.measureText(w.t + ' ').width; });
+    ctx.restore();
+  }
+  /* legenda em tiras de papel (colagem e stop motion) */
+  function legendaTiras(ctx, f, t, yBase) {
+    if (!f) return;
+    var pal = f.palavras && f.palavras.length ? f.palavras : distribuir(f);
+    ctx.save(); ctx.font = F(700, 50);
+    var linhas = [[]], larg = 0, max = W - 260;
+    pal.forEach(function (w) { var lw = ctx.measureText(w.t + ' ').width; if (larg + lw > max && linhas[linhas.length - 1].length) { linhas.push([]); larg = 0; } linhas[linhas.length - 1].push(w); larg += lw; });
+    var at = 0; linhas.forEach(function (l, i) { if (l.some(function (w) { return t >= w.i; })) at = i; });
+    var mostra = linhas.slice(Math.max(0, at - 1), at + 1);
+    mostra.forEach(function (l, k) {
+      var idx = linhas.indexOf(l), tw = l.reduce(function (s, w) { return s + ctx.measureText(w.t + ' ').width; }, 0) - ctx.measureText(' ').width;
+      var y = yBase - (mostra.length - 1 - k) * 84, tr = tremer(60 + idx), rot = (idx % 2 ? 1 : -1) * 0.022 + tr.r;
+      ctx.save(); ctx.translate(W / 2 + tr.x, y + tr.y); ctx.rotate(rot);
+      ctx.shadowColor = 'rgba(40,30,15,.3)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 5; ctx.fillStyle = '#FBFAF7'; rasgado(ctx, -tw / 2 - 26, -54, tw + 52, 74, 30 + idx, 6); ctx.fill(); ctx.shadowColor = 'transparent';
+      var x = -tw / 2;
+      l.forEach(function (w) {
+        var ww = ctx.measureText(w.t).width, agora = t >= w.i && t < w.f;
+        if (agora) { ctx.fillStyle = DEST; ctx.fillRect(x - 6, -44, ww + 12, 56); }
+        ctx.fillStyle = t >= w.i ? NAV : 'rgba(11,19,32,.45)'; ctx.fillText(w.t, x, 0); x += ctx.measureText(w.t + ' ').width;
+      });
+      ctx.restore();
+    });
+    ctx.restore();
+  }
+
   /* ---------- quadro inteiro ---------- */
   function brilho(ctx, txt, x, y, k) { // luz passando só nas letras
     var w = ctx.measureText(txt).width, x0 = ctx.textAlign === 'center' ? x - w / 2 : x, sx = mix(x0 - 200, x0 + w + 200, k);
     var g = ctx.createLinearGradient(sx - 140, 0, sx + 140, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,236,190,.95)'); g.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.save(); ctx.fillStyle = g; ctx.fillText(txt, x, y); ctx.restore();
   }
-  function quadro(ctx, video, plano, t) {
-    LETRA = LETRAS[plano.letra] || LETRAS.manrope; // Manrope é a padrão (escolha do Diego, 11/12)
+  function usar(plano) { LETRA = LETRAS[plano.letra] || LETRAS.manrope; EST = ESTILOS[plano.estilo] || ESTILOS.comercial; }
+  function tempoVideo(plano, t) { usar(plano); return EST.passo ? Math.floor(t * 12) / 12 : t; } // stop motion: o vídeo também anda aos saltos
+  function quadro(ctx, video, plano, t, apoios) {
+    usar(plano); // Manrope é a padrão (escolha do Diego, 11/12)
+    var tg = EST.passo ? Math.floor(t * EST.passo) / EST.passo : t; TQ = Math.floor(t * (EST.passo || 30));
     ctx.save(); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.globalAlpha = 1; ctx.filter = 'none';
     var cv = cartaoVideo(plano, t);
-    cv.legendaY = mix(plano.esconder ? 1470 : 1600, cv.y + cv.h - 90, cv.k);
+    cv.legendaY = EST.legenda === 'curta' ? (plano.esconder ? 1470 : 1350) : mix(plano.esconder ? 1470 : 1600, cv.y + cv.h - (EST.forma === 'circulo' ? 40 : 90), cv.k);
     palcoFundo(ctx, cv.k, t);
-    var atras = [], frente = [];
+    var atras = [], frente = [], palco = 0;
     (plano.fala || []).forEach(function (f) {
       var m = f.motion; if (!m || !DESENHO[m.tipo]) return;
       var resta = m.tipo === 'fonte' ? 0 : (m.tipo === 'trajeto' || m.tipo === 'marca' ? 0.6 : 0.45);
-      if (t < f.inicio || t >= f.fim + resta) return;
-      (m.tipo === 'celular' || m.tipo === 'fonte' ? frente : atras).push(f);
+      if (tg < f.inicio || tg >= f.fim + resta) return;
+      (m.tipo === 'celular' || m.tipo === 'fonte' || EST.forma === 'cheio' ? frente : atras).push(f);
     });
-    function cena(f) {
-      var m = f.motion, s = t - f.inicio, p = s / Math.max(0.3, f.fim - f.inicio), sai = t > f.fim ? emio((t - f.fim) / 0.45) : 0;
-      ctx.save();
-      if (sai > 0) { ctx.globalAlpha = 1 - sai; ctx.filter = 'blur(' + (sai * 14).toFixed(1) + 'px)'; ctx.translate(W / 2, 470); ctx.scale(1 + 0.06 * sai, 1 + 0.06 * sai); ctx.translate(-W / 2, -470 - 50 * sai); }
+    function cena(f, c2) {
+      c2 = c2 || ctx;
+      var m = f.motion, s = tg - f.inicio, p = s / Math.max(0.3, f.fim - f.inicio), sai = tg > f.fim ? emio((tg - f.fim) / 0.45) : 0;
+      c2.save();
+      if (sai > 0) { c2.globalAlpha = 1 - sai; if (!EST.passo) c2.filter = 'blur(' + (sai * 14).toFixed(1) + 'px)'; c2.translate(W / 2, 470); c2.scale(1 + 0.06 * sai, 1 + 0.06 * sai); c2.translate(-W / 2, -470 - 50 * sai); }
       var e = (Number(m.escala) || 100) / 100, dy = Number(m.y) || 0; // tamanho e altura que o Diego ajusta em cada frase
-      if (m.tipo !== 'fonte' && (e !== 1 || dy)) { ctx.translate(W / 2, 480 + dy); ctx.scale(e, e); ctx.translate(-W / 2, -480); }
-      DESENHO[m.tipo](ctx, m, p, f, s, cv); ctx.restore();
+      if (m.tipo !== 'fonte' && (e !== 1 || dy)) { c2.translate(W / 2, 480 + dy); c2.scale(e, e); c2.translate(-W / 2, -480); }
+      DESENHO[m.tipo](c2, m, p, f, s, cv); c2.restore();
     }
-    atras.forEach(cena);
+    function cenas(lista) {
+      lista.forEach(function (f) {
+        if (EST.recorte && f.motion.tipo !== 'fonte') { // colagem e stop motion: a cena vira um recorte de papel
+          var i = plano.fala.indexOf(f), s = tg - f.inicio, sai = tg > f.fim ? emio((tg - f.fim) / 0.45) : 0, ent = mola(s / 0.55);
+          ctx.save(); ctx.globalAlpha = 1 - sai; ctx.translate(0, (1 - ent) * -1100 + sai * -80);
+          recortar(ctx, function (g) { cena(f, g); }, 100 + i * 17, ent);
+          adesivo(ctx, W - 150, 860, 62, (s - 0.4) / 0.5, i);
+          if (EST.passo) rabisco(ctx, i, (s - 0.5) / 0.8);
+          ctx.restore();
+        } else cena(f);
+      });
+    }
+    cenas(atras);
+    if (EST.forma === 'cheio') { frente = frente.filter(function (f) { return f.motion.tipo === 'fonte' || tg < f.fim; }); if (frente.some(function (f) { return PALCO.indexOf(f.motion.tipo) >= 0; })) palco = 1; }
     desenharVideo(ctx, video, plano, t, cv);
-    frente.forEach(cena); // o celular passa na frente do cartão do vídeo
-    if (plano.legenda !== false) legenda(ctx, fraseEm(plano, t), t, cv.legendaY);
-    var vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.28)');
-    ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+    var a = apoioEm(plano, t); if (a) desenharApoio(ctx, apoios && apoios[a.n % Math.max(1, apoios.length)], a, cv);
+    if (palco) { // cortes e boomerang: a informação corta para a tela inteira e depois volta para você (nada cobre o rosto pela metade)
+      ctx.save(); EST = { forma: 'card', fundo: 'navy', mola: EST.mola, cortes: true, legenda: 'curta' }; palcoFundo(ctx, 1, t); EST = ESTILOS[plano.estilo];
+      ctx.translate(0, 330); cenas(frente.filter(function (f) { return f.motion.tipo !== 'fonte'; })); ctx.restore();
+      cenas(frente.filter(function (f) { return f.motion.tipo === 'fonte'; }));
+    } else cenas(frente); // o celular passa na frente do cartão do vídeo
+    if (EST.faixas) faixas(ctx, plano, t);
+    if (plano.legenda !== false) { var fr = fraseEm(plano, t); if (EST.legenda === 'curta') legendaCurta(ctx, fr, t, cv.legendaY); else if (EST.legenda === 'tiras') legendaTiras(ctx, fr, t, cv.legendaY); else legenda(ctx, fr, t, cv.legendaY); }
+    if (!EST.recorte) { var vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.28)'); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H); }
     var n = Math.floor(t * 30), ox = (n * 97) % 256, oy = (n * 57) % 256;
-    ctx.save(); ctx.globalAlpha = 0.05; ctx.globalCompositeOperation = 'overlay'; ctx.translate(-ox, -oy); ctx.fillStyle = ctx.createPattern(grao(), 'repeat'); ctx.fillRect(0, 0, W + 256, H + 256); ctx.restore();
-    ctx.font = F(500, 26); ctx.fillStyle = 'rgba(255,255,255,.78)'; ctx.fillText('Diego Cordeiro', 70, 1880);
+    ctx.save(); ctx.globalAlpha = EST.recorte ? 0.07 : 0.05; ctx.globalCompositeOperation = 'overlay'; ctx.translate(-ox, -oy); ctx.fillStyle = ctx.createPattern(grao(), 'repeat'); ctx.fillRect(0, 0, W + 256, H + 256); ctx.restore();
+    ctx.font = F(500, 26); ctx.fillStyle = EST.recorte ? 'rgba(11,19,32,.7)' : 'rgba(255,255,255,.78)'; ctx.fillText('Diego Cordeiro', 70, 1880);
     var mc = 'Mesa de Câmbio'; ctx.fillText(mc, W - 70 - ctx.measureText(mc).width, 1880);
     ctx.restore();
   }
 
-  window.MesaMotion = { W: W, H: H, TIPOS: TIPOS, TELAS: TELAS, LETRAS: LETRAS, PALCO: PALCO, quadro: quadro, fraseEm: fraseEm, distribuir: distribuir, pronto: pronto };
+  window.MesaMotion = { W: W, H: H, TIPOS: TIPOS, TELAS: TELAS, LETRAS: LETRAS, ESTILOS: ESTILOS, PALCO: PALCO, quadro: quadro, fraseEm: fraseEm, distribuir: distribuir, pronto: pronto, apoioEm: apoioEm, tempoVideo: tempoVideo };
 })();

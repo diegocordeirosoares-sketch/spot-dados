@@ -378,9 +378,12 @@
       if (lay === 'foto') slideImagem(ctx, s, post.cfg, i + 1, total, r[0], r[1]);
       else if (lay === 'caixa') slideCaixa(ctx, s, post.cfg, i + 1, total, r[1]);
       else if (lay === 'resultado') slideResultado(ctx, s, post.cfg, r[0], r[1]);
+      else if (PAGINAS[lay]) PAGINAS[lay](ctx, s, post.cfg, { n: i + 1, total: total, foto: r[0], img: r[1], W: W, H: H, cima: cimaExtra, baixo: baixoExtra });
       else slideTexto(ctx, s, post.cfg, i + 1, total, r[0]);
     });
   }
 
-  window.MesaSlides = { layout: layout, W: W, H: H, altura: altura, quebrar: quebrar, fonte: f, carregarFontes: carregarFontes, desenhar: desenhar, MAX_SLIDES: MAX_SLIDES, LIMITE_LEGENDA: LIMITE_LEGENDA };
+  var PAGINAS = {}; // desenhos de página extras (paginas.js)
+  function registrar(nome, fn) { PAGINAS[nome] = fn; }
+  window.MesaSlides = { registrar: registrar, PAGINAS: PAGINAS, kit: { quebrar: quebrar, desenharLinhas: desenharLinhas, cobrir: cobrir, fotoCirculo: fotoCirculo, f: f, COR: COR, imagem: imagem }, layout: layout, W: W, H: H, altura: altura, quebrar: quebrar, fonte: f, carregarFontes: carregarFontes, desenhar: desenhar, MAX_SLIDES: MAX_SLIDES, LIMITE_LEGENDA: LIMITE_LEGENDA };
 })();
