@@ -114,9 +114,17 @@
     out = out.concat(conv.filter(function (x) { return !c.jaDisse[x.id]; }).slice(0, 2));
 
     // 6. fecho: o $pot fica quieto até ter novidade
-    out.push({ id: 'fim', rot: 'por enquanto', html: dia === 'aberto' ? 'Por enquanto é isso. Quando sair dado novo, eu te aviso aqui.'
-      : dia === 'fimdesemana' ? 'Até segunda cedo. Se sair algo antes, eu te aviso aqui.'
-      : dia === 'antes' ? 'Às 6h tem a página do dia. Quando o mercado abrir, eu volto a falar.' : 'Amanhã cedo tem página nova. Até lá.', fim: true });
+    // 11/12 (Diego): o fecho olha o próximo dia útil (sexta e véspera de feriado não dizem "amanhã")
+    var pu = c.proxUtil || { amanha: true, nome: 'segunda' }, Nome = pu.nome.charAt(0).toUpperCase() + pu.nome.slice(1);
+    var fecho = dia === 'aberto' ? 'Por enquanto é isso. Quando sair dado novo, eu te aviso aqui.'
+      : dia === 'fimdesemana' ? 'Fim de semana, mercado fechado. ' + Nome + ' cedo tem página nova.'
+      : dia === 'feriado' ? 'Feriado, mercado fechado. ' + Nome + ' cedo tem página nova.'
+      : dia === 'antes' ? 'Às 6h tem a página do dia. Quando o mercado abrir, eu volto a falar.'
+      : pu.amanha ? 'Amanhã cedo tem página nova. Até lá.'
+      : pu.feriado && !pu.fds ? 'Amanhã é feriado e eu descanso. ' + Nome + ' cedo tem página nova.'
+      : pu.feriado ? 'Por hoje é isso, e vem aí um fim de semana prolongado. ' + Nome + ' cedo tem página nova.'
+      : 'Por hoje é isso. ' + Nome + ' cedo tem página nova. Bom fim de semana.';
+    out.push({ id: 'fim', rot: 'por enquanto', html: fecho, fim: true });
     return out;
   }
 

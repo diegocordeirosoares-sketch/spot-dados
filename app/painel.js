@@ -293,6 +293,22 @@
     if (h >= 17.5) return 'depois';
     return 'aberto';
   }
+  // 11/12 (Diego: "amanhã é sábado"): a fala de fecho olha o próximo dia útil (fim de semana e feriados nacionais
+  // em que o câmbio não abre: fixos, Carnaval, Sexta-feira Santa e Corpus Christi, pela data da Páscoa)
+  function feriadoBR(iso) {
+    var md = iso.slice(5), y = +iso.slice(0, 4);
+    if (['01-01', '04-21', '05-01', '09-07', '10-12', '11-02', '11-15', '11-20', '12-25'].indexOf(md) >= 0) return true;
+    var a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3),
+      h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+    var pascoa = Date.UTC(y, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1), dia = Date.UTC(y, +iso.slice(5, 7) - 1, +iso.slice(8, 10));
+    return [-48, -47, -2, 60].some(function (n) { return dia === pascoa + n * 864e5; });
+  }
+  function proximoUtil(iso) {
+    var t = Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)), n = 0, fds = false, fer = false, x, w;
+    do { t += 864e5; n++; x = new Date(t).toISOString().slice(0, 10); w = new Date(t).getUTCDay(); if (w === 0 || w === 6) fds = true; else if (feriadoBR(x)) fer = true; } while ((w === 0 || w === 6 || feriadoBR(x)) && n < 10);
+    var NOMES = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+    return { amanha: n === 1, nome: NOMES[w], fds: fds, feriado: fer };
+  }
   function ctxConversa(d, disse) {
     var c = d.cotacao || {}, agora = agoraRef(d), ag = (d.agenda || []).slice().sort(function (a, b) { return new Date(a.em) - new Date(b.em); });
     var hojeISO = F.dataISO(agora.toISOString()), mom = momentoDoDia(d);
@@ -309,7 +325,7 @@
       diaEdicao: pd.weekday.replace('-feira', ''), perfil: perfilDaConta(), usdCurto: usdCurto, fatos: fatosDoDia(d),
       proximo: proximo, aguardando: pend ? { id: pend.id, em: pend.em, nome: pend.nomeCurto || pend.titulo } : null,
       vencimento: vs ? { valor: vs.valor, lado: vs.lado, quando: quandoTxt(diasAte(vs.data)) } : null,
-      temAlerta: alertas().length > 0, alertas: alertas(), movimento: movimentoDesde, fezTour: jaUsou('tour'), leitura: !!(d.leitura && d.leitura.texto && !d._edicaoAntiga && mom !== 'fimdesemana'), jaDisse: disse || {} };
+      proxUtil: proximoUtil(F.dataISO(agoraRef(d).toISOString())), temAlerta: alertas().length > 0, alertas: alertas(), movimento: movimentoDesde, fezTour: jaUsou('tour'), leitura: !!(d.leitura && d.leitura.texto && !d._edicaoAntiga && mom !== 'fimdesemana'), jaDisse: disse || {} };
   }
   // dólar no momento do fato e agora, pela linha do dia (só se há ponto antes do fato e passaram 3 min)
   function movimentoDesde(f) {
