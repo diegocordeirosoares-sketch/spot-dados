@@ -337,7 +337,7 @@
     var fatos = fatosDoDia(d);
     if (!conversa) {
       conversa = CONVERSA.criar({ F: F, movimento: movimentoDesde, alvo: function () { var c = estado.dados && estado.dados.cotacao, a = alertas()[0]; return c && c.valor && a ? { valor: a.valor, agora: c.valor } : null; }, hoje: function () { return hojeData(d); }, roteiro: function (disse) { return CONVERSA.roteiro(ctxConversa(estado.dados, disse)); },
-        aoFalar: function (f) { var g0 = guiaAgora; guiaAgora = !!(f.novo || /^(novo|ult):/.test(f.id) || (g0 && /:cont$/.test(f.id))); /* 11/12 (Diego): também no "último dado" */ if (g0 !== guiaAgora) reposicionar(guiaAgora ? 120 : 600); if (spot) { var sv = spot.el.querySelector('.sw-botao svg'); if (sv) try { SpotDesenho.pulsar(sv, spot.prefixo); } catch (x) {} }; if (f.novo) conta('conversa/novo'); } });
+        aoFalar: function (f) { var g0 = guiaAgora; guiaAgora = !!(f.novo || /^(novo|ult):/.test(f.id) || (g0 && /:cont$/.test(f.id))); /* 11/12 (Diego): também no "último dado" */ if (g0 !== guiaAgora) reposicionar(guiaAgora ? 120 : 600); if (spot) { var sv = spot.el.querySelector('.sw-botao svg'); if (sv) try { SpotDesenho.pulsar(sv, spot.prefixo); } catch (x) {} }; if (f.novo) conta('conversa/novo'); marcarFala(f); } });
       conversa.montar($('#conversa'));
       conversa.comecar(fatos);
       conversa.pausar(estado.aba !== 'agora');
@@ -882,10 +882,10 @@
     // ponto de agora, no fim da linha
     g += '<circle class="agora-pt agora-dia" cx="' + xu.toFixed(1) + '" cy="' + yu.toFixed(1) + '" r="5"/>';
     marcas.forEach(function (m, i) {
-      var on = fsel && m.f.id === fsel.id, y = Y(m.v);
+      var on = fsel && m.f.id === fsel.id, y = Y(m.v), fala = !on && estado.falaFato === m.f.id;
       var rot = horaDe(m.f.em) + ', ' + m.f.titulo + (m.f.frase ? ': ' + m.f.frase : '') + '. Dólar a ' + F.brl(m.v, 3);
-      g += '<g class="market-point fato' + (on ? ' is-selected' : '') + '" data-id="' + esc(m.f.id) + '" tabindex="' + (on ? 0 : -1) + '" role="button" aria-pressed="' + on + '" aria-label="' + esc(rot) + '" transform="translate(' + m.x.toFixed(1) + ' ' + y.toFixed(1) + ')">' +
-        '<circle class="hit-zone" r="20"/>' +
+      g += '<g class="market-point fato' + (on ? ' is-selected' : '') + (fala ? ' falando' : '') + '" data-id="' + esc(m.f.id) + '" tabindex="' + (on ? 0 : -1) + '" role="button" aria-pressed="' + on + '" aria-label="' + esc(rot) + '" transform="translate(' + m.x.toFixed(1) + ' ' + y.toFixed(1) + ')">' +
+        '<circle class="hit-zone" r="20"/>' + (fala ? '<circle class="halo-fala" r="10"/><circle class="ring-fala" r="7"/>' : '') +
         (on ? '<circle class="pulse-ring ring-green" r="8"/><circle class="pulse-ring ring-red" r="8"/><circle class="foco" r="11"/>' : '') +
         '<circle class="center" r="' + (on ? 4.5 : 4) + '"/><text class="num-fato" y="-9" text-anchor="middle">' + (i + 1) + '</text></g>';
       if (on) g += tag(m.x, y, cv(Math.round(m.v * 1000) / 1000));
@@ -929,6 +929,21 @@
     conversa.agora(f, rot);
     document.querySelectorAll('#fig .fita-fato-g').forEach(function (g) { g.classList.toggle('sel', g.dataset.id === f.id); });
   }
+  // 11/12 (Diego): enquanto a fala embaixo conta um dado, o ponto dele no gráfico fica marcado (anel azul que pulsa)
+  function marcarFala(f) {
+    var m = /^(?:novo|ult):(.+?)(?::com-frase)?(?::cont)?$/.exec(f.id || ''), id = m ? m[1] : (/:cont$/.test(f.id || '') ? estado.falaFato : null);
+    if (id && !fatoDe(id)) id = null;
+    if (id === estado.falaFato) return;
+    estado.falaFato = id;
+    document.querySelectorAll('.market-point.falando').forEach(function (g) { g.classList.remove('falando'); g.querySelectorAll('.ring-fala,.halo-fala').forEach(function (r) { r.remove(); }); });
+    if (!id) return;
+    document.querySelectorAll('.market-point[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]').forEach(function (g) {
+      if (g.classList.contains('is-selected')) return;
+      g.classList.add('falando');
+      [['halo-fala', 10], ['ring-fala', 7]].forEach(function (k) { var r = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); r.setAttribute('class', k[0]); r.setAttribute('r', k[1]); g.insertBefore(r, g.querySelector('.center')); });
+    });
+  }
+
   function selecionarPonto(id, foco) {
     estado.selFato = id;
     var f = fatoDe(id);
@@ -1215,6 +1230,11 @@
   var SEMANA_CURTA = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
   function diaCurto(data) { var dt = new Date(data + 'T12:00:00-03:00'); return SEMANA_CURTA[dt.getUTCDay()] + ' ' + data.slice(8, 10); }
   function diaLongo(data) { return (function (t) { return t.charAt(0).toUpperCase() + t.slice(1); })((diaCurto(data) + ' ' + MESES[+data.slice(5, 7) - 1]).toLowerCase()); }
+  // 11/12 (Diego): em frase, dia por extenso ("quinta-feira, 10 de dezembro"), nunca "qui 10 dez"
+  var SEMANA_LONGA = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+  var MESES_LONGOS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  function diaExtenso(data) { var dt = new Date(data + 'T12:00:00-03:00'); return SEMANA_LONGA[dt.getUTCDay()] + ', ' + (+data.slice(8, 10)) + ' de ' + MESES_LONGOS[+data.slice(5, 7) - 1]; }
+  function periodoExtenso(a, b) { var ma = +a.slice(5, 7), mb = +b.slice(5, 7); return (+a.slice(8, 10)) + (ma !== mb ? ' de ' + MESES_LONGOS[ma - 1] : '') + ' a ' + (+b.slice(8, 10)) + ' de ' + MESES_LONGOS[mb - 1]; }
   function hojeData(d) { return d._dataHoje || d.edicao.data; }
   function urlVideo(v) { return urlSegura(v && v.url); }
   // vídeo enviado pelo gerencial: arquivo no próprio site (toca aqui dentro); o link do Instagram/YouTube fica opcional
@@ -1978,13 +1998,13 @@
       frase = 'Na semana, o dólar está ' + mov(pct) + (ini ? ', de R$ ' + F.num(ini, 3) + ' para R$ ' + F.num(v, 3) : '') + '.';
       // 11/12 (Diego): no lugar da manchete de um momento só, o motivo do dia mais forte, na leitura do próprio Diego
       // (o "Em uma frase" do fechamento ou o resumo do último "Por que o dólar subiu/caiu" daquele dia)
-      if (pf != null && Math.abs(pf) >= 0.3) { var mot = motivoDoDia(forte.data, pf); frase += ' O dia mais forte foi ' + diaLongo(forte.data).toLowerCase() + ' (' + (pf > 0 ? '+' : '−') + F.pct(Math.abs(pf)) + ')' + (mot ? ': ' + mot : '') + '.'; }
+      if (pf != null && Math.abs(pf) >= 0.3) { var mot = motivoDoDia(forte.data, pf); frase += ' O dia mais forte foi ' + diaExtenso(forte.data) + ' (' + (pf > 0 ? '+' : '−') + F.pct(Math.abs(pf)) + ')' + (mot ? ': ' + mot : '') + '.'; }
     } else {
       pct = u.pct;
       frase = 'Hoje o dólar está ' + mov(pct) + ', a R$ ' + F.num(v, 3) + '.' + (fz ? ' Destaque do dia: ' + semPonto(fz.titulo) + '.' : '');
     }
     var nDia = +hoje.slice(8, 10);
-    return { tema: tema || 'claro', frase: frase, lei: LEIS[nDia % LEIS.length], rotulo: semana ? 'Dólar à vista · semana de ' + diaLongo(dias[0].data).toLowerCase() + ' a ' + diaLongo(hoje).toLowerCase() : 'Dólar à vista · ' + diaLongo(hoje).toLowerCase(),
+    return { tema: tema || 'claro', frase: frase, lei: LEIS[nDia % LEIS.length], rotulo: semana ? 'Dólar à vista · semana de ' + periodoExtenso(dias[0].data, hoje) : 'Dólar à vista · ' + diaExtenso(hoje),
       valorTxt: F.num(v, 3), pctTxt: pct != null ? F.pct(Math.abs(pct)) : '', sentido: sinal(pct), sobre: semana ? 'na semana' : 'no dia',
       periodo: semana ? 'semana' : 'dia', midias: midias, avisos: avisos, spot: svgSpot, temSpot: true,
       pontos: pontos, seps: seps, eixo: eixo, dataTxt: semana ? 'Semana' : diaLongo(hoje), data: hoje + (semana ? '-semana' : '-dia'),

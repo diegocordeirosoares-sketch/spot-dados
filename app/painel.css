@@ -2252,11 +2252,18 @@ body.em-web #p-agora.pane{padding-bottom:calc(70px + env(safe-area-inset-bottom)
 body.em-web .mc-novo.mc-dia .mc-cab b{-webkit-line-clamp:4}
 /* 11/12 (Diego): enquanto o $pot informa, a fala fica em alto relevo, destacada do fundo.
    Duas intensidades para escolher: body.relevo-suave e body.relevo-forte (padrão da prévia: suave) */
-body.em-web #p-agora .conversa{transition:background-color .35s ease,box-shadow .35s ease,transform .35s ease,border-color .35s ease}
-body.em-web.relevo-suave #p-agora .conversa.cv-info,body.em-web.relevo-forte #p-agora .conversa.cv-info{margin-left:-12px!important;margin-right:-12px!important;padding-left:12px;padding-right:12px;border-radius:16px;border-top-color:transparent}
-body.em-web.relevo-suave #p-agora .conversa.cv-info{background:#121212;box-shadow:inset 0 1px 0 rgba(255,255,255,.10),-3px -3px 8px rgba(255,255,255,.035),5px 7px 14px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.04);transform:translateY(-1px)}
-body.em-web.relevo-forte #p-agora .conversa.cv-info{background:#121212;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -2px 0 rgba(0,0,0,.6),-5px -5px 12px rgba(255,255,255,.06),8px 12px 22px rgba(0,0,0,.95),0 0 0 1px rgba(255,255,255,.07);transform:translateY(-3px)}
-body.em-web.relevo-forte #p-agora .conversa.cv-info .cv-txt{text-shadow:0 1px 0 rgba(0,0,0,.55)}
-body.em-web.relevo-suave #p-agora .conversa.cv-info:before{background:#121212;border-color:rgba(255,255,255,.10)}
-body.em-web.relevo-forte #p-agora .conversa.cv-info:before{background:#121212;border-color:rgba(255,255,255,.18)}
+body.em-web.relevo-suave #p-agora .conversa,body.em-web.relevo-forte #p-agora .conversa{margin-left:-12px!important;margin-right:-12px!important;padding-left:12px;padding-right:12px;border-radius:16px;border-top-color:transparent;background:#121212;box-shadow:0 0 0 rgba(0,0,0,0);transition:box-shadow .7s cubic-bezier(.2,.7,.2,1)}
+/* 11/12 (Diego): sem linha branca forte nem deslocamento; só a sombra cresce devagar, a placa "emerge" no mesmo preto */
+body.em-web.relevo-suave #p-agora .conversa.cv-info{box-shadow:inset 0 1px 0 rgba(255,255,255,.045),-3px -3px 9px rgba(255,255,255,.03),6px 8px 16px rgba(0,0,0,.85)}
+body.em-web.relevo-forte #p-agora .conversa.cv-info{box-shadow:inset 0 1px 0 rgba(255,255,255,.07),-5px -5px 13px rgba(255,255,255,.05),9px 13px 24px rgba(0,0,0,.95)}
+body.em-web.relevo-suave #p-agora .conversa:before,body.em-web.relevo-forte #p-agora .conversa:before{background:#121212;border-color:transparent;transition:border-color .7s ease}
+body.em-web.relevo-suave #p-agora .conversa.cv-info:before{border-color:rgba(255,255,255,.045)}
+body.em-web.relevo-forte #p-agora .conversa.cv-info:before{border-color:rgba(255,255,255,.07)}
 @media (prefers-reduced-motion:reduce){body.em-web #p-agora .conversa{transition:none}}
+/* 11/12 (Diego): ponto do gráfico marcado enquanto a fala embaixo conta aquele dado */
+.market-point.falando .center{fill:#F7F8F8;stroke:#4F86C6;stroke-width:2.4}
+.market-point .halo-fala{fill:rgba(79,134,198,.35);stroke:none}
+.market-point .ring-fala{fill:none;stroke:#4F86C6;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:anelFala 1.8s ease-out infinite}
+.market-point.falando text.num-fato{fill:#F7F8F8;font-weight:600}
+@keyframes anelFala{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(2.4)}}
+@media (prefers-reduced-motion:reduce){.market-point .ring-fala{animation:none;opacity:.6;transform:scale(1.5)}}
