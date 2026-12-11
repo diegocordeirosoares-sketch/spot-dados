@@ -20,7 +20,7 @@
   }
   function pontos(m) { return String(m.pontos || '').split(/[\s;]+/).map(function (x) { return parseFloat(x.replace(',', '.')); }).filter(function (x) { return !isNaN(x); }); }
   function planoDesenho(p) { // o motion.js recebe os pontos já como números
-    return { legenda: p.legenda, fala: p.fala.map(function (f) { var m = Object.assign({}, f.motion || {}); if (m.tipo === 'grafico') m.pontos = pontos(m); return Object.assign({}, f, { motion: m }); }) };
+    return { legenda: p.legenda, esconder: p.esconder, fala: p.fala.map(function (f) { var m = Object.assign({}, f.motion || {}); if (m.tipo === 'grafico') m.pontos = pontos(m); return Object.assign({}, f, { motion: m }); }) };
   }
   function duracao() { var l = st.plano.fala; return l.length ? l[l.length - 1].fim : 10; }
   function mmss(t) { t = Math.max(0, t); return Math.floor(t / 60) + ':' + ('0' + Math.floor(t % 60)).slice(-2); }
@@ -32,10 +32,10 @@
     s.innerHTML =
       '<div class="ev-barra"><select id="ev-video" aria-label="Vídeo"></select><span class="chip" id="ev-st"></span><span class="esp"></span>' +
         '<button type="button" class="mini-bt" id="ev-desfazer">Voltar ao plano salvo</button><button type="button" class="bt-az" id="ev-salvar">Salvar e gerar o vídeo</button></div>' +
+      '<div class="ev-trilha cartao"><div class="ev-ctrl"><button type="button" class="ev-play" id="ev-play" aria-label="Tocar">' + svgPlay() + '</button><span id="ev-tempo">0:00</span><input type="range" id="ev-scrub" min="0" max="100" step="0.05" value="0" aria-label="Posição"></div>' +
+        '<div class="ev-linha" id="ev-linha"></div></div>' +
       '<div class="ev-corpo">' +
         '<div class="ev-palco"><div class="ev-tela"><canvas id="ev-c" width="1080" height="1920"></canvas></div>' +
-          '<div class="ev-ctrl"><button type="button" class="ev-play" id="ev-play" aria-label="Tocar">' + svgPlay() + '</button><span id="ev-tempo">0:00</span><input type="range" id="ev-scrub" min="0" max="100" step="0.05" value="0" aria-label="Posição"></div>' +
-          '<div class="ev-linha" id="ev-linha"></div>' +
           '<label class="ev-leg"><input type="checkbox" id="ev-legenda" checked> Legenda com a palavra da vez</label></div>' +
         '<div class="ev-lado"><div class="ev-pedir cartao"><b>Pedir ao Claude</b><p class="nota">Escreva ou fale o que quer mudar: "no número, use o valor de hoje", "troque o gráfico por cartões", "corte a última frase". Eu refaço o plano e o vídeo.</p>' +
           '<div class="ev-pbts"><button type="button" class="bt-az" id="ev-escrever">Escrever pedido</button><button type="button" class="mini-bt" id="ev-falar">' + svgMic() + 'Falar pedido</button></div><p class="nota" id="ev-ped"></p></div>' +
@@ -44,6 +44,7 @@
     $('#sec-modelos').parentNode.insertBefore(s, $('#sec-modelos'));
     $('#ev-play').onclick = function () { tocar(!st.tocando); };
     $('#ev-scrub').oninput = function () { ir(Number(this.value)); };
+    $('#ev-linha').addEventListener('click', function (e) { if (e.target.closest('.ev-bl')) return; var r = this.querySelector('.ev-faixa').getBoundingClientRect(); ir((e.clientX - r.left) / r.width * duracao()); });
     $('#ev-legenda').onchange = function () { st.plano.legenda = this.checked; mudou(); desenhar(); };
     $('#ev-video').onchange = function () { location.hash = 'editor/' + this.value; };
     $('#ev-salvar').onclick = salvar;
@@ -60,7 +61,10 @@
   function videos() { return (window.__itens ? window.__itens() : []).filter(function (x) { return x.v && x.v.arquivo; }).map(function (x) { return x.v; }); }
   function opcoes() {
     var l = videos();
-    $('#ev-video').innerHTML = '<option value="exemplo">Exemplo de fala (demonstração)</option>' + l.map(function (v) { return '<option value="' + esc(v.id) + '">' + esc(v.titulo.replace(/^Vídeo [^:]*: /, '').replace(/\*/g, '')) + '</option>'; }).join('');
+    var fl = (st.falas || []).map(function (v) { return '<option value="' + esc(v.id) + '">' + esc(v.titulo) + '</option>'; }).join('');
+    $('#ev-video').innerHTML = (fl ? '<optgroup label="Suas falas gravadas">' + fl + '</optgroup>' : '') +
+      '<optgroup label="Vídeos da semana">' + l.map(function (v) { return '<option value="' + esc(v.id) + '">' + esc(v.titulo.replace(/^Vídeo [^:]*: /, '').replace(/\*/g, '')) + '</option>'; }).join('') + '</optgroup>' +
+      '<option value="exemplo">Exemplo de fala (demonstração)</option>';
     $('#ev-video').value = st.id;
   }
   /* para o exemplo: um trecho cru do acervo (sem texto na tela); se não houver, o primeiro vídeo da semana */
@@ -86,9 +90,21 @@
     }).catch(function () { return null; });
   }
 
+  /* falas gravadas (semana/falas/<id>.mp4): o Whisper marca o tempo de cada palavra e o plano fica em semana/planos/<id>.json */
+  function falas() {
+    if (st.falas) return Promise.resolve(st.falas);
+    return E.pedirSenha().then(function () { return E.listar('semana/falas', REPO); }).then(function (l) {
+      st.falas = (l || []).filter(function (x) { return /\.mp4$/.test(x.name); }).map(function (x) {
+        var id = x.name.replace(/\.mp4$/, ''), d = id.match(/^(\d{4})(\d{2})(\d{2})/);
+        return { id: id, arquivo: 'semana/falas/' + x.name, titulo: 'Fala gravada' + (d ? ' em ' + d[3] + '/' + d[2] : ''), fala: true };
+      }).sort(function (a, b) { return a.id < b.id ? 1 : -1; });
+      return st.falas;
+    }).catch(function () { st.falas = []; return st.falas; });
+  }
   function abrir(id, recarregar) {
     montar(); tocar(false);
-    var lista = videos(); id = id || st.id || (lista[0] && lista[0].id) || 'exemplo';
+    if (!st.falas) { falas().then(function () { abrir(id, recarregar); }); return; }
+    var lista = videos().concat(st.falas); id = id || st.id || (st.falas[0] && st.falas[0].id) || (lista[0] && lista[0].id) || 'exemplo';
     st.id = id; opcoes();
     var v = lista.filter(function (x) { return x.id === id; })[0] || null;
     if (id !== 'exemplo' && !v) { st.id = id = 'exemplo'; $('#ev-video').value = 'exemplo'; }
@@ -110,6 +126,7 @@
       $('#ev-legenda').checked = st.plano.legenda !== false;
       $('#ev-scrub').max = duracao();
       frases(); linha(); desenhar();
+      if (MM.pronto) MM.pronto(st.plano).then(desenhar);
     });
   }
   /* sem plano salvo: monta um a partir do texto na tela e do roteiro do vídeo */
@@ -133,8 +150,13 @@
     grafico: [['rotulo', 'Título do gráfico'], ['pontos', 'Valores separados por espaço'], ['ultimo', 'Etiqueta do último ponto'], ['fonte', 'Fonte']],
     comparar: [['antesRotulo', 'Rótulo de antes'], ['antes', 'Antes'], ['depoisRotulo', 'Rótulo de depois'], ['depois', 'Depois']],
     fonte: [['texto', 'Texto do selo']],
+    celular: [['tela', 'Tela do app'], ['tela2', 'Depois troca para'], ['itens', 'O que sai do vidro, um por linha: rótulo | valor', 'area']],
+    trajeto: [['rotulo', 'Título do gráfico'], ['pontos', 'Valores separados por espaço'], ['prefixo', 'Antes do valor (ex.: R$ )'], ['fonte', 'Fonte']],
+    marca: [['texto', 'Marca'], ['apoio', 'Linha de baixo']],
     zoom: [], nada: []
   };
+  var NOMES_TELA = { 'agora-dia': 'Agora, gráfico do dia', 'agora-semana': 'Agora, gráfico da semana' };
+  var CURTO = { nada: 'Vídeo', celular: 'Celular', trajeto: 'Trajeto', numero: 'Número', cartoes: 'Cartões', digitando: 'Texto', comparar: 'Antes e depois', grafico: 'Gráfico', zoom: 'Zoom', fonte: 'Fonte', marca: 'Marca' };
   function frases() {
     var el = $('#ev-frases'); el.innerHTML = '';
     st.plano.fala.forEach(function (f, i) {
@@ -148,7 +170,7 @@
       d.addEventListener('focusin', function () { selecionar(i, true); });
       d.addEventListener('click', function (e) { if (e.target === d || e.target.classList.contains('ev-t')) selecionar(i, true); });
       d.querySelector('.ev-txt').oninput = function () { f.texto = this.value; f.palavras = null; mudou(); desenhar(); };
-      d.querySelector('.ev-tipo').onchange = function () { f.motion = padrao(this.value, f); campos(d, f); mudou(); linha(); ir(f.inicio + 0.05); };
+      d.querySelector('.ev-tipo').onchange = function () { f.motion = padrao(this.value, f); campos(d, f); mudou(); linha(); ir(f.inicio + 0.05); if (MM.pronto) MM.pronto(st.plano).then(desenhar); };
     });
   }
   function padrao(tipo, f) {
@@ -158,20 +180,25 @@
     if (tipo === 'numero') { var n = (f.texto.match(/[\d.,]+%?/) || [''])[0]; m.numero = n; m.rotulo = ''; }
     if (tipo === 'grafico') { m.rotulo = 'Dólar'; m.pontos = ''; }
     if (tipo === 'fonte') m.texto = 'Fonte: ';
+    if (tipo === 'celular') { m.tela = 'agora-dia'; m.itens = [['Dólar agora', 'R$ 5,65']]; }
+    if (tipo === 'trajeto') { var nn = f.texto.match(/\d+,\d+/g) || []; m.rotulo = 'Dólar'; m.pontos = nn.join(' '); m.prefixo = 'R$ '; m.marca = false; }
+    if (tipo === 'marca') { m.texto = 'Mesa de Câmbio'; m.apoio = 'Diego Cordeiro'; }
     return m;
   }
   function campos(d, f) {
     var box = d.querySelector('.ev-campos'), m = f.motion || { tipo: 'nada' };
     box.innerHTML = (CAMPOS[m.tipo] || []).map(function (c) {
-      var v = c[0] === 'itens' ? (m.itens || []).map(function (x) { return x.join(' | '); }).join('\n') : (m[c[0]] || '');
+      var v = c[0] === 'itens' ? (m.itens || []).map(function (x) { return x.slice(0, 2).join(' | '); }).join('\n') : (m[c[0]] || '');
+      if (c[0] === 'tela' || c[0] === 'tela2') return '<label>' + esc(c[1]) + '<select data-k="' + c[0] + '">' + (c[0] === 'tela2' ? '<option value="">Sem troca</option>' : '') +
+        Object.keys(NOMES_TELA).map(function (k) { return '<option value="' + k + '"' + (v === k ? ' selected' : '') + '>' + NOMES_TELA[k] + '</option>'; }).join('') + '</select></label>';
       return '<label>' + esc(c[1]) + (c[2] === 'area' ? '<textarea rows="3" data-k="' + c[0] + '">' + esc(v) + '</textarea>' : '<input type="text" data-k="' + c[0] + '" value="' + esc(v) + '">') + '</label>';
     }).join('');
     Array.prototype.forEach.call(box.querySelectorAll('[data-k]'), function (inp) {
-      inp.oninput = function () {
+      inp.oninput = inp.onchange = function () {
         var k = inp.dataset.k;
-        if (k === 'itens') m.itens = inp.value.split('\n').filter(function (l) { return l.trim(); }).map(function (l) { return l.split('|').map(function (x) { return x.trim(); }); });
+        if (k === 'itens') { var ant = m.itens || []; m.itens = inp.value.split('\n').filter(function (l) { return l.trim(); }).map(function (l, i) { var x = l.split('|').map(function (y) { return y.trim(); }).slice(0, 2); if (ant[i] && ant[i][2] != null) x[2] = ant[i][2]; return x; }); }
         else m[k] = inp.value;
-        mudou(); desenhar();
+        mudou(); desenhar(); if (MM.pronto) MM.pronto(st.plano).then(desenhar);
       };
     });
   }
@@ -184,9 +211,10 @@
   function linha() {
     var el = $('#ev-linha'), D = duracao();
     el.innerHTML = st.plano.fala.map(function (f, i) {
-      var t = (f.motion && f.motion.tipo) || 'nada', nome = (MM.TIPOS.filter(function (x) { return x[0] === t; })[0] || ['', ''])[1];
+      var t = (f.motion && f.motion.tipo) || 'nada', nome = CURTO[t] || t;
       return '<button type="button" class="ev-bl t-' + t + (i === st.sel ? ' sel' : '') + '" data-i="' + i + '" style="left:' + (f.inicio / D * 100) + '%;width:' + ((f.fim - f.inicio) / D * 100) + '%"><span>' + esc(nome) + '</span></button>';
     }).join('') + '<i class="ev-cab" id="ev-cab"></i>';
+    el.innerHTML = '<div class="ev-faixa" style="--seg:' + D.toFixed(2) + '">' + el.innerHTML + '</div>';
     Array.prototype.forEach.call(el.querySelectorAll('.ev-bl'), function (b) {
       b.onclick = function () { var i = Number(b.dataset.i); selecionar(i, true); var fr = document.querySelector('.ev-fr[data-i="' + i + '"]'); if (fr) fr.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
     });
@@ -200,7 +228,8 @@
     MM.quadro(ctx, st.video, planoDesenho(st.plano), st.t);
     $('#ev-tempo').textContent = mmss(st.t) + ' / ' + mmss(duracao());
     $('#ev-scrub').value = st.t;
-    var cab = $('#ev-cab'); if (cab) cab.style.left = (st.t / duracao() * 100) + '%';
+    var cab = $('#ev-cab'); if (cab) { cab.style.left = (st.t / duracao() * 100) + '%';
+      var ln = $('#ev-linha'); if (ln && ln.scrollWidth > ln.clientWidth + 2) { var x = cab.offsetLeft; if (x < ln.scrollLeft + 30 || x > ln.scrollLeft + ln.clientWidth - 30) ln.scrollLeft = Math.max(0, x - ln.clientWidth * 0.35); } } // no celular a linha do tempo rola junto
     var i = st.plano.fala.indexOf(MM.fraseEm(st.plano, st.t)); if (i >= 0 && i !== st.sel && st.tocando) selecionar(i, false);
   }
   function ir(t) { st.t = Math.max(0, Math.min(duracao() - 0.01, t)); desenhar(); }
@@ -236,7 +265,7 @@
     }, function (e) { b.disabled = false; if (e && e.message !== 'cancelado') window.__aviso('Não salvou: ' + e.message, true); });
   }
   function pedir(falando) {
-    var v = videos().filter(function (x) { return x.id === st.id; })[0];
+    var v = videos().concat(st.falas || []).filter(function (x) { return x.id === st.id; })[0];
     var it = v || { id: 'exemplo', titulo: 'Exemplo de fala' };
     if (!window.__pedirAjuste) return;
     window.__pedirAjuste(it, { extra: { tipo: 'motion', plano: 'semana/planos/' + it.id + '.json', frase: st.sel }, depois: function (a) { $('#ev-ped').textContent = 'Pedido enviado: "' + a.pedido + '". Eu refaço o plano e aviso aqui.'; } });
