@@ -1,165 +1,18 @@
 {
   "versao": 1,
-  "data": "2026-12-10",
-  "audio": {
-    "id": "20261210-092914",
-    "url": "https://app.mesadecambio.com.br/audios/20261210-092835.m4a",
-    "titulo": "Áudio da manhã",
-    "resumo": null,
-    "duracaoSeg": 191,
-    "em": "2026-12-10T09:29:14-03:00"
-  },
+  "data": "2026-12-11",
+  "audio": null,
   "textos": [
     {
-      "id": "20261210-062955-vies-31d2",
-      "tipo": "vies",
-      "titulo": "Viés para a abertura - 10/12",
-      "texto": "*Viés para a abertura - 10/12*\n\n*leve alta* ▲ na abertura. No radar: a *inflação nos EUA, às 10h30*, e a *votação do pacote fiscal no Senado*.",
-      "resumo": "Leve alta na abertura",
-      "criadoEm": "2026-12-10T06:29:55-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-10T06:29:55-03:00"
-    },
-    {
-      "id": "20261210-062958-agenda-25df",
-      "tipo": "agenda",
-      "titulo": "Agenda do câmbio da quinta-feira - 10/12",
-      "texto": "*AGENDA DO CÂMBIO DA QUINTA-FEIRA - 10/12*\n\n• *09:00* - Serviços de outubro (IBGE)\n• *10:30* - Inflação nos EUA (CPI de novembro)\n• *10:30* - Pedidos de seguro-desemprego nos EUA\n• *Manhã* - Senado vota PEC do pacote fiscal\n\n*Sexta (11/12):* IPCA de novembro (9h)",
-      "resumo": "9h serviços | 10h30 inflação nos EUA | Senado vota PEC do pacote fiscal",
-      "criadoEm": "2026-12-10T06:29:58-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-10T06:29:58-03:00"
-    },
-    {
-      "id": "20261210-084546-expectativa-6f91",
+      "id": "20261211-063050-expectativa-753e",
       "tipo": "expectativa",
-      "titulo": "Expectativa do dólar · 10/12 (8h45)",
-      "texto": "*EXPECTATIVA DO DÓLAR HOJE - 10/12*\n\n*Termômetros do pré-mercado (8h45)*\n• *Dólar global (DXY):* 104,81 (+0,2%) ▲\n• *Juros EUA 10 anos:* estável\n• *Nasdaq futuro:* -0,7% ▼\n• *Petróleo Brent:* US$ 89,98 (+0,3%) ▲\n• *EWZ (Brasil em NY):* -0,5% ▼\n\n_Ontem: dólar R$ 5,686 | PTAX R$ 5,6853_\n\n*Da noite para cá*\n• *Brasília:* Câmara aprovou o ajuste fiscal; texto vai ao Senado.\n• *Copom:* Selic mantida em 13,75%, sem sinal de corte.\n\n*Hoje:* 9h serviços | Senado vota PEC do pacote fiscal\n\n*DESTAQUE DO DIA*\n*10h30 → inflação nos EUA (CPI de novembro)*\nEsperado: 3,7% em 12 meses.",
-      "resumo": "Termômetros atualizados: Brasil em NY cai 0,5% e Nasdaq futuro recua 0,7%. Destaque: inflação nos EUA às 10h30.",
-      "criadoEm": "2026-12-10T08:45:46-03:00",
+      "titulo": "Expectativa do dólar hoje - 11/12",
+      "texto": "*EXPECTATIVA DO DÓLAR HOJE - 11/12*\n\n*Termômetros do pré-mercado (6h20)*\n• *Dólar global (DXY):* 105,10 (-0,5%) ▼\n• *Juros EUA 10 anos:* em queda ▼\n• *Nasdaq futuro:* -1,0% ▼\n• *Petróleo Brent:* US$ 84,06 (-4,7%) ▼\n• *EWZ (Brasil em NY):* -0,7% ▼\n\n_Ontem: dólar R$ 5,782 | PTAX R$ 5,7344_\n\n*Da noite para cá*\n• *Brasília:* PEC do ajuste fiscal passou em 1º turno na Câmara.\n• *Exterior:* Nova York caiu 2,9% ontem; petróleo recua forte.\n\n*Hoje:* 9h IBC-Br | 15h CMN | Câmara vota 2º turno da PEC\n\n*DESTAQUE DO DIA*\n*9h → IPCA de novembro*\nEsperado: +0,37% no mês.",
+      "resumo": "Destaque do dia: IPCA de novembro, às 9h. Esperado: +0,37% no mês.",
+      "criadoEm": "2026-12-11T06:30:50-03:00",
       "origem": "rotina",
-      "publicadoEm": "2026-12-10T08:45:46-03:00"
-    },
-    {
-      "id": "20261210-102005-alerta-b1a4",
-      "tipo": "alerta",
-      "titulo": "🔺 USD/BRL +0,7%",
-      "texto": "*Dólar sobe 0,7%* e vai a R$ 5,73 ▲",
-      "resumo": "Dólar sobe 0,7% e vai a R$ 5,73",
-      "criadoEm": "2026-12-10T10:20:05-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-10T10:20:05-03:00"
-    },
-    {
-      "id": "20261210-102017-alerta-motivo-e6a7",
-      "tipo": "alerta-motivo",
-      "titulo": "Por que o dólar subiu",
-      "texto": "*Por que o dólar subiu - 10/12 (10h25)*\n\n• *Exterior:* dólar ganha força no mundo (+0,2%) e as bolsas americanas recuam (Nasdaq futuro -0,8%), ainda sob o recado de mais juros nos EUA e à espera da inflação americana, às 10h30.\n• *Brasil:* mercado local acompanha a cautela; o Ibovespa cai 0,9% enquanto o Senado se prepara para votar a PEC do pacote fiscal.",
-      "resumo": "Dólar forte no mundo e bolsas em queda antes da inflação dos EUA, às 10h30.",
-      "criadoEm": "2026-12-10T10:20:17-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-10T10:20:17-03:00"
-    },
-    {
-      "id": "20261210-102037-expectativa-dado-b007",
-      "tipo": "expectativa-dado",
-      "titulo": "Inflação nos EUA · novembro",
-      "texto": "*EXPECTATIVA - INFLAÇÃO NOS EUA (CPI DE NOVEMBRO) - 10h30*\n\n• *Esperado:* 3,7% em 12 meses\n• *Núcleo esperado:* +0,3% no mês\n\n*O que observar*\n• *Acima do esperado* → reforça a ideia de mais juros nos EUA; dólar tende a subir ▲\n• *Abaixo do esperado* → alívio; dólar tende a cair ▼\n\n*Dólar agora:* +0,7% ▲\n\n_Mesa de Câmbio_\n_Informação para decisões financeiras._",
-      "resumo": "Sai às 10h30. Esperado: 3,7% em 12 meses. Dólar sobe 0,7% antes do dado.",
-      "criadoEm": "2026-12-10T10:20:37-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-10T10:20:37-03:00"
-    },
-    {
-      "id": "20261210-103703-dado-4794",
-      "tipo": "dado",
-      "titulo": "Inflação nos EUA · novembro",
-      "texto": "*10h40 · Resultado · INFLAÇÃO NOS EUA (NOV)*\n\n• Em 12 meses: *3,7%* (esperado: 3,7%) em linha\n• No mês: *-0,1%* (anterior: +0,4%)\n• Núcleo em 12 meses: *2,9%* (esperado: 2,9%) em linha\n• Núcleo no mês: *+0,2%* (esperado: +0,2% a +0,3%)\n\n*Leitura:* inflação veio como previsto, sem surpresa. O dado não muda a expectativa de mais juros nos EUA indicada ontem pelo Fed.\n\n*Dólar:* pouca reação; subia 0,5% antes do dado e sobe 0,6% agora ▲",
-      "resumo": "Inflação nos EUA veio em 3,7% em 12 meses, como esperado. Dólar pouco reagiu e sobe 0,6%.",
-      "criadoEm": "2026-12-10T10:37:03-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-10T10:37:03-03:00"
-    },
-    {
-      "id": "20261210-110541-alerta-motivo-5703",
-      "tipo": "alerta-motivo",
-      "titulo": "Por que o dólar subiu",
-      "texto": "*Por que o dólar subiu - 10/12 (11h05)*\n\n• *Exterior:* a inflação americana veio em linha com o esperado (3,7% em 12 meses) e não aliviou o recado de mais juros nos EUA; o dólar ganha força no mundo (+0,3%) e o Nasdaq futuro cai 1,4%.\n• *Brasil:* mercado local acompanha a cautela; o Ibovespa recua 1,2% à espera da votação da PEC do pacote fiscal no Senado.\n\n*Dólar agora:* +0,9% ▲",
-      "resumo": "Inflação dos EUA veio como esperado e não aliviou a pressão de juros; dólar sobe 0,9%.",
-      "criadoEm": "2026-12-10T11:05:41-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-10T11:05:41-03:00"
-    },
-    {
-      "id": "20261210-120321-alerta-ee3a",
-      "tipo": "alerta",
-      "titulo": "🔺 USD/BRL +1,0%",
-      "texto": "*Dólar sobe 1,0%* e vai a R$ 5,75 ▲",
-      "resumo": "Dólar sobe 1,0% e vai a R$ 5,75",
-      "criadoEm": "2026-12-10T12:03:21-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-10T12:03:21-03:00"
-    },
-    {
-      "id": "20261210-120332-alerta-motivo-f382",
-      "tipo": "alerta-motivo",
-      "titulo": "Por que o dólar subiu",
-      "texto": "*Por que o dólar subiu - 10/12 (12h10)*\n\n• *Exterior:* dólar acelera no mundo (+0,6%) e os juros americanos sobem depois da inflação dos EUA, que não aliviou o recado de mais juros; a bolsa de Nova York cai 0,8%.\n• *Brasil:* investidores temem que o Congresso enfraqueça o pacote fiscal na tramitação; o Ibovespa recua 1,3%.",
-      "resumo": "Dólar forte no mundo, juros americanos em alta e receio de enfraquecimento do pacote fiscal no Congresso.",
-      "criadoEm": "2026-12-10T12:03:32-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-10T12:03:32-03:00"
-    },
-    {
-      "id": "20261210-161006-alerta-motivo-470b",
-      "tipo": "alerta-motivo",
-      "titulo": "Por que o dólar subiu",
-      "texto": "*Por que o dólar subiu - 10/12 (16h10)*\n\n• *Exterior:* aversão a risco aumentou à tarde; as bolsas de Nova York caem 2,6% e o dólar ganha força no mundo (+0,8%), ainda sob o recado de mais juros nos EUA.\n• *Brasil:* o Senado aprovou a PEC do pacote fiscal em primeiro turno, mas o alívio não apareceu; o Ibovespa recua 1,8% com o exterior.\n\n*Dólar agora:* +1,4% ▲",
-      "resumo": "Bolsas de Nova York caem 2,6% e o dólar ganha força no mundo; moeda sobe 1,4% aqui.",
-      "criadoEm": "2026-12-10T16:10:06-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-10T16:10:06-03:00"
-    },
-    {
-      "id": "20261210-161221-alerta-motivo-e3ae",
-      "tipo": "alerta-motivo",
-      "titulo": "Por que o dólar subiu",
-      "texto": "*Por que o dólar subiu - 10/12 (16h15)*\n\n• *Exterior:* aversão a risco aumentou à tarde; as bolsas de Nova York caem 2,6% e o dólar ganha força no mundo (+0,8%). Os mercados emergentes (EEM) recuam 3,1%, puxados pelas bolsas da Ásia, que têm o maior peso no índice.\n• *Brasil:* o Senado aprovou a PEC do pacote fiscal em primeiro turno, mas o alívio não apareceu; o Ibovespa recua 1,8% com o exterior.\n\n*Dólar agora:* +1,4% ▲",
-      "resumo": "Bolsas de Nova York caem 2,6% e emergentes recuam 3,1%; dólar sobe 1,4% aqui.",
-      "criadoEm": "2026-12-10T16:12:21-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-10T16:12:21-03:00"
-    },
-    {
-      "id": "20261210-162435-alerta-4bad",
-      "tipo": "alerta",
-      "titulo": "🔺 USD/BRL +1,5%",
-      "texto": "*Dólar sobe 1,5%* e vai a R$ 5,77 ▲",
-      "resumo": "Dólar sobe 1,5% e vai a R$ 5,77",
-      "criadoEm": "2026-12-10T16:24:35-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-10T16:24:35-03:00"
-    },
-    {
-      "id": "20261210-162446-alerta-motivo-3dde",
-      "tipo": "alerta-motivo",
-      "titulo": "Por que o dólar subiu",
-      "texto": "*Por que o dólar subiu - 10/12 (16h30)*\n\n• *Exterior:* aversão a risco segue forte; as bolsas de Nova York caem 2,6% e o dólar ganha força no mundo (+0,9%). Os mercados emergentes (EEM) recuam 3,1%, puxados pelas bolsas da Ásia, que têm o maior peso no índice.\n• *Brasil:* a aprovação da PEC do pacote fiscal em primeiro turno no Senado não trouxe alívio; o Ibovespa recua 1,8% com o exterior.",
-      "resumo": "Aversão a risco no exterior: Nova York cai 2,6% e emergentes recuam 3,1%.",
-      "criadoEm": "2026-12-10T16:24:46-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-10T16:24:46-03:00"
-    },
-    {
-      "id": "20261210-174827-fechamento-46cd",
-      "tipo": "fechamento",
-      "titulo": "Fechamento do câmbio - 10/12",
-      "texto": "*FECHAMENTO DO CÂMBIO - 10/12*\n\n• *Dólar:* R$ 5,782 (+1,69%) ▲\n• *PTAX dólar:* R$ 5,7344\n• *PTAX euro:* R$ 6,1834\n• *Ibovespa:* perto de 165,7 mil (-1,4%)\n\n*O filme do dia*\n• *Abertura:* dólar já abriu em alta de 0,5%, com o Fed indicando mais juros nos EUA.\n• *10h30:* inflação nos EUA veio em linha com o esperado (3,7% em 12 meses); pouca reação.\n• *Tarde:* a aversão a risco ganhou força; as bolsas de Nova York caíam 2,7%, os emergentes (EEM) recuavam 3,1% e o dólar fechou perto da máxima, mesmo com a PEC do pacote fiscal aprovada em primeiro turno no Senado.\n\n*Em uma frase:* o exterior mandou no dia; o dólar ganhou força no mundo (+1,0%) e o real caiu junto com os emergentes.\n\n*Amanhã:* IPCA de novembro (9h).\n\n_Mesa de Câmbio_\n_Informação para decisões financeiras._",
-      "resumo": "Dólar fecha a R$ 5,782 (+1,69%)",
-      "criadoEm": "2026-12-10T17:48:27-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-10T17:48:27-03:00"
+      "publicadoEm": "2026-12-11T06:30:50-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-10T17:48:27-03:00"
+  "atualizadoEm": "2026-12-11T06:30:50-03:00"
 }
