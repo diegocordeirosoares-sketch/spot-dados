@@ -98,6 +98,15 @@
       st.plano = r[0] || automatico(v); st.video = r[1]; st.t = 0; st.sel = 0; st.mudou = false;
       var ex = st.plano.exemplo || !r[0];
       $('#ev-st').className = 'chip' + (ex ? ' esp' : ''); $('#ev-st').textContent = st.plano.exemplo ? 'Fala de exemplo' : r[0] ? 'Plano salvo' : 'Plano montado do roteiro';
+      if (r[0] && r[0].gerar) { $('#ev-st').textContent = 'Gerando o vídeo final…'; }
+      else if (r[0] && r[0].erro) { $('#ev-st').className = 'chip alerta'; $('#ev-st').textContent = 'Não gerou: ' + r[0].erro; }
+      else if (r[0] && r[0].gerado) { $('#ev-st').className = 'chip ok'; $('#ev-st').textContent = 'Vídeo final pronto'; }
+      var bf = $('#ev-final'); if (bf) bf.remove();
+      if (r[0] && r[0].gerado && !r[0].gerar) {
+        bf = document.createElement('button'); bf.type = 'button'; bf.className = 'mini-bt'; bf.id = 'ev-final'; bf.textContent = 'Baixar o vídeo final';
+        bf.onclick = function () { E.lerArquivo(r[0].gerado, REPO, 'main').then(function (b) { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([b], { type: 'video/mp4' })); a.download = st.id + '-motion.mp4'; document.body.appendChild(a); a.click(); a.remove(); }); };
+        $('#ev-desfazer').parentNode.insertBefore(bf, $('#ev-desfazer'));
+      }
       $('#ev-legenda').checked = st.plano.legenda !== false;
       $('#ev-scrub').max = duracao();
       frases(); linha(); desenhar();
@@ -222,7 +231,8 @@
       return E.gh('/contents/semana/planos/' + st.id + '.json', { method: 'PUT', repo: REPO, body: body });
     }).then(function () {
       b.disabled = false; st.mudou = false; $('#ev-st').className = 'chip'; $('#ev-st').textContent = 'Plano salvo';
-      window.__aviso('Plano salvo. O vídeo com o motion fica pronto em alguns minutos e aparece para aprovar em Vídeo.');
+      $('#ev-st').className = 'chip esp'; $('#ev-st').textContent = 'Gerando o vídeo final…';
+      window.__aviso('Plano salvo. O vídeo final com o motion fica pronto em uns 5 minutos; abra esta tela de novo para baixar.');
     }, function (e) { b.disabled = false; if (e && e.message !== 'cancelado') window.__aviso('Não salvou: ' + e.message, true); });
   }
   function pedir(falando) {
