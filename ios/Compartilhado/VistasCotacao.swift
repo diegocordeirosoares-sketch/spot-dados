@@ -71,7 +71,13 @@ struct WidgetPequeno: View {
             HStack(alignment: .top) {
                 Image(c?.imagem ?? "spot-sono").resizable().scaledToFit().frame(height: 50)
                 Spacer(minLength: 4)
-                if let c { Text(Formatar.hora(c.em)).font(.system(size: 10, design: .monospaced)).foregroundStyle(Cores.apagado) }
+                if let c {
+                    // horário da última cotação que o $pot recebeu
+                    VStack(alignment: .trailing, spacing: 1) {
+                        Text("atualizado").font(.system(size: 9, design: .monospaced))
+                        Text(Formatar.hora(c.em)).font(.system(size: 11, weight: .medium, design: .monospaced))
+                    }.foregroundStyle(Cores.apagado)
+                }
             }
             Spacer(minLength: 6)
             Rotulo(texto: "Dólar à vista")

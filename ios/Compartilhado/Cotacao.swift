@@ -139,7 +139,9 @@ enum Formatar {
     static func pct(_ v: Double) -> String { numero(abs(v), casas: 2) + "%" }
     static func seta(_ v: Double) -> String { v > 0.004 ? "▲" : v < -0.004 ? "▼" : "=" }
     static func hora(_ d: Date) -> String {
+        // 10/12 (Diego): sem locale fixo, iPhone em 12 horas virava "7h30 PM". Sempre 19h30, horário de Brasília.
         let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
         f.timeZone = TimeZone(identifier: "America/Sao_Paulo")
         f.dateFormat = "HH'h'mm"
         return f.string(from: d)
