@@ -19,6 +19,19 @@
     ['numero', 'Número grande'], ['cartoes', 'Cartões'], ['digitando', 'Frase digitando'], ['comparar', 'Antes e depois'],
     ['grafico', 'Gráfico simples'], ['zoom', 'Zoom no rosto'], ['fonte', 'Fonte na tela'], ['marca', 'Marca no fim']
   ];
+  /* letras do vídeo: t = texto, n = números e marca. O Diego escolhe no editor (plano.letra). */
+  var LETRAS = {
+    padrao: { nome: 'Inter e Source Serif', t: 'Inter', n: '"Source Serif"', pn: 400, map: false },
+    manrope: { nome: 'Manrope', t: 'Manrope', n: 'Manrope', pn: 700, map: true },
+    jakarta: { nome: 'Plus Jakarta Sans', t: '"Plus Jakarta Sans"', n: '"Plus Jakarta Sans"', pn: 700, map: true },
+    sora: { nome: 'Sora', t: 'Sora', n: 'Sora', pn: 700, map: true }
+  };
+  var LETRA = LETRAS.padrao;
+  function F(peso, px, numero) {
+    if (numero) return LETRA.pn + ' ' + Math.round(px * (LETRA.map ? 0.9 : 1)) + 'px ' + LETRA.n;
+    if (LETRA.map) peso = peso >= 600 ? 700 : 500;
+    return peso + ' ' + px + 'px ' + LETRA.t;
+  }
   var PALCO = ['celular', 'trajeto', 'numero', 'cartoes', 'digitando', 'comparar', 'grafico', 'marca'];
   var TELAS = { 'agora-dia': 'app-agora-dia.jpg', 'agora-semana': 'app-agora-semana.jpg' };
 
@@ -179,6 +192,20 @@
     return function (u, v) { var p = P(u * w); return { x: p.x, y: cy + (v - 0.5) * h * esc * p.k, k: p.k }; };
   }
 
+  /* poucos pontos: liga um ao outro com o sobe e desce de um gráfico de mercado (sempre passando pelos valores dados) */
+  function oscilar(pts) {
+    var amp = (Math.max.apply(null, pts) - Math.min.apply(null, pts) || Math.abs(pts[0]) * 0.02) * 0.16, sem = 0, out = [];
+    pts.forEach(function (v) { sem = (sem * 31 + Math.round(v * 1000)) % 2147483647; });
+    function rnd() { sem = (sem * 16807) % 2147483647; return sem / 2147483647 - 0.5; }
+    var passos = Math.max(6, Math.round(40 / (pts.length - 1)));
+    for (var i = 0; i < pts.length - 1; i++) {
+      var a = pts[i], b = pts[i + 1], ruido = 0, r = [];
+      for (var k = 0; k < passos; k++) { ruido = ruido * 0.55 + rnd(); r.push(ruido); }
+      for (k = 0; k < passos; k++) { var u = k / passos, ponte = r[k] - (r[passos - 1] * u); out.push(a + (b - a) * u + ponte * amp * Math.sin(Math.PI * u) * 1.4); }
+    }
+    out.push(pts[pts.length - 1]); return out;
+  }
+
   /* ---------- elementos ---------- */
   var DESENHO = {
     celular: function (ctx, m, p, f, s) {
@@ -193,8 +220,8 @@
         ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 50 * k; ctx.shadowOffsetY = 26 * k; ctx.shadowOffsetX = -10 * k;
         ctx.fillStyle = PAPEL; rr(ctx, 0, 0, tw, th, 26); ctx.fill(); ctx.shadowColor = 'transparent';
         ctx.fillStyle = DEST; rr(ctx, 0, 30, 8, th - 60, 4); ctx.fill();
-        ctx.fillStyle = '#5B6B80'; ctx.font = '500 30px Inter'; ctx.fillText(it[0] || '', 40, 58);
-        ctx.fillStyle = NAV; var tx2 = it[1] || '', s2 = 58; ctx.font = '600 58px Inter'; while (ctx.measureText(tx2).width > tw - 70 && s2 > 30) { s2 -= 4; ctx.font = '600 ' + s2 + 'px Inter'; }
+        ctx.fillStyle = '#5B6B80'; ctx.font = F(500, 30); ctx.fillText(it[0] || '', 40, 58);
+        ctx.fillStyle = NAV; var tx2 = it[1] || '', s2 = 58; ctx.font = F(600, 58); while (ctx.measureText(tx2).width > tw - 70 && s2 > 30) { s2 -= 4; ctx.font = F(600, s2); }
         ctx.fillText(tx2, 40, 124);
         ctx.restore();
       });
@@ -203,19 +230,22 @@
       var crus = String(Array.isArray(m.pontos) ? m.pontos.join(' ') : (m.pontos || '')).split(/[\s;]+/).filter(Boolean);
       var pts = crus.map(function (x) { return parseFloat(x.replace(',', '.')); }).filter(function (x) { return !isNaN(x); });
       if (pts.length < 2) return;
+      if (pts.length < 8 && m.oscila !== false) pts = oscilar(pts);
       var dur = Math.max(1, f.fim - f.inicio), andar = Math.min(dur * 0.62, 3.2), q = emio(s / andar);
-      var x0 = 110, x1 = 970, y0 = 250, y1 = 760, mn = Math.min.apply(null, pts), mx = Math.max.apply(null, pts), d = (mx - mn) || 1;
+      var casasEixo = (crus[0].split(/[,.]/)[1] || '').length, x0 = 100, x1 = 900, y0 = 250, y1 = 760, mn = Math.min.apply(null, pts), mx = Math.max.apply(null, pts), d = (mx - mn) || 1;
       var X = function (i) { return x0 + (x1 - x0) * i / (pts.length - 1); }, Y = function (v) { return y1 - (y1 - y0) * (v - mn) / d; };
       var pos = q * (pts.length - 1), j = Math.min(pts.length - 2, Math.floor(pos)), fr = pos - j;
       var mxp = X(j) + (X(j + 1) - X(j)) * fr, myp = Y(pts[j]) + (Y(pts[j + 1]) - Y(pts[j])) * fr, val = pts[j] + (pts[j + 1] - pts[j]) * fr;
       var marca = m.marca !== false, sai = marca ? emio((s - andar - 0.5) / 0.9) : 0;
-      var abre = emio((s - andar + 0.2) / 0.8), zoom = mix(1.45, 1, abre); // a câmera segue o marcador e abre no fim
+      var abre = emio((s - andar + 0.2) / 0.8), zoom = mix(1.25, 1, abre); // a câmera segue o marcador e abre no fim
       var camX = mix(mxp, W / 2, abre), camY = mix(myp, (y0 + y1) / 2, abre);
       ctx.save();
       ctx.translate(W / 2, 505); ctx.scale(zoom, zoom); ctx.translate(-camX, -camY);
       ctx.globalAlpha = 1 - sai * 0.8;
       ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.lineWidth = 2;
       [0, 0.25, 0.5, 0.75, 1].forEach(function (k) { var y = y0 + (y1 - y0) * k; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke(); });
+      ctx.font = F(500, 24 / zoom * 1.1); ctx.fillStyle = 'rgba(175,192,211,.75)';
+      [0, 0.5, 1].forEach(function (k) { var v = mx - (mx - mn) * k; ctx.fillText(fmt(v, casasEixo), x1 + 50, y0 + (y1 - y0) * k + 8); });
       function caminho() { ctx.beginPath(); ctx.moveTo(X(0), Y(pts[0])); for (var i = 1; i <= j; i++) ctx.lineTo(X(i), Y(pts[i])); ctx.lineTo(mxp, myp); }
       var area = ctx.createLinearGradient(0, y0, 0, y1); area.addColorStop(0, 'rgba(255,183,3,.28)'); area.addColorStop(1, 'rgba(255,183,3,0)');
       caminho(); ctx.lineTo(mxp, y1); ctx.lineTo(X(0), y1); ctx.closePath(); ctx.fillStyle = area; ctx.fill();
@@ -229,20 +259,20 @@
       var casas = m.casas != null && m.casas !== '' ? Number(m.casas) : ((crus[0].split(/[,.]/)[1] || '').length);
       var etq = (m.prefixo || '') + fmt(val, casas) + (m.sufixo || '');
       if (sai < 0.3 && s > 0.1) {
-        ctx.globalAlpha = 1 - sai / 0.3; ctx.font = '600 50px Inter'; var ew = ctx.measureText(etq).width, ex = lim(mk.x - ew / 2 - 24, 40, W - ew - 88), ey = mk.y - 116;
+        ctx.globalAlpha = 1 - sai / 0.3; ctx.font = F(600, 50); var ew = ctx.measureText(etq).width, ex = lim(mk.x - ew / 2 - 24, 40, W - ew - 88), ey = mk.y - 116;
         ctx.fillStyle = PAPEL; rr(ctx, ex, ey, ew + 48, 74, 16); ctx.fill(); ctx.fillStyle = NAV; ctx.fillText(etq, ex + 24, ey + 54); ctx.globalAlpha = 1;
       }
-      ctx.font = '500 34px Inter'; ctx.fillStyle = 'rgba(175,192,211,' + (1 - sai) + ')'; ctx.fillText(m.rotulo || '', 110, 150);
-      if (m.fonte) { ctx.font = '500 26px Inter'; ctx.fillStyle = 'rgba(255,255,255,' + (0.6 * (1 - sai)) + ')'; ctx.fillText(m.fonte, 110, 880); }
+      ctx.font = F(500, 34); ctx.fillStyle = 'rgba(175,192,211,' + (1 - sai) + ')'; ctx.fillText(m.rotulo || '', 110, 150);
+      if (m.fonte) { ctx.font = F(500, 26); ctx.fillStyle = 'rgba(255,255,255,' + (0.6 * (1 - sai)) + ')'; ctx.fillText(m.fonte, 110, 880); }
       if (marca && sai > 0.75) { // o marcador vira a marca
         var mk2 = emio((sai - 0.75) / 0.25), sweep = emio((s - andar - 1.4) / 0.9);
         ctx.save(); ctx.globalAlpha = mk2; ctx.textAlign = 'center';
-        ctx.fillStyle = NAV; ctx.font = '600 60px Inter'; ctx.fillText('$', alvo.x, alvo.y + 22);
-        ctx.fillStyle = '#fff'; ctx.font = '400 88px "Source Serif"'; ctx.fillText(m.marcaTexto || 'Mesa de Câmbio', alvo.x, alvo.y + 210);
-        ctx.font = '500 34px Inter'; ctx.fillStyle = '#AFC0D3'; var ap = m.marcaApoio || 'Diego Cordeiro'; ctx.fillText(ap, alvo.x, alvo.y + 272);
+        ctx.fillStyle = NAV; ctx.font = F(600, 60); ctx.fillText('$', alvo.x, alvo.y + 22);
+        ctx.fillStyle = '#fff'; ctx.font = F(400, 74, 1); ctx.fillText(m.marcaTexto || 'Mesa de Câmbio', alvo.x, alvo.y + 210);
+        ctx.font = F(500, 34); ctx.fillStyle = '#AFC0D3'; var ap = m.marcaApoio || 'Diego Cordeiro'; ctx.fillText(ap, alvo.x, alvo.y + 272);
         var lw = ctx.measureText(ap).width; ctx.textAlign = 'left';
         ctx.fillStyle = DEST; ctx.fillRect(alvo.x - lw / 2, alvo.y + 300, lw * emio((sai - 0.8) / 0.2), 3);
-        ctx.textAlign = 'center'; ctx.font = '400 88px "Source Serif"'; brilho(ctx, m.marcaTexto || 'Mesa de Câmbio', alvo.x, alvo.y + 210, sweep);
+        ctx.textAlign = 'center'; ctx.font = F(400, 74, 1); brilho(ctx, m.marcaTexto || 'Mesa de Câmbio', alvo.x, alvo.y + 210, sweep);
         ctx.restore();
       }
     },
@@ -251,15 +281,15 @@
       if (n) txt = alvo.replace(n.txt, fmt(n.v * conta, n.casas));
       var sobe = mola(s / 0.9);
       ctx.save(); ctx.beginPath(); ctx.rect(0, 330, W, 90); ctx.clip();
-      ctx.font = '500 36px Inter'; ctx.fillStyle = '#AFC0D3'; ctx.fillText(m.rotulo || '', 110, 400 + (1 - suave(s / 0.6)) * 80); ctx.restore();
-      var sz = 230; ctx.font = '400 230px "Source Serif"'; while (ctx.measureText(alvo).width > W - 200 && sz > 100) { sz -= 10; ctx.font = '400 ' + sz + 'px "Source Serif"'; }
+      ctx.font = F(500, 36); ctx.fillStyle = '#AFC0D3'; ctx.fillText(m.rotulo || '', 110, 400 + (1 - suave(s / 0.6)) * 80); ctx.restore();
+      var sz = 170; ctx.font = F(400, 170, 1); while (ctx.measureText(alvo).width > W - 200 && sz > 100) { sz -= 10; ctx.font = F(400, sz, 1); }
       var base = 440 + sz * 0.92;
       ctx.save(); ctx.beginPath(); ctx.rect(0, base - sz * 1.05, W, sz * 1.3); ctx.clip();
       ctx.filter = 'blur(' + ((1 - lim(sobe, 0, 1)) * 10).toFixed(1) + 'px)';
       ctx.fillStyle = '#fff'; ctx.fillText(txt, 100, base + (1 - sobe) * sz * 0.9); ctx.filter = 'none'; ctx.restore();
       var tw = ctx.measureText(alvo).width;
       ctx.fillStyle = DEST; ctx.fillRect(110, base + 46, tw * emio((s - 0.8) / 0.6), 5);
-      if (m.fonte) { ctx.globalAlpha = suave((s - 1.1) / 0.4); ctx.font = '500 30px Inter'; ctx.fillStyle = 'rgba(255,255,255,.72)'; ctx.fillText(m.fonte, 110, base + 112); ctx.globalAlpha = 1; }
+      if (m.fonte) { ctx.globalAlpha = suave((s - 1.1) / 0.4); ctx.font = F(500, 30); ctx.fillStyle = 'rgba(255,255,255,.72)'; ctx.fillText(m.fonte, 110, base + 112); ctx.globalAlpha = 1; }
     },
     cartoes: function (ctx, m, p, f, s) { // cartões viram de baixo para cima, um a um, com mola
       (m.itens || []).forEach(function (c, i) {
@@ -270,9 +300,9 @@
         ctx.fillStyle = 'rgba(31,58,95,.94)'; rr(ctx, -430, -h / 2, 860, h, 28); ctx.fill(); ctx.shadowColor = 'transparent';
         ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = 2; ctx.stroke();
         ctx.fillStyle = DEST; rr(ctx, -398, -42, 84, 84, 20); ctx.fill();
-        ctx.fillStyle = NAV; ctx.font = '600 44px Inter'; ctx.textAlign = 'center'; ctx.fillText(String(i + 1), -356, 16); ctx.textAlign = 'left';
-        ctx.font = '500 30px Inter'; ctx.fillStyle = '#AFC0D3'; ctx.fillText(c[0] || '', -282, -14);
-        ctx.font = '600 50px Inter'; ctx.fillStyle = '#fff'; ctx.fillText(c[1] || '', -282, 44);
+        ctx.fillStyle = NAV; ctx.font = F(600, 44); ctx.textAlign = 'center'; ctx.fillText(String(i + 1), -356, 16); ctx.textAlign = 'left';
+        ctx.font = F(500, 30); ctx.fillStyle = '#AFC0D3'; ctx.fillText(c[0] || '', -282, -14);
+        ctx.font = F(600, 50); ctx.fillStyle = '#fff'; ctx.fillText(c[1] || '', -282, 44);
         ctx.restore();
       });
     },
@@ -283,16 +313,16 @@
       var pa = mola(s / 0.7);
       ctx.save(); ctx.globalAlpha = lim(pa, 0, 1); ctx.translate(0, (1 - pa) * 60);
       ctx.fillStyle = 'rgba(255,255,255,.06)'; rr(ctx, 70, 170, W - 140, 690, 36); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = 2; ctx.stroke();
-      ctx.font = '500 84px Inter'; var l = quebrar(ctx, antes.slice(0, n), W - 260), y = 330;
-      ctx.fillStyle = '#E6EAF0'; l.forEach(function (x, i) { ctx.fillText(x, 120, y + i * 104); });
-      var yb = y + l.length * 104 + 90, cx = 120 + (l.length ? ctx.measureText(l[l.length - 1]).width + 14 : 0), cyy = y + (l.length - 1) * 104 - 68;
+      ctx.font = F(500, 68); var l = quebrar(ctx, antes.slice(0, n), W - 260), y = 340;
+      ctx.fillStyle = '#E6EAF0'; l.forEach(function (x, i) { ctx.fillText(x, 120, y + i * 86); });
+      var yb = y + l.length * 86 + 74, cx = 120 + (l.length ? ctx.measureText(l[l.length - 1]).width + 14 : 0), cyy = y + (l.length - 1) * 86 - 56;
       if (chave && n > antes.length) {
         var parte = chave.slice(0, n - antes.length);
-        ctx.font = '600 150px Inter'; var w = ctx.measureText(parte).width;
-        ctx.fillStyle = DEST; rr(ctx, 100, yb - 134, w + 60, 190, 26); ctx.fill();
-        ctx.fillStyle = NAV; ctx.fillText(parte, 130, yb + 12); cx = 100 + w + 80; cyy = yb - 124;
-        ctx.fillStyle = '#fff'; if (Math.floor(s * 3) % 2 === 0) ctx.fillRect(cx, cyy, 28, 166);
-      } else { ctx.fillStyle = '#fff'; if (Math.floor(s * 3) % 2 === 0 || n < total) ctx.fillRect(cx, Math.max(cyy, 262), 22, 84); }
+        ctx.font = F(600, 112); var w = ctx.measureText(parte).width;
+        ctx.fillStyle = DEST; rr(ctx, 102, yb - 104, w + 52, 148, 22); ctx.fill();
+        ctx.fillStyle = NAV; ctx.fillText(parte, 128, yb + 10); cx = 102 + w + 70; cyy = yb - 96;
+        ctx.fillStyle = '#fff'; if (Math.floor(s * 3) % 2 === 0) ctx.fillRect(cx, cyy, 22, 132);
+      } else { ctx.fillStyle = '#fff'; if (Math.floor(s * 3) % 2 === 0 || n < total) ctx.fillRect(cx, Math.max(cyy, 280), 18, 70); }
       ctx.restore();
     },
     comparar: function (ctx, m, p, f, s) {
@@ -301,8 +331,8 @@
         var x = 80 + b[2] * 470; ctx.save(); ctx.globalAlpha = lim(k * 1.5, 0, 1); ctx.translate(x + 225, 470); ctx.scale(mix(0.85, 1, k), mix(0.85, 1, k)); ctx.translate(-225, -330 + (1 - k) * 60);
         ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 18;
         ctx.fillStyle = b[2] ? PAPEL : 'rgba(31,58,95,.94)'; rr(ctx, 0, 0, 450, 640, 32); ctx.fill(); ctx.shadowColor = 'transparent';
-        ctx.font = '500 32px Inter'; ctx.fillStyle = b[2] ? '#5B6B80' : '#AFC0D3'; ctx.fillText(b[0], 40, 76);
-        ctx.font = '400 72px "Source Serif"'; ctx.fillStyle = b[2] ? NAV : '#fff'; quebrar(ctx, b[1], 370).slice(0, 5).forEach(function (l, i) { ctx.fillText(l, 38, 190 + i * 84); });
+        ctx.font = F(500, 32); ctx.fillStyle = b[2] ? '#5B6B80' : '#AFC0D3'; ctx.fillText(b[0], 40, 76);
+        ctx.font = F(400, 72, 1); ctx.fillStyle = b[2] ? NAV : '#fff'; quebrar(ctx, b[1], 370).slice(0, 5).forEach(function (l, i) { ctx.fillText(l, 38, 190 + i * 84); });
         if (b[2]) { ctx.fillStyle = DEST; ctx.fillRect(40, 590, 120 * emio((s - 1) / 0.5), 5); }
         ctx.restore();
       });
@@ -312,14 +342,14 @@
       var k = mola(s / 1), sweep = emio((s - 0.6) / 1);
       ctx.save(); ctx.globalAlpha = lim(k, 0, 1); ctx.textAlign = 'center';
       ctx.fillStyle = DEST; ctx.beginPath(); ctx.arc(W / 2, 430, Math.max(1, 64 * k), 0, 7); ctx.fill();
-      ctx.fillStyle = NAV; ctx.font = '600 60px Inter'; ctx.fillText('$', W / 2, 452);
-      ctx.fillStyle = '#fff'; ctx.font = '400 88px "Source Serif"'; ctx.fillText(m.texto || 'Mesa de Câmbio', W / 2, 640);
-      ctx.font = '500 34px Inter'; ctx.fillStyle = '#AFC0D3'; ctx.fillText(m.apoio || 'Diego Cordeiro', W / 2, 702);
-      ctx.font = '400 88px "Source Serif"'; brilho(ctx, m.texto || 'Mesa de Câmbio', W / 2, 640, sweep); ctx.restore();
+      ctx.fillStyle = NAV; ctx.font = F(600, 60); ctx.fillText('$', W / 2, 452);
+      ctx.fillStyle = '#fff'; ctx.font = F(400, 74, 1); ctx.fillText(m.texto || 'Mesa de Câmbio', W / 2, 640);
+      ctx.font = F(500, 34); ctx.fillStyle = '#AFC0D3'; ctx.fillText(m.apoio || 'Diego Cordeiro', W / 2, 702);
+      ctx.font = F(400, 74, 1); brilho(ctx, m.texto || 'Mesa de Câmbio', W / 2, 640, sweep); ctx.restore();
     },
     fonte: function (ctx, m, p, f, s, cv) { // selo pequeno logo acima da legenda
       var dur = Math.max(1, f.fim - f.inicio), a = suave(s / 0.3) * (1 - suave((s - dur + 0.3) / 0.3)); if (a <= 0) return; ctx.globalAlpha = a;
-      ctx.font = '500 30px Inter'; var t = m.texto || 'Fonte', w = ctx.measureText(t).width, y = cv ? cv.legendaY - 200 : 1300;
+      ctx.font = F(500, 30); var t = m.texto || 'Fonte', w = ctx.measureText(t).width, y = cv ? cv.legendaY - 200 : 1300;
       ctx.fillStyle = 'rgba(11,19,32,.82)'; rr(ctx, 80, y, w + 60, 64, 32); ctx.fill(); ctx.fillStyle = '#E6EAF0'; ctx.fillText(t, 110, y + 43);
       ctx.globalAlpha = 1;
     }
@@ -329,18 +359,18 @@
   function legenda(ctx, f, t, yBase) {
     if (!f) return;
     var pal = f.palavras && f.palavras.length ? f.palavras : distribuir(f);
-    ctx.font = '600 58px Inter'; ctx.textBaseline = 'alphabetic';
+    ctx.font = F(600, 52); ctx.textBaseline = 'alphabetic';
     var linhas = [[]], larg = 0, max = W - 200;
     pal.forEach(function (w) { var lw = ctx.measureText(w.t + ' ').width; if (larg + lw > max && linhas[linhas.length - 1].length) { linhas.push([]); larg = 0; } linhas[linhas.length - 1].push(w); larg += lw; });
     var at = 0; linhas.forEach(function (l, i) { if (l.some(function (w) { return t >= w.i; })) at = i; });
-    var mostra = linhas.slice(Math.max(0, at - 1), at + 1), y = yBase - (mostra.length - 1) * 76;
+    var mostra = linhas.slice(Math.max(0, at - 1), at + 1), y = yBase - (mostra.length - 1) * 68;
     mostra.forEach(function (l, k) {
       var tw = l.reduce(function (s, w) { return s + ctx.measureText(w.t + ' ').width; }, 0), x = (W - tw) / 2;
       l.forEach(function (w) {
-        var ww = ctx.measureText(w.t).width, agora = t >= w.i && t < w.f, yy = y + k * 76;
+        var ww = ctx.measureText(w.t).width, agora = t >= w.i && t < w.f, yy = y + k * 68;
         if (agora) {
           var sc = mix(0.82, 1, mola((t - w.i) / 0.25));
-          ctx.save(); ctx.translate(x + ww / 2, yy - 20); ctx.scale(sc, sc); ctx.fillStyle = DEST; rr(ctx, -ww / 2 - 14, -38, ww + 28, 76, 14); ctx.fill(); ctx.restore();
+          ctx.save(); ctx.translate(x + ww / 2, yy - 20); ctx.scale(sc, sc); ctx.fillStyle = DEST; rr(ctx, -ww / 2 - 12, -34, ww + 24, 68, 12); ctx.fill(); ctx.restore();
         }
         ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(11,19,32,.6)'; if (!agora) ctx.strokeText(w.t, x, yy);
         ctx.fillStyle = agora ? NAV : (t >= w.i ? '#fff' : 'rgba(255,255,255,.7)'); ctx.fillText(w.t, x, yy);
@@ -360,6 +390,7 @@
     ctx.save(); ctx.fillStyle = g; ctx.fillText(txt, x, y); ctx.restore();
   }
   function quadro(ctx, video, plano, t) {
+    LETRA = LETRAS[plano.letra] || LETRAS.padrao;
     ctx.save(); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.globalAlpha = 1; ctx.filter = 'none';
     var cv = cartaoVideo(plano, t);
     cv.legendaY = mix(plano.esconder ? 1470 : 1600, cv.y + cv.h - 90, cv.k);
@@ -375,6 +406,8 @@
       var m = f.motion, s = t - f.inicio, p = s / Math.max(0.3, f.fim - f.inicio), sai = t > f.fim ? emio((t - f.fim) / 0.45) : 0;
       ctx.save();
       if (sai > 0) { ctx.globalAlpha = 1 - sai; ctx.filter = 'blur(' + (sai * 14).toFixed(1) + 'px)'; ctx.translate(W / 2, 470); ctx.scale(1 + 0.06 * sai, 1 + 0.06 * sai); ctx.translate(-W / 2, -470 - 50 * sai); }
+      var e = (Number(m.escala) || 100) / 100, dy = Number(m.y) || 0; // tamanho e altura que o Diego ajusta em cada frase
+      if (m.tipo !== 'fonte' && (e !== 1 || dy)) { ctx.translate(W / 2, 480 + dy); ctx.scale(e, e); ctx.translate(-W / 2, -480); }
       DESENHO[m.tipo](ctx, m, p, f, s, cv); ctx.restore();
     }
     atras.forEach(cena);
@@ -385,10 +418,10 @@
     ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
     var n = Math.floor(t * 30), ox = (n * 97) % 256, oy = (n * 57) % 256;
     ctx.save(); ctx.globalAlpha = 0.05; ctx.globalCompositeOperation = 'overlay'; ctx.translate(-ox, -oy); ctx.fillStyle = ctx.createPattern(grao(), 'repeat'); ctx.fillRect(0, 0, W + 256, H + 256); ctx.restore();
-    ctx.font = '500 26px Inter'; ctx.fillStyle = 'rgba(255,255,255,.78)'; ctx.fillText('Diego Cordeiro', 70, 1880);
+    ctx.font = F(500, 26); ctx.fillStyle = 'rgba(255,255,255,.78)'; ctx.fillText('Diego Cordeiro', 70, 1880);
     var mc = 'Mesa de Câmbio'; ctx.fillText(mc, W - 70 - ctx.measureText(mc).width, 1880);
     ctx.restore();
   }
 
-  window.MesaMotion = { W: W, H: H, TIPOS: TIPOS, TELAS: TELAS, quadro: quadro, fraseEm: fraseEm, distribuir: distribuir, pronto: pronto };
+  window.MesaMotion = { W: W, H: H, TIPOS: TIPOS, TELAS: TELAS, LETRAS: LETRAS, PALCO: PALCO, quadro: quadro, fraseEm: fraseEm, distribuir: distribuir, pronto: pronto };
 })();

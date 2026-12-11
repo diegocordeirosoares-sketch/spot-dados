@@ -20,7 +20,7 @@
   }
   function pontos(m) { return String(m.pontos || '').split(/[\s;]+/).map(function (x) { return parseFloat(x.replace(',', '.')); }).filter(function (x) { return !isNaN(x); }); }
   function planoDesenho(p) { // o motion.js recebe os pontos já como números
-    return { legenda: p.legenda, esconder: p.esconder, fala: p.fala.map(function (f) { var m = Object.assign({}, f.motion || {}); if (m.tipo === 'grafico') m.pontos = pontos(m); return Object.assign({}, f, { motion: m }); }) };
+    return { legenda: p.legenda, esconder: p.esconder, letra: p.letra, fala: p.fala.map(function (f) { var m = Object.assign({}, f.motion || {}); if (m.tipo === 'grafico') m.pontos = pontos(m); return Object.assign({}, f, { motion: m }); }) };
   }
   function duracao() { var l = st.plano.fala; return l.length ? l[l.length - 1].fim : 10; }
   function mmss(t) { t = Math.max(0, t); return Math.floor(t / 60) + ':' + ('0' + Math.floor(t % 60)).slice(-2); }
@@ -36,7 +36,8 @@
         '<div class="ev-linha" id="ev-linha"></div></div>' +
       '<div class="ev-corpo">' +
         '<div class="ev-palco"><div class="ev-tela"><canvas id="ev-c" width="1080" height="1920"></canvas></div>' +
-          '<label class="ev-leg"><input type="checkbox" id="ev-legenda" checked> Legenda com a palavra da vez</label></div>' +
+          '<label class="ev-leg"><input type="checkbox" id="ev-legenda" checked> Legenda com a palavra da vez</label>' +
+          '<label class="ev-letra">Letra do vídeo<select id="ev-letra">' + Object.keys(MM.LETRAS || {}).map(function (k) { return '<option value="' + k + '">' + MM.LETRAS[k].nome + '</option>'; }).join('') + '</select></label></div>' +
         '<div class="ev-lado"><div class="ev-pedir cartao"><b>Pedir ao Claude</b><p class="nota">Escreva ou fale o que quer mudar: "no número, use o valor de hoje", "troque o gráfico por cartões", "corte a última frase". Eu refaço o plano e o vídeo.</p>' +
           '<div class="ev-pbts"><button type="button" class="bt-az" id="ev-escrever">Escrever pedido</button><button type="button" class="mini-bt" id="ev-falar">' + svgMic() + 'Falar pedido</button></div><p class="nota" id="ev-ped"></p></div>' +
           '<h3 class="ev-h3">Frases da fala <small>toque numa frase para ir até ela</small></h3><div id="ev-frases"></div></div>' +
@@ -46,6 +47,7 @@
     $('#ev-scrub').oninput = function () { ir(Number(this.value)); };
     $('#ev-linha').addEventListener('click', function (e) { if (e.target.closest('.ev-bl')) return; var r = this.querySelector('.ev-faixa').getBoundingClientRect(); ir((e.clientX - r.left) / r.width * duracao()); });
     $('#ev-legenda').onchange = function () { st.plano.legenda = this.checked; mudou(); desenhar(); };
+    $('#ev-letra').onchange = function () { st.plano.letra = this.value === 'padrao' ? undefined : this.value; mudou(); carregarLetra().then(desenhar); };
     $('#ev-video').onchange = function () { location.hash = 'editor/' + this.value; };
     $('#ev-salvar').onclick = salvar;
     $('#ev-desfazer').onclick = function () { abrir(st.id, true); };
@@ -57,6 +59,10 @@
   function svgPausa() { return '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>'; }
   function svgMic() { return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>'; }
 
+  function carregarLetra() { // a letra escolhida precisa estar carregada antes de desenhar no canvas
+    var L = (MM.LETRAS || {})[st.plano && st.plano.letra] || null; if (!L || !document.fonts) return Promise.resolve();
+    return Promise.all([document.fonts.load('500 40px ' + L.t), document.fonts.load('700 40px ' + L.t), document.fonts.load(L.pn + ' 40px ' + L.n)]).catch(function () {});
+  }
   /* ---------- vídeos que dá para editar ---------- */
   function videos() { return (window.__itens ? window.__itens() : []).filter(function (x) { return x.v && x.v.arquivo; }).map(function (x) { return x.v; }); }
   function opcoes() {
@@ -124,6 +130,7 @@
         $('#ev-desfazer').parentNode.insertBefore(bf, $('#ev-desfazer'));
       }
       $('#ev-legenda').checked = st.plano.legenda !== false;
+      $('#ev-letra').value = st.plano.letra || 'padrao'; carregarLetra().then(desenhar);
       $('#ev-scrub').max = duracao();
       frases(); linha(); desenhar();
       if (MM.pronto) MM.pronto(st.plano).then(desenhar);
@@ -192,11 +199,14 @@
       if (c[0] === 'tela' || c[0] === 'tela2') return '<label>' + esc(c[1]) + '<select data-k="' + c[0] + '">' + (c[0] === 'tela2' ? '<option value="">Sem troca</option>' : '') +
         Object.keys(NOMES_TELA).map(function (k) { return '<option value="' + k + '"' + (v === k ? ' selected' : '') + '>' + NOMES_TELA[k] + '</option>'; }).join('') + '</select></label>';
       return '<label>' + esc(c[1]) + (c[2] === 'area' ? '<textarea rows="3" data-k="' + c[0] + '">' + esc(v) + '</textarea>' : '<input type="text" data-k="' + c[0] + '" value="' + esc(v) + '">') + '</label>';
-    }).join('');
+    }).join('') + ((MM.PALCO || []).indexOf(m.tipo) >= 0 ?
+      '<label>Tamanho <b class="ev-val">' + (m.escala || 100) + '%</b><input type="range" min="60" max="140" step="5" data-k="escala" value="' + (m.escala || 100) + '"></label>' +
+      '<label>Altura <b class="ev-val">' + (Number(m.y) || 0) + '</b><input type="range" min="-300" max="300" step="10" data-k="y" value="' + (Number(m.y) || 0) + '"></label>' : '');
     Array.prototype.forEach.call(box.querySelectorAll('[data-k]'), function (inp) {
       inp.oninput = inp.onchange = function () {
         var k = inp.dataset.k;
         if (k === 'itens') { var ant = m.itens || []; m.itens = inp.value.split('\n').filter(function (l) { return l.trim(); }).map(function (l, i) { var x = l.split('|').map(function (y) { return y.trim(); }).slice(0, 2); if (ant[i] && ant[i][2] != null) x[2] = ant[i][2]; return x; }); }
+        else if (k === 'escala' || k === 'y') { m[k] = Number(inp.value); var bv = inp.parentNode.querySelector('.ev-val'); if (bv) bv.textContent = inp.value + (k === 'escala' ? '%' : ''); }
         else m[k] = inp.value;
         mudou(); desenhar(); if (MM.pronto) MM.pronto(st.plano).then(desenhar);
       };
