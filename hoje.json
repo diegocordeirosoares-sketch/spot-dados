@@ -234,11 +234,11 @@
         "grupo": "agenda",
         "nome": "EEM",
         "pais": "MUNDO",
-        "detalhe": "Pré-mercado de Nova York, às 8h13, contra o fechamento de ontem",
-        "valor": 56.94,
+        "detalhe": "Índice de mercados emergentes",
+        "valor": 57.0,
         "casas": 2,
         "prefixo": "US$ ",
-        "variacaoPct": -0.11
+        "variacaoPct": 0.0
       },
       {
         "id": "dxy",
@@ -294,5 +294,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-11T11:40:40-03:00"
+  "atualizadoEm": "2026-12-11T11:40:43-03:00"
 }
