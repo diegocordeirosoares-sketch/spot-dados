@@ -2267,3 +2267,5 @@ body.em-web.relevo-forte #p-agora .conversa.cv-info:before{border-color:rgba(255
 .market-point.falando text.num-fato{fill:#F7F8F8;font-weight:600}
 @keyframes anelFala{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(2.4)}}
 @media (prefers-reduced-motion:reduce){.market-point .ring-fala{animation:none;opacity:.6;transform:scale(1.5)}}
+/* 11/12 (Diego): "Feito por" sem contorno, no preto liso; o relevo fica só na fala do $pot */
+body.em-web.relevo-suave #p-agora .quem-rodape,body.em-web.relevo-forte #p-agora .quem-rodape{border-color:transparent;background:transparent;padding-left:0;padding-right:0}
