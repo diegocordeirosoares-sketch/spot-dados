@@ -22,7 +22,17 @@
       "criadoEm": "2026-12-11T06:30:52-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-11T06:30:52-03:00"
+    },
+    {
+      "id": "20261211-063054-agenda-a762",
+      "tipo": "agenda",
+      "titulo": "Agenda do câmbio - sexta, 11/12",
+      "texto": "*AGENDA DO CÂMBIO DA SEXTA-FEIRA - 11/12*\n\n• *09:00* - IPCA de novembro (IBGE)\n• *09:00* - IBC-Br de outubro (Banco Central)\n• *11:40* - Falas de dirigentes do Fed (Barkin e Goolsbee)\n• *15:00* - Reunião extraordinária do CMN\n• *16:00* - Falas de diretores do Fed (Waller e Cook)\n• *Sem hora* - Câmara vota PEC do ajuste fiscal em 2º turno\n\n*Segunda (14/12):* boletim Focus (8h25)",
+      "resumo": "9h: IPCA de novembro e IBC-Br. 15h: reunião extraordinária do CMN.",
+      "criadoEm": "2026-12-11T06:30:54-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-11T06:30:54-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-11T06:30:52-03:00"
+  "atualizadoEm": "2026-12-11T06:30:54-03:00"
 }
