@@ -89,7 +89,17 @@
       "criadoEm": "2026-12-11T12:26:37-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-11T12:26:37-03:00"
+    },
+    {
+      "id": "20261211-122716-alerta-motivo-cea3",
+      "tipo": "alerta-motivo",
+      "titulo": "Por que o dólar caiu",
+      "texto": "*Por que o dólar caiu - 11/12 (12h35)*\n\n• *Exterior:* dólar mais fraco no mundo (-0,2%) e emergentes em leve alta (EEM +0,2%), devolvendo parte da queda de ontem.\n• *Brasil:* PEC do ajuste fiscal avança na Câmara e IPCA veio em linha (+0,36%).",
+      "resumo": "Dólar cai 0,8%: exterior mais calmo e PEC do ajuste avança na Câmara",
+      "criadoEm": "2026-12-11T12:27:16-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-11T12:27:16-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-11T12:26:37-03:00"
+  "atualizadoEm": "2026-12-11T12:27:16-03:00"
 }
