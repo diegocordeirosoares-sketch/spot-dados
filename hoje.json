@@ -13,13 +13,13 @@
     "simbolo": "USD/BRL",
     "nome": "Dólar à vista",
     "tipo": "à vista",
-    "valor": 5.7473,
-    "casas": 4,
+    "valor": 5.75,
+    "casas": 3,
     "fechamentoAnterior": 5.782,
     "variacaoPct": null,
-    "observadoEm": "2026-12-11T15:32:00-03:00",
-    "fonte": "Yahoo Finance",
-    "fonteUrl": null
+    "observadoEm": "2026-12-11T17:00:00-03:00",
+    "fonte": "InfoMoney",
+    "fonteUrl": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-11122026/"
   },
   "resumo": "Hoje sai o IPCA de novembro, às 9h, com expectativa de alta de 0,37% no mês. Ontem o dólar subiu 1,69%, em um dia de forte aversão a risco no exterior. À noite, a Câmara aprovou em primeiro turno a PEC do ajuste fiscal; o segundo turno está previsto para hoje.",
   "serie": [
@@ -57,6 +57,15 @@
       "casas": 4,
       "fonte": "Yahoo Finance",
       "url": null,
+      "evento": null
+    },
+    {
+      "id": "p1700",
+      "em": "2026-12-11T17:00:00-03:00",
+      "valor": 5.75,
+      "casas": 3,
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-11122026/",
       "evento": null
     }
   ],
@@ -327,5 +336,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-11T15:30:37-03:00"
+  "atualizadoEm": "2026-12-11T17:51:03-03:00"
 }
