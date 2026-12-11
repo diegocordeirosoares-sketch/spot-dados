@@ -1,0 +1,238 @@
+/* Editor de vídeo pela fala (11/12): cada frase da fala vira uma linha com o motion que entra junto.
+   Prévia ao vivo no canvas (motion.js, o mesmo código do vídeo final). O Diego troca o tipo, mexe no texto
+   ou pede ao Claude por escrito ou falando. O plano fica em spot-edicao/semana/planos/<id>.json. */
+(function () {
+  'use strict';
+  var E = window.MesaEdicao, MM = window.MesaMotion, esc = E.esc, REPO = 'spot-edicao';
+  var $ = function (s) { return document.querySelector(s); };
+  var st = { id: null, plano: null, video: null, t: 0, tocando: false, ultimo: 0, sel: 0, mudou: false };
+
+  /* exemplo de fala: o Diego ainda não mandou um vídeo falando; serve para ver a tela funcionando */
+  function exemplo() {
+    return { versao: 1, exemplo: true, legenda: true, fala: [
+      { inicio: 0, fim: 3.4, texto: 'Você tem 50 mil dólares para pagar em janeiro.', motion: { tipo: 'cartoes', itens: [['Pagamento ao fornecedor', 'US$ 50 mil, dia 15/01'], ['Dólar de hoje', 'R$ 5,37'], ['Custo em reais hoje', 'R$ 268.500']] } },
+      { inicio: 3.4, fim: 6.4, texto: 'E se o dólar subir 5% até lá?', motion: { tipo: 'digitando', texto: 'E se o dólar', destaque: 'subir 5%?' } },
+      { inicio: 6.4, fim: 9.6, texto: 'Nas últimas semanas ele já andou assim.', motion: { tipo: 'grafico', rotulo: 'Dólar, últimas 6 semanas', pontos: '5,21 5,28 5,25 5,33 5,30 5,37', ultimo: 'R$ 5,37', fonte: 'Valores de exemplo' } },
+      { inicio: 9.6, fim: 12.8, texto: 'São mais 13 mil reais saindo do seu caixa.', motion: { tipo: 'numero', rotulo: 'A mais, se subir 5%', numero: 'R$ 13.425', fonte: 'Conta: US$ 50 mil × R$ 5,37 × 5%' } },
+      { inicio: 12.8, fim: 16, texto: 'Travar uma parte agora tira esse susto.', motion: { tipo: 'comparar', antesRotulo: 'Esperar o dia', antes: 'Risco inteiro', depoisRotulo: 'Travar metade hoje', depois: 'Risco pela metade' } },
+      { inicio: 16, fim: 19, texto: 'Me chama no direct que eu te mostro a conta.', motion: { tipo: 'zoom' } }
+    ] };
+  }
+  function pontos(m) { return String(m.pontos || '').split(/[\s;]+/).map(function (x) { return parseFloat(x.replace(',', '.')); }).filter(function (x) { return !isNaN(x); }); }
+  function planoDesenho(p) { // o motion.js recebe os pontos já como números
+    return { legenda: p.legenda, fala: p.fala.map(function (f) { var m = Object.assign({}, f.motion || {}); if (m.tipo === 'grafico') m.pontos = pontos(m); return Object.assign({}, f, { motion: m }); }) };
+  }
+  function duracao() { var l = st.plano.fala; return l.length ? l[l.length - 1].fim : 10; }
+  function mmss(t) { t = Math.max(0, t); return Math.floor(t / 60) + ':' + ('0' + Math.floor(t % 60)).slice(-2); }
+
+  /* ---------- tela ---------- */
+  function montar() {
+    if ($('#sec-editor')) return;
+    var s = document.createElement('section'); s.id = 'sec-editor'; s.className = 'pl-sec'; s.setAttribute('aria-label', 'Editor de vídeo');
+    s.innerHTML =
+      '<div class="ev-barra"><select id="ev-video" aria-label="Vídeo"></select><span class="chip" id="ev-st"></span><span class="esp"></span>' +
+        '<button type="button" class="mini-bt" id="ev-desfazer">Voltar ao plano salvo</button><button type="button" class="bt-az" id="ev-salvar">Salvar e gerar o vídeo</button></div>' +
+      '<div class="ev-corpo">' +
+        '<div class="ev-palco"><div class="ev-tela"><canvas id="ev-c" width="1080" height="1920"></canvas></div>' +
+          '<div class="ev-ctrl"><button type="button" class="ev-play" id="ev-play" aria-label="Tocar">' + svgPlay() + '</button><span id="ev-tempo">0:00</span><input type="range" id="ev-scrub" min="0" max="100" step="0.05" value="0" aria-label="Posição"></div>' +
+          '<div class="ev-linha" id="ev-linha"></div>' +
+          '<label class="ev-leg"><input type="checkbox" id="ev-legenda" checked> Legenda com a palavra da vez</label></div>' +
+        '<div class="ev-lado"><div class="ev-pedir cartao"><b>Pedir ao Claude</b><p class="nota">Escreva ou fale o que quer mudar: "no número, use o valor de hoje", "troque o gráfico por cartões", "corte a última frase". Eu refaço o plano e o vídeo.</p>' +
+          '<div class="ev-pbts"><button type="button" class="bt-az" id="ev-escrever">Escrever pedido</button><button type="button" class="mini-bt" id="ev-falar">' + svgMic() + 'Falar pedido</button></div><p class="nota" id="ev-ped"></p></div>' +
+          '<h3 class="ev-h3">Frases da fala <small>toque numa frase para ir até ela</small></h3><div id="ev-frases"></div></div>' +
+      '</div>';
+    $('#sec-modelos').parentNode.insertBefore(s, $('#sec-modelos'));
+    $('#ev-play').onclick = function () { tocar(!st.tocando); };
+    $('#ev-scrub').oninput = function () { ir(Number(this.value)); };
+    $('#ev-legenda').onchange = function () { st.plano.legenda = this.checked; mudou(); desenhar(); };
+    $('#ev-video').onchange = function () { location.hash = 'editor/' + this.value; };
+    $('#ev-salvar').onclick = salvar;
+    $('#ev-desfazer').onclick = function () { abrir(st.id, true); };
+    $('#ev-escrever').onclick = function () { pedir(false); };
+    $('#ev-falar').onclick = function () { pedir(true); };
+    document.addEventListener('keydown', function (e) { if (document.body.dataset.r === 'editor' && e.code === 'Space' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); tocar(!st.tocando); } });
+  }
+  function svgPlay() { return '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>'; }
+  function svgPausa() { return '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>'; }
+  function svgMic() { return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>'; }
+
+  /* ---------- vídeos que dá para editar ---------- */
+  function videos() { return (window.__itens ? window.__itens() : []).filter(function (x) { return x.v && x.v.arquivo; }).map(function (x) { return x.v; }); }
+  function opcoes() {
+    var l = videos();
+    $('#ev-video').innerHTML = '<option value="exemplo">Exemplo de fala (demonstração)</option>' + l.map(function (v) { return '<option value="' + esc(v.id) + '">' + esc(v.titulo.replace(/^Vídeo [^:]*: /, '').replace(/\*/g, '')) + '</option>'; }).join('');
+    $('#ev-video').value = st.id;
+  }
+  /* para o exemplo: um trecho cru do acervo (sem texto na tela); se não houver, o primeiro vídeo da semana */
+  function trechoCru() {
+    return E.pedirSenha().then(function () { return E.listar('acervo/videos', REPO); }).then(function (l) {
+      var ds = (l || []).filter(function (x) { return x.type === 'dir'; }).sort(function (a, b) { return a.name < b.name ? 1 : -1; });
+      var tenta = function (k) {
+        if (k >= ds.length) return null;
+        return E.lerJSON('acervo/videos/' + ds[k].name + '/trechos.json', REPO).catch(function () { return null; }).then(function (t) {
+          var x = t && t.trechos && t.trechos[0]; return x ? { arquivo: x.video } : tenta(k + 1);
+        });
+      };
+      return tenta(0);
+    }).catch(function () { return null; });
+  }
+  function carregarVideo(v) {
+    var el = document.createElement('video'); el.muted = true; el.playsInline = true; el.loop = true; el.preload = 'auto';
+    var url = v ? E.pedirSenha().then(function () { return E.lerArquivo(v.arquivo, REPO, 'main'); }).then(function (b) { return URL.createObjectURL(new Blob([b], { type: 'video/mp4' })); })
+      : Promise.resolve(null);
+    return url.then(function (u) {
+      if (!u) return null; el.src = u;
+      return new Promise(function (ok) { el.onloadeddata = function () { ok(el); }; el.onerror = function () { ok(null); }; });
+    }).catch(function () { return null; });
+  }
+
+  function abrir(id, recarregar) {
+    montar(); tocar(false);
+    var lista = videos(); id = id || st.id || (lista[0] && lista[0].id) || 'exemplo';
+    st.id = id; opcoes();
+    var v = lista.filter(function (x) { return x.id === id; })[0] || null;
+    if (id !== 'exemplo' && !v) { st.id = id = 'exemplo'; $('#ev-video').value = 'exemplo'; }
+    var plano = id === 'exemplo' ? Promise.resolve(null) : E.pedirSenha().then(function () { return E.lerJSON('semana/planos/' + id + '.json', REPO).catch(function () { return null; }); });
+    $('#ev-frases').innerHTML = '<p class="nota">Abrindo…</p>';
+    Promise.all([plano, (!recarregar || !st.video) ? (v ? carregarVideo(v) : trechoCru().then(function (t) { return carregarVideo(t || lista[0] || null); })) : Promise.resolve(st.video)]).then(function (r) {
+      st.plano = r[0] || automatico(v); st.video = r[1]; st.t = 0; st.sel = 0; st.mudou = false;
+      var ex = st.plano.exemplo || !r[0];
+      $('#ev-st').className = 'chip' + (ex ? ' esp' : ''); $('#ev-st').textContent = st.plano.exemplo ? 'Fala de exemplo' : r[0] ? 'Plano salvo' : 'Plano montado do roteiro';
+      $('#ev-legenda').checked = st.plano.legenda !== false;
+      $('#ev-scrub').max = duracao();
+      frases(); linha(); desenhar();
+    });
+  }
+  /* sem plano salvo: monta um a partir do texto na tela e do roteiro do vídeo */
+  function automatico(v) {
+    if (!v) return exemplo();
+    var topo = (v.tela && v.tela.topo) || v.titulo.replace(/^Vídeo [^:]*: /, ''), cta = (v.tela && v.tela.cta) || 'Leia a legenda';
+    topo = topo.replace(/\*/g, '');
+    var p = topo.split(/\s+/), chave = p.slice(-2).join(' '), antes = p.slice(0, -2).join(' ');
+    var dur = 7, fala = [
+      { inicio: 0, fim: dur * 0.62, texto: topo, motion: { tipo: 'digitando', texto: antes, destaque: chave } },
+      { inicio: dur * 0.62, fim: dur, texto: cta, motion: { tipo: 'zoom' } }
+    ];
+    return { versao: 1, legenda: false, fala: fala };
+  }
+
+  /* ---------- frases ---------- */
+  var CAMPOS = {
+    digitando: [['texto', 'Texto que digita'], ['destaque', 'Palavra em destaque']],
+    cartoes: [['itens', 'Cartões, um por linha: rótulo | valor', 'area']],
+    numero: [['rotulo', 'Acima do número'], ['numero', 'Número'], ['fonte', 'Fonte ou conta']],
+    grafico: [['rotulo', 'Título do gráfico'], ['pontos', 'Valores separados por espaço'], ['ultimo', 'Etiqueta do último ponto'], ['fonte', 'Fonte']],
+    comparar: [['antesRotulo', 'Rótulo de antes'], ['antes', 'Antes'], ['depoisRotulo', 'Rótulo de depois'], ['depois', 'Depois']],
+    fonte: [['texto', 'Texto do selo']],
+    zoom: [], nada: []
+  };
+  function frases() {
+    var el = $('#ev-frases'); el.innerHTML = '';
+    st.plano.fala.forEach(function (f, i) {
+      var d = document.createElement('div'); d.className = 'ev-fr' + (i === st.sel ? ' sel' : ''); d.dataset.i = i;
+      var m = f.motion || { tipo: 'nada' };
+      d.innerHTML = '<div class="ev-fr1"><span class="ev-t">' + mmss(f.inicio) + '</span><textarea rows="2" class="ev-txt" aria-label="Frase">' + esc(f.texto) + '</textarea></div>' +
+        '<div class="ev-fr2"><select class="ev-tipo" aria-label="O que entra nesta frase">' + MM.TIPOS.map(function (t) { return '<option value="' + t[0] + '"' + (t[0] === m.tipo ? ' selected' : '') + '>' + t[1] + '</option>'; }).join('') + '</select></div>' +
+        '<div class="ev-campos"></div>';
+      el.appendChild(d);
+      campos(d, f);
+      d.addEventListener('focusin', function () { selecionar(i, true); });
+      d.addEventListener('click', function (e) { if (e.target === d || e.target.classList.contains('ev-t')) selecionar(i, true); });
+      d.querySelector('.ev-txt').oninput = function () { f.texto = this.value; f.palavras = null; mudou(); desenhar(); };
+      d.querySelector('.ev-tipo').onchange = function () { f.motion = padrao(this.value, f); campos(d, f); mudou(); linha(); ir(f.inicio + 0.05); };
+    });
+  }
+  function padrao(tipo, f) {
+    var m = { tipo: tipo };
+    if (tipo === 'digitando') { var p = f.texto.split(/\s+/); m.texto = p.slice(0, -2).join(' '); m.destaque = p.slice(-2).join(' '); }
+    if (tipo === 'cartoes') m.itens = [['Rótulo', 'Valor']];
+    if (tipo === 'numero') { var n = (f.texto.match(/[\d.,]+%?/) || [''])[0]; m.numero = n; m.rotulo = ''; }
+    if (tipo === 'grafico') { m.rotulo = 'Dólar'; m.pontos = ''; }
+    if (tipo === 'fonte') m.texto = 'Fonte: ';
+    return m;
+  }
+  function campos(d, f) {
+    var box = d.querySelector('.ev-campos'), m = f.motion || { tipo: 'nada' };
+    box.innerHTML = (CAMPOS[m.tipo] || []).map(function (c) {
+      var v = c[0] === 'itens' ? (m.itens || []).map(function (x) { return x.join(' | '); }).join('\n') : (m[c[0]] || '');
+      return '<label>' + esc(c[1]) + (c[2] === 'area' ? '<textarea rows="3" data-k="' + c[0] + '">' + esc(v) + '</textarea>' : '<input type="text" data-k="' + c[0] + '" value="' + esc(v) + '">') + '</label>';
+    }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('[data-k]'), function (inp) {
+      inp.oninput = function () {
+        var k = inp.dataset.k;
+        if (k === 'itens') m.itens = inp.value.split('\n').filter(function (l) { return l.trim(); }).map(function (l) { return l.split('|').map(function (x) { return x.trim(); }); });
+        else m[k] = inp.value;
+        mudou(); desenhar();
+      };
+    });
+  }
+  function selecionar(i, levar) {
+    st.sel = i;
+    Array.prototype.forEach.call(document.querySelectorAll('.ev-fr'), function (d) { d.classList.toggle('sel', Number(d.dataset.i) === i); });
+    Array.prototype.forEach.call(document.querySelectorAll('.ev-bl'), function (d) { d.classList.toggle('sel', Number(d.dataset.i) === i); });
+    if (levar && !st.tocando) { var f = st.plano.fala[i]; ir(f.inicio + Math.min(1.2, (f.fim - f.inicio) * 0.6)); }
+  }
+  function linha() {
+    var el = $('#ev-linha'), D = duracao();
+    el.innerHTML = st.plano.fala.map(function (f, i) {
+      var t = (f.motion && f.motion.tipo) || 'nada', nome = (MM.TIPOS.filter(function (x) { return x[0] === t; })[0] || ['', ''])[1];
+      return '<button type="button" class="ev-bl t-' + t + (i === st.sel ? ' sel' : '') + '" data-i="' + i + '" style="left:' + (f.inicio / D * 100) + '%;width:' + ((f.fim - f.inicio) / D * 100) + '%"><span>' + esc(nome) + '</span></button>';
+    }).join('') + '<i class="ev-cab" id="ev-cab"></i>';
+    Array.prototype.forEach.call(el.querySelectorAll('.ev-bl'), function (b) {
+      b.onclick = function () { var i = Number(b.dataset.i); selecionar(i, true); var fr = document.querySelector('.ev-fr[data-i="' + i + '"]'); if (fr) fr.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+    });
+  }
+
+  /* ---------- tocar e desenhar ---------- */
+  function desenhar() {
+    if (!st.plano) return;
+    var c = $('#ev-c'), ctx = c.getContext('2d');
+    if (st.video && !st.tocando) { var d = st.video.duration || 1, alvo = st.t % d; if (Math.abs(st.video.currentTime - alvo) > 0.08) { st.video.currentTime = alvo; st.video.onseeked = function () { st.video.onseeked = null; MM.quadro(ctx, st.video, planoDesenho(st.plano), st.t); }; } }
+    MM.quadro(ctx, st.video, planoDesenho(st.plano), st.t);
+    $('#ev-tempo').textContent = mmss(st.t) + ' / ' + mmss(duracao());
+    $('#ev-scrub').value = st.t;
+    var cab = $('#ev-cab'); if (cab) cab.style.left = (st.t / duracao() * 100) + '%';
+    var i = st.plano.fala.indexOf(MM.fraseEm(st.plano, st.t)); if (i >= 0 && i !== st.sel && st.tocando) selecionar(i, false);
+  }
+  function ir(t) { st.t = Math.max(0, Math.min(duracao() - 0.01, t)); desenhar(); }
+  function tocar(sim) {
+    st.tocando = !!sim && !!st.plano; var b = $('#ev-play'); if (b) { b.innerHTML = st.tocando ? svgPausa() : svgPlay(); b.setAttribute('aria-label', st.tocando ? 'Pausar' : 'Tocar'); }
+    if (!st.tocando) { if (st.video) st.video.pause(); return; }
+    if (st.t >= duracao() - 0.05) st.t = 0;
+    if (st.video) { st.video.currentTime = st.t % (st.video.duration || 1); st.video.play().catch(function () {}); }
+    st.ultimo = performance.now();
+    (function passo(agora) {
+      if (!st.tocando || document.body.dataset.r !== 'editor') { tocar(false); return; }
+      st.t += (agora - st.ultimo) / 1000; st.ultimo = agora;
+      if (st.t >= duracao()) { st.t = duracao() - 0.01; desenhar(); tocar(false); return; }
+      desenhar(); requestAnimationFrame(passo);
+    })(performance.now());
+  }
+
+  /* ---------- salvar e pedir ---------- */
+  function mudou() { st.mudou = true; $('#ev-st').className = 'chip esp'; $('#ev-st').textContent = 'Mudanças não salvas'; }
+  function salvar() {
+    if (st.id === 'exemplo') { window.__aviso('Este é o exemplo. Escolha um vídeo seu no topo para salvar e gerar.', true); return; }
+    var b = $('#ev-salvar'); b.disabled = true;
+    var p = Object.assign({}, st.plano, { exemplo: undefined, video: st.id, atualizadoEm: new Date().toISOString(), gerar: true });
+    E.pedirSenha().then(function () {
+      return E.gh('/contents/semana/planos/' + st.id + '.json?ref=main&t=' + Date.now(), { repo: REPO, pode404: true });
+    }).then(function (r) {
+      var body = { message: 'Plano de motion: ' + st.id, content: E.b64DeTexto(JSON.stringify(p, null, 1) + '\n'), branch: 'main' }; if (r && r.sha) body.sha = r.sha;
+      return E.gh('/contents/semana/planos/' + st.id + '.json', { method: 'PUT', repo: REPO, body: body });
+    }).then(function () {
+      b.disabled = false; st.mudou = false; $('#ev-st').className = 'chip'; $('#ev-st').textContent = 'Plano salvo';
+      window.__aviso('Plano salvo. O vídeo com o motion fica pronto em alguns minutos e aparece para aprovar em Vídeo.');
+    }, function (e) { b.disabled = false; if (e && e.message !== 'cancelado') window.__aviso('Não salvou: ' + e.message, true); });
+  }
+  function pedir(falando) {
+    var v = videos().filter(function (x) { return x.id === st.id; })[0];
+    var it = v || { id: 'exemplo', titulo: 'Exemplo de fala' };
+    if (!window.__pedirAjuste) return;
+    window.__pedirAjuste(it, { extra: { tipo: 'motion', plano: 'semana/planos/' + it.id + '.json', frase: st.sel }, depois: function (a) { $('#ev-ped').textContent = 'Pedido enviado: "' + a.pedido + '". Eu refaço o plano e aviso aqui.'; } });
+    $('#aj-titulo').textContent = 'Motion do vídeo: ' + it.titulo.replace(/^Vídeo [^:]*: /, '').replace(/\*/g, '') + ' (frase ' + (st.sel + 1) + ' selecionada)';
+    if (falando && window.MesaFala) window.MesaFala.abrirFalando();
+  }
+
+  window.MesaEditorVideo = { abrir: abrir, estado: function () { return st; } };
+})();

@@ -22,6 +22,7 @@
     refs: '<path d="M6 3h12v18l-6-4-6 4z"/>',
     criar: '<path d="M12 5v14M5 12h14"/>',
     capas: '<rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M9 15h6M9 18h4"/>',
+    editor: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M3 20h18M7 17v3M12 17v3M17 17v3"/>',
     carrossel: '<rect x="6" y="4" width="12" height="16" rx="1.5"/><path d="M3 7v10M21 7v10"/>',
     acervo: '<path d="M3 7.5h18v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M5 4.5h14M8 12h8"/>',
     radar: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12 18 6"/>',
@@ -29,17 +30,18 @@
   };
   IC.posts = '<rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="9.5" cy="9.5" r="1.8"/><path d="m20 15-4.5-4.5L6 20"/>';
   function ic(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + IC[k] + '</svg>'; }
-  var MENU = [['inicio', 'Hoje'], ['agenda', 'Planejamento'], ['modelos', 'Modelos'], ['refs', 'Referências'], '-', ['carrossel', 'Carrossel'], ['posts', 'Post'], ['videos', 'Vídeo'], ['capas', 'Capas de Reel'], ['acervo', 'Acervo'], '-', ['radar', 'Radar'], ['resultados', 'Resultados'], ['spot', 'App $pot'], '-', ['pub', 'Agendados'], ['acont', 'Acontecimentos']];
+  var MENU = [['inicio', 'Hoje'], ['agenda', 'Planejamento'], ['modelos', 'Modelos'], ['refs', 'Referências'], '-', ['carrossel', 'Carrossel'], ['posts', 'Post'], ['videos', 'Vídeo'], ['editor', 'Editor de vídeo'], ['capas', 'Capas de Reel'], ['acervo', 'Acervo'], '-', ['radar', 'Radar'], ['resultados', 'Resultados'], ['spot', 'App $pot'], '-', ['pub', 'Agendados'], ['acont', 'Acontecimentos']];
   var AREAS = MENU.filter(function (m) { return m !== '-'; }).concat([['ajustes', 'Ajustes']]);
   var BAIXO = [['inicio', 'Hoje'], ['agenda', 'Semana'], ['criar', 'Criar'], ['spot', '$pot'], ['mais', 'Mais']];
-  var NOME = { inicio: 'Hoje', agenda: 'Planejamento', carrossel: 'Carrossel', posts: 'Post', videos: 'Vídeo', modelos: 'Modelos', refs: 'Referências', capas: 'Capas de Reel', acervo: 'Acervo', radar: 'Radar', resultados: 'Resultados', acont: 'Acontecimentos', spot: '$pot', pub: 'Agendados', ajustes: 'Ajustes', mais: 'Todas as áreas' };
-  var OLHO = { agenda: 'Planejamento', carrossel: 'Produção', posts: 'Produção', videos: 'Produção', modelos: 'Identidade visual', refs: 'Estúdio', capas: 'Estúdio / Instagram', acervo: 'Seu material', radar: 'Pauta', resultados: 'Instagram', acont: 'Pauta', spot: 'App $pot', pub: 'Distribuição', ajustes: 'Sua mesa', mais: 'Sua mesa' };
+  var NOME = { inicio: 'Hoje', agenda: 'Planejamento', carrossel: 'Carrossel', posts: 'Post', videos: 'Vídeo', editor: 'Editor de vídeo', modelos: 'Modelos', refs: 'Referências', capas: 'Capas de Reel', acervo: 'Acervo', radar: 'Radar', resultados: 'Resultados', acont: 'Acontecimentos', spot: '$pot', pub: 'Agendados', ajustes: 'Ajustes', mais: 'Todas as áreas' };
+  var OLHO = { agenda: 'Planejamento', carrossel: 'Produção', posts: 'Produção', videos: 'Produção', editor: 'Estúdio / Vídeo', modelos: 'Identidade visual', refs: 'Estúdio', capas: 'Estúdio / Instagram', acervo: 'Seu material', radar: 'Pauta', resultados: 'Instagram', acont: 'Pauta', spot: 'App $pot', pub: 'Distribuição', ajustes: 'Sua mesa', mais: 'Sua mesa' };
   var H1 = { agenda: 'Uma ideia. Uma semana.', modelos: 'Modelos da Mesa', acervo: 'Suas fotos e gravações', radar: 'Radar editorial', spot: '$pot' };
   var SUB = {
     agenda: '',
     carrossel: 'Só os carrosséis. Abra um para revisar página por página, pedir ajuste ou agendar.',
     posts: 'Posts de uma imagem só e Stories. Abra um para revisar, pedir ajuste ou agendar.',
     videos: 'Vídeos prontos para aprovar e vídeos para gravar. As suas gravações e os trechos ficam no Acervo.',
+    editor: 'Cada frase da sua fala ganha o que entra na tela: cartões, número, gráfico, frase digitando, zoom. Veja ao vivo, mude o que quiser ou peça por escrito ou falando.',
     acervo: 'Tudo o que você subiu. Apague o que não quer, marque os trechos bons e descarte os ruins: eu só uso o que você deixou.',
     radar: 'Ideias para as próximas semanas, cada uma com o motivo e como saber se deu certo.',
     resultados: 'Como cada post foi no Instagram.',
@@ -83,7 +85,7 @@
     var aj = $('#pl-ajustes'); if (aj) { aj.className = 'pl-ajustes' + (raiz === 'ajustes' ? ' sel' : ''); aj.innerHTML = ic('ajustes') + 'Ajustes' + (c.ajustes ? '<span class="pl-n alerta">' + c.ajustes + '</span>' : ''); }
     var noMais = c.posts + c.videos + (c.ajustes || 0);
     $('#pl-baixo').innerHTML = BAIXO.map(function (m) {
-      var n = m[0] === 'mais' ? noMais : m[0] === 'criar' ? 0 : c[m[0]], sel = raiz === m[0] || (m[0] === 'mais' && ['carrossel', 'posts', 'videos', 'capas', 'modelos', 'refs', 'acervo', 'radar', 'resultados', 'acont', 'pub', 'ajustes', 'mais'].indexOf(raiz) >= 0);
+      var n = m[0] === 'mais' ? noMais : m[0] === 'criar' ? 0 : c[m[0]], sel = raiz === m[0] || (m[0] === 'mais' && ['carrossel', 'posts', 'videos', 'editor', 'capas', 'modelos', 'refs', 'acervo', 'radar', 'resultados', 'acont', 'pub', 'ajustes', 'mais'].indexOf(raiz) >= 0);
       return '<a href="#' + m[0] + '" class="' + (sel ? 'sel' : '') + (m[0] === 'criar' ? ' pl-criar' : '') + '">' + ic(m[0]) + m[1] + (n ? '<span class="pl-n">' + n + '</span>' : '') + '</a>';
     }).join('');
     var cr = $('#pl-baixo .pl-criar'); if (cr) cr.onclick = function (e) { e.preventDefault(); abrirCriar(); };
@@ -336,6 +338,7 @@
         var g2 = document.createElement('div'); g2.className = 'pl-grade'; gravar.forEach(function (x) { g2.appendChild(cartaoPeca(x)); }); el.appendChild(g2);
       }
     }
+    el.insertAdjacentHTML('afterbegin', '<div class="cartao pl-ir-acervo ev-chamada"><div><b>Editor de vídeo com motion pela fala</b><small>Cada frase vira cartão, número, gráfico ou frase digitando, no ritmo da sua fala. Você vê ao vivo e corrige por escrito ou falando.</small></div><a class="bt-az" href="#editor">Abrir o editor</a></div>');
     el.insertAdjacentHTML('beforeend', '<div class="cartao pl-ir-acervo"><div><b>Suas gravações e trechos estão no Acervo</b><small>Suba vídeos novos, marque os trechos bons e descarte os que não gostou. Eu alterno as cenas para não repetir a mesma imagem.</small></div><a class="bt-az" href="#acervo/videos">Abrir o Acervo</a></div>');
   }
 
@@ -570,6 +573,7 @@
     else if (raiz === 'posts') telaPosts();
     else if (raiz === 'videos') telaVideos();
     else if (raiz === 'acervo') telaAcervo(p[1] === 'videos' || p[1] === 'fotos' ? p[1] : null);
+    else if (raiz === 'editor') window.MesaEditorVideo.abrir(p[1] ? decodeURIComponent(p.slice(1).join('/')) : null);
     else if (raiz === 'radar') telaRadar();
     else if (raiz === 'resultados') telaResultados();
     else if (raiz === 'ajustes') telaAjustes();

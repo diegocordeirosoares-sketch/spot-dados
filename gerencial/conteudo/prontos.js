@@ -335,7 +335,7 @@
     rolarFoco(rolar);
   }
   window.__dadosSemana = function () { return dados; };
-  window.__focar = focar; window.__itens = function () { return itens(); }; window.__itensTodos = function () { return itens(true); }; window.__cartao = cartao; window.__estadoDe = estadoDe;
+  window.__pedirAjuste = pedirAjuste; window.__focar = focar; window.__itens = function () { return itens(); }; window.__itensTodos = function () { return itens(true); }; window.__cartao = cartao; window.__estadoDe = estadoDe;
   window.__partes = partes; window.__quandoTxt = quando; window.__horaTxt = hora; window.__postDaSemana = postDaSemana; window.__hojeBR = hojeBR;
   window.__desenharSemana = function () { desenhar(); };
   window.__mostrarMontando = function (v) { if (selecionado === v.id) $('#fv-montando').hidden = false; };
@@ -349,7 +349,8 @@
   $('#sm-rascunho').addEventListener('click', function () { mexeu = true; if (window.__ir) return window.__ir('posts/rascunho'); focar('rascunho'); });
 
   /* ---------- pedir ajuste: vai para spot-edicao/semana/pedidos/ e o Claude refaz ---------- */
-  function pedirAjuste(it) {
+  function pedirAjuste(it, op) {
+    op = op || {};
     var d = $('#aj-dlg'), FL = window.MesaFala; $('#aj-titulo').textContent = it.titulo; $('#aj-texto').value = ''; d.hidden = false;
     if (FL) FL.limpar();
     setTimeout(function () { if (!(FL && FL.gravando())) $('#aj-texto').focus(); }, 50);
@@ -358,7 +359,7 @@
       (FL ? FL.parar() : Promise.resolve()).then(function () {
       var txt = $('#aj-texto').value.trim(), au = FL && FL.audio(); if (!txt && !au) return;
       d.hidden = true;
-      var id = E.carimbo(), ped = { versao: 1, post: it.id, pedido: txt, criadoEm: new Date().toISOString() };
+      var id = E.carimbo(), ped = Object.assign({ versao: 1, post: it.id, pedido: txt, criadoEm: new Date().toISOString() }, op.extra || {});
       E.pedirSenha().then(function () {
         if (!au) return;
         // fala gravada: o áudio vai antes do pedido (o workflow dispara pelo pedido e precisa achar o áudio)
@@ -369,7 +370,7 @@
         return E.gravar('semana/pedidos/' + id + '-' + it.id + '.json', E.b64DeTexto(JSON.stringify(ped, null, 1)), 'Ajuste pedido: ' + it.titulo, 'spot-edicao', 'main');
       }).then(function () {
         if (FL) FL.limpar();
-        it.ajuste = { pedido: txt || 'Pedido falado (transcrevendo o áudio)', estado: 'pedido' }; focar(it.id);
+        it.ajuste = { pedido: txt || 'Pedido falado (transcrevendo o áudio)', estado: 'pedido' }; if (op.depois) op.depois(it.ajuste); else focar(it.id);
         window.__aviso('Pedido enviado. Toque em Atualizar daqui a alguns minutos.');
       }, function (e) { if (e && e.message !== 'cancelado') window.__aviso('Não enviou: ' + e.message, true); });
       });
