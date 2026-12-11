@@ -2250,3 +2250,13 @@ body.em-web #p-agora.pane{padding-bottom:calc(70px + env(safe-area-inset-bottom)
 .sw-voce .bom,.sw-voce .ruim{font-weight:650;white-space:nowrap}
 .md-acoes .md-apagar{white-space:nowrap}
 body.em-web .mc-novo.mc-dia .mc-cab b{-webkit-line-clamp:4}
+/* 11/12 (Diego): enquanto o $pot informa, a fala fica em alto relevo, destacada do fundo.
+   Duas intensidades para escolher: body.relevo-suave e body.relevo-forte (padrão da prévia: suave) */
+body.em-web #p-agora .conversa{transition:background-color .35s ease,box-shadow .35s ease,transform .35s ease,border-color .35s ease}
+body.em-web.relevo-suave #p-agora .conversa.cv-info,body.em-web.relevo-forte #p-agora .conversa.cv-info{margin-left:-12px!important;margin-right:-12px!important;padding-left:12px;padding-right:12px;border-radius:16px;border-top-color:transparent}
+body.em-web.relevo-suave #p-agora .conversa.cv-info{background:linear-gradient(180deg,#1F2226,#1A1C20);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 10px 22px -10px rgba(0,0,0,.75);transform:translateY(-1px)}
+body.em-web.relevo-forte #p-agora .conversa.cv-info{background:linear-gradient(180deg,#2A2E34,#1D2024);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(0,0,0,.5),0 2px 0 rgba(0,0,0,.45),0 18px 34px -12px rgba(0,0,0,.9);transform:translateY(-3px)}
+body.em-web.relevo-forte #p-agora .conversa.cv-info .cv-txt{text-shadow:0 1px 0 rgba(0,0,0,.55)}
+body.em-web.relevo-suave #p-agora .conversa.cv-info:before{background:#1F2226;border-color:rgba(255,255,255,.07)}
+body.em-web.relevo-forte #p-agora .conversa.cv-info:before{background:#2A2E34;border-color:rgba(255,255,255,.14)}
+@media (prefers-reduced-motion:reduce){body.em-web #p-agora .conversa{transition:none}}
