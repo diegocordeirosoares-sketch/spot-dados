@@ -182,9 +182,10 @@
                 f.querySelector('.av-bom').hidden = des;
                 f.querySelector('.av-desc').textContent = des ? 'Voltar a usar' : 'Descartar';
               };
-              f.innerHTML = '<img alt=""><figcaption></figcaption><div class="av-esc"><button type="button" class="av-bom"></button><button type="button" class="av-desc"></button></div>';
+              f.innerHTML = '<div class="av-midia"><img alt=""><button type="button" class="av-play" aria-label="Ver o trecho"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button><span class="av-dur">7 s</span></div><figcaption></figcaption><div class="av-esc"><button type="button" class="av-bom"></button><button type="button" class="av-desc"></button></div>';
               box.appendChild(f); pintar();
               blobUrl(x.foto, 'image/jpeg').then(function (u) { f.querySelector('img').src = u; });
+              tocavel(f, x);
               var salvar = function (msg) {
                 f.classList.add('salvando');
                 return E.pedirSenha().then(function () { return escreverJSON('acervo/videos/' + it.name + '/escolhas.json', { versao: 1, descartados: esc.descartados, favoritos: esc.favoritos, atualizadoEm: new Date().toISOString() }, msg); })
@@ -222,6 +223,26 @@
     });
   }
   $('#av-atualizar').addEventListener('click', listarVideos);
+
+  /* prévia do trecho: toca ali mesmo, com som, antes de marcar Bom ou Descartar; só um toca por vez */
+  function tocavel(f, x) {
+    var m = f.querySelector('.av-midia'), bt = m.querySelector('.av-play');
+    if (!x.video) { bt.hidden = true; return; }
+    var abrir = function () {
+      var v = m.querySelector('video');
+      if (v) { if (v.paused) { pararOutros(v); v.play(); } else v.pause(); return; }
+      m.classList.add('carregando');
+      blobUrl(x.video, 'video/mp4').then(function (u) {
+        m.classList.remove('carregando');
+        v = document.createElement('video'); v.src = u; v.playsInline = true; v.loop = true; v.controls = true; v.preload = 'auto';
+        v.setAttribute('playsinline', ''); m.insertBefore(v, m.firstChild); m.classList.add('tocando');
+        v.onplay = function () { m.classList.add('tocando'); }; v.onpause = function () { m.classList.remove('tocando'); };
+        pararOutros(v); v.play().catch(function () { v.muted = true; v.play(); });
+      }, function () { m.classList.remove('carregando'); window.__aviso('Não abriu o trecho.', true); });
+    };
+    bt.onclick = abrir; m.querySelector('img').onclick = abrir;
+  }
+  function pararOutros(atual) { Array.prototype.forEach.call(document.querySelectorAll('.av-midia video'), function (v) { if (v !== atual) v.pause(); }); }
 
   /* ---------- trocar trecho e texto da tela de um vídeo pronto ---------- */
   function livres() {
