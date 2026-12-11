@@ -49,8 +49,15 @@
   window.__versaoDe = versaoDe;
   /* ---------- semana em agenda ---------- */
   var dados = null, selecionado = 'rascunho', mexeu = false, diaSel = null;
-  function itens() {
+  function recusado(id) { // recusado nesta versão
+    var F = window.MesaFila, r = F && F.recusado && F.recusado(id); if (!r) return false;
+    var it = (dados.posts || []).concat(dados.videos || []).filter(function (x) { return x.id === id; })[0];
+    return !!it && r.versao === versaoDe(it);
+  }
+  window.__recusado = function (id) { return !!dados && recusado(id); };
+  function itens(todos) {
     if (!dados) return [];
+    if (!todos) return itens(true).filter(function (x) { return !recusado(x.id); });
     return (dados.posts || []).map(function (p) { return { id: p.id, p: p, q: p.sugestao.quando }; })
       .concat((dados.videos || []).map(function (v) { return { id: v.id, v: v, q: v.sugestao.quando }; }))
       .sort(function (a, b) { return new Date(a.q) - new Date(b.q); });
@@ -172,7 +179,7 @@
     selecionado = id === 'novo' ? 'rascunho' : id;
     Array.prototype.forEach.call(document.querySelectorAll('.it'), function (b) { b.classList.toggle('sel', b.dataset.id === selecionado); });
     $('#foco-roteiro').hidden = true; $('#foco-video').hidden = true; document.body.classList.remove('so-video');
-    $('#bt-ajuste').hidden = true; if ($('#bt-manual')) $('#bt-manual').hidden = true; if ($('#bt-aprovar')) $('#bt-aprovar').hidden = true; $('#fc-ajuste').hidden = true;
+    $('#bt-ajuste').hidden = true; if ($('#bt-manual')) $('#bt-manual').hidden = true; if ($('#bt-aprovar')) $('#bt-aprovar').hidden = true; if ($('#bt-recusar')) $('#bt-recusar').hidden = true; $('#fc-ajuste').hidden = true;
     if (id === 'rascunho' || id === 'novo') {
       window.__abrirRascunho(id === 'novo');
       cabecalho('Seu rascunho', 'Guardado neste aparelho. Escolha onde vai sair, confira e publique ou agende.', null);
@@ -181,7 +188,7 @@
       window.__sugestao = null; window.__modoVideo(true);
       cabecalho('Vídeo', 'Escolha o vídeo gravado, escreva o texto na tela e mande editar ou publicar.', null);
     } else {
-      var x = itens().filter(function (y) { return y.id === id; })[0]; if (!x) return;
+      var x = itens(true).filter(function (y) { return y.id === id; })[0]; if (!x) return;
       if (x.v && x.v.arquivo) return focarVideoPronto(x, rolar);
       if (x.v) {
         window.__modoVideo(false); $('#modo-post').hidden = true; $('#foco-roteiro').hidden = false;
@@ -195,7 +202,7 @@
           ? 'Este é falado: grave olhando para a câmera e use "Já gravei" para montar com o texto na tela.'
           : 'Não precisa gravar só para este vídeo. Suba qualquer gravação sua em Seus vídeos: eu corto os melhores trechos e este vídeo sai montado sozinho, com o texto na tela e a legenda.';
         $('#rt-acervo').hidden = falado;
-        $('#rt-acervo').onclick = function () { if (window.__ir) return window.__ir('videos'); mostrarSemana(); window.__aba('videos'); };
+        $('#rt-acervo').onclick = function () { if (window.__ir) return window.__ir('acervo/videos'); mostrarSemana(); window.__aba('videos'); };
         $('#rt-copiar').onclick = function () { navigator.clipboard.writeText(x.v.roteiro.replace(/\*/g, '')).then(function () { window.__aviso('Roteiro copiado'); }); };
         $('#rt-gravei').onclick = function () {
           document.body.classList.remove('so-roteiro');
@@ -209,7 +216,7 @@
       window.__abrirPost(it.post, { id: it.id, base: marca(JSON.stringify(it.post)) });
       cabecalho(it.titulo, 'Sugestão: ' + quando(it.sugestao.quando) + ' no ' + onde(it.sugestao.destinos) + '. ' + (it.porque || ''), estadoDe(it) || ['', 'Para aprovar']);
       $('#bt-ajuste').hidden = false; $('#bt-ajuste').onclick = function () { pedirAjuste(it); };
-      botaoManual(it); botaoAprovar(it);
+      botaoManual(it); botaoAprovar(it); botaoRecusar(it);
       $('#rd-quando').textContent = 'Sugestão: ' + quando(it.sugestao.quando);
       mostrarAjuste(it);
     }
@@ -233,6 +240,29 @@
     };
   }
   window.__botaoAprovar = botaoAprovar;
+  /* Recusar esta versão: some das listas (dá para desfazer em "Versões recusadas") */
+  function recusar(it, sim) {
+    var F = window.MesaFila, motivo = '';
+    if (sim) {
+      motivo = prompt('Recusar "' + it.titulo.replace(/\*/g, '') + '"? Ela sai das listas e não vai para o Instagram. Se quiser, diga o que não gostou: eu uso para fazer outra.', '');
+      if (motivo === null) return Promise.reject(new Error('cancelado'));
+    }
+    return F.recusar([{ id: it.id, versao: versaoDe(it) }], sim, motivo).then(function () {
+      window.__aviso(sim ? 'Versão recusada. Está em "Versões recusadas" se quiser desfazer.' : 'Recusa desfeita. A peça voltou para a lista.');
+    }, function (e) { if (e && e.message !== 'cancelado') window.__aviso('Não recusou: ' + e.message, true); throw e; });
+  }
+  window.__recusar = function (x, sim) { return recusar(x.p || x.v || x, sim).catch(function () {}); };
+  function botaoRecusar(it) {
+    var b = $('#bt-recusar'), F = window.MesaFila; if (!b || !F || !F.recusar) return;
+    var f = F.doPost && F.doPost(it.id), rec = recusado(it.id);
+    b.hidden = !!f || !!F.manual(it.id);
+    b.querySelector('.so-pc').textContent = rec ? 'Desfazer recusa' : 'Recusar esta versão';
+    b.querySelector('.so-fone').textContent = rec ? 'Desfazer' : 'Recusar';
+    b.onclick = function () {
+      b.disabled = true;
+      recusar(it, !rec).then(function () { b.disabled = false; if (!rec && window.__voltar) window.__voltar(); else botaoRecusar(it); }, function () { b.disabled = false; });
+    };
+  }
   /* "Já publiquei por fora": marca à mão, vale em qualquer aparelho */
   function botaoManual(it) {
     var b = $('#bt-manual'), F = window.MesaFila; if (!b || !F) return;
@@ -276,7 +306,7 @@
       window.__mudarTela(v, t, $('#fv-cta').value.trim());
     };
     $('#fv-montando').hidden = !v.montando;
-    $('#bt-ajuste').hidden = false; $('#bt-ajuste').onclick = function () { pedirAjuste(v); }; mostrarAjuste(v); botaoAprovar(v);
+    $('#bt-ajuste').hidden = false; $('#bt-ajuste').onclick = function () { pedirAjuste(v); }; mostrarAjuste(v); botaoAprovar(v); botaoRecusar(v);
     botaoManual(v);
     var rot = $('#fv-rot'); rot.hidden = !v.roteiro; if (v.roteiro) rot.innerHTML = '<b>O que está no vídeo</b>' + E.esc(v.roteiro).replace(/\*/g, '').replace(/\n/g, '<br>');
     var el = $('#fv-video'), nota = $('#fv-nota');
@@ -305,7 +335,7 @@
     rolarFoco(rolar);
   }
   window.__dadosSemana = function () { return dados; };
-  window.__focar = focar; window.__itens = itens; window.__cartao = cartao; window.__estadoDe = estadoDe;
+  window.__pedirAjuste = pedirAjuste; window.__focar = focar; window.__itens = function () { return itens(); }; window.__itensTodos = function () { return itens(true); }; window.__cartao = cartao; window.__estadoDe = estadoDe;
   window.__partes = partes; window.__quandoTxt = quando; window.__horaTxt = hora; window.__postDaSemana = postDaSemana; window.__hojeBR = hojeBR;
   window.__desenharSemana = function () { desenhar(); };
   window.__mostrarMontando = function (v) { if (selecionado === v.id) $('#fv-montando').hidden = false; };
@@ -319,7 +349,8 @@
   $('#sm-rascunho').addEventListener('click', function () { mexeu = true; if (window.__ir) return window.__ir('posts/rascunho'); focar('rascunho'); });
 
   /* ---------- pedir ajuste: vai para spot-edicao/semana/pedidos/ e o Claude refaz ---------- */
-  function pedirAjuste(it) {
+  function pedirAjuste(it, op) {
+    op = op || {};
     var d = $('#aj-dlg'), FL = window.MesaFala; $('#aj-titulo').textContent = it.titulo; $('#aj-texto').value = ''; d.hidden = false;
     if (FL) FL.limpar();
     setTimeout(function () { if (!(FL && FL.gravando())) $('#aj-texto').focus(); }, 50);
@@ -328,7 +359,7 @@
       (FL ? FL.parar() : Promise.resolve()).then(function () {
       var txt = $('#aj-texto').value.trim(), au = FL && FL.audio(); if (!txt && !au) return;
       d.hidden = true;
-      var id = E.carimbo(), ped = { versao: 1, post: it.id, pedido: txt, criadoEm: new Date().toISOString() };
+      var id = E.carimbo(), ped = Object.assign({ versao: 1, post: it.id, pedido: txt, criadoEm: new Date().toISOString() }, op.extra || {});
       E.pedirSenha().then(function () {
         if (!au) return;
         // fala gravada: o áudio vai antes do pedido (o workflow dispara pelo pedido e precisa achar o áudio)
@@ -339,7 +370,7 @@
         return E.gravar('semana/pedidos/' + id + '-' + it.id + '.json', E.b64DeTexto(JSON.stringify(ped, null, 1)), 'Ajuste pedido: ' + it.titulo, 'spot-edicao', 'main');
       }).then(function () {
         if (FL) FL.limpar();
-        it.ajuste = { pedido: txt || 'Pedido falado (transcrevendo o áudio)', estado: 'pedido' }; focar(it.id);
+        it.ajuste = { pedido: txt || 'Pedido falado (transcrevendo o áudio)', estado: 'pedido' }; if (op.depois) op.depois(it.ajuste); else focar(it.id);
         window.__aviso('Pedido enviado. Toque em Atualizar daqui a alguns minutos.');
       }, function (e) { if (e && e.message !== 'cancelado') window.__aviso('Não enviou: ' + e.message, true); });
       });

@@ -100,9 +100,13 @@
       return Promise.all((l || []).map(function (x) { return x.type === 'dir' ? arquivosDe(x.path) : [x.path]; }));
     }).then(function (ls) { return [].concat.apply([], ls); });
   }
-  function apagarPasta(caminho, msg, t) {
-    t = t || 1; caminho = caminho.replace(/\/$/, '');
-    return E.pedirSenha().then(function () { return arquivosDe(caminho); }).then(function (arqs) {
+  function apagarPasta(caminho, msg) {
+    caminho = caminho.replace(/\/$/, '');
+    return apagarLista(function () { return arquivosDe(caminho); }, msg);
+  }
+  function apagarLista(quais, msg, t) {
+    t = t || 1;
+    return E.pedirSenha().then(quais).then(function (arqs) {
       if (!arqs.length) return;
       return E.gh('/git/ref/heads/main', { repo: REPO }).then(function (ref) {
         var pai = ref.object.sha;
@@ -114,7 +118,13 @@
           return E.gh('/git/refs/heads/main', { method: 'PATCH', repo: REPO, body: { sha: nc.sha } });
         });
       });
-    }).catch(function (e) { if (t < 4 && (e.status === 422 || e.status === 409)) return new Promise(function (r) { setTimeout(r, 1500 * t); }).then(function () { return apagarPasta(caminho, msg, t + 1); }); throw e; });
+    }).catch(function (e) { if (t < 4 && (e.status === 422 || e.status === 409)) return new Promise(function (r) { setTimeout(r, 1500 * t); }).then(function () { return apagarLista(quais, msg, t + 1); }); throw e; });
+  }
+  function escreverJSON(caminho, obj, msg) {
+    return E.gh('/contents/' + caminho + '?ref=main&t=' + Date.now(), { repo: REPO, pode404: true }).then(function (r) {
+      var body = { message: msg, content: E.b64DeTexto(JSON.stringify(obj, null, 1) + '\n'), branch: 'main' }; if (r && r.sha) body.sha = r.sha;
+      return E.gh('/contents/' + caminho, { method: 'PUT', repo: REPO, body: body });
+    });
   }
   window.__apagarPasta = apagarPasta;
   $('#av-arquivo').addEventListener('change', function (e) { subirVideos(e.target.files); e.target.value = ''; });
@@ -136,7 +146,7 @@
         var card = document.createElement('div'); card.className = 'av-grav';
         card.innerHTML = '<div class="av-cab"><b>Gravação de ' + dataQuando(it.name) + '</b><span class="nota" data-st>Preparando os trechos…</span><button type="button" class="mini-bt av-apagar">Apagar gravação</button></div><div class="av-trechos"></div>';
         el.appendChild(card);
-        var info = null; api('acervo/videos/' + it.name + '/info.json').then(function (i) { info = i; if (i && i.nome) card.querySelector('b').insertAdjacentHTML('afterend', '<small class="nota av-nome">' + E.esc(i.nome) + ', ' + (i.tamanho / 1048576).toFixed(1).replace('.', ',') + ' MB</small>'); marcarRepetida(); });
+        var info = null; api('acervo/videos/' + it.name + '/info.json').then(function (i) { info = i; if (i && i.nome) card.querySelector('b').insertAdjacentHTML('afterend', '<small class="nota av-nome">' + E.esc(i.nome) + (i.tamanho ? ', ' + (i.tamanho / 1048576).toFixed(1).replace('.', ',') + ' MB' : '') + '</small>'); marcarRepetida(); });
         var bt = card.querySelector('.av-apagar');
         bt.onclick = function () {
           var emUso = card.querySelectorAll('.av-t.usado').length;
@@ -151,14 +161,51 @@
           var st = card.querySelector('[data-st]'), box = card.querySelector('.av-trechos');
           if (!t) { st.textContent = 'Preparando os trechos. Toque em Atualizar em alguns minutos.'; return; }
           if (t.erro) { st.textContent = 'Não consegui cortar este vídeo: ' + t.erro; return; }
-          var usados = t.trechos.filter(function (x) { return x.usadoEm; }).length;
-          st.textContent = t.trechos.length + ' trechos de 7 s, ' + usados + ' em uso';
-          t.trechos.forEach(function (x) {
-            var f = document.createElement('figure'); f.className = 'av-t' + (x.usadoEm ? ' usado' : '');
-            var v = vids[x.usadoEm];
-            f.innerHTML = '<img alt=""><figcaption>' + (x.usadoEm ? 'Em uso: ' + E.esc(v ? v.titulo.replace(/^Vídeo [^:]+: /, '') : x.usadoEm) : 'Livre') + '</figcaption>';
-            box.appendChild(f);
-            blobUrl(x.foto, 'image/jpeg').then(function (u) { f.querySelector('img').src = u; });
+          api('acervo/videos/' + it.name + '/escolhas.json').then(function (esc0) {
+            var esc = { descartados: (esc0 && esc0.descartados) || [], favoritos: (esc0 && esc0.favoritos) || [] };
+            function resumo() {
+              var usados = t.trechos.filter(function (x) { return x.usadoEm; }).length, d = esc.descartados.length;
+              st.textContent = t.trechos.length + ' trechos de 7 s, ' + usados + ' em uso' + (d ? ', ' + d + (d > 1 ? ' descartados' : ' descartado') : '');
+              var rep = card.querySelector('.av-mesma');
+              if (usados >= 3 && !rep) card.querySelector('.av-cab').insertAdjacentHTML('afterend', '<p class="av-mesma">' + usados + ' vídeos usam cenas desta mesma gravação. Para não repetir a imagem, suba gravações de lugares diferentes: eu alterno as cenas entre os vídeos.</p>');
+              else if (rep && usados < 3) rep.remove();
+            }
+            resumo();
+            box.insertAdjacentHTML('beforebegin', '<p class="av-dica">Toque em Bom nos trechos que você gostou: eu uso esses primeiro. Descarte os que não quer ver nos vídeos.</p>');
+            t.trechos.forEach(function (x) {
+              var f = document.createElement('figure');
+              var pintar = function () {
+                var des = esc.descartados.indexOf(x.id) >= 0, fav = esc.favoritos.indexOf(x.id) >= 0, v = vids[x.usadoEm];
+                f.className = 'av-t' + (x.usadoEm ? ' usado' : '') + (des ? ' descartado' : '') + (fav ? ' favorito' : '');
+                f.querySelector('figcaption').textContent = des ? 'Descartado: não entra nos vídeos' : x.usadoEm ? 'Em uso: ' + (v ? v.titulo.replace(/^Vídeo [^:]+: /, '').replace(/\*/g, '') : x.usadoEm) : fav ? 'Bom: entra primeiro' : 'Livre';
+                f.querySelector('.av-bom').textContent = 'Bom'; f.querySelector('.av-bom').setAttribute('aria-pressed', fav ? 'true' : 'false');
+                f.querySelector('.av-bom').hidden = des;
+                f.querySelector('.av-desc').textContent = des ? 'Voltar a usar' : 'Descartar';
+              };
+              f.innerHTML = '<img alt=""><figcaption></figcaption><div class="av-esc"><button type="button" class="av-bom"></button><button type="button" class="av-desc"></button></div>';
+              box.appendChild(f); pintar();
+              blobUrl(x.foto, 'image/jpeg').then(function (u) { f.querySelector('img').src = u; });
+              var salvar = function (msg) {
+                f.classList.add('salvando');
+                return E.pedirSenha().then(function () { return escreverJSON('acervo/videos/' + it.name + '/escolhas.json', { versao: 1, descartados: esc.descartados, favoritos: esc.favoritos, atualizadoEm: new Date().toISOString() }, msg); })
+                  .then(function () { f.classList.remove('salvando'); pintar(); resumo(); }, function (e) { f.classList.remove('salvando'); window.__aviso('Não guardou: ' + e.message, true); });
+              };
+              var tirar = function (l, id) { var i = l.indexOf(id); if (i >= 0) l.splice(i, 1); };
+              f.querySelector('.av-bom').onclick = function () {
+                if (esc.favoritos.indexOf(x.id) >= 0) tirar(esc.favoritos, x.id); else esc.favoritos.push(x.id);
+                salvar('Acervo: trecho bom ' + it.name + '/' + x.id);
+              };
+              f.querySelector('.av-desc').onclick = function () {
+                var des = esc.descartados.indexOf(x.id) >= 0;
+                if (des) { tirar(esc.descartados, x.id); return salvar('Acervo: trecho volta ' + it.name + '/' + x.id); }
+                var v = vids[x.usadoEm], noAr = v && window.__estadoDe && (window.__estadoDe(v) || [])[0] === 'ok';
+                if (v && !noAr && !confirm('Este trecho está no vídeo "' + v.titulo.replace(/^Vídeo [^:]+: /, '').replace(/\*/g, '') + '". Descartar e montar esse vídeo de novo com outra cena?')) return;
+                esc.descartados.push(x.id); tirar(esc.favoritos, x.id);
+                salvar('Acervo: descarta trecho ' + it.name + '/' + x.id).then(function () {
+                  if (v && !noAr) pedidoVideo(v, { trecho: 'auto', trocar: true, motivo: 'trecho descartado no Acervo' });
+                });
+              };
+            });
           });
         });
       });
@@ -269,7 +316,27 @@
   }
   function listarFotos() {
     var el = $('#af-lista'); el.innerHTML = '<p class="nota">Carregando…</p>';
-    fotos().then(function (l) { $('#af-n').textContent = l.length ? l.length + (l.length > 1 ? ' fotos' : ' foto') : ''; grade(el, l, function () {}); },
+    fotos().then(function (l) {
+      var conta = function () { var n = el.querySelectorAll('.af-f').length; $('#af-n').textContent = n ? n + (n > 1 ? ' fotos' : ' foto') : ''; };
+      grade(el, l, function () {});
+      Array.prototype.forEach.call(el.querySelectorAll('.af-f'), function (b, i) {
+        var f = l[i], w = document.createElement('div'); w.className = 'af-item';
+        b.parentNode.insertBefore(w, b); w.appendChild(b);
+        var quando = f.info.usadaEm ? 'Usada em ' + f.info.usadaEm + (f.info.usadaQuando ? ', ' + f.info.usadaQuando : '') : 'Ainda não usada';
+        b.querySelector('span').textContent = f.info.nota && f.info.nota !== 'Usada num slide' ? f.info.nota : quando;
+        if (f.info.nota && f.info.nota !== 'Usada num slide') b.insertAdjacentHTML('beforeend', '<span class="af-uso">' + E.esc(quando) + '</span>');
+        var ap = document.createElement('button'); ap.type = 'button'; ap.className = 'af-apagar'; ap.textContent = 'Apagar'; ap.setAttribute('aria-label', 'Apagar esta foto');
+        ap.onclick = function () {
+          if (!confirm('Apagar esta foto do acervo?' + (f.info.usadaEm ? ' Ela está em ' + f.info.usadaEm + ': o post continua como está.' : '') + ' Não dá para desfazer.')) return;
+          ap.disabled = true; ap.textContent = 'Apagando…';
+          apagarLista(function () { return E.listar('acervo/fotos', REPO).then(function (l) { return (l || []).filter(function (x) { return x.name.indexOf(f.id + '.') === 0; }).map(function (x) { return x.path; }); }); }, 'Acervo: apaga a foto ' + f.id).then(function () {
+            w.remove(); conta(); window.__aviso('Foto apagada.');
+          }, function (e) { ap.disabled = false; ap.textContent = 'Apagar'; window.__aviso('Não apagou: ' + e.message, true); });
+        };
+        w.appendChild(ap);
+      });
+      conta();
+    },
       function (e) { el.innerHTML = '<p class="nota">Não abriu: ' + E.esc(e.message || '') + '</p>'; });
   }
   $('#af-atualizar').addEventListener('click', listarFotos);

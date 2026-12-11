@@ -7,7 +7,7 @@ const dados=JSON.parse(fs.readFileSync(process.env.PRONTOS));
 const ctx=await b.newContext(fone?{...devices['iPhone 13']}:{viewport:{width:1440,height:900}});
 const p=await ctx.newPage();const er=[],falhas=[];const ok=(c,m)=>{if(!c)falhas.push(m)};
 p.on('pageerror',e=>er.push(String(e)));p.on('console',m=>{if(m.type()==='error'&&!/404/.test(m.text()))er.push(m.text())});p.setDefaultTimeout(15000);
-const reg={puts:[],leituras:0};await mock(p,reg);
+p.on('dialog',d=>d.accept());const reg={puts:[],leituras:0};await mock(p,reg);
 await p.goto('http://localhost:8765/gerencial/conteudo/#agenda');await mock.cofre(p);await p.reload();
 await p.click('#pr-abrir');await p.fill('#senha-in','senha-teste');await p.click('#senha-ok');
 await p.waitForSelector('#pr-lista .it[data-id^="2026"]',{state:'attached'});await p.waitForTimeout(800);
@@ -22,10 +22,22 @@ async function abrir(id){
 }
 // 1. abas
 ok(await p.isVisible(fone?'#pl-baixo':'#pl-menu'),'menu não aparece');
-await p.evaluate(()=>location.hash='videos');await p.waitForTimeout(1500);
-ok(await p.isVisible('#sec-videos')&&!(await p.isVisible('#semana')),'aba Seus vídeos não abriu');
+await p.evaluate(()=>location.hash='acervo/videos');await p.waitForTimeout(1500);
+ok(await p.isVisible('#sec-videos')&&!(await p.isVisible('#semana')),'Acervo, gravações, não abriu');
+ok(await p.isVisible('#ac-abas'),'abas do Acervo não aparecem');
 ok(await p.$$eval('#av-lista .av-t',x=>x.length)>0,'trechos do acervo não aparecem');
 ok(/Em uso/.test(await p.textContent('#av-lista')),'trecho em uso não aparece');
+await p.waitForSelector('#av-lista .av-t .av-bom');
+// escolher trechos: Bom, Descartar livre, Descartar em uso (remonta o vídeo)
+const livre=await p.$('#av-lista .av-t:not(.usado)');await livre.$eval('.av-bom',b=>b.click());await p.waitForTimeout(600);
+let ej=reg.puts.filter(c=>/escolhas\.json$/.test(c)).pop();ok(ej&&JSON.parse(reg.arquivos[ej]).favoritos.length===1,'Bom não gravou o favorito');
+ok(await livre.evaluate(e=>e.classList.contains('favorito')),'trecho bom sem destaque');
+const livre2=await p.$('#av-lista .av-t:not(.usado):not(.favorito)');await livre2.$eval('.av-desc',b=>b.click());await p.waitForTimeout(600);
+ej=reg.puts.filter(c=>/escolhas\.json$/.test(c)).pop();ok(ej&&JSON.parse(reg.arquivos[ej]).descartados.length===1,'Descartar não gravou');
+ok(await livre2.evaluate(e=>e.classList.contains('descartado')),'trecho descartado sem marca');
+const usado=await p.$('#av-lista .av-t.usado');
+if(usado){await usado.$eval('.av-desc',b=>b.click());await p.waitForTimeout(900);
+  const pv=reg.puts.filter(c=>c.startsWith('semana/pedidos-video/')).pop();ok(pv&&JSON.parse(reg.arquivos[pv]).trecho==='auto','descartar trecho em uso não pediu outra cena');}
 await p.screenshot({path:O+'1-seus-videos.png',fullPage:true});
 // sobe um vídeo
 await p.setInputFiles('#av-arquivo','/tmp/ux/fake.mp4');await p.waitForTimeout(1500);
@@ -39,7 +51,12 @@ await p.fill('#af-nota-nova','teste de nota');await p.setInputFiles('#af-arquivo
 ok(reg.puts.some(c=>/^acervo\/fotos\/[\d-]+\.jpg$/.test(c)),'foto não subiu');const nj=reg.puts.find(c=>/^acervo\/fotos\/[\d-]+\.json$/.test(c));
 ok(nj&&/teste de nota/.test(reg.arquivos[nj].toString()),'nota da foto não foi junto');
 await p.waitForTimeout(800);ok(await p.$$eval('#af-lista .af-f',x=>x.length)>=2,'foto nova não aparece na lista');
+ok(p.url().includes('#acervo/fotos'),'#fotos não levou ao Acervo');
 await p.screenshot({path:O+'2-suas-fotos.png',fullPage:true});
+const nFotos=await p.$$eval('#af-lista .af-item',x=>x.length);ok(nFotos>0,'fotos sem botão Apagar');
+await p.click('#af-lista .af-item >> nth=0 >> .af-apagar');await p.waitForTimeout(900);
+ok((reg.apagados||[]).some(x=>/^acervo\/fotos\/.+\.jpg$/.test(x)),'Apagar não apagou a foto');
+ok(await p.$$eval('#af-lista .af-item',x=>x.length)===nFotos-1,'foto apagada continua na lista');
 // 3. post: foto do acervo, voltar pelo botão, Esc e navegador, cabeçalho fixo
 const car=dados.posts.find(x=>x.post&&x.post.tipo==='B'&&x.sugestao.quando>'2026-12-10');
 await abrir(car.id);ok(await aberto(),'post não abriu');
@@ -73,5 +90,5 @@ if(vp){await abrir(vp.id);await p.waitForTimeout(1500);ok(await p.isVisible('#fv
 const vg=dados.videos.find(v=>!v.arquivo&&!/^Fala \(1 min/.test(v.roteiro));
 await abrir(vg.id);ok(await p.isVisible('#rt-acervo'),'botão Subir gravação não aparece');ok(await p.isVisible('#rt-leg'),'legenda do vídeo para gravar não aparece');
 await p.screenshot({path:O+'8-para-gravar.png',fullPage:true});
-await p.click('#rt-acervo');await p.waitForTimeout(800);ok(!(await aberto())&&(await p.isVisible('#sec-videos')),'Subir gravação não levou a Seus vídeos');
+await p.click('#rt-acervo');await p.waitForTimeout(800);ok(!(await aberto())&&(await p.isVisible('#sec-videos'))&&p.url().includes('#acervo/videos'),'Subir gravação não levou ao Acervo');
 console.log(JSON.stringify({modo,falhas,er}));await b.close();})();

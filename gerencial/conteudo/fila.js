@@ -3,10 +3,10 @@
    devolve para a fila, acusa repetidos e guarda o "Publicado por mim" (spot-edicao/semana/manual.json). */
 (function () {
   'use strict';
-  var E = window.MesaEdicao, REPO = 'spot-dados', PRIV = 'spot-edicao', MANUAL = 'semana/manual.json', APROV = 'semana/aprovados.json';
+  var E = window.MesaEdicao, REPO = 'spot-dados', PRIV = 'spot-edicao', MANUAL = 'semana/manual.json', APROV = 'semana/aprovados.json', RECUS = 'semana/recusados.json';
   var RAMO = (location.search.match(/ramo=([\w\/.-]+)/) || [])[1] || 'main';
   var NOMES = { feed: 'Feed', reels: 'Reels', stories: 'Stories' };
-  var itens = [], manual = {}, aprovados = {}, carregado = false, carregando = null;
+  var itens = [], manual = {}, aprovados = {}, recusados = {}, carregado = false, carregando = null;
 
   function dataDoId(id) { var m = String(id).match(/^(\d{4})(\d{2})(\d{2})/); return m ? new Date(m[1] + '-' + m[2] + '-' + m[3] + 'T12:00:00-03:00') : null; }
   function tituloDe(p) {
@@ -41,10 +41,11 @@
       return Promise.all([
         E.listar('ig', REPO),
         E.lerJSON(MANUAL, PRIV).catch(function () { return null; }),
-        E.lerJSON(APROV, PRIV).catch(function () { return null; })
+        E.lerJSON(APROV, PRIV).catch(function () { return null; }),
+        E.lerJSON(RECUS, PRIV).catch(function () { return null; })
       ]);
     }).then(function (r) {
-      manual = r[1] || {}; aprovados = r[2] || {};
+      manual = r[1] || {}; aprovados = r[2] || {}; var rec0 = JSON.stringify(recusados); recusados = r[3] || {}; if (JSON.stringify(recusados) !== rec0) document.dispatchEvent(new CustomEvent('mesa-recusados'));
       var pastas = (r[0] || []).filter(function (x) { return x.type === 'dir' && !/teste/.test(x.name) && (dataDoId(x.name) || 0) >= limite; });
       return Promise.all(pastas.map(function (x) {
         return Promise.all([E.lerJSON('ig/' + x.name + '/pedido.json', REPO, RAMO).catch(function () { return null; }),
@@ -107,6 +108,17 @@
       return escrever(APROV, m, (sim ? 'Aprovado: ' : 'Aprovação desfeita: ') + lista.map(function (x) { return x.id; }).join(', '), PRIV);
     }).then(function () { document.dispatchEvent(new CustomEvent('mesa-fila')); });
   }
+  /* Recusar uma versão (11/12): some das listas, fica em "Versões recusadas" com Desfazer.
+     Vale só para esta versão: se eu refizer a peça, ela volta para revisão. */
+  function recusar(lista, sim, motivo) { // lista = [{ id, versao }]
+    return E.pedirSenha().then(function () { return E.lerJSON(RECUS, PRIV).catch(function () { return null; }); }).then(function (m) {
+      m = m || {};
+      lista.forEach(function (x) { if (sim) m[x.id] = { versao: x.versao, em: agoraBR(), motivo: motivo || '' }; else delete m[x.id]; });
+      recusados = m;
+      if (sim) { var a = null; lista.forEach(function (x) { if (aprovados[x.id]) a = true; }); if (a) aprovar(lista, false).catch(function () {}); }
+      return escrever(RECUS, m, (sim ? 'Versão recusada: ' : 'Recusa desfeita: ') + lista.map(function (x) { return x.id; }).join(', '), PRIV);
+    }).then(function () { document.dispatchEvent(new CustomEvent('mesa-recusados')); document.dispatchEvent(new CustomEvent('mesa-fila')); });
+  }
   function porId(id) { return itens.filter(function (x) { return x.id === id; })[0]; }
   function doPost(postId) { // o pedido mais importante deste post: no ar, agendado, publicando, erro
     var l = itens.filter(function (x) { return x.postId === postId && x.sit !== 'cancelado'; });
@@ -168,6 +180,7 @@
     agendados: function () { return itens.filter(function (x) { return x.sit === 'agendado' || x.sit === 'publicando'; }); },
     doPost: doPost, manual: function (postId) { return manual[postId] || null; }, marcarManual: marcarManual,
     aprovado: function (id) { return aprovados[id] || null; }, aprovar: aprovar,
+    recusado: function (id) { return recusados[id] || null; }, recusar: recusar,
     cancelar: cancelar, voltar: voltar, linha: linha, quandoCurto: quandoCurto
   };
 })();

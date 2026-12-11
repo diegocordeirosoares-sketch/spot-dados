@@ -198,7 +198,6 @@
       M.desenhar(c, cp, atual);
       b.addEventListener('click', function () {
         var s = post.slides[atual]; s.layout = l[0];
-        if (l[0] === 'resultado' && !s.numero) s.numero = '0,00%';
         if (l[0] !== 'texto' && l[0] !== 'resultado' && !s.imagem) aviso('Escolha uma foto para este slide em "Trocar foto"');
         mudou(true);
       });

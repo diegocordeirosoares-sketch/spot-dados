@@ -10,9 +10,9 @@
 
   var caixa = document.createElement('div'); caixa.className = 'fl-caixa'; caixa.id = 'fl-caixa';
   caixa.innerHTML = '<button type="button" class="fl-bt" id="fl-bt" aria-label="Falar o pedido"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>' +
-    '<div class="fl-meio"><b id="fl-st">Falar o pedido</b><span id="fl-sub">Toque no microfone e diga o que quer mudar. Toque de novo para parar.</span><i class="fl-nivel" id="fl-nivel"><i></i></i></div>' +
+    '<div class="fl-meio"><b id="fl-st">Ou fale o pedido</b><span id="fl-sub">Toque no microfone e diga o que quer mudar. Toque de novo para parar.</span><i class="fl-nivel" id="fl-nivel"><i></i></i></div>' +
     '<div class="fl-fim" id="fl-fim" hidden><audio id="fl-audio" controls preload="metadata"></audio><button type="button" class="mini-bt" id="fl-apagar">Apagar áudio</button></div>';
-  var alvo = $('#aj-texto'), lab = document.querySelector('label[for="aj-texto"]'); (lab || alvo).parentNode.insertBefore(caixa, lab || alvo);
+  var alvo = $('#aj-texto'); alvo.parentNode.insertBefore(caixa, alvo.nextSibling); // escrever vem primeiro; falar é a outra opção
   // atalho na barra da peça aberta: abre o pedido já gravando
   var aj = $('#bt-ajuste'), bf = document.createElement('button');
   bf.type = 'button'; bf.className = 'leve'; bf.id = 'bt-falar'; bf.hidden = aj.hidden;
@@ -76,7 +76,7 @@
   }
   function limpar() {
     parar(); audio = null; pedacos = []; $('#fl-fim').hidden = true; $('#fl-audio').removeAttribute('src');
-    $('#fl-st').textContent = 'Falar o pedido'; $('#fl-sub').textContent = 'Toque no microfone e diga o que quer mudar. Toque de novo para parar.';
+    $('#fl-st').textContent = 'Ou fale o pedido'; $('#fl-sub').textContent = 'Toque no microfone e diga o que quer mudar. Toque de novo para parar.';
     caixa.classList.remove('on'); atualizarBotao();
   }
   function atualizarBotao() { var ok = $('#aj-ok'); if (ok) ok.disabled = !(alvo.value.trim() || audio); }

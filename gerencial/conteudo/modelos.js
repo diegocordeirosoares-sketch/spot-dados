@@ -34,7 +34,7 @@
         { titulo: 'Tranquilidade *tem data marcada.*', texto: 'Planejar a remessa vale mais do que acertar a cotação do dia.' }
       ], legenda: LEG } },
     { id: 'fechamento', nome: 'Fechamento da semana', fmt: 'post', rot: 'Post, resultado', desc: 'Um número decisivo, com fonte e data.',
-      post: { tipo: 'A', slides: [{ layout: 'resultado', fundo: 'azul', rotulo: 'Fechamento da semana', titulo: 'O que mexeu com o dólar', numeroRotulo: 'Variação na semana', numero: '0,00%', antes: 'Semana anterior: 0,00%', apoio: 'Uma frase de contexto, sem exagero.', fonte: 'Fonte: Banco Central, PTAX de sexta' }], legenda: LEG } },
+      post: { tipo: 'A', slides: [{ layout: 'resultado', fundo: 'azul', rotulo: 'Fechamento da semana', titulo: 'O que mexeu com o dólar', numeroRotulo: 'Variação na semana', numero: '', antes: '', apoio: 'Uma frase de contexto, sem exagero.', fonte: 'Fonte: Banco Central, PTAX de sexta' }], legenda: LEG } },
     { id: 'grafico', nome: 'O gráfico na hora certa', fmt: 'video', rot: 'Reels, até 3 minutos', desc: 'Fala, dado com fonte e volta para a câmera.', video: true,
       dica: 'Grave a fala e envie em Seus vídeos. Eu ponho o gráfico com fonte e data no momento do número.' },
     { id: 'ideia-tela', nome: 'Uma ideia na tela', fmt: 'video', rot: 'Reels, 10 segundos', desc: 'Cena curta, uma pergunta e a conta na legenda.', video: true,

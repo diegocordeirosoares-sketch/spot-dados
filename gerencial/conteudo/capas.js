@@ -11,7 +11,7 @@
   var OPC = [
     { k: 'a', nome: 'Retrato e pergunta', selo: 'Primeiro teste', y: 1330 },
     { k: 'b', nome: 'Cena e contraste', selo: 'Alternativa B', y: 470 },
-    { k: 'c', nome: 'Capa editorial', selo: 'Alternativa C', y: 430 }
+    { k: 'c', nome: 'Capa editorial', selo: 'Alternativa C', y: 1250 }
   ];
   var sel = null, vista = 'reel', ativa = 'a', ops = {}, videos = {}, fav = {};
 
@@ -40,22 +40,26 @@
       var g = ctx.createLinearGradient(0, 780, 0, 1236); g.addColorStop(0, 'rgba(11,19,32,0)'); g.addColorStop(1, 'rgba(11,19,32,1)');
       ctx.fillStyle = g; ctx.fillRect(0, 780, W, 460); ctx.fillStyle = NAV; ctx.fillRect(0, 1236, W, H - 1236);
       ctx.font = '400 92px "Source Serif"'; var l = quebrar(ctx, o.titulo, W - 160), y = o.y;
-      ctx.fillStyle = DEST; ctx.fillRect(80, y - 112, 44, 6); ctx.font = '500 32px Inter'; ctx.fillStyle = '#E6EAF0'; ctx.fillText(rot, 140, y - 100);
+      ctx.fillStyle = DEST; ctx.fillRect(80, y - 113, 36, 3); ctx.font = '500 30px Inter'; ctx.fillStyle = '#E6EAF0'; ctx.fillText(rot, 130, y - 101);
       ctx.font = '400 92px "Source Serif"'; ctx.fillStyle = '#fff'; l.forEach(function (s, i) { ctx.fillText(s, 80, y + i * 108); });
       rodape(ctx, 'rgba(255,255,255,.82)');
-    } else if (k === 'b') {
-      ctx.fillStyle = NAV; ctx.fillRect(0, 0, W, H); if (img) cobrir(ctx, img, 0, 1000, W, H - 1000);
-      ctx.fillStyle = DEST; ctx.fillRect(0, 994, W, 10);
-      ctx.font = '600 98px Inter'; var lb = quebrar(ctx, o.titulo, W - 160);
-      ctx.fillStyle = DEST; ctx.fillRect(80, o.y - 118, 10, 44); ctx.font = '500 32px Inter'; ctx.fillStyle = '#C9D1DC'; ctx.fillText(rot, 106, o.y - 86);
-      ctx.font = '600 98px Inter'; ctx.fillStyle = '#fff'; lb.forEach(function (s, i) { ctx.fillText(s, 80, o.y + 30 + i * 112); });
-      ctx.fillStyle = 'rgba(11,19,32,.82)'; ctx.fillRect(0, 1740, W, 180); rodape(ctx, '#fff');
-    } else {
-      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = ACO; ctx.fillRect(0, 0, W, 210); ctx.fillRect(0, 1720, W, 200);
-      ctx.fillStyle = '#111'; ctx.fillRect(80, o.y - 110, 44, 4); ctx.font = '500 32px Inter'; ctx.fillStyle = '#4A515C'; ctx.fillText(rot, 140, o.y - 100);
-      ctx.font = '400 94px "Source Serif"'; var lc = quebrar(ctx, o.titulo, W - 160); ctx.fillStyle = '#0B1320'; lc.forEach(function (s, i) { ctx.fillText(s, 80, o.y + i * 110); });
-      var topo = Math.max(o.y + lc.length * 110 + 30, 860); if (img) cobrir(ctx, img, 80, topo, W - 160, Math.min(600, 1640 - topo));
-      ctx.font = '500 30px Inter'; ctx.fillStyle = '#4A515C'; ctx.fillText('Diego Cordeiro', 80, 1680); var t = 'Mesa de Câmbio'; ctx.fillText(t, W - 80 - ctx.measureText(t).width, 1680);
+    } else if (k === 'b') { // a cena inteira, escurecida em cima onde fica o título; sem faixa dividindo a tela
+      ctx.fillStyle = NAV; ctx.fillRect(0, 0, W, H); if (img) cobrir(ctx, img, 0, 0, W, H);
+      ctx.font = '600 96px Inter'; var lb = quebrar(ctx, o.titulo, W - 160), fimT = o.y + 30 + lb.length * 110;
+      var gb = ctx.createLinearGradient(0, 0, 0, fimT + 380); gb.addColorStop(0, 'rgba(11,19,32,.94)'); gb.addColorStop(Math.max(0.05, (fimT - 60) / (fimT + 380)), 'rgba(11,19,32,.86)'); gb.addColorStop(1, 'rgba(11,19,32,0)');
+      ctx.fillStyle = gb; ctx.fillRect(0, 0, W, fimT + 380);
+      var gp = ctx.createLinearGradient(0, 1560, 0, H); gp.addColorStop(0, 'rgba(11,19,32,0)'); gp.addColorStop(1, 'rgba(11,19,32,.85)'); ctx.fillStyle = gp; ctx.fillRect(0, 1560, W, H - 1560);
+      ctx.font = '500 30px Inter'; ctx.fillStyle = DEST; ctx.fillText(rot, 80, o.y - 86);
+      ctx.font = '600 96px Inter'; ctx.fillStyle = '#fff'; lb.forEach(function (s, i) { ctx.fillText(s, 80, o.y + 30 + i * 110); });
+      rodape(ctx, '#fff');
+    } else { // editorial: foto de ponta a ponta em cima, título em serifa no papel, sem moldura nem faixas
+      var PAPEL = '#F7F5F2', base = Math.max(620, Math.min(1300, o.y - 200));
+      ctx.fillStyle = PAPEL; ctx.fillRect(0, 0, W, H); if (img) cobrir(ctx, img, 0, 0, W, base); else { ctx.fillStyle = '#DCE2EA'; ctx.fillRect(0, 0, W, base); }
+      var gc = ctx.createLinearGradient(0, base - 220, 0, base); gc.addColorStop(0, 'rgba(247,245,242,0)'); gc.addColorStop(1, 'rgba(247,245,242,1)'); ctx.fillStyle = gc; ctx.fillRect(0, base - 220, W, 220);
+      ctx.font = '500 30px Inter'; ctx.fillStyle = '#385C85'; ctx.fillText(rot, 80, o.y - 100);
+      ctx.font = '400 94px "Source Serif"'; var lc = quebrar(ctx, o.titulo, W - 160); ctx.fillStyle = NAV; lc.forEach(function (s, i) { ctx.fillText(s, 80, o.y + i * 110); });
+      ctx.fillStyle = 'rgba(11,19,32,.18)'; ctx.fillRect(80, 1740, W - 160, 1);
+      ctx.font = '500 30px Inter'; ctx.fillStyle = '#4A515C'; ctx.fillText('Diego Cordeiro', 80, 1800); var t = 'Mesa de Câmbio'; ctx.fillText(t, W - 80 - ctx.measureText(t).width, 1800);
     }
   }
 
