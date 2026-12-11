@@ -1891,6 +1891,16 @@
     var fs = fatosDoDia(x.d), dec = (x.d.linhaDoTempo || []).filter(function (e) { return e.decisivo && F.dataISO(e.em) === x.data; }).pop();
     return (dec && fs.filter(function (f) { return f.id === dec.id; })[0]) || fs.filter(function (f) { return !f.agenda && !f.textoId; }).pop() || null;
   }
+  function motivoDoDia(data, pct) {
+    var ts = textosDoDia(data), lim = function (x) { return semPonto(semEmoji(String(x || '').replace(/[*_]/g, '')).replace(/[▲▼]/g, '').replace(/\s+/g, ' ')); };
+    var fe = ts.filter(function (t) { return t.tipo === 'fechamento' || /^\s*fechamento do c[âa]mbio/i.test(t.titulo || ''); }).pop(), m;
+    if (fe && (m = /^\*em uma frase:?\*:?\s*(.+)$/im.exec(fe.texto || ''))) return lim(m[1]);
+    var rx = pct > 0 ? /^\s*por que o d[óo]lar subiu/i : /^\s*por que o d[óo]lar caiu/i;
+    var pq = ts.filter(function (t) { return rx.test(t.titulo || ''); }).sort(function (a, b) { return new Date(a.publicadoEm || a.criadoEm) - new Date(b.publicadoEm || b.criadoEm); }).pop();
+    if (!pq) return '';
+    var r = lim(pq.resumo || ''); r = r.replace(/;?\s*(o\s+)?d[óo]lar (sobe|cai|recua|avança) [\d,]+% aqui$/i, '');
+    return r ? (/^.[a-zà-ú]/.test(r) ? r.charAt(0).toLowerCase() + r.slice(1) : r) : '';
+  }
   function semPonto(t) { return String(t || '').replace(/\s+/g, ' ').trim().replace(/[.!]+$/, ''); }
   function svgDoSpotDaImagem() {
     if (localStorage.getItem('spot-graf-spot') === '0' || !window.SpotDesenho) return null;
@@ -1950,7 +1960,9 @@
       pct = ini ? (v / ini - 1) * 100 : null;
       var forte = dias.slice().sort(function (a, b) { return Math.abs(fechamentoDia(b).pct || 0) - Math.abs(fechamentoDia(a).pct || 0); })[0], pf = fechamentoDia(forte).pct, ff = fatoForte(forte);
       frase = 'Na semana, o dólar está ' + mov(pct) + (ini ? ', de R$ ' + F.num(ini, 3) + ' para R$ ' + F.num(v, 3) : '') + '.';
-      if (pf != null && Math.abs(pf) >= 0.3) frase += ' O dia mais forte foi ' + diaLongo(forte.data).toLowerCase().replace(/^(\S+)/, function (w) { return w; }) + ' (' + (pf > 0 ? '+' : '−') + F.pct(Math.abs(pf)) + ')' + (ff ? ': ' + semPonto(ff.titulo) : '') + '.';
+      // 11/12 (Diego): no lugar da manchete de um momento só, o motivo do dia mais forte, na leitura do próprio Diego
+      // (o "Em uma frase" do fechamento ou o resumo do último "Por que o dólar subiu/caiu" daquele dia)
+      if (pf != null && Math.abs(pf) >= 0.3) { var mot = motivoDoDia(forte.data, pf); frase += ' O dia mais forte foi ' + diaLongo(forte.data).toLowerCase() + ' (' + (pf > 0 ? '+' : '−') + F.pct(Math.abs(pf)) + ')' + (mot ? ': ' + mot : '') + '.'; }
     } else {
       pct = u.pct;
       frase = 'Hoje o dólar está ' + mov(pct) + ', a R$ ' + F.num(v, 3) + '.' + (fz ? ' Destaque do dia: ' + semPonto(fz.titulo) + '.' : '');
