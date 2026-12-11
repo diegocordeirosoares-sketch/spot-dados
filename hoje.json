@@ -101,7 +101,12 @@
       "tipo": "dados-br",
       "titulo": "IBC-Br de outubro",
       "descricao": "Indicador de atividade do Banco Central, visto como prévia do PIB. Costuma ter pouco efeito no dólar.",
-      "fonte": "Banco Central"
+      "fonte": "Banco Central",
+      "resultado": {
+        "frase": "Subiu 0,1% em outubro, abaixo do esperado (0,2%)",
+        "em": "2026-12-11T09:02:00-03:00",
+        "fonte": "Banco Central, via InfoMoney"
+      }
     },
     {
       "id": "a3",
@@ -270,5 +275,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-11T09:08:32-03:00"
+  "atualizadoEm": "2026-12-11T09:08:35-03:00"
 }
