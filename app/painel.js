@@ -762,6 +762,24 @@
     var h = Math.round(Math.max(estado.fita !== 'dia' ? 120 : innerHeight < 720 ? 150 : document.querySelector('#p-agora .ct-topo') ? 150 : 170, Math.min(360, fig.offsetHeight + sobra)));
     if (Math.abs(h - fig.offsetHeight) > 2) fig.style.height = h + 'px';
   }
+  // 10/12 (Diego, TestFlight): algo que cresce depois de desenhar (fala, fonte, linha do servidor) empurrava o aviso
+  // legal para baixo da barra e a tela abria rolada. Vigia a Agora e reencaixa o gráfico quando a altura muda.
+  var vigiaAgora = null, tVigia = 0;
+  function vigiarAgora() {
+    if (vigiaAgora || !EM_WEB || !window.ResizeObserver) return;
+    var pane = $('#p-agora'), rol = $('#rolagem'); if (!pane || !rol) return;
+    vigiaAgora = new ResizeObserver(function () {
+      clearTimeout(tVigia);
+      tVigia = setTimeout(function () {
+        var fig = $('#fig'); if (!fig || estado.aba !== 'agora' || !fig.offsetHeight) return;
+        var h0 = fig.offsetHeight; encaixarFig(fig);
+        if (Math.abs(fig.offsetHeight - h0) > 2) desenharGrafico();
+        if (rol.scrollHeight <= rol.clientHeight + 1) rol.scrollTop = 0;
+      }, 120);
+    });
+    vigiaAgora.observe(pane); vigiaAgora.observe(rol);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { var fig = $('#fig'); if (fig && estado.aba === 'agora') { var h0 = fig.offsetHeight; encaixarFig(fig); if (Math.abs(fig.offsetHeight - h0) > 2) desenharGrafico(); } });
+  }
   // 09/12 (Diego): parado no app, o alto do gráfico mostra sempre a taxa mais recente (hora, valor, % sobre ontem),
   // no mesmo formato de quando passa o dedo; a notícia só aparece ao tocar ou passar o dedo no ponto dela
   function taxaDeAgora(fig, d, c, s) {
@@ -777,7 +795,7 @@
     ARRASTE = null;
     var d = estado.dados, fig = $('#fig');
     if (!fig) return;
-    if (EM_WEB) { ajustarAtualizado(); encaixarFig(fig); }
+    if (EM_WEB) { ajustarAtualizado(); encaixarFig(fig); vigiarAgora(); }
     if (EM_WEB && estado.fita !== 'dia') { var h0 = fig.offsetHeight, r0 = desenharPeriodo(); encaixarFig(fig); return Math.abs(fig.offsetHeight - h0) > 2 ? desenharPeriodo() : r0; }
     var svg = fig.querySelector('svg'), s = d.serie || [], c = d.cotacao;
     var W = fig.clientWidth || 360, H = fig.clientHeight || 170;
