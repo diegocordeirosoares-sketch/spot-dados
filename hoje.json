@@ -134,7 +134,12 @@
       "tipo": "dados-us",
       "titulo": "Falas de dirigentes do banco central dos EUA",
       "descricao": "Barkin e Goolsbee falam às 11h40; Waller e Cook, a partir das 16h. O mercado busca sinais sobre novas altas de juros.",
-      "fonte": "Federal Reserve"
+      "fonte": "Federal Reserve",
+      "resultado": {
+        "frase": "Goolsbee (Fed) diz que apoia alta de juros nos EUA e que a inflação é o principal problema",
+        "em": "2026-12-11T12:12:00-03:00",
+        "fonte": "InfoMoney"
+      }
     },
     {
       "id": "a4",
@@ -294,5 +299,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-11T11:40:43-03:00"
+  "atualizadoEm": "2026-12-11T12:26:40-03:00"
 }
