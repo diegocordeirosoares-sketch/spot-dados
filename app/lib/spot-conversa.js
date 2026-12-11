@@ -176,6 +176,7 @@
     function pintar(anima) {
       if (!el) return;
       el.classList.remove('cv-menor');
+      el.classList.toggle('cv-info', ditas.length > 0); // 11/12 (Diego): enquanto informa, a fala fica em alto relevo
       el.innerHTML = html();
       ajustar();
       if (anima) { el.classList.remove('cv-chega'); void el.offsetWidth; el.classList.add('cv-chega'); }
@@ -188,7 +189,7 @@
       var quando = guard.disse[f.id];
       if (quando && !f.fim && f.id !== 'abre' && (f.id.indexOf('conv:') === 0 || Date.now() - quando < 2 * 3600000)) return proxima();
       // reticências do $pot antes de falar
-      if (el) { el.innerHTML = (ditas.length ? '<p class="cv-ant">' + ditas[ditas.length - 1].html + '</p>' : '') + '<div class="cv-linha cv-pensa"><span class="cv-rot"><i></i>$pot</span><span class="cv-pontos"><b></b><b></b><b></b></span></div>'; }
+      if (el) { el.classList.remove('cv-info'); el.innerHTML = (ditas.length ? '<p class="cv-ant">' + ditas[ditas.length - 1].html + '</p>' : '') + '<div class="cv-linha cv-pensa"><span class="cv-rot"><i></i>$pot</span><span class="cv-pontos"><b></b><b></b><b></b></span></div>'; }
       timer = setTimeout(function () {
         if (trocas[f.id]) { f = trocas[f.id]; delete trocas[f.id]; }
         ditas.push(f); if (!f.fim) { guard.disse[f.id] = Date.now(); gravar(); }
