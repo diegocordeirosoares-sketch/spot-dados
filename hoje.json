@@ -214,7 +214,7 @@
     ]
   },
   "termometros": {
-    "hora": "8h45",
+    "hora": "11h40",
     "fonte": "Yahoo Finance",
     "destaque": null,
     "itens": [
@@ -223,11 +223,11 @@
         "grupo": "agenda",
         "nome": "EWZ",
         "pais": "BR",
-        "detalhe": "Pré-mercado de Nova York, às 7h20, contra o fechamento de ontem",
-        "valor": 30.21,
+        "detalhe": "Fundo de ações brasileiras em Nova York",
+        "valor": 30.41,
         "casas": 2,
         "prefixo": "US$ ",
-        "variacaoPct": 0.17
+        "variacaoPct": 0.83
       },
       {
         "id": "eem",
@@ -294,5 +294,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-11T09:52:07-03:00"
+  "atualizadoEm": "2026-12-11T11:40:40-03:00"
 }
