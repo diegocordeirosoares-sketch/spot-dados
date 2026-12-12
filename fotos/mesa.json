@@ -444,8 +444,8 @@
   "2026-12-11:tx:20261211-122637-alerta-motivo-1dd5": {
    "url": "fotos/mesa-2026-12-11-tx-20261211-122637-alerta-motivo-1dd5.jpg",
    "credito": "Paulo Pinto/Agência Brasil",
-   "link": "https://agenciabrasil.ebc.com.br/geral/noticia/2026-12/mp-encontra-risco-eletrico-grave-em-enfeites-natalinos-de-sao-paulo",
-   "titulo": "MP encontra risco elétrico grave em enfeites natalinos de São Paulo",
+   "link": "https://agenciabrasil.ebc.com.br/geral/noticia/2026-12/prefeitura-sp-desliga-enfeites-natalinos-apos-mp-apontar-risco",
+   "titulo": "Prefeitura de SP desliga enfeites natalinos após MP apontar risco",
    "imagem": "https://imagens.ebc.com.br/gSZljAMGgZa5eGjrmWq-up_Mj24=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/2026/11/27/decoracao_natal_sp15-11.jpg?itok=oEQRzJQO",
    "assunto": "Por que o dólar caiu"
   },
@@ -459,10 +459,10 @@
   },
   "2026-12-11:tx:20261211-153031-outro-318b": {
    "url": "fotos/mesa-2026-12-11-tx-20261211-153031-outro-318b.jpg",
-   "credito": "Fernando Frazão/Agência Brasil",
-   "link": "https://agenciabrasil.ebc.com.br/geral/noticia/2026-12/ebc-aprova-politica-de-diversidade-e-inclusao",
-   "titulo": "EBC aprova política de diversidade e inclusão",
-   "imagem": "https://imagens.ebc.com.br/27YsQjDq-8H96ofeCTtGQ3aGeUQ=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/2026/07/15/antonia_copy.jpg?itok=oRjOAWbv",
+   "credito": "Tânia Rêgo/Agência Brasil",
+   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/aneel-aprova-tarifa-por-horario-para-unidades-com-alto-consumo",
+   "titulo": "Aneel aprova tarifa por horário para unidades com alto consumo",
+   "imagem": "https://imagens.ebc.com.br/wDSmtww5sbMIZJOc8sZIPkStN0c=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/2026/04/21/_rbr1067.jpg?itok=keCDRoj3",
    "assunto": "PEC do ajuste fiscal · 2º turno na Câmara"
   },
   "2026-12-11:tx:20261211-175100-fechamento-eea0": {
@@ -472,6 +472,14 @@
    "titulo": "Efeito Americanas: CCJ do Senado tipifica crime de fraude contábil",
    "imagem": "https://imagens.ebc.com.br/vMOgPxWLkl_oY3Vjr4gl5Ms2TDo=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/2024/07/02/_mg_9000_0.jpg?itok=LRb9gbv-",
    "assunto": "Fechamento do câmbio - 11/12"
+  },
+  "2026-12-11:tx:20261211-190543-outro-a69d": {
+   "url": "fotos/mesa-2026-12-11-tx-20261211-190543-outro-a69d.jpg",
+   "credito": "Marcello Casal Jr/Agência Brasil",
+   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/copom-mantem-juros-basicos-em-1375-ao-ano-por-segunda-vez-seguida",
+   "titulo": "Copom mantém juros básicos em 13,75% ao ano pela segunda vez seguida",
+   "imagem": "https://imagens.ebc.com.br/ub_gbw1C7CK4fmjXuu2iZ-lvGi0=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/banco_central_abr_30091923894.jpg?itok=r4u1sRkJ",
+   "assunto": "O que os grandes estão falando do dólar"
   }
  }
 }

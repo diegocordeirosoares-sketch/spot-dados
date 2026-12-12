@@ -119,7 +119,17 @@
       "criadoEm": "2026-12-11T17:51:00-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-11T17:51:00-03:00"
+    },
+    {
+      "id": "20261211-190543-outro-a69d",
+      "tipo": "outro",
+      "titulo": "O que os grandes estão falando do dólar",
+      "texto": "*O QUE OS GRANDES ESTÃO FALANDO DO DÓLAR - 11/12*\n\n• *Bank of America* (relatório de 10/12): reduziu a projeção do dólar para R$ 5,75 no fim de 2026 (antes R$ 6,00) e R$ 5,60 no fim de 2027 (antes R$ 5,75), após a indicação de Trabuco para a Fazenda. Mesmo assim, chama 2027 de \"ano perdido\" para o Brasil: PIB de 0,3% e inflação de 5,2%.\n• *BTG Pactual* (relatório de dezembro): manteve o dólar em R$ 5,40 no fim de 2026 e R$ 5,50 no fim de 2027, segundo o AVNews. Elevou a inflação de 2027 para 6,3% e vê Selic parada em 13,75%.\n\n→ Leitura geral: projeções convergem para dólar entre R$ 5,50 e R$ 5,60 em 2027, com o banco estrangeiro mais cauteloso que o brasileiro.\n\nMesa de Câmbio\nInformação para decisões financeiras.",
+      "resumo": "BofA corta projeção do dólar para 2027; BTG mantém",
+      "criadoEm": "2026-12-11T19:05:43-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-11T19:05:43-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-11T17:51:00-03:00"
+  "atualizadoEm": "2026-12-11T19:05:43-03:00"
 }
