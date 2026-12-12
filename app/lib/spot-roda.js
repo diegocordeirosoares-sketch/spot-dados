@@ -27,11 +27,15 @@
       f: 'Para quem vai estudar fora, o dólar vale meses de aluguel e de curso. Ter as datas de pagamento à vista ajuda a decidir sem pressa.' },
     { id: 'viagem', t: 'Viagem', s: 'gastar lá fora', conta: 'paga', rot: 'Quanto pretende levar, em dólar',
       f: 'Para quem vai viajar, o dólar vale cada dia do roteiro. Saber quanto vai precisar e quando ajuda mais que tentar acertar o dia.' },
+    // 12/12 (Diego): compra ou venda de imóvel lá fora; o preço já vem em dólar, o que muda é quanto custa ou rende em reais
+    { id: 'imovel', t: 'Imóvel lá fora', s: 'compra ou venda', conta: 'paga', rot: 'Valor da compra, em dólar',
+      f: 'Na compra ou venda de um imóvel lá fora, o preço já vem combinado em dólar. O que muda é quanto ele vale em reais no dia do câmbio. Eu acompanho essa conta com você até a data.' },
     { id: 'acompanha', t: 'Só acompanho', s: 'ver o dólar, sem conta', conta: 'acompanha', rot: '',
       f: 'Para quem acompanha, o dólar vale entender o que mexe com o seu bolso. Eu te conto o que aconteceu e o que vem por aí, sem jargão.' }
   ];
   // 12/12 (Diego): em cada perfil a pessoa pode estar enviando ou trazendo de volta; muda a leitura de alta e queda
-  var ROT_VOLTA = { familia: 'Quanto costuma receber por vez', investe: 'Quanto pretende trazer de volta', empresa: 'Quanto costuma trazer por vez', mudanca: 'Quanto pretende trazer, em dólar', estudo: 'Quanto pretende trazer de volta', viagem: 'Quanto pretende trazer de volta' };
+  var ROT_VOLTA = { familia: 'Quanto costuma receber por vez', investe: 'Quanto pretende trazer de volta', empresa: 'Quanto costuma trazer por vez', mudanca: 'Quanto pretende trazer, em dólar', estudo: 'Quanto pretende trazer de volta', viagem: 'Quanto pretende trazer de volta', imovel: 'Valor da venda, em dólar' };
+  var NOMES_SENT = { imovel: ['Compra', 'Venda'] };
   var FICHAS = [10000, 50000, 100000, 200000]; // 09/12 (Diego): faltava 100 mil
   var REGRA = 'Em qualquer lado, o planejamento vale mais que a cotação.';
 
@@ -345,6 +349,7 @@
       var dg = T(2).querySelector('[data-dig]'); dg.value = ''; T(2).querySelector('[data-dig-ok]').disabled = true;
       valor = op.atual && op.atual.valor && escolhido.conta !== 'acompanha' ? op.atual.valor : null;
       function marcarSentido() {
+      var ns = NOMES_SENT[escolhido.id] || ['Envio', 'Recebo']; T(2).querySelector('[data-s="paga"]').textContent = ns[0]; T(2).querySelector('[data-s="recebe"]').textContent = ns[1];
       T(2).querySelectorAll('[data-s]').forEach(function (b) { b.classList.toggle('on', b.dataset.s === sentido); b.setAttribute('aria-pressed', b.dataset.s === sentido); });
       T(2).querySelector('[data-rot]').textContent = sentido === 'recebe' && ROT_VOLTA[escolhido.id] ? ROT_VOLTA[escolhido.id] : escolhido.rot;
       mostrarConta();
@@ -353,12 +358,15 @@
     // 12/12 (Diego): além das fichas, dá para digitar o valor (põe o ponto do milhar sozinho)
     var dig = T(2).querySelector('[data-dig]'), digOk = T(2).querySelector('[data-dig-ok]');
     var lerDig = function () { var n = +String(dig.value).replace(/\D/g, ''); return n || 0; };
+    // 12/12 (Diego): no máximo o equivalente a R$ 10 milhões (o app não trava com valor absurdo)
+    var LIM = op.limite || Math.floor(1e7 / (op.cotacao || 6) / 1000) * 1000;
     dig.addEventListener('input', function () {
-      var n = String(dig.value).replace(/\D/g, '').replace(/^0+/, '').slice(0, 9);
+      var n = String(dig.value).replace(/\D/g, '').replace(/^0+/, '').slice(0, 9), passou = n && +n > LIM; if (passou) n = String(LIM);
       dig.value = n ? (+n).toLocaleString('pt-BR') : '';
       var v = lerDig(); digOk.disabled = v < 100;
       T(2).querySelectorAll('.sr-ficha').forEach(function (x) { x.classList.remove('on'); });
       valor = v >= 100 ? v : null; mostrarConta();
+      if (passou) T(2).querySelector('.sr-conta').innerHTML = 'O limite do app é o equivalente a R$ 10 milhões: US$ ' + LIM.toLocaleString('pt-BR') + ' hoje.';
     });
     var digIr = function () { var v = lerDig(); if (v < 100) return; valor = v; mostrarConta(); try { dig.blur(); } catch (e) {} entrar(digOk); };
     digOk.addEventListener('click', digIr);

@@ -30,7 +30,7 @@
     return lado === 'paga' ? 'eu posso ceder e a sua conta pode aliviar'
       : lado === 'recebe' ? 'eu posso ceder e o que você recebe pode valer menos em reais' : 'eu posso ceder';
   }
-  var NOME_LADO = { paga: 'de fornecedor', familia: 'da família', investe: 'do investimento', empresa: 'da empresa', mudanca: 'da mudança', estudo: 'do intercâmbio', viagem: 'da viagem' };
+  var NOME_LADO = { paga: 'de fornecedor', familia: 'da família', investe: 'do investimento', empresa: 'da empresa', mudanca: 'da mudança', estudo: 'do intercâmbio', imovel: 'do imóvel', viagem: 'da viagem' };
 
   // quanto o dólar andou desde o fato (pela linha do dia): "Desde as 10h30 eu caí 0,14%, de R$ 5,689 para R$ 5,681."
   function andou(f, c) {

@@ -2995,18 +2995,26 @@
     var val = el.value;
     // apagou só o ponto de milhar: apaga o algarismo antes dele
     if (e.inputType === 'deleteContentBackward' && el._usdAnt && el._usdAnt[pos] === '.' && val.length === el._usdAnt.length - 1 && pos > 0) { val = val.slice(0, pos - 1) + val.slice(pos); pos--; }
-    var antes = val.slice(0, pos).replace(/[^\d,]/g, '').length, novo = formatarUSD(val);
+    var antes = val.slice(0, pos).replace(/[^\d,]/g, '').length, novo = formatarUSD(val), lim = limiteUSD(), lb = el.closest('label');
+    var bruto = parseFloat(String(novo).replace(/\./g, '').replace(',', '.')) || 0;
+    if (bruto > lim) { novo = F.num(lim, 0); antes = novo.replace(/[^\d,]/g, '').length; }
+    var dica = lb && lb.nextElementSibling && lb.nextElementSibling.classList.contains('lim-dica') ? lb.nextElementSibling : null;
+    if (bruto > lim && !dica && lb) { dica = document.createElement('p'); dica.className = 'lim-dica'; lb.insertAdjacentElement('afterend', dica); }
+    if (dica) { if (bruto > lim) dica.textContent = 'O limite do app é o equivalente a R$ 10 milhões: US$ ' + F.num(lim, 0) + ' hoje.'; else dica.remove(); }
+
     el._usdAnt = novo;
     if (novo === el.value) return;
     el.value = novo;
     var c = 0, k = 0; while (k < novo.length && c < antes) { if (/[\d,]/.test(novo[k])) c++; k++; }
     try { el.setSelectionRange(k, k); } catch (x) {}
   }, true);
+  // 12/12 (Diego): valor em dólar vai no máximo até o equivalente a R$ 10 milhões, para o app não travar com valor absurdo
+  function limiteUSD() { var c = cotAgora() || 6; return Math.floor(1e7 / c / 1000) * 1000; }
   function lerUSD(s) {
     s = String(s || '').toLowerCase().replace(/us\$|\$|usd/g, '').trim();
     var mult = /milh/.test(s) ? 1e6 : /mil|k$/.test(s) ? 1e3 : 1;
     var n = parseFloat(s.replace(/[^\d,.]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'));
-    return n > 0 ? Math.round(n * mult * 100) / 100 : 0;
+    return n > 0 ? Math.min(Math.round(n * mult * 100) / 100, limiteUSD()) : 0;
   }
   // linha do balão do $pot: a conta do cliente em reais, comparada com ontem
   function linhaVoce(d) {
@@ -3677,12 +3685,33 @@
       [1, 'banco', 'Avise o banco da viagem e confira o limite do cartão no exterior'],
       [1, 'embarque', 'Separe o passaporte e o cartão de embarque'],
       [0, 'aeroporto', 'Leve o passaporte e o cartão de embarque e chegue ao aeroporto com antecedência'],
-      [0, 'pagar', 'Pague a parcela e guarde o comprovante']] }
+      [0, 'pagar', 'Pague a parcela e guarde o comprovante']] },
+    // 12/12 (Diego): compra ou venda de imóvel lá fora; o preço já vem em dólar
+    imovel: { nome: 'da compra do imóvel', itens: [
+      [30, 'contrato', 'Confira no contrato o valor em dólar, as parcelas e as datas de pagamento'],
+      [30, 'reais', 'Faça a conta em reais e veja até que taxa o seu orçamento fecha'],
+      [30, 'aviso', 'Crie um aviso de preço que protege o seu orçamento', 'alerta'],
+      [30, 'origem', 'Separe o comprovante da origem dos recursos'],
+      [7, 'proteger', 'Fale com a Mesa sobre como proteger o valor da compra antes do pagamento', 'contato'],
+      [7, 'dados', 'Confirme os dados bancários de quem vai receber: nome, banco, SWIFT e conta'],
+      [1, 'horario', 'Confirme com a Mesa o horário e a data de liquidação', 'contato'],
+      [0, 'mesa', CHECK_MESA, 'contato'],
+      [0, 'compr', 'Guarde contrato e comprovantes para a declaração do Imposto de Renda']] },
+    imovelVenda: { nome: 'da venda do imóvel', itens: [
+      [30, 'contrato', 'Confira no contrato o valor em dólar e a data prevista do recebimento'],
+      [30, 'reais', 'Faça a conta em reais e veja quanto a venda vale hoje'],
+      [30, 'aviso', 'Crie um aviso de preço para acompanhar o valor em reais', 'alerta'],
+      [30, 'imposto', 'Converse com o seu contador sobre o imposto da venda'],
+      [7, 'proteger', 'Fale com a Mesa sobre como proteger o valor da venda', 'contato'],
+      [7, 'docs', 'Separe o contrato de venda e os documentos do imóvel'],
+      [1, 'mt103', 'Peça o comprovante do envio do dinheiro (SWIFT MT103)'],
+      [0, 'mesa', 'Quando o dinheiro chegar, fale com a Mesa para ajudar você', 'contato'],
+      [0, 'compr', 'Guarde contrato e comprovantes para a declaração do Imposto de Renda']] }
   };
   function tipoCheck(v) {
     var t = tipoFluxo(v), p = perfil() || {};
     if (t === 'viagem') return 'viagem';
-    if (t === 'receber') return 'recebe';
+    if (t === 'receber') return p.objetivo === 'imovel' ? 'imovelVenda' : 'recebe';
     return CHECKLISTS[p.objetivo] && p.objetivo !== 'viagem' && p.objetivo !== 'recebe' ? p.objetivo : 'paga';
   }
   function lerChecks() { try { return JSON.parse(localStorage.getItem('spot-checks')) || {}; } catch (e) { return {}; } }
@@ -3718,10 +3747,12 @@
     entra: '<g filter="url(#ckf-sb)"><path d="M3 6.5 7 3h20l-4 3.5z" fill="#7FA9E6"/><path d="M23 6.5 27 3v13l-4 3.5z" fill="#173E7E"/><rect x="3" y="6.5" width="20" height="13" fill="url(#ckf-az)"/><path d="M6 8v10M9 8v10M17 8v10M20 8v10" stroke="#123A77" stroke-width=".9" opacity=".6"/><circle cx="13" cy="13" r="4.2" fill="#fff"/><path d="M13 10.4v5M10.8 13.6 13 15.8l2.2-2.2" fill="none" stroke="#1D4C9A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g>',
     // dois adultos e uma criança, com volume
     familia: '<g filter="url(#ckf-sb)"><circle cx="7" cy="5" r="3" fill="url(#ckf-az)"/><path d="M2 19v-5.2C2 10.6 4.2 9 7 9s5 1.6 5 4.8V19z" fill="url(#ckf-az)"/><circle cx="22" cy="5" r="3" fill="url(#ckf-vm)"/><path d="M17 19v-5.2c0-3.2 2.2-4.8 5-4.8s5 1.6 5 4.8V19z" fill="url(#ckf-vm)"/><circle cx="14.5" cy="10.4" r="2.3" fill="url(#ckf-vd)" stroke="#fff" stroke-width=".6"/><path d="M11 20v-3.4c0-2.4 1.6-3.6 3.5-3.6s3.5 1.2 3.5 3.6V20z" fill="url(#ckf-vd)" stroke="#fff" stroke-width=".6"/><path d="M5.2 3.6a2 2 0 0 1 2.6-.6M20.2 3.6a2 2 0 0 1 2.6-.6" stroke="#fff" stroke-width=".7" fill="none" opacity=".6"/></g>',
+    // casa com telhado vermelho, paredes claras com volume, porta e janela azuis
+    casa: '<g filter="url(#ckf-sb)"><path d="M4 10.5 15 2.5l11 8v1.4H4z" fill="url(#ckf-vm)"/><path d="M6 11.6h18v8.4H6z" fill="url(#ckf-av)" stroke="#9AA8BA" stroke-width=".4"/><path d="M24 11.6l2-.6v8.2l-2 .8z" fill="#AEB8C6"/><rect x="13" y="14" width="4.2" height="6" rx=".6" fill="url(#ckf-az)"/><rect x="7.8" y="13.4" width="3.6" height="3.2" rx=".5" fill="url(#ckf-az)"/><rect x="19" y="13.4" width="3.6" height="3.2" rx=".5" fill="url(#ckf-az)"/><path d="M8.5 13.9h2.2" stroke="#fff" stroke-width=".5" opacity=".5"/><rect x="20" y="3.6" width="2.4" height="4" fill="#8E2820"/></g>',
     // "Offshore" numa plaquinha azul com brilho
     offshore: '<g filter="url(#ckf-sb)"><rect x="0" y="2" width="34" height="13" rx="3.5" fill="url(#ckf-az)"/><rect x="1.2" y="3" width="31.6" height="4.6" rx="2.3" fill="#fff" opacity=".18"/><text x="17" y="11.6" text-anchor="middle" font-family="Manrope,system-ui,sans-serif" font-size="7.6" font-weight="800" fill="#fff">Offshore</text></g>'
   };
-  var FIG_DO_TIPO = { viagem: 'aviao', mudanca: 'aviao', investe: 'grafico', estudo: 'chapeu', paga: 'sai', recebe: 'entra', empresa: 'offshore', familia: 'familia' }; // 12/12 (Diego): quem paga, o dinheiro sai (seta para cima); quem recebe, entra
+  var FIG_DO_TIPO = { viagem: 'aviao', mudanca: 'aviao', investe: 'grafico', estudo: 'chapeu', paga: 'sai', recebe: 'entra', empresa: 'offshore', familia: 'familia', imovel: 'casa', imovelVenda: 'casa' }; // 12/12 (Diego): quem paga, o dinheiro sai (seta para cima); quem recebe, entra
   function figuraCheck(svg, pre, tipo) {
     var f = CHECK_FIG[FIG_DO_TIPO[tipo]]; if (!svg || !f) return;
     var sym = svg.querySelector('#' + pre + 'v-note-mix'), g = sym && sym.querySelector('g[transform^="translate(24 29)"]'); if (!g) return;
@@ -4271,7 +4302,7 @@
     var t = taxaDoSpot();
     if (spot) spot.fechar();
     esconderSpot(true);
-    RODA.inicio({ direto: !!direto, atual: perfil(), taxa: t.taxa, sentido: t.sentido, cotacao: t.cotacao,
+    RODA.inicio({ direto: !!direto, atual: perfil(), taxa: t.taxa, sentido: t.sentido, cotacao: t.cotacao, limite: limiteUSD(),
       destino: retSpot, aoEvento: conta,
       aoTerminar: function (p) {
         try { localStorage.setItem('spot-inicio-visto', '1'); localStorage.setItem('spot-perfil-perguntou', '1'); } catch (e) {}
