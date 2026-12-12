@@ -2058,9 +2058,10 @@
       var pode = navigator.canShare && navigator.canShare({ files: arqs });
       if (claro) {
         var alt = comoRecado === 'audio' ? 'Imagem do áudio do Diego' : 'Cartão da Mesa de Câmbio';
-        var fc = abrirFolha(nav + '<div class="ilha ilha-form ilha-cartao">' + (n > 1 ? '<div class="cartao-seq">' + urls.map(function (u, i) { return '<button type="button" class="cartao-um" data-cartao-um="' + i + '" aria-label="Enviar só a imagem ' + (i + 1) + '"><img' + (i ? '' : ' class="folha-cartao"') + ' src="' + u + '" alt="' + alt + ', parte ' + (i + 1) + '"></button>'; }).join('') + '</div><p class="cartao-dica">Toque numa imagem para enviar só ela. Para os Stories, salve as ' + n + ' e escolha "Selecionar vários" no Instagram.</p>' : '<img class="folha-cartao" src="' + url + '" alt="' + alt + '">') +
+        var fc = abrirFolha(nav + '<div class="ilha ilha-form ilha-cartao">' + (n > 1 ? '<div class="cartao-seq">' + urls.map(function (u, i) { return '<button type="button" class="cartao-um" data-cartao-um="' + i + '" aria-label="Enviar só a imagem ' + (i + 1) + '"><img' + (i ? '' : ' class="folha-cartao"') + ' src="' + u + '" alt="' + alt + ', parte ' + (i + 1) + '"></button>'; }).join('') + '</div><p class="cartao-dica">Toque numa imagem para enviar só ela. Nos Stories, a capa sai primeiro.</p>' : '<img class="folha-cartao" src="' + url + '" alt="' + alt + '">') +
           (pode ? '<button class="folha-ok folha-env" type="button" data-cartao-ir>' + I_ENVIAR + (n > 1 ? 'Enviar as ' + n : 'Enviar a imagem') + '</button>' : '') +
           (info.video ? '<div class="vid-vaga"><p class="vid-nota vid-prep">Preparando o vídeo…</p></div>' : '<div class="vid-vaga" hidden></div>') +
+          (n > 1 && pode ? '<button class="folha-leve" type="button" data-cartao-ir data-cartao-stories>Postar nos Stories</button>' : '') +
           (n > 1 ? (pode ? '<button class="folha-leve" type="button" data-cartao-ir data-cartao-salvar>Salvar as ' + n + '</button>' : urls.map(function (u, i) { return '<a class="folha-leve" href="' + u + '" download="' + arqs[i].name + '">Salvar a imagem ' + (i + 1) + '</a>'; }).join('')) : '<a class="folha-leve" href="' + url + '" download="' + nome + '">Salvar a imagem</a>') + '</div>', true, 'clara');
         // 08/12 (Diego): o robô faz o vídeo do áudio (Reels, Stories, grupos); se já existe, aparece aqui
         if (info.video) videoDoAudio(info.video).then(function (bl) {
@@ -2087,6 +2088,9 @@
     // 12/12 (Diego): salvas na ordem 1, 2, 3, a última ficava como a mais nova e a galeria do Instagram mostra primeiro a
     // mais nova; ao marcar da esquerda para a direita, os Stories saíam invertidos. Para salvar, vai na ordem contrária
     // (a capa fica por último, a mais nova, e aparece primeiro na galeria). "Enviar" (WhatsApp etc.) segue 1, 2, 3.
+    // 12/12 (Diego usou "Enviar as 3" direto para o Instagram e os Stories saíram 3, 2, 1): o Instagram posta na ordem
+    // contrária à recebida; o botão próprio dos Stories manda 3, 2, 1 para sair capa, 2, 3.
+    if (e.target.closest('[data-cartao-stories]') && fs.length > 1) { fs = fs.slice().reverse(); conta('toque/mesa-cartao-stories'); }
     if (e.target.closest('[data-cartao-salvar]') && fs.length > 1) { fs = fs.slice().reverse(); conta('toque/mesa-cartao-salvar'); }
     navigator.share(cartaoPronto.texto ? { files: fs, text: cartaoPronto.texto } : { files: fs }).catch(function () {});
   });
