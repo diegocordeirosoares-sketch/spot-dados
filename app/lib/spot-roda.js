@@ -36,7 +36,9 @@
   // 12/12 (Diego): em cada perfil a pessoa pode estar enviando ou trazendo de volta; muda a leitura de alta e queda
   var ROT_VOLTA = { familia: 'Quanto costuma receber por vez', investe: 'Quanto pretende trazer de volta', empresa: 'Quanto costuma trazer por vez', mudanca: 'Quanto pretende trazer, em dólar', estudo: 'Quanto pretende trazer de volta', viagem: 'Quanto pretende trazer de volta', imovel: 'Valor da venda, em dólar' };
   var NOMES_SENT = { imovel: ['Compra', 'Venda'] };
-  var FICHAS = [10000, 50000, 100000, 200000]; // 09/12 (Diego): faltava 100 mil
+  var FICHAS = [10000, 50000, 100000, 200000], FICHAS_BRL = [50000, 100000, 500000, 1000000];
+  var I_TROCA = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6h8.5M10 3.5 12.5 6 10 8.5M12 10H3.5M6 7.5 3.5 10 6 12.5"/></svg>';
+  var curto = function (v) { return v >= 1e6 ? (v / 1e6).toLocaleString('pt-BR') + (v >= 2e6 ? ' milhões' : ' milhão') : (v / 1000).toLocaleString('pt-BR') + ' mil'; }; // 09/12 (Diego): faltava 100 mil
   var REGRA = 'Em qualquer lado, o planejamento vale mais que a cotação.';
 
   var CSS = [
@@ -158,7 +160,8 @@
     '.sr-sent button{border:0;background:none;height:38px;padding:0 22px;border-radius:999px;font:500 14px Manrope,system-ui,sans-serif;color:#5B5F66;cursor:pointer}',
     '.sr-sent button.on{background:#FBFAF7;color:#17191B;box-shadow:0 1px 3px rgba(0,0,0,.12)}',
     '.sr-dig{display:flex;align-items:center;gap:8px;margin-top:10px;height:44px;padding:0 4px 0 16px;border-radius:999px;background:#FBFAF7}',
-    '.sr-dig span{font:500 14px Manrope,system-ui,sans-serif;color:#7A766E}',
+    '.sr-moeda{display:inline-flex;align-items:center;gap:4px;border:0;border-radius:999px;background:#E9E5DD;color:#17191B;font:600 14px Manrope,system-ui,sans-serif;padding:6px 10px;margin-left:-8px;cursor:pointer}',
+    '.sr-moeda svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}',
     '.sr-dig input{flex:1;min-width:0;border:0;background:none;outline:none;font:500 16px Manrope,system-ui,sans-serif;color:#17191B;padding:0}',
     '.sr-dig input::placeholder{color:#A19C92}',
     '.sr-dig button{height:36px;padding:0 18px;border:0;border-radius:999px;background:#17191B;color:#fff;font:600 14px Manrope,system-ui,sans-serif;cursor:pointer}',
@@ -285,7 +288,7 @@
         '<div class="sr-escolha"><span data-sel></span><button type="button" data-trocar>Trocar</button></div><p class="sr-frase"></p><p class="sr-regra">' + REGRA + '</p>' +
         '<div class="sr-valor"><div class="sr-sent" data-sent role="group" aria-label="Você envia ou recebe?"><button type="button" data-s="paga">Envio</button><button type="button" data-s="recebe">Recebo</button></div><p data-rot></p><div class="sr-fichas">' + FICHAS.map(function (v) { return '<button class="sr-ficha" type="button" data-v="' + v + '">' + (v / 1000) + ' mil</button>'; }).join('') +
         '<button class="sr-ficha" type="button" data-v="0">Depois</button></div>' +
-        '<div class="sr-dig"><span>US$</span><input type="text" inputmode="numeric" autocomplete="off" placeholder="Digite outro valor" aria-label="Outro valor em dólar" data-dig><button type="button" data-dig-ok disabled>OK</button></div><p class="sr-conta"></p></div>' +
+        '<div class="sr-dig"><button type="button" class="sr-moeda" data-moeda-ini aria-label="Trocar a moeda: dólar ou real">US$' + I_TROCA + '</button><input type="text" inputmode="numeric" autocomplete="off" placeholder="Digite outro valor" aria-label="Outro valor em dólar" data-dig><button type="button" data-dig-ok disabled>OK</button></div><p class="sr-conta"></p></div>' +
         '<div class="sr-rodape" data-so-acompanha><button class="sr-btn" type="button" data-ok2>Entrar</button></div></section>' +
       '<section class="sr-tela" data-t="3"><div style="flex:0 0 ' + Math.round(innerHeight * .36) + 'px"></div><h1>Pronto.</h1><p class="sr-sub">Agora eu te mostro o dólar pelo seu lado.</p></section>';
     document.body.appendChild(o);
@@ -293,7 +296,7 @@
     var ator = Ator({ taxa: op.taxa, sentido: op.sentido }); document.body.appendChild(ator.el);
     var L = larguraTela(), X0 = esquerda();
     var topo = function (px) { return (parseFloat(getComputedStyle(dentro.querySelector('.sr-fita')).top) || 20) - 20 + px; };
-    var escolhido = null, valor = null, sentido = 'paga', balao = T(1).querySelector('.sr-balao'), leg = T(1).querySelector('.sr-leg');
+    var escolhido = null, valor = null, sentido = 'paga', moeda = 'USD', balao = T(1).querySelector('.sr-balao'), leg = T(1).querySelector('.sr-leg');
     var inicial = 0;
     if (op.atual && op.atual.objetivo) LADOS.forEach(function (l, i) { if (l.id === op.atual.objetivo) inicial = i; });
     else if (op.atual && op.atual.lado) LADOS.forEach(function (l, i) { if (l.conta === op.atual.lado && !inicial) inicial = i; });
@@ -347,11 +350,18 @@
       T(2).querySelector('[data-sent]').style.display = duplo ? '' : 'none';
       marcarSentido();
       var dg = T(2).querySelector('[data-dig]'); dg.value = ''; T(2).querySelector('[data-dig-ok]').disabled = true;
+      trocarMoeda(op.atual && op.atual.moeda === 'BRL' && op.atual.objetivo === escolhido.id ? 'BRL' : 'USD');
       valor = op.atual && op.atual.valor && escolhido.conta !== 'acompanha' ? op.atual.valor : null;
-      function marcarSentido() {
+      T(2).querySelectorAll('.sr-ficha').forEach(function (f) { f.classList.toggle('on', valor != null && +f.dataset.v === valor); });
+      mostrarConta();
+      ator.surgir(r, X0 + 70, topo(112), 104); // 12/12: a etiqueta da taxa ficava por cima de "Último passo"
+      setTimeout(function () { ator.estilo('wink'); setTimeout(function () { ator.estilo('neutral'); }, 700); }, 900);
+    }
+    function marcarSentido() {
       var ns = NOMES_SENT[escolhido.id] || ['Envio', 'Recebo']; T(2).querySelector('[data-s="paga"]').textContent = ns[0]; T(2).querySelector('[data-s="recebe"]').textContent = ns[1];
       T(2).querySelectorAll('[data-s]').forEach(function (b) { b.classList.toggle('on', b.dataset.s === sentido); b.setAttribute('aria-pressed', b.dataset.s === sentido); });
-      T(2).querySelector('[data-rot]').textContent = sentido === 'recebe' && ROT_VOLTA[escolhido.id] ? ROT_VOLTA[escolhido.id] : escolhido.rot;
+      var rt = sentido === 'recebe' && ROT_VOLTA[escolhido.id] ? ROT_VOLTA[escolhido.id] : escolhido.rot;
+      T(2).querySelector('[data-rot]').textContent = moeda === 'BRL' ? rt.replace('em dólar', 'em reais') : rt;
       mostrarConta();
     }
     T(2).querySelectorAll('[data-s]').forEach(function (b) { b.addEventListener('click', function () { sentido = b.dataset.s; marcarSentido(); ator.olhar(.3, b.dataset.s === 'recebe' ? .6 : -.2); }); });
@@ -359,28 +369,33 @@
     var dig = T(2).querySelector('[data-dig]'), digOk = T(2).querySelector('[data-dig-ok]');
     var lerDig = function () { var n = +String(dig.value).replace(/\D/g, ''); return n || 0; };
     // 12/12 (Diego): no máximo o equivalente a R$ 10 milhões (o app não trava com valor absurdo)
-    var LIM = op.limite || Math.floor(1e7 / (op.cotacao || 6) / 1000) * 1000;
+    var LIM_USD = op.limite || Math.floor(1e7 / (op.cotacao || 6) / 1000) * 1000, LIM = LIM_USD;
+    function trocarMoeda(m) {
+      moeda = m; LIM = m === 'BRL' ? 1e7 : LIM_USD;
+      T(2).querySelector('[data-moeda-ini]').innerHTML = (m === 'BRL' ? 'R$' : 'US$') + I_TROCA;
+      var fs = m === 'BRL' ? FICHAS_BRL : FICHAS;
+      [].forEach.call(T(2).querySelectorAll('.sr-ficha'), function (f, i) { if (i < fs.length) { f.dataset.v = fs[i]; f.textContent = curto(fs[i]); } f.classList.remove('on'); });
+      valor = null; dig.value = ''; digOk.disabled = true; if (escolhido) marcarSentido(); else mostrarConta();
+    }
+    T(2).querySelector('[data-moeda-ini]').addEventListener('click', function () { trocarMoeda(moeda === 'BRL' ? 'USD' : 'BRL'); ator.olhar(.3, .4); try { dig.focus(); } catch (e) {} });
     dig.addEventListener('input', function () {
       var n = String(dig.value).replace(/\D/g, '').replace(/^0+/, '').slice(0, 9), passou = n && +n > LIM; if (passou) n = String(LIM);
       dig.value = n ? (+n).toLocaleString('pt-BR') : '';
       var v = lerDig(); digOk.disabled = v < 100;
       T(2).querySelectorAll('.sr-ficha').forEach(function (x) { x.classList.remove('on'); });
       valor = v >= 100 ? v : null; mostrarConta();
-      if (passou) T(2).querySelector('.sr-conta').innerHTML = 'O limite do app é o equivalente a R$ 10 milhões: US$ ' + LIM.toLocaleString('pt-BR') + ' hoje.';
+      if (passou) T(2).querySelector('.sr-conta').innerHTML = moeda === 'BRL' ? 'O limite do app é R$ 10 milhões.' : 'O limite do app é o equivalente a R$ 10 milhões: US$ ' + LIM.toLocaleString('pt-BR') + ' hoje.';
     });
     var digIr = function () { var v = lerDig(); if (v < 100) return; valor = v; mostrarConta(); try { dig.blur(); } catch (e) {} entrar(digOk); };
     digOk.addEventListener('click', digIr);
     dig.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); digIr(); } });
-    T(2).querySelectorAll('.sr-ficha').forEach(function (f) { f.classList.toggle('on', valor != null && +f.dataset.v === valor); });
-      mostrarConta();
-      ator.surgir(r, X0 + 70, topo(112), 104); // 12/12: a etiqueta da taxa ficava por cima de "Último passo"
-      setTimeout(function () { ator.estilo('wink'); setTimeout(function () { ator.estilo('neutral'); }, 700); }, 900);
-    }
     function mostrarConta() {
       var c = T(2).querySelector('.sr-conta');
       if (valor == null) { c.textContent = ''; return; }
       if (!valor) { c.textContent = 'Sem problema, dá para pôr depois.'; return; }
-      c.innerHTML = op.cotacao ? 'Hoje ' + usd(valor) + (sentido === 'recebe' ? ' valeriam ' : ' custariam ') + '<b>' + reais(valor * op.cotacao) + '</b>' : '';
+      // 12/12 (Diego): em reais, a conta mostra quantos dólares o valor compra (ou equivale)
+      if (moeda === 'BRL') c.innerHTML = op.cotacao ? 'Hoje ' + reais(valor) + (sentido === 'recebe' ? ' valeriam ' : ' comprariam ') + '<b>US$ ' + Math.round(valor / op.cotacao).toLocaleString('pt-BR') + '</b>' : '';
+      else c.innerHTML = op.cotacao ? 'Hoje ' + usd(valor) + (sentido === 'recebe' ? ' valeriam ' : ' custariam ') + '<b>' + reais(valor * op.cotacao) + '</b>' : '';
     }
     T(2).querySelectorAll('.sr-ficha').forEach(function (f) {
       f.addEventListener('click', function () {
@@ -400,7 +415,7 @@
     var entrando = false;
     function entrar(alvo) {
       if (entrando) return; entrando = true;
-      var p = { lado: escolhido.conta === 'acompanha' ? 'acompanha' : sentido, objetivo: escolhido.id, valor: escolhido.conta === 'acompanha' ? 0 : (valor || 0), em: Date.now() };
+      var p = { lado: escolhido.conta === 'acompanha' ? 'acompanha' : sentido, objetivo: escolhido.id, valor: escolhido.conta === 'acompanha' ? 0 : (valor || 0), moeda: moeda === 'BRL' && valor ? 'BRL' : undefined, em: Date.now() };
       if (op.aoEvento) op.aoEvento('inicio/entrou/' + escolhido.id);
       ator.entrar(alvo, function () {
         dentro.querySelector('[data-sair]').hidden = true;

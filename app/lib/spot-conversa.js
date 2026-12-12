@@ -40,11 +40,12 @@
     return ' Desde as ' + hr(F, f.em) + ' eu ' + (pc > 0 ? 'subi ' : 'caí ') + F.pct(Math.abs(pc)) + ', de R$ ' + F.num(m.de, 3) + ' para R$ ' + F.num(m.para, 3) + '.';
   }
   // 08/12 (Diego): além de ontem, quanto a conta mudou desde o dia em que foi anotada
-  function desdeAnotou(p, cot, F) {
+  function desdeAnotou(p, cot, F, c) {
     if (!p || !p.cotAnotada || !p.em || !cot) return '';
     var d = F.dataISO(new Date(p.em).toISOString()), hoje = F.dataISO(new Date().toISOString()); if (d === hoje) return '';
-    var dif = p.valor * (cot - p.cotAnotada); if (Math.abs(dif) < 1) return ' Desde ' + d.slice(8, 10) + '/' + d.slice(5, 7) + ', quando você anotou, quase nada mudou.';
-    return ' Desde ' + d.slice(8, 10) + '/' + d.slice(5, 7) + ', quando você anotou, são <span class="' + (dif > 0 ? 'up' : 'dn') + '">R$ ' + F.num(Math.abs(dif), 0) + (dif > 0 ? ' a mais' : ' a menos') + '</span>.';
+    var df = c && c.difDe ? c.difDe(p, cot, p.cotAnotada) : { v: p.valor * (cot - p.cotAnotada), txt: 'R$ ' + F.num(Math.abs(p.valor * (cot - p.cotAnotada)), 0) + (cot > p.cotAnotada ? ' a mais' : ' a menos'), cls: cot > p.cotAnotada ? 'up' : 'dn' };
+    if (Math.abs(df.v) < 1) return ' Desde ' + d.slice(8, 10) + '/' + d.slice(5, 7) + ', quando você anotou, quase nada mudou.';
+    return ' Desde ' + d.slice(8, 10) + '/' + d.slice(5, 7) + ', quando você anotou, são <span class="' + df.cls + '">' + df.txt + '</span>.';
   }
   // Monta a conversa do momento. ctx vem pronto do painel (ver painel.js, ctxConversa).
   function roteiro(c) {
@@ -71,9 +72,10 @@
 
     // 2. o lado do leitor, em reais
     if (p && p.valor && cot && lado !== 'acompanha') {
-      var total = p.valor * cot, dif = c.ontem ? p.valor * (cot - c.ontem) : null;
-      out.push({ id: 'lado', rot: 'seu lado', html: 'Seus <b>' + esc(c.usdCurto(p.valor)) + '</b> ' + (NOME_LADO[p.objetivo] || '') + (NOME_LADO[p.objetivo] ? ' ' : '') + (lado === 'recebe' ? 'valeriam' : 'custariam') + (dia === 'aberto' || dia === 'depois' ? ' hoje' : ', pela última cotação,') + ' <b>R$ ' + F.num(total, 0) + '</b>' +
-        (dif != null && Math.abs(dif) >= 1 ? ', <span class="' + (dif > 0 ? 'up' : 'dn') + '">R$ ' + F.num(Math.abs(dif), 0) + (dif > 0 ? ' a mais' : ' a menos') + '</span> ' + (dia === 'aberto' || dia === 'depois' ? R.que + '.' : 'que no dia anterior.') : '.') + desdeAnotou(p, cot, F) });
+      // 12/12 (Diego): o valor combinado pode estar em dólar ou em reais; a conta mostra a outra moeda
+      var ct = c.contaDe(p, cot, lado), dfo = c.ontem ? c.difDe(p, cot, c.ontem) : null;
+      out.push({ id: 'lado', rot: 'seu lado', html: 'Seus <b>' + esc(c.valorTxt(p)) + '</b> ' + (NOME_LADO[p.objetivo] || '') + (NOME_LADO[p.objetivo] ? ' ' : '') + ct.verbo + (dia === 'aberto' || dia === 'depois' ? ' hoje' : ', pela última cotação,') + ' <b>' + ct.txt + '</b>' +
+        (dfo && Math.abs(dfo.v) >= 1 ? ', <span class="' + dfo.cls + '">' + dfo.txt + '</span> ' + (dia === 'aberto' || dia === 'depois' ? R.que + '.' : 'que no dia anterior.') : '.') + desdeAnotou(p, cot, F, c) });
     } else if (!p) out.push({ id: 'lado', rot: 'seu lado', html: 'Me conta o seu lado no dólar e eu passo a falar do seu bolso, em reais.', acao: { t: 'Escolher meu lado', ir: 'lado' } });
 
     // 2b. o aviso de taxa do cliente: quanto falta
@@ -102,7 +104,7 @@
 
     // 5. convites para planejar (no máximo dois, pelo lado do leitor e pelo que ele ainda não usou)
     var conv = [];
-    if (c.vencimento) conv.push({ id: 'conv:venc', rot: 'para planejar', html: 'Sua conta de <b>' + esc(c.usdCurto(c.vencimento.valor)) + '</b> ' + esc(c.vencimento.quando) + '. Hoje ela ' + (c.vencimento.lado === 'recebe' ? 'vale' : 'custa') + ' <b>R$ ' + F.num(c.vencimento.valor * cot, 0) + '</b>.', acao: { t: 'Meus vencimentos', ir: 'vencs' } });
+    if (c.vencimento) conv.push({ id: 'conv:venc', rot: 'para planejar', html: 'Sua conta de <b>' + esc(c.valorTxt(c.vencimento)) + '</b> ' + esc(c.vencimento.quando) + '. Hoje ela ' + c.contaDe(c.vencimento, cot).verbo1 + ' <b>' + c.contaDe(c.vencimento, cot).txt + '</b>.', acao: { t: 'Meus vencimentos', ir: 'vencs' } });
     else if (p && /^(paga|recebe|familia|empresa|investe)$/.test(p.objetivo || p.lado)) conv.push({ id: 'conv:venc', rot: 'para planejar', html: 'Tem data marcada para ' + (lado === 'recebe' ? 'receber' : 'pagar') + '? Anote o vencimento e eu acompanho quanto ele vale até lá.', acao: { t: 'Anotar vencimento', ir: 'anotar' } });
     if (p && /^(viagem|estudo|mudanca)$/.test(p.objetivo)) conv.push({ id: 'conv:conta', rot: 'para planejar', html: 'Quer ver quanto ' + (p.objetivo === 'viagem' ? 'a sua viagem' : p.objetivo === 'estudo' ? 'o intercâmbio' : 'a mudança') + ' custa hoje em reais? Eu faço a conta.', acao: { t: 'Fazer a conta', ir: 'calc' } });
     if (!c.temAlerta && cot) {
