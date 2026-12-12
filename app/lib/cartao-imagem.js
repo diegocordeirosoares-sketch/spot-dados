@@ -98,6 +98,8 @@
   // 12/12 (Diego): convite da loja pequeno, como os apps divulgam: ícone, nome e o selo "Baixar na App Store".
   // O selo aqui é provisório; quando a Apple aprovar, entra o oficial (imagens/selo-app-store.png) e o link real no texto.
   var MACA = 'M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.5-3.9zM14 5.5c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z';
+  // 12/12: app lançado; selo oficial da Apple (preto, pt-br) que o Diego mandou
+  var SELO_P = null; function seloLoja() { return SELO_P || (SELO_P = imagem('imagens/selo-app-store.png')); }
   function linhaDoApp(ctx, ic, selo, x, y, w, claro) {
     var tx = claro ? '#141414' : '#F4F4F2', su = claro ? '#6B6862' : '#9AA0A6', S = 104;
     if (ic) { ctx.save(); redondo(ctx, x, y, S, S, 24); ctx.clip(); ctx.drawImage(ic, x, y, S, S); ctx.restore(); }
@@ -380,7 +382,7 @@
         im.onload = function () { ok(im); }; im.onerror = function () { ok(null); }; im.src = u;
       } catch (e) { ok(null); }
     });
-    return Promise.all([fontes, svgImg, imagem('imagens/atalho-nota.jpg'), imagem('imagens/nota-100-grande.jpg'), marcaMesa(true), imagem('icone-512.png')]).then(function (r) {
+    return Promise.all([fontes, svgImg, imagem('imagens/atalho-nota.jpg'), imagem('imagens/nota-100-grande.jpg'), marcaMesa(true), imagem('icone-512.png'), seloLoja()]).then(function (r) { var SL = r[r.length - 1];
       var sp = r[1], capa = r[2], nota = r[3], mc = r[4], ic = r[5], H = 1350;
       var c = document.createElement('canvas'); c.width = W; c.height = H; var ctx = c.getContext('2d');
       var g0 = ctx.createLinearGradient(0, 0, 0, H); g0.addColorStop(0, '#1b1e22'); g0.addColorStop(1, '#0e1012'); ctx.fillStyle = g0; ctx.fillRect(0, 0, W, H);
@@ -417,7 +419,7 @@
       ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(PX, PY, PR - 2.5, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(PX - 22, PY - 34); ctx.lineTo(PX + 36, PY); ctx.lineTo(PX - 22, PY + 34); ctx.closePath(); ctx.fill();
       // link do app
-      linhaDoApp(ctx, ic, null, CX0, CY + CH + 56, CW0, false);
+      linhaDoApp(ctx, ic, SL, CX0, CY + CH + 56, CW0, false);
       return new Promise(function (ok) { c.toBlob(function (b) { ok(b); }, 'image/png'); });
     });
   }
@@ -441,7 +443,7 @@
         } catch (e) { ok(null); }
       });
     };
-    return Promise.all([fontes, rasterizar(info.svg), imagem('imagens/atalho-nota.jpg'), imagem('imagens/nota-100-grande.jpg'), marcaMesa(true), rasterizar(info.svg2), imagem('icone-512.png')]).then(function (r) {
+    return Promise.all([fontes, rasterizar(info.svg), imagem('imagens/atalho-nota.jpg'), imagem('imagens/nota-100-grande.jpg'), marcaMesa(true), rasterizar(info.svg2), imagem('icone-512.png'), seloLoja()]).then(function (r) { var SL = r[r.length - 1];
       var sp = r[1], capa = r[2], nota = r[3], mc = r[4], sp2 = r[5], ic = r[6];
       var base = document.createElement('canvas'); base.width = W2; base.height = H2; var ctx = base.getContext('2d');
       var g0 = ctx.createLinearGradient(0, 0, 0, H2); g0.addColorStop(0, '#1b1e22'); g0.addColorStop(1, '#0e1012'); ctx.fillStyle = g0; ctx.fillRect(0, 0, W2, H2);
@@ -466,7 +468,7 @@
       ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(PX, PY, PR - 2.5, 0, Math.PI * 2); ctx.stroke();
       // tocando: duas barras de pausa
       ctx.fillStyle = '#fff'; redondo(ctx, PX - 26, PY - 34, 18, 68, 5); ctx.fill(); redondo(ctx, PX + 8, PY - 34, 18, 68, 5); ctx.fill();
-      linhaDoApp(ctx, ic, null, CX0, CY + CH + 56, CW0, false); // 12/12 (Diego): convite pequeno da loja no lugar do site
+      linhaDoApp(ctx, ic, SL, CX0, CY + CH + 56, CW0, false); // 12/12 (Diego): convite pequeno da loja no lugar do site
       var c = document.createElement('canvas'); c.width = W2; c.height = H2; var g = c.getContext('2d');
       var dur = info.durSeg || 0;
       function mmss(t) { t = Math.max(0, Math.round(t)); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
@@ -507,7 +509,7 @@
     var C = sem ? { fundo: '#121416', tx: '#F2F3F5', suave: '#C9CCD0', cinza: '#8E9297', fio: '#3A3F45', linha: '#6FA3E8', area: '111,163,232', up: '#FF7A7A', dn: '#5EE0A0', ponto: '#121416' }
       : { fundo: '#FFFFFF', tx: '#141414', suave: '#3A3833', cinza: '#77736B', fio: '#E4E1DA', linha: '#2F6FBF', area: '47,111,191', up: '#D9363E', dn: '#1E9E55', ponto: '#FFFFFF' };
     var fontes = document.fonts && document.fonts.load ? Promise.all(['400 30px ' + M, '500 44px ' + M, '600 30px ' + M, '700 64px ' + M].map(function (f) { return document.fonts.load(f).catch(function () {}); })) : Promise.resolve();
-    return Promise.all([fontes, marcaMesa(!sem), info.midias && info.midias.length ? imagem('imagens/atalho-microfone.jpg') : null, null, imagem('icone-512.png')]).then(function (r) {
+    return Promise.all([fontes, marcaMesa(!sem), info.midias && info.midias.length ? imagem('imagens/atalho-microfone.jpg') : null, null, imagem('icone-512.png'), seloLoja()]).then(function (r) { var SL = r[r.length - 1];
       var mc = r[1], mic = r[2], sp = r[3], c = document.createElement('canvas'); c.width = W; c.height = H; var ctx = c.getContext('2d');
       ctx.fillStyle = C.fundo; ctx.fillRect(0, 0, W, H);
       var X0 = 80, IW = W - 160, ay = FEED ? 112 : 290, ic = r[4];
@@ -571,7 +573,7 @@
       }
       if (info.lei) { ctx.fillStyle = C.fio; ctx.fillRect(X0, GB + 34, IW, 2); ctx.fillStyle = C.cinza; ctx.font = '500 29px ' + M; quebrar(ctx, info.lei, IW).slice(0, 2).forEach(function (l, k) { ctx.fillText(l, X0, GB + 84 + k * 38); }); }
       // rodapé: o app na loja, pequeno (12/12, Diego)
-      linhaDoApp(ctx, ic, null, X0, PE_G - 170, IW, !sem);
+      linhaDoApp(ctx, ic, SL, X0, PE_G - 170, IW, !sem);
       return new Promise(function (ok) { c.toBlob(function (b) { ok(b); }, 'image/png'); });
     });
   }
