@@ -251,7 +251,7 @@
         ? '<div class="ag-bloco"><div class="ag-hero"><div class="ag-info"><div class="par">' + parBandeiras() + '<div><b>' + esc(c.nome || 'Dólar à vista') + '</b></div></div>' +
           (c && c.valor != null ? '<span class="sr">R$ ' + F.num(c.valor, c.casas || 3) + '</span><div class="preco ag-preco" aria-hidden="true"><span class="rs">R$</span>' + F.num(c.valor, c.casas || 3) + '</div>' : '<div class="preco indisp">Dado indisponível</div>') + varLinha + '</div><div class="spot-slot" id="spot-slot"></div></div>' + fitaHTML(d, vMin, vMax, ab) + '</div>'
         : '<div class="par">' + parBandeiras() + '<div><b>' + esc(c.nome || 'Dólar à vista') + '</b><small>USD / BRL</small></div></div>' + preco + varLinha) +
-      (EM_WEB ? contaTopo(d) + '<div class="ag-par">' + (CONVERSA ? checkLinha() : faixaConta(d) + chipAlerta()) + '</div>' : '') +
+      (EM_WEB ? contaTopo(d) + '<div class="ag-par">' + (CONVERSA ? '' : faixaConta(d) + chipAlerta()) /* 12/12 (Diego): a checklist fica só no botão da doca, sem linha na Agora */ + '</div>' : '') +
       // 06/12 (proposta): no app, o $pot conversa no lugar da linha de news
       (CONVERSA ? '<div class="conversa" id="conversa" aria-live="polite"></div>' :
       '<p class="resumo" id="news"' + (newsHTML(d) ? '' : ' hidden') + '>' + newsHTML(d) + '</p>' + (newsHTML(d) || EM_WEB ? '' : '<div style="height:16px"></div>')) +
@@ -3598,7 +3598,7 @@
   // Conforme a data chega (30 dias, 7 dias, véspera e no dia), os itens daquela fase aparecem. Linha discreta na Agora
   // com o próximo evento; tocar abre a folha. Itens para o Diego revisar. Sobe só depois que a Apple aprovar:
   // fica desligado até window.SPOT_CHECKLIST = true.
-  var CHECK_FASES = [[30, 'Até 30 dias antes'], [7, 'Na semana'], [1, 'Na véspera'], [0, 'No dia']];
+  var CHECK_FASES = [[30, 'Com antecedência'], [7, 'Na semana'], [1, 'Na véspera'], [0, 'No dia']];
   // 12/12 (Diego revisou): tom do app todo = a Mesa assessora a operação; nunca "feche o câmbio com a Mesa" nem nome de produto.
   var CHECK_MESA = 'Fale com a Mesa para assessorar você na sua operação';
   var CHECKLISTS = {
@@ -3619,7 +3619,7 @@
       [30, 'invoice', 'Confira a invoice: valor, moeda e data de vencimento'],
       [30, 'margem', 'Faça a conta em reais e veja em que taxa a sua margem zera'],
       [30, 'aviso', 'Crie um aviso de preço que protege a sua margem', 'alerta'],
-      [7, 'travar', 'Avalie com a Mesa travar a taxa antes do vencimento', 'contato'],
+      [7, 'travar', 'Fale com a Mesa sobre como proteger a sua operação antes do vencimento', 'contato'],
       [7, 'docs', 'Separe os documentos: invoice, conhecimento de embarque e DI ou DUIMP, se já registrada'],
       [7, 'swift', 'Confirme os dados bancários do fornecedor: banco, SWIFT e IBAN ou ABA'],
       [1, 'horario', 'Confirme com a Mesa o horário e a data de liquidação', 'contato'],
@@ -3629,7 +3629,7 @@
       [30, 'data', 'Confira com o cliente a data prevista do pagamento'],
       [30, 'custos', 'Faça a conta em reais e veja o que o recebimento precisa cobrir, como folha e fornecedores'],
       [30, 'aviso', 'Crie um aviso de preço que protege a sua margem', 'alerta'],
-      [7, 'travar', 'Avalie com a Mesa travar a taxa ou antecipar o recebimento', 'contato'],
+      [7, 'travar', 'Fale com a Mesa sobre como proteger o seu recebimento', 'contato'],
       [7, 'docs', 'Separe os documentos: fatura comercial, conhecimento de embarque e DU-E'],
       [1, 'mt103', 'Peça ao cliente o comprovante do envio (SWIFT MT103)'],
       [0, 'mesa', 'Quando o dinheiro chegar, fale com a Mesa para ajudar você', 'contato']] },
@@ -3738,7 +3738,7 @@
     var ev = eventoCheck();
     if (!ev) { // 12/12 (Diego): a checklist virou botão na doca; sem operação com data nos próximos 30 dias, convida a anotar
       conta('toque/checklist-vazia'); var p0 = perfil() || {}, t0 = CHECKLISTS[p0.objetivo] ? p0.objetivo : (p0.lado === 'recebe' ? 'recebe' : 'paga');
-      var f0 = abrirFolha(cabCheck('Checklist', 'O passo a passo da sua operação.') + '<div class="ilha pp-folha"><p class="pp-vazia">Anote em Meu dólar o valor e a data da sua operação. Eu monto a checklist e mostro o que fazer 30 dias antes, na semana, na véspera e no dia.</p><button class="folha-ok" type="button" data-check-meu>Anotar minha operação</button></div>', true, 'clara');
+      var f0 = abrirFolha(cabCheck('Checklist', 'O passo a passo da sua operação.') + '<div class="ilha pp-folha"><p class="pp-vazia">Anote em Meu dólar o valor e a data da sua operação. Eu monto a checklist e mostro o que fazer com antecedência, na semana, na véspera e no dia.</p><button class="folha-ok" type="button" data-check-meu>Anotar minha operação</button></div>', true, 'clara');
       vivoCheck(f0, t0); return;
     }
     conta('toque/checklist-' + ev.tipo);
@@ -3746,7 +3746,7 @@
     CHECK_FASES.forEach(function (fs) {
       var its = ev.itens.filter(function (x) { return x.d === fs[0]; }); if (!its.length) return;
       var aberta = ev.n <= fs[0];
-      h += '<p class="pp-fase' + (aberta ? '' : ' fecha') + '">' + fs[1] + (aberta ? '' : ' <small>a partir de ' + (function () { var dt = new Date(new Date(v.data + 'T12:00:00-03:00').getTime() - fs[0] * 864e5); return String(dt.getUTCDate()).padStart(2, '0') + '/' + String(dt.getUTCMonth() + 1).padStart(2, '0'); })() + '</small>') + '</p><div class="pp-lista">' +
+      h += '<p class="pp-fase' + (aberta ? '' : ' fecha') + '">' + fs[1] + '</p><div class="pp-lista">' +
         its.map(function (x) { return '<div class="pp-item' + (x.ok ? ' ok' : '') + (aberta ? '' : ' fecha') + '"><button type="button" class="pp-c" data-check-item="' + x.k + '" aria-pressed="' + x.ok + '" aria-label="Marcar como feito"' + (aberta ? '' : ' disabled') + '>' + (x.ok ? CHECK_SVG : '') + '</button><span>' + esc(x.t) + '</span>' + (x.acao && aberta && !x.ok ? '<button type="button" class="pp-ir" data-check-acao="' + x.acao + '">' + (x.acao === 'alerta' ? 'Criar aviso' : 'Falar') + '</button>' : '') + '</div>'; }).join('') + '</div>';
     });
     h += '<p class="pp-nota">Lista de apoio. Cada operação tem as suas regras: confirme com a Mesa o que vale no seu caso.</p></div>';
