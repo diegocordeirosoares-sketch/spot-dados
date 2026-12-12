@@ -1662,6 +1662,52 @@
     return (dg && dg.textos || []).filter(function (t) { return t && t.titulo; });
   }
   // 05/12 (Diego): Mesa = cartões grandes no alto (vídeos e o fato de cada dia) + linhas como no "O que mexeu" + foto no fim
+  // 12/12 (Diego): dado técnico (sigla) ganha "Por que é importante saber?": o que é e por que mexe com o dólar.
+  // Aparece no item aberto da Mesa e como a última tela da imagem de compartilhar. Sempre com "pode" e "tende a".
+  var SABER = [
+    { k: 'IPCA-15', re: /\bIPCA-15\b/i, o: 'É a prévia da inflação oficial do Brasil. O IBGE mede os preços da segunda metade do mês anterior até a primeira metade do mês atual.', p: 'Dá uma ideia de como vai vir o IPCA antes dele sair. Se a prévia vem alta, o mercado pode esperar juros altos por mais tempo, o que costuma mexer com o real e com o dólar.' },
+    { k: 'IPCA', re: /\bIPCA\b/i, o: 'É a inflação oficial do Brasil. O IBGE mede todo mês quanto subiram os preços que as famílias pagam.', p: 'É o número que o Banco Central usa para decidir a Selic. Inflação acima do esperado tende a manter os juros altos por mais tempo, o que costuma atrair dólar para o Brasil. Inflação abaixo abre espaço para cortes e pode tirar força do real.' },
+    { k: 'IBC-Br', re: /\bIBC-?Br\b/i, o: 'É o índice de atividade econômica do Banco Central. Sai todo mês e funciona como uma prévia do PIB.', p: 'Mostra se a economia brasileira está acelerando ou perdendo força. Atividade forte pode pressionar a inflação e manter os juros altos; atividade fraca abre espaço para cortes. Os dois caminhos mexem com o real e, por isso, com o dólar.' },
+    { k: 'PIB', re: /\bPIB\b/, o: 'É a soma de tudo o que o país produz. Mostra o tamanho e o ritmo da economia.', p: 'Economia crescendo tende a atrair investimento e fortalecer a moeda. Economia fraca pode afastar dinheiro de fora. No Brasil ou nos EUA, o PIB muda a expectativa de juros e, com ela, o dólar.' },
+    { k: 'Payroll', re: /\bpayroll\b/i, o: 'É o relatório mensal de emprego dos EUA. Sai em geral na primeira sexta-feira do mês.', p: 'Emprego forte nos EUA pode adiar cortes de juros por lá. Juro alto nos EUA atrai dinheiro do mundo todo e tende a fortalecer o dólar, aqui também.' },
+    { k: 'CPI', re: /\bCPI\b/, o: 'É a inflação ao consumidor dos EUA, divulgada todo mês.', p: 'Inflação alta nos EUA pode fazer o Fed segurar os juros altos por mais tempo. Isso tende a fortalecer o dólar no mundo todo.' },
+    { k: 'PCE', re: /\bPCE\b/, o: 'É a medida de inflação dos EUA que o Fed mais acompanha. Olha os gastos das famílias americanas.', p: 'É a régua que o Fed usa para decidir os juros. Se vem alta, os cortes podem demorar, e o dólar tende a ganhar força.' },
+    { k: 'Copom', re: /\bCopom\b|\bSelic\b/i, o: 'O Copom é o comitê do Banco Central que decide a Selic, a taxa básica de juros do Brasil. Se reúne a cada 45 dias, mais ou menos.', p: 'Juro alto no Brasil atrai dinheiro de fora e tende a fortalecer o real. Corte de juros pode tirar esse atrativo, e o dólar pode subir.' },
+    { k: 'Fed', re: /\bFed\b|\bFOMC\b/, o: 'É o Banco Central dos EUA. Decide os juros americanos, que servem de referência para o mundo todo.', p: 'Quando o Fed mexe nos juros, o dinheiro do mundo muda de lugar. Juro mais alto nos EUA tende a fortalecer o dólar; corte costuma aliviar.' },
+    { k: 'Juros EUA 10 anos', re: /\b(juros?|taxa|treasur\w*)\b[^.]{0,20}\b10 anos\b|\btreasur(y|ies)\b/i, o: 'É quanto o governo americano paga para pegar dinheiro emprestado por 10 anos. Serve de referência para investimentos no mundo todo.', p: 'Quando esse juro sobe, aplicar nos EUA fica mais atraente e o dinheiro tende a sair de países como o Brasil, então o dólar pode subir. Quando cai, a pressão costuma aliviar.' },
+    { k: 'PMI', re: /\bPMI\b|\bISM\b/, o: 'É a pesquisa com gerentes de compras das empresas. Acima de 50 indica atividade crescendo; abaixo de 50, perdendo força.', p: 'É um dos primeiros sinais do mês sobre a economia. Atividade forte nos EUA pode adiar cortes de juros e fortalecer o dólar.' },
+    { k: 'Focus', re: /\bFocus\b/, o: 'É a pesquisa semanal do Banco Central com as projeções de economistas para inflação, PIB, Selic e dólar.', p: 'Mostra para onde o mercado acha que a economia vai. Mudanças fortes nas projeções podem mexer com os juros e com o dólar.' },
+    { k: 'CMN', re: /\bCMN\b|Conselho Monet[áa]rio/i, o: 'É o Conselho Monetário Nacional, formado pelos ministérios da Fazenda e do Planejamento e pelo Banco Central.', p: 'Define regras do sistema financeiro, como a meta de inflação. Mudanças nessas regras podem mexer com a confiança no país e com o dólar.' },
+    { k: 'DXY', re: /\bDXY\b/, o: 'É o índice que mede a força do dólar contra seis moedas fortes, como euro e iene.', p: 'DXY subindo quer dizer dólar forte no mundo, e o real costuma sentir. DXY caindo tende a aliviar o dólar aqui.' },
+    { k: 'EWZ', re: /\bEWZ\b/, o: 'É um fundo negociado em Nova York que reúne ações brasileiras.', p: 'Antes da abertura aqui, mostra como o investidor de fora está olhando para o Brasil. EWZ em alta costuma ser bom sinal para o real.' }
+  ];
+  // 12/12 (Diego: "falta hierarquia"): na expectativa de um dado, os números esperados saem grandes, lado a lado, antes do texto
+  function espDoTexto(txt) {
+    var rico = function (x) { return '<div class="rico-claro">' + textoRico(x) + '</div>'; };
+    var ls = String(txt || '').split('\n'), idx = [], its = [];
+    ls.forEach(function (l, i) { var m = /^\s*[•\-]\s*\*([^*]+?):?\*:?\s*esperad[oa]:?\s*\*?([+\-−]?\d+(?:,\d+)?%)\*?\s*(?:\(anterior:?\s*([^)]+)\))?\s*$/i.exec(l); if (m) { idx.push(i); its.push({ k: m[1].replace(/:$/, '').trim(), v: m[2], a: m[3] }); } });
+    if (!its.length || its.length > 3) return rico(txt);
+    var resto = ls.filter(function (l, i) { return idx.indexOf(i) < 0; }).join('\n');
+    return '<div class="fi-esp2"><small>Esperado</small><div>' + its.map(function (it) { return '<span><b>' + esc(it.k) + '</b><strong>' + esc(it.v) + '</strong>' + (it.a ? '<em>anterior ' + esc(it.a.trim()) + '</em>' : '') + '</span>'; }).join('') + '</div></div>' + rico(resto);
+  }
+  function saberDe(titulo) {
+    var t = String(titulo || ''); for (var i = 0; i < SABER.length; i++) if (SABER[i].re.test(t)) { var s = SABER[i];
+      return { k: s.k, o: s.o, p: s.p, q: 'O que é ' + (s.k === 'Juros EUA 10 anos' ? 'o juro de 10 anos dos EUA' : s.k === 'Focus' ? 'o boletim Focus' : 'o ' + s.k) + '?' }; }
+    return null;
+  }
+  function htmlSaber(titulo) {
+    var s = saberDe(titulo); if (!s) return '';
+    return '<div class="pqs"><p class="pqs-tit">' + esc(s.q) + '</p><p class="pqs-o">' + esc(s.o) + '</p><p class="pqs-tit">Por que é importante saber?</p><p class="pqs-p">' + esc(s.p) + '</p></div>';
+  }
+  // "Subiu 0,1% em outubro, abaixo do esperado (0,2%)" → número grande, quando, esperado e se veio acima/abaixo/em linha
+  function esperadoDaFrase(frase) {
+    var t = String(frase || ''), m = /^\s*(subiu|cresceu|avan[çc]ou|caiu|recuou|ficou em|veio em|foi de)\s+([+-]?\d+(?:,\d+)?%)([^;]*?)[,;]?\s*(acima|abaixo|em linha)\s+(?:d[oa]|com\s+o)\s+esperad[oa]\s*\(([^)]+)\)/i.exec(t);
+    if (!m) return null;
+    var v = m[2].replace(/^[+-]/, ''), sg = /^(subiu|cresceu|avan)/i.test(m[1]) ? '+' : /^(caiu|recuou)/i.test(m[1]) ? '−' : (m[2].charAt(0) === '-' ? '−' : '');
+    var quando = m[3].replace(/^[\s,]+/, '').trim(), resto = t.slice(m.index + m[0].length).replace(/^[\s,;.]+/, '').trim();
+    var up = function (x) { return x ? x.charAt(0).toUpperCase() + x.slice(1) : x; };
+    return { atual: sg + v, projecao: m[5].replace(/^esperad[oa]:?\s*/i, '').trim(), rel: /acima/i.test(m[4]) ? 'acima' : /abaixo/i.test(m[4]) ? 'abaixo' : 'eq', quando: up(quando), resto: resto ? up(resto).replace(/\.?\s*$/, '.') : '' };
+  }
   // 09/12 (Diego, post de referência): o resultado mostra o número decisivo grande, uma linha de apoio e a fonte.
   // Tira o número da própria frase da rotina: faixa ("4,00% a 4,25%") ou valor único ("10,50%").
   function destaqueDoResultado(frase, titulo) {
@@ -1784,8 +1830,13 @@
       var ult = out[out.length - 1], m;
       if ((m = /^[•\-]\s*\*([^*]+?):?\*:?\s*(.+)$/.exec(l))) {
         var k = lim(m[1]).replace(/:$/, ''), v = lim(m[2]).replace(/\s*[▲▼]\s*$/, ''), pm = /\(([+-]?\s?[\d.,]+%)\)/.exec(v);
-        if (v.length <= 42 && /\d/.test(v)) {
-          var it = { k: k, v: v.replace(/\s*\([^)]*%\)/, '').trim() };
+        // 12/12 (Diego): "Juros EUA 10 anos: em queda ▼" é linha da tabela (sem número), não título solto
+        var soSentido = v.length <= 24 && /^(em\s+)?(leve\s+|forte\s+)?(alta|queda|est[áa]vel|subindo|caindo|sem dire[çc][ãa]o)\b/i.test(v);
+        if ((v.length <= 42 && /\d/.test(v)) || soSentido) {
+          var an = /\(anterior:?\s*([^)]+)\)/i.exec(v);
+          var it = { k: k, v: v.replace(/\s*\(anterior:?[^)]*\)/i, '').replace(/\s*\([^)]*%\)/, '').trim() };
+          if (an) it.ant = an[1].trim();
+          if (soSentido) { it.v = it.v.charAt(0).toUpperCase() + it.v.slice(1); it.sg = /▲/.test(m[2]) || /alta|subindo/i.test(v) ? 'up' : /▼/.test(m[2]) || /queda|caindo/i.test(v) ? 'dn' : 'eq'; it.so = true; }
           if (pm) { it.pct = pm[1].replace(/^[+-]\s?/, ''); it.sg = /^-/.test(pm[1]) ? 'dn' : /^\+/.test(pm[1]) ? 'up' : (/▲/.test(m[2]) ? 'up' : /▼/.test(m[2]) ? 'dn' : 'eq'); if (/▼/.test(m[2])) it.sg = 'dn'; if (/▲/.test(m[2])) it.sg = 'up'; }
           if (ult && ult.t === 'linhas') ult.itens.push(it); else out.push({ t: 'linhas', itens: [it] });
         } else { v = v.charAt(0).toUpperCase() + v.slice(1); if (ult && ult.t === 'lista') ult.itens.push({ k: k, x: v }); else out.push({ t: 'lista', itens: [{ k: k, x: v }] }); }
@@ -1950,6 +2001,13 @@
     var f = x && fatosDoDia(x.d).filter(function (y) { return y.id === id; })[0]; if (!f) return null;
     // 09/12 (Diego): decisão de juros (Fed, Copom) sai na imagem com o número grande, como no cartão
     var dqL = f.frase && /fed|fomc|copom|selic|juros/i.test((f.tipo || '') + ' ' + (f.titulo || '')) ? destaqueDoResultado(f.frase, f.titulo) : null;
+    // 12/12 (Diego: "falta hierarquia"): "Subiu 0,1%, abaixo do esperado (0,2%)" vira o cartão de resultado (número grande, esperado ao lado)
+    var epL = !dqL && f.agenda ? esperadoDaFrase(f.frase) : null;
+    if (epL) {
+      var invL = /infla|ipca|igp|cpi|pce|desemprego|seguro/i.test(f.titulo || ''), corL = epL.rel === 'eq' ? 'eq' : ((epL.rel === 'acima') !== invL ? 'dn' : 'up');
+      return { tipo: 'dado', data: data, sub: 'Resultado', rotulo: rot(horaDe(f.em), 'DADO'), manchete: semEmoji(f.titulo), rotAtual: epL.quando || 'Atual', atual: epL.atual, cor: corL,
+        selo: (epL.rel === 'eq' ? 'Em linha com o esperado' : epL.rel === 'acima' ? 'Acima do esperado' : 'Abaixo do esperado') + ', que era ' + epL.projecao, projecao: '', texto: epL.resto, fonte: f.fonte || '', foto: foto };
+    }
     var bl = dqL ? blocosDestaque(dqL, f.fonte) : []; if (!dqL) { if (f.frase) bl.push({ t: 'p', x: semEmoji(f.frase) }); if (f.fonte) bl.push({ t: 'p', k: 'Fonte', x: f.fonte }); }
     return { tipo: 'texto', data: data, sub: dqL ? 'Resultado' : f.agenda ? 'Agenda do câmbio' : 'Mercado', rotulo: rot(horaDe(f.em), f.agenda ? 'DADO' : 'MERCADO'), manchete: semEmoji(f.titulo), blocos: bl, foto: foto };
   }
@@ -2062,6 +2120,8 @@
     if (claro) abrirFolha(nav + '<div class="ilha ilha-form ilha-cartao"><p class="folha-sub">Preparando a imagem…</p></div>', true, 'clara');
     else abrirFolha('<p class="folha-eti">' + eti + '</p><p class="folha-sub">Preparando a imagem…</p>', true);
     // 12/12 (Diego): tudo sai em pé (Story e WhatsApp); texto longo do cartão vira 2 ou 3 imagens, que vão juntas
+    // 12/12 (Diego): dado técnico ganha a tela "Por que é importante saber?" no fim da sequência
+    if (!comoRecado && !info.saber && (info.tipo === 'texto' || info.tipo === 'dado')) info.saber = saberDe(info.manchete);
     var feito = comoRecado === 'grafico' ? SpotCartaoImagem.grafico(info) : comoRecado === 'audio' ? SpotCartaoImagem.audio(info).then(SpotCartaoImagem.emPe) : comoRecado ? SpotCartaoImagem.recado(info).then(SpotCartaoImagem.emPe) : SpotCartaoImagem.stories(info);
     feito.then(function (res) {
       var blobs = (Array.isArray(res) ? res : [res]).filter(Boolean); if (!blobs.length) return;
@@ -2255,7 +2315,7 @@
       var rtF = resultadoDoTexto(t, data);
       var mtF = !rtF && dolarDoTexto(t, data, horaDe(t.publicadoEm || t.criadoEm));
       return abrirFolha('<p class="folha-eti">do Diego · ' + diaLongo(data).toLowerCase() + ' · ' + horaDe(t.publicadoEm || t.criadoEm) + '</p><h3>' + esc(rtF ? rtF.titulo : mtF ? mtF.manchete : t.titulo) + '</h3>' +
-        (rtF ? htmlDestaque(rtF.dq, 'fi-num') + (rtF.dq.resto ? '<p class="folha-sub fi-noticia">' + esc(rtF.dq.resto) + '</p>' : '') + '<p class="fi-fonte">Fonte: ' + esc(rtF.fonte) + '</p>' : mtF ? htmlMotivo(mtF) : '') + (mtF && !mtF.texto ? '' : '<div class="rico-claro">' + textoRico(mtF ? mtF.texto : t.texto) + '</div>') + naSuaMesa(t) + '<button class="folha-leve" type="button" data-fechar>Fechar</button>', true, 'item'); // 09/12 (Diego): o texto primeiro, "Na sua mesa" discreto depois
+        (rtF ? htmlDestaque(rtF.dq, 'fi-num') + (rtF.dq.resto ? '<p class="folha-sub fi-noticia">' + esc(rtF.dq.resto) + '</p>' : '') + '<p class="fi-fonte">Fonte: ' + esc(rtF.fonte) + '</p>' : mtF ? htmlMotivo(mtF) : '') + (mtF && !mtF.texto ? '' : espDoTexto(mtF ? mtF.texto : t.texto)) + htmlSaber(rtF ? rtF.titulo : mtF ? mtF.manchete : t.titulo) + naSuaMesa(t) + '<button class="folha-leve" type="button" data-fechar>Fechar</button>', true, 'item'); // 09/12 (Diego): o texto primeiro, "Na sua mesa" discreto depois
     }
     var x = diaDaChave(data); if (!x) return;
     var f = fatosDoDia(x.d).filter(function (y) { return y.id === id; })[0]; if (!f) return;
@@ -2263,9 +2323,12 @@
     var link = urlSegura(ev.url || ev.fonteUrl || (ev.resultado && ev.resultado.url));
     return abrirFolha('<p class="folha-eti">' + (f.agenda ? 'dado' : 'mercado') + ' · ' + diaLongo(data).toLowerCase() + ' · ' + horaDe(f.em) + '</p><h3>' + esc(f.titulo) + '</h3>' +
       // 09/12 (Diego: "o quadro está maior que a notícia, parece propaganda"): a notícia vem primeiro e o "Na sua mesa" fica discreto embaixo
-      (function () { var rr = ev.resultado, dq = rr && rr.frase && typeof rr.realizado !== 'number' ? destaqueDoResultado(rr.frase, f.titulo) : null;
+      (function () { var rr = ev.resultado, ep = rr && rr.frase && typeof rr.realizado !== 'number' ? esperadoDaFrase(rr.frase) : null;
+        // 12/12 (Diego): o número grande e, ao lado, o que se esperava
+        if (ep) return '<span class="fi-num fi-esp"><small>' + esc(ep.quando || 'Atual') + '</small><strong>' + esc(ep.atual) + '</strong><em>' + (ep.rel === 'eq' ? 'Em linha com o esperado' : ep.rel === 'acima' ? 'Acima do esperado' : 'Abaixo do esperado') + ', que era ' + esc(ep.projecao) + '</em></span>' + (ep.resto ? '<p class="folha-sub fi-noticia">' + esc(ep.resto) + '</p>' : '');
+        var dq = rr && rr.frase && typeof rr.realizado !== 'number' ? destaqueDoResultado(rr.frase, f.titulo) : null;
         if (!dq) return f.frase ? '<p class="folha-sub fi-noticia">' + esc(f.frase) + '</p>' : '';
-        return htmlDestaque(dq, 'fi-num') + (dq.resto ? '<p class="folha-sub fi-noticia">' + esc(dq.resto) + '</p>' : ''); })() + (f.fonte ? '<p class="folha-nota">Fonte: ' + esc(f.fonte) + '</p>' : '') + naSuaMesa(ev.tipo ? ev : { titulo: f.titulo, texto: f.frase }) +
+        return htmlDestaque(dq, 'fi-num') + (dq.resto ? '<p class="folha-sub fi-noticia">' + esc(dq.resto) + '</p>' : ''); })() + (f.fonte ? '<p class="folha-nota">Fonte: ' + esc(f.fonte) + '</p>' : '') + htmlSaber(f.titulo) + naSuaMesa(ev.tipo ? ev : { titulo: f.titulo, texto: f.frase }) +
       (link ? '<a class="folha-ok" href="' + esc(link) + '" target="_blank" rel="noopener">Ver na fonte</a>' : '') + '<button class="folha-leve" type="button" data-fechar>Fechar</button>', true, 'item');
   }
   // 08/12 (proposta estratégica): cada aviso termina no que ele muda para quem importa ou exporta,
