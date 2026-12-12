@@ -338,7 +338,7 @@
     var fatos = fatosDoDia(d);
     if (!conversa) {
       conversa = CONVERSA.criar({ F: F, movimento: movimentoDesde, alvo: function () { var c = estado.dados && estado.dados.cotacao, a = alertas()[0]; return c && c.valor && a ? { valor: a.valor, agora: c.valor } : null; }, hoje: function () { return hojeData(d); }, roteiro: function (disse) { return CONVERSA.roteiro(ctxConversa(estado.dados, disse)); },
-        aoFalar: function (f) { var g0 = guiaAgora; guiaAgora = !!(f.novo || /^(abre|resumo|novo:|ult:|pend:|prox:|cen:)/.test(f.id) || (g0 && /:cont$/.test(f.id))); /* 12/12 (Diego): toda fala que informa (fechamento, como foi o dia, fatos, próximo dado) desce o $pot e põe a placa em relevo; convites não */ var cvEl = document.getElementById('conversa'); if (cvEl) cvEl.classList.toggle('cv-novo', guiaAgora); /* 11/12 (Diego): também no "último dado" */ if (g0 !== guiaAgora || guiaAgora) reposicionar(guiaAgora ? 120 : 600); if (spot) { var sv = spot.el.querySelector('.sw-botao svg'); if (sv) try { SpotDesenho.pulsar(sv, spot.prefixo); } catch (x) {} }; if (f.novo) conta('conversa/novo'); marcarFala(f); } });
+        aoFalar: function (f) { var g0 = guiaAgora; guiaAgora = !!(f.novo || !/^(conv:|dica:|fim$|tour)/.test(f.id) || (g0 && /:cont$/.test(f.id))); /* 12/12 (Diego, 2ª): desce em TODA mensagem de atualização na parte em relevo (também ao reabrir e repetir); sobe só nos convites, dicas e no fecho */ /* 12/12 (Diego): toda fala que informa (fechamento, como foi o dia, fatos, próximo dado) desce o $pot e põe a placa em relevo; convites não */ var cvEl = document.getElementById('conversa'); if (cvEl) cvEl.classList.toggle('cv-novo', guiaAgora); /* 11/12 (Diego): também no "último dado" */ if (g0 !== guiaAgora || guiaAgora) reposicionar(guiaAgora ? 120 : 600); if (spot) { var sv = spot.el.querySelector('.sw-botao svg'); if (sv) try { SpotDesenho.pulsar(sv, spot.prefixo); } catch (x) {} }; if (f.novo) conta('conversa/novo'); marcarFala(f); } });
       conversa.montar($('#conversa'));
       conversa.comecar(fatos);
       conversa.pausar(estado.aba !== 'agora');
@@ -367,7 +367,18 @@
     }
     if (conversa && e.target.closest('#conversa')) conversa.visto();
   }, true);
-  document.addEventListener('visibilitychange', function () { if (conversa) conversa.pausar(document.visibilityState === 'hidden' || estado.aba !== 'agora'); });
+  // 12/12 (Diego): ao abrir o app depois de atualizações, um aviso (alerta batido, vencimento, recado) ou uma folha cobria a tela
+  // e a conversa seguia por trás: quando a pessoa fechava, as mensagens em relevo já tinham passado e o $pot estava no alto.
+  // Agora a conversa espera enquanto há algo por cima; ao fechar, retoma e o $pot desce de novo se a fala for de atualização.
+  var cobertaAntes = false;
+  setInterval(function () {
+    if (!conversa) return;
+    var coberta = !!document.querySelector('.folha-fundo.aberta, .aviso-g.on, .ouvir.on, .rc-fundo, .tour-luz');
+    if (coberta === cobertaAntes) return; cobertaAntes = coberta;
+    conversa.pausar(coberta || document.visibilityState === 'hidden' || estado.aba !== 'agora');
+    if (!coberta && guiaAgora) reposicionar(120);
+  }, 400);
+  document.addEventListener('visibilitychange', function () { if (conversa) conversa.pausar(document.visibilityState === 'hidden' || estado.aba !== 'agora' || cobertaAntes); if (document.visibilityState !== 'hidden' && guiaAgora) reposicionar(120); /* 12/12: ao voltar para o app com a fala em relevo, o $pot desce de novo */ });
 
   // ---------- Topo: avisos (candle) e tour ----------
   document.addEventListener('click', function (e) {
