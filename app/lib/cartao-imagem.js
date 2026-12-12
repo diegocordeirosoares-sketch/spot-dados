@@ -441,8 +441,8 @@
         } catch (e) { ok(null); }
       });
     };
-    return Promise.all([fontes, rasterizar(info.svg), imagem('imagens/atalho-nota.jpg'), imagem('imagens/nota-100-grande.jpg'), marcaMesa(true), rasterizar(info.svg2)]).then(function (r) {
-      var sp = r[1], capa = r[2], nota = r[3], mc = r[4], sp2 = r[5];
+    return Promise.all([fontes, rasterizar(info.svg), imagem('imagens/atalho-nota.jpg'), imagem('imagens/nota-100-grande.jpg'), marcaMesa(true), rasterizar(info.svg2), imagem('icone-512.png')]).then(function (r) {
+      var sp = r[1], capa = r[2], nota = r[3], mc = r[4], sp2 = r[5], ic = r[6];
       var base = document.createElement('canvas'); base.width = W2; base.height = H2; var ctx = base.getContext('2d');
       var g0 = ctx.createLinearGradient(0, 0, 0, H2); g0.addColorStop(0, '#1b1e22'); g0.addColorStop(1, '#0e1012'); ctx.fillStyle = g0; ctx.fillRect(0, 0, W2, H2);
       var CX0 = 80, CY = 250, CW0 = W2 - 160, CH = 1220, P = 64;
@@ -466,10 +466,7 @@
       ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(PX, PY, PR - 2.5, 0, Math.PI * 2); ctx.stroke();
       // tocando: duas barras de pausa
       ctx.fillStyle = '#fff'; redondo(ctx, PX - 26, PY - 34, 18, 68, 5); ctx.fill(); redondo(ctx, PX + 8, PY - 34, 18, 68, 5); ctx.fill();
-      ctx.textAlign = 'center';
-      ctx.fillStyle = 'rgba(247,247,245,.62)'; ctx.font = '400 32px ' + I; ctx.fillText('Ouça no app do $pot', W2 / 2, CY + CH + 92);
-      ctx.fillStyle = '#F7F7F5'; ctx.font = '600 44px ' + I; ctx.fillText('app.mesadecambio.com.br', W2 / 2, CY + CH + 150);
-      ctx.textAlign = 'left';
+      linhaDoApp(ctx, ic, null, CX0, CY + CH + 56, CW0, false); // 12/12 (Diego): convite pequeno da loja no lugar do site
       var c = document.createElement('canvas'); c.width = W2; c.height = H2; var g = c.getContext('2d');
       var dur = info.durSeg || 0;
       function mmss(t) { t = Math.max(0, Math.round(t)); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
