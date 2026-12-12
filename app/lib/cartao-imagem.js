@@ -60,9 +60,44 @@
     ctx.strokeStyle = '#fff'; ctx.lineWidth = 3.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(-7, 0.5); ctx.lineTo(-2, 5.5); ctx.lineTo(7.5, -4.5); ctx.stroke(); ctx.restore();
   }
 
+  // 12/12 (Diego): nas imagens de compartilhar, a assinatura é da Mesa de Câmbio (marca + @), não a foto do Diego com o verificado.
+  // O "Golden XP" saiu; no lugar, o $pot pequeno como marca d'água.
+  var ARROBA = '@mesadecambio_';
+  function marcaMesa(claro) {
+    return imagem('imagens/marca-mesa.png').then(function (im) {
+      if (!im || !claro) return im;
+      // fundo claro: as letras brancas da marca viram quase pretas; as setas azuis ficam
+      try { var k = document.createElement('canvas'); k.width = im.naturalWidth; k.height = im.naturalHeight; var x = k.getContext('2d'); x.drawImage(im, 0, 0);
+        var d = x.getImageData(0, 0, k.width, k.height), a = d.data;
+        for (var i = 0; i < a.length; i += 4) { var r = a[i], g = a[i + 1], b = a[i + 2]; if (r > 150 && g > 150 && b > 150 && Math.abs(r - b) < 40) { a[i] = 20; a[i + 1] = 20; a[i + 2] = 20; } }
+        x.putImageData(d, 0, 0); return k; } catch (e) { return im; }
+    });
+  }
+  // marca com o @ embaixo; (x, y) = canto de cima à esquerda; devolve a largura
+  function assinaturaMesa(ctx, mc, x, y, alt, corArroba, fonte) {
+    var w = 0; if (mc) { var iw = mc.naturalWidth || mc.width, ih = mc.naturalHeight || mc.height; w = alt * iw / ih; ctx.drawImage(mc, x, y, w, alt); }
+    ctx.save(); ctx.font = fonte || ('500 ' + Math.round(alt * .36) + 'px Inter, system-ui, sans-serif'); ctx.fillStyle = corArroba; ctx.textAlign = 'left'; ctx.fillText(ARROBA, x + alt * .1, y + alt + alt * .44); ctx.restore();
+    return w;
+  }
+  function mascoteMarca() {
+    return new Promise(function (ok) {
+      try {
+        if (!raiz.SpotDesenho) return ok(null);
+        var sv = new DOMParser().parseFromString(raiz.SpotDesenho.svg('mk-'), 'image/svg+xml').documentElement;
+        raiz.SpotDesenho.aplicar(sv, 'mk-', { olhos: 'neutral', etiqueta: null, legenda: '' });
+        var xml = new XMLSerializer().serializeToString(sv); if (!/xmlns=/.test(xml)) xml = xml.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+        var im = new Image(); im.onload = function () { ok(im); }; im.onerror = function () { ok(null); }; im.src = URL.createObjectURL(new Blob([xml], { type: 'image/svg+xml' }));
+      } catch (e) { ok(null); }
+    });
+  }
+  function marcaDagua(ctx, mk, xDir, yCentro, larg, op) {
+    if (!mk) return; var vb = (mk.naturalWidth && mk.naturalHeight) ? mk.naturalHeight / mk.naturalWidth : .86, h = larg * vb;
+    ctx.save(); ctx.globalAlpha = op; ctx.drawImage(mk, xDir - larg, yCentro - h / 2, larg, h); ctx.restore();
+  }
+
   function desenhar(info) {
-    return Promise.all([carregarFontes(), imagem(info.foto && info.foto.url), imagem('imagens/diego.jpg')]).then(function (r) {
-      var foto = r[1], eu = r[2];
+    return Promise.all([carregarFontes(), imagem(info.foto && info.foto.url), marcaMesa(false), mascoteMarca()]).then(function (r) {
+      var foto = r[1], mc = r[2], mk = r[3];
       // 10/12 (Diego): texto curto do Diego (só parágrafos) sai em letra grande, não perdido embaixo da foto
       var bl = info.blocos || [], grande = info.tipo === 'texto' && bl.length > 0 && bl.length <= 3 && bl.every(function (b) { return b.t === 'p' || b.t === 'frase'; }) &&
         bl.reduce(function (n, b) { return n + String(b.x || '').length + String(b.k || '').length; }, 0) <= 360;
@@ -232,14 +267,10 @@
       }
       pintar(ctx, false, desl);
       if (abaixo) { ctx.font = '400 20px ' + F.sans; ctx.fillStyle = COR.cinza; ctx.fillText('Fonte: ' + info.fonte, CX + 8, med.fim + 46); }
-      // assinatura
+      // assinatura: marca da Mesa com o @ e o $pot de marca d'água
       var ay = H - 130;
-      if (eu) { ctx.save(); ctx.beginPath(); ctx.arc(120, ay, 48, 0, Math.PI * 2); ctx.clip(); var e2 = Math.max(96 / eu.naturalWidth, 96 / eu.naturalHeight); ctx.drawImage(eu, 120 - eu.naturalWidth * e2 / 2, ay - eu.naturalHeight * e2 / 2, eu.naturalWidth * e2, eu.naturalHeight * e2); ctx.restore(); }
-      ctx.strokeStyle = '#2E2E2E'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(120, ay, 48, 0, Math.PI * 2); ctx.stroke();
-      ctx.fillStyle = COR.azul; ctx.fillRect(98, ay + 62, 44, 4);
-      ctx.font = '600 30px ' + F.sans; ctx.fillStyle = COR.texto; ctx.fillText('diegocordeirosoares', 192, ay + 10);
-      var nw = ctx.measureText('diegocordeirosoares').width; ctx.save(); ctx.translate(192 + nw + 34, ay); selo(ctx); ctx.restore();
-      ctx.font = '400 24px ' + F.mono; ctx.fillStyle = COR.cinza; ctx.textAlign = 'right'; espacado(ctx, 'GOLDEN XP', W - 72, ay + 8, 2, 'right'); ctx.textAlign = 'left';
+      assinaturaMesa(ctx, mc, 84, ay - 46, 66, COR.cinza);
+      marcaDagua(ctx, mk, W - 64, ay - 4, 120, .38);
       return new Promise(function (ok) { c.toBlob(function (b) { ok(b); }, 'image/png'); });
     });
   }
@@ -257,8 +288,8 @@
         im.onload = function () { ok(im); }; im.onerror = function () { ok(null); }; im.src = u;
       } catch (e) { ok(null); }
     });
-    return Promise.all([fontes, imagem(info.foto && info.foto.url), imagem('imagens/diego.jpg'), svgImg]).then(function (r) {
-      var foto = r[1], eu = r[2], sp = r[3], H = 1350;
+    return Promise.all([fontes, imagem(info.foto && info.foto.url), marcaMesa(false), svgImg, mascoteMarca()]).then(function (r) {
+      var foto = r[1], mc = r[2], sp = r[3], mk = r[4], H = 1350;
       var c = document.createElement('canvas'); c.width = W; c.height = H; var ctx = c.getContext('2d');
       ctx.fillStyle = COR.cartao; ctx.fillRect(0, 0, W, H);
       var FH = 780;
@@ -294,10 +325,8 @@
       // assinatura
       var ay = H - 112;
       ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(72, ay - 72); ctx.lineTo(W - 72, ay - 72); ctx.stroke();
-      if (eu) { ctx.save(); ctx.beginPath(); ctx.arc(116, ay, 42, 0, Math.PI * 2); ctx.clip(); var e2 = Math.max(84 / eu.naturalWidth, 84 / eu.naturalHeight); ctx.drawImage(eu, 116 - eu.naturalWidth * e2 / 2, ay - eu.naturalHeight * e2 / 2, eu.naturalWidth * e2, eu.naturalHeight * e2); ctx.restore(); }
-      ctx.font = '600 30px ' + I; ctx.fillStyle = COR.texto; ctx.fillText('diegocordeirosoares', 180, ay + 10);
-      var nw = ctx.measureText('diegocordeirosoares').width; ctx.save(); ctx.translate(180 + nw + 30, ay); selo(ctx); ctx.restore();
-      ctx.font = '500 25px ' + I; ctx.fillStyle = 'rgba(247,247,245,.55)'; ctx.textAlign = 'right'; ctx.fillText('Golden XP', W - 72, ay + 9); ctx.textAlign = 'left';
+      assinaturaMesa(ctx, mc, 78, ay - 44, 62, 'rgba(247,247,245,.6)', '500 23px ' + I);
+      marcaDagua(ctx, mk, W - 64, ay - 2, 112, .38);
       return new Promise(function (ok) { c.toBlob(function (b) { ok(b); }, 'image/png'); });
     });
   }
@@ -316,8 +345,8 @@
         im.onload = function () { ok(im); }; im.onerror = function () { ok(null); }; im.src = u;
       } catch (e) { ok(null); }
     });
-    return Promise.all([fontes, svgImg, imagem('imagens/atalho-nota.jpg'), imagem('imagens/nota-100-grande.jpg'), imagem('imagens/diego.jpg')]).then(function (r) {
-      var sp = r[1], capa = r[2], nota = r[3], eu = r[4], H = 1350;
+    return Promise.all([fontes, svgImg, imagem('imagens/atalho-nota.jpg'), imagem('imagens/nota-100-grande.jpg'), marcaMesa(true)]).then(function (r) {
+      var sp = r[1], capa = r[2], nota = r[3], mc = r[4], H = 1350;
       var c = document.createElement('canvas'); c.width = W; c.height = H; var ctx = c.getContext('2d');
       var g0 = ctx.createLinearGradient(0, 0, 0, H); g0.addColorStop(0, '#1b1e22'); g0.addColorStop(1, '#0e1012'); ctx.fillStyle = g0; ctx.fillRect(0, 0, W, H);
       // cartão claro, como na tela do áudio
@@ -325,9 +354,7 @@
       ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 70; ctx.shadowOffsetY = 26; ctx.fillStyle = '#F5F4F0'; redondo(ctx, CX0, CY, CW0, CH, 64); ctx.fill(); ctx.restore();
       // 08/12 (Diego): no alto, a foto, o Instagram com o selo de verificado e depois a data e a hora
       var ay = CY + 84, ax = CX0 + P - 4;
-      if (eu) { ctx.save(); ctx.beginPath(); ctx.arc(ax + 34, ay, 34, 0, Math.PI * 2); ctx.clip(); var e2 = Math.max(68 / eu.naturalWidth, 68 / eu.naturalHeight); ctx.drawImage(eu, ax + 34 - eu.naturalWidth * e2 / 2, ay - eu.naturalHeight * e2 / 2, eu.naturalWidth * e2, eu.naturalHeight * e2); ctx.restore(); }
-      var nx = ax + 86; ctx.fillStyle = '#141414'; ctx.font = '600 30px ' + I; ctx.fillText('diegocordeirosoares', nx, ay + 10);
-      var nw = ctx.measureText('diegocordeirosoares').width; ctx.save(); ctx.translate(nx + nw + 28, ay); ctx.scale(.9, .9); selo(ctx); ctx.restore();
+      assinaturaMesa(ctx, mc, ax, ay - 40, 56, '#6B6862', '500 21px ' + I);
       if (info.dataTxt) { ctx.fillStyle = '#6B6862'; ctx.font = '400 28px ' + I; ctx.textAlign = 'right'; ctx.fillText(info.dataTxt, CX0 + CW0 - P, ay + 10); ctx.textAlign = 'left'; }
       var vb = sp ? (info.svg.getAttribute('viewBox') || '0 12 346 296').split(/\s+/).map(Number) : null;
       var sw = 330, sh = vb ? sw * vb[3] / vb[2] : 0, sy = CY + 150 + (sw * 308 / 346 - sh);
@@ -382,16 +409,14 @@
         } catch (e) { ok(null); }
       });
     };
-    return Promise.all([fontes, rasterizar(info.svg), imagem('imagens/atalho-nota.jpg'), imagem('imagens/nota-100-grande.jpg'), imagem('imagens/diego.jpg'), rasterizar(info.svg2)]).then(function (r) {
-      var sp = r[1], capa = r[2], nota = r[3], eu = r[4], sp2 = r[5];
+    return Promise.all([fontes, rasterizar(info.svg), imagem('imagens/atalho-nota.jpg'), imagem('imagens/nota-100-grande.jpg'), marcaMesa(true), rasterizar(info.svg2)]).then(function (r) {
+      var sp = r[1], capa = r[2], nota = r[3], mc = r[4], sp2 = r[5];
       var base = document.createElement('canvas'); base.width = W2; base.height = H2; var ctx = base.getContext('2d');
       var g0 = ctx.createLinearGradient(0, 0, 0, H2); g0.addColorStop(0, '#1b1e22'); g0.addColorStop(1, '#0e1012'); ctx.fillStyle = g0; ctx.fillRect(0, 0, W2, H2);
       var CX0 = 80, CY = 250, CW0 = W2 - 160, CH = 1220, P = 64;
       ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 70; ctx.shadowOffsetY = 26; ctx.fillStyle = '#F5F4F0'; redondo(ctx, CX0, CY, CW0, CH, 64); ctx.fill(); ctx.restore();
       var ay = CY + 92, ax = CX0 + P - 4;
-      if (eu) { ctx.save(); ctx.beginPath(); ctx.arc(ax + 36, ay, 36, 0, Math.PI * 2); ctx.clip(); var e2 = Math.max(72 / eu.naturalWidth, 72 / eu.naturalHeight); ctx.drawImage(eu, ax + 36 - eu.naturalWidth * e2 / 2, ay - eu.naturalHeight * e2 / 2, eu.naturalWidth * e2, eu.naturalHeight * e2); ctx.restore(); }
-      var nx = ax + 92; ctx.fillStyle = '#141414'; ctx.font = '600 31px ' + I; ctx.fillText('diegocordeirosoares', nx, ay + 11);
-      var nw = ctx.measureText('diegocordeirosoares').width; ctx.save(); ctx.translate(nx + nw + 28, ay); ctx.scale(.9, .9); selo(ctx); ctx.restore();
+      assinaturaMesa(ctx, mc, ax, ay - 40, 56, '#6B6862', '500 21px ' + I);
       if (info.dataTxt) { ctx.fillStyle = '#6B6862'; ctx.font = '400 28px ' + I; ctx.textAlign = 'right'; ctx.fillText(info.dataTxt, CX0 + CW0 - P, ay + 10); ctx.textAlign = 'left'; }
       var vb = sp ? (info.svg.getAttribute('viewBox') || '0 12 346 296').split(/\s+/).map(Number) : null;
       var sw = 440, sh = vb ? sw * vb[3] / vb[2] : 0, topoSp = CY + 190, altSp = sw * 308 / 346;
@@ -453,14 +478,12 @@
     var C = sem ? { fundo: '#121416', tx: '#F2F3F5', suave: '#C9CCD0', cinza: '#8E9297', fio: '#3A3F45', linha: '#6FA3E8', area: '111,163,232', up: '#FF7A7A', dn: '#5EE0A0', ponto: '#121416' }
       : { fundo: '#FFFFFF', tx: '#141414', suave: '#3A3833', cinza: '#77736B', fio: '#E4E1DA', linha: '#2F6FBF', area: '47,111,191', up: '#D9363E', dn: '#1E9E55', ponto: '#FFFFFF' };
     var fontes = document.fonts && document.fonts.load ? Promise.all(['400 30px ' + M, '500 44px ' + M, '600 30px ' + M, '700 64px ' + M].map(function (f) { return document.fonts.load(f).catch(function () {}); })) : Promise.resolve();
-    return Promise.all([fontes, imagem('imagens/diego.jpg'), info.midias && info.midias.length ? imagem('imagens/atalho-microfone.jpg') : null, info.spot ? svgParaImagem(info.spot) : null]).then(function (r) {
-      var eu = r[1], mic = r[2], sp = r[3], c = document.createElement('canvas'); c.width = W; c.height = H; var ctx = c.getContext('2d');
+    return Promise.all([fontes, marcaMesa(!sem), info.midias && info.midias.length ? imagem('imagens/atalho-microfone.jpg') : null, info.spot ? svgParaImagem(info.spot) : null]).then(function (r) {
+      var mc = r[1], mic = r[2], sp = r[3], c = document.createElement('canvas'); c.width = W; c.height = H; var ctx = c.getContext('2d');
       ctx.fillStyle = C.fundo; ctx.fillRect(0, 0, W, H);
       var X0 = 80, IW = W - 160, ay = 112;
       // foto, Instagram com selo e a data
-      if (eu) { ctx.save(); ctx.beginPath(); ctx.arc(X0 + 34, ay, 34, 0, Math.PI * 2); ctx.clip(); var e2 = Math.max(68 / eu.naturalWidth, 68 / eu.naturalHeight); ctx.drawImage(eu, X0 + 34 - eu.naturalWidth * e2 / 2, ay - eu.naturalHeight * e2 / 2, eu.naturalWidth * e2, eu.naturalHeight * e2); ctx.restore(); }
-      var nx = X0 + 86; ctx.fillStyle = C.tx; ctx.font = '600 31px ' + M; ctx.fillText('diegocordeirosoares', nx, ay + 10);
-      var nw = ctx.measureText('diegocordeirosoares').width; ctx.save(); ctx.translate(nx + nw + 28, ay); ctx.scale(.85, .85); selo(ctx); ctx.restore();
+      assinaturaMesa(ctx, mc, X0, ay - 40, 56, C.cinza, '500 21px ' + M);
       if (info.dataTxt) { ctx.fillStyle = C.cinza; ctx.font = '400 28px ' + M; ctx.textAlign = 'right'; ctx.fillText(info.dataTxt, X0 + IW, ay + 10); ctx.textAlign = 'left'; }
       // frase
       var y = ay + 112; ctx.fillStyle = C.tx; ctx.font = '500 46px ' + M;
