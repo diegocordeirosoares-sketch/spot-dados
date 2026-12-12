@@ -43,7 +43,25 @@ def fed():
     if not (0 <= de < ate < 15 and abs(ate - de - 0.25) < 0.01): raise ValueError('Fed fora da faixa: %s %s' % (de, ate))
     return {'de': de, 'ate': ate, 'em': em, 'fonte': fonte}
 
+# Dias de decisão (2º dia da reunião). FOMC: federalreserve.gov/monetarypolicy/fomccalendars.htm;
+# Copom: calendário de 2027 divulgado pelo Banco Central em 06/2026. Ao sair o calendário de 2028, acrescentar aqui.
+COPOM = ['2026-12-09', '2027-01-27', '2027-03-17', '2027-04-28', '2027-06-16', '2027-08-04', '2027-09-22', '2027-10-27', '2027-12-08']
+FOMC = ['2026-12-09', '2027-01-27', '2027-03-17', '2027-04-28', '2027-06-09', '2027-07-28', '2027-09-15', '2027-10-27', '2027-11-17']
+
+def hora_de_olhar():
+    """12/12 (Diego): Selic e Fed só mudam em dia de decisão. O robô olha na noite da decisão e na manhã seguinte;
+    no dia 1º de cada mês confere de reserva (caso o calendário mude). Rodada manual sempre olha."""
+    if os.environ.get('FORCAR') == 'sim': return True
+    hoje = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-3))).date()
+    ontem = (hoje - datetime.timedelta(days=1)).isoformat()
+    dias = set(COPOM) | set(FOMC)
+    if hoje.isoformat() in dias or ontem in dias: return True
+    if hoje.day == 1: return True
+    return False
+
 def main():
+    if not hora_de_olhar():
+        print('hoje não tem decisão de Copom nem de Fed; nada a fazer'); return
     antigo = {}
     if os.path.exists(ARQ):
         antigo = json.load(open(ARQ))
