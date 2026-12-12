@@ -250,7 +250,7 @@
         ? '<div class="ag-bloco"><div class="ag-hero"><div class="ag-info"><div class="par">' + parBandeiras() + '<div><b>' + esc(c.nome || 'Dólar à vista') + '</b></div></div>' +
           (c && c.valor != null ? '<span class="sr">R$ ' + F.num(c.valor, c.casas || 3) + '</span><div class="preco ag-preco" aria-hidden="true"><span class="rs">R$</span>' + F.num(c.valor, c.casas || 3) + '</div>' : '<div class="preco indisp">Dado indisponível</div>') + varLinha + '</div><div class="spot-slot" id="spot-slot"></div></div>' + fitaHTML(d, vMin, vMax, ab) + '</div>'
         : '<div class="par">' + parBandeiras() + '<div><b>' + esc(c.nome || 'Dólar à vista') + '</b><small>USD / BRL</small></div></div>' + preco + varLinha) +
-      (EM_WEB ? contaTopo(d) + '<div class="ag-par">' + (CONVERSA ? passosLinha() : faixaConta(d) + chipAlerta()) + '</div>' : '') +
+      (EM_WEB ? contaTopo(d) + '<div class="ag-par">' + (CONVERSA ? checkLinha() : faixaConta(d) + chipAlerta()) + '</div>' : '') +
       // 06/12 (proposta): no app, o $pot conversa no lugar da linha de news
       (CONVERSA ? '<div class="conversa" id="conversa" aria-live="polite"></div>' :
       '<p class="resumo" id="news"' + (newsHTML(d) ? '' : ' hidden') + '>' + newsHTML(d) + '</p>' + (newsHTML(d) || EM_WEB ? '' : '<div style="height:16px"></div>')) +
@@ -2758,7 +2758,7 @@
           (hojeR != null ? ' Hoje ele ' + (paga ? 'custa' : 'vale') + ' <b>' + reais(hojeR) + '</b>' + (dif != null && Math.abs(dif) >= 1 ? ', <span class="' + (dif > 0 ? 'up' : 'dn') + '">' + reais(dif) + (dif > 0 ? ' a mais' : ' a menos') + '</span> que no dia em que você anotou' : '') + '.' : '') +
           ' Quer falar com a Mesa sobre a sua operação?',
         whats: 'Olá, Diego. Vim pelo app do $pot. Tenho um ' + (paga ? 'pagamento' : 'recebimento') + ' de ' + usdCurto(v.valor) + ' que vence em ' + dataBR(v.data) + ' e quero falar sobre a minha operação.',
-        extras: (n > 0 ? [{ t: 'Me lembre só no vencimento', fn: function () { var o = avisosVenc(); o[v.id] = o[v.id] || {}; o[v.id].soDia = 1; gravarAvisosVenc(o); conta('vencimento/so-no-dia'); } }] : [])
+        extras: (window.SPOT_CHECKLIST ? [{ t: 'Ver a checklist', fn: function () { conta('vencimento/checklist'); setTimeout(folhaCheck, 320); } }] : []).concat(n > 0 ? [{ t: 'Me lembre só no vencimento', fn: function () { var o = avisosVenc(); o[v.id] = o[v.id] || {}; o[v.id].soDia = 1; gravarAvisosVenc(o); conta('vencimento/so-no-dia'); } }] : [])
           .concat([{ t: 'Não quero este aviso', fn: function () { var o = avisosVenc(); o[v.id] = o[v.id] || {}; o[v.id].calar = 1; gravarAvisosVenc(o); conta('vencimento/calar'); } }]) });
     });
     if (mudou) gravarAvisosVenc(reg);
@@ -3465,61 +3465,121 @@
   // 07/12 (Diego): texto fixo, exatamente este, sem acréscimos
   function msgContato() { return 'Olá, Diego. Vim pelo app do $pot e quero falar com a Mesa.'; }
 
-  // 12/12 (Diego): primeiros passos de cada perfil. Aparece logo depois de escolher o perfil na entrada e, enquanto
-  // faltar passo, numa linha pequena na Agora; some ao concluir ou em "Não mostrar mais". Só usa o que o app já faz.
-  // Sobe só depois que a Apple aprovar o app: fica desligado até window.SPOT_PASSOS = true.
-  var PASSOS = {
-    paga: [['valor', 'Anote o pagamento em dólar, com valor e data'], ['alerta', 'Crie um aviso no preço que zera a sua margem'], ['notif', 'Ligue os avisos no celular'], ['mesa', 'Veja na Mesa o que mexe com o dólar na semana']],
-    recebe: [['valor', 'Anote o recebimento em dólar, com valor e data'], ['alerta', 'Crie um aviso no preço que paga a sua folha'], ['notif', 'Ligue os avisos no celular'], ['mesa', 'Veja na Mesa o que mexe com o dólar na semana']],
-    familia: [['valor', 'Anote a remessa e o dia em que costuma enviar'], ['notif', 'Ligue os avisos para saber o que mexe antes do dia'], ['alerta', 'Crie um aviso no preço bom para enviar'], ['contato', 'Fale com a Mesa sobre a remessa da família']],
-    investe: [['valor', 'Anote quanto pretende levar para o dólar'], ['alerta', 'Crie um aviso no preço de entrada'], ['mesa', 'Veja na Mesa o que mexe com o dólar na semana'], ['contato', 'Fale com a Mesa sobre o seu plano']],
-    empresa: [['valor', 'Anote a próxima remessa, de capital ou de lucro'], ['alerta', 'Crie um aviso no preço que cabe no plano'], ['notif', 'Ligue os avisos no celular'], ['contato', 'Fale com a Mesa sobre as remessas da empresa']],
-    mudanca: [['valor', 'Anote quanto vai levar e a data da mudança'], ['alerta', 'Crie um aviso no preço que cabe no plano'], ['mesa', 'Veja na Mesa o que mexe com o dólar na semana'], ['contato', 'Fale com a Mesa sobre levar o patrimônio']],
-    estudo: [['valor', 'Anote as parcelas do curso, com valor e data'], ['alerta', 'Crie um aviso no preço que cabe no orçamento'], ['notif', 'Ligue os avisos no celular'], ['mesa', 'Veja na Mesa o que mexe com o dólar na semana']]
+  // 12/12 (Diego): checklist do evento de câmbio de cada perfil, ligada à data do fluxo (Meu dólar: tipo, valor e data).
+  // Conforme a data chega (30 dias, 7 dias, véspera e no dia), os itens daquela fase aparecem. Linha discreta na Agora
+  // com o próximo evento; tocar abre a folha. Itens para o Diego revisar. Sobe só depois que a Apple aprovar:
+  // fica desligado até window.SPOT_CHECKLIST = true.
+  var CHECK_FASES = [[30, 'Até 30 dias antes'], [7, 'Na semana'], [1, 'Na véspera'], [0, 'No dia']];
+  var CHECKLISTS = {
+    viagem: { nome: 'da viagem', itens: [
+      [30, 'quanto', 'Defina quanto vai levar em dólar e como: espécie, cartão pré-pago, conta global ou cartão de crédito'],
+      [30, 'etapas', 'Considere comprar em etapas, para não depender da cotação de um dia só', 'alerta'],
+      [30, 'iof', 'Compare o IOF e as tarifas de cada forma de levar o dinheiro'],
+      [7, 'carregar', 'Carregue o cartão pré-pago ou a conta global com a parte que falta'],
+      [7, 'banco', 'Avise o seu banco da viagem e confira o limite do cartão no exterior'],
+      [1, 'especie', 'Separe uma parte em espécie para os primeiros gastos, como transporte e gorjeta'],
+      [1, 'bloqueio', 'Anote o telefone do banco para bloquear o cartão, se precisar'],
+      [0, 'moeda', 'Quando a maquininha perguntar, prefira pagar na moeda local, sem a conversão da loja'],
+      [0, 'compr', 'Guarde os comprovantes do câmbio']] },
+    paga: { nome: 'do pagamento', itens: [
+      [30, 'invoice', 'Confira a invoice: valor, moeda e data de vencimento'],
+      [30, 'margem', 'Faça a conta em reais e veja em que taxa a sua margem zera'],
+      [30, 'aviso', 'Crie um aviso no preço que zera a sua margem', 'alerta'],
+      [7, 'travar', 'Avalie com a Mesa travar a taxa antes do vencimento', 'contato'],
+      [7, 'docs', 'Separe os documentos: invoice, conhecimento de embarque e DI ou DUIMP, se já registrada'],
+      [7, 'swift', 'Confirme os dados bancários do fornecedor: banco, SWIFT e IBAN ou ABA'],
+      [1, 'horario', 'Confirme com a Mesa o horário de fechamento e a data de liquidação', 'contato'],
+      [0, 'fechar', 'Feche o câmbio e guarde o contrato de câmbio'],
+      [0, 'mt103', 'Envie ao fornecedor o comprovante da remessa (SWIFT MT103)']] },
+    recebe: { nome: 'do recebimento', itens: [
+      [30, 'data', 'Confira com o cliente a data prevista do pagamento'],
+      [30, 'custos', 'Faça a conta em reais e veja o que o recebimento precisa cobrir, como folha e fornecedores'],
+      [30, 'aviso', 'Crie um aviso no preço que cobre os seus custos', 'alerta'],
+      [7, 'travar', 'Avalie com a Mesa travar a taxa ou antecipar o recebimento (ACC ou ACE)', 'contato'],
+      [7, 'docs', 'Separe os documentos: fatura comercial, conhecimento de embarque e DU-E'],
+      [1, 'mt103', 'Peça ao cliente o comprovante do envio (SWIFT MT103)'],
+      [0, 'fechar', 'Quando o dinheiro chegar, feche o câmbio com a Mesa e guarde o contrato', 'contato']] },
+    familia: { nome: 'da remessa', itens: [
+      [30, 'valor', 'Defina o valor e a data da remessa'],
+      [30, 'dados', 'Confira os dados de quem recebe: nome completo, banco, conta e SWIFT ou IBAN'],
+      [7, 'aviso', 'Crie um aviso no preço bom para enviar', 'alerta'],
+      [7, 'custo', 'Compare o custo total: taxa, tarifa e IOF da remessa'],
+      [1, 'docs', 'Separe os documentos pedidos para a remessa, como identidade e comprovante de residência'],
+      [0, 'fechar', 'Feche a remessa com a Mesa e mande o comprovante para a família', 'contato']] },
+    investe: { nome: 'do investimento', itens: [
+      [30, 'plano', 'Defina quanto vai levar e se a entrada vai ser de uma vez ou em etapas'],
+      [30, 'conta', 'Confira a conta de destino (corretora ou banco lá fora) e os dados para a transferência'],
+      [7, 'aviso', 'Crie um aviso no preço de entrada', 'alerta'],
+      [7, 'custo', 'Veja com a Mesa o custo total da remessa: taxa, tarifa e IOF', 'contato'],
+      [0, 'fechar', 'Feche a remessa e guarde contrato e comprovante para a declaração do Imposto de Renda']] },
+    empresa: { nome: 'da remessa da empresa', itens: [
+      [30, 'natureza', 'Defina se a remessa é de capital ou de lucro, e o valor'],
+      [30, 'docs', 'Separe os documentos societários e o registro no Banco Central, se for o caso'],
+      [7, 'aviso', 'Crie um aviso no preço que cabe no plano', 'alerta'],
+      [7, 'swift', 'Confirme os dados bancários da empresa lá fora: banco, SWIFT e conta'],
+      [1, 'horario', 'Confirme com a Mesa a natureza da operação e o horário de fechamento', 'contato'],
+      [0, 'fechar', 'Feche o câmbio e guarde contrato e comprovante']] },
+    mudanca: { nome: 'da mudança', itens: [
+      [30, 'etapas', 'Defina quanto vai levar e em quantas etapas'],
+      [30, 'conta', 'Abra ou confira a conta no país de destino'],
+      [30, 'saida', 'Veja com a Mesa se cabe a Declaração de Saída Definitiva do País', 'contato'],
+      [7, 'aviso', 'Crie um aviso no preço que cabe no plano', 'alerta'],
+      [7, 'docs', 'Separe identidade, comprovante da origem dos recursos e os dados da conta de destino'],
+      [1, 'datas', 'Confirme com a Mesa a data de envio e de chegada do dinheiro', 'contato'],
+      [0, 'fechar', 'Feche o câmbio e guarde contrato e comprovantes']] },
+    estudo: { nome: 'do intercâmbio', itens: [
+      [30, 'parcelas', 'Confira valores e datas das parcelas do curso e da moradia'],
+      [30, 'formas', 'Defina quanto vai levar em cartão, conta global e espécie'],
+      [7, 'aviso', 'Crie um aviso no preço que cabe no orçamento', 'alerta'],
+      [7, 'escola', 'Separe a carta de aceite e os dados bancários da escola para pagar a mensalidade'],
+      [1, 'banco', 'Avise o banco da viagem e confira o limite do cartão no exterior'],
+      [0, 'pagar', 'Pague a parcela e guarde o comprovante']] }
   };
-  function passoFeito(k) {
-    try {
-      if (k === 'valor') { var ct = contaDoTopo(); return !!(ct && ct.valor); }
-      if (k === 'alerta') return alertas().length > 0;
-      if (k === 'notif') return !!(window.SpotAvisos && SpotAvisos.ligado());
-      if (k === 'mesa') return jaUsou('mesa');
-      if (k === 'contato') return jaUsou('contato');
-    } catch (e) {}
-    return false;
+  function tipoCheck(v) {
+    var t = tipoFluxo(v), p = perfil() || {};
+    if (t === 'viagem') return 'viagem';
+    if (t === 'receber') return 'recebe';
+    return CHECKLISTS[p.objetivo] && p.objetivo !== 'viagem' && p.objetivo !== 'recebe' ? p.objetivo : 'paga';
   }
-  function passos() {
-    var p = perfil(); if (!p) return null;
-    var l = PASSOS[p.objetivo] || PASSOS[p.lado]; if (!l) return null;
-    return l.map(function (x) { return { k: x[0], t: x[1], ok: passoFeito(x[0]) }; });
+  function lerChecks() { try { return JSON.parse(localStorage.getItem('spot-checks')) || {}; } catch (e) { return {}; } }
+  function marcarCheck(fid, k, sim) { var c = lerChecks(); c[fid] = c[fid] || {}; if (sim) c[fid][k] = Date.now(); else delete c[fid][k]; try { localStorage.setItem('spot-checks', JSON.stringify(c)); } catch (e) {} }
+  // o evento mais próximo (de hoje até 30 dias) com a lista dele
+  function eventoCheck() {
+    if (!window.SPOT_CHECKLIST) return null;
+    var v = vencs().filter(function (x) { var n = diasAte(x.data); return x.data && n >= 0 && n <= 30; })[0];
+    if (!v) return null;
+    var tp = tipoCheck(v), cl = CHECKLISTS[tp], n = diasAte(v.data), feitos = lerChecks()[v.id || v.data] || {};
+    var itens = cl.itens.map(function (it) { return { d: it[0], k: it[1], t: it[2], acao: it[3] || '', aberto: n <= it[0], ok: !!feitos[it[1]] }; });
+    return { v: v, fid: v.id || v.data, tipo: tp, nome: cl.nome, n: n, itens: itens };
   }
-  function passosLigados() { if (!window.SPOT_PASSOS || jaUsou('passos-fim')) return null; var l = passos(); return l && l.some(function (x) { return !x.ok; }) ? l : null; }
-  var CHECK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 8.4 2.6 2.6L12 5.6"/></svg>';
-  function passosLinha() {
-    var l = passosLigados(); if (!l) return '';
-    var f = l.filter(function (x) { return !x.ok; }).length;
-    return '<button type="button" class="pp-linha" data-passos><span class="pp-bols">' + l.map(function (x) { return '<i class="' + (x.ok ? 'ok' : '') + '"></i>'; }).join('') + '</span><span class="pp-t">Primeiros passos</span><small>' + (f === 1 ? 'falta 1' : 'faltam ' + f) + '</small><b aria-hidden="true">›</b></button>';
+  function quandoCheck(n) { return n === 0 ? 'hoje' : n === 1 ? 'amanhã' : 'em ' + n + ' dias'; }
+  function checkLinha() {
+    var ev = eventoCheck(); if (!ev) return '';
+    var abertos = ev.itens.filter(function (x) { return x.aberto; }), f = abertos.filter(function (x) { return !x.ok; }).length;
+    if (!f && ev.n > 0) return '';
+    return '<button type="button" class="pp-linha" data-check><span class="pp-t">Checklist ' + esc(ev.nome) + '</span><small>' + quandoCheck(ev.n) + (f ? ' · ' + (f === 1 ? 'falta 1' : 'faltam ' + f) : ' · tudo feito') + '</small><b aria-hidden="true">›</b></button>';
   }
-  function folhaPassos() {
-    var l = passos(); if (!l) return;
-    usou('passos-viu');
-    var f = l.filter(function (x) { return !x.ok; }).length;
-    abrirFolha('<div class="pp-folha"><h3>Primeiros passos</h3><p class="pp-sub">' + (f ? 'Com isso feito, eu passo a trabalhar para o seu lado.' : 'Tudo pronto. Agora eu acompanho o dólar com você.') + '</p>' +
-      '<div class="pp-lista">' + l.map(function (x) { return '<button type="button" class="pp-item' + (x.ok ? ' ok' : '') + '" data-passo="' + x.k + '"' + (x.ok ? ' aria-disabled="true"' : '') + '><i class="pp-c">' + (x.ok ? CHECK : '') + '</i><span>' + esc(x.t) + '</span>' + (x.ok ? '' : '<b aria-hidden="true">›</b>') + '</button>'; }).join('') + '</div>' +
-      '<button type="button" class="pp-fim" data-passos-fim>' + (f ? 'Não mostrar mais' : 'Fechar') + '</button></div>', true, 'clara');
+  var CHECK_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 8.4 2.6 2.6L12 5.6"/></svg>';
+  function folhaCheck() {
+    var ev = eventoCheck(); if (!ev) return;
+    conta('toque/checklist-' + ev.tipo);
+    var v = ev.v, h = '<div class="pp-folha" data-fid="' + esc(ev.fid) + '"><h3>Checklist ' + esc(ev.nome) + '</h3><p class="pp-sub">' + esc(nomeFluxo(v)) + ' de ' + usdCurto(v.valor) + ', ' + quandoCheck(ev.n) + ' (' + v.data.slice(8, 10) + '/' + v.data.slice(5, 7) + ').</p>';
+    CHECK_FASES.forEach(function (fs) {
+      var its = ev.itens.filter(function (x) { return x.d === fs[0]; }); if (!its.length) return;
+      var aberta = ev.n <= fs[0];
+      h += '<p class="pp-fase' + (aberta ? '' : ' fecha') + '">' + fs[1] + (aberta ? '' : ' <small>a partir de ' + (function () { var dt = new Date(new Date(v.data + 'T12:00:00-03:00').getTime() - fs[0] * 864e5); return String(dt.getUTCDate()).padStart(2, '0') + '/' + String(dt.getUTCMonth() + 1).padStart(2, '0'); })() + '</small>') + '</p><div class="pp-lista">' +
+        its.map(function (x) { return '<div class="pp-item' + (x.ok ? ' ok' : '') + (aberta ? '' : ' fecha') + '"><button type="button" class="pp-c" data-check-item="' + x.k + '" aria-pressed="' + x.ok + '" aria-label="Marcar como feito"' + (aberta ? '' : ' disabled') + '>' + (x.ok ? CHECK_SVG : '') + '</button><span>' + esc(x.t) + '</span>' + (x.acao && aberta && !x.ok ? '<button type="button" class="pp-ir" data-check-acao="' + x.acao + '">' + (x.acao === 'alerta' ? 'Criar aviso' : 'Falar') + '</button>' : '') + '</div>'; }).join('') + '</div>';
+    });
+    h += '<p class="pp-nota">Lista de apoio. Cada operação tem as suas regras: confirme com a Mesa o que vale no seu caso.</p></div>';
+    abrirFolha(h, true, 'clara');
   }
   document.addEventListener('click', function (e) {
     if (!e.target.closest) return;
-    if (e.target.closest('[data-passos]')) { e.stopPropagation(); folhaPassos(); return; }
-    if (e.target.closest('[data-passos-fim]')) { e.stopPropagation(); if (passosLigados() || !passos().some(function (x) { return !x.ok; })) usou('passos-fim'); fecharFolha(); ultimaChave = null; if (estado.dados) render(estado.dados); return; }
-    var b = e.target.closest('[data-passo]'); if (!b || b.classList.contains('ok')) return;
-    e.stopPropagation(); var k = b.dataset.passo; conta('passos/' + k); fecharFolha();
-    setTimeout(function () {
-      if (k === 'valor') folhaMeuDolar('venc');
-      else if (k === 'alerta') folhaAlerta();
-      else if (k === 'notif') { var A = window.SpotAvisos; if (A) A.ligar(alertas(), true).then(function () { ultimaChave = null; render(estado.dados); }, function () {}); else if (window.Notification) Notification.requestPermission(); }
-      else if (k === 'mesa') { usou('mesa'); irPara('mesa'); }
-      else if (k === 'contato') { usou('contato'); folhaContato(); }
-    }, 260);
+    if (e.target.closest('[data-check]')) { e.stopPropagation(); folhaCheck(); return; }
+    var it = e.target.closest('[data-check-item]');
+    if (it) { e.stopPropagation(); var fid = it.closest('[data-fid]').dataset.fid, on = it.getAttribute('aria-pressed') !== 'true'; marcarCheck(fid, it.dataset.checkItem, on); it.setAttribute('aria-pressed', on); it.innerHTML = on ? CHECK_SVG : ''; it.parentNode.classList.toggle('ok', on); var ir = it.parentNode.querySelector('.pp-ir'); if (ir) ir.hidden = on; var ln = document.querySelector('.pp-linha'); if (ln) { var nl = checkLinha(); if (nl) ln.outerHTML = nl; else ln.remove(); } return; }
+    var ac = e.target.closest('[data-check-acao]');
+    if (ac) { e.stopPropagation(); var a = ac.dataset.checkAcao; fecharFolha(); setTimeout(function () { if (a === 'alerta') folhaAlerta(); else folhaContato(); }, 260); }
   }, true);
 
   function folhaContato() {
@@ -4030,7 +4090,6 @@
         try { localStorage.setItem('spot-inicio-visto', '1'); localStorage.setItem('spot-perfil-perguntou', '1'); } catch (e) {}
         if (p) { salvarPerfil(p); conta('perfil/' + p.lado); }
         esconderSpot(false); atualizarBalao();
-        if (p && window.SPOT_PASSOS && !jaUsou('passos-fim')) setTimeout(folhaPassos, 700);
       } });
   }
   function abrirMenuRoda() {
