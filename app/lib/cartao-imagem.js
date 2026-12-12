@@ -502,15 +502,15 @@
       } catch (e) { ok(null); }
     });
   }
-  function grafico(info) {
-    var M = 'Manrope, system-ui, sans-serif', H = 1920, sem = info.periodo === 'semana' || info.periodo === 'mes'; // Mês segue o desenho escuro da Semana
+  function grafico(info, formato) {
+    var FEED = formato === 'feed', PE_G = FEED ? 1350 - 6 : 1670, M = 'Manrope, system-ui, sans-serif', H = FEED ? 1350 : 1920, sem = info.periodo === 'semana' || info.periodo === 'mes'; // Mês segue o desenho escuro da Semana
     var C = sem ? { fundo: '#121416', tx: '#F2F3F5', suave: '#C9CCD0', cinza: '#8E9297', fio: '#3A3F45', linha: '#6FA3E8', area: '111,163,232', up: '#FF7A7A', dn: '#5EE0A0', ponto: '#121416' }
       : { fundo: '#FFFFFF', tx: '#141414', suave: '#3A3833', cinza: '#77736B', fio: '#E4E1DA', linha: '#2F6FBF', area: '47,111,191', up: '#D9363E', dn: '#1E9E55', ponto: '#FFFFFF' };
     var fontes = document.fonts && document.fonts.load ? Promise.all(['400 30px ' + M, '500 44px ' + M, '600 30px ' + M, '700 64px ' + M].map(function (f) { return document.fonts.load(f).catch(function () {}); })) : Promise.resolve();
     return Promise.all([fontes, marcaMesa(!sem), info.midias && info.midias.length ? imagem('imagens/atalho-microfone.jpg') : null, null, imagem('icone-512.png')]).then(function (r) {
       var mc = r[1], mic = r[2], sp = r[3], c = document.createElement('canvas'); c.width = W; c.height = H; var ctx = c.getContext('2d');
       ctx.fillStyle = C.fundo; ctx.fillRect(0, 0, W, H);
-      var X0 = 80, IW = W - 160, ay = 290, ic = r[4];
+      var X0 = 80, IW = W - 160, ay = FEED ? 112 : 290, ic = r[4];
       // foto, Instagram com selo e a data
       assinaturaMesa(ctx, mc, X0, ay - 40, 56, C.cinza, '500 21px ' + M);
       // frase
@@ -522,7 +522,7 @@
       y += 74; ctx.fillStyle = C.tx; ctx.font = '700 66px ' + M; var vt = 'R$ ' + info.valorTxt; ctx.fillText(vt, X0, y);
       if (info.pctTxt) { var vx = X0 + ctx.measureText(vt).width + 26; ctx.fillStyle = info.sentido === 'up' ? C.up : info.sentido === 'dn' ? C.dn : C.cinza; ctx.font = '600 34px ' + M; ctx.fillText((info.sentido === 'up' ? '▲ ' : info.sentido === 'dn' ? '▼ ' : '') + info.pctTxt + (info.sobre ? ' ' + info.sobre : ''), vx, y); }
       // gráfico
-      var GX = X0, GW = IW, GY = y + 46, GB = 1500 - 40 - (info.lei ? 150 : 30), pts = info.pontos || [];
+      var GX = X0, GW = IW, GY = y + 46, GB = PE_G - 170 - 40 - (info.lei ? 150 : 30), pts = info.pontos || [];
       // 09/12 (Diego): a capa do áudio cobria o "máx"; a linha começa abaixo da capa, então rótulo e capa nunca se cruzam
       // Semana com áudio: capas menores numa faixa logo abaixo dos dias, e a linha começa abaixo delas
       var temMd = info.midias && info.midias.length, mdY = sem ? GY + 102 : GY + 4, mdW = sem ? 62 : 84, mdH = sem ? 82 : 112;
@@ -571,7 +571,7 @@
       }
       if (info.lei) { ctx.fillStyle = C.fio; ctx.fillRect(X0, GB + 34, IW, 2); ctx.fillStyle = C.cinza; ctx.font = '500 29px ' + M; quebrar(ctx, info.lei, IW).slice(0, 2).forEach(function (l, k) { ctx.fillText(l, X0, GB + 84 + k * 38); }); }
       // rodapé: o app na loja, pequeno (12/12, Diego)
-      linhaDoApp(ctx, ic, null, X0, 1670 - 170, IW, !sem);
+      linhaDoApp(ctx, ic, null, X0, PE_G - 170, IW, !sem);
       return new Promise(function (ok) { c.toBlob(function (b) { ok(b); }, 'image/png'); });
     });
   }
@@ -726,18 +726,20 @@
     return { sub: sub ? up(sub) : '', titulo: up(tit), nums: nums, temAntes: nums.some(function (n) { return n.antes; }), resto: up(resto) };
   }
   function pecasCtx(p, c) { p.Z.c = c; }
-  function stories(info) {
+  // 12/12 (Diego): formato 'feed' = 1080x1350 (4:5, carrossel do feed); sem faixas livres, só a margem
+  function stories(info, formato) {
     return Promise.all([carregarFontes(), imagem(info.foto && info.foto.url), marcaMesa(false), mascoteMarca()]).then(function (r) {
+      var FEED = formato === 'feed', SH = FEED ? 1350 : 1920, TOPO_LIVRE = FEED ? 72 : 250, PE_LIVRE = FEED ? 1350 - 72 : 1920 - 250;
       var foto = r[1], mc = r[2], mk = r[3], telas = [];
       var nova = function () { var c = document.createElement('canvas'); c.width = W; c.height = SH; var x = c.getContext('2d'); x.fillStyle = '#111315'; x.fillRect(0, 0, W, SH); return { c: c, ctx: x }; };
       var meio = nova(), ctx = meio.ctx, pecas = pecasDoCartao(ctx, info);
       // capa: foto no alto com a marca e o $pot dentro dela; embaixo o dia, o título e o que couber
-      var t = nova(), cx = t.ctx, FH = foto ? 1120 : 0, k = kickerDe(info); var KIK = k;
+      var t = nova(), cx = t.ctx, FH = foto ? (FEED ? 700 : 1120) : 0, k = kickerDe(info); var KIK = k;
       cx.font = '300 92px ' + F.serif; var tit = quebrar(cx, info.manchete || '', SW), tam = 92;
       while (tit.length > 3 && tam > 66) { tam -= 6; cx.font = '300 ' + tam + 'px ' + F.serif; tit = quebrar(cx, info.manchete || '', SW); }
       var altTit = 60 + tit.length * tam * 1.08;
       var assinar = function (x2) { x2.save(); x2.globalAlpha = .92; assinaturaMesa(x2, mc, SX, TOPO_LIVRE, 74, 'rgba(244,244,242,.78)', '500 27px ' + F.sans); x2.restore(); };
-      var y = foto ? FH - 60 : 420;
+      var y = foto ? FH - 60 : (FEED ? 260 : 420);
       function pintarCapa() {
       if (foto) {
         var pb = fotoPB(foto, W, FH); if (pb) cx.drawImage(pb, 0, 0);
@@ -769,7 +771,7 @@
         else if (!pags[k].length && k === 0 && yc + h > lim(0)) { pags.push([]); k++; yc = TOPO_LIVRE + 200; temB = false; }
         pags[k].push({ pc: pc, h: h }); yc += h; if (pc.bloco) temB = true;
       });
-      if (!pags[0].length) { var desce = (foto ? PE_LIVRE - 20 : 1100) - y; if (desce > 0) { yTit += desce; FH += desce; } }
+      if (!pags[0].length) { var desce = (foto ? PE_LIVRE - 20 : (FEED ? 800 : 1100)) - y; if (desce > 0) { yTit += desce; FH += desce; } }
       pintarCapa();
       pags.forEach(function (lista, k) {
         var tl = k === 0 ? t : nova(); if (k) assinar(tl.ctx);
@@ -777,7 +779,7 @@
         // capa sem nada embaixo do título: o título desce para perto do pé e a foto cresce junto (desenhada antes)
         var yy = k === 0 ? y : Math.max(TOPO_LIVRE + 200, Math.round((TOPO_LIVRE + 140 + PE_LIVRE - 150) / 2 - tot / 2));
         pecasCtx(pecas, tl.ctx); lista.forEach(function (q) { q.pc.d(yy); yy += q.h; });
-        if (!(k === 0 && foto)) marcaDagua(tl.ctx, mk, W - 64, PE_LIVRE - 70, 140, .5);
+        if (!(k === 0 && foto)) { if (FEED) marcaDagua(tl.ctx, mk, W - 64, TOPO_LIVRE + 40, 110, .5); else marcaDagua(tl.ctx, mk, W - 64, PE_LIVRE - 70, 140, .5); }
         telas.push(tl.c);
       });
       return Promise.all(telas.map(function (c) { return new Promise(function (ok) { c.toBlob(function (b) { ok(b); }, 'image/png'); }); }));
