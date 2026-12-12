@@ -25,6 +25,8 @@
     'dado-br': { acima: 'Se o dado vier forte', abaixo: 'Se vier fraco', dir: -1 }
   };
   function efeito(dir, lado) {
+    // 12/12 (revisão): quem paga e recebe ouve os dois efeitos
+    if (lado === 'ambos') return dir > 0 ? 'eu tendo a subir: o que você paga pode ficar mais caro em reais e o que você recebe pode valer mais' : 'eu posso ceder: o que você paga pode aliviar e o que você recebe pode valer menos em reais';
     if (dir > 0) return lado === 'paga' ? 'eu tendo a subir e a sua conta em reais pode ficar mais cara'
       : lado === 'recebe' ? 'eu tendo a subir e o que você recebe pode valer mais em reais' : 'eu tendo a subir';
     return lado === 'paga' ? 'eu posso ceder e a sua conta pode aliviar'
@@ -74,7 +76,8 @@
     if (p && p.valor && cot && lado !== 'acompanha') {
       // 12/12 (Diego): o valor combinado pode estar em dólar ou em reais; a conta mostra a outra moeda
       var ct = c.contaDe(p, cot, lado), dfo = c.ontem ? c.difDe(p, cot, c.ontem) : null;
-      out.push({ id: 'lado', rot: 'seu lado', html: 'Seus <b>' + esc(c.valorTxt(p)) + '</b> ' + (NOME_LADO[p.objetivo] || '') + (NOME_LADO[p.objetivo] ? ' ' : '') + ct.verbo + (dia === 'aberto' || dia === 'depois' ? ' hoje' : ', pela última cotação,') + ' <b>' + ct.txt + '</b>' +
+      var nl = p.rotulo != null ? p.rotulo : NOME_LADO[p.objetivo] || ''; // 12/12: conta de Meu dólar não leva o nome do perfil
+      out.push({ id: 'lado', rot: 'seu lado', html: 'Seus <b>' + esc(c.valorTxt(p)) + '</b> ' + nl + (nl ? ' ' : '') + ct.verbo + (dia === 'aberto' || dia === 'depois' ? ' hoje' : ', pela última cotação,') + ' <b>' + ct.txt + '</b>' +
         (dfo && Math.abs(dfo.v) >= 1 ? ', <span class="' + dfo.cls + '">' + dfo.txt + '</span> ' + (dia === 'aberto' || dia === 'depois' ? R.que + '.' : 'que no dia anterior.') : '.') + desdeAnotou(p, cot, F, c) });
     } else if (!p) out.push({ id: 'lado', rot: 'seu lado', html: 'Me conta o seu lado no dólar e eu passo a falar do seu bolso, em reais.', acao: { t: 'Escolher meu lado', ir: 'lado' } });
 
@@ -97,14 +100,14 @@
       out.push({ id: 'prox:' + px.id, rot: 'próximo dado', html: abre + (px.hoje ? 'O próximo é <b>' + esc(px.nome) + '</b>, às ' + hr(F, px.em) + falta + '.' : 'O próximo dado forte é <b>' + esc(px.nome) + '</b>, ' + esc(px.dia) + ', às ' + hr(F, px.em) + '.') + (px.hoje ? ' Quando sair, eu te aviso aqui.' : '') });
       var cen = px.cenarios || CENARIO[px.tipo];
       if (cen) {
-        var txt = cen.texto ? esc(cen.texto) : cen.acima + ', ' + efeito(cen.dir, lado === 'recebe' ? 'recebe' : lado && lado !== 'acompanha' ? 'paga' : null) + '. ' + cen.abaixo + ', tende a ser o contrário.';
+        var txt = cen.texto ? esc(cen.texto) : cen.acima + ', ' + efeito(cen.dir, c.ambos ? 'ambos' : lado === 'recebe' ? 'recebe' : lado && lado !== 'acompanha' ? 'paga' : null) + '. ' + cen.abaixo + ', tende a ser o contrário.';
         out.push({ id: 'cen:' + px.id, rot: 'se vier assim', html: txt, acao: { t: 'Ver a agenda', ir: 'vem' } });
       }
     } else if (dia === 'aberto') out.push({ id: 'prox:nada', rot: 'agenda', html: 'Hoje não tem mais dado na agenda. Se sair notícia que mexa comigo, eu te aviso aqui.' });
 
     // 5. convites para planejar (no máximo dois, pelo lado do leitor e pelo que ele ainda não usou)
     var conv = [];
-    if (c.vencimento) conv.push({ id: 'conv:venc', rot: 'para planejar', html: 'Sua conta de <b>' + esc(c.valorTxt(c.vencimento)) + '</b> ' + esc(c.vencimento.quando) + '. Hoje ela ' + c.contaDe(c.vencimento, cot).verbo1 + ' <b>' + c.contaDe(c.vencimento, cot).txt + '</b>.', acao: { t: 'Meus vencimentos', ir: 'vencs' } });
+    if (c.vencimento) conv.push({ id: 'conv:venc', rot: 'para planejar', html: (c.vencimento.viagem ? 'Sua viagem com <b>' : 'Sua conta de <b>') + esc(c.valorTxt(c.vencimento)) + '</b> ' + esc(c.vencimento.quando) + '. Hoje ' + (c.vencimento.viagem ? 'esse valor ' : 'ela ') + c.contaDe(c.vencimento, cot).verbo1 + ' <b>' + c.contaDe(c.vencimento, cot).txt + '</b>.', acao: { t: 'Meus vencimentos', ir: 'vencs' } });
     else if (p && /^(paga|recebe|familia|empresa|investe)$/.test(p.objetivo || p.lado)) conv.push({ id: 'conv:venc', rot: 'para planejar', html: 'Tem data marcada para ' + (lado === 'recebe' ? 'receber' : 'pagar') + '? Anote o vencimento e eu acompanho quanto ele vale até lá.', acao: { t: 'Anotar vencimento', ir: 'anotar' } });
     if (p && /^(viagem|estudo|mudanca)$/.test(p.objetivo)) conv.push({ id: 'conv:conta', rot: 'para planejar', html: 'Quer ver quanto ' + (p.objetivo === 'viagem' ? 'a sua viagem' : p.objetivo === 'estudo' ? 'o intercâmbio' : 'a mudança') + ' custa hoje em reais? Eu faço a conta.', acao: { t: 'Fazer a conta', ir: 'calc' } });
     if (!c.temAlerta && cot) {

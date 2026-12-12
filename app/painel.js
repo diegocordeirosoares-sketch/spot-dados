@@ -325,7 +325,7 @@
     return { F: F, momento: mom, variacao: L.variacao(c), cotacao: c.valor, ontem: c.fechamentoAnterior, ref: refDia(d), resumo: mom === 'depois' || mom === 'fimdesemana' ? d.resumo : null,
       diaEdicao: pd.weekday.replace('-feira', ''), perfil: perfilDaConta(), usdCurto: usdCurto, valorTxt: valorTxt, contaDe: contaDe, difDe: difDe, fatos: fatosDoDia(d),
       proximo: proximo, aguardando: pend ? { id: pend.id, em: pend.em, nome: pend.nomeCurto || pend.titulo } : null,
-      vencimento: vs ? { valor: vs.valor, moeda: vs.moeda, lado: vs.lado, quando: quandoTxt(diasAte(vs.data)) } : null,
+      vencimento: vs ? { valor: vs.valor, moeda: vs.moeda, lado: vs.lado, nome: nomeFluxo(vs), viagem: tipoFluxo(vs) === 'viagem', quando: tipoFluxo(vs) === 'viagem' ? quandoTxt(diasAte(vs.data)).replace('vence', 'é') : quandoTxt(diasAte(vs.data)) } : null, ambos: ambosLados(),
       proxUtil: proximoUtil(F.dataISO(agoraRef(d).toISOString())), temAlerta: alertas().length > 0, alertas: alertas(), movimento: movimentoDesde, fezTour: jaUsou('tour'), leitura: !!(d.leitura && d.leitura.texto && !d._edicaoAntiga && mom !== 'fimdesemana'), jaDisse: disse || {} };
   }
   // dólar no momento do fato e agora, pela linha do dia (só se há ponto antes do fato e passaram 3 min)
@@ -400,7 +400,7 @@
     { alvo: '#leitura', aba: 'vem', t: 'Leitura do Diego', x: 'O que o Diego vai acompanhar no dia, em texto e, quando tem, em áudio.' },
     { alvo: '#p-consulta .sec-h', aba: 'consulta', t: 'Consultas', x: 'Dólar, PTAX, euro, dólar futuro e Ibovespa do pregão anterior, com fonte e horário. Também fica no meu menu.' },
     { alvo: '#termometros', aba: 'consulta', t: 'Termômetros da manhã', x: 'EWZ, EEM e DXY e o que mais mexe lá fora antes de o mercado abrir aqui. Toque em cada um e eu explico.' },
-    { alvo: '.pane:not([hidden]) .quem-rodape', aba: 'consulta', t: 'Falar com a Mesa', x: 'Aqui você fala com o Diego e a equipe pelo WhatsApp, para cotar, tirar dúvida e ter a Mesa assessorando você na sua operação.' },
+    { alvo: '.pane:not([hidden]) .quem-rodape', aba: 'consulta', t: 'Falar com a Mesa', x: 'Aqui você fala com o Diego e a equipe pelo WhatsApp, para tirar dúvida e ter a Mesa assessorando você na sua operação.' },
     { alvo: '.doca .tabbar', t: 'A barra de baixo', x: 'Agora, Mesa e Alertas. O resto fica no meu menu: é só tocar em mim.' },
     { alvo: '[data-tour]', aba: 'agora', t: 'Quer rever?', x: 'É só tocar aqui. Bom proveito.' }
   ];
@@ -2354,9 +2354,11 @@
   function naSuaMesa(t) {
     if (!EM_WEB || !t) return '';
     var ef = efeito(t), sen = ef ? null : sentidoDoTexto(t), tx = ef || (sen && NSM[sen]); if (!tx) return '';
-    var p = contaDoTopo(), cot = cotAgora(), linhas = [];
-    if (!p || p.lado !== 'recebe') linhas.push({ t: 'Quem importa', x: tx.paga });
-    if (!p || p.lado !== 'paga') linhas.push({ t: 'Quem exporta', x: tx.recebe });
+    // 12/12 (revisão): os lados vêm do perfil e de todas as contas anotadas (antes vinham só da conta mais recente,
+    // e quem paga e recebe via um lado só, diferente do "E eu com isso?")
+    var p = contaDoTopo(), cot = cotAgora(), linhas = [], sl = ladosDaPessoa(), nenhum = !sl.paga && !sl.recebe;
+    if (nenhum || sl.paga) linhas.push({ t: 'Quem importa', x: tx.paga });
+    if (nenhum || sl.recebe) linhas.push({ t: 'Quem exporta', x: tx.recebe });
     var minha = p && p.valor && cot != null ? '<p class="nsm-conta">Seus ' + valorTxt(p) + ' ' + contaDe(p, cot).verbo + ' ' + contaDe(p, cot).txt + ' agora.</p>' : '';
     return '<div class="nsm"><p class="nsm-tit">Na sua mesa</p>' + linhas.map(function (l) { return '<p class="nsm-l">' + (ef && linhas.length > 1 ? '<b>' + l.t + '.</b> ' : '') + esc(l.x) + '</p>'; }).join('') + minha +
       '<div class="nsm-acoes"><button type="button" class="nsm-bt" data-ct="aviso">Criar aviso</button><button type="button" class="nsm-bt nsm-escuro" data-ct="mesa">Falar com a Mesa</button></div></div>';
@@ -2868,13 +2870,15 @@
       var r = reg[v.id] || {}; if (r.calar || r[n] || (r.soDia && n > 0)) return;
       r[n] = Date.now(); reg[v.id] = r; mudou = true;
       var cv = cot != null ? contaDe(v, cot) : null, dfv = cot != null && v.cotAnotada ? difDe(v, cot, v.cotAnotada) : null;
-      var paga = v.lado !== 'recebe', nome = esc(v.desc || (paga ? 'pagamento' : 'recebimento'));
-      avisoGrande({ id: 'vencimento-' + n, eti: 'Seu vencimento · ' + dataBR(v.data), olhos: 'focus',
-        titulo: n === 0 ? 'Sua conta vence hoje' : n === 1 ? 'Sua conta vence amanhã' : 'Sua conta vence em 2 dias',
-        html: 'O ' + nome + ' de <b>' + esc(valorTxt(v)) + '</b> vence ' + (n === 0 ? 'hoje' : n === 1 ? 'amanhã' : 'em ' + dataBR(v.data)) + '.' +
-          (cv ? ' Hoje ele ' + cv.verbo1 + ' <b>' + cv.txt + '</b>' + (dfv && Math.abs(dfv.v) >= 1 ? ', <span class="' + dfv.cls + '">' + dfv.txt + '</span> que no dia em que você anotou' : '') + '.' : '') +
+      // 12/12 (revisão): título e texto pelo tipo da conta (antes "O Casa em Orlando", e viagem virava "pagamento")
+      var tp = tipoFluxo(v), quando = n === 0 ? 'hoje' : n === 1 ? 'amanhã' : 'em 2 dias';
+      var tit = tp === 'viagem' ? 'Sua viagem é ' + quando : tp === 'receber' ? 'Seu recebimento vence ' + quando : 'Seu pagamento vence ' + quando;
+      avisoGrande({ id: 'vencimento-' + n, eti: (tp === 'viagem' ? 'Sua viagem · ' : 'Seu vencimento · ') + dataBR(v.data), olhos: 'focus',
+        titulo: tit,
+        html: '<b>' + esc(nomeFluxo(v)) + '</b>, de <b>' + esc(valorTxt(v)) + '</b>, ' + (tp === 'viagem' ? 'é ' : 'vence ') + (n === 2 ? 'em ' + dataBR(v.data) : quando) + '.' +
+          (cv ? ' Hoje ' + (emBRL(v) ? 'esse valor ' : 'ele ') + cv.verbo1 + ' <b>' + cv.txt + '</b>' + (dfv && Math.abs(dfv.v) >= 1 ? ', <span class="' + dfv.cls + '">' + dfv.txt + '</span> que no dia em que você anotou' : '') + '.' : '') +
           ' Quer falar com a Mesa sobre a sua operação?',
-        whats: 'Olá, Diego. Vim pelo app do $pot. Tenho um ' + (paga ? 'pagamento' : 'recebimento') + ' de ' + valorTxt(v) + ' que vence em ' + dataBR(v.data) + ' e quero falar sobre a minha operação.',
+        whats: msgFluxo(v),
         extras: (window.SPOT_CHECKLIST !== false ? [{ t: 'Ver a checklist', fn: function () { conta('vencimento/checklist'); setTimeout(folhaCheck, 320); } }] : []).concat(n > 0 ? [{ t: 'Me lembre só no vencimento', fn: function () { var o = avisosVenc(); o[v.id] = o[v.id] || {}; o[v.id].soDia = 1; gravarAvisosVenc(o); conta('vencimento/so-no-dia'); } }] : [])
           .concat([{ t: 'Não quero este aviso', fn: function () { var o = avisosVenc(); o[v.id] = o[v.id] || {}; o[v.id].calar = 1; gravarAvisosVenc(o); conta('vencimento/calar'); } }]) });
     });
@@ -2921,15 +2925,17 @@
   function nomeDaPessoa() { var a = window.SpotPerfil && SpotPerfil.apelido && SpotPerfil.apelido(); if (!a) return ''; a = a.split(/[\s._-]+/)[0]; return a ? a.charAt(0).toUpperCase() + a.slice(1).toLowerCase() : ''; }
   // 09/12 (Diego): o topo mostra o valor anotado por último, seja no perfil ou num vencimento que ainda vai chegar
   // o perfil com o valor e o lado da conta mais recente (para as falas do $pot)
-  function perfilDaConta() { var p = perfil(), c = contaDoTopo(); if (!p || !c || c === p) return p; var o = {}; for (var k in p) o[k] = p[k]; o.valor = c.valor; o.moeda = c.moeda; o.lado = c.lado || p.lado; o.cotAnotada = c.cotAnotada; o.em = c.em; return o; }
+  // 12/12 (revisão): "do imóvel", "da família" só quando a conta é a do perfil; uma conta de Meu dólar ou da calculadora
+  // usa o nome dela (antes "Seus US$ 80 mil do imóvel" aparecia para um recebimento de cliente)
+  function perfilDaConta() { var p = perfil(), c = contaDoTopo(); if (!p || !c || c === p) return p; var o = {}; for (var k in p) o[k] = p[k]; o.valor = c.valor; o.moeda = c.moeda; o.lado = c.lado || p.lado; o.cotAnotada = c.cotAnotada; o.em = c.em; if (c.origem !== 'perfil') o.rotulo = c.rotulo || ''; return o; }
   function contaDoTopo() {
     var p = perfil(), hoje = hojeBR(), op = [];
-    if (p && p.valor) op.push({ lado: p.lado, valor: p.valor, moeda: p.moeda, cotAnotada: p.cotAnotada, em: p.em || 0 });
-    vencs().forEach(function (v) { if (v && v.valor && v.data >= hoje) op.push({ lado: v.lado, valor: v.valor, moeda: v.moeda, cotAnotada: v.cotAnotada, em: v.em || 0, venc: v.data }); });
+    if (p && p.valor && p.lado !== 'acompanha') op.push({ origem: 'perfil', lado: p.lado, valor: p.valor, moeda: p.moeda, cotAnotada: p.cotAnotada, em: p.em || 0 });
+    vencs().forEach(function (v) { if (v && v.valor && v.data >= hoje) op.push({ origem: 'venc', rotulo: tipoFluxo(v) === 'viagem' ? 'da viagem' : '', lado: v.lado, valor: v.valor, moeda: v.moeda, cotAnotada: v.cotAnotada, em: v.em || 0, ord: Math.max(v.em || 0, v.editadoEm || 0), venc: v.data }); });
     try { var cc = JSON.parse(localStorage.getItem('spot-calc') || 'null'), tc = cc && TIPOS_CALC.filter(function (t) { return t.id === cc.tipo; })[0];
-      if (cc && cc.valor > 0 && cc.em) op.push({ lado: tc && !tc.paga ? 'recebe' : 'paga', valor: cc.valor, moeda: cc.moeda, cotAnotada: cc.cotAnotada, em: cc.em }); } catch (e) {}
+      if (cc && cc.valor > 0 && cc.em) op.push({ origem: 'calc', rotulo: '', lado: tc && !tc.paga ? 'recebe' : 'paga', valor: cc.valor, moeda: cc.moeda, cotAnotada: cc.cotAnotada, em: cc.em }); } catch (e) {}
     if (!op.length) return p;
-    op.sort(function (a, b) { return b.em - a.em; });
+    op.sort(function (a, b) { return (b.ord || b.em) - (a.ord || a.em); }); // a conta editada por último também conta como a mais recente
     return op[0];
   }
   // 09/12 (Diego): "que em 08/12" no próprio dia 08/12 parecia ontem. Agora: "desde as 19h10" (hoje), "desde ontem", "desde 05/12".
@@ -2981,11 +2987,13 @@
     if (emBRL(x)) { var u = x.valor / cot; return { verbo: lado === 'recebe' ? 'valeriam' : 'comprariam', verbo1: lado === 'recebe' ? 'vale' : 'compra', total: u, txt: 'US$ ' + F.num(u, 0) }; }
     var r = x.valor * cot; return { verbo: lado === 'recebe' ? 'valeriam' : 'custariam', verbo1: lado === 'recebe' ? 'vale' : 'custa', total: r, txt: 'R$ ' + F.num(r, 0) };
   }
-  // quanto a conta mudou entre duas cotações, na moeda que varia; up = o dólar subiu (vermelho, como em todo o app)
+  // quanto a conta mudou entre duas cotações, na moeda que varia.
+  // 12/12 (revisão): a cor da conta da pessoa segue o bolso dela, como em Meu dólar (dn = verde, up = vermelho).
+  // Antes a fala do $pot e o aviso de vencimento pintavam de vermelho o ganho de quem recebe.
   function difDe(x, cotNova, cotVelha) {
     if (!cotNova || !cotVelha) return null;
     var d = emBRL(x) ? x.valor / cotNova - x.valor / cotVelha : x.valor * (cotNova - cotVelha);
-    return { v: d, txt: (emBRL(x) ? 'US$ ' : 'R$ ') + F.num(Math.abs(d), 0) + (d > 0 ? ' a mais' : ' a menos'), cls: cotNova > cotVelha ? 'up' : 'dn', dolar: cotNova - cotVelha };
+    return { v: d, txt: (emBRL(x) ? 'US$ ' : 'R$ ') + F.num(Math.abs(d), 0) + (d > 0 ? ' a mais' : ' a menos'), cls: corBolso(x, cotNova - cotVelha) === 'bom' ? 'dn' : 'up', dolar: cotNova - cotVelha };
   }
   // botão da sigla no campo de valor: tocar troca US$ ⇄ R$ (o input guarda data-cur)
   var I_TROCA = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6h8.5M10 3.5 12.5 6 10 8.5M12 10H3.5M6 7.5 3.5 10 6 12.5"/></svg>';
@@ -3116,9 +3124,9 @@
   }
   function eEuHTML(item, chave) {
     var ef = efeito(item); if (!ef) return '';
-    var p = perfil(), aberto = estado.eEu === chave, lados = [];
-    if (!p || p.lado !== 'recebe') if (ef.paga) lados.push({ t: 'Se você paga em dólar', x: ef.paga, seu: p && p.lado === 'paga' });
-    if (!p || p.lado !== 'paga') if (ef.recebe) lados.push({ t: 'Se você recebe em dólar', x: ef.recebe, seu: p && p.lado === 'recebe' });
+    var p = perfil(), aberto = estado.eEu === chave, lados = [], sl = ladosDaPessoa(), nenhum = !sl.paga && !sl.recebe;
+    if (nenhum || sl.paga) if (ef.paga) lados.push({ t: sl.recebe ? 'No que você paga em dólar' : 'Se você paga em dólar', x: ef.paga, seu: !!sl.paga });
+    if (nenhum || sl.recebe) if (ef.recebe) lados.push({ t: sl.paga ? 'No que você recebe em dólar' : 'Se você recebe em dólar', x: ef.recebe, seu: !!sl.recebe });
     return '<span class="eeu-bt' + (aberto ? ' on' : '') + '" role="button" tabindex="0" aria-expanded="' + aberto + '" data-eeu="' + esc(chave) + '">' + IC_EEU + 'E eu com isso?</span>' +
       (aberto ? '<div class="eeu">' + lados.map(function (l) { return '<p><b>' + l.t + '</b>' + esc(l.x) + '</p>'; }).join('') +
         (!p ? '<span class="eeu-lado" role="button" tabindex="0" data-meu-lado>Me diga o seu lado e eu mostro só o que importa para você</span>' : '') + '</div>' : '');
@@ -3202,14 +3210,13 @@
   function folhaCalc() {
     conta('toque/calculadora');
     var c = estado.dados && estado.dados.cotacao, cot = c && c.valor, p = perfil() || {};
-    var calc = { tipo: p.lado === 'recebe' ? 'exportacao' : 'importacao', valor: p.valor || 10000 };
+    var calc = { tipo: p.lado === 'recebe' ? 'exportacao' : 'importacao', valor: p.valor || 10000, moeda: p.valor && p.moeda === 'BRL' ? 'BRL' : undefined };
     try { var g = JSON.parse(localStorage.getItem('spot-calc')); if (g && g.tipo) calc = g; } catch (e) {}
     var f = abrirFolha('<h3>Quanto fica em reais</h3><p class="folha-sub">Simulação com o preço de mercado' + (c && c.observadoEm ? ' das ' + horaDe(c.observadoEm) : '') + ': <b class="nw">R$ ' + (cot ? F.num(cot, 4) : '…') + '</b>.</p>' +
       '<div class="calc-tipos" role="radiogroup">' + TIPOS_CALC.map(function (t) { return '<button type="button" role="radio" data-tipo="' + t.id + '">' + t.t + '</button>'; }).join('') + '</div>' +
       '<label class="campo-valor">' + btMoeda(calc.moeda) + '<input id="calc-valor" inputmode="decimal" data-moeda data-cur="' + (calc.moeda === 'BRL' ? 'BRL' : 'USD') + '" value="' + F.num(calc.valor, calc.valor % 1 ? 2 : 0) + '"></label>' +
       '<div class="calc-res" id="calc-res"></div>' +
-      '<a class="folha-ok folha-wa" id="calc-wa" href="#" target="_blank" rel="noopener"><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 20.4l1.3-4.3A8.6 8.6 0 1 1 8.1 19.3z" fill="#25D366"/><path fill="#fff" d="M9.2 8.6c.2-.5.5-.5.8-.5h.4c.2 0 .3.1.4.3l.6 1.5c.1.2 0 .4-.1.5l-.4.5c-.1.1-.1.3 0 .4.6 1 1.4 1.7 2.4 2.2.2.1.3.1.4 0l.5-.6c.1-.2.3-.2.5-.1l1.5.7c.2.1.3.2.3.4 0 .5-.2 1.1-.7 1.4-.5.3-1.3.5-2.6 0-2.1-.8-3.6-2.4-4.3-4-.4-.9-.3-1.7-.1-2.2z"/></svg>Pedir cotação à Mesa</a>' +
-      '<p class="folha-nota">Na Mesa: sem tarifa de contrato e sem despesa de banqueiro. Câmbio em até D+5 para empresa, sem limite de crédito. Simulação informativa: o preço final é o da cotação da Mesa.</p>', true);
+      '<a class="folha-ok folha-wa" id="calc-wa" href="#" target="_blank" rel="noopener"><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 20.4l1.3-4.3A8.6 8.6 0 1 1 8.1 19.3z" fill="#25D366"/><path fill="#fff" d="M9.2 8.6c.2-.5.5-.5.8-.5h.4c.2 0 .3.1.4.3l.6 1.5c.1.2 0 .4-.1.5l-.4.5c-.1.1-.1.3 0 .4.6 1 1.4 1.7 2.4 2.2.2.1.3.1.4 0l.5-.6c.1-.2.3-.2.5-.1l1.5.7c.2.1.3.2.3.4 0 .5-.2 1.1-.7 1.4-.5.3-1.3.5-2.6 0-2.1-.8-3.6-2.4-4.3-4-.4-.9-.3-1.7-.1-2.2z"/></svg>Pedir orientação à Mesa</a>', true);
     function conta2() {
       var t = TIPOS_CALC.filter(function (x) { return x.id === calc.tipo; })[0];
       f.querySelectorAll('[data-tipo]').forEach(function (b) { var on = b.dataset.tipo === calc.tipo; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
@@ -3222,14 +3229,13 @@
         linhas.push(['US$ ' + F.num(usdV, brl ? 0 : v % 1 ? 2 : 0) + ' a R$ ' + F.num(cot, 4), 'R$ ' + F.num(base, 2)]);
         linhas.push(['IOF' + (t.iof ? ' de ' + F.num(t.iof, t.iof % 1 ? 1 : 0) + '%' : ''), t.iof ? 'R$ ' + F.num(iof, 2) : 'Não incide']);
         linhas.push(['IR', t.ir ? 'Analisado caso a caso' : 'Não incide']);
-        linhas.push(['Tarifa e despesa de banqueiro', 'Zero na Mesa']);
       }
       var total = base != null ? base + (t.paga ? iof : -iof) : null;
       $('#calc-res').innerHTML = base == null ? '<p class="folha-sub">Cotação indisponível agora.</p>' :
         '<dl>' + linhas.map(function (l) { return '<div><dt>' + l[0] + '</dt><dd>' + l[1] + '</dd></div>'; }).join('') + '</dl>' +
         (brl ? '<div class="calc-total"><span>' + (t.paga ? 'Você compra' : 'Em dólar') + '</span><b>US$ ' + F.num(usdV, 0) + '</b></div>'
           : '<div class="calc-total"><span>' + (t.paga ? 'Você paga' : 'Você recebe') + '</span><b>R$ ' + F.num(total, 2) + '</b></div>');
-      var msg = 'Olá, Diego! Vim pelo $pot e quero cotar uma operação.\n' + t.t + ': ' + (brl ? 'R$ ' + F.num(v, 0) : 'US$ ' + F.num(v, v % 1 ? 2 : 0)) + '.' + (cot ? '\nSimulei no app com o dólar a R$ ' + F.num(cot, 4) + '.' : '');
+      var msg = 'Olá, Diego! Vim pelo $pot e quero orientação sobre uma operação.\n' + t.t + ': ' + (brl ? 'R$ ' + F.num(v, 0) : 'US$ ' + F.num(v, v % 1 ? 2 : 0)) + '.' + (cot ? '\nSimulei no app com o dólar a R$ ' + F.num(cot, 4) + '.' : '');
       $('#calc-wa').href = linkWhats(msg);
       // 09/12 (Diego): o valor digitado aqui também vale para as contas do app (topo, Na sua mesa), se for o mais recente
       try { var ant = JSON.parse(localStorage.getItem('spot-calc') || 'null'); if (calc.mexeu && (!ant || ant.valor !== calc.valor || ant.tipo !== calc.tipo || ant.moeda !== calc.moeda)) { calc.em = Date.now(); calc.cotAnotada = cot || null; } delete calc.mexeu; } catch (e) {}
@@ -3262,7 +3268,47 @@
   function nomeFluxo(v) { return v.desc || TIPOS_FLUXO[tipoFluxo(v)].nome; }
   function prazoFluxo(v, n) { return tipoFluxo(v) === 'viagem' ? (n === 0 ? 'viaja hoje' : n === 1 ? 'viaja amanhã' : n > 1 ? 'viaja em ' + n + ' dias' : 'viajou há ' + (-n) + (n === -1 ? ' dia' : ' dias')) : quandoTxt(n); }
   // 11/12 (Diego): cor pelo bolso de quem anotou. Quem recebe ganha com o dólar subindo (verde); quem paga ou viaja, o contrário.
-  function corBolso(lado, dif) { return (dif > 0) === (lado === 'recebe') ? 'bom' : 'ruim'; }
+  // 12/12 (revisão): conta anotada em reais é fixa em reais; o que muda é quantos dólares ela compra ou vale.
+  // Aí mais dólares é verde e menos dólares é vermelho, dos dois lados (antes o lado Recebo mostrava "−US$" em verde).
+  function corBolso(x, dif) {
+    if (x && typeof x === 'object' && emBRL(x)) return dif < 0 ? 'bom' : 'ruim';
+    var lado = x && typeof x === 'object' ? x.lado : x;
+    return (dif > 0) === (lado === 'recebe') ? 'bom' : 'ruim';
+  }
+  // 12/12 (revisão): os lados de quem anotou contas dos dois lados (paga e recebe). O perfil diz um lado; as contas
+  // de Meu dólar podem dizer o outro. Tudo que fala "pelo seu lado" olha os dois.
+  function ladosDaPessoa() {
+    var s = {}, p = perfil();
+    if (p && (p.lado === 'paga' || p.lado === 'recebe')) s[p.lado] = 1;
+    vencs().forEach(function (v) { if (v.data && diasAte(v.data) >= 0 && (v.lado === 'paga' || v.lado === 'recebe')) s[v.lado] = 1; });
+    return s;
+  }
+  function ambosLados() { var s = ladosDaPessoa(); return !!(s.paga && s.recebe); }
+  function rotuloLado() {
+    var p = perfil(), s = ladosDaPessoa();
+    if (s.paga && s.recebe) return 'Pago e recebo';
+    if (p && p.lado !== 'acompanha') return p.lado === 'recebe' ? 'Recebo em dólar' : 'Pago em dólar';
+    if (s.paga) return 'Pago em dólar'; if (s.recebe) return 'Recebo em dólar';
+    return p ? 'Só acompanho' : 'Escolher meu lado';
+  }
+  // totais por lado sem misturar moedas: em dólar soma dólar, em reais soma reais; misturado, soma o valor de hoje em reais
+  function totaisLado(lista, cot) {
+    var t = {}; lista.forEach(function (x) { var k = x.lado === 'recebe' ? 'recebe' : 'paga'; t[k] = t[k] || { n: 0, usd: 0, brl: 0 }; t[k].n++; if (emBRL(x)) t[k].brl += x.valor; else t[k].usd += x.valor; });
+    return ['paga', 'recebe'].filter(function (k) { return t[k]; }).map(function (k) {
+      var o = t[k], rot = k === 'recebe' ? 'A receber' : 'A pagar', val, hoje = '';
+      if (o.usd && !o.brl) { val = usdCurto(o.usd); if (cot != null) hoje = 'hoje ' + reais(o.usd * cot); }
+      else if (o.brl && !o.usd) { val = brlCurto(o.brl); if (cot != null) hoje = 'hoje ' + (k === 'recebe' ? 'valem ' : 'compram ') + usdCurto(o.brl / cot); }
+      else if (cot != null) { val = brlCurto(o.usd * cot + o.brl); hoje = 'hoje, tudo em reais'; }
+      else val = usdCurto(o.usd) + ' + ' + brlCurto(o.brl);
+      return { lado: k, n: o.n, rot: rot, val: val, hoje: hoje };
+    });
+  }
+  // mensagem pronta do WhatsApp para uma conta anotada, igual em todo o app
+  function msgFluxo(v) {
+    var tp = tipoFluxo(v);
+    return 'Olá, Diego! Vim pelo $pot. Tenho ' + (tp === 'viagem' ? 'uma viagem com ' : tp === 'receber' ? 'um recebimento de ' : 'um pagamento de ') + (emBRL(v) ? 'R$ ' : 'US$ ') + F.num(v.valor, 0) +
+      (v.data ? ' em ' + dataBR(v.data) : '') + (v.desc ? ' (' + v.desc + ')' : '') + ' e quero falar sobre a minha operação.';
+  }
   // linha do balão quando há vencimento anotado: o mais próximo que ainda não passou
   function linhaVencimento() {
     var cot = cotAgora(), v = vencs().filter(function (x) { return diasAte(x.data) >= 0; })[0];
@@ -3270,14 +3316,14 @@
     var n = diasAte(v.data), cv = contaDe(v, cot), dfv = v.cotAnotada ? difDe(v, cot, v.cotAnotada) : null, dif = dfv ? dfv.v : null;
     // curto, para o balão não crescer: nome e prazo numa linha, valor de hoje e mudança desde que anotou na outra
     var h = '<b>' + esc(nomeFluxo(v)) + '</b> · ' + esc(valorTxt(v)) + ' ' + prazoFluxo(v, n) + '<br>Hoje ' + cv.verbo1 + ' <b>' + cv.txt + '</b>';
-    if (dif != null && Math.abs(dif) >= 1) h += ' <span class="' + corBolso(v.lado, dfv.dolar) + '">' + (dif > 0 ? '+' : '−') + dfv.txt.replace(/ a (mais|menos)$/, '') + '</span> desde que anotou';
+    if (dif != null && Math.abs(dif) >= 1) h += ' <span class="' + corBolso(v, dfv.dolar) + '">' + (dif > 0 ? '+' : '−') + dfv.txt.replace(/ a (mais|menos)$/, '') + '</span> desde que anotou';
     return { html: h };
   }
   function cenariosHTML(x) {
     var cot = cotAgora(), valor = x.valor, lado = x.lado, brl = emBRL(x); if (cot == null) return '';
     return '<div class="cen"><p class="cen-t">E se o dólar andar até lá</p><div class="cen-g">' + [-5, -3, -1, 1, 3, 5].map(function (p) {
       var dif = brl ? valor / (cot * (1 + p / 100)) - valor / cot : valor * cot * p / 100;
-      return '<div class="' + corBolso(lado, p) + '"><small>' + (p > 0 ? '+' : '−') + Math.abs(p) + '%</small><b>' + F.num(cot * (1 + p / 100), 3) + '</b><span>' + (dif > 0 ? '+' : '−') + (brl ? 'US$ ' : '') + F.mil(Math.abs(dif)).replace(' mil', 'k') + '</span></div>';
+      return '<div class="' + corBolso(x, p) + '"><small>' + (p > 0 ? '+' : '−') + Math.abs(p) + '%</small><b>' + F.num(cot * (1 + p / 100), 3) + '</b><span>' + (dif > 0 ? '+' : '−') + (brl ? 'US$ ' : '') + F.mil(Math.abs(dif)).replace(' mil', 'k') + '</span></div>';
     }).join('') + '</div><p class="cen-n">' + (brl ? (lado === 'recebe' ? 'Quanto os seus reais mudam em dólar.' : 'Quantos dólares os seus reais compram a mais ou a menos.') : lado === 'recebe' ? 'Quanto o que você recebe muda em reais.' : 'Quanto a sua conta muda em reais.') + ' Não é previsão: mostra o tamanho do risco. Fale com a Mesa para assessorar você na sua operação.</p></div>';
   }
   function ops() { return lerLista('spot-ops').sort(function (a, b) { return a.data < b.data ? 1 : -1; }); }
@@ -3301,15 +3347,15 @@
     desenharMeuDolar(f);
   }
   function desenharMeuDolar(f) {
-    var p = perfil(), cot = cotAgora(), L2 = { paga: 'Pago em dólar', recebe: 'Recebo em dólar', acompanha: 'Só acompanho' };
-    var h = '<div class="md-cab"><h3>Meu dólar</h3><button type="button" class="md-lado" data-meu-lado>' + (p ? L2[p.lado] : 'Escolher meu lado') + '</button></div>' +
-      '<p class="folha-sub md-sub">Cada conta com o valor e a data. O $pot mostra quanto vale hoje em reais.</p>';
+    var p = perfil(), cot = cotAgora();
+    var h = '<div class="md-cab"><h3>Meu dólar</h3><button type="button" class="md-lado" data-meu-lado>' + rotuloLado() + '</button></div>' +
+      '<p class="folha-sub md-sub">Cada conta com o valor e a data. O $pot mostra quanto ela vale hoje.</p>';
     // 04/12 (Diego): sem "Operações fechadas", porque o app não executa operação
     meuDolar.aba = 'venc';
     if (meuDolar.aba === 'venc') {
       var vs = vencs();
       // o valor que a pessoa deu na tela de entrada ainda sem data aparece como o primeiro fluxo, esperando a data
-      var semData = !vs.length && p && p.valor && p.lado !== 'acompanha' ? { id: 'perfil', lado: p.lado, tipo: p.objetivo === 'viagem' ? 'viagem' : null, valor: p.valor, data: '', cotAnotada: p.cotAnotada } : null;
+      var semData = !vs.length && p && p.valor && p.lado !== 'acompanha' ? { id: 'perfil', lado: p.lado, tipo: p.objetivo === 'viagem' ? 'viagem' : null, valor: p.valor, moeda: p.moeda, data: '', cotAnotada: p.cotAnotada } : null;
       var lista = semData ? [semData] : vs;
       var formHTML = function (v) {
         var tp = v ? tipoFluxo(v) : (p && p.objetivo === 'viagem' ? 'viagem' : p && p.lado === 'recebe' ? 'receber' : 'pagar');
@@ -3321,20 +3367,19 @@
           '<div class="md-duas md-bts"><button class="folha-leve" type="button" data-md-form="">Cancelar</button><button class="folha-ok" type="button" id="f-ok" data-id="' + (v ? v.id : '') + '">' + (v && v.id !== 'perfil' ? 'Salvar' : 'Anotar') + '</button></div></div>';
       };
       // total por lado quando há mais de um fluxo: os valores se somam
-      if (vs.length > 1) {
-        var tot = { paga: 0, recebe: 0 }; vs.forEach(function (x) { if (diasAte(x.data) >= 0) tot[x.lado] += emUSD(x, cot); });
-        var cel = []; if (tot.paga) cel.push(['A pagar', tot.paga]); if (tot.recebe) cel.push(['A receber', tot.recebe]);
-        if (cel.length) h += '<div class="md-total">' + cel.map(function (c) { return '<div><small>' + c[0] + '</small><b>' + esc(usdCurto(c[1])) + '</b>' + (cot != null ? '<span>· hoje ' + reais(c[1] * cot) + '</span>' : '') + '</div>'; }).join('') + '</div>';
-      }
+      // 12/12 (revisão): o total só aparece quando soma alguma coisa (duas contas ou mais do mesmo lado),
+      // e cada lado na moeda em que foi anotado (antes R$ 2 milhões virava "US$ 347,8 mil · hoje R$ 2.000.000")
+      var tl = totaisLado(vs.filter(function (x) { return diasAte(x.data) >= 0; }), cot);
+      if (tl.some(function (c) { return c.n > 1; })) h += '<div class="md-total">' + tl.map(function (c) { return '<div><small>' + c.rot + (c.n > 1 ? ' (' + c.n + ')' : '') + '</small><b>' + esc(c.val) + '</b>' + (c.hoje ? '<span>· ' + c.hoje + '</span>' : '') + '</div>'; }).join('') + '</div>';
       h += lista.length ? '<ul class="md-lista">' + lista.map(function (v) {
         if (meuDolar.editar === v.id) return '<li class="md-item on">' + formHTML(v) + '</li>';
         var n = v.data ? diasAte(v.data) : null, ab = meuDolar.abrir === v.id, dfm = cot != null && v.cotAnotada ? difDe(v, cot, v.cotAnotada) : null, dif = dfm ? dfm.v : null;
         return '<li class="md-item' + (ab ? ' on' : '') + (n != null && n < 0 ? ' passou' : '') + '"><button type="button" class="md-linha" data-md-abrir="' + v.id + '" aria-expanded="' + ab + '">' +
           (v.data ? '<span class="md-dia"><b>' + dataBR(v.data).split('/')[0] + '</b>' + MESES[+v.data.slice(5, 7) - 1] + '</span>' : '<span class="md-dia md-semdata">sem<br>data</span>') +
           '<span class="md-txt"><b>' + esc(nomeFluxo(v)) + '</b><small>' + esc(valorTxt(v)) + ' · ' + (v.data ? prazoFluxo(v, n) : 'falta a data') + '</small></span>' +
-          '<span class="md-val">' + (cot != null ? '<b>' + contaDe(v, cot).txt + '</b>' : '') + (dif != null && Math.abs(dif) >= 1 ? '<small class="' + corBolso(v.lado, dfm.dolar) + '">' + (dif > 0 ? '+' : '−') + dfm.txt.replace(/ a (mais|menos)$/, '') + '</small>' : '<small>hoje</small>') + '</span></button>' +
-          (ab ? '<div class="md-mais">' + (v.cotAnotada ? '<p class="md-nota">Anotado com o dólar a R$ ' + F.num(v.cotAnotada, 4) + (dif != null && Math.abs(dif) >= 1 ? '. Desde então ' + (emBRL(v) ? (v.lado === 'recebe' ? 'passou a valer' : 'passou a comprar') : v.lado === 'recebe' ? 'passou a valer' : 'ficou') + ' <b class="' + corBolso(v.lado, dfm.dolar) + '">' + dfm.txt + '</b>.' : '.') + '</p>' : '') + cenariosHTML(v) +
-            '<div class="md-acoes"><a class="md-wa" target="_blank" rel="noopener" data-conta-wa href="' + linkWhats('Olá, Diego! Vim pelo $pot. Tenho ' + (tipoFluxo(v) === 'viagem' ? 'uma viagem e quero comprar' : v.lado === 'recebe' ? 'um recebimento de' : 'um pagamento de') + (emBRL(v) ? ' R$ ' : ' US$ ') + F.num(v.valor, 0) + (v.data ? ' em ' + dataBR(v.data) : '') + (v.desc ? ' (' + v.desc + ')' : '') + ' e quero falar sobre a minha operação.') + '">Falar com a Mesa</a>' +
+          '<span class="md-val">' + (cot != null ? '<b>' + contaDe(v, cot).txt + '</b>' : '') + (dif != null && Math.abs(dif) >= 1 ? '<small class="' + corBolso(v, dfm.dolar) + '">' + (dif > 0 ? '+' : '−') + dfm.txt.replace(/ a (mais|menos)$/, '') + '</small>' : '<small>hoje</small>') + '</span></button>' +
+          (ab ? '<div class="md-mais">' + (v.cotAnotada ? '<p class="md-nota">Anotado com o dólar a R$ ' + F.num(v.cotAnotada, 4) + (dif != null && Math.abs(dif) >= 1 ? '. Desde então ' + (emBRL(v) ? (v.lado === 'recebe' ? 'passou a valer' : 'passou a comprar') : v.lado === 'recebe' ? 'passou a valer' : 'ficou') + ' <b class="' + corBolso(v, dfm.dolar) + '">' + dfm.txt + '</b>.' : '.') + '</p>' : '') + cenariosHTML(v) +
+            '<div class="md-acoes"><a class="md-wa" target="_blank" rel="noopener" data-conta-wa href="' + linkWhats(msgFluxo(v)) + '">Falar com a Mesa</a>' +
             '<button type="button" class="md-apagar md-editar" data-md-editar="' + v.id + '">' + (v.data ? 'Editar' : 'Pôr a data') + '</button><button type="button" class="md-apagar" data-md-apagar="' + v.id + '">Apagar</button></div></div>' : '') + '</li>';
       }).join('') + '</ul>' : '<p class="md-vazio">Anote cada conta em dólar com o valor e a data: uma importação a pagar, uma exportação a receber ou a compra para uma viagem. O $pot mostra quanto ela vale hoje em reais.</p>';
       if (meuDolar.form === 'venc') h += formHTML(null);
@@ -3417,15 +3462,15 @@
     var p = perfil(), agora = agoraRef(d).getTime(), r = null;
     (d.agenda || []).forEach(function (e) { var t = new Date(e.em).getTime(); if (!e.resultado && t > agora && (!r || t < new Date(r.em).getTime())) r = e; });
     if (!r) return 'Não tenho dado marcado pela frente agora. Assim que a agenda sair, eu te conto.';
-    var ef = efeito(r), lado = p && p.lado === 'recebe' ? 'recebe' : 'paga';
+    var sl = ladosDaPessoa(), ef = efeito(r), lado = sl.recebe && !sl.paga ? 'recebe' : 'paga';
     var dia = F.dataISO(r.em) === F.dataISO(new Date(agora).toISOString()) ? 'hoje' : dataBR(F.dataISO(r.em));
-    return 'Próximo: <b>' + esc(r.nomeCurto || r.titulo) + '</b>, ' + dia + ' às ' + horaDe(r.em) + '. ' + (ef ? esc(ef[lado]) : esc(r.descricao || ''));
+    var txt = !ef ? esc(r.descricao || '') : sl.paga && sl.recebe ? '<b>No que você paga:</b> ' + esc(ef.paga) + ' <b>No que você recebe:</b> ' + esc(ef.recebe) : esc(ef[lado]);
+    return 'Próximo: <b>' + esc(r.nomeCurto || r.titulo) + '</b>, ' + dia + ' às ' + horaDe(r.em) + '. ' + txt;
   }
   function respostaVencs(d) {
     var cot = d.cotacao && d.cotacao.valor, vs = vencs().filter(function (x) { return diasAte(x.data) >= 0; });
     if (!vs.length) return { html: 'Você ainda não anotou nenhuma conta em dólar. Anote e eu acompanho quanto ela vale em reais.', botao: 'Anotar vencimento' };
-    var tot = { paga: 0, recebe: 0 }; vs.forEach(function (x) { tot[x.lado] += emUSD(x, cot); });
-    var partes = []; if (tot.paga) partes.push('pagar ' + usdCurto(tot.paga) + (cot ? ' (hoje ' + reais(tot.paga * cot) + ')' : '')); if (tot.recebe) partes.push('receber ' + usdCurto(tot.recebe) + (cot ? ' (hoje ' + reais(tot.recebe * cot) + ')' : '')); // em reais anotados, somados pelo equivalente em dólar
+    var partes = totaisLado(vs, cot).map(function (c) { return (c.lado === 'recebe' ? 'receber ' : 'pagar ') + c.val + (c.hoje ? ' (' + c.hoje + ')' : ''); });
     return { html: 'Você tem <b>' + vs.length + (vs.length === 1 ? ' vencimento' : ' vencimentos') + '</b> pela frente: ' + esc(partes.join(' e ')) + '. O próximo ' + quandoTxt(diasAte(vs[0].data)) + '.', botao: 'Ver meus vencimentos' };
   }
   var PERGUNTAS = [
@@ -3460,6 +3505,7 @@
   // O $pot continua sendo o atalho rápido (roda); aqui fica a lista completa.
   function nomeDoLado() {
     var p = perfil(); if (!p || !RODA) return '';
+    if (ambosLados()) return 'Pago e recebo';
     var l = RODA.LADOS.filter(function (x) { return x.id === p.objetivo; })[0] || RODA.LADOS.filter(function (x) { return x.conta === p.lado; })[0];
     return l ? l.t : '';
   }
@@ -3839,7 +3885,7 @@
     var f = abrirFolha(cartaoDiego() + '<div class="quem-corte"><h3>Mande uma mensagem</h3><p class="folha-sub">Deixe seu nome e telefone. O Diego responde pelo WhatsApp.</p></div>' +
       '<label class="campo"><span>Nome</span><input id="ct-nome" autocomplete="name"></label>' +
       '<label class="campo"><span>Telefone com DDD</span><input id="ct-tel" inputmode="tel" autocomplete="tel" placeholder="(11) 90000-0000"></label>' +
-      '<label class="campo"><span>Mensagem</span><textarea id="ct-msg" rows="3" placeholder="Ex.: Quero cotar uma remessa para os EUA"></textarea></label>' +
+      '<label class="campo"><span>Mensagem</span><textarea id="ct-msg" rows="3" placeholder="Ex.: Quero orientação sobre uma remessa para os EUA"></textarea></label>' +
       '<label class="aceite"><input type="checkbox" id="ct-ok"> Aceito que a Mesa de Câmbio use meu nome e telefone para responder este contato.</label>' +
       '<button class="folha-ok" type="button" id="ct-enviar">Enviar para a Mesa</button><button class="folha-leve" type="button" data-fechar>Cancelar</button>', true);
     $('#ct-enviar').onclick = function () {
@@ -4388,7 +4434,7 @@
           if (!vs.length) h = '<p class="sr-txt">Você ainda não anotou nenhuma conta em dólar. Anote a data e o valor, e eu acompanho quanto ela vale em reais até lá.</p>';
           var prox = vs[0];
           return { titulo: 'Meus vencimentos', sub: vs.length ? vs.length + (vs.length === 1 ? ' anotado' : ' anotados') + ' · próximo ' + quandoTxt(diasAte(prox.data)).replace('vence ', '') : '', html: h +
-            '<div class="sr-acoes">' + (prox ? '<a href="' + esc(linkWhats('Olá, Diego. Quero falar sobre a operação de um ' + (prox.lado === 'recebe' ? 'recebimento' : 'pagamento') + ' de ' + valorTxt(prox) + ' que vence em ' + dataBR(prox.data) + '.')) + '" target="_blank" rel="noopener" data-wa-sr>Falar com a Mesa sobre a operação</a>' : '') +
+            '<div class="sr-acoes">' + (prox ? '<a href="' + esc(linkWhats(msgFluxo(prox))) + '" target="_blank" rel="noopener" data-wa-sr>Falar com a Mesa sobre a operação</a>' : '') +
             '<button type="button" data-anotar-sr>Anotar vencimento</button></div>',
             ligar: function (c, fechar) { c.querySelector('[data-anotar-sr]').onclick = function () { fechar(); meuDolar.aba = 'venc'; meuDolar.form = 'venc'; folhaMeuDolar(); };
               var wa = c.querySelector('[data-wa-sr]'); if (wa) wa.addEventListener('click', function () { conta('toque/pedir-cotacao/vencimento'); }); } };

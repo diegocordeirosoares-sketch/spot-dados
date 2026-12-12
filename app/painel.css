@@ -2240,7 +2240,7 @@ body.em-web #p-agora.pane{padding-bottom:calc(70px + env(safe-area-inset-bottom)
 .md-item>.md-form{padding:12px 0 14px}
 .md-semdata{font-size:10px;line-height:1.25;padding:7px 0;border-style:dashed}
 .md-total{display:flex;flex-wrap:wrap;gap:4px 18px;padding:0 0 10px;margin-bottom:2px;border-bottom:1px solid #24282c}
-.md-total div{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
+.md-total div{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px}.md-total b,.md-total span{white-space:nowrap}
 .md-total small{font-size:12.5px;color:var(--text-muted)}
 .md-total b{font-size:15px;font-weight:650;font-variant-numeric:tabular-nums}
 .md-total span{font-size:12.5px;color:var(--text-muted);font-variant-numeric:tabular-nums}

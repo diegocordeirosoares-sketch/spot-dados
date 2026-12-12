@@ -12,7 +12,7 @@
 
   var LADOS = [
     { id: 'paga', t: 'Pago', s: 'importo, pago fornecedor', conta: 'paga', rot: 'Quanto costuma pagar por vez',
-      f: 'Para quem paga fornecedor lá fora, o dólar vale a margem do negócio. Existe uma cotação que garante a sua margem de lucro. Eu fico de olho nela com você.' },
+      f: 'Para quem paga fornecedor lá fora, o dólar vale a margem do negócio. Existe uma cotação que preserva a sua margem de lucro. Eu fico de olho nela com você.' },
     { id: 'recebe', t: 'Recebo', s: 'exporto, recebo de fora', conta: 'recebe', rot: 'Quanto costuma receber por vez',
       f: 'Para quem exporta, o dólar vale o que paga a folha e os fornecedores aqui, em reais. Eu te mostro quanto o que você recebe está valendo hoje.' },
     { id: 'familia', t: 'Família', s: 'mando dinheiro para casa', conta: 'paga', rot: 'Quanto costuma enviar por vez',

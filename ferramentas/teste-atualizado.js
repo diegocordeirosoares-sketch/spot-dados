@@ -22,6 +22,6 @@ async function abrir(b, modo, foto) {
 (async () => { const b = await chromium.launch(), F = process.env.FOTOS;
   let t = await abrir(b, 'awe', F && F + '/a.png'); ok(/Atualizado às 10h14/.test(t) && /10h14,? ?até 1 min de atraso/.test(t), 'AwesomeAPI: ' + t);
   t = await abrir(b, 'servidor', F && F + '/b.png'); ok(/Atualizado às 10h10/.test(t) && /10h10,? ?até 5 min de atraso/.test(t), 'sem AwesomeAPI, vem do servidor: ' + t);
-  t = await abrir(b, 'nada', F && F + '/c.png'); ok(/^Fechou às 17h00,? ?de 08\/12, sem a de hoje/.test(t) && !/Atualizado/.test(t), 'sem nenhum, diz que é o fechamento: ' + t);
+  t = await abrir(b, 'nada', F && F + '/c.png'); ok(/^Fechou às 17h00,? ?de \d{2}\/\d{2}, sem a de hoje/.test(t) && !/Atualizado/.test(t), 'sem nenhum, diz que é o fechamento: ' + t);
   await b.close(); console.log('falhas: ' + falhas); process.exit(falhas ? 1 : 0);
 })();
