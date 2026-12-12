@@ -1,5 +1,6 @@
 # Selic e Fed do app (juros.json): fonte oficial (BCB SGS 432 e NY Fed).
-# Só busca na noite de cada decisão do Copom ou do Fed e na manhã seguinte (calendário em ferramentas/juros.py);
+# Só busca na noite de cada decisão do Copom ou do Fed e na manhã seguinte (calendário em ferramentas/juros-calendario.json,
+# que o próprio robô estende no dia 1º de cada mês quando o BC e o Fed publicam o ano seguinte);
 # nos outros dias o robô acorda, vê que não é dia de decisão e não faz nada.
 name: Juros (Selic e Fed)
 on:
@@ -22,8 +23,8 @@ jobs:
         env:
           FORCAR: ${{ github.event_name == 'schedule' && 'nao' || 'sim' }}
       - run: |
-          git diff --quiet -- juros.json 2>/dev/null && git ls-files --error-unmatch juros.json >/dev/null 2>&1 && { echo "nada mudou"; exit 0; }
+          git diff --quiet -- juros.json ferramentas/juros-calendario.json 2>/dev/null && git ls-files --error-unmatch juros.json >/dev/null 2>&1 && { echo "nada mudou"; exit 0; }
           git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add juros.json && git commit -m "Juros: Selic e Fed (fonte oficial)"
+          git add juros.json ferramentas/juros-calendario.json && git commit -m "Juros: Selic e Fed (fonte oficial)"
           B="${GITHUB_REF_NAME}"
           for i in 1 2 3 4; do git pull --rebase -q origin "$B" && git push origin HEAD:"$B" && exit 0; sleep $((i*10)); done; exit 1

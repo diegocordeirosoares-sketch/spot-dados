@@ -43,23 +43,76 @@ def fed():
     if not (0 <= de < ate < 15 and abs(ate - de - 0.25) < 0.01): raise ValueError('Fed fora da faixa: %s %s' % (de, ate))
     return {'de': de, 'ate': ate, 'em': em, 'fonte': fonte}
 
-# Dias de decisão (2º dia da reunião). FOMC: federalreserve.gov/monetarypolicy/fomccalendars.htm;
-# Copom: calendário de 2027 divulgado pelo Banco Central em 06/2026. Ao sair o calendário de 2028, acrescentar aqui.
-COPOM = ['2026-12-09', '2027-01-27', '2027-03-17', '2027-04-28', '2027-06-16', '2027-08-04', '2027-09-22', '2027-10-27', '2027-12-08']
-FOMC = ['2026-12-09', '2027-01-27', '2027-03-17', '2027-04-28', '2027-06-09', '2027-07-28', '2027-09-15', '2027-10-27', '2027-11-17']
+CAL = os.path.join(os.path.dirname(__file__), 'juros-calendario.json')
+MESES_EN = {m: i + 1 for i, m in enumerate(['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'])}
+MESES_PT = {m: i + 1 for i, m in enumerate(['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'])}
+
+def ler_cal():
+    return json.load(open(CAL))
+
+def fomc_oficial():
+    """Lê no site do Federal Reserve as reuniões de cada ano (\"2028 FOMC Meetings\" ... mês ... \"25-26\")."""
+    import re, html as H
+    t = H.unescape(re.sub(r'<[^>]+>', ' ', get('https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm')))
+    t = re.sub(r'\s+', ' ', t)
+    out = []
+    partes = re.split(r'(\d{4}) FOMC Meetings', t)
+    for k in range(1, len(partes) - 1, 2):
+        ano, bloco = int(partes[k]), partes[k + 1]
+        for m in re.finditer(r'\b(January|February|March|April|May|June|July|August|September|October|November|December)(?:/(January|February|March|April|May|June|July|August|September|October|November|December))? (\d{1,2})(?:-(\d{1,2}))?\*?', bloco):
+            mes = MESES_EN[(m.group(2) or m.group(1)).lower()]
+            dia = int(m.group(4) or m.group(3))
+            try: out.append(datetime.date(ano, mes, dia).isoformat())
+            except ValueError: pass
+    return sorted(set(out))
+
+def copom_oficial():
+    """Calendário do Copom no site do BC ("26 e 27 de janeiro"); o ano é o explícito na data ou o último ano escrito antes dela."""
+    import re, html as H
+    out = []
+    for url in ('https://www.bcb.gov.br/controleinflacao/calendarioreunioescopom',
+                'https://www.bcb.gov.br/api/servico/sitebcb/calendarioCopom?ano=%d' % (datetime.date.today().year + 1)):
+        try: t = re.sub(r'\s+', ' ', H.unescape(re.sub(r'<[^>]+>', ' ', get(url))))
+        except Exception: continue
+        for m in re.finditer(r'(\d{1,2}) e (\d{1,2}) de (' + '|'.join(MESES_PT) + r')(?: de (\d{4}))?', t, re.I):
+            anos = re.findall(r'\b(20\d\d)\b', t[:m.start()])
+            a = m.group(4) or (anos[-1] if anos else None)
+            if not a: continue
+            try: out.append(datetime.date(int(a), MESES_PT[m.group(3).lower()], int(m.group(2))).isoformat())
+            except ValueError: pass
+    return sorted(set(out))
+
+def estender_calendario():
+    """12/12 (Diego): o calendário vale para os próximos anos sem ninguém trocar à mão.
+    No dia 1º de cada mês (ou na rodada manual), acrescenta só ANOS NOVOS que vierem completos da fonte oficial."""
+    cal = ler_cal(); mudou = False
+    for nome, f, minimo in (('fomc', fomc_oficial, 6), ('copom', copom_oficial, 6)):
+        try: achadas = f()
+        except Exception as e: print('calendário', nome, 'falhou:', e); continue
+        ult = max(cal[nome])[:4]
+        for ano in sorted({d[:4] for d in achadas}):
+            if ano <= ult: continue
+            datas = [d for d in achadas if d[:4] == ano]
+            if len(datas) < minimo: print('calendário', nome, ano, 'incompleto:', datas); continue
+            cal[nome] = sorted(set(cal[nome] + datas)); mudou = True; print('calendário', nome, ano, '->', datas)
+    if mudou: json.dump(cal, open(CAL, 'w'), ensure_ascii=False, indent=1)
 
 def hora_de_olhar():
     """12/12 (Diego): Selic e Fed só mudam em dia de decisão. O robô olha na noite da decisão e na manhã seguinte;
-    no dia 1º de cada mês confere de reserva (caso o calendário mude). Rodada manual sempre olha."""
+    no dia 1º de cada mês confere de reserva. Se o ano ainda não tem calendário (o novo não saiu ou não foi lido),
+    olha todo dia até ter: nunca fica com número velho. Rodada manual sempre olha."""
     if os.environ.get('FORCAR') == 'sim': return True
     hoje = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-3))).date()
     ontem = (hoje - datetime.timedelta(days=1)).isoformat()
-    dias = set(COPOM) | set(FOMC)
-    if hoje.isoformat() in dias or ontem in dias: return True
-    if hoje.day == 1: return True
-    return False
+    cal = ler_cal()
+    for nome in ('copom', 'fomc'):
+        if max(cal[nome]) < hoje.isoformat(): print('sem calendário de', nome, 'para a frente: confere todo dia'); return True
+    dias = set(cal['copom']) | set(cal['fomc'])
+    return hoje.isoformat() in dias or ontem in dias or hoje.day == 1
 
 def main():
+    hoje = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-3))).date()
+    if hoje.day == 1 or os.environ.get('FORCAR') == 'sim': estender_calendario()
     if not hora_de_olhar():
         print('hoje não tem decisão de Copom nem de Fed; nada a fazer'); return
     antigo = {}
