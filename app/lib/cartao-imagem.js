@@ -623,12 +623,25 @@
         if (selo) { T('500 40px ' + F.sans, cor); Z.c.fillText(normal(selo), SX, y + 60 + 230 + 40); }
       } };
     };
+    // 12/12 (Diego): dado técnico termina numa tela própria "Por que é importante saber?" (o que é e por que mexe com o dólar)
+    var saber = function (sb) {
+      var q1 = sb.q || ('O que é o ' + sb.k + '?');
+      return { nova: true, bloco: true, h: function () { Z.c.font = '300 76px ' + F.serif; var a = quebrar(Z.c, q1, SW).length; Z.c.font = '400 44px ' + F.sans; return 20 + a * 86 + 20 + quebrar(Z.c, sb.o, SW).length * 62 + 70 + 2 + 40 + 60 + 20 + quebrar(Z.c, sb.p, SW).length * 62; }, d: function (y) {
+        var yy = y + 20; T('300 76px ' + F.serif, COR.texto); quebrar(Z.c, q1, SW).forEach(function (l) { yy += 86; Z.c.fillText(l, SX, yy - 18); });
+        yy += 20; T('400 44px ' + F.sans, COR.suave); quebrar(Z.c, sb.o, SW).forEach(function (l) { yy += 62; Z.c.fillText(l, SX, yy - 16); });
+        yy += 70; Z.c.fillStyle = COR.azul; Z.c.fillRect(SX, yy, 64, 4); yy += 2 + 40;
+        T('600 46px ' + F.sans, COR.texto); Z.c.fillText('Por que é importante saber?', SX, yy + 44); yy += 60 + 20;
+        T('400 44px ' + F.sans, COR.texto); quebrar(Z.c, sb.p, SW).forEach(function (l) { yy += 62; Z.c.fillText(l, SX, yy - 16); });
+      } };
+    };
+    var P0 = P; P = { push: function (x) { P0.push(x); } };
+    var fim = function () { if (info.saber) P0.push(saber(info.saber)); return P0; };
     if (info.tipo === 'dado') {
-      P.push(numero('Atual', info.atual, COR[info.cor] || COR.texto, info.selo));
-      var pp = [['Projeção', info.projecao]]; if (info.anterior) pp.push(['Anterior', info.anterior]); P.push(par(pp, 40));
+      P.push(numero(info.rotAtual || 'Atual', info.atual, COR[info.cor] || COR.texto, info.selo));
+      var pp = info.projecao ? [['Projeção', info.projecao]] : []; if (info.anterior) pp.push(['Anterior', info.anterior]); if (pp.length) P.push(par(pp, 40));
       if (info.texto) P.push(txt('400 40px ' + F.sans, COR.suave, info.texto, 56, 40));
       if (info.fonte) P.push(fonteP('Fonte: ' + info.fonte));
-      return P;
+      return fim();
     }
     if (info.tipo === 'motivo') {
       P.push(numero(info.rotNum || 'Dólar agora', info.num, COR[info.cor] || COR.texto, info.selo));
@@ -637,12 +650,28 @@
     var ASSIN = /^\s*(mesa de c[âa]mbio|informa[çc][ãa]o para decis[õo]es financeiras)\.?\s*$/i;
     if (info.tipo === 'texto' || info.tipo === 'motivo') {
       (info.blocos || []).filter(function (b) { var t = b.x || (b.partes || []).map(function (q) { return q.t; }).join(''); return !(t && ASSIN.test(t)); }).forEach(function (b) {
-        if (b.t === 'linhas') b.itens.forEach(function (it) {
-          P.push({ h: function () { return 92; }, d: function (y) {
+        // 12/12 (Diego: "falta hierarquia"): expectativa ("No mês: esperado +0,35%") vira números grandes lado a lado
+        var ESP = /^esperad[oa]:?\s+/i;
+        if (b.t === 'linhas' && b.itens.length <= 3 && b.itens.every(function (it) { return ESP.test(it.v); })) {
+          var temAnt = b.itens.some(function (it) { return it.ant; }), col = SW / Math.max(2, b.itens.length);
+          P.push({ h: function () { return 50 + 44 + 150 + (temAnt ? 60 : 20); }, d: function (y) {
+            var yy = y + 50; T('400 34px ' + F.sans, '#9AA0A6'); Z.c.fillText('Esperado', SX, yy + 10); yy += 44;
+            b.itens.forEach(function (it, i) {
+              var x = SX + i * col, n = it.v.replace(ESP, ''); T('600 34px ' + F.sans, COR.texto); Z.c.fillText(it.k, x, yy + 20);
+              var tn = 140; T('300 ' + tn + 'px ' + F.serif, COR.texto); while (Z.c.measureText(n).width > col - 24 && tn > 80) { tn -= 6; Z.c.font = '300 ' + tn + 'px ' + F.serif; }
+              Z.c.fillText(n, x - 4, yy + 20 + 130);
+              if (it.ant) { T('400 30px ' + F.sans, '#7d8288'); Z.c.fillText('anterior ' + it.ant, x, yy + 20 + 130 + 54); }
+            });
+          } });
+        }
+        else if (b.t === 'linhas') b.itens.forEach(function (it, ii) {
+          // 12/12: a tabela não se parte entre telas (o primeiro item mede a tabela inteira)
+          P.push({ gh: ii === 0 && b.itens.length <= 8 ? function () { return 92 * b.itens.length; } : null, h: function () { return 92; }, d: function (y) {
             Z.c.fillStyle = COR.fio; Z.c.fillRect(SX, y + 6, SW, 2);
             T('400 36px ' + F.sans, COR.suave); Z.c.fillText(it.k, SX, y + 66);
             Z.c.textAlign = 'right'; var xr = SX + SW;
             if (it.pct) { T('500 36px ' + F.sans, COR[it.sg] || COR.eq); var tp = (it.sg === 'up' ? '▲ ' : it.sg === 'dn' ? '▼ ' : '') + it.pct; Z.c.fillText(tp, xr, y + 66); xr -= Z.c.measureText(tp).width + 28; }
+            if (it.so) { T('500 36px ' + F.sans, COR[it.sg] || COR.texto); Z.c.fillText((it.sg === 'up' ? '▲ ' : it.sg === 'dn' ? '▼ ' : '') + it.v, xr, y + 66); Z.c.textAlign = 'left'; return; }
             T('600 38px ' + F.sans, COR.texto); var vl = it.v; while (Z.c.measureText(vl).width > xr - SX - 260 && vl.length > 8) vl = vl.slice(0, -2); Z.c.fillText(vl, xr, y + 66); Z.c.textAlign = 'left';
           } });
         });
@@ -651,7 +680,7 @@
           if (b.apoio) P.push(txt('600 42px ' + F.sans, '#8FB0FF', b.apoio, 58, 24));
           if (b.resto) P.push(txt('400 40px ' + F.sans, COR.suave, b.resto, 56, 30));
           if (b.fonte) P.push(fonteP('Fonte: ' + b.fonte));
-        } else if (b.t === 'titulo') P.push(Object.assign(txt('600 40px ' + F.sans, COR.texto, b.x, 54, 56), { junto: true }));
+        } else if (b.t === 'titulo') { var tx0 = /[a-zà-ú]/.test(b.x) ? b.x : normal(b.x); tx0 = tx0.charAt(0).toUpperCase() + tx0.slice(1); P.push(Object.assign(txt('600 40px ' + F.sans, COR.texto, tx0, 54, 56), { junto: true })); }
         else if (b.t === 'lista') b.itens.forEach(function (it) {
           // um item por bloco: o nome (banco, país...) em destaque e o texto embaixo
           // 12/12 (Diego aprovou esta hierarquia): relatório com projeções vira fonte · data, título curto, números grandes lado a lado e o texto curto
@@ -702,7 +731,7 @@
           else if (b.x) P.push(txt('400 44px ' + F.sans, COR.suave, b.x, 62, b.k ? 6 : 40));
         }
       });
-      return P;
+      return fim();
     }
     (info.itens || []).forEach(function (it) {
       P.push({ h: function () { Z.c.font = '400 40px ' + F.sans; return 34 + quebrar(Z.c, it.texto, SW - 150).length * 54; }, d: function (y) {
@@ -711,7 +740,7 @@
       } });
     });
     if (info.peRot && info.peValor) P.push(par([[normal(info.peRot), info.peValor + '  ' + info.pePct]], 40));
-    return P;
+    return fim();
   }
 
   // "(relatório de 10/12): reduziu a projeção do dólar para R$ 5,75 no fim de 2026 (antes R$ 6,00) e R$ 5,60 no fim de 2027 (antes R$ 5,75), após..."
@@ -728,6 +757,12 @@
     return { sub: sub ? up(sub) : '', titulo: up(tit), nums: nums, temAntes: nums.some(function (n) { return n.antes; }), resto: up(resto) };
   }
   function pecasCtx(p, c) { p.Z.c = c; }
+  // 12/12 (Diego, referência): seta longa, fina e aberta, sem texto e sem contador, no pé à direita
+  function continua(ctx, xd, y) {
+    ctx.save(); ctx.strokeStyle = 'rgba(244,244,242,.8)'; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    var L = 170, P = 26, ay = y - 12; ctx.beginPath(); ctx.moveTo(xd - L, ay); ctx.lineTo(xd, ay); ctx.moveTo(xd - P, ay - P); ctx.lineTo(xd, ay); ctx.lineTo(xd - P, ay + P); ctx.stroke();
+    ctx.restore();
+  }
   // 12/12 (Diego): formato 'feed' = 1080x1350 (4:5, carrossel do feed); sem faixas livres, só a margem
   function stories(info, formato) {
     return Promise.all([carregarFontes(), imagem(info.foto && info.foto.url), marcaMesa(false), mascoteMarca()]).then(function (r) {
@@ -757,7 +792,7 @@
       var yTit = y; y += altTit + 10;
       // distribui: a capa leva o que couber abaixo do título; as outras, um bloco por tela; nada entra na faixa de baixo
       var ultReal = -1; pecas.forEach(function (q, i) { if (!q.pe) ultReal = i; });
-      var pags = [[]], ys = [y], lim = function (k) { return k === 0 && foto ? PE_LIVRE : PE_LIVRE - 150; }, yc = y, temB = false;
+      var pags = [[]], ys = [y], lim = function (k) { return k === 0 && foto ? PE_LIVRE - 70 : PE_LIVRE - 150; }, yc = y, temB = false;
       pecas.forEach(function (pc, ip) {
         pecasCtx(pecas, cx);
         if (pc.pe) { // fonte/referência: fica na tela atual (pode usar um pouco da folga); se não couber, sobe para a linha do dia na capa
@@ -766,14 +801,15 @@
           else KIK.resto = [KIK.resto, pc.ft].filter(Boolean).join(' · ');
           return;
         }
-        var h = pc.h(), k = pags.length - 1, hj = pc.junto && pecas[ip + 1] ? h + pecas[ip + 1].h() : h; // título não fica sozinho no pé
+        if (pc.nova && pags[pags.length - 1].length) { pags.push([]); yc = TOPO_LIVRE + 200; temB = false; } // "Por que é importante saber?" sempre em tela própria
+        var h = pc.h(), k = pags.length - 1, prox = pecas[ip + 1], hj = pc.junto && prox ? h + (prox.gh ? prox.gh() : prox.h()) : pc.gh ? pc.gh() : h; // título não fica sozinho no pé
         var folga = ip === ultReal && !pc.bloco ? 110 : 0; // a última linha curta não fica sozinha numa tela
         if (pags[k].length && yc + hj > lim(k) + folga) { pags.push([]); k++; yc = TOPO_LIVRE + 200; temB = false; }
         if (pags[k].length && ((pc.bloco && temB) || yc + h > lim(k) + folga)) { pags.push([]); k++; yc = TOPO_LIVRE + 200; temB = false; }
-        else if (!pags[k].length && k === 0 && yc + h > lim(0)) { pags.push([]); k++; yc = TOPO_LIVRE + 200; temB = false; }
+        else if (!pags[k].length && k === 0 && yc + hj > lim(0)) { pags.push([]); k++; yc = TOPO_LIVRE + 200; temB = false; }
         pags[k].push({ pc: pc, h: h }); yc += h; if (pc.bloco) temB = true;
       });
-      if (!pags[0].length) { var desce = (foto ? PE_LIVRE - 20 : (FEED ? 800 : 1100)) - y; if (desce > 0) { yTit += desce; FH += desce; } }
+      if (!pags[0].length) { var desce = (foto ? PE_LIVRE - (pags.length > 1 ? 100 : 20) : (FEED ? 800 : 1100)) - y; if (desce > 0) { yTit += desce; FH += desce; } }
       pintarCapa();
       pags.forEach(function (lista, k) {
         var tl = k === 0 ? t : nova(); if (k) assinar(tl.ctx);
@@ -781,7 +817,11 @@
         // capa sem nada embaixo do título: o título desce para perto do pé e a foto cresce junto (desenhada antes)
         var yy = k === 0 ? y : Math.max(TOPO_LIVRE + 200, Math.round((TOPO_LIVRE + 140 + PE_LIVRE - 150) / 2 - tot / 2));
         pecasCtx(pecas, tl.ctx); lista.forEach(function (q) { q.pc.d(yy); yy += q.h; });
-        if (!(k === 0 && foto)) { if (FEED) marcaDagua(tl.ctx, mk, W - 64, TOPO_LIVRE + 40, 110, .5); else marcaDagua(tl.ctx, mk, W - 64, PE_LIVRE - 70, 140, .5); }
+        // 12/12 (Diego): com mais telas, um sinal discreto no pé de cada uma (menos na última) de que a história continua.
+        // Nessas telas o $pot vai para o canto de cima; na última, ele fecha no pé.
+        var mais = k < pags.length - 1;
+        if (!(k === 0 && foto)) { if (FEED || mais) marcaDagua(tl.ctx, mk, W - 64, TOPO_LIVRE + 40, FEED ? 110 : 120, .5); else marcaDagua(tl.ctx, mk, W - 64, PE_LIVRE - 70, 140, .5); }
+        if (mais) continua(tl.ctx, W - SX, PE_LIVRE - 18);
         telas.push(tl.c);
       });
       return Promise.all(telas.map(function (c) { return new Promise(function (ok) { c.toBlob(function (b) { ok(b); }, 'image/png'); }); }));
