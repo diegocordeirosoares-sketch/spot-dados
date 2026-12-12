@@ -604,6 +604,12 @@
     var txt = function (fonte, cor, texto, lh, antes) {
       return { h: function () { Z.c.font = fonte; return antes + quebrar(Z.c, texto, SW).length * lh; }, d: function (y) { T(fonte, cor); y += antes; quebrar(Z.c, texto, SW).forEach(function (l, k) { Z.c.fillText(l, SX, y + (k + 1) * lh - lh * .24); }); } };
     };
+    // 12/12 (Diego): fonte e referência são pequenas e nunca viram tela própria (ver a distribuição em stories)
+    var fonteP = function (texto) {
+      var ft = String(texto).replace(/^\s*(fonte|refer[êe]ncias?)\s*:\s*/i, function (m, a) { return a.charAt(0).toUpperCase() + a.slice(1).toLowerCase() + ': '; });
+      return { pe: true, ft: ft.replace(/^(Fonte|Refer[êe]ncias?):\s*/i, ''), h: function () { Z.c.font = '400 26px ' + F.sans; return 26 + quebrar(Z.c, ft, SW).length * 36; }, d: function (y) { T('400 26px ' + F.sans, '#7d8288'); quebrar(Z.c, ft, SW).forEach(function (l, k) { Z.c.fillText(l, SX, y + 26 + (k + 1) * 36 - 9); }); } };
+    };
+    var REF = /^\s*(fonte|refer[êe]ncias?)\s*:?\s*$/i, REFX = /^\s*(fonte|refer[êe]ncias?)\s*:/i;
     var par = function (lista, antes) { // colunas lado a lado: [rótulo, valor]
       return { h: function () { return antes + 120; }, d: function (y) { var col = SW / Math.max(2, lista.length); lista.forEach(function (it, i) { T('400 32px ' + F.sans, COR.cinza); Z.c.fillText(it[0], SX + i * col, y + antes + 34); T('600 54px ' + F.sans, COR.texto); Z.c.fillText(it[1], SX + i * col, y + antes + 100); }); } };
     };
@@ -619,7 +625,7 @@
       P.push(numero('Atual', info.atual, COR[info.cor] || COR.texto, info.selo));
       var pp = [['Projeção', info.projecao]]; if (info.anterior) pp.push(['Anterior', info.anterior]); P.push(par(pp, 40));
       if (info.texto) P.push(txt('400 40px ' + F.sans, COR.suave, info.texto, 56, 40));
-      if (info.fonte) P.push(txt('400 28px ' + F.sans, COR.cinza, 'Fonte: ' + info.fonte, 40, 36));
+      if (info.fonte) P.push(fonteP('Fonte: ' + info.fonte));
       return P;
     }
     if (info.tipo === 'motivo') {
@@ -642,7 +648,7 @@
           P.push(numero(b.rot, b.num, COR.texto, null));
           if (b.apoio) P.push(txt('600 42px ' + F.sans, '#8FB0FF', b.apoio, 58, 24));
           if (b.resto) P.push(txt('400 40px ' + F.sans, COR.suave, b.resto, 56, 30));
-          if (b.fonte) P.push(txt('400 28px ' + F.sans, COR.cinza, 'Fonte: ' + b.fonte, 40, 36));
+          if (b.fonte) P.push(fonteP('Fonte: ' + b.fonte));
         } else if (b.t === 'titulo') P.push(Object.assign(txt('600 40px ' + F.sans, COR.texto, b.x, 54, 56), { junto: true }));
         else if (b.t === 'lista') b.itens.forEach(function (it) {
           // um item por bloco: o nome (banco, país...) em destaque e o texto embaixo
@@ -681,6 +687,8 @@
           P.push({ h: function () { return 40 + quebrarPartes(Z.c, b.partes, SW, fP).length * 60; }, d: function (y) {
             quebrarPartes(Z.c, b.partes, SW, fP).forEach(function (l, i) { l.forEach(function (p) { Z.c.font = fP(p.b); Z.c.fillStyle = /^▲/.test(p.w) ? COR.up : /^▼/.test(p.w) ? COR.dn : p.b ? COR.texto : COR.suave; Z.c.fillText(p.w, SX + p.x, y + 40 + (i + 1) * 60 - 16); }); });
           } });
+        } else if ((b.k && REF.test(b.k) && (b.x || '').length < 200) || (!b.k && REFX.test(b.x || (b.partes || []).map(function (q) { return q.t; }).join('')) && (b.x || (b.partes || []).map(function (q) { return q.t; }).join('')).length < 200)) {
+          P.push(fonteP(b.k ? b.k.replace(/:?\s*$/, ': ') + (b.x || '') : (b.x || (b.partes || []).map(function (q) { return q.t; }).join(''))));
         } else {
           if (b.k) P.push(txt('400 32px ' + F.sans, COR.cinza, normal(b.k), 44, 44));
           var bx = b.x || (b.partes || []).map(function (q) { return q.t; }).join(''), lg = /^\s*(?:→|->)?\s*leitura geral\s*:\s*/i.exec(bx);
@@ -724,7 +732,7 @@
       var nova = function () { var c = document.createElement('canvas'); c.width = W; c.height = SH; var x = c.getContext('2d'); x.fillStyle = '#111315'; x.fillRect(0, 0, W, SH); return { c: c, ctx: x }; };
       var meio = nova(), ctx = meio.ctx, pecas = pecasDoCartao(ctx, info);
       // capa: foto no alto com a marca e o $pot dentro dela; embaixo o dia, o título e o que couber
-      var t = nova(), cx = t.ctx, FH = foto ? 1120 : 0, k = kickerDe(info);
+      var t = nova(), cx = t.ctx, FH = foto ? 1120 : 0, k = kickerDe(info); var KIK = k;
       cx.font = '300 92px ' + F.serif; var tit = quebrar(cx, info.manchete || '', SW), tam = 92;
       while (tit.length > 3 && tam > 66) { tam -= 6; cx.font = '300 ' + tam + 'px ' + F.serif; tit = quebrar(cx, info.manchete || '', SW); }
       var altTit = 60 + tit.length * tam * 1.08;
@@ -744,10 +752,18 @@
       }
       var yTit = y; y += altTit + 10;
       // distribui: a capa leva o que couber abaixo do título; as outras, um bloco por tela; nada entra na faixa de baixo
+      var ultReal = -1; pecas.forEach(function (q, i) { if (!q.pe) ultReal = i; });
       var pags = [[]], ys = [y], lim = function (k) { return k === 0 && foto ? PE_LIVRE : PE_LIVRE - 150; }, yc = y, temB = false;
       pecas.forEach(function (pc, ip) {
-        pecasCtx(pecas, cx); var h = pc.h(), k = pags.length - 1, hj = pc.junto && pecas[ip + 1] ? h + pecas[ip + 1].h() : h; // título não fica sozinho no pé
-        var folga = ip === pecas.length - 1 && !pc.bloco ? 110 : 0; // a última linha curta não fica sozinha numa tela
+        pecasCtx(pecas, cx);
+        if (pc.pe) { // fonte/referência: fica na tela atual (pode usar um pouco da folga); se não couber, sobe para a linha do dia na capa
+          var kk = pags.length - 1, hp = pc.h();
+          if (pags[kk].length && yc + hp <= lim(kk) + 90) { pags[kk].push({ pc: pc, h: hp }); yc += hp; }
+          else KIK.resto = [KIK.resto, pc.ft].filter(Boolean).join(' · ');
+          return;
+        }
+        var h = pc.h(), k = pags.length - 1, hj = pc.junto && pecas[ip + 1] ? h + pecas[ip + 1].h() : h; // título não fica sozinho no pé
+        var folga = ip === ultReal && !pc.bloco ? 110 : 0; // a última linha curta não fica sozinha numa tela
         if (pags[k].length && yc + hj > lim(k) + folga) { pags.push([]); k++; yc = TOPO_LIVRE + 200; temB = false; }
         if (pags[k].length && ((pc.bloco && temB) || yc + h > lim(k) + folga)) { pags.push([]); k++; yc = TOPO_LIVRE + 200; temB = false; }
         else if (!pags[k].length && k === 0 && yc + h > lim(0)) { pags.push([]); k++; yc = TOPO_LIVRE + 200; temB = false; }
