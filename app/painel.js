@@ -1984,7 +1984,7 @@
     return { tema: tema || 'claro', frase: frase, lei: LEIS[+fim.d.slice(8, 10) % LEIS.length], rotulo: 'PTAX do Banco Central · ' + dm(ini.d) + ' a ' + dm(fim.d),
       valorTxt: F.num(fim.v, 3), pctTxt: F.pct(Math.abs(pct)), sentido: sinal(pct), sobre: 'no mês', periodo: 'mes', midias: [], avisos: avisos,
       spot: svgDoSpotDaImagem(), temSpot: true, pontos: pontos, seps: seps, eixo: [], dataTxt: 'Mês', data: fim.d + '-mes',
-      texto: frase + '\n\nAcompanhe o dólar no app do $pot: https://app.mesadecambio.com.br/' };
+      texto: frase + '\n\nAcompanhe o dólar no app do $pot.' + LINKS_APP };
   }
   function infoDoGrafico(tema) {
     var d = estado.dados; if (!d) return null;
@@ -2029,7 +2029,7 @@
       valorTxt: F.num(v, 3), pctTxt: pct != null ? F.pct(Math.abs(pct)) : '', sentido: sinal(pct), sobre: semana ? 'na semana' : 'no dia',
       periodo: semana ? 'semana' : 'dia', midias: midias, avisos: avisos, spot: svgSpot, temSpot: true,
       pontos: pontos, seps: seps, eixo: eixo, dataTxt: semana ? 'Semana' : diaLongo(hoje), data: hoje + (semana ? '-semana' : '-dia'),
-      texto: frase + '\n\nAcompanhe o dólar no app do $pot: https://app.mesadecambio.com.br/' };
+      texto: frase + '\n\nAcompanhe o dólar no app do $pot.' + LINKS_APP };
   }
   document.addEventListener('click', function (e) {
     if (!e.target.closest('[data-graf-env]')) return;
@@ -2042,6 +2042,8 @@
     try { localStorage.setItem('spot-graf-spot', e.target.checked ? '1' : '0'); } catch (x) {}
     var info = infoDoGrafico(); if (info) enviarCartao(info, 'grafico');
   });
+  // 12/12 (Diego): o app foi lançado na App Store do Brasil (Apple ID 6845658877); o texto que vai junto leva os dois caminhos
+  var LOJA_IOS = 'https://apps.apple.com/br/app/id6845658877', LINKS_APP = '\nNo iPhone: ' + LOJA_IOS + '\nNo navegador: https://app.mesadecambio.com.br/';
   function enviarCartao(info, comoRecado) {
     if (!info || !window.SpotCartaoImagem) return;
     var eti = comoRecado === 'audio' ? 'áudio do Diego' : 'cartão da Mesa';
@@ -2055,7 +2057,7 @@
       var blob = blobs[0], n = blobs.length;
       var nome = 'mesa-de-cambio-' + info.data + '.png', url = URL.createObjectURL(blob);
       var arqs = blobs.map(function (b, i) { return new File([b], nome.replace(/\.png$/, n > 1 ? '-' + (i + 1) + '.png' : '.png'), { type: 'image/png' }); }), urls = blobs.map(function (b, i) { return i ? URL.createObjectURL(b) : url; });
-      cartaoPronto = { file: arqs[0], files: arqs, urls: urls, url: url, texto: comoRecado === 'grafico' ? info.texto : comoRecado === 'audio' ? 'Ouça o áudio do Diego no app do $pot: https://app.mesadecambio.com.br/' : 'Acompanhe o dólar com o $pot: https://app.mesadecambio.com.br/' };
+      cartaoPronto = { file: arqs[0], files: arqs, urls: urls, url: url, texto: comoRecado === 'grafico' ? info.texto : comoRecado === 'audio' ? 'Ouça o áudio do Diego no app do $pot.' + LINKS_APP : 'Acompanhe o dólar com o $pot.' + LINKS_APP };
       var pode = navigator.canShare && navigator.canShare({ files: arqs });
       if (claro) {
         var alt = comoRecado === 'audio' ? 'Imagem do áudio do Diego' : 'Cartão da Mesa de Câmbio';
@@ -2063,7 +2065,15 @@
           (pode ? '<button class="folha-ok folha-env" type="button" data-cartao-ir>' + I_ENVIAR + (n > 1 ? 'Enviar as ' + n : 'Enviar a imagem') + '</button>' : '') +
           (info.video ? '<div class="vid-vaga"><p class="vid-nota vid-prep">Preparando o vídeo…</p></div>' : '<div class="vid-vaga" hidden></div>') +
           (n > 1 && pode ? '<button class="folha-leve" type="button" data-cartao-ir data-cartao-stories>Postar nos Stories</button>' : '') +
+          (pode && (!comoRecado || comoRecado === 'grafico') ? '<button class="folha-leve" type="button" data-cartao-feed disabled>Postar no feed</button>' : '') +
           (n > 1 ? (pode ? '<button class="folha-leve" type="button" data-cartao-ir data-cartao-salvar>Salvar as ' + n + '</button>' : urls.map(function (u, i) { return '<a class="folha-leve" href="' + u + '" download="' + arqs[i].name + '">Salvar a imagem ' + (i + 1) + '</a>'; }).join('')) : '<a class="folha-leve" href="' + url + '" download="' + nome + '">Salvar a imagem</a>') + '</div>', true, 'clara');
+        // 12/12 (Diego aprovou): versão do feed (4:5) feita já ao abrir, para o toque compartilhar na hora (o iPhone exige)
+        var bf = fc.querySelector('[data-cartao-feed]'), meu = cartaoPronto;
+        if (bf) (comoRecado === 'grafico' ? SpotCartaoImagem.grafico(info, 'feed') : SpotCartaoImagem.stories(info, 'feed')).then(function (r2) {
+          var bl2 = (Array.isArray(r2) ? r2 : [r2]).filter(Boolean); if (!bl2.length || cartaoPronto !== meu) return;
+          meu.feed = bl2.map(function (b2, i) { return new File([b2], nome.replace(/\.png$/, '-feed' + (bl2.length > 1 ? '-' + (i + 1) : '') + '.png'), { type: 'image/png' }); });
+          bf.disabled = false;
+        }).catch(function () {});
         // 08/12 (Diego): o robô faz o vídeo do áudio (Reels, Stories, grupos); se já existe, aparece aqui
         if (info.video) videoDoAudio(info.video).then(function (bl) {
           var vg = fc.querySelector('.vid-vaga'); if (!vg || !document.contains(vg)) return;
@@ -2094,6 +2104,13 @@
     if (e.target.closest('[data-cartao-stories]') && fs.length > 1) { fs = fs.slice().reverse(); conta('toque/mesa-cartao-stories'); }
     if (e.target.closest('[data-cartao-salvar]') && fs.length > 1) { fs = fs.slice().reverse(); conta('toque/mesa-cartao-salvar'); }
     navigator.share(cartaoPronto.texto ? { files: fs, text: cartaoPronto.texto } : { files: fs }).catch(function () {});
+  });
+  // 12/12 (Diego): carrossel do feed; o Instagram inverte a ordem do que recebe, então vai do último para o primeiro
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-cartao-feed]'); if (!b || !cartaoPronto || !cartaoPronto.feed) return;
+    conta('toque/mesa-cartao-feed');
+    var fs = cartaoPronto.feed.slice().reverse();
+    if (navigator.canShare && navigator.canShare({ files: fs })) navigator.share({ files: fs, text: cartaoPronto.texto || '' }).catch(function () {});
   });
   // 12/12: na sequência, tocar numa imagem envia só ela
   document.addEventListener('click', function (e) {
@@ -3318,7 +3335,7 @@
     conta('toque/compartilhar');
     var c = estado.dados && estado.dados.cotacao, url = window.SPOT_WEB ? new URL('./', location.href).href.split('?')[0] : SITE_GH + 'app/';
     // texto fixo escolhido pelo Diego em 05/12 (não fica velho fora do horário de mercado)
-    var txt = 'Por que o dólar mexeu hoje? O $pot, da Mesa de Câmbio, mostra a cotação e explica em um minuto.';
+    var txt = 'Por que o dólar mexeu hoje? O $pot, da Mesa de Câmbio, mostra a cotação e explica em um minuto.'; txt += '\nNo iPhone: ' + LOJA_IOS + '\nNo navegador:';
     if (navigator.share) { navigator.share({ title: '$pot · dólar hoje', text: txt, url: url }).catch(function () {}); return; }
     try { navigator.clipboard.writeText(txt + ' ' + url); } catch (e) {}
     spot.avisar('Link copiado', 'Cole no WhatsApp para mandar o $pot para alguém.');

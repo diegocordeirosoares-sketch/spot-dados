@@ -2325,3 +2325,4 @@ body.em-web .cartao-dica{margin:0 2px 12px;font-size:13px;line-height:1.4;color:
 .ck-cab .fc-spot,.ck-cab .fc-spot svg{width:88px;height:80px}
 body.em-web .doca .tab{width:108px;padding:0 10px!important}
 .fc-cab.ck-cab h3{font-size:21px;line-height:1.15}
+.folha-leve[data-cartao-feed]:disabled{opacity:.45}
