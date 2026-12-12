@@ -1,0 +1,15 @@
+{
+ "versao": 1,
+ "selic": {
+  "v": 13.75,
+  "desde": "2026-09-17",
+  "fonte": "Banco Central do Brasil (SGS 432, meta Selic do Copom)"
+ },
+ "fed": {
+  "de": 4.0,
+  "ate": 4.25,
+  "fonte": "Federal Reserve Bank of New York (faixa-alvo dos Fed Funds)",
+  "desde": "2026-12-10"
+ },
+ "conferidoEm": "2026-12-12T01:26Z"
+}
