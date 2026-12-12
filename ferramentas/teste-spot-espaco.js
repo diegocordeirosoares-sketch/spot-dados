@@ -31,7 +31,9 @@ let falhas = 0; const ok = (c, m) => { console.log((c ? 'ok ' : 'FALHA ') + m); 
         await p.evaluate((y) => { const r = document.querySelector('#rolagem'); r.scrollTop = y; r.dispatchEvent(new Event('scroll')); }, y);
         const rol = await p.evaluate(() => document.body.classList.contains('rolando-tela'));
         await p.waitForTimeout(1100);
-        const m = await medir();
+        let m = await medir();
+        // 12/12: a fala nova chega e o $pot sai de cima dela em seguida (uns 0,3 s); só conta se continuar cobrindo
+        if (m.solto && m.cobre > 0.04 && m.op > 0.3) { await p.waitForTimeout(700); const m2 = await medir(); if (m2.solto && (m2.cobre <= 0.04 || m2.op <= 0.3)) { console.log('  ' + vp.height + ' ' + aba + ' ' + y + ': fala chegando, saiu de cima em 0,7 s'); m = m2; } }
         if (!m.solto) { console.log('  ' + vp.height + ' ' + aba + ' ' + y + ': no lugar dele (topo)'); continue; }
         ok(m.cobre <= 0.04 || m.op <= 0.3, vp.height + ' ' + aba + ' rolagem ' + y + ': cobre ' + (m.cobre * 100).toFixed(1) + '% opac ' + m.op + (m.mini ? ' menor' : '') + (m.quem ? ' (' + m.quem + ')' : ''));
         if (k === 3) ok(rol, 'rolando, o $pot fica aceso (classe rolando-tela)');

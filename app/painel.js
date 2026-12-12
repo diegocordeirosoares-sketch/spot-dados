@@ -337,7 +337,7 @@
     var fatos = fatosDoDia(d);
     if (!conversa) {
       conversa = CONVERSA.criar({ F: F, movimento: movimentoDesde, alvo: function () { var c = estado.dados && estado.dados.cotacao, a = alertas()[0]; return c && c.valor && a ? { valor: a.valor, agora: c.valor } : null; }, hoje: function () { return hojeData(d); }, roteiro: function (disse) { return CONVERSA.roteiro(ctxConversa(estado.dados, disse)); },
-        aoFalar: function (f) { var g0 = guiaAgora; guiaAgora = !!(f.novo || /^(novo|ult):/.test(f.id) || (g0 && /:cont$/.test(f.id))); var cvEl = document.getElementById('conversa'); if (cvEl) cvEl.classList.toggle('cv-novo', guiaAgora); /* 11/12 (Diego): também no "último dado" */ if (g0 !== guiaAgora) reposicionar(guiaAgora ? 120 : 600); if (spot) { var sv = spot.el.querySelector('.sw-botao svg'); if (sv) try { SpotDesenho.pulsar(sv, spot.prefixo); } catch (x) {} }; if (f.novo) conta('conversa/novo'); marcarFala(f); } });
+        aoFalar: function (f) { var g0 = guiaAgora; guiaAgora = !!(f.novo || /^(abre|resumo|novo:|ult:|pend:|prox:|cen:)/.test(f.id) || (g0 && /:cont$/.test(f.id))); /* 12/12 (Diego): toda fala que informa (fechamento, como foi o dia, fatos, próximo dado) desce o $pot e põe a placa em relevo; convites não */ var cvEl = document.getElementById('conversa'); if (cvEl) cvEl.classList.toggle('cv-novo', guiaAgora); /* 11/12 (Diego): também no "último dado" */ if (g0 !== guiaAgora || guiaAgora) reposicionar(guiaAgora ? 120 : 600); if (spot) { var sv = spot.el.querySelector('.sw-botao svg'); if (sv) try { SpotDesenho.pulsar(sv, spot.prefixo); } catch (x) {} }; if (f.novo) conta('conversa/novo'); marcarFala(f); } });
       conversa.montar($('#conversa'));
       conversa.comecar(fatos);
       conversa.pausar(estado.aba !== 'agora');
@@ -345,7 +345,7 @@
     }
     conversa.montar($('#conversa'));
     var novo = conversa.checar(fatos);
-    if (novo) { estado.selFato = novo.id; desenharGrafico(); }
+    if (novo) { estado.selFato = novo.id; soltarSelDepois(novo.id); desenharGrafico(); }
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-cv-ir]');
@@ -739,12 +739,14 @@
       clearTimeout(fixT); fixT = null;
       var fig = $('#fig'); if (!fig) return;
       fig.classList.remove('arrastando'); fig.querySelectorAll('.arr-guia,.arr-pt').forEach(function (e) { e.remove(); });
-      var gf = fig.closest('.fita-graf'); if (gf) { gf.classList.remove('arrastando'); var inf = gf.querySelector('.arr-info'); if (inf) inf.remove(); }
+      var gf = fig.closest('.fita-graf'); if (gf) { gf.classList.remove('arrastando'); var inf = gf.querySelector('.arr-info'); if (inf) inf.remove(); } soltarFatoSel(fig);
     }
+    // 12/12 (Diego): ao soltar o dedo, a etiqueta do ponto que o arraste marcou some (ficavam duas taxas no gráfico parado)
+    function soltarFatoSel(fig) { fig.querySelectorAll('.fita-fato-g.sel').forEach(function (g) { if (g.dataset.id !== estado.selFato) g.classList.remove('sel'); }); }
     function acabar() {
       clearTimeout(segurar); segurar = null;
-      if (ativo) { var fig = $('#fig'); if (fig) { fig.classList.remove('arrastando'); fig.querySelectorAll('.arr-guia,.arr-pt').forEach(function (e) { e.remove(); }); var gf = fig.closest('.fita-graf'); if (gf) { gf.classList.remove('arrastando'); var inf = gf.querySelector('.arr-info'); if (inf) inf.remove(); } } }
-      ativo = false; ini = null; setTimeout(function () { engolirClique = false; }, 60);
+      if (ativo) { var fig = $('#fig'); if (fig) { fig.classList.remove('arrastando'); fig.querySelectorAll('.arr-guia,.arr-pt').forEach(function (e) { e.remove(); }); var gf = fig.closest('.fita-graf'); if (gf) { gf.classList.remove('arrastando'); var inf = gf.querySelector('.arr-info'); if (inf) inf.remove(); } soltarFatoSel(fig); } }
+      ativo = false; ini = null; setTimeout(function () { engolirClique = false; }, 400); /* 12/12: no iPhone o clique depois do arraste chega tarde e marcava o ponto */
     }
     document.addEventListener('pointerdown', function (e) {
       var fig = e.target.closest && e.target.closest('#fig'); if (!EM_WEB || !fig || !ARRASTE || e.target.closest('.pend')) return;
@@ -959,8 +961,11 @@
     });
   }
 
+  // 12/12 (Diego): a etiqueta do ponto tocado (ou da notícia que chegou) fica 7 s e some; com o gráfico parado, só a taxa de agora
+  var tSel = null;
+  function soltarSelDepois(id) { if (!EM_WEB) return; clearTimeout(tSel); tSel = setTimeout(function () { if (estado.selFato === id) { estado.selFato = null; desenharGrafico(); } }, 7000); }
   function selecionarPonto(id, foco) {
-    estado.selFato = id;
+    estado.selFato = id; soltarSelDepois(id);
     var f = fatoDe(id);
     if (f) estado.selEvento = f.textoId || f.id;
     desenharGrafico();
@@ -2642,7 +2647,7 @@
       (ja.length >= MAX_AVISOS && !ed ? '<p class="alerta-msg">Você já tem ' + MAX_AVISOS + ' avisos ligados, o máximo. Tire um acima para criar outro.</p>' : '') +
       // 08/12 (Diego): sem número apagado de fundo. Já vem o dólar de agora (duas casas); − e + andam 1 centavo, e dá para digitar tudo.
       '<div class="campo-passo"><button type="button" class="cp-bt" data-passo="-1" aria-label="Um centavo a menos"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>' +
-      '<label class="campo-valor"><span>R$</span><input id="alerta-valor" inputmode="decimal" maxlength="9" autocomplete="off" value="' + (ed ? F.num(ed.valor, ed.valor * 100 % 1 ? 3 : 2) : atual ? F.num(atual, 2) : '5') + '" aria-label="Valor do aviso em reais"></label>' +
+      '<label class="campo-valor"><span>R$</span><input id="alerta-valor" inputmode="decimal" data-taxa="3" data-int="' + intTaxa(atual) + '" maxlength="9" autocomplete="off" value="' + (ed ? F.num(ed.valor, ed.valor * 100 % 1 ? 3 : 2) : atual ? F.num(atual, 2) : '5') + '" aria-label="Valor do aviso em reais"></label>' +
       '<button type="button" class="cp-bt" data-passo="1" aria-label="Um centavo a mais"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></div>' +
       '<div class="atalhos-valor">' + (atual ? [-1, -0.5, 0.5, 1].map(function (p) { var v = atual * (1 + p / 100); return '<button type="button" data-valor="' + v.toFixed(3) + '">' + (p > 0 ? '+' : '') + String(p).replace('.', ',') + '%<small>' + F.num(v, 3) + '</small></button>'; }).join('') : '') + '</div>' +
       '<p class="alerta-msg" id="alerta-msg" role="status" aria-live="polite"></p>' +
@@ -2860,6 +2865,18 @@
     if (dec !== null && !inteiro) inteiro = '0';
     return inteiro + (dec !== null ? ',' + dec : '');
   }
+  // 12/12 (Diego): campo de taxa em reais põe a vírgula sozinho. Digitar 600 vira 6,00; 5745 vira 5,745.
+  // Só algarismos contam (ponto e vírgula digitados são ignorados); a parte inteira tem o tamanho da do dólar de agora.
+  function intTaxa(v) { return v >= 10 ? String(Math.floor(v)).length : 1; }
+  function formatarTaxa(v, ni, casas) {
+    var d = String(v || '').replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, ni + casas);
+    return d.length <= ni ? d : d.slice(0, ni) + ',' + d.slice(ni);
+  }
+  document.addEventListener('input', function (e) {
+    var el = e.target; if (!el || !el.hasAttribute || !el.hasAttribute('data-taxa')) return;
+    var novo = formatarTaxa(el.value, +el.getAttribute('data-int') || 1, +el.getAttribute('data-taxa') || 3);
+    if (novo !== el.value) { el.value = novo; try { el.setSelectionRange(novo.length, novo.length); } catch (x) {} }
+  }, true);
   document.addEventListener('input', function (e) {
     var el = e.target; if (!el || !el.hasAttribute || !el.hasAttribute('data-moeda')) return;
     var pos = el.selectionStart == null ? el.value.length : el.selectionStart;
@@ -3176,7 +3193,7 @@
       }).join('') + '</ul>' : '<p class="md-vazio">Registre o câmbio que você fechou e o $pot calcula o seu preço médio e compara com o dólar de agora.</p>');
       if (meuDolar.form === 'ops') {
         h += '<div class="md-form"><div class="md-seg"><button type="button" data-f-tipo="compra"' + (!p || p.lado !== 'recebe' ? ' class="on"' : '') + '>Comprei dólar</button><button type="button" data-f-tipo="venda"' + (p && p.lado === 'recebe' ? ' class="on"' : '') + '>Vendi dólar</button></div>' +
-          '<div class="md-duas"><label class="campo"><span>Valor em US$</span><input id="o-valor" inputmode="decimal" placeholder="50.000"></label><label class="campo"><span>Taxa R$</span><input id="o-taxa" inputmode="decimal" placeholder="' + (cot ? F.num(cot, 4) : '5,6000') + '"></label></div>' +
+          '<div class="md-duas"><label class="campo"><span>Valor em US$</span><input id="o-valor" inputmode="decimal" data-moeda placeholder="50.000"></label><label class="campo"><span>Taxa R$</span><input id="o-taxa" inputmode="decimal" data-taxa="4" data-int="' + intTaxa(cot) + '" placeholder="' + (cot ? F.num(cot, 4) : '5,6000') + '"></label></div>' +
           '<label class="campo"><span>Data</span><input id="o-data" type="date" max="' + hojeBR() + '" value="' + hojeBR() + '"></label>' +
           '<button class="folha-ok" type="button" id="o-ok">Registrar</button><button class="folha-leve" type="button" data-md-form="">Cancelar</button></div>';
       } else h += '<button class="md-novo" type="button" data-md-form="ops">+ Registrar operação</button>';
@@ -3716,7 +3733,7 @@
     if (!EM_WEB || !spot || web.pos) return null;
     var rr = $('#rolagem').getBoundingClientRect(), dk = $('.doca'), fundo = dk ? Math.min(dk.getBoundingClientRect().top, innerHeight - dk.offsetHeight - 12) : innerHeight;
     var aVista = function (el, folga) { var r = el.getBoundingClientRect(); return r.height && r.top >= rr.top + (folga || 0) && r.bottom <= fundo - (folga || 0); };
-    if (estado.aba === 'agora' && guiaAgora) { var cr = document.querySelector('#conversa .cv-linha:not(.cv-pensa) .cv-rot'); return cr && aVista(cr, 30) ? { el: cr, tipo: 'agora' } : null; }
+    if (estado.aba === 'agora' && guiaAgora) { var cr = document.querySelector('#conversa .cv-linha .cv-rot'); return cr && aVista(cr, 30) ? { el: cr, tipo: 'agora' } : null; }
     if (estado.aba === 'mesa') {
       var nv = document.querySelectorAll('#p-mesa .ev-mexeu .nv');
       for (var i = 0; i < nv.length; i++) { var row = nv[i].closest('.ev-mexeu'); if (row && aVista(row, 0)) return { el: row.querySelector('.mc-env') || row, linha: row, tipo: 'mesa' }; }
@@ -3837,7 +3854,14 @@
   // depois de rolar ou trocar de aba, o $pot confere se precisa mudar de lugar
   // 07/12 (Diego): texto que sobe para trás do topo some aos poucos, em vez de parecer cortado
   (function () { var rol = $('#rolagem'); if (!rol || !EM_WEB) return; var f = function () { document.body.classList.toggle('rolou-topo', rol.scrollTop > 4); }; rol.addEventListener('scroll', f, { passive: true }); f(); })();
-  function reposicionar(espera) { clearTimeout(timerLugar); timerLugar = setTimeout(function () { if (spot && !spot.aberto()) colocarSpot(); }, espera == null ? 180 : espera); }
+  // 12/12: um pedido novo não adia o que já estava marcado para antes (o vigia da tela pedia de novo a cada mudança e o $pot ficava parado em cima da fala)
+  var prazoLugar = 0, ultimoPedido = 0;
+  function reposicionar(espera) {
+    var t = Date.now() + (espera == null ? 180 : espera); ultimoPedido = Math.max(ultimoPedido, t);
+    if (timerLugar && prazoLugar <= t) return;
+    clearTimeout(timerLugar); prazoLugar = t;
+    timerLugar = setTimeout(function () { timerLugar = null; prazoLugar = 0; if (spot && !spot.aberto() && !(estado.aba === 'agora' && guiaAgora && spot.el.classList.contains('guia') && document.querySelector('#conversa .cv-pensa'))) colocarSpot(); /* 12/12: nos três pontinhos o $pot fica onde está (o texto ainda vai chegar) */  if (ultimoPedido > Date.now() + 20) reposicionar(ultimoPedido - Date.now()); else ultimoPedido = 0; }, t - Date.now());
+  }
   if (EM_WEB) {
     var rolEl = document.getElementById('rolagem');
     // 09/12 (Diego): rolando, o $pot fica aceso; quando a tela para, ele confere se está cobrindo algo
