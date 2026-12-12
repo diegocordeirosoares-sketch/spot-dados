@@ -2284,3 +2284,8 @@ body.em-web .agora-info .ai-fonte{font-size:11.5px;color:#6f767e}
 /* 11/12 (Diego): $pot da tela um pouco menor (106 → 86px, tamanho em painel.js), para não ser cortado quando se mexe */
 body.em-web .ag-hero .spot-slot{width:86px}
 body.em-web .ag-hero .spot-slot .sw-balao{width:calc(100vw - 2 * var(--gutter, 16px) - 86px - 10px)}
+/* 12/12 (Diego): a plaquinha da taxa encostava na linha do topo quando o $pot flutua.
+   No alto da Agora ele flutua mais curto (3px em vez de 7px) e desce 4px; sem chegar na linha do topo */
+body.em-web #p-agora .ag-hero .spot-slot{margin-top:32px;margin-bottom:-32px}
+body.em-web .ag-hero .spot-slot .sw-botao{animation-name:sw-flutua-topo!important}
+@keyframes sw-flutua-topo{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-2px) rotate(-1.2deg)}50%{transform:translateY(-3px) rotate(0)}75%{transform:translateY(-2px) rotate(1.2deg)}}
