@@ -2297,3 +2297,4 @@ body.em-web .cartao-seq{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x
 body.em-web .cartao-seq .cartao-um{flex:0 0 auto;padding:0;border:0;background:none;scroll-snap-align:start;border-radius:14px;overflow:hidden}
 body.em-web .cartao-seq img{display:block;height:44vh;width:auto;margin:0;border-radius:14px;max-width:none}
 body.em-web .cartao-dica{margin:0 2px 12px;font-size:13px;line-height:1.4;color:#6B6862}
+.folha-leve[data-cartao-feed]:disabled{opacity:.45}
