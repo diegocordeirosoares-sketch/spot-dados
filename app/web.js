@@ -57,6 +57,8 @@
       var d = valido(r[0]) ? mesclar(r[0], r[3]) : ultimo.d, dg = r[1] || ultimo.dg;
       if (d) { ultimo.d = d; guardar('spot-hoje', d); }
       if (dg) { ultimo.dg = dg; guardar('spot-diego', dg); }
+      // 12/12: o diego.json de um dia que já passou vale para aquele dia na Mesa enquanto o histórico não sai
+      if (dg && dg.data && extra && dg.data !== hojeBR() && !extra.diegoDias[dg.data]) extra.diegoDias[dg.data] = dg;
       // a cotação ao vivo vem de um serviço gratuito: se fugir mais de 3% da última da Mesa, não entra
       var v = r[2], ref = d && d.cotacao && (d.cotacao.valor || d.cotacao.fechamentoAnterior);
       if (v && ref && Math.abs(v.valor / ref - 1) > 0.03) v = null;

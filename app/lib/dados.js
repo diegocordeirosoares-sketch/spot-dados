@@ -66,7 +66,9 @@
 
   // Áudio e textos que o Diego publicou pelo gerencial (diego.json). Só valem no dia em que saíram.
   function juntarDiego(d, dg) {
-    if (!dg || dg.versao !== 1 || dg.data !== hojeBR()) return d;
+    // 12/12 (Diego): depois da meia-noite (e no fim de semana) o diego.json ainda é do último dia útil, o mesmo da edição
+    // mostrada; antes ele era descartado e as notícias do fim do dia sumiam até o arquivo do histórico sair.
+    if (!dg || dg.versao !== 1 || (dg.data !== hojeBR() && dg.data !== (d && (d._dataHoje || (d.edicao && d.edicao.data))))) return d;
     var textos = (dg.textos || []).filter(function (t) { return t && t.id && t.texto; });
     // o mesmo título publicado duas vezes (texto corrigido): fica só o mais novo
     var porTitulo = {};
