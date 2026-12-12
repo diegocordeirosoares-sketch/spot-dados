@@ -2318,3 +2318,10 @@ body.em-web .cartao-seq{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x
 body.em-web .cartao-seq .cartao-um{flex:0 0 auto;padding:0;border:0;background:none;scroll-snap-align:start;border-radius:14px;overflow:hidden}
 body.em-web .cartao-seq img{display:block;height:44vh;width:auto;margin:0;border-radius:14px;max-width:none}
 body.em-web .cartao-dica{margin:0 2px 12px;font-size:13px;line-height:1.4;color:#6B6862}
+/* 12/12 (Diego): checklist virou botão na doca; sem operação anotada, convite curto */
+.pp-folha .pp-vazia{margin:4px 2px 14px;font-size:15px;line-height:1.45;color:#3d4146}
+.fc-cab+.pp-folha{margin-top:6px}
+.ck-cab h3{font-size:22px}
+.ck-cab .fc-spot,.ck-cab .fc-spot svg{width:88px;height:80px}
+body.em-web .doca .tab{width:108px;padding:0 10px!important}
+.fc-cab.ck-cab h3{font-size:21px;line-height:1.15}

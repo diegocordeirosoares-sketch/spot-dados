@@ -18,11 +18,12 @@
         vem: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M12 13.2v2.6l1.8 1.1"/>',
         consulta: '<path d="M6 3.5h12v17l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/>',
         mesa: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M7.5 13h3M12.5 13h4M7.5 16h3M12.5 16h4"/>',
+        check: '<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="m7.5 8.6 1.4 1.4 2.4-2.6M7.5 14.6l1.4 1.4 2.4-2.6M13.5 9h3.5M13.5 15h3.5"/>',
         alertas: '<path d="M8 3.5v3M8 16v4.5"/><rect x="5.5" y="6.5" width="5" height="9.5" rx="1.2"/><path d="M16 7v3.5M16 17.5v3"/><rect x="13.5" y="10.5" width="5" height="7" rx="1.2" fill="currentColor"/>'
       };
       // 08/12 (Diego): a doca fica com Agora, Mesa e Alertas. Mexeu saiu (a Mesa já tem tudo); Vem aí e Consulta
       // foram para dentro do menu do $pot. Alertas é um botão (não aba) e mostra o nome sempre, porque avisar é a ideia do app.
-      ['agora', 'mexeu', 'mesa', 'vem', 'consulta', 'alertas'].forEach(function (a) {
+      ['agora', 'mexeu', 'mesa', 'check', 'vem', 'consulta', 'alertas'].forEach(function (a) {
         var b = document.getElementById('t-' + a); if (!b) return;
         b.innerHTML = '<svg class="doca-ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[a] + '</svg><span class="doca-txt">' + b.textContent + '</span>' + (a === 'alertas' ? '<b class="cab-n" id="avisos-n" hidden></b>' : '');
       });
@@ -388,7 +389,7 @@
     { alvo: '#leitura', aba: 'vem', t: 'Leitura do Diego', x: 'O que o Diego vai acompanhar no dia, em texto e, quando tem, em áudio.' },
     { alvo: '#p-consulta .sec-h', aba: 'consulta', t: 'Consultas', x: 'Dólar, PTAX, euro, dólar futuro e Ibovespa do pregão anterior, com fonte e horário. Também fica no meu menu.' },
     { alvo: '#termometros', aba: 'consulta', t: 'Termômetros da manhã', x: 'EWZ, EEM e DXY e o que mais mexe lá fora antes de o mercado abrir aqui. Toque em cada um e eu explico.' },
-    { alvo: '.pane:not([hidden]) .quem-rodape', aba: 'consulta', t: 'Falar com a Mesa', x: 'Aqui você fala com o Diego e a equipe pelo WhatsApp, para cotar ou tirar dúvida antes de fechar câmbio.' },
+    { alvo: '.pane:not([hidden]) .quem-rodape', aba: 'consulta', t: 'Falar com a Mesa', x: 'Aqui você fala com o Diego e a equipe pelo WhatsApp, para cotar, tirar dúvida e ter a Mesa assessorando você na sua operação.' },
     { alvo: '.doca .tabbar', t: 'A barra de baixo', x: 'Agora, Mesa e Alertas. O resto fica no meu menu: é só tocar em mim.' },
     { alvo: '[data-tour]', aba: 'agora', t: 'Quer rever?', x: 'É só tocar aqui. Bom proveito.' }
   ];
@@ -2525,7 +2526,7 @@
     if (!svg || !window.SpotDesenho) return;
     op = op || {};
     try {
-      var dc = { olhos: op.olhos || 'neutral', etiqueta: null, legenda: '' }, d0 = spot && spot.decisao && spot.decisao();
+      var dc = { olhos: op.olhos || 'neutral', etiqueta: op.etiqueta || null, legenda: '' }, d0 = spot && spot.decisao && spot.decisao();
       if (d0 && !op.olhos) dc.olhos = d0.olhos || 'neutral';
       SpotDesenho.aplicar(svg, pre, dc);
     } catch (e) {}
@@ -2783,7 +2784,7 @@
           (hojeR != null ? ' Hoje ele ' + (paga ? 'custa' : 'vale') + ' <b>' + reais(hojeR) + '</b>' + (dif != null && Math.abs(dif) >= 1 ? ', <span class="' + (dif > 0 ? 'up' : 'dn') + '">' + reais(dif) + (dif > 0 ? ' a mais' : ' a menos') + '</span> que no dia em que você anotou' : '') + '.' : '') +
           ' Quer falar com a Mesa sobre a sua operação?',
         whats: 'Olá, Diego. Vim pelo app do $pot. Tenho um ' + (paga ? 'pagamento' : 'recebimento') + ' de ' + usdCurto(v.valor) + ' que vence em ' + dataBR(v.data) + ' e quero falar sobre a minha operação.',
-        extras: (window.SPOT_CHECKLIST ? [{ t: 'Ver a checklist', fn: function () { conta('vencimento/checklist'); setTimeout(folhaCheck, 320); } }] : []).concat(n > 0 ? [{ t: 'Me lembre só no vencimento', fn: function () { var o = avisosVenc(); o[v.id] = o[v.id] || {}; o[v.id].soDia = 1; gravarAvisosVenc(o); conta('vencimento/so-no-dia'); } }] : [])
+        extras: (window.SPOT_CHECKLIST !== false ? [{ t: 'Ver a checklist', fn: function () { conta('vencimento/checklist'); setTimeout(folhaCheck, 320); } }] : []).concat(n > 0 ? [{ t: 'Me lembre só no vencimento', fn: function () { var o = avisosVenc(); o[v.id] = o[v.id] || {}; o[v.id].soDia = 1; gravarAvisosVenc(o); conta('vencimento/so-no-dia'); } }] : [])
           .concat([{ t: 'Não quero este aviso', fn: function () { var o = avisosVenc(); o[v.id] = o[v.id] || {}; o[v.id].calar = 1; gravarAvisosVenc(o); conta('vencimento/calar'); } }]) });
     });
     if (mudou) gravarAvisosVenc(reg);
@@ -3507,69 +3508,84 @@
   // com o próximo evento; tocar abre a folha. Itens para o Diego revisar. Sobe só depois que a Apple aprovar:
   // fica desligado até window.SPOT_CHECKLIST = true.
   var CHECK_FASES = [[30, 'Até 30 dias antes'], [7, 'Na semana'], [1, 'Na véspera'], [0, 'No dia']];
+  // 12/12 (Diego revisou): tom do app todo = a Mesa assessora a operação; nunca "feche o câmbio com a Mesa" nem nome de produto.
+  var CHECK_MESA = 'Fale com a Mesa para assessorar você na sua operação';
   var CHECKLISTS = {
     viagem: { nome: 'da viagem', itens: [
+      [30, 'passaporte', 'Confira a validade do passaporte e se o destino pede visto'],
       [30, 'quanto', 'Defina quanto vai levar em dólar e como: espécie, cartão pré-pago, conta global ou cartão de crédito'],
       [30, 'etapas', 'Considere comprar em etapas, para não depender da cotação de um dia só', 'alerta'],
       [30, 'iof', 'Compare o IOF e as tarifas de cada forma de levar o dinheiro'],
       [7, 'carregar', 'Carregue o cartão pré-pago ou a conta global com a parte que falta'],
       [7, 'banco', 'Avise o seu banco da viagem e confira o limite do cartão no exterior'],
+      [1, 'embarque', 'Separe o passaporte e o cartão de embarque'],
       [1, 'especie', 'Separe uma parte em espécie para os primeiros gastos, como transporte e gorjeta'],
       [1, 'bloqueio', 'Anote o telefone do banco para bloquear o cartão, se precisar'],
+      [0, 'aeroporto', 'Leve o passaporte e o cartão de embarque e chegue ao aeroporto com antecedência'],
       [0, 'moeda', 'Quando a maquininha perguntar, prefira pagar na moeda local, sem a conversão da loja'],
       [0, 'compr', 'Guarde os comprovantes do câmbio']] },
     paga: { nome: 'do pagamento', itens: [
       [30, 'invoice', 'Confira a invoice: valor, moeda e data de vencimento'],
       [30, 'margem', 'Faça a conta em reais e veja em que taxa a sua margem zera'],
-      [30, 'aviso', 'Crie um aviso no preço que zera a sua margem', 'alerta'],
+      [30, 'aviso', 'Crie um aviso de preço que protege a sua margem', 'alerta'],
       [7, 'travar', 'Avalie com a Mesa travar a taxa antes do vencimento', 'contato'],
       [7, 'docs', 'Separe os documentos: invoice, conhecimento de embarque e DI ou DUIMP, se já registrada'],
       [7, 'swift', 'Confirme os dados bancários do fornecedor: banco, SWIFT e IBAN ou ABA'],
-      [1, 'horario', 'Confirme com a Mesa o horário de fechamento e a data de liquidação', 'contato'],
-      [0, 'fechar', 'Feche o câmbio e guarde o contrato de câmbio'],
-      [0, 'mt103', 'Envie ao fornecedor o comprovante da remessa (SWIFT MT103)']] },
+      [1, 'horario', 'Confirme com a Mesa o horário e a data de liquidação', 'contato'],
+      [0, 'mesa', CHECK_MESA, 'contato'],
+      [0, 'mt103', 'Guarde o contrato e envie ao fornecedor o comprovante da remessa (SWIFT MT103)']] },
     recebe: { nome: 'do recebimento', itens: [
       [30, 'data', 'Confira com o cliente a data prevista do pagamento'],
       [30, 'custos', 'Faça a conta em reais e veja o que o recebimento precisa cobrir, como folha e fornecedores'],
-      [30, 'aviso', 'Crie um aviso no preço que cobre os seus custos', 'alerta'],
-      [7, 'travar', 'Avalie com a Mesa travar a taxa ou antecipar o recebimento (ACC ou ACE)', 'contato'],
+      [30, 'aviso', 'Crie um aviso de preço que protege a sua margem', 'alerta'],
+      [7, 'travar', 'Avalie com a Mesa travar a taxa ou antecipar o recebimento', 'contato'],
       [7, 'docs', 'Separe os documentos: fatura comercial, conhecimento de embarque e DU-E'],
       [1, 'mt103', 'Peça ao cliente o comprovante do envio (SWIFT MT103)'],
-      [0, 'fechar', 'Quando o dinheiro chegar, feche o câmbio com a Mesa e guarde o contrato', 'contato']] },
+      [0, 'mesa', 'Quando o dinheiro chegar, fale com a Mesa para ajudar você', 'contato']] },
     familia: { nome: 'da remessa', itens: [
       [30, 'valor', 'Defina o valor e a data da remessa'],
       [30, 'dados', 'Confira os dados de quem recebe: nome completo, banco, conta e SWIFT ou IBAN'],
       [7, 'aviso', 'Crie um aviso no preço bom para enviar', 'alerta'],
       [7, 'custo', 'Compare o custo total: taxa, tarifa e IOF da remessa'],
-      [1, 'docs', 'Separe os documentos pedidos para a remessa, como identidade e comprovante de residência'],
-      [0, 'fechar', 'Feche a remessa com a Mesa e mande o comprovante para a família', 'contato']] },
+      [1, 'docs', 'Separe os documentos pedidos para a remessa'],
+      [0, 'mesa', CHECK_MESA, 'contato'],
+      [0, 'compr', 'Mande o comprovante para a família']] },
     investe: { nome: 'do investimento', itens: [
-      [30, 'plano', 'Defina quanto vai levar e se a entrada vai ser de uma vez ou em etapas'],
+      [30, 'plano', 'Defina o valor a aplicar e confira se o seu perfil de investidor está atualizado'],
       [30, 'conta', 'Confira a conta de destino (corretora ou banco lá fora) e os dados para a transferência'],
       [7, 'aviso', 'Crie um aviso no preço de entrada', 'alerta'],
       [7, 'custo', 'Veja com a Mesa o custo total da remessa: taxa, tarifa e IOF', 'contato'],
-      [0, 'fechar', 'Feche a remessa e guarde contrato e comprovante para a declaração do Imposto de Renda']] },
+      [0, 'mesa', CHECK_MESA, 'contato'],
+      [0, 'compr', 'Guarde contrato e comprovante para a declaração do Imposto de Renda']] },
     empresa: { nome: 'da remessa da empresa', itens: [
       [30, 'natureza', 'Defina se a remessa é de capital ou de lucro, e o valor'],
-      [30, 'docs', 'Separe os documentos societários e o registro no Banco Central, se for o caso'],
+      [30, 'docs', 'Separe os documentos societários'],
       [7, 'aviso', 'Crie um aviso no preço que cabe no plano', 'alerta'],
       [7, 'swift', 'Confirme os dados bancários da empresa lá fora: banco, SWIFT e conta'],
-      [1, 'horario', 'Confirme com a Mesa a natureza da operação e o horário de fechamento', 'contato'],
-      [0, 'fechar', 'Feche o câmbio e guarde contrato e comprovante']] },
+      [1, 'horario', 'Confirme com a Mesa a natureza da operação e o horário', 'contato'],
+      [0, 'mesa', CHECK_MESA, 'contato'],
+      [0, 'compr', 'Guarde contrato e comprovante']] },
     mudanca: { nome: 'da mudança', itens: [
+      [30, 'passaporte', 'Confira a validade do passaporte e o visto do país de destino'],
       [30, 'etapas', 'Defina quanto vai levar e em quantas etapas'],
       [30, 'conta', 'Abra ou confira a conta no país de destino'],
       [30, 'saida', 'Veja com a Mesa se cabe a Declaração de Saída Definitiva do País', 'contato'],
       [7, 'aviso', 'Crie um aviso no preço que cabe no plano', 'alerta'],
       [7, 'docs', 'Separe identidade, comprovante da origem dos recursos e os dados da conta de destino'],
       [1, 'datas', 'Confirme com a Mesa a data de envio e de chegada do dinheiro', 'contato'],
-      [0, 'fechar', 'Feche o câmbio e guarde contrato e comprovantes']] },
+      [1, 'embarque', 'Separe o passaporte e o cartão de embarque'],
+      [0, 'aeroporto', 'Leve o passaporte e o cartão de embarque e chegue ao aeroporto com antecedência'],
+      [0, 'mesa', CHECK_MESA, 'contato'],
+      [0, 'compr', 'Guarde contrato e comprovantes']] },
     estudo: { nome: 'do intercâmbio', itens: [
+      [30, 'passaporte', 'Confira a validade do passaporte e o visto de estudante'],
       [30, 'parcelas', 'Confira valores e datas das parcelas do curso e da moradia'],
       [30, 'formas', 'Defina quanto vai levar em cartão, conta global e espécie'],
       [7, 'aviso', 'Crie um aviso no preço que cabe no orçamento', 'alerta'],
       [7, 'escola', 'Separe a carta de aceite e os dados bancários da escola para pagar a mensalidade'],
       [1, 'banco', 'Avise o banco da viagem e confira o limite do cartão no exterior'],
+      [1, 'embarque', 'Separe o passaporte e o cartão de embarque'],
+      [0, 'aeroporto', 'Leve o passaporte e o cartão de embarque e chegue ao aeroporto com antecedência'],
       [0, 'pagar', 'Pague a parcela e guarde o comprovante']] }
   };
   function tipoCheck(v) {
@@ -3582,7 +3598,7 @@
   function marcarCheck(fid, k, sim) { var c = lerChecks(); c[fid] = c[fid] || {}; if (sim) c[fid][k] = Date.now(); else delete c[fid][k]; try { localStorage.setItem('spot-checks', JSON.stringify(c)); } catch (e) {} }
   // o evento mais próximo (de hoje até 30 dias) com a lista dele
   function eventoCheck() {
-    if (!window.SPOT_CHECKLIST) return null;
+    if (window.SPOT_CHECKLIST === false) return null;
     var v = vencs().filter(function (x) { var n = diasAte(x.data); return x.data && n >= 0 && n <= 30; })[0];
     if (!v) return null;
     var tp = tipoCheck(v), cl = CHECKLISTS[tp], n = diasAte(v.data), feitos = lerChecks()[v.id || v.data] || {};
@@ -3596,11 +3612,37 @@
     if (!f && ev.n > 0) return '';
     return '<button type="button" class="pp-linha" data-check><span class="pp-t">Checklist ' + esc(ev.nome) + '</span><small>' + quandoCheck(ev.n) + (f ? ' · ' + (f === 1 ? 'falta 1' : 'faltam ' + f) : ' · tudo feito') + '</small><b aria-hidden="true">›</b></button>';
   }
+  // 12/12 (Diego): na checklist, o $pot troca a bandeira dos EUA (ao lado da nota) por uma figura do perfil
+  var CHECK_FIG = {
+    aviao: '<rect width="26" height="17" rx="2.5" fill="#fff"/><path d="M5 9.6l6.2-.6 3.9-5.2h1.9l-2 5 4.6-.4 1.6-2h1.4l-1 3 1 3h-1.4l-1.6-2-4.6-.4 2 5h-1.9L11.2 10.4 5 9.8z" fill="#1F3D8A"/>',
+    grafico: '<rect width="26" height="17" rx="2.5" fill="#fff"/><rect x="5" y="10" width="3" height="4.5" rx=".6" fill="#2FA866"/><rect x="10" y="7.5" width="3" height="7" rx=".6" fill="#2FA866"/><rect x="15" y="5" width="3" height="9.5" rx=".6" fill="#2FA866"/><path d="M4.5 8.2 10 4.6l3.4 1.6 6.6-3.6" fill="none" stroke="#1F3D8A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M17.6 2.4h2.6v2.6" fill="none" stroke="#1F3D8A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
+    chapeu: '<rect width="26" height="17" rx="2.5" fill="#fff"/><path d="M13 3.2 23 7.4 13 11.6 3 7.4z" fill="#1A1C20"/><path d="M7.4 9.4v3.2c1.6 1.4 3.6 2 5.6 2s4-.6 5.6-2V9.4L13 11.7z" fill="#1A1C20"/><path d="M21 8.2v4.4" stroke="#E0A526" stroke-width="1.1"/><circle cx="21" cy="13" r="1" fill="#E0A526"/>',
+    entra: '<rect width="26" height="17" rx="2" fill="#2F64B4"/><path d="M5 3v11M9 3v11M17 3v11M21 3v11" stroke="#1E4785" stroke-width="1.2"/><rect x="10.3" y="3" width="5.4" height="11" fill="#2F64B4"/><path d="M13 4.6v6.8M10.6 9l2.4 2.6L15.4 9" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+    sai: '<rect width="26" height="17" rx="2" fill="#C8463C"/><path d="M5 3v11M9 3v11M17 3v11M21 3v11" stroke="#96302A" stroke-width="1.2"/><rect x="10.3" y="3" width="5.4" height="11" fill="#C8463C"/><path d="M13 12.4V5.6M10.6 8 13 5.4 15.4 8" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+    offshore: '<rect width="30" height="11" rx="2.5" fill="#fff"/><text x="15" y="7.9" text-anchor="middle" font-family="Manrope,system-ui,sans-serif" font-size="6.6" font-weight="700" fill="#1F3D8A">Offshore</text>'
+  };
+  var FIG_DO_TIPO = { viagem: 'aviao', mudanca: 'aviao', investe: 'grafico', estudo: 'chapeu', paga: 'entra', recebe: 'sai', empresa: 'offshore' };
+  function figuraCheck(svg, pre, tipo) {
+    var f = CHECK_FIG[FIG_DO_TIPO[tipo]]; if (!svg || !f) return;
+    var sym = svg.querySelector('#' + pre + 'v-note-mix'), g = sym && sym.querySelector('g[transform^="translate(24 29)"]'); if (!g) return;
+    sym.setAttribute('overflow', 'visible'); g.setAttribute('transform', tipo === 'empresa' ? 'translate(12 29) rotate(-4) scale(1.15)' : 'translate(18 25) rotate(-4) scale(1.2)');
+    g.innerHTML = f;
+    var ba = svg.querySelector('#' + pre + 'badge-art'); if (ba) { ba.setAttribute('x', '206'); ba.setAttribute('y', '14'); ba.setAttribute('width', '136'); ba.setAttribute('height', '136'); }
+  }
+  function cabCheck(titulo, sub) {
+    return '<div class="fc-cab ck-cab"><span class="fc-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('ck-') : '') + '</span><div><h3>' + titulo + '</h3>' + (sub ? '<p>' + sub + '</p>' : '') + '</div><button type="button" class="fc-x" data-fechar aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
+  }
+  function vivoCheck(f, tipo) { var sv = f && f.querySelector('.fc-spot svg'); if (!sv) return; spotVivo(sv, 'ck-', { etiqueta: 'note-us' }); figuraCheck(sv, 'ck-', tipo); }
   var CHECK_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 8.4 2.6 2.6L12 5.6"/></svg>';
   function folhaCheck() {
-    var ev = eventoCheck(); if (!ev) return;
+    var ev = eventoCheck();
+    if (!ev) { // 12/12 (Diego): a checklist virou botão na doca; sem operação com data nos próximos 30 dias, convida a anotar
+      conta('toque/checklist-vazia'); var p0 = perfil() || {}, t0 = CHECKLISTS[p0.objetivo] ? p0.objetivo : (p0.lado === 'recebe' ? 'recebe' : 'paga');
+      var f0 = abrirFolha(cabCheck('Checklist', 'O passo a passo da sua operação.') + '<div class="ilha pp-folha"><p class="pp-vazia">Anote em Meu dólar o valor e a data da sua operação. Eu monto a checklist e mostro o que fazer 30 dias antes, na semana, na véspera e no dia.</p><button class="folha-ok" type="button" data-check-meu>Anotar minha operação</button></div>', true, 'clara');
+      vivoCheck(f0, t0); return;
+    }
     conta('toque/checklist-' + ev.tipo);
-    var v = ev.v, h = '<div class="pp-folha" data-fid="' + esc(ev.fid) + '"><h3>Checklist ' + esc(ev.nome) + '</h3><p class="pp-sub">' + esc(nomeFluxo(v)) + ' de ' + usdCurto(v.valor) + ', ' + quandoCheck(ev.n) + ' (' + v.data.slice(8, 10) + '/' + v.data.slice(5, 7) + ').</p>';
+    var v = ev.v, h = cabCheck('Checklist ' + esc(ev.nome), esc(nomeFluxo(v)) + ' de ' + usdCurto(v.valor) + ', ' + quandoCheck(ev.n) + ' (' + v.data.slice(8, 10) + '/' + v.data.slice(5, 7) + ').') + '<div class="pp-folha" data-fid="' + esc(ev.fid) + '">';
     CHECK_FASES.forEach(function (fs) {
       var its = ev.itens.filter(function (x) { return x.d === fs[0]; }); if (!its.length) return;
       var aberta = ev.n <= fs[0];
@@ -3608,10 +3650,11 @@
         its.map(function (x) { return '<div class="pp-item' + (x.ok ? ' ok' : '') + (aberta ? '' : ' fecha') + '"><button type="button" class="pp-c" data-check-item="' + x.k + '" aria-pressed="' + x.ok + '" aria-label="Marcar como feito"' + (aberta ? '' : ' disabled') + '>' + (x.ok ? CHECK_SVG : '') + '</button><span>' + esc(x.t) + '</span>' + (x.acao && aberta && !x.ok ? '<button type="button" class="pp-ir" data-check-acao="' + x.acao + '">' + (x.acao === 'alerta' ? 'Criar aviso' : 'Falar') + '</button>' : '') + '</div>'; }).join('') + '</div>';
     });
     h += '<p class="pp-nota">Lista de apoio. Cada operação tem as suas regras: confirme com a Mesa o que vale no seu caso.</p></div>';
-    abrirFolha(h, true, 'clara');
+    vivoCheck(abrirFolha(h, true, 'clara'), ev.tipo);
   }
   document.addEventListener('click', function (e) {
     if (!e.target.closest) return;
+    if (e.target.closest('[data-check-meu]')) { e.stopPropagation(); fecharFolha(); setTimeout(function () { folhaMeuDolar(); }, 260); return; }
     if (e.target.closest('[data-check]')) { e.stopPropagation(); folhaCheck(); return; }
     var it = e.target.closest('[data-check-item]');
     if (it) { e.stopPropagation(); var fid = it.closest('[data-fid]').dataset.fid, on = it.getAttribute('aria-pressed') !== 'true'; marcarCheck(fid, it.dataset.checkItem, on); it.setAttribute('aria-pressed', on); it.innerHTML = on ? CHECK_SVG : ''; it.parentNode.classList.toggle('ok', on); var ir = it.parentNode.querySelector('.pp-ir'); if (ir) ir.hidden = on; var ln = document.querySelector('.pp-linha'); if (ln) { var nl = checkLinha(); if (nl) ln.outerHTML = nl; else ln.remove(); } return; }
