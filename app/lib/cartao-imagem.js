@@ -95,6 +95,42 @@
     ctx.save(); ctx.globalAlpha = op; ctx.drawImage(mk, xDir - larg, yCentro - h / 2, larg, h); ctx.restore();
   }
 
+  // 12/12 (Diego): convite da loja pequeno, como os apps divulgam: ícone, nome e o selo "Baixar na App Store".
+  // O selo aqui é provisório; quando a Apple aprovar, entra o oficial (imagens/selo-app-store.png) e o link real no texto.
+  var MACA = 'M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.5-3.9zM14 5.5c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z';
+  function linhaDoApp(ctx, ic, selo, x, y, w, claro) {
+    var tx = claro ? '#141414' : '#F4F4F2', su = claro ? '#6B6862' : '#9AA0A6', S = 104;
+    if (ic) { ctx.save(); redondo(ctx, x, y, S, S, 24); ctx.clip(); ctx.drawImage(ic, x, y, S, S); ctx.restore(); }
+    // selo à direita
+    var bw = 0, bh = 64;
+    if (selo) { bw = bh * (selo.naturalWidth / selo.naturalHeight); ctx.drawImage(selo, x + w - bw, y + (S - bh) / 2, bw, bh); }
+    else {
+      ctx.font = '600 25px ' + F.sans; bw = ctx.measureText('App Store').width + 86;
+      var by = y + (S - bh) / 2, bx = x + w - bw;
+      ctx.fillStyle = '#000'; redondo(ctx, bx, by, bw, bh, 13); ctx.fill(); ctx.strokeStyle = '#A6A6A6'; ctx.lineWidth = 1.5; redondo(ctx, bx, by, bw, bh, 13); ctx.stroke();
+      try { ctx.save(); ctx.translate(bx + 14, by + 14); ctx.scale(1.5, 1.5); ctx.fillStyle = '#fff'; ctx.fill(new Path2D(MACA)); ctx.restore(); } catch (e) {}
+      ctx.fillStyle = '#fff'; ctx.font = '400 14px ' + F.sans; ctx.fillText('Baixar na', bx + 58, by + 25); ctx.font = '600 25px ' + F.sans; ctx.fillText('App Store', bx + 58, by + 51);
+    }
+    var nx = x + S + 26, nw = w - S - 26 - bw - 20;
+    ctx.fillStyle = tx; var tf = 34; ctx.font = '600 ' + tf + 'px ' + F.sans; while (ctx.measureText('$pot · Expectativa do dólar').width > nw && tf > 22) { tf -= 2; ctx.font = '600 ' + tf + 'px ' + F.sans; }
+    ctx.fillText('$pot · Expectativa do dólar', nx, y + 48);
+    ctx.fillStyle = su; ctx.font = '400 26px ' + F.sans; ctx.fillText('Acompanhe o dólar com o $pot', nx, y + 86);
+  }
+  // as imagens que já tinham desenho aprovado (recado e áudio) ganham a altura do Story sem mudar o desenho
+  function emPe(blob) {
+    if (!blob) return Promise.resolve(blob);
+    return imagem(URL.createObjectURL(blob)).then(function (im) {
+      if (!im || im.naturalHeight >= 1900) return blob;
+      var c = document.createElement('canvas'); c.width = W; c.height = 1920; var ctx = c.getContext('2d');
+      var k = document.createElement('canvas'); k.width = im.naturalWidth; k.height = im.naturalHeight; var kx = k.getContext('2d'); kx.drawImage(im, 0, 0);
+      var dy = Math.round((1920 - im.naturalHeight) / 2);
+      // estica a primeira e a última linha da imagem: o fundo continua sem emenda
+      var hh = im.naturalHeight; ctx.drawImage(k, 0, 2, W, 1, 0, 0, W, dy + 2); ctx.drawImage(k, 0, hh - 3, W, 1, 0, dy + hh - 2, W, 1920 - dy - hh + 2);
+      ctx.drawImage(im, 0, dy);
+      return new Promise(function (ok) { c.toBlob(function (b) { ok(b); }, 'image/png'); });
+    });
+  }
+
   function desenhar(info) {
     return Promise.all([carregarFontes(), imagem(info.foto && info.foto.url), marcaMesa(false), mascoteMarca()]).then(function (r) {
       var foto = r[1], mc = r[2], mk = r[3];
@@ -296,8 +332,7 @@
       if (foto) { var pb = fotoPB(foto, W, FH); if (pb) ctx.drawImage(pb, 0, 0); }
       else { var g0 = ctx.createRadialGradient(W * .75, 260, 40, W * .75, 260, 700); g0.addColorStop(0, '#2a2f35'); g0.addColorStop(1, COR.cartao); ctx.fillStyle = g0; ctx.fillRect(0, 0, W, FH); }
       // topo
-      ctx.fillStyle = COR.texto; ctx.font = '600 34px ' + I; ctx.fillText('Mesa de Câmbio', 72, 104);
-      ctx.fillStyle = 'rgba(247,247,245,.62)'; ctx.font = '400 25px ' + I; ctx.fillText('o $pot avisou', 72, 142);
+      ctx.fillStyle = COR.texto; ctx.font = '600 34px ' + I; ctx.fillText('O $pot avisou', 72, 104); // 12/12: a marca já está no pé
       ctx.textAlign = 'right'; ctx.fillStyle = COR.texto; ctx.font = '600 34px ' + I; ctx.fillText(info.dataTxt || '', W - 72, 104);
       ctx.fillStyle = 'rgba(247,247,245,.62)'; ctx.font = '400 25px ' + I; ctx.fillText(info.hora || '', W - 72, 142); ctx.textAlign = 'left';
       // balão: mede o texto (negrito e normal na mesma linha)
@@ -345,8 +380,8 @@
         im.onload = function () { ok(im); }; im.onerror = function () { ok(null); }; im.src = u;
       } catch (e) { ok(null); }
     });
-    return Promise.all([fontes, svgImg, imagem('imagens/atalho-nota.jpg'), imagem('imagens/nota-100-grande.jpg'), marcaMesa(true)]).then(function (r) {
-      var sp = r[1], capa = r[2], nota = r[3], mc = r[4], H = 1350;
+    return Promise.all([fontes, svgImg, imagem('imagens/atalho-nota.jpg'), imagem('imagens/nota-100-grande.jpg'), marcaMesa(true), imagem('icone-512.png')]).then(function (r) {
+      var sp = r[1], capa = r[2], nota = r[3], mc = r[4], ic = r[5], H = 1350;
       var c = document.createElement('canvas'); c.width = W; c.height = H; var ctx = c.getContext('2d');
       var g0 = ctx.createLinearGradient(0, 0, 0, H); g0.addColorStop(0, '#1b1e22'); g0.addColorStop(1, '#0e1012'); ctx.fillStyle = g0; ctx.fillRect(0, 0, W, H);
       // cartão claro, como na tela do áudio
@@ -382,10 +417,7 @@
       ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(PX, PY, PR - 2.5, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(PX - 22, PY - 34); ctx.lineTo(PX + 36, PY); ctx.lineTo(PX - 22, PY + 34); ctx.closePath(); ctx.fill();
       // link do app
-      ctx.textAlign = 'center';
-      ctx.fillStyle = 'rgba(247,247,245,.62)'; ctx.font = '400 30px ' + I; ctx.fillText('Ouça no app do $pot', W / 2, CY + CH + 90);
-      ctx.fillStyle = '#F7F7F5'; ctx.font = '600 40px ' + I; ctx.fillText('app.mesadecambio.com.br', W / 2, CY + CH + 144);
-      ctx.textAlign = 'left';
+      linhaDoApp(ctx, ic, null, CX0, CY + CH + 56, CW0, false);
       return new Promise(function (ok) { c.toBlob(function (b) { ok(b); }, 'image/png'); });
     });
   }
@@ -474,17 +506,16 @@
     });
   }
   function grafico(info) {
-    var M = 'Manrope, system-ui, sans-serif', H = 1350, sem = info.periodo === 'semana' || info.periodo === 'mes'; // Mês segue o desenho escuro da Semana
+    var M = 'Manrope, system-ui, sans-serif', H = 1920, sem = info.periodo === 'semana' || info.periodo === 'mes'; // Mês segue o desenho escuro da Semana
     var C = sem ? { fundo: '#121416', tx: '#F2F3F5', suave: '#C9CCD0', cinza: '#8E9297', fio: '#3A3F45', linha: '#6FA3E8', area: '111,163,232', up: '#FF7A7A', dn: '#5EE0A0', ponto: '#121416' }
       : { fundo: '#FFFFFF', tx: '#141414', suave: '#3A3833', cinza: '#77736B', fio: '#E4E1DA', linha: '#2F6FBF', area: '47,111,191', up: '#D9363E', dn: '#1E9E55', ponto: '#FFFFFF' };
     var fontes = document.fonts && document.fonts.load ? Promise.all(['400 30px ' + M, '500 44px ' + M, '600 30px ' + M, '700 64px ' + M].map(function (f) { return document.fonts.load(f).catch(function () {}); })) : Promise.resolve();
-    return Promise.all([fontes, marcaMesa(!sem), info.midias && info.midias.length ? imagem('imagens/atalho-microfone.jpg') : null, info.spot ? svgParaImagem(info.spot) : null]).then(function (r) {
+    return Promise.all([fontes, marcaMesa(!sem), info.midias && info.midias.length ? imagem('imagens/atalho-microfone.jpg') : null, null, imagem('icone-512.png')]).then(function (r) {
       var mc = r[1], mic = r[2], sp = r[3], c = document.createElement('canvas'); c.width = W; c.height = H; var ctx = c.getContext('2d');
       ctx.fillStyle = C.fundo; ctx.fillRect(0, 0, W, H);
-      var X0 = 80, IW = W - 160, ay = 112;
+      var X0 = 80, IW = W - 160, ay = 290, ic = r[4];
       // foto, Instagram com selo e a data
       assinaturaMesa(ctx, mc, X0, ay - 40, 56, C.cinza, '500 21px ' + M);
-      if (info.dataTxt) { ctx.fillStyle = C.cinza; ctx.font = '400 28px ' + M; ctx.textAlign = 'right'; ctx.fillText(info.dataTxt, X0 + IW, ay + 10); ctx.textAlign = 'left'; }
       // frase
       var y = ay + 112; ctx.fillStyle = C.tx; ctx.font = '500 46px ' + M;
       var fl = quebrar(ctx, info.frase || '', IW); if (fl.length > 4) { ctx.font = '500 40px ' + M; fl = quebrar(ctx, info.frase || '', IW).slice(0, 5); }
@@ -494,7 +525,7 @@
       y += 74; ctx.fillStyle = C.tx; ctx.font = '700 66px ' + M; var vt = 'R$ ' + info.valorTxt; ctx.fillText(vt, X0, y);
       if (info.pctTxt) { var vx = X0 + ctx.measureText(vt).width + 26; ctx.fillStyle = info.sentido === 'up' ? C.up : info.sentido === 'dn' ? C.dn : C.cinza; ctx.font = '600 34px ' + M; ctx.fillText((info.sentido === 'up' ? '▲ ' : info.sentido === 'dn' ? '▼ ' : '') + info.pctTxt + (info.sobre ? ' ' + info.sobre : ''), vx, y); }
       // gráfico
-      var GX = X0, GW = IW, GY = y + 46, GB = H - (info.lei ? 300 : 230), pts = info.pontos || [];
+      var GX = X0, GW = IW, GY = y + 46, GB = 1500 - 40 - (info.lei ? 150 : 30), pts = info.pontos || [];
       // 09/12 (Diego): a capa do áudio cobria o "máx"; a linha começa abaixo da capa, então rótulo e capa nunca se cruzam
       // Semana com áudio: capas menores numa faixa logo abaixo dos dias, e a linha começa abaixo delas
       var temMd = info.midias && info.midias.length, mdY = sem ? GY + 102 : GY + 4, mdW = sem ? 62 : 84, mdH = sem ? 82 : 112;
@@ -542,22 +573,167 @@
         });
       }
       if (info.lei) { ctx.fillStyle = C.fio; ctx.fillRect(X0, GB + 34, IW, 2); ctx.fillStyle = C.cinza; ctx.font = '500 29px ' + M; quebrar(ctx, info.lei, IW).slice(0, 2).forEach(function (l, k) { ctx.fillText(l, X0, GB + 84 + k * 38); }); }
-      // rodapé: link do app e, no Dia, o $pot à direita fora do gráfico (se escolhido)
-      var FY = H - 92;
-      if (sp) {
-        var vb = (info.spot.getAttribute('viewBox') || '0 12 346 296').split(/\s+/).map(Number), sw = 170, sh = sw * vb[3] / vb[2];
-        ctx.drawImage(sp, X0 + IW - sw + 10, H - 40 - sh, sw, sh);
-        ctx.fillStyle = C.cinza; ctx.font = '400 29px ' + M; ctx.fillText('Acompanhe o dólar no app do $pot', X0, FY);
-        ctx.fillStyle = C.tx; ctx.font = '600 38px ' + M; ctx.fillText('app.mesadecambio.com.br', X0, FY + 50);
-      } else {
-        ctx.textAlign = 'center';
-        ctx.fillStyle = C.cinza; ctx.font = '400 29px ' + M; ctx.fillText('Acompanhe o dólar no app do $pot', W / 2, FY);
-        ctx.fillStyle = C.tx; ctx.font = '600 38px ' + M; ctx.fillText('app.mesadecambio.com.br', W / 2, FY + 50);
-        ctx.textAlign = 'left';
-      }
+      // rodapé: o app na loja, pequeno (12/12, Diego)
+      linhaDoApp(ctx, ic, null, X0, 1670 - 170, IW, !sem);
       return new Promise(function (ok) { c.toBlob(function (b) { ok(b); }, 'image/png'); });
     });
   }
 
-  raiz.SpotCartaoImagem = { desenhar: desenhar, recado: recado, audio: audio, audioQuadro: audioQuadro, grafico: grafico };
+  // ---------- 12/12 (Diego): imagens em pé (1080 x 1920) para Story do Instagram e Status do WhatsApp ----------
+  // Sem nada repetido: nada de "Mesa de Câmbio" e data no topo, nem rodapé com o site. A marca da Mesa com o @ fica
+  // dentro da foto, no alto à esquerda, e o $pot de marca d'água no pé da foto. Texto longo vira 2 ou 3 imagens
+  // (uma por bloco), com letra grande; as faixas de cima e de baixo ficam livres (o Instagram cobre ali).
+  var SH = 1920, TOPO_LIVRE = 250, PE_LIVRE = 1920 - 250, SX = 72, SW = 1080 - 144;
+  function quebrarPartes(ctx, partes, largura, fonte) {
+    var pal = [], lin = [[]], lw = 0;
+    (partes || []).forEach(function (pt) { String(pt.t).replace(/([▲▼])(?=\S)/g, '$1 ').split(/\s+/).filter(Boolean).forEach(function (w) { pal.push({ w: w, b: !!pt.b }); }); });
+    pal.forEach(function (p) {
+      ctx.font = fonte(p.b); var ww = ctx.measureText(p.w + ' ').width, cola = /^[:,.;!?]/.test(p.w) && lin[lin.length - 1].length;
+      if (cola) lw -= ctx.measureText(' ').width; else if (lw + ww > largura && lin[lin.length - 1].length) { lin.push([]); lw = 0; }
+      lin[lin.length - 1].push({ w: p.w, b: p.b, x: lw }); lw += ww;
+    });
+    return lin.filter(function (l) { return l.length; });
+  }
+  function kickerDe(info) {
+    var p = String(info.rotulo || '').split('·').map(function (x) { return x.trim(); }).filter(Boolean);
+    var dia = p[0] ? normal(p[0]).replace(/^(\w)/, function (m) { return m.toUpperCase(); }) : '', hora = p[1] ? p[1].toLowerCase() : '', quem = p[2] ? normal(p[2]) : (info.sub || ''); if (/diego/i.test(quem)) quem = ''; // 12/12 (Diego): o nome dele não vai nas imagens
+    dia = dia.replace(/\b(Jan|Fev|Mar|Abr|Mai|Jun|Jul|Ago|Set|Out|Nov|Dez)\b/, function (m) { return m.toLowerCase(); });
+    return { forte: [dia, hora].filter(Boolean).join(' · '), resto: quem };
+  }
+  // cada peça sabe medir a própria altura e se desenhar; as peças se distribuem pelas telas
+  function pecasDoCartao(ctx0, info) {
+    var Z = { c: ctx0 }, P = [];
+    P.Z = Z; var T = function (f, c) { Z.c.font = f; Z.c.fillStyle = c; };
+    var txt = function (fonte, cor, texto, lh, antes) {
+      return { h: function () { Z.c.font = fonte; return antes + quebrar(Z.c, texto, SW).length * lh; }, d: function (y) { T(fonte, cor); y += antes; quebrar(Z.c, texto, SW).forEach(function (l, k) { Z.c.fillText(l, SX, y + (k + 1) * lh - lh * .24); }); } };
+    };
+    var par = function (lista, antes) { // colunas lado a lado: [rótulo, valor]
+      return { h: function () { return antes + 120; }, d: function (y) { var col = SW / Math.max(2, lista.length); lista.forEach(function (it, i) { T('400 32px ' + F.sans, COR.cinza); Z.c.fillText(it[0], SX + i * col, y + antes + 34); T('600 54px ' + F.sans, COR.texto); Z.c.fillText(it[1], SX + i * col, y + antes + 100); }); } };
+    };
+    var numero = function (rot, num, cor, selo) {
+      return { h: function () { return 60 + 230 + (selo ? 60 : 0); }, d: function (y) {
+        if (rot) { T('400 34px ' + F.sans, COR.cinza); Z.c.fillText(rot, SX, y + 44); }
+        var tn = 230; T('300 ' + tn + 'px ' + F.serif, cor); while (Z.c.measureText(num).width > SW && tn > 100) { tn -= 6; Z.c.font = '300 ' + tn + 'px ' + F.serif; }
+        Z.c.fillText(num, SX - 6, y + 60 + 200);
+        if (selo) { T('500 40px ' + F.sans, cor); Z.c.fillText(normal(selo), SX, y + 60 + 230 + 40); }
+      } };
+    };
+    if (info.tipo === 'dado') {
+      P.push(numero('Atual', info.atual, COR[info.cor] || COR.texto, info.selo));
+      var pp = [['Projeção', info.projecao]]; if (info.anterior) pp.push(['Anterior', info.anterior]); P.push(par(pp, 40));
+      if (info.texto) P.push(txt('400 40px ' + F.sans, COR.suave, info.texto, 56, 40));
+      if (info.fonte) P.push(txt('400 28px ' + F.sans, COR.cinza, 'Fonte: ' + info.fonte, 40, 36));
+      return P;
+    }
+    if (info.tipo === 'motivo') {
+      P.push(numero(info.rotNum || 'Dólar agora', info.num, COR[info.cor] || COR.texto, info.selo));
+      var pm = []; if (info.cotacao) pm.push([info.rotCot || 'Cotação', info.cotacao]); if (info.ontem) pm.push(['Fechamento de ontem', info.ontem]); if (pm.length) P.push(par(pm, 40));
+    }
+    var ASSIN = /^\s*(mesa de c[âa]mbio|informa[çc][ãa]o para decis[õo]es financeiras)\.?\s*$/i;
+    if (info.tipo === 'texto' || info.tipo === 'motivo') {
+      (info.blocos || []).filter(function (b) { var t = b.x || (b.partes || []).map(function (q) { return q.t; }).join(''); return !(t && ASSIN.test(t)); }).forEach(function (b) {
+        if (b.t === 'linhas') b.itens.forEach(function (it) {
+          P.push({ h: function () { return 92; }, d: function (y) {
+            Z.c.fillStyle = COR.fio; Z.c.fillRect(SX, y + 6, SW, 2);
+            T('400 36px ' + F.sans, COR.suave); Z.c.fillText(it.k, SX, y + 66);
+            Z.c.textAlign = 'right'; var xr = SX + SW;
+            if (it.pct) { T('500 36px ' + F.sans, COR[it.sg] || COR.eq); var tp = (it.sg === 'up' ? '▲ ' : it.sg === 'dn' ? '▼ ' : '') + it.pct; Z.c.fillText(tp, xr, y + 66); xr -= Z.c.measureText(tp).width + 28; }
+            T('600 38px ' + F.sans, COR.texto); var vl = it.v; while (Z.c.measureText(vl).width > xr - SX - 260 && vl.length > 8) vl = vl.slice(0, -2); Z.c.fillText(vl, xr, y + 66); Z.c.textAlign = 'left';
+          } });
+        });
+        else if (b.t === 'destaque') {
+          P.push(numero(b.rot, b.num, COR.texto, null));
+          if (b.apoio) P.push(txt('600 42px ' + F.sans, '#8FB0FF', b.apoio, 58, 24));
+          if (b.resto) P.push(txt('400 40px ' + F.sans, COR.suave, b.resto, 56, 30));
+          if (b.fonte) P.push(txt('400 28px ' + F.sans, COR.cinza, 'Fonte: ' + b.fonte, 40, 36));
+        } else if (b.t === 'titulo') P.push(Object.assign(txt('600 40px ' + F.sans, COR.texto, b.x, 54, 56), { junto: true }));
+        else if (b.t === 'lista') b.itens.forEach(function (it) {
+          // um item por bloco: o nome (banco, país...) em destaque e o texto embaixo
+          if (it.k) { var mq = /^\s*\(([^)]{3,60})\)\s*:?\s*/.exec(it.x || ''), sub = mq ? mq[1] : '', corpo = (mq ? it.x.slice(mq[0].length) : it.x).replace(/^\s*[-–•]\s*/, ''); corpo = corpo.charAt(0).toUpperCase() + corpo.slice(1); var longo = corpo.length > 140, tk = longo ? 76 : 56, ant = longo ? 40 : 44;
+            P.push(Object.assign({ h: function () { Z.c.font = '400 46px ' + F.sans; return ant + tk + 6 + (sub ? 50 : 0) + 20 + quebrar(Z.c, corpo, SW).length * 64; }, d: function (y) {
+              T('300 ' + tk + 'px ' + F.serif, COR.texto); Z.c.fillText(it.k, SX, y + ant + tk * .84); var yy = y + ant + tk + 6;
+              if (sub) { T('400 34px ' + F.sans, COR.cinza); Z.c.fillText(sub.charAt(0).toUpperCase() + sub.slice(1), SX, yy + 30); yy += 50; }
+              yy += 20; T('400 46px ' + F.sans, COR.suave); quebrar(Z.c, corpo, SW).forEach(function (l, k) { Z.c.fillText(l, SX, yy + (k + 1) * 64 - 16); });
+            } }, { bloco: longo })); }
+          else P.push({ h: function () { Z.c.font = '400 40px ' + F.sans; return 30 + quebrar(Z.c, it.x, SW - 40).length * 56; }, d: function (y) {
+            T('400 40px ' + F.sans, COR.suave); var ls = quebrar(Z.c, it.x, SW - 40); ls.forEach(function (l, k) { Z.c.fillText(l, SX + 40, y + 30 + (k + 1) * 56 - 14); });
+            Z.c.fillStyle = COR.texto; Z.c.beginPath(); Z.c.arc(SX + 9, y + 30 + 30, 7, 0, Math.PI * 2); Z.c.fill();
+          } });
+        });
+        else if (b.t === 'frase') P.push({ h: function () { Z.c.font = '300 50px ' + F.serif; return 60 + quebrar(Z.c, b.x, SW - 40).length * 64; }, d: function (y) {
+          T('300 50px ' + F.serif, COR.texto); var ls = quebrar(Z.c, b.x, SW - 40); ls.forEach(function (l, k) { Z.c.fillText(l, SX + 40, y + 60 + (k + 1) * 64 - 16); });
+          Z.c.fillStyle = COR.azul; Z.c.fillRect(SX, y + 60 + 6, 6, ls.length * 64);
+        } });
+        else if (b.partes && b.partes.length) {
+          var fP = function (bb) { return (bb ? '600 ' : '400 ') + '44px ' + F.sans; };
+          P.push({ h: function () { return 40 + quebrarPartes(Z.c, b.partes, SW, fP).length * 60; }, d: function (y) {
+            quebrarPartes(Z.c, b.partes, SW, fP).forEach(function (l, i) { l.forEach(function (p) { Z.c.font = fP(p.b); Z.c.fillStyle = /^▲/.test(p.w) ? COR.up : /^▼/.test(p.w) ? COR.dn : p.b ? COR.texto : COR.suave; Z.c.fillText(p.w, SX + p.x, y + 40 + (i + 1) * 60 - 16); }); });
+          } });
+        } else {
+          if (b.k) P.push(txt('400 32px ' + F.sans, COR.cinza, normal(b.k), 44, 44));
+          if (b.x) P.push(txt('400 44px ' + F.sans, COR.suave, b.x, 62, b.k ? 6 : 40));
+        }
+      });
+      return P;
+    }
+    (info.itens || []).forEach(function (it) {
+      P.push({ h: function () { Z.c.font = '400 40px ' + F.sans; return 34 + quebrar(Z.c, it.texto, SW - 150).length * 54; }, d: function (y) {
+        T('500 32px ' + F.sans, it.dest ? COR.azul : COR.cinza); Z.c.fillText(it.hora, SX, y + 34 + 40);
+        T((it.dest ? '600' : '400') + ' 40px ' + F.sans, it.dest ? COR.texto : COR.suave); quebrar(Z.c, it.texto, SW - 150).forEach(function (l, k) { Z.c.fillText(l, SX + 150, y + 34 + (k + 1) * 54 - 14); });
+      } });
+    });
+    if (info.peRot && info.peValor) P.push(par([[normal(info.peRot), info.peValor + '  ' + info.pePct]], 40));
+    return P;
+  }
+  function pecasCtx(p, c) { p.Z.c = c; }
+  function stories(info) {
+    return Promise.all([carregarFontes(), imagem(info.foto && info.foto.url), marcaMesa(false), mascoteMarca()]).then(function (r) {
+      var foto = r[1], mc = r[2], mk = r[3], telas = [];
+      var nova = function () { var c = document.createElement('canvas'); c.width = W; c.height = SH; var x = c.getContext('2d'); x.fillStyle = '#111315'; x.fillRect(0, 0, W, SH); return { c: c, ctx: x }; };
+      var meio = nova(), ctx = meio.ctx, pecas = pecasDoCartao(ctx, info);
+      // capa: foto no alto com a marca e o $pot dentro dela; embaixo o dia, o título e o que couber
+      var t = nova(), cx = t.ctx, FH = foto ? 1120 : 0, k = kickerDe(info);
+      cx.font = '300 92px ' + F.serif; var tit = quebrar(cx, info.manchete || '', SW), tam = 92;
+      while (tit.length > 3 && tam > 66) { tam -= 6; cx.font = '300 ' + tam + 'px ' + F.serif; tit = quebrar(cx, info.manchete || '', SW); }
+      var altTit = 60 + tit.length * tam * 1.08;
+      var assinar = function (x2) { x2.save(); x2.globalAlpha = .92; assinaturaMesa(x2, mc, SX, TOPO_LIVRE, 74, 'rgba(244,244,242,.78)', '500 27px ' + F.sans); x2.restore(); };
+      var y = foto ? FH - 60 : 420;
+      function pintarCapa() {
+      if (foto) {
+        var pb = fotoPB(foto, W, FH); if (pb) cx.drawImage(pb, 0, 0);
+        var g = cx.createLinearGradient(0, FH - 460, 0, FH); g.addColorStop(0, 'rgba(17,19,21,0)'); g.addColorStop(1, '#111315'); cx.fillStyle = g; cx.fillRect(0, FH - 460, W, 460);
+        if (info.foto.credito) { cx.font = '400 22px ' + F.sans; cx.fillStyle = 'rgba(244,244,242,.62)'; cx.textAlign = 'right'; cx.fillText(info.foto.credito, W - SX, TOPO_LIVRE + 30); cx.textAlign = 'left'; }
+        marcaDagua(cx, mk, W - 64, FH - 160, 150, .5);
+      }
+      assinar(cx);
+      cx.font = '600 32px ' + F.sans; cx.fillStyle = COR.texto; cx.fillText(k.forte, SX, yTit + 32); var kw = cx.measureText(k.forte).width;
+      if (k.resto) { cx.font = '500 32px ' + F.sans; cx.fillStyle = '#9AA0A6'; cx.fillText((k.forte ? ' · ' : '') + k.resto, SX + kw, yTit + 32); }
+      cx.font = '300 ' + tam + 'px ' + F.serif; cx.fillStyle = COR.texto; tit.forEach(function (l, i) { cx.fillText(l, SX, yTit + 60 + (i + 1) * tam * 1.08 - tam * .2); });
+      }
+      var yTit = y; y += altTit + 10;
+      // distribui: a capa leva o que couber abaixo do título; as outras, um bloco por tela; nada entra na faixa de baixo
+      var pags = [[]], ys = [y], lim = function (k) { return k === 0 && foto ? PE_LIVRE : PE_LIVRE - 150; }, yc = y, temB = false;
+      pecas.forEach(function (pc, ip) {
+        pecasCtx(pecas, cx); var h = pc.h(), k = pags.length - 1, hj = pc.junto && pecas[ip + 1] ? h + pecas[ip + 1].h() : h; // título não fica sozinho no pé
+        var folga = ip === pecas.length - 1 && !pc.bloco ? 110 : 0; // a última linha curta não fica sozinha numa tela
+        if (pags[k].length && yc + hj > lim(k) + folga) { pags.push([]); k++; yc = TOPO_LIVRE + 200; temB = false; }
+        if (pags[k].length && ((pc.bloco && temB) || yc + h > lim(k) + folga)) { pags.push([]); k++; yc = TOPO_LIVRE + 200; temB = false; }
+        else if (!pags[k].length && k === 0 && yc + h > lim(0)) { pags.push([]); k++; yc = TOPO_LIVRE + 200; temB = false; }
+        pags[k].push({ pc: pc, h: h }); yc += h; if (pc.bloco) temB = true;
+      });
+      if (!pags[0].length) { var desce = (foto ? PE_LIVRE - 20 : 1100) - y; if (desce > 0) { yTit += desce; FH += desce; } }
+      pintarCapa();
+      pags.forEach(function (lista, k) {
+        var tl = k === 0 ? t : nova(); if (k) assinar(tl.ctx);
+        var tot = lista.reduce(function (n, q) { return n + q.h; }, 0);
+        // capa sem nada embaixo do título: o título desce para perto do pé e a foto cresce junto (desenhada antes)
+        var yy = k === 0 ? y : Math.max(TOPO_LIVRE + 200, Math.round((TOPO_LIVRE + 140 + PE_LIVRE - 150) / 2 - tot / 2));
+        pecasCtx(pecas, tl.ctx); lista.forEach(function (q) { q.pc.d(yy); yy += q.h; });
+        if (!(k === 0 && foto)) marcaDagua(tl.ctx, mk, W - 64, PE_LIVRE - 70, 140, .5);
+        telas.push(tl.c);
+      });
+      return Promise.all(telas.map(function (c) { return new Promise(function (ok) { c.toBlob(function (b) { ok(b); }, 'image/png'); }); }));
+    });
+  }
+  raiz.SpotCartaoImagem = { stories: stories, emPe: emPe, desenhar: desenhar, recado: recado, audio: audio, audioQuadro: audioQuadro, grafico: grafico };
 })(window);

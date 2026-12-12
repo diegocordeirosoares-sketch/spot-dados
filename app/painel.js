@@ -2047,17 +2047,21 @@
     var claro = EM_WEB, nav = '<div class="fc-nav"><span></span><button type="button" class="fc-x" data-fechar aria-label="Fechar">' + I_X + '</button></div>';
     if (claro) abrirFolha(nav + '<div class="ilha ilha-form ilha-cartao"><p class="folha-sub">Preparando a imagem…</p></div>', true, 'clara');
     else abrirFolha('<p class="folha-eti">' + eti + '</p><p class="folha-sub">Preparando a imagem…</p>', true);
-    (comoRecado === 'grafico' ? SpotCartaoImagem.grafico(info) : comoRecado === 'audio' ? SpotCartaoImagem.audio(info) : comoRecado ? SpotCartaoImagem.recado(info) : SpotCartaoImagem.desenhar(info)).then(function (blob) {
-      if (!blob) return;
+    // 12/12 (Diego): tudo sai em pé (Story e WhatsApp); texto longo do cartão vira 2 ou 3 imagens, que vão juntas
+    var feito = comoRecado === 'grafico' ? SpotCartaoImagem.grafico(info) : comoRecado === 'audio' ? SpotCartaoImagem.audio(info).then(SpotCartaoImagem.emPe) : comoRecado ? SpotCartaoImagem.recado(info).then(SpotCartaoImagem.emPe) : SpotCartaoImagem.stories(info);
+    feito.then(function (res) {
+      var blobs = (Array.isArray(res) ? res : [res]).filter(Boolean); if (!blobs.length) return;
+      var blob = blobs[0], n = blobs.length;
       var nome = 'mesa-de-cambio-' + info.data + '.png', url = URL.createObjectURL(blob);
-      cartaoPronto = { file: new File([blob], nome, { type: 'image/png' }), url: url, texto: comoRecado === 'grafico' ? info.texto : comoRecado === 'audio' ? 'Ouça o áudio do Diego no app do $pot: https://app.mesadecambio.com.br/' : '' };
-      var pode = navigator.canShare && navigator.canShare({ files: [cartaoPronto.file] });
+      var arqs = blobs.map(function (b, i) { return new File([b], nome.replace(/\.png$/, n > 1 ? '-' + (i + 1) + '.png' : '.png'), { type: 'image/png' }); }), urls = blobs.map(function (b, i) { return i ? URL.createObjectURL(b) : url; });
+      cartaoPronto = { file: arqs[0], files: arqs, urls: urls, url: url, texto: comoRecado === 'grafico' ? info.texto : comoRecado === 'audio' ? 'Ouça o áudio do Diego no app do $pot: https://app.mesadecambio.com.br/' : 'Acompanhe o dólar com o $pot: https://app.mesadecambio.com.br/' };
+      var pode = navigator.canShare && navigator.canShare({ files: arqs });
       if (claro) {
-        var fc = abrirFolha(nav + '<div class="ilha ilha-form ilha-cartao"><img class="folha-cartao" src="' + url + '" alt="' + (comoRecado === 'audio' ? 'Imagem do áudio do Diego' : 'Cartão da Mesa de Câmbio') + '">' +
-          (pode ? '<button class="folha-ok folha-env" type="button" data-cartao-ir>' + I_ENVIAR + 'Enviar a imagem</button>' : '') +
-          (comoRecado === 'grafico' && info.temSpot ? '<label class="graf-spot"><input type="checkbox" data-graf-spot' + (info.spot ? ' checked' : '') + '><span>Mostrar o $pot na imagem</span></label>' : '') +
+        var alt = comoRecado === 'audio' ? 'Imagem do áudio do Diego' : 'Cartão da Mesa de Câmbio';
+        var fc = abrirFolha(nav + '<div class="ilha ilha-form ilha-cartao">' + (n > 1 ? '<div class="cartao-seq">' + urls.map(function (u, i) { return '<button type="button" class="cartao-um" data-cartao-um="' + i + '" aria-label="Enviar só a imagem ' + (i + 1) + '"><img' + (i ? '' : ' class="folha-cartao"') + ' src="' + u + '" alt="' + alt + ', parte ' + (i + 1) + '"></button>'; }).join('') + '</div><p class="cartao-dica">Toque numa imagem para enviar só ela. Para os Stories, salve as ' + n + ' e escolha "Selecionar vários" no Instagram.</p>' : '<img class="folha-cartao" src="' + url + '" alt="' + alt + '">') +
+          (pode ? '<button class="folha-ok folha-env" type="button" data-cartao-ir>' + I_ENVIAR + (n > 1 ? 'Enviar as ' + n : 'Enviar a imagem') + '</button>' : '') +
           (info.video ? '<div class="vid-vaga"><p class="vid-nota vid-prep">Preparando o vídeo…</p></div>' : '<div class="vid-vaga" hidden></div>') +
-          '<a class="folha-leve" href="' + url + '" download="' + nome + '">Salvar a imagem</a></div>', true, 'clara');
+          (n > 1 ? (pode ? '<button class="folha-leve" type="button" data-cartao-ir>Salvar as ' + n + '</button>' : urls.map(function (u, i) { return '<a class="folha-leve" href="' + u + '" download="' + arqs[i].name + '">Salvar a imagem ' + (i + 1) + '</a>'; }).join('')) : '<a class="folha-leve" href="' + url + '" download="' + nome + '">Salvar a imagem</a>') + '</div>', true, 'clara');
         // 08/12 (Diego): o robô faz o vídeo do áudio (Reels, Stories, grupos); se já existe, aparece aqui
         if (info.video) videoDoAudio(info.video).then(function (bl) {
           var vg = fc.querySelector('.vid-vaga'); if (!vg || !document.contains(vg)) return;
@@ -2079,7 +2083,15 @@
     if (!e.target.closest || !e.target.closest('[data-cartao-ir]') || !cartaoPronto) return;
     conta('toque/mesa-cartao-enviado');
     // 08/12 (Diego): no áudio, o link do app vai junto como texto para quem receber tocar e abrir
-    navigator.share(cartaoPronto.texto ? { files: [cartaoPronto.file], text: cartaoPronto.texto } : { files: [cartaoPronto.file] }).catch(function () {});
+    var fs = cartaoPronto.files || [cartaoPronto.file];
+    navigator.share(cartaoPronto.texto ? { files: fs, text: cartaoPronto.texto } : { files: fs }).catch(function () {});
+  });
+  // 12/12: na sequência, tocar numa imagem envia só ela
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-cartao-um]'); if (!b || !cartaoPronto || !cartaoPronto.files) return;
+    var f = cartaoPronto.files[+b.dataset.cartaoUm]; if (!f) return; conta('toque/mesa-cartao-um');
+    if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], text: cartaoPronto.texto || '' }).catch(function () {});
+    else { var a = document.createElement('a'); a.href = cartaoPronto.urls[+b.dataset.cartaoUm]; a.download = f.name; a.click(); }
   });
   function renderMesa(d) {
     var p = $('#p-mesa'); if (!p) return;

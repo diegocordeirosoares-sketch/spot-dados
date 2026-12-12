@@ -2312,3 +2312,9 @@ body.em-web .pp-linha b{margin-left:auto;color:#8FB4E8;font-size:20px;font-weigh
 .pp-folha .pp-nota{margin:14px 2px 2px;font-size:12.5px;line-height:1.4;color:#7a7f85}
 /* 12/12 (Diego): tocar rápido no + dava zoom no iPhone; botões e campos não aproximam a tela */
 button,a,[role="button"],.cp-bt,label,input{touch-action:manipulation}
+/* 12/12 (Diego): imagens em pé; texto longo vira sequência que vai junta */
+body.em-web .ilha-cartao .folha-cartao{max-height:52vh;width:auto;max-width:100%;margin:0 auto 14px}
+body.em-web .cartao-seq{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -4px 10px;padding:0 4px 4px}
+body.em-web .cartao-seq .cartao-um{flex:0 0 auto;padding:0;border:0;background:none;scroll-snap-align:start;border-radius:14px;overflow:hidden}
+body.em-web .cartao-seq img{display:block;height:44vh;width:auto;margin:0;border-radius:14px;max-width:none}
+body.em-web .cartao-dica{margin:0 2px 12px;font-size:13px;line-height:1.4;color:#6B6862}
