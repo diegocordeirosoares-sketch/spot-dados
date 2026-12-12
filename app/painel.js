@@ -3636,9 +3636,10 @@
     chapeu: '<rect width="26" height="17" rx="2.5" fill="#fff"/><path d="M13 3.2 23 7.4 13 11.6 3 7.4z" fill="#1A1C20"/><path d="M7.4 9.4v3.2c1.6 1.4 3.6 2 5.6 2s4-.6 5.6-2V9.4L13 11.7z" fill="#1A1C20"/><path d="M21 8.2v4.4" stroke="#E0A526" stroke-width="1.1"/><circle cx="21" cy="13" r="1" fill="#E0A526"/>',
     entra: '<rect width="26" height="17" rx="2" fill="#2F64B4"/><path d="M5 3v11M9 3v11M17 3v11M21 3v11" stroke="#1E4785" stroke-width="1.2"/><rect x="10.3" y="3" width="5.4" height="11" fill="#2F64B4"/><path d="M13 4.6v6.8M10.6 9l2.4 2.6L15.4 9" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
     sai: '<rect width="26" height="17" rx="2" fill="#C8463C"/><path d="M5 3v11M9 3v11M17 3v11M21 3v11" stroke="#96302A" stroke-width="1.2"/><rect x="10.3" y="3" width="5.4" height="11" fill="#C8463C"/><path d="M13 12.4V5.6M10.6 8 13 5.4 15.4 8" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+    familia: '<rect width="26" height="17" rx="2.5" fill="#fff"/><circle cx="7.6" cy="4.6" r="2.2" fill="#1F3D8A"/><path d="M4.2 15v-4.6a3.4 3.4 0 0 1 6.8 0V15z" fill="#1F3D8A"/><circle cx="18.4" cy="4.6" r="2.2" fill="#1F3D8A"/><path d="M15 15v-4.6a3.4 3.4 0 0 1 6.8 0V15z" fill="#1F3D8A"/><circle cx="13" cy="8.4" r="1.6" fill="#2FA866"/><path d="M10.7 15v-2.8a2.3 2.3 0 0 1 4.6 0V15z" fill="#2FA866"/>',
     offshore: '<rect width="30" height="11" rx="2.5" fill="#fff"/><text x="15" y="7.9" text-anchor="middle" font-family="Manrope,system-ui,sans-serif" font-size="6.6" font-weight="700" fill="#1F3D8A">Offshore</text>'
   };
-  var FIG_DO_TIPO = { viagem: 'aviao', mudanca: 'aviao', investe: 'grafico', estudo: 'chapeu', paga: 'entra', recebe: 'sai', empresa: 'offshore' };
+  var FIG_DO_TIPO = { viagem: 'aviao', mudanca: 'aviao', investe: 'grafico', estudo: 'chapeu', paga: 'sai', recebe: 'entra', empresa: 'offshore', familia: 'familia' }; // 12/12 (Diego): quem paga, o dinheiro sai (seta para cima); quem recebe, entra
   function figuraCheck(svg, pre, tipo) {
     var f = CHECK_FIG[FIG_DO_TIPO[tipo]]; if (!svg || !f) return;
     var sym = svg.querySelector('#' + pre + 'v-note-mix'), g = sym && sym.querySelector('g[transform^="translate(24 29)"]'); if (!g) return;
