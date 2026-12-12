@@ -250,7 +250,7 @@
         ? '<div class="ag-bloco"><div class="ag-hero"><div class="ag-info"><div class="par">' + parBandeiras() + '<div><b>' + esc(c.nome || 'Dólar à vista') + '</b></div></div>' +
           (c && c.valor != null ? '<span class="sr">R$ ' + F.num(c.valor, c.casas || 3) + '</span><div class="preco ag-preco" aria-hidden="true"><span class="rs">R$</span>' + F.num(c.valor, c.casas || 3) + '</div>' : '<div class="preco indisp">Dado indisponível</div>') + varLinha + '</div><div class="spot-slot" id="spot-slot"></div></div>' + fitaHTML(d, vMin, vMax, ab) + '</div>'
         : '<div class="par">' + parBandeiras() + '<div><b>' + esc(c.nome || 'Dólar à vista') + '</b><small>USD / BRL</small></div></div>' + preco + varLinha) +
-      (EM_WEB ? contaTopo(d) + '<div class="ag-par">' + (CONVERSA ? '' : faixaConta(d) + chipAlerta()) + '</div>' : '') +
+      (EM_WEB ? contaTopo(d) + '<div class="ag-par">' + (CONVERSA ? passosLinha() : faixaConta(d) + chipAlerta()) + '</div>' : '') +
       // 06/12 (proposta): no app, o $pot conversa no lugar da linha de news
       (CONVERSA ? '<div class="conversa" id="conversa" aria-live="polite"></div>' :
       '<p class="resumo" id="news"' + (newsHTML(d) ? '' : ' hidden') + '>' + newsHTML(d) + '</p>' + (newsHTML(d) || EM_WEB ? '' : '<div style="height:16px"></div>')) +
@@ -3464,8 +3464,66 @@
   // 07/12 (Diego): "Falar com a Mesa" abre o WhatsApp com a mensagem pronta, dizendo que veio do app
   // 07/12 (Diego): texto fixo, exatamente este, sem acréscimos
   function msgContato() { return 'Olá, Diego. Vim pelo app do $pot e quero falar com a Mesa.'; }
+
+  // 12/12 (Diego): primeiros passos de cada perfil. Aparece logo depois de escolher o perfil na entrada e, enquanto
+  // faltar passo, numa linha pequena na Agora; some ao concluir ou em "Não mostrar mais". Só usa o que o app já faz.
+  // Sobe só depois que a Apple aprovar o app: fica desligado até window.SPOT_PASSOS = true.
+  var PASSOS = {
+    paga: [['valor', 'Anote o pagamento em dólar, com valor e data'], ['alerta', 'Crie um aviso no preço que zera a sua margem'], ['notif', 'Ligue os avisos no celular'], ['mesa', 'Veja na Mesa o que mexe com o dólar na semana']],
+    recebe: [['valor', 'Anote o recebimento em dólar, com valor e data'], ['alerta', 'Crie um aviso no preço que paga a sua folha'], ['notif', 'Ligue os avisos no celular'], ['mesa', 'Veja na Mesa o que mexe com o dólar na semana']],
+    familia: [['valor', 'Anote a remessa e o dia em que costuma enviar'], ['notif', 'Ligue os avisos para saber o que mexe antes do dia'], ['alerta', 'Crie um aviso no preço bom para enviar'], ['contato', 'Fale com a Mesa sobre a remessa da família']],
+    investe: [['valor', 'Anote quanto pretende levar para o dólar'], ['alerta', 'Crie um aviso no preço de entrada'], ['mesa', 'Veja na Mesa o que mexe com o dólar na semana'], ['contato', 'Fale com a Mesa sobre o seu plano']],
+    empresa: [['valor', 'Anote a próxima remessa, de capital ou de lucro'], ['alerta', 'Crie um aviso no preço que cabe no plano'], ['notif', 'Ligue os avisos no celular'], ['contato', 'Fale com a Mesa sobre as remessas da empresa']],
+    mudanca: [['valor', 'Anote quanto vai levar e a data da mudança'], ['alerta', 'Crie um aviso no preço que cabe no plano'], ['mesa', 'Veja na Mesa o que mexe com o dólar na semana'], ['contato', 'Fale com a Mesa sobre levar o patrimônio']],
+    estudo: [['valor', 'Anote as parcelas do curso, com valor e data'], ['alerta', 'Crie um aviso no preço que cabe no orçamento'], ['notif', 'Ligue os avisos no celular'], ['mesa', 'Veja na Mesa o que mexe com o dólar na semana']]
+  };
+  function passoFeito(k) {
+    try {
+      if (k === 'valor') { var ct = contaDoTopo(); return !!(ct && ct.valor); }
+      if (k === 'alerta') return alertas().length > 0;
+      if (k === 'notif') return !!(window.SpotAvisos && SpotAvisos.ligado());
+      if (k === 'mesa') return jaUsou('mesa');
+      if (k === 'contato') return jaUsou('contato');
+    } catch (e) {}
+    return false;
+  }
+  function passos() {
+    var p = perfil(); if (!p) return null;
+    var l = PASSOS[p.objetivo] || PASSOS[p.lado]; if (!l) return null;
+    return l.map(function (x) { return { k: x[0], t: x[1], ok: passoFeito(x[0]) }; });
+  }
+  function passosLigados() { if (!window.SPOT_PASSOS || jaUsou('passos-fim')) return null; var l = passos(); return l && l.some(function (x) { return !x.ok; }) ? l : null; }
+  var CHECK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 8.4 2.6 2.6L12 5.6"/></svg>';
+  function passosLinha() {
+    var l = passosLigados(); if (!l) return '';
+    var f = l.filter(function (x) { return !x.ok; }).length;
+    return '<button type="button" class="pp-linha" data-passos><span class="pp-bols">' + l.map(function (x) { return '<i class="' + (x.ok ? 'ok' : '') + '"></i>'; }).join('') + '</span><span class="pp-t">Primeiros passos</span><small>' + (f === 1 ? 'falta 1' : 'faltam ' + f) + '</small><b aria-hidden="true">›</b></button>';
+  }
+  function folhaPassos() {
+    var l = passos(); if (!l) return;
+    usou('passos-viu');
+    var f = l.filter(function (x) { return !x.ok; }).length;
+    abrirFolha('<div class="pp-folha"><h3>Primeiros passos</h3><p class="pp-sub">' + (f ? 'Com isso feito, eu passo a trabalhar para o seu lado.' : 'Tudo pronto. Agora eu acompanho o dólar com você.') + '</p>' +
+      '<div class="pp-lista">' + l.map(function (x) { return '<button type="button" class="pp-item' + (x.ok ? ' ok' : '') + '" data-passo="' + x.k + '"' + (x.ok ? ' aria-disabled="true"' : '') + '><i class="pp-c">' + (x.ok ? CHECK : '') + '</i><span>' + esc(x.t) + '</span>' + (x.ok ? '' : '<b aria-hidden="true">›</b>') + '</button>'; }).join('') + '</div>' +
+      '<button type="button" class="pp-fim" data-passos-fim>' + (f ? 'Não mostrar mais' : 'Fechar') + '</button></div>', true, 'clara');
+  }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest) return;
+    if (e.target.closest('[data-passos]')) { e.stopPropagation(); folhaPassos(); return; }
+    if (e.target.closest('[data-passos-fim]')) { e.stopPropagation(); if (passosLigados() || !passos().some(function (x) { return !x.ok; })) usou('passos-fim'); fecharFolha(); ultimaChave = null; if (estado.dados) render(estado.dados); return; }
+    var b = e.target.closest('[data-passo]'); if (!b || b.classList.contains('ok')) return;
+    e.stopPropagation(); var k = b.dataset.passo; conta('passos/' + k); fecharFolha();
+    setTimeout(function () {
+      if (k === 'valor') folhaMeuDolar('venc');
+      else if (k === 'alerta') folhaAlerta();
+      else if (k === 'notif') { var A = window.SpotAvisos; if (A) A.ligar(alertas(), true).then(function () { ultimaChave = null; render(estado.dados); }, function () {}); else if (window.Notification) Notification.requestPermission(); }
+      else if (k === 'mesa') { usou('mesa'); irPara('mesa'); }
+      else if (k === 'contato') { usou('contato'); folhaContato(); }
+    }, 260);
+  }, true);
+
   function folhaContato() {
-    conta('toque/falar-com-a-mesa');
+    conta('toque/falar-com-a-mesa'); usou('contato');
     if (!window.SPOT_FORM_CONTATO) {
       abrirFolha(cartaoDiego() + '<a class="folha-ok folha-wa" href="' + esc(linkWhats(msgContato())) + '" target="_blank" rel="noopener"><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 20.4l1.3-4.3A8.6 8.6 0 1 1 8.1 19.3z" fill="#25D366"/><path fill="#fff" d="M9.2 8.6c.2-.5.5-.5.8-.5h.4c.2 0 .3.1.4.3l.6 1.5c.1.2 0 .4-.1.5l-.4.5c-.1.1-.1.3 0 .4.6 1 1.4 1.7 2.4 2.2.2.1.3.1.4 0l.5-.6c.1-.2.3-.2.5-.1l1.5.7c.2.1.3.2.3.4 0 .5-.2 1.1-.7 1.4-.5.3-1.3.5-2.6 0-2.1-.8-3.6-2.4-4.3-4-.4-.9-.3-1.7-.1-2.2z"/></svg>Chamar no WhatsApp</a>' +
         '<button class="folha-leve folha-ic" type="button" data-calc><span class="fl-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('fc-') : '') + '</span>Simular quanto fica em reais</button>' +
@@ -3972,6 +4030,7 @@
         try { localStorage.setItem('spot-inicio-visto', '1'); localStorage.setItem('spot-perfil-perguntou', '1'); } catch (e) {}
         if (p) { salvarPerfil(p); conta('perfil/' + p.lado); }
         esconderSpot(false); atualizarBalao();
+        if (p && window.SPOT_PASSOS && !jaUsou('passos-fim')) setTimeout(folhaPassos, 700);
       } });
   }
   function abrirMenuRoda() {
