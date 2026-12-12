@@ -30,6 +30,8 @@
     { id: 'acompanha', t: 'Só acompanho', s: 'ver o dólar, sem conta', conta: 'acompanha', rot: '',
       f: 'Para quem acompanha, o dólar vale entender o que mexe com o seu bolso. Eu te conto o que aconteceu e o que vem por aí, sem jargão.' }
   ];
+  // 12/12 (Diego): em cada perfil a pessoa pode estar enviando ou trazendo de volta; muda a leitura de alta e queda
+  var ROT_VOLTA = { familia: 'Quanto costuma receber por vez', investe: 'Quanto pretende trazer de volta', empresa: 'Quanto costuma trazer por vez', mudanca: 'Quanto pretende trazer, em dólar', estudo: 'Quanto pretende trazer de volta', viagem: 'Quanto pretende trazer de volta' };
   var FICHAS = [10000, 50000, 100000, 200000]; // 09/12 (Diego): faltava 100 mil
   var REGRA = 'Em qualquer lado, o planejamento vale mais que a cotação.';
 
@@ -147,6 +149,16 @@
     '.sr-ini .sr-regra{border-top-color:#DCD8CF;color:#55524C}',
     '.sr-ini .sr-ficha{border:0;background:#FBFAF7;color:#17191B;border-radius:999px;font:500 14px/44px Manrope,system-ui,sans-serif}',
     '.sr-ini .sr-ficha.on{background:#17191B;color:#fff}',
+    '@media (max-height:720px){.sr-ini .sr-regra{display:none}.sr-ini .sr-sent{margin-top:10px}.sr-ini .sr-frase{font-size:20px;line-height:1.3}.sr-ini .sr-valor>p{margin:12px 0 6px}}',
+    '.sr-sent{display:inline-flex;margin:16px 0 2px;padding:3px;border-radius:999px;background:#E2DED6}',
+    '.sr-sent button{border:0;background:none;height:38px;padding:0 22px;border-radius:999px;font:500 14px Manrope,system-ui,sans-serif;color:#5B5F66;cursor:pointer}',
+    '.sr-sent button.on{background:#FBFAF7;color:#17191B;box-shadow:0 1px 3px rgba(0,0,0,.12)}',
+    '.sr-dig{display:flex;align-items:center;gap:8px;margin-top:10px;height:44px;padding:0 4px 0 16px;border-radius:999px;background:#FBFAF7}',
+    '.sr-dig span{font:500 14px Manrope,system-ui,sans-serif;color:#7A766E}',
+    '.sr-dig input{flex:1;min-width:0;border:0;background:none;outline:none;font:500 16px Manrope,system-ui,sans-serif;color:#17191B;padding:0}',
+    '.sr-dig input::placeholder{color:#A19C92}',
+    '.sr-dig button{height:36px;padding:0 18px;border:0;border-radius:999px;background:#17191B;color:#fff;font:600 14px Manrope,system-ui,sans-serif;cursor:pointer}',
+    '.sr-dig button:disabled{background:#D8D4CC;color:#8E8A82;cursor:default}',
     '.sr-ini .sr-btn{background:#17191B;color:#fff;border-radius:999px}',
     '.sr-ini .sr-leve{color:#7A766E}',
     '.sr-ini .sr-x{border:0;background:#DDD9D0;color:#2A2C2E}',
@@ -267,8 +279,9 @@
         '<p class="sr-toque">toque no seu lado</p></section>' +
       '<section class="sr-tela" data-t="2"><div style="flex:0 0 ' + Math.round(Math.min(150, innerHeight * .17)) + 'px"></div>' +
         '<div class="sr-escolha"><span data-sel></span><button type="button" data-trocar>Trocar</button></div><p class="sr-frase"></p><p class="sr-regra">' + REGRA + '</p>' +
-        '<div class="sr-valor"><p data-rot></p><div class="sr-fichas">' + FICHAS.map(function (v) { return '<button class="sr-ficha" type="button" data-v="' + v + '">' + (v / 1000) + ' mil</button>'; }).join('') +
-        '<button class="sr-ficha" type="button" data-v="0">Depois</button></div><p class="sr-conta"></p></div>' +
+        '<div class="sr-valor"><div class="sr-sent" data-sent role="group" aria-label="Você envia ou recebe?"><button type="button" data-s="paga">Envio</button><button type="button" data-s="recebe">Recebo</button></div><p data-rot></p><div class="sr-fichas">' + FICHAS.map(function (v) { return '<button class="sr-ficha" type="button" data-v="' + v + '">' + (v / 1000) + ' mil</button>'; }).join('') +
+        '<button class="sr-ficha" type="button" data-v="0">Depois</button></div>' +
+        '<div class="sr-dig"><span>US$</span><input type="text" inputmode="numeric" autocomplete="off" placeholder="Digite outro valor" aria-label="Outro valor em dólar" data-dig><button type="button" data-dig-ok disabled>OK</button></div><p class="sr-conta"></p></div>' +
         '<div class="sr-rodape" data-so-acompanha><button class="sr-btn" type="button" data-ok2>Entrar</button></div></section>' +
       '<section class="sr-tela" data-t="3"><div style="flex:0 0 ' + Math.round(innerHeight * .36) + 'px"></div><h1>Pronto.</h1><p class="sr-sub">Agora eu te mostro o dólar pelo seu lado.</p></section>';
     document.body.appendChild(o);
@@ -276,7 +289,7 @@
     var ator = Ator({ taxa: op.taxa, sentido: op.sentido }); document.body.appendChild(ator.el);
     var L = larguraTela(), X0 = esquerda();
     var topo = function (px) { return (parseFloat(getComputedStyle(dentro.querySelector('.sr-fita')).top) || 20) - 20 + px; };
-    var escolhido = null, valor = null, balao = T(1).querySelector('.sr-balao'), leg = T(1).querySelector('.sr-leg');
+    var escolhido = null, valor = null, sentido = 'paga', balao = T(1).querySelector('.sr-balao'), leg = T(1).querySelector('.sr-leg');
     var inicial = 0;
     if (op.atual && op.atual.objetivo) LADOS.forEach(function (l, i) { if (l.id === op.atual.objetivo) inicial = i; });
     else if (op.atual && op.atual.lado) LADOS.forEach(function (l, i) { if (l.conta === op.atual.lado && !inicial) inicial = i; });
@@ -324,18 +337,42 @@
       var vEl = T(2).querySelector('.sr-valor');
       vEl.style.display = escolhido.conta === 'acompanha' ? 'none' : '';
       T(2).querySelector('[data-so-acompanha]').style.display = escolhido.conta === 'acompanha' ? '' : 'none';
-      T(2).querySelector('[data-rot]').textContent = escolhido.rot;
+      // Envio/Recebo só nos perfis que podem ir e voltar (Pago e Recebo já dizem o lado)
+      var duplo = ['paga', 'recebe', 'acompanha'].indexOf(escolhido.id) < 0;
+      sentido = escolhido.conta; if (duplo && op.atual && op.atual.objetivo === escolhido.id && op.atual.lado === 'recebe') sentido = 'recebe';
+      T(2).querySelector('[data-sent]').style.display = duplo ? '' : 'none';
+      marcarSentido();
+      var dg = T(2).querySelector('[data-dig]'); dg.value = ''; T(2).querySelector('[data-dig-ok]').disabled = true;
       valor = op.atual && op.atual.valor && escolhido.conta !== 'acompanha' ? op.atual.valor : null;
-      T(2).querySelectorAll('.sr-ficha').forEach(function (f) { f.classList.toggle('on', valor != null && +f.dataset.v === valor); });
+      function marcarSentido() {
+      T(2).querySelectorAll('[data-s]').forEach(function (b) { b.classList.toggle('on', b.dataset.s === sentido); b.setAttribute('aria-pressed', b.dataset.s === sentido); });
+      T(2).querySelector('[data-rot]').textContent = sentido === 'recebe' && ROT_VOLTA[escolhido.id] ? ROT_VOLTA[escolhido.id] : escolhido.rot;
       mostrarConta();
-      ator.surgir(r, X0 + 70, topo(84), 104);
+    }
+    T(2).querySelectorAll('[data-s]').forEach(function (b) { b.addEventListener('click', function () { sentido = b.dataset.s; marcarSentido(); ator.olhar(.3, b.dataset.s === 'recebe' ? .6 : -.2); }); });
+    // 12/12 (Diego): além das fichas, dá para digitar o valor (põe o ponto do milhar sozinho)
+    var dig = T(2).querySelector('[data-dig]'), digOk = T(2).querySelector('[data-dig-ok]');
+    var lerDig = function () { var n = +String(dig.value).replace(/\D/g, ''); return n || 0; };
+    dig.addEventListener('input', function () {
+      var n = String(dig.value).replace(/\D/g, '').replace(/^0+/, '').slice(0, 9);
+      dig.value = n ? (+n).toLocaleString('pt-BR') : '';
+      var v = lerDig(); digOk.disabled = v < 100;
+      T(2).querySelectorAll('.sr-ficha').forEach(function (x) { x.classList.remove('on'); });
+      valor = v >= 100 ? v : null; mostrarConta();
+    });
+    var digIr = function () { var v = lerDig(); if (v < 100) return; valor = v; mostrarConta(); try { dig.blur(); } catch (e) {} entrar(digOk); };
+    digOk.addEventListener('click', digIr);
+    dig.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); digIr(); } });
+    T(2).querySelectorAll('.sr-ficha').forEach(function (f) { f.classList.toggle('on', valor != null && +f.dataset.v === valor); });
+      mostrarConta();
+      ator.surgir(r, X0 + 70, topo(112), 104); // 12/12: a etiqueta da taxa ficava por cima de "Último passo"
       setTimeout(function () { ator.estilo('wink'); setTimeout(function () { ator.estilo('neutral'); }, 700); }, 900);
     }
     function mostrarConta() {
       var c = T(2).querySelector('.sr-conta');
       if (valor == null) { c.textContent = ''; return; }
       if (!valor) { c.textContent = 'Sem problema, dá para pôr depois.'; return; }
-      c.innerHTML = op.cotacao ? 'Hoje ' + usd(valor) + (escolhido.conta === 'recebe' ? ' valeriam ' : ' custariam ') + '<b>' + reais(valor * op.cotacao) + '</b>' : '';
+      c.innerHTML = op.cotacao ? 'Hoje ' + usd(valor) + (sentido === 'recebe' ? ' valeriam ' : ' custariam ') + '<b>' + reais(valor * op.cotacao) + '</b>' : '';
     }
     T(2).querySelectorAll('.sr-ficha').forEach(function (f) {
       f.addEventListener('click', function () {
@@ -355,7 +392,7 @@
     var entrando = false;
     function entrar(alvo) {
       if (entrando) return; entrando = true;
-      var p = { lado: escolhido.conta, objetivo: escolhido.id, valor: escolhido.conta === 'acompanha' ? 0 : (valor || 0), em: Date.now() };
+      var p = { lado: escolhido.conta === 'acompanha' ? 'acompanha' : sentido, objetivo: escolhido.id, valor: escolhido.conta === 'acompanha' ? 0 : (valor || 0), em: Date.now() };
       if (op.aoEvento) op.aoEvento('inicio/entrou/' + escolhido.id);
       ator.entrar(alvo, function () {
         dentro.querySelector('[data-sair]').hidden = true;
