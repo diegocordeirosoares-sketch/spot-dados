@@ -1,0 +1,5 @@
+{
+ "nota": "Dias de decisão (2º dia da reunião). FOMC: federalreserve.gov/monetarypolicy/fomccalendars.htm. Copom: calendário anual do Banco Central. O robô juros.yml tenta acrescentar os anos seguintes sozinho no dia 1º de cada mês.",
+ "copom": ["2026-12-09", "2027-01-27", "2027-03-17", "2027-04-28", "2027-06-16", "2027-08-04", "2027-09-22", "2027-10-27", "2027-12-08"],
+ "fomc": ["2026-12-09", "2027-01-27", "2027-03-17", "2027-04-28", "2027-06-09", "2027-07-28", "2027-09-15", "2027-10-27", "2027-11-17"]
+}
