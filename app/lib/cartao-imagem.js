@@ -649,7 +649,22 @@
         } else if (b.t === 'titulo') P.push(Object.assign(txt('600 40px ' + F.sans, COR.texto, b.x, 54, 56), { junto: true }));
         else if (b.t === 'lista') b.itens.forEach(function (it) {
           // um item por bloco: o nome (banco, país...) em destaque e o texto embaixo
-          if (it.k) { var mq = /^\s*\(([^)]{3,60})\)\s*:?\s*/.exec(it.x || ''), sub = mq ? mq[1] : '', corpo = (mq ? it.x.slice(mq[0].length) : it.x).replace(/^\s*[-–•]\s*/, ''); corpo = corpo.charAt(0).toUpperCase() + corpo.slice(1); var longo = corpo.length > 140, tk = longo ? 76 : 56, ant = longo ? 40 : 44;
+          // 12/12 (Diego aprovou esta hierarquia): relatório com projeções vira fonte · data, título curto, números grandes lado a lado e o texto curto
+          var rel = it.k ? relatorio(it) : null;
+          if (rel) P.push({ bloco: true, h: function () { Z.c.font = '300 70px ' + F.serif; var nt = quebrar(Z.c, rel.titulo, SW).length; Z.c.font = '400 44px ' + F.sans; return 40 + 40 + 24 + nt * 78 + 60 + 40 + 150 + (rel.temAntes ? 56 : 10) + (rel.resto ? 40 + quebrar(Z.c, rel.resto, SW).length * 62 : 0); }, d: function (y) {
+            var yy = y + 40; T('600 34px ' + F.sans, COR.texto); Z.c.fillText(it.k, SX, yy + 30); var kw = Z.c.measureText(it.k).width;
+            if (rel.sub) { T('400 34px ' + F.sans, '#9AA0A6'); Z.c.fillText(' · ' + rel.sub, SX + kw, yy + 30); }
+            yy += 40 + 24; T('300 70px ' + F.serif, COR.texto); quebrar(Z.c, rel.titulo, SW).forEach(function (l) { yy += 78; Z.c.fillText(l, SX, yy - 16); });
+            yy += 60; var col = Math.min(SW / rel.nums.length, 420);
+            rel.nums.forEach(function (n, i) {
+              var x = SX + i * col; T('400 32px ' + F.sans, '#9AA0A6'); Z.c.fillText('Fim de ' + n.ano, x, yy + 10);
+              T('300 150px ' + F.serif, COR.texto); Z.c.fillText(n.v, x - 4, yy + 40 + 128);
+              if (n.antes) { T('400 30px ' + F.sans, '#7d8288'); Z.c.fillText('antes R$ ' + n.antes, x, yy + 40 + 150 + 44); }
+            });
+            yy += 40 + 150 + (rel.temAntes ? 56 : 10);
+            if (rel.resto) { yy += 40; T('400 44px ' + F.sans, COR.suave); quebrar(Z.c, rel.resto, SW).forEach(function (l) { yy += 62; Z.c.fillText(l, SX, yy - 16); }); }
+          } });
+          else if (it.k) { var mq = /^\s*\(([^)]{3,60})\)\s*:?\s*/.exec(it.x || ''), sub = mq ? mq[1] : '', corpo = (mq ? it.x.slice(mq[0].length) : it.x).replace(/^\s*[-–•]\s*/, ''); corpo = corpo.charAt(0).toUpperCase() + corpo.slice(1); var longo = corpo.length > 140, tk = longo ? 76 : 56, ant = longo ? 40 : 44;
             P.push(Object.assign({ h: function () { Z.c.font = '400 46px ' + F.sans; return ant + tk + 6 + (sub ? 50 : 0) + 20 + quebrar(Z.c, corpo, SW).length * 64; }, d: function (y) {
               T('300 ' + tk + 'px ' + F.serif, COR.texto); Z.c.fillText(it.k, SX, y + ant + tk * .84); var yy = y + ant + tk + 6;
               if (sub) { T('400 34px ' + F.sans, COR.cinza); Z.c.fillText(sub.charAt(0).toUpperCase() + sub.slice(1), SX, yy + 30); yy += 50; }
@@ -664,14 +679,20 @@
           T('300 50px ' + F.serif, COR.texto); var ls = quebrar(Z.c, b.x, SW - 40); ls.forEach(function (l, k) { Z.c.fillText(l, SX + 40, y + 60 + (k + 1) * 64 - 16); });
           Z.c.fillStyle = COR.azul; Z.c.fillRect(SX, y + 60 + 6, 6, ls.length * 64);
         } });
-        else if (b.partes && b.partes.length) {
+        else if (b.partes && b.partes.length && !/^\s*(?:→|->)?\s*leitura geral\s*:/i.test(b.partes.map(function (q) { return q.t; }).join(''))) {
           var fP = function (bb) { return (bb ? '600 ' : '400 ') + '44px ' + F.sans; };
           P.push({ h: function () { return 40 + quebrarPartes(Z.c, b.partes, SW, fP).length * 60; }, d: function (y) {
             quebrarPartes(Z.c, b.partes, SW, fP).forEach(function (l, i) { l.forEach(function (p) { Z.c.font = fP(p.b); Z.c.fillStyle = /^▲/.test(p.w) ? COR.up : /^▼/.test(p.w) ? COR.dn : p.b ? COR.texto : COR.suave; Z.c.fillText(p.w, SX + p.x, y + 40 + (i + 1) * 60 - 16); }); });
           } });
         } else {
           if (b.k) P.push(txt('400 32px ' + F.sans, COR.cinza, normal(b.k), 44, 44));
-          if (b.x) P.push(txt('400 44px ' + F.sans, COR.suave, b.x, 62, b.k ? 6 : 40));
+          var bx = b.x || (b.partes || []).map(function (q) { return q.t; }).join(''), lg = /^\s*(?:→|->)?\s*leitura geral\s*:\s*/i.exec(bx);
+          if (lg) { var tl = bx.slice(lg[0].length); tl = tl.charAt(0).toUpperCase() + tl.slice(1);
+            P.push({ h: function () { Z.c.font = '400 46px ' + F.sans; return 70 + 50 + quebrar(Z.c, tl, SW).length * 64; }, d: function (y) {
+              Z.c.fillStyle = '#2c3035'; Z.c.fillRect(SX, y + 30, SW, 2); T('400 32px ' + F.sans, '#9AA0A6'); Z.c.fillText('Leitura geral', SX, y + 70 + 30);
+              T('400 46px ' + F.sans, COR.texto); quebrar(Z.c, tl, SW).forEach(function (l, k) { Z.c.fillText(l, SX, y + 70 + 50 + (k + 1) * 64 - 16); });
+            } }); }
+          else if (b.x) P.push(txt('400 44px ' + F.sans, COR.suave, b.x, 62, b.k ? 6 : 40));
         }
       });
       return P;
@@ -684,6 +705,20 @@
     });
     if (info.peRot && info.peValor) P.push(par([[normal(info.peRot), info.peValor + '  ' + info.pePct]], 40));
     return P;
+  }
+
+  // "(relatório de 10/12): reduziu a projeção do dólar para R$ 5,75 no fim de 2026 (antes R$ 6,00) e R$ 5,60 no fim de 2027 (antes R$ 5,75), após..."
+  function relatorio(it) {
+    var x = String(it.x || ''), mq = /^\s*\(([^)]{3,60})\)\s*:?\s*/.exec(x), sub = mq ? mq[1] : ''; if (mq) x = x.slice(mq[0].length);
+    var rx = /R\$\s*(\d+,\d{2,4})\s+(?:no|ao|para o)\s+fim\s+de\s+(\d{4})(?:\s*\(antes\s+R\$\s*(\d+,\d{2,4})\))?/gi, m, nums = [], ult = 0, pri = -1;
+    while ((m = rx.exec(x))) { nums.push({ v: m[1], ano: m[2], antes: m[3] || '' }); if (pri < 0) pri = m.index; ult = m.index + m[0].length; }
+    if (!nums.length || nums.length > 3) return null;
+    var tit = x.slice(0, pri).replace(/\s+(?:para|em|a)\s*$/i, '').replace(/[,:;\s]+$/, '').trim();
+    if (!tit || tit.length > 70) return null;
+    var resto = x.slice(ult).replace(/^[\s,;.]+/, '').replace(/^(e|,)\s+/i, '').trim();
+    var sg = /^segundo\s+(?:o|a|os|as)?\s*([^.,;]{2,40})[.,;]\s*/i.exec(resto); if (sg) { resto = resto.slice(sg[0].length); sub = (sub ? sub + ' · ' : '') + 'via ' + sg[1].trim(); }
+    var up = function (t) { return t ? t.charAt(0).toUpperCase() + t.slice(1) : t; };
+    return { sub: sub ? up(sub) : '', titulo: up(tit), nums: nums, temAntes: nums.some(function (n) { return n.antes; }), resto: up(resto) };
   }
   function pecasCtx(p, c) { p.Z.c = c; }
   function stories(info) {
