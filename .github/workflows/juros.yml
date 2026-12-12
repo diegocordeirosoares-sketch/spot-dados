@@ -1,0 +1,26 @@
+# Selic e Fed do app (juros.json): fonte oficial (BCB SGS 432 e NY Fed), dias úteis.
+# Depois de cada decisão do Copom ou do Fed o app troca o número sozinho.
+name: Juros (Selic e Fed)
+on:
+  schedule:
+    - cron: '30 11 * * 1-5'   # 8h30 de Brasília
+    - cron: '30 23 * * 1-5'   # 20h30, depois do Copom (18h30) e do Fed (16h)
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-o8nahv]
+    paths: [ferramentas/juros.py, .github/workflows/juros.yml]
+permissions:
+  contents: write
+concurrency: { group: juros, cancel-in-progress: false }
+jobs:
+  juros:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 ferramentas/juros.py
+      - run: |
+          git diff --quiet -- juros.json 2>/dev/null && git ls-files --error-unmatch juros.json >/dev/null 2>&1 && { echo "nada mudou"; exit 0; }
+          git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add juros.json && git commit -m "Juros: Selic e Fed (fonte oficial)"
+          B="${GITHUB_REF_NAME}"
+          for i in 1 2 3 4; do git pull --rebase -q origin "$B" && git push origin HEAD:"$B" && exit 0; sleep $((i*10)); done; exit 1

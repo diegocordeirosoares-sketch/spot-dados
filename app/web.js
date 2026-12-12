@@ -104,6 +104,8 @@
     // 07/12 (Diego): foto da Agência Brasil para o cartão de cada dia da Mesa (fotos/mesa.json, gravado pelo GitHub)
     var fotos = function () { pegar('fotos/mesa.json').then(function (f) { if (f && f.versao === 1 && f.dias) { extra.fotosMesa = f.dias; avisarPainel(); } }); };
     fotos(); setInterval(function () { if (document.visibilityState !== 'hidden') fotos(); }, 600000);
+    // 12/12 (Diego): Selic e Fed do topo do gráfico vêm de juros.json (GitHub grava de fonte oficial após cada decisão)
+    pegar('juros.json').then(function (j) { if (j && j.versao === 1 && j.selic && j.fed) { extra.juros = j; avisarPainel(); } });
     // 09/12 (Diego): a foto do dia chegou ao site minutos depois de ele abrir o app; ao voltar para o app, busca de novo
     var fotosT = Date.now(); document.addEventListener('visibilitychange', function () { if (document.visibilityState !== 'hidden' && Date.now() - fotosT > 60000) { fotosT = Date.now(); fotos(); } });
     // 07/12: botão Ano = PTAX de cada dia dos últimos 13 meses (historico/ano.json, gravado todo dia útil pelo GitHub Actions)

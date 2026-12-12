@@ -798,16 +798,22 @@
   }
   // 09/12 (Diego): parado no app, o alto do gráfico mostra sempre a taxa mais recente (hora, valor, % sobre ontem),
   // no mesmo formato de quando passa o dedo; a notícia só aparece ao tocar ou passar o dedo no ponto dela
-  // 11/12: juros básicos (Copom e Fed de 09/12; conferido em federalreserve.gov e B3). Atualizar a cada decisão.
+  // 11/12: reserva para quando juros.json não chega (o normal é vir de lá, gravado pelo GitHub de fonte oficial)
   var JUROS = { selic: { v: '13,75%' }, fed: { v: '4,00–4,25%' }, em: '09/12' };
+  function jurosAtuais() {
+    var j = EXTRA.juros, pc = function (n) { return n.toFixed(2).replace('.', ','); }, dt = function (x) { return x ? x.slice(8, 10) + '/' + x.slice(5, 7) : ''; };
+    if (j && typeof j.selic.v === 'number' && typeof j.fed.de === 'number') return { selic: pc(j.selic.v) + '%', fed: pc(j.fed.de) + '–' + pc(j.fed.ate) + '%', titulo: 'Selic desde ' + dt(j.selic.desde) + ' (Banco Central) · Fed desde ' + dt(j.fed.desde) + ' (Federal Reserve)' };
+    return { selic: JUROS.selic.v, fed: JUROS.fed.v, titulo: 'Selic e Fed: decisões de ' + JUROS.em };
+  }
   function taxaDeAgora(fig, d, c, s) {
     var gf = fig.closest('.fita-graf'), leg = gf && gf.querySelector('.fita-leg'); if (!leg) return;
     var inf = leg.querySelector('.agora-info'), u = s[s.length - 1], v = c.valor != null ? c.valor : u.valor, em = c.valor != null ? c.observadoEm : u.em;
     if (!inf) { leg.insertAdjacentHTML('afterbegin', '<span class="agora-info"></span>'); inf = leg.querySelector('.agora-info'); }
     var ref = c.fechamentoAnterior, pct = ref ? (v / ref - 1) * 100 : null, sg = sinal(pct);
     var topo = window.SPOT_TOPO || 'b';
-    if (topo === 'b') inf.innerHTML = '<span class="ai-juro"><small>Selic</small><strong>' + JUROS.selic.v + '</strong></span><span class="ai-juro"><small>Fed</small><strong>' + JUROS.fed.v + '</strong></span>';
-    if (topo === 'b') inf.title = 'Selic e Fed: decisões de ' + JUROS.em;
+    var JR = jurosAtuais();
+    if (topo === 'b') inf.innerHTML = '<span class="ai-juro"><small>Selic</small><strong>' + JR.selic + '</strong></span><span class="ai-juro"><small>Fed</small><strong>' + JR.fed + '</strong></span>';
+    if (topo === 'b') inf.title = JR.titulo;
     else if (topo === 'a') inf.innerHTML = pct == null ? '' : '<em class="ai-var c-' + sg + '">' + (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + F.pct(Math.abs(pct)) + '</em><small>' + esc(refDia(d).sobre) + '</small>';
     else inf.innerHTML = '<strong>' + F.num(v, 3) + '</strong>' + (pct == null ? '' : '<em class="c-' + sg + '">' + (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + F.pct(Math.abs(pct)) + '</em><small>' + esc(refDia(d).sobre) + '</small>');
     inf.classList.toggle('ai-b', topo === 'b'); inf.classList.toggle('ai-a', topo === 'a');
@@ -2304,6 +2310,7 @@
     if (x.diegoDias) EXTRA.diegoDias = x.diegoDias;
     if (x.ano) EXTRA.ano = x.ano;
     if (x.fotosMesa) EXTRA.fotosMesa = x.fotosMesa;
+    if (x.juros) EXTRA.juros = x.juros;
     if (!estado.dados) return;
     if (estado.aba === 'agora') { desenharGrafico(); renderFitaLista(); }
     renderMesa(estado.dados);
@@ -4044,7 +4051,7 @@
       clearTimeout(recado.t); recado.t = setTimeout(function () { r.classList.remove('on'); }, 5000);
       r.onclick = function () { r.classList.remove('on'); };
     }
-    spot = SpotWidget.montar({ alvo: $('#spot-dock'), raizCSS: document.head, canto: 'br', dock: true, tamanho: EM_WEB ? (temChrome ? 88 : 96) : 54, semFonte: EM_WEB, semFraseDeCotacao: !EM_WEB, acoes: temChrome || EM_WEB ? acoes : [],
+    spot = SpotWidget.montar({ alvo: $('#spot-dock'), raizCSS: document.head, canto: 'br', dock: true, tamanho: EM_WEB ? (temChrome ? 88 : 86) : 54, semFonte: EM_WEB, semFraseDeCotacao: !EM_WEB, acoes: temChrome || EM_WEB ? acoes : [],
       trocaFrase: EM_WEB ? fraseProximo : null,
       paraVoce: EM_WEB ? linhaVoce : null, aoVoce: EM_WEB ? function () { if (perfil()) folhaMeuDolar(); else folhaPerfil(); } : null,
       perguntas: EM_WEB ? PERGUNTAS : null,
