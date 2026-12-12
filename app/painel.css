@@ -2281,6 +2281,6 @@ body.em-web .agora-info .ai-juro{display:flex;align-items:baseline;gap:4px}
 body.em-web .agora-info .ai-juro small{font-size:15px;font-weight:700;color:#fff}
 body.em-web .agora-info .ai-juro strong{font-size:12.5px;font-weight:500;color:#8a9098}
 body.em-web .agora-info .ai-fonte{font-size:11.5px;color:#6f767e}
-/* 11/12 (Diego): $pot da tela um pouco menor (106 → 96px, tamanho em painel.js), para não ser cortado quando se mexe */
-body.em-web .ag-hero .spot-slot{width:96px}
-body.em-web .ag-hero .spot-slot .sw-balao{width:calc(100vw - 2 * var(--gutter, 16px) - 96px - 10px)}
+/* 11/12 (Diego): $pot da tela um pouco menor (106 → 86px, tamanho em painel.js), para não ser cortado quando se mexe */
+body.em-web .ag-hero .spot-slot{width:86px}
+body.em-web .ag-hero .spot-slot .sw-balao{width:calc(100vw - 2 * var(--gutter, 16px) - 86px - 10px)}
