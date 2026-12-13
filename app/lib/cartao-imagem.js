@@ -635,7 +635,17 @@
       } };
     };
     var P0 = P; P = { push: function (x) { P0.push(x); } };
-    var fim = function () { if (info.saber) P0.push(saber(info.saber)); return P0; };
+    // 13/12 (Diego): última tela do post da Agenda, para se organizar (dado forte e feriados), sem previsão e sem produto
+    var orientar = function (o) {
+      var med = function () { var h = 20; Z.c.font = '300 76px ' + F.serif; h += quebrar(Z.c, o.titulo, SW).length * 86 + 10; Z.c.font = '400 42px ' + F.sans; o.pars.forEach(function (x) { h += 34 + quebrar(Z.c, x, SW).length * 58; }); Z.c.font = '600 42px ' + F.sans; h += 50 + quebrar(Z.c, o.fecho, SW).length * 58; if (o.pe) { Z.c.font = '400 26px ' + F.sans; h += 40 + quebrar(Z.c, o.pe, SW).length * 36; } return h; };
+      return { nova: true, bloco: true, h: med, d: function (y) {
+        var yy = y + 20; T('300 76px ' + F.serif, COR.texto); quebrar(Z.c, o.titulo, SW).forEach(function (l) { yy += 86; Z.c.fillText(l, SX, yy - 18); }); yy += 10;
+        o.pars.forEach(function (x) { yy += 34; T('400 42px ' + F.sans, COR.suave); quebrar(Z.c, x, SW).forEach(function (l) { yy += 58; Z.c.fillText(l, SX, yy - 15); }); });
+        yy += 50; T('600 42px ' + F.sans, COR.texto); quebrar(Z.c, o.fecho, SW).forEach(function (l) { yy += 58; Z.c.fillText(l, SX, yy - 15); });
+        if (o.pe) { yy += 40; T('400 26px ' + F.sans, COR.cinza); quebrar(Z.c, o.pe, SW).forEach(function (l) { yy += 36; Z.c.fillText(l, SX, yy - 10); }); }
+      } };
+    };
+    var fim = function () { if (info.saber) P0.push(saber(info.saber)); if (info.orientacao) P0.push(orientar(info.orientacao)); return P0; };
     if (info.tipo === 'dado') {
       P.push(numero(info.rotAtual || 'Atual', info.atual, COR[info.cor] || COR.texto, info.selo));
       var pp = info.projecao ? [['Projeção', info.projecao]] : []; if (info.anterior) pp.push(['Anterior', info.anterior]); if (pp.length) P.push(par(pp, 40));
@@ -664,7 +674,7 @@
             });
           } });
         }
-        else if (b.t === 'linhas') b.itens.forEach(function (it, ii) {
+        else if (b.t === 'linhas') { var l0 = P0.length; b.itens.forEach(function (it, ii) {
           // 12/12: a tabela não se parte entre telas (o primeiro item mede a tabela inteira)
           P.push({ gh: ii === 0 && b.itens.length <= 8 ? function () { return 92 * b.itens.length; } : null, h: function () { return 92; }, d: function (y) {
             Z.c.fillStyle = COR.fio; Z.c.fillRect(SX, y + 6, SW, 2);
@@ -674,14 +684,27 @@
             if (it.so) { T('500 36px ' + F.sans, COR[it.sg] || COR.texto); Z.c.fillText((it.sg === 'up' ? '▲ ' : it.sg === 'dn' ? '▼ ' : '') + it.v, xr, y + 66); Z.c.textAlign = 'left'; return; }
             T('600 38px ' + F.sans, COR.texto); var vl = it.v; while (Z.c.measureText(vl).width > xr - SX - 260 && vl.length > 8) vl = vl.slice(0, -2); Z.c.fillText(vl, xr, y + 66); Z.c.textAlign = 'left';
           } });
-        });
+        }); P0.slice(l0).forEach(function (q) { q.grp = 'ln' + l0; }); }
         else if (b.t === 'destaque') {
           P.push(numero(b.rot, b.num, COR.texto, null));
           if (b.apoio) P.push(txt('600 42px ' + F.sans, '#8FB0FF', b.apoio, 58, 24));
           if (b.resto) P.push(txt('400 40px ' + F.sans, COR.suave, b.resto, 56, 30));
           if (b.fonte) P.push(fonteP('Fonte: ' + b.fonte));
         } else if (b.t === 'titulo') { var tx0 = /[a-zà-ú]/.test(b.x) ? b.x : normal(b.x); tx0 = tx0.charAt(0).toUpperCase() + tx0.slice(1); P.push(Object.assign(txt('600 40px ' + F.sans, COR.texto, tx0, 54, 56), { junto: true })); }
-        else if (b.t === 'lista') b.itens.forEach(function (it) {
+        // 13/12 (Diego): agenda (itens com horário) em linhas compactas, horário à esquerda e o evento ao lado, para caber numa tela
+        else if (b.t === 'lista' && b.itens.length > 1 && b.itens.every(function (it) { return it.k && /^(\d{1,2}[:h]\d{2}|sem hora)$/i.test(it.k.trim()); })) {
+          var j0 = P0.length, CL = 0; Z.c.font = '300 46px ' + F.serif; b.itens.forEach(function (it) { CL = Math.max(CL, Z.c.measureText(it.k.trim()).width + 40); }); CL = Math.max(170, Math.ceil(CL));
+          b.itens.forEach(function (it, ii) {
+            var corpo = String(it.x || '').replace(/^\s*[-–•]\s*/, ''); corpo = corpo.charAt(0).toUpperCase() + corpo.slice(1);
+            P.push({ h: function () { Z.c.font = '400 42px ' + F.sans; return 34 + quebrar(Z.c, corpo, SW - CL).length * 58 + 14; }, d: function (y) {
+              if (ii) { Z.c.fillStyle = COR.fio; Z.c.fillRect(SX, y + 6, SW, 2); }
+              T('300 46px ' + F.serif, COR.texto); Z.c.fillText(it.k.trim().replace(/^sem hora$/i, 'Sem hora'), SX, y + 34 + 44);
+              T('400 42px ' + F.sans, COR.suave); quebrar(Z.c, corpo, SW - CL).forEach(function (l, k) { Z.c.fillText(l, SX + CL, y + 34 + (k + 1) * 58 - 14); });
+            } });
+          });
+          var ag = P0.slice(j0); ag.forEach(function (q) { q.grp = 'ag' + j0; }); ag[0].gh = function () { var t = 0; ag.forEach(function (q) { t += q.h(); }); return t > 1100 ? ag[0].h() + ag[1].h() : t; };
+        }
+        else if (b.t === 'lista') { var i0 = P0.length; b.itens.forEach(function (it) {
           // um item por bloco: o nome (banco, país...) em destaque e o texto embaixo
           // 12/12 (Diego aprovou esta hierarquia): relatório com projeções vira fonte · data, título curto, números grandes lado a lado e o texto curto
           var rel = it.k ? relatorio(it) : null;
@@ -709,6 +732,11 @@
             Z.c.fillStyle = COR.texto; Z.c.beginPath(); Z.c.arc(SX + 9, y + 30 + 30, 7, 0, Math.PI * 2); Z.c.fill();
           } });
         });
+          // 13/12 (Diego): a lista (agenda, bancos, tópicos) não se parte entre telas. Se cabe numa tela, vai inteira;
+          // se não cabe, começa numa tela nova com pelo menos dois itens juntos.
+          var grp = P0.slice(i0); grp.forEach(function (q) { q.grp = 'li' + i0; }); if (grp.length > 1 && !grp.some(function (q) { return q.bloco; })) grp[0].gh = function () {
+            var t = 0; grp.forEach(function (q) { t += q.h(); }); return t > 1100 ? grp[0].h() + grp[1].h() : t; };
+        }
         else if (b.t === 'frase') P.push({ h: function () { Z.c.font = '300 50px ' + F.serif; return 60 + quebrar(Z.c, b.x, SW - 40).length * 64; }, d: function (y) {
           T('300 50px ' + F.serif, COR.texto); var ls = quebrar(Z.c, b.x, SW - 40); ls.forEach(function (l, k) { Z.c.fillText(l, SX + 40, y + 60 + (k + 1) * 64 - 16); });
           Z.c.fillStyle = COR.azul; Z.c.fillRect(SX, y + 60 + 6, 6, ls.length * 64);
@@ -777,22 +805,37 @@
       var altTit = 60 + tit.length * tam * 1.08;
       var assinar = function (x2) { x2.save(); x2.globalAlpha = .92; assinaturaMesa(x2, mc, SX, TOPO_LIVRE, 74, 'rgba(244,244,242,.78)', '500 27px ' + F.sans); x2.restore(); };
       var y = foto ? FH - 60 : (FEED ? 260 : 420);
+      // 13/12 (Diego): post da Agenda: a capa leva o destaque do dia e os feriados; a lista começa na tela 2.
+      // O título sobe um pouco para dar lugar a eles.
+      var CD = info.capaDestaque || [], soCapa = !!info.agenda || CD.length > 0;
+      var medeCD = function () { var h = 0; CD.forEach(function (it, i) { h += (i ? 34 : 24) + 40 + 52; if (it.x) { cx.font = '400 32px ' + F.sans; h += quebrar(cx, it.x, SW).length * 44; } }); return h; };
+      if (soCapa) { var hCD = medeCD(); y = foto ? Math.min(FH - 170, PE_LIVRE - 60 - altTit - hCD) : Math.min(FEED ? 260 : 420, PE_LIVRE - 60 - altTit - hCD); }
+      function pintarCD(y0) {
+        var yy = y0; CD.forEach(function (it, i) {
+          if (i) { yy += 14; cx.fillStyle = '#2c3035'; cx.fillRect(SX, yy, SW, 2); yy += 20; } else yy += 24;
+          cx.font = '500 28px ' + F.sans; cx.fillStyle = '#9AA0A6'; cx.fillText(it.rot, SX, yy + 30); yy += 40;
+          cx.font = '600 40px ' + F.sans; cx.fillStyle = COR.texto; cx.fillText(it.t, SX, yy + 40); yy += 52;
+          if (it.x) { cx.font = '400 32px ' + F.sans; cx.fillStyle = COR.suave; quebrar(cx, it.x, SW).forEach(function (l) { yy += 44; cx.fillText(l, SX, yy - 10); }); }
+        });
+      }
       function pintarCapa() {
       if (foto) {
         var pb = fotoPB(foto, W, FH); if (pb) cx.drawImage(pb, 0, 0);
         var g = cx.createLinearGradient(0, FH - 460, 0, FH); g.addColorStop(0, 'rgba(17,19,21,0)'); g.addColorStop(1, '#111315'); cx.fillStyle = g; cx.fillRect(0, FH - 460, W, 460);
         if (info.foto.credito) { cx.font = '400 22px ' + F.sans; cx.fillStyle = 'rgba(244,244,242,.62)'; cx.textAlign = 'right'; cx.fillText(info.foto.credito, W - SX, TOPO_LIVRE + 30); cx.textAlign = 'left'; }
-        marcaDagua(cx, mk, W - 64, FH - 160, 150, .5);
+        marcaDagua(cx, mk, W - 64, soCapa ? Math.min(FH - 160, yTit - 40) : FH - 160, 150, .5);
       }
       assinar(cx);
       cx.font = '600 32px ' + F.sans; cx.fillStyle = COR.texto; cx.fillText(k.forte, SX, yTit + 32); var kw = cx.measureText(k.forte).width;
       if (k.resto) { cx.font = '500 32px ' + F.sans; cx.fillStyle = '#9AA0A6'; cx.fillText((k.forte ? ' · ' : '') + k.resto, SX + kw, yTit + 32); }
       cx.font = '300 ' + tam + 'px ' + F.serif; cx.fillStyle = COR.texto; tit.forEach(function (l, i) { cx.fillText(l, SX, yTit + 60 + (i + 1) * tam * 1.08 - tam * .2); });
+      if (CD.length) pintarCD(yTit + altTit + 10);
       }
       var yTit = y; y += altTit + 10;
       // distribui: a capa leva o que couber abaixo do título; as outras, um bloco por tela; nada entra na faixa de baixo
       var ultReal = -1; pecas.forEach(function (q, i) { if (!q.pe) ultReal = i; });
       var pags = [[]], ys = [y], lim = function (k) { return k === 0 && foto ? PE_LIVRE - 70 : PE_LIVRE - 150; }, yc = y, temB = false;
+      if (soCapa) { pags.push([]); yc = TOPO_LIVRE + 200; }
       pecas.forEach(function (pc, ip) {
         pecasCtx(pecas, cx);
         if (pc.pe) { // fonte/referência: fica na tela atual (pode usar um pouco da folga); se não couber, sobe para a linha do dia na capa
@@ -809,7 +852,9 @@
         else if (!pags[k].length && k === 0 && yc + hj > lim(0)) { pags.push([]); k++; yc = TOPO_LIVRE + 200; temB = false; }
         pags[k].push({ pc: pc, h: h }); yc += h; if (pc.bloco) temB = true;
       });
-      if (!pags[0].length) { var desce = (foto ? PE_LIVRE - (pags.length > 1 ? 100 : 20) : (FEED ? 800 : 1100)) - y; if (desce > 0) { yTit += desce; FH += desce; } }
+      if (!pags[0].length && !soCapa) { var desce = (foto ? PE_LIVRE - (pags.length > 1 ? 100 : 20) : (FEED ? 800 : 1100)) - y; if (desce > 0) { yTit += desce; FH += desce; } }
+      pags = pags.filter(function (l, i) { return i === 0 || l.length; });
+      raiz.__spotPags = pags.map(function (l) { return l.map(function (q) { return q.pc.grp || ''; }); }); // para os testes: que grupo ficou em que tela
       pintarCapa();
       pags.forEach(function (lista, k) {
         var tl = k === 0 ? t : nova(); if (k) assinar(tl.ctx);
@@ -820,7 +865,7 @@
         // 12/12 (Diego): com mais telas, um sinal discreto no pé de cada uma (menos na última) de que a história continua.
         // Nessas telas o $pot vai para o canto de cima; na última, ele fecha no pé.
         var mais = k < pags.length - 1;
-        if (!(k === 0 && foto)) { if (FEED || mais) marcaDagua(tl.ctx, mk, W - 64, TOPO_LIVRE + 40, FEED ? 110 : 120, .5); else marcaDagua(tl.ctx, mk, W - 64, PE_LIVRE - 70, 140, .5); }
+        if (!(k === 0 && foto)) { if (FEED || mais || info.orientacao) marcaDagua(tl.ctx, mk, W - 64, TOPO_LIVRE + 40, FEED ? 110 : 120, .5); else marcaDagua(tl.ctx, mk, W - 64, PE_LIVRE - 70, 140, .5); }
         if (mais) continua(tl.ctx, W - SX, PE_LIVRE - 18);
         telas.push(tl.c);
       });

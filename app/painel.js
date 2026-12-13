@@ -1690,6 +1690,56 @@
     var resto = ls.filter(function (l, i) { return idx.indexOf(i) < 0; }).join('\n');
     return '<div class="fi-esp2"><small>Esperado</small><div>' + its.map(function (it) { return '<span><b>' + esc(it.k) + '</b><strong>' + esc(it.v) + '</strong>' + (it.a ? '<em>anterior ' + esc(it.a.trim()) + '</em>' : '') + '</span>'; }).join('') + '</div></div>' + rico(resto);
   }
+  // 13/12 (Diego): o post da Agenda do câmbio leva o fato forte do dia e os feriados (Brasil, EUA e China) na capa,
+  // a agenda inteira nas telas seguintes (sem partir a lista) e uma última tela para se organizar.
+  var DIAS_SEM = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+  function diaSemana(iso) { return DIAS_SEM[new Date(iso + 'T12:00:00-03:00').getUTCDay()]; }
+  function ddmm(iso) { return iso.slice(8, 10) + '/' + iso.slice(5, 7); }
+  var ONDE = { BR: 'no Brasil', US: 'nos EUA', CN: 'na China' };
+  function feriadosDoPost(data) {
+    if (!window.SpotFeriados) return [];
+    var ate = function (n) { return new Date(Date.parse(data + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10); };
+    // Brasil e EUA: hoje e os próximos 7 dias; China: 15 dias, porque fábrica e banco param vários dias seguidos
+    // feriado de um dia só que cai no fim de semana não muda prazo de câmbio: fica de fora
+    var util = function (f) { var w = new Date(f.ini + 'T12:00:00Z').getUTCDay(); return f.ini !== f.fim || (w !== 0 && w !== 6); };
+    return SpotFeriados.entre(data, ate(15)).filter(function (f) { return (f.pais === 'CN' || f.ini <= ate(7)) && util(f); });
+  }
+  function quandoFeriado(f, data) {
+    var hoje = f.ini <= data && f.fim >= data;
+    if (f.ini !== f.fim) return hoje ? 'até ' + diaSemana(f.fim) + ', ' + ddmm(f.fim) : 'de ' + ddmm(f.ini) + ' a ' + ddmm(f.fim);
+    return hoje ? 'hoje' : diaSemana(f.ini) + ', ' + ddmm(f.ini);
+  }
+  function primeiras(t, max) { var fr = String(t || '').match(/[^.!?]+[.!?]/g) || [String(t || '')], o = ''; for (var i = 0; i < fr.length; i++) { if ((o + fr[i]).trim().length > max && o) break; o += fr[i]; } return o.trim(); }
+  function agendaDoPost(info) {
+    var data = info.data, x = diaDaChave(data), d = x && x.d, cap = [], ori = [];
+    var ev = d && d.destaqueEvento ? (d.agenda || []).filter(function (e) { return e.id === d.destaqueEvento; })[0] : null;
+    if (ev) {
+      var hr = horaDe(ev.em).replace(/h00$/, 'h'), res = ev.resultado && ev.resultado.frase;
+      cap.push({ rot: 'Destaque do dia · ' + hr, t: semEmoji(ev.nomeCurto || ev.titulo), x: res ? 'Saiu: ' + res.charAt(0).toLowerCase() + res.slice(1).replace(/\.?$/, '.') : primeiras(ev.descricao, 110) });
+      ori.push(res ? 'O dado mais forte do dia saiu às ' + hr + ': ' + semEmoji(ev.nomeCurto || ev.titulo) + '. Depois de um dado forte o dólar pode seguir oscilando por um tempo. Quem tem operação para hoje pode acompanhar a reação do mercado antes de decidir.'
+        : 'O dado mais forte do dia sai às ' + hr + ': ' + semEmoji(ev.nomeCurto || ev.titulo) + '. Perto do horário de um dado forte o dólar costuma oscilar mais. Quem tem operação para hoje pode acompanhar o resultado antes de decidir.');
+    }
+    // feriado no mesmo dia no Brasil e nos EUA (Natal, Ano-Novo) vira um aviso só
+    var fs = [], fl = feriadosDoPost(data);
+    fl.forEach(function (f) { var u = fs.filter(function (g) { return g.ini === f.ini && g.fim === f.fim && g.nome === f.nome && f.pais !== 'CN' && g.pais !== 'CN'; })[0]; if (u) u.pais = 'BRUS'; else fs.push(Object.assign({}, f)); });
+    ONDE.BRUS = 'no Brasil e nos EUA';
+    fs.forEach(function (f) {
+      var q = quandoFeriado(f, data), hoje = f.ini <= data && f.fim >= data;
+      cap.push({ rot: (hoje ? 'Hoje é feriado ' : 'Feriado ') + ONDE[f.pais], t: f.nome, x: hoje ? (f.ini !== f.fim ? q.charAt(0).toUpperCase() + q.slice(1) + '.' : '') : q.charAt(0).toUpperCase() + q.slice(1) + '.' });
+      var qf = hoje ? 'hoje' : f.ini !== f.fim ? q : 'na ' + q;
+      if (f.pais === 'BRUS') ori.push(f.nome + ' ' + qf + (hoje ? '' : ',') + ' no Brasil e nos EUA: não tem câmbio por aqui e os bancos americanos não liquidam dólar. Operação com liquidação nesse dia passa para o próximo dia útil, então vale organizar antes o que tem prazo.');
+      else if (f.pais === 'BR') ori.push('Feriado no Brasil ' + qf + ' (' + f.nome + '): não tem câmbio por aqui. Operação com liquidação nesse dia passa para o próximo dia útil, então vale organizar antes o que tem prazo.');
+      else if (f.pais === 'US') ori.push('Feriado nos EUA ' + qf + ' (' + f.nome + '): os bancos americanos não liquidam dólar. Pagamento ou recebimento com data nesse dia tende a ficar para o próximo dia útil.');
+      else ori.push(f.nome + ' na China, ' + q + ': bancos e fábricas param. Pedido, embarque e confirmação de pagamento podem atrasar, então vale combinar os prazos com o fornecedor antes.');
+    });
+    if (!ori.length) ori.push('Os horários com dado forte são os que mais costumam mexer com o dólar. Se você tem operação para hoje, vale acompanhar esses horários e decidir com calma.');
+    info.capaDestaque = cap.slice(0, 3);
+    info.orientacao = { titulo: 'Para se organizar', pars: ori.slice(0, 3), fecho: 'Fale com a Mesa para assessorar você na sua operação.', pe: 'Conteúdo informativo. Não constitui recomendação de investimento.' };
+    info.saber = null; info.agenda = true;
+    // a data já vai na linha do dia acima do título: o título fica "Agenda do câmbio" (sem o traço partindo a linha)
+    info.manchete = 'Agenda do câmbio';
+    return info;
+  }
   function saberDe(titulo) {
     var t = String(titulo || ''); for (var i = 0; i < SABER.length; i++) if (SABER[i].re.test(t)) { var s = SABER[i];
       return { k: s.k, o: s.o, p: s.p, q: 'O que é ' + (s.k === 'Juros EUA 10 anos' ? 'o juro de 10 anos dos EUA' : s.k === 'Focus' ? 'o boletim Focus' : 'o ' + s.k) + '?' }; }
@@ -2121,7 +2171,8 @@
     else abrirFolha('<p class="folha-eti">' + eti + '</p><p class="folha-sub">Preparando a imagem…</p>', true);
     // 12/12 (Diego): tudo sai em pé (Story e WhatsApp); texto longo do cartão vira 2 ou 3 imagens, que vão juntas
     // 12/12 (Diego): dado técnico ganha a tela "Por que é importante saber?" no fim da sequência
-    if (!comoRecado && !info.saber && (info.tipo === 'texto' || info.tipo === 'dado')) info.saber = saberDe(info.manchete);
+    if (!comoRecado && info.tipo === 'texto' && /^\s*agenda do c[âa]mbio/i.test(info.manchete || '')) agendaDoPost(info);
+    else if (!comoRecado && !info.saber && (info.tipo === 'texto' || info.tipo === 'dado')) info.saber = saberDe(info.manchete);
     var feito = comoRecado === 'grafico' ? SpotCartaoImagem.grafico(info) : comoRecado === 'audio' ? SpotCartaoImagem.audio(info).then(SpotCartaoImagem.emPe) : comoRecado ? SpotCartaoImagem.recado(info).then(SpotCartaoImagem.emPe) : SpotCartaoImagem.stories(info);
     feito.then(function (res) {
       var blobs = (Array.isArray(res) ? res : [res]).filter(Boolean); if (!blobs.length) return;
