@@ -2996,7 +2996,9 @@
   function conferirVencimentos() {
     var cot = cotAgora(), reg = avisosVenc(), mudou = false;
     vencs().forEach(function (v) {
-      var n = diasAte(v.data); if (n < 0 || n > 2) return;
+      // 13/12: conta sem data dava NaN e passava pelo filtro (aviso "vence em 2 dias" de uma conta sem data)
+      if (!v.data) return;
+      var n = diasAte(v.data); if (!(n >= 0 && n <= 2)) return;
       var r = reg[v.id] || {}; if (r.calar || r[n] || (r.soDia && n > 0)) return;
       r[n] = Date.now(); reg[v.id] = r; mudou = true;
       var cv = cot != null ? contaDe(v, cot) : null, dfv = cot != null && v.cotAnotada ? difDe(v, cot, v.cotAnotada) : null;
@@ -3473,12 +3475,13 @@
   }
   var meuDolar = { aba: 'venc', abrir: null, form: null, editar: null, confirmar: null };
   var I_LIXO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
-  function folhaMeuDolar(aba) {
+  function folhaMeuDolar(aba, editar) {
     conta('toque/meu-dolar');
     if (aba) meuDolar.aba = aba;
-    meuDolar.editar = null; meuDolar.confirmar = null;
+    meuDolar.editar = editar || null; meuDolar.confirmar = null;
     var f = abrirFolha('<div id="md"></div>', true);
     desenharMeuDolar(f);
+    if (editar) setTimeout(function () { var i = $('#md #f-data'); if (i) i.focus(); }, 300); // 13/12: veio de "Pôr a data"
   }
   function desenharMeuDolar(f) {
     var p = perfil(), cot = cotAgora();
@@ -3608,14 +3611,15 @@
   }
   function respostaVencs(d) {
     var cot = d.cotacao && d.cotacao.valor, vs = vencs().filter(function (x) { return diasAte(x.data) >= 0; });
-    if (!vs.length) return { html: 'Você ainda não anotou nenhuma conta em dólar. Anote e eu acompanho quanto ela vale em reais.', botao: 'Anotar vencimento' };
+    var sd = contaSemData(); // 13/12 (Diego): conta anotada sem data não é "nenhuma conta"
+    if (!vs.length) return sd ? { html: 'Sua conta de <b>' + esc(valorTxt(sd)) + '</b> ainda está sem data. Ponha a data e eu conto os dias e te aviso antes.', botao: 'Pôr a data' } : { html: 'Você ainda não anotou nenhuma conta em dólar. Anote e eu acompanho quanto ela vale em reais.', botao: 'Anotar vencimento' };
     var partes = totaisLado(vs, cot).map(function (c) { return (c.lado === 'recebe' ? 'receber ' : 'pagar ') + c.val + (c.hoje ? ' (' + c.hoje + ')' : ''); });
     return { html: 'Você tem <b>' + vs.length + (vs.length === 1 ? ' vencimento' : ' vencimentos') + '</b> pela frente: ' + esc(partes.join(' e ')) + '. O próximo ' + quandoTxt(diasAte(vs[0].data)) + '.', botao: 'Ver meus vencimentos' };
   }
   var PERGUNTAS = [
     { id: 'mexeu', rotulo: 'Por que mexeu?', fn: function (d) { return { html: respostaMexeu(d), botao: 'Ver o que mexeu', ir: function () { irPara('mexeu'); } }; } },
     { id: 'mim', rotulo: 'E para mim?', fn: function (d) { return { html: respostaParaMim(d), botao: 'Ver a agenda', ir: function () { irPara('vem'); } }; } },
-    { id: 'vencs', rotulo: 'Meus vencimentos', fn: function (d) { var r = respostaVencs(d); r.ir = function () { meuDolar.aba = 'venc'; if (!vencs().length) meuDolar.form = 'venc'; folhaMeuDolar(); }; return r; } }
+    { id: 'vencs', rotulo: 'Meus vencimentos', fn: function (d) { var r = respostaVencs(d); r.ir = function () { var sd = !vencs().filter(function (x) { return diasAte(x.data) >= 0; }).length && contaSemData(); meuDolar.aba = 'venc'; meuDolar.form = !sd && !vencs().length ? 'venc' : null; folhaMeuDolar('venc', sd ? sd.id : null); }; return r; } }
   ];
 
   // ---------- falar com a Mesa (formulário; o envio depende do serviço de mensagens) ----------
@@ -3935,16 +3939,27 @@
   }
   function lerChecks() { try { return JSON.parse(localStorage.getItem('spot-checks')) || {}; } catch (e) { return {}; } }
   function marcarCheck(fid, k, sim) { var c = lerChecks(); c[fid] = c[fid] || {}; if (sim) c[fid][k] = Date.now(); else delete c[fid][k]; try { localStorage.setItem('spot-checks', JSON.stringify(c)); } catch (e) {} }
-  // o evento mais próximo (de hoje até 30 dias) com a lista dele
+  // o evento mais próximo com a lista dele
+  // 13/12 (Diego): antes só valia conta até 30 dias; a de 11/03 (88 dias) caía em "Anote em Meu dólar", como se nada
+  // estivesse anotado. Agora qualquer conta com data futura monta a checklist, e "Com antecedência" já abre (dá para
+  // começar a preparar); semana, véspera e dia abrem no tempo deles.
   function eventoCheck() {
     if (window.SPOT_CHECKLIST === false) return null;
-    var v = vencs().filter(function (x) { var n = diasAte(x.data); return x.data && n >= 0 && n <= 30; })[0];
+    var v = vencs().filter(function (x) { return x.data && diasAte(x.data) >= 0; })[0];
     if (!v) return null;
-    var tp = tipoCheck(v), cl = CHECKLISTS[tp], n = diasAte(v.data), feitos = lerChecks()[v.id || v.data] || {};
-    var itens = cl.itens.map(function (it) { return { d: it[0], k: it[1], t: it[2], acao: it[3] || '', aberto: n <= it[0], ok: !!feitos[it[1]] }; });
+    var tp = tipoCheck(v), cl = CHECKLISTS[tp], n = diasAte(v.data), feitos = lerChecks()[v.id || v.data] || {}, primeira = CHECK_FASES[0][0];
+    var itens = cl.itens.map(function (it) { return { d: it[0], k: it[1], t: it[2], acao: it[3] || '', aberto: n <= it[0] || it[0] === primeira, ok: !!feitos[it[1]] }; });
     return { v: v, fid: v.id || v.data, tipo: tp, nome: cl.nome, n: n, itens: itens };
   }
   function quandoCheck(n) { return n === 0 ? 'hoje' : n === 1 ? 'amanhã' : 'em ' + n + ' dias'; }
+  // 13/12 (Diego): conta anotada sem data (no Meu dólar ou só o valor da tela de entrada). Todas as telas que leem o
+  // Meu dólar usam esta, para nenhuma dizer "anote" quando a pessoa já anotou.
+  function contaSemData() {
+    var vs = vencs(), v = vs.filter(function (x) { return x && x.valor && !x.data; })[0];
+    if (v) return v;
+    var p = perfil();
+    return !vs.length && p && p.valor && p.lado !== 'acompanha' ? { id: 'perfil', lado: p.lado, tipo: p.objetivo === 'viagem' ? 'viagem' : null, valor: p.valor, moeda: p.moeda, data: '' } : null;
+  }
   function checkLinha() {
     var ev = eventoCheck(); if (!ev) return '';
     var abertos = ev.itens.filter(function (x) { return x.aberto; }), f = abertos.filter(function (x) { return !x.ok; }).length;
@@ -3988,14 +4003,18 @@
     var ev = eventoCheck();
     if (!ev) { // 12/12 (Diego): a checklist virou botão na doca; sem operação com data nos próximos 30 dias, convida a anotar
       conta('toque/checklist-vazia'); var p0 = perfil() || {}, t0 = CHECKLISTS[p0.objetivo] ? p0.objetivo : (p0.lado === 'recebe' ? 'recebe' : 'paga');
-      var f0 = abrirFolha(cabCheck('Checklist', 'O passo a passo da sua operação.') + '<div class="ilha pp-folha"><p class="pp-vazia">Anote em Meu dólar o valor e a data da sua operação. Eu monto a checklist e mostro o que fazer com antecedência, na semana, na véspera e no dia.</p><button class="folha-ok" type="button" data-check-meu>Anotar minha operação</button></div>', true, 'clara');
+      var sd = contaSemData(), corpo = sd
+        ? '<p class="pp-vazia">Sua conta de <b>' + esc(valorTxt(sd)) + '</b> ainda está sem data. Ponha a data e eu monto a checklist com o que fazer com antecedência, na semana, na véspera e no dia.</p><button class="folha-ok" type="button" data-check-meu="' + esc(sd.id || '') + '">Pôr a data</button>'
+        : '<p class="pp-vazia">Anote em Meu dólar o valor e a data da sua operação. Eu monto a checklist e mostro o que fazer com antecedência, na semana, na véspera e no dia.</p><button class="folha-ok" type="button" data-check-meu>Anotar minha operação</button>';
+      if (sd) conta('toque/checklist-sem-data');
+      var f0 = abrirFolha(cabCheck('Checklist', 'O passo a passo da sua operação.') + '<div class="ilha pp-folha">' + corpo + '</div>', true, 'clara');
       vivoCheck(f0, t0); return;
     }
     conta('toque/checklist-' + ev.tipo);
     var v = ev.v, h = cabCheck('Checklist ' + esc(ev.nome), esc(nomeFluxo(v)) + ' de ' + valorTxt(v) + ', ' + quandoCheck(ev.n) + ' (' + v.data.slice(8, 10) + '/' + v.data.slice(5, 7) + ').') + '<div class="pp-folha" data-fid="' + esc(ev.fid) + '">';
     CHECK_FASES.forEach(function (fs) {
       var its = ev.itens.filter(function (x) { return x.d === fs[0]; }); if (!its.length) return;
-      var aberta = ev.n <= fs[0];
+      var aberta = ev.n <= fs[0] || fs[0] === CHECK_FASES[0][0]; // 13/12: "Com antecedência" já abre mesmo longe da data
       h += '<p class="pp-fase' + (aberta ? '' : ' fecha') + '">' + fs[1] + '</p><div class="pp-lista">' +
         its.map(function (x) { return '<div class="pp-item' + (x.ok ? ' ok' : '') + (aberta ? '' : ' fecha') + '"><button type="button" class="pp-c" data-check-item="' + x.k + '" aria-pressed="' + x.ok + '" aria-label="Marcar como feito"' + (aberta ? '' : ' disabled') + '>' + (x.ok ? CHECK_SVG : '') + '</button><span>' + esc(x.t) + '</span>' + (x.acao && aberta && !x.ok ? '<button type="button" class="pp-ir" data-check-acao="' + x.acao + '">' + (x.acao === 'alerta' ? 'Criar aviso' : 'Falar') + '</button>' : '') + '</div>'; }).join('') + '</div>';
     });
@@ -4004,7 +4023,8 @@
   }
   document.addEventListener('click', function (e) {
     if (!e.target.closest) return;
-    if (e.target.closest('[data-check-meu]')) { e.stopPropagation(); fecharFolha(); setTimeout(function () { folhaMeuDolar(); }, 260); return; }
+    var cm = e.target.closest('[data-check-meu]');
+    if (cm) { e.stopPropagation(); fecharFolha(); var qual = cm.getAttribute('data-check-meu'); setTimeout(function () { meuDolar.aba = 'venc'; meuDolar.form = !qual && !vencs().length ? 'venc' : null; folhaMeuDolar('venc', qual || null); }, 260); return; }
     if (e.target.closest('[data-check]')) { e.stopPropagation(); folhaCheck(); return; }
     var it = e.target.closest('[data-check-item]');
     if (it) { e.stopPropagation(); var fid = it.closest('[data-fid]').dataset.fid, on = it.getAttribute('aria-pressed') !== 'true'; marcarCheck(fid, it.dataset.checkItem, on); it.setAttribute('aria-pressed', on); it.innerHTML = on ? CHECK_SVG : ''; it.parentNode.classList.toggle('ok', on); var ir = it.parentNode.querySelector('.pp-ir'); if (ir) ir.hidden = on; var ln = document.querySelector('.pp-linha'); if (ln) { var nl = checkLinha(); if (nl) ln.outerHTML = nl; else ln.remove(); } return; }

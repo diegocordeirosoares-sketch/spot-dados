@@ -108,6 +108,13 @@
       "web": true
     },
     {
+      "nome": "Checklist lê as contas do Meu dólar (longe, sem data, editada)",
+      "cmd": "node ferramentas/teste-checklist-conta.js",
+      "nivel": "critico",
+      "area": "Meu dólar",
+      "web": true
+    },
+    {
       "nome": "Auditoria: segunda, sábado, sem conexão, alertas, faixas",
       "cmd": "node ferramentas/teste-auditoria.js",
       "nivel": "critico",
