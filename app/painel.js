@@ -243,11 +243,11 @@
       var dt = String(c.observadoEm || '').slice(0, 10), hj = new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10);
       // 13/12 (auditoria): no meio do pregão (hoje, antes das 17h) a taxa da edição não é fechamento
       var meioDoDia = dt === hj && horaNum(c.observadoEm) < 17;
-      return (meioDoDia ? 'Última taxa às ' : 'Fechou às ') + horaDe(c.observadoEm) + '<span class="sr">, </span><small class="atraso">' + (dt && dt !== hj ? 'de ' + dt.slice(8, 10) + '/' + dt.slice(5, 7) + ([0, 6].indexOf(new Date(hj + 'T12:00:00-03:00').getUTCDay()) >= 0 ? '' : ', sem a de hoje') : meioDoDia ? 'sem conexão com a cotação ao vivo' : 'última taxa recebida') + '</small>';
+      return (meioDoDia ? 'Última taxa às ' : 'Fechou às ') + horaDe(c.observadoEm) + '<span class="sr">, </span><small class="atraso">' + (dt && dt !== hj ? 'de ' + dt.slice(8, 10) + '/' + dt.slice(5, 7) + ([0, 6].indexOf(new Date(hj + 'T12:00:00-03:00').getUTCDay()) >= 0 ? '' : ', sem a de hoje') : meioDoDia ? 'sem conexão' : 'última taxa recebida') + '</small>';
     }
     // 13/12 (auditoria): sem conexão no meio do pregão, a última taxa ao vivo fica, mas não como "Atualizado"
     if (taxaParada(d))
-      return 'Última taxa às ' + horaDe(c.observadoEm) + '<span class="sr">, </span><small class="atraso">sem conexão com a cotação ao vivo</small>';
+      return 'Última taxa às ' + horaDe(c.observadoEm) + '<span class="sr">, </span><small class="atraso">sem conexão</small>';
     return 'Atualizado às ' + horaDe(c.observadoEm) + (c.atrasoMin ? '<span class="sr">, até ' + c.atrasoMin + ' min de atraso</span>' : '');
   }
   function renderAgora(d) {
@@ -2827,7 +2827,7 @@
     var sit = A.situacao(), lig = A.ligado(), tx = lig ? A.textos() : true;
     var h = '<div class="av">';
     if (sit === 'instalar') h += '<div class="av-lin"><span><b>Avisar o que está acontecendo</b><small>No iPhone, funciona com o $pot na tela de início.</small></span><button type="button" class="av-como" data-av-instalar>Como instalar</button></div>';
-    else if (sit === 'bloqueado') h += '<div class="av-lin"><span><b>Avisos bloqueados</b><small>Para receber com o app fechado, libere em Ajustes, Notificações, $pot.</small></span>' + (SpotAvisos.nativo ? '<button type="button" class="av-ajustes" data-abrir-ajustes>Abrir Ajustes</button>' : '') + '</div>';
+    else if (sit === 'bloqueado') h += '<div class="av-lin"><span><b>Avisos bloqueados</b><small>Para receber com o app fechado, libere em Ajustes, Notificações, $pot.</small></span>' + (SpotAvisos.nativo ? '<button type="button" class="av-como" data-abrir-ajustes>Abrir Ajustes</button>' : '') + '</div>';
     else if (sit === 'nao') h += '<div class="av-lin"><span><b>Avisar o que está acontecendo</b><small>Este navegador não recebe avisos com o app fechado.</small></span></div>';
     else h += '<label class="av-lin"><span><b>Avisar o que está acontecendo</b><small data-av-st>' + (lig ? 'Ligado neste celular' : 'Chega como mensagem, mesmo com o app fechado') + '</small></span><input type="checkbox" class="av-chave" id="av-lig"' + (lig ? ' checked' : '') + '></label>' +
       '<label class="av-lin av-sub"><span><b>Textos e alertas do Diego</b><small>Leitura do dia, alertas do mercado e áudio</small></span><input type="checkbox" class="av-chave" id="av-tx"' + (tx ? ' checked' : '') + '></label>';

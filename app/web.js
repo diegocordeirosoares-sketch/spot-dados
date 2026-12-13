@@ -125,7 +125,7 @@
   function vivaGuardada() { var g = ler('spot-viva'); return g && g.data === hojeBR() && g.valor > 1 ? g : null; }
   function semDados() {
     var p = document.getElementById('p-agora'); if (!p) return;
-    p.innerHTML = '<p class="aviso">Não consegui carregar os dados do dia. Confira a internet. Vou tentar de novo sozinho.</p><p class="aviso"><button type="button" id="tentar-de-novo">Tentar de novo</button></p>';
+    p.innerHTML = '<p class="aviso">Não consegui carregar os dados do dia. Confira a internet. Vou tentar de novo sozinho.</p><p class="aviso"><button type="button" id="tentar-de-novo" class="tentar-de-novo">Tentar de novo</button></p>';
     var b = document.getElementById('tentar-de-novo'); if (b) b.addEventListener('click', function () { location.reload(); });
   }
   function primeiro(x) {
