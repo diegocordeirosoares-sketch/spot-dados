@@ -127,6 +127,13 @@
       "nivel": "critico",
       "area": "telas",
       "web": true
+    },
+    {
+      "nome": "Carrossel da Mesa (assinatura, textos do Diego, ordem)",
+      "cmd": "node ferramentas/teste-mesa-carrossel.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
     }
   ]
 }

@@ -1925,7 +1925,9 @@
   var I_VIDEO = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3z"/></svg>';
   var I_ENVIAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 3 9.6 10.6M21.5 3l-7 18.3-3.3-8.1L3 9.9z"/></svg>';
   var SELO_V = '<svg class="mc-verif" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4F86C6" d="M12 1.6l2.5 1.8 3.1-.1 1 2.9 2.5 1.8-.9 3 .9 3-2.5 1.8-1 2.9-3.1-.1L12 22.4l-2.5-1.8-3.1.1-1-2.9-2.5-1.8.9-3-.9-3 2.5-1.8 1-2.9 3.1.1z"/><path d="M7.6 12.2l3 3 5.8-6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  var ASSINATURA = '<span class="mc-ass"><span class="mc-ass-f"><img src="imagens/diego.jpg" alt="" width="34" height="34"><i></i></span><b>diegocordeirosoares</b>' + SELO_V + '</span>'; // 13/12 (Diego, compliance): sem o "Golden XP" ao lado do nome
+  // 13/12 (Diego): os cards da Mesa assinam como a Mesa de Câmbio (marca pequena + @ com o verificado, como no Instagram),
+  // não mais com a foto e o nome do Diego. O cartão "Falar com a Mesa" continua com o nome dele.
+  var ASSINATURA = '<span class="mc-ass"><span class="mc-ass-f mc-ass-m"><img src="imagens/marca-mesa.png" alt="" width="34" height="34"><i></i></span><b>mesadecambio_</b>' + SELO_V + '</span>';
   // toque na seta: monta a imagem do cartão e abre a folha com a prévia; "Enviar" chama o compartilhar do celular
   // dentro do próprio toque (o iPhone só abre o compartilhar com toque recente)
   var cartaoPronto = null;
@@ -2317,6 +2319,63 @@
     if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], text: cartaoPronto.texto || '' }).catch(function () {});
     else { var a = document.createElement('a'); a.href = cartaoPronto.urls[+b.dataset.cartaoUm]; a.download = f.name; a.click(); }
   });
+  // 13/12 (Diego): textos do Diego que entram no carrossel da Mesa: expectativa da manhã, "Por que o dólar subiu/caiu"
+  // e fechamento. O "Por que" sai várias vezes no dia, cada um atualizando o anterior: fica só o mais novo de cada dia
+  // (os outros seguem na Linha do tempo).
+  function tipoDoCarrossel(t) {
+    var tt = String(t.titulo || '');
+    if (t.tipo === 'fechamento' || /^\s*fechamento do c[âa]mbio/i.test(tt)) return 'fechamento';
+    if (t.tipo === 'alerta-motivo' || /^\s*por que o d[óo]lar (subiu|caiu)/i.test(tt)) return 'motivo';
+    if (t.tipo === 'expectativa' || /^\s*expectativa do d[óo]lar/i.test(tt)) return 'expectativa';
+    return '';
+  }
+  function textosDoCarrossel(data) {
+    var quando = function (t) { return new Date(t.publicadoEm || t.criadoEm).getTime(); };
+    var ts = textosDoDia(data).filter(function (t) { return tipoDoCarrossel(t) && isFinite(quando(t)) && F.dataISO(t.publicadoEm || t.criadoEm) === data; }).sort(function (a, b) { return quando(a) - quando(b); });
+    var out = [];
+    ts.forEach(function (t) {
+      out.push(t);
+    });
+    var ultMot = out.filter(function (t) { return tipoDoCarrossel(t) === 'motivo'; }).pop();
+    return out.filter(function (t) { return tipoDoCarrossel(t) !== 'motivo' || t === ultMot; });
+  }
+  // mais recente primeiro; empate de horário mantém a ordem de chegada
+  function ordenarCartoes(cs) {
+    return cs.map(function (c, i) { return { c: c, i: i, t: new Date(c.em).getTime() || 0 }; }).sort(function (a, b) { return b.t - a.t || a.i - b.i; }).map(function (o) { return o.c; });
+  }
+  // a razão em uma frase: no fechamento, o "Em uma frase"; no "Por que", o resumo sem o número (que já está grande no topo)
+  function fraseDoCarrossel(t, tp) {
+    var lim = function (x) { return semEmoji(String(x || '').replace(/[*_]/g, '')).replace(/[▲▼]/g, '').replace(/\s+/g, ' ').trim(); }, m;
+    if (tp === 'fechamento' && (m = /^\*em uma frase:?\*:?\s*(.+)$/im.exec(t.texto || ''))) { var f = lim(m[1]); return f.charAt(0).toUpperCase() + f.slice(1); }
+    var r = lim(t.resumo || '').replace(/^d[óo]lar (sobe|sobre|cai|recua|avança|fecha|fechou)[^:]*:\s*/i, '').replace(/^d[óo]lar fechou em (alta|queda) de [\d,]+%,?\s*/i, '');
+    return r ? r.charAt(0).toUpperCase() + r.slice(1).replace(/\.?$/, '.') : '';
+  }
+  // expectativa da manhã: o destaque do dia (hora, dado e o esperado grande) e os termômetros do pré-mercado
+  function expectativaDoTexto(txt) {
+    var lim = function (x) { return semEmoji(String(x || '').replace(/[*_]/g, '')).replace(/\s+/g, ' ').trim(); };
+    var ls = String(txt || '').replace(/\r/g, '').split('\n'), out = { destaque: '', esperado: '', sobre: '', termo: [] }, emT = false;
+    ls.forEach(function (l, i) {
+      var c = lim(l);
+      if (/^term[ôo]metros/i.test(c)) { emT = true; return; }
+      if (emT && !/^[•\-]/.test(l.trim())) { if (c) emT = false; return; }
+      if (emT) {
+        var m = /^[•\-]\s*([^:]+):\s*(.+)$/.exec(c); if (!m) return;
+        var k = m[1].trim(), p = /\(([A-Z0-9]{2,6})\)/.exec(k), k2 = /^\(?([A-Z0-9]{2,6})\b/.exec(k);
+        // rótulo curto para caber lado a lado (sigla quando houver)
+        k = p ? p[1] : k2 ? k2[1] : /d[óo]lar global/i.test(k) ? 'DXY' : /juros/i.test(k) ? 'Juros EUA' : /nasdaq/i.test(k) ? 'Nasdaq' : /brent|petr[óo]leo/i.test(k) ? 'Brent' : /s&p/i.test(k) ? 'S&P 500' : k.replace(/\s*\(.*\)\s*$/, '');
+        var v = m[2], pc = /\(?([+\-−]?\d+(?:,\d+)?%)\)?/.exec(v), par = /\(([^)]*)\)/.exec(v), seta = /▲/.test(v) ? '▲ ' : /▼/.test(v) ? '▼ ' : '';
+        v = pc ? seta + pc[1].replace(/^[+\-−]/, '') : seta + (par ? par[1] : v.replace(/[▲▼]/g, '')).trim().replace(/^(em|leve)\s+/i, '');
+        out.termo.push({ k: k, v: v.trim() });
+      }
+      if (/^destaque do dia$/i.test(c) && ls[i + 1]) {
+        out.destaque = lim(ls[i + 1]).replace(/\s*(→|->)\s*/g, ' · ');
+        // só vira número grande quando o esperado é uma porcentagem ("+0,25 ponto lá e Selic mantida" fica de fora)
+        var e = /esperad[oa]s?:?\s*([+\-−]?\d+(?:,\d+)?\s*%)\s*(.{0,30})$/i.exec(lim(ls[i + 2] || ''));
+        if (e) { out.esperado = e[1].replace(/\s+/g, ''); out.sobre = ('esperado ' + e[2]).replace(/\.$/, '').trim(); }
+      }
+    });
+    return out;
+  }
   function renderMesa(d) {
     var p = $('#p-mesa'); if (!p) return;
     var vids = (EXTRA.videos || []).filter(function (v) { return temVideo(v); }).sort(function (a, b) { return new Date(b.em) - new Date(a.em); });
@@ -2338,22 +2397,26 @@
     var topoFoto = function (url, cred) { return url ? '<span class="mc-foto" style="background-image:url(&quot;' + esc(url) + '&quot;)"></span>' + (cred ? '<span class="mc-cred">' + esc(cred) + '</span>' : '') : ''; };
     var cards = vids.slice(0, 3).map(function (v) {
       var capa = capaVideo(v), dur = v.duracao || '';
-      return '<button type="button" class="mc mc-novo mc-video' + (capa ? ' com-foto' : '') + '" data-midia="' + esc('vd-' + v.id) + '">' + topoFoto(capa, '') +
+      return { em: v.em, h: '<button type="button" class="mc mc-novo mc-video' + (capa ? ' com-foto' : '') + '" data-midia="' + esc('vd-' + v.id) + '">' + topoFoto(capa, '') +
         '<span class="mc-cab"><span class="mc-eti">' + rotDia(F.dataISO(v.em)) + ' · vídeo do Diego' + (dur ? ' · ' + esc(dur) : '') + '</span><b>' + esc(v.titulo || 'Vídeo do Diego') + '</b></span>' +
-        '<i class="mc-play" aria-hidden="true"></i><span class="mc-pe"><small>Assistir</small><span>' + horaDe(v.em) + '</span></span></button>';
+        '<i class="mc-play" aria-hidden="true"></i><span class="mc-pe"><small>Assistir</small><span>' + horaDe(v.em) + '</span></span></button>' };
     });
     semana.forEach(function (x) {
+      // 13/12 (Diego): a expectativa da manhã, o "Por que o dólar subiu/caiu" e o fechamento também viram cartão
+      textosDoCarrossel(x.data).forEach(function (t) { var h = cartaoTexto(x, t); if (h) cards.push({ em: t.publicadoEm || t.criadoEm, h: h }); });
       var f = fatoForte(x); if (!f) return;
-      cards.push(cartao(x, f));
+      cards.push({ em: f.em, h: cartao(x, f) });
       // dado forte com resultado (payroll, inflação, PIB) ganha o cartão de resultado logo depois do dia
       fatosDoDia(x.d).forEach(function (o) {
         if (o.id === f.id || !o.agenda) return;
         var e = (x.d.agenda || []).filter(function (y) { return y.id === o.id; })[0], rr = e && e.resultado;
-        if (rr && typeof rr.realizado === 'number' && typeof rr.consenso === 'number' && /payroll|infla|cpi|ipca|pib|pce/i.test((e.tipo || '') + ' ' + (e.titulo || ''))) cards.push(cartao(x, o, true));
+        if (rr && typeof rr.realizado === 'number' && typeof rr.consenso === 'number' && /payroll|infla|cpi|ipca|pib|pce/i.test((e.tipo || '') + ' ' + (e.titulo || ''))) cards.push({ em: rr.em || o.em, h: cartao(x, o, true) });
         // 09/12 (Diego): decisão de juros (Fed, Copom) sai como frase, sem número de projeção; também vira cartão
-        else if (rr && rr.frase && /fed|fomc|copom|juros|payroll|infla|cpi|ipca|pib|pce/i.test((e.tipo || '') + ' ' + (e.titulo || ''))) cards.push(cartao(x, o, true));
+        else if (rr && rr.frase && /fed|fomc|copom|juros|payroll|infla|cpi|ipca|pib|pce/i.test((e.tipo || '') + ' ' + (e.titulo || ''))) cards.push({ em: rr.em || o.em, h: cartao(x, o, true) });
       });
     });
+    // 13/12 (Diego): sempre o mais recente primeiro (antes a manhã de sexta vinha antes do fim da tarde)
+    cards = ordenarCartoes(cards);
     function cartao(x, f, soDado) {
       var info = { data: x.data, sub: 'Agenda do câmbio' }, nI = CARTOES.length; CARTOES.push(info);
       var fc = fechamentoDia(x), sg = sinal(fc.pct), ft = soDado ? fotoDoDado(x, f) : fotoDoDia(x, f), hoje = x.data === hojeData(d) && x.data === SpotDados.hojeBR(); // 13/12 (auditoria): no sábado, a sexta não é "hoje"
@@ -2408,7 +2471,29 @@
       return '<button type="button" class="mc mc-novo mc-dia' + (ft ? ' com-foto' : '') + '" data-mesa-dia="' + x.data + '">' + topoFoto(ft && ft.url, ft && ft.credito) +
         '<span class="mc-env" role="button" tabindex="0" data-cartao-enviar="' + nI + '" aria-label="Enviar este cartão como imagem">' + I_ENVIAR + '</span>' + corpo + ASSINATURA + '</button>';
     }
-    if (cards.length) html += '<div class="mesa-cards">' + cards.join('') + '</div>';
+    // cartão de um texto do Diego (expectativa, por que o dólar subiu/caiu, fechamento), na mesma hierarquia do item aberto
+    function cartaoTexto(x, t) {
+      var chave = 'tx:' + x.data + ':' + t.id, info = infoDaLinha(chave); if (!info) return '';
+      var hora = horaDe(t.publicadoEm || t.criadoEm), tp = tipoDoCarrossel(t), ft = info.foto, corpo = '';
+      var eti = rotDia(x.data) + ' · ' + hora + ' · ' + (tp === 'expectativa' ? 'expectativa' : tp === 'fechamento' ? 'fechamento' : 'do Diego');
+      var tit = tp === 'expectativa' ? 'Expectativa do dólar hoje' : tp === 'fechamento' ? 'Fechamento do câmbio' : info.manchete || semEmoji(t.titulo || '');
+      if (info.tipo === 'motivo') {
+        // variação grande + selo (faixas do $pot), cotação e ontem lado a lado, e a razão numa frase
+        corpo = '<span class="mc-atual"><small>' + esc(info.rotNum || '') + '</small><span><strong class="c-' + info.cor + '">' + esc(info.num) + '</strong><i class="mc-selo c-' + info.cor + '">' + esc(info.selo.toUpperCase()) + '</i></span></span>' +
+          (info.cotacao || info.ontem ? '<span class="mc-duas">' + (info.cotacao ? '<span><small>' + esc(info.rotCot === 'Fechou em' ? 'FECHOU' : 'COTAÇÃO') + '</small><b>' + esc(info.cotacao) + '</b></span>' : '') + (info.ontem ? '<span><small>ONTEM</small><b>' + esc(info.ontem) + '</b></span>' : '') + '</span>' : '');
+        var fr = fraseDoCarrossel(t, tp); if (fr) corpo += '<p>' + esc(fr) + '</p>';
+      } else if (tp === 'expectativa') {
+        var ex = expectativaDoTexto(t.texto);
+        if (ex.destaque && ex.esperado) corpo += '<span class="mc-atual"><small>' + esc(ex.destaque.toUpperCase()) + '</small><span><strong>' + esc(ex.esperado) + '</strong><i class="mc-esp">' + esc(ex.sobre) + '</i></span></span>';
+        else if (ex.destaque) corpo += '<span class="mc-atual mc-dest"><small>DESTAQUE DO DIA</small><b>' + esc(ex.destaque) + '</b></span>';
+        if (ex.termo.length) corpo += '<span class="mc-termo">' + ex.termo.slice(0, 4).map(function (q) { return '<span><small>' + esc(q.k) + '</small><b>' + esc(q.v) + '</b></span>'; }).join('') + '</span>';
+        if (!ex.destaque && !ex.termo.length && t.resumo) corpo += '<p>' + esc(semEmoji(t.resumo)) + '</p>';
+      } else { var fr2 = fraseDoCarrossel(t, tp); if (!fr2) return ''; corpo = '<p>' + esc(fr2) + '</p>'; }
+      return '<button type="button" class="mc mc-novo mc-tx' + (ft ? ' com-foto' : '') + '" data-mesa-item="' + esc(chave) + '">' + topoFoto(ft && ft.url, ft && ft.credito) +
+        '<span class="mc-env" role="button" tabindex="0" data-mesa-enviar="' + esc(chave) + '" aria-label="Enviar este cartão como imagem">' + I_ENVIAR + '</span>' +
+        '<span class="mc-cab"><span class="mc-eti">' + esc(eti) + '</span><b>' + esc(tit) + '</b></span>' + corpo + ASSINATURA + '</button>';
+    }
+    if (cards.length) html += '<div class="mesa-cards">' + cards.map(function (c) { return c.h; }).join('') + '</div>';
     // linhas no formato do "O que mexeu", por dia
     html += '<div class="sec-h"><h2>Linha do tempo</h2><span>' + dias.length + (dias.length === 1 ? ' dia' : ' dias') + '</span></div>';
     dias.forEach(function (x) {
