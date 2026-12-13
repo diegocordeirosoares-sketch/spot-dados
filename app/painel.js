@@ -1855,7 +1855,7 @@
   var I_VIDEO = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3z"/></svg>';
   var I_ENVIAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 3 9.6 10.6M21.5 3l-7 18.3-3.3-8.1L3 9.9z"/></svg>';
   var SELO_V = '<svg class="mc-verif" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4F86C6" d="M12 1.6l2.5 1.8 3.1-.1 1 2.9 2.5 1.8-.9 3 .9 3-2.5 1.8-1 2.9-3.1-.1L12 22.4l-2.5-1.8-3.1.1-1-2.9-2.5-1.8.9-3-.9-3 2.5-1.8 1-2.9 3.1.1z"/><path d="M7.6 12.2l3 3 5.8-6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  var ASSINATURA = '<span class="mc-ass"><span class="mc-ass-f"><img src="imagens/diego.jpg" alt="" width="34" height="34"><i></i></span><b>diegocordeirosoares</b>' + SELO_V + '<small>GOLDEN XP</small></span>';
+  var ASSINATURA = '<span class="mc-ass"><span class="mc-ass-f"><img src="imagens/diego.jpg" alt="" width="34" height="34"><i></i></span><b>diegocordeirosoares</b>' + SELO_V + '</span>'; // 13/12 (Diego, compliance): sem o "Golden XP" ao lado do nome
   // toque na seta: monta a imagem do cartão e abre a folha com a prévia; "Enviar" chama o compartilhar do celular
   // dentro do próprio toque (o iPhone só abre o compartilhar com toque recente)
   var cartaoPronto = null;
