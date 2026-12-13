@@ -3457,7 +3457,7 @@
     return '<div class="cen"><p class="cen-t">E se o dólar andar até lá</p><div class="cen-g">' + [-5, -3, -1, 1, 3, 5].map(function (p) {
       var dif = brl ? valor / (cot * (1 + p / 100)) - valor / cot : valor * cot * p / 100;
       return '<div class="' + corBolso(x, p) + '"><small>' + (p > 0 ? '+' : '−') + Math.abs(p) + '%</small><b>' + F.num(cot * (1 + p / 100), 3) + '</b><span>' + (dif > 0 ? '+' : '−') + (brl ? 'US$ ' : '') + F.mil(Math.abs(dif)).replace(' mil', 'k') + '</span></div>';
-    }).join('') + '</div><p class="cen-n">' + (brl ? (lado === 'recebe' ? 'Quanto os seus reais mudam em dólar.' : 'Quantos dólares os seus reais compram a mais ou a menos.') : lado === 'recebe' ? 'Quanto o que você recebe muda em reais.' : 'Quanto a sua conta muda em reais.') + ' Não é previsão: mostra o tamanho do risco. Fale com a Mesa para assessorar você na sua operação.</p></div>';
+    }).join('') + '</div><p class="cen-n">' + (brl ? (lado === 'recebe' ? 'Quanto os seus reais mudam em dólar.' : 'Quantos dólares os seus reais compram a mais ou a menos.') : lado === 'recebe' ? 'Quanto o que você recebe muda em reais.' : 'Quanto a sua conta muda em reais.') + ' Não é previsão: mostra o tamanho do risco.</p></div>';
   }
   function ops() { return lerLista('spot-ops').sort(function (a, b) { return a.data < b.data ? 1 : -1; }); }
   function resumoOps() {
@@ -3471,11 +3471,12 @@
     });
     return out.join('');
   }
-  var meuDolar = { aba: 'venc', abrir: null, form: null, editar: null };
+  var meuDolar = { aba: 'venc', abrir: null, form: null, editar: null, confirmar: null };
+  var I_LIXO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
   function folhaMeuDolar(aba) {
     conta('toque/meu-dolar');
     if (aba) meuDolar.aba = aba;
-    meuDolar.editar = null;
+    meuDolar.editar = null; meuDolar.confirmar = null;
     var f = abrirFolha('<div id="md"></div>', true);
     desenharMeuDolar(f);
   }
@@ -3492,12 +3493,13 @@
       var lista = semData ? [semData] : vs;
       var formHTML = function (v) {
         var tp = v ? tipoFluxo(v) : (p && p.objetivo === 'viagem' ? 'viagem' : p && p.lado === 'recebe' ? 'receber' : 'pagar');
-        return '<div class="md-form">' +
+        // 13/12 (Diego): o formulário diz o que está fazendo (nova conta ou editar), para não parecer que mexe na de cima
+        return '<div class="md-form' + (v ? '' : ' md-nova') + '">' + (v ? '<p class="md-form-t">' + (v.data ? 'Editar conta' : 'Pôr a data desta conta') + '</p>' : '<p class="md-form-t">Nova conta</p><p class="md-form-s">Outro pagamento, recebimento ou viagem. Fica separado do que já está anotado.</p>') +
           '<div class="md-seg md-seg3">' + Object.keys(TIPOS_FLUXO).map(function (k) { return '<button type="button" data-f-tipo="' + k + '"' + (k === tp ? ' class="on"' : '') + '>' + TIPOS_FLUXO[k].t + '</button>'; }).join('') + '</div>' +
           '<div class="md-duas"><label class="campo"><span>Valor em ' + btMoeda(v && v.moeda) + '</span><input id="f-valor" inputmode="decimal" data-moeda data-cur="' + (v && v.moeda === 'BRL' ? 'BRL' : 'USD') + '" placeholder="50.000" value="' + (v && v.valor ? F.num(v.valor, v.valor % 1 ? 2 : 0) : '') + '"></label>' +
           '<label class="campo"><span>Data</span><input id="f-data" type="date" value="' + (v && v.data ? v.data : '') + '"' + (v && v.data && v.data < hojeBR() ? '' : ' min="' + hojeBR() + '"') + '></label></div>' +
           '<label class="campo"><span>Nome (opcional)</span><input id="f-desc" maxlength="40" placeholder="Ex.: Fornecedor China" value="' + esc(v && v.desc || '') + '"></label>' +
-          '<div class="md-duas md-bts"><button class="folha-leve" type="button" data-md-form="">Cancelar</button><button class="folha-ok" type="button" id="f-ok" data-id="' + (v ? v.id : '') + '">' + (v && v.id !== 'perfil' ? 'Salvar' : 'Anotar') + '</button></div></div>';
+          '<div class="md-duas md-bts"><button class="folha-leve" type="button" data-md-form="">Cancelar</button><button class="folha-ok" type="button" id="f-ok" data-id="' + (v ? v.id : '') + '">' + (v ? 'Salvar' : 'Anotar') + '</button></div></div>';
       };
       // total por lado quando há mais de um fluxo: os valores se somam
       // 12/12 (revisão): o total só aparece quando soma alguma coisa (duas contas ou mais do mesmo lado),
@@ -3509,14 +3511,15 @@
         var n = v.data ? diasAte(v.data) : null, ab = meuDolar.abrir === v.id, dfm = cot != null && v.cotAnotada ? difDe(v, cot, v.cotAnotada) : null, dif = dfm ? dfm.v : null;
         return '<li class="md-item' + (ab ? ' on' : '') + (n != null && n < 0 ? ' passou' : '') + '"><button type="button" class="md-linha" data-md-abrir="' + v.id + '" aria-expanded="' + ab + '">' +
           (v.data ? '<span class="md-dia"><b>' + dataBR(v.data).split('/')[0] + '</b>' + MESES[+v.data.slice(5, 7) - 1] + '</span>' : '<span class="md-dia md-semdata">sem<br>data</span>') +
-          '<span class="md-txt"><b>' + esc(nomeFluxo(v)) + '</b><small>' + esc(valorTxt(v)) + ' · ' + (v.data ? prazoFluxo(v, n) : 'falta a data') + '</small></span>' +
+          '<span class="md-txt"><b>' + esc(nomeFluxo(v)) + '</b><small>' + esc(valorTxt(v)) + ' · ' + (v.data ? prazoFluxo(v, n) : '<i class="md-falta-t">falta a data</i>') + '</small></span>' +
           '<span class="md-val">' + (cot != null ? '<b>' + contaDe(v, cot).txt + '</b>' : '') + (dif != null && Math.abs(dif) >= 1 ? '<small class="' + corBolso(v, dfm.dolar) + '">' + (dif > 0 ? '+' : '−') + dfm.txt.replace(/ a (mais|menos)$/, '') + '</small>' : '<small>hoje</small>') + '</span></button>' +
-          (ab ? '<div class="md-mais">' + (v.cotAnotada ? '<p class="md-nota">Anotado com o dólar a R$ ' + F.num(v.cotAnotada, 4) + (dif != null && Math.abs(dif) >= 1 ? '. Desde então ' + (emBRL(v) ? (v.lado === 'recebe' ? 'passou a valer' : 'passou a comprar') : v.lado === 'recebe' ? 'passou a valer' : 'ficou') + ' <b class="' + corBolso(v, dfm.dolar) + '">' + dfm.txt + '</b>.' : '.') + '</p>' : '') + cenariosHTML(v) +
-            '<div class="md-acoes"><a class="md-wa" target="_blank" rel="noopener" data-conta-wa href="' + linkWhats(msgFluxo(v)) + '">Falar com a Mesa</a>' +
-            '<button type="button" class="md-apagar md-editar" data-md-editar="' + v.id + '">' + (v.data ? 'Editar' : 'Pôr a data') + '</button><button type="button" class="md-apagar" data-md-apagar="' + v.id + '">Apagar</button></div></div>' : '') + '</li>';
+          (ab ? '<div class="md-mais">' + (v.data ? '' : '<p class="md-falta">Falta a data desta conta. Com ela eu conto os dias e te aviso antes.</p>') + (v.cotAnotada ? '<p class="md-nota">Anotado com o dólar a R$ ' + F.num(v.cotAnotada, 4) + (dif != null && Math.abs(dif) >= 1 ? '. Desde então ' + (emBRL(v) ? (v.lado === 'recebe' ? 'passou a valer' : 'passou a comprar') : v.lado === 'recebe' ? 'passou a valer' : 'ficou') + ' <b class="' + corBolso(v, dfm.dolar) + '">' + dfm.txt + '</b>.' : '.') + '</p>' : '') + cenariosHTML(v) +
+            // 13/12 (Diego): sem "Falar com a Mesa" aqui (parecia propaganda). Editar é a ação principal; Excluir em vermelho, com lixeira e confirmação
+            (meuDolar.confirmar === v.id ? '<div class="md-acoes md-confirma"><span>Excluir esta conta?</span><button type="button" class="md-leve" data-md-nao>Cancelar</button><button type="button" class="md-excluir sim" data-md-apagar-sim="' + v.id + '">' + I_LIXO + 'Excluir</button></div>' :
+            '<div class="md-acoes"><button type="button" class="md-edita" data-md-editar="' + v.id + '">' + 'Editar valor e data' + '</button><button type="button" class="md-excluir" data-md-apagar="' + v.id + '">' + I_LIXO + 'Excluir</button></div>') + '</div>' : '') + '</li>';
       }).join('') + '</ul>' : '<p class="md-vazio">Anote cada conta em dólar com o valor e a data: uma importação a pagar, uma exportação a receber ou a compra para uma viagem. O $pot mostra quanto ela vale hoje em reais.</p>';
       if (meuDolar.form === 'venc') h += formHTML(null);
-      else if (!meuDolar.editar) h += '<button class="md-novo" type="button" data-md-form="venc">' + (lista.length ? '+ Anotar outro valor com data' : '+ Anotar valor e data') + '</button>';
+      else if (!meuDolar.editar) h += '<button class="md-novo" type="button" data-md-form="venc">' + (lista.length ? '+ Anotar outra conta' : '+ Anotar valor e data') + '</button>';
     } else {
       var os = ops();
       h += resumoOps() + (os.length ? '<ul class="md-lista ops">' + os.map(function (o) {
@@ -3567,17 +3570,20 @@
     var md = e.target.closest('#md'); if (!md) return;
     var t;
     if ((t = e.target.closest('[data-md-aba]'))) { meuDolar.aba = t.dataset.mdAba; meuDolar.form = null; }
-    else if ((t = e.target.closest('[data-md-abrir]'))) { meuDolar.abrir = meuDolar.abrir === t.dataset.mdAbrir ? null : t.dataset.mdAbrir; if (meuDolar.abrir) conta('meu-dolar/cenarios'); }
-    else if ((t = e.target.closest('[data-md-form]'))) { meuDolar.form = t.dataset.mdForm || null; meuDolar.editar = null; }
-    else if ((t = e.target.closest('[data-md-editar]'))) { meuDolar.editar = t.dataset.mdEditar; meuDolar.form = null; meuDolar.abrir = null; conta('meu-dolar/abriu-editar'); }
-    else if ((t = e.target.closest('[data-md-apagar]'))) {
-      if (t.dataset.mdApagar === 'perfil') { var pf = perfil(); if (pf) { pf.valor = 0; try { localStorage.setItem('spot-perfil', JSON.stringify(pf)); } catch (x) {} } }
-      else gravarLista('spot-vencs', lerLista('spot-vencs').filter(function (x) { return x.id !== t.dataset.mdApagar; }));
+    else if ((t = e.target.closest('[data-md-abrir]'))) { meuDolar.abrir = meuDolar.abrir === t.dataset.mdAbrir ? null : t.dataset.mdAbrir; meuDolar.confirmar = null; if (meuDolar.abrir) conta('meu-dolar/cenarios'); }
+    else if ((t = e.target.closest('[data-md-form]'))) { meuDolar.form = t.dataset.mdForm || null; meuDolar.editar = null; meuDolar.confirmar = null; if (meuDolar.form) meuDolar.abrir = null; }
+    else if ((t = e.target.closest('[data-md-nao]'))) { meuDolar.confirmar = null; }
+    else if ((t = e.target.closest('[data-md-apagar]'))) { meuDolar.confirmar = t.dataset.mdApagar; }
+    else if ((t = e.target.closest('[data-md-editar]'))) { meuDolar.editar = t.dataset.mdEditar; meuDolar.form = null; meuDolar.abrir = null; meuDolar.confirmar = null; conta('meu-dolar/abriu-editar'); }
+    else if ((t = e.target.closest('[data-md-apagar-sim]'))) {
+      meuDolar.confirmar = null; conta('meu-dolar/excluiu');
+      if (t.dataset.mdApagarSim === 'perfil') { var pf = perfil(); if (pf) { pf.valor = 0; try { localStorage.setItem('spot-perfil', JSON.stringify(pf)); } catch (x) {} } }
+      else gravarLista('spot-vencs', lerLista('spot-vencs').filter(function (x) { return x.id !== t.dataset.mdApagarSim; }));
       meuDolar.abrir = null; atualizarBalao(); }
     else if ((t = e.target.closest('[data-op-apagar]'))) { gravarLista('spot-ops', lerLista('spot-ops').filter(function (x) { return x.id !== t.dataset.opApagar; })); }
     else { if (e.target.closest('[data-conta-wa]')) conta('toque/pedir-cotacao/vencimento'); return; }
     e.stopPropagation(); desenharMeuDolar($('#folha'));
-    if (meuDolar.form || meuDolar.editar) setTimeout(function () { var i = $('#md input'); if (i) i.focus(); }, 50);
+    if (meuDolar.form || meuDolar.editar) setTimeout(function () { var i = $('#md #f-data'); i = i && !i.value ? i : $('#md input'); if (i) i.focus(); }, 50);
   }, true);
 
   // ---------- Perguntas prontas no balão do $pot ----------
@@ -4515,11 +4521,25 @@
     var t = taxaDoSpot();
     if (spot) spot.fechar();
     esconderSpot(true);
-    RODA.inicio({ direto: !!direto, atual: perfil(), taxa: t.taxa, sentido: t.sentido, cotacao: t.cotacao, limite: limiteUSD(),
+    // 13/12 (Diego): quem volta para trocar o lado vê o valor e a data que deu na entrada (eles viraram uma conta do Meu dólar)
+    var atual = perfil(), vi = lerLista('spot-vencs').filter(function (x) { return x.origem === 'inicio'; })[0];
+    if (atual && !atual.valor && vi) atual = Object.assign({}, atual, { valor: vi.valor, moeda: vi.moeda, data: vi.data });
+    RODA.inicio({ direto: !!direto, atual: atual, taxa: t.taxa, sentido: t.sentido, cotacao: t.cotacao, limite: limiteUSD(),
       destino: retSpot, aoEvento: conta,
       aoTerminar: function (p) {
         try { localStorage.setItem('spot-inicio-visto', '1'); localStorage.setItem('spot-perfil-perguntou', '1'); } catch (e) {}
-        if (p) { salvarPerfil(p); conta('perfil/' + p.lado); }
+        if (p) {
+          // 13/12 (Diego): valor e data dados na entrada viram direto uma conta do Meu dólar, com data.
+          // Trocar o lado de novo substitui a conta que veio da entrada (não cria outra igual).
+          var dt = p.data; delete p.data;
+          if (p.valor && dt) {
+            var tp = p.objetivo === 'viagem' && p.lado !== 'recebe' ? 'viagem' : p.lado === 'recebe' ? 'receber' : 'pagar';
+            var l = lerLista('spot-vencs').filter(function (x) { return x.origem !== 'inicio'; });
+            l.push({ id: 'v' + Date.now(), origem: 'inicio', tipo: tp, lado: TIPOS_FLUXO[tp].lado, valor: p.valor, moeda: p.moeda, data: dt, desc: '', cotAnotada: cotAgora(), em: Date.now() });
+            gravarLista('spot-vencs', l); p.valor = 0; conta('meu-dolar/anotou-na-entrada');
+          }
+          salvarPerfil(p); conta('perfil/' + p.lado);
+        }
         esconderSpot(false); atualizarBalao();
       } });
   }

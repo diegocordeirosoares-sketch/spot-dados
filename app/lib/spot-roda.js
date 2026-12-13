@@ -156,6 +156,19 @@
     '.sr-ini .sr-ficha{border:0;background:#FBFAF7;color:#17191B;border-radius:999px;font:500 14px/44px Manrope,system-ui,sans-serif}',
     '.sr-ini .sr-ficha.on{background:#17191B;color:#fff}',
     '@media (max-height:720px){.sr-ini .sr-regra{display:none}.sr-ini .sr-sent{margin-top:10px}.sr-ini .sr-frase{font-size:20px;line-height:1.3}.sr-ini .sr-valor>p{margin:12px 0 6px}}',
+    '.sr-comvalor .sr-frase,.sr-comvalor .sr-regra{display:none}',
+    '.sr-quando{display:block;margin:14px 0 0}.sr-quando[hidden]{display:none}',
+    '.sr-quando>span:first-child{display:block;font:400 14px Manrope,system-ui,sans-serif;color:#7A766E;margin:0 0 8px}',
+    '.sr-qcampo{position:relative;display:block}',
+    '.sr-quando input{display:block;width:100%;box-sizing:border-box;height:52px;border:2px solid #17191B;border-radius:14px;background:#FBFAF7;color:#17191B;font:500 17px Manrope,system-ui,sans-serif;padding:0 16px;-webkit-appearance:none;appearance:none;text-align:left}',
+    '.sr-quando input::-webkit-date-and-time-value{text-align:left}',
+    '.sr-quando.tem input{border-color:#DCD8CF}',
+    '.sr-qvazio{position:absolute;left:18px;top:50%;transform:translateY(-50%);font:500 17px Manrope,system-ui,sans-serif;font-style:normal;color:#7A766E;pointer-events:none}',
+    '.sr-quando.tem .sr-qvazio,.sr-quando input:focus+.sr-qvazio{display:none}',
+    '.sr-quando:not(.tem) input:not(:focus)::-webkit-datetime-edit{color:transparent}',
+    '.sr-rodape[hidden]{display:none}',
+    '.sr-btn:disabled{opacity:.35;cursor:default}',
+    '.sr-ini .sr-leve{text-decoration:underline;text-underline-offset:3px}',
     '.sr-sent{display:inline-flex;margin:16px 0 2px;padding:3px;border-radius:999px;background:#E2DED6}',
     '.sr-sent button{border:0;background:none;height:38px;padding:0 22px;border-radius:999px;font:500 14px Manrope,system-ui,sans-serif;color:#5B5F66;cursor:pointer}',
     '.sr-sent button.on{background:#FBFAF7;color:#17191B;box-shadow:0 1px 3px rgba(0,0,0,.12)}',
@@ -290,8 +303,11 @@
         '<div class="sr-escolha"><span data-sel></span><button type="button" data-trocar>Trocar</button></div><p class="sr-frase"></p><p class="sr-regra">' + REGRA + '</p>' +
         '<div class="sr-valor"><div class="sr-sent" data-sent role="group" aria-label="Você envia ou recebe?"><button type="button" data-s="paga">Envio</button><button type="button" data-s="recebe">Recebo</button></div><p data-rot></p><div class="sr-fichas">' + FICHAS.map(function (v) { return '<button class="sr-ficha" type="button" data-v="' + v + '">' + (v / 1000) + ' mil</button>'; }).join('') +
         '<button class="sr-ficha" type="button" data-v="0">Depois</button></div>' +
-        '<div class="sr-dig"><button type="button" class="sr-moeda" data-moeda-ini aria-label="Trocar a moeda: dólar ou real">US$' + I_TROCA + '</button><input type="text" inputmode="numeric" autocomplete="off" placeholder="Digite outro valor" aria-label="Outro valor em dólar" data-dig><button type="button" data-dig-ok disabled>OK</button></div><p class="sr-conta"></p></div>' +
-        '<div class="sr-rodape" data-so-acompanha><button class="sr-btn" type="button" data-ok2>Entrar</button></div></section>' +
+        '<div class="sr-dig"><button type="button" class="sr-moeda" data-moeda-ini aria-label="Trocar a moeda: dólar ou real">US$' + I_TROCA + '</button><input type="text" inputmode="numeric" autocomplete="off" placeholder="Digite outro valor" aria-label="Outro valor em dólar" data-dig><button type="button" data-dig-ok disabled>OK</button></div><p class="sr-conta"></p>' +
+        // 13/12 (Diego): o valor vem junto com a data. Antes a pessoa dava o valor e o app cobrava a data depois, sem ela ter onde pôr.
+        '<label class="sr-quando" data-quando hidden><span data-qrot>Data do pagamento</span><span class="sr-qcampo"><input type="date" data-qdata><i class="sr-qvazio" aria-hidden="true">Escolher a data</i></span></label></div>' +
+        '<div class="sr-rodape" data-so-acompanha><button class="sr-btn" type="button" data-ok2>Entrar</button></div>' +
+        '<div class="sr-rodape" data-com-valor hidden><button class="sr-btn" type="button" data-ok3 disabled>Entrar</button><button class="sr-leve" type="button" data-sem-data>Ainda não sei a data</button></div></section>' +
       '<section class="sr-tela" data-t="3"><div style="flex:0 0 ' + Math.round(innerHeight * .36) + 'px"></div><h1>Pronto.</h1><p class="sr-sub">Agora eu te mostro o dólar pelo seu lado.</p></section>';
     document.body.appendChild(o);
     var T = function (n) { return dentro.querySelector('[data-t="' + n + '"]'); };
@@ -358,7 +374,10 @@
       trocarMoeda(op.atual && op.atual.moeda === 'BRL' && op.atual.objetivo === escolhido.id ? 'BRL' : 'USD');
       valor = op.atual && op.atual.valor && escolhido.conta !== 'acompanha' ? op.atual.valor : null;
       T(2).querySelectorAll('.sr-ficha').forEach(function (f) { f.classList.toggle('on', valor != null && +f.dataset.v === valor); });
+      if (valor && !T(2).querySelector('.sr-ficha.on')) { dg.value = valor.toLocaleString('pt-BR'); T(2).querySelector('[data-dig-ok]').disabled = false; }
       mostrarConta();
+      // 13/12 (Diego): voltando para trocar o lado, o valor e a data que já estavam anotados aparecem prontos
+      pedirData(valor ? (op.atual && op.atual.data) || '' : null);
       ator.surgir(r, X0 + 70, topo(112), 104); // 12/12: a etiqueta da taxa ficava por cima de "Último passo"
       setTimeout(function () { ator.estilo('wink'); setTimeout(function () { ator.estilo('neutral'); }, 700); }, 900);
     }
@@ -367,6 +386,7 @@
       T(2).querySelectorAll('[data-s]').forEach(function (b) { b.classList.toggle('on', b.dataset.s === sentido); b.setAttribute('aria-pressed', b.dataset.s === sentido); });
       var rt = sentido === 'recebe' && ROT_VOLTA[escolhido.id] ? ROT_VOLTA[escolhido.id] : escolhido.rot;
       T(2).querySelector('[data-rot]').textContent = moeda === 'BRL' ? rt.replace('em dólar', 'em reais') : rt;
+      T(2).querySelector('[data-qrot]').textContent = rotData();
       mostrarConta();
     }
     T(2).querySelectorAll('[data-s]').forEach(function (b) { b.addEventListener('click', function () { sentido = b.dataset.s; marcarSentido(); ator.olhar(.3, b.dataset.s === 'recebe' ? .6 : -.2); }); });
@@ -380,7 +400,7 @@
       T(2).querySelector('[data-moeda-ini]').innerHTML = (m === 'BRL' ? 'R$' : 'US$') + I_TROCA;
       var fs = m === 'BRL' ? FICHAS_BRL : FICHAS;
       [].forEach.call(T(2).querySelectorAll('.sr-ficha'), function (f, i) { if (i < fs.length) { f.dataset.v = fs[i]; f.textContent = curto(fs[i]); } f.classList.remove('on'); });
-      valor = null; dig.value = ''; digOk.disabled = true; if (escolhido) marcarSentido(); else mostrarConta();
+      valor = null; dig.value = ''; digOk.disabled = true; pedirData(null); if (escolhido) marcarSentido(); else mostrarConta();
     }
     T(2).querySelector('[data-moeda-ini]').addEventListener('click', function () { trocarMoeda(moeda === 'BRL' ? 'USD' : 'BRL'); ator.olhar(.3, .4); try { dig.focus(); } catch (e) {} });
     dig.addEventListener('input', function () {
@@ -388,10 +408,10 @@
       dig.value = n ? (+n).toLocaleString('pt-BR') : '';
       var v = lerDig(); digOk.disabled = v < 100;
       T(2).querySelectorAll('.sr-ficha').forEach(function (x) { x.classList.remove('on'); });
-      valor = v >= 100 ? v : null; mostrarConta();
+      valor = v >= 100 ? v : null; mostrarConta(); pedirData(null);
       if (passou) T(2).querySelector('.sr-conta').innerHTML = moeda === 'BRL' ? 'O limite do app é R$ 10 milhões.' : 'O limite do app é o equivalente a R$ 10 milhões: US$ ' + LIM.toLocaleString('pt-BR') + ' hoje.';
     });
-    var digIr = function () { var v = lerDig(); if (v < 100) return; valor = v; mostrarConta(); try { dig.blur(); } catch (e) {} entrar(digOk); };
+    var digIr = function () { var v = lerDig(); if (v < 100) return; valor = v; mostrarConta(); try { dig.blur(); } catch (e) {} pedirData(qdata.value); };
     digOk.addEventListener('click', digIr);
     dig.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); digIr(); } });
     function mostrarConta() {
@@ -407,21 +427,45 @@
         valor = +f.dataset.v;
         T(2).querySelectorAll('.sr-ficha').forEach(function (x) { x.classList.toggle('on', x === f); });
         mostrarConta(); ator.pular(); ator.olhar(.3, .8);
-        // 05/12 (Diego): a ficha já é o último toque; o $pot entra nela e o app abre
-        entrar(f);
+        // 05/12 (Diego): a ficha era o último toque. 13/12 (Diego): agora falta a data; "Depois" continua entrando direto
+        if (!valor) return entrar(f);
+        pedirData(qdata.value);
       });
     });
     T(2).querySelector('[data-trocar]').addEventListener('click', function () {
+      pedirData(null);
       trocar(T(2), T(1)); etapa(dentro, 1, 'Seu lado no dólar');
       var r = roda.el.getBoundingClientRect(); ator.pos(X0 + 58, r.top + 130 + 26 - 40, 92, 600, MOLA);
       setTimeout(function () { balao.classList.add('on'); }, 400);
     });
     T(2).querySelector('[data-ok2]').addEventListener('click', function () { entrar(this); });
+    // 13/12 (Diego): data junto com o valor. Sem data o botão Entrar fica apagado; "Ainda não sei a data" entra sem ela.
+    var quando = T(2).querySelector('[data-quando]'), qdata = T(2).querySelector('[data-qdata]'), ok3 = T(2).querySelector('[data-ok3]'), comValor = T(2).querySelector('[data-com-valor]');
+    var hojeISO = function () { return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }); };
+    function rotData() {
+      if (!escolhido) return 'Data';
+      if (escolhido.id === 'viagem') return sentido === 'recebe' ? 'Data da volta' : 'Data da viagem';
+      if (escolhido.id === 'imovel') return sentido === 'recebe' ? 'Data da venda' : 'Data da compra';
+      if (sentido === 'recebe') return 'Data do recebimento';
+      return escolhido.id === 'paga' ? 'Data do pagamento' : 'Data do envio';
+    }
+    function marcarData() { var tem = /^\d{4}-\d{2}-\d{2}$/.test(qdata.value); quando.classList.toggle('tem', tem); ok3.disabled = !tem; }
+    // dt null esconde; texto (mesmo vazio) mostra o campo da data
+    function pedirData(dt) {
+      var mostra = dt != null && !!valor;
+      T(2).classList.toggle('sr-comvalor', mostra); quando.hidden = !mostra; comValor.hidden = !mostra;
+      if (mostra) { qdata.min = hojeISO(); qdata.value = dt && dt >= qdata.min ? dt : ''; T(2).querySelector('[data-qrot]').textContent = rotData(); }
+      marcarData();
+    }
+    qdata.addEventListener('input', marcarData); qdata.addEventListener('change', marcarData);
+    ok3.addEventListener('click', function () { if (!ok3.disabled) entrar(this); });
+    T(2).querySelector('[data-sem-data]').addEventListener('click', function () { qdata.value = ''; entrar(ok3); });
     var entrando = false;
     function entrar(alvo) {
       if (entrando) return; entrando = true;
       var p = { lado: escolhido.conta === 'acompanha' ? 'acompanha' : sentido, objetivo: escolhido.id, valor: escolhido.conta === 'acompanha' ? 0 : (valor || 0), moeda: moeda === 'BRL' && valor ? 'BRL' : undefined, em: Date.now() };
-      if (op.aoEvento) op.aoEvento('inicio/entrou/' + escolhido.id);
+      if (p.valor && /^\d{4}-\d{2}-\d{2}$/.test(qdata.value)) p.data = qdata.value;
+      if (op.aoEvento) op.aoEvento('inicio/entrou/' + escolhido.id + (p.data ? '/com-data' : ''));
       ator.entrar(alvo, function () {
         dentro.querySelector('[data-sair]').hidden = true;
         etapa(dentro, 3, 'Tudo certo'); trocar(T(2), T(3));
