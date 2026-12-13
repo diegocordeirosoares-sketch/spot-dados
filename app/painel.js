@@ -1716,7 +1716,9 @@
     var ev = d && d.destaqueEvento ? (d.agenda || []).filter(function (e) { return e.id === d.destaqueEvento; })[0] : null;
     if (ev) {
       var hr = horaDe(ev.em).replace(/h00$/, 'h'), res = ev.resultado && ev.resultado.frase;
-      cap.push({ rot: 'Destaque do dia · ' + hr, t: semEmoji(ev.nomeCurto || ev.titulo), x: res ? 'Saiu: ' + res.charAt(0).toLowerCase() + res.slice(1).replace(/\.?$/, '.') : primeiras(ev.descricao, 110) });
+      var epA = res ? esperadoDaFrase(res) : null, relA = epA ? (epA.rel === 'eq' ? 'em linha com o esperado' : epA.rel === 'acima' ? 'acima do esperado' : 'abaixo do esperado') + ' (' + epA.projecao + ')' : '';
+      cap.push(epA ? { rot: 'Destaque do dia · saiu às ' + hr, t: semEmoji(ev.nomeCurto || ev.titulo), num: epA.atual, sub: (epA.quando ? epA.quando + ', ' : '') + relA, x: epA.resto }
+        : { rot: 'Destaque do dia · ' + hr, t: semEmoji(ev.nomeCurto || ev.titulo), x: res ? 'Saiu: ' + res.charAt(0).toLowerCase() + res.slice(1).replace(/\.?$/, '.') : primeiras(ev.descricao, 110) });
       ori.push(res ? 'O dado mais forte do dia saiu às ' + hr + ': ' + semEmoji(ev.nomeCurto || ev.titulo) + '. Depois de um dado forte o dólar pode seguir oscilando por um tempo. Quem tem operação para hoje pode acompanhar a reação do mercado antes de decidir.'
         : 'O dado mais forte do dia sai às ' + hr + ': ' + semEmoji(ev.nomeCurto || ev.titulo) + '. Perto do horário de um dado forte o dólar costuma oscilar mais. Quem tem operação para hoje pode acompanhar o resultado antes de decidir.');
     }
@@ -1735,7 +1737,13 @@
     });
     if (!ori.length) ori.push('Os horários com dado forte são os que mais costumam mexer com o dólar. Se você tem operação para hoje, vale acompanhar esses horários e decidir com calma.');
     info.capaDestaque = cap.slice(0, 3);
-    info.orientacao = { titulo: 'Para se organizar', pars: ori.slice(0, 3), fecho: 'Fale com a Mesa para assessorar você na sua operação.', pe: 'Conteúdo informativo. Não constitui recomendação de investimento.' };
+    // uma tela por assunto: o dado forte numa, os feriados em outra; o fecho vai na última
+    var telasO = [], oDado = ev ? ori.slice(0, 1) : [], oFer = ev ? ori.slice(1, 3) : ori.slice(0, 2);
+    if (oDado.length) telasO.push({ titulo: 'Para se organizar', pars: oDado });
+    if (oFer.length && fs.length) telasO.push({ titulo: oDado.length ? 'Feriados à vista' : 'Para se organizar', pars: oFer });
+    else if (oFer.length) telasO.push({ titulo: 'Para se organizar', pars: oFer });
+    Object.assign(telasO[telasO.length - 1], { fecho: 'Fale com a Mesa para assessorar você na sua operação.', pe: 'Conteúdo informativo. Não constitui recomendação de investimento.' });
+    info.orientacao = telasO;
     info.saber = null; info.agenda = true;
     // a data já vai na linha do dia acima do título: o título fica "Agenda do câmbio" (sem o traço partindo a linha)
     info.manchete = 'Agenda do câmbio';
@@ -2209,6 +2217,9 @@
     if (!comoRecado && info.tipo === 'texto' && /^\s*agenda do c[âa]mbio/i.test(info.manchete || '')) agendaDoPost(info);
     else if (!comoRecado && !info.saber && (info.tipo === 'texto' || info.tipo === 'dado')) info.saber = saberDe(info.manchete);
     if (!comoRecado || comoRecado === 'grafico') acertarFotoPais(info);
+    // 13/12 (Diego: "Decisão do Fed ficou muito pequeno"): em decisão de juros, "Decisão do Fed" / "Copom mantém a Selic em" é o título da capa
+    var b0 = !comoRecado && info.blocos && info.blocos[0];
+    if (b0 && b0.t === 'destaque' && b0.grande && b0.rot) { info = Object.assign({}, info, { manchete: b0.rot, blocos: [Object.assign({}, b0, { rot: '' })].concat(info.blocos.slice(1)) }); }
     var feito = comoRecado === 'grafico' ? SpotCartaoImagem.grafico(info) : comoRecado === 'audio' ? SpotCartaoImagem.audio(info).then(SpotCartaoImagem.emPe) : comoRecado ? SpotCartaoImagem.recado(info).then(SpotCartaoImagem.emPe) : SpotCartaoImagem.stories(info);
     feito.then(function (res) {
       var blobs = (Array.isArray(res) ? res : [res]).filter(Boolean); if (!blobs.length) return;

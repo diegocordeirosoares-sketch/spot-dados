@@ -617,7 +617,7 @@
     };
     // 13/12 (Diego): "Copom mantém a Selic em" e "Decisão do Fed" em letra maior e branca (grande)
     var numero = function (rot, num, cor, selo, grande) {
-      var RH = grande ? 84 : 60;
+      var RH = grande && rot ? 84 : rot ? 60 : 20;
       return { h: function () { return RH + 230 + (selo ? 60 : 0); }, d: function (y) {
         if (rot) { if (grande) { var tr = 50; T('500 ' + tr + 'px ' + F.sans, COR.texto); while (Z.c.measureText(rot).width > SW && tr > 34) { tr -= 2; Z.c.font = '500 ' + tr + 'px ' + F.sans; } Z.c.fillText(rot, SX, y + 58); } else { T('400 34px ' + F.sans, COR.cinza); Z.c.fillText(rot, SX, y + 44); } }
         var tn = 230; T('300 ' + tn + 'px ' + F.serif, cor); while (Z.c.measureText(num).width > SW && tn > 100) { tn -= 6; Z.c.font = '300 ' + tn + 'px ' + F.serif; }
@@ -638,17 +638,18 @@
     };
     var P0 = P; P = { push: function (x) { P0.push(x); } };
     // 13/12 (Diego): última tela do post da Agenda, para se organizar (dado forte e feriados), sem previsão e sem produto
+    // 13/12 (Diego: "o texto para se organizar ficou muito grande"): uma tela por assunto (dado forte numa, feriados em outra)
     var orientar = function (o) {
-      var med = function () { var h = 20; Z.c.font = '300 76px ' + F.serif; h += quebrar(Z.c, o.titulo, SW).length * 86 + 10; Z.c.font = '400 42px ' + F.sans; o.pars.forEach(function (x) { h += 34 + quebrar(Z.c, x, SW).length * 58; }); Z.c.font = '600 42px ' + F.sans; h += 50 + quebrar(Z.c, o.fecho, SW).length * 58; if (o.pe) { Z.c.font = '400 26px ' + F.sans; h += 40 + quebrar(Z.c, o.pe, SW).length * 36; } return h; };
+      var med = function () { var h = 20; Z.c.font = '300 76px ' + F.serif; h += quebrar(Z.c, o.titulo, SW).length * 86 + 10; Z.c.font = '400 44px ' + F.sans; o.pars.forEach(function (x) { h += 40 + quebrar(Z.c, x, SW).length * 62; }); if (o.fecho) { Z.c.font = '600 44px ' + F.sans; h += 60 + quebrar(Z.c, o.fecho, SW).length * 62; } if (o.pe) { Z.c.font = '400 26px ' + F.sans; h += 40 + quebrar(Z.c, o.pe, SW).length * 36; } return h; };
       return { nova: true, bloco: true, h: med, d: function (y) {
         var yy = y + 20; T('300 76px ' + F.serif, COR.texto); quebrar(Z.c, o.titulo, SW).forEach(function (l) { yy += 86; Z.c.fillText(l, SX, yy - 18); }); yy += 10;
-        o.pars.forEach(function (x) { yy += 34; T('400 42px ' + F.sans, COR.suave); quebrar(Z.c, x, SW).forEach(function (l) { yy += 58; Z.c.fillText(l, SX, yy - 15); }); });
-        yy += 50; T('600 42px ' + F.sans, COR.texto); quebrar(Z.c, o.fecho, SW).forEach(function (l) { yy += 58; Z.c.fillText(l, SX, yy - 15); });
+        o.pars.forEach(function (x) { yy += 40; T('400 44px ' + F.sans, COR.suave); quebrar(Z.c, x, SW).forEach(function (l) { yy += 62; Z.c.fillText(l, SX, yy - 16); }); });
+        if (o.fecho) { yy += 60; T('600 44px ' + F.sans, COR.texto); quebrar(Z.c, o.fecho, SW).forEach(function (l) { yy += 62; Z.c.fillText(l, SX, yy - 16); }); }
         if (o.pe) { yy += 40; T('400 26px ' + F.sans, COR.cinza); quebrar(Z.c, o.pe, SW).forEach(function (l) { yy += 36; Z.c.fillText(l, SX, yy - 10); }); }
       } };
     };
     var juntar = function (i0, nome) { var g = P0.slice(i0); g.forEach(function (q) { q.grp = nome + i0; }); if (g.length > 1) g[0].gh = function () { var t = 0; g.forEach(function (q) { t += q.h(); }); return t; }; };
-    var fim = function () { if (info.saber) P0.push(saber(info.saber)); if (info.orientacao) P0.push(orientar(info.orientacao)); return P0; };
+    var fim = function () { if (info.saber) P0.push(saber(info.saber)); if (info.orientacao) [].concat(info.orientacao).forEach(function (o) { P0.push(orientar(o)); }); return P0; };
     if (info.tipo === 'dado') {
       var n0 = P0.length; P.push(numero(info.rotAtual || 'Atual', info.atual, COR[info.cor] || COR.texto, info.selo));
       var pp = info.projecao ? [['Projeção', info.projecao]] : []; if (info.anterior) pp.push(['Anterior', info.anterior]); if (pp.length) P.push(par(pp, 40)); juntar(n0, 'nu');
@@ -824,14 +825,17 @@
       // 13/12 (Diego): post da Agenda: a capa leva o destaque do dia e os feriados; a lista começa na tela 2.
       // O título sobe um pouco para dar lugar a eles.
       var CD = info.capaDestaque || [], soCapa = !!info.agenda || CD.length > 0;
-      var medeCD = function () { var h = 0; CD.forEach(function (it, i) { h += (i ? 34 : 24) + 40 + 52; if (it.x) { cx.font = '400 32px ' + F.sans; h += quebrar(cx, it.x, SW).length * 44; } }); return h; };
-      if (soCapa) { var hCD = medeCD(); y = foto ? Math.min(FH - 170, PE_LIVRE - 60 - altTit - hCD) : Math.min(FEED ? 260 : 420, PE_LIVRE - 60 - altTit - hCD); }
+      // 13/12 (Diego: "o texto abaixo do IPCA ficou muito pequeno e colado"): letra maior, respiro, resultado em número grande
+      var medeCD = function () { var h = 0; CD.forEach(function (it, i) { h += (i ? 64 : 40) + 44 + 62; if (it.num) h += 150; if (it.sub) { cx.font = '500 38px ' + F.sans; h += 10 + quebrar(cx, it.sub, SW).length * 50; } if (it.x) { cx.font = '400 38px ' + F.sans; h += 10 + quebrar(cx, it.x, SW).length * 50; } }); return h; };
+      if (soCapa) { var hCD = medeCD(); y = foto ? Math.min(FH - 170, PE_LIVRE - 40 - altTit - hCD) : Math.min(FEED ? 260 : 420, PE_LIVRE - 40 - altTit - hCD); }
       function pintarCD(y0) {
         var yy = y0; CD.forEach(function (it, i) {
-          if (i) { yy += 14; cx.fillStyle = '#2c3035'; cx.fillRect(SX, yy, SW, 2); yy += 20; } else yy += 24;
-          cx.font = '500 28px ' + F.sans; cx.fillStyle = '#9AA0A6'; cx.fillText(it.rot, SX, yy + 30); yy += 40;
-          cx.font = '600 40px ' + F.sans; cx.fillStyle = COR.texto; cx.fillText(it.t, SX, yy + 40); yy += 52;
-          if (it.x) { cx.font = '400 32px ' + F.sans; cx.fillStyle = COR.suave; quebrar(cx, it.x, SW).forEach(function (l) { yy += 44; cx.fillText(l, SX, yy - 10); }); }
+          if (i) { yy += 30; cx.fillStyle = '#2c3035'; cx.fillRect(SX, yy, SW, 2); yy += 34; } else yy += 40;
+          cx.font = '500 32px ' + F.sans; cx.fillStyle = '#9AA0A6'; cx.fillText(it.rot, SX, yy + 32); yy += 44;
+          cx.font = '600 50px ' + F.sans; cx.fillStyle = COR.texto; cx.fillText(it.t, SX, yy + 50); yy += 62;
+          if (it.num) { cx.font = '300 140px ' + F.serif; cx.fillStyle = COR.texto; cx.fillText(it.num, SX - 4, yy + 128); yy += 150; }
+          if (it.sub) { yy += 10; cx.font = '500 38px ' + F.sans; cx.fillStyle = '#8FB0FF'; quebrar(cx, it.sub, SW).forEach(function (l) { yy += 50; cx.fillText(l, SX, yy - 12); }); }
+          if (it.x) { yy += 10; cx.font = '400 38px ' + F.sans; cx.fillStyle = COR.suave; quebrar(cx, it.x, SW).forEach(function (l) { yy += 50; cx.fillText(l, SX, yy - 12); }); }
         });
       }
       function pintarCapa() {
@@ -846,6 +850,18 @@
       if (k.resto) { cx.font = '500 32px ' + F.sans; cx.fillStyle = '#9AA0A6'; cx.fillText((k.forte ? ' · ' : '') + k.resto, SX + kw, yTit + 32); }
       cx.font = '300 ' + tam + 'px ' + F.serif; cx.fillStyle = COR.texto; tit.forEach(function (l, i) { cx.fillText(l, SX, yTit + 60 + (i + 1) * tam * 1.08 - tam * .2); });
       if (CD.length) pintarCD(yTit + altTit + 10);
+      }
+      // 13/12 (Diego: "dado importante como do Fed e Selic deve ficar no primeiro post"): o primeiro bloco (número da decisão,
+      // resultado do dado, agenda curta com o dólar do dia) vai para a capa; a foto encolhe até um mínimo para ele caber
+      if (!soCapa && pecas.length && !pecas[0].nova && !pecas[0].pe) {
+        // junta também o que vem logo depois (texto curto, fonte) enquanto couber, para não sobrar uma tela quase vazia
+        pecasCtx(pecas, cx); var yMin = foto ? (FEED ? 330 : 480) : TOPO_LIVRE + 200, base = (foto ? PE_LIVRE - 70 : PE_LIVRE - 150) - altTit - 30, gs = 0, yBom = null;
+        for (var iq = 0; iq < pecas.length; iq++) {
+          var pq = pecas[iq]; if (pq.nova) break; gs += pq.h();
+          var fimG = iq === pecas.length - 1 || pecas[iq + 1].nova || !pq.grp || pecas[iq + 1].grp !== pq.grp; if (!fimG) continue;
+          if (base - gs >= yMin) yBom = base - gs; else break;
+        }
+        if (yBom != null && yBom < y) { y = yBom; if (foto) FH = y + 60; }
       }
       var yTit = y; y += altTit + 10;
       // distribui: a capa leva o que couber abaixo do título; as outras, um bloco por tela; nada entra na faixa de baixo
