@@ -43,7 +43,7 @@ jobs:
         run: |
           set -x
           # fotos da loja com o último dia inteiro já fechado (o site local mostra o histórico desse dia)
-          ULT=$(ls historico/hoje-*.json | sort | tail -1); cp "$ULT" hoje.json; echo "dia das fotos: $ULT"
+          git fetch -q origin main && git show origin/main:hoje.json > hoje.json && git show origin/main:diego.json > diego.json; echo "dia das fotos: $(python3 -c "import json;print(json.load(open('hoje.json'))['edicao']['data'])")"
           python3 -m http.server 8765 >/dev/null 2>&1 &
           DEV=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];l=[x for k,v in d.items() if 'iOS' in k for x in v if 'Pro Max' in x['name']];l.sort(key=lambda x:x['name']);print(l[-1]['udid'])")
           xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b
@@ -75,7 +75,7 @@ jobs:
       - name: Guardar as fotos no próprio branch (para conferir de fora do GitHub)
         if: ${{ always() && github.event_name == 'push' }}
         run: |
-          git checkout -- hoje.json
+          git checkout -- hoje.json diego.json
           rm -rf ios/previa && mkdir -p ios/previa && cp -R saida-iphone/. ios/previa/ 2>/dev/null || true
           tail -c 20000 build.log > ios/previa/build-fim.log 2>/dev/null || true
           rm -f ios/previa/log.txt
@@ -109,6 +109,14 @@ jobs:
         run: |
           mkdir -p ~/.appstoreconnect/private_keys
           printf '%s' "$ASC_KEY_P8" > ~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
+      - name: Certificado e perfis temporários (pela chave da App Store Connect)
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          pip3 install --break-system-packages -q pyjwt cryptography requests || pip3 install -q pyjwt cryptography requests
+          python3 ferramentas/assinar_ios.py preparar
       - name: Arquivar, assinar e enviar
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
@@ -117,12 +125,18 @@ jobs:
         run: |
           set -o pipefail
           K=~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
-          AUTH="-allowProvisioningUpdates -authenticationKeyPath $K -authenticationKeyID $ASC_KEY_ID -authenticationKeyIssuerID $ASC_ISSUER_ID"
           xcodebuild -project ios/Spot.xcodeproj -scheme Spot -configuration Release -destination 'generic/platform=iOS' \
-            -archivePath build/Spot.xcarchive DEVELOPMENT_TEAM=$APPLE_TEAM_ID CURRENT_PROJECT_VERSION=${{ github.run_number }} $AUTH archive | tail -40
-          cat > export.plist <<PL
-          <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string>
-          <key>teamID</key><string>$APPLE_TEAM_ID</string><key>signingStyle</key><string>automatic</string></dict></plist>
-          PL
-          xcodebuild -exportArchive -archivePath build/Spot.xcarchive -exportOptionsPlist export.plist -exportPath build/exportado $AUTH | tail -40
+            -archivePath build/Spot.xcarchive DEVELOPMENT_TEAM=$APPLE_TEAM_ID CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Apple Distribution" OTHER_CODE_SIGN_FLAGS="--keychain $SPOT_KEYCHAIN" \
+            SPOT_PERFIL_APP="$SPOT_PERFIL_APP" SPOT_PERFIL_WIDGET="$SPOT_PERFIL_WIDGET" TARGETED_DEVICE_FAMILY=1 archive | tail -60
+          # só iPhone: se o app sair compatível com iPad, a Apple exige capturas de iPad
+          FAM=$(/usr/libexec/PlistBuddy -c "Print :UIDeviceFamily" build/Spot.xcarchive/Products/Applications/Spot.app/Info.plist); echo "UIDeviceFamily: $FAM"
+          if echo "$FAM" | grep -qw 2; then echo "O app saiu compatível com iPad"; exit 1; fi
+          xcodebuild -exportArchive -archivePath build/Spot.xcarchive -exportOptionsPlist export.plist -exportPath build/exportado \
+            -allowProvisioningUpdates -authenticationKeyPath $K -authenticationKeyID $ASC_KEY_ID -authenticationKeyIssuerID $ASC_ISSUER_ID | tail -60
+      - name: Revogar o certificado temporário
+        if: always()
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: python3 ferramentas/assinar_ios.py limpar

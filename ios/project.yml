@@ -29,9 +29,14 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: br.com.mesadecambio.spot
+        TARGETED_DEVICE_FAMILY: "1"
         PRODUCT_NAME: Spot
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         CODE_SIGN_ENTITLEMENTS: Spot/Spot.entitlements
+        PROVISIONING_PROFILE_SPECIFIER: "$(SPOT_PERFIL_APP)"
+      configs:
+        Release:
+          CODE_SIGN_ENTITLEMENTS: Spot/Spot-Loja.entitlements
     info:
       path: Spot/Info.plist
       properties:
@@ -47,6 +52,7 @@ targets:
           UIColorName: Fundo
         UIStatusBarStyle: UIStatusBarStyleLightContent
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIRequiresFullScreen: true
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
         UIBackgroundModes: [remote-notification]
@@ -65,8 +71,10 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: br.com.mesadecambio.spot.widget
+        TARGETED_DEVICE_FAMILY: "1"
         PRODUCT_NAME: SpotWidget
         CODE_SIGN_ENTITLEMENTS: SpotWidget/SpotWidget.entitlements
+        PROVISIONING_PROFILE_SPECIFIER: "$(SPOT_PERFIL_WIDGET)"
     info:
       path: SpotWidget/Info.plist
       properties:

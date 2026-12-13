@@ -48,10 +48,10 @@ final class Navegador: NSObject, ObservableObject {
         #if DEBUG
         if #available(iOS 16.4, *) { web.isInspectable = true }
         #endif
-        let puxar = UIRefreshControl()
-        puxar.tintColor = .lightGray
-        puxar.addTarget(self, action: #selector(recarregarPuxando(_:)), for: .valueChanged)
-        web.scrollView.refreshControl = puxar
+        // 10/12 (TestFlight): a página rola por dentro; a moldura não estica nem mostra fundo vazio
+        web.scrollView.bounces = false
+        web.scrollView.alwaysBounceVertical = false
+        web.scrollView.alwaysBounceHorizontal = false
     }
 
     func iniciar() {
@@ -75,11 +75,6 @@ final class Navegador: NSObject, ObservableObject {
     func tentarDeNovo() {
         semInternet = false
         web.load(URLRequest(url: web.url ?? Navegador.inicio))
-    }
-
-    @objc private func recarregarPuxando(_ c: UIRefreshControl) {
-        web.reload()
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { c.endRefreshing() }
     }
 
     func voltouParaATela() {
