@@ -13,7 +13,8 @@
     if (tw && pop) {
       pop.appendChild(tw); tw.classList.add('doca');
       var IC = {
-        agora: '<path d="M3 15.5 7.5 11l3.5 3 4.5-6 2.5 3" /><circle cx="20.5" cy="8.5" r="1.6" fill="currentColor" stroke="none"/>',
+        // 13/12 (Diego): barrinhas verdes subindo no Agora, como na arte de divulgação do app
+        agora: '<path d="M5 19.5v-3M9.5 19.5v-6M14 19.5v-9.5M18.5 19.5v-13" stroke-width="2.6"/>',
         mexeu: '<path d="M13.5 2.8 6 13.2h5.2l-1.2 8 7.7-10.6h-5.3z" />',
         vem: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M12 13.2v2.6l1.8 1.1"/>',
         consulta: '<path d="M6 3.5h12v17l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/>',
