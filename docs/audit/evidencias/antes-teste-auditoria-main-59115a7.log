@@ -1,0 +1,18 @@
+FALHOU: faixas: variação exata de 0,30% e 0,70% fica do lado certo (26 erros) 
+FALHOU: número logo acima de 0,30% não aparece como "0,30%" (0,30%) 
+FALHOU: 0,70% com ruído de conta é alta comum e aparece como 0,70% 
+FALHOU: segunda com AwesomeAPI: alta "sobre sexta" Atualizado às 7h39, até 1 min de atraso, alta de 0,20% sobre quinta
+FALHOU: segunda: o $pot não fala do fechamento de quinta antes da aberturaO mercado abre às 9h. Na quinta eu fechei em R$ 5,7820.
+ok segunda: sem erro na página
+FALHOU: segunda só com o servidor: alta de 0,20% sobre sexta (antes: queda de 0,35% sobre quinta) Atualizado às 9h25, até 5 min de atraso, queda de 0,35% sobre quinta
+FALHOU: fontes caem às 14h01: o alerta "abaixo de 5,76" continua (antes disparava com o 5,747 das 9h04) []
+FALHOU: fontes caem no meio do pregão: não diz "Fechou às 9h04" Fechou às 9h04, última taxa recebida, queda de 0,61% sobre ontem
+FALHOU: sábado: a Mesa não chama a sexta de "hoje"/"Dólar agora" Assistir | Dólar agora | Dólar agora | Dólar no dia | Dólar no dia | Dólar no dia | Dólar no dia | Dólar no dia | Dólar no dia | Dólar no dia | Sex 11 dez · hoje | Qui 10 dez | Qua 09 dez | Ter 08 dez
+FALHOU: AwesomeAPI de 2 dias atrás não vira "Atualizado às" Atualizado às 17h00, até 1 min de atraso, alta de 0,10% sobre terça
+FALHOU: AwesomeAPI com bid "abc": fica a taxa da edição, sem NaN Dólar à vistaDado indisponívelÚltima leitura indisponívelSelic13,75%Fed4,00–4,25%À vistaOntem−0,50−0,40−0,30−0,20−0,10−0
+FALHOU: hoje.json sem cotacao e sem nada guardado: mensagem clara, sem erro e sem o exemplo de 02/12 Carregando os dados do dia…
+FALHOU: primeira abertura sem hoje.json: diz que não carregou (antes mostrava 02/12 como se fosse hoje) Foto de 02/12 às 12h02, demonstraçãoDólar à vistaR$ 5,587R$5,587Fechou às 12h02, de 02/12, sem a de hoje, alta de 0,01% 
+FALHOU: AwesomeAPI presa com o dia guardado: o preço aparece em até 6 s (antes: nunca) 6129 ms
+FALHOU: 1 h sem conexão: "Última taxa às 11h29, sem conexão" (antes: "Atualizado às 11h29") Fechou às 17h00, última taxa recebida, queda de 0,55% sobre ontem
+ok aparelho em São Paulo, Nova York ou Tóquio: mesmo horário de Brasília
+ok: 2 falhas: 15

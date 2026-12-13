@@ -1,0 +1,27 @@
+ok o $pot pergunta o apelido uma vez, depois de alguns segundos
+ok apelido guardado no celular (sem o @)
+ok não pergunta de novo
+ok painel da marca mostra @ana.souza
+ok sem marcar o aceite não manda código
+ok marcar o aceite limpa o aviso
+ok código mandado por e-mail
+ok código errado avisa
+ok código certo entra (sem senha)
+ok ao abrir o app de novo continua conectado, sem pedir código
+ok servidor guardou e-mail, apelido, telefone e o aceite dos termos
+ok servidor guardou o aceite de contato do Diego, com data
+ok servidor guardou lado e vencimentos
+ok código não fica guardado em texto
+ok segundo celular avisa que trouxe o que estava guardado
+ok segundo celular recebeu apelido, lado e vencimentos
+ok mudança no segundo celular sobe sozinha em até 1 minuto
+ok primeiro celular recebe a mudança ao voltar para o app
+ok caixa de contato aparece marcada
+ok desmarcar a caixa tira o aceite no servidor
+ok sair deste celular mantém as escolhas no aparelho
+ok apagar a conta tira tudo do servidor
+ok depois de apagar, o celular fica sem conta
+ok perfil tem links para Termos e Privacidade
+ok página termos publicada
+ok página privacidade publicada
+falhas: 0

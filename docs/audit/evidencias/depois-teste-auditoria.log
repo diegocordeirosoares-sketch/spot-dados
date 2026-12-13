@@ -1,0 +1,19 @@
+ok faixas: variação exata de 0,30% e 0,70% fica do lado certo (0 erros)
+ok número logo acima de 0,30% não aparece como "0,30%" (0,303%)
+ok 0,70% com ruído de conta é alta comum e aparece como 0,70%
+ok segunda com AwesomeAPI: alta "sobre sexta"
+ok segunda: o $pot não fala do fechamento de quinta
+ok segunda: sem erro na página
+ok segunda só com o servidor: alta de 0,20% sobre sexta (antes: queda de 0,35% sobre quinta)
+ok fontes caem às 14h01: o alerta "abaixo de 5,76" continua (antes disparava com o 5,747 das 9h04)
+ok fontes caem no meio do pregão: não diz "Fechou às 9h04"
+ok sábado: a Mesa não chama a sexta de "hoje"/"Dólar agora"
+ok sábado: "Fechou às 17h59 de sexta, 11/12" com o fechamento real
+ok AwesomeAPI de 2 dias atrás não vira "Atualizado às"
+ok AwesomeAPI com bid "abc": fica a taxa da edição, sem NaN
+ok hoje.json sem cotacao e sem nada guardado: mensagem clara, sem erro e sem o exemplo de 02/12
+ok primeira abertura sem hoje.json: diz que não carregou (antes mostrava 02/12 como se fosse hoje)
+ok AwesomeAPI presa com o dia guardado: o preço aparece em até 6 s (antes: nunca)
+ok 1 h sem conexão: "Última taxa às 11h29, sem conexão" (antes: "Atualizado às 11h29")
+ok aparelho em São Paulo, Nova York ou Tóquio: mesmo horário de Brasília
+ok: 18 falhas: 0

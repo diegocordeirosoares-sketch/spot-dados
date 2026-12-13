@@ -1,0 +1,25 @@
+ok sem aceite dos termos não manda código
+ok e-mail inválido recusado
+ok código enviado para o e-mail limpo
+ok código não fica guardado em texto
+ok pedir de novo antes de 1 minuto espera
+ok código errado conta tentativa
+ok código certo entra e guarda o aceite
+ok usar o app renova o acesso salvo, sem código
+ok código não vale duas vezes
+ok salva apelido, telefone e dados
+ok dados grandes recusados
+ok chave falsa não lê
+ok lê o perfil
+ok segundo aparelho pede código
+ok segundo aparelho recupera os dados
+ok depois de 5 erros o código morre
+ok mesmo IP pedindo muitos códigos é freado (4 recusados)
+ok sair deste aparelho
+ok aparelho que saiu não lê mais
+ok outro aparelho continua dentro
+ok apagar a conta
+ok nada da conta ficou guardado
+ok depois de apagar, nenhum aparelho lê
+ok sem a chave do Resend responde desligado
+falhas: 0

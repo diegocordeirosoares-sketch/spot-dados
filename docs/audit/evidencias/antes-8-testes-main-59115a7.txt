@@ -1,0 +1,8 @@
+campo-taxa exit=0
+atualizado exit=0
+grafico-solta exit=0
+conta-topo exit=0
+meu-dolar exit=0
+falas exit=0
+navegacao exit=0
+contraste exit=0

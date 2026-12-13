@@ -1,0 +1,8 @@
+ok vencimento anotado por último aparece no topo: Diego, seus US$ 100 mil de 01/01 custariam hojeR$ 575.000R$ 5.000 a mais desde as 20h30Criar aviso
+ok anotado hoje diz a hora, não a data: Diego, seus US$ 100 mil de 01/01 custariam hojeR$ 575.000R$ 5.000 a mais desde as 20h30Criar aviso
+ok ao voltar ao app o topo usa o valor novo: Diego, seus US$ 200 mil custariam hojeR$ 1.150.000R$ 10.000 a mais desde as 22h29Criar aviso
+ok depois de fechar e abrir, segue o valor novo: Diego, seus US$ 200 mil custariam hojeR$ 1.150.000R$ 10.000 a mais desde as 22h29Criar aviso
+ok anotado ontem diz "ontem": Diego, seus US$ 50 mil custariam hojeR$ 287.500R$ 7.500 a mais desde ontemCriar aviso
+ok anotado há dias diz a data (e "valeriam"): Diego, seus US$ 50 mil valeriam hojeR$ 287.500R$ 7.500 a mais desde 05/12Criar aviso
+ok vencimento vencido não toma o topo: Diego, seus US$ 50 mil custariam hojeR$ 287.500R$ 7.500 a mais desde 05/12Criar aviso
+falhas: 0
