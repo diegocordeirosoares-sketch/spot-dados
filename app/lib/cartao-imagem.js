@@ -615,12 +615,14 @@
     var par = function (lista, antes) { // colunas lado a lado: [rótulo, valor]
       return { h: function () { return antes + 120; }, d: function (y) { var col = SW / Math.max(2, lista.length); lista.forEach(function (it, i) { T('400 32px ' + F.sans, COR.cinza); Z.c.fillText(it[0], SX + i * col, y + antes + 34); T('600 54px ' + F.sans, COR.texto); Z.c.fillText(it[1], SX + i * col, y + antes + 100); }); } };
     };
-    var numero = function (rot, num, cor, selo) {
-      return { h: function () { return 60 + 230 + (selo ? 60 : 0); }, d: function (y) {
-        if (rot) { T('400 34px ' + F.sans, COR.cinza); Z.c.fillText(rot, SX, y + 44); }
+    // 13/12 (Diego): "Copom mantém a Selic em" e "Decisão do Fed" em letra maior e branca (grande)
+    var numero = function (rot, num, cor, selo, grande) {
+      var RH = grande ? 84 : 60;
+      return { h: function () { return RH + 230 + (selo ? 60 : 0); }, d: function (y) {
+        if (rot) { if (grande) { var tr = 50; T('500 ' + tr + 'px ' + F.sans, COR.texto); while (Z.c.measureText(rot).width > SW && tr > 34) { tr -= 2; Z.c.font = '500 ' + tr + 'px ' + F.sans; } Z.c.fillText(rot, SX, y + 58); } else { T('400 34px ' + F.sans, COR.cinza); Z.c.fillText(rot, SX, y + 44); } }
         var tn = 230; T('300 ' + tn + 'px ' + F.serif, cor); while (Z.c.measureText(num).width > SW && tn > 100) { tn -= 6; Z.c.font = '300 ' + tn + 'px ' + F.serif; }
-        Z.c.fillText(num, SX - 6, y + 60 + 200);
-        if (selo) { T('500 40px ' + F.sans, cor); Z.c.fillText(normal(selo), SX, y + 60 + 230 + 40); }
+        Z.c.fillText(num, SX - 6, y + RH + 200);
+        if (selo) { T('500 40px ' + F.sans, cor); Z.c.fillText(normal(selo), SX, y + RH + 230 + 40); }
       } };
     };
     // 12/12 (Diego): dado técnico termina numa tela própria "Por que é importante saber?" (o que é e por que mexe com o dólar)
@@ -645,17 +647,18 @@
         if (o.pe) { yy += 40; T('400 26px ' + F.sans, COR.cinza); quebrar(Z.c, o.pe, SW).forEach(function (l) { yy += 36; Z.c.fillText(l, SX, yy - 10); }); }
       } };
     };
+    var juntar = function (i0, nome) { var g = P0.slice(i0); g.forEach(function (q) { q.grp = nome + i0; }); if (g.length > 1) g[0].gh = function () { var t = 0; g.forEach(function (q) { t += q.h(); }); return t; }; };
     var fim = function () { if (info.saber) P0.push(saber(info.saber)); if (info.orientacao) P0.push(orientar(info.orientacao)); return P0; };
     if (info.tipo === 'dado') {
-      P.push(numero(info.rotAtual || 'Atual', info.atual, COR[info.cor] || COR.texto, info.selo));
-      var pp = info.projecao ? [['Projeção', info.projecao]] : []; if (info.anterior) pp.push(['Anterior', info.anterior]); if (pp.length) P.push(par(pp, 40));
+      var n0 = P0.length; P.push(numero(info.rotAtual || 'Atual', info.atual, COR[info.cor] || COR.texto, info.selo));
+      var pp = info.projecao ? [['Projeção', info.projecao]] : []; if (info.anterior) pp.push(['Anterior', info.anterior]); if (pp.length) P.push(par(pp, 40)); juntar(n0, 'nu');
       if (info.texto) P.push(txt('400 40px ' + F.sans, COR.suave, info.texto, 56, 40));
       if (info.fonte) P.push(fonteP('Fonte: ' + info.fonte));
       return fim();
     }
     if (info.tipo === 'motivo') {
-      P.push(numero(info.rotNum || 'Dólar agora', info.num, COR[info.cor] || COR.texto, info.selo));
-      var pm = []; if (info.cotacao) pm.push([info.rotCot || 'Cotação', info.cotacao]); if (info.ontem) pm.push(['Fechamento de ontem', info.ontem]); if (pm.length) P.push(par(pm, 40));
+      var m0 = P0.length; P.push(numero(info.rotNum || 'Dólar agora', info.num, COR[info.cor] || COR.texto, info.selo));
+      var pm = []; if (info.cotacao) pm.push([info.rotCot || 'Cotação', info.cotacao]); if (info.ontem) pm.push(['Fechamento de ontem', info.ontem]); if (pm.length) P.push(par(pm, 40)); juntar(m0, 'mo');
     }
     var ASSIN = /^\s*(mesa de c[âa]mbio|informa[çc][ãa]o para decis[õo]es financeiras)\.?\s*$/i;
     if (info.tipo === 'texto' || info.tipo === 'motivo') {
@@ -686,9 +689,12 @@
           } });
         }); P0.slice(l0).forEach(function (q) { q.grp = 'ln' + l0; }); }
         else if (b.t === 'destaque') {
-          P.push(numero(b.rot, b.num, COR.texto, null));
+          var d0 = P0.length;
+          P.push(numero(b.rot, b.num, COR.texto, null, b.grande));
           if (b.apoio) P.push(txt('600 42px ' + F.sans, '#8FB0FF', b.apoio, 58, 24));
           if (b.resto) P.push(txt('400 40px ' + F.sans, COR.suave, b.resto, 56, 30));
+          // 13/12 (Diego): número, "Subiu/Caiu" e a frase ficam juntos (antes o número ia na capa e o "Subiu" sozinho na tela 2)
+          var dq = P0.slice(d0); dq.forEach(function (q) { q.grp = 'dq' + d0; }); if (dq.length > 1) dq[0].gh = function () { var t = 0; dq.forEach(function (q) { t += q.h(); }); return t; };
           if (b.fonte) P.push(fonteP('Fonte: ' + b.fonte));
         } else if (b.t === 'titulo') { var tx0 = /[a-zà-ú]/.test(b.x) ? b.x : normal(b.x); tx0 = tx0.charAt(0).toUpperCase() + tx0.slice(1); P.push(Object.assign(txt('600 40px ' + F.sans, COR.texto, tx0, 54, 56), { junto: true })); }
         // 13/12 (Diego): agenda (itens com horário) em linhas compactas, horário à esquerda e o evento ao lado, para caber numa tela
@@ -726,7 +732,7 @@
               T('300 ' + tk + 'px ' + F.serif, COR.texto); Z.c.fillText(it.k, SX, y + ant + tk * .84); var yy = y + ant + tk + 6;
               if (sub) { T('400 34px ' + F.sans, COR.cinza); Z.c.fillText(sub.charAt(0).toUpperCase() + sub.slice(1), SX, yy + 30); yy += 50; }
               yy += 20; T('400 46px ' + F.sans, COR.suave); quebrar(Z.c, corpo, SW).forEach(function (l, k) { Z.c.fillText(l, SX, yy + (k + 1) * 64 - 16); });
-            } }, { bloco: longo })); }
+            } }, {})); } // 13/12: item longo não força tela própria; a lista inteira anda junta (ver grp)
           else P.push({ h: function () { Z.c.font = '400 40px ' + F.sans; return 30 + quebrar(Z.c, it.x, SW - 40).length * 56; }, d: function (y) {
             T('400 40px ' + F.sans, COR.suave); var ls = quebrar(Z.c, it.x, SW - 40); ls.forEach(function (l, k) { Z.c.fillText(l, SX + 40, y + 30 + (k + 1) * 56 - 14); });
             Z.c.fillStyle = COR.texto; Z.c.beginPath(); Z.c.arc(SX + 9, y + 30 + 30, 7, 0, Math.PI * 2); Z.c.fill();
@@ -761,13 +767,23 @@
       });
       return fim();
     }
+    var k0 = P0.length;
     (info.itens || []).forEach(function (it) {
       P.push({ h: function () { Z.c.font = '400 40px ' + F.sans; return 34 + quebrar(Z.c, it.texto, SW - 150).length * 54; }, d: function (y) {
         T('500 32px ' + F.sans, it.dest ? COR.azul : COR.cinza); Z.c.fillText(it.hora, SX, y + 34 + 40);
         T((it.dest ? '600' : '400') + ' 40px ' + F.sans, it.dest ? COR.texto : COR.suave); quebrar(Z.c, it.texto, SW - 150).forEach(function (l, k) { Z.c.fillText(l, SX + 150, y + 34 + (k + 1) * 54 - 14); });
       } });
     });
-    if (info.peRot && info.peValor) P.push(par([[normal(info.peRot), info.peValor + '  ' + info.pePct]], 40));
+    // 13/12 (Diego: "falta hierarquia"): o dólar do dia é o número principal do card: grande, com a seta e a cor do sentido,
+    // e fica inteiro numa tela (antes era uma linha pequena e solta, sem cor)
+    if (info.peRot && info.peValor) P.push({ h: function () { return 60 + 44 + 130 + 20; }, d: function (y) {
+      var yy = y + 60; Z.c.fillStyle = COR.fio; Z.c.fillRect(SX, y + 20, SW, 2);
+      T('400 34px ' + F.sans, '#9AA0A6'); Z.c.fillText(normal(info.peRot), SX, yy + 24); yy += 44;
+      T('300 120px ' + F.serif, COR.texto); Z.c.fillText(info.peValor, SX - 4, yy + 110); var vw = Z.c.measureText(info.peValor).width;
+      if (info.pePct) { var cp = COR[info.peSg] || COR.eq, seta = info.peSg === 'up' ? '▲ ' : info.peSg === 'dn' ? '▼ ' : ''; T('500 56px ' + F.sans, cp); Z.c.fillText(seta + info.pePct, SX + vw + 34, yy + 104); }
+    } });
+    // a lista de horários e o dólar do dia ficam juntos numa tela (se cabem); a capa não leva só um pedaço deles
+    var gi = P0.slice(k0); gi.forEach(function (q) { q.grp = 'it' + k0; }); if (gi.length > 1) gi[0].gh = function () { var t = 0; gi.forEach(function (q) { t += q.h(); }); return t > 1100 ? gi[0].h() + gi[1].h() : t; };
     return fim();
   }
 

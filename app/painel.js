@@ -1672,8 +1672,9 @@
     { k: 'Payroll', re: /\bpayroll\b/i, o: 'É o relatório mensal de emprego dos EUA. Sai em geral na primeira sexta-feira do mês.', p: 'Emprego forte nos EUA pode adiar cortes de juros por lá. Juro alto nos EUA atrai dinheiro do mundo todo e tende a fortalecer o dólar, aqui também.' },
     { k: 'CPI', re: /\bCPI\b/, o: 'É a inflação ao consumidor dos EUA, divulgada todo mês.', p: 'Inflação alta nos EUA pode fazer o Fed segurar os juros altos por mais tempo. Isso tende a fortalecer o dólar no mundo todo.' },
     { k: 'PCE', re: /\bPCE\b/, o: 'É a medida de inflação dos EUA que o Fed mais acompanha. Olha os gastos das famílias americanas.', p: 'É a régua que o Fed usa para decidir os juros. Se vem alta, os cortes podem demorar, e o dólar tende a ganhar força.' },
-    { k: 'Copom', re: /\bCopom\b|\bSelic\b/i, o: 'O Copom é o comitê do Banco Central que decide a Selic, a taxa básica de juros do Brasil. Se reúne a cada 45 dias, mais ou menos.', p: 'Juro alto no Brasil atrai dinheiro de fora e tende a fortalecer o real. Corte de juros pode tirar esse atrativo, e o dólar pode subir.' },
-    { k: 'Fed', re: /\bFed\b|\bFOMC\b/, o: 'É o Banco Central dos EUA. Decide os juros americanos, que servem de referência para o mundo todo.', p: 'Quando o Fed mexe nos juros, o dinheiro do mundo muda de lugar. Juro mais alto nos EUA tende a fortalecer o dólar; corte costuma aliviar.' },
+    // 13/12 (Diego): explicar quem decide (Fomc lá, Copom aqui) e por que acompanhar
+    { k: 'Copom', re: /\bCopom\b|\bSelic\b/i, o: 'O Copom é o Comitê de Política Monetária do Banco Central do Brasil. É ele que decide a Selic, a taxa básica de juros do país, em reuniões a cada 45 dias, mais ou menos.', p: 'A Selic mexe no custo do dinheiro e no dólar. Juro alto no Brasil atrai dinheiro de fora e tende a fortalecer o real. Corte de juros pode tirar esse atrativo, e o dólar pode subir. Para quem paga ou recebe em dólar, a decisão pode mudar o preço da próxima operação.' },
+    { k: 'Fed', re: /\bFed\b|\bFOMC\b/, o: 'É o Banco Central dos EUA. Quem decide os juros lá é o FOMC, o comitê de política monetária do Fed, assim como o Copom decide a Selic no Brasil. Ele se reúne oito vezes por ano.', p: 'Os juros americanos são a referência para o mundo todo. Quando o Fed mexe neles, o dinheiro do mundo muda de lugar. Juro mais alto nos EUA tende a fortalecer o dólar; corte costuma aliviar. Por isso a decisão pode chegar ao seu câmbio aqui no Brasil no mesmo dia.' },
     { k: 'Juros EUA 10 anos', re: /\b(juros?|taxa|treasur\w*)\b[^.]{0,20}\b10 anos\b|\btreasur(y|ies)\b/i, o: 'É quanto o governo americano paga para pegar dinheiro emprestado por 10 anos. Serve de referência para investimentos no mundo todo.', p: 'Quando esse juro sobe, aplicar nos EUA fica mais atraente e o dinheiro tende a sair de países como o Brasil, então o dólar pode subir. Quando cai, a pressão costuma aliviar.' },
     { k: 'PMI', re: /\bPMI\b|\bISM\b/, o: 'É a pesquisa com gerentes de compras das empresas. Acima de 50 indica atividade crescendo; abaixo de 50, perdendo força.', p: 'É um dos primeiros sinais do mês sobre a economia. Atividade forte nos EUA pode adiar cortes de juros e fortalecer o dólar.' },
     { k: 'Focus', re: /\bFocus\b/, o: 'É a pesquisa semanal do Banco Central com as projeções de economistas para inflação, PIB, Selic e dólar.', p: 'Mostra para onde o mercado acha que a economia vai. Mudanças fortes nas projeções podem mexer com os juros e com o dólar.' },
@@ -1765,14 +1766,25 @@
     var faixa = !!m[2], antes = t.slice(0, m.index).replace(/[,;:\s]*(para|em|a|de)?\s*$/i, '').trim(), depois = t.slice(m.index + m[0].length).replace(/^[\s,.;:]+/, '').trim();
     var juros = /juro|fed|copom|selic|taxa/i.test((titulo || '') + ' ' + t), selic = /copom|selic/i.test((titulo || '') + ' ' + t);
     antes = antes.replace(/^(a\s+)?(taxa\s+)?selic\s+/i, '').trim(); depois = depois.replace(/^ao\s+ano\b[\s,.;:]*/i, '').trim();
-    return { rot: faixa ? (selic ? 'Selic entre' : juros ? 'Juros entre' : 'Entre') : (selic ? 'Selic em' : juros ? 'Juros em' : ''), num: faixa ? m[1] + ' e ' + m[2] : m[1],
+    // 13/12 (Diego): "o texto correto não é mantida, é Copom mantém" e, nos EUA, "Decisão do Fed", em letra maior
+    var acao = /mant(id|ém|eve|em)/i.test(antes + ' ' + t) ? 'mantém' : /\b(alta|sob|subi|elev)/i.test(antes) ? 'sobe' : /\b(corte|cort|reduz|baix|queda)/i.test(antes) ? 'corta' : '';
+    var rot;
+    if (selic) {
+      rot = acao === 'sobe' ? 'Copom sobe a Selic para' : acao === 'corta' ? 'Copom corta a Selic para' : acao === 'mantém' ? 'Copom mantém a Selic em' : 'Selic em';
+      if (acao === 'mantém') antes = antes.replace(/^(foi\s+)?mantid[ao]s?\b[\s,]*/i, '').trim();
+    } else if (/fed|fomc/i.test((titulo || '') + ' ' + t)) {
+      rot = 'Decisão do Fed';
+      if (acao === 'mantém' && /^(os\s+)?(juros\s+)?(foram\s+)?mantid[ao]s?$/i.test(antes)) antes = 'Juros mantidos';
+      else if (!antes) antes = faixa ? 'Juros entre' : 'Juros em';
+    } else rot = faixa ? (juros ? 'Juros entre' : 'Entre') : (juros ? 'Juros em' : '');
+    return { rot: rot, num: faixa ? m[1] + (selic || rot === 'Decisão do Fed' ? ' a ' : ' e ') + m[2] : m[1], grande: !!(selic || rot === 'Decisão do Fed'),
       apoio: antes ? antes.charAt(0).toUpperCase() + antes.slice(1) : '', resto: depois ? depois.charAt(0).toUpperCase() + depois.slice(1).replace(/\.?\s*$/, '.') : '' };
   }
   function blocosDestaque(dq, fonte) {
-    return [{ t: 'destaque', rot: dq.rot, num: dq.num, apoio: dq.apoio, resto: dq.resto, fonte: fonte || '' }];
+    return [{ t: 'destaque', rot: dq.rot, num: dq.num, apoio: dq.apoio, resto: dq.resto, fonte: fonte || '', grande: !!dq.grande }];
   }
   function htmlDestaque(dq, cls) {
-    return '<span class="' + cls + '">' + (dq.rot ? '<small>' + esc(dq.rot) + '</small>' : '') + '<strong>' + esc(dq.num) + '</strong>' + (dq.apoio ? '<em>' + esc(dq.apoio) + '</em>' : '') + '</span>';
+    return '<span class="' + cls + '">' + (dq.rot ? '<small' + (dq.grande ? ' class="dq-grande"' : '') + '>' + esc(dq.rot) + '</small>' : '') + '<strong>' + esc(dq.num) + '</strong>' + (dq.apoio ? '<em>' + esc(dq.apoio) + '</em>' : '') + '</span>';
   }
   function fatoForte(x) {
     var s = x.d.serie || [], fs = fatosDoDia(x.d).filter(function (f) { return !f.textoId || f.frase; });
@@ -1811,22 +1823,45 @@
     ['imagens/reserva/r6.jpg', 'Valter Campanato/Agência Brasil'], ['imagens/reserva/r7.jpg', 'Rafa Neddermeyer/Agência Brasil']];
   // cada chave fica com a sua imagem; a próxima chave pega uma que ainda não saiu (só repete depois das 8)
   var RES_DE = {}, RES_ORDEM = [];
-  function fotoReserva(chave) {
-    var k = String(chave || ''), ix = RES_DE[k];
+  // 13/12 (Diego: "fala dos EUA e tem imagem de uma nota de real"): cada foto da reserva tem país. Assunto dos EUA
+  // (Fed, payroll, CPI, juros americanos) só usa nota de dólar; assunto do Brasil (Copom, IPCA, BC) usa real e BC.
+  var PAIS_RES = ['US', 'BR', 'BR', 'US', 'US', 'BR', 'US', 'BR'];
+  var RX_US = /\beua\b|estados unidos|american[oa]s?\b|\bfed\b|fomc|federal reserve|payroll|powell|treasur|\bcpi\b|\bpce\b|\bjolts\b|nova york|wall street|\bs&p\b|nasdaq|dow jones|casa branca|trump/i;
+  var RX_BR = /copom|selic|ipca|\bigp|\bbc\b|banco central do brasil|galípolo|haddad|ibovespa|\bptax\b|tesouro nacional|\bibge\b|caged|brasil(?!eiro em)/i;
+  function paisDoAssunto(txt) { var t = String(txt || ''), u = RX_US.test(t), b = RX_BR.test(t); return u && !b ? 'US' : b && !u ? 'BR' : ''; }
+  function fotoReserva(chave, pais) {
+    var k = String(chave || '') + (pais ? '|' + pais : ''), ix = RES_DE[k];
     if (ix == null) {
       var h = 0; for (var i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0;
-      var recentes = RES_ORDEM.slice(-(RESERVA.length - 1)); ix = h % RESERVA.length;
-      for (var n = 0; n < RESERVA.length && recentes.indexOf(ix) >= 0; n++) ix = (ix + 1) % RESERVA.length;
+      var ok = function (j) { return !pais || PAIS_RES[j] === pais; }, cand = RESERVA.map(function (r, j) { return j; }).filter(ok);
+      var recentes = RES_ORDEM.slice(-(cand.length - 1)); ix = cand[h % cand.length];
+      for (var n = 0; n < cand.length && recentes.indexOf(ix) >= 0; n++) ix = cand[(cand.indexOf(ix) + 1) % cand.length];
       RES_DE[k] = ix; RES_ORDEM.push(ix);
     }
     return { url: RESERVA[ix][0], credito: RESERVA[ix][1] };
   }
+  // foto de fato/texto: a da rotina (Agência Brasil) vale, menos em assunto dos EUA, que vai sempre para nota de dólar
+  function fotoDoAssunto(ft, chave, txt) {
+    var pais = paisDoAssunto(txt);
+    if (ft && pais !== 'US' && /\/Ag[êe]ncia Brasil$/.test(ft.credito || '')) { var f = fotoSegura(ft); if (f) return f; }
+    return fotoReserva(chave, pais);
+  }
+  // a foto é uma das notas de dólar da reserva?
+  function fotoDolar(ft) { return !!ft && RESERVA.some(function (r, j) { return PAIS_RES[j] === 'US' && r[0] === ft.url; }); }
+  // última conferência antes da imagem: assunto dos EUA nunca sai com nota de real, BC brasileiro ou foto da Agência Brasil
+  function acertarFotoPais(info) {
+    if (!info) return;
+    var bl = (info.blocos || []).map(function (b) { return [b.x, b.k, b.rot].join(' '); }).join(' ');
+    var pais = paisDoAssunto([info.manchete, info.rotulo].join(' ')) || paisDoAssunto([info.manchete, info.texto, bl].join(' '));
+    if (pais === 'US' && !fotoDolar(info.foto)) info.foto = fotoReserva((info.data || '') + ':' + (info.manchete || ''), 'US');
+  }
   function fotoDoResultado(chave, pais, usadas) {
-    var ordem = pais === 'BR' ? [2, 5, 7, 1, 0, 3, 4, 6] : [0, 3, 4, 6, 2, 5, 7, 1], k = String(chave), h = 0;
+    // só fotos do país do assunto (China e outros: nota de dólar); sem uma livre, repete uma do mesmo país
+    var p = pais === 'BR' ? 'BR' : 'US', ordem = p === 'BR' ? [2, 5, 7, 1] : [0, 3, 4, 6], k = String(chave), h = 0;
     for (var i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0;
-    var tema = 4, ini = h % tema;
-    for (var n = 0; n < ordem.length; n++) { var ix = ordem[n < tema ? (ini + n) % tema : n]; if (usadas.indexOf(RESERVA[ix][0]) < 0) return { url: RESERVA[ix][0], credito: RESERVA[ix][1] }; }
-    return fotoReserva(chave);
+    var ini = h % ordem.length;
+    for (var n = 0; n < ordem.length; n++) { var ix = ordem[(ini + n) % ordem.length]; if (usadas.indexOf(RESERVA[ix][0]) < 0) return { url: RESERVA[ix][0], credito: RESERVA[ix][1] }; }
+    return fotoReserva(chave, p);
   }
   function fotoDoDado(x, f) {
     var fm = EXTRA.fotosMesa && EXTRA.fotosMesa[x.data + ':' + f.id];
@@ -2173,6 +2208,7 @@
     // 12/12 (Diego): dado técnico ganha a tela "Por que é importante saber?" no fim da sequência
     if (!comoRecado && info.tipo === 'texto' && /^\s*agenda do c[âa]mbio/i.test(info.manchete || '')) agendaDoPost(info);
     else if (!comoRecado && !info.saber && (info.tipo === 'texto' || info.tipo === 'dado')) info.saber = saberDe(info.manchete);
+    if (!comoRecado || comoRecado === 'grafico') acertarFotoPais(info);
     var feito = comoRecado === 'grafico' ? SpotCartaoImagem.grafico(info) : comoRecado === 'audio' ? SpotCartaoImagem.audio(info).then(SpotCartaoImagem.emPe) : comoRecado ? SpotCartaoImagem.recado(info).then(SpotCartaoImagem.emPe) : SpotCartaoImagem.stories(info);
     feito.then(function (res) {
       var blobs = (Array.isArray(res) ? res : [res]).filter(Boolean); if (!blobs.length) return;
@@ -2307,7 +2343,7 @@
         var usadas = CARTOES.map(function (c) { return c.foto && c.foto.url; }).concat(ftDia ? [ftDia.url] : []);
         // o robô às vezes baixa a mesma foto da reserva (mesmo crédito): conta como usada
         CARTOES.concat(ftDia ? [{ foto: ftDia }] : []).forEach(function (c) { var cr = c.foto && c.foto.credito; RESERVA.forEach(function (rv) { if (cr && rv[1] === cr && /Casal|Neddermeyer/.test(cr) && /mesa-|fotos\//.test(c.foto.url)) usadas.push(rv[0]); }); });
-        if (!ft || usadas.indexOf(ft.url) >= 0) ft = fotoDoResultado(x.data + ':' + f.id, ev.pais, usadas);
+        if (!ft || usadas.indexOf(ft.url) >= 0 || (ev.pais === 'US' && !fotoDolar(ft))) ft = fotoDoResultado(x.data + ':' + f.id, ev.pais, usadas);
         var paisR = ev.pais ? (ev.pais === 'US' ? 'EUA' : ev.pais === 'BR' ? 'Brasil' : ev.pais) : '', frR = r.frase.replace(/;\s*(\S)/g, function (m, c) { return '. ' + c.toUpperCase(); }).replace(/\.?\s*$/, '.');
         var dq = destaqueDoResultado(r.frase, f.titulo);
         info.tipo = 'texto'; info.sub = 'Resultado'; info.rotulo = rotDia(x.data) + '  ·  ' + horaDe(r.em || f.em) + (paisR ? '  ·  ' + paisR : '');
@@ -3216,7 +3252,7 @@
     { k: 'Payroll', re: /\bpayroll\b/i, x: 'É o relatório mensal de emprego dos EUA, que sai em geral na primeira sexta do mês. Mexe com a expectativa de juros por lá e, por isso, com o dólar no mundo todo.' },
     { k: 'Copom', re: /\bCopom\b/i, x: 'É o comitê do Banco Central que decide a Selic, a taxa básica de juros do Brasil. Se reúne a cada 45 dias, mais ou menos.' },
     { k: 'Selic', re: /\bSelic\b/i, x: 'É a taxa básica de juros do Brasil. Juro alto aqui atrai capital estrangeiro, o que fortalece o real, ou seja, o dólar pode cair.' },
-    { k: 'Fed', re: /\bFed\b/, x: 'É o Banco Central dos EUA. Quando ele mexe nos juros americanos, o dinheiro do mundo muda de lugar e o dólar sente.' },
+    { k: 'Fed', re: /\bFed\b/, x: 'É o Banco Central dos EUA. Quem decide os juros lá é o FOMC, o comitê do Fed, como o Copom faz com a Selic no Brasil. Quando os juros americanos mudam, o dinheiro do mundo muda de lugar e o dólar sente.' },
     { k: 'DXY', re: /\bDXY\b/, x: 'É o índice que mede a força do dólar contra seis moedas fortes, como euro e iene. DXY subindo quer dizer dólar forte no mundo.' },
     { k: 'EWZ', re: /\bEWZ\b/, x: 'É um fundo negociado em Nova York que reúne ações brasileiras. De madrugada, mostra como o investidor de fora está olhando para o Brasil.' },
     { k: 'Swap cambial', re: /\bswaps?( cambia(l|is))?\b/i, x: 'É um leilão em que o Banco Central oferece proteção contra a alta do dólar sem vender as reservas. Costuma acalmar a cotação.' },
