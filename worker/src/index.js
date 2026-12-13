@@ -12,6 +12,7 @@ const URL_DOLAR = 'https://economia.awesomeapi.com.br/json/last/USD-BRL';
 // 07/12: a AwesomeAPI responde 429 (cota) para os IPs da Cloudflare; o Yahoo (BRL=X) entra como reserva e também
 // preenche a linha do dia de 5 em 5 minutos desde as 9h quando o servidor ficou sem gravar.
 const URL_YAHOO = 'https://query1.finance.yahoo.com/v8/finance/chart/BRL=X?interval=5m&range=1d';
+import { liberado } from './trava.js';
 const URL_HOJE = 'https://raw.githubusercontent.com/diegocordeirosoares-sketch/spot-dados/main/hoje.json';
 const URL_DIEGO = 'https://raw.githubusercontent.com/diegocordeirosoares-sketch/spot-dados/main/diego.json';
 const MAX_ALERTAS = 4;
@@ -314,7 +315,8 @@ export async function rotina(env, agora = new Date(), fetcher = fetch) {
     const dg = await pegarJSON(URL_DIEGO, fetcher);
     // 13/12 (auditoria): título da notificação sem emoji (regra do Diego), mesmo se a rotina mandar
     const semEmoji = (x) => String(x || '').replace(/[\u{1F53B}\u{1F4C9}]/gu, '▼').replace(/[\u{1F53A}\u{1F4C8}]/gu, '▲').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/\s+/g, ' ').trim();
-    const itens = (dg.textos || []).map((t) => ({ id: 't:' + t.id, titulo: semEmoji(t.titulo), em: t.publicadoEm || t.criadoEm, tipo: t.tipo, resumo: t.resumo, texto: t.texto }));
+    // 13/12 (qualidade): texto retido pela trava ou fora do tom não vira aviso (nem fica marcado como visto) até ser validado
+    const itens = (dg.textos || []).filter(liberado).map((t) => ({ id: 't:' + t.id, titulo: semEmoji(t.titulo), em: t.publicadoEm || t.criadoEm, tipo: t.tipo, resumo: t.resumo, texto: t.texto }));
     if (dg.audio && dg.audio.id) itens.push({ id: 'a:' + dg.audio.id, titulo: dg.audio.titulo || 'Áudio do Diego', em: dg.audio.em, audio: true });
     const est = (await env.INSCRICOES.get('estado:diego', 'json')) || null;
     const vistos = new Set(est ? est.ids : []);

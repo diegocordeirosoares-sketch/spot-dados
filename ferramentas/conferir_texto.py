@@ -63,7 +63,7 @@ def variacao(hoje):
     return ((v / ant - 1) * 100 if v and ant else None), vals
 
 
-def problemas(texto, tipo, hoje=None, tol_pct=0.06):
+def problemas(texto, tipo, hoje=None, tol_pct=0.06, hoje_iso=None):
     erros = []
     t = re.sub(r'[*_]', '', limpar(texto))
     for rx, nome in PROIBIDO:
@@ -77,7 +77,7 @@ def problemas(texto, tipo, hoje=None, tol_pct=0.06):
     if abs(var) < 1e-9:
         return erros
     ed = ((hoje or {}).get('edicao') or {}).get('data')
-    if ed and ed != datetime.datetime.now(BR).date().isoformat():
+    if ed and ed != (hoje_iso or datetime.datetime.now(BR).date().isoformat()):
         return erros  # o hoje.json não é de hoje: não dá para conferir contra ele
     # revisão 13/12: confere só o trecho "dólar ... verbo [de] X%". Antes, uma palavra como "máxima" em qualquer
     # parte da frase pulava a manchete inteira, e o primeiro % de outro assunto (Selic 15%) bloqueava texto certo.

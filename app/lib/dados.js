@@ -14,9 +14,23 @@
     return fetch(url).then(function (r) { return r.json(); });
   }
 
+  // 13/12 (qualidade): trava de tom, a mesma de ferramentas/conferir_texto.py e worker/src/trava.js
+  // (ferramentas/teste-trava-sincronia.mjs confere que as três batem). Texto da rotina que cai aqui não aparece;
+  // texto do Diego só aparece se estiver sem bloqueio ou validado por ele.
+  var PROIBIDO = [
+    /\b(ACC|ACE|NDF)\b/, /\bD\s?\+\s?\d\b/,
+    /\bsem\s+tarifas?\b|\btarifas?\s+(de\s+contrato|banc[áa]rias?|da\s+remessa|do\s+c[âa]mbio)/i,
+    /\bfech(e|ar|a)\s+(o\s+|seu\s+|o\s+seu\s+)?c[âa]mbio\b/i,
+    /\b(vai|irá|ir[aá])\s+(subir|cair|disparar|despencar|chegar\s+a)\b|\bcom\s+certeza\b|\bcertamente\b|\bgarantid[oa]\b/i
+  ];
+  function proibido(x) { var t = String(x || '').replace(/[*_]/g, ''); return PROIBIDO.some(function (rx) { return rx.test(t); }); }
+  function liberado(t) { if (!t || t.validado) return true; if (t.bloqueio && t.bloqueio.length) return false; return !proibido([t.titulo, t.texto, t.resumo].join('\n')); }
+
   // Junta a cotação ao vivo (se ligada nas opções) com a edição do dia.
   function juntar(d, viva, fonte) {
     d._fonte = fonte || null;
+    if (d.resumo && proibido(d.resumo)) d.resumo = null;
+    if (d.leitura && d.leitura.texto && proibido(d.leitura.texto)) d.leitura = Object.assign({}, d.leitura, { texto: null });
     // 07/12 (Diego: sumiu o histórico no fim de semana): sábado e domingo não há pregão. A AwesomeAPI
     // às vezes manda cotação com data do fim de semana; aí o app achava que era um dia novo e trocava a
     // linha de sexta por um ponto só. No fim de semana a cotação ao vivo é ignorada e fica o fechamento.
@@ -69,7 +83,7 @@
     // 12/12 (Diego): depois da meia-noite (e no fim de semana) o diego.json ainda é do último dia útil, o mesmo da edição
     // mostrada; antes ele era descartado e as notícias do fim do dia sumiam até o arquivo do histórico sair.
     if (!dg || dg.versao !== 1 || (dg.data !== hojeBR() && dg.data !== (d && (d._dataHoje || (d.edicao && d.edicao.data))))) return d;
-    var textos = (dg.textos || []).filter(function (t) { return t && t.id && t.texto; });
+    var textos = (dg.textos || []).filter(function (t) { return t && t.id && t.texto && liberado(t); });
     // o mesmo título publicado duas vezes (texto corrigido): fica só o mais novo
     var porTitulo = {};
     textos.forEach(function (t) { var k = String(t.titulo || '').toLowerCase(), q = porTitulo[k]; if (!q || new Date(t.publicadoEm || t.criadoEm) > new Date(q.publicadoEm || q.criadoEm)) porTitulo[k] = t; });
@@ -145,5 +159,5 @@
     return null;
   }
 
-  raiz.SpotDados = { hojeBR: hojeBR, itensDiego: itensDiego, carregar: carregar, assinar: assinar, injetar: injetar, lerMemoria: lerMemoria, gravarMemoria: gravarMemoria, aviso: aviso };
+  raiz.SpotDados = { proibido: proibido, liberado: liberado, hojeBR: hojeBR, itensDiego: itensDiego, carregar: carregar, assinar: assinar, injetar: injetar, lerMemoria: lerMemoria, gravarMemoria: gravarMemoria, aviso: aviso };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

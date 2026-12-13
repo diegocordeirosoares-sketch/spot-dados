@@ -1,0 +1,125 @@
+{
+  "_sobre": "Suíte de qualidade do $pot (13/12/2026). Rode com: python3 ferramentas/qualidade.py. Teste 'critico' que falha BLOQUEIA a versão (GitHub e publicação). 'aviso' só informa. Teste novo entra aqui; nenhum sai sem o OK do Diego.",
+  "testes": [
+    {
+      "nome": "Trava de texto (tom e números)",
+      "cmd": "python3 ferramentas/teste-conferir-texto.py",
+      "nivel": "critico",
+      "area": "textos IA"
+    },
+    {
+      "nome": "Vigia dos dados (casos de erro)",
+      "cmd": "python3 ferramentas/teste-vigia.py",
+      "nivel": "critico",
+      "area": "dados"
+    },
+    {
+      "nome": "Trava igual no app, servidor e robôs",
+      "cmd": "node ferramentas/teste-trava-sincronia.mjs",
+      "nivel": "critico",
+      "area": "textos IA"
+    },
+    {
+      "nome": "Login e ataques à conta",
+      "cmd": "node ferramentas/teste-conta-ataques.mjs",
+      "nivel": "critico",
+      "area": "segurança"
+    },
+    {
+      "nome": "Conta no servidor",
+      "cmd": "node ferramentas/teste-conta-servidor.mjs",
+      "nivel": "critico",
+      "area": "segurança"
+    },
+    {
+      "nome": "Perfil no servidor",
+      "cmd": "node ferramentas/teste-perfil.mjs",
+      "nivel": "critico",
+      "area": "segurança",
+      "web": true
+    },
+    {
+      "nome": "Avisos do iPhone (montagem)",
+      "cmd": "node ferramentas/teste-apns.mjs",
+      "nivel": "critico",
+      "area": "notificações"
+    },
+    {
+      "nome": "Navegação (abas, menus, voltar)",
+      "cmd": "node ferramentas/teste-navegacao.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
+    },
+    {
+      "nome": "Falas do $pot sem corte",
+      "cmd": "node ferramentas/teste-falas.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
+    },
+    {
+      "nome": "Contraste em 228 telas",
+      "cmd": "node ferramentas/teste-contraste.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
+    },
+    {
+      "nome": "Topo com a conta",
+      "cmd": "node ferramentas/teste-conta-topo.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
+    },
+    {
+      "nome": "Atualizado às / Fechou às",
+      "cmd": "node ferramentas/teste-atualizado.js",
+      "nivel": "critico",
+      "area": "cotação",
+      "web": true
+    },
+    {
+      "nome": "Campo de taxa do alerta",
+      "cmd": "node ferramentas/teste-campo-taxa.js",
+      "nivel": "critico",
+      "area": "alertas",
+      "web": true
+    },
+    {
+      "nome": "Gráfico solta o dedo",
+      "cmd": "node ferramentas/teste-grafico-solta.js",
+      "nivel": "critico",
+      "area": "gráfico",
+      "web": true
+    },
+    {
+      "nome": "Meu dólar (moedas, lados, cores)",
+      "cmd": "node ferramentas/teste-meu-dolar.js",
+      "nivel": "critico",
+      "area": "Meu dólar",
+      "web": true
+    },
+    {
+      "nome": "Meu dólar (valor e data juntos)",
+      "cmd": "node ferramentas/teste-meu-dolar-data.js",
+      "nivel": "critico",
+      "area": "Meu dólar",
+      "web": true
+    },
+    {
+      "nome": "Auditoria: segunda, sábado, sem conexão, alertas, faixas",
+      "cmd": "node ferramentas/teste-auditoria.js",
+      "nivel": "critico",
+      "area": "cotação",
+      "web": true
+    },
+    {
+      "nome": "Mesa",
+      "cmd": "node ferramentas/teste-mesa.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
+    }
+  ]
+}

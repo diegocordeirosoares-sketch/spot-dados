@@ -8,7 +8,11 @@ on:
 permissions:
   contents: read
 jobs:
+  # 13/12 (qualidade): o servidor só publica se a suíte de qualidade passar
+  qualidade:
+    uses: ./.github/workflows/qualidade.yml
   publicar:
+    needs: qualidade
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

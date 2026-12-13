@@ -1,0 +1,51 @@
+# Vigia dos dados do $pot (13/12/2026). Confere cotação, gráfico, notícias, agenda, textos de IA, juros e as fontes.
+# - Texto da rotina que fere a trava sai do ar na hora (fica nulo até alguém validar) e o motivo vai no commit.
+# - Problema crítico abre (ou atualiza) um alerta nas Issues do GitHub com o rótulo "vigia" (o GitHub manda e-mail ao Diego).
+# - Quando tudo volta ao normal, o alerta é fechado sozinho.
+name: Vigia dos dados
+on:
+  push:
+    branches: [main]
+    paths: [hoje.json, diego.json, juros.json, ferramentas/vigia_dados.py, .github/workflows/vigia.yml]
+  schedule:
+    - cron: '*/30 11-21 * * 1-5'   # a cada 30 min, das 8h às 18h30 de Brasília
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: vigia
+  cancel-in-progress: false
+jobs:
+  vigiar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - name: Conferir
+        id: v
+        run: |
+          EXTRA=""; [ "${{ github.event_name }}" = "schedule" ] && EXTRA="--fontes"
+          set +e; python3 ferramentas/vigia_dados.py --ao-vivo --corrigir --relatorio /tmp/vigia.json $EXTRA | tee /tmp/vigia.txt; echo "codigo=$?" >> "$GITHUB_OUTPUT"
+          { echo '## Vigia dos dados'; echo '```'; cat /tmp/vigia.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Tirar do ar o texto errado
+        run: |
+          if ! git diff --quiet hoje.json; then
+            git config user.name "Vigia do \$pot"; git config user.email "vigia@users.noreply.github.com"
+            git commit -am "Vigia: texto retirado do ar até ser validado" -m "$(grep CRITICO-CORRIGIDO /tmp/vigia.txt)"
+            for i in 1 2 3 4; do git pull --rebase -q origin main && git push origin HEAD:main && exit 0; sleep $((i*10)); done; exit 1
+          fi
+      - name: Alerta
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create vigia --color D7263D --description "Alerta do vigia dos dados" --force >/dev/null 2>&1 || true
+          N=$(gh issue list --label vigia --state open --json number -q '.[0].number')
+          if grep -q '^CRITICO ' /tmp/vigia.txt; then
+            CORPO="$(printf 'O vigia achou problema crítico (%s).\n\n```\n%s\n```\nRodada: %s/%s/actions/runs/%s' "$(date -u +%d/%m\ %H:%MZ)" "$(grep -E '^(CRITICO|AVISO)' /tmp/vigia.txt)" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID")"
+            if [ -n "$N" ]; then gh issue comment "$N" --body "$CORPO"; else gh issue create --label vigia --title "Vigia: informação errada ou desatualizada no \$pot" --body "$CORPO"; fi
+            exit 1
+          elif [ -n "$N" ]; then
+            gh issue comment "$N" --body "Tudo certo de novo ($(date -u +%d/%m\ %H:%MZ)). Fechando o alerta." && gh issue close "$N"
+          fi

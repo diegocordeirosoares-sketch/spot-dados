@@ -1,0 +1,57 @@
+# Sistema de qualidade do $pot
+
+Criado em 13/12/2026, depois da auditoria completa (docs/audit/). Pedido do Diego: a qualidade do app deixa de depender de auditoria manual e passa a fazer parte do próprio sistema.
+
+**Regra:** nenhuma mudança de código, de texto da rotina (prompt), de dado ou de função nova vai ao ar sem passar por isto. Vale para qualquer pessoa ou Claude que mexer no projeto.
+
+## As 4 camadas
+
+| Camada | O que faz | Onde | Quando roda | O que bloqueia |
+|---|---|---|---|---|
+| 1. Suíte de testes | 18 testes: telas, cotação, gráfico, Meu dólar, alertas, textos, segurança, avisos | `ferramentas/qualidade.py` + `ferramentas/qualidade.json` | a cada push nos branches `claude/**` e no `main`; antes de publicar o servidor e antes do TestFlight | servidor de avisos e TestFlight não publicam com falha crítica |
+| 2. Trava na entrada | recusa texto da IA com produto, prazo, tarifa, "fechar câmbio", previsão, ou % do dólar que não bate com os dados | `ferramentas/conferir_texto.py` (usada por `publicar_hoje.py` e `enviar_gerencial.py`) | toda vez que a rotina publica | o texto não vai ao ar (comando para, ou vai para a caixa do gerencial com o motivo) |
+| 3. Vigia dos dados | confere cotação x gráfico, variação x conta, fechamento x base, pontos fora da curva, horas no futuro, notícia e agenda, esperado x resultado, textos, juros, edição atrasada, fontes paradas e fontes que se contradizem | `ferramentas/vigia_dados.py` + `.github/workflows/vigia.yml` | a cada mudança de hoje.json, diego.json, juros.json e a cada 30 min no pregão | texto errado sai do ar sozinho; problema crítico abre alerta |
+| 4. Guarda no app e no servidor | mesmo sem o vigia, o app não mostra e o servidor não manda aviso de texto fora do tom ou retido pela trava; cotação inválida, velha ou que foge 3% é ignorada | `app/lib/dados.js`, `app/web.js`, `worker/src/trava.js` | em todo celular, a cada abertura; no servidor, a cada 5 min | a informação não aparece e o aviso não sai |
+
+A trava de tom existe em três lugares (robôs, app, servidor). `ferramentas/teste-trava-sincronia.mjs` garante que as três dão o mesmo resultado; mudou uma, muda as três.
+
+## Validação humana
+
+- Texto retido pela trava fica na caixa do gerencial com o motivo (`bloqueio`). Se o Diego aprovar, o gerencial grava `validado` e aí ele aparece no app e vira aviso.
+- Texto da edição do dia retirado pelo vigia fica nulo; a rotina publica de novo com o texto corrigido.
+- Problema que não é texto (cotação, gráfico, fechamento, fontes) não se corrige sozinho: o alerta pede que alguém confira na fonte oficial.
+
+## Alertas
+
+- Ficam nas Issues do GitHub com o rótulo **vigia** (o GitHub manda e-mail para o dono do repositório). Um alerta aberto por vez; cada rodada nova com problema comenta nele; quando tudo volta ao normal, ele fecha sozinho.
+- O repositório é público: o alerta descreve o dado errado, nunca contato, e-mail ou segredo.
+- Crítico = informação errada, contraditória, desatualizada no horário em que deveria estar nova, ou fonte do gráfico parada no pregão. Aviso = atenção (link sem https, esperado diferente entre a agenda e o resultado, fonte externa lenta, juros sem conferência há 4 dias).
+
+## Como rodar à mão
+
+```
+python3 ferramentas/qualidade.py            # tudo (~20 min; sobe um servidor local na porta 8765)
+python3 ferramentas/qualidade.py --rapido   # só os testes sem navegador (~1 min)
+python3 ferramentas/vigia_dados.py --ao-vivo --fontes   # o estado dos dados agora
+```
+
+O resultado fica em `qualidade-saida/` (um registro por teste e `resumo.md`).
+
+## Regras para quem mexer no projeto (obrigatórias)
+
+1. Antes de juntar qualquer branch ao `main`: a verificação **Qualidade** do branch precisa estar verde. Com falha crítica confirmada, não junta. O site (GitHub Pages) publica direto do `main`, então este passo é a trava do site.
+2. Corrigiu um erro: escreve um teste que falharia antes e passa depois, e põe o teste em `ferramentas/qualidade.json`.
+3. Função nova ou tela nova: entra com teste na suíte no mesmo commit.
+4. Mudou o texto da rotina (prompt) ou a forma de publicar: rode `python3 ferramentas/teste-conferir-texto.py` e `python3 ferramentas/teste-vigia.py`; regra de tom nova entra nas três cópias da trava.
+5. Nenhum teste sai da suíte, nem fica mais frouxo, sem o OK do Diego. Teste que falha por estar desatualizado é atualizado, não apagado.
+6. Mudança visual continua precisando da prévia aprovada pelo Diego (imagem do iPhone, 390 px) antes de ir ao ar.
+7. Nunca afirmar que um teste passou sem a saída dele.
+
+## Pendente (depende de configuração no GitHub, só o dono pode fazer)
+
+- **Travar o site de verdade:** em Settings, Branches, criar uma regra para `main` com "Require status checks to pass" marcando **Qualidade / testes**. Assim nem um push direto entra no `main` com a suíte vermelha. Enquanto isso não existe, vale a regra 1 acima.
+- **Ambiente "producao" com aprovação do Diego** para o servidor e o TestFlight (proposto em 07/12).
+
+## Testes antigos fora da suíte
+
+`teste-valor-e-fotos`, `teste-semana`, `teste-ponto-noticia`, `teste-alerta`, `teste-eeu`, `teste-texto-imagem` falham igual no `main` desde antes da auditoria (escritos para telas que mudaram). `teste-arraste` e `teste-fala` oscilam. Ficam fora até serem atualizados; atualizar é tarefa pendente, não apagar.

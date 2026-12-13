@@ -410,7 +410,10 @@ async function publicarTexto(t) {
     const igual = x => String(x.titulo || '').trim().toLowerCase() === String(t.titulo || '').trim().toLowerCase();
     t.substituiu = (d.textos || []).some(x => x.id !== t.id && igual(x));
     d.textos = (d.textos || []).filter(x => x.id !== t.id && !igual(x));
-    const novo = Object.assign({}, t, { publicadoEm: agoraISO() }); delete novo.substituiu; d.textos.push(novo);
+    const novo = Object.assign({}, t, { publicadoEm: agoraISO() }); delete novo.substituiu;
+    // 13/12 (qualidade): o Diego aprovou um texto que a trava tinha retido: fica registrado como validado por ele e vai ao ar
+    if (novo.bloqueio) { novo.validado = { em: agoraISO(), motivos: novo.bloqueio }; delete novo.bloqueio; }
+    d.textos.push(novo);
   }, 'No ar: ' + t.titulo);
   desenharNoAr(d);
 }

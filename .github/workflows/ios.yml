@@ -89,9 +89,13 @@ jobs:
           path: |
             saida-iphone
             build.log
+  # 13/12 (qualidade): o TestFlight só recebe a versão se a suíte de qualidade passar
+  qualidade:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.enviar }}
+    uses: ./.github/workflows/qualidade.yml
   testflight:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.enviar }}
-    needs: simulador
+    needs: [simulador, qualidade]
     runs-on: macos-26
     timeout-minutes: 45
     steps:
