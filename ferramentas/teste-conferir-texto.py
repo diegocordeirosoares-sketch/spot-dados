@@ -25,6 +25,12 @@ caso('aceita "pode subir"', not problemas('O dólar pode subir se o payroll vier
 caso('alerta no meio do dia não confere número (degrau da escada)', not problemas('🔻 USD/BRL -0,7%', 'alerta', HOJE))
 caso('limpar tira emoji e troca seta', limpar('🔻 USD/BRL -0,7%') == '▼ USD/BRL -0,7%')
 caso('limpar troca hífen conector', limpar('Agenda do câmbio - sexta') == 'Agenda do câmbio · sexta')
+caso('trava pega queda com "na máxima do dia" na frase', problemas('Dólar fechou em queda de 1,76%, na máxima do dia.', 'resumo', {'cotacao': {'valor': 5.8, 'fechamentoAnterior': 5.7}, 'serie': []}))
+caso('trava pega "a maior desde maio"', problemas('O dólar caiu 1,76%, a maior queda desde maio.', 'resumo', {'cotacao': {'valor': 5.8, 'fechamentoAnterior': 5.7}, 'serie': []}))
+caso('Selic 15% na frase não bloqueia', not problemas('Com a Selic em 15%, o dólar subiu 1,75%.', 'resumo', {'cotacao': {'valor': 5.79975, 'fechamentoAnterior': 5.7}, 'serie': []}))
+caso('edição da manhã (variação 0) não bloqueia', not problemas('O dólar sobe 0,40% no exterior.', 'resumo', {'cotacao': {'valor': 5.7, 'fechamentoAnterior': 5.7}, 'serie': []}))
+caso('linha do fechamento com sinal trocado bloqueia', problemas('• Dólar: R$ 5,750 (+0,55%) ▲', 'fechamento', HOJE))
+caso('limpar mantém "- 0,7%"', limpar('USD/BRL - 0,7%') == 'USD/BRL - 0,7%')
 caso('limpar mantém número negativo', limpar('queda de -0,7%') == 'queda de -0,7%')
 # publicar_hoje.py: formato e trava da manhã
 import json, copy
@@ -35,7 +41,8 @@ except SystemExit as e: caso('hoje.json real passa no formato: ' + str(e), False
 ruim = copy.deepcopy(real); ruim['cotacao']['observadoEm'] = None
 try: P.validar(ruim); caso('recusa cotação sem observadoEm', False)
 except SystemExit: caso('recusa cotação sem observadoEm', True)
-m = copy.deepcopy(real); m['resumo'] = 'Dólar fechou em alta de 0,9%.'; P.conferir_manha(m)
+import datetime as _dt
+m = copy.deepcopy(real); m['edicao']['data'] = _dt.datetime.now(P.BR).date().isoformat(); m['resumo'] = 'Dólar fechou em alta de 0,9%.'; P.conferir_manha(m)
 caso('manhã: frase do dia que contradiz os dados sai da edição', m['resumo'] is None)
 m = copy.deepcopy(real); m['resumo'] = 'Dólar fechou em queda de 0,55% - sexta.'; P.conferir_manha(m)
 caso('manhã: frase certa fica (limpa)', m['resumo'] == 'Dólar fechou em queda de 0,55% · sexta.')

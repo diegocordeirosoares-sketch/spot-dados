@@ -48,12 +48,16 @@ async function contaDoToken(env, token) {
   const ts = await sha(token), t = await env.INSCRICOES.get('tok:' + ts, 'json');
   if (!t || !t.c) return null;
   const c = await env.INSCRICOES.get('conta:' + t.c, 'json');
-  // 13/12 (auditoria): só vale chave que a conta ainda lista. A partir do 11º acesso a chave mais antiga saía da
-  // lista mas continuava no KV; depois de "Apagar minha conta" e um cadastro novo com o mesmo e-mail, ela voltava a valer.
-  if (!c || !Array.isArray(c.toks) || c.toks.indexOf(ts) < 0) { if (c || t) await env.INSCRICOES.delete('tok:' + ts); return null; }
+  if (!c) return null;
+  // 13/12 (auditoria): chave de uma conta anterior (apagada e depois criada de novo com o mesmo e-mail) não vale.
+  // Toda chave da conta atual foi criada (e renovada, t.r) depois de criadaEm; a da conta apagada, antes.
+  // (Revisão: não usar a lista toks para isso: com o KV eventual, uma gravação atrasada deslogaria gente.)
+  // chaves novas guardam a data de criação da conta (cr); as de antes de 13/12 usam a data da última renovação (r)
+  const criada = Date.parse(c.criadaEm || '');
+  if (criada && (t.cr != null ? t.cr !== criada : t.r && t.r < criada)) { await env.INSCRICOES.delete('tok:' + ts); return null; }
   // acesso fica salvo: cada uso renova o prazo (no máximo 1 gravação a cada 7 dias); só vence se o
   // celular ficar 180 dias sem abrir o app
-  if (!t.r || Date.now() - t.r > 7 * DIA_MS) await env.INSCRICOES.put('tok:' + ts, JSON.stringify({ c: t.c, r: Date.now() }), { expirationTtl: VIDA_TOKEN });
+  if (!t.r || Date.now() - t.r > 7 * DIA_MS) await env.INSCRICOES.put('tok:' + ts, JSON.stringify({ c: t.c, r: Date.now(), cr: criada || undefined }), { expirationTtl: VIDA_TOKEN });
   return { chave: t.c, conta: c, tokSha: ts };
 }
 // contador simples com prazo (KV é eventual: serve de freio, não de cofre)
@@ -116,14 +120,15 @@ export async function tratarConta(path, b, env, ip, fetcher) {
     // binding LIMITE_ENTRAR existir; (2) um contador em memória por e-mail neste servidor; (3) os erros somados
     // por e-mail durante 1 hora (antes zeravam a cada código novo).
     if (env.LIMITE_ENTRAR) { try { const r = await env.LIMITE_ENTRAR.limit({ key: 'e:' + ce }); if (!r.success) return [{ erro: 'limite' }, 429]; } catch (e) {} }
+    const reg = await KV.get('cod:' + ce, 'json');
+    if (!reg) return [{ erro: 'expirou' }, 400];
     const mem = tentativas.get(ce) || { n: 0, desde: Date.now() };
-    if (Date.now() - mem.desde > 600e3) { mem.n = 0; mem.desde = Date.now(); }
-    if (++mem.n > 5) { tentativas.set(ce, mem); return [{ erro: 'expirou' }, 400]; }
+    // código novo (pedido depois da contagem começar, mesmo em outro servidor) zera a contagem deste servidor
+    if (Date.now() - mem.desde > 600e3 || reg.em > mem.desde) { mem.n = 0; mem.desde = Date.now(); }
+    if (++mem.n > 5) { tentativas.set(ce, mem); return [{ erro: 'limite' }, 429]; }
     tentativas.set(ce, mem); if (tentativas.size > 5000) tentativas.clear();
     const errosHora = +(await KV.get('lim:ent:' + ce)) || 0;
     if (errosHora >= 10) return [{ erro: 'limite' }, 429];
-    const reg = await KV.get('cod:' + ce, 'json');
-    if (!reg) return [{ erro: 'expirou' }, 400];
     if (reg.h !== (await sha(email + ':' + cod))) {
       reg.t = (reg.t || 0) + 1;
       await contar(env, 'lim:ent:' + ce, 3600);
@@ -141,7 +146,7 @@ export async function tratarConta(path, b, env, ip, fetcher) {
     c.toks = antigos.slice(-10);
     for (const velho of antigos.slice(0, -10)) await KV.delete('tok:' + velho); // a chave que sai da lista morre junto
     await KV.put('conta:' + ce, JSON.stringify(c));
-    await KV.put('tok:' + ts, JSON.stringify({ c: ce, r: Date.now() }), { expirationTtl: VIDA_TOKEN });
+    await KV.put('tok:' + ts, JSON.stringify({ c: ce, r: Date.now(), cr: Date.parse(c.criadaEm) || undefined }), { expirationTtl: VIDA_TOKEN });
     return [{ ok: true, token, conta: publico(c) }, 200];
   }
 

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!-- Manifesto de privacidade exigido pela Apple (auditoria 13/12/2026). Sem rastreamento.
-     Dados: e-mail, telefone e apelido da conta (opcional, para o perfil) e uso do app sem identificação (contagem de acessos).
+     Dados: e-mail, telefone e apelido da conta e os valores que a pessoa anota no Meu dólar e nos alertas (opcional, para o perfil) e uso do app sem identificação (contagem de acessos).
      APIs de motivo obrigatório: UserDefaults do próprio app (CA92.1) e do grupo com o widget (1C8F.1). -->
 <plist version="1.0">
 <dict>
@@ -38,6 +38,18 @@
 		<dict>
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypeName</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeOtherFinancialInfo</string>
 			<key>NSPrivacyCollectedDataTypeLinked</key>
 			<true/>
 			<key>NSPrivacyCollectedDataTypeTracking</key>

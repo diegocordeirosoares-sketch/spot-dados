@@ -24,7 +24,7 @@
     return casas;
   }
   function pct(v, comSinal) {
-    var a = limpo(Math.abs(v)), s = num(a, casasLimite(a)) + '%';
+    var a = limpo(Math.abs(v)), s = num(a, 2) + '%';
     if (!comSinal) return s;
     return (v > 0 ? '+' : v < 0 ? '−' : '') + s;
   }
@@ -116,15 +116,15 @@
     switch (est) {
       case 'altaf': return [T('Já subo '), N(pctLimite(v)), T(' hoje. Estou a '), N(cot), T('.')];
       case 'quedaf': return [T('Minha queda chegou a '), N(pctLimite(v)), T(' no dia. Estou a '), N(cot), T('.')];
-      case 'alta': return [T('Já subo '), N(pct(v)), T(' no dia e estou a '), N(cot), T('.')];
-      case 'queda': return [T('Estou a '), N(cot), T(', em queda de '), N(pct(v)), T(' no dia.')];
+      case 'alta': return [T('Já subo '), N(pctLimite(v)), T(' no dia e estou a '), N(cot), T('.')];
+      case 'queda': return [T('Estou a '), N(cot), T(', em queda de '), N(pctLimite(v)), T(' no dia.')];
       case 'vol': return [T('Hoje já oscilei entre '), N(brl(ext.min, 3)), T(' e '), N(brl(ext.max, 3)), T('. Agora estou a '), N(cot), T('.')];
       default: return [T('Estou a '), N(cot), T(', com variação de '), N(pct(v, true)), T(' no dia.')];
     }
   }
   function fraseCurtaMercado(est, v) {
-    if (est === 'altaf' || est === 'alta') return [T(' Eu subo '), N(est === 'altaf' ? pctLimite(v) : pct(v)), T('.')];
-    if (est === 'quedaf' || est === 'queda') return [T(' Eu caio '), N(est === 'quedaf' ? pctLimite(v) : pct(v)), T('.')];
+    if (est === 'altaf' || est === 'alta') return [T(' Eu subo '), N(pctLimite(v)), T('.')];
+    if (est === 'quedaf' || est === 'queda') return [T(' Eu caio '), N(pctLimite(v)), T('.')];
     return [];
   }
 

@@ -13,7 +13,7 @@ O que bloqueia (vai para a caixa do gerencial, para o Diego aprovar):
 - em fechamento e na frase do dia, porcentagem do dólar que não bate com a variação calculada dos dados.
 Uso pela linha de comando (para testar um texto): python3 conferir_texto.py --tipo fechamento texto.txt [--hoje hoje.json]
 """
-import json, re, sys
+import datetime, json, re, sys
 
 EMOJI = re.compile('[\U0001F000-\U0001FAFF☀-➿⬀-⯿️‍]')
 SETA = [(re.compile('[\U0001F53B\U0001F4C9]'), '▼'), (re.compile('[\U0001F53A\U0001F4C8]'), '▲')]
@@ -27,6 +27,12 @@ PROIBIDO = [
     (re.compile(r'\b(vai|irá|ir[aá])\s+(subir|cair|disparar|despencar|chegar\s+a)\b|\bcom\s+certeza\b|\bcertamente\b|\bgarantid[oa]\b', re.I), 'previsão categórica'),
 ]
 NUM = r'([+\-−]?\d+(?:,\d+)?)'
+SOBE = {'sobe', 'subiu', 'subindo', 'alta', 'avança', 'avançou', 'dispara', 'disparou'}
+DOLAR_VERBO = re.compile(r'd[óo]lar(?P<meio>[^.;:\n]{0,40}?)\b(?P<v>sobe|subiu|subindo|alta|avança|avançou|dispara|disparou|cai|caiu|caindo|queda|recua|recuou|baixa|derrete|derreteu)\b'
+                         r'(?:\s+(?:de|em|a))?\s*(?:(?P<n>[+\-−]?\d+(?:,\d+)?)\s?%)?', re.I)
+EXCLUI = re.compile(r'futuro|no mundo|DXY|índice|semana|m[êe]s|\bano\b|euro|ontem|chegou|turismo|abriu|abertura|até', re.I)
+LINHA_DOLAR = re.compile(r'd[óo]lar\s*:?\s*R\$\s?[\d.,]+\s*\(\s*([+\-−]?\d+(?:,\d+)?)\s?%\s*\)', re.I)
+BR = datetime.timezone(datetime.timedelta(hours=-3))
 
 
 def _f(s):
@@ -39,7 +45,7 @@ def limpar(texto):
         t = rx.sub(s, t)
     t = EMOJI.sub('', t)
     t = re.sub(r'\s+[—–]\s+', ', ', t)          # travessão como conector vira vírgula
-    t = re.sub(r'(?<=[\w%)*])\s+-\s+(?=[\w*(])', ' · ', t)  # " - " como conector vira " · "
+    t = re.sub(r'(?<=[\w%)*])\s+-\s+(?=[A-Za-zÀ-ÿ*(])', ' · ', t)  # " - " antes de palavra vira " · " (antes de número fica: "- 0,7%")
     t = re.sub(r'[ \t]{2,}', ' ', t)
     return t.strip()
 
@@ -65,10 +71,35 @@ def problemas(texto, tipo, hoje=None, tol_pct=0.06):
         if m:
             erros.append(f'{nome}: "{m.group(0)}"')
     var, vals = variacao(hoje)
-    # só para textos do fim do dia, quando os dados do dia estão completos. Alerta é rótulo de degrau da escada
-    # (-0,7% = cruzou -0,7%) e sai no meio do pregão, quando o hoje.json pode estar alguns minutos atrás.
     if var is None or tipo not in ('fechamento', 'resumo'):
         return erros
+    # sem série e com valor igual ao fechamento anterior (edição da manhã), não há variação do dia para conferir
+    if abs(var) < 1e-9:
+        return erros
+    ed = ((hoje or {}).get('edicao') or {}).get('data')
+    if ed and ed != datetime.datetime.now(BR).date().isoformat():
+        return erros  # o hoje.json não é de hoje: não dá para conferir contra ele
+    # revisão 13/12: confere só o trecho "dólar ... verbo [de] X%". Antes, uma palavra como "máxima" em qualquer
+    # parte da frase pulava a manchete inteira, e o primeiro % de outro assunto (Selic 15%) bloqueava texto certo.
+    # o formato do fechamento ("Dólar: R$ 5,686 (+1,76%) ▲") é a manchete; se existir, é ele que vale
+    m = LINHA_DOLAR.search(t)
+    if m:
+        n = _f(m.group(1))
+        if (n > 0.05 and var < -0.05) or (n < -0.05 and var > 0.05) or abs(abs(n) - abs(var)) > tol_pct:
+            erros.append(f'{m.group(1)}% não bate com a variação calculada ({var:+.2f}%)')
+        return erros
+    for m in DOLAR_VERBO.finditer(t):
+        if EXCLUI.search(m.group('meio')):
+            continue
+        sobe = m.group('v').lower() in SOBE
+        if sobe and var < -0.05:
+            erros.append(f'diz alta, mas a variação do dia é {var:+.2f}%: "{m.group(0)[:90]}"')
+        if not sobe and var > 0.05:
+            erros.append(f'diz queda, mas a variação do dia é {var:+.2f}%: "{m.group(0)[:90]}"')
+        if m.group('n') and abs(abs(_f(m.group('n'))) - abs(var)) > tol_pct:
+            erros.append(f'{m.group("n")}% não bate com a variação calculada ({var:+.2f}%)')
+        break
+    return erros
     # só a primeira frase que fala do dólar no dia: é a manchete, e é onde a contradição engana o leitor
     for frase in re.split(r'\n+|(?<=[.;!])\s+', t):
         if not re.search(r'd[óo]lar|USD\s?/?\s?BRL', frase, re.I):

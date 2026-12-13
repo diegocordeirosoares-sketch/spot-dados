@@ -7,12 +7,14 @@
   var ultimo = { d: null, dg: null };
   // 13/12 (auditoria): toda busca tem prazo. Sem prazo, uma rede presa (Wi-Fi de hotel, 3G fraco) deixava o app
   // parado em "Carregando os dados do dia…" sem fim, mesmo com o dia guardado no aparelho.
-  function buscarComPrazo(url, ms) {
+  // o prazo vale até o fim da leitura do corpo (revisão: um corpo preso também travava)
+  function buscarJSON(url, ms) {
     var ctl = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (ctl) ctl.abort(); }, ms || 8000);
-    return fetch(url, { cache: 'no-store', signal: ctl ? ctl.signal : undefined }).then(function (r) { clearTimeout(t); return r; }, function (e) { clearTimeout(t); throw e; });
+    return fetch(url, { cache: 'no-store', signal: ctl ? ctl.signal : undefined }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { clearTimeout(t); return j; }, function (e) { clearTimeout(t); throw e; });
   }
   function pegar(nome) {
-    return buscarComPrazo(BASE + nome + '?t=' + Date.now(), 10000).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    return buscarJSON(BASE + nome + '?t=' + Date.now(), 10000).catch(function () { return null; });
   }
   // 13/12 (auditoria): sem "cotacao" (ou com data inválida) a aba Agora ficava em branco e o arquivo ruim era
   // guardado no aparelho. Pontos sem valor saem da série (viravam 81 rótulos no eixo do gráfico).
@@ -28,12 +30,13 @@
   function guardar(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   // cotação ao vivo, com os pontos do dia guardados no próprio aparelho para o gráfico
   function viva() {
-    return buscarComPrazo(URL_VIVA, 8000).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+    return buscarJSON(URL_VIVA, 8000).then(function (j) {
       // 13/12 (auditoria): bid "abc" passava (NaN escapa da trava de 3%) e quebrava o gráfico
       var q = j && j.USDBRL; if (!q || !(+q.bid > 1) || !/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(q.create_date || '')) return null;
       var em = q.create_date.replace(' ', 'T') + '-03:00', data = q.create_date.slice(0, 10);
-      // 13/12 (auditoria): cotação de outro dia (fim de semana, madrugada, serviço parado) não é "ao vivo": fica a da edição
-      if (data !== hojeBR()) return null;
+      // 13/12 (auditoria): cotação de dias atrás (serviço parado) não vale. A do último dia útil vale como fechamento
+      // (fim de semana, madrugada): o painel escreve "Fechou às", com a data, e não "Atualizado".
+      if (data !== hojeBR() && data !== utilAnterior(hojeBR())) return null;
       var ant = ler('spot-viva'), pontos = ant && ant.data === data ? ant.pontos || [] : [];
       if (!pontos.length || pontos[pontos.length - 1].em !== em) pontos.push({ em: em, valor: +q.bid });
       if (pontos.length > 600) pontos = pontos.slice(-600);
@@ -48,7 +51,7 @@
   // 06/12: a linha do dia inteiro vem do servidor de avisos, que grava o dólar a cada 5 minutos (9h às 18h, dias úteis)
   var URL_SERIE = 'https://spot-avisos.mesadecambio.workers.dev/serie';
   function serieDoDia() {
-    return buscarComPrazo(URL_SERIE, 8000).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    return buscarJSON(URL_SERIE, 8000).catch(function () { return null; });
   }
   function mesclar(d, s) {
     if (!d || !s || !Array.isArray(s.pontos) || s.dia !== d.edicao.data) return d;
@@ -62,6 +65,7 @@
     x.serie.sort(function (a, b) { return new Date(a.em) - new Date(b.em); });
     return x;
   }
+  function utilAnterior(iso) { var t = new Date(iso + 'T12:00:00-03:00'); do { t = new Date(t.getTime() - 86400000); } while (t.getUTCDay() === 0 || t.getUTCDay() === 6); return t.toISOString().slice(0, 10); }
   function hojeBR() { return new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10); }
   function doServidor(s, ref) {
     var p = s && s.dia === hojeBR() && Array.isArray(s.pontos) ? s.pontos.filter(function (x) { return x.valor > 1; }) : [];
@@ -86,6 +90,8 @@
       // a cotação ao vivo vem de um serviço gratuito: se fugir mais de 3% da última da Mesa, não entra
       var v = r[2], ref = d && d.cotacao && (d.cotacao.valor || d.cotacao.fechamentoAnterior);
       if (v && ref && Math.abs(v.valor / ref - 1) > 0.03) v = null;
+      // a do último dia útil só vale se a edição no ar ainda é desse dia (com a edição de hoje, ela atrapalharia a data)
+      if (v && v.data !== hojeBR() && !(d && d.edicao && d.edicao.data === v.data)) v = null;
       // 09/12 (Diego: o app dele ficou em "Atualizado às 17h00", o fechamento da véspera): quando a AwesomeAPI
       // não responde (o serviço gratuito recusa o celular que consulta demais), a cotação vem do último ponto
       // que o nosso servidor gravou (de 5 em 5 minutos), e não mais do fechamento de ontem.

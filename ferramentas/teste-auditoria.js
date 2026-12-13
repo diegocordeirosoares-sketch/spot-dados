@@ -47,7 +47,7 @@ const txt = (p, sel) => p.evaluate((s) => Array.from(document.querySelectorAll(s
     }
   }
   conta(errados === 0, 'faixas: variação exata de 0,30% e 0,70% fica do lado certo (' + errados + ' erros)');
-  conta(L.fmt.pct(0.3035) !== '0,30%', 'número logo acima de 0,30% não aparece como "0,30%" (' + L.fmt.pct(0.3035) + ')');
+  conta(L.fmt.pctLimite(0.3035) !== '0,30%', 'número logo acima de 0,30% não aparece como "0,30%" (' + L.fmt.pctLimite(0.3035) + ')');
   conta(L.fmt.pctLimite(0.7000000000000117) === '0,70%' && L.faixa(0.7000000000000117) === 'alta', '0,70% com ruído de conta é alta comum e aparece como 0,70%');
 
   const b = await chromium.launch();
@@ -86,6 +86,13 @@ const txt = (p, sel) => p.evaluate((s) => Array.from(document.querySelectorAll(s
     const { p, ctx } = await abrir(b, { agora: '2026-12-12T10:00:00-03:00', espera: 7000 });
     const pe = await txt(p, '#p-mesa .mc-pe small, #p-mesa .mesa-dia > span:first-child');
     conta(!/Dólar agora/.test(pe) && !/· hoje/.test(pe), 'sábado: a Mesa não chama a sexta de "hoje"/"Dólar agora"', pe.slice(0, 200));
+    await ctx.close();
+  }
+  // ---------- revisão: no sábado vale o fechamento real de sexta, sem "sem a de hoje" ----------
+  {
+    const { p, ctx } = await abrir(b, { agora: '2026-12-12T10:00:00-03:00', awe: { USDBRL: { bid: '5.7489', pctChange: '-0.6', low: '5.74', high: '5.79', create_date: '2026-12-11 17:59:00' } } });
+    const at = await txt(p, '.atualizado'), ag = await txt(p, '#p-agora .preco');
+    conta(/Fechou às 17h59/.test(at) && /sexta, 11\/12/.test(at) && !/sem a de hoje|Atualizado/.test(at) && /5,7489/.test(ag), 'sábado: "Fechou às 17h59 de sexta, 11/12" com o fechamento real', at + ' ' + ag);
     await ctx.close();
   }
   // ---------- cotação de outro dia não é "ao vivo" ----------

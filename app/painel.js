@@ -233,11 +233,17 @@
     return idade > 20 * 60000 && agoraH < 17.5 && horaNum(c.observadoEm) < 17 && String(c.observadoEm).slice(0, 10) === new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10);
   }
   function linhaAtualizado(d, c) {
+    var hjBR = new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10), dtC = String(c.observadoEm || '').slice(0, 10);
+    // revisão 13/12: no fim de semana (e de madrugada) a taxa ao vivo é a do fechamento do último dia útil
+    if (d._viva && dtC && dtC !== hjBR) {
+      var fds = [0, 6].indexOf(new Date(hjBR + 'T12:00:00-03:00').getUTCDay()) >= 0;
+      return 'Fechou às ' + horaDe(c.observadoEm) + '<span class="sr">, </span><small class="atraso">de ' + (fds ? NOME_DIA[new Date(dtC + 'T12:00:00-03:00').getUTCDay()] + ', ' : '') + dtC.slice(8, 10) + '/' + dtC.slice(5, 7) + '</small>';
+    }
     if (!d._viva) {
       var dt = String(c.observadoEm || '').slice(0, 10), hj = new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10);
       // 13/12 (auditoria): no meio do pregão (hoje, antes das 17h) a taxa da edição não é fechamento
       var meioDoDia = dt === hj && horaNum(c.observadoEm) < 17;
-      return (meioDoDia ? 'Última taxa às ' : 'Fechou às ') + horaDe(c.observadoEm) + '<span class="sr">, </span><small class="atraso">' + (dt && dt !== hj ? 'de ' + dt.slice(8, 10) + '/' + dt.slice(5, 7) + ', sem a de hoje' : meioDoDia ? 'sem conexão com a cotação ao vivo' : 'última taxa recebida') + '</small>';
+      return (meioDoDia ? 'Última taxa às ' : 'Fechou às ') + horaDe(c.observadoEm) + '<span class="sr">, </span><small class="atraso">' + (dt && dt !== hj ? 'de ' + dt.slice(8, 10) + '/' + dt.slice(5, 7) + ([0, 6].indexOf(new Date(hj + 'T12:00:00-03:00').getUTCDay()) >= 0 ? '' : ', sem a de hoje') : meioDoDia ? 'sem conexão com a cotação ao vivo' : 'última taxa recebida') + '</small>';
     }
     // 13/12 (auditoria): sem conexão no meio do pregão, a última taxa ao vivo fica, mas não como "Atualizado"
     if (taxaParada(d))
@@ -2042,7 +2048,7 @@
     // 13/12 (auditoria): selo pela mesma regra do $pot (L.faixa, sem ruído de conta) e número com as casas que
     // mostram o lado certo do limite (0,704% era escrito "0,7%" com o selo "Alta forte")
     var fx = L.faixa(pct), selo = fx === 'lateral' ? 'Andando de lado' : fx === 'alta' ? 'Alta' : fx === 'queda' ? 'Queda' : fx === 'altaf' ? 'Alta forte' : 'Queda forte';
-    var p2 = F.pct(a).replace('%', ''), num = (sg === 'up' ? '+' : sg === 'dn' ? '−' : '') + (/,\d0$/.test(p2) ? p2.slice(0, -1) : p2) + '%';
+    var p2 = F.pctLimite(a).replace('%', ''), num = (sg === 'up' ? '+' : sg === 'dn' ? '−' : '') + (/,\d0$/.test(p2) ? p2.slice(0, -1) : p2) + '%';
     var fm = EXTRA.fotosMesa || {}, ft = fm[data + ':tx:' + String(t.id).replace(/^dg-/, '')];
     return { tipo: 'motivo', data: data, sub: 'Do Diego', rotulo: diaLongo(data) + '  ·  ' + hora + '  ·  do Diego',
       manchete: manchete || semEmoji(t.titulo || '').replace(/\s+-\s+\d{1,2}(h\d{0,2}|\/\d{1,2})$/, ''), rotNum: rotNum, num: num, cor: sg, selo: selo,
