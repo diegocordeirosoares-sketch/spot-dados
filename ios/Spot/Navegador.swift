@@ -4,6 +4,7 @@ import SwiftUI
 import WebKit
 import WidgetKit
 import UIKit
+import UserNotifications
 
 @MainActor
 final class Navegador: NSObject, ObservableObject {
@@ -43,7 +44,10 @@ final class Navegador: NSObject, ObservableObject {
         web.backgroundColor = UIColor(Cores.fundo)
         web.scrollView.backgroundColor = UIColor(Cores.fundo)
         web.allowsBackForwardNavigationGestures = false
+        // 13/12 (auditoria): o inspetor do Safari só na versão de teste; na da loja ele deixaria ler os dados do app pelo Mac
+        #if DEBUG
         if #available(iOS 16.4, *) { web.isInspectable = true }
+        #endif
         let puxar = UIRefreshControl()
         puxar.tintColor = .lightGray
         puxar.addTarget(self, action: #selector(recarregarPuxando(_:)), for: .valueChanged)
@@ -128,6 +132,15 @@ final class Navegador: NSObject, ObservableObject {
         switch acao {
         case "avisos-ligar":
             Task { let r = await Avisos.compartilhado.ligar(); responder(r) }
+        case "avisos-estado":
+            // 13/12 (auditoria): a página confere se a permissão de avisos foi liberada depois em Ajustes
+            Task {
+                let st = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+                responder(["ok": true, "estado": st == .denied ? "negado" : st == .notDetermined ? "pedir" : "liberado"])
+            }
+        case "abrir-ajustes":
+            if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
+            responder(["ok": true])
         case "cotacao":
             if let v = Fonte.numero(m["valor"]), v > 1 {
                 var em = Date()
@@ -179,7 +192,12 @@ private final class PonteFraca: NSObject, WKScriptMessageHandler {
     init(_ n: Navegador) { nav = n }
     func userContentController(_ c: WKUserContentController, didReceive msg: WKScriptMessage) {
         guard let m = msg.body as? [String: Any] else { return }
-        Task { @MainActor in self.nav?.receber(m) }
+        // 13/12 (auditoria): só a página principal do $pot fala com o iPhone (nunca um vídeo embutido de outro site)
+        let principal = msg.frameInfo.isMainFrame, host = msg.frameInfo.securityOrigin.host
+        Task { @MainActor in
+            guard principal, host == Navegador.dominio || host == Navegador.inicio.host else { return }
+            self.nav?.receber(m)
+        }
     }
 }
 
@@ -190,8 +208,10 @@ extension Navegador: WKNavigationDelegate, WKUIDelegate {
         // vídeos do Instagram e do YouTube dentro da página
         if a.targetFrame?.isMainFrame == false { return .allow }
         if u.host == Navegador.dominio || u.host == Navegador.inicio.host { return .allow }
-        // WhatsApp, Instagram, LinkedIn, e-mail: fora do app
-        await UIApplication.shared.open(u)
+        // WhatsApp, Instagram, LinkedIn, e-mail: fora do app (13/12, auditoria: só esquemas conhecidos)
+        if ["https", "http", "whatsapp", "mailto", "tel", "instagram", "itms-apps"].contains((u.scheme ?? "").lowercased()) {
+            await UIApplication.shared.open(u)
+        }
         return .cancel
     }
     func webView(_ w: WKWebView, createWebViewWith c: WKWebViewConfiguration, for a: WKNavigationAction, windowFeatures f: WKWindowFeatures) -> WKWebView? {

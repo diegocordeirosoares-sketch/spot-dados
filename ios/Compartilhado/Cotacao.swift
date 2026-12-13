@@ -17,7 +17,8 @@ struct Cotacao: Codable, Equatable {
     enum Estado { case lateral, alta, queda, altaForte, quedaForte }
     // Faixas do $pot desde 02/12/2026: até 0,30% lateral; até 0,70% alta/queda; além disso, forte.
     var estado: Estado {
-        let v = variacaoPct
+        // 13/12 (auditoria): limpa o ruído da conta (0,7000000000000117 é 0,70%, alta comum)
+        let v = (variacaoPct * 1_000_000).rounded() / 1_000_000
         if abs(v) <= 0.30 { return .lateral }
         if v > 0.70 { return .altaForte }
         if v < -0.70 { return .quedaForte }
@@ -102,8 +103,10 @@ enum Fonte {
             f.dateFormat = "yyyy-MM-dd HH:mm:ss"
             em = f.date(from: s) ?? em
         }
-        // mesma regra do app: cotação que foge mais de 3% da última guardada é ignorada
-        if let antes = ultima(), abs(bid / antes.valor - 1) > 0.03 { return nil }
+        // mesma regra do app: cotação que foge mais de 3% da última guardada é ignorada. 13/12 (auditoria): só vale
+        // contra uma guardada há menos de 3 dias; antes, depois de semanas sem abrir o app, o widget congelava.
+        if let antes = ultima(), Date().timeIntervalSince(antes.em) < 3 * 86400, abs(bid / antes.valor - 1) > 0.03 { return nil }
+        if bid > 20 { return nil }
         var c = Cotacao(valor: bid, variacaoPct: numero(q["pctChange"]) ?? 0, minima: numero(q["low"]), maxima: numero(q["high"]), em: em, pontos: nil)
         c.pontos = await serie(dia: em)
         Loja.guardar(c)
@@ -143,6 +146,10 @@ enum Formatar {
         f.timeZone = TimeZone(identifier: "America/Sao_Paulo")
         f.dateFormat = "HH'h'mm"
         return f.string(from: d)
+    }
+    /// 13/12 (auditoria): no widget, a cotação de outro dia leva a data junto ("11/12 17h59"), para não passar por de hoje
+    static func quando(_ d: Date) -> String {
+        Calendar.brasilia.isDateInToday(d) ? hora(d) : diaCurto(d) + " " + hora(d)
     }
     static func diaCurto(_ d: Date) -> String {
         let f = DateFormatter()

@@ -1159,6 +1159,7 @@ body.em-web .bol-k.k-dg{background:none;color:var(--text);border-color:#8E8E8E}
 .av-lin{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #2a2f33;cursor:pointer}
 .av-lin>span{flex:1;min-width:0}
 .av-lin b{display:block;font:600 14.5px/1.3 Manrope,Inter,system-ui,sans-serif;color:#EDEEEC}
+.av-ajustes{flex:none;border:1px solid #2F6BFF;background:transparent;color:#EDEEEC;border-radius:999px;padding:7px 12px;font:600 13px/1 Manrope,Inter,system-ui,sans-serif;cursor:pointer}
 .av-lin small{display:block;margin-top:2px;font:500 12px/1.35 Manrope,Inter,system-ui,sans-serif;color:var(--text-soft)}
 .av-sub{padding-left:14px}
 .av-sub.off{opacity:.4;pointer-events:none}

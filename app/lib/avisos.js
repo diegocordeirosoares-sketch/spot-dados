@@ -94,6 +94,12 @@
     }).catch(function () { return null; });
   }
 
-  window.SpotAvisos = { situacao: situacao, ligado: function () { return !!ler().ligado; }, textos: function () { return !!ler().textos; },
+  // 13/12 (auditoria): no iPhone, quem negou e depois liberou em Ajustes ficava para sempre em "Avisos bloqueados".
+  // Ao abrir, pergunta ao iPhone como está a permissão e desfaz o bloqueio se foi liberada.
+  if (nativo && ler().bloqueado) {
+    try { SpotNativo.pedir('avisos-estado').then(function (r) { if (r && r.ok && r.estado && r.estado !== 'negado') { var o = ler(); o.bloqueado = false; gravar(o); } }); } catch (e) {}
+  }
+  function abrirAjustes() { if (nativo) { try { SpotNativo.pedir('abrir-ajustes'); } catch (e) {} } }
+  window.SpotAvisos = { abrirAjustes: abrirAjustes, nativo: nativo, situacao: situacao, ligado: function () { return !!ler().ligado; }, textos: function () { return !!ler().textos; },
     ligar: ligar, desligar: desligar, sincronizar: sincronizar, trocarTextos: trocarTextos, puxar: puxar };
 })();

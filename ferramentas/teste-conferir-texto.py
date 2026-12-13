@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""Teste da trava de conteúdo (auditoria 13/12/2026): python3 ferramentas/teste-conferir-texto.py"""
+import os, sys
+sys.path.insert(0, os.path.dirname(__file__))
+from conferir_texto import problemas, limpar
+
+HOJE = {'cotacao': {'valor': 5.75, 'fechamentoAnterior': 5.782}, 'serie': [{'em': '2026-12-11T09:00:00-03:00', 'valor': 5.77}, {'em': '2026-12-11T17:00:00-03:00', 'valor': 5.75}]}
+falhas = 0
+def caso(nome, cond):
+    global falhas
+    print(('ok ' if cond else 'FALHOU: ') + nome)
+    falhas += 0 if cond else 1
+
+caso('bloqueia alta quando o dia é de queda', problemas('Dólar fecha em alta de 0,5%.', 'fechamento', HOJE))
+caso('bloqueia queda quando o dia é de alta', problemas('O dólar caiu hoje.', 'resumo', {'cotacao': {'valor': 5.8, 'fechamentoAnterior': 5.7}, 'serie': []}))
+caso('bloqueia porcentagem errada no fechamento', problemas('*Dólar:* R$ 5,750 (-0,95%) ▼', 'fechamento', HOJE))
+caso('aceita fechamento certo', not problemas('*FECHAMENTO DO CÂMBIO - 11/12*\n\n• *Dólar:* R$ 5,750 (-0,55%) ▼\n• *PTAX dólar:* R$ 5,73', 'fechamento', HOJE))
+caso('aceita arredondamento de 0,01', not problemas('Dólar fechou em queda de 0,56%.', 'resumo', HOJE))
+caso('bloqueia "feche o câmbio com a Mesa"', problemas('Feche o câmbio com a Mesa hoje.', 'outro'))
+caso('bloqueia produto (ACC)', problemas('Exportador pode antecipar com ACC.', 'outro'))
+caso('bloqueia prazo (D+2)', problemas('Liquidação em D+2.', 'outro'))
+caso('bloqueia tarifa', problemas('Sem tarifa de contrato.', 'outro')); caso('aceita tarifa de importação na notícia', not problemas('Trump anuncia tarifas de 10% sobre o Brasil.', 'outro'))
+caso('bloqueia previsão categórica', problemas('O dólar vai subir amanhã.', 'vies'))
+caso('aceita "pode subir"', not problemas('O dólar pode subir se o payroll vier forte.', 'vies'))
+caso('alerta no meio do dia não confere número (degrau da escada)', not problemas('🔻 USD/BRL -0,7%', 'alerta', HOJE))
+caso('limpar tira emoji e troca seta', limpar('🔻 USD/BRL -0,7%') == '▼ USD/BRL -0,7%')
+caso('limpar troca hífen conector', limpar('Agenda do câmbio - sexta') == 'Agenda do câmbio · sexta')
+caso('limpar mantém número negativo', limpar('queda de -0,7%') == 'queda de -0,7%')
+# publicar_hoje.py: formato e trava da manhã
+import json, copy
+import publicar_hoje as P
+real = json.load(open(os.path.join(os.path.dirname(__file__), '..', 'hoje.json'), encoding='utf-8'))
+try: P.validar(copy.deepcopy(real)); caso('hoje.json real passa no formato', True)
+except SystemExit as e: caso('hoje.json real passa no formato: ' + str(e), False)
+ruim = copy.deepcopy(real); ruim['cotacao']['observadoEm'] = None
+try: P.validar(ruim); caso('recusa cotação sem observadoEm', False)
+except SystemExit: caso('recusa cotação sem observadoEm', True)
+m = copy.deepcopy(real); m['resumo'] = 'Dólar fechou em alta de 0,9%.'; P.conferir_manha(m)
+caso('manhã: frase do dia que contradiz os dados sai da edição', m['resumo'] is None)
+m = copy.deepcopy(real); m['resumo'] = 'Dólar fechou em queda de 0,55% - sexta.'; P.conferir_manha(m)
+caso('manhã: frase certa fica (limpa)', m['resumo'] == 'Dólar fechou em queda de 0,55% · sexta.')
+try: P.travar('Feche o câmbio com a Mesa.', 'fato', real); caso('comando fato recusa regra de tom', False)
+except SystemExit: caso('comando fato recusa regra de tom', True)
+print('falhas:', falhas)
+sys.exit(1 if falhas else 0)

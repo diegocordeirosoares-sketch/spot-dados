@@ -108,7 +108,11 @@ def hora_de_olhar():
     for nome in ('copom', 'fomc'):
         if max(cal[nome]) < hoje.isoformat(): print('sem calendário de', nome, 'para a frente: confere todo dia'); return True
     dias = set(cal['copom']) | set(cal['fomc'])
-    return hoje.isoformat() in dias or ontem in dias or hoje.day == 1
+    # 13/12 (auditoria): a faixa do Fed só aparece na EFFR do NY Fed no dia útil seguinte à decisão (publicada
+    # por volta das 9h de Nova York, depois da rodada da manhã). Olhando só na noite da decisão e na manhã
+    # seguinte, o app ficava com a faixa antiga até o dia 1º. Agora olha nos 5 dias depois de cada decisão.
+    janela = {(hoje - datetime.timedelta(days=k)).isoformat() for k in range(0, 6)}
+    return bool(janela & dias) or hoje.day == 1
 
 def main():
     hoje = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-3))).date()

@@ -15,16 +15,23 @@
     return (v < 0 ? '−' : '') + p.join(',');
   }
   function brl(v, casas) { return 'R$ ' + num(v, casas == null ? 3 : casas); }
+  // 13/12 (auditoria): conta de ponto flutuante dá 0,7000000000000117 para uma alta de 0,70% exata; limpa o ruído
+  function limpo(v) { return Math.round(v * 1e6) / 1e6; }
+  // casas suficientes para o número não "parecer" estar no limite (0,30% ou 0,70%) quando já passou dele
+  function casasLimite(a) {
+    var casas = 2;
+    [LIMITE_LADO, LIMITE_FORTE].forEach(function (L) { while (casas < 4 && a > L && Number(a.toFixed(casas)) <= L) casas++; });
+    return casas;
+  }
   function pct(v, comSinal) {
-    var s = num(Math.abs(v), 2) + '%';
+    var a = limpo(Math.abs(v)), s = num(a, casasLimite(a)) + '%';
     if (!comSinal) return s;
     return (v > 0 ? '+' : v < 0 ? '−' : '') + s;
   }
   // Percentual em módulo que nunca "parece" estar no limite quando já cruzou.
   function pctLimite(v) {
-    var a = Math.abs(v), casas = 2;
-    while (casas < 4 && a > LIMITE_FORTE && Number(a.toFixed(casas)) <= LIMITE_FORTE) casas++;
-    return num(a, casas) + '%';
+    var a = limpo(Math.abs(v));
+    return num(a, casasLimite(a)) + '%';
   }
   function mil(n) {
     var a = Math.abs(n);
@@ -68,7 +75,8 @@
   }
   // Faixa de mercado pelas regras de 02/12: ±0,70% forte (exato ainda é comum), ±0,30% lateral.
   function faixa(v) {
-    if (v == null) return null;
+    if (v == null || isNaN(v)) return null;
+    v = limpo(v);
     if (v > LIMITE_FORTE) return 'altaf';
     if (v > LIMITE_LADO) return 'alta';
     if (v >= -LIMITE_LADO) return 'lateral';

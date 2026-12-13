@@ -158,6 +158,9 @@
     d = d || estado.dados; if (!d) return refDia.padrao;
     var hoje = d._dataHoje || (d.edicao && d.edicao.data), ref = d.fechamento && d.fechamento.data;
     if (!hoje) return refDia.padrao;
+    // 13/12 (auditoria): com a edição de um dia anterior ainda no ar (segunda antes da edição sair), a taxa de hoje
+    // é comparada com o fechamento da própria edição (sexta), não com o fechamento que veio antes dela (quinta)
+    if (d._dataHoje && d.edicao && d._dataHoje !== d.edicao.data) ref = d.edicao.data;
     var meio = function (x) { return new Date(x + 'T12:00:00-03:00'); };
     if (!ref || ref >= hoje) { var t = meio(hoje); do { t = new Date(t.getTime() - 86400000); } while (t.getUTCDay() === 0 || t.getUTCDay() === 6); ref = t.toISOString().slice(0, 10); }
     // "ontem" só quando o dia mostrado é hoje e o fechamento é do dia anterior; num dia passado (sábado mostrando sexta, card da Mesa) vai o nome do dia
@@ -223,11 +226,22 @@
     var ri = inf.getBoundingClientRect(), rn = nm.getBoundingClientRect();
     at.style.marginLeft = Math.round(rn.left - ri.left) + 'px'; at.style.maxWidth = Math.round(Math.max(rn.width, 150)) + 'px';
   }
+  // taxa ao vivo de hoje, no meio do pregão, sem renovar há mais de 20 min (sem conexão)
+  function taxaParada(d) {
+    var c = d && d.cotacao; if (!d || !d._viva || !c || !c.observadoEm) return false;
+    var idade = Date.now() - new Date(c.observadoEm).getTime(), agoraH = horaNum(new Date().toISOString());
+    return idade > 20 * 60000 && agoraH < 17.5 && horaNum(c.observadoEm) < 17 && String(c.observadoEm).slice(0, 10) === new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10);
+  }
   function linhaAtualizado(d, c) {
     if (!d._viva) {
       var dt = String(c.observadoEm || '').slice(0, 10), hj = new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10);
-      return 'Fechou às ' + horaDe(c.observadoEm) + '<span class="sr">, </span><small class="atraso">' + (dt && dt !== hj ? 'de ' + dt.slice(8, 10) + '/' + dt.slice(5, 7) + ', sem a de hoje' : 'última taxa recebida') + '</small>';
+      // 13/12 (auditoria): no meio do pregão (hoje, antes das 17h) a taxa da edição não é fechamento
+      var meioDoDia = dt === hj && horaNum(c.observadoEm) < 17;
+      return (meioDoDia ? 'Última taxa às ' : 'Fechou às ') + horaDe(c.observadoEm) + '<span class="sr">, </span><small class="atraso">' + (dt && dt !== hj ? 'de ' + dt.slice(8, 10) + '/' + dt.slice(5, 7) + ', sem a de hoje' : meioDoDia ? 'sem conexão com a cotação ao vivo' : 'última taxa recebida') + '</small>';
     }
+    // 13/12 (auditoria): sem conexão no meio do pregão, a última taxa ao vivo fica, mas não como "Atualizado"
+    if (taxaParada(d))
+      return 'Última taxa às ' + horaDe(c.observadoEm) + '<span class="sr">, </span><small class="atraso">sem conexão com a cotação ao vivo</small>';
     return 'Atualizado às ' + horaDe(c.observadoEm) + (c.atrasoMin ? '<span class="sr">, até ' + c.atrasoMin + ' min de atraso</span>' : '');
   }
   function renderAgora(d) {
@@ -400,7 +414,7 @@
     { alvo: '#leitura', aba: 'vem', t: 'Leitura do Diego', x: 'O que o Diego vai acompanhar no dia, em texto e, quando tem, em áudio.' },
     { alvo: '#p-consulta .sec-h', aba: 'consulta', t: 'Consultas', x: 'Dólar, PTAX, euro, dólar futuro e Ibovespa do pregão anterior, com fonte e horário. Também fica no meu menu.' },
     { alvo: '#termometros', aba: 'consulta', t: 'Termômetros da manhã', x: 'EWZ, EEM e DXY e o que mais mexe lá fora antes de o mercado abrir aqui. Toque em cada um e eu explico.' },
-    { alvo: '.pane:not([hidden]) .quem-rodape', aba: 'consulta', t: 'Falar com a Mesa', x: 'Aqui você fala com o Diego e a equipe pelo WhatsApp, para tirar dúvida e ter a Mesa assessorando você na sua operação.' },
+    { alvo: '.pane:not([hidden]) .quem-rodape', aba: 'consulta', t: 'Falar com a Mesa', x: 'Aqui você fala com o Diego e a equipe pelo WhatsApp, para tirar dúvidas. Fale com a Mesa para assessorar você na sua operação.' },
     { alvo: '.doca .tabbar', t: 'A barra de baixo', x: 'Agora, Mesa e Alertas. O resto fica no meu menu: é só tocar em mim.' },
     { alvo: '[data-tour]', aba: 'agora', t: 'Quer rever?', x: 'É só tocar aqui. Bom proveito.' }
   ];
@@ -816,7 +830,7 @@
   var JUROS = { selic: { v: '13,75%' }, fed: { v: '4,00–4,25%' }, em: '09/12' };
   function jurosAtuais() {
     var j = EXTRA.juros, pc = function (n) { return n.toFixed(2).replace('.', ','); }, dt = function (x) { return x ? x.slice(8, 10) + '/' + x.slice(5, 7) : ''; };
-    if (j && typeof j.selic.v === 'number' && typeof j.fed.de === 'number') return { selic: pc(j.selic.v) + '%', fed: pc(j.fed.de) + '–' + pc(j.fed.ate) + '%', titulo: 'Selic desde ' + dt(j.selic.desde) + ' (Banco Central) · Fed desde ' + dt(j.fed.desde) + ' (Federal Reserve)' };
+    if (j && j.selic && j.fed && typeof j.selic.v === 'number' && typeof j.fed.de === 'number' && typeof j.fed.ate === 'number') return { selic: pc(j.selic.v) + '%', fed: pc(j.fed.de) + '–' + pc(j.fed.ate) + '%', titulo: 'Selic desde ' + dt(j.selic.desde) + ' (Banco Central) · Fed desde ' + dt(j.fed.desde) + ' (Federal Reserve)' };
     return { selic: JUROS.selic.v, fed: JUROS.fed.v, titulo: 'Selic e Fed: decisões de ' + JUROS.em };
   }
   function taxaDeAgora(fig, d, c, s) {
@@ -1208,7 +1222,7 @@
   function linha(it, top, tagDestaque) {
     var val = valorItem(it), falta = val == null && it.variacaoPct == null;
     var dir;
-    if (falta && it.grupo === 'agenda') dir = '<b class="espera">' + (antesNY() ? 'Abre às 11h30' : 'Sem número') + '</b>';
+    if (falta && it.grupo === 'agenda') dir = '<b class="espera">' + (antesNY() ? 'Abre às ' + aberturaNY().txt : 'Sem número') + '</b>';
     else if (falta) dir = '<b>Não encontrado</b>';
     else if (val == null) dir = '<span class="v so ' + sinal(it.variacaoPct) + '">' + F.pct(it.variacaoPct, true) + '</span>';
     else dir = '<b>' + esc(val) + '</b>' + (it.variacaoPct != null ? '<span class="v ' + sinal(it.variacaoPct) + '">' + F.pct(it.variacaoPct, true) + '</span>' : '');
@@ -1220,7 +1234,14 @@
   }
   // EWZ, EEM e DXY (os da Agenda do Câmbio) aparecem sempre, mesmo antes de ter número
   function visivel(it) { return VERSAO_DIEGO || it.grupo === 'agenda' || it.valor != null || it.variacaoPct != null; }
-  function antesNY() { var h = new Date(), m = h.getUTCHours() * 60 + h.getUTCMinutes() - 180; return m >= 0 && m < 11 * 60 + 30; }
+  // 13/12 (auditoria): a bolsa de Nova York abre às 9h30 de lá, que é 11h30 de Brasília no inverno americano e
+  // 10h30 no horário de verão de lá (março a novembro). Antes estava fixo em 11h30.
+  function aberturaNY() {
+    var agora = new Date(), hNY = +new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hour12: false }).format(agora) % 24;
+    var hBR = +new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', hour: 'numeric', hour12: false }).format(agora) % 24;
+    var dif = ((hBR - hNY) + 24) % 24; return { min: (9 * 60 + 30) + dif * 60, txt: (9 + dif) + 'h30' };
+  }
+  function antesNY() { var h = new Date(), m = h.getUTCHours() * 60 + h.getUTCMinutes() - 180; return m >= 0 && m < aberturaNY().min; }
   function renderConsulta(d) {
     var fe = d.fechamento || { itens: [] }, te = d.termometros || { itens: [] };
     var html = blocoAviso(d) + '<h1 class="sec">Consulta</h1><p class="sub">Cotações e indicadores de referência</p><div class="duas"><div>' +
@@ -1665,7 +1686,7 @@
   // 12/12 (Diego): dado técnico (sigla) ganha "Por que é importante saber?": o que é e por que mexe com o dólar.
   // Aparece no item aberto da Mesa e como a última tela da imagem de compartilhar. Sempre com "pode" e "tende a".
   var SABER = [
-    { k: 'IPCA-15', re: /\bIPCA-15\b/i, o: 'É a prévia da inflação oficial do Brasil. O IBGE mede os preços da segunda metade do mês anterior até a primeira metade do mês atual.', p: 'Dá uma ideia de como vai vir o IPCA antes dele sair. Se a prévia vem alta, o mercado pode esperar juros altos por mais tempo, o que costuma mexer com o real e com o dólar.' },
+    { k: 'IPCA-15', re: /\bIPCA-15\b/i, o: 'É a prévia da inflação oficial do Brasil. O IBGE mede os preços da segunda metade do mês anterior até a primeira metade do mês atual.', p: 'Dá uma ideia de como vai vir o IPCA antes de ele sair. Se a prévia vem alta, o mercado pode esperar juros altos por mais tempo, o que costuma mexer com o real e com o dólar.' },
     { k: 'IPCA', re: /\bIPCA\b/i, o: 'É a inflação oficial do Brasil. O IBGE mede todo mês quanto subiram os preços que as famílias pagam.', p: 'É o número que o Banco Central usa para decidir a Selic. Inflação acima do esperado tende a manter os juros altos por mais tempo, o que costuma atrair dólar para o Brasil. Inflação abaixo abre espaço para cortes e pode tirar força do real.' },
     { k: 'IBC-Br', re: /\bIBC-?Br\b/i, o: 'É o índice de atividade econômica do Banco Central. Sai todo mês e funciona como uma prévia do PIB.', p: 'Mostra se a economia brasileira está acelerando ou perdendo força. Atividade forte pode pressionar a inflação e manter os juros altos; atividade fraca abre espaço para cortes. Os dois caminhos mexem com o real e, por isso, com o dólar.' },
     { k: 'PIB', re: /\bPIB\b/, o: 'É a soma de tudo o que o país produz. Mostra o tamanho e o ritmo da economia.', p: 'Economia crescendo tende a atrair investimento e fortalecer a moeda. Economia fraca pode afastar dinheiro de fora. No Brasil ou nos EUA, o PIB muda a expectativa de juros e, com ela, o dólar.' },
@@ -1678,7 +1699,7 @@
     { k: 'Juros EUA 10 anos', re: /\b(juros?|taxa|treasur\w*)\b[^.]{0,20}\b10 anos\b|\btreasur(y|ies)\b/i, o: 'É quanto o governo americano paga para pegar dinheiro emprestado por 10 anos. Serve de referência para investimentos no mundo todo.', p: 'Quando esse juro sobe, aplicar nos EUA fica mais atraente e o dinheiro tende a sair de países como o Brasil, então o dólar pode subir. Quando cai, a pressão costuma aliviar.' },
     { k: 'PMI', re: /\bPMI\b|\bISM\b/, o: 'É a pesquisa com gerentes de compras das empresas. Acima de 50 indica atividade crescendo; abaixo de 50, perdendo força.', p: 'É um dos primeiros sinais do mês sobre a economia. Atividade forte nos EUA pode adiar cortes de juros e fortalecer o dólar.' },
     { k: 'Focus', re: /\bFocus\b/, o: 'É a pesquisa semanal do Banco Central com as projeções de economistas para inflação, PIB, Selic e dólar.', p: 'Mostra para onde o mercado acha que a economia vai. Mudanças fortes nas projeções podem mexer com os juros e com o dólar.' },
-    { k: 'CMN', re: /\bCMN\b|Conselho Monet[áa]rio/i, o: 'É o Conselho Monetário Nacional, formado pelos ministérios da Fazenda e do Planejamento e pelo Banco Central.', p: 'Define regras do sistema financeiro, como a meta de inflação. Mudanças nessas regras podem mexer com a confiança no país e com o dólar.' },
+    { k: 'CMN', re: /\bCMN\b|Conselho Monet[áa]rio/i, o: 'É o Conselho Monetário Nacional, formado pelo ministro da Fazenda, pelo ministro do Planejamento e pelo presidente do Banco Central.', p: 'Define regras do sistema financeiro, como a meta de inflação. Mudanças nessas regras podem mexer com a confiança no país e com o dólar.' },
     { k: 'DXY', re: /\bDXY\b/, o: 'É o índice que mede a força do dólar contra seis moedas fortes, como euro e iene.', p: 'DXY subindo quer dizer dólar forte no mundo, e o real costuma sentir. DXY caindo tende a aliviar o dólar aqui.' },
     { k: 'EWZ', re: /\bEWZ\b/, o: 'É um fundo negociado em Nova York que reúne ações brasileiras.', p: 'Antes da abertura aqui, mostra como o investidor de fora está olhando para o Brasil. EWZ em alta costuma ser bom sinal para o real.' }
   ];
@@ -2018,8 +2039,10 @@
   // peça comum: variação grande + selo, duas colunas (cotação | ontem) e o resto do texto embaixo
   function montarDolar(t, data, hora, pct, cotTxt, rotCot, ant, resto, manchete, rotNum) {
     var a = Math.abs(pct), sg = a < 0.005 ? 'eq' : pct > 0 ? 'up' : 'dn';
-    var selo = a <= 0.30 ? 'Andando de lado' : a <= 0.70 ? (pct > 0 ? 'Alta' : 'Queda') : (pct > 0 ? 'Alta forte' : 'Queda forte');
-    var num = (sg === 'up' ? '+' : sg === 'dn' ? '−' : '') + F.num(a, Math.round(a * 100) % 10 ? 2 : 1) + '%';
+    // 13/12 (auditoria): selo pela mesma regra do $pot (L.faixa, sem ruído de conta) e número com as casas que
+    // mostram o lado certo do limite (0,704% era escrito "0,7%" com o selo "Alta forte")
+    var fx = L.faixa(pct), selo = fx === 'lateral' ? 'Andando de lado' : fx === 'alta' ? 'Alta' : fx === 'queda' ? 'Queda' : fx === 'altaf' ? 'Alta forte' : 'Queda forte';
+    var p2 = F.pct(a).replace('%', ''), num = (sg === 'up' ? '+' : sg === 'dn' ? '−' : '') + (/,\d0$/.test(p2) ? p2.slice(0, -1) : p2) + '%';
     var fm = EXTRA.fotosMesa || {}, ft = fm[data + ':tx:' + String(t.id).replace(/^dg-/, '')];
     return { tipo: 'motivo', data: data, sub: 'Do Diego', rotulo: diaLongo(data) + '  ·  ' + hora + '  ·  do Diego',
       manchete: manchete || semEmoji(t.titulo || '').replace(/\s+-\s+\d{1,2}(h\d{0,2}|\/\d{1,2})$/, ''), rotNum: rotNum, num: num, cor: sg, selo: selo,
@@ -2327,7 +2350,7 @@
     });
     function cartao(x, f, soDado) {
       var info = { data: x.data, sub: 'Agenda do câmbio' }, nI = CARTOES.length; CARTOES.push(info);
-      var fc = fechamentoDia(x), sg = sinal(fc.pct), ft = soDado ? fotoDoDado(x, f) : fotoDoDia(x, f), hoje = x.data === hojeData(d);
+      var fc = fechamentoDia(x), sg = sinal(fc.pct), ft = soDado ? fotoDoDado(x, f) : fotoDoDia(x, f), hoje = x.data === hojeData(d) && x.data === SpotDados.hojeBR(); // 13/12 (auditoria): no sábado, a sexta não é "hoje"
       var ev = f.agenda ? (x.d.agenda || []).filter(function (e) { return e.id === f.id; })[0] : null, r = ev && ev.resultado;
       var pe = '<span class="mc-pe"><small>' + (hoje ? 'Dólar agora' : 'Dólar no dia') + '</small><span>' + (fc.valor != null ? 'R$ ' + F.num(fc.valor, 3) : '') +
         (fc.pct != null ? '<em class="c-' + sg + '">' + (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + ' ' + F.pct(Math.abs(fc.pct)) + '</em>' : '') + '</span></span>';
@@ -2336,6 +2359,9 @@
         // resultado de dado: Atual grande, Projeção e Anterior lado a lado, frase de leitura
         var inv = /infla|ipca|igp|cpi|pce|desemprego|seguro/i.test((ev.tipo || '') + ' ' + (ev.titulo || ''));
         var dif = r.realizado - r.consenso, rel = Math.abs(dif) <= Math.abs(r.consenso) * 0.005 ? 'eq' : dif > 0 ? 'acima' : 'abaixo';
+        // 13/12 (auditoria): IPCA 0,36% contra 0,35% esperado saía "ACIMA DO ESPERADO" no selo e "em linha" no texto.
+        // Quando a frase do resultado já diz acima/abaixo/em linha, o selo segue a frase: uma leitura só na tela.
+        var epF = esperadoDaFrase(r.frase); if (epF) rel = epF.rel;
         var cor = rel === 'eq' ? 'eq' : ((rel === 'acima') !== inv ? 'dn' : 'up'); // verde = veio melhor, vermelho = pior
         var nfmt = function (v) { return Math.abs(v) >= 1000 ? F.num(v / 1000, Math.abs(v) % 1000 ? 1 : 0).replace(/,0$/, '') + ' mil' : F.num(v, (String(v).split('.')[1] || '').length > 2 ? 2 : (String(v).split('.')[1] || '').length); };
         info.tipo = 'dado'; info.sub = 'Resultado do dado'; info.rotulo = rotDia(x.data) + '  ·  ' + horaDe(r.em || f.em) + (ev.pais ? '  ·  ' + (ev.pais === 'US' ? 'EUA' : ev.pais === 'BR' ? 'Brasil' : ev.pais) : '');
@@ -2385,7 +2411,7 @@
       midiaDoDia(x.data).forEach(function (m) { linhas.push({ em: m.em, tag: m.tipo === 'video' ? 'Vídeo do Diego' : 'Áudio do Diego', tit: m.titulo, midia: m.id, novo: !!(m.a && estado.novos['diego:audio:' + (m.a.id || m.a.url)]) }); });
       fatosDoDia(x.d).forEach(function (f) { if (!f.textoId) linhas.push({ em: f.em, fonte: f.agenda ? 'Dado' + (f.fonte ? ' · ' + f.fonte : '') : (f.fonte || 'Mercado'), tit: f.titulo, sub: f.frase, chave: 'ft:' + x.data + ':' + f.id }); });
       linhas.sort(function (a, b) { return new Date(b.em) - new Date(a.em); });
-      html += '<div class="mesa-dia" id="mesa-' + x.data + '"><span>' + diaLongo(x.data) + (x.data === hojeData(d) ? ' · hoje' : '') + '</span><span class="c-' + sg + '">' + (fc.valor != null ? F.num(fc.valor, 3) : '') + (fc.pct != null ? ' <em>' + (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + F.pct(Math.abs(fc.pct)) + '</em>' : '') + '</span></div>';
+      html += '<div class="mesa-dia" id="mesa-' + x.data + '"><span>' + diaLongo(x.data) + (x.data === hojeData(d) && x.data === SpotDados.hojeBR() ? ' · hoje' : '') + '</span><span class="c-' + sg + '">' + (fc.valor != null ? F.num(fc.valor, 3) : '') + (fc.pct != null ? ' <em>' + (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + F.pct(Math.abs(fc.pct)) + '</em>' : '') + '</span></div>';
       html += linhas.length ? '<ul class="lista mesa-lista">' + linhas.map(function (l) {
         var v = s.length ? valorEm(s, l.em) : null, m = [];
         m.push(l.tag ? '<span class="dg-tag">' + l.tag + '</span>' : '<span>' + esc(l.fonte) + '</span>');
@@ -2795,7 +2821,7 @@
     var sit = A.situacao(), lig = A.ligado(), tx = lig ? A.textos() : true;
     var h = '<div class="av">';
     if (sit === 'instalar') h += '<div class="av-lin"><span><b>Avisar o que está acontecendo</b><small>No iPhone, funciona com o $pot na tela de início.</small></span><button type="button" class="av-como" data-av-instalar>Como instalar</button></div>';
-    else if (sit === 'bloqueado') h += '<div class="av-lin"><span><b>Avisos bloqueados</b><small>Para receber com o app fechado, libere em Ajustes, Notificações, $pot.</small></span></div>';
+    else if (sit === 'bloqueado') h += '<div class="av-lin"><span><b>Avisos bloqueados</b><small>Para receber com o app fechado, libere em Ajustes, Notificações, $pot.</small></span>' + (SpotAvisos.nativo ? '<button type="button" class="av-ajustes" data-abrir-ajustes>Abrir Ajustes</button>' : '') + '</div>';
     else if (sit === 'nao') h += '<div class="av-lin"><span><b>Avisar o que está acontecendo</b><small>Este navegador não recebe avisos com o app fechado.</small></span></div>';
     else h += '<label class="av-lin"><span><b>Avisar o que está acontecendo</b><small data-av-st>' + (lig ? 'Ligado neste celular' : 'Chega como mensagem, mesmo com o app fechado') + '</small></span><input type="checkbox" class="av-chave" id="av-lig"' + (lig ? ' checked' : '') + '></label>' +
       '<label class="av-lin av-sub"><span><b>Textos e alertas do Diego</b><small>Leitura do dia, alertas do mercado e áudio</small></span><input type="checkbox" class="av-chave" id="av-tx"' + (tx ? ' checked' : '') + '></label>';
@@ -2855,7 +2881,7 @@
       (geral ? '<div class="ilha">' + geral + '</div>' : '') +
       '<div class="ilha"><div class="al-preco"><b>Aviso de preço</b></div>' +
       (ja.length && !ed && !EM_WEB ? '<div class="av-lista">' + ja.map(function (x, i) { return '<button type="button" data-tirar-alerta="' + i + '"><span>' + (x.dir === 'acima' ? 'acima' : 'abaixo') + '</span><b>R$ ' + F.num(x.valor, 3) + '</b><i>tirar</i></button>'; }).join('') + '</div>' : '') +
-      (ed ? '<p class="al-q">Alterar o alerta de R$ ' + F.num(ed.valor, 3) + '</p>' : '<p class="al-q">Me avise quando o dólar chegar em</p>') + '<p class="folha-sub">Agora: R$ ' + (atual ? F.num(atual, 3) : '…') + '</p>' +
+      (ed ? '<p class="al-q">Alterar o alerta de R$ ' + F.num(ed.valor, 3) + '</p>' : '<p class="al-q">Me avise quando o dólar chegar a</p>') + '<p class="folha-sub">Agora: R$ ' + (atual ? F.num(atual, 3) : '…') + '</p>' +
       (ja.length >= MAX_AVISOS && !ed ? '<p class="alerta-msg">Você já tem ' + MAX_AVISOS + ' avisos ligados, o máximo. Tire um acima para criar outro.</p>' : '') +
       // 08/12 (Diego): sem número apagado de fundo. Já vem o dólar de agora (duas casas); − e + andam 1 centavo, e dá para digitar tudo.
       '<div class="campo-passo"><button type="button" class="cp-bt" data-passo="-1" aria-label="Um centavo a menos"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>' +
@@ -2946,10 +2972,10 @@
     var quando = x.em ? new Date(x.em) : new Date(), hoje = F.dataISO(quando.toISOString()) === hojeBR();
     var hora = horaDe(quando.toISOString());
     avisoGrande({ id: 'alerta', eti: 'Seu alerta de preço', olhos: x.dir === 'acima' ? 'up' : 'down',
-      titulo: 'O dólar chegou no seu alerta',
+      titulo: 'O dólar chegou ao seu alerta',
       html: 'Você pediu aviso em <b>R$ ' + F.num(x.valor, 3) + '</b>. ' + (x.cot ? 'Às ' + hora + (hoje ? '' : ' de ' + dataBR(F.dataISO(quando.toISOString()))) + ' eu ' + (x.dir === 'acima' ? 'subi' : 'caí') + ' para <b>R$ ' + F.num(x.cot, 3) + '</b>.' : 'Eu cheguei lá.') +
         ' Quer falar com a Mesa sobre a sua operação?',
-      whats: 'Olá, Diego. Vim pelo app do $pot. O dólar chegou no meu alerta de R$ ' + F.num(x.valor, 3) + ' e quero falar sobre uma operação.',
+      whats: 'Olá, Diego. Vim pelo app do $pot. O dólar chegou ao meu alerta de R$ ' + F.num(x.valor, 3) + ' e quero falar sobre uma operação.',
       extras: [{ t: 'Criar outro alerta', fn: function () { setTimeout(folhaAlerta, 320); } }] });
   }
   // primeiro ponto do dia que cruzou o alerta depois que ele foi criado (pega o toque mesmo se o dólar já voltou)
@@ -2987,7 +3013,10 @@
     var a = alertas(), batidos = [];
     a.forEach(function (x) {
       var cz = cruzamento(x, d);
-      if (!cz && (x.dir === 'acima' ? c.valor >= x.valor : c.valor <= x.valor)) cz = { em: new Date().toISOString(), cot: c.valor };
+      // 13/12 (auditoria): só dispara pela taxa do momento se ela for ao vivo e recente (até 15 min). Antes, quando as
+      // fontes falhavam, a taxa da edição (horas atrás) disparava e apagava o alerta com o horário de agora.
+      var fresca = d._viva && c.observadoEm && Date.now() - new Date(c.observadoEm).getTime() < 15 * 60000;
+      if (!cz && fresca && (x.dir === 'acima' ? c.valor >= x.valor : c.valor <= x.valor)) cz = { em: c.observadoEm, cot: c.valor };
       if (cz) batidos.push({ valor: x.valor, dir: x.dir, criadoEm: x.criadoEm || null, em: cz.em, cot: cz.cot });
     });
     if (!batidos.length) return;
@@ -2998,6 +3027,7 @@
     try { if (window.Notification && Notification.permission === 'granted' && document.visibilityState === 'hidden') new Notification('$pot · seu alerta', { body: 'O dólar chegou a R$ ' + F.num(batidos[0].cot, 3) + '. Você pediu aviso em R$ ' + F.num(batidos[0].valor, 3) + '.' }); } catch (e) {}
     batidos.forEach(avisarAlertaBatido);
   }
+  document.addEventListener('click', function (e) { if (e.target.closest('[data-abrir-ajustes]') && window.SpotAvisos) SpotAvisos.abrirAjustes(); });
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-tirar-alerta]'); if (!b) return;
     var a = alertas(); a.splice(+b.dataset.tirarAlerta, 1); salvarAlertas(a); ultimaChave = null; render(estado.dados);
@@ -3210,7 +3240,7 @@
     inflacao: { paga: 'Inflação alta nos EUA pode adiar o corte de juros por lá, o que tende a segurar o dólar alto. Sua conta pode encarecer.', recebe: 'Inflação alta nos EUA pode adiar o corte de juros por lá, o que tende a segurar o dólar alto. Bom para quem tem dólar a receber.' },
     'dados-eua': { paga: 'Dado forte nos EUA tende a puxar o dólar para cima. Dado fraco costuma aliviar a sua conta em reais.', recebe: 'Dado forte nos EUA tende a puxar o dólar para cima, o que ajuda quem recebe. Dado fraco pode reduzir o valor em reais.' },
     fed: { paga: 'Juro mais alto nos EUA atrai dinheiro para lá e o dólar tende a subir. Corte de juros costuma aliviar quem paga em dólar.', recebe: 'Juro mais alto nos EUA atrai dinheiro para lá e o dólar tende a subir. Corte de juros pode reduzir o que você recebe em reais.' },
-    copom: { paga: 'Selic alta atrai capital para o Brasil, ou seja, o real fortalece e o dólar pode cair. Isso tende a ajudar quem paga em dólar.', recebe: 'Selic alta atrai capital para o Brasil, ou seja, o real fortalece e o dólar pode cair. Pode reduzir o que você recebe em reais.' },
+    copom: { paga: 'Selic alta atrai capital para o Brasil, ou seja, o real tende a se fortalecer e o dólar pode cair. Isso tende a ajudar quem paga em dólar.', recebe: 'Selic alta atrai capital para o Brasil, ou seja, o real tende a se fortalecer e o dólar pode cair. Pode reduzir o que você recebe em reais.' },
     leilao: { paga: 'Quando o Banco Central oferta dólar, entra mais moeda no mercado e a cotação tende a ceder. Pode aliviar a sua conta.', recebe: 'Quando o Banco Central oferta dólar, entra mais moeda no mercado e a cotação tende a ceder. Pode reduzir o valor em reais.' },
     ptax: { paga: 'Fim de mês costuma ter disputa pela PTAX e o dólar pode oscilar mais até as 13h. Se fecha pela PTAX, vale acompanhar.', recebe: 'Fim de mês costuma ter disputa pela PTAX e o dólar pode oscilar mais até as 13h. Se recebe pela PTAX, vale acompanhar.' },
     'dado-br': { paga: 'Dado bom da economia brasileira tende a fortalecer o real e aliviar o dólar. Dado ruim pode encarecer a sua conta.', recebe: 'Dado bom da economia brasileira tende a fortalecer o real e o dólar pode cair. Dado ruim pode favorecer quem recebe.' }
@@ -3257,16 +3287,15 @@
     { k: 'Spread', re: /\bspread\b/i, x: 'É a diferença entre o preço do dólar no mercado e o preço que você paga ou recebe no banco ou na corretora. Quanto menor o spread, mais dinheiro fica com você.' },
     { k: 'Dólar à vista', re: /\bd[óo]lar à vista\b/i, x: 'É o dólar negociado entre os bancos para entrega em até dois dias úteis. É a referência para as operações de câmbio do dia.' },
     { k: 'Dólar futuro', re: /\bd[óo]lar futuro\b/i, x: 'É o contrato de dólar negociado na B3 para uma data à frente. Abre antes do à vista e costuma mostrar o humor do mercado logo cedo.' },
-    { k: 'Hedge', re: /\bhedge\b/i, x: 'É a proteção contra a variação do dólar. A empresa trava hoje a taxa de uma conta futura e deixa de depender de para onde o dólar vai.' },
-    { k: 'NDF', re: /\bNDF\b/, x: 'É um contrato de proteção em que só se paga a diferença entre a taxa travada e a taxa do vencimento, sem entrega de dólar. É uma das formas mais comuns de hedge para empresas.' },
-    { k: 'Liquidação', re: /\bliquida[çc][ãa]o\b/i, x: 'É o dia em que o dinheiro troca de mãos de fato. D+0 é no mesmo dia, D+1 no dia útil seguinte, D+2 em dois dias úteis.' },
+    { k: 'Hedge', re: /\bhedge\b/i, x: 'É a proteção contra a variação do dólar. Serve para reduzir o efeito da variação do dólar sobre uma conta futura. Fale com a Mesa para assessorar você na sua operação.' },
+    { k: 'Liquidação', re: /\bliquida[çc][ãa]o\b/i, x: 'É o dia em que o dinheiro troca de mãos de fato.' },
     { k: 'Payroll', re: /\bpayroll\b/i, x: 'É o relatório mensal de emprego dos EUA, que sai em geral na primeira sexta do mês. Mexe com a expectativa de juros por lá e, por isso, com o dólar no mundo todo.' },
-    { k: 'Copom', re: /\bCopom\b/i, x: 'É o comitê do Banco Central que decide a Selic, a taxa básica de juros do Brasil. Se reúne a cada 45 dias, mais ou menos.' },
-    { k: 'Selic', re: /\bSelic\b/i, x: 'É a taxa básica de juros do Brasil. Juro alto aqui atrai capital estrangeiro, o que fortalece o real, ou seja, o dólar pode cair.' },
+    { k: 'Copom', re: /\bCopom\b/i, x: 'É o comitê do Banco Central que decide a Selic, a taxa básica de juros do Brasil. Reúne-se a cada 45 dias, mais ou menos.' },
+    { k: 'Selic', re: /\bSelic\b/i, x: 'É a taxa básica de juros do Brasil. Juro alto aqui atrai capital estrangeiro, o que tende a fortalecer o real, ou seja, o dólar pode cair.' },
     { k: 'Fed', re: /\bFed\b/, x: 'É o Banco Central dos EUA. Quem decide os juros lá é o FOMC, o comitê do Fed, como o Copom faz com a Selic no Brasil. Quando os juros americanos mudam, o dinheiro do mundo muda de lugar e o dólar sente.' },
     { k: 'DXY', re: /\bDXY\b/, x: 'É o índice que mede a força do dólar contra seis moedas fortes, como euro e iene. DXY subindo quer dizer dólar forte no mundo.' },
     { k: 'EWZ', re: /\bEWZ\b/, x: 'É um fundo negociado em Nova York que reúne ações brasileiras. De madrugada, mostra como o investidor de fora está olhando para o Brasil.' },
-    { k: 'Swap cambial', re: /\bswaps?( cambia(l|is))?\b/i, x: 'É um leilão em que o Banco Central oferece proteção contra a alta do dólar sem vender as reservas. Costuma acalmar a cotação.' },
+    { k: 'Swap cambial', re: /\bswaps?( cambia(l|is))?\b/i, x: 'É um contrato que o Banco Central oferta em leilão para dar proteção contra a alta do dólar sem vender as reservas. Costuma acalmar a cotação.' },
     { k: 'Leilão de linha', re: /\bleil[ãa]o de linha\b/i, x: 'É quando o Banco Central vende dólar das reservas com compromisso de recomprar depois. Aumenta a oferta de dólar e tende a segurar a cotação.' },
     { k: 'IOF', re: /\bIOF\b/, x: 'É o imposto federal cobrado sobre operações de câmbio. A alíquota muda conforme o tipo de operação, por isso vale conferir antes de fechar.' }
   ];
@@ -3792,7 +3821,7 @@
       [30, 'passaporte', 'Confira a validade do passaporte e se o destino pede visto'],
       [30, 'quanto', 'Defina quanto vai levar em dólar e como: espécie, cartão pré-pago, conta global ou cartão de crédito'],
       [30, 'etapas', 'Considere comprar em etapas, para não depender da cotação de um dia só', 'alerta'],
-      [30, 'iof', 'Compare o IOF e as tarifas de cada forma de levar o dinheiro'],
+      [30, 'iof', 'Compare o custo total de cada forma de levar o dinheiro, com o IOF'],
       [7, 'carregar', 'Carregue o cartão pré-pago ou a conta global com a parte que falta'],
       [7, 'banco', 'Avise o seu banco da viagem e confira o limite do cartão no exterior'],
       [1, 'embarque', 'Separe o passaporte e o cartão de embarque'],
@@ -3805,7 +3834,7 @@
       [30, 'invoice', 'Confira a invoice: valor, moeda e data de vencimento'],
       [30, 'margem', 'Faça a conta em reais e veja em que taxa a sua margem zera'],
       [30, 'aviso', 'Crie um aviso de preço que protege a sua margem', 'alerta'],
-      [7, 'travar', 'Fale com a Mesa sobre como proteger a sua operação antes do vencimento', 'contato'],
+      [7, 'travar', 'Fale com a Mesa para assessorar você na sua operação antes do vencimento', 'contato'],
       [7, 'docs', 'Separe os documentos: invoice, conhecimento de embarque e DI ou DUIMP, se já registrada'],
       [7, 'swift', 'Confirme os dados bancários do fornecedor: banco, SWIFT e IBAN ou ABA'],
       [1, 'horario', 'Confirme com a Mesa o horário e a data de liquidação', 'contato'],
@@ -3815,7 +3844,7 @@
       [30, 'data', 'Confira com o cliente a data prevista do pagamento'],
       [30, 'custos', 'Faça a conta em reais e veja o que o recebimento precisa cobrir, como folha e fornecedores'],
       [30, 'aviso', 'Crie um aviso de preço que protege a sua margem', 'alerta'],
-      [7, 'travar', 'Fale com a Mesa sobre como proteger o seu recebimento', 'contato'],
+      [7, 'travar', 'Fale com a Mesa para assessorar você na sua operação', 'contato'],
       [7, 'docs', 'Separe os documentos: fatura comercial, conhecimento de embarque e DU-E'],
       [1, 'mt103', 'Peça ao cliente o comprovante do envio (SWIFT MT103)'],
       [0, 'mesa', 'Quando o dinheiro chegar, fale com a Mesa para ajudar você', 'contato']] },
@@ -3823,7 +3852,7 @@
       [30, 'valor', 'Defina o valor e a data da remessa'],
       [30, 'dados', 'Confira os dados de quem recebe: nome completo, banco, conta e SWIFT ou IBAN'],
       [7, 'aviso', 'Crie um aviso no preço bom para enviar', 'alerta'],
-      [7, 'custo', 'Compare o custo total: taxa, tarifa e IOF da remessa'],
+      [7, 'custo', 'Compare o custo total da remessa, com a taxa e o IOF'],
       [1, 'docs', 'Separe os documentos pedidos para a remessa'],
       [0, 'mesa', CHECK_MESA, 'contato'],
       [0, 'compr', 'Mande o comprovante para a família']] },
@@ -3831,7 +3860,7 @@
       [30, 'plano', 'Defina o valor a aplicar e confira se o seu perfil de investidor está atualizado'],
       [30, 'conta', 'Confira a conta de destino (corretora ou banco lá fora) e os dados para a transferência'],
       [7, 'aviso', 'Crie um aviso no preço de entrada', 'alerta'],
-      [7, 'custo', 'Veja com a Mesa o custo total da remessa: taxa, tarifa e IOF', 'contato'],
+      [7, 'custo', 'Fale com a Mesa para assessorar você na sua operação', 'contato'],
       [0, 'mesa', CHECK_MESA, 'contato'],
       [0, 'compr', 'Guarde contrato e comprovante para a declaração do Imposto de Renda']] },
     empresa: { nome: 'da remessa da empresa', itens: [
@@ -3870,7 +3899,7 @@
       [30, 'reais', 'Faça a conta em reais e veja até que taxa o seu orçamento fecha'],
       [30, 'aviso', 'Crie um aviso de preço que protege o seu orçamento', 'alerta'],
       [30, 'origem', 'Separe o comprovante da origem dos recursos'],
-      [7, 'proteger', 'Fale com a Mesa sobre como proteger o valor da compra antes do pagamento', 'contato'],
+      [7, 'proteger', 'Fale com a Mesa para assessorar você na sua operação antes do pagamento', 'contato'],
       [7, 'dados', 'Confirme os dados bancários de quem vai receber: nome, banco, SWIFT e conta'],
       [1, 'horario', 'Confirme com a Mesa o horário e a data de liquidação', 'contato'],
       [0, 'mesa', CHECK_MESA, 'contato'],
@@ -3880,7 +3909,7 @@
       [30, 'reais', 'Faça a conta em reais e veja quanto a venda vale hoje'],
       [30, 'aviso', 'Crie um aviso de preço para acompanhar o valor em reais', 'alerta'],
       [30, 'imposto', 'Converse com o seu contador sobre o imposto da venda'],
-      [7, 'proteger', 'Fale com a Mesa sobre como proteger o valor da venda', 'contato'],
+      [7, 'proteger', 'Fale com a Mesa para assessorar você na sua operação', 'contato'],
       [7, 'docs', 'Separe o contrato de venda e os documentos do imóvel'],
       [1, 'mt103', 'Peça o comprovante do envio do dinheiro (SWIFT MT103)'],
       [0, 'mesa', 'Quando o dinheiro chegar, fale com a Mesa para ajudar você', 'contato'],
@@ -4635,7 +4664,7 @@
   var ultimaChave = null;
   function render(d) {
     // a cada minuto o fundo grava a hora da última leitura; se nada mais mudou, a tela fica como está
-    var chave = JSON.stringify(Object.assign({}, d, { _fonte: d && d._fonte ? { ok: d._fonte.ok } : null }));
+    var chave = JSON.stringify(Object.assign({}, d, { _fonte: d && d._fonte ? { ok: d._fonte.ok } : null, _parada: taxaParada(d) }));
     if (chave === ultimaChave) return;
     ultimaChave = chave;
     if (EM_WEB) {

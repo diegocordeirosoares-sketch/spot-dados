@@ -100,7 +100,7 @@
   }
 
   function carregar() {
-    if (!temChrome) return lerExemplo().then(function (d) { return juntarDiego(juntar(d, null, null), raiz.__diego || null); });
+    if (!temChrome) return lerExemplo().then(function (d) { return juntarDiego(juntar(d, raiz.SPOT_VIVA || null, null), raiz.__diego || null); });
     return new Promise(function (ok, falha) {
       chrome.storage.local.get(['dados', 'cotacaoViva', 'estadoFonte', 'diego'], function (o) {
         chrome.storage.sync.get({ cotacaoViva: true }, function (cfg) {

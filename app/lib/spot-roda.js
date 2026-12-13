@@ -16,7 +16,7 @@
     { id: 'recebe', t: 'Recebo', s: 'exporto, recebo de fora', conta: 'recebe', rot: 'Quanto costuma receber por vez',
       f: 'Para quem exporta, o dólar vale o que paga a folha e os fornecedores aqui, em reais. Eu te mostro quanto o que você recebe está valendo hoje.' },
     { id: 'familia', t: 'Família', s: 'mando dinheiro para casa', conta: 'paga', rot: 'Quanto costuma enviar por vez',
-      f: 'Para quem manda dinheiro para a família, o dólar vale a tranquilidade de saber que ele chega na data certa. Eu te aviso do que pode mexer antes do dia da remessa.' },
+      f: 'Para quem manda dinheiro para a família, o que vale é planejar a data de cada remessa. Eu te aviso do que pode mexer antes do dia da remessa.' },
     { id: 'investe', t: 'Investimentos', s: 'patrimônio em dólar', conta: 'paga', rot: 'Quanto costuma enviar por vez',
       f: 'Para quem investe lá fora, o dólar vale a porta de entrada do patrimônio em outra moeda. A cotação de um dia pesa menos que o plano de longo prazo.' },
     { id: 'empresa', t: 'Empresa no exterior', s: 'capital e lucro', conta: 'paga', rot: 'Quanto costuma enviar por vez',
@@ -252,6 +252,8 @@
     roda.addEventListener('scroll', function () { requestAnimationFrame(centrar); }, { passive: true });
     // 05/12 (Diego): o toque na opção já escolhe. Se ela não está no meio, a roda gira até ela e abre.
     var ocupado = false;
+    // 13/12 (auditoria): opções alcançáveis pelo teclado e pelo VoiceOver (Enter ou espaço escolhe)
+    opcs.forEach(function (o) { o.setAttribute('tabindex', '0'); o.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); o.click(); } }); });
     opcs.forEach(function (o, i) { o.addEventListener('click', function () {
       if (!aoTocar) { ir(i, true); return; }
       if (ocupado) return; ocupado = true; setTimeout(function () { ocupado = false; }, 900);
@@ -280,7 +282,7 @@
     dentro.innerHTML =
       '<div class="sr-fita"><b>Mesa de Câmbio</b><span>' + '<em data-data style="font-style:normal">' + (op.direto ? '' : 'USD/BRL · ' + esc(hoje)) + '</em><button class="sr-x" type="button" data-sair aria-label="Fechar"' + (op.direto ? '' : ' hidden') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' + '</span></div>' + etapasHTML() +
       '<section class="sr-tela" data-t="0"><div style="flex:0 0 ' + Math.round(Math.min(290, innerHeight * .34)) + 'px"></div><h1>Quanto vale<br>um dólar?</h1>' +
-        '<p class="sr-sub">Depende do que você precisa fazer com ele, e de quando.</p><p class="sr-diz">Eu acompanho o dólar para você decidir a hora certa de fechar seu câmbio.</p><p class="sr-dica"><i></i>Toque no $pot</p></section>' +
+        '<p class="sr-sub">Depende do que você precisa fazer com ele, e de quando.</p><p class="sr-diz">Eu acompanho o dólar e explico o que mexe com ele, para você decidir com calma.</p><p class="sr-dica"><i></i>Toque no $pot</p></section>' +
       '<section class="sr-tela" data-t="1"><div class="sr-balao" style="left:24px;top:calc(env(safe-area-inset-top,0px) + 106px);width:250px">Qual é o seu lado no dólar?</div>' +
         '<div style="flex:0 0 ' + Math.round(Math.min(150, Math.max(70, innerHeight * .18))) + 'px"></div><div data-roda></div><p class="sr-leg"></p>' +
         '<p class="sr-toque">toque no seu lado</p></section>' +
@@ -320,6 +322,9 @@
     else {
       T(0).classList.add('on');
       ator.pos(X0 + L / 2, topo(Math.round(Math.min(150, innerHeight * .17))), Math.min(236, L * .6), 0);
+      // 13/12 (auditoria): o $pot da primeira tela vira botão para o VoiceOver e o teclado (antes só o toque abria)
+      ator.el.setAttribute('role', 'button'); ator.el.setAttribute('tabindex', '0'); ator.el.setAttribute('aria-label', 'Começar');
+      ator.el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ator.el.click(); } });
       ator.el.addEventListener('click', function () {
         if (!T(0).classList.contains('on')) return;
         if (op.aoEvento) op.aoEvento('inicio/tocou-spot');

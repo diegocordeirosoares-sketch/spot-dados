@@ -48,7 +48,9 @@ async function contaDoToken(env, token) {
   const ts = await sha(token), t = await env.INSCRICOES.get('tok:' + ts, 'json');
   if (!t || !t.c) return null;
   const c = await env.INSCRICOES.get('conta:' + t.c, 'json');
-  if (!c) return null;
+  // 13/12 (auditoria): só vale chave que a conta ainda lista. A partir do 11º acesso a chave mais antiga saía da
+  // lista mas continuava no KV; depois de "Apagar minha conta" e um cadastro novo com o mesmo e-mail, ela voltava a valer.
+  if (!c || !Array.isArray(c.toks) || c.toks.indexOf(ts) < 0) { if (c || t) await env.INSCRICOES.delete('tok:' + ts); return null; }
   // acesso fica salvo: cada uso renova o prazo (no máximo 1 gravação a cada 7 dias); só vence se o
   // celular ficar 180 dias sem abrir o app
   if (!t.r || Date.now() - t.r > 7 * DIA_MS) await env.INSCRICOES.put('tok:' + ts, JSON.stringify({ c: t.c, r: Date.now() }), { expirationTtl: VIDA_TOKEN });
@@ -77,6 +79,8 @@ export async function enviarEmail(env, para, cod, fetcher) {
 }
 
 // devolve [obj, status] ou null se a rota não é de conta
+// tentativas de código por e-mail neste servidor (some quando o servidor recicla; os outros freios continuam)
+const tentativas = new Map();
 export async function tratarConta(path, b, env, ip, fetcher) {
   if (!path.startsWith('/conta/')) return null;
   const KV = env.INSCRICOES;
@@ -96,6 +100,7 @@ export async function tratarConta(path, b, env, ip, fetcher) {
     let st; try { st = await enviarEmail(env, email, cod, fetcher); } catch (e) { st = 0; }
     if (st < 200 || st >= 300) return [{ erro: 'envio', status: st }, 502];
     await KV.put('cod:' + ce, JSON.stringify({ h: await sha(email + ':' + cod), em: Date.now(), t: 0, aceite: b.aceite }), { expirationTtl: 600 });
+    tentativas.delete(ce);
     await contar(env, 'lim:dia:' + dia, 2 * 86400);
     await contar(env, 'lim:ip:' + ci, 3600);
     await contar(env, 'lim:em:' + ce, 3600);
@@ -105,21 +110,36 @@ export async function tratarConta(path, b, env, ip, fetcher) {
   if (path === '/conta/entrar') {
     const email = limparEmail(b.email), cod = String(b.codigo || '').replace(/\D/g, '');
     if (!email || cod.length !== 6) return [{ erro: 'codigo' }, 400];
-    const ce = await sha('e:' + email), reg = await KV.get('cod:' + ce, 'json');
+    const ce = await sha('e:' + email);
+    // 13/12 (auditoria): o limite de 5 tentativas era contado só no KV (ler, somar, gravar), que não é atômico:
+    // palpites em paralelo passavam todos. Agora há três freios: (1) o limitador da Cloudflare por e-mail, se o
+    // binding LIMITE_ENTRAR existir; (2) um contador em memória por e-mail neste servidor; (3) os erros somados
+    // por e-mail durante 1 hora (antes zeravam a cada código novo).
+    if (env.LIMITE_ENTRAR) { try { const r = await env.LIMITE_ENTRAR.limit({ key: 'e:' + ce }); if (!r.success) return [{ erro: 'limite' }, 429]; } catch (e) {} }
+    const mem = tentativas.get(ce) || { n: 0, desde: Date.now() };
+    if (Date.now() - mem.desde > 600e3) { mem.n = 0; mem.desde = Date.now(); }
+    if (++mem.n > 5) { tentativas.set(ce, mem); return [{ erro: 'expirou' }, 400]; }
+    tentativas.set(ce, mem); if (tentativas.size > 5000) tentativas.clear();
+    const errosHora = +(await KV.get('lim:ent:' + ce)) || 0;
+    if (errosHora >= 10) return [{ erro: 'limite' }, 429];
+    const reg = await KV.get('cod:' + ce, 'json');
     if (!reg) return [{ erro: 'expirou' }, 400];
     if (reg.h !== (await sha(email + ':' + cod))) {
       reg.t = (reg.t || 0) + 1;
+      await contar(env, 'lim:ent:' + ce, 3600);
       if (reg.t >= 5) { await KV.delete('cod:' + ce); return [{ erro: 'expirou' }, 400]; }
       await KV.put('cod:' + ce, JSON.stringify(reg), { expirationTtl: 600 });
       return [{ erro: 'codigo', restam: 5 - reg.t }, 400];
     }
-    await KV.delete('cod:' + ce);
+    await KV.delete('cod:' + ce); tentativas.delete(ce);
     let c = await KV.get('conta:' + ce, 'json');
     const agora = new Date().toISOString();
     if (!c) c = { email, criadaEm: agora, toks: [] };
     c.aceite = { versao: reg.aceite || VERSAO_TERMOS, em: agora };
     const token = aleatorio(32), ts = await sha(token);
-    c.toks = (c.toks || []).concat(ts).slice(-10);
+    const antigos = (c.toks || []).concat(ts);
+    c.toks = antigos.slice(-10);
+    for (const velho of antigos.slice(0, -10)) await KV.delete('tok:' + velho); // a chave que sai da lista morre junto
     await KV.put('conta:' + ce, JSON.stringify(c));
     await KV.put('tok:' + ts, JSON.stringify({ c: ce, r: Date.now() }), { expirationTtl: VIDA_TOKEN });
     return [{ ok: true, token, conta: publico(c) }, 200];

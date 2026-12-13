@@ -6,7 +6,7 @@ Uso:
   echo "texto" | python3 enviar_gerencial.py --tipo vies --titulo "Viés para a abertura · 03/12"
 
 Tipos: expectativa, vies, agenda, expectativa-dado, dado, leilao, fechamento, alerta, alerta-motivo, outro.
-alerta (aviso da escada do dólar, ex.: "🔻 USD/BRL -1,0%") e alerta-motivo (o texto com o motivo,
+alerta (aviso da escada do dólar, ex.: "▼ USD/BRL -1,0%"; emoji é trocado/tirado sozinho) e alerta-motivo (o texto com o motivo,
 que vem logo depois) vão SEMPRE direto ao ar, sem passar pela caixa. O --titulo do alerta vira o
 título da notificação no celular e o --resumo é o que o $pot fala.
 O texto vai no formato do WhatsApp (com *negrito*), igual ao que é mandado ao Diego.
@@ -18,6 +18,8 @@ Grava por git (clone raso guardado em --pasta, padrão ~/spot-dados): pull, grav
 Precisa do repositório diegocordeirosoares-sketch/spot-dados anexado à sessão com acesso de escrita.
 """
 import argparse, datetime, json, os, random, re, subprocess, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from conferir_texto import limpar, problemas  # trava de conteúdo (auditoria 13/12/2026)
 
 URL = 'https://github.com/diegocordeirosoares-sketch/spot-dados'
 TIPOS = {'expectativa', 'vies', 'agenda', 'expectativa-dado', 'dado', 'leilao', 'fechamento', 'alerta', 'alerta-motivo', 'outro'}
@@ -71,6 +73,8 @@ def main():
         raise SystemExit('texto vazio')
     agora = datetime.datetime.now(BR).replace(microsecond=0)
     titulo = a.titulo.strip() or re.sub(r'[*_]', '', texto.split('\n')[0]).strip()[:90]
+    # 13/12 (auditoria): sem emoji e sem " - " como conector no título (vira título da notificação no celular) e no resumo
+    titulo = limpar(titulo); a.resumo = limpar(a.resumo)
     ident = agora.strftime('%Y%m%d-%H%M%S') + '-' + a.tipo + '-' + '%04x' % random.randrange(65536)
     item = {'id': ident, 'tipo': a.tipo, 'titulo': titulo, 'texto': texto, 'resumo': a.resumo.strip() or None,
             'criadoEm': agora.isoformat(), 'origem': 'rotina'}
@@ -84,7 +88,13 @@ def main():
         no_ar = ler(pasta, 'diego.json')
         atualiza = (a.tipo in ATUALIZAVEIS and no_ar and no_ar.get('data') == hoje
                     and any(t.get('tipo') == a.tipo for t in no_ar.get('textos', [])))
-        if a.tipo in SEMPRE_DIRETO or cfg.get('autoPublicarDado'):
+        # 13/12 (auditoria): texto que contradiz os dados do dia ou fere a regra de tom não vai direto ao ar,
+        # nem com "Publicar direto" ligado: cai na caixa do gerencial com o motivo, para o Diego decidir.
+        bloqueio = problemas(titulo + '\n' + texto + '\n' + (a.resumo or ''), a.tipo, ler(pasta, 'hoje.json'))
+        if bloqueio:
+            item['bloqueio'] = bloqueio
+            print('AVISO: texto retido na caixa pela trava de conteúdo:\n- ' + '\n- '.join(bloqueio))
+        if not bloqueio and (a.tipo in SEMPRE_DIRETO or cfg.get('autoPublicarDado')):
             d = no_ar
             if d and d.get('data') != hoje:
                 escrever(pasta, f"historico/{d['data']}.json", d)

@@ -193,6 +193,9 @@ export async function tratar(req, env) {
   if (req.method === 'GET' && u.pathname === '/') return json(req, { ok: true, servico: 'spot-avisos' });
   // diagnóstico: quantos aparelhos inscritos e os últimos envios (sem endereço de aparelho nem chave)
   if (req.method === 'GET' && u.pathname === '/diag') {
+    // 13/12 (auditoria): o detalhe (envios, inscritos, estado da chave) só com o cabeçalho x-diag igual ao segredo
+    // DIAG_TOKEN. Sem ele responde só que está no ar (a publicação usa isso para conferir).
+    if (!env.DIAG_TOKEN || req.headers.get('x-diag') !== env.DIAG_TOKEN) return json(req, { ok: true, servico: 'spot-avisos' });
     const l = (await env.INSCRICOES.get('log:push', 'json')) || [];
     const n = (await env.INSCRICOES.list({ prefix: 'i:' })).keys.length;
     const pub = env.VAPID_PUBLIC_KEY || '', priv = env.VAPID_PRIVATE_KEY || '';
@@ -209,8 +212,12 @@ export async function tratar(req, env) {
   if (req.method === 'GET' && u.pathname === '/chave') return json(req, { publica: env.VAPID_PUBLIC_KEY });
   if (req.method !== 'POST') return json(req, { erro: 'não encontrado' }, 404);
   const ehConta = u.pathname.startsWith('/conta/');
-  if (+(req.headers.get('Content-Length') || 0) > (ehConta ? 16000 : 4000)) return json(req, { erro: 'grande' }, 413);
-  let b; try { b = JSON.parse(await req.text()); } catch (e) { return json(req, { erro: 'json' }, 400); }
+  const teto = ehConta ? 16000 : 4000;
+  if (+(req.headers.get('Content-Length') || 0) > teto) return json(req, { erro: 'grande' }, 413);
+  // 13/12 (auditoria): pedido sem Content-Length (em partes) também tem teto
+  let corpo; try { corpo = await req.arrayBuffer(); } catch (e) { return json(req, { erro: 'json' }, 400); }
+  if (corpo.byteLength > teto) return json(req, { erro: 'grande' }, 413);
+  let b; try { b = JSON.parse(new TextDecoder().decode(corpo)); } catch (e) { return json(req, { erro: 'json' }, 400); }
   if (!b || typeof b !== 'object') return json(req, { erro: 'json' }, 400);
   // 07/12: perfil com e-mail e código (worker/src/conta.js)
   if (ehConta) {
@@ -305,7 +312,9 @@ export async function rotina(env, agora = new Date(), fetcher = fetch) {
   // 1) textos e áudio novos do Diego (o dia todo)
   try {
     const dg = await pegarJSON(URL_DIEGO, fetcher);
-    const itens = (dg.textos || []).map((t) => ({ id: 't:' + t.id, titulo: t.titulo, em: t.publicadoEm || t.criadoEm, tipo: t.tipo, resumo: t.resumo, texto: t.texto }));
+    // 13/12 (auditoria): título da notificação sem emoji (regra do Diego), mesmo se a rotina mandar
+    const semEmoji = (x) => String(x || '').replace(/[\u{1F53B}\u{1F4C9}]/gu, '▼').replace(/[\u{1F53A}\u{1F4C8}]/gu, '▲').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/\s+/g, ' ').trim();
+    const itens = (dg.textos || []).map((t) => ({ id: 't:' + t.id, titulo: semEmoji(t.titulo), em: t.publicadoEm || t.criadoEm, tipo: t.tipo, resumo: t.resumo, texto: t.texto }));
     if (dg.audio && dg.audio.id) itens.push({ id: 'a:' + dg.audio.id, titulo: dg.audio.titulo || 'Áudio do Diego', em: dg.audio.em, audio: true });
     const est = (await env.INSCRICOES.get('estado:diego', 'json')) || null;
     const vistos = new Set(est ? est.ids : []);
@@ -369,7 +378,7 @@ export async function rotina(env, agora = new Date(), fetcher = fetch) {
             const batidos = i.meta.a.filter((x) => (x.d === 'acima' ? v >= x.v : v <= x.v));
             if (!batidos.length) continue;
             const x = batidos[0];
-            const msg = { titulo: 'Dólar a R$ ' + num(v, 3), corpo: 'Chegou ' + (x.d === 'acima' ? 'acima' : 'abaixo') + ' do seu alerta de R$ ' + num(x.v, 3) + '. Toque para ver o dia.', url: env.APP_URL, tag: 'alerta', ttl: 1800 };
+            const msg = { titulo: 'Dólar a R$ ' + num(v, 3), corpo: (x.d === 'acima' ? 'Passou do seu alerta de R$ ' : 'Ficou abaixo do seu alerta de R$ ') + num(x.v, 3) + '. Toque para ver o dia.', url: env.APP_URL, tag: 'alerta', ttl: 1800 };
             const st = await entregar(env, [i], msg, fetcher, log);
             const resto = i.meta.a.filter((y) => !batidos.includes(y));
             if (!i.morta) { try { await gravar(env, i.chave, { ...i.meta, a: resto, u: Date.now() }); } catch (e) {} }

@@ -24,6 +24,8 @@ Comandos:
 Todas as horas são de Brasília. Se o arquivo do repositório for de outro dia, só "manha" é aceito.
 """
 import argparse, datetime, json, os, re, subprocess, sys, urllib.request
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from conferir_texto import limpar, problemas  # trava de conteúdo (auditoria 13/12/2026)
 
 URL = 'https://github.com/diegocordeirosoares-sketch/spot-dados'
 BR = datetime.timezone(datetime.timedelta(hours=-3))
@@ -103,18 +105,53 @@ def validar(d):
     c = d.get('cotacao')
     if not isinstance(c, dict):
         erros.append('cotacao precisa existir (valor pode ser null)')
+    elif c.get('valor') is not None:
+        # 13/12 (auditoria): sem observadoEm válido o app quebrava a aba Agora
+        if not isinstance(c.get('valor'), (int, float)) or not c['valor'] > 1:
+            erros.append('cotacao.valor precisa ser número (ex.: 5.75) ou null')
+        try:
+            datetime.datetime.fromisoformat(str(c.get('observadoEm')))
+        except ValueError:
+            erros.append('cotacao.observadoEm precisa ser data e hora (AAAA-MM-DDTHH:MM:SS-03:00) quando há valor')
     for i, e in enumerate(d.get('agenda') or []):
         for k in ('id', 'em', 'pais', 'tipo', 'titulo'):
             if not e.get(k):
                 erros.append(f'agenda[{i}] sem {k}')
     for i, p in enumerate(d.get('serie') or []):
-        if not isinstance(p.get('valor'), (int, float)) or not p.get('em'):
+        if not isinstance(p.get('valor'), (int, float)) or not p.get('valor') > 1 or not p.get('em'):
             erros.append(f'serie[{i}] precisa de em e valor')
     ids = [x.get('id') for x in (d.get('agenda') or []) + (d.get('linhaDoTempo') or []) + (d.get('serie') or [])]
     if len(ids) != len(set(ids)):
         erros.append('há ids repetidos entre agenda, linhaDoTempo e serie')
     if erros:
         raise SystemExit('hoje.json fora do formato:\n- ' + '\n- '.join(erros))
+
+
+def travar(texto, tipo, d):
+    """Recusa o texto (o comando para) se ele contradiz os dados ou fere a regra de tom. Nada vai ao ar."""
+    p = problemas(texto, tipo, d)
+    if p:
+        raise SystemExit('texto recusado pela trava de conteúdo (nada foi publicado). Reescreva:\n- ' + '\n- '.join(p))
+    return False
+
+
+def conferir_manha(d):
+    """Na edição da manhã, o texto com problema sai da edição (a edição vai ao ar com os dados) e o aviso fica no log."""
+    if d.get('resumo'):
+        d['resumo'] = limpar(d['resumo'])
+        p = problemas(d['resumo'], 'resumo', d)
+        if p:
+            print('AVISO: frase do dia retirada pela trava de conteúdo; publique de novo com "resumo":\n- ' + '\n- '.join(p))
+            d['resumo'] = None
+    lt = d.get('leitura') or {}
+    if lt.get('texto'):
+        p = problemas(lt['texto'], 'leitura', d)
+        if p:
+            print('AVISO: leitura retirada pela trava de conteúdo:\n- ' + '\n- '.join(p))
+            lt['texto'] = None
+    for x in d.get('linhaDoTempo') or []:
+        if x.get('titulo'):
+            x['titulo'] = limpar(x['titulo'])
 
 
 def completar(d):
@@ -166,6 +203,12 @@ def main():
                 with open(os.path.join(pasta, 'historico', 'hoje-' + antigo['edicao']['data'] + '.json'), 'w', encoding='utf-8') as fh:
                     json.dump(antigo, fh, ensure_ascii=False, indent=2)
             d['edicao'].setdefault('publicadaEm', agora().isoformat())
+            # 13/12 (auditoria): a base da variação de hoje precisa ser o fechamento da edição anterior
+            if antigo and antigo.get('edicao', {}).get('data', '') < d['edicao']['data']:
+                fa, va = (d.get('cotacao') or {}).get('fechamentoAnterior'), (antigo.get('cotacao') or {}).get('valor')
+                if fa and va and abs(fa / va - 1) > 0.001:
+                    print(f'AVISO: fechamentoAnterior {fa} é diferente do fechamento da edição anterior ({va}, {antigo["edicao"]["data"]}). Confira na fonte.')
+            conferir_manha(d)
             msg = 'Edição do dia ' + d['edicao']['data']
         else:
             if not os.path.exists(caminho):
@@ -182,19 +225,25 @@ def main():
                 c = d['cotacao']
                 c.update({'valor': ult['valor'], 'casas': ult['casas'], 'observadoEm': ult['em'], 'fonte': ult['fonte'], 'fonteUrl': ult.get('url')})
                 msg = f'Cotação {a.valor} às {em[11:16]}'
+            elif a.cmd == 'resultado' and travar(a.frase, 'resultado', d):
+                pass
+            elif a.cmd == 'fato' and travar(a.titulo, 'fato', d):
+                pass
+            elif a.cmd == 'resumo' and travar(a.texto, 'resumo', d):
+                pass
             elif a.cmd == 'resultado':
                 ev = next((e for e in d['agenda'] if e['id'] == a.evento), None)
                 if not ev:
                     raise SystemExit('evento não encontrado na agenda: ' + a.evento + ' (ids: ' + ', '.join(e['id'] for e in d['agenda']) + ')')
                 extra = json.loads(a.json)
-                ev['resultado'] = dict(extra, frase=a.frase, em=iso_hora(a.hora or ev['em'][11:16]), fonte=a.fonte or ev.get('fonte'))
+                ev['resultado'] = dict(extra, frase=limpar(a.frase), em=iso_hora(a.hora or ev['em'][11:16]), fonte=a.fonte or ev.get('fonte'))
                 ft = foto_item(pasta, a.foto, a.credito, a.foto_link, hoje + '-' + ev['id'])
                 if ft: ev['foto'] = ft
                 msg = 'Resultado: ' + ev['titulo']
             elif a.cmd == 'fato':
                 em = iso_hora(a.hora)
                 fid = 'f' + em[11:16].replace(':', '') + '-' + str(len(d['linhaDoTempo']))
-                item = {'id': fid, 'em': em, 'pais': 'BR', 'titulo': a.titulo, 'fonte': a.fonte, 'url': a.url, 'tipo': a.tipo, 'decisivo': True}
+                item = {'id': fid, 'em': em, 'pais': 'BR', 'titulo': limpar(a.titulo), 'fonte': a.fonte, 'url': a.url, 'tipo': a.tipo, 'decisivo': True}
                 ft = foto_item(pasta, a.foto, a.credito, a.foto_link, hoje + '-' + fid)
                 if ft: item['foto'] = ft
                 if a.paga or a.recebe:
@@ -219,7 +268,7 @@ def main():
                 if a.hora: te['hora'] = a.hora
                 msg = 'Termômetro ' + it['nome']
             else:
-                d['resumo'] = a.texto.strip()
+                d['resumo'] = limpar(a.texto)
                 msg = 'Frase do dia'
         validar(d)
         completar(d)

@@ -5,21 +5,40 @@
   window.SPOT_WEB = true;
   var BASE = '../', URL_VIVA = 'https://economia.awesomeapi.com.br/json/last/USD-BRL';
   var ultimo = { d: null, dg: null };
-  function pegar(nome) {
-    return fetch(BASE + nome + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  // 13/12 (auditoria): toda busca tem prazo. Sem prazo, uma rede presa (Wi-Fi de hotel, 3G fraco) deixava o app
+  // parado em "Carregando os dados do dia…" sem fim, mesmo com o dia guardado no aparelho.
+  function buscarComPrazo(url, ms) {
+    var ctl = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (ctl) ctl.abort(); }, ms || 8000);
+    return fetch(url, { cache: 'no-store', signal: ctl ? ctl.signal : undefined }).then(function (r) { clearTimeout(t); return r; }, function (e) { clearTimeout(t); throw e; });
   }
-  function valido(d) { return d && d.versao === 1 && d.edicao && /^\d{4}-\d{2}-\d{2}$/.test(d.edicao.data) && Array.isArray(d.serie) && Array.isArray(d.linhaDoTempo); }
+  function pegar(nome) {
+    return buscarComPrazo(BASE + nome + '?t=' + Date.now(), 10000).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  }
+  // 13/12 (auditoria): sem "cotacao" (ou com data inválida) a aba Agora ficava em branco e o arquivo ruim era
+  // guardado no aparelho. Pontos sem valor saem da série (viravam 81 rótulos no eixo do gráfico).
+  function valido(d) {
+    if (!(d && d.versao === 1 && d.edicao && /^\d{4}-\d{2}-\d{2}$/.test(d.edicao.data) && Array.isArray(d.serie) && Array.isArray(d.linhaDoTempo))) return false;
+    var c = d.cotacao;
+    if (!c || typeof c !== 'object') return false;
+    if (c.valor != null && !(c.valor > 1 && !isNaN(Date.parse(c.observadoEm)))) return false;
+    d.serie = d.serie.filter(function (p) { return p && p.valor > 1 && !isNaN(Date.parse(p.em)); });
+    return true;
+  }
   function ler(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
   function guardar(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   // cotação ao vivo, com os pontos do dia guardados no próprio aparelho para o gráfico
   function viva() {
-    return fetch(URL_VIVA, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
-      var q = j && j.USDBRL; if (!q || !q.bid) return null;
+    return buscarComPrazo(URL_VIVA, 8000).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      // 13/12 (auditoria): bid "abc" passava (NaN escapa da trava de 3%) e quebrava o gráfico
+      var q = j && j.USDBRL; if (!q || !(+q.bid > 1) || !/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(q.create_date || '')) return null;
       var em = q.create_date.replace(' ', 'T') + '-03:00', data = q.create_date.slice(0, 10);
+      // 13/12 (auditoria): cotação de outro dia (fim de semana, madrugada, serviço parado) não é "ao vivo": fica a da edição
+      if (data !== hojeBR()) return null;
       var ant = ler('spot-viva'), pontos = ant && ant.data === data ? ant.pontos || [] : [];
       if (!pontos.length || pontos[pontos.length - 1].em !== em) pontos.push({ em: em, valor: +q.bid });
       if (pontos.length > 600) pontos = pontos.slice(-600);
-      var v = { data: data, valor: +q.bid, variacaoPct: +q.pctChange, minima: +q.low, maxima: +q.high, observadoEm: em, fonte: 'AwesomeAPI', pontos: pontos };
+      var num = function (x) { x = +x; return isFinite(x) && x > 0 ? x : null; }, pc = +q.pctChange;
+      var v = { data: data, valor: +q.bid, variacaoPct: isFinite(pc) ? pc : null, minima: num(q.low), maxima: num(q.high), observadoEm: em, fonte: 'AwesomeAPI', pontos: pontos };
       guardar('spot-viva', v);
       // 09/12: no app do iPhone, a cotação vai também para o widget da tela de início e para a tela sem internet
       try { if (window.SpotNativo) SpotNativo.pedir('cotacao', { valor: v.valor, variacaoPct: v.variacaoPct, minima: v.minima, maxima: v.maxima, em: v.observadoEm }); } catch (e) {}
@@ -29,7 +48,7 @@
   // 06/12: a linha do dia inteiro vem do servidor de avisos, que grava o dólar a cada 5 minutos (9h às 18h, dias úteis)
   var URL_SERIE = 'https://spot-avisos.mesadecambio.workers.dev/serie';
   function serieDoDia() {
-    return fetch(URL_SERIE, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    return buscarComPrazo(URL_SERIE, 8000).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
   }
   function mesclar(d, s) {
     if (!d || !s || !Array.isArray(s.pontos) || s.dia !== d.edicao.data) return d;
@@ -52,6 +71,11 @@
     return { data: s.dia, valor: +u.valor, variacaoPct: ref ? (u.valor / ref - 1) * 100 : null, minima: Math.min.apply(null, vs), maxima: Math.max.apply(null, vs),
       observadoEm: u.em, fonte: 'Servidor do $pot', pontos: p.map(function (x) { return { em: x.em, valor: +x.valor }; }) };
   }
+  function baseServidor(d, s) {
+    var c = d && d.cotacao; if (!c) return null;
+    if (s && s.dia && d.edicao && s.dia !== d.edicao.data) return c.valor || c.fechamentoAnterior || null;
+    return c.fechamentoAnterior || c.valor || null;
+  }
   function buscar() {
     return Promise.all([pegar('hoje.json'), pegar('diego.json'), viva(), serieDoDia()]).then(function (r) {
       var d = valido(r[0]) ? mesclar(r[0], r[3]) : ultimo.d, dg = r[1] || ultimo.dg;
@@ -65,25 +89,51 @@
       // 09/12 (Diego: o app dele ficou em "Atualizado às 17h00", o fechamento da véspera): quando a AwesomeAPI
       // não responde (o serviço gratuito recusa o celular que consulta demais), a cotação vem do último ponto
       // que o nosso servidor gravou (de 5 em 5 minutos), e não mais do fechamento de ontem.
-      if (!v) v = doServidor(r[3], d && d.cotacao && (d.cotacao.fechamentoAnterior || d.cotacao.valor));
+      // 13/12 (auditoria): a base é o último fechamento ANTES do dia da série. Se a edição ainda é de um dia
+      // anterior (segunda de manhã com a edição de sexta), esse fechamento é o da própria edição (cotacao.valor),
+      // não o fechamentoAnterior dela (quinta), que invertia o sinal da variação.
+      if (!v) v = doServidor(r[3], baseServidor(d, r[3]));
       if (v) v.atrasoMin = v.fonte === 'AwesomeAPI' ? 1 : 5;
+      // 13/12 (auditoria): sem as duas fontes, fica a última taxa ao vivo de HOJE guardada no aparelho (com o horário
+      // dela), em vez de voltar ao ponto da edição de horas atrás. O alerta só dispara com taxa de até 15 min.
+      if (!v) { var g = ler('spot-viva'); if (g && g.data === hojeBR() && g.valor > 1 && !(ref && Math.abs(g.valor / ref - 1) > 0.03)) { v = g; v.atrasoMin = null; } }
       return { d: d, dg: dg, viva: v };
-    });
+    }).catch(function () { return { d: ultimo.d, dg: ultimo.dg, viva: null }; });
   }
   // primeira tela: o que já estava guardado no aparelho aparece na hora, sem esperar a rede
-  ultimo.d = ler('spot-hoje'); ultimo.dg = ler('spot-diego');
+  var guardado = ler('spot-hoje'); ultimo.d = valido(guardado) ? guardado : null; ultimo.dg = ler('spot-diego');
   function comecar(x) {
     if (x.d) window.SPOT_DADOS_EMBUTIDOS = x.d;
+    // 13/12 (auditoria): o primeiro desenho já leva a cotação ao vivo; antes ele saía com o ponto da edição
+    // e o alerta de preço podia disparar (e sumir) com um valor de horas atrás
+    window.SPOT_VIVA = x.viva || null;
     window.__diego = x.dg || null;
-    var s = document.createElement('script'); s.src = 'painel.js?v=123';
-    s.onload = function () { if (x.d) SpotDados.injetar(x.d, x.dg || null, x.viva); };
+    var s = document.createElement('script'); s.src = 'painel.js?v=124';
+    s.onload = function () { carregado = true; if (x.d) SpotDados.injetar(x.d, x.dg || null, x.viva); if (pendente) { var y = pendente; pendente = null; entregar(y); } };
     document.body.appendChild(s);
   }
   var pronto = false;
-  buscar().then(function (x) { pronto = true; comecar(x); });
+  // 13/12 (auditoria): se a rede demorar mais de 2,5 s e houver o dia guardado no aparelho, ele aparece (com o horário
+  // da taxa à vista) e o dado novo entra quando chegar. Sem nada guardado e sem rede, aparece um aviso claro com
+  // "Tentar de novo", e não mais o exemplo de 02/12 como se fosse o dólar de agora.
+  function vivaGuardada() { var g = ler('spot-viva'); return g && g.data === hojeBR() && g.valor > 1 ? g : null; }
+  function semDados() {
+    var p = document.getElementById('p-agora'); if (!p) return;
+    p.innerHTML = '<p class="aviso">Não consegui carregar os dados do dia. Confira a internet. Vou tentar de novo sozinho.</p><p class="aviso"><button type="button" id="tentar-de-novo">Tentar de novo</button></p>';
+    var b = document.getElementById('tentar-de-novo'); if (b) b.addEventListener('click', function () { location.reload(); });
+  }
+  function primeiro(x) {
+    if (pronto) { if (x && x.d) entregar(x); return; }
+    if (!x || !x.d) { semDados(); setTimeout(function () { buscar().then(primeiro); }, 15000); return; }
+    pronto = true; comecar(x);
+  }
+  var carregado = false, pendente = null;
+  function entregar(x) { if (!x || !x.d) return; if (carregado) SpotDados.injetar(x.d, x.dg || null, x.viva); else pendente = x; }
+  buscar().then(primeiro);
+  if (ultimo.d) setTimeout(function () { if (!pronto) primeiro({ d: ultimo.d, dg: ultimo.dg, viva: vivaGuardada() }); }, 2500);
   function atualizar() {
     if (!pronto || document.visibilityState === 'hidden') return;
-    buscar().then(function (x) { if (x.d) SpotDados.injetar(x.d, x.dg || null, x.viva); });
+    buscar().then(entregar);
   }
   setInterval(atualizar, 60000);
   // Fita e Mesa: vídeos do Diego (videos.json) e os dias guardados em historico/ (desde 03/12/2026, quando começou o arquivo)
@@ -107,7 +157,12 @@
     var fotos = function () { pegar('fotos/mesa.json').then(function (f) { if (f && f.versao === 1 && f.dias) { extra.fotosMesa = f.dias; avisarPainel(); } }); };
     fotos(); setInterval(function () { if (document.visibilityState !== 'hidden') fotos(); }, 600000);
     // 12/12 (Diego): Selic e Fed do topo do gráfico vêm de juros.json (GitHub grava de fonte oficial após cada decisão)
-    pegar('juros.json').then(function (j) { if (j && j.versao === 1 && j.selic && j.fed) { extra.juros = j; avisarPainel(); } });
+    // 13/12 (auditoria): o último juros.json bom fica guardado no aparelho; sem rede, vale ele (com a data da decisão)
+    // e não a reserva fixa do código
+    pegar('juros.json').then(function (j) {
+      if (j && j.versao === 1 && j.selic && j.fed) guardar('spot-juros', j); else j = ler('spot-juros');
+      if (j && j.versao === 1 && j.selic && j.fed) { extra.juros = j; avisarPainel(); }
+    });
     // 09/12 (Diego): a foto do dia chegou ao site minutos depois de ele abrir o app; ao voltar para o app, busca de novo
     var fotosT = Date.now(); document.addEventListener('visibilitychange', function () { if (document.visibilityState !== 'hidden' && Date.now() - fotosT > 60000) { fotosT = Date.now(); fotos(); } });
     // 07/12: botão Ano = PTAX de cada dia dos últimos 13 meses (historico/ano.json, gravado todo dia útil pelo GitHub Actions)

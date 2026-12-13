@@ -71,7 +71,7 @@ struct WidgetPequeno: View {
             HStack(alignment: .top) {
                 Image(c?.imagem ?? "spot-sono").resizable().scaledToFit().frame(height: 50)
                 Spacer(minLength: 4)
-                if let c { Text(Formatar.hora(c.em)).font(.system(size: 10, design: .monospaced)).foregroundStyle(Cores.apagado) }
+                if let c { Text(Formatar.quando(c.em)).font(.system(size: 10, design: .monospaced)).foregroundStyle(Cores.apagado) }
             }
             Spacer(minLength: 6)
             Rotulo(texto: "Dólar à vista")
@@ -127,7 +127,7 @@ struct WidgetRetangular: View {
             Text("$pot · Dólar").font(.system(size: 12, weight: .semibold))
             if let c {
                 Text(Formatar.reais(c.valor)).font(.system(size: 20, weight: .regular, design: .serif))
-                Text(Formatar.seta(c.variacaoPct) + " " + Formatar.pct(c.variacaoPct) + " · " + Formatar.hora(c.em))
+                Text(Formatar.seta(c.variacaoPct) + " " + Formatar.pct(c.variacaoPct) + " · " + Formatar.quando(c.em))
                     .font(.system(size: 12, design: .monospaced))
             } else {
                 Text("Abra o app").font(.system(size: 13))
@@ -143,7 +143,7 @@ struct CartaoSiri: View {
         HStack(spacing: 14) {
             Image(c.imagem).resizable().scaledToFit().frame(width: 64)
             VStack(alignment: .leading, spacing: 3) {
-                Rotulo(texto: "Dólar à vista · " + Formatar.hora(c.em))
+                Rotulo(texto: "Dólar à vista · " + Formatar.quando(c.em))
                 Text(Formatar.reais(c.valor)).font(.system(size: 28, design: .serif)).foregroundStyle(Cores.texto)
                 Variacao(v: c.variacaoPct, tamanho: 14)
             }
