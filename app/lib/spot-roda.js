@@ -156,7 +156,8 @@
     '.sr-ini .sr-ficha{border:0;background:#FBFAF7;color:#17191B;border-radius:999px;font:500 14px/44px Manrope,system-ui,sans-serif}',
     '.sr-ini .sr-ficha.on{background:#17191B;color:#fff}',
     '@media (max-height:720px){.sr-ini .sr-regra{display:none}.sr-ini .sr-sent{margin-top:10px}.sr-ini .sr-frase{font-size:20px;line-height:1.3}.sr-ini .sr-valor>p{margin:12px 0 6px}}',
-    '.sr-comvalor .sr-frase,.sr-comvalor .sr-regra{display:none}',
+    '.sr-comvalor .sr-frase,.sr-comvalor .sr-regra,.sr-digitando .sr-frase,.sr-digitando .sr-regra{display:none}',
+    '.sr-digitando>div:first-child{flex-basis:4px!important}',
     '.sr-quando{display:block;margin:14px 0 0}.sr-quando[hidden]{display:none}',
     '.sr-quando>span:first-child{display:block;font:400 14px Manrope,system-ui,sans-serif;color:#7A766E;margin:0 0 8px}',
     '.sr-qcampo{position:relative;display:block}',
@@ -411,6 +412,11 @@
       valor = v >= 100 ? v : null; mostrarConta(); pedirData(null);
       if (passou) T(2).querySelector('.sr-conta').innerHTML = moeda === 'BRL' ? 'O limite do app é R$ 10 milhões.' : 'O limite do app é o equivalente a R$ 10 milhões: US$ ' + LIM.toLocaleString('pt-BR') + ' hoje.';
     });
+    // 13/12 (Diego, iPhone): o teclado cobria o campo do valor. Digitando, o texto longo do perfil some e o campo sobe para a vista.
+    var soltarCampo = function () { T(2).classList.remove('sr-digitando'); ator.el.style.opacity = ''; };
+    var mostrarCampo = function (el) { T(2).classList.add('sr-digitando'); ator.el.style.transition = 'opacity .2s'; ator.el.style.opacity = '0'; setTimeout(function () { try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} }, 300); };
+    dig.addEventListener('focus', function () { mostrarCampo(dig); });
+    dig.addEventListener('blur', function () { setTimeout(function () { if (document.activeElement !== qdata) soltarCampo(); }, 150); });
     var digIr = function () { var v = lerDig(); if (v < 100) return; valor = v; mostrarConta(); try { dig.blur(); } catch (e) {} pedirData(qdata.value); };
     digOk.addEventListener('click', digIr);
     dig.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); digIr(); } });
@@ -457,11 +463,14 @@
       if (mostra) { qdata.min = hojeISO(); qdata.value = dt && dt >= qdata.min ? dt : ''; T(2).querySelector('[data-qrot]').textContent = rotData(); }
       marcarData();
     }
+    qdata.addEventListener('focus', function () { mostrarCampo(qdata); });
+    qdata.addEventListener('blur', function () { setTimeout(function () { if (document.activeElement !== dig) soltarCampo(); }, 150); });
     qdata.addEventListener('input', marcarData); qdata.addEventListener('change', marcarData);
     ok3.addEventListener('click', function () { if (!ok3.disabled) entrar(this); });
     T(2).querySelector('[data-sem-data]').addEventListener('click', function () { qdata.value = ''; entrar(ok3); });
     var entrando = false;
     function entrar(alvo) {
+      soltarCampo();
       if (entrando) return; entrando = true;
       var p = { lado: escolhido.conta === 'acompanha' ? 'acompanha' : sentido, objetivo: escolhido.id, valor: escolhido.conta === 'acompanha' ? 0 : (valor || 0), moeda: moeda === 'BRL' && valor ? 'BRL' : undefined, em: Date.now() };
       if (p.valor && /^\d{4}-\d{2}-\d{2}$/.test(qdata.value)) p.data = qdata.value;

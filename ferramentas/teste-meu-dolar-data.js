@@ -28,7 +28,17 @@ async function ateValor(p, lado) { await p.mouse.click(195, 250); await p.waitFo
 (async () => { const b = await chromium.launch();
   // 1) entrada: a ficha não entra mais direto; pede a data, e Entrar só acende com ela
   let { p, ctx } = await abrir(b, {}, true);
-  await ateValor(p, 'Pago'); await ficha(p, '50 mil'); await p.waitForTimeout(1000);
+  await ateValor(p, 'Pago');
+  // 13/12 (Diego, iPhone): o teclado cobria o campo. Digitando, o campo precisa ficar acima da metade de baixo da tela
+  await p.focus('[data-dig]'); await p.waitForTimeout(700);
+  let fundo = await p.evaluate(() => document.querySelector('[data-dig]').getBoundingClientRect().bottom);
+  ok(fundo < 340, 'digitando o valor, o campo fica acima do teclado (termina em ' + Math.round(fundo) + ' px de 844)');
+  await p.evaluate(() => document.activeElement.blur()); await p.waitForTimeout(400);
+  await ficha(p, '50 mil'); await p.waitForTimeout(1000);
+  await p.focus('[data-qdata]'); await p.waitForTimeout(700);
+  fundo = await p.evaluate(() => document.querySelector('[data-qdata]').getBoundingClientRect().bottom);
+  ok(fundo < 420, 'escolhendo a data, o campo fica acima do teclado (termina em ' + Math.round(fundo) + ' px)');
+  await p.evaluate(() => document.activeElement.blur()); await p.waitForTimeout(400);
   ok(await vis(p, '[data-qdata]'), 'depois do valor aparece o campo da data');
   ok(/Data do pagamento/.test(await p.textContent('[data-qrot]')), 'rótulo "Data do pagamento"');
   ok(await p.isDisabled('[data-ok3]'), 'sem data o Entrar fica apagado');
