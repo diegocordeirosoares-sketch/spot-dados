@@ -1927,7 +1927,7 @@
   var SELO_V = '<svg class="mc-verif" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4F86C6" d="M12 1.6l2.5 1.8 3.1-.1 1 2.9 2.5 1.8-.9 3 .9 3-2.5 1.8-1 2.9-3.1-.1L12 22.4l-2.5-1.8-3.1.1-1-2.9-2.5-1.8.9-3-.9-3 2.5-1.8 1-2.9 3.1.1z"/><path d="M7.6 12.2l3 3 5.8-6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   // 13/12 (Diego): os cards da Mesa assinam como a Mesa de Câmbio (marca pequena + @ com o verificado, como no Instagram),
   // não mais com a foto e o nome do Diego. O cartão "Falar com a Mesa" continua com o nome dele.
-  var ASSINATURA = '<span class="mc-ass"><span class="mc-ass-f mc-ass-m"><img src="imagens/marca-mesa.png" alt="" width="34" height="34"><i></i></span><b>mesadecambio_</b>' + SELO_V + '</span>';
+  var ASSINATURA = '<span class="mc-ass"><span class="mc-ass-f mc-ass-m"><img src="imagens/marca-mesa-perfil.png" alt="" width="34" height="34"><i></i></span><b>mesadecambio_</b>' + SELO_V + '</span>';
   // toque na seta: monta a imagem do cartão e abre a folha com a prévia; "Enviar" chama o compartilhar do celular
   // dentro do próprio toque (o iPhone só abre o compartilhar com toque recente)
   var cartaoPronto = null;
@@ -3713,7 +3713,7 @@
     return '<div class="quem"><img src="imagens/diego.jpg" alt="Diego Cordeiro" width="76" height="76">' +
       '<div><span class="quem-rot">Cuida da mesa</span><h3 class="quem-nome">Diego Cordeiro</h3>' +
       '<p class="quem-faz">Diagnóstico da exposição cambial e estruturação do hedge até a liquidação.</p></div></div>' +
-      '<p class="quem-cv">Assessor especialista em câmbio. Certificação de Câmbio da FEBRABAN (FBB600). Administrador com MBA em Investimentos e Mercado Financeiro pela Fucape. 15 anos de mercado. Sócio da Golden Invest XP.</p>' +
+      '<p class="quem-cv">Assessor especialista em câmbio. Certificações FEBRABAN em Câmbio (FBB600) e Correspondente Bancário Completo <span style="white-space:nowrap">(FBB-100+LGPD)</span>. Administrador com MBA em Investimentos e Mercado Financeiro pela Fucape. 15 anos de mercado. Sócio da Golden Invest XP.</p>' +
       '<div class="quem-redes"><a href="https://www.instagram.com/diegocordeirosoares" target="_blank" rel="noopener"><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><defs><radialGradient id="ig-cor" cx="30%" cy="107%" r="150%"><stop offset="0" stop-color="#FDF497"/><stop offset=".05" stop-color="#FDF497"/><stop offset=".45" stop-color="#FD5949"/><stop offset=".6" stop-color="#D6249F"/><stop offset=".9" stop-color="#285AEB"/></radialGradient></defs><rect x="1.5" y="1.5" width="21" height="21" rx="6" fill="url(#ig-cor)"/><rect x="6" y="6" width="12" height="12" rx="3.6" fill="none" stroke="#fff" stroke-width="1.7"/><circle cx="12" cy="12" r="2.9" fill="none" stroke="#fff" stroke-width="1.7"/><circle cx="15.6" cy="8.4" r=".9" fill="#fff"/></svg> Instagram</a>' +
       '<a href="https://www.linkedin.com/in/diegocordeirosoares" target="_blank" rel="noopener"><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="3.5" fill="#0A66C2"/><path d="M7.4 10.4v6.6M7.4 7.3v.1M11 17v-6.6M11 13.4c0-1.8 1.1-3.1 2.7-3.1s2.6 1.1 2.6 3.1V17" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg> LinkedIn</a></div>';
   }
