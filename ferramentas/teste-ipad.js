@@ -19,6 +19,10 @@ ok(!/^\s*UIRequiresFullScreen/m.test(yml), 'sem UIRequiresFullScreen (a Apple ti
 ok(/UISupportedInterfaceOrientations: \[UIInterfaceOrientationPortrait\]/.test(yml), 'no iPhone continua só em pé');
 const nav = fs.readFileSync(path.join(raiz, 'ios/Spot/Navegador.swift'), 'utf8');
 ok(/preferredContentMode = \.mobile/.test(nav), 'no iPad a página abre como celular, não como computador');
+// 14/12: na 1ª montagem o pageZoom só aumentava o desenho e a página ficava com a largura do iPad inteiro
+// (app cortado à direita, doca pela metade, foto do simulador). A ampliação é pela viewport da página.
+ok(/v\.pageZoom = 1/.test(nav) && !/v\.pageZoom = zoom/.test(nav), 'a ampliação não usa o pageZoom (só aumentava o desenho, sem mudar a largura da página)');
+ok(/width=\\\(w\),initial-scale=\\\(z\)/.test(nav) && /ajustarMolde\(zoom: zoom, largura: largura\)/.test(nav), 'a ampliação troca a viewport (largura de celular + escala) e vale também depois de recarregar');
 const wf = fs.readFileSync(path.join(raiz, '.github/workflows/ios.yml'), 'utf8');
 ok(/TARGETED_DEVICE_FAMILY="?1,2"?/.test(wf) && !/TARGETED_DEVICE_FAMILY=1 /.test(wf), 'o envio ao TestFlight monta para iPhone e iPad');
 

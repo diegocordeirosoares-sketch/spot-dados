@@ -68,7 +68,7 @@ jobs:
             xcrun simctl launch "$DEV" $B -base http://localhost:8765/app/ -preparar YES -abrir $t; sleep 16; xcrun simctl io "$DEV" screenshot saida-iphone/4-$t.png
             xcrun simctl terminate "$DEV" $B
           done
-          # 14/12 (iPad): fotos no iPad Pro 13" (tamanho que a App Store pede), em pé e deitado
+          # 14/12 (iPad): fotos no iPad Pro 13" em pé (tamanho que a App Store pede; o simctl não gira a tela)
           IPAD=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];l=[x for k,v in d.items() if 'iOS' in k for x in v if 'iPad Pro' in x['name'] and '13' in x['name']];l.sort(key=lambda x:x['name']);print(l[-1]['udid'] if l else '')")
           if [ -n "$IPAD" ]; then
             xcrun simctl boot "$IPAD"; xcrun simctl bootstatus "$IPAD" -b
@@ -80,13 +80,6 @@ jobs:
               xcrun simctl io "$IPAD" screenshot saida-iphone/ipad-$t.png
               xcrun simctl terminate "$IPAD" $B
             done
-            # deitado: gira o simulador pelo menu do Simulator (o simctl não gira)
-            open -a Simulator || true; sleep 4
-            osascript -e 'tell application "Simulator" to activate' -e 'tell application "System Events" to keystroke (ASCII character 29) using command down' || true
-            sleep 3
-            xcrun simctl launch "$IPAD" $B -base http://localhost:8765/app/ -preparar YES; sleep 18
-            xcrun simctl io "$IPAD" screenshot saida-iphone/ipad-deitado-agora.png || true
-            xcrun simctl terminate "$IPAD" $B
             xcrun simctl shutdown "$IPAD" || true
           else
             echo "simulador do iPad Pro 13 não encontrado"; xcrun simctl list devicetypes | grep -i ipad
