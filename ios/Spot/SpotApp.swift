@@ -25,7 +25,13 @@ struct Raiz: View {
     var body: some View {
         ZStack {
             Cores.fundo.ignoresSafeArea()
-            TelaWeb(nav: nav).opacity(nav.semInternet ? 0 : 1)
+            GeometryReader { g in
+                let m = Moldura.calcular(g.size)
+                TelaWeb(nav: nav, zoom: m.zoom)
+                    .frame(width: m.largura, height: g.size.height)
+                    .frame(maxWidth: .infinity)
+            }
+            .opacity(nav.semInternet ? 0 : 1)
             if nav.semInternet { SemInternet() }
         }
         .onAppear { nav.iniciar() }
