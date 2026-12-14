@@ -38,14 +38,14 @@
   function redondo(ctx, x, y, w, h, r) {
     ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
   }
-  // foto em preto e branco, escurecida a 62%, sumindo para a cor do cartão
+  // 14/12 (Diego): foto com um pouco de cor (60% da cor, o resto cinza), escurecida, sumindo para a cor do cartão
   function fotoPB(img, w, h) {
     var c = document.createElement('canvas'); c.width = w; c.height = h; var g = c.getContext('2d');
     var esc = Math.max(w / img.naturalWidth, h / img.naturalHeight), iw = img.naturalWidth * esc, ih = img.naturalHeight * esc;
     g.drawImage(img, (w - iw) / 2, (h - ih) / 2, iw, ih);
     try {
       var d = g.getImageData(0, 0, w, h), p = d.data;
-      for (var k = 0; k < p.length; k += 4) { var v = (p[k] * 0.299 + p[k + 1] * 0.587 + p[k + 2] * 0.114) * 0.38; p[k] = p[k + 1] = p[k + 2] = v; }
+      for (var k = 0; k < p.length; k += 4) { var v = p[k] * 0.299 + p[k + 1] * 0.587 + p[k + 2] * 0.114; p[k] = (v * 0.4 + p[k] * 0.6) * 0.42; p[k + 1] = (v * 0.4 + p[k + 1] * 0.6) * 0.42; p[k + 2] = (v * 0.4 + p[k + 2] * 0.6) * 0.42; }
       g.putImageData(d, 0, 0);
     } catch (e) { return null; } // foto de outro site sem permissão: sai sem foto
     var gr = g.createLinearGradient(0, h * 0.35, 0, h); gr.addColorStop(0, 'rgba(25,28,32,0)'); gr.addColorStop(1, COR.cartao);
@@ -990,5 +990,113 @@
       return Promise.all(telas.map(function (c) { return new Promise(function (ok) { c.toBlob(function (b) { ok(b); }, 'image/png'); }); }));
     });
   }
-  raiz.SpotCartaoImagem = { stories: stories, emPe: emPe, desenhar: desenhar, recado: recado, audio: audio, audioQuadro: audioQuadro, faseSpot: faseSpot, videoQuadro: videoQuadro, videoConvite: videoConvite, grafico: grafico };
+
+  // ---------- 14/12 (Diego): decisão do Copom (Meta Selic) e Boletim Focus, com a cara da Mesa ----------
+  // Ideia tirada dos posts do Banco Central, sem copiar: fundo escuro, foto do banco de imagens com pouca cor, título em
+  // serifa, número grande, rótulos em escrita normal, ponto azul da Mesa, fonte no pé. Cores suaves (nada fluorescente).
+  var MESES_C = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  var SUAVE = { up: '#E07A7A', dn: '#6FBF8E', eq: '#B8BDC3', azul: '#2F6BFF', azulTx: '#8FB0FF', linha: '#C9CCD0', fio: '#2c3035', cinza: '#9AA0A6' };
+  function numBR(v, c) { return Number(v).toFixed(c == null ? 2 : c).replace('.', ','); }
+  function diaMes(iso) { return (+iso.slice(8, 10)) + '/' + (+iso.slice(5, 7)); }
+  function menosDia(iso) { var t = new Date(iso + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() - 1); return t.toISOString().slice(0, 10); }
+  function fundoStory(foto, mc, mk, FH) {
+    var c = document.createElement('canvas'); c.width = W; c.height = SH; var x = c.getContext('2d'); x.fillStyle = '#111315'; x.fillRect(0, 0, W, SH);
+    if (foto) { var pb = fotoPB(foto, W, FH); if (pb) x.drawImage(pb, 0, 0); var g = x.createLinearGradient(0, FH - 420, 0, FH); g.addColorStop(0, 'rgba(17,19,21,0)'); g.addColorStop(1, '#111315'); x.fillStyle = g; x.fillRect(0, FH - 420, W, 420); }
+    x.save(); x.globalAlpha = .92; assinaturaMesa(x, mc, SX, TOPO_LIVRE, 74, 'rgba(244,244,242,.78)', '500 27px ' + F.sans); x.restore();
+    if (mk) marcaDagua(x, mk, W - 64, TOPO_LIVRE + 40, 120, .5);
+    return { c: c, x: x };
+  }
+  function linhaDia(x, forte, resto, y) {
+    x.font = '600 32px ' + F.sans; x.fillStyle = COR.texto; x.fillText(forte, SX, y); var w = x.measureText(forte).width;
+    if (resto) { x.font = '500 32px ' + F.sans; x.fillStyle = SUAVE.cinza; x.fillText(' · ' + resto, SX + w, y); }
+  }
+  function pePonto(x, txt, y) { // fonte no pé, com o ponto azul da Mesa
+    x.fillStyle = SUAVE.azul; x.beginPath(); x.arc(SX + 7, y - 9, 7, 0, Math.PI * 2); x.fill();
+    x.font = '400 26px ' + F.sans; x.fillStyle = '#7d8288'; quebrar(x, txt, SW - 30).forEach(function (l, k) { x.fillText(l, SX + 26, y + k * 36); });
+  }
+  // info: { data (dia da reunião), v, hist: [{desde, v}], frase, fonte, foto, dia ("Qua 09 dez") }
+  function selic(info) {
+    return Promise.all([carregarFontes(), imagem(info.foto && info.foto.url), marcaMesa(false), mascoteMarca()]).then(function (r) {
+      var FH = 660, b = fundoStory(r[1], r[2], r[3], FH), x = b.x, data = info.data, hist = (info.hist || []).slice().sort(function (p, q) { return p.desde < q.desde ? -1 : 1; });
+      var vale = function (iso) { var v = null; hist.forEach(function (h) { if (h.desde <= iso) v = h.v; }); return v; };
+      var antes = vale(data), dif = antes == null ? 0 : Math.round((info.v - antes) * 100) / 100;
+      var acao = !dif ? 'Selic mantida' : (dif > 0 ? 'Alta de ' : 'Corte de ') + numBR(Math.abs(dif)) + ' ponto';
+      var y = FH - 70;
+      linhaDia(x, info.dia || diaMes(data), 'Reunião do Copom', y); y += 40;
+      x.font = '300 92px ' + F.serif; x.fillStyle = COR.texto; x.fillText('Meta Selic', SX, y + 80); y += 110;
+      x.font = '300 220px ' + F.serif; x.fillStyle = COR.texto; var nt = numBR(info.v); x.fillText(nt, SX - 8, y + 195); var nw = x.measureText(nt).width;
+      x.font = '300 100px ' + F.serif; x.fillText('%', SX - 8 + nw + 4, y + 195); var pw = x.measureText('%').width;
+      x.font = '400 34px ' + F.sans; x.fillStyle = SUAVE.cinza; x.fillText('ao ano', SX - 8 + nw + 4 + pw + 16, y + 195);
+      y += 290;
+      x.font = '600 40px ' + F.sans; x.fillStyle = SUAVE.azulTx; x.fillText(acao, SX, y); y += 24;
+      if (info.frase) { x.font = '400 36px ' + F.sans; x.fillStyle = COR.suave; quebrar(x, info.frase, SW).slice(0, 2).forEach(function (l) { y += 50; x.fillText(l, SX, y); }); }
+      // escada da Selic nos últimos 12 meses
+      var fim = new Date(data + 'T12:00:00Z'), ini = new Date(fim); ini.setUTCMonth(ini.getUTCMonth() - 11); ini.setUTCDate(1);
+      var iniIso = ini.toISOString().slice(0, 10), pts = [];
+      var v0 = vale(iniIso); if (v0 == null && hist.length) v0 = hist[0].v;
+      if (v0 != null) pts.push({ d: iniIso, v: v0 });
+      hist.forEach(function (h) { if (h.desde > iniIso && h.desde <= data) pts.push({ d: h.desde, v: h.v, muda: true }); });
+      pts.push({ d: data, v: info.v, fim: true });
+      var GX = SX + 110, GW = SW - 130, GT = y + 80, GH = 260, GB = GT + GH;
+      if (pts.length >= 2 && GB + 60 < PE_LIVRE - 80) {
+        var vs = pts.map(function (p) { return p.v; }), mn = Math.min.apply(null, vs), mx = Math.max.apply(null, vs); if (mx - mn < 0.5) { mn -= 0.25; mx += 0.25; }
+        var t0 = Date.parse(iniIso + 'T12:00:00Z'), t1 = Date.parse(data + 'T12:00:00Z');
+        var X = function (iso) { return GX + (Date.parse(iso + 'T12:00:00Z') - t0) / (t1 - t0) * GW; }, Y = function (v) { return GB - (v - mn) / (mx - mn) * GH * .8 - GH * .1; };
+        // eixos finos e meses
+        x.fillStyle = SUAVE.fio; x.fillRect(GX, GB + 10, GW, 2);
+        x.font = '400 24px ' + F.sans; x.fillStyle = '#7d8288'; x.textAlign = 'center';
+        for (var m = 0; m < 12; m += 2) { var dm = new Date(ini); dm.setUTCMonth(ini.getUTCMonth() + m); var di = dm.toISOString().slice(0, 10); if (di <= data) x.fillText(MESES_C[dm.getUTCMonth()], X(di) + 20, GB + 48); }
+        x.textAlign = 'left';
+        // valores à esquerda (só os que aparecem)
+        var vist = []; pts.forEach(function (p) { if (vist.indexOf(p.v) < 0) vist.push(p.v); });
+        x.font = '500 24px ' + F.sans; x.fillStyle = SUAVE.cinza; vist.forEach(function (v) { x.fillText(numBR(v) + '%', SX, Y(v) + 8); x.fillStyle = 'rgba(201,204,208,.10)'; x.fillRect(GX, Y(v), GW, 1); x.fillStyle = SUAVE.cinza; });
+        // a escada
+        x.strokeStyle = SUAVE.linha; x.lineWidth = 3; x.lineJoin = 'round'; x.beginPath(); x.moveTo(X(pts[0].d), Y(pts[0].v));
+        for (var i = 1; i < pts.length; i++) { x.lineTo(X(pts[i].d), Y(pts[i - 1].v)); x.lineTo(X(pts[i].d), Y(pts[i].v)); }
+        x.stroke();
+        // cada mudança: ponto e o dia da reunião (véspera da vigência)
+        x.font = '500 24px ' + F.sans;
+        pts.forEach(function (p) { if (!p.muda) return; var px = X(p.d), py = Y(p.v); x.fillStyle = '#111315'; x.strokeStyle = SUAVE.linha; x.lineWidth = 3; x.beginPath(); x.arc(px, py, 8, 0, Math.PI * 2); x.fill(); x.stroke(); x.fillStyle = SUAVE.cinza; x.fillText(diaMes(menosDia(p.d)), px + 16, py - 16); });
+        var u = pts[pts.length - 1], ux = X(u.d), uy = Y(u.v);
+        x.fillStyle = SUAVE.azul; x.beginPath(); x.arc(ux, uy, 13, 0, Math.PI * 2); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 3; x.stroke();
+        x.font = '600 26px ' + F.sans; x.fillStyle = COR.texto; x.textAlign = 'right'; x.fillText(diaMes(data), ux, uy - 28); x.textAlign = 'left';
+        y = GB + 60;
+      }
+      pePonto(x, 'Fonte: ' + (info.fonte || 'Banco Central do Brasil') + '.', PE_LIVRE - 40);
+      return new Promise(function (ok) { b.c.toBlob(function (bl) { ok([bl]); }, 'image/png'); });
+    });
+  }
+  // info: { focus (focus.json), dia ("Seg 14 dez"), foto }
+  function focus(info) {
+    var fo = info.focus;
+    return Promise.all([carregarFontes(), imagem(info.foto && info.foto.url), marcaMesa(false), mascoteMarca()]).then(function (r) {
+      var FH = 560, b = fundoStory(r[1], r[2], r[3], FH), x = b.x, y = FH - 90;
+      linhaDia(x, info.dia || '', 'Boletim Focus', y); y += 40;
+      x.font = '300 84px ' + F.serif; x.fillStyle = COR.texto; quebrar(x, 'O que o mercado espera', SW).forEach(function (l) { y += 92; x.fillText(l, SX, y - 18); });
+      x.font = '400 32px ' + F.sans; x.fillStyle = SUAVE.cinza; y += 46; x.fillText('Mediana das projeções para o fim de cada ano', SX, y);
+      y += 50;
+      var anos = fo.anos, GAP = 20, CWd = (SW - GAP) / 2, CH = 360;
+      fo.itens.forEach(function (it, i) {
+        var cx0 = SX + (i % 2) * (CWd + GAP), cy0 = y + Math.floor(i / 2) * (CH + GAP);
+        x.fillStyle = '#191C20'; redondo(x, cx0, cy0, CWd, CH, 24); x.fill();
+        x.font = '600 38px ' + F.sans; x.fillStyle = COR.texto; x.fillText(it.k, cx0 + 32, cy0 + 64); var kw = x.measureText(it.k).width;
+        x.font = '400 26px ' + F.sans; x.fillStyle = SUAVE.cinza; x.fillText(it.u, cx0 + 32 + kw + 12, cy0 + 64);
+        anos.forEach(function (a, j) {
+          var q = it.anos[a]; if (!q) return; var ax = cx0 + 32 + j * (CWd - 64) / 2;
+          x.font = '500 28px ' + F.sans; x.fillStyle = SUAVE.cinza; x.fillText(a, ax, cy0 + 138);
+          var colW = (CWd - 64) / 2 - 14, fs = 76; x.font = '300 76px ' + F.serif; while (x.measureText(numBR(q.v)).width > colW && fs > 44) { fs -= 4; x.font = '300 ' + fs + 'px ' + F.serif; } // 13,75 cabe ao lado de 13,00
+          x.fillStyle = COR.texto; x.fillText(numBR(q.v), ax - 3, cy0 + 222);
+          // mudou desde a semana anterior? câmbio segue a cor do app (dólar subindo vermelho); os outros ficam neutros
+          var d = q.ant == null ? null : Math.round(q.v * 100) - Math.round(q.ant * 100), cor = SUAVE.eq, txt = 'igual';
+          if (d) { txt = (d > 0 ? '▲ ' : '▼ ') + 'antes ' + numBR(q.ant); if (it.k === 'Câmbio') cor = d > 0 ? SUAVE.up : SUAVE.dn; else cor = SUAVE.azulTx; }
+          if (d == null) txt = '';
+          x.font = '500 26px ' + F.sans; x.fillStyle = cor; x.fillText(txt, ax, cy0 + 272);
+        });
+      });
+      y += 2 * CH + GAP;
+      var dt = fo.data || ''; pePonto(x, 'Fonte: Banco Central do Brasil, Focus de ' + (dt ? dt.slice(8, 10) + '/' + dt.slice(5, 7) + '/' + dt.slice(0, 4) : '') + '. Comparação com a semana anterior.', Math.min(PE_LIVRE - 40, y + 80));
+      return new Promise(function (ok) { b.c.toBlob(function (bl) { ok([bl]); }, 'image/png'); });
+    });
+  }
+  raiz.SpotCartaoImagem = { stories: stories, selic: selic, focus: focus, emPe: emPe, desenhar: desenhar, recado: recado, audio: audio, audioQuadro: audioQuadro, faseSpot: faseSpot, videoQuadro: videoQuadro, videoConvite: videoConvite, grafico: grafico };
 })(window);
