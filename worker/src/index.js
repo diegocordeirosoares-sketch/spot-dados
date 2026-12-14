@@ -316,7 +316,13 @@ export async function rotina(env, agora = new Date(), fetcher = fetch) {
     // 13/12 (auditoria): título da notificação sem emoji (regra do Diego), mesmo se a rotina mandar
     const semEmoji = (x) => String(x || '').replace(/[\u{1F53B}\u{1F4C9}]/gu, '▼').replace(/[\u{1F53A}\u{1F4C8}]/gu, '▲').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/\s+/g, ' ').trim();
     // 13/12 (qualidade): texto retido pela trava ou fora do tom não vira aviso (nem fica marcado como visto) até ser validado
-    const itens = (dg.textos || []).filter(liberado).map((t) => ({ id: 't:' + t.id, titulo: semEmoji(t.titulo), em: t.publicadoEm || t.criadoEm, tipo: t.tipo, resumo: t.resumo, texto: t.texto }));
+    // 14/12 (Diego): expectativa de um dado diz no título que é expectativa (igual ao app, SpotDados.tituloClaro)
+    const tituloClaro = (t) => {
+      const tit = String(t.titulo || ''), ehExp = t.tipo === 'expectativa-dado' || (t.tipo !== 'expectativa' && /^\W*expectativa\s*[-–·:]/i.test(String(t.texto || '')));
+      if (!ehExp || /expectativa/i.test(tit)) return tit;
+      return (tit.replace(/\s*[·\-–(]\s*(\d{1,2}h\d{0,2}|\d{1,2}:\d{2})\)?\s*$/i, '').trim() || 'Dado do dia') + ' · expectativa';
+    };
+    const itens = (dg.textos || []).filter(liberado).map((t) => ({ id: 't:' + t.id, titulo: semEmoji(tituloClaro(t)), em: t.publicadoEm || t.criadoEm, tipo: t.tipo, resumo: t.resumo, texto: t.texto }));
     if (dg.audio && dg.audio.id) itens.push({ id: 'a:' + dg.audio.id, titulo: dg.audio.titulo || 'Áudio do Diego', em: dg.audio.em, audio: true });
     const est = (await env.INSCRICOES.get('estado:diego', 'json')) || null;
     const vistos = new Set(est ? est.ids : []);
