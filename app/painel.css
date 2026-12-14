@@ -544,7 +544,7 @@ body.em-web .doca .tabbar{position:relative;display:grid;grid-template-columns:r
 body.em-web .doca .tab{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 7px;border-radius:18px;background:none!important;color:#8B9197;font-weight:500;transition:color .25s}
 body.em-web .doca .tab[aria-selected="true"]{color:#0B0B0C}
 body.em-web .doca .doca-txt{font:600 10.5px ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.01em;white-space:nowrap}
-/* 13/12 (Diego): ícone do Agora em verde (barrinhas), mais claro na doca escura e o verde do $pot no botão branco */
+/* 13/12 (Diego): ícone do Agora em verde (gráfico de área com ponto), mais claro na doca escura e o verde do $pot no botão branco */
 #t-agora .doca-ic{color:#4CC77F}
 #t-agora[aria-selected="true"] .doca-ic{color:#1FA35C}
 body.em-web .doca .tab[aria-selected="true"] .doca-ic{animation:doca-ic .5s cubic-bezier(.3,1.6,.5,1)}

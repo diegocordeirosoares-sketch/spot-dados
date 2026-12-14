@@ -13,8 +13,8 @@
     if (tw && pop) {
       pop.appendChild(tw); tw.classList.add('doca');
       var IC = {
-        // 13/12 (Diego): barrinhas verdes subindo no Agora, como na arte de divulgação do app
-        agora: '<path d="M5 19.5v-3M9.5 19.5v-6M14 19.5v-9.5M18.5 19.5v-13" stroke-width="2.6"/>',
+        // 14/12 (Diego escolheu a opção B): gráfico de área verde com o ponto de agora (barrinhas pareciam sinal de celular)
+        agora: '<path d="M3 18.5 7.5 13l3.5 2.6 4.5-6.1 3.5 2.5 1.5-1.5V20.5H3z" fill="currentColor" stroke="none" opacity=".28"/><path d="M3 18.5 7.5 13l3.5 2.6 4.5-6.1 3.5 2.5L21 9" stroke-width="2.2"/><circle cx="21" cy="9" r="1.9" fill="currentColor" stroke="none"/>',
         mexeu: '<path d="M13.5 2.8 6 13.2h5.2l-1.2 8 7.7-10.6h-5.3z" />',
         vem: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M12 13.2v2.6l1.8 1.1"/>',
         consulta: '<path d="M6 3.5h12v17l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/>',
