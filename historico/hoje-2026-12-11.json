@@ -1,0 +1,340 @@
+{
+  "versao": 1,
+  "edicao": {
+    "data": "2026-12-11",
+    "status": "live",
+    "rotulo": null,
+    "publicadaEm": "2026-12-11T06:50:00-03:00"
+  },
+  "feriado": false,
+  "mercadoFechado": false,
+  "destaqueEvento": "a1",
+  "cotacao": {
+    "simbolo": "USD/BRL",
+    "nome": "Dólar à vista",
+    "tipo": "à vista",
+    "valor": 5.75,
+    "casas": 3,
+    "fechamentoAnterior": 5.782,
+    "variacaoPct": null,
+    "observadoEm": "2026-12-11T17:00:00-03:00",
+    "fonte": "InfoMoney",
+    "fonteUrl": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-11122026/"
+  },
+  "resumo": "Dólar fechou em queda de 0,56%. IPCA veio em linha, o dólar perdeu força no mundo e a Câmara aprovou a PEC do ajuste fiscal em 2º turno. Na semana, o dólar sobe 0,74%.",
+  "serie": [
+    {
+      "id": "p0904",
+      "em": "2026-12-11T09:04:00-03:00",
+      "valor": 5.747,
+      "casas": 3,
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-11122026/",
+      "evento": null
+    },
+    {
+      "id": "p0951",
+      "em": "2026-12-11T09:51:00-03:00",
+      "valor": 5.7378,
+      "casas": 4,
+      "fonte": "Yahoo Finance",
+      "url": "https://finance.yahoo.com/quote/BRL=X/",
+      "evento": null
+    },
+    {
+      "id": "p1226",
+      "em": "2026-12-11T12:26:00-03:00",
+      "valor": 5.7354,
+      "casas": 4,
+      "fonte": "Yahoo Finance",
+      "url": null,
+      "evento": null
+    },
+    {
+      "id": "p1532",
+      "em": "2026-12-11T15:32:00-03:00",
+      "valor": 5.7473,
+      "casas": 4,
+      "fonte": "Yahoo Finance",
+      "url": null,
+      "evento": null
+    },
+    {
+      "id": "p1700",
+      "em": "2026-12-11T17:00:00-03:00",
+      "valor": 5.75,
+      "casas": 3,
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-11122026/",
+      "evento": null
+    }
+  ],
+  "linhaDoTempo": [
+    {
+      "id": "n1",
+      "em": "2026-12-10T15:07:00-03:00",
+      "pais": "BR",
+      "titulo": "Senado aprova a PEC do ajuste fiscal em dois turnos; texto segue para a Câmara",
+      "fonte": "Agência Brasil",
+      "url": "https://agenciabrasil.ebc.com.br/politica/noticia/2026-12/senado-aprova-pec-do-ajuste-fiscal-texto-segue-para-camara",
+      "tipo": "policy"
+    },
+    {
+      "id": "n2",
+      "em": "2026-12-10T17:00:00-03:00",
+      "pais": "BR",
+      "titulo": "Dólar fecha em alta de 1,69%, com aversão a risco no exterior",
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-10122026/",
+      "tipo": "macro"
+    },
+    {
+      "id": "n3",
+      "em": "2026-12-10T18:00:00-03:00",
+      "pais": "US",
+      "titulo": "Bolsas de Nova York fecham em forte queda; S&P 500 recua 2,9%",
+      "fonte": "Yahoo Finance",
+      "url": "https://finance.yahoo.com/markets/world-indices/articles/major-us-stock-indexes-fared-214633896.html",
+      "tipo": "macro"
+    },
+    {
+      "id": "n4",
+      "em": "2026-12-10T22:00:00-03:00",
+      "pais": "BR",
+      "titulo": "Câmara aprova em primeiro turno a PEC do ajuste fiscal; segundo turno fica para sexta",
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/politica/camara-aprova-pec-do-ajuste-fiscal-proposta-pelo-governo-lula/",
+      "tipo": "policy"
+    },
+    {
+      "id": "n5",
+      "em": "2026-12-10T23:00:00-03:00",
+      "pais": "BR",
+      "titulo": "Câmara conclui o projeto que taxa big techs e eleva tributo de bancos; texto vai à sanção",
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/politica/camara-aprova-projeto-que-taxa-big-techs-e-eleva-tributo-de-bancos/",
+      "tipo": "policy"
+    },
+    {
+      "id": "n6",
+      "em": "2026-12-11T06:20:00-03:00",
+      "pais": "MUNDO",
+      "titulo": "Petróleo cai mais de 4% com menor tensão no Oriente Médio; futuros de Nova York recuam",
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/dow-jones-futuro-cai-com-cautela-sobre-ia-e-petroleo-desaba-4/",
+      "tipo": "macro"
+    },
+    {
+      "id": "f1331-6",
+      "em": "2026-12-11T13:31:00-03:00",
+      "pais": "BR",
+      "titulo": "Câmara aprova em 2º turno o texto-base da PEC do ajuste fiscal",
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-11122026/",
+      "tipo": "policy",
+      "decisivo": true
+    }
+  ],
+  "agenda": [
+    {
+      "id": "a1",
+      "em": "2026-12-11T09:00:00-03:00",
+      "pais": "BR",
+      "tipo": "dados-br",
+      "titulo": "IPCA de novembro",
+      "descricao": "Inflação oficial do mês. O mercado espera alta de 0,37%. Inflação acima do esperado pesa na expectativa para os juros no Brasil.",
+      "fonte": "IBGE",
+      "resultado": {
+        "frase": "Subiu 0,36% no mês, em linha com o esperado (0,35%); em 12 meses, 4,82%",
+        "em": "2026-12-11T09:01:00-03:00",
+        "fonte": "IBGE, via InfoMoney"
+      }
+    },
+    {
+      "id": "a2",
+      "em": "2026-12-11T09:00:00-03:00",
+      "pais": "BR",
+      "tipo": "dados-br",
+      "titulo": "IBC-Br de outubro",
+      "descricao": "Indicador de atividade do Banco Central, visto como prévia do PIB. Costuma ter pouco efeito no dólar.",
+      "fonte": "Banco Central",
+      "resultado": {
+        "frase": "Subiu 0,1% em outubro, abaixo do esperado (0,2%)",
+        "em": "2026-12-11T09:02:00-03:00",
+        "fonte": "Banco Central, via InfoMoney"
+      }
+    },
+    {
+      "id": "a3",
+      "em": "2026-12-11T11:40:00-03:00",
+      "pais": "US",
+      "tipo": "dados-us",
+      "titulo": "Falas de dirigentes do banco central dos EUA",
+      "descricao": "Barkin e Goolsbee falam às 11h40; Waller e Cook, a partir das 16h. O mercado busca sinais sobre novas altas de juros.",
+      "fonte": "Federal Reserve",
+      "resultado": {
+        "frase": "Goolsbee (Fed) diz que apoia alta de juros nos EUA e que a inflação é o principal problema",
+        "em": "2026-12-11T12:12:00-03:00",
+        "fonte": "InfoMoney"
+      }
+    },
+    {
+      "id": "a4",
+      "em": "2026-12-11T15:00:00-03:00",
+      "pais": "BR",
+      "tipo": "dados-br",
+      "titulo": "Reunião extraordinária do CMN",
+      "descricao": "Conselho Monetário Nacional se reúne em sessão extraordinária. Pauta não divulgada.",
+      "fonte": "Ministério da Fazenda"
+    }
+  ],
+  "leitura": {
+    "texto": "Ontem o dólar subiu 1,69%, em um dia de forte aversão a risco: as bolsas de Nova York caíram perto de 3% e os mercados emergentes recuaram junto. Em Brasília, o Senado aprovou a PEC do ajuste fiscal em dois turnos e a Câmara aprovou o texto em primeiro turno à noite; o segundo turno está previsto para hoje. Nesta manhã, o dólar perde força no mundo e o petróleo cai mais de 4%, mas as bolsas seguem em baixa. O ponto principal do dia é o IPCA de novembro, às 9h, com expectativa de alta de 0,37%.",
+    "audioUrl": null
+  },
+  "fechamento": {
+    "data": "2026-12-10",
+    "itens": [
+      {
+        "id": "usd",
+        "nome": "Dólar à vista",
+        "pais": "USBR",
+        "detalhe": "Fechamento · 10/12",
+        "valor": 5.782,
+        "casas": 3,
+        "prefixo": "R$ ",
+        "variacaoPct": 1.69,
+        "minima": 5.698,
+        "fonte": "InfoMoney",
+        "maxima": 5.782,
+        "fonteUrl": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-10122026/"
+      },
+      {
+        "id": "ptax",
+        "nome": "PTAX dólar",
+        "pais": "BR",
+        "detalhe": "Venda · 10/12",
+        "valor": 5.7344,
+        "casas": 4,
+        "prefixo": "R$ ",
+        "variacaoPct": null,
+        "fonte": "Banco Central"
+      },
+      {
+        "id": "ptaxeur",
+        "nome": "PTAX euro",
+        "pais": "EU",
+        "detalhe": "Venda · 10/12",
+        "valor": 6.1834,
+        "casas": 4,
+        "prefixo": "R$ ",
+        "variacaoPct": null,
+        "fonte": "Banco Central"
+      },
+      {
+        "id": "fut",
+        "nome": "Dólar futuro jan",
+        "pais": "BR",
+        "detalhe": "Fechamento · 10/12",
+        "valor": 5.7995,
+        "casas": 3,
+        "prefixo": "R$ ",
+        "variacaoPct": 1.75,
+        "fonte": "InfoMoney"
+      },
+      {
+        "id": "ibov",
+        "nome": "Ibovespa",
+        "pais": "BR",
+        "detalhe": "10/12",
+        "valor": 165566,
+        "casas": 0,
+        "prefixo": "",
+        "variacaoPct": -1.51,
+        "fonte": "InfoMoney"
+      }
+    ]
+  },
+  "termometros": {
+    "hora": "11h40",
+    "fonte": "Yahoo Finance",
+    "destaque": null,
+    "itens": [
+      {
+        "id": "ewz",
+        "grupo": "agenda",
+        "nome": "EWZ",
+        "pais": "BR",
+        "detalhe": "Fundo de ações brasileiras em Nova York",
+        "valor": 30.41,
+        "casas": 2,
+        "prefixo": "US$ ",
+        "variacaoPct": 0.83
+      },
+      {
+        "id": "eem",
+        "grupo": "agenda",
+        "nome": "EEM",
+        "pais": "MUNDO",
+        "detalhe": "Índice de mercados emergentes",
+        "valor": 57.0,
+        "casas": 2,
+        "prefixo": "US$ ",
+        "variacaoPct": 0.0
+      },
+      {
+        "id": "dxy",
+        "grupo": "agenda",
+        "nome": "DXY",
+        "pais": "US",
+        "detalhe": "Às 6h18",
+        "valor": 105.1,
+        "casas": 2,
+        "variacaoPct": -0.54
+      },
+      {
+        "id": "ust10",
+        "grupo": "fora",
+        "nome": "Treasury 10 anos",
+        "pais": "US",
+        "detalhe": "Fechamento de ontem",
+        "valor": 4.93,
+        "casas": 2,
+        "sufixo": "%",
+        "variacaoPct": null
+      },
+      {
+        "id": "nqf",
+        "grupo": "fora",
+        "nome": "Nasdaq futuro",
+        "pais": "US",
+        "detalhe": "Às 6h18",
+        "valor": 25761.5,
+        "variacaoPct": -0.97,
+        "casas": 0
+      }
+    ]
+  },
+  "fontes": [
+    {
+      "nome": "InfoMoney",
+      "sobre": "Fechamento do dólar em 10/12",
+      "hora": "fechamento",
+      "url": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-10122026/"
+    },
+    {
+      "nome": "Banco Central",
+      "sobre": "PTAX e consulta de leilões (nenhum hoje)",
+      "hora": "6h27",
+      "url": "https://www.bcb.gov.br/estabilidadefinanceira/historicocotacoes"
+    },
+    {
+      "nome": "Yahoo Finance",
+      "sobre": "Termômetros",
+      "hora": "6h20",
+      "url": "https://finance.yahoo.com/"
+    }
+  ],
+  "observacoes": [],
+  "atualizadoEm": "2026-12-11T17:51:06-03:00"
+}
