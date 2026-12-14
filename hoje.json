@@ -13,20 +13,29 @@
     "simbolo": "USD/BRL",
     "nome": "Dólar à vista",
     "tipo": "à vista",
-    "valor": 5.771,
+    "valor": 5.773,
     "casas": 3,
     "fechamentoAnterior": 5.75,
     "variacaoPct": null,
-    "observadoEm": "2026-12-14T09:03:00-03:00",
+    "observadoEm": "2026-12-14T17:00:00-03:00",
     "fonte": "InfoMoney",
     "fonteUrl": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-14122026/"
   },
-  "resumo": null,
+  "resumo": "Dólar fechou em alta de 0,41%, acompanhando o dólar mais forte no mundo. O Focus manteve a projeção para o dólar e elevou a de inflação de 2026 para 5,20%. Amanhã, às 8h, sai a ata do Copom.",
   "serie": [
     {
       "id": "p0903",
       "em": "2026-12-14T09:03:00-03:00",
       "valor": 5.771,
+      "casas": 3,
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-14122026/",
+      "evento": null
+    },
+    {
+      "id": "p1700",
+      "em": "2026-12-14T17:00:00-03:00",
+      "valor": 5.773,
       "casas": 3,
       "fonte": "InfoMoney",
       "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-14122026/",
@@ -102,7 +111,12 @@
       "tipo": "dados-br",
       "titulo": "Balança comercial semanal",
       "descricao": "Saldo entre exportações e importações na semana. Costuma ter pouco efeito no dólar.",
-      "fonte": "Secex"
+      "fonte": "Secex",
+      "resultado": {
+        "frase": "Saldo positivo de US$ 1,459 bilhão na 2ª semana de dezembro; no mês, US$ 2,612 bilhões",
+        "em": "2026-12-14T15:00:00-03:00",
+        "fonte": "Secex"
+      }
     },
     {
       "id": "a3",
@@ -262,5 +276,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-14T09:05:27-03:00"
+  "atualizadoEm": "2026-12-14T17:51:27-03:00"
 }
