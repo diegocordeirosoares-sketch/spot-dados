@@ -111,7 +111,12 @@
       "tipo": "dados-br",
       "titulo": "Balança comercial semanal",
       "descricao": "Saldo entre exportações e importações na semana. Costuma ter pouco efeito no dólar.",
-      "fonte": "Secex"
+      "fonte": "Secex",
+      "resultado": {
+        "frase": "Saldo positivo de US$ 1,459 bilhão na 2ª semana de dezembro; no mês, US$ 2,612 bilhões",
+        "em": "2026-12-14T15:00:00-03:00",
+        "fonte": "Secex"
+      }
     },
     {
       "id": "a3",
@@ -271,5 +276,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-14T17:51:24-03:00"
+  "atualizadoEm": "2026-12-14T17:51:27-03:00"
 }
