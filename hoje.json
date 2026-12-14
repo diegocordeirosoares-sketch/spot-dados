@@ -21,7 +21,7 @@
     "fonte": "InfoMoney",
     "fonteUrl": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-14122026/"
   },
-  "resumo": null,
+  "resumo": "Dólar fechou em alta de 0,41%, acompanhando o dólar mais forte no mundo. O Focus manteve a projeção para o dólar e elevou a de inflação de 2026 para 5,20%. Amanhã, às 8h, sai a ata do Copom.",
   "serie": [
     {
       "id": "p0903",
@@ -271,5 +271,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-14T17:51:22-03:00"
+  "atualizadoEm": "2026-12-14T17:51:24-03:00"
 }
