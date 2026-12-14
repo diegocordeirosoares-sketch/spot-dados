@@ -12,6 +12,7 @@ const FALAS = [
   { id: 'lado2', rot: 'seu lado', html: 'Seus <b>US$ 50 mil</b> de fornecedor custam hoje <b>R$ 288.050</b>, <span class="up">R$ 2.355 a mais</span> que ontem. Desde 03/12, quando você anotou, são <span class="up">R$ 4.120 a mais</span>.' },
   { id: 'cen', rot: 'se vier', html: 'Às 15h sai a <b>nova etapa do plano de equilíbrio das contas públicas</b>. Se vier mais forte que o esperado, costuma ajudar o real; se vier mais fraca, o dólar tende a subir. Eu te conto assim que sair.' },
   { id: 'novo', rot: 'saiu agora', novo: true, html: 'Saiu agora ▼ <b>USD/BRL -1,0%</b>, às 11h16. Governo anuncia às 15h a nova etapa do plano de equilíbrio das contas públicas, com corte de gastos e revisão de benefícios.', acao: { t: 'Ver no gráfico', ir: 'grafico:x' } },
+  { id: 'fim-manha', rot: 'por enquanto', html: 'As notícias de hoje já saíram. Estão na Mesa, é só tocar para ver. Quando o mercado abrir, às 9h, eu volto a falar.', acao: { t: 'Ver na Mesa', ir: 'mesa' } },
   { id: 'resumo', rot: 'como foi', html: 'O dólar fechou em queda de 1,05% depois do anúncio fiscal do governo, que trouxe corte de gastos maior que o esperado. Lá fora, o índice DXY recuou com dados de emprego mais fracos nos EUA, e as bolsas americanas subiram. A curva de juros fechou em queda nos vencimentos longos.' }
 ];
 let falhas = 0;

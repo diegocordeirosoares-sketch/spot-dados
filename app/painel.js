@@ -231,7 +231,8 @@
   function taxaParada(d) {
     var c = d && d.cotacao; if (!d || !d._viva || !c || !c.observadoEm) return false;
     var idade = Date.now() - new Date(c.observadoEm).getTime(), agoraH = horaNum(new Date().toISOString());
-    return idade > 20 * 60000 && agoraH < 17.5 && horaNum(c.observadoEm) < 17 && String(c.observadoEm).slice(0, 10) === new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10);
+    // 14/12 (Diego, print das 8h41): antes das 9h a taxa quase não muda; isso não é falta de conexão
+    return idade > 20 * 60000 && agoraH >= 9 && agoraH < 17.5 && horaNum(c.observadoEm) < 17 && String(c.observadoEm).slice(0, 10) === new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10);
   }
   function linhaAtualizado(d, c) {
     var hjBR = new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10), dtC = String(c.observadoEm || '').slice(0, 10);
@@ -243,12 +244,15 @@
     if (!d._viva) {
       var dt = String(c.observadoEm || '').slice(0, 10), hj = new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10);
       // 13/12 (auditoria): no meio do pregão (hoje, antes das 17h) a taxa da edição não é fechamento
-      var meioDoDia = dt === hj && horaNum(c.observadoEm) < 17;
-      return (meioDoDia ? 'Última taxa às ' : 'Fechou às ') + horaDe(c.observadoEm) + '<span class="sr">, </span><small class="atraso">' + (dt && dt !== hj ? 'de ' + dt.slice(8, 10) + '/' + dt.slice(5, 7) + ([0, 6].indexOf(new Date(hj + 'T12:00:00-03:00').getUTCDay()) >= 0 ? '' : ', sem a de hoje') : meioDoDia ? 'sem conexão' : 'última taxa recebida') + '</small>';
+      var meioDoDia = dt === hj && horaNum(c.observadoEm) < 17, antesDas9 = horaNum(new Date().toISOString()) < 9;
+      return (meioDoDia ? 'Última taxa às ' : 'Fechou às ') + horaDe(c.observadoEm) + '<span class="sr">, </span><small class="atraso">' + (dt && dt !== hj ? 'de ' + dt.slice(8, 10) + '/' + dt.slice(5, 7) + ([0, 6].indexOf(new Date(hj + 'T12:00:00-03:00').getUTCDay()) >= 0 ? '' : ', sem a de hoje') : meioDoDia ? (antesDas9 ? 'antes da abertura' : 'sem conexão') : 'última taxa recebida') + '</small>';
     }
     // 13/12 (auditoria): sem conexão no meio do pregão, a última taxa ao vivo fica, mas não como "Atualizado"
     if (taxaParada(d))
       return 'Última taxa às ' + horaDe(c.observadoEm) + '<span class="sr">, </span><small class="atraso">sem conexão</small>';
+    // 14/12: antes das 9h, taxa sem renovar há mais de 20 min é normal (pré-abertura)
+    if (horaNum(new Date().toISOString()) < 9 && Date.now() - new Date(c.observadoEm).getTime() > 20 * 60000)
+      return 'Última taxa às ' + horaDe(c.observadoEm) + '<span class="sr">, </span><small class="atraso">antes da abertura</small>';
     return 'Atualizado às ' + horaDe(c.observadoEm) + (c.atrasoMin ? '<span class="sr">, até ' + c.atrasoMin + ' min de atraso</span>' : '');
   }
   function renderAgora(d) {
@@ -347,7 +351,13 @@
       diaEdicao: pd.weekday.replace('-feira', ''), perfil: perfilDaConta(), usdCurto: usdCurto, valorTxt: valorTxt, contaDe: contaDe, difDe: difDe, fatos: fatosDoDia(d),
       proximo: proximo, aguardando: pend ? { id: pend.id, em: pend.em, nome: pend.nomeCurto || pend.titulo } : null,
       vencimento: vs ? { valor: vs.valor, moeda: vs.moeda, lado: vs.lado, nome: nomeFluxo(vs), viagem: tipoFluxo(vs) === 'viagem', quando: tipoFluxo(vs) === 'viagem' ? quandoTxt(diasAte(vs.data)).replace('vence', 'é') : quandoTxt(diasAte(vs.data)) } : null, ambos: ambosLados(),
-      proxUtil: proximoUtil(F.dataISO(agoraRef(d).toISOString())), temAlerta: alertas().length > 0, alertas: alertas(), movimento: movimentoDesde, fezTour: jaUsou('tour'), leitura: !!(d.leitura && d.leitura.texto && !d._edicaoAntiga && mom !== 'fimdesemana'), jaDisse: disse || {} };
+      proxUtil: proximoUtil(F.dataISO(agoraRef(d).toISOString())), temAlerta: alertas().length > 0, alertas: alertas(), movimento: movimentoDesde, fezTour: jaUsou('tour'), noticiasHoje: noticiasDeHoje(d, hojeISO, agora), depoisDas6: +F.partesBR(agora.toISOString()).hour >= 6, leitura: !!(d.leitura && d.leitura.texto && !d._edicaoAntiga && mom !== 'fimdesemana'), jaDisse: disse || {} };
+  }
+  // 14/12 (Diego): a edição de hoje (ou um texto do dia no carrossel da Mesa) já saiu?
+  function noticiasDeHoje(d, hojeISO, agora) {
+    var e = d.edicao || {};
+    if (e.data === hojeISO && (!e.publicadaEm || new Date(e.publicadaEm) <= agora)) return true;
+    try { return textosDoCarrossel(hojeISO).length > 0; } catch (x) { return false; }
   }
   // dólar no momento do fato e agora, pela linha do dia (só se há ponto antes do fato e passaram 3 min)
   function movimentoDesde(f) {
