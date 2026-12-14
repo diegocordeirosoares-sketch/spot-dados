@@ -1,14 +1,15 @@
 // "Atualizado às" do topo (09/12, bug do Diego): sem a AwesomeAPI o app mostrava o fechamento da véspera
 // como se fosse de hoje ("Atualizado às 17h00"). Agora: AwesomeAPI (até 1 min), servidor (até 5 min) ou "Fechamento de dd/mm".
 const { chromium, devices } = require('playwright');
+// 14/12: hoje.json fixo (sexta 11/12, fechou 17h). O da raiz muda todo dia e derrubava o teste (regra 8 do QUALIDADE.md)
+const FIX = require('fs').readFileSync(require('path').join(__dirname, 'fixtures/hoje-2026-12-11.json'), 'utf8');
 let falhas = 0; const ok = (c, m) => { console.log((c ? 'ok ' : 'FALHA ') + m); if (!c) falhas++; };
 const AGORA = new Date('2026-12-09T10:15:00-03:00').getTime();
 const serie = { dia: '2026-12-09', pontos: [{ em: '2026-12-09T09:00:00-03:00', valor: 5.712 }, { em: '2026-12-09T09:40:00-03:00', valor: 5.715 }, { em: '2026-12-09T10:10:00-03:00', valor: 5.6861 }] };
 const awe = { USDBRL: { bid: '5.6933', pctChange: '-0.3', low: '5.68', high: '5.717', create_date: '2026-12-09 10:14:30' } };
 async function abrir(b, modo, foto) {
   const ctx = await b.newContext({ ...devices['iPhone 14'], viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
-  // 14/12: edição fixa (fechamento de sexta 11/12); com o hoje.json do dia (manhã, 9h03) o "sem nenhum" quebrava
-  await ctx.route(/\/hoje\.json(\?|$)/, r => r.fulfill({ contentType: 'application/json', body: require('fs').readFileSync(require('path').join(__dirname, 'fixtures', 'hoje-2026-12-11.json'), 'utf8') }));
+  await ctx.route('**/hoje.json*', r => r.fulfill({ contentType: 'application/json', body: FIX }));
   await ctx.route('**/economia.awesomeapi.com.br/**', r => modo === 'awe' ? r.fulfill({ contentType: 'application/json', body: JSON.stringify(awe) }) : r.fulfill({ status: 429, body: '{}' }));
   await ctx.route('https://spot-avisos.mesadecambio.workers.dev/**', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(modo === 'nada' ? { dia: '', pontos: [] } : serie) }));
   const p = await ctx.newPage(); p.on('pageerror', e => { falhas++; console.log('PAGEERR', e.message); });
