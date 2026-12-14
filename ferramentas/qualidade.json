@@ -52,6 +52,13 @@
       "web": true
     },
     {
+      "nome": "Fala da manhã (notícias já saíram, antes da abertura)",
+      "cmd": "node ferramentas/teste-fala-manha.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
+    },
+    {
       "nome": "Falas do $pot sem corte",
       "cmd": "node ferramentas/teste-falas.js",
       "nivel": "critico",

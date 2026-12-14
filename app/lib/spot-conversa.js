@@ -124,12 +124,15 @@
     var fecho = dia === 'aberto' ? 'Por enquanto é isso. Quando sair dado novo, eu te aviso aqui.'
       : dia === 'fimdesemana' ? 'Fim de semana, mercado fechado. ' + Nome + ' cedo tem página nova.'
       : dia === 'feriado' ? 'Feriado, mercado fechado. ' + Nome + ' cedo tem página nova.'
+      : dia === 'antes' && c.noticiasHoje ? 'As notícias de hoje já saíram. Estão na Mesa, é só tocar para ver. Quando o mercado abrir, às 9h, eu volto a falar.'
+      : dia === 'antes' && c.depoisDas6 ? 'A página de hoje sai daqui a pouco. Quando o mercado abrir, às 9h, eu volto a falar.'
       : dia === 'antes' ? 'Às 6h tem a página do dia. Quando o mercado abrir, eu volto a falar.'
       : pu.amanha ? 'Amanhã cedo tem página nova. Até lá.'
       : pu.feriado && !pu.fds ? 'Amanhã é feriado e eu descanso. ' + Nome + ' cedo tem página nova.'
       : pu.feriado ? 'Por hoje é isso, e vem aí um fim de semana prolongado. ' + Nome + ' cedo tem página nova.'
       : 'Por hoje é isso. ' + Nome + ' cedo tem página nova. Bom fim de semana.';
-    out.push({ id: 'fim', rot: 'por enquanto', html: fecho, fim: true });
+    // 14/12 (Diego, print das 8h41): com as notícias do dia já publicadas, a fala não manda esperar as 6h; convida para a Mesa
+    out.push({ id: 'fim', rot: 'por enquanto', html: fecho, fim: true, acao: dia === 'antes' && c.noticiasHoje ? { t: 'Ver na Mesa', ir: 'mesa' } : undefined });
     return out;
   }
 
