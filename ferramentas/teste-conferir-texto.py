@@ -45,7 +45,7 @@ import datetime as _dt
 fixa = json.load(open(os.path.join(os.path.dirname(__file__), 'fixtures', 'hoje-2026-12-11.json'), encoding='utf-8'))  # sexta 11/12, caiu 0,55%; não depende da edição do dia
 m = copy.deepcopy(fixa); m['edicao']['data'] = _dt.datetime.now(P.BR).date().isoformat(); m['resumo'] = 'Dólar fechou em alta de 0,9%.'; P.conferir_manha(m)
 caso('manhã: frase do dia que contradiz os dados sai da edição', m['resumo'] is None)
-m = copy.deepcopy(fixa); m['resumo'] = 'Dólar fechou em queda de 0,55% - sexta.'; P.conferir_manha(m)
+m = copy.deepcopy(fixa); m['edicao']['data'] = _dt.datetime.now(P.BR).date().isoformat(); m['resumo'] = 'Dólar fechou em queda de 0,55% - sexta.'; P.conferir_manha(m)
 caso('manhã: frase certa fica (limpa)', m['resumo'] == 'Dólar fechou em queda de 0,55% · sexta.')
 try: P.travar('Feche o câmbio com a Mesa.', 'fato', real); caso('comando fato recusa regra de tom', False)
 except SystemExit: caso('comando fato recusa regra de tom', True)
