@@ -7,6 +7,8 @@ const serie = { dia: '2026-12-09', pontos: [{ em: '2026-12-09T09:00:00-03:00', v
 const awe = { USDBRL: { bid: '5.6933', pctChange: '-0.3', low: '5.68', high: '5.717', create_date: '2026-12-09 10:14:30' } };
 async function abrir(b, modo, foto) {
   const ctx = await b.newContext({ ...devices['iPhone 14'], viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+  // 14/12: edição fixa (fechamento de sexta 11/12); com o hoje.json do dia (manhã, 9h03) o "sem nenhum" quebrava
+  await ctx.route(/\/hoje\.json(\?|$)/, r => r.fulfill({ contentType: 'application/json', body: require('fs').readFileSync(require('path').join(__dirname, 'fixtures', 'hoje-2026-12-11.json'), 'utf8') }));
   await ctx.route('**/economia.awesomeapi.com.br/**', r => modo === 'awe' ? r.fulfill({ contentType: 'application/json', body: JSON.stringify(awe) }) : r.fulfill({ status: 429, body: '{}' }));
   await ctx.route('https://spot-avisos.mesadecambio.workers.dev/**', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(modo === 'nada' ? { dia: '', pontos: [] } : serie) }));
   const p = await ctx.newPage(); p.on('pageerror', e => { falhas++; console.log('PAGEERR', e.message); });
