@@ -42,7 +42,17 @@
       "criadoEm": "2026-12-14T08:16:38-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-14T08:16:38-03:00"
+    },
+    {
+      "id": "20261214-083258-dado-1469",
+      "tipo": "dado",
+      "titulo": "Boletim Focus · resultado",
+      "texto": "*RESULTADO - Boletim Focus - 14/12*\n\n• *Dólar:* *R$ 5,60* no fim de 2026 e *R$ 5,50* no fim de 2027 (sem mudança)\n• *Inflação (IPCA) 2026:* *5,20%* (antes: 5,18%) ▲ 4ª alta seguida\n• *Inflação (IPCA) 2027:* 5,32% (sem mudança)\n• *Selic:* 13,00% no fim de 2027 (sem mudança)\n• *PIB 2026:* 1,70% (sem mudança)\n\n*Leitura:* a projeção para o dólar não mudou. A de inflação subiu de novo, o que reforça juros altos por mais tempo no Brasil.\n\n*Dólar:* o mercado abre às 9h.\n*Amanhã, 8h:* ata do Copom.",
+      "resumo": "Projeção de dólar mantida em R$ 5,60 no fim de 2026; inflação sobe para 5,20%",
+      "criadoEm": "2026-12-14T08:32:58-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-14T08:32:58-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-14T08:16:38-03:00"
+  "atualizadoEm": "2026-12-14T08:32:58-03:00"
 }
