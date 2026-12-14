@@ -1902,7 +1902,7 @@
   // 14/12 (Diego): banco de imagens por tipo de card, escolhido por ele (app/imagens/banco/<tipo>/NN.jpg), com as cores
   // suavizadas. Antes a foto vinha de um robô que buscava por palavra na Agência Brasil e trazia fotos sem relação com o
   // card (Interpol num "Por que o dólar caiu"). Agora cada tipo tem a sua família de fotos, e o usuário reconhece o assunto.
-  var BANCO = { expectativa: 3, destaque: 6, 'nova-york': 5, china: 5, subiu: 2, caiu: 6, fechamento: 5, copom: 5, fed: 10, 'dado-brasil': 5, 'dado-eua': 5, 'dado-china': 5, payroll: 5, cpi: 4 };
+  var BANCO = { expectativa: 3, destaque: 6, 'nova-york': 5, china: 5, subiu: 6, caiu: 6, fechamento: 5, copom: 5, fed: 10, 'dado-brasil': 5, 'dado-eua': 5, 'dado-china': 5, payroll: 5, cpi: 4 };
   var BANCO_BR = ['copom', 'dado-brasil'];
   function urlBanco(t, ix) { return 'imagens/banco/' + t + '/' + (ix < 9 ? '0' : '') + (ix + 1) + '.jpg'; }
   function tipoDaFoto(ft) { var m = ft && /imagens\/banco\/([\w-]+)\//.exec(ft.url || ''); return m ? m[1] : ''; }
