@@ -257,6 +257,32 @@ extension Navegador: WKNavigationDelegate, WKUIDelegate {
 
 struct TelaWeb: UIViewRepresentable {
     let nav: Navegador
+    var zoom: CGFloat = 1
     func makeUIView(context: Context) -> WKWebView { nav.web }
-    func updateUIView(_ v: WKWebView, context: Context) {}
+    func updateUIView(_ v: WKWebView, context: Context) {
+        if abs(v.pageZoom - zoom) > 0.005 { v.pageZoom = zoom }
+    }
+}
+
+// 14/12 (iPhone Duo): a tela de dentro do Duo (669 x 951 pontos) é bem maior que a de um iPhone.
+// O app da web foi desenhado para a tela do iPhone (390 de largura). Em tela grande em pé, o app
+// é ampliado por inteiro (pageZoom), como se fosse um iPhone maior: ocupa a tela toda, sem faixas,
+// e cada tela continua com a mesma arrumação aprovada. Deitado, o app fica numa coluna no meio,
+// com o fundo do app dos lados (o desenho do app é em pé).
+enum Moldura {
+    static let larguraBase: CGFloat = 390   // iPhone para o qual o app foi desenhado
+    static let alturaMinima: CGFloat = 700  // altura que o app precisa para caber sem apertar
+    static let colunaDeitado: CGFloat = 640
+
+    static func calcular(_ t: CGSize) -> (zoom: CGFloat, largura: CGFloat) {
+        let w = t.width, h = t.height
+        guard w > 0, h > 0 else { return (1, w) }
+        // iPhone comum, tela de fora do Duo (466 pontos) e iPhone deitado: nada muda
+        if w <= 500 || (w > h && h < 500) { return (1, w) }
+        if h >= w {
+            let z = min(w / larguraBase, h / alturaMinima, 1.6)
+            return (max(1, (z * 100).rounded(.down) / 100), w)
+        }
+        return (1, min(w, colunaDeitado))
+    }
 }
