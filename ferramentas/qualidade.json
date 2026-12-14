@@ -140,6 +140,12 @@
       "cmd": "node ferramentas/teste-video-compartilhar.js",
       "nivel": "critico",
       "area": "compartilhar"
+    },
+    {
+      "nome": "Título da expectativa de dado diz 'expectativa' (Focus 14/12)",
+      "cmd": "node ferramentas/teste-titulo-expectativa.js",
+      "nivel": "critico",
+      "area": "telas"
     }
   ]
 }

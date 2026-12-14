@@ -1737,7 +1737,11 @@
   // ---------- aba Mesa: vitrine de vídeos + feed por dia ----------
   function textosDoDia(data) {
     var dg = data === hojeData(estado.dados) ? estado.dados.diego : EXTRA.diegoDias[data];
-    return (dg && dg.textos || []).filter(function (t) { return t && t.titulo; });
+    // dias anteriores chegam crus: o título de expectativa de dado ganha "· expectativa" aqui também (14/12)
+    return (dg && dg.textos || []).filter(function (t) { return t && t.titulo; }).map(function (t) {
+      var tc = window.SpotDados && SpotDados.tituloClaro ? SpotDados.tituloClaro(t) : t.titulo; if (tc === t.titulo) return t;
+      var c = {}; for (var k in t) c[k] = t[k]; c.titulo = tc; return c;
+    });
   }
   // 05/12 (Diego): Mesa = cartões grandes no alto (vídeos e o fato de cada dia) + linhas como no "O que mexeu" + foto no fim
   // 12/12 (Diego): dado técnico (sigla) ganha "Por que é importante saber?": o que é e por que mexe com o dólar.
