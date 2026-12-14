@@ -21,7 +21,8 @@ jobs:
     # 14/12 (iPhone Duo): o app precisa sair com o kit da Apple 27.1 ou mais novo; com o kit 26 a tela
     # de dentro do Duo mostra o app pequeno, no meio, com faixas pretas
     runs-on: xcode-27
-    timeout-minutes: 45
+    # 14/12 (iPad): com as fotos do iPad e do Duo o job passa de 45 min
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - name: Xcode
@@ -67,23 +68,6 @@ jobs:
             xcrun simctl launch "$DEV" $B -base http://localhost:8765/app/ -preparar YES -abrir $t; sleep 16; xcrun simctl io "$DEV" screenshot saida-iphone/4-$t.png
             xcrun simctl terminate "$DEV" $B
           done
-          # 14/12 (iPhone Duo): fotos na tela de dentro do Duo (em pé), para conferir que o app ocupa a tela
-          DUO=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];l=[x for k,v in d.items() if 'iOS' in k for x in v if 'Duo' in x['name'] or 'Fold' in x['name']];print(l[-1]['udid'] if l else '')")
-          # no envio ao TestFlight pula o Duo: o simulador dele é lento e o job tem limite de tempo
-          if [ -n "$DUO" ] && [ "${{ github.event_name }}" = "push" ]; then
-            xcrun simctl boot "$DUO"; xcrun simctl bootstatus "$DUO" -b
-            xcrun simctl install "$DUO" build/Build/Products/Debug-iphonesimulator/Spot.app
-            xcrun simctl launch "$DUO" $B -base http://localhost:8765/app/ -preparar YES; sleep 20
-            # o Duo tem duas telas (a de fora e a de dentro): uma foto de cada
-            for d in 1 2 3 4; do xcrun simctl io "$DUO" screenshot --display=$d saida-iphone/duo-1-agora-tela$d.png || true; done
-            xcrun simctl terminate "$DUO" $B
-            xcrun simctl launch "$DUO" $B -base http://localhost:8765/app/ -preparar YES -abrir mesa; sleep 16
-            for d in 1 2 3 4; do xcrun simctl io "$DUO" screenshot --display=$d saida-iphone/duo-2-mesa-tela$d.png || true; done
-            xcrun simctl terminate "$DUO" $B
-            xcrun simctl shutdown "$DUO" || true
-          else
-            echo "simulador do iPhone Duo não encontrado neste Xcode"; xcrun simctl list devicetypes | tail -20
-          fi
           # 14/12 (iPad): fotos no iPad Pro 13" (tamanho que a App Store pede), em pé e deitado
           IPAD=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];l=[x for k,v in d.items() if 'iOS' in k for x in v if 'iPad Pro' in x['name'] and '13' in x['name']];l.sort(key=lambda x:x['name']);print(l[-1]['udid'] if l else '')")
           if [ -n "$IPAD" ]; then
@@ -106,6 +90,23 @@ jobs:
             xcrun simctl shutdown "$IPAD" || true
           else
             echo "simulador do iPad Pro 13 não encontrado"; xcrun simctl list devicetypes | grep -i ipad
+          fi
+          # 14/12 (iPhone Duo): fotos na tela de dentro do Duo (em pé), para conferir que o app ocupa a tela
+          DUO=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];l=[x for k,v in d.items() if 'iOS' in k for x in v if 'Duo' in x['name'] or 'Fold' in x['name']];print(l[-1]['udid'] if l else '')")
+          # no envio ao TestFlight pula o Duo: o simulador dele é lento e o job tem limite de tempo
+          if [ -n "$DUO" ] && [ "${{ github.event_name }}" = "push" ]; then
+            xcrun simctl boot "$DUO"; xcrun simctl bootstatus "$DUO" -b
+            xcrun simctl install "$DUO" build/Build/Products/Debug-iphonesimulator/Spot.app
+            xcrun simctl launch "$DUO" $B -base http://localhost:8765/app/ -preparar YES; sleep 20
+            # o Duo tem duas telas (a de fora e a de dentro): uma foto de cada
+            for d in 1 2 3 4; do xcrun simctl io "$DUO" screenshot --display=$d saida-iphone/duo-1-agora-tela$d.png || true; done
+            xcrun simctl terminate "$DUO" $B
+            xcrun simctl launch "$DUO" $B -base http://localhost:8765/app/ -preparar YES -abrir mesa; sleep 16
+            for d in 1 2 3 4; do xcrun simctl io "$DUO" screenshot --display=$d saida-iphone/duo-2-mesa-tela$d.png || true; done
+            xcrun simctl terminate "$DUO" $B
+            xcrun simctl shutdown "$DUO" || true
+          else
+            echo "simulador do iPhone Duo não encontrado neste Xcode"; xcrun simctl list devicetypes | tail -20
           fi
           xcrun simctl spawn "$DEV" log show --last 5m --predicate 'process == "Spot"' --style compact > saida-iphone/log.txt 2>&1 || true
           ls -la saida-iphone
