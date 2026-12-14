@@ -22,7 +22,17 @@
       "criadoEm": "2026-12-14T06:30:11-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-14T06:30:11-03:00"
+    },
+    {
+      "id": "20261214-063014-agenda-caf3",
+      "tipo": "agenda",
+      "titulo": "Agenda do câmbio · 14/12",
+      "texto": "*AGENDA DO CÂMBIO DA SEGUNDA-FEIRA - 14/12*\n\n• *08:25* - Boletim Focus (Banco Central)\n• *15:00* - Balança comercial semanal\n• *23:00* - China: vendas no varejo e produção industrial de novembro\n• *Hoje* - Cúpula do G20 em Miami\n• *Hoje* - Balanço da Oracle, após o fechamento de Nova York\n\n*Terça (15/12):* ata do Copom (8h) e inflação ao produtor nos EUA (10h30)",
+      "resumo": "8h25 boletim Focus; 15h balança comercial semanal",
+      "criadoEm": "2026-12-14T06:30:14-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-14T06:30:14-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-14T06:30:11-03:00"
+  "atualizadoEm": "2026-12-14T06:30:14-03:00"
 }
