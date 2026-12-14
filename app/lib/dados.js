@@ -78,6 +78,17 @@
     return o.year + '-' + o.month + '-' + o.day;
   }
 
+  // 14/12 (Diego): texto de EXPECTATIVA para um dado (ex.: Focus antes de sair) precisa dizer no título que é expectativa;
+  // senão parece repetido com o resultado ("Boletim Focus · 8h25" e "Boletim Focus · resultado"). A hora sai do título
+  // (o card já mostra a hora) e entra "· expectativa".
+  function tituloClaro(t) {
+    var tit = String((t && t.titulo) || '');
+    var ehExp = t && (t.tipo === 'expectativa-dado' || (t.tipo !== 'expectativa' && /^\W*expectativa\s*[-–·:]/i.test(String(t.texto || ''))));
+    if (!ehExp || /expectativa/i.test(tit)) return tit;
+    var base = tit.replace(/\s*[·\-–(]\s*(\d{1,2}h\d{0,2}|\d{1,2}:\d{2})\)?\s*$/i, '').trim();
+    return (base || 'Dado do dia') + ' · expectativa';
+  }
+
   // Áudio e textos que o Diego publicou pelo gerencial (diego.json). Só valem no dia em que saíram.
   function juntarDiego(d, dg) {
     // 12/12 (Diego): depois da meia-noite (e no fim de semana) o diego.json ainda é do último dia útil, o mesmo da edição
@@ -96,7 +107,7 @@
     d.linhaDoTempo = (d.linhaDoTempo || []).filter(function (e) { return e.tipo !== 'diego'; });
     // 07/12: alerta da escada do dólar vem com emoji no título (🔻/🔺); no app vira ▼/▲ e o resto some
     var semEmoji = function (x) { return String(x || '').replace(/\u{1F53B}|\u{1F4C9}/gu, '▼').replace(/\u{1F53A}|\u{1F4C8}/gu, '▲').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/\s+/g, ' ').trim(); };
-    textos = textos.map(function (t) { var c = {}; for (var k in t) c[k] = t[k]; c.titulo = semEmoji(t.titulo); return c; });
+    textos = textos.map(function (t) { var c = {}; for (var k in t) c[k] = t[k]; c.titulo = semEmoji(tituloClaro(t)); return c; });
     d.diego.textos = textos;
     textos.forEach(function (t) {
       d.linhaDoTempo.push({ id: 'dg-' + t.id, em: t.publicadoEm || t.criadoEm, pais: 'BR', titulo: t.titulo, fonte: 'Mesa de Câmbio', tipo: 'diego', texto: t.texto, resumo: t.resumo || null });
@@ -159,5 +170,5 @@
     return null;
   }
 
-  raiz.SpotDados = { proibido: proibido, liberado: liberado, hojeBR: hojeBR, itensDiego: itensDiego, carregar: carregar, assinar: assinar, injetar: injetar, lerMemoria: lerMemoria, gravarMemoria: gravarMemoria, aviso: aviso };
+  raiz.SpotDados = { proibido: proibido, tituloClaro: tituloClaro, _juntarDiego: juntarDiego, liberado: liberado, hojeBR: hojeBR, itensDiego: itensDiego, carregar: carregar, assinar: assinar, injetar: injetar, lerMemoria: lerMemoria, gravarMemoria: gravarMemoria, aviso: aviso };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
