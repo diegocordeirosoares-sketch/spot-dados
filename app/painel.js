@@ -432,7 +432,8 @@
     { alvo: '#p-consulta .sec-h', aba: 'consulta', t: 'Consultas', x: 'Dólar, PTAX, euro, dólar futuro e Ibovespa do pregão anterior, com fonte e horário. Também fica no meu menu.' },
     { alvo: '#termometros', aba: 'consulta', t: 'Termômetros da manhã', x: 'EWZ, EEM e DXY e o que mais mexe lá fora antes de o mercado abrir aqui. Toque em cada um e eu explico.' },
     { alvo: '.pane:not([hidden]) .quem-rodape', aba: 'consulta', t: 'Falar com a Mesa', x: 'Aqui você fala com o Diego e a equipe pelo WhatsApp, para tirar dúvidas. Fale com a Mesa para assessorar você na sua operação.' },
-    { alvo: '.doca .tabbar', t: 'A barra de baixo', x: 'Agora, Mesa e Alertas. O resto fica no meu menu: é só tocar em mim.' },
+    { alvo: '.marca-bt', aba: 'agora', t: 'Menu da Mesa', x: 'Toque na marca ou deslize a tela para a direita: abre seu perfil, os alertas, seu lado, os vencimentos e o contato da Mesa.' },
+    { alvo: '.doca .tabbar', t: 'A barra de baixo', x: 'Agora e Mesa. O resto fica no meu menu: é só tocar em mim.' },
     { alvo: '[data-tour]', aba: 'agora', t: 'Quer rever?', x: 'É só tocar aqui. Bom proveito.' }
   ];
   function tour() {
@@ -466,7 +467,7 @@
   // Na Agora a dica entra na conversa (quando ela já terminou); nas outras abas aparece na linha fina sobre a doca.
   var DICAS = [
     { k: 'tour', x: 'Quer um tour rápido? Leva meio minuto.', ir: 'tour', t: 'Fazer o tour' },
-    { k: 'alerta', x: 'Quer saber o que está acontecendo sem abrir o app? Toque em Alertas, na barra de baixo.', ir: 'alerta', t: 'Criar aviso' },
+    { k: 'alerta', x: 'Quer que eu te avise o que está acontecendo, mesmo com o app fechado? Os alertas ficam no botão ao lado da Faixa do dia e no menu da Mesa.', ir: 'alerta', t: 'Ligar alertas' },
     { k: 'menu', x: 'Toque em mim e eu abro o menu com tudo o que sei fazer.' },
     { k: 'ponto', x: 'Toque num ponto do gráfico e eu conto o que aconteceu naquela hora.', aba: 'agora' },
     { k: 'vencs', x: 'Anote seus vencimentos em dólar e eu acompanho quanto eles valem em reais até lá.', ir: 'anotar', t: 'Anotar' },
@@ -474,7 +475,7 @@
     { k: 'mesa', x: 'Na aba Mesa ficam os vídeos do Diego e tudo o que passou no app.', ir: 'mesa', t: 'Abrir a Mesa' }
   ];
   var parado = { t: null, n: 0, ultima: 0 };
-  function proximaDica() { return DICAS.filter(function (x) { return !jaUsou(x.k) && !jaUsou('dica-' + x.k) && !(x.k === 'alerta' && alertas().length) && !(x.k === 'vencs' && vencs().length) && (!x.aba || x.aba === estado.aba); })[0]; }
+  function proximaDica() { return DICAS.filter(function (x) { return !jaUsou(x.k) && !jaUsou('dica-' + x.k) && !(x.k === 'alerta' && avisosLigados()) && !(x.k === 'vencs' && vencs().length) && (!x.aba || x.aba === estado.aba); })[0]; }
   function armarDica() {
     clearTimeout(parado.t);
     if (!EM_WEB || parado.n >= 4) return;
@@ -2764,13 +2765,18 @@
     var rol = document.getElementById('rolagem'); if (!rol) return;
     rol.addEventListener('touchstart', function (e) {
       ini = null;
-      if (e.touches.length !== 1 || ORDEM.indexOf(estado.aba) < 0 || document.querySelector('#folha.aberta:not([hidden])') || rolaDeLado(e.target)) return;
+      if (e.touches.length !== 1 || ORDEM.indexOf(estado.aba) < 0 || document.querySelector('#folha.aberta:not([hidden]), .tour, .sroda, .rc-fundo') || rolaDeLado(e.target)) return;
+      // 14/12: o dedo que começa colado na borda esquerda é o "voltar" do Safari no iPhone; deixa para ele
+      if (e.touches[0].clientX < 24) return;
       ini = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
     }, { passive: true });
     rol.addEventListener('touchend', function (e) {
       if (!ini) return; var t = e.changedTouches[0], dx = t.clientX - ini.x, dy = t.clientY - ini.y, dt = Date.now() - ini.t; ini = null;
       if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.8 || dt > 700) return;
-      var i = ORDEM.indexOf(estado.aba), j = i + (dx < 0 ? 1 : -1); if (j < 0 || j >= ORDEM.length || !document.getElementById('p-' + ORDEM[j])) return;
+      var i = ORDEM.indexOf(estado.aba), j = i + (dx < 0 ? 1 : -1);
+      // 14/12 (Diego): na Agora, deslizar para a direita abre o menu da Mesa (o mesmo do toque na marca)
+      if (j < 0 && dx > 0 && estado.aba === 'agora') { conta('deslize/painel'); folhaPainel(); return; }
+      if (j < 0 || j >= ORDEM.length || !document.getElementById('p-' + ORDEM[j])) return;
       conta('deslize/' + ORDEM[j]); irPara(ORDEM[j]);
       var pn = document.getElementById('p-' + ORDEM[j]); if (pn) { pn.classList.remove('entra-dir', 'entra-esq'); void pn.offsetWidth; pn.classList.add(dx < 0 ? 'entra-dir' : 'entra-esq'); setTimeout(function () { pn.classList.remove('entra-dir', 'entra-esq'); }, 320); }
     }, { passive: true });
@@ -2970,6 +2976,7 @@
       // a marca continua nítida por cima do desfoque, para a lista parecer sair dela
       var cl = mb.cloneNode(true); cl.removeAttribute('data-painel'); cl.setAttribute('data-fechar', ''); cl.classList.add('marca-viva'); cl.style.cssText = 'position:fixed;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;margin:0'; f.appendChild(cl); } }
     f.hidden = false; requestAnimationFrame(function () { f.classList.add('aberta'); });
+    f.ontouchstart = f.ontouchend = null;
     f.onclick = function (e) { if (e.target.closest('[data-volta-spot]')) { fecharFolha(); setTimeout(abrirMenuRoda, 280); return; } if (e.target === f || e.target.closest('[data-fechar]')) fecharFolha(); };
     var primeiro = !semFoco && f.querySelector('input'); if (primeiro) setTimeout(function () { primeiro.focus(); }, 250);
     return f;
@@ -3820,12 +3827,23 @@
   function itemFaixa(id, t, dir, icone) {
     return '<button type="button" class="pf-it" data-pn="' + id + '"><span class="pf-ic" aria-hidden="true"><svg viewBox="0 0 24 24">' + icone + '</svg></span><b>' + esc(t) + '</b><small>' + esc(dir || '') + '</small></button>';
   }
+  // estado curto dos avisos para o menu da Mesa: ligados, desligados ou o que falta
+  function estadoAvisos() {
+    var A = window.SpotAvisos, n = alertas().length, preco = n ? n + ' de preço' : '';
+    if (!A) return preco;
+    var sit = A.situacao(), base = A.ligado() ? 'ligados' : sit === 'bloqueado' ? 'bloqueados' : sit === 'instalar' ? 'desligados' : sit === 'nao' ? '' : 'desligados';
+    return [base, preco].filter(Boolean).join(' · ');
+  }
+  // a dica de alertas some quando os avisos já estão ligados (ou quando o aparelho não recebe e já há alerta de preço)
+  function avisosLigados() { var A = window.SpotAvisos; if (!A) return alertas().length > 0; return A.ligado() || (A.situacao() === 'nao' && alertas().length > 0); }
   function folhaPainel() {
     conta('toque/painel-marca');
     var p = perfil(), lado = nomeDoLado(), vs = vencs().filter(function (x) { return diasAte(x.data) >= 0; });
     var ap = window.SpotPerfil && SpotPerfil.apelido();
     var itens = [
       window.SpotPerfil ? ['perfil', ap ? '@' + ap : 'Perfil', SpotPerfil.logado() ? 'guardado' : ap ? 'neste celular' : 'criar', ICONES.perfil] : null,
+      // 14/12 (Diego): um usuário não achou onde ligar os alertas. Eles entram também aqui, com o estado ao lado.
+      ['avisos', 'Alertas', estadoAvisos(), ICONES.alertas],
       ['lado', 'Meu lado', lado || 'contar', ICONES.lado],
       ['vencs', 'Vencimentos', vs.length ? (estiloPn() === 'lista' ? 'próximo ' : '') + dataBR(vs[0].data) : 'nenhum', ICONES.vencs],
       ['falar', 'Falar com a Mesa', 'WhatsApp', ICONES.falar]
@@ -3836,6 +3854,10 @@
     var fp = abrirFolha('<div class="pf-cab"><span class="pn-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('pn-') : '') + '</span><p>' + (ap ? 'Oi, ' + esc(ap) + '. ' : '') + 'Seus dados e o contato da Mesa.</p></div>' + corpo, true, 'suspensa');
     fp.firstChild.classList.add('pn-' + estilo);
     spotVivo(fp.querySelector('.pn-spot svg'), 'pn-');
+    // 14/12: deslizar de volta para a esquerda fecha o menu (o caminho inverso do gesto que abre)
+    var x0 = null, y0 = 0;
+    fp.ontouchstart = function (e) { if (e.touches.length !== 1) { x0 = null; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; };
+    fp.ontouchend = function (e) { if (x0 == null) return; var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null; if (dx < -60 && Math.abs(dx) > Math.abs(dy) * 1.8) { conta('deslize/painel-fecha'); fecharFolha(); } };
   }
   function acaoPainel(id) {
     var d = estado.dados;
@@ -4613,6 +4635,68 @@
     return true;
   }
   window.SpotRecadoTeste = balaoRecado;
+  // 14/12 (Diego): um usuário não achou onde ligar os alertas. O $pot convida, uma vez depois da entrada e, para quem
+  // já usa o app com os avisos desligados, numa abertura tranquila. "Agora não" espera 3 dias; no máximo 2 convites.
+  // O botão liga direto (o pedido de permissão do iPhone precisa vir de um toque, e vem).
+  function regConvite() { try { return JSON.parse(localStorage.getItem('spot-convite-avisos')) || { n: 0, ult: 0 }; } catch (e) { return { n: 0, ult: 0 }; } }
+  function podeConvidar() {
+    var A = window.SpotAvisos; if (!EM_WEB || !A || !spot || A.situacao() !== 'pode' || A.ligado()) return false;
+    var g = regConvite(); return !g.fim && g.n < 2 && Date.now() - (g.ult || 0) > 3 * 864e5;
+  }
+  function convidarAvisos(origem) {
+    if (!podeConvidar() || ocupado() || document.querySelector('.rc-fundo, .sroda, .tour')) return false;
+    var r = retSpot(); if (!r) return false;
+    var g = regConvite(); g.n = (g.n || 0) + 1; g.ult = Date.now(); try { localStorage.setItem('spot-convite-avisos', JSON.stringify(g)); } catch (e) {}
+    conta('convite-avisos/' + (origem || 'abertura'));
+    if (conversa) conversa.pausar(true);
+    var o = document.createElement('div'); o.className = 'rc-fundo cvt-fundo';
+    var sp = document.createElement('div'); sp.className = 'rc-spot'; sp.setAttribute('aria-hidden', 'true'); sp.innerHTML = SpotDesenho.svg('rc-');
+    sp.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
+    var b = document.createElement('div'); b.className = 'sp-recado sp-convite'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', 'Ligar os alertas');
+    b.innerHTML = '<div class="spr-corpo"><span class="spr-t" data-cvt-t>Quer que eu te avise quando algo mexer com o dólar?</span><small data-cvt-s>Chega como mensagem no celular, mesmo com o app fechado. Dá para desligar no menu da Mesa.</small>' +
+      '<div class="cvt-bts"><button type="button" class="cvt-sim" data-cvt-sim>Ligar os alertas</button><button type="button" class="cvt-nao" data-cvt-nao>Agora não</button></div></div>';
+    o.appendChild(sp); o.appendChild(b); document.body.appendChild(o);
+    esconderSpot(true); spotVivo(sp.querySelector('svg'), 'rc-', { olhos: 'wink' });
+    var W = innerWidth, bw = Math.min(292, W - 32); b.style.width = bw + 'px';
+    var h = b.offsetHeight, cx = r.left + r.width / 2, x, y, lado;
+    if (W - r.right - 20 >= bw) { lado = 'dir'; x = r.right + 8; y = Math.max(60, Math.min(innerHeight - h - 110, r.top + r.height / 2 - h / 2)); b.style.setProperty('--bico', Math.max(18, Math.min(h - 18, r.top + r.height / 2 - y)) + 'px'); }
+    else if (r.left - 20 >= bw) { lado = 'esq'; x = r.left - bw - 8; y = Math.max(60, Math.min(innerHeight - h - 110, r.top + r.height / 2 - h / 2)); b.style.setProperty('--bico', Math.max(18, Math.min(h - 18, r.top + r.height / 2 - y)) + 'px'); }
+    else { lado = r.top - h - 44 > 60 ? 'cima' : 'baixo'; x = Math.max(16, Math.min(W - bw - 16, cx - bw / 2)); y = lado === 'cima' ? r.top - h - 12 : r.bottom + 12; b.style.setProperty('--bicox', Math.max(22, Math.min(bw - 22, cx - x)) + 'px'); }
+    b.style.left = x + 'px'; b.style.top = y + 'px'; b.classList.add('spr-' + lado);
+    requestAnimationFrame(function () { o.classList.add('on'); b.classList.add('on'); });
+    var fechado = false;
+    var fim = function () { if (fechado) return; fechado = true; o.classList.remove('on'); b.classList.remove('on'); setTimeout(function () { o.remove(); esconderSpot(false); if (conversa) conversa.pausar(estado.aba !== 'agora'); }, 260); };
+    var tt = b.querySelector('[data-cvt-t]'), ts = b.querySelector('[data-cvt-s]'), bts = b.querySelector('.cvt-bts');
+    o.addEventListener('click', function (e) {
+      if (e.target.closest('[data-cvt-sim]')) {
+        conta('convite-avisos/ligar'); bts.innerHTML = ''; tt.textContent = 'Ligando…'; ts.textContent = '';
+        SpotAvisos.ligar(alertas(), true).then(function () {
+          var g2 = regConvite(); g2.fim = 1; try { localStorage.setItem('spot-convite-avisos', JSON.stringify(g2)); } catch (x) {}
+          tt.textContent = 'Pronto, alertas ligados.'; ts.textContent = 'Mandei um aviso de teste. Para mudar, é no menu da Mesa.'; spotVivo(sp.querySelector('svg'), 'rc-', { olhos: 'wide' }); setTimeout(fim, 2600);
+        }).catch(function (er) {
+          tt.textContent = er && er.message === 'negado' ? 'Tudo bem, fica desligado.' : 'Não consegui ligar agora.'; ts.textContent = 'Quando quiser, os alertas ficam no menu da Mesa.'; setTimeout(fim, 3200);
+        });
+        return;
+      }
+      if (e.target.closest('[data-cvt-nao]')) { conta('convite-avisos/agora-nao'); fim(); return; }
+      if (!e.target.closest('.sp-convite')) fim(); // toque fora conta como "agora não"
+    });
+    return true;
+  }
+  window.SpotConviteAvisos = convidarAvisos;
+  // quem já usa o app (passou da entrada) e está com os avisos desligados recebe o convite numa abertura tranquila:
+  // depois que a conversa terminar ou 20 s depois de abrir, sem folha, tour ou recado por cima
+  if (EM_WEB) (function () {
+    var t0 = Date.now(), tentar = function () {
+      if (!podeConvidar()) return;
+      var visto = false; try { visto = !!localStorage.getItem('spot-inicio-visto'); } catch (e) {}
+      if (!visto || estado.aba !== 'agora' || !estado.dados) return setTimeout(tentar, 5000);
+      if (Date.now() - t0 < 20000 && conversa && !conversa.terminou()) return setTimeout(tentar, 4000);
+      if (Date.now() - t0 > 180000) return;
+      if (!convidarAvisos('abertura')) setTimeout(tentar, 5000);
+    };
+    setTimeout(tentar, 9000);
+  })();
   // olhos que viram placar: seta e variação do dia, alternando com os olhos (igual ao $pot do computador)
   var timerPlacar = null, mostrandoPlacar = false;
   // cotação na antena do $pot (app e painel): vermelho na alta, verde na queda
@@ -4715,6 +4799,8 @@
           salvarPerfil(p); conta('perfil/' + p.lado);
         }
         esconderSpot(false); atualizarBalao();
+        // 14/12 (Diego): logo depois da entrada, o $pot convida para ligar os alertas
+        if (!direto) setTimeout(function () { convidarAvisos('entrada'); }, 1400);
       } });
   }
   function abrirMenuRoda() {

@@ -59,6 +59,13 @@
       "web": true
     },
     {
+      "nome": "Achar e ligar os alertas (convite do $pot, menu da Mesa, deslizar)",
+      "cmd": "node ferramentas/teste-alertas-achar.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
+    },
+    {
       "nome": "Falas do $pot sem corte",
       "cmd": "node ferramentas/teste-falas.js",
       "nivel": "critico",
