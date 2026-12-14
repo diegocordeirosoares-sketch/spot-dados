@@ -45,6 +45,12 @@
       "area": "notificações"
     },
     {
+      "nome": "Título dos avisos de texto e áudio novos",
+      "cmd": "node ferramentas/teste-aviso-titulo.mjs",
+      "nivel": "critico",
+      "area": "notificações"
+    },
+    {
       "nome": "Navegação (abas, menus, voltar)",
       "cmd": "node ferramentas/teste-navegacao.js",
       "nivel": "critico",

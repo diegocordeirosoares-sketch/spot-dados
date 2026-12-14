@@ -14,6 +14,8 @@ const URL_DOLAR = 'https://economia.awesomeapi.com.br/json/last/USD-BRL';
 const URL_YAHOO = 'https://query1.finance.yahoo.com/v8/finance/chart/BRL=X?interval=5m&range=1d';
 import { liberado } from './trava.js';
 const URL_HOJE = 'https://raw.githubusercontent.com/diegocordeirosoares-sketch/spot-dados/main/hoje.json';
+// 14/12 (Diego): título dos avisos de texto novo, áudio novo e vários textos juntos (o corpo segue com o título, ex.: "Fechamento do câmbio - 14/12")
+export const TITULO_AVISO = 'Mesa de Câmbio • $pot avisa';
 const URL_DIEGO = 'https://raw.githubusercontent.com/diegocordeirosoares-sketch/spot-dados/main/diego.json';
 const MAX_ALERTAS = 4;
 
@@ -339,8 +341,8 @@ export async function rotina(env, agora = new Date(), fetcher = fetch) {
       const resto = novos.filter((x) => !alertas.includes(x));
       if (resto.length) {
         const msg = resto.length === 1
-          ? { titulo: resto[0].audio ? 'Áudio novo do Diego' : 'Texto novo do Diego', corpo: resto[0].titulo, url: env.APP_URL + '?aba=mexeu', tag: 'diego' }
-          : { titulo: resto.length + ' textos novos do Diego', corpo: resto.map((x) => x.titulo).join(' · ').slice(0, 180), url: env.APP_URL + '?aba=mexeu', tag: 'diego' };
+          ? { titulo: TITULO_AVISO, corpo: resto[0].titulo, url: env.APP_URL + '?aba=mexeu', tag: 'diego' }
+          : { titulo: TITULO_AVISO, corpo: resto.map((x) => x.titulo).join(' · ').slice(0, 180), url: env.APP_URL + '?aba=mexeu', tag: 'diego' };
         log.push('diego: ' + resto.length + ' novo(s), avisados ' + (await entregar(env, quer, msg, fetcher, log)) + '/' + quer.length);
       }
     }
