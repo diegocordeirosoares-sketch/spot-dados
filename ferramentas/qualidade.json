@@ -66,6 +66,13 @@
       "web": true
     },
     {
+      "nome": "Compartilhar o app manda a imagem de divulgação com o texto e os links",
+      "cmd": "node ferramentas/teste-compartilhar-app.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
+    },
+    {
       "nome": "Falas do $pot sem corte",
       "cmd": "node ferramentas/teste-falas.js",
       "nivel": "critico",

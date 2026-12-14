@@ -3812,13 +3812,40 @@
   // contagem de uso no GoatCounter (só no app; lib/contagem.js)
   function conta(nome) { if (EM_WEB && window.SpotConta) window.SpotConta(nome); }
   function varDia(c) { return c.variacaoPct != null ? c.variacaoPct : c.fechamentoAnterior ? (c.valor / c.fechamentoAnterior - 1) * 100 : null; }
+  // 14/12 (Diego): quem recebe o $pot precisa ver do que se trata, não só um link. O avião do topo manda a imagem
+  // de divulgação ("Acompanhe o mercado comigo pelo $pot") com o texto e os dois links na legenda. A imagem é
+  // baixada antes (ao abrir o app e no toque), porque o Safari só abre o compartilhar se for na hora do toque.
+  var DIVULGA = { arq: null, indo: false };
+  function prepararDivulgacao() {
+    if (DIVULGA.arq || DIVULGA.indo || !window.fetch || typeof File === 'undefined') return;
+    DIVULGA.indo = true;
+    fetch('imagens/divulgacao-app.jpg').then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); })
+      .then(function (b) { DIVULGA.arq = new File([b], 'spot-mesa-de-cambio.jpg', { type: 'image/jpeg' }); })
+      .catch(function () {}).then(function () { DIVULGA.indo = false; });
+  }
+  if (EM_WEB) {
+    setTimeout(prepararDivulgacao, 3000);
+    document.addEventListener('pointerdown', function (e) { if (e.target.closest && e.target.closest('[data-compartilhar]')) prepararDivulgacao(); }, true);
+  }
+  function textoCompartilhar(url) {
+    // texto fixo escolhido pelo Diego em 05/12 (não fica velho fora do horário de mercado)
+    return 'Por que o dólar mexeu hoje? O $pot, da Mesa de Câmbio, mostra a cotação e explica em um minuto.\nNo iPhone: ' + LOJA_IOS + '\nNo navegador: ' + url;
+  }
   function compartilhar() {
     conta('toque/compartilhar');
-    var c = estado.dados && estado.dados.cotacao, url = window.SPOT_WEB ? new URL('./', location.href).href.split('?')[0] : SITE_GH + 'app/';
-    // texto fixo escolhido pelo Diego em 05/12 (não fica velho fora do horário de mercado)
-    var txt = 'Por que o dólar mexeu hoje? O $pot, da Mesa de Câmbio, mostra a cotação e explica em um minuto.'; txt += '\nNo iPhone: ' + LOJA_IOS + '\nNo navegador:';
-    if (navigator.share) { navigator.share({ title: '$pot · dólar hoje', text: txt, url: url }).catch(function () {}); return; }
-    try { navigator.clipboard.writeText(txt + ' ' + url); } catch (e) {}
+    var url = window.SPOT_WEB ? new URL('./', location.href).href.split('?')[0] : SITE_GH + 'app/';
+    var txt = textoCompartilhar(url), f = DIVULGA.arq;
+    if (f && navigator.share && navigator.canShare && navigator.canShare({ files: [f] })) {
+      conta('toque/compartilhar-imagem');
+      navigator.share({ files: [f], text: txt }).catch(function (e) {
+        // sem permissão para mandar arquivo (alguns navegadores): manda só o texto com os links
+        if (e && e.name === 'NotAllowedError') navigator.share({ title: '$pot · dólar hoje', text: txt }).catch(function () {});
+      });
+      return;
+    }
+    prepararDivulgacao();
+    if (navigator.share) { navigator.share({ title: '$pot · dólar hoje', text: txt }).catch(function () {}); return; }
+    try { navigator.clipboard.writeText(txt); } catch (e) {}
     spot.avisar('Link copiado', 'Cole no WhatsApp para mandar o $pot para alguém.');
   }
   // 07/12 (Diego): toque na marca "Mesa de Câmbio" abre o painel com tudo o que o $pot oferece, para ver e editar.
