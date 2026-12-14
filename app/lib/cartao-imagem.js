@@ -426,6 +426,16 @@
 
   // 08/12 (Diego): vídeo do áudio para Reels, Stories e grupos (1080 x 1920). Devolve o quadro pronto para
   // desenhar cada instante: a nota de US$ 100 anda na linha, a parte ouvida escurece e o tempo corre.
+  // 14/12 (Diego): no vídeo do áudio a plaquinha do $pot alterna a cada 10 s entre a taxa e o "$" do desenho;
+  // dentro dos 10 s da taxa, os olhos alternam entre o humor e a variação do dia (pedido de 09/12);
+  // nos últimos 5 s fica o "$" com a nota e a bandeira dos EUA. desde = segundos desde o começo da fase.
+  var AQ = { TROCA: 10, FIM: 5 };
+  function faseSpot(t, dur) {
+    if (dur > AQ.FIM * 2 && t >= dur - AQ.FIM) return { nome: 'fim', desde: t - (dur - AQ.FIM) };
+    var c = t % (AQ.TROCA * 2);
+    if (c < AQ.TROCA) return { nome: 'taxa', desde: c, olhos2: c >= AQ.TROCA / 2 };
+    return { nome: 'cifrao', desde: c - AQ.TROCA };
+  }
   function audioQuadro(info) {
     var I = '"Plex Sans", SpotInter, system-ui, sans-serif', W2 = 1080, H2 = 1920;
     var fontes = document.fonts && document.fonts.load ? Promise.all(['400 64px ' + F.serif, '400 30px ' + I, '500 30px ' + I, '600 34px ' + I].map(function (f) { return document.fonts.load(f).catch(function () {}); })) : Promise.resolve();
@@ -443,8 +453,8 @@
         } catch (e) { ok(null); }
       });
     };
-    return Promise.all([fontes, rasterizar(info.svg), imagem('imagens/atalho-nota.jpg'), imagem('imagens/nota-100-grande.jpg'), marcaMesa(true), rasterizar(info.svg2), imagem('icone-512.png'), seloLoja()]).then(function (r) { var SL = r[r.length - 1];
-      var sp = r[1], capa = r[2], nota = r[3], mc = r[4], sp2 = r[5], ic = r[6];
+    return Promise.all([fontes, rasterizar(info.svg), imagem('imagens/atalho-nota.jpg'), imagem('imagens/nota-100-grande.jpg'), marcaMesa(true), rasterizar(info.svg2), imagem('icone-512.png'), seloLoja(), rasterizar(info.svgCif), rasterizar(info.svgFim)]).then(function (r) { var SL = r[7];
+      var sp = r[1], capa = r[2], nota = r[3], mc = r[4], sp2 = r[5], ic = r[6], spCif = r[8], spFim = r[9];
       var base = document.createElement('canvas'); base.width = W2; base.height = H2; var ctx = base.getContext('2d');
       var g0 = ctx.createLinearGradient(0, 0, 0, H2); g0.addColorStop(0, '#1b1e22'); g0.addColorStop(1, '#0e1012'); ctx.fillStyle = g0; ctx.fillRect(0, 0, W2, H2);
       var CX0 = 80, CY = 250, CW0 = W2 - 160, CH = 1220, P = 64;
@@ -453,7 +463,8 @@
       assinaturaMesa(ctx, mc, ax, ay - 40, 56, '#6B6862', '500 21px ' + I);
       if (info.dataTxt) { ctx.fillStyle = '#6B6862'; ctx.font = '400 28px ' + I; ctx.textAlign = 'right'; ctx.fillText(info.dataTxt, CX0 + CW0 - P, ay + 10); ctx.textAlign = 'left'; }
       var vb = sp ? (info.svg.getAttribute('viewBox') || '0 12 346 296').split(/\s+/).map(Number) : null;
-      var sw = 440, sh = vb ? sw * vb[3] / vb[2] : 0, topoSp = CY + 190, altSp = sw * 308 / 346;
+      // 14/12 (Diego: "ficou um pouco grande"): o $pot desenha com 380 px (era 440); o resto do cartão fica no mesmo lugar
+      var sw = 380, sh = vb ? sw * vb[3] / vb[2] : 0, topoSp = CY + 190, altSp = 440 * 308 / 346, pe = topoSp + altSp - 18;
       var ty = topoSp + altSp + 120;
       ctx.fillStyle = '#141414'; ctx.textAlign = 'center';
       var tf = 66; ctx.font = '400 ' + tf + 'px ' + F.serif; while (ctx.measureText(info.titulo || '').width > CW0 - P * 2 && tf > 40) { tf -= 2; ctx.font = '400 ' + tf + 'px ' + F.serif; }
@@ -472,6 +483,11 @@
       var c = document.createElement('canvas'); c.width = W2; c.height = H2; var g = c.getContext('2d');
       var dur = info.durSeg || 0;
       function mmss(t) { t = Math.max(0, Math.round(t)); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
+      // cada imagem tem a sua altura (a taxa sobe a plaquinha): todas pousam no mesmo pé, centradas
+      function desenharSpot(gg, im, bob, alfa, esc) {
+        var h = sw * im.naturalHeight / im.naturalWidth, w2 = sw * esc, h2 = h * esc;
+        gg.save(); gg.globalAlpha *= alfa; gg.drawImage(im, (W2 - w2) / 2, pe - h2 + bob, w2, h2); gg.restore();
+      }
       function yEm(x) { for (var k = 1; k < pts.length; k++) if (pts[k][0] >= x) { var a = pts[k - 1], b = pts[k], u = (x - a[0]) / ((b[0] - a[0]) || 1); return a[1] + (b[1] - a[1]) * u; } return pts.length ? pts[pts.length - 1][1] : LY; }
       return {
         canvas: c,
@@ -480,8 +496,14 @@
           g.drawImage(base, 0, 0);
           // o $pot balança de leve enquanto "fala"
           var t = fr * dur, bob = Math.sin(t * 5.2) * 6;
-          var spAgora = sp2 && (t % 7.5) >= 3.5 ? sp2 : sp;
-          if (spAgora) g.drawImage(spAgora, (W2 - sw) / 2, topoSp + (altSp - sh) + bob, sw, sh);
+          var f = faseSpot(t, dur), im = f.nome === 'fim' ? (spFim || spCif || sp) : f.nome === 'cifrao' ? (spCif || sp) : f.olhos2 && sp2 ? sp2 : sp;
+          if (im) {
+            // troca suave (0,4 s) entre a taxa e o "$"; a nota com a bandeira entra com um pulinho
+            var antes = f.nome === 'fim' ? (spCif || sp) : null, k = f.nome === 'fim' ? Math.min(1, f.desde / 0.4) : 1;
+            if (antes && k < 1) desenharSpot(g, antes, bob, 1, 1);
+            desenharSpot(g, im, bob, k, f.nome === 'fim' ? 1 + 0.08 * Math.sin(Math.min(1, f.desde / 0.6) * Math.PI) : 1);
+            if (f.nome !== 'fim' && f.desde < 0.4 && t > 1) { var ant = f.nome === 'cifrao' ? (sp2 || sp) : (spCif || sp); g.save(); g.globalAlpha = 1 - f.desde / 0.4; desenharSpot(g, ant, bob, 1, 1); g.restore(); }
+          }
           if (pts.length) { var xf = LX + fr * LW; g.save(); g.beginPath(); g.rect(0, 0, xf, H2); g.clip(); linha(g, '#141414'); g.restore();
             if (nota) { var nw2 = 120, nh2 = nw2 * nota.naturalHeight / nota.naturalWidth, yf = yEm(xf); g.save(); g.shadowColor = 'rgba(0,0,0,.3)'; g.shadowBlur = 14; g.shadowOffsetY = 4; g.drawImage(nota, xf - nw2 / 2, yf - nh2 / 2, nw2, nh2); g.restore(); } }
           g.fillStyle = '#6B6862'; g.font = '400 32px ' + I; g.fillText(mmss(t), CX0 + P, LY + LHh + 64);
@@ -968,5 +990,5 @@
       return Promise.all(telas.map(function (c) { return new Promise(function (ok) { c.toBlob(function (b) { ok(b); }, 'image/png'); }); }));
     });
   }
-  raiz.SpotCartaoImagem = { stories: stories, emPe: emPe, desenhar: desenhar, recado: recado, audio: audio, audioQuadro: audioQuadro, videoQuadro: videoQuadro, videoConvite: videoConvite, grafico: grafico };
+  raiz.SpotCartaoImagem = { stories: stories, emPe: emPe, desenhar: desenhar, recado: recado, audio: audio, audioQuadro: audioQuadro, faseSpot: faseSpot, videoQuadro: videoQuadro, videoConvite: videoConvite, grafico: grafico };
 })(window);
