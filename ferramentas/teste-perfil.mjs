@@ -39,13 +39,23 @@ const p1 = await celular(b, 'cel1', { ...base, 'spot-perfil': JSON.stringify({ l
 await p1.clock.runFor(12500); await p1.waitForTimeout(600);
 ok(await p1.locator('#folha:not([hidden]) h3', { hasText: 'Como você quer ser chamado?' }).count() === 1, 'o $pot pergunta o apelido uma vez, depois de alguns segundos');
 await p1.screenshot({ path: PASTA + '/1-pergunta-apelido.png' });
-await p1.fill('#pf-apelido', '@ana.souza'); await p1.click('#pf-ok'); await p1.waitForTimeout(400);
+ok(/Passo 1 de 3/.test(await p1.textContent('.pf-prog small')) && await p1.locator('.pf-barra b').count() === 3, 'a pergunta é o passo 1 de 3, com a barra do quanto falta');
+await p1.fill('#pf-apelido', '@ana.souza'); await p1.click('#pf-ok'); await p1.waitForTimeout(500);
 ok(await p1.evaluate(() => localStorage.getItem('spot-apelido')) === 'ana.souza', 'apelido guardado no celular (sem o @)');
+// 14/12 (Diego): depois do apelido, o cadastro segue sozinho para o e-mail, em vez de fechar
+ok(await p1.locator('#folha:not([hidden]) #pf-email').count() === 1 && /Passo 2 de 3/.test(await p1.textContent('.pf-prog small')), 'depois do apelido o cadastro segue para o e-mail (passo 2 de 3)');
+await p1.screenshot({ path: PASTA + '/1b-passo-email.png' });
+await p1.click('#pf-pular'); await p1.waitForTimeout(500);
+ok(await p1.locator('#folha:not([hidden]) .pf-medidor', { hasText: '1 de 3' }).count() === 1 && await p1.locator('.pf-item.pf-falta[data-pf="email"]').count() === 1, 'pular o e-mail mostra o resumo com o que falta (1 de 3)');
+ok(await p1.locator('.pf-item.pf-falta[data-pf="telefone"]', { hasText: 'Depois do e-mail' }).count() === 1, 'telefone aparece como pendente, depois do e-mail');
+ok(await p1.evaluate(() => { const g = JSON.parse(localStorage.getItem('spot-convite-perfil') || '{}'); return g.ult > 0 && !g.n; }), 'pular deixa o lembrete do $pot marcado para depois');
+await p1.click('[data-fechar]'); await p1.waitForTimeout(400);
 await p1.reload(); await p1.waitForTimeout(2500); await p1.clock.runFor(30000); await p1.waitForTimeout(400);
 ok(await p1.locator('#folha:not([hidden])').count() === 0, 'não pergunta de novo');
 await p1.click('[data-painel]'); await p1.waitForTimeout(500);
 ok(await p1.locator('.pn-lin[data-pn="perfil"]', { hasText: '@ana.souza' }).count() === 1, 'painel da marca mostra @ana.souza');
 await p1.screenshot({ path: PASTA + '/2-painel-com-perfil.png' });
+ok(await p1.locator('.pn-lin[data-pn="perfil"]', { hasText: 'falta o e-mail' }).count() === 1, 'painel avisa que falta o e-mail');
 await p1.click('.pn-lin[data-pn="perfil"]'); await p1.waitForTimeout(500);
 await p1.screenshot({ path: PASTA + '/3-perfil-so-celular.png' });
 await p1.click('[data-pf="email"]'); await p1.waitForTimeout(500);
@@ -60,9 +70,13 @@ await p1.fill('#pf-cod', ultimoCodigo() === '123456' ? '654321' : '123456'); awa
 ok(/Código errado/.test(await p1.textContent('#pf-msg')), 'código errado avisa');
 await p1.fill('#pf-cod', ultimoCodigo()); await p1.waitForTimeout(1200);
 ok(await p1.locator('.pf-ok-msg', { hasText: 'guardado' }).count() === 1, 'código certo entra (sem senha)');
+ok(await p1.locator('#pf-tel').count() === 1 && /Passo 3 de 3 · falta pouco/.test(await p1.textContent('.pf-prog small')), 'depois do código segue para o telefone (passo 3 de 3, falta pouco)');
+await p1.screenshot({ path: PASTA + '/5b-passo-telefone.png' });
 await p1.fill('#pf-tel', '(27) 99999-0000'); await p1.check('#pf-contato'); await p1.click('#pf-ok'); await p1.waitForTimeout(800);
-await p1.click('.pn-lin[data-pn="perfil"]'); await p1.waitForTimeout(500);
+ok(await p1.locator('.pf-medidor', { hasText: 'completo' }).count() === 1 && await p1.locator('.pf-item.pf-falta').count() === 0, 'no fim o resumo mostra o perfil completo');
 await p1.screenshot({ path: PASTA + '/6-perfil-guardado.png' });
+await p1.click('#pf-ok'); await p1.waitForTimeout(500);
+ok(await p1.locator('.pn-lin[data-pn="perfil"]', { hasText: 'completo' }).count() === 1, 'painel mostra o perfil completo');
 const nEmails = emails.length; await p1.reload(); await p1.waitForTimeout(3000); await p1.clock.runFor(5000);
 ok(await p1.evaluate(() => SpotPerfil.logado()) && emails.length === nEmails, 'ao abrir o app de novo continua conectado, sem pedir código');
 await p1.click('[data-painel]'); await p1.waitForTimeout(400); await p1.click('.pn-lin[data-pn="perfil"]'); await p1.waitForTimeout(400);
@@ -88,11 +102,12 @@ await p2.clock.runFor(61000); await p2.waitForTimeout(800);
 ok(/Viagem/.test((contaGuardada().dados || {})['spot-vencs'] || ''), 'mudança no segundo celular sobe sozinha em até 1 minuto');
 await p1.evaluate(() => SpotPerfil.sincronizar()); await p1.waitForTimeout(800);
 ok(/Viagem/.test(await p1.evaluate(() => localStorage.getItem('spot-vencs'))), 'primeiro celular recebe a mudança ao voltar para o app');
+await p1.click('[data-pf="telefone"]'); await p1.waitForTimeout(500);
 ok(await p1.isChecked('#pf-contato'), 'caixa de contato aparece marcada');
 await p1.screenshot({ path: PASTA + '/8-contato-do-diego.png' });
 await p1.uncheck('#pf-contato'); await p1.click('#pf-ok'); await p1.waitForTimeout(800);
 ok(contaGuardada().contato.sim === false, 'desmarcar a caixa tira o aceite no servidor');
-await p1.click('.pn-lin[data-pn="perfil"]'); await p1.waitForTimeout(400);
+ok(await p1.locator('#folha:not([hidden]) .pf-medidor').count() === 1, 'mudar o telefone volta ao resumo do Perfil');
 // sair e apagar
 await p2.click('[data-pf="sair"]'); await p2.waitForTimeout(600);
 ok(await p2.evaluate(() => !SpotPerfil.logado() && localStorage.getItem('spot-apelido') === 'ana.souza'), 'sair deste celular mantém as escolhas no aparelho');
@@ -105,5 +120,15 @@ ok(await p1.evaluate(() => !SpotPerfil.logado()), 'depois de apagar, o celular f
 const links = await p1.evaluate(() => [...document.querySelectorAll('#folha a')].map((a) => a.getAttribute('href')));
 ok(links.includes('../termos/') && links.includes('../privacidade/'), 'perfil tem links para Termos e Privacidade');
 for (const pg of ['termos', 'privacidade']) { const r = await p1.request.get(APP.replace(/app\/$/, pg + '/')); ok(r.status() === 200 && /Mesa de Câmbio/.test(await r.text()), 'página ' + pg + ' publicada'); }
+// ---------- celular 3 (14/12): perfil pela metade, 4 dias depois o $pot lembra o que falta, uma vez por abertura
+const p3 = await celular(b, 'cel3', { ...base, 'spot-apelido': 'bia', 'spot-apelido-perguntou': '1', 'spot-convite-avisos': '{"n":0,"ult":0,"fim":1}', 'spot-convite-perfil': JSON.stringify({ n: 0, ult: new Date('2026-12-03T10:00:00-03:00').getTime() }) });
+await p3.clock.runFor(60000); await p3.waitForTimeout(800);
+ok(await p3.locator('.pf-lembrete', { hasText: 'só neste celular' }).count() === 1, 'o $pot lembra que falta o e-mail, dias depois de pular');
+await p3.screenshot({ path: PASTA + '/9-lembrete-do-spot.png' });
+await p3.click('[data-lp-sim]'); await p3.waitForTimeout(700);
+ok(await p3.locator('#folha:not([hidden]) #pf-email').count() === 1, 'Completar no lembrete abre o passo do e-mail');
+ok(await p3.evaluate(() => JSON.parse(localStorage.getItem('spot-convite-perfil')).n === 1), 'lembrete contado (no máximo 2)');
+await p3.reload(); await p3.waitForTimeout(2500); await p3.clock.runFor(60000); await p3.waitForTimeout(500);
+ok(await p3.locator('.pf-lembrete').count() === 0, 'não lembra de novo logo em seguida');
 await b.close();
 console.log('falhas: ' + falhas); process.exit(falhas ? 1 : 0);
