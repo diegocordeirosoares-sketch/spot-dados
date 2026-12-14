@@ -46,7 +46,7 @@ O resultado fica em `qualidade-saida/` (um registro por teste e `resumo.md`).
 5. Nenhum teste sai da suíte, nem fica mais frouxo, sem o OK do Diego. Teste que falha por estar desatualizado é atualizado, não apagado.
 6. Mudança visual continua precisando da prévia aprovada pelo Diego (imagem do iPhone, 390 px) antes de ir ao ar.
 7. Nunca afirmar que um teste passou sem a saída dele.
-8. Teste não lê o `hoje.json` (nem `diego.json`) da raiz para conferir tela ou texto: os robôs trocam esses arquivos todo dia. Use a edição fixa de `ferramentas/fixtures/` (sexta 11/12, manhã de segunda 14/12). Em 14/12 a edição de segunda quebrou 3 testes que liam o arquivo do dia.
+8. Teste não lê o `hoje.json` (nem `diego.json`) da raiz para conferir tela ou texto: os robôs trocam esses arquivos todo dia. Use a edição fixa de `ferramentas/fixtures/` (sexta 11/12, manhã e pregão de segunda 14/12) e relógio fixo. Em 14/12 a edição de segunda quebrou 3 testes que liam o arquivo do dia.
 
 ## Pendente (depende de configuração no GitHub, só o dono pode fazer)
 
