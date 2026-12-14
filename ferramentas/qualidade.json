@@ -166,6 +166,13 @@
       "cmd": "node ferramentas/teste-video-audio.js",
       "nivel": "critico",
       "area": "compartilhar"
+    },
+    {
+      "nome": "Banco de imagens por tipo, Meta Selic e Focus (14/12)",
+      "cmd": "node ferramentas/teste-banco-imagens.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
     }
   ]
 }

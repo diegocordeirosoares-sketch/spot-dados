@@ -1017,17 +1017,17 @@
   // info: { data (dia da reunião), v, hist: [{desde, v}], frase, fonte, foto, dia ("Qua 09 dez") }
   function selic(info) {
     return Promise.all([carregarFontes(), imagem(info.foto && info.foto.url), marcaMesa(false), mascoteMarca()]).then(function (r) {
-      var FH = 760, b = fundoStory(r[1], r[2], r[3], FH), x = b.x, data = info.data, hist = (info.hist || []).slice().sort(function (p, q) { return p.desde < q.desde ? -1 : 1; });
+      var FH = 660, b = fundoStory(r[1], r[2], r[3], FH), x = b.x, data = info.data, hist = (info.hist || []).slice().sort(function (p, q) { return p.desde < q.desde ? -1 : 1; });
       var vale = function (iso) { var v = null; hist.forEach(function (h) { if (h.desde <= iso) v = h.v; }); return v; };
       var antes = vale(data), dif = antes == null ? 0 : Math.round((info.v - antes) * 100) / 100;
       var acao = !dif ? 'Selic mantida' : (dif > 0 ? 'Alta de ' : 'Corte de ') + numBR(Math.abs(dif)) + ' ponto';
       var y = FH - 70;
       linhaDia(x, info.dia || diaMes(data), 'Reunião do Copom', y); y += 40;
       x.font = '300 92px ' + F.serif; x.fillStyle = COR.texto; x.fillText('Meta Selic', SX, y + 80); y += 110;
-      x.font = '300 250px ' + F.serif; x.fillStyle = COR.texto; var nt = numBR(info.v); x.fillText(nt, SX - 8, y + 220); var nw = x.measureText(nt).width;
-      x.font = '300 110px ' + F.serif; x.fillText('%', SX - 8 + nw + 10, y + 220); var pw = x.measureText('%').width;
-      x.font = '400 34px ' + F.sans; x.fillStyle = SUAVE.cinza; x.fillText('ao ano', SX - 8 + nw + 10 + pw + 16, y + 220);
-      y += 270;
+      x.font = '300 220px ' + F.serif; x.fillStyle = COR.texto; var nt = numBR(info.v); x.fillText(nt, SX - 8, y + 195); var nw = x.measureText(nt).width;
+      x.font = '300 100px ' + F.serif; x.fillText('%', SX - 8 + nw + 4, y + 195); var pw = x.measureText('%').width;
+      x.font = '400 34px ' + F.sans; x.fillStyle = SUAVE.cinza; x.fillText('ao ano', SX - 8 + nw + 4 + pw + 16, y + 195);
+      y += 290;
       x.font = '600 40px ' + F.sans; x.fillStyle = SUAVE.azulTx; x.fillText(acao, SX, y); y += 24;
       if (info.frase) { x.font = '400 36px ' + F.sans; x.fillStyle = COR.suave; quebrar(x, info.frase, SW).slice(0, 2).forEach(function (l) { y += 50; x.fillText(l, SX, y); }); }
       // escada da Selic nos últimos 12 meses
@@ -1037,8 +1037,8 @@
       if (v0 != null) pts.push({ d: iniIso, v: v0 });
       hist.forEach(function (h) { if (h.desde > iniIso && h.desde <= data) pts.push({ d: h.desde, v: h.v, muda: true }); });
       pts.push({ d: data, v: info.v, fim: true });
-      var GX = SX + 110, GW = SW - 130, GT = y + 70, GH = 300, GB = GT + GH;
-      if (pts.length >= 2 && y + 70 + GH + 160 < PE_LIVRE) {
+      var GX = SX + 110, GW = SW - 130, GT = y + 80, GH = 260, GB = GT + GH;
+      if (pts.length >= 2 && GB + 60 < PE_LIVRE - 80) {
         var vs = pts.map(function (p) { return p.v; }), mn = Math.min.apply(null, vs), mx = Math.max.apply(null, vs); if (mx - mn < 0.5) { mn -= 0.25; mx += 0.25; }
         var t0 = Date.parse(iniIso + 'T12:00:00Z'), t1 = Date.parse(data + 'T12:00:00Z');
         var X = function (iso) { return GX + (Date.parse(iso + 'T12:00:00Z') - t0) / (t1 - t0) * GW; }, Y = function (v) { return GB - (v - mn) / (mx - mn) * GH * .8 - GH * .1; };
@@ -1056,7 +1056,7 @@
         x.stroke();
         // cada mudança: ponto e o dia da reunião (véspera da vigência)
         x.font = '500 24px ' + F.sans;
-        pts.forEach(function (p) { if (!p.muda) return; var px = X(p.d), py = Y(p.v); x.fillStyle = '#111315'; x.strokeStyle = SUAVE.linha; x.lineWidth = 3; x.beginPath(); x.arc(px, py, 8, 0, Math.PI * 2); x.fill(); x.stroke(); x.fillStyle = SUAVE.cinza; x.textAlign = 'center'; x.fillText(diaMes(menosDia(p.d)), px, py + 42); x.textAlign = 'left'; });
+        pts.forEach(function (p) { if (!p.muda) return; var px = X(p.d), py = Y(p.v); x.fillStyle = '#111315'; x.strokeStyle = SUAVE.linha; x.lineWidth = 3; x.beginPath(); x.arc(px, py, 8, 0, Math.PI * 2); x.fill(); x.stroke(); x.fillStyle = SUAVE.cinza; x.fillText(diaMes(menosDia(p.d)), px + 16, py - 16); });
         var u = pts[pts.length - 1], ux = X(u.d), uy = Y(u.v);
         x.fillStyle = SUAVE.azul; x.beginPath(); x.arc(ux, uy, 13, 0, Math.PI * 2); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 3; x.stroke();
         x.font = '600 26px ' + F.sans; x.fillStyle = COR.texto; x.textAlign = 'right'; x.fillText(diaMes(data), ux, uy - 28); x.textAlign = 'left';
@@ -1084,9 +1084,10 @@
         anos.forEach(function (a, j) {
           var q = it.anos[a]; if (!q) return; var ax = cx0 + 32 + j * (CWd - 64) / 2;
           x.font = '500 28px ' + F.sans; x.fillStyle = SUAVE.cinza; x.fillText(a, ax, cy0 + 138);
-          x.font = '300 76px ' + F.serif; x.fillStyle = COR.texto; x.fillText(numBR(q.v), ax - 3, cy0 + 222);
+          var colW = (CWd - 64) / 2 - 14, fs = 76; x.font = '300 76px ' + F.serif; while (x.measureText(numBR(q.v)).width > colW && fs > 44) { fs -= 4; x.font = '300 ' + fs + 'px ' + F.serif; } // 13,75 cabe ao lado de 13,00
+          x.fillStyle = COR.texto; x.fillText(numBR(q.v), ax - 3, cy0 + 222);
           // mudou desde a semana anterior? câmbio segue a cor do app (dólar subindo vermelho); os outros ficam neutros
-          var d = q.ant == null ? null : Math.round((q.v - q.ant) * 100) / 100, cor = SUAVE.eq, txt = 'igual';
+          var d = q.ant == null ? null : Math.round(q.v * 100) - Math.round(q.ant * 100), cor = SUAVE.eq, txt = 'igual';
           if (d) { txt = (d > 0 ? '▲ ' : '▼ ') + 'antes ' + numBR(q.ant); if (it.k === 'Câmbio') cor = d > 0 ? SUAVE.up : SUAVE.dn; else cor = SUAVE.azulTx; }
           if (d == null) txt = '';
           x.font = '500 26px ' + F.sans; x.fillStyle = cor; x.fillText(txt, ax, cy0 + 272);
