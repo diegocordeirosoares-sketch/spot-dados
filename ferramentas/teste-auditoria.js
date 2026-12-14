@@ -4,7 +4,10 @@
 const { chromium, devices } = require('playwright');
 const fs = require('fs'), path = require('path');
 const BASE = process.env.APP || 'http://localhost:8765/app/';
-const HOJE = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'hoje.json'), 'utf8')); // edição real de sexta 11/12
+// Edição fixa de sexta 11/12 (ferramentas/fixtures). Não ler o hoje.json da raiz: os robôs trocam ele todo dia
+// e os casos abaixo deixavam de testar o que dizem (14/12: a edição de segunda quebrou o caso do sábado).
+const HOJE = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'hoje-2026-12-11.json'), 'utf8'));
+const SEG_MANHA = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'hoje-2026-12-14-manha.json'), 'utf8')); // edição real da manhã de segunda 14/12
 let falhas = 0, ok = 0;
 const conta = (c, nome, extra) => { if (c) { ok++; console.log('ok', nome); } else { falhas++; console.log('FALHOU:', nome, extra || ''); } };
 
@@ -17,7 +20,8 @@ async function abrir(b, o) {
   });
   await ctx.route('https://spot-avisos.mesadecambio.workers.dev/**', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(o.serie || { dia: '', pontos: [] }) }));
   await ctx.route('**/mesadecambio.goatcounter.com/**', (r) => r.fulfill({ status: 204, body: '' }));
-  if (o.hoje !== undefined) await ctx.route(/\/hoje\.json/, (r) => typeof o.hoje === 'number' ? r.fulfill({ status: o.hoje, body: '' }) : r.fulfill({ contentType: 'application/json', body: JSON.stringify(o.hoje) }));
+  if (o.hoje === undefined) o.hoje = HOJE; // sempre a edição fixa, nunca a do dia
+  await ctx.route(/\/hoje\.json/, (r) => typeof o.hoje === 'number' ? r.fulfill({ status: o.hoje, body: '' }) : r.fulfill({ contentType: 'application/json', body: JSON.stringify(o.hoje) }));
   const p = await ctx.newPage(); const erros = [];
   p.on('pageerror', (e) => erros.push(e.message));
   await p.clock.install({ time: new Date(o.agora).getTime() });
@@ -79,6 +83,13 @@ const txt = (p, sel) => p.evaluate((s) => Array.from(document.querySelectorAll(s
     const al = await p.evaluate(() => localStorage.getItem('spot-alertas')), at = await txt(p, '.atualizado');
     conta(/5\.76/.test(al || ''), 'fontes caem às 14h01: o alerta "abaixo de 5,76" continua (antes disparava com o 5,747 das 9h04)', al);
     conta(!/Fechou às 9h04/.test(at), 'fontes caem no meio do pregão: não diz "Fechou às 9h04"', at);
+    await ctx.close();
+  }
+  // ---------- segunda antes das 9h com a edição da manhã (valor = fechamento de sexta, linha vazia) ----------
+  {
+    const { p, ctx, erros } = await abrir(b, { agora: '2026-12-14T07:00:00-03:00', hoje: SEG_MANHA });
+    const at = await txt(p, '.atualizado'), ag = await txt(p, '#p-agora .preco'), fig = await txt(p, '#fig');
+    conta(!erros.length && /Fechou às 17h00/.test(at) && /11\/12/.test(at) && !/Atualizado/.test(at) && /5,750/.test(ag) && /começa às 9h/.test(fig), 'segunda 7h, edição da manhã: fechamento de sexta e "a linha do dia começa às 9h"', at + ' ' + ag + ' ' + fig.slice(0, 80) + ' ' + erros.join(';'));
     await ctx.close();
   }
   // ---------- sábado: a sexta não é "hoje" nem "Dólar agora" ----------

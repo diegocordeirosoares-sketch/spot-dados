@@ -1,18 +1,15 @@
 {
   "versao": 1,
   "data": "2026-12-14",
-  "audio": null,
+  "audio": {
+    "id": "20261214-090552",
+    "url": "https://app.mesadecambio.com.br/audios/20261214-090504.m4a",
+    "titulo": "Áudio da manhã",
+    "resumo": null,
+    "duracaoSeg": 111,
+    "em": "2026-12-14T09:05:52-03:00"
+  },
   "textos": [
-    {
-      "id": "20261214-063009-expectativa-f633",
-      "tipo": "expectativa",
-      "titulo": "Expectativa do dólar hoje · 14/12",
-      "texto": "*EXPECTATIVA DO DÓLAR HOJE - 14/12*\n\n*Termômetros do pré-mercado (6h20)*\n• *Dólar global (DXY):* 105,71 (+0,2%) ▲\n• *Juros EUA 10 anos:* 4,88% (fechamento de sexta)\n• *Nasdaq futuro:* +0,6% ▲\n• *EWZ (Brasil em NY):* ainda sem negócios\n\n_Sexta: dólar R$ 5,750 | PTAX R$ 5,7407_\n\n*Da noite para cá*\n• *Brasília:* Congresso promulgou a emenda do ajuste fiscal.\n• *Exterior:* Trump sancionou o projeto que evita a paralisação do governo dos EUA; bolsas da Ásia fecharam em alta.\n\n*Hoje:* 15h balança comercial semanal | cúpula do G20 em Miami\n\n*DESTAQUE DO DIA*\n*8h25 → Boletim Focus*\nNa semana passada: dólar a R$ 5,60 no fim de 2026.",
-      "resumo": "Semana começa com o boletim Focus, às 8h25; na sexta o dólar caiu 0,56%",
-      "criadoEm": "2026-12-14T06:30:09-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-14T06:30:09-03:00"
-    },
     {
       "id": "20261214-063011-vies-3506",
       "tipo": "vies",
@@ -52,7 +49,17 @@
       "criadoEm": "2026-12-14T08:32:58-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-14T08:32:58-03:00"
+    },
+    {
+      "id": "20261214-084553-expectativa-9827",
+      "tipo": "expectativa",
+      "titulo": "Expectativa do dólar · 14/12 (8h45)",
+      "texto": "*EXPECTATIVA DO DÓLAR HOJE - 14/12*\n\n*Termômetros do pré-mercado (8h45)*\n• *Brasil exterior (EWZ):* -0,1% (estável)\n• *Emergentes (EEM):* -0,6% ▼\n• *Dólar global (DXY):* 105,76 (+0,2%) ▲\n• *Nasdaq futuro:* +0,2% ▲\n• *Petróleo Brent:* +1,5% ▲\n\n_Sexta: dólar R$ 5,750 | PTAX R$ 5,7407_\n\n*Da noite para cá*\n• *Brasília:* Congresso promulgou a emenda do ajuste fiscal.\n• *Exterior:* Trump sancionou o projeto que evita a paralisação do governo dos EUA; minério de ferro cai 3%.\n\n*Hoje:* Focus manteve dólar de 2026 em R$ 5,60 | cúpula do G20 em Miami\n\n*DESTAQUE DO DIA*\n*15h → balança comercial semanal*\nAgenda leve hoje; o foco da semana é a ata do Copom, amanhã às 8h.",
+      "resumo": "Dólar global sobe 0,2% e emergentes caem 0,6% antes da abertura",
+      "criadoEm": "2026-12-14T08:45:53-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-14T08:45:53-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-14T08:32:58-03:00"
+  "atualizadoEm": "2026-12-14T09:05:52-03:00"
 }

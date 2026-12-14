@@ -13,16 +13,26 @@
     "simbolo": "USD/BRL",
     "nome": "Dólar à vista",
     "tipo": "à vista",
-    "valor": 5.75,
+    "valor": 5.771,
     "casas": 3,
     "fechamentoAnterior": 5.75,
     "variacaoPct": null,
-    "observadoEm": "2026-12-11T17:00:00-03:00",
+    "observadoEm": "2026-12-14T09:03:00-03:00",
     "fonte": "InfoMoney",
-    "fonteUrl": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-11122026/"
+    "fonteUrl": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-14122026/"
   },
-  "resumo": "Semana começa com o boletim Focus, às 8h25, e segue com a ata do Copom na terça. Na sexta o dólar caiu 0,56%, com exterior mais calmo e a aprovação do ajuste fiscal, promulgado pelo Congresso. Nesta manhã, o dólar ganha um pouco de força no mundo e os futuros de Nova York sobem.",
-  "serie": [],
+  "resumo": null,
+  "serie": [
+    {
+      "id": "p0903",
+      "em": "2026-12-14T09:03:00-03:00",
+      "valor": 5.771,
+      "casas": 3,
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-14122026/",
+      "evento": null
+    }
+  ],
   "linhaDoTempo": [
     {
       "id": "n1",
@@ -172,7 +182,7 @@
     ]
   },
   "termometros": {
-    "hora": "6h20",
+    "hora": "8:45",
     "fonte": "Yahoo Finance",
     "destaque": null,
     "itens": [
@@ -181,22 +191,22 @@
         "grupo": "agenda",
         "nome": "EWZ",
         "pais": "BR",
-        "detalhe": "Fechamento de sexta em Nova York (pré-mercado ainda sem negócios)",
-        "valor": 30.24,
+        "detalhe": "pré-mercado",
+        "valor": 30.22,
         "casas": 2,
         "prefixo": "US$ ",
-        "variacaoPct": null
+        "variacaoPct": -0.07
       },
       {
         "id": "eem",
         "grupo": "agenda",
         "nome": "EEM",
         "pais": "MUNDO",
-        "detalhe": "Fechamento de sexta em Nova York (pré-mercado ainda sem negócios)",
-        "valor": 57.3,
+        "detalhe": "pré-mercado",
+        "valor": 56.96,
         "casas": 2,
         "prefixo": "US$ ",
-        "variacaoPct": null
+        "variacaoPct": -0.59
       },
       {
         "id": "dxy",
@@ -252,5 +262,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-14T08:33:02-03:00"
+  "atualizadoEm": "2026-12-14T09:05:27-03:00"
 }
