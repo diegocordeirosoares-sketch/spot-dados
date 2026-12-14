@@ -9,7 +9,7 @@ on:
     - cron: '30 23 * * *'   # 20h30, depois do Copom (18h30) e do Fed (16h)
   workflow_dispatch:
   push:
-    branches: [claude/project-thread-o8nahv]
+    branches: [claude/project-thread-fbgbas]
     paths: [ferramentas/juros.py, .github/workflows/juros.yml]
 permissions:
   contents: write

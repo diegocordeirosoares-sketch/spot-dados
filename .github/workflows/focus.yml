@@ -1,0 +1,26 @@
+# Boletim Focus da imagem de compartilhar do app (focus.json): fonte oficial (Banco Central, Expectativas de Mercado).
+# O Focus sai às 8h25 de segunda; o robô busca às 8h50 e de reserva às 10h20.
+name: Focus
+on:
+  schedule:
+    - cron: '50 11 * * 1'   # segunda, 8h50 de Brasília
+    - cron: '20 13 * * 1'   # segunda, 10h20 (reserva)
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-fbgbas]
+    paths: [ferramentas/focus.py, .github/workflows/focus.yml]
+permissions:
+  contents: write
+concurrency: { group: focus, cancel-in-progress: false }
+jobs:
+  focus:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 ferramentas/focus.py
+      - run: |
+          git diff --quiet -- focus.json 2>/dev/null && git ls-files --error-unmatch focus.json >/dev/null 2>&1 && { echo "nada mudou"; exit 0; }
+          git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add focus.json && git commit -m "Focus: projeções do mercado (fonte oficial)"
+          B="${GITHUB_REF_NAME}"
+          for i in 1 2 3 4; do git pull --rebase -q origin "$B" && git push origin HEAD:"$B" && exit 0; sleep $((i*10)); done; exit 1

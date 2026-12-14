@@ -25,7 +25,14 @@ def selic():
         desde = x['data']
     if not 0 < v < 40: raise ValueError('Selic fora da faixa: %s' % v)
     dd, mm, aa = desde.split('/')
-    return {'v': v, 'desde': '%s-%s-%s' % (aa, mm, dd), 'fonte': 'Banco Central do Brasil (SGS 432, meta Selic do Copom)'}
+    # 14/12 (Diego): a imagem da decisão do Copom mostra a escada da Selic no último ano; guarda cada mudança (desde, valor)
+    iso = lambda x: '%s-%s-%s' % tuple(reversed(x.split('/')))
+    hist, ant = [], None
+    for x in d:
+        vx = float(x['valor'])
+        if vx != ant: hist.append({'desde': iso(x['data']), 'v': vx}); ant = vx
+    if any(not 0 < h['v'] < 40 for h in hist): raise ValueError('histórico da Selic fora da faixa')
+    return {'v': v, 'desde': '%s-%s-%s' % (aa, mm, dd), 'hist': hist[-8:], 'fonte': 'Banco Central do Brasil (SGS 432, meta Selic do Copom)'}
 
 def fed():
     try:

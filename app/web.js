@@ -160,11 +160,14 @@
       if (v && Array.isArray(v.videos)) { extra.videos = v.videos; guardar('spot-videos', v); avisarPainel(); }
     });
     // 07/12 (Diego): foto da Agência Brasil para o cartão de cada dia da Mesa (fotos/mesa.json, gravado pelo GitHub)
-    var fotos = function () { pegar('fotos/mesa.json').then(function (f) { if (f && f.versao === 1 && f.dias) { extra.fotosMesa = f.dias; avisarPainel(); } }); };
+    // 14/12 (Diego): os cartões usam o banco de imagens por tipo (app/imagens/banco/); a foto do robô não entra mais
+    var fotos = function () {};
     fotos(); setInterval(function () { if (document.visibilityState !== 'hidden') fotos(); }, 600000);
     // 12/12 (Diego): Selic e Fed do topo do gráfico vêm de juros.json (GitHub grava de fonte oficial após cada decisão)
     // 13/12 (auditoria): o último juros.json bom fica guardado no aparelho; sem rede, vale ele (com a data da decisão)
     // e não a reserva fixa do código
+    // 14/12 (Diego): Focus da semana para a imagem de compartilhar (focus.json, gravado pelo GitHub de fonte oficial)
+    pegar('focus.json').then(function (f) { if (f && f.versao === 1 && Array.isArray(f.itens) && f.itens.length === 4) { extra.focus = f; avisarPainel(); } });
     pegar('juros.json').then(function (j) {
       if (j && j.versao === 1 && j.selic && j.fed) guardar('spot-juros', j); else j = ler('spot-juros');
       if (j && j.versao === 1 && j.selic && j.fed) { extra.juros = j; avisarPainel(); }

@@ -1899,78 +1899,78 @@
     var mov = function (f) { var t = new Date(f.em).getTime(); return Math.abs(valorEm(s, new Date(t + 30 * 60000).toISOString()) - valorEm(s, new Date(t - 5 * 60000).toISOString())); };
     return fs.slice().sort(function (p, q) { return mov(q) - mov(p); })[0];
   }
-  // Foto do cartão do dia: vem junto com a notícia (a rotina guarda a foto da Agência Brasil, livre com crédito,
-  // no próprio fato: foto {url, credito, link}). Nunca a foto do site de onde veio a notícia.
-  function fotoSegura(ft) {
-    if (!ft || typeof ft !== 'object') return null;
-    var u = String(ft.url || '');
-    if (/^fotos\/[\w.-]+\.(jpe?g|png|webp)$/i.test(u)) u = '../' + u;
-    else if (!/^https:\/\/(imagens\.ebc\.com\.br|agenciabrasil\.ebc\.com\.br)\/[^\s"'()<>]+$/i.test(u)) return null;
-    return { url: u, credito: String(ft.credito || '').slice(0, 80) };
-  }
-  function fotoDoDia(x, f) {
-    var achar = function (id) { return (x.d.linhaDoTempo || []).concat(x.d.agenda || []).filter(function (e) { return e && e.id === id; })[0]; };
-    var e = achar(f.id), ft = fotoSegura(e && (e.foto || (e.resultado && e.resultado.foto)));
-    if (ft) return ft;
-    // sem foto no fato mais forte: a do fato mais novo do dia que tiver foto
-    var com = (x.d.linhaDoTempo || []).concat(x.d.agenda || []).filter(function (y) { return fotoSegura(y.foto || (y.resultado && y.resultado.foto)); });
-    com.sort(function (p, q) { return new Date(q.em) - new Date(p.em); });
-    if (com.length) return fotoSegura(com[0].foto || (com[0].resultado && com[0].resultado.foto));
-    // sem foto mandada pela rotina: a que o robô do GitHub achou na Agência Brasil para o dia
-    var fm = EXTRA.fotosMesa && EXTRA.fotosMesa[x.data];
-    return (fm && /\/Ag[êe]ncia Brasil$/.test(fm.credito || '') ? fotoSegura(fm) : null) || fotoReserva(x.data + ':' + f.id);
-  }
-  // 09/12 (Diego, 5ª vez): o cartão nunca fica sem imagem. Sem foto da Agência Brasil para o assunto, vai a nota de US$ 100 (imagem do Diego)
-  // 09/12 (Diego): "as imagens de fundo deveriam variar". A reserva tem 8 imagens (7 fotos da Agência Brasil de dólar, real,
-  // Banco Central e calculadora, guardadas no app, e a nota de US$ 100); cada cartão pega sempre a mesma, pela sua chave.
-  var RESERVA = [['imagens/reserva/r1.jpg', 'Valter Campanato/Agência Brasil'], ['imagens/reserva/r2.jpg', 'Marcello Casal Jr/Agência Brasil'], ['imagens/reserva/r3.jpg', 'Marcello Casal Jr/Agência Brasil'],
-    ['imagens/nota-100-grande.jpg', ''], ['imagens/reserva/r4.jpg', 'Valter Campanato/Agência Brasil'], ['imagens/reserva/r5.jpg', 'Rafa Neddermeyer/Agência Brasil'],
-    ['imagens/reserva/r6.jpg', 'Valter Campanato/Agência Brasil'], ['imagens/reserva/r7.jpg', 'Rafa Neddermeyer/Agência Brasil']];
-  // cada chave fica com a sua imagem; a próxima chave pega uma que ainda não saiu (só repete depois das 8)
-  var RES_DE = {}, RES_ORDEM = [];
-  // 13/12 (Diego: "fala dos EUA e tem imagem de uma nota de real"): cada foto da reserva tem país. Assunto dos EUA
-  // (Fed, payroll, CPI, juros americanos) só usa nota de dólar; assunto do Brasil (Copom, IPCA, BC) usa real e BC.
-  var PAIS_RES = ['US', 'BR', 'BR', 'US', 'US', 'BR', 'US', 'BR'];
-  var RX_US = /\beua\b|estados unidos|american[oa]s?\b|\bfed\b|fomc|federal reserve|payroll|powell|treasur|\bcpi\b|\bpce\b|\bjolts\b|nova york|wall street|\bs&p\b|nasdaq|dow jones|casa branca|trump/i;
-  var RX_BR = /copom|selic|ipca|\bigp|\bbc\b|banco central do brasil|galípolo|haddad|ibovespa|\bptax\b|tesouro nacional|\bibge\b|caged|brasil(?!eiro em)/i;
-  function paisDoAssunto(txt) { var t = String(txt || ''), u = RX_US.test(t), b = RX_BR.test(t); return u && !b ? 'US' : b && !u ? 'BR' : ''; }
-  function fotoReserva(chave, pais) {
-    var k = String(chave || '') + (pais ? '|' + pais : ''), ix = RES_DE[k];
+  // 14/12 (Diego): banco de imagens por tipo de card, escolhido por ele (app/imagens/banco/<tipo>/NN.jpg), com as cores
+  // suavizadas. Antes a foto vinha de um robô que buscava por palavra na Agência Brasil e trazia fotos sem relação com o
+  // card (Interpol num "Por que o dólar caiu"). Agora cada tipo tem a sua família de fotos, e o usuário reconhece o assunto.
+  var BANCO = { expectativa: 3, destaque: 6, 'nova-york': 5, china: 5, subiu: 2, caiu: 6, fechamento: 5, copom: 5, fed: 10, 'dado-brasil': 5, 'dado-eua': 5, 'dado-china': 5, payroll: 5, cpi: 4 };
+  var BANCO_BR = ['copom', 'dado-brasil'];
+  function urlBanco(t, ix) { return 'imagens/banco/' + t + '/' + (ix < 9 ? '0' : '') + (ix + 1) + '.jpg'; }
+  function tipoDaFoto(ft) { var m = ft && /imagens\/banco\/([\w-]+)\//.exec(ft.url || ''); return m ? m[1] : ''; }
+  // cada chave fica com a sua foto; a próxima chave do mesmo tipo pega uma que ainda não saiu (só repete depois de usar todas)
+  var B_DE = {}, B_ORDEM = {};
+  function fotoBanco(tipo, chave, usadas) {
+    if (!BANCO[tipo]) tipo = 'destaque';
+    var k = tipo + '|' + String(chave || ''), n = BANCO[tipo], ix = B_DE[k], ord = B_ORDEM[tipo] || (B_ORDEM[tipo] = []);
     if (ix == null) {
       var h = 0; for (var i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0;
-      var ok = function (j) { return !pais || PAIS_RES[j] === pais; }, cand = RESERVA.map(function (r, j) { return j; }).filter(ok);
-      var recentes = RES_ORDEM.slice(-(cand.length - 1)); ix = cand[h % cand.length];
-      for (var n = 0; n < cand.length && recentes.indexOf(ix) >= 0; n++) ix = cand[(cand.indexOf(ix) + 1) % cand.length];
-      RES_DE[k] = ix; RES_ORDEM.push(ix);
+      var rec = ord.slice(-(n - 1)), us = usadas || []; ix = h % n;
+      for (var m = 0; m < n && (rec.indexOf(ix) >= 0 || us.indexOf(urlBanco(tipo, ix)) >= 0); m++) ix = (ix + 1) % n;
+      B_DE[k] = ix; ord.push(ix);
     }
-    return { url: RESERVA[ix][0], credito: RESERVA[ix][1] };
+    return { url: urlBanco(tipo, ix), credito: '' };
   }
-  // foto de fato/texto: a da rotina (Agência Brasil) vale, menos em assunto dos EUA, que vai sempre para nota de dólar
-  function fotoDoAssunto(ft, chave, txt) {
-    var pais = paisDoAssunto(txt);
-    if (ft && pais !== 'US' && /\/Ag[êe]ncia Brasil$/.test(ft.credito || '')) { var f = fotoSegura(ft); if (f) return f; }
-    return fotoReserva(chave, pais);
+  // 13/12 (Diego: "fala dos EUA e tem imagem de uma nota de real"): assunto dos EUA nunca sai com foto do Brasil.
+  var RX_US = /\beua\b|estados unidos|american[oa]s?\b|\bfed\b|fomc|federal reserve|payroll|powell|treasur|\bcpi\b|\bpce\b|\bjolts\b|nova york|wall street|\bs&p\b|nasdaq|dow jones|casa branca|trump/i;
+  var RX_BR = /copom|selic|ipca|\bigp|\bbc\b|banco central do brasil|galípolo|haddad|ibovespa|\bptax\b|tesouro nacional|\bibge\b|caged|brasil(?!eiro em)/i;
+  var RX_CN = /\bchina\b|chin[eê]s|chinesa|pequim|xangai|\byuan\b|xi jinping/i;
+  function paisDoAssunto(txt) { var t = String(txt || ''), u = RX_US.test(t), b = RX_BR.test(t); return u && !b ? 'US' : b && !u ? 'BR' : ''; }
+  // notícia ou fato do dia: Nova York para assunto dos EUA, China para assunto chinês, senão a mesa de trabalho
+  function tipoDoFato(txt, pais) {
+    var p = /^(US|BR|CN)$/.test(pais || '') ? pais : paisDoAssunto(txt); // 'MUNDO' e outros: pelo assunto
+    return p === 'CN' || (RX_CN.test(txt || '') && p !== 'US' && p !== 'BR') ? 'china' : p === 'US' ? 'nova-york' : 'destaque';
   }
-  // a foto é uma das notas de dólar da reserva?
-  function fotoDolar(ft) { return !!ft && RESERVA.some(function (r, j) { return PAIS_RES[j] === 'US' && r[0] === ft.url; }); }
-  // última conferência antes da imagem: assunto dos EUA nunca sai com nota de real, BC brasileiro ou foto da Agência Brasil
+  // resultado de dado e decisão de juros: o tipo do dado manda; sem tipo, o país
+  function tipoDoDado(txt, pais) {
+    var t = String(txt || ''), p = /^(US|BR|CN)$/.test(pais || '') ? pais : paisDoAssunto(t);
+    if (/copom|selic/i.test(t)) return 'copom';
+    if (/\bfed\b|fomc|federal reserve|juros nos eua/i.test(t)) return 'fed';
+    if (/payroll|criação de vagas|emprego.*eua|desemprego.*eua/i.test(t)) return 'payroll';
+    if (/\bcpi\b|\bpce\b|infla[çc][ãa]o (nos|dos) eua/i.test(t)) return 'cpi';
+    if (p === 'CN' || RX_CN.test(t)) return 'dado-china';
+    return p === 'US' ? 'dado-eua' : p === 'BR' ? 'dado-brasil' : 'dado-brasil';
+  }
+  // texto do Diego: expectativa e fechamento têm foto própria; os outros seguem o assunto
+  function tipoDoTexto(t) {
+    var tt = String((t && t.tipo) || '') + ' ' + String((t && t.titulo) || '') + ' ' + String((t && t.id) || '');
+    if (/expectativa/i.test(tt)) return 'expectativa';
+    if (/fechamento/i.test(tt)) return 'fechamento';
+    return tipoDoFato(semEmoji(String((t && t.titulo) || '') + ' ' + String((t && t.texto) || '').slice(0, 300)));
+  }
+  function fotoDoDia(x, f) {
+    var e = (x.d.linhaDoTempo || []).concat(x.d.agenda || []).filter(function (y) { return y && y.id === f.id; })[0];
+    return fotoBanco(tipoDoFato(semEmoji(f.titulo || ''), (e && e.pais) || ''), x.data + ':' + f.id);
+  }
+  // sem foto do tipo: a do país (dado do Brasil ou dos EUA), ou a da mesa de trabalho
+  function fotoReserva(chave, pais) { return fotoBanco(pais === 'US' ? 'dado-eua' : pais === 'BR' ? 'dado-brasil' : 'destaque', chave); }
+  // última conferência antes da imagem: assunto dos EUA nunca sai com foto do Brasil (Banco Central, reais)
   function acertarFotoPais(info) {
     if (!info) return;
     var bl = (info.blocos || []).map(function (b) { return [b.x, b.k, b.rot].join(' '); }).join(' ');
     var pais = paisDoAssunto([info.manchete, info.rotulo].join(' ')) || paisDoAssunto([info.manchete, info.texto, bl].join(' '));
-    if (pais === 'US' && !fotoDolar(info.foto)) info.foto = fotoReserva((info.data || '') + ':' + (info.manchete || ''), 'US');
+    if (pais === 'US' && BANCO_BR.indexOf(tipoDaFoto(info.foto)) >= 0) info.foto = fotoBanco('dado-eua', (info.data || '') + ':' + (info.manchete || ''));
   }
-  function fotoDoResultado(chave, pais, usadas) {
-    // só fotos do país do assunto (China e outros: nota de dólar); sem uma livre, repete uma do mesmo país
-    var p = pais === 'BR' ? 'BR' : 'US', ordem = p === 'BR' ? [2, 5, 7, 1] : [0, 3, 4, 6], k = String(chave), h = 0;
-    for (var i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0;
-    var ini = h % ordem.length;
-    for (var n = 0; n < ordem.length; n++) { var ix = ordem[(ini + n) % ordem.length]; if (usadas.indexOf(RESERVA[ix][0]) < 0) return { url: RESERVA[ix][0], credito: RESERVA[ix][1] }; }
-    return fotoReserva(chave, p);
-  }
+  function fotoDoResultado(chave, pais, usadas, txt) { return fotoBanco(tipoDoDado(txt, pais), chave, usadas); }
   function fotoDoDado(x, f) {
-    var fm = EXTRA.fotosMesa && EXTRA.fotosMesa[x.data + ':' + f.id];
-    return (fm && /\/Ag[êe]ncia Brasil$/.test(fm.credito || '') ? fotoSegura(fm) : null) || fotoDoDia(x, f);
+    var ev = (x.d.agenda || []).filter(function (e) { return e.id === f.id; })[0];
+    return fotoBanco(tipoDoDado(((ev && ev.tipo) || '') + ' ' + semEmoji(f.titulo || ''), (ev && ev.pais) || ''), x.data + ':' + f.id);
+  }
+  // foto de uma linha da Mesa (tx:data:id ou ft:data:id), pelo tipo do texto ou do fato
+  function fotoDaChave(chave) {
+    var pz = String(chave).split(':'), tipo = pz[0], data = pz[1], id = pz.slice(2).join(':');
+    if (tipo === 'tx') { var t = textosDoDia(data).filter(function (y) { return String(y.id) === id; })[0]; return fotoBanco(t ? tipoDoTexto(t) : 'destaque', chave); }
+    var x = diaDaChave(data); if (!x && estado.dados && data === hojeData(estado.dados)) x = { data: data, d: estado.dados };
+    var f = x && fatosDoDia(x.d).filter(function (y) { return y.id === id; })[0]; if (!f) return fotoBanco('destaque', chave);
+    return f.agenda ? fotoDoDado(x, f) : fotoDoDia(x, f);
   }
   function ddmm(data) { return data.slice(8, 10) + '/' + data.slice(5, 7); }
   // gráfico pequeno do card: linha fina, fechamento de ontem tracejado, ponto final com o valor, 9h e 17h embaixo
@@ -2062,7 +2062,7 @@
     var titulo = ev ? ev.titulo : (br ? 'Decisão de juros no Brasil (Copom)' : 'Decisão de juros nos EUA (Fed)');
     var cart = CARTOES.filter(function (c) { return c.manchete === titulo && c.foto; })[0];
     return { dq: dq, titulo: titulo, fonte: (ev && ev.fonte) || (br ? 'Banco Central' : 'Federal Reserve'), pais: br ? 'BR' : 'US',
-      foto: cart ? cart.foto : fotoDoResultado(data + ':' + (ev ? ev.id : 'tx'), br ? 'BR' : 'US', CARTOES.map(function (c) { return c.foto && c.foto.url; })) };
+      foto: cart ? cart.foto : fotoDoResultado(data + ':' + (ev ? ev.id : 'tx'), br ? 'BR' : 'US', CARTOES.map(function (c) { return c.foto && c.foto.url; }), br ? 'Copom' : 'Fed') };
   }
   // 10/12 (Diego: "hierarquia da informação"): texto do Diego com resultado de dado numérico (inflação, payroll, PIB...)
   // vira o cartão de resultado da Agenda: número grande, selo (em linha/acima/abaixo), projeção e anterior, o texto e a fonte.
@@ -2092,7 +2092,7 @@
     return { tipo: 'dado', data: data, sub: 'Resultado do dado', rotulo: diaLongo(data) + '  ·  ' + (ev ? horaDe(ev.em) : hora) + '  ·  ' + (pais === 'US' ? 'EUA' : 'Brasil'),
       manchete: lim(t.titulo).replace(/\s*·\s*/, ' em ').replace(/\s+-\s+\d{1,2}h\d{0,2}$/, ''), atual: atual, cor: cor, selo: selo, projecao: proj ? proj.trim() : '', anterior: ant ? ant.trim() : '', texto: texto,
       fonte: fonte ? fonte + ', ' + data.slice(8, 10) + '/' + data.slice(5, 7) + '/' + data.slice(0, 4) + '. ' + rotA + (proj ? 'Projeção: consenso de mercado.' : '') : '',
-      foto: cart ? cart.foto : fotoDoResultado(data + ':tx:' + t.id, pais, CARTOES.map(function (c) { return c.foto && c.foto.url; })) };
+      foto: cart ? cart.foto : fotoDoResultado(data + ':tx:' + t.id, pais, CARTOES.map(function (c) { return c.foto && c.foto.url; }), semEmoji(t.titulo || '') + ' ' + (ev ? ev.titulo : '')) };
   }
   // 10/12 (Diego: "um dado forte como uma alta de 1,4% deveria ter o mesmo peso"): "Por que o dólar subiu/caiu"
   // segue a hierarquia do cartão da Agenda: a variação do dólar grande no topo (alta vermelha, queda verde) com o selo
@@ -2121,11 +2121,11 @@
     // mostram o lado certo do limite (0,704% era escrito "0,7%" com o selo "Alta forte")
     var fx = L.faixa(pct), selo = fx === 'lateral' ? 'Andando de lado' : fx === 'alta' ? 'Alta' : fx === 'queda' ? 'Queda' : fx === 'altaf' ? 'Alta forte' : 'Queda forte';
     var p2 = F.pctLimite(a).replace('%', ''), num = (sg === 'up' ? '+' : sg === 'dn' ? '−' : '') + (/,\d0$/.test(p2) ? p2.slice(0, -1) : p2) + '%';
-    var fm = EXTRA.fotosMesa || {}, ft = fm[data + ':tx:' + String(t.id).replace(/^dg-/, '')];
     return { tipo: 'motivo', data: data, sub: 'Do Diego', rotulo: diaLongo(data) + '  ·  ' + hora + '  ·  do Diego',
       manchete: manchete || semEmoji(t.titulo || '').replace(/\s+-\s+\d{1,2}(h\d{0,2}|\/\d{1,2})$/, ''), rotNum: rotNum, num: num, cor: sg, selo: selo,
       cotacao: cotTxt || '', rotCot: rotCot || 'Cotação', ontem: ant ? 'R$ ' + F.num(ant, 3) : '', blocos: resto ? blocosDoTexto(resto) : [], texto: resto || '',
-      foto: (ft && /\/Ag[êe]ncia Brasil$/.test(ft.credito || '') ? fotoSegura(ft) : null) || fotoReserva('tx:' + data + ':' + t.id) };
+      // 14/12 (Diego): touro no "Por que o dólar subiu", urso no "caiu", foto própria no fechamento
+      foto: fotoBanco(rotCot === 'Fechou em' ? 'fechamento' : sg === 'up' ? 'subiu' : sg === 'dn' ? 'caiu' : 'destaque', 'tx:' + data + ':' + t.id) };
   }
   var pctDe = function (v, seta) { var p = +String(v).replace(/[−–]/g, '-').replace(/\s/g, '').replace(',', '.'); if (seta === '▼' && p > 0) p = -p; return isFinite(p) ? p : null; };
   // 10/12 (Diego: "falta hierarquia no fechamento"): o dólar sai da lista e vai para o topo, grande; PTAX e Ibovespa ficam na lista
@@ -2168,20 +2168,18 @@
   function infoDoTexto(id) {
     var d = estado.dados || {}, e = (d.linhaDoTempo || []).filter(function (x) { return x.id === id; })[0];
     if (!e) return null;
-    var data = F.dataISO(e.em), fm = EXTRA.fotosMesa || {}, ft = fm[data + ':tx:' + String(e.id).replace(/^dg-/, '')];
+    var data = F.dataISO(e.em);
     var rtE = resultadoDoTexto(e, data); if (rtE) return infoDoResultadoTexto(rtE, data, horaDe(e.em));
     var nE = numeroDoTexto(e, data, horaDe(e.em)); if (nE) return nE;
     var mE = dolarDoTexto(e, data, horaDe(e.em)); if (mE) return mE;
     var rot = diaCurto(data).toUpperCase() + ' ' + MESES[+data.slice(5, 7) - 1].toUpperCase() + '  ·  ' + horaDe(e.em).toUpperCase() + '  ·  DO DIEGO';
     return { tipo: 'texto', data: data, sub: 'Do Diego', rotulo: rot, manchete: semEmoji(e.titulo || '').replace(/\s+-\s+\d{1,2}h\d{0,2}$/, ''), blocos: blocosDoTexto(e.texto),
-      foto: (ft && /\/Ag[êe]ncia Brasil$/.test(ft.credito || '') ? fotoSegura(ft) : null) || fotoReserva('tx:' + data + ':' + e.id) };
+      foto: fotoBanco(tipoDoTexto(e), 'tx:' + data + ':' + e.id) };
   }
   // cartão de uma linha da Mesa: tx:data:id (texto do Diego) ou ft:data:id (fato do dia)
   function infoDaLinha(chave) {
-    var pz = chave.split(':'), tipo = pz[0], data = pz[1], id = pz.slice(2).join(':'), fm = EXTRA.fotosMesa || {}, ft = tipo === 'tx' ? fm[data + ':tx:' + id] : fm[data + ':' + id];
-    // fato do dia: a foto do dia só no fato que ela ilustra (o do cartão); os outros variam
-    if (!ft && tipo === 'ft' && fm[data]) { var xd = diaDaChave(data), fx = xd && fatosDoDia(xd.d).filter(function (y) { return y.id === id; })[0]; if (fx && fm[data].assunto && semEmoji(fx.titulo) === semEmoji(fm[data].assunto)) ft = fm[data]; }
-    var foto = (ft && /\/Ag[êe]ncia Brasil$/.test(ft.credito || '') ? fotoSegura(ft) : null) || fotoReserva(chave);
+    var pz = chave.split(':'), tipo = pz[0], data = pz[1], id = pz.slice(2).join(':');
+    var foto = fotoDaChave(chave);
     var rot = function (hora, quem) { return diaCurto(data).toUpperCase() + ' ' + MESES[+data.slice(5, 7) - 1].toUpperCase() + '  ·  ' + hora.toUpperCase() + '  ·  ' + quem; };
     if (tipo === 'tx') {
       var t = textosDoDia(data).filter(function (x) { return String(x.id) === id; })[0]; if (!t) return null;
@@ -2307,6 +2305,24 @@
   });
   // 12/12 (Diego): o app foi lançado na App Store do Brasil (Apple ID 6845658877); o texto que vai junto leva os dois caminhos
   var LOJA_IOS = 'https://apps.apple.com/br/app/id6845658877', LINKS_APP = '\nNo iPhone: ' + LOJA_IOS + '\nNo navegador: https://app.mesadecambio.com.br/';
+  function imagemEspecial(info) {
+    if (!window.SpotCartaoImagem || !SpotCartaoImagem.selic || !info || !info.data) return null;
+    var tx = [info.manchete, info.rotulo].concat((info.blocos || []).map(function (b) { return [b.rot, b.num].join(' '); })).join(' ');
+    var b0 = (info.blocos || []).filter(function (b) { return b.t === 'destaque'; })[0], j = EXTRA.juros && EXTRA.juros.selic, fo = EXTRA.focus;
+    if (j && b0 && /copom|selic/i.test(tx)) {
+      // só quando o número do cartão bate com o da fonte oficial (juros.json) e a decisão é a do dia: nada de contradição
+      var n = parseFloat(String(b0.num || '').replace(/\./g, '').replace(',', '.'));
+      if (Math.abs(n - j.v) > 1e-9 || F.dataISO(new Date(Date.parse(info.data + 'T12:00:00Z') + 2 * 864e5).toISOString()) < j.desde) return null;
+      var hist = Array.isArray(j.hist) && j.hist.length ? j.hist : [{ desde: j.desde, v: j.v }];
+      return SpotCartaoImagem.selic({ data: info.data, v: j.v, hist: hist, frase: b0.resto || b0.apoio || '', fonte: 'Banco Central do Brasil', foto: info.foto, dia: diaLongo(info.data) });
+    }
+    if (fo && /\bfocus\b/i.test(info.manchete || '')) {
+      var dd = (Date.parse(info.data + 'T12:00:00Z') - Date.parse(fo.data + 'T12:00:00Z')) / 864e5;
+      if (!(dd >= 0 && dd <= 7)) return null; // o Focus do arquivo é o da semana deste cartão
+      return SpotCartaoImagem.focus({ focus: fo, dia: diaLongo(info.data), foto: info.foto });
+    }
+    return null;
+  }
   function enviarCartao(info, comoRecado) {
     if (!info || !window.SpotCartaoImagem) return;
     var eti = comoRecado === 'audio' ? 'áudio do Diego' : 'cartão da Mesa';
@@ -2321,7 +2337,11 @@
     // 13/12 (Diego: "Decisão do Fed ficou muito pequeno"): em decisão de juros, "Decisão do Fed" / "Copom mantém a Selic em" é o título da capa
     var b0 = !comoRecado && info.blocos && info.blocos[0];
     if (b0 && b0.t === 'destaque' && b0.grande && b0.rot) { info = Object.assign({}, info, { manchete: b0.rot, blocos: [Object.assign({}, b0, { rot: '' })].concat(info.blocos.slice(1)) }); }
+    // 14/12 (Diego): decisão do Copom e Boletim Focus abrem com a imagem própria (Meta Selic com a escada do ano;
+    // o quadro do Focus), na cara da Mesa; as outras telas da sequência seguem depois
+    var especial = !comoRecado && imagemEspecial(info);
     var feito = comoRecado === 'grafico' ? SpotCartaoImagem.grafico(info) : comoRecado === 'audio' ? SpotCartaoImagem.audio(info).then(SpotCartaoImagem.emPe) : comoRecado ? SpotCartaoImagem.recado(info).then(SpotCartaoImagem.emPe) : SpotCartaoImagem.stories(info);
+    if (especial) { var normais = feito; feito = especial.then(function (sp) { return normais.then(function (st) { return sp.concat((Array.isArray(st) ? st : [st]).slice(1)); }); }); }
     feito.then(function (res) {
       var blobs = (Array.isArray(res) ? res : [res]).filter(Boolean); if (!blobs.length) return;
       var blob = blobs[0], n = blobs.length;
@@ -2512,14 +2532,9 @@
           '<span class="mc-duas"><span><small>PROJEÇÃO</small><b>' + nfmt(r.consenso) + '</b></span>' + (typeof r.anterior === 'number' ? '<span><small>ANTERIOR</small><b>' + nfmt(r.anterior) + '</b></span>' : '') + '</span>' +
           (r.frase ? '<p>' + esc(r.frase.replace(/;\s*(\S)/g, function (m, c) { return '. ' + c.toUpperCase(); }).replace(/\.?\s*$/, '.')) + '</p>' : '') + pe;
       } else if (soDado && r && r.frase) {
-        // foto própria do resultado; sem ela, uma da reserva (nunca a mesma do cartão do dia)
-        var fmR = EXTRA.fotosMesa && EXTRA.fotosMesa[x.data + ':' + f.id], ftDia = fotoDoDia(x, fatoForte(x) || f);
-        ft = (fmR && /\/Ag[êe]ncia Brasil$/.test(fmR.credito || '') ? fotoSegura(fmR) : null);
-        // 09/12 (Diego: "lembre de variar a imagem"): nunca a foto de outro cartão; Brasil (Copom) puxa foto brasileira (BC, reais), EUA puxa nota de dólar
-        var usadas = CARTOES.map(function (c) { return c.foto && c.foto.url; }).concat(ftDia ? [ftDia.url] : []);
-        // o robô às vezes baixa a mesma foto da reserva (mesmo crédito): conta como usada
-        CARTOES.concat(ftDia ? [{ foto: ftDia }] : []).forEach(function (c) { var cr = c.foto && c.foto.credito; RESERVA.forEach(function (rv) { if (cr && rv[1] === cr && /Casal|Neddermeyer/.test(cr) && /mesa-|fotos\//.test(c.foto.url)) usadas.push(rv[0]); }); });
-        if (!ft || usadas.indexOf(ft.url) >= 0 || (ev.pais === 'US' && !fotoDolar(ft))) ft = fotoDoResultado(x.data + ':' + f.id, ev.pais, usadas);
+        // 14/12 (Diego): foto do banco pelo tipo do dado (Copom, Fed, payroll, CPI, país), nunca a de outro cartão
+        var ftDia = fotoDoDia(x, fatoForte(x) || f), usadas = CARTOES.map(function (c) { return c.foto && c.foto.url; }).concat(ftDia ? [ftDia.url] : []);
+        ft = fotoDoResultado(x.data + ':' + f.id, ev.pais, usadas, (ev.tipo || '') + ' ' + semEmoji(f.titulo || ''));
         var paisR = ev.pais ? (ev.pais === 'US' ? 'EUA' : ev.pais === 'BR' ? 'Brasil' : ev.pais) : '', frR = r.frase.replace(/;\s*(\S)/g, function (m, c) { return '. ' + c.toUpperCase(); }).replace(/\.?\s*$/, '.');
         var dq = destaqueDoResultado(r.frase, f.titulo);
         info.tipo = 'texto'; info.sub = 'Resultado'; info.rotulo = rotDia(x.data) + '  ·  ' + horaDe(r.em || f.em) + (paisR ? '  ·  ' + paisR : '');
@@ -2715,6 +2730,7 @@
     if (x.ano) EXTRA.ano = x.ano;
     if (x.fotosMesa) EXTRA.fotosMesa = x.fotosMesa;
     if (x.juros) EXTRA.juros = x.juros;
+    if (x.focus) EXTRA.focus = x.focus;
     if (!estado.dados) return;
     if (estado.aba === 'agora') { desenharGrafico(); renderFitaLista(); }
     renderMesa(estado.dados);
