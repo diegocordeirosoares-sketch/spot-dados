@@ -72,9 +72,12 @@ jobs:
           if [ -n "$DUO" ]; then
             xcrun simctl boot "$DUO"; xcrun simctl bootstatus "$DUO" -b
             xcrun simctl install "$DUO" build/Build/Products/Debug-iphonesimulator/Spot.app
-            xcrun simctl launch "$DUO" $B -base http://localhost:8765/app/ -preparar YES; sleep 20; xcrun simctl io "$DUO" screenshot saida-iphone/duo-1-agora.png
+            xcrun simctl launch "$DUO" $B -base http://localhost:8765/app/ -preparar YES; sleep 20
+            # o Duo tem duas telas (a de fora e a de dentro): uma foto de cada
+            for d in 1 2 3 4; do xcrun simctl io "$DUO" screenshot --display=$d saida-iphone/duo-1-agora-tela$d.png || true; done
             xcrun simctl terminate "$DUO" $B
-            xcrun simctl launch "$DUO" $B -base http://localhost:8765/app/ -preparar YES -abrir mesa; sleep 16; xcrun simctl io "$DUO" screenshot saida-iphone/duo-2-mesa.png
+            xcrun simctl launch "$DUO" $B -base http://localhost:8765/app/ -preparar YES -abrir mesa; sleep 16
+            for d in 1 2 3 4; do xcrun simctl io "$DUO" screenshot --display=$d saida-iphone/duo-2-mesa-tela$d.png || true; done
             xcrun simctl terminate "$DUO" $B
             xcrun simctl shutdown "$DUO" || true
           else
