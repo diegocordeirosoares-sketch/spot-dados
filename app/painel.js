@@ -1452,7 +1452,9 @@
       ligarPlayer(f.querySelector('.player')); return;
     }
     var v = m.v, u = urlVideo(v), arq = arqVideo(v), yt = /youtu\.?be/i.test(u), idy = yt && idYoutube(u), capa = capaVideo(v);
-    var eti = '<p class="folha-eti">vídeo do Diego · ' + diaLongo(F.dataISO(v.em)).toLowerCase() + ' · ' + horaDe(v.em) + '</p><h3>' + esc(m.titulo) + '</h3>';
+    // 14/12 (Diego): vídeo enviado como arquivo ganha o botão de enviar (o robô prepara o vídeo em pé com a marca da Mesa)
+    var podeEnviar = EM_WEB && (arq || partesVideo(v).length) && /^[\w-]+$/.test(v.id || '');
+    var eti = '<p class="folha-eti">vídeo do Diego · ' + diaLongo(F.dataISO(v.em)).toLowerCase() + ' · ' + horaDe(v.em) + '</p>' + (podeEnviar ? '<div class="vid-cab"><h3>' + esc(m.titulo) + '</h3><button type="button" class="vid-env" data-video-enviar="' + esc(v.id) + '" aria-label="Enviar o vídeo">' + I_ENVIAR + '</button></div>' : '<h3>' + esc(m.titulo) + '</h3>');
     var fora = u ? '<a class="folha-leve folha-link" href="' + esc(u) + '" target="_blank" rel="noopener">Abrir no ' + (yt ? 'YouTube' : 'Instagram') + '</a>' : '';
     var corpo;
     var partes = !arq && partesVideo(v).length;
@@ -1480,6 +1482,54 @@
       } else vd.play().catch(function () {});
     }
   }
+  // 14/12 (Diego escolheu o estilo B): o vídeo para compartilhar, feito pelo robô (ferramentas/video_compartilhar.js) em
+  // videos/compartilhar/<id>.mp4 (sem o convite) e <id>.convite.mp4 (com o ícone e o selo da App Store). Ele escolhe na hora.
+  // O iPhone só deixa compartilhar dentro do toque: o arquivo é baixado antes e o botão só acende quando está pronto.
+  var VID_ENV = {};
+  function baixarVideoEnvio(u, progresso) {
+    if (VID_ENV[u]) return VID_ENV[u];
+    VID_ENV[u] = fetch(u).then(function (r) {
+      if (!r.ok || !/video|octet/.test(r.headers.get('content-type') || '')) return null;
+      var total = +r.headers.get('content-length') || 0;
+      if (!r.body || !r.body.getReader || !total) return r.blob();
+      var rd = r.body.getReader(), pedacos = [], tem = 0;
+      return (function ler() { return rd.read().then(function (x) { if (x.done) return new Blob(pedacos, { type: 'video/mp4' }); pedacos.push(x.value); tem += x.value.length; if (progresso) progresso(Math.min(99, Math.round(tem / total * 100))); return ler(); }); })();
+    }).catch(function () { return null; }).then(function (b) { if (!b) delete VID_ENV[u]; return b; });
+    return VID_ENV[u];
+  }
+  function enviarVideo(id) {
+    var v = (EXTRA.videos || []).filter(function (x) { return x && x.id === id; })[0]; if (!v) return;
+    var nav = '<div class="fc-nav"><span></span><button type="button" class="fc-x" data-fechar aria-label="Fechar">' + I_X + '</button></div>';
+    var convite = false; try { convite = localStorage.getItem('spot-video-convite') === '1'; } catch (e) {}
+    var fc = abrirFolha(nav + '<div class="ilha ilha-form ilha-cartao ilha-video">' +
+      '<div class="vid-prev"><video muted loop playsinline autoplay></video><p class="vid-nota vid-prep">Preparando o vídeo…</p></div>' +
+      '<label class="vid-conv"><span><b>Convite do app</b><small>Ícone e selo da App Store no alto</small></span><input type="checkbox" role="switch" data-video-convite' + (convite ? ' checked' : '') + '></label>' +
+      '<button class="folha-ok folha-env" type="button" data-video-ir disabled>' + I_ENVIAR + 'Enviar o vídeo</button>' +
+      '<a class="folha-leve" data-video-salvar hidden>Salvar o vídeo</a>' +
+      '<p class="vid-nota">Para Reels, Stories e grupos</p></div>', true, 'clara');
+    var vd = fc.querySelector('.vid-prev video'), prep = fc.querySelector('.vid-prep'), ir = fc.querySelector('[data-video-ir]'), sv = fc.querySelector('[data-video-salvar]'), pronto = null, vez = 0;
+    function carregar() {
+      var minha = ++vez, nome = 'mesa-de-cambio-' + v.id + (convite ? '-convite' : '') + '.mp4';
+      var u = new URL('../videos/compartilhar/' + v.id + (convite ? '.convite' : '') + '.mp4', location.href).href;
+      pronto = null; ir.disabled = true; sv.hidden = true; prep.hidden = false; prep.textContent = 'Preparando o vídeo…';
+      baixarVideoEnvio(u, function (pc) { if (minha === vez) prep.textContent = 'Preparando o vídeo… ' + pc + '%'; }).then(function (b) {
+        if (minha !== vez || !document.contains(fc)) return;
+        if (!b) { prep.textContent = 'O vídeo para enviar ainda está sendo preparado. Tente de novo em alguns minutos.'; return; }
+        var f = new File([b], nome, { type: 'video/mp4' }), uv = URL.createObjectURL(b);
+        pronto = f; prep.hidden = true; vd.src = uv; vd.play().catch(function () {});
+        sv.href = uv; sv.download = nome; sv.hidden = false;
+        ir.disabled = !(navigator.canShare && navigator.canShare({ files: [f] })); ir.hidden = ir.disabled;
+      });
+    }
+    fc.querySelector('[data-video-convite]').onchange = function () { convite = this.checked; try { localStorage.setItem('spot-video-convite', convite ? '1' : '0'); } catch (e) {} conta('toque/video-convite-' + (convite ? 'sim' : 'nao')); carregar(); };
+    ir.onclick = function () { if (!pronto) return; conta('toque/video-enviado' + (convite ? '-convite' : '')); navigator.share({ files: [pronto], text: 'Veja o vídeo no app do $pot.' + LINKS_APP }).catch(function () {}); };
+    carregar();
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-video-enviar]'); if (!b) return;
+    var vd = document.querySelector('.folha video'); if (vd) try { vd.pause(); } catch (x) {}
+    conta('toque/video-enviar'); enviarVideo(b.dataset.videoEnviar);
+  });
   function segFita() {
     return '<div class="fita-seg" role="group" aria-label="Período do gráfico">' + [['dia', 'Dia'], ['semana', 'Semana'], ['mes', 'Mês'], ['ano', 'Ano']].map(function (o) {
       return '<button type="button" data-fita="' + o[0] + '" aria-pressed="' + (estado.fita === o[0]) + '">' + o[1] + '</button>';

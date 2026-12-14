@@ -490,6 +490,70 @@
       };
     });
   }
+  // 14/12 (Diego escolheu o estilo B): o vídeo que ele posta no app vira vídeo para compartilhar, em tela cheia (1080 x 1920).
+  // Esta é a camada transparente que vai por cima do vídeo (o robô ferramentas/video_compartilhar.js junta no FFmpeg):
+  // marca e @ no alto; título e data só nos primeiros 5 segundos (Diego: "para não encobrir alguma informação");
+  // no pé, a linha do tempo com a nota de US$ 100 andando, o tempo e o dólar da hora embaixo; o $pot de marca d'água.
+  // O convite do app (ícone + selo da App Store, no alto à direita) é uma camada à parte (videoConvite): ele escolhe na hora de enviar.
+  // As faixas de 250 px de cima e de baixo ficam livres (Stories). info: { titulo, dataTxt, durSeg, dolar: { valor, pct, sentido, rot } }
+  var VQ = { W: 1080, H: 1920, X: 64, BARRA: 1582, TITULO_SEG: 5, SUMIR_SEG: 0.6 };
+  function videoQuadro(info) {
+    var I = '"Plex Sans", SpotInter, system-ui, sans-serif', W2 = VQ.W, H2 = VQ.H, X = VQ.X, IW = W2 - X * 2;
+    var fontes = document.fonts && document.fonts.load ? Promise.all(['300 66px ' + F.serif, '400 26px ' + I, '500 28px ' + I, '600 26px ' + I].map(function (f) { return document.fonts.load(f).catch(function () {}); })) : Promise.resolve();
+    return Promise.all([fontes, marcaMesa(false), mascoteMarca(), imagem('imagens/nota-100-grande.jpg')]).then(function (r) {
+      var mc = r[1], mk = r[2], nota = r[3], dur = Math.max(0, +info.durSeg || 0), d = info.dolar || null;
+      var c = document.createElement('canvas'); c.width = W2; c.height = H2; var g = c.getContext('2d');
+      function mmss(t) { t = Math.max(0, Math.floor(t)); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
+      function seta(x, y, s, sobe) { g.beginPath(); if (sobe) { g.moveTo(x, y + s * .8); g.lineTo(x + s, y + s * .8); g.lineTo(x + s / 2, y); } else { g.moveTo(x, y); g.lineTo(x + s, y); g.lineTo(x + s / 2, y + s * .8); } g.closePath(); g.fill(); }
+      // quanto do título aparece no instante t (1 nos primeiros 5 s, some em 0,6 s)
+      function vis(t) { return t <= VQ.TITULO_SEG ? 1 : Math.max(0, 1 - (t - VQ.TITULO_SEG) / VQ.SUMIR_SEG); }
+      return {
+        canvas: c, tituloAte: VQ.TITULO_SEG + VQ.SUMIR_SEG,
+        desenhar: function (t) {
+          t = Math.max(0, Math.min(dur || t, t)); var a = vis(t), fr = dur ? t / dur : 0, by = VQ.BARRA, xf = X + IW * fr;
+          g.clearRect(0, 0, W2, H2);
+          // sombra no alto: forte enquanto o título está na tela, depois só o bastante para a marca
+          var gr = g.createLinearGradient(0, 0, 0, 680); gr.addColorStop(0, 'rgba(0,0,0,' + (.5 + .2 * a) + ')'); gr.addColorStop(.6, 'rgba(0,0,0,' + (.35 * a) + ')'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+          g.fillStyle = gr; g.fillRect(0, 0, W2, 680);
+          gr = g.createLinearGradient(0, 1500, 0, H2); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(.4, 'rgba(0,0,0,.6)'); gr.addColorStop(1, 'rgba(0,0,0,.85)'); g.fillStyle = gr; g.fillRect(0, 1500, W2, H2 - 1500);
+          assinaturaMesa(g, mc, X, 276, 56, 'rgba(247,247,245,.8)', '500 21px ' + I);
+          if (a > 0) {
+            g.save(); g.globalAlpha = a; g.textAlign = 'left';
+            if (info.dataTxt) { g.fillStyle = '#d9dbde'; g.font = '600 26px ' + I; g.fillText(info.dataTxt, X, 430); }
+            var tf = 66; g.font = '300 ' + tf + 'px ' + F.serif; while (g.measureText(info.titulo || '').width > IW && tf > 44) { tf -= 2; g.font = '300 ' + tf + 'px ' + F.serif; }
+            var linhas = quebrar(g, info.titulo || '', IW).slice(0, 2); g.fillStyle = '#FFFFFF';
+            linhas.forEach(function (l, i) { g.fillText(l, X, 508 + i * Math.round(tf * 1.15)); });
+            g.restore();
+          }
+          marcaDagua(g, mk, W2 - 56, by - 62, 96, .55);
+          // linha do tempo, com a nota de US$ 100 andando (como no vídeo do áudio)
+          g.fillStyle = 'rgba(255,255,255,.28)'; redondo(g, X, by, IW, 6, 3); g.fill(); g.fillStyle = '#fff'; redondo(g, X, by, Math.max(6, IW * fr), 6, 3); g.fill();
+          if (nota) { var nw = 104, nh = nw * nota.naturalHeight / nota.naturalWidth, nx = Math.min(X + IW - nw / 2, Math.max(X + nw / 2, xf)); g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 14; g.shadowOffsetY = 4; g.drawImage(nota, nx - nw / 2, by + 3 - nh / 2, nw, nh); g.restore(); }
+          else { g.beginPath(); g.arc(xf, by + 3, 11, 0, 7); g.fill(); }
+          var ty = by + 54;
+          g.fillStyle = 'rgba(247,247,245,.7)'; g.font = '400 26px ' + I; g.textAlign = 'left'; g.fillText(mmss(t), X, ty);
+          if (dur) { g.textAlign = 'right'; g.fillText(mmss(dur), X + IW, ty); }
+          // o dólar da hora do vídeo, no meio, embaixo da linha (Diego: "igual no A"); subindo vermelho, caindo verde
+          if (d && d.valor) {
+            g.font = '500 28px ' + I; var txt = (d.rot || 'Dólar') + ' ' + d.valor + (d.pct ? '  ' : ''), w1 = g.measureText(txt).width, w2 = d.pct ? g.measureText(d.pct).width + (d.sentido === 'up' || d.sentido === 'dn' ? 30 : 0) : 0, x0 = X + IW / 2 - (w1 + w2) / 2;
+            g.textAlign = 'left'; g.fillStyle = '#F7F7F5'; g.fillText(txt, x0, ty);
+            if (d.pct) { var cor = d.sentido === 'up' ? '#FF7A7A' : d.sentido === 'dn' ? '#5EE0A0' : '#d9dbde'; g.fillStyle = cor; var px = x0 + w1;
+              if (d.sentido === 'up' || d.sentido === 'dn') { seta(px, ty - 19, 22, d.sentido === 'up'); px += 30; } g.fillText(d.pct, px, ty); }
+          }
+        }
+      };
+    });
+  }
+  // convite pequeno do app no alto à direita (ícone + selo oficial), para a versão "com o convite"
+  function videoConvite() {
+    return Promise.all([imagem('icone-512.png'), seloLoja()]).then(function (r) {
+      var ic = r[0], selo = r[1], c = document.createElement('canvas'); c.width = VQ.W; c.height = VQ.H; var g = c.getContext('2d');
+      var bh = 58, S = 58, y = 282, bw = selo ? bh * selo.naturalWidth / selo.naturalHeight : 0, xs = VQ.W - VQ.X - bw;
+      if (selo) g.drawImage(selo, xs, y, bw, bh);
+      if (ic) { g.save(); redondo(g, xs - 16 - S, y, S, S, 14); g.clip(); g.drawImage(ic, xs - 16 - S, y, S, S); g.restore(); }
+      return c;
+    });
+  }
   // 09/12 (Diego): o trecho do gráfico vira imagem para postar, com a foto do Instagram, uma frase e o link do app.
   // Dia: fundo branco, com o áudio pendurado na linha e o $pot no rodapé (opcional). Semana: fundo escuro, no estilo da tela da Semana.
   function svgParaImagem(svg) {
@@ -904,5 +968,5 @@
       return Promise.all(telas.map(function (c) { return new Promise(function (ok) { c.toBlob(function (b) { ok(b); }, 'image/png'); }); }));
     });
   }
-  raiz.SpotCartaoImagem = { stories: stories, emPe: emPe, desenhar: desenhar, recado: recado, audio: audio, audioQuadro: audioQuadro, grafico: grafico };
+  raiz.SpotCartaoImagem = { stories: stories, emPe: emPe, desenhar: desenhar, recado: recado, audio: audio, audioQuadro: audioQuadro, videoQuadro: videoQuadro, videoConvite: videoConvite, grafico: grafico };
 })(window);

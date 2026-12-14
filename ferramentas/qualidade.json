@@ -134,6 +134,12 @@
       "nivel": "critico",
       "area": "telas",
       "web": true
+    },
+    {
+      "nome": "Vídeo para compartilhar (dólar da hora, título 5 s, enviar com e sem convite)",
+      "cmd": "node ferramentas/teste-video-compartilhar.js",
+      "nivel": "critico",
+      "area": "compartilhar"
     }
   ]
 }

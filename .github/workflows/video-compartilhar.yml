@@ -1,0 +1,34 @@
+# 14/12: o Diego escolheu o estilo B. A cada vídeo novo enviado como arquivo (videos.json), gera o vídeo para compartilhar
+# em pé (Reels, Stories, grupos), com e sem o convite do app: videos/compartilhar/<id>.mp4 e <id>.convite.mp4.
+# O app mostra "Enviar o vídeo" no vídeo e pergunta se vai com ou sem o convite.
+name: Vídeo para compartilhar
+on:
+  push:
+    branches: [main]
+    paths: [videos.json, ferramentas/video_compartilhar.js, app/lib/cartao-imagem.js, .github/workflows/video-compartilhar.yml]
+  workflow_dispatch:
+    inputs:
+      refazer: { description: 'Refazer os vídeos que já existem (sim/não)', default: 'não' }
+permissions:
+  contents: write
+concurrency: { group: video-compartilhar, cancel-in-progress: false }
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: npm install --no-save --no-package-lock playwright@1 && npx playwright install --with-deps chromium
+      - run: |
+          (python3 -m http.server 8765 >/dev/null 2>&1 &) ; sleep 2
+          node ferramentas/video_compartilhar.js ${{ github.event.inputs.refazer == 'sim' && '--refazer' || '' }}
+      - run: |
+          git add -A videos/compartilhar
+          git diff --cached --quiet && { echo "nada mudou"; exit 0; }
+          git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Vídeo para compartilhar (Reels e Stories)"
+          B="${GITHUB_REF_NAME}"
+          for i in 1 2 3 4; do git pull --rebase -q origin "$B" && git push origin "HEAD:$B" && exit 0; sleep $((i*10)); done; exit 1

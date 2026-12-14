@@ -2392,3 +2392,22 @@ body.em-web .mc-novo .mc-num small.dq-grande{font-size:15px;font-weight:600;colo
 .ilha-form .md-lista+.md-novo{border:1.5px dashed #C9C4B9;background:none;color:#17191B}
 .ilha-form .md-seg.md-seg3{grid-template-columns:1.5fr 1fr 1fr}
 .ilha-form .md-seg3 button{white-space:nowrap;padding:9px 6px}
+/* 14/12 (Diego escolheu o estilo B): enviar o vídeo. Botão redondo ao lado do título do vídeo; folha clara com a prévia,
+   a chave do convite do app e o botão de enviar (acende quando o vídeo já baixou, o iPhone exige). */
+.vid-cab{display:flex;align-items:center;gap:12px}
+.vid-cab h3{flex:1;min-width:0}
+.vid-env{display:grid;place-items:center;flex:none;width:36px;height:36px;padding:0;border-radius:50%;border:0;background:#F1F2F0;color:#0B0B0C;cursor:pointer;margin:0 0 6px}
+.vid-env svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.ilha-video .vid-prev{position:relative;display:flex;justify-content:center;align-items:center;min-height:200px;margin:0 0 12px}
+.ilha-video .vid-prev video{display:block;max-height:50vh;max-width:100%;border-radius:16px;background:#111}
+.ilha-video .vid-prev video:not([src]){width:min(52vw,230px);aspect-ratio:9/16;max-height:50vh}
+.ilha-video .vid-prev .vid-prep{position:absolute;left:12%;right:12%;top:50%;transform:translateY(-50%);margin:0;color:#E4E1DA}
+.vid-conv{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 12px;cursor:pointer}
+.vid-conv span{display:flex;flex-direction:column;font:500 15px Manrope,system-ui,sans-serif;color:#17191B}
+.vid-conv small{font:400 12.5px Manrope,system-ui,sans-serif;color:#7A766E;margin-top:2px}
+.vid-conv b{font-weight:500}
+.vid-conv input{appearance:none;-webkit-appearance:none;width:46px;height:28px;border-radius:14px;background:#CFCBC2;position:relative;margin:0;cursor:pointer;transition:background .2s;flex:none}
+.vid-conv input:after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.vid-conv input:checked{background:#17191B}.vid-conv input:checked:after{transform:translateX(18px)}
+.ilha-video .folha-env[disabled]{opacity:.45}
+.ilha-video .folha-env svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
