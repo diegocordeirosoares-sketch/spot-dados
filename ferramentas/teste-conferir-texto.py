@@ -42,7 +42,8 @@ ruim = copy.deepcopy(real); ruim['cotacao']['observadoEm'] = None
 try: P.validar(ruim); caso('recusa cotação sem observadoEm', False)
 except SystemExit: caso('recusa cotação sem observadoEm', True)
 import datetime as _dt
-m = copy.deepcopy(real); m['edicao']['data'] = _dt.datetime.now(P.BR).date().isoformat(); m['resumo'] = 'Dólar fechou em alta de 0,9%.'; P.conferir_manha(m)
+fixa = json.load(open(os.path.join(os.path.dirname(__file__), 'fixtures', 'hoje-2026-12-11.json'), encoding='utf-8'))  # sexta 11/12, caiu 0,55%; não depende da edição do dia
+m = copy.deepcopy(fixa); m['edicao']['data'] = _dt.datetime.now(P.BR).date().isoformat(); m['resumo'] = 'Dólar fechou em alta de 0,9%.'; P.conferir_manha(m)
 caso('manhã: frase do dia que contradiz os dados sai da edição', m['resumo'] is None)
 m = copy.deepcopy(real); m['resumo'] = 'Dólar fechou em queda de 0,55% - sexta.'; P.conferir_manha(m)
 caso('manhã: frase certa fica (limpa)', m['resumo'] == 'Dólar fechou em queda de 0,55% · sexta.')

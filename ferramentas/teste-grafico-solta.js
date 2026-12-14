@@ -4,6 +4,9 @@ const { chromium, devices } = require('playwright');
 let falhas = 0; const ok = (c, m) => { console.log((c ? 'ok ' : 'FALHA ') + m); if (!c) falhas++; };
 (async () => { const b = await chromium.launch();
   const ctx = await b.newContext({ ...devices['iPhone 14'], serviceWorkers: 'block' });
+  // Edição fixa de sexta 11/12 (5 pontos na linha). O hoje.json da raiz muda todo dia e, na manhã de segunda, vem sem linha.
+  const FIX = require('path').join(__dirname, 'fixtures', 'hoje-2026-12-11.json');
+  await ctx.route(/\/hoje\.json(\?|$)/, r => r.fulfill({ contentType: 'application/json', body: require('fs').readFileSync(FIX, 'utf8') }));
   await ctx.route('**/economia.awesomeapi.com.br/**', r => r.abort());
   await ctx.route('https://spot-avisos.mesadecambio.workers.dev/**', r => r.fulfill({ contentType: 'application/json', body: '{}' }));
   const p = await ctx.newPage(); p.on('pageerror', e => { falhas++; console.log('PAGEERR', e.message); });
