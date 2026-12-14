@@ -153,6 +153,12 @@
       "cmd": "node ferramentas/teste-titulo-expectativa.js",
       "nivel": "critico",
       "area": "telas"
+    },
+    {
+      "nome": "Vídeo do áudio ($pot menor, taxa e \"$\" a cada 10 s, nota e bandeira no fim)",
+      "cmd": "node ferramentas/teste-video-audio.js",
+      "nivel": "critico",
+      "area": "compartilhar"
     }
   ]
 }

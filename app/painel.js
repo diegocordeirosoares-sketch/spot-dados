@@ -1162,7 +1162,11 @@
     var sv1 = spotComTaxa(svg, 'vq-', v != null ? F.num(v, 3) : ''), sv2 = null;
     // 09/12 (Diego): no vídeo os olhos também alternam entre o humor e a variação do dia
     try { var dz = spot && spot.decisao && spot.decisao(); if (dz && dz.variacao != null && !isNaN(dz.variacao)) { sv2 = sv1.cloneNode(true); SpotDesenho.placar(sv2, 'vq-', dz, true); } } catch (e) { sv2 = null; }
-    return { svg: sv1, svg2: sv2, titulo: tituloAudio(a), dataTxt: quando, onda: ondaAudio(a.url).d, durSeg: a.dur || 0 };
+    // 14/12 (Diego): a plaquinha alterna a cada 10 s entre a taxa e o "$" do próprio desenho; nos últimos 5 s volta o "$"
+    // e aparece a nota com a bandeira dos EUA que é do $pot (a etiqueta note-us). Nada de arte nova, nada de seta na cabeça.
+    var svCif = svg.cloneNode(true), svFim = null;
+    try { svFim = svg.cloneNode(true); SpotDesenho.aplicar(svFim, 'vq-', { olhos: (d0 && d0.olhos) || 'neutral', etiqueta: 'note-us', legenda: '' }); } catch (e) { svFim = null; }
+    return { svg: sv1, svg2: sv2, svgCif: svCif, svgFim: svFim, titulo: tituloAudio(a), dataTxt: quando, onda: ondaAudio(a.url).d, durSeg: a.dur || 0 };
   }
   if (EM_WEB) window.SpotInfoVideoAudio = infoVideoAudio;
   // 10/12 (Diego: demorava a aparecer o vídeo): o vídeo do áudio (7-8 MB) começa a baixar quando a tela do áudio abre
