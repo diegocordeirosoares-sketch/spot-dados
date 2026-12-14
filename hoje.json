@@ -172,7 +172,7 @@
     ]
   },
   "termometros": {
-    "hora": "6h20",
+    "hora": "8:45",
     "fonte": "Yahoo Finance",
     "destaque": null,
     "itens": [
@@ -181,11 +181,11 @@
         "grupo": "agenda",
         "nome": "EWZ",
         "pais": "BR",
-        "detalhe": "Fechamento de sexta em Nova York (pré-mercado ainda sem negócios)",
-        "valor": 30.24,
+        "detalhe": "pré-mercado",
+        "valor": 30.22,
         "casas": 2,
         "prefixo": "US$ ",
-        "variacaoPct": null
+        "variacaoPct": -0.07
       },
       {
         "id": "eem",
@@ -252,5 +252,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-14T08:33:02-03:00"
+  "atualizadoEm": "2026-12-14T08:45:57-03:00"
 }
