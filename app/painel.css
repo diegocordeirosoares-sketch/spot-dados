@@ -2411,3 +2411,5 @@ body.em-web .mc-novo .mc-num small.dq-grande{font-size:15px;font-weight:600;colo
 .vid-conv input:checked{background:#17191B}.vid-conv input:checked:after{transform:translateX(18px)}
 .ilha-video .folha-env[disabled]{opacity:.45}
 .ilha-video .folha-env svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+/* 14/12 (Diego, print das 8h41): o $pot no topo cobria "Sexta" e "Seu aviso" quando balança; a legenda vai para a esquerda, fora do caminho dele */
+body.em-web #p-agora .fita-graf .fita-leg{justify-content:flex-start}
