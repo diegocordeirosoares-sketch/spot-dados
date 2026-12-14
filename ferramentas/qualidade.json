@@ -173,6 +173,13 @@
       "nivel": "critico",
       "area": "telas",
       "web": true
+    },
+    {
+      "nome": "App no iPad (projeto, tamanho da tela em pé e deitado, nada vazando)",
+      "cmd": "node ferramentas/teste-ipad.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
     }
   ]
 }

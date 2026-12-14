@@ -29,6 +29,8 @@ final class Navegador: NSObject, ObservableObject {
         cfg.allowsInlineMediaPlayback = true
         cfg.mediaTypesRequiringUserActionForPlayback = []
         cfg.applicationNameForUserAgent = "SpotApp-iOS/" + Navegador.versao
+        // 14/12 (iPad): no iPad a Apple abre as páginas como computador; o $pot é app de celular
+        cfg.defaultWebpagePreferences.preferredContentMode = .mobile
         let uc = WKUserContentController()
         uc.addUserScript(WKUserScript(source: Navegador.ponteJS, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         if UserDefaults.standard.bool(forKey: "preparar") {
@@ -269,20 +271,27 @@ struct TelaWeb: UIViewRepresentable {
 // é ampliado por inteiro (pageZoom), como se fosse um iPhone maior: ocupa a tela toda, sem faixas,
 // e cada tela continua com a mesma arrumação aprovada. Deitado, o app fica numa coluna no meio,
 // com o fundo do app dos lados (o desenho do app é em pé).
+// 14/12 (iPad): mesma regra. Em pé o iPad amplia até 2x (iPad 13": a página enxerga ~526 x 702,
+// iPad 11": ~488 x 702, mini: ~462 x 703). Deitado, a coluna também é ampliada pela altura, para a
+// letra não ficar miúda (iPad 11" deitado: coluna de 640 pontos com 1,17x). Janela do Split View ou
+// do Stage Manager estreita (até 500) fica igual ao iPhone.
 enum Moldura {
     static let larguraBase: CGFloat = 390   // iPhone para o qual o app foi desenhado
     static let alturaMinima: CGFloat = 700  // altura que o app precisa para caber sem apertar
-    static let colunaDeitado: CGFloat = 640
+    static let colunaDeitado: CGFloat = 640 // coluna mínima deitado (aprovada no Duo)
+    static let colunaPagina: CGFloat = 520  // largura que a página enxerga na coluna deitada ampliada
+    static let zoomMaximo: CGFloat = 2.0
 
     static func calcular(_ t: CGSize) -> (zoom: CGFloat, largura: CGFloat) {
         let w = t.width, h = t.height
         guard w > 0, h > 0 else { return (1, w) }
-        // iPhone comum, tela de fora do Duo (466 pontos) e iPhone deitado: nada muda
+        // iPhone comum, tela de fora do Duo (466 pontos), iPhone deitado e janela estreita do iPad: nada muda
         if w <= 500 || (w > h && h < 500) { return (1, w) }
         if h >= w {
-            let z = min(w / larguraBase, h / alturaMinima, 1.6)
+            let z = min(w / larguraBase, h / alturaMinima, zoomMaximo)
             return (max(1, (z * 100).rounded(.down) / 100), w)
         }
-        return (1, min(w, colunaDeitado))
+        let z = max(1, (min(h / alturaMinima, zoomMaximo) * 100).rounded(.down) / 100)
+        return (z, min(w, max(colunaDeitado, colunaPagina * z)))
     }
 }

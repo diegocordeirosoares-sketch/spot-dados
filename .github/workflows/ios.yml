@@ -84,6 +84,29 @@ jobs:
           else
             echo "simulador do iPhone Duo não encontrado neste Xcode"; xcrun simctl list devicetypes | tail -20
           fi
+          # 14/12 (iPad): fotos no iPad Pro 13" (tamanho que a App Store pede), em pé e deitado
+          IPAD=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];l=[x for k,v in d.items() if 'iOS' in k for x in v if 'iPad Pro' in x['name'] and '13' in x['name']];l.sort(key=lambda x:x['name']);print(l[-1]['udid'] if l else '')")
+          if [ -n "$IPAD" ]; then
+            xcrun simctl boot "$IPAD"; xcrun simctl bootstatus "$IPAD" -b
+            xcrun simctl status_bar "$IPAD" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 || true
+            xcrun simctl install "$IPAD" build/Build/Products/Debug-iphonesimulator/Spot.app
+            for t in agora alertas mesa semana; do
+              A=""; [ "$t" != agora ] && A="-abrir $t"
+              xcrun simctl launch "$IPAD" $B -base http://localhost:8765/app/ -preparar YES $A; sleep 18
+              xcrun simctl io "$IPAD" screenshot saida-iphone/ipad-$t.png
+              xcrun simctl terminate "$IPAD" $B
+            done
+            # deitado: gira o simulador pelo menu do Simulator (o simctl não gira)
+            open -a Simulator || true; sleep 4
+            osascript -e 'tell application "Simulator" to activate' -e 'tell application "System Events" to keystroke (ASCII character 29) using command down' || true
+            sleep 3
+            xcrun simctl launch "$IPAD" $B -base http://localhost:8765/app/ -preparar YES; sleep 18
+            xcrun simctl io "$IPAD" screenshot saida-iphone/ipad-deitado-agora.png || true
+            xcrun simctl terminate "$IPAD" $B
+            xcrun simctl shutdown "$IPAD" || true
+          else
+            echo "simulador do iPad Pro 13 não encontrado"; xcrun simctl list devicetypes | grep -i ipad
+          fi
           xcrun simctl spawn "$DEV" log show --last 5m --predicate 'process == "Spot"' --style compact > saida-iphone/log.txt 2>&1 || true
           ls -la saida-iphone
       - name: Fotos do Android para a Google Play
@@ -153,10 +176,12 @@ jobs:
           xcodebuild -project ios/Spot.xcodeproj -scheme Spot -configuration Release -destination 'generic/platform=iOS' \
             -archivePath build/Spot.xcarchive DEVELOPMENT_TEAM=$APPLE_TEAM_ID CURRENT_PROJECT_VERSION=${{ github.run_number }} \
             CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Apple Distribution" OTHER_CODE_SIGN_FLAGS="--keychain $SPOT_KEYCHAIN" \
-            SPOT_PERFIL_APP="$SPOT_PERFIL_APP" SPOT_PERFIL_WIDGET="$SPOT_PERFIL_WIDGET" TARGETED_DEVICE_FAMILY=1 archive | tail -60
-          # só iPhone: se o app sair compatível com iPad, a Apple exige capturas de iPad
+            SPOT_PERFIL_APP="$SPOT_PERFIL_APP" SPOT_PERFIL_WIDGET="$SPOT_PERFIL_WIDGET" TARGETED_DEVICE_FAMILY=1,2 archive | tail -60
+          # 14/12 (iPad): desde a 1.0.2 o app é de iPhone e iPad. Sem o iPad o app abre pequeno no iPad
+          # (modo de compatibilidade) e some da busca da loja do iPad
           FAM=$(/usr/libexec/PlistBuddy -c "Print :UIDeviceFamily" build/Spot.xcarchive/Products/Applications/Spot.app/Info.plist); echo "UIDeviceFamily: $FAM"
-          if echo "$FAM" | grep -qw 2; then echo "O app saiu compatível com iPad"; exit 1; fi
+          if ! echo "$FAM" | grep -qw 2; then echo "O app saiu sem o iPad"; exit 1; fi
+          if ! echo "$FAM" | grep -qw 1; then echo "O app saiu sem o iPhone"; exit 1; fi
           xcodebuild -exportArchive -archivePath build/Spot.xcarchive -exportOptionsPlist export.plist -exportPath build/exportado \
             -allowProvisioningUpdates -authenticationKeyPath $K -authenticationKeyID $ASC_KEY_ID -authenticationKeyIssuerID $ASC_ISSUER_ID | tail -60
       - name: Revogar o certificado temporário
