@@ -1,135 +1,38 @@
 {
   "versao": 1,
-  "data": "2026-12-11",
-  "audio": {
-    "id": "20261211-092830",
-    "url": "https://app.mesadecambio.com.br/audios/20261211-092755.m4a",
-    "titulo": "Áudio da manhã",
-    "resumo": null,
-    "duracaoSeg": 173,
-    "em": "2026-12-11T09:28:30-03:00"
-  },
+  "data": "2026-12-14",
+  "audio": null,
   "textos": [
     {
-      "id": "20261211-063054-agenda-a762",
-      "tipo": "agenda",
-      "titulo": "Agenda do câmbio - sexta, 11/12",
-      "texto": "*AGENDA DO CÂMBIO DA SEXTA-FEIRA - 11/12*\n\n• *09:00* - IPCA de novembro (IBGE)\n• *09:00* - IBC-Br de outubro (Banco Central)\n• *11:40* - Falas de dirigentes do Fed (Barkin e Goolsbee)\n• *15:00* - Reunião extraordinária do CMN\n• *16:00* - Falas de diretores do Fed (Waller e Cook)\n• *Sem hora* - Câmara vota PEC do ajuste fiscal em 2º turno\n\n*Segunda (14/12):* boletim Focus (8h25)",
-      "resumo": "9h: IPCA de novembro e IBC-Br. 15h: reunião extraordinária do CMN.",
-      "criadoEm": "2026-12-11T06:30:54-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-11T06:30:54-03:00"
-    },
-    {
-      "id": "20261211-084548-expectativa-163d",
+      "id": "20261214-063009-expectativa-f633",
       "tipo": "expectativa",
-      "titulo": "Expectativa do dólar hoje - 11/12 (8h45)",
-      "texto": "*EXPECTATIVA DO DÓLAR HOJE - 11/12*\n\n*Termômetros do pré-mercado (8h45)*\n• *Dólar global (DXY):* 105,15 (-0,5%) ▼\n• *Juros EUA 10 anos:* em queda ▼\n• *Nasdaq futuro:* +0,3% ▲\n• *Petróleo Brent:* US$ 83,54 (-5,3%) ▼\n• *EWZ (Brasil em NY):* +0,2% ▲\n\n_Ontem: dólar R$ 5,782 | PTAX R$ 5,7344_\n\n*Da noite para cá*\n• *Brasília:* PEC do ajuste fiscal passou em 1º turno na Câmara.\n• *Exterior:* Nova York caiu 2,9% ontem; petróleo recua forte.\n\n*Hoje:* 9h IBC-Br | 15h CMN | Câmara vota destaques da PEC\n\n*DESTAQUE DO DIA*\n*9h → IPCA de novembro*\nEsperado: +0,35% no mês.",
-      "resumo": "Destaque do dia: IPCA de novembro, às 9h. Esperado: +0,35% no mês.",
-      "criadoEm": "2026-12-11T08:45:48-03:00",
+      "titulo": "Expectativa do dólar hoje · 14/12",
+      "texto": "*EXPECTATIVA DO DÓLAR HOJE - 14/12*\n\n*Termômetros do pré-mercado (6h20)*\n• *Dólar global (DXY):* 105,71 (+0,2%) ▲\n• *Juros EUA 10 anos:* 4,88% (fechamento de sexta)\n• *Nasdaq futuro:* +0,6% ▲\n• *EWZ (Brasil em NY):* ainda sem negócios\n\n_Sexta: dólar R$ 5,750 | PTAX R$ 5,7407_\n\n*Da noite para cá*\n• *Brasília:* Congresso promulgou a emenda do ajuste fiscal.\n• *Exterior:* Trump sancionou o projeto que evita a paralisação do governo dos EUA; bolsas da Ásia fecharam em alta.\n\n*Hoje:* 15h balança comercial semanal | cúpula do G20 em Miami\n\n*DESTAQUE DO DIA*\n*8h25 → Boletim Focus*\nNa semana passada: dólar a R$ 5,60 no fim de 2026.",
+      "resumo": "Semana começa com o boletim Focus, às 8h25; na sexta o dólar caiu 0,56%",
+      "criadoEm": "2026-12-14T06:30:09-03:00",
       "origem": "rotina",
-      "publicadoEm": "2026-12-11T08:45:48-03:00"
+      "publicadoEm": "2026-12-14T06:30:09-03:00"
     },
     {
-      "id": "20261211-084550-vies-f6dc",
+      "id": "20261214-063011-vies-3506",
       "tipo": "vies",
-      "titulo": "Viés para a abertura - 11/12 (atualizado 8h45)",
-      "texto": "*Viés para a abertura - 11/12 (atualizado 8h45)*\n\n*baixa forte* ▼ na abertura. No radar: o *IPCA de novembro, às 9h*, e a *votação da PEC do ajuste fiscal na Câmara*.",
-      "resumo": "Baixa forte na abertura.",
-      "criadoEm": "2026-12-11T08:45:50-03:00",
+      "titulo": "Viés para a abertura · 14/12",
+      "texto": "*Viés para a abertura - 14/12*\n\n*leve alta* ▲ na abertura. No radar: o *boletim Focus, às 8h25*, e a *balança comercial semanal, às 15h*.",
+      "resumo": "Leve alta na abertura",
+      "criadoEm": "2026-12-14T06:30:11-03:00",
       "origem": "rotina",
-      "publicadoEm": "2026-12-11T08:45:50-03:00"
+      "publicadoEm": "2026-12-14T06:30:11-03:00"
     },
     {
-      "id": "20261211-084552-expectativa-dado-d416",
-      "tipo": "expectativa-dado",
-      "titulo": "IPCA de novembro · expectativa",
-      "texto": "*9h · Expectativa · IPCA DE NOVEMBRO*\n\n• *No mês:* esperado *+0,35%*\n• *Em 12 meses:* esperado *4,8%* (anterior: 4,6%)\n\n*Acima do esperado:* reforça juros altos por mais tempo no Brasil.\n*Abaixo do esperado:* alivia a pressão sobre os juros.\n\nNo mesmo horário sai o *IBC-Br de outubro*, a prévia do PIB (esperado: +0,2%).",
-      "resumo": "IPCA de novembro sai às 9h. Esperado: +0,35% no mês e 4,8% em 12 meses.",
-      "criadoEm": "2026-12-11T08:45:52-03:00",
+      "id": "20261214-063014-agenda-caf3",
+      "tipo": "agenda",
+      "titulo": "Agenda do câmbio · 14/12",
+      "texto": "*AGENDA DO CÂMBIO DA SEGUNDA-FEIRA - 14/12*\n\n• *08:25* - Boletim Focus (Banco Central)\n• *15:00* - Balança comercial semanal\n• *23:00* - China: vendas no varejo e produção industrial de novembro\n• *Hoje* - Cúpula do G20 em Miami\n• *Hoje* - Balanço da Oracle, após o fechamento de Nova York\n\n*Terça (15/12):* ata do Copom (8h) e inflação ao produtor nos EUA (10h30)",
+      "resumo": "8h25 boletim Focus; 15h balança comercial semanal",
+      "criadoEm": "2026-12-14T06:30:14-03:00",
       "origem": "rotina",
-      "publicadoEm": "2026-12-11T08:45:52-03:00"
-    },
-    {
-      "id": "20261211-090829-dado-c85f",
-      "tipo": "dado",
-      "titulo": "IPCA de novembro · resultado",
-      "texto": "*9h10 · Resultado · IPCA DE NOVEMBRO*\n\n• No mês: *+0,36%* (esperado: +0,35%) em linha\n• Em 12 meses: *4,82%* (esperado: 4,80%) em linha\n• Mês anterior: +0,14%\n\n*IBC-Br de outubro:* +0,1% (esperado: +0,2%)\n\n*Leitura:* inflação veio como previsto, sem surpresa. O dado não muda a expectativa de Selic parada em 13,75%.\n\n*Dólar:* abriu em queda de 0,6% ▼, acompanhando a perda de força do dólar no mundo.",
-      "resumo": "IPCA de novembro subiu 0,36%, em linha com o esperado. Em 12 meses, 4,82%.",
-      "criadoEm": "2026-12-11T09:08:29-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-11T09:08:29-03:00"
-    },
-    {
-      "id": "20261211-095202-alerta-4bf2",
-      "tipo": "alerta",
-      "titulo": "🔻 USD/BRL -0,7%",
-      "texto": "*Dólar cai 0,7%* e vai a R$ 5,74 ▼",
-      "resumo": "Dólar cai 0,7% e vai a R$ 5,74",
-      "criadoEm": "2026-12-11T09:52:02-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-11T09:52:02-03:00"
-    },
-    {
-      "id": "20261211-095215-alerta-motivo-d126",
-      "tipo": "alerta-motivo",
-      "titulo": "Por que o dólar caiu",
-      "texto": "*Por que o dólar caiu - 11/12 (9h55)*\n\n• *Exterior:* o dólar perde força no mundo (-0,5%) e o mercado devolve parte da aversão a risco de ontem. O índice de mercados emergentes (EEM) fica estável antes da abertura de Nova York, depois de cair 3,4% ontem; o fundo de ações brasileiras (EWZ) sobe 1,1%.\n• *Brasil:* a PEC do ajuste fiscal passou em 1º turno na Câmara e o 2º turno deve começar às 10h; o IPCA de novembro veio em linha (+0,36%).",
-      "resumo": "Dólar perde força no mundo e a PEC do ajuste fiscal avança na Câmara.",
-      "criadoEm": "2026-12-11T09:52:15-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-11T09:52:15-03:00"
-    },
-    {
-      "id": "20261211-122637-alerta-motivo-1dd5",
-      "tipo": "alerta-motivo",
-      "titulo": "Por que o dólar caiu",
-      "texto": "*Por que o dólar caiu - 11/12 (12h28)*\n\n• *Exterior:* o dólar perde força no mundo (-0,2%), menos do que pela manhã, depois que Goolsbee, do Fed, disse apoiar alta de juros nos EUA. O mercado devolve parte da aversão a risco de ontem: o índice de mercados emergentes (EEM) sobe 0,2%, depois de cair 3,4% ontem; o fundo de ações brasileiras (EWZ) sobe 1,1%.\n• *Brasil:* a PEC do ajuste fiscal passou em 1º turno na Câmara e os deputados votam agora os destaques, antes do 2º turno; o IPCA de novembro veio em linha (+0,36%).",
-      "resumo": "Dólar cai 0,8%: exterior devolve parte da aversão a risco e PEC do ajuste avança na Câmara",
-      "criadoEm": "2026-12-11T12:26:37-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-11T12:26:37-03:00"
-    },
-    {
-      "id": "20261211-122716-alerta-motivo-cea3",
-      "tipo": "alerta-motivo",
-      "titulo": "Por que o dólar caiu",
-      "texto": "*Por que o dólar caiu - 11/12 (12h35)*\n\n• *Exterior:* dólar mais fraco no mundo (-0,2%) e emergentes em leve alta (EEM +0,2%), devolvendo parte da queda de ontem.\n• *Brasil:* PEC do ajuste fiscal avança na Câmara e IPCA veio em linha (+0,36%).",
-      "resumo": "Dólar cai 0,8%: exterior mais calmo e PEC do ajuste avança na Câmara",
-      "criadoEm": "2026-12-11T12:27:16-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-11T12:27:16-03:00"
-    },
-    {
-      "id": "20261211-153031-outro-318b",
-      "tipo": "outro",
-      "titulo": "PEC do ajuste fiscal · 2º turno na Câmara",
-      "texto": "*PEC do ajuste fiscal - 11/12 (15h35)*\n\n• A Câmara aprovou o texto-base da PEC em *2º turno* (13h31).\n• Os deputados mudaram pontos do texto do Senado: retiraram o limite de repasses a estados e municípios e liberaram doações de empresas a campanhas.\n\n*Dólar:* cai 0,6% ▼ no dia; chegou a cair 1,0% logo após a votação.",
-      "resumo": "Câmara aprova texto-base da PEC do ajuste em 2º turno; dólar cai 0,6%",
-      "criadoEm": "2026-12-11T15:30:31-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-11T15:30:31-03:00"
-    },
-    {
-      "id": "20261211-175100-fechamento-eea0",
-      "tipo": "fechamento",
-      "titulo": "Fechamento do câmbio - 11/12",
-      "texto": "*FECHAMENTO DO CÂMBIO - 11/12*\n\n• *Dólar:* R$ 5,750 (-0,56%) ▼\n• *PTAX dólar:* R$ 5,7407\n• *PTAX euro:* R$ 6,1919\n• *Ibovespa:* perto de 165,2 mil (-0,2%)\n\n*O filme do dia*\n• *Abertura:* dólar já abriu em queda de 0,6%, devolvendo parte da alta de ontem.\n• *9h:* IPCA de novembro veio em linha (+0,36%); pouca reação.\n• *13h30:* Câmara aprovou a PEC do ajuste fiscal em 2º turno e o dólar foi à mínima do dia (-1,0%); depois perdeu fôlego.\n\n*Em uma frase:* dia de alívio, com dólar mais fraco no mundo e ajuste fiscal aprovado; na semana, o dólar ainda sobe 0,74%.\n\n*Segunda (14/12):* boletim Focus (8h25).\n\n_Mesa de Câmbio_\n_Informação para decisões financeiras._",
-      "resumo": "Dólar fechou em queda de 0,56%, com exterior mais calmo e PEC do ajuste aprovada na Câmara",
-      "criadoEm": "2026-12-11T17:51:00-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-11T17:51:00-03:00"
-    },
-    {
-      "id": "20261211-190543-outro-a69d",
-      "tipo": "outro",
-      "titulo": "O que os grandes estão falando do dólar",
-      "texto": "*O QUE OS GRANDES ESTÃO FALANDO DO DÓLAR - 11/12*\n\n• *Bank of America* (relatório de 10/12): reduziu a projeção do dólar para R$ 5,75 no fim de 2026 (antes R$ 6,00) e R$ 5,60 no fim de 2027 (antes R$ 5,75), após a indicação de Trabuco para a Fazenda. Mesmo assim, chama 2027 de \"ano perdido\" para o Brasil: PIB de 0,3% e inflação de 5,2%.\n• *BTG Pactual* (relatório de dezembro): manteve o dólar em R$ 5,40 no fim de 2026 e R$ 5,50 no fim de 2027, segundo o AVNews. Elevou a inflação de 2027 para 6,3% e vê Selic parada em 13,75%.\n\n→ Leitura geral: projeções convergem para dólar entre R$ 5,50 e R$ 5,60 em 2027, com o banco estrangeiro mais cauteloso que o brasileiro.\n\nMesa de Câmbio\nInformação para decisões financeiras.",
-      "resumo": "BofA corta projeção do dólar para 2027; BTG mantém",
-      "criadoEm": "2026-12-11T19:05:43-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-11T19:05:43-03:00"
+      "publicadoEm": "2026-12-14T06:30:14-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-11T19:05:43-03:00"
+  "atualizadoEm": "2026-12-14T06:30:14-03:00"
 }
