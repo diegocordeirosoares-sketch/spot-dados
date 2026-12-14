@@ -2354,8 +2354,9 @@
         var fc = abrirFolha(nav + '<div class="ilha ilha-form ilha-cartao">' + (n > 1 ? '<div class="cartao-seq">' + urls.map(function (u, i) { return '<button type="button" class="cartao-um" data-cartao-um="' + i + '" aria-label="Enviar só a imagem ' + (i + 1) + '"><img' + (i ? '' : ' class="folha-cartao"') + ' src="' + u + '" alt="' + alt + ', parte ' + (i + 1) + '"></button>'; }).join('') + '</div><p class="cartao-dica">Toque numa imagem para enviar só ela. Nos Stories, a capa sai primeiro.</p>' : '<img class="folha-cartao" src="' + url + '" alt="' + alt + '">') +
           (pode ? '<button class="folha-ok folha-env" type="button" data-cartao-ir>' + I_ENVIAR + (n > 1 ? 'Enviar as ' + n : 'Enviar a imagem') + '</button>' : '') +
           (info.video ? '<div class="vid-vaga"><p class="vid-nota vid-prep">Preparando o vídeo…</p></div>' : '<div class="vid-vaga" hidden></div>') +
-          (n > 1 && pode ? '<button class="folha-leve" type="button" data-cartao-ir data-cartao-stories>Postar nos Stories</button>' : '') +
-          (pode && (!comoRecado || comoRecado === 'grafico') ? '<button class="folha-leve" type="button" data-cartao-feed disabled>Postar no feed</button>' : '') +
+          (n > 1 && pode ? '<button class="folha-leve" type="button" data-cartao-stories>Postar nos Stories</button>' : '') +
+          (pode && (!comoRecado || comoRecado === 'grafico') ? '<button class="folha-leve" type="button" data-cartao-feed disabled>Salvar para o feed</button>' : '') +
+          '<p class="cartao-dica ig-dica" hidden></p>' +
           (n > 1 ? (pode ? '<button class="folha-leve" type="button" data-cartao-ir data-cartao-salvar>Salvar as ' + n + '</button>' : urls.map(function (u, i) { return '<a class="folha-leve" href="' + u + '" download="' + arqs[i].name + '">Salvar a imagem ' + (i + 1) + '</a>'; }).join('')) : '<a class="folha-leve" href="' + url + '" download="' + nome + '">Salvar a imagem</a>') + '</div>', true, 'clara');
         // 12/12 (Diego aprovou): versão do feed (4:5) feita já ao abrir, para o toque compartilhar na hora (o iPhone exige)
         var bf = fc.querySelector('[data-cartao-feed]'), meu = cartaoPronto;
@@ -2389,18 +2390,40 @@
     // 12/12 (Diego): salvas na ordem 1, 2, 3, a última ficava como a mais nova e a galeria do Instagram mostra primeiro a
     // mais nova; ao marcar da esquerda para a direita, os Stories saíam invertidos. Para salvar, vai na ordem contrária
     // (a capa fica por último, a mais nova, e aparece primeiro na galeria). "Enviar" (WhatsApp etc.) segue 1, 2, 3.
-    // 12/12 (Diego usou "Enviar as 3" direto para o Instagram e os Stories saíram 3, 2, 1): o Instagram posta na ordem
-    // contrária à recebida; o botão próprio dos Stories manda 3, 2, 1 para sair capa, 2, 3.
-    if (e.target.closest('[data-cartao-stories]') && fs.length > 1) { fs = fs.slice().reverse(); conta('toque/mesa-cartao-stories'); }
     if (e.target.closest('[data-cartao-salvar]') && fs.length > 1) { fs = fs.slice().reverse(); conta('toque/mesa-cartao-salvar'); }
     navigator.share(cartaoPronto.texto ? { files: fs, text: cartaoPronto.texto } : { files: fs }).catch(function () {});
   });
-  // 12/12 (Diego): carrossel do feed; o Instagram inverte a ordem do que recebe, então vai do último para o primeiro
+  // 14/12 (Diego: "Você não entrou no Instagram" e imagens embaralhadas). O Instagram recebe as imagens de uma vez e
+  // as arruma na ordem em que terminam de carregar: desde o banco de fotos (v134/v135) a capa tem foto e fica umas
+  // 5 vezes maior que as outras, chega por último e a ordem sai trocada. Nenhuma ordem de envio resolve isso. Agora:
+  // Stories = uma imagem por vez (capa, 2, 3), cada toque abre o compartilhar com uma só; feed = salvar as imagens 4:5
+  // na galeria e marcar na ordem dentro do Instagram (ele respeita a ordem em que se toca). Para o Instagram vai só a
+  // imagem, sem o texto com links junto; a legenda fica copiada para colar.
+  function copiarLegenda(t) { try { if (t && navigator.clipboard) navigator.clipboard.writeText(t).catch(function () {}); } catch (x) {} }
+  function dicaIG(b, txt) { var d = b.parentNode && b.parentNode.querySelector('.ig-dica'); if (d) { d.textContent = txt; d.hidden = !txt; } }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-cartao-stories]'); if (!b || !cartaoPronto || !cartaoPronto.files) return;
+    var meu = cartaoPronto, fs = meu.files, i = +(b.dataset.passo || 0), f = fs[i]; if (!f) return;
+    conta('toque/mesa-cartao-stories');
+    if (!i) copiarLegenda(meu.texto);
+    navigator.share({ files: [f] }).then(function () {
+      if (cartaoPronto !== meu || !document.contains(b)) return;
+      i++;
+      if (i >= fs.length) { b.dataset.passo = 0; b.textContent = 'Postar nos Stories'; dicaIG(b, 'Pronto: as ' + fs.length + ' imagens foram para os Stories, na ordem.'); return; }
+      b.dataset.passo = i; b.textContent = 'Postar a imagem ' + (i + 1) + ' de ' + fs.length;
+      dicaIG(b, 'Uma de cada vez, para o Instagram não trocar a ordem. A legenda está copiada.');
+    }).catch(function () {});
+  });
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-cartao-feed]'); if (!b || !cartaoPronto || !cartaoPronto.feed) return;
     conta('toque/mesa-cartao-feed');
-    var fs = cartaoPronto.feed.slice().reverse();
-    if (navigator.canShare && navigator.canShare({ files: fs })) navigator.share({ files: fs, text: cartaoPronto.texto || '' }).catch(function () {});
+    var meu = cartaoPronto, n = meu.feed.length;
+    copiarLegenda(meu.texto);
+    // a capa salva por último fica como a mais nova e aparece primeiro na galeria do Instagram
+    navigator.share({ files: meu.feed.slice().reverse() }).then(function () {
+      if (cartaoPronto !== meu || !document.contains(b)) return;
+      dicaIG(b, n > 1 ? 'Salvas na galeria. No Instagram, toque em +, escolha selecionar várias e marque na ordem, da capa à imagem ' + n + '. A legenda está copiada.' : 'Salva na galeria. No Instagram, toque em + e escolha a imagem. A legenda está copiada.');
+    }).catch(function () {});
   });
   // 12/12: na sequência, tocar numa imagem envia só ela
   document.addEventListener('click', function (e) {

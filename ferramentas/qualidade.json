@@ -180,6 +180,13 @@
       "nivel": "critico",
       "area": "telas",
       "web": true
+    },
+    {
+      "nome": "Instagram: Stories uma imagem por vez na ordem, feed salvo para marcar na ordem, sem texto junto (14/12)",
+      "cmd": "node ferramentas/teste-instagram-ordem.js",
+      "nivel": "critico",
+      "area": "compartilhar",
+      "web": true
     }
   ]
 }
