@@ -69,7 +69,8 @@ jobs:
           done
           # 14/12 (iPhone Duo): fotos na tela de dentro do Duo (em pé), para conferir que o app ocupa a tela
           DUO=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];l=[x for k,v in d.items() if 'iOS' in k for x in v if 'Duo' in x['name'] or 'Fold' in x['name']];print(l[-1]['udid'] if l else '')")
-          if [ -n "$DUO" ]; then
+          # no envio ao TestFlight pula o Duo: o simulador dele é lento e o job tem limite de tempo
+          if [ -n "$DUO" ] && [ "${{ github.event_name }}" = "push" ]; then
             xcrun simctl boot "$DUO"; xcrun simctl bootstatus "$DUO" -b
             xcrun simctl install "$DUO" build/Build/Products/Debug-iphonesimulator/Spot.app
             xcrun simctl launch "$DUO" $B -base http://localhost:8765/app/ -preparar YES; sleep 20
