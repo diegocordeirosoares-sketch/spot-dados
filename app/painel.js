@@ -4644,8 +4644,6 @@
     if (!EM_WEB || !spot || web.pos) return null;
     var rr = $('#rolagem').getBoundingClientRect(), dk = $('.doca'), fundo = dk ? Math.min(dk.getBoundingClientRect().top, innerHeight - dk.offsetHeight - 12) : innerHeight;
     var aVista = function (el, folga) { var r = el.getBoundingClientRect(); return r.height && r.top >= rr.top + (folga || 0) && r.bottom <= fundo - (folga || 0); };
-    // 15/12 (Diego): na Agora nova o $pot fica pequeno no topo; a atualização em relevo vai no "Entenda o movimento"
-    if (estado.aba === 'agora' && AG2) return null;
     if (estado.aba === 'agora' && guiaAgora) { var cr = document.querySelector('#conversa .cv-linha .cv-rot'); return cr && aVista(cr, 30) ? { el: cr, tipo: 'agora' } : null; }
     if (estado.aba === 'mesa') {
       var nv = document.querySelectorAll('#p-mesa .ev-mexeu .nv');
@@ -4681,6 +4679,9 @@
     var ix = g.tipo === 'mesa' ? r.left - v.w - 6 : innerWidth - 18 - v.w, iy = g.tipo === 'mesa' ? r.top + r.height / 2 - v.h / 2 : r.top + r.height / 2 - v.h / 2;
     var y0 = Math.max(rr.top + 6, (g.tipo === 'mesa' ? lr.top + 2 : r.top - 70)), y1 = Math.min(doca - 6 - v.h, (g.tipo === 'mesa' ? lr.bottom - v.h - 2 : r.bottom + 70));
     var x0 = Math.max(6, (g.tipo === 'mesa' ? lr.left + lr.width * 0.45 : 6)), x1 = innerWidth - 6 - v.w, melhor = null;
+    // 15/12 (Agora nova): a fala fica dentro do cartão "Entenda o movimento"; o $pot desce para dentro dele, à direita
+    var cart = g.tipo === 'agora' && AG2 && g.el.closest('.ag2-entenda');
+    if (cart) { var crt = cart.getBoundingClientRect(); x1 = Math.min(x1, crt.right - 8 - v.w); ix = x1; }
     for (var y = y0; y <= y1; y += 4) for (var x = x0; x <= x1; x += 4) {
       var c = cobre(cx, x, y, v.w, v.h), custo = c * 400 + Math.hypot(x - ix, y - iy) * 0.05;
       if (!melhor || custo < melhor.custo) melhor = { x: x, y: y, c: c, custo: custo };

@@ -2458,7 +2458,7 @@ body.em-web .ilha-form .pf-cod input{font-size:32px;letter-spacing:.3em}
    ? e enviar menores, sem o fundo preto; doca com Agora, Mesa, Agenda e Meu dólar. */
 body.em-web.ag2{--ag2-card:rgba(255,255,255,.035);--ag2-borda:rgba(255,255,255,.085)}
 /* topo: marca e data na mesma linha */
-body.em-web.ag2 .popup-header{padding-top:12px;padding-bottom:6px;align-items:center}
+body.em-web.ag2 .popup-header{padding-top:14px;padding-bottom:12px;align-items:center}
 body.em-web.ag2 .titulo-app{display:flex;align-items:center;gap:14px;flex:1;min-width:0}
 body.em-web.ag2 .marca-mesa{height:28px}
 body.em-web.ag2 .titulo-app .data-app{margin:0;padding-left:14px;border-left:1px solid rgba(255,255,255,.12);white-space:nowrap}
@@ -2469,26 +2469,26 @@ body.em-web.ag2 .cab-bt svg{width:16px;height:16px}
 body.em-web.ag2 .cab-bt:active{background:rgba(255,255,255,.08)}
 /* bloco do topo */
 body.em-web.ag2 #p-agora .ag-bloco{padding-bottom:4px;background:linear-gradient(var(--azul-topo) 0,#13233D 70%,var(--bg) 100%)}
-body.em-web.ag2 #p-agora .ag2-hero{display:flex;align-items:flex-start;gap:8px;min-height:0;margin:0;padding:6px 0 0}
+body.em-web.ag2 #p-agora .ag2-hero{display:flex;align-items:flex-start;gap:8px;min-height:0;margin:0;padding:14px 0 0}
 body.em-web.ag2 #p-agora .ag2-hero:before{right:70px;top:-12px;height:150px}
 body.em-web.ag2 #p-agora .ag2-hero .ag-info{flex:1;min-width:0;display:block;padding:0;gap:0}
 body.em-web.ag2 #p-agora .ag2-hero .par{display:flex;align-items:center;gap:8px;margin:0}
 body.em-web.ag2 #p-agora .ag2-hero .par>div{margin:0}
 body.em-web.ag2 #p-agora .ag2-hero .par b{font:600 15px Manrope,system-ui,sans-serif;color:#F1F3F5}
 body.em-web.ag2 #p-agora .ag2-hero .par small{display:inline;margin:0;font:500 12px Manrope,system-ui,sans-serif;color:#8A93A0}
-body.em-web.ag2 #p-agora .ag2-preco{display:flex;align-items:baseline;gap:6px;margin:4px 0 0;color:#F7F8FA;font-variant-numeric:tabular-nums;white-space:nowrap}
-body.em-web.ag2 #p-agora .ag2-preco .rs{font:500 15px Manrope,system-ui,sans-serif;color:#C9CED4}
-body.em-web.ag2 #p-agora .ag2-preco b{font:600 31px/1 Manrope,system-ui,sans-serif;letter-spacing:-.02em}
-body.em-web.ag2 #p-agora .ag2-var{display:inline-flex;align-items:center;gap:3px;margin-left:6px;font:600 15px Manrope,system-ui,sans-serif}
+body.em-web.ag2 #p-agora .ag2-preco{display:flex;align-items:baseline;gap:6px;margin:10px 0 0;color:#F7F8FA;font-variant-numeric:tabular-nums;white-space:nowrap}
+body.em-web.ag2 #p-agora .ag2-preco .rs{font:500 14px Manrope,system-ui,sans-serif;color:#C9CED4}
+body.em-web.ag2 #p-agora .ag2-preco b{font:600 26px/1 Manrope,system-ui,sans-serif;letter-spacing:-.02em}
+body.em-web.ag2 #p-agora .ag2-var{display:inline-flex;align-items:center;gap:3px;margin-left:8px;font:600 14px Manrope,system-ui,sans-serif}
 body.em-web.ag2 #p-agora .ag2-var svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 body.em-web.ag2 #p-agora .ag2-var.c-up{color:#FF6B6B}
 body.em-web.ag2 #p-agora .ag2-var.c-dn{color:#3DDC84}
 body.em-web.ag2 #p-agora .ag2-var.c-eq{color:#AEB4BC}
 body.em-web.ag2 #p-agora .ag2-hero{position:relative}
-body.em-web.ag2 #p-agora .ag2-hero .spot-slot{position:absolute;right:-2px;top:20px;width:66px;min-height:0;margin:0}
+body.em-web.ag2 #p-agora .ag2-hero .spot-slot{position:absolute;right:-2px;top:30px;width:66px;min-height:0;margin:0}
 /* número de novidades pequeno, no ombro do $pot, sem cobrir os olhos */
 body.em-web.ag2 #p-agora .spot-slot .sw .spot-n{left:-8px;top:10px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;font-size:10px;line-height:17px}
-body.em-web.ag2 #p-agora .ag2-linha{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:8px 0 0}
+body.em-web.ag2 #p-agora .ag2-linha{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:12px 0 0}
 body.em-web.ag2 #p-agora .ag2-linha .atualizado{flex:1;min-width:0;margin:0;padding:0;font-size:12px;color:#9AA3AE;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 body.em-web.ag2 #p-agora .ag2-linha .atualizado .atraso{font-size:12px}
 body.em-web.ag2 #p-agora .ag2-juros{display:flex;gap:14px;flex:none}
@@ -2554,3 +2554,5 @@ body.em-web.ag2 .doca-ind{display:none}
   body.em-web.ag2 #p-agora .ag2-bts{gap:6px}
   body.em-web.ag2 #p-agora .ag2-bts>.graf-env,body.em-web.ag2 #p-agora .ag2-bts>.stats-dobra{width:32px;height:32px}
 }
+/* 15/12 (Diego): o $pot continua descendo até a fala que informa; dentro do cartão fica um vão à direita para ele */
+body.em-web.ag2 #p-agora .ag2-entenda .conversa{padding-right:44px!important}
