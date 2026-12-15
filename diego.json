@@ -22,7 +22,17 @@
       "criadoEm": "2026-12-15T06:30:01-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-15T06:30:01-03:00"
+    },
+    {
+      "id": "20261215-063003-agenda-8180",
+      "tipo": "agenda",
+      "titulo": "Agenda do câmbio · 15/12",
+      "texto": "*AGENDA DO CÂMBIO DA TERÇA-FEIRA - 15/12*\n\n• *08:00* - Ata do Copom (Banco Central)\n• *08:00* - IGP-10 de dezembro (FGV)\n• *09:00* - Fed: fala de Michelle Bowman (também às 12h)\n• *10:30* - EUA: inflação ao produtor (PPI) de novembro\n• *10:30* - EUA: índice Empire State de dezembro\n• *15:15* - Fed: fala de John Williams\n• *Hoje* - Cúpula do G20 em Miami\n\n*Quarta (16/12):* vendas no varejo dos EUA (10h30) e fluxo cambial (14h30)",
+      "resumo": "Ata do Copom às 8h e inflação ao produtor nos EUA às 10h30",
+      "criadoEm": "2026-12-15T06:30:03-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-15T06:30:03-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-15T06:30:01-03:00"
+  "atualizadoEm": "2026-12-15T06:30:03-03:00"
 }
