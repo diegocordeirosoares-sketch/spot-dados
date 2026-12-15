@@ -57,6 +57,12 @@
       "area": "notificações"
     },
     {
+      "nome": "Só os avisos combinados chegam no topo do celular",
+      "cmd": "node ferramentas/teste-avisos-topo.mjs",
+      "nivel": "critico",
+      "area": "notificações"
+    },
+    {
       "nome": "Navegação (abas, menus, voltar)",
       "cmd": "node ferramentas/teste-navegacao.js",
       "nivel": "critico",
