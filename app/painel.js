@@ -2575,7 +2575,19 @@
       // ("Salvar imagem"); o link de baixar fica só para o computador.
       if (claro) {
         var alt = comoRecado === 'audio' ? 'Imagem do áudio do Diego' : 'Cartão da Mesa de Câmbio';
-        var fc = abrirFolha(nav + '<div class="ilha ilha-form ilha-cartao">' + (n > 1 ? '<div class="cartao-seq">' + urls.map(function (u, i) { return '<button type="button" class="cartao-um" data-cartao-um="' + i + '" aria-label="Enviar só a imagem ' + (i + 1) + '"><img' + (i ? '' : ' class="folha-cartao"') + ' src="' + u + '" alt="' + alt + ', parte ' + (i + 1) + '"></button>'; }).join('') + '</div><p class="cartao-dica">Toque numa imagem para enviar só ela. Nos Stories, a capa sai primeiro.</p>' : '<img class="folha-cartao" src="' + url + '" alt="' + alt + '">') +
+        // 15/12 (Diego): "Prévia de encaminhamento" do GPT: título, Stories ou Feed, a tira de imagens e, no pé, Salvar e Enviar
+        var temFeed = pode && (!comoRecado || comoRecado === 'grafico');
+        var fc = AG2 ? abrirFolha('<div class="fc-nav pe-nav"><span></span><b>Prévia de encaminhamento</b><button type="button" class="fc-x" data-fechar aria-label="Fechar">' + I_X + '</button></div><div class="ilha ilha-form ilha-cartao pe2">' +
+          '<h3 class="pe-tit">' + esc(semEmoji(info.manchete || (comoRecado === 'audio' ? 'Áudio do Diego' : 'Cartão da Mesa'))) + '</h3>' +
+          (temFeed ? '<p class="pe-sub">Escolha o formato</p><div class="pe-fmt" role="tablist"><button type="button" role="tab" aria-selected="true" data-pe-fmt="stories">Stories</button><button type="button" role="tab" aria-selected="false" data-pe-fmt="feed" disabled>Feed</button></div>' : '') +
+          '<div class="cartao-seq pe-seq">' + urls.map(function (u, i) { return '<button type="button" class="cartao-um" data-cartao-um="' + i + '" aria-label="Enviar só a imagem ' + (i + 1) + '"><img src="' + u + '" alt="' + alt + (n > 1 ? ', parte ' + (i + 1) : '') + '"></button>'; }).join('') + '</div><div class="cartao-seq pe-seq pe-seq-feed" hidden></div>' +
+          '<p class="cartao-dica">' + (n > 1 ? 'Toque numa imagem para enviar só ela. ' : '') + 'Stories em 1080 × 1920' + (temFeed ? '; feed em 1080 × 1350' : '') + '.</p>' +
+          (info.video ? '<div class="vid-vaga"><p class="vid-nota vid-prep">Preparando o vídeo…</p></div>' : '<div class="vid-vaga" hidden></div>') +
+          (n > 1 && pode ? '<button class="pe-link" type="button" data-cartao-ir data-cartao-stories>Postar nos Stories (a capa sai primeiro)</button>' : '') +
+          (pode ? '<div class="pe-bts"><button class="folha-leve" type="button" data-cartao-ir data-cartao-salvar>' + (n > 1 ? 'Salvar as ' + n : 'Salvar imagem') + '</button><button class="folha-ok folha-env" type="button" data-cartao-ir data-pe-normal>' + I_ENVIAR + (n > 1 ? 'Enviar as ' + n : 'Enviar') + '</button></div>'
+            : '<div class="pe-bts">' + urls.map(function (u, i) { return '<a class="folha-leve" href="' + u + '" download="' + arqs[i].name + '">Salvar' + (n > 1 ? ' ' + (i + 1) : ' imagem') + '</a>'; }).join('') + '</div>') +
+          (temFeed ? '<button type="button" data-cartao-feed disabled hidden></button>' : '') + '</div>', true, 'clara') :
+          abrirFolha(nav + '<div class="ilha ilha-form ilha-cartao">' + (n > 1 ? '<div class="cartao-seq">' + urls.map(function (u, i) { return '<button type="button" class="cartao-um" data-cartao-um="' + i + '" aria-label="Enviar só a imagem ' + (i + 1) + '"><img' + (i ? '' : ' class="folha-cartao"') + ' src="' + u + '" alt="' + alt + ', parte ' + (i + 1) + '"></button>'; }).join('') + '</div><p class="cartao-dica">Toque numa imagem para enviar só ela. Nos Stories, a capa sai primeiro.</p>' : '<img class="folha-cartao" src="' + url + '" alt="' + alt + '">') +
           (pode ? '<button class="folha-ok folha-env" type="button" data-cartao-ir>' + I_ENVIAR + (n > 1 ? 'Enviar as ' + n : 'Enviar a imagem') + '</button>' : '') +
           (info.video ? '<div class="vid-vaga"><p class="vid-nota vid-prep">Preparando o vídeo…</p></div>' : '<div class="vid-vaga" hidden></div>') +
           (n > 1 && pode ? '<button class="folha-leve" type="button" data-cartao-ir data-cartao-stories>Postar nos Stories</button>' : '') +
@@ -2586,6 +2598,7 @@
         if (bf) (comoRecado === 'grafico' ? SpotCartaoImagem.grafico(info, 'feed') : SpotCartaoImagem.stories(info, 'feed')).then(function (r2) {
           var bl2 = (Array.isArray(r2) ? r2 : [r2]).filter(Boolean); if (!bl2.length || cartaoPronto !== meu) return;
           meu.feed = bl2.map(function (b2, i) { return new File([b2], nome.replace(/\.png$/, '-feed' + (bl2.length > 1 ? '-' + (i + 1) : '') + '.png'), { type: 'image/png' }); });
+          if (AG2) { var bfm = fc.querySelector('[data-pe-fmt="feed"]'); if (bfm) bfm.disabled = false; var sf = fc.querySelector('.pe-seq-feed'); if (sf) sf.innerHTML = bl2.map(function (b2, i) { return '<span class="cartao-um"><img src="' + URL.createObjectURL(b2) + '" alt="Versão do feed' + (bl2.length > 1 ? ', parte ' + (i + 1) : '') + '"></span>'; }).join(''); }
           bf.disabled = false;
         }).catch(function () {});
         // 08/12 (Diego): o robô faz o vídeo do áudio (Reels, Stories, grupos); se já existe, aparece aqui
@@ -2623,8 +2636,17 @@
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-cartao-feed]'); if (!b || !cartaoPronto || !cartaoPronto.feed) return;
     conta('toque/mesa-cartao-feed');
-    var fs = cartaoPronto.feed.slice().reverse();
+    var fs = b.hasAttribute('data-pe-normal') ? cartaoPronto.feed.slice() : cartaoPronto.feed.slice().reverse();
     if (navigator.canShare && navigator.canShare({ files: fs })) navigator.share({ files: fs, text: cartaoPronto.texto || '' }).catch(function () {});
+  });
+  // 15/12: Stories ou Feed na prévia de encaminhamento. No Feed, Salvar e Enviar mandam a versão 4:5 (na ordem do Instagram)
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-pe-fmt]'); if (!b || b.disabled) return;
+    var il = b.closest('.pe2'), feed = b.dataset.peFmt === 'feed'; conta('toque/encaminhar-' + b.dataset.peFmt);
+    il.querySelectorAll('[data-pe-fmt]').forEach(function (x) { x.setAttribute('aria-selected', x === b); });
+    il.querySelector('.pe-seq:not(.pe-seq-feed)').hidden = feed; il.querySelector('.pe-seq-feed').hidden = !feed;
+    var lk = il.querySelector('.pe-link'); if (lk) lk.hidden = feed;
+    il.querySelectorAll('.pe-bts button').forEach(function (x) { if (feed) { x.removeAttribute('data-cartao-ir'); x.setAttribute('data-cartao-feed', ''); } else { x.removeAttribute('data-cartao-feed'); x.setAttribute('data-cartao-ir', ''); } });
   });
   // 12/12: na sequência, tocar numa imagem envia só ela
   document.addEventListener('click', function (e) {
@@ -2871,11 +2893,57 @@
     if (AG2 && mc1) { var pts = p.querySelectorAll('.mesa-pontos i'), sinc = function () { var w = mc1.firstElementChild ? mc1.firstElementChild.getBoundingClientRect().width + 10 : 1, k = Math.round(mc1.scrollLeft / w); pts.forEach(function (q, j) { q.classList.toggle('on', j === k); }); }; mc1.addEventListener('scroll', sinc, { passive: true }); sinc(); }
     if (EM_WEB) setTimeout(guiaMesa, 0);
   }
+  // 15/12 (Diego): card aberto de um dado, melhor explicado: rótulo, título, número grande com selo, projeção e anterior
+  // lado a lado, a leitura, "O que é...?", os textos de expectativa e resultado, e os botões No gráfico e Enviar.
+  var MESES_RX = /\b(janeiro|fevereiro|março|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\b/i;
+  function textosDoEvento(data, titulo) {
+    var pal = function (x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').split(/[^a-z0-9]+/).filter(function (w) { return w.length >= 3 && !/^(dos|das|del|que|com|para|eua|novembro|dezembro|outubro|resultado)$/.test(w); }); };
+    var base = pal(titulo);
+    return textosDoDia(data).filter(function (t) { if (!/^(dado|expectativa-dado)$/.test(t.tipo)) return false; var w = pal(t.titulo); return base.filter(function (b) { return w.indexOf(b) >= 0; }).length >= 2; })
+      .sort(function (a, b) { return new Date(a.publicadoEm || a.criadoEm) - new Date(b.publicadoEm || b.criadoEm); });
+  }
+  function sinalPct(verbo, n) { var neg = /queda|caiu|recu|baix|desacel|negativ/i.test(verbo || ''), pos = /alta|subiu|avan|cresc|acel|positiv/i.test(verbo || ''); n = n.replace(/^\+/, ''); if (/^-/.test(n)) return '−' + n.slice(1); return (neg ? '−' : pos ? '+' : '') + n; }
+  function detalheDado(ev, data) {
+    var rr = ev.resultado || {}, fr = String(rr.frase || ''), m = /^(.*?)(?:de\s+)?([+-]?\d+(?:,\d+)?%)\s*([^,;(]*)/i.exec(fr); if (!m || m[1].length > 30) return null;
+    var txs = textosDoEvento(data, ev.titulo), res = txs.filter(function (t) { return t.tipo === 'dado'; }).pop(), exp = txs.filter(function (t) { return t.tipo === 'expectativa-dado'; }).pop();
+    var limpa = function (x) { return String(x || '').replace(/[*_]/g, '').replace(/[▲▼]/g, '').trim(); };
+    var o = { num: sinalPct(m[1], m[2]), quando: m[3].trim(), txs: txs };
+    var mes = MESES_RX.exec(ev.titulo || ''); o.rot = (mes ? maiuscula(mes[1]) + ' · ' : '') + (o.quando ? 'variação ' + o.quando.replace(/^no\s+/, 'no ') : 'resultado');
+    o.selo = /acima/i.test(fr) ? 'Acima do esperado' : /abaixo/i.test(fr) ? 'Abaixo do esperado' : /dentro|em linha/i.test(fr) ? 'Dentro do esperado' : '';
+    var pj = /proje[çc][ãa]o de\s+([+-]?\d+(?:,\d+)?%)/i.exec(fr) || /esperad[oa]\s*\(([^)]+)\)/i.exec(fr);
+    var ant = /\((janeiro|fevereiro|março|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro):\s*([+-]?\d+(?:,\d+)?%)\)/i.exec(limpa(res && res.texto) + ' ' + limpa(exp && exp.texto));
+    if (pj) o.proj = pj[1].trim();
+    else if (exp) { var lp = /proje[çc][ãa]o[^:\n]*:\s*([^\n(]+)/i.exec(limpa(exp.texto)); if (lp) { var fx = /(queda|alta)?\s*(?:entre|de)?\s*(\d+(?:,\d+)?%?)\s*e\s*(\d+(?:,\d+)?%)/i.exec(lp[1]); o.proj = fx ? sinalPct(fx[1], fx[2].replace(/%?$/, '%')) + ' a ' + sinalPct(fx[1], fx[3]) : limpa(lp[1]); } }
+    if (ant) o.ant = { rot: maiuscula(ant[1]), v: sinalPct('', ant[2]).replace(/^(\d)/, '+$1') };
+    var depois = fr.split(';').slice(1).join(';').trim(); if (depois) o.extra = maiuscula(depois.replace(/\.?\s*$/, '.'));
+    var lt = res && /leitura:\s*([^\n]+)/i.exec(limpa(res.texto)); o.leitura = lt ? maiuscula(lt[1].trim()) : '';
+    return o;
+  }
+  function folhaDado2(ev, data, chave, fid) {
+    var o = detalheDado(ev, data); if (!o) return false;
+    var rr = ev.resultado || {}, sab = saberDe(ev.titulo), cor = /^−/.test(o.num) ? 'dn' : /^\+/.test(o.num) ? 'up' : '';
+    var h = '<div class="dd2"><p class="dd2-eti">Dado divulgado · ' + horaDe(rr.em || ev.em) + (rr.fonte || ev.fonte ? ' · ' + esc(rr.fonte || ev.fonte) : '') + '</p><h3>' + esc(semEmoji(ev.titulo)) + '</h3>' +
+      '<p class="dd2-rot">' + esc(o.rot) + '</p><div class="dd2-num"><strong>' + esc(o.num) + '</strong>' + (o.selo ? '<i class="dd2-selo">' + esc(o.selo) + '</i>' : '') + '</div>' +
+      (o.proj || o.ant ? '<div class="dd2-duas">' + (o.proj ? '<span><small>Projeção</small><b>' + esc(o.proj) + '</b></span>' : '') + (o.ant ? '<span><small>' + esc(o.ant.rot) + '</small><b>' + esc(o.ant.v) + '</b></span>' : '') + '</div>' : '') +
+      (o.extra ? '<p class="dd2-extra">' + esc(o.extra) + '</p>' : '') +
+      (o.leitura ? '<div class="dd2-leit"><p class="dd2-sub">Leitura da Mesa</p><p>' + glossar(esc(o.leitura)) + '</p></div>' : '') +
+      '<div class="dd2-links">' + (sab ? '<details class="dd2-row"><summary><span><b>' + esc(sab.q) + '</b><small>Por que o dado importa</small></span>' + SETA_D + '</summary><p>' + esc(sab.o) + '</p><p>' + esc(sab.p) + '</p></details>' : '') +
+      (o.txs.length ? '<button type="button" class="dd2-row" data-mesa-item="' + esc('tx:' + data + ':' + o.txs[0].id) + '"><span><b>Expectativa e resultado</b><small>' + (o.txs.length === 1 ? 'Texto publicado às ' : 'Textos publicados às ') + o.txs.map(function (t) { return horaDe(t.publicadoEm || t.criadoEm); }).join(' e ') + '</small></span>' + SETA_D + '</button>' : '') + '</div>' +
+      '<div class="dd2-bts">' + (fid ? '<button type="button" class="dd2-leve" data-item-grafico="' + esc(fid) + '">' + ic('<path d="M3.5 17l5-5 3.5 3 5.5-6.5 3 2.5"/>', 18) + 'No gráfico</button>' : '') + '<button type="button" class="dd2-ok" data-mesa-enviar="' + esc(chave) + '">' + I_ENVIAR + 'Enviar</button></div></div>';
+    abrirFolha(h, true, 'item');
+    return true;
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-item-grafico]'); if (!b) return;
+    e.stopPropagation(); var id = b.dataset.itemGrafico; fecharFolha(); irPara('agora'); setTimeout(function () { selecionarPonto(id); }, 300);
+  }, true);
   function abrirItemMesaUm(chave) {
     var pz = chave.split(':'), tipo = pz[0], data = pz[1], id = pz.slice(2).join(':');
     if (tipo === 'tx') {
       var t = textosDoDia(data).filter(function (x) { return x.id === id; })[0]; if (!t) return;
       verNovidade('diego:texto:' + id, 'dg-' + id);
+      if (AG2 && t.tipo === 'dado') { var xd = diaDaChave(data), evd = xd && (xd.d.agenda || []).filter(function (e) { return e.resultado && textosDoEvento(data, e.titulo).some(function (y) { return y.id === t.id; }); })[0];
+        if (evd) { var fd = fatosDoDia(xd.d).filter(function (y) { return y.id === evd.id || y.textoId === t.id; })[0]; if (folhaDado2(evd, data, 'ft:' + data + ':' + evd.id, fd && fd.id)) return; } }
       var rtF = resultadoDoTexto(t, data);
       var mtF = !rtF && dolarDoTexto(t, data, horaDe(t.publicadoEm || t.criadoEm));
       return abrirFolha('<p class="folha-eti">do Diego · ' + diaLongo(data).toLowerCase() + ' · ' + horaDe(t.publicadoEm || t.criadoEm) + '</p><h3>' + esc(rtF ? rtF.titulo : mtF ? mtF.manchete : t.titulo) + '</h3>' +
@@ -2885,6 +2953,7 @@
     var f = fatosDoDia(x.d).filter(function (y) { return y.id === id; })[0]; if (!f) return;
     var ev = (x.d.linhaDoTempo || []).filter(function (e) { return e.id === f.id; })[0] || (x.d.agenda || []).filter(function (e) { return e.id === f.id; })[0] || {};
     var link = urlSegura(ev.url || ev.fonteUrl || (ev.resultado && ev.resultado.url));
+    if (AG2 && f.agenda && ev.resultado && folhaDado2(ev, data, chave, f.id)) return;
     return abrirFolha('<p class="folha-eti">' + (f.agenda ? 'dado' : 'mercado') + ' · ' + diaLongo(data).toLowerCase() + ' · ' + horaDe(f.em) + '</p><h3>' + esc(f.titulo) + '</h3>' +
       // 09/12 (Diego: "o quadro está maior que a notícia, parece propaganda"): a notícia vem primeiro e o "Na sua mesa" fica discreto embaixo
       (function () { var rr = ev.resultado, ep = rr && rr.frase && typeof rr.realizado !== 'number' ? esperadoDaFrase(rr.frase) : null;
