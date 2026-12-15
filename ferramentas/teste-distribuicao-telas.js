@@ -32,7 +32,7 @@ const pal = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]
       const s = await p.waitForFunction(() => window.__seq, null, { timeout: 15000 }).then(h => h.jsonValue()).catch(() => null);
       await p.evaluate(() => { const x = document.querySelector('#folha [data-fechar]'); if (x) x.click(); }); await p.waitForTimeout(200);
       if (!s) continue;
-      vistos.push(s.capa); const C = s.cheia, cp = pal(s.capa), T = s.telas, nome = '"' + s.capa + '"';
+      vistos.push(s.capa); const antes = falhas; const C = s.cheia, cp = pal(s.capa), T = s.telas, nome = '"' + s.capa + '"';
       T.forEach((t, k) => {
         const ps = t.pecas.filter(q => !q.pe);
         ps.forEach(q => { if (q.titulo && q.tx && pal(q.tx).every(w => cp.includes(w))) erro(nome + ': tela ' + (k + 1) + ' repete a capa ("' + q.tx + '")'); });
@@ -43,6 +43,7 @@ const pal = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]
           if (ant.length && !ant.some(q => q.bloco) && T[k - 1].usado + t.usado <= C) erro(nome + ': telas ' + k + ' e ' + (k + 1) + ' cabem numa só');
         }
       });
+      if (falhas > antes) console.log('   telas de ' + nome + ': ' + T.map((t, k) => (k + 1) + '=' + Math.round(t.usado) + '/' + Math.round(t.cap) + '[' + t.pecas.map(q => Math.round(q.h) + (q.titulo ? 't' : q.nova ? 'n' : q.pe ? 'f' : '')).join(',') + ']').join(' '));
       if (/^ata do copom · resultado/i.test(s.capa) && T.length > 4) erro(nome + ': ' + T.length + ' telas (cabe em 4 com "O que é o Copom?")');
     }
   }

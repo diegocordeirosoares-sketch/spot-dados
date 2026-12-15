@@ -1003,23 +1003,25 @@
         return { pags: pags, usado: usado, y: yv, FH: FHv, cap: cap, nCapa: nCapa, resto: KIK.resto };
       }
       var quaseVazia = function (m, k) { var l = m.pags[k]; return k > 0 && l.length && m.usado[k] < CHEIA * .3 && !unid[l[0].u].nova && !unid[l[0].u].bloco; };
+      // nenhuma tela com uma frase solta (15/12): testa a capa com menos blocos (a foto volta a crescer) e fica com a montagem
+      // de menos telas; empatou, a que não deixa tela quase vazia e depois a mais equilibrada
+      var vazias = function (m) { return m.pags.filter(function (l, k) { return quaseVazia(m, k); }).length; };
+      var menor = function (m) { var v = Infinity; m.pags.forEach(function (l, k) { if (k && l.length && !unid[l[0].u].nova) v = Math.min(v, m.usado[k]); }); return v; };
       var M = montar(null);
-      // nenhuma tela com uma frase solta: se a última tela de conteúdo ficou quase vazia, ela pega o último bloco da anterior
-      (function () {
-        var L2 = M.pags.length - 1; while (L2 > 0 && !M.pags[L2].length) L2--; var P2 = L2 - 1;
-        if (L2 < 1 || !quaseVazia(M, L2)) return;
-        if (P2 === 0) { // a anterior é a capa: a capa fica com um bloco a menos e a foto volta a crescer
-          if (M.nCapa < 2) return; var M2 = montar(M.nCapa - 1);
-          if (M2.pags.length <= M.pags.length && !M2.pags.some(function (l, k) { return quaseVazia(M2, k); })) M = M2;
-          return;
-        }
-        var pags = M.pags, usado = M.usado, uP = unid[pags[P2][pags[P2].length - 1].u];
-        if (uP.nova || uP.bloco) return;
+      if (vazias(M)) for (var nc = M.nCapa - 1; nc >= 0; nc--) {
+        var M2 = montar(nc), n1 = M.pags.filter(function (l) { return l.length; }).length, n2 = M2.pags.filter(function (l) { return l.length; }).length;
+        if (n2 < n1 || (n2 === n1 && (vazias(M2) < vazias(M) || (vazias(M2) === vazias(M) && menor(M2) > menor(M))))) M = M2;
+      }
+      // tela de conteúdo ainda quase vazia: pega o último bloco da tela anterior (que não seja a capa), se isso equilibrar as duas
+      M.pags.forEach(function (l, L2) {
+        var P2 = L2 - 1, pags = M.pags, usado = M.usado;
+        if (P2 < 1 || !quaseVazia(M, L2) || !pags[P2].length) return;
+        var uP = unid[pags[P2][pags[P2].length - 1].u]; if (uP.nova || uP.bloco) return;
         var unsP = pags[P2].map(function (q) { return q.u; }).filter(function (v, i, a) { return a.indexOf(v) === i && !unid[v].pe; }); if (unsP.length < 2) return;
         var ult = unsP[unsP.length - 1], mv = pags[P2].filter(function (q) { return q.u >= ult; }), hm = mv.reduce(function (n, q) { return n + q.h; }, 0);
         if (usado[L2] + hm > M.cap(L2) || Math.min(usado[P2] - hm, usado[L2] + hm) <= usado[L2]) return;
         pags[P2] = pags[P2].slice(0, pags[P2].length - mv.length); usado[P2] -= hm; pags[L2] = mv.concat(pags[L2]); usado[L2] += hm;
-      })();
+      });
       var pags = M.pags, cap = M.cap; y = M.y; FH = M.FH; KIK.resto = M.resto;
       var yTit = y; y += altTit + 10;
       if (!pags[0].length && !soCapa) { var desce = (foto ? PE_LIVRE - (pags.length > 1 ? 100 : 20) : (FEED ? 800 : 1100)) - y; if (desce > 0) { yTit += desce; FH += desce; } }
