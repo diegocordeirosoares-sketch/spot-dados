@@ -154,6 +154,55 @@ def conferir_manha(d):
             x['titulo'] = limpar(x['titulo'])
 
 
+ATUALIZAVEIS = {'expectativa', 'vies', 'agenda', 'fechamento'}  # igual ao enviar_gerencial.py
+
+
+def liberar_caixa(pasta, d):
+    """15/12/2026: a rotina manda o fechamento (17h51) segundos ANTES da cotação das 17h. A trava conferia a % do
+    texto com a cotação velha (15h35) e o fechamento certo ficou retido na caixa. Agora, cada cotação nova confere
+    de novo os textos de hoje retidos na caixa: o que passa na MESMA trava com os dados novos vai ao ar como iria
+    (só com "Publicar direto" ligado). O que continua com problema fica na caixa para o Diego."""
+    cfg = ler_json(os.path.join(pasta, 'config.json')) or {}
+    cx = os.path.join(pasta, 'caixa')
+    if not cfg.get('autoPublicarDado') or not os.path.isdir(cx):
+        return []
+    hoje = d['edicao']['data']
+    no_ar = ler_json(os.path.join(pasta, 'diego.json'))
+    liberados = []
+    for n in sorted(os.listdir(cx)):
+        if not n.startswith(hoje.replace('-', '')) or not n.endswith('.json'):
+            continue
+        it = ler_json(os.path.join(cx, n))
+        if not it or not it.get('bloqueio') or it.get('origem') != 'rotina':
+            continue
+        if problemas(it.get('titulo', '') + '\n' + it.get('texto', '') + '\n' + (it.get('resumo') or ''), it.get('tipo'), d, hoje_iso=hoje):
+            continue
+        if not no_ar or no_ar.get('data') != hoje:
+            if no_ar:
+                os.makedirs(os.path.join(pasta, 'historico'), exist_ok=True)
+                with open(os.path.join(pasta, 'historico', no_ar['data'] + '.json'), 'w', encoding='utf-8') as fh:
+                    json.dump(no_ar, fh, ensure_ascii=False, indent=2)
+            no_ar = {'versao': 1, 'data': hoje, 'audio': None, 'textos': []}
+        it.pop('bloqueio', None)
+        it['publicadoEm'] = agora().replace(microsecond=0).isoformat()
+        tipo = it.get('tipo')
+        no_ar['textos'] = [t for t in no_ar.get('textos', []) if t.get('id') != it['id'] and not (tipo in ATUALIZAVEIS and t.get('tipo') == tipo)] + [it]
+        no_ar['atualizadoEm'] = it['publicadoEm']
+        os.remove(os.path.join(cx, n))
+        liberados.append(it.get('titulo') or n)
+    if liberados:
+        with open(os.path.join(pasta, 'diego.json'), 'w', encoding='utf-8') as fh:
+            json.dump(no_ar, fh, ensure_ascii=False, indent=2)
+    return liberados
+
+
+def ler_json(caminho):
+    if not os.path.exists(caminho):
+        return None
+    with open(caminho, encoding='utf-8') as fh:
+        return json.load(fh)
+
+
 def completar(d):
     d.setdefault('feriado', False)
     d.setdefault('mercadoFechado', False)
@@ -274,6 +323,11 @@ def main():
         completar(d)
         with open(caminho, 'w', encoding='utf-8') as fh:
             json.dump(d, fh, ensure_ascii=False, indent=2)
+        if a.cmd in ('ponto', 'manha'):
+            lib = liberar_caixa(pasta, d)
+            if lib:
+                print('liberado da caixa (passou na trava com a cotação nova): ' + '; '.join(lib))
+                msg += ' · no ar: ' + '; '.join(lib)
         git(pasta, 'add', '-A')
         if git(pasta, 'diff', '--cached', '--quiet', ok=True).returncode == 0:
             print('nada mudou'); return
