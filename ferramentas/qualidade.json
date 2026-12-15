@@ -32,6 +32,12 @@
       "area": "segurança"
     },
     {
+      "nome": "Contatos do gerencial (só o Diego vê)",
+      "cmd": "node ferramentas/teste-contatos.mjs",
+      "nivel": "critico",
+      "area": "segurança"
+    },
+    {
       "nome": "Perfil no servidor",
       "cmd": "node ferramentas/teste-perfil.mjs",
       "nivel": "critico",

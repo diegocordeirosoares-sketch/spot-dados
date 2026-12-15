@@ -5,6 +5,7 @@
 // O aviso usa Web Push (RFC 8030/8291/8292) só com WebCrypto, sem biblioteca externa.
 
 import { tratarConta } from './conta.js';
+import { listarContatos } from './admin.js';
 
 const ORIGENS = ['https://app.mesadecambio.com.br', 'https://diegocordeirosoares-sketch.github.io'];
 const SERVICOS_PUSH = /^(fcm\.googleapis\.com|android\.googleapis\.com|web\.push\.apple\.com|[a-z0-9.-]+\.push\.apple\.com|updates\.push\.services\.mozilla\.com|[a-z0-9.-]+\.push\.services\.mozilla\.com|[a-z0-9.-]+\.notify\.windows\.com)$/;
@@ -225,6 +226,12 @@ export async function tratar(req, env) {
   // 07/12: perfil com e-mail e código (worker/src/conta.js)
   if (ehConta) {
     const r = await tratarConta(u.pathname, b, env, req.headers.get('CF-Connecting-IP') || '', env.FETCH || fetch);
+    return json(req, r[0], r[1]);
+  }
+
+  // 15/12: área Contatos do gerencial (worker/src/admin.js), só com a chave do GitHub do Diego
+  if (u.pathname === '/admin/contatos') {
+    const r = await listarContatos(b, env, req.headers.get('CF-Connecting-IP') || '', env.FETCH || fetch);
     return json(req, r[0], r[1]);
   }
 
