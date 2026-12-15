@@ -78,7 +78,12 @@
       "tipo": "dados-br",
       "titulo": "Ata do Copom",
       "descricao": "Documento que detalha a decisão da semana passada, quando a Selic foi mantida em 13,75%. Mostra como o Banco Central vê inflação, atividade e os próximos passos dos juros.",
-      "fonte": "Banco Central"
+      "fonte": "Banco Central",
+      "resultado": {
+        "frase": "Tom de cautela: riscos de inflação pendem para cima e atividade desacelera",
+        "em": "2026-12-15T08:00:00-03:00",
+        "fonte": "Banco Central"
+      }
     },
     {
       "id": "a2",
@@ -245,5 +250,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-15T06:29:55-03:00"
+  "atualizadoEm": "2026-12-15T08:12:45-03:00"
 }
