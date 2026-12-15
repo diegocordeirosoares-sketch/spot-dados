@@ -1,75 +1,18 @@
 {
   "versao": 1,
-  "data": "2026-12-14",
-  "audio": {
-    "id": "20261214-090552",
-    "url": "https://app.mesadecambio.com.br/audios/20261214-090504.m4a",
-    "titulo": "Áudio da manhã",
-    "resumo": null,
-    "duracaoSeg": 111,
-    "em": "2026-12-14T09:05:52-03:00"
-  },
+  "data": "2026-12-15",
+  "audio": null,
   "textos": [
     {
-      "id": "20261214-063011-vies-3506",
-      "tipo": "vies",
-      "titulo": "Viés para a abertura · 14/12",
-      "texto": "*Viés para a abertura - 14/12*\n\n*leve alta* ▲ na abertura. No radar: o *boletim Focus, às 8h25*, e a *balança comercial semanal, às 15h*.",
-      "resumo": "Leve alta na abertura",
-      "criadoEm": "2026-12-14T06:30:11-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-14T06:30:11-03:00"
-    },
-    {
-      "id": "20261214-063014-agenda-caf3",
-      "tipo": "agenda",
-      "titulo": "Agenda do câmbio · 14/12",
-      "texto": "*AGENDA DO CÂMBIO DA SEGUNDA-FEIRA - 14/12*\n\n• *08:25* - Boletim Focus (Banco Central)\n• *15:00* - Balança comercial semanal\n• *23:00* - China: vendas no varejo e produção industrial de novembro\n• *Hoje* - Cúpula do G20 em Miami\n• *Hoje* - Balanço da Oracle, após o fechamento de Nova York\n\n*Terça (15/12):* ata do Copom (8h) e inflação ao produtor nos EUA (10h30)",
-      "resumo": "8h25 boletim Focus; 15h balança comercial semanal",
-      "criadoEm": "2026-12-14T06:30:14-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-14T06:30:14-03:00"
-    },
-    {
-      "id": "20261214-081638-expectativa-dado-d9ce",
-      "tipo": "expectativa-dado",
-      "titulo": "Boletim Focus · 8h25",
-      "texto": "*EXPECTATIVA - Boletim Focus (8h25) - 14/12*\n\n*Na semana passada*\n• *Dólar:* R$ 5,60 no fim de 2026 e R$ 5,50 no fim de 2027\n• *Inflação (IPCA) 2026:* 5,18%\n• *Selic:* 13,75% no fim de 2026\n\n• *Projeção de dólar mais alta* → mercado vê o real mais fraco à frente ▲\n• *Projeção de inflação mais alta* → reforça juros altos por mais tempo\n\n*Amanhã, 8h:* ata do Copom.",
-      "resumo": "Na semana passada, o mercado via o dólar a R$ 5,60 no fim de 2026",
-      "criadoEm": "2026-12-14T08:16:38-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-14T08:16:38-03:00"
-    },
-    {
-      "id": "20261214-083258-dado-1469",
-      "tipo": "dado",
-      "titulo": "Boletim Focus · resultado",
-      "texto": "*RESULTADO - Boletim Focus - 14/12*\n\n• *Dólar:* *R$ 5,60* no fim de 2026 e *R$ 5,50* no fim de 2027 (sem mudança)\n• *Inflação (IPCA) 2026:* *5,20%* (antes: 5,18%) ▲ 4ª alta seguida\n• *Inflação (IPCA) 2027:* 5,32% (sem mudança)\n• *Selic:* 13,00% no fim de 2027 (sem mudança)\n• *PIB 2026:* 1,70% (sem mudança)\n\n*Leitura:* a projeção para o dólar não mudou. A de inflação subiu de novo, o que reforça juros altos por mais tempo no Brasil.\n\n*Dólar:* o mercado abre às 9h.\n*Amanhã, 8h:* ata do Copom.",
-      "resumo": "Projeção de dólar mantida em R$ 5,60 no fim de 2026; inflação sobe para 5,20%",
-      "criadoEm": "2026-12-14T08:32:58-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-14T08:32:58-03:00"
-    },
-    {
-      "id": "20261214-084553-expectativa-9827",
+      "id": "20261215-062958-expectativa-6eb8",
       "tipo": "expectativa",
-      "titulo": "Expectativa do dólar · 14/12 (8h45)",
-      "texto": "*EXPECTATIVA DO DÓLAR HOJE - 14/12*\n\n*Termômetros do pré-mercado (8h45)*\n• *Brasil exterior (EWZ):* -0,1% (estável)\n• *Emergentes (EEM):* -0,6% ▼\n• *Dólar global (DXY):* 105,76 (+0,2%) ▲\n• *Nasdaq futuro:* +0,2% ▲\n• *Petróleo Brent:* +1,5% ▲\n\n_Sexta: dólar R$ 5,750 | PTAX R$ 5,7407_\n\n*Da noite para cá*\n• *Brasília:* Congresso promulgou a emenda do ajuste fiscal.\n• *Exterior:* Trump sancionou o projeto que evita a paralisação do governo dos EUA; minério de ferro cai 3%.\n\n*Hoje:* Focus manteve dólar de 2026 em R$ 5,60 | cúpula do G20 em Miami\n\n*DESTAQUE DO DIA*\n*15h → balança comercial semanal*\nAgenda leve hoje; o foco da semana é a ata do Copom, amanhã às 8h.",
-      "resumo": "Dólar global sobe 0,2% e emergentes caem 0,6% antes da abertura",
-      "criadoEm": "2026-12-14T08:45:53-03:00",
+      "titulo": "Expectativa do dólar · 15/12",
+      "texto": "*EXPECTATIVA DO DÓLAR HOJE - 15/12*\n\n*Termômetros do pré-mercado (6h25)*\n• *Dólar global (DXY):* 105,99 (+0,1%) ▲\n• *Juros EUA 10 anos:* 4,86% (fechamento de segunda)\n• *Nasdaq futuro:* +0,6% ▲\n• *Minério de ferro (China):* -0,5% ▼ 4ª queda seguida\n\n_Ontem: dólar R$ 5,773 | PTAX R$ 5,7686_\n\n*Da noite para cá*\n• *China:* produção industrial desacelerou pelo 2º mês seguido; bolsas da Ásia fecharam em queda.\n• *EUA:* balanço da Oracle veio acima do esperado e os futuros de Nova York sobem.\n\n*Hoje:* 10h30 inflação ao produtor nos EUA | falas de dirigentes do Fed\n\n*DESTAQUE DO DIA*\n*8h → ata do Copom*\nMercado quer entender por quanto tempo a Selic fica em 13,75%.",
+      "resumo": "Ontem o dólar fechou a R$ 5,773; hoje tem ata do Copom às 8h",
+      "criadoEm": "2026-12-15T06:29:58-03:00",
       "origem": "rotina",
-      "publicadoEm": "2026-12-14T08:45:53-03:00"
-    },
-    {
-      "id": "20261214-175113-fechamento-75a8",
-      "tipo": "fechamento",
-      "titulo": "Fechamento do câmbio - 14/12",
-      "texto": "*FECHAMENTO DO CÂMBIO - 14/12*\n\n• *Dólar:* R$ 5,773 (+0,41%) ▲\n• *PTAX dólar:* R$ 5,7686\n• *PTAX euro:* R$ 6,1961\n• *Ibovespa:* perto de 163,9 mil (-0,8%)\n\n*O filme do dia*\n• *Abertura:* dólar abriu em alta de 0,35%, acompanhando o dólar mais forte no mundo.\n• *8h25:* Focus manteve o dólar em R$ 5,60 no fim de 2026; a inflação projetada subiu para 5,20%.\n• *Manhã:* máxima do dia (+0,66%), com minério de ferro em queda de 3%; à tarde, o dólar andou de lado.\n\n*Em uma frase:* dólar devolveu parte da queda de sexta, puxado pelo exterior e sem notícia local de peso.\n\n*Terça (15/12):* ata do Copom (8h), IGP-10 (8h) e inflação ao produtor nos EUA (10h30).\n\n_Mesa de Câmbio_\n_Informação para decisões financeiras._",
-      "resumo": "Dólar fecha em alta de 0,41%, a R$ 5,773",
-      "criadoEm": "2026-12-14T17:51:13-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-14T17:51:13-03:00"
+      "publicadoEm": "2026-12-15T06:29:58-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-14T17:51:13-03:00"
+  "atualizadoEm": "2026-12-15T06:29:58-03:00"
 }
