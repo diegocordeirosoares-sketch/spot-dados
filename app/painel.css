@@ -2757,3 +2757,15 @@ body.ag2 .ou-duo{display:flex;align-items:center;justify-content:center;gap:18px
 body.ag2 .ou-foto{width:84px;height:84px;border-radius:18px;object-fit:cover;box-shadow:0 6px 18px rgba(0,0,0,.18)}
 body.ag2 .ou-duo .ou-spot{margin:0}
 body.ag2 .ou-quem{margin:-4px 0 6px;text-align:center;font-size:13px;color:#6B7079}
+
+/* 15/12 (Diego): perfil incompleto visível no alto; a próxima linha acende; nota do $pot ao preencher */
+body.ag2 .marca-bt{position:relative}
+body.ag2 .marca-bt.pf-incompleto:after{content:"";position:absolute;right:-3px;top:2px;width:8px;height:8px;border-radius:50%;background:#E8C15A;box-shadow:0 0 0 2px #0F1114}
+body.ag2 .pf-inc{margin:8px 0 2px;font-size:13px;color:#8A6A12}
+body.ag2 .pf-item.pf-prox{position:relative;background:rgba(47,168,102,.08);border-radius:10px;box-shadow:inset 3px 0 0 #2FA866}
+body.ag2 .pf-item.pf-prox span{padding-left:8px}
+body.ag2 .pf-item.pf-prox b{color:#1E7A45}
+body.ag2 .pf-item.pf-falta:not(.pf-prox) b{color:#8A8F96}
+body.ag2 .pf-nota{display:flex;align-items:center;gap:10px;margin:10px 0 4px;padding:8px 12px 8px 8px;border-radius:14px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.06);font-size:13.5px;color:#2A2F35;text-align:left}
+body.ag2 .pf-nota-spot{width:44px;flex:0 0 auto}
+body.ag2 .pf-nota-spot svg{width:44px;height:auto;display:block}

@@ -3337,7 +3337,9 @@
     var primeiro = !semFoco && f.querySelector('input'); if (primeiro) setTimeout(function () { primeiro.focus(); }, 250);
     return f;
   }
-  function fecharFolha() { if (AG2 && estado.aba === 'meu' && estado.dados) setTimeout(function () { renderMeu(estado.dados); }, 0); VOLTA_PAINEL = false; VOLTA_SPOT = false; marcarAlertas(false); var f = $('#folha'); if (!f) return; f.classList.remove('aberta'); setTimeout(function () { f.hidden = true; }, 250); }
+  // 15/12 (Diego): na parte de cima, um ponto na marca mostra que o perfil está incompleto
+  function marcarPerfilIncompleto() { var mb = document.querySelector('.marca-bt'); if (mb) mb.classList.toggle('pf-incompleto', !!window.SpotPerfil && faltaNoPerfil().length > 0); }
+  function fecharFolha() { if (AG2) setTimeout(marcarPerfilIncompleto, 0); if (AG2 && estado.aba === 'meu' && estado.dados) setTimeout(function () { renderMeu(estado.dados); }, 0); VOLTA_PAINEL = false; VOLTA_SPOT = false; marcarAlertas(false); var f = $('#folha'); if (!f) return; f.classList.remove('aberta'); setTimeout(function () { f.hidden = true; }, 250); }
   // Avisos com o app fechado (Fase 3): bloco dentro da folha do alerta. SpotAvisos fica em lib/avisos.js
   function blocoAvisos() {
     var A = window.SpotAvisos; if (!A || !EM_WEB) return '';
@@ -4224,7 +4226,7 @@
     var p = perfil(), lado = nomeDoLado(), vs = vencs().filter(function (x) { return diasAte(x.data) >= 0; });
     var ap = window.SpotPerfil && SpotPerfil.apelido();
     var itens = [
-      window.SpotPerfil ? ['perfil', ap ? '@' + ap : 'Perfil', !faltaNoPerfil().length ? 'completo' : faltaNoPerfil().length === 1 ? 'falta pouco' : ap ? 'falta o e-mail' : 'criar', ICONES.perfil] : null,
+      window.SpotPerfil ? ['perfil', ap ? '@' + ap : 'Perfil', !faltaNoPerfil().length ? 'completo' : AG2 ? 'incompleto · ' + (3 - faltaNoPerfil().length) + ' de 3' : faltaNoPerfil().length === 1 ? 'falta pouco' : ap ? 'falta o e-mail' : 'criar', ICONES.perfil] : null,
       // 14/12 (Diego): um usuário não achou onde ligar os alertas. Eles entram também aqui, com o estado ao lado.
       ['avisos', 'Alertas', estadoAvisos(), ICONES.alertas],
       ['lado', 'Meu lado', lado || 'contar', ICONES.lado],
@@ -4306,11 +4308,12 @@
     // e "Completar perfil" segue um campo por vez. Nada é obrigatório.
     var aviso = arguments[2] || '', log = SC.logado(), falta = faltaNoPerfil(), feitos = 3 - falta.length;
     var linha = function (id, rot, val, vazio) {
-      return '<button type="button" class="pf-item' + (val ? '' : ' pf-falta') + '" data-pf="' + id + '"><span>' + rot + '</span><b>' + (val ? esc(val) : vazio) + '</b>' + SETA_PN + '</button>';
+      return '<button type="button" class="pf-item' + (val ? '' : ' pf-falta') + (AG2 && !val && falta[0] === id ? ' pf-prox' : '') + '" data-pf="' + id + '"><span>' + rot + '</span><b>' + (val ? esc(val) : vazio) + '</b>' + SETA_PN + '</button>';
     };
     f = abrirFolha('<div class="pn-cab"><small>$pot</small><h3>Perfil</h3></div>' +
       '<div class="pf-medidor" aria-label="Perfil ' + feitos + ' de 3"><i class="pf-barra">' + PF_PASSOS.map(function (x) { return '<b' + (falta.indexOf(x) < 0 ? ' class="ok"' : '') + '></b>'; }).join('') + '</i><small>' + (falta.length ? feitos + ' de 3 · ' + (falta.length === 1 ? 'falta pouco' : 'opcional') : 'completo') + '</small></div>' +
-      '<p class="pf-ok-msg" role="status">' + esc(aviso) + '</p>' +
+      (AG2 && falta.length ? '<p class="pf-inc">Seu perfil está incompleto. Nada é obrigatório.</p>' : '') +
+      (AG2 && aviso ? '<p class="pf-ok-msg pf-nota" role="status"><span class="pf-nota-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('pfn-') : '') + '</span><span>' + esc(aviso) + '</span></p>' : '<p class="pf-ok-msg" role="status">' + esc(aviso) + '</p>') +
       '<div class="pf-itens">' + linha('apelido', 'Apelido', SC.apelido() ? '@' + SC.apelido() : '', 'Como te chamo?') +
         linha('email', 'E-mail', log ? SC.email() : '', 'Guardar com e-mail') +
         linha('telefone', 'Telefone', SC.telefone() ? foneBR(SC.telefone()) : '', log ? 'Se quiser contato' : 'Depois do e-mail') + '</div>' +
@@ -4332,7 +4335,8 @@
     if (a === 'apelido' || a === 'email' || a === 'telefone') {
       if (a === 'telefone' && SC && !SC.logado()) a = 'email'; // o telefone fica na conta: primeiro o e-mail
       if (a === 'email' && SC && SC.logado()) return;
-      return folhaPasso(a, { seguir: true });
+      // 15/12 (Diego): tocando numa linha, preenche só ela e volta ao resumo, com a próxima acesa e uma nota do $pot
+      return folhaPasso(a, { seguir: !AG2 });
     }
     folhaConta(a === 'perfil' ? null : a);
   });
@@ -4389,7 +4393,8 @@
       if (prox) return folhaPasso(prox, { seguir: true, primeira: op.primeira, aviso: aviso });
       if (fl.length) marcarLembrete(); // pulou algo: o $pot lembra depois de alguns dias
       if (op.primeira && !fl.length) { fecharFolha(); return; }
-      folhaConta(null, null, aviso || (fl.length ? 'Pronto. Quando quiser, é só completar aqui.' : 'Perfil completo. Obrigado!'));
+      var NOME_PF = { apelido: 'o apelido', email: 'o e-mail', telefone: 'o telefone' };
+      folhaConta(null, null, aviso || (fl.length ? (AG2 ? 'Anotado. Quando quiser, o próximo é ' + NOME_PF[fl[0]] + '.' : 'Pronto. Quando quiser, é só completar aqui.') : 'Perfil completo. Obrigado!'));
     };
     if (pular) pular.onclick = function () {
       conta('perfil/pular/' + passo);
@@ -5384,7 +5389,7 @@
     // 13/12 (Diego): quem volta para trocar o lado vê o valor e a data que deu na entrada (eles viraram uma conta do Meu dólar)
     var atual = perfil(), vi = lerLista('spot-vencs').filter(function (x) { return x.origem === 'inicio'; })[0];
     if (atual && !atual.valor && vi) atual = Object.assign({}, atual, { valor: vi.valor, moeda: vi.moeda, data: vi.data });
-    RODA.inicio({ direto: !!direto, atual: atual, taxa: t.taxa, sentido: t.sentido, cotacao: t.cotacao, limite: limiteUSD(),
+    RODA.inicio({ novo: AG2, direto: !!direto, atual: atual, taxa: t.taxa, sentido: t.sentido, cotacao: t.cotacao, limite: limiteUSD(),
       destino: retSpot, aoEvento: conta,
       aoTerminar: function (p) {
         try { localStorage.setItem('spot-inicio-visto', '1'); localStorage.setItem('spot-perfil-perguntou', '1'); } catch (e) {}
@@ -5629,7 +5634,7 @@
     cabecalho(d);
     var tocando = Array.prototype.some.call(document.querySelectorAll('.player audio'), function (a) { return !a.paused; });
     if (!tocando) renderAgora(d);
-    renderMexeu(d); if (!tocando) renderVem(d); renderConsulta(d); if (EM_WEB) renderMesa(d); if (AG2) renderMeu(d);
+    renderMexeu(d); if (!tocando) renderVem(d); renderConsulta(d); if (EM_WEB) renderMesa(d); if (AG2) { renderMeu(d); marcarPerfilIncompleto(); }
     if (spot) { var dec = spot.atualizar(d); rodape(dec); reagir(dec); if (EM_WEB) { antenaWeb(d, dec); conferirAlertas(d); completarPerfil(); if (!conferirVencimentos.feito) { conferirVencimentos.feito = 1; setTimeout(conferirVencimentos, 2500); if (AG2) setTimeout(conferirAlarmesCheck, 9000); } if (!recados.t) recados.t = setTimeout(function () { recados(estado.dados); }, 4000); cicloPlacar(); } }
   }
 

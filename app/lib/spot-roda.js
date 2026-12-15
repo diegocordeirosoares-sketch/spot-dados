@@ -181,6 +181,18 @@
     '.sr-dig button{height:36px;padding:0 18px;border:0;border-radius:999px;background:#17191B;color:#fff;font:600 14px Manrope,system-ui,sans-serif;cursor:pointer}',
     '.sr-dig button:disabled{background:#D8D4CC;color:#8E8A82;cursor:default}',
     '.sr-ini .sr-btn{background:#17191B;color:#fff;border-radius:999px}',
+    // 15/12 (Diego): primeira abertura nova: marca da Mesa no alto, botões verdes na cor do $pot, lista mais visível
+    '.sr-novo .sr-btn{background:#2FA866;color:#fff;font-weight:650}',
+    '.sr-novo .sr-btn:disabled{background:#2FA866;opacity:.4}',
+    '.sr-novo .sr-marca{height:30px;width:auto;filter:invert(1) hue-rotate(180deg)}',
+    '.sr-novo .sr-fita{align-items:center;padding-bottom:10px}',
+    '.sr-novo .sr-opc{color:#8F8A80}',
+    '.sr-novo .sr-opc.c{color:#17191B;font-weight:650}',
+    '.sr-rw-aberta{-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)}',
+    '.sr-pe{margin:auto 0 0;display:flex;flex-direction:column;gap:12px;align-items:center}',
+    '.sr-pe .sr-btn{display:flex;align-items:center;justify-content:center;gap:8px}',
+    '.sr-pe .sr-leve,.sr-pular2{background:none;border:0;padding:6px;font:500 14px Manrope,system-ui,sans-serif;color:#1E7A45;cursor:pointer}',
+    '.sr-novo .sr-tela[data-t="1"] .sr-pe{margin-top:18px}',
     '.sr-ini .sr-leve{color:#7A766E}',
     '.sr-ini .sr-x{border:0;background:#DDD9D0;color:#2A2C2E}',
     '.sr-ini .sr-volta{border:0;background:#17191B;color:#fff}'
@@ -248,7 +260,8 @@
 
   // ---------- roda ----------
   function Roda(itens, aoMudar, aoTocar) {
-    var wrap = el('div', 'sr-rw'), roda = el('div', 'sr-roda');
+    var aberta = RODA_ABERTA; RODA_ABERTA = false;
+    var wrap = el('div', 'sr-rw' + (aberta ? ' sr-rw-aberta' : '')), roda = el('div', 'sr-roda');
     wrap.appendChild(el('div', 'sr-mira')); wrap.appendChild(roda);
     roda.innerHTML = itens.map(function (o) { return '<div class="sr-opc' + (o.novo ? ' novo' : '') + '" role="option">' + esc(o.t) + (aoTocar ? '<i class="sr-ir" aria-hidden="true">›</i>' : '') + '</div>'; }).join('');
     roda.setAttribute('role', 'listbox');
@@ -257,7 +270,7 @@
       var c = roda.scrollTop + roda.clientHeight / 2, mais = 0, md = 1e9;
       opcs.forEach(function (o, i) {
         var d = (o.offsetTop + o.offsetHeight / 2 - c) / 52, a = Math.max(-1, Math.min(1, d / 3));
-        o.style.transform = 'rotateX(' + (-a * 62) + 'deg) scale(' + (1 - Math.abs(a) * .18) + ')';
+        o.style.transform = aberta ? 'rotateX(' + (-a * 28) + 'deg) scale(' + (1 - Math.abs(a) * .06) + ')' : 'rotateX(' + (-a * 62) + 'deg) scale(' + (1 - Math.abs(a) * .18) + ')';
         var cc = Math.abs(d) < .5; o.classList.toggle('c', cc); o.setAttribute('aria-selected', cc);
         if (Math.abs(d) < md) { md = Math.abs(d); mais = i; }
       });
@@ -277,6 +290,7 @@
     return { el: wrap, centrar: centrar, ir: ir, atual: function () { return atual; }, opc: function (i) { return opcs[i]; } };
   }
 
+  var RODA_ABERTA = false; // 15/12 (Diego): na primeira abertura nova, a lista de lados fica à vista (menos curva e menos apagada)
   function etapasHTML() { return '<div class="sr-etapas"><div class="sr-barras"><i></i><i></i><i></i></div><p><b></b><span></span></p></div>'; }
   function etapa(raizEl, n, txt) {
     var e = raizEl.querySelector('.sr-etapas'); e.classList.add('on');
@@ -291,15 +305,15 @@
   function inicio(op) {
     css(); op = op || {};
     var hoje = new Date().toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short', timeZone: 'America/Sao_Paulo' }).replace(/\./g, '').replace(',', '');
-    var o = el('div', NS + ' sr-ini'); o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Boas-vindas do $pot');
+    var o = el('div', NS + ' sr-ini' + (op.novo ? ' sr-novo' : '')); o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Boas-vindas do $pot');
     var dentro = el('div', 'sr-in'); o.appendChild(dentro);
     dentro.innerHTML =
-      '<div class="sr-fita"><b>Mesa de Câmbio</b><span>' + '<em data-data style="font-style:normal">' + (op.direto ? '' : 'USD/BRL · ' + esc(hoje)) + '</em><button class="sr-x" type="button" data-sair aria-label="Fechar"' + (op.direto ? '' : ' hidden') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' + '</span></div>' + etapasHTML() +
+      '<div class="sr-fita">' + (op.novo ? '<img class="sr-marca" src="imagens/marca-mesa.png" alt="Mesa de Câmbio" width="86" height="30">' : '<b>Mesa de Câmbio</b>') + '<span>' + '<em data-data style="font-style:normal">' + (op.direto ? '' : 'USD/BRL · ' + esc(hoje)) + '</em><button class="sr-x" type="button" data-sair aria-label="Fechar"' + (op.direto ? '' : ' hidden') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' + '</span></div>' + etapasHTML() +
       '<section class="sr-tela" data-t="0"><div style="flex:0 0 ' + Math.round(Math.min(290, innerHeight * .34)) + 'px"></div><h1>Quanto vale<br>um dólar?</h1>' +
-        '<p class="sr-sub">Depende do que você precisa fazer com ele, e de quando.</p><p class="sr-diz">Eu acompanho o dólar e explico o que mexe com ele, para você decidir com calma.</p><p class="sr-dica"><i></i>Toque no $pot</p></section>' +
+        '<p class="sr-sub">Depende do que você precisa fazer com ele, e de quando.</p><p class="sr-diz">Eu acompanho o dólar e explico o que mexe com ele, para você decidir com calma.</p>' + (op.novo ? '<div class="sr-pe"><button class="sr-btn" type="button" data-conhecer>Conhecer o $pot <span aria-hidden="true">›</span></button><button class="sr-leve" type="button" data-so-acomp>Só quero acompanhar</button></div>' : '<p class="sr-dica"><i></i>Toque no $pot</p>') + '</section>' +
       '<section class="sr-tela" data-t="1"><div class="sr-balao" style="left:24px;top:calc(env(safe-area-inset-top,0px) + 106px);width:250px">Qual é o seu lado no dólar?</div>' +
         '<div style="flex:0 0 ' + Math.round(Math.min(150, Math.max(70, innerHeight * .18))) + 'px"></div><div data-roda></div><p class="sr-leg"></p>' +
-        '<p class="sr-toque">toque no seu lado</p></section>' +
+        (op.novo ? '<div class="sr-pe"><button class="sr-btn" type="button" data-continuar>Continuar</button><button class="sr-leve" type="button" data-pular>Pular por enquanto</button></div>' : '<p class="sr-toque">toque no seu lado</p>') + '</section>' +
       '<section class="sr-tela" data-t="2"><div style="flex:0 0 ' + Math.round(Math.min(150, innerHeight * .17)) + 'px"></div>' +
         '<div class="sr-escolha"><span data-sel></span><button type="button" data-trocar>Trocar</button></div><p class="sr-frase"></p><p class="sr-regra">' + REGRA + '</p>' +
         '<div class="sr-valor"><div class="sr-sent" data-sent role="group" aria-label="Você envia ou recebe?"><button type="button" data-s="paga">Envio</button><button type="button" data-s="recebe">Recebo</button></div><p data-rot></p><div class="sr-fichas">' + FICHAS.map(function (v) { return '<button class="sr-ficha" type="button" data-v="' + v + '">' + (v / 1000) + ' mil</button>'; }).join('') +
@@ -307,8 +321,8 @@
         '<div class="sr-dig"><button type="button" class="sr-moeda" data-moeda-ini aria-label="Trocar a moeda: dólar ou real">US$' + I_TROCA + '</button><input type="text" inputmode="numeric" autocomplete="off" placeholder="Digite outro valor" aria-label="Outro valor em dólar" data-dig><button type="button" data-dig-ok disabled>OK</button></div><p class="sr-conta"></p>' +
         // 13/12 (Diego): o valor vem junto com a data. Antes a pessoa dava o valor e o app cobrava a data depois, sem ela ter onde pôr.
         '<label class="sr-quando" data-quando hidden><span data-qrot>Data do pagamento</span><span class="sr-qcampo"><input type="date" data-qdata><i class="sr-qvazio" aria-hidden="true">Escolher a data</i></span></label></div>' +
-        '<div class="sr-rodape" data-so-acompanha><button class="sr-btn" type="button" data-ok2>Entrar</button></div>' +
-        '<div class="sr-rodape" data-com-valor hidden><button class="sr-btn" type="button" data-ok3 disabled>Entrar</button><button class="sr-leve" type="button" data-sem-data>Ainda não sei a data</button></div></section>' +
+        '<div class="sr-rodape" data-so-acompanha><button class="sr-btn" type="button" data-ok2>' + (op.novo ? 'Entrar no $pot' : 'Entrar') + '</button></div>' +
+        '<div class="sr-rodape" data-com-valor hidden><button class="sr-btn" type="button" data-ok3 disabled>' + (op.novo ? 'Entrar no $pot' : 'Entrar') + '</button><button class="sr-leve" type="button" data-sem-data>Ainda não sei a data</button></div></section>' +
       '<section class="sr-tela" data-t="3"><div style="flex:0 0 ' + Math.round(innerHeight * .36) + 'px"></div><h1>Pronto.</h1><p class="sr-sub">Agora eu te mostro o dólar pelo seu lado.</p></section>';
     document.body.appendChild(o);
     var T = function (n) { return dentro.querySelector('[data-t="' + n + '"]'); };
@@ -320,6 +334,7 @@
     if (op.atual && op.atual.objetivo) LADOS.forEach(function (l, i) { if (l.id === op.atual.objetivo) inicial = i; });
     else if (op.atual && op.atual.lado) LADOS.forEach(function (l, i) { if (l.conta === op.atual.lado && !inicial) inicial = i; });
 
+    RODA_ABERTA = !!op.novo;
     var roda = Roda(LADOS, function (i, antes) { leg.textContent = LADOS[i].s; ator.olhar(.9, (i - 4) / 8); if (antes >= 0) ator.pular(); }, escolher);
     T(1).querySelector('[data-roda]').replaceWith(roda.el);
 
@@ -348,6 +363,12 @@
         ator.pular(); ator.estilo('wink');
         setTimeout(function () { irRoda(false); }, 520);
       });
+    }
+    if (op.novo) {
+      var bc = T(0).querySelector('[data-conhecer]'); if (bc) bc.addEventListener('click', function () { if (!T(0).classList.contains('on')) return; if (op.aoEvento) op.aoEvento('inicio/conhecer'); ator.pular(); ator.estilo('wink'); setTimeout(function () { irRoda(false); }, 420); });
+      var sa = T(0).querySelector('[data-so-acomp]'); if (sa) sa.addEventListener('click', function () { escolhido = LADOS.filter(function (l) { return l.id === 'acompanha'; })[0]; if (op.aoEvento) op.aoEvento('inicio/so-acompanhar'); entrar(sa); });
+      var bco = T(1).querySelector('[data-continuar]'); if (bco) bco.addEventListener('click', function () { escolher(roda.atual() < 0 ? 0 : roda.atual()); });
+      var bp = T(1).querySelector('[data-pular]'); if (bp) bp.addEventListener('click', function () { if (op.aoEvento) op.aoEvento('inicio/pular'); sair(null); });
     }
     function mostrarX() { var x = dentro.querySelector('[data-sair]'), d = dentro.querySelector('[data-data]'); x.hidden = false; d.style.display = 'none'; }
     function escolher(i) {
