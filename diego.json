@@ -59,7 +59,27 @@
       "criadoEm": "2026-12-15T08:46:05-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-15T08:46:05-03:00"
+    },
+    {
+      "id": "20261215-102050-expectativa-dado-85b3",
+      "tipo": "expectativa-dado",
+      "titulo": "Inflação ao produtor EUA · 10h30",
+      "texto": "*EXPECTATIVA - Inflação ao produtor nos EUA (10h30) - 15/12*\n\n*Novembro*\n• *Projeção no mês:* queda entre 0,1% e 0,2% (outubro: +0,3%)\n• *Projeção em 12 meses:* perto de 6% (outubro: 6,5%)\n\n*O que observar*\n• *Acima do esperado* → reforça juros altos nos EUA e o dólar no mundo ▲\n• *Abaixo do esperado* → alivia a pressão sobre o dólar ▼\n\n*Dólar agora (10h20):* +0,2% ▲",
+      "resumo": "Às 10h30 sai a inflação ao produtor nos EUA; projeção é de queda entre 0,1% e 0,2% no mês",
+      "criadoEm": "2026-12-15T10:20:50-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-15T10:20:50-03:00"
+    },
+    {
+      "id": "20261215-103741-dado-1683",
+      "tipo": "dado",
+      "titulo": "Inflação ao produtor EUA · novembro",
+      "texto": "*RESULTADO - Inflação ao produtor nos EUA - 15/12*\n\n• *Novembro:* queda de 0,1% no mês, dentro do esperado (outubro: +0,3%)\n• *Por dentro:* bens ficaram 1,4% mais baratos; serviços subiram 0,5%\n\n*Leitura:* número sem surpresa, não muda a aposta de juros altos nos EUA. O que segura a atenção é o preço dos serviços, que continua subindo.\n\n*Dólar agora (10h40):* +0,3% ▲",
+      "resumo": "Inflação ao produtor nos EUA cai 0,1% em novembro, dentro do esperado",
+      "criadoEm": "2026-12-15T10:37:41-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-15T10:37:41-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-15T08:54:49-03:00"
+  "atualizadoEm": "2026-12-15T10:37:41-03:00"
 }
