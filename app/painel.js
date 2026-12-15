@@ -1841,6 +1841,15 @@
     else if (oFer.length) telasO.push({ titulo: 'Para se organizar', pars: oFer });
     Object.assign(telasO[telasO.length - 1], { fecho: 'Fale com a Mesa para assessorar você na sua operação.', pe: 'Conteúdo informativo. Não constitui recomendação de investimento.' });
     info.orientacao = telasO;
+    // 15/12: a agenda chega partida em pedaços (lista de um item, tabela de um item, "Hoje"); vira uma lista só
+    var HORA = /^(\d{1,2}[:h]\d{2}|sem hora|hoje)$/i, blA = [];
+    var ehAg = function (b) { return (b.t === 'lista' || b.t === 'linhas') && b.itens && b.itens.length && b.itens.every(function (it) { return it.k && HORA.test(String(it.k).trim()); }); };
+    (info.blocos || []).forEach(function (b) {
+      if (!ehAg(b)) { blA.push(b); return; }
+      var its = b.itens.map(function (q) { return { k: q.k, x: q.x != null ? q.x : q.v }; }), u = blA[blA.length - 1];
+      if (u && u.agUnida) u.itens = u.itens.concat(its); else blA.push({ t: 'lista', itens: its, agUnida: true });
+    });
+    info.blocos = blA;
     info.saber = null; info.agenda = true;
     // a data já vai na linha do dia acima do título: o título fica "Agenda do câmbio" (sem o traço partindo a linha)
     info.manchete = 'Agenda do câmbio';

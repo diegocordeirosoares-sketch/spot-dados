@@ -783,15 +783,15 @@
           // 13/12 (Diego): número, "Subiu/Caiu" e a frase ficam juntos (antes o número ia na capa e o "Subiu" sozinho na tela 2)
           var dq = P0.slice(d0); dq.forEach(function (q) { q.grp = 'dq' + d0; }); if (dq.length > 1) dq[0].gh = function () { var t = 0; dq.forEach(function (q) { t += q.h(); }); return t; };
           if (b.fonte) P.push(fonteP('Fonte: ' + b.fonte));
-        } else if (b.t === 'titulo') { var tx0 = /[a-zà-ú]/.test(b.x) ? b.x : normal(b.x); tx0 = tx0.charAt(0).toUpperCase() + tx0.slice(1); P.push(Object.assign(txt('600 40px ' + F.sans, COR.texto, tx0, 54, 56), { junto: true })); }
+        } else if (b.t === 'titulo') { var tx0 = /[a-zà-ú]/.test(b.x) ? b.x : normal(b.x); tx0 = tx0.charAt(0).toUpperCase() + tx0.slice(1); P.push(Object.assign(txt('600 40px ' + F.sans, COR.texto, tx0, 54, 56), { junto: true, titulo: true, tx: tx0 })); }
         // 13/12 (Diego): agenda (itens com horário) em linhas compactas, horário à esquerda e o evento ao lado, para caber numa tela
-        else if (b.t === 'lista' && b.itens.length > 1 && b.itens.every(function (it) { return it.k && /^(\d{1,2}[:h]\d{2}|sem hora)$/i.test(it.k.trim()); })) {
+        else if (b.t === 'lista' && b.itens.length > 1 && b.itens.every(function (it) { return it.k && /^(\d{1,2}[:h]\d{2}|sem hora|hoje)$/i.test(it.k.trim()); })) {
           var j0 = P0.length, CL = 0; Z.c.font = '300 46px ' + F.serif; b.itens.forEach(function (it) { CL = Math.max(CL, Z.c.measureText(it.k.trim()).width + 40); }); CL = Math.max(170, Math.ceil(CL));
           b.itens.forEach(function (it, ii) {
             var corpo = String(it.x || '').replace(/^\s*[-–•]\s*/, ''); corpo = corpo.charAt(0).toUpperCase() + corpo.slice(1);
             P.push({ h: function () { Z.c.font = '400 42px ' + F.sans; return 34 + quebrar(Z.c, corpo, SW - CL).length * 58 + 14; }, d: function (y) {
               if (ii) { Z.c.fillStyle = COR.fio; Z.c.fillRect(SX, y + 6, SW, 2); }
-              T('300 46px ' + F.serif, COR.texto); Z.c.fillText(it.k.trim().replace(/^sem hora$/i, 'Sem hora'), SX, y + 34 + 44);
+              T('300 46px ' + F.serif, COR.texto); Z.c.fillText(it.k.trim().replace(/^sem hora$/i, 'Sem hora').replace(/^hoje$/i, 'Hoje'), SX, y + 34 + 44);
               T('400 42px ' + F.sans, COR.suave); quebrar(Z.c, corpo, SW - CL).forEach(function (l, k) { Z.c.fillText(l, SX + CL, y + 34 + (k + 1) * 58 - 14); });
             } });
           });
@@ -830,7 +830,7 @@
           var grp = P0.slice(i0); grp.forEach(function (q) { q.grp = 'li' + i0; }); if (grp.length > 1 && !grp.some(function (q) { return q.bloco; })) grp[0].gh = function () {
             var t = 0; grp.forEach(function (q) { t += q.h(); }); return t > 1100 ? grp[0].h() + grp[1].h() : t; };
         }
-        else if (b.t === 'frase') P.push({ h: function () { Z.c.font = '300 50px ' + F.serif; return 60 + quebrar(Z.c, b.x, SW - 40).length * 64; }, d: function (y) {
+        else if (b.t === 'frase') P.push({ tx: b.x, h: function () { Z.c.font = '300 50px ' + F.serif; return 60 + quebrar(Z.c, b.x, SW - 40).length * 64; }, d: function (y) {
           T('300 50px ' + F.serif, COR.texto); var ls = quebrar(Z.c, b.x, SW - 40); ls.forEach(function (l, k) { Z.c.fillText(l, SX + 40, y + 60 + (k + 1) * 64 - 16); });
           Z.c.fillStyle = COR.azul; Z.c.fillRect(SX, y + 60 + 6, 6, ls.length * 64);
         } });
@@ -937,42 +937,96 @@
       cx.font = '300 ' + tam + 'px ' + F.serif; cx.fillStyle = COR.texto; tit.forEach(function (l, i) { cx.fillText(l, SX, yTit + 60 + (i + 1) * tam * 1.08 - tam * .2); });
       if (CD.length) pintarCD(yTit + altTit + 10);
       }
-      // 13/12 (Diego: "dado importante como do Fed e Selic deve ficar no primeiro post"): o primeiro bloco (número da decisão,
-      // resultado do dado, agenda curta com o dólar do dia) vai para a capa; a foto encolhe até um mínimo para ele caber
-      if (!soCapa && pecas.length && !pecas[0].nova && !pecas[0].pe) {
-        // junta também o que vem logo depois (texto curto, fonte) enquanto couber, para não sobrar uma tela quase vazia
-        pecasCtx(pecas, cx); var yMin = foto ? (FEED ? 330 : 480) : TOPO_LIVRE + 200, base = (foto ? PE_LIVRE - 70 : PE_LIVRE - 150) - altTit - 30, gs = 0, yBom = null;
-        for (var iq = 0; iq < pecas.length; iq++) {
-          var pq = pecas[iq]; if (pq.nova) break; gs += pq.h();
-          var fimG = iq === pecas.length - 1 || pecas[iq + 1].nova || !pq.grp || pecas[iq + 1].grp !== pq.grp; if (!fimG) continue;
-          if (base - gs >= yMin) yBom = base - gs; else break;
-        }
-        if (yBom != null && yBom < y) { y = yBom; if (foto) FH = y + 60; }
+      // 15/12 (Diego: "Ata do Copom" ficou sozinho numa tela inteira; o post cabia em menos telas). Regra permanente da
+      // distribuição (docs/QUALIDADE.md, "Distribuição das telas"): (1) o que repete a capa sai; (2) título anda sempre com o
+      // que vem depois, e grupo (lista, tabela, número + frase) anda inteiro; (3) cada tela é preenchida antes de abrir outra;
+      // (4) nenhuma tela fica só com título ou com uma frase solta: a última tela pega o último bloco da anterior se precisar.
+      var palavras = function (t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9%,]+/g, ' ').trim().split(' ').filter(function (w) { return w.length > 1; }); };
+      var capaP = palavras(info.manchete);
+      var repete = function (q) { if (!q.tx) return false; var w = palavras(q.tx); if (!w.length || !capaP.length) return false; var dentro = w.every(function (x) { return capaP.indexOf(x) >= 0; }); return q.titulo ? dentro : dentro && w.length >= capaP.length - 1; };
+      var Z0 = pecas.Z; pecas = pecas.filter(function (q) { return !repete(q); }); pecas.Z = Z0;
+      // unidades: pedaços que nunca se separam
+      var unid = [];
+      for (var iu0 = 0; iu0 < pecas.length;) {
+        var q0 = pecas[iu0];
+        if (q0.pe) { unid.push({ pe: true, ps: [q0] }); iu0++; continue; }
+        var un = { ps: [], nova: false, bloco: false };
+        while (iu0 < pecas.length - 1 && pecas[iu0].junto && !pecas[iu0 + 1].pe && !pecas[iu0 + 1].nova) { un.ps.push(pecas[iu0]); iu0++; }
+        var q2 = pecas[iu0]; un.ps.push(q2); iu0++; un.bloco = !!q2.bloco; un.nova = !!q2.nova || !!un.ps[0].nova;
+        if (q2.grp && !q2.bloco) while (iu0 < pecas.length && pecas[iu0].grp === q2.grp && !pecas[iu0].pe && !pecas[iu0].bloco) { un.ps.push(pecas[iu0]); iu0++; }
+        unid.push(un);
       }
-      var yTit = y; y += altTit + 10;
-      // distribui: a capa leva o que couber abaixo do título; as outras, um bloco por tela; nada entra na faixa de baixo
-      var ultReal = -1; pecas.forEach(function (q, i) { if (!q.pe) ultReal = i; });
-      var pags = [[]], ys = [y], lim = function (k) { return k === 0 && foto ? PE_LIVRE - 70 : PE_LIVRE - 150; }, yc = y, temB = false;
-      if (soCapa) { pags.push([]); yc = TOPO_LIVRE + 200; }
-      pecas.forEach(function (pc, ip) {
-        pecasCtx(pecas, cx);
-        if (pc.pe) { // fonte/referência: fica na tela atual (pode usar um pouco da folga); se não couber, sobe para a linha do dia na capa
-          var kk = pags.length - 1, hp = pc.h();
-          if (pags[kk].length && yc + hp <= lim(kk) + 90) { pags[kk].push({ pc: pc, h: hp }); yc += hp; }
-          else KIK.resto = [KIK.resto, pc.ft].filter(Boolean).join(' · ');
+      var hU = function (u) { return u.ps.reduce(function (n, q) { return n + q.h(); }, 0); };
+      var INI = TOPO_LIVRE + 200, lim = function (k) { return k === 0 && foto ? PE_LIVRE - 70 : PE_LIVRE - 150; }, CHEIA = lim(1) - INI;
+      // a folga do pé (um pouco da faixa de baixo) só vale para o último bloco antes de uma tela própria ou do fim
+      var ultimoDaParte = function (iu) { for (var j = iu + 1; j < unid.length; j++) { if (unid[j].pe) continue; return unid[j].nova ? 60 : 0; } return 110; }; // antes de tela própria a seta do pé limita a folga
+      var y0 = y, FH0 = FH, KR0 = KIK.resto;
+      // monta tudo com no máximo maxCapa blocos na capa (null = quantos couberem)
+      function montar(maxCapa) {
+        var yv = y0, FHv = FH0, nCapa = 0; KIK.resto = KR0;
+        // 13/12 (Diego: "dado importante como do Fed e Selic deve ficar no primeiro post"): o primeiro bloco (número da decisão,
+        // resultado do dado, agenda curta com o dólar do dia) vai para a capa; a foto encolhe até um mínimo para ele caber.
+        // Junta também o que vem logo depois (texto curto, fonte) enquanto couber, para não sobrar uma tela quase vazia.
+        if (!soCapa && unid.length && !unid[0].nova && !unid[0].pe) {
+          pecasCtx(pecas, cx); var yMin = foto ? (FEED ? 330 : 480) : TOPO_LIVRE + 200, base = (foto ? PE_LIVRE - 70 : PE_LIVRE - 150) - altTit - 30, gs = 0, yBom = null, blC = false, nb = 0;
+          for (var iq = 0; iq < unid.length; iq++) {
+            var uq = unid[iq]; if (uq.nova || (uq.bloco && blC)) break; if (!uq.pe && maxCapa != null && nb >= maxCapa) break;
+            gs += hU(uq); if (uq.bloco) blC = true;
+            if (base - gs >= yMin) { yBom = base - gs; if (!uq.pe) nb++; } else break;
+          }
+          if (yBom != null && yBom < yv) { yv = yBom; if (foto) FHv = yv + 60; }
+        }
+        var yDepois = yv + altTit + 10, cap = function (k) { return lim(k) - (k === 0 ? yDepois : INI); };
+        var pags = [[]], usado = [0], temBl = [false];
+        var abrir = function () { pags.push([]); usado.push(0); temBl.push(false); return pags.length - 1; };
+        if (soCapa) abrir();
+        var por = function (k, pc, iu) { var h = pc.h(); pags[k].push({ pc: pc, h: h, u: iu }); usado[k] += h; };
+        unid.forEach(function (u, iu) {
+          pecasCtx(pecas, cx); var k = pags.length - 1;
+          if (u.pe) { // fonte/referência: fica na tela atual (pode usar um pouco da folga); se não couber, sobe para a linha do dia na capa
+            var hp = u.ps[0].h();
+            if (pags[k].length && usado[k] + hp <= cap(k) + 90) por(k, u.ps[0], iu); else KIK.resto = [KIK.resto, u.ps[0].ft].filter(Boolean).join(' · ');
+            return;
+          }
+          var h = hU(u), folga = u.bloco ? 0 : ultimoDaParte(iu), grande = h > CHEIA + folga && u.ps.length > 1;
+          if (k === 0 && maxCapa != null && nCapa >= maxCapa) k = abrir();
+          else if (pags[k].length && (u.nova || (u.bloco && temBl[k]))) k = abrir();
+          else if (!grande && usado[k] + h > cap(k) + folga && (pags[k].length || k === 0)) k = abrir();
+          if (grande) { // não cabe nem numa tela vazia: vai peça por peça; começa onde estiver se os dois primeiros itens couberem juntos
+            var nT = 0; while (nT < u.ps.length - 1 && u.ps[nT].junto) nT++;
+            var h2 = u.ps.slice(0, nT + 2).reduce(function (n, q) { return n + q.h(); }, 0);
+            if (pags[k].length && usado[k] + h2 > cap(k)) k = abrir();
+            u.ps.forEach(function (pc, j) { var hj = pc.h() + (pc.junto && u.ps[j + 1] ? u.ps[j + 1].h() : 0); if (pags[k].length && usado[k] + hj > cap(k)) k = abrir(); por(k, pc, iu); });
+          } else u.ps.forEach(function (pc) { por(k, pc, iu); });
+          if (u.bloco) temBl[k] = true; if (k === 0) nCapa++;
+        });
+        return { pags: pags, usado: usado, y: yv, FH: FHv, cap: cap, nCapa: nCapa, resto: KIK.resto };
+      }
+      var quaseVazia = function (m, k) { var l = m.pags[k]; return k > 0 && l.length && m.usado[k] < CHEIA * .3 && !unid[l[0].u].nova && !unid[l[0].u].bloco; };
+      var M = montar(null);
+      // nenhuma tela com uma frase solta: se a última tela de conteúdo ficou quase vazia, ela pega o último bloco da anterior
+      (function () {
+        var L2 = M.pags.length - 1; while (L2 > 0 && !M.pags[L2].length) L2--; var P2 = L2 - 1;
+        if (L2 < 1 || !quaseVazia(M, L2)) return;
+        if (P2 === 0) { // a anterior é a capa: a capa fica com um bloco a menos e a foto volta a crescer
+          if (M.nCapa < 2) return; var M2 = montar(M.nCapa - 1);
+          if (M2.pags.length <= M.pags.length && !M2.pags.some(function (l, k) { return quaseVazia(M2, k); })) M = M2;
           return;
         }
-        if (pc.nova && pags[pags.length - 1].length) { pags.push([]); yc = TOPO_LIVRE + 200; temB = false; } // "Por que é importante saber?" sempre em tela própria
-        var h = pc.h(), k = pags.length - 1, prox = pecas[ip + 1], hj = pc.junto && prox ? h + (prox.gh ? prox.gh() : prox.h()) : pc.gh ? pc.gh() : h; // título não fica sozinho no pé
-        var folga = ip === ultReal && !pc.bloco ? 110 : 0; // a última linha curta não fica sozinha numa tela
-        if (pags[k].length && yc + hj > lim(k) + folga) { pags.push([]); k++; yc = TOPO_LIVRE + 200; temB = false; }
-        if (pags[k].length && ((pc.bloco && temB) || yc + h > lim(k) + folga)) { pags.push([]); k++; yc = TOPO_LIVRE + 200; temB = false; }
-        else if (!pags[k].length && k === 0 && yc + hj > lim(0)) { pags.push([]); k++; yc = TOPO_LIVRE + 200; temB = false; }
-        pags[k].push({ pc: pc, h: h }); yc += h; if (pc.bloco) temB = true;
-      });
+        var pags = M.pags, usado = M.usado, uP = unid[pags[P2][pags[P2].length - 1].u];
+        if (uP.nova || uP.bloco) return;
+        var unsP = pags[P2].map(function (q) { return q.u; }).filter(function (v, i, a) { return a.indexOf(v) === i && !unid[v].pe; }); if (unsP.length < 2) return;
+        var ult = unsP[unsP.length - 1], mv = pags[P2].filter(function (q) { return q.u >= ult; }), hm = mv.reduce(function (n, q) { return n + q.h; }, 0);
+        if (usado[L2] + hm > M.cap(L2) || Math.min(usado[P2] - hm, usado[L2] + hm) <= usado[L2]) return;
+        pags[P2] = pags[P2].slice(0, pags[P2].length - mv.length); usado[P2] -= hm; pags[L2] = mv.concat(pags[L2]); usado[L2] += hm;
+      })();
+      var pags = M.pags, cap = M.cap; y = M.y; FH = M.FH; KIK.resto = M.resto;
+      var yTit = y; y += altTit + 10;
       if (!pags[0].length && !soCapa) { var desce = (foto ? PE_LIVRE - (pags.length > 1 ? 100 : 20) : (FEED ? 800 : 1100)) - y; if (desce > 0) { yTit += desce; FH += desce; } }
       pags = pags.filter(function (l, i) { return i === 0 || l.length; });
       raiz.__spotPags = pags.map(function (l) { return l.map(function (q) { return q.pc.grp || ''; }); }); // para os testes: que grupo ficou em que tela
+      // para o teste das telas (teste-distribuicao-telas.js): quanto cada tela ocupa, o que tem e o que repete a capa
+      raiz.__spotSeq = { capa: info.manchete || '', cheia: CHEIA, telas: pags.map(function (l, i) { return { usado: l.reduce(function (n, q) { return n + q.h; }, 0), cap: i === 0 ? cap(0) : CHEIA, pecas: l.map(function (q) { return { titulo: !!q.pc.titulo, pe: !!q.pc.pe, nova: !!q.pc.nova, bloco: !!q.pc.bloco, tx: q.pc.tx || '', h: q.h }; }) }; }) };
       pintarCapa();
       pags.forEach(function (lista, k) {
         var tl = k === 0 ? t : nova(); if (k) assinar(tl.ctx);
@@ -983,7 +1037,8 @@
         // 12/12 (Diego): com mais telas, um sinal discreto no pé de cada uma (menos na última) de que a história continua.
         // Nessas telas o $pot vai para o canto de cima; na última, ele fecha no pé.
         var mais = k < pags.length - 1;
-        if (!(k === 0 && foto)) { if (FEED || mais || info.orientacao) marcaDagua(tl.ctx, mk, W - 64, TOPO_LIVRE + 40, FEED ? 110 : 120, .5); else marcaDagua(tl.ctx, mk, W - 64, PE_LIVRE - 70, 140, .5); }
+        // 15/12: tela que usou a folga do pé leva o $pot no canto de cima, para ele não cobrir o texto
+        if (!(k === 0 && foto)) { if (FEED || mais || info.orientacao || yy > PE_LIVRE - 160) marcaDagua(tl.ctx, mk, W - 64, TOPO_LIVRE + 40, FEED ? 110 : 120, .5); else marcaDagua(tl.ctx, mk, W - 64, PE_LIVRE - 70, 140, .5); }
         if (mais) continua(tl.ctx, W - SX, PE_LIVRE - 18);
         telas.push(tl.c);
       });
