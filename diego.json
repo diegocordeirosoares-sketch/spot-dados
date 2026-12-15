@@ -42,7 +42,17 @@
       "criadoEm": "2026-12-15T07:50:54-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-15T07:50:54-03:00"
+    },
+    {
+      "id": "20261215-081241-dado-f171",
+      "tipo": "dado",
+      "titulo": "Ata do Copom · resultado",
+      "texto": "*RESULTADO - Ata do Copom e IGP-10 - 15/12*\n\n*Ata do Copom*\n• *Selic em 13,75%:* o comitê diz que o nível atual é compatível com levar a inflação para perto da meta\n• *Riscos:* seguem acima do normal e pendem mais para inflação alta\n• *Economia:* sinais de desaceleração mais rápida da atividade\n• *Lá fora:* cenário adverso, com petróleo pressionado e juros altos nos países ricos\n\n*IGP-10 de dezembro*\n• Alta de 0,65% no mês, abaixo da projeção de 1,18%. No ano, 6,27%.\n\n*Leitura:* tom de cautela, sem sinal de corte de juros no curto prazo, o que tende a favorecer o real. O mercado abre às 9h.",
+      "resumo": "Ata do Copom mantém tom de cautela; IGP-10 sobe 0,65% em dezembro",
+      "criadoEm": "2026-12-15T08:12:41-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-15T08:12:41-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-15T07:50:54-03:00"
+  "atualizadoEm": "2026-12-15T08:12:41-03:00"
 }
