@@ -74,6 +74,8 @@ jobs:
             xcrun simctl boot "$IPAD"; xcrun simctl bootstatus "$IPAD" -b
             xcrun simctl status_bar "$IPAD" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 || true
             xcrun simctl install "$IPAD" build/Build/Products/Debug-iphonesimulator/Spot.app
+            # 15/12: a 1ª abertura logo depois de ligar o simulador às vezes cai na tela "sem internet"; abre uma vez antes
+            xcrun simctl launch "$IPAD" $B -base http://localhost:8765/app/ -preparar YES; sleep 15; xcrun simctl terminate "$IPAD" $B || true
             for t in agora alertas mesa semana; do
               A=""; [ "$t" != agora ] && A="-abrir $t"
               xcrun simctl launch "$IPAD" $B -base http://localhost:8765/app/ -preparar YES $A; sleep 18
@@ -171,7 +173,7 @@ jobs:
             -archivePath build/Spot.xcarchive DEVELOPMENT_TEAM=$APPLE_TEAM_ID CURRENT_PROJECT_VERSION=${{ github.run_number }} \
             CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Apple Distribution" OTHER_CODE_SIGN_FLAGS="--keychain $SPOT_KEYCHAIN" \
             SPOT_PERFIL_APP="$SPOT_PERFIL_APP" SPOT_PERFIL_WIDGET="$SPOT_PERFIL_WIDGET" TARGETED_DEVICE_FAMILY=1,2 archive | tail -60
-          # 14/12 (iPad): desde a 1.0.2 o app é de iPhone e iPad. Sem o iPad o app abre pequeno no iPad
+          # 14/12 (iPad): desde a 1.0.1 (build com Duo corrigido) o app é de iPhone e iPad. Sem o iPad o app abre pequeno no iPad
           # (modo de compatibilidade) e some da busca da loja do iPad
           FAM=$(/usr/libexec/PlistBuddy -c "Print :UIDeviceFamily" build/Spot.xcarchive/Products/Applications/Spot.app/Info.plist); echo "UIDeviceFamily: $FAM"
           if ! echo "$FAM" | grep -qw 2; then echo "O app saiu sem o iPad"; exit 1; fi
