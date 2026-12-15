@@ -2451,3 +2451,106 @@ body.em-web #p-agora .fita-graf .fita-leg{justify-content:flex-start}
 body.em-web .ilha-form .pf-campo input{font-size:28px}
 body.em-web .ilha-form .pf-cod input{font-size:32px;letter-spacing:.3em}
 .pf-ok-cima{margin:0 0 4px}
+
+/* ============ 15/12 (Diego, layout do GPT): Agora nova (body.ag2) ============
+   Taxa grande com o $pot pequeno ao lado; "Atualizado" à esquerda e Selic/Fed à direita; legenda embaixo do gráfico com
+   alerta, enviar e +; "Entenda o movimento" com título fixo; Meu dólar e Vem aí lado a lado; data no topo ao lado da marca;
+   ? e enviar menores, sem o fundo preto; doca com Agora, Mesa, Agenda e Meu dólar. */
+body.em-web.ag2{--ag2-card:rgba(255,255,255,.035);--ag2-borda:rgba(255,255,255,.085)}
+/* topo: marca e data na mesma linha */
+body.em-web.ag2 .popup-header{padding-top:12px;padding-bottom:6px;align-items:center}
+body.em-web.ag2 .titulo-app{display:flex;align-items:center;gap:14px;flex:1;min-width:0}
+body.em-web.ag2 .marca-mesa{height:28px}
+body.em-web.ag2 .titulo-app .data-app{margin:0;padding-left:14px;border-left:1px solid rgba(255,255,255,.12);white-space:nowrap}
+body.em-web.ag2 .titulo-app .data-app b,body.em-web.ag2 .titulo-app .data-app span{font:500 13px Manrope,system-ui,sans-serif;color:#AEB4BC;letter-spacing:0}
+body.em-web.ag2 .cab-bts{gap:6px}
+body.em-web.ag2 .cab-bt,body.em-web.ag2 .cab-bts .cab-comp{width:32px;height:32px;background:transparent;border:1px solid rgba(255,255,255,.16);color:#C9CED4}
+body.em-web.ag2 .cab-bt svg{width:16px;height:16px}
+body.em-web.ag2 .cab-bt:active{background:rgba(255,255,255,.08)}
+/* bloco do topo */
+body.em-web.ag2 #p-agora .ag-bloco{padding-bottom:4px;background:linear-gradient(var(--azul-topo) 0,#13233D 70%,var(--bg) 100%)}
+body.em-web.ag2 #p-agora .ag2-hero{display:flex;align-items:flex-start;gap:8px;min-height:0;margin:0;padding:6px 0 0}
+body.em-web.ag2 #p-agora .ag2-hero:before{right:70px;top:-12px;height:150px}
+body.em-web.ag2 #p-agora .ag2-hero .ag-info{flex:1;min-width:0;display:block;padding:0;gap:0}
+body.em-web.ag2 #p-agora .ag2-hero .par{display:flex;align-items:center;gap:8px;margin:0}
+body.em-web.ag2 #p-agora .ag2-hero .par>div{margin:0}
+body.em-web.ag2 #p-agora .ag2-hero .par b{font:600 15px Manrope,system-ui,sans-serif;color:#F1F3F5}
+body.em-web.ag2 #p-agora .ag2-hero .par small{display:inline;margin:0;font:500 12px Manrope,system-ui,sans-serif;color:#8A93A0}
+body.em-web.ag2 #p-agora .ag2-preco{display:flex;align-items:baseline;gap:6px;margin:4px 0 0;color:#F7F8FA;font-variant-numeric:tabular-nums;white-space:nowrap}
+body.em-web.ag2 #p-agora .ag2-preco .rs{font:500 15px Manrope,system-ui,sans-serif;color:#C9CED4}
+body.em-web.ag2 #p-agora .ag2-preco b{font:600 31px/1 Manrope,system-ui,sans-serif;letter-spacing:-.02em}
+body.em-web.ag2 #p-agora .ag2-var{display:inline-flex;align-items:center;gap:3px;margin-left:6px;font:600 15px Manrope,system-ui,sans-serif}
+body.em-web.ag2 #p-agora .ag2-var svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+body.em-web.ag2 #p-agora .ag2-var.c-up{color:#FF6B6B}
+body.em-web.ag2 #p-agora .ag2-var.c-dn{color:#3DDC84}
+body.em-web.ag2 #p-agora .ag2-var.c-eq{color:#AEB4BC}
+body.em-web.ag2 #p-agora .ag2-hero{position:relative}
+body.em-web.ag2 #p-agora .ag2-hero .spot-slot{position:absolute;right:-2px;top:20px;width:66px;min-height:0;margin:0}
+/* número de novidades pequeno, no ombro do $pot, sem cobrir os olhos */
+body.em-web.ag2 #p-agora .spot-slot .sw .spot-n{left:-8px;top:10px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;font-size:10px;line-height:17px}
+body.em-web.ag2 #p-agora .ag2-linha{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:8px 0 0}
+body.em-web.ag2 #p-agora .ag2-linha .atualizado{flex:1;min-width:0;margin:0;padding:0;font-size:12px;color:#9AA3AE;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+body.em-web.ag2 #p-agora .ag2-linha .atualizado .atraso{font-size:12px}
+body.em-web.ag2 #p-agora .ag2-juros{display:flex;gap:14px;flex:none}
+body.em-web.ag2 #p-agora .ag2-juros>span{display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap}
+body.em-web.ag2 #p-agora .ag2-juros small{font:600 12px Manrope,system-ui,sans-serif;color:#DDE2E8}
+body.em-web.ag2 #p-agora .ag2-juros b{font:500 12px Manrope,system-ui,sans-serif;color:#9AA3AE;font-variant-numeric:tabular-nums}
+/* gráfico: legenda embaixo, botões à direita */
+body.em-web.ag2 #p-agora .fita{margin-top:4px}
+body.em-web.ag2 #p-agora .fita-leg{top:2px;left:var(--gutter);right:var(--gutter);justify-content:flex-start}
+body.em-web.ag2 #p-agora .ag2-faixa{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 0;padding:0}
+body.em-web.ag2 #p-agora .ag2-leg{display:flex;align-items:center;gap:12px;margin:0;min-width:0;font-size:11.5px;color:#AEB4BC;position:static}
+body.em-web.ag2 #p-agora .ag2-leg>span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+body.em-web.ag2 #p-agora .ag2-bts{display:flex;align-items:center;gap:8px;flex:none}
+body.em-web.ag2 #p-agora .ag2-bts>.graf-env,body.em-web.ag2 #p-agora .ag2-bts>.stats-dobra{position:static;transform:none;width:36px;height:36px;min-width:0;padding:0;margin:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.03);color:#E3E6EA}
+body.em-web.ag2 #p-agora .ag2-bts>.graf-alerta{border-color:#F5C542;color:#F5C542;background:rgba(245,197,66,.08)}
+body.em-web.ag2 #p-agora .ag2-bts>.graf-env svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body.em-web.ag2 #p-agora .ag2-bts>.stats-dobra i{position:relative;display:block;width:16px;height:16px;margin:0;border:0;background:none}
+body.em-web.ag2 #p-agora .ag2-bts>.stats-dobra i:before,body.em-web.ag2 #p-agora .ag2-bts>.stats-dobra i:after{width:13px;height:1.8px}
+body.em-web.ag2 #p-agora .ag2-faixa .stats{flex-basis:100%;margin:4px 0 0}
+body.em-web.ag2 #p-agora .ag-bloco .fita-seg{margin-top:10px}
+body.em-web.ag2 #p-agora .fita[data-modo="semana"] .ag2-faixa,body.em-web.ag2 #p-agora .fita[data-modo="mes"] .ag2-faixa{display:none}
+/* Entenda o movimento: título fixo, a fala do $pot embaixo, em relevo quando informa */
+body.em-web.ag2 #p-agora .ag2-entenda{margin:10px 0 0;padding:12px 14px 10px;border-radius:14px;background:var(--ag2-card);border:1px solid var(--ag2-borda);transition:box-shadow .7s cubic-bezier(.2,.7,.2,1)}
+body.em-web.ag2 #p-agora .ag2-entenda:has(.conversa.cv-novo){box-shadow:inset 0 1px 0 rgba(255,255,255,.07),-5px -5px 13px rgba(255,255,255,.04),9px 13px 24px rgba(0,0,0,.9)}
+body.em-web.ag2 #p-agora .ag2-ent-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 6px}
+body.em-web.ag2 #p-agora .ag2-ent-h h2{margin:0;font:600 15px Manrope,system-ui,sans-serif;color:#8FB4E8;letter-spacing:-.005em}
+body.em-web.ag2 .ag2-link{display:inline-flex;align-items:center;gap:2px;padding:4px 0;border:0;background:none;color:#C9CED4;font:500 12.5px Manrope,system-ui,sans-serif;cursor:pointer}
+body.em-web.ag2 .ag2-seta{width:12px;height:12px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body.em-web.ag2 #p-agora .ag2-entenda .conversa{margin:0!important;padding:0!important;border:0;border-radius:0;background:none!important;box-shadow:none!important;height:84px}
+body.em-web.ag2 #p-agora .ag2-entenda .conversa:before{display:none}
+body.em-web.ag2 #p-agora .ag2-entenda .cv-ant{display:none}
+body.em-web.ag2 #p-agora .ag2-entenda .cv-txt{font-size:15px;line-height:1.42;-webkit-line-clamp:4}
+/* Meu dólar e Vem aí lado a lado */
+body.em-web.ag2 #p-agora .ag2-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 0}
+body.em-web.ag2 .ag2-card{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;padding:11px 12px 12px;border-radius:14px;background:var(--ag2-card);border:1px solid var(--ag2-borda);color:#F1F3F5;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+body.em-web.ag2 .ag2-card:active{background:rgba(255,255,255,.07)}
+body.em-web.ag2 .ag2-rot{display:flex;align-items:center;gap:5px;width:100%;white-space:nowrap;font:500 12.5px Manrope,system-ui,sans-serif;color:#AEB4BC}
+body.em-web.ag2 .ag2-rot em{min-width:0;font-size:11.5px;font-style:normal;color:#7E8792;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.em-web.ag2 .ag2-rot .ag2-seta{margin-left:auto}
+body.em-web.ag2 .ag2-val{font:600 20px/1.15 Manrope,system-ui,sans-serif;letter-spacing:-.01em;color:#F7F8FA;font-variant-numeric:tabular-nums;white-space:nowrap}
+body.em-web.ag2 .ag2-val.ag2-conv{font-size:16px;white-space:normal}
+body.em-web.ag2 .ag2-card small{font:500 12px/1.3 Manrope,system-ui,sans-serif;color:#9AA3AE}
+body.em-web.ag2 .ag2-card small.c-up{color:#FF8A8E}
+body.em-web.ag2 .ag2-card small.c-dn{color:#5EE0A0}
+body.em-web.ag2 .ag2-quando{display:flex;align-items:baseline;gap:7px}
+body.em-web.ag2 .ag2-quando small{font-size:13px;color:#DDE2E8}
+body.em-web.ag2 .ag2-nome{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body.em-web.ag2 .ag2-nome i{font-style:normal;color:#7E8792}
+/* rodapé */
+body.em-web.ag2 #p-agora .quem-rodape{margin-top:8px}
+/* doca: quatro abas com ícone e nome sempre à vista */
+body.em-web.ag2 .doca #t-check,body.em-web.ag2 .doca #t-alertas{display:none!important}
+body.em-web.ag2 .doca #t-vem{display:flex}
+body.em-web.ag2 .doca .tabbar{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:row;gap:2px;width:100%;max-width:440px;padding:5px;border-radius:22px}
+body.em-web.ag2 .doca .tab{flex-direction:column!important;gap:3px!important;height:54px;min-width:0;padding:0 2px!important;border-radius:16px;color:#9AA3AE}
+body.em-web.ag2 .doca .tab .doca-txt{max-width:none;opacity:1;margin:0!important;font-size:11.5px!important;white-space:nowrap}
+body.em-web.ag2 .doca .tab[aria-selected="true"]{color:#F7F8FA;background:rgba(255,255,255,.07)!important}
+body.em-web.ag2 .doca .tab[aria-selected="true"]:before{content:"";position:absolute;top:0;left:30%;right:30%;height:2px;border-radius:2px;background:#4F86C6}
+body.em-web.ag2 .doca-ind{display:none}
+@media (max-width:380px){
+  body.em-web.ag2 #p-agora .ag2-leg{gap:8px;font-size:11px}
+  body.em-web.ag2 #p-agora .ag2-leg i{width:10px;margin-right:4px}
+  body.em-web.ag2 #p-agora .ag2-bts{gap:6px}
+  body.em-web.ag2 #p-agora .ag2-bts>.graf-env,body.em-web.ag2 #p-agora .ag2-bts>.stats-dobra{width:32px;height:32px}
+}
