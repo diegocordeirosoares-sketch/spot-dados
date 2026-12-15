@@ -2565,3 +2565,35 @@ body.em-web.ag2 .ag2-pregao em{font:500 13px/1.4 Manrope,system-ui,sans-serif;fo
 body.em-web.ag2 .ag2-pregao .ag2-seta{width:18px;height:18px;color:#8FB4E8}
 body.em-web.ag2.ag2-revendo #fig .market-point.fato:not(.aceso):not(.falando):not(.is-selected){opacity:.22;transition:opacity .5s}
 body.em-web.ag2.ag2-revendo #fig .market-point.fato.aceso{opacity:1;transition:opacity .5s}
+
+/* 15/12 (Diego): Agenda · Vem aí — próximo evento em destaque, data uma vez, hora e bandeira em cada item */
+body.ag2 #p-vem .vm-tit{font-size:30px;letter-spacing:-.03em}
+body.ag2 #p-vem .vm-tit i{font-style:normal;color:var(--text-muted);font-weight:400;margin:0 2px}
+body.ag2 .vm-pais{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--text-muted)}
+body.ag2 .vm-pais svg.flag{border-radius:2px}
+body.ag2 .vm-dest{margin:18px 0 6px;padding:16px 16px 14px;border-radius:16px;background:var(--ag2-card,#16191D);border:1px solid rgba(79,134,198,.55);box-shadow:inset 3px 0 0 #4F86C6}
+body.ag2 .vm-dest-h{display:flex;align-items:center;gap:10px;font-size:12.5px}
+body.ag2 .vm-dest-h>span:first-child{font-weight:700;color:#7FA9DA;text-transform:uppercase;letter-spacing:.06em;font-size:11.5px}
+body.ag2 .vm-dest-h .cd{margin-left:auto;display:inline-flex;align-items:center;gap:5px;color:var(--text-muted);font-size:12.5px;white-space:nowrap}
+body.ag2 .vm-dest-h .cd svg{width:13px;height:13px}
+body.ag2 .vm-dest-c{display:flex;align-items:baseline;gap:12px;margin-top:10px}
+body.ag2 .vm-hora{font-size:30px;font-weight:650;letter-spacing:-.03em;font-variant-numeric:tabular-nums;flex:0 0 auto}
+body.ag2 .vm-nome{font-size:18px;font-weight:650;line-height:1.25;letter-spacing:-.02em}
+body.ag2 .vm-dest p{margin:10px 0 0;font-size:14px;line-height:1.5;color:var(--text-muted)}
+body.ag2 .vm-dest.vazio{border-color:var(--border);box-shadow:none}
+body.ag2 .vm-sec{margin-top:24px}
+body.ag2 .vm-it{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--border)}
+body.ag2 .vm-it:last-of-type{border-bottom:0}
+body.ag2 .vm-h{font-size:15px;font-weight:650;font-variant-numeric:tabular-nums;padding-top:1px}
+body.ag2 .vm-it.feito .vm-h{color:var(--text-muted)}
+body.ag2 .vm-c b{display:block;font-size:16px;font-weight:650;line-height:1.3;margin-top:4px;letter-spacing:-.015em}
+body.ag2 .vm-c .res{margin-top:8px;padding:8px 11px;border-radius:10px;background:var(--surface-soft);font-size:13.5px;line-height:1.45}
+body.ag2 .vm-desc{margin:8px 0 0;font-size:13.5px;line-height:1.45;color:var(--text-muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+body.ag2 .vm-desc.aberto{display:block;-webkit-line-clamp:unset}
+body.ag2 .vm-esp{display:block;margin-top:6px;font-size:12.5px;color:#E8C15A}
+body.ag2 .vm-fonte{display:inline-block;margin-top:8px;padding:3px 8px;border:1px solid var(--border);border-radius:6px;font-size:11.5px;color:var(--text-muted)}
+body.ag2 .vm-link{display:flex;align-items:center;gap:12px;width:100%;margin:20px 0 4px;padding:14px;border-radius:14px;background:var(--ag2-card,#16191D);border:1px solid var(--border);color:inherit;text-align:left;font:inherit}
+body.ag2 .vm-link span{flex:1}
+body.ag2 .vm-link b{display:block;font-size:15px;font-weight:650}
+body.ag2 .vm-link small{display:block;font-size:12.5px;color:var(--text-muted);margin-top:2px}
+body.ag2 .vm-link>svg{width:18px;height:18px;flex:0 0 auto;color:var(--text-muted)}

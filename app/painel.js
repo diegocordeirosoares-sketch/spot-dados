@@ -277,6 +277,22 @@
   function maiuscula(t) { t = String(t || '').trim(); return t.charAt(0).toUpperCase() + t.slice(1); }
   // Vem aí: o próximo evento da agenda do dia; passado o último, o primeiro do próximo dia útil,
   // tirado da linha "Quarta (16/12): ..." do texto de Fechamento do câmbio (mesma fonte que a Mesa publica)
+  // Próximo dia útil tirado da linha "*Quarta (16/12):* vendas no varejo dos EUA (10h30) e fluxo cambial (14h30)." do Fechamento de hoje
+  function proximoDia(d) {
+    var agora = agoraRef(d), hojeISO = F.dataISO(agora.toISOString());
+    var dg = d.diego && d.diego.textos || [], fe = dg.filter(function (t) { return t.tipo === 'fechamento' && (!t.publicadoEm || new Date(t.publicadoEm) <= agora) && F.dataISO(t.publicadoEm || t.criadoEm || agora.toISOString()) === hojeISO; }).slice(-1)[0];
+    var m = fe && /(?:^|\n)\s*\*?\s*(segunda|terça|terca|quarta|quinta|sexta|sábado|sabado|domingo)[^(\n]*\((\d{1,2})\/(\d{1,2})\)\s*:?\*?\s*:?\s*([^\n]+)/i.exec(fe.texto || '');
+    if (!m) return null;
+    var ano = +hojeISO.slice(0, 4), mes = +m[3], data = (mes < +hojeISO.slice(5, 7) ? ano + 1 : ano) + '-' + ('0' + mes).slice(-2) + '-' + ('0' + m[2]).slice(-2);
+    var nd = Math.round((new Date(data + 'T12:00:00-03:00') - new Date(hojeISO + 'T12:00:00-03:00')) / 864e5);
+    if (nd < 1) return null;
+    var itens = m[4].replace(/[*_]/g, '').replace(/\.\s*$/, '').split(/\s*;\s*|,\s+|\s+e\s+(?=[^()]*\()/).filter(Boolean).map(function (it) {
+      var hr = /\((\d{1,2})h(\d{2})?\)/.exec(it);
+      return { hora: hr ? hr[1] + 'h' + (hr[2] || '00') : '', nome: maiuscula(it.replace(/\s*\([^)]*\)\s*/g, ' ').trim()) };
+    }).filter(function (x) { return x.nome; });
+    var dia = maiuscula(m[1].toLowerCase());
+    return { quando: nd === 1 ? 'Amanhã' : dia, dia: dia, data: data, itens: itens };
+  }
   function vemAi(d) {
     var agora = agoraRef(d), hojeISO = F.dataISO(agora.toISOString());
     var ag = (d.agenda || []).slice().sort(function (a, b) { return new Date(a.em) - new Date(b.em); });
@@ -286,15 +302,8 @@
       var mais = ag.filter(function (e) { return e !== px && !e.resultado && F.dataISO(e.em) === F.dataISO(px.em) && new Date(e.em) > agora; }).length;
       return { quando: nd === 0 ? 'Hoje' : nd === 1 ? 'Amanhã' : maiuscula(pp.weekday.replace('-feira', '')), hora: horaDe(px.em), nome: semEmoji(px.nomeCurto || px.titulo), mais: mais, pais: px.pais };
     }
-    var dg = d.diego && d.diego.textos || [], fe = dg.filter(function (t) { return t.tipo === 'fechamento' && (!t.publicadoEm || new Date(t.publicadoEm) <= agora) && F.dataISO(t.publicadoEm || t.criadoEm || agora.toISOString()) === hojeISO; }).slice(-1)[0];
-    var m = fe && /(?:^|\n)\s*\*?\s*(segunda|terça|terca|quarta|quinta|sexta|sábado|sabado|domingo)[^(\n]*\((\d{1,2})\/(\d{1,2})\)\s*:?\*?\s*:?\s*([^\n]+)/i.exec(fe.texto || '');
-    if (m) {
-      var itens = m[4].replace(/[*_]/g, '').replace(/\.\s*$/, '').split(/\s*;\s*|,\s+|\s+e\s+(?=[^()]*\()/).filter(Boolean);
-      var it = itens[0] || '', hr = /\((\d{1,2})h(\d{2})?\)/.exec(it), nome = maiuscula(it.replace(/\s*\([^)]*\)\s*/g, ' ').trim());
-      var ano = +hojeISO.slice(0, 4), mes = +m[3], data = (mes < +hojeISO.slice(5, 7) ? ano + 1 : ano) + '-' + ('0' + mes).slice(-2) + '-' + ('0' + m[2]).slice(-2);
-      var nd2 = Math.round((new Date(data + 'T12:00:00-03:00') - new Date(hojeISO + 'T12:00:00-03:00')) / 864e5);
-      if (nome && nd2 >= 1) return { quando: nd2 === 1 ? 'Amanhã' : maiuscula(m[1].toLowerCase()), hora: hr ? hr[1] + 'h' + (hr[2] || '') : '', nome: nome, mais: Math.max(0, itens.length - 1) };
-    }
+    var pr = proximoDia(d);
+    if (pr && pr.itens.length) return { quando: pr.quando, hora: pr.itens[0].hora, nome: pr.itens[0].nome, mais: pr.itens.length - 1 };
     return null;
   }
   function cartaoMeu(d) {
@@ -1167,7 +1176,67 @@
     if (min < 24 * 60) return 'Em ' + Math.floor(min / 60) + 'h' + String(min % 60).padStart(2, '0');
     return null;
   }
+  // 15/12 (Diego): "Agenda · Vem aí" conversa com o card Vem aí da Agora. O próximo evento vem primeiro, em destaque;
+  // a data aparece uma vez só (não em cada item); cada item mostra a hora e a bandeira; depois os já divulgados.
+  function renderVem2(d) {
+    var agora = agoraRef(d), ag = (d.agenda || []).slice().sort(function (a, b) { return new Date(a.em) - new Date(b.em); });
+    var hojeISO = F.dataISO(agora.toISOString()), ph = F.partesBR(agora.toISOString());
+    var deHoje = ag.filter(function (e) { return F.dataISO(e.em) === hojeISO; });
+    var vindo = ag.filter(function (e) { return !e.resultado && new Date(e.em) > agora; });
+    var prox = vindo[0], feitos = deHoje.filter(function (e) { return e.resultado || new Date(e.em) <= agora; }).reverse();
+    var pr = proximoDia(d);
+    function diaRot(iso) {
+      var nd = Math.round((new Date(iso + 'T12:00:00-03:00') - new Date(hojeISO + 'T12:00:00-03:00')) / 864e5), pp = F.partesBR(iso + 'T12:00:00-03:00');
+      var wd = maiuscula(pp.weekday.replace('-feira', ''));
+      return (nd === 0 ? 'Hoje' : nd === 1 ? 'Amanhã · ' + wd : wd) + ', ' + (+pp.day) + '/' + pp.month;
+    }
+    function pais(e) { return '<span class="vm-pais">' + bandeira(e.pais, 16) + esc(PAIS[e.pais] || e.pais || '') + '</span>'; }
+    function linha(e, feito) {
+      var fr = e.resultado ? L.fraseEvento(e) : null, aguarda = !e.resultado && new Date(e.em) <= agora;
+      return '<article class="vm-it' + (feito ? ' feito' : '') + '"><span class="vm-h">' + horaDe(e.em) + '</span><div class="vm-c">' + pais(e) +
+        '<b>' + esc(semEmoji(e.titulo)) + '</b>' +
+        (fr ? '<div class="res">' + fr.map(function (x) { return x.t != null ? esc(x.t) : '<strong>' + esc(x.n) + '</strong>'; }).join('') + '</div>' : '') +
+        (aguarda ? '<small class="vm-esp">Aguardando o resultado</small>' : '') +
+        (e.descricao ? '<p class="vm-desc" data-vm-abre tabindex="0">' + glossar(esc(e.descricao)) + '</p>' : '') +
+        (e.resultado && e.fonte ? '<span class="vm-fonte">' + esc(e.fonte) + ' · Resultado</span>' : '') +
+        (!feito ? eEuHTML(e, 'ag-' + e.id) : '') + '</div></article>';
+    }
+    var html = blocoAviso(d) + '<h1 class="sec vm-tit">Agenda <i>·</i> Vem aí</h1><p class="sub">' + esc(maiuscula(ph.weekday) + ', ' + (+ph.day) + ' de ' + MESES_LONGO[+ph.month - 1]) + '</p>';
+    if (prox) {
+      var t = new Date(prox.em), ehHoje = F.dataISO(prox.em) === hojeISO, cd = ehHoje ? contagem(t - agora) : diaRot(F.dataISO(prox.em));
+      html += '<article class="vm-dest" id="vm-prox"><div class="vm-dest-h"><span>Próximo</span>' + pais(prox) + '<span class="cd">' + I.relogio + esc(cd || '') + '</span></div>' +
+        '<div class="vm-dest-c"><b class="vm-hora">' + horaDe(prox.em) + '</b><b class="vm-nome">' + esc(semEmoji(prox.titulo)) + '</b></div>' +
+        (prox.descricao ? '<p>' + glossar(esc(prox.descricao)) + '</p>' : '') + eEuHTML(prox, 'ag-' + prox.id) + '</article>';
+    } else if (pr && pr.itens.length) {
+      var i0 = pr.itens[0];
+      html += '<article class="vm-dest" id="vm-prox"><div class="vm-dest-h"><span>Próximo</span><span class="cd">' + I.relogio + esc(diaRot(pr.data)) + '</span></div>' +
+        '<div class="vm-dest-c">' + (i0.hora ? '<b class="vm-hora">' + esc(i0.hora) + '</b>' : '') + '<b class="vm-nome">' + esc(i0.nome) + '</b></div>' +
+        '<p>Da agenda do Fechamento de hoje. A agenda completa do dia sai cedo, na página das 6h.</p></article>';
+    } else {
+      html += '<article class="vm-dest vazio"><div class="vm-dest-c"><b class="vm-nome">Nada mais na agenda por enquanto</b></div><p>A agenda do próximo dia sai cedo, na página das 6h.</p></article>';
+    }
+    var resto = vindo.slice(1), grupos = {};
+    resto.forEach(function (e) { var k = F.dataISO(e.em); (grupos[k] = grupos[k] || []).push(e); });
+    Object.keys(grupos).sort().forEach(function (k) {
+      html += '<div class="sec-h vm-sec"><h2>' + esc(k === hojeISO ? 'Ainda hoje' : diaRot(k)) + '</h2></div>' + grupos[k].map(function (e) { return linha(e, false); }).join('');
+    });
+    if (!prox || !vindo.some(function (e) { return F.dataISO(e.em) > hojeISO; })) {
+      var outros = pr && pr.itens.slice(prox ? 0 : 1);
+      if (outros && outros.length) html += '<div class="sec-h vm-sec"><h2>' + esc(diaRot(pr.data)) + '</h2></div>' + outros.map(function (x) {
+        return '<article class="vm-it"><span class="vm-h">' + esc(x.hora || '·') + '</span><div class="vm-c"><b>' + esc(x.nome) + '</b></div></article>';
+      }).join('');
+    }
+    if (feitos.length) html += '<div class="sec-h vm-sec"><h2>Já divulgados</h2><span>' + feitos.length + (feitos.length === 1 ? ' resultado' : ' resultados') + '</span></div>' + feitos.map(function (e) { return linha(e, true); }).join('');
+    var le = d.leitura || {};
+    html += '<div class="sec-h vm-sec" id="leitura"><h2>Leitura do Diego</h2></div>' +
+      playerHTML(le.audioUrl, le.audioUrl ? (le.audioTitulo || 'Ouça a leitura do Diego') : 'Áudio da Mesa', le.audioDuracao) +
+      '<p class="leitura-txt">' + glossar(esc(le.texto || 'A leitura do dia ainda não saiu.')) + '</p>' +
+      '<button type="button" class="vm-link" data-ir-consulta>' + (I.info || '') + '<span><b>Dados para consulta</b><small>Fechamento e termômetros</small></span>' + SETA_D + '</button>' + RODAPE_ABA;
+    $('#p-vem').innerHTML = html;
+    ligarPlayer($('#p-vem .player'));
+  }
   function renderVem(d) {
+    if (AG2) return renderVem2(d);
     var agora = agoraRef(d), ag = (d.agenda || []).slice().sort(function (a, b) { return new Date(a.em) - new Date(b.em); });
     var prox = ag.filter(function (e) { return new Date(e.em) > agora && !e.resultado; })[0];
     var hojeISO = F.dataISO(agora.toISOString());
@@ -4529,6 +4598,8 @@
     if (e.target.closest('[data-check]')) { e.stopPropagation(); folhaCheck(); return; }
     // 15/12: o botão Meu dólar da doca e o cartão Meu dólar da Agora abrem o Meu dólar (as telas novas dele vêm depois)
     if (e.target.closest('[data-meu]')) { e.stopPropagation(); conta('toque/meu-dolar'); usou('vencs'); folhaMeuDolar(); return; }
+    if (e.target.closest('[data-ir-consulta]')) { e.stopPropagation(); irPara('consulta'); return; }
+    var vmA = e.target.closest('[data-vm-abre]'); if (vmA) { vmA.classList.toggle('aberto'); return; }
     if (e.target.closest('[data-vem-ir]')) { e.stopPropagation(); conta('toque/vem-ai'); irPara('vem'); return; }
     if (e.target.closest('[data-fatos-ir]')) { e.stopPropagation(); conta('toque/todos-os-fatos'); irPara('mesa'); return; }
     var it = e.target.closest('[data-check-item]');
@@ -4869,7 +4940,7 @@
     if (!EM_WEB || !spot || !d || !d.agenda || (d.edicao && d.edicao.status === 'historical')) return;
     clearTimeout(recados.t); recados.t = setTimeout(function () { recados(estado.dados); }, 30000);
     var reg = regRecados(), agora = Date.now();
-    contagem(d);
+    contagemAntena(d);
     if (reg.calar || ocupado() || document.querySelector('.rc-fundo')) return;
     var cands = [];
     d.agenda.forEach(function (e) {
@@ -4904,7 +4975,7 @@
     conta('recado/' + c.tipo);
   }
   // relógio na antena nos últimos 15 min antes de um dado forte
-  function contagem(d) {
+  function contagemAntena(d) {
     var agora = Date.now(), alvo = null;
     (d.agenda || []).forEach(function (e) { if (e.resultado || !eventoForte(e)) return; var t = new Date(e.em).getTime(); if (t > agora && t - agora <= 15 * 60000 && (!alvo || t < new Date(alvo.em).getTime())) alvo = e; });
     var svg = spot && spot.el.querySelector('svg.spot-svg'); if (!svg) return;
