@@ -1,0 +1,280 @@
+{
+  "versao": 1,
+  "edicao": {
+    "data": "2026-12-14",
+    "status": "live",
+    "rotulo": null,
+    "publicadaEm": "2026-12-14T06:50:00-03:00"
+  },
+  "feriado": false,
+  "mercadoFechado": false,
+  "destaqueEvento": "a1",
+  "cotacao": {
+    "simbolo": "USD/BRL",
+    "nome": "Dólar à vista",
+    "tipo": "à vista",
+    "valor": 5.773,
+    "casas": 3,
+    "fechamentoAnterior": 5.75,
+    "variacaoPct": null,
+    "observadoEm": "2026-12-14T17:00:00-03:00",
+    "fonte": "InfoMoney",
+    "fonteUrl": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-14122026/"
+  },
+  "resumo": "Dólar fechou em alta de 0,41%, acompanhando o dólar mais forte no mundo. O Focus manteve a projeção para o dólar e elevou a de inflação de 2026 para 5,20%. Amanhã, às 8h, sai a ata do Copom.",
+  "serie": [
+    {
+      "id": "p0903",
+      "em": "2026-12-14T09:03:00-03:00",
+      "valor": 5.771,
+      "casas": 3,
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-14122026/",
+      "evento": null
+    },
+    {
+      "id": "p1700",
+      "em": "2026-12-14T17:00:00-03:00",
+      "valor": 5.773,
+      "casas": 3,
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-14122026/",
+      "evento": null
+    }
+  ],
+  "linhaDoTempo": [
+    {
+      "id": "n1",
+      "em": "2026-12-11T13:31:00-03:00",
+      "pais": "BR",
+      "titulo": "Câmara aprova em 2º turno a PEC do ajuste fiscal",
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-11122026/",
+      "tipo": "policy"
+    },
+    {
+      "id": "n2",
+      "em": "2026-12-11T17:00:00-03:00",
+      "pais": "BR",
+      "titulo": "Dólar fecha em queda de 0,56%, mas sobe 0,74% na semana",
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-11122026/",
+      "tipo": "macro"
+    },
+    {
+      "id": "n3",
+      "em": "2026-12-11T19:00:00-03:00",
+      "pais": "BR",
+      "titulo": "Congresso promulga a emenda do ajuste fiscal",
+      "fonte": "Agência Brasil",
+      "url": "https://agenciabrasil.ebc.com.br/politica/noticia/2026-12/congresso-promulga-emenda-do-ajuste-fiscal-0",
+      "tipo": "policy"
+    },
+    {
+      "id": "n4",
+      "em": "2026-12-12T12:00:00-03:00",
+      "pais": "US",
+      "titulo": "Trump sanciona projeto que evita a paralisação do governo dos EUA",
+      "fonte": "Agência Brasil",
+      "url": "https://agenciabrasil.ebc.com.br/internacional/noticia/2026-12/trump-sanciona-projeto-que-evita-paralisacao-do-governo-dos-eua",
+      "tipo": "policy"
+    },
+    {
+      "id": "n5",
+      "em": "2026-12-14T06:20:00-03:00",
+      "pais": "MUNDO",
+      "titulo": "Futuros de Nova York sobem no início de uma semana de balanços de tecnologia",
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/dow-jones-futuro-inicia-semana-em-alta-com-balancos-de-oracle-e-micron-no-radar/",
+      "tipo": "macro"
+    }
+  ],
+  "agenda": [
+    {
+      "id": "a1",
+      "em": "2026-12-14T08:25:00-03:00",
+      "pais": "BR",
+      "tipo": "dados-br",
+      "titulo": "Boletim Focus",
+      "descricao": "Projeções semanais do mercado para dólar, inflação, juros e PIB. Na semana passada, o dólar era esperado a R$ 5,60 no fim de 2026.",
+      "fonte": "Banco Central",
+      "resultado": {
+        "frase": "Projeção para o dólar mantida; a de inflação de 2026 sobe de 5,18% para 5,20%",
+        "em": "2026-12-14T08:25:00-03:00",
+        "fonte": "Banco Central"
+      }
+    },
+    {
+      "id": "a2",
+      "em": "2026-12-14T15:00:00-03:00",
+      "pais": "BR",
+      "tipo": "dados-br",
+      "titulo": "Balança comercial semanal",
+      "descricao": "Saldo entre exportações e importações na semana. Costuma ter pouco efeito no dólar.",
+      "fonte": "Secex",
+      "resultado": {
+        "frase": "Saldo positivo de US$ 1,459 bilhão na 2ª semana de dezembro; no mês, US$ 2,612 bilhões",
+        "em": "2026-12-14T15:00:00-03:00",
+        "fonte": "Secex"
+      }
+    },
+    {
+      "id": "a3",
+      "em": "2026-12-14T23:00:00-03:00",
+      "pais": "CN",
+      "tipo": "dados-cn",
+      "titulo": "China: vendas no varejo e produção industrial de novembro",
+      "descricao": "Dados de atividade da China. Mexem com commodities e moedas de países emergentes na abertura de terça.",
+      "fonte": "Departamento Nacional de Estatísticas da China"
+    }
+  ],
+  "leitura": {
+    "texto": "Na sexta o dólar caiu 0,56%, devolvendo parte da alta da véspera, com o dólar mais fraco no mundo e a aprovação da PEC do ajuste fiscal na Câmara; a emenda foi promulgada pelo Congresso. Na semana, o dólar ainda subiu 0,74%. No fim de semana, os Estados Unidos evitaram a paralisação do governo. Nesta manhã, o dólar ganha um pouco de força no mundo, enquanto os futuros de Nova York e as bolsas da Ásia sobem. A agenda do dia é leve: boletim Focus às 8h25 e balança comercial semanal às 15h. O ponto principal da semana é a ata do Copom, na terça, às 8h.",
+    "audioUrl": null
+  },
+  "fechamento": {
+    "data": "2026-12-11",
+    "itens": [
+      {
+        "id": "usd",
+        "nome": "Dólar à vista",
+        "pais": "USBR",
+        "detalhe": "Fechamento · 11/12",
+        "valor": 5.75,
+        "casas": 3,
+        "prefixo": "R$ ",
+        "variacaoPct": -0.56,
+        "minima": 5.723,
+        "fonte": "InfoMoney",
+        "maxima": 5.759,
+        "fonteUrl": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-11122026/"
+      },
+      {
+        "id": "ptax",
+        "nome": "PTAX dólar",
+        "pais": "BR",
+        "detalhe": "Venda · 11/12",
+        "valor": 5.7407,
+        "casas": 4,
+        "prefixo": "R$ ",
+        "variacaoPct": null,
+        "fonte": "Banco Central"
+      },
+      {
+        "id": "ptaxeur",
+        "nome": "PTAX euro",
+        "pais": "EU",
+        "detalhe": "Venda · 11/12",
+        "valor": 6.1919,
+        "casas": 4,
+        "prefixo": "R$ ",
+        "variacaoPct": null,
+        "fonte": "Banco Central"
+      },
+      {
+        "id": "fut",
+        "nome": "Dólar futuro jan",
+        "pais": "BR",
+        "detalhe": "Fechamento · 11/12",
+        "valor": 5.764,
+        "casas": 3,
+        "prefixo": "R$ ",
+        "variacaoPct": -0.61,
+        "fonte": "InfoMoney"
+      },
+      {
+        "id": "ibov",
+        "nome": "Ibovespa",
+        "pais": "BR",
+        "detalhe": "11/12",
+        "valor": 165174,
+        "casas": 0,
+        "prefixo": "",
+        "variacaoPct": -0.24,
+        "fonte": "InfoMoney"
+      }
+    ]
+  },
+  "termometros": {
+    "hora": "8:45",
+    "fonte": "Yahoo Finance",
+    "destaque": null,
+    "itens": [
+      {
+        "id": "ewz",
+        "grupo": "agenda",
+        "nome": "EWZ",
+        "pais": "BR",
+        "detalhe": "pré-mercado",
+        "valor": 30.22,
+        "casas": 2,
+        "prefixo": "US$ ",
+        "variacaoPct": -0.07
+      },
+      {
+        "id": "eem",
+        "grupo": "agenda",
+        "nome": "EEM",
+        "pais": "MUNDO",
+        "detalhe": "pré-mercado",
+        "valor": 56.96,
+        "casas": 2,
+        "prefixo": "US$ ",
+        "variacaoPct": -0.59
+      },
+      {
+        "id": "dxy",
+        "grupo": "agenda",
+        "nome": "DXY",
+        "pais": "US",
+        "detalhe": "Às 6h18",
+        "valor": 105.71,
+        "casas": 2,
+        "variacaoPct": 0.19
+      },
+      {
+        "id": "ust10",
+        "grupo": "fora",
+        "nome": "Treasury 10 anos",
+        "pais": "US",
+        "detalhe": "Fechamento de sexta",
+        "valor": 4.88,
+        "casas": 2,
+        "sufixo": "%",
+        "variacaoPct": null
+      },
+      {
+        "id": "nqf",
+        "grupo": "fora",
+        "nome": "Nasdaq futuro",
+        "pais": "US",
+        "detalhe": "Às 6h18",
+        "valor": 26469.75,
+        "variacaoPct": 0.56,
+        "casas": 0
+      }
+    ]
+  },
+  "fontes": [
+    {
+      "nome": "InfoMoney",
+      "sobre": "Fechamento do dólar em 11/12",
+      "hora": "fechamento",
+      "url": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-11122026/"
+    },
+    {
+      "nome": "Banco Central",
+      "sobre": "PTAX de 11/12 e consulta de leilões (nenhum hoje)",
+      "hora": "6h27",
+      "url": "https://www.bcb.gov.br/estabilidadefinanceira/historicocotacoes"
+    },
+    {
+      "nome": "Yahoo Finance",
+      "sobre": "Termômetros",
+      "hora": "6h20",
+      "url": "https://finance.yahoo.com/"
+    }
+  ],
+  "observacoes": [],
+  "atualizadoEm": "2026-12-14T17:51:27-03:00"
+}
