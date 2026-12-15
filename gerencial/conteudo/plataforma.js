@@ -26,16 +26,17 @@
     carrossel: '<rect x="6" y="4" width="12" height="16" rx="1.5"/><path d="M3 7v10M21 7v10"/>',
     acervo: '<path d="M3 7.5h18v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M5 4.5h14M8 12h8"/>',
     radar: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12 18 6"/>',
-    resultados: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'
+    resultados: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    contatos: '<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/>'
   };
   IC.posts = '<rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="9.5" cy="9.5" r="1.8"/><path d="m20 15-4.5-4.5L6 20"/>';
   function ic(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + IC[k] + '</svg>'; }
-  var MENU = [['inicio', 'Hoje'], ['agenda', 'Planejamento'], ['modelos', 'Modelos'], ['refs', 'Referências'], '-', ['carrossel', 'Carrossel'], ['posts', 'Post'], ['videos', 'Vídeo'], ['editor', 'Editor de vídeo'], ['capas', 'Capas de Reel'], ['acervo', 'Acervo'], '-', ['radar', 'Radar'], ['resultados', 'Resultados'], ['spot', 'App $pot'], '-', ['pub', 'Agendados'], ['acont', 'Acontecimentos']];
+  var MENU = [['inicio', 'Hoje'], ['agenda', 'Planejamento'], ['modelos', 'Modelos'], ['refs', 'Referências'], '-', ['carrossel', 'Carrossel'], ['posts', 'Post'], ['videos', 'Vídeo'], ['editor', 'Editor de vídeo'], ['capas', 'Capas de Reel'], ['acervo', 'Acervo'], '-', ['radar', 'Radar'], ['resultados', 'Resultados'], ['spot', 'App $pot'], ['contatos', 'Contatos'], '-', ['pub', 'Agendados'], ['acont', 'Acontecimentos']];
   var AREAS = MENU.filter(function (m) { return m !== '-'; }).concat([['ajustes', 'Ajustes']]);
   var BAIXO = [['inicio', 'Hoje'], ['agenda', 'Semana'], ['criar', 'Criar'], ['spot', '$pot'], ['mais', 'Mais']];
-  var NOME = { inicio: 'Hoje', agenda: 'Planejamento', carrossel: 'Carrossel', posts: 'Post', videos: 'Vídeo', editor: 'Editor de vídeo', modelos: 'Modelos', refs: 'Referências', capas: 'Capas de Reel', acervo: 'Acervo', radar: 'Radar', resultados: 'Resultados', acont: 'Acontecimentos', spot: '$pot', pub: 'Agendados', ajustes: 'Ajustes', mais: 'Todas as áreas' };
-  var OLHO = { agenda: 'Planejamento', carrossel: 'Produção', posts: 'Produção', videos: 'Produção', editor: 'Estúdio / Vídeo', modelos: 'Identidade visual', refs: 'Estúdio', capas: 'Estúdio / Instagram', acervo: 'Seu material', radar: 'Pauta', resultados: 'Instagram', acont: 'Pauta', spot: 'App $pot', pub: 'Distribuição', ajustes: 'Sua mesa', mais: 'Sua mesa' };
-  var H1 = { agenda: 'Uma ideia. Uma semana.', modelos: 'Modelos da Mesa', acervo: 'Suas fotos e gravações', radar: 'Radar editorial', spot: '$pot' };
+  var NOME = { inicio: 'Hoje', agenda: 'Planejamento', carrossel: 'Carrossel', posts: 'Post', videos: 'Vídeo', editor: 'Editor de vídeo', modelos: 'Modelos', refs: 'Referências', capas: 'Capas de Reel', acervo: 'Acervo', radar: 'Radar', resultados: 'Resultados', acont: 'Acontecimentos', spot: '$pot', pub: 'Agendados', contatos: 'Contatos', ajustes: 'Ajustes', mais: 'Todas as áreas' };
+  var OLHO = { agenda: 'Planejamento', carrossel: 'Produção', posts: 'Produção', videos: 'Produção', editor: 'Estúdio / Vídeo', modelos: 'Identidade visual', refs: 'Estúdio', capas: 'Estúdio / Instagram', acervo: 'Seu material', radar: 'Pauta', resultados: 'Instagram', acont: 'Pauta', spot: 'App $pot', contatos: 'App $pot', pub: 'Distribuição', ajustes: 'Sua mesa', mais: 'Sua mesa' };
+  var H1 = { contatos: 'Quem topou conversar', agenda: 'Uma ideia. Uma semana.', modelos: 'Modelos da Mesa', acervo: 'Suas fotos e gravações', radar: 'Radar editorial', spot: '$pot' };
   var SUB = {
     agenda: '',
     carrossel: 'Só os carrosséis. Abra um para revisar página por página, pedir ajuste ou agendar.',
@@ -47,6 +48,7 @@
     resultados: 'Como cada post foi no Instagram.',
     acont: 'Conte o que aconteceu e eu monto os posts.',
     spot: 'Áudio do dia, caixa de entrada e o que está no ar no $pot.',
+    contatos: 'Quem deu o telefone no Perfil do app e marcou que aceita ser procurado por você para falar da experiência. A lista só aparece aqui, para você, e nunca fica no GitHub.',
     pub: 'Tudo o que está na fila do Instagram, de qualquer aparelho: agendado, no ar e cancelado.',
     ajustes: 'Senha deste aparelho, ajuste automático e as chaves com data de vencimento.',
     mais: 'Escolha onde continuar.',
@@ -85,7 +87,7 @@
     var aj = $('#pl-ajustes'); if (aj) { aj.className = 'pl-ajustes' + (raiz === 'ajustes' ? ' sel' : ''); aj.innerHTML = ic('ajustes') + 'Ajustes' + (c.ajustes ? '<span class="pl-n alerta">' + c.ajustes + '</span>' : ''); }
     var noMais = c.posts + c.videos + (c.ajustes || 0);
     $('#pl-baixo').innerHTML = BAIXO.map(function (m) {
-      var n = m[0] === 'mais' ? noMais : m[0] === 'criar' ? 0 : c[m[0]], sel = raiz === m[0] || (m[0] === 'mais' && ['carrossel', 'posts', 'videos', 'editor', 'capas', 'modelos', 'refs', 'acervo', 'radar', 'resultados', 'acont', 'pub', 'ajustes', 'mais'].indexOf(raiz) >= 0);
+      var n = m[0] === 'mais' ? noMais : m[0] === 'criar' ? 0 : c[m[0]], sel = raiz === m[0] || (m[0] === 'mais' && ['carrossel', 'posts', 'videos', 'editor', 'capas', 'modelos', 'refs', 'acervo', 'radar', 'resultados', 'contatos', 'acont', 'pub', 'ajustes', 'mais'].indexOf(raiz) >= 0);
       return '<a href="#' + m[0] + '" class="' + (sel ? 'sel' : '') + (m[0] === 'criar' ? ' pl-criar' : '') + '">' + ic(m[0]) + m[1] + (n ? '<span class="pl-n">' + n + '</span>' : '') + '</a>';
     }).join('');
     var cr = $('#pl-baixo .pl-criar'); if (cr) cr.onclick = function (e) { e.preventDefault(); abrirCriar(); };
@@ -381,6 +383,54 @@
     return s;
   }
 
+  /* ---------- Contatos (15/12): quem autorizou o Diego a procurar, lido na hora do servidor do $pot ----------
+     A chave do GitHub do Diego prova ao servidor que é ele. Nada fica salvo no aparelho nem no repositório. */
+  var CONTATOS_URL = 'https://spot-avisos.mesadecambio.workers.dev/admin/contatos';
+  function telefoneBonito(t) {
+    var d = String(t || '').replace(/\D/g, ''); if (d.length > 11 && d.indexOf('55') === 0) d = d.slice(2);
+    if (d.length === 11) return '(' + d.slice(0, 2) + ') ' + d.slice(2, 3) + ' ' + d.slice(3, 7) + '-' + d.slice(7);
+    if (d.length === 10) return '(' + d.slice(0, 2) + ') ' + d.slice(2, 6) + '-' + d.slice(6);
+    return t;
+  }
+  function whatsDe(t, apelido) {
+    var d = String(t || '').replace(/\D/g, ''); if (d.length <= 11) d = '55' + d;
+    var msg = 'Olá' + (apelido ? ', ' + apelido : '') + '! Aqui é o Diego, da Mesa de Câmbio. Você topou conversar sobre o app do $pot: posso te fazer umas perguntas rápidas sobre a sua experiência?';
+    return 'https://wa.me/' + d + '?text=' + encodeURIComponent(msg);
+  }
+  function dataBr(iso) { var d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'America/Sao_Paulo' }); }
+  function telaContatos() {
+    var s = secao('contatos');
+    var aviso = function (t, bt) { s.innerHTML = '<div class="cartao pl-breve"><p class="nota">' + t + '</p>' + (bt ? '<p><button type="button" class="mini-bt" id="ct-de-novo">Tentar de novo</button></p>' : '') + '</div>'; var b = $('#ct-de-novo'); if (b) b.onclick = telaContatos; };
+    aviso('Buscando no servidor do $pot…');
+    E.pedirSenha().then(function () {
+      return fetch(CONTATOS_URL, { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ gh: E.token() }) })
+        .then(function (r) { return r.json().then(function (j) { return [r.status, j]; }); });
+    }).then(function (rj) {
+      if (location.hash.slice(1) !== 'contatos') return;
+      var st = rj[0], j = rj[1];
+      if (st === 401) return aviso('O servidor não reconheceu a chave do GitHub deste aparelho. Troque a chave em Ajustes e abra de novo.', true);
+      if (st === 429) return aviso('Muitas tentativas seguidas. Espere uma hora e abra de novo.', true);
+      if (st !== 200 || !j || !Array.isArray(j.contatos)) return aviso('O servidor do $pot não respondeu agora.', true);
+      var cs = j.contatos;
+      var topo = '<div class="ct-topo"><div class="ct-num"><b>' + cs.length + '</b><span>' + (cs.length === 1 ? 'autorizou' : 'autorizaram') + '</span></div>' +
+        '<div class="ct-num"><b>' + (j.contas || 0) + '</b><span>' + ((j.contas || 0) === 1 ? 'perfil no app' : 'perfis no app') + '</span></div>' +
+        '<button type="button" class="mini-bt" id="ct-atualizar">Atualizar</button></div>';
+      var lista = cs.length ? cs.map(function (c) {
+        return '<div class="ct-linha"><div class="ct-quem"><b>' + (c.apelido ? '@' + esc(c.apelido) : 'Sem apelido') + '</b>' +
+          '<span class="ct-tel">' + esc(telefoneBonito(c.telefone)) + '</span>' +
+          '<small>' + esc(c.email) + (c.autorizouEm ? ' · autorizou em ' + dataBr(c.autorizouEm) : '') + '</small></div>' +
+          '<div class="ct-acoes"><a class="mini-bt ct-wa" href="' + esc(whatsDe(c.telefone, c.apelido)) + '" target="_blank" rel="noopener">WhatsApp</a>' +
+          '<a class="mini-bt" href="tel:' + esc(String(c.telefone).replace(/[^\d+]/g, '')) + '">Ligar</a></div></div>';
+      }).join('') : '<p class="nota" style="padding:18px">Ninguém marcou ainda. Quem der o telefone no Perfil do app e marcar a caixa aparece aqui.</p>';
+      s.innerHTML = '<div class="cartao ct-cartao">' + topo + lista + '</div>' +
+        '<p class="nota ct-pe">Quem desmarcar a caixa, tirar o telefone ou apagar o perfil some da lista sozinho. O WhatsApp abre com uma mensagem pronta, que você pode mudar antes de enviar.</p>';
+      $('#ct-atualizar').onclick = telaContatos;
+    }).catch(function (e) {
+      if (e && e.message === 'cancelado') return aviso('Para ver os contatos, abra com a senha do gerencial.', true);
+      aviso('Não deu para buscar agora. Confira a internet e tente de novo.', true);
+    });
+  }
+
   /* ---------- Publicados, Ajustes, Mais ---------- */
   function telaAjustes() {
     var c = contas();
@@ -576,6 +626,7 @@
     else if (raiz === 'editor') window.MesaEditorVideo.abrir(p[1] ? decodeURIComponent(p.slice(1).join('/')) : null);
     else if (raiz === 'radar') telaRadar();
     else if (raiz === 'resultados') telaResultados();
+    else if (raiz === 'contatos') telaContatos();
     else if (raiz === 'ajustes') telaAjustes();
     else if (raiz === 'mais') telaMais();
     else if (raiz === 'pub') { telaPub(); abrirFila(true); }

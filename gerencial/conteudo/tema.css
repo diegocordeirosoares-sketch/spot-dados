@@ -517,7 +517,7 @@ body.v-prova .msg{z-index:60}
 #bt-falar[hidden]{display:none}
 
 /* ---------- 11/12: Carrossel, Acervo, Radar, Resultados, recusar ---------- */
-body[data-r=carrossel] #sec-posts,body[data-r=videos] #sec-vsem,body[data-r=radar] #sec-radar,body[data-r=resultados] #sec-resultados{display:block}
+body[data-r=carrossel] #sec-posts,body[data-r=videos] #sec-vsem,body[data-r=radar] #sec-radar,body[data-r=resultados] #sec-resultados,body[data-r=contatos] #sec-contatos{display:block}
 #ac-abas{display:none}
 body[data-r=acervo] #ac-abas{display:flex}
 body[data-r=acervo] #pl-vsem{display:none}
@@ -653,3 +653,21 @@ body[data-r=editor] #sec-editor{display:block}
   .ev-barra #ev-desfazer,.ev-barra #ev-salvar,.ev-barra #ev-final{flex:1 1 40%;min-height:42px;font-size:14px;padding:0 10px}
   .ev-barra .chip{flex:1 1 100%;text-align:center}
 }
+
+/* Contatos (15/12) */
+.ct-cartao{max-width:760px;padding:0;overflow:hidden}
+.ct-topo{display:flex;gap:28px;align-items:flex-end;padding:16px 18px;border-bottom:1px solid var(--line)}
+.ct-topo .mini-bt{margin-left:auto}
+.ct-num b{display:block;font:600 30px/1 'Inter',sans-serif;color:var(--ink)}
+.ct-num span{font-size:13px;color:var(--mute)}
+.ct-linha{display:flex;gap:14px;justify-content:space-between;align-items:center;padding:13px 18px;border-top:1px solid var(--line)}
+.ct-linha:first-of-type{border-top:0}
+.ct-quem{min-width:0}
+.ct-quem b{font-size:15px;margin-right:10px}
+.ct-tel{font:500 15px 'Inter',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ct-quem small{display:block;color:var(--mute);font-size:13px;margin-top:2px;overflow-wrap:anywhere}
+.ct-acoes{display:flex;gap:8px;flex:none}
+.ct-acoes .mini-bt{text-decoration:none;display:inline-flex;align-items:center;color:var(--ink)}
+.ct-acoes .ct-wa,.pl-sec .ct-acoes a.ct-wa{background:#1f4fd1;border-color:#1f4fd1;color:#fff}
+.ct-pe{max-width:760px;margin-top:10px}
+@media (max-width:640px){.ct-linha{flex-wrap:wrap;align-items:flex-start}.ct-acoes{width:100%}.ct-acoes .mini-bt{flex:1;justify-content:center}.ct-topo{gap:20px;align-items:flex-start}.ct-topo .mini-bt{align-self:center}}
