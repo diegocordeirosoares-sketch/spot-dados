@@ -27,7 +27,7 @@ struct Raiz: View {
             Cores.fundo.ignoresSafeArea()
             GeometryReader { g in
                 let m = Moldura.calcular(g.size)
-                TelaWeb(nav: nav, zoom: m.zoom)
+                TelaWeb(nav: nav, zoom: m.zoom, largura: m.largura)
                     .frame(width: m.largura, height: g.size.height)
                     .frame(maxWidth: .infinity)
             }

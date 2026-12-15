@@ -29,11 +29,10 @@ final class Navegador: NSObject, ObservableObject {
         cfg.allowsInlineMediaPlayback = true
         cfg.mediaTypesRequiringUserActionForPlayback = []
         cfg.applicationNameForUserAgent = "SpotApp-iOS/" + Navegador.versao
+        // 14/12 (iPad): no iPad a Apple abre as páginas como computador; o $pot é app de celular
+        cfg.defaultWebpagePreferences.preferredContentMode = .mobile
         let uc = WKUserContentController()
-        uc.addUserScript(WKUserScript(source: Navegador.ponteJS, injectionTime: .atDocumentStart, forMainFrameOnly: true))
-        if UserDefaults.standard.bool(forKey: "preparar") {
-            uc.addUserScript(WKUserScript(source: Ensaio.prepararJS, injectionTime: .atDocumentStart, forMainFrameOnly: true))
-        }
+        Navegador.porScripts(uc, molde: nil)
         cfg.userContentController = uc
         web = WKWebView(frame: .zero, configuration: cfg)
         super.init()
@@ -52,6 +51,38 @@ final class Navegador: NSObject, ObservableObject {
         web.scrollView.bounces = false
         web.scrollView.alwaysBounceVertical = false
         web.scrollView.alwaysBounceHorizontal = false
+    }
+
+    // Scripts que entram em toda página: a ponte, o preparo das fotos (só nos testes) e o molde da tela grande.
+    private static func porScripts(_ uc: WKUserContentController, molde: String?) {
+        uc.removeAllUserScripts()
+        uc.addUserScript(WKUserScript(source: Navegador.ponteJS, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        if UserDefaults.standard.bool(forKey: "preparar") {
+            uc.addUserScript(WKUserScript(source: Ensaio.prepararJS, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        }
+        if let molde { uc.addUserScript(WKUserScript(source: molde, injectionTime: .atDocumentEnd, forMainFrameOnly: true)) }
+    }
+
+    // 14/12 (iPad): em tela grande o app é ampliado trocando a "viewport" da página (largura de celular
+    // + escala), como o Safari faz. O pageZoom do WebKit só aumentava o desenho: a página continuava
+    // com a largura da tela toda (iPad 13": 1032) e o app saía cortado à direita, com a doca pela metade.
+    private var moldeAtual = ""
+    func ajustarMolde(zoom: CGFloat, largura: CGFloat) {
+        let js = Navegador.moldeJS(zoom: zoom, largura: largura)
+        guard js != moldeAtual else { return }
+        moldeAtual = js
+        Navegador.porScripts(web.configuration.userContentController, molde: zoom > 1.001 ? js : nil)
+        web.evaluateJavaScript(js, completionHandler: nil)
+    }
+    static func moldeJS(zoom: CGFloat, largura: CGFloat) -> String {
+        let conteudo: String
+        if zoom > 1.001 {
+            let w = Int((largura / zoom).rounded(.down)), z = String(format: "%.3f", Double(zoom))
+            conteudo = "width=\(w),initial-scale=\(z),minimum-scale=\(z),maximum-scale=\(z),user-scalable=no"
+        } else {
+            conteudo = "width=device-width,initial-scale=1,maximum-scale=1"
+        }
+        return "(function(){var m=document.querySelector('meta[name=viewport]');if(!m){m=document.createElement('meta');m.name='viewport';(document.head||document.documentElement).appendChild(m);}if(m.content!=='\(conteudo)')m.content='\(conteudo)';})();"
     }
 
     func iniciar() {
@@ -258,31 +289,40 @@ extension Navegador: WKNavigationDelegate, WKUIDelegate {
 struct TelaWeb: UIViewRepresentable {
     let nav: Navegador
     var zoom: CGFloat = 1
+    var largura: CGFloat = 0
     func makeUIView(context: Context) -> WKWebView { nav.web }
     func updateUIView(_ v: WKWebView, context: Context) {
-        if abs(v.pageZoom - zoom) > 0.005 { v.pageZoom = zoom }
+        if abs(v.pageZoom - 1) > 0.005 { v.pageZoom = 1 }
+        nav.ajustarMolde(zoom: zoom, largura: largura)
     }
 }
 
 // 14/12 (iPhone Duo): a tela de dentro do Duo (669 x 951 pontos) é bem maior que a de um iPhone.
 // O app da web foi desenhado para a tela do iPhone (390 de largura). Em tela grande em pé, o app
-// é ampliado por inteiro (pageZoom), como se fosse um iPhone maior: ocupa a tela toda, sem faixas,
+// é ampliado por inteiro (viewport com escala, ver ajustarMolde), como se fosse um iPhone maior: ocupa a tela toda, sem faixas,
 // e cada tela continua com a mesma arrumação aprovada. Deitado, o app fica numa coluna no meio,
 // com o fundo do app dos lados (o desenho do app é em pé).
+// 14/12 (iPad): mesma regra. Em pé o iPad amplia até 2x (iPad 13": a página enxerga ~526 x 702,
+// iPad 11": ~488 x 702, mini: ~462 x 703). Deitado, a coluna também é ampliada pela altura, para a
+// letra não ficar miúda (iPad 11" deitado: coluna de 640 pontos com 1,17x). Janela do Split View ou
+// do Stage Manager estreita (até 500) fica igual ao iPhone.
 enum Moldura {
     static let larguraBase: CGFloat = 390   // iPhone para o qual o app foi desenhado
     static let alturaMinima: CGFloat = 700  // altura que o app precisa para caber sem apertar
-    static let colunaDeitado: CGFloat = 640
+    static let colunaDeitado: CGFloat = 640 // coluna mínima deitado (aprovada no Duo)
+    static let colunaPagina: CGFloat = 520  // largura que a página enxerga na coluna deitada ampliada
+    static let zoomMaximo: CGFloat = 2.0
 
     static func calcular(_ t: CGSize) -> (zoom: CGFloat, largura: CGFloat) {
         let w = t.width, h = t.height
         guard w > 0, h > 0 else { return (1, w) }
-        // iPhone comum, tela de fora do Duo (466 pontos) e iPhone deitado: nada muda
+        // iPhone comum, tela de fora do Duo (466 pontos), iPhone deitado e janela estreita do iPad: nada muda
         if w <= 500 || (w > h && h < 500) { return (1, w) }
         if h >= w {
-            let z = min(w / larguraBase, h / alturaMinima, 1.6)
+            let z = min(w / larguraBase, h / alturaMinima, zoomMaximo)
             return (max(1, (z * 100).rounded(.down) / 100), w)
         }
-        return (1, min(w, colunaDeitado))
+        let z = max(1, (min(h / alturaMinima, zoomMaximo) * 100).rounded(.down) / 100)
+        return (z, min(w, max(colunaDeitado, colunaPagina * z)))
     }
 }
