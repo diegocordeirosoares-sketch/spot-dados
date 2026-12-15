@@ -735,7 +735,9 @@
       } };
     };
     var juntar = function (i0, nome) { var g = P0.slice(i0); g.forEach(function (q) { q.grp = nome + i0; }); if (g.length > 1) g[0].gh = function () { var t = 0; g.forEach(function (q) { t += q.h(); }); return t; }; };
-    var fim = function () { if (info.saber) P0.push(saber(info.saber)); if (info.orientacao) [].concat(info.orientacao).forEach(function (o) { P0.push(orientar(o)); }); return P0; };
+    // 15/12 (Diego): "Conteúdo informativo. Não constitui recomendação de investimento." pequeno no pé (Viés e expectativa)
+    var avisoP = function (texto) { return { pe: true, aviso: true, ft: texto, h: function () { Z.c.font = '400 26px ' + F.sans; return 40 + quebrar(Z.c, texto, SW).length * 36; }, d: function (y) { T('400 26px ' + F.sans, '#7d8288'); quebrar(Z.c, texto, SW).forEach(function (l, k) { Z.c.fillText(l, SX, y + 40 + (k + 1) * 36 - 9); }); } }; };
+    var fim = function () { if (info.aviso) P0.push(avisoP(info.aviso)); if (info.saber) P0.push(saber(info.saber)); if (info.orientacao) [].concat(info.orientacao).forEach(function (o) { P0.push(orientar(o)); }); return P0; };
     if (info.tipo === 'dado') {
       var n0 = P0.length; P.push(numero(info.rotAtual || 'Atual', info.atual, COR[info.cor] || COR.texto, info.selo));
       var pp = info.projecao ? [['Projeção', info.projecao]] : []; if (info.anterior) pp.push(['Anterior', info.anterior]); if (pp.length) P.push(par(pp, 40)); juntar(n0, 'nu');
@@ -783,9 +785,17 @@
           // 13/12 (Diego): número, "Subiu/Caiu" e a frase ficam juntos (antes o número ia na capa e o "Subiu" sozinho na tela 2)
           var dq = P0.slice(d0); dq.forEach(function (q) { q.grp = 'dq' + d0; }); if (dq.length > 1) dq[0].gh = function () { var t = 0; dq.forEach(function (q) { t += q.h(); }); return t; };
           if (b.fonte) P.push(fonteP('Fonte: ' + b.fonte));
+        } else if (b.t === 'vies') {
+          // 15/12 (Diego: "falta hierarquia" no Viés): o sentido da abertura é o dado forte, grande, com a cor e a seta
+          var corV = b.sg === 'up' ? SUAVE.up : b.sg === 'dn' ? SUAVE.dn : COR.texto, setaV = b.sg === 'up' ? ' ▲' : b.sg === 'dn' ? ' ▼' : '';
+          var tamV = function () { var t = 120; Z.c.font = '300 ' + t + 'px ' + F.serif; while (Z.c.measureText(b.x + setaV).width > SW && t > 70) { t -= 4; Z.c.font = '300 ' + t + 'px ' + F.serif; } return t; };
+          P.push({ vies: true, h: function () { var t = tamV(), ls = quebrar(Z.c, b.x + setaV, SW).length; return 30 + 44 + ls * t * 1.05 + 10; }, d: function (y) {
+            var yy = y + 30; T('400 34px ' + F.sans, '#9AA0A6'); Z.c.fillText(b.rot || 'Na abertura', SX, yy + 30); yy += 44;
+            var t = tamV(); Z.c.font = '300 ' + t + 'px ' + F.serif; Z.c.fillStyle = corV; quebrar(Z.c, b.x + setaV, SW).forEach(function (l) { yy += t * 1.05; Z.c.fillText(l, SX - 4, yy - t * .2); });
+          } });
         } else if (b.t === 'titulo') { var tx0 = /[a-zà-ú]/.test(b.x) ? b.x : normal(b.x); tx0 = tx0.charAt(0).toUpperCase() + tx0.slice(1); P.push(Object.assign(txt('600 40px ' + F.sans, COR.texto, tx0, 54, 56), { junto: true, titulo: true, tx: tx0 })); }
         // 13/12 (Diego): agenda (itens com horário) em linhas compactas, horário à esquerda e o evento ao lado, para caber numa tela
-        else if (b.t === 'lista' && b.itens.length > 1 && b.itens.every(function (it) { return it.k && /^(\d{1,2}[:h]\d{2}|sem hora|hoje)$/i.test(it.k.trim()); })) {
+        else if (b.t === 'lista' && (b.itens.length > 1 || b.agenda) && b.itens.every(function (it) { return it.k && /^(\d{1,2}[:h]\d{2}|\d{1,2}h|sem hora|hoje)$/i.test(it.k.trim()); })) {
           var j0 = P0.length, CL = 0; Z.c.font = '300 46px ' + F.serif; b.itens.forEach(function (it) { CL = Math.max(CL, Z.c.measureText(it.k.trim()).width + 40); }); CL = Math.max(170, Math.ceil(CL));
           b.itens.forEach(function (it, ii) {
             var corpo = String(it.x || '').replace(/^\s*[-–•]\s*/, ''); corpo = corpo.charAt(0).toUpperCase() + corpo.slice(1);
@@ -985,7 +995,7 @@
           pecasCtx(pecas, cx); var k = pags.length - 1;
           if (u.pe) { // fonte/referência: fica na tela atual (pode usar um pouco da folga); se não couber, sobe para a linha do dia na capa
             var hp = u.ps[0].h();
-            if (pags[k].length && usado[k] + hp <= cap(k) + 90) por(k, u.ps[0], iu); else KIK.resto = [KIK.resto, u.ps[0].ft].filter(Boolean).join(' · ');
+            if ((pags[k].length && usado[k] + hp <= cap(k) + 90) || u.ps[0].aviso) por(k, u.ps[0], iu); else KIK.resto = [KIK.resto, u.ps[0].ft].filter(Boolean).join(' · ');
             return;
           }
           var h = hU(u), folga = u.bloco ? 0 : ultimoDaParte(iu), grande = h > CHEIA + folga && u.ps.length > 1;
@@ -1028,7 +1038,7 @@
       pags = pags.filter(function (l, i) { return i === 0 || l.length; });
       raiz.__spotPags = pags.map(function (l) { return l.map(function (q) { return q.pc.grp || ''; }); }); // para os testes: que grupo ficou em que tela
       // para o teste das telas (teste-distribuicao-telas.js): quanto cada tela ocupa, o que tem e o que repete a capa
-      raiz.__spotSeq = { capa: info.manchete || '', cheia: CHEIA, telas: pags.map(function (l, i) { return { usado: l.reduce(function (n, q) { return n + q.h; }, 0), cap: i === 0 ? cap(0) : CHEIA, pecas: l.map(function (q) { return { titulo: !!q.pc.titulo, pe: !!q.pc.pe, nova: !!q.pc.nova, bloco: !!q.pc.bloco, tx: q.pc.tx || '', h: q.h }; }) }; }) };
+      raiz.__spotSeq = { capa: info.manchete || '', cheia: CHEIA, telas: pags.map(function (l, i) { return { usado: l.reduce(function (n, q) { return n + q.h; }, 0), cap: i === 0 ? cap(0) : CHEIA, pecas: l.map(function (q) { return { titulo: !!q.pc.titulo, aviso: !!q.pc.aviso, vies: !!q.pc.vies, pe: !!q.pc.pe, nova: !!q.pc.nova, bloco: !!q.pc.bloco, tx: q.pc.tx || '', h: q.h }; }) }; }) };
       pintarCapa();
       pags.forEach(function (lista, k) {
         var tl = k === 0 ? t : nova(); if (k) assinar(tl.ctx);

@@ -1857,6 +1857,31 @@
     info.manchete = 'Agenda do câmbio';
     return info;
   }
+  // 15/12 (Diego: o Viés era um parágrafo só, sem hierarquia, e com a data repetida no título): o sentido da abertura vira o
+  // dado forte (grande, com cor e seta), o que está no radar vira lista com o horário à esquerda, e o aviso vai pequeno no pé.
+  // Texto da rotina: "*leve alta* ▲ na abertura. No radar: a *ata do Copom, às 8h*, e a *inflação ao produtor nos EUA, às 10h30*."
+  var AVISO_INFO = 'Conteúdo informativo. Não constitui recomendação de investimento.';
+  function viesDoPost(info) {
+    var pt = [], extra = [];
+    (info.blocos || []).forEach(function (b) { (b.partes && b.partes.length ? b.partes : [{ t: b.x || '', b: false }]).forEach(function (q) { pt.push({ t: String(q.t || '').trim(), b: !!q.b }); }); });
+    var fortes = pt.filter(function (q) { return q.b && q.t; }).map(function (q) { return q.t; });
+    if (!fortes.length) return info;
+    var dir = fortes[0].replace(/[▲▼]/g, '').trim(), sg = /alta/i.test(dir) ? 'up' : /baixa|queda/i.test(dir) ? 'dn' : 'eq';
+    // frases soltas que não são o sentido nem o radar ("O dólar global cai, mas emergentes...")
+    var corrido = pt.map(function (q) { return q.b ? '\u0001' : q.t; }).join(' ');
+    corrido.split(/(?<=\.)\s+/).forEach(function (f) { f = f.replace(/\s+/g, ' ').trim(); if (f && f.indexOf('\u0001') < 0 && !/^[▲▼]?\s*(na abertura)?\.?$/i.test(f)) extra.push(f); });
+    var itens = fortes.slice(1).map(function (r) {
+      var m = /,?\s*(?:às|as)\s+(\d{1,2}h\d{0,2})\s*$/i.exec(r), ev = (m ? r.slice(0, m.index) : r).trim();
+      return { k: m ? m[1] : 'Hoje', x: ev.charAt(0).toUpperCase() + ev.slice(1) };
+    });
+    var bl = [{ t: 'vies', rot: 'Sentido do dólar', x: dir.charAt(0).toUpperCase() + dir.slice(1), sg: sg }];
+    extra.forEach(function (f) { bl.push({ t: 'p', x: f, partes: [{ t: f, b: false }] }); });
+    if (itens.length) { bl.push({ t: 'titulo', x: 'No radar' }); bl.push({ t: 'lista', itens: itens, agenda: true }); }
+    info.blocos = bl; info.saber = null; info.aviso = AVISO_INFO;
+    // a data já está na linha do dia: o título fica "Viés para a abertura" (sem "· 15/12" nem "(atualizado 8h45)")
+    info.manchete = String(info.manchete || '').replace(/\s*[·\-–]\s*\d{1,2}\/\d{1,2}.*$/, '').trim();
+    return info;
+  }
   function saberDe(titulo) {
     var t = String(titulo || ''); for (var i = 0; i < SABER.length; i++) if (SABER[i].re.test(t)) { var s = SABER[i];
       return { k: s.k, o: s.o, p: s.p, q: 'O que é ' + (s.k === 'Juros EUA 10 anos' ? 'o juro de 10 anos dos EUA' : s.k === 'Focus' ? 'o boletim Focus' : 'o ' + s.k) + '?' }; }
@@ -2343,6 +2368,9 @@
     // 12/12 (Diego): tudo sai em pé (Story e WhatsApp); texto longo do cartão vira 2 ou 3 imagens, que vão juntas
     // 12/12 (Diego): dado técnico ganha a tela "Por que é importante saber?" no fim da sequência
     if (!comoRecado && info.tipo === 'texto' && /^\s*agenda do c[âa]mbio/i.test(info.manchete || '')) agendaDoPost(info);
+    else if (!comoRecado && info.tipo === 'texto' && /^\s*vi[ée]s para a abertura/i.test(info.manchete || '')) viesDoPost(info);
+    // 15/12 (Diego): o aviso pequeno no pé vale também para a Expectativa do dólar
+    if (!comoRecado && /^\s*expectativa do d[óo]lar/i.test(info.manchete || '')) info.aviso = AVISO_INFO;
     else if (!comoRecado && !info.saber && (info.tipo === 'texto' || info.tipo === 'dado')) info.saber = saberDe(info.manchete);
     if (!comoRecado || comoRecado === 'grafico') acertarFotoPais(info);
     // 13/12 (Diego: "Decisão do Fed ficou muito pequeno"): em decisão de juros, "Decisão do Fed" / "Copom mantém a Selic em" é o título da capa
