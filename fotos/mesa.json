@@ -519,7 +519,7 @@
    "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/dolar-sobe-040-e-fecha-r-577-com-pressao-externa",
    "titulo": "Dólar sobe 0,40% e fecha a R$ 5,77 com pressão externa",
    "imagem": "https://imagens.ebc.com.br/mrDjTR2zqhBRdsHsB9DYyyoKlEs=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/dolar_moeda_0803221206.jpg?itok=Lfnkvs7j",
-   "assunto": "Futuros de Nova York sobem após balanço da Oracle acima do esperado"
+   "assunto": "Ata do Copom"
   },
   "2026-12-15:tx:20261215-062958-expectativa-6eb8": {
    "url": "fotos/mesa-2026-12-15-tx-20261215-062958-expectativa-6eb8.jpg",
@@ -547,10 +547,10 @@
   },
   "2026-12-15:tx:20261215-075054-expectativa-dado-ef2e": {
    "url": "fotos/mesa-2026-12-15-tx-20261215-075054-expectativa-dado-ef2e.jpg",
-   "credito": "Marcello Casal Jr/Agência Brasil",
-   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/mercado-eleva-previsao-da-inflacao-para-518-em-2026",
-   "titulo": "Mercado eleva previsão da inflação para 5,18% em 2026",
-   "imagem": "https://imagens.ebc.com.br/5ACOjU0BmGT_Z-dyrOe8MeNxubI=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/economia_1609210412_0.jpg?itok=pEt_terf",
+   "credito": "Rafa Neddermeyer/Agência Brasil",
+   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/dolar-cai-070-e-fecha-abaixo-de-r-570-em-dia-de-copom",
+   "titulo": "Dólar cai 0,70% e fecha abaixo de R$ 5,70 em dia de Copom",
+   "imagem": "https://imagens.ebc.com.br/HC6PhNU9RZRnPT1Tu5Kjxdw5jRA=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/2026/07/20/20190310_162000.jpg?itok=Jyj9cZ7G",
    "assunto": "Ata do Copom · 8h"
   },
   "2026-12-15:tx:20261215-081241-dado-f171": {
@@ -560,6 +560,14 @@
    "titulo": "Inflação oficial fica em 0,36% em novembro, puxada por alimentos",
    "imagem": "https://imagens.ebc.com.br/SHsbJEPEPrQDZ6bjmEA_T_KNEL0=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/atoms/image/960399-20052015-_tng1894.jpg?itok=CuJYXSU2",
    "assunto": "Ata do Copom · resultado"
+  },
+  "2026-12-15:tx:20261215-084605-expectativa-f21b": {
+   "url": "fotos/mesa-2026-12-15-tx-20261215-084605-expectativa-f21b.jpg",
+   "credito": "Marcello Casal Jr/Agência Brasil",
+   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/mercado-eleva-previsao-da-inflacao-para-518-em-2026",
+   "titulo": "Mercado eleva previsão da inflação para 5,18% em 2026",
+   "imagem": "https://imagens.ebc.com.br/5ACOjU0BmGT_Z-dyrOe8MeNxubI=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/economia_1609210412_0.jpg?itok=pEt_terf",
+   "assunto": "Expectativa do dólar · 8h45"
   }
  }
 }
