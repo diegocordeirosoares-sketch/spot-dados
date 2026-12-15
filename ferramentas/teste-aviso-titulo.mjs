@@ -46,10 +46,11 @@ await rotina(env, agora, fake2);
 ok(apple.length === 2 && apple.at(-1).aps.alert.title === TITULO_AVISO && apple.at(-1).aps.alert.body === 'Áudio da manhã', 'áudio novo com o título novo e o nome do áudio no corpo');
 
 // vários textos de uma vez
+// 15/12: só expectativa, viés, fechamento, áudio, vídeo (e Copom/Fed) viram aviso; por isso os dois textos aqui são desses tipos
 textos = textos.concat([
-  { id: 'n1', tipo: 'texto', titulo: 'Copom hoje', texto: 'Decisão de juros à noite.', publicadoEm: '2026-12-13T18:56:00-03:00' },
-  { id: 'n2', tipo: 'texto', titulo: 'Agenda de terça', texto: 'Dados dos EUA pela manhã.', publicadoEm: '2026-12-13T18:57:00-03:00' }]);
+  { id: 'n1', tipo: 'vies', titulo: 'Viés para a abertura · 14/12', texto: 'Abertura com cautela.', publicadoEm: '2026-12-13T18:56:00-03:00' },
+  { id: 'n2', tipo: 'expectativa', titulo: 'Expectativa do dólar · 14/12', texto: 'Dados dos EUA pela manhã.', publicadoEm: '2026-12-13T18:57:00-03:00' }]);
 await rotina(env, agora, fake2);
-ok(apple.length === 3 && apple.at(-1).aps.alert.title === TITULO_AVISO && apple.at(-1).aps.alert.body === 'Copom hoje · Agenda de terça', 'vários textos juntos com o título novo e os nomes no corpo');
+ok(apple.length === 3 && apple.at(-1).aps.alert.title === TITULO_AVISO && apple.at(-1).aps.alert.body === 'Viés para a abertura · 14/12 · Expectativa do dólar · 14/12', 'vários textos juntos com o título novo e os nomes no corpo');
 ok(apple.every((x) => !/do Diego/.test(x.aps.alert.title)), 'nenhum título cita "do Diego"');
 console.log(falhas ? falhas + ' falha(s)' : 'tudo ok'); process.exit(falhas ? 1 : 0);

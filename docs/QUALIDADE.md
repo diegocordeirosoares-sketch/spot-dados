@@ -19,6 +19,7 @@ A trava de tom existe em três lugares (robôs, app, servidor). `ferramentas/tes
 
 - Texto retido pela trava fica na caixa do gerencial com o motivo (`bloqueio`). Se o Diego aprovar, o gerencial grava `validado` e aí ele aparece no app e vira aviso.
 - Texto da edição do dia retirado pelo vigia fica nulo; a rotina publica de novo com o texto corrigido.
+- Aviso no topo do celular (push), regra do Diego de 15/12: só expectativa do dólar, viés de abertura, áudio novo, vídeo novo, fechamento, decisão de juros do Copom/Fed e os alertas de taxa (do usuário e da escada). O resto aparece no $pot e no app, sem push (`viraAviso` em `worker/src/index.js`, teste `teste-avisos-topo.mjs`).
 - Problema que não é texto (cotação, gráfico, fechamento, fontes) não se corrige sozinho: o alerta pede que alguém confira na fonte oficial.
 
 ## Alertas

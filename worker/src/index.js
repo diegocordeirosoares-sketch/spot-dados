@@ -18,6 +18,21 @@ const URL_HOJE = 'https://raw.githubusercontent.com/diegocordeirosoares-sketch/s
 // 14/12 (Diego): título dos avisos de texto novo, áudio novo e vários textos juntos (o corpo segue com o título, ex.: "Fechamento do câmbio - 14/12")
 export const TITULO_AVISO = 'Mesa de Câmbio • $pot avisa';
 const URL_DIEGO = 'https://raw.githubusercontent.com/diegocordeirosoares-sketch/spot-dados/main/diego.json';
+const URL_VIDEOS = 'https://raw.githubusercontent.com/diegocordeirosoares-sketch/spot-dados/main/videos.json';
+
+// 15/12 (Diego): para não incomodar, só estes viram aviso no topo do celular. O resto (agenda, dados, textos avulsos,
+// "por que caiu/subiu") continua no $pot e no app, sem aviso. Alertas de taxa (do usuário e da escada) seguem à parte.
+export const AVISA_COPOM_FED = true; // decisão de juros do Copom e do Fed no dia (escolha do Diego)
+export function viraAviso(x) {
+  if (x.audio || x.video) return true;
+  const tipo = String(x.tipo || ''), tit = String(x.titulo || '');
+  if (tipo === 'expectativa' || tipo === 'vies' || tipo === 'fechamento') return true;
+  if (!tipo || tipo === 'texto' || tipo === 'outro') {
+    if (/^\W*(expectativa do d[oó]lar|vi[eé]s para a abertura|fechamento do c[aâ]mbio)/i.test(tit)) return true;
+  }
+  if (AVISA_COPOM_FED && tipo !== 'expectativa-dado' && tipo !== 'agenda' && /\b(copom|fed|fomc)\b/i.test(tit) && !/\bata\b|expectativa/i.test(tit)) return true;
+  return false;
+}
 const MAX_ALERTAS = 4;
 
 // ---------------------------------------------------------------- utilidades
@@ -333,19 +348,24 @@ export async function rotina(env, agora = new Date(), fetcher = fetch) {
     };
     const itens = (dg.textos || []).filter(liberado).map((t) => ({ id: 't:' + t.id, titulo: semEmoji(tituloClaro(t)), em: t.publicadoEm || t.criadoEm, tipo: t.tipo, resumo: t.resumo, texto: t.texto }));
     if (dg.audio && dg.audio.id) itens.push({ id: 'a:' + dg.audio.id, titulo: dg.audio.titulo || 'Áudio do Diego', em: dg.audio.em, audio: true });
+    // 15/12 (Diego): vídeo novo postado também avisa
+    try {
+      const vd = await pegarJSON(URL_VIDEOS, fetcher);
+      for (const v of (vd && Array.isArray(vd.videos) ? vd.videos : [])) if (v && v.id) itens.push({ id: 'v:' + v.id, titulo: 'Vídeo: ' + semEmoji(v.titulo || 'vídeo novo'), em: v.em, video: true });
+    } catch (e) { log.push('videos: ' + e.message); }
     const est = (await env.INSCRICOES.get('estado:diego', 'json')) || null;
     const vistos = new Set(est ? est.ids : []);
     const novos = itens.filter((x) => !vistos.has(x.id) && (!x.em || agora - new Date(x.em) < 6 * 3600e3));
     if (est && novos.length) {
       const quer = (await carregar()).filter((i) => i.meta.t);
       // alerta da escada do dólar (e o motivo que vem depois): um aviso para cada, com o título do próprio alerta
-      const alertas = novos.filter((x) => /^alerta(-motivo)?$/.test(x.tipo || ''));
+      const alertas = novos.filter((x) => x.tipo === 'alerta'); // 15/12: o "por que caiu/subiu" (alerta-motivo) fica só no app
       for (const x of alertas) {
         const corpo = (x.resumo || String(x.texto || '').replace(/[*_~]/g, '').replace(/\s+/g, ' ').trim()).slice(0, 180);
         const msg = { titulo: x.titulo, corpo, url: env.APP_URL + '?aba=mexeu', tag: 'diego-' + x.id, ttl: 1800 };
         log.push('alerta: ' + x.titulo + ', avisados ' + (await entregar(env, quer, msg, fetcher, log)) + '/' + quer.length);
       }
-      const resto = novos.filter((x) => !alertas.includes(x));
+      const resto = novos.filter((x) => !alertas.includes(x) && viraAviso(x));
       if (resto.length) {
         const msg = resto.length === 1
           ? { titulo: TITULO_AVISO, corpo: resto[0].titulo, url: env.APP_URL + '?aba=mexeu', tag: 'diego' }
