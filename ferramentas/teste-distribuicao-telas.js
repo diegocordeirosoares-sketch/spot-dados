@@ -44,12 +44,20 @@ const pal = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]
         }
       });
       if (falhas > antes) console.log('   telas de ' + nome + ': ' + T.map((t, k) => (k + 1) + '=' + Math.round(t.usado) + '/' + Math.round(t.cap) + '[' + t.pecas.map(q => Math.round(q.h) + (q.titulo ? 't' : q.nova ? 'n' : q.pe ? 'f' : '')).join(',') + ']').join(' '));
+      // 15/12 (Diego): Viés com hierarquia (sentido grande), sem a data repetida no título e com o aviso pequeno no pé
+      if (/^vi[ée]s para a abertura/i.test(s.capa)) {
+        const ps = T.flatMap(t => t.pecas);
+        if (/\d{1,2}\/\d{1,2}|atualizad/i.test(s.capa)) erro(nome + ': a data se repete no título do Viés');
+        if (!ps.some(q => q.vies)) erro(nome + ': Viés sem o sentido do dólar em destaque');
+        if (!T[T.length - 1].pecas.some(q => q.aviso)) erro(nome + ': Viés sem o aviso no pé');
+        if (T.length > 1) erro(nome + ': Viés em ' + T.length + ' telas (cabe em uma)');
+      }
       if (/^ata do copom · resultado/i.test(s.capa) && T.length > 4) erro(nome + ': ' + T.length + ' telas (cabe em 4 com "O que é o Copom?")');
     }
   }
   console.log('cards conferidos:', vistos.length);
   // a edição fixa tem de cobrir os tipos que o Diego mais posta
-  [/copom/i, /fed/i, /focus/i, /por que o d[óo]lar (subiu|caiu)/i, /agenda do c[âa]mbio/i, /payroll/i, /ipca/i, /fechamento/i, /grandes/i].forEach(re => { if (!vistos.some(v => re.test(v))) erro('nenhum card de ' + re); });
+  [/vi[ée]s para a abertura/i, /copom/i, /fed/i, /focus/i, /por que o d[óo]lar (subiu|caiu)/i, /agenda do c[âa]mbio/i, /payroll/i, /ipca/i, /fechamento/i, /grandes/i].forEach(re => { if (!vistos.some(v => re.test(v))) erro('nenhum card de ' + re); });
   if (vistos.length < 100) erro('poucos cards conferidos: ' + vistos.length);
   await b.close(); console.log('falhas: ' + falhas); process.exit(falhas ? 1 : 0);
 })();
