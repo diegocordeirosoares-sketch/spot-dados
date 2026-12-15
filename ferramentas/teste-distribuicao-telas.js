@@ -45,6 +45,7 @@ const pal = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]
       });
       if (falhas > antes) console.log('   telas de ' + nome + ': ' + T.map((t, k) => (k + 1) + '=' + Math.round(t.usado) + '/' + Math.round(t.cap) + '[' + t.pecas.map(q => Math.round(q.h) + (q.titulo ? 't' : q.nova ? 'n' : q.pe ? 'f' : '')).join(',') + ']').join(' '));
       // 15/12 (Diego): Viés com hierarquia (sentido grande), sem a data repetida no título e com o aviso pequeno no pé
+      if (/^expectativa do d[óo]lar/i.test(s.capa) && !T[T.length - 1].pecas.some(q => q.aviso) && !T.some(t => t.pecas.some(q => q.aviso))) erro(nome + ': Expectativa do dólar sem o aviso no pé');
       if (/^vi[ée]s para a abertura/i.test(s.capa)) {
         const ps = T.flatMap(t => t.pecas);
         if (/\d{1,2}\/\d{1,2}|atualizad/i.test(s.capa)) erro(nome + ': a data se repete no título do Viés');

@@ -2369,6 +2369,8 @@
     // 12/12 (Diego): dado técnico ganha a tela "Por que é importante saber?" no fim da sequência
     if (!comoRecado && info.tipo === 'texto' && /^\s*agenda do c[âa]mbio/i.test(info.manchete || '')) agendaDoPost(info);
     else if (!comoRecado && info.tipo === 'texto' && /^\s*vi[ée]s para a abertura/i.test(info.manchete || '')) viesDoPost(info);
+    // 15/12 (Diego): o aviso pequeno no pé vale também para a Expectativa do dólar
+    if (!comoRecado && /^\s*expectativa do d[óo]lar/i.test(info.manchete || '')) info.aviso = AVISO_INFO;
     else if (!comoRecado && !info.saber && (info.tipo === 'texto' || info.tipo === 'dado')) info.saber = saberDe(info.manchete);
     if (!comoRecado || comoRecado === 'grafico') acertarFotoPais(info);
     // 13/12 (Diego: "Decisão do Fed ficou muito pequeno"): em decisão de juros, "Decisão do Fed" / "Copom mantém a Selic em" é o título da capa
