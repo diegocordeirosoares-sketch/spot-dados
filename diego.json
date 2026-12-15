@@ -32,7 +32,17 @@
       "criadoEm": "2026-12-15T06:30:03-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-15T06:30:03-03:00"
+    },
+    {
+      "id": "20261215-075054-expectativa-dado-ef2e",
+      "tipo": "expectativa-dado",
+      "titulo": "Ata do Copom · 8h",
+      "texto": "*EXPECTATIVA - Ata do Copom (8h) - 15/12*\n\n*Na semana passada*\n• *Selic:* mantida em 13,75% ao ano, como o mercado esperava\n\n*O que observar*\n• *Tom duro, juros altos por mais tempo* → favorece o real ▼\n• *Sinal de corte mais cedo* → pesa contra o real ▲\n\n*Também às 8h:* IGP-10 de dezembro. Projeção do Bradesco: alta de 1,18% no mês.",
+      "resumo": "Ata do Copom sai às 8h: mercado quer saber por quanto tempo a Selic fica em 13,75%",
+      "criadoEm": "2026-12-15T07:50:54-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-15T07:50:54-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-15T06:30:03-03:00"
+  "atualizadoEm": "2026-12-15T07:50:54-03:00"
 }
