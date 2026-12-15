@@ -1201,7 +1201,7 @@
         (e.resultado && e.fonte ? '<span class="vm-fonte">' + esc(e.fonte) + ' · Resultado</span>' : '') +
         (!feito ? eEuHTML(e, 'ag-' + e.id) : '') + '</div></article>';
     }
-    var html = blocoAviso(d) + '<h1 class="sec vm-tit">Agenda <i>·</i> Vem aí</h1><p class="sub">' + esc(maiuscula(ph.weekday) + ', ' + (+ph.day) + ' de ' + MESES_LONGO[+ph.month - 1]) + '</p>';
+    var html = blocoAviso(d) + '<h1 class="sec vm-tit">Agenda <i>·</i> Vem aí</h1><p class="sub">' + esc(maiuscula(ph.weekday) + ', ' + (+ph.day) + ' de ' + MESES_LONGO[+ph.month - 1]) + ' · horário de Brasília' + (deHoje.length ? ' · ' + deHoje.length + (deHoje.length === 1 ? ' evento' : ' eventos') : '') + '</p>';
     if (prox) {
       var t = new Date(prox.em), ehHoje = F.dataISO(prox.em) === hojeISO, cd = ehHoje ? contagem(t - agora) : diaRot(F.dataISO(prox.em));
       html += '<article class="vm-dest" id="vm-prox"><div class="vm-dest-h"><span>Próximo</span>' + pais(prox) + '<span class="cd">' + I.relogio + esc(cd || '') + '</span></div>' +
@@ -2688,6 +2688,32 @@
     });
     return out;
   }
+  // ---------- Mesa (15/12, redesenho) ----------
+  function mesaTopo2(d, dias, diaSel) {
+    var i = dias.map(function (x) { return x.data; }).indexOf(diaSel), ant = dias[i + 1], prox = dias[i - 1];
+    var pp = F.partesBR(diaSel + 'T12:00:00-03:00'), rot = maiuscula(pp.weekday.replace('-feira', '')) + ', ' + (+pp.day) + ' de ' + MESES_LONGO[+pp.month - 1];
+    return '<h1 class="sec mesa-tit">Mesa</h1><p class="sub">O mercado, explicado ao longo do dia.</p>' +
+      '<div class="mesa-datas"><button type="button" data-mesa-ir="' + (ant ? ant.data : '') + '"' + (ant ? '' : ' disabled') + ' aria-label="Dia anterior"><svg viewBox="0 0 12 12"><path d="M7.5 2.5L4 6l3.5 3.5"/></svg></button>' +
+      '<b>' + esc(diaSel === hojeData(d) && diaSel === SpotDados.hojeBR() ? 'Hoje, ' + (+pp.day) + ' de ' + MESES_LONGO[+pp.month - 1] : rot) + '</b>' +
+      '<button type="button" data-mesa-ir="' + (prox ? prox.data : '') + '"' + (prox ? '' : ' disabled') + ' aria-label="Próximo dia"><svg viewBox="0 0 12 12"><path d="M4.5 2.5L8 6l-3.5 3.5"/></svg></button></div>';
+  }
+  // A expectativa do dólar do dia fica em destaque, ao lado do áudio do Diego (microfone ao fundo e a foto dele)
+  function mesaAtalhos2(data) {
+    var ex = textosDoDia(data).filter(function (t) { return t.tipo === 'expectativa'; }).pop();
+    var au = midiaDoDia(data).filter(function (m) { return m.tipo === 'audio'; }).pop();
+    if (!ex && !au) return '';
+    var h = '<div class="mesa-atalhos">';
+    if (ex) h += '<button type="button" class="ma ma-exp" data-mesa-item="' + esc('tx:' + data + ':' + ex.id) + '"><span class="ma-fundo" style="background-image:url(&quot;imagens/atalho-nota.jpg&quot;)"></span>' +
+      '<small>' + horaDe(ex.publicadoEm || ex.criadoEm) + ' · Observações</small><b>Expectativa do dólar</b></button>';
+    if (au) h += '<button type="button" class="ma ma-audio" data-midia="' + esc(au.id) + '"><span class="ma-fundo" style="background-image:url(&quot;imagens/atalho-microfone.jpg&quot;)"></span>' +
+      '<small>' + horaDe(au.em) + ' · Áudio</small><span class="ma-l"><img src="imagens/diego.jpg" alt=""><span><b>Leitura do Diego</b><em><i class="ma-play"></i>' + esc(au.dur || 'Ouvir') + '</em></span></span></button>';
+    return h + '</div>';
+  }
+  var MESA_FILTROS = [['tudo', 'Tudo'], ['obs', 'Observações'], ['dado', 'Dados e termômetros'], ['noticia', 'Notícias'], ['midia', 'Áudios e vídeos']];
+  function mesaFiltros2() {
+    var f = estado.mesaFiltro || 'tudo';
+    return '<div class="mesa-filtros" role="tablist">' + MESA_FILTROS.map(function (x) { return '<button type="button" role="tab" aria-selected="' + (f === x[0]) + '" data-mesa-filtro="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
+  }
   function renderMesa(d) {
     var p = $('#p-mesa'); if (!p) return;
     var vids = (EXTRA.videos || []).filter(function (v) { return temVideo(v); }).sort(function (a, b) { return new Date(b.em) - new Date(a.em); });
@@ -2699,8 +2725,15 @@
     if (semana.length > 1) rotSem = 'Semana ' + ddmm(s1) + ' a ' + ddmm(semana[0].data);
     else { var s0 = seg(new Date(new Date(s1 + 'T12:00:00Z').getTime() - 3 * 864e5).toISOString().slice(0, 10)); semana = semana.concat(dias.filter(function (x) { return x.data >= s0 && x.data < s1; })); rotSem = semana.length > 1 ? 'Hoje e a semana passada' : 'Hoje'; }
     CARTOES = [];
+    // 15/12 (Diego): um dia por vez, escolhido no alto (‹ Terça, 15 de dezembro ›); os cartões e os fatos são desse dia
+    var diaSel = null;
+    if (AG2) {
+      diaSel = estado.mesaDia && dias.some(function (x) { return x.data === estado.mesaDia; }) ? estado.mesaDia : dias[0].data;
+      semana = dias.filter(function (x) { return x.data === diaSel; });
+      vids = vids.filter(function (v) { return F.dataISO(v.em) === diaSel || (diaSel === hojeData(d) && F.dataISO(v.em) > diaSel); });
+    }
     // 07/12 (Diego): sem o título grande "Mesa" no alto, só a semana, legível
-    var html = '<div class="mesa-top mesa-so-semana"><span>' + rotSem + '</span></div>';
+    var html = AG2 ? mesaTopo2(d, dias, diaSel) : '<div class="mesa-top mesa-so-semana"><span>' + rotSem + '</span></div>';
     // cartões grandes: vídeos mais novos e, depois, o fato que mais mexeu em cada dia
     // 07/12 (Diego): cartões no visual dos cards aprovados da Agenda do Câmbio: cartão escuro, foto da Agência Brasil
     // em preto e branco no alto (escurecida, com crédito no canto), rótulo em letra de terminal, manchete em serifa,
@@ -2800,17 +2833,22 @@
         '<span class="mc-env" role="button" tabindex="0" data-mesa-enviar="' + esc(chave) + '" aria-label="Enviar este cartão como imagem">' + I_ENVIAR + '</span>' +
         '<span class="mc-cab"><span class="mc-eti">' + esc(eti) + '</span><b>' + esc(tit) + '</b></span>' + corpo + ASSINATURA + '</button>';
     }
-    if (cards.length) html += '<div class="mesa-cards">' + cards.map(function (c) { return c.h; }).join('') + '</div>';
+    if (cards.length) html += '<div class="mesa-cards' + (AG2 ? ' ag2-um' : '') + '">' + cards.map(function (c) { return c.h; }).join('') + '</div>' +
+      (AG2 && cards.length > 1 ? '<div class="mesa-pontos" aria-hidden="true">' + cards.map(function (c, i) { return '<i' + (i ? '' : ' class="on"') + '></i>'; }).join('') + '</div>' : '');
+    else if (AG2) html += '<p class="fl-vazio">Nenhum cartão neste dia.</p>';
+    if (AG2) html += mesaAtalhos2(diaSel);
     // linhas no formato do "O que mexeu", por dia
-    html += '<div class="sec-h"><h2>Linha do tempo</h2><span>' + dias.length + (dias.length === 1 ? ' dia' : ' dias') + '</span></div>';
-    dias.forEach(function (x) {
+    html += AG2 ? '<div class="sec-h mesa-fatos-h"><div><h2>Fatos do dia</h2><small>Mais recentes primeiro</small></div><button type="button" class="mesa-mais' + (estado.mesaFiltros ? ' on' : '') + '" data-mesa-filtros aria-expanded="' + !!estado.mesaFiltros + '" aria-label="Filtrar: dados, notícias, áudios e vídeos"><i></i></button></div>' + (estado.mesaFiltros ? mesaFiltros2() : '')
+      : '<div class="sec-h"><h2>Linha do tempo</h2><span>' + dias.length + (dias.length === 1 ? ' dia' : ' dias') + '</span></div>';
+    (AG2 ? semana : dias).forEach(function (x) {
       var s = x.d.serie || [], fc = fechamentoDia(x), sg = sinal(fc.pct), linhas = [];
-      textosDoDia(x.data).forEach(function (t) { linhas.push({ em: t.publicadoEm || t.criadoEm, tag: 'Do Diego', tit: t.titulo, chave: 'tx:' + x.data + ':' + t.id, novo: !!estado.novos['dg-' + t.id] }); });
-      midiaDoDia(x.data).forEach(function (m) { linhas.push({ em: m.em, tag: m.tipo === 'video' ? 'Vídeo do Diego' : 'Áudio do Diego', tit: m.titulo, midia: m.id, novo: !!(m.a && estado.novos['diego:audio:' + (m.a.id || m.a.url)]) }); });
-      fatosDoDia(x.d).forEach(function (f) { if (!f.textoId) linhas.push({ em: f.em, fonte: f.agenda ? 'Dado' + (f.fonte ? ' · ' + f.fonte : '') : (f.fonte || 'Mercado'), tit: f.titulo, sub: f.frase, chave: 'ft:' + x.data + ':' + f.id }); });
+      textosDoDia(x.data).forEach(function (t) { linhas.push({ cat: 'obs', em: t.publicadoEm || t.criadoEm, tag: AG2 ? 'Observações do Diego' : 'Do Diego', tit: t.titulo, chave: 'tx:' + x.data + ':' + t.id, novo: !!estado.novos['dg-' + t.id] }); });
+      midiaDoDia(x.data).forEach(function (m) { linhas.push({ cat: 'midia', em: m.em, tag: m.tipo === 'video' ? 'Vídeo do Diego' : 'Áudio do Diego', tit: m.titulo, midia: m.id, novo: !!(m.a && estado.novos['diego:audio:' + (m.a.id || m.a.url)]) }); });
+      fatosDoDia(x.d).forEach(function (f) { if (!f.textoId) linhas.push({ cat: f.agenda ? 'dado' : 'noticia', em: f.em, fonte: f.agenda ? 'Dado' + (f.fonte ? ' · ' + f.fonte : '') : (f.fonte || 'Mercado'), tit: f.titulo, sub: f.frase, chave: 'ft:' + x.data + ':' + f.id }); });
       linhas.sort(function (a, b) { return new Date(b.em) - new Date(a.em); });
-      html += '<div class="mesa-dia" id="mesa-' + x.data + '"><span>' + diaLongo(x.data) + (x.data === hojeData(d) && x.data === SpotDados.hojeBR() ? ' · hoje' : '') + '</span><span class="c-' + sg + '">' + (fc.valor != null ? F.num(fc.valor, 3) : '') + (fc.pct != null ? ' <em>' + (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + F.pct(Math.abs(fc.pct)) + '</em>' : '') + '</span></div>';
-      html += linhas.length ? '<ul class="lista mesa-lista">' + linhas.map(function (l) {
+      if (AG2 && estado.mesaFiltro && estado.mesaFiltro !== 'tudo') linhas = linhas.filter(function (l) { return l.cat === estado.mesaFiltro; });
+      if (!AG2) html += '<div class="mesa-dia" id="mesa-' + x.data + '"><span>' + diaLongo(x.data) + (x.data === hojeData(d) && x.data === SpotDados.hojeBR() ? ' · hoje' : '') + '</span><span class="c-' + sg + '">' + (fc.valor != null ? F.num(fc.valor, 3) : '') + (fc.pct != null ? ' <em>' + (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + F.pct(Math.abs(fc.pct)) + '</em>' : '') + '</span></div>';
+      html += linhas.length ? '<ul class="lista mesa-lista' + (AG2 ? ' ag2-tl' : '') + '">' + linhas.map(function (l) {
         var v = s.length ? valorEm(s, l.em) : null, m = [];
         m.push(l.tag ? '<span class="dg-tag">' + l.tag + '</span>' : '<span>' + esc(l.fonte) + '</span>');
         if (v != null) m.push('<span class="dot"></span><span class="p">R$ ' + F.num(Math.round(v * 1000) / 1000, 3) + '</span>');
@@ -2820,6 +2858,7 @@
           (EM_WEB && l.chave && window.SpotCartaoImagem ? '<span class="mc-env ev-env" role="button" tabindex="0" data-mesa-enviar="' + esc(l.chave) + '" aria-label="Enviar como imagem">' + I_ENVIAR + '</span>' : '') + '</div></li>';
       }).join('') + '</ul>' : '<p class="fl-vazio">Nada marcado neste dia.</p>';
     });
+    if (AG2) html += '<button type="button" class="vm-link" data-ir-consulta><span><b>Fechamentos e indicadores</b><small>Fechamento, PTAX e termômetros</small></span>' + SETA_D + '</button>';
     html += RODAPE;
     // 10/12 (Diego): abrir e fechar uma notícia (ou a cotação nova de cada minuto) refazia a lista e a tela pulava para
     // o início. A lista é refeita no mesmo lugar: guarda a rolagem da tela e dos cartões e devolve depois.
@@ -2827,6 +2866,7 @@
     p.innerHTML = '<div>' + html + '</div>';
     if (naMesa && y0) { rl.scrollTop = y0; requestAnimationFrame(function () { if (Math.abs(rl.scrollTop - y0) > 2) rl.scrollTop = y0; }); }
     var mc1 = p.querySelector('.mesa-cards'); if (mc1 && x0) mc1.scrollLeft = x0;
+    if (AG2 && mc1) { var pts = p.querySelectorAll('.mesa-pontos i'), sinc = function () { var w = mc1.firstElementChild ? mc1.firstElementChild.getBoundingClientRect().width + 10 : 1, k = Math.round(mc1.scrollLeft / w); pts.forEach(function (q, j) { q.classList.toggle('on', j === k); }); }; mc1.addEventListener('scroll', sinc, { passive: true }); sinc(); }
     if (EM_WEB) setTimeout(guiaMesa, 0);
   }
   function abrirItemMesaUm(chave) {
@@ -3046,6 +3086,9 @@
     var mi = e.target.closest('[data-mesa-item]'); if (mi) { abrirItemMesa(mi.dataset.mesaItem); return; }
     var tev = EM_WEB && e.target.closest('[data-texto-enviar]'); if (tev) { e.preventDefault(); e.stopPropagation(); conta('toque/texto-enviar'); enviarCartao(infoDoTexto(tev.dataset.textoEnviar)); return; }
     var ce = EM_WEB && e.target.closest('[data-cartao-enviar]'); if (ce) { e.preventDefault(); conta('toque/mesa-cartao-enviar'); enviarCartao(CARTOES[+ce.dataset.cartaoEnviar]); return; }
+    var mi = e.target.closest('[data-mesa-ir]'); if (mi) { if (mi.dataset.mesaIr) { estado.mesaDia = mi.dataset.mesaIr; conta('toque/mesa-dia'); renderMesa(estado.dados); var rl0 = $('#rolagem'); if (rl0) rl0.scrollTop = 0; } return; }
+    if (e.target.closest('[data-mesa-filtros]')) { estado.mesaFiltros = !estado.mesaFiltros; if (!estado.mesaFiltros) estado.mesaFiltro = 'tudo'; renderMesa(estado.dados); return; }
+    var mfl = e.target.closest('[data-mesa-filtro]'); if (mfl) { estado.mesaFiltro = mfl.dataset.mesaFiltro; conta('toque/mesa-filtro/' + mfl.dataset.mesaFiltro); renderMesa(estado.dados); return; }
     var md = e.target.closest('[data-mesa-dia]'); if (md) { conta('toque/mesa-cartao-dia'); var alvo = document.getElementById('mesa-' + md.dataset.mesaDia); if (alvo) alvo.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
     var fl = e.target.closest('[data-fato]'); if (fl) { selecionarPonto(fl.dataset.fato); return; }
     var dob = EM_WEB && e.target.closest('[data-dobra]');
