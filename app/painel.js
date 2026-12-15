@@ -31,7 +31,9 @@
       // 15/12 (Diego): a doca nova tem Agora, Mesa, Agenda (o Vem aí volta como aba) e Meu dólar
       if (AG2) {
         var tv = document.getElementById('t-vem'); if (tv) tv.textContent = 'Agenda';
-        if (!document.getElementById('t-meu')) { var tm = document.createElement('button'); tm.className = 'tab tab-acao'; tm.type = 'button'; tm.id = 't-meu'; tm.setAttribute('data-meu', ''); tm.setAttribute('aria-label', 'Meu dólar'); tm.textContent = 'Meu dólar'; tw.querySelector('.tabbar').appendChild(tm); }
+        // 15/12 (Diego): Meu dólar vira aba de verdade (antes abria a folha)
+        if (!document.getElementById('t-meu')) { var tm = document.createElement('button'); tm.className = 'tab'; tm.type = 'button'; tm.id = 't-meu'; tm.setAttribute('role', 'tab'); tm.setAttribute('aria-controls', 'p-meu'); tm.setAttribute('aria-selected', 'false'); tm.tabIndex = -1; tm.textContent = 'Meu dólar'; tw.querySelector('.tabbar').appendChild(tm); }
+        var pc = document.getElementById('p-consulta'); if (pc && !document.getElementById('p-meu')) { var pm = document.createElement('section'); pm.className = 'pane'; pm.id = 'p-meu'; pm.setAttribute('role', 'tabpanel'); pm.setAttribute('aria-labelledby', 't-meu'); pm.hidden = true; pc.parentNode.insertBefore(pm, pc.nextSibling); }
       }
       // 08/12 (Diego): a doca fica com Agora, Mesa e Alertas. Mexeu saiu (a Mesa já tem tudo); Vem aí e Consulta
       // foram para dentro do menu do $pot. Alertas é um botão (não aba) e mostra o nome sempre, porque avisar é a ideia do app.
@@ -3001,7 +3003,7 @@
   // ---------- abas ----------
   // 08/12 (Diego): Mexeu saiu da doca (a Mesa tem o mesmo conteúdo); Vem aí e Consulta abrem pelo menu do $pot,
   // como telas com "Voltar". Quem ainda pedir "mexeu" (conversa, links antigos) vai para a Mesa.
-  var ABAS = ['agora', 'mexeu', 'mesa', 'vem', 'consulta'].filter(function (a) { return document.getElementById('p-' + a); });
+  var ABAS = ['agora', 'mexeu', 'mesa', 'vem', 'consulta', 'meu'].filter(function (a) { return document.getElementById('p-' + a); });
   var DENTRO_DO_SPOT = AG2 ? { consulta: 'Consultas' } : { vem: 'Vem aí', consulta: 'Consultas' };
   var abaAntes = 'agora';
   function irPara(aba, ancora) {
@@ -3024,6 +3026,7 @@
     }
     $('#rolagem').scrollTop = 0;
     if (aba === 'agora') desenharGrafico();
+    if (aba === 'meu' && estado.dados) renderMeu(estado.dados);
     if (conversa) conversa.pausar(aba !== 'agora');
     if (ancora) { var el = document.getElementById(ancora); if (el) el.scrollIntoView({ block: 'start' }); }
     try { sessionStorage.setItem('spot-aba', aba); } catch (e) {}
@@ -3032,7 +3035,7 @@
   // 10/12 (Diego, como no Instagram): deslizar o dedo para o lado passa de Agora para Mesa e daí para Vem aí.
   // Não vale em cima do gráfico (o dedo arrasta a linha), de faixas que rolam para o lado, campos e folhas abertas.
   if (EM_WEB) (function () {
-    var ORDEM = ['agora', 'mesa', 'vem'], ini = null;
+    var ORDEM = AG2 ? ['agora', 'mesa', 'vem', 'meu'] : ['agora', 'mesa', 'vem'], ini = null;
     function rolaDeLado(el) {
       for (; el && el !== document.body; el = el.parentElement) {
         if (el.matches && el.matches('.fig, .fita-graf, input, textarea, select, [data-sem-deslize]')) return true;
@@ -3262,7 +3265,7 @@
     var primeiro = !semFoco && f.querySelector('input'); if (primeiro) setTimeout(function () { primeiro.focus(); }, 250);
     return f;
   }
-  function fecharFolha() { VOLTA_PAINEL = false; VOLTA_SPOT = false; marcarAlertas(false); var f = $('#folha'); if (!f) return; f.classList.remove('aberta'); setTimeout(function () { f.hidden = true; }, 250); }
+  function fecharFolha() { if (AG2 && estado.aba === 'meu' && estado.dados) setTimeout(function () { renderMeu(estado.dados); }, 0); VOLTA_PAINEL = false; VOLTA_SPOT = false; marcarAlertas(false); var f = $('#folha'); if (!f) return; f.classList.remove('aberta'); setTimeout(function () { f.hidden = true; }, 250); }
   // Avisos com o app fechado (Fase 3): bloco dentro da folha do alerta. SpotAvisos fica em lib/avisos.js
   function blocoAvisos() {
     var A = window.SpotAvisos; if (!A || !EM_WEB) return '';
@@ -4612,6 +4615,87 @@
   }
   function vivoCheck(f, tipo) { var sv = f && f.querySelector('.fc-spot svg'); if (!sv) return; spotVivo(sv, 'ck-', { etiqueta: 'note-us' }); figuraCheck(sv, 'ck-', tipo); }
   var CHECK_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 8.4 2.6 2.6L12 5.6"/></svg>';
+  // ---------- Meu dólar (aba, 15/12) ----------
+  // Diego: compacto, sem blocos grandes. Hierarquia: a conta mais próxima no alto, o alerta de preço em evidência,
+  // a checklist dentro (com aviso opcional por fase, nunca cadeado) e as contas com o + para anotar outra.
+  var FASE_AVISO = { 30: '30 dias antes', 7: '7 dias antes', 1: 'na véspera', 0: 'no dia' };
+  var I_ALARME = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.2 1.6M4.5 5.5l3-2.5M19.5 5.5l-3-2.5"/></svg>';
+  function alarmesCheck() { try { return JSON.parse(localStorage.getItem('spot-check-alarmes')) || {}; } catch (e) { return {}; } }
+  function botaoAlarme(ev, d) {
+    var on = !!(alarmesCheck()[ev.fid] || {})[d];
+    return '<button type="button" class="ck-alarme' + (on ? ' on' : '') + '" data-ck-alarme="' + d + '" data-fid="' + esc(ev.fid) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Aviso ligado ' : 'Ligar aviso ') + FASE_AVISO[d] + '">' + I_ALARME + '</button>';
+  }
+  function conferirAlarmesCheck() {
+    var ev = eventoCheck(); if (!ev) return;
+    var al = alarmesCheck(), meus = al[ev.fid] || {}, disp = meus.disparou || {};
+    var fase = CHECK_FASES.filter(function (fs) { return meus[fs[0]] && !disp[fs[0]] && ev.n <= fs[0]; }).pop();
+    if (!fase) return;
+    disp[fase[0]] = Date.now(); meus.disparou = disp; al[ev.fid] = meus; try { localStorage.setItem('spot-check-alarmes', JSON.stringify(al)); } catch (e) {}
+    var faltam = ev.itens.filter(function (x) { return x.d === fase[0] && !x.ok; }).length;
+    avisoGrande({ id: 'checklist-' + fase[0], eti: 'Sua checklist · ' + dataBR(ev.v.data), olhos: 'focus', titulo: 'Hora da etapa "' + fase[1] + '"',
+      html: '<b>' + esc(nomeFluxo(ev.v)) + '</b>, de <b>' + esc(valorTxt(ev.v)) + '</b>, é ' + quandoCheck(ev.n) + '. ' + (faltam ? (faltam === 1 ? 'Falta 1 item' : 'Faltam ' + faltam + ' itens') + ' desta etapa.' : 'Esta etapa já está feita.') + ' Quer falar com a Mesa sobre a sua operação?',
+      whats: msgFluxo(ev.v), extras: [{ t: 'Ver a checklist', fn: function () { conta('checklist/aviso'); setTimeout(folhaCheck, 320); } }] });
+  }
+  function renderMeu(d) {
+    var pn = $('#p-meu'); if (!pn) return;
+    var cot = cotAgora(), vs = vencs(), fut = vs.filter(function (v) { return v.data && diasAte(v.data) >= 0; }), sd = contaSemData();
+    var top = fut[0] || sd || null, ev = eventoCheck();
+    var h = '<div class="mu-cab"><div><h1 class="sec">Meu dólar</h1><p class="sub">Seu dinheiro, sua data.</p></div><button type="button" class="mu-lado" data-meu-lado>' + rotuloLado() + '</button></div>';
+    // 1. a conta mais próxima
+    if (top) {
+      var n = top.data ? diasAte(top.data) : null, cc = cot != null ? contaDe(top, cot) : null, df = cot != null && top.cotAnotada ? difDe(top, cot, top.cotAnotada) : null;
+      h += '<button type="button" class="mu-hero" data-mu-conta="' + esc(top.id || '') + '"><span class="mu-l1"><small>' + esc(nomeFluxo(top)) + '</small>' + (top.data ? '<i>' + (n === 0 ? 'hoje' : n === 1 ? 'amanhã' : 'em ' + n + ' dias') + '</i>' : '<i class="mu-falta">falta a data</i>') + '</span>' +
+        '<span class="mu-l2"><b>' + esc(valorTxt(top)) + '</b>' + (top.data ? '<small>' + (tipoFluxo(top) === 'viagem' ? 'viagem ' : 'vence ') + dataBR(top.data).slice(0, 5) + '</small>' : '') + '</span>' +
+        (cc ? '<span class="mu-l3"><span><small>' + (emBRL(top) ? 'Em dólar hoje' : 'Em reais hoje') + '</small><strong>' + cc.txt + '</strong></span>' +
+          (df && Math.abs(df.v) >= 1 ? '<span><small>Desde ' + esc(quandoAnotou(top.em || Date.now())) + '</small><strong class="c-' + df.cls + '">' + (df.v > 0 ? '+' : '−') + esc(df.txt.replace(/ a (mais|menos)$/, '')) + '</strong></span>' : '<span><small>Dólar agora</small><strong>R$ ' + F.num(cot, 4) + '</strong></span>') + '</span>' : '') + SETA_D + '</button>';
+    } else {
+      h += '<div class="mu-hero mu-vazio"><b>Quanto vale o seu dólar hoje?</b><p>Anote o valor e a data da sua conta em dólar. O $pot mostra quanto ela vale em reais e avisa antes do dia.</p><button type="button" class="mu-verde" data-mu-nova>Anotar valor e data</button></div>';
+    }
+    // 2. alerta de preço em evidência
+    var al = alertas();
+    h += '<section class="mu-alerta"><div class="mu-sec-h"><h2>Alerta de preço</h2><button type="button" class="mu-link" data-mu-alerta>' + (al.length ? 'Criar outro' : 'Criar alerta') + '</button></div>' +
+      (al.length ? al.map(function (x) { var falta = cot ? (x.valor / cot - 1) * 100 : null;
+        return '<button type="button" class="mu-al" data-mu-alerta><span class="mu-al-v">R$ ' + F.num(x.valor, 3) + '</span><span class="mu-al-t">' + (x.dir === 'acima' ? 'Avisar quando subir até' : 'Avisar quando cair até') + (falta != null ? '<small>falta ' + (falta > 0 ? 'subir ' : 'cair ') + F.pct(Math.abs(falta)) + '</small>' : '') + '</span></button>'; }).join('')
+        : '<p class="mu-al-vazio">Escolha um preço e o $pot avisa quando o dólar chegar lá.</p>') + '</section>';
+    // 3. checklist
+    if (ev) {
+      var tot = ev.itens.length, ok = ev.itens.filter(function (x) { return x.ok; }).length;
+      h += '<section class="mu-check"><div class="mu-sec-h"><h2>Checklist ' + esc(ev.nome) + '</h2><span>' + ok + ' de ' + tot + '</span></div><i class="mu-barra"><i style="width:' + Math.round(ok / tot * 100) + '%"></i></i>' +
+        CHECK_FASES.map(function (fs) {
+          var its = ev.itens.filter(function (x) { return x.d === fs[0]; }); if (!its.length) return '';
+          var f = its.filter(function (x) { return x.ok; }).length, on = !!(alarmesCheck()[ev.fid] || {})[fs[0]];
+          return '<div class="mu-fase' + (f === its.length ? ' feita' : '') + '"><button type="button" class="mu-fase-b" data-check><i class="mu-circ">' + (f === its.length ? CHECK_SVG : '') + '</i><span><b>' + fs[1] + '</b><small>' + (on ? 'Aviso ' + FASE_AVISO[fs[0]] : f + ' de ' + its.length + ' feitos') + '</small></span></button>' + botaoAlarme(ev, fs[0]) + '</div>';
+        }).join('') + '<p class="mu-dica">Toque no despertador para o $pot avisar quando chegar a hora de cada etapa.</p></section>';
+    } else if (top && !top.data) {
+      h += '<section class="mu-check"><div class="mu-sec-h"><h2>Checklist</h2></div><p class="mu-al-vazio">Ponha a data da sua conta e o $pot monta a checklist: com antecedência, na semana, na véspera e no dia.</p></section>';
+    }
+    // 4. contas e vencimentos, com o + para anotar outra
+    var outras = vs.filter(function (v) { return !top || v.id !== top.id; });
+    h += '<section class="mu-contas"><div class="mu-sec-h"><h2>' + (top ? 'Outras contas' : 'Minhas contas') + '</h2><button type="button" class="mu-mais" data-mu-nova aria-label="Anotar outra conta ou vencimento"><i></i></button></div>' +
+      (outras.length ? outras.map(function (v) { var nn = v.data ? diasAte(v.data) : null;
+        return '<button type="button" class="mu-ct' + (nn != null && nn < 0 ? ' passou' : '') + '" data-mu-conta="' + esc(v.id) + '"><span class="md-dia">' + (v.data ? '<b>' + v.data.slice(8, 10) + '</b>' + MESES[+v.data.slice(5, 7) - 1] : 'sem<br>data') + '</span><span class="mu-ct-t"><b>' + esc(nomeFluxo(v)) + '</b><small>' + esc(valorTxt(v)) + (v.data ? ' · ' + esc(prazoFluxo(v, nn)) : '') + '</small></span><span class="mu-ct-v">' + (cot != null ? contaDe(v, cot).txt : '') + '</span></button>'; }).join('')
+        : '<p class="mu-al-vazio">' + (top ? 'Tem outro pagamento, recebimento ou viagem? Toque no + para anotar o vencimento.' : 'Pagamentos, recebimentos e viagens com data. Toque no + para anotar.') + '</p>') + '</section>';
+    // 5. atalhos lado a lado
+    h += '<div class="mu-atalhos"><button type="button" data-calc>' + ic(ICONES.conta, 18) + '<span><b>Fazer a conta</b><small>Dólar em reais</small></span></button><button type="button" data-quem>' + ic(ICONES.falar, 18) + '<span><b>Falar com a Mesa</b><small>Assessoria na sua operação</small></span></button></div>' +
+      '<p class="folha-nota mu-nota">Fica guardado só neste aparelho. A Mesa não recebe esses dados.</p>' + RODAPE_ABA;
+    pn.innerHTML = h;
+  }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest) return;
+    var b;
+    if ((b = e.target.closest('[data-ck-alarme]'))) {
+      e.stopPropagation(); var al = alarmesCheck(), fid = b.dataset.fid, dd = b.dataset.ckAlarme; al[fid] = al[fid] || {};
+      if (al[fid][dd]) delete al[fid][dd]; else { al[fid][dd] = 1; if (al[fid].disparou) delete al[fid].disparou[dd]; }
+      try { localStorage.setItem('spot-check-alarmes', JSON.stringify(al)); } catch (x) {}
+      var on = !!al[fid][dd]; conta('checklist/alarme-' + (on ? 'liga' : 'desliga'));
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+      if (estado.aba === 'meu') renderMeu(estado.dados);
+      return;
+    }
+    if (e.target.closest('[data-mu-alerta]')) { e.stopPropagation(); folhaAlerta(); return; }
+    if (e.target.closest('[data-mu-nova]')) { e.stopPropagation(); meuDolar.form = 'venc'; folhaMeuDolar('venc'); return; }
+    if ((b = e.target.closest('[data-mu-conta]'))) { e.stopPropagation(); meuDolar.form = null; meuDolar.abrir = b.dataset.muConta || null; folhaMeuDolar('venc', b.dataset.muConta === 'perfil' ? 'perfil' : null); return; }
+  }, true);
   function folhaCheck() {
     var ev = eventoCheck();
     if (!ev) { // 12/12 (Diego): a checklist virou botão na doca; sem operação com data nos próximos 30 dias, convida a anotar
@@ -4627,8 +4711,8 @@
     var v = ev.v, h = cabCheck('Checklist ' + esc(ev.nome), esc(nomeFluxo(v)) + ' de ' + valorTxt(v) + ', ' + quandoCheck(ev.n) + ' (' + v.data.slice(8, 10) + '/' + v.data.slice(5, 7) + ').') + '<div class="pp-folha" data-fid="' + esc(ev.fid) + '">';
     CHECK_FASES.forEach(function (fs) {
       var its = ev.itens.filter(function (x) { return x.d === fs[0]; }); if (!its.length) return;
-      var aberta = ev.n <= fs[0] || fs[0] === CHECK_FASES[0][0]; // 13/12: "Com antecedência" já abre mesmo longe da data
-      h += '<p class="pp-fase' + (aberta ? '' : ' fecha') + '">' + fs[1] + '</p><div class="pp-lista">' +
+      var aberta = AG2 || ev.n <= fs[0] || fs[0] === CHECK_FASES[0][0]; // 15/12 (Diego): nada bloqueado, nunca cadeado. 13/12: "Com antecedência" já abre mesmo longe da data
+      h += '<p class="pp-fase' + (aberta ? '' : ' fecha') + '">' + fs[1] + (AG2 ? botaoAlarme(ev, fs[0]) : '') + '</p><div class="pp-lista">' +
         its.map(function (x) { return '<div class="pp-item' + (x.ok ? ' ok' : '') + (aberta ? '' : ' fecha') + '"><button type="button" class="pp-c" data-check-item="' + x.k + '" aria-pressed="' + x.ok + '" aria-label="Marcar como feito"' + (aberta ? '' : ' disabled') + '>' + (x.ok ? CHECK_SVG : '') + '</button><span>' + esc(x.t) + '</span>' + (x.acao && aberta && !x.ok ? '<button type="button" class="pp-ir" data-check-acao="' + x.acao + '">' + (x.acao === 'alerta' ? 'Criar aviso' : 'Falar') + '</button>' : '') + '</div>'; }).join('') + '</div>';
     });
     h += '<p class="pp-nota">Lista de apoio. Cada operação tem as suas regras: confirme com a Mesa o que vale no seu caso.</p></div>';
@@ -4640,7 +4724,7 @@
     if (cm) { e.stopPropagation(); fecharFolha(); var qual = cm.getAttribute('data-check-meu'); setTimeout(function () { meuDolar.aba = 'venc'; meuDolar.form = !qual && !vencs().length ? 'venc' : null; folhaMeuDolar('venc', qual || null); }, 260); return; }
     if (e.target.closest('[data-check]')) { e.stopPropagation(); folhaCheck(); return; }
     // 15/12: o botão Meu dólar da doca e o cartão Meu dólar da Agora abrem o Meu dólar (as telas novas dele vêm depois)
-    if (e.target.closest('[data-meu]')) { e.stopPropagation(); conta('toque/meu-dolar'); usou('vencs'); folhaMeuDolar(); return; }
+    if (e.target.closest('[data-meu]')) { e.stopPropagation(); conta('toque/meu-dolar'); usou('vencs'); if (AG2) irPara('meu'); else folhaMeuDolar(); return; }
     if (e.target.closest('[data-ir-consulta]')) { e.stopPropagation(); irPara('consulta'); return; }
     var vmA = e.target.closest('[data-vm-abre]'); if (vmA) { vmA.classList.toggle('aberto'); return; }
     if (e.target.closest('[data-vem-ir]')) { e.stopPropagation(); conta('toque/vem-ai'); irPara('vem'); return; }
@@ -5473,8 +5557,8 @@
     cabecalho(d);
     var tocando = Array.prototype.some.call(document.querySelectorAll('.player audio'), function (a) { return !a.paused; });
     if (!tocando) renderAgora(d);
-    renderMexeu(d); if (!tocando) renderVem(d); renderConsulta(d); if (EM_WEB) renderMesa(d);
-    if (spot) { var dec = spot.atualizar(d); rodape(dec); reagir(dec); if (EM_WEB) { antenaWeb(d, dec); conferirAlertas(d); completarPerfil(); if (!conferirVencimentos.feito) { conferirVencimentos.feito = 1; setTimeout(conferirVencimentos, 2500); } if (!recados.t) recados.t = setTimeout(function () { recados(estado.dados); }, 4000); cicloPlacar(); } }
+    renderMexeu(d); if (!tocando) renderVem(d); renderConsulta(d); if (EM_WEB) renderMesa(d); if (AG2) renderMeu(d);
+    if (spot) { var dec = spot.atualizar(d); rodape(dec); reagir(dec); if (EM_WEB) { antenaWeb(d, dec); conferirAlertas(d); completarPerfil(); if (!conferirVencimentos.feito) { conferirVencimentos.feito = 1; setTimeout(conferirVencimentos, 2500); if (AG2) setTimeout(conferirAlarmesCheck, 9000); } if (!recados.t) recados.t = setTimeout(function () { recados(estado.dados); }, 4000); cicloPlacar(); } }
   }
 
   function avisarAberto() {

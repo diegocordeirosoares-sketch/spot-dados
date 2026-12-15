@@ -2632,3 +2632,69 @@ body.ag2 .mesa-filtros::-webkit-scrollbar{display:none}
 body.ag2 .mesa-filtros button{flex:0 0 auto;padding:7px 12px;border-radius:999px;border:1px solid var(--border);background:none;color:var(--text-muted);font:inherit;font-size:13px}
 body.ag2 .mesa-filtros button[aria-selected="true"]{background:#fff;color:#111;border-color:#fff;font-weight:600}
 body.ag2 #p-mesa{overflow-x:clip}
+
+/* 15/12 (Diego): aba Meu dólar — compacta, conta no alto, alerta em evidência, checklist com despertador por fase */
+body.ag2 #p-meu{padding-bottom:110px}
+body.ag2 .mu-cab{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+body.ag2 .mu-cab .sec{font-size:30px;letter-spacing:-.03em}
+body.ag2 .mu-lado{margin-top:16px;padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:none;color:inherit;font:inherit;font-size:13px;white-space:nowrap}
+body.ag2 .mu-hero{position:relative;display:block;width:100%;margin:16px 0 0;padding:14px 38px 14px 16px;border-radius:16px;border:1px solid var(--border);background:var(--ag2-card,#16191D);color:inherit;font:inherit;text-align:left}
+body.ag2 .mu-hero>.ag2-seta{position:absolute;right:14px;top:50%;width:12px;height:12px;margin-top:-6px;fill:none;stroke:var(--text-muted);stroke-width:1.6}
+body.ag2 .mu-l1{display:flex;justify-content:space-between;align-items:center;gap:8px}
+body.ag2 .mu-l1 small{font-size:12.5px;color:var(--text-muted)}
+body.ag2 .mu-l1 i{font-style:normal;font-size:12px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.07);color:#cfd3d8;white-space:nowrap}
+body.ag2 .mu-l1 i.mu-falta{background:rgba(232,193,90,.14);color:#E8C15A}
+body.ag2 .mu-l2{display:flex;align-items:baseline;gap:8px;margin-top:6px}
+body.ag2 .mu-l2 b{font-size:22px;font-weight:650;letter-spacing:-.02em}
+body.ag2 .mu-l2 small{font-size:12.5px;color:var(--text-muted)}
+body.ag2 .mu-l3{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+body.ag2 .mu-l3 small{display:block;font-size:11.5px;color:var(--text-muted)}
+body.ag2 .mu-l3 strong{display:block;font-size:16px;font-weight:650;margin-top:2px;font-variant-numeric:tabular-nums}
+body.ag2 .mu-vazio{padding:16px}
+body.ag2 .mu-vazio b{font-size:17px}
+body.ag2 .mu-vazio p{margin:6px 0 12px;font-size:13.5px;line-height:1.45;color:var(--text-muted)}
+body.ag2 .mu-verde{width:100%;padding:12px;border:0;border-radius:12px;background:#2FA866;color:#fff;font:inherit;font-weight:650;font-size:15px}
+body.ag2 .mu-sec-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+body.ag2 .mu-sec-h h2{margin:0;font-size:17px;font-weight:650;letter-spacing:-.015em}
+body.ag2 .mu-sec-h>span{font-size:12.5px;color:var(--text-muted)}
+body.ag2 .mu-link{border:0;background:none;color:#E8C15A;font:inherit;font-size:13px;font-weight:600;padding:4px 0}
+body.ag2 .mu-alerta{margin-top:14px;padding:12px 14px;border-radius:16px;background:rgba(232,193,90,.07);border:1px solid rgba(232,193,90,.45)}
+body.ag2 .mu-alerta h2{color:#F1D27A}
+body.ag2 .mu-al{display:flex;align-items:center;gap:12px;width:100%;margin-top:8px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left}
+body.ag2 .mu-al-v{font-size:22px;font-weight:650;letter-spacing:-.02em;color:#F1D27A;font-variant-numeric:tabular-nums}
+body.ag2 .mu-al-t{font-size:13px;color:#d9dcdf}
+body.ag2 .mu-al-t small{display:block;font-size:12px;color:var(--text-muted);margin-top:1px}
+body.ag2 .mu-al-vazio{margin:6px 0 0;font-size:13px;line-height:1.45;color:var(--text-muted)}
+body.ag2 .mu-check,body.ag2 .mu-contas{margin-top:22px}
+body.ag2 .mu-barra{display:block;height:3px;border-radius:2px;background:rgba(255,255,255,.1);margin:8px 0 4px;overflow:hidden}
+body.ag2 .mu-barra i{display:block;height:100%;background:#2FA866;border-radius:2px}
+body.ag2 .mu-fase{display:flex;align-items:center;border-bottom:1px solid var(--border)}
+body.ag2 .mu-fase-b{flex:1;display:flex;align-items:center;gap:12px;padding:11px 0;border:0;background:none;color:inherit;font:inherit;text-align:left}
+body.ag2 .mu-fase-b b{display:block;font-size:15px;font-weight:600}
+body.ag2 .mu-fase-b small{display:block;font-size:12px;color:var(--text-muted);margin-top:1px}
+body.ag2 .mu-circ{width:22px;height:22px;border-radius:50%;border:1.6px solid rgba(255,255,255,.35);display:grid;place-items:center;flex:0 0 auto}
+body.ag2 .mu-fase.feita .mu-circ{background:#2FA866;border-color:#2FA866}
+body.ag2 .mu-circ svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+body.ag2 .ck-alarme{width:36px;height:36px;border-radius:50%;border:0;background:none;color:rgba(255,255,255,.45);display:grid;place-items:center;flex:0 0 auto}
+body.ag2 .ck-alarme svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+body.ag2 .ck-alarme.on{color:#7FA9DA;background:rgba(79,134,198,.16)}
+body.ag2 .mu-fase small:has(+ *){}
+body.ag2 .mu-dica{margin:8px 0 0;font-size:12px;color:var(--text-muted)}
+body.ag2 .mu-mais{width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:none;position:relative}
+body.ag2 .mu-mais i:before,body.ag2 .mu-mais i:after{content:"";position:absolute;left:50%;top:50%;width:12px;height:1.6px;margin:-.8px 0 0 -6px;background:#fff;border-radius:1px}
+body.ag2 .mu-mais i:after{transform:rotate(90deg)}
+body.ag2 .mu-ct{display:flex;align-items:center;gap:12px;width:100%;padding:10px 0;border:0;border-bottom:1px solid var(--border);background:none;color:inherit;font:inherit;text-align:left}
+body.ag2 .mu-ct .md-dia{width:42px;flex:0 0 auto;text-align:center;font-size:10.5px;text-transform:uppercase;color:var(--text-muted);line-height:1.15}
+body.ag2 .mu-ct .md-dia b{display:block;font-size:17px;color:#fff;font-weight:650}
+body.ag2 .mu-ct-t{flex:1;min-width:0}
+body.ag2 .mu-ct-t b{display:block;font-size:14.5px;font-weight:600}
+body.ag2 .mu-ct-t small{display:block;font-size:12px;color:var(--text-muted);margin-top:1px}
+body.ag2 .mu-ct-v{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+body.ag2 .mu-atalhos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+body.ag2 .mu-atalhos button{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;border:1px solid var(--border);background:var(--ag2-card,#16191D);color:inherit;font:inherit;text-align:left}
+body.ag2 .mu-atalhos svg{flex:0 0 auto;color:#3DDC84}
+body.ag2 .mu-atalhos b{display:block;font-size:13.5px;font-weight:650}
+body.ag2 .mu-atalhos small{display:block;font-size:11.5px;color:var(--text-muted);margin-top:1px}
+body.ag2 .mu-nota{margin-top:16px}
+body.ag2 .pp-fase .ck-alarme{float:right;margin:-9px -6px 0 0;color:#8A8F96}
+body.ag2 .pp-fase .ck-alarme.on{color:#1D4C9A;background:rgba(79,134,198,.14)}
