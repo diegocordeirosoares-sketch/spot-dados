@@ -300,7 +300,7 @@
   function cartaoMeu(d) {
     var p = contaDoTopo(), c = d && d.cotacao, cot = c && c.valor != null ? c.valor : null;
     if (!p || !p.valor || cot == null)
-      return '<button type="button" class="ag2-card ag2-meu" data-meu><span class="ag2-rot">Meu dólar' + SETA_D + '</span><b class="ag2-val ag2-conv">Anote o seu valor</b><small>' + (nomeDaPessoa() ? esc(nomeDaPessoa()) + ', veja' : 'Veja') + ' quanto custa hoje</small></button>';
+      return '<button type="button" class="ag2-card ag2-meu" data-meu><span class="ag2-rot">Meu dólar' + SETA_D + '</span><b class="ag2-val ag2-conv">Anotar valor</b><small>' + (nomeDaPessoa() ? esc(nomeDaPessoa()) + ', veja' : 'Veja') + ' quanto custa hoje</small></button>';
     var cc = contaDe(p, cot), df = p.cotAnotada ? difDe(p, cot, p.cotAnotada) : null;
     var dif = df && Math.abs(df.v) >= 1 && p.em ? '<small class="c-' + df.cls + '">' + (df.v > 0 ? '+ ' : '− ') + df.txt.replace(/ a (mais|menos)$/, '') + ' desde ' + quandoAnotou(p.em) + '</small>' : '<small>' + esc(valorTxt(p)) + ' ' + cc.verbo + ' hoje</small>';
     var de = p.venc ? ' de ' + p.venc.slice(8, 10) + '/' + p.venc.slice(5, 7) : '';
@@ -308,12 +308,36 @@
   }
   function cartaoVem(d) {
     var v = vemAi(d);
-    if (!v) return '<button type="button" class="ag2-card ag2-vem" data-vem-ir><span class="ag2-rot">Vem aí' + SETA_D + '</span><b class="ag2-val ag2-conv">Agenda</b><small>A do próximo dia sai cedo</small></button>';
+    if (!v) return '<button type="button" class="ag2-card ag2-vem" data-vem-ir><span class="ag2-rot">Vem aí' + SETA_D + '</span><b class="ag2-val ag2-conv">Ver agenda</b><small>A do próximo dia sai cedo</small></button>';
     return '<button type="button" class="ag2-card ag2-vem" data-vem-ir aria-label="Vem aí: ' + esc(v.quando + (v.hora ? ', ' + v.hora : '') + ', ' + v.nome) + '"><span class="ag2-rot">Vem aí' + SETA_D + '</span><span class="ag2-quando"><small>' + esc(v.quando) + '</small>' + (v.hora ? '<b class="ag2-val">' + esc(v.hora) + '</b>' : '') + '</span><small class="ag2-nome">' + esc(v.nome) + (v.mais ? '<i> +' + v.mais + '</i>' : '') + '</small></button>';
   }
   function jurosHTML() { var JR = jurosAtuais(); return '<span class="ag2-juros" title="' + esc(JR.titulo) + '"><span><small>Selic</small><b>' + JR.selic + '</b></span><span><small>Fed</small><b>' + JR.fed + '</b></span></span>'; }
+  // 15/12 (Diego): com o mercado fechado a Agora não fica atualizando sozinha a cada abertura. O $pot fica parado no topo e o
+  // "Entenda o movimento" oferece o resumo do último pregão; só ao tocar a conversa roda, os fatos acendem no gráfico um a um
+  // e o $pot volta a descer até a fala, como no pregão.
+  function mercadoParado(d) { return AG2 && /^(depois|fimdesemana|feriado)$/.test(momentoDoDia(d)); }
+  function pregaoParado(d) { return mercadoParado(d) && !estado.verPregao; }
+  function entendaParado(d) {
+    var fds = momentoDoDia(d) !== 'depois', c = d.cotacao || {}, v = L.variacao(c);
+    var quando = fds ? 'Último pregão · ' + diaLongo(hojeData(d)) : 'Fechamento do câmbio';
+    return '<button type="button" class="ag2-pregao" data-ver-pregao><span><small>' + esc(quando) + '</small><b>Veja o resumo do último pregão</b>' +
+      (c.valor != null && v != null ? '<em>Dólar fechou ' + (v > 0.005 ? 'em alta de ' + F.pct(v) : v < -0.005 ? 'em queda de ' + F.pct(-v) : 'estável') + ', a R$ ' + F.num(c.valor, d._viva ? 4 : (c.casas || 3)) + '</em>' : '') + '</span>' + SETA_D + '</button>';
+  }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest || !e.target.closest('[data-ver-pregao]')) return;
+    e.stopPropagation(); conta('toque/ver-pregao');
+    // revê o dia do começo: a conversa esquece o que já disse e os fatos acendem conforme o $pot fala
+    estado.verPregao = true; estado.acesos = {};
+    try { localStorage.removeItem('spot-conversa'); } catch (x) {}
+    if (conversa) { conversa.pausar(true); conversa = null; }
+    document.body.classList.add('ag2-revendo');
+    ultimaChave = null; if (estado.dados) render(estado.dados);
+  }, true);
   function renderAgora2(d) {
     var c = d.cotacao, v = L.variacao(c), s = d.serie || [], ext = L.extremos({ serie: s, cotacao: {} }), ab = s[0];
+    if (!mercadoParado(d)) { estado.verPregao = false; document.body.classList.remove('ag2-revendo'); }
+    var parado = pregaoParado(d);
+    document.body.classList.toggle('ag2-parado', parado);
     var vMin = d._viva && c.minima != null ? c.minima : (ext ? ext.min : null), vMax = d._viva && c.maxima != null ? c.maxima : (ext ? ext.max : null);
     var tem = c && c.valor != null, sg = sinal(v);
     var seta = sg === 'up' ? '<path d="M5 15 15 5M8 5h7v7"/>' : sg === 'dn' ? '<path d="M5 5l10 10M15 8v7H8"/>' : '<path d="M4 10h12M12 6l4 4-4 4"/>';
@@ -327,13 +351,14 @@
         '<div class="ag2-linha">' + atual + jurosHTML() + '</div>' +
         fitaHTML(d, vMin, vMax, ab) + '</div>' +
         '<section class="ag2-entenda" aria-label="Entenda o movimento"><div class="ag2-ent-h"><h2>Entenda o movimento</h2><button type="button" class="ag2-link" data-fatos-ir>Todos os fatos' + SETA_D + '</button></div>' +
-        (CONVERSA ? '<div class="conversa" id="conversa" aria-live="polite"></div>' : '<p class="resumo" id="news">' + newsHTML(d) + '</p>') + '</section>' +
+        (parado ? entendaParado(d) : CONVERSA ? '<div class="conversa" id="conversa" aria-live="polite"></div>' : '<p class="resumo" id="news">' + newsHTML(d) + '</p>') + '</section>' +
         '<div class="ag2-cards">' + cartaoMeu(d) + cartaoVem(d) + '</div>' +
       '</div><div><div class="fita-lista" id="fita-lista"></div>' + RODAPE + '</div></div>';
     $('#p-agora').innerHTML = html;
     desenharGrafico();
     renderFitaLista();
     estado.relogioBase = Date.now(); colocarSpot(); tictac();
+    if (parado) { if (conversa) conversa.pausar(true); guiaAgora = false; return; }
     if (CONVERSA) ligarConversa(d);
   }
   function renderAgora(d) {
@@ -433,7 +458,7 @@
       diaEdicao: pd.weekday.replace('-feira', ''), perfil: perfilDaConta(), usdCurto: usdCurto, valorTxt: valorTxt, contaDe: contaDe, difDe: difDe, fatos: fatosDoDia(d),
       proximo: proximo, aguardando: pend ? { id: pend.id, em: pend.em, nome: pend.nomeCurto || pend.titulo } : null,
       vencimento: vs ? { valor: vs.valor, moeda: vs.moeda, lado: vs.lado, nome: nomeFluxo(vs), viagem: tipoFluxo(vs) === 'viagem', quando: tipoFluxo(vs) === 'viagem' ? quandoTxt(diasAte(vs.data)).replace('vence', 'é') : quandoTxt(diasAte(vs.data)) } : null, ambos: ambosLados(),
-      proxUtil: proximoUtil(F.dataISO(agoraRef(d).toISOString())), temAlerta: alertas().length > 0, alertas: alertas(), movimento: movimentoDesde, fezTour: jaUsou('tour'), noticiasHoje: noticiasDeHoje(d, hojeISO, agora), depoisDas6: +F.partesBR(agora.toISOString()).hour >= 6, leitura: !!(d.leitura && d.leitura.texto && !d._edicaoAntiga && mom !== 'fimdesemana'), jaDisse: disse || {} };
+      proxUtil: proximoUtil(F.dataISO(agoraRef(d).toISOString())), temAlerta: alertas().length > 0, alertas: alertas(), movimento: movimentoDesde, fezTour: jaUsou('tour'), noticiasHoje: noticiasDeHoje(d, hojeISO, agora), depoisDas6: +F.partesBR(agora.toISOString()).hour >= 6, leitura: !!(d.leitura && d.leitura.texto && !d._edicaoAntiga && mom !== 'fimdesemana'), rever: !!estado.verPregao, jaDisse: disse || {} };
   }
   // 14/12 (Diego): a edição de hoje (ou um texto do dia no carrossel da Mesa) já saiu?
   function noticiasDeHoje(d, hojeISO, agora) {
@@ -1029,7 +1054,7 @@
     marcas.forEach(function (m, i) {
       var on = !!(estado.selFato && fsel && m.f.id === fsel.id), y = Y(m.v), fala = !on && estado.falaFato === m.f.id;
       var rot = horaDe(m.f.em) + ', ' + m.f.titulo + (m.f.frase ? ': ' + m.f.frase : '') + '. Dólar a ' + F.brl(m.v, 3);
-      g += '<g class="market-point fato' + (on ? ' is-selected' : '') + (fala ? ' falando' : '') + '" data-id="' + esc(m.f.id) + '" tabindex="' + (on ? 0 : -1) + '" role="button" aria-pressed="' + on + '" aria-label="' + esc(rot) + '" transform="translate(' + m.x.toFixed(1) + ' ' + y.toFixed(1) + ')">' +
+      g += '<g class="market-point fato' + (on ? ' is-selected' : '') + (fala ? ' falando' : '') + (estado.acesos && estado.acesos[m.f.id] ? ' aceso' : '') + '" data-id="' + esc(m.f.id) + '" tabindex="' + (on ? 0 : -1) + '" role="button" aria-pressed="' + on + '" aria-label="' + esc(rot) + '" transform="translate(' + m.x.toFixed(1) + ' ' + y.toFixed(1) + ')">' +
         '<circle class="hit-zone" r="20"/>' + (fala ? '<circle class="halo-fala" r="10"/><circle class="ring-fala" r="7"/>' : '') +
         (on ? '<circle class="pulse-ring ring-green" r="8"/><circle class="pulse-ring ring-red" r="8"/><circle class="foco" r="11"/>' : '') +
         '<circle class="center" r="' + (on ? 4.5 : 4) + '"/><text class="num-fato" y="-9" text-anchor="middle">' + (i + 1) + '</text></g>';
@@ -1076,10 +1101,12 @@
   }
   // 11/12 (Diego): enquanto a fala embaixo conta um dado, o ponto dele no gráfico fica marcado (anel azul que pulsa)
   function marcarFala(f) {
-    var m = /^(?:novo|ult):(.+?)(?::com-frase)?(?::cont)?$/.exec(f.id || ''), id = m ? m[1] : (/:cont$/.test(f.id || '') ? estado.falaFato : null);
+    if (f.fim && estado.verPregao) document.body.classList.remove('ag2-revendo');
+    var m = /^(?:novo|ult|rev):(.+?)(?::com-frase)?(?::cont)?$/.exec(f.id || ''), id = m ? m[1] : (/:cont$/.test(f.id || '') ? estado.falaFato : null);
     if (id && !fatoDe(id)) id = null;
     if (id === estado.falaFato) return;
     estado.falaFato = id;
+    if (id && estado.verPregao) { estado.acesos = estado.acesos || {}; estado.acesos[id] = 1; document.querySelectorAll('.market-point[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]').forEach(function (g) { g.classList.add('aceso'); }); }
     document.querySelectorAll('.market-point.falando').forEach(function (g) { g.classList.remove('falando'); g.querySelectorAll('.ring-fala,.halo-fala').forEach(function (r) { r.remove(); }); });
     if (!id) return;
     document.querySelectorAll('.market-point[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]').forEach(function (g) {

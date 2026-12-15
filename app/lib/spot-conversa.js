@@ -69,6 +69,8 @@
       var quando = dia === 'fimdesemana' ? 'Mercado fechado no fim de semana. Na ' + c.diaEdicao + ' eu fechei' : 'O mercado já fechou. Hoje eu terminei';
       out.push({ id: 'abre', rot: 'fechamento', html: quando + (cot ? ' em <b>R$ ' + F.num(cot, 4) + '</b>' + (v != null && Math.abs(v) > 0.0049 ? ', ' + (v > 0 ? 'alta' : 'queda') + ' de ' + F.pct(Math.abs(v)) : '') : '') + '.' });
       if (c.resumo) out.push({ id: 'resumo', rot: 'como foi', html: esc(c.resumo) });
+      // 15/12 (Diego): ao pedir o resumo do último pregão, os fatos do dia passam um a um, em ordem, e acendem no gráfico
+      if (c.rever) (c.fatos || []).forEach(function (f) { out.push({ id: 'rev:' + f.id, rot: 'às ' + hr(F, f.em), html: '<b>' + esc(f.titulo) + '</b>' + (f.frase ? '. ' + esc(frases(f.frase)) : '') }); });
     }
     else if (dia === 'feriado') out.push({ id: 'abre', rot: 'feriado', html: 'Feriado, mercado fechado por aqui. Eu também descanso.' });
 
@@ -88,7 +90,7 @@
 
     // 3. o último dado e o que o mercado fez
     var ult = c.fatos.filter(function (f) { return f.frase; }).slice(-1)[0];
-    if (ult && (dia === 'aberto' || dia === 'depois')) out.push({ id: 'ult:' + ult.id, rot: 'último dado', html: 'O último dado foi <b>' + esc(ult.titulo) + '</b>, às ' + hr(F, ult.em) + '. ' + esc(frases(ult.frase)) + andou(ult, c), acao: { t: 'Ver no gráfico', ir: 'grafico:' + ult.id } });
+    if (ult && !c.rever && (dia === 'aberto' || dia === 'depois')) out.push({ id: 'ult:' + ult.id, rot: 'último dado', html: 'O último dado foi <b>' + esc(ult.titulo) + '</b>, às ' + hr(F, ult.em) + '. ' + esc(frases(ult.frase)) + andou(ult, c), acao: { t: 'Ver no gráfico', ir: 'grafico:' + ult.id } });
 
     // 4. o que estou esperando
     var pend = c.aguardando;
