@@ -2752,3 +2752,8 @@ body.ag2 .pe-bts>*{margin:0!important;display:flex;align-items:center;justify-co
 body.ag2 .pe-bts>*:only-child{grid-column:1/-1}
 body.ag2 .pe-seq[hidden],body.ag2 .pe-link[hidden]{display:none}
 body.ag2 .pe-bts .folha-leve{border:1px solid #D5D8DC;border-radius:999px;background:#fff;color:#15181C;font-weight:600}
+/* 15/12: áudio com a foto do Diego ao lado do $pot */
+body.ag2 .ou-duo{display:flex;align-items:center;justify-content:center;gap:18px}
+body.ag2 .ou-foto{width:84px;height:84px;border-radius:18px;object-fit:cover;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+body.ag2 .ou-duo .ou-spot{margin:0}
+body.ag2 .ou-quem{margin:-4px 0 6px;text-align:center;font-size:13px;color:#6B7079}

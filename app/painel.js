@@ -1373,9 +1373,12 @@
     var o = document.createElement('div'); o.className = 'ouvir'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Áudio do Diego');
     o.innerHTML = '<div class="ou-fundo"></div><div class="ou-folha">' +
       '<div class="ou-topo"><span>Áudio do Diego' + (quando ? ' · ' + esc(quando) : '') + '</span><span class="ou-acoes"><button type="button" class="ou-x ou-env" aria-label="Compartilhar o áudio">' + I_ENVIAR + '</button><button type="button" class="ou-x" aria-label="Fechar o áudio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div>' +
-      '<div class="ou-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('ou-') : '') + '</div>' +
+      // 15/12 (Diego): no áudio vai a foto dele, ao lado do $pot; a barra com a nota (o gráfico do áudio) continua
+      (AG2 ? '<div class="ou-duo"><img class="ou-foto" src="imagens/diego.jpg" alt="Diego Cordeiro"><div class="ou-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('ou-') : '') + '</div></div>' :
+      '<div class="ou-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('ou-') : '') + '</div>') +
       // 08/12 (Diego): a taxa já está na antena do $pot, não repete em texto
       '<h2 class="ou-tit">' + esc(tituloAudio(a)) + '</h2>' +
+      (AG2 ? '<p class="ou-quem">Leitura do Diego' + (a.dur ? ' · ' + Math.floor(a.dur / 60) + ' min ' + String(Math.round(a.dur % 60)).padStart(2, '0') + ' s' : '') + '</p>' : '') +
       // 08/12 (Diego): em vez da linha reta, a barra do áudio oscila como o dólar; a parte já ouvida fica escura
       '<div class="ou-onda"><svg viewBox="0 0 300 44" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="ou-clip"><rect x="0" y="0" width="0" height="44"/></clipPath></defs>' +
         '<path class="ou-l0" d="' + ondaAudio(a.url).d + '"/><path class="ou-l1" clip-path="url(#ou-clip)" d="' + ondaAudio(a.url).d + '"/></svg><i class="ou-ponto"></i>' +
