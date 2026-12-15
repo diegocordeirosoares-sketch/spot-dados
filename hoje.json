@@ -92,7 +92,12 @@
       "tipo": "dados-br",
       "titulo": "IGP-10 de dezembro",
       "descricao": "Índice de inflação da FGV com peso maior dos preços no atacado.",
-      "fonte": "FGV"
+      "fonte": "FGV",
+      "resultado": {
+        "frase": "Alta de 0,65% no mês, abaixo da projeção de 1,18%; 6,27% no ano",
+        "em": "2026-12-15T08:00:00-03:00",
+        "fonte": "FGV"
+      }
     },
     {
       "id": "a3",
@@ -250,5 +255,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-15T08:12:45-03:00"
+  "atualizadoEm": "2026-12-15T08:12:47-03:00"
 }
