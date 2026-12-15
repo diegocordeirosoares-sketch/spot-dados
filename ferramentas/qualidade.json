@@ -8,6 +8,12 @@
       "area": "textos IA"
     },
     {
+      "nome": "Fechamento retido por cotação atrasada volta ao ar com a cotação nova (15/12)",
+      "cmd": "python3 ferramentas/teste-caixa-liberar.py",
+      "nivel": "critico",
+      "area": "textos IA"
+    },
+    {
       "nome": "Vigia dos dados (casos de erro)",
       "cmd": "python3 ferramentas/teste-vigia.py",
       "nivel": "critico",
