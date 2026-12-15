@@ -13,16 +13,26 @@
     "simbolo": "USD/BRL",
     "nome": "Dólar à vista",
     "tipo": "à vista",
-    "valor": 5.773,
+    "valor": 5.769,
     "casas": 3,
     "fechamentoAnterior": 5.773,
     "variacaoPct": null,
-    "observadoEm": "2026-12-14T17:00:00-03:00",
+    "observadoEm": "2026-12-15T09:03:00-03:00",
     "fonte": "InfoMoney",
-    "fonteUrl": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-14122026/"
+    "fonteUrl": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-15122026/"
   },
   "resumo": "Dia de ata do Copom, às 8h, e de inflação ao produtor nos Estados Unidos, às 10h30. Ontem o dólar subiu 0,41%, acompanhando o dólar mais forte no mundo. Na madrugada, dados fracos da China derrubaram as bolsas da Ásia, enquanto os futuros de Nova York sobem após o balanço da Oracle.",
-  "serie": [],
+  "serie": [
+    {
+      "id": "p0903",
+      "em": "2026-12-15T09:03:00-03:00",
+      "valor": 5.769,
+      "casas": 3,
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-15122026/",
+      "evento": null
+    }
+  ],
   "linhaDoTempo": [
     {
       "id": "n1",
@@ -255,5 +265,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-15T08:12:47-03:00"
+  "atualizadoEm": "2026-12-15T09:05:36-03:00"
 }
