@@ -116,7 +116,12 @@
       "tipo": "dados-us",
       "titulo": "EUA: inflação ao produtor (PPI) de novembro",
       "descricao": "Mede os preços na porta da fábrica nos Estados Unidos. Ajuda a calibrar a expectativa de juros por lá, depois da alta da semana passada.",
-      "fonte": "Departamento do Trabalho dos EUA"
+      "fonte": "Departamento do Trabalho dos EUA",
+      "resultado": {
+        "frase": "Queda de 0,1% no mês, dentro do esperado",
+        "em": "2026-12-15T10:30:00-03:00",
+        "fonte": "BLS"
+      }
     },
     {
       "id": "a4",
@@ -265,5 +270,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-15T09:05:36-03:00"
+  "atualizadoEm": "2026-12-15T10:37:44-03:00"
 }
