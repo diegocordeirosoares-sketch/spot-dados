@@ -205,6 +205,20 @@
       "nivel": "critico",
       "area": "telas",
       "web": true
+    },
+    {
+      "nome": "Distribuição das telas nas imagens de compartilhar (nada repete a capa, sem tela solta, menos telas; 15/12)",
+      "cmd": "node ferramentas/teste-distribuicao-telas.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
+    },
+    {
+      "nome": "Salvar a imagem não prende o app na imagem em tela cheia (15/12)",
+      "cmd": "node ferramentas/teste-salvar-sem-prender.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
     }
   ]
 }

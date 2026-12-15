@@ -1533,6 +1533,8 @@
         var f = new File([b], nome, { type: 'video/mp4' }), uv = URL.createObjectURL(b);
         pronto = f; prep.hidden = true; vd.src = uv; vd.play().catch(function () {});
         sv.href = uv; sv.download = nome; sv.hidden = false;
+        // 15/12: no iPhone o link de baixar abria o vídeo por cima do app, sem voltar; onde dá, salvar usa a folha do iPhone
+        sv.onclick = function (ev) { if (!(navigator.canShare && navigator.canShare({ files: [f] }))) return; ev.preventDefault(); navigator.share({ files: [f] }).catch(function () {}); };
         ir.disabled = !(navigator.canShare && navigator.canShare({ files: [f] })); ir.hidden = ir.disabled;
       });
     }
@@ -1841,6 +1843,15 @@
     else if (oFer.length) telasO.push({ titulo: 'Para se organizar', pars: oFer });
     Object.assign(telasO[telasO.length - 1], { fecho: 'Fale com a Mesa para assessorar você na sua operação.', pe: 'Conteúdo informativo. Não constitui recomendação de investimento.' });
     info.orientacao = telasO;
+    // 15/12: a agenda chega partida em pedaços (lista de um item, tabela de um item, "Hoje"); vira uma lista só
+    var HORA = /^(\d{1,2}[:h]\d{2}|sem hora|hoje)$/i, blA = [];
+    var ehAg = function (b) { return (b.t === 'lista' || b.t === 'linhas') && b.itens && b.itens.length && b.itens.every(function (it) { return it.k && HORA.test(String(it.k).trim()); }); };
+    (info.blocos || []).forEach(function (b) {
+      if (!ehAg(b)) { blA.push(b); return; }
+      var its = b.itens.map(function (q) { return { k: q.k, x: q.x != null ? q.x : q.v }; }), u = blA[blA.length - 1];
+      if (u && u.agUnida) u.itens = u.itens.concat(its); else blA.push({ t: 'lista', itens: its, agUnida: true });
+    });
+    info.blocos = blA;
     info.saber = null; info.agenda = true;
     // a data já vai na linha do dia acima do título: o título fica "Agenda do câmbio" (sem o traço partindo a linha)
     info.manchete = 'Agenda do câmbio';
@@ -2349,6 +2360,9 @@
       var arqs = blobs.map(function (b, i) { return new File([b], nome.replace(/\.png$/, n > 1 ? '-' + (i + 1) + '.png' : '.png'), { type: 'image/png' }); }), urls = blobs.map(function (b, i) { return i ? URL.createObjectURL(b) : url; });
       cartaoPronto = { file: arqs[0], files: arqs, urls: urls, url: url, texto: comoRecado === 'grafico' ? info.texto : comoRecado === 'audio' ? 'Ouça o áudio do Diego no app do $pot.' + LINKS_APP : 'Acompanhe o dólar com o $pot.' + LINKS_APP };
       var pode = navigator.canShare && navigator.canShare({ files: arqs });
+      // 15/12 (Diego ficou preso na imagem em tela cheia): no iPhone, o link "Salvar a imagem" (href da imagem + download)
+      // abria a imagem por cima do app, sem botão de voltar. Onde dá para compartilhar, salvar usa a folha do iPhone
+      // ("Salvar imagem"); o link de baixar fica só para o computador.
       if (claro) {
         var alt = comoRecado === 'audio' ? 'Imagem do áudio do Diego' : 'Cartão da Mesa de Câmbio';
         var fc = abrirFolha(nav + '<div class="ilha ilha-form ilha-cartao">' + (n > 1 ? '<div class="cartao-seq">' + urls.map(function (u, i) { return '<button type="button" class="cartao-um" data-cartao-um="' + i + '" aria-label="Enviar só a imagem ' + (i + 1) + '"><img' + (i ? '' : ' class="folha-cartao"') + ' src="' + u + '" alt="' + alt + ', parte ' + (i + 1) + '"></button>'; }).join('') + '</div><p class="cartao-dica">Toque numa imagem para enviar só ela. Nos Stories, a capa sai primeiro.</p>' : '<img class="folha-cartao" src="' + url + '" alt="' + alt + '">') +
@@ -2356,7 +2370,7 @@
           (info.video ? '<div class="vid-vaga"><p class="vid-nota vid-prep">Preparando o vídeo…</p></div>' : '<div class="vid-vaga" hidden></div>') +
           (n > 1 && pode ? '<button class="folha-leve" type="button" data-cartao-ir data-cartao-stories>Postar nos Stories</button>' : '') +
           (pode && (!comoRecado || comoRecado === 'grafico') ? '<button class="folha-leve" type="button" data-cartao-feed disabled>Postar no feed</button>' : '') +
-          (n > 1 ? (pode ? '<button class="folha-leve" type="button" data-cartao-ir data-cartao-salvar>Salvar as ' + n + '</button>' : urls.map(function (u, i) { return '<a class="folha-leve" href="' + u + '" download="' + arqs[i].name + '">Salvar a imagem ' + (i + 1) + '</a>'; }).join('')) : '<a class="folha-leve" href="' + url + '" download="' + nome + '">Salvar a imagem</a>') + '</div>', true, 'clara');
+          (n > 1 ? (pode ? '<button class="folha-leve" type="button" data-cartao-ir data-cartao-salvar>Salvar as ' + n + '</button>' : urls.map(function (u, i) { return '<a class="folha-leve" href="' + u + '" download="' + arqs[i].name + '">Salvar a imagem ' + (i + 1) + '</a>'; }).join('')) : pode ? '<button class="folha-leve" type="button" data-cartao-ir data-cartao-salvar>Salvar a imagem</button>' : '<a class="folha-leve" href="' + url + '" download="' + nome + '">Salvar a imagem</a>') + '</div>', true, 'clara');
         // 12/12 (Diego aprovou): versão do feed (4:5) feita já ao abrir, para o toque compartilhar na hora (o iPhone exige)
         var bf = fc.querySelector('[data-cartao-feed]'), meu = cartaoPronto;
         if (bf) (comoRecado === 'grafico' ? SpotCartaoImagem.grafico(info, 'feed') : SpotCartaoImagem.stories(info, 'feed')).then(function (r2) {
@@ -2378,7 +2392,7 @@
       }
       abrirFolha('<p class="folha-eti">' + eti + '</p><img class="folha-cartao" src="' + url + '" alt="Cartão da Mesa de Câmbio">' +
         (pode ? '<button class="folha-ok folha-env" type="button" data-cartao-ir>' + I_ENVIAR + 'Enviar</button>' : '') +
-        '<a class="folha-leve" href="' + url + '" download="' + nome + '">Salvar a imagem</a><button class="folha-leve" type="button" data-fechar>Fechar</button>', true);
+        (pode ? '' : '<a class="folha-leve" href="' + url + '" download="' + nome + '">Salvar a imagem</a>') + '<button class="folha-leve" type="button" data-fechar>Fechar</button>', true);
     });
   }
   document.addEventListener('click', function (e) {

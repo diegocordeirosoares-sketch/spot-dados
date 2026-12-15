@@ -1,0 +1,58 @@
+{
+  "versao": 1,
+  "data": "2026-12-15",
+  "audio": null,
+  "textos": [
+    {
+      "id": "20261215-062958-expectativa-6eb8",
+      "tipo": "expectativa",
+      "titulo": "Expectativa do dólar · 15/12",
+      "texto": "*EXPECTATIVA DO DÓLAR HOJE - 15/12*\n\n*Termômetros do pré-mercado (6h25)*\n• *Dólar global (DXY):* 105,99 (+0,1%) ▲\n• *Juros EUA 10 anos:* 4,86% (fechamento de segunda)\n• *Nasdaq futuro:* +0,6% ▲\n• *Minério de ferro (China):* -0,5% ▼ 4ª queda seguida\n\n_Ontem: dólar R$ 5,773 | PTAX R$ 5,7686_\n\n*Da noite para cá*\n• *China:* produção industrial desacelerou pelo 2º mês seguido; bolsas da Ásia fecharam em queda.\n• *EUA:* balanço da Oracle veio acima do esperado e os futuros de Nova York sobem.\n\n*Hoje:* 10h30 inflação ao produtor nos EUA | falas de dirigentes do Fed\n\n*DESTAQUE DO DIA*\n*8h → ata do Copom*\nMercado quer entender por quanto tempo a Selic fica em 13,75%.",
+      "resumo": "Ontem o dólar fechou a R$ 5,773; hoje tem ata do Copom às 8h",
+      "criadoEm": "2026-12-15T06:29:58-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-15T06:29:58-03:00"
+    },
+    {
+      "id": "20261215-063001-vies-9606",
+      "tipo": "vies",
+      "titulo": "Viés para a abertura · 15/12",
+      "texto": "*Viés para a abertura - 15/12*\n\n*leve alta* ▲ na abertura. No radar: a *ata do Copom, às 8h*, e a *inflação ao produtor nos EUA, às 10h30*.",
+      "resumo": "Leve alta na abertura; no radar, ata do Copom às 8h",
+      "criadoEm": "2026-12-15T06:30:01-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-15T06:30:01-03:00"
+    },
+    {
+      "id": "20261215-063003-agenda-8180",
+      "tipo": "agenda",
+      "titulo": "Agenda do câmbio · 15/12",
+      "texto": "*AGENDA DO CÂMBIO DA TERÇA-FEIRA - 15/12*\n\n• *08:00* - Ata do Copom (Banco Central)\n• *08:00* - IGP-10 de dezembro (FGV)\n• *09:00* - Fed: fala de Michelle Bowman (também às 12h)\n• *10:30* - EUA: inflação ao produtor (PPI) de novembro\n• *10:30* - EUA: índice Empire State de dezembro\n• *15:15* - Fed: fala de John Williams\n• *Hoje* - Cúpula do G20 em Miami\n\n*Quarta (16/12):* vendas no varejo dos EUA (10h30) e fluxo cambial (14h30)",
+      "resumo": "Ata do Copom às 8h e inflação ao produtor nos EUA às 10h30",
+      "criadoEm": "2026-12-15T06:30:03-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-15T06:30:03-03:00"
+    },
+    {
+      "id": "20261215-075054-expectativa-dado-ef2e",
+      "tipo": "expectativa-dado",
+      "titulo": "Ata do Copom · 8h",
+      "texto": "*EXPECTATIVA - Ata do Copom (8h) - 15/12*\n\n*Na semana passada*\n• *Selic:* mantida em 13,75% ao ano, como o mercado esperava\n\n*O que observar*\n• *Tom duro, juros altos por mais tempo* → favorece o real ▼\n• *Sinal de corte mais cedo* → pesa contra o real ▲\n\n*Também às 8h:* IGP-10 de dezembro. Projeção do Bradesco: alta de 1,18% no mês.",
+      "resumo": "Ata do Copom sai às 8h: mercado quer saber por quanto tempo a Selic fica em 13,75%",
+      "criadoEm": "2026-12-15T07:50:54-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-15T07:50:54-03:00"
+    },
+    {
+      "id": "20261215-081241-dado-f171",
+      "tipo": "dado",
+      "titulo": "Ata do Copom · resultado",
+      "texto": "*RESULTADO - Ata do Copom e IGP-10 - 15/12*\n\n*Ata do Copom*\n• *Selic em 13,75%:* o comitê diz que o nível atual é compatível com levar a inflação para perto da meta\n• *Riscos:* seguem acima do normal e pendem mais para inflação alta\n• *Economia:* sinais de desaceleração mais rápida da atividade\n• *Lá fora:* cenário adverso, com petróleo pressionado e juros altos nos países ricos\n\n*IGP-10 de dezembro*\n• Alta de 0,65% no mês, abaixo da projeção de 1,18%. No ano, 6,27%.\n\n*Leitura:* tom de cautela, sem sinal de corte de juros no curto prazo, o que tende a favorecer o real. O mercado abre às 9h.",
+      "resumo": "Ata do Copom mantém tom de cautela; IGP-10 sobe 0,65% em dezembro",
+      "criadoEm": "2026-12-15T08:12:41-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-15T08:12:41-03:00"
+    }
+  ],
+  "atualizadoEm": "2026-12-15T08:12:41-03:00"
+}

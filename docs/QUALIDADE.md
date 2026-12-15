@@ -49,6 +49,17 @@ O resultado fica em `qualidade-saida/` (um registro por teste e `resumo.md`).
 7. Nunca afirmar que um teste passou sem a saída dele.
 8. Teste não lê o `hoje.json` (nem `diego.json`) da raiz para conferir tela ou texto: os robôs trocam esses arquivos todo dia. Use a edição fixa de `ferramentas/fixtures/` (sexta 11/12, manhã e pregão de segunda 14/12) e relógio fixo. Em 14/12 a edição de segunda quebrou 3 testes que liam o arquivo do dia.
 
+## Distribuição das telas nas imagens de compartilhar (regra permanente, Diego 15/12)
+
+Vale para toda sequência de imagens (Stories 1080x1920 e feed 1080x1350) feita por `SpotCartaoImagem.stories` em `app/lib/cartao-imagem.js`, para qualquer card novo ou antigo. O Diego não corrige post a post: a regra tem que valer sozinha.
+
+1. **Nada repete a capa.** Título ou frase do texto que só repete o título da capa (ex.: "Ata do Copom" num post "Ata do Copom · resultado") sai da sequência.
+2. **Nenhuma tela só com título.** Título anda sempre junto com o que vem embaixo dele.
+3. **Nenhuma tela com uma frase solta.** Tela de conteúdo com menos de 30% de altura ocupada e um bloco só é erro; a última tela pega o último bloco da anterior quando isso equilibra as duas.
+4. **Menos telas possível.** Cada tela é preenchida antes de abrir a próxima. Se duas telas vizinhas cabem numa só, é erro. O que cabe abaixo do título da capa sobe para a capa (a foto encolhe até o mínimo aprovado).
+5. **Continuam valendo os blocos inteiros por tela** (13/12): lista, tabela, agenda, número com a frase dele não se partem, a não ser que não caibam numa tela vazia (aí partem com pelo menos dois itens juntos). Relatório de banco (projeções) é um por tela. "O que é...? / Por que é importante saber?" e "Para se organizar" abrem tela própria. Fonte e referência nunca viram tela.
+6. **Teste obrigatório:** `node ferramentas/teste-distribuicao-telas.js` passa por todos os cards da edição fixa de 15/12 (`ferramentas/fixtures/*-2026-12-15.json`, com Copom, Fed, Focus, IPCA, payroll, "Por que o dólar subiu/caiu", agenda, fechamento e relatórios) e reprova qualquer sequência que quebre as regras 1 a 4. Mudou a forma de montar as telas ou criou um tipo de card novo: rode o teste e mostre as imagens ao Diego antes de subir.
+
 ## Pendente (depende de configuração no GitHub, só o dono pode fazer)
 
 - **Travar o site de verdade:** em Settings, Branches, criar uma regra para `main` com "Require status checks to pass" marcando **Qualidade / testes**. Assim nem um push direto entra no `main` com a suíte vermelha. Enquanto isso não existe, vale a regra 1 acima.
