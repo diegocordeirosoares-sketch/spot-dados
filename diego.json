@@ -1,18 +1,15 @@
 {
   "versao": 1,
   "data": "2026-12-15",
-  "audio": null,
+  "audio": {
+    "id": "20261215-085449",
+    "url": "https://app.mesadecambio.com.br/audios/20261215-085244.m4a",
+    "titulo": "Áudio da manhã",
+    "resumo": null,
+    "duracaoSeg": 128,
+    "em": "2026-12-15T08:54:49-03:00"
+  },
   "textos": [
-    {
-      "id": "20261215-062958-expectativa-6eb8",
-      "tipo": "expectativa",
-      "titulo": "Expectativa do dólar · 15/12",
-      "texto": "*EXPECTATIVA DO DÓLAR HOJE - 15/12*\n\n*Termômetros do pré-mercado (6h25)*\n• *Dólar global (DXY):* 105,99 (+0,1%) ▲\n• *Juros EUA 10 anos:* 4,86% (fechamento de segunda)\n• *Nasdaq futuro:* +0,6% ▲\n• *Minério de ferro (China):* -0,5% ▼ 4ª queda seguida\n\n_Ontem: dólar R$ 5,773 | PTAX R$ 5,7686_\n\n*Da noite para cá*\n• *China:* produção industrial desacelerou pelo 2º mês seguido; bolsas da Ásia fecharam em queda.\n• *EUA:* balanço da Oracle veio acima do esperado e os futuros de Nova York sobem.\n\n*Hoje:* 10h30 inflação ao produtor nos EUA | falas de dirigentes do Fed\n\n*DESTAQUE DO DIA*\n*8h → ata do Copom*\nMercado quer entender por quanto tempo a Selic fica em 13,75%.",
-      "resumo": "Ontem o dólar fechou a R$ 5,773; hoje tem ata do Copom às 8h",
-      "criadoEm": "2026-12-15T06:29:58-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-15T06:29:58-03:00"
-    },
     {
       "id": "20261215-063001-vies-9606",
       "tipo": "vies",
@@ -52,7 +49,17 @@
       "criadoEm": "2026-12-15T08:12:41-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-15T08:12:41-03:00"
+    },
+    {
+      "id": "20261215-084605-expectativa-f21b",
+      "tipo": "expectativa",
+      "titulo": "Expectativa do dólar · 8h45",
+      "texto": "*EXPECTATIVA DO DÓLAR HOJE - 15/12*\n\n*Termômetros do pré-mercado (8h45)*\n• *Dólar global (DXY):* 106,01 (+0,1%) ▲\n• *Juros EUA 10 anos:* 4,86% (fechamento de segunda)\n• *Nasdaq futuro:* +0,6% ▲\n• *Minério de ferro (China):* -0,5% ▼ 4ª queda seguida\n\n_Ontem: dólar R$ 5,773 | PTAX R$ 5,7686_\n\n*Da noite para cá*\n• *Ata do Copom:* tom de cautela, com riscos de inflação pendendo para cima; IGP-10 subiu 0,65%, abaixo do esperado.\n• *China:* produção industrial desacelerou pelo 2º mês seguido; bolsas da Ásia fecharam em queda.\n\n*Hoje:* falas de dirigentes do Fed às 9h, 12h e 15h15\n\n*DESTAQUE DO DIA*\n*10h30 → inflação ao produtor nos EUA*\nNúmero acima do esperado reforça o dólar no mundo.",
+      "resumo": "Ata do Copom em tom de cautela; às 10h30 sai a inflação ao produtor nos EUA",
+      "criadoEm": "2026-12-15T08:46:05-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-15T08:46:05-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-15T08:12:41-03:00"
+  "atualizadoEm": "2026-12-15T08:54:49-03:00"
 }
