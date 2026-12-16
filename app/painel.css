@@ -2843,22 +2843,14 @@ body.ag2 h1.sr + .mesa-datas{margin-top:0}
    (o número de novidades continua, do outro lado da cabeça) */
 body.ag2.na-meu .sw.tem-novo .spot-etiqueta{display:inline!important}
 
-/* 16/12 (Diego, regra dos 5 segundos): no menu, quais etapas faltam, à vista e tocáveis */
-body.ag2 .pn-faltam{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-2px 0 12px}
-body.ag2 .pn-faltam small{font-size:12.5px;color:#6B6F75;margin-right:2px}
-body.ag2 .pn-falta-bt{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid #E2DED4;background:#fff;color:#1A1C1F;font-family:inherit;font-size:13px;font-weight:600;line-height:1}
-body.ag2 .pn-falta-bt:before{content:"";width:7px;height:7px;border-radius:50%;background:#E8C15A}
-body.ag2 .pn-falta-bt.prox{background:#1A1C1F;border-color:#1A1C1F;color:#fff}
-body.ag2 .pn-falta-bt.prox:after{content:"›";font-size:16px;margin-left:2px}
-body.ag2 .pn-pendente .pn-ic,body.ag2 .pn-pendente .pf-ic{position:relative}
-body.ag2 .pn-pendente .pn-ic:after,body.ag2 .pn-pendente .pf-ic:after{content:"";position:absolute;right:-1px;top:-1px;width:10px;height:10px;border-radius:50%;background:#E8C15A;box-shadow:0 0 0 2px #FAF8F3}
-
-/* 16/12 (Diego): títulos dos cartões da Agora como rótulo de seção (eyebrow): caixa alta pequena, espaçada,
-   peso forte e o ícone da aba em verde. Assim o título nunca se confunde com o texto do cartão. */
-body.em-web.ag2 #p-agora .ag2-ent-h h2,body.em-web.ag2 .ag2-rot{display:flex;align-items:center;gap:6px;font:700 11px Manrope,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#9AA3AD}
-body.em-web.ag2 .ag2-ric{width:15px;height:15px;flex:0 0 auto;fill:none;stroke:#4CC77F;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-body.em-web.ag2 .ag2-rot{margin-bottom:3px}
-body.em-web.ag2 #p-agora .ag2-link{font-size:12.5px;font-weight:600;color:#C9CED4;text-transform:none;letter-spacing:0}
+/* 16/12 (Diego): menu da marca. Linha com etapa pendente em destaque (fundo âmbar claro + ponto amarelo no ícone);
+   à direita, ação em âmbar escuro quando falta e estado em verde com ✓ quando feito */
+body.ag2 .folha-suspensa .pn-lin.pn-falta{background:#FBF1D6}
+body.ag2 .folha-suspensa .pn-lin.pn-falta .pn-d{color:#9A6A00;font-weight:700}
+body.ag2 .folha-suspensa .pn-lin.pn-ok .pn-d{color:#16884A;font-weight:600}
+body.ag2 .pn-d .pn-okic{width:13px;height:13px;margin-right:4px;vertical-align:-1px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+body.ag2 .pn-lin.pn-falta .pn-ic{position:relative}
+body.ag2 .pn-lin.pn-falta .pn-ic:after{content:"";position:absolute;right:-1px;top:-1px;width:10px;height:10px;border-radius:50%;background:#E8C15A;box-shadow:0 0 0 2px #FBF1D6}
 
 /* 16/12 (Diego, card aberto): hora primeiro e em negrito; título do dado em negrito; textos de apoio mais escuros;
    número na cor do sentido (dado em alta = vermelho, em queda = verde), como no resto do app */
@@ -2869,3 +2861,10 @@ body.em-web.ag2 #p-agora .ag2-link{font-size:12.5px;font-weight:600;color:#C9CED
 .dd2-extra{color:#33383E}
 .dd2-num strong.c-up{color:#D93A3F}
 .dd2-num strong.c-dn{color:#16884A}
+
+/* 16/12 (Diego): títulos dos cartões da Agora como rótulo de seção (eyebrow): caixa alta pequena, espaçada,
+   peso forte e o ícone da aba em verde. Assim o título nunca se confunde com o texto do cartão. */
+body.em-web.ag2 #p-agora .ag2-ent-h h2,body.em-web.ag2 .ag2-rot{display:flex;align-items:center;gap:6px;font:700 11px Manrope,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#9AA3AD}
+body.em-web.ag2 .ag2-ric{width:15px;height:15px;flex:0 0 auto;fill:none;stroke:#4CC77F;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+body.em-web.ag2 .ag2-rot{margin-bottom:3px}
+body.em-web.ag2 #p-agora .ag2-link{font-size:12.5px;font-weight:600;color:#C9CED4;text-transform:none;letter-spacing:0}

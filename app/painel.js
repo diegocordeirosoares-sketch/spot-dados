@@ -4279,8 +4279,8 @@
   }
   var SETA_PN = '<svg class="pn-seta" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5"/></svg>';
   // 08/12 (Diego): opções com ícone próprio à esquerda e o dado curto em letra comum (sem letra de terminal)
-  function linhaPainel(id, t, sub, dir, icone) {
-    return '<button type="button" class="pn-lin" data-pn="' + id + '">' + (icone ? '<span class="pn-ic" aria-hidden="true"><svg viewBox="0 0 24 24">' + icone + '</svg></span>' : '') + '<span class="pn-t">' + esc(t) + '</span>' + (dir ? '<span class="pn-d">' + esc(dir) + '</span>' : '') + SETA_PN + '</button>';
+  function linhaPainel(id, t, sub, dir, icone, tom) {
+    return '<button type="button" class="pn-lin' + (tom ? ' pn-' + tom : '') + '" data-pn="' + id + '">' + (icone ? '<span class="pn-ic" aria-hidden="true"><svg viewBox="0 0 24 24">' + icone + '</svg></span>' : '') + '<span class="pn-t">' + esc(t) + '</span>' + (dir ? '<span class="pn-d">' + (tom === 'ok' ? '<svg class="pn-okic" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8L12.5 5"/></svg>' : '') + esc(dir) + '</span>' : '') + SETA_PN + '</button>';
   }
   // 08/12 (Diego): o toque em Mesa de Câmbio é a parte gerencial (perfil, lado, vencimentos, falar com a Mesa);
   // o resto fica no menu do $pot, para não repetir as mesmas opções nos dois lugares.
@@ -4307,11 +4307,28 @@
       { k: 'lado', t: 'Meu lado', pn: 'lado', ok: !!p.lado }, { k: 'venc', t: 'Data da conta', pn: 'vencs', ok: vencs().some(function (x) { return x.data; }) }, { k: 'alerta', t: 'Alerta de preço', pn: 'avisos', ok: alertas().length > 0 }
     ];
   }
+  // 16/12 (Diego): o menu mostra o que falta destacando a LINHA (fundo âmbar e ponto amarelo no ícone), sem etiquetas
+  // soltas. O texto da direita é uma AÇÃO quando falta ("Completar", "Incluir", "Ligar") e um estado em verde com
+  // ✓ quando está feito. Regra de escrita: sempre com a primeira letra maiúscula.
+  // Âmbar, não vermelho: no app o vermelho é "dólar subindo" e, em UX, erro; o que falta é um convite, não um erro.
+  function itensPainel2(ap, lado, vs) {
+    var fl = window.SpotPerfil ? faltaNoPerfil() : [], A = window.SpotAvisos, nAl = alertas().length, ligado = A && A.ligado();
+    var ev = eventoCheck(), feitosCk = ev ? ev.itens.filter(function (x) { return x.ok; }).length : 0;
+    var IC_CK = '<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="m7.5 8.6 1.4 1.4 2.4-2.6M7.5 14.6l1.4 1.4 2.4-2.6M13.5 9h3.5M13.5 15h3.5"/>';
+    return [
+      window.SpotPerfil ? ['perfil', ap ? '@' + ap : 'Perfil', fl.length ? 'Completar · ' + (3 - fl.length) + ' de 3' : 'Completo', ICONES.perfil, fl.length ? 'falta' : 'ok'] : null,
+      ['avisos', 'Alertas', !nAl ? 'Criar alerta' : ligado ? 'Ligados · ' + nAl + ' de preço' : 'Ligar avisos · ' + nAl + ' de preço', ICONES.alertas, !nAl ? 'falta' : ligado ? 'ok' : ''],
+      ['lado', 'Meu lado', lado ? lado.charAt(0).toUpperCase() + lado.slice(1) : 'Escolher', ICONES.lado, lado ? 'ok' : 'falta'],
+      ['vencs', 'Vencimentos', vs.length ? 'Próximo ' + dataBR(vs[0].data).slice(0, 5) : 'Incluir', ICONES.vencs, vs.length ? 'ok' : 'falta'],
+      ['check', 'Checklist', !ev ? 'Ativar' : feitosCk === ev.itens.length ? 'Feita' : 'Ativa · ' + feitosCk + ' de ' + ev.itens.length, IC_CK, ev ? 'ok' : ''],
+      ['falar', 'Falar com a Mesa', 'WhatsApp', ICONES.falar, '']
+    ].filter(Boolean);
+  }
   function folhaPainel() {
     conta('toque/painel-marca');
     var p = perfil(), lado = nomeDoLado(), vs = vencs().filter(function (x) { return diasAte(x.data) >= 0; });
     var ap = window.SpotPerfil && SpotPerfil.apelido();
-    var itens = [
+    var itens = AG2 ? itensPainel2(ap, lado, vs) : [
       window.SpotPerfil ? ['perfil', ap ? '@' + ap : 'Perfil', !faltaNoPerfil().length ? 'completo' : AG2 ? 'incompleto · ' + (faltaNoPerfil().length === 1 ? 'falta pouco' : ap ? 'falta o e-mail' : (3 - faltaNoPerfil().length) + ' de 3') : faltaNoPerfil().length === 1 ? 'falta pouco' : ap ? 'falta o e-mail' : 'criar', ICONES.perfil] : null,
       // 14/12 (Diego): um usuário não achou onde ligar os alertas. Eles entram também aqui, com o estado ao lado.
       ['avisos', 'Alertas', estadoAvisos(), ICONES.alertas],
@@ -4322,33 +4339,20 @@
       ['falar', 'Falar com a Mesa', 'WhatsApp', ICONES.falar]
     ].filter(Boolean);
     var estilo = estiloPn(), corpo;
-    if (estilo === 'lista') corpo = '<div class="pn-lista">' + itens.map(function (x) { return linhaPainel(x[0], x[1], '', x[2], x[3]); }).join('') + '</div>';
+    if (estilo === 'lista') corpo = '<div class="pn-lista">' + itens.map(function (x) { return linhaPainel(x[0], x[1], '', x[2], x[3], x[4]); }).join('') + '</div>';
     else corpo = '<div class="pf-faixa">' + itens.map(function (x) { return itemFaixa(x[0], x[1], x[2], x[3]); }).join('') + '</div>';
     // 16/12 (Diego): tracinhos no alto mostram as etapas que faltam para o $pot ficar completo (perfil em 3 passos, lado, vencimento, alerta)
     var et = AG2 ? etapasDoSpot() : null, nf = et ? et.filter(function (x) { return !x.ok; }).length : 0;
     // 16/12 (Diego): os tracinhos enchem sempre do início, um por etapa feita, em qualquer ordem (salteado confundia)
-    var etH = et && nf ? '<div class="pn-etapas" aria-label="' + (et.length - nf) + ' de ' + et.length + ' etapas feitas"><i class="pf-barra">' + et.map(function (x, i) { return '<b' + (i < et.length - nf ? ' class="ok"' : '') + '></b>'; }).join('') + '</i><small>' + (et.length - nf) + ' de ' + et.length + '</small></div>' +
-      // 16/12 (Diego, regra dos 5 segundos): de cara, QUAIS etapas faltam, cada uma com um toque que leva direto a ela.
-      // A primeira vem acesa (é o próximo passo); as linhas do menu que têm etapa pendente ganham o ponto amarelo.
-      '<div class="pn-faltam"><small>' + (nf === 1 ? 'Falta só:' : 'Faltam:') + '</small>' + et.filter(function (x) { return !x.ok; }).map(function (x, i) { return '<button type="button" class="pn-falta-bt' + (i === 0 ? ' prox' : '') + '" data-pn-etapa="' + x.k + '">' + esc(x.t) + '</button>'; }).join('') + '</div>' : '';
+    var etH = et && nf ? '<div class="pn-etapas" aria-label="' + (et.length - nf) + ' de ' + et.length + ' etapas feitas"><i class="pf-barra">' + et.map(function (x, i) { return '<b' + (i < et.length - nf ? ' class="ok"' : '') + '></b>'; }).join('') + '</i><small>' + (nf === 1 ? 'Falta 1 etapa' : 'Faltam ' + nf + ' etapas') + '</small></div>' : '';
     var fp = abrirFolha('<div class="pf-cab"><span class="pn-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('pn-') : '') + '</span><p>' + (ap ? 'Oi, ' + esc(ap) + '. ' : '') + 'Seus dados e o contato da Mesa.</p></div>' + etH + corpo, true, 'suspensa');
     fp.firstChild.classList.add('pn-' + estilo);
-    if (et) et.forEach(function (x) { if (!x.ok) { var l = fp.querySelector('[data-pn="' + x.pn + '"]'); if (l) l.classList.add('pn-pendente'); } });
     spotVivo(fp.querySelector('.pn-spot svg'), 'pn-');
     // 14/12: deslizar de volta para a esquerda fecha o menu (o caminho inverso do gesto que abre)
     var x0 = null, y0 = 0;
     fp.ontouchstart = function (e) { if (e.touches.length !== 1) { x0 = null; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; };
     fp.ontouchend = function (e) { if (x0 == null) return; var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null; if (dx < -60 && Math.abs(dx) > Math.abs(dy) * 1.8) { conta('deslize/painel-fecha'); fecharFolha(); } };
   }
-  // toque numa etapa que falta (menu da marca): vai direto ao passo
-  document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('[data-pn-etapa]'); if (!b) return;
-    var k = b.dataset.pnEtapa; conta('toque/painel/etapa-' + k); VOLTA_PAINEL = true;
-    if (k === 'apelido' || k === 'email' || k === 'telefone') return folhaPasso(k, { seguir: true });
-    if (k === 'lado') return acaoPainel('lado');
-    if (k === 'venc') return acaoPainel('vencs');
-    if (k === 'alerta') return folhaAlerta();
-  });
   function acaoPainel(id) {
     var d = estado.dados;
     VOLTA_PAINEL = id !== 'painel';

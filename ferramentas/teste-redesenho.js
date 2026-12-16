@@ -35,7 +35,8 @@ const texto = (p, s) => p.evaluate(s => { const e = document.querySelector(s); r
   // 16/12 (Diego, rodada 3): Meu dólar e Agenda acima do Entenda; títulos como rótulo de seção (caixa alta, ícone);
   // o link do Entenda diz "Por que mexeu"
   ok(await p.evaluate(() => { const c = document.querySelector('#p-agora .ag2-cards'), e = document.querySelector('#p-agora .ag2-entenda'); return !!c && !!e && c.getBoundingClientRect().bottom <= e.getBoundingClientRect().top; }), 'Agora: cartões Meu dólar e Agenda ficam acima do Entenda o movimento');
-  ok(await p.evaluate(() => [...document.querySelectorAll('#p-agora .ag2-ent-h h2, #p-agora .ag2-rot')].every(t => getComputedStyle(t).textTransform === 'uppercase' && !!t.querySelector('.ag2-ric'))), 'Agora: títulos dos cartões em caixa alta com ícone (não parecem parte do texto)');
+  const rots = await p.evaluate(() => [...document.querySelectorAll('#p-agora .ag2-ent-h h2, #p-agora .ag2-rot')].filter(t => !(getComputedStyle(t).textTransform === 'uppercase' && t.querySelector('.ag2-ric'))).map(t => t.outerHTML.slice(0, 140)));
+  ok(rots.length === 0 && await p.locator('#p-agora .ag2-rot').count() >= 2, 'Agora: títulos dos cartões em caixa alta com ícone (não parecem parte do texto) ' + rots.join(' '));
   ok(/Por que mexeu/.test(await texto(p, '#p-agora [data-fatos-ir]')), 'Agora: link do Entenda diz "Por que mexeu"');
   await p.click('#t-vem'); await p.waitForTimeout(900);
   const vem = await texto(p, '#p-vem');
@@ -125,14 +126,16 @@ const texto = (p, s) => p.evaluate(s => { const e = document.querySelector(s); r
   await p.click('.marca-bt'); await p.waitForTimeout(700);
   const tr = await p.evaluate(() => [...document.querySelectorAll('.pn-etapas .pf-barra b')].map(b => b.classList.contains('ok') ? 1 : 0).join(''));
   ok(/^1*0*$/.test(tr) && tr.length === 6 && tr.indexOf('1') === 0, 'tracinhos do menu enchem do início (' + tr + ')');
-  // 16/12 (Diego, regra dos 5 segundos): o menu diz QUAIS etapas faltam, à vista, e cada uma leva direto ao passo
-  const fal = await p.evaluate(() => [...document.querySelectorAll('.pn-faltam [data-pn-etapa]')].map(b => b.dataset.pnEtapa + (b.classList.contains('prox') ? '*' : '')));
-  const nf = (tr.match(/0/g) || []).length;
-  ok(fal.length === nf && /\*$/.test(fal[0]) && fal.filter(x => /\*/.test(x)).length === 1, 'menu lista as ' + nf + ' etapas que faltam, a primeira acesa: ' + fal.join(' '));
-  ok(await p.evaluate(() => { const b = document.querySelector('.pn-faltam [data-pn-etapa]'); if (!b) return false; const r = b.getBoundingClientRect(); return r.top > 0 && r.bottom < innerHeight && r.height >= 30; }), 'etapas que faltam à vista no menu, com área de toque');
-  ok(await p.evaluate(() => document.querySelectorAll('#folha .pn-pendente').length >= 1), 'linhas do menu com etapa pendente ganham o ponto amarelo');
-  await p.click('.pn-faltam [data-pn-etapa]'); await p.waitForTimeout(800);
-  ok(await p.evaluate(() => !document.querySelector('#folha .pn-faltam') && !!document.querySelector('#folha input, #folha .roda, .sroda, #folha .mu-form, #folha [data-pf]')), 'tocar na etapa abre o passo dela');
+  // 16/12 (Diego, rodada 3): sem etiquetas soltas. A LINHA pendente fica em destaque; à direita, ação quando falta
+  // ("Completar", "Incluir") e estado com ✓ quando feito; todo texto da direita começa com maiúscula
+  const lin = await p.evaluate(() => [...document.querySelectorAll('#folha .pn-lin')].map(l => ({ id: l.dataset.pn, d: (l.querySelector('.pn-d') || {}).textContent || '', falta: l.classList.contains('pn-falta'), ok: l.classList.contains('pn-ok') })));
+  ok(!(await p.locator('#folha .pn-faltam').count()), 'menu sem etiquetas soltas das etapas');
+  ok(lin.every(l => !l.d || /^[A-ZÀ-Ú@0-9]/.test(l.d.trim())), 'textos da direita do menu começam com maiúscula: ' + lin.map(l => l.d).join(' | '));
+  const vc = lin.find(l => l.id === 'vencs'), pf = lin.find(l => l.id === 'perfil');
+  ok(pf && pf.falta && /^Completar/.test(pf.d) && vc && (vc.falta ? /^Incluir/.test(vc.d) : vc.ok && /^Próximo/.test(vc.d)) && lin.filter(l => l.falta).every(l => /^(Completar|Incluir|Criar|Escolher)/.test(l.d.trim())), 'linhas pendentes em destaque com a ação ("Completar", "Incluir", "Criar alerta")');
+  ok(lin.filter(l => l.falta).length >= 1 && lin.filter(l => l.ok).length >= 1, 'feito em verde com ✓, pendente em destaque');
+  await p.click('#folha .pn-lin.pn-falta'); await p.waitForTimeout(800);
+  ok(await p.evaluate(() => !document.querySelector('#folha .pn-etapas')), 'tocar na linha pendente abre o passo');
   await ctx.close();
   await b.close(); console.log('falhas: ' + falhas); process.exit(falhas ? 1 : 0);
 })();
