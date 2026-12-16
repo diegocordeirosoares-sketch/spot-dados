@@ -111,7 +111,7 @@ const texto = (p, s) => p.evaluate(s => { const e = document.querySelector(s); r
   await p.click('#t-meu'); await p.waitForTimeout(900);
   // 16/12 (Diego, rodada 3): três blocos que abrem ao toque, com resumo quando fechados; um aberto por vez
   const blocos = await p.evaluate(() => [...document.querySelectorAll('#p-meu .mu-bloco')].map(b => b.dataset.bloco + ':' + (b.classList.contains('aberto') ? 'aberto' : b.querySelector('.mu-bh small').textContent)));
-  ok(blocos.length === 3 && blocos[0] === 'conta:aberto' && /^alerta:(R\$ \d|Criar)/.test(blocos[1]) && /^check:0 de 9 feitos/.test(blocos[2]), 'Meu dólar em 3 blocos (Seu dólar aberto; Alerta e Checklist com resumo): ' + blocos.join(' | '));
+  ok(blocos.length === 3 && blocos[0] === 'conta:aberto' && /^alerta:(R\$ \d|Criar)/.test(blocos[1]) && /^check:2 contas · 0 de 21/.test(blocos[2]), 'Meu dólar em 3 blocos (Seu dólar aberto; Alerta e Checklist com resumo): ' + blocos.join(' | '));
   ok(await p.evaluate(() => { const h = [...document.querySelectorAll('#p-meu .mu-bh')]; return h.length === 3 && h.every(x => x.getBoundingClientRect().bottom < innerHeight); }), 'os três blocos aparecem na primeira tela');
   await p.click('#p-meu [data-mu-bloco="check"]'); await p.waitForTimeout(600);
   ok(await p.evaluate(() => document.querySelectorAll('#p-meu .mu-bloco.aberto:not(.fixo)').length === 1 && !!document.querySelector('#p-meu [data-bloco="check"].aberto .mu-fase') && !!document.querySelector('#p-meu .mu-bloco.fixo .mu-hero')), 'tocar em Checklist abre a lista; Seu dólar continua sempre aberto');
@@ -126,6 +126,20 @@ const texto = (p, s) => p.evaluate(s => { const e = document.querySelector(s); r
   ok(ck.v1 && Object.keys(ck.v1).length >= 3, 'mesmo assim conclui a etapa inteira (' + JSON.stringify(ck.v1 || {}) + ')');
   ok(await p.evaluate(() => { const f = document.querySelector('#p-meu .mu-fase'); return f && f.classList.contains('feita'); }), 'a etapa aparece feita');
   ok(await p.locator('#p-meu [data-mu-nova]').count() === 1, 'botão + para anotar outra conta');
+  // 16/12 (Diego escolheu "uma checklist por conta"): seletor de conta na checklist, cada conta com a sua lista,
+  // andamento em cada vencimento, alarmes de todas as contas e, fora do Meu dólar, a conta mais próxima
+  const sel = await p.evaluate(() => [...document.querySelectorAll('#p-meu [data-mu-ck-conta]')].map(x => x.dataset.muCkConta + (x.classList.contains('on') ? '*' : '') + ':' + x.textContent));
+  ok(sel.length === 2 && /^v1\*:Fornecedor China.*\d+ de \d+$/.test(sel[0]) && /^v2:Viagem.*0 de \d+$/.test(sel[1]), 'checklist com seletor de conta, a mais próxima escolhida: ' + sel.join(' | '));
+  ok(await p.evaluate(() => [...document.querySelectorAll('#p-meu .mu-contas-fora .mu-ct')].every(x => /Checklist \d+ de \d+/.test(x.textContent))), 'cada próximo vencimento mostra o andamento da sua checklist');
+  await p.click('#p-meu [data-mu-ck-conta="v2"]'); await p.waitForTimeout(600);
+  ok(/^Até a viagem · 10\/02/.test(await texto(p, '#p-meu .mu-check h2')) && await p.locator('#p-meu [data-mu-ck-conta="v2"].on').count() === 1, 'tocar em Viagem mostra a checklist da viagem: ' + await texto(p, '#p-meu .mu-check h2'));
+  await p.click('#p-meu [data-mu-fase-ok="1"]'); await p.waitForTimeout(500);
+  if (await p.locator('#folha [data-mu-fase-sim]').count()) { await p.click('#folha [data-mu-fase-sim]'); await p.waitForTimeout(600); }
+  const ck2 = await p.evaluate(() => JSON.parse(localStorage.getItem('spot-checks') || '{}'));
+  ok(ck2.v2 && Object.keys(ck2.v2).length >= 1 && Object.keys(ck2.v1 || {}).length === Object.keys(ck.v1 || {}).length, 'concluir etapa da viagem marca só a viagem (' + JSON.stringify(ck2) + ')');
+  ok(await p.evaluate(() => /Viagem/.test((document.querySelector('#p-meu .mu-contas-fora') || {}).textContent || '') && /Checklist [1-9]\d* de/.test(document.querySelector('#p-meu .mu-contas-fora .mu-ct').textContent)), 'o andamento da viagem aparece no vencimento');
+  await p.click('#t-agora'); await p.waitForTimeout(600); await p.click('#t-meu'); await p.waitForTimeout(800);
+  ok(await p.evaluate(() => !!document.querySelector('#p-meu [data-mu-ck-conta="v1"].on')), 'ao voltar ao Meu dólar, a checklist volta para a conta mais próxima');
   // 16/12 (Diego): a seta da conta abre só aquela conta, sem repetir o que a aba já mostra
   await p.click('#p-meu .mu-hero'); await p.waitForTimeout(800);
   const so = await texto(p, '#folha #md');

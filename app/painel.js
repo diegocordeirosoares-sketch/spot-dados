@@ -3173,6 +3173,7 @@
     if (aba === 'agora') desenharGrafico();
     if (aba === 'meu' && estado.dados) renderMeu(estado.dados);
     if (AG2) try { figuraMeu(aba === 'meu'); } catch (e) {}
+    if (aba !== 'meu') estado.ckConta = null; // fora do Meu dólar, a checklist é a da conta mais próxima
     if (conversa) conversa.pausar(aba !== 'agora');
     if (ancora) { var el = document.getElementById(ancora); if (el) el.scrollIntoView({ block: 'start' }); }
     try { sessionStorage.setItem('spot-aba', aba); } catch (e) {}
@@ -4317,7 +4318,7 @@
   // Âmbar, não vermelho: no app o vermelho é "dólar subindo" e, em UX, erro; o que falta é um convite, não um erro.
   function itensPainel2(ap, lado, vs) {
     var fl = window.SpotPerfil ? faltaNoPerfil() : [], A = window.SpotAvisos, nAl = alertas().length, ligado = A && A.ligado();
-    var ev = eventoCheck(), feitosCk = ev ? ev.itens.filter(function (x) { return x.ok; }).length : 0;
+    var ev = eventoCheck(false), feitosCk = ev ? ev.itens.filter(function (x) { return x.ok; }).length : 0;
     var IC_CK = '<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="m7.5 8.6 1.4 1.4 2.4-2.6M7.5 14.6l1.4 1.4 2.4-2.6M13.5 9h3.5M13.5 15h3.5"/>';
     return [
       window.SpotPerfil ? ['perfil', ap ? '@' + ap : 'Perfil', fl.length ? 'Completar · ' + (fl.length === 1 ? 'falta ' + ({ apelido: 'o apelido', email: 'o e-mail', telefone: 'o telefone' })[fl[0]] : ap && fl[0] === 'email' ? 'falta o e-mail' : (3 - fl.length) + ' de 3') : 'Completo', ICONES.perfil, fl.length ? 'falta' : 'ok'] : null,
@@ -4746,9 +4747,13 @@
   // 13/12 (Diego): antes só valia conta até 30 dias; a de 11/03 (88 dias) caía em "Anote em Meu dólar", como se nada
   // estivesse anotado. Agora qualquer conta com data futura monta a checklist, e "Com antecedência" já abre (dá para
   // começar a preparar); semana, véspera e dia abrem no tempo deles.
-  function eventoCheck() {
+  // 16/12 (Diego escolheu "uma checklist por conta"): cada conta com data tem a sua. Sem argumento vale a conta
+  // escolhida no Meu dólar (estado.ckConta) ou a mais próxima; eventoCheck(false) é sempre a mais próxima; eventoCheck(id), aquela conta.
+  function contasComData() { return vencs().filter(function (x) { return x.data && diasAte(x.data) >= 0; }); }
+  function eventoCheck(id) {
     if (window.SPOT_CHECKLIST === false) return null;
-    var v = vencs().filter(function (x) { return x.data && diasAte(x.data) >= 0; })[0];
+    var fut = contasComData(), qual = id === false ? null : id || estado.ckConta;
+    var v = (qual && fut.filter(function (x) { return x.id === qual; })[0]) || fut[0];
     if (!v) return null;
     var tp = tipoCheck(v), cl = CHECKLISTS[tp], n = diasAte(v.data), feitos = lerChecks()[v.id || v.data] || {}, primeira = CHECK_FASES[0][0];
     var itens = cl.itens.map(function (it) { return { d: it[0], k: it[1], t: it[2], acao: it[3] || '', aberto: n <= it[0] || it[0] === primeira, ok: !!feitos[it[1]] }; });
@@ -4769,7 +4774,7 @@
     return !vs.length && p && p.valor && p.lado !== 'acompanha' ? { id: 'perfil', lado: p.lado, tipo: p.objetivo === 'viagem' ? 'viagem' : null, valor: p.valor, moeda: p.moeda, data: '' } : null;
   }
   function checkLinha() {
-    var ev = eventoCheck(); if (!ev) return '';
+    var ev = eventoCheck(false); if (!ev) return '';
     var abertos = ev.itens.filter(function (x) { return x.aberto; }), f = abertos.filter(function (x) { return !x.ok; }).length;
     if (!f && ev.n > 0) return '';
     return '<button type="button" class="pp-linha" data-check><span class="pp-t">Checklist ' + esc(ev.nome) + '</span><small>' + quandoCheck(ev.n) + (f ? ' · ' + (f === 1 ? 'falta 1' : 'faltam ' + f) : ' · tudo feito') + '</small><b aria-hidden="true">›</b></button>';
@@ -4805,7 +4810,7 @@
   // 16/12 (Diego): no Meu dólar o $pot de cima também leva na cabeça a figura do lado que a pessoa marcou no perfil
   // (como na checklist). Ao sair da aba, volta a nota com a bandeira dos EUA.
   function tipoMeu() {
-    var ev = eventoCheck(); if (ev) return ev.tipo;
+    var ev = eventoCheck(false); if (ev) return ev.tipo;
     var p = perfil() || {};
     if (FIG_DO_TIPO[p.objetivo] && p.objetivo !== 'imovel') return p.objetivo;
     return p.lado === 'recebe' ? 'recebe' : p.lado === 'paga' || p.lado === 'ambos' ? 'paga' : null;
@@ -4844,8 +4849,9 @@
     var on = !!(alarmesCheck()[ev.fid] || {})[d];
     return '<button type="button" class="ck-alarme' + (on ? ' on' : '') + '" data-ck-alarme="' + d + '" data-fid="' + esc(ev.fid) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Aviso ligado ' : 'Ligar aviso ') + FASE_AVISO[d] + '">' + I_ALARME + '</button>';
   }
-  function conferirAlarmesCheck() {
-    var ev = eventoCheck(); if (!ev) return;
+  function conferirAlarmesCheck() { contasComData().forEach(function (v) { try { alarmeDaConta(eventoCheck(v.id)); } catch (e) {} }); }
+  function alarmeDaConta(ev) {
+    if (!ev) return;
     var al = alarmesCheck(), meus = al[ev.fid] || {}, disp = meus.disparou || {};
     var fase = CHECK_FASES.filter(function (fs) { return meus[fs[0]] && !disp[fs[0]] && ev.n <= fs[0]; }).pop();
     if (!fase) return;
@@ -4853,7 +4859,7 @@
     var faltam = ev.itens.filter(function (x) { return x.d === fase[0] && !x.ok; }).length;
     avisoGrande({ id: 'checklist-' + fase[0], eti: 'Sua checklist · ' + dataBR(ev.v.data), olhos: 'focus', titulo: 'Hora da etapa "' + fase[1] + '"',
       html: '<b>' + esc(nomeFluxo(ev.v)) + '</b>, de <b>' + esc(valorTxt(ev.v)) + '</b>, é ' + quandoCheck(ev.n) + '. ' + (faltam ? (faltam === 1 ? 'Falta 1 item' : 'Faltam ' + faltam + ' itens') + ' desta etapa.' : 'Esta etapa já está feita.') + ' Quer falar com a Mesa sobre a sua operação?',
-      whats: msgFluxo(ev.v), extras: [{ t: 'Ver a checklist', fn: function () { conta('checklist/aviso'); setTimeout(folhaCheck, 320); } }] });
+      whats: msgFluxo(ev.v), extras: [{ t: 'Ver a checklist', fn: function () { conta('checklist/aviso'); estado.ckConta = ev.v.id; setTimeout(folhaCheck, 320); } }] });
   }
   // 16/12 (Diego): marcar a etapa sem ter visto os itens: o $pot avisa, sem impedir
   function avisoFase(ev, d, n) {
@@ -4862,6 +4868,13 @@
       '<div class="pe-bts"><button type="button" class="folha-leve" data-check data-check-fase="' + d + '">Ver os itens</button><button type="button" class="folha-ok" data-mu-fase-sim="' + d + '">Concluir etapa</button></div></div>', true, 'clara');
     conta('checklist/aviso-sem-ver');
     return f;
+  }
+  // 16/12: cada conta futura mostra o andamento da sua checklist na lista de vencimentos
+  function ckDaConta(v) {
+    if (!v.data || diasAte(v.data) < 0) return '';
+    var e = eventoCheck(v.id); if (!e || e.v.id !== v.id) return '';
+    var f = e.itens.filter(function (x) { return x.ok; }).length;
+    return '<small class="mu-ct-ck">Checklist ' + f + ' de ' + e.itens.length + '</small>';
   }
   function renderMeu(d) {
     var pn = $('#p-meu'); if (!pn) return;
@@ -4877,9 +4890,13 @@
       // 16/12 (Diego): hierarquia no cartão. 1) de quem é a conta e quando vence; 2) o valor em dólar, grande;
       // 3) quanto vale em reais hoje; 4) o que mudou desde que anotou, na cor do bolso (quem paga: subiu = vermelho)
       var dfOk = df && Math.abs(df.v) >= 1;
-      r1 = top.data ? (n === 0 ? 'Vence hoje' : n === 1 ? 'Vence amanhã' : 'Em ' + n + ' dias') + ' · ' + dataBR(top.data).slice(0, 5) : 'Falta a data';
+      // 16/12 (Diego, referência Santander): etiqueta de estado no canto do bloco ("Vence em 36 dias")
+      var vb = tipoFluxo(top) === 'viagem' ? 'Viaja' : tipoFluxo(top) === 'receber' ? 'Recebe' : 'Vence';
+      r1 = top.data ? (n === 0 ? vb + ' hoje' : n === 1 ? vb + ' amanhã' : vb + ' em ' + n + ' dias') : 'Falta a data';
+      var qa = quandoAnotou(top.em || Date.now()), anot = /^as /.test(qa) ? 'hoje' : qa === 'ontem' ? 'ontem' : 'em ' + qa;
       b1 += '<button type="button" class="mu-hero" data-mu-conta="' + esc(top.id || '') + '"><span class="mu-l1"><small>' + esc(nomeFluxo(top)) + '</small>' + (top.data ? '<i>' + (n === 0 ? 'hoje' : n === 1 ? 'amanhã' : 'em ' + n + ' dias') + ' · ' + dataBR(top.data).slice(0, 5) + '</i>' : '<i class="mu-falta">falta a data</i>') + '</span>' +
         '<b class="mu-v">' + esc(valorTxt(top)) + '</b>' +
+        '<span class="mu-venc">' + (top.data ? vb + ': ' + dataBR(top.data) + ' · ' : '') + 'Anotado ' + anot + '</span>' +
         // 16/12 (Diego): "texto colado no valor". Cada número ganha o seu rótulo em cima, lado a lado, com respiro
         (cc ? '<span class="mu-par"><span class="mu-hoje"><small>' + (emBRL(top) ? 'Em dólar hoje' : 'Em reais hoje') + '</small><strong>' + cc.txt + '</strong></span>' +
           (dfOk ? '<span class="mu-dif c-' + df.cls + '"><small>Desde ' + esc(quandoAnotou(top.em || Date.now())) + '</small><strong>' + (df.v > 0 ? '▲ ' : '▼ ') + esc(df.txt) + '</strong></span>' : '<span class="mu-dif"><small>Dólar agora</small><strong>R$ ' + F.num(cot, 4) + '</strong></span>') + '</span>' : '') +
@@ -4901,7 +4918,12 @@
     if (ev) {
       var tot = ev.itens.length, ok = ev.itens.filter(function (x) { return x.ok; }).length;
       r3 = ok + ' de ' + tot + ' feitos';
-      b3 += '<section class="mu-check"><div class="mu-sec-h"><div><h2>' + esc(tituloCheck(ev)) + '</h2><small>' + ok + ' de ' + tot + ' feitos</small></div></div><i class="mu-barra"><i style="width:' + Math.round(ok / tot * 100) + '%"></i></i>' +
+      // 16/12 (Diego escolheu "uma checklist por conta"): com duas ou mais contas com data, um seletor no alto troca de conta
+      var cks = fut.length > 1 ? '<div class="mu-ck-contas" role="tablist">' + fut.map(function (v) {
+        var evx = eventoCheck(v.id), fx = evx ? evx.itens.filter(function (x) { return x.ok; }).length : 0, sel = v.id === ev.v.id;
+        return '<button type="button" role="tab" class="mu-ck-c' + (sel ? ' on' : '') + '" aria-selected="' + sel + '" data-mu-ck-conta="' + esc(v.id) + '"><b>' + esc(nomeFluxo(v)) + '</b><small>' + v.data.slice(8, 10) + '/' + v.data.slice(5, 7) + ' · ' + fx + ' de ' + (evx ? evx.itens.length : 0) + '</small></button>'; }).join('') + '</div>' : '';
+      if (fut.length > 1) { var tf = 0, tt = 0; fut.forEach(function (v) { var x = eventoCheck(v.id); if (x) { tt += x.itens.length; tf += x.itens.filter(function (y) { return y.ok; }).length; } }); r3 = fut.length + ' contas · ' + tf + ' de ' + tt; }
+      b3 += cks + '<section class="mu-check"><div class="mu-sec-h"><div><h2>' + esc(tituloCheck(ev)) + '</h2><small>' + ok + ' de ' + tot + ' feitos</small></div></div><i class="mu-barra"><i style="width:' + Math.round(ok / tot * 100) + '%"></i></i>' +
         CHECK_FASES.map(function (fs) {
           var its = ev.itens.filter(function (x) { return x.d === fs[0]; }); if (!its.length) return '';
           var f = its.filter(function (x) { return x.ok; }).length, on = !!(alarmesCheck()[ev.fid] || {})[fs[0]], feita = f === its.length;
@@ -4916,9 +4938,9 @@
     // 4. contas e vencimentos, com o + para anotar outra
     var outras = vs.filter(function (v) { return !top || v.id !== top.id; });
     // 16/12 (Diego): título curto, sem explicar a opção; o + já diz que dá para anotar
-    b1 += '<section class="mu-contas"><div class="mu-sec-h"><h2>' + (top ? 'Próximos vencimentos' : 'Vencimentos') + '</h2><button type="button" class="mu-mais" data-mu-nova aria-label="Anotar outra conta ou vencimento"><i></i></button></div>' +
+    var bV = '<section class="mu-contas mu-contas-fora"><div class="mu-sec-h"><h2>' + (top ? 'Próximos vencimentos' : 'Vencimentos') + '</h2><button type="button" class="mu-mais" data-mu-nova aria-label="Anotar outra conta ou vencimento"><i></i></button></div>' +
       (outras.length ? outras.map(function (v) { var nn = v.data ? diasAte(v.data) : null;
-        return '<button type="button" class="mu-ct' + (nn != null && nn < 0 ? ' passou' : '') + '" data-mu-conta="' + esc(v.id) + '"><span class="md-dia">' + (v.data ? '<b>' + v.data.slice(8, 10) + '</b>' + MESES[+v.data.slice(5, 7) - 1] : 'sem<br>data') + '</span><span class="mu-ct-t"><b>' + esc(nomeFluxo(v)) + '</b><small>' + esc(valorTxt(v)) + (v.data ? ' · ' + esc(prazoFluxo(v, nn)) : '') + '</small></span><span class="mu-ct-v">' + (cot != null ? contaDe(v, cot).txt : '') + '</span></button>'; }).join('')
+        return '<button type="button" class="mu-ct' + (nn != null && nn < 0 ? ' passou' : '') + '" data-mu-conta="' + esc(v.id) + '"><span class="md-dia">' + (v.data ? '<b>' + v.data.slice(8, 10) + '</b>' + MESES[+v.data.slice(5, 7) - 1] : 'sem<br>data') + '</span><span class="mu-ct-t"><b>' + esc(nomeFluxo(v)) + '</b><small>' + esc(valorTxt(v)) + (v.data ? ' · ' + esc(prazoFluxo(v, nn)) : '') + '</small>' + ckDaConta(v) + '</span><span class="mu-ct-v">' + (cot != null ? contaDe(v, cot).txt : '') + '</span></button>'; }).join('')
         : '') + '</section>';
     if (!b3) { r3 = 'Anotar conta'; b3 = '<p class="mu-al-vazio">Anote uma conta com data e o $pot monta a lista do que fazer até o dia.</p>'; }
     var bloco = function (k, t, ic0, res, corpo) {
@@ -4931,7 +4953,7 @@
       bloco('check', 'Checklist', '<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="m7.5 8.6 1.4 1.4 2.4-2.6M7.5 14.6l1.4 1.4 2.4-2.6M13.5 9h3.5M13.5 15h3.5"/>', r3, b3) + '</div>';
     // 5. atalhos lado a lado
     h += '<div class="mu-atalhos"><button type="button" data-calc>' + ic(ICONES.conta, 18) + '<span><b>Fazer a conta</b><small>Dólar em reais</small></span></button><button type="button" data-quem>' + ic(ICONES.falar, 18) + '<span><b>Falar com a Mesa</b><small>Assessoria na sua operação</small></span></button></div>' +
-      '<p class="folha-nota mu-nota">Fica guardado só neste aparelho. A Mesa não recebe esses dados.</p>' + RODAPE_ABA;
+      (typeof bV === 'string' ? bV : '') + '<p class="folha-nota mu-nota">Fica guardado só neste aparelho. A Mesa não recebe esses dados.</p>' + RODAPE_ABA;
     pn.innerHTML = h;
     if (estado.aba === 'meu') try { figuraMeu(true); } catch (e) {}
   }
@@ -4955,6 +4977,7 @@
       concluirFase(evc, dd2, true); renderMeu(estado.dados); return;
     }
     if ((b = e.target.closest('[data-mu-fase-sim]'))) { e.stopPropagation(); var evs = eventoCheck(); if (evs) { concluirFase(evs, +b.dataset.muFaseSim, true); marcarVisto(evs.fid, [+b.dataset.muFaseSim]); } fecharFolha(); return; }
+    if ((b = e.target.closest('[data-mu-ck-conta]'))) { e.stopPropagation(); estado.ckConta = b.dataset.muCkConta; estado.muAberto = 'check'; conta('meu/check-conta'); renderMeu(estado.dados); if (EM_WEB) try { reposicionar(60); } catch (x) {} return; }
     if ((b = e.target.closest('[data-mu-bloco]'))) {
       e.stopPropagation(); var k = b.dataset.muBloco; estado.muAberto = estado.muAberto === k ? '' : k;
       conta('meu/bloco-' + k); renderMeu(estado.dados);
