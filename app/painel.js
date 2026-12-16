@@ -5297,6 +5297,12 @@
     return { x: melhor.x, y: melhor.y, cobrindo: false };
   }
   var timerLugar = null;
+  var tamTela = {};
+  function mudouDeVerdade(k) {
+    k = k || 'lugar'; var a = tamTela[k], w = innerWidth, h = innerHeight; tamTela[k] = { w: w, h: h };
+    return !a || a.w !== w || Math.abs(a.h - h) > 140;
+  }
+  window.SpotMudouDeVerdade = mudouDeVerdade;
   function colocarSpot() {
     if (!spot) return;
     var volta = spot.el.querySelector('[data-chave="volta"]'); if (volta) volta.hidden = !web.pos;
@@ -5362,7 +5368,9 @@
     // 09/12 (Diego): rolando, o $pot fica aceso; quando a tela para, ele confere se está cobrindo algo
     var tRol = null;
     if (rolEl) rolEl.addEventListener('scroll', function () { document.body.classList.add('rolando-tela'); clearTimeout(tRol); tRol = setTimeout(function () { document.body.classList.remove('rolando-tela'); }, 260); reposicionar(280); }, { passive: true });
-    addEventListener('resize', function () { reposicionar(100); });
+    // 16/12 (Diego, Safari): a barra de endereço do Safari aparece e some ao rolar e dispara "resize"; o $pot pulava de
+    // lugar a cada rolada. Só reposiciona quando a largura muda ou a altura muda de verdade (girar, teclado)
+    addEventListener('resize', function () { if (mudouDeVerdade()) reposicionar(100); });
     // conteúdo que chega depois (lista, vídeos, textos novos) pode ocupar o lugar dele: confere de novo
     if (rolEl && window.MutationObserver) new MutationObserver(function () { if (spot && spot.el.classList.contains('flutua')) reposicionar(350); }).observe(rolEl, { childList: true, subtree: true });
     // tocar no $pot quase transparente traz ele de volta
@@ -5404,7 +5412,7 @@
       colocarSpot();
     }
     b.addEventListener('pointerup', solta); b.addEventListener('pointercancel', solta);
-    addEventListener('resize', colocarSpot);
+    addEventListener('resize', function () { if (mudouDeVerdade('arrasto')) colocarSpot(); });
   }
   // ---------- 08/12 (Diego): o $pot solta recados sozinho no dia a dia, sem incomodar ----------
   // Antes de dado forte (Payroll, Fed, Copom, leilão do BC, inflação, PIB): um comentário 1 h antes; nos últimos

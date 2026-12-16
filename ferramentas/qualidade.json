@@ -226,6 +226,13 @@
       "nivel": "critico",
       "area": "telas",
       "web": true
+    },
+    {
+      "nome": "Safari do iPhone: respiro do balão na 1ª abertura, campo de valor acima do teclado e $pot parado quando a barra do Safari aparece/some (16/12)",
+      "cmd": "node ferramentas/teste-safari.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
     }
   ]
 }
