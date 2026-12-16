@@ -1,88 +1,141 @@
-ions/Xcode_27.2.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/Spot.swiftmodule -Xlinker -alias -Xlinker _main -Xlinker ___debug_main_executable_dylib_entry_point -o /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/Binary/Spot.debug.dylib
+RF58RLUD9UZZAJNHG7U74BTH.pcm
 
-ConstructStubExecutorLinkFileList /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Spot-ExecutorLinkFileList-normal-x86_64.txt (in target 'Spot' from project 'Spot')
+RegisterExecutionPolicyException /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/SpotWidget.appex (in target 'SpotWidget' from project 'Spot')
     cd /Users/runner/work/spot-dados/spot-dados/ios
-    construct-stub-executor-link-file-list /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/x86_64/Binary/Spot.debug.dylib /Applications/Xcode_27.2.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor_no_swift_entry_point.a /Applications/Xcode_27.2.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor.a --output /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Spot-ExecutorLinkFileList-normal-x86_64.txt
-note: Using stub executor library with Swift entry point. (in target 'Spot' from project 'Spot')
+    builtin-RegisterExecutionPolicyException /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/SpotWidget.appex
 
-CreateUniversalBinary /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Spot.debug.dylib normal arm64\ x86_64 (in target 'Spot' from project 'Spot')
+Touch /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/SpotWidget.appex (in target 'SpotWidget' from project 'Spot')
     cd /Users/runner/work/spot-dados/spot-dados/ios
-    /Applications/Xcode_27.2.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/lipo -create /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/Binary/Spot.debug.dylib /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/x86_64/Binary/Spot.debug.dylib -output /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Spot.debug.dylib
+    /usr/bin/touch -c /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/SpotWidget.appex
 
-ConstructStubExecutorLinkFileList /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Spot-ExecutorLinkFileList-normal-arm64.txt (in target 'Spot' from project 'Spot')
+Ld /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/x86_64/Binary/__preview.dylib normal x86_64 (in target 'Spot' from project 'Spot')
     cd /Users/runner/work/spot-dados/spot-dados/ios
-    construct-stub-executor-link-file-list /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/Binary/Spot.debug.dylib /Applications/Xcode_27.2.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor_no_swift_entry_point.a /Applications/Xcode_27.2.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor.a --output /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Spot-ExecutorLinkFileList-normal-arm64.txt
-note: Using stub executor library with Swift entry point. (in target 'Spot' from project 'Spot')
+    /Applications/Xcode_27.2.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target x86_64-apple-ios17.0-simulator -dynamiclib -isysroot /Applications/Xcode_27.2.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator -F/Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator -install_name @rpath/Spot.debug.dylib -Xlinker -dead_strip -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/x86_64/Spot_dependency_info.dat -o /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/x86_64/Binary/__preview.dylib
 
-Ld /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/Binary/Spot normal arm64 (in target 'Spot' from project 'Spot')
+Ld /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/Binary/__preview.dylib normal arm64 (in target 'Spot' from project 'Spot')
     cd /Users/runner/work/spot-dados/spot-dados/ios
-    /Applications/Xcode_27.2.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -isysroot /Applications/Xcode_27.2.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator -F/Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator -Xlinker -rpath -Xlinker @executable_path -Xlinker -rpath -Xlinker @executable_path/Frameworks -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -e ___debug_blank_executor_main -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_dylib -Xlinker /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Spot-DebugDylibPath-normal-arm64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_instlnm -Xlinker /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Spot-DebugDylibInstallName-normal-arm64.txt -Xlinker -filelist -Xlinker /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Spot-ExecutorLinkFileList-normal-arm64.txt /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/Binary/Spot.debug.dylib -o /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/Binary/Spot
+    /Applications/Xcode_27.2.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -dynamiclib -isysroot /Applications/Xcode_27.2.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator -F/Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator -install_name @rpath/Spot.debug.dylib -Xlinker -dead_strip -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/Spot_dependency_info.dat -o /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/Binary/__preview.dylib
 
-Ld /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/x86_64/Binary/Spot normal x86_64 (in target 'Spot' from project 'Spot')
+CpResource /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/PrivacyInfo.xcprivacy /Users/runner/work/spot-dados/spot-dados/ios/Spot/PrivacyInfo.xcprivacy (in target 'Spot' from project 'Spot')
     cd /Users/runner/work/spot-dados/spot-dados/ios
-    /Applications/Xcode_27.2.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target x86_64-apple-ios17.0-simulator -isysroot /Applications/Xcode_27.2.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator -F/Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator -Xlinker -rpath -Xlinker @executable_path -Xlinker -rpath -Xlinker @executable_path/Frameworks -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -e ___debug_blank_executor_main -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_dylib -Xlinker /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Spot-DebugDylibPath-normal-x86_64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_instlnm -Xlinker /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Spot-DebugDylibInstallName-normal-x86_64.txt -Xlinker -filelist -Xlinker /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Spot-ExecutorLinkFileList-normal-x86_64.txt /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/x86_64/Binary/Spot.debug.dylib -o /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/x86_64/Binary/Spot
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/spot-dados/spot-dados/ios/Spot/PrivacyInfo.xcprivacy /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app
 
-CreateUniversalBinary /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Spot normal arm64\ x86_64 (in target 'Spot' from project 'Spot')
+CreateUniversalBinary /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/__preview.dylib normal arm64\ x86_64 (in target 'Spot' from project 'Spot')
     cd /Users/runner/work/spot-dados/spot-dados/ios
-    /Applications/Xcode_27.2.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/lipo -create /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/Binary/Spot /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/x86_64/Binary/Spot -output /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Spot
+    /Applications/Xcode_27.2.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/lipo -create /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/Binary/__preview.dylib /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/x86_64/Binary/__preview.dylib -output /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/__preview.dylib
 
-Copy /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/PlugIns/SpotWidget.appex /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/SpotWidget.appex (in target 'Spot' from project 'Spot')
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/spot-dados/spot-dados/build/SDKExplicitPrecompiledModules/CoreTransferable-7EE3OEJ1JTCRDFMNBVJB8KA3A.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/spot-dados/spot-dados/build/SDKExplicitPrecompiledModules/Network-1KK9Y7SCGD2SY4V2IOWBSF8L5.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/spot-dados/spot-dados/build/SDKExplicitPrecompiledModules/OSLog-1X9BP0T5IJSA42ZPEVTOTJTG8.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/spot-dados/spot-dados/build/SDKExplicitPrecompiledModules/_LocationEssentials-15XQJMLPGF4OS17IE2U6IOB19.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/spot-dados/spot-dados/build/SDKExplicitPrecompiledModules/Accessibility-A7JQUEA4GCMQV6S9018UN4PP0.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/spot-dados/spot-dados/build/SDKExplicitPrecompiledModules/UniformTypeIdentifiers-8ZRT839QO9YN8OER7HX7CY8WD.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/spot-dados/spot-dados/build/SDKExplicitPrecompiledModules/CoreLocation-87GLEQN83LD123LWE0F4UB5U4.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/spot-dados/spot-dados/build/SDKExplicitPrecompiledModules/WidgetKit-4OHP4GAH7ADYRGVW9DGKPYE84.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/spot-dados/spot-dados/build/SDKExplicitPrecompiledModules/CoreSpotlight-7US7M6F3QJL58XRP09WUB7KK2.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/spot-dados/spot-dados/build/SDKExplicitPrecompiledModules/CoreMotion-C2O05OYZIHZD0FEY10CVD46TC.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/spot-dados/spot-dados/build/SDKExplicitPrecompiledModules/OpenGLES-CFG13D30YX9KGANUPOB7QZVU7.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/spot-dados/spot-dados/build/SDKExplicitPrecompiledModules/WebKit-E010PN2C7387WRKR88IJ4OPDD.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/spot-dados/spot-dados/build/SDKExplicitPrecompiledModules/SwiftUI-AR2TLC2BYMKAASWF92OAG8DCO.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/spot-dados/spot-dados/build/SDKExplicitPrecompiledModules/UserNotifications-1OOG2DAVLMHH8YDMR6G1WTLE1.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/spot-dados/spot-dados/build/SDKExplicitPrecompiledModules/RelevanceKit-5KUXKZTEU1BRHQ916NKVLNQ5X.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/spot-dados/spot-dados/build/SDKExplicitPrecompiledModules/FileProvider-67N8HH9UPX3J4NZ1PAB0TWRSE.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/spot-dados/spot-dados/build/SDKExplicitPrecompiledModules/UIUtilities-C7NY28OIYX499PXIN1YFWFNY1.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/spot-dados/spot-dados/build/SDKExplicitPrecompiledModules/IOSurface-8E201CNWM8MLDE339D20GNRTW.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/spot-dados/spot-dados/build/SDKExplicitPrecompiledModules/AppIntents-ATK0HVJ79WIHE2WM3OBFNH98B.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/spot-dados/spot-dados/build/SDKExplicitPrecompiledModules/AppIntentsTypeSupport-CDYL0UIM21OFJRP23DOF0NZ1C.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/spot-dados/spot-dados/build/SDKExplicitPrecompiledModules/Metal-924SZP3I6BDSCHY9457E6J5C6.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/spot-dados/spot-dados/build/SDKExplicitPrecompiledModules/Intents-2BPQ6MAIARIKNSD3F3D5LI9AN.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/spot-dados/spot-dados/build/SDKExplicitPrecompiledModules/DataDetection-ATVMUINW53CBYRKOCGNXNWC7N.pcm
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ Spot (in target 'Spot' from project 'Spot')
+
+SwiftCompile normal arm64 (in target 'Spot' from project 'Spot')
     cd /Users/runner/work/spot-dados/spot-dados/ios
-    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks -remove-static-executable /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/SpotWidget.appex /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/PlugIns
+    
 
-ProcessInfoPlistFile /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Info.plist /Users/runner/work/spot-dados/spot-dados/ios/Spot/Info.plist (in target 'Spot' from project 'Spot')
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/spot-dados/spot-dados/build/SDKExplicitPrecompiledModules/CoreData-6N5N84BDGORHB2VTVD02YYHBL.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/spot-dados/spot-dados/build/SDKExplicitPrecompiledModules/CoreVideo-8L6XN4SGUPTOMG9C0XG1ZBGDR.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/spot-dados/spot-dados/build/SDKExplicitPrecompiledModules/Symbols-69IQDIPXY1HYRHOGYEXI2DL0O.pcm
+
+SwiftCompile normal arm64 Compiling\ Cotacao.swift,\ Ensaio.swift,\ Intencoes.swift /Users/runner/work/spot-dados/spot-dados/ios/Compartilhado/Cotacao.swift /Users/runner/work/spot-dados/spot-dados/ios/Spot/Ensaio.swift /Users/runner/work/spot-dados/spot-dados/ios/Spot/Intencoes.swift (in target 'Spot' from project 'Spot')
+
+SwiftCompile normal arm64 /Users/runner/work/spot-dados/spot-dados/ios/Compartilhado/Cotacao.swift (in target 'Spot' from project 'Spot')
     cd /Users/runner/work/spot-dados/spot-dados/ios
-    builtin-infoPlistUtility /Users/runner/work/spot-dados/spot-dados/ios/Spot/Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/assetcatalog_generated_info.plist -scanforprivacyfile /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/PlugIns/SpotWidget.appex -o /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Info.plist
+    builtin-SwiftPerFileCompile Cotacao.swift
 
-ExtractAppIntentsMetadata (in target 'Spot' from project 'Spot')
+SwiftCompile normal arm64 /Users/runner/work/spot-dados/spot-dados/ios/Spot/Ensaio.swift (in target 'Spot' from project 'Spot')
     cd /Users/runner/work/spot-dados/spot-dados/ios
-    /Applications/Xcode_27.2.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v27.2.47.0.Bf9Wtq/Metal.xctoolchain --module-name Spot --sdk-root /Applications/Xcode_27.2.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk --xcode-version 27B52 --platform-family iOS --deployment-target 17.0 --bundle-identifier br.com.mesadecambio.spot --output /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app --target-triple arm64-apple-ios17.0-simulator --target-triple x86_64-apple-ios17.0-simulator --binary-file /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Spot --dependency-file /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/Spot_dependency_info.dat --dependency-file /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/x86_64/Spot_dependency_info.dat --stringsdata-file /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --stringsdata-file /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/x86_64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/Spot.SwiftFileList --source-file-list /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/x86_64/Spot.SwiftFileList --metadata-file-list /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Spot.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Spot.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/Spot.SwiftConstValuesFileList --swift-const-vals-list /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/x86_64/Spot.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
-2026-12-16 16:40:47.486 appintentsmetadataprocessor[2775:11425] Starting App Intents metadata extraction
-2026-12-16 16:40:47.568 appintentsmetadataprocessor[2775:11425] Writing Metadata.appintents
-2026-12-16 16:40:47.568 appintentsmetadataprocessor[2775:11425] Metadata root: /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Metadata.appintents
+    builtin-SwiftPerFileCompile Ensaio.swift
 
-CopySwiftLibs /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app (in target 'Spot' from project 'Spot')
+SwiftCompile normal arm64 /Users/runner/work/spot-dados/spot-dados/ios/Spot/Intencoes.swift (in target 'Spot' from project 'Spot')
     cd /Users/runner/work/spot-dados/spot-dados/ios
-    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Spot.debug.dylib --scan-folder /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Frameworks --scan-folder /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/PlugIns --scan-folder /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/SystemExtensions --scan-folder /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Extensions --platform iphonesimulator --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v27.2.47.0.Bf9Wtq/Metal.xctoolchain --toolchain /Applications/Xcode_27.2.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_27.2.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os --back-deploy-swift-span
-Ignoring --strip-bitcode because --sign was not passed
+    builtin-SwiftPerFileCompile Intencoes.swift
 
-ValidateEmbeddedBinary /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/PlugIns/SpotWidget.appex (in target 'Spot' from project 'Spot')
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/spot-dados/spot-dados/build/SDKExplicitPrecompiledModules/CoreMedia-6EJ0A5W72I7Y5HWDCH9LVGPJY.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/spot-dados/spot-dados/build/SDKExplicitPrecompiledModules/QuartzCore-BRNL81QERDFIYGTI58BDHF07F.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/spot-dados/spot-dados/build/SDKExplicitPrecompiledModules/CoreImage-3NV75UAXGQXHFGWRKHISMGFWR.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/spot-dados/spot-dados/build/SDKExplicitPrecompiledModules/SwiftUICore-866OVHZJDC0PHRP4FR1UTC716.pcm
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for Spot (in target 'Spot' from project 'Spot')
+
+SwiftDriver\ Compilation\ Requirements Spot normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Spot' from project 'Spot')
     cd /Users/runner/work/spot-dados/spot-dados/ios
-    /Applications/Xcode_27.2.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/PlugIns/SpotWidget.appex -info-plist-path /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Info.plist
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_27.2.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Spot -Onone @/Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/Spot.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_27.2.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.2.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/spot-dados/spot-dados/build/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/spot-dados/spot-dados/build/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator -F /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/spot-dados/spot-dados/build/SDKStatCaches.noindex/iphonesimulator27.2-24B8118-9aa026f88bf9ed31cff8761912ac5bd1414ec6ff3c837c3a1760e1fb4ff3fe25.sdkstatcache -output-file-map /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/Spot-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/spot-dados/spot-dados/build/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/spot-dados/spot-dados/build/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/Spot.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/Spot-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/runner/work/spot-dados/spot-dados/build/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/Spot_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Spot-generated-files.hmap -Xcc -I/Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Spot-own-target-headers.hmap -Xcc -I/Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Spot-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Spot-project-headers.hmap -Xcc -I/Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/Spot-Swift.h -working-directory /Users/runner/work/spot-dados/spot-dados/ios -experimental-emit-module-separately -disable-cmo
 
-AppIntentsSSUTraining (in target 'Spot' from project 'Spot')
+SwiftCompile normal arm64 Compiling\ VistasCotacao.swift,\ GeneratedAssetSymbols.swift /Users/runner/work/spot-dados/spot-dados/ios/Compartilhado/VistasCotacao.swift /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'Spot' from project 'Spot')
+
+SwiftCompile normal arm64 /Users/runner/work/spot-dados/spot-dados/ios/Compartilhado/VistasCotacao.swift (in target 'Spot' from project 'Spot')
     cd /Users/runner/work/spot-dados/spot-dados/ios
-    /Applications/Xcode_27.2.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Info.plist --temp-dir-path /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/ssu --bundle-id br.com.mesadecambio.spot --product-path /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app --extracted-metadata-path /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Metadata.appintents --metadata-file-list /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Spot.DependencyMetadataFileList --source-file /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Info.plist --archive-ssu-assets
-2026-12-16 16:40:47.637 appintentsnltrainingprocessor[2777:11430] Parsing options for appintentsnltrainingprocessor
-2026-12-16 16:40:47.638 appintentsnltrainingprocessor[2777:11430] Starting AppIntents SSU YAML Generation
-2026-12-16 16:40:47.672 appintentsnltrainingprocessor[2777:11430] Training 'Quanto está o dólar no ${+applicationName}|Dólar hoje no ${+applicationName}|Cotação do dólar no ${+applicationName}' for pt-BR
-2026-12-16 16:40:47.672 appintentsnltrainingprocessor[2777:11430] Training 'Criar alerta do dólar no ${+applicationName}' for pt-BR
-2026-12-16 16:40:47.672 appintentsnltrainingprocessor[2777:11430] Training Negative Phrases '' for pt-BR
-2026-12-16 16:40:47.672 appintentsnltrainingprocessor[2777:11430] Application name 'SpotSpot' for pt-BR
-2026-12-16 16:40:47.684 appintentsnltrainingprocessor[2777:11430] Generated AppIntents SSU YAML files in file:///Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/ssu/
-2026-12-16 16:40:47.684 appintentsnltrainingprocessor[2777:11430] Copied AppIntents SSU YAML files to file:///Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Metadata.appintents/
-Archiving all locales.
-[------------------------------------------------------------] 0% archiving pt-BR[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢] 100% archived pt-BR[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢] 100% archived 1 locales/Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Metadata.appintents/nlu
-/Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Metadata.appintents/nlu/e5a94bafc3ff9515cd20590f390e3b64.version
+    builtin-SwiftPerFileCompile VistasCotacao.swift
 
-
-RegisterExecutionPolicyException /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app (in target 'Spot' from project 'Spot')
+SwiftCompile normal arm64 /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'Spot' from project 'Spot')
     cd /Users/runner/work/spot-dados/spot-dados/ios
-    builtin-RegisterExecutionPolicyException /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app
+    builtin-SwiftPerFileCompile GeneratedAssetSymbols.swift
 
-Validate /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app (in target 'Spot' from project 'Spot')
+Copy /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/Spot.swiftmodule (in target 'Spot' from project 'Spot')
     cd /Users/runner/work/spot-dados/spot-dados/ios
-    builtin-validationUtility /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app -shallow-bundle -infoplist-subpath Info.plist
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/Spot.swiftmodule /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.swiftmodule/arm64-apple-ios-simulator.swiftmodule
 
-Touch /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app (in target 'Spot' from project 'Spot')
+Copy /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.swiftmodule/arm64-apple-ios-simulator.swiftdoc /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/Spot.swiftdoc (in target 'Spot' from project 'Spot')
     cd /Users/runner/work/spot-dados/spot-dados/ios
-    /usr/bin/touch -c /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/Spot.swiftdoc /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.swiftmodule/arm64-apple-ios-simulator.swiftdoc
 
-PruneExplicitPrecompiledModules /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+Copy /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.swiftmodule/arm64-apple-ios-simulator.abi.json /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/Spot.abi.json (in target 'Spot' from project 'Spot')
+    cd /Users/runner/work/spot-dados/spot-dados/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/Spot.abi.json /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.swiftmodule/arm64-apple-ios-simulator.abi.json
 
-PruneExplicitPrecompiledModules /Users/runner/work/spot-dados/spot-dados/build/SDKExplicitPrecompiledModules
+Copy /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/Spot.swiftsourceinfo (in target 'Spot' from project 'Spot')
+    cd /Users/runner/work/spot-dados/spot-dados/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/Spot.swiftsourceinfo /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
 
-PruneExplicitPrecompiledModules /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/ExplicitPrecompiledModules
+SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/spot-dados/spot-dados/build/SDKExplicitPrecompiledModules/UIKit-151RYXR6G5RTDU5A13NSO99RL.pcm
 
-** BUILD SUCCEEDED **
-
+SwiftCompile normal arm64 Compiling\ Navegador.swift,\ SemInternet.swift,\ SpotApp.swift /Users/runner/work/spot-dados/spot-dados/ios/Spot/Navegador.swift /Users/runner/work/spot-dados/spot-dados/ios/Spot/SemInternet.swift /Users/runner/work/spot-dados/spot-dados/ios/Spot/SpotApp.swift (in target 'Spot' from project 'Spot')
