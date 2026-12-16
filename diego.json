@@ -69,7 +69,17 @@
       "criadoEm": "2026-12-16T10:37:44-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-16T10:37:44-03:00"
+    },
+    {
+      "id": "20261216-142037-expectativa-dado-7b72",
+      "tipo": "expectativa-dado",
+      "titulo": "Fluxo cambial · 14h30",
+      "texto": "*EXPECTATIVA - Fluxo cambial semanal (14h30) - 16/12*\n\n*O que é*\n• Mostra quanto dólar entrou e saiu do país na semana passada, pelo comércio e pelo canal financeiro.\n\n*O que observar*\n• *Saída forte pelo canal financeiro* → típica de dezembro, com remessas de lucros; pressiona o dólar ▲\n• *Entrada líquida* → mais oferta de dólar no mercado; ajuda o real ▼\n\n*Dólar agora (14h20):* -0,2% ▼",
+      "resumo": "Às 14h30 o Banco Central divulga o fluxo cambial da semana passada",
+      "criadoEm": "2026-12-16T14:20:37-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-16T14:20:37-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-16T10:37:44-03:00"
+  "atualizadoEm": "2026-12-16T14:20:37-03:00"
 }
