@@ -2517,10 +2517,11 @@ body.em-web.ag2 #p-agora .ag2-ent-h{display:flex;align-items:center;justify-cont
 body.em-web.ag2 #p-agora .ag2-ent-h h2{margin:0;font:600 15px Manrope,system-ui,sans-serif;color:#8FB4E8;letter-spacing:-.005em}
 body.em-web.ag2 .ag2-link{display:inline-flex;align-items:center;gap:2px;padding:4px 0;border:0;background:none;color:#C9CED4;font:500 12.5px Manrope,system-ui,sans-serif;cursor:pointer}
 body.em-web.ag2 .ag2-seta{width:12px;height:12px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-body.em-web.ag2 #p-agora .ag2-entenda .conversa{margin:0!important;padding:0!important;border:0;border-radius:0;background:none!important;box-shadow:none!important;height:84px}
+body.em-web.ag2 #p-agora .ag2-entenda .conversa{margin:0!important;padding:0!important;border:0;border-radius:0;background:none!important;box-shadow:none!important;height:104px;overflow:hidden}
 body.em-web.ag2 #p-agora .ag2-entenda .conversa:before{display:none}
 body.em-web.ag2 #p-agora .ag2-entenda .cv-ant{display:none}
-body.em-web.ag2 #p-agora .ag2-entenda .cv-txt{font-size:15px;line-height:1.42;-webkit-line-clamp:4}
+body.em-web.ag2 #p-agora .ag2-entenda .cv-txt{font-size:14.5px;line-height:1.38;display:block;-webkit-line-clamp:unset;overflow:visible}
+body.em-web.ag2 #p-agora .ag2-entenda .conversa.cv-menor .cv-txt{font-size:13px;line-height:1.36}
 /* Meu dólar e Vem aí lado a lado */
 body.em-web.ag2 #p-agora .ag2-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 0}
 body.em-web.ag2 .ag2-card{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;padding:11px 12px 12px;border-radius:14px;background:var(--ag2-card);border:1px solid var(--ag2-borda);color:#F1F3F5;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}

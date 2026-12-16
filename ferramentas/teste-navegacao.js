@@ -40,14 +40,15 @@ const conta = (cond, nome, extra) => { if (cond) { ok++; } else { falhas++; cons
 
   // 1) as abas da doca (08/12: Agora e Mesa; Alertas é botão) e as telas que abrem pelo $pot (Vem aí, Consulta)
   // 10/12 (Diego): doca só Agora e Mesa; Vem aí aparece na doca só quando se chega nele deslizando; Alertas fica na linha da Faixa
+  // 15/12 (Diego, redesenho): a doca passa a ter Agora, Mesa, Agenda (o Vem aí) e Meu dólar
   const nAbas = await p.$$eval('.doca .tabbar [role=tab]', l => l.filter(e => e.offsetParent).length);
-  conta(nAbas === 2, 'doca com 2 abas', nAbas);
+  conta(nAbas === 4, 'doca com 4 abas (Agora, Mesa, Agenda, Meu dólar)', nAbas);
   for (let i = 0; i < nAbas; i++) {
     await p.click('.doca .tabbar [role=tab]:visible >> nth=' + i); await p.waitForTimeout(600);
     const vis = await p.evaluate(() => [...document.querySelectorAll('.pane')].filter(x => !x.hidden).map(x => x.id));
     conta(vis.length === 1, 'aba ' + i + ' mostra um painel', vis.join(','));
   }
-  conta(!(await p.$('#t-mexeu')) && !(await p.isVisible('#t-vem')) && !(await p.$('#t-consulta')) && !(await p.isVisible('#t-alertas')), 'Mexeu, Vem aí, Consulta e Alertas fora da doca');
+  conta(!(await p.$('#t-mexeu')) && (await p.isVisible('#t-vem')) && (await p.isVisible('#t-meu')) && !(await p.$('#t-consulta')) && !(await p.isVisible('#t-alertas')), 'Mexeu, Consulta e Alertas fora da doca; Agenda e Meu dólar nela');
   await p.click('#t-agora'); await p.waitForTimeout(500);
   await clica('.fita-faixa .graf-alerta', 'Alertas na Faixa do dia'); conta(await folhaAberta(), 'Alertas abre a folha'); await fecharFolhaFora(); await limpo('alertas da faixa');
   // deslizar: Agora -> Mesa -> Vem aí (aparece na doca) -> Mesa -> Agora; em cima do gráfico não troca
@@ -57,7 +58,7 @@ const conta = (cond, nome, extra) => { if (cond) { ok++; } else { falhas++; cons
   conta(await desliza(-200, -1) === 'p-mesa', 'deslizar leva à Mesa');
   conta(await desliza(-200, -1) === 'p-vem', 'deslizar leva ao Vem aí');
   conta(await p.isVisible('#t-vem'), 'Vem aí aceso na doca');
-  conta(await desliza(200, -1) === 'p-mesa' && !(await p.isVisible('#t-vem')), 'voltar deslizando à Mesa e Vem aí sai da doca');
+  conta(await desliza(200, -1) === 'p-mesa' && (await p.isVisible('#t-vem')), 'voltar deslizando à Mesa (a Agenda fica na doca)');
   conta(await desliza(200, -1) === 'p-agora', 'voltar deslizando à Agora');
   await p.click('#t-agora'); await p.waitForTimeout(500);
   // Dia/Semana/Mês/Ano

@@ -16,7 +16,8 @@ async function abrir(b, dados) {
   await p.goto(process.env.APP || 'http://localhost:8765/app/'); await p.waitForTimeout(5000);
   return { p, ctx };
 }
-const topo = p => p.evaluate(() => { const e = document.querySelector('.ct-topo'); return e ? e.textContent.replace(/\s+/g, ' ') : ''; });
+// 15/12 (Diego, Agora nova): a conta saiu do topo e foi para o cartão Meu dólar; a leitura é a mesma (rótulo falado do cartão)
+const topo = p => p.evaluate(() => { const e = document.querySelector('.ct-topo'); if (e) return e.textContent.replace(/\s+/g, ' '); const m = document.querySelector('.ag2-meu'); return m ? (m.getAttribute('aria-label') || '').replace(/\s+/g, ' ') : ''; });
 (async () => { const b = await chromium.launch();
   // 1) perfil antigo de 50 mil e vencimento de 100 mil anotado depois: vale o vencimento
   let { p, ctx } = await abrir(b, { 'spot-perfil': { lado: 'paga', valor: 50000, cotAnotada: 5.70, em: AGORA - 72 * H }, 'spot-vencs': [{ id: 'v1', lado: 'paga', valor: 100000, data: '2027-01-01', desc: '', cotAnotada: 5.70, em: AGORA - 2 * H }] });

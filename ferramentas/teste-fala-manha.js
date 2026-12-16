@@ -42,6 +42,10 @@ ok(/Por enquanto é isso/.test(f.html) && !f.acao, 'com o mercado aberto o fecho
   await p.goto(process.env.APP || 'http://localhost:8765/app/'); await p.waitForTimeout(4000);
   for (let i = 0; i < 40; i++) { const t = await p.evaluate(() => (document.querySelector('#conversa .cv-rot') || {}).textContent || ''); if (/por enquanto/.test(t)) break; await p.clock.runFor(4000); await p.waitForTimeout(150); }
   await p.waitForTimeout(600);
+  // 15/12 (Agora nova): o cartão "Entenda o movimento" é mais baixo; fala longa segue em duas partes e o botão vai na segunda
+  const fala1 = await p.evaluate(() => (document.querySelector('#conversa') || {}).innerText || '');
+  for (let i = 0; i < 6; i++) { const t = await p.evaluate(() => ({ r: (document.querySelector('#conversa .cv-rot') || {}).textContent || '', b: !!document.querySelector('#conversa .cv-acao') })); if (t.b || !/por enquanto/.test(t.r)) break; await p.clock.runFor(4000); await p.waitForTimeout(150); }
+  await p.waitForTimeout(300);
   const r = await p.evaluate(() => {
     const cv = document.querySelector('#conversa'), bt = cv && cv.querySelector('.cv-acao'), at = document.querySelector('.atualizado');
     const sw = document.querySelector('#spot-slot .sw-botao'), leg = [...document.querySelectorAll('.fita-leg > .leg-vista, .fita-leg > .leg-ontem, .fita-leg > .leg-aviso')].filter(e => e.offsetParent);
@@ -49,6 +53,7 @@ ok(/Por enquanto é isso/.test(f.html) && !f.acao, 'com o mercado aberto o fecho
     if (sw) { const s = sw.getBoundingClientRect(); leg.forEach(e => { const q = e.getBoundingClientRect(); if (q.right > s.left && q.left < s.right && q.bottom > s.top && q.top < s.bottom + 12) cobre = [e.textContent, Math.round(q.left), Math.round(q.right), Math.round(s.left), Math.round(s.right)].join(' '); }); }
     return { fala: cv ? cv.innerText : '', ir: bt ? bt.dataset.cvIr : null, topo: at ? at.textContent : '', noSlot: !!sw, cobre };
   });
+  if (fala1 && fala1 !== r.fala) r.fala = fala1 + ' ' + r.fala;
   ok(/notícias de hoje já saíram/.test(r.fala) && !/Às 6h/.test(r.fala), 'app 8h41: fala diz que as notícias já saíram: ' + r.fala.replace(/\s+/g, ' '));
   ok(r.ir === 'mesa', 'app 8h41: botão da fala leva à Mesa');
   ok(/antes da abertura/.test(r.topo) && !/sem conexão/.test(r.topo), 'app 8h41: topo diz "antes da abertura": ' + r.topo);

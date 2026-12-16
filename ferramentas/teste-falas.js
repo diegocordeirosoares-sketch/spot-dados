@@ -25,6 +25,8 @@ let falhas = 0;
     const p = await ctx.newPage(); const erros = []; p.on('pageerror', e => erros.push(e.message));
     await p.addInitScript(() => { localStorage.setItem('spot-inicio-visto', '1'); localStorage.setItem('spot-apelido-perguntou', '1'); localStorage.setItem('spot-perfil-perguntou', '1'); localStorage.setItem('spot-instalar-fechado', '9999999999999'); localStorage.setItem('spot-usou', '{"tour":1}'); });
     await p.goto(BASE); await p.waitForTimeout(3000);
+    // 15/12 (Agora nova): com o mercado fechado a conversa só aparece depois de tocar em "Veja o resumo do último pregão"
+    if (await p.$('[data-ver-pregao]')) { await p.click('[data-ver-pregao]'); await p.waitForTimeout(800); }
     for (const f of FALAS) {
       const r = await p.evaluate(async (f) => {
         const orig = document.getElementById('conversa');

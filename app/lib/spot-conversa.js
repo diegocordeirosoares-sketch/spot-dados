@@ -182,6 +182,7 @@
       if (a.fim) a.fim = false;
       fila.unshift(resto);
       el.innerHTML = html().replace(/<p class="cv-ant">[\s\S]*?<\/p>/, '');
+      if (!cabe()) el.classList.add('cv-menor'); // 16/12: uma frase só ainda maior que a caixa vai em letra menor
     }
     function pintar(anima) {
       if (!el) return;

@@ -2923,7 +2923,7 @@
     return o;
   }
   function folhaDado2(ev, data, chave, fid) {
-    var o = detalheDado(ev, data); if (!o) return false;
+    var o = detalheDado(ev, data); if (!o) return null;
     var rr = ev.resultado || {}, sab = saberDe(ev.titulo), cor = /^−/.test(o.num) ? 'dn' : /^\+/.test(o.num) ? 'up' : '';
     var h = '<div class="dd2"><p class="dd2-eti">Dado divulgado · ' + horaDe(rr.em || ev.em) + (rr.fonte || ev.fonte ? ' · ' + esc(rr.fonte || ev.fonte) : '') + '</p><h3>' + esc(semEmoji(ev.titulo)) + '</h3>' +
       '<p class="dd2-rot">' + esc(o.rot) + '</p><div class="dd2-num"><strong>' + esc(o.num) + '</strong>' + (o.selo ? '<i class="dd2-selo">' + esc(o.selo) + '</i>' : '') + '</div>' +
@@ -2933,8 +2933,7 @@
       '<div class="dd2-links">' + (sab ? '<details class="dd2-row"><summary><span><b>' + esc(sab.q) + '</b><small>Por que o dado importa</small></span>' + SETA_D + '</summary><p>' + esc(sab.o) + '</p><p>' + esc(sab.p) + '</p></details>' : '') +
       (o.txs.length ? '<button type="button" class="dd2-row" data-mesa-item="' + esc('tx:' + data + ':' + o.txs[0].id) + '"><span><b>Expectativa e resultado</b><small>' + (o.txs.length === 1 ? 'Texto publicado às ' : 'Textos publicados às ') + o.txs.map(function (t) { return horaDe(t.publicadoEm || t.criadoEm); }).join(' e ') + '</small></span>' + SETA_D + '</button>' : '') + '</div>' +
       '<div class="dd2-bts">' + (fid ? '<button type="button" class="dd2-leve" data-item-grafico="' + esc(fid) + '">' + ic('<path d="M3.5 17l5-5 3.5 3 5.5-6.5 3 2.5"/>', 18) + 'No gráfico</button>' : '') + '<button type="button" class="dd2-ok" data-mesa-enviar="' + esc(chave) + '">' + I_ENVIAR + 'Enviar</button></div></div>';
-    abrirFolha(h, true, 'item');
-    return true;
+    return abrirFolha(h, true, 'item');
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-item-grafico]'); if (!b) return;
@@ -2946,7 +2945,7 @@
       var t = textosDoDia(data).filter(function (x) { return x.id === id; })[0]; if (!t) return;
       verNovidade('diego:texto:' + id, 'dg-' + id);
       if (AG2 && t.tipo === 'dado') { var xd = diaDaChave(data), evd = xd && (xd.d.agenda || []).filter(function (e) { return e.resultado && textosDoEvento(data, e.titulo).some(function (y) { return y.id === t.id; }); })[0];
-        if (evd) { var fd = fatosDoDia(xd.d).filter(function (y) { return y.id === evd.id || y.textoId === t.id; })[0]; if (folhaDado2(evd, data, 'ft:' + data + ':' + evd.id, fd && fd.id)) return; } }
+        if (evd) { var fd = fatosDoDia(xd.d).filter(function (y) { return y.id === evd.id || y.textoId === t.id; })[0]; var fo2 = folhaDado2(evd, data, 'ft:' + data + ':' + evd.id, fd && fd.id); if (fo2) return fo2; } }
       var rtF = resultadoDoTexto(t, data);
       var mtF = !rtF && dolarDoTexto(t, data, horaDe(t.publicadoEm || t.criadoEm));
       return abrirFolha('<p class="folha-eti">do Diego · ' + diaLongo(data).toLowerCase() + ' · ' + horaDe(t.publicadoEm || t.criadoEm) + '</p><h3>' + esc(rtF ? rtF.titulo : mtF ? mtF.manchete : t.titulo) + '</h3>' +
@@ -2956,7 +2955,7 @@
     var f = fatosDoDia(x.d).filter(function (y) { return y.id === id; })[0]; if (!f) return;
     var ev = (x.d.linhaDoTempo || []).filter(function (e) { return e.id === f.id; })[0] || (x.d.agenda || []).filter(function (e) { return e.id === f.id; })[0] || {};
     var link = urlSegura(ev.url || ev.fonteUrl || (ev.resultado && ev.resultado.url));
-    if (AG2 && f.agenda && ev.resultado && folhaDado2(ev, data, chave, f.id)) return;
+    if (AG2 && f.agenda && ev.resultado) { var fo3 = folhaDado2(ev, data, chave, f.id); if (fo3) return fo3; }
     return abrirFolha('<p class="folha-eti">' + (f.agenda ? 'dado' : 'mercado') + ' · ' + diaLongo(data).toLowerCase() + ' · ' + horaDe(f.em) + '</p><h3>' + esc(f.titulo) + '</h3>' +
       // 09/12 (Diego: "o quadro está maior que a notícia, parece propaganda"): a notícia vem primeiro e o "Na sua mesa" fica discreto embaixo
       (function () { var rr = ev.resultado, ep = rr && rr.frase && typeof rr.realizado !== 'number' ? esperadoDaFrase(rr.frase) : null;
@@ -3603,7 +3602,11 @@
   }
   // 09/12: ao voltar para o app (iPhone não recarrega a página), refaz a conta do topo com o que estiver anotado
   document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState !== 'visible' || !estado.dados || !document.querySelector('.ct-topo')) return;
+    if (document.visibilityState !== 'visible' || !estado.dados) return;
+    // 15/12: na Agora nova a conta fica no cartão Meu dólar; ao voltar ao app ele também acompanha o valor novo
+    var cm = AG2 && document.querySelector('.ag2-meu');
+    if (cm) { var nc = cartaoMeu(estado.dados); if (cm.outerHTML !== nc) cm.outerHTML = nc; if (estado.aba === 'meu') renderMeu(estado.dados); return; }
+    if (!document.querySelector('.ct-topo')) return;
     var novo = contaTopo(estado.dados), velho = document.querySelector('.ct-topo');
     if (velho.outerHTML !== novo) { ultimaChave = null; render(estado.dados); }
   });
