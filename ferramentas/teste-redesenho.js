@@ -42,6 +42,10 @@ const texto = (p, s) => p.evaluate(s => { const e = document.querySelector(s); r
   const rots = await p.evaluate(() => [...document.querySelectorAll('#p-agora .ag2-ent-h h2, #p-agora .ag2-rot')].filter(t => !(getComputedStyle(t).textTransform === 'uppercase' && t.querySelector('.ag2-ric'))).map(t => t.outerHTML.slice(0, 140)));
   ok(rots.length === 0 && await p.locator('#p-agora .ag2-rot').count() >= 2, 'Agora: títulos dos cartões em caixa alta com ícone (não parecem parte do texto) ' + rots.join(' '));
   ok(/Por que mexeu/.test(await texto(p, '#p-agora [data-fatos-ir]')), 'Agora: link do Entenda diz "Por que mexeu"');
+  // 16/12 (Diego): com o nome do dia na legenda ("Segunda", o mais longo) os botões do gráfico seguem na mesma linha
+  ok(await p.evaluate(() => { const l = document.querySelector('#p-agora .ag2-leg'), b = document.querySelector('#p-agora .ag2-bts'); if (!l || !b) return false;
+    const sp = [...l.querySelectorAll('span')].find(x => /Ontem|Segunda|Sexta/.test(x.textContent)); if (sp) sp.lastChild.textContent = 'Segunda';
+    const r1 = l.getBoundingClientRect(), r2 = b.getBoundingClientRect(); return Math.abs((r1.top + r1.bottom) / 2 - (r2.top + r2.bottom) / 2) < 6 && r2.right <= innerWidth; }), 'Agora: legenda e botões do gráfico na mesma linha, mesmo com "Segunda"');
   ok(await p.evaluate(() => { const s = document.querySelector('#p-agora .ag2-preco .ag2-var'); return !!s && s.classList.contains('selo-var') && getComputedStyle(s).backgroundColor !== 'rgba(0, 0, 0, 0)'; }), 'Agora: variação do dólar em selo colorido');
   await p.click('#t-vem'); await p.waitForTimeout(900);
   const vem = await texto(p, '#p-vem');

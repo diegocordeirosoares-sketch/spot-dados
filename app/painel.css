@@ -2995,3 +2995,9 @@ body.ag2 .mu-hero .mu-dif strong.selo-var{font-size:14px;padding:4px 10px}
 body.ag2 .mu-hero .mu-v{font-size:34px}
 body.em-web.ag2 .ag2-dif{display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin-top:4px}
 body.em-web.ag2 .ag2-desde{font-size:12px;color:#8E959D}
+/* 16/12 (Diego): com "Segunda"/"Quarta" na legenda a faixa quebrava e os botões (alerta, enviar, +) desciam de linha,
+   empurrando o rodapé para trás da doca. A faixa nunca quebra: a legenda aperta antes */
+body.em-web.ag2 #p-agora .ag2-faixa{flex-wrap:nowrap}
+body.em-web.ag2 #p-agora .ag2-leg{flex:1 1 auto;gap:9px;overflow:hidden}
+body.em-web.ag2 #p-agora .ag2-leg i{margin-right:4px}
+body.em-web.ag2 #p-agora .ag2-bts{gap:7px}
