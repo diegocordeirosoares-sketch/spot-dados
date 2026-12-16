@@ -49,7 +49,17 @@
       "criadoEm": "2026-12-16T09:48:49-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-16T09:48:49-03:00"
+    },
+    {
+      "id": "20261216-102034-expectativa-dado-c8c4",
+      "tipo": "expectativa-dado",
+      "titulo": "Varejo dos EUA · 10h30",
+      "texto": "*EXPECTATIVA - Vendas no varejo dos EUA (10h30) - 16/12*\n\n*Novembro*\n• *Projeção no mês:* perto da estabilidade (outubro: +0,2%)\n\n*O que observar*\n• *Acima do esperado* → consumo forte, reforça juros altos nos EUA e o dólar no mundo ▲\n• *Abaixo do esperado* → consumo perdendo fôlego, alivia a pressão sobre o dólar ▼\n\n*Dólar agora (10h20):* -0,2% ▼",
+      "resumo": "Às 10h30 saem as vendas no varejo dos EUA; projeção é de estabilidade no mês",
+      "criadoEm": "2026-12-16T10:20:34-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-16T10:20:34-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-16T09:48:49-03:00"
+  "atualizadoEm": "2026-12-16T10:20:34-03:00"
 }
