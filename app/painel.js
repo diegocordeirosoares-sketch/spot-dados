@@ -1379,7 +1379,8 @@
       '<div class="ou-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('ou-') : '') + '</div>') +
       // 08/12 (Diego): a taxa já está na antena do $pot, não repete em texto
       '<h2 class="ou-tit">' + esc(tituloAudio(a)) + '</h2>' +
-      (AG2 ? '<p class="ou-quem">Leitura do Diego' + (a.dur ? ' · ' + Math.floor(a.dur / 60) + ' min ' + String(Math.round(a.dur % 60)).padStart(2, '0') + ' s' : '') + '</p>' : '') +
+      // 16/12 (Diego): sem a linha "Leitura do Diego · 2 min 08 s": o topo já diz que é o áudio dele e a duração está na barra
+
       // 08/12 (Diego): em vez da linha reta, a barra do áudio oscila como o dólar; a parte já ouvida fica escura
       '<div class="ou-onda"><svg viewBox="0 0 300 44" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="ou-clip"><rect x="0" y="0" width="0" height="44"/></clipPath></defs>' +
         '<path class="ou-l0" d="' + ondaAudio(a.url).d + '"/><path class="ou-l1" clip-path="url(#ou-clip)" d="' + ondaAudio(a.url).d + '"/></svg><i class="ou-ponto"></i>' +
@@ -2952,6 +2953,25 @@
     var lt = res && /leitura:\s*([^\n]+)/i.exec(limpa(res.texto)); o.leitura = lt ? maiuscula(lt[1].trim()) : '';
     return o;
   }
+  // Traduz o resultado: veio acima, abaixo ou como esperado, o tamanho da diferença e o que isso costuma significar.
+  // Só fatos e o mecanismo (nunca previsão de preço).
+  function resultadoEmPalavras(ev, o, sab) {
+    var num = function (x) { var m = /([+−-]?\d+(?:,\d+)?)/.exec(String(x || '').replace('−', '-')); return m ? parseFloat(m[1].replace(',', '.')) : null; };
+    var v = num(o.num), pj = o.proj && !/ a /.test(o.proj) ? num(o.proj) : null, k = (sab && sab.k) || '', t = (ev.titulo || '') + ' ' + k;
+    var lado = /acima/i.test(o.selo) ? 1 : /abaixo/i.test(o.selo) ? -1 : /dentro/i.test(o.selo) ? 0 : (v != null && pj != null ? (v > pj ? 1 : v < pj ? -1 : 0) : null);
+    if (lado == null || v == null) return '';
+    var dif = pj != null && lado ? ' (' + F.num(Math.abs(v - pj), 2) + ' ponto' + (Math.abs(v - pj) >= 2 ? 's' : '') + (lado > 0 ? ' acima' : ' abaixo') + ' da projeção)' : '';
+    var infl = /infla|IPCA|IGP|CPI|PPI|PCE|pre[çc]o/i.test(t), emprego = /payroll|emprego|vagas/i.test(t), ativ = /PIB|IBC|atividade|varejo|ind[úu]stria|PMI/i.test(t);
+    var mov = v < 0 ? 'caíram' : 'subiram';
+    if (infl) {
+      var f1 = lado === 0 ? 'Os preços ' + mov + ' como o mercado esperava.' : 'Os preços ' + mov + ' ' + (v < 0 ? (lado > 0 ? 'menos' : 'mais') : (lado > 0 ? 'mais' : 'menos')) + ' do que o mercado esperava' + dif + '.';
+      var f2 = lado === 0 ? ' Sem surpresa, o número não muda a conta sobre os juros.' : lado > 0 ? ' Inflação acima do esperado aumenta a pressão por juros altos por mais tempo.' : ' Inflação abaixo do esperado tira um pouco da pressão por juros altos.';
+      return f1 + f2;
+    }
+    if (emprego) return lado === 0 ? 'O emprego veio como o mercado esperava.' : 'O emprego veio ' + (lado > 0 ? 'mais forte' : 'mais fraco') + ' do que o mercado esperava' + dif + '. ' + (lado > 0 ? 'Mercado de trabalho forte pode fazer os juros ficarem altos por mais tempo.' : 'Mercado de trabalho mais fraco abre espaço para juros menores.');
+    if (ativ) return lado === 0 ? 'A atividade veio como o mercado esperava.' : 'A atividade veio ' + (lado > 0 ? 'mais forte' : 'mais fraca') + ' do que o mercado esperava' + dif + '.';
+    return lado === 0 ? 'O número veio como o mercado esperava.' : 'O número veio ' + (lado > 0 ? 'acima' : 'abaixo') + ' do que o mercado esperava' + dif + '.';
+  }
   function folhaDado2(ev, data, chave, fid) {
     var o = detalheDado(ev, data); if (!o) return null;
     var rr = ev.resultado || {}, sab = saberDe(ev.titulo), cor = /^−/.test(o.num) ? 'dn' : /^\+/.test(o.num) ? 'up' : '';
@@ -2959,6 +2979,8 @@
       '<p class="dd2-rot">' + esc(o.rot) + '</p><div class="dd2-num"><strong>' + esc(o.num) + '</strong>' + (o.selo ? '<i class="dd2-selo">' + esc(o.selo) + '</i>' : '') + '</div>' +
       (o.proj || o.ant ? '<div class="dd2-duas">' + (o.proj ? '<span><small>Projeção</small><b>' + esc(o.proj) + '</b></span>' : '') + (o.ant ? '<span><small>' + esc(o.ant.rot) + '</small><b>' + esc(o.ant.v) + '</b></span>' : '') + '</div>' : '') +
       (o.extra ? '<p class="dd2-extra">' + esc(o.extra) + '</p>' : '') +
+      // 16/12 (Diego): "faltou explicar o resultado do dado": o que o número quer dizer, em palavras, antes da leitura
+      (function () { var r = resultadoEmPalavras(ev, o, sab); return r ? '<div class="dd2-res"><p class="dd2-sub">O que o resultado diz</p><p>' + esc(r) + '</p></div>' : ''; })() +
       (o.leitura ? '<div class="dd2-leit"><p class="dd2-sub">Leitura da Mesa</p><p>' + glossar(esc(o.leitura)) + '</p></div>' : '') +
       // 16/12 (Diego): à vista, o que é a sigla/o evento e por que mexe com o dólar (antes ficava escondido num toque)
       (sab || ev.descricao ? '<div class="dd2-saber"><p class="dd2-sub">' + esc(sab ? sab.q : 'O que é?') + '</p><p>' + glossar(esc(sab ? sab.o : ev.descricao)) + '</p>' + (sab && sab.p ? '<p class="dd2-sub">Por que importa para o dólar</p><p>' + esc(sab.p) + '</p>' : '') + '</div>' : '') +
@@ -4282,7 +4304,8 @@
     else corpo = '<div class="pf-faixa">' + itens.map(function (x) { return itemFaixa(x[0], x[1], x[2], x[3]); }).join('') + '</div>';
     // 16/12 (Diego): tracinhos no alto mostram as etapas que faltam para o $pot ficar completo (perfil em 3 passos, lado, vencimento, alerta)
     var et = AG2 ? etapasDoSpot() : null, nf = et ? et.filter(function (x) { return !x.ok; }).length : 0;
-    var etH = et && nf ? '<div class="pn-etapas" aria-label="' + (et.length - nf) + ' de ' + et.length + ' etapas feitas"><i class="pf-barra">' + et.map(function (x) { return '<b' + (x.ok ? ' class="ok"' : '') + ' title="' + esc(x.t) + '"></b>'; }).join('') + '</i><small>' + (nf === 1 ? 'Falta 1 etapa' : 'Faltam ' + nf + ' etapas') + '</small></div>' : '';
+    // 16/12 (Diego): os tracinhos enchem sempre do início, um por etapa feita, em qualquer ordem (salteado confundia)
+    var etH = et && nf ? '<div class="pn-etapas" aria-label="' + (et.length - nf) + ' de ' + et.length + ' etapas feitas"><i class="pf-barra">' + et.map(function (x, i) { return '<b' + (i < et.length - nf ? ' class="ok"' : '') + '></b>'; }).join('') + '</i><small>' + (nf === 1 ? 'Falta 1 etapa' : 'Faltam ' + nf + ' etapas') + '</small></div>' : '';
     var fp = abrirFolha('<div class="pf-cab"><span class="pn-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('pn-') : '') + '</span><p>' + (ap ? 'Oi, ' + esc(ap) + '. ' : '') + 'Seus dados e o contato da Mesa.</p></div>' + etH + corpo, true, 'suspensa');
     fp.firstChild.classList.add('pn-' + estilo);
     spotVivo(fp.querySelector('.pn-spot svg'), 'pn-');
@@ -4356,7 +4379,7 @@
       return '<button type="button" class="pf-item' + (val ? '' : ' pf-falta') + (AG2 && !val && falta[0] === id ? ' pf-prox' : '') + '" data-pf="' + id + '"><span>' + rot + '</span><b>' + (val ? esc(val) : vazio) + '</b>' + SETA_PN + '</button>';
     };
     f = abrirFolha('<div class="pn-cab"><small>$pot</small><h3>Perfil</h3></div>' +
-      '<div class="pf-medidor" aria-label="Perfil ' + feitos + ' de 3"><i class="pf-barra">' + PF_PASSOS.map(function (x) { return '<b' + (falta.indexOf(x) < 0 ? ' class="ok"' : '') + '></b>'; }).join('') + '</i><small>' + (falta.length ? feitos + ' de 3 · ' + (falta.length === 1 ? 'falta pouco' : 'opcional') : 'completo') + '</small></div>' +
+      '<div class="pf-medidor" aria-label="Perfil ' + feitos + ' de 3"><i class="pf-barra">' + PF_PASSOS.map(function (x, i) { return '<b' + (i < PF_PASSOS.length - falta.length ? ' class="ok"' : '') + '></b>'; }).join('') + '</i><small>' + (falta.length ? feitos + ' de 3 · ' + (falta.length === 1 ? 'falta pouco' : 'opcional') : 'completo') + '</small></div>' +
       (AG2 && falta.length ? '<p class="pf-inc">Seu perfil está incompleto. Nada é obrigatório.</p>' : '') +
       (AG2 && aviso ? '<p class="pf-ok-msg pf-nota" role="status"><span class="pf-nota-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('pfn-') : '') + '</span><span>' + esc(aviso) + '</span></p>' : '<p class="pf-ok-msg" role="status">' + esc(aviso) + '</p>') +
       '<div class="pf-itens">' + linha('apelido', 'Apelido', SC.apelido() ? '@' + SC.apelido() : '', 'Como te chamo?') +
@@ -4526,7 +4549,7 @@
     sp.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
     var b = document.createElement('div'); b.className = 'sp-recado sp-convite pf-lembrete'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', 'Completar o perfil');
     b.innerHTML = '<div class="spr-corpo"><span class="spr-t">' + esc(t[0]) + '</span><small>' + esc(t[1]) + '</small>' +
-      '<i class="pf-barra pf-barra-bl">' + PF_PASSOS.map(function (x) { return '<b' + (fl.indexOf(x) < 0 ? ' class="ok"' : '') + '></b>'; }).join('') + '</i>' +
+      '<i class="pf-barra pf-barra-bl">' + PF_PASSOS.map(function (x, i) { return '<b' + (i < PF_PASSOS.length - fl.length ? ' class="ok"' : '') + '></b>'; }).join('') + '</i>' +
       '<div class="cvt-bts"><button type="button" class="cvt-sim" data-lp-sim>Completar</button><button type="button" class="cvt-nao" data-lp-nao>Agora não</button></div></div>';
     o.appendChild(sp); o.appendChild(b); document.body.appendChild(o);
     esconderSpot(true); spotVivo(sp.querySelector('svg'), 'rc-', { olhos: 'wink' });

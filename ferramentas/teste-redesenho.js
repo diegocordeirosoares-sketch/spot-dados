@@ -65,6 +65,8 @@ const texto = (p, s) => p.evaluate(s => { const e = document.querySelector(s); r
   const card = await texto(p, '#folha');
   ok(/Dado divulgado/.test(card) && /IGP-10/.test(card), 'card aberto: rótulo "Dado divulgado" e título');
   ok(/Proje[çc][ãa]o/.test(card), 'card aberto: projeção ao lado do resultado');
+  ok(/O que o resultado diz/.test(card) && /subiram menos do que o mercado esperava \(0,53 ponto abaixo da projeção\)/.test(card), 'card aberto: explica o resultado (veio abaixo da projeção e o que isso quer dizer)');
+  ok(await p.evaluate(() => { const b = document.querySelector('#folha [data-item-grafico]'); if (!b) return false; const r = b.getBoundingClientRect(); return r.bottom <= innerHeight && r.top >= 0 && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) && b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); }), 'card aberto: botões à vista sem rolar');
   ok(/O que é o IGP\?/.test(card) && /Por que importa para o dólar/.test(card), 'card aberto: explica a sigla e por que importa');
   ok(await p.locator('#folha [data-item-grafico]').count() === 1 && /Enviar/.test(card), 'card aberto: botões "No gráfico" e "Enviar"');
   await ctx.close();
@@ -101,6 +103,11 @@ const texto = (p, s) => p.evaluate(s => { const e = document.querySelector(s); r
     const ls = await p.evaluate(() => JSON.parse(localStorage.getItem('spot-check-alarmes') || '{}'));
     ok(Object.values(ls).some(o => o && o[fase]), 'tocar no despertador liga o aviso da fase ' + fase + ': ' + JSON.stringify(ls));
   }
+  // 16/12 (Diego): os tracinhos das etapas enchem do início, em qualquer ordem que a pessoa complete (salteado confundia)
+  await p.evaluate(() => { const x = document.querySelector('#folha [data-fechar]'); if (x) x.click(); }); await p.waitForTimeout(400);
+  await p.click('.marca-bt'); await p.waitForTimeout(700);
+  const tr = await p.evaluate(() => [...document.querySelectorAll('.pn-etapas .pf-barra b')].map(b => b.classList.contains('ok') ? 1 : 0).join(''));
+  ok(/^1*0*$/.test(tr) && tr.length === 6 && tr.indexOf('1') === 0, 'tracinhos do menu enchem do início (' + tr + ')');
   await ctx.close();
   await b.close(); console.log('falhas: ' + falhas); process.exit(falhas ? 1 : 0);
 })();
