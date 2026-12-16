@@ -99,7 +99,7 @@ const texto = (p, s) => p.evaluate(s => { const e = document.querySelector(s); r
   ok(/Proje[çc][ãa]o/.test(card), 'card aberto: projeção ao lado do resultado');
   // 16/12 (Diego, rodada 3): hora primeiro e em negrito, título em negrito, número na cor do sentido (alta = vermelho)
   ok(await p.evaluate(() => { const e = document.querySelector('#folha .dd2-eti'), h = document.querySelector('#folha .dd2 h3'), n = document.querySelector('#folha .dd2-num strong');
-    return !!e && /^\d{1,2}h\d{2} · Dado divulgado/.test(e.textContent) && !!e.querySelector('b') && +getComputedStyle(h).fontWeight >= 600 && /^\+/.test(n.textContent) && n.classList.contains('c-up') && getComputedStyle(n).color === 'rgb(217, 58, 63)'; }), 'card aberto: hora primeiro em negrito, título em negrito, dado em alta em vermelho');
+    return !!e && /^\d{1,2}h\d{2} · Dado divulgado/.test(e.textContent) && !!e.querySelector('b') && +getComputedStyle(h).fontWeight >= 600 && /^\+/.test(n.textContent) && n.classList.contains('c-dn') && getComputedStyle(n).color === 'rgb(22, 136, 74)' && document.querySelector('#folha .dd2-selo.c-dn'); }), 'card aberto (cor pela surpresa, Diego 16/12: +0,65% ABAIXO do esperado = verde, selo também): hora primeiro em negrito, título em negrito, dado em alta em vermelho');
   ok(await p.evaluate(() => { const n = document.querySelector('#folha .dd2-num strong'), u = n && n.querySelector('.un'); return !!u && u.textContent === '%' && /^\+0,65%$/.test(n.textContent); }), 'card aberto: o "%" fica pequeno ao lado do número');
   ok(/O que o resultado diz/.test(card) && /subiram menos do que o mercado esperava \(0,53 ponto abaixo da projeção\)/.test(card), 'card aberto: explica o resultado (veio abaixo da projeção e o que isso quer dizer)');
   ok(await p.evaluate(() => { const b = document.querySelector('#folha [data-item-grafico]'); if (!b) return false; const r = b.getBoundingClientRect(); return r.bottom <= innerHeight && r.top >= 0 && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) && b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); }), 'card aberto: botões à vista sem rolar');
@@ -132,10 +132,13 @@ const texto = (p, s) => p.evaluate(s => { const e = document.querySelector(s); r
   await p.click('#t-agora'); await p.waitForTimeout(700);
   ok(await p.evaluate(() => { const s = document.querySelector('.sw svg.spot-svg'); return !!s && !s.classList.contains('com-figura') && !s.querySelector('[id$="v-note-mix"] [filter]'); }), 'fora do Meu dólar o $pot volta à nota com a bandeira');
   await p.click('#t-meu'); await p.waitForTimeout(900);
-  // 16/12 (Diego, rodada 3): três blocos que abrem ao toque, com resumo quando fechados; um aberto por vez
-  const blocos = await p.evaluate(() => [...document.querySelectorAll('#p-meu .mu-bloco')].map(b => b.dataset.bloco + ':' + (b.classList.contains('aberto') ? 'aberto' : b.querySelector('.mu-bh small').textContent)));
-  ok(blocos.length === 3 && blocos[0] === 'conta:aberto' && /^alerta:(R\$ \d|Criar)/.test(blocos[1]) && /^check:2 contas · 0 de 21/.test(blocos[2]), 'Meu dólar em 3 blocos (Seu dólar aberto; Alerta e Checklist com resumo): ' + blocos.join(' | '));
-  ok(await p.evaluate(() => { const h = [...document.querySelectorAll('#p-meu .mu-bh')]; return h.length === 3 && h.every(x => x.getBoundingClientRect().bottom < innerHeight); }), 'os três blocos aparecem na primeira tela');
+  // 16/12 (Diego aprovou a Ideia 4, referência Strava Progresso): Seu dólar sempre aberto; Alerta e Checklist em dois
+  // cartões lado a lado, cada um com o seu número (preço do alerta; anel da checklist com feitos de total)
+  const duo = await p.evaluate(() => { const c = document.querySelectorAll('#p-meu .mu-duo .mu-mini'), a = c[0], k = c[1], r0 = a && a.getBoundingClientRect(), r1 = k && k.getBoundingClientRect();
+    return { n: c.length, lado: !!r0 && !!r1 && Math.abs(r0.top - r1.top) < 2 && r1.left > r0.right, al: a && a.innerText.replace(/\s+/g, ' '), ck: k && k.innerText.replace(/\s+/g, ' '), anel: !!(k && k.querySelector('.mu-anel')), alAbre: !!(a && a.hasAttribute('data-mu-alerta')), ckAbre: k && k.dataset.muBloco,
+      conta: !!document.querySelector('#p-meu .mu-bloco.fixo.aberto[data-bloco="conta"]'), vis: !!r1 && r1.bottom < innerHeight }; });
+  ok(duo.n === 2 && duo.lado && duo.conta && /^Alerta (R\$ ?5,750|Criar alerta)/.test(duo.al) && /^Checklist 0 de 21 2 contas/.test(duo.ck) && duo.anel && duo.alAbre && duo.ckAbre === 'check', 'Meu dólar: Seu dólar aberto + Alerta e Checklist lado a lado com número e anel: ' + JSON.stringify(duo));
+  ok(duo.vis, 'os cartões de Alerta e Checklist aparecem na primeira tela');
   await p.click('#p-meu [data-mu-bloco="check"]'); await p.waitForTimeout(600);
   ok(await p.evaluate(() => document.querySelectorAll('#p-meu .mu-bloco.aberto:not(.fixo)').length === 1 && !!document.querySelector('#p-meu [data-bloco="check"].aberto .mu-fase') && !!document.querySelector('#p-meu .mu-bloco.fixo .mu-hero')), 'tocar em Checklist abre a lista; Seu dólar continua sempre aberto');
   // 16/12 (Diego): sem cartão dentro de cartão; os atalhos "Fazer a conta" e "Falar com a Mesa" não ficam atrás da doca na abertura

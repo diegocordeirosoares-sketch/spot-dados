@@ -3025,3 +3025,7 @@ body.ag2 .mu-mini[data-mu-bloco="alerta"] .mu-bic svg{stroke:#E8C15A}
 body.ag2 .mu-mini{min-height:0}
 body.ag2 .mu-mini-al .mu-bic{background:rgba(232,193,90,.13)}
 body.ag2 .mu-mini-al .mu-bic svg{stroke:#E8C15A}
+/* card do dado (fundo claro): selo da surpresa na mesma cor do número */
+body.ag2 .dd2 .dd2-selo.selo-var{border-color:transparent;font-weight:700}
+body.ag2 .dd2 .dd2-selo.selo-var.c-up{color:#B8282D;background:rgba(217,58,63,.12)}
+body.ag2 .dd2 .dd2-selo.selo-var.c-dn{color:#11703C;background:rgba(22,136,74,.13)}

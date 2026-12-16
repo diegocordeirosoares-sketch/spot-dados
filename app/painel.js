@@ -3025,11 +3025,20 @@
     if (ativ) return lado === 0 ? 'A atividade veio como o mercado esperava.' : 'A atividade veio ' + (lado > 0 ? 'mais forte' : 'mais fraca') + ' do que o mercado esperava' + dif + '.';
     return lado === 0 ? 'O número veio como o mercado esperava.' : 'O número veio ' + (lado > 0 ? 'acima' : 'abaixo') + ' do que o mercado esperava' + dif + '.';
   }
+  // 1 = veio acima do esperado, -1 = abaixo, 0 = como esperado, null = sem como comparar
+  function surpresaDe(o) {
+    if (/acima/i.test(o.selo)) return 1; if (/abaixo/i.test(o.selo)) return -1; if (/dentro/i.test(o.selo)) return 0;
+    var num = function (x) { var m = /([+−-]?\d+(?:,\d+)?)/.exec(String(x || '').replace('−', '-')); return m ? parseFloat(m[1].replace(',', '.')) : null; };
+    var v = num(o.num), pj = o.proj && !/ a /.test(o.proj) ? num(o.proj) : null;
+    return v == null || pj == null ? null : v > pj ? 1 : v < pj ? -1 : 0;
+  }
   function folhaDado2(ev, data, chave, fid) {
     var o = detalheDado(ev, data); if (!o) return null;
-    var rr = ev.resultado || {}, sab = saberDe(ev.titulo), cor = /^−/.test(o.num) ? 'dn' : /^\+/.test(o.num) ? 'up' : '';
+    // 16/12 (Diego): a cor do número segue a SURPRESA, não o sinal: acima do esperado = vermelho, abaixo = verde,
+    // dentro do esperado (ou sem projeção para comparar) = sem cor. O selo leva a mesma cor
+    var rr = ev.resultado || {}, sab = saberDe(ev.titulo), sp = surpresaDe(o), cor = sp > 0 ? 'up' : sp < 0 ? 'dn' : '';
     var h = '<div class="dd2"><p class="dd2-eti"><b>' + horaDe(rr.em || ev.em) + '</b> · Dado divulgado' + (rr.fonte || ev.fonte ? ' · ' + esc(rr.fonte || ev.fonte) : '') + '</p><h3>' + esc(semEmoji(ev.titulo)) + '</h3>' +
-      '<p class="dd2-rot">' + esc(o.rot) + '</p><div class="dd2-num"><strong' + (cor ? ' class="c-' + cor + '"' : '') + '>' + numUn(o.num) + '</strong>' + (o.selo ? '<i class="dd2-selo">' + esc(o.selo) + '</i>' : '') + '</div>' +
+      '<p class="dd2-rot">' + esc(o.rot) + '</p><div class="dd2-num"><strong' + (cor ? ' class="c-' + cor + '"' : '') + '>' + numUn(o.num) + '</strong>' + (o.selo ? '<i class="dd2-selo' + (cor ? ' selo-var c-' + cor : '') + '">' + esc(o.selo) + '</i>' : '') + '</div>' +
       (o.proj || o.ant ? '<div class="dd2-duas">' + (o.proj ? '<span><small>Projeção</small><b>' + esc(o.proj) + '</b></span>' : '') + (o.ant ? '<span><small>' + esc(o.ant.rot) + '</small><b>' + esc(o.ant.v) + '</b></span>' : '') + '</div>' : '') +
       (o.extra ? '<p class="dd2-extra">' + esc(o.extra) + '</p>' : '') +
       // 16/12 (Diego): "faltou explicar o resultado do dado": o que o número quer dizer, em palavras, antes da leitura
