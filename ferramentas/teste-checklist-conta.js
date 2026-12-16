@@ -9,8 +9,8 @@ const AGORA = new Date('2026-12-11T11:30:00-03:00').getTime();
 const PERFIL = { objetivo: 'imovel', lado: 'paga', valor: 0, moeda: 'USD' };
 async function abrir(b, ls) {
   const ctx = await b.newContext({ ...devices['iPhone 14'], viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
-  await ctx.route('**/economia.awesomeapi.com.br/**', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ USDBRL: { bid: '5.7445', pctChange: '-0.3', low: '5.73', high: '5.76', create_date: '2026-12-11 11:29:30' } }) }));
-  await ctx.route('https://spot-avisos.mesadecambio.workers.dev/**', r => r.fulfill({ contentType: 'application/json', body: '{"dia":"","pontos":[]}' }));
+  await ctx.route('https://spot-avisos.mesadecambio.workers.dev/dolar', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ USDBRL: { bid: '5.7445', pctChange: '-0.3', low: '5.73', high: '5.76', create_date: '2026-12-11 11:29:30' } }) }));
+  await ctx.route(/^https:\/\/spot-avisos\.mesadecambio\.workers\.dev\/(?!dolar)/, r => r.fulfill({ contentType: 'application/json', body: '{"dia":"","pontos":[]}' }));
   await ctx.route('**/goatcounter.com/**', r => r.fulfill({ status: 204, body: '' }));
   const p = await ctx.newPage(); p.on('pageerror', e => { falhas++; console.log('PAGEERR', e.message); });
   await p.clock.install({ time: AGORA });

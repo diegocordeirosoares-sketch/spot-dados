@@ -23,8 +23,8 @@ const FALSO = `(function(){
 })();`;
 async function abrir(b, init, relogio) {
   const ctx = await b.newContext({ ...devices['iPhone 14'], serviceWorkers: 'block' });
-  await ctx.route('**/economia.awesomeapi.com.br/**', r => r.abort());
-  await ctx.route('https://spot-avisos.mesadecambio.workers.dev/**', r => r.fulfill({ contentType: 'application/json', body: '{}' }));
+  await ctx.route('https://spot-avisos.mesadecambio.workers.dev/dolar', r => r.abort());
+  await ctx.route(/^https:\/\/spot-avisos\.mesadecambio\.workers\.dev\/(?!dolar)/, r => r.fulfill({ contentType: 'application/json', body: '{}' }));
   await ctx.route('**/app/lib/avisos.js*', r => r.fulfill({ contentType: 'application/javascript', body: FALSO }));
   const p = await ctx.newPage(); p.on('pageerror', e => { falhas++; console.log('PAGEERR', e.message); });
   if (relogio) await p.clock.install({ time: Date.now() });

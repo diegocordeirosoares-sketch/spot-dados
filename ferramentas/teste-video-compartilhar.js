@@ -26,8 +26,8 @@ ok(dataTxt('2026-12-05T11:40:01-03:00') === 'Sáb 5 dez · 11h40', 'data do víd
   const { chromium, devices } = require('playwright');
   const b = await chromium.launch();
   const ctx = await b.newContext({ ...devices['iPhone 14'], viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
-  await ctx.route('**/economia.awesomeapi.com.br/**', r => r.fulfill({ contentType: 'application/json', body: '{}' }));
-  await ctx.route('https://spot-avisos.mesadecambio.workers.dev/**', r => r.fulfill({ contentType: 'application/json', body: '{}' }));
+  await ctx.route('https://spot-avisos.mesadecambio.workers.dev/dolar', r => r.fulfill({ contentType: 'application/json', body: '{}' }));
+  await ctx.route(/^https:\/\/spot-avisos\.mesadecambio\.workers\.dev\/(?!dolar)/, r => r.fulfill({ contentType: 'application/json', body: '{}' }));
   // os vídeos para compartilhar só existem no main depois do robô: aqui o teste serve um arquivo de vídeo qualquer do repositório
   const amostra = fs.readFileSync(path.join(RAIZ, 'videos', '20261205-114001.p1.mp4'));
   let falta = false; const pedidos = [];

@@ -226,6 +226,19 @@
       "nivel": "critico",
       "area": "telas",
       "web": true
+    },
+    {
+      "nome": "Cotação de 15 em 15 s pelo servidor, sem o nome da fonte",
+      "cmd": "node ferramentas/teste-cotacao-rapida.mjs",
+      "nivel": "critico",
+      "area": "dados"
+    },
+    {
+      "nome": "Cotação nova na tela em até 15 s, parada com o app escondido",
+      "cmd": "node ferramentas/teste-cotacao-rapida-app.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
     }
   ]
 }

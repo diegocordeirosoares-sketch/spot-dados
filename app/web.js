@@ -1,9 +1,9 @@
 // $pot no celular: o mesmo painel da extensão, lendo o dia direto do spot-dados (hoje.json e diego.json)
-// e a cotação ao vivo da AwesomeAPI. Confere a cada minuto e quando o app volta para a tela.
+// e a cotação ao vivo pelo servidor do $pot. Confere o dia a cada minuto e a cotação a cada 15 s, com o app na tela.
 (function () {
   'use strict';
   window.SPOT_WEB = true;
-  var BASE = '../', URL_VIVA = 'https://economia.awesomeapi.com.br/json/last/USD-BRL';
+  var BASE = '../', URL_VIVA = 'https://spot-avisos.mesadecambio.workers.dev/dolar';
   var ultimo = { d: null, dg: null };
   // 13/12 (auditoria): toda busca tem prazo. Sem prazo, uma rede presa (Wi-Fi de hotel, 3G fraco) deixava o app
   // parado em "Carregando os dados do dia…" sem fim, mesmo com o dia guardado no aparelho.
@@ -41,7 +41,7 @@
       if (!pontos.length || pontos[pontos.length - 1].em !== em) pontos.push({ em: em, valor: +q.bid });
       if (pontos.length > 600) pontos = pontos.slice(-600);
       var num = function (x) { x = +x; return isFinite(x) && x > 0 ? x : null; }, pc = +q.pctChange;
-      var v = { data: data, valor: +q.bid, variacaoPct: isFinite(pc) ? pc : null, minima: num(q.low), maxima: num(q.high), observadoEm: em, fonte: 'AwesomeAPI', pontos: pontos };
+      var v = { data: data, valor: +q.bid, variacaoPct: isFinite(pc) ? pc : null, minima: num(q.low), maxima: num(q.high), observadoEm: em, fonte: 'Dólar à vista', pontos: pontos };
       guardar('spot-viva', v);
       // 09/12: no app do iPhone, a cotação vai também para o widget da tela de início e para a tela sem internet
       try { if (window.SpotNativo) SpotNativo.pedir('cotacao', { valor: v.valor, variacaoPct: v.variacaoPct, minima: v.minima, maxima: v.maxima, em: v.observadoEm }); } catch (e) {}
@@ -60,7 +60,7 @@
     s.pontos.forEach(function (p) {
       var t = new Date(p.em).getTime();
       if (!(p.valor > 1) || (ref && Math.abs(p.valor / ref - 1) > 0.03) || tem.some(function (y) { return Math.abs(y - t) < 120000; })) return;
-      x.serie.push({ id: 's' + p.em, em: p.em, valor: +p.valor, casas: 4, fonte: 'AwesomeAPI', url: null, evento: null }); tem.push(t);
+      x.serie.push({ id: 's' + p.em, em: p.em, valor: +p.valor, casas: 4, fonte: 'Dólar à vista', url: null, evento: null }); tem.push(t);
     });
     x.serie.sort(function (a, b) { return new Date(a.em) - new Date(b.em); });
     return x;
@@ -80,6 +80,14 @@
     if (s && s.dia && d.edicao && s.dia !== d.edicao.data) return c.valor || c.fechamentoAnterior || null;
     return c.fechamentoAnterior || c.valor || null;
   }
+  // a cotação ao vivo: se fugir mais de 3% da última da Mesa, não entra; a do último dia útil só vale se a edição
+  // no ar ainda é desse dia (com a edição de hoje, ela atrapalharia a data)
+  function conferir(v, d) {
+    var ref = d && d.cotacao && (d.cotacao.valor || d.cotacao.fechamentoAnterior);
+    if (v && ref && Math.abs(v.valor / ref - 1) > 0.03) return null;
+    if (v && v.data !== hojeBR() && !(d && d.edicao && d.edicao.data === v.data)) return null;
+    return v || null;
+  }
   function buscar() {
     return Promise.all([pegar('hoje.json'), pegar('diego.json'), viva(), serieDoDia()]).then(function (r) {
       var d = valido(r[0]) ? mesclar(r[0], r[3]) : ultimo.d, dg = r[1] || ultimo.dg;
@@ -88,10 +96,7 @@
       // 12/12: o diego.json de um dia que já passou vale para aquele dia na Mesa enquanto o histórico não sai
       if (dg && dg.data && extra && dg.data !== hojeBR() && !extra.diegoDias[dg.data]) extra.diegoDias[dg.data] = dg;
       // a cotação ao vivo vem de um serviço gratuito: se fugir mais de 3% da última da Mesa, não entra
-      var v = r[2], ref = d && d.cotacao && (d.cotacao.valor || d.cotacao.fechamentoAnterior);
-      if (v && ref && Math.abs(v.valor / ref - 1) > 0.03) v = null;
-      // a do último dia útil só vale se a edição no ar ainda é desse dia (com a edição de hoje, ela atrapalharia a data)
-      if (v && v.data !== hojeBR() && !(d && d.edicao && d.edicao.data === v.data)) v = null;
+      var v = conferir(r[2], d), ref = d && d.cotacao && (d.cotacao.valor || d.cotacao.fechamentoAnterior);
       // 09/12 (Diego: o app dele ficou em "Atualizado às 17h00", o fechamento da véspera): quando a AwesomeAPI
       // não responde (o serviço gratuito recusa o celular que consulta demais), a cotação vem do último ponto
       // que o nosso servidor gravou (de 5 em 5 minutos), e não mais do fechamento de ontem.
@@ -99,7 +104,8 @@
       // anterior (segunda de manhã com a edição de sexta), esse fechamento é o da própria edição (cotacao.valor),
       // não o fechamentoAnterior dela (quinta), que invertia o sinal da variação.
       if (!v) v = doServidor(r[3], baseServidor(d, r[3]));
-      if (v) v.atrasoMin = v.fonte === 'AwesomeAPI' ? 1 : 5;
+      // 16/12: a cotação ao vivo vem do servidor a cada 15 s (sem aviso de atraso); a linha do servidor segue com até 5 min
+      if (v) v.atrasoMin = v.fonte === 'Dólar à vista' ? null : 5;
       // 13/12 (auditoria): sem as duas fontes, fica a última taxa ao vivo de HOJE guardada no aparelho (com o horário
       // dela), em vez de voltar ao ponto da edição de horas atrás. O alerta só dispara com taxa de até 15 min.
       if (!v) { var g = ler('spot-viva'); if (g && g.data === hojeBR() && g.valor > 1 && !(ref && Math.abs(g.valor / ref - 1) > 0.03)) { v = g; v.atrasoMin = null; } }
@@ -114,7 +120,7 @@
     // e o alerta de preço podia disparar (e sumir) com um valor de horas atrás
     window.SPOT_VIVA = x.viva || null;
     window.__diego = x.dg || null;
-    var s = document.createElement('script'); s.src = 'painel.js?v=140';
+    var s = document.createElement('script'); s.src = 'painel.js?v=141';
     s.onload = function () { carregado = true; if (x.d) SpotDados.injetar(x.d, x.dg || null, x.viva); if (pendente) { var y = pendente; pendente = null; entregar(y); } };
     document.body.appendChild(s);
   }
@@ -134,7 +140,7 @@
     pronto = true; comecar(x);
   }
   var carregado = false, pendente = null;
-  function entregar(x) { if (!x || !x.d) return; if (carregado) SpotDados.injetar(x.d, x.dg || null, x.viva); else pendente = x; }
+  function entregar(x) { if (!x || !x.d) return; window.SPOT_VIVA = x.viva || null; if (carregado) SpotDados.injetar(x.d, x.dg || null, x.viva); else pendente = x; }
   buscar().then(primeiro);
   if (ultimo.d) setTimeout(function () { if (!pronto) primeiro({ d: ultimo.d, dg: ultimo.dg, viva: vivaGuardada() }); }, 2500);
   function atualizar() {
@@ -142,6 +148,19 @@
     buscar().then(entregar);
   }
   setInterval(atualizar, 60000);
+  // 16/12 (Diego: "mais rápida, como a investing.com"): entre uma conferência e outra do dia, só a cotação, a cada 15 s
+  // e só com o app na tela. Desenha de novo apenas quando o número ou o horário mudam.
+  var lendoViva = false;
+  function rapido() {
+    if (!pronto || !carregado || lendoViva || !ultimo.d || document.visibilityState === 'hidden') return;
+    lendoViva = true;
+    viva().then(function (v) {
+      lendoViva = false; v = conferir(v, ultimo.d); if (!v) return;
+      var a = window.SPOT_VIVA; if (a && a.valor === v.valor && a.observadoEm === v.observadoEm) return;
+      v.atrasoMin = null; window.SPOT_VIVA = v; entregar({ d: ultimo.d, dg: ultimo.dg, viva: v });
+    }, function () { lendoViva = false; });
+  }
+  setInterval(rapido, 15000);
   // Fita e Mesa: vídeos do Diego (videos.json) e os dias guardados em historico/ (desde 03/12/2026, quando começou o arquivo)
   var extra = { videos: (ler('spot-videos') || {}).videos || [], dias: {}, diegoDias: {}, ano: ler('spot-ano') };
   function avisarPainel() { if (window.SpotFita) window.SpotFita(extra); else setTimeout(avisarPainel, 300); }

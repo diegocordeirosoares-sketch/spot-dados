@@ -5,8 +5,8 @@ let falhas = 0; const ok = (c, m) => { console.log((c ? 'ok ' : 'FALHA ') + m); 
 const H = 3600e3;
 async function abrir(b, dados, extra) {
   const ctx = await b.newContext({ ...devices['iPhone 14'], viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
-  await ctx.route('**/economia.awesomeapi.com.br/**', r => r.abort());
-  await ctx.route('https://spot-avisos.mesadecambio.workers.dev/**', r => r.fulfill({ contentType: 'application/json', body: '{"dia":"","pontos":[]}' }));
+  await ctx.route('https://spot-avisos.mesadecambio.workers.dev/dolar', r => r.abort());
+  await ctx.route(/^https:\/\/spot-avisos\.mesadecambio\.workers\.dev\/(?!dolar)/, r => r.fulfill({ contentType: 'application/json', body: '{"dia":"","pontos":[]}' }));
   if (extra) await extra(ctx);
   const p = await ctx.newPage(); p.on('pageerror', e => { falhas++; console.log('PAGEERR', e.message); });
   await p.addInitScript((d) => { navigator.canShare = () => true; navigator.share = () => Promise.resolve();

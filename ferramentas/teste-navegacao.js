@@ -10,8 +10,8 @@ const conta = (cond, nome, extra) => { if (cond) { ok++; } else { falhas++; cons
 (async () => {
   const b = await chromium.launch();
   const ctx = await b.newContext({ ...devices['iPhone 14'], viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
-  await ctx.route('**/economia.awesomeapi.com.br/**', r => r.abort());
-  await ctx.route('https://spot-avisos.mesadecambio.workers.dev/**', r => r.fulfill({ contentType: 'application/json', body: '{"dia":"","pontos":[]}' }));
+  await ctx.route('https://spot-avisos.mesadecambio.workers.dev/dolar', r => r.abort());
+  await ctx.route(/^https:\/\/spot-avisos\.mesadecambio\.workers\.dev\/(?!dolar)/, r => r.fulfill({ contentType: 'application/json', body: '{"dia":"","pontos":[]}' }));
   const p = await ctx.newPage();
   const erros = []; p.on('pageerror', e => erros.push(e.message));
   await p.addInitScript(() => {

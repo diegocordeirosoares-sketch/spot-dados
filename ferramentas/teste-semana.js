@@ -7,10 +7,10 @@ const SERIE = process.env.SERIE_DIR || '/tmp/pv/tmp-serie-copia';
 (async () => { const b = await chromium.launch();
   const rodar = async (semArquivoOntem) => {
     const ctx = await b.newContext({ ...devices['iPhone 14'], viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
-    await ctx.route('**/economia.awesomeapi.com.br/**', r => r.abort());
+    await ctx.route('https://spot-avisos.mesadecambio.workers.dev/dolar', r => r.abort());
     let arquivo = !semArquivoOntem;
     await ctx.route(/historico\/hoje-2026-12-08\.json/, r => arquivo ? r.continue() : r.fulfill({ status: 404, body: '' }));
-    await ctx.route('https://spot-avisos.mesadecambio.workers.dev/**', r => {
+    await ctx.route(/^https:\/\/spot-avisos\.mesadecambio\.workers\.dev\/(?!dolar)/, r => {
       const dia = new URL(r.request().url()).searchParams.get('dia'); const f = dia && path.join(SERIE, dia + '.json');
       r.fulfill({ contentType: 'application/json', body: f && fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '{"dia":"","pontos":[]}' });
     });

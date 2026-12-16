@@ -22,8 +22,8 @@ async function abrir(b, op) {
   op = op || {};
   const ctx = await b.newContext({ ...devices['iPhone 14'], viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
   await ctx.route(/\/hoje\.json(\?|$)/, r => r.fulfill({ contentType: 'application/json', body: FIX }));
-  await ctx.route('**/economia.awesomeapi.com.br/**', r => r.fulfill({ status: 429, body: '{}' }));
-  await ctx.route('https://spot-avisos.mesadecambio.workers.dev/**', r => r.fulfill({ contentType: 'application/json', body: /inscrever/.test(r.request().url()) ? '{"ok":true,"teste":201}' : '{"dia":"","pontos":[]}' }));
+  await ctx.route('https://spot-avisos.mesadecambio.workers.dev/dolar', r => r.fulfill({ status: 429, body: '{}' }));
+  await ctx.route(/^https:\/\/spot-avisos\.mesadecambio\.workers\.dev\/(?!dolar)/, r => r.fulfill({ contentType: 'application/json', body: /inscrever/.test(r.request().url()) ? '{"ok":true,"teste":201}' : '{"dia":"","pontos":[]}' }));
   const p = await ctx.newPage(); p.on('pageerror', e => { falhas++; console.log('PAGEERR', e.message); });
   await p.clock.install({ time: AGORA - (op.diasAtras || 0) * 864e5 });
   await p.addInitScript(([op]) => {

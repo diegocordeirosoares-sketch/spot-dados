@@ -7,8 +7,8 @@ let falhas = 0; const ok = (c, m) => { console.log((c ? 'ok ' : 'FALHA ') + m); 
   // Edição fixa de sexta 11/12 (5 pontos na linha). O hoje.json da raiz muda todo dia e, na manhã de segunda, vem sem linha.
   const FIX = require('path').join(__dirname, 'fixtures', 'hoje-2026-12-11.json');
   await ctx.route(/\/hoje\.json(\?|$)/, r => r.fulfill({ contentType: 'application/json', body: require('fs').readFileSync(FIX, 'utf8') }));
-  await ctx.route('**/economia.awesomeapi.com.br/**', r => r.abort());
-  await ctx.route('https://spot-avisos.mesadecambio.workers.dev/**', r => r.fulfill({ contentType: 'application/json', body: '{}' }));
+  await ctx.route('https://spot-avisos.mesadecambio.workers.dev/dolar', r => r.abort());
+  await ctx.route(/^https:\/\/spot-avisos\.mesadecambio\.workers\.dev\/(?!dolar)/, r => r.fulfill({ contentType: 'application/json', body: '{}' }));
   const p = await ctx.newPage(); p.on('pageerror', e => { falhas++; console.log('PAGEERR', e.message); });
   await p.addInitScript(() => { ['spot-inicio-visto', 'spot-apelido-perguntou', 'spot-perfil-perguntou'].forEach(k => localStorage.setItem(k, '1'));
     localStorage.setItem('spot-instalar-fechado', '9999999999999'); localStorage.setItem('spot-usou', '{"tour":1,"alerta":1,"menu":1,"mesa":1}'); localStorage.setItem('spot-recados', JSON.stringify({ calar: 1, dia: new Date().toISOString().slice(0, 10), ja: {} })); });
