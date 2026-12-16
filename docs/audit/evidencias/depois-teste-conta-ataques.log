@@ -1,9 +1,0 @@
-ok 2.000 palpites em paralelo não entram
-ok a chave mais antiga (11º acesso) deixa de valer
-ok apagar a conta
-ok chave antiga não volta a valer após cadastro novo com o mesmo e-mail
-ok chave do meio não volta a valer após cadastro novo
-ok /diag sem o segredo não mostra detalhes
-ok /diag com o segredo mostra detalhes
-ok corpo grande sem Content-Length é recusado (413)
-falhas: 0

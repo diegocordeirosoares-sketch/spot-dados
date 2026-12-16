@@ -1,6 +1,6 @@
 # Sistema de qualidade do $pot
 
-Criado em 13/12/2026, depois da auditoria completa (docs/audit/). Pedido do Diego: a qualidade do app deixa de depender de auditoria manual e passa a fazer parte do próprio sistema.
+Criado em 13/12/2026, depois da auditoria completa (relatório guardado em repositório privado). Pedido do Diego: a qualidade do app deixa de depender de auditoria manual e passa a fazer parte do próprio sistema.
 
 **Regra:** nenhuma mudança de código, de texto da rotina (prompt), de dado ou de função nova vai ao ar sem passar por isto. Vale para qualquer pessoa ou Claude que mexer no projeto.
 
