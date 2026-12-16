@@ -4226,7 +4226,7 @@
     var p = perfil(), lado = nomeDoLado(), vs = vencs().filter(function (x) { return diasAte(x.data) >= 0; });
     var ap = window.SpotPerfil && SpotPerfil.apelido();
     var itens = [
-      window.SpotPerfil ? ['perfil', ap ? '@' + ap : 'Perfil', !faltaNoPerfil().length ? 'completo' : AG2 ? 'incompleto · ' + (3 - faltaNoPerfil().length) + ' de 3' : faltaNoPerfil().length === 1 ? 'falta pouco' : ap ? 'falta o e-mail' : 'criar', ICONES.perfil] : null,
+      window.SpotPerfil ? ['perfil', ap ? '@' + ap : 'Perfil', !faltaNoPerfil().length ? 'completo' : AG2 ? 'incompleto · ' + (faltaNoPerfil().length === 1 ? 'falta pouco' : ap ? 'falta o e-mail' : (3 - faltaNoPerfil().length) + ' de 3') : faltaNoPerfil().length === 1 ? 'falta pouco' : ap ? 'falta o e-mail' : 'criar', ICONES.perfil] : null,
       // 14/12 (Diego): um usuário não achou onde ligar os alertas. Eles entram também aqui, com o estado ao lado.
       ['avisos', 'Alertas', estadoAvisos(), ICONES.alertas],
       ['lado', 'Meu lado', lado || 'contar', ICONES.lado],
@@ -4335,8 +4335,7 @@
     if (a === 'apelido' || a === 'email' || a === 'telefone') {
       if (a === 'telefone' && SC && !SC.logado()) a = 'email'; // o telefone fica na conta: primeiro o e-mail
       if (a === 'email' && SC && SC.logado()) return;
-      // 15/12 (Diego): tocando numa linha, preenche só ela e volta ao resumo, com a próxima acesa e uma nota do $pot
-      return folhaPasso(a, { seguir: !AG2 });
+      return folhaPasso(a, { seguir: true });
     }
     folhaConta(a === 'perfil' ? null : a);
   });
