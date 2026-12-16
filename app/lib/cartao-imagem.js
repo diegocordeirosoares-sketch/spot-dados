@@ -114,8 +114,8 @@
       ctx.fillStyle = '#fff'; ctx.font = '400 14px ' + F.sans; ctx.fillText('Baixar na', bx + 58, by + 25); ctx.font = '600 25px ' + F.sans; ctx.fillText('App Store', bx + 58, by + 51);
     }
     var nx = x + S + 26, nw = w - S - 26 - bw - 20;
-    ctx.fillStyle = tx; var tf = 34; ctx.font = '600 ' + tf + 'px ' + F.sans; while (ctx.measureText('$pot · Expectativa do dólar').width > nw && tf > 22) { tf -= 2; ctx.font = '600 ' + tf + 'px ' + F.sans; }
-    ctx.fillText('$pot · Expectativa do dólar', nx, y + 48);
+    ctx.fillStyle = tx; var tf = 34; ctx.font = '600 ' + tf + 'px ' + F.sans; while (ctx.measureText('Spot · Expectativa do dólar').width > nw && tf > 22) { tf -= 2; ctx.font = '600 ' + tf + 'px ' + F.sans; }
+    ctx.fillText('Spot · Expectativa do dólar', nx, y + 48);
     ctx.fillStyle = su; ctx.font = '400 26px ' + F.sans; ctx.fillText('Acompanhe o dólar com o $pot', nx, y + 86);
   }
   // as imagens que já tinham desenho aprovado (recado e áudio) ganham a altura do Story sem mudar o desenho

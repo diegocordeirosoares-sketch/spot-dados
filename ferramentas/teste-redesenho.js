@@ -28,6 +28,10 @@ async function abrir(b, agora, ls) {
 }
 const texto = (p, s) => p.evaluate(s => { const e = document.querySelector(s); return e ? e.innerText.replace(/\s+/g, ' ').trim() : ''; }, s);
 (async () => {
+  // 16/12 (Diego): nome do app nas lojas e na tela inicial = "Spot · Expectativa do dólar" (o $pot fica no mascote e na marca)
+  { const fs = require('fs'), path = require('path'), R = path.join(__dirname, '..');
+    const mf = JSON.parse(fs.readFileSync(path.join(R, 'app/manifest.webmanifest'), 'utf8')), ix = fs.readFileSync(path.join(R, 'app/index.html'), 'utf8'), ios = fs.readFileSync(path.join(R, 'ios/project.yml'), 'utf8');
+    ok(mf.name === 'Spot · Expectativa do dólar' && mf.short_name === 'Spot' && /<title>Spot · Expectativa do dólar<\/title>/.test(ix) && /apple-mobile-web-app-title" content="Spot"/.test(ix) && !/CFBundleDisplayName: "\$pot"/.test(ios), 'nome do app: "Spot · Expectativa do dólar" (manifest, título, iPhone)'); }
   const b = await chromium.launch();
   // ---------- 1) Agenda · Vem aí às 11h05: próximo = fala do Fed às 15h15 ----------
   let { p, ctx } = await abrir(b, '2026-12-15T11:05:00-03:00');

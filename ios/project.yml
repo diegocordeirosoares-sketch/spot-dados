@@ -40,7 +40,7 @@ targets:
     info:
       path: Spot/Info.plist
       properties:
-        CFBundleDisplayName: "$pot"
+        CFBundleDisplayName: "Spot"
         CFBundleDevelopmentRegion: pt-BR
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
@@ -80,7 +80,7 @@ targets:
     info:
       path: SpotWidget/Info.plist
       properties:
-        CFBundleDisplayName: "$pot"
+        CFBundleDisplayName: "Spot"
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         NSExtension:
