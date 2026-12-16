@@ -1,0 +1,12 @@
+{
+  "id": "20261216-175047-fechamento-46bb",
+  "tipo": "fechamento",
+  "titulo": "Fechamento do câmbio - 16/12",
+  "texto": "*FECHAMENTO DO CÂMBIO - 16/12*\n\n• *Dólar:* R$ 5,776 (+0,08%) ▲\n• *PTAX dólar:* R$ 5,7691\n• *PTAX euro:* R$ 6,1643\n• *Ibovespa:* perto de 163,9 mil (+0,9%)\n\n*O filme do dia*\n• *Abertura:* dólar subiu até 0,5% com a moeda mais forte no mundo, mas virou para queda antes das 10h.\n• *10h30:* vendas no varejo dos EUA ficaram estáveis, dentro do esperado; sem reação no câmbio.\n• *14h30:* fluxo cambial teve saída de US$ 1,5 bilhão na semana passada; no mês, saldo positivo de US$ 208 milhões.\n\n*Em uma frase:* o dólar subiu 0,8% no mundo e o real segurou; segundo dia seguido quase parado.\n\n*Quinta (17/12):* Congresso vota o Orçamento de 2027.\n\n_Mesa de Câmbio_\n_Informação para decisões financeiras._",
+  "resumo": "Dólar fecha em leve alta de 0,08%, segundo dia seguido quase parado",
+  "criadoEm": "2026-12-16T17:50:47-03:00",
+  "origem": "rotina",
+  "bloqueio": [
+    "+0,08% não bate com a variação calculada (-0.12%)"
+  ]
+}
