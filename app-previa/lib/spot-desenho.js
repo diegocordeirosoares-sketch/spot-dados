@@ -136,7 +136,7 @@
     g.appendChild(p);
     var num = Math.abs(v).toFixed(2).replace('.', ',');
     if (num.length > 4) num = Math.abs(v).toFixed(1).replace('.', ',');
-    var t = el('text', { x: 206, y: 201, 'text-anchor': 'middle', fill: cor, 'font-size': 42, 'font-weight': 700,
+    var t = el('text', { x: 206, y: 201, 'text-anchor': 'middle', fill: cor, 'font-size': 38, 'font-weight': 700,
       'font-family': 'SpotInter,Inter,system-ui,-apple-system,Segoe UI,sans-serif', 'letter-spacing': '-1.5' });
     t.textContent = num + '%';
     g.appendChild(t);

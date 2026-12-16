@@ -221,7 +221,7 @@
     return '<div class="fita" data-modo="' + estado.fita + '">' +
       '<div class="fita-graf"><div class="fita-leg leg">' + (AG2 ? '' : legendaHTML(d)) + '</div><div class="fig" id="fig"><svg role="group" aria-label="Gráfico do dólar à vista. Use as setas para ir de um fato a outro."></svg></div><div class="fita-midia" id="fita-midia"></div></div>' +
       (EM_WEB ? '<div class="fita-semana"><span>Faixa da semana</span><b></b>' + botaoAlerta() + '<button type="button" class="graf-env" data-graf-env aria-label="Enviar o gráfico da semana">' + I_ENVIAR + '</button></div>' : '') +
-      (AG2 ? '<div class="fita-faixa ag2-faixa"><div class="ag2-leg leg">' + legendaHTML(d) + '</div><div class="ag2-bts">' + botaoAlerta() + '<button type="button" class="graf-env" data-graf-env aria-label="Enviar o gráfico do dia">' + I_ENVIAR + '</button><button type="button" class="stats-dobra" data-dobra aria-expanded="' + !!estado.statsAberto + '" aria-label="Faixa do dia, abertura, mínima e máxima"><span class="sr">' + faixaTxt + '</span><i aria-hidden="true"></i></button></div>' :
+      (AG2 ? '<div class="fita-faixa ag2-faixa"><div class="ag2-leg leg">' + legendaHTML(d) + '</div><div class="ag2-bts">' + botaoAlerta() + '<button type="button" class="graf-env" data-graf-env aria-label="Enviar o gráfico do dia">' + I_ENVIAR + '</button><button type="button" class="stats-dobra" data-dobra aria-expanded="' + !!estado.statsAberto + '" aria-label="Faixa do dia, abertura, mínima e máxima"><span class="sr">' + faixaTxt + '</span><i aria-hidden="true"></i></button></div></div><div class="ag2-stats">' :
       '<div class="fita-faixa">' + (EM_WEB ? botaoAlerta() + '<button type="button" class="graf-env" data-graf-env aria-label="Enviar o gráfico do dia">' + I_ENVIAR + '</button>' : '') + '<button type="button" class="stats-dobra" data-dobra aria-expanded="' + !!estado.statsAberto + '">' + faixaTxt + '<i aria-hidden="true"></i></button>') +
       '<div class="stats' + (!estado.statsAberto ? ' recolhido' : '') + '">' +
         '<div><span>' + (ab ? horaDe(ab.em) : 'Abertura') + '</span><b>' + (ab ? F.num(ab.valor, ab.casas || 3) : '—') + '</b></div>' +
@@ -3215,7 +3215,11 @@
     if (aba === 'agora') desenharGrafico();
     if (aba === 'meu' && estado.dados) renderMeu(estado.dados);
     if (AG2) try { figuraMeu(aba === 'meu'); } catch (e) {}
-    if (aba !== 'meu') estado.ckConta = null; // fora do Meu dólar, a checklist é a da conta mais próxima
+    if (aba !== 'meu') { estado.ckConta = null; estado.muAberto = ''; }
+    document.body.classList.remove('rolou-meu');
+    // 16/12 (Diego): cada aba abre no topo, também depois de montar a tela e no Safari (que rola a página inteira)
+    $('#rolagem').scrollTop = 0; try { if (window.scrollY) window.scrollTo(0, 0); } catch (e) {}
+    requestAnimationFrame(function () { var rl = $('#rolagem'); if (rl && estado.aba === aba && !ancora) rl.scrollTop = 0; }); // fora do Meu dólar, a checklist é a da conta mais próxima
     if (conversa) conversa.pausar(aba !== 'agora');
     if (ancora) { var el = document.getElementById(ancora); if (el) el.scrollIntoView({ block: 'start' }); }
     try { sessionStorage.setItem('spot-aba', aba); } catch (e) {}
@@ -3284,7 +3288,7 @@
     var md = e.target.closest('[data-mesa-dia]'); if (md) { conta('toque/mesa-cartao-dia'); var alvo = document.getElementById('mesa-' + md.dataset.mesaDia); if (alvo) alvo.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
     var fl = e.target.closest('[data-fato]'); if (fl) { selecionarPonto(fl.dataset.fato); return; }
     var dob = EM_WEB && e.target.closest('[data-dobra]');
-    if (dob) { estado.statsAberto = !estado.statsAberto; dob.setAttribute('aria-expanded', estado.statsAberto); var st = dob.nextElementSibling; if (st) st.classList.toggle('recolhido', !estado.statsAberto); return; }
+    if (dob) { estado.statsAberto = !estado.statsAberto; dob.setAttribute('aria-expanded', estado.statsAberto); var st = dob.nextElementSibling, fx = dob.closest('.fita-faixa'); if (!st && fx && fx.nextElementSibling && fx.nextElementSibling.classList.contains('ag2-stats')) st = fx.nextElementSibling.querySelector('.stats'); if (st) st.classList.toggle('recolhido', !estado.statsAberto); return; }
     if (EM_WEB && e.target.closest('[data-compartilhar]')) { fecharFolha(); compartilhar(); return; }
     var go = e.target.closest('[data-ir]');
     if (go) {
@@ -5354,7 +5358,7 @@
   }
   // depois de rolar ou trocar de aba, o $pot confere se precisa mudar de lugar
   // 07/12 (Diego): texto que sobe para trás do topo some aos poucos, em vez de parecer cortado
-  (function () { var rol = $('#rolagem'); if (!rol || !EM_WEB) return; var f = function () { document.body.classList.toggle('rolou-topo', rol.scrollTop > 4); }; rol.addEventListener('scroll', f, { passive: true }); f(); })();
+  (function () { var rol = $('#rolagem'); if (!rol || !EM_WEB) return; var f = function () { document.body.classList.toggle('rolou-topo', rol.scrollTop > 4); document.body.classList.toggle('rolou-meu', AG2 && estado.aba === 'meu' && rol.scrollTop > 60); }; rol.addEventListener('scroll', f, { passive: true }); f(); })();
   // 12/12: um pedido novo não adia o que já estava marcado para antes (o vigia da tela pedia de novo a cada mudança e o $pot ficava parado em cima da fala)
   var prazoLugar = 0, ultimoPedido = 0;
   function reposicionar(espera) {
