@@ -44,6 +44,9 @@ targets:
         CFBundleDevelopmentRegion: pt-BR
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        # 16/12: endereço que o app abre. Vazio = o app de sempre (app.mesadecambio.com.br/app/). Só o build de
+        # teste do TestFlight leva outro (ex.: /app-previa/), pelo campo "base" do Run workflow
+        SpotBase: "$(SPOT_BASE)"
         LSApplicationCategoryType: public.app-category.finance
         ITSAppUsesNonExemptEncryption: false
         INAlternativeAppNames:

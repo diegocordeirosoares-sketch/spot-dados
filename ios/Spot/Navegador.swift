@@ -13,6 +13,8 @@ final class Navegador: NSObject, ObservableObject {
     static var inicio: URL {
         // nos testes do Mac na nuvem o app abre a cópia local do site (-base http://localhost:8765/app/)
         if let b = UserDefaults.standard.string(forKey: "base"), let u = URL(string: b) { return u }
+        // 16/12: build de teste (TestFlight) pode abrir a prévia; só aceita endereço do próprio domínio
+        if let b = Bundle.main.object(forInfoDictionaryKey: "SpotBase") as? String, b.hasPrefix("https://" + dominio + "/"), let u = URL(string: b) { return u }
         return URL(string: "https://app.mesadecambio.com.br/app/")!
     }
     static let versao = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "1.0"
