@@ -3163,6 +3163,7 @@
     $('#rolagem').scrollTop = 0;
     if (aba === 'agora') desenharGrafico();
     if (aba === 'meu' && estado.dados) renderMeu(estado.dados);
+    if (AG2) try { figuraMeu(aba === 'meu'); } catch (e) {}
     if (conversa) conversa.pausar(aba !== 'agora');
     if (ancora) { var el = document.getElementById(ancora); if (el) el.scrollIntoView({ block: 'start' }); }
     try { sessionStorage.setItem('spot-aba', aba); } catch (e) {}
@@ -4293,8 +4294,8 @@
   function etapasDoSpot() {
     var fl = window.SpotPerfil ? faltaNoPerfil() : [], p = perfil() || {};
     return [
-      { t: 'Apelido', ok: !!window.SpotPerfil && fl.indexOf('apelido') < 0 }, { t: 'E-mail', ok: !!window.SpotPerfil && fl.indexOf('email') < 0 }, { t: 'Telefone', ok: !!window.SpotPerfil && fl.indexOf('telefone') < 0 },
-      { t: 'Meu lado', ok: !!p.lado }, { t: 'Vencimento', ok: vencs().some(function (x) { return x.data; }) }, { t: 'Alerta', ok: alertas().length > 0 }
+      { k: 'apelido', t: 'Apelido', pn: 'perfil', ok: !!window.SpotPerfil && fl.indexOf('apelido') < 0 }, { k: 'email', t: 'E-mail', pn: 'perfil', ok: !!window.SpotPerfil && fl.indexOf('email') < 0 }, { k: 'telefone', t: 'Telefone', pn: 'perfil', ok: !!window.SpotPerfil && fl.indexOf('telefone') < 0 },
+      { k: 'lado', t: 'Meu lado', pn: 'lado', ok: !!p.lado }, { k: 'venc', t: 'Data da conta', pn: 'vencs', ok: vencs().some(function (x) { return x.data; }) }, { k: 'alerta', t: 'Alerta de preço', pn: 'avisos', ok: alertas().length > 0 }
     ];
   }
   function folhaPainel() {
@@ -4317,15 +4318,28 @@
     // 16/12 (Diego): tracinhos no alto mostram as etapas que faltam para o $pot ficar completo (perfil em 3 passos, lado, vencimento, alerta)
     var et = AG2 ? etapasDoSpot() : null, nf = et ? et.filter(function (x) { return !x.ok; }).length : 0;
     // 16/12 (Diego): os tracinhos enchem sempre do início, um por etapa feita, em qualquer ordem (salteado confundia)
-    var etH = et && nf ? '<div class="pn-etapas" aria-label="' + (et.length - nf) + ' de ' + et.length + ' etapas feitas"><i class="pf-barra">' + et.map(function (x, i) { return '<b' + (i < et.length - nf ? ' class="ok"' : '') + '></b>'; }).join('') + '</i><small>' + (nf === 1 ? 'Falta 1 etapa' : 'Faltam ' + nf + ' etapas') + '</small></div>' : '';
+    var etH = et && nf ? '<div class="pn-etapas" aria-label="' + (et.length - nf) + ' de ' + et.length + ' etapas feitas"><i class="pf-barra">' + et.map(function (x, i) { return '<b' + (i < et.length - nf ? ' class="ok"' : '') + '></b>'; }).join('') + '</i><small>' + (et.length - nf) + ' de ' + et.length + '</small></div>' +
+      // 16/12 (Diego, regra dos 5 segundos): de cara, QUAIS etapas faltam, cada uma com um toque que leva direto a ela.
+      // A primeira vem acesa (é o próximo passo); as linhas do menu que têm etapa pendente ganham o ponto amarelo.
+      '<div class="pn-faltam"><small>' + (nf === 1 ? 'Falta só:' : 'Faltam:') + '</small>' + et.filter(function (x) { return !x.ok; }).map(function (x, i) { return '<button type="button" class="pn-falta-bt' + (i === 0 ? ' prox' : '') + '" data-pn-etapa="' + x.k + '">' + esc(x.t) + '</button>'; }).join('') + '</div>' : '';
     var fp = abrirFolha('<div class="pf-cab"><span class="pn-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('pn-') : '') + '</span><p>' + (ap ? 'Oi, ' + esc(ap) + '. ' : '') + 'Seus dados e o contato da Mesa.</p></div>' + etH + corpo, true, 'suspensa');
     fp.firstChild.classList.add('pn-' + estilo);
+    if (et) et.forEach(function (x) { if (!x.ok) { var l = fp.querySelector('[data-pn="' + x.pn + '"]'); if (l) l.classList.add('pn-pendente'); } });
     spotVivo(fp.querySelector('.pn-spot svg'), 'pn-');
     // 14/12: deslizar de volta para a esquerda fecha o menu (o caminho inverso do gesto que abre)
     var x0 = null, y0 = 0;
     fp.ontouchstart = function (e) { if (e.touches.length !== 1) { x0 = null; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; };
     fp.ontouchend = function (e) { if (x0 == null) return; var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null; if (dx < -60 && Math.abs(dx) > Math.abs(dy) * 1.8) { conta('deslize/painel-fecha'); fecharFolha(); } };
   }
+  // toque numa etapa que falta (menu da marca): vai direto ao passo
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-pn-etapa]'); if (!b) return;
+    var k = b.dataset.pnEtapa; conta('toque/painel/etapa-' + k); VOLTA_PAINEL = true;
+    if (k === 'apelido' || k === 'email' || k === 'telefone') return folhaPasso(k, { seguir: true });
+    if (k === 'lado') return acaoPainel('lado');
+    if (k === 'venc') return acaoPainel('vencs');
+    if (k === 'alerta') return folhaAlerta();
+  });
   function acaoPainel(id) {
     var d = estado.dados;
     VOLTA_PAINEL = id !== 'painel';
@@ -4771,6 +4785,26 @@
     g.innerHTML = FIG_DEFS + f;
     var ba = svg.querySelector('#' + pre + 'badge-art'); if (ba) { ba.setAttribute('x', '206'); ba.setAttribute('y', '14'); ba.setAttribute('width', '136'); ba.setAttribute('height', '136'); }
   }
+  // 16/12 (Diego): no Meu dólar o $pot de cima também leva na cabeça a figura do lado que a pessoa marcou no perfil
+  // (como na checklist). Ao sair da aba, volta a nota com a bandeira dos EUA.
+  function tipoMeu() {
+    var ev = eventoCheck(); if (ev) return ev.tipo;
+    var p = perfil() || {};
+    if (FIG_DO_TIPO[p.objetivo] && p.objetivo !== 'imovel') return p.objetivo;
+    return p.lado === 'recebe' ? 'recebe' : p.lado === 'paga' || p.lado === 'ambos' ? 'paga' : null;
+  }
+  var figMeuOrig = null;
+  function figuraMeu(on) {
+    var svg = spot && spot.el && spot.el.querySelector('svg.spot-svg'); if (!svg) return;
+    var pre = spot.prefixo, sym = svg.querySelector('#' + pre + 'v-note-mix'), ba = svg.querySelector('#' + pre + 'badge-art');
+    var g = sym && sym.querySelector('g:last-of-type'); if (!g || !ba) return;
+    if (!figMeuOrig) figMeuOrig = { t: g.getAttribute('transform'), h: g.innerHTML, ba: ['x', 'y', 'width', 'height'].map(function (a) { return ba.getAttribute(a); }) };
+    g.setAttribute('transform', figMeuOrig.t); g.innerHTML = figMeuOrig.h;
+    ['x', 'y', 'width', 'height'].forEach(function (a, i) { ba.setAttribute(a, figMeuOrig.ba[i]); });
+    var tp = on && tipoMeu();
+    svg.classList.toggle('com-figura', !!tp); document.body.classList.toggle('na-meu', !!tp);
+    if (tp) figuraCheck(svg, pre, tp);
+  }
   function cabCheck(titulo, sub) {
     return '<div class="fc-cab ck-cab"><span class="fc-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('ck-') : '') + '</span><div><h3>' + titulo + '</h3>' + (sub ? '<p>' + sub + '</p>' : '') + '</div><button type="button" class="fc-x" data-fechar aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
   }
@@ -4818,8 +4852,9 @@
       var dfOk = df && Math.abs(df.v) >= 1;
       h += '<button type="button" class="mu-hero" data-mu-conta="' + esc(top.id || '') + '"><span class="mu-l1"><small>' + esc(nomeFluxo(top)) + '</small>' + (top.data ? '<i>' + (n === 0 ? 'hoje' : n === 1 ? 'amanhã' : 'em ' + n + ' dias') + ' · ' + dataBR(top.data).slice(0, 5) + '</i>' : '<i class="mu-falta">falta a data</i>') + '</span>' +
         '<b class="mu-v">' + esc(valorTxt(top)) + '</b>' +
-        (cc ? '<span class="mu-hoje"><strong>' + cc.txt + '</strong> ' + (emBRL(top) ? 'em dólar' : 'em reais') + ' hoje</span>' +
-          (dfOk ? '<span class="mu-dif c-' + df.cls + '">' + (df.v > 0 ? '▲ ' : '▼ ') + esc(df.txt) + ' desde ' + esc(quandoAnotou(top.em || Date.now())) + '</span>' : '<span class="mu-dif">Dólar agora R$ ' + F.num(cot, 4) + '</span>') : '') +
+        // 16/12 (Diego): "texto colado no valor". Cada número ganha o seu rótulo em cima, lado a lado, com respiro
+        (cc ? '<span class="mu-par"><span class="mu-hoje"><small>' + (emBRL(top) ? 'Em dólar hoje' : 'Em reais hoje') + '</small><strong>' + cc.txt + '</strong></span>' +
+          (dfOk ? '<span class="mu-dif c-' + df.cls + '"><small>Desde ' + esc(quandoAnotou(top.em || Date.now())) + '</small><strong>' + (df.v > 0 ? '▲ ' : '▼ ') + esc(df.txt) + '</strong></span>' : '<span class="mu-dif"><small>Dólar agora</small><strong>R$ ' + F.num(cot, 4) + '</strong></span>') + '</span>' : '') +
         '<span class="mu-seta" aria-hidden="true">' + SETA_D + '</span></button>';
     } else {
       h += '<div class="mu-hero mu-vazio"><b>Quanto vale o seu dólar hoje?</b><p>Anote o valor e a data da sua conta em dólar. O $pot mostra quanto ela vale em reais e avisa antes do dia.</p><button type="button" class="mu-verde" data-mu-nova>Anotar valor e data</button></div>';
@@ -4857,6 +4892,7 @@
     h += '<div class="mu-atalhos"><button type="button" data-calc>' + ic(ICONES.conta, 18) + '<span><b>Fazer a conta</b><small>Dólar em reais</small></span></button><button type="button" data-quem>' + ic(ICONES.falar, 18) + '<span><b>Falar com a Mesa</b><small>Assessoria na sua operação</small></span></button></div>' +
       '<p class="folha-nota mu-nota">Fica guardado só neste aparelho. A Mesa não recebe esses dados.</p>' + RODAPE_ABA;
     pn.innerHTML = h;
+    if (estado.aba === 'meu') try { figuraMeu(true); } catch (e) {}
   }
   document.addEventListener('click', function (e) {
     if (!e.target.closest) return;

@@ -85,6 +85,15 @@ const texto = (p, s) => p.evaluate(s => { const e = document.querySelector(s); r
   ok(/Próximos vencimentos/.test(outras) && /12 mil/.test(outras) && !/250 mil/.test(outras), 'embaixo, os próximos vencimentos (sem repetir a do alto)');
   // 16/12 (Diego, rodada 2): cor pelo bolso (paga e o dólar subiu desde que anotou = vermelho) e o valor em dólar grande
   ok(await p.evaluate(() => { const x = document.querySelector('#p-meu .mu-hero .mu-dif'); return !!x && x.classList.contains('c-up') && /a mais/.test(x.textContent); }), 'quem paga: dólar subiu desde que anotou fica vermelho ("a mais")');
+  // 16/12 (Diego, rodada 3): "texto colado no valor": cada número com o rótulo em cima, separado do valor em dólar
+  ok(await p.evaluate(() => { const h = document.querySelector('#p-meu .mu-hero .mu-hoje'), v = document.querySelector('#p-meu .mu-hero .mu-v'), l = h && h.querySelector('small'), n = h && h.querySelector('strong');
+    if (!h || !l || !n || !v) return false; const rl = l.getBoundingClientRect(), rn = n.getBoundingClientRect(), rv = v.getBoundingClientRect();
+    return /Em reais hoje/.test(l.textContent) && rl.bottom <= rn.top + 1 && rn.top - rv.bottom >= 16; }), 'hero: "Em reais hoje" em cima do número, com respiro depois do valor em dólar');
+  // $pot de cima leva a figura do lado do perfil (quem paga: contêiner) no Meu dólar e volta à bandeira fora dela
+  ok(await p.evaluate(() => { const s = document.querySelector('.sw svg.spot-svg'), e = s && s.querySelector('.spot-etiqueta'); return !!s && s.classList.contains('com-figura') && !!s.querySelector('[id$="v-note-mix"] [filter]') && getComputedStyle(e).display !== 'none'; }), 'no Meu dólar o $pot mostra a figura do lado do perfil na cabeça');
+  await p.click('#t-agora'); await p.waitForTimeout(700);
+  ok(await p.evaluate(() => { const s = document.querySelector('.sw svg.spot-svg'); return !!s && !s.classList.contains('com-figura') && !s.querySelector('[id$="v-note-mix"] [filter]'); }), 'fora do Meu dólar o $pot volta à nota com a bandeira');
+  await p.click('#t-meu'); await p.waitForTimeout(900);
   ok(/^Até o pagamento · 20\/01/.test(await texto(p, '#p-meu .mu-check h2')), 'checklist com título principal: ' + await texto(p, '#p-meu .mu-check h2'));
   // bolinha sem ter visto os itens: avisa e deixa concluir
   await p.click('#p-meu [data-mu-fase-ok="30"]'); await p.waitForTimeout(600);
@@ -108,6 +117,14 @@ const texto = (p, s) => p.evaluate(s => { const e = document.querySelector(s); r
   await p.click('.marca-bt'); await p.waitForTimeout(700);
   const tr = await p.evaluate(() => [...document.querySelectorAll('.pn-etapas .pf-barra b')].map(b => b.classList.contains('ok') ? 1 : 0).join(''));
   ok(/^1*0*$/.test(tr) && tr.length === 6 && tr.indexOf('1') === 0, 'tracinhos do menu enchem do início (' + tr + ')');
+  // 16/12 (Diego, regra dos 5 segundos): o menu diz QUAIS etapas faltam, à vista, e cada uma leva direto ao passo
+  const fal = await p.evaluate(() => [...document.querySelectorAll('.pn-faltam [data-pn-etapa]')].map(b => b.dataset.pnEtapa + (b.classList.contains('prox') ? '*' : '')));
+  const nf = (tr.match(/0/g) || []).length;
+  ok(fal.length === nf && /\*$/.test(fal[0]) && fal.filter(x => /\*/.test(x)).length === 1, 'menu lista as ' + nf + ' etapas que faltam, a primeira acesa: ' + fal.join(' '));
+  ok(await p.evaluate(() => { const b = document.querySelector('.pn-faltam [data-pn-etapa]'); if (!b) return false; const r = b.getBoundingClientRect(); return r.top > 0 && r.bottom < innerHeight && r.height >= 30; }), 'etapas que faltam à vista no menu, com área de toque');
+  ok(await p.evaluate(() => document.querySelectorAll('#folha .pn-pendente').length >= 1), 'linhas do menu com etapa pendente ganham o ponto amarelo');
+  await p.click('.pn-faltam [data-pn-etapa]'); await p.waitForTimeout(800);
+  ok(await p.evaluate(() => !document.querySelector('#folha .pn-faltam') && !!document.querySelector('#folha input, #folha .roda, .sroda, #folha .mu-form, #folha [data-pf]')), 'tocar na etapa abre o passo dela');
   await ctx.close();
   await b.close(); console.log('falhas: ' + falhas); process.exit(falhas ? 1 : 0);
 })();

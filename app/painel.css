@@ -2678,7 +2678,7 @@ body.ag2 .mu-barra i{display:block;height:100%;background:#2FA866;border-radius:
 body.ag2 .mu-fase{display:flex;align-items:center;border-bottom:1px solid var(--border)}
 body.ag2 .mu-fase-b{flex:1;display:flex;align-items:center;gap:12px;padding:11px 0;border:0;background:none;color:inherit;font:inherit;text-align:left}
 body.ag2 .mu-fase-b b{display:block;font-size:15px;font-weight:600}
-body.ag2 .mu-fase-b small{display:block;font-size:12px;color:var(--text-muted);margin-top:1px}
+body.ag2 .mu-fase-b small{display:block;font-size:12.5px;color:var(--text-muted);margin-top:1px}
 body.ag2 .mu-circ{width:22px;height:22px;border-radius:50%;border:1.6px solid rgba(255,255,255,.35);display:grid;place-items:center;flex:0 0 auto}
 body.ag2 .mu-fase.feita .mu-circ{background:#2FA866;border-color:#2FA866}
 body.ag2 .mu-circ svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -2695,7 +2695,7 @@ body.ag2 .mu-ct .md-dia{width:42px;flex:0 0 auto;text-align:center;font-size:10.
 body.ag2 .mu-ct .md-dia b{display:block;font-size:17px;color:#fff;font-weight:650}
 body.ag2 .mu-ct-t{flex:1;min-width:0}
 body.ag2 .mu-ct-t b{display:block;font-size:14.5px;font-weight:600}
-body.ag2 .mu-ct-t small{display:block;font-size:12px;color:var(--text-muted);margin-top:1px}
+body.ag2 .mu-ct-t small{display:block;font-size:12.5px;color:var(--text-muted);margin-top:1px}
 body.ag2 .mu-ct-v{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
 body.ag2 .mu-atalhos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
 body.ag2 .mu-atalhos button{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;border:1px solid var(--border);background:var(--ag2-card,#16191D);color:inherit;font:inherit;text-align:left}
@@ -2791,11 +2791,16 @@ body.ag2 .pf-nota-spot svg{width:44px;height:auto;display:block}
    diferença na cor do bolso. Alerta vira uma linha com destaque amarelo (não compete com a conta). Títulos de seção iguais. */
 body.ag2 .mu-hero{padding:14px 36px 14px 16px}
 body.ag2 .mu-hero .mu-v{display:block;margin-top:8px;font-size:30px;line-height:1.05;font-weight:650;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
-body.ag2 .mu-hero .mu-hoje{display:block;margin-top:8px;font-size:13px;color:var(--text-muted)}
-body.ag2 .mu-hero .mu-hoje strong{font-size:16px;font-weight:650;color:#EEF0F2;font-variant-numeric:tabular-nums}
-body.ag2 .mu-hero .mu-dif{display:block;margin-top:4px;font-size:13px;font-weight:600;color:var(--text-muted);font-variant-numeric:tabular-nums}
-body.ag2 .mu-hero .mu-dif.c-up{color:#FF8A8E}
-body.ag2 .mu-hero .mu-dif.c-dn{color:#5EE0A0}
+/* 16/12 (Diego): "texto colado no valor" e "subtextos muito apagados". Rótulo pequeno EM CIMA de cada número,
+   os dois números lado a lado com um fio entre eles; textos de apoio do Meu dólar mais claros (contraste ~10:1) */
+body.ag2 #p-meu{--text-muted:#C2C7CD;--text-soft:#9EA5AC}
+body.ag2 .mu-hero .mu-par{display:flex;align-items:stretch;gap:14px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08)}
+body.ag2 .mu-hero .mu-hoje,body.ag2 .mu-hero .mu-dif{display:flex;flex-direction:column;gap:3px;min-width:0}
+body.ag2 .mu-hero .mu-dif{padding-left:14px;border-left:1px solid rgba(255,255,255,.1)}
+body.ag2 .mu-hero .mu-par small{font-size:12px;font-weight:500;color:var(--text-muted);letter-spacing:.1px}
+body.ag2 .mu-hero .mu-par strong{font-size:15.5px;font-weight:650;color:#EEF0F2;font-variant-numeric:tabular-nums;white-space:nowrap}
+body.ag2 .mu-hero .mu-dif.c-up strong{color:#FF8A8E}
+body.ag2 .mu-hero .mu-dif.c-dn strong{color:#5EE0A0}
 body.ag2 .mu-hero .mu-seta{position:absolute;right:14px;top:50%;margin-top:-7px;display:flex}
 body.ag2 .mu-hero .mu-seta svg{width:13px;height:13px;fill:none;stroke:var(--text-muted);stroke-width:1.6}
 body.ag2 .mu-alerta{margin-top:22px;padding:0;border:0;background:none}
@@ -2833,3 +2838,17 @@ body.ag2 h1.sr + .mesa-datas{margin-top:0}
 .folha-item .dd2{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
 .folha-item .dd2 .dd2-bts{position:sticky;bottom:0;z-index:1;background:#FBFAF7;padding-bottom:4px;box-shadow:0 -10px 12px -6px rgba(251,250,247,.95)}
 .folha-item .mi-nav{flex:none}
+
+/* 16/12 (Diego): no Meu dólar o $pot leva na cabeça a figura do lado do perfil, mesmo com novidades na Mesa
+   (o número de novidades continua, do outro lado da cabeça) */
+body.ag2.na-meu .sw.tem-novo .spot-etiqueta{display:inline!important}
+
+/* 16/12 (Diego, regra dos 5 segundos): no menu, quais etapas faltam, à vista e tocáveis */
+body.ag2 .pn-faltam{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-2px 0 12px}
+body.ag2 .pn-faltam small{font-size:12.5px;color:#6B6F75;margin-right:2px}
+body.ag2 .pn-falta-bt{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid #E2DED4;background:#fff;color:#1A1C1F;font-family:inherit;font-size:13px;font-weight:600;line-height:1}
+body.ag2 .pn-falta-bt:before{content:"";width:7px;height:7px;border-radius:50%;background:#E8C15A}
+body.ag2 .pn-falta-bt.prox{background:#1A1C1F;border-color:#1A1C1F;color:#fff}
+body.ag2 .pn-falta-bt.prox:after{content:"›";font-size:16px;margin-left:2px}
+body.ag2 .pn-pendente .pn-ic,body.ag2 .pn-pendente .pf-ic{position:relative}
+body.ag2 .pn-pendente .pn-ic:after,body.ag2 .pn-pendente .pf-ic:after{content:"";position:absolute;right:-1px;top:-1px;width:10px;height:10px;border-radius:50%;background:#E8C15A;box-shadow:0 0 0 2px #FAF8F3}
