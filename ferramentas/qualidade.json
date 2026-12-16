@@ -126,6 +126,13 @@
       "web": true
     },
     {
+      "nome": "Alerta de taxa avisa com o app fechado",
+      "cmd": "node ferramentas/teste-alerta-app-fechado.js",
+      "nivel": "critico",
+      "area": "alertas",
+      "web": true
+    },
+    {
       "nome": "Gráfico solta o dedo",
       "cmd": "node ferramentas/teste-grafico-solta.js",
       "nivel": "critico",
