@@ -21,7 +21,7 @@
     "fonte": "InfoMoney",
     "fonteUrl": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-16122026/"
   },
-  "resumo": "Dia de vendas no varejo dos Estados Unidos, às 10h30, e de fluxo cambial, às 14h30. Ontem o dólar fechou praticamente estável (-0,03%) depois de subir até 0,6% pela manhã. Nesta manhã o dólar ganha força no mundo, com bolsas da Europa e da Ásia em queda, enquanto os futuros de Nova York sobem.",
+  "resumo": "Dólar fechou em leve alta de 0,08%, mesmo com a moeda americana subindo 0,8% no mundo. Pela manhã chegou a subir 0,5% e virou para queda antes das 10h. As vendas no varejo dos Estados Unidos vieram dentro do esperado.",
   "serie": [
     {
       "id": "p0903",
@@ -297,5 +297,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-16T17:50:54-03:00"
+  "atualizadoEm": "2026-12-16T17:50:56-03:00"
 }
