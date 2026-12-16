@@ -4,7 +4,9 @@
 // "Com o app fechado, o aviso chega em até 5 minutos". Este teste confere que:
 //  1) com os avisos desligados, criar o alerta liga o aviso com o app fechado e manda o alerta ao servidor;
 //  2) com os avisos ligados, criar o alerta só sincroniza (não pede permissão de novo);
-//  3) a caixinha do alerta diz quando ele só aparece com o app aberto e liga ali mesmo.
+//  3) a caixinha do alerta diz quando ele só aparece com o app aberto e liga ali mesmo;
+//  4) (Diego 16/12) com alerta e avisos desligados, o $pot convida ao abrir, no máximo uma vez por dia, com botão que
+//     liga direto; "Agora não" dispensa até o dia seguinte; ligado ou sem alerta, não convida.
 const { chromium, devices } = require('playwright');
 let falhas = 0; const ok = (c, m) => { console.log((c ? 'ok ' : 'FALHA ') + m); if (!c) falhas++; };
 // SpotAvisos falso: o aparelho "pode" receber, a chamada ligar/sincronizar fica registrada em window.__av
@@ -19,17 +21,18 @@ const FALSO = `(function(){
     sincronizar:function(a){if(!ler().ligado)return Promise.resolve(null);window.__av.push({f:'sincronizar',a:JSON.parse(JSON.stringify(a||[]))});return Promise.resolve({ok:true});},
     trocarTextos:function(){return Promise.resolve();},puxar:function(){return Promise.resolve(null);}};
 })();`;
-async function abrir(b, init) {
+async function abrir(b, init, relogio) {
   const ctx = await b.newContext({ ...devices['iPhone 14'], serviceWorkers: 'block' });
   await ctx.route('**/economia.awesomeapi.com.br/**', r => r.abort());
   await ctx.route('https://spot-avisos.mesadecambio.workers.dev/**', r => r.fulfill({ contentType: 'application/json', body: '{}' }));
   await ctx.route('**/app/lib/avisos.js*', r => r.fulfill({ contentType: 'application/javascript', body: FALSO }));
   const p = await ctx.newPage(); p.on('pageerror', e => { falhas++; console.log('PAGEERR', e.message); });
+  if (relogio) await p.clock.install({ time: Date.now() });
   await p.addInitScript((init) => {
     if (sessionStorage.getItem('pronto')) return; sessionStorage.setItem('pronto', '1');
     ['spot-inicio-visto', 'spot-apelido-perguntou', 'spot-perfil-perguntou'].forEach(k => localStorage.setItem(k, '1'));
     localStorage.setItem('spot-instalar-fechado', '9999999999999'); localStorage.setItem('spot-usou', '{"tour":1,"alerta":1,"menu":1,"mesa":1}');
-    localStorage.setItem('spot-convite-avisos', '{"n":2,"ult":0,"fim":1}');
+    localStorage.setItem('spot-convite-avisos', JSON.stringify({ n: 2, ult: 0, fim: 1, diaAlerta: new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10) }));
     localStorage.setItem('spot-recados', JSON.stringify({ calar: 1, dia: new Date().toISOString().slice(0, 10), ja: {} }));
     Object.keys(init).forEach(k => localStorage.setItem(k, init[k]));
   }, init);
@@ -74,6 +77,33 @@ async function criar(p, valor) {
   if (await bt.count()) { await bt.click(); await p.waitForTimeout(500); }
   av = await p.evaluate(() => window.__av);
   ok(av.some(x => x.f === 'ligar' && x.a.some(y => y.valor === 5.1)), 'caixinha: o botão liga e manda o alerta antigo ao servidor');
+  await ctx.close();
+  // 4) convite diário do $pot
+  const ALERTA = JSON.stringify([{ valor: 5.1, dir: 'abaixo', criadoEm: Date.now() - 86400e3 }]);
+  const ONTEM = JSON.stringify({ n: 2, ult: 0, fim: 1, diaAlerta: '2000-01-01' });
+  const temConvite = p => p.evaluate(() => { const c = document.querySelector('.sp-convite'); return !!(c && c.offsetParent); });
+  const esperar = async (p) => { for (let i = 0; i < 40; i++) { if (await temConvite(p)) return true; await p.clock.runFor(2000); await p.waitForTimeout(100); } return temConvite(p); };
+  ({ ctx, p } = await abrir(b, { 'spot-alertas': ALERTA, 'spot-convite-avisos': ONTEM }, true));
+  ok(await esperar(p), 'convite: com alerta e avisos desligados, o $pot convida ao abrir');
+  const tc = await p.evaluate(() => (document.querySelector('.sp-convite') || {}).textContent || '');
+  ok(/alerta de R\$ 5,100 só aparece com o app aberto/.test(tc), 'convite: fala do alerta (' + tc.slice(0, 90) + ')');
+  await p.click('[data-cvt-sim]'); await p.waitForTimeout(400);
+  av = await p.evaluate(() => window.__av);
+  ok(av.some(x => x.f === 'ligar' && x.t === false && x.a.some(y => y.valor === 5.1)), 'convite: o botão liga direto e manda o alerta ao servidor');
+  await ctx.close();
+  ({ ctx, p } = await abrir(b, { 'spot-alertas': ALERTA, 'spot-convite-avisos': ONTEM }, true));
+  await esperar(p); await p.click('[data-cvt-nao]'); await p.waitForTimeout(500);
+  await p.reload(); await p.waitForTimeout(3000);
+  ok(!(await esperar(p)), 'convite: depois de "Agora não", não volta no mesmo dia');
+  await p.evaluate(() => { const g = JSON.parse(localStorage.getItem('spot-convite-avisos')); g.diaAlerta = '2000-01-01'; localStorage.setItem('spot-convite-avisos', JSON.stringify(g)); });
+  await p.reload(); await p.waitForTimeout(3000);
+  ok(await esperar(p), 'convite: no dia seguinte volta (enquanto não ligar)');
+  await ctx.close();
+  ({ ctx, p } = await abrir(b, { 'spot-alertas': ALERTA, 'spot-convite-avisos': ONTEM, 'spot-avisos': '{"ligado":true,"textos":false}' }, true));
+  ok(!(await esperar(p)), 'convite: com os avisos ligados, não convida');
+  await ctx.close();
+  ({ ctx, p } = await abrir(b, { 'spot-convite-avisos': ONTEM }, true));
+  ok(!(await esperar(p)), 'convite: sem alerta (e convite geral já usado), não convida');
   await ctx.close();
   console.log('falhas: ' + falhas); await b.close(); process.exit(falhas ? 1 : 0);
 })();

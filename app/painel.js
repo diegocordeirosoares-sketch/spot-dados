@@ -4877,22 +4877,33 @@
   // já usa o app com os avisos desligados, numa abertura tranquila. "Agora não" espera 3 dias; no máximo 2 convites.
   // O botão liga direto (o pedido de permissão do iPhone precisa vir de um toque, e vem).
   function regConvite() { try { return JSON.parse(localStorage.getItem('spot-convite-avisos')) || { n: 0, ult: 0 }; } catch (e) { return { n: 0, ult: 0 }; } }
+  // 16/12 (Diego, depois do alerta da Laís): quem tem alerta de preço com os avisos desligados recebe o convite
+  // no máximo uma vez por dia, ao abrir, até ligar ou não ter mais alerta. "Agora não" dispensa até o dia seguinte.
+  function conviteDeAlerta() {
+    var A = window.SpotAvisos; if (!EM_WEB || !A || !spot || A.situacao() !== 'pode' || A.ligado() || !alertas().length) return false;
+    return regConvite().diaAlerta !== hojeBR();
+  }
   function podeConvidar() {
     var A = window.SpotAvisos; if (!EM_WEB || !A || !spot || A.situacao() !== 'pode' || A.ligado()) return false;
+    if (conviteDeAlerta()) return true;
     var g = regConvite(); return !g.fim && g.n < 2 && Date.now() - (g.ult || 0) > 3 * 864e5;
   }
   function convidarAvisos(origem) {
     if (!podeConvidar() || ocupado() || document.querySelector('.rc-fundo, .sroda, .tour')) return false;
     var r = retSpot(); if (!r) return false;
-    var g = regConvite(); g.n = (g.n || 0) + 1; g.ult = Date.now(); try { localStorage.setItem('spot-convite-avisos', JSON.stringify(g)); } catch (e) {}
-    conta('convite-avisos/' + (origem || 'abertura'));
+    var g = regConvite(), deAlerta = conviteDeAlerta(), al = alertas()[0];
+    if (deAlerta) g.diaAlerta = hojeBR(); else { g.n = (g.n || 0) + 1; g.ult = Date.now(); }
+    try { localStorage.setItem('spot-convite-avisos', JSON.stringify(g)); } catch (e) {}
+    conta('convite-avisos/' + (deAlerta ? 'alerta' : origem || 'abertura'));
     if (conversa) conversa.pausar(true);
     var o = document.createElement('div'); o.className = 'rc-fundo cvt-fundo';
     var sp = document.createElement('div'); sp.className = 'rc-spot'; sp.setAttribute('aria-hidden', 'true'); sp.innerHTML = SpotDesenho.svg('rc-');
     sp.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
     var b = document.createElement('div'); b.className = 'sp-recado sp-convite'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', 'Ligar os alertas');
-    b.innerHTML = '<div class="spr-corpo"><span class="spr-t" data-cvt-t>Quer que eu te avise quando algo mexer com o dólar?</span><small data-cvt-s>Chega como mensagem no celular, mesmo com o app fechado. Dá para desligar no menu da Mesa.</small>' +
-      '<div class="cvt-bts"><button type="button" class="cvt-sim" data-cvt-sim>Ligar os alertas</button><button type="button" class="cvt-nao" data-cvt-nao>Agora não</button></div></div>';
+    b.innerHTML = '<div class="spr-corpo">' + (deAlerta
+      ? '<span class="spr-t" data-cvt-t>Seu alerta de R$ ' + F.num(al.valor, 3) + ' só aparece com o app aberto.</span><small data-cvt-s>Quer que eu avise também com o app fechado, como mensagem no celular?</small>'
+      : '<span class="spr-t" data-cvt-t>Quer que eu te avise quando algo mexer com o dólar?</span><small data-cvt-s>Chega como mensagem no celular, mesmo com o app fechado. Dá para desligar no menu da Mesa.</small>') +
+      '<div class="cvt-bts"><button type="button" class="cvt-sim" data-cvt-sim>' + (deAlerta ? 'Ativar agora' : 'Ligar os alertas') + '</button><button type="button" class="cvt-nao" data-cvt-nao>Agora não</button></div></div>';
     o.appendChild(sp); o.appendChild(b); document.body.appendChild(o);
     esconderSpot(true); spotVivo(sp.querySelector('svg'), 'rc-', { olhos: 'wink' });
     var W = innerWidth, bw = Math.min(292, W - 32); b.style.width = bw + 'px';
@@ -4908,9 +4919,9 @@
     o.addEventListener('click', function (e) {
       if (e.target.closest('[data-cvt-sim]')) {
         conta('convite-avisos/ligar'); bts.innerHTML = ''; tt.textContent = 'Ligando…'; ts.textContent = '';
-        SpotAvisos.ligar(alertas(), true).then(function () {
+        SpotAvisos.ligar(alertas(), !deAlerta).then(function () {
           var g2 = regConvite(); g2.fim = 1; try { localStorage.setItem('spot-convite-avisos', JSON.stringify(g2)); } catch (x) {}
-          tt.textContent = 'Pronto, alertas ligados.'; ts.textContent = 'Mandei um aviso de teste. Para mudar, é no menu da Mesa.'; spotVivo(sp.querySelector('svg'), 'rc-', { olhos: 'wide' }); setTimeout(fim, 2600);
+          tt.textContent = deAlerta ? 'Pronto, te aviso com o app fechado.' : 'Pronto, alertas ligados.'; ts.textContent = 'Mandei um aviso de teste. Para mudar, é no menu da Mesa.'; spotVivo(sp.querySelector('svg'), 'rc-', { olhos: 'wide' }); setTimeout(fim, 2600);
         }).catch(function (er) {
           tt.textContent = er && er.message === 'negado' ? 'Tudo bem, fica desligado.' : 'Não consegui ligar agora.'; ts.textContent = 'Quando quiser, os alertas ficam no menu da Mesa.'; setTimeout(fim, 3200);
         });
