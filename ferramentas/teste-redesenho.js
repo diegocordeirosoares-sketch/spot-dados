@@ -38,7 +38,7 @@ const texto = (p, s) => p.evaluate(s => { const e = document.querySelector(s); r
   const dest = await texto(p, '.vm-dest');
   ok(/Em 4h10/.test(dest) && /15h15/.test(dest) && /Williams/.test(dest), 'próximo evento em destaque com a contagem "Em 4h10": ' + dest.slice(0, 120));
   ok(/Já divulgados/i.test(vem) && /Ata do Copom/.test(vem), 'já divulgados embaixo (Ata do Copom)');
-  ok((vem.match(/15\/12|15 de dezembro/g) || []).length <= 1, 'a data aparece uma vez só');
+  ok(!/15\/12|15 de dezembro|Terça/.test(vem), 'a data não se repete (já está no alto)');
   // ---------- 2) Mesa: um dia por vez, filtros, sem "Análise" ----------
   await p.click('#t-mesa'); await p.waitForTimeout(1500);
   const d0 = await texto(p, '.mesa-datas');
@@ -50,6 +50,9 @@ const texto = (p, s) => p.evaluate(s => { const e = document.querySelector(s); r
   ok(d1 !== d0 && /14 de dezembro/.test(d1), '‹ troca para o dia anterior: ' + d1);
   await p.click('#p-mesa [data-mesa-ir][aria-label="Próximo dia"]'); await p.waitForTimeout(700);
   await p.click('#p-mesa [data-mesa-filtros]'); await p.waitForTimeout(400);
+  ok(!/recentes primeiro/i.test(await texto(p, '#p-mesa')), 'sem "Mais recentes primeiro" (Diego: o usuário já entende)');
+  ok(await p.evaluate(() => { const h = document.querySelector('#p-mesa h1'); return !h || h.getBoundingClientRect().height <= 1; }), 'Mesa sem o título grande (a aba acesa já diz)');
+  ok(await p.evaluate(() => { const i = document.querySelector('.doca-ind'), t = document.querySelector('#t-mesa'); if (!i || !t) return false; const a = i.getBoundingClientRect(), b = t.getBoundingClientRect(); return Math.abs(a.left - b.left) < 2 && Math.abs(a.width - b.width) < 2 && getComputedStyle(t.querySelector('.doca-ic')).color === 'rgb(76, 199, 127)'; }), 'doca: a moedinha fica sobre a aba aberta e o ícone dela fica verde');
   ok(await p.locator('#p-mesa [data-mesa-filtro]').count() === 5, 'o + abre 5 filtros (tudo, observações, dados, notícias, áudios e vídeos)');
   const todas = await p.locator('#p-mesa .mesa-lista li').count();
   await p.click('#p-mesa [data-mesa-filtro="dado"]'); await p.waitForTimeout(500);
@@ -62,6 +65,7 @@ const texto = (p, s) => p.evaluate(s => { const e = document.querySelector(s); r
   const card = await texto(p, '#folha');
   ok(/Dado divulgado/.test(card) && /IGP-10/.test(card), 'card aberto: rótulo "Dado divulgado" e título');
   ok(/Proje[çc][ãa]o/.test(card), 'card aberto: projeção ao lado do resultado');
+  ok(/O que é o IGP\?/.test(card) && /Por que importa para o dólar/.test(card), 'card aberto: explica a sigla e por que importa');
   ok(await p.locator('#folha [data-item-grafico]').count() === 1 && /Enviar/.test(card), 'card aberto: botões "No gráfico" e "Enviar"');
   await ctx.close();
   // ---------- 4) Meu dólar ----------
@@ -76,7 +80,17 @@ const texto = (p, s) => p.evaluate(s => { const e = document.querySelector(s); r
   const hero = await texto(p, '#p-meu .mu-hero');
   ok(/250 mil/.test(hero) && /20\/01/.test(hero), 'no alto, a conta mais próxima (US$ 250 mil, vence 20/01): ' + hero.slice(0, 100));
   const outras = await texto(p, '#p-meu .mu-contas');
-  ok(/Outras contas/.test(outras) && /12 mil/.test(outras) && !/250 mil/.test(outras), 'embaixo, as outras contas (sem repetir a do alto)');
+  ok(/Próximos vencimentos/.test(outras) && /12 mil/.test(outras) && !/250 mil/.test(outras), 'embaixo, os próximos vencimentos (sem repetir a do alto)');
+  // 16/12 (Diego, rodada 2): cor pelo bolso (paga e o dólar subiu desde que anotou = vermelho) e o valor em dólar grande
+  ok(await p.evaluate(() => { const x = document.querySelector('#p-meu .mu-hero .mu-dif'); return !!x && x.classList.contains('c-up') && /a mais/.test(x.textContent); }), 'quem paga: dólar subiu desde que anotou fica vermelho ("a mais")');
+  ok(/^Até o pagamento · 20\/01/.test(await texto(p, '#p-meu .mu-check h2')), 'checklist com título principal: ' + await texto(p, '#p-meu .mu-check h2'));
+  // bolinha sem ter visto os itens: avisa e deixa concluir
+  await p.click('#p-meu [data-mu-fase-ok="30"]'); await p.waitForTimeout(600);
+  ok(/ainda não abriu/.test(await texto(p, '#folha')) && await p.locator('#folha [data-mu-fase-sim]').count() === 1, 'concluir etapa sem ver os itens: o $pot avisa, com "Concluir etapa"');
+  await p.click('#folha [data-mu-fase-sim]'); await p.waitForTimeout(700);
+  const ck = await p.evaluate(() => JSON.parse(localStorage.getItem('spot-checks') || '{}'));
+  ok(ck.v1 && Object.keys(ck.v1).length >= 3, 'mesmo assim conclui a etapa inteira (' + JSON.stringify(ck.v1 || {}) + ')');
+  ok(await p.evaluate(() => { const f = document.querySelector('#p-meu .mu-fase'); return f && f.classList.contains('feita'); }), 'a etapa aparece feita');
   ok(await p.locator('#p-meu [data-mu-nova]').count() === 1, 'botão + para anotar outra conta');
   ok(await p.locator('#p-meu [disabled], #p-meu .cadeado, #p-meu .ck-trava').count() === 0, 'nada bloqueado (sem cadeado)');
   const al = p.locator('#p-meu [data-ck-alarme]');

@@ -315,7 +315,8 @@
     var cc = contaDe(p, cot), df = p.cotAnotada ? difDe(p, cot, p.cotAnotada) : null;
     var dif = df && Math.abs(df.v) >= 1 && p.em ? '<small class="c-' + df.cls + '">' + (df.v > 0 ? '+ ' : '− ') + df.txt.replace(/ a (mais|menos)$/, '') + ' desde ' + quandoAnotou(p.em) + '</small>' : '<small>' + esc(valorTxt(p)) + ' ' + cc.verbo + ' hoje</small>';
     var de = p.venc ? ' de ' + p.venc.slice(8, 10) + '/' + p.venc.slice(5, 7) : '';
-    return '<button type="button" class="ag2-card ag2-meu" data-meu aria-label="Meu dólar: ' + esc((nomeDaPessoa() ? nomeDaPessoa() + ', seus ' : 'Seus ') + valorTxt(p) + de + ' ' + cc.verbo + ' hoje ' + cc.txt) + (df ? ', ' + esc(df.txt) + ' desde ' + esc(quandoAnotou(p.em)) : '') + '"><span class="ag2-rot">Meu dólar<em>' + esc(valorTxt(p)) + '</em>' + SETA_D + '</span><b class="ag2-val">' + cc.txt + '</b>' + dif + '</button>';
+    return '<button type="button" class="ag2-card ag2-meu" data-meu aria-label="Meu dólar: ' + esc((nomeDaPessoa() ? nomeDaPessoa() + ', seus ' : 'Seus ') + valorTxt(p) + de + ' ' + cc.verbo + ' hoje ' + cc.txt) + (df ? ', ' + esc(df.txt) + ' desde ' + esc(quandoAnotou(p.em)) : '') + '"><span class="ag2-rot">Meu dólar' + SETA_D + '</span><b class="ag2-val">' + esc(valorTxt(p)) + '</b><small class="ag2-hoje">' + cc.txt + ' hoje</small>' + (df && Math.abs(df.v) >= 1 && p.em ? dif : '') + '</button>';
+    // 16/12 (Diego): o valor da conta (em dólar) é o que a pessoa reconhece: vem grande; o valor em reais e a diferença embaixo
   }
   function cartaoVem(d) {
     var v = vemAi(d);
@@ -1203,7 +1204,7 @@
         (e.resultado && e.fonte ? '<span class="vm-fonte">' + esc(e.fonte) + ' · Resultado</span>' : '') +
         (!feito ? eEuHTML(e, 'ag-' + e.id) : '') + '</div></article>';
     }
-    var html = blocoAviso(d) + '<h1 class="sec vm-tit">Agenda <i>·</i> Vem aí</h1><p class="sub">' + esc(maiuscula(ph.weekday) + ', ' + (+ph.day) + ' de ' + MESES_LONGO[+ph.month - 1]) + ' · horário de Brasília' + (deHoje.length ? ' · ' + deHoje.length + (deHoje.length === 1 ? ' evento' : ' eventos') : '') + '</p>';
+    var html = blocoAviso(d) + '<h1 class="sec vm-tit">Agenda <i>·</i> Vem aí</h1><p class="sub">Horário de Brasília' + (deHoje.length ? ' · ' + deHoje.length + (deHoje.length === 1 ? ' evento hoje' : ' eventos hoje') : '') + '</p>'; // 16/12 (Diego): a data já está no alto, não repete
     if (prox) {
       var t = new Date(prox.em), ehHoje = F.dataISO(prox.em) === hojeISO, cd = ehHoje ? contagem(t - agora) : diaRot(F.dataISO(prox.em));
       html += '<article class="vm-dest" id="vm-prox"><div class="vm-dest-h"><span>Próximo</span>' + pais(prox) + '<span class="cd">' + I.relogio + esc(cd || '') + '</span></div>' +
@@ -1395,7 +1396,27 @@
     au.playbackRate = au.defaultPlaybackRate = velAudio();
     var dur = function () { return isFinite(au.duration) && au.duration > 0 ? au.duration : (a.dur || 0); };
     var estadoBt = function () { var t = !au.paused; o.classList.toggle('tocando', t); bt.setAttribute('aria-label', t ? 'Pausar' : 'Tocar o áudio'); };
-    au.addEventListener('play', estadoBt); au.addEventListener('pause', estadoBt); au.addEventListener('ended', function () { estadoBt(); au.currentTime = 0; });
+    au.addEventListener('play', estadoBt); au.addEventListener('pause', estadoBt);
+    // 16/12 (Diego): quando o áudio começa, o $pot recolhe as orelhas, entra no olho do botão de play e some;
+    // o Diego vai para o centro do cartão (quem fala é ele)
+    if (AG2) au.addEventListener('play', function entra() {
+      au.removeEventListener('play', entra);
+      setTimeout(entrar, 1400); // primeiro a pessoa vê os dois juntos
+    });
+    function entrar() {
+      var sp = o.querySelector('.ou-duo .ou-spot'), ft = o.querySelector('.ou-foto'); if (!sp || !ft || o.classList.contains('ou-entrou')) return;
+      var rs = sp.getBoundingClientRect(), rb = bt.getBoundingClientRect();
+      sp.style.setProperty('--dx', (rb.left + rb.width / 2 - (rs.left + rs.width / 2)).toFixed(0) + 'px');
+      sp.style.setProperty('--dy', (rb.top + rb.height / 2 - (rs.top + rs.height / 2)).toFixed(0) + 'px');
+      o.classList.add('ou-entrou');
+      var fim = function () {
+        var x0 = ft.getBoundingClientRect().left; o.classList.add('ou-so-diego');
+        var x1 = ft.getBoundingClientRect().left; ft.style.transition = 'none'; ft.style.transform = 'translateX(' + (x0 - x1).toFixed(0) + 'px)';
+        void ft.offsetWidth; ft.style.transition = ''; ft.style.transform = '';
+        bt.classList.add('ou-engoliu'); setTimeout(function () { bt.classList.remove('ou-engoliu'); }, 600);
+      };
+      if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) fim(); else setTimeout(fim, 1150);
+    } au.addEventListener('ended', function () { estadoBt(); au.currentTime = 0; });
     au.addEventListener('loadedmetadata', function () { if (dur()) tD.textContent = mmss(dur()); });
     var onda = ondaAudio(a.url), clip = o.querySelector('#ou-clip rect'), ponto = o.querySelector('.ou-ponto');
     function marcar(fr) { fr = Math.max(0, Math.min(1, fr)); clip.setAttribute('width', (fr * 300).toFixed(1)); ponto.style.left = 'calc(19px + ' + (fr * 100) + '% - ' + (fr * 38).toFixed(2) + 'px)'; ponto.style.top = onda.y(fr).toFixed(1) + 'px'; }
@@ -1956,6 +1977,9 @@
     { k: 'Payroll', re: /\bpayroll\b/i, o: 'É o relatório mensal de emprego dos EUA. Sai em geral na primeira sexta-feira do mês.', p: 'Emprego forte nos EUA pode adiar cortes de juros por lá. Juro alto nos EUA atrai dinheiro do mundo todo e tende a fortalecer o dólar, aqui também.' },
     { k: 'CPI', re: /\bCPI\b/, o: 'É a inflação ao consumidor dos EUA, divulgada todo mês.', p: 'Inflação alta nos EUA pode fazer o Fed segurar os juros altos por mais tempo. Isso tende a fortalecer o dólar no mundo todo.' },
     { k: 'PCE', re: /\bPCE\b/, o: 'É a medida de inflação dos EUA que o Fed mais acompanha. Olha os gastos das famílias americanas.', p: 'É a régua que o Fed usa para decidir os juros. Se vem alta, os cortes podem demorar, e o dólar tende a ganhar força.' },
+    // 16/12 (Diego): o card aberto explica a sigla e por que o dado importa
+    { k: 'PPI', re: /\bPPI\b|infla[çc][ãa]o ao produtor/i, o: 'É a inflação ao produtor dos EUA. Mede quanto sobem os preços na porta da fábrica e no atacado, antes de chegarem ao consumidor.', p: 'Costuma antecipar a inflação ao consumidor (CPI). Preço subindo na fábrica pode fazer o Fed segurar os juros altos por mais tempo, e juro alto lá fora tende a fortalecer o dólar no mundo.' },
+    { k: 'IGP', re: /\bIGP(-10|-M|-DI)?\b/i, o: 'É a família de índices de inflação da FGV (IGP-10, IGP-M e IGP-DI). Mistura preços no atacado, ao consumidor e da construção. O IGP-M corrige muitos aluguéis.', p: 'Pesa muito o preço das matérias-primas e do próprio dólar. Mostra a pressão de custos que pode chegar ao consumidor e entra na conta do Banco Central sobre os juros.' },
     // 13/12 (Diego): explicar quem decide (Fomc lá, Copom aqui) e por que acompanhar
     { k: 'Copom', re: /\bCopom\b|\bSelic\b/i, o: 'O Copom é o Comitê de Política Monetária do Banco Central do Brasil. É ele que decide a Selic, a taxa básica de juros do país, em reuniões a cada 45 dias, mais ou menos.', p: 'A Selic mexe no custo do dinheiro e no dólar. Juro alto no Brasil atrai dinheiro de fora e tende a fortalecer o real. Corte de juros pode tirar esse atrativo, e o dólar pode subir. Para quem paga ou recebe em dólar, a decisão pode mudar o preço da próxima operação.' },
     { k: 'Fed', re: /\bFed\b|\bFOMC\b/, o: 'É o Banco Central dos EUA. Quem decide os juros lá é o FOMC, o comitê de política monetária do Fed, assim como o Copom decide a Selic no Brasil. Ele se reúne oito vezes por ano.', p: 'Os juros americanos são a referência para o mundo todo. Quando o Fed mexe neles, o dinheiro do mundo muda de lugar. Juro mais alto nos EUA tende a fortalecer o dólar; corte costuma aliviar. Por isso a decisão pode chegar ao seu câmbio aqui no Brasil no mesmo dia.' },
@@ -2719,7 +2743,8 @@
   function mesaTopo2(d, dias, diaSel) {
     var i = dias.map(function (x) { return x.data; }).indexOf(diaSel), ant = dias[i + 1], prox = dias[i - 1];
     var pp = F.partesBR(diaSel + 'T12:00:00-03:00'), rot = maiuscula(pp.weekday.replace('-feira', '')) + ', ' + (+pp.day) + ' de ' + MESES_LONGO[+pp.month - 1];
-    return '<h1 class="sec mesa-tit">Mesa</h1><p class="sub">O mercado, explicado ao longo do dia.</p>' +
+    // 16/12 (Diego): sem o título grande "Mesa"; a aba acesa na doca já diz onde a pessoa está. A data abre a tela.
+    return '<h1 class="sr">Mesa</h1>' +
       '<div class="mesa-datas"><button type="button" data-mesa-ir="' + (ant ? ant.data : '') + '"' + (ant ? '' : ' disabled') + ' aria-label="Dia anterior"><svg viewBox="0 0 12 12"><path d="M7.5 2.5L4 6l3.5 3.5"/></svg></button>' +
       '<b>' + esc(diaSel === hojeData(d) && diaSel === SpotDados.hojeBR() ? 'Hoje, ' + (+pp.day) + ' de ' + MESES_LONGO[+pp.month - 1] : rot) + '</b>' +
       '<button type="button" data-mesa-ir="' + (prox ? prox.data : '') + '"' + (prox ? '' : ' disabled') + ' aria-label="Próximo dia"><svg viewBox="0 0 12 12"><path d="M4.5 2.5L8 6l-3.5 3.5"/></svg></button></div>';
@@ -2870,7 +2895,7 @@
     else if (AG2) html += '<p class="fl-vazio">Nenhum cartão neste dia.</p>';
     if (AG2) html += mesaAtalhos2(diaSel);
     // linhas no formato do "O que mexeu", por dia
-    html += AG2 ? '<div class="sec-h mesa-fatos-h"><div><h2>Fatos do dia</h2><small>Mais recentes primeiro</small></div><button type="button" class="mesa-mais' + (estado.mesaFiltros ? ' on' : '') + '" data-mesa-filtros aria-expanded="' + !!estado.mesaFiltros + '" aria-label="Filtrar: dados, notícias, áudios e vídeos"><i></i></button></div>' + (estado.mesaFiltros ? mesaFiltros2() : '')
+    html += AG2 ? '<div class="sec-h mesa-fatos-h"><div><h2>Fatos do dia</h2></div><button type="button" class="mesa-mais' + (estado.mesaFiltros ? ' on' : '') + '" data-mesa-filtros aria-expanded="' + !!estado.mesaFiltros + '" aria-label="Filtrar: dados, notícias, áudios e vídeos"><i></i></button></div>' + (estado.mesaFiltros ? mesaFiltros2() : '')
       : '<div class="sec-h"><h2>Linha do tempo</h2><span>' + dias.length + (dias.length === 1 ? ' dia' : ' dias') + '</span></div>';
     (AG2 ? semana : dias).forEach(function (x) {
       var s = x.d.serie || [], fc = fechamentoDia(x), sg = sinal(fc.pct), linhas = [];
@@ -2935,7 +2960,9 @@
       (o.proj || o.ant ? '<div class="dd2-duas">' + (o.proj ? '<span><small>Projeção</small><b>' + esc(o.proj) + '</b></span>' : '') + (o.ant ? '<span><small>' + esc(o.ant.rot) + '</small><b>' + esc(o.ant.v) + '</b></span>' : '') + '</div>' : '') +
       (o.extra ? '<p class="dd2-extra">' + esc(o.extra) + '</p>' : '') +
       (o.leitura ? '<div class="dd2-leit"><p class="dd2-sub">Leitura da Mesa</p><p>' + glossar(esc(o.leitura)) + '</p></div>' : '') +
-      '<div class="dd2-links">' + (sab ? '<details class="dd2-row"><summary><span><b>' + esc(sab.q) + '</b><small>Por que o dado importa</small></span>' + SETA_D + '</summary><p>' + esc(sab.o) + '</p><p>' + esc(sab.p) + '</p></details>' : '') +
+      // 16/12 (Diego): à vista, o que é a sigla/o evento e por que mexe com o dólar (antes ficava escondido num toque)
+      (sab || ev.descricao ? '<div class="dd2-saber"><p class="dd2-sub">' + esc(sab ? sab.q : 'O que é?') + '</p><p>' + glossar(esc(sab ? sab.o : ev.descricao)) + '</p>' + (sab && sab.p ? '<p class="dd2-sub">Por que importa para o dólar</p><p>' + esc(sab.p) + '</p>' : '') + '</div>' : '') +
+      '<div class="dd2-links">' +
       (o.txs.length ? '<button type="button" class="dd2-row" data-mesa-item="' + esc('tx:' + data + ':' + o.txs[0].id) + '"><span><b>Expectativa e resultado</b><small>' + (o.txs.length === 1 ? 'Texto publicado às ' : 'Textos publicados às ') + o.txs.map(function (t) { return horaDe(t.publicadoEm || t.criadoEm); }).join(' e ') + '</small></span>' + SETA_D + '</button>' : '') + '</div>' +
       '<div class="dd2-bts">' + (fid ? '<button type="button" class="dd2-leve" data-item-grafico="' + esc(fid) + '">' + ic('<path d="M3.5 17l5-5 3.5 3 5.5-6.5 3 2.5"/>', 18) + 'No gráfico</button>' : '') + '<button type="button" class="dd2-ok" data-mesa-enviar="' + esc(chave) + '">' + I_ENVIAR + 'Enviar</button></div></div>';
     return abrirFolha(h, true, 'item');
@@ -4229,6 +4256,13 @@
   }
   // a dica de alertas some quando os avisos já estão ligados (ou quando o aparelho não recebe e já há alerta de preço)
   function avisosLigados() { var A = window.SpotAvisos; if (!A) return alertas().length > 0; return A.ligado() || (A.situacao() === 'nao' && alertas().length > 0); }
+  function etapasDoSpot() {
+    var fl = window.SpotPerfil ? faltaNoPerfil() : [], p = perfil() || {};
+    return [
+      { t: 'Apelido', ok: !!window.SpotPerfil && fl.indexOf('apelido') < 0 }, { t: 'E-mail', ok: !!window.SpotPerfil && fl.indexOf('email') < 0 }, { t: 'Telefone', ok: !!window.SpotPerfil && fl.indexOf('telefone') < 0 },
+      { t: 'Meu lado', ok: !!p.lado }, { t: 'Vencimento', ok: vencs().some(function (x) { return x.data; }) }, { t: 'Alerta', ok: alertas().length > 0 }
+    ];
+  }
   function folhaPainel() {
     conta('toque/painel-marca');
     var p = perfil(), lado = nomeDoLado(), vs = vencs().filter(function (x) { return diasAte(x.data) >= 0; });
@@ -4246,7 +4280,10 @@
     var estilo = estiloPn(), corpo;
     if (estilo === 'lista') corpo = '<div class="pn-lista">' + itens.map(function (x) { return linhaPainel(x[0], x[1], '', x[2], x[3]); }).join('') + '</div>';
     else corpo = '<div class="pf-faixa">' + itens.map(function (x) { return itemFaixa(x[0], x[1], x[2], x[3]); }).join('') + '</div>';
-    var fp = abrirFolha('<div class="pf-cab"><span class="pn-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('pn-') : '') + '</span><p>' + (ap ? 'Oi, ' + esc(ap) + '. ' : '') + 'Seus dados e o contato da Mesa.</p></div>' + corpo, true, 'suspensa');
+    // 16/12 (Diego): tracinhos no alto mostram as etapas que faltam para o $pot ficar completo (perfil em 3 passos, lado, vencimento, alerta)
+    var et = AG2 ? etapasDoSpot() : null, nf = et ? et.filter(function (x) { return !x.ok; }).length : 0;
+    var etH = et && nf ? '<div class="pn-etapas" aria-label="' + (et.length - nf) + ' de ' + et.length + ' etapas feitas"><i class="pf-barra">' + et.map(function (x) { return '<b' + (x.ok ? ' class="ok"' : '') + ' title="' + esc(x.t) + '"></b>'; }).join('') + '</i><small>' + (nf === 1 ? 'Falta 1 etapa' : 'Faltam ' + nf + ' etapas') + '</small></div>' : '';
+    var fp = abrirFolha('<div class="pf-cab"><span class="pn-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('pn-') : '') + '</span><p>' + (ap ? 'Oi, ' + esc(ap) + '. ' : '') + 'Seus dados e o contato da Mesa.</p></div>' + etH + corpo, true, 'suspensa');
     fp.firstChild.classList.add('pn-' + estilo);
     spotVivo(fp.querySelector('.pn-spot svg'), 'pn-');
     // 14/12: deslizar de volta para a esquerda fecha o menu (o caminho inverso do gesto que abre)
@@ -4651,6 +4688,11 @@
     var itens = cl.itens.map(function (it) { return { d: it[0], k: it[1], t: it[2], acao: it[3] || '', aberto: n <= it[0] || it[0] === primeira, ok: !!feitos[it[1]] }; });
     return { v: v, fid: v.id || v.data, tipo: tp, nome: cl.nome, n: n, itens: itens };
   }
+  function tituloCheck(ev) { return 'Até ' + ev.nome.replace(/^do /, 'o ').replace(/^da /, 'a ') + ' · ' + ev.v.data.slice(8, 10) + '/' + ev.v.data.slice(5, 7); }
+  function vistosCheck() { try { return JSON.parse(localStorage.getItem('spot-check-vistos')) || {}; } catch (e) { return {}; } }
+  function marcarVisto(fid, fases) { var v = vistosCheck(); v[fid] = v[fid] || {}; fases.forEach(function (d) { v[fid][d] = 1; }); try { localStorage.setItem('spot-check-vistos', JSON.stringify(v)); } catch (e) {} }
+  // conclui (ou desfaz) todos os itens de uma etapa
+  function concluirFase(ev, d, sim) { ev.itens.forEach(function (x) { if (x.d === +d) marcarCheck(ev.fid, x.k, sim); }); conta('checklist/fase-' + (sim ? 'feita' : 'desfeita')); }
   function quandoCheck(n) { return n === 0 ? 'hoje' : n === 1 ? 'amanhã' : 'em ' + n + ' dias'; }
   // 13/12 (Diego): conta anotada sem data (no Meu dólar ou só o valor da tela de entrada). Todas as telas que leem o
   // Meu dólar usam esta, para nenhuma dizer "anote" quando a pessoa já anotou.
@@ -4720,6 +4762,14 @@
       html: '<b>' + esc(nomeFluxo(ev.v)) + '</b>, de <b>' + esc(valorTxt(ev.v)) + '</b>, é ' + quandoCheck(ev.n) + '. ' + (faltam ? (faltam === 1 ? 'Falta 1 item' : 'Faltam ' + faltam + ' itens') + ' desta etapa.' : 'Esta etapa já está feita.') + ' Quer falar com a Mesa sobre a sua operação?',
       whats: msgFluxo(ev.v), extras: [{ t: 'Ver a checklist', fn: function () { conta('checklist/aviso'); setTimeout(folhaCheck, 320); } }] });
   }
+  // 16/12 (Diego): marcar a etapa sem ter visto os itens: o $pot avisa, sem impedir
+  function avisoFase(ev, d, n) {
+    var nomeF = (CHECK_FASES.filter(function (fs) { return fs[0] === d; })[0] || [0, 'esta etapa'])[1];
+    var f = abrirFolha('<div class="ilha mu-aviso-fase"><p><b>' + esc(nomeF) + '</b> tem ' + (n === 1 ? '1 item' : n + ' itens') + ' que você ainda não abriu.</p><p class="mu-aviso-sub">Pode concluir assim mesmo. Se quiser, dê uma olhada antes.</p>' +
+      '<div class="pe-bts"><button type="button" class="folha-leve" data-check data-check-fase="' + d + '">Ver os itens</button><button type="button" class="folha-ok" data-mu-fase-sim="' + d + '">Concluir etapa</button></div></div>', true, 'clara');
+    conta('checklist/aviso-sem-ver');
+    return f;
+  }
   function renderMeu(d) {
     var pn = $('#p-meu'); if (!pn) return;
     var cot = cotAgora(), vs = vencs(), fut = vs.filter(function (v) { return v.data && diasAte(v.data) >= 0; }), sd = contaSemData();
@@ -4728,10 +4778,14 @@
     // 1. a conta mais próxima
     if (top) {
       var n = top.data ? diasAte(top.data) : null, cc = cot != null ? contaDe(top, cot) : null, df = cot != null && top.cotAnotada ? difDe(top, cot, top.cotAnotada) : null;
-      h += '<button type="button" class="mu-hero" data-mu-conta="' + esc(top.id || '') + '"><span class="mu-l1"><small>' + esc(nomeFluxo(top)) + '</small>' + (top.data ? '<i>' + (n === 0 ? 'hoje' : n === 1 ? 'amanhã' : 'em ' + n + ' dias') + '</i>' : '<i class="mu-falta">falta a data</i>') + '</span>' +
-        '<span class="mu-l2"><b>' + esc(valorTxt(top)) + '</b>' + (top.data ? '<small>' + (tipoFluxo(top) === 'viagem' ? 'viagem ' : 'vence ') + dataBR(top.data).slice(0, 5) + '</small>' : '') + '</span>' +
-        (cc ? '<span class="mu-l3"><span><small>' + (emBRL(top) ? 'Em dólar hoje' : 'Em reais hoje') + '</small><strong>' + cc.txt + '</strong></span>' +
-          (df && Math.abs(df.v) >= 1 ? '<span><small>Desde ' + esc(quandoAnotou(top.em || Date.now())) + '</small><strong class="c-' + df.cls + '">' + (df.v > 0 ? '+' : '−') + esc(df.txt.replace(/ a (mais|menos)$/, '')) + '</strong></span>' : '<span><small>Dólar agora</small><strong>R$ ' + F.num(cot, 4) + '</strong></span>') + '</span>' : '') + SETA_D + '</button>';
+      // 16/12 (Diego): hierarquia no cartão. 1) de quem é a conta e quando vence; 2) o valor em dólar, grande;
+      // 3) quanto vale em reais hoje; 4) o que mudou desde que anotou, na cor do bolso (quem paga: subiu = vermelho)
+      var dfOk = df && Math.abs(df.v) >= 1;
+      h += '<button type="button" class="mu-hero" data-mu-conta="' + esc(top.id || '') + '"><span class="mu-l1"><small>' + esc(nomeFluxo(top)) + '</small>' + (top.data ? '<i>' + (n === 0 ? 'hoje' : n === 1 ? 'amanhã' : 'em ' + n + ' dias') + ' · ' + dataBR(top.data).slice(0, 5) + '</i>' : '<i class="mu-falta">falta a data</i>') + '</span>' +
+        '<b class="mu-v">' + esc(valorTxt(top)) + '</b>' +
+        (cc ? '<span class="mu-hoje"><strong>' + cc.txt + '</strong> ' + (emBRL(top) ? 'em dólar' : 'em reais') + ' hoje</span>' +
+          (dfOk ? '<span class="mu-dif c-' + df.cls + '">' + (df.v > 0 ? '▲ ' : '▼ ') + esc(df.txt) + ' desde ' + esc(quandoAnotou(top.em || Date.now())) + '</span>' : '<span class="mu-dif">Dólar agora R$ ' + F.num(cot, 4) + '</span>') : '') +
+        '<span class="mu-seta" aria-hidden="true">' + SETA_D + '</span></button>';
     } else {
       h += '<div class="mu-hero mu-vazio"><b>Quanto vale o seu dólar hoje?</b><p>Anote o valor e a data da sua conta em dólar. O $pot mostra quanto ela vale em reais e avisa antes do dia.</p><button type="button" class="mu-verde" data-mu-nova>Anotar valor e data</button></div>';
     }
@@ -4741,24 +4795,29 @@
       (al.length ? al.map(function (x) { var falta = cot ? (x.valor / cot - 1) * 100 : null;
         return '<button type="button" class="mu-al" data-mu-alerta><span class="mu-al-v">R$ ' + F.num(x.valor, 3) + '</span><span class="mu-al-t">' + (x.dir === 'acima' ? 'Avisar quando subir até' : 'Avisar quando cair até') + (falta != null ? '<small>falta ' + (falta > 0 ? 'subir ' : 'cair ') + F.pct(Math.abs(falta)) + '</small>' : '') + '</span></button>'; }).join('')
         : '<p class="mu-al-vazio">Escolha um preço e o $pot avisa quando o dólar chegar lá.</p>') + '</section>';
-    // 3. checklist
+    // 3. checklist. 16/12 (Diego): título principal que diz o que é (até o quê e quando); cada etapa mostra que abre
+    // (seta e "ver os N itens"); a bolinha conclui a etapa inteira e, se a pessoa ainda não viu os itens, o $pot avisa,
+    // mas deixa concluir (nada bloqueado)
     if (ev) {
       var tot = ev.itens.length, ok = ev.itens.filter(function (x) { return x.ok; }).length;
-      h += '<section class="mu-check"><div class="mu-sec-h"><h2>Checklist ' + esc(ev.nome) + '</h2><span>' + ok + ' de ' + tot + '</span></div><i class="mu-barra"><i style="width:' + Math.round(ok / tot * 100) + '%"></i></i>' +
+      h += '<section class="mu-check"><div class="mu-sec-h"><div><h2>' + esc(tituloCheck(ev)) + '</h2><small>Checklist · ' + ok + ' de ' + tot + ' feitos</small></div></div><i class="mu-barra"><i style="width:' + Math.round(ok / tot * 100) + '%"></i></i>' +
         CHECK_FASES.map(function (fs) {
           var its = ev.itens.filter(function (x) { return x.d === fs[0]; }); if (!its.length) return '';
-          var f = its.filter(function (x) { return x.ok; }).length, on = !!(alarmesCheck()[ev.fid] || {})[fs[0]];
-          return '<div class="mu-fase' + (f === its.length ? ' feita' : '') + '"><button type="button" class="mu-fase-b" data-check><i class="mu-circ">' + (f === its.length ? CHECK_SVG : '') + '</i><span><b>' + fs[1] + '</b><small>' + (on ? 'Aviso ' + FASE_AVISO[fs[0]] : f + ' de ' + its.length + ' feitos') + '</small></span></button>' + botaoAlarme(ev, fs[0]) + '</div>';
-        }).join('') + '<p class="mu-dica">Toque no despertador para o $pot avisar quando chegar a hora de cada etapa.</p></section>';
+          var f = its.filter(function (x) { return x.ok; }).length, on = !!(alarmesCheck()[ev.fid] || {})[fs[0]], feita = f === its.length;
+          var sub = feita ? 'Feita' : (f ? f + ' de ' + its.length + ' feitos' : (its.length === 1 ? 'Ver 1 item' : 'Ver os ' + its.length + ' itens')) + (on ? ' · aviso ' + FASE_AVISO[fs[0]] : '');
+          return '<div class="mu-fase' + (feita ? ' feita' : '') + '"><button type="button" class="mu-circ-b" data-mu-fase-ok="' + fs[0] + '" aria-pressed="' + feita + '" aria-label="' + (feita ? 'Desmarcar a etapa ' : 'Concluir a etapa ') + fs[1] + '"><i class="mu-circ">' + (feita ? CHECK_SVG : '') + '</i></button>' +
+            '<button type="button" class="mu-fase-b" data-check data-check-fase="' + fs[0] + '"><span><b>' + fs[1] + '</b><small>' + sub + '</small></span><span class="mu-fase-seta" aria-hidden="true">' + SETA_D + '</span></button>' + botaoAlarme(ev, fs[0]) + '</div>';
+        }).join('') + '</section>';
     } else if (top && !top.data) {
-      h += '<section class="mu-check"><div class="mu-sec-h"><h2>Checklist</h2></div><p class="mu-al-vazio">Ponha a data da sua conta e o $pot monta a checklist: com antecedência, na semana, na véspera e no dia.</p></section>';
+      h += '<section class="mu-check"><div class="mu-sec-h"><h2>Checklist</h2></div><button type="button" class="mu-sem-data" data-mu-conta="' + esc(top.id || '') + '"><span>Falta a data da conta</span><b>Pôr a data</b></button></section>';
     }
     // 4. contas e vencimentos, com o + para anotar outra
     var outras = vs.filter(function (v) { return !top || v.id !== top.id; });
-    h += '<section class="mu-contas"><div class="mu-sec-h"><h2>' + (top ? 'Outras contas' : 'Minhas contas') + '</h2><button type="button" class="mu-mais" data-mu-nova aria-label="Anotar outra conta ou vencimento"><i></i></button></div>' +
+    // 16/12 (Diego): título curto, sem explicar a opção; o + já diz que dá para anotar
+    h += '<section class="mu-contas"><div class="mu-sec-h"><h2>' + (top ? 'Próximos vencimentos' : 'Vencimentos') + '</h2><button type="button" class="mu-mais" data-mu-nova aria-label="Anotar outra conta ou vencimento"><i></i></button></div>' +
       (outras.length ? outras.map(function (v) { var nn = v.data ? diasAte(v.data) : null;
         return '<button type="button" class="mu-ct' + (nn != null && nn < 0 ? ' passou' : '') + '" data-mu-conta="' + esc(v.id) + '"><span class="md-dia">' + (v.data ? '<b>' + v.data.slice(8, 10) + '</b>' + MESES[+v.data.slice(5, 7) - 1] : 'sem<br>data') + '</span><span class="mu-ct-t"><b>' + esc(nomeFluxo(v)) + '</b><small>' + esc(valorTxt(v)) + (v.data ? ' · ' + esc(prazoFluxo(v, nn)) : '') + '</small></span><span class="mu-ct-v">' + (cot != null ? contaDe(v, cot).txt : '') + '</span></button>'; }).join('')
-        : '<p class="mu-al-vazio">' + (top ? 'Tem outro pagamento, recebimento ou viagem? Toque no + para anotar o vencimento.' : 'Pagamentos, recebimentos e viagens com data. Toque no + para anotar.') + '</p>') + '</section>';
+        : '') + '</section>';
     // 5. atalhos lado a lado
     h += '<div class="mu-atalhos"><button type="button" data-calc>' + ic(ICONES.conta, 18) + '<span><b>Fazer a conta</b><small>Dólar em reais</small></span></button><button type="button" data-quem>' + ic(ICONES.falar, 18) + '<span><b>Falar com a Mesa</b><small>Assessoria na sua operação</small></span></button></div>' +
       '<p class="folha-nota mu-nota">Fica guardado só neste aparelho. A Mesa não recebe esses dados.</p>' + RODAPE_ABA;
@@ -4776,11 +4835,19 @@
       if (estado.aba === 'meu') renderMeu(estado.dados);
       return;
     }
+    if ((b = e.target.closest('[data-mu-fase-ok]'))) {
+      e.stopPropagation(); var evc = eventoCheck(); if (!evc) return; var dd2 = +b.dataset.muFaseOk;
+      var its2 = evc.itens.filter(function (x) { return x.d === dd2; }), feita2 = its2.every(function (x) { return x.ok; });
+      if (feita2) { concluirFase(evc, dd2, false); renderMeu(estado.dados); return; }
+      if (!(vistosCheck()[evc.fid] || {})[dd2]) { avisoFase(evc, dd2, its2.length); return; }
+      concluirFase(evc, dd2, true); renderMeu(estado.dados); return;
+    }
+    if ((b = e.target.closest('[data-mu-fase-sim]'))) { e.stopPropagation(); var evs = eventoCheck(); if (evs) { concluirFase(evs, +b.dataset.muFaseSim, true); marcarVisto(evs.fid, [+b.dataset.muFaseSim]); } fecharFolha(); return; }
     if (e.target.closest('[data-mu-alerta]')) { e.stopPropagation(); folhaAlerta(); return; }
     if (e.target.closest('[data-mu-nova]')) { e.stopPropagation(); meuDolar.form = 'venc'; folhaMeuDolar('venc'); return; }
     if ((b = e.target.closest('[data-mu-conta]'))) { e.stopPropagation(); meuDolar.form = null; meuDolar.abrir = b.dataset.muConta || null; folhaMeuDolar('venc', b.dataset.muConta === 'perfil' ? 'perfil' : null); return; }
   }, true);
-  function folhaCheck() {
+  function folhaCheck(fase) {
     var ev = eventoCheck();
     if (!ev) { // 12/12 (Diego): a checklist virou botão na doca; sem operação com data nos próximos 30 dias, convida a anotar
       conta('toque/checklist-vazia'); var p0 = perfil() || {}, t0 = CHECKLISTS[p0.objetivo] ? p0.objetivo : (p0.lado === 'recebe' ? 'recebe' : 'paga');
@@ -4796,17 +4863,20 @@
     CHECK_FASES.forEach(function (fs) {
       var its = ev.itens.filter(function (x) { return x.d === fs[0]; }); if (!its.length) return;
       var aberta = AG2 || ev.n <= fs[0] || fs[0] === CHECK_FASES[0][0]; // 15/12 (Diego): nada bloqueado, nunca cadeado. 13/12: "Com antecedência" já abre mesmo longe da data
-      h += '<p class="pp-fase' + (aberta ? '' : ' fecha') + '">' + fs[1] + (AG2 ? botaoAlarme(ev, fs[0]) : '') + '</p><div class="pp-lista">' +
+      h += '<p class="pp-fase' + (aberta ? '' : ' fecha') + '" data-fase="' + fs[0] + '">' + fs[1] + (AG2 ? botaoAlarme(ev, fs[0]) : '') + '</p><div class="pp-lista">' +
         its.map(function (x) { return '<div class="pp-item' + (x.ok ? ' ok' : '') + (aberta ? '' : ' fecha') + '"><button type="button" class="pp-c" data-check-item="' + x.k + '" aria-pressed="' + x.ok + '" aria-label="Marcar como feito"' + (aberta ? '' : ' disabled') + '>' + (x.ok ? CHECK_SVG : '') + '</button><span>' + esc(x.t) + '</span>' + (x.acao && aberta && !x.ok ? '<button type="button" class="pp-ir" data-check-acao="' + x.acao + '">' + (x.acao === 'alerta' ? 'Criar aviso' : 'Falar') + '</button>' : '') + '</div>'; }).join('') + '</div>';
     });
     h += '<p class="pp-nota">Lista de apoio. Cada operação tem as suas regras: confirme com a Mesa o que vale no seu caso.</p></div>';
-    vivoCheck(abrirFolha(h, true, 'clara'), ev.tipo);
+    var fc = abrirFolha(h, true, 'clara'); vivoCheck(fc, ev.tipo);
+    // 16/12: aberta por uma etapa, vai direto a ela; o que a pessoa abriu conta como visto (a bolinha não pergunta de novo)
+    marcarVisto(ev.fid, fase ? [+fase] : CHECK_FASES.map(function (fs) { return fs[0]; }));
+    if (fase && fc) setTimeout(function () { var alvo = fc.querySelector('.pp-fase[data-fase="' + fase + '"]'); if (alvo) { alvo.scrollIntoView({ block: 'start' }); alvo.classList.add('pp-aceso'); } }, 120);
   }
   document.addEventListener('click', function (e) {
     if (!e.target.closest) return;
-    var cm = e.target.closest('[data-check-meu]');
+    var b0, cm = e.target.closest('[data-check-meu]');
     if (cm) { e.stopPropagation(); fecharFolha(); var qual = cm.getAttribute('data-check-meu'); setTimeout(function () { meuDolar.aba = 'venc'; meuDolar.form = !qual && !vencs().length ? 'venc' : null; folhaMeuDolar('venc', qual || null); }, 260); return; }
-    if (e.target.closest('[data-check]')) { e.stopPropagation(); folhaCheck(); return; }
+    if ((b0 = e.target.closest('[data-check]'))) { e.stopPropagation(); folhaCheck(b0.dataset.checkFase); return; }
     // 15/12: o botão Meu dólar da doca e o cartão Meu dólar da Agora abrem o Meu dólar (as telas novas dele vêm depois)
     if (e.target.closest('[data-meu]')) { e.stopPropagation(); conta('toque/meu-dolar'); usou('vencs'); if (AG2) irPara('meu'); else folhaMeuDolar(); return; }
     if (e.target.closest('[data-ir-consulta]')) { e.stopPropagation(); irPara('consulta'); return; }
