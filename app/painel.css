@@ -2764,7 +2764,7 @@ body.ag2 .ou-duo{display:flex;align-items:center;justify-content:center;gap:18px
 body.ag2 .ou-foto{width:84px;height:84px;border-radius:18px;object-fit:cover;box-shadow:0 6px 18px rgba(0,0,0,.18)}
 body.ag2 .ou-duo .ou-spot{margin:0;width:118px}
 /* 16/12 (Diego): $pot um pouco menor, orelhas menores e mais transparentes; ao tocar, ele entra no play e o Diego vai ao centro */
-body.ag2 .ou-duo .ou-spot [id$="ears"]{opacity:.5;transform-box:fill-box;transform-origin:50% 50%;transform:scale(.82);transition:opacity .35s,transform .35s}
+body.ag2 .ou-duo .ou-spot [id$="ears"]{opacity:.6;transform-box:fill-box;transform-origin:50% 50%;transform:scale(1,.86);transition:opacity .35s,transform .35s}
 body.ag2 .ouvir.ou-entrou .ou-duo .ou-spot [id$="ears"]{opacity:0;transform:scale(.2)}
 body.ag2 .ouvir.ou-entrou .ou-duo .ou-spot{animation:ou-engole .8s .32s cubic-bezier(.5,0,.75,0) forwards;pointer-events:none}
 @keyframes ou-engole{0%{transform:none;opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.08);opacity:0}}
