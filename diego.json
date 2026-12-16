@@ -39,7 +39,17 @@
       "criadoEm": "2026-12-16T06:29:04-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-16T06:29:04-03:00"
+    },
+    {
+      "id": "20261216-094849-alerta-motivo-e8a2",
+      "tipo": "alerta-motivo",
+      "titulo": "Por que o dólar perdeu força",
+      "texto": "*POR QUE O DÓLAR PERDEU FORÇA - 16/12*\n\nDólar recua 0,7% desde a máxima do dia (9h48) ▼\n\n• *Exterior:* não explica; o dólar segue em alta de 0,6% contra as principais moedas.\n• *Brasil:* movimento é local, sem notícia confirmada até agora; a bolsa futura virou para alta no mesmo horário.",
+      "resumo": "Dólar recua 0,7% desde a máxima do dia",
+      "criadoEm": "2026-12-16T09:48:49-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-16T09:48:49-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-16T08:57:55-03:00"
+  "atualizadoEm": "2026-12-16T09:48:49-03:00"
 }
