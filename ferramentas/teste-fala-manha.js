@@ -30,8 +30,8 @@ ok(/Por enquanto é isso/.test(f.html) && !f.acao, 'com o mercado aberto o fecho
   const b = await chromium.launch();
   const ctx = await b.newContext({ ...devices['iPhone 14'], viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
   await ctx.route('**/hoje.json*', r => r.fulfill({ contentType: 'application/json', body: FIX }));
-  await ctx.route('**/economia.awesomeapi.com.br/**', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ USDBRL: { bid: '5.7425', pctChange: '-0.013', low: '5.742', high: '5.748', create_date: '2026-12-14 08:16:00' } }) }));
-  await ctx.route('https://spot-avisos.mesadecambio.workers.dev/**', r => r.fulfill({ contentType: 'application/json', body: '{"dia":"","pontos":[]}' }));
+  await ctx.route('https://spot-avisos.mesadecambio.workers.dev/dolar', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ USDBRL: { bid: '5.7425', pctChange: '-0.013', low: '5.742', high: '5.748', create_date: '2026-12-14 08:16:00' } }) }));
+  await ctx.route(/^https:\/\/spot-avisos\.mesadecambio\.workers\.dev\/(?!dolar)/, r => r.fulfill({ contentType: 'application/json', body: '{"dia":"","pontos":[]}' }));
   const p = await ctx.newPage(); p.on('pageerror', e => { falhas++; console.log('PAGEERR', e.message); });
   await p.clock.install({ time: new Date('2026-12-14T08:41:00-03:00').getTime() });
   await p.addInitScript(() => { if (sessionStorage.getItem('ja')) return; sessionStorage.setItem('ja', '1');

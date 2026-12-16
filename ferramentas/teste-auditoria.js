@@ -13,12 +13,12 @@ const conta = (c, nome, extra) => { if (c) { ok++; console.log('ok', nome); } el
 
 async function abrir(b, o) {
   const ctx = await b.newContext({ ...devices['iPhone 14'], viewport: { width: 390, height: 844 }, serviceWorkers: 'block', timezoneId: o.tz || 'America/Sao_Paulo' });
-  await ctx.route('**/economia.awesomeapi.com.br/**', (r) => {
+  await ctx.route('https://spot-avisos.mesadecambio.workers.dev/dolar', (r) => {
     if (o.awe === 'pendura') return; // nunca responde (rede presa)
     if (!o.awe) return r.fulfill({ status: 429, body: '{}' });
     return r.fulfill({ contentType: 'application/json', body: JSON.stringify(o.awe) });
   });
-  await ctx.route('https://spot-avisos.mesadecambio.workers.dev/**', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(o.serie || { dia: '', pontos: [] }) }));
+  await ctx.route(/^https:\/\/spot-avisos\.mesadecambio\.workers\.dev\/(?!dolar)/, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(o.serie || { dia: '', pontos: [] }) }));
   await ctx.route('**/mesadecambio.goatcounter.com/**', (r) => r.fulfill({ status: 204, body: '' }));
   if (o.hoje === undefined) o.hoje = HOJE; // sempre a edição fixa, nunca a do dia
   await ctx.route(/\/hoje\.json/, (r) => typeof o.hoje === 'number' ? r.fulfill({ status: o.hoje, body: '' }) : r.fulfill({ contentType: 'application/json', body: JSON.stringify(o.hoje) }));
@@ -78,7 +78,7 @@ const txt = (p, sel) => p.evaluate((s) => Array.from(document.querySelectorAll(s
     const o = { agora: '2026-12-11T14:00:00-03:00', hoje, awe: { USDBRL: { bid: '5.80', pctChange: '0.31', low: '5.74', high: '5.81', create_date: '2026-12-11 13:59:30' } },
       ls: { 'spot-alertas': JSON.stringify([{ valor: 5.76, dir: 'abaixo', criadoEm: new Date('2026-12-11T13:00:00-03:00').getTime() }]) } };
     const { p, ctx } = await abrir(b, o);
-    await ctx.unroute('**/economia.awesomeapi.com.br/**'); await ctx.route('**/economia.awesomeapi.com.br/**', (r) => r.fulfill({ status: 429, body: '{}' }));
+    await ctx.unroute('https://spot-avisos.mesadecambio.workers.dev/dolar'); await ctx.route('https://spot-avisos.mesadecambio.workers.dev/dolar', (r) => r.fulfill({ status: 429, body: '{}' }));
     await p.clock.runFor(61000); await p.waitForTimeout(3000);
     const al = await p.evaluate(() => localStorage.getItem('spot-alertas')), at = await txt(p, '.atualizado');
     conta(/5\.76/.test(al || ''), 'fontes caem às 14h01: o alerta "abaixo de 5,76" continua (antes disparava com o 5,747 das 9h04)', al);
@@ -137,7 +137,7 @@ const txt = (p, sel) => p.evaluate((s) => Array.from(document.querySelectorAll(s
   // ---------- rede presa: o dia guardado aparece em até 4 s ----------
   {
     const { p, ctx } = await abrir(b, { agora: '2026-12-11T11:30:00-03:00', awe: { USDBRL: { bid: '5.7480', pctChange: '-0.6', low: '5.73', high: '5.76', create_date: '2026-12-11 11:29:30' } }, espera: 4000 });
-    await ctx.unroute('**/economia.awesomeapi.com.br/**'); await ctx.route('**/economia.awesomeapi.com.br/**', () => {});
+    await ctx.unroute('https://spot-avisos.mesadecambio.workers.dev/dolar'); await ctx.route('https://spot-avisos.mesadecambio.workers.dev/dolar', () => {});
     const t0 = Date.now(); await p.reload(); let apareceu = false;
     for (let i = 0; i < 12; i++) { await p.waitForTimeout(500); if (/R\$\s*\d/.test(await txt(p, '#p-agora'))) { apareceu = true; break; } }
     conta(apareceu, 'AwesomeAPI presa com o dia guardado: o preço aparece em até 6 s (antes: nunca)', (Date.now() - t0) + ' ms');

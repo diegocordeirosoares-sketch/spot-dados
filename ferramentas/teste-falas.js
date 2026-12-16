@@ -20,8 +20,8 @@ let falhas = 0;
   const b = await chromium.launch();
   for (const tela of [{ nome: 'iPhone 14/15', w: 390, h: 844 }, { nome: 'iPhone SE', w: 375, h: 667 }]) {
     const ctx = await b.newContext({ ...devices['iPhone 14'], viewport: { width: tela.w, height: tela.h }, serviceWorkers: 'block' });
-    await ctx.route('**/economia.awesomeapi.com.br/**', r => r.abort());
-    await ctx.route('https://spot-avisos.mesadecambio.workers.dev/**', r => r.fulfill({ contentType: 'application/json', body: '{"dia":"","pontos":[]}' }));
+    await ctx.route('https://spot-avisos.mesadecambio.workers.dev/dolar', r => r.abort());
+    await ctx.route(/^https:\/\/spot-avisos\.mesadecambio\.workers\.dev\/(?!dolar)/, r => r.fulfill({ contentType: 'application/json', body: '{"dia":"","pontos":[]}' }));
     const p = await ctx.newPage(); const erros = []; p.on('pageerror', e => erros.push(e.message));
     await p.addInitScript(() => { localStorage.setItem('spot-inicio-visto', '1'); localStorage.setItem('spot-apelido-perguntou', '1'); localStorage.setItem('spot-perfil-perguntou', '1'); localStorage.setItem('spot-instalar-fechado', '9999999999999'); localStorage.setItem('spot-usou', '{"tour":1}'); });
     await p.goto(BASE); await p.waitForTimeout(3000);

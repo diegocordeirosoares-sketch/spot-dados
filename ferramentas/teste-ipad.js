@@ -63,8 +63,8 @@ telas.forEach(t => {
   for (const t of telas.filter(t => /em pé|deitado|metade|comparação/.test(t.n))) {
     const ctx = await b.newContext({ viewport: { width: t.cw, height: t.ch }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
     await ctx.route('**/hoje.json*', r => r.fulfill({ contentType: 'application/json', body: FIX }));
-    await ctx.route('**/economia.awesomeapi.com.br/**', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ USDBRL: { bid: '5.7758', pctChange: '0.42', low: '5.741', high: '5.781', create_date: '2026-12-14 16:50:00' } }) }));
-    await ctx.route('https://spot-avisos.mesadecambio.workers.dev/**', r => r.fulfill({ contentType: 'application/json', body: '{"dia":"","pontos":[]}' }));
+    await ctx.route('https://spot-avisos.mesadecambio.workers.dev/dolar', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ USDBRL: { bid: '5.7758', pctChange: '0.42', low: '5.741', high: '5.781', create_date: '2026-12-14 16:50:00' } }) }));
+    await ctx.route(/^https:\/\/spot-avisos\.mesadecambio\.workers\.dev\/(?!dolar)/, r => r.fulfill({ contentType: 'application/json', body: '{"dia":"","pontos":[]}' }));
     const p = await ctx.newPage(); p.on('pageerror', e => { falhas++; console.log('PAGEERR', t.n, e.message); });
     await p.clock.install({ time: new Date('2026-12-14T16:50:00-03:00').getTime() });
     await p.addInitScript(() => { window.SPOT_NATIVO = { plataforma: 'ios' }; if (sessionStorage.getItem('ja')) return; sessionStorage.setItem('ja', '1');

@@ -7,8 +7,8 @@ let falhas = 0; const ok = (c, m) => { console.log((c ? 'ok ' : 'FALHA ') + m); 
 (async () => { const b = await chromium.launch();
  for (const [nome, vp] of [['iphone', { width: 390, height: 844 }], ['se', { width: 375, height: 667 }]]) {
  const ctx = await b.newContext({ ...devices['iPhone 14'], viewport: vp, deviceScaleFactor: 2, serviceWorkers: 'block' });
- await ctx.route('**/economia.awesomeapi.com.br/**', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ USDBRL: { bid: '5.6350', ask: '5.636', pctChange: '-1.28', high: '5.715', low: '5.630', create_date: '2026-12-07 15:30:00' } }) }));
- await ctx.route('https://spot-avisos.mesadecambio.workers.dev/**', r => r.fulfill({ contentType: 'application/json', body: '{"dia":"","pontos":[]}' }));
+ await ctx.route('https://spot-avisos.mesadecambio.workers.dev/dolar', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ USDBRL: { bid: '5.6350', ask: '5.636', pctChange: '-1.28', high: '5.715', low: '5.630', create_date: '2026-12-07 15:30:00' } }) }));
+ await ctx.route(/^https:\/\/spot-avisos\.mesadecambio\.workers\.dev\/(?!dolar)/, r => r.fulfill({ contentType: 'application/json', body: '{"dia":"","pontos":[]}' }));
  const p = await ctx.newPage(); p.on('pageerror', e => { falhas++; console.log('PAGEERR', e.message); });
  await p.clock.install({ time: new Date('2026-12-07T15:34:00-03:00') });
  await p.addInitScript(() => { localStorage.setItem('spot-inicio-visto', '1'); localStorage.setItem('spot-apelido-perguntou', '1'); localStorage.setItem('spot-perfil-perguntou', '1'); localStorage.setItem('spot-instalar-fechado', '9999999999999'); localStorage.setItem('spot-usou', '{"tour":1}'); if (!sessionStorage.getItem('sem-perfil')) localStorage.setItem('spot-perfil', JSON.stringify({ lado: 'paga', objetivo: 'paga', valor: 50000 })); });

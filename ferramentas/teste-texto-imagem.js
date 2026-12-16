@@ -3,8 +3,8 @@ const fs = require('fs');
 // Teste (07/12): textos do Diego na Linha do tempo têm a seta de enviar; o toque não muda a seleção e gera o cartão 1080 de largura.
 const PASTA = process.argv[2] || '/tmp/teste-texto'; fs.mkdirSync(PASTA, { recursive: true }); let falhas = 0;
 (async () => { const b = await chromium.launch(); const ctx = await b.newContext({ ...devices['iPhone 14'], viewport:{width:390,height:844}, deviceScaleFactor:2, serviceWorkers:'block' });
- await ctx.route('**/economia.awesomeapi.com.br/**', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ USDBRL: { bid: '5.6910', ask: '5.692', pctChange: '-0.30', high: '5.715', low: '5.630', create_date: '2026-12-07 18:30:00' } }) }));
- await ctx.route('https://spot-avisos.mesadecambio.workers.dev/**', r => r.fulfill({ contentType:'application/json', body:'{"dia":"","pontos":[]}' }));
+ await ctx.route('https://spot-avisos.mesadecambio.workers.dev/dolar', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ USDBRL: { bid: '5.6910', ask: '5.692', pctChange: '-0.30', high: '5.715', low: '5.630', create_date: '2026-12-07 18:30:00' } }) }));
+ await ctx.route(/^https:\/\/spot-avisos\.mesadecambio\.workers\.dev\/(?!dolar)/, r => r.fulfill({ contentType:'application/json', body:'{"dia":"","pontos":[]}' }));
  const p = await ctx.newPage(); p.on('pageerror', e => { falhas++; console.log('PAGEERR', e.message); });
  await p.clock.install({ time: new Date('2026-12-07T18:38:00-03:00') });
  await p.addInitScript(() => { localStorage.setItem('spot-inicio-visto','1'); localStorage.setItem('spot-apelido-perguntou','1'); localStorage.setItem('spot-perfil-perguntou','1'); localStorage.setItem('spot-instalar-fechado','9999999999999'); localStorage.setItem('spot-usou','{"tour":1}'); localStorage.setItem('spot-perfil', JSON.stringify({lado:'paga',objetivo:'paga',valor:50000})); });

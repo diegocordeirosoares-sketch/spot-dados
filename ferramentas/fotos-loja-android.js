@@ -4,7 +4,7 @@ const OUT = process.argv[2];
 (async () => {
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 360, height: 640 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, serviceWorkers: 'block', userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36' });
-  await ctx.route('**/economia.awesomeapi.com.br/**', r => r.abort());
+  await ctx.route('https://spot-avisos.mesadecambio.workers.dev/dolar', r => r.abort());
   await ctx.route('https://mesadecambio.goatcounter.com/**', r => r.abort());
   
   const p = await ctx.newPage();

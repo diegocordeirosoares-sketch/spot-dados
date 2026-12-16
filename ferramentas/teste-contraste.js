@@ -35,7 +35,7 @@ async function medir(p, onde) {
   const b = await chromium.launch();
   for (const w of [390, 375]) {
     const ctx = await b.newContext({ ...devices['iPhone 14'], viewport: { width: w, height: w === 375 ? 667 : 844 }, serviceWorkers: 'block' });
-    await ctx.route('**/economia.awesomeapi.com.br/**', (r) => r.abort());
+    await ctx.route('https://spot-avisos.mesadecambio.workers.dev/dolar', (r) => r.abort());
     const p = await ctx.newPage(); p.on('pageerror', (e) => { falhas++; console.log('PAGEERR', e.message); });
     await p.clock.install({ time: AGORA });
     await p.addInitScript(() => { if (sessionStorage.getItem('ja')) return; sessionStorage.setItem('ja', '1');

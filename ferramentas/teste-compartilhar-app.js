@@ -18,8 +18,8 @@ let falhas = 0; const ok = (c, m, x) => { console.log((c ? 'ok ' : 'FALHA ') + m
 async function abrir(b, modo) {
   const ctx = await b.newContext({ ...devices['iPhone 14'], viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
   await ctx.route(/\/hoje\.json(\?|$)/, r => r.fulfill({ contentType: 'application/json', body: FIX }));
-  await ctx.route('**/economia.awesomeapi.com.br/**', r => r.fulfill({ status: 429, body: '{}' }));
-  await ctx.route('https://spot-avisos.mesadecambio.workers.dev/**', r => r.fulfill({ contentType: 'application/json', body: '{"dia":"","pontos":[]}' }));
+  await ctx.route('https://spot-avisos.mesadecambio.workers.dev/dolar', r => r.fulfill({ status: 429, body: '{}' }));
+  await ctx.route(/^https:\/\/spot-avisos\.mesadecambio\.workers\.dev\/(?!dolar)/, r => r.fulfill({ contentType: 'application/json', body: '{"dia":"","pontos":[]}' }));
   const p = await ctx.newPage(); p.on('pageerror', e => { falhas++; console.log('PAGEERR', e.message); });
   await p.clock.install({ time: AGORA });
   await p.addInitScript(([modo]) => {
