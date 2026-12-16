@@ -120,7 +120,12 @@
       "tipo": "dados-us",
       "titulo": "EUA: produção industrial de novembro",
       "descricao": "Mede a atividade das fábricas americanas. Às 11h45 sai a prévia da atividade (PMI) de dezembro.",
-      "fonte": "Federal Reserve"
+      "fonte": "Federal Reserve",
+      "resultado": {
+        "frase": "Queda de 0,1% no mês, abaixo do esperado (+0,1%); prévia de atividade de dezembro desacelerou",
+        "em": "2026-12-16T11:15:00-03:00",
+        "fonte": "InfoMoney"
+      }
     },
     {
       "id": "a3",
@@ -278,5 +283,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-16T10:37:51-03:00"
+  "atualizadoEm": "2026-12-16T14:20:35-03:00"
 }
