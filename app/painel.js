@@ -4813,10 +4813,17 @@
     var g = sym && sym.querySelector('g:last-of-type'); if (!g || !ba) return;
     if (!figMeuOrig) figMeuOrig = { t: g.getAttribute('transform'), h: g.innerHTML, ba: ['x', 'y', 'width', 'height'].map(function (a) { return ba.getAttribute(a); }) };
     g.setAttribute('transform', figMeuOrig.t); g.innerHTML = figMeuOrig.h;
+    var nota = sym.querySelector('g:first-of-type'); if (nota) nota.style.display = '';
     ['x', 'y', 'width', 'height'].forEach(function (a, i) { ba.setAttribute(a, figMeuOrig.ba[i]); });
     var tp = on && tipoMeu();
     svg.classList.toggle('com-figura', !!tp); document.body.classList.toggle('na-meu', !!tp);
-    if (tp) figuraCheck(svg, pre, tp);
+    if (tp) {
+      figuraCheck(svg, pre, tp);
+      // 16/12 (Diego): "informações embaralhadas na cabeça". No Meu dólar fica só a figura do lado, grande e no
+      // centro da plaquinha (sem a nota de dólar atrás); o número de novidades da Mesa some nesta aba
+      if (nota && nota !== g) nota.style.display = 'none';
+      g.setAttribute('transform', tp === 'empresa' ? 'translate(4 16) scale(1.2)' : 'translate(6 10) scale(1.22)');
+    }
   }
   function cabCheck(titulo, sub) {
     return '<div class="fc-cab ck-cab"><span class="fc-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('ck-') : '') + '</span><div><h3>' + titulo + '</h3>' + (sub ? '<p>' + sub + '</p>' : '') + '</div><button type="button" class="fc-x" data-fechar aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
@@ -4858,7 +4865,7 @@
     var top = fut[0] || sd || null, ev = eventoCheck();
     // 16/12 (Diego, rodada 3): três blocos que abrem ao toque (Seu dólar, Alerta de preço, Checklist). Fechados,
     // mostram um resumo; assim a pessoa vê de cara que existem três coisas para olhar. Só um aberto por vez.
-    var aberto = estado.muAberto || 'conta', b1 = '', b2 = '', b3 = '', r1 = '', r2 = '', r3 = '';
+    var aberto = estado.muAberto || '', b1 = '', b2 = '', b3 = '', r1 = '', r2 = '', r3 = '';
     var h = '<div class="mu-cab"><div><h1 class="sec">Meu dólar</h1><p class="sub">Seu dinheiro, sua data.</p></div><button type="button" class="mu-lado" data-meu-lado>' + rotuloLado() + '</button></div>';
     // 1. a conta mais próxima
     if (top) {
@@ -4866,7 +4873,7 @@
       // 16/12 (Diego): hierarquia no cartão. 1) de quem é a conta e quando vence; 2) o valor em dólar, grande;
       // 3) quanto vale em reais hoje; 4) o que mudou desde que anotou, na cor do bolso (quem paga: subiu = vermelho)
       var dfOk = df && Math.abs(df.v) >= 1;
-      r1 = esc(valorTxt(top)) + (top.data ? ' · ' + (n === 0 ? 'hoje' : n === 1 ? 'amanhã' : 'em ' + n + ' dias') : '');
+      r1 = top.data ? (n === 0 ? 'Vence hoje' : n === 1 ? 'Vence amanhã' : 'Em ' + n + ' dias') + ' · ' + dataBR(top.data).slice(0, 5) : 'Falta a data';
       b1 += '<button type="button" class="mu-hero" data-mu-conta="' + esc(top.id || '') + '"><span class="mu-l1"><small>' + esc(nomeFluxo(top)) + '</small>' + (top.data ? '<i>' + (n === 0 ? 'hoje' : n === 1 ? 'amanhã' : 'em ' + n + ' dias') + ' · ' + dataBR(top.data).slice(0, 5) + '</i>' : '<i class="mu-falta">falta a data</i>') + '</span>' +
         '<b class="mu-v">' + esc(valorTxt(top)) + '</b>' +
         // 16/12 (Diego): "texto colado no valor". Cada número ganha o seu rótulo em cima, lado a lado, com respiro
@@ -4911,8 +4918,10 @@
         : '') + '</section>';
     if (!b3) { r3 = 'Anotar conta'; b3 = '<p class="mu-al-vazio">Anote uma conta com data e o $pot monta a lista do que fazer até o dia.</p>'; }
     var bloco = function (k, t, ic0, res, corpo) {
-      var on = aberto === k;
-      return '<section class="mu-bloco' + (on ? ' aberto' : '') + '" data-bloco="' + k + '"><button type="button" class="mu-bh" data-mu-bloco="' + k + '" aria-expanded="' + on + '"><span class="mu-bic" aria-hidden="true"><svg viewBox="0 0 24 24">' + ic0 + '</svg></span><b>' + t + '</b><small>' + res + '</small><span class="mu-bseta" aria-hidden="true">' + SETA_D + '</span></button>' + (on ? '<div class="mu-bc">' + corpo + '</div>' : '') + '</section>';
+      // 16/12 (Diego): Seu dólar fica sempre aberto (é a informação principal, sem toque para ver); Alerta e Checklist abrem ao toque
+      var fixo = k === 'conta', on = fixo || aberto === k;
+      var ic1 = '<span class="mu-bic" aria-hidden="true"><svg viewBox="0 0 24 24">' + ic0 + '</svg></span><b>' + t + '</b>';
+      return '<section class="mu-bloco' + (on ? ' aberto' : '') + (fixo ? ' fixo' : '') + '" data-bloco="' + k + '">' + (fixo ? '<div class="mu-bh">' + ic1 + (res && res !== 'Anotar' ? '<small class="mu-quando">' + res + '</small>' : '') + '</div>' : '<button type="button" class="mu-bh" data-mu-bloco="' + k + '" aria-expanded="' + on + '">' + ic1 + '<small>' + res + '</small><span class="mu-bseta" aria-hidden="true">' + SETA_D + '</span></button>') + (on ? '<div class="mu-bc">' + corpo + '</div>' : '') + '</section>';
     };
     h += '<div class="mu-blocos">' + bloco('conta', 'Seu dólar', ROT_IC.meu, r1, b1) + bloco('alerta', 'Alerta de preço', ICONES.alertas, r2, b2) +
       bloco('check', 'Checklist', '<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="m7.5 8.6 1.4 1.4 2.4-2.6M7.5 14.6l1.4 1.4 2.4-2.6M13.5 9h3.5M13.5 15h3.5"/>', r3, b3) + '</div>';
@@ -4943,7 +4952,7 @@
     }
     if ((b = e.target.closest('[data-mu-fase-sim]'))) { e.stopPropagation(); var evs = eventoCheck(); if (evs) { concluirFase(evs, +b.dataset.muFaseSim, true); marcarVisto(evs.fid, [+b.dataset.muFaseSim]); } fecharFolha(); return; }
     if ((b = e.target.closest('[data-mu-bloco]'))) {
-      e.stopPropagation(); var k = b.dataset.muBloco; estado.muAberto = estado.muAberto === k || (!estado.muAberto && k === 'conta') ? 'nenhum' : k;
+      e.stopPropagation(); var k = b.dataset.muBloco; estado.muAberto = estado.muAberto === k ? '' : k;
       conta('meu/bloco-' + k); renderMeu(estado.dados);
       var sec = document.querySelector('#p-meu [data-bloco="' + k + '"]'), rol = $('#rolagem');
       if (sec && rol) { var r = sec.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight - 110) rol.scrollTop += r.top - 80; }

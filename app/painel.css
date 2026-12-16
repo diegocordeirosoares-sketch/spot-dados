@@ -2842,6 +2842,7 @@ body.ag2 h1.sr + .mesa-datas{margin-top:0}
 /* 16/12 (Diego): no Meu dólar o $pot leva na cabeça a figura do lado do perfil, mesmo com novidades na Mesa
    (o número de novidades continua, do outro lado da cabeça) */
 body.ag2.na-meu .sw.tem-novo .spot-etiqueta{display:inline!important}
+body.ag2.na-meu .sw .spot-n{display:none!important}
 
 /* 16/12 (Diego): menu da marca. Linha com etapa pendente em destaque (fundo âmbar claro + ponto amarelo no ícone);
    à direita, ação em âmbar escuro quando falta e estado em verde com ✓ quando feito */
@@ -2891,3 +2892,18 @@ body.ag2 .mu-bc .mu-hero{margin:0;background:rgba(255,255,255,.03)}
 body.ag2 .mu-bc .mu-alerta,body.ag2 .mu-bc .mu-check,body.ag2 .mu-bc .mu-contas{margin-top:0}
 body.ag2 .mu-bc .mu-contas{margin-top:16px}
 body.ag2 .mu-bc .mu-link{display:block;margin:10px 0 0;padding:0;border:0;background:none;color:#E8C15A;font:600 14px inherit;font-family:inherit}
+
+/* 16/12 (Diego): sem cartão dentro de cartão. O conteúdo de Seu dólar fica solto no bloco (sem borda nem fundo
+   próprio); Seu dólar sempre aberto; topo mais justo para "Fazer a conta" e "Falar com a Mesa" aparecerem acima da doca */
+body.ag2 .mu-bc .mu-hero{padding:0 26px 0 0;border:0;border-radius:0;background:none}
+body.ag2 .mu-bc .mu-hero .mu-seta{right:0}
+body.ag2 .mu-bloco.fixo .mu-bh{min-height:52px;padding-bottom:4px}
+body.ag2 .mu-blocos{margin-top:10px;gap:8px}
+body.ag2 #p-meu .mu-cab .sub{margin-top:2px}
+body.ag2 .mu-bc .mu-contas{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.07)}
+body.ag2 .mu-bc .mu-contas .mu-sec-h h2{font-size:14px}
+body.ag2 .mu-bc .mu-contas .mu-ct:last-child{border-bottom:0;padding-bottom:0}
+body.ag2 .mu-bloco:not(.fixo) .mu-bh{min-height:56px}
+body.ag2 .mu-blocos + .mu-atalhos{margin-top:12px}
+body.ag2 .mu-bc .mu-l1 i{display:none}
+body.ag2 .mu-bloco.fixo .mu-bh small.mu-quando{display:block;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.08);color:#E3E6EA;font-size:12.5px}

@@ -88,7 +88,9 @@ const texto = (p, s) => p.evaluate(s => { const e = document.querySelector(s); r
   }));
   await p.click('#t-meu'); await p.waitForTimeout(900);
   ok(await p.evaluate(() => { const s = document.getElementById('p-meu'); return !!s && s.getBoundingClientRect().height > 0; }), 'aba Meu dólar abre');
-  const hero = await texto(p, '#p-meu .mu-hero');
+  const hero = await texto(p, '#p-meu .mu-bloco.fixo');
+  ok(await p.evaluate(() => { const d = document.querySelector('.doca'), at = document.querySelector('#p-meu .mu-atalhos'); return !!d && !!at && at.getBoundingClientRect().bottom <= d.getBoundingClientRect().top; }), 'abertura do Meu dólar: "Fazer a conta" e "Falar com a Mesa" acima da doca');
+  ok(await p.evaluate(() => !document.body.classList.contains('na-meu') || getComputedStyle(document.querySelector('.sw .spot-n') || document.body).display === 'none' || !document.querySelector('.sw .spot-n')), 'na cabeça do $pot, no Meu dólar, só a figura do lado (sem o número de novidades)');
   ok(/250 mil/.test(hero) && /20\/01/.test(hero), 'no alto, a conta mais próxima (US$ 250 mil, vence 20/01): ' + hero.slice(0, 100));
   const outras = await texto(p, '#p-meu .mu-contas');
   ok(/Próximos vencimentos/.test(outras) && /12 mil/.test(outras) && !/250 mil/.test(outras), 'embaixo, os próximos vencimentos (sem repetir a do alto)');
@@ -108,7 +110,9 @@ const texto = (p, s) => p.evaluate(s => { const e = document.querySelector(s); r
   ok(blocos.length === 3 && blocos[0] === 'conta:aberto' && /^alerta:(R\$ \d|Criar)/.test(blocos[1]) && /^check:0 de 9 feitos/.test(blocos[2]), 'Meu dólar em 3 blocos (Seu dólar aberto; Alerta e Checklist com resumo): ' + blocos.join(' | '));
   ok(await p.evaluate(() => { const h = [...document.querySelectorAll('#p-meu .mu-bh')]; return h.length === 3 && h.every(x => x.getBoundingClientRect().bottom < innerHeight); }), 'os três blocos aparecem na primeira tela');
   await p.click('#p-meu [data-mu-bloco="check"]'); await p.waitForTimeout(600);
-  ok(await p.evaluate(() => document.querySelectorAll('#p-meu .mu-bloco.aberto').length === 1 && !!document.querySelector('#p-meu [data-bloco="check"].aberto .mu-fase') && !document.querySelector('#p-meu .mu-hero')), 'tocar em Checklist abre a lista e fecha o Seu dólar');
+  ok(await p.evaluate(() => document.querySelectorAll('#p-meu .mu-bloco.aberto:not(.fixo)').length === 1 && !!document.querySelector('#p-meu [data-bloco="check"].aberto .mu-fase') && !!document.querySelector('#p-meu .mu-bloco.fixo .mu-hero')), 'tocar em Checklist abre a lista; Seu dólar continua sempre aberto');
+  // 16/12 (Diego): sem cartão dentro de cartão; os atalhos "Fazer a conta" e "Falar com a Mesa" não ficam atrás da doca na abertura
+  ok(await p.evaluate(() => { const h = document.querySelector('#p-meu .mu-bc .mu-hero'); const cs = h && getComputedStyle(h); return !!cs && cs.borderTopWidth === '0px' && cs.backgroundColor === 'rgba(0, 0, 0, 0)'; }), 'Seu dólar sem cartão dentro do bloco');
   ok(/^Até o pagamento · 20\/01/.test(await texto(p, '#p-meu .mu-check h2')), 'checklist com título principal: ' + await texto(p, '#p-meu .mu-check h2'));
   // bolinha sem ter visto os itens: avisa e deixa concluir
   await p.click('#p-meu [data-mu-fase-ok="30"]'); await p.waitForTimeout(600);
@@ -117,9 +121,7 @@ const texto = (p, s) => p.evaluate(s => { const e = document.querySelector(s); r
   const ck = await p.evaluate(() => JSON.parse(localStorage.getItem('spot-checks') || '{}'));
   ok(ck.v1 && Object.keys(ck.v1).length >= 3, 'mesmo assim conclui a etapa inteira (' + JSON.stringify(ck.v1 || {}) + ')');
   ok(await p.evaluate(() => { const f = document.querySelector('#p-meu .mu-fase'); return f && f.classList.contains('feita'); }), 'a etapa aparece feita');
-  await p.click('#p-meu [data-mu-bloco="conta"]'); await p.waitForTimeout(500);
   ok(await p.locator('#p-meu [data-mu-nova]').count() === 1, 'botão + para anotar outra conta');
-  await p.click('#p-meu [data-mu-bloco="check"]'); await p.waitForTimeout(500);
   ok(await p.locator('#p-meu [disabled], #p-meu .cadeado, #p-meu .ck-trava').count() === 0, 'nada bloqueado (sem cadeado)');
   const al = p.locator('#p-meu [data-ck-alarme]');
   ok(await al.count() >= 1, 'checklist com botão de alerta por fase (' + await al.count() + ')');
