@@ -1363,6 +1363,14 @@
       .then(function (b) { if (!b) delete VIDEOS[u]; return b; });
     return VIDEOS[u];
   }
+  function humoresDoAudio(a) {
+    var dia = a && a.em ? F.dataISO(a.em) : null, ex = dia ? textosDoDia(dia).filter(function (t) { return t.tipo === 'expectativa'; }).pop() : null;
+    var t = ((a && (a.resumo || a.titulo)) || '') + ' ' + ((ex && ex.texto) || '');
+    var up = (t.match(/\b(alta|sub(ir|indo|iu|a)|press[ãa]o|mais caro|avan[çc]o)\b/gi) || []).length, dn = (t.match(/\b(queda|ca(ir|indo|iu|i)|recu(o|ar|ou)|al[íi]vio|mais barato)\b/gi) || []).length;
+    var dir = up > dn ? 1 : dn > up ? -1 : 0;
+    if (!up && !dn) { var dc = spot && spot.decisao && spot.decisao(); if (dc && dc.variacao != null) dir = dc.variacao > 0.3 ? 1 : dc.variacao < -0.3 ? -1 : 0; }
+    return dir > 0 ? ['strong-up', 'volatile', 'up'] : dir < 0 ? ['strong-down', 'volatile', 'down'] : ['flat', 'volatile', 'focus'];
+  }
   function ouvirAudio(a) {
     if (EM_WEB) videoDoAudio(urlVideoAudio(a));
     if (!a || !urlSegura(urlDoSite(a.url))) return;
@@ -1392,7 +1400,9 @@
       '<button type="button" class="ou-vel" aria-label="Velocidade do áudio">' + VEL_ROT[velAudio()] + '</button>' +
       '<audio preload="auto" src="' + esc(urlDoSite(a.url)) + '"></audio></div>';
     document.body.appendChild(o);
-    spotVivo(o.querySelector('.ou-spot svg'), 'ou-');
+    // 16/12 (Diego): no áudio os olhos mudam conforme o assunto: alta (vermelho), queda (verde), gráfico, "/ /"; e a antena
+    // segue alternando a taxa e o $
+    spotVivo(o.querySelector('.ou-spot svg'), 'ou-', AG2 ? { humores: humoresDoAudio(a) } : null);
     var au = o.querySelector('audio'), bt = o.querySelector('.ou-play'), barra = o.querySelector('.ou-barra'), tT = o.querySelector('[data-ou-t]'), tD = o.querySelector('[data-ou-d]'), bv = o.querySelector('.ou-vel'), arrastando = false;
     au.playbackRate = au.defaultPlaybackRate = velAudio();
     var dur = function () { return isFinite(au.duration) && au.duration > 0 ? au.duration : (a.dur || 0); };
@@ -1400,9 +1410,10 @@
     au.addEventListener('play', estadoBt); au.addEventListener('pause', estadoBt);
     // 16/12 (Diego): quando o áudio começa, o $pot recolhe as orelhas, entra no olho do botão de play e some;
     // o Diego vai para o centro do cartão (quem fala é ele)
-    if (AG2) au.addEventListener('play', function entra() {
-      au.removeEventListener('play', entra);
-      setTimeout(entrar, 1400); // primeiro a pessoa vê os dois juntos
+    // 16/12 (Diego): só depois de uns 20 segundos de áudio (antes os dois ficam juntos, o $pot reagindo à fala)
+    if (AG2) au.addEventListener('timeupdate', function entra() {
+      if (au.currentTime < 20) return;
+      au.removeEventListener('timeupdate', entra); entrar();
     });
     function entrar() {
       var sp = o.querySelector('.ou-duo .ou-spot'), ft = o.querySelector('.ou-foto'); if (!sp || !ft || o.classList.contains('ou-entrou')) return;
@@ -3337,6 +3348,7 @@
       var dec = spot && spot.decisao && spot.decisao();
       placarOn = !placarOn && !!(dec && dec.variacao != null && !isNaN(dec.variacao));
       try { SpotDesenho.placar(svg, pre, dec, placarOn); } catch (e) {}
+      if (!placarOn && op.humores && op.humores.length) { var hm = op.humores[(placarVivo.n = ((placarVivo.n || 0) + 1)) % op.humores.length]; try { SpotDesenho.aplicar(svg, pre, { olhos: hm, etiqueta: op.etiqueta || null, legenda: '' }); } catch (e) {} }
       setTimeout(placarVivo, placarOn ? 4000 : 3500);
     })();
     if (QUIETO) return;
