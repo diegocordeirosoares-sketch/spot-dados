@@ -28,18 +28,19 @@ ok(/TARGETED_DEVICE_FAMILY="?1,2"?/.test(wf) && !/TARGETED_DEVICE_FAMILY=1 /.tes
 
 // 2) Moldura: lê as constantes do Swift e refaz a conta
 const k = n => +(nav.match(new RegExp('static let ' + n + ': CGFloat = ([0-9.]+)')) || [])[1];
-const B = k('larguraBase'), A = k('alturaMinima'), CD = k('colunaDeitado'), CP = k('colunaPagina'), ZM = k('zoomMaximo');
-ok([B, A, CD, CP, ZM].every(x => x > 0), 'constantes da Moldura lidas do Navegador.swift');
+const B = k('larguraBase'), A = k('alturaMinima'), ZM = k('zoomMaximo');
+ok([B, A, ZM].every(x => x > 0), 'constantes da Moldura lidas do Navegador.swift');
 const baixo = z => Math.floor(z * 100) / 100;
 function moldura(w, h) {
   if (w <= 500 || (w > h && h < 500)) return { z: 1, l: w };
   if (h >= w) return { z: Math.max(1, baixo(Math.min(w / B, h / A, ZM))), l: w };
+  // 16/12 (Diego aprovou): deitado, a tela inteira (antes coluna de 640 no meio com faixas dos lados)
   const z = Math.max(1, baixo(Math.min(h / A, ZM)));
-  return { z, l: Math.min(w, Math.max(CD, CP * z)) };
+  return { z, l: w };
 }
 const casos = [
   ['iPhone 16', 393, 852, 1, 393], ['iPhone 16 Pro Max', 440, 956, 1, 440], ['iPhone deitado', 852, 393, 1, 852],
-  ['Duo fora', 466, 678, 1, 466], ['Duo dentro em pé', 669, 951, 1.35, 669], ['Duo dentro deitado', 951, 669, 1, 640],
+  ['Duo fora', 466, 678, 1, 466], ['Duo dentro em pé', 669, 951, 1.35, 669], ['Duo dentro deitado', 951, 669, 1, 951],
 ];
 casos.forEach(([n, w, h, z, l]) => { const m = moldura(w, h); ok(m.z === z && m.l === l, n + ': igual ao aprovado (' + m.z + 'x, ' + m.l + ' pt)'); });
 const ipads = [
@@ -47,10 +48,12 @@ const ipads = [
   ['iPad mini deitado', 1133, 744], ['iPad 11" deitado', 1180, 820], ['iPad Pro 13" deitado', 1376, 1032],
   ['iPad Split View metade', 590, 1180], ['iPad Split View estreito', 375, 1180], ['Stage Manager janela', 700, 600],
 ];
+ipads.push(['Duo dentro deitado', 951, 669]);
 if (process.env.IPHONE) ipads.push(['iPhone 390 (comparação)', 390, 844]);
 const telas = ipads.map(([n, w, h]) => { const m = moldura(w, h); return { n, w, h, z: m.z, l: m.l, cw: Math.round(m.l / m.z), ch: Math.round(h / m.z) }; });
 telas.forEach(t => {
-  ok(t.cw >= 375 && t.cw <= 640, t.n + ': a página enxerga ' + t.cw + ' x ' + t.ch + ' (largura de celular, ' + t.z + 'x)');
+  if (t.w > t.h) ok(t.l === t.w && (t.cw >= 860 || t.w < 860), t.n + ': deitado usa a tela inteira; a página enxerga ' + t.cw + ' x ' + t.ch + ' (' + t.z + 'x)');
+  else ok(t.cw >= 375 && t.cw <= 640, t.n + ': a página enxerga ' + t.cw + ' x ' + t.ch + ' (largura de celular, ' + t.z + 'x)');
   ok(t.ch >= 600 || t.h < 700, t.n + ': altura suficiente para o app');
   ok(t.l <= t.w, t.n + ': coluna cabe na tela');
 });
@@ -82,6 +85,16 @@ telas.forEach(t => {
       ok(!r.rolaLado && !r.vaza.length, t.n + ' / ' + aba + ': nada vaza para o lado' + (r.vaza.length ? ': ' + r.vaza.join(', ') : ''));
       ok(r.doca, t.n + ' / ' + aba + ': doca inteira embaixo');
     }
+    // 16/12 (Diego aprovou): deitado e largo, a página se rearruma na largura; em pé fica como no celular
+    const lay = await p.evaluate(async () => {
+      const largo = document.body.classList.contains('largo');
+      document.getElementById('t-agora').click(); await new Promise(r => setTimeout(r, 400));
+      const bl = document.querySelector('#p-agora .ag-bloco'), cd = document.querySelector('#p-agora .ag2-cards'), en = document.querySelector('#p-agora .ag2-entenda');
+      const r1 = bl && bl.getBoundingClientRect(), r2 = cd && cd.getBoundingClientRect(), r3 = en && en.getBoundingClientRect();
+      return { largo, cartoesAoLado: !!(r1 && r2 && r2.left >= r1.right - 2 && r2.top < r1.bottom), entendaAoLado: !!(r1 && r3 && r3.left >= r1.right - 2), grafico: r1 ? Math.round(r1.width) : 0 };
+    });
+    if (t.w > t.h && t.cw >= 860) ok(lay.largo && lay.cartoesAoLado && lay.entendaAoLado && lay.grafico > t.cw * 0.5, t.n + ': tela cheia deitada, dólar e gráfico à esquerda, Meu dólar, Vem aí e Entenda à direita ' + JSON.stringify(lay));
+    else ok(!lay.largo && !lay.cartoesAoLado, t.n + ': em pé, arrumação de celular (sem colunas) ' + JSON.stringify(lay));
     await ctx.close();
   }
   await b.close();

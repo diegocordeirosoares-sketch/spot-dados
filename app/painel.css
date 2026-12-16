@@ -3042,3 +3042,23 @@ body.ag2.rolou-meu .sw{visibility:hidden;pointer-events:none}
 /* 16/12: com a caixa da fala na medida do texto, a fala nova chega só com fade (o deslize de 8px saía pela borda de baixo e cortava a última linha por um instante) */
 body.em-web.ag2 #p-agora .ag2-entenda .conversa.cv-chega .cv-linha{animation-name:cv-chega-ag2}
 @keyframes cv-chega-ag2{from{opacity:0}to{opacity:1}}
+
+/* ---------- 16/12 (Diego aprovou): tela larga deitada (iPad, Duo aberto) usa a largura toda ----------
+   A Moldura do app do iPhone (Navegador.swift) entrega a tela inteira deitada; a página se rearruma aqui. */
+body.em-web.ag2.largo .pane{max-width:1180px}
+body.em-web.ag2.largo #p-agora .agora-grid{display:block}
+body.em-web.ag2.largo #p-agora .agora-topo{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:22px;row-gap:14px;align-items:start}
+body.em-web.ag2.largo #p-agora .ag-bloco{grid-column:1;grid-row:1 / span 2}
+body.em-web.ag2.largo #p-agora .ag2-cards{grid-column:2;grid-row:1;margin-top:18px}
+body.em-web.ag2.largo #p-agora .ag2-entenda{grid-column:2;grid-row:2;margin-top:0}
+body.em-web.ag2.largo #p-meu .mu-blocos{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:stretch}
+body.em-web.ag2.largo #p-meu .mu-blocos>.mu-bloco.fixo{grid-column:1;margin:0}
+body.em-web.ag2.largo #p-meu .mu-duo{grid-column:2;margin:0}
+body.em-web.ag2.largo #p-meu .mu-duo-corpo{grid-column:1 / -1}
+body.em-web.ag2.largo #p-agora .agora-topo{margin:0 calc(-1 * var(--gutter));padding:0 var(--gutter) 18px;background:linear-gradient(var(--azul-topo) 0,#13233D 62%,var(--bg) 100%)}
+body.em-web.ag2.largo #p-agora .ag-bloco{background:none!important;margin:0;padding-left:0;padding-right:0}
+body.em-web.ag2.largo .mesa-cards.ag2-um>.mc{flex:0 0 calc(50% - 6px)}
+body.em-web.ag2.largo #p-agora .ag2-cards{margin-top:52px}
+body.em-web.ag2.largo #p-agora .ag2-linha{justify-content:flex-start;gap:40px}
+body.em-web.ag2.largo #p-agora .ag2-linha .atualizado{flex:none}
+body.em-web.ag2.largo #p-vem p,body.em-web.ag2.largo #p-vem .vm-texto{max-width:72ch}

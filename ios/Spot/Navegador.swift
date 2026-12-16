@@ -302,17 +302,15 @@ struct TelaWeb: UIViewRepresentable {
 // 14/12 (iPhone Duo): a tela de dentro do Duo (669 x 951 pontos) é bem maior que a de um iPhone.
 // O app da web foi desenhado para a tela do iPhone (390 de largura). Em tela grande em pé, o app
 // é ampliado por inteiro (viewport com escala, ver ajustarMolde), como se fosse um iPhone maior: ocupa a tela toda, sem faixas,
-// e cada tela continua com a mesma arrumação aprovada. Deitado, o app fica numa coluna no meio,
-// com o fundo do app dos lados (o desenho do app é em pé).
+// e cada tela continua com a mesma arrumação aprovada. Deitado (16/12), o app ocupa a tela toda e a
+// página se rearruma na largura (antes ficava numa coluna no meio com faixas dos lados).
 // 14/12 (iPad): mesma regra. Em pé o iPad amplia até 2x (iPad 13": a página enxerga ~526 x 702,
-// iPad 11": ~488 x 702, mini: ~462 x 703). Deitado, a coluna também é ampliada pela altura, para a
-// letra não ficar miúda (iPad 11" deitado: coluna de 640 pontos com 1,17x). Janela do Split View ou
+// iPad 11": ~488 x 702, mini: ~462 x 703). Deitado, a escala segue a altura, para a
+// letra não ficar miúda (iPad 11" deitado: página de ~1008 x 700 com 1,17x). Janela do Split View ou
 // do Stage Manager estreita (até 500) fica igual ao iPhone.
 enum Moldura {
     static let larguraBase: CGFloat = 390   // iPhone para o qual o app foi desenhado
     static let alturaMinima: CGFloat = 700  // altura que o app precisa para caber sem apertar
-    static let colunaDeitado: CGFloat = 640 // coluna mínima deitado (aprovada no Duo)
-    static let colunaPagina: CGFloat = 520  // largura que a página enxerga na coluna deitada ampliada
     static let zoomMaximo: CGFloat = 2.0
 
     static func calcular(_ t: CGSize) -> (zoom: CGFloat, largura: CGFloat) {
@@ -324,7 +322,9 @@ enum Moldura {
             let z = min(w / larguraBase, h / alturaMinima, zoomMaximo)
             return (max(1, (z * 100).rounded(.down) / 100), w)
         }
+        // 16/12 (Diego aprovou): deitado, o app ocupa a tela inteira e a página se rearruma na largura
+        // (dólar e gráfico à esquerda, cartões à direita; ver body.largo no painel.css). A escala segue a altura.
         let z = max(1, (min(h / alturaMinima, zoomMaximo) * 100).rounded(.down) / 100)
-        return (z, min(w, max(colunaDeitado, colunaPagina * z)))
+        return (z, w)
     }
 }

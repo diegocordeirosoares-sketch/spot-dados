@@ -13,6 +13,10 @@
   if (EM_WEB) {
     document.body.classList.add('em-web', 'relevo-' + (window.SPOT_RELEVO || 'forte'));
     if (AG2) document.body.classList.add('ag2');
+    // 16/12 (Diego aprovou): tela larga deitada (iPad, iPhone Duo aberto, janela larga) usa a largura toda:
+    // dólar e gráfico à esquerda e cartões à direita na Agora, Seu dólar ao lado do Alerta e da Checklist,
+    // dois cartões da Mesa por vez. Em pé e no celular comum nada muda. CSS em body.largo (painel.css).
+    if (AG2) { var largo = function () { document.body.classList.toggle('largo', innerWidth >= 860 && innerWidth > innerHeight); }; largo(); addEventListener('resize', largo); }
     if (typeof chrome !== 'undefined' && chrome.storage) document.body.classList.add('em-ext');
     var tw = document.querySelector('.tabs-wrap'), pop = document.querySelector('.popup');
     if (tw && pop) {
