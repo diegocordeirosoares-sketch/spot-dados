@@ -122,6 +122,11 @@ const texto = (p, s) => p.evaluate(s => { const e = document.querySelector(s); r
   ok(ck.v1 && Object.keys(ck.v1).length >= 3, 'mesmo assim conclui a etapa inteira (' + JSON.stringify(ck.v1 || {}) + ')');
   ok(await p.evaluate(() => { const f = document.querySelector('#p-meu .mu-fase'); return f && f.classList.contains('feita'); }), 'a etapa aparece feita');
   ok(await p.locator('#p-meu [data-mu-nova]').count() === 1, 'botão + para anotar outra conta');
+  // 16/12 (Diego): a seta da conta abre só aquela conta, sem repetir o que a aba já mostra
+  await p.click('#p-meu .mu-hero'); await p.waitForTimeout(800);
+  const so = await texto(p, '#folha #md');
+  ok(/Sua conta/.test(so) && /250 mil/.test(so) && /Editar valor e data/.test(so) && !/12 mil/.test(so) && !/Anotar outra conta/.test(so) && !/Fica guardado/.test(so), 'seta da conta: só aquela conta (sem lista, + e aviso repetidos)');
+  await p.evaluate(() => { const x = document.querySelector('#folha [data-fechar]'); if (x) x.click(); }); await p.waitForTimeout(500);
   ok(await p.locator('#p-meu [disabled], #p-meu .cadeado, #p-meu .ck-trava').count() === 0, 'nada bloqueado (sem cadeado)');
   const al = p.locator('#p-meu [data-ck-alarme]');
   ok(await al.count() >= 1, 'checklist com botão de alerta por fase (' + await al.count() + ')');
@@ -142,7 +147,7 @@ const texto = (p, s) => p.evaluate(s => { const e = document.querySelector(s); r
   ok(!(await p.locator('#folha .pn-faltam').count()), 'menu sem etiquetas soltas das etapas');
   ok(lin.every(l => !l.d || /^[A-ZÀ-Ú@0-9]/.test(l.d.trim())), 'textos da direita do menu começam com maiúscula: ' + lin.map(l => l.d).join(' | '));
   const vc = lin.find(l => l.id === 'vencs'), pf = lin.find(l => l.id === 'perfil');
-  ok(pf && pf.falta && /^Completar/.test(pf.d) && vc && (vc.falta ? /^Incluir/.test(vc.d) : vc.ok && /^Próximo/.test(vc.d)) && lin.filter(l => l.falta).every(l => /^(Completar|Incluir|Criar|Escolher)/.test(l.d.trim())), 'linhas pendentes em destaque com a ação ("Completar", "Incluir", "Criar alerta")');
+  ok(pf && pf.falta && /^Completar/.test(pf.d) && vc && (vc.falta ? /^Incluir/.test(vc.d) : vc.ok && /^Próximo/.test(vc.d)) && lin.filter(l => l.falta).every(l => /^(Completar|Incluir|Criar|Escolher|Ligar)/.test(l.d.trim())), 'linhas pendentes em destaque com a ação ("Completar", "Incluir", "Criar alerta")');
   ok(lin.filter(l => l.falta).length >= 1 && lin.filter(l => l.ok).length >= 1, 'feito em verde com ✓, pendente em destaque');
   await p.click('#folha .pn-lin.pn-falta'); await p.waitForTimeout(800);
   ok(await p.evaluate(() => !document.querySelector('#folha .pn-etapas')), 'tocar na linha pendente abre o passo');

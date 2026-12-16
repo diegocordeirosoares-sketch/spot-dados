@@ -2907,3 +2907,4 @@ body.ag2 .mu-bloco:not(.fixo) .mu-bh{min-height:56px}
 body.ag2 .mu-blocos + .mu-atalhos{margin-top:12px}
 body.ag2 .mu-bc .mu-l1 i{display:none}
 body.ag2 .mu-bloco.fixo .mu-bh small.mu-quando{display:block;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.08);color:#E3E6EA;font-size:12.5px}
+body.ag2 #md:has(.md-so) .md-lista > li:last-child{border-bottom:0}

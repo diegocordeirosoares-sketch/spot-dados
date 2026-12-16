@@ -4077,21 +4077,25 @@
     conta('toque/meu-dolar');
     if (aba) meuDolar.aba = aba;
     meuDolar.editar = editar || null; meuDolar.confirmar = null;
+    meuDolar.so = meuDolar.soProx || null; meuDolar.soProx = null;
     var f = abrirFolha('<div id="md"></div>', true);
     desenharMeuDolar(f);
     if (editar) setTimeout(function () { var i = $('#md #f-data'); if (i) i.focus(); }, 300); // 13/12: veio de "Pôr a data"
   }
   function desenharMeuDolar(f) {
     var p = perfil(), cot = cotAgora();
-    var h = '<div class="md-cab"><h3>Meu dólar</h3><button type="button" class="md-lado" data-meu-lado>' + rotuloLado() + '</button></div>' +
-      '<p class="folha-sub md-sub">Cada conta com o valor e a data. O $pot mostra quanto ela vale hoje.</p>';
+    // 16/12 (Diego): vinda da seta da conta na aba Meu dólar, a folha mostra só aquela conta (anotado com, cenários,
+    // editar e excluir), sem repetir título, lado, lista, "+ Anotar" e o aviso que a aba já mostra
+    var so = AG2 && meuDolar.so ? vencs().filter(function (x) { return x.id === meuDolar.so; })[0] : null; if (!so) meuDolar.so = null;
+    var h = so ? '<div class="md-cab md-so"><h3>Sua conta</h3></div>' : '<div class="md-cab"><h3>Meu dólar</h3><button type="button" class="md-lado" data-meu-lado>' + rotuloLado() + '</button></div>' +
+      (so ? '' : '<p class="folha-sub md-sub">Cada conta com o valor e a data. O $pot mostra quanto ela vale hoje.</p>');
     // 04/12 (Diego): sem "Operações fechadas", porque o app não executa operação
     meuDolar.aba = 'venc';
     if (meuDolar.aba === 'venc') {
       var vs = vencs();
       // o valor que a pessoa deu na tela de entrada ainda sem data aparece como o primeiro fluxo, esperando a data
       var semData = !vs.length && p && p.valor && p.lado !== 'acompanha' ? { id: 'perfil', lado: p.lado, tipo: p.objetivo === 'viagem' ? 'viagem' : null, valor: p.valor, moeda: p.moeda, data: '', cotAnotada: p.cotAnotada } : null;
-      var lista = semData ? [semData] : vs;
+      var lista = so ? [so] : semData ? [semData] : vs;
       var formHTML = function (v) {
         var tp = v ? tipoFluxo(v) : (p && p.objetivo === 'viagem' ? 'viagem' : p && p.lado === 'recebe' ? 'receber' : 'pagar');
         // 13/12 (Diego): o formulário diz o que está fazendo (nova conta ou editar), para não parecer que mexe na de cima
@@ -4106,7 +4110,7 @@
       // 12/12 (revisão): o total só aparece quando soma alguma coisa (duas contas ou mais do mesmo lado),
       // e cada lado na moeda em que foi anotado (antes R$ 2 milhões virava "US$ 347,8 mil · hoje R$ 2.000.000")
       var tl = totaisLado(vs.filter(function (x) { return diasAte(x.data) >= 0; }), cot);
-      if (tl.some(function (c) { return c.n > 1; })) h += '<div class="md-total">' + tl.map(function (c) { return '<div><small>' + c.rot + (c.n > 1 ? ' (' + c.n + ')' : '') + '</small><b>' + esc(c.val) + '</b>' + (c.hoje ? '<span>· ' + c.hoje + '</span>' : '') + '</div>'; }).join('') + '</div>';
+      if (!so && tl.some(function (c) { return c.n > 1; })) h += '<div class="md-total">' + tl.map(function (c) { return '<div><small>' + c.rot + (c.n > 1 ? ' (' + c.n + ')' : '') + '</small><b>' + esc(c.val) + '</b>' + (c.hoje ? '<span>· ' + c.hoje + '</span>' : '') + '</div>'; }).join('') + '</div>';
       h += lista.length ? '<ul class="md-lista">' + lista.map(function (v) {
         if (meuDolar.editar === v.id) return '<li class="md-item on">' + formHTML(v) + '</li>';
         var n = v.data ? diasAte(v.data) : null, ab = meuDolar.abrir === v.id, dfm = cot != null && v.cotAnotada ? difDe(v, cot, v.cotAnotada) : null, dif = dfm ? dfm.v : null;
@@ -4120,7 +4124,7 @@
             '<div class="md-acoes"><button type="button" class="md-edita" data-md-editar="' + v.id + '">' + 'Editar valor e data' + '</button><button type="button" class="md-excluir" data-md-apagar="' + v.id + '">' + I_LIXO + 'Excluir</button></div>') + '</div>' : '') + '</li>';
       }).join('') + '</ul>' : '<p class="md-vazio">Anote cada conta em dólar com o valor e a data: uma importação a pagar, uma exportação a receber ou a compra para uma viagem. O $pot mostra quanto ela vale hoje em reais.</p>';
       if (meuDolar.form === 'venc') h += formHTML(null);
-      else if (!meuDolar.editar) h += '<button class="md-novo" type="button" data-md-form="venc">' + (lista.length ? '+ Anotar outra conta' : '+ Anotar valor e data') + '</button>';
+      else if (!meuDolar.editar && !so) h += '<button class="md-novo" type="button" data-md-form="venc">' + (lista.length ? '+ Anotar outra conta' : '+ Anotar valor e data') + '</button>';
     } else {
       var os = ops();
       h += resumoOps() + (os.length ? '<ul class="md-lista ops">' + os.map(function (o) {
@@ -4133,7 +4137,7 @@
           '<button class="folha-ok" type="button" id="o-ok">Registrar</button><button class="folha-leve" type="button" data-md-form="">Cancelar</button></div>';
       } else h += '<button class="md-novo" type="button" data-md-form="ops">+ Registrar operação</button>';
     }
-    h += '<p class="folha-nota">Fica guardado só neste aparelho. A Mesa não recebe esses dados.</p>';
+    if (!so) h += '<p class="folha-nota">Fica guardado só neste aparelho. A Mesa não recebe esses dados.</p>';
     var md = f.querySelector('#md'); md.innerHTML = h;
     var sel = function (attr) { var b = md.querySelector('[' + attr + '].on'); return b ? b.getAttribute(attr) : null; };
     md.querySelectorAll('.md-seg button').forEach(function (b) { b.onclick = function () { b.parentNode.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
@@ -4316,8 +4320,8 @@
     var ev = eventoCheck(), feitosCk = ev ? ev.itens.filter(function (x) { return x.ok; }).length : 0;
     var IC_CK = '<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="m7.5 8.6 1.4 1.4 2.4-2.6M7.5 14.6l1.4 1.4 2.4-2.6M13.5 9h3.5M13.5 15h3.5"/>';
     return [
-      window.SpotPerfil ? ['perfil', ap ? '@' + ap : 'Perfil', fl.length ? 'Completar · ' + (3 - fl.length) + ' de 3' : 'Completo', ICONES.perfil, fl.length ? 'falta' : 'ok'] : null,
-      ['avisos', 'Alertas', !nAl ? 'Criar alerta' : ligado ? 'Ligados · ' + nAl + ' de preço' : 'Ligar avisos · ' + nAl + ' de preço', ICONES.alertas, !nAl ? 'falta' : ligado ? 'ok' : ''],
+      window.SpotPerfil ? ['perfil', ap ? '@' + ap : 'Perfil', fl.length ? 'Completar · ' + (fl.length === 1 ? 'falta ' + ({ apelido: 'o apelido', email: 'o e-mail', telefone: 'o telefone' })[fl[0]] : ap && fl[0] === 'email' ? 'falta o e-mail' : (3 - fl.length) + ' de 3') : 'Completo', ICONES.perfil, fl.length ? 'falta' : 'ok'] : null,
+      ['avisos', 'Alertas', ligado ? 'Avisos ligados' + (nAl ? ' · ' + nAl + ' de preço' : ' · Criar alerta') : 'Ligar · avisos desligados', ICONES.alertas, ligado && nAl ? 'ok' : 'falta'],
       ['lado', 'Meu lado', lado ? lado.charAt(0).toUpperCase() + lado.slice(1) : 'Escolher', ICONES.lado, lado ? 'ok' : 'falta'],
       ['vencs', 'Vencimentos', vs.length ? 'Próximo ' + dataBR(vs[0].data).slice(0, 5) : 'Incluir', ICONES.vencs, vs.length ? 'ok' : 'falta'],
       ['check', 'Checklist', !ev ? 'Ativar' : feitosCk === ev.itens.length ? 'Feita' : 'Ativa · ' + feitosCk + ' de ' + ev.itens.length, IC_CK, ev ? 'ok' : ''],
@@ -4961,7 +4965,7 @@
     }
     if (e.target.closest('[data-mu-alerta]')) { e.stopPropagation(); folhaAlerta(); return; }
     if (e.target.closest('[data-mu-nova]')) { e.stopPropagation(); meuDolar.form = 'venc'; folhaMeuDolar('venc'); return; }
-    if ((b = e.target.closest('[data-mu-conta]'))) { e.stopPropagation(); meuDolar.form = null; meuDolar.abrir = b.dataset.muConta || null; folhaMeuDolar('venc', b.dataset.muConta === 'perfil' ? 'perfil' : null); return; }
+    if ((b = e.target.closest('[data-mu-conta]'))) { e.stopPropagation(); meuDolar.form = null; meuDolar.abrir = b.dataset.muConta || null; meuDolar.soProx = b.classList.contains('mu-hero') ? b.dataset.muConta || null : null; folhaMeuDolar('venc', b.dataset.muConta === 'perfil' ? 'perfil' : null); return; }
   }, true);
   function folhaCheck(fase) {
     var ev = eventoCheck();
