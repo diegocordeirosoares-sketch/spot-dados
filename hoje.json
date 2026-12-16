@@ -13,13 +13,13 @@
     "simbolo": "USD/BRL",
     "nome": "Dólar à vista",
     "tipo": "à vista",
-    "valor": 5.764,
+    "valor": 5.776,
     "casas": 3,
     "fechamentoAnterior": 5.771,
     "variacaoPct": null,
-    "observadoEm": "2026-12-16T10:40:00-03:00",
-    "fonte": "Yahoo Finance",
-    "fonteUrl": null
+    "observadoEm": "2026-12-16T17:00:00-03:00",
+    "fonte": "InfoMoney",
+    "fonteUrl": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-16122026/"
   },
   "resumo": "Dia de vendas no varejo dos Estados Unidos, às 10h30, e de fluxo cambial, às 14h30. Ontem o dólar fechou praticamente estável (-0,03%) depois de subir até 0,6% pela manhã. Nesta manhã o dólar ganha força no mundo, com bolsas da Europa e da Ásia em queda, enquanto os futuros de Nova York sobem.",
   "serie": [
@@ -48,6 +48,15 @@
       "casas": 3,
       "fonte": "Yahoo Finance",
       "url": null,
+      "evento": null
+    },
+    {
+      "id": "p1700",
+      "em": "2026-12-16T17:00:00-03:00",
+      "valor": 5.776,
+      "casas": 3,
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-16122026/",
       "evento": null
     }
   ],
@@ -283,5 +292,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-16T14:20:35-03:00"
+  "atualizadoEm": "2026-12-16T17:50:51-03:00"
 }
