@@ -35,6 +35,8 @@ async function abrir(b, o) {
   await p.goto(BASE); await p.waitForTimeout(o.espera || 5000);
   return { ctx, p, erros };
 }
+// 15/12 (Agora nova): a variação "sobre sexta" fica junto do preço (.ag2-preco), não mais na linha do Atualizado.
+const AT = '.atualizado, #p-agora .ag2-preco .sr', PRECO = '#p-agora .preco, #p-agora .ag2-preco b';
 const txt = (p, sel) => p.evaluate((s) => Array.from(document.querySelectorAll(s)).map((e) => e.textContent.replace(/\s+/g, ' ').trim()).join(' | '), sel);
 
 (async () => {
@@ -59,7 +61,7 @@ const txt = (p, sel) => p.evaluate((s) => Array.from(document.querySelectorAll(s
   {
     const awe = { USDBRL: { bid: '5.7615', pctChange: '0.2', low: '5.748', high: '5.765', create_date: '2026-12-14 07:39:00' } };
     const { p, ctx, erros } = await abrir(b, { agora: '2026-12-14T07:40:00-03:00', awe });
-    const at = await txt(p, '.atualizado'), cv = await txt(p, '#conversa');
+    const at = await txt(p, AT), cv = await txt(p, '#conversa');
     conta(/sobre sexta/.test(at) && /alta/.test(at), 'segunda com AwesomeAPI: alta "sobre sexta"', at);
     conta(!/5,7820/.test(cv) && !/quinta/i.test(cv), 'segunda: o $pot não fala do fechamento de quinta', cv);
     conta(!erros.length, 'segunda: sem erro na página', erros.join(' | '));
@@ -68,7 +70,7 @@ const txt = (p, sel) => p.evaluate((s) => Array.from(document.querySelectorAll(s
   {
     const serie = { dia: '2026-12-14', pontos: [{ em: '2026-12-14T09:00:00-03:00', valor: 5.752 }, { em: '2026-12-14T09:25:00-03:00', valor: 5.7615 }] };
     const { p, ctx } = await abrir(b, { agora: '2026-12-14T09:30:00-03:00', serie });
-    const at = await txt(p, '.atualizado');
+    const at = await txt(p, AT);
     conta(/alta de 0,20% sobre sexta/.test(at), 'segunda só com o servidor: alta de 0,20% sobre sexta (antes: queda de 0,35% sobre quinta)', at);
     await ctx.close();
   }
@@ -80,7 +82,7 @@ const txt = (p, sel) => p.evaluate((s) => Array.from(document.querySelectorAll(s
     const { p, ctx } = await abrir(b, o);
     await ctx.unroute('**/economia.awesomeapi.com.br/**'); await ctx.route('**/economia.awesomeapi.com.br/**', (r) => r.fulfill({ status: 429, body: '{}' }));
     await p.clock.runFor(61000); await p.waitForTimeout(3000);
-    const al = await p.evaluate(() => localStorage.getItem('spot-alertas')), at = await txt(p, '.atualizado');
+    const al = await p.evaluate(() => localStorage.getItem('spot-alertas')), at = await txt(p, AT);
     conta(/5\.76/.test(al || ''), 'fontes caem às 14h01: o alerta "abaixo de 5,76" continua (antes disparava com o 5,747 das 9h04)', al);
     conta(!/Fechou às 9h04/.test(at), 'fontes caem no meio do pregão: não diz "Fechou às 9h04"', at);
     await ctx.close();
@@ -88,7 +90,7 @@ const txt = (p, sel) => p.evaluate((s) => Array.from(document.querySelectorAll(s
   // ---------- segunda antes das 9h com a edição da manhã (valor = fechamento de sexta, linha vazia) ----------
   {
     const { p, ctx, erros } = await abrir(b, { agora: '2026-12-14T07:00:00-03:00', hoje: SEG_MANHA });
-    const at = await txt(p, '.atualizado'), ag = await txt(p, '#p-agora .preco'), fig = await txt(p, '#fig');
+    const at = await txt(p, AT), ag = await txt(p, PRECO), fig = await txt(p, '#fig');
     conta(!erros.length && /Fechou às 17h00/.test(at) && /11\/12/.test(at) && !/Atualizado/.test(at) && /5,750/.test(ag) && /começa às 9h/.test(fig), 'segunda 7h, edição da manhã: fechamento de sexta e "a linha do dia começa às 9h"', at + ' ' + ag + ' ' + fig.slice(0, 80) + ' ' + erros.join(';'));
     await ctx.close();
   }
@@ -102,14 +104,14 @@ const txt = (p, sel) => p.evaluate((s) => Array.from(document.querySelectorAll(s
   // ---------- revisão: no sábado vale o fechamento real de sexta, sem "sem a de hoje" ----------
   {
     const { p, ctx } = await abrir(b, { agora: '2026-12-12T10:00:00-03:00', awe: { USDBRL: { bid: '5.7489', pctChange: '-0.6', low: '5.74', high: '5.79', create_date: '2026-12-11 17:59:00' } } });
-    const at = await txt(p, '.atualizado'), ag = await txt(p, '#p-agora .preco');
+    const at = await txt(p, AT), ag = await txt(p, PRECO);
     conta(/Fechou às 17h59/.test(at) && /sexta, 11\/12/.test(at) && !/sem a de hoje|Atualizado/.test(at) && /5,7489/.test(ag), 'sábado: "Fechou às 17h59 de sexta, 11/12" com o fechamento real', at + ' ' + ag);
     await ctx.close();
   }
   // ---------- cotação de outro dia não é "ao vivo" ----------
   {
     const { p, ctx } = await abrir(b, { agora: '2026-12-11T11:30:00-03:00', awe: { USDBRL: { bid: '5.74', pctChange: '0.1', low: '5.7', high: '5.8', create_date: '2026-12-09 17:00:00' } } });
-    const at = await txt(p, '.atualizado');
+    const at = await txt(p, AT);
     conta(!/Atualizado/.test(at), 'AwesomeAPI de 2 dias atrás não vira "Atualizado às"', at);
     await ctx.close();
   }
@@ -148,14 +150,14 @@ const txt = (p, sel) => p.evaluate((s) => Array.from(document.querySelectorAll(s
     const { p, ctx } = await abrir(b, { agora: '2026-12-11T11:30:00-03:00', awe: { USDBRL: { bid: '5.7480', pctChange: '-0.6', low: '5.73', high: '5.76', create_date: '2026-12-11 11:29:30' } } });
     await ctx.route('**/*', (x) => x.abort('internetdisconnected'));
     await p.clock.runFor(3600 * 1000); await p.waitForTimeout(3000);
-    const at = await txt(p, '.atualizado');
+    const at = await txt(p, AT);
     conta(/Última taxa às 11h29/.test(at) && /sem conexão/.test(at), '1 h sem conexão: "Última taxa às 11h29, sem conexão" (antes: "Atualizado às 11h29")', at);
     await ctx.close();
   }
   // ---------- fuso do aparelho não muda nada ----------
   {
     const r = [];
-    for (const tz of ['America/Sao_Paulo', 'America/New_York', 'Asia/Tokyo']) { const { p, ctx } = await abrir(b, { agora: '2026-12-11T15:00:00-03:00', tz, awe: { USDBRL: { bid: '5.7480', pctChange: '-0.6', low: '5.73', high: '5.76', create_date: '2026-12-11 14:59:30' } } }); r.push(await txt(p, '.atualizado')); await ctx.close(); }
+    for (const tz of ['America/Sao_Paulo', 'America/New_York', 'Asia/Tokyo']) { const { p, ctx } = await abrir(b, { agora: '2026-12-11T15:00:00-03:00', tz, awe: { USDBRL: { bid: '5.7480', pctChange: '-0.6', low: '5.73', high: '5.76', create_date: '2026-12-11 14:59:30' } } }); r.push(await txt(p, AT)); await ctx.close(); }
     conta(r[0] === r[1] && r[1] === r[2], 'aparelho em São Paulo, Nova York ou Tóquio: mesmo horário de Brasília', r.join(' / '));
   }
   await b.close();

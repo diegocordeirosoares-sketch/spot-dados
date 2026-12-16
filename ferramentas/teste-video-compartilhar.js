@@ -22,6 +22,13 @@ ok(d4 && d4.sentido === 'dn' && d4.rot === 'Dólar segunda', 'queda fica marcada
 ok(dolarDoVideo('2026-11-01T10:00:00-03:00') === null, 'sem dado guardado: não mostra dólar nenhum (nunca inventa)');
 ok(dataTxt('2026-12-05T11:40:01-03:00') === 'Sáb 5 dez · 11h40', 'data do vídeo no horário de Brasília');
 
+// 15/12 (Mesa nova): um dia por vez; volta pelos dias (‹) até achar o dia do vídeo
+async function diaDoVideo(p) {
+  for (let i = 0; i < 15 && !(await p.$('[data-midia^="vd-"]')); i++) {
+    const foi = await p.evaluate(() => { const bt = document.querySelector('[data-mesa-ir][aria-label="Dia anterior"]'); if (!bt || bt.disabled) return false; bt.click(); return true; });
+    if (!foi) break; await p.waitForTimeout(400);
+  }
+}
 (async () => {
   const { chromium, devices } = require('playwright');
   const b = await chromium.launch();
@@ -53,6 +60,8 @@ ok(dataTxt('2026-12-05T11:40:01-03:00') === 'Sáb 5 dez · 11h40', 'data do víd
 
   // 3. app
   await p.click('#t-mesa'); await p.waitForTimeout(1500);
+  // 15/12 (Mesa nova): um dia por vez; volta pelos dias (‹) até achar o dia do vídeo
+  await diaDoVideo(p);
   await p.evaluate(() => document.querySelector('[data-midia^="vd-"]').click()); await p.waitForTimeout(1500);
   ok(await p.locator('[data-video-enviar]').count() === 1, 'vídeo enviado como arquivo tem o botão de enviar');
   await p.click('[data-video-enviar]');
@@ -74,6 +83,7 @@ ok(dataTxt('2026-12-05T11:40:01-03:00') === 'Sáb 5 dez · 11h40', 'data do víd
   await p.evaluate(() => { localStorage.setItem('spot-video-convite', '0'); });
   await p.reload(); await p.waitForTimeout(5000);
   await p.click('#t-mesa'); await p.waitForTimeout(1500);
+  await diaDoVideo(p);
   await p.evaluate(() => document.querySelector('[data-midia^="vd-"]').click()); await p.waitForTimeout(1200);
   await p.evaluate(() => { const x = document.querySelector('[data-video-enviar]'); x && x.click(); });
   await p.waitForTimeout(1500);

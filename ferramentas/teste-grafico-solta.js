@@ -22,6 +22,8 @@ let falhas = 0; const ok = (c, m) => { console.log((c ? 'ok ' : 'FALHA ') + m); 
   ok(!(await p.$('.arr-info')), 'soltou: some a etiqueta do arraste');
   const pt = await p.$('#fig .market-point'); if (pt) { await pt.click({ force: true }); await p.waitForTimeout(500); ok(await tags() <= 2, 'tocou num ponto: etiqueta do ponto aparece'); }
   await p.waitForTimeout(7800);
-  ok(await tags() === 1, 'parado: só uma taxa no gráfico (' + await tags() + ')');
+  // 15/12 (Diego, Agora nova): parado, o gráfico não mostra a taxa fixa no quadrinho branco (ela já está no topo).
+  const nova = await p.evaluate(() => document.body.classList.contains('ag2'));
+  ok(await tags() === (nova ? 0 : 1), 'parado: ' + (nova ? 'nenhuma taxa fixa' : 'só uma taxa') + ' no gráfico (' + await tags() + ')');
   console.log('falhas: ' + falhas); await b.close(); process.exit(falhas ? 1 : 0);
 })();

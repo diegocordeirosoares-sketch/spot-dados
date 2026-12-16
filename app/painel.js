@@ -2755,9 +2755,14 @@
     // 15/12 (Diego): um dia por vez, escolhido no alto (‹ Terça, 15 de dezembro ›); os cartões e os fatos são desse dia
     var diaSel = null;
     if (AG2) {
-      diaSel = estado.mesaDia && dias.some(function (x) { return x.data === estado.mesaDia; }) ? estado.mesaDia : dias[0].data;
+      // 16/12: sem escolha, abre no dia mais recente que tem algo (de manhã cedo ou com a taxa já de hoje, o dia ainda vazio não esconde a véspera)
+      var temAlgo = function (x) { return textosDoCarrossel(x.data).length > 0 || (x.d && fatosDoDia(x.d).length > 0) || vids.some(function (v) { return F.dataISO(v.em) === x.data; }); };
+      var cheio = dias.filter(temAlgo)[0];
+      diaSel = estado.mesaDia && dias.some(function (x) { return x.data === estado.mesaDia; }) ? estado.mesaDia : (cheio || dias[0]).data;
       semana = dias.filter(function (x) { return x.data === diaSel; });
-      vids = vids.filter(function (v) { return F.dataISO(v.em) === diaSel || (diaSel === hojeData(d) && F.dataISO(v.em) > diaSel); });
+      // vídeo de dia sem pregão (sábado, feriado) fica no último dia da lista antes dele; o mais novo que hoje fica em hoje
+      var diaDoVideo = function (v) { var dv = F.dataISO(v.em), x = dias.filter(function (y) { return y.data <= dv; })[0]; return x ? x.data : dias[dias.length - 1].data; };
+      vids = vids.filter(function (v) { return diaDoVideo(v) === diaSel; });
     }
     // 07/12 (Diego): sem o título grande "Mesa" no alto, só a semana, legível
     var html = AG2 ? mesaTopo2(d, dias, diaSel) : '<div class="mesa-top mesa-so-semana"><span>' + rotSem + '</span></div>';

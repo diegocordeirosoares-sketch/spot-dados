@@ -32,7 +32,13 @@ async function abrirCheck(p) { await p.evaluate(() => { const f = document.query
   ok(/US\$ 350 mil/.test(t) && /11\/03/.test(t) && /em 90 dias/.test(t), 'a checklist usa o valor e a data da conta: ' + t.slice(0, 160));
   ok(/imóvel/i.test(t), 'a checklist é a do lado escolhido (imóvel)');
   const abertos = await p.evaluate(() => [...document.querySelectorAll('.pp-c')].filter(x => !x.disabled).length), fechados = await p.evaluate(() => [...document.querySelectorAll('.pp-c')].filter(x => x.disabled).length);
-  ok(abertos > 0 && fechados > 0, 'longe da data: "Com antecedência" já abre (' + abertos + ') e o resto espera (' + fechados + ')');
+  // 15/12 (Diego, redesenho): "O usuário não deve ser bloqueado em nada" — sem cadeado; cada fase tem o seu despertador.
+  const nova = await p.evaluate(() => document.body.classList.contains('ag2'));
+  if (nova) {
+    const alarmes = await p.evaluate(() => document.querySelectorAll('.folha [data-ck-alarme]').length);
+    ok(abertos > 0 && fechados === 0, 'longe da data: nenhuma fase bloqueada (' + abertos + ' abertos, ' + fechados + ' fechados)');
+    ok(alarmes >= 2, 'cada fase tem botão de alerta (' + alarmes + ')');
+  } else ok(abertos > 0 && fechados > 0, 'longe da data: "Com antecedência" já abre (' + abertos + ') e o resto espera (' + fechados + ')');
   // 2) editar valor e data no Meu dólar chega à checklist
   await p.evaluate(() => { const l = JSON.parse(localStorage.getItem('spot-vencs')); l[0].valor = 420000; l[0].data = '2027-01-05'; l[0].editadoEm = Date.now(); localStorage.setItem('spot-vencs', JSON.stringify(l)); });
   t = await abrirCheck(p);
