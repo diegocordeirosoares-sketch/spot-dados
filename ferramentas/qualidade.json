@@ -219,6 +219,13 @@
       "nivel": "critico",
       "area": "telas",
       "web": true
+    },
+    {
+      "nome": "Redesenho das abas: contagem do Vem aí, Mesa um dia por vez e filtros, card aberto do dado, Meu dólar com alerta por fase e sem cadeado (16/12)",
+      "cmd": "node ferramentas/teste-redesenho.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
     }
   ]
 }
