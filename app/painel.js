@@ -302,10 +302,10 @@
     if (px) {
       var nd = Math.round((new Date(F.dataISO(px.em) + 'T12:00:00-03:00') - new Date(hojeISO + 'T12:00:00-03:00')) / 864e5), pp = F.partesBR(px.em);
       var mais = ag.filter(function (e) { return e !== px && !e.resultado && F.dataISO(e.em) === F.dataISO(px.em) && new Date(e.em) > agora; }).length;
-      return { quando: nd === 0 ? 'Hoje' : nd === 1 ? 'Amanhã' : maiuscula(pp.weekday.replace('-feira', '')), hora: horaDe(px.em), nome: semEmoji(px.nomeCurto || px.titulo), mais: mais, pais: px.pais };
+      return { quando: nd === 0 ? 'Hoje' : nd === 1 ? 'Amanhã' : maiuscula(pp.weekday.replace('-feira', '')), hora: horaDe(px.em), nome: semEmoji(px.nomeCurto || px.titulo), mais: mais, pais: px.pais, data: F.dataISO(px.em) };
     }
     var pr = proximoDia(d);
-    if (pr && pr.itens.length) return { quando: pr.quando, hora: pr.itens[0].hora, nome: pr.itens[0].nome, mais: pr.itens.length - 1 };
+    if (pr && pr.itens.length) return { quando: pr.quando, hora: pr.itens[0].hora, nome: pr.itens[0].nome, mais: pr.itens.length - 1, data: pr.data };
     return null;
   }
   function cartaoMeu(d) {
@@ -318,10 +318,20 @@
     return '<button type="button" class="ag2-card ag2-meu" data-meu aria-label="Meu dólar: ' + esc((nomeDaPessoa() ? nomeDaPessoa() + ', seus ' : 'Seus ') + valorTxt(p) + de + ' ' + cc.verbo + ' hoje ' + cc.txt) + (df ? ', ' + esc(df.txt) + ' desde ' + esc(quandoAnotou(p.em)) : '') + '"><span class="ag2-rot">' + icRot('meu') + 'Meu dólar' + SETA_D + '</span><b class="ag2-val">' + esc(valorTxt(p)) + '</b><small class="ag2-hoje">' + cc.txt + ' hoje</small>' + (df && Math.abs(df.v) >= 1 && p.em ? dif : '') + '</button>';
     // 16/12 (Diego): o valor da conta (em dólar) é o que a pessoa reconhece: vem grande; o valor em reais e a diferença embaixo
   }
+  // 16/12 (Diego, referência Strava Eventos): folhinha de data (mês, dia, dia da semana) como âncora do olho.
+  // Aparece uma vez por dia, nunca em cada item (regra de não repetir a data)
+  var MES_CURTO = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
+  var SEM_CURTO = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
+  // Hoje a folhinha não repete a data do alto: diz HOJE e a hora
+  function folhaData(iso, cls, horaHoje) {
+    var dt = new Date(iso + 'T12:00:00-03:00');
+    if (horaHoje) return '<span class="fdata fdata-hoje' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><small>HOJE</small><b>' + esc(horaHoje) + '</b></span>';
+    return '<span class="fdata' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><small>' + MES_CURTO[+iso.slice(5, 7) - 1] + '</small><b>' + (+iso.slice(8, 10)) + '</b><small>' + SEM_CURTO[dt.getUTCDay()] + '</small></span>';
+  }
   function cartaoVem(d) {
     var v = vemAi(d);
     if (!v) return '<button type="button" class="ag2-card ag2-vem" data-vem-ir><span class="ag2-rot">' + icRot('vem') + 'Vem aí' + SETA_D + '</span><b class="ag2-val ag2-conv">Ver agenda</b><small>A do próximo dia sai cedo</small></button>';
-    return '<button type="button" class="ag2-card ag2-vem" data-vem-ir aria-label="Vem aí: ' + esc(v.quando + (v.hora ? ', ' + v.hora : '') + ', ' + v.nome) + '"><span class="ag2-rot">' + icRot('vem') + 'Vem aí' + SETA_D + '</span><span class="ag2-quando"><small>' + esc(v.quando) + '</small>' + (v.hora ? '<b class="ag2-val">' + esc(v.hora) + '</b>' : '') + '</span><small class="ag2-nome">' + esc(v.nome) + (v.mais ? '<i> +' + v.mais + '</i>' : '') + '</small></button>';
+    return '<button type="button" class="ag2-card ag2-vem" data-vem-ir aria-label="Vem aí: ' + esc(v.quando + (v.hora ? ', ' + v.hora : '') + ', ' + v.nome) + '"><span class="ag2-rot">' + icRot('vem') + 'Vem aí' + SETA_D + '</span><span class="ag2-vem-c">' + (v.data ? folhaData(v.data, 'fdata-p', v.quando === 'Hoje' && v.hora) : '') + '<span class="ag2-vem-t">' + (v.quando === 'Hoje' || !v.hora ? '' : '<b class="ag2-val ag2-vem-h">' + esc(v.hora) + '</b>') + '<small class="ag2-nome">' + esc(v.nome) + (v.mais ? '<i> +' + v.mais + '</i>' : '') + '</small></span></span></button>';
   }
   function jurosHTML() { var JR = jurosAtuais(); return '<span class="ag2-juros" title="' + esc(JR.titulo) + '"><span><small>Selic</small><b>' + JR.selic + '</b></span><span><small>Fed</small><b>' + JR.fed + '</b></span></span>'; }
   // 15/12 (Diego): com o mercado fechado a Agora não fica atualizando sozinha a cada abertura. O $pot fica parado no topo e o
@@ -1202,6 +1212,11 @@
       var wd = maiuscula(pp.weekday.replace('-feira', ''));
       return (nd === 0 ? 'Hoje' : nd === 1 ? 'Amanhã · ' + wd : wd) + ', ' + (+pp.day) + '/' + pp.month;
     }
+    // cabeçalho de cada dia com a folhinha de data e quantos eventos tem
+    function secDia(iso, rot, n) {
+      // a folhinha já diz o dia e a data: o título fica só com o nome do dia, e embaixo quantos eventos
+      return '<div class="sec-h vm-sec vm-dia">' + folhaData(iso, 'fdata-m') + '<h2>' + esc(rot.split(/ · |, /)[0]) + '<small>' + n + (n === 1 ? ' evento' : ' eventos') + '</small></h2></div>';
+    }
     function pais(e) { return '<span class="vm-pais">' + bandeira(e.pais, 16) + esc(PAIS[e.pais] || e.pais || '') + '</span>'; }
     function linha(e, feito) {
       var fr = e.resultado ? L.fraseEvento(e) : null, aguarda = !e.resultado && new Date(e.em) <= agora;
@@ -1217,12 +1232,12 @@
     if (prox) {
       var t = new Date(prox.em), ehHoje = F.dataISO(prox.em) === hojeISO, cd = ehHoje ? contagem(t - agora) : diaRot(F.dataISO(prox.em));
       html += '<article class="vm-dest" id="vm-prox"><div class="vm-dest-h"><span>Próximo</span>' + pais(prox) + '<span class="cd">' + I.relogio + esc(cd || '') + '</span></div>' +
-        '<div class="vm-dest-c"><b class="vm-hora">' + horaDe(prox.em) + '</b><b class="vm-nome">' + esc(semEmoji(prox.titulo)) + '</b></div>' +
+        '<div class="vm-dest-c">' + folhaData(F.dataISO(prox.em), '', ehHoje && horaDe(prox.em)) + '<span class="vm-dest-t">' + (ehHoje ? '' : '<b class="vm-hora">' + horaDe(prox.em) + '</b>') + '<b class="vm-nome">' + esc(semEmoji(prox.titulo)) + '</b></span></div>' +
         (prox.descricao ? '<p>' + glossar(esc(prox.descricao)) + '</p>' : '') + eEuHTML(prox, 'ag-' + prox.id) + '</article>';
     } else if (pr && pr.itens.length) {
       var i0 = pr.itens[0];
       html += '<article class="vm-dest" id="vm-prox"><div class="vm-dest-h"><span>Próximo</span><span class="cd">' + I.relogio + esc(diaRot(pr.data)) + '</span></div>' +
-        '<div class="vm-dest-c">' + (i0.hora ? '<b class="vm-hora">' + esc(i0.hora) + '</b>' : '') + '<b class="vm-nome">' + esc(i0.nome) + '</b></div>' +
+        '<div class="vm-dest-c">' + folhaData(pr.data) + '<span class="vm-dest-t">' + (i0.hora ? '<b class="vm-hora">' + esc(i0.hora) + '</b>' : '') + '<b class="vm-nome">' + esc(i0.nome) + '</b></span></div>' +
         '<p>Da agenda do Fechamento de hoje. A agenda completa do dia sai cedo, na página das 6h.</p></article>';
     } else {
       html += '<article class="vm-dest vazio"><div class="vm-dest-c"><b class="vm-nome">Nada mais na agenda por enquanto</b></div><p>A agenda do próximo dia sai cedo, na página das 6h.</p></article>';
@@ -1230,15 +1245,21 @@
     var resto = vindo.slice(1), grupos = {};
     resto.forEach(function (e) { var k = F.dataISO(e.em); (grupos[k] = grupos[k] || []).push(e); });
     Object.keys(grupos).sort().forEach(function (k) {
-      html += '<div class="sec-h vm-sec"><h2>' + esc(k === hojeISO ? 'Ainda hoje' : diaRot(k)) + '</h2></div>' + grupos[k].map(function (e) { return linha(e, false); }).join('');
+      html += secDia(k, k === hojeISO ? 'Ainda hoje' : diaRot(k), grupos[k].length) + grupos[k].map(function (e) { return linha(e, false); }).join('');
     });
     if (!prox || !vindo.some(function (e) { return F.dataISO(e.em) > hojeISO; })) {
       var outros = pr && pr.itens.slice(prox ? 0 : 1);
-      if (outros && outros.length) html += '<div class="sec-h vm-sec"><h2>' + esc(diaRot(pr.data)) + '</h2></div>' + outros.map(function (x) {
+      if (outros && outros.length) html += secDia(pr.data, diaRot(pr.data), outros.length) + outros.map(function (x) {
         return '<article class="vm-it"><span class="vm-h">' + esc(x.hora || '·') + '</span><div class="vm-c"><b>' + esc(x.nome) + '</b></div></article>';
       }).join('');
     }
-    if (feitos.length) html += '<div class="sec-h vm-sec"><h2>Já divulgados</h2><span>' + feitos.length + (feitos.length === 1 ? ' resultado' : ' resultados') + '</span></div>' + feitos.map(function (e) { return linha(e, true); }).join('');
+    // 16/12 (referência Strava): a seção mostra os 2 mais recentes e "Ver todos" no canto do título abre o resto,
+    // para a Leitura do Diego não ficar lá embaixo
+    if (feitos.length) {
+      var curto = feitos.length > 2 && !estado.vmTodos;
+      html += '<div class="sec-h vm-sec"><h2>Já divulgados</h2>' + (curto ? '<button type="button" class="vm-todos" data-vm-todos>Ver todos (' + feitos.length + ')</button>' : '<span>' + feitos.length + (feitos.length === 1 ? ' resultado' : ' resultados') + '</span>') + '</div>' +
+        (curto ? feitos.slice(0, 2) : feitos).map(function (e) { return linha(e, true); }).join('');
+    }
     var le = d.leitura || {};
     html += '<div class="sec-h vm-sec" id="leitura"><h2>Leitura do Diego</h2></div>' +
       playerHTML(le.audioUrl, le.audioUrl ? (le.audioTitulo || 'Ouça a leitura do Diego') : 'Áudio da Mesa', le.audioDuracao) +
@@ -1247,6 +1268,10 @@
     $('#p-vem').innerHTML = html;
     ligarPlayer($('#p-vem .player'));
   }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest || !e.target.closest('[data-vm-todos]')) return;
+    e.stopPropagation(); estado.vmTodos = true; conta('agenda/ver-todos'); renderVem2(estado.dados);
+  });
   function renderVem(d) {
     if (AG2) return renderVem2(d);
     var agora = agoraRef(d), ag = (d.agenda || []).slice().sort(function (a, b) { return new Date(a.em) - new Date(b.em); });

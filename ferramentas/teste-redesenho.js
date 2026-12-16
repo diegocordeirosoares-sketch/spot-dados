@@ -9,9 +9,9 @@ const { chromium, devices } = require('playwright');
 const fs = require('fs'), path = require('path');
 const FIX = path.join(__dirname, 'fixtures');
 let falhas = 0; const ok = (c, m) => { console.log((c ? 'ok ' : 'FALHA ') + m); if (!c) falhas++; };
-async function abrir(b, agora, ls) {
+async function abrir(b, agora, ls, mexe) {
   const ctx = await b.newContext({ ...devices['iPhone 14'], viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
-  await ctx.route(/\/(hoje|diego)\.json(\?|$)/, r => { const n = /diego\.json/.test(r.request().url()) ? 'diego' : 'hoje'; r.fulfill({ contentType: 'application/json', body: fs.readFileSync(path.join(FIX, n + '-2026-12-15.json'), 'utf8') }); });
+  await ctx.route(/\/(hoje|diego)\.json(\?|$)/, r => { const n = /diego\.json/.test(r.request().url()) ? 'diego' : 'hoje'; let body = fs.readFileSync(path.join(FIX, n + '-2026-12-15.json'), 'utf8'); if (mexe && n === 'hoje') { const j = JSON.parse(body); mexe(j); body = JSON.stringify(j); } r.fulfill({ contentType: 'application/json', body }); });
   await ctx.route('**/economia.awesomeapi.com.br/**', r => r.fulfill({ status: 503, body: '' }));
   await ctx.route('https://spot-avisos.mesadecambio.workers.dev/**', r => r.fulfill({ contentType: 'application/json', body: r.request().url().includes('serie') ? '{"dia":"","pontos":[]}' : '{}' }));
   const p = await ctx.newPage(); p.on('pageerror', e => ok(false, 'erro na página: ' + e.message));
@@ -47,8 +47,25 @@ const texto = (p, s) => p.evaluate(s => { const e = document.querySelector(s); r
   ok(/Agenda · Vem aí/.test(vem), 'título "Agenda · Vem aí"');
   const dest = await texto(p, '.vm-dest');
   ok(/Em 4h10/.test(dest) && /15h15/.test(dest) && /Williams/.test(dest), 'próximo evento em destaque com a contagem "Em 4h10": ' + dest.slice(0, 120));
-  ok(/Já divulgados/i.test(vem) && /Ata do Copom/.test(vem), 'já divulgados embaixo (Ata do Copom)');
-  ok(!/15\/12|15 de dezembro|Terça/.test(vem), 'a data não se repete (já está no alto)');
+  // 16/12 Ideia 2 (referência Strava Eventos): folhinha de data; hoje ela diz HOJE e a hora (não repete a data do alto)
+  ok(await p.evaluate(() => { const f = document.querySelector('.vm-dest .fdata'); return !!f && /^HOJE\s*15h15$/.test(f.innerText.replace(/\s+/g, ' ').trim()) && !document.querySelector('.vm-dest .vm-dest-t .vm-hora'); }), 'destaque com a folhinha "HOJE 15h15" (a hora não se repete ao lado)');
+  ok(!/15\/12|15 de dezembro|Terça|DEZ/.test(vem), 'a data não se repete (já está no alto)');
+  // os já divulgados mostram os 2 mais recentes e "Ver todos" no canto do título abre o resto
+  ok(/Já divulgados/i.test(vem) && await p.locator('#p-vem .vm-it.feito').count() === 2 && /Ver todos \(3\)/.test(await texto(p, '#p-vem [data-vm-todos]')), 'já divulgados: os 2 mais recentes e "Ver todos (3)"');
+  await p.click('#p-vem [data-vm-todos]'); await p.waitForTimeout(500);
+  ok(/Ata do Copom/.test(await texto(p, '#p-vem')) && await p.locator('#p-vem .vm-it.feito').count() === 3, 'Ver todos abre a lista inteira (Ata do Copom)');
+  // no cartão Vem aí da Agora, a mesma folhinha
+  await p.click('#t-agora'); await p.waitForTimeout(600);
+  ok(/^HOJE\s*15h15/.test(await texto(p, '#p-agora .ag2-vem .fdata')) && /Williams/.test(await texto(p, '#p-agora .ag2-vem')), 'Agora: cartão Vem aí com a folhinha HOJE 15h15 e o nome do evento');
+  await p.click('#t-vem'); await p.waitForTimeout(600);
+  // dias seguintes: uma folhinha por dia no cabeçalho (mês, dia, dia da semana), nunca em cada evento
+  await ctx.close();
+  ({ p, ctx } = await abrir(b, '2026-12-15T11:05:00-03:00', null, j => { j.agenda.push(
+    { id: 't1', em: '2026-12-16T09:00:00-03:00', pais: 'BR', titulo: 'Teste A', descricao: 'x' }, { id: 't2', em: '2026-12-16T16:00:00-03:00', pais: 'US', titulo: 'Teste B', descricao: 'x' },
+    { id: 't3', em: '2026-12-17T10:00:00-03:00', pais: 'US', titulo: 'Teste C', descricao: 'x' }); }));
+  await p.click('#t-vem'); await p.waitForTimeout(900);
+  const dias = await p.evaluate(() => [...document.querySelectorAll('#p-vem .vm-dia')].map(x => x.innerText.replace(/\s+/g, ' ').trim()));
+  ok(dias.length === 2 && /^DEZ 16 QUA Amanhã 2 eventos$/.test(dias[0]) && /^DEZ 17 QUI Quinta 1 evento$/.test(dias[1]) && await p.locator('#p-vem .vm-it .fdata').count() === 0, 'dias seguintes com folhinha no cabeçalho, sem repetir em cada evento: ' + dias.join(' | '));
   // ---------- 2) Mesa: um dia por vez, filtros, sem "Análise" ----------
   await p.click('#t-mesa'); await p.waitForTimeout(1500);
   const d0 = await texto(p, '.mesa-datas');
