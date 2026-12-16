@@ -1,7 +1,7 @@
 // Guarda a última versão do app para ele abrir mesmo sem internet. Sempre tenta a rede primeiro.
 // PRÉVIA (16/12): cópia do redesenho só para o teste do Diego no TestFlight. Guarda e limpa só os caches da prévia,
 // para não apagar a cópia offline do app de sempre (mesmo site)
-var CACHE = 'spot-previa-v140p4';
+var CACHE = 'spot-previa-v140p5';
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== CACHE && k.indexOf('spot-previa') === 0; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); }));
