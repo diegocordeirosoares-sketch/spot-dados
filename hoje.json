@@ -97,7 +97,12 @@
       "tipo": "dados-us",
       "titulo": "EUA: vendas no varejo de novembro",
       "descricao": "Mostra a força do consumo nos Estados Unidos. Ajuda a calibrar a expectativa de juros por lá.",
-      "fonte": "Departamento do Comércio dos EUA"
+      "fonte": "Departamento do Comércio dos EUA",
+      "resultado": {
+        "frase": "Estável no mês (0,0%), dentro do esperado",
+        "em": "2026-12-16T10:30:00-03:00",
+        "fonte": "Departamento do Comércio dos EUA"
+      }
     },
     {
       "id": "a2",
@@ -264,5 +269,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-16T09:48:52-03:00"
+  "atualizadoEm": "2026-12-16T10:37:48-03:00"
 }
