@@ -104,8 +104,8 @@
       // anterior (segunda de manhã com a edição de sexta), esse fechamento é o da própria edição (cotacao.valor),
       // não o fechamentoAnterior dela (quinta), que invertia o sinal da variação.
       if (!v) v = doServidor(r[3], baseServidor(d, r[3]));
-      // 16/12: a cotação ao vivo vem do servidor a cada 15 s (sem aviso de atraso); a linha do servidor segue com até 5 min
-      if (v) v.atrasoMin = v.fonte === 'Dólar à vista' ? null : 5;
+      // 16/12: a cotação ao vivo vem do servidor a cada 15 s; o aviso segue "até 1 min" (a fonte também tem o seu atraso)
+      if (v) v.atrasoMin = v.fonte === 'Dólar à vista' ? 1 : 5;
       // 13/12 (auditoria): sem as duas fontes, fica a última taxa ao vivo de HOJE guardada no aparelho (com o horário
       // dela), em vez de voltar ao ponto da edição de horas atrás. O alerta só dispara com taxa de até 15 min.
       if (!v) { var g = ler('spot-viva'); if (g && g.data === hojeBR() && g.valor > 1 && !(ref && Math.abs(g.valor / ref - 1) > 0.03)) { v = g; v.atrasoMin = null; } }
@@ -157,7 +157,7 @@
     viva().then(function (v) {
       lendoViva = false; v = conferir(v, ultimo.d); if (!v) return;
       var a = window.SPOT_VIVA; if (a && a.valor === v.valor && a.observadoEm === v.observadoEm) return;
-      v.atrasoMin = null; window.SPOT_VIVA = v; entregar({ d: ultimo.d, dg: ultimo.dg, viva: v });
+      v.atrasoMin = 1; window.SPOT_VIVA = v; entregar({ d: ultimo.d, dg: ultimo.dg, viva: v });
     }, function () { lendoViva = false; });
   }
   setInterval(rapido, 15000);

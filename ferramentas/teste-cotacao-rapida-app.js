@@ -26,7 +26,7 @@ let falhas = 0; const ok = (c, m) => { console.log((c ? 'ok ' : 'FALHA ') + m); 
   ok(/5,78/.test(await preco()), 'em 15 s a tela mostra a cotação nova: ' + await preco());
   ok(hojeT === antes, 'para a cotação nova não precisou baixar o dia de novo');
   const at = await p.evaluate(() => (document.querySelector('.atualizado') || {}).textContent || '');
-  ok(/11[h:]11/.test(at) && !/min de atraso/.test(at), 'horário novo e sem "até 1 min de atraso": ' + at);
+  ok(/11h11,? ?até 1 min de atraso/.test(at), 'horário novo, com o aviso de até 1 min: ' + at);
   const n1 = pedidos.length;
   await p.evaluate(() => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' }); document.dispatchEvent(new Event('visibilitychange')); });
   await p.clock.runFor(46000); await p.waitForTimeout(500);
