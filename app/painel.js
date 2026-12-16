@@ -3090,11 +3090,27 @@
     }).join('');
     var f = abrirFolha('<div class="ilha ilha-form ca-ilha"><div class="ca-cab"><span>' + (ja.length > 1 ? 'Seus alertas de preço' : 'Seu alerta de preço') + '</span><button type="button" class="fc-x" data-fechar aria-label="Fechar">' + I_X + '</button></div>' + linhas +
       (atual ? '<p class="ca-agora">Agora o dólar está em R$ ' + F.num(atual, 3) + '</p>' : '') +
-      (ja.length === 1 ? '<button class="folha-ok" type="button" data-ca-editar="0">Alterar alerta</button>' : '') +
+      fechadoHTML() +
+      (ja.length === 1 ? '<button class="' + (fechadoHTML() ? 'folha-leve' : 'folha-ok') + '" type="button" data-ca-editar="0">Alterar alerta</button>' : '') +
       '<button class="folha-leve" type="button" data-ca-tudo>Avisos do mercado e outro alerta</button></div>', true, 'clara');
     f.classList.add('mini'); marcarAlertas(true);
+    var bl = f.querySelector('[data-ca-ligar]');
+    if (bl) bl.onclick = function () {
+      var st = f.querySelector('[data-ca-fechado]'); bl.disabled = true; st.textContent = 'Ligando…'; conta('toque/alerta-caixa/ligar-avisos');
+      SpotAvisos.ligar(alertas(), false).then(function () { bl.remove(); st.classList.add('ok'); st.textContent = 'Pronto. Com o app fechado, te aviso aqui no celular.'; })
+        .catch(function (e) { bl.disabled = false; st.textContent = e && e.message === 'negado' ? 'Sem permissão de avisos, o alerta só aparece com o app aberto.' : 'Não consegui ligar agora. Tente de novo.'; });
+    };
     f.querySelectorAll('[data-ca-editar]').forEach(function (b) { b.onclick = function () { folhaAlerta(+b.dataset.caEditar); }; });
     f.querySelector('[data-ca-tudo]').onclick = function () { folhaAlerta(); };
+  }
+  // 16/12 (alerta da Laís): alerta criado com os avisos desligados ficava só no aparelho e o servidor nunca sabia dele.
+  // A caixinha do alerta diz isso e liga ali mesmo.
+  function fechadoHTML() {
+    var A = window.SpotAvisos; if (!EM_WEB || !A || A.ligado() || !alertas().length) return '';
+    var sit = A.situacao();
+    if (sit === 'pode') return '<p class="ca-fechado" data-ca-fechado>Hoje este alerta só aparece com o app aberto.</p><button class="folha-ok" type="button" data-ca-ligar>Avisar também com o app fechado</button>';
+    if (sit === 'bloqueado') return '<p class="ca-fechado">Os avisos estão bloqueados neste celular: o alerta só aparece com o app aberto. Libere em Ajustes, Notificações, $pot.</p>';
+    return '';
   }
   function folhaAlerta(editar) {
     conta('toque/alerta-de-preco');
@@ -3116,7 +3132,8 @@
       '<p class="alerta-msg" id="alerta-msg" role="status" aria-live="polite"></p>' +
       '<button class="folha-ok" type="button" id="alerta-criar">' + (ed ? 'Salvar alerta' : 'Criar aviso de preço') + '</button>' +
       (ed ? '<button class="folha-leve al-tirar" type="button" data-tirar-alerta="' + editar + '">Tirar este alerta</button>' : '') +
-      '<p class="folha-nota">' + (A && A.situacao() === 'pode' ? 'Com o app fechado, o aviso chega em até 5 minutos, nos dias úteis das 9h às 18h30.' : 'O $pot avisa com o app aberto ou quando você volta para ele.') + '</p></div>' +
+      // 16/12: a nota só promete o aviso com o app fechado quando ele está ligado (antes prometia com os avisos desligados)
+      '<p class="folha-nota">' + (A && A.situacao() === 'pode' ? (A.ligado() ? 'Com o app fechado, o aviso chega em até 5 minutos, nos dias úteis das 9h às 18h30.' : 'Ao criar, peço sua licença para avisar também com o app fechado (em até 5 minutos, nos dias úteis das 9h às 18h30).') : 'O $pot avisa com o app aberto ou quando você volta para ele.') + '</p></div>' +
       (histAlertas().length ? '<div class="ilha">' + histHTML() + '</div>' : ''), true, 'clara');
     spotVivo(f.querySelector('.fc-spot svg'), 'fa-');
     marcarAlertas(true);
@@ -3141,7 +3158,17 @@
       criando = true; bt.disabled = true;
       v = Math.round(v * 1000) / 1000;
       lista.push({ valor: v, dir: v >= atual ? 'acima' : 'abaixo', criadoEm: Date.now() }); salvarAlertas(lista);
-      fecharFolha(); ultimaChave = null; render(estado.dados);
+      var concluir = function () { fecharFolha(); ultimaChave = null; render(estado.dados); };
+      // 16/12 (Laís criou um alerta em R$ 5,760, o dólar foi a 5,757 e nada chegou no topo do celular): com os avisos
+      // desligados o alerta ficava só no aparelho (sincronizar não manda nada) e o servidor não tinha o que conferir.
+      // Agora criar o alerta já liga o aviso com o app fechado (o pedido de permissão vem deste toque).
+      if (A && A.situacao() === 'pode' && !A.ligado()) {
+        conta('toque/alerta/ligar-avisos'); msg.textContent = 'Ligando o aviso com o app fechado…';
+        A.ligar(alertas(), false).then(function () { msg.classList.add('ok'); msg.textContent = 'Pronto. Com o app fechado, te aviso aqui no celular.'; var lg = f.querySelector('#av-lig'); if (lg) lg.checked = true; setTimeout(concluir, 1400); })
+          .catch(function (e) { msg.textContent = e && e.message === 'negado' ? 'Sem permissão de avisos, este alerta só aparece com o app aberto.' : 'Alerta salvo. Não consegui ligar o aviso com o app fechado agora; dá para ligar em Alertas.'; setTimeout(concluir, 3200); });
+        return;
+      }
+      concluir();
       sincronizarAvisos();
       if (!(A && A.situacao() === 'pode') && window.Notification && Notification.permission === 'default') Notification.requestPermission();
     };

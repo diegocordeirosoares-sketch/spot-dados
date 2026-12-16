@@ -1971,6 +1971,9 @@ body.em-web .ilha-cartao .folha-cartao{background:none;border-radius:16px;max-he
 .ca-alt{flex:none;border:0;background:#F1EEE8;color:#17191B;border-radius:999px;padding:8px 14px;font:500 14px Manrope,Manrope,system-ui,sans-serif;cursor:pointer}
 .ca-agora{margin:8px 0 12px;font:400 13.5px Manrope,Manrope,system-ui,sans-serif;color:#7A766E}
 .ca-ilha .folha-ok{margin-top:0}
+.ca-fechado{margin:0 0 10px;font:500 13px/1.45 Manrope,Manrope,system-ui,sans-serif;color:#B3261E}
+.ca-ilha .folha-ok+.folha-leve{margin-top:8px}
+.folha-clara .alerta-msg.ok,.ca-fechado.ok{color:#1E7B4A}
 .ca-ilha .folha-leve{display:block;width:100%;text-align:center;margin-top:8px;color:#55524C;font:400 14px Manrope,Manrope,system-ui,sans-serif}
 .ilha-form .al-tirar{display:block;width:100%;text-align:center;color:#B0413E}
 .fig .aviso-txt{fill:#F5C542}
