@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://imagens.ebc.com.br https://agenciabrasil.ebc.com.br https://i.ytimg.com https://mesadecambio.goatcounter.com; font-src 'self'; media-src 'self' blob:; connect-src 'self' https://mesadecambio.goatcounter.com https://economia.awesomeapi.com.br https://spot-avisos.mesadecambio.workers.dev; worker-src 'self'; frame-src https://www.instagram.com https://www.youtube-nocookie.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Spot · Expectativa do dólar</title>
+<meta name="description" content="Expectativa do dólar hoje, da Mesa de Câmbio, com o $pot.">
+<link rel="apple-touch-icon" href="../icone-gerencial.png">
+<link rel="icon" href="../icone-gerencial.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Spot">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#090B0D">
+<link rel="stylesheet" href="painel.css?v=140">
+</head>
+<body>
+<div class="popup">
+  <header class="popup-header">
+    <svg class="marca" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l7 7M4 4v5.5M4 4h5.5"/><path d="M22 22l-7-7M22 22v-5.5M22 22h-5.5"/></svg>
+    <div class="titulo-app"><b>Mesa de Câmbio</b><span>Expectativa do dólar hoje</span></div>
+    <div class="data-app"><b id="data-curta">&nbsp;</b><span id="data-dia">&nbsp;</span></div>
+    <button class="cab-comp" type="button" data-compartilhar aria-label="Compartilhar o $pot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 3 9.6 10.6M21.5 3l-7 18.3-3.3-8.1L3 9.9z"/></svg></button>
+  </header>
+  <div class="tabs-wrap">
+    <div class="tabbar" role="tablist" aria-label="Seções">
+      <button class="tab" role="tab" id="t-agora" aria-controls="p-agora" aria-selected="true">Agora</button>
+      <button class="tab" role="tab" id="t-mesa" aria-controls="p-mesa" aria-selected="false" tabindex="-1">Mesa</button>
+      <button class="tab tab-acao tab-check" type="button" id="t-check" data-check aria-label="Checklist da sua operação">Checklist</button>
+      <button class="tab" role="tab" id="t-vem" aria-controls="p-vem" aria-selected="false" tabindex="-1">Vem aí</button>
+      <button class="tab tab-acao" type="button" id="t-alertas" data-avisos aria-label="Alertas do $pot">Alertas</button>
+    </div>
+  </div>
+  <main class="popup-scroll" id="rolagem">
+    <section class="pane" id="p-agora" role="tabpanel" aria-labelledby="t-agora"><p class="aviso">Carregando os dados do dia…</p></section>
+    <section class="pane" id="p-mexeu" role="tabpanel" aria-labelledby="t-mexeu" hidden></section>
+    <section class="pane" id="p-mesa" role="tabpanel" aria-labelledby="t-mesa" hidden></section>
+    <section class="pane" id="p-vem" role="tabpanel" aria-labelledby="t-vem" hidden></section>
+    <section class="pane" id="p-consulta" role="tabpanel" aria-labelledby="t-consulta" hidden></section>
+  </main>
+  <footer class="spot-dock" id="spot-dock"><button class="dock-txt" id="dock-txt" type="button"><span class="dock-eti" id="dock-eti" aria-hidden="true"></span><b id="dock-leg"></b><span id="dock-meta"></span></button></footer>
+</div>
+<script src="lib/spot-logica.js?v=140"></script>
+<script src="lib/spot-desenho.js?v=140"></script>
+<script src="lib/dados.js?v=140"></script>
+<script src="lib/spot-widget.js?v=140"></script>
+<script src="lib/spot-roda.js?v=140"></script>
+<script src="lib/spot-conversa.js?v=140"></script>
+<script src="lib/feriados.js?v=140"></script>
+<script src="lib/cartao-imagem.js?v=140"></script>
+<script src="lib/contagem.js?v=140"></script>
+<script src="lib/avisos.js?v=140"></script>
+<script src="lib/spot-perfil.js?v=140"></script>
+<script src="instalar.js?v=140"></script>
+<script src="web.js?v=140"></script>
+</body>
+</html>
