@@ -143,7 +143,12 @@
       "tipo": "dados-br",
       "titulo": "Fluxo cambial semanal",
       "descricao": "Mostra quanto dólar entrou e saiu do país na semana, pelo comércio e pelo canal financeiro.",
-      "fonte": "Banco Central"
+      "fonte": "Banco Central",
+      "resultado": {
+        "frase": "Saída de US$ 1,5 bilhão na semana passada; no mês, saldo positivo de US$ 208 milhões",
+        "em": "2026-12-16T14:30:00-03:00",
+        "fonte": "Banco Central"
+      }
     },
     {
       "id": "a4",
@@ -292,5 +297,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-16T17:50:51-03:00"
+  "atualizadoEm": "2026-12-16T17:50:54-03:00"
 }
