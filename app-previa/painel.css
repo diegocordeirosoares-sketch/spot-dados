@@ -29,6 +29,9 @@ a{color:inherit}
 :focus-visible{outline:2px solid var(--chart-blue);outline-offset:2px}
 
 .popup{height:100vh;display:flex;flex-direction:column;overflow:hidden;max-width:100%;container-type:inline-size}
+/* 16/12 (Safari do iPhone): 100vh é a tela com as barras escondidas; com a barra à vista o app ficava maior que a tela, a página descia e o topo entrava embaixo do relógio. dvh = a altura que se vê agora */
+@supports (height:100dvh){.popup{height:100dvh}}
+html{overflow:hidden;overscroll-behavior:none}
 .popup-header{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:14px var(--gutter) 10px}
 .marca{width:26px;height:26px;flex:none;color:var(--text);position:relative}
 .marca i{position:absolute;right:-1px;top:-1px;width:6px;height:6px;border-radius:50%;background:#4F86C6}
@@ -2520,7 +2523,8 @@ body.em-web.ag2 #p-agora .ag2-ent-h .ag2-link{font:500 12px Manrope,system-ui,sa
 body.em-web.ag2 .ag2-card small.ag2-hoje{color:#DDE2E8;font-size:12.5px}
 body.em-web.ag2 .ag2-link{display:inline-flex;align-items:center;gap:2px;padding:4px 0;border:0;background:none;color:#C9CED4;font:500 12.5px Manrope,system-ui,sans-serif;cursor:pointer}
 body.em-web.ag2 .ag2-seta{width:12px;height:12px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-body.em-web.ag2 #p-agora .ag2-entenda .conversa{margin:0!important;padding:0!important;border:0;border-radius:0;background:none!important;box-shadow:none!important;height:104px;overflow:hidden}
+body.em-web.ag2 #p-agora .ag2-entenda .conversa{margin:0!important;padding:0!important;border:0;border-radius:0;background:none!important;box-shadow:none!important;height:auto;min-height:38px;max-height:104px;overflow:hidden}
+/* 16/12 (Diego): a caixa da fala acompanha o texto (antes sobrava um vão embaixo de fala curta); o teto de 104px segue valendo */
 body.em-web.ag2 #p-agora .ag2-entenda .conversa:before{display:none}
 body.em-web.ag2 #p-agora .ag2-entenda .cv-ant{display:none}
 body.em-web.ag2 #p-agora .ag2-entenda .cv-txt{font-size:14.5px;line-height:1.38;display:block;-webkit-line-clamp:unset;overflow:visible}
@@ -2641,7 +2645,7 @@ body.ag2 .mesa-filtros button[aria-selected="true"]{background:#fff;color:#111;b
 body.ag2 #p-mesa{overflow-x:clip}
 
 /* 15/12 (Diego): aba Meu dólar — compacta, conta no alto, alerta em evidência, checklist com despertador por fase */
-body.ag2 #p-meu{padding-bottom:110px}
+body.ag2 #p-meu{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
 body.ag2 .mu-cab{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 body.ag2 .mu-cab .sec{font-size:30px;letter-spacing:-.03em}
 body.ag2 .mu-lado{margin-top:16px;padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:none;color:inherit;font:inherit;font-size:13px;white-space:nowrap}
@@ -3029,3 +3033,12 @@ body.ag2 .mu-mini-al .mu-bic svg{stroke:#E8C15A}
 body.ag2 .dd2 .dd2-selo.selo-var{border-color:transparent;font-weight:700}
 body.ag2 .dd2 .dd2-selo.selo-var.c-up{color:#B8282D;background:rgba(217,58,63,.12)}
 body.ag2 .dd2 .dd2-selo.selo-var.c-dn{color:#11703C;background:rgba(22,136,74,.13)}
+
+/* 16/12 (Diego): o + da Agora abre a faixa do dia (abertura, mínima, máxima, ontem) numa linha própria, embaixo da legenda */
+body.ag2 #p-agora .ag2-stats .stats{margin:2px 0 0;border-radius:12px;background:var(--ag2-card,#15181B);border:1px solid var(--ag2-borda,#24282C)}
+body.ag2 #p-agora .ag2-stats .stats.recolhido{display:none}
+/* 16/12 (prints do Diego): no Meu dólar o $pot fica na cabeça da aba; ao rolar ele sai de cena em vez de sentar em cima dos cartões, e volta no topo */
+body.ag2.rolou-meu .sw{visibility:hidden;pointer-events:none}
+/* 16/12: com a caixa da fala na medida do texto, a fala nova chega só com fade (o deslize de 8px saía pela borda de baixo e cortava a última linha por um instante) */
+body.em-web.ag2 #p-agora .ag2-entenda .conversa.cv-chega .cv-linha{animation-name:cv-chega-ag2}
+@keyframes cv-chega-ag2{from{opacity:0}to{opacity:1}}

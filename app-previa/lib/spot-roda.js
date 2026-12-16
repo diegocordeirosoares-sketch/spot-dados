@@ -189,7 +189,11 @@
     '.sr-novo .sr-opc{color:#8F8A80}',
     '.sr-novo .sr-opc.c{color:#17191B;font-weight:650}',
     '.sr-rw-aberta{-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)}',
-    '.sr-pe{margin:auto 0 0;display:flex;flex-direction:column;gap:12px;align-items:center}',
+    '.sr-pe{margin:auto 0 0;padding-top:20px;display:flex;flex-direction:column;gap:12px;align-items:center}',
+    // 16/12 (Diego, Safari): com o teclado aberto a tela sobe e o campo fica acima do teclado (antes ficava por baixo)
+    '.sr-teclado .sr-tela{padding-bottom:calc(var(--teclado,0px) + 16px);overflow-y:auto;-webkit-overflow-scrolling:touch}',
+    '.sr-teclado .sr-frase,.sr-teclado .sr-regra{display:none}',
+    '.sr-teclado .sr-tela>div:first-child{flex-basis:4px!important}',
     '.sr-pe .sr-btn{display:flex;align-items:center;justify-content:center;gap:8px}',
     '.sr-pe .sr-leve,.sr-pular2{background:none;border:0;padding:6px;font:500 14px Manrope,system-ui,sans-serif;color:#1E7A45;cursor:pointer}',
     '.sr-novo .sr-tela[data-t="1"] .sr-pe{margin-top:18px}',
@@ -437,6 +441,15 @@
     var soltarCampo = function () { T(2).classList.remove('sr-digitando'); ator.el.style.opacity = ''; };
     var mostrarCampo = function (el) { T(2).classList.add('sr-digitando'); ator.el.style.transition = 'opacity .2s'; ator.el.style.opacity = '0'; setTimeout(function () { try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} }, 300); };
     dig.addEventListener('focus', function () { mostrarCampo(dig); });
+    // teclado do iPhone: a área visível encolhe (visualViewport); a tela ganha o espaço do teclado embaixo e o campo sobe
+    var teclado = function () {
+      var vv = window.visualViewport; if (!vv || !o.isConnected) return;
+      var k = Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop)), on = k > 120;
+      o.style.setProperty('--teclado', k + 'px'); o.classList.toggle('sr-teclado', on);
+      var a = document.activeElement;
+      if (on && a && o.contains(a) && /INPUT|SELECT/.test(a.tagName)) { ator.el.style.opacity = '0'; setTimeout(function () { try { a.scrollIntoView({ block: 'center' }); } catch (e) {} }, 60); }
+    };
+    if (window.visualViewport) { visualViewport.addEventListener('resize', teclado); visualViewport.addEventListener('scroll', teclado); }
     dig.addEventListener('blur', function () { setTimeout(function () { if (document.activeElement !== qdata) soltarCampo(); }, 150); });
     var digIr = function () { var v = lerDig(); if (v < 100) return; valor = v; mostrarConta(); try { dig.blur(); } catch (e) {} pedirData(qdata.value); };
     digOk.addEventListener('click', digIr);
