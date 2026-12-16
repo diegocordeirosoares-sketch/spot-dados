@@ -3001,3 +3001,27 @@ body.em-web.ag2 #p-agora .ag2-faixa{flex-wrap:nowrap}
 body.em-web.ag2 #p-agora .ag2-leg{flex:1 1 auto;gap:9px;overflow:hidden}
 body.em-web.ag2 #p-agora .ag2-leg i{margin-right:4px}
 body.em-web.ag2 #p-agora .ag2-bts{gap:7px}
+/* 16/12 Ideia 4 (referência Strava Progresso): Alerta e Checklist em dois cartões compactos lado a lado */
+body.ag2 .mu-duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+body.ag2 .mu-mini{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:132px;padding:14px 14px 13px;border-radius:16px;border:1px solid var(--border);background:var(--ag2-card,#16191D);color:inherit;font:inherit;text-align:left;cursor:pointer;position:relative}
+body.ag2 .mu-mini.on{border-color:#4CC77F;box-shadow:0 0 0 1px #4CC77F inset}
+body.ag2 .mu-mini-h{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#E6E9ED;margin-bottom:6px}
+body.ag2 .mu-mini-h .mu-bic{width:28px;height:28px;border-radius:8px}
+body.ag2 .mu-mini-h .mu-bic svg{width:16px;height:16px}
+body.ag2 .mu-mini-v{font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
+body.ag2 .mu-mini-v.mu-mini-conv{font-size:18px;color:#7EE0A8}
+body.ag2 .mu-mini>small{font-size:12.5px;color:#9EA5AC}
+body.ag2 .mu-mini-anel{position:relative;display:block;width:58px;height:58px;margin:-2px 0 0}
+body.ag2 .mu-anel{width:58px;height:58px;transform:rotate(-90deg)}
+body.ag2 .mu-anel circle{fill:none;stroke-width:5.5}
+body.ag2 .mu-anel-f{stroke:rgba(255,255,255,.1)}
+body.ag2 .mu-anel-v{stroke:#4CC77F;stroke-linecap:round}
+body.ag2 .mu-mini-pc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+body.ag2 .mu-mini-pc b{font-size:17px;font-weight:750}
+body.ag2 .mu-mini-pc small{font-size:9.5px;color:#9EA5AC;margin-top:2px}
+body.ag2 .mu-duo-corpo .mu-bc{padding:16px}
+body.ag2 .mu-mini[data-mu-bloco="alerta"] .mu-bic{background:rgba(232,193,90,.13)}
+body.ag2 .mu-mini[data-mu-bloco="alerta"] .mu-bic svg{stroke:#E8C15A}
+body.ag2 .mu-mini{min-height:0}
+body.ag2 .mu-mini-al .mu-bic{background:rgba(232,193,90,.13)}
+body.ag2 .mu-mini-al .mu-bic svg{stroke:#E8C15A}

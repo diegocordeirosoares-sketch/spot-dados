@@ -4982,8 +4982,25 @@
       var ic1 = '<span class="mu-bic" aria-hidden="true"><svg viewBox="0 0 24 24">' + ic0 + '</svg></span><b>' + t + '</b>';
       return '<section class="mu-bloco' + (on ? ' aberto' : '') + (fixo ? ' fixo' : '') + '" data-bloco="' + k + '">' + (fixo ? '<div class="mu-bh">' + ic1 + (res && res !== 'Anotar' ? '<small class="mu-quando">' + res + '</small>' : '') + '</div>' : '<button type="button" class="mu-bh" data-mu-bloco="' + k + '" aria-expanded="' + on + '">' + ic1 + '<small>' + res + '</small><span class="mu-bseta" aria-hidden="true">' + SETA_D + '</span></button>') + (on ? '<div class="mu-bc">' + corpo + '</div>' : '') + '</section>';
     };
-    h += '<div class="mu-blocos">' + bloco('conta', 'Seu dólar', ROT_IC.meu, r1, b1) + bloco('alerta', 'Alerta de preço', ICONES.alertas, r2, b2) +
-      bloco('check', 'Checklist', '<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="m7.5 8.6 1.4 1.4 2.4-2.6M7.5 14.6l1.4 1.4 2.4-2.6M13.5 9h3.5M13.5 15h3.5"/>', r3, b3) + '</div>';
+    // 16/12 Ideia 4 (referência Strava Progresso): Alerta e Checklist viram dois cartões compactos lado a lado, cada um
+    // com o seu número principal (o preço do alerta; o anel da checklist). Tocar abre o conteúdo embaixo, na largura toda
+    var IC_CK = '<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="m7.5 8.6 1.4 1.4 2.4-2.6M7.5 14.6l1.4 1.4 2.4-2.6M13.5 9h3.5M13.5 15h3.5"/>';
+    var al1 = alertas()[0], falta1 = al1 && cot ? (al1.valor / cot - 1) * 100 : null;
+    var ckT = 0, ckF = 0; fut.forEach(function (v) { var x = eventoCheck(v.id); if (x) { ckT += x.itens.length; ckF += x.itens.filter(function (y) { return y.ok; }).length; } });
+    var pct = ckT ? ckF / ckT : 0, R0 = 21, C0 = 2 * Math.PI * R0;
+    var anel = '<svg class="mu-anel" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="' + R0 + '" class="mu-anel-f"/><circle cx="26" cy="26" r="' + R0 + '" class="mu-anel-v" stroke-dasharray="' + (C0 * pct).toFixed(1) + ' ' + C0.toFixed(1) + '"/></svg>';
+    // o cartão do alerta já mostra tudo o que a lista mostraria: tocar abre direto a folha do alerta (sem repetir)
+    var nAl = alertas().length;
+    var cAl = '<button type="button" class="mu-mini mu-mini-al" data-mu-alerta><span class="mu-mini-h"><span class="mu-bic" aria-hidden="true"><svg viewBox="0 0 24 24">' + ICONES.alertas + '</svg></span>Alerta</span>' +
+      (al1 ? '<b class="mu-mini-v">' + numUn('R$ ' + F.num(al1.valor, 3)) + '</b><small>' + (falta1 != null ? 'falta ' + (falta1 > 0 ? 'subir ' : 'cair ') + F.pct(Math.abs(falta1)) : 'preço do aviso') + (nAl > 1 ? ' · +' + (nAl - 1) : '') + '</small>'
+        : '<b class="mu-mini-v mu-mini-conv">Criar alerta</b><small>o $pot avisa no preço</small>') + '</button>';
+    var cCk = '<button type="button" class="mu-mini' + (aberto === 'check' ? ' on' : '') + '" data-mu-bloco="check" aria-expanded="' + (aberto === 'check') + '"><span class="mu-mini-h"><span class="mu-bic" aria-hidden="true"><svg viewBox="0 0 24 24">' + IC_CK + '</svg></span>Checklist</span>' +
+      (ckT ? '<span class="mu-mini-anel">' + anel + '<span class="mu-mini-pc"><b>' + ckF + '</b><small>de ' + ckT + '</small></span></span><small>' + (fut.length > 1 ? fut.length + ' contas' : 'feitos') + '</small>'
+        : '<b class="mu-mini-v mu-mini-conv">' + esc(r3) + '</b><small>lista até o dia</small>') + '</button>';
+    var corpoDuo = aberto === 'check' ? b3 : '';
+    h += '<div class="mu-blocos">' + bloco('conta', 'Seu dólar', ROT_IC.meu, r1, b1) +
+      '<div class="mu-duo">' + cAl + cCk + '</div>' +
+      (corpoDuo ? '<section class="mu-bloco aberto mu-duo-corpo" data-bloco="' + aberto + '"><div class="mu-bc">' + corpoDuo + '</div></section>' : '') + '</div>';
     // 5. atalhos lado a lado
     h += '<div class="mu-atalhos"><button type="button" data-calc>' + ic(ICONES.conta, 18) + '<span><b>Fazer a conta</b><small>Dólar em reais</small></span></button><button type="button" data-quem>' + ic(ICONES.falar, 18) + '<span><b>Falar com a Mesa</b><small>Assessoria na sua operação</small></span></button></div>' +
       (typeof bV === 'string' ? bV : '') + '<p class="folha-nota mu-nota">Fica guardado só neste aparelho. A Mesa não recebe esses dados.</p>' + RODAPE_ABA;
