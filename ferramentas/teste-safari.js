@@ -54,6 +54,8 @@ let falhas = 0; const ok = (c, m) => { console.log((c ? 'ok ' : 'FALHA ') + m); 
   ok(mais.antes === 'none' && mais.aberto === 'true' && mais.alto > 30 && mais.embaixo && /Mínima/.test(mais.txt), 'o + da Agora abre a faixa do dia (abertura, mínima, máxima) embaixo da legenda ' + JSON.stringify(mais));
   await p.evaluate(() => document.querySelector('#p-agora [data-dobra]').click()); await p.waitForTimeout(300);
   // a caixa da fala acompanha o texto: fala curta não deixa vão
+  // com o mercado fechado o cartão mostra "Fechamento do câmbio" e a conversa só roda ao tocar (pedido do Diego): toca para ela aparecer
+  if (await p.locator('#p-agora [data-ver-pregao]').count()) { await p.click('#p-agora [data-ver-pregao]'); await p.waitForTimeout(3500); }
   const fala = await p.evaluate(() => { const c = document.querySelector('#p-agora .ag2-entenda .conversa'), l = c && c.querySelector('.cv-linha'); if (!c || !l) return null; return { caixa: Math.round(c.getBoundingClientRect().height), texto: Math.round(l.getBoundingClientRect().height), teto: getComputedStyle(c).maxHeight }; });
   ok(fala && fala.caixa - fala.texto <= 8 && fala.teto === '104px', 'Entenda o movimento: sem vão embaixo da fala ' + JSON.stringify(fala));
   // Meu dólar: rola, abre a checklist, sai e volta pelo cartão da Agora -> abre no topo, com os blocos fechados
