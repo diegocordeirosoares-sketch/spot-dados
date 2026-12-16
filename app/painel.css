@@ -2977,3 +2977,21 @@ body.ag2 .fdata.fdata-hoje.fdata-p b{font-size:14.5px;margin:3px 0 0}
 body.em-web.ag2 .ag2-vem .ag2-nome{font-size:14px;color:#E6E9ED;font-weight:600;line-height:1.3}
 body.em-web.ag2 .ag2-vem .ag2-nome{-webkit-line-clamp:3;font-size:13.5px}
 body.em-web.ag2 .ag2-vem-h{font-size:20px;line-height:1.1;margin-bottom:2px}
+/* 16/12 Ideia 3 (referência Strava Progresso): número grande, unidade pequena e apagada; variação em selo colorido */
+body.ag2 .un{font-size:.58em;font-weight:600;color:#AEB4BC;letter-spacing:0}
+body.ag2 .un-a{margin-right:.05em}
+body.ag2 .un-d{margin-left:.03em}
+body.ag2 .dd2-num .un{color:inherit;opacity:.75}
+body.ag2 .selo-var{display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:999px;font-style:normal;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+body.ag2 .selo-var.c-up{color:#FF8A8E;background:rgba(217,58,63,.18)}
+body.ag2 .selo-var.c-dn{color:#5EE0A0;background:rgba(22,136,74,.22)}
+body.ag2 .selo-var.c-eq{color:#C9CED4;background:rgba(255,255,255,.08)}
+body.em-web.ag2 #p-agora .ag2-var.selo-var{margin-left:10px;padding:4px 9px;font-size:13.5px}
+body.em-web.ag2 #p-agora .ag2-var.selo-var.c-up{color:#FF8A8E}
+body.em-web.ag2 #p-agora .ag2-var.selo-var.c-dn{color:#5EE0A0}
+body.em-web.ag2 .ag2-dif{color:#8E959D!important;font-size:12px}
+body.em-web.ag2 .ag2-dif .selo-var{font-size:12.5px;padding:2px 7px;margin-right:2px}
+body.ag2 .mu-hero .mu-dif strong.selo-var{font-size:14px;padding:4px 10px}
+body.ag2 .mu-hero .mu-v{font-size:34px}
+body.em-web.ag2 .ag2-dif{display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin-top:4px}
+body.em-web.ag2 .ag2-desde{font-size:12px;color:#8E959D}

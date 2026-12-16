@@ -308,14 +308,22 @@
     if (pr && pr.itens.length) return { quando: pr.quando, hora: pr.itens[0].hora, nome: pr.itens[0].nome, mais: pr.itens.length - 1, data: pr.data };
     return null;
   }
+  // 16/12 Ideia 3 (referência Strava Progresso): número grande e unidade pequena ("US$ 250 mil" → US$ e mil menores),
+  // para o olho ler o número primeiro. Recebe texto puro; devolve HTML já escapado
+  function numUn(txt) {
+    var m = /^([+−-]?\s?)(US\$|R\$|€|£)?\s?([\d.,]+)\s?(mil|mi|bi|%|p\.p\.)?(.*)$/.exec(String(txt || ''));
+    if (!m || m[5]) return esc(txt);
+    return esc(m[1]) + (m[2] ? '<span class="un un-a">' + esc(m[2]) + ' </span>' : '') + esc(m[3]) + (m[4] ? '<span class="un un-d">' + (m[4] === '%' ? '' : ' ') + esc(m[4]) + '</span>' : '');
+  }
   function cartaoMeu(d) {
     var p = contaDoTopo(), c = d && d.cotacao, cot = c && c.valor != null ? c.valor : null;
     if (!p || !p.valor || cot == null)
       return '<button type="button" class="ag2-card ag2-meu" data-meu><span class="ag2-rot">' + icRot('meu') + 'Meu dólar' + SETA_D + '</span><b class="ag2-val ag2-conv">Anotar valor</b><small>' + (nomeDaPessoa() ? esc(nomeDaPessoa()) + ', veja' : 'Veja') + ' quanto custa hoje</small></button>';
     var cc = contaDe(p, cot), df = p.cotAnotada ? difDe(p, cot, p.cotAnotada) : null;
-    var dif = df && Math.abs(df.v) >= 1 && p.em ? '<small class="c-' + df.cls + '">' + (df.v > 0 ? '+ ' : '− ') + df.txt.replace(/ a (mais|menos)$/, '') + ' desde ' + quandoAnotou(p.em) + '</small>' : '<small>' + esc(valorTxt(p)) + ' ' + cc.verbo + ' hoje</small>';
+    // variação num selo colorido (cor do bolso) e o "desde" apagado ao lado, como o selo do Strava
+    var dif = df && Math.abs(df.v) >= 1 && p.em ? '<small class="ag2-dif"><i class="selo-var c-' + df.cls + '">' + (df.v > 0 ? '▲ ' : '▼ ') + df.txt.replace(/ a (mais|menos)$/, '') + '</i><span class="ag2-desde">desde ' + quandoAnotou(p.em) + '</span></small>' : '<small>' + esc(valorTxt(p)) + ' ' + cc.verbo + ' hoje</small>';
     var de = p.venc ? ' de ' + p.venc.slice(8, 10) + '/' + p.venc.slice(5, 7) : '';
-    return '<button type="button" class="ag2-card ag2-meu" data-meu aria-label="Meu dólar: ' + esc((nomeDaPessoa() ? nomeDaPessoa() + ', seus ' : 'Seus ') + valorTxt(p) + de + ' ' + cc.verbo + ' hoje ' + cc.txt) + (df ? ', ' + esc(df.txt) + ' desde ' + esc(quandoAnotou(p.em)) : '') + '"><span class="ag2-rot">' + icRot('meu') + 'Meu dólar' + SETA_D + '</span><b class="ag2-val">' + esc(valorTxt(p)) + '</b><small class="ag2-hoje">' + cc.txt + ' hoje</small>' + (df && Math.abs(df.v) >= 1 && p.em ? dif : '') + '</button>';
+    return '<button type="button" class="ag2-card ag2-meu" data-meu aria-label="Meu dólar: ' + esc((nomeDaPessoa() ? nomeDaPessoa() + ', seus ' : 'Seus ') + valorTxt(p) + de + ' ' + cc.verbo + ' hoje ' + cc.txt) + (df ? ', ' + esc(df.txt) + ' desde ' + esc(quandoAnotou(p.em)) : '') + '"><span class="ag2-rot">' + icRot('meu') + 'Meu dólar' + SETA_D + '</span><b class="ag2-val">' + numUn(valorTxt(p)) + '</b><small class="ag2-hoje">' + cc.txt + ' hoje</small>' + (df && Math.abs(df.v) >= 1 && p.em ? dif : '') + '</button>';
     // 16/12 (Diego): o valor da conta (em dólar) é o que a pessoa reconhece: vem grande; o valor em reais e a diferença embaixo
   }
   // 16/12 (Diego, referência Strava Eventos): folhinha de data (mês, dia, dia da semana) como âncora do olho.
@@ -372,7 +380,7 @@
     var tem = c && c.valor != null, sg = sinal(v);
     var seta = sg === 'up' ? '<path d="M5 15 15 5M8 5h7v7"/>' : sg === 'dn' ? '<path d="M5 5l10 10M15 8v7H8"/>' : '<path d="M4 10h12M12 6l4 4-4 4"/>';
     var preco = tem ? '<div class="ag2-preco"><span class="sr">R$ ' + F.num(c.valor, d._viva ? 4 : (c.casas || 3)) + (v != null ? ', ' + (v > 0 ? 'alta' : v < 0 ? 'queda' : 'estável') + ' de ' + F.pct(Math.abs(v)) + ' ' + refDia(d).sobre : '') + '</span><span aria-hidden="true" class="rs">R$</span><b aria-hidden="true">' + F.num(c.valor, d._viva ? 4 : (c.casas || 3)) + '</b>' +
-        (v != null ? '<span aria-hidden="true" class="ag2-var c-' + sg + '"><svg viewBox="0 0 20 20">' + seta + '</svg>' + F.pct(v, true) + '</span>' : '') + '</div>'
+        (v != null ? '<span aria-hidden="true" class="ag2-var selo-var c-' + sg + '"><svg viewBox="0 0 20 20">' + seta + '</svg>' + F.pct(v, true) + '</span>' : '') + '</div>'
       : '<div class="ag2-preco indisp">Dado indisponível</div>';
     var atual = tem ? '<div class="atualizado' + (d._viva ? '' : ' parado') + '"><i aria-hidden="true"></i>' + linhaAtualizado(d, c) + '</div>' : '';
     var html = blocoAviso(d) +
@@ -3021,7 +3029,7 @@
     var o = detalheDado(ev, data); if (!o) return null;
     var rr = ev.resultado || {}, sab = saberDe(ev.titulo), cor = /^−/.test(o.num) ? 'dn' : /^\+/.test(o.num) ? 'up' : '';
     var h = '<div class="dd2"><p class="dd2-eti"><b>' + horaDe(rr.em || ev.em) + '</b> · Dado divulgado' + (rr.fonte || ev.fonte ? ' · ' + esc(rr.fonte || ev.fonte) : '') + '</p><h3>' + esc(semEmoji(ev.titulo)) + '</h3>' +
-      '<p class="dd2-rot">' + esc(o.rot) + '</p><div class="dd2-num"><strong' + (cor ? ' class="c-' + cor + '"' : '') + '>' + esc(o.num) + '</strong>' + (o.selo ? '<i class="dd2-selo">' + esc(o.selo) + '</i>' : '') + '</div>' +
+      '<p class="dd2-rot">' + esc(o.rot) + '</p><div class="dd2-num"><strong' + (cor ? ' class="c-' + cor + '"' : '') + '>' + numUn(o.num) + '</strong>' + (o.selo ? '<i class="dd2-selo">' + esc(o.selo) + '</i>' : '') + '</div>' +
       (o.proj || o.ant ? '<div class="dd2-duas">' + (o.proj ? '<span><small>Projeção</small><b>' + esc(o.proj) + '</b></span>' : '') + (o.ant ? '<span><small>' + esc(o.ant.rot) + '</small><b>' + esc(o.ant.v) + '</b></span>' : '') + '</div>' : '') +
       (o.extra ? '<p class="dd2-extra">' + esc(o.extra) + '</p>' : '') +
       // 16/12 (Diego): "faltou explicar o resultado do dado": o que o número quer dizer, em palavras, antes da leitura
@@ -4920,11 +4928,11 @@
       r1 = top.data ? (n === 0 ? vb + ' hoje' : n === 1 ? vb + ' amanhã' : vb + ' em ' + n + ' dias') : 'Falta a data';
       var qa = quandoAnotou(top.em || Date.now()), anot = /^as /.test(qa) ? 'hoje' : qa === 'ontem' ? 'ontem' : 'em ' + qa;
       b1 += '<button type="button" class="mu-hero" data-mu-conta="' + esc(top.id || '') + '"><span class="mu-l1"><small>' + esc(nomeFluxo(top)) + '</small>' + (top.data ? '<i>' + (n === 0 ? 'hoje' : n === 1 ? 'amanhã' : 'em ' + n + ' dias') + ' · ' + dataBR(top.data).slice(0, 5) + '</i>' : '<i class="mu-falta">falta a data</i>') + '</span>' +
-        '<b class="mu-v">' + esc(valorTxt(top)) + '</b>' +
+        '<b class="mu-v">' + numUn(valorTxt(top)) + '</b>' +
         '<span class="mu-venc">' + (top.data ? vb + ': ' + dataBR(top.data) + ' · ' : '') + 'Anotado ' + anot + '</span>' +
         // 16/12 (Diego): "texto colado no valor". Cada número ganha o seu rótulo em cima, lado a lado, com respiro
         (cc ? '<span class="mu-par"><span class="mu-hoje"><small>' + (emBRL(top) ? 'Em dólar hoje' : 'Em reais hoje') + '</small><strong>' + cc.txt + '</strong></span>' +
-          (dfOk ? '<span class="mu-dif c-' + df.cls + '"><small>Desde ' + esc(quandoAnotou(top.em || Date.now())) + '</small><strong>' + (df.v > 0 ? '▲ ' : '▼ ') + esc(df.txt) + '</strong></span>' : '<span class="mu-dif"><small>Dólar agora</small><strong>R$ ' + F.num(cot, 4) + '</strong></span>') + '</span>' : '') +
+          (dfOk ? '<span class="mu-dif c-' + df.cls + '"><small>Desde ' + esc(quandoAnotou(top.em || Date.now())) + '</small><strong class="selo-var c-' + df.cls + '">' + (df.v > 0 ? '▲ ' : '▼ ') + esc(df.txt) + '</strong></span>' : '<span class="mu-dif"><small>Dólar agora</small><strong>R$ ' + F.num(cot, 4) + '</strong></span>') + '</span>' : '') +
         '<span class="mu-seta" aria-hidden="true">' + SETA_D + '</span></button>';
     } else {
       r1 = 'Anotar';

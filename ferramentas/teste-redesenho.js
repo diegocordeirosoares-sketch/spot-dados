@@ -42,6 +42,7 @@ const texto = (p, s) => p.evaluate(s => { const e = document.querySelector(s); r
   const rots = await p.evaluate(() => [...document.querySelectorAll('#p-agora .ag2-ent-h h2, #p-agora .ag2-rot')].filter(t => !(getComputedStyle(t).textTransform === 'uppercase' && t.querySelector('.ag2-ric'))).map(t => t.outerHTML.slice(0, 140)));
   ok(rots.length === 0 && await p.locator('#p-agora .ag2-rot').count() >= 2, 'Agora: títulos dos cartões em caixa alta com ícone (não parecem parte do texto) ' + rots.join(' '));
   ok(/Por que mexeu/.test(await texto(p, '#p-agora [data-fatos-ir]')), 'Agora: link do Entenda diz "Por que mexeu"');
+  ok(await p.evaluate(() => { const s = document.querySelector('#p-agora .ag2-preco .ag2-var'); return !!s && s.classList.contains('selo-var') && getComputedStyle(s).backgroundColor !== 'rgba(0, 0, 0, 0)'; }), 'Agora: variação do dólar em selo colorido');
   await p.click('#t-vem'); await p.waitForTimeout(900);
   const vem = await texto(p, '#p-vem');
   ok(/Agenda · Vem aí/.test(vem), 'título "Agenda · Vem aí"');
@@ -95,6 +96,7 @@ const texto = (p, s) => p.evaluate(s => { const e = document.querySelector(s); r
   // 16/12 (Diego, rodada 3): hora primeiro e em negrito, título em negrito, número na cor do sentido (alta = vermelho)
   ok(await p.evaluate(() => { const e = document.querySelector('#folha .dd2-eti'), h = document.querySelector('#folha .dd2 h3'), n = document.querySelector('#folha .dd2-num strong');
     return !!e && /^\d{1,2}h\d{2} · Dado divulgado/.test(e.textContent) && !!e.querySelector('b') && +getComputedStyle(h).fontWeight >= 600 && /^\+/.test(n.textContent) && n.classList.contains('c-up') && getComputedStyle(n).color === 'rgb(217, 58, 63)'; }), 'card aberto: hora primeiro em negrito, título em negrito, dado em alta em vermelho');
+  ok(await p.evaluate(() => { const n = document.querySelector('#folha .dd2-num strong'), u = n && n.querySelector('.un'); return !!u && u.textContent === '%' && /^\+0,65%$/.test(n.textContent); }), 'card aberto: o "%" fica pequeno ao lado do número');
   ok(/O que o resultado diz/.test(card) && /subiram menos do que o mercado esperava \(0,53 ponto abaixo da projeção\)/.test(card), 'card aberto: explica o resultado (veio abaixo da projeção e o que isso quer dizer)');
   ok(await p.evaluate(() => { const b = document.querySelector('#folha [data-item-grafico]'); if (!b) return false; const r = b.getBoundingClientRect(); return r.bottom <= innerHeight && r.top >= 0 && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) && b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); }), 'card aberto: botões à vista sem rolar');
   ok(/O que é o IGP\?/.test(card) && /Por que importa para o dólar/.test(card), 'card aberto: explica a sigla e por que importa');
@@ -143,6 +145,11 @@ const texto = (p, s) => p.evaluate(s => { const e = document.querySelector(s); r
   ok(ck.v1 && Object.keys(ck.v1).length >= 3, 'mesmo assim conclui a etapa inteira (' + JSON.stringify(ck.v1 || {}) + ')');
   ok(await p.evaluate(() => { const f = document.querySelector('#p-meu .mu-fase'); return f && f.classList.contains('feita'); }), 'a etapa aparece feita');
   ok(await p.locator('#p-meu [data-mu-nova]').count() === 1, 'botão + para anotar outra conta');
+  // 16/12 Ideia 3 (referência Strava Progresso): número grande com unidade pequena; variação em selo colorido
+  ok(await p.evaluate(() => { const v = document.querySelector('#p-meu .mu-hero .mu-v'), u = v ? [...v.querySelectorAll('.un')].map(x => x.textContent.trim()) : [];
+    const n = v && parseFloat(getComputedStyle(v).fontSize), un = v && v.querySelector('.un') && parseFloat(getComputedStyle(v.querySelector('.un')).fontSize);
+    return u.join('|') === 'US$|mil' && /^US\$ 250 mil$/.test(v.textContent) && un < n * 0.7; }), 'Meu dólar: "250" grande, "US$" e "mil" pequenos (e o texto segue "US$ 250 mil")');
+  ok(await p.evaluate(() => { const s = document.querySelector('#p-meu .mu-hero .mu-dif .selo-var'); return !!s && s.classList.contains('c-up') && getComputedStyle(s).backgroundColor !== 'rgba(0, 0, 0, 0)'; }), 'Meu dólar: diferença em selo colorido (quem paga, dólar subiu = vermelho)');
   // 16/12 (Diego escolheu "uma checklist por conta"): seletor de conta na checklist, cada conta com a sua lista,
   // andamento em cada vencimento, alarmes de todas as contas e, fora do Meu dólar, a conta mais próxima
   const sel = await p.evaluate(() => [...document.querySelectorAll('#p-meu [data-mu-ck-conta]')].map(x => x.dataset.muCkConta + (x.classList.contains('on') ? '*' : '') + ':' + x.textContent));
