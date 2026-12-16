@@ -59,7 +59,17 @@
       "criadoEm": "2026-12-16T10:20:34-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-16T10:20:34-03:00"
+    },
+    {
+      "id": "20261216-103744-dado-49bb",
+      "tipo": "dado",
+      "titulo": "Varejo dos EUA · novembro",
+      "texto": "*RESULTADO - Vendas no varejo dos EUA - 16/12*\n\n• *Novembro:* estável no mês (0,0%), dentro do esperado\n• *Outubro:* revisado de +0,2% para +0,3%\n\n*Leitura:* número sem surpresa. O consumo americano parou de crescer, mas não caiu; não muda a aposta de juros altos nos EUA.\n\n*Dólar agora (10h40):* -0,1% ▼",
+      "resumo": "Vendas no varejo dos EUA ficam estáveis em novembro, dentro do esperado",
+      "criadoEm": "2026-12-16T10:37:44-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-16T10:37:44-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-16T10:20:34-03:00"
+  "atualizadoEm": "2026-12-16T10:37:44-03:00"
 }
