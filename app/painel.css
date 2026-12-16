@@ -2824,3 +2824,5 @@ body.ag2 .pn-etapas small{font-size:12px;color:#8A8F96;white-space:nowrap}
 .dd2-saber .dd2-sub:not(:first-child){margin-top:10px}
 .dd2-saber p:not(.dd2-sub){margin:0;font-size:14px;line-height:1.5;color:#2A2F35}
 body.ag2 h1.sr + .mesa-datas{margin-top:0}
+/* 16/12: o card aberto ficou mais alto (explica a sigla); ele rola por dentro e o $pot continua à vista acima dele */
+.folha.folha-item{max-height:calc(100vh - 200px - env(safe-area-inset-top));overflow:auto;overscroll-behavior:contain}
