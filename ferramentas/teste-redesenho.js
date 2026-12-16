@@ -170,6 +170,9 @@ const texto = (p, s) => p.evaluate(s => { const e = document.querySelector(s); r
   ok(ck2.v2 && Object.keys(ck2.v2).length >= 1 && Object.keys(ck2.v1 || {}).length === Object.keys(ck.v1 || {}).length, 'concluir etapa da viagem marca só a viagem (' + JSON.stringify(ck2) + ')');
   ok(await p.evaluate(() => /Viagem/.test((document.querySelector('#p-meu .mu-contas-fora') || {}).textContent || '') && /Checklist [1-9]\d* de/.test(document.querySelector('#p-meu .mu-contas-fora .mu-ct').textContent)), 'o andamento da viagem aparece no vencimento');
   await p.click('#t-agora'); await p.waitForTimeout(600); await p.click('#t-meu'); await p.waitForTimeout(800);
+  // 16/12 (Diego): a aba volta no topo com os blocos fechados; abrindo a checklist de novo, é a da conta mais próxima
+  ok(await p.evaluate(() => !document.querySelector('#p-meu .mu-bloco.aberto.mu-duo-corpo')), 'ao voltar ao Meu dólar, a checklist começa fechada');
+  await p.click('#p-meu [data-mu-bloco="check"]'); await p.waitForTimeout(600);
   ok(await p.evaluate(() => !!document.querySelector('#p-meu [data-mu-ck-conta="v1"].on')), 'ao voltar ao Meu dólar, a checklist volta para a conta mais próxima');
   // 16/12 (Diego): a seta da conta abre só aquela conta, sem repetir o que a aba já mostra
   await p.click('#p-meu .mu-hero'); await p.waitForTimeout(800);
