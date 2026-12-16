@@ -3039,3 +3039,6 @@ body.ag2 #p-agora .ag2-stats .stats{margin:2px 0 0;border-radius:12px;background
 body.ag2 #p-agora .ag2-stats .stats.recolhido{display:none}
 /* 16/12 (prints do Diego): no Meu dólar o $pot fica na cabeça da aba; ao rolar ele sai de cena em vez de sentar em cima dos cartões, e volta no topo */
 body.ag2.rolou-meu .sw{visibility:hidden;pointer-events:none}
+/* 16/12: com a caixa da fala na medida do texto, a fala nova chega só com fade (o deslize de 8px saía pela borda de baixo e cortava a última linha por um instante) */
+body.em-web.ag2 #p-agora .ag2-entenda .conversa.cv-chega .cv-linha{animation-name:cv-chega-ag2}
+@keyframes cv-chega-ag2{from{opacity:0}to{opacity:1}}
