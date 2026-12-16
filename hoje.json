@@ -1,10 +1,10 @@
 {
   "versao": 1,
   "edicao": {
-    "data": "2026-12-15",
+    "data": "2026-12-16",
     "status": "live",
     "rotulo": null,
-    "publicadaEm": "2026-12-15T06:45:00-03:00"
+    "publicadaEm": "2026-12-16T06:45:00-03:00"
   },
   "feriado": false,
   "mercadoFechado": false,
@@ -15,183 +15,126 @@
     "tipo": "à vista",
     "valor": 5.771,
     "casas": 3,
-    "fechamentoAnterior": 5.773,
+    "fechamentoAnterior": 5.771,
     "variacaoPct": null,
     "observadoEm": "2026-12-15T17:00:00-03:00",
     "fonte": "InfoMoney",
     "fonteUrl": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-15122026/"
   },
-  "resumo": "Dólar fechou praticamente estável (-0,03%) depois de subir até 0,6% pela manhã. A ata do Copom veio em tom de cautela e a inflação ao produtor nos EUA ficou dentro do esperado.",
-  "serie": [
-    {
-      "id": "p0903",
-      "em": "2026-12-15T09:03:00-03:00",
-      "valor": 5.769,
-      "casas": 3,
-      "fonte": "InfoMoney",
-      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-15122026/",
-      "evento": null
-    },
-    {
-      "id": "p1040",
-      "em": "2026-12-15T10:40:00-03:00",
-      "valor": 5.789,
-      "casas": 3,
-      "fonte": "Yahoo Finance",
-      "url": null,
-      "evento": null
-    },
-    {
-      "id": "p1535",
-      "em": "2026-12-15T15:35:00-03:00",
-      "valor": 5.786,
-      "casas": 3,
-      "fonte": "Yahoo Finance",
-      "url": null,
-      "evento": null
-    },
-    {
-      "id": "p1700",
-      "em": "2026-12-15T17:00:00-03:00",
-      "valor": 5.771,
-      "casas": 3,
-      "fonte": "InfoMoney",
-      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-15122026/",
-      "evento": null
-    }
-  ],
+  "resumo": "Dia de vendas no varejo dos Estados Unidos, às 10h30, e de fluxo cambial, às 14h30. Ontem o dólar fechou praticamente estável (-0,03%) depois de subir até 0,6% pela manhã. Nesta manhã o dólar ganha força no mundo, com bolsas da Europa e da Ásia em queda, enquanto os futuros de Nova York sobem.",
+  "serie": [],
   "linhaDoTempo": [
     {
       "id": "n1",
-      "em": "2026-12-14T08:25:00-03:00",
+      "em": "2026-12-15T08:00:00-03:00",
       "pais": "BR",
-      "titulo": "Focus mantém projeção para o dólar e eleva a de inflação de 2026 para 5,20%",
+      "titulo": "Ata do Copom mantém tom de cautela e não sinaliza corte de juros",
       "fonte": "Banco Central",
-      "url": "https://www.bcb.gov.br/content/focus/focus/R20261211.pdf",
-      "tipo": "macro"
+      "url": "https://www.bcb.gov.br/publicacoes/atascopom",
+      "tipo": "central_bank"
     },
     {
       "id": "n2",
-      "em": "2026-12-14T17:00:00-03:00",
-      "pais": "BR",
-      "titulo": "Dólar fecha em alta de 0,41%, acompanhando o exterior",
+      "em": "2026-12-15T10:30:00-03:00",
+      "pais": "US",
+      "titulo": "Inflação ao produtor nos EUA cai 0,1% em novembro, dentro do esperado",
       "fonte": "InfoMoney",
-      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-14122026/",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-15122026/",
       "tipo": "macro"
     },
     {
       "id": "n3",
-      "em": "2026-12-14T20:03:00-03:00",
+      "em": "2026-12-15T17:00:00-03:00",
       "pais": "BR",
-      "titulo": "Comissão de Orçamento eleva a previsão de receita de 2027 após o pacote fiscal",
+      "titulo": "Dólar fecha praticamente estável (-0,03%) após subir até 0,6% pela manhã",
       "fonte": "InfoMoney",
-      "url": "https://www.infomoney.com.br/economia/comissao-eleva-em-r-151-bi-receita-do-orcamento-de-2027-apos-pacote-fiscal/",
-      "tipo": "policy"
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-15122026/",
+      "tipo": "macro"
     },
     {
       "id": "n4",
-      "em": "2026-12-14T23:00:00-03:00",
-      "pais": "CN",
-      "titulo": "Produção industrial da China desacelera pelo 2º mês seguido",
-      "fonte": "InfoMoney",
-      "url": "https://www.infomoney.com.br/mercados/dow-jones-futuro-sobe-apos-balanco-da-oracle-aliviar-temores-com-ia-bitcoin-cai-5/",
+      "em": "2026-12-15T18:00:00-03:00",
+      "pais": "US",
+      "titulo": "Bolsas de Nova York caem e o Dow Jones zera o ganho do ano",
+      "fonte": "Agência Brasil",
+      "url": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/bolsa-volta-cair-e-fecha-no-menor-nivel-desde-janeiro",
       "tipo": "macro"
     },
     {
       "id": "n5",
-      "em": "2026-12-15T05:46:00-03:00",
+      "em": "2026-12-16T05:58:00-03:00",
       "pais": "US",
-      "titulo": "Futuros de Nova York sobem após balanço da Oracle acima do esperado",
+      "titulo": "Futuros de Nova York sobem após dois dias de perdas; Europa e Ásia em queda",
       "fonte": "InfoMoney",
-      "url": "https://www.infomoney.com.br/mercados/dow-jones-futuro-sobe-apos-balanco-da-oracle-aliviar-temores-com-ia-bitcoin-cai-5/",
+      "url": "https://www.infomoney.com.br/mercados/futuros-de-ny-sobem-apos-dois-dias-de-perdas-com-impulso-de-acoes-de-tecnologia/",
       "tipo": "macro"
     }
   ],
   "agenda": [
     {
       "id": "a1",
-      "em": "2026-12-15T08:00:00-03:00",
-      "pais": "BR",
-      "tipo": "dados-br",
-      "titulo": "Ata do Copom",
-      "descricao": "Documento que detalha a decisão da semana passada, quando a Selic foi mantida em 13,75%. Mostra como o Banco Central vê inflação, atividade e os próximos passos dos juros.",
-      "fonte": "Banco Central",
-      "resultado": {
-        "frase": "Tom de cautela: riscos de inflação pendem para cima e atividade desacelera",
-        "em": "2026-12-15T08:00:00-03:00",
-        "fonte": "Banco Central"
-      }
+      "em": "2026-12-16T10:30:00-03:00",
+      "pais": "US",
+      "tipo": "dados-us",
+      "titulo": "EUA: vendas no varejo de novembro",
+      "descricao": "Mostra a força do consumo nos Estados Unidos. Ajuda a calibrar a expectativa de juros por lá.",
+      "fonte": "Departamento do Comércio dos EUA"
     },
     {
       "id": "a2",
-      "em": "2026-12-15T08:00:00-03:00",
-      "pais": "BR",
-      "tipo": "dados-br",
-      "titulo": "IGP-10 de dezembro",
-      "descricao": "Índice de inflação da FGV com peso maior dos preços no atacado.",
-      "fonte": "FGV",
-      "resultado": {
-        "frase": "Alta de 0,65% no mês, abaixo da projeção de 1,18%; 6,27% no ano",
-        "em": "2026-12-15T08:00:00-03:00",
-        "fonte": "FGV"
-      }
+      "em": "2026-12-16T11:15:00-03:00",
+      "pais": "US",
+      "tipo": "dados-us",
+      "titulo": "EUA: produção industrial de novembro",
+      "descricao": "Mede a atividade das fábricas americanas. Às 11h45 sai a prévia da atividade (PMI) de dezembro.",
+      "fonte": "Federal Reserve"
     },
     {
       "id": "a3",
-      "em": "2026-12-15T10:30:00-03:00",
-      "pais": "US",
-      "tipo": "dados-us",
-      "titulo": "EUA: inflação ao produtor (PPI) de novembro",
-      "descricao": "Mede os preços na porta da fábrica nos Estados Unidos. Ajuda a calibrar a expectativa de juros por lá, depois da alta da semana passada.",
-      "fonte": "Departamento do Trabalho dos EUA",
-      "resultado": {
-        "frase": "Queda de 0,1% no mês, dentro do esperado",
-        "em": "2026-12-15T10:30:00-03:00",
-        "fonte": "BLS"
-      }
+      "em": "2026-12-16T14:30:00-03:00",
+      "pais": "BR",
+      "tipo": "dados-br",
+      "titulo": "Fluxo cambial semanal",
+      "descricao": "Mostra quanto dólar entrou e saiu do país na semana, pelo comércio e pelo canal financeiro.",
+      "fonte": "Banco Central"
     },
     {
       "id": "a4",
-      "em": "2026-12-15T15:15:00-03:00",
-      "pais": "US",
-      "tipo": "dados-us",
-      "titulo": "Fed: fala de John Williams",
-      "descricao": "Presidente do Fed de Nova York. Mais cedo, às 9h e às 12h, fala a diretora Michelle Bowman.",
-      "fonte": "Federal Reserve",
-      "resultado": {
-        "frase": "Williams (Fed): novas altas de juros em 2027 podem ser adequadas",
-        "em": "2026-12-15T15:52:00-03:00",
-        "fonte": "InfoMoney"
-      }
+      "em": "2026-12-16T18:00:00-03:00",
+      "pais": "BR",
+      "tipo": "dados-br",
+      "titulo": "Comissão vota o Orçamento de 2027",
+      "descricao": "A Comissão Mista de Orçamento vota o relatório final. O Congresso deve votar o texto na quinta-feira. Sem horário definido.",
+      "fonte": "Congresso Nacional"
     }
   ],
   "leitura": {
-    "texto": "Ontem o dólar subiu 0,41%, devolvendo parte da queda de sexta, puxado pelo dólar mais forte no mundo; a bolsa caiu perto de 1%, com as mineradoras. Na madrugada, a produção industrial da China desacelerou pelo segundo mês seguido, as bolsas da Ásia fecharam em queda e o minério de ferro caiu pela quarta sessão. Do lado positivo, o balanço da Oracle veio acima do esperado e os futuros de Nova York sobem. O ponto principal do dia é a ata do Copom, às 8h: o mercado quer entender por quanto tempo a Selic fica em 13,75%. Às 10h30 sai a inflação ao produtor nos Estados Unidos, e dirigentes do Fed falam ao longo do dia.",
+    "texto": "Ontem o dólar subiu até 0,6% pela manhã, perdeu força à tarde e fechou praticamente estável (-0,03%); a bolsa caiu 0,66% e fechou no menor nível desde janeiro. A ata do Copom veio em tom de cautela e a inflação ao produtor nos Estados Unidos ficou dentro do esperado. Em Nova York, as bolsas caíram e o Dow Jones zerou o ganho do ano. Nesta manhã, o dólar ganha força no mundo, com bolsas da Europa e da Ásia em queda, enquanto os futuros de Nova York sobem. O ponto principal do dia são as vendas no varejo dos Estados Unidos, às 10h30. Às 14h30 sai o fluxo cambial, e a comissão do Congresso vota o Orçamento de 2027.",
     "audioUrl": null
   },
   "fechamento": {
-    "data": "2026-12-14",
+    "data": "2026-12-15",
     "itens": [
       {
         "id": "usd",
         "nome": "Dólar à vista",
         "pais": "USBR",
-        "detalhe": "Fechamento · 14/12",
-        "valor": 5.773,
+        "detalhe": "Fechamento · 15/12",
+        "valor": 5.771,
         "casas": 3,
         "prefixo": "R$ ",
-        "variacaoPct": 0.41,
-        "minima": 5.761,
+        "variacaoPct": -0.03,
+        "minima": 5.765,
         "fonte": "InfoMoney",
-        "maxima": 5.788,
-        "fonteUrl": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-14122026/"
+        "maxima": 5.808,
+        "fonteUrl": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-15122026/"
       },
       {
         "id": "ptax",
         "nome": "PTAX dólar",
         "pais": "BR",
-        "detalhe": "Venda · 14/12",
-        "valor": 5.7686,
+        "detalhe": "Venda · 15/12",
+        "valor": 5.7868,
         "casas": 4,
         "prefixo": "R$ ",
         "variacaoPct": null,
@@ -201,8 +144,8 @@
         "id": "ptaxeur",
         "nome": "PTAX euro",
         "pais": "EU",
-        "detalhe": "Venda · 14/12",
-        "valor": 6.1961,
+        "detalhe": "Venda · 15/12",
+        "valor": 6.2208,
         "casas": 4,
         "prefixo": "R$ ",
         "variacaoPct": null,
@@ -212,12 +155,12 @@
         "id": "ibov",
         "nome": "Ibovespa",
         "pais": "BR",
-        "detalhe": "14/12",
-        "valor": 163550,
+        "detalhe": "15/12",
+        "valor": 162466,
         "casas": 0,
         "prefixo": "",
-        "variacaoPct": -0.98,
-        "fonte": "InfoMoney"
+        "variacaoPct": -0.66,
+        "fonte": "Agência Brasil"
       }
     ]
   },
@@ -231,22 +174,22 @@
         "grupo": "agenda",
         "nome": "EWZ",
         "pais": "BR",
-        "detalhe": "Fechamento de segunda em Nova York",
-        "valor": 29.83,
+        "detalhe": "Fechamento de terça em Nova York",
+        "valor": 28.71,
         "casas": 2,
         "prefixo": "US$ ",
-        "variacaoPct": -1.36
+        "variacaoPct": -0.52
       },
       {
         "id": "eem",
         "grupo": "agenda",
         "nome": "EEM",
         "pais": "MUNDO",
-        "detalhe": "Fechamento de segunda em Nova York",
-        "valor": 56.46,
+        "detalhe": "Fechamento de terça em Nova York",
+        "valor": 54.79,
         "casas": 2,
         "prefixo": "US$ ",
-        "variacaoPct": -1.47
+        "variacaoPct": -1.6
       },
       {
         "id": "dxy",
@@ -254,17 +197,17 @@
         "nome": "DXY",
         "pais": "US",
         "detalhe": "Às 6h17",
-        "valor": 105.99,
+        "valor": 106.26,
         "casas": 2,
-        "variacaoPct": 0.06
+        "variacaoPct": 0.51
       },
       {
         "id": "ust10",
         "grupo": "fora",
         "nome": "Treasury 10 anos",
         "pais": "US",
-        "detalhe": "Fechamento de segunda",
-        "valor": 4.86,
+        "detalhe": "Fechamento de terça",
+        "valor": 4.84,
         "casas": 2,
         "sufixo": "%",
         "variacaoPct": null
@@ -275,8 +218,8 @@
         "nome": "Nasdaq futuro",
         "pais": "US",
         "detalhe": "Às 6h17",
-        "valor": 26425.5,
-        "variacaoPct": 0.63,
+        "valor": 26334.75,
+        "variacaoPct": 1.22,
         "casas": 0
       }
     ]
@@ -284,13 +227,13 @@
   "fontes": [
     {
       "nome": "InfoMoney",
-      "sobre": "Fechamento do dólar em 14/12",
+      "sobre": "Fechamento do dólar em 15/12",
       "hora": "fechamento",
-      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-14122026/"
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-15122026/"
     },
     {
       "nome": "Banco Central",
-      "sobre": "PTAX de 14/12 e consulta de leilões (nenhum hoje)",
+      "sobre": "PTAX de 15/12 e consulta de leilões (nenhum hoje)",
       "hora": "6h27",
       "url": "https://www.bcb.gov.br/estabilidadefinanceira/historicocotacoes"
     },
@@ -302,5 +245,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-15T17:51:08-03:00"
+  "atualizadoEm": "2026-12-16T06:28:49-03:00"
 }
