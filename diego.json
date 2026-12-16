@@ -22,7 +22,17 @@
       "criadoEm": "2026-12-16T06:29:01-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-16T06:29:01-03:00"
+    },
+    {
+      "id": "20261216-062904-agenda-4503",
+      "tipo": "agenda",
+      "titulo": "Agenda do câmbio · 16/12",
+      "texto": "*AGENDA DO CÂMBIO DA QUARTA-FEIRA - 16/12*\n\n• *10:30* - EUA: vendas no varejo de novembro\n• *11:15* - EUA: produção industrial de novembro\n• *11:45* - EUA: prévia da atividade (PMI) de dezembro\n• *14:30* - Fluxo cambial semanal (Banco Central)\n• *Hoje* - Comissão do Congresso vota o Orçamento de 2027\n\n*Quinta (17/12):* Congresso vota o Orçamento de 2027",
+      "resumo": "Varejo dos EUA às 10h30 e fluxo cambial às 14h30",
+      "criadoEm": "2026-12-16T06:29:04-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-16T06:29:04-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-16T06:29:01-03:00"
+  "atualizadoEm": "2026-12-16T06:29:04-03:00"
 }
