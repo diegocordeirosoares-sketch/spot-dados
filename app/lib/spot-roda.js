@@ -198,6 +198,12 @@
     '.sr-pe .sr-leve,.sr-pular2{background:none;border:0;padding:6px;font:500 14px Manrope,system-ui,sans-serif;color:#1E7A45;cursor:pointer}',
     '.sr-novo .sr-tela[data-t="1"] .sr-pe{margin-top:18px}',
     '.sr-ini .sr-leve{color:#7A766E}',
+    '.sr-av-lista{list-style:none;margin:22px 0 0;padding:0;display:flex;flex-direction:column;gap:14px}',
+    '.sr-av-lista li{display:flex;flex-direction:column;gap:2px;padding-left:18px;position:relative}',
+    '.sr-av-lista li:before{content:"";position:absolute;left:0;top:7px;width:8px;height:8px;border-radius:50%;background:#2FA866}',
+    '.sr-av-lista b{font:650 16px Manrope,system-ui,sans-serif;color:#17191B}',
+    '.sr-av-lista span{font:400 14px/1.4 Manrope,system-ui,sans-serif;color:#7A766E}',
+    '.sr-av-nota{margin:18px 0 0;font:400 13px/1.45 Manrope,system-ui,sans-serif;color:#8F8A80}',
     '.sr-ini .sr-x{border:0;background:#DDD9D0;color:#2A2C2E}',
     '.sr-ini .sr-volta{border:0;background:#17191B;color:#fff}'
   ].join('\n');
@@ -295,11 +301,13 @@
   }
 
   var RODA_ABERTA = false; // 15/12 (Diego): na primeira abertura nova, a lista de lados fica à vista (menos curva e menos apagada)
-  function etapasHTML() { return '<div class="sr-etapas"><div class="sr-barras"><i></i><i></i><i></i></div><p><b></b><span></span></p></div>'; }
+  // 16/12 (Diego): com o passo dos avisos, a primeira abertura tem 4 etapas
+  var ETAPAS = 3;
+  function etapasHTML() { var b = ''; for (var k = 0; k < ETAPAS; k++) b += '<i></i>'; return '<div class="sr-etapas"><div class="sr-barras">' + b + '</div><p><b></b><span></span></p></div>'; }
   function etapa(raizEl, n, txt) {
     var e = raizEl.querySelector('.sr-etapas'); e.classList.add('on');
     e.querySelectorAll('i').forEach(function (b, i) { b.classList.toggle('ok', i < n); });
-    e.querySelector('b').textContent = txt; e.querySelector('span').textContent = Math.min(n + 1, 3) + ' de 3';
+    e.querySelector('b').textContent = txt; e.querySelector('span').textContent = Math.min(n + 1, ETAPAS) + ' de ' + ETAPAS;
   }
   function trocar(a, b) { if (a) { a.classList.remove('on'); a.classList.add('sai'); setTimeout(function () { a.classList.remove('sai'); }, 500); } b.classList.add('on'); }
   function larguraTela() { return Math.min(innerWidth, 440); }
@@ -308,6 +316,7 @@
   // ---------- tela inicial ----------
   function inicio(op) {
     css(); op = op || {};
+    ETAPAS = op.novo && op.avisos ? 4 : 3;
     var hoje = new Date().toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short', timeZone: 'America/Sao_Paulo' }).replace(/\./g, '').replace(',', '');
     var o = el('div', NS + ' sr-ini' + (op.novo ? ' sr-novo' : '')); o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Boas-vindas do $pot');
     var dentro = el('div', 'sr-in'); o.appendChild(dentro);
@@ -327,7 +336,14 @@
         '<label class="sr-quando" data-quando hidden><span data-qrot>Data do pagamento</span><span class="sr-qcampo"><input type="date" data-qdata><i class="sr-qvazio" aria-hidden="true">Escolher a data</i></span></label></div>' +
         '<div class="sr-rodape" data-so-acompanha><button class="sr-btn" type="button" data-ok2>' + (op.novo ? 'Entrar no $pot' : 'Entrar') + '</button></div>' +
         '<div class="sr-rodape" data-com-valor hidden><button class="sr-btn" type="button" data-ok3 disabled>' + (op.novo ? 'Entrar no $pot' : 'Entrar') + '</button><button class="sr-leve" type="button" data-sem-data>Ainda não sei a data</button></div></section>' +
-      '<section class="sr-tela" data-t="3"><div style="flex:0 0 ' + Math.round(innerHeight * .36) + 'px"></div><h1>Pronto.</h1><p class="sr-sub">Agora eu te mostro o dólar pelo seu lado.</p></section>';
+      '<section class="sr-tela" data-t="3"><div style="flex:0 0 ' + Math.round(innerHeight * .36) + 'px"></div><h1>Pronto.</h1><p class="sr-sub" data-pronto>Agora eu te mostro o dólar pelo seu lado.</p></section>' +
+      // 16/12 (Diego): os avisos já saem ligados para quem tocar em Permitir. O iPhone e o Android só deixam ligar com o
+      // toque da pessoa, então o pedido vem aqui, num passo da entrada, com o $pot dizendo para que servem.
+      (op.novo && op.avisos ? '<section class="sr-tela sr-avisos" data-t="4"><div style="flex:0 0 ' + Math.round(Math.min(200, innerHeight * .23)) + 'px"></div><h1>Posso te avisar?</h1>' +
+        '<p class="sr-sub">Mando uma mensagem no celular, mesmo com o app fechado.</p>' +
+        '<ul class="sr-av-lista"><li><b>Seu alerta de preço</b><span>quando o dólar chegar à taxa que você marcar</span></li><li><b>Expectativa e fechamento</b><span>a leitura da manhã e como o dólar fechou</span></li><li><b>Áudios e vídeos do Diego</b><span>quando sair um novo</span></li></ul>' +
+        '<p class="sr-av-nota">Nada além disso. Dá para desligar quando quiser, no menu da Mesa.</p>' +
+        '<div class="sr-pe"><button class="sr-btn" type="button" data-av-sim>Ativar avisos</button><button class="sr-leve" type="button" data-av-nao>Agora não</button></div></section>' : '');
     document.body.appendChild(o);
     var T = function (n) { return dentro.querySelector('[data-t="' + n + '"]'); };
     var ator = Ator({ taxa: op.taxa, sentido: op.sentido }); document.body.appendChild(ator.el);
@@ -382,7 +398,7 @@
       ator.entrar(roda.opc(i), irResultado);
     }
     function irResultado(r) {
-      etapa(dentro, 2, 'Último passo');
+      etapa(dentro, 2, ETAPAS === 4 ? 'Quase lá' : 'Último passo');
       trocar(T(1), T(2));
       T(2).querySelector('[data-sel]').textContent = 'Seu lado · ' + escolhido.t;
       var fr = T(2).querySelector('.sr-frase');
@@ -510,11 +526,32 @@
       if (p.valor && /^\d{4}-\d{2}-\d{2}$/.test(qdata.value)) p.data = qdata.value;
       if (op.aoEvento) op.aoEvento('inicio/entrou/' + escolhido.id + (p.data ? '/com-data' : ''));
       ator.entrar(alvo, function () {
+        if (T(4)) return irAvisos(p);
         dentro.querySelector('[data-sair]').hidden = true;
         etapa(dentro, 3, 'Tudo certo'); trocar(T(2), T(3));
         setTimeout(function () { ator.surgir({ left: X0 + L / 2, top: innerHeight * .7, width: 0, height: 0 }, X0 + L / 2, topo(130), 150); ator.estilo('wink'); }, 200);
         setTimeout(function () { sair(p); }, 2300);
       });
+    }
+    function irAvisos(p) {
+      etapa(dentro, 3, 'Último passo');
+      trocar(dentro.querySelector('.sr-tela.on'), T(4));
+      setTimeout(function () { ator.surgir({ left: X0 + L / 2, top: innerHeight * .7, width: 0, height: 0 }, X0 + L / 2, topo(118), 128); ator.estilo('wide'); }, 200);
+      var sim = T(4).querySelector('[data-av-sim]'), nao = T(4).querySelector('[data-av-nao]');
+      var fim = function (ligou) {
+        dentro.querySelector('[data-sair]').hidden = true;
+        etapa(dentro, 4, 'Tudo certo');
+        if (ligou) T(3).querySelector('[data-pronto]').textContent = 'Avisos ligados. Agora eu te mostro o dólar pelo seu lado.';
+        trocar(T(4), T(3)); ator.estilo('wink');
+        setTimeout(function () { sair(p); }, 2300);
+      };
+      sim.addEventListener('click', function () {
+        if (sim.disabled) return; sim.disabled = true; sim.textContent = 'Ligando…';
+        if (op.aoEvento) op.aoEvento('inicio/avisos/ligar');
+        // o pedido do celular precisa sair deste toque
+        Promise.resolve(op.avisos.ligar()).then(function () { fim(true); }, function () { fim(false); });
+      });
+      nao.addEventListener('click', function () { if (op.aoEvento) op.aoEvento('inicio/avisos/agora-nao'); fim(false); });
     }
     dentro.querySelector('[data-sair]').addEventListener('click', function () { if (op.aoEvento) op.aoEvento('inicio/agora-nao'); sair(null); });
     function sair(p) {

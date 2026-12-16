@@ -233,6 +233,13 @@
       "nivel": "critico",
       "area": "telas",
       "web": true
+    },
+    {
+      "nome": "Avisos na primeira abertura: passo \"Posso te avisar?\" só onde o aparelho recebe, Ativar pede ao celular, Agora não segue (16/12)",
+      "cmd": "node ferramentas/teste-avisos-entrada.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
     }
   ]
 }

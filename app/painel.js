@@ -5682,6 +5682,8 @@
     if (atual && !atual.valor && vi) atual = Object.assign({}, atual, { valor: vi.valor, moeda: vi.moeda, data: vi.data });
     RODA.inicio({ novo: AG2, direto: !!direto, atual: atual, taxa: t.taxa, sentido: t.sentido, cotacao: t.cotacao, limite: limiteUSD(),
       destino: retSpot, aoEvento: conta,
+      // 16/12 (Diego): pedir os avisos já na entrada, onde o aparelho pode receber com o app fechado
+      avisos: !direto && window.SpotAvisos && SpotAvisos.situacao() === 'pode' && !SpotAvisos.ligado() ? { ligar: function () { return SpotAvisos.ligar(alertas(), true); } } : null,
       aoTerminar: function (p) {
         try { localStorage.setItem('spot-inicio-visto', '1'); localStorage.setItem('spot-perfil-perguntou', '1'); } catch (e) {}
         if (p) {
@@ -5698,7 +5700,8 @@
         }
         esconderSpot(false); atualizarBalao();
         // 14/12 (Diego): logo depois da entrada, o $pot convida para ligar os alertas
-        if (!direto) setTimeout(function () { convidarAvisos('entrada'); }, 1400);
+        // 16/12: os avisos agora são um passo da entrada; o convite do $pot fica para as próximas aberturas
+        if (!direto) { var g0 = regConvite(); g0.ult = Date.now(); g0.n = (g0.n || 0) + 1; try { localStorage.setItem('spot-convite-avisos', JSON.stringify(g0)); } catch (e) {} }
       } });
   }
   function abrirMenuRoda() {
