@@ -311,17 +311,17 @@
   function cartaoMeu(d) {
     var p = contaDoTopo(), c = d && d.cotacao, cot = c && c.valor != null ? c.valor : null;
     if (!p || !p.valor || cot == null)
-      return '<button type="button" class="ag2-card ag2-meu" data-meu><span class="ag2-rot">Meu dólar' + SETA_D + '</span><b class="ag2-val ag2-conv">Anotar valor</b><small>' + (nomeDaPessoa() ? esc(nomeDaPessoa()) + ', veja' : 'Veja') + ' quanto custa hoje</small></button>';
+      return '<button type="button" class="ag2-card ag2-meu" data-meu><span class="ag2-rot">' + icRot('meu') + 'Meu dólar' + SETA_D + '</span><b class="ag2-val ag2-conv">Anotar valor</b><small>' + (nomeDaPessoa() ? esc(nomeDaPessoa()) + ', veja' : 'Veja') + ' quanto custa hoje</small></button>';
     var cc = contaDe(p, cot), df = p.cotAnotada ? difDe(p, cot, p.cotAnotada) : null;
     var dif = df && Math.abs(df.v) >= 1 && p.em ? '<small class="c-' + df.cls + '">' + (df.v > 0 ? '+ ' : '− ') + df.txt.replace(/ a (mais|menos)$/, '') + ' desde ' + quandoAnotou(p.em) + '</small>' : '<small>' + esc(valorTxt(p)) + ' ' + cc.verbo + ' hoje</small>';
     var de = p.venc ? ' de ' + p.venc.slice(8, 10) + '/' + p.venc.slice(5, 7) : '';
-    return '<button type="button" class="ag2-card ag2-meu" data-meu aria-label="Meu dólar: ' + esc((nomeDaPessoa() ? nomeDaPessoa() + ', seus ' : 'Seus ') + valorTxt(p) + de + ' ' + cc.verbo + ' hoje ' + cc.txt) + (df ? ', ' + esc(df.txt) + ' desde ' + esc(quandoAnotou(p.em)) : '') + '"><span class="ag2-rot">Meu dólar' + SETA_D + '</span><b class="ag2-val">' + esc(valorTxt(p)) + '</b><small class="ag2-hoje">' + cc.txt + ' hoje</small>' + (df && Math.abs(df.v) >= 1 && p.em ? dif : '') + '</button>';
+    return '<button type="button" class="ag2-card ag2-meu" data-meu aria-label="Meu dólar: ' + esc((nomeDaPessoa() ? nomeDaPessoa() + ', seus ' : 'Seus ') + valorTxt(p) + de + ' ' + cc.verbo + ' hoje ' + cc.txt) + (df ? ', ' + esc(df.txt) + ' desde ' + esc(quandoAnotou(p.em)) : '') + '"><span class="ag2-rot">' + icRot('meu') + 'Meu dólar' + SETA_D + '</span><b class="ag2-val">' + esc(valorTxt(p)) + '</b><small class="ag2-hoje">' + cc.txt + ' hoje</small>' + (df && Math.abs(df.v) >= 1 && p.em ? dif : '') + '</button>';
     // 16/12 (Diego): o valor da conta (em dólar) é o que a pessoa reconhece: vem grande; o valor em reais e a diferença embaixo
   }
   function cartaoVem(d) {
     var v = vemAi(d);
-    if (!v) return '<button type="button" class="ag2-card ag2-vem" data-vem-ir><span class="ag2-rot">Vem aí' + SETA_D + '</span><b class="ag2-val ag2-conv">Ver agenda</b><small>A do próximo dia sai cedo</small></button>';
-    return '<button type="button" class="ag2-card ag2-vem" data-vem-ir aria-label="Vem aí: ' + esc(v.quando + (v.hora ? ', ' + v.hora : '') + ', ' + v.nome) + '"><span class="ag2-rot">Vem aí' + SETA_D + '</span><span class="ag2-quando"><small>' + esc(v.quando) + '</small>' + (v.hora ? '<b class="ag2-val">' + esc(v.hora) + '</b>' : '') + '</span><small class="ag2-nome">' + esc(v.nome) + (v.mais ? '<i> +' + v.mais + '</i>' : '') + '</small></button>';
+    if (!v) return '<button type="button" class="ag2-card ag2-vem" data-vem-ir><span class="ag2-rot">' + icRot('vem') + 'Vem aí' + SETA_D + '</span><b class="ag2-val ag2-conv">Ver agenda</b><small>A do próximo dia sai cedo</small></button>';
+    return '<button type="button" class="ag2-card ag2-vem" data-vem-ir aria-label="Vem aí: ' + esc(v.quando + (v.hora ? ', ' + v.hora : '') + ', ' + v.nome) + '"><span class="ag2-rot">' + icRot('vem') + 'Vem aí' + SETA_D + '</span><span class="ag2-quando"><small>' + esc(v.quando) + '</small>' + (v.hora ? '<b class="ag2-val">' + esc(v.hora) + '</b>' : '') + '</span><small class="ag2-nome">' + esc(v.nome) + (v.mais ? '<i> +' + v.mais + '</i>' : '') + '</small></button>';
   }
   function jurosHTML() { var JR = jurosAtuais(); return '<span class="ag2-juros" title="' + esc(JR.titulo) + '"><span><small>Selic</small><b>' + JR.selic + '</b></span><span><small>Fed</small><b>' + JR.fed + '</b></span></span>'; }
   // 15/12 (Diego): com o mercado fechado a Agora não fica atualizando sozinha a cada abertura. O $pot fica parado no topo e o
@@ -345,6 +345,14 @@
     document.body.classList.add('ag2-revendo');
     ultimaChave = null; if (estado.dados) render(estado.dados);
   }, true);
+  // 16/12 (Diego): "o título parece parte do texto". Técnica: rótulo de seção (eyebrow) em caixa alta pequena,
+  // espaçada, com o ícone da aba em verde. O conteúdo fica grande embaixo; o rótulo nunca compete com ele.
+  var ROT_IC = {
+    entenda: '<path d="M3 18.5 7.5 13l3.5 2.6 4.5-6.1 3.5 2.5L21 9"/><circle cx="21" cy="9" r="1.6" fill="currentColor" stroke="none"/>',
+    meu: '<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="4" y="7.5" width="16.5" height="12" rx="2.5"/><path d="M20.5 11.5h-4a2 2 0 0 0 0 4h4"/>',
+    vem: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'
+  };
+  function icRot(k) { return '<svg class="ag2-ric" viewBox="0 0 24 24" aria-hidden="true">' + ROT_IC[k] + '</svg>'; }
   function renderAgora2(d) {
     var c = d.cotacao, v = L.variacao(c), s = d.serie || [], ext = L.extremos({ serie: s, cotacao: {} }), ab = s[0];
     if (!mercadoParado(d)) { estado.verPregao = false; document.body.classList.remove('ag2-revendo'); }
@@ -362,9 +370,10 @@
         '<div class="ag-hero ag2-hero"><div class="ag-info"><div class="par">' + parBandeiras(20) + '<b>' + esc(c.nome || 'Dólar à vista') + '</b><small>USD/BRL</small></div>' + preco + '</div><div class="spot-slot" id="spot-slot"></div></div>' +
         '<div class="ag2-linha">' + atual + jurosHTML() + '</div>' +
         fitaHTML(d, vMin, vMax, ab) + '</div>' +
-        '<section class="ag2-entenda" aria-label="Entenda o movimento"><div class="ag2-ent-h"><h2>Entenda o movimento</h2><button type="button" class="ag2-link" data-fatos-ir>Todos os fatos' + SETA_D + '</button></div>' +
-        (parado ? entendaParado(d) : CONVERSA ? '<div class="conversa" id="conversa" aria-live="polite"></div>' : '<p class="resumo" id="news">' + newsHTML(d) + '</p>') + '</section>' +
+        // 16/12 (Diego): Meu dólar e Agenda sobem para cima do Entenda; "Todos os fatos" virou "Por que mexeu"
         '<div class="ag2-cards">' + cartaoMeu(d) + cartaoVem(d) + '</div>' +
+        '<section class="ag2-entenda" aria-label="Entenda o movimento"><div class="ag2-ent-h"><h2>' + icRot('entenda') + 'Entenda o movimento</h2><button type="button" class="ag2-link" data-fatos-ir>Por que mexeu' + SETA_D + '</button></div>' +
+        (parado ? entendaParado(d) : CONVERSA ? '<div class="conversa" id="conversa" aria-live="polite"></div>' : '<p class="resumo" id="news">' + newsHTML(d) + '</p>') + '</section>' +
       '</div><div><div class="fita-lista" id="fita-lista"></div>' + RODAPE + '</div></div>';
     $('#p-agora').innerHTML = html;
     desenharGrafico();
@@ -2986,8 +2995,8 @@
   function folhaDado2(ev, data, chave, fid) {
     var o = detalheDado(ev, data); if (!o) return null;
     var rr = ev.resultado || {}, sab = saberDe(ev.titulo), cor = /^−/.test(o.num) ? 'dn' : /^\+/.test(o.num) ? 'up' : '';
-    var h = '<div class="dd2"><p class="dd2-eti">Dado divulgado · ' + horaDe(rr.em || ev.em) + (rr.fonte || ev.fonte ? ' · ' + esc(rr.fonte || ev.fonte) : '') + '</p><h3>' + esc(semEmoji(ev.titulo)) + '</h3>' +
-      '<p class="dd2-rot">' + esc(o.rot) + '</p><div class="dd2-num"><strong>' + esc(o.num) + '</strong>' + (o.selo ? '<i class="dd2-selo">' + esc(o.selo) + '</i>' : '') + '</div>' +
+    var h = '<div class="dd2"><p class="dd2-eti"><b>' + horaDe(rr.em || ev.em) + '</b> · Dado divulgado' + (rr.fonte || ev.fonte ? ' · ' + esc(rr.fonte || ev.fonte) : '') + '</p><h3>' + esc(semEmoji(ev.titulo)) + '</h3>' +
+      '<p class="dd2-rot">' + esc(o.rot) + '</p><div class="dd2-num"><strong' + (cor ? ' class="c-' + cor + '"' : '') + '>' + esc(o.num) + '</strong>' + (o.selo ? '<i class="dd2-selo">' + esc(o.selo) + '</i>' : '') + '</div>' +
       (o.proj || o.ant ? '<div class="dd2-duas">' + (o.proj ? '<span><small>Projeção</small><b>' + esc(o.proj) + '</b></span>' : '') + (o.ant ? '<span><small>' + esc(o.ant.rot) + '</small><b>' + esc(o.ant.v) + '</b></span>' : '') + '</div>' : '') +
       (o.extra ? '<p class="dd2-extra">' + esc(o.extra) + '</p>' : '') +
       // 16/12 (Diego): "faltou explicar o resultado do dado": o que o número quer dizer, em palavras, antes da leitura

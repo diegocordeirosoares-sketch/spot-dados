@@ -32,6 +32,11 @@ const texto = (p, s) => p.evaluate(s => { const e = document.querySelector(s); r
   // ---------- 1) Agenda · Vem aí às 11h05: próximo = fala do Fed às 15h15 ----------
   let { p, ctx } = await abrir(b, '2026-12-15T11:05:00-03:00');
   ok(await p.evaluate(() => document.body.classList.contains('ag2')), 'layout novo ligado (body.ag2)');
+  // 16/12 (Diego, rodada 3): Meu dólar e Agenda acima do Entenda; títulos como rótulo de seção (caixa alta, ícone);
+  // o link do Entenda diz "Por que mexeu"
+  ok(await p.evaluate(() => { const c = document.querySelector('#p-agora .ag2-cards'), e = document.querySelector('#p-agora .ag2-entenda'); return !!c && !!e && c.getBoundingClientRect().bottom <= e.getBoundingClientRect().top; }), 'Agora: cartões Meu dólar e Agenda ficam acima do Entenda o movimento');
+  ok(await p.evaluate(() => [...document.querySelectorAll('#p-agora .ag2-ent-h h2, #p-agora .ag2-rot')].every(t => getComputedStyle(t).textTransform === 'uppercase' && !!t.querySelector('.ag2-ric'))), 'Agora: títulos dos cartões em caixa alta com ícone (não parecem parte do texto)');
+  ok(/Por que mexeu/.test(await texto(p, '#p-agora [data-fatos-ir]')), 'Agora: link do Entenda diz "Por que mexeu"');
   await p.click('#t-vem'); await p.waitForTimeout(900);
   const vem = await texto(p, '#p-vem');
   ok(/Agenda · Vem aí/.test(vem), 'título "Agenda · Vem aí"');
@@ -65,6 +70,9 @@ const texto = (p, s) => p.evaluate(s => { const e = document.querySelector(s); r
   const card = await texto(p, '#folha');
   ok(/Dado divulgado/.test(card) && /IGP-10/.test(card), 'card aberto: rótulo "Dado divulgado" e título');
   ok(/Proje[çc][ãa]o/.test(card), 'card aberto: projeção ao lado do resultado');
+  // 16/12 (Diego, rodada 3): hora primeiro e em negrito, título em negrito, número na cor do sentido (alta = vermelho)
+  ok(await p.evaluate(() => { const e = document.querySelector('#folha .dd2-eti'), h = document.querySelector('#folha .dd2 h3'), n = document.querySelector('#folha .dd2-num strong');
+    return !!e && /^\d{1,2}h\d{2} · Dado divulgado/.test(e.textContent) && !!e.querySelector('b') && +getComputedStyle(h).fontWeight >= 600 && /^\+/.test(n.textContent) && n.classList.contains('c-up') && getComputedStyle(n).color === 'rgb(217, 58, 63)'; }), 'card aberto: hora primeiro em negrito, título em negrito, dado em alta em vermelho');
   ok(/O que o resultado diz/.test(card) && /subiram menos do que o mercado esperava \(0,53 ponto abaixo da projeção\)/.test(card), 'card aberto: explica o resultado (veio abaixo da projeção e o que isso quer dizer)');
   ok(await p.evaluate(() => { const b = document.querySelector('#folha [data-item-grafico]'); if (!b) return false; const r = b.getBoundingClientRect(); return r.bottom <= innerHeight && r.top >= 0 && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) && b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); }), 'card aberto: botões à vista sem rolar');
   ok(/O que é o IGP\?/.test(card) && /Por que importa para o dólar/.test(card), 'card aberto: explica a sigla e por que importa');

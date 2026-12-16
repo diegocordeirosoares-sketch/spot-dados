@@ -2852,3 +2852,20 @@ body.ag2 .pn-falta-bt.prox{background:#1A1C1F;border-color:#1A1C1F;color:#fff}
 body.ag2 .pn-falta-bt.prox:after{content:"›";font-size:16px;margin-left:2px}
 body.ag2 .pn-pendente .pn-ic,body.ag2 .pn-pendente .pf-ic{position:relative}
 body.ag2 .pn-pendente .pn-ic:after,body.ag2 .pn-pendente .pf-ic:after{content:"";position:absolute;right:-1px;top:-1px;width:10px;height:10px;border-radius:50%;background:#E8C15A;box-shadow:0 0 0 2px #FAF8F3}
+
+/* 16/12 (Diego): títulos dos cartões da Agora como rótulo de seção (eyebrow): caixa alta pequena, espaçada,
+   peso forte e o ícone da aba em verde. Assim o título nunca se confunde com o texto do cartão. */
+body.em-web.ag2 #p-agora .ag2-ent-h h2,body.em-web.ag2 .ag2-rot{display:flex;align-items:center;gap:6px;font:700 11px Manrope,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#9AA3AD}
+body.em-web.ag2 .ag2-ric{width:15px;height:15px;flex:0 0 auto;fill:none;stroke:#4CC77F;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+body.em-web.ag2 .ag2-rot{margin-bottom:3px}
+body.em-web.ag2 #p-agora .ag2-link{font-size:12.5px;font-weight:600;color:#C9CED4;text-transform:none;letter-spacing:0}
+
+/* 16/12 (Diego, card aberto): hora primeiro e em negrito; título do dado em negrito; textos de apoio mais escuros;
+   número na cor do sentido (dado em alta = vermelho, em queda = verde), como no resto do app */
+.dd2-eti{color:#41464D!important;font-size:13px!important}
+.dd2-eti b{color:#17191C;font-weight:700}
+.dd2 h3{font-family:Manrope,system-ui,sans-serif!important;font-weight:700!important;letter-spacing:-.02em!important}
+.dd2-rot,.dd2-duas small,.dd2-row small{color:#4A5058!important}
+.dd2-extra{color:#33383E}
+.dd2-num strong.c-up{color:#D93A3F}
+.dd2-num strong.c-dn{color:#16884A}
