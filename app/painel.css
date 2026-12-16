@@ -2868,3 +2868,26 @@ body.em-web.ag2 #p-agora .ag2-ent-h h2,body.em-web.ag2 .ag2-rot{display:flex;ali
 body.em-web.ag2 .ag2-ric{width:15px;height:15px;flex:0 0 auto;fill:none;stroke:#4CC77F;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 body.em-web.ag2 .ag2-rot{margin-bottom:3px}
 body.em-web.ag2 #p-agora .ag2-link{font-size:12.5px;font-weight:600;color:#C9CED4;text-transform:none;letter-spacing:0}
+
+/* 16/12 (Diego, rodada 3): Meu dólar em três blocos que abrem ao toque (sanfona). Fechado, cada bloco mostra o
+   ícone, o nome e um resumo; aberto, o conteúdo. Os três cabeçalhos cabem na tela, então a pessoa sabe o que há. */
+body.ag2 .mu-blocos{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+body.ag2 .mu-bloco{border-radius:16px;border:1px solid var(--border);background:var(--ag2-card,#16191D);overflow:hidden}
+body.ag2 .mu-bloco.aberto{border-color:#3A4046}
+body.ag2 .mu-bh{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 14px;border:0;background:none;color:inherit;font:inherit;text-align:left}
+body.ag2 .mu-bic{flex:0 0 auto;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:rgba(76,199,127,.12)}
+body.ag2 .mu-bic svg{width:19px;height:19px;fill:none;stroke:#4CC77F;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+body.ag2 .mu-bloco[data-bloco="alerta"] .mu-bic{background:rgba(232,193,90,.13)}
+body.ag2 .mu-bloco[data-bloco="alerta"] .mu-bic svg{stroke:#E8C15A}
+body.ag2 .mu-bloco[data-bloco="alerta"] .mu-bic svg [fill="currentColor"]{fill:#E8C15A}
+body.ag2 .mu-bh b{flex:1;min-width:0;font-size:15.5px;font-weight:650}
+body.ag2 .mu-bh small{flex:0 1 auto;font-size:13px;font-weight:600;color:#D5D9DE;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+body.ag2 .mu-bseta{flex:0 0 auto;display:grid;place-items:center;width:18px;color:#8A9098;transform:rotate(90deg);transition:transform .25s}
+body.ag2 .mu-bseta svg{width:14px;height:14px}
+body.ag2 .mu-bloco.aberto .mu-bseta{transform:rotate(-90deg)}
+body.ag2 .mu-bloco.aberto .mu-bh small{display:none}
+body.ag2 .mu-bc{padding:0 14px 14px}
+body.ag2 .mu-bc .mu-hero{margin:0;background:rgba(255,255,255,.03)}
+body.ag2 .mu-bc .mu-alerta,body.ag2 .mu-bc .mu-check,body.ag2 .mu-bc .mu-contas{margin-top:0}
+body.ag2 .mu-bc .mu-contas{margin-top:16px}
+body.ag2 .mu-bc .mu-link{display:block;margin:10px 0 0;padding:0;border:0;background:none;color:#E8C15A;font:600 14px inherit;font-family:inherit}

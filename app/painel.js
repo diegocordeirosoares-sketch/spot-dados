@@ -4856,6 +4856,9 @@
     var pn = $('#p-meu'); if (!pn) return;
     var cot = cotAgora(), vs = vencs(), fut = vs.filter(function (v) { return v.data && diasAte(v.data) >= 0; }), sd = contaSemData();
     var top = fut[0] || sd || null, ev = eventoCheck();
+    // 16/12 (Diego, rodada 3): três blocos que abrem ao toque (Seu dólar, Alerta de preço, Checklist). Fechados,
+    // mostram um resumo; assim a pessoa vê de cara que existem três coisas para olhar. Só um aberto por vez.
+    var aberto = estado.muAberto || 'conta', b1 = '', b2 = '', b3 = '', r1 = '', r2 = '', r3 = '';
     var h = '<div class="mu-cab"><div><h1 class="sec">Meu dólar</h1><p class="sub">Seu dinheiro, sua data.</p></div><button type="button" class="mu-lado" data-meu-lado>' + rotuloLado() + '</button></div>';
     // 1. a conta mais próxima
     if (top) {
@@ -4863,27 +4866,31 @@
       // 16/12 (Diego): hierarquia no cartão. 1) de quem é a conta e quando vence; 2) o valor em dólar, grande;
       // 3) quanto vale em reais hoje; 4) o que mudou desde que anotou, na cor do bolso (quem paga: subiu = vermelho)
       var dfOk = df && Math.abs(df.v) >= 1;
-      h += '<button type="button" class="mu-hero" data-mu-conta="' + esc(top.id || '') + '"><span class="mu-l1"><small>' + esc(nomeFluxo(top)) + '</small>' + (top.data ? '<i>' + (n === 0 ? 'hoje' : n === 1 ? 'amanhã' : 'em ' + n + ' dias') + ' · ' + dataBR(top.data).slice(0, 5) + '</i>' : '<i class="mu-falta">falta a data</i>') + '</span>' +
+      r1 = esc(valorTxt(top)) + (top.data ? ' · ' + (n === 0 ? 'hoje' : n === 1 ? 'amanhã' : 'em ' + n + ' dias') : '');
+      b1 += '<button type="button" class="mu-hero" data-mu-conta="' + esc(top.id || '') + '"><span class="mu-l1"><small>' + esc(nomeFluxo(top)) + '</small>' + (top.data ? '<i>' + (n === 0 ? 'hoje' : n === 1 ? 'amanhã' : 'em ' + n + ' dias') + ' · ' + dataBR(top.data).slice(0, 5) + '</i>' : '<i class="mu-falta">falta a data</i>') + '</span>' +
         '<b class="mu-v">' + esc(valorTxt(top)) + '</b>' +
         // 16/12 (Diego): "texto colado no valor". Cada número ganha o seu rótulo em cima, lado a lado, com respiro
         (cc ? '<span class="mu-par"><span class="mu-hoje"><small>' + (emBRL(top) ? 'Em dólar hoje' : 'Em reais hoje') + '</small><strong>' + cc.txt + '</strong></span>' +
           (dfOk ? '<span class="mu-dif c-' + df.cls + '"><small>Desde ' + esc(quandoAnotou(top.em || Date.now())) + '</small><strong>' + (df.v > 0 ? '▲ ' : '▼ ') + esc(df.txt) + '</strong></span>' : '<span class="mu-dif"><small>Dólar agora</small><strong>R$ ' + F.num(cot, 4) + '</strong></span>') + '</span>' : '') +
         '<span class="mu-seta" aria-hidden="true">' + SETA_D + '</span></button>';
     } else {
-      h += '<div class="mu-hero mu-vazio"><b>Quanto vale o seu dólar hoje?</b><p>Anote o valor e a data da sua conta em dólar. O $pot mostra quanto ela vale em reais e avisa antes do dia.</p><button type="button" class="mu-verde" data-mu-nova>Anotar valor e data</button></div>';
+      r1 = 'Anotar';
+      b1 += '<div class="mu-hero mu-vazio"><b>Quanto vale o seu dólar hoje?</b><p>Anote o valor e a data da sua conta em dólar. O $pot mostra quanto ela vale em reais e avisa antes do dia.</p><button type="button" class="mu-verde" data-mu-nova>Anotar valor e data</button></div>';
     }
     // 2. alerta de preço em evidência
     var al = alertas();
-    h += '<section class="mu-alerta"><div class="mu-sec-h"><h2>Alerta de preço</h2><button type="button" class="mu-link" data-mu-alerta>' + (al.length ? 'Criar outro' : 'Criar alerta') + '</button></div>' +
+    r2 = al.length ? 'R$ ' + F.num(al[0].valor, 3) + (al.length > 1 ? ' e mais ' + (al.length - 1) : '') : 'Criar';
+    b2 += '<section class="mu-alerta">' +
       (al.length ? al.map(function (x) { var falta = cot ? (x.valor / cot - 1) * 100 : null;
         return '<button type="button" class="mu-al" data-mu-alerta><span class="mu-al-v">R$ ' + F.num(x.valor, 3) + '</span><span class="mu-al-t">' + (x.dir === 'acima' ? 'Avisar quando subir até' : 'Avisar quando cair até') + (falta != null ? '<small>falta ' + (falta > 0 ? 'subir ' : 'cair ') + F.pct(Math.abs(falta)) + '</small>' : '') + '</span></button>'; }).join('')
-        : '<p class="mu-al-vazio">Escolha um preço e o $pot avisa quando o dólar chegar lá.</p>') + '</section>';
+        : '<p class="mu-al-vazio">Escolha um preço e o $pot avisa quando o dólar chegar lá.</p>') + '<button type="button" class="mu-link" data-mu-alerta>' + (al.length ? 'Criar outro alerta' : 'Criar alerta') + '</button></section>';
     // 3. checklist. 16/12 (Diego): título principal que diz o que é (até o quê e quando); cada etapa mostra que abre
     // (seta e "ver os N itens"); a bolinha conclui a etapa inteira e, se a pessoa ainda não viu os itens, o $pot avisa,
     // mas deixa concluir (nada bloqueado)
     if (ev) {
       var tot = ev.itens.length, ok = ev.itens.filter(function (x) { return x.ok; }).length;
-      h += '<section class="mu-check"><div class="mu-sec-h"><div><h2>' + esc(tituloCheck(ev)) + '</h2><small>Checklist · ' + ok + ' de ' + tot + ' feitos</small></div></div><i class="mu-barra"><i style="width:' + Math.round(ok / tot * 100) + '%"></i></i>' +
+      r3 = ok + ' de ' + tot + ' feitos';
+      b3 += '<section class="mu-check"><div class="mu-sec-h"><div><h2>' + esc(tituloCheck(ev)) + '</h2><small>' + ok + ' de ' + tot + ' feitos</small></div></div><i class="mu-barra"><i style="width:' + Math.round(ok / tot * 100) + '%"></i></i>' +
         CHECK_FASES.map(function (fs) {
           var its = ev.itens.filter(function (x) { return x.d === fs[0]; }); if (!its.length) return '';
           var f = its.filter(function (x) { return x.ok; }).length, on = !!(alarmesCheck()[ev.fid] || {})[fs[0]], feita = f === its.length;
@@ -4892,15 +4899,23 @@
             '<button type="button" class="mu-fase-b" data-check data-check-fase="' + fs[0] + '"><span><b>' + fs[1] + '</b><small>' + sub + '</small></span><span class="mu-fase-seta" aria-hidden="true">' + SETA_D + '</span></button>' + botaoAlarme(ev, fs[0]) + '</div>';
         }).join('') + '</section>';
     } else if (top && !top.data) {
-      h += '<section class="mu-check"><div class="mu-sec-h"><h2>Checklist</h2></div><button type="button" class="mu-sem-data" data-mu-conta="' + esc(top.id || '') + '"><span>Falta a data da conta</span><b>Pôr a data</b></button></section>';
+      r3 = 'Falta a data';
+      b3 += '<section class="mu-check"><button type="button" class="mu-sem-data" data-mu-conta="' + esc(top.id || '') + '"><span>Falta a data da conta</span><b>Pôr a data</b></button></section>';
     }
     // 4. contas e vencimentos, com o + para anotar outra
     var outras = vs.filter(function (v) { return !top || v.id !== top.id; });
     // 16/12 (Diego): título curto, sem explicar a opção; o + já diz que dá para anotar
-    h += '<section class="mu-contas"><div class="mu-sec-h"><h2>' + (top ? 'Próximos vencimentos' : 'Vencimentos') + '</h2><button type="button" class="mu-mais" data-mu-nova aria-label="Anotar outra conta ou vencimento"><i></i></button></div>' +
+    b1 += '<section class="mu-contas"><div class="mu-sec-h"><h2>' + (top ? 'Próximos vencimentos' : 'Vencimentos') + '</h2><button type="button" class="mu-mais" data-mu-nova aria-label="Anotar outra conta ou vencimento"><i></i></button></div>' +
       (outras.length ? outras.map(function (v) { var nn = v.data ? diasAte(v.data) : null;
         return '<button type="button" class="mu-ct' + (nn != null && nn < 0 ? ' passou' : '') + '" data-mu-conta="' + esc(v.id) + '"><span class="md-dia">' + (v.data ? '<b>' + v.data.slice(8, 10) + '</b>' + MESES[+v.data.slice(5, 7) - 1] : 'sem<br>data') + '</span><span class="mu-ct-t"><b>' + esc(nomeFluxo(v)) + '</b><small>' + esc(valorTxt(v)) + (v.data ? ' · ' + esc(prazoFluxo(v, nn)) : '') + '</small></span><span class="mu-ct-v">' + (cot != null ? contaDe(v, cot).txt : '') + '</span></button>'; }).join('')
         : '') + '</section>';
+    if (!b3) { r3 = 'Anotar conta'; b3 = '<p class="mu-al-vazio">Anote uma conta com data e o $pot monta a lista do que fazer até o dia.</p>'; }
+    var bloco = function (k, t, ic0, res, corpo) {
+      var on = aberto === k;
+      return '<section class="mu-bloco' + (on ? ' aberto' : '') + '" data-bloco="' + k + '"><button type="button" class="mu-bh" data-mu-bloco="' + k + '" aria-expanded="' + on + '"><span class="mu-bic" aria-hidden="true"><svg viewBox="0 0 24 24">' + ic0 + '</svg></span><b>' + t + '</b><small>' + res + '</small><span class="mu-bseta" aria-hidden="true">' + SETA_D + '</span></button>' + (on ? '<div class="mu-bc">' + corpo + '</div>' : '') + '</section>';
+    };
+    h += '<div class="mu-blocos">' + bloco('conta', 'Seu dólar', ROT_IC.meu, r1, b1) + bloco('alerta', 'Alerta de preço', ICONES.alertas, r2, b2) +
+      bloco('check', 'Checklist', '<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="m7.5 8.6 1.4 1.4 2.4-2.6M7.5 14.6l1.4 1.4 2.4-2.6M13.5 9h3.5M13.5 15h3.5"/>', r3, b3) + '</div>';
     // 5. atalhos lado a lado
     h += '<div class="mu-atalhos"><button type="button" data-calc>' + ic(ICONES.conta, 18) + '<span><b>Fazer a conta</b><small>Dólar em reais</small></span></button><button type="button" data-quem>' + ic(ICONES.falar, 18) + '<span><b>Falar com a Mesa</b><small>Assessoria na sua operação</small></span></button></div>' +
       '<p class="folha-nota mu-nota">Fica guardado só neste aparelho. A Mesa não recebe esses dados.</p>' + RODAPE_ABA;
@@ -4927,6 +4942,14 @@
       concluirFase(evc, dd2, true); renderMeu(estado.dados); return;
     }
     if ((b = e.target.closest('[data-mu-fase-sim]'))) { e.stopPropagation(); var evs = eventoCheck(); if (evs) { concluirFase(evs, +b.dataset.muFaseSim, true); marcarVisto(evs.fid, [+b.dataset.muFaseSim]); } fecharFolha(); return; }
+    if ((b = e.target.closest('[data-mu-bloco]'))) {
+      e.stopPropagation(); var k = b.dataset.muBloco; estado.muAberto = estado.muAberto === k || (!estado.muAberto && k === 'conta') ? 'nenhum' : k;
+      conta('meu/bloco-' + k); renderMeu(estado.dados);
+      var sec = document.querySelector('#p-meu [data-bloco="' + k + '"]'), rol = $('#rolagem');
+      if (sec && rol) { var r = sec.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight - 110) rol.scrollTop += r.top - 80; }
+      if (EM_WEB) try { reposicionar(60); } catch (x) {} // o $pot acompanha, sem cobrir o bloco aberto
+      return;
+    }
     if (e.target.closest('[data-mu-alerta]')) { e.stopPropagation(); folhaAlerta(); return; }
     if (e.target.closest('[data-mu-nova]')) { e.stopPropagation(); meuDolar.form = 'venc'; folhaMeuDolar('venc'); return; }
     if ((b = e.target.closest('[data-mu-conta]'))) { e.stopPropagation(); meuDolar.form = null; meuDolar.abrir = b.dataset.muConta || null; folhaMeuDolar('venc', b.dataset.muConta === 'perfil' ? 'perfil' : null); return; }

@@ -103,6 +103,12 @@ const texto = (p, s) => p.evaluate(s => { const e = document.querySelector(s); r
   await p.click('#t-agora'); await p.waitForTimeout(700);
   ok(await p.evaluate(() => { const s = document.querySelector('.sw svg.spot-svg'); return !!s && !s.classList.contains('com-figura') && !s.querySelector('[id$="v-note-mix"] [filter]'); }), 'fora do Meu dólar o $pot volta à nota com a bandeira');
   await p.click('#t-meu'); await p.waitForTimeout(900);
+  // 16/12 (Diego, rodada 3): três blocos que abrem ao toque, com resumo quando fechados; um aberto por vez
+  const blocos = await p.evaluate(() => [...document.querySelectorAll('#p-meu .mu-bloco')].map(b => b.dataset.bloco + ':' + (b.classList.contains('aberto') ? 'aberto' : b.querySelector('.mu-bh small').textContent)));
+  ok(blocos.length === 3 && blocos[0] === 'conta:aberto' && /^alerta:(R\$ \d|Criar)/.test(blocos[1]) && /^check:0 de 9 feitos/.test(blocos[2]), 'Meu dólar em 3 blocos (Seu dólar aberto; Alerta e Checklist com resumo): ' + blocos.join(' | '));
+  ok(await p.evaluate(() => { const h = [...document.querySelectorAll('#p-meu .mu-bh')]; return h.length === 3 && h.every(x => x.getBoundingClientRect().bottom < innerHeight); }), 'os três blocos aparecem na primeira tela');
+  await p.click('#p-meu [data-mu-bloco="check"]'); await p.waitForTimeout(600);
+  ok(await p.evaluate(() => document.querySelectorAll('#p-meu .mu-bloco.aberto').length === 1 && !!document.querySelector('#p-meu [data-bloco="check"].aberto .mu-fase') && !document.querySelector('#p-meu .mu-hero')), 'tocar em Checklist abre a lista e fecha o Seu dólar');
   ok(/^Até o pagamento · 20\/01/.test(await texto(p, '#p-meu .mu-check h2')), 'checklist com título principal: ' + await texto(p, '#p-meu .mu-check h2'));
   // bolinha sem ter visto os itens: avisa e deixa concluir
   await p.click('#p-meu [data-mu-fase-ok="30"]'); await p.waitForTimeout(600);
@@ -111,7 +117,9 @@ const texto = (p, s) => p.evaluate(s => { const e = document.querySelector(s); r
   const ck = await p.evaluate(() => JSON.parse(localStorage.getItem('spot-checks') || '{}'));
   ok(ck.v1 && Object.keys(ck.v1).length >= 3, 'mesmo assim conclui a etapa inteira (' + JSON.stringify(ck.v1 || {}) + ')');
   ok(await p.evaluate(() => { const f = document.querySelector('#p-meu .mu-fase'); return f && f.classList.contains('feita'); }), 'a etapa aparece feita');
+  await p.click('#p-meu [data-mu-bloco="conta"]'); await p.waitForTimeout(500);
   ok(await p.locator('#p-meu [data-mu-nova]').count() === 1, 'botão + para anotar outra conta');
+  await p.click('#p-meu [data-mu-bloco="check"]'); await p.waitForTimeout(500);
   ok(await p.locator('#p-meu [disabled], #p-meu .cadeado, #p-meu .ck-trava').count() === 0, 'nada bloqueado (sem cadeado)');
   const al = p.locator('#p-meu [data-ck-alarme]');
   ok(await al.count() >= 1, 'checklist com botão de alerta por fase (' + await al.count() + ')');
