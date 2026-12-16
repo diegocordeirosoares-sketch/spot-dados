@@ -21,7 +21,7 @@ const erro = m => { falhas++; console.log('FALHOU', m); };
     const i = await p.evaluate(re => { const l = [...document.querySelectorAll('[data-mesa-enviar]')]; return l.findIndex(e => new RegExp(re, 'i').test((e.closest('li, .mi, article, div') || e).textContent)); }, alvo.source);
     if (i < 0) { erro('card não achado: ' + alvo); continue; }
     await p.evaluate(i => document.querySelectorAll('[data-mesa-enviar]')[i].click(), i);
-    await p.waitForSelector('.folha-cartao', { timeout: 15000 }); await p.waitForTimeout(800);
+    await p.waitForSelector('.folha-cartao, .pe-seq img', { timeout: 15000 }); // 15/12: Prévia de encaminhamento (.pe-seq) await p.waitForTimeout(800);
     const links = await p.$$eval('#folha a[download], #folha a[href^="blob:"]', l => l.map(a => a.textContent.trim()));
     if (links.length) erro(alvo + ': a folha tem link que abre a imagem por cima do app: ' + links.join(', '));
     const salvar = p.locator('#folha button', { hasText: /^Salvar/ });
@@ -33,7 +33,7 @@ const erro = m => { falhas++; console.log('FALHOU', m); };
     }
     if (p.url() !== url0) erro(alvo + ': o app saiu da página (' + p.url() + ')');
     await p.click('#folha [data-fechar]'); await p.waitForTimeout(400);
-    if (!(await p.evaluate(() => !document.querySelector('#folha') || document.querySelector('#folha').hidden || !document.querySelector('#folha .folha-cartao')))) erro(alvo + ': a folha não fechou');
+    if (!(await p.evaluate(() => !document.querySelector('#folha') || document.querySelector('#folha').hidden || !document.querySelector('#folha .folha-cartao, #folha .pe-seq img')))) erro(alvo + ': a folha não fechou');
   }
   await b.close(); console.log('falhas: ' + falhas); process.exit(falhas ? 1 : 0);
 })();

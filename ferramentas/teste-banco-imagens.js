@@ -24,7 +24,15 @@ async function abrir(b, hoje, agora, juros) {
   await p.evaluate(() => { window.__q = []; ['selic', 'focus'].forEach(nm => { const o = SpotCartaoImagem[nm]; SpotCartaoImagem[nm] = function (info) { window.__q.push({ nm, info: JSON.parse(JSON.stringify(Object.assign({}, info, { focus: info.focus ? { data: info.focus.data } : undefined }))) }); return o.apply(this, arguments); }; }); });
   return { p, ctx };
 }
-const enviar = (p, re, soLinha) => p.evaluate(([re, soLinha]) => { const c = !soLinha && [...document.querySelectorAll('.mesa-cards .mc')].find(x => new RegExp(re).test((x.querySelector('.mc-cab b') || {}).textContent || '')); if (c) { c.querySelector('.mc-env').click(); return 'card'; } const li = [...document.querySelectorAll('.mesa-lista li')].find(l => new RegExp(re).test((l.querySelector('b') || {}).textContent || '')); if (li) { li.querySelector('.mc-env').click(); return 'linha'; } return ''; }, [re, soLinha]);
+const enviar1 = (p, re, soLinha) => p.evaluate(([re, soLinha]) => { const c = !soLinha && [...document.querySelectorAll('.mesa-cards .mc')].find(x => new RegExp(re).test((x.querySelector('.mc-cab b') || {}).textContent || '')); if (c) { c.querySelector('.mc-env').click(); return 'card'; } const li = [...document.querySelectorAll('.mesa-lista li')].find(l => new RegExp(re).test((l.querySelector('b') || {}).textContent || '')); if (li) { li.querySelector('.mc-env').click(); return 'linha'; } return ''; }, [re, soLinha]);
+// 15/12 (Mesa nova): um dia por vez; se o cartão não está no dia aberto, volta pelos dias (‹) até achar
+const enviar = async (p, re, soLinha) => {
+  for (let i = 0; i < 12; i++) {
+    const r = await enviar1(p, re, soLinha); if (r) return r;
+    const foi = await p.evaluate(() => { const bt = document.querySelector('[data-mesa-ir][aria-label="Dia anterior"]'); if (!bt || bt.disabled) return false; bt.click(); return true; });
+    if (!foi) return r; await p.waitForTimeout(400);
+  }
+};
 (async () => {
   const b = await chromium.launch();
   const J = JSON.parse(fs.readFileSync(path.join(R, 'juros.json'), 'utf8'));

@@ -24,6 +24,9 @@ const pal = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]
   await p.evaluate(() => { const o = SpotCartaoImagem.stories; SpotCartaoImagem.stories = function (info, f) { const r = o.apply(this, arguments); if (f !== 'feed') r.then(() => { window.__seq = window.__spotSeq; }); return r; }; });
   await p.click('#t-mesa'); await p.waitForTimeout(2500);
   const sels = ['[data-cartao-enviar]', '[data-mesa-enviar]'], vistos = [];
+  // 15/12 (Mesa nova): um dia por vez; passa por todos os dias (‹) para conferir os cards da semana inteira
+  for (let dia = 0; dia < 40; dia++) {
+  if (dia > 0) { const foi = await p.evaluate(() => { const bt = document.querySelector('[data-mesa-ir][aria-label="Dia anterior"]'); if (!bt || bt.disabled) return false; bt.click(); return true; }); if (!foi) break; await p.waitForTimeout(500); }
   for (const sel of sels) {
     const n = await p.locator(sel).count();
     for (let i = 0; i < n; i++) {
@@ -55,6 +58,7 @@ const pal = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]
       }
       if (/^ata do copom · resultado/i.test(s.capa) && T.length > 4) erro(nome + ': ' + T.length + ' telas (cabe em 4 com "O que é o Copom?")');
     }
+  }
   }
   console.log('cards conferidos:', vistos.length);
   // a edição fixa tem de cobrir os tipos que o Diego mais posta
