@@ -552,7 +552,8 @@
       if (sentido === 'recebe') return 'Data do recebimento';
       return escolhido.id === 'paga' ? 'Data do pagamento' : 'Data do envio';
     }
-    function marcarData() { var tem = /^\d{4}-\d{2}-\d{2}$/.test(qdata.value); quando.classList.toggle('tem', tem); ok3.disabled = !tem; }
+    // 17/12 noite (Diego): data que já passou não vale (o iPhone ignora o min do campo)
+    function marcarData() { var tem = /^\d{4}-\d{2}-\d{2}$/.test(qdata.value) && qdata.value >= hojeISO(); quando.classList.toggle('tem', tem); ok3.disabled = !tem; }
     // dt null esconde; texto (mesmo vazio) mostra o campo da data
     function pedirData(dt) {
       var mostra = dt != null && !!valor;
