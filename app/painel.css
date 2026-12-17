@@ -3210,3 +3210,4 @@ body.ag2 .folha-clara .calc-anotar{color:#1E7A47;border-color:#2FA866}
 .md-cab.md-so .md-spot svg{display:block;width:100%;height:auto;overflow:visible}
 .md-cab.md-so .md-spot{position:relative;height:58px;margin:0}
 .md-cab.md-so .md-spot svg{position:absolute;left:0;top:0}
+body.ag2:not(.largo) #p-mesa .mesa-cards.ag2-um>.mc{scroll-snap-stop:always}

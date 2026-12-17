@@ -289,6 +289,13 @@
       "nivel": "critico",
       "area": "telas",
       "web": true
+    },
+    {
+      "nome": "Boas-vindas no Mac e iPad (Diego 17/12): a tela de entrada se rearruma ao mudar a janela e cabe em janela baixa; no iPhone nada muda",
+      "cmd": "node ferramentas/teste-entrada-janela.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
     }
   ]
 }

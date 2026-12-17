@@ -38,6 +38,20 @@ const ok = (cond, txt) => { console.log((cond ? 'ok    ' : 'FALHA ') + txt); if 
   ok(!r.taxaFim && r.badgeFim && /note-(mix|us|gpt)$/.test(r.arte || ''), 'final: "$" com a nota e a bandeira dos EUA do próprio $pot');
   ok(!r.setaFim && !r.setaCif, 'nenhuma seta desenhada no "$" nem no final');
   ok(r.px[3] === 255, 'o quadro desenha sem erro');
+  // 17/12 (Diego, TestFlight: "o mascote não fez o movimento combinado"): com a foto do Diego, igual ao app, aos 20 s o $pot
+  // entra no botão de tocar e some; a foto vai para o centro. Antes disso os dois ficam lado a lado.
+  const m = await p.evaluate(async () => {
+    const dur = 150, info = SpotInfoVideoAudio({ url: 'audios/20261214-090504.m4a', titulo: 'Áudio da manhã', em: '2026-12-14T12:05:04Z', dur }); info.durSeg = dur;
+    const q = await SpotCartaoImagem.audioQuadro(info), g = q.canvas.getContext('2d');
+    const verde = (x0, y0, x1, y1) => { const d = g.getImageData(x0, y0, x1 - x0, y1 - y0).data; let n = 0; for (let i = 0; i < d.length; i += 16) if (d[i + 1] > 140 && d[i] < 110 && d[i + 2] < 130) n++; return n; };
+    const centroFoto = () => { const d = g.getImageData(0, 640, 1080, 1).data; let a = -1, z = -1; for (let x = 100; x < 980; x++) { const k = x * 4; const claro = d[k] > 235 && d[k + 1] > 233 && d[k + 2] > 228; if (!claro) { if (a < 0) a = x; z = x; } } return a < 0 ? null : (a + z) / 2; };
+    const em = t => { q.desenhar(t / dur); return { spot: verde(560, 400, 1000, 820), foto: centroFoto() }; };
+    return { t10: em(10), t19: em(19.5), t25: em(25), t60: em(60), t149: em(149) };
+  });
+  ok(m.t10.spot > 200 && m.t19.spot > 200, 'antes dos 20 s: o $pot ao lado da foto (' + m.t10.spot + ', ' + m.t19.spot + ')');
+  ok(m.t25.spot < 20 && m.t60.spot < 20 && m.t149.spot < 20, 'depois dos 20 s: o $pot entrou no botão e não volta (' + [m.t25.spot, m.t60.spot, m.t149.spot].join(', ') + ')');
+  ok(m.t10.foto != null && m.t10.foto < 470, 'antes: a foto à esquerda do par (' + Math.round(m.t10.foto) + ')');
+  ok(m.t60.foto != null && Math.abs(m.t60.foto - 540) < 12, 'depois: a foto do Diego no centro (' + Math.round(m.t60.foto) + ')');
   await b.close();
   console.log(falhas ? falhas + ' falha(s)' : 'tudo certo'); process.exit(falhas ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
