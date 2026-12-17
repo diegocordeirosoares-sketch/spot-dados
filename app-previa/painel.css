@@ -3182,3 +3182,25 @@ body.em-web.ag2:not(.largo) #p-agora .quem-rodape small{display:inline;margin-le
 body.em-web.ag2:not(.largo) #p-agora .quem-rodape small:before{content:"· ";color:#5E646B}
 body.em-web.ag2:not(.largo) #p-agora .quem-rodape .qr-m{display:none}
 body.em-web.ag2 #p-agora .ag2-entenda{margin-top:8px;padding:10px 13px 8px}
+
+/* 17/12 (Diego, build 186): na aba Mesa o primeiro "Fatos do dia" aparece inteiro sem rolar.
+   O cartão grande perde o vazio (cabeçalho, número e assinatura mais justos) e os atalhos ficam mais baixos. */
+body.ag2 #p-mesa .mc-novo.com-foto .mc-cab{padding-top:14px}
+body.ag2 #p-mesa .mc-novo .mc-cab .mc-eti{padding-right:44px}
+body.ag2 #p-mesa .mc-novo .mc-num{margin-top:9px;padding-top:8px}
+body.ag2 #p-mesa .mc-novo .mc-num strong{font-size:32px}
+body.ag2 #p-mesa .mc-novo .mc-ass{margin-top:8px;padding-top:7px}
+body.ag2 #p-mesa .mc-novo.mc-tx .mc-ass{margin-top:auto}
+body.ag2 #p-mesa .mc-novo .mc-ass-m,body.ag2 #p-mesa .mc-novo .mc-ass-f{flex-basis:24px;height:24px;margin-bottom:4px}
+body.ag2 #p-mesa .mc-novo .mc-ass-m img,body.ag2 #p-mesa .mc-novo .mc-ass-f img{width:24px;height:24px}
+body.ag2 #p-mesa .mc-novo .mc-ass-m i,body.ag2 #p-mesa .mc-novo .mc-ass-f i{left:6px;width:12px;bottom:-4px}
+body.ag2 #p-mesa .mesa-datas{margin:8px 0 10px;padding:2px}
+body.ag2 #p-mesa .mesa-datas button{height:32px}
+body.ag2 #p-mesa .ma{min-height:78px;padding:10px 12px}
+body.ag2 #p-mesa .ma-l img{width:30px;height:30px}
+body.ag2 #p-mesa .mesa-fatos-h{margin-top:14px}
+body.ag2:not(.largo) #p-mesa .mesa-cards.ag2-um{align-items:flex-start;overflow-y:hidden;transition:height .25s ease}
+body.ag2:not(.largo) #p-mesa .mesa-cards.ag2-um>.mc{align-self:flex-start}
+/* 17/12 (Diego): "Anotar como conta" no Fazer a conta, botão de contorno acima do WhatsApp */
+.folha .calc-anotar{margin-top:14px;border:1.5px solid #2FA866;color:#2FA866;background:none}
+body.ag2 .folha-clara .calc-anotar{color:#1E7A47;border-color:#2FA866}
