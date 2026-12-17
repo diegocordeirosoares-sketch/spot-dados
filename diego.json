@@ -14,16 +14,6 @@
       "publicadoEm": "2026-12-17T07:00:02-03:00"
     },
     {
-      "id": "20261217-070005-vies-d024",
-      "tipo": "vies",
-      "titulo": "Viés para a abertura · 17/12",
-      "texto": "*Viés para a abertura - 17/12*\n\n*leve baixa* ▼ na abertura. No radar: o *relatório do Banco Central, às 8h*, e a *decisão de juros na Europa, às 10h15*.",
-      "resumo": "Abertura em leve baixa; no radar, relatório do Banco Central às 8h e juros na Europa às 10h15",
-      "criadoEm": "2026-12-17T07:00:05-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-17T07:00:05-03:00"
-    },
-    {
       "id": "20261217-070007-agenda-0cb8",
       "tipo": "agenda",
       "titulo": "Agenda do câmbio · 17/12",
@@ -52,7 +42,17 @@
       "criadoEm": "2026-12-17T08:24:39-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-17T08:24:39-03:00"
+    },
+    {
+      "id": "20261217-084527-vies-0901",
+      "tipo": "vies",
+      "titulo": "Viés para a abertura - 17/12 (atualizado 8h45)",
+      "texto": "*Viés para a abertura - 17/12 (atualizado 8h45)*\n\n*baixa forte* ▼ na abertura. No radar: a *decisão de juros na Europa, às 10h15*, e a *coletiva de Galípolo, às 11h*.",
+      "resumo": "Viés passa de leve baixa para baixa forte na abertura",
+      "criadoEm": "2026-12-17T08:45:27-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-17T08:45:27-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-17T08:24:39-03:00"
+  "atualizadoEm": "2026-12-17T08:45:27-03:00"
 }
