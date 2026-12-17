@@ -261,6 +261,13 @@
       "nivel": "critico",
       "area": "telas",
       "web": true
+    },
+    {
+      "nome": "Aba Mesa (Diego 17/12): o 1º dos Fatos do dia inteiro sem rolar no iPhone dele, cartão do topo sem vazio e na altura de cada cartão",
+      "cmd": "node ferramentas/teste-mesa-fatos.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
     }
   ]
 }
