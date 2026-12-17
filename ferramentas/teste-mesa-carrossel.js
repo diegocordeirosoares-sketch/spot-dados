@@ -34,6 +34,10 @@ const erro = m => { falhas++; console.log('FALHOU', m); };
     if (q > ant) erro('fora de ordem (mais recente primeiro): ' + c.eti); ant = q;
   });
   if (!cs.some(c => /^Por que o d[óo]lar (subiu|caiu)/i.test(c.tit) && /%/.test(c.num))) erro('falta o cartão "Por que o dólar subiu/caiu" com a variação grande');
+  // 17/12 (Diego): o "Por que" leva a faixa do Franklin pela faixa do $pot (11/12 caiu 0,8% = queda forte = Dólar em baixa)
+  const fx = await p.evaluate(() => [...document.querySelectorAll('.mesa-cards .mc')].filter(c => /^Por que/i.test((c.querySelector('.mc-cab b') || {}).textContent || '')).map(c => ((c.querySelector('.mc-foto') || {}).style || {}).backgroundImage || ''));
+  if (!fx.length || !fx.every(u => /imagens\/faixas\/dolar-(alta|baixa|lado)\.jpg/.test(u))) erro('o "Por que" sem a faixa do Franklin: ' + fx.join(' | '));
+  if (!fx.some(u => /dolar-baixa\.jpg/.test(u))) erro('o "Por que o dólar caiu" de 11/12 não levou a faixa Dólar em baixa');
   if (!cs.some(c => /^Fechamento do c[âa]mbio/i.test(c.tit) && /%/.test(c.num))) erro('falta o cartão do fechamento com a variação grande');
   if (!cs.some(c => /^Expectativa do d[óo]lar/i.test(c.tit))) erro('falta o cartão da expectativa da manhã');
   // um "Por que" por dia no carrossel: o mais novo (11/12 teve 9h55, 12h26 e 12h27; fica o das 12h27)

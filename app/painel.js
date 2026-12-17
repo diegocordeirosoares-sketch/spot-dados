@@ -1995,6 +1995,8 @@
     var pais = paisDoAssunto([info.manchete, info.rotulo].join(' ')) || paisDoAssunto([info.manchete, info.texto, bl].join(' '));
     if (pais === 'US' && BANCO_BR.indexOf(tipoDaFoto(info.foto)) >= 0) info.foto = fotoBanco('dado-eua', (info.data || '') + ':' + (info.manchete || ''));
   }
+  // 17/12 (Diego): faixas "Dólar em alta / em baixa / de lado" (Franklin + gráfico de velas, 1600 x 418)
+  function fotoFaixa(fx) { return { url: 'imagens/faixas/dolar-' + (fx === 'lateral' ? 'lado' : /^alta/.test(fx) ? 'alta' : 'baixa') + '.jpg', credito: '', faixa: true }; }
   function fotoDoResultado(chave, pais, usadas, txt) { return fotoBanco(tipoDoDado(txt, pais), chave, usadas); }
   function fotoDoDado(x, f) {
     var ev = (x.d.agenda || []).filter(function (e) { return e.id === f.id; })[0];
@@ -2161,7 +2163,9 @@
       manchete: manchete || semEmoji(t.titulo || '').replace(/\s+-\s+\d{1,2}(h\d{0,2}|\/\d{1,2})$/, ''), rotNum: rotNum, num: num, cor: sg, selo: selo,
       cotacao: cotTxt || '', rotCot: rotCot || 'Cotação', ontem: ant ? 'R$ ' + F.num(ant, 3) : '', blocos: resto ? blocosDoTexto(resto) : [], texto: resto || '',
       // 14/12 (Diego): touro no "Por que o dólar subiu", urso no "caiu", foto própria no fechamento
-      foto: fotoBanco(rotCot === 'Fechou em' ? 'fechamento' : sg === 'up' ? 'subiu' : sg === 'dn' ? 'caiu' : 'destaque', 'tx:' + data + ':' + t.id) };
+      // 17/12 (Diego): o "Por que o dólar subiu/caiu" leva a faixa do Franklin pela faixa do $pot (Dólar em alta,
+      // em baixa ou de lado), no card do topo da Mesa e na imagem de compartilhar; o fechamento segue com a foto própria
+      foto: rotCot === 'Fechou em' ? fotoBanco('fechamento', 'tx:' + data + ':' + t.id) : fotoFaixa(fx) };
   }
   var pctDe = function (v, seta) { var p = +String(v).replace(/[−–]/g, '-').replace(/\s/g, '').replace(',', '.'); if (seta === '▼' && p > 0) p = -p; return isFinite(p) ? p : null; };
   // 10/12 (Diego: "falta hierarquia no fechamento"): o dólar sai da lista e vai para o topo, grande; PTAX e Ibovespa ficam na lista
@@ -2526,7 +2530,7 @@
     // em preto e branco no alto (escurecida, com crédito no canto), rótulo em letra de terminal, manchete em serifa,
     // lista do dia com o fato decisivo em azul, dólar no pé. Dado com resultado vira o cartão de Atual x Projeção.
     var rotDia = function (data) { return diaLongo(data); };
-    var topoFoto = function (url, cred) { return url ? '<span class="mc-foto" style="background-image:url(&quot;' + esc(url) + '&quot;)"></span>' + (cred ? '<span class="mc-cred">' + esc(cred) + '</span>' : '') : ''; };
+    var topoFoto = function (url, cred) { return url ? '<span class="mc-foto' + (/imagens\/faixas\//.test(url) ? ' mc-faixa' : '') + '" style="background-image:url(&quot;' + esc(url) + '&quot;)"></span>' + (cred ? '<span class="mc-cred">' + esc(cred) + '</span>' : '') : ''; };
     var cards = vids.slice(0, 3).map(function (v) {
       var capa = capaVideo(v), dur = v.duracao || '';
       return { em: v.em, h: '<button type="button" class="mc mc-novo mc-video' + (capa ? ' com-foto' : '') + '" data-midia="' + esc('vd-' + v.id) + '">' + topoFoto(capa, '') +
@@ -2616,7 +2620,7 @@
         if (ex.termo.length) corpo += '<span class="mc-termo">' + ex.termo.slice(0, 4).map(function (q) { return '<span><small>' + esc(q.k) + '</small><b>' + esc(q.v) + '</b></span>'; }).join('') + '</span>';
         if (!ex.destaque && !ex.termo.length && t.resumo) corpo += '<p>' + esc(semEmoji(t.resumo)) + '</p>';
       } else { var fr2 = fraseDoCarrossel(t, tp); if (!fr2) return ''; corpo = '<p>' + esc(fr2) + '</p>'; }
-      return '<button type="button" class="mc mc-novo mc-tx' + (ft ? ' com-foto' : '') + '" data-mesa-item="' + esc(chave) + '">' + topoFoto(ft && ft.url, ft && ft.credito) +
+      return '<button type="button" class="mc mc-novo mc-tx' + (ft ? ' com-foto' : '') + (ft && ft.faixa ? ' com-faixa' : '') + '" data-mesa-item="' + esc(chave) + '">' + topoFoto(ft && ft.url, ft && ft.credito) +
         '<span class="mc-env" role="button" tabindex="0" data-mesa-enviar="' + esc(chave) + '" aria-label="Enviar este cartão como imagem">' + I_ENVIAR + '</span>' +
         '<span class="mc-cab"><span class="mc-eti">' + esc(eti) + '</span><b>' + esc(tit) + '</b></span>' + corpo + ASSINATURA + '</button>';
     }

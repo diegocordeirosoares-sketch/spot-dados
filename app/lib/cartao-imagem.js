@@ -39,8 +39,17 @@
     ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
   }
   // 14/12 (Diego): foto com um pouco de cor (60% da cor, o resto cinza), escurecida, sumindo para a cor do cartão
+  // 17/12 (Diego): faixa do Franklin (Dólar em alta/baixa/de lado): sai inteira, na largura da imagem, com as cores dela
+  function eFaixa(img) { return !!img && /\/imagens\/faixas\//.test(img.src || ''); }
+  function pintarFaixa(g, img, w, y) {
+    var bh = Math.round(w * img.naturalHeight / img.naturalWidth); g.drawImage(img, 0, y, w, bh);
+    var a = g.createLinearGradient(0, y, 0, y + 40); a.addColorStop(0, '#111315'); a.addColorStop(1, 'rgba(17,19,21,0)'); g.fillStyle = a; g.fillRect(0, y, w, 40);
+    var b = g.createLinearGradient(0, y + bh - 70, 0, y + bh); b.addColorStop(0, 'rgba(17,19,21,0)'); b.addColorStop(1, '#111315'); g.fillStyle = b; g.fillRect(0, y + bh - 70, w, 70);
+    return bh;
+  }
   function fotoPB(img, w, h) {
     var c = document.createElement('canvas'); c.width = w; c.height = h; var g = c.getContext('2d');
+    if (eFaixa(img)) { g.fillStyle = '#111315'; g.fillRect(0, 0, w, h); pintarFaixa(g, img, w, Math.max(0, Math.round((h - w * img.naturalHeight / img.naturalWidth) / 2))); return c; }
     var esc = Math.max(w / img.naturalWidth, h / img.naturalHeight), iw = img.naturalWidth * esc, ih = img.naturalHeight * esc;
     g.drawImage(img, (w - iw) / 2, (h - ih) / 2, iw, ih);
     try {
@@ -913,6 +922,9 @@
       var meio = nova(), ctx = meio.ctx, pecas = pecasDoCartao(ctx, info);
       // capa: foto no alto com a marca e o $pot dentro dela; embaixo o dia, o título e o que couber
       var t = nova(), cx = t.ctx, FH = foto ? (FEED ? 700 : 1120) : 0, k = kickerDe(info); var KIK = k;
+      // 17/12 (Diego): com a faixa do Franklin, ela fica inteira logo abaixo da marca e o título vem logo depois dela
+      var FX = eFaixa(foto), FXY = TOPO_LIVRE + (FEED ? 96 : 110), FXH = FX ? Math.round(W * foto.naturalHeight / foto.naturalWidth) : 0;
+      if (FX) FH = FXY + FXH + 70;
       cx.font = '300 92px ' + F.serif; var tit = quebrar(cx, info.manchete || '', SW), tam = 92;
       while (tit.length > 3 && tam > 66) { tam -= 6; cx.font = '300 ' + tam + 'px ' + F.serif; tit = quebrar(cx, info.manchete || '', SW); }
       var altTit = 60 + tit.length * tam * 1.08;
@@ -935,7 +947,8 @@
         });
       }
       function pintarCapa() {
-      if (foto) {
+      if (FX) { pintarFaixa(cx, foto, W, FXY); marcaDagua(cx, mk, W - 64, TOPO_LIVRE + 40, FEED ? 110 : 120, .5); }
+      else if (foto) {
         var pb = fotoPB(foto, W, FH); if (pb) cx.drawImage(pb, 0, 0);
         var g = cx.createLinearGradient(0, FH - 460, 0, FH); g.addColorStop(0, 'rgba(17,19,21,0)'); g.addColorStop(1, '#111315'); cx.fillStyle = g; cx.fillRect(0, FH - 460, W, 460);
         if (info.foto.credito) { cx.font = '400 22px ' + F.sans; cx.fillStyle = 'rgba(244,244,242,.62)'; cx.textAlign = 'right'; cx.fillText(info.foto.credito, W - SX, TOPO_LIVRE + 30); cx.textAlign = 'left'; }
@@ -978,7 +991,7 @@
         // resultado do dado, agenda curta com o dólar do dia) vai para a capa; a foto encolhe até um mínimo para ele caber.
         // Junta também o que vem logo depois (texto curto, fonte) enquanto couber, para não sobrar uma tela quase vazia.
         if (!soCapa && unid.length && !unid[0].nova && !unid[0].pe) {
-          pecasCtx(pecas, cx); var yMin = foto ? (FEED ? 330 : 480) : TOPO_LIVRE + 200, base = (foto ? PE_LIVRE - 70 : PE_LIVRE - 150) - altTit - 30, gs = 0, yBom = null, blC = false, nb = 0;
+          pecasCtx(pecas, cx); var yMin = FX ? FH0 - 60 : foto ? (FEED ? 330 : 480) : TOPO_LIVRE + 200, base = (foto ? PE_LIVRE - 70 : PE_LIVRE - 150) - altTit - 30, gs = 0, yBom = null, blC = false, nb = 0;
           for (var iq = 0; iq < unid.length; iq++) {
             var uq = unid[iq]; if (uq.nova || (uq.bloco && blC)) break; if (!uq.pe && maxCapa != null && nb >= maxCapa) break;
             gs += hU(uq); if (uq.bloco) blC = true;
@@ -1033,6 +1046,8 @@
         pags[P2] = pags[P2].slice(0, pags[P2].length - mv.length); usado[P2] -= hm; pags[L2] = mv.concat(pags[L2]); usado[L2] += hm;
       });
       var pags = M.pags, cap = M.cap; y = M.y; FH = M.FH; KIK.resto = M.resto;
+      // com a faixa: o que sobra embaixo na capa se divide em cima e embaixo (faixa e título descem juntos)
+      if (FX && M.pags[0].length) { var sobraF = Math.round((M.cap(0) - M.usado[0]) / 2); if (sobraF > 0) { y += sobraF; FXY += sobraF; FH += sobraF; } }
       var yTit = y; y += altTit + 10;
       if (!pags[0].length && !soCapa) { var desce = (foto ? PE_LIVRE - (pags.length > 1 ? 100 : 20) : (FEED ? 800 : 1100)) - y; if (desce > 0) { yTit += desce; FH += desce; } }
       pags = pags.filter(function (l, i) { return i === 0 || l.length; });
