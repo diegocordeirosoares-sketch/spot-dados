@@ -1,147 +1,61 @@
-supportedArches: (
-)
-Object:   <DVTiPhoneSimulator: 0x7a0d817a00>
-Method:   -nativeArchitecture
-Thread:   <_NSMainThread: 0x10553cd60>{number = 1, name = main}
-Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
-2026-12-17 03:06:34.015 xcodebuild[5259:18209] [MT] DVTAssertions: Warning in DVTiOSFrameworks/IDEiOSSupportCore/DVTiPhoneSimulator.m:661
-Details:  SimDevice native architecture is nil. Device: SimDevice : Apple Watch SE 3 (44mm) (A0B9FB34-5993-450B-B226-8AD37DD5D584) : state={ Shutdown } deviceType={ com.apple.CoreSimulator.SimDeviceType.Apple-Watch-SE-3-44mm: SimDeviceType : Apple Watch SE 3 (44mm) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-SE-3-44mm) } runtime={ com.apple.CoreSimulator.SimRuntime.watchOS-27-0: (null) }, supportedArches: (
-)
-Object:   <DVTiPhoneSimulator: 0x7a0d817800>
-Method:   -nativeArchitecture
-Thread:   <_NSMainThread: 0x10553cd60>{number = 1, name = main}
-Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
-2026-12-17 03:06:34.015 xcodebuild[5259:18209] [MT] DVTAssertions: Warning in DVTiOSFrameworks/IDEiOSSupportCore/DVTiPhoneSimulator.m:661
-Details:  SimDevice native architecture is nil. Device: SimDevice : Apple Watch SE 3 (44mm) (A0B9FB34-5993-450B-B226-8AD37DD5D584) : state={ Shutdown } deviceType={ com.apple.CoreSimulator.SimDeviceType.Apple-Watch-SE-3-44mm: SimDeviceType : Apple Watch SE 3 (44mm) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-SE-3-44mm) } runtime={ com.apple.CoreSimulator.SimRuntime.watchOS-27-0: (null) }, supportedArches: (
-)
-Object:   <DVTiPhoneSimulator: 0x7a0d817800>
-Method:   -nativeArchitecture
-Thread:   <_NSMainThread: 0x10553cd60>{number = 1, name = main}
-Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
-2026-12-17 03:06:34.015 xcodebuild[5259:18209] [MT] DVTAssertions: Warning in DVTiOSFrameworks/IDEiOSSupportCore/DVTiPhoneSimulator.m:661
-Details:  SimDevice native architecture is nil. Device: SimDevice : Apple Watch Series 12 (42mm) (9D4D8D16-33D1-45E3-865D-C38C4FA63B8D) : state={ Shutdown } deviceType={ com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-12-42mm: SimDeviceType : Apple Watch Series 12 (42mm) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-12-42mm) } runtime={ com.apple.CoreSimulator.SimRuntime.watchOS-27-0: (null) }, supportedArches: (
-)
-Object:   <DVTiPhoneSimulator: 0x7a0d817200>
-Method:   -nativeArchitecture
-Thread:   <_NSMainThread: 0x10553cd60>{number = 1, name = main}
-Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
-2026-12-17 03:06:34.015 xcodebuild[5259:18209] [MT] DVTAssertions: Warning in DVTiOSFrameworks/IDEiOSSupportCore/DVTiPhoneSimulator.m:661
-Details:  SimDevice native architecture is nil. Device: SimDevice : Apple Watch Series 12 (42mm) (9D4D8D16-33D1-45E3-865D-C38C4FA63B8D) : state={ Shutdown } deviceType={ com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-12-42mm: SimDeviceType : Apple Watch Series 12 (42mm) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-12-42mm) } runtime={ com.apple.CoreSimulator.SimRuntime.watchOS-27-0: (null) }, supportedArches: (
-)
-Object:   <DVTiPhoneSimulator: 0x7a0d817200>
-Method:   -nativeArchitecture
-Thread:   <_NSMainThread: 0x10553cd60>{number = 1, name = main}
-Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
-2026-12-17 03:06:34.016 xcodebuild[5259:18209] [MT] DVTAssertions: Warning in DVTiOSFrameworks/IDEiOSSupportCore/DVTiPhoneSimulator.m:661
-Details:  SimDevice native architecture is nil. Device: SimDevice : Apple Watch Series 12 (46mm) (EC430E7F-98D4-4E9E-83E9-967EBD463A35) : state={ Shutdown } deviceType={ com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-12-46mm: SimDeviceType : Apple Watch Series 12 (46mm) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-12-46mm) } runtime={ com.apple.CoreSimulator.SimRuntime.watchOS-27-0: (null) }, supportedArches: (
-)
-Object:   <DVTiPhoneSimulator: 0x7a0dc43e00>
-Method:   -nativeArchitecture
-Thread:   <_NSMainThread: 0x10553cd60>{number = 1, name = main}
-Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
-2026-12-17 03:06:34.016 xcodebuild[5259:18209] [MT] DVTAssertions: Warning in DVTiOSFrameworks/IDEiOSSupportCore/DVTiPhoneSimulator.m:661
-Details:  SimDevice native architecture is nil. Device: SimDevice : Apple Watch Series 12 (46mm) (EC430E7F-98D4-4E9E-83E9-967EBD463A35) : state={ Shutdown } deviceType={ com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-12-46mm: SimDeviceType : Apple Watch Series 12 (46mm) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-12-46mm) } runtime={ com.apple.CoreSimulator.SimRuntime.watchOS-27-0: (null) }, supportedArches: (
-)
-Object:   <DVTiPhoneSimulator: 0x7a0dc43e00>
-Method:   -nativeArchitecture
-Thread:   <_NSMainThread: 0x10553cd60>{number = 1, name = main}
-Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
-2026-12-17 03:06:34.016 xcodebuild[5259:18209] [MT] DVTAssertions: Warning in DVTiOSFrameworks/IDEiOSSupportCore/DVTiPhoneSimulator.m:661
-Details:  SimDevice native architecture is nil. Device: SimDevice : Apple Watch Ultra 4 (49mm) (E67E53BC-9A06-4643-BD70-6A1ECAE16789) : state={ Shutdown } deviceType={ com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Ultra-4-49mm: SimDeviceType : Apple Watch Ultra 4 (49mm) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Ultra-4-49mm) } runtime={ com.apple.CoreSimulator.SimRuntime.watchOS-27-0: (null) }, supportedArches: (
-)
-Object:   <DVTiPhoneSimulator: 0x7a0d817400>
-Method:   -nativeArchitecture
-Thread:   <_NSMainThread: 0x10553cd60>{number = 1, name = main}
-Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
-2026-12-17 03:06:34.016 xcodebuild[5259:18209] [MT] DVTAssertions: Warning in DVTiOSFrameworks/IDEiOSSupportCore/DVTiPhoneSimulator.m:661
-Details:  SimDevice native architecture is nil. Device: SimDevice : Apple Watch Ultra 4 (49mm) (E67E53BC-9A06-4643-BD70-6A1ECAE16789) : state={ Shutdown } deviceType={ com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Ultra-4-49mm: SimDeviceType : Apple Watch Ultra 4 (49mm) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Ultra-4-49mm) } runtime={ com.apple.CoreSimulator.SimRuntime.watchOS-27-0: (null) }, supportedArches: (
-)
-Object:   <DVTiPhoneSimulator: 0x7a0d817400>
-Method:   -nativeArchitecture
-Thread:   <_NSMainThread: 0x10553cd60>{number = 1, name = main}
-Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
-2026-12-17 03:06:34.037 xcodebuild[5259:18209] [MT] DVTAssertions: Warning in DVTiOSFrameworks/IDEiOSSupportCore/DVTiPhoneSimulator.m:661
-Details:  SimDevice native architecture is nil. Device: SimDevice : Apple Watch SE 3 (40mm) (29AF471F-64DF-4513-81E4-00ACC8570EF2) : state={ Shutdown } deviceType={ com.apple.CoreSimulator.SimDeviceType.Apple-Watch-SE-3-40mm: SimDeviceType : Apple Watch SE 3 (40mm) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-SE-3-40mm) } runtime={ com.apple.CoreSimulator.SimRuntime.watchOS-27-0: (null) }, supportedArches: (
-)
-Object:   <DVTiPhoneSimulator: 0x7a0d817a00>
-Method:   -nativeArchitecture
-Thread:   <_NSMainThread: 0x10553cd60>{number = 1, name = main}
-Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
-2026-12-17 03:06:34.037 xcodebuild[5259:18209] [MT] DVTAssertions: Warning in DVTiOSFrameworks/IDEiOSSupportCore/DVTiPhoneSimulator.m:661
-Details:  SimDevice native architecture is nil. Device: SimDevice : Apple Watch SE 3 (40mm) (29AF471F-64DF-4513-81E4-00ACC8570EF2) : state={ Shutdown } deviceType={ com.apple.CoreSimulator.SimDeviceType.Apple-Watch-SE-3-40mm: SimDeviceType : Apple Watch SE 3 (40mm) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-SE-3-40mm) } runtime={ com.apple.CoreSimulator.SimRuntime.watchOS-27-0: (null) }, supportedArches: (
-)
-Object:   <DVTiPhoneSimulator: 0x7a0d817a00>
-Method:   -nativeArchitecture
-Thread:   <_NSMainThread: 0x10553cd60>{number = 1, name = main}
-Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
-2026-12-17 03:06:34.038 xcodebuild[5259:18209] [MT] DVTAssertions: Warning in DVTiOSFrameworks/IDEiOSSupportCore/DVTiPhoneSimulator.m:661
-Details:  SimDevice native architecture is nil. Device: SimDevice : Apple Watch SE 3 (44mm) (A0B9FB34-5993-450B-B226-8AD37DD5D584) : state={ Shutdown } deviceType={ com.apple.CoreSimulator.SimDeviceType.Apple-Watch-SE-3-44mm: SimDeviceType : Apple Watch SE 3 (44mm) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-SE-3-44mm) } runtime={ com.apple.CoreSimulator.SimRuntime.watchOS-27-0: (null) }, supportedArches: (
-)
-Object:   <DVTiPhoneSimulator: 0x7a0d817800>
-Method:   -nativeArchitecture
-Thread:   <_NSMainThread: 0x10553cd60>{number = 1, name = main}
-Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
-2026-12-17 03:06:34.038 xcodebuild[5259:18209] [MT] DVTAssertions: Warning in DVTiOSFrameworks/IDEiOSSupportCore/DVTiPhoneSimulator.m:661
-Details:  SimDevice native architecture is nil. Device: SimDevice : Apple Watch SE 3 (44mm) (A0B9FB34-5993-450B-B226-8AD37DD5D584) : state={ Shutdown } deviceType={ com.apple.CoreSimulator.SimDeviceType.Apple-Watch-SE-3-44mm: SimDeviceType : Apple Watch SE 3 (44mm) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-SE-3-44mm) } runtime={ com.apple.CoreSimulator.SimRuntime.watchOS-27-0: (null) }, supportedArches: (
-)
-Object:   <DVTiPhoneSimulator: 0x7a0d817800>
-Method:   -nativeArchitecture
-Thread:   <_NSMainThread: 0x10553cd60>{number = 1, name = main}
-Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
-2026-12-17 03:06:34.039 xcodebuild[5259:18209] [MT] DVTAssertions: Warning in DVTiOSFrameworks/IDEiOSSupportCore/DVTiPhoneSimulator.m:661
-Details:  SimDevice native architecture is nil. Device: SimDevice : Apple Watch Series 12 (42mm) (9D4D8D16-33D1-45E3-865D-C38C4FA63B8D) : state={ Shutdown } deviceType={ com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-12-42mm: SimDeviceType : Apple Watch Series 12 (42mm) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-12-42mm) } runtime={ com.apple.CoreSimulator.SimRuntime.watchOS-27-0: (null) }, supportedArches: (
-)
-Object:   <DVTiPhoneSimulator: 0x7a0d817200>
-Method:   -nativeArchitecture
-Thread:   <_NSMainThread: 0x10553cd60>{number = 1, name = main}
-Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
-2026-12-17 03:06:34.039 xcodebuild[5259:18209] [MT] DVTAssertions: Warning in DVTiOSFrameworks/IDEiOSSupportCore/DVTiPhoneSimulator.m:661
-Details:  SimDevice native architecture is nil. Device: SimDevice : Apple Watch Series 12 (42mm) (9D4D8D16-33D1-45E3-865D-C38C4FA63B8D) : state={ Shutdown } deviceType={ com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-12-42mm: SimDeviceType : Apple Watch Series 12 (42mm) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-12-42mm) } runtime={ com.apple.CoreSimulator.SimRuntime.watchOS-27-0: (null) }, supportedArches: (
-)
-Object:   <DVTiPhoneSimulator: 0x7a0d817200>
-Method:   -nativeArchitecture
-Thread:   <_NSMainThread: 0x10553cd60>{number = 1, name = main}
-Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
-2026-12-17 03:06:34.039 xcodebuild[5259:18209] [MT] DVTAssertions: Warning in DVTiOSFrameworks/IDEiOSSupportCore/DVTiPhoneSimulator.m:661
-Details:  SimDevice native architecture is nil. Device: SimDevice : Apple Watch Series 12 (46mm) (EC430E7F-98D4-4E9E-83E9-967EBD463A35) : state={ Shutdown } deviceType={ com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-12-46mm: SimDeviceType : Apple Watch Series 12 (46mm) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-12-46mm) } runtime={ com.apple.CoreSimulator.SimRuntime.watchOS-27-0: (null) }, supportedArches: (
-)
-Object:   <DVTiPhoneSimulator: 0x7a0dc43e00>
-Method:   -nativeArchitecture
-Thread:   <_NSMainThread: 0x10553cd60>{number = 1, name = main}
-Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
-2026-12-17 03:06:34.040 xcodebuild[5259:18209] [MT] DVTAssertions: Warning in DVTiOSFrameworks/IDEiOSSupportCore/DVTiPhoneSimulator.m:661
-Details:  SimDevice native architecture is nil. Device: SimDevice : Apple Watch Series 12 (46mm) (EC430E7F-98D4-4E9E-83E9-967EBD463A35) : state={ Shutdown } deviceType={ com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-12-46mm: SimDeviceType : Apple Watch Series 12 (46mm) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-12-46mm) } runtime={ com.apple.CoreSimulator.SimRuntime.watchOS-27-0: (null) }, supportedArches: (
-)
-Object:   <DVTiPhoneSimulator: 0x7a0dc43e00>
-Method:   -nativeArchitecture
-Thread:   <_NSMainThread: 0x10553cd60>{number = 1, name = main}
-Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
-2026-12-17 03:06:34.040 xcodebuild[5259:18209] [MT] DVTAssertions: Warning in DVTiOSFrameworks/IDEiOSSupportCore/DVTiPhoneSimulator.m:661
-Details:  SimDevice native architecture is nil. Device: SimDevice : Apple Watch Ultra 4 (49mm) (E67E53BC-9A06-4643-BD70-6A1ECAE16789) : state={ Shutdown } deviceType={ com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Ultra-4-49mm: SimDeviceType : Apple Watch Ultra 4 (49mm) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Ultra-4-49mm) } runtime={ com.apple.CoreSimulator.SimRuntime.watchOS-27-0: (null) }, supportedArches: (
-)
-Object:   <DVTiPhoneSimulator: 0x7a0d817400>
-Method:   -nativeArchitecture
-Thread:   <_NSMainThread: 0x10553cd60>{number = 1, name = main}
-Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
-2026-12-17 03:06:34.041 xcodebuild[5259:18209] [MT] DVTAssertions: Warning in DVTiOSFrameworks/IDEiOSSupportCore/DVTiPhoneSimulator.m:661
-Details:  SimDevice native architecture is nil. Device: SimDevice : Apple Watch Ultra 4 (49mm) (E67E53BC-9A06-4643-BD70-6A1ECAE16789) : state={ Shutdown } deviceType={ com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Ultra-4-49mm: SimDeviceType : Apple Watch Ultra 4 (49mm) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Ultra-4-49mm) } runtime={ com.apple.CoreSimulator.SimRuntime.watchOS-27-0: (null) }, supportedArches: (
-)
-Object:   <DVTiPhoneSimulator: 0x7a0d817400>
-Method:   -nativeArchitecture
-Thread:   <_NSMainThread: 0x10553cd60>{number = 1, name = main}
-Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
+ug-iphonesimulator -F/Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator -filelist /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/Spot.LinkFileList -install_name @rpath/Spot.debug.dylib -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/Spot_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/Spot_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/Spot.swiftmodule -Xlinker -alias -Xlinker _main -Xlinker ___debug_main_executable_dylib_entry_point -o /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/Binary/Spot.debug.dylib
+
+CreateUniversalBinary /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Spot.debug.dylib normal arm64\ x86_64 (in target 'Spot' from project 'Spot')
+    cd /Users/runner/work/spot-dados/spot-dados/ios
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/lipo -create /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/Binary/Spot.debug.dylib /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/x86_64/Binary/Spot.debug.dylib -output /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Spot.debug.dylib
+
+ConstructStubExecutorLinkFileList /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Spot-ExecutorLinkFileList-normal-arm64.txt (in target 'Spot' from project 'Spot')
+    cd /Users/runner/work/spot-dados/spot-dados/ios
+    construct-stub-executor-link-file-list /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/Binary/Spot.debug.dylib /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor_no_swift_entry_point.a /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor.a --output /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Spot-ExecutorLinkFileList-normal-arm64.txt
+note: Using stub executor library with Swift entry point. (in target 'Spot' from project 'Spot')
+
+Ld /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/Binary/Spot normal arm64 (in target 'Spot' from project 'Spot')
+    cd /Users/runner/work/spot-dados/spot-dados/ios
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -isysroot /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator -F/Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator -Xlinker -rpath -Xlinker @executable_path -Xlinker -rpath -Xlinker @executable_path/Frameworks -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -e ___debug_blank_executor_main -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_dylib -Xlinker /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Spot-DebugDylibPath-normal-arm64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_instlnm -Xlinker /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Spot-DebugDylibInstallName-normal-arm64.txt -Xlinker -filelist -Xlinker /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Spot-ExecutorLinkFileList-normal-arm64.txt /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/Binary/Spot.debug.dylib -o /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/Binary/Spot
+
+Ld /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/x86_64/Binary/Spot normal x86_64 (in target 'Spot' from project 'Spot')
+    cd /Users/runner/work/spot-dados/spot-dados/ios
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target x86_64-apple-ios17.0-simulator -isysroot /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator -F/Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator -Xlinker -rpath -Xlinker @executable_path -Xlinker -rpath -Xlinker @executable_path/Frameworks -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -e ___debug_blank_executor_main -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_dylib -Xlinker /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Spot-DebugDylibPath-normal-x86_64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_instlnm -Xlinker /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Spot-DebugDylibInstallName-normal-x86_64.txt -Xlinker -filelist -Xlinker /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Spot-ExecutorLinkFileList-normal-x86_64.txt /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/x86_64/Binary/Spot.debug.dylib -o /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/x86_64/Binary/Spot
+
+CreateUniversalBinary /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Spot normal arm64\ x86_64 (in target 'Spot' from project 'Spot')
+    cd /Users/runner/work/spot-dados/spot-dados/ios
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/lipo -create /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/Binary/Spot /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/x86_64/Binary/Spot -output /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Spot
+
+Copy /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/PlugIns/SpotWidget.appex /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/SpotWidget.appex (in target 'Spot' from project 'Spot')
+    cd /Users/runner/work/spot-dados/spot-dados/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks -remove-static-executable /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/SpotWidget.appex /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/PlugIns
+
+ProcessInfoPlistFile /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Info.plist /Users/runner/work/spot-dados/spot-dados/ios/Spot/Info.plist (in target 'Spot' from project 'Spot')
+    cd /Users/runner/work/spot-dados/spot-dados/ios
+    builtin-infoPlistUtility /Users/runner/work/spot-dados/spot-dados/ios/Spot/Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/assetcatalog_generated_info.plist -scanforprivacyfile /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/PlugIns/SpotWidget.appex -o /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Info.plist
+
+ExtractAppIntentsMetadata (in target 'Spot' from project 'Spot')
+    cd /Users/runner/work/spot-dados/spot-dados/ios
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name Spot --sdk-root /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk --xcode-version 27C47 --platform-family iOS --deployment-target 17.0 --bundle-identifier br.com.mesadecambio.spot --output /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app --target-triple arm64-apple-ios17.0-simulator --target-triple x86_64-apple-ios17.0-simulator --binary-file /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Spot --dependency-file /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/Spot_dependency_info.dat --dependency-file /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/x86_64/Spot_dependency_info.dat --stringsdata-file /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --stringsdata-file /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/x86_64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/Spot.SwiftFileList --source-file-list /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/x86_64/Spot.SwiftFileList --metadata-file-list /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Spot.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Spot.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/Spot.SwiftConstValuesFileList --swift-const-vals-list /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/x86_64/Spot.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-12-17 15:49:55.973 appintentsmetadataprocessor[2659:11443] Starting App Intents metadata extraction
+2026-12-17 15:49:56.085 appintentsmetadataprocessor[2659:11443] Writing Metadata.appintents
+2026-12-17 15:49:56.086 appintentsmetadataprocessor[2659:11443] Metadata root: /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Metadata.appintents
+
+CopySwiftLibs /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app (in target 'Spot' from project 'Spot')
+    cd /Users/runner/work/spot-dados/spot-dados/ios
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Spot.debug.dylib --scan-folder /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Frameworks --scan-folder /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/PlugIns --scan-folder /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/SystemExtensions --scan-folder /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Extensions --platform iphonesimulator --toolchain /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os --back-deploy-swift-span
+Ignoring --strip-bitcode because --sign was not passed
+
+ValidateEmbeddedBinary /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/PlugIns/SpotWidget.appex (in target 'Spot' from project 'Spot')
+    cd /Users/runner/work/spot-dados/spot-dados/ios
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/PlugIns/SpotWidget.appex -info-plist-path /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Info.plist
 
 AppIntentsSSUTraining (in target 'Spot' from project 'Spot')
     cd /Users/runner/work/spot-dados/spot-dados/ios
-    /Applications/Xcode_27.2.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Info.plist --temp-dir-path /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/ssu --bundle-id br.com.mesadecambio.spot --product-path /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app --extracted-metadata-path /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Metadata.appintents --metadata-file-list /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Spot.DependencyMetadataFileList --source-file /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Info.plist --archive-ssu-assets
-2026-12-17 03:06:32.785 appintentsnltrainingprocessor[7387:24188] Parsing options for appintentsnltrainingprocessor
-2026-12-17 03:06:32.785 appintentsnltrainingprocessor[7387:24188] Starting AppIntents SSU YAML Generation
-2026-12-17 03:06:32.804 appintentsnltrainingprocessor[7387:24188] Training 'Quanto está o dólar no ${+applicationName}|Dólar hoje no ${+applicationName}|Cotação do dólar no ${+applicationName}' for pt-BR
-2026-12-17 03:06:32.804 appintentsnltrainingprocessor[7387:24188] Training 'Criar alerta do dólar no ${+applicationName}' for pt-BR
-2026-12-17 03:06:32.804 appintentsnltrainingprocessor[7387:24188] Training Negative Phrases '' for pt-BR
-2026-12-17 03:06:32.804 appintentsnltrainingprocessor[7387:24188] Application name 'SpotSpot' for pt-BR
-2026-12-17 03:06:32.827 appintentsnltrainingprocessor[7387:24188] Generated AppIntents SSU YAML files in file:///Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/ssu/
-2026-12-17 03:06:32.827 appintentsnltrainingprocessor[7387:24188] Copied AppIntents SSU YAML files to file:///Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Metadata.appintents/
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Info.plist --temp-dir-path /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/ssu --bundle-id br.com.mesadecambio.spot --product-path /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app --extracted-metadata-path /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Metadata.appintents --metadata-file-list /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Spot.DependencyMetadataFileList --source-file /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Info.plist --archive-ssu-assets
+2026-12-17 15:49:56.117 appintentsnltrainingprocessor[2661:11448] Parsing options for appintentsnltrainingprocessor
+2026-12-17 15:49:56.118 appintentsnltrainingprocessor[2661:11448] Starting AppIntents SSU YAML Generation
+2026-12-17 15:49:56.129 appintentsnltrainingprocessor[2661:11448] Training 'Quanto está o dólar no ${+applicationName}|Dólar hoje no ${+applicationName}|Cotação do dólar no ${+applicationName}' for pt-BR
+2026-12-17 15:49:56.129 appintentsnltrainingprocessor[2661:11448] Training 'Criar alerta do dólar no ${+applicationName}' for pt-BR
+2026-12-17 15:49:56.130 appintentsnltrainingprocessor[2661:11448] Training Negative Phrases '' for pt-BR
+2026-12-17 15:49:56.130 appintentsnltrainingprocessor[2661:11448] Application name 'SpotSpot' for pt-BR
+2026-12-17 15:49:56.145 appintentsnltrainingprocessor[2661:11448] Generated AppIntents SSU YAML files in file:///Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/ssu/
+2026-12-17 15:49:56.145 appintentsnltrainingprocessor[2661:11448] Copied AppIntents SSU YAML files to file:///Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Metadata.appintents/
 Archiving all locales.
 [------------------------------------------------------------] 0% archiving pt-BR[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢] 100% archived pt-BR[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢] 100% archived 1 locales/Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Metadata.appintents/nlu
 /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Metadata.appintents/nlu/e5a94bafc3ff9515cd20590f390e3b64.version
@@ -159,9 +73,9 @@ Touch /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphone
     cd /Users/runner/work/spot-dados/spot-dados/ios
     /usr/bin/touch -c /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app
 
-PruneExplicitPrecompiledModules /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/ExplicitPrecompiledModules
-
 PruneExplicitPrecompiledModules /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/ExplicitPrecompiledModules
 
 PruneExplicitPrecompiledModules /Users/runner/work/spot-dados/spot-dados/build/SDKExplicitPrecompiledModules
 
