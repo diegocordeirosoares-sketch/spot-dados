@@ -85,7 +85,8 @@ const FIX = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'hoje-ma
   // 5) Sua conta: selo verde escuro e dentro da caixa
   await p.evaluate(() => { const r = document.querySelector('#rolagem'); r.scrollTop = 0; });
   await p.click('#t-meu'); await p.waitForTimeout(1200);
-  await p.evaluate(() => document.querySelector('.mu-hero').click()); await p.waitForTimeout(1000);
+  await p.evaluate(() => document.querySelector('.mu-hero').click()); await p.waitForTimeout(1000); // 17/12 noite (Diego): o cartão abre a lista de todas as contas; a conta da lista abre a Sua conta
+  await p.evaluate(() => { const id = document.querySelector('.mu-hero').dataset.muConta, r = document.querySelector('#md [data-md-abrir="' + id + '"]'); if (r) r.click(); }); await p.waitForTimeout(800);
   const selo = await p.evaluate(() => { const s = document.querySelector('.md-so-conta .sc-par strong.selo-var'), c = document.querySelector('.md-so-conta'); if (!s || !c) return null; const a = s.getBoundingClientRect(), b = c.getBoundingClientRect(); return { cor: getComputedStyle(s).color, cls: s.className, dentro: a.right <= b.right + 0.5 && a.left >= b.left - 0.5, umaLinha: a.height < parseFloat(getComputedStyle(s).fontSize) * 2 }; });
   ok(selo && /c-dn/.test(selo.cls), 'Sua conta: quem paga e o dólar caiu, selo verde (' + (selo && selo.cls) + ')');
   ok(selo && selo.cor === 'rgb(30, 122, 71)', 'Sua conta: selo verde escuro no fundo claro (' + (selo && selo.cor) + ')');

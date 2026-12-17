@@ -176,7 +176,9 @@ const texto = (p, s) => p.evaluate(s => { const e = document.querySelector(s); r
   await p.click('#p-meu [data-mu-bloco="check"]'); await p.waitForTimeout(600);
   ok(await p.evaluate(() => !!document.querySelector('#p-meu [data-mu-ck-conta="v1"].on')), 'ao voltar ao Meu dólar, a checklist volta para a conta mais próxima');
   // 16/12 (Diego): a seta da conta abre só aquela conta, sem repetir o que a aba já mostra
-  await p.click('#p-meu .mu-hero'); await p.waitForTimeout(800);
+  const idH = await p.getAttribute('#p-meu .mu-hero', 'data-mu-conta');
+  await p.click('#p-meu .mu-hero'); await p.waitForTimeout(800); // 17/12 noite (Diego): o cartão abre a lista de todas as contas; a conta da lista abre a Sua conta
+  await p.click('#md [data-md-abrir="' + idH + '"]'); await p.waitForTimeout(600);
   const so = await texto(p, '#folha #md');
   ok(/Sua conta/.test(so) && /250 mil/.test(so) && /Editar valor e data/.test(so) && !/12 mil/.test(so) && !/Anotar outra conta/.test(so) && !/Fica guardado/.test(so), 'seta da conta: só aquela conta (sem lista, + e aviso repetidos)');
   await p.evaluate(() => { const x = document.querySelector('#folha [data-fechar]'); if (x) x.click(); }); await p.waitForTimeout(500);

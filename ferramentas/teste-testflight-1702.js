@@ -119,7 +119,8 @@ const cheio = () => {
   ok(verdes.length && !verdes.includes('rgb(23, 25, 27)') && !verdes.includes('rgb(22, 24, 27)'), 'botões Falar/Criar aviso sem preto (' + [...new Set(verdes)].join(', ') + ')');
   await p.evaluate(() => document.querySelector('.folha [data-fechar]').click()); await p.waitForTimeout(600);
   // Sua conta
-  await p.evaluate(() => { document.querySelector('#rolagem').scrollTop = 0; document.querySelector('.mu-hero').click(); }); await p.waitForTimeout(1000);
+  await p.evaluate(() => { document.querySelector('#rolagem').scrollTop = 0; document.querySelector('.mu-hero').click(); }); await p.waitForTimeout(1000); // 17/12 noite (Diego): o cartão abre a lista de todas as contas; a conta da lista abre a Sua conta
+  await p.evaluate(() => { const id = document.querySelector('.mu-hero').dataset.muConta, r = document.querySelector('#md [data-md-abrir="' + id + '"]'); if (r) r.click(); }); await p.waitForTimeout(800);
   const sc = await p.evaluate(() => { const c = document.querySelector('.md-so-conta'); if (!c) return null; return { fdata: !!c.querySelector('.fdata'), rot: [...c.querySelectorAll('.sc-par small')].map(x => x.textContent), edita: getComputedStyle(c.querySelector('.md-edita')).backgroundColor }; });
   ok(sc && sc.fdata, 'Sua conta usa a folhinha de data aprovada');
   ok(sc && ['Valor da conta', 'Em reais hoje', 'Dólar ao anotar'].every(t => sc.rot.includes(t)) && sc.rot.some(t => /^Desde /.test(t)), 'Sua conta: cada número com o seu rótulo (' + (sc ? sc.rot.join(' | ') : '') + ')');
