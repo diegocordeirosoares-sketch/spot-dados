@@ -120,7 +120,12 @@
       "tipo": "dados-us",
       "titulo": "Zona do euro: decisão de juros",
       "descricao": "O Banco Central Europeu anuncia a taxa de juros; a expectativa é de alta. Às 9h, o Banco da Inglaterra também decide.",
-      "fonte": "Banco Central Europeu"
+      "fonte": "Banco Central Europeu",
+      "resultado": {
+        "frase": "BCE subiu os juros em 0,25 ponto percentual, para 2,75% ao ano, como esperado",
+        "em": "2026-12-17T10:29:00-03:00",
+        "fonte": "InfoMoney"
+      }
     },
     {
       "id": "a3",
@@ -276,5 +281,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-17T10:26:30-03:00"
+  "atualizadoEm": "2026-12-17T10:41:11-03:00"
 }
