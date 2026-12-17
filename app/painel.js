@@ -888,7 +888,13 @@
       if (!dentro && typeof foraNaLegenda === 'number') {
         tx = x1 - tw - 2; ty = foraNaLegenda;
         // 10/12 (Diego): o tracejado amarelo aparece sempre; longe da taxa do dia ele corre no alto (ou embaixo), fora da linha
-        var yf = a.valor > hi ? ty + 8 : base + 6; if (a.valor < lo) ty = base - 2;
+        var yf = a.valor > hi ? ty + 8 : base + 6;
+        // 17/12 noite: abaixo da escala a etiqueta ficava em cima dos rótulos das horas (encostava no "12h"); agora fica logo
+        // acima deles, no pé do gráfico, e anda para a esquerda se a linha do dólar passar ali
+        if (a.valor < lo) {
+          ty = base - 18; yf = base - 10;
+          if (linhaPts && linhaPts.length > 1) while (tx > x0 + 8 && linhaNaCaixa(linhaPts, tx, ty, tw, 16)) tx -= 6;
+        }
         linhas += '<line class="aviso-lin aviso-fora" x1="' + x0 + '" x2="' + (tx - 4).toFixed(1) + '" y1="' + yf.toFixed(1) + '" y2="' + yf.toFixed(1) + '"/>';
       }
       // e não fica embaixo da capa do áudio: passa para a direita dela

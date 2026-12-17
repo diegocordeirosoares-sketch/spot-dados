@@ -68,13 +68,17 @@ const cobre = p => p.evaluate(() => {
       const taxas = [...svg.querySelectorAll('text')].filter(t => /^\d,\d{2,3}$/.test(t.textContent.trim()) && t.getBoundingClientRect().left >= sb.left - 1);
       const nota = svg.querySelector('text.pre-ab');
       return { linha: !!svg.querySelector('path.linha'), espera: !!svg.querySelector('path.linha-espera'), ontem: !!svg.querySelector('line.ontem'), taxas: taxas.length,
-        nota: nota ? nota.textContent : '', fatos: svg.querySelectorAll('.market-point.fato').length };
+        nota: nota ? nota.textContent : '', fatos: svg.querySelectorAll('.market-point.fato').length,
+        // a etiqueta do alerta (5,750, abaixo da escala) não encosta nos rótulos das horas
+        horas: (() => { const t = svg.querySelector('.aviso-tag rect'); if (!t) return null; const a = t.getBoundingClientRect();
+          return [...svg.querySelectorAll('text')].filter(x => /^\d{1,2}h$/.test(x.textContent.trim())).some(x => { const q = x.getBoundingClientRect(); return q.left < a.right && q.right > a.left && q.top < a.bottom && q.bottom > a.top; }); })() };
     });
     if (SHOT) await p.screenshot({ path: SHOT + '-manha-' + caso.h.replace(':', '') + '.png' });
     ok(!r.linha && !r.espera, caso.h + ': nenhuma linha antes do 1º preço do pregão');
     ok(caso.nota.test(r.nota), caso.h + ': nota "' + r.nota + '"');
     ok(r.ontem && r.taxas >= 2, caso.h + ': escala (' + r.taxas + ' taxas) e linha de ontem');
     ok(r.fatos >= 2, caso.h + ': fatos da manhã no gráfico (' + r.fatos + ')');
+    ok(r.horas === false, caso.h + ': etiqueta do alerta abaixo da escala não cobre as horas (' + r.horas + ')');
     await ctx.close();
   }
   // depois das 9h a linha começa no 1º preço do pregão (o das 5h13 fica fora)
