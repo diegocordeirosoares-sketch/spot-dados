@@ -328,6 +328,11 @@
   function larguraTela() { return Math.min(innerWidth, 440); }
   function esquerda() { return (innerWidth - larguraTela()) / 2; }
 
+  // 17/12 (Diego, Mac): os espaços das telas de entrada seguem a altura da janela também quando ela muda de tamanho
+  // 17/12 (Diego, Mac): em janela baixa (iPad deitado, Mac) a 1ª tela encolhe o vão do $pot para os botões caberem
+  function esp0(h) { return Math.max(140, Math.min(290, h * .34, h - 490)); }
+  function larg0(L, h) { var y = Math.min(150, h * .17); return Math.round(Math.min(236, L * .6, (96 + esp0(h) - 12 - y) / .85)); }
+  var ESPACOS = [function (h) { return Math.min(150, Math.max(70, h * .18)); }, esp0, function (h) { return Math.min(150, h * .17); }, function (h) { return h * .36; }, function (h) { return Math.min(200, h * .23); }];
   // ---------- tela inicial ----------
   function inicio(op) {
     css(); op = op || {};
@@ -337,12 +342,12 @@
     var dentro = el('div', 'sr-in'); o.appendChild(dentro);
     dentro.innerHTML =
       '<div class="sr-fita">' + (op.novo ? '<img class="sr-marca" src="imagens/marca-mesa.png" alt="Mesa de Câmbio" width="86" height="30">' : '<b>Mesa de Câmbio</b>') + '<span>' + '<em data-data style="font-style:normal">' + (op.direto ? '' : 'USD/BRL · ' + esc(hoje)) + '</em><button class="sr-x" type="button" data-sair aria-label="Fechar"' + (op.direto ? '' : ' hidden') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' + '</span></div>' + etapasHTML() +
-      '<section class="sr-tela" data-t="0"><div style="flex:0 0 ' + Math.round(Math.min(290, innerHeight * .34)) + 'px"></div><h1>Quanto vale<br>um dólar?</h1>' +
+      '<section class="sr-tela" data-t="0"><div data-esp="1" style="flex:0 0 ' + Math.round(esp0(innerHeight)) + 'px"></div><h1>Quanto vale<br>um dólar?</h1>' +
         '<p class="sr-sub">Depende do que você precisa fazer com ele, e de quando.</p><p class="sr-diz">Eu acompanho o dólar e explico o que mexe com ele, para você decidir com calma.</p>' + (op.novo ? '<div class="sr-pe"><button class="sr-btn" type="button" data-conhecer>Conhecer o $pot <span aria-hidden="true">›</span></button><button class="sr-leve" type="button" data-so-acomp>Só quero acompanhar</button></div>' : '<p class="sr-dica"><i></i>Toque no $pot</p>') + '</section>' +
       '<section class="sr-tela" data-t="1"><div class="sr-balao" style="left:24px;top:calc(env(safe-area-inset-top,0px) + 106px);width:250px">Qual é o seu lado no dólar?</div>' +
-        '<div style="flex:0 0 ' + Math.round(Math.min(150, Math.max(70, innerHeight * .18))) + 'px"></div><div data-roda></div><p class="sr-leg"></p>' +
+        '<div data-esp="0" style="flex:0 0 ' + Math.round(Math.min(150, Math.max(70, innerHeight * .18))) + 'px"></div><div data-roda></div><p class="sr-leg"></p>' +
         (op.novo ? '<div class="sr-pe"><button class="sr-btn" type="button" data-continuar>Continuar</button><button class="sr-leve" type="button" data-pular>Pular por enquanto</button></div>' : '<p class="sr-toque">toque no seu lado</p>') + '</section>' +
-      '<section class="sr-tela" data-t="2"><div style="flex:0 0 ' + Math.round(Math.min(150, innerHeight * .17)) + 'px"></div>' +
+      '<section class="sr-tela" data-t="2"><div data-esp="2" style="flex:0 0 ' + Math.round(Math.min(150, innerHeight * .17)) + 'px"></div>' +
         '<div class="sr-escolha"><span data-sel></span><button type="button" data-trocar>Trocar</button></div><p class="sr-frase"></p><p class="sr-regra">' + REGRA + '</p>' +
         '<div class="sr-valor"><div class="sr-sent" data-sent role="group" aria-label="Você envia ou recebe?"><button type="button" data-s="paga">Envio</button><button type="button" data-s="recebe">Recebo</button></div><p data-rot></p><div class="sr-fichas">' + FICHAS.map(function (v) { return '<button class="sr-ficha" type="button" data-v="' + v + '">' + (v / 1000) + ' mil</button>'; }).join('') +
         '<button class="sr-ficha" type="button" data-v="0">Depois</button></div>' +
@@ -351,10 +356,10 @@
         '<label class="sr-quando" data-quando hidden><span data-qrot>Data do pagamento</span><span class="sr-qcampo"><input type="date" data-qdata><i class="sr-qvazio" aria-hidden="true">Escolher a data</i></span></label></div>' +
         '<div class="sr-rodape" data-so-acompanha><button class="sr-btn" type="button" data-ok2>' + (op.novo ? 'Entrar no $pot' : 'Entrar') + '</button></div>' +
         '<div class="sr-rodape" data-com-valor hidden><button class="sr-btn" type="button" data-ok3 disabled>' + (op.novo ? 'Entrar no $pot' : 'Entrar') + '</button><button class="sr-leve" type="button" data-sem-data>Ainda não sei a data</button></div></section>' +
-      '<section class="sr-tela" data-t="3"><div style="flex:0 0 ' + Math.round(innerHeight * .36) + 'px"></div><h1>Pronto.</h1><p class="sr-sub" data-pronto>Agora eu te mostro o dólar pelo seu lado.</p></section>' +
+      '<section class="sr-tela" data-t="3"><div data-esp="3" style="flex:0 0 ' + Math.round(innerHeight * .36) + 'px"></div><h1>Pronto.</h1><p class="sr-sub" data-pronto>Agora eu te mostro o dólar pelo seu lado.</p></section>' +
       // 16/12 (Diego): os avisos já saem ligados para quem tocar em Permitir. O iPhone e o Android só deixam ligar com o
       // toque da pessoa, então o pedido vem aqui, num passo da entrada, com o $pot dizendo para que servem.
-      (op.novo && op.avisos ? '<section class="sr-tela sr-avisos" data-t="4"><div style="flex:0 0 ' + Math.round(Math.min(200, innerHeight * .23)) + 'px"></div><h1>Posso te avisar?</h1>' +
+      (op.novo && op.avisos ? '<section class="sr-tela sr-avisos" data-t="4"><div data-esp="4" style="flex:0 0 ' + Math.round(Math.min(200, innerHeight * .23)) + 'px"></div><h1>Posso te avisar?</h1>' +
         '<p class="sr-sub">Mando uma mensagem no celular, mesmo com o app fechado.</p>' +
         '<ul class="sr-av-lista"><li><b>Seu alerta de preço</b><span>quando o dólar chegar à taxa que você marcar</span></li><li><b>Expectativa e fechamento</b><span>a leitura da manhã e como o dólar fechou</span></li><li><b>Áudios e vídeos do Diego</b><span>quando sair um novo</span></li></ul>' +
         '<p class="sr-av-nota">Nada além disso. Dá para desligar quando quiser, no menu da Mesa.</p>' +
@@ -364,6 +369,19 @@
     var ator = Ator({ taxa: op.taxa, sentido: op.sentido }); document.body.appendChild(ator.el);
     var L = larguraTela(), X0 = esquerda();
     var topo = function (px) { return (parseFloat(getComputedStyle(dentro.querySelector('.sr-fita')).top) || 20) - 20 + px; };
+    // 17/12 (Diego, Mac): ao mudar o tamanho da janela, a tela de entrada se rearruma: espaços pela altura nova e o $pot
+    // volta ao lugar da tela em que está (reLugar guarda onde ele descansa em cada tela)
+    var reLugar = null, tRes = null;
+    function aoMudarJanela() {
+      if (!o.isConnected) { window.removeEventListener('resize', aoMudarJanela); return; }
+      clearTimeout(tRes); tRes = setTimeout(function () {
+        var ae = document.activeElement; if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return; // teclado do iPhone: não mexe
+        L = larguraTela(); X0 = esquerda();
+        dentro.querySelectorAll('[data-esp]').forEach(function (d) { var f = ESPACOS[+d.dataset.esp]; if (f) d.style.flex = '0 0 ' + Math.round(f(innerHeight)) + 'px'; });
+        if (reLugar) reLugar();
+      }, 150);
+    }
+    window.addEventListener('resize', aoMudarJanela);
     var escolhido = null, valor = null, sentido = 'paga', moeda = 'USD', balao = T(1).querySelector('.sr-balao'), leg = T(1).querySelector('.sr-leg');
     var inicial = 0;
     if (op.atual && op.atual.objetivo) LADOS.forEach(function (l, i) { if (l.id === op.atual.objetivo) inicial = i; });
@@ -381,6 +399,7 @@
       setTimeout(function () {
         var r = roda.el.getBoundingClientRect();
         ator.pos(X0 + 58, r.top + 130 + 26 - 40, 92, primeira ? 0 : 650, MOLA);
+        reLugar = function () { var r2 = roda.el.getBoundingClientRect(); ator.pos(X0 + 58, r2.top + 130 + 26 - 40, 92, 0); };
         roda.ir(inicial, false); leg.textContent = LADOS[inicial].s;
         setTimeout(function () { balao.classList.add('on'); }, primeira ? 0 : 400);
       }, primeira ? 30 : 300);
@@ -388,7 +407,8 @@
     if (op.direto) { irRoda(true); }
     else {
       T(0).classList.add('on');
-      ator.pos(X0 + L / 2, topo(Math.round(Math.min(150, innerHeight * .17))), Math.min(236, L * .6), 0);
+      ator.pos(X0 + L / 2, topo(Math.round(Math.min(150, innerHeight * .17))), larg0(L, innerHeight), 0);
+      reLugar = function () { if (T(0).classList.contains('on')) ator.pos(X0 + L / 2, topo(Math.round(Math.min(150, innerHeight * .17))), larg0(L, innerHeight), 0); };
       // 13/12 (auditoria): o $pot da primeira tela vira botão para o VoiceOver e o teclado (antes só o toque abria)
       ator.el.setAttribute('role', 'button'); ator.el.setAttribute('tabindex', '0'); ator.el.setAttribute('aria-label', 'Começar');
       ator.el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ator.el.click(); } });
@@ -437,7 +457,7 @@
       mostrarConta();
       // 13/12 (Diego): voltando para trocar o lado, o valor e a data que já estavam anotados aparecem prontos
       pedirData(valor ? (op.atual && op.atual.data) || '' : null);
-      ator.surgir(r, X0 + 70, topo(112), 104); // 12/12: a etiqueta da taxa ficava por cima de "Último passo"
+      ator.surgir(r, X0 + 70, topo(112), 104); reLugar = function () { ator.pos(X0 + 70, topo(112), 104, 0); }; // 12/12: a etiqueta da taxa ficava por cima de "Último passo"
       setTimeout(function () { ator.estilo('wink'); setTimeout(function () { ator.estilo('neutral'); }, 700); }, 900);
     }
     function marcarSentido() {
@@ -518,7 +538,7 @@
     T(2).querySelector('[data-trocar]').addEventListener('click', function () {
       pedirData(null); if (op.figura) try { op.figura(ator.svg, ator.pre, null); } catch (e) {}
       trocar(T(2), T(1)); etapa(dentro, 1, 'Seu lado no dólar');
-      var r = roda.el.getBoundingClientRect(); ator.pos(X0 + 58, r.top + 130 + 26 - 40, 92, 600, MOLA);
+      var r = roda.el.getBoundingClientRect(); ator.pos(X0 + 58, r.top + 130 + 26 - 40, 92, 600, MOLA); reLugar = function () { var r2 = roda.el.getBoundingClientRect(); ator.pos(X0 + 58, r2.top + 130 + 26 - 40, 92, 0); };
       setTimeout(function () { balao.classList.add('on'); }, 400);
     });
     T(2).querySelector('[data-ok2]').addEventListener('click', function () { entrar(this); });
@@ -556,14 +576,14 @@
         if (T(4)) return irAvisos(p);
         dentro.querySelector('[data-sair]').hidden = true;
         etapa(dentro, 3, 'Tudo certo'); trocar(T(2), T(3));
-        setTimeout(function () { ator.surgir({ left: X0 + L / 2, top: innerHeight * .7, width: 0, height: 0 }, X0 + L / 2, topo(130), 150); ator.estilo('wink'); }, 200);
+        setTimeout(function () { ator.surgir({ left: X0 + L / 2, top: innerHeight * .7, width: 0, height: 0 }, X0 + L / 2, topo(130), 150); reLugar = function () { ator.pos(X0 + L / 2, topo(130), 150, 0); }; ator.estilo('wink'); }, 200);
         setTimeout(function () { sair(p); }, 2300);
       });
     }
     function irAvisos(p) {
       etapa(dentro, 3, 'Último passo');
       trocar(dentro.querySelector('.sr-tela.on'), T(4));
-      setTimeout(function () { ator.surgir({ left: X0 + L / 2, top: innerHeight * .7, width: 0, height: 0 }, X0 + L / 2, topo(118), 128); ator.estilo('wide'); }, 200);
+      setTimeout(function () { ator.surgir({ left: X0 + L / 2, top: innerHeight * .7, width: 0, height: 0 }, X0 + L / 2, topo(118), 128); reLugar = function () { ator.pos(X0 + L / 2, topo(118), 128, 0); }; ator.estilo('wide'); }, 200);
       var sim = T(4).querySelector('[data-av-sim]'), nao = T(4).querySelector('[data-av-nao]');
       var fim = function (ligou) {
         dentro.querySelector('[data-sair]').hidden = true;
