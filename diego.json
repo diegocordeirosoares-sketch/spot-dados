@@ -69,7 +69,17 @@
       "criadoEm": "2026-12-17T09:07:59-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-17T09:07:59-03:00"
+    },
+    {
+      "id": "20261217-100622-expectativa-dado-d590",
+      "tipo": "expectativa-dado",
+      "titulo": "Expectativa · Juros na Europa (10h15) - 17/12",
+      "texto": "*EXPECTATIVA - Juros na Europa (10h15) - 17/12*\n\n*Banco Central Europeu*\n• *Projeção:* alta de 0,25 ponto percentual, para 2,75% ao ano\n• *Mais cedo:* o Banco da Inglaterra surpreendeu e manteve os juros em 4,0%\n\n*O que observar*\n• *Alta com sinal de novas altas em 2027* → euro mais forte, dólar perde força no mundo ▼\n• *Manutenção ou tom brando* → euro mais fraco, dólar ganha força no mundo ▲\n\n*Também às 10h30:* pedidos de seguro-desemprego nos EUA.\n\n*Dólar agora (10h07):* -1,0% ▼",
+      "resumo": "Às 10h15 o BCE decide os juros; projeção é de alta para 2,75% ao ano",
+      "criadoEm": "2026-12-17T10:06:22-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-17T10:06:22-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-17T09:07:59-03:00"
+  "atualizadoEm": "2026-12-17T10:06:22-03:00"
 }
