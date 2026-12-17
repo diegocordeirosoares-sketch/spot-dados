@@ -35,6 +35,8 @@ const forn = { id: 'v3', tipo: 'pagar', lado: 'paga', valor: 50000, data: '2027-
   await p.click('[data-md-abrir="v1"]'); await p.waitForTimeout(400); await foto(p, '2-meu-dolar-dois-lados.png');
   const cores = await p.evaluate(() => Array.from(document.querySelectorAll('#md .cen-g > div')).map(d => d.className + ':' + d.querySelector('span').textContent));
   ok(cores[0].startsWith('bom:+') && cores[5].startsWith('ruim:−'), 'pagar em reais: dólar caindo compra mais (verde), subindo compra menos (vermelho): ' + cores.join(' '));
+  // 17/12 noite (Diego): a conta abre a Sua conta dela; "Todas as contas" volta para a lista
+  if (await p.$('#md [data-md-voltar]')) { await p.click('#md [data-md-voltar]'); await p.waitForTimeout(300); }
   await p.click('[data-md-abrir="v2"]'); await p.waitForTimeout(400);
   const cores2 = await p.evaluate(() => Array.from(document.querySelectorAll('#md .cen-g > div')).map(d => d.className + ':' + d.querySelector('span').textContent));
   ok(cores2[0].startsWith('ruim:−') && cores2[5].startsWith('bom:+'), 'receber em dólar: dólar subindo verde: ' + cores2.join(' '));

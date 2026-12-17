@@ -59,6 +59,8 @@ async function ateValor(p, lado) { await p.mouse.click(195, 250); await p.waitFo
   ok((await lista(p)).length === 1 && /Excluir esta conta\?/.test(await p.textContent('#md')), 'Excluir pede confirmação antes de apagar');
   await p.click('#md [data-md-nao]'); await p.waitForTimeout(300);
   ok((await lista(p)).length === 1, 'Cancelar mantém a conta');
+  // 17/12 noite (Diego): a conta abre a Sua conta dela; "Todas as contas" volta para a lista, onde fica o + Anotar
+  if (await p.$('#md [data-md-voltar]')) { await p.click('#md [data-md-voltar]'); await p.waitForTimeout(300); }
   await p.click('#md [data-md-form="venc"]'); await p.waitForTimeout(400);
   t = (await p.textContent('#md')).replace(/\s+/g, ' ');
   ok(/Nova conta/.test(t) && /Fica separado do que já está anotado/.test(t), 'formulário diz que é uma conta nova');

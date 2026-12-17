@@ -100,9 +100,15 @@ const cobre = p => p.evaluate(() => {
       if (m !== 'mes') { const c = await cobre(p); ok(c.tags >= 1 && c.cobre === false, m + ': a etiqueta do alerta não cobre a linha (' + JSON.stringify(c) + ')'); }
       await p.click('[data-dobra-per]'); await p.waitForTimeout(300);
       const st = await p.evaluate(() => { const e = document.querySelector('.per-stats'); return e && e.offsetHeight ? [...e.children].map(x => x.textContent) : []; });
+      // 17/12 noite (Diego): igual ao app da loja, sem caixa preta; e a faixa escrita no rodapé some com o + aberto
+      const vis = await p.evaluate(() => { const e = document.querySelector('.per-stats'), f = document.querySelector('.fita-semana');
+        return { fundo: getComputedStyle(e).backgroundColor, faixa: getComputedStyle(f.querySelector('b')).visibility + '/' + getComputedStyle(f.querySelector('span')).visibility }; });
+      ok(/rgba\(0, 0, 0, 0\)|transparent/.test(vis.fundo), m + ': a faixa aberta fica no azul do gráfico, sem caixa preta (' + vis.fundo + ')');
+      ok(vis.faixa === 'hidden/hidden', m + ': com o + aberto, a faixa escrita no rodapé some (' + vis.faixa + ')');
       ok(st.length === 4 && /Início/.test(st[0]) && /Mínima/.test(st[1]) && /Máxima/.test(st[2]) && /Variação\s*[▲▼]?\d/.test(st[3]), m + ': o + abre a faixa do período (' + st.join(' | ') + ')');
       if (SHOT) await p.screenshot({ path: SHOT + '-' + m + '.png' });
       await p.click('[data-dobra-per]'); await p.waitForTimeout(200);
+      ok(await p.evaluate(() => getComputedStyle(document.querySelector('.fita-semana b')).visibility === 'visible'), m + ': fechado o +, a faixa escrita volta');
     }
     await ctx.close(); }
   console.log('falhas: ' + falhas); await b.close(); process.exit(falhas ? 1 : 0);

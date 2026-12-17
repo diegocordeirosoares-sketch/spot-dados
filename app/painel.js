@@ -224,7 +224,7 @@
     var faixaTxt = '<span>Faixa do dia</span><b>' + (vMin != null && vMax != null ? 'R$ ' + F.num(vMin, 3) + ' a ' + F.num(vMax, 3) : 'sem dados') + '</b>';
     return '<div class="fita" data-modo="' + estado.fita + '">' +
       '<div class="fita-graf"><div class="fita-leg leg">' + (AG2 ? '' : legendaHTML(d)) + '</div><div class="fig" id="fig"><svg role="group" aria-label="Gráfico do dólar à vista. Use as setas para ir de um fato a outro."></svg></div><div class="fita-midia" id="fita-midia"></div></div>' +
-      (EM_WEB ? '<div class="fita-semana"><span>Faixa da semana</span><b></b>' + botaoAlerta() + '<button type="button" class="graf-env" data-graf-env aria-label="Enviar o gráfico da semana">' + I_ENVIAR + '</button>' +
+      (EM_WEB ? '<div class="fita-semana' + (AG2 && estado.perAberto ? ' per-aberto' : '') + '"><span>Faixa da semana</span><b></b>' + botaoAlerta() + '<button type="button" class="graf-env" data-graf-env aria-label="Enviar o gráfico da semana">' + I_ENVIAR + '</button>' +
         // 17/12 (Diego no TestFlight: "você sumiu com o +"): Semana, Mês e Ano têm o mesmo + do Dia, que abre a faixa do período
         (AG2 ? '<button type="button" class="stats-dobra per-dobra" data-dobra-per aria-expanded="' + !!estado.perAberto + '" aria-label="Faixa do período: início, mínima, máxima e variação"><i aria-hidden="true"></i></button>' : '') + '</div>' +
         (AG2 ? '<div class="per-stats' + (estado.perAberto ? '' : ' recolhido') + '"></div>' : '') : '') +
@@ -283,6 +283,7 @@
   }
   // ---------- Agora nova (15/12, layout do GPT ajustado pelo Diego) ----------
   var SETA_D = '<svg class="ag2-seta" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5L8 6l-3.5 3.5"/></svg>';
+  var SETA_E = '<svg class="seta-e" viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5L4 6l3.5 3.5"/></svg>';
   function maiuscula(t) { t = String(t || '').trim(); return t.charAt(0).toUpperCase() + t.slice(1); }
   // Vem aí: o próximo evento da agenda do dia; passado o último, o primeiro do próximo dia útil,
   // tirado da linha "Quarta (16/12): ..." do texto de Fechamento do câmbio (mesma fonte que a Mesa publica)
@@ -3423,7 +3424,9 @@
     var md = e.target.closest('[data-mesa-dia]'); if (md) { conta('toque/mesa-cartao-dia'); var alvo = document.getElementById('mesa-' + md.dataset.mesaDia); if (alvo) alvo.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
     var fl = e.target.closest('[data-fato]'); if (fl) { selecionarPonto(fl.dataset.fato); return; }
     var dpe = EM_WEB && e.target.closest('[data-dobra-per]');
-    if (dpe) { estado.perAberto = !estado.perAberto; dpe.setAttribute('aria-expanded', estado.perAberto); var pst = $('.per-stats'); if (pst) pst.classList.toggle('recolhido', !estado.perAberto); return; }
+    if (dpe) { estado.perAberto = !estado.perAberto; dpe.setAttribute('aria-expanded', estado.perAberto); var pst = $('.per-stats'); if (pst) pst.classList.toggle('recolhido', !estado.perAberto);
+      // 17/12 noite (Diego): com o + aberto, a faixa escrita no rodapé some (a informação já está na expansão)
+      var fsx = dpe.closest('.fita-semana'); if (fsx) fsx.classList.toggle('per-aberto', !!estado.perAberto); return; }
     var dob = EM_WEB && e.target.closest('[data-dobra]');
     if (dob) { estado.statsAberto = !estado.statsAberto; dob.setAttribute('aria-expanded', estado.statsAberto); var st = dob.nextElementSibling, fx = dob.closest('.fita-faixa'); if (!st && fx && fx.nextElementSibling && fx.nextElementSibling.classList.contains('ag2-stats')) st = fx.nextElementSibling.querySelector('.stats'); if (st) st.classList.toggle('recolhido', !estado.statsAberto); return; }
     if (EM_WEB && e.target.closest('[data-compartilhar]')) { fecharFolha(); compartilhar(); return; }
@@ -4286,7 +4289,7 @@
     conta('toque/meu-dolar');
     if (aba) meuDolar.aba = aba;
     meuDolar.editar = editar || null; meuDolar.confirmar = null;
-    meuDolar.so = meuDolar.soProx || null; meuDolar.soProx = null;
+    meuDolar.so = meuDolar.soProx || null; meuDolar.soProx = null; meuDolar.voltar = false;
     var f = abrirFolha('<div id="md"></div>', true);
     desenharMeuDolar(f);
     if (editar) setTimeout(function () { var i = $('#md #f-data'); if (i) i.focus(); }, 300); // 13/12: veio de "Pôr a data"
@@ -4295,9 +4298,13 @@
     var p = perfil(), cot = cotAgora();
     // 16/12 (Diego): vinda da seta da conta na aba Meu dólar, a folha mostra só aquela conta (anotado com, cenários,
     // editar e excluir), sem repetir título, lado, lista, "+ Anotar" e o aviso que a aba já mostra
-    var so = AG2 && meuDolar.so ? vencs().filter(function (x) { return x.id === meuDolar.so; })[0] : null; if (!so) meuDolar.so = null;
+    var so = AG2 && meuDolar.so ? vencs().filter(function (x) { return x.id === meuDolar.so; })[0] : null;
+    // o valor da tela de entrada, ainda sem data, também abre a Sua conta (com o aviso de que falta a data)
+    if (!so && AG2 && meuDolar.so === 'perfil' && !vencs().length && p && p.valor && p.lado !== 'acompanha') so = { id: 'perfil', lado: p.lado, tipo: p.objetivo === 'viagem' ? 'viagem' : null, valor: p.valor, moeda: p.moeda, data: '', cotAnotada: p.cotAnotada, em: p.em };
+    if (!so) meuDolar.so = null;
     // 17/12 (Diego): o $pot pequeno, em movimento, no topo da Sua conta (como no alto do Meu dólar)
-    var h = so ? '<div class="md-cab md-so"><h3>Sua conta</h3>' + (window.SpotDesenho ? '<div class="md-spot" aria-hidden="true">' + SpotDesenho.svg('md-') + '</div>' : '') + '</div>' : '<div class="md-cab"><h3>Meu dólar</h3><button type="button" class="md-lado" data-meu-lado>' + rotuloLado() + '</button></div>' +
+    if (!so) meuDolar.voltar = false;
+    var h = so ? (meuDolar.voltar ? '<button type="button" class="md-voltar" data-md-voltar>' + SETA_E + 'Todas as contas</button>' : '') + '<div class="md-cab md-so"><h3>Sua conta</h3>' + (window.SpotDesenho ? '<div class="md-spot" aria-hidden="true">' + SpotDesenho.svg('md-') + '</div>' : '') + '</div>' : '<div class="md-cab"><h3>Meu dólar</h3><button type="button" class="md-lado" data-meu-lado>' + rotuloLado() + '</button></div>' +
       (so ? '' : '<p class="folha-sub md-sub">Cada conta com o valor e a data. O $pot mostra quanto ela vale hoje.</p>');
     // 04/12 (Diego): sem "Operações fechadas", porque o app não executa operação
     meuDolar.aba = 'venc';
@@ -4371,6 +4378,14 @@
     if (ok) ok.onclick = function () {
       var fv = md.querySelector('#f-valor'), moeda = fv.dataset.cur === 'BRL' ? 'BRL' : undefined, v = lerUSD(fv.value, !!moeda), dt = md.querySelector('#f-data').value;
       if (!v) return md.querySelector('#f-valor').focus(); if (!/^\d{4}-\d{2}-\d{2}$/.test(dt)) return md.querySelector('#f-data').focus();
+      // 17/12 noite (Diego: "o sistema deixou eu anotar uma data que já passou, 10/12"): o iPhone ignora o min do campo de data.
+      // Conta nova ou data trocada não pode ficar no passado (uma conta antiga que já venceu pode ser editada sem mexer na data)
+      var exD = lerLista('spot-vencs').filter(function (x) { return x.id === ok.dataset.id; })[0];
+      if (dt < hojeBR() && !(exD && exD.data === dt)) {
+        var fd = md.querySelector('#f-data'), er = md.querySelector('.md-erro-data');
+        if (!er) { er = document.createElement('p'); er.className = 'md-erro-data'; er.setAttribute('role', 'alert'); fd.closest('.md-duas').insertAdjacentElement('afterend', er); }
+        er.textContent = 'Essa data já passou. Escolha hoje ou uma data à frente.'; fd.classList.add('erro'); fd.focus(); return;
+      }
       var tp = sel('data-f-tipo') || 'pagar', id = ok.dataset.id, l = lerLista('spot-vencs'), desc = md.querySelector('#f-desc').value.trim().slice(0, 40);
       var ex = l.filter(function (x) { return x.id === id; })[0];
       if (ex) {
@@ -4401,6 +4416,8 @@
     var md = e.target.closest('#md'); if (!md) return;
     var t;
     if ((t = e.target.closest('[data-md-aba]'))) { meuDolar.aba = t.dataset.mdAba; meuDolar.form = null; }
+    else if (AG2 && (t = e.target.closest('[data-md-abrir]'))) { meuDolar.so = t.dataset.mdAbrir; meuDolar.voltar = true; meuDolar.abrir = null; meuDolar.confirmar = null; conta('meu-dolar/sua-conta'); var fl0 = $('#folha'); if (fl0) fl0.scrollTop = 0; }
+    else if ((t = e.target.closest('[data-md-voltar]'))) { meuDolar.so = null; meuDolar.voltar = false; meuDolar.confirmar = null; meuDolar.editar = null; }
     else if ((t = e.target.closest('[data-md-abrir]'))) { meuDolar.abrir = meuDolar.abrir === t.dataset.mdAbrir ? null : t.dataset.mdAbrir; meuDolar.confirmar = null; if (meuDolar.abrir) conta('meu-dolar/cenarios'); }
     else if ((t = e.target.closest('[data-md-form]'))) { meuDolar.pre = null; meuDolar.form = t.dataset.mdForm || null; meuDolar.editar = null; meuDolar.confirmar = null; if (meuDolar.form) meuDolar.abrir = null; }
     else if ((t = e.target.closest('[data-md-nao]'))) { meuDolar.confirmar = null; }
@@ -5155,7 +5172,16 @@
         // 16/12 (Diego): "texto colado no valor". Cada número ganha o seu rótulo em cima, lado a lado, com respiro
         (cc ? '<span class="mu-par"><span class="mu-hoje"><small>' + (emBRL(top) ? 'Em dólar hoje' : 'Em reais hoje') + '</small><strong>' + cc.txt + '</strong></span>' +
           (dfOk ? '<span class="mu-dif c-' + df.cls + '"><small>Desde ' + esc(quandoAnotou(top.em || Date.now())) + '</small><strong class="selo-var c-' + df.cls + '">' + (df.v > 0 ? '▲ ' : '▼ ') + esc(df.txt) + '</strong></span>' : '<span class="mu-dif"><small>Dólar agora</small><strong>R$ ' + F.num(cot, 4) + '</strong></span>') + '</span>' : '') +
-        '<span class="mu-seta" aria-hidden="true">' + SETA_D + '</span></button>';
+        '<span class="mu-seta" aria-hidden="true">' + SETA_D + '</span>' +
+        // 17/12 noite (Diego: "o usuário vê Seu dólar e não sabe que tem mais"): com duas contas ou mais, o pé do cartão
+        // diz quantas são e quanto somam; a conta que vence primeiro continua grande, em cima
+        (function () {
+          var todas = fut.slice(); if (sd && todas.indexOf(sd) < 0) todas.push(sd);
+          if (todas.length < 2) return '';
+          var tl = totaisLado(todas, cot);
+          return '<span class="mu-todas"><i class="mu-pilha" aria-hidden="true"></i><span><b>' + todas.length + ' contas</b>' +
+            tl.map(function (c) { return ' · ' + c.rot.toLowerCase() + ' <b>' + esc(c.val) + '</b>'; }).join('') + '</span><em>Ver todas' + SETA_D + '</em></span>';
+        })() + '</button>';
     } else {
       r1 = 'Anotar';
       b1 += '<div class="mu-hero mu-vazio"><b>Quanto vale o seu dólar hoje?</b><p>Anote o valor e a data da sua conta em dólar. O $pot mostra quanto ela vale em reais e avisa antes do dia.</p><button type="button" class="mu-verde" data-mu-nova>Anotar valor e data</button></div>';
@@ -5269,7 +5295,10 @@
     }
     if (e.target.closest('[data-mu-alerta]')) { e.stopPropagation(); folhaAlerta(); return; }
     if (e.target.closest('[data-mu-nova]')) { e.stopPropagation(); meuDolar.form = 'venc'; folhaMeuDolar('venc'); return; }
-    if ((b = e.target.closest('[data-mu-conta]'))) { e.stopPropagation(); meuDolar.form = null; meuDolar.abrir = b.dataset.muConta || null; meuDolar.soProx = b.classList.contains('mu-hero') ? b.dataset.muConta || null : null; folhaMeuDolar('venc', b.dataset.muConta === 'perfil' ? 'perfil' : null); return; }
+    if ((b = e.target.closest('[data-mu-conta]'))) { e.stopPropagation(); meuDolar.form = null;
+      // 17/12 noite (Diego): o cartão Seu dólar abre o Meu dólar com TODAS as contas (a pessoa vê que tem mais de uma);
+      // cada conta da lista, e cada item de Próximos vencimentos, abre a Sua conta daquela conta
+      var heroT = b.classList.contains('mu-hero'); meuDolar.abrir = heroT ? null : b.dataset.muConta || null; meuDolar.soProx = heroT ? null : b.dataset.muConta || null; folhaMeuDolar('venc', b.dataset.muConta === 'perfil' ? 'perfil' : null); return; }
   }, true);
   function folhaCheck(fase) {
     var ev = eventoCheck();

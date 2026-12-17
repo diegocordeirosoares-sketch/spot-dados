@@ -303,6 +303,13 @@
       "nivel": "critico",
       "area": "telas",
       "web": true
+    },
+    {
+      "nome": "Meu dólar com várias contas (Diego 17/12 noite): cartão Seu dólar diz quantas contas e quanto somam, abre a lista de todas; cada conta abre a Sua conta; data no passado não é anotada",
+      "cmd": "node ferramentas/teste-meu-contas.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
     }
   ]
 }
