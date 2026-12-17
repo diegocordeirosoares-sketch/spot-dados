@@ -99,7 +99,17 @@
       "criadoEm": "2026-12-17T10:41:08-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-17T10:41:08-03:00"
+    },
+    {
+      "id": "20261217-140933-alerta-motivo-34a5",
+      "tipo": "alerta-motivo",
+      "titulo": "Por que o dólar perdeu força",
+      "texto": "*POR QUE O DÓLAR PERDEU FORÇA - 17/12*\n\nDólar recua 0,7% desde o pico da manhã e renova a mínima do dia (14h09) ▼\n\n• *Exterior:* dólar segue fraco no mundo e as bolsas de Nova York sobem com o setor de tecnologia.\n• *Brasil:* Ibovespa na máxima do dia, com alta de 1,3%; sem notícia nova confirmada para o câmbio.",
+      "resumo": "Dólar recua 0,7% desde o pico da manhã",
+      "criadoEm": "2026-12-17T14:09:33-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-17T14:09:33-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-17T10:41:08-03:00"
+  "atualizadoEm": "2026-12-17T14:09:33-03:00"
 }
