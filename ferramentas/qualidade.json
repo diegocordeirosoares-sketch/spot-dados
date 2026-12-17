@@ -247,6 +247,13 @@
       "nivel": "critico",
       "area": "telas",
       "web": true
+    },
+    {
+      "nome": "Gráfico do Dia pela manhã (1 ou poucos pontos): taxas no eixo, linha até agora, ontem e fatos na linha (Diego 17/12)",
+      "cmd": "node ferramentas/teste-grafico-manha.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
     }
   ]
 }
