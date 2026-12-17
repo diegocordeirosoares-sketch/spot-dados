@@ -275,6 +275,13 @@
       "nivel": "critico",
       "area": "telas",
       "web": true
+    },
+    {
+      "nome": "Vídeo do áudio no app de teste (Diego 17/12): o TestFlight baixa o vídeo do desenho novo (foto do Diego), a loja segue com o de sempre",
+      "cmd": "node ferramentas/teste-video-previa.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
     }
   ]
 }

@@ -3204,3 +3204,9 @@ body.ag2:not(.largo) #p-mesa .mesa-cards.ag2-um>.mc{align-self:flex-start}
 /* 17/12 (Diego): "Anotar como conta" no Fazer a conta, botão de contorno acima do WhatsApp */
 .folha .calc-anotar{margin-top:14px;border:1.5px solid #2FA866;color:#2FA866;background:none}
 body.ag2 .folha-clara .calc-anotar{color:#1E7A47;border-color:#2FA866}
+/* 17/12 (Diego): $pot pequeno em movimento no topo da Sua conta, à direita do título */
+.md-cab.md-so{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.md-cab.md-so .md-spot{width:64px;flex:0 0 64px;margin:-6px 4px -10px 0}
+.md-cab.md-so .md-spot svg{display:block;width:100%;height:auto;overflow:visible}
+.md-cab.md-so .md-spot{position:relative;height:58px;margin:0}
+.md-cab.md-so .md-spot svg{position:absolute;left:0;top:0}

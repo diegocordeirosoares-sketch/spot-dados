@@ -7,6 +7,9 @@ const { chromium } = require('playwright');
 const RAIZ = path.resolve(__dirname, '..'), FPS = 6;
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
 const URL_APP = arg('--url', 'http://localhost:8765/app/'), SO = arg('--so', null), REFAZER = process.argv.includes('--refazer');
+// 17/12 (Diego): o app de teste (/app-previa/, TestFlight) tem o desenho novo do áudio (foto do Diego ao lado do $pot).
+// Com --sufixo .previa o vídeo sai desse app em audios/<nome>.previa.mp4, e o app da loja segue com o seu audios/<nome>.mp4.
+const SUFIXO = arg('--sufixo', '');
 
 function audiosParaFazer() {
   const lista = [], vistos = new Set();
@@ -18,7 +21,7 @@ function audiosParaFazer() {
     const nome = path.basename(new URL(a.url, 'https://x/').pathname);
     if (!/\.(m4a|mp3|aac|wav|ogg)$/i.test(nome) || vistos.has(nome)) return false; vistos.add(nome);
     if (SO && nome !== SO) return false;
-    a.arq = path.join(RAIZ, 'audios', nome); a.mp4 = a.arq.replace(/\.[^.]+$/, '.mp4');
+    a.arq = path.join(RAIZ, 'audios', nome); a.mp4 = a.arq.replace(/\.[^.]+$/, SUFIXO + '.mp4');
     return fs.existsSync(a.arq) && (REFAZER || !fs.existsSync(a.mp4));
   });
 }

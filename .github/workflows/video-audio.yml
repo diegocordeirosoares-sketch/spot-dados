@@ -4,7 +4,7 @@ name: Vídeo do áudio
 on:
   push:
     branches: [main]
-    paths: [diego.json, 'audios/**', ferramentas/video_audio.js, app/lib/cartao-imagem.js, .github/workflows/video-audio.yml]
+    paths: [diego.json, 'audios/**', ferramentas/video_audio.js, app/lib/cartao-imagem.js, app-previa/lib/cartao-imagem.js, .github/workflows/video-audio.yml]
   workflow_dispatch:
     inputs:
       refazer: { description: 'Refazer os vídeos que já existem (sim/não)', default: 'não' }
@@ -24,6 +24,8 @@ jobs:
       - run: |
           (python3 -m http.server 8765 >/dev/null 2>&1 &) ; sleep 2
           node ferramentas/video_audio.js ${{ github.event.inputs.refazer == 'sim' && '--refazer' || '' }}
+          # 17/12 (Diego): o app de teste (TestFlight, /app-previa/) tem o desenho novo; o vídeo dele sai em audios/<nome>.previa.mp4
+          if [ -d app-previa ]; then node ferramentas/video_audio.js --url http://localhost:8765/app-previa/ --sufixo .previa ${{ github.event.inputs.refazer == 'sim' && '--refazer' || '' }}; fi
       - run: |
           git add -A audios
           git diff --cached --quiet && { echo "nada mudou"; exit 0; }

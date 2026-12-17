@@ -91,6 +91,12 @@ const FIX = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'hoje-ma
   ok(selo && selo.cor === 'rgb(30, 122, 71)', 'Sua conta: selo verde escuro no fundo claro (' + (selo && selo.cor) + ')');
   ok(selo && selo.dentro, 'Sua conta: selo dentro da caixa');
   ok(selo && selo.umaLinha, 'Sua conta: o valor do selo não parte em duas linhas');
+  // 17/12 (Diego): o $pot pequeno, em movimento, no topo da Sua conta, ao lado do título e dentro da folha
+  const sp = await p.evaluate(() => { const w = document.querySelector('.md-so .md-spot'), g = w && w.querySelector('svg'), h = document.querySelector('.md-so h3'), fo = document.querySelector('#md') && document.querySelector('#md').parentElement; if (!g || !h || !fo) return null; const a = g.getBoundingClientRect(), t = h.getBoundingClientRect(), f = fo.getBoundingClientRect();
+    return { vivo: w.classList.contains('spot-vivo') && getComputedStyle(g).animationName !== 'none', alt: a.height, aoLado: a.left > t.right && a.top < t.bottom && a.bottom > t.top, dentro: a.top >= f.top - 1 && a.right <= f.right + 1, pos: [a.top, a.right, f.top, f.right].map(Math.round).join(' ') }; });
+  ok(sp && sp.vivo, 'Sua conta: $pot no topo, em movimento');
+  ok(sp && sp.alt <= 70 && sp.aoLado, 'Sua conta: $pot pequeno, ao lado do título (' + (sp && Math.round(sp.alt)) + ' px)');
+  ok(sp && sp.dentro, 'Sua conta: $pot dentro da folha (não sobe para o X) (' + (sp && sp.pos) + ')');
   // 7) (Diego 17/12, 14h20) Semana, Mês e Ano: a linha de PTAX/dias em cima não pode empurrar o Entenda para trás da foto;
   // e o botão de enviar do Ano manda o gráfico de 12 meses (antes mandava o cartão do Dia)
   await p.evaluate(() => { const f = document.querySelector('[data-fechar]'); if (f) f.click(); }); await p.waitForTimeout(500);
