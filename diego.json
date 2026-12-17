@@ -42,7 +42,17 @@
       "criadoEm": "2026-12-17T07:53:03-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-17T07:53:03-03:00"
+    },
+    {
+      "id": "20261217-082439-dado-b3d5",
+      "tipo": "dado",
+      "titulo": "Resultado · Relatório do Banco Central - 17/12",
+      "texto": "*RESULTADO - Relatório do Banco Central - 17/12*\n\n*O que o BC projetou*\n• *PIB de 2027:* alta de 0,7%, ante 1,4% na projeção anterior\n• *PIB de 2026:* alta de 1,7%, ante 1,8%\n• *Crédito em 2026:* alta de 7,5%, ante 9,1%\n• *Contas externas em 2026:* déficit de US$ 65 bilhões, ante US$ 60 bilhões\n• *Investimento estrangeiro direto em 2026:* US$ 90 bilhões, ante US$ 75 bilhões\n\n*Leitura:* o BC vê a economia perdendo fôlego em 2027, mas com mais investimento estrangeiro entrando no país. Às 11h, Gabriel Galípolo comenta o relatório. O mercado abre às 9h.",
+      "resumo": "BC corta a projeção do PIB de 2027 de 1,4% para 0,7%",
+      "criadoEm": "2026-12-17T08:24:39-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-17T08:24:39-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-17T07:53:03-03:00"
+  "atualizadoEm": "2026-12-17T08:24:39-03:00"
 }
