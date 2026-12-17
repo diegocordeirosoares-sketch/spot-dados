@@ -89,7 +89,17 @@
       "criadoEm": "2026-12-17T10:26:26-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-17T10:26:26-03:00"
+    },
+    {
+      "id": "20261217-104108-dado-62bf",
+      "tipo": "dado",
+      "titulo": "Resultado · Juros na Europa - 17/12",
+      "texto": "*RESULTADO - Juros na Europa - 17/12*\n\n• *Decisão:* o Banco Central Europeu subiu os juros em 0,25 ponto percentual, para 2,75% ao ano, como esperado\n• *Inflação projetada:* 3,1% em 2026 e 3,1% em 2027\n• *Tom:* riscos de inflação ainda são de alta, mas estão mais equilibrados\n\n*Leitura:* decisão sem surpresa e tom moderado. O euro ganha um pouco de força e o dólar segue fraco no mundo.\n\n*Dólar agora (10h41):* -0,8% ▼",
+      "resumo": "BCE sobe os juros para 2,75% ao ano, como esperado",
+      "criadoEm": "2026-12-17T10:41:08-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-17T10:41:08-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-17T10:26:26-03:00"
+  "atualizadoEm": "2026-12-17T10:41:08-03:00"
 }
