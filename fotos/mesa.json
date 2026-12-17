@@ -1,102 +1,6 @@
 {
  "versao": 1,
  "dias": {
-  "2026-12-09": {
-   "url": "fotos/mesa-2026-12-09.jpg",
-   "credito": "Marcello Casal Jr/Agência Brasil",
-   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/copom-mantem-juros-basicos-em-1375-ao-ano-por-segunda-vez-seguida",
-   "titulo": "Copom mantém juros básicos em 13,75% ao ano pela segunda vez seguida",
-   "imagem": "https://imagens.ebc.com.br/ub_gbw1C7CK4fmjXuu2iZ-lvGi0=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/banco_central_abr_30091923894.jpg?itok=r4u1sRkJ",
-   "assunto": "Fluxo cambial semanal"
-  },
-  "2026-12-09:tx:20261209-063038-expectativa-a93c": {
-   "url": "fotos/mesa-2026-12-09-tx-20261209-063038-expectativa-a93c.jpg",
-   "credito": "Valter Campanato/Agência Brasil",
-   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/dolar-cai-apenas-024-com-reacao-pacote-fiscal",
-   "titulo": "Dólar tem leve queda e cai 0,24% com reação a pacote fiscal",
-   "imagem": "https://imagens.ebc.com.br/ABCzDV1BNGLK1WelR64FGvUJtDs=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/dolar_moeda_0803221211.jpg?itok=9aRcSX3F",
-   "assunto": "Expectativa do dólar · 09/12"
-  },
-  "2026-12-09:tx:20261209-063040-vies-2174": {
-   "url": "fotos/mesa-2026-12-09-tx-20261209-063040-vies-2174.jpg",
-   "credito": "Rafa Neddermeyer/Agência Brasil",
-   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/dolar-cai-070-e-fecha-abaixo-de-r-570-em-dia-de-copom",
-   "titulo": "Dólar cai 0,70% e fecha abaixo de R$ 5,70 em dia de Copom",
-   "imagem": "https://imagens.ebc.com.br/HC6PhNU9RZRnPT1Tu5Kjxdw5jRA=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/2026/07/20/20190310_162000.jpg?itok=Jyj9cZ7G",
-   "assunto": "Viés para a abertura · 09/12"
-  },
-  "2026-12-09:tx:20261209-063043-agenda-1fd5": {
-   "url": "fotos/mesa-2026-12-09-tx-20261209-063043-agenda-1fd5.jpg",
-   "credito": "José Cruz/Agência Brasil",
-   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/setor-produtivo-e-centrais-sindicais-criticam-manutencao-da-taxa-selic",
-   "titulo": "Setor produtivo e centrais sindicais criticam manutenção da Taxa Selic",
-   "imagem": "https://imagens.ebc.com.br/AbfzFSG3vlCZz5MeKu3cWN1t4Ws=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/real_moedadinheiro_jfcrz_abr_1701220045_1.jpg?itok=zk8i9xAS",
-   "assunto": "Agenda do câmbio · 09/12"
-  },
-  "2026-12-09:tx:20261209-084555-expectativa-fa65": {
-   "url": "fotos/mesa-2026-12-09-tx-20261209-084555-expectativa-fa65.jpg",
-   "credito": "Rafa Neddermeyer/Agência Brasil",
-   "link": "https://agenciabrasil.ebc.com.br/geral/noticia/2026-12/agencia-brasil-ganha-o-primeiro-lugar-no-premio-caudf-de-jornalismo",
-   "titulo": "Agência Brasil ganha o primeiro lugar no Prêmio CAU/DF de Jornalismo",
-   "imagem": "https://imagens.ebc.com.br/XWrdPG4vwi1JoxVwO28lAumBbGk=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/2026/01/25/img_2981.jpg.jpeg?itok=KokJ0kpg",
-   "assunto": "Expectativa do dólar hoje - 09/12 (8h45)"
-  },
-  "2026-12-09:tx:20261209-115038-alerta-6e9e": {
-   "url": "fotos/mesa-2026-12-09-tx-20261209-115038-alerta-6e9e.jpg",
-   "credito": "Valter Campanato/Agência Brasil",
-   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/dolar-cai-apenas-024-com-reacao-pacote-fiscal",
-   "titulo": "Dólar tem leve queda e cai 0,24% com reação a pacote fiscal",
-   "imagem": "https://imagens.ebc.com.br/ABCzDV1BNGLK1WelR64FGvUJtDs=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/dolar_moeda_0803221211.jpg?itok=9aRcSX3F",
-   "assunto": "🔻 USD/BRL -0,7%"
-  },
-  "2026-12-09:tx:20261209-115057-alerta-motivo-8afc": {
-   "url": "fotos/mesa-2026-12-09-tx-20261209-115057-alerta-motivo-8afc.jpg",
-   "credito": "Lula Marques/Agência Brasil",
-   "link": "https://agenciabrasil.ebc.com.br/politica/noticia/2026-12/relator-exclui-taxacao-de-alta-renda-do-agro-de-pacote-fiscal",
-   "titulo": "Relator exclui taxação de alta renda do agro de pacote fiscal",
-   "imagem": "https://imagens.ebc.com.br/YaEdoXATqJSnoqhL7QChEGIdzhI=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/claudio_cajado-4.jpg?itok=Gf7RURxV",
-   "assunto": "Por que o dólar caiu"
-  },
-  "2026-12-09:tx:20261209-155031-expectativa-dado-4893": {
-   "url": "fotos/mesa-2026-12-09-tx-20261209-155031-expectativa-dado-4893.jpg",
-   "credito": "Marcelo Camargo/Agência Brasil",
-   "link": "https://agenciabrasil.ebc.com.br/geral/noticia/2026-12/pm-nao-encontra-explosivos-em-carro-apos-ameaca-em-frente-ao-itamaraty",
-   "titulo": "PM não encontra explosivos em carro após ameaça em frente ao Itamaraty",
-   "imagem": "https://imagens.ebc.com.br/usiKFJV6gWyy3wBdOuSSNs1KhiQ=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/2026/12/08/mcm_4597.jpg-2.jpg?itok=05_kBRHD",
-   "assunto": "Expectativa - Juros nos EUA (16h)"
-  },
-  "2026-12-09:tx:20261209-160705-dado-d9cc": {
-   "url": "fotos/mesa-2026-12-09-tx-20261209-160705-dado-d9cc.jpg",
-   "credito": "Marcello Casal Jr/Agência Brasil",
-   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/mercado-eleva-previsao-da-inflacao-para-518-em-2026",
-   "titulo": "Mercado eleva previsão da inflação para 5,18% em 2026",
-   "imagem": "https://imagens.ebc.com.br/5ACOjU0BmGT_Z-dyrOe8MeNxubI=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/economia_1609210412_0.jpg?itok=pEt_terf",
-   "assunto": "Resultado - Juros nos EUA"
-  },
-  "2026-12-09:tx:20261209-170045-dado-7d9b": {
-   "url": "fotos/mesa-2026-12-09-tx-20261209-170045-dado-7d9b.jpg",
-   "credito": "Joédson Alves/Agência Brasil",
-   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/sinal-5g-supera-meta-e-alcanca-mais-de-160-milhoes-de-brasileiros",
-   "titulo": "Sinal 5G supera meta e alcança mais de 160 milhões de brasileiros",
-   "imagem": "https://imagens.ebc.com.br/IHcnTTgXHHD6cNvx_TVNpP3UG1g=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/2025/01/21/_o2a0556.jpg?itok=nIBBH2cz",
-   "assunto": "Entrevista do presidente do Fed"
-  },
-  "2026-12-09:tx:20261209-175049-fechamento-465f": {
-   "url": "fotos/mesa-2026-12-09-tx-20261209-175049-fechamento-465f.jpg",
-   "credito": "Bruno Peres/Agência Brasil",
-   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/medidas-atingem-andar-de-cima-diz-boulos-sobre-ajuste-fiscal",
-   "titulo": "“Medidas atingem andar de cima”, diz Boulos sobre ajuste fiscal",
-   "imagem": "https://imagens.ebc.com.br/2xmxStGDsG3DhnNo476wsl8WyRE=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/2026/12/09/_mg_1134.jpg?itok=k10I9-Wh",
-   "assunto": "Fechamento · 09/12"
-  },
-  "2026-12-09:tx:20261209-190253-dado-8ed4": {
-   "url": "fotos/mesa-2026-12-09-tx-20261209-190253-dado-8ed4.jpg",
-   "credito": "Marcello Casal Jr/Agência Brasil",
-   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/poupanca-tem-maior-retirada-em-novembro-desde-1995",
-   "titulo": "Poupança tem maior retirada em novembro desde 1995",
-   "imagem": "https://imagens.ebc.com.br/vMUs6QwRg6q8zZFNwIhXBUqh8H8=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/poupanca_cofrinho_cofre_moeda_0710202082.jpg?itok=2wJHkVKh",
-   "assunto": "Resultado - Copom"
-  },
   "2026-12-10": {
    "url": "fotos/mesa-2026-12-10.jpg",
    "credito": "Marcelo Camargo/Agência Brasil",
@@ -544,6 +448,14 @@
    "titulo": "Fazenda: Trabuco manterá chefes da Receita Federal e da PGFN",
    "imagem": "https://imagens.ebc.com.br/-fdrD2qpRl4ASFSeXwZYbdVN1Jw=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/fazenda_05.12.jpg?itok=Lkmf8Sml",
    "assunto": "Fechamento do câmbio - 16/12"
+  },
+  "2026-12-17": {
+   "url": "fotos/mesa-2026-12-17.jpg",
+   "credito": "Rafa Neddermeyer/Agência Brasil",
+   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/bolsa-volta-cair-e-fecha-no-menor-nivel-desde-janeiro",
+   "titulo": "Bolsa volta a cair e fecha no menor nível desde janeiro",
+   "imagem": "https://imagens.ebc.com.br/J1s9VLw3udVm8bUyu_s0hnBSBug=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/2026/07/10/_raf1037_1.jpg?itok=0kwDCPe7",
+   "assunto": "Futuros de Nova York sobem com anúncios bilionários de Samsung, Apple e Anthropic"
   }
  }
 }
