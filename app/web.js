@@ -53,6 +53,21 @@
   function serieDoDia() {
     return buscarJSON(URL_SERIE, 8000).catch(function () { return null; });
   }
+  // 17/12 noite (Diego: "o app mostra queda de 1,94%, na internet está 1,59%"): a base da variação era o preço de ontem
+  // às 17h que a rotina da manhã guarda como "fechamento" (5,776), mas o dólar anda até as 18h (fechou perto de 5,763).
+  // O fechamento de ontem passa a ser o último preço que o nosso servidor gravou ontem (ele grava até as 18h).
+  // Ontem não muda mais: fica guardado no aparelho e só é buscado uma vez por dia.
+  function fechamentoDeOntem() {
+    var dia = utilAnterior(hojeBR()), g = ler('spot-fech-ontem');
+    if (g && g.dia === dia && g.valor > 1) return Promise.resolve(g);
+    return buscarJSON(URL_SERIE + '?dia=' + dia, 8000).then(function (s) {
+      var p = s && s.dia === dia && Array.isArray(s.pontos) ? s.pontos.filter(function (x) { return x && x.valor > 1 && x.em && x.em.slice(11, 16) <= '18:05'; }) : [];
+      // só vale com a linha do dia quase inteira (o último ponto depois das 17h30); senão fica a base da edição
+      if (!p.length || p[p.length - 1].em.slice(11, 16) < '17:30') return null;
+      var f = { dia: dia, valor: +p[p.length - 1].valor, em: p[p.length - 1].em };
+      guardar('spot-fech-ontem', f); return f;
+    }).catch(function () { return null; });
+  }
   function mesclar(d, s) {
     if (!d || !s || !Array.isArray(s.pontos) || s.dia !== d.edicao.data) return d;
     var ref = d.cotacao && (d.cotacao.valor || d.cotacao.fechamentoAnterior), x = JSON.parse(JSON.stringify(d));
@@ -81,8 +96,12 @@
     return c.fechamentoAnterior || c.valor || null;
   }
   function buscar() {
-    return Promise.all([pegar('hoje.json'), pegar('diego.json'), viva(), serieDoDia()]).then(function (r) {
+    return Promise.all([pegar('hoje.json'), pegar('diego.json'), viva(), serieDoDia(), fechamentoDeOntem()]).then(function (r) {
       var d = valido(r[0]) ? mesclar(r[0], r[3]) : ultimo.d, dg = r[1] || ultimo.dg;
+      var fo = r[4], c0 = d && d.cotacao, ref0 = c0 && (c0.valor || c0.fechamentoAnterior);
+      if (fo && ref0 && Math.abs(fo.valor / ref0 - 1) > 0.03) fo = null;
+      // a edição de hoje passa a ter o fechamento de verdade de ontem (linha "Ontem" do gráfico e base da variação)
+      if (fo && d && d.edicao && d.edicao.data === hojeBR() && c0) { d = Object.assign({}, d, { cotacao: Object.assign({}, c0, { fechamentoAnterior: fo.valor }) }); }
       if (d) { ultimo.d = d; guardar('spot-hoje', d); }
       if (dg) { ultimo.dg = dg; guardar('spot-diego', dg); }
       // 12/12: o diego.json de um dia que já passou vale para aquele dia na Mesa enquanto o histórico não sai
@@ -98,7 +117,9 @@
       // 13/12 (auditoria): a base é o último fechamento ANTES do dia da série. Se a edição ainda é de um dia
       // anterior (segunda de manhã com a edição de sexta), esse fechamento é o da própria edição (cotacao.valor),
       // não o fechamentoAnterior dela (quinta), que invertia o sinal da variação.
-      if (!v) v = doServidor(r[3], baseServidor(d, r[3]));
+      // 17/12 noite: a variação de hoje é sempre contra o mesmo fechamento de ontem (a AwesomeAPI usa a base dela)
+      if (v && fo && v.data === hojeBR()) v.variacaoPct = (v.valor / fo.valor - 1) * 100;
+      if (!v) v = doServidor(r[3], fo && r[3] && r[3].dia === hojeBR() ? fo.valor : baseServidor(d, r[3]));
       if (v) v.atrasoMin = v.fonte === 'AwesomeAPI' ? 1 : 5;
       // 13/12 (auditoria): sem as duas fontes, fica a última taxa ao vivo de HOJE guardada no aparelho (com o horário
       // dela), em vez de voltar ao ponto da edição de horas atrás. O alerta só dispara com taxa de até 15 min.

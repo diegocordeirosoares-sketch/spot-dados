@@ -33,17 +33,19 @@ const CASOS = [
       const taxas = [...svg.querySelectorAll('text')].filter(t => /^\d,\d{3}$/.test(t.textContent.trim())).map(t => { const q = t.getBoundingClientRect(); return { x0: q.left, x1: q.right, y: q.top, vis: q.width > 0 && q.left >= sb.left - 1 && getComputedStyle(t).display !== 'none' && +getComputedStyle(t).opacity > 0 }; });
       const linha = svg.querySelector('path.linha'), esp = svg.querySelector('path.linha-espera');
       const comp = el => el ? el.getTotalLength() : 0;
-      const bx = [linha, esp].filter(Boolean).map(e => e.getBBox()), yLo = Math.min(...bx.map(q => q.y)), yHi = Math.max(...bx.map(q => q.y + q.height));
+      const lo = svg.querySelector('line.ontem'), yOntem = lo ? +lo.getAttribute('y1') : null, nt = svg.querySelector('text.pre-ab');
       const fatos = [...svg.querySelectorAll('.market-point.fato')].map(g => { const m = g.transform.baseVal.consolidate(); return m ? m.matrix.f : null; });
-      return { taxas, compLinha: comp(linha) + comp(esp), temEsp: !!esp, ontem: !!svg.querySelector('line.ontem'), yLo, yHi, fatos };
+      return { taxas, compLinha: comp(linha) + comp(esp), ontem: !!lo, yOntem, nota: nt ? nt.textContent : '', fatos };
     });
     ok(!!r, caso.nome + ': gráfico do Dia desenhado');
     if (r) {
       ok(r.taxas.filter(t => t.vis).length >= 2, caso.nome + ': taxas no eixo esquerdo (' + r.taxas.filter(t => t.vis).length + ')');
-      ok(r.compLinha > 120, caso.nome + ': há linha (' + Math.round(r.compLinha) + ' px)');
-      ok(r.temEsp, caso.nome + ': linha segue até a hora de agora');
+      // 17/12 noite (decisão do Diego, cartão "Sem linha até as 9h"): antes das 9h a linha do pregão não começa; ficam a
+      // escala, a linha de ontem, os fatos da manhã sobre ela e a nota "A linha do dia começa às 9h"
+      ok(r.compLinha === 0, caso.nome + ': nenhuma linha azul antes das 9h (' + Math.round(r.compLinha) + ' px)');
+      ok(/começa às 9h/.test(r.nota), caso.nome + ': nota "' + r.nota + '"');
       ok(r.ontem, caso.nome + ': linha do fechamento de ontem aparece');
-      ok(r.fatos.length >= 2 && r.fatos.every(y => y != null && y >= r.yLo - 3 && y <= r.yHi + 3), caso.nome + ': fatos da manhã em cima da linha');
+      ok(r.fatos.length >= 2 && r.fatos.every(y => y != null && Math.abs(y - r.yOntem) < 3), caso.nome + ': fatos da manhã sobre a linha de ontem');
     }
     await ctx.close();
   }

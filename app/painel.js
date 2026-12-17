@@ -224,7 +224,10 @@
     var faixaTxt = '<span>Faixa do dia</span><b>' + (vMin != null && vMax != null ? 'R$ ' + F.num(vMin, 3) + ' a ' + F.num(vMax, 3) : 'sem dados') + '</b>';
     return '<div class="fita" data-modo="' + estado.fita + '">' +
       '<div class="fita-graf"><div class="fita-leg leg">' + (AG2 ? '' : legendaHTML(d)) + '</div><div class="fig" id="fig"><svg role="group" aria-label="Gráfico do dólar à vista. Use as setas para ir de um fato a outro."></svg></div><div class="fita-midia" id="fita-midia"></div></div>' +
-      (EM_WEB ? '<div class="fita-semana"><span>Faixa da semana</span><b></b>' + botaoAlerta() + '<button type="button" class="graf-env" data-graf-env aria-label="Enviar o gráfico da semana">' + I_ENVIAR + '</button></div>' : '') +
+      (EM_WEB ? '<div class="fita-semana"><span>Faixa da semana</span><b></b>' + botaoAlerta() + '<button type="button" class="graf-env" data-graf-env aria-label="Enviar o gráfico da semana">' + I_ENVIAR + '</button>' +
+        // 17/12 (Diego no TestFlight: "você sumiu com o +"): Semana, Mês e Ano têm o mesmo + do Dia, que abre a faixa do período
+        (AG2 ? '<button type="button" class="stats-dobra per-dobra" data-dobra-per aria-expanded="' + !!estado.perAberto + '" aria-label="Faixa do período: início, mínima, máxima e variação"><i aria-hidden="true"></i></button>' : '') + '</div>' +
+        (AG2 ? '<div class="per-stats' + (estado.perAberto ? '' : ' recolhido') + '"></div>' : '') : '') +
       (AG2 ? '<div class="fita-faixa ag2-faixa"><div class="ag2-leg leg">' + legendaHTML(d) + '</div><div class="ag2-bts">' + botaoAlerta() + '<button type="button" class="graf-env" data-graf-env aria-label="Enviar o gráfico do dia">' + I_ENVIAR + '</button><button type="button" class="stats-dobra" data-dobra aria-expanded="' + !!estado.statsAberto + '" aria-label="Faixa do dia, abertura, mínima e máxima"><span class="sr">' + faixaTxt + '</span><i aria-hidden="true"></i></button></div></div><div class="ag2-stats">' :
       '<div class="fita-faixa">' + (EM_WEB ? botaoAlerta() + '<button type="button" class="graf-env" data-graf-env aria-label="Enviar o gráfico do dia">' + I_ENVIAR + '</button>' : '') + '<button type="button" class="stats-dobra" data-dobra aria-expanded="' + !!estado.statsAberto + '">' + faixaTxt + '<i aria-hidden="true"></i></button>') +
       '<div class="stats' + (!estado.statsAberto ? ' recolhido' : '') + '">' +
@@ -855,7 +858,22 @@
 
   // 06/12 (Diego): a linha do aviso aparece no Dia, na Semana e no Mês, até o dólar chegar lá ou o cliente tirar.
   // Rótulos à direita, um embaixo do outro quando há mais de um aviso perto (no máximo 4 avisos).
-  function linhasDeAviso(avs, lo, hi, Y, x0, x1, topo, base, foraNaLegenda, evitarX) {
+  // 17/12 (Diego no TestFlight: "o alerta não pode encobrir a linha azul do gráfico, ele deve procurar um espaço"):
+  // quanto da caixa da etiqueta a linha do dólar atravessa. pts = [[x, y], ...] na ordem do tempo
+  function linhaNaCaixa(pts, bx, by, bw, bh) {
+    if (!pts || pts.length < 2) return 0;
+    var n = 0, m = 3;
+    for (var x = bx - m; x <= bx + bw + m; x += 2) {
+      for (var i = 1; i < pts.length; i++) {
+        var a = pts[i - 1], b = pts[i]; if (x < a[0] || x > b[0]) continue;
+        var y = b[0] === a[0] ? Math.min(a[1], b[1]) : a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]);
+        var y2 = b[0] === a[0] ? Math.max(a[1], b[1]) : y;
+        if (y2 >= by - m && y <= by + bh + m) { n++; break; }
+      }
+    }
+    return n;
+  }
+  function linhasDeAviso(avs, lo, hi, Y, x0, x1, topo, base, foraNaLegenda, evitarX, linhaPts) {
     // a linha pontilhada e o valor colado na borda esquerda, na altura da linha (a direita é do ponto de agora e do vídeo).
     // Linhas primeiro, etiquetas por cima; etiquetas muito perto descem para não se cobrir.
     var linhas = '', tags = '', usados = [], caixas = [];
@@ -876,6 +894,23 @@
       // e não fica embaixo da capa do áudio: passa para a direita dela
       else (evitarX || []).forEach(function (ex) { if (tx < ex + 20 && tx + tw > ex - 20) tx = ex + 22; });
       for (var k = 0; k < 6 && usados.some(function (u) { return Math.abs(u - ty) < 17; }); k++) ty += 17;
+      // 17/12: se a linha do dólar passa por baixo da etiqueta, ela anda pela linha do alerta (ou fica logo acima ou abaixo dela)
+      // até achar um trecho livre; a ponta direita fica para o ponto de agora
+      if (dentro && linhaPts && linhaPts.length > 1 && linhaNaCaixa(linhaPts, tx, ty, tw, 16)) {
+        var livre = function (x, y) { return y >= topo - 6 && y <= base - 16 && !usados.some(function (u) { return Math.abs(u - y) < 17; }) &&
+          !(evitarX || []).some(function (ex) { return x < ex + 20 && x + tw > ex - 20; }); };
+        var melhor = null, xs = [];
+        for (var cx = x0 + 2; cx <= x1 - tw - 18; cx += 6) xs.push(cx);
+        [ty, ya - 21, ya + 5].some(function (cy) {
+          return xs.some(function (cx) {
+            if (!livre(cx, cy)) return false;
+            var nb = linhaNaCaixa(linhaPts, cx, cy, tw, 16);
+            if (!melhor || nb < melhor.n) melhor = { x: cx, y: cy, n: nb };
+            return nb === 0;
+          });
+        });
+        if (melhor) { tx = melhor.x; ty = melhor.y; }
+      }
       usados.push(ty); caixas.push({ x: tx, y: ty, w: tw, h: 16 });
       tags += '<g class="aviso-tag"><rect x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '" width="' + tw.toFixed(1) + '" height="16" rx="4"/><text class="aviso-txt" x="' + (tx + 5).toFixed(1) + '" y="' + (ty + 11.5).toFixed(1) + '">' + txt + '</text></g>';
     });
@@ -1042,6 +1077,20 @@
     if (EM_WEB && estado.fita !== 'dia') { var h0 = fig.offsetHeight, r0 = desenharPeriodo(); encaixarFig(fig); return Math.abs(fig.offsetHeight - h0) > 2 ? desenharPeriodo() : r0; }
     var svg = fig.querySelector('svg'), s = d.serie || [], c = d.cotacao;
     var W = fig.clientWidth || 360, H = fig.clientHeight || 170;
+    // 17/12 noite (Diego: "de manhã diz que a partir das 9h tem gráfico, mas às 7h você já começa com uma linha reta"):
+    // a linha do Dia é a do pregão, que abre às 9h. Cotação de antes (madrugada, mercado de fora) não entra.
+    // Até o 1º preço do pregão ficam a escala, a linha de ontem e os fatos da manhã sobre ela, com a nota da abertura.
+    var preAb = null;
+    if (EM_WEB) {
+      var hAgD = F.dataISO(new Date().toISOString()) === hojeData(d) ? horaNum(new Date().toISOString()) : null;
+      var s9 = s.filter(function (p) { return horaNum(p.em) >= 9; });
+      var baseAb = c && (c.fechamentoAnterior || (s.length ? s[s.length - 1].valor : null));
+      if (!s9.length && hAgD != null && hAgD < 18 && baseAb > 1) {
+        preAb = hAgD < 9 ? 'A linha do dia começa às 9h, com o primeiro preço' : 'Esperando o 1º preço do pregão';
+        s9 = [{ em: hojeData(d) + 'T09:00:00-03:00', valor: baseAb }];
+      }
+      s = s9;
+    }
     // 10/12 (Diego: linha "achatada" perto da imagem de compartilhar): a linha começa logo abaixo da taxa de agora; a capa do áudio fica por cima
     var pl = 36, pr = 14, pt = AG2 ? 52 : EM_WEB ? 64 : 22, pb = 22;
     if (EM_WEB) { var cm = $('#fita-midia'); if (cm) cm.innerHTML = ''; }
@@ -1060,6 +1109,7 @@
     var h1 = Math.min(21, Math.max(13, Math.ceil(Math.max.apply(null, fUlt) + 0.2)));
     if (hs[hs.length - 1] > h1) { s = s.filter(function (p) { return horaNum(p.em) <= h1; }); hs = s.map(function (p) { return horaNum(p.em); }); }
     h0 = Math.min(h0, Math.floor(hs[0]));
+    if (preAb) { var fh = fatosDoDia(d).map(function (f) { return horaNum(f.em); }).filter(function (h) { return h < 9; }); if (fh.length) h0 = Math.max(6, Math.floor(Math.min.apply(null, fh))); }
     // 10/12 (Diego: gráfico "deitado, tudo reto"): a escala vai da mínima à máxima do dia; o fechamento de ontem só entra se já estiver perto
     var vals = s.map(function (p) { return p.valor; }), lo0 = Math.min.apply(null, vals), hi0 = Math.max.apply(null, vals);
     // 17/12 (Diego, TestFlight às 8h: "na lateral esquerda não tem as taxas e no gráfico não está mostrando as linhas"):
@@ -1087,20 +1137,23 @@
     for (var hx = h0, passoH = h1 - h0 > 9 ? 2 : 1; hx <= h1; hx += passoH) if (!EM_WEB || hx < h1 - 0.01) g += '<text x="' + X(hx) + '" y="' + (H - 4) + '" text-anchor="middle">' + hx + 'h</text>';
     if (c.fechamentoAnterior && c.fechamentoAnterior >= lo && c.fechamentoAnterior <= hi) g += '<line class="ontem" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(c.fechamentoAnterior) + '" y2="' + Y(c.fechamentoAnterior) + '"/>';
     var xMidia = EM_WEB ? midiaDoDia(hojeData(d)).map(function (m) { return X(Math.max(hs[0], Math.min(hs[hs.length - 1], horaNum(m.em)))); }) : [];
-    var lav = linhasDeAviso(avs, lo, hi, Y, pl, W - pr, pt, H - pb, EM_WEB ? pt - 20 : undefined, xMidia); g += lav.linhas;
     var pts = s.map(function (p, i) { return [X(hs[i]), Y(p.valor)]; });
+    var lav = linhasDeAviso(avs, lo, hi, Y, pl, W - pr, pt, H - pb, EM_WEB ? pt - 20 : undefined, xMidia, preAb ? null : pts); g += lav.linhas;
     var linha = pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
     // 17/12 (Diego): com um ponto só (madrugada) não havia linha. Do último preço até agora a taxa é a mesma: a linha segue
     // reta e tracejada até a hora de agora (só até as 18h), e os fatos da manhã ficam em cima dela
     var hAgora = F.dataISO(new Date().toISOString()) === hojeData(d) ? horaNum(new Date().toISOString()) : null, espera = '';
-    if (EM_WEB && hAgora != null && hAgora < 18 && hAgora - hs[hs.length - 1] > 0.25) {
+    if (EM_WEB && !preAb && hAgora != null && hAgora < 18 && hAgora - hs[hs.length - 1] > 0.25) {
       var xe = X(Math.min(h1, hAgora)), pu = pts[pts.length - 1];
       espera = '<path class="linha-espera" d="M' + pu[0].toFixed(1) + ' ' + pu[1].toFixed(1) + ' L' + xe.toFixed(1) + ' ' + pu[1].toFixed(1) + '"/>';
     }
-    g += '<path d="' + linha + ' L' + pts[pts.length - 1][0].toFixed(1) + ' ' + (H - pb) + ' L' + pts[0][0].toFixed(1) + ' ' + (H - pb) + 'Z" fill="url(#area)"/>';
-    g += espera + '<path class="linha" d="' + linha + '"/>';
+    if (preAb) g += '<text class="pre-ab" x="' + ((pl + W - pr) / 2).toFixed(1) + '" y="' + (pt - 8) + '" text-anchor="middle">' + preAb + '</text>';
+    else {
+      g += '<path d="' + linha + ' L' + pts[pts.length - 1][0].toFixed(1) + ' ' + (H - pb) + ' L' + pts[0][0].toFixed(1) + ' ' + (H - pb) + 'Z" fill="url(#area)"/>';
+      g += espera + '<path class="linha" d="' + linha + '"/>';
+    }
     var fatos = fatosDoDia(d), fsel = fatoSel(d);
-    var tMin = new Date(s[0].em).getTime() - 30 * 60000;
+    var tMin = preAb ? 0 : new Date(s[0].em).getTime() - 30 * 60000;
     var marcas = fatos.filter(function (f) { return new Date(f.em).getTime() >= tMin; }).map(function (f) {
       return { f: f, v: valorEm(s, f.em), x: X(Math.max(h0, Math.min(h1, horaNum(f.em)))) };
     });
@@ -1117,10 +1170,10 @@
     function caixaTag(x, y, txt) { var tw = String(txt).length * 6.2 + 12; return { x: x + 10 + tw > W - 2 ? x - 10 - tw : x + 10, y: y - 9 < 2 ? y + 9 : y - 9, w: tw, h: 18 }; }
     var evitarDia = lav.caixas.concat(AG2 ? [] : [caixaTag(xu, yu, cv(ult.valor))], [{ x: xu - 8, y: yu - 8, w: 16, h: 16 }]);
     marcas.forEach(function (m) { var y = Y(m.v); evitarDia.push({ x: m.x - 7, y: y - 20, w: 14, h: 26 }); if (fsel && m.f.id === fsel.id) evitarDia.push(caixaTag(m.x, y, cv(Math.round(m.v * 1000) / 1000))); });
-    g += extremos(pts.map(function (q, i) { return [q[0], q[1], s[i].valor]; }), pl, W - pr, H - pb, 3, evitarDia);
+    if (!preAb) g += extremos(pts.map(function (q, i) { return [q[0], q[1], s[i].valor]; }), pl, W - pr, H - pb, 3, evitarDia);
     g += lav.tags;
     // ponto de agora, no fim da linha
-    g += '<circle class="agora-pt agora-dia" cx="' + xu.toFixed(1) + '" cy="' + yu.toFixed(1) + '" r="5"/>';
+    if (!preAb) g += '<circle class="agora-pt agora-dia" cx="' + xu.toFixed(1) + '" cy="' + yu.toFixed(1) + '" r="5"/>';
     // 11/12 (Diego): a taxa de agora aparece uma vez só, na ponta da linha
     // 15/12 (Diego): na Agora nova a taxa de agora já está grande no topo e na plaquinha do $pot; o quadrinho branco só aparece
     // quando a pessoa toca num ponto ou passa o dedo
@@ -1135,7 +1188,7 @@
       if (on) g += tag(m.x, y, cv(Math.round(m.v * 1000) / 1000));
     });
     if (!AG2 && (!fsel || !marcas.some(function (m) { return m.f.id === fsel.id; }))) g += tag(xu, yu, cv(ult.valor));
-    ARRASTE = { pts: pts.map(function (q, i) { return { x: q[0], y: q[1], v: s[i].valor, rot: horaDe(s[i].em) }; }), ref: c.fechamentoAnterior, sobre: refDia(d).sobre, casas: 3, fatos: marcas.map(function (m) { return { x: m.x, f: m.f, data: hojeData(d) }; }) };
+    ARRASTE = { pts: preAb ? [] : pts.map(function (q, i) { return { x: q[0], y: q[1], v: s[i].valor, rot: horaDe(s[i].em) }; }), ref: c.fechamentoAnterior, sobre: refDia(d).sobre, casas: 3, fatos: marcas.map(function (m) { return { x: m.x, f: m.f, data: hojeData(d) }; }) };
     svg.innerHTML = g;
     if (EM_WEB && !AG2) taxaDeAgora(fig, d, c, s);
     if (EM_WEB) pendurarMidia(midiaDoDia(hojeData(d)).map(function (m) { var depois = F.dataISO(m.em) > hojeData(d), h = depois ? hs[hs.length - 1] : Math.max(hs[0], Math.min(hs[hs.length - 1], horaNum(m.em))); return { m: m, x: X(h), y: Y(valorEm(s, m.em)) }; }), FAIXA_MIDIA);
@@ -1881,6 +1934,18 @@
     fs.querySelector('span').textContent = m === 'mes' ? 'Faixa do mês' : m === 'ano' ? 'Faixa do ano' : 'Faixa da semana';
     var bt = fs.querySelector('[data-graf-env]'); if (bt) bt.setAttribute('aria-label', m === 'mes' ? 'Enviar o gráfico do mês' : m === 'ano' ? 'Enviar o gráfico do ano' : 'Enviar o gráfico da semana');
   }
+  // 17/12: a faixa do período que o + abre (Semana, Mês e Ano). lista = [{ v: valor, rot: 'quando' }], na ordem do tempo
+  function statsPeriodo(lista, casas) {
+    var el = $('.per-stats'); if (!el) return;
+    lista = (lista || []).filter(function (x) { return x && x.v > 1; });
+    if (lista.length < 2) { el.innerHTML = ''; return; }
+    var a = lista[0], u = lista[lista.length - 1], mn = a, mx = a;
+    lista.forEach(function (x) { if (x.v < mn.v) mn = x; if (x.v > mx.v) mx = x; });
+    var pct = (u.v / a.v - 1) * 100, sg = sinal(pct);
+    var cel = function (t, v, q) { return '<div><span>' + t + '</span><b>' + v + '</b>' + (q ? '<small>' + esc(q) + '</small>' : '') + '</div>'; };
+    el.innerHTML = cel('Início', F.num(a.v, casas), a.rot) + cel('Mínima', F.num(mn.v, casas), mn.rot) + cel('Máxima', F.num(mx.v, casas), mx.rot) +
+      '<div><span>Variação</span><b class="c-' + sg + '">' + (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + F.pct(Math.abs(pct)) + '</b></div>';
+  }
   function desenharAno(mes) {
     var fig = $('#fig'), svg = fig.querySelector('svg'), W = fig.clientWidth || 360, H = fig.clientHeight || 230;
     var cam = $('#fita-midia'); if (cam) cam.innerHTML = '';
@@ -1913,7 +1978,7 @@
         g += '<text class="ano-mes" x="' + xm.toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + MESES[+p[i].d.slice(5, 7) - 1] + '</text>';
       });
     }
-    var lav = linhasDeAviso(avs, lo, hi, Y, pl, W - pr, pt, H - pb); g += lav.linhas;
+    var lav = linhasDeAviso(avs, lo, hi, Y, pl, W - pr, pt, H - pb, undefined, null, p.map(function (x, i) { return [X(i), Y(x.v)]; })); g += lav.linhas;
     var linha = p.map(function (x, i) { return (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(x.v).toFixed(1); }).join(' ');
     g += '<path d="' + linha + ' L' + X(k - 1).toFixed(1) + ' ' + (H - pb) + ' L' + X(0).toFixed(1) + ' ' + (H - pb) + 'Z" fill="url(#area-a)"/>';
     g += '<path class="linha" d="' + linha + '"/>';
@@ -1924,6 +1989,7 @@
     svg.innerHTML = g;
     // 17/12 (revisão): o Ano também mostra a faixa embaixo (antes ficava a legenda do Dia, com "Ontem", que não vale no Ano)
     { faixaDoPeriodo(mes ? 'mes' : 'ano'); var fsm = $('.fita-semana b'); if (fsm) fsm.textContent = 'R$ ' + F.num(Math.min.apply(null, p.map(function (x) { return x.v; })), 3) + ' a ' + F.num(Math.max.apply(null, p.map(function (x) { return x.v; })), 3); }
+    statsPeriodo(p.map(function (x) { return { v: x.v, rot: x.d.slice(8, 10) + '/' + x.d.slice(5, 7) + '/' + x.d.slice(2, 4) }; }), 4);
     ARRASTE = { pts: p.map(function (x, i) { return { x: X(i), y: Y(x.v), v: x.v, rot: x.d.slice(8, 10) + '/' + x.d.slice(5, 7) + '/' + x.d.slice(2, 4) + ' PTAX' }; }), ref: p[0].v, sobre: mes ? 'no mês' : 'em 12 meses', casas: 4 };
     // no alto: a PTAX mais recente e quanto andou em 12 meses
     var pct = (p[k - 1].v / p[0].v - 1) * 100, sg = sinal(pct);
@@ -1963,7 +2029,7 @@
     var cor = (fechamentoDia(dias[k - 1]).valor || 0) >= ((dias[0].d.cotacao || {}).fechamentoAnterior || 0) ? 'sobe' : 'cai';
     g += '<path d="' + linha + ' L' + pts[pts.length - 1][0].toFixed(1) + ' ' + H + ' L' + pts[0][0].toFixed(1) + ' ' + H + 'Z" fill="url(#area-p)"/>';
     g += '<path class="linha" d="' + linha + '"/>';
-    var lav = linhasDeAviso(avs, lo, hi, Y, pl, W - pr, pt, H - pb); g += lav.linhas;
+    var lav = linhasDeAviso(avs, lo, hi, Y, pl, W - pr, pt, H - pb, undefined, null, pts); g += lav.linhas;
     fatos.forEach(function (p, j) { g += '<g class="fita-fato-g" data-sem-fato="' + j + '" data-id="' + esc(p[2].id) + '" role="button" aria-label="' + esc(horaDe(p[2].em) + ', ' + p[2].titulo) + '"><circle class="hit-zone" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="14"/><circle class="fita-fato" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.6"/></g>'; });
     g += extremos(pts.map(function (q) { return [q[0], q[1], Math.round((hi - (q[1] - pt) / (H - pt - pb) * (hi - lo)) * 1000) / 1000]; }), pl, W - pr, H - pb, 3, lav.caixas);
     g += lav.tags;
@@ -1983,6 +2049,7 @@
     faixaDoPeriodo('semana');
     var fs0 = $('.fita-semana b'), vv = pts.map(function (q) { return q[2]; });
     if (fs0 && vv.length) fs0.textContent = 'R$ ' + F.num(Math.min.apply(null, vv), 3) + ' a ' + F.num(Math.max.apply(null, vv), 3);
+    statsPeriodo(pts.map(function (q) { return { v: q[2], rot: q[3] === 'fechamento anterior' ? 'Fech. anterior' : q[3] }; }), 3);
   }
   // lista embaixo do gráfico
   function renderFitaLista() {
@@ -3349,6 +3416,8 @@
     var mfl = e.target.closest('[data-mesa-filtro]'); if (mfl) { estado.mesaFiltro = mfl.dataset.mesaFiltro; conta('toque/mesa-filtro/' + mfl.dataset.mesaFiltro); renderMesa(estado.dados); return; }
     var md = e.target.closest('[data-mesa-dia]'); if (md) { conta('toque/mesa-cartao-dia'); var alvo = document.getElementById('mesa-' + md.dataset.mesaDia); if (alvo) alvo.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
     var fl = e.target.closest('[data-fato]'); if (fl) { selecionarPonto(fl.dataset.fato); return; }
+    var dpe = EM_WEB && e.target.closest('[data-dobra-per]');
+    if (dpe) { estado.perAberto = !estado.perAberto; dpe.setAttribute('aria-expanded', estado.perAberto); var pst = $('.per-stats'); if (pst) pst.classList.toggle('recolhido', !estado.perAberto); return; }
     var dob = EM_WEB && e.target.closest('[data-dobra]');
     if (dob) { estado.statsAberto = !estado.statsAberto; dob.setAttribute('aria-expanded', estado.statsAberto); var st = dob.nextElementSibling, fx = dob.closest('.fita-faixa'); if (!st && fx && fx.nextElementSibling && fx.nextElementSibling.classList.contains('ag2-stats')) st = fx.nextElementSibling.querySelector('.stats'); if (st) st.classList.toggle('recolhido', !estado.statsAberto); return; }
     if (EM_WEB && e.target.closest('[data-compartilhar]')) { fecharFolha(); compartilhar(); return; }
