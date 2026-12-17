@@ -3117,3 +3117,5 @@ body.ag2 #p-meu{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .md-so-conta .fdata{box-shadow:0 0 0 1px #E4E0D8,0 2px 6px rgba(0,0,0,.06)}
 body.em-web.ag2 #p-agora .fita[data-modo="ano"] .ag2-faixa,body.em-web.ag2 #p-agora .fita[data-modo="ano"] .ag2-stats{display:none}
 .md-so-conta .selo-var.c-up{color:#B4232F;background:#FBE1E3}.md-so-conta .selo-var.c-dn{color:#1E7A47;background:#E3F4EA}
+/* 17/12 (Diego): de manhã, do último preço até agora a taxa é a mesma; linha reta tracejada até a hora de agora */
+.fig .linha-espera{fill:none;stroke:var(--chart-blue);stroke-width:2;stroke-dasharray:2 5;stroke-linecap:round;opacity:.75}

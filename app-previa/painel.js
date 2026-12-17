@@ -1049,11 +1049,17 @@
     h0 = Math.min(h0, Math.floor(hs[0]));
     // 10/12 (Diego: gráfico "deitado, tudo reto"): a escala vai da mínima à máxima do dia; o fechamento de ontem só entra se já estiver perto
     var vals = s.map(function (p) { return p.valor; }), lo0 = Math.min.apply(null, vals), hi0 = Math.max.apply(null, vals);
-    if (EM_WEB ? c.fechamentoAnterior && c.fechamentoAnterior >= lo0 - (hi0 - lo0) * .15 && c.fechamentoAnterior <= hi0 + (hi0 - lo0) * .15 : c.fechamentoAnterior) vals.push(c.fechamentoAnterior);
+    // 17/12 (Diego, TestFlight às 8h: "na lateral esquerda não tem as taxas e no gráfico não está mostrando as linhas"):
+    // de manhã a linha tem um ponto só (ou poucos, todos iguais) e a folga era 15% de uma faixa ZERO: o fechamento de ontem e
+    // o aviso nunca entravam e a escala ficava tão estreita que nenhum rótulo de taxa cabia. A folga mínima é 0,15% do preço.
+    var tolOntem = Math.max((hi0 - lo0) * .15, lo0 * 0.0015), tolAviso = Math.max((hi0 - lo0) * .3, lo0 * 0.0015);
+    if (EM_WEB ? c.fechamentoAnterior && c.fechamentoAnterior >= lo0 - tolOntem && c.fechamentoAnterior <= hi0 + tolOntem : c.fechamentoAnterior) vals.push(c.fechamentoAnterior);
     // 06/12 (Diego): a taxa do aviso do cliente aparece no gráfico; se estiver perto (até 2%), a escala abre para ela caber
     var avs = EM_WEB ? alertas() : [], ref0 = c.valor || s[s.length - 1].valor;
-    avs.forEach(function (a) { if (EM_WEB ? a.valor >= lo0 - (hi0 - lo0) * .3 && a.valor <= hi0 + (hi0 - lo0) * .3 : Math.abs(a.valor / ref0 - 1) <= 0.02) vals.push(a.valor); });
+    avs.forEach(function (a) { if (EM_WEB ? a.valor >= lo0 - tolAviso && a.valor <= hi0 + tolAviso : Math.abs(a.valor / ref0 - 1) <= 0.02) vals.push(a.valor); });
     var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), rg = Math.max(hi - lo, EM_WEB ? 0.008 : 0.02);
+    // faixa menor que o mínimo: abre igual para cima e para baixo (antes só ganhava 16% de folga e sobrava sem rótulo)
+    if (hi - lo < rg) { var meio = (hi + lo) / 2; lo = meio - rg / 2; hi = meio + rg / 2; }
     if (EM_WEB) { lo -= rg * 0.09; hi += rg * 0.07; } else { lo -= rg * 0.25; hi += rg * 0.3; }
     // 10/12 (Diego): alerta longe da taxa do dia fica com a etiqueta no alto (ou embaixo), numa faixa livre, sem cobrir a linha
     var X = function (h) { return pl + (h - h0) / (h1 - h0) * (W - pl - pr); };
@@ -1071,8 +1077,15 @@
     var lav = linhasDeAviso(avs, lo, hi, Y, pl, W - pr, pt, H - pb, EM_WEB ? pt - 20 : undefined, xMidia); g += lav.linhas;
     var pts = s.map(function (p, i) { return [X(hs[i]), Y(p.valor)]; });
     var linha = pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
+    // 17/12 (Diego): com um ponto só (madrugada) não havia linha. Do último preço até agora a taxa é a mesma: a linha segue
+    // reta e tracejada até a hora de agora (só até as 18h), e os fatos da manhã ficam em cima dela
+    var hAgora = F.dataISO(new Date().toISOString()) === hojeData(d) ? horaNum(new Date().toISOString()) : null, espera = '';
+    if (EM_WEB && hAgora != null && hAgora < 18 && hAgora - hs[hs.length - 1] > 0.25) {
+      var xe = X(Math.min(h1, hAgora)), pu = pts[pts.length - 1];
+      espera = '<path class="linha-espera" d="M' + pu[0].toFixed(1) + ' ' + pu[1].toFixed(1) + ' L' + xe.toFixed(1) + ' ' + pu[1].toFixed(1) + '"/>';
+    }
     g += '<path d="' + linha + ' L' + pts[pts.length - 1][0].toFixed(1) + ' ' + (H - pb) + ' L' + pts[0][0].toFixed(1) + ' ' + (H - pb) + 'Z" fill="url(#area)"/>';
-    g += '<path class="linha" d="' + linha + '"/>';
+    g += espera + '<path class="linha" d="' + linha + '"/>';
     var fatos = fatosDoDia(d), fsel = fatoSel(d);
     var tMin = new Date(s[0].em).getTime() - 30 * 60000;
     var marcas = fatos.filter(function (f) { return new Date(f.em).getTime() >= tMin; }).map(function (f) {
