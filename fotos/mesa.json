@@ -475,26 +475,26 @@
   },
   "2026-12-17:tx:20261217-070007-agenda-0cb8": {
    "url": "fotos/mesa-2026-12-17-tx-20261217-070007-agenda-0cb8.jpg",
-   "credito": "Marcelo Camargo/Agência Brasil",
-   "link": "https://agenciabrasil.ebc.com.br/internacional/noticia/2026-11/brasil-quer-aproximar-mercosul-de-mercados-do-caribe-e-america-central",
-   "titulo": "Brasil quer aproximar Mercosul de mercados do Caribe e América Central",
-   "imagem": "https://imagens.ebc.com.br/e-HW_jQxJWGUlu1XQV164HH9Qvg=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/forum-empresarial-mercosul_mcamgo_abr_27112023-8.jpg?itok=zHM31hjA",
-   "assunto": "Agenda do câmbio · 17/12"
-  },
-  "2026-12-17:tx:20261217-075303-expectativa-dado-f9de": {
-   "url": "fotos/mesa-2026-12-17-tx-20261217-075303-expectativa-dado-f9de.jpg",
    "credito": "José Cruz/Agência Brasil",
    "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/setor-produtivo-e-centrais-sindicais-criticam-manutencao-da-taxa-selic",
    "titulo": "Setor produtivo e centrais sindicais criticam manutenção da Taxa Selic",
    "imagem": "https://imagens.ebc.com.br/AbfzFSG3vlCZz5MeKu3cWN1t4Ws=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/real_moedadinheiro_jfcrz_abr_1701220045_1.jpg?itok=zk8i9xAS",
-   "assunto": "Expectativa · Relatório do Banco Central (8h) - 17/12"
+   "assunto": "Agenda do câmbio · 17/12"
   },
-  "2026-12-17:tx:20261217-082439-dado-b3d5": {
-   "url": "fotos/mesa-2026-12-17-tx-20261217-082439-dado-b3d5.jpg",
+  "2026-12-17:tx:20261217-075303-expectativa-dado-f9de": {
+   "url": "fotos/mesa-2026-12-17-tx-20261217-075303-expectativa-dado-f9de.jpg",
    "credito": "Marcello Casal jr/Agência Brasil",
    "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/mercado-financeiro-eleva-previsao-da-inflacao-para-52-este-ano",
    "titulo": "Mercado financeiro eleva previsão da inflação para 5,2% este ano",
    "imagem": "https://imagens.ebc.com.br/3VXrOhYg0p-Bt2kaFhwd1s2UePI=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/banco_central_economia_0413202009.jpg?itok=FonBpLQc",
+   "assunto": "Expectativa · Relatório do Banco Central (8h) - 17/12"
+  },
+  "2026-12-17:tx:20261217-082439-dado-b3d5": {
+   "url": "fotos/mesa-2026-12-17-tx-20261217-082439-dado-b3d5.jpg",
+   "credito": "Marcello Casal Jr/Agência Brasil",
+   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/copom-mantem-juros-basicos-em-1375-ao-ano-por-segunda-vez-seguida",
+   "titulo": "Copom mantém juros básicos em 13,75% ao ano pela segunda vez seguida",
+   "imagem": "https://imagens.ebc.com.br/ub_gbw1C7CK4fmjXuu2iZ-lvGi0=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/banco_central_abr_30091923894.jpg?itok=r4u1sRkJ",
    "assunto": "Resultado · Relatório do Banco Central - 17/12"
   },
   "2026-12-17:tx:20261217-084527-vies-0901": {
@@ -512,6 +512,14 @@
    "titulo": "Dólar sobe 1,71% e fecha próximo de R$ 5,80 em dia de aversão ao risco",
    "imagem": "https://imagens.ebc.com.br/HC6PhNU9RZRnPT1Tu5Kjxdw5jRA=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/2026/07/20/20190310_162000.jpg?itok=Jyj9cZ7G",
    "assunto": "▼ USD/BRL -0,7%"
+  },
+  "2026-12-17:tx:20261217-100622-expectativa-dado-d590": {
+   "url": "fotos/mesa-2026-12-17-tx-20261217-100622-expectativa-dado-d590.jpg",
+   "credito": "Marcello Casal Jr/Agência Brasil",
+   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/inpc-inflacao-que-corrige-salarios-acumula-489-em-12-meses",
+   "titulo": "INPC: inflação que corrige salários acumula 4,89% em 12 meses",
+   "imagem": "https://imagens.ebc.com.br/9UQKWhfOvfjleRp0i0WQOf2iK_Q=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/economia_1609210409_0.jpg?itok=PV1W5XZA",
+   "assunto": "Expectativa · Juros na Europa (10h15) - 17/12"
   }
  }
 }
