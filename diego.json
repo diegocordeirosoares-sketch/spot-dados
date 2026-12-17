@@ -22,7 +22,17 @@
       "criadoEm": "2026-12-17T07:00:05-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-17T07:00:05-03:00"
+    },
+    {
+      "id": "20261217-070007-agenda-0cb8",
+      "tipo": "agenda",
+      "titulo": "Agenda do câmbio · 17/12",
+      "texto": "*AGENDA DO CÂMBIO DA QUINTA-FEIRA - 17/12*\n\n• *08:00* - Relatório de Política Monetária (Banco Central)\n• *08:00* - IGP-M, 2ª prévia de dezembro (FGV)\n• *09:00* - Reino Unido: decisão de juros\n• *10:15* - Zona do euro: decisão de juros (BCE)\n• *10:30* - EUA: pedidos de seguro-desemprego\n• *11:00* - Coletiva de Gabriel Galípolo (Banco Central)\n• *Hoje* - Congresso vota o Orçamento de 2027\n\n*Depois do fechamento:* balanço da Micron nos EUA",
+      "resumo": "Relatório do Banco Central às 8h e juros na Europa às 10h15",
+      "criadoEm": "2026-12-17T07:00:07-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-17T07:00:07-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-17T07:00:05-03:00"
+  "atualizadoEm": "2026-12-17T07:00:07-03:00"
 }
