@@ -91,5 +91,19 @@ const FIX = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'hoje-ma
   ok(selo && selo.cor === 'rgb(30, 122, 71)', 'Sua conta: selo verde escuro no fundo claro (' + (selo && selo.cor) + ')');
   ok(selo && selo.dentro, 'Sua conta: selo dentro da caixa');
   ok(selo && selo.umaLinha, 'Sua conta: o valor do selo não parte em duas linhas');
+  // 7) (Diego 17/12, 14h20) Semana, Mês e Ano: a linha de PTAX/dias em cima não pode empurrar o Entenda para trás da foto;
+  // e o botão de enviar do Ano manda o gráfico de 12 meses (antes mandava o cartão do Dia)
+  await p.evaluate(() => { const f = document.querySelector('[data-fechar]'); if (f) f.click(); }); await p.waitForTimeout(500);
+  await p.click('#t-agora'); await p.waitForTimeout(1200);
+  for (const f of ['semana', 'mes', 'ano']) {
+    await p.click('[data-fita="' + f + '"]'); await p.waitForTimeout(1200);
+    await p.evaluate(() => { document.querySelector('#rolagem').scrollTop = 0; }); await p.waitForTimeout(300);
+    const r = await p.evaluate(() => { const e = document.querySelector('#p-agora .ag2-entenda'), ft = document.querySelector('#p-agora .quem-rodape'); return Math.round(ft.getBoundingClientRect().top - e.getBoundingClientRect().bottom); });
+    ok(r >= 0, f + ': Entenda inteiro acima da foto fixa, sem rolar (folga ' + r + ' px)');
+  }
+  await p.evaluate(() => { window.__per = []; const g = SpotCartaoImagem.grafico; SpotCartaoImagem.grafico = function (info, fmt) { window.__per.push(info && info.periodo); return g.apply(this, arguments); }; });
+  await p.click('#p-agora [data-graf-env]'); await p.waitForTimeout(2500);
+  const per = await p.evaluate(() => window.__per);
+  ok(per.length && per.every(x => x === 'ano'), 'Ano: enviar manda o gráfico de 12 meses (' + per.join(',') + ')');
   console.log('falhas: ' + falhas); await b.close(); process.exit(falhas ? 1 : 0);
 })();

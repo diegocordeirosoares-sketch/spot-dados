@@ -23,11 +23,20 @@ const topo = p => p.evaluate(() => { const e = document.querySelector('.ct-topo'
   let { p, ctx } = await abrir(b, { 'spot-perfil': { lado: 'paga', valor: 50000, cotAnotada: 5.70, em: AGORA - 72 * H }, 'spot-vencs': [{ id: 'v1', lado: 'paga', valor: 100000, data: '2027-01-01', desc: '', cotAnotada: 5.70, em: AGORA - 2 * H }] });
   let t = await topo(p); ok(/US\$ 100 mil de 01\/01 custariam hoje/.test(t), 'vencimento anotado por último aparece no topo: ' + t);
   ok(/desde as 20h30/.test(t), 'anotado hoje diz a hora, não a data: ' + t);
-  // 2) muda o perfil para 200 mil e volta ao app (sem recarregar): o topo acompanha
+  // 2) 17/12 (Diego escolheu: "o Meu dólar deve mostrar o do primeiro vencimento"): com uma conta com data, o cartão mostra
+  // ESSA conta, a mesma da aba Meu dólar, mesmo que outro valor (perfil ou "Fazer a conta") tenha sido mexido depois
+  await p.evaluate((a) => { localStorage.setItem('spot-perfil', JSON.stringify({ lado: 'paga', valor: 200000, cotAnotada: 5.70, em: a })); localStorage.setItem('spot-calc', JSON.stringify({ tipo: 'pagar', valor: 1000000, moeda: 'USD', cotAnotada: 5.70, em: a })); document.dispatchEvent(new Event('visibilitychange')); }, AGORA - 60e3);
+  await p.waitForTimeout(800); t = await topo(p); ok(/US\$ 100 mil de 01\/01 custariam hoje/.test(t), 'perfil e "Fazer a conta" mexidos depois: o cartão segue na conta que vence primeiro: ' + t);
+  // 3) depois de recarregar, continua a mesma conta, e é a mesma que a aba Meu dólar mostra no alto
+  await p.reload(); await p.waitForTimeout(5000); t = await topo(p); ok(/US\$ 100 mil de 01\/01/.test(t), 'depois de fechar e abrir, segue a conta que vence primeiro: ' + t);
+  await p.click('#t-meu'); await p.waitForTimeout(1200);
+  const aba = await p.evaluate(() => { const h = document.querySelector('#p-meu .mu-hero'); return h ? h.textContent.replace(/\s+/g, ' ') : ''; });
+  ok(/100/.test(aba) && !/200/.test(aba.split('Próximos')[0]), 'a aba Meu dólar mostra a mesma conta do cartão: ' + aba.slice(0, 90));
+  await ctx.close();
+  // 3b) sem nenhuma conta com data, a regra de 09/12 continua: mudou o valor anotado, o cartão acompanha
+  ({ p, ctx } = await abrir(b, { 'spot-perfil': { lado: 'paga', valor: 50000, cotAnotada: 5.70, em: AGORA - 72 * H } }));
   await p.evaluate((a) => { localStorage.setItem('spot-perfil', JSON.stringify({ lado: 'paga', valor: 200000, cotAnotada: 5.70, em: a })); document.dispatchEvent(new Event('visibilitychange')); }, AGORA - 60e3);
-  await p.waitForTimeout(800); t = await topo(p); ok(/US\$ 200 mil custariam hoje/.test(t), 'ao voltar ao app o topo usa o valor novo: ' + t);
-  // 3) depois de recarregar, continua o valor novo
-  await p.reload(); await p.waitForTimeout(5000); t = await topo(p); ok(/US\$ 200 mil custariam/.test(t), 'depois de fechar e abrir, segue o valor novo: ' + t);
+  await p.waitForTimeout(800); t = await topo(p); ok(/US\$ 200 mil custariam hoje/.test(t), 'sem conta com data, ao voltar ao app o cartão usa o valor novo: ' + t);
   await ctx.close();
   // 4) anotado ontem e há 3 dias
   ({ p, ctx } = await abrir(b, { 'spot-perfil': { lado: 'paga', valor: 50000, cotAnotada: 5.60, em: AGORA - 24 * H } }));

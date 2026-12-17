@@ -985,8 +985,9 @@
     // 17/12 (Diego, TestFlight: "os gráficos de semana e demais estão mal desenhados"): com os cartões mais altos, o
     // gráfico encolhia até 120 px, e nesses 120 cabiam também os dias, as datas e o mín/máx; a linha ficava espremida numa
     // faixa fina. Agora o gráfico tem um mínimo de verdade (a tela rola um pouco, se precisar); o fim da tela fica acima da barra
-    var min = AG2 ? (estado.fita === 'dia' ? (innerHeight < 820 ? 170 : 190) : (innerHeight < 720 ? 200 : 220)) : (estado.fita !== 'dia' ? 120 : innerHeight < 720 ? 150 : document.querySelector('#p-agora .ct-topo') ? 150 : 170);
-    // 17/12 tarde (Diego, iPhone com ~777 px úteis): o Dia desce a 170 abaixo de 820 px, para o Entenda com fala longa caber
+    var min = AG2 ? (estado.fita === 'dia' ? (innerHeight < 820 ? 170 : 190) : (innerHeight < 820 ? 165 : 220)) : (estado.fita !== 'dia' ? 120 : innerHeight < 720 ? 150 : document.querySelector('#p-agora .ct-topo') ? 150 : 170);
+    // 17/12 tarde (Diego, iPhone com ~777 px úteis): abaixo de 820 px o Dia desce a 170 e Semana/Mês/Ano a 165 (a linha de
+    // PTAX/dias em cima já ocupa espaço), para o Entenda caber inteiro acima da foto fixa do rodapé
     // inteiro acima da foto fixa do rodapé
     var h = Math.round(Math.max(min, Math.min(360, fig.offsetHeight + sobra)));
     if (Math.abs(h - fig.offsetHeight) > 2) fig.style.height = h + 'px';
@@ -2583,9 +2584,27 @@
       spot: svgDoSpotDaImagem(), temSpot: true, pontos: pontos, seps: seps, eixo: [], dataTxt: 'Mês', data: fim.d + '-mes',
       texto: frase + '\n\nAcompanhe o dólar no app do $pot.' + LINKS_APP };
   }
+  // 17/12 (Diego: "deixe a opção de compartilhar o gráfico de ano também"): o botão do Ano mandava o cartão do Dia.
+  // Agora manda o gráfico de 12 meses (PTAX), no mesmo desenho escuro da Semana e do Mês, com os meses embaixo
+  var MES_MIN = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  function infoDoAno(tema) {
+    var p = pontosDoAno(), k = p.length; if (k < 20) return null;
+    var pontos = p.map(function (x, i) { return { f: i / (k - 1), v: x.v }; }), eixo = [], ini = p[0], fim = p[k - 1];
+    var dma = function (iso) { return iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(2, 4); };
+    p.forEach(function (x, i) { if (i && x.d.slice(5, 7) !== p[i - 1].d.slice(5, 7) && i / (k - 1) > 0.03 && i / (k - 1) < 0.97) eixo.push({ f: i / (k - 1), rot: MES_MIN[+x.d.slice(5, 7) - 1] }); });
+    var pct = (fim.v / ini.v - 1) * 100, mov = pct > 0.0049 ? 'em alta de ' + F.pct(pct) : pct < -0.0049 ? 'em queda de ' + F.pct(-pct) : 'praticamente estável';
+    var vs = p.map(function (x) { return x.v; }), mx = p[vs.indexOf(Math.max.apply(null, vs))], mn = p[vs.indexOf(Math.min.apply(null, vs))];
+    var frase = 'Em 12 meses, o dólar está ' + mov + ', de R$ ' + F.num(ini.v, 3) + ' para R$ ' + F.num(fim.v, 3) + '. A máxima foi R$ ' + F.num(mx.v, 3) + ' em ' + dma(mx.d) + ' e a mínima, R$ ' + F.num(mn.v, 3) + ' em ' + dma(mn.d) + '.';
+    var avisos = alertas().map(function (a) { return +a.valor; }).filter(function (a) { return a >= mn.v * 0.98 && a <= mx.v * 1.02; });
+    return { tema: tema || 'claro', frase: frase, lei: LEIS[+fim.d.slice(8, 10) % LEIS.length], rotulo: 'PTAX do Banco Central · ' + dma(ini.d) + ' a ' + dma(fim.d),
+      valorTxt: F.num(fim.v, 3), pctTxt: F.pct(Math.abs(pct)), sentido: sinal(pct), sobre: 'em 12 meses', periodo: 'ano', midias: [], avisos: avisos,
+      spot: svgDoSpotDaImagem(), temSpot: true, pontos: pontos, seps: [], eixo: eixo, dataTxt: 'Ano', data: fim.d + '-ano',
+      texto: frase + '\n\nAcompanhe o dólar no app do $pot.' + LINKS_APP };
+  }
   function infoDoGrafico(tema) {
     var d = estado.dados; if (!d) return null;
     if (estado.fita === 'mes') return infoDoMes(tema);
+    if (estado.fita === 'ano') return infoDoAno(tema);
     var hoje = hojeData(d), semana = estado.fita === 'semana', dias = semana ? diasDaSemana(d) : [{ data: hoje, d: d }];
     if (!dias.length || !(dias[dias.length - 1].d.serie || []).length) return null;
     var k = dias.length, pontos = [], seps = [], eixo = [];
@@ -3744,6 +3763,14 @@
   function perfilDaConta() { var p = perfil(), c = contaDoTopo(); if (!p || !c || c === p) return p; var o = {}; for (var k in p) o[k] = p[k]; o.valor = c.valor; o.moeda = c.moeda; o.lado = c.lado || p.lado; o.cotAnotada = c.cotAnotada; o.em = c.em; if (c.origem !== 'perfil') o.rotulo = c.rotulo || ''; return o; }
   function contaDoTopo() {
     var p = perfil(), hoje = hojeBR(), op = [];
+    // 17/12 (Diego: "a conta do Meu dólar não está batendo com a aba Meu dólar, está mostrando outro valor"): o cartão da Agora
+    // e a fala do $pot pegavam a conta anotada por ÚLTIMO (inclusive uma conta feita no "Fazer a conta"), e a aba mostra a conta
+    // que VENCE PRIMEIRO. Agora os dois mostram a mesma: a próxima a vencer; sem data, a conta sem data; só sem nenhuma conta
+    // anotada vale a mais recente (perfil ou "Fazer a conta")
+    var fut0 = vencs().filter(function (v) { return v && v.valor && v.data && v.data >= hoje; })[0];
+    if (fut0) return { origem: 'venc', id: fut0.id, rotulo: tipoFluxo(fut0) === 'viagem' ? 'da viagem' : '', lado: fut0.lado, valor: fut0.valor, moeda: fut0.moeda, cotAnotada: fut0.cotAnotada, em: fut0.em || 0, ord: Math.max(fut0.em || 0, fut0.editadoEm || 0), venc: fut0.data };
+    var sd0 = vencs().filter(function (v) { return v && v.valor && !v.data; })[0];
+    if (sd0) return { origem: 'venc', id: sd0.id, rotulo: '', lado: sd0.lado, valor: sd0.valor, moeda: sd0.moeda, cotAnotada: sd0.cotAnotada, em: sd0.em || 0, ord: Math.max(sd0.em || 0, sd0.editadoEm || 0), venc: '' };
     if (p && p.valor && p.lado !== 'acompanha') op.push({ origem: 'perfil', lado: p.lado, valor: p.valor, moeda: p.moeda, cotAnotada: p.cotAnotada, em: p.em || 0 });
     vencs().forEach(function (v) { if (v && v.valor && v.data >= hoje) op.push({ origem: 'venc', rotulo: tipoFluxo(v) === 'viagem' ? 'da viagem' : '', lado: v.lado, valor: v.valor, moeda: v.moeda, cotAnotada: v.cotAnotada, em: v.em || 0, ord: Math.max(v.em || 0, v.editadoEm || 0), venc: v.data }); });
     try { var cc = JSON.parse(localStorage.getItem('spot-calc') || 'null'), tc = cc && TIPOS_CALC.filter(function (t) { return t.id === cc.tipo; })[0];
