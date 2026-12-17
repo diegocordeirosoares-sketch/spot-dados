@@ -119,7 +119,17 @@
       "criadoEm": "2026-12-17T15:28:06-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-17T15:28:06-03:00"
+    },
+    {
+      "id": "20261217-175059-fechamento-41da",
+      "tipo": "fechamento",
+      "titulo": "Fechamento do câmbio - 17/12",
+      "texto": "*FECHAMENTO DO CÂMBIO - 17/12*\n\n• *Dólar:* R$ 5,677 (-1,72%) ▼\n• *PTAX dólar:* R$ 5,7256\n• *PTAX euro:* R$ 6,1270\n• *Ibovespa:* perto de 165,1 mil (+0,9%)\n\n*O filme do dia*\n• *Abertura:* dólar já abriu em queda de 0,8%, com bolsas em alta no mundo após anúncios bilionários no setor de chips.\n• *8h:* Banco Central cortou a projeção do PIB de 2027 de 1,4% para 0,7%.\n• *10h15:* Banco Central Europeu subiu os juros para 2,75% ao ano, como esperado.\n• *Tarde:* dólar renovou mínimas com Nova York em forte alta; comissão do Congresso aprovou o Orçamento de 2027.\n\n*Em uma frase:* dia de apetite por risco no mundo; o dólar caiu forte depois de dois dias quase parado e fechou perto da mínima.\n\n_Mesa de Câmbio_\n_Informação para decisões financeiras._",
+      "resumo": "Dólar fecha a R$ 5,677, em queda de 1,72%",
+      "criadoEm": "2026-12-17T17:50:59-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-17T17:50:59-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-17T15:28:06-03:00"
+  "atualizadoEm": "2026-12-17T17:50:59-03:00"
 }
