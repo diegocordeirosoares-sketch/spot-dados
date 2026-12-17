@@ -442,7 +442,7 @@
   // 14/12 (Diego): no vídeo do áudio a plaquinha do $pot alterna a cada 10 s entre a taxa e o "$" do desenho;
   // dentro dos 10 s da taxa, os olhos alternam entre o humor e a variação do dia (pedido de 09/12);
   // nos últimos 5 s fica o "$" com a nota e a bandeira dos EUA. desde = segundos desde o começo da fase.
-  var AQ = { TROCA: 10, FIM: 5 };
+  var AQ = { TROCA: 10, FIM: 5, ENTRA: 20 }; // ENTRA: segundo em que o $pot entra no botão (igual ao app, 16/12)
   function faseSpot(t, dur) {
     if (dur > AQ.FIM * 2 && t >= dur - AQ.FIM) return { nome: 'fim', desde: t - (dur - AQ.FIM) };
     var c = t % (AQ.TROCA * 2);
@@ -481,7 +481,8 @@
       var sw = foto ? 260 : 340, sh = vb ? sw * vb[3] / vb[2] : 0, topoSp = CY + 190, altSp = 440 * 308 / 346, pe = topoSp + altSp - 18;
       // 17/12 (Diego): a foto dele ao lado do $pot, como na tela do áudio do app
       var fsq = foto ? 290 : 0, gapq = foto ? 40 : 0, xq = (W2 - (fsq + gapq + sw)) / 2, cxSp = xq + fsq + gapq + sw / 2;
-      if (foto) fotoDiego(ctx, foto, xq, pe - fsq - 34, fsq);
+      // 17/12 (Diego: "o mascote não fez o movimento combinado"): a foto vai a cada quadro (em desenhar), porque aos 20 s,
+      // como no app, o $pot entra no botão de tocar e o Diego vai para o centro (AQ.ENTRA)
       var ty = topoSp + altSp + 120;
       ctx.fillStyle = '#141414'; ctx.textAlign = 'center';
       var tf = 62; ctx.font = '500 ' + tf + 'px ' + I; while (ctx.measureText(info.titulo || '').width > CW0 - P * 2 && tf > 40) { tf -= 2; ctx.font = '500 ' + tf + 'px ' + I; }
@@ -513,18 +514,36 @@
           g.drawImage(base, 0, 0);
           // o $pot balança de leve enquanto "fala"
           var t = fr * dur, bob = Math.sin(t * 5.2) * 6;
+          // como no app: aos 20 s o $pot entra no botão (0,32 s de espera, 0,8 s acelerando até sumir) e, 1,15 s depois,
+          // a foto do Diego desliza para o centro e cresce um pouco (84 → 96 no app). Áudio curto (menos de 25 s): os dois ficam.
+          var entra = foto && dur >= AQ.ENTRA + 5 ? t - AQ.ENTRA : -1;
+          if (foto) {
+            var uF = entra < 1.15 ? 0 : Math.min(1, (entra - 1.15) / 0.55), eF = 1 - Math.pow(1 - uF, 3);
+            var fs1 = fsq * 96 / 84, fsN = fsq + (fs1 - fsq) * eF, cyF = pe - 34 - fsq / 2;
+            var xF = xq + ((W2 - fs1) / 2 - xq) * eF;
+            fotoDiego(g, foto, xF, cyF - fsN / 2, fsN);
+          }
+          if (entra >= 1.15 && entra < 1.65) { var uP = (entra - 1.15) / 0.5, eP = 1 + 0.08 * (uP < 0.4 ? uP / 0.4 : (1 - uP) / 0.6), RR = PR + 12;
+            g.save(); g.drawImage(base, PX - RR, PY - RR, RR * 2, RR * 2, PX - RR * eP, PY - RR * eP, RR * 2 * eP, RR * 2 * eP); g.restore(); }
+          if (entra >= 1.15) return marcarLinha();
           var f = faseSpot(t, dur), im = f.nome === 'fim' ? (spFim || spCif || sp) : f.nome === 'cifrao' ? (spCif || sp) : f.olhos2 && sp2 ? sp2 : sp;
           if (im) {
             // troca suave (0,4 s) entre a taxa e o "$"; a nota com a bandeira entra com um pulinho
             var antes = f.nome === 'fim' ? (spCif || sp) : null, k = f.nome === 'fim' ? Math.min(1, f.desde / 0.4) : 1;
             if (antes && k < 1) desenharSpot(g, antes, bob, 1, 1);
+            if (entra >= 0.32) { var uE = Math.min(1, (entra - 0.32) / 0.8), eE = uE * uE * uE, hS = sw * im.naturalHeight / im.naturalWidth, cyS = pe - hS / 2;
+              var esc = 1 - 0.92 * eE, w2 = sw * esc, h2 = hS * esc, cx = cxSp + (PX - cxSp) * eE, cy = cyS + (PY - cyS) * eE;
+              g.save(); g.globalAlpha = 1 - eE; g.drawImage(im, cx - w2 / 2, cy - h2 / 2, w2, h2); g.restore(); return marcarLinha(); }
             desenharSpot(g, im, bob, k, f.nome === 'fim' ? 1 + 0.08 * Math.sin(Math.min(1, f.desde / 0.6) * Math.PI) : 1);
             if (f.nome !== 'fim' && f.desde < 0.4 && t > 1) { var ant = f.nome === 'cifrao' ? (sp2 || sp) : (spCif || sp); g.save(); g.globalAlpha = 1 - f.desde / 0.4; desenharSpot(g, ant, bob, 1, 1); g.restore(); }
           }
+          marcarLinha();
+          function marcarLinha() {
           if (pts.length) { var xf = LX + fr * LW; g.save(); g.beginPath(); g.rect(0, 0, xf, H2); g.clip(); linha(g, '#141414'); g.restore();
             if (nota) { var nw2 = 120, nh2 = nw2 * nota.naturalHeight / nota.naturalWidth, yf = yEm(xf); g.save(); g.shadowColor = 'rgba(0,0,0,.3)'; g.shadowBlur = 14; g.shadowOffsetY = 4; g.drawImage(nota, xf - nw2 / 2, yf - nh2 / 2, nw2, nh2); g.restore(); } }
           g.fillStyle = '#6B6862'; g.font = '400 32px ' + I; g.fillText(mmss(t), CX0 + P, LY + LHh + 64);
           if (dur) { g.textAlign = 'right'; g.fillText(mmss(dur), CX0 + CW0 - P, LY + LHh + 64); g.textAlign = 'left'; }
+          }
         }
       };
     });

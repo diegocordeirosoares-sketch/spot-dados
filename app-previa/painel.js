@@ -3036,7 +3036,10 @@
     var mc1 = p.querySelector('.mesa-cards'); if (mc1 && x0) mc1.scrollLeft = x0;
     if (AG2 && mc1) { var pts = p.querySelectorAll('.mesa-pontos i'), sinc = function () { var w = mc1.firstElementChild ? mc1.firstElementChild.getBoundingClientRect().width + 10 : 1, k = Math.round(mc1.scrollLeft / w); pts.forEach(function (q, j) { q.classList.toggle('on', j === k); });
       // 17/12 (Diego): a faixa tem a altura do cartão que está na tela (sem vazio no cartão curto), e os Fatos do dia sobem
-      var ck = mc1.children[k]; if (ck && !document.body.classList.contains('largo')) { var hh = ck.getBoundingClientRect().height, hk = Math.ceil(hh) + 4 + 'px'; if (hh > 60 && mc1.style.height !== hk) mc1.style.height = hk; } }; mc1.addEventListener('scroll', sinc, { passive: true }); sinc(); if (window.ResizeObserver) { var ro = new ResizeObserver(function () { sinc(); }); [].forEach.call(mc1.children, function (c) { ro.observe(c); }); } }
+      clearTimeout(mc1.tAlt); mc1.tAlt = setTimeout(function () { altura(k); }, parado ? 0 : 160); };
+      // 17/12 (Diego, TestFlight): mudar a altura no meio do deslize travava o encaixe no iPhone (o cartão parava no meio
+      // e pedia outro movimento). A altura só acompanha depois que o deslize termina.
+      var parado = true, altura = function (k) { var ck = mc1.children[k]; if (ck && !document.body.classList.contains('largo')) { var hh = ck.getBoundingClientRect().height, hk = Math.ceil(hh) + 4 + 'px'; if (hh > 60 && mc1.style.height !== hk) mc1.style.height = hk; } }; mc1.addEventListener('scroll', function () { parado = false; sinc(); }, { passive: true }); sinc(); parado = false; if (window.ResizeObserver) { var ro = new ResizeObserver(function () { sinc(); }); [].forEach.call(mc1.children, function (c) { ro.observe(c); }); } }
     if (EM_WEB) setTimeout(guiaMesa, 0);
   }
   // 15/12 (Diego): card aberto de um dado, melhor explicado: rótulo, título, número grande com selo, projeção e anterior
