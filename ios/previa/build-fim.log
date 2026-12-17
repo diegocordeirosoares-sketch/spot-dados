@@ -32,9 +32,9 @@ ProcessInfoPlistFile /Users/runner/work/spot-dados/spot-dados/build/Build/Produc
 ExtractAppIntentsMetadata (in target 'Spot' from project 'Spot')
     cd /Users/runner/work/spot-dados/spot-dados/ios
     /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name Spot --sdk-root /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk --xcode-version 27C47 --platform-family iOS --deployment-target 17.0 --bundle-identifier br.com.mesadecambio.spot --output /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app --target-triple arm64-apple-ios17.0-simulator --target-triple x86_64-apple-ios17.0-simulator --binary-file /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Spot --dependency-file /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/Spot_dependency_info.dat --dependency-file /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/x86_64/Spot_dependency_info.dat --stringsdata-file /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --stringsdata-file /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/x86_64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/Spot.SwiftFileList --source-file-list /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/x86_64/Spot.SwiftFileList --metadata-file-list /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Spot.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Spot.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/arm64/Spot.SwiftConstValuesFileList --swift-const-vals-list /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Objects-normal/x86_64/Spot.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
-2026-12-17 15:49:55.973 appintentsmetadataprocessor[2659:11443] Starting App Intents metadata extraction
-2026-12-17 15:49:56.085 appintentsmetadataprocessor[2659:11443] Writing Metadata.appintents
-2026-12-17 15:49:56.086 appintentsmetadataprocessor[2659:11443] Metadata root: /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Metadata.appintents
+2026-12-17 22:45:26.245 appintentsmetadataprocessor[2562:10945] Starting App Intents metadata extraction
+2026-12-17 22:45:26.329 appintentsmetadataprocessor[2562:10945] Writing Metadata.appintents
+2026-12-17 22:45:26.329 appintentsmetadataprocessor[2562:10945] Metadata root: /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Metadata.appintents
 
 CopySwiftLibs /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app (in target 'Spot' from project 'Spot')
     cd /Users/runner/work/spot-dados/spot-dados/ios
@@ -48,14 +48,14 @@ ValidateEmbeddedBinary /Users/runner/work/spot-dados/spot-dados/build/Build/Prod
 AppIntentsSSUTraining (in target 'Spot' from project 'Spot')
     cd /Users/runner/work/spot-dados/spot-dados/ios
     /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Info.plist --temp-dir-path /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/ssu --bundle-id br.com.mesadecambio.spot --product-path /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app --extracted-metadata-path /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Metadata.appintents --metadata-file-list /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Spot.DependencyMetadataFileList --source-file /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Info.plist --archive-ssu-assets
-2026-12-17 15:49:56.117 appintentsnltrainingprocessor[2661:11448] Parsing options for appintentsnltrainingprocessor
-2026-12-17 15:49:56.118 appintentsnltrainingprocessor[2661:11448] Starting AppIntents SSU YAML Generation
-2026-12-17 15:49:56.129 appintentsnltrainingprocessor[2661:11448] Training 'Quanto está o dólar no ${+applicationName}|Dólar hoje no ${+applicationName}|Cotação do dólar no ${+applicationName}' for pt-BR
-2026-12-17 15:49:56.129 appintentsnltrainingprocessor[2661:11448] Training 'Criar alerta do dólar no ${+applicationName}' for pt-BR
-2026-12-17 15:49:56.130 appintentsnltrainingprocessor[2661:11448] Training Negative Phrases '' for pt-BR
-2026-12-17 15:49:56.130 appintentsnltrainingprocessor[2661:11448] Application name 'SpotSpot' for pt-BR
-2026-12-17 15:49:56.145 appintentsnltrainingprocessor[2661:11448] Generated AppIntents SSU YAML files in file:///Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/ssu/
-2026-12-17 15:49:56.145 appintentsnltrainingprocessor[2661:11448] Copied AppIntents SSU YAML files to file:///Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Metadata.appintents/
+2026-12-17 22:45:26.355 appintentsnltrainingprocessor[2564:10949] Parsing options for appintentsnltrainingprocessor
+2026-12-17 22:45:26.355 appintentsnltrainingprocessor[2564:10949] Starting AppIntents SSU YAML Generation
+2026-12-17 22:45:26.365 appintentsnltrainingprocessor[2564:10949] Training 'Quanto está o dólar no ${+applicationName}|Dólar hoje no ${+applicationName}|Cotação do dólar no ${+applicationName}' for pt-BR
+2026-12-17 22:45:26.366 appintentsnltrainingprocessor[2564:10949] Training 'Criar alerta do dólar no ${+applicationName}' for pt-BR
+2026-12-17 22:45:26.366 appintentsnltrainingprocessor[2564:10949] Training Negative Phrases '' for pt-BR
+2026-12-17 22:45:26.366 appintentsnltrainingprocessor[2564:10949] Application name 'SpotSpot' for pt-BR
+2026-12-17 22:45:26.377 appintentsnltrainingprocessor[2564:10949] Generated AppIntents SSU YAML files in file:///Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/ssu/
+2026-12-17 22:45:26.377 appintentsnltrainingprocessor[2564:10949] Copied AppIntents SSU YAML files to file:///Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Metadata.appintents/
 Archiving all locales.
 [------------------------------------------------------------] 0% archiving pt-BR[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢] 100% archived pt-BR[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢] 100% archived 1 locales/Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Metadata.appintents/nlu
 /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Metadata.appintents/nlu/e5a94bafc3ff9515cd20590f390e3b64.version
@@ -73,9 +73,9 @@ Touch /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphone
     cd /Users/runner/work/spot-dados/spot-dados/ios
     /usr/bin/touch -c /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app
 
-PruneExplicitPrecompiledModules /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
-
 PruneExplicitPrecompiledModules /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
 
 PruneExplicitPrecompiledModules /Users/runner/work/spot-dados/spot-dados/build/SDKExplicitPrecompiledModules
 
