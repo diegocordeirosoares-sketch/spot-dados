@@ -152,7 +152,12 @@
       "tipo": "dados-br",
       "titulo": "Coletiva de Gabriel Galípolo",
       "descricao": "O presidente do Banco Central e o diretor Paulo Picchetti comentam o Relatório de Política Monetária.",
-      "fonte": "Banco Central"
+      "fonte": "Banco Central",
+      "resultado": {
+        "frase": "Galípolo disse que as medidas fiscais recentes estão na direção correta, mas que o desafio fiscal segue difícil",
+        "em": "2026-12-17T11:01:00-03:00",
+        "fonte": "InfoMoney"
+      }
     },
     {
       "id": "a5",
@@ -290,5 +295,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-17T10:41:14-03:00"
+  "atualizadoEm": "2026-12-17T11:45:31-03:00"
 }
