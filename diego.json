@@ -59,7 +59,17 @@
       "criadoEm": "2026-12-17T08:45:27-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-17T08:45:27-03:00"
+    },
+    {
+      "id": "20261217-090759-alerta-21da",
+      "tipo": "alerta",
+      "titulo": "▼ USD/BRL -0,7%",
+      "texto": "*POR QUE O DÓLAR CAIU - 17/12*\n\nDólar cai 0,7% no dia, já na abertura (9h07) ▼\n\n• *Exterior:* dólar perde força no mundo e as bolsas sobem com anúncios bilionários no setor de chips e sinal de trégua comercial entre EUA e China.\n• *Brasil:* sem fato novo; no radar, a coletiva de Galípolo às 11h.",
+      "resumo": "Por que o dólar caiu 0,7%",
+      "criadoEm": "2026-12-17T09:07:59-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-17T09:07:59-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-17T09:03:21-03:00"
+  "atualizadoEm": "2026-12-17T09:07:59-03:00"
 }
