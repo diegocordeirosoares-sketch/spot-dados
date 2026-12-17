@@ -5148,7 +5148,11 @@
     // 5. atalhos lado a lado
     h += '<div class="mu-atalhos"><button type="button" data-calc>' + ic(ICONES.conta, 18) + '<span><b>Fazer a conta</b><small>Dólar em reais</small></span></button><button type="button" data-quem>' + ic(ICONES.falar, 18) + '<span><b>Falar com a Mesa</b><small>Assessoria na sua operação</small></span></button></div>' +
       (typeof bV === 'string' ? bV : '') + '<p class="folha-nota mu-nota">Fica guardado só neste aparelho. A Mesa não recebe esses dados.</p>' + RODAPE_ABA;
+    // 17/12 (Diego, TestFlight): marcar uma etapa da checklist fazia a tela pular. Redesenhar a aba não mexe na rolagem:
+    // a tela fica onde estava (no iPhone, o botão tocado some com o redesenho e a página podia correr)
+    var rlM = $('#rolagem'), y0M = rlM && !pn.hidden && estado.aba === 'meu' ? rlM.scrollTop : 0;
     pn.innerHTML = h;
+    if (y0M) { rlM.scrollTop = y0M; var segura = function () { if (estado.aba === 'meu' && Math.abs(rlM.scrollTop - y0M) > 2) rlM.scrollTop = y0M; }; requestAnimationFrame(segura); setTimeout(segura, 120); }
     if (estado.aba === 'meu') try { figuraMeu(true); } catch (e) {}
   }
   document.addEventListener('click', function (e) {

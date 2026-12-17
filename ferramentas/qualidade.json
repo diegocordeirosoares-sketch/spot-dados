@@ -282,6 +282,13 @@
       "nivel": "critico",
       "area": "telas",
       "web": true
+    },
+    {
+      "nome": "Checklist do Meu dólar (Diego 17/12): marcar, concluir ou desmarcar uma etapa não faz a tela pular",
+      "cmd": "node ferramentas/teste-check-rolagem.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
     }
   ]
 }
