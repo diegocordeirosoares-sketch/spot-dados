@@ -32,7 +32,17 @@
       "criadoEm": "2026-12-17T07:00:07-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-17T07:00:07-03:00"
+    },
+    {
+      "id": "20261217-075303-expectativa-dado-f9de",
+      "tipo": "expectativa-dado",
+      "titulo": "Expectativa · Relatório do Banco Central (8h) - 17/12",
+      "texto": "*EXPECTATIVA - Relatório do Banco Central (8h) - 17/12*\n\n*Na semana passada*\n• *Selic:* mantida em 13,75% ao ano\n\n*O que observar*\n• *Projeções de inflação mais altas, tom duro* → juros altos por mais tempo, favorece o real ▼\n• *Sinal de alívio na inflação* → abre espaço para corte, pesa contra o real ▲\n\n*Também às 8h:* 2ª prévia do IGP-M de dezembro.\n*Às 11h:* coletiva de Gabriel Galípolo sobre o relatório.\n\n_O mercado de câmbio abre às 9h._",
+      "resumo": "Às 8h sai o relatório do Banco Central com as novas projeções de inflação",
+      "criadoEm": "2026-12-17T07:53:03-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-17T07:53:03-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-17T07:00:07-03:00"
+  "atualizadoEm": "2026-12-17T07:53:03-03:00"
 }
