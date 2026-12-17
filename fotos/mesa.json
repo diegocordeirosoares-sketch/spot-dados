@@ -455,7 +455,7 @@
    "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/bolsa-volta-cair-e-fecha-no-menor-nivel-desde-janeiro",
    "titulo": "Bolsa volta a cair e fecha no menor nível desde janeiro",
    "imagem": "https://imagens.ebc.com.br/J1s9VLw3udVm8bUyu_s0hnBSBug=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/2026/07/10/_raf1037_1.jpg?itok=0kwDCPe7",
-   "assunto": "Futuros de Nova York sobem com anúncios bilionários de Samsung, Apple e Anthropic"
+   "assunto": "Relatório de Política Monetária"
   },
   "2026-12-17:tx:20261217-070002-expectativa-8251": {
    "url": "fotos/mesa-2026-12-17-tx-20261217-070002-expectativa-8251.jpg",
@@ -475,10 +475,10 @@
   },
   "2026-12-17:tx:20261217-070007-agenda-0cb8": {
    "url": "fotos/mesa-2026-12-17-tx-20261217-070007-agenda-0cb8.jpg",
-   "credito": "Marcello Casal Jr/Agência Brasil",
-   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/copom-mantem-juros-basicos-em-1375-ao-ano-por-segunda-vez-seguida",
-   "titulo": "Copom mantém juros básicos em 13,75% ao ano pela segunda vez seguida",
-   "imagem": "https://imagens.ebc.com.br/ub_gbw1C7CK4fmjXuu2iZ-lvGi0=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/banco_central_abr_30091923894.jpg?itok=r4u1sRkJ",
+   "credito": "José Cruz/Agência Brasil",
+   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/setor-produtivo-e-centrais-sindicais-criticam-manutencao-da-taxa-selic",
+   "titulo": "Setor produtivo e centrais sindicais criticam manutenção da Taxa Selic",
+   "imagem": "https://imagens.ebc.com.br/AbfzFSG3vlCZz5MeKu3cWN1t4Ws=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/real_moedadinheiro_jfcrz_abr_1701220045_1.jpg?itok=zk8i9xAS",
    "assunto": "Agenda do câmbio · 17/12"
   },
   "2026-12-17:tx:20261217-075303-expectativa-dado-f9de": {
@@ -492,10 +492,18 @@
   "2026-12-17:tx:20261217-082439-dado-b3d5": {
    "url": "fotos/mesa-2026-12-17-tx-20261217-082439-dado-b3d5.jpg",
    "credito": "Marcello Casal Jr/Agência Brasil",
-   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/inpc-inflacao-que-corrige-salarios-acumula-489-em-12-meses",
-   "titulo": "INPC: inflação que corrige salários acumula 4,89% em 12 meses",
-   "imagem": "https://imagens.ebc.com.br/9UQKWhfOvfjleRp0i0WQOf2iK_Q=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/economia_1609210409_0.jpg?itok=PV1W5XZA",
+   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/copom-mantem-juros-basicos-em-1375-ao-ano-por-segunda-vez-seguida",
+   "titulo": "Copom mantém juros básicos em 13,75% ao ano pela segunda vez seguida",
+   "imagem": "https://imagens.ebc.com.br/ub_gbw1C7CK4fmjXuu2iZ-lvGi0=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/banco_central_abr_30091923894.jpg?itok=r4u1sRkJ",
    "assunto": "Resultado · Relatório do Banco Central - 17/12"
+  },
+  "2026-12-17:tx:20261217-084527-vies-0901": {
+   "url": "fotos/mesa-2026-12-17-tx-20261217-084527-vies-0901.jpg",
+   "credito": "Valter Campanato/Agência Brasil",
+   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/dolar-sobe-040-e-fecha-r-577-com-pressao-externa",
+   "titulo": "Dólar sobe 0,40% e fecha a R$ 5,77 com pressão externa",
+   "imagem": "https://imagens.ebc.com.br/mrDjTR2zqhBRdsHsB9DYyyoKlEs=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/dolar_moeda_0803221206.jpg?itok=Lfnkvs7j",
+   "assunto": "Viés para a abertura - 17/12 (atualizado 8h45)"
   }
  }
 }
