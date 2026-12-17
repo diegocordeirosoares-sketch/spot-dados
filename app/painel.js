@@ -382,9 +382,10 @@
     document.body.classList.toggle('ag2-parado', parado);
     var vMin = d._viva && c.minima != null ? c.minima : (ext ? ext.min : null), vMax = d._viva && c.maxima != null ? c.maxima : (ext ? ext.max : null);
     var tem = c && c.valor != null, sg = sinal(v);
-    var seta = sg === 'up' ? '<path d="M5 15 15 5M8 5h7v7"/>' : sg === 'dn' ? '<path d="M5 5l10 10M15 8v7H8"/>' : '<path d="M4 10h12M12 6l4 4-4 4"/>';
+    // 17/12 (Diego, TestFlight): alta e queda sempre com triângulo, como no resto do app (antes era seta diagonal)
+    var seta = sg === 'up' ? '<path class="tri" d="M10 4.5 16.5 15h-13z"/>' : sg === 'dn' ? '<path class="tri" d="M3.5 5h13L10 15.5z"/>' : '<path d="M4 10h12"/>';
     var preco = tem ? '<div class="ag2-preco"><span class="sr">R$ ' + F.num(c.valor, d._viva ? 4 : (c.casas || 3)) + (v != null ? ', ' + (v > 0 ? 'alta' : v < 0 ? 'queda' : 'estável') + ' de ' + F.pct(Math.abs(v)) + ' ' + refDia(d).sobre : '') + '</span><span aria-hidden="true" class="rs">R$</span><b aria-hidden="true">' + F.num(c.valor, d._viva ? 4 : (c.casas || 3)) + '</b>' +
-        (v != null ? '<span aria-hidden="true" class="ag2-var selo-var c-' + sg + '"><svg viewBox="0 0 20 20">' + seta + '</svg>' + F.pct(v, true) + '</span>' : '') + '</div>'
+        (v != null ? '<span aria-hidden="true" class="ag2-var selo-var c-' + sg + '"><svg viewBox="0 0 20 20">' + seta + '</svg>' + (sg === 'up' || sg === 'dn' ? F.pct(Math.abs(v)) : F.pct(v, true)) + '</span>' : '') + '</div>'
       : '<div class="ag2-preco indisp">Dado indisponível</div>';
     var atual = tem ? '<div class="atualizado' + (d._viva ? '' : ' parado') + '"><i aria-hidden="true"></i>' + linhaAtualizado(d, c) + '</div>' : '';
     var html = blocoAviso(d) +
@@ -971,7 +972,11 @@
     var tb = doca.querySelector('.tabbar'), an = doca.querySelector('.doca-antena'), topoDoca = Math.min(tb ? tb.getBoundingClientRect().top : innerHeight - doca.offsetHeight, an && an.getBoundingClientRect().height ? an.getBoundingClientRect().top : 1e9);
     var limite = Math.min(innerHeight - doca.offsetHeight, topoDoca) - 8;
     var sobra = limite - (fim.getBoundingClientRect().bottom + rol.scrollTop);
-    var h = Math.round(Math.max(estado.fita !== 'dia' ? 120 : innerHeight < 720 ? 150 : document.querySelector('#p-agora .ct-topo') ? 150 : 170, Math.min(360, fig.offsetHeight + sobra)));
+    // 17/12 (Diego, TestFlight: "os gráficos de semana e demais estão mal desenhados"): com os cartões mais altos, o
+    // gráfico encolhia até 120 px, e nesses 120 cabiam também os dias, as datas e o mín/máx; a linha ficava espremida numa
+    // faixa fina. Agora o gráfico tem um mínimo de verdade (a tela rola um pouco, se precisar); o fim da tela fica acima da barra
+    var min = AG2 ? (estado.fita === 'dia' ? (innerHeight < 720 ? 170 : 190) : (innerHeight < 720 ? 200 : 220)) : (estado.fita !== 'dia' ? 120 : innerHeight < 720 ? 150 : document.querySelector('#p-agora .ct-topo') ? 150 : 170);
+    var h = Math.round(Math.max(min, Math.min(360, fig.offsetHeight + sobra)));
     if (Math.abs(h - fig.offsetHeight) > 2) fig.style.height = h + 'px';
   }
   // 10/12 (Diego, TestFlight): algo que cresce depois de desenhar (fala, fonte, linha do servidor) empurrava o aviso
@@ -1846,8 +1851,8 @@
   // 07/12 (Diego gostou do Ano): o Mês usa a mesma PTAX diária, os últimos 22 pregões, no mesmo desenho
   function faixaDoPeriodo(m) {
     var fs = $('.fita-semana'); if (!fs) return;
-    fs.querySelector('span').textContent = m === 'mes' ? 'Faixa do mês' : 'Faixa da semana';
-    var bt = fs.querySelector('[data-graf-env]'); if (bt) bt.setAttribute('aria-label', m === 'mes' ? 'Enviar o gráfico do mês' : 'Enviar o gráfico da semana');
+    fs.querySelector('span').textContent = m === 'mes' ? 'Faixa do mês' : m === 'ano' ? 'Faixa do ano' : 'Faixa da semana';
+    var bt = fs.querySelector('[data-graf-env]'); if (bt) bt.setAttribute('aria-label', m === 'mes' ? 'Enviar o gráfico do mês' : m === 'ano' ? 'Enviar o gráfico do ano' : 'Enviar o gráfico da semana');
   }
   function desenharAno(mes) {
     var fig = $('#fig'), svg = fig.querySelector('svg'), W = fig.clientWidth || 360, H = fig.clientHeight || 230;
@@ -1890,7 +1895,8 @@
     g += lav.tags;
     g += '<circle class="agora-pt" cx="' + X(k - 1).toFixed(1) + '" cy="' + Y(p[k - 1].v).toFixed(1) + '" r="3.6"/>';
     svg.innerHTML = g;
-    if (mes) { faixaDoPeriodo('mes'); var fsm = $('.fita-semana b'); if (fsm) fsm.textContent = 'R$ ' + F.num(Math.min.apply(null, p.map(function (x) { return x.v; })), 3) + ' a ' + F.num(Math.max.apply(null, p.map(function (x) { return x.v; })), 3); }
+    // 17/12 (revisão): o Ano também mostra a faixa embaixo (antes ficava a legenda do Dia, com "Ontem", que não vale no Ano)
+    { faixaDoPeriodo(mes ? 'mes' : 'ano'); var fsm = $('.fita-semana b'); if (fsm) fsm.textContent = 'R$ ' + F.num(Math.min.apply(null, p.map(function (x) { return x.v; })), 3) + ' a ' + F.num(Math.max.apply(null, p.map(function (x) { return x.v; })), 3); }
     ARRASTE = { pts: p.map(function (x, i) { return { x: X(i), y: Y(x.v), v: x.v, rot: x.d.slice(8, 10) + '/' + x.d.slice(5, 7) + '/' + x.d.slice(2, 4) + ' PTAX' }; }), ref: p[0].v, sobre: mes ? 'no mês' : 'em 12 meses', casas: 4 };
     // no alto: a PTAX mais recente e quanto andou em 12 meses
     var pct = (p[k - 1].v / p[0].v - 1) * 100, sg = sinal(pct);
@@ -2417,6 +2423,8 @@
     if (pct == null || !isFinite(pct)) return null;
     return montarDolar(t, data, hora, pct, cot != null ? 'R$ ' + F.num(cot, 3) : '', 'Cotação', ant, resto, null, 'Dólar às ' + hora);
   }
+  // 17/12 (Diego, TestFlight): na tela, alta e queda do dólar com triângulo (▲ 0,41%), como no resto do app
+  function triVar(num, cor) { return (cor === 'up' ? '▲ ' : cor === 'dn' ? '▼ ' : '') + String(num).replace(/^[+−-]\s?/, ''); }
   // peça comum: variação grande + selo, duas colunas (cotação | ontem) e o resto do texto embaixo
   function montarDolar(t, data, hora, pct, cotTxt, rotCot, ant, resto, manchete, rotNum) {
     var a = Math.abs(pct), sg = a < 0.005 ? 'eq' : pct > 0 ? 'up' : 'dn';
@@ -2459,7 +2467,7 @@
   }
   function dolarDoTexto(t, data, hora) { return motivoDoTexto(t, data, hora) || fechamentoDoTexto(t, data, hora) || alertaDoTexto(t, data, hora); }
   function htmlMotivo(mt) {
-    return '<span class="fi-mot"><small>' + esc(mt.rotNum) + '</small><span class="fi-mot-l"><strong class="c-' + mt.cor + '">' + esc(mt.num) + '</strong><i class="c-' + mt.cor + '">' + esc(mt.selo) + '</i></span>' +
+    return '<span class="fi-mot"><small>' + esc(mt.rotNum) + '</small><span class="fi-mot-l"><strong class="c-' + mt.cor + '">' + esc(triVar(mt.num, mt.cor)) + '</strong><i class="c-' + mt.cor + '">' + esc(mt.selo) + '</i></span>' +
       (mt.cotacao || mt.ontem ? '<span class="fi-mot-d">' + (mt.cotacao ? '<span><small>' + esc(mt.rotCot || 'Cotação') + '</small><b>' + esc(mt.cotacao) + '</b></span>' : '') + (mt.ontem ? '<span><small>Fechamento de ontem</small><b>' + esc(mt.ontem) + '</b></span>' : '') + '</span>' : '') + '</span>';
   }
   function infoDoResultadoTexto(rt, data, hora) {
@@ -2934,7 +2942,7 @@
       var tit = tp === 'expectativa' ? 'Expectativa do dólar hoje' : tp === 'fechamento' ? 'Fechamento do câmbio' : info.manchete || semEmoji(t.titulo || '');
       if (info.tipo === 'motivo') {
         // variação grande + selo (faixas do $pot), cotação e ontem lado a lado, e a razão numa frase
-        corpo = '<span class="mc-atual"><small>' + esc(info.rotNum || '') + '</small><span><strong class="c-' + info.cor + '">' + esc(info.num) + '</strong><i class="mc-selo c-' + info.cor + '">' + esc(info.selo.toUpperCase()) + '</i></span></span>' +
+        corpo = '<span class="mc-atual"><small>' + esc(info.rotNum || '') + '</small><span><strong class="c-' + info.cor + '">' + esc(triVar(info.num, info.cor)) + '</strong><i class="mc-selo c-' + info.cor + '">' + esc(info.selo.toUpperCase()) + '</i></span></span>' +
           (info.cotacao || info.ontem ? '<span class="mc-duas">' + (info.cotacao ? '<span><small>' + esc(info.rotCot === 'Fechou em' ? 'FECHOU' : 'COTAÇÃO') + '</small><b>' + esc(info.cotacao) + '</b></span>' : '') + (info.ontem ? '<span><small>ONTEM</small><b>' + esc(info.ontem) + '</b></span>' : '') + '</span>' : '');
         var fr = fraseDoCarrossel(t, tp); if (fr) corpo += '<p>' + esc(fr) + '</p>';
       } else if (tp === 'expectativa') {
@@ -3380,7 +3388,7 @@
     var a = alertas(); if (!a.length) return '';
     return '<div class="alertas">' + a.map(function (x, i) {
       if (EM_WEB) return '<button class="alerta-chip" type="button" data-tirar-alerta="' + i + '" aria-label="Aviso em R$ ' + F.num(x.valor, 3) + '. Tocar para tirar"><small>Aviso ' + (x.dir === 'acima' ? 'acima de' : 'abaixo de') + '</small><b>R$ ' + F.num(x.valor, 3) + '</b></button>';
-      return '<button class="alerta-chip" type="button" data-tirar-alerta="' + i + '"><span aria-hidden="true">' + (x.dir === 'acima' ? '↑' : '↓') + '</span>Aviso em R$ ' + F.num(x.valor, 3) + '<small>tocar para tirar</small></button>';
+      return '<button class="alerta-chip" type="button" data-tirar-alerta="' + i + '"><span aria-hidden="true">' + (x.dir === 'acima' ? '▲' : '▼') + '</span>Aviso em R$ ' + F.num(x.valor, 3) + '<small>tocar para tirar</small></button>';
     }).join('') + '</div>';
   }
   // 08/12 (Diego): o $pot dentro dos quadros nunca fica parado: flutua, olha em volta, pisca e a antena alterna
@@ -3782,12 +3790,20 @@
   }
   // botão da sigla no campo de valor: tocar troca US$ ⇄ R$ (o input guarda data-cur)
   var I_TROCA = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6h8.5M10 3.5 12.5 6 10 8.5M12 10H3.5M6 7.5 3.5 10 6 12.5"/></svg>';
-  function btMoeda(m) { return '<button type="button" class="moeda-bt" data-moeda-bt aria-label="Trocar a moeda: dólar ou real">' + (m === 'BRL' ? 'R$' : 'US$') + I_TROCA + '</button>'; }
+  // 17/12 (Diego, TestFlight): "o usuário não sabe que pode trocar de moeda e não percebe quando troca". Em vez de um
+  // botão só com a sigla, uma chave com as duas moedas à vista (US$ | R$); a escolhida fica acesa em verde e o campo pisca
+  function btMoeda(m) {
+    var brl = m === 'BRL';
+    return '<span class="moeda-seg" role="group" aria-label="Moeda do valor"><button type="button" data-moeda-bt data-m="USD" aria-pressed="' + !brl + '">US$</button><button type="button" data-moeda-bt data-m="BRL" aria-pressed="' + brl + '">R$</button></span>';
+  }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-moeda-bt]'); if (!b) return;
     e.preventDefault(); e.stopPropagation();
-    var box = b.closest('label') || b.parentNode, inp = box && box.querySelector('input[data-moeda]'); if (!inp) return;
-    var brl = inp.dataset.cur !== 'BRL'; inp.dataset.cur = brl ? 'BRL' : 'USD'; b.innerHTML = (brl ? 'R$' : 'US$') + I_TROCA;
+    var box = b.closest('label') || b.closest('.campo') || b.parentNode.parentNode, inp = box && box.querySelector('input[data-moeda]'); if (!inp) return;
+    var quer = b.dataset.m || (inp.dataset.cur === 'BRL' ? 'USD' : 'BRL'); if (quer === (inp.dataset.cur === 'BRL' ? 'BRL' : 'USD')) return;
+    var brl = quer === 'BRL'; inp.dataset.cur = quer;
+    b.parentNode.querySelectorAll('[data-moeda-bt]').forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.m === quer); });
+    var pisca = inp.closest('label') || inp; pisca.classList.remove('moeda-trocou'); void pisca.offsetWidth; pisca.classList.add('moeda-trocou');
     conta('toque/moeda-' + (brl ? 'brl' : 'usd'));
     inp.dispatchEvent(new Event('input', { bubbles: true })); try { inp.focus(); } catch (x) {}
   }, true);
@@ -4165,6 +4181,20 @@
       h += lista.length ? '<ul class="md-lista">' + lista.map(function (v) {
         if (meuDolar.editar === v.id) return '<li class="md-item on">' + formHTML(v) + '</li>';
         var n = v.data ? diasAte(v.data) : null, ab = meuDolar.abrir === v.id, dfm = cot != null && v.cotAnotada ? difDe(v, cot, v.cotAnotada) : null, dif = dfm ? dfm.v : null;
+        // 17/12 (Diego, TestFlight): "Sua conta" sem hierarquia (não dava para saber o que é a conta e o que é taxa) e com
+        // a data fora do padrão aprovado. Agora: folhinha (mês, dia, dia da semana) + nome e prazo; depois cada número com
+        // o seu rótulo em cima, lado a lado: o valor da conta | em reais hoje; o dólar quando anotou | o que mudou desde então
+        if (so) {
+          var vbS = tipoFluxo(v) === 'viagem' ? 'Viaja' : tipoFluxo(v) === 'receber' ? 'Recebe' : 'Vence', ccS = cot != null ? contaDe(v, cot) : null;
+          var difOk = dif != null && Math.abs(dif) >= 1;
+          return '<li class="md-item md-so-conta">' +
+            '<div class="sc-cab">' + (v.data ? folhaData(v.data, 'sc-fdata') : '<span class="md-dia md-semdata">sem<br>data</span>') + '<div><b>' + esc(nomeFluxo(v)) + '</b><small>' + (v.data ? (n === 0 ? vbS + ' hoje' : n === 1 ? vbS + ' amanhã' : n < 0 ? 'Venceu' : vbS + ' em ' + n + ' dias') : 'Falta a data') + '</small></div></div>' +
+            '<div class="sc-par"><span><small>Valor da conta</small><strong>' + numUn(valorTxt(v)) + '</strong></span>' + (ccS ? '<span><small>' + (emBRL(v) ? 'Em dólar hoje' : 'Em reais hoje') + '</small><strong>' + ccS.txt + '</strong></span>' : '') + '</div>' +
+            (v.cotAnotada ? '<div class="sc-par"><span><small>Dólar ao anotar</small><strong>R$ ' + F.num(v.cotAnotada, 4) + '</strong></span><span><small>Desde ' + esc(quandoAnotou(v.em || Date.now())) + '</small>' + (difOk ? '<strong class="selo-var c-' + dfm.cls + '">' + (dif > 0 ? '▲ ' : '▼ ') + esc(dfm.txt) + '</strong>' : '<strong>Sem mudança</strong>') + '</span></div>' : '') +
+            (v.data ? '' : '<p class="md-falta">Falta a data desta conta. Com ela eu conto os dias e te aviso antes.</p>') + cenariosHTML(v) +
+            (meuDolar.confirmar === v.id ? '<div class="md-acoes md-confirma"><span>Excluir esta conta?</span><button type="button" class="md-leve" data-md-nao>Cancelar</button><button type="button" class="md-excluir sim" data-md-apagar-sim="' + v.id + '">' + I_LIXO + 'Excluir</button></div>' :
+            '<div class="md-acoes"><button type="button" class="md-edita" data-md-editar="' + v.id + '">Editar valor e data</button><button type="button" class="md-excluir" data-md-apagar="' + v.id + '">' + I_LIXO + 'Excluir</button></div>') + '</li>';
+        }
         return '<li class="md-item' + (ab ? ' on' : '') + (n != null && n < 0 ? ' passou' : '') + '"><button type="button" class="md-linha" data-md-abrir="' + v.id + '" aria-expanded="' + ab + '">' +
           (v.data ? '<span class="md-dia"><b>' + dataBR(v.data).split('/')[0] + '</b>' + MESES[+v.data.slice(5, 7) - 1] + '</span>' : '<span class="md-dia md-semdata">sem<br>data</span>') +
           '<span class="md-txt"><b>' + esc(nomeFluxo(v)) + '</b><small>' + esc(valorTxt(v)) + ' · ' + (v.data ? prazoFluxo(v, n) : '<i class="md-falta-t">falta a data</i>') + '</small></span>' +
@@ -4704,54 +4734,49 @@
       [30, 'invoice', 'Confira a invoice: valor, moeda e data de vencimento'],
       [30, 'margem', 'Faça a conta em reais e veja em que taxa a sua margem zera'],
       [30, 'aviso', 'Crie um aviso de preço que protege a sua margem', 'alerta'],
-      [7, 'travar', 'Fale com a Mesa para assessorar você na sua operação antes do vencimento', 'contato'],
+      [7, 'margem7', 'Refaça a conta em reais com o dólar do dia e veja se ainda cabe na margem'],
       [7, 'docs', 'Separe os documentos: invoice, conhecimento de embarque e DI ou DUIMP, se já registrada'],
       [7, 'swift', 'Confirme os dados bancários do fornecedor: banco, SWIFT e IBAN ou ABA'],
-      [1, 'horario', 'Confirme com a Mesa o horário e a data de liquidação', 'contato'],
-      [0, 'mesa', CHECK_MESA, 'contato'],
+      [1, 'horario', 'Confirme o horário e a data de liquidação do pagamento'],
       [0, 'mt103', 'Guarde o contrato e envie ao fornecedor o comprovante da remessa (SWIFT MT103)']] },
     recebe: { nome: 'do recebimento', itens: [
       [30, 'data', 'Confira com o cliente a data prevista do pagamento'],
       [30, 'custos', 'Faça a conta em reais e veja o que o recebimento precisa cobrir, como folha e fornecedores'],
       [30, 'aviso', 'Crie um aviso de preço que protege a sua margem', 'alerta'],
-      [7, 'travar', 'Fale com a Mesa para assessorar você na sua operação', 'contato'],
+      [7, 'programou', 'Confirme com o cliente que o pagamento já foi programado'],
       [7, 'docs', 'Separe os documentos: fatura comercial, conhecimento de embarque e DU-E'],
       [1, 'mt103', 'Peça ao cliente o comprovante do envio (SWIFT MT103)'],
-      [0, 'mesa', 'Quando o dinheiro chegar, fale com a Mesa para ajudar você', 'contato']] },
+      [0, 'chegou', 'Confira a chegada do dinheiro e o valor creditado em reais']] },
     familia: { nome: 'da remessa', itens: [
       [30, 'valor', 'Defina o valor e a data da remessa'],
       [30, 'dados', 'Confira os dados de quem recebe: nome completo, banco, conta e SWIFT ou IBAN'],
       [7, 'aviso', 'Crie um aviso no preço bom para enviar', 'alerta'],
       [7, 'custo', 'Compare o custo total da remessa, com a taxa e o IOF'],
       [1, 'docs', 'Separe os documentos pedidos para a remessa'],
-      [0, 'mesa', CHECK_MESA, 'contato'],
       [0, 'compr', 'Mande o comprovante para a família']] },
     investe: { nome: 'do investimento', itens: [
       [30, 'plano', 'Defina o valor a aplicar e confira se o seu perfil de investidor está atualizado'],
       [30, 'conta', 'Confira a conta de destino (corretora ou banco lá fora) e os dados para a transferência'],
       [7, 'aviso', 'Crie um aviso no preço de entrada', 'alerta'],
-      [7, 'custo', 'Fale com a Mesa para assessorar você na sua operação', 'contato'],
-      [0, 'mesa', CHECK_MESA, 'contato'],
+      [7, 'custo', 'Compare o custo total da remessa, com a taxa e o IOF'],
       [0, 'compr', 'Guarde contrato e comprovante para a declaração do Imposto de Renda']] },
     empresa: { nome: 'da remessa da empresa', itens: [
       [30, 'natureza', 'Defina se a remessa é de capital ou de lucro, e o valor'],
       [30, 'docs', 'Separe os documentos societários'],
       [7, 'aviso', 'Crie um aviso no preço que cabe no plano', 'alerta'],
       [7, 'swift', 'Confirme os dados bancários da empresa lá fora: banco, SWIFT e conta'],
-      [1, 'horario', 'Confirme com a Mesa a natureza da operação e o horário', 'contato'],
-      [0, 'mesa', CHECK_MESA, 'contato'],
+      [1, 'horario', 'Confirme a natureza da operação e o horário do envio'],
       [0, 'compr', 'Guarde contrato e comprovante']] },
     mudanca: { nome: 'da mudança', itens: [
       [30, 'passaporte', 'Confira a validade do passaporte e o visto do país de destino'],
       [30, 'etapas', 'Defina quanto vai levar e em quantas etapas'],
       [30, 'conta', 'Abra ou confira a conta no país de destino'],
-      [30, 'saida', 'Veja com a Mesa se cabe a Declaração de Saída Definitiva do País', 'contato'],
+      [30, 'saida', 'Veja se cabe a Declaração de Saída Definitiva do País'],
       [7, 'aviso', 'Crie um aviso no preço que cabe no plano', 'alerta'],
       [7, 'docs', 'Separe identidade, comprovante da origem dos recursos e os dados da conta de destino'],
-      [1, 'datas', 'Confirme com a Mesa a data de envio e de chegada do dinheiro', 'contato'],
+      [1, 'datas', 'Confirme a data de envio e de chegada do dinheiro'],
       [1, 'embarque', 'Separe o passaporte e o cartão de embarque'],
       [0, 'aeroporto', 'Leve o passaporte e o cartão de embarque e chegue ao aeroporto com antecedência'],
-      [0, 'mesa', CHECK_MESA, 'contato'],
       [0, 'compr', 'Guarde contrato e comprovantes']] },
     estudo: { nome: 'do intercâmbio', itens: [
       [30, 'passaporte', 'Confira a validade do passaporte e o visto de estudante'],
@@ -4769,20 +4794,19 @@
       [30, 'reais', 'Faça a conta em reais e veja até que taxa o seu orçamento fecha'],
       [30, 'aviso', 'Crie um aviso de preço que protege o seu orçamento', 'alerta'],
       [30, 'origem', 'Separe o comprovante da origem dos recursos'],
-      [7, 'proteger', 'Fale com a Mesa para assessorar você na sua operação antes do pagamento', 'contato'],
+      [7, 'reais7', 'Refaça a conta em reais com o dólar do dia e veja se o orçamento ainda fecha'],
       [7, 'dados', 'Confirme os dados bancários de quem vai receber: nome, banco, SWIFT e conta'],
-      [1, 'horario', 'Confirme com a Mesa o horário e a data de liquidação', 'contato'],
-      [0, 'mesa', CHECK_MESA, 'contato'],
+      [1, 'horario', 'Confirme o horário e a data de liquidação do pagamento'],
       [0, 'compr', 'Guarde contrato e comprovantes para a declaração do Imposto de Renda']] },
     imovelVenda: { nome: 'da venda do imóvel', itens: [
       [30, 'contrato', 'Confira no contrato o valor em dólar e a data prevista do recebimento'],
       [30, 'reais', 'Faça a conta em reais e veja quanto a venda vale hoje'],
       [30, 'aviso', 'Crie um aviso de preço para acompanhar o valor em reais', 'alerta'],
       [30, 'imposto', 'Converse com o seu contador sobre o imposto da venda'],
-      [7, 'proteger', 'Fale com a Mesa para assessorar você na sua operação', 'contato'],
+      [7, 'reais7', 'Refaça a conta em reais com o dólar do dia'],
       [7, 'docs', 'Separe o contrato de venda e os documentos do imóvel'],
       [1, 'mt103', 'Peça o comprovante do envio do dinheiro (SWIFT MT103)'],
-      [0, 'mesa', 'Quando o dinheiro chegar, fale com a Mesa para ajudar você', 'contato'],
+      [0, 'chegou', 'Confira a chegada do dinheiro e o valor creditado em reais'],
       [0, 'compr', 'Guarde contrato e comprovantes para a declaração do Imposto de Renda']] }
   };
   function tipoCheck(v) {
@@ -4884,6 +4908,20 @@
       g.setAttribute('transform', tp === 'empresa' ? 'translate(4 16) scale(1.2)' : 'translate(6 10) scale(1.22)');
     }
   }
+  var figOrig = {};
+  function figuraNaCabeca(svg, pre, tp) {
+    var sym = svg && svg.querySelector('#' + pre + 'v-note-mix'), ba = svg && svg.querySelector('#' + pre + 'badge-art'), bd = svg && svg.querySelector('#' + pre + 'badge');
+    var g = sym && sym.querySelector('g:last-of-type'); if (!g || !ba) return;
+    var o = figOrig[pre] || (figOrig[pre] = { t: g.getAttribute('transform'), h: g.innerHTML, ba: ['x', 'y', 'width', 'height'].map(function (a) { return ba.getAttribute(a); }) });
+    g.setAttribute('transform', o.t); g.innerHTML = o.h; ['x', 'y', 'width', 'height'].forEach(function (a, i) { ba.setAttribute(a, o.ba[i]); });
+    var nota = sym.querySelector('g:first-of-type'); if (nota) nota.style.display = '';
+    if (bd) bd.style.display = tp ? '' : 'none';
+    svg.classList.toggle('com-figura', !!tp); // o desenho do $pot esconde a etiqueta a cada troca de olhos; a classe segura
+    if (!tp) return;
+    figuraCheck(svg, pre, tp);
+    if (nota && nota !== g) nota.style.display = 'none';
+    g.setAttribute('transform', tp === 'empresa' ? 'translate(4 16) scale(1.2)' : 'translate(6 10) scale(1.22)');
+  }
   function cabCheck(titulo, sub) {
     return '<div class="fc-cab ck-cab"><span class="fc-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('ck-') : '') + '</span><div><h3>' + titulo + '</h3>' + (sub ? '<p>' + sub + '</p>' : '') + '</div><button type="button" class="fc-x" data-fechar aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
   }
@@ -4895,9 +4933,31 @@
   var FASE_AVISO = { 30: '30 dias antes', 7: '7 dias antes', 1: 'na véspera', 0: 'no dia' };
   var I_ALARME = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.2 1.6M4.5 5.5l3-2.5M19.5 5.5l-3-2.5"/></svg>';
   function alarmesCheck() { try { return JSON.parse(localStorage.getItem('spot-check-alarmes')) || {}; } catch (e) { return {}; } }
+  // 17/12 (Diego, TestFlight): "os relógios no checklist não têm função". O relógio vira um botão com texto: apagado diz
+  // "Avisar"; ligado mostra o dia do aviso em verde ("Aviso 03/02"). Ao tocar, uma nota curta confirma o que vai acontecer.
+  // No app do iPhone o aviso é marcado no próprio aparelho (chega com o app fechado, às 9h do dia).
+  function diaAvisoFase(ev, d) {
+    var dt = new Date(ev.v.data + 'T12:00:00-03:00'); dt.setDate(dt.getDate() - d);
+    var iso = dt.toISOString().slice(0, 10), hj = hojeBR(); return iso < hj ? hj : iso;
+  }
   function botaoAlarme(ev, d) {
-    var on = !!(alarmesCheck()[ev.fid] || {})[d];
-    return '<button type="button" class="ck-alarme' + (on ? ' on' : '') + '" data-ck-alarme="' + d + '" data-fid="' + esc(ev.fid) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Aviso ligado ' : 'Ligar aviso ') + FASE_AVISO[d] + '">' + I_ALARME + '</button>';
+    var on = !!(alarmesCheck()[ev.fid] || {})[d], dia = diaAvisoFase(ev, d);
+    return '<button type="button" class="ck-alarme' + (on ? ' on' : '') + '" data-ck-alarme="' + d + '" data-fid="' + esc(ev.fid) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Aviso ligado para ' + dataBR(dia) + '. Tocar para desligar' : 'Me avisar ' + FASE_AVISO[d]) + '">' + I_ALARME + '<span>' + (on ? (dia === hojeBR() ? 'Aviso hoje' : 'Aviso ' + dataBR(dia)) : 'Avisar') + '</span></button>';
+  }
+  function evPorFid(fid) { var v = contasComData().filter(function (x) { return (x.id || x.data) === fid; })[0]; return v ? eventoCheck(v.id) : null; }
+  // nota curta no pé da tela (some sozinha)
+  function notinha(txt) {
+    var t = document.querySelector('.notinha'); if (t) t.remove();
+    t = document.createElement('div'); t.className = 'notinha'; t.setAttribute('role', 'status'); t.innerHTML = txt; document.body.appendChild(t);
+    requestAnimationFrame(function () { t.classList.add('on'); });
+    setTimeout(function () { t.classList.remove('on'); setTimeout(function () { t.remove(); }, 300); }, 3200);
+  }
+  function lembreteNativo(ev, d, on) {
+    var N = window.SpotNativo; if (!N || !N.pedir) return;
+    var id = 'check-' + ev.fid + '-' + d;
+    if (!on) { N.pedir('lembrete-tirar', { lembrete: id }).catch(function () {}); return; }
+    var nomeF = (CHECK_FASES.filter(function (fs) { return fs[0] === d; })[0] || [0, ''])[1];
+    N.pedir('lembrete', { lembrete: id, dia: diaAvisoFase(ev, d), hora: 9, titulo: 'Mesa de Câmbio • $pot avisa', texto: 'Hora da etapa "' + nomeF + '" da sua checklist: ' + nomeFluxo(ev.v) + ', ' + quandoCheck(diasAte(ev.v.data) - Math.max(0, diasAte(diaAvisoFase(ev, d)))) + '.' }).catch(function () {});
   }
   function conferirAlarmesCheck() { contasComData().forEach(function (v) { try { alarmeDaConta(eventoCheck(v.id)); } catch (e) {} }); }
   function alarmeDaConta(ev) {
@@ -4977,7 +5037,7 @@
         CHECK_FASES.map(function (fs) {
           var its = ev.itens.filter(function (x) { return x.d === fs[0]; }); if (!its.length) return '';
           var f = its.filter(function (x) { return x.ok; }).length, on = !!(alarmesCheck()[ev.fid] || {})[fs[0]], feita = f === its.length;
-          var sub = feita ? 'Feita' : (f ? f + ' de ' + its.length + ' feitos' : (its.length === 1 ? 'Ver 1 item' : 'Ver os ' + its.length + ' itens')) + (on ? ' · aviso ' + FASE_AVISO[fs[0]] : '');
+          var sub = feita ? 'Feita' : (f ? f + ' de ' + its.length + ' feitos' : (its.length === 1 ? 'Ver 1 item' : 'Ver os ' + its.length + ' itens')) + '';
           return '<div class="mu-fase' + (feita ? ' feita' : '') + '"><button type="button" class="mu-circ-b" data-mu-fase-ok="' + fs[0] + '" aria-pressed="' + feita + '" aria-label="' + (feita ? 'Desmarcar a etapa ' : 'Concluir a etapa ') + fs[1] + '"><i class="mu-circ">' + (feita ? CHECK_SVG : '') + '</i></button>' +
             '<button type="button" class="mu-fase-b" data-check data-check-fase="' + fs[0] + '"><span><b>' + fs[1] + '</b><small>' + sub + '</small></span><span class="mu-fase-seta" aria-hidden="true">' + SETA_D + '</span></button>' + botaoAlarme(ev, fs[0]) + '</div>';
         }).join('') + '</section>';
@@ -5032,7 +5092,12 @@
       if (al[fid][dd]) delete al[fid][dd]; else { al[fid][dd] = 1; if (al[fid].disparou) delete al[fid].disparou[dd]; }
       try { localStorage.setItem('spot-check-alarmes', JSON.stringify(al)); } catch (x) {}
       var on = !!al[fid][dd]; conta('checklist/alarme-' + (on ? 'liga' : 'desliga'));
-      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+      var evA = evPorFid(fid);
+      if (evA) {
+        b.outerHTML = botaoAlarme(evA, +dd); lembreteNativo(evA, +dd, on);
+        var diaA = diaAvisoFase(evA, +dd);
+        notinha(on ? '<b>Aviso ligado</b> · o $pot avisa ' + (diaA === hojeBR() ? 'hoje' : 'em ' + dataBR(diaA)) + (window.SPOT_NATIVO ? ', às 9h' : ', quando você abrir o app') + '.' : 'Aviso desligado.');
+      }
       if (estado.aba === 'meu') renderMeu(estado.dados);
       return;
     }
@@ -5076,7 +5141,7 @@
       h += '<p class="pp-fase' + (aberta ? '' : ' fecha') + '" data-fase="' + fs[0] + '">' + fs[1] + (AG2 ? botaoAlarme(ev, fs[0]) : '') + '</p><div class="pp-lista">' +
         its.map(function (x) { return '<div class="pp-item' + (x.ok ? ' ok' : '') + (aberta ? '' : ' fecha') + '"><button type="button" class="pp-c" data-check-item="' + x.k + '" aria-pressed="' + x.ok + '" aria-label="Marcar como feito"' + (aberta ? '' : ' disabled') + '>' + (x.ok ? CHECK_SVG : '') + '</button><span>' + esc(x.t) + '</span>' + (x.acao && aberta && !x.ok ? '<button type="button" class="pp-ir" data-check-acao="' + x.acao + '">' + (x.acao === 'alerta' ? 'Criar aviso' : 'Falar') + '</button>' : '') + '</div>'; }).join('') + '</div>';
     });
-    h += '<p class="pp-nota">Lista de apoio. Cada operação tem as suas regras: confirme com a Mesa o que vale no seu caso.</p></div>';
+    h += '<p class="pp-nota">Lista de apoio. Cada operação tem as suas regras.</p></div>';
     var fc = abrirFolha(h, true, 'clara'); vivoCheck(fc, ev.tipo);
     // 16/12: aberta por uma etapa, vai direto a ela; o que a pessoa abriu conta como visto (a bolinha não pergunta de novo)
     marcarVisto(ev.fid, fase ? [+fase] : CHECK_FASES.map(function (fs) { return fs[0]; }));
@@ -5686,6 +5751,8 @@
     if (atual && !atual.valor && vi) atual = Object.assign({}, atual, { valor: vi.valor, moeda: vi.moeda, data: vi.data });
     RODA.inicio({ novo: AG2, direto: !!direto, atual: atual, taxa: t.taxa, sentido: t.sentido, cotacao: t.cotacao, limite: limiteUSD(),
       destino: retSpot, aoEvento: conta,
+      // 17/12 (Diego): na tela do valor, o $pot leva na cabeça a figura do lado escolhido (avião, casa, gráfico...)
+      figura: function (svg, pre, id) { figuraNaCabeca(svg, pre, id && FIG_DO_TIPO[id] ? id : null); },
       // 16/12 (Diego): pedir os avisos já na entrada, onde o aparelho pode receber com o app fechado
       avisos: !direto && window.SpotAvisos && SpotAvisos.situacao() === 'pode' && !SpotAvisos.ligado() ? { ligar: function () { return SpotAvisos.ligar(alertas(), true); } } : null,
       aoTerminar: function (p) {

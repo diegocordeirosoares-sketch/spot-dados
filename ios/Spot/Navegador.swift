@@ -184,9 +184,39 @@ final class Navegador: NSObject, ObservableObject {
             responder(["ok": true])
         case "compartilhar":
             compartilhar(m) { ok in responder(["ok": ok]) }
+        case "lembrete":
+            // 17/12 (Diego): o relógio da checklist marca um aviso no próprio iPhone (chega com o app fechado)
+            Task { responder(["ok": await Navegador.marcarLembrete(m)]) }
+        case "lembrete-tirar":
+            if let id = m["lembrete"] as? String { UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [id]) }
+            responder(["ok": true])
         default:
             responder(["ok": false, "erro": "desconhecido"])
         }
+    }
+
+    static func marcarLembrete(_ m: [String: Any]) async -> Bool {
+        guard let id = m["lembrete"] as? String, let dia = m["dia"] as? String else { return false }
+        let p = dia.split(separator: "-").compactMap { Int($0) }
+        guard p.count == 3 else { return false }
+        let central = UNUserNotificationCenter.current()
+        let st = await central.notificationSettings().authorizationStatus
+        if st == .notDetermined { _ = try? await central.requestAuthorization(options: [.alert, .sound, .badge]) }
+        else if st == .denied { return false }
+        var quando = DateComponents(); quando.year = p[0]; quando.month = p[1]; quando.day = p[2]
+        quando.hour = (m["hora"] as? Int) ?? 9; quando.minute = 0
+        quando.timeZone = TimeZone(identifier: "America/Sao_Paulo")
+        let c = UNMutableNotificationContent()
+        c.title = (m["titulo"] as? String) ?? "$pot"
+        c.body = (m["texto"] as? String) ?? ""
+        c.sound = .default
+        let gatilho = UNCalendarNotificationTrigger(dateMatching: quando, repeats: false)
+        // dia de hoje e 9h já passou: avisa daqui a um minuto
+        if gatilho.nextTriggerDate() == nil {
+            let t = UNTimeIntervalNotificationTrigger(timeInterval: 60, repeats: false)
+            try? await central.add(UNNotificationRequest(identifier: id, content: c, trigger: t)); return true
+        }
+        do { try await central.add(UNNotificationRequest(identifier: id, content: c, trigger: gatilho)); return true } catch { return false }
     }
 
     private func compartilhar(_ m: [String: Any], fim: @escaping (Bool) -> Void) {

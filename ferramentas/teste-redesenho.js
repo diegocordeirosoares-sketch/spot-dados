@@ -137,7 +137,8 @@ const texto = (p, s) => p.evaluate(s => { const e = document.querySelector(s); r
   const duo = await p.evaluate(() => { const c = document.querySelectorAll('#p-meu .mu-duo .mu-mini'), a = c[0], k = c[1], r0 = a && a.getBoundingClientRect(), r1 = k && k.getBoundingClientRect();
     return { n: c.length, lado: !!r0 && !!r1 && Math.abs(r0.top - r1.top) < 2 && r1.left > r0.right, al: a && a.innerText.replace(/\s+/g, ' '), ck: k && k.innerText.replace(/\s+/g, ' '), anel: !!(k && k.querySelector('.mu-anel')), alAbre: !!(a && a.hasAttribute('data-mu-alerta')), ckAbre: k && k.dataset.muBloco,
       conta: !!document.querySelector('#p-meu .mu-bloco.fixo.aberto[data-bloco="conta"]'), vis: !!r1 && r1.bottom < innerHeight }; });
-  ok(duo.n === 2 && duo.lado && duo.conta && /^Alerta (R\$ ?5,750|Criar alerta)/.test(duo.al) && /^Checklist 0 de 21 2 contas/.test(duo.ck) && duo.anel && duo.alAbre && duo.ckAbre === 'check', 'Meu dólar: Seu dólar aberto + Alerta e Checklist lado a lado com número e anel: ' + JSON.stringify(duo));
+  // 17/12 (Diego): a checklist do pagamento perdeu o item "fale com a Mesa" (lista só com fatos): 12 + 8 = 20 itens
+  ok(duo.n === 2 && duo.lado && duo.conta && /^Alerta (R\$ ?5,750|Criar alerta)/.test(duo.al) && /^Checklist 0 de 20 2 contas/.test(duo.ck) && duo.anel && duo.alAbre && duo.ckAbre === 'check', 'Meu dólar: Seu dólar aberto + Alerta e Checklist lado a lado com número e anel: ' + JSON.stringify(duo));
   ok(duo.vis, 'os cartões de Alerta e Checklist aparecem na primeira tela');
   await p.click('#p-meu [data-mu-bloco="check"]'); await p.waitForTimeout(600);
   ok(await p.evaluate(() => document.querySelectorAll('#p-meu .mu-bloco.aberto:not(.fixo)').length === 1 && !!document.querySelector('#p-meu [data-bloco="check"].aberto .mu-fase') && !!document.querySelector('#p-meu .mu-bloco.fixo .mu-hero')), 'tocar em Checklist abre a lista; Seu dólar continua sempre aberto');

@@ -240,6 +240,13 @@
       "nivel": "critico",
       "area": "telas",
       "web": true
+    },
+    {
+      "nome": "Teste do TestFlight 17/12: OK do valor responde, US$ | R$ à vista, lado em destaque com figura no $pot, relógio da checklist com aviso marcado, checklist com título fixo, gráficos com altura, triângulo, fim da tela acima da barra, Sua conta com rótulos, botões verdes, áudio compartilhado com a foto",
+      "cmd": "node ferramentas/teste-testflight-1702.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
     }
   ]
 }
