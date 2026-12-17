@@ -3201,3 +3201,6 @@ body.ag2 #p-mesa .ma-l img{width:30px;height:30px}
 body.ag2 #p-mesa .mesa-fatos-h{margin-top:14px}
 body.ag2:not(.largo) #p-mesa .mesa-cards.ag2-um{align-items:flex-start;overflow-y:hidden;transition:height .25s ease}
 body.ag2:not(.largo) #p-mesa .mesa-cards.ag2-um>.mc{align-self:flex-start}
+/* 17/12 (Diego): "Anotar como conta" no Fazer a conta, botão de contorno acima do WhatsApp */
+.folha .calc-anotar{margin-top:14px;border:1.5px solid #2FA866;color:#2FA866;background:none}
+body.ag2 .folha-clara .calc-anotar{color:#1E7A47;border-color:#2FA866}
