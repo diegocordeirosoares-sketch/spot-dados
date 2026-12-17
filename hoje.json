@@ -202,7 +202,12 @@
       "tipo": "dados-br",
       "titulo": "Congresso vota o Orçamento de 2027",
       "descricao": "Sessão do Congresso para votar o relatório do Orçamento de 2027. Sem horário definido.",
-      "fonte": "Congresso Nacional"
+      "fonte": "Congresso Nacional",
+      "resultado": {
+        "frase": "Comissão do Congresso aprovou o Orçamento de 2027; votação em plenário ainda pendente",
+        "em": "2026-12-17T16:41:00-03:00",
+        "fonte": "InfoMoney"
+      }
     }
   ],
   "leitura": {
@@ -331,5 +336,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-17T17:51:02-03:00"
+  "atualizadoEm": "2026-12-17T17:51:04-03:00"
 }
