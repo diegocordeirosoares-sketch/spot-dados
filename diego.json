@@ -109,7 +109,17 @@
       "criadoEm": "2026-12-17T14:09:33-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-17T14:09:33-03:00"
+    },
+    {
+      "id": "20261217-152806-alerta-5888",
+      "tipo": "alerta",
+      "titulo": "▼ USD/BRL -1,5%",
+      "texto": "*POR QUE O DÓLAR CAIU - 17/12*\n\nDólar cai 1,5% no dia e renova a mínima (15h27) ▼\n\n• *Exterior:* bolsas de Nova York em forte alta, com o S&P 500 subindo mais de 2%, e dólar fraco no mundo.\n• *Brasil:* Ibovespa sobe perto de 1%; Durigan diz que novas medidas de ajuste fiscal serão levadas a Lula.",
+      "resumo": "Por que o dólar caiu 1,5%",
+      "criadoEm": "2026-12-17T15:28:06-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-17T15:28:06-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-17T14:09:33-03:00"
+  "atualizadoEm": "2026-12-17T15:28:06-03:00"
 }
