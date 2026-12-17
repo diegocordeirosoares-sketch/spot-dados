@@ -3095,13 +3095,15 @@ body.ag2 .folha-clara .av-chave:checked,body.ag2 .vid-conv input:checked,body.ag
 body.ag2 .pp-folha .pp-ir{background:#E3F4EA;color:#1E7A47;padding:7px 12px}
 /* triângulo de alta/queda no selo do topo */
 body.ag2 .ag2-var svg .tri{fill:currentColor;stroke:none}
-/* barra de baixo: presa ao pé da tela (como no iPhone), mais baixa; nada passa por baixo dela sem a gente ver */
-body.em-web.ag2 .tabs-wrap.doca{padding:0 0 max(6px,env(safe-area-inset-bottom));background:rgba(13,15,17,.94);-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);border-top:1px solid rgba(255,255,255,.08);pointer-events:auto}
-body.em-web.ag2 .doca .tabbar{max-width:560px;margin:0 auto;padding:4px 10px 0;border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-body.em-web.ag2 .doca .tab{height:52px}
-body.em-web.ag2 .doca-ind{top:4px;bottom:0;border-radius:14px}
-body.em-web.ag2 #p-agora.pane{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
-body.ag2 #p-meu{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+/* 17/12 tarde (Diego, build 186: "a barra ficou muito grossa, não era assim no app original"): volta a pílula flutuante e
+   fina do app da loja, ícone e nome lado a lado; o fim das telas fica acima dela pela altura medida (--doca-h, em painel.js) */
+body.em-web.ag2 .doca .tabbar{padding:4px;border-radius:24px}
+body.em-web.ag2 .doca .tab{flex-direction:row!important;gap:6px!important;height:40px;border-radius:20px}
+body.em-web.ag2 .doca .tab .doca-txt{font-size:12.5px!important}
+body.em-web.ag2 .doca .tab .doca-ic{width:18px;height:18px;flex:0 0 18px}
+body.em-web.ag2 .doca-ind{top:4px;bottom:4px;border-radius:20px}
+body.em-web.ag2 #p-agora.pane{padding-bottom:calc(var(--doca-h,72px) + 16px)}
+body.ag2 #p-meu{padding-bottom:calc(var(--doca-h,72px) + 24px)}
 /* Sua conta (seta do Meu dólar): folhinha + nome; números com rótulo em cima, lado a lado */
 .md-so-conta{list-style:none;padding:4px 2px 2px}
 .md-so-conta .sc-cab{display:flex;align-items:center;gap:14px;margin-bottom:16px}
@@ -3119,3 +3121,64 @@ body.em-web.ag2 #p-agora .fita[data-modo="ano"] .ag2-faixa,body.em-web.ag2 #p-ag
 .md-so-conta .selo-var.c-up{color:#B4232F;background:#FBE1E3}.md-so-conta .selo-var.c-dn{color:#1E7A47;background:#E3F4EA}
 /* 17/12 (Diego): de manhã, do último preço até agora a taxa é a mesma; linha reta tracejada até a hora de agora */
 .fig .linha-espera{fill:none;stroke:var(--chart-blue);stroke-width:2;stroke-dasharray:2 5;stroke-linecap:round;opacity:.75}
+
+/* ============ 17/12 tarde (Diego testou o build 186) ============ */
+/* o (1) dos alertas batidos fica no botão dos alertas, não no + ao lado (o botão estava sem posição e o número ia para o canto do grupo) */
+body.em-web.ag2 #p-agora .ag2-bts>.graf-alerta{position:relative}
+/* cartões Meu dólar e Vem aí mais finos: menos respiro, diferença e "desde" na mesma linha (quebra inteiro, nunca corta, se o valor for grande), nome do evento em 2 linhas */
+body.em-web.ag2 .ag2-card{padding:8px 12px 9px;gap:1px}
+body.em-web.ag2 .ag2-card .ag2-val{font-size:19px}
+body.em-web.ag2 .ag2-card small.ag2-dif{display:flex;flex-direction:row;align-items:center;gap:2px 6px;flex-wrap:wrap;margin-top:3px;white-space:nowrap;min-width:0;max-width:100%}
+body.em-web.ag2 .ag2-dif .selo-var{font-size:11.5px;padding:2px 6px}
+body.em-web.ag2 .ag2-dif .ag2-desde{font-size:11.5px}
+body.em-web.ag2 .ag2-vem .ag2-nome{-webkit-line-clamp:2;font-size:13.5px;line-height:1.25}
+body.em-web.ag2 .ag2-vem-c{gap:9px;margin-top:3px}
+body.ag2 .fdata.fdata-hoje.fdata-p{min-width:50px;padding:5px 6px 6px}
+/* Sua conta (folha clara): selo verde escuro sobre verde claro, sem o verde forte do fundo escuro, e dentro da coluna */
+body.ag2 .md-so-conta .sc-par strong.selo-var{max-width:100%;white-space:nowrap;font-size:14px;line-height:1.25;padding:4px 9px}
+/* o valor fica no selo e o "a menos"/"a mais" ao lado; se não couber, desce inteiro (nunca parte o valor nem vaza) */
+body.ag2 .md-so-conta .sc-dif{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;max-width:100%}
+body.ag2 .md-so-conta .sc-dif em{font-style:normal;font-size:13px;font-weight:600;color:#5E5A53;white-space:nowrap}
+body.ag2 .md-so-conta .selo-var.c-dn{color:#1E7A47;background:#E3F4EA}
+body.ag2 .md-so-conta .selo-var.c-up{color:#B4232F;background:#FBE1E3}
+/* ============ 17/12 tarde, rodada 2 (Diego comparou com o app da loja) ============ */
+/* botões do gráfico no tamanho do app da loja (30 px), sem ficar desproporcionais à legenda */
+body.em-web.ag2 #p-agora .ag2-bts{gap:8px}
+body.em-web.ag2 #p-agora .ag2-bts>.graf-env,body.em-web.ag2 #p-agora .ag2-bts>.stats-dobra{width:30px;height:30px}
+body.em-web.ag2 #p-agora .ag2-bts>.graf-env svg{width:14px;height:14px}
+body.em-web.ag2 #p-agora .ag2-bts>.stats-dobra i{width:14px;height:14px}
+body.em-web.ag2 #p-agora .ag2-bts>.stats-dobra i:before,body.em-web.ag2 #p-agora .ag2-bts>.stats-dobra i:after{width:11px;height:1.6px}
+body.em-web.ag2 #p-agora .ag2-bts>.graf-alerta .graf-n{top:-7px;right:-8px}
+/* "fosco": os cartões tinham um véu cinza translúcido. Voltam ao preto liso do fundo (como no app da loja), só com o contorno */
+body.em-web.ag2{--ag2-card:var(--bg,#121212)}
+/* Entenda o movimento: com notícia, o cartão sobe em alto relevo como a fala do app da loja (sem contorno, luz e sombra fortes) */
+body.em-web.ag2 #p-agora .ag2-entenda:has(.conversa.cv-novo){border-color:transparent;background:var(--bg,#121212);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),-5px -5px 13px rgba(255,255,255,.05),9px 13px 24px rgba(0,0,0,.95)}
+/* sua foto e "Feito por Diego Cordeiro" sempre à vista: presos logo acima da barra de baixo enquanto a tela rola */
+body.em-web.ag2 #p-agora .quem-rodape{position:sticky;bottom:calc(var(--doca-h,72px) + 2px);z-index:3;margin-top:8px;padding:8px 2px;background:var(--bg,#121212);box-shadow:0 -10px 14px var(--bg,#121212)}
+/* 17/12 tarde, rodada 3 (Diego: "Meu dólar e Vem aí não deveriam ser mais finos?"): título, número e linhas mais justos.
+   Meu dólar: valor e "em reais hoje" colados; diferença e "desde" pequenos. Vem aí: folhinha menor e nome em 2 linhas */
+body.em-web.ag2 .ag2-card{padding:7px 11px 8px;gap:0;border-radius:13px}
+body.em-web.ag2 .ag2-card .ag2-rot{font-size:11.5px;margin-bottom:1px}
+body.em-web.ag2 .ag2-card .ag2-val{font-size:17.5px;line-height:1.15}
+body.em-web.ag2 .ag2-card .ag2-val.ag2-conv{font-size:15px}
+body.em-web.ag2 .ag2-card small{font-size:11.5px;line-height:1.25}
+body.em-web.ag2 .ag2-card small.ag2-hoje{font-size:12px}
+body.em-web.ag2 .ag2-card small.ag2-dif{margin-top:2px;gap:1px 5px}
+body.em-web.ag2 .ag2-dif .selo-var{font-size:11px;padding:1px 6px}
+body.em-web.ag2 .ag2-dif .ag2-desde{font-size:11px}
+body.em-web.ag2 .ag2-vem-c{margin-top:2px;gap:8px}
+body.ag2 .fdata.fdata-hoje.fdata-p{min-width:44px;padding:3px 5px 4px;border-radius:8px}
+body.ag2 .fdata.fdata-hoje.fdata-p small{font-size:8px}
+body.ag2 .fdata.fdata-hoje.fdata-p b{font-size:13px;margin:1px 0 0}
+body.em-web.ag2 .ag2-vem .ag2-nome{font-size:12.5px;line-height:1.25}
+/* a foto ficava presa só dentro da caixinha do rodapé (que é curta) e não grudava acima da barra com texto longo no Entenda:
+   a caixinha passa a não contar, e a foto gruda em relação à tela Agora inteira */
+body.em-web.ag2:not(.largo) #p-agora .agora-grid>div:has(>.quem-rodape){display:contents}
+/* rodapé fixo enxuto (uma faixa de 40 px): foto, "Feito por Diego Cordeiro" e "falar com a Mesa" ao lado, para não roubar espaço do Entenda */
+body.em-web.ag2:not(.largo) #p-agora .quem-rodape{padding:6px 2px;gap:10px;margin-top:6px}
+body.em-web.ag2:not(.largo) #p-agora .quem-rodape img{width:28px;height:28px;border-radius:8px}
+body.em-web.ag2:not(.largo) #p-agora .quem-rodape span{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px;line-height:1.2}
+body.em-web.ag2:not(.largo) #p-agora .quem-rodape small{display:inline;margin-left:6px;font-size:11.5px}
+body.em-web.ag2:not(.largo) #p-agora .quem-rodape small:before{content:"· ";color:#5E646B}
+body.em-web.ag2:not(.largo) #p-agora .quem-rodape .qr-m{display:none}
+body.em-web.ag2 #p-agora .ag2-entenda{margin-top:8px;padding:10px 13px 8px}
