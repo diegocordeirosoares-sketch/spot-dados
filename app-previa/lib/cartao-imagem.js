@@ -403,7 +403,8 @@
       if (info.dataTxt) { ctx.fillStyle = '#6B6862'; ctx.font = '400 28px ' + I; ctx.textAlign = 'right'; ctx.fillText(info.dataTxt, CX0 + CW0 - P, ay + 10); ctx.textAlign = 'left'; }
       var vb = sp ? (info.svg.getAttribute('viewBox') || '0 12 346 296').split(/\s+/).map(Number) : null;
       // a foto do Diego à esquerda e o $pot à direita, o par centrado (igual à tela do áudio)
-      var sw = 300, sh = vb ? sw * vb[3] / vb[2] : 0, alt0 = 330 * 308 / 346, pe0 = CY + 150 + alt0, sy = pe0 - sh;
+      // 17/12 (Diego): com a foto dele, o $pot fica menor (chamava muita atenção); o pé dos dois continua alinhado
+      var sw = foto ? 230 : 300, sh = vb ? sw * vb[3] / vb[2] : 0, alt0 = 330 * 308 / 346, pe0 = CY + 150 + alt0, sy = pe0 - sh;
       var fs0 = foto ? 250 : 0, gap = foto ? 36 : 0, x0 = (W - (fs0 + gap + sw)) / 2;
       if (foto) fotoDiego(ctx, foto, x0, pe0 - fs0 - 30, fs0);
       if (sp) ctx.drawImage(sp, x0 + fs0 + gap, sy, sw, sh);
@@ -476,7 +477,8 @@
       if (info.dataTxt) { ctx.fillStyle = '#6B6862'; ctx.font = '400 28px ' + I; ctx.textAlign = 'right'; ctx.fillText(info.dataTxt, CX0 + CW0 - P, ay + 10); ctx.textAlign = 'left'; }
       var vb = sp ? (info.svg.getAttribute('viewBox') || '0 12 346 296').split(/\s+/).map(Number) : null;
       // 14/12 (Diego: "ficou um pouco grande"): o $pot desenha com 380 px (era 440); o resto do cartão fica no mesmo lugar
-      var sw = 340, sh = vb ? sw * vb[3] / vb[2] : 0, topoSp = CY + 190, altSp = 440 * 308 / 346, pe = topoSp + altSp - 18;
+      // 17/12 (Diego): com a foto dele ao lado, o $pot menor (260; era 340)
+      var sw = foto ? 260 : 340, sh = vb ? sw * vb[3] / vb[2] : 0, topoSp = CY + 190, altSp = 440 * 308 / 346, pe = topoSp + altSp - 18;
       // 17/12 (Diego): a foto dele ao lado do $pot, como na tela do áudio do app
       var fsq = foto ? 290 : 0, gapq = foto ? 40 : 0, xq = (W2 - (fsq + gapq + sw)) / 2, cxSp = xq + fsq + gapq + sw / 2;
       if (foto) fotoDiego(ctx, foto, xq, pe - fsq - 34, fsq);
