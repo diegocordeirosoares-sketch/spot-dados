@@ -33,6 +33,12 @@
     { id: 'acompanha', t: 'Só acompanho', s: 'ver o dólar, sem conta', conta: 'acompanha', rot: '',
       f: 'Para quem acompanha, o dólar vale entender o que mexe com o seu bolso. Eu te conto o que aconteceu e o que vem por aí, sem jargão.' }
   ];
+  // 17/12 (Diego): ícone de cada lado, ao lado do nome na tela do valor
+  var IC_LADO = { paga: '<path d="M7 17 17 7M9 7h8v8"/>', recebe: '<path d="M17 7 7 17M15 17H7V9"/>', familia: '<path d="M4 11 12 4l8 7v9H4z"/><path d="M12 17.5s-3-1.8-3-3.6a1.5 1.5 0 0 1 3-.6 1.5 1.5 0 0 1 3 .6c0 1.8-3 3.6-3 3.6z"/>',
+    investe: '<path d="M4 19h16M6 15l4-4 3 3 5-6M14 8h4v4"/>', empresa: '<path d="M5 20V5h9v15M14 10h5v10M8 8h3M8 12h3M8 16h3M3 20h18"/>',
+    mudanca: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.8 3 2.8 14 0 17M12 3.5c-2.8 3-2.8 14 0 17"/>', estudo: '<path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5v4.5c3 2 8 2 11 0v-4.5"/>',
+    viagem: '<path d="M21 4.5 3.5 11l6.5 2.5L12.5 20z"/><path d="M10 13.5 21 4.5"/>', imovel: '<path d="M3 11 12 4l9 7"/><path d="M5.5 9.5V20h13V9.5M10 20v-5.5h4V20"/>',
+    acompanha: '<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.8"/>' };
   // 12/12 (Diego): em cada perfil a pessoa pode estar enviando ou trazendo de volta; muda a leitura de alta e queda
   var ROT_VOLTA = { familia: 'Quanto costuma receber por vez', investe: 'Quanto pretende trazer de volta', empresa: 'Quanto costuma trazer por vez', mudanca: 'Quanto pretende trazer, em dólar', estudo: 'Quanto pretende trazer de volta', viagem: 'Quanto pretende trazer de volta', imovel: 'Valor da venda, em dólar' };
   var NOMES_SENT = { imovel: ['Compra', 'Venda'] };
@@ -154,7 +160,7 @@
     '.sr-ini .sr-mira{border-color:#D3CEC4;border-radius:0}',
     '.sr-ini .sr-regra{border-top-color:#DCD8CF;color:#55524C}',
     '.sr-ini .sr-ficha{border:0;background:#FBFAF7;color:#17191B;border-radius:999px;font:500 14px/44px Manrope,system-ui,sans-serif}',
-    '.sr-ini .sr-ficha.on{background:#17191B;color:#fff}',
+    '.sr-ini .sr-ficha.on{background:#2FA866;color:#fff}',
     '@media (max-height:720px){.sr-ini .sr-regra{display:none}.sr-ini .sr-sent{margin-top:10px}.sr-ini .sr-frase{font-size:20px;line-height:1.3}.sr-ini .sr-valor>p{margin:12px 0 6px}}',
     '.sr-comvalor .sr-frase,.sr-comvalor .sr-regra,.sr-digitando .sr-frase,.sr-digitando .sr-regra{display:none}',
     '.sr-digitando>div:first-child{flex-basis:4px!important}',
@@ -178,9 +184,18 @@
     '.sr-moeda svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}',
     '.sr-dig input{flex:1;min-width:0;border:0;background:none;outline:none;font:500 16px Manrope,system-ui,sans-serif;color:#17191B;padding:0}',
     '.sr-dig input::placeholder{color:#A19C92}',
-    '.sr-dig button{height:36px;padding:0 18px;border:0;border-radius:999px;background:#17191B;color:#fff;font:600 14px Manrope,system-ui,sans-serif;cursor:pointer}',
+    '.sr-dig button{height:36px;padding:0 18px;border:0;border-radius:999px;background:#2FA866;color:#fff;font:600 14px Manrope,system-ui,sans-serif;cursor:pointer;transition:background .2s}',
+    '.sr-dig{transition:box-shadow .25s,background .25s}.sr-dig.sr-ok{box-shadow:inset 0 0 0 2px #2FA866;background:#F1FAF4}',
+    '.sr-dig.sr-ok [data-dig-ok]{background:#E3F4EA;color:#1E7A47}',
+    '.sr-moedas{display:inline-flex;flex:0 0 auto;margin-left:-10px;padding:3px;border-radius:999px;background:#E9E5DD}',
+    '.sr-dig .sr-moedas button{height:30px;padding:0 11px;background:none;color:#6B675F;font:600 14px Manrope,system-ui,sans-serif;transition:background .2s,color .2s}',
+    '.sr-dig .sr-moedas button[aria-pressed=true]{background:#2FA866;color:#fff}',
+    '@keyframes sr-pisca{0%{color:#1E7A47;transform:scale(1.03)}100%{transform:none}}.sr-pisca{animation:sr-pisca .9s ease-out;transform-origin:0 50%}',
+    '.sr-spot svg.com-figura .spot-etiqueta{display:inline!important}.sr-ini .sr-escolha{align-items:center}.sr-escolha [data-sel]{display:flex;flex-direction:column;gap:2px}.sr-escolha [data-sel] small{font-size:12.5px;color:#7A766E;letter-spacing:.02em}',
+    '.sr-escolha [data-sel] b{display:flex;align-items:center;gap:8px;font:650 22px/1.15 Manrope,system-ui,sans-serif;color:#17191B}',
+    '.sr-escolha [data-sel] b svg{width:24px;height:24px;flex:0 0 auto;fill:none;stroke:#2FA866;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}',
     '.sr-dig button:disabled{background:#D8D4CC;color:#8E8A82;cursor:default}',
-    '.sr-ini .sr-btn{background:#17191B;color:#fff;border-radius:999px}',
+    '.sr-ini .sr-btn{background:#2FA866;color:#fff;border-radius:999px}',
     // 15/12 (Diego): primeira abertura nova: marca da Mesa no alto, botões verdes na cor do $pot, lista mais visível
     '.sr-novo .sr-btn{background:#2FA866;color:#fff;font-weight:650}',
     '.sr-novo .sr-btn:disabled{background:#2FA866;opacity:.4}',
@@ -331,7 +346,7 @@
         '<div class="sr-escolha"><span data-sel></span><button type="button" data-trocar>Trocar</button></div><p class="sr-frase"></p><p class="sr-regra">' + REGRA + '</p>' +
         '<div class="sr-valor"><div class="sr-sent" data-sent role="group" aria-label="Você envia ou recebe?"><button type="button" data-s="paga">Envio</button><button type="button" data-s="recebe">Recebo</button></div><p data-rot></p><div class="sr-fichas">' + FICHAS.map(function (v) { return '<button class="sr-ficha" type="button" data-v="' + v + '">' + (v / 1000) + ' mil</button>'; }).join('') +
         '<button class="sr-ficha" type="button" data-v="0">Depois</button></div>' +
-        '<div class="sr-dig"><button type="button" class="sr-moeda" data-moeda-ini aria-label="Trocar a moeda: dólar ou real">US$' + I_TROCA + '</button><input type="text" inputmode="numeric" autocomplete="off" placeholder="Digite outro valor" aria-label="Outro valor em dólar" data-dig><button type="button" data-dig-ok disabled>OK</button></div><p class="sr-conta"></p>' +
+        '<div class="sr-dig"><span class="sr-moedas" role="group" aria-label="Moeda do valor"><button type="button" data-moeda-ini data-m="USD" aria-pressed="true">US$</button><button type="button" data-moeda-ini data-m="BRL" aria-pressed="false">R$</button></span><input type="text" inputmode="numeric" autocomplete="off" placeholder="Digite outro valor" aria-label="Outro valor em dólar" data-dig><button type="button" data-dig-ok disabled>OK</button></div><p class="sr-conta"></p>' +
         // 13/12 (Diego): o valor vem junto com a data. Antes a pessoa dava o valor e o app cobrava a data depois, sem ela ter onde pôr.
         '<label class="sr-quando" data-quando hidden><span data-qrot>Data do pagamento</span><span class="sr-qcampo"><input type="date" data-qdata><i class="sr-qvazio" aria-hidden="true">Escolher a data</i></span></label></div>' +
         '<div class="sr-rodape" data-so-acompanha><button class="sr-btn" type="button" data-ok2>' + (op.novo ? 'Entrar no $pot' : 'Entrar') + '</button></div>' +
@@ -400,7 +415,9 @@
     function irResultado(r) {
       etapa(dentro, 2, ETAPAS === 4 ? 'Quase lá' : 'Último passo');
       trocar(T(1), T(2));
-      T(2).querySelector('[data-sel]').textContent = 'Seu lado · ' + escolhido.t;
+      // 17/12 (Diego, TestFlight): o lado escolhido em destaque (título com o ícone), e o $pot leva na cabeça a figura do lado
+      T(2).querySelector('[data-sel]').innerHTML = '<small>Seu lado</small><b>' + (IC_LADO[escolhido.id] ? '<svg viewBox="0 0 24 24" aria-hidden="true">' + IC_LADO[escolhido.id] + '</svg>' : '') + esc(escolhido.t) + '</b>';
+      if (op.figura) try { op.figura(ator.svg, ator.pre, escolhido.id); } catch (e) {}
       var fr = T(2).querySelector('.sr-frase');
       fr.innerHTML = escolhido.f.split(' ').map(function (w) { return '<span>' + esc(w) + '</span>'; }).join(' ');
       [].forEach.call(fr.children, function (s, i) { setTimeout(function () { s.classList.add('on'); }, quieto ? 0 : 450 + i * 32); });
@@ -439,16 +456,21 @@
     var LIM_USD = op.limite || Math.floor(1e7 / (op.cotacao || 6) / 1000) * 1000, LIM = LIM_USD;
     function trocarMoeda(m) {
       moeda = m; LIM = m === 'BRL' ? 1e7 : LIM_USD;
-      T(2).querySelector('[data-moeda-ini]').innerHTML = (m === 'BRL' ? 'R$' : 'US$') + I_TROCA;
+      // 17/12 (Diego, TestFlight): as duas moedas à vista; a escolhida acesa em verde e o rótulo de cima pisca
+      T(2).querySelectorAll('[data-moeda-ini]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.m === m); });
+      T(2).querySelector('.sr-dig').classList.remove('sr-ok');
       var fs = m === 'BRL' ? FICHAS_BRL : FICHAS;
       [].forEach.call(T(2).querySelectorAll('.sr-ficha'), function (f, i) { if (i < fs.length) { f.dataset.v = fs[i]; f.textContent = curto(fs[i]); } f.classList.remove('on'); });
       valor = null; dig.value = ''; digOk.disabled = true; pedirData(null); if (escolhido) marcarSentido(); else mostrarConta();
     }
-    T(2).querySelector('[data-moeda-ini]').addEventListener('click', function () { trocarMoeda(moeda === 'BRL' ? 'USD' : 'BRL'); ator.olhar(.3, .4); try { dig.focus(); } catch (e) {} });
+    T(2).querySelectorAll('[data-moeda-ini]').forEach(function (b) { b.addEventListener('click', function () {
+      if (b.dataset.m === moeda) return; trocarMoeda(b.dataset.m); ator.olhar(.3, .4);
+      var rl = T(2).querySelector('[data-rot]'); rl.classList.remove('sr-pisca'); void rl.offsetWidth; rl.classList.add('sr-pisca');
+      try { dig.focus(); } catch (e) {} }); });
     dig.addEventListener('input', function () {
       var n = String(dig.value).replace(/\D/g, '').replace(/^0+/, '').slice(0, 9), passou = n && +n > LIM; if (passou) n = String(LIM);
       dig.value = n ? (+n).toLocaleString('pt-BR') : '';
-      var v = lerDig(); digOk.disabled = v < 100;
+      var v = lerDig(); digOk.disabled = v < 100; T(2).querySelector('.sr-dig').classList.remove('sr-ok'); digOk.textContent = 'OK';
       T(2).querySelectorAll('.sr-ficha').forEach(function (x) { x.classList.remove('on'); });
       valor = v >= 100 ? v : null; mostrarConta(); pedirData(null);
       if (passou) T(2).querySelector('.sr-conta').innerHTML = moeda === 'BRL' ? 'O limite do app é R$ 10 milhões.' : 'O limite do app é o equivalente a R$ 10 milhões: US$ ' + LIM.toLocaleString('pt-BR') + ' hoje.';
@@ -467,7 +489,12 @@
     };
     if (window.visualViewport) { visualViewport.addEventListener('resize', teclado); visualViewport.addEventListener('scroll', teclado); }
     dig.addEventListener('blur', function () { setTimeout(function () { if (document.activeElement !== qdata) soltarCampo(); }, 150); });
-    var digIr = function () { var v = lerDig(); if (v < 100) return; valor = v; mostrarConta(); try { dig.blur(); } catch (e) {} pedirData(qdata.value); };
+    // 17/12 (Diego, TestFlight): "o botão OK não funciona, ele não sabe que concluiu". Agora o campo fica verde com ✓,
+    // o teclado fecha, a conta embaixo acende e o $pot comemora
+    var digIr = function () { var v = lerDig(); if (v < 100) return; valor = v; mostrarConta(); try { dig.blur(); } catch (e) {}
+      T(2).querySelector('.sr-dig').classList.add('sr-ok'); digOk.innerHTML = '✓ Anotado';
+      var ct = T(2).querySelector('.sr-conta'); ct.classList.remove('sr-pisca'); void ct.offsetWidth; ct.classList.add('sr-pisca');
+      try { ator.pular(); } catch (e) {} pedirData(qdata.value); };
     digOk.addEventListener('click', digIr);
     dig.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); digIr(); } });
     function mostrarConta() {
@@ -489,7 +516,7 @@
       });
     });
     T(2).querySelector('[data-trocar]').addEventListener('click', function () {
-      pedirData(null);
+      pedirData(null); if (op.figura) try { op.figura(ator.svg, ator.pre, null); } catch (e) {}
       trocar(T(2), T(1)); etapa(dentro, 1, 'Seu lado no dólar');
       var r = roda.el.getBoundingClientRect(); ator.pos(X0 + 58, r.top + 130 + 26 - 40, 92, 600, MOLA);
       setTimeout(function () { balao.classList.add('on'); }, 400);

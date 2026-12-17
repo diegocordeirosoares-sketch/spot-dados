@@ -19,6 +19,14 @@
       var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = url;
     });
   }
+  // 17/12 (Diego, TestFlight: "o áudio na hora de compartilhar não está igual ao aprovado"): a foto do Diego ao lado
+  // do $pot, como na tela do áudio do app (quadrado de cantos redondos, com sombra leve)
+  function fotoDiego(ctx, im, x, y, s) {
+    if (!im) return;
+    var r = s * .2, e = Math.max(s / im.naturalWidth, s / im.naturalHeight), iw = im.naturalWidth * e, ih = im.naturalHeight * e;
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.28)'; ctx.shadowBlur = s * .12; ctx.shadowOffsetY = s * .05; ctx.fillStyle = '#ddd'; redondo(ctx, x, y, s, s, r); ctx.fill(); ctx.restore();
+    ctx.save(); redondo(ctx, x, y, s, s, r); ctx.clip(); ctx.drawImage(im, x + (s - iw) / 2, y + (s - ih) * .3, iw, ih); ctx.restore();
+  }
   function quebrar(ctx, txt, largura) {
     var pal = String(txt || '').split(/\s+/), linhas = [], l = '';
     pal.forEach(function (p) { var t = l ? l + ' ' + p : p; if (ctx.measureText(t).width > largura && l) { linhas.push(l); l = p; } else l = t; });
@@ -371,7 +379,7 @@
   // 08/12 (Diego): o áudio vira imagem com a cara da tela do áudio e o link do app
   function audio(info) {
     var I = '"Plex Sans", SpotInter, system-ui, sans-serif';
-    var fontes = document.fonts && document.fonts.load ? Promise.all(['400 60px ' + F.serif, '400 30px ' + I, '500 30px ' + I, '600 34px ' + I].map(function (f) { return document.fonts.load(f).catch(function () {}); })) : Promise.resolve();
+    var fontes = document.fonts && document.fonts.load ? Promise.all(['500 58px ' + I, '400 30px ' + I, '500 30px ' + I, '600 34px ' + I].map(function (f) { return document.fonts.load(f).catch(function () {}); })) : Promise.resolve();
     var svgImg = new Promise(function (ok) {
       if (!info.svg) return ok(null);
       try {
@@ -382,7 +390,7 @@
         im.onload = function () { ok(im); }; im.onerror = function () { ok(null); }; im.src = u;
       } catch (e) { ok(null); }
     });
-    return Promise.all([fontes, svgImg, imagem('imagens/atalho-nota.jpg'), imagem('imagens/nota-100-grande.jpg'), marcaMesa(true), imagem('icone-512.png'), seloLoja()]).then(function (r) { var SL = r[r.length - 1];
+    return Promise.all([fontes, svgImg, imagem('imagens/atalho-nota.jpg'), imagem('imagens/nota-100-grande.jpg'), marcaMesa(true), imagem('icone-512.png'), seloLoja(), imagem('imagens/diego.jpg')]).then(function (r) { var SL = r[6], foto = r[7];
       var sp = r[1], capa = r[2], nota = r[3], mc = r[4], ic = r[5], H = 1350;
       var c = document.createElement('canvas'); c.width = W; c.height = H; var ctx = c.getContext('2d');
       var g0 = ctx.createLinearGradient(0, 0, 0, H); g0.addColorStop(0, '#1b1e22'); g0.addColorStop(1, '#0e1012'); ctx.fillStyle = g0; ctx.fillRect(0, 0, W, H);
@@ -394,11 +402,15 @@
       assinaturaMesa(ctx, mc, ax, ay - 40, 56, '#6B6862', '500 21px ' + I);
       if (info.dataTxt) { ctx.fillStyle = '#6B6862'; ctx.font = '400 28px ' + I; ctx.textAlign = 'right'; ctx.fillText(info.dataTxt, CX0 + CW0 - P, ay + 10); ctx.textAlign = 'left'; }
       var vb = sp ? (info.svg.getAttribute('viewBox') || '0 12 346 296').split(/\s+/).map(Number) : null;
-      var sw = 330, sh = vb ? sw * vb[3] / vb[2] : 0, sy = CY + 150 + (sw * 308 / 346 - sh);
-      if (sp) ctx.drawImage(sp, (W - sw) / 2, sy, sw, sh);
-      var ty = CY + 150 + sw * 308 / 346 + 96;
+      // a foto do Diego à esquerda e o $pot à direita, o par centrado (igual à tela do áudio)
+      var sw = 300, sh = vb ? sw * vb[3] / vb[2] : 0, alt0 = 330 * 308 / 346, pe0 = CY + 150 + alt0, sy = pe0 - sh;
+      var fs0 = foto ? 250 : 0, gap = foto ? 36 : 0, x0 = (W - (fs0 + gap + sw)) / 2;
+      if (foto) fotoDiego(ctx, foto, x0, pe0 - fs0 - 30, fs0);
+      if (sp) ctx.drawImage(sp, x0 + fs0 + gap, sy, sw, sh);
+      var ty = CY + 150 + alt0 + 96;
       ctx.fillStyle = '#141414'; ctx.textAlign = 'center';
-      var tf = 60; ctx.font = '400 ' + tf + 'px ' + F.serif; while (ctx.measureText(info.titulo || '').width > CW0 - P * 2 && tf > 40) { tf -= 2; ctx.font = '400 ' + tf + 'px ' + F.serif; }
+      // 17/12 (Diego): título na mesma letra da tela do áudio do app (sem serifa)
+      var tf = 58; ctx.font = '500 ' + tf + 'px ' + I; while (ctx.measureText(info.titulo || '').width > CW0 - P * 2 && tf > 40) { tf -= 2; ctx.font = '500 ' + tf + 'px ' + I; }
       ctx.fillText(info.titulo || '', W / 2, ty); ctx.textAlign = 'left';
       // linha do áudio oscilando e a nota de US$ 100 no começo
       var LX = CX0 + P, LW = CW0 - P * 2, LY = ty + 70, LH = 100;
@@ -438,7 +450,7 @@
   }
   function audioQuadro(info) {
     var I = '"Plex Sans", SpotInter, system-ui, sans-serif', W2 = 1080, H2 = 1920;
-    var fontes = document.fonts && document.fonts.load ? Promise.all(['400 64px ' + F.serif, '400 30px ' + I, '500 30px ' + I, '600 34px ' + I].map(function (f) { return document.fonts.load(f).catch(function () {}); })) : Promise.resolve();
+    var fontes = document.fonts && document.fonts.load ? Promise.all(['500 62px ' + I, '400 30px ' + I, '500 30px ' + I, '600 34px ' + I].map(function (f) { return document.fonts.load(f).catch(function () {}); })) : Promise.resolve();
     // 09/12 (Diego): a taxa da antena vinha clara demais no fundo claro do vídeo (a cor do app vem de uma variável de CSS,
     // que não existe na imagem solta): aqui ela vira escura. Duas imagens do $pot: humor e variação do dia, alternando.
     var rasterizar = function (svg) {
@@ -453,7 +465,7 @@
         } catch (e) { ok(null); }
       });
     };
-    return Promise.all([fontes, rasterizar(info.svg), imagem('imagens/atalho-nota.jpg'), imagem('imagens/nota-100-grande.jpg'), marcaMesa(true), rasterizar(info.svg2), imagem('icone-512.png'), seloLoja(), rasterizar(info.svgCif), rasterizar(info.svgFim)]).then(function (r) { var SL = r[7];
+    return Promise.all([fontes, rasterizar(info.svg), imagem('imagens/atalho-nota.jpg'), imagem('imagens/nota-100-grande.jpg'), marcaMesa(true), rasterizar(info.svg2), imagem('icone-512.png'), seloLoja(), rasterizar(info.svgCif), rasterizar(info.svgFim), imagem('imagens/diego.jpg')]).then(function (r) { var SL = r[7], foto = r[10];
       var sp = r[1], capa = r[2], nota = r[3], mc = r[4], sp2 = r[5], ic = r[6], spCif = r[8], spFim = r[9];
       var base = document.createElement('canvas'); base.width = W2; base.height = H2; var ctx = base.getContext('2d');
       var g0 = ctx.createLinearGradient(0, 0, 0, H2); g0.addColorStop(0, '#1b1e22'); g0.addColorStop(1, '#0e1012'); ctx.fillStyle = g0; ctx.fillRect(0, 0, W2, H2);
@@ -464,10 +476,13 @@
       if (info.dataTxt) { ctx.fillStyle = '#6B6862'; ctx.font = '400 28px ' + I; ctx.textAlign = 'right'; ctx.fillText(info.dataTxt, CX0 + CW0 - P, ay + 10); ctx.textAlign = 'left'; }
       var vb = sp ? (info.svg.getAttribute('viewBox') || '0 12 346 296').split(/\s+/).map(Number) : null;
       // 14/12 (Diego: "ficou um pouco grande"): o $pot desenha com 380 px (era 440); o resto do cartão fica no mesmo lugar
-      var sw = 380, sh = vb ? sw * vb[3] / vb[2] : 0, topoSp = CY + 190, altSp = 440 * 308 / 346, pe = topoSp + altSp - 18;
+      var sw = 340, sh = vb ? sw * vb[3] / vb[2] : 0, topoSp = CY + 190, altSp = 440 * 308 / 346, pe = topoSp + altSp - 18;
+      // 17/12 (Diego): a foto dele ao lado do $pot, como na tela do áudio do app
+      var fsq = foto ? 290 : 0, gapq = foto ? 40 : 0, xq = (W2 - (fsq + gapq + sw)) / 2, cxSp = xq + fsq + gapq + sw / 2;
+      if (foto) fotoDiego(ctx, foto, xq, pe - fsq - 34, fsq);
       var ty = topoSp + altSp + 120;
       ctx.fillStyle = '#141414'; ctx.textAlign = 'center';
-      var tf = 66; ctx.font = '400 ' + tf + 'px ' + F.serif; while (ctx.measureText(info.titulo || '').width > CW0 - P * 2 && tf > 40) { tf -= 2; ctx.font = '400 ' + tf + 'px ' + F.serif; }
+      var tf = 62; ctx.font = '500 ' + tf + 'px ' + I; while (ctx.measureText(info.titulo || '').width > CW0 - P * 2 && tf > 40) { tf -= 2; ctx.font = '500 ' + tf + 'px ' + I; }
       ctx.fillText(info.titulo || '', W2 / 2, ty); ctx.textAlign = 'left';
       var LX = CX0 + P + 50, LW = CW0 - P * 2 - 100, LY = ty + 80, LHh = 110;
       var pts = ((info.onda || '').match(/[ML]\s*[\d.]+\s+[\d.]+/g) || []).map(function (t) { var n = t.slice(1).trim().split(/\s+/).map(Number); return [LX + n[0] / 300 * LW, LY + n[1] / 44 * LHh]; });
@@ -486,7 +501,7 @@
       // cada imagem tem a sua altura (a taxa sobe a plaquinha): todas pousam no mesmo pé, centradas
       function desenharSpot(gg, im, bob, alfa, esc) {
         var h = sw * im.naturalHeight / im.naturalWidth, w2 = sw * esc, h2 = h * esc;
-        gg.save(); gg.globalAlpha *= alfa; gg.drawImage(im, (W2 - w2) / 2, pe - h2 + bob, w2, h2); gg.restore();
+        gg.save(); gg.globalAlpha *= alfa; gg.drawImage(im, cxSp - w2 / 2, pe - h2 + bob, w2, h2); gg.restore();
       }
       function yEm(x) { for (var k = 1; k < pts.length; k++) if (pts[k][0] >= x) { var a = pts[k - 1], b = pts[k], u = (x - a[0]) / ((b[0] - a[0]) || 1); return a[1] + (b[1] - a[1]) * u; } return pts.length ? pts[pts.length - 1][1] : LY; }
       return {
