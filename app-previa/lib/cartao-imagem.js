@@ -606,7 +606,7 @@
     });
   }
   function grafico(info, formato) {
-    var FEED = formato === 'feed', PE_G = FEED ? 1350 - 6 : 1670, M = 'Manrope, system-ui, sans-serif', H = FEED ? 1350 : 1920, sem = info.periodo === 'semana' || info.periodo === 'mes'; // Mês segue o desenho escuro da Semana
+    var FEED = formato === 'feed', PE_G = FEED ? 1350 - 6 : 1670, M = 'Manrope, system-ui, sans-serif', H = FEED ? 1350 : 1920, sem = info.periodo === 'semana' || info.periodo === 'mes' || info.periodo === 'ano'; // Mês e Ano (17/12) seguem o desenho escuro da Semana
     var C = sem ? { fundo: '#121416', tx: '#F2F3F5', suave: '#C9CCD0', cinza: '#8E9297', fio: '#3A3F45', linha: '#6FA3E8', area: '111,163,232', up: '#FF7A7A', dn: '#5EE0A0', ponto: '#121416' }
       : { fundo: '#FFFFFF', tx: '#141414', suave: '#3A3833', cinza: '#77736B', fio: '#E4E1DA', linha: '#2F6FBF', area: '47,111,191', up: '#D9363E', dn: '#1E9E55', ponto: '#FFFFFF' };
     var fontes = document.fonts && document.fonts.load ? Promise.all(['400 30px ' + M, '500 44px ' + M, '600 30px ' + M, '700 64px ' + M].map(function (f) { return document.fonts.load(f).catch(function () {}); })) : Promise.resolve();
