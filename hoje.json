@@ -21,7 +21,7 @@
     "fonte": "InfoMoney",
     "fonteUrl": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-17122026/"
   },
-  "resumo": null,
+  "resumo": "Dólar caiu 1,72% com apetite por risco no mundo: bolsas em forte alta após anúncios bilionários no setor de chips. BC cortou a projeção do PIB de 2027 e o BCE subiu os juros para 2,75%, como esperado.",
   "serie": [
     {
       "id": "p0904",
@@ -331,5 +331,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-17T17:50:50-03:00"
+  "atualizadoEm": "2026-12-17T17:51:02-03:00"
 }
