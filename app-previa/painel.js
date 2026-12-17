@@ -1433,7 +1433,8 @@
   // 10/12 (Diego: demorava a aparecer o vídeo): o vídeo do áudio (7-8 MB) começa a baixar quando a tela do áudio abre
   // e fica guardado na memória; o compartilhar só espera o que falta.
   var VIDEOS = {};
-  function urlVideoAudio(a) { return /\/audios\/[^\/?#]+\.[a-z0-9]+(\?|#|$)/i.test(a && a.url || '') ? new URL('../audios/' + a.url.split(/[?#]/)[0].split('/').pop().replace(/\.[a-z0-9]+$/i, '.mp4'), location.href).href : ''; }
+  // 17/12 (Diego): no app de teste (/app-previa/) o vídeo é o do desenho novo, feito pelo robô em audios/<nome>.previa.mp4
+  function urlVideoAudio(a) { var suf = /\/app-previa\//.test(location.pathname) ? '.previa.mp4' : '.mp4'; return /\/audios\/[^\/?#]+\.[a-z0-9]+(\?|#|$)/i.test(a && a.url || '') ? new URL('../audios/' + a.url.split(/[?#]/)[0].split('/').pop().replace(/\.[a-z0-9]+$/i, suf), location.href).href : ''; }
   function videoDoAudio(u) {
     if (!u) return Promise.resolve(null);
     if (!VIDEOS[u]) VIDEOS[u] = fetch(u).then(function (r) { return r.ok && /video|octet/.test(r.headers.get('content-type') || '') ? r.blob() : null; }).catch(function () { return null; })
@@ -4217,7 +4218,8 @@
     // 16/12 (Diego): vinda da seta da conta na aba Meu dólar, a folha mostra só aquela conta (anotado com, cenários,
     // editar e excluir), sem repetir título, lado, lista, "+ Anotar" e o aviso que a aba já mostra
     var so = AG2 && meuDolar.so ? vencs().filter(function (x) { return x.id === meuDolar.so; })[0] : null; if (!so) meuDolar.so = null;
-    var h = so ? '<div class="md-cab md-so"><h3>Sua conta</h3></div>' : '<div class="md-cab"><h3>Meu dólar</h3><button type="button" class="md-lado" data-meu-lado>' + rotuloLado() + '</button></div>' +
+    // 17/12 (Diego): o $pot pequeno, em movimento, no topo da Sua conta (como no alto do Meu dólar)
+    var h = so ? '<div class="md-cab md-so"><h3>Sua conta</h3>' + (window.SpotDesenho ? '<div class="md-spot" aria-hidden="true">' + SpotDesenho.svg('md-') + '</div>' : '') + '</div>' : '<div class="md-cab"><h3>Meu dólar</h3><button type="button" class="md-lado" data-meu-lado>' + rotuloLado() + '</button></div>' +
       (so ? '' : '<p class="folha-sub md-sub">Cada conta com o valor e a data. O $pot mostra quanto ela vale hoje.</p>');
     // 04/12 (Diego): sem "Operações fechadas", porque o app não executa operação
     meuDolar.aba = 'venc';
@@ -4284,7 +4286,7 @@
       } else h += '<button class="md-novo" type="button" data-md-form="ops">+ Registrar operação</button>';
     }
     if (!so) h += '<p class="folha-nota">Fica guardado só neste aparelho. A Mesa não recebe esses dados.</p>';
-    var md = f.querySelector('#md'); md.innerHTML = h;
+    var md = f.querySelector('#md'); md.innerHTML = h; var mdSp = md.querySelector('.md-spot svg'); if (mdSp) spotVivo(mdSp, 'md-');
     var sel = function (attr) { var b = md.querySelector('[' + attr + '].on'); return b ? b.getAttribute(attr) : null; };
     md.querySelectorAll('.md-seg button').forEach(function (b) { b.onclick = function () { b.parentNode.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
     var ok = md.querySelector('#f-ok');
@@ -5146,7 +5148,11 @@
     // 5. atalhos lado a lado
     h += '<div class="mu-atalhos"><button type="button" data-calc>' + ic(ICONES.conta, 18) + '<span><b>Fazer a conta</b><small>Dólar em reais</small></span></button><button type="button" data-quem>' + ic(ICONES.falar, 18) + '<span><b>Falar com a Mesa</b><small>Assessoria na sua operação</small></span></button></div>' +
       (typeof bV === 'string' ? bV : '') + '<p class="folha-nota mu-nota">Fica guardado só neste aparelho. A Mesa não recebe esses dados.</p>' + RODAPE_ABA;
+    // 17/12 (Diego, TestFlight): marcar uma etapa da checklist fazia a tela pular. Redesenhar a aba não mexe na rolagem:
+    // a tela fica onde estava (no iPhone, o botão tocado some com o redesenho e a página podia correr)
+    var rlM = $('#rolagem'), y0M = rlM && !pn.hidden && estado.aba === 'meu' ? rlM.scrollTop : 0;
     pn.innerHTML = h;
+    if (y0M) { rlM.scrollTop = y0M; var segura = function () { if (estado.aba === 'meu' && Math.abs(rlM.scrollTop - y0M) > 2) rlM.scrollTop = y0M; }; requestAnimationFrame(segura); setTimeout(segura, 120); }
     if (estado.aba === 'meu') try { figuraMeu(true); } catch (e) {}
   }
   document.addEventListener('click', function (e) {
