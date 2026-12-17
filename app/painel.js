@@ -208,7 +208,7 @@
     var erro = d._fonte && d._fonte.ok === false;
     return '<p class="aviso' + (erro ? ' erro' : '') + '">' + I.info + '<span>' + esc(av) + '</span></p>';
   }
-  var RODAPE = (EM_WEB ? '<button type="button" class="quem-rodape" data-quem><img src="imagens/diego.jpg" alt="" width="34" height="34"><span>Feito por <b>Diego Cordeiro</b><small>Mesa de Câmbio · falar com a Mesa</small></span></button>' : '') +
+  var RODAPE = (EM_WEB ? '<button type="button" class="quem-rodape" data-quem><img src="imagens/diego.jpg" alt="" width="34" height="34"><span>Feito por <b>Diego Cordeiro</b><small><i class="qr-m">Mesa de Câmbio · </i>falar com a Mesa</small></span></button>' : '') +
     '<p class="rodape">Conteúdo informativo. Não constitui recomendação de investimento.</p>';
   // no app a foto do Diego fica só na Consulta e no Falar com a Mesa (pedido de 04/12)
   var RODAPE_TXT = '<p class="rodape">Conteúdo informativo. Não constitui recomendação de investimento.</p>';
@@ -963,6 +963,16 @@
     ['pointerup', 'pointercancel'].forEach(function (t) { document.addEventListener(t, function () { if (ini || ativo) acabar(); }, true); });
     document.addEventListener('click', function (e) { if (engolirClique && e.target.closest && e.target.closest('#fig')) { e.stopPropagation(); e.preventDefault(); engolirClique = false; } }, true);
   })();
+  // 17/12 tarde (Diego, build 186: "minha imagem está sumindo do rodapé"): o fim das telas fica acima da barra de baixo pela
+  // altura REAL dela (no iPhone a área da barra muda com o aparelho), não por um número fixo
+  function medirDoca() {
+    var dk = document.querySelector('.tabs-wrap.doca .tabbar'); if (!dk || !dk.offsetHeight) return;
+    // conta do pé da área que rola (no app do iPhone ela pode passar da altura da janela), não só da janela
+    var rl = document.getElementById('rolagem'), pe = rl && rl.getBoundingClientRect().bottom > 0 ? Math.max(rl.getBoundingClientRect().bottom, window.innerHeight) : window.innerHeight;
+    var h = Math.max(0, Math.round(pe - dk.getBoundingClientRect().top));
+    if (h > 0 && h < 200) document.body.style.setProperty('--doca-h', h + 'px');
+  }
+  if (EM_WEB) { window.addEventListener('resize', medirDoca); window.addEventListener('load', medirDoca); setTimeout(medirDoca, 400); setTimeout(medirDoca, 1500); }
   function encaixarFig(fig) {
     // 10/12 (Diego): vale para Dia, Semana, Mês e Ano; nada sai da tela principal
     if (estado.aba !== 'agora') return;
@@ -975,7 +985,9 @@
     // 17/12 (Diego, TestFlight: "os gráficos de semana e demais estão mal desenhados"): com os cartões mais altos, o
     // gráfico encolhia até 120 px, e nesses 120 cabiam também os dias, as datas e o mín/máx; a linha ficava espremida numa
     // faixa fina. Agora o gráfico tem um mínimo de verdade (a tela rola um pouco, se precisar); o fim da tela fica acima da barra
-    var min = AG2 ? (estado.fita === 'dia' ? (innerHeight < 720 ? 170 : 190) : (innerHeight < 720 ? 200 : 220)) : (estado.fita !== 'dia' ? 120 : innerHeight < 720 ? 150 : document.querySelector('#p-agora .ct-topo') ? 150 : 170);
+    var min = AG2 ? (estado.fita === 'dia' ? (innerHeight < 820 ? 170 : 190) : (innerHeight < 720 ? 200 : 220)) : (estado.fita !== 'dia' ? 120 : innerHeight < 720 ? 150 : document.querySelector('#p-agora .ct-topo') ? 150 : 170);
+    // 17/12 tarde (Diego, iPhone com ~777 px úteis): o Dia desce a 170 abaixo de 820 px, para o Entenda com fala longa caber
+    // inteiro acima da foto fixa do rodapé
     var h = Math.round(Math.max(min, Math.min(360, fig.offsetHeight + sobra)));
     if (Math.abs(h - fig.offsetHeight) > 2) fig.style.height = h + 'px';
   }
@@ -1025,7 +1037,7 @@
     ARRASTE = null;
     var d = estado.dados, fig = $('#fig');
     if (!fig) return;
-    if (EM_WEB) { ajustarAtualizado(); encaixarFig(fig); vigiarAgora(); }
+    if (EM_WEB) { medirDoca(); ajustarAtualizado(); encaixarFig(fig); vigiarAgora(); }
     if (EM_WEB && estado.fita !== 'dia') { var h0 = fig.offsetHeight, r0 = desenharPeriodo(); encaixarFig(fig); return Math.abs(fig.offsetHeight - h0) > 2 ? desenharPeriodo() : r0; }
     var svg = fig.querySelector('svg'), s = d.serie || [], c = d.cotacao;
     var W = fig.clientWidth || 360, H = fig.clientHeight || 170;
@@ -4203,7 +4215,7 @@
           return '<li class="md-item md-so-conta">' +
             '<div class="sc-cab">' + (v.data ? folhaData(v.data, 'sc-fdata') : '<span class="md-dia md-semdata">sem<br>data</span>') + '<div><b>' + esc(nomeFluxo(v)) + '</b><small>' + (v.data ? (n === 0 ? vbS + ' hoje' : n === 1 ? vbS + ' amanhã' : n < 0 ? 'Venceu' : vbS + ' em ' + n + ' dias') : 'Falta a data') + '</small></div></div>' +
             '<div class="sc-par"><span><small>Valor da conta</small><strong>' + numUn(valorTxt(v)) + '</strong></span>' + (ccS ? '<span><small>' + (emBRL(v) ? 'Em dólar hoje' : 'Em reais hoje') + '</small><strong>' + ccS.txt + '</strong></span>' : '') + '</div>' +
-            (v.cotAnotada ? '<div class="sc-par"><span><small>Dólar ao anotar</small><strong>R$ ' + F.num(v.cotAnotada, 4) + '</strong></span><span><small>Desde ' + esc(quandoAnotou(v.em || Date.now())) + '</small>' + (difOk ? '<strong class="selo-var c-' + dfm.cls + '">' + (dif > 0 ? '▲ ' : '▼ ') + esc(dfm.txt) + '</strong>' : '<strong>Sem mudança</strong>') + '</span></div>' : '') +
+            (v.cotAnotada ? '<div class="sc-par"><span><small>Dólar ao anotar</small><strong>R$ ' + F.num(v.cotAnotada, 4) + '</strong></span><span><small>Desde ' + esc(quandoAnotou(v.em || Date.now())) + '</small>' + (difOk ? '<span class="sc-dif"><strong class="selo-var c-' + dfm.cls + '">' + (dif > 0 ? '▲ ' : '▼ ') + esc(dfm.txt.replace(/ a (mais|menos)$/, '')) + '</strong>' + (/ a (mais|menos)$/.test(dfm.txt) ? '<em>' + esc(dfm.txt.match(/a (mais|menos)$/)[0]) + '</em>' : '') + '</span>' : '<strong>Sem mudança</strong>') + '</span></div>' : '') +
             (v.data ? '' : '<p class="md-falta">Falta a data desta conta. Com ela eu conto os dias e te aviso antes.</p>') + cenariosHTML(v) +
             (meuDolar.confirmar === v.id ? '<div class="md-acoes md-confirma"><span>Excluir esta conta?</span><button type="button" class="md-leve" data-md-nao>Cancelar</button><button type="button" class="md-excluir sim" data-md-apagar-sim="' + v.id + '">' + I_LIXO + 'Excluir</button></div>' :
             '<div class="md-acoes"><button type="button" class="md-edita" data-md-editar="' + v.id + '">Editar valor e data</button><button type="button" class="md-excluir" data-md-apagar="' + v.id + '">' + I_LIXO + 'Excluir</button></div>') + '</li>';

@@ -254,6 +254,13 @@
       "nivel": "critico",
       "area": "telas",
       "web": true
+    },
+    {
+      "nome": "Build 186 (Diego 17/12 tarde): barra de baixo fina e flutuante, (1) no botão dos alertas, cartões Meu dólar e Vem aí baixos, rodapé acima da barra, selo da Sua conta verde escuro e dentro da caixa",
+      "cmd": "node ferramentas/teste-build186.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
     }
   ]
 }
