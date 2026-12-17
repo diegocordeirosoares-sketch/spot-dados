@@ -79,7 +79,17 @@
       "criadoEm": "2026-12-17T10:06:22-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-17T10:06:22-03:00"
+    },
+    {
+      "id": "20261217-102626-alerta-eb23",
+      "tipo": "alerta",
+      "titulo": "▼ USD/BRL -1,0%",
+      "texto": "*POR QUE O DÓLAR CAIU - 17/12*\n\nDólar cai 1,0% no dia (10h26) ▼\n\n• *Exterior:* dólar segue fraco no mundo, com bolsas em alta após anúncios bilionários no setor de chips.\n• *Brasil:* Ibovespa renova a máxima do dia, com alta de 1,1%, sinal de apetite por ativos brasileiros.",
+      "resumo": "Por que o dólar caiu 1,0%",
+      "criadoEm": "2026-12-17T10:26:26-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-17T10:26:26-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-17T10:06:22-03:00"
+  "atualizadoEm": "2026-12-17T10:26:26-03:00"
 }
