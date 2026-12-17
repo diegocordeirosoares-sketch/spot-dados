@@ -13,12 +13,12 @@
     "simbolo": "USD/BRL",
     "nome": "Dólar à vista",
     "tipo": "à vista",
-    "valor": 5.74,
+    "valor": 5.703,
     "casas": 3,
     "fechamentoAnterior": 5.776,
     "variacaoPct": null,
-    "observadoEm": "2026-12-17T11:13:00-03:00",
-    "fonte": "InfoMoney",
+    "observadoEm": "2026-12-17T14:09:00-03:00",
+    "fonte": "Yahoo Finance",
     "fonteUrl": null
   },
   "resumo": null,
@@ -65,6 +65,15 @@
       "valor": 5.74,
       "casas": 3,
       "fonte": "InfoMoney",
+      "url": null,
+      "evento": null
+    },
+    {
+      "id": "p1409",
+      "em": "2026-12-17T14:09:00-03:00",
+      "valor": 5.703,
+      "casas": 3,
+      "fonte": "Yahoo Finance",
       "url": null,
       "evento": null
     }
@@ -304,5 +313,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-17T11:45:33-03:00"
+  "atualizadoEm": "2026-12-17T14:09:37-03:00"
 }
