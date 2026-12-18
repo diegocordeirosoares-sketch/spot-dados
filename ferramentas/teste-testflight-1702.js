@@ -43,7 +43,7 @@ const cheio = () => {
   {
     const { ctx, p } = await contexto(b);
     await p.goto(APP + '?ini=1'); await p.waitForTimeout(3500);
-    await p.click('[data-conhecer]'); await p.waitForTimeout(1500);
+    await p.click('[data-conhecer]'); await p.waitForTimeout(1500); await p.click('[data-pular-nome]'); await p.waitForTimeout(900); await p.click('[data-quem="pessoa"]'); await p.waitForTimeout(1500); // 18/12: nome e pessoa ou empresa antes do lado
     await p.evaluate(() => { const o = [...document.querySelectorAll('.sr-opc')].find(x => /Viagem/.test(x.textContent)); o.click(); }); await p.waitForTimeout(900);
     await p.evaluate(() => { const c = document.querySelector('[data-continuar]'); if (c) c.click(); }); await p.waitForTimeout(2200);
     const lado = await p.evaluate(() => { const s = document.querySelector('.sr-tela[data-t="2"] [data-sel]'); const b = s && s.querySelector('b'); return { txt: b && b.textContent, fonte: b && parseFloat(getComputedStyle(b).fontSize), ic: !!(b && b.querySelector('svg')) }; });

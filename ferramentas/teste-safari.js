@@ -17,7 +17,7 @@ let falhas = 0; const ok = (c, m) => { console.log((c ? 'ok ' : 'FALHA ') + m); 
   await p.goto(process.env.APP || 'http://localhost:8765/app/'); await p.waitForTimeout(4500);
   const gap = await p.evaluate(() => { const d = document.querySelector('.sr-tela[data-t="0"] .sr-diz'), e = document.querySelector('.sr-tela[data-t="0"] .sr-pe'); if (!d || !e) return null; const bt = e.querySelector('.sr-btn'); return Math.round(bt.getBoundingClientRect().top - d.getBoundingClientRect().bottom); });
   ok(gap != null && gap >= 16, 'primeira tela: respiro entre o balão e o botão verde (' + gap + ' px)');
-  await p.click('[data-conhecer]'); await p.waitForTimeout(1500);
+  await p.click('[data-conhecer]'); await p.waitForTimeout(1500); await p.click('[data-pular-nome]'); await p.waitForTimeout(900); await p.click('[data-quem="empresa"]'); await p.waitForTimeout(1500); // 18/12: nome e pessoa ou empresa antes do lado
   // escolhe um lado na roda e continua
   await p.evaluate(() => { const o = document.querySelector('.sr-tela[data-t="1"] [data-lado], .sr-tela[data-t="1"] .sr-opc'); if (o) o.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
   await p.waitForTimeout(800);

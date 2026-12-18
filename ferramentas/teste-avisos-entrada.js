@@ -14,6 +14,8 @@ async function entrada(b, pode, toque) {
   }, pode);
   await p.goto((process.env.APP || 'http://localhost:8765/app/') + '?ini=1'); await p.waitForTimeout(4500);
   await p.click('[data-conhecer]'); await p.waitForTimeout(1500);
+  // 18/12 (Diego): a entrada pede o nome (aqui pulado) e Pessoa ou Empresa antes do lado: +2 passos
+  await p.click('[data-pular-nome]'); await p.waitForTimeout(900); await p.click('[data-quem="empresa"]'); await p.waitForTimeout(1500);
   await p.evaluate(() => { const o = document.querySelector('.sr-tela[data-t="1"] [data-lado], .sr-tela[data-t="1"] .sr-opc'); if (o) o.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
   await p.waitForTimeout(800);
   await p.evaluate(() => { const c = document.querySelector('[data-continuar]'); if (c) c.click(); }); await p.waitForTimeout(1800);
@@ -27,13 +29,13 @@ async function entrada(b, pode, toque) {
 (async () => {
   const b = await chromium.launch();
   let r = await entrada(b, true, 'av-sim');
-  ok(/de 4$/.test(r.passos), 'aparelho que pode receber: a entrada mostra 4 passos (' + r.passos + ')');
-  ok(r.tela4 && /Posso te avisar\?/.test(r.tela4) && /Seu alerta de preço/.test(r.tela4) && /Ativar avisos/.test(r.tela4) && /Agora não/.test(r.tela4) && r.etapa === '4 de 4', 'passo "Posso te avisar?" com o que chega e os dois botões: ' + (r.tela4 || '').slice(0, 90));
+  ok(/de 6$/.test(r.passos), 'aparelho que pode receber: a entrada mostra 6 passos (nome e pessoa ou empresa + 4) (' + r.passos + ')');
+  ok(r.tela4 && /Posso te avisar\?/.test(r.tela4) && /Seu alerta de preço/.test(r.tela4) && /Ativar avisos/.test(r.tela4) && /Agora não/.test(r.tela4) && r.etapa === '6 de 6', 'passo "Posso te avisar?" com o que chega e os dois botões: ' + (r.tela4 || '').slice(0, 90));
   ok(r.ligou === 1 && /^Avisos ligados/.test(r.pronto || '') && r.saiu, 'Ativar avisos pede ao celular (1 vez), diz "Avisos ligados" e entra no app ' + JSON.stringify({ ligou: r.ligou, pronto: r.pronto, saiu: r.saiu }));
   ok(r.convite >= 1, 'o convite do $pot para os avisos não repete logo depois da entrada (contado: ' + r.convite + ')');
   r = await entrada(b, true, 'av-nao');
   ok(r.ligou === 0 && /^Agora eu te mostro/.test(r.pronto || '') && r.saiu, '"Agora não" não pede nada e entra no app ' + JSON.stringify({ ligou: r.ligou, pronto: r.pronto }));
   r = await entrada(b, false, null);
-  ok(/de 3$/.test(r.passos) && !r.tela4, 'aparelho sem avisos: a entrada segue com 3 passos e sem o pedido (' + r.passos + ')');
+  ok(/de 5$/.test(r.passos) && !r.tela4, 'aparelho sem avisos: a entrada segue com 5 passos (nome e pessoa ou empresa + 3) e sem o pedido (' + r.passos + ')');
   await b.close(); console.log('falhas: ' + falhas); process.exit(falhas ? 1 : 0);
 })();
