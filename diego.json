@@ -99,7 +99,17 @@
       "criadoEm": "2026-12-18T17:51:05-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-18T17:51:05-03:00"
+    },
+    {
+      "id": "20261218-190541-outro-be11",
+      "tipo": "outro",
+      "titulo": "O que os grandes estão falando do dólar",
+      "texto": "*O QUE OS GRANDES ESTÃO FALANDO DO DÓLAR - 18/12*\n\n• *JP Morgan* (relatório, matéria de 18/12): vê o dólar forte no início de 2027, sustentado pelos juros dos EUA, e espera mais 2 altas de juros por lá, em janeiro e março. Melhora só no 2º semestre, segundo o InfoMoney.\n• *Ebury* (relatório de 03/12): projeta dólar a R$ 5,70 no 1º trimestre de 2027, R$ 5,60 no 2º e R$ 5,50 a partir do 3º, segundo o InfoMoney.\n• *Cultura Capital* (matéria de 18/12): dólar entre R$ 5,30 e R$ 5,60 no fim de 2027, a depender do ajuste das contas públicas, segundo o InfoMoney.\n\n*Leitura geral:* dólar firme no começo de 2027 e alívio gradual ao longo do ano; o ajuste fiscal no Brasil é o que decide.\n\nMesa de Câmbio\nInformação para decisões financeiras.",
+      "resumo": "JP Morgan, Ebury e Cultura Capital: dólar firme no começo de 2027",
+      "criadoEm": "2026-12-18T19:05:41-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-18T19:05:41-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-18T17:51:05-03:00"
+  "atualizadoEm": "2026-12-18T19:05:41-03:00"
 }
