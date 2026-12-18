@@ -3486,3 +3486,37 @@ body.em-web.ag2 #p-agora .as-dolar .atualizado{margin:0 !important;padding:0 !im
 body.em-web.ag2 #p-agora .as-dolar{padding-right:16px}
 body.em-web.ag2 #p-agora .as-dolar .par,body.em-web.ag2 #p-agora .as-dolar .as-preco{margin-right:104px}
 body.em-web.ag2 #p-agora .as-dolar .atualizado{justify-self:start;grid-column:auto;grid-row:auto;width:auto}
+/* 18/12 rodada 8 (Diego) */
+/* Dólar à vista sem contorno, direto no azul */
+body.em-web.ag2 #p-agora .as-dolar{border-color:transparent;background:transparent;padding-left:4px}
+/* Meu objetivo: reais um pouco menor, dólar um pouco maior, % desde que anotou na cor do bolso */
+.as-meu-h .as-total{font-size:27px}
+.as-tela.aperta .as-meu-h .as-total{font-size:25px}
+.as-origem{font-size:22px;font-weight:700}
+.as-origem svg{width:20px;height:20px}
+.as-dif span b{font-weight:700}
+.as-dif span b.c-dn{color:#5EE0A0}.as-dif span b.c-up{color:#FF8A8E}
+/* candle amarelo */
+.as-al-ic svg{fill:none;stroke:#F5C542;stroke-width:1.7;color:#F5C542}
+/* Entenda: sem contorno, em relevo forte, de um tamanho só (cresce até o rodapé) */
+body.em-web.ag2 .as-entenda{flex:1 1 auto;display:flex;flex-direction:column;border-color:transparent;background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.025));box-shadow:inset 0 1px 0 rgba(255,255,255,.10),-4px -4px 12px rgba(255,255,255,.035),8px 12px 26px rgba(0,0,0,.55)}
+body.em-web.ag2 .as-entenda.as-novo{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),-5px -5px 14px rgba(255,255,255,.05),10px 16px 30px rgba(0,0,0,.75)}
+.as-entenda .as-bts{margin-top:auto;padding-top:12px}
+.as-quando{display:block;margin-top:5px;font:500 12px/1.2 Manrope,system-ui,sans-serif;color:#8E97A3}
+.as-entenda .as-tit{margin-top:10px}
+body.em-web .as-entenda.as-novo .spot-slot{position:absolute;top:8px;right:10px;width:auto;transform:none}
+body.em-web.ag2 #p-agora .as-entenda .spot-slot .sw{--sw-tam:70px !important}
+.as-entenda.as-novo .as-tit{margin-top:34px}
+.as-entenda.as-novo .as-ent-txt>.as-rot,.as-entenda.as-novo .as-quando{padding-right:84px}
+/* minha foto sem contorno */
+.as-quem img{border:0 !important;box-shadow:none !important}
+.as-tela.aperta .as-entenda.as-novo .as-tit{margin-top:18px}
+body.em-web.ag2 #p-agora .as-tela.aperta .as-entenda .spot-slot .sw{--sw-tam:58px !important}
+.as-tela.aperta .as-entenda.as-novo .as-ent-txt>.as-rot,.as-tela.aperta .as-entenda.as-novo .as-quando{padding-right:66px}
+.as-tela.aperta .as-quem{padding:4px 12px}
+.as-tela.aperta .as-bts{padding-top:8px}
+.as-entenda .as-bts{width:100%}
+body.em-web .as-entenda.as-novo .spot-slot{top:18px}
+.as-entenda.as-novo .as-tit{margin-top:40px}
+.as-tela.aperta2 .as-quem-t small{display:none}
+.as-tela.aperta2 .as-quem img{width:28px;height:28px}

@@ -395,7 +395,7 @@
   }
   function telaSimples() { try { return AG2 && localStorage.getItem('spot-tela') === 'simples'; } catch (e) { return false; } }
   var IC_LAPIS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>';
-  var IC_ALVO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>'; // sino: o alvo ficou para o Objetivo
+  var IC_ALVO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3.5v3M8 16v4.5"/><rect x="5.5" y="6.5" width="5" height="9.5" rx="1.2"/><path d="M16 7v3.5M16 17.5v3"/><rect x="13.5" y="10.5" width="5" height="7" rx="1.2" fill="currentColor"/></svg>'; // 18/12 (Diego): o candle amarelo dos alertas, como no resto do app // sino: o alvo ficou para o Objetivo
   var IC_INFO = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".9" fill="currentColor" stroke="none"/></svg>';
   var IC_TIPO = {
     viagem: '<path d="M10.5 13.5 4 11l1.5-1.5 7 1L16.8 6c.9-.9 2.4-1.1 3.1-.4.7.7.5 2.2-.4 3.1L15 13l1 7-1.5 1.5-2.5-6.5-3.5 3.3V21l-1.5-1.5L6 16.5l-3-1.5L4.5 13.5H7z"/>',
@@ -420,7 +420,10 @@
     if (df && Math.abs(df.v) >= 1 && p.em) {
       var quanto = df.txt.replace(/ a (mais|menos)$/, ''), rec = p.lado === 'recebe';
       var palavra = emBRL(p) ? (df.v > 0 ? 'a mais' : 'a menos') : rec ? (df.v > 0 ? 'a mais' : 'a menos') : (df.v > 0 ? 'mais caro' : 'mais barato');
-      difTxt = '<div class="as-dif"><i class="selo-var c-' + df.cls + '">' + (df.v > 0 ? '▲ ' : '▼ ') + esc(quanto) + '</i><span>' + palavra + ' desde ' + esc(quandoAnotou(p.em)) + '</span></div>';
+      // 18/12 (Diego): o selo mostra a variação do dólar em % desde que a pessoa anotou, na cor do bolso dela
+      // (quem compra: alta vermelha, queda verde; quem recebe, o contrário), e ao lado quanto isso dá em reais
+      var pct = (cot / p.cotAnotada - 1) * 100, cl = corBolso(p, cot - p.cotAnotada) === 'bom' ? 'dn' : 'up';
+      difTxt = '<div class="as-dif"><i class="selo-var c-' + cl + '">' + (pct > 0 ? '▲ ' : '▼ ') + F.pct(Math.abs(pct)) + '</i><span><b class="c-' + cl + '">' + esc(quanto) + '</b> ' + palavra + ' desde ' + esc(quandoAnotou(p.em)) + '</span></div>';
     }
     return '<section class="as-card as-meu"><div class="as-meu-h"><div class="as-rot">' + rotMeu() + '</div>' +
       '<b class="as-total">' + esc(total) + '</b></div>' +
@@ -434,7 +437,7 @@
   function motivosDoDia(d) {
     var t = textosDoDia(hojeData(d)).filter(function (x) { return /POR QUE O D[ÓO]LAR/i.test(x.texto || ''); }).pop();
     if (!t) return [];
-    var out = [];
+    var out = []; out.texto = t;
     String(t.texto).split('\n').forEach(function (l) {
       var m = /^\s*[•\-]\s*\*([^*:]+):\*\s*(.+)$/.exec(l); if (!m || out.length >= 2) return;
       var r = m[1].trim(), rot = /exterior/i.test(r) ? 'Lá fora' : /brasil/i.test(r) ? 'Aqui' : r;
@@ -451,6 +454,17 @@
     var d = sg === 'up' ? 'M10 3.5 17.5 16h-15z' : sg === 'dn' ? 'M2.5 4h15L10 16.5z' : '';
     return '<svg class="as-tri c-' + sg + '" viewBox="0 0 20 20" aria-hidden="true">' + (d ? '<path d="' + d + '"/>' : '<rect x="3" y="8.5" width="14" height="3" rx="1.5"/>') + '</svg>';
   }
+  // 18/12 (Diego): "o mascote continua se movimentando para o quadro Entenda assim que sai uma notícia". Com um "Por que"
+  // que a pessoa ainda não viu, o $pot desce do cartão do dólar para o Entenda (e o cartão sobe em relevo). Ao tocar no
+  // Entenda, em Por que mexeu ou no áudio, fica visto e ele volta para o alto.
+  function idMotivo(d) { var t = motivosDoDia(d).texto; return t ? String(t.id || t.publicadoEm || t.criadoEm || t.titulo) : ''; }
+  function motivoNovo(d) { var id = idMotivo(d); if (!id) return false; try { return localStorage.getItem('spot-simples-visto') !== id; } catch (e) { return false; } }
+  document.addEventListener('click', function (e) {
+    if (!telaSimples() || !estado.dados || !e.target.closest || !e.target.closest('.as-entenda')) return;
+    var id = idMotivo(estado.dados); if (!id || !motivoNovo(estado.dados)) return;
+    try { localStorage.setItem('spot-simples-visto', id); } catch (x) {}
+    setTimeout(function () { if (telaSimples() && estado.aba === 'agora') { ultimaChave = null; render(estado.dados); } }, 350);
+  }, true);
   function cartaoEntendaSimples(d) {
     var c = d.cotacao || {}, v = L.variacao(c), sg = sinal(v), fechado = mercadoParado(d);
     var lado = v == null || Math.abs(v) < 0.30;
@@ -458,7 +472,11 @@
     var sub = v == null ? '' : (fechado ? (lado ? 'Fechou quase estável, ' : sg === 'up' ? 'Fechou ' + F.pct(Math.abs(v)) + ' mais caro ' : 'Fechou ' + F.pct(Math.abs(v)) + ' mais barato ') : (lado ? 'Quase estável ' : sg === 'up' ? F.pct(Math.abs(v)) + ' mais caro ' : F.pct(Math.abs(v)) + ' mais barato ')) + refDia(d).que + '.';
     var au = midiaDoDia(hojeData(d)).filter(function (m) { return m.tipo === 'audio'; }).pop();
     var btAudio = au ? '<button type="button" class="as-bt as-audio" data-midia="' + esc(au.id) + '"><span class="as-au-fundo" aria-hidden="true"></span><span class="as-au-play" aria-hidden="true"><i class="ma-play"></i></span><span class="as-au-t"><b>Áudio</b><small>' + esc(au.dur || 'Áudio') + '</small></span></button>' : '';
-    return '<section class="as-card as-entenda"><div class="as-ent-txt"><div class="as-rot">' + icRot('entenda') + 'Entenda o movimento</div>' +
+    var ms = motivosDoDia(d), tx = ms.texto, em = tx && (tx.publicadoEm || tx.criadoEm || tx.em);
+    var quando = em ? dataCurta(F.dataISO(em)) + ' · ' + horaDe(em) : (c.observadoEm ? dataCurta(F.dataISO(c.observadoEm)) + ' · ' + horaDe(c.observadoEm) : '');
+    var novo = motivoNovo(d);
+    return '<section class="as-card as-entenda' + (novo ? ' as-novo' : '') + '"><div class="as-ent-txt"><div class="as-rot">' + icRot('entenda') + 'Entenda o movimento</div>' +
+      (quando ? '<small class="as-quando">Atualizado ' + esc(quando) + '</small>' : '') + (novo ? '<div class="spot-slot as-spot" id="spot-slot"></div>' : '') +
       '<p class="as-tit">' + triTit(v == null || lado ? 'eq' : sg) + esc(tit) + '</p>' + (sub ? '<p class="as-leve">' + esc(sub) + '</p>' : '') + motivosHTML(d) + '</div>' +
       '<div class="as-bts' + (au ? '' : ' so-um') + '"><button type="button" class="as-bt as-pq" data-fatos-ir>Por que mexeu?' + SETA_D + '</button>' + btAudio + '</div></section>';
   }
@@ -466,7 +484,7 @@
     var c = d.cotacao, v = L.variacao(c), sg = sinal(v), tem = c && c.valor != null;
     document.body.classList.remove('ag2-parado', 'ag2-revendo');
     var seta = sg === 'up' ? '<path class="tri" d="M10 4.5 16.5 15h-13z"/>' : sg === 'dn' ? '<path class="tri" d="M3.5 5h13L10 15.5z"/>' : '<path d="M4 10h12"/>';
-    var dolar = '<section class="as-card as-dolar"><div class="spot-slot as-spot" id="spot-slot"></div><div class="par">' + parBandeiras(20) + '<b>' + esc(c.nome || 'Dólar à vista') + '</b></div>' +
+    var dolar = '<section class="as-card as-dolar">' + (motivoNovo(d) ? '' : '<div class="spot-slot as-spot" id="spot-slot"></div>') + '<div class="par">' + parBandeiras(20) + '<b>' + esc(c.nome || 'Dólar à vista') + '</b></div>' +
       (tem ? '<div class="ag2-preco as-preco"><span class="rs">R$</span><b>' + F.num(c.valor, d._viva ? 4 : (c.casas || 3)) + '</b>' + (v != null ? '<span class="ag2-var selo-var c-' + sg + '"><svg viewBox="0 0 20 20">' + seta + '</svg>' + (sg === 'eq' ? F.pct(v, true) : F.pct(Math.abs(v))) + '</span>' : '') + '</div>' +
         '' : '<div class="ag2-preco indisp">Dado indisponível</div>') + (tem ? '<div class="atualizado' + (d._viva ? '' : ' parado') + '"><i aria-hidden="true"></i>' + linhaAtualizado(d, c) + '</div>' : '') + '</section>';
     $('#p-agora').innerHTML = blocoAviso(d) + '<div class="as-tela">' + dolar + cartaoMeuSimples(d) + cartaoEntendaSimples(d) +
@@ -479,15 +497,18 @@
   }
   // 18/12 (Diego): "tudo cabe na mesma tela, sem rolar". Se não couber entre o topo e a barra de baixo, sai primeiro a frase
   // da variação (o número já está no alto), depois a frase de "Aqui", depois a de "Lá fora". O resto encolhe pelo CSS (.aperta)
-  var CORTES = ['sem-sub', 'sem-m2', 'sem-m1', 'aperta'];
+  var CORTES = ['sem-sub', 'sem-m2', 'sem-m1', 'aperta', 'aperta2'];
   function caberSimples() {
     if (!telaSimples()) return;
     var t = document.querySelector('.as-tela'), rol = $('#rolagem'); if (!t || !rol) return;
     CORTES.forEach(function (k) { t.classList.remove(k); });
     var doca = document.querySelector('.tabs-wrap.doca .tabbar') || document.querySelector('.tabs-wrap.doca');
-    var limite = function () { return (doca ? doca.getBoundingClientRect().top : rol.getBoundingClientRect().bottom) - 2; };
+    var limite = function () { return (doca ? doca.getBoundingClientRect().top : rol.getBoundingClientRect().bottom) - 20; }; // o pino do $ da doca sobe uns 18 px
     var fim = function () { return (t.lastElementChild || t).getBoundingClientRect().bottom; };
+    t.style.minHeight = '';
     for (var i = 0; i < CORTES.length && fim() > limite(); i++) t.classList.add(CORTES[i]);
+    // 18/12 (Diego): sem sobra entre o rodapé e a barra de baixo. O Entenda fica de um tamanho só e cresce até preencher
+    var sobra = limite() - fim(); if (sobra > 2) t.style.minHeight = (t.offsetHeight + sobra - 2) + 'px';
   }
   addEventListener('resize', function () { if (telaSimples() && estado.aba === 'agora') caberSimples(); });
   document.addEventListener('click', function (e) {
@@ -504,7 +525,7 @@
   function marcarTela() {
     var s = telaSimples(); document.body.classList.toggle('tela-simples', s);
     var b = document.querySelector('[data-trocar-tela]');
-    if (b) { b.setAttribute('aria-label', s ? 'Ver a tela completa' : 'Ver a tela simples'); var t = b.querySelector('span'); if (t) t.textContent = s ? 'Tela completa' : 'Tela simples'; }
+    if (b) { b.setAttribute('aria-label', s ? 'Ver no gráfico (tela completa)' : 'Ver a tela simples'); var t = b.querySelector('span'); if (t) t.textContent = s ? 'No gráfico' : 'Tela simples'; }
   }
   function renderAgora2(d) {
     if (telaSimples()) return renderAgoraSimples(d);
