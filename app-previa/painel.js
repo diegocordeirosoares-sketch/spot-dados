@@ -499,10 +499,17 @@
   }
   // 18/12 (Diego): a pessoa pode pôr a foto dela, pequena, só na tela simples. Fica só no aparelho (localStorage spot-foto).
   function fotoEu() { try { return localStorage.getItem('spot-foto') || ''; } catch (e) { return ''; } }
+  // 18/12 (Diego): o nome embaixo da foto. Primeiro nome do cadastro (spot-nome); sem ele, o apelido do perfil
+  function nomeEu() {
+    var n = ''; try { n = (localStorage.getItem('spot-nome') || '').trim().split(/\s+/)[0] || ''; } catch (e) {}
+    if (n) return n.charAt(0).toUpperCase() + n.slice(1).toLowerCase();
+    try { return nomeDaPessoa(); } catch (e) { return ''; }
+  }
   function fotoEuHTML() {
     var f = fotoEu();
     return '<button type="button" class="as-eu' + (f ? ' tem' : '') + '" data-as-foto aria-label="' + (f ? 'Trocar a sua foto' : 'Colocar a sua foto') + '">' +
-      (f ? '<img src="' + esc(f) + '" alt="">' : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3.6"/><path d="M5.5 19.2c1.3-3.2 3.7-4.8 6.5-4.8s5.2 1.6 6.5 4.8"/></svg><i>+</i>') + '</button>';
+      '<span class="as-eu-f">' + (f ? '<img src="' + esc(f) + '" alt="">' : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3.6"/><path d="M5.5 19.2c1.3-3.2 3.7-4.8 6.5-4.8s5.2 1.6 6.5 4.8"/></svg><i>+</i>') + '</span>' +
+      (nomeEu() ? '<span class="as-eu-n">' + esc(nomeEu()) + '</span>' : '') + '</button>';
   }
   function escolherFotoEu() {
     var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';

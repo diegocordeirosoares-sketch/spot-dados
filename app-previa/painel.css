@@ -3545,3 +3545,8 @@ body.em-web.ag2 #p-agora .as-dolar:before{content:"";position:absolute;z-index:-
 .as-eu i{position:absolute;right:-3px;bottom:-3px;width:15px;height:15px;border-radius:50%;background:#3DDC84;color:#08120C;font:800 12px/15px Manrope,system-ui,sans-serif;font-style:normal;text-align:center}
 .as-eu.tem{border:0;background:none}
 .as-eu img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+/* 18/12 (Diego): nome da pessoa embaixo da foto */
+.as-eu{width:auto;height:auto;border:0 !important;background:none !important;display:flex;flex-direction:column;align-items:center;gap:3px;bottom:2px;right:10px;max-width:84px}
+.as-eu-f{position:relative;width:36px;height:36px;border-radius:50%;border:1.5px dashed rgba(255,255,255,.45);background:rgba(255,255,255,.06);display:grid;place-items:center}
+.as-eu.tem .as-eu-f{border:0;background:none}
+.as-eu-n{max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 11.5px/1.1 Manrope,system-ui,sans-serif;color:#DDE2E8}
