@@ -4,18 +4,43 @@
       código de 6 dígitos que chega por e-mail, só no primeiro cadastro, num celular novo ou depois de "Sair".
       O acesso fica salvo no celular e se renova a cada uso. Por isso não existe "esqueci a senha".
    3) Telefone opcional, só para quem quiser contato da Mesa (fica só no servidor, junto da conta).
-   O que vai junto com a conta: lado escolhido, valores, avisos de preço, vencimentos e a última conta feita. */
+   O que vai junto com a conta: lado escolhido, valores, avisos de preço, vencimentos e a última conta feita.
+   18/12 (Diego): o nome é pedido logo na entrada (o app chama a pessoa pelo nome, spot-nome) e o @ passa a ser
+   único: o servidor reserva cada @ para um aparelho (spot-arroba = {a, k}; k é a chave secreta do aparelho, que
+   vai junto com a conta para o @ continuar dela num celular novo). spot-apelido segue com o @ para o código antigo. */
 (function () {
   var URL = 'https://spot-avisos.mesadecambio.workers.dev';
   var VERSAO_TERMOS = '2026-12-07';
-  var CHAVES = ['spot-perfil', 'spot-vencs', 'spot-alertas', 'spot-calc', 'spot-alertas-hist', 'spot-venc-avisos']; // 08/12: histórico de alertas e avisos de vencimento calados
+  var CHAVES = ['spot-perfil', 'spot-vencs', 'spot-alertas', 'spot-calc', 'spot-alertas-hist', 'spot-venc-avisos', 'spot-nome', 'spot-arroba']; // 08/12: histórico de alertas e avisos de vencimento calados
   var ls = window.localStorage;
   function ler(k) { try { return ls.getItem(k); } catch (e) { return null; } }
   function por(k, v) { try { if (v == null) ls.removeItem(k); else ls.setItem(k, v); } catch (e) {} }
   function sessao() { try { return JSON.parse(ler('spot-conta')) || null; } catch (e) { return null; } }
 
   function limparApelido(a) { return String(a || '').trim().replace(/^@+/, '').replace(/\s+/g, ' ').slice(0, 24).replace(/[<>"'`\\]/g, ''); }
-  function apelido() { return limparApelido(ler('spot-apelido')); }
+  function apelido() { var r = lerArroba(); return r && r.a ? r.a : limparApelido(ler('spot-apelido')); }
+  // ---------- nome e @ (18/12) ----------
+  function limparNome(n) { return String(n || '').replace(/[<>"'`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40); }
+  function semAcento(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  // @ de 3 a 20 letras: a-z, 0-9, ponto e sublinhado, sem começar ou terminar com ponto (o servidor usa a mesma regra)
+  function normArroba(a) {
+    return semAcento(a).toLowerCase().replace(/^@+/, '').replace(/\s+/g, '.').replace(/[^a-z0-9._]/g, '').replace(/[._]{2,}/g, function (m) { return m[0]; })
+      .replace(/^[._]+/, '').slice(0, 20).replace(/[._]+$/, '');
+  }
+  function arrobaValido(a) { return /^[a-z0-9][a-z0-9._]{1,18}[a-z0-9]$/.test(a || ''); }
+  var DE = /^(de|da|do|das|dos|e)$/i;
+  function sugerirArroba(nome) {
+    var p = semAcento(limparNome(nome)).toLowerCase().split(' ').map(function (w) { return w.replace(/[^a-z0-9]/g, ''); }).filter(function (w) { return w && !DE.test(w); });
+    if (!p.length) return '';
+    return normArroba(p.length > 1 ? p[0] + p[p.length - 1] : p[0]);
+  }
+  function lerArroba() { try { var r = JSON.parse(ler('spot-arroba')); return r && r.k ? r : null; } catch (e) { return null; } }
+  function chaveAparelho() {
+    var r = lerArroba(); if (r && /^[0-9a-f]{64}$/.test(r.k)) return r.k;
+    var b = new Uint8Array(32); (window.crypto || window.msCrypto).getRandomValues(b);
+    var k = Array.prototype.map.call(b, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+    por('spot-arroba', JSON.stringify({ a: '', k: k })); return k;
+  }
   function dadosLocais() { var o = {}; CHAVES.forEach(function (k) { var v = ler(k); if (v != null) o[k] = v; }); return o; }
   function retrato(d) { return JSON.stringify(d || {}); }
   function marcarSinc(dados) { por('spot-conta-sinc', retrato(dados)); }
@@ -40,6 +65,42 @@
   var SpotPerfil = {
     VERSAO_TERMOS: VERSAO_TERMOS,
     apelido: apelido,
+    nome: function () { return limparNome(ler('spot-nome')); },
+    definirNome: function (n) { n = limparNome(n); por('spot-nome', n || null); return n; },
+    normArroba: normArroba, arrobaValido: arrobaValido, sugerirArroba: sugerirArroba,
+    // @ reservado no servidor ('' se ainda não tem)
+    arroba: function () { var r = lerArroba(); return r && r.a ? r.a : ''; },
+    // confere se o @ está livre; devolve {livre, seu, sugestoes} ou {erro: 'rede'}
+    verArroba: function (a) {
+      a = normArroba(a); if (!arrobaValido(a)) return Promise.resolve({ valido: false });
+      var r = lerArroba();
+      return chamar('/conta/arroba/ver', { arroba: a, chave: r ? r.k : '' }).catch(function () { return { erro: 'rede' }; });
+    },
+    // reserva o @ para este aparelho e solta o anterior; sem internet, guarda o pedido para tentar depois
+    reservarArroba: function (a) {
+      a = normArroba(a); if (!arrobaValido(a)) return Promise.resolve({ erro: 'arroba' });
+      var k = chaveAparelho(), antiga = SpotPerfil.arroba();
+      return chamar('/conta/arroba/reservar', { arroba: a, chave: k, antiga: antiga }).then(function (j) {
+        if (j.ok) {
+          por('spot-arroba', JSON.stringify({ a: j.arroba, k: k })); por('spot-apelido', j.arroba); por('spot-arroba-pedido', null);
+          if (sessao()) SpotPerfil.salvar({ apelido: j.arroba });
+        }
+        return j;
+      }).catch(function () { por('spot-arroba-pedido', a); return { erro: 'rede' }; });
+    },
+    // ao abrir o app: tenta de novo o @ pedido sem internet e reserva o apelido de quem já tinha um antes do @ único
+    conferirArroba: function () {
+      if (SpotPerfil.arroba()) return Promise.resolve(null);
+      var ped = ler('spot-arroba-pedido');
+      if (!ped && !ler('spot-arroba-migrou')) { ped = normArroba(ler('spot-apelido')); if (!arrobaValido(ped)) ped = ''; }
+      if (!ped) return Promise.resolve(null);
+      return SpotPerfil.reservarArroba(ped).then(function (j) {
+        if (j.erro !== 'rede') por('spot-arroba-migrou', '1');
+        if (j.erro === 'ocupado') { por('spot-arroba-pedido', null); por('spot-arroba-escolher', '1'); }
+        return j;
+      });
+    },
+    precisaEscolherArroba: function () { return !SpotPerfil.arroba() && !!ler('spot-arroba-escolher'); },
     definirApelido: function (a) {
       a = limparApelido(a); por('spot-apelido', a || null);
       if (sessao()) SpotPerfil.salvar({ apelido: a });
