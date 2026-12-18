@@ -4982,8 +4982,10 @@
     var g = regAvisoAudio(a);
     return !g.ouviu && !g.fim && g.n < AUDIO_AVISO.vezes && Date.now() - (g.ult || 0) >= AUDIO_AVISO.intervalo ? a : null;
   }
+  // não entra no meio de um toque: espera 6 s sem a pessoa mexer na tela
+  var ultToque = 0; if (EM_WEB) ['pointerdown', 'touchstart', 'keydown', 'scroll'].forEach(function (ev) { document.addEventListener(ev, function () { ultToque = Date.now(); }, { capture: true, passive: true }); });
   function avisarAudio(origem) {
-    var a = podeAvisarAudio(); if (!a || ocupado() || document.querySelector('.rc-fundo, .sroda, .tour')) return false;
+    var a = podeAvisarAudio(); if (!a || ocupado() || Date.now() - ultToque < 6000 || document.querySelector('.rc-fundo, .sroda, .tour')) return false;
     var r = retSpot(); if (!r) return false;
     var g = regAvisoAudio(a); g.n = (g.n || 0) + 1; g.ult = Date.now(); gravarAvisoAudio(g);
     conta('aviso-audio/' + (origem || 'abertura') + '-' + g.n);
