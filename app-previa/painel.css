@@ -3373,3 +3373,22 @@ body.em-web .as-entenda .spot-slot{position:absolute;top:8px;right:12px;width:10
 .as-au-fundo{opacity:.75}
 body.em-web .as-entenda .spot-slot{top:30px;right:14px}
 .as-entenda .as-tit{margin-top:40px}
+/* 18/12 rodada 3 (Diego: "o tom do azul não está igual ao app"): o mesmo degradê do topo da tela completa
+   (#12213A → #13233D → preto) e cartões no preto liso do app, só com o contorno */
+body.em-web.ag2 .as-tela{background:linear-gradient(var(--azul-topo) 0,#13233D 260px,var(--bg) 440px)}
+body.em-web.ag2 .as-card{background:var(--ag2-card);border-color:var(--ag2-borda)}
+body.em-web.ag2 .as-dolar{background:transparent}
+body.em-web.ag2 .as-meu{background:var(--ag2-card);border-color:rgba(61,220,132,.38)}
+body.em-web.ag2 .as-alerta{background:rgba(255,255,255,.025)}
+/* Entenda com texto maior */
+.as-entenda .as-rot{font-size:14px;gap:9px}
+.as-entenda .as-rot .ag2-ric{width:20px;height:20px}
+.as-entenda .as-tit{font-size:38px;margin-top:42px}
+.as-entenda .as-leve{font-size:20px;line-height:1.35}
+.as-bt{min-height:48px;font-size:15.5px}
+.as-au-t b{font-size:15.5px}.as-au-t small{font-size:12.5px}
+@media (max-width:380px){.as-entenda .as-rot{font-size:13px;padding-right:92px}.as-entenda .as-tit{font-size:34px}.as-entenda .as-leve{font-size:18.5px}.as-bt{font-size:14.5px}}
+.as-entenda .as-rot{font-size:13.5px;letter-spacing:.05em;white-space:nowrap;padding-right:0}
+.as-entenda .as-leve{font-size:19px}
+.as-bt{white-space:nowrap}
+@media (max-width:380px){.as-entenda .as-rot{font-size:12.5px;letter-spacing:.04em}.as-entenda .as-leve{font-size:17.5px}.as-bt{font-size:14px;padding:0 8px}.as-audio{padding:0 8px}}
