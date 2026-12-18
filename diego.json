@@ -22,7 +22,17 @@
       "criadoEm": "2026-12-18T07:00:16-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-18T07:00:16-03:00"
+    },
+    {
+      "id": "20261218-070018-agenda-f877",
+      "tipo": "agenda",
+      "titulo": "Agenda do câmbio - 18/12",
+      "texto": "*AGENDA DO CÂMBIO DA SEXTA-FEIRA - 18/12*\n\n• *08:30* - Contas externas de novembro (Banco Central)\n• *09:30* - Galípolo recebe a agência de risco S&P\n• *11:00* - Arrecadação federal de novembro\n• *12:00* - EUA: confiança do consumidor (Universidade de Michigan)\n• *14:30* - Tesouro apresenta o plano de dívida para 2027\n\n*Na madrugada:* Banco do Japão subiu os juros para 1,5% ao ano, como esperado",
+      "resumo": "Contas externas às 8h30, arrecadação às 11h e confiança do consumidor nos EUA às 12h",
+      "criadoEm": "2026-12-18T07:00:18-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-18T07:00:18-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-18T07:00:16-03:00"
+  "atualizadoEm": "2026-12-18T07:00:18-03:00"
 }
