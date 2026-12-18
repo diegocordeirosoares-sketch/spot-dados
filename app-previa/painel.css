@@ -3399,3 +3399,11 @@ body.em-web.ag2 .as-alerta{background:rgba(255,255,255,.025)}
 .as-motivos li{font:500 16px/1.45 Manrope,system-ui,sans-serif;color:#E4E8ED}
 .as-motivos b{display:block;margin-bottom:2px;font:700 11.5px/1.2 Manrope,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#3DDC84}
 @media (max-width:380px){.as-entenda .as-tit{font-size:29px}.as-entenda .as-leve{font-size:16px}.as-motivos li{font-size:15px}}
+/* 18/12 rodada 5 (Diego): fundo azul que esmorece para o preto forte lá embaixo; cartões translúcidos (o preto liso não ficou bom) */
+body.em-web.ag2 .as-tela{background:linear-gradient(var(--azul-topo) 0,#13233D 420px,#0B1322 900px,#000 1250px)}
+body.em-web.ag2 .as-card{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.10)}
+body.em-web.ag2 .as-dolar{background:rgba(255,255,255,.045)}
+body.em-web.ag2 .as-meu{background:linear-gradient(180deg,rgba(61,220,132,.07),rgba(255,255,255,.035) 60%);border-color:rgba(61,220,132,.38)}
+body.em-web.ag2 .as-alerta{background:rgba(0,0,0,.14)}
+body.em-web.ag2 .as-tela{background:linear-gradient(var(--azul-topo) 0,#13233D 420px,#0B1322 900px,var(--bg) 1250px)}
+body.em-web.ag2 .as-tela{background:linear-gradient(var(--azul-topo) 0,#13233D 30%,#0C1626 62%,var(--bg) 88%)}
