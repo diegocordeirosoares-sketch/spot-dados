@@ -506,6 +506,7 @@
     if (conversa) { conversa.pausar(true); conversa = null; }
     try { figuraMeu(true); } catch (e) {}
     caberSimples(); setTimeout(caberSimples, 400); if (document.fonts && document.fonts.ready) document.fonts.ready.then(caberSimples);
+    vigiarSimples();
     estado.relogioBase = Date.now(); colocarSpot(); tictac();
     if (spot) try { antenaWeb(d, spot.decisao()); } catch (e) {}
   }
@@ -542,7 +543,36 @@
   document.addEventListener('click', function (e) { if (e.target.closest('[data-as-foto]')) { e.stopPropagation(); escolherFotoEu(); } }, true);
   // 18/12 (Diego): "tudo cabe na mesma tela, sem rolar". Se não couber entre o topo e a barra de baixo, sai primeiro a frase
   // da variação (o número já está no alto), depois a frase de "Aqui", depois a de "Lá fora". O resto encolhe pelo CSS (.aperta)
-  var CORTES = ['sem-sub', 'sem-m2', 'aperta', 'curta', 'curta2', 'sem-m1', 'aperta2'];
+  // 18/12 noite (Diego): "Evite incluir textos muito longos. Mas também não muito curtos. Priorizar manter tudo na mesma tela".
+  // A fala do $pot entra em frases inteiras (sem "…" no meio), no máximo FALA_MAX letras; se não couber, perde frases do fim,
+  // mas fica com pelo menos a primeira. Antes era -webkit-line-clamp, que o Safari do iPhone ignora com o rótulo em bloco.
+  var CORTES = ['sem-sub', 'sem-m2', 'aperta', 'curta', 'curta2', 'aperta2', 'sem-m1'], FALA_MAX = 220;
+  function frasesDe(txt) { return (String(txt).replace(/\s+/g, ' ').trim().match(/[^.!?]+(?:[.!?]+|$)(?:\s+|$)/g) || []).map(function (x) { return x.trim(); }).filter(Boolean); }
+  function falaEm(li, n) { // deixa só as n primeiras frases (n = null: a fala inteira, até FALA_MAX)
+    if (li.dataset.orig == null) li.dataset.orig = li.innerHTML;
+    li.innerHTML = li.dataset.orig;
+    var rot = li.querySelector('.as-m-r'), txt = li.textContent.slice(rot ? rot.textContent.length : 0), fr = frasesDe(txt);
+    var max = fr.length, tam = 0;
+    for (var i = 0; i < fr.length; i++) { tam += fr[i].length + 1; if (tam > FALA_MAX && i > 0) { max = i; break; } }
+    if (n == null || n > max) n = max;
+    if (n >= fr.length) return fr.length;
+    var corpo = fr.slice(0, Math.max(1, n)).join(' ');
+    if (corpo.length > FALA_MAX + 40) corpo = corpo.slice(0, FALA_MAX).replace(/\s+\S*$/, '') + '…';
+    li.innerHTML = (rot ? rot.outerHTML : '') + esc(corpo);
+    return Math.max(1, n);
+  }
+  // 18/12 noite: o cálculo rodava antes de a página assentar (foto, taxa ao vivo, $pot) e cortava a fala à toa.
+  // Agora refaz quando muda a altura de qualquer bloco que não seja o Entenda (o Entenda é quem estica).
+  var roSimples = null, altSimples = '';
+  function vigiarSimples() {
+    if (roSimples) roSimples.disconnect();
+    var t = document.querySelector('.as-tela'); if (!t || typeof ResizeObserver === 'undefined') return;
+    var outros = [].slice.call(t.children).filter(function (e) { return !e.classList.contains('as-entenda'); });
+    var alt = function () { return outros.map(function (e) { return e.offsetHeight; }).join(','); };
+    altSimples = alt();
+    roSimples = new ResizeObserver(function () { var a = alt(); if (a !== altSimples) { altSimples = a; requestAnimationFrame(caberSimples); } });
+    outros.forEach(function (e) { roSimples.observe(e); });
+  }
   function caberSimples() {
     if (!telaSimples()) return;
     var t = document.querySelector('.as-tela'), rol = $('#rolagem'); if (!t || !rol) return;
@@ -551,14 +581,22 @@
     var limite = function () { return (doca ? doca.getBoundingClientRect().top : rol.getBoundingClientRect().bottom) - 20; }; // o pino do $ da doca sobe uns 18 px
     var fim = function () { return (t.lastElementChild || t).getBoundingClientRect().bottom; };
     t.style.minHeight = '';
-    for (var i = 0; i < CORTES.length && fim() > limite(); i++) t.classList.add(CORTES[i]);
-    // 18/12 noite: a fala do $pot encurtada usa todas as linhas que cabem (nada de vão embaixo dela)
-    var li = t.querySelector('.as-motivos li.as-fala');
-    if (li && t.classList.contains('curta') && !t.classList.contains('sem-m1')) {
-      var lh = parseFloat(getComputedStyle(li).lineHeight) || 20, n = t.classList.contains('curta2') ? 2 : 3;
-      n += Math.max(0, Math.floor((limite() - fim()) / lh)); li.style.webkitLineClamp = n;
-      while (n > 2 && fim() > limite()) li.style.webkitLineClamp = --n;
+    var falas = [].slice.call(t.querySelectorAll('.as-motivos li.as-fala')), li = falas[0];
+    falas.forEach(function (f) { f.style.removeProperty('display'); falaEm(f, null); });
+    for (var i = 0; i < CORTES.length && fim() > limite(); i++) {
+      t.classList.add(CORTES[i]);
+      // "curta": a 1ª fala perde frases do fim até caber (fica com a 1ª frase); "curta2": só a 1ª frase
+      if (CORTES[i] === 'curta' && li) { var n = falaEm(li, null); while (n > 1 && fim() > limite()) n = falaEm(li, n - 1); }
+      if (CORTES[i] === 'curta2' && li) falaEm(li, 1);
     }
+    // "nem muito curto": se sobrou lugar depois de tirar a 2ª fala, ela volta com as frases inteiras que couberem
+    var f2 = falas[1];
+    if (f2) {
+      if (t.classList.contains('sem-m2') && !t.classList.contains('sem-m1') && fim() < limite()) {
+        f2.style.setProperty('display', 'list-item', 'important');
+        var n2 = falaEm(f2, null); while (n2 > 1 && fim() > limite()) n2 = falaEm(f2, n2 - 1);
+        if (fim() > limite()) { f2.style.removeProperty('display'); falaEm(f2, null); }
+      } }
     // 18/12 (Diego): sem sobra entre o rodapé e a barra de baixo. O Entenda fica de um tamanho só e cresce até preencher
     var sobra = limite() - fim(); if (sobra > 2) t.style.minHeight = (t.offsetHeight + sobra - 2) + 'px';
     // 18/12 noite (Diego, TestFlight): se nem com os cortes coube (texto grande), a tela rola até o rodapé sair de trás da barra

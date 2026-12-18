@@ -67,6 +67,23 @@ const FOTO = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAAB
     const tit = await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.as-entenda .as-tit')).fontSize));
     ok(tit <= 24, 'título do Entenda ("Dólar de lado") com no máximo 24 px: ' + tit);
     await ctx.close(); }
+  // 5. 18/12 noite (Diego): "Evite textos muito longos. Mas também não muito curtos. Priorizar tudo na mesma tela". Fala longa
+  //    entra em frases inteiras (sem "…" no meio), cabe sem rolar e não some (iPhone 16 e 16 Pro)
+  for (const [nome, w, h] of [['iPhone 16', 393, 759], ['iPhone 16 Pro', 402, 777]]) {
+    const { p, ctx } = await abrir(w, h, { 'spot-tela': 'simples', 'spot-vencs': conta('paga') });
+    await p.evaluate(() => { const li = document.querySelector('.as-motivos li.as-fala'); if (!li) return;
+      li.dataset.orig = '<b class="as-m-r">Como foi</b>O dólar fechou em queda de 0,32%, a segunda seguida, e terminou perto da mínima do dia. O Banco Central fez leilão de linha pela manhã e o exterior ajudou à tarde. Lá fora os juros americanos recuaram depois do dado de inflação. Aqui o mercado acompanhou o fiscal e a votação do orçamento. Amanhã tem o IPCA-15.';
+      dispatchEvent(new Event('resize')); });
+    await p.waitForTimeout(500);
+    const r = await p.evaluate(() => { const t = document.querySelector('.as-tela'), d = document.querySelector('.tabs-wrap.doca .tabbar'), rol = document.querySelector('#rolagem'), li = t.querySelector('.as-motivos li.as-fala');
+      const vis = li && getComputedStyle(li).display !== 'none' && getComputedStyle(li.parentNode).display !== 'none';
+      return { fim: t.lastElementChild.getBoundingClientRect().bottom, doca: d.getBoundingClientRect().top, rola: rol.scrollHeight > rol.clientHeight + 1,
+        vis, txt: li ? li.textContent.replace(/^Como foi/, '') : '' }; });
+    ok(!r.rola && r.fim <= r.doca - 20 + 1, nome + ', fala longa: cabe numa tela sem rolar (fim ' + Math.round(r.fim) + ', doca ' + Math.round(r.doca) + ')');
+    ok(r.vis && /^O dólar fechou em queda de 0,32%, a segunda seguida, e terminou perto da mínima do dia\./.test(r.txt), nome + ', fala longa: fica pelo menos a 1ª frase inteira');
+    ok(/[.!?]$/.test(r.txt) && !/…$/.test(r.txt) && r.txt.length <= 230, nome + ', fala longa: termina em frase inteira e não passa de 220 letras (' + r.txt.length + ')');
+    await ctx.close();
+  }
   await b.close();
   console.log(falhas ? falhas + ' FALHA(S)' : 'tudo ok'); process.exit(falhas ? 1 : 0);
 })().catch(e => { console.log('ERRO', e); process.exit(1); });

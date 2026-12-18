@@ -3581,9 +3581,7 @@ body.em-web.ag2 #p-agora .as-tela.aperta .as-dolar .as-preco.c4 b{font-size:36px
 body.ag2 .cab-tela{margin:-4px 0}
 body.em-web.ag2 #p-agora .as-entenda .spot-slot .sw{--sw-tam:58px !important}
 .as-motivos li.as-fala b:not(.as-m-r){display:inline;margin:0;font:inherit;font-weight:700;letter-spacing:0;text-transform:none;color:#F1F3F5}
-.as-tela.curta .as-motivos li.as-fala{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .as-eu-n{line-height:1.35;padding-bottom:2px;overflow:visible}
-.as-tela.curta2 .as-motivos li.as-fala{-webkit-line-clamp:2}
 .as-tela.sem-m2 .as-motivos li:nth-child(n+2),.as-tela.sem-m1 .as-motivos{display:none !important}
 body.em-web.ag2 #p-agora .as-dolar .spot-slot{top:26px}
 @media (max-width:380px){body.em-web.ag2 #p-agora .as-dolar .as-preco.c4 b,body.em-web.ag2 #p-agora .as-tela.aperta .as-dolar .as-preco.c4 b{font-size:34px}body.em-web.ag2 #p-agora .as-dolar .as-preco{gap:12px}}
