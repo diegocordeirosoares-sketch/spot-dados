@@ -423,6 +423,23 @@
       (df && Math.abs(df.v) >= 1 && p.em ? '<div class="as-dif"><i class="selo-var c-' + df.cls + '">' + (df.v > 0 ? '▲ ' : '▼ ') + esc(df.txt.replace(/ a (mais|menos)$/, '')) + '</i><span>desde ' + esc(quandoAnotou(p.em)) + '</span></div>' : '') +
       '<button type="button" class="as-alerta" data-mu-alerta><span class="as-al-ic">' + IC_ALVO + '</span><span class="as-al-t">Alerta de preço</span>' + alLinha + '</button></section>';
   }
+  // 18/12 (Diego): o Entenda leva as frases do último "Por que o dólar subiu/caiu" do dia (Lá fora / Aqui), para o leigo
+  // ler o motivo sem abrir nada. Sem esse texto, fica só a frase da variação
+  function motivosDoDia(d) {
+    var t = textosDoDia(hojeData(d)).filter(function (x) { return /POR QUE O D[ÓO]LAR/i.test(x.texto || ''); }).pop();
+    if (!t) return [];
+    var out = [];
+    String(t.texto).split('\n').forEach(function (l) {
+      var m = /^\s*[•\-]\s*\*([^*:]+):\*\s*(.+)$/.exec(l); if (!m || out.length >= 2) return;
+      var r = m[1].trim(), rot = /exterior/i.test(r) ? 'Lá fora' : /brasil/i.test(r) ? 'Aqui' : r;
+      var tx = m[2].replace(/\*/g, '').trim(); out.push({ rot: rot, txt: tx.charAt(0).toUpperCase() + tx.slice(1) });
+    });
+    return out;
+  }
+  function motivosHTML(d) {
+    var ms = motivosDoDia(d); if (!ms.length) return '';
+    return '<ul class="as-motivos">' + ms.map(function (m) { return '<li><b>' + esc(m.rot) + '</b>' + esc(m.txt) + '</li>'; }).join('') + '</ul>';
+  }
   function cartaoEntendaSimples(d) {
     var c = d.cotacao || {}, v = L.variacao(c), sg = sinal(v), fechado = mercadoParado(d);
     var lado = v == null || Math.abs(v) < 0.30;
@@ -431,7 +448,7 @@
     var au = midiaDoDia(hojeData(d)).filter(function (m) { return m.tipo === 'audio'; }).pop();
     var btAudio = au ? '<button type="button" class="as-bt as-audio" data-midia="' + esc(au.id) + '"><span class="as-au-fundo" aria-hidden="true"></span><span class="as-au-play" aria-hidden="true"><i class="ma-play"></i></span><span class="as-au-t"><b>Áudio</b><small>' + esc(au.dur || 'Áudio') + '</small></span></button>' : '';
     return '<section class="as-card as-entenda"><div class="as-ent-txt"><div class="as-rot">' + icRot('entenda') + 'Entenda o movimento</div>' +
-      '<p class="as-tit">' + esc(tit) + '</p>' + (sub ? '<p class="as-leve">' + esc(sub) + '</p>' : '') + '</div><div class="spot-slot as-spot" id="spot-slot"></div>' +
+      '<p class="as-tit">' + esc(tit) + '</p>' + (sub ? '<p class="as-leve">' + esc(sub) + '</p>' : '') + motivosHTML(d) + '</div><div class="spot-slot as-spot" id="spot-slot"></div>' +
       '<div class="as-bts' + (au ? '' : ' so-um') + '"><button type="button" class="as-bt as-pq" data-fatos-ir>Por que mexeu?' + SETA_D + '</button>' + btAudio + '</div></section>';
   }
   function renderAgoraSimples(d) {

@@ -3392,3 +3392,10 @@ body.em-web.ag2 .as-alerta{background:rgba(255,255,255,.025)}
 .as-entenda .as-leve{font-size:19px}
 .as-bt{white-space:nowrap}
 @media (max-width:380px){.as-entenda .as-rot{font-size:12.5px;letter-spacing:.04em}.as-entenda .as-leve{font-size:17.5px}.as-bt{font-size:14px;padding:0 8px}.as-audio{padding:0 8px}}
+/* 18/12 rodada 4: frases do motivo (Lá fora / Aqui) dentro do Entenda; título e frase voltam ao tamanho da rodada 2 para sobrar espaço */
+.as-entenda .as-tit{font-size:32px}
+.as-entenda .as-leve{font-size:17px}
+.as-motivos{list-style:none;margin:14px 0 0;padding:14px 0 0;border-top:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;gap:12px}
+.as-motivos li{font:500 16px/1.45 Manrope,system-ui,sans-serif;color:#E4E8ED}
+.as-motivos b{display:block;margin-bottom:2px;font:700 11.5px/1.2 Manrope,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#3DDC84}
+@media (max-width:380px){.as-entenda .as-tit{font-size:29px}.as-entenda .as-leve{font-size:16px}.as-motivos li{font-size:15px}}
