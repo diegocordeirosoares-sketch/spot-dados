@@ -97,7 +97,12 @@
       "tipo": "dados-br",
       "titulo": "Contas externas de novembro",
       "descricao": "Nota do Banco Central com o saldo das contas externas e o investimento estrangeiro direto no país.",
-      "fonte": "Banco Central"
+      "fonte": "Banco Central",
+      "resultado": {
+        "frase": "Déficit de US$ 4,4 bilhões, em linha com o esperado; investimento estrangeiro de US$ 11,3 bilhões, acima da projeção",
+        "em": "2026-12-18T08:47:00-03:00",
+        "fonte": "Banco Central/InfoMoney"
+      }
     },
     {
       "id": "a2",
@@ -253,5 +258,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-18T09:05:44-03:00"
+  "atualizadoEm": "2026-12-18T09:06:01-03:00"
 }
