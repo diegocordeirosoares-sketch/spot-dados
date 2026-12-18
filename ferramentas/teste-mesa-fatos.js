@@ -39,9 +39,9 @@ const FX = n => fs.readFileSync(path.join(__dirname, 'fixtures', n));
   // 17/12 (Diego, TestFlight): o deslize parava no meio e pedia outro movimento. A altura da faixa não muda durante o
   // deslize (no iPhone isso trava o encaixe); só depois que ele termina. Cada cartão encaixa sozinho (snap-stop).
   await p.evaluate(() => { const m = document.querySelector('#p-mesa .mesa-cards'); m.style.scrollBehavior = 'auto'; m.scrollLeft = 0; }); await p.waitForTimeout(800);
-  const desl = await p.evaluate(async () => { const m = document.querySelector('#p-mesa .mesa-cards'), alvo = m.children[1].offsetLeft - m.children[0].offsetLeft, h0 = m.style.height, alts = [];
+  const desl = await p.evaluate(async () => { const m = document.querySelector('#p-mesa .mesa-cards'), alvo = m.children[1].offsetLeft - m.children[0].offsetLeft, h0 = m.style.height, alts = [], snap0 = m.style.scrollSnapType; m.style.scrollSnapType = 'none'; // dedo arrastando: o navegador só encaixa ao soltar
     for (let i = 1; i <= 10; i++) { m.scrollLeft = alvo * i / 10; await new Promise(r => setTimeout(r, 30)); alts.push(m.style.height); }
-    await new Promise(r => setTimeout(r, 500)); return { h0, alts, h1: m.style.height, snap: getComputedStyle(m.children[1]).scrollSnapStop }; });
+    m.style.scrollSnapType = snap0; m.scrollLeft = alvo; m.dispatchEvent(new Event('touchend')); await new Promise(r => setTimeout(r, 500)); return { h0, alts, h1: m.style.height, snap: getComputedStyle(m.children[1]).scrollSnapStop }; });
   ok(desl.alts.every(h => h === desl.h0), 'deslizando: a faixa não muda de altura no meio do movimento (' + [...new Set(desl.alts)].join(', ') + ')');
   ok(desl.h1 !== desl.h0, 'depois do deslize a faixa acompanha o cartão novo (' + desl.h0 + ' → ' + desl.h1 + ')');
   ok(desl.snap === 'always', 'cada cartão encaixa num deslize (scroll-snap-stop: always)');

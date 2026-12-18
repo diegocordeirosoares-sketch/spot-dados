@@ -3127,10 +3127,12 @@
     var mc1 = p.querySelector('.mesa-cards'); if (mc1 && x0) mc1.scrollLeft = x0;
     if (AG2 && mc1) { var pts = p.querySelectorAll('.mesa-pontos i'), sinc = function () { var w = mc1.firstElementChild ? mc1.firstElementChild.getBoundingClientRect().width + 10 : 1, k = Math.round(mc1.scrollLeft / w); pts.forEach(function (q, j) { q.classList.toggle('on', j === k); });
       // 17/12 (Diego): a faixa tem a altura do cartão que está na tela (sem vazio no cartão curto), e os Fatos do dia sobem
-      clearTimeout(mc1.tAlt); mc1.tAlt = setTimeout(function () { altura(k); }, parado ? 0 : 160); };
+      // 18/12: em aparelho lento o intervalo entre dois quadros do deslize passava de 160 ms e a altura mudava no meio.
+      // Agora só muda com o cartão encaixado (posição de um cartão) e sem dedo na tela.
+      clearTimeout(mc1.tAlt); mc1.tAlt = setTimeout(function () { var ck = mc1.children[k]; if (!parado && (mc1.dedo || !ck || Math.abs(mc1.scrollLeft - (ck.offsetLeft - mc1.children[0].offsetLeft)) > 2)) return; altura(k); }, parado ? 0 : 160); };
       // 17/12 (Diego, TestFlight): mudar a altura no meio do deslize travava o encaixe no iPhone (o cartão parava no meio
       // e pedia outro movimento). A altura só acompanha depois que o deslize termina.
-      var parado = true, altura = function (k) { var ck = mc1.children[k]; if (ck && !document.body.classList.contains('largo')) { var hh = ck.getBoundingClientRect().height, hk = Math.ceil(hh) + 4 + 'px'; if (hh > 60 && mc1.style.height !== hk) mc1.style.height = hk; } }; mc1.addEventListener('scroll', function () { parado = false; sinc(); }, { passive: true }); sinc(); parado = false; if (window.ResizeObserver) { var ro = new ResizeObserver(function () { sinc(); }); [].forEach.call(mc1.children, function (c) { ro.observe(c); }); } }
+      var parado = true, altura = function (k) { var ck = mc1.children[k]; if (ck && !document.body.classList.contains('largo')) { var hh = ck.getBoundingClientRect().height, hk = Math.ceil(hh) + 4 + 'px'; if (hh > 60 && mc1.style.height !== hk) mc1.style.height = hk; } }; mc1.addEventListener('scroll', function () { parado = false; sinc(); }, { passive: true }); mc1.addEventListener('touchstart', function () { mc1.dedo = true; }, { passive: true }); ['touchend', 'touchcancel'].forEach(function (ev) { mc1.addEventListener(ev, function () { mc1.dedo = false; sinc(); }, { passive: true }); }); sinc(); parado = false; if (window.ResizeObserver) { var ro = new ResizeObserver(function () { sinc(); }); [].forEach.call(mc1.children, function (c) { ro.observe(c); }); } }
     if (EM_WEB) setTimeout(guiaMesa, 0);
   }
   // 15/12 (Diego): card aberto de um dado, melhor explicado: rótulo, título, número grande com selo, projeção e anterior
@@ -4365,7 +4367,8 @@
             '<div class="md-acoes"><button type="button" class="md-edita" data-md-editar="' + v.id + '">Editar valor e data</button><button type="button" class="md-excluir" data-md-apagar="' + v.id + '">' + I_LIXO + 'Excluir</button></div>') + '</li>';
         }
         return '<li class="md-item' + (ab ? ' on' : '') + (n != null && n < 0 ? ' passou' : '') + '"><button type="button" class="md-linha" data-md-abrir="' + v.id + '" aria-expanded="' + ab + '">' +
-          (v.data ? '<span class="md-dia"><b>' + dataBR(v.data).split('/')[0] + '</b>' + MESES[+v.data.slice(5, 7) - 1] + '</span>' : '<span class="md-dia md-semdata">sem<br>data</span>') +
+          // 18/12 (Diego): mesma folhinha da Sua conta (mês vermelho, dia, dia da semana)
+          (v.data ? folhaData(v.data, 'fdata-m md-fdata') : '<span class="md-dia md-semdata">sem<br>data</span>') +
           '<span class="md-txt"><b>' + esc(nomeFluxo(v)) + '</b><small>' + esc(valorTxt(v)) + ' · ' + (v.data ? prazoFluxo(v, n) : '<i class="md-falta-t">falta a data</i>') + '</small></span>' +
           '<span class="md-val">' + (cot != null ? '<b>' + contaDe(v, cot).txt + '</b>' : '') + (dif != null && Math.abs(dif) >= 1 ? '<small class="' + corBolso(v, dfm.dolar) + '">' + (dif > 0 ? '+' : '−') + dfm.txt.replace(/ a (mais|menos)$/, '') + '</small>' : '<small>hoje</small>') + '</span></button>' +
           (ab ? '<div class="md-mais">' + (v.data ? '' : '<p class="md-falta">Falta a data desta conta. Com ela eu conto os dias e te aviso antes.</p>') + (v.cotAnotada ? '<p class="md-nota">Anotado com o dólar a R$ ' + F.num(v.cotAnotada, 4) + (dif != null && Math.abs(dif) >= 1 ? '. Desde então ' + (emBRL(v) ? (v.lado === 'recebe' ? 'passou a valer' : 'passou a comprar') : v.lado === 'recebe' ? 'passou a valer' : 'ficou') + ' <b class="' + corBolso(v, dfm.dolar) + '">' + dfm.txt + '</b>.' : '.') + '</p>' : '') + cenariosHTML(v) +
@@ -5238,7 +5241,7 @@
     // 16/12 (Diego): título curto, sem explicar a opção; o + já diz que dá para anotar
     var bV = '<section class="mu-contas mu-contas-fora"><div class="mu-sec-h"><h2>' + (top ? 'Próximos vencimentos' : 'Vencimentos') + '</h2><button type="button" class="mu-mais" data-mu-nova aria-label="Anotar outra conta ou vencimento"><i></i></button></div>' +
       (outras.length ? outras.map(function (v) { var nn = v.data ? diasAte(v.data) : null;
-        return '<button type="button" class="mu-ct' + (nn != null && nn < 0 ? ' passou' : '') + '" data-mu-conta="' + esc(v.id) + '"><span class="md-dia">' + (v.data ? '<b>' + v.data.slice(8, 10) + '</b>' + MESES[+v.data.slice(5, 7) - 1] : 'sem<br>data') + '</span><span class="mu-ct-t"><b>' + esc(nomeFluxo(v)) + '</b><small>' + esc(valorTxt(v)) + (v.data ? ' · ' + esc(prazoFluxo(v, nn)) : '') + '</small>' + ckDaConta(v) + '</span><span class="mu-ct-v">' + (cot != null ? contaDe(v, cot).txt : '') + '</span></button>'; }).join('')
+        return '<button type="button" class="mu-ct' + (nn != null && nn < 0 ? ' passou' : '') + '" data-mu-conta="' + esc(v.id) + '">' + (v.data ? folhaData(v.data, 'fdata-m md-fdata') : '<span class="md-dia">sem<br>data</span>') + '<span class="mu-ct-t"><b>' + esc(nomeFluxo(v)) + '</b><small>' + esc(valorTxt(v)) + (v.data ? ' · ' + esc(prazoFluxo(v, nn)) : '') + '</small>' + ckDaConta(v) + '</span><span class="mu-ct-v">' + (cot != null ? contaDe(v, cot).txt : '') + '</span></button>'; }).join('')
         : '') + '</section>';
     if (!b3) { r3 = 'Anotar conta'; b3 = '<p class="mu-al-vazio">Anote uma conta com data e o $pot monta a lista do que fazer até o dia.</p>'; }
     var bloco = function (k, t, ic0, res, corpo) {

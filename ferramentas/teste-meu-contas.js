@@ -36,6 +36,11 @@ const FX = n => fs.readFileSync(path.join(__dirname, 'fixtures', n));
   await p.click('#p-meu .mu-hero'); await p.waitForTimeout(900);
   let r = await p.evaluate(() => ({ t: document.querySelector('#md h3').textContent, n: document.querySelectorAll('#md [data-md-abrir]').length }));
   ok(r.t === 'Meu dólar' && r.n === 3, 'tocar no cartão abre o Meu dólar com todas as contas (' + r.t + ', ' + r.n + ')');
+  // 18/12 (Diego): a lista usa a mesma folhinha da Sua conta (mês, dia e dia da semana), não a caixinha "10 DEZ"
+  r = await p.evaluate(() => [...document.querySelectorAll('#md .md-linha')].map(l => { const f = l.querySelector('.fdata'); return f ? [...f.children].map(c => c.textContent).join('|') : 'sem folhinha'; }));
+  ok(r.length === 3 && r.every(x => /^[A-Z]{3}\|\d{1,2}\|[A-Z]{3}$/.test(x)), 'cada conta da lista tem a folhinha mês | dia | dia da semana (' + r.join(', ') + ')');
+  ok(r.indexOf('MAR|11|QUI') >= 0, 'folhinha certa da viagem de 11/03 (QUI)');
+  ok(!(await p.$('#md .md-linha .md-dia:not(.md-semdata)')), 'a caixinha antiga de data saiu da lista');
   await p.click('#md [data-md-abrir="v2"]'); await p.waitForTimeout(600);
   r = await p.evaluate(() => ({ t: document.querySelector('#md h3').textContent, c: (document.querySelector('#md .sc-cab') || {}).textContent || '', volta: !!document.querySelector('#md [data-md-voltar]') }));
   ok(r.t === 'Sua conta' && /Viagem/.test(r.c) && r.volta, 'tocar numa conta abre a Sua conta dela, com volta (' + r.c + ')');
@@ -54,6 +59,8 @@ const FX = n => fs.readFileSync(path.join(__dirname, 'fixtures', n));
   // Próximos vencimentos: cada item abre direto a Sua conta daquela conta
   await p.evaluate(() => { const f = document.querySelector('.folha-fundo, #folha'); if (f && f.offsetHeight) { const x = document.querySelector('#folha [aria-label="Fechar"], #folha .x'); if (x) x.click(); } });
   await p.waitForTimeout(600);
+  r = await p.evaluate(() => [...document.querySelectorAll('#p-meu .mu-ct')].map(c => !!c.querySelector('.fdata small') && !c.querySelector('.md-dia')));
+  ok(r.length > 0 && r.every(Boolean), 'Próximos vencimentos também com a folhinha (' + r.length + ' itens)');
   const it = await p.$('#p-meu [data-mu-conta]:not(.mu-hero)');
   if (it) { await it.scrollIntoViewIfNeeded(); await it.click(); await p.waitForTimeout(800);
     r = await p.evaluate(() => (document.querySelector('#md h3') || {}).textContent);
