@@ -65,6 +65,8 @@ targets:
           - CFBundleURLName: br.com.mesadecambio.spot
             CFBundleURLSchemes: [spot]
         LSApplicationQueriesSchemes: [whatsapp, instagram]
+        # 17/12 noite (Diego): "Salvar imagem" grava no Fotos. Só ADICIONAR fotos; o app não lê a galeria
+        NSPhotoLibraryAddUsageDescription: "Para salvar no seu Fotos as imagens e os vídeos da Mesa que você escolher."
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
   SpotWidget:

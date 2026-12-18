@@ -310,6 +310,13 @@
       "nivel": "critico",
       "area": "telas",
       "web": true
+    },
+    {
+      "nome": "Salvar no Fotos (Diego 17/12 noite): Salvar imagem/as N grava direto no Fotos pela ponte do iPhone, com nota; sem a ponte abre a folha só com as imagens, sem texto",
+      "cmd": "node ferramentas/teste-salvar-fotos.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
     }
   ]
 }

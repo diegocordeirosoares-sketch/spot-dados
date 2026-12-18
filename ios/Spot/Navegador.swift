@@ -5,6 +5,7 @@ import WebKit
 import WidgetKit
 import UIKit
 import UserNotifications
+import Photos
 
 @MainActor
 final class Navegador: NSObject, ObservableObject {
@@ -184,6 +185,13 @@ final class Navegador: NSObject, ObservableObject {
             responder(["ok": true])
         case "compartilhar":
             compartilhar(m) { ok in responder(["ok": ok]) }
+        // 17/12 noite (Diego: "Salvar imagem só vai para o Arquivos, por que não vai para a galeria?"): salva direto no Fotos
+        case "salvar-fotos":
+            Navegador.salvarNasFotos(m) { ok, erro in
+                var r: [String: Any] = ["ok": ok]
+                if !ok { r["erro"] = erro }
+                responder(r)
+            }
         case "lembrete":
             // 17/12 (Diego): o relógio da checklist marca um aviso no próprio iPhone (chega com o app fechado)
             Task { responder(["ok": await Navegador.marcarLembrete(m)]) }
@@ -219,6 +227,29 @@ final class Navegador: NSObject, ObservableObject {
         do { try await central.add(UNNotificationRequest(identifier: id, content: c, trigger: gatilho)); return true } catch { return false }
     }
 
+    /// Grava as imagens (PNG/JPG) e vídeos (MP4) recebidos do app no Fotos do aparelho, na ordem dada.
+    /// Pede só a permissão de ADICIONAR (não lê as fotos da pessoa).
+    nonisolated static func salvarNasFotos(_ m: [String: Any], fim: @escaping (Bool, String) -> Void) {
+        let arqs = (m["arquivos"] as? [[String: Any]]) ?? []
+        guard !arqs.isEmpty else { fim(false, "vazio"); return }
+        PHPhotoLibrary.requestAuthorization(for: .addOnly) { st in
+            guard st == .authorized || st == .limited else { DispatchQueue.main.async { fim(false, "negado") }; return }
+            var urls: [(URL, Bool)] = []
+            for a in arqs {
+                guard let b = a["dados"] as? String, let d = Data(base64Encoded: b) else { continue }
+                let nome = ((a["nome"] as? String) ?? "spot").replacingOccurrences(of: "/", with: "-")
+                let url = FileManager.default.temporaryDirectory.appendingPathComponent(nome)
+                if (try? d.write(to: url)) != nil { urls.append((url, ((a["tipo"] as? String) ?? "").hasPrefix("video") || nome.hasSuffix(".mp4"))) }
+            }
+            PHPhotoLibrary.shared().performChanges({
+                for (u, video) in urls {
+                    if video { _ = PHAssetChangeRequest.creationRequestForAssetFromVideo(atFileURL: u) }
+                    else { _ = PHAssetChangeRequest.creationRequestForAssetFromImage(atFileURL: u) }
+                }
+            }) { ok, _ in DispatchQueue.main.async { fim(ok, ok ? "" : "falhou") } }
+        }
+    }
+
     private func compartilhar(_ m: [String: Any], fim: @escaping (Bool) -> Void) {
         var itens: [Any] = []
         let texto = [m["texto"] as? String, m["url"] as? String].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: "\n")
@@ -227,6 +258,9 @@ final class Navegador: NSObject, ObservableObject {
             guard let b = a["dados"] as? String, let d = Data(base64Encoded: b) else { continue }
             let nome = ((a["nome"] as? String) ?? "spot").replacingOccurrences(of: "/", with: "-")
             let url = FileManager.default.temporaryDirectory.appendingPathComponent(nome)
+            // 17/12 noite: imagem vai como imagem (a folha do iPhone mostra "Salvar imagem", que manda para o Fotos);
+            // arquivo (URL) só oferecia "Salvar em Arquivos"
+            if ((a["tipo"] as? String) ?? "").hasPrefix("image"), let img = UIImage(data: d) { itens.append(img); continue }
             if (try? d.write(to: url)) != nil { itens.append(url) }
         }
         guard !itens.isEmpty, let topo = Navegador.telaDeCima() else { fim(false); return }

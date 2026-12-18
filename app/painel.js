@@ -1890,7 +1890,7 @@
         pronto = f; prep.hidden = true; vd.src = uv; vd.play().catch(function () {});
         sv.href = uv; sv.download = nome; sv.hidden = false;
         // 15/12: no iPhone o link de baixar abria o vídeo por cima do app, sem voltar; onde dá, salvar usa a folha do iPhone
-        sv.onclick = function (ev) { if (!(navigator.canShare && navigator.canShare({ files: [f] }))) return; ev.preventDefault(); navigator.share({ files: [f] }).catch(function () {}); };
+        sv.onclick = function (ev) { if (!window.SpotNativo && !(navigator.canShare && navigator.canShare({ files: [f] }))) return; ev.preventDefault(); salvarNasFotos([f]); };
         ir.disabled = !(navigator.canShare && navigator.canShare({ files: [f] })); ir.hidden = ir.disabled;
       });
     }
@@ -2842,13 +2842,30 @@
     // contrária à recebida; o botão próprio dos Stories manda 3, 2, 1 para sair capa, 2, 3.
     if (e.target.closest('[data-cartao-stories]') && fs.length > 1) { fs = fs.slice().reverse(); conta('toque/mesa-cartao-stories'); }
     if (e.target.closest('[data-cartao-salvar]') && fs.length > 1) { fs = fs.slice().reverse(); conta('toque/mesa-cartao-salvar'); }
+    if (e.target.closest('[data-cartao-salvar]')) { salvarNasFotos(fs); return; }
     navigator.share(cartaoPronto.texto ? { files: fs, text: cartaoPronto.texto } : { files: fs }).catch(function () {});
   });
+  // 17/12 noite (Diego: "Salvar imagem só vai para o Arquivos, por que não vai para a galeria?"): no app do iPhone
+  // (build com a ponte "salvar-fotos") grava direto no Fotos, com uma nota. Nos builds antigos e no Safari, abre a
+  // folha do iPhone só com a imagem (sem o texto, que escondia o "Salvar imagem")
+  function arquivoB64(f) { return new Promise(function (ok) { var r = new FileReader(); r.onload = function () { ok({ nome: f.name || 'spot', tipo: f.type || '', dados: String(r.result).split(',')[1] || '' }); }; r.onerror = function () { ok(null); }; r.readAsDataURL(f); }); }
+  function salvarNasFotos(fs) {
+    conta('toque/salvar-fotos');
+    var n = fs.length, video = fs.some(function (f) { return /^video/.test(f.type); });
+    var folha = function () { if (navigator.canShare && navigator.canShare({ files: fs })) return navigator.share({ files: fs }).catch(function () {}); };
+    var N = window.SpotNativo; if (!N || !N.pedir) return folha();
+    return Promise.all(fs.map(arquivoB64)).then(function (arqs) { return N.pedir('salvar-fotos', { arquivos: arqs.filter(Boolean) }); }).then(function (r) {
+      if (r && r.ok) return notinha(n > 1 ? '✓ As ' + n + ' imagens estão no seu Fotos' : video ? '✓ Vídeo salvo no seu Fotos' : '✓ Imagem salva no seu Fotos');
+      if (r && r.erro === 'negado') return notinha('Para salvar no Fotos, libere o $pot em Ajustes › Privacidade › Fotos');
+      return folha();
+    }).catch(folha);
+  }
   // 12/12 (Diego): carrossel do feed; o Instagram inverte a ordem do que recebe, então vai do último para o primeiro
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-cartao-feed]'); if (!b || !cartaoPronto || !cartaoPronto.feed) return;
     conta('toque/mesa-cartao-feed');
     var fs = b.hasAttribute('data-pe-normal') ? cartaoPronto.feed.slice() : cartaoPronto.feed.slice().reverse();
+    if (b.hasAttribute('data-cartao-salvar')) { salvarNasFotos(fs); return; }
     if (navigator.canShare && navigator.canShare({ files: fs })) navigator.share({ files: fs, text: cartaoPronto.texto || '' }).catch(function () {});
   });
   // 15/12: Stories ou Feed na prévia de encaminhamento. No Feed, Salvar e Enviar mandam a versão 4:5 (na ordem do Instagram)
