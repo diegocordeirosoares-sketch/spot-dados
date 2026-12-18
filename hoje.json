@@ -13,15 +13,15 @@
     "simbolo": "USD/BRL",
     "nome": "Dólar à vista",
     "tipo": "à vista",
-    "valor": 5.662,
+    "valor": 5.659,
     "casas": 3,
     "fechamentoAnterior": 5.677,
     "variacaoPct": null,
-    "observadoEm": "2026-12-18T15:21:00-03:00",
-    "fonte": "Yahoo Finance",
-    "fonteUrl": null
+    "observadoEm": "2026-12-18T17:00:00-03:00",
+    "fonte": "InfoMoney",
+    "fonteUrl": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-18122026/"
   },
-  "resumo": null,
+  "resumo": "Dólar fecha em queda de 0,32%, a segunda seguida, e acumula recuo de 1,58% na semana. Dia calmo, com arrecadação recorde, investimento estrangeiro forte e bolsas de Nova York em alta.",
   "serie": [
     {
       "id": "p0903",
@@ -48,6 +48,15 @@
       "casas": 3,
       "fonte": "Yahoo Finance",
       "url": null,
+      "evento": null
+    },
+    {
+      "id": "p1700",
+      "em": "2026-12-18T17:00:00-03:00",
+      "valor": 5.659,
+      "casas": 3,
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-18122026/",
       "evento": null
     }
   ],
@@ -286,5 +295,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-18T15:20:57-03:00"
+  "atualizadoEm": "2026-12-18T17:51:07-03:00"
 }
