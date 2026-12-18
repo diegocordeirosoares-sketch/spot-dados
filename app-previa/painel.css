@@ -3530,8 +3530,9 @@ body.em-web.ag2 .as-meu.bolso-bom{border-color:rgba(61,220,132,.45)}
 body.em-web.ag2 .as-tela .as-entenda{margin:7px 0}
 body.em-web.ag2 .as-tela.aperta2 .as-entenda{margin:4px 0}
 body.em-web.ag2 .as-tela.aperta2 .as-quem{padding-top:0;padding-bottom:0}.as-tela.aperta2 .as-dif{margin-top:6px}.as-tela.aperta2 .as-alerta{padding-top:7px;padding-bottom:7px}
-body.em-web.ag2 .as-tela .rodape{margin-top:-4px}
+body.em-web.ag2 .as-tela .rodape{margin-top:-8px}
 body.em-web.ag2 .as-tela .as-quem{padding-top:2px;padding-bottom:2px}
 body.em-web.ag2 .as-tela .as-quem{border:0 !important;background:transparent !important;box-shadow:none !important;padding-left:4px;padding-right:4px}
 body.em-web.ag2 .as-tela.aperta2 .rodape{margin-top:-9px}
 .as-dif span{white-space:nowrap}@media (max-width:380px){.as-dif{font-size:12.5px;gap:8px}.as-dif span b{font-size:16px}.as-dif .selo-var{font-size:12.5px;padding:5px 8px}}
+.as-entenda.as-novo .as-tit{margin-top:10px}
