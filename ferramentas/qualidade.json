@@ -248,6 +248,13 @@
       "web": true
     },
     {
+      "nome": "Áudio do dia: capa fora do ponto de agora e aviso do $pot (3 vezes até meio-dia)",
+      "cmd": "node ferramentas/teste-aviso-audio.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
+    },
+    {
       "nome": "Tela simples da Agora: cabe numa tela, cor do bolso, foto e nome só nela (18/12)",
       "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-tela-simples.js",
       "nivel": "critico",

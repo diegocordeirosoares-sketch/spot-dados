@@ -1418,15 +1418,25 @@
       var th = b.querySelector('.pend-th'), fio = fios[i]; if (!th) return;
       var yPt = fio ? +fio.getAttribute('y2') : 0, cr = cam.getBoundingClientRect();
       var bate = function () { var r = th.getBoundingClientRect(); return obst.some(function (o) { return r.left < o.right + 3 && r.right > o.left - 3 && r.top < o.bottom + 3 && r.bottom > o.top - 3; }); };
-      var por = function (mini, baixo) {
+      // 18/12 (Diego, iPhone de um amigo): com o ponto de agora no alto do gráfico e a linha descendo na mesma hora,
+      // nenhuma das três posições ficava livre e a capa ficava apagada EM CIMA do ponto. Agora ela anda para o lado
+      // (direita ou esquerda, até 110 px) e o fio sai inclinado da capa até o ponto. Apagada só se nada couber.
+      var x0 = parseFloat(b.dataset.x0 || b.style.left) || 0, xPt = fio ? +fio.getAttribute('x2') : x0, lw = cam.clientWidth || 390;
+      b.dataset.x0 = x0;
+      var por = function (mini, baixo, dx) {
         b.classList.toggle('pend-mini', mini); b.classList.toggle('pend-baixo', baixo); b.classList.remove('pend-apagada');
-        var h = th.offsetHeight || (mini ? 24 : 40), top = baixo ? pe - h - 2 : FAIXA_MIDIA.topo;
-        b.style.top = top + 'px';
-        if (fio) { if (baixo) { fio.setAttribute('y1', (top - 2).toFixed(1)); } else fio.setAttribute('y1', (top + h + 2).toFixed(1)); }
+        var h = th.offsetHeight || (mini ? 24 : 40), w = th.offsetWidth || (mini ? 18 : 30), top = baixo ? pe - h - 2 : FAIXA_MIDIA.topo;
+        var x = Math.max(FAIXA_MIDIA.esq + w / 2 + 2, Math.min(lw - w / 2 - 4, x0 + (dx || 0)));
+        if (dx && Math.abs(x - x0 - dx) > 1) return false; // sem espaço para esse lado
+        b.style.top = top + 'px'; b.style.left = x.toFixed(1) + 'px';
+        if (fio) { fio.setAttribute('x1', x.toFixed(1)); fio.setAttribute('y1', (baixo ? top - 2 : top + h + 2).toFixed(1)); }
         return !bate() && (!baixo || yPt < top - 6);
       };
-      if (por(false, false) || por(true, false) || por(true, true)) return;
-      por(true, false); b.classList.add('pend-apagada');
+      if (por(false, false, 0) || por(true, false, 0) || por(true, true, 0)) return;
+      var lados = xPt > lw * 0.62 ? [-1, 1] : [1, -1], passos = [26, 40, 56, 72, 90, 110];
+      // primeiro na faixa do alto (fio curto até o ponto), depois embaixo
+      for (var bx = 0; bx < 2; bx++) for (var k = 0; k < passos.length; k++) for (var j = 0; j < 2; j++) { if (por(true, !!bx, lados[j] * passos[k])) return; }
+      por(true, false, 0); b.classList.add('pend-apagada');
     });
   }
   function desviarPend(cam) {
@@ -4945,6 +4955,88 @@
       if (!convidarAvisos('abertura')) setTimeout(tentar, 5000);
     };
     setTimeout(tentar, 9000);
+  })();
+  // 18/12 (Diego): o $pot avisa que tem áudio do Diego do dia e toca ali mesmo (botão ou toque no $pot).
+  // No máximo 3 vezes por dia, só até o meio-dia (Brasília) e só para quem ainda não ouviu; uma por abertura do app,
+  // com pelo menos 20 min entre uma e outra. "Hoje não" dispensa até o dia seguinte (amanhã volta, se tiver áudio).
+  var AUDIO_AVISO = { vezes: 3, ateHora: 12, intervalo: 20 * 60000 };
+  function audioDoDia() {
+    var a = estado.dados && estado.dados.diego && estado.dados.diego.audio;
+    return a && a.url && a.em && F.dataISO(a.em) === hojeBR() ? a : null;
+  }
+  function chaveAudio(a) { return String(a.id || a.url); }
+  function arqAudio(u) { return String(u || '').split(/[?#]/)[0].split('/').pop(); }
+  function regAvisoAudio(a) {
+    var g = null; try { g = JSON.parse(localStorage.getItem('spot-aviso-audio')); } catch (e) {}
+    return g && g.dia === hojeBR() && g.id === chaveAudio(a) ? g : { dia: hojeBR(), id: chaveAudio(a), n: 0, ult: 0 };
+  }
+  function gravarAvisoAudio(g) { try { localStorage.setItem('spot-aviso-audio', JSON.stringify(g)); } catch (e) {} }
+  function horaBR() { return +new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', hour: 'numeric', hour12: false }).format(new Date()) % 24; }
+  // ouviu = deu play no áudio do dia em qualquer lugar do app (Agora, Mesa, gráfico, folha)
+  if (EM_WEB) document.addEventListener('play', function (e) {
+    var a = audioDoDia(), el = e.target; if (!a || !el || el.tagName !== 'AUDIO' || arqAudio(el.currentSrc || el.src) !== arqAudio(urlDoSite(a.url))) return;
+    var g = regAvisoAudio(a); if (!g.ouviu) { g.ouviu = 1; gravarAvisoAudio(g); }
+  }, true);
+  function podeAvisarAudio() {
+    var a = audioDoDia(); if (!EM_WEB || !spot || !a || horaBR() >= AUDIO_AVISO.ateHora) return null;
+    var g = regAvisoAudio(a);
+    return !g.ouviu && !g.fim && g.n < AUDIO_AVISO.vezes && Date.now() - (g.ult || 0) >= AUDIO_AVISO.intervalo ? a : null;
+  }
+  // não entra no meio de um toque: espera 6 s sem a pessoa mexer na tela
+  var ultToque = 0; if (EM_WEB) ['pointerdown', 'touchstart', 'keydown', 'scroll'].forEach(function (ev) { document.addEventListener(ev, function () { ultToque = Date.now(); }, { capture: true, passive: true }); });
+  function avisarAudio(origem) {
+    var a = podeAvisarAudio(); if (!a || ocupado() || Date.now() - ultToque < 6000 || podeConvidar() || document.querySelector('.rc-fundo, .sroda, .tour')) return false;
+    var r = retSpot(); if (!r) return false;
+    var g = regAvisoAudio(a); g.n = (g.n || 0) + 1; g.ult = Date.now(); gravarAvisoAudio(g);
+    conta('aviso-audio/' + (origem || 'abertura') + '-' + g.n);
+    if (conversa) conversa.pausar(true);
+    var o = document.createElement('div'); o.className = 'rc-fundo au-fundo';
+    var sp = document.createElement('button'); sp.type = 'button'; sp.className = 'rc-spot au-spot'; sp.setAttribute('aria-label', 'Ouvir o áudio do Diego'); sp.setAttribute('data-au-ouvir', ''); sp.innerHTML = SpotDesenho.svg('rc-');
+    sp.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
+    var dur = a.duracaoSeg ? ' · ' + (a.duracaoSeg >= 60 ? Math.round(a.duracaoSeg / 60) + ' min' : a.duracaoSeg + ' s') : '';
+    var b = document.createElement('div'); b.className = 'sp-recado au-aviso'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', 'Áudio do Diego de hoje');
+    b.innerHTML = '<div class="spr-corpo"><span class="spr-t">Tem áudio do Diego de hoje. Quer ouvir?</span>' +
+      '<small>' + esc(a.titulo || 'Áudio do Diego') + ' · ' + horaDe(a.em) + dur + '</small>' +
+      '<div class="cvt-bts"><button type="button" class="cvt-sim au-ouvir" data-au-ouvir>' + PLAY.split('</svg>')[0].replace('class="i-play"', 'class="au-play"') + '</svg>' + 'Ouvir agora</button><button type="button" class="cvt-nao" data-au-hoje>Hoje não</button></div></div>';
+    o.appendChild(sp); o.appendChild(b); document.body.appendChild(o);
+    esconderSpot(true); spotVivo(sp.querySelector('svg'), 'rc-', { olhos: 'wink' });
+    var W = innerWidth, bw = Math.min(292, W - 32); b.style.width = bw + 'px';
+    var h = b.offsetHeight, cx = r.left + r.width / 2, x, y, lado;
+    if (W - r.right - 20 >= bw) { lado = 'dir'; x = r.right + 8; y = Math.max(60, Math.min(innerHeight - h - 110, r.top + r.height / 2 - h / 2)); b.style.setProperty('--bico', Math.max(18, Math.min(h - 18, r.top + r.height / 2 - y)) + 'px'); }
+    else if (r.left - 20 >= bw) { lado = 'esq'; x = r.left - bw - 8; y = Math.max(60, Math.min(innerHeight - h - 110, r.top + r.height / 2 - h / 2)); b.style.setProperty('--bico', Math.max(18, Math.min(h - 18, r.top + r.height / 2 - y)) + 'px'); }
+    else { lado = r.top - h - 44 > 60 ? 'cima' : 'baixo'; x = Math.max(16, Math.min(W - bw - 16, cx - bw / 2)); y = lado === 'cima' ? r.top - h - 12 : r.bottom + 12; b.style.setProperty('--bicox', Math.max(22, Math.min(bw - 22, cx - x)) + 'px'); }
+    b.style.left = x + 'px'; b.style.top = y + 'px'; b.classList.add('spr-' + lado);
+    requestAnimationFrame(function () { o.classList.add('on'); b.classList.add('on'); });
+    var fechado = false;
+    var fim = function () { if (fechado) return; fechado = true; o.classList.remove('on'); b.classList.remove('on'); setTimeout(function () { o.remove(); esconderSpot(false); if (conversa) conversa.pausar(estado.aba !== 'agora'); }, 260); };
+    o.addEventListener('click', function (e) {
+      if (e.target.closest('[data-au-ouvir]')) {
+        conta('aviso-audio/ouvir'); var ka = 'diego:audio:' + (a.id || a.url); verNovidade(ka, ka);
+        var g2 = regAvisoAudio(a); g2.ouviu = 1; gravarAvisoAudio(g2);
+        fim(); ouvirAudio({ url: a.url, titulo: a.titulo || 'Áudio do Diego', em: a.em, dur: a.duracaoSeg }); return; // o play vem do toque (iPhone exige)
+      }
+      if (e.target.closest('[data-au-hoje]')) { conta('aviso-audio/hoje-nao'); var g3 = regAvisoAudio(a); g3.fim = 1; gravarAvisoAudio(g3); fim(); return; }
+      if (!e.target.closest('.au-aviso')) fim(); // toque fora só fecha (conta como uma das 3 vezes)
+    });
+    return true;
+  }
+  window.SpotAvisoAudio = avisarAudio;
+  // uma vez por abertura (e ao voltar para o app), numa hora tranquila: depois da conversa ou 12 s depois de abrir.
+  // O convite dos alertas, se for a vez dele, vem antes.
+  if (EM_WEB) (function () {
+    var t0 = 0, vez = 0;
+    var tentar = function (v) {
+      if (v !== vez || !podeAvisarAudio()) return;
+      var visto = false; try { visto = !!localStorage.getItem('spot-inicio-visto'); } catch (e) {}
+      if (!visto || estado.aba !== 'agora' || !estado.dados) return setTimeout(function () { tentar(v); }, 5000);
+      if (Date.now() - t0 < 12000 && conversa && !conversa.terminou()) return setTimeout(function () { tentar(v); }, 3000);
+      if (Date.now() - t0 > 240000) return;
+      if (!avisarAudio(t0 === tInicio ? 'abertura' : 'volta')) setTimeout(function () { tentar(v); }, 4000);
+    };
+    var tInicio = Date.now();
+    var abrir = function () { t0 = Date.now(); var v = ++vez; setTimeout(function () { tentar(v); }, 6000); };
+    t0 = tInicio; vez = 1; setTimeout(function () { tentar(1); }, 6000);
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') abrir(); else vez++; });
   })();
   // olhos que viram placar: seta e variação do dia, alternando com os olhos (igual ao $pot do computador)
   var timerPlacar = null, mostrandoPlacar = false;
