@@ -2417,9 +2417,9 @@ body.em-web .mc-novo .mc-num small.dq-grande{font-size:15px;font-weight:600;colo
 /* 14/12 (Diego, print das 8h41): o $pot no topo cobria "Sexta" e "Seu aviso" quando balança; a legenda vai para a esquerda, fora do caminho dele */
 body.em-web #p-agora .fita-graf .fita-leg{justify-content:flex-start}
 /* 14/12 (Diego): convite do $pot para ligar os alertas, no mesmo balão dos recados, com dois botões */
-.sp-convite .spr-corpo{cursor:default;padding:14px 16px 14px}
-.sp-convite .spr-t{font-size:18px}
-.sp-convite .spr-corpo small{font-size:13px;line-height:1.35}
+.sp-convite .spr-corpo,.au-aviso .spr-corpo{cursor:default;padding:14px 16px 14px}
+.sp-convite .spr-t,.au-aviso .spr-t{font-size:18px}
+.sp-convite .spr-corpo small,.au-aviso .spr-corpo small{font-size:13px;line-height:1.35}
 .cvt-bts{display:flex;align-items:center;gap:6px;margin-top:12px}
 .cvt-bts:empty{display:none}
 .cvt-sim{flex:1;border:0;border-radius:999px;background:#17191B;color:#FBFAF7;padding:11px 14px;font:500 15px Manrope,system-ui,sans-serif;cursor:pointer}
