@@ -143,7 +143,12 @@
       "tipo": "dados-br",
       "titulo": "Tesouro apresenta o plano de dívida para 2027",
       "descricao": "Plano Anual de Financiamento: como o Tesouro pretende financiar a dívida pública no ano que vem.",
-      "fonte": "Tesouro Nacional"
+      "fonte": "Tesouro Nacional",
+      "resultado": {
+        "frase": "Meta para a dívida pública em 2027 fica entre R$ 10,9 trilhões e R$ 11,5 trilhões, com prazo médio de 3,7 a 4,1 anos",
+        "em": "2026-12-18T14:36:00-03:00",
+        "fonte": "Tesouro Nacional/InfoMoney"
+      }
     }
   ],
   "leitura": {
@@ -272,5 +277,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-18T11:12:45-03:00"
+  "atualizadoEm": "2026-12-18T15:20:54-03:00"
 }
