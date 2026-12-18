@@ -447,9 +447,19 @@
     });
     return out;
   }
+  // 18/12 noite (Diego, TestFlight): o Entenda da tela simples passa o MESMO texto que o $pot fala na tela do gráfico
+  // (mesmo roteiro: último dado, como foi o dia, o que espera, próximo dado). Os motivos do dia (Lá fora/Aqui) vêm depois.
+  function falasEntenda(d) {
+    if (!CONVERSA) return [];
+    var r = []; try { r = CONVERSA.roteiro(ctxConversa(d, {})) || []; } catch (e) { return []; }
+    var ordem = [/^ult:/, /^resumo$/, /^pend:/, /^prox:/, /^abre$/], out = [];
+    ordem.forEach(function (re) { r.forEach(function (f) { if (re.test(f.id) && out.indexOf(f) < 0) out.push(f); }); });
+    return out.slice(0, 2);
+  }
   function motivosHTML(d) {
-    var ms = motivosDoDia(d); if (!ms.length) return '';
-    return '<ul class="as-motivos">' + ms.map(function (m) { return '<li><b>' + esc(m.rot) + '</b>' + esc(m.txt) + '</li>'; }).join('') + '</ul>';
+    var fs = falasEntenda(d), ms = motivosDoDia(d); if (!fs.length && !ms.length) return '';
+    return '<ul class="as-motivos">' + fs.map(function (f) { return '<li class="as-fala"><b class="as-m-r">' + esc(f.rot) + '</b>' + f.html + '</li>'; }).join('') +
+      ms.map(function (m) { return '<li><b>' + esc(m.rot) + '</b>' + esc(m.txt) + '</li>'; }).join('') + '</ul>';
   }
   // 18/12 (Diego): "Dólar em queda" com o triângulo verde para baixo; em alta, vermelho para cima; de lado, um traço
   function triTit(sg) {
@@ -471,7 +481,8 @@
     var c = d.cotacao || {}, v = L.variacao(c), sg = sinal(v), fechado = mercadoParado(d);
     var lado = v == null || Math.abs(v) < 0.30;
     var tit = v == null ? 'Dólar sem negócio agora.' : lado ? 'Dólar de lado.' : sg === 'up' ? 'Dólar em alta.' : 'Dólar em queda.';
-    var sub = v == null ? '' : (fechado ? (lado ? 'Fechou quase estável, ' : sg === 'up' ? 'Fechou ' + F.pct(Math.abs(v)) + ' mais caro ' : 'Fechou ' + F.pct(Math.abs(v)) + ' mais barato ') : (lado ? 'Quase estável ' : sg === 'up' ? F.pct(Math.abs(v)) + ' mais caro ' : F.pct(Math.abs(v)) + ' mais barato ')) + refDia(d).que + '.';
+    var mx = v == null ? '' : F.pct(Math.abs(v)) + (sg === 'up' ? ' mais caro ' : ' mais barato ') + refDia(d).que + '.';
+    var sub = v == null ? '' : lado ? (fechado ? 'Fechou quase igual a ' : 'Quase igual a ') + refDia(d).nome + '.' : (fechado ? 'Fechou ' : '') + mx;
     var au = midiaDoDia(hojeData(d)).filter(function (m) { return m.tipo === 'audio'; }).pop();
     var btAudio = au ? '<button type="button" class="as-bt as-audio" data-midia="' + esc(au.id) + '"><span class="as-au-fundo" aria-hidden="true"></span><span class="as-au-play" aria-hidden="true"><i class="ma-play"></i></span><span class="as-au-t"><b>Áudio</b><small>' + esc(au.dur || 'Áudio') + '</small></span></button>' : '';
     var ms = motivosDoDia(d), tx = ms.texto, em = tx && (tx.publicadoEm || tx.criadoEm || tx.em);
@@ -487,7 +498,7 @@
     document.body.classList.remove('ag2-parado', 'ag2-revendo');
     var seta = sg === 'up' ? '<path class="tri" d="M10 4.5 16.5 15h-13z"/>' : sg === 'dn' ? '<path class="tri" d="M3.5 5h13L10 15.5z"/>' : '<path d="M4 10h12"/>';
     var dolar = '<section class="as-card as-dolar">' + (motivoNovo(d) ? '' : '<div class="spot-slot as-spot" id="spot-slot"></div>') + '<div class="par">' + parBandeiras(20) + '<b>' + esc(c.nome || 'Dólar à vista') + '</b></div>' +
-      (tem ? '<div class="ag2-preco as-preco"><span class="rs">R$</span><b>' + F.num(c.valor, d._viva ? 4 : (c.casas || 3)) + '</b>' + (v != null ? '<span class="ag2-var selo-var c-' + sg + '"><svg viewBox="0 0 20 20">' + seta + '</svg>' + (sg === 'eq' ? F.pct(v, true) : F.pct(Math.abs(v))) + '</span>' : '') + '</div>' +
+      (tem ? '<div class="ag2-preco as-preco' + ((d._viva ? 4 : (c.casas || 3)) > 3 ? ' c4' : '') + '"><span class="rs">R$</span><b>' + F.num(c.valor, d._viva ? 4 : (c.casas || 3)) + '</b>' + (v != null ? '<span class="ag2-var selo-var c-' + sg + '"><svg viewBox="0 0 20 20">' + seta + '</svg>' + (sg === 'eq' ? F.pct(v, true) : F.pct(Math.abs(v))) + '</span>' : '') + '</div>' +
         '' : '<div class="ag2-preco indisp">Dado indisponível</div>') + (tem ? '<div class="atualizado' + (d._viva ? '' : ' parado') + '"><i aria-hidden="true"></i>' + linhaAtualizado(d, c) + '</div>' : '') + fotoEuHTML() + '</section>';
     $('#p-agora').innerHTML = blocoAviso(d) + '<div class="as-tela">' + dolar + cartaoMeuSimples(d) + cartaoEntendaSimples(d) +
       '<button type="button" class="as-card as-quem" data-quem><img src="imagens/diego.jpg" alt="" width="40" height="40"><span class="as-quem-t"><b>Diego Cordeiro</b><small>Assessor de câmbio da Mesa</small></span><span class="as-quem-bt">Falar' + SETA_D + '</span></button>' +
@@ -530,7 +541,7 @@
   document.addEventListener('click', function (e) { if (e.target.closest('[data-as-foto]')) { e.stopPropagation(); escolherFotoEu(); } }, true);
   // 18/12 (Diego): "tudo cabe na mesma tela, sem rolar". Se não couber entre o topo e a barra de baixo, sai primeiro a frase
   // da variação (o número já está no alto), depois a frase de "Aqui", depois a de "Lá fora". O resto encolhe pelo CSS (.aperta)
-  var CORTES = ['sem-sub', 'sem-m2', 'sem-m1', 'aperta', 'aperta2'];
+  var CORTES = ['sem-sub', 'sem-m2', 'aperta', 'curta', 'curta2', 'sem-m1', 'aperta2'];
   function caberSimples() {
     if (!telaSimples()) return;
     var t = document.querySelector('.as-tela'), rol = $('#rolagem'); if (!t || !rol) return;
@@ -540,6 +551,13 @@
     var fim = function () { return (t.lastElementChild || t).getBoundingClientRect().bottom; };
     t.style.minHeight = '';
     for (var i = 0; i < CORTES.length && fim() > limite(); i++) t.classList.add(CORTES[i]);
+    // 18/12 noite: a fala do $pot encurtada usa todas as linhas que cabem (nada de vão embaixo dela)
+    var li = t.querySelector('.as-motivos li.as-fala');
+    if (li && t.classList.contains('curta') && !t.classList.contains('sem-m1')) {
+      var lh = parseFloat(getComputedStyle(li).lineHeight) || 20, n = t.classList.contains('curta2') ? 2 : 3;
+      n += Math.max(0, Math.floor((limite() - fim()) / lh)); li.style.webkitLineClamp = n;
+      while (n > 2 && fim() > limite()) li.style.webkitLineClamp = --n;
+    }
     // 18/12 (Diego): sem sobra entre o rodapé e a barra de baixo. O Entenda fica de um tamanho só e cresce até preencher
     var sobra = limite() - fim(); if (sobra > 2) t.style.minHeight = (t.offsetHeight + sobra - 2) + 'px';
   }
