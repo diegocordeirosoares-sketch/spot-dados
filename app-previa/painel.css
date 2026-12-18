@@ -3258,3 +3258,16 @@ body.ag2 #p-agora .ag2-stats .stats,
 body.em-web.ag2 #p-agora .fita[data-modo="semana"] .per-stats:not(.recolhido),body.em-web.ag2 #p-agora .fita[data-modo="mes"].ptax .per-stats:not(.recolhido),body.em-web.ag2 #p-agora .fita[data-modo="ano"].ptax .per-stats:not(.recolhido){background:none;border:0;border-top:1px solid rgba(255,255,255,.07);border-radius:0;margin:2px 0 4px;padding:10px 0 8px}
 body.ag2 #p-agora .ag2-stats .stats div:first-child,body.em-web.ag2 #p-agora .per-stats div:first-child{padding-left:2px}
 body.em-web.ag2 #p-agora .fita-semana.per-aberto>span,body.em-web.ag2 #p-agora .fita-semana.per-aberto>b{visibility:hidden}
+/* 18/12 (Diego): Consulta ao longo do dia. Data do Fechamento vira botão (seletor nativo por cima) e as
+   parciais da PTAX aparecem em 5 pontinhos (4 parciais e a final). */
+.fech-data{position:relative;display:inline-flex;align-items:center;gap:4px;padding:5px 10px 5px 12px;border:1px solid var(--border,#2b2f33);border-radius:999px;color:var(--text);cursor:pointer}
+.fech-data span{color:var(--text)!important;font-size:12.5px!important}
+.fech-data svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
+.fech-data select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer;-webkit-appearance:none;appearance:none}
+.px-passos{display:inline-flex;gap:3px;margin-left:6px;vertical-align:middle;font-style:normal}
+.px-passos i{width:6px;height:6px;border-radius:50%;background:var(--border,#3a3f44)}
+.px-passos i.on{background:var(--text-muted,#8E8E8E)}
+.px-passos i[data-f].on{background:var(--text,#F7F7F5)}
+/* No Radar abre a segunda coluna: no celular (uma coluna) precisa do mesmo respiro dos outros títulos */
+body.em-web #p-consulta #termometros{margin-top:30px}
+@container (min-width:960px){ body.em-web #p-consulta .duas > div > #termometros:first-child{margin-top:0} }
