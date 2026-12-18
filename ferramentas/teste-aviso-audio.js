@@ -125,6 +125,14 @@ const fora = p => p.mouse.click(195, 40);
   ok((await reg(p)).ouviu === 1, 'dar play no áudio do dia em outro lugar conta como ouvido');
   await ctx.close();
 
+  // 5b) não entra no meio de um toque: com a pessoa mexendo na tela, espera
+  ({ ctx, p } = await abrir(b, { t: T('09:10') }));
+  let entrou = false;
+  for (let i = 0; i < 8; i++) { await p.mouse.click(195, 300); await p.evaluate(() => { const f = document.querySelector('#folha .folha-leve, [data-fechar]'); if (f) f.click(); }); await p.clock.runFor(2000); await p.waitForTimeout(80); if (await temAviso(p)) entrou = true; }
+  ok(!entrou, 'com a pessoa tocando a tela a cada 2 s, o aviso espera');
+  ok(await esperarAviso(p, 30), 'parou de mexer: o aviso aparece');
+  await ctx.close();
+
   // 6) sem áudio de hoje (diego.json sem áudio) não avisa
   const semAudio = JSON.stringify(Object.assign(JSON.parse(DG), { audio: null }));
   ({ ctx, p } = await abrir(b, { dg: semAudio }));
