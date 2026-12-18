@@ -3265,3 +3265,7 @@ body.em-web.ag2 #p-agora .fita-semana.per-aberto>span,body.em-web.ag2 #p-agora .
 /* 18/12 (Diego): lista do Meu dólar e Próximos vencimentos com a mesma folhinha da Sua conta */
 body.ag2 .md-linha .md-fdata{box-shadow:0 0 0 1px #E4E0D8,0 2px 6px rgba(0,0,0,.06)}
 body.ag2 .mu-ct .md-fdata{margin-right:2px}
+/* 18/12: com a faixa do Franklin no topo, o card da Mesa ainda deixa o 1º dos Fatos do dia inteiro sem rolar no iPhone do Diego.
+   O título sobe para a parte da faixa que já se apaga (os 20% de baixo) */
+body.ag2:not(.largo) #p-mesa .mc-novo .mc-foto.mc-faixa{margin-bottom:-16px}
+body.ag2:not(.largo) #p-mesa .mc-novo.com-faixa .mc-cab{padding-top:4px!important;position:relative}
