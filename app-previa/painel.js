@@ -328,12 +328,12 @@
   function cartaoMeu(d) {
     var p = contaDoTopo(), c = d && d.cotacao, cot = c && c.valor != null ? c.valor : null;
     if (!p || !p.valor || cot == null)
-      return '<button type="button" class="ag2-card ag2-meu" data-meu><span class="ag2-rot">' + icRot('meu') + 'Meu dólar' + SETA_D + '</span><b class="ag2-val ag2-conv">Anotar valor</b><small>' + (nomeDaPessoa() ? esc(nomeDaPessoa()) + ', veja' : 'Veja') + ' quanto custa hoje</small></button>';
+      return '<button type="button" class="ag2-card ag2-meu" data-meu><span class="ag2-rot">' + rotMeu() + SETA_D + '</span><b class="ag2-val ag2-conv">Anotar valor</b><small>' + (nomeDaPessoa() ? esc(nomeDaPessoa()) + ', veja' : 'Veja') + ' quanto custa hoje</small></button>';
     var cc = contaDe(p, cot), df = p.cotAnotada ? difDe(p, cot, p.cotAnotada) : null;
     // variação num selo colorido (cor do bolso) e o "desde" apagado ao lado, como o selo do Strava
     var dif = df && Math.abs(df.v) >= 1 && p.em ? '<small class="ag2-dif"><i class="selo-var c-' + df.cls + '">' + (df.v > 0 ? '▲ ' : '▼ ') + df.txt.replace(/ a (mais|menos)$/, '') + '</i><span class="ag2-desde">desde ' + quandoAnotou(p.em) + '</span></small>' : '<small>' + esc(valorTxt(p)) + ' ' + cc.verbo + ' hoje</small>';
     var de = p.venc ? ' de ' + p.venc.slice(8, 10) + '/' + p.venc.slice(5, 7) : '';
-    return '<button type="button" class="ag2-card ag2-meu" data-meu aria-label="Meu dólar: ' + esc((nomeDaPessoa() ? nomeDaPessoa() + ', seus ' : 'Seus ') + valorTxt(p) + de + ' ' + cc.verbo + ' hoje ' + cc.txt) + (df ? ', ' + esc(df.txt) + ' desde ' + esc(quandoAnotou(p.em)) : '') + '"><span class="ag2-rot">' + icRot('meu') + 'Meu dólar' + SETA_D + '</span><b class="ag2-val">' + numUn(valorTxt(p)) + '</b><small class="ag2-hoje">' + cc.txt + ' hoje</small>' + (df && Math.abs(df.v) >= 1 && p.em ? dif : '') + '</button>';
+    return '<button type="button" class="ag2-card ag2-meu" data-meu aria-label="' + esc(titMeu()) + ': ' + esc((nomeDaPessoa() ? nomeDaPessoa() + ', seus ' : 'Seus ') + valorTxt(p) + de + ' ' + cc.verbo + ' hoje ' + cc.txt) + (df ? ', ' + esc(df.txt) + ' desde ' + esc(quandoAnotou(p.em)) : '') + '"><span class="ag2-rot">' + icRot('meu') + 'Meu dólar' + SETA_D + '</span><b class="ag2-val">' + numUn(valorTxt(p)) + '</b><small class="ag2-hoje">' + cc.txt + ' hoje</small>' + (df && Math.abs(df.v) >= 1 && p.em ? dif : '') + '</button>';
     // 16/12 (Diego): o valor da conta (em dólar) é o que a pessoa reconhece: vem grande; o valor em reais e a diferença embaixo
   }
   // 16/12 (Diego, referência Strava Eventos): folhinha de data (mês, dia, dia da semana) como âncora do olho.
@@ -401,6 +401,8 @@
     viagem: '<path d="M10.5 13.5 4 11l1.5-1.5 7 1L16.8 6c.9-.9 2.4-1.1 3.1-.4.7.7.5 2.2-.4 3.1L15 13l1 7-1.5 1.5-2.5-6.5-3.5 3.3V21l-1.5-1.5L6 16.5l-3-1.5L4.5 13.5H7z"/>',
     pagar: '<path d="M12 19V5M6 11l6-6 6 6"/>', receber: '<path d="M12 5v14M6 13l6 6 6-6"/>'
   };
+  // 18/12 (Diego, TestFlight): o título da aba e da lista de contas segue o nome escolhido (Meu objetivo)
+  function titMeu() { var n = nomeMeu(); return n ? n.tit : 'Meu dólar'; }
   function rotMeu() { var n = nomeMeu(); return n ? '<svg class="ag2-ric" viewBox="0 0 24 24" aria-hidden="true">' + n.ic + '</svg>' + n.tit : icRot('meu') + 'Meu dólar'; }
   function cartaoMeuSimples(d) {
     var p = contaDoTopo(), c = d.cotacao, cot = c && c.valor != null ? c.valor : null;
@@ -4684,7 +4686,7 @@
     if (!so) meuDolar.so = null;
     // 17/12 (Diego): o $pot pequeno, em movimento, no topo da Sua conta (como no alto do Meu dólar)
     if (!so) meuDolar.voltar = false;
-    var h = so ? (meuDolar.voltar ? '<button type="button" class="md-voltar" data-md-voltar>' + SETA_E + 'Todas as contas</button>' : '') + '<div class="md-cab md-so"><h3>Sua conta</h3>' + (window.SpotDesenho ? '<div class="md-spot" aria-hidden="true">' + SpotDesenho.svg('md-') + '</div>' : '') + '</div>' : '<div class="md-cab"><h3>Meu dólar</h3><button type="button" class="md-lado" data-meu-lado>' + rotuloLado() + '</button></div>' +
+    var h = so ? (meuDolar.voltar ? '<button type="button" class="md-voltar" data-md-voltar>' + SETA_E + 'Todas as contas</button>' : '') + '<div class="md-cab md-so"><h3>Sua conta</h3>' + (window.SpotDesenho ? '<div class="md-spot" aria-hidden="true">' + SpotDesenho.svg('md-') + '</div>' : '') + '</div>' : '<div class="md-cab"><h3>' + esc(titMeu()) + '</h3><button type="button" class="md-lado" data-meu-lado>' + rotuloLado() + '</button></div>' +
       (so ? '' : '<p class="folha-sub md-sub">Cada conta com o valor e a data. O $pot mostra quanto ela vale hoje.</p>');
     // 04/12 (Diego): sem "Operações fechadas", porque o app não executa operação
     meuDolar.aba = 'venc';
@@ -5579,7 +5581,7 @@
     // 16/12 (Diego, rodada 3): três blocos que abrem ao toque (Seu dólar, Alerta de preço, Checklist). Fechados,
     // mostram um resumo; assim a pessoa vê de cara que existem três coisas para olhar. Só um aberto por vez.
     var aberto = estado.muAberto || '', b1 = '', b2 = '', b3 = '', r1 = '', r2 = '', r3 = '';
-    var h = '<div class="mu-cab"><div><h1 class="sec">Meu dólar</h1><p class="sub">Seu dinheiro, sua data.</p></div><button type="button" class="mu-lado" data-meu-lado>' + rotuloLado() + '</button></div>';
+    var h = '<div class="mu-cab"><div><h1 class="sec">' + esc(titMeu()) + '</h1><p class="sub">Seu dinheiro, sua data.</p></div><button type="button" class="mu-lado" data-meu-lado>' + rotuloLado() + '</button></div>';
     // 1. a conta mais próxima
     if (top) {
       var n = top.data ? diasAte(top.data) : null, cc = cot != null ? contaDe(top, cot) : null, df = cot != null && top.cotAnotada ? difDe(top, cot, top.cotAnotada) : null;
@@ -5670,7 +5672,9 @@
       (ckT ? '<span class="mu-mini-anel">' + anel + '<span class="mu-mini-pc"><b>' + ckF + '</b><small>de ' + ckT + '</small></span></span><small>' + (fut.length > 1 ? fut.length + ' contas' : 'feitos') + '</small>'
         : '<b class="mu-mini-v mu-mini-conv">' + esc(r3) + '</b><small>lista até o dia</small>') + '</button>';
     var corpoDuo = aberto === 'check' ? b3 : '';
-    h += '<div class="mu-blocos">' + bloco('conta', 'Seu dólar', ROT_IC.meu, r1, b1) +
+    // 18/12 (Diego, TestFlight): com o nome Meu objetivo, o bloco da conta vira "O objetivo", com o ícone de alvo da aba
+    var nmB = nomeMeu(); if (nmB && nmB.aba !== 'Objetivo') nmB = null;
+    h += '<div class="mu-blocos">' + bloco('conta', nmB ? 'O objetivo' : 'Seu dólar', nmB ? nmB.ic : ROT_IC.meu, r1, b1) +
       '<div class="mu-duo">' + cAl + cCk + '</div>' +
       (corpoDuo ? '<section class="mu-bloco aberto mu-duo-corpo" data-bloco="' + aberto + '"><div class="mu-bc">' + corpoDuo + '</div></section>' : '') + '</div>';
     // 5. atalhos lado a lado
@@ -5730,7 +5734,7 @@
       conta('toque/checklist-vazia'); var p0 = perfil() || {}, t0 = CHECKLISTS[p0.objetivo] ? p0.objetivo : (p0.lado === 'recebe' ? 'recebe' : 'paga');
       var sd = contaSemData(), corpo = sd
         ? '<p class="pp-vazia">Sua conta de <b>' + esc(valorTxt(sd)) + '</b> ainda está sem data. Ponha a data e eu monto a checklist com o que fazer com antecedência, na semana, na véspera e no dia.</p><button class="folha-ok" type="button" data-check-meu="' + esc(sd.id || '') + '">Pôr a data</button>'
-        : '<p class="pp-vazia">Anote em Meu dólar o valor e a data da sua operação. Eu monto a checklist e mostro o que fazer com antecedência, na semana, na véspera e no dia.</p><button class="folha-ok" type="button" data-check-meu>Anotar minha operação</button>';
+        : '<p class="pp-vazia">Anote em ' + esc(titMeu()) + ' o valor e a data da sua operação. Eu monto a checklist e mostro o que fazer com antecedência, na semana, na véspera e no dia.</p><button class="folha-ok" type="button" data-check-meu>Anotar minha operação</button>';
       if (sd) conta('toque/checklist-sem-data');
       var f0 = abrirFolha(cabCheck('Checklist', 'O passo a passo da sua operação.') + '<div class="ilha pp-folha">' + corpo + '</div>', true, 'clara');
       vivoCheck(f0, t0); return;
