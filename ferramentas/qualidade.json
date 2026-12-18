@@ -246,6 +246,13 @@
       "nivel": "critico",
       "area": "dados",
       "web": true
+    },
+    {
+      "nome": "Áudio do dia: capa fora do ponto de agora e aviso do $pot (3 vezes até meio-dia)",
+      "cmd": "node ferramentas/teste-aviso-audio.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
     }
   ]
 }

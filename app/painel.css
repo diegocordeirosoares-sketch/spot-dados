@@ -2417,9 +2417,9 @@ body.em-web .mc-novo .mc-num small.dq-grande{font-size:15px;font-weight:600;colo
 /* 14/12 (Diego, print das 8h41): o $pot no topo cobria "Sexta" e "Seu aviso" quando balança; a legenda vai para a esquerda, fora do caminho dele */
 body.em-web #p-agora .fita-graf .fita-leg{justify-content:flex-start}
 /* 14/12 (Diego): convite do $pot para ligar os alertas, no mesmo balão dos recados, com dois botões */
-.sp-convite .spr-corpo{cursor:default;padding:14px 16px 14px}
-.sp-convite .spr-t{font-size:18px}
-.sp-convite .spr-corpo small{font-size:13px;line-height:1.35}
+.sp-convite .spr-corpo,.au-aviso .spr-corpo{cursor:default;padding:14px 16px 14px}
+.sp-convite .spr-t,.au-aviso .spr-t{font-size:18px}
+.sp-convite .spr-corpo small,.au-aviso .spr-corpo small{font-size:13px;line-height:1.35}
 .cvt-bts{display:flex;align-items:center;gap:6px;margin-top:12px}
 .cvt-bts:empty{display:none}
 .cvt-sim{flex:1;border:0;border-radius:999px;background:#17191B;color:#FBFAF7;padding:11px 14px;font:500 15px Manrope,system-ui,sans-serif;cursor:pointer}
@@ -2454,3 +2454,8 @@ body.em-web #p-agora .fita-graf .fita-leg{justify-content:flex-start}
 body.em-web .ilha-form .pf-campo input{font-size:28px}
 body.em-web .ilha-form .pf-cod input{font-size:32px;letter-spacing:.3em}
 .pf-ok-cima{margin:0 0 4px}
+
+/* 18/12 (Diego): aviso do $pot de que tem áudio do dia; o $pot também é botão de ouvir */
+.au-spot{border:0;background:none;padding:0;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.au-ouvir{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.au-ouvir .au-play{width:14px;height:14px;fill:currentColor;flex:none}
