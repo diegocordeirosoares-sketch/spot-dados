@@ -452,7 +452,7 @@
 
       '<div class="atalhos">' +
         '<button class="atalho" type="button" data-foto="microfone" data-ir="vem" data-ancora="leitura">' + ILU_MIC + '<svg class="onda" viewBox="0 0 64 22" fill="#4C8DFF" aria-hidden="true"><rect x="0" y="9.5" width="1.6" height="3.0" rx=".8"/><rect x="4" y="8.5" width="1.6" height="5.0" rx=".8"/><rect x="8" y="7.0" width="1.6" height="8.0" rx=".8"/><rect x="12" y="8.0" width="1.6" height="6.0" rx=".8"/><rect x="16" y="5.0" width="1.6" height="12.0" rx=".8"/><rect x="20" y="2.5" width="1.6" height="17.0" rx=".8"/><rect x="24" y="6.0" width="1.6" height="10.0" rx=".8"/><rect x="28" y="1.0" width="1.6" height="20.0" rx=".8"/><rect x="32" y="4.0" width="1.6" height="14.0" rx=".8"/><rect x="36" y="7.0" width="1.6" height="8.0" rx=".8"/><rect x="40" y="5.5" width="1.6" height="11.0" rx=".8"/><rect x="44" y="8.0" width="1.6" height="6.0" rx=".8"/><rect x="48" y="9.0" width="1.6" height="4.0" rx=".8"/><rect x="52" y="7.5" width="1.6" height="7.0" rx=".8"/><rect x="56" y="9.5" width="1.6" height="3.0" rx=".8"/><rect x="60" y="10.0" width="1.6" height="2.0" rx=".8"/></svg><span class="ic">' + PLAY.split('</svg>')[0] + '</svg></span><span><b>Leitura do Diego</b><small>' + (d.leitura && d.leitura.audioUrl ? 'Áudio da Mesa' : 'Texto da Mesa') + '</small></span></button>' +
-        '<button class="atalho" type="button" data-foto="nota" data-ir="consulta">' + ILU_NOTA + '<span class="ic leve">' + I.doc + '</span><span><b>Dados para consulta</b><small>Fechamento e termômetros</small></span></button>' +
+        '<button class="atalho" type="button" data-foto="nota" data-ir="consulta">' + ILU_NOTA + '<span class="ic leve">' + I.doc + '</span><span><b>Dados para consulta</b><small>Fechamento, PTAX e No Radar</small></span></button>' +
       '</div>' + RODAPE) + '</div></div>';
     $('#p-agora').innerHTML = html;
     ligarPlayer($('#p-agora .player'));
@@ -584,8 +584,8 @@
     { alvo: '#p-mesa .mesa-cards', aba: 'mesa', t: 'A Mesa', x: 'Os vídeos do Diego, o fato que mais mexeu em cada dia e tudo o que passou no app. Em cada linha, a seta envia como imagem.' },
     { alvo: '#p-vem .ag.prox, #p-vem .ag', aba: 'vem', t: 'Vem aí', x: 'A agenda dos próximos dados, com a hora de Brasília e quanto falta. Fica no meu menu.' },
     { alvo: '#leitura', aba: 'vem', t: 'Leitura do Diego', x: 'O que o Diego vai acompanhar no dia, em texto e, quando tem, em áudio.' },
-    { alvo: '#p-consulta .sec-h', aba: 'consulta', t: 'Consultas', x: 'Dólar, PTAX, euro, dólar futuro e Ibovespa do pregão anterior, com fonte e horário. Também fica no meu menu.' },
-    { alvo: '#termometros', aba: 'consulta', t: 'Termômetros da manhã', x: 'EWZ, EEM e DXY e o que mais mexe lá fora antes de o mercado abrir aqui. Toque em cada um e eu explico.' },
+    { alvo: '#p-consulta .sec-h', aba: 'consulta', t: 'Consultas', x: 'Fechamento do dólar, PTAX, euro e Ibovespa. Toque na data para ver outros dias, inclusive a PTAX de hoje. Também fica no meu menu.' },
+    { alvo: '#termometros', aba: 'consulta', t: 'No Radar', x: 'EWZ, DXY e o que mais mexe lá fora, atualizando ao longo do dia. Toque em cada um e eu explico.' },
     { alvo: '.pane:not([hidden]) .quem-rodape', aba: 'consulta', t: 'Falar com a Mesa', x: 'Aqui você fala com o Diego e a equipe pelo WhatsApp, para tirar dúvidas. Fale com a Mesa para assessorar você na sua operação.' },
     { alvo: '.marca-bt', aba: 'agora', t: 'Menu da Mesa', x: 'Toque na marca ou deslize a tela para a direita: abre seu perfil, os alertas, seu lado, os vencimentos e o contato da Mesa.' },
     { alvo: '.doca .tabbar', t: 'A barra de baixo', x: 'Agora e Mesa. O resto fica no meu menu: é só tocar em mim.' },
@@ -1367,7 +1367,7 @@
     html += '<div class="sec-h vm-sec" id="leitura"><h2>Leitura do Diego</h2></div>' +
       playerHTML(le.audioUrl, le.audioUrl ? (le.audioTitulo || 'Ouça a leitura do Diego') : 'Áudio da Mesa', le.audioDuracao) +
       '<p class="leitura-txt">' + glossar(esc(le.texto || 'A leitura do dia ainda não saiu.')) + '</p>' +
-      '<button type="button" class="vm-link" data-ir-consulta>' + (I.info || '') + '<span><b>Dados para consulta</b><small>Fechamento e termômetros</small></span>' + SETA_D + '</button>' + RODAPE_ABA;
+      '<button type="button" class="vm-link" data-ir-consulta>' + (I.info || '') + '<span><b>Dados para consulta</b><small>Fechamento, PTAX e No Radar</small></span>' + SETA_D + '</button>' + RODAPE_ABA;
     $('#p-vem').innerHTML = html;
     ligarPlayer($('#p-vem .player'));
   }
@@ -1620,36 +1620,107 @@
     var dif = ((hBR - hNY) + 24) % 24; return { min: (9 * 60 + 30) + dif * 60, txt: (9 + dif) + 'h30' };
   }
   function antesNY() { var h = new Date(), m = h.getUTCHours() * 60 + h.getUTCMinutes() - 180; return m >= 0 && m < aberturaNY().min; }
+  // 18/12 (Diego): a Consulta anda ao longo do dia. Título "Fechamento" com a data para trocar (dias guardados em
+  // historico/), "PTAX de hoje" com as parciais do BC até a final (dólar e euro) e "No Radar" no lugar de
+  // "Termômetros da manhã", com o preço do momento. Sem o bloco de fontes e horários e sem o rótulo "Agenda do Câmbio".
+  // O servidor (/consulta) traz PTAX e radar; sem resposta, a tela fica com os números da manhã (hoje.json).
+  var URL_CONSULTA = 'https://spot-avisos.mesadecambio.workers.dev/consulta';
+  var CONSULTA_VIVA = null, consultaT = 0, lendoConsulta = false;
+  estado.fechDia = null;
+  function diaBR() { return new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10); }
+  function lerConsulta(forcar) {
+    if (!EM_WEB || lendoConsulta || (!forcar && Date.now() - consultaT < 55000)) return;
+    lendoConsulta = true;
+    fetch(URL_CONSULTA, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (c) {
+      lendoConsulta = false; consultaT = Date.now();
+      if (!c || !c.ptax || !Array.isArray(c.radar)) return;
+      CONSULTA_VIVA = c; if (estado.dados && estado.aba === 'consulta') renderConsulta(estado.dados);
+    }, function () { lendoConsulta = false; });
+  }
+  if (EM_WEB) setInterval(function () { if (estado.aba === 'consulta' && document.visibilityState !== 'hidden') lerConsulta(); }, 60000);
+  // fechamentos guardados: o de cada edição é o do dia útil anterior a ela
+  function fechamentosGuardados(d) {
+    var m = {};
+    Object.keys(EXTRA.dias || {}).forEach(function (k) { var f = (EXTRA.dias[k] || {}).fechamento; if (f && f.data && (f.itens || []).length) m[f.data] = f; });
+    if (d.fechamento && d.fechamento.data) m[d.fechamento.data] = d.fechamento;
+    return m;
+  }
+  function seletorData(lista, atual, hj) {
+    var rot = function (k) { return (k === hj ? 'Hoje, ' : '') + dataCurta(k); };
+    if (lista.length < 2) return '<span>' + (atual ? rot(atual) : '') + '</span>';
+    return '<label class="fech-data"><span>' + rot(atual) + '</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>' +
+      '<select data-fech-dia aria-label="Escolher a data do fechamento">' + lista.map(function (k) { return '<option value="' + k + '"' + (k === atual ? ' selected' : '') + '>' + rot(k) + ' ' + k.slice(0, 4) + '</option>'; }).join('') + '</select></label>';
+  }
+  // 18/12 (Diego, 2ª rodada): a PTAX não ganha parte própria. A data de hoje entra no seletor do Fechamento:
+  // com a PTAX final de hoje publicada pelo BC, mostra a de hoje; ainda em formação, mostra a anterior e avisa.
+  // Dólar à vista e Ibovespa de hoje só entram depois do fechamento (no arquivo do dia seguinte).
+  function fechamentoDeHoje(base, viva, hj) {
+    var fin = function (p) { var b = (p && p.boletins) || [], u = b[b.length - 1]; return u && u.tipo === 'final' ? u : null; };
+    var usd = fin(viva.ptax.USD), eur = fin(viva.ptax.EUR);
+    var dm = hj.slice(8, 10) + '/' + hj.slice(5, 7);
+    var itens = (base.itens || []).map(function (it) {
+      var p = it.id === 'ptax' ? usd : it.id === 'ptaxeur' ? eur : null;
+      if (!p) return it;
+      var n = {}; Object.keys(it).forEach(function (k) { n[k] = it[k]; });
+      n.valor = p.venda; n.detalhe = 'Venda · ' + dm;
+      var a = (it.id === 'ptax' ? viva.ptax.USD : viva.ptax.EUR || {}).anterior;
+      n.variacaoPct = a && a.venda ? Math.round((p.venda / a.venda - 1) * 10000) / 100 : null;
+      return n;
+    });
+    var bd = base.data ? dataCurta(base.data) : 'antes';
+    var aviso = usd ? 'Dólar à vista e Ibovespa de hoje entram depois do fechamento do mercado. Abaixo, os de ' + bd + '.'
+      : 'A PTAX de hoje ainda está em formação e não atualizou. Abaixo, a última, de ' + bd + ', com dólar à vista e Ibovespa do mesmo dia.';
+    return { data: hj, itens: itens, aviso: aviso, hoje: true };
+  }
+  var RADAR_NY = { ewz: true, eem: true };
+  function radarVivo(it) {
+    var v = CONSULTA_VIVA && CONSULTA_VIVA.dia === diaBR() ? (CONSULTA_VIVA.radar || []).filter(function (x) { return x.id === it.id; })[0] : null;
+    if (!v || (v.estado !== 'aberto' && v.estado !== 'fechou')) return it;
+    var n = {}; Object.keys(it).forEach(function (k) { n[k] = it[k]; });
+    n.valor = v.valor; if (!(it.id === 'ust10' && v.variacaoPct == null)) n.variacaoPct = v.variacaoPct;
+    n.detalhe = RADAR_NY[it.id] ? (v.estado === 'aberto' ? 'Pregão de hoje em Nova York' : 'Fechamento de hoje em Nova York') : 'Agora';
+    return n;
+  }
   function renderConsulta(d) {
-    var fe = d.fechamento || { itens: [] }, te = d.termometros || { itens: [] };
+    var pn = $('#p-consulta'), tinhaVolta = pn && pn.querySelector('.sub-volta');
+    var guard = fechamentosGuardados(d), datas = Object.keys(guard).sort().reverse();
+    // a data de hoje entra no seletor em dia útil, com a resposta do servidor
+    var hj = diaBR(), sem = new Date(hj + 'T12:00:00Z').getUTCDay();
+    if (CONSULTA_VIVA && CONSULTA_VIVA.dia === hj && sem !== 0 && sem !== 6 && !d.mercadoFechado && CONSULTA_VIVA.ptax && CONSULTA_VIVA.ptax.USD && !guard[hj] && datas.length) {
+      guard[hj] = fechamentoDeHoje(guard[datas[0]], CONSULTA_VIVA, hj); datas.unshift(hj);
+    }
+    var fd = estado.fechDia && guard[estado.fechDia] ? estado.fechDia : datas[0];
+    var fe = (fd && guard[fd]) || d.fechamento || { itens: [] }, te = d.termometros || { itens: [] };
     var html = blocoAviso(d) + '<h1 class="sec">Consulta</h1><p class="sub">Cotações e indicadores de referência</p><div class="duas"><div>' +
-      '<div class="sec-h"><h2>' + refDia(d).fech + '</h2><span>' + (fe.data ? dataCurta(fe.data) : '') + '</span></div><div class="linhas">';
+      '<div class="sec-h"><h2>Fechamento</h2>' + seletorData(datas, fe.data, hj) + '</div>' + (fe.aviso ? '<p class="fech-aviso">' + esc(fe.aviso) + '</p>' : '') + '<div class="linhas">';
     fe.itens.filter(visivel).forEach(function (it, i) { html += linha(it, i === 0); });
     html += '</div>';
-    // Termômetros: primeiro os da Agenda do Câmbio diária (EWZ, EEM, DXY), depois o resto de fora.
-    var vis = te.itens.filter(visivel);
+    if (fe.itens.some(function (it) { return it.minima != null; })) html += '<p class="nota">Mínima e máxima do dia vêm das cotações registradas com horário. Entre um ponto e outro o dólar pode ter ido mais longe.</p>';
+    html += '</div><div>';
+    // No Radar: os da Agenda do Câmbio (EWZ, EEM, DXY) primeiro, depois o resto de fora, numa lista só
+    var vis = te.itens.filter(visivel).map(radarVivo);
     var dest = te.destaque;
     if (!dest) {
       var cand = vis.filter(function (x) { return x.variacaoPct != null; }).sort(function (a, b) { return Math.abs(b.variacaoPct) - Math.abs(a.variacaoPct); });
       dest = cand.length ? cand[0].id : null;
     }
     var ag = vis.filter(function (x) { return x.grupo === 'agenda'; }), fora = vis.filter(function (x) { return x.grupo !== 'agenda'; });
-    html += '<div class="sec-h" id="termometros"><h2>Termômetros da manhã</h2><span>' + esc([te.hora, te.fonte].filter(Boolean).join(' · ')) + '</span></div>';
-    if (ag.length) { html += '<p class="grupo">Agenda do Câmbio</p><div class="linhas">'; ag.forEach(function (it) { html += linha(it, it.id === dest, it.id === dest); }); html += '</div>'; }
-    if (fora.length) { html += '<p class="grupo">' + (ag.length ? 'Lá fora' : 'Lá fora, pré-mercado e véspera') + '</p><div class="linhas">'; fora.forEach(function (it) { html += linha(it, it.id === dest, it.id === dest); }); html += '</div>'; }
-    html += '</div><div><div class="sec-h"><h2>Fontes e horários</h2><span>Brasília</span></div><ul class="fontes">';
-    (d.fontes || []).forEach(function (f) {
-      html += '<li>' + (urlSegura(f.url) ? '<a href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(f.nome) + '</a>' : '<b>' + esc(f.nome) + '</b>') + '<small>' + esc(f.sobre) + '</small><span>' + esc(f.hora) + '</span></li>';
-    });
-    html += '</ul><p class="nota">Mínima e máxima do dia vêm das cotações registradas com horário. Entre um ponto e outro o dólar pode ter ido mais longe.</p>';
+    html += '<div class="sec-h" id="termometros"><h2>No Radar</h2></div><div class="linhas">';
+    ag.concat(fora).forEach(function (it) { html += linha(it, it.id === dest, it.id === dest); });
+    html += '</div>';
     if (VERSAO_DIEGO) {
       var obs = (d.observacoes || []).slice();
       fe.itens.concat(te.itens).forEach(function (it) { if (it.falta) obs.push(it.nome + ': ' + it.falta); });
       html += '<div class="obs"><h3>Observações · só para o Diego</h3><ul>' + obs.map(function (o) { return '<li>' + esc(o) + '</li>'; }).join('') + '</ul></div>';
     }
     html += RODAPE + '</div></div>';
-    $('#p-consulta').innerHTML = html;
+    pn.innerHTML = html;
+    if (tinhaVolta) pn.insertAdjacentElement('afterbegin', tinhaVolta);
   }
+  document.addEventListener('change', function (e) {
+    var s = e.target && e.target.closest && e.target.closest('[data-fech-dia]');
+    if (!s) return; estado.fechDia = s.value; if (estado.dados) renderConsulta(estado.dados);
+  });
 
 
   // ---------- Fita do dólar (app, pedido do Diego em 04/12) ----------
@@ -3127,7 +3198,7 @@
           (EM_WEB && l.chave && window.SpotCartaoImagem ? '<span class="mc-env ev-env" role="button" tabindex="0" data-mesa-enviar="' + esc(l.chave) + '" aria-label="Enviar como imagem">' + I_ENVIAR + '</span>' : '') + '</div></li>';
       }).join('') + '</ul>' : '<p class="fl-vazio">Nada marcado neste dia.</p>';
     });
-    if (AG2) html += '<button type="button" class="vm-link" data-ir-consulta><span><b>Fechamentos e indicadores</b><small>Fechamento, PTAX e termômetros</small></span>' + SETA_D + '</button>';
+    if (AG2) html += '<button type="button" class="vm-link" data-ir-consulta><span><b>Fechamentos e indicadores</b><small>Fechamento, PTAX e No Radar</small></span>' + SETA_D + '</button>';
     html += RODAPE;
     // 10/12 (Diego): abrir e fechar uma notícia (ou a cotação nova de cada minuto) refazia a lista e a tela pulava para
     // o início. A lista é refeita no mesmo lugar: guarda a rolagem da tela e dos cartões e devolve depois.
@@ -3349,6 +3420,8 @@
     if (x.focus) EXTRA.focus = x.focus;
     if (!estado.dados) return;
     if (estado.aba === 'agora') { desenharGrafico(); renderFitaLista(); }
+    // 18/12: as datas guardadas do Fechamento chegam depois da primeira montagem da Consulta
+    try { renderConsulta(estado.dados); } catch (e) {}
     renderMesa(estado.dados);
   };
 
@@ -3378,6 +3451,7 @@
     }
     $('#rolagem').scrollTop = 0;
     if (aba === 'agora') desenharGrafico();
+    if (aba === 'consulta') lerConsulta(true);
     if (aba === 'meu' && estado.dados) renderMeu(estado.dados);
     if (AG2) try { figuraMeu(aba === 'meu'); } catch (e) {}
     if (aba !== 'meu') { estado.ckConta = null; estado.muAberto = ''; }
@@ -6013,7 +6087,7 @@
         abrir: function () { return { titulo: 'E para mim', sub: nomeLado ? 'seu lado: ' + nomeLado : '', html: '<p class="sr-txt">' + respostaParaMim(d) + '</p><div class="sr-acoes"><button type="button" data-lado-sr>' + (p ? 'Trocar meu lado' : 'Contar o meu lado') + '</button><button type="button" class="leve" data-ir-sr>Ver o que vem aí</button></div>',
           ligar: function (c, fechar) { c.querySelector('[data-lado-sr]').onclick = function () { fechar(); setTimeout(function () { telaInicial(true); }, 260); }; c.querySelector('[data-ir-sr]').onclick = function () { fechar(); irPara('vem'); }; } }; } },
       { id: 'vem', ic: ICONES.vem, t: 'Vem aí', s: pd ? 'próximo às ' + horaDe(pd.em) + ': ' + semEmoji(pd.titulo) : 'agenda dos próximos dados', acao: function () { irPara('vem'); } },
-      { id: 'consulta', ic: ICONES.consulta, t: 'Consultas', s: 'fechamento, PTAX e termômetros', acao: function () { irPara('consulta'); } },
+      { id: 'consulta', ic: ICONES.consulta, t: 'Consultas', s: 'fechamento, PTAX e No Radar', acao: function () { irPara('consulta'); } },
       { id: 'diego', ic: ICONES.diego, t: 'Textos do Diego', s: 'leitura do dia, na Mesa', acao: function () { irPara('mesa'); } },
       { id: 'vencs', ic: ICONES.vencs, t: 'Meus vencimentos', s: vs.length ? vs.length + (vs.length === 1 ? ' anotado' : ' anotados') + ' · próximo ' + dataBR(vs[0].data) : 'nenhum anotado',
         abrir: function () {

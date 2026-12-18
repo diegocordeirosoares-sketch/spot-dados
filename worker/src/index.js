@@ -6,6 +6,7 @@
 
 import { tratarConta } from './conta.js';
 import { listarContatos } from './admin.js';
+import { consultaGuardada } from './consulta.js';
 
 const ORIGENS = ['https://app.mesadecambio.com.br', 'https://diegocordeirosoares-sketch.github.io'];
 const SERVICOS_PUSH = /^(fcm\.googleapis\.com|android\.googleapis\.com|web\.push\.apple\.com|[a-z0-9.-]+\.push\.apple\.com|updates\.push\.services\.mozilla\.com|[a-z0-9.-]+\.push\.services\.mozilla\.com|[a-z0-9.-]+\.notify\.windows\.com)$/;
@@ -196,6 +197,59 @@ async function todas(env) {
   return out;
 }
 
+// ---------------------------------------------------------------- cotação de 15 em 15 segundos
+// 16/12 (Diego: "mais rápida, como a investing.com"): o celular não pergunta mais à fonte direto (o serviço gratuito
+// guardava a resposta 1 min e recusava o celular que consultava demais). Ele lê /dolar daqui a cada 15 s, e UM objeto
+// (Durable Object "Cotacao") busca na fonte no máximo a cada 15 s no pregão, com a chave guardada como segredo
+// COTACAO_CHAVE na Cloudflare (nunca no repositório). Fora do pregão, no máximo a cada 5 min; no fim de semana, 30 min.
+// Conta: ~2.300 buscas por dia útil, umas 55 mil por mês, dentro das 100 mil grátis da chave.
+// A resposta não diz o nome da fonte (Diego 16/12: o nome do serviço não aparece no app).
+export function chaveCotacao(chave) { return chave ? { 'x-api-key': String(chave) } : {}; }
+export function intervaloCotacao(agora = new Date()) {
+  const h = horaBR(agora);
+  if (h.dia === 0 || h.dia === 6) return 1800;
+  return h.min >= 8 * 60 + 50 && h.min <= 18 * 60 + 30 ? 15 : 300;
+}
+// a resposta vai no mesmo formato que o app já lia ({ USDBRL: { bid, pctChange, low, high, create_date } }, hora de Brasília)
+const numOk = (x) => { x = +x; return isFinite(x) && x > 0 ? x : null; };
+function dataBR(seg) { return new Date(seg * 1000 - 3 * 3600e3).toISOString().slice(0, 19).replace('T', ' '); }
+export async function buscarCotacao(env, fetcher = fetch) {
+  try {
+    const r = await fetcher(URL_DOLAR, { headers: { 'User-Agent': 'spot-avisos', Accept: 'application/json', ...chaveCotacao(env.COTACAO_CHAVE) } });
+    if (!r.ok) throw new Error('cotacao ' + r.status);
+    const q = ((await r.json()) || {}).USDBRL;
+    if (!q || !(+q.bid > 1) || !/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(q.create_date || '')) throw new Error('cotacao invalida');
+    const pc = +q.pctChange;
+    return { bid: +q.bid, pctChange: isFinite(pc) ? pc : null, low: numOk(q.low), high: numOk(q.high), create_date: q.create_date };
+  } catch (e) {
+    try {
+      const m = (await yahoo(fetcher)).meta || {}, v = +m.regularMarketPrice, ant = +m.chartPreviousClose;
+      if (!(v > 1) || !(m.regularMarketTime > 0)) return null;
+      return { bid: v, pctChange: ant > 1 ? (v / ant - 1) * 100 : null, low: numOk(m.regularMarketDayLow), high: numOk(m.regularMarketDayHigh), create_date: dataBR(m.regularMarketTime) };
+    } catch (e2) { return null; }
+  }
+}
+// um só para todos os celulares: guarda a última cotação na memória e só busca de novo depois do intervalo
+export class Cotacao {
+  constructor(state, env) { this.env = env || {}; this.ult = null; this.t = 0; this.p = null; }
+  async pegar(agora = new Date(), fetcher = this.env.FETCH || fetch) {
+    if (this.t && agora.getTime() - this.t < intervaloCotacao(agora) * 1000) return this.ult;
+    if (!this.p) this.p = buscarCotacao(this.env, fetcher).then((v) => { if (v) this.ult = v; this.t = agora.getTime(); }).finally(() => { this.p = null; });
+    await this.p;
+    return this.ult;
+  }
+  async fetch() { return new Response(JSON.stringify({ USDBRL: await this.pegar() }), { headers: { 'Content-Type': 'application/json' } }); }
+}
+let cotacaoLocal = null; // sem o objeto (testes), o próprio servidor guarda
+async function cotacaoAgora(env) {
+  if (env.COTACAO) {
+    const r = await env.COTACAO.get(env.COTACAO.idFromName('dolar')).fetch('https://cotacao/dolar');
+    return ((await r.json()) || {}).USDBRL || null;
+  }
+  if (!cotacaoLocal || cotacaoLocal.env !== env) cotacaoLocal = new Cotacao(null, env);
+  return cotacaoLocal.pegar();
+}
+
 // ---------------------------------------------------------------- HTTP
 function cors(req) {
   const o = req.headers.get('Origin') || '';
@@ -226,7 +280,17 @@ export async function tratar(req, env) {
     let dia = u.searchParams.get('dia');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dia || '')) dia = (await env.INSCRICOES.get('serie:ultimo')) || '';
     const pontos = dia ? (await env.INSCRICOES.get('serie:' + dia, 'json')) || [] : [];
-    return json(req, { dia, pontos, fonte: 'AwesomeAPI' });
+    return json(req, { dia, pontos });
+  }
+  if (req.method === 'GET' && u.pathname === '/dolar') {
+    const c = await cotacaoAgora(env);
+    return c ? json(req, { USDBRL: c }) : json(req, { erro: 'sem cotação' }, 503);
+  }
+  // 18/12 (Diego): PTAX parcial do dia (BC) e No Radar ao vivo para a tela Consulta; ?dia=AAAA-MM-DD traz a PTAX de outro dia
+  if (req.method === 'GET' && u.pathname === '/consulta') {
+    const dia = u.searchParams.get('dia');
+    const c = await consultaGuardada(new Date(), env.FETCH || fetch, /^\d{4}-\d{2}-\d{2}$/.test(dia || '') ? dia : null);
+    return json(req, c);
   }
   if (req.method === 'GET' && u.pathname === '/chave') return json(req, { publica: env.VAPID_PUBLIC_KEY });
   if (req.method !== 'POST') return json(req, { erro: 'não encontrado' }, 404);
@@ -282,8 +346,8 @@ export async function tratar(req, env) {
 // ---------------------------------------------------------------- rotina de 5 em 5 minutos
 function horaBR(d) { const b = new Date(d.getTime() - 3 * 3600e3); return { dia: b.getUTCDay(), min: b.getUTCHours() * 60 + b.getUTCMinutes() }; }
 
-async function pegarJSON(url, fetcher) {
-  const r = await fetcher(url, { headers: { 'User-Agent': 'spot-avisos', Accept: 'application/json' }, cf: { cacheTtl: 60 } });
+async function pegarJSON(url, fetcher, extra) {
+  const r = await fetcher(url, { headers: { 'User-Agent': 'spot-avisos', Accept: 'application/json', ...(extra || {}) }, cf: { cacheTtl: 60 } });
   if (!r.ok) throw new Error(url + ' ' + r.status);
   return r.json();
 }
@@ -295,9 +359,9 @@ async function yahoo(fetcher) {
   const res = ((await r.json()).chart || {}).result; if (!res || !res[0]) throw new Error('yahoo vazio');
   return res[0];
 }
-async function dolarAgora(fetcher, info) {
+async function dolarAgora(fetcher, info, chave) {
   let v = null;
-  try { v = +(await pegarJSON(URL_DOLAR, fetcher)).USDBRL.bid; if (info) info.fonte = 'AwesomeAPI'; }
+  try { v = +(await pegarJSON(URL_DOLAR, fetcher, chaveCotacao(chave))).USDBRL.bid; if (info) info.fonte = 'AwesomeAPI'; }
   catch (e) {
     if (info) info.erro = e.message;
     const y = await yahoo(fetcher); v = +y.meta.regularMarketPrice; if (info) { info.fonte = 'Yahoo'; info.y = y; }
@@ -382,7 +446,7 @@ export async function rotina(env, agora = new Date(), fetcher = fetch) {
   if (h.dia >= 1 && h.dia <= 5 && h.min >= 9 * 60 && h.min <= 18 * 60) {
     try {
       const info = {};
-      vDia = await dolarAgora(fetcher, info);
+      vDia = await dolarAgora(fetcher, info, env.COTACAO_CHAVE);
       if (vDia) {
         const b = new Date(agora.getTime() - 3 * 3600e3), dia = b.toISOString().slice(0, 10);
         const em = dia + 'T' + b.toISOString().slice(11, 16) + ':00-03:00';
@@ -408,7 +472,7 @@ export async function rotina(env, agora = new Date(), fetcher = fetch) {
     try {
       const comAlerta = (await carregar()).filter((i) => i.meta.a && i.meta.a.length);
       if (comAlerta.length) {
-        const v = vDia !== undefined ? vDia : await dolarAgora(fetcher);
+        const v = vDia !== undefined ? vDia : await dolarAgora(fetcher, undefined, env.COTACAO_CHAVE);
         if (v) {
           let n = 0;
           for (const i of comAlerta) {
