@@ -1442,6 +1442,10 @@ body.em-web .mc-novo>*{position:relative}
 body.em-web .mc-novo .mc-cab{display:block;padding-top:22px}
 body.em-web .mc-novo.com-foto .mc-cab{padding-top:62px}
 body.em-web .mc-novo.com-foto .mc-cab b{text-shadow:0 1px 12px rgba(0,0,0,.55)}
+/* 17/12 (Diego): faixa do Franklin (Dólar em alta/baixa/de lado) inteira no alto do card, sem cinza nem escurecer */
+body.em-web .mc-novo .mc-foto.mc-faixa{position:relative;display:block;height:auto;margin:0 -16px;aspect-ratio:1600/418;border-radius:16px 16px 0 0;background-size:100% auto;background-position:center top;filter:none;-webkit-mask-image:linear-gradient(to bottom,#000 80%,transparent 100%);mask-image:linear-gradient(to bottom,#000 80%,transparent 100%)}
+body.em-web .mc-novo.com-faixa .mc-env,body.em-web .mc-novo.com-faixa.com-foto .mc-env{top:calc(min(80vw,312px) * .2613 + 8px)}
+body.em-web .mc-novo.com-faixa .mc-cab,body.em-web .mc-novo.com-faixa.com-foto .mc-cab{padding-top:10px!important}
 body.em-web .mc-novo .mc-eti{display:block;font:600 11px Manrope,ui-monospace,monospace;letter-spacing:.04em;color:#c9ccd0;opacity:1}
 body.em-web .mc-novo .mc-cab b{display:block;margin:8px 0 0;font:500 24px/1.16 Manrope,Georgia,serif;letter-spacing:-.005em;color:#F7F7F5;-webkit-line-clamp:unset;overflow:visible}
 body.em-web .mc-novo .mc-lista{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-direction:column;gap:9px}
@@ -3258,3 +3262,10 @@ body.ag2 #p-agora .ag2-stats .stats,
 body.em-web.ag2 #p-agora .fita[data-modo="semana"] .per-stats:not(.recolhido),body.em-web.ag2 #p-agora .fita[data-modo="mes"].ptax .per-stats:not(.recolhido),body.em-web.ag2 #p-agora .fita[data-modo="ano"].ptax .per-stats:not(.recolhido){background:none;border:0;border-top:1px solid rgba(255,255,255,.07);border-radius:0;margin:2px 0 4px;padding:10px 0 8px}
 body.ag2 #p-agora .ag2-stats .stats div:first-child,body.em-web.ag2 #p-agora .per-stats div:first-child{padding-left:2px}
 body.em-web.ag2 #p-agora .fita-semana.per-aberto>span,body.em-web.ag2 #p-agora .fita-semana.per-aberto>b{visibility:hidden}
+/* 18/12 (Diego): lista do Meu dólar e Próximos vencimentos com a mesma folhinha da Sua conta */
+body.ag2 .md-linha .md-fdata{box-shadow:0 0 0 1px #E4E0D8,0 2px 6px rgba(0,0,0,.06)}
+body.ag2 .mu-ct .md-fdata{margin-right:2px}
+/* 18/12: com a faixa do Franklin no topo, o card da Mesa ainda deixa o 1º dos Fatos do dia inteiro sem rolar no iPhone do Diego.
+   O título sobe para a parte da faixa que já se apaga (os 20% de baixo) */
+body.ag2:not(.largo) #p-mesa .mc-novo .mc-foto.mc-faixa{margin-bottom:-16px}
+body.ag2:not(.largo) #p-mesa .mc-novo.com-faixa .mc-cab{padding-top:4px!important;position:relative}

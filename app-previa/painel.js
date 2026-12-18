@@ -1890,7 +1890,7 @@
         pronto = f; prep.hidden = true; vd.src = uv; vd.play().catch(function () {});
         sv.href = uv; sv.download = nome; sv.hidden = false;
         // 15/12: no iPhone o link de baixar abria o vídeo por cima do app, sem voltar; onde dá, salvar usa a folha do iPhone
-        sv.onclick = function (ev) { if (!(navigator.canShare && navigator.canShare({ files: [f] }))) return; ev.preventDefault(); navigator.share({ files: [f] }).catch(function () {}); };
+        sv.onclick = function (ev) { if (!window.SpotNativo && !(navigator.canShare && navigator.canShare({ files: [f] }))) return; ev.preventDefault(); salvarNasFotos([f]); };
         ir.disabled = !(navigator.canShare && navigator.canShare({ files: [f] })); ir.hidden = ir.disabled;
       });
     }
@@ -2369,6 +2369,14 @@
     var pais = paisDoAssunto([info.manchete, info.rotulo].join(' ')) || paisDoAssunto([info.manchete, info.texto, bl].join(' '));
     if (pais === 'US' && BANCO_BR.indexOf(tipoDaFoto(info.foto)) >= 0) info.foto = fotoBanco('dado-eua', (info.data || '') + ':' + (info.manchete || ''));
   }
+  // 17/12 (Diego): faixas "Dólar em alta / em baixa / de lado" (Franklin + gráfico de velas, 1600 x 418)
+  // Diego (17/12): a faixa segue o que o texto diz. "De lado" só quando o título fala de dólar de lado; "subiu" é
+  // Dólar em alta e "caiu" é Dólar em baixa, mesmo com variação pequena. Sem nada disso no título, vale o sinal.
+  function fotoFaixa(t, sg) {
+    var tt = semEmoji(String((t && t.titulo) || '')).toLowerCase();
+    var q = /de lado|lateral|est[áa]vel/.test(tt) ? 'lado' : /\bsub(iu|indo|e)\b|\balta\b|avan[çc]/.test(tt) ? 'alta' : /\bca(iu|indo|i)\b|\bqueda\b|\bbaixa\b|recu/.test(tt) ? 'baixa' : sg === 'up' ? 'alta' : sg === 'dn' ? 'baixa' : 'lado';
+    return { url: 'imagens/faixas/dolar-' + q + '.jpg', credito: '', faixa: true };
+  }
   function fotoDoResultado(chave, pais, usadas, txt) { return fotoBanco(tipoDoDado(txt, pais), chave, usadas); }
   function fotoDoDado(x, f) {
     var ev = (x.d.agenda || []).filter(function (e) { return e.id === f.id; })[0];
@@ -2537,7 +2545,9 @@
       manchete: manchete || semEmoji(t.titulo || '').replace(/\s+-\s+\d{1,2}(h\d{0,2}|\/\d{1,2})$/, ''), rotNum: rotNum, num: num, cor: sg, selo: selo,
       cotacao: cotTxt || '', rotCot: rotCot || 'Cotação', ontem: ant ? 'R$ ' + F.num(ant, 3) : '', blocos: resto ? blocosDoTexto(resto) : [], texto: resto || '',
       // 14/12 (Diego): touro no "Por que o dólar subiu", urso no "caiu", foto própria no fechamento
-      foto: fotoBanco(rotCot === 'Fechou em' ? 'fechamento' : sg === 'up' ? 'subiu' : sg === 'dn' ? 'caiu' : 'destaque', 'tx:' + data + ':' + t.id) };
+      // 17/12 (Diego): o "Por que o dólar subiu/caiu" leva a faixa do Franklin pela faixa do $pot (Dólar em alta,
+      // em baixa ou de lado), no card do topo da Mesa e na imagem de compartilhar; o fechamento segue com a foto própria
+      foto: rotCot === 'Fechou em' ? fotoBanco('fechamento', 'tx:' + data + ':' + t.id) : fotoFaixa(t, sg) };
   }
   var pctDe = function (v, seta) { var p = +String(v).replace(/[−–]/g, '-').replace(/\s/g, '').replace(',', '.'); if (seta === '▼' && p > 0) p = -p; return isFinite(p) ? p : null; };
   // 10/12 (Diego: "falta hierarquia no fechamento"): o dólar sai da lista e vai para o topo, grande; PTAX e Ibovespa ficam na lista
@@ -2842,13 +2852,30 @@
     // contrária à recebida; o botão próprio dos Stories manda 3, 2, 1 para sair capa, 2, 3.
     if (e.target.closest('[data-cartao-stories]') && fs.length > 1) { fs = fs.slice().reverse(); conta('toque/mesa-cartao-stories'); }
     if (e.target.closest('[data-cartao-salvar]') && fs.length > 1) { fs = fs.slice().reverse(); conta('toque/mesa-cartao-salvar'); }
+    if (e.target.closest('[data-cartao-salvar]')) { salvarNasFotos(fs); return; }
     navigator.share(cartaoPronto.texto ? { files: fs, text: cartaoPronto.texto } : { files: fs }).catch(function () {});
   });
+  // 17/12 noite (Diego: "Salvar imagem só vai para o Arquivos, por que não vai para a galeria?"): no app do iPhone
+  // (build com a ponte "salvar-fotos") grava direto no Fotos, com uma nota. Nos builds antigos e no Safari, abre a
+  // folha do iPhone só com a imagem (sem o texto, que escondia o "Salvar imagem")
+  function arquivoB64(f) { return new Promise(function (ok) { var r = new FileReader(); r.onload = function () { ok({ nome: f.name || 'spot', tipo: f.type || '', dados: String(r.result).split(',')[1] || '' }); }; r.onerror = function () { ok(null); }; r.readAsDataURL(f); }); }
+  function salvarNasFotos(fs) {
+    conta('toque/salvar-fotos');
+    var n = fs.length, video = fs.some(function (f) { return /^video/.test(f.type); });
+    var folha = function () { if (navigator.canShare && navigator.canShare({ files: fs })) return navigator.share({ files: fs }).catch(function () {}); };
+    var N = window.SpotNativo; if (!N || !N.pedir) return folha();
+    return Promise.all(fs.map(arquivoB64)).then(function (arqs) { return N.pedir('salvar-fotos', { arquivos: arqs.filter(Boolean) }); }).then(function (r) {
+      if (r && r.ok) return notinha(n > 1 ? '✓ As ' + n + ' imagens estão no seu Fotos' : video ? '✓ Vídeo salvo no seu Fotos' : '✓ Imagem salva no seu Fotos');
+      if (r && r.erro === 'negado') return notinha('Para salvar no Fotos, libere o $pot em Ajustes › Privacidade › Fotos');
+      return folha();
+    }).catch(folha);
+  }
   // 12/12 (Diego): carrossel do feed; o Instagram inverte a ordem do que recebe, então vai do último para o primeiro
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-cartao-feed]'); if (!b || !cartaoPronto || !cartaoPronto.feed) return;
     conta('toque/mesa-cartao-feed');
     var fs = b.hasAttribute('data-pe-normal') ? cartaoPronto.feed.slice() : cartaoPronto.feed.slice().reverse();
+    if (b.hasAttribute('data-cartao-salvar')) { salvarNasFotos(fs); return; }
     if (navigator.canShare && navigator.canShare({ files: fs })) navigator.share({ files: fs, text: cartaoPronto.texto || '' }).catch(function () {});
   });
   // 15/12: Stories ou Feed na prévia de encaminhamento. No Feed, Salvar e Enviar mandam a versão 4:5 (na ordem do Instagram)
@@ -2981,7 +3008,7 @@
     // em preto e branco no alto (escurecida, com crédito no canto), rótulo em letra de terminal, manchete em serifa,
     // lista do dia com o fato decisivo em azul, dólar no pé. Dado com resultado vira o cartão de Atual x Projeção.
     var rotDia = function (data) { return diaLongo(data); };
-    var topoFoto = function (url, cred) { return url ? '<span class="mc-foto" style="background-image:url(&quot;' + esc(url) + '&quot;)"></span>' + (cred ? '<span class="mc-cred">' + esc(cred) + '</span>' : '') : ''; };
+    var topoFoto = function (url, cred) { return url ? '<span class="mc-foto' + (/imagens\/faixas\//.test(url) ? ' mc-faixa' : '') + '" style="background-image:url(&quot;' + esc(url) + '&quot;)"></span>' + (cred ? '<span class="mc-cred">' + esc(cred) + '</span>' : '') : ''; };
     var cards = vids.slice(0, 3).map(function (v) {
       var capa = capaVideo(v), dur = v.duracao || '';
       return { em: v.em, h: '<button type="button" class="mc mc-novo mc-video' + (capa ? ' com-foto' : '') + '" data-midia="' + esc('vd-' + v.id) + '">' + topoFoto(capa, '') +
@@ -3071,7 +3098,7 @@
         if (ex.termo.length) corpo += '<span class="mc-termo">' + ex.termo.slice(0, 4).map(function (q) { return '<span><small>' + esc(q.k) + '</small><b>' + esc(q.v) + '</b></span>'; }).join('') + '</span>';
         if (!ex.destaque && !ex.termo.length && t.resumo) corpo += '<p>' + esc(semEmoji(t.resumo)) + '</p>';
       } else { var fr2 = fraseDoCarrossel(t, tp); if (!fr2) return ''; corpo = '<p>' + esc(fr2) + '</p>'; }
-      return '<button type="button" class="mc mc-novo mc-tx' + (ft ? ' com-foto' : '') + '" data-mesa-item="' + esc(chave) + '">' + topoFoto(ft && ft.url, ft && ft.credito) +
+      return '<button type="button" class="mc mc-novo mc-tx' + (ft ? ' com-foto' : '') + (ft && ft.faixa ? ' com-faixa' : '') + '" data-mesa-item="' + esc(chave) + '">' + topoFoto(ft && ft.url, ft && ft.credito) +
         '<span class="mc-env" role="button" tabindex="0" data-mesa-enviar="' + esc(chave) + '" aria-label="Enviar este cartão como imagem">' + I_ENVIAR + '</span>' +
         '<span class="mc-cab"><span class="mc-eti">' + esc(eti) + '</span><b>' + esc(tit) + '</b></span>' + corpo + ASSINATURA + '</button>';
     }
@@ -3110,10 +3137,12 @@
     var mc1 = p.querySelector('.mesa-cards'); if (mc1 && x0) mc1.scrollLeft = x0;
     if (AG2 && mc1) { var pts = p.querySelectorAll('.mesa-pontos i'), sinc = function () { var w = mc1.firstElementChild ? mc1.firstElementChild.getBoundingClientRect().width + 10 : 1, k = Math.round(mc1.scrollLeft / w); pts.forEach(function (q, j) { q.classList.toggle('on', j === k); });
       // 17/12 (Diego): a faixa tem a altura do cartão que está na tela (sem vazio no cartão curto), e os Fatos do dia sobem
-      clearTimeout(mc1.tAlt); mc1.tAlt = setTimeout(function () { altura(k); }, parado ? 0 : 160); };
+      // 18/12: em aparelho lento o intervalo entre dois quadros do deslize passava de 160 ms e a altura mudava no meio.
+      // Agora só muda com o cartão encaixado (posição de um cartão) e sem dedo na tela.
+      clearTimeout(mc1.tAlt); mc1.tAlt = setTimeout(function () { var ck = mc1.children[k]; if (!parado && (mc1.dedo || !ck || Math.abs(mc1.scrollLeft - (ck.offsetLeft - mc1.children[0].offsetLeft)) > 2)) return; altura(k); }, parado ? 0 : 160); };
       // 17/12 (Diego, TestFlight): mudar a altura no meio do deslize travava o encaixe no iPhone (o cartão parava no meio
       // e pedia outro movimento). A altura só acompanha depois que o deslize termina.
-      var parado = true, altura = function (k) { var ck = mc1.children[k]; if (ck && !document.body.classList.contains('largo')) { var hh = ck.getBoundingClientRect().height, hk = Math.ceil(hh) + 4 + 'px'; if (hh > 60 && mc1.style.height !== hk) mc1.style.height = hk; } }; mc1.addEventListener('scroll', function () { parado = false; sinc(); }, { passive: true }); sinc(); parado = false; if (window.ResizeObserver) { var ro = new ResizeObserver(function () { sinc(); }); [].forEach.call(mc1.children, function (c) { ro.observe(c); }); } }
+      var parado = true, altura = function (k) { var ck = mc1.children[k]; if (ck && !document.body.classList.contains('largo')) { var hh = ck.getBoundingClientRect().height, hk = Math.ceil(hh) + 4 + 'px'; if (hh > 60 && mc1.style.height !== hk) mc1.style.height = hk; } }; mc1.addEventListener('scroll', function () { parado = false; sinc(); }, { passive: true }); mc1.addEventListener('touchstart', function () { mc1.dedo = true; }, { passive: true }); ['touchend', 'touchcancel'].forEach(function (ev) { mc1.addEventListener(ev, function () { mc1.dedo = false; sinc(); }, { passive: true }); }); sinc(); parado = false; if (window.ResizeObserver) { var ro = new ResizeObserver(function () { sinc(); }); [].forEach.call(mc1.children, function (c) { ro.observe(c); }); } }
     if (EM_WEB) setTimeout(guiaMesa, 0);
   }
   // 15/12 (Diego): card aberto de um dado, melhor explicado: rótulo, título, número grande com selo, projeção e anterior
@@ -4348,7 +4377,8 @@
             '<div class="md-acoes"><button type="button" class="md-edita" data-md-editar="' + v.id + '">Editar valor e data</button><button type="button" class="md-excluir" data-md-apagar="' + v.id + '">' + I_LIXO + 'Excluir</button></div>') + '</li>';
         }
         return '<li class="md-item' + (ab ? ' on' : '') + (n != null && n < 0 ? ' passou' : '') + '"><button type="button" class="md-linha" data-md-abrir="' + v.id + '" aria-expanded="' + ab + '">' +
-          (v.data ? '<span class="md-dia"><b>' + dataBR(v.data).split('/')[0] + '</b>' + MESES[+v.data.slice(5, 7) - 1] + '</span>' : '<span class="md-dia md-semdata">sem<br>data</span>') +
+          // 18/12 (Diego): mesma folhinha da Sua conta (mês vermelho, dia, dia da semana)
+          (v.data ? folhaData(v.data, 'fdata-m md-fdata') : '<span class="md-dia md-semdata">sem<br>data</span>') +
           '<span class="md-txt"><b>' + esc(nomeFluxo(v)) + '</b><small>' + esc(valorTxt(v)) + ' · ' + (v.data ? prazoFluxo(v, n) : '<i class="md-falta-t">falta a data</i>') + '</small></span>' +
           '<span class="md-val">' + (cot != null ? '<b>' + contaDe(v, cot).txt + '</b>' : '') + (dif != null && Math.abs(dif) >= 1 ? '<small class="' + corBolso(v, dfm.dolar) + '">' + (dif > 0 ? '+' : '−') + dfm.txt.replace(/ a (mais|menos)$/, '') + '</small>' : '<small>hoje</small>') + '</span></button>' +
           (ab ? '<div class="md-mais">' + (v.data ? '' : '<p class="md-falta">Falta a data desta conta. Com ela eu conto os dias e te aviso antes.</p>') + (v.cotAnotada ? '<p class="md-nota">Anotado com o dólar a R$ ' + F.num(v.cotAnotada, 4) + (dif != null && Math.abs(dif) >= 1 ? '. Desde então ' + (emBRL(v) ? (v.lado === 'recebe' ? 'passou a valer' : 'passou a comprar') : v.lado === 'recebe' ? 'passou a valer' : 'ficou') + ' <b class="' + corBolso(v, dfm.dolar) + '">' + dfm.txt + '</b>.' : '.') + '</p>' : '') + cenariosHTML(v) +
@@ -5221,7 +5251,7 @@
     // 16/12 (Diego): título curto, sem explicar a opção; o + já diz que dá para anotar
     var bV = '<section class="mu-contas mu-contas-fora"><div class="mu-sec-h"><h2>' + (top ? 'Próximos vencimentos' : 'Vencimentos') + '</h2><button type="button" class="mu-mais" data-mu-nova aria-label="Anotar outra conta ou vencimento"><i></i></button></div>' +
       (outras.length ? outras.map(function (v) { var nn = v.data ? diasAte(v.data) : null;
-        return '<button type="button" class="mu-ct' + (nn != null && nn < 0 ? ' passou' : '') + '" data-mu-conta="' + esc(v.id) + '"><span class="md-dia">' + (v.data ? '<b>' + v.data.slice(8, 10) + '</b>' + MESES[+v.data.slice(5, 7) - 1] : 'sem<br>data') + '</span><span class="mu-ct-t"><b>' + esc(nomeFluxo(v)) + '</b><small>' + esc(valorTxt(v)) + (v.data ? ' · ' + esc(prazoFluxo(v, nn)) : '') + '</small>' + ckDaConta(v) + '</span><span class="mu-ct-v">' + (cot != null ? contaDe(v, cot).txt : '') + '</span></button>'; }).join('')
+        return '<button type="button" class="mu-ct' + (nn != null && nn < 0 ? ' passou' : '') + '" data-mu-conta="' + esc(v.id) + '">' + (v.data ? folhaData(v.data, 'fdata-m md-fdata') : '<span class="md-dia">sem<br>data</span>') + '<span class="mu-ct-t"><b>' + esc(nomeFluxo(v)) + '</b><small>' + esc(valorTxt(v)) + (v.data ? ' · ' + esc(prazoFluxo(v, nn)) : '') + '</small>' + ckDaConta(v) + '</span><span class="mu-ct-v">' + (cot != null ? contaDe(v, cot).txt : '') + '</span></button>'; }).join('')
         : '') + '</section>';
     if (!b3) { r3 = 'Anotar conta'; b3 = '<p class="mu-al-vazio">Anote uma conta com data e o $pot monta a lista do que fazer até o dia.</p>'; }
     var bloco = function (k, t, ic0, res, corpo) {
