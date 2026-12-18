@@ -6359,7 +6359,7 @@
     var v = dec && dec.variacao, sentido = v == null || isNaN(v) ? 'eq' : v > 0.0049 ? 'up' : v < -0.0049 ? 'dn' : 'eq';
     if (CONTA.em) return; // contando para um dado: a antena mostra o relógio
     // 18/12 noite (Diego): na tela simples, com o $pot ao lado da taxa grande, a antena fica com o "$" (sem a placa repetida)
-    var soCifrao = telaSimples() && estado.aba === 'agora' && !!svg.closest('.as-dolar');
+    var soCifrao = telaSimples() && estado.aba === 'agora' && !!svg.closest('.as-dolar, .as-entenda');
     SpotDesenho.antena(svg, spot.prefixo, !soCifrao && c && c.valor != null ? F.num(c.valor, c.casas || 3) : '', sentido); // 11/12 (Diego): a taxa continua na cabeça do $pot
   }
   function cicloPlacar() {
