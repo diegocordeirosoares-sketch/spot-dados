@@ -507,6 +507,7 @@
     try { figuraMeu(true); } catch (e) {}
     caberSimples(); setTimeout(caberSimples, 400); if (document.fonts && document.fonts.ready) document.fonts.ready.then(caberSimples);
     estado.relogioBase = Date.now(); colocarSpot(); tictac();
+    if (spot) try { antenaWeb(d, spot.decisao()); } catch (e) {}
   }
   // 18/12 (Diego): a pessoa pode pôr a foto dela, pequena, só na tela simples. Fica só no aparelho (localStorage spot-foto).
   function fotoEu() { try { return localStorage.getItem('spot-foto') || ''; } catch (e) { return ''; } }
@@ -6298,7 +6299,9 @@
     var c = d && d.cotacao, svg = spot && spot.el.querySelector('svg.spot-svg'); if (!svg) return;
     var v = dec && dec.variacao, sentido = v == null || isNaN(v) ? 'eq' : v > 0.0049 ? 'up' : v < -0.0049 ? 'dn' : 'eq';
     if (CONTA.em) return; // contando para um dado: a antena mostra o relógio
-    SpotDesenho.antena(svg, spot.prefixo, c && c.valor != null ? F.num(c.valor, c.casas || 3) : '', sentido); // 11/12 (Diego): a taxa continua na cabeça do $pot
+    // 18/12 noite (Diego): na tela simples, com o $pot ao lado da taxa grande, a antena fica com o "$" (sem a placa repetida)
+    var soCifrao = telaSimples() && estado.aba === 'agora' && !!svg.closest('.as-dolar');
+    SpotDesenho.antena(svg, spot.prefixo, !soCifrao && c && c.valor != null ? F.num(c.valor, c.casas || 3) : '', sentido); // 11/12 (Diego): a taxa continua na cabeça do $pot
   }
   function cicloPlacar() {
     if (!spot || timerPlacar) return;
