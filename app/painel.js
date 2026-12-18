@@ -5612,7 +5612,9 @@
       (ckT ? '<span class="mu-mini-anel">' + anel + '<span class="mu-mini-pc"><b>' + ckF + '</b><small>de ' + ckT + '</small></span></span><small>' + (fut.length > 1 ? fut.length + ' contas' : 'feitos') + '</small>'
         : '<b class="mu-mini-v mu-mini-conv">' + esc(r3) + '</b><small>lista até o dia</small>') + '</button>';
     var corpoDuo = aberto === 'check' ? b3 : '';
-    h += '<div class="mu-blocos">' + bloco('conta', 'Seu dólar', ROT_IC.meu, r1, b1) +
+    // 18/12 (Diego, TestFlight): com o nome Meu objetivo, o bloco da conta vira "O objetivo", com o ícone de alvo da aba
+    var nmB = nomeMeu(); if (nmB && nmB.aba !== 'Objetivo') nmB = null;
+    h += '<div class="mu-blocos">' + bloco('conta', nmB ? 'O objetivo' : 'Seu dólar', nmB ? nmB.ic : ROT_IC.meu, r1, b1) +
       '<div class="mu-duo">' + cAl + cCk + '</div>' +
       (corpoDuo ? '<section class="mu-bloco aberto mu-duo-corpo" data-bloco="' + aberto + '"><div class="mu-bc">' + corpoDuo + '</div></section>' : '') + '</div>';
     // 5. atalhos lado a lado

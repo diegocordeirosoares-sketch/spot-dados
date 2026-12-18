@@ -36,6 +36,8 @@ const FX = n => fs.readFileSync(path.join(__dirname, 'fixtures', n));
   // 18/12 (Diego, TestFlight): o título da aba e da lista é "Meu objetivo", não "Meu dólar"
   const tit = await p.evaluate(() => (document.querySelector('#p-meu .mu-cab h1') || {}).textContent);
   ok(tit === 'Meu objetivo', 'título da aba é "Meu objetivo" (' + tit + ')');
+  const blt = await p.evaluate(() => (document.querySelector('#p-meu .mu-bloco.fixo .mu-bh b') || {}).textContent);
+  ok(blt === 'O objetivo', 'o bloco da conta se chama "O objetivo" (' + blt + ')');
   await p.click('#p-meu .mu-hero'); await p.waitForTimeout(900);
   let r = await p.evaluate(() => ({ t: document.querySelector('#md h3').textContent, n: document.querySelectorAll('#md [data-md-abrir]').length }));
   ok(r.t === 'Meu objetivo' && r.n === 3, 'tocar no cartão abre o Meu objetivo com todas as contas (' + r.t + ', ' + r.n + ')');
