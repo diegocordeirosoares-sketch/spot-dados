@@ -3564,5 +3564,24 @@ body.em-web.ag2 #p-agora .as-dolar:before{content:"";position:absolute;z-index:-
 .au-spot{border:0;background:none;padding:0;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .au-ouvir{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .au-ouvir .au-play{width:14px;height:14px;fill:currentColor;flex:none}
-/* 18/12: o botão da tela (40 px) não aumenta o topo; assim o 1º dos Fatos do dia da Mesa segue inteiro sem rolar no iPhone do Diego */
-body.ag2:not(.tela-simples) .cab-tela{margin:-4px 0}
+/* 18/12 noite (Diego, TestFlight): azul no tom da tela completa (esmorece mais cedo para o preto), $pot menor,
+   variação longe da taxa (com 4 casas o número encolhe) e falas do $pot no Entenda */
+body.em-web.ag2 .as-tela{background:linear-gradient(var(--azul-topo) 0,#13233D 24%,#0F1C30 40%,var(--bg) 60%)}
+body.em-web.ag2 .as-card{background:rgba(255,255,255,.035)}
+body.em-web.ag2 #p-agora .as-dolar .spot-slot .sw{--sw-tam:66px !important}
+body.em-web.ag2 #p-agora .as-dolar .spot-slot{top:12px;right:16px}
+body.em-web.ag2 #p-agora .as-dolar .par,body.em-web.ag2 #p-agora .as-dolar .as-preco{margin-right:86px}
+body.em-web.ag2 #p-agora .as-dolar .as-preco{gap:14px;flex-wrap:nowrap}
+body.em-web.ag2 #p-agora .as-dolar .as-preco.c4 b{font-size:40px}
+body.em-web.ag2 #p-agora .as-dolar .as-preco .selo-var{flex:0 0 auto}
+@media (max-width:380px){body.em-web.ag2 #p-agora .as-dolar .as-preco.c4 b{font-size:36px}}
+body.em-web.ag2 #p-agora .as-tela.aperta .as-dolar .as-preco.c4 b{font-size:36px}
+.as-motivos li.as-fala b{color:#3DDC84}
+.as-tela.sem-m2 .as-motivos li:nth-child(n+2){display:none}
+body.ag2 .cab-tela{margin:-4px 0}
+body.em-web.ag2 #p-agora .as-entenda .spot-slot .sw{--sw-tam:58px !important}
+.as-motivos li.as-fala b:not(.as-m-r){display:inline;margin:0;font:inherit;font-weight:700;letter-spacing:0;text-transform:none;color:#F1F3F5}
+.as-tela.curta .as-motivos li.as-fala{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.as-eu-n{line-height:1.35;padding-bottom:2px;overflow:visible}
+.as-tela.curta2 .as-motivos li.as-fala{-webkit-line-clamp:2}
+.as-tela.sem-m2 .as-motivos li:nth-child(n+2),.as-tela.sem-m1 .as-motivos{display:none !important}
