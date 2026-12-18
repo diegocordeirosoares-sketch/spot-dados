@@ -488,7 +488,7 @@
     var seta = sg === 'up' ? '<path class="tri" d="M10 4.5 16.5 15h-13z"/>' : sg === 'dn' ? '<path class="tri" d="M3.5 5h13L10 15.5z"/>' : '<path d="M4 10h12"/>';
     var dolar = '<section class="as-card as-dolar">' + (motivoNovo(d) ? '' : '<div class="spot-slot as-spot" id="spot-slot"></div>') + '<div class="par">' + parBandeiras(20) + '<b>' + esc(c.nome || 'Dólar à vista') + '</b></div>' +
       (tem ? '<div class="ag2-preco as-preco"><span class="rs">R$</span><b>' + F.num(c.valor, d._viva ? 4 : (c.casas || 3)) + '</b>' + (v != null ? '<span class="ag2-var selo-var c-' + sg + '"><svg viewBox="0 0 20 20">' + seta + '</svg>' + (sg === 'eq' ? F.pct(v, true) : F.pct(Math.abs(v))) + '</span>' : '') + '</div>' +
-        '' : '<div class="ag2-preco indisp">Dado indisponível</div>') + (tem ? '<div class="atualizado' + (d._viva ? '' : ' parado') + '"><i aria-hidden="true"></i>' + linhaAtualizado(d, c) + '</div>' : '') + '</section>';
+        '' : '<div class="ag2-preco indisp">Dado indisponível</div>') + (tem ? '<div class="atualizado' + (d._viva ? '' : ' parado') + '"><i aria-hidden="true"></i>' + linhaAtualizado(d, c) + '</div>' : '') + fotoEuHTML() + '</section>';
     $('#p-agora').innerHTML = blocoAviso(d) + '<div class="as-tela">' + dolar + cartaoMeuSimples(d) + cartaoEntendaSimples(d) +
       '<button type="button" class="as-card as-quem" data-quem><img src="imagens/diego.jpg" alt="" width="40" height="40"><span class="as-quem-t"><b>Diego Cordeiro</b><small>Assessor de câmbio da Mesa</small></span><span class="as-quem-bt">Falar' + SETA_D + '</span></button>' +
       RODAPE_TXT + '</div>';
@@ -497,6 +497,30 @@
     caberSimples(); setTimeout(caberSimples, 400); if (document.fonts && document.fonts.ready) document.fonts.ready.then(caberSimples);
     estado.relogioBase = Date.now(); colocarSpot(); tictac();
   }
+  // 18/12 (Diego): a pessoa pode pôr a foto dela, pequena, só na tela simples. Fica só no aparelho (localStorage spot-foto).
+  function fotoEu() { try { return localStorage.getItem('spot-foto') || ''; } catch (e) { return ''; } }
+  function fotoEuHTML() {
+    var f = fotoEu();
+    return '<button type="button" class="as-eu' + (f ? ' tem' : '') + '" data-as-foto aria-label="' + (f ? 'Trocar a sua foto' : 'Colocar a sua foto') + '">' +
+      (f ? '<img src="' + esc(f) + '" alt="">' : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3.6"/><path d="M5.5 19.2c1.3-3.2 3.7-4.8 6.5-4.8s5.2 1.6 6.5 4.8"/></svg><i>+</i>') + '</button>';
+  }
+  function escolherFotoEu() {
+    var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+    inp.onchange = function () {
+      var arq = inp.files && inp.files[0]; if (!arq) return;
+      var img = new Image(), url = URL.createObjectURL(arq);
+      img.onload = function () {
+        var t = 160, cv = document.createElement('canvas'); cv.width = cv.height = t;
+        var lado = Math.min(img.width, img.height), sx = (img.width - lado) / 2, sy = (img.height - lado) / 2;
+        cv.getContext('2d').drawImage(img, sx, sy, lado, lado, 0, 0, t, t); URL.revokeObjectURL(url);
+        try { localStorage.setItem('spot-foto', cv.toDataURL('image/jpeg', .85)); } catch (e) {}
+        conta('toque/foto-eu'); ultimaChave = null; if (estado.dados) render(estado.dados);
+      };
+      img.src = url;
+    };
+    inp.click();
+  }
+  document.addEventListener('click', function (e) { if (e.target.closest('[data-as-foto]')) { e.stopPropagation(); escolherFotoEu(); } }, true);
   // 18/12 (Diego): "tudo cabe na mesma tela, sem rolar". Se não couber entre o topo e a barra de baixo, sai primeiro a frase
   // da variação (o número já está no alto), depois a frase de "Aqui", depois a de "Lá fora". O resto encolhe pelo CSS (.aperta)
   var CORTES = ['sem-sub', 'sem-m2', 'sem-m1', 'aperta', 'aperta2'];

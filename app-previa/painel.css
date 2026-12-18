@@ -3539,3 +3539,9 @@ body.em-web.ag2 .as-tela.aperta2 .rodape{margin-top:-9px}
 /* 18/12 (Diego): a foto da nota (Franklin) ao fundo do Dólar à vista, como na tela completa */
 body.em-web.ag2 #p-agora .as-dolar{isolation:isolate}
 body.em-web.ag2 #p-agora .as-dolar:before{content:"";position:absolute;z-index:-1;right:96px;top:-18px;width:160px;height:200px;background:url(imagens/nota-franklin.png) center 0/cover no-repeat;opacity:.13;pointer-events:none;-webkit-mask-image:radial-gradient(closest-side,#000 55%,transparent);mask-image:radial-gradient(closest-side,#000 55%,transparent)}
+/* 18/12 (Diego): foto da pessoa, pequena, no canto do Dólar à vista (só na tela simples) */
+.as-eu{position:absolute;right:14px;bottom:6px;width:36px;height:36px;padding:0;border-radius:50%;border:1.5px dashed rgba(255,255,255,.45);background:rgba(255,255,255,.06);color:#C9D0D8;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.as-eu svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+.as-eu i{position:absolute;right:-3px;bottom:-3px;width:15px;height:15px;border-radius:50%;background:#3DDC84;color:#08120C;font:800 12px/15px Manrope,system-ui,sans-serif;font-style:normal;text-align:center}
+.as-eu.tem{border:0;background:none}
+.as-eu img{width:100%;height:100%;border-radius:50%;object-fit:cover}
