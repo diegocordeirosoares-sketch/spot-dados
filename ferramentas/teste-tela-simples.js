@@ -1,0 +1,61 @@
+// 18/12 (Diego): tela simples da Agora para leigos (prévia). Confere, em iPhone SE, 16 e 16 Pro Max (área segura):
+// tudo numa tela só, sem rolar e acima do pino $ da doca; nada vaza para os lados; contorno do Meu objetivo na cor
+// do bolso (quem paga: dólar mais barato = verde; quem recebe: vermelho); foto e nome da pessoa só na tela simples;
+// sem foto, o botão de pôr a foto; a tela completa continua sendo a padrão; tom sem "feche o câmbio" nem produto.
+// Rodar com o servidor local: (python3 -m http.server 8765 &) ; node ferramentas/teste-tela-simples.js
+const fs = require('fs'), path = require('path');
+let falhas = 0; const ok = (c, m) => { console.log((c ? 'ok ' : 'FALHA ') + m); if (!c) falhas++; };
+const APP = process.env.APP || 'http://localhost:8765/app-previa/';
+const FOTO = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==';
+(async () => {
+  const { chromium } = require('playwright');
+  const FIX = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/hoje-2026-12-14-manha.json'), 'utf8'));
+  const b = await chromium.launch();
+  async function abrir(w, h, ls) {
+    const ctx = await b.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+    await ctx.route('**/hoje.json*', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(FIX) }));
+    await ctx.route(/workers\.dev|awesomeapi/, r => r.fulfill({ contentType: 'application/json', body: '{"dia":"","pontos":[]}' }));
+    const p = await ctx.newPage(); p.on('pageerror', e => { falhas++; console.log('PAGEERR', e.message); });
+    await p.clock.install({ time: new Date('2026-12-14T11:10:00-03:00').getTime() });
+    await p.addInitScript(ls => { if (sessionStorage.getItem('ja')) return; sessionStorage.setItem('ja', '1');
+      ['spot-inicio-visto', 'spot-apelido-perguntou', 'spot-perfil-perguntou'].forEach(k => localStorage.setItem(k, '1'));
+      localStorage.setItem('spot-instalar-fechado', '9999999999999'); localStorage.setItem('spot-usou', '{"tour":1,"alerta":1,"menu":1,"calc":1,"vencs":1}');
+      Object.keys(ls).forEach(k => localStorage.setItem(k, ls[k])); }, ls);
+    await p.goto(APP); await p.waitForTimeout(3500);
+    return { p, ctx };
+  }
+  const conta = lado => JSON.stringify([{ id: 'v1', tipo: 'viagem', lado, valor: 3000, data: '2027-01-20', cotAnotada: 9, em: Date.parse('2026-12-10T12:00:00-03:00') }]);
+  // 1. Cabe numa tela, nos três iPhones (altura = tela menos barra de status e indicador)
+  for (const [nome, w, h] of [['iPhone SE', 375, 647], ['iPhone 16', 393, 759], ['iPhone 16 Pro Max', 430, 836]]) {
+    const { p, ctx } = await abrir(w, h, { 'spot-tela': 'simples', 'spot-vencs': conta('paga') });
+    const r = await p.evaluate(() => { const t = document.querySelector('.as-tela'), d = document.querySelector('.tabs-wrap.doca .tabbar'), rol = document.querySelector('#rolagem');
+      if (!t) return null;
+      return { fim: t.lastElementChild.getBoundingClientRect().bottom, doca: d ? d.getBoundingClientRect().top : innerHeight, rola: rol.scrollHeight > rol.clientHeight + 1,
+        vaza: [...t.querySelectorAll('*')].filter(e => e.getBoundingClientRect().right > innerWidth + 1).length,
+        bolso: (document.querySelector('.as-meu') || {}).className || '', eu: !!document.querySelector('.as-dolar [data-as-foto]'),
+        txt: t.innerText }; });
+    ok(!!r, nome + ': abre a tela simples');
+    if (!r) { await ctx.close(); continue; }
+    ok(!r.rola && r.fim <= r.doca - 20 + 1, nome + ': tudo numa tela, acima do pino da doca (fim ' + Math.round(r.fim) + ', doca ' + Math.round(r.doca) + ')');
+    ok(r.vaza === 0, nome + ': nada vaza para os lados');
+    ok(/bolso-bom/.test(r.bolso), nome + ': quem paga com dólar mais barato desde a anotação tem contorno verde');
+    ok(r.eu, nome + ': sem foto, mostra o botão para pôr a foto');
+    ok(!/feche o c[âa]mbio|\bACC\b|\bACE\b|\bNDF\b|D\+\d/i.test(r.txt), nome + ': tom sem "feche o câmbio", produto ou prazo');
+    await ctx.close();
+  }
+  // 2. Quem recebe: o mesmo movimento é contra o bolso (vermelho). Foto e nome aparecem.
+  { const { p, ctx } = await abrir(393, 759, { 'spot-tela': 'simples', 'spot-vencs': conta('recebe'), 'spot-foto': FOTO, 'spot-nome': 'gabriel müller' });
+    const r = await p.evaluate(() => ({ bolso: (document.querySelector('.as-meu') || {}).className || '', img: !!document.querySelector('.as-eu img'), nome: (document.querySelector('.as-eu-n') || {}).textContent || '' }));
+    ok(/bolso-ruim/.test(r.bolso), 'quem recebe com dólar mais barato tem contorno vermelho');
+    ok(r.img, 'com foto escolhida, a foto aparece no Dólar à vista');
+    ok(r.nome === 'Gabriel', 'o primeiro nome aparece embaixo da foto: ' + r.nome);
+    await ctx.close(); }
+  // 3. A tela completa continua a padrão e não mostra a foto
+  { const { p, ctx } = await abrir(393, 759, { 'spot-foto': FOTO, 'spot-nome': 'Gabriel' });
+    const r = await p.evaluate(() => ({ simples: !!document.querySelector('.as-tela'), eu: !!document.querySelector('[data-as-foto]') }));
+    ok(!r.simples, 'sem escolha, abre a tela completa');
+    ok(!r.eu, 'a foto da pessoa só aparece na tela simples');
+    await ctx.close(); }
+  await b.close();
+  console.log(falhas ? falhas + ' FALHA(S)' : 'tudo ok'); process.exit(falhas ? 1 : 0);
+})().catch(e => { console.log('ERRO', e); process.exit(1); });

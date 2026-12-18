@@ -3279,6 +3279,287 @@ body.ag2 .mu-ct .md-fdata{margin-right:2px}
    O título sobe para a parte da faixa que já se apaga (os 20% de baixo) */
 body.ag2:not(.largo) #p-mesa .mc-novo .mc-foto.mc-faixa{margin-bottom:-16px}
 body.ag2:not(.largo) #p-mesa .mc-novo.com-faixa .mc-cab{padding-top:4px!important;position:relative}
+/* 18/12 (Diego, desenho do GPT): Tela simples para quem é leigo. Três cartões, nada de gráfico. Botão "Tela simples" no topo */
+body.ag2 .cab-tela{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:transparent;color:#F1F3F5;font:600 13px/1 Manrope,system-ui,sans-serif;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+body.ag2 .cab-tela svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
+body.ag2 .cab-tela:active{background:rgba(255,255,255,.08)}
+body.ag2:not(.tela-simples) .cab-tela span{display:none}
+body.ag2:not(.tela-simples) .cab-tela{width:40px;height:40px;padding:0;justify-content:center}
+body.ag2.tela-simples .data-app{display:none}
+body.ag2.tela-simples .cab-bts{margin-left:auto}
+.as-tela{display:flex;flex-direction:column;gap:16px;padding:6px 0 8px}
+.as-card{position:relative;border-radius:20px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.10);padding:18px 18px 18px;color:#F1F3F5;overflow:hidden}
+.as-rot{display:flex;align-items:center;gap:8px;font:700 12px/1 Manrope,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#AEB6C0}
+.as-rot .ag2-ric{width:18px;height:18px;fill:none;stroke:#3DDC84;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.as-dolar .par{display:flex;align-items:center;gap:10px;font-size:17px}
+.as-dolar .par b{font-weight:600}
+.as-dolar .as-preco{display:flex;align-items:center;gap:12px;margin:10px 0 6px}
+.as-dolar .as-preco .rs{font:500 20px/1 Manrope,system-ui,sans-serif;color:#DDE2E8;margin-right:-6px;align-self:center}
+.as-dolar .as-preco b{font:700 40px/1 Manrope,system-ui,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.as-dolar .atualizado{font-size:13px;color:#9AA3AE}
+.as-meu{border-color:rgba(61,220,132,.38);background:linear-gradient(180deg,rgba(61,220,132,.07),rgba(255,255,255,.03) 60%)}
+.as-meu-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.as-tipo{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 12px;border-radius:12px;border:1px solid rgba(255,255,255,.28);background:transparent;color:#F1F3F5;font:600 14px/1 Manrope,system-ui,sans-serif;cursor:pointer}
+.as-tipo svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.as-tipo .as-tipo-s{width:12px;height:12px;stroke-width:1.6;margin-left:2px}
+.as-origem{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:0;border:0;background:none;color:#DDE2E8;font:600 18px/1.2 Manrope,system-ui,sans-serif;cursor:pointer}
+.as-origem svg{width:18px;height:18px;fill:none;stroke:#6FA0FF;stroke-width:1.8;stroke-linejoin:round}
+.as-total{display:block;margin-top:4px;font:800 38px/1.05 Manrope,system-ui,sans-serif;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.as-est-i{display:inline-flex;align-items:center;gap:6px;margin-top:4px;padding:0;border:0;background:none;color:#9AA3AE;font:500 13.5px/1.3 Manrope,system-ui,sans-serif;cursor:pointer}
+.as-est-i svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6}
+.as-dif{display:flex;align-items:center;gap:10px;margin-top:10px;font:500 13.5px/1 Manrope,system-ui,sans-serif;color:#9AA3AE}
+.as-dif .selo-var{font-style:normal;font-weight:700;font-size:14px;padding:6px 10px;border-radius:999px}
+.as-alerta{display:flex;align-items:center;gap:12px;width:calc(100% + 36px);margin:16px -18px -18px;padding:14px 18px;border:0;border-top:1px solid rgba(255,255,255,.09);background:rgba(0,0,0,.12);color:#F1F3F5;font:600 15px/1.2 Manrope,system-ui,sans-serif;text-align:left;cursor:pointer}
+.as-al-ic svg{width:24px;height:24px;fill:none;stroke:#F5C542;stroke-width:1.9;display:block}
+.as-al-t{flex:1}
+.as-al-v{color:#DDE2E8;font-weight:600;font-variant-numeric:tabular-nums}
+.as-al-a{display:inline-flex;align-items:center;gap:4px;color:#F5C542;font-weight:700}
+.as-al-a .ag2-seta{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8}
+.as-perg{margin:14px 0 4px;font:700 22px/1.2 Manrope,system-ui,sans-serif}
+.as-leve{margin:4px 0 0;font:500 14px/1.4 Manrope,system-ui,sans-serif;color:#9AA3AE}
+.as-bt-verde{margin-top:14px;width:100%;height:48px;border-radius:14px;border:0;background:#2FA866;color:#fff;font:700 16px/1 Manrope,system-ui,sans-serif;cursor:pointer}
+.as-entenda{display:grid;grid-template-columns:1fr auto;align-items:start;column-gap:8px}
+.as-ent-txt{min-width:0}
+.as-tit{margin:12px 0 0;font:800 26px/1.15 Manrope,system-ui,sans-serif;letter-spacing:-.01em}
+.as-spot{width:92px;min-height:84px;margin:-4px -6px 0 0;display:flex;justify-content:flex-end}
+.as-bts{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.as-bts.so-um{grid-template-columns:1fr}
+.as-bt{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;min-height:56px;border-radius:14px;border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.03);color:#F1F3F5;font:700 15px/1.2 Manrope,system-ui,sans-serif;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.as-bt:active{background:rgba(255,255,255,.08)}
+.as-pq .ag2-seta{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8}
+.as-audio{justify-content:flex-start;padding:0 12px;gap:10px;border-color:rgba(61,220,132,.45)}
+.as-au-fundo{position:absolute;inset:0;background:url("imagens/atalho-microfone.jpg") center/cover;opacity:.55;filter:saturate(.6)}
+.as-au-fundo:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,11,13,.88) 0%,rgba(9,11,13,.55) 70%,rgba(9,11,13,.35))}
+.as-audio>*:not(.as-au-fundo){position:relative;z-index:1}
+.as-audio img{width:34px;height:34px;border-radius:50%;object-fit:cover;border:1.5px solid rgba(255,255,255,.8);flex:0 0 auto}
+.as-au-t{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left}
+.as-au-t b{font-size:14.5px}
+.as-au-t small{display:flex;align-items:center;gap:6px;font:600 12px/1 Manrope,system-ui,sans-serif;color:rgba(255,255,255,.8)}
+body.ag2.tela-simples .quem-rodape{margin-top:4px}
+body.em-web.ag2 .as-tela{margin:0 calc(-1 * var(--gutter));padding:8px var(--gutter) 8px;background:linear-gradient(var(--azul-topo) 0,#13233D 360px,var(--bg) 760px)}
+.as-dolar .as-preco .rs{margin-right:-4px}
+.as-spot{min-height:96px;margin:6px -8px 0 0}
+.as-quem{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;text-align:left;font:inherit;cursor:pointer}
+.as-quem img{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.85);box-shadow:0 0 0 3px rgba(47,107,255,.35);flex:0 0 auto}
+.as-quem-t{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
+.as-quem-t b{font:700 16px/1.2 Manrope,system-ui,sans-serif}
+.as-quem-t small{font:500 12.5px/1.3 Manrope,system-ui,sans-serif;color:#9AA3AE}
+.as-quem-bt{display:inline-flex;align-items:center;gap:4px;color:#6FA0FF;font:700 14px/1 Manrope,system-ui,sans-serif}
+.as-quem-bt .ag2-seta{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8}
+.as-tela .rodape{margin:0;padding:0 4px}
+body.em-web .as-entenda .spot-slot{position:relative;top:auto;right:auto;width:96px;min-height:100px;margin:14px -6px 0 0}
+.as-dolar .as-preco{gap:10px}.as-dolar .as-preco .rs{margin-right:0}
+.as-bts{margin-top:12px}
+.as-bt.as-bt-verde{border:0;background:#2FA866;color:#fff;min-height:50px}
+.as-bt.as-bt-verde:active{background:#278F57}
+@media (max-width:380px){.as-tit{font-size:23px}.as-bt{font-size:14px}.as-spot,body.em-web .as-entenda .spot-slot{width:84px}.as-total{font-size:34px}.as-quem-t small{font-size:12px}}
+/* 18/12 rodada 2 (Diego): Entenda maior e mais nítido; áudio, Por que mexeu e cartão do Diego menores; alerta com sino */
+.as-entenda{padding:20px 20px 18px}
+.as-entenda .as-rot{font-size:12.5px}
+.as-tit{margin-top:14px;font-size:32px;line-height:1.1}
+.as-entenda .as-leve{margin-top:8px;font-size:17px;line-height:1.4;color:#C9D0D8}
+body.em-web .as-entenda .spot-slot{width:104px;min-height:108px}
+.as-bts{margin-top:14px;gap:8px}
+.as-bt{min-height:42px;border-radius:12px;font-size:13.5px}
+.as-audio{padding:0 10px;gap:8px}
+.as-audio img{width:26px;height:26px}
+.as-au-t b{font-size:13.5px}.as-au-t small{font-size:11px}
+.as-pq .ag2-seta{width:12px;height:12px}
+.as-quem{padding:10px 14px;gap:10px;border-radius:16px}
+.as-quem img{width:40px;height:40px;border-width:1.5px;box-shadow:0 0 0 2px rgba(47,107,255,.35)}
+.as-quem-t b{font-size:14px}.as-quem-t small{font-size:12px}
+.as-quem-bt{font-size:13px}
+.as-al-ic svg{stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:380px){.as-tit{font-size:28px}.as-entenda .as-leve{font-size:16px}body.em-web .as-entenda .spot-slot{width:90px}}
+/* o $pot fica no canto de cima; o título passa por baixo dele na largura toda (texto grande sem quebrar) */
+.as-entenda{display:block}
+body.em-web .as-entenda .spot-slot{position:absolute;top:8px;right:12px;width:100px;min-height:0;margin:0}
+.as-entenda .as-rot{letter-spacing:.1em;padding-right:96px}
+.as-entenda .as-tit{margin-top:46px}
+@media (max-width:380px){.as-entenda .as-rot{font-size:11.5px}.as-entenda .as-tit{margin-top:40px}}
+/* 18/12 (Diego): no áudio só o microfone ao fundo, sem a foto dele (a foto já está no cartão de baixo) */
+.as-au-play{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:rgba(61,220,132,.18);border:1.5px solid #3DDC84;flex:0 0 auto}
+.as-au-play .ma-play{margin-left:2px}
+.as-au-fundo{opacity:.75}
+body.em-web .as-entenda .spot-slot{top:30px;right:14px}
+.as-entenda .as-tit{margin-top:40px}
+/* 18/12 rodada 3 (Diego: "o tom do azul não está igual ao app"): o mesmo degradê do topo da tela completa
+   (#12213A → #13233D → preto) e cartões no preto liso do app, só com o contorno */
+body.em-web.ag2 .as-tela{background:linear-gradient(var(--azul-topo) 0,#13233D 260px,var(--bg) 440px)}
+body.em-web.ag2 .as-card{background:var(--ag2-card);border-color:var(--ag2-borda)}
+body.em-web.ag2 .as-dolar{background:transparent}
+body.em-web.ag2 .as-meu{background:var(--ag2-card);border-color:rgba(61,220,132,.38)}
+body.em-web.ag2 .as-alerta{background:rgba(255,255,255,.025)}
+/* Entenda com texto maior */
+.as-entenda .as-rot{font-size:14px;gap:9px}
+.as-entenda .as-rot .ag2-ric{width:20px;height:20px}
+.as-entenda .as-tit{font-size:38px;margin-top:42px}
+.as-entenda .as-leve{font-size:20px;line-height:1.35}
+.as-bt{min-height:48px;font-size:15.5px}
+.as-au-t b{font-size:15.5px}.as-au-t small{font-size:12.5px}
+@media (max-width:380px){.as-entenda .as-rot{font-size:13px;padding-right:92px}.as-entenda .as-tit{font-size:34px}.as-entenda .as-leve{font-size:18.5px}.as-bt{font-size:14.5px}}
+.as-entenda .as-rot{font-size:13.5px;letter-spacing:.05em;white-space:nowrap;padding-right:0}
+.as-entenda .as-leve{font-size:19px}
+.as-bt{white-space:nowrap}
+@media (max-width:380px){.as-entenda .as-rot{font-size:12.5px;letter-spacing:.04em}.as-entenda .as-leve{font-size:17.5px}.as-bt{font-size:14px;padding:0 8px}.as-audio{padding:0 8px}}
+/* 18/12 rodada 4: frases do motivo (Lá fora / Aqui) dentro do Entenda; título e frase voltam ao tamanho da rodada 2 para sobrar espaço */
+.as-entenda .as-tit{font-size:32px}
+.as-entenda .as-leve{font-size:17px}
+.as-motivos{list-style:none;margin:14px 0 0;padding:14px 0 0;border-top:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;gap:12px}
+.as-motivos li{font:500 16px/1.45 Manrope,system-ui,sans-serif;color:#E4E8ED}
+.as-motivos b{display:block;margin-bottom:2px;font:700 11.5px/1.2 Manrope,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#3DDC84}
+@media (max-width:380px){.as-entenda .as-tit{font-size:29px}.as-entenda .as-leve{font-size:16px}.as-motivos li{font-size:15px}}
+/* 18/12 rodada 5 (Diego): fundo azul que esmorece para o preto forte lá embaixo; cartões translúcidos (o preto liso não ficou bom) */
+body.em-web.ag2 .as-tela{background:linear-gradient(var(--azul-topo) 0,#13233D 420px,#0B1322 900px,#000 1250px)}
+body.em-web.ag2 .as-card{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.10)}
+body.em-web.ag2 .as-dolar{background:rgba(255,255,255,.045)}
+body.em-web.ag2 .as-meu{background:linear-gradient(180deg,rgba(61,220,132,.07),rgba(255,255,255,.035) 60%);border-color:rgba(61,220,132,.38)}
+body.em-web.ag2 .as-alerta{background:rgba(0,0,0,.14)}
+body.em-web.ag2 .as-tela{background:linear-gradient(var(--azul-topo) 0,#13233D 420px,#0B1322 900px,var(--bg) 1250px)}
+body.em-web.ag2 .as-tela{background:linear-gradient(var(--azul-topo) 0,#13233D 30%,#0C1626 62%,var(--bg) 88%)}
+/* 18/12 rodada 6 (Diego): tudo numa tela só, sem rolar. Cartões mais justos; dólar maior; Objetivo com reais no alto */
+body.em-web.ag2 .as-tela{gap:10px;padding-top:4px;padding-bottom:0}
+.as-card{padding:12px 16px;border-radius:18px}
+.as-dolar{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:10px}
+.as-dolar .par{font-size:15px;gap:8px}
+.as-dolar .atualizado{grid-column:2;grid-row:1;justify-self:end;font-size:12px;white-space:nowrap}
+.as-dolar .as-preco{grid-column:1/-1;margin:6px 0 0}
+.as-dolar .as-preco b{font-size:46px}
+.as-dolar .as-preco .rs{font-size:22px}
+.as-meu-h .as-tipo{height:32px;font-size:13.5px;padding:0 10px}
+.as-total{margin-top:8px;font-size:40px}
+.as-meio{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px}
+.as-origem{margin:0;font-size:17px}
+.as-est-i{margin:0;font-size:12.5px}
+.as-dif{margin-top:8px;font-size:13px}
+.as-dif .selo-var{font-size:13.5px;padding:5px 9px}
+.as-alerta{margin:12px -16px -12px;width:calc(100% + 32px);padding:11px 16px;font-size:14.5px}
+.as-al-ic svg{width:22px;height:22px}
+.as-entenda{padding:14px 16px}
+.as-entenda .as-rot{font-size:12.5px}
+body.em-web .as-entenda .spot-slot{top:6px;right:6px;width:86px;transform:scale(.82);transform-origin:top right}
+.as-entenda .as-tit{display:flex;align-items:center;gap:10px;margin-top:22px;font-size:28px}
+.as-tri{width:22px;height:22px;flex:0 0 auto}
+.as-tri.c-dn{fill:#3DDC84}.as-tri.c-up{fill:#FF5A5F}.as-tri.c-eq{fill:#AEB6C0}
+.as-entenda .as-leve{margin-top:4px;font-size:15px}
+.as-motivos{margin-top:10px;padding-top:10px;gap:8px}
+.as-motivos li{font-size:14.5px;line-height:1.38}
+.as-motivos b{display:inline;margin:0 6px 0 0;font-size:11px}
+.as-bts{margin-top:12px}
+.as-bt{min-height:42px;font-size:14.5px}
+.as-quem{padding:8px 12px;gap:10px}
+.as-quem img{width:34px;height:34px}
+.as-quem-t b{font-size:13.5px}.as-quem-t small{font-size:11.5px}
+.as-tela .rodape{font-size:10.5px;margin-top:-4px}
+.as-tela.sem-sub .as-entenda .as-leve{display:none}
+.as-tela.sem-m2 .as-motivos li:nth-child(2){display:none}
+.as-tela.sem-m1 .as-motivos{display:none}
+.as-tela.aperta .as-dolar .as-preco b{font-size:40px}
+.as-tela.aperta .as-total{font-size:34px}
+.as-tela.aperta .as-card{padding-top:10px;padding-bottom:10px}
+.as-tela.aperta .as-alerta{margin-bottom:-10px;padding:9px 16px}
+@media (max-width:380px){.as-dolar .as-preco b{font-size:42px}.as-total{font-size:36px}.as-entenda .as-tit{font-size:26px}.as-entenda .as-leve{font-size:14.5px}.as-motivos li{font-size:14px}}
+body.em-web.ag2.tela-simples #p-agora.pane{padding-bottom:0}
+body.em-web.ag2 .as-tela{gap:8px}
+.as-dolar{padding-top:10px;padding-bottom:10px}
+.as-quem{padding:6px 12px}
+.as-tela .rodape{margin-top:-2px;line-height:1.2}
+.as-motivos{margin-top:8px;padding-top:8px}
+.as-bts{margin-top:10px}
+/* 18/12 rodada 7 (Diego): sem o seletor "Viagem"; o valor em reais vai ao lado de "Meu objetivo", maior */
+.as-meu-h{align-items:center;flex-wrap:nowrap}
+.as-meu-h .as-rot{flex:0 0 auto;align-self:flex-start;margin-top:6px}
+.as-meu-h .as-total{margin:0;font-size:34px;line-height:1;white-space:nowrap;text-align:right}
+.as-meio{margin-top:10px}
+.as-tela.aperta .as-meu-h .as-total{font-size:30px}
+@media (max-width:380px){.as-meu-h .as-total{font-size:30px}.as-meu-h .as-rot{font-size:11px;letter-spacing:.08em}}
+/* 18/12 rodada 7: o $pot sobe para o cartão do dólar (à direita), com a figura do lado na cabeça; o Entenda fica só com o texto */
+body.em-web.ag2 #p-agora .as-dolar{display:block;position:relative;overflow:visible;min-height:112px;padding-right:118px}
+body.em-web.ag2 #p-agora .as-dolar .spot-slot{position:absolute;top:2px;right:8px;width:104px;min-height:0;margin:0;transform:none}
+body.em-web.ag2 #p-agora .as-dolar .as-preco{margin:8px 0 4px}
+body.em-web.ag2 #p-agora .as-dolar .as-preco b{font-size:46px}
+body.em-web.ag2 #p-agora .as-dolar .as-preco .rs{font-size:20px}
+body.em-web.ag2 #p-agora .as-dolar .atualizado{display:flex;justify-content:flex-start;font-size:12px}
+.as-entenda .as-tit{margin-top:12px}
+.as-entenda .as-rot{padding-right:0}
+.as-meu-h .as-total{font-size:30px}
+.as-tela.aperta .as-meu-h .as-total{font-size:28px}
+body.em-web.ag2 #p-agora .as-tela.aperta .as-dolar .as-preco b{font-size:42px}
+@media (max-width:380px){.as-meu-h .as-total{font-size:28px}body.em-web.ag2 #p-agora .as-dolar .as-preco b{font-size:42px}}
+body.em-web.ag2 #p-agora .as-dolar .spot-slot{top:22px;right:12px}
+body.em-web.ag2 #p-agora .as-dolar .atualizado i{display:none}
+body.em-web.ag2 #p-agora .as-dolar .spot-slot .sw{--sw-tam:84px}
+body.em-web.ag2 #p-agora .as-dolar .spot-slot{top:18px;right:14px;width:auto}
+body.em-web.ag2 #p-agora .as-dolar .spot-slot .sw{--sw-tam:84px !important}
+body.em-web.ag2 #p-agora .as-dolar .spot-antena-cot{display:none}
+body.em-web.ag2 #p-agora .as-dolar .atualizado{margin:0 !important;padding:0 !important;text-indent:0}
+body.em-web.ag2 #p-agora .as-dolar{padding-right:16px}
+body.em-web.ag2 #p-agora .as-dolar .par,body.em-web.ag2 #p-agora .as-dolar .as-preco{margin-right:104px}
+body.em-web.ag2 #p-agora .as-dolar .atualizado{justify-self:start;grid-column:auto;grid-row:auto;width:auto}
+/* 18/12 rodada 8 (Diego) */
+/* Dólar à vista sem contorno, direto no azul */
+body.em-web.ag2 #p-agora .as-dolar{border-color:transparent;background:transparent;padding-left:4px}
+/* Meu objetivo: reais um pouco menor, dólar um pouco maior, % desde que anotou na cor do bolso */
+.as-meu-h .as-total{font-size:27px}
+.as-tela.aperta .as-meu-h .as-total{font-size:25px}
+.as-origem{font-size:22px;font-weight:700}
+.as-origem svg{width:20px;height:20px}
+.as-dif span b{font-weight:700}
+.as-dif span b.c-dn{color:#5EE0A0}.as-dif span b.c-up{color:#FF8A8E}
+/* candle amarelo */
+.as-al-ic svg{fill:none;stroke:#F5C542;stroke-width:1.7;color:#F5C542}
+/* Entenda: sem contorno, em relevo forte, de um tamanho só (cresce até o rodapé) */
+body.em-web.ag2 .as-entenda{flex:1 1 auto;display:flex;flex-direction:column;border-color:transparent;background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.025));box-shadow:inset 0 1px 0 rgba(255,255,255,.10),-4px -4px 12px rgba(255,255,255,.035),8px 12px 26px rgba(0,0,0,.55)}
+body.em-web.ag2 .as-entenda.as-novo{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),-5px -5px 14px rgba(255,255,255,.05),10px 16px 30px rgba(0,0,0,.75)}
+.as-entenda .as-bts{margin-top:auto;padding-top:12px}
+.as-quando{display:block;margin-top:5px;font:500 12px/1.2 Manrope,system-ui,sans-serif;color:#8E97A3}
+.as-entenda .as-tit{margin-top:10px}
+body.em-web .as-entenda.as-novo .spot-slot{position:absolute;top:8px;right:10px;width:auto;transform:none}
+body.em-web.ag2 #p-agora .as-entenda .spot-slot .sw{--sw-tam:70px !important}
+.as-entenda.as-novo .as-tit{margin-top:34px}
+.as-entenda.as-novo .as-ent-txt>.as-rot,.as-entenda.as-novo .as-quando{padding-right:84px}
+/* minha foto sem contorno */
+.as-quem img{border:0 !important;box-shadow:none !important}
+.as-tela.aperta .as-entenda.as-novo .as-tit{margin-top:18px}
+body.em-web.ag2 #p-agora .as-tela.aperta .as-entenda .spot-slot .sw{--sw-tam:58px !important}
+.as-tela.aperta .as-entenda.as-novo .as-ent-txt>.as-rot,.as-tela.aperta .as-entenda.as-novo .as-quando{padding-right:66px}
+.as-tela.aperta .as-quem{padding:4px 12px}
+.as-tela.aperta .as-bts{padding-top:8px}
+.as-entenda .as-bts{width:100%}
+body.em-web .as-entenda.as-novo .spot-slot{top:18px}
+.as-entenda.as-novo .as-tit{margin-top:40px}
+.as-tela.aperta2 .as-quem-t small{display:none}
+.as-tela.aperta2 .as-quem img{width:28px;height:28px}
+/* 18/12 (Diego): contorno do Meu objetivo pela cor do bolso */
+body.em-web.ag2 .as-meu.bolso-ruim{border-color:rgba(255,90,95,.55);background:linear-gradient(180deg,rgba(255,90,95,.08),rgba(255,255,255,.035) 60%)}
+body.em-web.ag2 .as-meu.bolso-bom{border-color:rgba(61,220,132,.45)}
+/* Rodada 9 (Diego 18/12): títulos mais claros, R$ da diferença maior, mais respiro, quadro do Diego sem contorno */
+.as-tela .as-rot{color:#E9EDF2}
+.as-dif{font-size:14px}
+.as-dif span b{font-size:18px;letter-spacing:-.01em}
+body.em-web.ag2 .as-tela .as-entenda{margin:7px 0}
+body.em-web.ag2 .as-tela.aperta2 .as-entenda{margin:4px 0}
+body.em-web.ag2 .as-tela.aperta2 .as-quem{padding-top:0;padding-bottom:0}.as-tela.aperta2 .as-dif{margin-top:6px}.as-tela.aperta2 .as-alerta{padding-top:7px;padding-bottom:7px}
+body.em-web.ag2 .as-tela .rodape{margin-top:-8px}
+body.em-web.ag2 .as-tela .as-quem{padding-top:2px;padding-bottom:2px}
+body.em-web.ag2 .as-tela .as-quem{border:0 !important;background:transparent !important;box-shadow:none !important;padding-left:4px;padding-right:4px}
+body.em-web.ag2 .as-tela.aperta2 .rodape{margin-top:-9px}
+.as-dif span{white-space:nowrap}@media (max-width:380px){.as-dif{font-size:12.5px;gap:8px}.as-dif span b{font-size:16px}.as-dif .selo-var{font-size:12.5px;padding:5px 8px}}
+.as-entenda.as-novo .as-tit{margin-top:10px}
+/* 18/12 (Diego): a foto da nota (Franklin) ao fundo do Dólar à vista, como na tela completa */
+body.em-web.ag2 #p-agora .as-dolar{isolation:isolate}
+body.em-web.ag2 #p-agora .as-dolar:before{content:"";position:absolute;z-index:-1;right:96px;top:-18px;width:160px;height:200px;background:url(imagens/nota-franklin.png) center 0/cover no-repeat;opacity:.13;pointer-events:none;-webkit-mask-image:radial-gradient(closest-side,#000 55%,transparent);mask-image:radial-gradient(closest-side,#000 55%,transparent)}
+/* 18/12 (Diego): foto da pessoa, pequena, no canto do Dólar à vista (só na tela simples) */
+.as-eu{position:absolute;right:14px;bottom:6px;width:36px;height:36px;padding:0;border-radius:50%;border:1.5px dashed rgba(255,255,255,.45);background:rgba(255,255,255,.06);color:#C9D0D8;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.as-eu svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+.as-eu i{position:absolute;right:-3px;bottom:-3px;width:15px;height:15px;border-radius:50%;background:#3DDC84;color:#08120C;font:800 12px/15px Manrope,system-ui,sans-serif;font-style:normal;text-align:center}
+.as-eu.tem{border:0;background:none}
+.as-eu img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+/* 18/12 (Diego): nome da pessoa embaixo da foto */
+.as-eu{width:auto;height:auto;border:0 !important;background:none !important;display:flex;flex-direction:column;align-items:center;gap:3px;bottom:2px;right:10px;max-width:84px}
+.as-eu-f{position:relative;width:36px;height:36px;border-radius:50%;border:1.5px dashed rgba(255,255,255,.45);background:rgba(255,255,255,.06);display:grid;place-items:center}
+.as-eu.tem .as-eu-f{border:0;background:none}
+.as-eu-n{max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 11.5px/1.1 Manrope,system-ui,sans-serif;color:#DDE2E8}
 /* 18/12 (Diego): aviso do $pot de que tem áudio do dia; o $pot também é botão de ouvir */
 .au-spot{border:0;background:none;padding:0;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .au-ouvir{display:inline-flex;align-items:center;justify-content:center;gap:8px}

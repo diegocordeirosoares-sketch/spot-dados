@@ -260,6 +260,13 @@
       "nivel": "critico",
       "area": "telas",
       "web": true
+    },
+    {
+      "nome": "Tela simples da Agora: cabe numa tela, cor do bolso, foto e nome só nela (18/12)",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-tela-simples.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
     }
   ]
 }
