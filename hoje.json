@@ -1,242 +1,164 @@
 {
   "versao": 1,
   "edicao": {
-    "data": "2026-12-17",
+    "data": "2026-12-18",
     "status": "live",
     "rotulo": null,
-    "publicadaEm": "2026-12-17T07:05:00-03:00"
+    "publicadaEm": "2026-12-18T07:05:00-03:00"
   },
   "feriado": false,
   "mercadoFechado": false,
-  "destaqueEvento": "a1",
+  "destaqueEvento": "a3",
   "cotacao": {
     "simbolo": "USD/BRL",
     "nome": "Dólar à vista",
     "tipo": "à vista",
-    "valor": 5.677,
+    "valor": 5.674,
     "casas": 3,
-    "fechamentoAnterior": 5.776,
+    "fechamentoAnterior": 5.677,
     "variacaoPct": null,
-    "observadoEm": "2026-12-17T17:00:00-03:00",
+    "observadoEm": "2026-12-18T09:03:00-03:00",
     "fonte": "InfoMoney",
-    "fonteUrl": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-17122026/"
+    "fonteUrl": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-18122026/"
   },
-  "resumo": "Dólar caiu 1,72% com apetite por risco no mundo: bolsas em forte alta após anúncios bilionários no setor de chips. BC cortou a projeção do PIB de 2027 e o BCE subiu os juros para 2,75%, como esperado.",
+  "resumo": null,
   "serie": [
     {
-      "id": "p0904",
-      "em": "2026-12-17T09:04:00-03:00",
-      "valor": 5.732,
+      "id": "p0903",
+      "em": "2026-12-18T09:03:00-03:00",
+      "valor": 5.674,
       "casas": 3,
       "fonte": "InfoMoney",
-      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-17122026/",
-      "evento": null
-    },
-    {
-      "id": "p0907",
-      "em": "2026-12-17T09:07:00-03:00",
-      "valor": 5.722,
-      "casas": 3,
-      "fonte": "Yahoo Finance",
-      "url": null,
-      "evento": null
-    },
-    {
-      "id": "p1026",
-      "em": "2026-12-17T10:26:00-03:00",
-      "valor": 5.715,
-      "casas": 3,
-      "fonte": "Yahoo Finance",
-      "url": null,
-      "evento": null
-    },
-    {
-      "id": "p1041",
-      "em": "2026-12-17T10:41:00-03:00",
-      "valor": 5.729,
-      "casas": 3,
-      "fonte": "Yahoo Finance",
-      "url": null,
-      "evento": null
-    },
-    {
-      "id": "p1113",
-      "em": "2026-12-17T11:13:00-03:00",
-      "valor": 5.74,
-      "casas": 3,
-      "fonte": "InfoMoney",
-      "url": null,
-      "evento": null
-    },
-    {
-      "id": "p1409",
-      "em": "2026-12-17T14:09:00-03:00",
-      "valor": 5.703,
-      "casas": 3,
-      "fonte": "Yahoo Finance",
-      "url": null,
-      "evento": null
-    },
-    {
-      "id": "p1527",
-      "em": "2026-12-17T15:27:00-03:00",
-      "valor": 5.686,
-      "casas": 3,
-      "fonte": "Yahoo Finance",
-      "url": null,
-      "evento": null
-    },
-    {
-      "id": "p1700",
-      "em": "2026-12-17T17:00:00-03:00",
-      "valor": 5.677,
-      "casas": 3,
-      "fonte": "InfoMoney",
-      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-17122026/",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-18122026/",
       "evento": null
     }
   ],
   "linhaDoTempo": [
     {
       "id": "n1",
-      "em": "2026-12-16T10:30:00-03:00",
-      "pais": "US",
-      "titulo": "Vendas no varejo dos EUA ficam estáveis em novembro, dentro do esperado",
+      "em": "2026-12-17T08:03:00-03:00",
+      "pais": "BR",
+      "titulo": "Banco Central corta a projeção do PIB de 2027 de 1,4% para 0,7%",
       "fonte": "InfoMoney",
-      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-16122026/",
-      "tipo": "macro"
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-17122026/",
+      "tipo": "central_bank"
     },
     {
       "id": "n2",
-      "em": "2026-12-16T15:02:00-03:00",
-      "pais": "BR",
-      "titulo": "Fluxo cambial tem saída de US$ 1,5 bilhão na semana passada",
-      "fonte": "Banco Central",
-      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-16122026/",
+      "em": "2026-12-17T10:29:00-03:00",
+      "pais": "EU",
+      "titulo": "Banco Central Europeu sobe os juros para 2,75% ao ano, como esperado",
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-17122026/",
       "tipo": "central_bank"
     },
     {
       "id": "n3",
-      "em": "2026-12-16T17:00:00-03:00",
+      "em": "2026-12-17T17:00:00-03:00",
       "pais": "BR",
-      "titulo": "Dólar fecha em leve alta de 0,08%, segundo dia seguido quase parado",
+      "titulo": "Dólar fecha em queda de 1,72%, perto da mínima do dia",
       "fonte": "InfoMoney",
-      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-16122026/",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-17122026/",
       "tipo": "macro"
     },
     {
       "id": "n4",
-      "em": "2026-12-17T05:50:00-03:00",
-      "pais": "US",
-      "titulo": "Futuros de Nova York sobem com anúncios bilionários de Samsung, Apple e Anthropic",
-      "fonte": "InfoMoney",
-      "url": "https://www.infomoney.com.br/mercados/dow-jones-futuro-avanca-com-anuncios-bilionarios-de-samsung-apple-e-anthropic/",
+      "em": "2026-12-18T01:41:00-03:00",
+      "pais": "BR",
+      "titulo": "Congresso aprova o Orçamento de 2027 e derruba vetos, restabelecendo reajustes de servidores",
+      "fonte": "Agência Brasil",
+      "url": "https://agenciabrasil.ebc.com.br/politica/noticia/2026-12/congresso-aprova-orcamento-para-2027-com-despesas-de-r-75-trilhoes",
       "tipo": "macro"
     },
     {
       "id": "n5",
-      "em": "2026-12-17T05:50:00-03:00",
-      "pais": "MUNDO",
-      "titulo": "Petróleo sobe com novos ataques a petroleiros no Oriente Médio",
+      "em": "2026-12-18T05:50:00-03:00",
+      "pais": "US",
+      "titulo": "Futuros de Nova York caem após projeção da Micron decepcionar",
       "fonte": "InfoMoney",
-      "url": "https://www.infomoney.com.br/mercados/dow-jones-futuro-avanca-com-anuncios-bilionarios-de-samsung-apple-e-anthropic/",
+      "url": "https://www.infomoney.com.br/mercados/futuros-de-nova-york-caem-apos-projecao-da-micron-decepcionar-investidores/",
       "tipo": "macro"
+    },
+    {
+      "id": "n6",
+      "em": "2026-12-18T05:50:00-03:00",
+      "pais": "MUNDO",
+      "titulo": "Banco do Japão sobe os juros para 1,5% ao ano, como esperado",
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/arrecadacao-confianca-eua-juros-japao-agenda-18122026/",
+      "tipo": "central_bank"
     }
   ],
   "agenda": [
     {
       "id": "a1",
-      "em": "2026-12-17T08:00:00-03:00",
+      "em": "2026-12-18T08:30:00-03:00",
       "pais": "BR",
       "tipo": "dados-br",
-      "titulo": "Relatório de Política Monetária",
-      "descricao": "Documento trimestral do Banco Central com as novas projeções para inflação e crescimento. No mesmo horário sai a 2ª prévia do IGP-M de dezembro.",
+      "titulo": "Contas externas de novembro",
+      "descricao": "Nota do Banco Central com o saldo das contas externas e o investimento estrangeiro direto no país.",
       "fonte": "Banco Central",
       "resultado": {
-        "frase": "BC cortou a projeção de crescimento do PIB de 2027 de 1,4% para 0,7%",
-        "em": "2026-12-17T08:03:00-03:00",
-        "fonte": "InfoMoney/Reuters"
+        "frase": "Déficit de US$ 4,4 bilhões, em linha com o esperado; investimento estrangeiro de US$ 11,3 bilhões, acima da projeção",
+        "em": "2026-12-18T08:47:00-03:00",
+        "fonte": "Banco Central/InfoMoney"
       }
     },
     {
       "id": "a2",
-      "em": "2026-12-17T10:15:00-03:00",
-      "pais": "EU",
-      "tipo": "dados-us",
-      "titulo": "Zona do euro: decisão de juros",
-      "descricao": "O Banco Central Europeu anuncia a taxa de juros; a expectativa é de alta. Às 9h, o Banco da Inglaterra também decide.",
-      "fonte": "Banco Central Europeu",
-      "resultado": {
-        "frase": "BCE subiu os juros em 0,25 ponto percentual, para 2,75% ao ano, como esperado",
-        "em": "2026-12-17T10:29:00-03:00",
-        "fonte": "InfoMoney"
-      }
+      "em": "2026-12-18T11:00:00-03:00",
+      "pais": "BR",
+      "tipo": "dados-br",
+      "titulo": "Arrecadação federal de novembro",
+      "descricao": "Quanto o governo arrecadou em impostos no mês; ajuda a medir o fôlego das contas públicas.",
+      "fonte": "Receita Federal"
     },
     {
       "id": "a3",
-      "em": "2026-12-17T10:30:00-03:00",
+      "em": "2026-12-18T12:00:00-03:00",
       "pais": "US",
       "tipo": "dados-us",
-      "titulo": "EUA: pedidos de seguro-desemprego",
-      "descricao": "Dado semanal do mercado de trabalho americano. No mesmo horário sai o índice de atividade do Fed da Filadélfia.",
-      "fonte": "Departamento do Trabalho dos EUA"
+      "titulo": "EUA: confiança do consumidor",
+      "descricao": "Pesquisa da Universidade de Michigan sobre o ânimo do consumidor americano e a inflação que ele espera.",
+      "fonte": "Universidade de Michigan"
     },
     {
       "id": "a4",
-      "em": "2026-12-17T11:00:00-03:00",
+      "em": "2026-12-18T14:30:00-03:00",
       "pais": "BR",
       "tipo": "dados-br",
-      "titulo": "Coletiva de Gabriel Galípolo",
-      "descricao": "O presidente do Banco Central e o diretor Paulo Picchetti comentam o Relatório de Política Monetária.",
-      "fonte": "Banco Central",
-      "resultado": {
-        "frase": "Galípolo disse que as medidas fiscais recentes estão na direção correta, mas que o desafio fiscal segue difícil",
-        "em": "2026-12-17T11:01:00-03:00",
-        "fonte": "InfoMoney"
-      }
-    },
-    {
-      "id": "a5",
-      "em": "2026-12-17T18:00:00-03:00",
-      "pais": "BR",
-      "tipo": "dados-br",
-      "titulo": "Congresso vota o Orçamento de 2027",
-      "descricao": "Sessão do Congresso para votar o relatório do Orçamento de 2027. Sem horário definido.",
-      "fonte": "Congresso Nacional",
-      "resultado": {
-        "frase": "Comissão do Congresso aprovou o Orçamento de 2027; votação em plenário ainda pendente",
-        "em": "2026-12-17T16:41:00-03:00",
-        "fonte": "InfoMoney"
-      }
+      "titulo": "Tesouro apresenta o plano de dívida para 2027",
+      "descricao": "Plano Anual de Financiamento: como o Tesouro pretende financiar a dívida pública no ano que vem.",
+      "fonte": "Tesouro Nacional"
     }
   ],
   "leitura": {
-    "texto": "Ontem o dólar fechou em leve alta de 0,08%, mesmo com a moeda americana subindo 0,8% no mundo; foi o segundo dia seguido quase parado. A bolsa subiu 0,70%. O fluxo cambial mostrou saída de US$ 1,5 bilhão na semana passada. Nesta manhã o quadro lá fora é favorável: o dólar perde força no mundo e os futuros de Nova York sobem forte, com anúncios bilionários de Samsung, Apple e Anthropic no setor de chips. O petróleo sobe com novos ataques a petroleiros no Oriente Médio. O ponto principal do dia é o Relatório de Política Monetária do Banco Central, às 8h, com coletiva de Gabriel Galípolo às 11h. Às 10h15 sai a decisão de juros na Europa, e o Congresso vota o Orçamento de 2027.",
+    "texto": "Ontem o dólar caiu 1,72%, a maior parte por apetite por risco no mundo: as bolsas de Nova York subiram forte e a bolsa brasileira avançou 0,87%. O Banco Central cortou a projeção do PIB de 2027 e o Banco Central Europeu subiu os juros, como esperado. À noite, o Congresso aprovou o Orçamento de 2027 e derrubou vetos de Lula, restabelecendo reajustes de servidores, o que pesa nas contas públicas. Nesta manhã o quadro lá fora é mais morno: os futuros de Nova York recuam após a projeção de receita da Micron decepcionar, e o dólar está estável no mundo. O Banco do Japão subiu os juros, como esperado. Na agenda, contas externas às 8h30, arrecadação federal às 11h e confiança do consumidor nos EUA às 12h.",
     "audioUrl": null
   },
   "fechamento": {
-    "data": "2026-12-16",
+    "data": "2026-12-17",
     "itens": [
       {
         "id": "usd",
         "nome": "Dólar à vista",
         "pais": "USBR",
-        "detalhe": "Fechamento · 16/12",
-        "valor": 5.776,
+        "detalhe": "Fechamento · 17/12",
+        "valor": 5.677,
         "casas": 3,
         "prefixo": "R$ ",
-        "variacaoPct": 0.08,
-        "minima": 5.749,
+        "variacaoPct": -1.72,
+        "minima": 5.668,
         "fonte": "InfoMoney",
-        "maxima": 5.802,
-        "fonteUrl": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-16122026/"
+        "maxima": 5.749,
+        "fonteUrl": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-17122026/"
       },
       {
         "id": "ptax",
         "nome": "PTAX dólar",
         "pais": "BR",
-        "detalhe": "Venda · 16/12",
-        "valor": 5.7691,
+        "detalhe": "Venda · 17/12",
+        "valor": 5.7256,
         "casas": 4,
         "prefixo": "R$ ",
         "variacaoPct": null,
@@ -246,8 +168,8 @@
         "id": "ptaxeur",
         "nome": "PTAX euro",
         "pais": "EU",
-        "detalhe": "Venda · 16/12",
-        "valor": 6.1643,
+        "detalhe": "Venda · 17/12",
+        "valor": 6.127,
         "casas": 4,
         "prefixo": "R$ ",
         "variacaoPct": null,
@@ -257,17 +179,17 @@
         "id": "ibov",
         "nome": "Ibovespa",
         "pais": "BR",
-        "detalhe": "16/12",
-        "valor": 163610,
+        "detalhe": "17/12",
+        "valor": 165026,
         "casas": 0,
         "prefixo": "",
-        "variacaoPct": 0.7,
+        "variacaoPct": 0.87,
         "fonte": "InfoMoney"
       }
     ]
   },
   "termometros": {
-    "hora": "6h55",
+    "hora": "6h58",
     "fonte": "Yahoo Finance",
     "destaque": null,
     "itens": [
@@ -276,29 +198,29 @@
         "grupo": "agenda",
         "nome": "EWZ",
         "pais": "BR",
-        "detalhe": "Fechamento de quarta em Nova York",
-        "valor": 28.78,
+        "detalhe": "Fechamento de quinta em Nova York",
+        "valor": 29.6,
         "casas": 2,
         "prefixo": "US$ ",
-        "variacaoPct": 0.24
+        "variacaoPct": 2.85
       },
       {
         "id": "dxy",
         "grupo": "agenda",
         "nome": "DXY",
         "pais": "US",
-        "detalhe": "Às 6h48",
-        "valor": 106.27,
+        "detalhe": "Às 6h58",
+        "valor": 106.08,
         "casas": 2,
-        "variacaoPct": -0.33
+        "variacaoPct": 0.03
       },
       {
         "id": "ust10",
         "grupo": "fora",
         "nome": "Treasury 10 anos",
         "pais": "US",
-        "detalhe": "Fechamento de quarta",
-        "valor": 4.9,
+        "detalhe": "Fechamento de quinta",
+        "valor": 4.97,
         "casas": 2,
         "sufixo": "%",
         "variacaoPct": null
@@ -308,9 +230,9 @@
         "grupo": "fora",
         "nome": "Nasdaq futuro",
         "pais": "US",
-        "detalhe": "Às 6h48",
-        "valor": 27030,
-        "variacaoPct": 1.92,
+        "detalhe": "Às 6h58",
+        "valor": 27543,
+        "variacaoPct": -0.45,
         "casas": 0
       }
     ]
@@ -318,23 +240,23 @@
   "fontes": [
     {
       "nome": "InfoMoney",
-      "sobre": "Fechamento do dólar em 16/12",
+      "sobre": "Fechamento do dólar em 17/12",
       "hora": "fechamento",
-      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-16122026/"
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-17122026/"
     },
     {
       "nome": "Banco Central",
-      "sobre": "PTAX de 16/12 e consulta de leilões (nenhum hoje)",
-      "hora": "6h59",
+      "sobre": "PTAX de 17/12 e consulta de leilões (nenhum hoje)",
+      "hora": "6h58",
       "url": "https://www.bcb.gov.br/estabilidadefinanceira/historicocotacoes"
     },
     {
       "nome": "Yahoo Finance",
       "sobre": "Termômetros",
-      "hora": "6h55",
+      "hora": "6h58",
       "url": "https://finance.yahoo.com/"
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-17T17:51:04-03:00"
+  "atualizadoEm": "2026-12-18T09:06:01-03:00"
 }

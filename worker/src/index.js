@@ -6,6 +6,7 @@
 
 import { tratarConta } from './conta.js';
 import { listarContatos } from './admin.js';
+import { consultaGuardada } from './consulta.js';
 
 const ORIGENS = ['https://app.mesadecambio.com.br', 'https://diegocordeirosoares-sketch.github.io'];
 const SERVICOS_PUSH = /^(fcm\.googleapis\.com|android\.googleapis\.com|web\.push\.apple\.com|[a-z0-9.-]+\.push\.apple\.com|updates\.push\.services\.mozilla\.com|[a-z0-9.-]+\.push\.services\.mozilla\.com|[a-z0-9.-]+\.notify\.windows\.com)$/;
@@ -284,6 +285,12 @@ export async function tratar(req, env) {
   if (req.method === 'GET' && u.pathname === '/dolar') {
     const c = await cotacaoAgora(env);
     return c ? json(req, { USDBRL: c }) : json(req, { erro: 'sem cotação' }, 503);
+  }
+  // 18/12 (Diego): PTAX parcial do dia (BC) e No Radar ao vivo para a tela Consulta; ?dia=AAAA-MM-DD traz a PTAX de outro dia
+  if (req.method === 'GET' && u.pathname === '/consulta') {
+    const dia = u.searchParams.get('dia');
+    const c = await consultaGuardada(new Date(), env.FETCH || fetch, /^\d{4}-\d{2}-\d{2}$/.test(dia || '') ? dia : null);
+    return json(req, c);
   }
   if (req.method === 'GET' && u.pathname === '/chave') return json(req, { publica: env.VAPID_PUBLIC_KEY });
   if (req.method !== 'POST') return json(req, { erro: 'não encontrado' }, 404);

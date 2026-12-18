@@ -241,6 +241,13 @@
       "web": true
     },
     {
+      "nome": "Consulta ao longo do dia (PTAX parcial, No Radar, outras datas)",
+      "cmd": "node ferramentas/teste-consulta-dia.js",
+      "nivel": "critico",
+      "area": "dados",
+      "web": true
+    },
+    {
       "nome": "Tela simples da Agora: cabe numa tela, cor do bolso, foto e nome só nela (18/12)",
       "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-tela-simples.js",
       "nivel": "critico",
