@@ -239,6 +239,13 @@
       "nivel": "critico",
       "area": "telas",
       "web": true
+    },
+    {
+      "nome": "Consulta ao longo do dia (PTAX parcial, No Radar, outras datas)",
+      "cmd": "node ferramentas/teste-consulta-dia.js",
+      "nivel": "critico",
+      "area": "dados",
+      "web": true
     }
   ]
 }
