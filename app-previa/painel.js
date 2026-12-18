@@ -584,7 +584,7 @@
     { alvo: '#p-mesa .mesa-cards', aba: 'mesa', t: 'A Mesa', x: 'Os vídeos do Diego, o fato que mais mexeu em cada dia e tudo o que passou no app. Em cada linha, a seta envia como imagem.' },
     { alvo: '#p-vem .ag.prox, #p-vem .ag', aba: 'vem', t: 'Vem aí', x: 'A agenda dos próximos dados, com a hora de Brasília e quanto falta. Fica no meu menu.' },
     { alvo: '#leitura', aba: 'vem', t: 'Leitura do Diego', x: 'O que o Diego vai acompanhar no dia, em texto e, quando tem, em áudio.' },
-    { alvo: '#p-consulta .sec-h', aba: 'consulta', t: 'Consultas', x: 'Fechamento do dólar, PTAX, euro e Ibovespa. Toque na data para ver outros dias. Também fica no meu menu.' },
+    { alvo: '#p-consulta .sec-h', aba: 'consulta', t: 'Consultas', x: 'Fechamento do dólar, PTAX, euro e Ibovespa. Toque na data para ver outros dias, inclusive a PTAX de hoje. Também fica no meu menu.' },
     { alvo: '#termometros', aba: 'consulta', t: 'No Radar', x: 'EWZ, DXY e o que mais mexe lá fora, atualizando ao longo do dia. Toque em cada um e eu explico.' },
     { alvo: '.pane:not([hidden]) .quem-rodape', aba: 'consulta', t: 'Falar com a Mesa', x: 'Aqui você fala com o Diego e a equipe pelo WhatsApp, para tirar dúvidas. Fale com a Mesa para assessorar você na sua operação.' },
     { alvo: '.marca-bt', aba: 'agora', t: 'Menu da Mesa', x: 'Toque na marca ou deslize a tela para a direita: abre seu perfil, os alertas, seu lado, os vencimentos e o contato da Mesa.' },
@@ -1600,15 +1600,14 @@
   function linha(it, top, tagDestaque) {
     var val = valorItem(it), falta = val == null && it.variacaoPct == null;
     var dir;
-    if (falta && it.grupo === 'ptax') dir = '<b class="espera">Às 10h</b>';
-    else if (falta && it.grupo === 'agenda') dir = '<b class="espera">' + (antesNY() ? 'Abre às ' + aberturaNY().txt : 'Sem número') + '</b>';
+    if (falta && it.grupo === 'agenda') dir = '<b class="espera">' + (antesNY() ? 'Abre às ' + aberturaNY().txt : 'Sem número') + '</b>';
     else if (falta) dir = '<b>Não encontrado</b>';
     else if (val == null) dir = '<span class="v so ' + sinal(it.variacaoPct) + '">' + F.pct(it.variacaoPct, true) + '</span>';
     else dir = '<b>' + esc(val) + '</b>' + (it.variacaoPct != null ? '<span class="v ' + sinal(it.variacaoPct) + '">' + F.pct(it.variacaoPct, true) + '</span>' : '');
     var det = it.detalhe || '';
     var mm = it.minima != null && it.maxima != null ? '<small class="mm">Mín ' + F.num(it.minima, 3) + ' · Máx ' + F.num(it.maxima, 3) + '</small>' : '';
     return '<div class="lin' + (top ? ' top' : '') + (falta ? ' falta' : '') + '"><span class="fl">' + iconePais(it.pais) + '</span>' +
-      '<div><b>' + esc(it.nome) + (tagDestaque ? '<span class="destaque-tag">Destaque</span>' : '') + '</b><small>' + esc(det) + (it.passos ? ' <i class="px-passos" aria-hidden="true">' + [1, 2, 3, 4, 5].map(function (k) { return '<i' + (k <= it.passos ? ' class="on"' : '') + (k === 5 ? ' data-f' : '') + '></i>'; }).join('') + '</i>' : '') + '</small>' + mm + '</div>' +
+      '<div><b>' + esc(it.nome) + (tagDestaque ? '<span class="destaque-tag">Destaque</span>' : '') + '</b><small>' + esc(det) + '</small>' + mm + '</div>' +
       '<div class="val">' + dir + '</div></div>';
   }
   // EWZ, EEM e DXY (os da Agenda do Câmbio) aparecem sempre, mesmo antes de ter número
@@ -1646,19 +1645,32 @@
     if (d.fechamento && d.fechamento.data) m[d.fechamento.data] = d.fechamento;
     return m;
   }
-  function seletorData(lista, atual) {
-    if (lista.length < 2) return '<span>' + (atual ? dataCurta(atual) : '') + '</span>';
-    return '<label class="fech-data"><span>' + dataCurta(atual) + '</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>' +
-      '<select data-fech-dia aria-label="Escolher a data do fechamento">' + lista.map(function (k) { return '<option value="' + k + '"' + (k === atual ? ' selected' : '') + '>' + dataCurta(k) + ' ' + k.slice(0, 4) + '</option>'; }).join('') + '</select></label>';
+  function seletorData(lista, atual, hj) {
+    var rot = function (k) { return (k === hj ? 'Hoje, ' : '') + dataCurta(k); };
+    if (lista.length < 2) return '<span>' + (atual ? rot(atual) : '') + '</span>';
+    return '<label class="fech-data"><span>' + rot(atual) + '</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>' +
+      '<select data-fech-dia aria-label="Escolher a data do fechamento">' + lista.map(function (k) { return '<option value="' + k + '"' + (k === atual ? ' selected' : '') + '>' + rot(k) + ' ' + k.slice(0, 4) + '</option>'; }).join('') + '</select></label>';
   }
-  // PTAX do dia: o último boletim do BC (parcial 1 a 4 ou a final), com a variação sobre a PTAX final do dia útil anterior
-  function linhaPtaxHoje(nome, pais, p) {
-    var b = (p && p.boletins) || [], u = b[b.length - 1];
-    if (!u) return { nome: nome, pais: pais, detalhe: '1ª parcial por volta das 10h', valor: null, variacaoPct: null, grupo: 'ptax' };
-    var ant = p.anterior && p.anterior.venda;
-    return { nome: nome, pais: pais, valor: u.venda, casas: 4, prefixo: 'R$ ', grupo: 'ptax',
-      detalhe: u.tipo === 'final' ? 'PTAX final de hoje' : 'Parcial ' + u.n + ' de 4',
-      variacaoPct: ant ? Math.round((u.venda / ant - 1) * 10000) / 100 : null, passos: u.tipo === 'final' ? 5 : u.n };
+  // 18/12 (Diego, 2ª rodada): a PTAX não ganha parte própria. A data de hoje entra no seletor do Fechamento:
+  // com a PTAX final de hoje publicada pelo BC, mostra a de hoje; ainda em formação, mostra a anterior e avisa.
+  // Dólar à vista e Ibovespa de hoje só entram depois do fechamento (no arquivo do dia seguinte).
+  function fechamentoDeHoje(base, viva, hj) {
+    var fin = function (p) { var b = (p && p.boletins) || [], u = b[b.length - 1]; return u && u.tipo === 'final' ? u : null; };
+    var usd = fin(viva.ptax.USD), eur = fin(viva.ptax.EUR);
+    var dm = hj.slice(8, 10) + '/' + hj.slice(5, 7);
+    var itens = (base.itens || []).map(function (it) {
+      var p = it.id === 'ptax' ? usd : it.id === 'ptaxeur' ? eur : null;
+      if (!p) return it;
+      var n = {}; Object.keys(it).forEach(function (k) { n[k] = it[k]; });
+      n.valor = p.venda; n.detalhe = 'Venda · ' + dm;
+      var a = (it.id === 'ptax' ? viva.ptax.USD : viva.ptax.EUR || {}).anterior;
+      n.variacaoPct = a && a.venda ? Math.round((p.venda / a.venda - 1) * 10000) / 100 : null;
+      return n;
+    });
+    var bd = base.data ? dataCurta(base.data) : 'antes';
+    var aviso = usd ? 'Dólar à vista e Ibovespa de hoje entram depois do fechamento do mercado. Abaixo, os de ' + bd + '.'
+      : 'A PTAX de hoje ainda está em formação e não atualizou. Abaixo, a última, de ' + bd + ', com dólar à vista e Ibovespa do mesmo dia.';
+    return { data: hj, itens: itens, aviso: aviso, hoje: true };
   }
   var RADAR_NY = { ewz: true, eem: true };
   function radarVivo(it) {
@@ -1672,21 +1684,18 @@
   function renderConsulta(d) {
     var pn = $('#p-consulta'), tinhaVolta = pn && pn.querySelector('.sub-volta');
     var guard = fechamentosGuardados(d), datas = Object.keys(guard).sort().reverse();
+    // a data de hoje entra no seletor em dia útil, com a resposta do servidor
+    var hj = diaBR(), sem = new Date(hj + 'T12:00:00Z').getUTCDay();
+    if (CONSULTA_VIVA && CONSULTA_VIVA.dia === hj && sem !== 0 && sem !== 6 && !d.mercadoFechado && CONSULTA_VIVA.ptax && CONSULTA_VIVA.ptax.USD && !guard[hj] && datas.length) {
+      guard[hj] = fechamentoDeHoje(guard[datas[0]], CONSULTA_VIVA, hj); datas.unshift(hj);
+    }
     var fd = estado.fechDia && guard[estado.fechDia] ? estado.fechDia : datas[0];
     var fe = (fd && guard[fd]) || d.fechamento || { itens: [] }, te = d.termometros || { itens: [] };
     var html = blocoAviso(d) + '<h1 class="sec">Consulta</h1><p class="sub">Cotações e indicadores de referência</p><div class="duas"><div>' +
-      '<div class="sec-h"><h2>Fechamento</h2>' + seletorData(datas, fe.data) + '</div><div class="linhas">';
+      '<div class="sec-h"><h2>Fechamento</h2>' + seletorData(datas, fe.data, hj) + '</div>' + (fe.aviso ? '<p class="fech-aviso">' + esc(fe.aviso) + '</p>' : '') + '<div class="linhas">';
     fe.itens.filter(visivel).forEach(function (it, i) { html += linha(it, i === 0); });
     html += '</div>';
     if (fe.itens.some(function (it) { return it.minima != null; })) html += '<p class="nota">Mínima e máxima do dia vêm das cotações registradas com horário. Entre um ponto e outro o dólar pode ter ido mais longe.</p>';
-    // PTAX de hoje: só em dia útil, com a resposta do servidor
-    var hj = diaBR(), sem = new Date(hj + 'T12:00:00Z').getUTCDay();
-    if (CONSULTA_VIVA && CONSULTA_VIVA.dia === hj && sem !== 0 && sem !== 6 && !d.mercadoFechado && CONSULTA_VIVA.ptax && (CONSULTA_VIVA.ptax.USD || CONSULTA_VIVA.ptax.EUR)) {
-      html += '<div class="sec-h" id="ptax-hoje"><h2>PTAX de hoje</h2><span>' + dataCurta(hj) + '</span></div><div class="linhas">';
-      if (CONSULTA_VIVA.ptax.USD) html += linha(linhaPtaxHoje('PTAX dólar', 'BR', CONSULTA_VIVA.ptax.USD));
-      if (CONSULTA_VIVA.ptax.EUR) html += linha(linhaPtaxHoje('PTAX euro', 'EU', CONSULTA_VIVA.ptax.EUR));
-      html += '</div>';
-    }
     html += '</div><div>';
     // No Radar: os da Agenda do Câmbio (EWZ, EEM, DXY) primeiro, depois o resto de fora, numa lista só
     var vis = te.itens.filter(visivel).map(radarVivo);
@@ -3382,6 +3391,8 @@
     if (x.focus) EXTRA.focus = x.focus;
     if (!estado.dados) return;
     if (estado.aba === 'agora') { desenharGrafico(); renderFitaLista(); }
+    // 18/12: as datas guardadas do Fechamento chegam depois da primeira montagem da Consulta
+    try { renderConsulta(estado.dados); } catch (e) {}
     renderMesa(estado.dados);
   };
 
