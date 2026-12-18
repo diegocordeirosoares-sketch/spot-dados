@@ -39,6 +39,33 @@
     mudanca: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.8 3 2.8 14 0 17M12 3.5c-2.8 3-2.8 14 0 17"/>', estudo: '<path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5v4.5c3 2 8 2 11 0v-4.5"/>',
     viagem: '<path d="M21 4.5 3.5 11l6.5 2.5L12.5 20z"/><path d="M10 13.5 21 4.5"/>', imovel: '<path d="M3 11 12 4l9 7"/><path d="M5.5 9.5V20h13V9.5M10 20v-5.5h4V20"/>',
     acompanha: '<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.8"/>' };
+  // 18/12 (Diego): antes do lado, a pessoa diz se é Pessoa ou Empresa. Empresa não vê Família, Mudar de país,
+  // Intercâmbio, Viagem nem Imóvel lá fora. Para Pessoa, Pago e Recebo falam de contas e de salário, não de
+  // importação e exportação. Sem a resposta (perfil antigo), vale a lista inteira com os textos de antes.
+  var SO_PESSOA = ['familia', 'mudanca', 'estudo', 'viagem', 'imovel'];
+  var TEXTOS_QUEM = {
+    pessoa: {
+      paga: { s: 'pago contas e compras lá fora', f: 'Para quem paga em dólar, cada conta lá fora tem um valor em reais que muda todo dia. Eu fico de olho nele com você.' },
+      recebe: { s: 'salário, serviço ou aluguel de fora', f: 'Para quem recebe salário ou outros valores de fora, o dólar decide quanto chega em reais. Eu te mostro quanto o que você recebe está valendo hoje.' },
+      empresa: { s: 'offshore, capital e lucro' }
+    },
+    empresa: {
+      recebe: { s: 'exporto, recebo de clientes lá fora' },
+      investe: { s: 'caixa aplicado em dólar', f: 'Para a empresa que aplica lá fora, o dólar vale o caixa em outra moeda. A cotação de um dia pesa menos que o plano do caixa.' },
+      empresa: { s: 'filial, capital e lucro' }
+    }
+  };
+  function ladosDe(quem) {
+    var tx = TEXTOS_QUEM[quem] || {};
+    return LADOS.filter(function (l) { return quem !== 'empresa' || SO_PESSOA.indexOf(l.id) < 0; })
+      .map(function (l) { var o = {}, k; for (k in l) o[k] = l[k]; for (k in tx[l.id] || {}) o[k] = tx[l.id][k]; return o; });
+  }
+  // perfil antigo sem a resposta: os lados que só existem para pessoa já dizem quem é
+  function quemDoPerfil(p) { return !p ? null : p.quem === 'pessoa' || p.quem === 'empresa' ? p.quem : SO_PESSOA.indexOf(p.objetivo) >= 0 ? 'pessoa' : null; }
+  var I_PESSOA = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="11" r="5"/><path d="M6.5 27c.8-5.4 4.6-8.5 9.5-8.5s8.7 3.1 9.5 8.5"/></svg>';
+  var I_EMPRESA = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 27V8.5L17 5v22M17 12.5l9 2.8V27M4 27h24M10 11h3M10 15.5h3M10 20h3M21 18.5h1.5M21 22.5h1.5"/></svg>';
+  var I_OK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.4 6.6 11.4 12.6 4.8"/></svg>';
+
   // 12/12 (Diego): em cada perfil a pessoa pode estar enviando ou trazendo de volta; muda a leitura de alta e queda
   var ROT_VOLTA = { familia: 'Quanto costuma receber por vez', investe: 'Quanto pretende trazer de volta', empresa: 'Quanto costuma trazer por vez', mudanca: 'Quanto pretende trazer, em dólar', estudo: 'Quanto pretende trazer de volta', viagem: 'Quanto pretende trazer de volta', imovel: 'Valor da venda, em dólar' };
   var NOMES_SENT = { imovel: ['Compra', 'Venda'] };
@@ -220,7 +247,35 @@
     '.sr-av-lista span{font:400 14px/1.4 Manrope,system-ui,sans-serif;color:#7A766E}',
     '.sr-av-nota{margin:18px 0 0;font:400 13px/1.45 Manrope,system-ui,sans-serif;color:#8F8A80}',
     '.sr-ini .sr-x{border:0;background:#DDD9D0;color:#2A2C2E}',
-    '.sr-ini .sr-volta{border:0;background:#17191B;color:#fff}'
+    '.sr-ini .sr-volta{border:0;background:#17191B;color:#fff}',
+    // 18/12 (Diego): nome e @ na entrada, e Pessoa ou Empresa antes do lado
+    '.sr-h{font:500 30px/1.15 Manrope,Georgia,serif;letter-spacing:-.01em;margin:0;color:#17191B}',
+    '.sr-s{font:400 15px/1.45 Manrope,system-ui,sans-serif;color:#55524C;margin:10px 0 18px}',
+    '.sr-campo{display:flex;align-items:center;gap:10px;height:54px;padding:0 18px;border-radius:16px;background:#FBFAF7;margin-top:10px;border:2px solid transparent;transition:border-color .2s}',
+    '.sr-campo:focus-within{border-color:#17191B}',
+    '.sr-campo span{flex:none;width:46px;font:500 14px Manrope,system-ui,sans-serif;color:#7A766E}',
+    '.sr-campo.sr-arr span{width:auto;font:600 18px Manrope,system-ui,sans-serif;color:#17191B}',
+    '.sr-campo input{flex:1;min-width:0;border:0;background:none;outline:none;font:500 17px Manrope,system-ui,sans-serif;color:#17191B;padding:0}',
+    '.sr-campo input::placeholder{color:#A19C92}',
+    '.sr-arr-st{display:flex;align-items:center;gap:6px;min-height:20px;margin:10px 2px 0;font:400 14px/1.35 Manrope,system-ui,sans-serif;color:#7A766E}',
+    '.sr-arr-st b{font-weight:600;color:#17191B}',
+    '.sr-arr-st svg{flex:none;width:16px;height:16px;fill:none;stroke:#2F6BFF;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}',
+    '.sr-arr-st.ocupado{color:#B3261E}',
+    '.sr-sug{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}',
+    '.sr-sug button{height:36px;padding:0 14px;border:1px solid #DCD8CF;border-radius:999px;background:#FBFAF7;color:#17191B;font:500 14px Manrope,system-ui,sans-serif;cursor:pointer}',
+    '.sr-quem{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}',
+    '.sr-quem button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:6px;min-height:168px;padding:18px 16px;border:2px solid transparent;border-radius:22px;background:#FBFAF7;color:#17191B;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.04);transition:transform .15s,border-color .2s}',
+    '.sr-quem button:active{transform:scale(.98)}',
+    '.sr-quem button.on{border-color:#17191B}',
+    '.sr-quem i{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#ECE9E2;margin-bottom:8px}',
+    '.sr-quem svg{width:28px;height:28px;fill:none;stroke:#17191B;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}',
+    '.sr-quem b{font:600 21px/1.1 Manrope,system-ui,sans-serif}',
+    '.sr-quem small{font:400 13.5px/1.35 Manrope,system-ui,sans-serif;color:#6B6862}',
+    '.sr-quem-nota{font:400 13.5px/1.4 Manrope,system-ui,sans-serif;color:#7A766E;margin:16px 2px 0}',
+    '.sr-quem-lin{font:400 13px Manrope,system-ui,sans-serif;color:#7A766E;margin:6px 0 0;padding-left:var(--sr-esq,108px)}.sr-quem-lin button,.sr-toque button{font:inherit;color:#17191B;text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:0;margin-left:6px;cursor:pointer}',
+    '.sr-form{overflow-y:auto;-webkit-overflow-scrolling:touch}.sr-form>*,.sr-tela[data-t="q"]>*{flex-shrink:0}',
+    '@media (max-height:680px){.sr-h{font-size:26px}.sr-s{font-size:14px;margin:8px 0 12px}.sr-quem button{min-height:150px}}',
+    '.sr-form.sr-digitando>div:first-child{flex-basis:4px!important}'
   ].join('\n');
 
   var cssPosto = false;
@@ -336,7 +391,9 @@
   // ---------- tela inicial ----------
   function inicio(op) {
     css(); op = op || {};
-    ETAPAS = op.novo && op.avisos ? 4 : 3;
+    // 18/12 (Diego): + nome e Pessoa ou Empresa na entrada (trocando o lado, só Pessoa ou Empresa)
+    ETAPAS = (op.novo && op.avisos ? 4 : 3) + (op.direto ? 1 : 2);
+    var S = op.direto ? 0 : 2; // passo do lado e seguintes andam S casas
     var hoje = new Date().toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short', timeZone: 'America/Sao_Paulo' }).replace(/\./g, '').replace(',', '');
     var o = el('div', NS + ' sr-ini' + (op.novo ? ' sr-novo' : '')); o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Boas-vindas do $pot');
     var dentro = el('div', 'sr-in'); o.appendChild(dentro);
@@ -344,8 +401,21 @@
       '<div class="sr-fita">' + (op.novo ? '<img class="sr-marca" src="imagens/marca-mesa.png" alt="Mesa de Câmbio" width="86" height="30">' : '<b>Mesa de Câmbio</b>') + '<span>' + '<em data-data style="font-style:normal">' + (op.direto ? '' : 'USD/BRL · ' + esc(hoje)) + '</em><button class="sr-x" type="button" data-sair aria-label="Fechar"' + (op.direto ? '' : ' hidden') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' + '</span></div>' + etapasHTML() +
       '<section class="sr-tela" data-t="0"><div data-esp="1" style="flex:0 0 ' + Math.round(esp0(innerHeight)) + 'px"></div><h1>Quanto vale<br>um dólar?</h1>' +
         '<p class="sr-sub">Depende do que você precisa fazer com ele, e de quando.</p><p class="sr-diz">Eu acompanho o dólar e explico o que mexe com ele, para você decidir com calma.</p>' + (op.novo ? '<div class="sr-pe"><button class="sr-btn" type="button" data-conhecer>Conhecer o $pot <span aria-hidden="true">›</span></button><button class="sr-leve" type="button" data-so-acomp>Só quero acompanhar</button></div>' : '<p class="sr-dica"><i></i>Toque no $pot</p>') + '</section>' +
+      // 18/12 (Diego): o nome logo no início, para o app chamar a pessoa pelo nome, e o @ único
+      '<section class="sr-tela sr-form" data-t="n"><div data-esp="2" style="flex:0 0 ' + Math.round(Math.min(150, innerHeight * .17)) + 'px"></div>' +
+        '<h2 class="sr-h">Como posso te chamar?</h2><p class="sr-s">Uso o seu nome para falar com você. O @ é só seu: ninguém mais no app usa o mesmo.</p>' +
+        '<label class="sr-campo"><span>Nome</span><input type="text" data-nome maxlength="40" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" placeholder="Seu nome" aria-label="Seu nome"></label>' +
+        '<label class="sr-campo sr-arr"><span>@</span><input type="text" data-arr maxlength="20" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="seunome" aria-label="Seu @"></label>' +
+        '<p class="sr-arr-st" data-arr-st role="status" aria-live="polite"></p><div class="sr-sug" data-sug></div>' +
+        '<div class="sr-rodape"><button class="sr-btn" type="button" data-ok-nome disabled>Continuar</button><button class="sr-leve" type="button" data-pular-nome>Agora não</button></div></section>' +
+      // 18/12 (Diego): Pessoa ou Empresa antes do lado; muda as opções da roda e os textos de Pago e Recebo
+      '<section class="sr-tela" data-t="q"><div data-esp="2" style="flex:0 0 ' + Math.round(Math.min(150, innerHeight * .17)) + 'px"></div>' +
+        '<h2 class="sr-h" data-q-tit>Você é pessoa ou empresa?</h2>' +
+        '<div class="sr-quem" role="radiogroup"><button type="button" role="radio" data-quem="pessoa"><i>' + I_PESSOA + '</i><b>Pessoa</b><small>Para mim e para a família: contas, viagem, estudo, salário de fora</small></button>' +
+        '<button type="button" role="radio" data-quem="empresa"><i>' + I_EMPRESA + '</i><b>Empresa</b><small>Para o negócio: importação, exportação, capital lá fora</small></button></div>' +
+        '<p class="sr-quem-nota">Assim eu mostro só as opções que fazem sentido para você. Dá para trocar depois.</p></section>' +
       '<section class="sr-tela" data-t="1"><div class="sr-balao" style="left:24px;top:calc(env(safe-area-inset-top,0px) + 106px);width:250px">Qual é o seu lado no dólar?</div>' +
-        '<div data-esp="0" style="flex:0 0 ' + Math.round(Math.min(150, Math.max(70, innerHeight * .18))) + 'px"></div><div data-roda></div><p class="sr-leg"></p>' +
+        '<div data-esp="0" style="flex:0 0 ' + Math.round(Math.min(150, Math.max(70, innerHeight * .18))) + 'px"></div><div data-roda></div><p class="sr-leg"></p><p class="sr-quem-lin" data-quem-lin></p>' +
         (op.novo ? '<div class="sr-pe"><button class="sr-btn" type="button" data-continuar>Continuar</button><button class="sr-leve" type="button" data-pular>Pular por enquanto</button></div>' : '<p class="sr-toque">toque no seu lado</p>') + '</section>' +
       '<section class="sr-tela" data-t="2"><div data-esp="2" style="flex:0 0 ' + Math.round(Math.min(150, innerHeight * .17)) + 'px"></div>' +
         '<div class="sr-escolha"><span data-sel></span><button type="button" data-trocar>Trocar</button></div><p class="sr-frase"></p><p class="sr-regra">' + REGRA + '</p>' +
@@ -356,7 +426,7 @@
         '<label class="sr-quando" data-quando hidden><span data-qrot>Data do pagamento</span><span class="sr-qcampo"><input type="date" data-qdata><i class="sr-qvazio" aria-hidden="true">Escolher a data</i></span></label></div>' +
         '<div class="sr-rodape" data-so-acompanha><button class="sr-btn" type="button" data-ok2>' + (op.novo ? 'Entrar no $pot' : 'Entrar') + '</button></div>' +
         '<div class="sr-rodape" data-com-valor hidden><button class="sr-btn" type="button" data-ok3 disabled>' + (op.novo ? 'Entrar no $pot' : 'Entrar') + '</button><button class="sr-leve" type="button" data-sem-data>Ainda não sei a data</button></div></section>' +
-      '<section class="sr-tela" data-t="3"><div data-esp="3" style="flex:0 0 ' + Math.round(innerHeight * .36) + 'px"></div><h1>Pronto.</h1><p class="sr-sub" data-pronto>Agora eu te mostro o dólar pelo seu lado.</p></section>' +
+      '<section class="sr-tela" data-t="3"><div data-esp="3" style="flex:0 0 ' + Math.round(innerHeight * .36) + 'px"></div><h1 data-pronto-h>Pronto.</h1><p class="sr-sub" data-pronto>Agora eu te mostro o dólar pelo seu lado.</p></section>' +
       // 16/12 (Diego): os avisos já saem ligados para quem tocar em Permitir. O iPhone e o Android só deixam ligar com o
       // toque da pessoa, então o pedido vem aqui, num passo da entrada, com o $pot dizendo para que servem.
       (op.novo && op.avisos ? '<section class="sr-tela sr-avisos" data-t="4"><div data-esp="4" style="flex:0 0 ' + Math.round(Math.min(200, innerHeight * .23)) + 'px"></div><h1>Posso te avisar?</h1>' +
@@ -383,28 +453,116 @@
     }
     window.addEventListener('resize', aoMudarJanela);
     var escolhido = null, valor = null, sentido = 'paga', moeda = 'USD', balao = T(1).querySelector('.sr-balao'), leg = T(1).querySelector('.sr-leg');
-    var inicial = 0;
-    if (op.atual && op.atual.objetivo) LADOS.forEach(function (l, i) { if (l.id === op.atual.objetivo) inicial = i; });
-    else if (op.atual && op.atual.lado) LADOS.forEach(function (l, i) { if (l.conta === op.atual.lado && !inicial) inicial = i; });
-
+    var SP = window.SpotPerfil;
+    var quem = quemDoPerfil(op.atual), lista = LADOS, inicial = 0, roda = null;
+    function montarRoda() {
+      lista = ladosDe(quem); inicial = 0;
+      if (op.atual && op.atual.objetivo) lista.forEach(function (l, i) { if (l.id === op.atual.objetivo) inicial = i; });
+      else if (op.atual && op.atual.lado) lista.forEach(function (l, i) { if (l.conta === op.atual.lado && !inicial) inicial = i; });
+      var nova = Roda(lista, function (i, antes) { leg.textContent = lista[i].s; ator.olhar(.9, (i - 4) / 8); if (antes >= 0) ator.pular(); }, escolher);
+      (roda ? roda.el : T(1).querySelector('[data-roda]')).replaceWith(nova.el); roda = nova;
+      var ql = T(1).querySelector('[data-quem-lin]');
+      ql.innerHTML = quem ? 'Você é ' + (quem === 'empresa' ? 'empresa' : 'pessoa') + '<button type="button" data-trocar-quem>trocar</button>' : '';
+      var tq = ql.querySelector('[data-trocar-quem]'); if (tq) tq.addEventListener('click', function () { balao.classList.remove('on'); irQuem(T(1)); });
+    }
     RODA_ABERTA = !!op.novo;
-    var roda = Roda(LADOS, function (i, antes) { leg.textContent = LADOS[i].s; ator.olhar(.9, (i - 4) / 8); if (antes >= 0) ator.pular(); }, escolher);
-    T(1).querySelector('[data-roda]').replaceWith(roda.el);
+    montarRoda();
+    var nomeDe = function () { var n = SP && SP.nome ? SP.nome() : ''; return n ? n.split(' ')[0] : ''; };
 
-    function irRoda(primeira) {
-      etapa(dentro, 1, op.direto ? 'Seu lado no dólar' : 'Falta pouco, são dois toques');
+    // ---------- nome e @ (18/12) ----------
+    var nomeIn = T('n').querySelector('[data-nome]'), arrIn = T('n').querySelector('[data-arr]'), arrSt = T('n').querySelector('[data-arr-st]'), sug = T('n').querySelector('[data-sug]'), okNome = T('n').querySelector('[data-ok-nome]');
+    var arrManual = false, arrEstado = '', tVer = null, verN = 0;
+    if (SP && SP.nome) { nomeIn.value = SP.nome(); arrIn.value = SP.arroba ? SP.arroba() : ''; arrManual = !!arrIn.value; }
+    function podeSeguir() { okNome.disabled = !nomeIn.value.trim() || (!!arrIn.value && arrEstado !== 'livre' && arrEstado !== 'rede'); }
+    function mostrarSug(l) {
+      sug.innerHTML = (l || []).map(function (x) { return '<button type="button" data-a="' + esc(x) + '">@' + esc(x) + '</button>'; }).join('');
+      [].forEach.call(sug.children, function (b) { b.addEventListener('click', function () { arrIn.value = b.dataset.a; arrManual = true; verificar(true); ator.pular(); }); });
+    }
+    function verificar(ja) {
+      clearTimeout(tVer); mostrarSug([]);
+      var a = SP.normArroba(arrIn.value), n = ++verN;
+      arrSt.className = 'sr-arr-st'; arrEstado = '';
+      if (!arrIn.value) { arrSt.textContent = ''; podeSeguir(); return; }
+      if (!SP.arrobaValido(a)) { arrEstado = 'invalido'; arrSt.textContent = 'Use de 3 a 20 letras ou números. Pode ter ponto e _.'; podeSeguir(); return; }
+      arrSt.textContent = 'Conferindo @' + a + '…'; podeSeguir();
+      tVer = setTimeout(function () {
+        SP.verArroba(a).then(function (j) {
+          if (n !== verN) return;
+          if (j.erro) { arrEstado = 'rede'; arrSt.textContent = 'Sem internet agora. Confiro o @' + a + ' quando ela voltar.'; }
+          else if (j.livre) { arrEstado = 'livre'; arrSt.innerHTML = I_OK + '<span><b>@' + esc(j.arroba) + '</b> ' + (j.seu ? 'é seu.' : 'está livre.') + '</span>'; }
+          else { arrEstado = 'ocupado'; arrSt.className = 'sr-arr-st ocupado'; arrSt.innerHTML = '<span><b>@' + esc(j.arroba || a) + '</b> já tem dono.' + (j.sugestoes && j.sugestoes.length ? ' Que tal um destes?' : '') + '</span>'; mostrarSug(j.sugestoes); }
+          podeSeguir();
+        });
+      }, ja ? 0 : 450);
+    }
+    // enquanto digita: minúsculas, sem acento e sem espaço (o ponto e o _ ficam)
+    var limparDig = function (v) { return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/^@+/, '').replace(/\s+/g, '.').replace(/[^a-z0-9._]/g, '').slice(0, 20); };
+    nomeIn.addEventListener('input', function () { if (!arrManual) { arrIn.value = SP.sugerirArroba(nomeIn.value); verificar(); } podeSeguir(); });
+    arrIn.addEventListener('input', function () { var v = limparDig(arrIn.value); if (v !== arrIn.value) arrIn.value = v; arrManual = !!v; verificar(); });
+    nomeIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); arrIn.focus(); } });
+    arrIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); try { arrIn.blur(); } catch (x) {} if (!okNome.disabled) okNome.click(); } });
+    [nomeIn, arrIn].forEach(function (inp) {
+      inp.addEventListener('focus', function () { T('n').classList.add('sr-digitando'); ator.el.style.transition = 'opacity .2s'; ator.el.style.opacity = '0'; });
+      inp.addEventListener('blur', function () { setTimeout(function () { if (document.activeElement !== nomeIn && document.activeElement !== arrIn) { T('n').classList.remove('sr-digitando'); ator.el.style.opacity = ''; } }, 150); });
+    });
+    okNome.addEventListener('click', function () {
+      if (okNome.disabled) return;
+      var nm = SP.definirNome(nomeIn.value), a = SP.normArroba(arrIn.value);
+      if (op.aoEvento) op.aoEvento('inicio/nome' + (a ? '/com-arroba' : ''));
+      if (!a) return irQuem(T('n'));
+      okNome.disabled = true; okNome.textContent = 'Guardando…';
+      SP.reservarArroba(a).then(function (j) {
+        okNome.textContent = 'Continuar';
+        if (j.erro === 'ocupado') { arrEstado = 'ocupado'; arrSt.className = 'sr-arr-st ocupado'; arrSt.innerHTML = '<span><b>@' + esc(a) + '</b> acabou de ganhar dono. Escolha outro.</span>'; mostrarSug(j.sugestoes); podeSeguir(); return; }
+        irQuem(T('n'));
+      });
+      return nm;
+    });
+    T('n').querySelector('[data-pular-nome]').addEventListener('click', function () { if (op.aoEvento) op.aoEvento('inicio/nome/pulou'); irQuem(T('n')); });
+    function irNome() {
+      etapa(dentro, 1, 'Seu nome'); mostrarX();
+      trocar(T(0), T('n'));
+      ator.livre(true); ator.estilo('wink'); ator.pos(X0 + 70, topo(112), 104, 650, MOLA); reLugar = function () { ator.pos(X0 + 70, topo(112), 104, 0); };
+      setTimeout(function () { ator.estilo('neutral'); }, 900);
+      if (arrIn.value) verificar(true); podeSeguir();
+    }
+
+    // ---------- Pessoa ou Empresa (18/12) ----------
+    function marcarQuem() { T('q').querySelectorAll('[data-quem]').forEach(function (b) { b.classList.toggle('on', b.dataset.quem === quem); b.setAttribute('aria-checked', b.dataset.quem === quem); }); }
+    function irQuem(de) {
+      etapa(dentro, op.direto ? 0 : 2, 'Pessoa ou empresa'); mostrarX();
+      var nm = nomeDe(); T('q').querySelector('[data-q-tit]').textContent = nm ? nm + ', você é pessoa ou empresa?' : 'Você é pessoa ou empresa?';
+      var d = T('n'); if (d.classList.contains('sr-digitando')) d.classList.remove('sr-digitando');
+      var foco = document.activeElement; if (foco && foco.blur && /INPUT/.test(foco.tagName)) foco.blur();
+      ator.el.style.opacity = '';
+      trocar(de, T('q')); marcarQuem();
+      ator.livre(true); ator.estilo('neutral'); ator.pos(X0 + 70, topo(112), 104, de ? 600 : 0, MOLA); reLugar = function () { ator.pos(X0 + 70, topo(112), 104, 0); };
+    }
+    T('q').querySelectorAll('[data-quem]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (!T('q').classList.contains('on')) return;
+        var mudou = quem !== b.dataset.quem; quem = b.dataset.quem; marcarQuem();
+        if (op.aoEvento) op.aoEvento('inicio/quem/' + quem);
+        if (mudou || !roda) montarRoda();
+        ator.pular(); ator.olhar(b.dataset.quem === 'empresa' ? .6 : -.4, .7);
+        setTimeout(function () { irRoda(false, T('q')); }, 380);
+      });
+    });
+
+    function irRoda(primeira, de) {
+      etapa(dentro, 1 + S, 'Seu lado no dólar');
       mostrarX();
-      trocar(primeira ? null : T(0), T(1));
+      trocar(primeira ? null : de || T(0), T(1));
       ator.livre(false); ator.estilo('neutral');
       setTimeout(function () {
         var r = roda.el.getBoundingClientRect();
         ator.pos(X0 + 58, r.top + 130 + 26 - 40, 92, primeira ? 0 : 650, MOLA);
         reLugar = function () { var r2 = roda.el.getBoundingClientRect(); ator.pos(X0 + 58, r2.top + 130 + 26 - 40, 92, 0); };
-        roda.ir(inicial, false); leg.textContent = LADOS[inicial].s;
+        roda.ir(inicial, false); leg.textContent = lista[inicial].s;
         setTimeout(function () { balao.classList.add('on'); }, primeira ? 0 : 400);
       }, primeira ? 30 : 300);
     }
-    if (op.direto) { irRoda(true); }
+    if (op.direto) { irQuem(null); }
     else {
       T(0).classList.add('on');
       ator.pos(X0 + L / 2, topo(Math.round(Math.min(150, innerHeight * .17))), larg0(L, innerHeight), 0);
@@ -416,24 +574,24 @@
         if (!T(0).classList.contains('on')) return;
         if (op.aoEvento) op.aoEvento('inicio/tocou-spot');
         ator.pular(); ator.estilo('wink');
-        setTimeout(function () { irRoda(false); }, 520);
+        setTimeout(function () { if (SP && SP.normArroba) irNome(); else irQuem(T(0)); }, 520);
       });
     }
     if (op.novo) {
-      var bc = T(0).querySelector('[data-conhecer]'); if (bc) bc.addEventListener('click', function () { if (!T(0).classList.contains('on')) return; if (op.aoEvento) op.aoEvento('inicio/conhecer'); ator.pular(); ator.estilo('wink'); setTimeout(function () { irRoda(false); }, 420); });
-      var sa = T(0).querySelector('[data-so-acomp]'); if (sa) sa.addEventListener('click', function () { escolhido = LADOS.filter(function (l) { return l.id === 'acompanha'; })[0]; if (op.aoEvento) op.aoEvento('inicio/so-acompanhar'); entrar(sa); });
+      var bc = T(0).querySelector('[data-conhecer]'); if (bc) bc.addEventListener('click', function () { if (!T(0).classList.contains('on')) return; if (op.aoEvento) op.aoEvento('inicio/conhecer'); ator.pular(); ator.estilo('wink'); setTimeout(function () { if (SP && SP.normArroba) irNome(); else irQuem(T(0)); }, 420); });
+      var sa = T(0).querySelector('[data-so-acomp]'); if (sa) sa.addEventListener('click', function () { escolhido = LADOS.filter(function (l) { return l.id === 'acompanha'; })[0]; S = 0; if (op.aoEvento) op.aoEvento('inicio/so-acompanhar'); entrar(sa); });
       var bco = T(1).querySelector('[data-continuar]'); if (bco) bco.addEventListener('click', function () { escolher(roda.atual() < 0 ? 0 : roda.atual()); });
       var bp = T(1).querySelector('[data-pular]'); if (bp) bp.addEventListener('click', function () { if (op.aoEvento) op.aoEvento('inicio/pular'); sair(null); });
     }
     function mostrarX() { var x = dentro.querySelector('[data-sair]'), d = dentro.querySelector('[data-data]'); x.hidden = false; d.style.display = 'none'; }
     function escolher(i) {
       if (!T(1).classList.contains('on')) return;
-      escolhido = LADOS[i]; balao.classList.remove('on');
+      escolhido = lista[i]; balao.classList.remove('on');
       if (op.aoEvento) op.aoEvento('inicio/lado/' + escolhido.id);
       ator.entrar(roda.opc(i), irResultado);
     }
     function irResultado(r) {
-      etapa(dentro, 2, ETAPAS === 4 ? 'Quase lá' : 'Último passo');
+      etapa(dentro, 2 + S, T(4) ? 'Quase lá' : 'Último passo');
       trocar(T(1), T(2));
       // 17/12 (Diego, TestFlight): o lado escolhido em destaque (título com o ícone), e o $pot leva na cabeça a figura do lado
       T(2).querySelector('[data-sel]').innerHTML = '<small>Seu lado</small><b>' + (IC_LADO[escolhido.id] ? '<svg viewBox="0 0 24 24" aria-hidden="true">' + IC_LADO[escolhido.id] + '</svg>' : '') + esc(escolhido.t) + '</b>';
@@ -537,7 +695,7 @@
     });
     T(2).querySelector('[data-trocar]').addEventListener('click', function () {
       pedirData(null); if (op.figura) try { op.figura(ator.svg, ator.pre, null); } catch (e) {}
-      trocar(T(2), T(1)); etapa(dentro, 1, 'Seu lado no dólar');
+      trocar(T(2), T(1)); etapa(dentro, 1 + S, 'Seu lado no dólar');
       var r = roda.el.getBoundingClientRect(); ator.pos(X0 + 58, r.top + 130 + 26 - 40, 92, 600, MOLA); reLugar = function () { var r2 = roda.el.getBoundingClientRect(); ator.pos(X0 + 58, r2.top + 130 + 26 - 40, 92, 0); };
       setTimeout(function () { balao.classList.add('on'); }, 400);
     });
@@ -570,25 +728,26 @@
     function entrar(alvo) {
       soltarCampo();
       if (entrando) return; entrando = true;
-      var p = { lado: escolhido.conta === 'acompanha' ? 'acompanha' : sentido, objetivo: escolhido.id, valor: escolhido.conta === 'acompanha' ? 0 : (valor || 0), moeda: moeda === 'BRL' && valor ? 'BRL' : undefined, em: Date.now() };
+      var p = { quem: quem || undefined, lado: escolhido.conta === 'acompanha' ? 'acompanha' : sentido, objetivo: escolhido.id, valor: escolhido.conta === 'acompanha' ? 0 : (valor || 0), moeda: moeda === 'BRL' && valor ? 'BRL' : undefined, em: Date.now() };
       if (p.valor && /^\d{4}-\d{2}-\d{2}$/.test(qdata.value)) p.data = qdata.value;
       if (op.aoEvento) op.aoEvento('inicio/entrou/' + escolhido.id + (p.data ? '/com-data' : ''));
       ator.entrar(alvo, function () {
         if (T(4)) return irAvisos(p);
         dentro.querySelector('[data-sair]').hidden = true;
-        etapa(dentro, 3, 'Tudo certo'); trocar(T(2), T(3));
+        etapa(dentro, 3 + S, 'Tudo certo'); var nm = nomeDe(); if (nm) T(3).querySelector('[data-pronto-h]').textContent = 'Pronto, ' + nm + '.';
+        trocar(T(2), T(3));
         setTimeout(function () { ator.surgir({ left: X0 + L / 2, top: innerHeight * .7, width: 0, height: 0 }, X0 + L / 2, topo(130), 150); reLugar = function () { ator.pos(X0 + L / 2, topo(130), 150, 0); }; ator.estilo('wink'); }, 200);
         setTimeout(function () { sair(p); }, 2300);
       });
     }
     function irAvisos(p) {
-      etapa(dentro, 3, 'Último passo');
+      etapa(dentro, 3 + S, 'Último passo');
       trocar(dentro.querySelector('.sr-tela.on'), T(4));
       setTimeout(function () { ator.surgir({ left: X0 + L / 2, top: innerHeight * .7, width: 0, height: 0 }, X0 + L / 2, topo(118), 128); reLugar = function () { ator.pos(X0 + L / 2, topo(118), 128, 0); }; ator.estilo('wide'); }, 200);
       var sim = T(4).querySelector('[data-av-sim]'), nao = T(4).querySelector('[data-av-nao]');
       var fim = function (ligou) {
         dentro.querySelector('[data-sair]').hidden = true;
-        etapa(dentro, 4, 'Tudo certo');
+        etapa(dentro, 4 + S, 'Tudo certo'); var nm2 = nomeDe(); if (nm2) T(3).querySelector('[data-pronto-h]').textContent = 'Pronto, ' + nm2 + '.';
         if (ligou) T(3).querySelector('[data-pronto]').textContent = 'Avisos ligados. Agora eu te mostro o dólar pelo seu lado.';
         trocar(T(4), T(3)); ator.estilo('wink');
         setTimeout(function () { sair(p); }, 2300);
@@ -741,5 +900,5 @@
     return { fechar: fechar };
   }
 
-  raiz.SpotRoda = { inicio: inicio, menu: menu, LADOS: LADOS };
+  raiz.SpotRoda = { inicio: inicio, menu: menu, LADOS: LADOS, ladosDe: ladosDe, quemDoPerfil: quemDoPerfil };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
