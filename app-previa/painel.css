@@ -3343,3 +3343,33 @@ body.em-web .as-entenda .spot-slot{position:relative;top:auto;right:auto;width:9
 .as-bt.as-bt-verde{border:0;background:#2FA866;color:#fff;min-height:50px}
 .as-bt.as-bt-verde:active{background:#278F57}
 @media (max-width:380px){.as-tit{font-size:23px}.as-bt{font-size:14px}.as-spot,body.em-web .as-entenda .spot-slot{width:84px}.as-total{font-size:34px}.as-quem-t small{font-size:12px}}
+/* 18/12 rodada 2 (Diego): Entenda maior e mais nítido; áudio, Por que mexeu e cartão do Diego menores; alerta com sino */
+.as-entenda{padding:20px 20px 18px}
+.as-entenda .as-rot{font-size:12.5px}
+.as-tit{margin-top:14px;font-size:32px;line-height:1.1}
+.as-entenda .as-leve{margin-top:8px;font-size:17px;line-height:1.4;color:#C9D0D8}
+body.em-web .as-entenda .spot-slot{width:104px;min-height:108px}
+.as-bts{margin-top:14px;gap:8px}
+.as-bt{min-height:42px;border-radius:12px;font-size:13.5px}
+.as-audio{padding:0 10px;gap:8px}
+.as-audio img{width:26px;height:26px}
+.as-au-t b{font-size:13.5px}.as-au-t small{font-size:11px}
+.as-pq .ag2-seta{width:12px;height:12px}
+.as-quem{padding:10px 14px;gap:10px;border-radius:16px}
+.as-quem img{width:40px;height:40px;border-width:1.5px;box-shadow:0 0 0 2px rgba(47,107,255,.35)}
+.as-quem-t b{font-size:14px}.as-quem-t small{font-size:12px}
+.as-quem-bt{font-size:13px}
+.as-al-ic svg{stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:380px){.as-tit{font-size:28px}.as-entenda .as-leve{font-size:16px}body.em-web .as-entenda .spot-slot{width:90px}}
+/* o $pot fica no canto de cima; o título passa por baixo dele na largura toda (texto grande sem quebrar) */
+.as-entenda{display:block}
+body.em-web .as-entenda .spot-slot{position:absolute;top:8px;right:12px;width:100px;min-height:0;margin:0}
+.as-entenda .as-rot{letter-spacing:.1em;padding-right:96px}
+.as-entenda .as-tit{margin-top:46px}
+@media (max-width:380px){.as-entenda .as-rot{font-size:11.5px}.as-entenda .as-tit{margin-top:40px}}
+/* 18/12 (Diego): no áudio só o microfone ao fundo, sem a foto dele (a foto já está no cartão de baixo) */
+.as-au-play{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:rgba(61,220,132,.18);border:1.5px solid #3DDC84;flex:0 0 auto}
+.as-au-play .ma-play{margin-left:2px}
+.as-au-fundo{opacity:.75}
+body.em-web .as-entenda .spot-slot{top:30px;right:14px}
+.as-entenda .as-tit{margin-top:40px}

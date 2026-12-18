@@ -32,11 +32,12 @@
         alertas: '<path d="M8 3.5v3M8 16v4.5"/><rect x="5.5" y="6.5" width="5" height="9.5" rx="1.2"/><path d="M16 7v3.5M16 17.5v3"/><rect x="13.5" y="10.5" width="5" height="7" rx="1.2" fill="currentColor"/>',
         meu: '<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="4" y="7.5" width="16.5" height="12" rx="2.5"/><path d="M20.5 11.5h-4a2 2 0 0 0 0 4h4"/><circle cx="16.6" cy="13.5" r=".6" fill="currentColor"/>'
       };
+      if (nomeMeu()) IC.meu = nomeMeu().ic;
       // 15/12 (Diego): a doca nova tem Agora, Mesa, Agenda (o Vem aí volta como aba) e Meu dólar
       if (AG2) {
         var tv = document.getElementById('t-vem'); if (tv) tv.textContent = 'Agenda';
         // 15/12 (Diego): Meu dólar vira aba de verdade (antes abria a folha)
-        if (!document.getElementById('t-meu')) { var tm = document.createElement('button'); tm.className = 'tab'; tm.type = 'button'; tm.id = 't-meu'; tm.setAttribute('role', 'tab'); tm.setAttribute('aria-controls', 'p-meu'); tm.setAttribute('aria-selected', 'false'); tm.tabIndex = -1; tm.textContent = 'Meu dólar'; tw.querySelector('.tabbar').appendChild(tm); }
+        if (!document.getElementById('t-meu')) { var tm = document.createElement('button'); tm.className = 'tab'; tm.type = 'button'; tm.id = 't-meu'; tm.setAttribute('role', 'tab'); tm.setAttribute('aria-controls', 'p-meu'); tm.setAttribute('aria-selected', 'false'); tm.tabIndex = -1; tm.textContent = nomeMeu() ? nomeMeu().aba : 'Meu dólar'; tw.querySelector('.tabbar').appendChild(tm); }
         var pc = document.getElementById('p-consulta'); if (pc && !document.getElementById('p-meu')) { var pm = document.createElement('section'); pm.className = 'pane'; pm.id = 'p-meu'; pm.setAttribute('role', 'tabpanel'); pm.setAttribute('aria-labelledby', 't-meu'); pm.hidden = true; pc.parentNode.insertBefore(pm, pc.nextSibling); }
       }
       // 08/12 (Diego): a doca fica com Agora, Mesa e Alertas. Mexeu saiu (a Mesa já tem tudo); Vem aí e Consulta
@@ -383,18 +384,28 @@
   // 18/12 (Diego, desenho do GPT): "Tela simples" para quem é leigo. Três cartões: quanto está o dólar, quanto vale o MEU
   // dólar (com o alerta de preço) e por que mexeu, com o áudio do Diego. Sem gráfico, sem Selic/Fed. O botão do topo troca
   // entre a tela simples e a completa; a escolha fica guardada no aparelho (spot-tela)
+  // 18/12 (Diego): "Meu dólar" com carteira e um valor grande em reais pode parecer saldo. Prévia com dois nomes para ele
+  // escolher: Meu objetivo (aba Objetivo, ícone de alvo; padrão) ou Minha simulação (aba Simular, calculadora).
+  // spot-nome-meu = objetivo | simulacao | dolar (volta ao nome antigo)
+  function nomeMeu() {
+    var k; try { k = localStorage.getItem('spot-nome-meu'); } catch (e) {}
+    if (k === 'dolar') return null;
+    if (k === 'simulacao') return { aba: 'Simular', tit: 'Minha simulação', ic: '<rect x="5" y="3" width="14" height="18" rx="2.5"/><rect x="8" y="6" width="8" height="3.5" rx=".8"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/>' };
+    return { aba: 'Objetivo', tit: 'Meu objetivo', ic: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/>' };
+  }
   function telaSimples() { try { return AG2 && localStorage.getItem('spot-tela') === 'simples'; } catch (e) { return false; } }
   var IC_LAPIS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>';
-  var IC_ALVO = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>';
+  var IC_ALVO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>'; // sino: o alvo ficou para o Objetivo
   var IC_INFO = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".9" fill="currentColor" stroke="none"/></svg>';
   var IC_TIPO = {
     viagem: '<path d="M10.5 13.5 4 11l1.5-1.5 7 1L16.8 6c.9-.9 2.4-1.1 3.1-.4.7.7.5 2.2-.4 3.1L15 13l1 7-1.5 1.5-2.5-6.5-3.5 3.3V21l-1.5-1.5L6 16.5l-3-1.5L4.5 13.5H7z"/>',
     pagar: '<path d="M12 19V5M6 11l6-6 6 6"/>', receber: '<path d="M12 5v14M6 13l6 6 6-6"/>'
   };
+  function rotMeu() { var n = nomeMeu(); return n ? '<svg class="ag2-ric" viewBox="0 0 24 24" aria-hidden="true">' + n.ic + '</svg>' + n.tit : icRot('meu') + 'Meu dólar'; }
   function cartaoMeuSimples(d) {
     var p = contaDoTopo(), c = d.cotacao, cot = c && c.valor != null ? c.valor : null;
     if (!p || !p.valor || cot == null)
-      return '<section class="as-card as-meu as-vazio"><div class="as-rot">' + icRot('meu') + 'Meu dólar</div>' +
+      return '<section class="as-card as-meu as-vazio"><div class="as-rot">' + rotMeu() + '</div>' +
         '<p class="as-perg">Quanto vai custar o seu dólar?</p><p class="as-leve">Anote o valor da viagem, do pagamento ou do recebimento e veja a conta todo dia.</p>' +
         '<button type="button" class="as-bt as-bt-verde" data-meu>Anotar valor</button></section>';
     var v0 = p.origem === 'venc' ? vencs().filter(function (x) { return x.id === p.id; })[0] : null;
@@ -404,11 +415,11 @@
     var origem = (emBRL(p) ? 'R$ ' : 'US$ ') + F.num(p.valor, 0);
     var al = alertas()[0];
     var alLinha = al ? '<span class="as-al-v">' + esc('R$ ' + F.num(al.valor != null ? al.valor : al.taxa, 2)) + '</span><span class="as-al-a">Ver' + SETA_D + '</span>' : '<span class="as-al-a">Criar' + SETA_D + '</span>';
-    return '<section class="as-card as-meu"><div class="as-meu-h"><div class="as-rot">' + icRot('meu') + 'Meu dólar</div>' +
+    return '<section class="as-card as-meu"><div class="as-meu-h"><div class="as-rot">' + rotMeu() + '</div>' +
       '<button type="button" class="as-tipo" data-meu><svg viewBox="0 0 24 24" aria-hidden="true">' + IC_TIPO[tipo] + '</svg>' + esc(TIPOS_FLUXO[tipo].t.replace('Pagar ou enviar', 'Pagamento')) + '<svg class="as-tipo-s" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.6l3 3 3-3"/></svg></button></div>' +
       '<button type="button" class="as-origem" data-meu aria-label="Mudar o valor anotado">' + esc(origem) + IC_LAPIS + '</button>' +
       '<b class="as-total">' + esc(total) + '</b>' +
-      '<div class="as-est"><button type="button" class="as-est-i" data-as-info>' + (cc.verbo1 === 'vale' ? 'Valeria hoje' : 'Estimativa de hoje') + IC_INFO + '</button></div>' +
+      '<div class="as-est"><button type="button" class="as-est-i" data-as-info>' + 'Valor estimado' + IC_INFO + '</button></div>' +
       (df && Math.abs(df.v) >= 1 && p.em ? '<div class="as-dif"><i class="selo-var c-' + df.cls + '">' + (df.v > 0 ? '▲ ' : '▼ ') + esc(df.txt.replace(/ a (mais|menos)$/, '')) + '</i><span>desde ' + esc(quandoAnotou(p.em)) + '</span></div>' : '') +
       '<button type="button" class="as-alerta" data-mu-alerta><span class="as-al-ic">' + IC_ALVO + '</span><span class="as-al-t">Alerta de preço</span>' + alLinha + '</button></section>';
   }
@@ -418,7 +429,7 @@
     var tit = v == null ? 'Dólar sem negócio agora.' : lado ? 'Dólar de lado.' : sg === 'up' ? 'Dólar em alta.' : 'Dólar em queda.';
     var sub = v == null ? '' : (fechado ? (lado ? 'Fechou quase estável, ' : sg === 'up' ? 'Fechou ' + F.pct(Math.abs(v)) + ' mais caro ' : 'Fechou ' + F.pct(Math.abs(v)) + ' mais barato ') : (lado ? 'Quase estável ' : sg === 'up' ? F.pct(Math.abs(v)) + ' mais caro ' : F.pct(Math.abs(v)) + ' mais barato ')) + refDia(d).que + '.';
     var au = midiaDoDia(hojeData(d)).filter(function (m) { return m.tipo === 'audio'; }).pop();
-    var btAudio = au ? '<button type="button" class="as-bt as-audio" data-midia="' + esc(au.id) + '"><span class="as-au-fundo" aria-hidden="true"></span><img src="imagens/diego.jpg" alt=""><span class="as-au-t"><b>Áudio</b><small><i class="ma-play"></i>' + esc(au.dur || 'Áudio') + '</small></span></button>' : '';
+    var btAudio = au ? '<button type="button" class="as-bt as-audio" data-midia="' + esc(au.id) + '"><span class="as-au-fundo" aria-hidden="true"></span><span class="as-au-play" aria-hidden="true"><i class="ma-play"></i></span><span class="as-au-t"><b>Áudio</b><small>' + esc(au.dur || 'Áudio') + '</small></span></button>' : '';
     return '<section class="as-card as-entenda"><div class="as-ent-txt"><div class="as-rot">' + icRot('entenda') + 'Entenda o movimento</div>' +
       '<p class="as-tit">' + esc(tit) + '</p>' + (sub ? '<p class="as-leve">' + esc(sub) + '</p>' : '') + '</div><div class="spot-slot as-spot" id="spot-slot"></div>' +
       '<div class="as-bts' + (au ? '' : ' so-um') + '"><button type="button" class="as-bt as-pq" data-fatos-ir>Por que mexeu?' + SETA_D + '</button>' + btAudio + '</div></section>';
@@ -431,13 +442,13 @@
       (tem ? '<div class="ag2-preco as-preco"><span class="rs">R$</span><b>' + F.num(c.valor, d._viva ? 4 : (c.casas || 3)) + '</b>' + (v != null ? '<span class="ag2-var selo-var c-' + sg + '"><svg viewBox="0 0 20 20">' + seta + '</svg>' + (sg === 'eq' ? F.pct(v, true) : F.pct(Math.abs(v))) + '</span>' : '') + '</div>' +
         '<div class="atualizado' + (d._viva ? '' : ' parado') + '"><i aria-hidden="true"></i>' + linhaAtualizado(d, c) + '</div>' : '<div class="ag2-preco indisp">Dado indisponível</div>') + '</section>';
     $('#p-agora').innerHTML = blocoAviso(d) + '<div class="as-tela">' + dolar + cartaoMeuSimples(d) + cartaoEntendaSimples(d) +
-      '<button type="button" class="as-card as-quem" data-quem><img src="imagens/diego.jpg" alt="" width="56" height="56"><span class="as-quem-t"><b>Diego Cordeiro</b><small>Assessor de câmbio da Mesa</small></span><span class="as-quem-bt">Falar' + SETA_D + '</span></button>' +
+      '<button type="button" class="as-card as-quem" data-quem><img src="imagens/diego.jpg" alt="" width="40" height="40"><span class="as-quem-t"><b>Diego Cordeiro</b><small>Assessor de câmbio da Mesa</small></span><span class="as-quem-bt">Falar' + SETA_D + '</span></button>' +
       RODAPE_TXT + '</div>';
     if (conversa) { conversa.pausar(true); conversa = null; }
     estado.relogioBase = Date.now(); colocarSpot(); tictac();
   }
   document.addEventListener('click', function (e) {
-    if (e.target.closest('[data-as-info]')) { e.stopPropagation(); if (spot && spot.avisar) spot.avisar('Estimativa', 'É a conta com o dólar de agora. Na hora da operação a taxa é outra. Fale com a Mesa para assessorar você na sua operação.'); return; }
+    if (e.target.closest('[data-as-info]')) { e.stopPropagation(); if (spot && spot.avisar) spot.avisar('Valor estimado', 'Simulação baseada na cotação de referência, sem custos e impostos da operação. O app não mantém saldo nem realiza operações de câmbio.'); return; }
     var tt = e.target.closest('[data-trocar-tela]'); if (!tt) return;
     e.stopPropagation();
     var simples = !telaSimples();
