@@ -561,6 +561,8 @@
     }
     // 18/12 (Diego): sem sobra entre o rodapé e a barra de baixo. O Entenda fica de um tamanho só e cresce até preencher
     var sobra = limite() - fim(); if (sobra > 2) t.style.minHeight = (t.offsetHeight + sobra - 2) + 'px';
+    // 18/12 noite (Diego, TestFlight): se nem com os cortes coube (texto grande), a tela rola até o rodapé sair de trás da barra
+    var pane = $('#p-agora'); if (pane) pane.classList.toggle('as-rola', fim() > limite() + 1);
   }
   addEventListener('resize', function () { if (telaSimples() && estado.aba === 'agora') caberSimples(); });
   document.addEventListener('click', function (e) {

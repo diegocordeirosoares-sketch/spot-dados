@@ -56,6 +56,17 @@ const FOTO = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAAB
     ok(!r.simples, 'sem escolha, abre a tela completa');
     ok(!r.eu, 'a foto da pessoa só aparece na tela simples');
     await ctx.close(); }
+  // 4. 18/12 noite (Diego, TestFlight): texto grande que não cabe nem com os cortes deixa rolar até o rodapé sair de trás da barra
+  { const { p, ctx } = await abrir(393, 759, { 'spot-tela': 'simples', 'spot-vencs': conta('paga') });
+    await p.evaluate(() => { const e = document.querySelector('.as-entenda .as-tit'), x = document.createElement('div'); x.style.cssText = 'font-size:15px;line-height:1.4';
+      x.textContent = 'O dólar abriu em alta com o exterior, virou depois do leilão do Banco Central e terminou perto da mínima do dia. '.repeat(5); e.after(x); dispatchEvent(new Event('resize')); });
+    await p.waitForTimeout(500);
+    const r = await p.evaluate(() => { const rol = document.querySelector('#rolagem'); rol.scrollTop = 1e6; const t = document.querySelector('.as-tela'), d = document.querySelector('.tabs-wrap.doca .tabbar');
+      return { fim: t.lastElementChild.getBoundingClientRect().bottom, doca: d ? d.getBoundingClientRect().top : innerHeight }; });
+    ok(r.fim <= r.doca - 20 + 1, 'texto grande: a tela rola até o rodapé ficar acima da barra (fim ' + Math.round(r.fim) + ', doca ' + Math.round(r.doca) + ')');
+    const tit = await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.as-entenda .as-tit')).fontSize));
+    ok(tit <= 24, 'título do Entenda ("Dólar de lado") com no máximo 24 px: ' + tit);
+    await ctx.close(); }
   await b.close();
   console.log(falhas ? falhas + ' FALHA(S)' : 'tudo ok'); process.exit(falhas ? 1 : 0);
 })().catch(e => { console.log('ERRO', e); process.exit(1); });
