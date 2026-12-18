@@ -79,7 +79,17 @@
       "criadoEm": "2026-12-18T11:12:40-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-18T11:12:40-03:00"
+    },
+    {
+      "id": "20261218-115043-expectativa-dado-862d",
+      "tipo": "expectativa-dado",
+      "titulo": "Expectativa · Confiança do consumidor nos EUA (12h)",
+      "texto": "*EXPECTATIVA - Confiança do consumidor nos EUA (12h) - 18/12*\n\n*Dólar agora:* leve alta (+0,2%)\n\n*O que sai:* leitura final de dezembro da pesquisa da Universidade de Michigan, com o ânimo do consumidor e a inflação que ele espera para os próximos 12 meses.\n\n*O que observar*\n• *Expectativa de inflação mais alta* → reforça a aposta em juros maiores nos EUA, fortalece o dólar ▲\n• *Expectativa de inflação menor ou consumidor desanimado* → alivia a pressão sobre os juros, enfraquece o dólar ▼\n\n*Às 14h30:* Tesouro apresenta o plano de dívida para 2027.",
+      "resumo": "Às 12h sai a confiança do consumidor nos EUA: o que observar para o dólar",
+      "criadoEm": "2026-12-18T11:50:43-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-18T11:50:43-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-18T11:12:40-03:00"
+  "atualizadoEm": "2026-12-18T11:50:43-03:00"
 }
