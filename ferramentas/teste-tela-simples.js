@@ -84,6 +84,22 @@ const FOTO = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAAB
     ok(/[.!?]$/.test(r.txt) && !/…$/.test(r.txt) && r.txt.length <= 230, nome + ', fala longa: termina em frase inteira e não passa de 220 letras (' + r.txt.length + ')');
     await ctx.close();
   }
+  // 6. 18/12 noite (composição do GPT aprovada pelo Diego): finalidade escolhida com a outra opção na seta, selo com o período,
+  //    alerta com a condição e ⓘ ao lado da data com a taxa de quando anotou
+  { const { p, ctx } = await abrir(393, 759, { 'spot-tela': 'simples', 'spot-vencs': conta('paga'), 'spot-alertas': JSON.stringify([{ valor: 5.78, dir: 'acima', criadoEm: Date.now() }]) });
+    const r = await p.evaluate(() => ({ fin: (document.querySelector('.as-fin') || {}).textContent || '', per: (document.querySelector('.as-var2 small') || {}).textContent || '',
+      al: (document.querySelector('.as-al-v') || {}).textContent || '', bt: (document.querySelector('[data-trocar-tela] span') || {}).textContent || '' }));
+    ok(r.fin === 'Viagem', 'Meu objetivo mostra a finalidade escolhida: ' + r.fin);
+    ok(/^(no dia|desde \S+)$/.test(r.per), 'o selo da variação diz o período: ' + r.per);
+    ok(/Acima de\s*R\$ 5,78/.test(r.al), 'o alerta mostra a condição e a taxa: ' + r.al);
+    ok(r.bt === 'Ver gráfico', 'o botão do topo diz Ver gráfico: ' + r.bt);
+    await p.click('[data-as-fin]'); await p.waitForTimeout(200);
+    const ops = await p.evaluate(() => [...document.querySelectorAll('[data-as-fin-op]')].map(b => b.firstChild.textContent));
+    ok(ops.length === 1 && ops[0] === 'Recebimento', 'a seta mostra só a outra opção (Recebimento): ' + ops.join(','));
+    await p.mouse.click(5, 300); await p.waitForTimeout(200);
+    const anot = await p.evaluate(() => { const b = document.querySelector('[data-as-anot]'); return b ? b.getAttribute('data-as-anot') + ' ' + b.textContent.trim() : ''; });
+    ok(anot.indexOf('9,000') === 0, 'ⓘ sem texto ao lado da data guarda a taxa de quando anotou: ' + anot);
+    await ctx.close(); }
   await b.close();
   console.log(falhas ? falhas + ' FALHA(S)' : 'tudo ok'); process.exit(falhas ? 1 : 0);
 })().catch(e => { console.log('ERRO', e); process.exit(1); });
