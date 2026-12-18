@@ -3279,3 +3279,7 @@ body.ag2 .mu-ct .md-fdata{margin-right:2px}
    O título sobe para a parte da faixa que já se apaga (os 20% de baixo) */
 body.ag2:not(.largo) #p-mesa .mc-novo .mc-foto.mc-faixa{margin-bottom:-16px}
 body.ag2:not(.largo) #p-mesa .mc-novo.com-faixa .mc-cab{padding-top:4px!important;position:relative}
+/* 18/12 (Diego): aviso do $pot de que tem áudio do dia; o $pot também é botão de ouvir */
+.au-spot{border:0;background:none;padding:0;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.au-ouvir{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.au-ouvir .au-play{width:14px;height:14px;fill:currentColor;flex:none}
