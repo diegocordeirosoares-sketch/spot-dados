@@ -32,7 +32,17 @@
       "criadoEm": "2026-12-18T07:00:18-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-18T07:00:18-03:00"
+    },
+    {
+      "id": "20261218-082041-expectativa-dado-40cf",
+      "tipo": "expectativa-dado",
+      "titulo": "Expectativa · Contas externas de novembro (8h30)",
+      "texto": "*EXPECTATIVA - Contas externas de novembro (8h30) - 18/12*\n\n*Ontem, no relatório do Banco Central*\n• *Déficit nas contas externas em 2026:* projeção subiu para US$ 65 bilhões\n• *Investimento estrangeiro direto em 2026:* projeção subiu para US$ 90 bilhões\n\n*O que observar*\n• *Déficit menor ou investimento estrangeiro forte* → mais dólar entrando no país, favorece o real ▼\n• *Déficit maior ou investimento fraco* → menos dólar entrando, pesa contra o real ▲\n\n*Às 11h:* arrecadação federal de novembro.\n\n_O mercado de câmbio abre às 9h._",
+      "resumo": "Às 8h30 saem as contas externas de novembro: o que observar para o dólar",
+      "criadoEm": "2026-12-18T08:20:41-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-18T08:20:41-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-18T07:00:18-03:00"
+  "atualizadoEm": "2026-12-18T08:20:41-03:00"
 }
