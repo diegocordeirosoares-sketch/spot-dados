@@ -33,9 +33,12 @@ const FX = n => fs.readFileSync(path.join(__dirname, 'fixtures', n));
   ok(/300/.test(hero.v), 'cartão Seu dólar com a conta que vence primeiro em destaque (' + hero.v + ')');
   ok(/2 contas/.test(hero.todas) && /650 mil/.test(hero.todas) && /Ver todas/.test(hero.todas), 'pé do cartão diz que há 2 contas que somam US$ 650 mil (' + hero.todas + ')');
   ok(hero.visivel && hero.dentro, 'o pé aparece na tela, dentro do cartão');
+  // 18/12 (Diego, TestFlight): o título da aba e da lista é "Meu objetivo", não "Meu dólar"
+  const tit = await p.evaluate(() => (document.querySelector('#p-meu .mu-cab h1') || {}).textContent);
+  ok(tit === 'Meu objetivo', 'título da aba é "Meu objetivo" (' + tit + ')');
   await p.click('#p-meu .mu-hero'); await p.waitForTimeout(900);
   let r = await p.evaluate(() => ({ t: document.querySelector('#md h3').textContent, n: document.querySelectorAll('#md [data-md-abrir]').length }));
-  ok(r.t === 'Meu dólar' && r.n === 3, 'tocar no cartão abre o Meu dólar com todas as contas (' + r.t + ', ' + r.n + ')');
+  ok(r.t === 'Meu objetivo' && r.n === 3, 'tocar no cartão abre o Meu objetivo com todas as contas (' + r.t + ', ' + r.n + ')');
   // 18/12 (Diego): a lista usa a mesma folhinha da Sua conta (mês, dia e dia da semana), não a caixinha "10 DEZ"
   r = await p.evaluate(() => [...document.querySelectorAll('#md .md-linha')].map(l => { const f = l.querySelector('.fdata'); return f ? [...f.children].map(c => c.textContent).join('|') : 'sem folhinha'; }));
   ok(r.length === 3 && r.every(x => /^[A-Z]{3}\|\d{1,2}\|[A-Z]{3}$/.test(x)), 'cada conta da lista tem a folhinha mês | dia | dia da semana (' + r.join(', ') + ')');
@@ -46,7 +49,7 @@ const FX = n => fs.readFileSync(path.join(__dirname, 'fixtures', n));
   ok(r.t === 'Sua conta' && /Viagem/.test(r.c) && r.volta, 'tocar numa conta abre a Sua conta dela, com volta (' + r.c + ')');
   await p.click('#md [data-md-voltar]'); await p.waitForTimeout(500);
   r = await p.evaluate(() => ({ t: document.querySelector('#md h3').textContent, n: document.querySelectorAll('#md [data-md-abrir]').length }));
-  ok(r.t === 'Meu dólar' && r.n === 3, '"Todas as contas" volta para a lista');
+  ok(r.t === 'Meu objetivo' && r.n === 3, '"Todas as contas" volta para a lista');
   // conta nova com data que já passou
   await p.click('#md [data-md-form="venc"]'); await p.waitForTimeout(500);
   await p.fill('#md #f-valor', '1.000.000'); await p.fill('#md #f-data', '2026-12-10'); await p.click('#md #f-ok'); await p.waitForTimeout(500);

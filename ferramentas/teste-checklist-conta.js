@@ -60,7 +60,7 @@ async function abrirCheck(p) { await p.evaluate(() => { const f = document.query
   // 5) sem nada anotado: aí sim, convida a anotar
   ({ p, ctx } = await abrir(b, { 'spot-perfil': PERFIL }));
   t = await abrirCheck(p);
-  ok(/Anote em Meu dólar/.test(t), 'sem conta nenhuma: convida a anotar');
+  ok(/Anote em Meu objetivo/.test(t), 'sem conta nenhuma: convida a anotar');
   await ctx.close();
   await b.close();
   console.log(falhas ? falhas + ' falha(s)' : 'TUDO CERTO'); process.exit(falhas ? 1 : 0);
