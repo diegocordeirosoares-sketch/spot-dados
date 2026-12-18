@@ -3536,3 +3536,6 @@ body.em-web.ag2 .as-tela .as-quem{border:0 !important;background:transparent !im
 body.em-web.ag2 .as-tela.aperta2 .rodape{margin-top:-9px}
 .as-dif span{white-space:nowrap}@media (max-width:380px){.as-dif{font-size:12.5px;gap:8px}.as-dif span b{font-size:16px}.as-dif .selo-var{font-size:12.5px;padding:5px 8px}}
 .as-entenda.as-novo .as-tit{margin-top:10px}
+/* 18/12 (Diego): a foto da nota (Franklin) ao fundo do Dólar à vista, como na tela completa */
+body.em-web.ag2 #p-agora .as-dolar{isolation:isolate}
+body.em-web.ag2 #p-agora .as-dolar:before{content:"";position:absolute;z-index:-1;right:96px;top:-18px;width:160px;height:200px;background:url(imagens/nota-franklin.png) center 0/cover no-repeat;opacity:.13;pointer-events:none;-webkit-mask-image:radial-gradient(closest-side,#000 55%,transparent);mask-image:radial-gradient(closest-side,#000 55%,transparent)}
