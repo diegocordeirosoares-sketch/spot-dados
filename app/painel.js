@@ -5985,16 +5985,16 @@
   // não entra no meio de um toque: espera 6 s sem a pessoa mexer na tela
   var ultToque = 0; if (EM_WEB) ['pointerdown', 'touchstart', 'keydown', 'scroll'].forEach(function (ev) { document.addEventListener(ev, function () { ultToque = Date.now(); }, { capture: true, passive: true }); });
   function avisarAudio(origem) {
-    var a = podeAvisarAudio(); if (!a || ocupado() || Date.now() - ultToque < 6000 || document.querySelector('.rc-fundo, .sroda, .tour')) return false;
+    var a = podeAvisarAudio(); if (!a || ocupado() || Date.now() - ultToque < 6000 || podeConvidar() || document.querySelector('.rc-fundo, .sroda, .tour')) return false;
     var r = retSpot(); if (!r) return false;
     var g = regAvisoAudio(a); g.n = (g.n || 0) + 1; g.ult = Date.now(); gravarAvisoAudio(g);
     conta('aviso-audio/' + (origem || 'abertura') + '-' + g.n);
     if (conversa) conversa.pausar(true);
-    var o = document.createElement('div'); o.className = 'rc-fundo cvt-fundo au-fundo';
+    var o = document.createElement('div'); o.className = 'rc-fundo au-fundo';
     var sp = document.createElement('button'); sp.type = 'button'; sp.className = 'rc-spot au-spot'; sp.setAttribute('aria-label', 'Ouvir o áudio do Diego'); sp.setAttribute('data-au-ouvir', ''); sp.innerHTML = SpotDesenho.svg('rc-');
     sp.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
     var dur = a.duracaoSeg ? ' · ' + (a.duracaoSeg >= 60 ? Math.round(a.duracaoSeg / 60) + ' min' : a.duracaoSeg + ' s') : '';
-    var b = document.createElement('div'); b.className = 'sp-recado sp-convite au-aviso'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', 'Áudio do Diego de hoje');
+    var b = document.createElement('div'); b.className = 'sp-recado au-aviso'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', 'Áudio do Diego de hoje');
     b.innerHTML = '<div class="spr-corpo"><span class="spr-t">Tem áudio do Diego de hoje. Quer ouvir?</span>' +
       '<small>' + esc(a.titulo || 'Áudio do Diego') + ' · ' + horaDe(a.em) + dur + '</small>' +
       '<div class="cvt-bts"><button type="button" class="cvt-sim au-ouvir" data-au-ouvir>' + PLAY.split('</svg>')[0].replace('class="i-play"', 'class="au-play"') + '</svg>' + 'Ouvir agora</button><button type="button" class="cvt-nao" data-au-hoje>Hoje não</button></div></div>';
