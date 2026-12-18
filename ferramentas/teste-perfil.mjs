@@ -37,7 +37,7 @@ const b = await chromium.launch();
 // ---------- celular 1: pergunta do apelido, perfil, e-mail com código, telefone
 const p1 = await celular(b, 'cel1', { ...base, 'spot-perfil': JSON.stringify({ lado: 'paga', objetivo: 'paga', valor: 50000 }), 'spot-vencs': JSON.stringify([{ id: 'v1', lado: 'paga', valor: 20000, data: '2027-01-15', desc: 'Fornecedor', em: 1 }]) });
 await p1.clock.runFor(12500); await p1.waitForTimeout(600);
-ok(await p1.locator('#folha:not([hidden]) h3', { hasText: 'Como você quer ser chamado?' }).count() === 1, 'o $pot pergunta o apelido uma vez, depois de alguns segundos');
+ok(await p1.locator('#folha:not([hidden]) h3', { hasText: 'Como posso te chamar?' }).count() === 1, 'o $pot pergunta o apelido uma vez, depois de alguns segundos');
 await p1.screenshot({ path: PASTA + '/1-pergunta-apelido.png' });
 ok(/Passo 1 de 3/.test(await p1.textContent('.pf-prog small')) && await p1.locator('.pf-barra b').count() === 3, 'a pergunta é o passo 1 de 3, com a barra do quanto falta');
 await p1.fill('#pf-apelido', '@ana.souza'); await p1.click('#pf-ok'); await p1.waitForTimeout(500);

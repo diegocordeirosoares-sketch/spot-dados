@@ -3335,6 +3335,13 @@
     alivio: { paga: 'Alívio para quem importa: o dólar devolveu parte da alta do dia.', recebe: 'Quem exporta vê parte do ganho do dia ficar para trás.' },
     queda: { paga: 'Quem importa paga menos em reais com o dólar mais baixo.', recebe: 'Quem exporta recebe menos em reais com o dólar mais baixo.' }
   };
+  // 18/12 (Diego): para Pessoa, o recado fala de quem paga ou recebe em dólar, não de importação e exportação
+  var NSM_PESSOA = {
+    alta: { paga: 'Quem paga em dólar gasta mais em reais com o dólar assim.', recebe: 'Quem recebe em dólar fica com mais reais com o dólar assim.' },
+    alivio: { paga: 'Alívio para quem paga em dólar: o dólar devolveu parte da alta do dia.', recebe: 'Quem recebe em dólar vê parte do ganho do dia ficar para trás.' },
+    queda: { paga: 'Quem paga em dólar gasta menos em reais com o dólar mais baixo.', recebe: 'Quem recebe em dólar fica com menos reais com o dólar mais baixo.' }
+  };
+  function quemSou() { return window.SpotRoda && SpotRoda.quemDoPerfil ? SpotRoda.quemDoPerfil(perfil()) : null; }
   function sentidoDoTexto(t) {
     // fechamento: vale o sentido do dia inteiro, não as frases de dentro do texto
     if (/fechamento/i.test(t.titulo || '')) { var cq = estado.dados && estado.dados.cotacao, vf = cq && cq.valor != null && cq.fechamentoAnterior ? (cq.valor / cq.fechamentoAnterior - 1) * 100 : null; if (vf != null) return vf > 0.05 ? 'alta' : vf < -0.05 ? 'queda' : null; }
@@ -3350,12 +3357,12 @@
   }
   function naSuaMesa(t) {
     if (!EM_WEB || !t) return '';
-    var ef = efeito(t), sen = ef ? null : sentidoDoTexto(t), tx = ef || (sen && NSM[sen]); if (!tx) return '';
+    var pf = quemSou() === 'pessoa', ef = efeito(t), sen = ef ? null : sentidoDoTexto(t), tx = ef || (sen && (pf ? NSM_PESSOA : NSM)[sen]); if (!tx) return '';
     // 12/12 (revisão): os lados vêm do perfil e de todas as contas anotadas (antes vinham só da conta mais recente,
     // e quem paga e recebe via um lado só, diferente do "E eu com isso?")
     var p = contaDoTopo(), cot = cotAgora(), linhas = [], sl = ladosDaPessoa(), nenhum = !sl.paga && !sl.recebe;
-    if (nenhum || sl.paga) linhas.push({ t: 'Quem importa', x: tx.paga });
-    if (nenhum || sl.recebe) linhas.push({ t: 'Quem exporta', x: tx.recebe });
+    if (nenhum || sl.paga) linhas.push({ t: pf ? 'Quem paga em dólar' : 'Quem importa', x: tx.paga });
+    if (nenhum || sl.recebe) linhas.push({ t: pf ? 'Quem recebe em dólar' : 'Quem exporta', x: tx.recebe });
     var minha = p && p.valor && cot != null ? '<p class="nsm-conta">Seus ' + valorTxt(p) + ' ' + contaDe(p, cot).verbo + ' ' + contaDe(p, cot).txt + ' agora.</p>' : '';
     return '<div class="nsm"><p class="nsm-tit">Na sua mesa</p>' + linhas.map(function (l) { return '<p class="nsm-l">' + (ef && linhas.length > 1 ? '<b>' + l.t + '.</b> ' : '') + esc(l.x) + '</p>'; }).join('') + minha +
       '<div class="nsm-acoes"><button type="button" class="nsm-bt" data-ct="aviso">Criar aviso</button><button type="button" class="nsm-bt nsm-escuro" data-ct="mesa">Falar com a Mesa</button></div></div>';
@@ -3952,7 +3959,7 @@
   // 08/12 (proposta estratégica): o topo da Agora mostra a conta da própria pessoa, com o próximo passo ao lado.
   // Sem valor anotado, vira convite para anotar. O objetivo do app fica claro: acompanhar para decidir a hora de fechar.
   // 08/12 (Diego): chamar a pessoa pelo nome quando ela colocou um no app
-  function nomeDaPessoa() { var a = window.SpotPerfil && SpotPerfil.apelido && SpotPerfil.apelido(); if (!a) return ''; a = a.split(/[\s._-]+/)[0]; return a ? a.charAt(0).toUpperCase() + a.slice(1).toLowerCase() : ''; }
+  function nomeDaPessoa() { var nm = window.SpotPerfil && SpotPerfil.nome && SpotPerfil.nome(); if (nm) return nm.split(' ')[0]; var a = window.SpotPerfil && SpotPerfil.apelido && SpotPerfil.apelido(); if (!a) return ''; a = a.split(/[\s._-]+/)[0]; return a ? a.charAt(0).toUpperCase() + a.slice(1).toLowerCase() : ''; }
   // 09/12 (Diego): o topo mostra o valor anotado por último, seja no perfil ou num vencimento que ainda vai chegar
   // o perfil com o valor e o lado da conta mais recente (para as falas do $pot)
   // 12/12 (revisão): "do imóvel", "da família" só quando a conta é a do perfil; uma conta de Meu dólar ou da calculadora
@@ -4259,7 +4266,7 @@
   function folhaCalc() {
     conta('toque/calculadora');
     var c = estado.dados && estado.dados.cotacao, cot = c && c.valor, p = perfil() || {};
-    var calc = { tipo: p.lado === 'recebe' ? 'exportacao' : 'importacao', valor: p.valor || 10000, moeda: p.valor && p.moeda === 'BRL' ? 'BRL' : undefined };
+    var calc = { tipo: p.lado === 'recebe' ? 'exportacao' : quemSou() === 'pessoa' ? 'outros' : 'importacao', valor: p.valor || 10000, moeda: p.valor && p.moeda === 'BRL' ? 'BRL' : undefined };
     try { var g = JSON.parse(localStorage.getItem('spot-calc')); if (g && g.tipo) calc = g; } catch (e) {}
     var f = abrirFolha('<h3>Quanto fica em reais</h3><p class="folha-sub">Simulação com o preço de mercado' + (c && c.observadoEm ? ' das ' + horaDe(c.observadoEm) : '') + ': <b class="nw">R$ ' + (cot ? F.num(cot, 4) : '…') + '</b>.</p>' +
       '<div class="calc-tipos" role="radiogroup">' + TIPOS_CALC.map(function (t) { return '<button type="button" role="radio" data-tipo="' + t.id + '">' + t.t + '</button>'; }).join('') + '</div>' +
@@ -4469,7 +4476,7 @@
             // 13/12 (Diego): sem "Falar com a Mesa" aqui (parecia propaganda). Editar é a ação principal; Excluir em vermelho, com lixeira e confirmação
             (meuDolar.confirmar === v.id ? '<div class="md-acoes md-confirma"><span>Excluir esta conta?</span><button type="button" class="md-leve" data-md-nao>Cancelar</button><button type="button" class="md-excluir sim" data-md-apagar-sim="' + v.id + '">' + I_LIXO + 'Excluir</button></div>' :
             '<div class="md-acoes"><button type="button" class="md-edita" data-md-editar="' + v.id + '">' + 'Editar valor e data' + '</button><button type="button" class="md-excluir" data-md-apagar="' + v.id + '">' + I_LIXO + 'Excluir</button></div>') + '</div>' : '') + '</li>';
-      }).join('') + '</ul>' : '<p class="md-vazio">Anote cada conta em dólar com o valor e a data: uma importação a pagar, uma exportação a receber ou a compra para uma viagem. O $pot mostra quanto ela vale hoje em reais.</p>';
+      }).join('') + '</ul>' : '<p class="md-vazio">Anote cada conta em dólar com o valor e a data: ' + (quemSou() === 'pessoa' ? 'uma conta a pagar lá fora, um salário a receber de fora ou a compra para uma viagem' : quemSou() === 'empresa' ? 'uma importação a pagar ou uma exportação a receber' : 'uma importação a pagar, uma exportação a receber ou a compra para uma viagem') + '. O $pot mostra quanto ela vale hoje em reais.</p>';
       if (meuDolar.form === 'venc') h += formHTML(null);
       else if (!meuDolar.editar && !so) h += '<button class="md-novo" type="button" data-md-form="venc">' + (lista.length ? '+ Anotar outra conta' : '+ Anotar valor e data') + '</button>';
     } else {
@@ -4737,7 +4744,7 @@
   // ---------- Perfil (07/12, pedido do Diego): apelido no celular; e-mail opcional com código de 6 dígitos, sem senha ----------
   var LINKS_TERMOS = '<a href="../termos/" target="_blank" rel="noopener">Termos de uso</a> e a <a href="../privacidade/" target="_blank" rel="noopener">Política de privacidade</a>';
   function campoApelido(v) {
-    return '<label class="campo-valor pf-campo"><span>@</span><input id="pf-apelido" maxlength="24" autocomplete="nickname" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="seunome" value="' + esc(v || '') + '" aria-label="Como quer ser chamado"></label>';
+    return '<label class="campo-valor pf-campo"><span>@</span><input id="pf-apelido" maxlength="20" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="seunome" value="' + esc(v || '') + '" aria-label="Seu @"></label>';
   }
   function erroConta(j) {
     var e = j && j.erro;
@@ -4782,7 +4789,8 @@
       '<div class="pf-medidor" aria-label="Perfil ' + feitos + ' de 3"><i class="pf-barra">' + PF_PASSOS.map(function (x, i) { return '<b' + (i < PF_PASSOS.length - falta.length ? ' class="ok"' : '') + '></b>'; }).join('') + '</i><small>' + (falta.length ? feitos + ' de 3 · ' + (falta.length === 1 ? 'falta pouco' : 'opcional') : 'completo') + '</small></div>' +
       (AG2 && falta.length ? '<p class="pf-inc">Seu perfil está incompleto. Nada é obrigatório.</p>' : '') +
       (AG2 && aviso ? '<p class="pf-ok-msg pf-nota" role="status"><span class="pf-nota-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('pfn-') : '') + '</span><span>' + esc(aviso) + '</span></p>' : '<p class="pf-ok-msg" role="status">' + esc(aviso) + '</p>') +
-      '<div class="pf-itens">' + linha('apelido', 'Apelido', SC.apelido() ? '@' + SC.apelido() : '', 'Como te chamo?') +
+      '<div class="pf-itens">' + linha('apelido', 'Nome e @', [SC.nome ? SC.nome() : '', SC.arroba && SC.arroba() ? '@' + SC.arroba() : ''].filter(Boolean).join(' · ') || (SC.apelido() ? '@' + SC.apelido() : ''), 'Como te chamo?') +
+        (window.SpotRoda ? '<button type="button" class="pf-item" data-pn-quem><span>Você é</span><b>' + ({ pessoa: 'Pessoa', empresa: 'Empresa' }[quemSou()] || 'Pessoa ou empresa?') + '</b>' + SETA_PN + '</button>' : '') +
         linha('email', 'E-mail', log ? SC.email() : '', 'Guardar com e-mail') +
         linha('telefone', 'Telefone', SC.telefone() ? foneBR(SC.telefone()) : '', log ? 'Se quiser contato' : 'Depois do e-mail') + '</div>' +
       '<p class="alerta-msg" id="pf-msg" role="status" aria-live="polite"></p>' +
@@ -4790,6 +4798,7 @@
       '<div class="pn-lista pf-mais">' + (histAlertas().length ? '<button type="button" class="pn-lin" data-pn="avisos"><span class="pn-t">Alertas que já bateram</span><span class="pn-d">' + histAlertas().length + '</span>' + SETA_PN + '</button>' : '') + (log ? '<button type="button" class="pn-lin" data-pf="sair"><span class="pn-t">Sair deste celular</span>' + SETA_PN + '</button><button type="button" class="pn-lin" data-pf="apagar"><span class="pn-t">Apagar minha conta</span>' + SETA_PN + '</button>' : '') + '</div>' +
       '<p class="folha-nota">' + (log ? 'Guardado na sua conta: lado, avisos, vencimentos e a última conta. Volta em outro celular com o mesmo e-mail.' : 'Por enquanto, tudo fica só neste celular.') + '<br><a href="../termos/" target="_blank" rel="noopener">Termos de uso</a> · <a href="../privacidade/" target="_blank" rel="noopener">Privacidade</a></p>' +
       '<button class="folha-leve" type="button" data-pn="painel">Voltar</button>', true);
+    var bq = f.querySelector('[data-pn-quem]'); if (bq) bq.onclick = function () { fecharFolha(); telaInicial(true); };
     f.querySelector('#pf-ok').onclick = function () {
       if (falta.length) { conta('perfil/completar'); return folhaPasso(falta[0], { seguir: true }); }
       folhaPainel();
@@ -4814,7 +4823,7 @@
   var PF_PASSOS = ['apelido', 'email', 'telefone'];
   function faltaNoPerfil() {
     var SC = window.SpotPerfil; if (!SC) return [];
-    return PF_PASSOS.filter(function (x) { return x === 'apelido' ? !SC.apelido() : x === 'email' ? !SC.logado() : !SC.telefone(); });
+    return PF_PASSOS.filter(function (x) { return x === 'apelido' ? !(SC.nome && SC.nome()) && !SC.apelido() || (SC.precisaEscolherArroba && SC.precisaEscolherArroba()) : x === 'email' ? !SC.logado() : !SC.telefone(); });
   }
   function regLembrete() { try { return JSON.parse(localStorage.getItem('spot-convite-perfil')) || { n: 0, ult: 0 }; } catch (e) { return { n: 0, ult: 0 }; } }
   function marcarLembrete(extra) { var g = regLembrete(); g.ult = Date.now(); for (var k in extra) g[k] = extra[k]; try { localStorage.setItem('spot-convite-perfil', JSON.stringify(g)); } catch (e) {} }
@@ -4831,9 +4840,11 @@
       '<div class="pf-prog"><small>Passo ' + n + ' de 3' + (restam === 0 ? ' · falta pouco' : '') + '</small><i class="pf-barra">' + barra + '</i></div></div>';
     cab += '<p class="pf-ok-msg pf-ok-cima" role="status">' + esc(op.aviso || '') + '</p>';
     var corpo, rodape = '<p class="alerta-msg" id="pf-msg" role="status" aria-live="polite"></p>';
-    if (passo === 'apelido') corpo = '<h3 class="pf-h">Como você quer ser chamado?</h3>' + campoApelido(SC.apelido()) +
+    if (passo === 'apelido') corpo = '<h3 class="pf-h">Como posso te chamar?</h3>' +
+      '<label class="campo-valor pf-campo"><input id="pf-nome" maxlength="40" autocomplete="given-name" autocapitalize="words" placeholder="Seu nome" value="' + esc(SC.nome ? SC.nome() : '') + '" aria-label="Seu nome"></label>' +
+      campoApelido(SC.arroba ? SC.arroba() : SC.apelido()) + '<p class="folha-nota" id="pf-arr-st" role="status" aria-live="polite">O @ é só seu: ninguém mais no app usa o mesmo.</p>' +
       rodape + '<button class="folha-ok" type="button" id="pf-ok">Continuar</button><button class="folha-leve" type="button" id="pf-pular">' + pularTxt + '</button>' +
-      '<p class="folha-nota">Fica só neste celular. Dá para mudar quando quiser, tocando na marca da Mesa.</p>';
+      '<p class="folha-nota">O nome fica neste celular. Dá para mudar quando quiser, tocando na marca da Mesa.</p>';
     else if (passo === 'email') corpo = '<h3 class="pf-h">Quer guardar seu perfil?</h3>' +
       '<p class="pf-txt">Sem senha. Mando um código para o seu e-mail e, se trocar de celular, tudo volta com ele.</p>' +
       '<label class="campo-valor pf-campo"><input id="pf-email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" placeholder="seu@email.com" value="' + esc(op.email || '') + '" aria-label="E-mail"></label>' +
@@ -4869,10 +4880,32 @@
       seguir(passo);
     };
     if (passo === 'apelido') {
-      var inp = f.querySelector('#pf-apelido');
-      inp.oninput = function () { msg.textContent = ''; };
+      // 18/12 (Diego): nome para o app chamar a pessoa, e o @ único, reservado no servidor
+      var inp = f.querySelector('#pf-apelido'), nm = f.querySelector('#pf-nome'), st = f.querySelector('#pf-arr-st'), manual = !!inp.value, tv = null, vez = 0;
+      var conferir = function () {
+        clearTimeout(tv); var a = SC.normArroba(inp.value), n = ++vez;
+        if (!inp.value) { st.textContent = 'O @ é só seu: ninguém mais no app usa o mesmo.'; return; }
+        if (!SC.arrobaValido(a)) { st.textContent = 'Use de 3 a 20 letras ou números. Pode ter ponto e _.'; return; }
+        tv = setTimeout(function () { SC.verArroba(a).then(function (j) { if (n !== vez) return; st.textContent = j.erro ? 'Sem internet agora. Confiro o @ quando ela voltar.' : j.livre ? '@' + j.arroba + (j.seu ? ' é seu.' : ' está livre.') : '@' + (j.arroba || a) + ' já tem dono.' + (j.sugestoes && j.sugestoes.length ? ' Que tal @' + j.sugestoes.join(', @') + '?' : ''); }); }, 450);
+      };
+      nm.oninput = function () { msg.textContent = ''; if (!manual) { inp.value = SC.sugerirArroba(nm.value); conferir(); } };
+      inp.oninput = function () { msg.textContent = ''; manual = !!inp.value; conferir(); };
+      nm.onkeydown = function (e) { if (e.key === 'Enter') inp.focus(); };
       inp.onkeydown = function (e) { if (e.key === 'Enter') bt.click(); };
-      bt.onclick = function () { var v = SC.definirApelido(inp.value); if (!v) { msg.textContent = 'Escreva um nome ou toque em ' + pularTxt + '.'; return; } conta('perfil/apelido'); seguir('apelido'); };
+      if (inp.value) conferir();
+      bt.onclick = function () {
+        var n = SC.definirNome(nm.value), a = SC.normArroba(inp.value);
+        if (!n && !a) { msg.textContent = 'Escreva o seu nome ou toque em ' + pularTxt + '.'; return; }
+        if (!a || a === (SC.arroba && SC.arroba())) { conta('perfil/apelido'); return seguir('apelido'); }
+        if (!SC.arrobaValido(a)) { msg.textContent = 'Use de 3 a 20 letras ou números no @. Pode ter ponto e _.'; return; }
+        bt.disabled = true;
+        SC.reservarArroba(a).then(function (j) {
+          bt.disabled = false;
+          if (j.erro === 'ocupado') { msg.textContent = '@' + a + ' já tem dono.' + (j.sugestoes && j.sugestoes.length ? ' Que tal @' + j.sugestoes.join(', @') + '?' : ''); return; }
+          try { localStorage.removeItem('spot-arroba-escolher'); } catch (e) {}
+          conta('perfil/apelido'); seguir('apelido');
+        });
+      };
       return;
     }
     if (passo === 'email') {
@@ -5023,6 +5056,21 @@
       [7, 'docs', 'Separe os documentos: fatura comercial, conhecimento de embarque e DU-E'],
       [1, 'mt103', 'Peça ao cliente o comprovante do envio (SWIFT MT103)'],
       [0, 'chegou', 'Confira a chegada do dinheiro e o valor creditado em reais']] },
+    // 18/12 (Diego): pessoa que paga ou recebe em dólar não tem invoice, DI nem DU-E
+    pagaPessoa: { nome: 'do pagamento', itens: [
+      [30, 'valor', 'Confira o valor, a moeda e a data do pagamento'],
+      [30, 'conta', 'Faça a conta em reais e veja quanto o pagamento pesa no seu orçamento'],
+      [30, 'aviso', 'Crie um aviso no preço bom para pagar', 'alerta'],
+      [7, 'dados', 'Confira os dados de quem recebe: nome completo, banco, conta e SWIFT ou IBAN'],
+      [7, 'custo', 'Compare o custo total do envio, com a taxa e o IOF'],
+      [0, 'compr', 'Guarde o comprovante do envio']] },
+    recebePessoa: { nome: 'do recebimento', itens: [
+      [30, 'data', 'Confirme com quem paga a data prevista do envio'],
+      [30, 'dados', 'Passe os seus dados certos: nome completo, banco, conta e SWIFT ou IBAN'],
+      [30, 'aviso', 'Crie um aviso no preço bom para receber', 'alerta'],
+      [1, 'mt103', 'Peça a quem enviou o comprovante do envio (SWIFT MT103)'],
+      [0, 'compr', 'Guarde os comprovantes para a declaração do Imposto de Renda'],
+      [0, 'chegou', 'Confira a chegada do dinheiro e o valor creditado em reais']] },
     familia: { nome: 'da remessa', itens: [
       [30, 'valor', 'Defina o valor e a data da remessa'],
       [30, 'dados', 'Confira os dados de quem recebe: nome completo, banco, conta e SWIFT ou IBAN'],
@@ -5088,8 +5136,10 @@
   function tipoCheck(v) {
     var t = tipoFluxo(v), p = perfil() || {};
     if (t === 'viagem') return 'viagem';
-    if (t === 'receber') return p.objetivo === 'imovel' ? 'imovelVenda' : 'recebe';
-    return CHECKLISTS[p.objetivo] && p.objetivo !== 'viagem' && p.objetivo !== 'recebe' ? p.objetivo : 'paga';
+    var pessoa = quemSou() === 'pessoa';
+    if (t === 'receber') return p.objetivo === 'imovel' ? 'imovelVenda' : pessoa && (!p.objetivo || p.objetivo === 'recebe' || p.objetivo === 'paga') ? 'recebePessoa' : 'recebe';
+    var o = CHECKLISTS[p.objetivo] && p.objetivo !== 'viagem' && p.objetivo !== 'recebe' ? p.objetivo : 'paga';
+    return o === 'paga' && pessoa ? 'pagaPessoa' : o;
   }
   function lerChecks() { try { return JSON.parse(localStorage.getItem('spot-checks')) || {}; } catch (e) { return {}; } }
   function marcarCheck(fid, k, sim) { var c = lerChecks(); c[fid] = c[fid] || {}; if (sim) c[fid][k] = Date.now(); else delete c[fid][k]; try { localStorage.setItem('spot-checks', JSON.stringify(c)); } catch (e) {} }
@@ -5149,7 +5199,7 @@
     // "Offshore" numa plaquinha azul com brilho
     offshore: '<g filter="url(#ckf-sb)"><rect x="0" y="2" width="34" height="13" rx="3.5" fill="url(#ckf-az)"/><rect x="1.2" y="3" width="31.6" height="4.6" rx="2.3" fill="#fff" opacity=".18"/><text x="17" y="11.6" text-anchor="middle" font-family="Manrope,system-ui,sans-serif" font-size="7.6" font-weight="800" fill="#fff">Offshore</text></g>'
   };
-  var FIG_DO_TIPO = { viagem: 'aviao', mudanca: 'aviao', investe: 'grafico', estudo: 'chapeu', paga: 'sai', recebe: 'entra', empresa: 'offshore', familia: 'familia', imovel: 'casa', imovelVenda: 'casa' }; // 12/12 (Diego): quem paga, o dinheiro sai (seta para cima); quem recebe, entra
+  var FIG_DO_TIPO = { viagem: 'aviao', mudanca: 'aviao', investe: 'grafico', estudo: 'chapeu', paga: 'sai', recebe: 'entra', pagaPessoa: 'sai', recebePessoa: 'entra', empresa: 'offshore', familia: 'familia', imovel: 'casa', imovelVenda: 'casa' }; // 12/12 (Diego): quem paga, o dinheiro sai (seta para cima); quem recebe, entra
   function figuraCheck(svg, pre, tipo) {
     var f = CHECK_FIG[FIG_DO_TIPO[tipo]]; if (!svg || !f) return;
     var sym = svg.querySelector('#' + pre + 'v-note-mix'), g = sym && sym.querySelector('g[transform^="translate(24 29)"]'); if (!g) return;
@@ -6254,6 +6304,8 @@
       setTimeout(perguntarApelido, 12000);
       var aoMudarConta = function () { ultimaChave = null; render(estado.dados); sincronizarAvisos(); };
       setTimeout(function () { SpotPerfil.sincronizar(aoMudarConta); }, 2500);
+      // 18/12: @ único. Reserva o apelido de quem já tinha um e tenta de novo o @ pedido sem internet
+      if (SpotPerfil.conferirArroba) setTimeout(function () { SpotPerfil.conferirArroba(); }, 4000);
       setInterval(function () { SpotPerfil.sincronizar(null, { soEnviar: true }); }, 60000);
       document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') SpotPerfil.sincronizar(null, { soEnviar: true, keepalive: true }); else SpotPerfil.sincronizar(aoMudarConta); });
     }
