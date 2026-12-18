@@ -3520,3 +3520,6 @@ body.em-web .as-entenda.as-novo .spot-slot{top:18px}
 .as-entenda.as-novo .as-tit{margin-top:40px}
 .as-tela.aperta2 .as-quem-t small{display:none}
 .as-tela.aperta2 .as-quem img{width:28px;height:28px}
+/* 18/12 (Diego): contorno do Meu objetivo pela cor do bolso */
+body.em-web.ag2 .as-meu.bolso-ruim{border-color:rgba(255,90,95,.55);background:linear-gradient(180deg,rgba(255,90,95,.08),rgba(255,255,255,.035) 60%)}
+body.em-web.ag2 .as-meu.bolso-bom{border-color:rgba(61,220,132,.45)}

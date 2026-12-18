@@ -425,7 +425,9 @@
       var pct = (cot / p.cotAnotada - 1) * 100, cl = corBolso(p, cot - p.cotAnotada) === 'bom' ? 'dn' : 'up';
       difTxt = '<div class="as-dif"><i class="selo-var c-' + cl + '">' + (pct > 0 ? '▲ ' : '▼ ') + F.pct(Math.abs(pct)) + '</i><span><b class="c-' + cl + '">' + esc(quanto) + '</b> ' + palavra + ' desde ' + esc(quandoAnotou(p.em)) + '</span></div>';
     }
-    return '<section class="as-card as-meu"><div class="as-meu-h"><div class="as-rot">' + rotMeu() + '</div>' +
+    // 18/12 (Diego): o contorno do cartão segue o bolso: vermelho quando o dólar anda contra a pessoa, verde a favor
+    var bolso = p.cotAnotada && cot !== p.cotAnotada ? (corBolso(p, cot - p.cotAnotada) === 'bom' ? ' bolso-bom' : ' bolso-ruim') : '';
+    return '<section class="as-card as-meu' + bolso + '"><div class="as-meu-h"><div class="as-rot">' + rotMeu() + '</div>' +
       '<b class="as-total">' + esc(total) + '</b></div>' +
 
       '<div class="as-meio"><button type="button" class="as-origem" data-meu aria-label="Mudar o valor anotado">' + esc(origem) + IC_LAPIS + '</button>' +
