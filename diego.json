@@ -49,7 +49,17 @@
       "criadoEm": "2026-12-18T08:20:41-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-18T08:20:41-03:00"
+    },
+    {
+      "id": "20261218-090558-dado-6aaa",
+      "tipo": "dado",
+      "titulo": "Resultado · Contas externas de novembro",
+      "texto": "*RESULTADO - Contas externas de novembro - 18/12*\n\n*O que o BC divulgou*\n• *Déficit nas contas externas:* US$ 4,4 bilhões, em linha com o esperado (US$ 4,3 bilhões)\n• *Investimento estrangeiro direto:* US$ 11,3 bilhões, acima do esperado (US$ 8,3 bilhões)\n• *Déficit em 12 meses:* 2,37% do PIB\n\n*Leitura:* o investimento estrangeiro cobriu com folga o déficit do mês, sinal de mais dólar entrando no país, o que favorece o real. O dólar abriu perto da estabilidade (-0,05%). Às 11h sai a arrecadação federal.",
+      "resumo": "Investimento estrangeiro de US$ 11,3 bilhões supera o esperado e cobre o déficit do mês",
+      "criadoEm": "2026-12-18T09:05:58-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-18T09:05:58-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-18T09:03:59-03:00"
+  "atualizadoEm": "2026-12-18T09:05:58-03:00"
 }
