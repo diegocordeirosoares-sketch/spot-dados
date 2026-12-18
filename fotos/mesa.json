@@ -443,10 +443,10 @@
   },
   "2026-12-18": {
    "url": "fotos/mesa-2026-12-18.jpg",
-   "credito": "Marcelo Camargo/Agência Brasil",
-   "link": "https://agenciabrasil.ebc.com.br/politica/noticia/2026-12/camara-aprova-estatuto-do-aprendiz-texto-vai-sancao-presidencial",
-   "titulo": "Câmara aprova Estatuto do Aprendiz; texto vai à sanção presidencial",
-   "imagem": "https://imagens.ebc.com.br/cDCbl24Ks81tpkXbCGQS_EeFrCw=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/mcmgo_abr_210620194930df.jpg?itok=90Kuxht_",
+   "credito": "Arquivo/Agência Brasil",
+   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/contas-externas-tem-deficit-de-us-44-bilhoes-em-novembro",
+   "titulo": "Contas externas têm déficit de US$ 4,4 bilhões em novembro",
+   "imagem": "https://imagens.ebc.com.br/GF-n7EFk-mkpWaoA9OjBMjPKh9I=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/atoms/image/dolar_16.jpg?itok=ZIFgY_m3",
    "assunto": "Contas externas de novembro"
   },
   "2026-12-18:tx:20261218-070013-expectativa-51e9": {
@@ -488,6 +488,22 @@
    "titulo": "Conselho do FGTS eleva limite e reduz juros do Minha Casa, Minha Vida",
    "imagem": "https://imagens.ebc.com.br/1TO-qwMXRtQ0GGzWmAfe4b3tSqo=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/minhacasa2.jpg?itok=2hXZI2BA",
    "assunto": "Resultado · Contas externas de novembro"
+  },
+  "2026-12-18:tx:20261218-105056-expectativa-dado-0d76": {
+   "url": "fotos/mesa-2026-12-18-tx-20261218-105056-expectativa-dado-0d76.jpg",
+   "credito": "Valter Campanato/Agência Brasil",
+   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/dolar-sobe-040-e-fecha-r-577-com-pressao-externa",
+   "titulo": "Dólar sobe 0,40% e fecha a R$ 5,77 com pressão externa",
+   "imagem": "https://imagens.ebc.com.br/mrDjTR2zqhBRdsHsB9DYyyoKlEs=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/dolar_moeda_0803221206.jpg?itok=Lfnkvs7j",
+   "assunto": "Expectativa · Arrecadação federal de novembro (11h)"
+  },
+  "2026-12-18:tx:20261218-111240-dado-236d": {
+   "url": "fotos/mesa-2026-12-18-tx-20261218-111240-dado-236d.jpg",
+   "credito": "Rafa Neddermeyer/Agência Brasil",
+   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/brasileiros-viajaram-mais-em-2025-e-gasto-com-turismo-bateu-recorde",
+   "titulo": "Brasileiros viajaram mais em 2025; gasto com turismo bateu recorde",
+   "imagem": "https://imagens.ebc.com.br/uW4lv0DPSwfQuT_XW_Mf4wbHCaE=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/2026/06/17/img_6642.jpg.jpg?itok=gCPFjOxU",
+   "assunto": "Resultado · Arrecadação federal de novembro"
   }
  }
 }

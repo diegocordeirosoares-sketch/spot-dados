@@ -59,7 +59,27 @@
       "criadoEm": "2026-12-18T09:05:58-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-18T09:05:58-03:00"
+    },
+    {
+      "id": "20261218-105056-expectativa-dado-0d76",
+      "tipo": "expectativa-dado",
+      "titulo": "Expectativa · Arrecadação federal de novembro (11h)",
+      "texto": "*EXPECTATIVA - Arrecadação federal de novembro (11h) - 18/12*\n\n*Dólar agora:* perto da estabilidade (+0,1%)\n\n*O que observar*\n• *Arrecadação forte* → alivia a preocupação com as contas públicas, favorece o real ▼\n• *Arrecadação fraca* → reforça a dúvida sobre a meta fiscal, pesa contra o real ▲\n\n*Contexto:* o Congresso aprovou o Orçamento de 2027 e restabeleceu reajustes de servidores.\n\n*Às 12h:* confiança do consumidor nos EUA.",
+      "resumo": "Às 11h sai a arrecadação federal de novembro: o que observar para o dólar",
+      "criadoEm": "2026-12-18T10:50:56-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-18T10:50:56-03:00"
+    },
+    {
+      "id": "20261218-111240-dado-236d",
+      "tipo": "dado",
+      "titulo": "Resultado · Arrecadação federal de novembro",
+      "texto": "*RESULTADO - Arrecadação federal de novembro - 18/12*\n\n*O que a Receita divulgou*\n• *Arrecadação de novembro:* R$ 253,9 bilhões, alta real de 6,8% e recorde para o mês\n• *Acumulado de janeiro a novembro:* R$ 2,9 trilhões, alta real de 7,0%, também recorde\n\n*Leitura:* arrecadação forte alivia a preocupação com as contas públicas, o que favorece o real. O dólar segue perto da estabilidade (+0,1%). Às 12h sai a confiança do consumidor nos EUA.",
+      "resumo": "Arrecadação federal cresce 6,8% em novembro e é recorde para o mês",
+      "criadoEm": "2026-12-18T11:12:40-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-18T11:12:40-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-18T09:05:58-03:00"
+  "atualizadoEm": "2026-12-18T11:12:40-03:00"
 }
