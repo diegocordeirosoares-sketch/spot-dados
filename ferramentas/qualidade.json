@@ -45,6 +45,13 @@
       "web": true
     },
     {
+      "nome": "Nome, @ único e Pessoa ou Empresa na entrada",
+      "cmd": "node ferramentas/teste-pessoa-empresa.mjs",
+      "nivel": "critico",
+      "area": "segurança",
+      "web": true
+    },
+    {
       "nome": "Avisos do iPhone (montagem)",
       "cmd": "node ferramentas/teste-apns.mjs",
       "nivel": "critico",
