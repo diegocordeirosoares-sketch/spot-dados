@@ -111,7 +111,12 @@
       "tipo": "dados-br",
       "titulo": "Arrecadação federal de novembro",
       "descricao": "Quanto o governo arrecadou em impostos no mês; ajuda a medir o fôlego das contas públicas.",
-      "fonte": "Receita Federal"
+      "fonte": "Receita Federal",
+      "resultado": {
+        "frase": "Alta real de 6,8% e recorde para o mês",
+        "em": "2026-12-18T11:03:00-03:00",
+        "fonte": "Receita Federal/InfoMoney"
+      }
     },
     {
       "id": "a3",
@@ -258,5 +263,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-18T09:06:01-03:00"
+  "atualizadoEm": "2026-12-18T11:12:43-03:00"
 }
