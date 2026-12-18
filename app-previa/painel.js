@@ -415,12 +415,18 @@
     var origem = (emBRL(p) ? 'R$ ' : 'US$ ') + F.num(p.valor, 0);
     var al = alertas()[0];
     var alLinha = al ? '<span class="as-al-v">' + esc('R$ ' + F.num(al.valor != null ? al.valor : al.taxa, 2)) + '</span><span class="as-al-a">Ver' + SETA_D + '</span>' : '<span class="as-al-a">Criar' + SETA_D + '</span>';
+    // 18/12 (Diego): reais grande no alto, o dólar anotado no meio e, embaixo, quanto mudou em reais (mais barato/mais caro)
+    var difTxt = '';
+    if (df && Math.abs(df.v) >= 1 && p.em) {
+      var quanto = df.txt.replace(/ a (mais|menos)$/, ''), rec = p.lado === 'recebe';
+      var palavra = emBRL(p) ? (df.v > 0 ? 'a mais' : 'a menos') : rec ? (df.v > 0 ? 'a mais' : 'a menos') : (df.v > 0 ? 'mais caro' : 'mais barato');
+      difTxt = '<div class="as-dif"><i class="selo-var c-' + df.cls + '">' + (df.v > 0 ? '▲ ' : '▼ ') + esc(quanto) + '</i><span>' + palavra + ' desde ' + esc(quandoAnotou(p.em)) + '</span></div>';
+    }
     return '<section class="as-card as-meu"><div class="as-meu-h"><div class="as-rot">' + rotMeu() + '</div>' +
-      '<button type="button" class="as-tipo" data-meu><svg viewBox="0 0 24 24" aria-hidden="true">' + IC_TIPO[tipo] + '</svg>' + esc(TIPOS_FLUXO[tipo].t.replace('Pagar ou enviar', 'Pagamento')) + '<svg class="as-tipo-s" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.6l3 3 3-3"/></svg></button></div>' +
-      '<button type="button" class="as-origem" data-meu aria-label="Mudar o valor anotado">' + esc(origem) + IC_LAPIS + '</button>' +
-      '<b class="as-total">' + esc(total) + '</b>' +
-      '<div class="as-est"><button type="button" class="as-est-i" data-as-info>' + 'Valor estimado' + IC_INFO + '</button></div>' +
-      (df && Math.abs(df.v) >= 1 && p.em ? '<div class="as-dif"><i class="selo-var c-' + df.cls + '">' + (df.v > 0 ? '▲ ' : '▼ ') + esc(df.txt.replace(/ a (mais|menos)$/, '')) + '</i><span>desde ' + esc(quandoAnotou(p.em)) + '</span></div>' : '') +
+      '<b class="as-total">' + esc(total) + '</b></div>' +
+
+      '<div class="as-meio"><button type="button" class="as-origem" data-meu aria-label="Mudar o valor anotado">' + esc(origem) + IC_LAPIS + '</button>' +
+      '<button type="button" class="as-est-i" data-as-info>Valor estimado' + IC_INFO + '</button></div>' + difTxt +
       '<button type="button" class="as-alerta" data-mu-alerta><span class="as-al-ic">' + IC_ALVO + '</span><span class="as-al-t">Alerta de preço</span>' + alLinha + '</button></section>';
   }
   // 18/12 (Diego): o Entenda leva as frases do último "Por que o dólar subiu/caiu" do dia (Lá fora / Aqui), para o leigo
@@ -440,6 +446,11 @@
     var ms = motivosDoDia(d); if (!ms.length) return '';
     return '<ul class="as-motivos">' + ms.map(function (m) { return '<li><b>' + esc(m.rot) + '</b>' + esc(m.txt) + '</li>'; }).join('') + '</ul>';
   }
+  // 18/12 (Diego): "Dólar em queda" com o triângulo verde para baixo; em alta, vermelho para cima; de lado, um traço
+  function triTit(sg) {
+    var d = sg === 'up' ? 'M10 3.5 17.5 16h-15z' : sg === 'dn' ? 'M2.5 4h15L10 16.5z' : '';
+    return '<svg class="as-tri c-' + sg + '" viewBox="0 0 20 20" aria-hidden="true">' + (d ? '<path d="' + d + '"/>' : '<rect x="3" y="8.5" width="14" height="3" rx="1.5"/>') + '</svg>';
+  }
   function cartaoEntendaSimples(d) {
     var c = d.cotacao || {}, v = L.variacao(c), sg = sinal(v), fechado = mercadoParado(d);
     var lado = v == null || Math.abs(v) < 0.30;
@@ -448,22 +459,37 @@
     var au = midiaDoDia(hojeData(d)).filter(function (m) { return m.tipo === 'audio'; }).pop();
     var btAudio = au ? '<button type="button" class="as-bt as-audio" data-midia="' + esc(au.id) + '"><span class="as-au-fundo" aria-hidden="true"></span><span class="as-au-play" aria-hidden="true"><i class="ma-play"></i></span><span class="as-au-t"><b>Áudio</b><small>' + esc(au.dur || 'Áudio') + '</small></span></button>' : '';
     return '<section class="as-card as-entenda"><div class="as-ent-txt"><div class="as-rot">' + icRot('entenda') + 'Entenda o movimento</div>' +
-      '<p class="as-tit">' + esc(tit) + '</p>' + (sub ? '<p class="as-leve">' + esc(sub) + '</p>' : '') + motivosHTML(d) + '</div><div class="spot-slot as-spot" id="spot-slot"></div>' +
+      '<p class="as-tit">' + triTit(v == null || lado ? 'eq' : sg) + esc(tit) + '</p>' + (sub ? '<p class="as-leve">' + esc(sub) + '</p>' : '') + motivosHTML(d) + '</div>' +
       '<div class="as-bts' + (au ? '' : ' so-um') + '"><button type="button" class="as-bt as-pq" data-fatos-ir>Por que mexeu?' + SETA_D + '</button>' + btAudio + '</div></section>';
   }
   function renderAgoraSimples(d) {
     var c = d.cotacao, v = L.variacao(c), sg = sinal(v), tem = c && c.valor != null;
     document.body.classList.remove('ag2-parado', 'ag2-revendo');
     var seta = sg === 'up' ? '<path class="tri" d="M10 4.5 16.5 15h-13z"/>' : sg === 'dn' ? '<path class="tri" d="M3.5 5h13L10 15.5z"/>' : '<path d="M4 10h12"/>';
-    var dolar = '<section class="as-card as-dolar"><div class="par">' + parBandeiras(20) + '<b>' + esc(c.nome || 'Dólar à vista') + '</b></div>' +
+    var dolar = '<section class="as-card as-dolar"><div class="spot-slot as-spot" id="spot-slot"></div><div class="par">' + parBandeiras(20) + '<b>' + esc(c.nome || 'Dólar à vista') + '</b></div>' +
       (tem ? '<div class="ag2-preco as-preco"><span class="rs">R$</span><b>' + F.num(c.valor, d._viva ? 4 : (c.casas || 3)) + '</b>' + (v != null ? '<span class="ag2-var selo-var c-' + sg + '"><svg viewBox="0 0 20 20">' + seta + '</svg>' + (sg === 'eq' ? F.pct(v, true) : F.pct(Math.abs(v))) + '</span>' : '') + '</div>' +
-        '<div class="atualizado' + (d._viva ? '' : ' parado') + '"><i aria-hidden="true"></i>' + linhaAtualizado(d, c) + '</div>' : '<div class="ag2-preco indisp">Dado indisponível</div>') + '</section>';
+        '' : '<div class="ag2-preco indisp">Dado indisponível</div>') + (tem ? '<div class="atualizado' + (d._viva ? '' : ' parado') + '"><i aria-hidden="true"></i>' + linhaAtualizado(d, c) + '</div>' : '') + '</section>';
     $('#p-agora').innerHTML = blocoAviso(d) + '<div class="as-tela">' + dolar + cartaoMeuSimples(d) + cartaoEntendaSimples(d) +
       '<button type="button" class="as-card as-quem" data-quem><img src="imagens/diego.jpg" alt="" width="40" height="40"><span class="as-quem-t"><b>Diego Cordeiro</b><small>Assessor de câmbio da Mesa</small></span><span class="as-quem-bt">Falar' + SETA_D + '</span></button>' +
       RODAPE_TXT + '</div>';
     if (conversa) { conversa.pausar(true); conversa = null; }
+    try { figuraMeu(true); } catch (e) {}
+    caberSimples(); setTimeout(caberSimples, 400); if (document.fonts && document.fonts.ready) document.fonts.ready.then(caberSimples);
     estado.relogioBase = Date.now(); colocarSpot(); tictac();
   }
+  // 18/12 (Diego): "tudo cabe na mesma tela, sem rolar". Se não couber entre o topo e a barra de baixo, sai primeiro a frase
+  // da variação (o número já está no alto), depois a frase de "Aqui", depois a de "Lá fora". O resto encolhe pelo CSS (.aperta)
+  var CORTES = ['sem-sub', 'sem-m2', 'sem-m1', 'aperta'];
+  function caberSimples() {
+    if (!telaSimples()) return;
+    var t = document.querySelector('.as-tela'), rol = $('#rolagem'); if (!t || !rol) return;
+    CORTES.forEach(function (k) { t.classList.remove(k); });
+    var doca = document.querySelector('.tabs-wrap.doca .tabbar') || document.querySelector('.tabs-wrap.doca');
+    var limite = function () { return (doca ? doca.getBoundingClientRect().top : rol.getBoundingClientRect().bottom) - 2; };
+    var fim = function () { return (t.lastElementChild || t).getBoundingClientRect().bottom; };
+    for (var i = 0; i < CORTES.length && fim() > limite(); i++) t.classList.add(CORTES[i]);
+  }
+  addEventListener('resize', function () { if (telaSimples() && estado.aba === 'agora') caberSimples(); });
   document.addEventListener('click', function (e) {
     if (e.target.closest('[data-as-info]')) { e.stopPropagation(); if (spot && spot.avisar) spot.avisar('Valor estimado', 'Simulação baseada na cotação de referência, sem custos e impostos da operação. O app não mantém saldo nem realiza operações de câmbio.'); return; }
     var tt = e.target.closest('[data-trocar-tela]'); if (!tt) return;
@@ -471,7 +497,8 @@
     var simples = !telaSimples();
     try { localStorage.setItem('spot-tela', simples ? 'simples' : 'completa'); } catch (x) {}
     conta('toque/tela-' + (simples ? 'simples' : 'completa'));
-    marcarTela(); ultimaChave = null; if (estado.dados) render(estado.dados);
+    marcarTela(); if (!simples) try { figuraMeu(false); } catch (x) {}
+    ultimaChave = null; if (estado.dados) render(estado.dados);
     var rol = $('#rolagem'); if (rol) rol.scrollTop = 0;
   }, true);
   function marcarTela() {
@@ -3480,7 +3507,7 @@
     $('#rolagem').scrollTop = 0;
     if (aba === 'agora') desenharGrafico();
     if (aba === 'meu' && estado.dados) renderMeu(estado.dados);
-    if (AG2) try { figuraMeu(aba === 'meu'); } catch (e) {}
+    if (AG2) try { figuraMeu(aba === 'meu' || (aba === 'agora' && telaSimples())); } catch (e) {}
     if (aba !== 'meu') { estado.ckConta = null; estado.muAberto = ''; }
     document.body.classList.remove('rolou-meu');
     // 16/12 (Diego): cada aba abre no topo, também depois de montar a tela e no Safari (que rola a página inteira)

@@ -3407,3 +3407,82 @@ body.em-web.ag2 .as-meu{background:linear-gradient(180deg,rgba(61,220,132,.07),r
 body.em-web.ag2 .as-alerta{background:rgba(0,0,0,.14)}
 body.em-web.ag2 .as-tela{background:linear-gradient(var(--azul-topo) 0,#13233D 420px,#0B1322 900px,var(--bg) 1250px)}
 body.em-web.ag2 .as-tela{background:linear-gradient(var(--azul-topo) 0,#13233D 30%,#0C1626 62%,var(--bg) 88%)}
+/* 18/12 rodada 6 (Diego): tudo numa tela só, sem rolar. Cartões mais justos; dólar maior; Objetivo com reais no alto */
+body.em-web.ag2 .as-tela{gap:10px;padding-top:4px;padding-bottom:0}
+.as-card{padding:12px 16px;border-radius:18px}
+.as-dolar{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:10px}
+.as-dolar .par{font-size:15px;gap:8px}
+.as-dolar .atualizado{grid-column:2;grid-row:1;justify-self:end;font-size:12px;white-space:nowrap}
+.as-dolar .as-preco{grid-column:1/-1;margin:6px 0 0}
+.as-dolar .as-preco b{font-size:46px}
+.as-dolar .as-preco .rs{font-size:22px}
+.as-meu-h .as-tipo{height:32px;font-size:13.5px;padding:0 10px}
+.as-total{margin-top:8px;font-size:40px}
+.as-meio{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px}
+.as-origem{margin:0;font-size:17px}
+.as-est-i{margin:0;font-size:12.5px}
+.as-dif{margin-top:8px;font-size:13px}
+.as-dif .selo-var{font-size:13.5px;padding:5px 9px}
+.as-alerta{margin:12px -16px -12px;width:calc(100% + 32px);padding:11px 16px;font-size:14.5px}
+.as-al-ic svg{width:22px;height:22px}
+.as-entenda{padding:14px 16px}
+.as-entenda .as-rot{font-size:12.5px}
+body.em-web .as-entenda .spot-slot{top:6px;right:6px;width:86px;transform:scale(.82);transform-origin:top right}
+.as-entenda .as-tit{display:flex;align-items:center;gap:10px;margin-top:22px;font-size:28px}
+.as-tri{width:22px;height:22px;flex:0 0 auto}
+.as-tri.c-dn{fill:#3DDC84}.as-tri.c-up{fill:#FF5A5F}.as-tri.c-eq{fill:#AEB6C0}
+.as-entenda .as-leve{margin-top:4px;font-size:15px}
+.as-motivos{margin-top:10px;padding-top:10px;gap:8px}
+.as-motivos li{font-size:14.5px;line-height:1.38}
+.as-motivos b{display:inline;margin:0 6px 0 0;font-size:11px}
+.as-bts{margin-top:12px}
+.as-bt{min-height:42px;font-size:14.5px}
+.as-quem{padding:8px 12px;gap:10px}
+.as-quem img{width:34px;height:34px}
+.as-quem-t b{font-size:13.5px}.as-quem-t small{font-size:11.5px}
+.as-tela .rodape{font-size:10.5px;margin-top:-4px}
+.as-tela.sem-sub .as-entenda .as-leve{display:none}
+.as-tela.sem-m2 .as-motivos li:nth-child(2){display:none}
+.as-tela.sem-m1 .as-motivos{display:none}
+.as-tela.aperta .as-dolar .as-preco b{font-size:40px}
+.as-tela.aperta .as-total{font-size:34px}
+.as-tela.aperta .as-card{padding-top:10px;padding-bottom:10px}
+.as-tela.aperta .as-alerta{margin-bottom:-10px;padding:9px 16px}
+@media (max-width:380px){.as-dolar .as-preco b{font-size:42px}.as-total{font-size:36px}.as-entenda .as-tit{font-size:26px}.as-entenda .as-leve{font-size:14.5px}.as-motivos li{font-size:14px}}
+body.em-web.ag2.tela-simples #p-agora.pane{padding-bottom:0}
+body.em-web.ag2 .as-tela{gap:8px}
+.as-dolar{padding-top:10px;padding-bottom:10px}
+.as-quem{padding:6px 12px}
+.as-tela .rodape{margin-top:-2px;line-height:1.2}
+.as-motivos{margin-top:8px;padding-top:8px}
+.as-bts{margin-top:10px}
+/* 18/12 rodada 7 (Diego): sem o seletor "Viagem"; o valor em reais vai ao lado de "Meu objetivo", maior */
+.as-meu-h{align-items:center;flex-wrap:nowrap}
+.as-meu-h .as-rot{flex:0 0 auto;align-self:flex-start;margin-top:6px}
+.as-meu-h .as-total{margin:0;font-size:34px;line-height:1;white-space:nowrap;text-align:right}
+.as-meio{margin-top:10px}
+.as-tela.aperta .as-meu-h .as-total{font-size:30px}
+@media (max-width:380px){.as-meu-h .as-total{font-size:30px}.as-meu-h .as-rot{font-size:11px;letter-spacing:.08em}}
+/* 18/12 rodada 7: o $pot sobe para o cartão do dólar (à direita), com a figura do lado na cabeça; o Entenda fica só com o texto */
+body.em-web.ag2 #p-agora .as-dolar{display:block;position:relative;overflow:visible;min-height:112px;padding-right:118px}
+body.em-web.ag2 #p-agora .as-dolar .spot-slot{position:absolute;top:2px;right:8px;width:104px;min-height:0;margin:0;transform:none}
+body.em-web.ag2 #p-agora .as-dolar .as-preco{margin:8px 0 4px}
+body.em-web.ag2 #p-agora .as-dolar .as-preco b{font-size:46px}
+body.em-web.ag2 #p-agora .as-dolar .as-preco .rs{font-size:20px}
+body.em-web.ag2 #p-agora .as-dolar .atualizado{display:flex;justify-content:flex-start;font-size:12px}
+.as-entenda .as-tit{margin-top:12px}
+.as-entenda .as-rot{padding-right:0}
+.as-meu-h .as-total{font-size:30px}
+.as-tela.aperta .as-meu-h .as-total{font-size:28px}
+body.em-web.ag2 #p-agora .as-tela.aperta .as-dolar .as-preco b{font-size:42px}
+@media (max-width:380px){.as-meu-h .as-total{font-size:28px}body.em-web.ag2 #p-agora .as-dolar .as-preco b{font-size:42px}}
+body.em-web.ag2 #p-agora .as-dolar .spot-slot{top:22px;right:12px}
+body.em-web.ag2 #p-agora .as-dolar .atualizado i{display:none}
+body.em-web.ag2 #p-agora .as-dolar .spot-slot .sw{--sw-tam:84px}
+body.em-web.ag2 #p-agora .as-dolar .spot-slot{top:18px;right:14px;width:auto}
+body.em-web.ag2 #p-agora .as-dolar .spot-slot .sw{--sw-tam:84px !important}
+body.em-web.ag2 #p-agora .as-dolar .spot-antena-cot{display:none}
+body.em-web.ag2 #p-agora .as-dolar .atualizado{margin:0 !important;padding:0 !important;text-indent:0}
+body.em-web.ag2 #p-agora .as-dolar{padding-right:16px}
+body.em-web.ag2 #p-agora .as-dolar .par,body.em-web.ag2 #p-agora .as-dolar .as-preco{margin-right:104px}
+body.em-web.ag2 #p-agora .as-dolar .atualizado{justify-self:start;grid-column:auto;grid-row:auto;width:auto}
