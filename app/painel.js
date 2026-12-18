@@ -5735,6 +5735,7 @@
     if (rolEl) rolEl.addEventListener('scroll', function () { document.body.classList.add('rolando-tela'); clearTimeout(tRol); tRol = setTimeout(function () { document.body.classList.remove('rolando-tela'); }, 260); reposicionar(280); }, { passive: true });
     // 16/12 (Diego, Safari): a barra de endereço do Safari aparece e some ao rolar e dispara "resize"; o $pot pulava de
     // lugar a cada rolada. Só reposiciona quando a largura muda ou a altura muda de verdade (girar, teclado)
+    mudouDeVerdade();
     addEventListener('resize', function () { if (mudouDeVerdade()) reposicionar(100); });
     // conteúdo que chega depois (lista, vídeos, textos novos) pode ocupar o lugar dele: confere de novo
     if (rolEl && window.MutationObserver) new MutationObserver(function () { if (spot && spot.el.classList.contains('flutua')) reposicionar(350); }).observe(rolEl, { childList: true, subtree: true });
@@ -5777,6 +5778,8 @@
       colocarSpot();
     }
     b.addEventListener('pointerup', solta); b.addEventListener('pointercancel', solta);
+    // 18/12: guarda o tamanho de agora; sem isso o 1º resize (barra do Safari) contava como mudança de verdade e o $pot pulava
+    mudouDeVerdade('arrasto');
     addEventListener('resize', function () { if (mudouDeVerdade('arrasto')) colocarSpot(); });
   }
   // ---------- 08/12 (Diego): o $pot solta recados sozinho no dia a dia, sem incomodar ----------
