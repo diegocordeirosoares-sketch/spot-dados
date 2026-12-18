@@ -8,6 +8,13 @@
 // Sem senha, não existe "esqueci a senha". O código só é pedido no primeiro cadastro, num celular novo ou depois
 // de "Sair": o acesso fica salvo no celular e se renova sozinho a cada uso.
 // Guardado no KV INSCRICOES: conta:<sha do e-mail>, tok:<sha do token>, cod:<sha do e-mail>, lim:*.
+// 18/12 (Diego): o @ de cada pessoa é único. Sem precisar de e-mail, cada aparelho tem uma chave secreta (64 letras)
+// e o servidor guarda arroba:<@> = {h: sha da chave, em}. Só quem tem a chave troca ou solta aquele @.
+// - /conta/arroba/ver       {arroba, chave?}          livre? (e até 3 sugestões livres se não estiver)
+// - /conta/arroba/reservar  {arroba, chave, antiga?}  reserva para o aparelho e solta o @ anterior dele
+// - /conta/arroba/soltar    {arroba, chave}           devolve o @
+// (O KV é eventual: dois pedidos do mesmo @ no mesmo segundo, em lugares diferentes, podem passar os dois. Para um
+// app deste tamanho serve; se crescer muito, trocar por um Durable Object.)
 
 export const VERSAO_TERMOS = '2026-12-07';
 const DIA_MS = 86400e3;
@@ -31,6 +38,30 @@ export function limparApelido(a) {
   a = String(a || '').trim().replace(/^@+/, '').replace(/\s+/g, ' ');
   if (!a) return '';
   return a.slice(0, 24).replace(/[<>"'`\\]/g, '');
+}
+// mesma regra do app (app/lib/spot-perfil.js): 3 a 20 letras a-z, 0-9, ponto e sublinhado
+export function limparArroba(a) {
+  a = String(a || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/^@+/, '').replace(/\s+/g, '.').replace(/[^a-z0-9._]/g, '')
+    .replace(/[._]{2,}/g, (m) => m[0]).replace(/^[._]+/, '').slice(0, 20).replace(/[._]+$/, '');
+  return /^[a-z0-9][a-z0-9._]{1,18}[a-z0-9]$/.test(a) ? a : null;
+}
+// nomes da marca e do Diego ficam guardados (ninguém se passa pela Mesa)
+export const ARROBAS_GUARDADOS = new Set(['spot', 'pot', 'mesa', 'mesadecambio', 'mesa.de.cambio', 'mesa_de_cambio', 'mesadecambio_', 'admin', 'suporte', 'ajuda', 'oficial', 'contato', 'app', 'diegocordeiro', 'diego.cordeiro', 'diego_cordeiro', 'diegocordeirosoares', 'goldeninvest', 'golden.invest']);
+async function arrobaLivre(KV, a, hk) {
+  if (ARROBAS_GUARDADOS.has(a)) return false;
+  const r = await KV.get('arroba:' + a, 'json');
+  return !r || (!!hk && r.h === hk);
+}
+async function sugerirArrobas(KV, a) {
+  const base = a.slice(0, 17), fim = [];
+  const cand = [base + '.br', base + '_'];
+  for (let i = 0; i < 4; i++) cand.push(base + (10 + (crypto.getRandomValues(new Uint8Array(1))[0] % 90)));
+  for (const c of cand) {
+    const x = limparArroba(c);
+    if (x && x !== a && fim.indexOf(x) < 0 && (await arrobaLivre(KV, x, null))) fim.push(x);
+    if (fim.length === 3) break;
+  }
+  return fim;
 }
 function limparTelefone(t) {
   t = String(t || '').replace(/[^\d+]/g, '');
@@ -148,6 +179,40 @@ export async function tratarConta(path, b, env, ip, fetcher) {
     await KV.put('conta:' + ce, JSON.stringify(c));
     await KV.put('tok:' + ts, JSON.stringify({ c: ce, r: Date.now(), cr: Date.parse(c.criadaEm) || undefined }), { expirationTtl: VIDA_TOKEN });
     return [{ ok: true, token, conta: publico(c) }, 200];
+  }
+
+  if (path.startsWith('/conta/arroba/')) {
+    const ci = await sha('ip:' + (ip || '?'));
+    const a = limparArroba(b.arroba);
+    const k = typeof b.chave === 'string' && /^[0-9a-f]{64}$/.test(b.chave) ? b.chave : null;
+    const hk = k ? await sha('arroba:' + k) : null;
+    if (path === '/conta/arroba/ver') {
+      // conferir enquanto a pessoa digita: freio largo por IP
+      if ((+(await KV.get('lim:av:' + ci)) || 0) >= 300) return [{ erro: 'limite' }, 429];
+      await contar(env, 'lim:av:' + ci, 3600);
+      if (!a) return [{ ok: true, valido: false, livre: false }, 200];
+      const r = await KV.get('arroba:' + a, 'json'), seu = !!(r && hk && r.h === hk);
+      const livre = !ARROBAS_GUARDADOS.has(a) && (!r || seu);
+      return [{ ok: true, valido: true, arroba: a, livre, seu, sugestoes: livre ? [] : await sugerirArrobas(KV, a) }, 200];
+    }
+    if (!k) return [{ erro: 'chave' }, 400];
+    if (!a) return [{ erro: 'arroba' }, 400];
+    if (path === '/conta/arroba/reservar') {
+      if ((+(await KV.get('lim:ar:' + ci)) || 0) >= 20) return [{ erro: 'limite' }, 429];
+      await contar(env, 'lim:ar:' + ci, 3600);
+      if (!(await arrobaLivre(KV, a, hk))) return [{ erro: 'ocupado', arroba: a, sugestoes: await sugerirArrobas(KV, a) }, 409];
+      const r = await KV.get('arroba:' + a, 'json');
+      if (!r) await KV.put('arroba:' + a, JSON.stringify({ h: hk, em: Date.now() }));
+      const ant = limparArroba(b.antiga);
+      if (ant && ant !== a) { const ra = await KV.get('arroba:' + ant, 'json'); if (ra && ra.h === hk) await KV.delete('arroba:' + ant); }
+      return [{ ok: true, arroba: a }, 200];
+    }
+    if (path === '/conta/arroba/soltar') {
+      const r = await KV.get('arroba:' + a, 'json');
+      if (r && r.h === hk) await KV.delete('arroba:' + a);
+      return [{ ok: true }, 200];
+    }
+    return [{ erro: 'não encontrado' }, 404];
   }
 
   const s = await contaDoToken(env, b.token);
