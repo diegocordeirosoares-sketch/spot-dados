@@ -34,7 +34,7 @@ const erro = m => { falhas++; console.log('FALHOU', m); };
     if (q > ant) erro('fora de ordem (mais recente primeiro): ' + c.eti); ant = q;
   });
   if (!cs.some(c => /^Por que o d[óo]lar (subiu|caiu)/i.test(c.tit) && /%/.test(c.num))) erro('falta o cartão "Por que o dólar subiu/caiu" com a variação grande');
-  // 17/12 (Diego): o "Por que" leva a faixa do Franklin pela faixa do $pot (11/12 caiu 0,8% = queda forte = Dólar em baixa)
+  // 17/12 (Diego): o "Por que" leva a faixa do Franklin que segue o título (caiu = Dólar em baixa; de lado só se o texto disser)
   const fx = await p.evaluate(() => [...document.querySelectorAll('.mesa-cards .mc')].filter(c => /^Por que/i.test((c.querySelector('.mc-cab b') || {}).textContent || '')).map(c => ((c.querySelector('.mc-foto') || {}).style || {}).backgroundImage || ''));
   if (!fx.length || !fx.every(u => /imagens\/faixas\/dolar-(alta|baixa|lado)\.jpg/.test(u))) erro('o "Por que" sem a faixa do Franklin: ' + fx.join(' | '));
   if (!fx.some(u => /dolar-baixa\.jpg/.test(u))) erro('o "Por que o dólar caiu" de 11/12 não levou a faixa Dólar em baixa');

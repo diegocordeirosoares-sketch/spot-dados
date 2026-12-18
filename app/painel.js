@@ -2370,7 +2370,13 @@
     if (pais === 'US' && BANCO_BR.indexOf(tipoDaFoto(info.foto)) >= 0) info.foto = fotoBanco('dado-eua', (info.data || '') + ':' + (info.manchete || ''));
   }
   // 17/12 (Diego): faixas "Dólar em alta / em baixa / de lado" (Franklin + gráfico de velas, 1600 x 418)
-  function fotoFaixa(fx) { return { url: 'imagens/faixas/dolar-' + (fx === 'lateral' ? 'lado' : /^alta/.test(fx) ? 'alta' : 'baixa') + '.jpg', credito: '', faixa: true }; }
+  // Diego (17/12): a faixa segue o que o texto diz. "De lado" só quando o título fala de dólar de lado; "subiu" é
+  // Dólar em alta e "caiu" é Dólar em baixa, mesmo com variação pequena. Sem nada disso no título, vale o sinal.
+  function fotoFaixa(t, sg) {
+    var tt = semEmoji(String((t && t.titulo) || '')).toLowerCase();
+    var q = /de lado|lateral|est[áa]vel/.test(tt) ? 'lado' : /\bsub(iu|indo|e)\b|\balta\b|avan[çc]/.test(tt) ? 'alta' : /\bca(iu|indo|i)\b|\bqueda\b|\bbaixa\b|recu/.test(tt) ? 'baixa' : sg === 'up' ? 'alta' : sg === 'dn' ? 'baixa' : 'lado';
+    return { url: 'imagens/faixas/dolar-' + q + '.jpg', credito: '', faixa: true };
+  }
   function fotoDoResultado(chave, pais, usadas, txt) { return fotoBanco(tipoDoDado(txt, pais), chave, usadas); }
   function fotoDoDado(x, f) {
     var ev = (x.d.agenda || []).filter(function (e) { return e.id === f.id; })[0];
@@ -2541,7 +2547,7 @@
       // 14/12 (Diego): touro no "Por que o dólar subiu", urso no "caiu", foto própria no fechamento
       // 17/12 (Diego): o "Por que o dólar subiu/caiu" leva a faixa do Franklin pela faixa do $pot (Dólar em alta,
       // em baixa ou de lado), no card do topo da Mesa e na imagem de compartilhar; o fechamento segue com a foto própria
-      foto: rotCot === 'Fechou em' ? fotoBanco('fechamento', 'tx:' + data + ':' + t.id) : fotoFaixa(fx) };
+      foto: rotCot === 'Fechou em' ? fotoBanco('fechamento', 'tx:' + data + ':' + t.id) : fotoFaixa(t, sg) };
   }
   var pctDe = function (v, seta) { var p = +String(v).replace(/[−–]/g, '-').replace(/\s/g, '').replace(',', '.'); if (seta === '▼' && p > 0) p = -p; return isFinite(p) ? p : null; };
   // 10/12 (Diego: "falta hierarquia no fechamento"): o dólar sai da lista e vai para o topo, grande; PTAX e Ibovespa ficam na lista
