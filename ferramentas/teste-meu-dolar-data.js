@@ -24,7 +24,8 @@ const opc = (p, t) => p.evaluate((t) => { const o = [...document.querySelectorAl
 const ficha = (p, t) => p.evaluate((t) => [...document.querySelectorAll('.sr-ficha')].find(f => f.textContent === t).click(), t);
 const vis = (p, s) => p.evaluate((s) => { const e = document.querySelector(s); return !!(e && e.offsetParent); }, s);
 const lista = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('spot-vencs') || '[]'));
-async function ateValor(p, lado) { await p.mouse.click(195, 250); await p.waitForTimeout(1500); await opc(p, lado); await p.waitForTimeout(400); await opc(p, lado); await p.waitForTimeout(2500); }
+// 18/12: a entrada pede o nome (aqui pulado) e Pessoa ou Empresa antes do lado
+async function ateValor(p, lado) { await p.mouse.click(195, 250); await p.waitForTimeout(1500); await p.click('[data-pular-nome]'); await p.waitForTimeout(900); await p.click('[data-quem="empresa"]'); await p.waitForTimeout(1500); await opc(p, lado); await p.waitForTimeout(400); await opc(p, lado); await p.waitForTimeout(2500); }
 (async () => { const b = await chromium.launch();
   // 1) entrada: a ficha não entra mais direto; pede a data, e Entrar só acende com ela
   let { p, ctx } = await abrir(b, {}, true);
@@ -70,6 +71,7 @@ async function ateValor(p, lado) { await p.mouse.click(195, 250); await p.waitFo
   // 3) troca de lado: valor e data voltam prontos e a conta é substituída, não duplicada
   ({ p, ctx } = await abrir(b, { 'spot-perfil': { lado: 'paga', objetivo: 'paga', valor: 0, em: AGORA - H }, 'spot-vencs': [{ id: 'v1', origem: 'inicio', tipo: 'pagar', lado: 'paga', valor: 50000, data: '2027-01-15', desc: '', cotAnotada: 5.7, em: AGORA - H }] }));
   await p.evaluate(() => { const b = document.createElement('span'); b.setAttribute('data-meu-lado', ''); document.body.appendChild(b); b.click(); b.remove(); }); await p.waitForTimeout(2000);
+  await p.click('[data-quem="empresa"]'); await p.waitForTimeout(1500);
   await opc(p, 'Recebo'); await p.waitForTimeout(400); await opc(p, 'Recebo'); await p.waitForTimeout(2500);
   ok(await p.inputValue('[data-qdata]') === '2027-01-15', 'trocando o lado, a data anotada volta pronta');
   ok(/Data do recebimento/.test(await p.textContent('[data-qrot]')), 'rótulo muda para "Data do recebimento"');

@@ -76,7 +76,7 @@
     if (p && p.valor && cot && lado !== 'acompanha') {
       // 12/12 (Diego): o valor combinado pode estar em dólar ou em reais; a conta mostra a outra moeda
       var ct = c.contaDe(p, cot, lado), dfo = c.ontem ? c.difDe(p, cot, c.ontem) : null;
-      var nl = p.rotulo != null ? p.rotulo : NOME_LADO[p.objetivo] || ''; // 12/12: conta de Meu dólar não leva o nome do perfil
+      var nl = p.rotulo != null ? p.rotulo : p.objetivo === 'paga' && p.quem === 'pessoa' ? '' : NOME_LADO[p.objetivo] || ''; // 18/12: pessoa não paga "fornecedor" // 12/12: conta de Meu dólar não leva o nome do perfil
       out.push({ id: 'lado', rot: 'seu lado', html: 'Seus <b>' + esc(c.valorTxt(p)) + '</b> ' + nl + (nl ? ' ' : '') + ct.verbo + (dia === 'aberto' || dia === 'depois' ? ' hoje' : ', pela última cotação,') + ' <b>' + ct.txt + '</b>' +
         (dfo && Math.abs(dfo.v) >= 1 ? ', <span class="' + dfo.cls + '">' + dfo.txt + '</span> ' + (dia === 'aberto' || dia === 'depois' ? R.que + '.' : 'que no dia anterior.') : '.') + desdeAnotou(p, cot, F, c) });
     } else if (!p) out.push({ id: 'lado', rot: 'seu lado', html: 'Me conta o seu lado no dólar e eu passo a falar do seu bolso, em reais.', acao: { t: 'Escolher meu lado', ir: 'lado' } });
