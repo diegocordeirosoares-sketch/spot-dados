@@ -1,7 +1,14 @@
 {
   "versao": 1,
   "data": "2026-12-18",
-  "audio": null,
+  "audio": {
+    "id": "20261218-090359",
+    "url": "https://app.mesadecambio.com.br/audios/20261218-090057.m4a",
+    "titulo": "Áudio da manhã",
+    "resumo": null,
+    "duracaoSeg": 121,
+    "em": "2026-12-18T09:03:59-03:00"
+  },
   "textos": [
     {
       "id": "20261218-070013-expectativa-51e9",
@@ -44,5 +51,5 @@
       "publicadoEm": "2026-12-18T08:20:41-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-18T08:20:41-03:00"
+  "atualizadoEm": "2026-12-18T09:03:59-03:00"
 }
