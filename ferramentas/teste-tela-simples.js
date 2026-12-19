@@ -93,8 +93,8 @@ const FOTO = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAAB
     ok(/^(no dia|desde \S+)$/.test(r.per), 'o selo da variação diz o período: ' + r.per);
     ok(/Acima de\s*R\$ 5,78/.test(r.al), 'o alerta mostra a condição e a taxa: ' + r.al);
     ok(r.bt === 'Ver gráfico', 'o botão do topo diz Ver gráfico: ' + r.bt);
-    const fundo = await p.evaluate(() => getComputedStyle(document.querySelector('.as-entenda')).backgroundColor);
-    ok(fundo === 'rgb(0, 0, 0)', 'Entenda em preto puro (Diego): ' + fundo);
+    const fundo = await p.evaluate(() => [getComputedStyle(document.querySelector('.as-entenda')).backgroundColor, getComputedStyle(document.querySelector('.as-meu')).backgroundColor]);
+    ok(fundo[0] !== 'rgb(0, 0, 0)' && fundo[0] === fundo[1], 'Entenda com o fundo de antes, igual aos outros cartões, não o preto puro (Diego 19/12): ' + fundo[0]);
     const gap = await p.evaluate(() => { const b = document.querySelector('.as-dif span b'); return b ? parseFloat(getComputedStyle(b).marginRight) : 0; });
     ok(gap >= 3, 'R$ da diferença não fica colado em "mais barato": ' + gap);
     await p.click('[data-as-fin]'); await p.waitForTimeout(200);
