@@ -99,10 +99,35 @@ const FOTO = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAAB
     ok(gap >= 3, 'R$ da diferença não fica colado em "mais barato": ' + gap);
     await p.click('[data-as-fin]'); await p.waitForTimeout(200);
     const ops = await p.evaluate(() => [...document.querySelectorAll('[data-as-fin-op]')].map(b => b.firstChild.textContent));
-    ok(ops.length === 1 && ops[0] === 'Recebimento', 'a seta mostra só a outra opção (Recebimento): ' + ops.join(','));
+    ok(ops.length === 1 && ops[0] === 'Trocar para Recebimento', 'a seta mostra só a outra opção de lado (Recebimento): ' + ops.join(','));
     await p.mouse.click(5, 300); await p.waitForTimeout(200);
     const anot = await p.evaluate(() => { const b = document.querySelector('[data-as-anot]'); return b ? b.getAttribute('data-as-anot') + ' ' + b.textContent.trim() : ''; });
     ok(anot.indexOf('9,000') === 0, 'ⓘ sem texto ao lado da data guarda a taxa de quando anotou: ' + anot);
+    await ctx.close(); }
+  // 7. 19/12 (Diego): trocar o lado põe a conta nova na tela inicial e, com outras contas, a pessoa escolhe qual aparece;
+  //    a seta também mostra as outras contas; a caneta edita a conta que está na tela (não leva para a lista)
+  { const dois = JSON.stringify([{ id: 'v1', tipo: 'pagar', lado: 'paga', valor: 300000, data: '2027-01-20', cotAnotada: 9, em: Date.parse('2026-12-10T12:00:00-03:00') },
+      { id: 'v2', tipo: 'receber', lado: 'recebe', valor: 50000, data: '2027-03-10', cotAnotada: 9, em: Date.parse('2026-12-11T12:00:00-03:00') }]);
+    const { p, ctx } = await abrir(393, 759, { 'spot-tela': 'simples', 'spot-vencs': dois, 'spot-perfil': JSON.stringify({ lado: 'paga', objetivo: 'importa', valor: 0 }) });
+    const card = () => p.evaluate(() => document.querySelector('.as-meu .as-origem').textContent.trim() + ' / ' + document.querySelector('.as-fin').textContent.trim());
+    ok(/300\.000 \/ Pagamento/.test(await card()), 'sem escolha, a tela inicial mostra a conta que vence primeiro: ' + await card());
+    await p.click('[data-as-fin]'); await p.waitForTimeout(200);
+    const ops = await p.evaluate(() => [...document.querySelectorAll('.as-fin-menu [data-as-mostrar]')].map(b => b.getAttribute('data-as-mostrar')));
+    ok(ops.join() === 'v2', 'a seta mostra as outras contas para escolher: ' + ops.join());
+    await p.click('[data-as-mostrar="v2"]'); await p.waitForTimeout(400);
+    ok(/50\.000 \/ Recebimento/.test(await card()), 'escolhida pela seta, a outra conta vai para a tela inicial: ' + await card());
+    await p.click('[data-as-editar]'); await p.waitForTimeout(700);
+    const ed = await p.evaluate(() => { const f = document.querySelector('#folha'); return f ? f.innerText : ''; });
+    ok(/Editar conta/.test(ed) && /Sua conta/.test(ed), 'a caneta abre a edição da conta que está na tela');
+    await p.evaluate(() => { document.querySelector('#folha [data-fechar], .folha-fechar') ; localStorage.removeItem('spot-conta-tela'); });
+    await p.reload(); await p.waitForTimeout(3500);
+    await p.evaluate(() => { SpotRoda.inicio = o => setTimeout(() => o.aoTerminar({ lado: 'recebe', objetivo: 'exporta', valor: 80000, data: '2027-02-15' }), 50); });
+    await p.click('[data-as-fin]'); await p.waitForTimeout(200); await p.click('[data-as-fin-op]'); await p.waitForTimeout(1300);
+    const esc = await p.evaluate(() => [...document.querySelectorAll('[data-esc-conta]')].map(b => (b.classList.contains('on') ? '*' : '') + b.innerText.replace(/\s+/g, ' ')));
+    ok(esc.length === 3 && /^\*Recebimento NOVA US\$ 80 mil/i.test(esc[0]), 'depois de trocar o lado, a pessoa escolhe a conta da tela inicial (a nova marcada): ' + esc.join(' | '));
+    ok(/80\.000 \/ Recebimento/.test(await card()), 'a conta nova já aparece na tela inicial: ' + await card());
+    await p.click('[data-esc-conta="v1"]'); await p.waitForTimeout(500);
+    ok(/300\.000 \/ Pagamento/.test(await card()), 'escolhendo a anterior, ela volta para a tela inicial: ' + await card());
     await ctx.close(); }
   await b.close();
   console.log(falhas ? falhas + ' FALHA(S)' : 'tudo ok'); process.exit(falhas ? 1 : 0);

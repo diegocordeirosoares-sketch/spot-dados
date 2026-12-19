@@ -432,8 +432,8 @@
     // 18/12 (Diego): o contorno do cartão segue o bolso: vermelho quando o dólar anda contra a pessoa, verde a favor
     var bolso = p.cotAnotada && cot !== p.cotAnotada ? (corBolso(p, cot - p.cotAnotada) === 'bom' ? ' bolso-bom' : ' bolso-ruim') : '';
     // 18/12 noite (desenho do GPT, Diego): finalidade escolhida embaixo do título; dólar anotado à esquerda e a estimativa em reais à direita
-    return '<section class="as-card as-meu as-meu2' + bolso + '"><div class="as-meu2-h"><div class="as-rot">' + rotMeu() + '</div>' + finalidadeHTML(tipo) + '</div>' +
-      '<div class="as-meio2"><button type="button" class="as-origem" data-meu aria-label="Mudar o valor anotado">' + esc(origem) + IC_LAPIS + '</button>' +
+    return '<section class="as-card as-meu as-meu2' + bolso + '"><div class="as-meu2-h"><div class="as-rot">' + rotMeu() + '</div>' + finalidadeHTML(tipo, p.id) + '</div>' +
+      '<div class="as-meio2"><button type="button" class="as-origem" data-as-editar="' + esc(p.origem === 'venc' ? p.id : 'perfil') + '" aria-label="Editar o valor e a data desta conta">' + esc(origem) + IC_LAPIS + '</button>' +
       '<div class="as-est"><b class="as-total">' + esc(total) + '</b><button type="button" class="as-est-i" data-as-info>Valor estimado' + IC_INFO + '</button></div></div>' + difTxt +
       '<button type="button" class="as-alerta" data-mu-alerta><span class="as-al-ic">' + IC_ALVO + '</span><span class="as-al-t">Alerta de preço</span>' + alLinha + '</button></section>';
   }
@@ -499,9 +499,10 @@
   // 18/12 noite (desenho do GPT aprovado pelo Diego): o selo diz de quando é a variação ("no dia" = sobre o fechamento de ontem)
   function periodoVar(d) { var r = refDia(d); return r.nome === 'ontem' ? 'no dia' : 'desde ' + r.nome; }
   // o que a pessoa escolheu (Pagamento, Recebimento, Viagem); a seta abre a outra opção, que leva ao caminho de trocar o lado
-  function finalidadeHTML(tipo) {
+  function outrasContas(id) { var hoje = hojeBR(); return vencs().filter(function (x) { return x && x.valor && x.id !== id && (!x.data || x.data >= hoje); }); }
+  function finalidadeHTML(tipo, id) {
     var f = TIPOS_FLUXO[tipo] || TIPOS_FLUXO.pagar;
-    return '<button type="button" class="as-fin" data-as-fin="' + esc(tipo) + '" aria-haspopup="true" aria-label="Finalidade: ' + esc(f.nome) + '. Trocar">' + esc(f.nome) +
+    return '<button type="button" class="as-fin" data-as-fin="' + esc(tipo) + '" data-as-conta="' + esc(id || '') + '" aria-haspopup="true" aria-label="Finalidade: ' + esc(f.nome) + '. Trocar">' + esc(f.nome) +
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button>';
   }
   function renderAgoraSimples(d) {
@@ -616,13 +617,21 @@
   addEventListener('resize', function () { if (telaSimples() && estado.aba === 'agora') caberSimples(); });
   document.addEventListener('click', function (e) {
     var fin = e.target.closest('[data-as-fin]'), op = e.target.closest('[data-as-fin-op]'), aberto = document.querySelector('.as-fin-menu');
+    var mos = e.target.closest('[data-as-mostrar]');
+    if (mos) { e.stopPropagation(); if (aberto) aberto.remove(); try { localStorage.setItem('spot-conta-tela', mos.getAttribute('data-as-mostrar')); } catch (x) {} conta('toque/conta-tela'); ultimaChave = null; if (estado.dados) render(estado.dados); return; }
     if (op) { e.stopPropagation(); if (aberto) aberto.remove(); conta('toque/simples-finalidade'); try { telaInicial(true); } catch (x) {} return; }
     if (aberto && !e.target.closest('.as-fin-menu')) { aberto.remove(); if (fin) { e.stopPropagation(); return; } }
     if (fin) { e.stopPropagation();
       var atual = fin.getAttribute('data-as-fin'), m = document.createElement('div'); m.className = 'as-fin-menu'; m.setAttribute('role', 'menu');
       m.innerHTML = [(TIPOS_FLUXO[atual] || TIPOS_FLUXO.pagar).lado === 'recebe' ? 'pagar' : 'receber']
-        .map(function (k) { return '<button type="button" role="menuitem" data-as-fin-op="' + k + '">' + esc(TIPOS_FLUXO[k].nome) + '<small>Trocar o lado</small></button>'; }).join('');
+        .map(function (k) { return '<button type="button" role="menuitem" data-as-fin-op="' + k + '">Trocar para ' + esc(TIPOS_FLUXO[k].nome) + '<small>Muda o seu lado e anota o valor</small></button>'; }).join('') +
+        // 19/12 (Diego): com outras contas anotadas, a seta também deixa escolher qual aparece aqui
+        outrasContas(fin.getAttribute('data-as-conta')).map(function (v) { return '<button type="button" role="menuitem" data-as-mostrar="' + esc(v.id) + '">' + 'Ver ' + esc(nomeFluxo(v)) + ' · ' + esc(valorTxt(v)) + '<small>Conta já anotada' + (v.data ? ', vence ' + dataBR(v.data) : '') + '</small></button>'; }).join('');
       fin.after(m); return; }
+    // 19/12 (Diego): a caneta edita a conta que está na tela, e não leva para a lista do Meu objetivo
+    var ed = e.target.closest('[data-as-editar]');
+    if (ed) { e.stopPropagation(); if (aberto) aberto.remove(); var idc = ed.getAttribute('data-as-editar'); conta('toque/simples-editar');
+      meuDolar.form = null; meuDolar.abrir = idc === 'perfil' ? null : idc; meuDolar.soProx = idc; folhaMeuDolar('venc', idc); return; }
     var an = e.target.closest('[data-as-anot]');
     if (an) { e.stopPropagation(); if (spot && spot.avisar) spot.avisar('Taxa quando você anotou', 'Em ' + an.getAttribute('data-as-anot-q') + ', quando você anotou, o dólar estava a R$ ' + an.getAttribute('data-as-anot') + '. A diferença é contada a partir dessa taxa.'); return; }
     if (e.target.closest('[data-as-info]')) { e.stopPropagation(); if (spot && spot.avisar) spot.avisar('Valor estimado', 'Simulação baseada na cotação de referência, sem custos e impostos da operação. O app não mantém saldo nem realiza operações de câmbio.'); return; }
@@ -4227,6 +4236,13 @@
   // 12/12 (revisão): "do imóvel", "da família" só quando a conta é a do perfil; uma conta de Meu dólar ou da calculadora
   // usa o nome dela (antes "Seus US$ 80 mil do imóvel" aparecia para um recebimento de cliente)
   function perfilDaConta() { var p = perfil(), c = contaDoTopo(); if (!p || !c || c === p) return p; var o = {}; for (var k in p) o[k] = p[k]; o.valor = c.valor; o.moeda = c.moeda; o.lado = c.lado || p.lado; o.cotAnotada = c.cotAnotada; o.em = c.em; if (c.origem !== 'perfil') o.rotulo = c.rotulo || ''; return o; }
+  function contaEscolhida() {
+    var id = ''; try { id = localStorage.getItem('spot-conta-tela') || ''; } catch (e) {}
+    if (!id) return null;
+    var hoje = hojeBR(), v = vencs().filter(function (x) { return x && x.id === id && x.valor && (!x.data || x.data >= hoje); })[0];
+    if (!v) { try { localStorage.removeItem('spot-conta-tela'); } catch (e) {} return null; }
+    return v;
+  }
   function contaDoTopo() {
     var p = perfil(), hoje = hojeBR(), op = [];
     // 17/12 (Diego: "a conta do Meu dólar não está batendo com a aba Meu dólar, está mostrando outro valor"): o cartão da Agora
@@ -4234,6 +4250,9 @@
     // que VENCE PRIMEIRO. Agora os dois mostram a mesma: a próxima a vencer; sem data, a conta sem data; só sem nenhuma conta
     // anotada vale a mais recente (perfil ou "Fazer a conta")
     var fut0 = vencs().filter(function (v) { return v && v.valor && v.data && v.data >= hoje; })[0];
+    // 19/12 (Diego): quem troca o lado escolhe qual conta aparece na tela inicial (a nova, por padrão). Vale enquanto a conta
+    // existir e não tiver vencido; depois volta a regra da que vence primeiro
+    var esc = contaEscolhida(); if (esc) fut0 = esc;
     if (fut0) return { origem: 'venc', id: fut0.id, rotulo: tipoFluxo(fut0) === 'viagem' ? 'da viagem' : '', lado: fut0.lado, valor: fut0.valor, moeda: fut0.moeda, cotAnotada: fut0.cotAnotada, em: fut0.em || 0, ord: Math.max(fut0.em || 0, fut0.editadoEm || 0), venc: fut0.data };
     var sd0 = vencs().filter(function (v) { return v && v.valor && !v.data; })[0];
     if (sd0) return { origem: 'venc', id: sd0.id, rotulo: '', lado: sd0.lado, valor: sd0.valor, moeda: sd0.moeda, cotAnotada: sd0.cotAnotada, em: sd0.em || 0, ord: Math.max(sd0.em || 0, sd0.editadoEm || 0), venc: '' };
@@ -6434,6 +6453,22 @@
     return { taxa: c && c.valor != null ? F.num(c.valor, c.casas || 3) : '', sentido: v == null || isNaN(v) ? 'eq' : v > 0.0049 ? 'up' : v < -0.0049 ? 'dn' : 'eq', cotacao: c && c.valor };
   }
   function esconderSpot(sim) { if (spot) spot.el.querySelector('.sw-botao').style.visibility = sim ? 'hidden' : ''; }
+  // 19/12 (Diego): "quando ele conclui a mudança de lado talvez deveria aparecer a opção dele escolher qual valor aparecer
+  // na tela inicial". Com mais de uma conta a vencer, a pessoa escolhe; a nova já vem marcada
+  function escolherContaTela(nova) {
+    var hoje = hojeBR(), l = vencs().filter(function (x) { return x && x.valor && (!x.data || x.data >= hoje); });
+    if (l.length < 2) return;
+    l.sort(function (a, b) { return a.id === nova ? -1 : b.id === nova ? 1 : 0; });
+    var html = '<div class="esc-conta"><h3>Qual conta aparece na tela inicial?</h3><p class="folha-sub">Você pode trocar quando quiser pela seta ao lado do título.</p>' +
+      l.map(function (v) { return '<button type="button" class="esc-op' + (v.id === nova ? ' on' : '') + '" data-esc-conta="' + esc(v.id) + '"><b>' + esc(nomeFluxo(v)) + (v.id === nova ? ' <i>nova</i>' : '') + '</b><span>' + esc(valorTxt(v)) + (v.data ? ' · ' + dataBR(v.data) : '') + '</span></button>'; }).join('') + '</div>';
+    abrirFolha(html, true);
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-esc-conta]'); if (!b) return;
+    e.stopPropagation();
+    try { localStorage.setItem('spot-conta-tela', b.getAttribute('data-esc-conta')); } catch (x) {}
+    conta('toque/conta-tela'); fecharFolha(); ultimaChave = null; if (estado.dados) render(estado.dados);
+  }, true);
   function telaInicial(direto) {
     if (!RODA) return;
     var t = taxaDoSpot();
@@ -6457,12 +6492,17 @@
           if (p.valor && dt) {
             var tp = p.objetivo === 'viagem' && p.lado !== 'recebe' ? 'viagem' : p.lado === 'recebe' ? 'receber' : 'pagar';
             var l = lerLista('spot-vencs').filter(function (x) { return x.origem !== 'inicio'; });
-            l.push({ id: 'v' + Date.now(), origem: 'inicio', tipo: tp, lado: TIPOS_FLUXO[tp].lado, valor: p.valor, moeda: p.moeda, data: dt, desc: '', cotAnotada: cotAgora(), em: Date.now() });
+            var nid = 'v' + Date.now();
+            l.push({ id: nid, origem: 'inicio', tipo: tp, lado: TIPOS_FLUXO[tp].lado, valor: p.valor, moeda: p.moeda, data: dt, desc: '', cotAnotada: cotAgora(), em: Date.now() });
             gravarLista('spot-vencs', l); p.valor = 0; conta('meu-dolar/anotou-na-entrada');
+            // 19/12 (Diego): depois de trocar o lado, a conta nova é a que aparece na tela inicial (senão parecia que não mudou)
+            try { localStorage.setItem('spot-conta-tela', nid); } catch (e) {}
+            if (direto) var escolher = nid;
           }
           salvarPerfil(p); conta('perfil/' + p.lado);
         }
         esconderSpot(false); atualizarBalao();
+        if (typeof escolher !== 'undefined' && escolher) { ultimaChave = null; if (estado.dados) render(estado.dados); setTimeout(function () { escolherContaTela(escolher); }, 450); }
         // 14/12 (Diego): logo depois da entrada, o $pot convida para ligar os alertas
         // 16/12: os avisos agora são um passo da entrada; o convite do $pot fica para as próximas aberturas
         if (!direto) { var g0 = regConvite(); g0.ult = Date.now(); g0.n = (g0.n || 0) + 1; try { localStorage.setItem('spot-convite-avisos', JSON.stringify(g0)); } catch (e) {} }
