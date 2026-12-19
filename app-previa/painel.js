@@ -432,8 +432,8 @@
     // 18/12 (Diego): o contorno do cartão segue o bolso: vermelho quando o dólar anda contra a pessoa, verde a favor
     var bolso = p.cotAnotada && cot !== p.cotAnotada ? (corBolso(p, cot - p.cotAnotada) === 'bom' ? ' bolso-bom' : ' bolso-ruim') : '';
     // 18/12 noite (desenho do GPT, Diego): finalidade escolhida embaixo do título; dólar anotado à esquerda e a estimativa em reais à direita
-    return '<section class="as-card as-meu as-meu2' + bolso + '"><div class="as-meu2-h"><div class="as-rot">' + rotMeu() + '</div>' + finalidadeHTML(tipo) + '</div>' +
-      '<div class="as-meio2"><button type="button" class="as-origem" data-meu aria-label="Mudar o valor anotado">' + esc(origem) + IC_LAPIS + '</button>' +
+    return '<section class="as-card as-meu as-meu2' + bolso + '"><div class="as-meu2-h"><div class="as-rot">' + rotMeu() + '</div>' + finalidadeHTML(tipo, p.id) + '</div>' +
+      '<div class="as-meio2"><span class="as-origem">' + esc(origem) + '</span>' +
       '<div class="as-est"><b class="as-total">' + esc(total) + '</b><button type="button" class="as-est-i" data-as-info>Valor estimado' + IC_INFO + '</button></div></div>' + difTxt +
       '<button type="button" class="as-alerta" data-mu-alerta><span class="as-al-ic">' + IC_ALVO + '</span><span class="as-al-t">Alerta de preço</span>' + alLinha + '</button></section>';
   }
@@ -499,9 +499,10 @@
   // 18/12 noite (desenho do GPT aprovado pelo Diego): o selo diz de quando é a variação ("no dia" = sobre o fechamento de ontem)
   function periodoVar(d) { var r = refDia(d); return r.nome === 'ontem' ? 'no dia' : 'desde ' + r.nome; }
   // o que a pessoa escolheu (Pagamento, Recebimento, Viagem); a seta abre a outra opção, que leva ao caminho de trocar o lado
-  function finalidadeHTML(tipo) {
+  function outrasContas(id) { var hoje = hojeBR(); return vencs().filter(function (x) { return x && x.valor && x.id !== id && (!x.data || x.data >= hoje); }); }
+  function finalidadeHTML(tipo, id) {
     var f = TIPOS_FLUXO[tipo] || TIPOS_FLUXO.pagar;
-    return '<button type="button" class="as-fin" data-as-fin="' + esc(tipo) + '" aria-haspopup="true" aria-label="Finalidade: ' + esc(f.nome) + '. Trocar">' + esc(f.nome) +
+    return '<button type="button" class="as-fin" data-as-fin="' + esc(tipo) + '" data-as-conta="' + esc(id || '') + '" aria-haspopup="true" aria-label="Finalidade: ' + esc(f.nome) + '. Trocar">' + esc(f.nome) +
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button>';
   }
   function renderAgoraSimples(d) {
@@ -616,13 +617,23 @@
   addEventListener('resize', function () { if (telaSimples() && estado.aba === 'agora') caberSimples(); });
   document.addEventListener('click', function (e) {
     var fin = e.target.closest('[data-as-fin]'), op = e.target.closest('[data-as-fin-op]'), aberto = document.querySelector('.as-fin-menu');
+    if (e.target.closest('[data-as-outras]')) { e.stopPropagation(); if (aberto) aberto.remove(); conta('toque/outras-contas'); escolherContaTela(null, null); return; }
     if (op) { e.stopPropagation(); if (aberto) aberto.remove(); conta('toque/simples-finalidade'); try { telaInicial(true); } catch (x) {} return; }
     if (aberto && !e.target.closest('.as-fin-menu')) { aberto.remove(); if (fin) { e.stopPropagation(); return; } }
     if (fin) { e.stopPropagation();
       var atual = fin.getAttribute('data-as-fin'), m = document.createElement('div'); m.className = 'as-fin-menu'; m.setAttribute('role', 'menu');
       m.innerHTML = [(TIPOS_FLUXO[atual] || TIPOS_FLUXO.pagar).lado === 'recebe' ? 'pagar' : 'receber']
-        .map(function (k) { return '<button type="button" role="menuitem" data-as-fin-op="' + k + '">' + esc(TIPOS_FLUXO[k].nome) + '<small>Trocar o lado</small></button>'; }).join('');
-      fin.after(m); return; }
+        .map(function (k) { return '<button type="button" role="menuitem" data-as-fin-op="' + k + '">Trocar para ' + esc(TIPOS_FLUXO[k].nome) + '<small>Muda o seu lado e anota o valor</small></button>'; }).join('') +
+        // 19/12 (Diego): com outras contas anotadas, a seta também deixa escolher qual aparece aqui
+        (fin.getAttribute('data-as-conta') ? '<button type="button" role="menuitem" data-as-editar="' + esc(fin.getAttribute('data-as-conta')) + '">Editar esta conta<small>Valor e data</small></button>' : '') +
+        (outrasContas(fin.getAttribute('data-as-conta')).length ? '<button type="button" role="menuitem" data-as-outras>Escolher outra conta<small>' + (outrasContas(fin.getAttribute('data-as-conta')).length + 1) + ' contas no seu objetivo</small></button>' : '');
+      // o cartão corta o que passa da borda: o menu fica solto na página, preso embaixo da seta
+      var rb = fin.getBoundingClientRect(); m.style.position = 'fixed'; m.style.top = Math.round(rb.bottom + 6) + 'px'; m.style.right = Math.round(innerWidth - rb.right) + 'px';
+      document.body.appendChild(m); return; }
+    // 19/12 (Diego): a caneta edita a conta que está na tela, e não leva para a lista do Meu objetivo
+    var ed = e.target.closest('[data-as-editar]');
+    if (ed) { e.stopPropagation(); if (aberto) aberto.remove(); var idc = ed.getAttribute('data-as-editar'); conta('toque/simples-editar');
+      meuDolar.form = null; meuDolar.abrir = idc === 'perfil' ? null : idc; meuDolar.soProx = idc; meuDolar.depois = function (id) { escolherContaTela(null, id); }; meuDolar.depoisId = idc; folhaMeuDolar('venc', idc); return; }
     var an = e.target.closest('[data-as-anot]');
     if (an) { e.stopPropagation(); if (spot && spot.avisar) spot.avisar('Taxa quando você anotou', 'Em ' + an.getAttribute('data-as-anot-q') + ', quando você anotou, o dólar estava a R$ ' + an.getAttribute('data-as-anot') + '. A diferença é contada a partir dessa taxa.'); return; }
     if (e.target.closest('[data-as-info]')) { e.stopPropagation(); if (spot && spot.avisar) spot.avisar('Valor estimado', 'Simulação baseada na cotação de referência, sem custos e impostos da operação. O app não mantém saldo nem realiza operações de câmbio.'); return; }
@@ -3958,7 +3969,7 @@
   }
   // 08/12 (Diego): os formulários que abrem pelo menu da Mesa (perfil, vencimentos, falar com a Mesa, apelido)
   // seguem o padrão claro, numa ilha, com seta redonda para voltar ao menu e X para fechar.
-  var FORM_CLARO = /id="md"|class="pn-cab"><small>(Perfil|\$pot)<\/small>|class="pn-cab"><h3>|class="quem"|class="pf-passos"|Como você quer ser chamado|<h3>Quanto fica em reais|<h3>Qual é o seu lado no dólar/;
+  var FORM_CLARO = /id="md"|class="pn-cab"><small>(Perfil|\$pot)<\/small>|class="pn-cab"><h3>|class="quem"|class="pf-passos"|Como você quer ser chamado|<h3>Quanto fica em reais|<h3>Qual é o seu lado no dólar|class="esc-conta/;
   var VOLTA_PAINEL = false, VOLTA_SPOT = false;
   var I_VOLTA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg>', I_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   function abrirFolha(html, semFoco, modo) {
@@ -4227,6 +4238,13 @@
   // 12/12 (revisão): "do imóvel", "da família" só quando a conta é a do perfil; uma conta de Meu dólar ou da calculadora
   // usa o nome dela (antes "Seus US$ 80 mil do imóvel" aparecia para um recebimento de cliente)
   function perfilDaConta() { var p = perfil(), c = contaDoTopo(); if (!p || !c || c === p) return p; var o = {}; for (var k in p) o[k] = p[k]; o.valor = c.valor; o.moeda = c.moeda; o.lado = c.lado || p.lado; o.cotAnotada = c.cotAnotada; o.em = c.em; if (c.origem !== 'perfil') o.rotulo = c.rotulo || ''; return o; }
+  function contaEscolhida() {
+    var id = ''; try { id = localStorage.getItem('spot-conta-tela') || ''; } catch (e) {}
+    if (!id) return null;
+    var hoje = hojeBR(), v = vencs().filter(function (x) { return x && x.id === id && x.valor && (!x.data || x.data >= hoje); })[0];
+    if (!v) { try { localStorage.removeItem('spot-conta-tela'); } catch (e) {} return null; }
+    return v;
+  }
   function contaDoTopo() {
     var p = perfil(), hoje = hojeBR(), op = [];
     // 17/12 (Diego: "a conta do Meu dólar não está batendo com a aba Meu dólar, está mostrando outro valor"): o cartão da Agora
@@ -4234,6 +4252,9 @@
     // que VENCE PRIMEIRO. Agora os dois mostram a mesma: a próxima a vencer; sem data, a conta sem data; só sem nenhuma conta
     // anotada vale a mais recente (perfil ou "Fazer a conta")
     var fut0 = vencs().filter(function (v) { return v && v.valor && v.data && v.data >= hoje; })[0];
+    // 19/12 (Diego): quem troca o lado escolhe qual conta aparece na tela inicial (a nova, por padrão). Vale enquanto a conta
+    // existir e não tiver vencido; depois volta a regra da que vence primeiro
+    var esc = contaEscolhida(); if (esc) fut0 = esc;
     if (fut0) return { origem: 'venc', id: fut0.id, rotulo: tipoFluxo(fut0) === 'viagem' ? 'da viagem' : '', lado: fut0.lado, valor: fut0.valor, moeda: fut0.moeda, cotAnotada: fut0.cotAnotada, em: fut0.em || 0, ord: Math.max(fut0.em || 0, fut0.editadoEm || 0), venc: fut0.data };
     var sd0 = vencs().filter(function (v) { return v && v.valor && !v.data; })[0];
     if (sd0) return { origem: 'venc', id: sd0.id, rotulo: '', lado: sd0.lado, valor: sd0.valor, moeda: sd0.moeda, cotAnotada: sd0.cotAnotada, em: sd0.em || 0, ord: Math.max(sd0.em || 0, sd0.editadoEm || 0), venc: '' };
@@ -4671,6 +4692,7 @@
     conta('toque/meu-dolar');
     if (aba) meuDolar.aba = aba;
     meuDolar.editar = editar || null; meuDolar.confirmar = null;
+    if (meuDolar.depoisId && meuDolar.depoisId !== meuDolar.soProx) { meuDolar.depois = null; meuDolar.depoisId = null; }
     meuDolar.so = meuDolar.soProx || null; meuDolar.soProx = null; meuDolar.voltar = false;
     var f = abrirFolha('<div id="md"></div>', true);
     desenharMeuDolar(f);
@@ -4784,7 +4806,10 @@
       }
       // o valor solto da tela de entrada vira parte do fluxo: não fica um segundo número sem data
       var pf = perfil(); if (pf && pf.valor) { pf.valor = 0; try { localStorage.setItem('spot-perfil', JSON.stringify(pf)); } catch (e) {} }
-      gravarLista('spot-vencs', l); meuDolar.pre = null; meuDolar.form = null; meuDolar.editar = null; meuDolar.abrir = ex ? ex.id : null; desenharMeuDolar(f); atualizarBalao();
+      gravarLista('spot-vencs', l); meuDolar.pre = null; meuDolar.form = null; meuDolar.editar = null; meuDolar.abrir = ex ? ex.id : null;
+      // 19/12 (Diego): quem editou pela seta da tela simples confirma em seguida qual conta aparece na tela inicial
+      if (meuDolar.depois && meuDolar.depoisId === id) { var dp = meuDolar.depois; meuDolar.depois = null; meuDolar.depoisId = null; atualizarBalao(); dp(ex ? ex.id : null); return; }
+      desenharMeuDolar(f); atualizarBalao();
     };
     var ok2 = md.querySelector('#o-ok');
     if (ok2) ok2.onclick = function () {
@@ -5472,6 +5497,9 @@
   // 16/12 (Diego): no Meu dólar o $pot de cima também leva na cabeça a figura do lado que a pessoa marcou no perfil
   // (como na checklist). Ao sair da aba, volta a nota com a bandeira dos EUA.
   function tipoMeu() {
+    // 19/12 (Diego): na tela simples, a figura da cabeça segue a conta que está na tela inicial (Pagamento, Recebimento ou Viagem)
+    if (estado.aba === 'agora' && telaSimples()) { var ct = contaDoTopo(), cv = ct && ct.origem === 'venc' && vencs().filter(function (x) { return x.id === ct.id; })[0];
+      if (cv) { var tf = tipoFluxo(cv); return tf === 'viagem' ? 'viagem' : tf === 'receber' ? 'recebe' : 'paga'; } }
     var ev = eventoCheck(false); if (ev) return ev.tipo;
     var p = perfil() || {};
     if (FIG_DO_TIPO[p.objetivo] && p.objetivo !== 'imovel') return p.objetivo;
@@ -5481,10 +5509,11 @@
   function figuraMeu(on) {
     var svg = spot && spot.el && spot.el.querySelector('svg.spot-svg'); if (!svg) return;
     var pre = spot.prefixo, sym = svg.querySelector('#' + pre + 'v-note-mix'), ba = svg.querySelector('#' + pre + 'badge-art');
-    var g = sym && sym.querySelector('g:last-of-type'); if (!g || !ba) return;
+    // só os filhos diretos: depois da 1ª figura, 'g:last-of-type' achava um <g> de dentro dela e a cabeça não mudava mais (19/12)
+    var g = sym && sym.querySelector(':scope > g:last-of-type'); if (!g || !ba) return;
     if (!figMeuOrig) figMeuOrig = { t: g.getAttribute('transform'), h: g.innerHTML, ba: ['x', 'y', 'width', 'height'].map(function (a) { return ba.getAttribute(a); }) };
     g.setAttribute('transform', figMeuOrig.t); g.innerHTML = figMeuOrig.h;
-    var nota = sym.querySelector('g:first-of-type'); if (nota) nota.style.display = '';
+    var nota = sym.querySelector(':scope > g:first-of-type'); if (nota) nota.style.display = '';
     ['x', 'y', 'width', 'height'].forEach(function (a, i) { ba.setAttribute(a, figMeuOrig.ba[i]); });
     var tp = on && tipoMeu();
     svg.classList.toggle('com-figura', !!tp); document.body.classList.toggle('na-meu', !!tp);
@@ -6434,6 +6463,42 @@
     return { taxa: c && c.valor != null ? F.num(c.valor, c.casas || 3) : '', sentido: v == null || isNaN(v) ? 'eq' : v > 0.0049 ? 'up' : v < -0.0049 ? 'dn' : 'eq', cotacao: c && c.valor };
   }
   function esconderSpot(sim) { if (spot) spot.el.querySelector('.sw-botao').style.visibility = sim ? 'hidden' : ''; }
+  // 19/12 (Diego): "quando ele conclui a mudança de lado talvez deveria aparecer a opção dele escolher qual valor aparecer
+  // na tela inicial". Com mais de uma conta a vencer, a pessoa escolhe; a nova já vem marcada
+  // 19/12 (Diego): um fluxo só, no mesmo estilo da Sua conta (folha clara): salvou ou trocou o lado →
+  // "Qual conta aparece na tela inicial?" com botão Salvar → confirmação "Pronto". Fechar sem escolher = a que vence primeiro.
+  function contasFuturas() { var hoje = hojeBR(); return vencs().filter(function (x) { return x && x.valor && (!x.data || x.data >= hoje); }); }
+  function linhaConta(v) { return esc(valorTxt(v)) + (v.data ? ' · vence ' + dataBR(v.data) : ''); }
+  function escolherContaTela(nova, mexida) {
+    var l = contasFuturas();
+    try { localStorage.removeItem('spot-conta-tela'); } catch (e) {}
+    ultimaChave = null; if (estado.dados) render(estado.dados);
+    var feita = l.filter(function (x) { return x.id === (nova || mexida); })[0];
+    var aviso = !(nova || mexida) ? '' : '<div class="esc-feito"><span class="esc-ck" aria-hidden="true">✓</span><div><b>' + (nova ? 'Lado trocado e salvo' : 'Conta salva') + '</b><span>' + (feita ? esc(nomeFluxo(feita)) + ' · ' + linhaConta(feita) : 'Salvo no seu objetivo') + '</span></div></div>';
+    if (l.length < 2) { pronto(l[0]); return; }
+    var prim = l.filter(function (x) { return x.data; })[0] || l[0];
+    var html = '<div class="esc-conta">' + aviso + (aviso ? '<p class="folha-eti esc-passo">Último passo</p>' : '') + '<h3>Qual conta aparece na tela inicial?</h3>' +
+      '<p class="folha-sub">As outras continuam salvas no seu objetivo.</p><div class="esc-lista" role="radiogroup">' +
+      l.map(function (v) { return '<button type="button" role="radio" aria-checked="' + (v.id === prim.id) + '" class="esc-op' + (v.id === prim.id ? ' on' : '') + '" data-esc-conta="' + esc(v.id) + '"><span class="esc-bola" aria-hidden="true"></span><span class="esc-tx"><b>' + esc(nomeFluxo(v)) + (v.id === nova ? ' <i>nova</i>' : v.id === mexida ? ' <i>editada</i>' : '') + '</b><span>' + linhaConta(v) + (v.id === prim.id ? ' · vence primeiro' : '') + '</span></span></button>'; }).join('') +
+      '</div><button type="button" class="folha-ok esc-salvar" data-esc-salvar>Salvar</button><p class="folha-nota esc-nota">Se fechar sem escolher, fica a que vence primeiro.</p></div>';
+    abrirFolha(html, true);
+  }
+  function pronto(v) {
+    var html = '<div class="esc-conta esc-pronto"><span class="esc-ok" aria-hidden="true">✓</span><h3>Pronto, está salvo</h3>' +
+      (v ? '<p class="folha-sub">Na tela inicial agora:</p><div class="esc-op on esc-fixa"><span class="esc-tx"><b>' + esc(nomeFluxo(v)) + '</b><span>' + linhaConta(v) + '</span></span></div>' : '') +
+      '<button type="button" class="folha-ok esc-salvar" data-fechar>Ver a tela inicial</button></div>';
+    abrirFolha(html, true);
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-esc-conta]');
+    if (b) { e.stopPropagation(); [].forEach.call(document.querySelectorAll('[data-esc-conta]'), function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); }); return; }
+    var s = e.target.closest && e.target.closest('[data-esc-salvar]'); if (!s) return;
+    e.stopPropagation();
+    var on = document.querySelector('.esc-op.on[data-esc-conta]'), id = on && on.getAttribute('data-esc-conta');
+    try { localStorage.setItem('spot-conta-tela', id); } catch (x) {}
+    conta('toque/conta-tela'); ultimaChave = null; if (estado.dados) render(estado.dados);
+    pronto(contasFuturas().filter(function (x) { return x.id === id; })[0]);
+  }, true);
   function telaInicial(direto) {
     if (!RODA) return;
     var t = taxaDoSpot();
@@ -6457,12 +6522,16 @@
           if (p.valor && dt) {
             var tp = p.objetivo === 'viagem' && p.lado !== 'recebe' ? 'viagem' : p.lado === 'recebe' ? 'receber' : 'pagar';
             var l = lerLista('spot-vencs').filter(function (x) { return x.origem !== 'inicio'; });
-            l.push({ id: 'v' + Date.now(), origem: 'inicio', tipo: tp, lado: TIPOS_FLUXO[tp].lado, valor: p.valor, moeda: p.moeda, data: dt, desc: '', cotAnotada: cotAgora(), em: Date.now() });
+            var nid = 'v' + Date.now();
+            l.push({ id: nid, origem: 'inicio', tipo: tp, lado: TIPOS_FLUXO[tp].lado, valor: p.valor, moeda: p.moeda, data: dt, desc: '', cotAnotada: cotAgora(), em: Date.now() });
             gravarLista('spot-vencs', l); p.valor = 0; conta('meu-dolar/anotou-na-entrada');
+            // 19/12 (Diego): depois de trocar o lado, a pessoa confirma qual conta aparece na tela inicial (sem escolher, vale a que vence primeiro)
+            if (direto) var escolher = nid;
           }
           salvarPerfil(p); conta('perfil/' + p.lado);
         }
         esconderSpot(false); atualizarBalao();
+        if (typeof escolher !== 'undefined' && escolher) { ultimaChave = null; if (estado.dados) render(estado.dados); setTimeout(function () { escolherContaTela(escolher); }, 450); }
         // 14/12 (Diego): logo depois da entrada, o $pot convida para ligar os alertas
         // 16/12: os avisos agora são um passo da entrada; o convite do $pot fica para as próximas aberturas
         if (!direto) { var g0 = regConvite(); g0.ult = Date.now(); g0.n = (g0.n || 0) + 1; try { localStorage.setItem('spot-convite-avisos', JSON.stringify(g0)); } catch (e) {} }

@@ -3614,7 +3614,7 @@ body.em-web.ag2 #p-agora .as-preco .as-var2{flex-direction:column;align-items:ce
 .as-meu2-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .as-meu2-h .as-fin{margin-top:0;flex:0 0 auto}
 .as-meu2-h + .as-meio2{margin-top:12px}
-.as-fin-menu{right:16px;top:50px}
+.as-fin-menu{margin-top:0}
 .as-anot-i{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:24px;height:24px;margin-left:-4px;padding:0;border:0;background:none;color:#9AA3AE}
 .as-anot-i svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6}
 .as-anot-i{margin-left:2px}
@@ -3635,3 +3635,26 @@ body.em-web.ag2 .as-entenda.as-novo{box-shadow:inset 0 1px 0 rgba(255,255,255,.2
 /* 18/12 noite (Diego): com notícia nova o $pot desce para o Entenda; o título não abre vão para ele (o $pot fica no canto) */
 .as-entenda.as-novo .as-tit,.as-tela.aperta .as-entenda.as-novo .as-tit{margin-top:10px}
 .as-entenda.as-novo .as-tit{padding-right:96px}
+/* 19/12 (Diego): escolher a conta da tela inicial depois de trocar o lado */
+.as-fin-menu{max-width:calc(100vw - 48px)}
+
+/* 19/12 (Diego): a escolha da conta da tela inicial segue a folha clara da Sua conta, num fluxo só */
+.esc-conta h3{margin:2px 0 6px}
+.esc-feito{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:#E6F4EC;margin:2px 0 18px}
+.esc-feito div b{display:block;font:700 15px/1.2 Manrope,system-ui,sans-serif;color:#17603A}
+.esc-feito div span{display:block;font:500 13px/1.3 Manrope,system-ui,sans-serif;color:#3F6B52;margin-top:2px}
+.esc-ck,.esc-ok{flex:0 0 auto;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#2FA866;color:#fff;font:800 16px/1 system-ui}
+.esc-passo{margin:0 0 2px}
+.esc-lista{margin:12px 0 16px}
+.esc-op{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;padding:14px 16px;border-radius:14px;border:1.5px solid transparent;background:#F1EEE8;color:#17191B;text-align:left;font:600 16px/1.2 Manrope,system-ui,sans-serif}
+.esc-op.on{border-color:#2FA866;background:#EEF7F1}
+.esc-bola{flex:0 0 auto;width:20px;height:20px;border-radius:50%;border:2px solid #B9B4AA;box-sizing:border-box}
+.esc-op.on .esc-bola{border:6px solid #2FA866}
+.esc-tx{display:flex;flex-direction:column;gap:4px;min-width:0}
+.esc-op i{font-style:normal;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#1F8A50;margin-left:6px}
+.esc-tx>span{font-weight:500;font-size:14px;color:#6B675F}
+.esc-salvar{width:100%}
+.esc-nota{text-align:center;margin-top:10px}
+.esc-pronto{text-align:center;padding-top:8px}
+.esc-pronto .esc-ok{width:56px;height:56px;font-size:28px;margin:4px auto 14px}
+.esc-pronto .esc-fixa{text-align:left;margin:8px 0 18px}

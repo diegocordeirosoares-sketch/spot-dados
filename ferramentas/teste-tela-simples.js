@@ -99,10 +99,68 @@ const FOTO = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAAB
     ok(gap >= 3, 'R$ da diferença não fica colado em "mais barato": ' + gap);
     await p.click('[data-as-fin]'); await p.waitForTimeout(200);
     const ops = await p.evaluate(() => [...document.querySelectorAll('[data-as-fin-op]')].map(b => b.firstChild.textContent));
-    ok(ops.length === 1 && ops[0] === 'Recebimento', 'a seta mostra só a outra opção (Recebimento): ' + ops.join(','));
+    ok(ops.length === 1 && ops[0] === 'Trocar para Recebimento', 'a seta mostra só a outra opção de lado (Recebimento): ' + ops.join(','));
     await p.mouse.click(5, 300); await p.waitForTimeout(200);
     const anot = await p.evaluate(() => { const b = document.querySelector('[data-as-anot]'); return b ? b.getAttribute('data-as-anot') + ' ' + b.textContent.trim() : ''; });
     ok(anot.indexOf('9,000') === 0, 'ⓘ sem texto ao lado da data guarda a taxa de quando anotou: ' + anot);
+    await ctx.close(); }
+  // 7. 19/12 (Diego): um caminho só, pela seta. Sem caneta no cartão. A seta troca o lado, edita a conta da tela ou escolhe
+  //    outra conta; depois de salvar, a pessoa confirma qual conta aparece na tela inicial. Sem escolher, fica a que vence primeiro
+  { const dois = JSON.stringify([{ id: 'v1', tipo: 'pagar', lado: 'paga', valor: 300000, data: '2027-01-20', cotAnotada: 9, em: Date.parse('2026-12-10T12:00:00-03:00') },
+      { id: 'v2', tipo: 'receber', lado: 'recebe', valor: 50000, data: '2027-03-10', cotAnotada: 9, em: Date.parse('2026-12-11T12:00:00-03:00') }]);
+    const { p, ctx } = await abrir(393, 759, { 'spot-tela': 'simples', 'spot-vencs': dois, 'spot-perfil': JSON.stringify({ lado: 'paga', objetivo: 'importa', valor: 0 }) });
+    const card = () => p.evaluate(() => document.querySelector('.as-meu .as-origem').textContent.trim() + ' / ' + document.querySelector('.as-fin').textContent.trim());
+    const folha = () => p.evaluate(() => [...document.querySelectorAll('[data-esc-conta]')].map(b => (b.classList.contains('on') ? '*' : '') + b.innerText.replace(/\s+/g, ' ')));
+    ok(/300\.000 \/ Pagamento/.test(await card()), 'sem escolha, a tela inicial mostra a conta que vence primeiro: ' + await card());
+    ok(!(await p.$('.as-meu .as-meio2 [data-as-editar], .as-meu .as-origem svg')), 'sem caneta no cartão (um caminho só, pela seta)');
+    await p.click('[data-as-fin]'); await p.waitForTimeout(200);
+    const ops = await p.evaluate(() => [...document.querySelectorAll('.as-fin-menu button')].map(b => b.firstChild.textContent));
+    ok(ops.join('|') === 'Trocar para Recebimento|Editar esta conta|Escolher outra conta', 'a seta: trocar o lado, editar esta conta, escolher outra: ' + ops.join('|'));
+    await p.click('[data-as-outras]'); await p.waitForTimeout(500);
+    const f1 = await folha();
+    ok(f1.length === 2 && /^\*Pagamento/.test(f1[0]) && /vence primeiro/.test(f1[0]), 'escolher outra conta lista as contas, com a que vence primeiro marcada: ' + f1.join(' | '));
+    ok(!(await p.$('#folha .esc-feito')), 'só escolher outra conta não diz "Conta salva"');
+    await p.click('[data-esc-conta="v2"]'); await p.waitForTimeout(300);
+    ok(/300\.000 \/ Pagamento/.test(await card()), 'tocar na opção só marca; a tela muda depois do Salvar: ' + await card());
+    await p.click('#folha [data-esc-salvar]'); await p.waitForTimeout(400);
+    const pr1 = await p.evaluate(() => { const f = document.querySelector('#folha .esc-pronto'); return f ? f.innerText.replace(/\s+/g, ' ') : ''; });
+    ok(/Pronto, está salvo.*Recebimento.*Ver a tela inicial/.test(pr1), 'depois do Salvar, a confirmação mostra o que ficou na tela inicial: ' + pr1);
+    await p.click('#folha .esc-pronto [data-fechar]'); await p.waitForTimeout(400);
+    ok(/50\.000 \/ Recebimento/.test(await card()), 'a conta escolhida vai para a tela inicial: ' + await card());
+    // editar a conta da tela e confirmar
+    await p.click('[data-as-fin]'); await p.waitForTimeout(200); await p.click('.as-fin-menu [data-as-editar]'); await p.waitForTimeout(700);
+    await p.fill('#folha #f-valor', '60.000');
+    await p.evaluate(() => { window.__fechou = 0; const f = document.getElementById('folha'); new MutationObserver(() => { if (!f.classList.contains('aberta')) window.__fechou++; }).observe(f, { attributes: true }); });
+    await p.click('#folha #f-ok'); await p.waitForTimeout(900);
+    const f2 = await folha();
+    const est = await p.evaluate(() => ({ fechou: window.__fechou, clara: document.getElementById('folha').classList.contains('clara'), feito: (document.querySelector('#folha .esc-feito') || {}).innerText || '', salvar: !!document.querySelector('#folha [data-esc-salvar]') }));
+    ok(est.fechou === 0 && est.clara, 'da Sua conta para a escolha, a mesma folha clara continua aberta (um fluxo só): ' + JSON.stringify(est));
+    ok(/Conta salva/.test(est.feito) && est.salvar, 'a escolha diz que a conta foi salva e tem botão Salvar: ' + JSON.stringify(est));
+    ok(f2.length === 2 && f2.some(t => /Recebimento EDITADA US\$ 60 mil/i.test(t)), 'depois de salvar a edição, a pessoa confirma qual conta aparece: ' + f2.join(' | '));
+    ok(/300\.000 \/ Pagamento/.test(await card()), 'enquanto não escolhe, fica a que vence primeiro: ' + await card());
+    await p.click('[data-esc-conta="v2"]'); await p.click('#folha [data-esc-salvar]'); await p.waitForTimeout(400);
+    await p.click('#folha .esc-pronto [data-fechar]'); await p.waitForTimeout(400);
+    ok(/60\.000 \/ Recebimento/.test(await card()), 'escolhida a editada, ela aparece com o valor novo: ' + await card());
+    // trocar o lado
+    await p.evaluate(() => { SpotRoda.inicio = o => setTimeout(() => o.aoTerminar({ lado: 'recebe', objetivo: 'exporta', valor: 80000, data: '2027-02-15' }), 50); });
+    await p.click('[data-as-fin]'); await p.waitForTimeout(200); await p.click('[data-as-fin-op]'); await p.waitForTimeout(1300);
+    const f3 = await folha();
+    ok(await p.evaluate(() => document.getElementById('folha').classList.contains('clara') && /Lado trocado e salvo/.test(document.querySelector('#folha .esc-feito').innerText)), 'depois de trocar o lado, a escolha vem na folha clara, dizendo que salvou');
+    ok(f3.length === 3 && f3.some(t => /Recebimento NOVA US\$ 80 mil/i.test(t)), 'depois de trocar o lado, a pessoa confirma qual conta aparece: ' + f3.join(' | '));
+    ok(/300\.000 \/ Pagamento/.test(await card()), 'a troca fica salva no objetivo e, sem escolha, a tela mostra a que vence primeiro: ' + await card());
+    const salvo = await p.evaluate(() => JSON.parse(localStorage.getItem('spot-vencs')).some(v => v.valor === 80000));
+    ok(salvo, 'a conta nova da troca de lado fica salva no Meu objetivo');
+    await ctx.close(); }
+  // 8. 19/12 (Diego): a figura na cabeça do $pot segue a conta da tela inicial, não o objetivo do perfil (antes: chapéu de estudo com Pagamento na tela)
+  { const dois = JSON.stringify([{ id: 'v1', tipo: 'pagar', lado: 'paga', valor: 300000, data: '2027-01-20', cotAnotada: 9, em: Date.parse('2026-12-10T12:00:00-03:00') },
+      { id: 'v2', tipo: 'receber', lado: 'recebe', valor: 50000, data: '2027-03-10', cotAnotada: 9, em: Date.parse('2026-12-11T12:00:00-03:00') }]);
+    const fig = p => p.evaluate(() => { const sv = document.querySelector('svg.spot-svg'), sym = sv && sv.querySelector('[id$="v-note-mix"]'), h = sym ? [...sym.children].pop().innerHTML : ''; const m = h.match(/#A62E25|#1D4C9A/g) || []; const u = m[m.length - 1]; return u === '#A62E25' ? 'sai' : u === '#1D4C9A' ? 'entra' : '?'; /* a seta da figura vem por último; as cores antes são os degradês */ });
+    const { p, ctx } = await abrir(393, 759, { 'spot-tela': 'simples', 'spot-vencs': dois, 'spot-perfil': JSON.stringify({ lado: 'paga', objetivo: 'estudo', valor: 0 }) });
+    await p.waitForTimeout(600);
+    let f = await fig(p); ok(f === 'sai', 'com Pagamento na tela inicial, a cabeça do $pot mostra o dinheiro saindo (não o chapéu do perfil): ' + f);
+    await p.click('[data-as-fin]'); await p.waitForTimeout(200); await p.click('[data-as-outras]'); await p.waitForTimeout(500);
+    await p.click('[data-esc-conta="v2"]'); await p.click('#folha [data-esc-salvar]'); await p.waitForTimeout(500);
+    f = await fig(p); ok(f === 'entra', 'escolhido o Recebimento, a cabeça muda para o dinheiro entrando: ' + f);
     await ctx.close(); }
   await b.close();
   console.log(falhas ? falhas + ' FALHA(S)' : 'tudo ok'); process.exit(falhas ? 1 : 0);
