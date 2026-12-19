@@ -404,8 +404,16 @@
   // 18/12 (Diego, TestFlight): o título da aba e da lista de contas segue o nome escolhido (Meu objetivo)
   function titMeu() { var n = nomeMeu(); return n ? n.tit : 'Meu dólar'; }
   function rotMeu() { var n = nomeMeu(); return n ? '<svg class="ag2-ric" viewBox="0 0 24 24" aria-hidden="true">' + n.ic + '</svg>' + n.tit : icRot('meu') + 'Meu dólar'; }
+  // a conta vencida mais recente, até 30 dias depois do vencimento
+  function contaVencida() { var hoje = hojeBR(); return vencs().filter(function (v) { return v && v.valor && v.data && v.data < hoje && diasAte(v.data) >= -30; }).pop() || null; }
   function cartaoMeuSimples(d) {
     var p = contaDoTopo(), c = d.cotacao, cot = c && c.valor != null ? c.valor : null;
+    // 19/12 (Diego): conta que venceu (sem outra pela frente) não volta calada para "Anotar valor": o quadro diz que venceu
+    var venc = (!p || !p.valor) && cot != null ? contaVencida() : null;
+    if (venc)
+      return '<section class="as-card as-meu as-vazio as-venceu"><div class="as-rot">' + rotMeu() + '</div>' +
+        '<p class="as-perg">Sua conta venceu em ' + esc(dataBR(venc.data)) + '</p><p class="as-venc-q">' + esc(nomeFluxo(venc)) + ' · ' + esc(valorTxt(venc)) + '</p><p class="as-leve">Ela continua salva no seu objetivo.</p>' +
+        '<button type="button" class="as-bt as-bt-verde" data-meu>Anotar a próxima conta</button></section>';
     if (!p || !p.valor || cot == null)
       return '<section class="as-card as-meu as-vazio"><div class="as-rot">' + rotMeu() + '</div>' +
         '<p class="as-perg">Quanto vai custar o seu dólar?</p><p class="as-leve">Anote o valor da viagem, do pagamento ou do recebimento e veja a conta todo dia.</p>' +
@@ -4176,6 +4184,7 @@
   function avisosVenc() { try { return JSON.parse(localStorage.getItem('spot-venc-avisos')) || {}; } catch (e) { return {}; } }
   function gravarAvisosVenc(o) { try { localStorage.setItem('spot-venc-avisos', JSON.stringify(o)); } catch (e) {} }
   function conferirVencimentos() {
+    try { avisosDeVencimento(false); } catch (e) {}
     var cot = cotAgora(), reg = avisosVenc(), mudou = false;
     vencs().forEach(function (v) {
       // 13/12: conta sem data dava NaN e passava pelo filtro (aviso "vence em 2 dias" de uma conta sem data)
@@ -4194,7 +4203,7 @@
           ' Quer falar com a Mesa sobre a sua operação?',
         whats: msgFluxo(v),
         extras: (window.SPOT_CHECKLIST !== false ? [{ t: 'Ver a checklist', fn: function () { conta('vencimento/checklist'); setTimeout(folhaCheck, 320); } }] : []).concat(n > 0 ? [{ t: 'Me lembre só no vencimento', fn: function () { var o = avisosVenc(); o[v.id] = o[v.id] || {}; o[v.id].soDia = 1; gravarAvisosVenc(o); conta('vencimento/so-no-dia'); } }] : [])
-          .concat([{ t: 'Não quero este aviso', fn: function () { var o = avisosVenc(); o[v.id] = o[v.id] || {}; o[v.id].calar = 1; gravarAvisosVenc(o); conta('vencimento/calar'); } }]) });
+          .concat([{ t: 'Não quero este aviso', fn: function () { var o = avisosVenc(); o[v.id] = o[v.id] || {}; o[v.id].calar = 1; gravarAvisosVenc(o); conta('vencimento/calar'); if (window.SpotNativo && SpotNativo.pedir) SpotNativo.pedir('lembrete-tirar', { lembrete: 'venc-' + v.id }).catch(function () {}); } }]) });
     });
     if (mudou) gravarAvisosVenc(reg);
   }
@@ -4606,7 +4615,27 @@
 
   // ---------- Fase 2 (04/12): Meu dólar, com vencimentos, cenários e operações. Tudo só neste aparelho. ----------
   function lerLista(k) { try { var v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
-  function gravarLista(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function gravarLista(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} if (k === 'spot-vencs') try { avisosDeVencimento(true); } catch (x) {} }
+  // 19/12 (Diego: "deve avisar e o usuário receber aquele push de aviso"): no dia em que a conta vence, às 9h, o iPhone
+  // avisa pelo mesmo aviso do relógio da checklist (ponte "lembrete"). Conta apagada ou com a data mudada: o aviso antigo sai.
+  // Ao abrir o app, só remarca se a pessoa já liberou os avisos (para não pedir permissão de surpresa); ao salvar uma conta, marca.
+  function avisosDeVencimento(salvou) {
+    var N = window.SpotNativo; if (!N || !N.pedir) return;
+    if (!salvou && !(window.SpotAvisos && SpotAvisos.ligado && SpotAvisos.ligado())) return;
+    var hoje = hojeBR(), feitos = {}, antes = {}, cal = avisosVenc();
+    try { antes = JSON.parse(localStorage.getItem('spot-venc-push') || '{}') || {}; } catch (e) {}
+    lerLista('spot-vencs').forEach(function (v) {
+      if (!v || !v.id || !v.data || !v.valor || v.data < hoje) return;
+      if ((cal[v.id] || {}).calar) return; // a pessoa tocou em "Não quero este aviso"
+      var id = 'venc-' + v.id, chave = v.data + '|' + v.valor + '|' + (v.tipo || ''), tp = tipoFluxo(v);
+      feitos[id] = chave; if (antes[id] === chave) return;
+      N.pedir('lembrete', { lembrete: id, dia: v.data, hora: 9, titulo: 'Mesa de Câmbio • $pot avisa',
+        // o mesmo texto do aviso que aparece dentro do app no dia ("Seu pagamento vence hoje")
+        texto: (tp === 'viagem' ? 'Sua viagem é hoje' : tp === 'receber' ? 'Seu recebimento vence hoje' : 'Seu pagamento vence hoje') + ': ' + nomeFluxo(v) + ', de ' + valorTxt(v) + '. Depois, anote a próxima conta no seu objetivo.' }).catch(function () {});
+    });
+    Object.keys(antes).forEach(function (id) { if (!feitos[id] && antes[id].slice(0, 10) >= hoje) N.pedir('lembrete-tirar', { lembrete: id }).catch(function () {}); });
+    try { localStorage.setItem('spot-venc-push', JSON.stringify(feitos)); } catch (e) {}
+  }
   function hojeBR() { return F.dataISO(new Date().toISOString()); }
   function diasAte(data) { return Math.round((new Date(data + 'T12:00:00-03:00') - new Date(hojeBR() + 'T12:00:00-03:00')) / 864e5); }
   function dataBR(data) { var p = data.split('-'); return p[2] + '/' + p[1]; }

@@ -208,6 +208,32 @@ const FOTO = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAAB
       ok(r.preco === '5,6782' && r.gap >= 8, nome + ': etiqueta da variação não encosta no número com 4 casas (' + r.gap + ' px)');
       ok(/R\$ 0 sem mudança desde/.test(r.dif), nome + ': conta anotada há pouco continua com a linha "desde": ' + r.dif);
       await ctx.close(); } }
+  // 12. 19/12 (Diego): conta vencida avisa no quadro ("Sua conta venceu em dd/mm") e o iPhone recebe o aviso no dia do
+  //     vencimento, às 9h, pela mesma ponte do relógio da checklist. Ao abrir o app sem avisos liberados, nada é marcado
+  { const venc = JSON.stringify([{ id: 'v1', tipo: 'pagar', lado: 'paga', valor: 300000, data: '2026-12-10', cotAnotada: 9, em: Date.parse('2026-12-01T12:00:00-03:00') }]);
+    const { p, ctx } = await abrir(393, 759, { 'spot-tela': 'simples', 'spot-vencs': venc, 'spot-perfil': JSON.stringify({ lado: 'paga', objetivo: 'paga', valor: 0 }) });
+    const q = await p.evaluate(() => (document.querySelector('.as-meu') || {}).innerText || '');
+    ok(/Sua conta venceu em 10\/12/.test(q) && /Pagamento · US\$ 300 mil/.test(q) && /Anotar a próxima conta/.test(q), 'conta vencida: o quadro diz que venceu e oferece anotar a próxima: ' + q.replace(/\s+/g, ' '));
+    await ctx.close(); }
+  { const um = JSON.stringify([{ id: 'v1', tipo: 'pagar', lado: 'paga', valor: 300000, data: '2027-01-20', cotAnotada: 9, em: Date.parse('2026-12-10T12:00:00-03:00') }]);
+    const ctx = await b.newContext({ viewport: { width: 393, height: 759 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+    await ctx.route('**/hoje.json*', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(FIX) }));
+    await ctx.route(/workers\.dev|awesomeapi/, r => r.fulfill({ contentType: 'application/json', body: '{"dia":"","pontos":[]}' }));
+    await ctx.addInitScript(() => { window.__ped = []; window.SpotNativo = Object.assign(window.SpotNativo || {}, { pedir: (t, m) => { window.__ped.push([t, m]); return Promise.resolve({ ok: true }); } }); });
+    const p = await ctx.newPage(); p.on('pageerror', e => { falhas++; console.log('PAGEERR', e.message); });
+    await p.clock.install({ time: new Date('2026-12-14T11:10:00-03:00').getTime() });
+    await p.addInitScript(um => { if (sessionStorage.getItem('ja')) return; sessionStorage.setItem('ja', '1');
+      ['spot-inicio-visto', 'spot-apelido-perguntou', 'spot-perfil-perguntou'].forEach(k => localStorage.setItem(k, '1'));
+      localStorage.setItem('spot-usou', '{"tour":1,"alerta":1,"menu":1,"calc":1,"vencs":1}'); localStorage.setItem('spot-tela', 'simples');
+      localStorage.setItem('spot-perfil', JSON.stringify({ lado: 'paga', objetivo: 'paga', valor: 0 })); localStorage.setItem('spot-vencs', um); }, um);
+    await p.goto(APP); await p.waitForTimeout(4500);
+    const lemb = () => p.evaluate(() => window.__ped.filter(x => /^lembrete/.test(x[0])));
+    ok((await lemb()).length === 0, 'ao abrir o app sem avisos liberados, nenhum aviso é marcado de surpresa');
+    await p.click('[data-as-fin]'); await p.waitForTimeout(200); await p.click('.as-fin-menu [data-as-editar]'); await p.waitForTimeout(700);
+    await p.fill('#folha #f-valor', '320.000'); await p.click('#folha #f-ok'); await p.waitForTimeout(600);
+    const l = (await lemb()).filter(x => x[0] === 'lembrete' && x[1].lembrete === 'venc-v1')[0];
+    ok(l && l[1].dia === '2027-01-20' && l[1].hora === 9 && /Seu pagamento vence hoje: Pagamento, de US\$ 320 mil/.test(l[1].texto), 'ao salvar a conta, o iPhone marca o aviso do vencimento (dia, 9h, texto): ' + JSON.stringify(l && l[1]));
+    await ctx.close(); }
   await b.close();
   console.log(falhas ? falhas + ' FALHA(S)' : 'tudo ok'); process.exit(falhas ? 1 : 0);
 })().catch(e => { console.log('ERRO', e); process.exit(1); });
