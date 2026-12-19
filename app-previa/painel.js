@@ -416,7 +416,7 @@
     var total = emBRL(p) ? 'US$ ' + F.num(cc.total, cc.total < 1e5 ? 2 : 0) : 'R$ ' + F.num(cc.total, cc.total < 1e5 ? 2 : 0);
     var origem = (emBRL(p) ? 'R$ ' : 'US$ ') + F.num(p.valor, 0);
     var al = alertas()[0];
-    var alLinha = al ? '<span class="as-al-v">' + esc('R$ ' + F.num(al.valor != null ? al.valor : al.taxa, 2)) + '</span><span class="as-al-a">Ver' + SETA_D + '</span>' : '<span class="as-al-a">Criar' + SETA_D + '</span>';
+    var alLinha = al ? '<span class="as-al-v"><small>' + (al.dir === 'abaixo' ? 'Abaixo de' : 'Acima de') + '</small>' + esc('R$ ' + F.num(al.valor != null ? al.valor : al.taxa, 2)) + '</span><span class="as-al-a">Ver' + SETA_D + '</span>' : '<span class="as-al-a">Criar' + SETA_D + '</span>';
     // 18/12 (Diego): reais grande no alto, o dólar anotado no meio e, embaixo, quanto mudou em reais (mais barato/mais caro)
     var difTxt = '';
     if (df && Math.abs(df.v) >= 1 && p.em) {
@@ -425,15 +425,16 @@
       // 18/12 (Diego): o selo mostra a variação do dólar em % desde que a pessoa anotou, na cor do bolso dela
       // (quem compra: alta vermelha, queda verde; quem recebe, o contrário), e ao lado quanto isso dá em reais
       var pct = (cot / p.cotAnotada - 1) * 100, cl = corBolso(p, cot - p.cotAnotada) === 'bom' ? 'dn' : 'up';
-      difTxt = '<div class="as-dif"><i class="selo-var c-' + cl + '">' + (pct > 0 ? '▲ ' : '▼ ') + F.pct(Math.abs(pct)) + '</i><span><b class="c-' + cl + '">' + esc(quanto) + '</b> ' + palavra + ' desde ' + esc(quandoAnotou(p.em)) + '</span></div>';
+      difTxt = '<div class="as-dif"><i class="selo-var c-' + cl + '">' + (pct > 0 ? '▲ ' : '▼ ') + F.pct(Math.abs(pct)) + '</i><span><b class="c-' + cl + '">' + esc(quanto) + '</b> ' + palavra + ' desde ' + esc(quandoAnotou(p.em)) + '</span>' +
+        // 18/12 noite (Diego): ⓘ sem texto ao lado da data; ao tocar, mostra a taxa do dia em que a pessoa anotou
+        '<button type="button" class="as-anot-i" data-as-anot="' + esc(F.num(p.cotAnotada, 3)) + '" data-as-anot-q="' + esc(quandoAnotou(p.em)) + '" aria-label="Ver a taxa de quando você anotou">' + IC_INFO + '</button></div>';
     }
     // 18/12 (Diego): o contorno do cartão segue o bolso: vermelho quando o dólar anda contra a pessoa, verde a favor
     var bolso = p.cotAnotada && cot !== p.cotAnotada ? (corBolso(p, cot - p.cotAnotada) === 'bom' ? ' bolso-bom' : ' bolso-ruim') : '';
-    return '<section class="as-card as-meu' + bolso + '"><div class="as-meu-h"><div class="as-rot">' + rotMeu() + '</div>' +
-      '<b class="as-total">' + esc(total) + '</b></div>' +
-
-      '<div class="as-meio"><button type="button" class="as-origem" data-meu aria-label="Mudar o valor anotado">' + esc(origem) + IC_LAPIS + '</button>' +
-      '<button type="button" class="as-est-i" data-as-info>Valor estimado' + IC_INFO + '</button></div>' + difTxt +
+    // 18/12 noite (desenho do GPT, Diego): finalidade escolhida embaixo do título; dólar anotado à esquerda e a estimativa em reais à direita
+    return '<section class="as-card as-meu as-meu2' + bolso + '"><div class="as-meu2-h"><div class="as-rot">' + rotMeu() + '</div>' + finalidadeHTML(tipo) + '</div>' +
+      '<div class="as-meio2"><button type="button" class="as-origem" data-meu aria-label="Mudar o valor anotado">' + esc(origem) + IC_LAPIS + '</button>' +
+      '<div class="as-est"><b class="as-total">' + esc(total) + '</b><button type="button" class="as-est-i" data-as-info>Valor estimado' + IC_INFO + '</button></div></div>' + difTxt +
       '<button type="button" class="as-alerta" data-mu-alerta><span class="as-al-ic">' + IC_ALVO + '</span><span class="as-al-t">Alerta de preço</span>' + alLinha + '</button></section>';
   }
   // 18/12 (Diego): o Entenda leva as frases do último "Por que o dólar subiu/caiu" do dia (Lá fora / Aqui), para o leigo
@@ -456,10 +457,10 @@
     var r = []; try { r = CONVERSA.roteiro(ctxConversa(d, {})) || []; } catch (e) { return []; }
     var ordem = [/^ult:/, /^resumo$/, /^pend:/, /^prox:/, /^abre$/], out = [];
     ordem.forEach(function (re) { r.forEach(function (f) { if (re.test(f.id) && out.indexOf(f) < 0) out.push(f); }); });
-    return out.slice(0, 2);
+    return out.slice(0, 1); // 18/12 noite (desenho do GPT, Diego): uma notícia resumida
   }
   function motivosHTML(d) {
-    var fs = falasEntenda(d), ms = motivosDoDia(d); if (!fs.length && !ms.length) return '';
+    var fs = falasEntenda(d), ms = fs.length ? [] : motivosDoDia(d); if (!fs.length && !ms.length) return '';
     return '<ul class="as-motivos">' + fs.map(function (f) { return '<li class="as-fala"><b class="as-m-r">' + esc(f.rot) + '</b>' + f.html + '</li>'; }).join('') +
       ms.map(function (m) { return '<li><b>' + esc(m.rot) + '</b>' + esc(m.txt) + '</li>'; }).join('') + '</ul>';
   }
@@ -495,12 +496,20 @@
       '<p class="as-tit">' + triTit(v == null || lado ? 'eq' : sg) + esc(tit) + '</p>' + (sub ? '<p class="as-leve">' + esc(sub) + '</p>' : '') + motivosHTML(d) + '</div>' +
       '<div class="as-bts' + (au ? '' : ' so-um') + '"><button type="button" class="as-bt as-pq" data-fatos-ir>Por que mexeu?' + SETA_D + '</button>' + btAudio + '</div></section>';
   }
+  // 18/12 noite (desenho do GPT aprovado pelo Diego): o selo diz de quando é a variação ("no dia" = sobre o fechamento de ontem)
+  function periodoVar(d) { var r = refDia(d); return r.nome === 'ontem' ? 'no dia' : 'desde ' + r.nome; }
+  // o que a pessoa escolheu (Pagamento, Recebimento, Viagem); a seta abre a outra opção, que leva ao caminho de trocar o lado
+  function finalidadeHTML(tipo) {
+    var f = TIPOS_FLUXO[tipo] || TIPOS_FLUXO.pagar;
+    return '<button type="button" class="as-fin" data-as-fin="' + esc(tipo) + '" aria-haspopup="true" aria-label="Finalidade: ' + esc(f.nome) + '. Trocar">' + esc(f.nome) +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button>';
+  }
   function renderAgoraSimples(d) {
     var c = d.cotacao, v = L.variacao(c), sg = sinal(v), tem = c && c.valor != null;
     document.body.classList.remove('ag2-parado', 'ag2-revendo');
     var seta = sg === 'up' ? '<path class="tri" d="M10 4.5 16.5 15h-13z"/>' : sg === 'dn' ? '<path class="tri" d="M3.5 5h13L10 15.5z"/>' : '<path d="M4 10h12"/>';
     var dolar = '<section class="as-card as-dolar">' + (motivoNovo(d) ? '' : '<div class="spot-slot as-spot" id="spot-slot"></div>') + '<div class="par">' + parBandeiras(20) + '<b>' + esc(c.nome || 'Dólar à vista') + '</b></div>' +
-      (tem ? '<div class="ag2-preco as-preco' + ((d._viva ? 4 : (c.casas || 3)) > 3 ? ' c4' : '') + '"><span class="rs">R$</span><b>' + F.num(c.valor, d._viva ? 4 : (c.casas || 3)) + '</b>' + (v != null ? '<span class="ag2-var selo-var c-' + sg + '"><svg viewBox="0 0 20 20">' + seta + '</svg>' + (sg === 'eq' ? F.pct(v, true) : F.pct(Math.abs(v))) + '</span>' : '') + '</div>' +
+      (tem ? '<div class="ag2-preco as-preco' + ((d._viva ? 4 : (c.casas || 3)) > 3 ? ' c4' : '') + '"><span class="rs">R$</span><b>' + F.num(c.valor, d._viva ? 4 : (c.casas || 3)) + '</b>' + (v != null ? '<span class="ag2-var selo-var as-var2 c-' + sg + '"><span class="as-var-n"><svg viewBox="0 0 20 20">' + seta + '</svg>' + (sg === 'eq' ? F.pct(v, true) : F.pct(Math.abs(v))) + '</span><small>' + esc(periodoVar(d)) + '</small></span>' : '') + '</div>' +
         '' : '<div class="ag2-preco indisp">Dado indisponível</div>') + (tem ? '<div class="atualizado' + (d._viva ? '' : ' parado') + '"><i aria-hidden="true"></i>' + linhaAtualizado(d, c) + '</div>' : '') + fotoEuHTML() + '</section>';
     $('#p-agora').innerHTML = blocoAviso(d) + '<div class="as-tela">' + dolar + cartaoMeuSimples(d) + cartaoEntendaSimples(d) +
       '<button type="button" class="as-card as-quem" data-quem><img src="imagens/diego.jpg" alt="" width="40" height="40"><span class="as-quem-t"><b>Diego Cordeiro</b><small>Assessor de câmbio da Mesa</small></span><span class="as-quem-bt">Falar' + SETA_D + '</span></button>' +
@@ -508,7 +517,9 @@
     if (conversa) { conversa.pausar(true); conversa = null; }
     try { figuraMeu(true); } catch (e) {}
     caberSimples(); setTimeout(caberSimples, 400); if (document.fonts && document.fonts.ready) document.fonts.ready.then(caberSimples);
+    vigiarSimples();
     estado.relogioBase = Date.now(); colocarSpot(); tictac();
+    if (spot) try { antenaWeb(d, spot.decisao()); } catch (e) {}
   }
   // 18/12 (Diego): a pessoa pode pôr a foto dela, pequena, só na tela simples. Fica só no aparelho (localStorage spot-foto).
   function fotoEu() { try { return localStorage.getItem('spot-foto') || ''; } catch (e) { return ''; } }
@@ -543,7 +554,36 @@
   document.addEventListener('click', function (e) { if (e.target.closest('[data-as-foto]')) { e.stopPropagation(); escolherFotoEu(); } }, true);
   // 18/12 (Diego): "tudo cabe na mesma tela, sem rolar". Se não couber entre o topo e a barra de baixo, sai primeiro a frase
   // da variação (o número já está no alto), depois a frase de "Aqui", depois a de "Lá fora". O resto encolhe pelo CSS (.aperta)
-  var CORTES = ['sem-sub', 'sem-m2', 'aperta', 'curta', 'curta2', 'sem-m1', 'aperta2'];
+  // 18/12 noite (Diego): "Evite incluir textos muito longos. Mas também não muito curtos. Priorizar manter tudo na mesma tela".
+  // A fala do $pot entra em frases inteiras (sem "…" no meio), no máximo FALA_MAX letras; se não couber, perde frases do fim,
+  // mas fica com pelo menos a primeira. Antes era -webkit-line-clamp, que o Safari do iPhone ignora com o rótulo em bloco.
+  var CORTES = ['sem-sub', 'sem-m2', 'aperta', 'curta', 'curta2', 'aperta2', 'sem-m1', 'aperta3'], FALA_MAX = 170;
+  function frasesDe(txt) { return (String(txt).replace(/\s+/g, ' ').trim().match(/[^.!?]+(?:[.!?]+|$)(?:\s+|$)/g) || []).map(function (x) { return x.trim(); }).filter(Boolean); }
+  function falaEm(li, n) { // deixa só as n primeiras frases (n = null: a fala inteira, até FALA_MAX)
+    if (li.dataset.orig == null) li.dataset.orig = li.innerHTML;
+    li.innerHTML = li.dataset.orig;
+    var rot = li.querySelector('.as-m-r'), txt = li.textContent.slice(rot ? rot.textContent.length : 0), fr = frasesDe(txt);
+    var max = fr.length, tam = 0;
+    for (var i = 0; i < fr.length; i++) { tam += fr[i].length + 1; if (tam > FALA_MAX && i > 0) { max = i; break; } }
+    if (n == null || n > max) n = max;
+    if (n >= fr.length) return fr.length;
+    var corpo = fr.slice(0, Math.max(1, n)).join(' ');
+    if (corpo.length > FALA_MAX + 40) corpo = corpo.slice(0, FALA_MAX).replace(/\s+\S*$/, '') + '…';
+    li.innerHTML = (rot ? rot.outerHTML : '') + esc(corpo);
+    return Math.max(1, n);
+  }
+  // 18/12 noite: o cálculo rodava antes de a página assentar (foto, taxa ao vivo, $pot) e cortava a fala à toa.
+  // Agora refaz quando muda a altura de qualquer bloco que não seja o Entenda (o Entenda é quem estica).
+  var roSimples = null, altSimples = '';
+  function vigiarSimples() {
+    if (roSimples) roSimples.disconnect();
+    var t = document.querySelector('.as-tela'); if (!t || typeof ResizeObserver === 'undefined') return;
+    var outros = [].slice.call(t.children).filter(function (e) { return !e.classList.contains('as-entenda'); });
+    var alt = function () { return outros.map(function (e) { return e.offsetHeight; }).join(','); };
+    altSimples = alt();
+    roSimples = new ResizeObserver(function () { var a = alt(); if (a !== altSimples) { altSimples = a; requestAnimationFrame(caberSimples); } });
+    outros.forEach(function (e) { roSimples.observe(e); });
+  }
   function caberSimples() {
     if (!telaSimples()) return;
     var t = document.querySelector('.as-tela'), rol = $('#rolagem'); if (!t || !rol) return;
@@ -552,19 +592,39 @@
     var limite = function () { return (doca ? doca.getBoundingClientRect().top : rol.getBoundingClientRect().bottom) - 20; }; // o pino do $ da doca sobe uns 18 px
     var fim = function () { return (t.lastElementChild || t).getBoundingClientRect().bottom; };
     t.style.minHeight = '';
-    for (var i = 0; i < CORTES.length && fim() > limite(); i++) t.classList.add(CORTES[i]);
-    // 18/12 noite: a fala do $pot encurtada usa todas as linhas que cabem (nada de vão embaixo dela)
-    var li = t.querySelector('.as-motivos li.as-fala');
-    if (li && t.classList.contains('curta') && !t.classList.contains('sem-m1')) {
-      var lh = parseFloat(getComputedStyle(li).lineHeight) || 20, n = t.classList.contains('curta2') ? 2 : 3;
-      n += Math.max(0, Math.floor((limite() - fim()) / lh)); li.style.webkitLineClamp = n;
-      while (n > 2 && fim() > limite()) li.style.webkitLineClamp = --n;
+    var falas = [].slice.call(t.querySelectorAll('.as-motivos li.as-fala')), li = falas[0];
+    falas.forEach(function (f) { f.style.removeProperty('display'); falaEm(f, null); });
+    for (var i = 0; i < CORTES.length && fim() > limite(); i++) {
+      t.classList.add(CORTES[i]);
+      // "curta": a 1ª fala perde frases do fim até caber (fica com a 1ª frase); "curta2": só a 1ª frase
+      if (CORTES[i] === 'curta' && li) { var n = falaEm(li, null); while (n > 1 && fim() > limite()) n = falaEm(li, n - 1); }
+      if (CORTES[i] === 'curta2' && li) falaEm(li, 1);
     }
+    // "nem muito curto": se sobrou lugar depois de tirar a 2ª fala, ela volta com as frases inteiras que couberem
+    var f2 = falas[1];
+    if (f2) {
+      if (t.classList.contains('sem-m2') && !t.classList.contains('sem-m1') && fim() < limite()) {
+        f2.style.setProperty('display', 'list-item', 'important');
+        var n2 = falaEm(f2, null); while (n2 > 1 && fim() > limite()) n2 = falaEm(f2, n2 - 1);
+        if (fim() > limite()) { f2.style.removeProperty('display'); falaEm(f2, null); }
+      } }
     // 18/12 (Diego): sem sobra entre o rodapé e a barra de baixo. O Entenda fica de um tamanho só e cresce até preencher
     var sobra = limite() - fim(); if (sobra > 2) t.style.minHeight = (t.offsetHeight + sobra - 2) + 'px';
+    // 18/12 noite (Diego, TestFlight): se nem com os cortes coube (texto grande), a tela rola até o rodapé sair de trás da barra
+    var pane = $('#p-agora'); if (pane) pane.classList.toggle('as-rola', fim() > limite() + 1);
   }
   addEventListener('resize', function () { if (telaSimples() && estado.aba === 'agora') caberSimples(); });
   document.addEventListener('click', function (e) {
+    var fin = e.target.closest('[data-as-fin]'), op = e.target.closest('[data-as-fin-op]'), aberto = document.querySelector('.as-fin-menu');
+    if (op) { e.stopPropagation(); if (aberto) aberto.remove(); conta('toque/simples-finalidade'); try { telaInicial(true); } catch (x) {} return; }
+    if (aberto && !e.target.closest('.as-fin-menu')) { aberto.remove(); if (fin) { e.stopPropagation(); return; } }
+    if (fin) { e.stopPropagation();
+      var atual = fin.getAttribute('data-as-fin'), m = document.createElement('div'); m.className = 'as-fin-menu'; m.setAttribute('role', 'menu');
+      m.innerHTML = [(TIPOS_FLUXO[atual] || TIPOS_FLUXO.pagar).lado === 'recebe' ? 'pagar' : 'receber']
+        .map(function (k) { return '<button type="button" role="menuitem" data-as-fin-op="' + k + '">' + esc(TIPOS_FLUXO[k].nome) + '<small>Trocar o lado</small></button>'; }).join('');
+      fin.after(m); return; }
+    var an = e.target.closest('[data-as-anot]');
+    if (an) { e.stopPropagation(); if (spot && spot.avisar) spot.avisar('Taxa quando você anotou', 'Em ' + an.getAttribute('data-as-anot-q') + ', quando você anotou, o dólar estava a R$ ' + an.getAttribute('data-as-anot') + '. A diferença é contada a partir dessa taxa.'); return; }
     if (e.target.closest('[data-as-info]')) { e.stopPropagation(); if (spot && spot.avisar) spot.avisar('Valor estimado', 'Simulação baseada na cotação de referência, sem custos e impostos da operação. O app não mantém saldo nem realiza operações de câmbio.'); return; }
     var tt = e.target.closest('[data-trocar-tela]'); if (!tt) return;
     e.stopPropagation();
@@ -578,7 +638,7 @@
   function marcarTela() {
     var s = telaSimples(); document.body.classList.toggle('tela-simples', s);
     var b = document.querySelector('[data-trocar-tela]');
-    if (b) { b.setAttribute('aria-label', s ? 'Ver no gráfico (tela completa)' : 'Ver a tela simples'); var t = b.querySelector('span'); if (t) t.textContent = s ? 'No gráfico' : 'Tela simples'; }
+    if (b) { b.setAttribute('aria-label', s ? 'Ver gráfico (tela completa)' : 'Ver a tela simples'); var t = b.querySelector('span'); if (t) t.textContent = s ? 'Ver gráfico' : 'Tela simples'; }
   }
   function renderAgora2(d) {
     if (telaSimples()) return renderAgoraSimples(d);
@@ -6302,7 +6362,9 @@
     var c = d && d.cotacao, svg = spot && spot.el.querySelector('svg.spot-svg'); if (!svg) return;
     var v = dec && dec.variacao, sentido = v == null || isNaN(v) ? 'eq' : v > 0.0049 ? 'up' : v < -0.0049 ? 'dn' : 'eq';
     if (CONTA.em) return; // contando para um dado: a antena mostra o relógio
-    SpotDesenho.antena(svg, spot.prefixo, c && c.valor != null ? F.num(c.valor, c.casas || 3) : '', sentido); // 11/12 (Diego): a taxa continua na cabeça do $pot
+    // 18/12 noite (Diego): na tela simples, com o $pot ao lado da taxa grande, a antena fica com o "$" (sem a placa repetida)
+    var soCifrao = telaSimples() && estado.aba === 'agora' && !!svg.closest('.as-dolar, .as-entenda');
+    SpotDesenho.antena(svg, spot.prefixo, !soCifrao && c && c.valor != null ? F.num(c.valor, c.casas || 3) : '', sentido); // 11/12 (Diego): a taxa continua na cabeça do $pot
   }
   function cicloPlacar() {
     if (!spot || timerPlacar) return;

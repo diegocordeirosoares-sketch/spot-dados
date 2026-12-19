@@ -3581,7 +3581,57 @@ body.em-web.ag2 #p-agora .as-tela.aperta .as-dolar .as-preco.c4 b{font-size:36px
 body.ag2 .cab-tela{margin:-4px 0}
 body.em-web.ag2 #p-agora .as-entenda .spot-slot .sw{--sw-tam:58px !important}
 .as-motivos li.as-fala b:not(.as-m-r){display:inline;margin:0;font:inherit;font-weight:700;letter-spacing:0;text-transform:none;color:#F1F3F5}
-.as-tela.curta .as-motivos li.as-fala{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .as-eu-n{line-height:1.35;padding-bottom:2px;overflow:visible}
-.as-tela.curta2 .as-motivos li.as-fala{-webkit-line-clamp:2}
 .as-tela.sem-m2 .as-motivos li:nth-child(n+2),.as-tela.sem-m1 .as-motivos{display:none !important}
+body.em-web.ag2 #p-agora .as-dolar .spot-slot{top:26px}
+@media (max-width:380px){body.em-web.ag2 #p-agora .as-dolar .as-preco.c4 b,body.em-web.ag2 #p-agora .as-tela.aperta .as-dolar .as-preco.c4 b{font-size:34px}body.em-web.ag2 #p-agora .as-dolar .as-preco{gap:12px}}
+/* 18/12 noite (Diego, TestFlight): "Dólar de lado" menor; e quando o texto não cabe nem com os cortes, a tela rola até o fim, acima da barra de baixo */
+.as-entenda .as-tit{font-size:24px;gap:8px}
+.as-entenda .as-tit .as-tri{width:19px;height:19px}
+@media (max-width:380px){.as-entenda .as-tit{font-size:22px}}
+body.em-web.ag2.tela-simples #p-agora.pane.as-rola{padding-bottom:calc(var(--doca-h,64px) + 34px)}
+/* 18/12 noite: composição do GPT aprovada pelo Diego. Selo com o período embaixo ("no dia"), finalidade escolhida no
+   Meu objetivo, dólar anotado à esquerda e estimativa em reais à direita, alerta com a condição ("Acima de R$ 5,78") */
+body.em-web.ag2 #p-agora .as-preco .as-var2{flex-direction:column;align-items:center;gap:1px;padding:6px 12px;border-radius:16px;line-height:1.05}
+.as-var2 .as-var-n{display:inline-flex;align-items:center;gap:4px}
+.as-var2 small{font:500 12px/1.1 Manrope,system-ui,sans-serif;color:#E9EDF2;opacity:.85}
+.as-meu2 .as-rot{margin:0}
+.as-fin{display:inline-flex;align-items:center;gap:6px;margin-top:9px;height:32px;padding:0 12px 0 14px;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:rgba(255,255,255,.04);color:#E9EDF2;font:600 14.5px/1 Manrope,system-ui,sans-serif}
+.as-fin svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.as-fin-menu{position:absolute;z-index:30;margin-top:6px;min-width:190px;padding:6px;border-radius:14px;background:#1B2638;border:1px solid rgba(255,255,255,.14);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.as-fin-menu button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;padding:10px 12px;border:0;border-radius:10px;background:none;color:#F1F3F5;font:600 15px/1.1 Manrope,system-ui,sans-serif;text-align:left}
+.as-fin-menu button small{font:500 12px/1 Manrope,system-ui,sans-serif;color:#9AA3AE}
+.as-meu2{position:relative}
+.as-meio2{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}
+.as-meio2 .as-origem{flex:0 1 auto;white-space:nowrap}
+.as-est{display:flex;flex-direction:column;align-items:flex-end;gap:4px;padding-left:14px;border-left:1px solid rgba(255,255,255,.16)}
+.as-est .as-total{margin:0;font-size:27px;line-height:1;white-space:nowrap}
+.as-tela.aperta .as-est .as-total{font-size:25px}
+.as-al-v{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin-right:14px;padding-left:14px;border-left:1px solid rgba(255,255,255,.16);line-height:1}
+.as-al-v small{font:500 12px/1 Manrope,system-ui,sans-serif;color:#9AA3AE}
+@media (max-width:380px){.as-est .as-total{font-size:23px}.as-tela.aperta .as-est .as-total{font-size:22px}.as-meio2 .as-origem{font-size:19px}.as-fin{height:30px;font-size:13.5px;margin-top:7px}}
+/* a finalidade fica na linha do título (sobra a linha para a notícia do Entenda caber sem rolar) */
+.as-meu2-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.as-meu2-h .as-fin{margin-top:0;flex:0 0 auto}
+.as-meu2-h + .as-meio2{margin-top:12px}
+.as-fin-menu{right:16px;top:50px}
+.as-anot-i{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:24px;height:24px;margin-left:-4px;padding:0;border:0;background:none;color:#9AA3AE}
+.as-anot-i svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6}
+.as-anot-i{margin-left:2px}
+.as-dif{gap:8px}
+/* último aperto (iPhone SE): sai o "Atualizado" do Entenda (a hora já está no topo) e encolhem os vãos do Meu objetivo */
+.as-tela.aperta3 .as-entenda .as-quando{display:none}
+.as-tela.aperta3 .as-meu2-h + .as-meio2{margin-top:8px}
+.as-tela.aperta3 .as-entenda .as-tit{margin-top:6px}
+.as-dif span{flex:0 0 auto}.as-dif{gap:7px}
+.as-dif .selo-var{flex:0 0 auto}.as-anot-i{margin-left:-2px;width:22px}
+/* 18/12 noite (Diego): espaço entre "R$ 260" e "mais barato"; Entenda em preto puro, com relevo maior */
+.as-dif span b{margin-right:4px}
+body.em-web.ag2 .as-entenda{background:#000;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),-6px -6px 16px rgba(255,255,255,.06),12px 18px 34px rgba(0,0,0,.9)}
+body.em-web.ag2 .as-entenda.as-novo{box-shadow:inset 0 1px 0 rgba(255,255,255,.2),-7px -7px 18px rgba(255,255,255,.08),14px 20px 38px rgba(0,0,0,.95)}
+.as-anot-i{width:20px;margin-left:-3px}
+.as-dif{gap:6px}.as-dif .selo-var{padding-left:8px;padding-right:8px}
+@media (max-width:410px) and (min-width:381px){.as-dif{gap:5px}.as-dif span b{font-size:17px;margin-right:4px}.as-dif .selo-var{font-size:13px;padding:5px 7px}.as-dif span{font-size:13.5px}}
+/* 18/12 noite (Diego): com notícia nova o $pot desce para o Entenda; o título não abre vão para ele (o $pot fica no canto) */
+.as-entenda.as-novo .as-tit,.as-tela.aperta .as-entenda.as-novo .as-tit{margin-top:10px}
+.as-entenda.as-novo .as-tit{padding-right:96px}
