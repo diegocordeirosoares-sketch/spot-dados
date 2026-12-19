@@ -345,6 +345,13 @@
       "nivel": "critico",
       "area": "telas",
       "web": true
+    },
+    {
+      "nome": "Tela do valor na entrada cabe inteira com texto longo e valor digitado (Imóvel lá fora, Diego 19/12)",
+      "cmd": "node ferramentas/teste-valor-cabe.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
     }
   ]
 }
