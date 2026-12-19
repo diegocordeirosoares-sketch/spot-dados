@@ -461,6 +461,8 @@
       lista = ladosDe(quem); inicial = 0;
       if (op.atual && op.atual.objetivo) lista.forEach(function (l, i) { if (l.id === op.atual.objetivo) inicial = i; });
       else if (op.atual && op.atual.lado) lista.forEach(function (l, i) { if (l.conta === op.atual.lado && !inicial) inicial = i; });
+      // 19/12 (Diego): "Trocar para Recebimento" na tela simples abre a roda já nesse lado
+      if (op.alvo) { var ai = -1; lista.forEach(function (l, i) { if (ai < 0 && l.id === op.alvo) ai = i; }); if (ai < 0) lista.forEach(function (l, i) { if (ai < 0 && l.conta === op.alvo) ai = i; }); if (ai >= 0) inicial = ai; }
       var nova = Roda(lista, function (i, antes) { leg.textContent = lista[i].s; ator.olhar(.9, (i - 4) / 8); if (antes >= 0) ator.pular(); }, escolher);
       (roda ? roda.el : T(1).querySelector('[data-roda]')).replaceWith(nova.el); roda = nova;
       var ql = T(1).querySelector('[data-quem-lin]');
@@ -564,7 +566,9 @@
         setTimeout(function () { balao.classList.add('on'); }, primeira ? 0 : 400);
       }, primeira ? 30 : 300);
     }
-    if (op.direto) { irQuem(null); }
+    // 19/12 (Diego): "Trocar para Recebimento" na tela simples já abre a roda nesse lado; quem já disse se é pessoa ou empresa não responde de novo
+    if (op.direto && op.alvo && quem) irRoda(true);
+    else if (op.direto) { irQuem(null); }
     else {
       T(0).classList.add('on');
       ator.pos(X0 + L / 2, topo(Math.round(Math.min(150, innerHeight * .17))), larg0(L, innerHeight), 0);

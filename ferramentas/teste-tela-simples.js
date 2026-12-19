@@ -11,9 +11,9 @@ const FOTO = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAAB
   const { chromium } = require('playwright');
   const FIX = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/hoje-2026-12-14-manha.json'), 'utf8'));
   const b = await chromium.launch();
-  async function abrir(w, h, ls) {
+  async function abrir(w, h, ls, fix) {
     const ctx = await b.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
-    await ctx.route('**/hoje.json*', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(FIX) }));
+    await ctx.route('**/hoje.json*', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(fix || FIX) }));
     await ctx.route(/workers\.dev|awesomeapi/, r => r.fulfill({ contentType: 'application/json', body: '{"dia":"","pontos":[]}' }));
     const p = await ctx.newPage(); p.on('pageerror', e => { falhas++; console.log('PAGEERR', e.message); });
     await p.clock.install({ time: new Date('2026-12-14T11:10:00-03:00').getTime() });
@@ -162,6 +162,52 @@ const FOTO = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAAB
     await p.click('[data-esc-conta="v2"]'); await p.click('#folha [data-esc-salvar]'); await p.waitForTimeout(500);
     f = await fig(p); ok(f === 'entra', 'escolhido o Recebimento, a cabeça muda para o dinheiro entrando: ' + f);
     await ctx.close(); }
+  // 9. 19/12 (auditoria): a troca de lado DE VERDADE, sem atalho na roda. Abre já no lado pedido, não pergunta de novo
+  //    Pessoa ou Empresa, o toque em Pessoa/Empresa não abre o cartão do Diego e, no fim, vem a pergunta da conta da tela
+  { const um = JSON.stringify([{ id: 'v1', tipo: 'pagar', lado: 'paga', valor: 300000, data: '2027-01-20', cotAnotada: 9, em: Date.parse('2026-12-10T12:00:00-03:00') }]);
+    for (const quem of ['empresa', '']) {
+      const { p, ctx } = await abrir(393, 759, { 'spot-tela': 'simples', 'spot-vencs': um, 'spot-perfil': JSON.stringify(Object.assign({ lado: 'paga', objetivo: 'paga', valor: 0 }, quem ? { quem } : {})) });
+      const tela = () => p.evaluate(() => { const t = document.querySelector('.sr-tela.on'); return t ? t.getAttribute('data-t') + ' ' + t.innerText.replace(/\s+/g, ' ') : ''; });
+      await p.click('[data-as-fin]'); await p.waitForTimeout(250); await p.click('[data-as-fin-op]'); await p.waitForTimeout(1800);
+      let t = await tela();
+      if (quem) ok(/^1 /.test(t), 'quem já é empresa não responde de novo Pessoa ou Empresa: ' + t.slice(0, 60));
+      else { ok(/^q /.test(t), 'perfil antigo sem a resposta pergunta Pessoa ou Empresa: ' + t.slice(0, 60)); await p.click('.sr-tela.on [data-quem="empresa"]'); await p.waitForTimeout(1600);
+        ok(!(await p.$('#folha.aberta')), 'tocar em Empresa na entrada não abre o cartão do Diego por trás'); }
+      await p.click('.sr-tela.on button:has-text("Continuar")'); await p.waitForTimeout(1800);
+      t = await tela(); ok(/Seu lado Recebo/.test(t), '"Trocar para Recebimento" chega com Recebo escolhido (' + (quem || 'sem quem') + '): ' + t.slice(0, 50));
+      await p.fill('.sr-tela.on [data-dig]', '80000'); await p.click('.sr-tela.on [data-dig-ok]'); await p.waitForTimeout(1000);
+      await p.evaluate(() => { const x = document.querySelector('.sr-tela.on input[type=date]'); x.value = '2027-02-15'; x.dispatchEvent(new Event('input', { bubbles: true })); x.dispatchEvent(new Event('change', { bubbles: true })); }); await p.waitForTimeout(600);
+      await p.click('.sr-tela.on button:visible:has-text("Entrar")'); await p.waitForTimeout(2500);
+      const pr = await p.$('.sr-tela.on button:visible'); if (pr) await pr.click(); await p.waitForTimeout(3000);
+      const f = await p.evaluate(() => ((document.querySelector('#folha.aberta') || {}).innerText || '').replace(/\s+/g, ' '));
+      ok(/Lado trocado e salvo.*Qual conta aparece na tela inicial/.test(f) && !/Cuida da mesa/.test(f), 'no fim da troca de verdade vem a pergunta da conta da tela (não o cartão do Diego): ' + f.slice(0, 90));
+      await ctx.close(); }
+  }
+  // 10. 19/12 (auditoria): sem conta anotada o iPhone SE também cabe sem rolar; o recado do ⓘ some quando abre outra tela
+  { const { p, ctx } = await abrir(375, 647, { 'spot-tela': 'simples', 'spot-vencs': '[]', 'spot-perfil': JSON.stringify({ lado: 'paga', objetivo: 'paga', valor: 0 }) });
+    await p.waitForTimeout(800);
+    ok(!(await p.evaluate(() => document.querySelector('#p-agora').classList.contains('as-rola'))), 'iPhone SE sem conta: cabe sem rolar');
+    await ctx.close(); }
+  { const um = JSON.stringify([{ id: 'v1', tipo: 'pagar', lado: 'paga', valor: 300000, data: '2027-01-20', cotAnotada: 9, em: Date.parse('2026-12-10T12:00:00-03:00') }]);
+    const { p, ctx } = await abrir(393, 759, { 'spot-tela': 'simples', 'spot-vencs': um, 'spot-perfil': JSON.stringify({ lado: 'paga', objetivo: 'paga', valor: 0 }) });
+    await p.click('[data-as-anot]'); await p.waitForTimeout(400);
+    const antes = await p.evaluate(() => !!document.querySelector('#sroda-recado.on'));
+    await p.click('[data-mu-alerta]'); await p.waitForTimeout(600);
+    const depois = await p.evaluate(() => !!document.querySelector('#sroda-recado.on'));
+    ok(antes && !depois, 'o recado "Taxa quando você anotou" some quando abre outra tela: ' + antes + '/' + depois);
+    await ctx.close(); }
+  // 11. 19/12 (Diego, foto do iPhone): com 4 casas (5,6782) a etiqueta "desde quinta" encostava no número, e a linha
+  //     "desde" do Meu objetivo sumia com a conta anotada há pouco. Agora: respiro de 8 px ou mais e a linha sempre aparece
+  { const fix4 = JSON.parse(JSON.stringify(FIX)); fix4.cotacao.valor = 5.6782; fix4.cotacao.casas = 4;
+    for (const [nome, w, h] of [['iPhone SE', 375, 647], ['iPhone 16', 393, 759], ['iPhone 16 Pro', 402, 777], ['iPhone 16 Pro Max', 430, 836]]) {
+      const conta = JSON.stringify([{ id: 'v9', tipo: 'pagar', lado: 'paga', valor: 850000, data: '2027-01-10', cotAnotada: 5.6782, em: Date.parse('2026-12-14T11:00:00-03:00') }]);
+      const { p, ctx } = await abrir(w, h, { 'spot-tela': 'simples', 'spot-vencs': conta, 'spot-perfil': JSON.stringify({ lado: 'paga', objetivo: 'paga', valor: 0 }) }, fix4);
+      await p.waitForTimeout(600);
+      const r = await p.evaluate(() => { const b = document.querySelector('.as-preco > b'), v = document.querySelector('.as-var2');
+        return { preco: b.textContent, gap: Math.round(v.getBoundingClientRect().left - (b.getBoundingClientRect().left + b.scrollWidth)), dif: (document.querySelector('.as-meu .as-dif') || {}).textContent || '' }; });
+      ok(r.preco === '5,6782' && r.gap >= 8, nome + ': etiqueta da variação não encosta no número com 4 casas (' + r.gap + ' px)');
+      ok(/R\$ 0 sem mudança desde/.test(r.dif), nome + ': conta anotada há pouco continua com a linha "desde": ' + r.dif);
+      await ctx.close(); } }
   await b.close();
   console.log(falhas ? falhas + ' FALHA(S)' : 'tudo ok'); process.exit(falhas ? 1 : 0);
 })().catch(e => { console.log('ERRO', e); process.exit(1); });
