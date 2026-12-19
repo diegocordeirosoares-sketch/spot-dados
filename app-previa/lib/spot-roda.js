@@ -189,6 +189,8 @@
     '.sr-ini .sr-ficha{border:0;background:#FBFAF7;color:#17191B;border-radius:999px;font:500 14px/44px Manrope,system-ui,sans-serif}',
     '.sr-ini .sr-ficha.on{background:#2FA866;color:#fff}',
     '@media (max-height:720px){.sr-ini .sr-regra{display:none}.sr-ini .sr-sent{margin-top:10px}.sr-ini .sr-frase{font-size:20px;line-height:1.3}.sr-ini .sr-valor>p{margin:12px 0 6px}}',
+    // 19/12 (Diego, TestFlight): texto longo (Imóvel lá fora) + valor digitado jogavam o campo e a conta para baixo da tela
+    '.sr-c1 .sr-frase{font-size:20px;line-height:1.3}.sr-c2 .sr-frase{font-size:18px}.sr-c2 .sr-regra{display:none}.sr-c3 .sr-frase{font-size:16px}.sr-c4 .sr-frase{display:none}',
     '.sr-comvalor .sr-frase,.sr-comvalor .sr-regra,.sr-digitando .sr-frase,.sr-digitando .sr-regra{display:none}',
     '.sr-digitando>div:first-child{flex-basis:4px!important}',
     '.sr-quando{display:block;margin:14px 0 0}.sr-quando[hidden]{display:none}',
@@ -448,7 +450,7 @@
         var ae = document.activeElement; if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return; // teclado do iPhone: não mexe
         L = larguraTela(); X0 = esquerda();
         dentro.querySelectorAll('[data-esp]').forEach(function (d) { var f = ESPACOS[+d.dataset.esp]; if (f) d.style.flex = '0 0 ' + Math.round(f(innerHeight)) + 'px'; });
-        if (reLugar) reLugar();
+        if (reLugar) reLugar(); if (typeof caber === 'function') caber();
       }, 150);
     }
     window.addEventListener('resize', aoMudarJanela);
@@ -654,7 +656,7 @@
       if (passou) T(2).querySelector('.sr-conta').innerHTML = moeda === 'BRL' ? 'O limite do app é R$ 10 milhões.' : 'O limite do app é o equivalente a R$ 10 milhões: US$ ' + LIM.toLocaleString('pt-BR') + ' hoje.';
     });
     // 13/12 (Diego, iPhone): o teclado cobria o campo do valor. Digitando, o texto longo do perfil some e o campo sobe para a vista.
-    var soltarCampo = function () { T(2).classList.remove('sr-digitando'); ator.el.style.opacity = ''; };
+    var soltarCampo = function () { T(2).classList.remove('sr-digitando'); ator.el.style.opacity = ''; caberDepois(); };
     var mostrarCampo = function (el) { T(2).classList.add('sr-digitando'); ator.el.style.transition = 'opacity .2s'; ator.el.style.opacity = '0'; setTimeout(function () { try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} }, 300); };
     dig.addEventListener('focus', function () { mostrarCampo(dig); });
     // teclado do iPhone: a área visível encolhe (visualViewport); a tela ganha o espaço do teclado embaixo e o campo sobe
@@ -675,7 +677,20 @@
       try { ator.pular(); } catch (e) {} pedirData(qdata.value); };
     digOk.addEventListener('click', digIr);
     dig.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); digIr(); } });
+    // 19/12 (Diego, TestFlight): a tela do valor cabe inteira. Se o fim passa da tela, o texto do perfil diminui em passos
+    // (20, 18 sem a frase da regra, 16) e, no aperto final, sai (o lado já está no título)
+    var CABER = ['sr-c1', 'sr-c2', 'sr-c3', 'sr-c4'];
+    function fimT2() { var t = T(2), f = 0; [].forEach.call(t.querySelectorAll('*'), function (e) { if (!e.children.length && e.offsetParent && (e.textContent.trim() || /INPUT|BUTTON/.test(e.tagName))) f = Math.max(f, e.getBoundingClientRect().bottom); }); return f; }
+    function caber() {
+      var t = T(2); if (!t || !t.classList.contains('on')) return;
+      var a = document.activeElement; if (a && t.contains(a) && /INPUT|SELECT/.test(a.tagName)) return; // com o teclado aberto, o campo já sobe sozinho
+      CABER.forEach(function (c) { t.classList.remove(c); });
+      var lim = innerHeight - 10;
+      for (var i = 0; i < CABER.length && fimT2() > lim; i++) t.classList.add(CABER[i]);
+    }
+    var tCaber = null; function caberDepois() { clearTimeout(tCaber); tCaber = setTimeout(caber, 60); }
     function mostrarConta() {
+      caberDepois();
       var c = T(2).querySelector('.sr-conta');
       if (valor == null) { c.textContent = ''; return; }
       if (!valor) { c.textContent = 'Sem problema, dá para pôr depois.'; return; }
@@ -714,6 +729,7 @@
     function marcarData() { var tem = /^\d{4}-\d{2}-\d{2}$/.test(qdata.value) && qdata.value >= hojeISO(); quando.classList.toggle('tem', tem); ok3.disabled = !tem; }
     // dt null esconde; texto (mesmo vazio) mostra o campo da data
     function pedirData(dt) {
+      caberDepois();
       var mostra = dt != null && !!valor;
       T(2).classList.toggle('sr-comvalor', mostra); quando.hidden = !mostra; comValor.hidden = !mostra;
       if (mostra) { qdata.min = hojeISO(); qdata.value = dt && dt >= qdata.min ? dt : ''; T(2).querySelector('[data-qrot]').textContent = rotData(); }
