@@ -119,20 +119,33 @@ const FOTO = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAAB
     await p.click('[data-as-outras]'); await p.waitForTimeout(500);
     const f1 = await folha();
     ok(f1.length === 2 && /^\*Pagamento/.test(f1[0]) && /vence primeiro/.test(f1[0]), 'escolher outra conta lista as contas, com a que vence primeiro marcada: ' + f1.join(' | '));
-    await p.click('[data-esc-conta="v2"]'); await p.waitForTimeout(400);
+    ok(!(await p.$('#folha .esc-feito')), 'só escolher outra conta não diz "Conta salva"');
+    await p.click('[data-esc-conta="v2"]'); await p.waitForTimeout(300);
+    ok(/300\.000 \/ Pagamento/.test(await card()), 'tocar na opção só marca; a tela muda depois do Salvar: ' + await card());
+    await p.click('#folha [data-esc-salvar]'); await p.waitForTimeout(400);
+    const pr1 = await p.evaluate(() => { const f = document.querySelector('#folha .esc-pronto'); return f ? f.innerText.replace(/\s+/g, ' ') : ''; });
+    ok(/Pronto, está salvo.*Recebimento.*Ver a tela inicial/.test(pr1), 'depois do Salvar, a confirmação mostra o que ficou na tela inicial: ' + pr1);
+    await p.click('#folha .esc-pronto [data-fechar]'); await p.waitForTimeout(400);
     ok(/50\.000 \/ Recebimento/.test(await card()), 'a conta escolhida vai para a tela inicial: ' + await card());
     // editar a conta da tela e confirmar
     await p.click('[data-as-fin]'); await p.waitForTimeout(200); await p.click('.as-fin-menu [data-as-editar]'); await p.waitForTimeout(700);
-    await p.fill('#folha #f-valor', '60.000'); await p.click('#folha #f-ok'); await p.waitForTimeout(900);
+    await p.fill('#folha #f-valor', '60.000');
+    await p.evaluate(() => { window.__fechou = 0; const f = document.getElementById('folha'); new MutationObserver(() => { if (!f.classList.contains('aberta')) window.__fechou++; }).observe(f, { attributes: true }); });
+    await p.click('#folha #f-ok'); await p.waitForTimeout(900);
     const f2 = await folha();
+    const est = await p.evaluate(() => ({ fechou: window.__fechou, clara: document.getElementById('folha').classList.contains('clara'), feito: (document.querySelector('#folha .esc-feito') || {}).innerText || '', salvar: !!document.querySelector('#folha [data-esc-salvar]') }));
+    ok(est.fechou === 0 && est.clara, 'da Sua conta para a escolha, a mesma folha clara continua aberta (um fluxo só): ' + JSON.stringify(est));
+    ok(/Conta salva/.test(est.feito) && est.salvar, 'a escolha diz que a conta foi salva e tem botão Salvar: ' + JSON.stringify(est));
     ok(f2.length === 2 && f2.some(t => /Recebimento EDITADA US\$ 60 mil/i.test(t)), 'depois de salvar a edição, a pessoa confirma qual conta aparece: ' + f2.join(' | '));
     ok(/300\.000 \/ Pagamento/.test(await card()), 'enquanto não escolhe, fica a que vence primeiro: ' + await card());
-    await p.click('[data-esc-conta="v2"]'); await p.waitForTimeout(400);
+    await p.click('[data-esc-conta="v2"]'); await p.click('#folha [data-esc-salvar]'); await p.waitForTimeout(400);
+    await p.click('#folha .esc-pronto [data-fechar]'); await p.waitForTimeout(400);
     ok(/60\.000 \/ Recebimento/.test(await card()), 'escolhida a editada, ela aparece com o valor novo: ' + await card());
     // trocar o lado
     await p.evaluate(() => { SpotRoda.inicio = o => setTimeout(() => o.aoTerminar({ lado: 'recebe', objetivo: 'exporta', valor: 80000, data: '2027-02-15' }), 50); });
     await p.click('[data-as-fin]'); await p.waitForTimeout(200); await p.click('[data-as-fin-op]'); await p.waitForTimeout(1300);
     const f3 = await folha();
+    ok(await p.evaluate(() => document.getElementById('folha').classList.contains('clara') && /Lado trocado e salvo/.test(document.querySelector('#folha .esc-feito').innerText)), 'depois de trocar o lado, a escolha vem na folha clara, dizendo que salvou');
     ok(f3.length === 3 && f3.some(t => /Recebimento NOVA US\$ 80 mil/i.test(t)), 'depois de trocar o lado, a pessoa confirma qual conta aparece: ' + f3.join(' | '));
     ok(/300\.000 \/ Pagamento/.test(await card()), 'a troca fica salva no objetivo e, sem escolha, a tela mostra a que vence primeiro: ' + await card());
     const salvo = await p.evaluate(() => JSON.parse(localStorage.getItem('spot-vencs')).some(v => v.valor === 80000));

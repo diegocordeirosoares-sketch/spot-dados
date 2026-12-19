@@ -3969,7 +3969,7 @@
   }
   // 08/12 (Diego): os formulários que abrem pelo menu da Mesa (perfil, vencimentos, falar com a Mesa, apelido)
   // seguem o padrão claro, numa ilha, com seta redonda para voltar ao menu e X para fechar.
-  var FORM_CLARO = /id="md"|class="pn-cab"><small>(Perfil|\$pot)<\/small>|class="pn-cab"><h3>|class="quem"|class="pf-passos"|Como você quer ser chamado|<h3>Quanto fica em reais|<h3>Qual é o seu lado no dólar/;
+  var FORM_CLARO = /id="md"|class="pn-cab"><small>(Perfil|\$pot)<\/small>|class="pn-cab"><h3>|class="quem"|class="pf-passos"|Como você quer ser chamado|<h3>Quanto fica em reais|<h3>Qual é o seu lado no dólar|class="esc-conta/;
   var VOLTA_PAINEL = false, VOLTA_SPOT = false;
   var I_VOLTA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg>', I_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   function abrirFolha(html, semFoco, modo) {
@@ -4808,7 +4808,7 @@
       var pf = perfil(); if (pf && pf.valor) { pf.valor = 0; try { localStorage.setItem('spot-perfil', JSON.stringify(pf)); } catch (e) {} }
       gravarLista('spot-vencs', l); meuDolar.pre = null; meuDolar.form = null; meuDolar.editar = null; meuDolar.abrir = ex ? ex.id : null;
       // 19/12 (Diego): quem editou pela seta da tela simples confirma em seguida qual conta aparece na tela inicial
-      if (meuDolar.depois && meuDolar.depoisId === id) { var dp = meuDolar.depois; meuDolar.depois = null; meuDolar.depoisId = null; fecharFolha(); atualizarBalao(); ultimaChave = null; if (estado.dados) render(estado.dados); setTimeout(function () { dp(ex ? ex.id : null); }, 320); return; }
+      if (meuDolar.depois && meuDolar.depoisId === id) { var dp = meuDolar.depois; meuDolar.depois = null; meuDolar.depoisId = null; atualizarBalao(); dp(ex ? ex.id : null); return; }
       desenharMeuDolar(f); atualizarBalao();
     };
     var ok2 = md.querySelector('#o-ok');
@@ -6461,22 +6461,39 @@
   function esconderSpot(sim) { if (spot) spot.el.querySelector('.sw-botao').style.visibility = sim ? 'hidden' : ''; }
   // 19/12 (Diego): "quando ele conclui a mudança de lado talvez deveria aparecer a opção dele escolher qual valor aparecer
   // na tela inicial". Com mais de uma conta a vencer, a pessoa escolhe; a nova já vem marcada
+  // 19/12 (Diego): um fluxo só, no mesmo estilo da Sua conta (folha clara): salvou ou trocou o lado →
+  // "Qual conta aparece na tela inicial?" com botão Salvar → confirmação "Pronto". Fechar sem escolher = a que vence primeiro.
+  function contasFuturas() { var hoje = hojeBR(); return vencs().filter(function (x) { return x && x.valor && (!x.data || x.data >= hoje); }); }
+  function linhaConta(v) { return esc(valorTxt(v)) + (v.data ? ' · vence ' + dataBR(v.data) : ''); }
   function escolherContaTela(nova, mexida) {
-    var hoje = hojeBR(), l = vencs().filter(function (x) { return x && x.valor && (!x.data || x.data >= hoje); });
-    // sem escolha fixa, vale a que vence primeiro; o que a pessoa fez já está salvo no Meu objetivo
+    var l = contasFuturas();
     try { localStorage.removeItem('spot-conta-tela'); } catch (e) {}
     ultimaChave = null; if (estado.dados) render(estado.dados);
-    if (l.length < 2) return;
+    var feita = l.filter(function (x) { return x.id === (nova || mexida); })[0];
+    var aviso = !(nova || mexida) ? '' : '<div class="esc-feito"><span class="esc-ck" aria-hidden="true">✓</span><div><b>' + (nova ? 'Lado trocado e salvo' : 'Conta salva') + '</b><span>' + (feita ? esc(nomeFluxo(feita)) + ' · ' + linhaConta(feita) : 'Salvo no seu objetivo') + '</span></div></div>';
+    if (l.length < 2) { pronto(l[0]); return; }
     var prim = l.filter(function (x) { return x.data; })[0] || l[0];
-    var html = '<div class="esc-conta"><h3>Qual conta aparece na tela inicial?</h3><p class="folha-sub">Está tudo salvo no seu objetivo. Se não escolher, fica a que vence primeiro.</p>' +
-      l.map(function (v) { return '<button type="button" class="esc-op' + (v.id === prim.id ? ' on' : '') + '" data-esc-conta="' + esc(v.id) + '"><b>' + esc(nomeFluxo(v)) + (v.id === nova ? ' <i>nova</i>' : v.id === mexida ? ' <i>editada</i>' : '') + '</b><span>' + esc(valorTxt(v)) + (v.data ? ' · vence ' + dataBR(v.data) : '') + (v.id === prim.id ? ' · vence primeiro' : '') + '</span></button>'; }).join('') + '</div>';
+    var html = '<div class="esc-conta">' + aviso + (aviso ? '<p class="folha-eti esc-passo">Último passo</p>' : '') + '<h3>Qual conta aparece na tela inicial?</h3>' +
+      '<p class="folha-sub">As outras continuam salvas no seu objetivo.</p><div class="esc-lista" role="radiogroup">' +
+      l.map(function (v) { return '<button type="button" role="radio" aria-checked="' + (v.id === prim.id) + '" class="esc-op' + (v.id === prim.id ? ' on' : '') + '" data-esc-conta="' + esc(v.id) + '"><span class="esc-bola" aria-hidden="true"></span><span class="esc-tx"><b>' + esc(nomeFluxo(v)) + (v.id === nova ? ' <i>nova</i>' : v.id === mexida ? ' <i>editada</i>' : '') + '</b><span>' + linhaConta(v) + (v.id === prim.id ? ' · vence primeiro' : '') + '</span></span></button>'; }).join('') +
+      '</div><button type="button" class="folha-ok esc-salvar" data-esc-salvar>Salvar</button><p class="folha-nota esc-nota">Se fechar sem escolher, fica a que vence primeiro.</p></div>';
+    abrirFolha(html, true);
+  }
+  function pronto(v) {
+    var html = '<div class="esc-conta esc-pronto"><span class="esc-ok" aria-hidden="true">✓</span><h3>Pronto, está salvo</h3>' +
+      (v ? '<p class="folha-sub">Na tela inicial agora:</p><div class="esc-op on esc-fixa"><span class="esc-tx"><b>' + esc(nomeFluxo(v)) + '</b><span>' + linhaConta(v) + '</span></span></div>' : '') +
+      '<button type="button" class="folha-ok esc-salvar" data-fechar>Ver a tela inicial</button></div>';
     abrirFolha(html, true);
   }
   document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('[data-esc-conta]'); if (!b) return;
+    var b = e.target.closest && e.target.closest('[data-esc-conta]');
+    if (b) { e.stopPropagation(); [].forEach.call(document.querySelectorAll('[data-esc-conta]'), function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); }); return; }
+    var s = e.target.closest && e.target.closest('[data-esc-salvar]'); if (!s) return;
     e.stopPropagation();
-    try { localStorage.setItem('spot-conta-tela', b.getAttribute('data-esc-conta')); } catch (x) {}
-    conta('toque/conta-tela'); fecharFolha(); ultimaChave = null; if (estado.dados) render(estado.dados);
+    var on = document.querySelector('.esc-op.on[data-esc-conta]'), id = on && on.getAttribute('data-esc-conta');
+    try { localStorage.setItem('spot-conta-tela', id); } catch (x) {}
+    conta('toque/conta-tela'); ultimaChave = null; if (estado.dados) render(estado.dados);
+    pronto(contasFuturas().filter(function (x) { return x.id === id; })[0]);
   }, true);
   function telaInicial(direto) {
     if (!RODA) return;
