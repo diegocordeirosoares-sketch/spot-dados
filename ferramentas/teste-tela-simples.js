@@ -56,6 +56,54 @@ const FOTO = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAAB
     ok(!r.simples, 'sem escolha, abre a tela completa');
     ok(!r.eu, 'a foto da pessoa só aparece na tela simples');
     await ctx.close(); }
+  // 4. 18/12 noite (Diego, TestFlight): texto grande que não cabe nem com os cortes deixa rolar até o rodapé sair de trás da barra
+  { const { p, ctx } = await abrir(393, 759, { 'spot-tela': 'simples', 'spot-vencs': conta('paga') });
+    await p.evaluate(() => { const e = document.querySelector('.as-entenda .as-tit'), x = document.createElement('div'); x.style.cssText = 'font-size:15px;line-height:1.4';
+      x.textContent = 'O dólar abriu em alta com o exterior, virou depois do leilão do Banco Central e terminou perto da mínima do dia. '.repeat(5); e.after(x); dispatchEvent(new Event('resize')); });
+    await p.waitForTimeout(500);
+    const r = await p.evaluate(() => { const rol = document.querySelector('#rolagem'); rol.scrollTop = 1e6; const t = document.querySelector('.as-tela'), d = document.querySelector('.tabs-wrap.doca .tabbar');
+      return { fim: t.lastElementChild.getBoundingClientRect().bottom, doca: d ? d.getBoundingClientRect().top : innerHeight }; });
+    ok(r.fim <= r.doca - 20 + 1, 'texto grande: a tela rola até o rodapé ficar acima da barra (fim ' + Math.round(r.fim) + ', doca ' + Math.round(r.doca) + ')');
+    const tit = await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.as-entenda .as-tit')).fontSize));
+    ok(tit <= 24, 'título do Entenda ("Dólar de lado") com no máximo 24 px: ' + tit);
+    await ctx.close(); }
+  // 5. 18/12 noite (Diego): "Evite textos muito longos. Mas também não muito curtos. Priorizar tudo na mesma tela". Fala longa
+  //    entra em frases inteiras (sem "…" no meio), cabe sem rolar e não some (iPhone 16 e 16 Pro)
+  for (const [nome, w, h] of [['iPhone 16', 393, 759], ['iPhone 16 Pro', 402, 777]]) {
+    const { p, ctx } = await abrir(w, h, { 'spot-tela': 'simples', 'spot-vencs': conta('paga') });
+    await p.evaluate(() => { const li = document.querySelector('.as-motivos li.as-fala'); if (!li) return;
+      li.dataset.orig = '<b class="as-m-r">Como foi</b>O dólar fechou em queda de 0,32%, a segunda seguida, e terminou perto da mínima do dia. O Banco Central fez leilão de linha pela manhã e o exterior ajudou à tarde. Lá fora os juros americanos recuaram depois do dado de inflação. Aqui o mercado acompanhou o fiscal e a votação do orçamento. Amanhã tem o IPCA-15.';
+      dispatchEvent(new Event('resize')); });
+    await p.waitForTimeout(500);
+    const r = await p.evaluate(() => { const t = document.querySelector('.as-tela'), d = document.querySelector('.tabs-wrap.doca .tabbar'), rol = document.querySelector('#rolagem'), li = t.querySelector('.as-motivos li.as-fala');
+      const vis = li && getComputedStyle(li).display !== 'none' && getComputedStyle(li.parentNode).display !== 'none';
+      return { fim: t.lastElementChild.getBoundingClientRect().bottom, doca: d.getBoundingClientRect().top, rola: rol.scrollHeight > rol.clientHeight + 1,
+        vis, txt: li ? li.textContent.replace(/^Como foi/, '') : '' }; });
+    ok(!r.rola && r.fim <= r.doca - 20 + 1, nome + ', fala longa: cabe numa tela sem rolar (fim ' + Math.round(r.fim) + ', doca ' + Math.round(r.doca) + ')');
+    ok(r.vis && /^O dólar fechou em queda de 0,32%, a segunda seguida, e terminou perto da mínima do dia\./.test(r.txt), nome + ', fala longa: fica pelo menos a 1ª frase inteira');
+    ok(/[.!?]$/.test(r.txt) && !/…$/.test(r.txt) && r.txt.length <= 230, nome + ', fala longa: termina em frase inteira e não passa de 220 letras (' + r.txt.length + ')');
+    await ctx.close();
+  }
+  // 6. 18/12 noite (composição do GPT aprovada pelo Diego): finalidade escolhida com a outra opção na seta, selo com o período,
+  //    alerta com a condição e ⓘ ao lado da data com a taxa de quando anotou
+  { const { p, ctx } = await abrir(393, 759, { 'spot-tela': 'simples', 'spot-vencs': conta('paga'), 'spot-alertas': JSON.stringify([{ valor: 5.78, dir: 'acima', criadoEm: Date.now() }]) });
+    const r = await p.evaluate(() => ({ fin: (document.querySelector('.as-fin') || {}).textContent || '', per: (document.querySelector('.as-var2 small') || {}).textContent || '',
+      al: (document.querySelector('.as-al-v') || {}).textContent || '', bt: (document.querySelector('[data-trocar-tela] span') || {}).textContent || '' }));
+    ok(r.fin === 'Viagem', 'Meu objetivo mostra a finalidade escolhida: ' + r.fin);
+    ok(/^(no dia|desde \S+)$/.test(r.per), 'o selo da variação diz o período: ' + r.per);
+    ok(/Acima de\s*R\$ 5,78/.test(r.al), 'o alerta mostra a condição e a taxa: ' + r.al);
+    ok(r.bt === 'Ver gráfico', 'o botão do topo diz Ver gráfico: ' + r.bt);
+    const fundo = await p.evaluate(() => getComputedStyle(document.querySelector('.as-entenda')).backgroundColor);
+    ok(fundo === 'rgb(0, 0, 0)', 'Entenda em preto puro (Diego): ' + fundo);
+    const gap = await p.evaluate(() => { const b = document.querySelector('.as-dif span b'); return b ? parseFloat(getComputedStyle(b).marginRight) : 0; });
+    ok(gap >= 3, 'R$ da diferença não fica colado em "mais barato": ' + gap);
+    await p.click('[data-as-fin]'); await p.waitForTimeout(200);
+    const ops = await p.evaluate(() => [...document.querySelectorAll('[data-as-fin-op]')].map(b => b.firstChild.textContent));
+    ok(ops.length === 1 && ops[0] === 'Recebimento', 'a seta mostra só a outra opção (Recebimento): ' + ops.join(','));
+    await p.mouse.click(5, 300); await p.waitForTimeout(200);
+    const anot = await p.evaluate(() => { const b = document.querySelector('[data-as-anot]'); return b ? b.getAttribute('data-as-anot') + ' ' + b.textContent.trim() : ''; });
+    ok(anot.indexOf('9,000') === 0, 'ⓘ sem texto ao lado da data guarda a taxa de quando anotou: ' + anot);
+    await ctx.close(); }
   await b.close();
   console.log(falhas ? falhas + ' FALHA(S)' : 'tudo ok'); process.exit(falhas ? 1 : 0);
 })().catch(e => { console.log('ERRO', e); process.exit(1); });
