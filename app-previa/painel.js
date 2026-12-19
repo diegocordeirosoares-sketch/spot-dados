@@ -5497,6 +5497,9 @@
   // 16/12 (Diego): no Meu dólar o $pot de cima também leva na cabeça a figura do lado que a pessoa marcou no perfil
   // (como na checklist). Ao sair da aba, volta a nota com a bandeira dos EUA.
   function tipoMeu() {
+    // 19/12 (Diego): na tela simples, a figura da cabeça segue a conta que está na tela inicial (Pagamento, Recebimento ou Viagem)
+    if (estado.aba === 'agora' && telaSimples()) { var ct = contaDoTopo(), cv = ct && ct.origem === 'venc' && vencs().filter(function (x) { return x.id === ct.id; })[0];
+      if (cv) { var tf = tipoFluxo(cv); return tf === 'viagem' ? 'viagem' : tf === 'receber' ? 'recebe' : 'paga'; } }
     var ev = eventoCheck(false); if (ev) return ev.tipo;
     var p = perfil() || {};
     if (FIG_DO_TIPO[p.objetivo] && p.objetivo !== 'imovel') return p.objetivo;
@@ -5506,10 +5509,11 @@
   function figuraMeu(on) {
     var svg = spot && spot.el && spot.el.querySelector('svg.spot-svg'); if (!svg) return;
     var pre = spot.prefixo, sym = svg.querySelector('#' + pre + 'v-note-mix'), ba = svg.querySelector('#' + pre + 'badge-art');
-    var g = sym && sym.querySelector('g:last-of-type'); if (!g || !ba) return;
+    // só os filhos diretos: depois da 1ª figura, 'g:last-of-type' achava um <g> de dentro dela e a cabeça não mudava mais (19/12)
+    var g = sym && sym.querySelector(':scope > g:last-of-type'); if (!g || !ba) return;
     if (!figMeuOrig) figMeuOrig = { t: g.getAttribute('transform'), h: g.innerHTML, ba: ['x', 'y', 'width', 'height'].map(function (a) { return ba.getAttribute(a); }) };
     g.setAttribute('transform', figMeuOrig.t); g.innerHTML = figMeuOrig.h;
-    var nota = sym.querySelector('g:first-of-type'); if (nota) nota.style.display = '';
+    var nota = sym.querySelector(':scope > g:first-of-type'); if (nota) nota.style.display = '';
     ['x', 'y', 'width', 'height'].forEach(function (a, i) { ba.setAttribute(a, figMeuOrig.ba[i]); });
     var tp = on && tipoMeu();
     svg.classList.toggle('com-figura', !!tp); document.body.classList.toggle('na-meu', !!tp);

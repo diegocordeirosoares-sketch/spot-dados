@@ -151,6 +151,17 @@ const FOTO = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAAB
     const salvo = await p.evaluate(() => JSON.parse(localStorage.getItem('spot-vencs')).some(v => v.valor === 80000));
     ok(salvo, 'a conta nova da troca de lado fica salva no Meu objetivo');
     await ctx.close(); }
+  // 8. 19/12 (Diego): a figura na cabeça do $pot segue a conta da tela inicial, não o objetivo do perfil (antes: chapéu de estudo com Pagamento na tela)
+  { const dois = JSON.stringify([{ id: 'v1', tipo: 'pagar', lado: 'paga', valor: 300000, data: '2027-01-20', cotAnotada: 9, em: Date.parse('2026-12-10T12:00:00-03:00') },
+      { id: 'v2', tipo: 'receber', lado: 'recebe', valor: 50000, data: '2027-03-10', cotAnotada: 9, em: Date.parse('2026-12-11T12:00:00-03:00') }]);
+    const fig = p => p.evaluate(() => { const sv = document.querySelector('svg.spot-svg'), sym = sv && sv.querySelector('[id$="v-note-mix"]'), h = sym ? [...sym.children].pop().innerHTML : ''; const m = h.match(/#A62E25|#1D4C9A/g) || []; const u = m[m.length - 1]; return u === '#A62E25' ? 'sai' : u === '#1D4C9A' ? 'entra' : '?'; /* a seta da figura vem por último; as cores antes são os degradês */ });
+    const { p, ctx } = await abrir(393, 759, { 'spot-tela': 'simples', 'spot-vencs': dois, 'spot-perfil': JSON.stringify({ lado: 'paga', objetivo: 'estudo', valor: 0 }) });
+    await p.waitForTimeout(600);
+    let f = await fig(p); ok(f === 'sai', 'com Pagamento na tela inicial, a cabeça do $pot mostra o dinheiro saindo (não o chapéu do perfil): ' + f);
+    await p.click('[data-as-fin]'); await p.waitForTimeout(200); await p.click('[data-as-outras]'); await p.waitForTimeout(500);
+    await p.click('[data-esc-conta="v2"]'); await p.click('#folha [data-esc-salvar]'); await p.waitForTimeout(500);
+    f = await fig(p); ok(f === 'entra', 'escolhido o Recebimento, a cabeça muda para o dinheiro entrando: ' + f);
+    await ctx.close(); }
   await b.close();
   console.log(falhas ? falhas + ' FALHA(S)' : 'tudo ok'); process.exit(falhas ? 1 : 0);
 })().catch(e => { console.log('ERRO', e); process.exit(1); });
