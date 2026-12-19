@@ -558,7 +558,7 @@
   // 18/12 noite (Diego): "Evite incluir textos muito longos. Mas também não muito curtos. Priorizar manter tudo na mesma tela".
   // A fala do $pot entra em frases inteiras (sem "…" no meio), no máximo FALA_MAX letras; se não couber, perde frases do fim,
   // mas fica com pelo menos a primeira. Antes era -webkit-line-clamp, que o Safari do iPhone ignora com o rótulo em bloco.
-  var CORTES = ['sem-sub', 'sem-m2', 'aperta', 'curta', 'curta2', 'aperta2', 'sem-m1', 'aperta3'], FALA_MAX = 170;
+  var CORTES = ['sem-sub', 'sem-m2', 'aperta', 'vazio1', 'curta', 'curta2', 'aperta2', 'sem-m1', 'aperta3', 'vazio2'], FALA_MAX = 170;
   function frasesDe(txt) { return (String(txt).replace(/\s+/g, ' ').trim().match(/[^.!?]+(?:[.!?]+|$)(?:\s+|$)/g) || []).map(function (x) { return x.trim(); }).filter(Boolean); }
   function falaEm(li, n) { // deixa só as n primeiras frases (n = null: a fala inteira, até FALA_MAX)
     if (li.dataset.orig == null) li.dataset.orig = li.innerHTML;
@@ -618,7 +618,7 @@
   document.addEventListener('click', function (e) {
     var fin = e.target.closest('[data-as-fin]'), op = e.target.closest('[data-as-fin-op]'), aberto = document.querySelector('.as-fin-menu');
     if (e.target.closest('[data-as-outras]')) { e.stopPropagation(); if (aberto) aberto.remove(); conta('toque/outras-contas'); escolherContaTela(null, null); return; }
-    if (op) { e.stopPropagation(); if (aberto) aberto.remove(); conta('toque/simples-finalidade'); try { telaInicial(true); } catch (x) {} return; }
+    if (op) { e.stopPropagation(); if (aberto) aberto.remove(); conta('toque/simples-finalidade'); try { telaInicial(true, { pagar: 'paga', receber: 'recebe', viagem: 'viagem' }[op.getAttribute('data-as-fin-op')]); } catch (x) {} return; }
     if (aberto && !e.target.closest('.as-fin-menu')) { aberto.remove(); if (fin) { e.stopPropagation(); return; } }
     if (fin) { e.stopPropagation();
       var atual = fin.getAttribute('data-as-fin'), m = document.createElement('div'); m.className = 'as-fin-menu'; m.setAttribute('role', 'menu');
@@ -3801,7 +3801,8 @@
     if (EM_WEB && e.target.closest('.folha-wa')) conta('toque/whatsapp');
     if (EM_WEB && e.target.closest('a[href*="instagram.com/diegocordeirosoares"]')) conta('toque/instagram-do-diego');
     if (EM_WEB && e.target.closest('a[href*="linkedin.com"]')) conta('toque/linkedin-do-diego');
-    if (EM_WEB && e.target.closest('[data-quem]')) { folhaContato(); return; }
+    if (EM_WEB && e.target.closest('[data-quem]') && !e.target.closest('.sr-tela')) { // 19/12: Pessoa/Empresa da entrada também usa data-quem
+      folhaContato(); return; }
     if (EM_WEB && e.target.closest('[data-painel]')) { folhaPainel(); return; }
     var pn = EM_WEB && e.target.closest('[data-pn]'); if (pn) { acaoPainel(pn.getAttribute('data-pn')); return; }
     var fi = e.target.closest('[data-fita]'); if (fi) { conta('toque/fita-' + fi.dataset.fita); trocarFita(fi.dataset.fita); return; }
@@ -3974,6 +3975,8 @@
   var I_VOLTA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg>', I_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   function abrirFolha(html, semFoco, modo) {
     marcarAlertas(false);
+    // 19/12: o recado do ⓘ não fica por cima de outra tela
+    var rc = document.getElementById('sroda-recado'); if (rc) rc.classList.remove('on');
     if (!modo && EM_WEB && FORM_CLARO.test(html)) {
       modo = 'clara';
       html = '<div class="fc-nav">' + (VOLTA_PAINEL ? '<button type="button" class="fc-volta" data-pn="painel" aria-label="Voltar ao menu">' + I_VOLTA + '</button>' : VOLTA_SPOT ? '<button type="button" class="fc-volta" data-volta-spot aria-label="Voltar ao menu do $pot">' + I_VOLTA + '</button>' : '<span></span>') + '<button type="button" class="fc-x" data-fechar aria-label="Fechar">' + I_X + '</button></div><div class="ilha ilha-form">' + html + '</div>';
@@ -6499,7 +6502,7 @@
     conta('toque/conta-tela'); ultimaChave = null; if (estado.dados) render(estado.dados);
     pronto(contasFuturas().filter(function (x) { return x.id === id; })[0]);
   }, true);
-  function telaInicial(direto) {
+  function telaInicial(direto, alvo) {
     if (!RODA) return;
     var t = taxaDoSpot();
     if (spot) spot.fechar();
@@ -6507,7 +6510,7 @@
     // 13/12 (Diego): quem volta para trocar o lado vê o valor e a data que deu na entrada (eles viraram uma conta do Meu dólar)
     var atual = perfil(), vi = lerLista('spot-vencs').filter(function (x) { return x.origem === 'inicio'; })[0];
     if (atual && !atual.valor && vi) atual = Object.assign({}, atual, { valor: vi.valor, moeda: vi.moeda, data: vi.data });
-    RODA.inicio({ novo: AG2, direto: !!direto, atual: atual, taxa: t.taxa, sentido: t.sentido, cotacao: t.cotacao, limite: limiteUSD(),
+    RODA.inicio({ novo: AG2, direto: !!direto, alvo: alvo || null, atual: atual, taxa: t.taxa, sentido: t.sentido, cotacao: t.cotacao, limite: limiteUSD(),
       destino: retSpot, aoEvento: conta,
       // 17/12 (Diego): na tela do valor, o $pot leva na cabeça a figura do lado escolhido (avião, casa, gráfico...)
       figura: function (svg, pre, id) { figuraNaCabeca(svg, pre, id && FIG_DO_TIPO[id] ? id : null); },
