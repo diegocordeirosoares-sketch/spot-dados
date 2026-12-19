@@ -3614,7 +3614,7 @@ body.em-web.ag2 #p-agora .as-preco .as-var2{flex-direction:column;align-items:ce
 .as-meu2-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .as-meu2-h .as-fin{margin-top:0;flex:0 0 auto}
 .as-meu2-h + .as-meio2{margin-top:12px}
-.as-fin-menu{right:16px;top:50px}
+.as-fin-menu{margin-top:0}
 .as-anot-i{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:24px;height:24px;margin-left:-4px;padding:0;border:0;background:none;color:#9AA3AE}
 .as-anot-i svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6}
 .as-anot-i{margin-left:2px}
