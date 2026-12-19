@@ -11,9 +11,9 @@ const FOTO = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAAB
   const { chromium } = require('playwright');
   const FIX = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/hoje-2026-12-14-manha.json'), 'utf8'));
   const b = await chromium.launch();
-  async function abrir(w, h, ls) {
+  async function abrir(w, h, ls, fix) {
     const ctx = await b.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
-    await ctx.route('**/hoje.json*', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(FIX) }));
+    await ctx.route('**/hoje.json*', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(fix || FIX) }));
     await ctx.route(/workers\.dev|awesomeapi/, r => r.fulfill({ contentType: 'application/json', body: '{"dia":"","pontos":[]}' }));
     const p = await ctx.newPage(); p.on('pageerror', e => { falhas++; console.log('PAGEERR', e.message); });
     await p.clock.install({ time: new Date('2026-12-14T11:10:00-03:00').getTime() });
@@ -196,6 +196,18 @@ const FOTO = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAAB
     const depois = await p.evaluate(() => !!document.querySelector('#sroda-recado.on'));
     ok(antes && !depois, 'o recado "Taxa quando você anotou" some quando abre outra tela: ' + antes + '/' + depois);
     await ctx.close(); }
+  // 11. 19/12 (Diego, foto do iPhone): com 4 casas (5,6782) a etiqueta "desde quinta" encostava no número, e a linha
+  //     "desde" do Meu objetivo sumia com a conta anotada há pouco. Agora: respiro de 8 px ou mais e a linha sempre aparece
+  { const fix4 = JSON.parse(JSON.stringify(FIX)); fix4.cotacao.valor = 5.6782; fix4.cotacao.casas = 4;
+    for (const [nome, w, h] of [['iPhone SE', 375, 647], ['iPhone 16', 393, 759], ['iPhone 16 Pro', 402, 777], ['iPhone 16 Pro Max', 430, 836]]) {
+      const conta = JSON.stringify([{ id: 'v9', tipo: 'pagar', lado: 'paga', valor: 850000, data: '2027-01-10', cotAnotada: 5.6782, em: Date.parse('2026-12-14T11:00:00-03:00') }]);
+      const { p, ctx } = await abrir(w, h, { 'spot-tela': 'simples', 'spot-vencs': conta, 'spot-perfil': JSON.stringify({ lado: 'paga', objetivo: 'paga', valor: 0 }) }, fix4);
+      await p.waitForTimeout(600);
+      const r = await p.evaluate(() => { const b = document.querySelector('.as-preco > b'), v = document.querySelector('.as-var2');
+        return { preco: b.textContent, gap: Math.round(v.getBoundingClientRect().left - (b.getBoundingClientRect().left + b.scrollWidth)), dif: (document.querySelector('.as-meu .as-dif') || {}).textContent || '' }; });
+      ok(r.preco === '5,6782' && r.gap >= 8, nome + ': etiqueta da variação não encosta no número com 4 casas (' + r.gap + ' px)');
+      ok(/R\$ 0 sem mudança desde/.test(r.dif), nome + ': conta anotada há pouco continua com a linha "desde": ' + r.dif);
+      await ctx.close(); } }
   await b.close();
   console.log(falhas ? falhas + ' FALHA(S)' : 'tudo ok'); process.exit(falhas ? 1 : 0);
 })().catch(e => { console.log('ERRO', e); process.exit(1); });

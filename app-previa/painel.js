@@ -419,7 +419,12 @@
     var alLinha = al ? '<span class="as-al-v"><small>' + (al.dir === 'abaixo' ? 'Abaixo de' : 'Acima de') + '</small>' + esc('R$ ' + F.num(al.valor != null ? al.valor : al.taxa, 2)) + '</span><span class="as-al-a">Ver' + SETA_D + '</span>' : '<span class="as-al-a">Criar' + SETA_D + '</span>';
     // 18/12 (Diego): reais grande no alto, o dólar anotado no meio e, embaixo, quanto mudou em reais (mais barato/mais caro)
     var difTxt = '';
-    if (df && Math.abs(df.v) >= 1 && p.em) {
+    // 19/12 (Diego: "você sumiu com a variação do desde"): a linha fica sempre. Anotada há pouco (ou com o mercado
+    // fechado), a diferença é zero e a linha diz isso, em vez de sumir
+    if (df && Math.abs(df.v) < 1 && p.em) {
+      difTxt = '<div class="as-dif"><i class="selo-var c-neutro">' + F.pct(Math.abs((cot / p.cotAnotada - 1) * 100)) + '</i><span><b>' + (emBRL(p) ? 'US$' : 'R$') + ' 0</b> sem mudança desde ' + esc(quandoAnotou(p.em)) + '</span>' +
+        '<button type="button" class="as-anot-i" data-as-anot="' + esc(F.num(p.cotAnotada, 3)) + '" data-as-anot-q="' + esc(quandoAnotou(p.em)) + '" aria-label="Ver a taxa de quando você anotou">' + IC_INFO + '</button></div>';
+    } else if (df && p.em) {
       var quanto = df.txt.replace(/ a (mais|menos)$/, ''), rec = p.lado === 'recebe';
       var palavra = emBRL(p) ? (df.v > 0 ? 'a mais' : 'a menos') : rec ? (df.v > 0 ? 'a mais' : 'a menos') : (df.v > 0 ? 'mais caro' : 'mais barato');
       // 18/12 (Diego): o selo mostra a variação do dólar em % desde que a pessoa anotou, na cor do bolso dela
