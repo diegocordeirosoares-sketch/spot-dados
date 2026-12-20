@@ -2326,7 +2326,7 @@ body.em-web .pp-linha b{margin-left:auto;color:#8FB4E8;font-size:20px;font-weigh
 .pp-folha .pp-fase{margin:14px 0 6px;font-size:14px;font-weight:700;color:#16181B}
 .pp-folha .pp-fase.fecha{color:#9a9ea3}
 .pp-folha .pp-fase small{font-weight:500;font-size:12.5px;margin-left:4px}
-.pp-folha .pp-lista{display:flex;flex-direction:column;gap:6px}
+.pp-folha .pp-lista{display:flex;flex-direction:column;gap:4px}
 .pp-folha .pp-item{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:14px;background:#fff;color:#16181B;font-size:14.5px;line-height:1.3}
 .pp-folha .pp-item.fecha{background:rgba(255,255,255,.5);color:#9a9ea3}
 .pp-folha .pp-c{flex:0 0 24px;width:24px;height:24px;padding:0;border-radius:50%;border:1.8px solid #B9BDC2;background:#fff;box-sizing:border-box;display:flex;align-items:center;justify-content:center;cursor:pointer}
@@ -3761,14 +3761,14 @@ body.em-web.ag3 #p-agora .ag3-pq{margin:2px 0 0;padding:0;border:0;border-radius
 body.em-web.ag3 #p-agora .ag3-pq-h{display:flex;width:100%;align-items:center;justify-content:space-between;padding:4px 0 0;border:0;background:none;color:#C9CDD2;cursor:pointer}
 body.em-web.ag3 #p-agora .ag3-pq-h b{display:flex;align-items:center;gap:7px;font:600 11px/1 var(--fonte-mono,'Plex Mono',ui-monospace,monospace);letter-spacing:.8px;text-transform:uppercase}
 body.em-web.ag3 #p-agora .ag3-pq-h span{font-size:12px;color:#8B9096}
-body.em-web.ag3 #p-agora .ag3-pq-c{display:flex;gap:12px;align-items:flex-start;margin-top:10px;min-height:128px}
-body.em-web.ag3 #p-agora .ag3-slot{position:relative;top:auto;right:auto;flex:none;width:72px;min-height:80px;margin-top:22px}
-body.em-web.ag3 #p-agora .ag3-slot .sw{--sw-tam:72px !important}
+body.em-web.ag3 #p-agora .ag3-pq-c{display:flex;gap:12px;align-items:flex-start;margin-top:8px}
+body.em-web.ag3 #p-agora .ag3-slot{position:relative;top:auto;right:auto;flex:none;width:56px;min-height:60px;margin-top:30px}
+body.em-web.ag3 #p-agora .ag3-slot .sw{--sw-tam:56px !important}
 body.em-web.ag3 #p-agora .ag3-pq-t{flex:1;min-width:0}
-body.em-web.ag3 #p-agora .ag3-pq .conversa{margin:0!important;padding:0!important;border:0;height:auto!important;min-height:110px;max-height:150px;overflow:hidden}
-body.em-web.ag3 #p-agora .ag3-pq .cv-txt{font-family:"Plex Serif",'IBM Plex Serif',Georgia,serif!important;font-weight:300;font-size:20px!important;line-height:1.24!important;letter-spacing:-.2px;color:#F2F3F4}
+body.em-web.ag3 #p-agora .ag3-pq .conversa{margin:0!important;padding:0!important;border:0;height:auto!important;min-height:44px;max-height:96px;overflow:hidden}
+body.em-web.ag3 #p-agora .ag3-pq .cv-txt{font-family:Manrope,system-ui,sans-serif!important;font-weight:500;font-size:15px!important;line-height:1.36!important;color:#E9EDF2}
 body.em-web.ag3 #p-agora .ag3-pq .cv-txt b{font-weight:400}
-body.em-web.ag3 #p-agora .ag3-pq .conversa.cv-menor .cv-txt{font-size:18px!important}
+body.em-web.ag3 #p-agora .ag3-pq .conversa.cv-menor .cv-txt{font-size:14px!important}
 body.em-web.ag3 #p-agora .ag3-pq .cv-rot{font-size:11.5px;margin-bottom:7px}
 body.em-web.ag3 #p-agora .ag3-taxa{display:flex;justify-content:space-between;align-items:flex-end;margin-top:6px;padding-top:12px;border-top:1px solid rgba(255,255,255,.18)}
 body.em-web.ag3 #p-agora .ag3-n{display:flex;align-items:flex-start;font:300 46px/1 "Plex Serif",'IBM Plex Serif',Georgia,serif;letter-spacing:-1.2px;color:#F2F3F4}
@@ -3779,4 +3779,14 @@ body.em-web.ag3 #p-agora .ag3-v b.c-dn{color:#5EE0A0}body.em-web.ag3 #p-agora .a
 body.em-web.ag3 #p-agora .ag3-tag{position:absolute;z-index:3;font:600 11px/1 var(--fonte-mono,'Plex Mono',ui-monospace,monospace);background:#F2F3F4;color:#0E0F11;border-radius:5px;padding:4px 5px;pointer-events:none}
 body.em-web.ag3 #p-agora .ag3-guia{position:absolute;height:0;border-top:1px dashed rgba(139,144,150,.7);pointer-events:none;z-index:1}
 body.em-web.ag3 #p-agora .fig .agora-pt{fill:#5B8CFF;stroke:rgba(91,140,255,.25);stroke-width:10;paint-order:stroke}
-body.em-web.ag3 .mi-bt.mi-agenda{width:auto;padding:0 12px 0 14px;gap:4px;font-size:13px;font-weight:600;line-height:1;font-family:Manrope,system-ui,sans-serif;color:#fff;display:inline-flex;align-items:center}
+
+/* 20/12 tarde (Diego): texto do Por que mexeu? sem seta; embaixo o Entenda (sem título) com a seta para a Mesa */
+body.em-web.ag3 #p-agora .ag3-mot{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+body.em-web.ag3 #p-agora .ag3-mot li,body.em-web.ag3 #p-agora .ag3-mot-f{margin:0;font-family:"Plex Serif",'IBM Plex Serif',Georgia,serif;font-weight:300;font-size:16px;line-height:1.25;letter-spacing:-.1px;color:#F2F3F4}
+body.em-web.ag3 #p-agora .ag3-mot li b{font-family:Manrope,system-ui,sans-serif;font-weight:600;font-size:11.5px;letter-spacing:.4px;text-transform:uppercase;color:#8B9096;margin-right:4px}
+body.em-web.ag3 #p-agora .ag3-mot-f b{font-weight:400}
+body.em-web.ag3 #p-agora .ag3-ent{display:flex;align-items:center;gap:10px;margin:10px 0 0;padding:8px 6px 8px 14px;border-radius:16px;background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+body.em-web.ag3 #p-agora .ag3-ent-t{flex:1;min-width:0}
+body.em-web.ag3 #p-agora .ag3-ent .ag2-pregao{display:block;width:100%;margin:0;padding:0;border:0;background:none;text-align:left}
+body.em-web.ag3 #p-agora .ag3-ent-ir{flex:none;width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:50%;background:none;cursor:pointer}
+body.em-web.ag3 #p-agora .ag3-ent-ir .ag2-seta{width:16px;height:16px;fill:none;stroke:#7EA2FF;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}

@@ -739,6 +739,15 @@
     var a = new Date(), iso = F.dataISO(a.toISOString()), w = new Date(iso + 'T12:00:00-03:00').getUTCDay();
     var el = document.querySelector('.cab-dia'); if (el) el.innerHTML = '<i aria-hidden="true"></i>' + DIAS_AG3[w] + ' ' + (+iso.slice(8, 10)) + ' ' + MESES_AG3[+iso.slice(5, 7) - 1] + ' · ' + horaDe(a.toISOString());
   }
+  function porQueAg3(d) {
+    var ms = motivosDoDia(d);
+    if (ms.length) return '<ul class="ag3-mot">' + ms.map(function (m) { return '<li><b>' + esc(m.rot) + '</b> ' + esc(m.txt) + '</li>'; }).join('') + '</ul>';
+    var c = d.cotacao || {}, v = L.variacao(c), sg = sinal(v), fechado = mercadoParado(d), lado = v == null || Math.abs(v) < 0.30;
+    if (v == null) return '<p class="ag3-mot-f">Dólar sem negócio agora.</p>';
+    var tit = lado ? 'Dólar de lado.' : sg === 'up' ? 'Dólar em alta.' : 'Dólar em queda.';
+    var sub = lado ? (fechado ? 'Fechou quase igual a ' : 'Quase igual a ') + refDia(d).nome + '.' : (fechado ? 'Fechou ' : '') + F.pct(Math.abs(v)) + (sg === 'up' ? ' mais caro ' : ' mais barato ') + refDia(d).que + '.';
+    return '<p class="ag3-mot-f"><b>' + esc(tit) + '</b> ' + esc(sub) + '</p>';
+  }
   function renderAgora3(d) {
     var c = d.cotacao, v = L.variacao(c), s = d.serie || [], ext = L.extremos({ serie: s, cotacao: {} }), ab = s[0];
     if (!mercadoParado(d)) { estado.verPregao = false; document.body.classList.remove('ag2-revendo'); }
@@ -752,9 +761,13 @@
         '<div class="ag3-n" aria-hidden="true"><small>R$</small>' + F.num(c.valor, 3) + '</div>' +
         '<div class="ag3-v" aria-hidden="true">' + (v != null ? '<b class="c-' + sg + '">' + (sg === 'up' ? '▲ ' : sg === 'dn' ? '▼ ' : '') + (sg === 'up' || sg === 'dn' ? F.pct(Math.abs(v)) : F.pct(v, true)) + '</b>' : '') + '<span>' + quando + '</span></div></div>'
       : '<div class="ag2-preco indisp">Dado indisponível</div>';
-    var pq = '<section class="ag2-entenda ag3-pq" aria-label="Por que mexeu?"><button type="button" class="ag3-pq-h" data-ag3-dia><b>' + icRot('entenda') + 'Por que mexeu?</b><span>ver o dia ›</span></button>' +
-      '<div class="ag3-pq-c"><div class="spot-slot ag3-slot" id="spot-slot"></div><div class="ag3-pq-t">' +
-      (parado ? entendaParado(d) : CONVERSA ? '<div class="conversa" id="conversa" aria-live="polite"></div>' : '<p class="resumo" id="news">' + newsHTML(d) + '</p>') + '</div></div></section>';
+    // 20/12 tarde (Diego): no alto o texto do "Por que mexeu?", sem seta (os motivos do dia: Lá fora / Aqui; sem eles,
+    // como o dólar está). Embaixo, o Entenda de sempre (conversa do $pot; parado, "Veja o resumo"), sem o título, com a
+    // seta que leva aos Stories da Mesa (a aba Mesa, um cartão por vez). A tela de item solto do "ver o dia" saiu.
+    var pq = '<section class="ag2-entenda ag3-pq" aria-label="Por que mexeu?"><div class="ag3-pq-h"><b>' + icRot('entenda') + 'Por que mexeu?</b></div>' +
+      '<div class="ag3-pq-c"><div class="spot-slot ag3-slot" id="spot-slot"></div><div class="ag3-pq-t">' + porQueAg3(d) + '</div></div>' +
+      '<div class="ag3-ent"><div class="ag3-ent-t">' + (parado ? entendaParado(d).replace(SETA_D, '') : CONVERSA ? '<div class="conversa" id="conversa" aria-live="polite"></div>' : '<p class="resumo" id="news">' + newsHTML(d) + '</p>') + '</div>' +
+      '<button type="button" class="ag3-ent-ir" data-ag3-mesa aria-label="Ver na Mesa">' + SETA_D + '</button></div></section>';
     var novo = ultNovoAg3(d);
     if (novo) estado.falaFato = idUltAg3(d).replace(/^ult:/, '');
     var html = blocoAviso(d) +
@@ -774,18 +787,7 @@
     if (CONVERSA) ligarConversa(d);
     if (novo) guiarAg3();
   }
-  // "Por que mexeu?": a sequência do dia, no jeito Stories. Primeiro os itens da Mesa do dia, do mais cedo ao mais
-  // recente (passa com o toque ou deslizando); no fim, segue para a Agenda
-  function abrirDiaAg3() {
-    conta('toque/ag3-por-que-mexeu');
-    try { if (estado.dados) renderMesa(estado.dados); } catch (e) {}
-    var ks = chavesDaMesa(), dias = ks.map(function (k) { return k.split(':')[1]; }).filter(Boolean).sort(), dia = dias[dias.length - 1];
-    var fila = ks.filter(function (k) { return k.split(':')[1] === dia; }).reverse();
-    if (!fila.length) { var tv = document.getElementById('t-vem'); if (tv) tv.click(); return; }
-    fila.ag3 = true;
-    abrirItemMesa(fila[0], 0, fila);
-  }
-  document.addEventListener('click', function (e) { if (AG3 && e.target.closest && e.target.closest('[data-ag3-dia]')) { e.stopPropagation(); vistoAg3(); abrirDiaAg3(); } }, true);
+  document.addEventListener('click', function (e) { if (AG3 && e.target.closest && e.target.closest('[data-ag3-mesa]')) { e.stopPropagation(); conta('toque/ag3-mesa'); vistoAg3(); var t = document.getElementById('t-mesa'); if (t) t.click(); } }, true);
   // 20/12 (Diego): quando sai um dado, o $pot pequeno vai para o lado do ponto do dado no gráfico, depois para o texto do
   // último dado, e volta ao último preço. Faz isso enquanto a pessoa não tocou no texto ou no ponto (convite para tocar).
   var CANDLE_AG3 = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3.5v3M8 16v4.5"/><rect x="5.5" y="6.5" width="5" height="9.5" rx="1.2"/><path d="M16 7v3.5M16 17.5v3"/><rect x="13.5" y="10.5" width="5" height="7" rx="1.2" fill="currentColor"/></svg>';
@@ -3874,8 +3876,7 @@
     var fim = fo.querySelector('.folha-leve[data-fechar]'); fo.insertBefore(nav, fim || null);
     if (dir) { fo.classList.add(dir > 0 ? 'mi-vem-dir' : 'mi-vem-esq'); setTimeout(function () { fo.classList.remove('mi-vem-dir', 'mi-vem-esq'); }, 320); }
     // 20/12 (Agora nova): na sequência do "Por que mexeu?", depois do último item da Mesa vem a Agenda
-    if (lista.ag3 && !prox) { var bp = nav.querySelector('[data-mi="1"]'); if (bp) { bp.disabled = false; bp.classList.add('mi-agenda'); bp.setAttribute('aria-label', 'Agenda'); bp.innerHTML = 'Agenda' + seta(1); } }
-    var ir = function (d) { var k = d > 0 ? prox : ant; if (!k && d > 0 && lista.ag3) { fecharFolha(); setTimeout(function () { var tv = document.getElementById('t-vem'); if (tv) tv.click(); }, 260); return; } if (!k) return; conta('mesa/deslizar'); fo.classList.add(d > 0 ? 'mi-sai-esq' : 'mi-sai-dir'); setTimeout(function () { abrirItemMesa(k, d, lista); }, 160); };
+    var ir = function (d) { var k = d > 0 ? prox : ant; if (!k) return; conta('mesa/deslizar'); fo.classList.add(d > 0 ? 'mi-sai-esq' : 'mi-sai-dir'); setTimeout(function () { abrirItemMesa(k, d, lista); }, 160); };
     nav.querySelectorAll('[data-mi]').forEach(function (b) { b.onclick = function () { ir(+b.dataset.mi); }; });
     var x0 = null, y0 = 0;
     fo.addEventListener('touchstart', function (e) { var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; }, { passive: true });

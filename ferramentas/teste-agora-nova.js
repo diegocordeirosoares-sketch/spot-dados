@@ -2,7 +2,8 @@
 // foto do Diego (Falar com a Mesa); "Por que mexeu?" com a MESMA conversa do Entenda e o $pot pequeno ao lado; taxa menor
 // (sem "sobre ontem"); a taxa do momento numa etiqueta no eixo direito, na altura do último preço; um cartão largo do Meu
 // objetivo; no iPhone 16 tudo acima da barra sem rolar; Dia/Semana/Mês/Ano, Selic e Fed só no +; "Anotar alerta" sem alerta;
-// tocar em "Por que mexeu?" abre os itens da Mesa do dia em sequência e o último leva à Agenda; dado novo leva o $pot pequeno
+// 20/12 tarde (Diego): "Por que mexeu?" mostra o texto do porquê (Lá fora / Aqui) sem seta; embaixo o Entenda sem título,
+// com a seta que leva aos Stories da Mesa (aba Mesa); a tela de item solto do "ver o dia" saiu; dado novo leva o $pot pequeno
 // para o lado do ponto e depois ao título, e o toque marca como visto; spot-agora = 'v2' volta à Agora anterior; tom.
 // Rodar com o servidor local: (python3 -m http.server 8765 &) ; node ferramentas/teste-agora-nova.js
 const fs = require('fs'), path = require('path');
@@ -19,11 +20,13 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
     pontos.push({ em: '2026-12-14T' + String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0') + ':00-03:00', valor: +(5.75 + 0.016 * Math.sin(Math.min(t, .45) / .45 * Math.PI / 2) - (t > .45 ? 0.02 * (t - .45) / .55 : 0)).toFixed(4) }); }
   const SER = { dia: '2026-12-14', pontos }, U = pontos[pontos.length - 1];
   const b = await chromium.launch();
+  let DG = null;
   async function abrir(w, h, ls) {
     const ctx = await b.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
     await ctx.route('**/hoje.json*', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(FIX) }));
     await ctx.route(/workers\.dev/, r => r.fulfill({ contentType: 'application/json', body: /serie(\?|$)/.test(r.request().url()) && !/dia=/.test(r.request().url()) ? JSON.stringify(SER) : '{"dia":"","pontos":[]}' }));
     await ctx.route(/awesomeapi/, r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ USDBRL: { bid: String(U.valor), create_date: '2026-12-14 15:40:00', pctChange: '-0.05', low: '5.744', high: '5.768' } }) }));
+    if (DG) await ctx.route('**/diego.json*', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(DG) }));
     const p = await ctx.newPage(); p.on('pageerror', e => { falhas++; console.log('PAGEERR', e.message); });
     await p.clock.install({ time: new Date('2026-12-14T15:40:00-03:00').getTime() });
     await p.addInitScript(ls => { if (sessionStorage.getItem('ja')) return; sessionStorage.setItem('ja', '1');
@@ -39,7 +42,7 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
     const rol = q('#rolagem'), doca = q('.tabs-wrap.doca .tabbar'), sw = q('.sw .sw-botao'), pt = q('#fig .agora-pt'), fim = q('#p-agora .rodape'), tag = q('#p-agora .ag3-tag'), fig = q('#fig');
     const vis = e => !!e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0;
     return { ag3: document.body.classList.contains('ag3'), falar: vis(q('.popup-header .cab-falar[data-quem]')) && !!q('.cab-falar img'),
-      dia: (q('.cab-dia') || {}).textContent || '', pq: (q('#p-agora .ag3-pq-h') || {}).textContent || '', conversa: !!q('#p-agora .ag3-pq #conversa'),
+      dia: (q('.cab-dia') || {}).textContent || '', pq: (q('#p-agora .ag3-pq-h') || {}).textContent || '', conversa: !!q('#p-agora .ag3-ent #conversa'), setaPq: !!q('#p-agora .ag3-pq-h svg.ag2-seta, #p-agora [data-ag3-dia]'), ir: !!q('#p-agora .ag3-ent [data-ag3-mesa]'), mot: (q('#p-agora .ag3-pq-t') || {}).innerText || '', entTit: /Entenda o movimento/i.test((q('#p-agora .ag3-ent') || {}).innerText || ''),
       conv: (q('#conversa .cv-txt') || {}).textContent || '', rot: ((q('#conversa .cv-rot') || {}).textContent || '').trim().toLowerCase(),
       preco: (q('.ag3-n') || {}).textContent || '', precoPx: q('.ag3-n') ? parseFloat(getComputedStyle(q('.ag3-n')).fontSize) : 0, rsPx: q('.ag3-n small') ? parseFloat(getComputedStyle(q('.ag3-n small')).fontSize) : 0,
       obj: (q('.ag3-obj') || {}).innerText || '', objs: document.querySelectorAll('#p-agora .ag3-obj').length,
@@ -58,7 +61,8 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
     ok(r.ag3, nome + ': abre a Agora nova');
     ok(r.falar, nome + ': foto do Diego no alto (Falar com a Mesa)');
     ok(/seg 14 dez · 15h40/.test(r.dia), nome + ': data e hora no alto: ' + r.dia);
-    ok(/Por que mexeu\?/.test(r.pq) && /ver o dia/.test(r.pq) && r.conversa && r.conv.length > 5 && r.rot === 'agora', nome + ': "Por que mexeu?" com a conversa do Entenda: ' + r.rot + ' | ' + r.conv);
+    ok(/Por que mexeu\?/.test(r.pq) && !/ver o dia/.test(r.pq) && !r.setaPq && /^Dólar (de lado|em alta|em queda)\./.test(r.mot.trim()), nome + ': "Por que mexeu?" sem seta, com o texto do porquê (sem os motivos do dia, como o dólar está): ' + r.mot.trim());
+    ok(r.conversa && r.conv.length > 5 && r.rot === 'agora' && r.ir && !r.entTit, nome + ': embaixo, o Entenda (conversa do $pot) sem título e com a seta para a Mesa: ' + r.rot + ' | ' + r.conv);
     ok(r.slot && r.sw, nome + ': $pot pequeno ao lado do texto do "Por que mexeu?"');
     ok(/^R\$\s*5,74\d$/.test(r.preco.trim()) && r.precoPx <= 48 && r.rsPx <= 16, nome + ': taxa menor no alto, R$ pequeno: ' + r.preco + ' (' + r.precoPx + '/' + r.rsPx + ' px)');
     ok(!/sobre ontem/i.test(r.txt), nome + ': sem "sobre ontem"');
@@ -97,19 +101,22 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
     const visto = await p.evaluate(() => localStorage.getItem('spot-ag3-visto'));
     ok(visto === 'ult:conf-eua', 'tocar no "Por que mexeu?" marca o dado como visto');
     await ctx.close(); }
-  // 4b. Tocar em "ver o dia" abre os itens da Mesa do dia em sequência (do mais antigo ao mais novo); o último leva à Agenda
-  { const { p, ctx } = await abrir(393, 759, { 'spot-vencs': conta, 'spot-ag3-visto': 'ult:conf-eua' });
-    await p.click('#p-agora [data-ag3-dia]'); await p.waitForTimeout(700);
-    const r0 = await p.evaluate(() => ({ aberto: !!document.querySelector('.mi-nav'), pos: ((document.querySelector('.mi-nav') || {}).textContent || '').replace(/\s+/g, ' ') }));
-    const n = +((r0.pos.match(/de (\d+)/) || [])[1] || 0);
-    ok(r0.aberto && /1 de \d+/.test(r0.pos), '"Por que mexeu?" abre o 1º item da Mesa do dia: ' + r0.pos);
-    for (let i = 1; i < n; i++) { await p.click('.mi-nav .mi-bt:last-child'); await p.waitForTimeout(450); }
-    const ult = await p.evaluate(() => { const b = document.querySelector('.mi-bt.mi-agenda'); return b ? b.textContent.trim() : ''; });
-    ok(n > 1 && /Agenda/.test(ult), 'no último item, o botão seguinte leva à Agenda: ' + ult);
-    await p.click('.mi-bt.mi-agenda'); await p.waitForTimeout(700);
-    const ag = await p.evaluate(() => (document.querySelector('.tab.ativo, .tab[aria-selected="true"]') || {}).textContent || '');
-    ok(/Agenda/.test(ag), 'e abre a aba Agenda: ' + ag.trim());
-    await ctx.close(); }
+  // 4b. Com o texto "POR QUE O DÓLAR..." do dia, o alto mostra Lá fora e Aqui; a seta do Entenda abre a Mesa (Stories)
+  DG = { versao: 1, data: '2026-12-14', textos: [{ id: 'pq1', titulo: 'Por que o dólar caiu hoje', em: '2026-12-14T13:10:00-03:00', publicadoEm: '2026-12-14T13:10:00-03:00',
+    texto: '*POR QUE O DÓLAR CAI HOJE - 14/12*\n\n• *Exterior:* dólar perde força lá fora depois da confiança do consumidor americano vir abaixo do esperado.\n• *Brasil:* investidor estrangeiro segue trazendo recursos para a bolsa, o que ajuda o real.' }] };
+  for (const [nome, w, h] of [['iPhone 16', 393, 759], ['iPhone 16 Pro Max', 430, 836]]) {
+    const { p, ctx } = await abrir(w, h, { 'spot-vencs': conta, 'spot-ag3-visto': 'ult:conf-eua' });
+    const r = await medir(p);
+    ok(/LÁ FORA|Lá fora/.test(r.mot) && /AQUI|Aqui/.test(r.mot) && /confiança do consumidor/.test(r.mot) && /investidor estrangeiro/i.test(r.mot), nome + ': com o texto do dia, "Por que mexeu?" mostra Lá fora e Aqui');
+    ok(!r.rola && r.fim <= r.doca + 1 && r.vaza === 0, nome + ': com os motivos, tudo acima da barra, sem rolar e sem vazar');
+    if (nome === 'iPhone 16') {
+      await p.click('#p-agora [data-ag3-mesa]'); await p.waitForTimeout(700);
+      const m = await p.evaluate(() => ({ aba: !!document.querySelector('#p-mesa') && getComputedStyle(document.querySelector('#p-mesa')).display !== 'none' && document.querySelector('#p-mesa').getBoundingClientRect().width > 0, folha: !!document.querySelector('.folha-item .mi-nav') }));
+      ok(m.aba && !m.folha, 'a seta do Entenda abre a Mesa (Stories do dia), não a tela de item solto');
+    }
+    await ctx.close();
+  }
+  DG = null;
   // 5. spot-agora = 'v2' volta à Agora anterior
   { const { p, ctx } = await abrir(393, 759, { 'spot-agora': 'v2' });
     const r = await medir(p);
