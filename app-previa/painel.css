@@ -3722,8 +3722,32 @@ body.em-web.ag3 .ag3-obj-conv{font:600 18px/1.2 var(--fonte-ui,inherit)}
 /* o rodapé fica só com o aviso legal (Falar com a Mesa está no alto) */
 body.em-web.ag3 #p-agora .quem-rodape{display:none}
 /* barra de baixo em vidro (tipo Instagram) */
-body.em-web.ag3 .tabs-wrap.doca .tabbar{background:rgba(30,32,36,.55);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.08),0 10px 30px rgba(0,0,0,.45);border:0}
+body.em-web.ag3:not(.tela-simples) .tabs-wrap.doca .tabbar{background:rgba(30,32,36,.55);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.08),0 10px 30px rgba(0,0,0,.45);border:0}
 body.em-web.ag3 .ag3-obj-dif b.c-up{color:#FF5C5C}body.em-web.ag3 .ag3-obj-dif b.c-dn{color:#3DDC84}
 body.em-web.ag3 #p-agora .ag3-anotar{position:absolute;left:40px;bottom:30px;z-index:3;display:flex;align-items:center;gap:6px;height:28px;padding:0 11px 0 8px;border-radius:14px;border:1px dashed rgba(245,197,66,.7);background:rgba(14,15,17,.85);color:#F5C542;font:600 12px/1 var(--fonte-ui,inherit);cursor:pointer}
 body.em-web.ag3 #p-agora .ag3-anotar svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6}
 body.em-web.ag3 #p-agora .fita:not([data-modo="dia"]) .ag2-stats{display:none}
+/* 20/12 revisão contra a proposta aprovada */
+body.em-web.ag3 #p-agora .ag3-preco b{font-size:42px !important;font-weight:600;letter-spacing:-1.4px;line-height:1}
+body.em-web.ag3 #p-agora .ag3-preco .rs{font-size:18px !important}
+body.em-web.ag3 #p-agora .fig text.eixo-d{fill:#6C7177;font-family:var(--fonte-mono,ui-monospace,monospace);font-size:10.5px}
+body.em-web.ag3 #p-agora .fig .num-fato,body.em-web.ag3 #p-agora .fita-midia .pend-faixa,body.em-web.ag3 #p-agora .fig .fio-m{display:none}
+body.em-web.ag3 #p-agora .ag3-marcos{position:absolute;inset:0;pointer-events:none;z-index:2}
+body.em-web.ag3 #p-agora .ag3-fio{position:absolute;width:1px;background:#33373C;transform:translateX(-.5px)}
+body.em-web.ag3 #p-agora .ag3-fio-f{width:0;background:none;border-left:1.5px dotted #2F6BFF}
+body.em-web.ag3 #p-agora .ag3-marco{position:absolute;display:flex;align-items:flex-start;gap:5px;padding:0;border:0;background:none;pointer-events:auto;cursor:pointer;transform:translateX(-4px);color:#D7DADE;font:500 11px/1.25 var(--fonte-mono,ui-monospace,monospace);white-space:nowrap;text-align:left}
+body.em-web.ag3 #p-agora .ag3-marco > i{flex:none;width:7px;height:7px;border-radius:50%;background:#E9EDF2;margin-top:2px}
+body.em-web.ag3 #p-agora .ag3-marco small{display:block;font:inherit;color:#8B9096}
+body.em-web.ag3 #p-agora .ag3-marco.ag3-so-hora span{font-size:0}body.em-web.ag3 #p-agora .ag3-marco.ag3-so-hora small{font-size:11px}
+body.em-web.ag3 #p-agora .ag3-m-novo{color:#7EA2FF}body.em-web.ag3 #p-agora .ag3-m-novo > i{background:#7EA2FF;box-shadow:0 0 0 4px rgba(126,162,255,.22)}
+body.em-web.ag3 #p-agora .ag3-fecha{flex-direction:row-reverse;transform:translateX(4px);text-align:right;color:#7EA2FF;cursor:default}
+body.em-web.ag3 #p-agora .ag3-fecha small{color:#7EA2FF}body.em-web.ag3 #p-agora .ag3-fecha > i{background:#2F6BFF}
+body.em-web.ag3 #p-agora .ag3-leg .leg-ontem{font-family:var(--fonte-mono,ui-monospace,monospace);font-size:11px;color:#6C7177}
+body.em-web.ag3 .ag3-obj-v{font-size:28px !important;letter-spacing:-1px}
+body.em-web.ag3 .ag3-obj-v .un{font-size:16px !important}
+/* barra de baixo como na proposta: vidro, só o nome das abas, a aberta numa pílula de vidro mais clara */
+body.em-web.ag3:not(.tela-simples) .tabs-wrap.doca .tabbar{height:58px;border-radius:29px;padding:0 8px;align-items:center}
+body.em-web.ag3:not(.tela-simples) .tabs-wrap.doca .tab svg,body.em-web.ag3:not(.tela-simples) .tabs-wrap.doca .doca-antena,body.em-web.ag3:not(.tela-simples) .tabs-wrap.doca .doca-ind{display:none !important}
+body.em-web.ag3:not(.tela-simples) .tabs-wrap.doca .tab{flex:1;justify-content:center;font-weight:600;font-size:14px;color:#D7DADE;height:42px;border-radius:21px;background:none}
+body.em-web.ag3:not(.tela-simples) .tabs-wrap.doca .tab[aria-selected="true"]{background:rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.1);color:#fff}
+body.em-web.ag3 .ag3-fala small .ag3-h{font-style:normal;text-transform:none}
