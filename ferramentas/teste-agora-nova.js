@@ -1,8 +1,9 @@
-// 20/12 (Diego aprovou a proposta "caminho B"): Agora nova em grafite na prévia. Confere, em iPhone SE, 16 e 16 Pro Max
-// (área segura): pílula Falar com a Mesa no alto; taxa com as falas do $pot logo abaixo (AGORA e ÚLTIMO DADO); $pot no
-// último preço do gráfico; um cartão largo do Meu objetivo; no iPhone 16 tudo acima da barra sem rolar; Dia/Semana/Mês/Ano,
-// Selic e Fed só no +; "Anotar alerta" sem alerta; dado novo leva o $pot pequeno para o lado do texto e o toque marca como
-// visto; spot-agora = 'v2' volta à Agora anterior; tom sem "feche o câmbio", produto ou prazo.
+// 20/12 (Diego aprovou a Agora "mista" escura, v3): confere, em iPhone SE, 16 e 16 Pro Max (área segura): no alto a data e a
+// foto do Diego (Falar com a Mesa); "Por que mexeu?" com a MESMA conversa do Entenda e o $pot pequeno ao lado; taxa menor
+// (sem "sobre ontem"); a taxa do momento numa etiqueta no eixo direito, na altura do último preço; um cartão largo do Meu
+// objetivo; no iPhone 16 tudo acima da barra sem rolar; Dia/Semana/Mês/Ano, Selic e Fed só no +; "Anotar alerta" sem alerta;
+// tocar em "Por que mexeu?" abre os itens da Mesa do dia em sequência e o último leva à Agenda; dado novo leva o $pot pequeno
+// para o lado do ponto e depois ao título, e o toque marca como visto; spot-agora = 'v2' volta à Agora anterior; tom.
 // Rodar com o servidor local: (python3 -m http.server 8765 &) ; node ferramentas/teste-agora-nova.js
 const fs = require('fs'), path = require('path');
 let falhas = 0; const ok = (c, m) => { console.log((c ? 'ok ' : 'FALHA ') + m); if (!c) falhas++; };
@@ -34,14 +35,19 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
   }
   const conta = JSON.stringify([{ id: 'v1', tipo: 'viagem', lado: 'paga', valor: 3000, data: '2027-01-20', cotAnotada: 5.52, em: Date.parse('2026-12-10T12:00:00-03:00') }]);
   const medir = p => p.evaluate(() => {
-    const q = s => document.querySelector(s), r = s => { const e = q(s); return e ? e.getBoundingClientRect() : null; };
-    const rol = q('#rolagem'), doca = q('.tabs-wrap.doca .tabbar'), sw = q('.sw .sw-botao'), pt = q('#fig .agora-pt'), fim = q('#p-agora .rodape');
-    return { ag3: document.body.classList.contains('ag3'), falar: !!q('.popup-header .cab-falar[data-quem]') && getComputedStyle(q('.cab-falar')).display !== 'none',
-      falas: [...document.querySelectorAll('.ag3-trad .ag3-fala small')].map(e => e.textContent.trim().toLowerCase()),
-      preco: (q('.ag3-preco b') || {}).textContent || '', obj: (q('.ag3-obj') || {}).innerText || '', objs: document.querySelectorAll('#p-agora .ag3-obj').length,
-      velhos: document.querySelectorAll('#p-agora .ag2-cards, #p-agora .ag2-entenda').length,
+    const q = s => document.querySelector(s);
+    const rol = q('#rolagem'), doca = q('.tabs-wrap.doca .tabbar'), sw = q('.sw .sw-botao'), pt = q('#fig .agora-pt'), fim = q('#p-agora .rodape'), tag = q('#p-agora .ag3-tag'), fig = q('#fig');
+    const vis = e => !!e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0;
+    return { ag3: document.body.classList.contains('ag3'), falar: vis(q('.popup-header .cab-falar[data-quem]')) && !!q('.cab-falar img'),
+      dia: (q('.cab-dia') || {}).textContent || '', pq: (q('#p-agora .ag3-pq-h') || {}).textContent || '', conversa: !!q('#p-agora .ag3-pq #conversa'),
+      conv: (q('#conversa .cv-txt') || {}).textContent || '', rot: ((q('#conversa .cv-rot') || {}).textContent || '').trim().toLowerCase(),
+      preco: (q('.ag3-n') || {}).textContent || '', precoPx: q('.ag3-n') ? parseFloat(getComputedStyle(q('.ag3-n')).fontSize) : 0, rsPx: q('.ag3-n small') ? parseFloat(getComputedStyle(q('.ag3-n small')).fontSize) : 0,
+      obj: (q('.ag3-obj') || {}).innerText || '', objs: document.querySelectorAll('#p-agora .ag3-obj').length,
+      velhos: document.querySelectorAll('#p-agora .ag2-cards').length,
       seg: q('#p-agora .fita-seg') ? getComputedStyle(q('#p-agora .fita-seg')).display : 'sem', juros: q('#p-agora .ag3-juros') ? getComputedStyle(q('#p-agora .ag3-juros')).display : 'sem',
-      anotar: !!q('#p-agora .ag3-anotar'), sw: sw && sw.getBoundingClientRect(), pt: pt && pt.getBoundingClientRect(), slot: !!(sw && sw.closest('.ag3-spot')),
+      anotar: !!q('#p-agora .ag3-anotar'), sw: sw && sw.getBoundingClientRect(), pt: pt && pt.getBoundingClientRect(), slot: !!(sw && sw.closest('.ag3-slot')),
+      tag: vis(tag) ? Object.assign(tag.getBoundingClientRect().toJSON(), { t: tag.textContent }) : null, figR: fig && fig.getBoundingClientRect().right,
+      dentroGraf: [...document.querySelectorAll('#fig text')].filter(t => /^agora/i.test(t.textContent)).length,
       rola: rol.scrollHeight > rol.clientHeight + 1, fim: fim && fim.getBoundingClientRect().bottom, doca: doca ? doca.getBoundingClientRect().top : innerHeight,
       vaza: [...document.querySelectorAll('#p-agora *')].filter(e => !e.closest('.sr') && e.getBoundingClientRect().right > innerWidth + 1).length, txt: q('#p-agora').innerText };
   });
@@ -50,14 +56,18 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
     const { p, ctx } = await abrir(w, h, { 'spot-vencs': conta, 'spot-ag3-visto': 'ult:conf-eua' });
     const r = await medir(p);
     ok(r.ag3, nome + ': abre a Agora nova');
-    ok(r.falar, nome + ': pílula Falar com a Mesa no alto');
-    ok(r.falas[0] === 'agora' && /^último dado · 12h$/.test(r.falas[1]), nome + ': falas do $pot sob a taxa (AGORA e ÚLTIMO DADO): ' + r.falas.join(' | '));
-    ok(/^5,74/.test(r.preco), nome + ': taxa grande no alto: ' + r.preco);
+    ok(r.falar, nome + ': foto do Diego no alto (Falar com a Mesa)');
+    ok(/seg 14 dez · 15h40/.test(r.dia), nome + ': data e hora no alto: ' + r.dia);
+    ok(/Por que mexeu\?/.test(r.pq) && /ver o dia/.test(r.pq) && r.conversa && r.conv.length > 5 && r.rot === 'agora', nome + ': "Por que mexeu?" com a conversa do Entenda: ' + r.rot + ' | ' + r.conv);
+    ok(r.slot && r.sw, nome + ': $pot pequeno ao lado do texto do "Por que mexeu?"');
+    ok(/^R\$\s*5,74\d$/.test(r.preco.trim()) && r.precoPx <= 48 && r.rsPx <= 16, nome + ': taxa menor no alto, R$ pequeno: ' + r.preco + ' (' + r.precoPx + '/' + r.rsPx + ' px)');
+    ok(!/sobre ontem/i.test(r.txt), nome + ': sem "sobre ontem"');
+    ok(r.tag && /^5,7\d{2,3}$/.test(r.tag.t) && r.pt && Math.abs((r.tag.top + r.tag.height / 2) - (r.pt.top + r.pt.height / 2)) < 4 && r.tag.right <= r.figR + 2 && r.tag.left > r.pt.right, nome + ': etiqueta da taxa no eixo direito, na altura do último preço: ' + (r.tag && r.tag.t));
+    ok(r.dentroGraf === 0, nome + ': sem "agora 5,7xx" escrito dentro do gráfico');
     ok(r.objs === 1 && /US\$\s*3\.000/.test(r.obj) && /hoje dá R\$/.test(r.obj) && /desde 10\/12/.test(r.obj), nome + ': um cartão largo do Meu objetivo com o valor e o "desde"');
-    ok(r.velhos === 0, nome + ': sem os cartões Meu dólar/Vem aí e sem o Entenda antigos');
+    ok(r.velhos === 0, nome + ': sem os cartões Meu dólar/Vem aí antigos');
     ok(r.seg === 'none' && r.juros === 'none', nome + ': Dia/Semana/Mês/Ano, Selic e Fed escondidos até tocar no +');
     ok(r.anotar, nome + ': sem alerta, o gráfico mostra "Anotar alerta"');
-    ok(r.slot && r.sw && r.pt && Math.abs((r.sw.left + r.sw.width / 2) - (r.pt.left + r.pt.width / 2)) < 30 && Math.abs((r.sw.top + r.sw.height / 2) - (r.pt.top)) < 50, nome + ': $pot no último preço do gráfico');
     ok(r.vaza === 0, nome + ': nada vaza para os lados');
     if (nome !== 'iPhone SE') ok(!r.rola && r.fim <= r.doca + 1, nome + ': tudo acima da barra, sem rolar (fim ' + Math.round(r.fim) + ', barra ' + Math.round(r.doca) + ')');
     ok(!/feche o c[âa]mbio|\bACC\b|\bACE\b|\bNDF\b|D\+\d/i.test(r.txt), nome + ': tom sem "feche o câmbio", produto ou prazo');
@@ -75,18 +85,30 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
     ok(/Anotar meu objetivo/.test(r.obj), 'sem conta anotada, o cartão convida: Anotar meu objetivo');
     ok(!r.anotar, 'com alerta anotado, some o "Anotar alerta"');
     await ctx.close(); }
-  // 4. Dado novo: o $pot pequeno vai ao lado do ponto, depois ao lado do texto do último dado; tocar no texto marca como visto
+  // 4. Dado novo: o $pot pequeno vai ao lado do ponto, depois ao título "Por que mexeu?"; tocar no bloco marca como visto
   { const { p, ctx } = await abrir(393, 759, { 'spot-vencs': conta });
     const ponto = await p.evaluate(() => { const c = document.querySelector('#fig .fato[data-id="conf-eua"] .center'), s = document.querySelector('.sw .sw-botao'); if (!c || !s) return null;
-      const a = c.getBoundingClientRect(), b = s.getBoundingClientRect(); return { dx: b.left - a.right, dy: Math.abs((b.top + b.height / 2) - (a.top + a.height / 2)), novo: !!document.querySelector('.ag3-novo') }; });
-    ok(ponto && ponto.novo, 'dado novo: o rótulo do último dado acende');
+      const a = c.getBoundingClientRect(), b = s.getBoundingClientRect(); return { dx: b.left - a.right, dy: Math.abs((b.top + b.height / 2) - (a.top + a.height / 2)) }; });
     ok(ponto && ponto.dx >= 0 && ponto.dx < 40 && ponto.dy < 40, 'dado novo: o $pot fica ao lado do ponto do dado (não em cima): ' + JSON.stringify(ponto));
     await p.waitForTimeout(3700);
-    const texto = await p.evaluate(() => { const l = document.querySelector('.ag3-ult small span'), s = document.querySelector('.sw .sw-botao'); const a = l.getBoundingClientRect(), b = s.getBoundingClientRect(); return { dx: b.left - a.right, dy: Math.abs(b.top - a.top) }; });
-    ok(texto.dx > -10 && texto.dx < 40 && texto.dy < 40, 'depois, o $pot vai para o lado do texto do último dado: ' + JSON.stringify(texto));
-    await p.click('.ag3-trad'); await p.waitForTimeout(400);
+    const texto = await p.evaluate(() => { const l = document.querySelector('.ag3-pq-h b'), s = document.querySelector('.sw .sw-botao'); const a = l.getBoundingClientRect(), b = s.getBoundingClientRect(); return { dx: b.left - a.right, dy: Math.abs((b.top + b.height / 2) - (a.top + a.height / 2)) }; });
+    ok(texto.dx > -10 && texto.dx < 40 && texto.dy < 40, 'depois, o $pot vai para o lado do "Por que mexeu?": ' + JSON.stringify(texto));
+    await p.click('#p-agora .ag3-pq-t'); await p.waitForTimeout(400);
     const visto = await p.evaluate(() => localStorage.getItem('spot-ag3-visto'));
-    ok(visto === 'ult:conf-eua', 'tocar no texto marca o dado como visto');
+    ok(visto === 'ult:conf-eua', 'tocar no "Por que mexeu?" marca o dado como visto');
+    await ctx.close(); }
+  // 4b. Tocar em "ver o dia" abre os itens da Mesa do dia em sequência (do mais antigo ao mais novo); o último leva à Agenda
+  { const { p, ctx } = await abrir(393, 759, { 'spot-vencs': conta, 'spot-ag3-visto': 'ult:conf-eua' });
+    await p.click('#p-agora [data-ag3-dia]'); await p.waitForTimeout(700);
+    const r0 = await p.evaluate(() => ({ aberto: !!document.querySelector('.mi-nav'), pos: ((document.querySelector('.mi-nav') || {}).textContent || '').replace(/\s+/g, ' ') }));
+    const n = +((r0.pos.match(/de (\d+)/) || [])[1] || 0);
+    ok(r0.aberto && /1 de \d+/.test(r0.pos), '"Por que mexeu?" abre o 1º item da Mesa do dia: ' + r0.pos);
+    for (let i = 1; i < n; i++) { await p.click('.mi-nav .mi-bt:last-child'); await p.waitForTimeout(450); }
+    const ult = await p.evaluate(() => { const b = document.querySelector('.mi-bt.mi-agenda'); return b ? b.textContent.trim() : ''; });
+    ok(n > 1 && /Agenda/.test(ult), 'no último item, o botão seguinte leva à Agenda: ' + ult);
+    await p.click('.mi-bt.mi-agenda'); await p.waitForTimeout(700);
+    const ag = await p.evaluate(() => (document.querySelector('.tab.ativo, .tab[aria-selected="true"]') || {}).textContent || '');
+    ok(/Agenda/.test(ag), 'e abre a aba Agenda: ' + ag.trim());
     await ctx.close(); }
   // 5. spot-agora = 'v2' volta à Agora anterior
   { const { p, ctx } = await abrir(393, 759, { 'spot-agora': 'v2' });

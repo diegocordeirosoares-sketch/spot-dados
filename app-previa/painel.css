@@ -3751,3 +3751,32 @@ body.em-web.ag3:not(.tela-simples) .tabs-wrap.doca .tab svg,body.em-web.ag3:not(
 body.em-web.ag3:not(.tela-simples) .tabs-wrap.doca .tab{flex:1;justify-content:center;font-weight:600;font-size:14px;color:#D7DADE;height:42px;border-radius:21px;background:none}
 body.em-web.ag3:not(.tela-simples) .tabs-wrap.doca .tab[aria-selected="true"]{background:rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.1);color:#fff}
 body.em-web.ag3 .ag3-fala small .ag3-h{font-style:normal;text-transform:none}
+/* 20/12 tarde: prévia v3 aprovada (agora-mista, escuro) */
+body.em-web.ag3 .popup-header .cab-falar{width:38px;height:38px;padding:0;border-radius:50%;background:none;box-shadow:0 0 0 1.5px #0E0F11,0 0 0 2.5px rgba(255,255,255,.12)}
+body.em-web.ag3 .popup-header .cab-falar img{width:38px;height:38px}
+body.em-web.ag3 .cab-dia{display:flex;align-items:center;gap:7px;font:400 12.5px/1 var(--fonte-mono,'Plex Mono',ui-monospace,monospace);color:#8B9096;white-space:nowrap}
+body.em-web.ag3 .cab-dia i{width:7px;height:7px;border-radius:50%;background:#5B8CFF}
+body.em-web.ag3.tela-simples .cab-dia{display:none}
+body.em-web.ag3 #p-agora .ag3-pq{margin:2px 0 0;padding:0;border:0;border-radius:0;background:none!important;box-shadow:none!important}
+body.em-web.ag3 #p-agora .ag3-pq-h{display:flex;width:100%;align-items:center;justify-content:space-between;padding:4px 0 0;border:0;background:none;color:#C9CDD2;cursor:pointer}
+body.em-web.ag3 #p-agora .ag3-pq-h b{display:flex;align-items:center;gap:7px;font:600 11px/1 var(--fonte-mono,'Plex Mono',ui-monospace,monospace);letter-spacing:.8px;text-transform:uppercase}
+body.em-web.ag3 #p-agora .ag3-pq-h span{font-size:12px;color:#8B9096}
+body.em-web.ag3 #p-agora .ag3-pq-c{display:flex;gap:12px;align-items:flex-start;margin-top:10px;min-height:128px}
+body.em-web.ag3 #p-agora .ag3-slot{position:relative;top:auto;right:auto;flex:none;width:72px;min-height:80px;margin-top:4px}
+body.em-web.ag3 #p-agora .ag3-slot .sw{--sw-tam:72px !important}
+body.em-web.ag3 #p-agora .ag3-pq-t{flex:1;min-width:0}
+body.em-web.ag3 #p-agora .ag3-pq .conversa{margin:0!important;padding:0!important;border:0;height:auto!important;min-height:110px;max-height:150px;overflow:hidden}
+body.em-web.ag3 #p-agora .ag3-pq .cv-txt{font-family:"Plex Serif",'IBM Plex Serif',Georgia,serif!important;font-weight:300;font-size:20px!important;line-height:1.24!important;letter-spacing:-.2px;color:#F2F3F4}
+body.em-web.ag3 #p-agora .ag3-pq .cv-txt b{font-weight:400}
+body.em-web.ag3 #p-agora .ag3-pq .conversa.cv-menor .cv-txt{font-size:18px!important}
+body.em-web.ag3 #p-agora .ag3-pq .cv-rot{font-size:11.5px;margin-bottom:7px}
+body.em-web.ag3 #p-agora .ag3-taxa{display:flex;justify-content:space-between;align-items:flex-end;margin-top:6px;padding-top:12px;border-top:1px solid rgba(255,255,255,.18)}
+body.em-web.ag3 #p-agora .ag3-n{display:flex;align-items:flex-start;font:300 46px/1 "Plex Serif",'IBM Plex Serif',Georgia,serif;letter-spacing:-1.2px;color:#F2F3F4}
+body.em-web.ag3 #p-agora .ag3-n small{font-size:15px!important;font-weight:400;line-height:1;font-family:Manrope,system-ui,sans-serif;letter-spacing:0;color:#8B9096;margin:5px 6px 0 0}
+body.em-web.ag3 #p-agora .ag3-v{text-align:right;font:400 12px/1.5 var(--fonte-mono,'Plex Mono',ui-monospace,monospace);color:#8B9096}
+body.em-web.ag3 #p-agora .ag3-v b{display:block;font:500 15px/1.3 var(--fonte-mono,'Plex Mono',ui-monospace,monospace)}
+body.em-web.ag3 #p-agora .ag3-v b.c-dn{color:#5EE0A0}body.em-web.ag3 #p-agora .ag3-v b.c-up{color:#FF6B6B}body.em-web.ag3 #p-agora .ag3-v b.c-eq{color:#C9CDD2}
+body.em-web.ag3 #p-agora .ag3-tag{position:absolute;z-index:3;font:600 11px/1 var(--fonte-mono,'Plex Mono',ui-monospace,monospace);background:#F2F3F4;color:#0E0F11;border-radius:5px;padding:4px 5px;pointer-events:none}
+body.em-web.ag3 #p-agora .ag3-guia{position:absolute;height:0;border-top:1px dashed rgba(139,144,150,.7);pointer-events:none;z-index:1}
+body.em-web.ag3 #p-agora .fig .agora-pt{fill:#5B8CFF;stroke:rgba(91,140,255,.25);stroke-width:10;paint-order:stroke}
+body.em-web.ag3 .mi-bt.mi-agenda{width:auto;padding:0 12px 0 14px;gap:4px;font:600 13px/1 var(--fonte-ui,inherit);display:inline-flex;align-items:center}
