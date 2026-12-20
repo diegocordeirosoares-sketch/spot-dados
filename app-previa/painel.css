@@ -3676,7 +3676,7 @@ body.em-web.ag3,body.em-web.ag3 .popup{background:#0E0F11}
 body.em-web.ag3 .popup-header .cab-comp,body.em-web.ag3:not(.tela-simples) .popup-header .data-app,body.em-web.ag3:not(.tela-simples) .popup-header .cab-tela,body.em-web.ag3.tela-simples .cab-falar{display:none}
 body.em-web.ag3 .titulo-app{flex:1 1 auto;min-width:98px}
 body.em-web.ag3 .cab-bts{gap:8px;align-items:center}
-body.em-web.ag3 .cab-falar{display:flex;align-items:center;gap:8px;height:38px;padding:0 14px 0 4px;border-radius:19px;border:0;background:#1B1D21;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);color:#E9EDF2;font:600 13.5px/1 var(--fonte-ui,inherit);white-space:nowrap;cursor:pointer}
+body.em-web.ag3 .cab-falar{display:flex;align-items:center;gap:8px;height:38px;padding:0 14px 0 4px;border-radius:19px;border:0;background:#1B1D21;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);color:#E9EDF2;font:600 13.5px/1 Manrope,system-ui,sans-serif;white-space:nowrap;cursor:pointer}
 body.em-web.ag3 .cab-falar img{width:30px;height:30px;border-radius:50%;object-fit:cover;display:block}
 body.em-web.ag3 .cab-bts .cab-bt{width:36px;height:36px;background:#1B1D21;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);border:0}
 body.em-web.ag3 #p-agora .ag-bloco{background:none;padding-bottom:0}
@@ -3690,7 +3690,7 @@ body.em-web.ag3 .ag3-vivo:before{content:"";width:7px;height:7px;border-radius:5
 body.em-web.ag3 .ag3-preco{display:flex;align-items:center;gap:12px;margin:4px 0 0}
 body.em-web.ag3 .ag3-preco b{font-size:42px;line-height:1.05;letter-spacing:-1.2px}
 body.em-web.ag3 .ag3-preco .rs{font-size:17px;align-self:flex-end;margin-bottom:7px;color:#8B9096}
-body.em-web.ag3 .ag3-trad{display:flex;flex-direction:column;gap:9px;margin:12px 0 0;padding:0;border:0;background:none;text-align:left;color:#C9CDD2;font:400 14px/1.42 var(--fonte-ui,inherit);width:100%;cursor:pointer}
+body.em-web.ag3 .ag3-trad{display:flex;flex-direction:column;gap:9px;margin:12px 0 0;padding:0;border:0;background:none;text-align:left;color:#C9CDD2;font:400 14px/1.42 Manrope,system-ui,sans-serif;width:100%;cursor:pointer}
 body.em-web.ag3 .ag3-fala{display:block}
 body.em-web.ag3 .ag3-fala b{color:#F2F3F4;font-weight:600}
 body.em-web.ag3 .ag3-fala small{display:block;font:500 10.5px/1 var(--fonte-mono,ui-monospace,monospace);letter-spacing:.5px;text-transform:uppercase;color:#8B9096;margin-bottom:4px}
@@ -3718,13 +3718,13 @@ body.em-web.ag3 .ag3-obj-dif{flex:none;display:flex;flex-direction:column;align-
 body.em-web.ag3 .ag3-obj-dif b{font:600 16px/1.1 var(--fonte-num,inherit);white-space:nowrap}
 body.em-web.ag3 .ag3-obj-dif small{font-size:11.5px;color:#8B9096;white-space:nowrap}
 body.em-web.ag3 .ag3-obj-seta{flex:none;color:#8B9096;font-size:22px;line-height:1;align-self:center}
-body.em-web.ag3 .ag3-obj-conv{font:600 18px/1.2 var(--fonte-ui,inherit)}
+body.em-web.ag3 .ag3-obj-conv{font:600 18px/1.2 Manrope,system-ui,sans-serif}
 /* o rodapé fica só com o aviso legal (Falar com a Mesa está no alto) */
 body.em-web.ag3 #p-agora .quem-rodape{display:none}
 /* barra de baixo em vidro (tipo Instagram) */
 body.em-web.ag3:not(.tela-simples) .tabs-wrap.doca .tabbar{background:rgba(30,32,36,.55);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.08),0 10px 30px rgba(0,0,0,.45);border:0}
 body.em-web.ag3 .ag3-obj-dif b.c-up{color:#FF5C5C}body.em-web.ag3 .ag3-obj-dif b.c-dn{color:#3DDC84}
-body.em-web.ag3 #p-agora .ag3-anotar{position:absolute;left:40px;bottom:30px;z-index:3;display:flex;align-items:center;gap:6px;height:28px;padding:0 11px 0 8px;border-radius:14px;border:1px dashed rgba(245,197,66,.7);background:rgba(14,15,17,.85);color:#F5C542;font:600 12px/1 var(--fonte-ui,inherit);cursor:pointer}
+body.em-web.ag3 #p-agora .ag3-anotar{position:absolute;left:40px;bottom:30px;z-index:3;display:flex;align-items:center;gap:6px;height:28px;padding:0 11px 0 8px;border-radius:14px;border:1px dashed rgba(245,197,66,.7);background:rgba(14,15,17,.85);color:#F5C542;font:600 12px/1 Manrope,system-ui,sans-serif;cursor:pointer}
 body.em-web.ag3 #p-agora .ag3-anotar svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6}
 body.em-web.ag3 #p-agora .fita:not([data-modo="dia"]) .ag2-stats{display:none}
 /* 20/12 revisão contra a proposta aprovada */
@@ -3762,7 +3762,7 @@ body.em-web.ag3 #p-agora .ag3-pq-h{display:flex;width:100%;align-items:center;ju
 body.em-web.ag3 #p-agora .ag3-pq-h b{display:flex;align-items:center;gap:7px;font:600 11px/1 var(--fonte-mono,'Plex Mono',ui-monospace,monospace);letter-spacing:.8px;text-transform:uppercase}
 body.em-web.ag3 #p-agora .ag3-pq-h span{font-size:12px;color:#8B9096}
 body.em-web.ag3 #p-agora .ag3-pq-c{display:flex;gap:12px;align-items:flex-start;margin-top:10px;min-height:128px}
-body.em-web.ag3 #p-agora .ag3-slot{position:relative;top:auto;right:auto;flex:none;width:72px;min-height:80px;margin-top:4px}
+body.em-web.ag3 #p-agora .ag3-slot{position:relative;top:auto;right:auto;flex:none;width:72px;min-height:80px;margin-top:22px}
 body.em-web.ag3 #p-agora .ag3-slot .sw{--sw-tam:72px !important}
 body.em-web.ag3 #p-agora .ag3-pq-t{flex:1;min-width:0}
 body.em-web.ag3 #p-agora .ag3-pq .conversa{margin:0!important;padding:0!important;border:0;height:auto!important;min-height:110px;max-height:150px;overflow:hidden}
@@ -3779,4 +3779,4 @@ body.em-web.ag3 #p-agora .ag3-v b.c-dn{color:#5EE0A0}body.em-web.ag3 #p-agora .a
 body.em-web.ag3 #p-agora .ag3-tag{position:absolute;z-index:3;font:600 11px/1 var(--fonte-mono,'Plex Mono',ui-monospace,monospace);background:#F2F3F4;color:#0E0F11;border-radius:5px;padding:4px 5px;pointer-events:none}
 body.em-web.ag3 #p-agora .ag3-guia{position:absolute;height:0;border-top:1px dashed rgba(139,144,150,.7);pointer-events:none;z-index:1}
 body.em-web.ag3 #p-agora .fig .agora-pt{fill:#5B8CFF;stroke:rgba(91,140,255,.25);stroke-width:10;paint-order:stroke}
-body.em-web.ag3 .mi-bt.mi-agenda{width:auto;padding:0 12px 0 14px;gap:4px;font:600 13px/1 var(--fonte-ui,inherit);display:inline-flex;align-items:center}
+body.em-web.ag3 .mi-bt.mi-agenda{width:auto;padding:0 12px 0 14px;gap:4px;font-size:13px;font-weight:600;line-height:1;font-family:Manrope,system-ui,sans-serif;color:#fff;display:inline-flex;align-items:center}
