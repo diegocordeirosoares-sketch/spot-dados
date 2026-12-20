@@ -66,7 +66,9 @@
       var grupo = document.createElement('div'); grupo.className = 'cab-bts';
       // 08/12: o candle dos avisos desceu para a doca (botão Alertas); no topo ficam o tour e o compartilhar
       // 20/12 (Agora nova): no alto ficam o ? (tour) e a pílula Falar com a Mesa com a foto do Diego
-      if (AG3) grupo.innerHTML = '<button type="button" class="cab-tela" data-trocar-tela><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="7" height="16" rx="2"/><rect x="13.5" y="4" width="7" height="16" rx="2"/></svg><span>Tela simples</span></button><span class="cab-dia"></span><button type="button" class="cab-falar" data-quem aria-label="Falar com a Mesa"><img src="imagens/diego.jpg" alt="" width="34" height="34"></button>';
+      // 20/12 tarde (Diego): a tela simples para leigos sai da Agora nova ("mais uma tela vai complicar o usuário");
+      // ela só continua na Agora anterior (spot-agora = 'v2')
+      if (AG3) grupo.innerHTML = '<span class="cab-dia"></span><button type="button" class="cab-falar" data-quem aria-label="Falar com a Mesa"><img src="imagens/diego.jpg" alt="" width="34" height="34"></button>';
       else grupo.innerHTML = (AG2 ? '<button type="button" class="cab-tela" data-trocar-tela><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="7" height="16" rx="2"/><rect x="13.5" y="4" width="7" height="16" rx="2"/></svg><span>Tela simples</span></button>' : '') + '<button type="button" class="cab-bt" data-tour aria-label="Conhecer o app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4.1"/><circle cx="12" cy="17.6" r=".6" fill="currentColor"/></svg></button>';
       cab.insertBefore(grupo, comp); grupo.appendChild(comp); comp.classList.add('cab-bt');
       if (AG2) setTimeout(marcarTela, 0);
@@ -401,7 +403,7 @@
     if (k === 'simulacao') return { aba: 'Simular', tit: 'Minha simulação', ic: '<rect x="5" y="3" width="14" height="18" rx="2.5"/><rect x="8" y="6" width="8" height="3.5" rx=".8"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/>' };
     return { aba: 'Objetivo', tit: 'Meu objetivo', ic: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/>' };
   }
-  function telaSimples() { try { return AG2 && localStorage.getItem('spot-tela') === 'simples'; } catch (e) { return false; } }
+  function telaSimples() { try { return AG2 && !AG3 && localStorage.getItem('spot-tela') === 'simples'; } catch (e) { return false; } }
   var IC_LAPIS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>';
   var IC_ALVO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3.5v3M8 16v4.5"/><rect x="5.5" y="6.5" width="5" height="9.5" rx="1.2"/><path d="M16 7v3.5M16 17.5v3"/><rect x="13.5" y="10.5" width="5" height="7" rx="1.2" fill="currentColor"/></svg>'; // 18/12 (Diego): o candle amarelo dos alertas, como no resto do app // sino: o alvo ficou para o Objetivo
   var IC_INFO = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".9" fill="currentColor" stroke="none"/></svg>';
@@ -816,13 +818,46 @@
     mostrarStoryAg3();
   }
   function fecharStoriesAg3() { var el = document.getElementById('ag3-st'); if (el) el.remove(); ST_AG3 = null; document.body.classList.remove('ag3-st-on'); try { colocarSpot(); } catch (e) {} }
-  function conteudoMesaAg3(k) {
-    // abre o cartão da Mesa como sempre e copia o que ele mostra; a folha some antes de aparecer
-    var f = abrirItemMesaUm(k); if (!f) return '';
-    marcarAberto(k);
-    var fo = f.querySelector('.folha'), h = fo ? fo.innerHTML : '';
-    f.hidden = true; f.classList.remove('aberta'); f.innerHTML = '';
-    return h;
+
+  // 20/12 tarde (Diego: "a proposta é outra"): cada item segue o modelo aprovado: rótulo (hora · tipo · país), título em
+  // serifa, números lado a lado (saiu / esperado / dólar), o texto do efeito e o quadro Meu objetivo com o resumo da
+  // pessoa. Sem o quadro "Na sua mesa" com Criar aviso e Falar com a Mesa.
+  function efeitoAg3(item) {
+    var ef = efeito(item), sen = ef ? null : sentidoDoTexto(item), pf = quemSou() === 'pessoa', tx = ef || (sen && (pf ? NSM_PESSOA : NSM)[sen]); if (!tx) return '';
+    var sl = ladosDaPessoa(); return (sl.recebe && !sl.paga ? tx.recebe : tx.paga) || '';
+  }
+  function slideMesaAg3(k) {
+    var pz = k.split(':'), tipo = pz[0], data = pz[1], id = pz.slice(2).join(':'), x = diaDaChave(data), d = estado.dados;
+    var serie = (x && x.d.serie) || [], cot = d && d.cotacao && d.cotacao.valor, casas = 3;
+    var rot = [], tit = '', lead = '', nums = [], efe = '', fonte = '', em = null;
+    if (tipo === 'tx') {
+      var t = textosDoDia(data).filter(function (y) { return y.id === id; })[0]; if (!t) return '';
+      em = t.publicadoEm || t.criadoEm; rot = [horaDe(em), 'Do Diego'];
+      var rt = resultadoDoTexto(t, data), mt = !rt && dolarDoTexto(t, data, horaDe(em));
+      tit = rt ? rt.titulo : mt ? mt.manchete : semEmoji(String(t.titulo || '').replace(/\s*-\s*\d{2}\/\d{2}\s*$/, ''));
+      var lei = /\*?Leitura:\*?\s*(.+)/i.exec(String(t.texto || '')); lead = lei ? textoPlano(lei[1]) : (t.resumo || resumoDoTexto(t.texto));
+      if (mt && mt.num != null) nums.push({ r: mt.rotNum || 'Dólar', v: triVar(mt.num, mt.cor), c: mt.cor });
+      efe = efeitoAg3(t); fonte = rt ? rt.fonte : '';
+      verNovidade('diego:texto:' + id, 'dg-' + id);
+    } else {
+      if (!x) return '';
+      var f = fatosDoDia(x.d).filter(function (y) { return y.id === id; })[0]; if (!f) return '';
+      var ev = (x.d.linhaDoTempo || []).filter(function (e) { return e.id === f.id; })[0] || (x.d.agenda || []).filter(function (e) { return e.id === f.id; })[0] || {}, rr = ev.resultado;
+      em = f.em; rot = [horaDe(em), f.agenda ? (rr ? 'Dado divulgado' : 'Dado') : 'Mercado'].concat(ev.pais && PAIS[ev.pais] ? [ev.pais === 'US' ? 'EUA' : PAIS[ev.pais]] : []);
+      tit = f.titulo; lead = rr && rr.frase ? String(rr.frase).replace(/^./, function (c) { return c.toUpperCase(); }) : f.frase || '';
+      var ep = rr && rr.frase ? esperadoDaFrase(rr.frase) : null;
+      if (ep) { nums.push({ r: 'saiu', v: ep.atual }); nums.push({ r: 'esperado', v: ep.projecao }); lead = ep.resto || ''; }
+      else if (rr && typeof rr.realizado === 'number') { nums.push({ r: 'saiu', v: F.num(rr.realizado, 1) }); if (typeof rr.projecao === 'number') nums.push({ r: 'esperado', v: F.num(rr.projecao, 1) }); }
+      efe = efeitoAg3(ev.tipo ? ev : { titulo: f.titulo, texto: f.frase }); fonte = f.fonte || '';
+    }
+    var vEm = em && serie.length ? valorEm(serie, em) : null;
+    if (vEm != null && !nums.some(function (n) { return /^dólar/i.test(n.r); })) nums.push({ r: 'dólar às ' + horaDe(em), v: F.num(vEm, casas) });
+    if (cot != null && data === hojeData(d)) nums.push({ r: 'dólar agora', v: F.num(cot, casas) });
+    nums = nums.slice(0, 3);
+    return '<div class="st-mesa"><p class="st-eti">' + rot.map(esc).join(' · ') + '</p><h3>' + esc(tit) + '</h3>' +
+      (lead && lead !== tit ? '<p class="st-lead">' + esc(lead) + '</p>' : '') +
+      (nums.length ? '<div class="st-nums">' + nums.map(function (n) { return '<span><small>' + esc(n.r) + '</small><b' + (n.c ? ' class="c-' + n.c + '"' : '') + '>' + esc(n.v) + '</b></span>'; }).join('') + '</div>' : '') +
+      (efe ? '<p class="st-efe">' + esc(efe) + '</p>' : '') + (d ? cartaoObjetivo(d) : '') + (fonte ? '<p class="st-fonte">Fonte: ' + esc(fonte) + '</p>' : '') + '</div>';
   }
   function mostrarStoryAg3() {
     var st = ST_AG3; if (!st) return;
@@ -831,7 +866,7 @@
     var rotM = nm ? 'Mesa · ' + (ehM ? (st.i + 1) + ' de ' + nm : 'vista') : '', rotA = na ? 'Agenda' + (ehM ? '' : ' · ' + (st.i - nm + 1) + ' de ' + na) : '';
     var corpo = '', fala = '', bts = '';
     if (ehM) {
-      corpo = '<div class="st-mesa">' + conteudoMesaAg3(s.chave) + '</div>';
+      corpo = slideMesaAg3(s.chave); marcarAberto(s.chave);
       fala = st.i === 0 ? 'Toque do lado para passar.' + (na ? ' Depois da Mesa vem a Agenda.' : '') : st.i === nm - 1 && na ? 'Depois deste, a Agenda do dia.' : 'Toque à direita para o próximo, à esquerda para voltar.';
       bts = (/^ft:/.test(s.chave) ? '<button type="button" class="st-bt st-claro" data-st-grafico>Ver no gráfico</button>' : '<button type="button" class="st-bt st-claro" data-st-fechar>Voltar à Agora</button>') +
         (EM_WEB && window.SpotCartaoImagem ? '<button type="button" class="st-bt" data-st-enviar>Enviar</button>' : '');
@@ -847,8 +882,13 @@
       '<button type="button" class="st-x" data-st-fechar aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
       '<div class="st-c">' + corpo + '</div><div class="st-pe"><div class="st-fala"><span class="st-spot" aria-hidden="true"></span><p>' + esc(fala) + '</p></div><div class="st-bts">' + bts + '</div></div>';
     try { var sp = st.el.querySelector('.st-spot'); sp.innerHTML = SpotDesenho.svg('st-'); var sv = sp.querySelector('svg'); SpotDesenho.aplicar(sv, 'st-', { olhos: 'neutral', etiqueta: null, legenda: '' }); } catch (x) {}
-    st.el.querySelectorAll('.st-mesa [data-fechar], .st-mesa .folha-leve').forEach(function (b) { b.remove(); });
-    st.el.scrollTop = 0;
+        st.el.scrollTop = 0;
+  }
+  // "Ver no gráfico" (Diego): fecha os Stories e mostra o ponto do item no gráfico da Agora
+  function piscarPontoAg3(id) {
+    if (!id) return; var q = window.CSS && CSS.escape ? CSS.escape(id) : id;
+    var els = document.querySelectorAll('#fig .fato[data-id="' + q + '"], #p-agora .ag3-marco[data-fato="' + q + '"]'); if (!els.length) return;
+    els.forEach(function (el) { el.classList.remove('ag3-pisca'); void el.getBoundingClientRect(); el.classList.add('ag3-pisca'); setTimeout(function () { el.classList.remove('ag3-pisca'); }, 2600); });
   }
   function passarStoryAg3(dir) {
     var st = ST_AG3; if (!st) return;
@@ -860,11 +900,12 @@
     var st = ST_AG3, s = st.sl[st.i];
     if (e.target.closest('[data-st-fechar]')) { fecharStoriesAg3(); return; }
     if (e.target.closest('[data-st-agenda]')) { fecharStoriesAg3(); var tv = document.getElementById('t-vem'); if (tv) tv.click(); return; }
-    if (e.target.closest('[data-st-grafico]')) { fecharStoriesAg3(); if (estado.aba !== 'agora') irPara('agora'); return; }
+    if (e.target.closest('[data-st-grafico]')) { var idF = s && s.chave ? s.chave.split(':').slice(2).join(':') : ''; fecharStoriesAg3(); if (estado.aba !== 'agora') irPara('agora'); setTimeout(function () { piscarPontoAg3(idF); }, 120); return; }
     if (e.target.closest('[data-st-enviar]')) { if (s && s.chave) { conta('toque/ag3-story-enviar'); enviarCartao(infoDaLinha(s.chave)); } return; }
     if (e.target.closest('button, a, input, label, select, [role="button"], [data-ct]')) return;
     passarStoryAg3(e.clientX < innerWidth * 0.3 ? -1 : 1);
   });
+  document.addEventListener('click', function (e) { if (ST_AG3 && e.target.closest && e.target.closest('#ag3-st .ag3-obj')) fecharStoriesAg3(); }, true);
   document.addEventListener('keydown', function (e) { if (!ST_AG3) return; if (e.key === 'Escape') fecharStoriesAg3(); else if (e.key === 'ArrowRight') passarStoryAg3(1); else if (e.key === 'ArrowLeft') passarStoryAg3(-1); });
   // 20/12 (Diego): quando sai um dado, o $pot pequeno vai para o lado do ponto do dado no gráfico, depois para o texto do
   // último dado, e volta ao último preço. Faz isso enquanto a pessoa não tocou no texto ou no ponto (convite para tocar).

@@ -2,6 +2,7 @@
 // tudo numa tela só, sem rolar e acima do pino $ da doca; nada vaza para os lados; contorno do Meu objetivo na cor
 // do bolso (quem paga: dólar mais barato = verde; quem recebe: vermelho); foto e nome da pessoa só na tela simples;
 // sem foto, o botão de pôr a foto; a tela completa continua sendo a padrão; tom sem "feche o câmbio" nem produto.
+// 20/12 (Diego): na Agora nova a tela simples saiu; ela só existe na Agora anterior (spot-agora = 'v2'), onde este teste roda.
 // Rodar com o servidor local: (python3 -m http.server 8765 &) ; node ferramentas/teste-tela-simples.js
 const fs = require('fs'), path = require('path');
 let falhas = 0; const ok = (c, m) => { console.log((c ? 'ok ' : 'FALHA ') + m); if (!c) falhas++; };
@@ -19,7 +20,7 @@ const FOTO = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAAB
     await p.clock.install({ time: new Date('2026-12-14T11:10:00-03:00').getTime() });
     await p.addInitScript(ls => { if (sessionStorage.getItem('ja')) return; sessionStorage.setItem('ja', '1');
       ['spot-inicio-visto', 'spot-apelido-perguntou', 'spot-perfil-perguntou'].forEach(k => localStorage.setItem(k, '1'));
-      localStorage.setItem('spot-instalar-fechado', '9999999999999'); localStorage.setItem('spot-usou', '{"tour":1,"alerta":1,"menu":1,"calc":1,"vencs":1}');
+      localStorage.setItem('spot-instalar-fechado', '9999999999999'); localStorage.setItem('spot-usou', '{"tour":1,"alerta":1,"menu":1,"calc":1,"vencs":1}'); localStorage.setItem('spot-agora', 'v2');
       Object.keys(ls).forEach(k => localStorage.setItem(k, ls[k])); }, ls);
     await p.goto(APP); await p.waitForTimeout(3500);
     return { p, ctx };
@@ -224,7 +225,7 @@ const FOTO = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAAB
     await p.clock.install({ time: new Date('2026-12-14T11:10:00-03:00').getTime() });
     await p.addInitScript(um => { if (sessionStorage.getItem('ja')) return; sessionStorage.setItem('ja', '1');
       ['spot-inicio-visto', 'spot-apelido-perguntou', 'spot-perfil-perguntou'].forEach(k => localStorage.setItem(k, '1'));
-      localStorage.setItem('spot-usou', '{"tour":1,"alerta":1,"menu":1,"calc":1,"vencs":1}'); localStorage.setItem('spot-tela', 'simples');
+      localStorage.setItem('spot-usou', '{"tour":1,"alerta":1,"menu":1,"calc":1,"vencs":1}'); localStorage.setItem('spot-tela', 'simples'); localStorage.setItem('spot-agora', 'v2');
       localStorage.setItem('spot-perfil', JSON.stringify({ lado: 'paga', objetivo: 'paga', valor: 0 })); localStorage.setItem('spot-vencs', um); }, um);
     await p.goto(APP); await p.waitForTimeout(4500);
     const lemb = () => p.evaluate(() => window.__ped.filter(x => /^lembrete/.test(x[0])));

@@ -118,12 +118,14 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
           bts: [...el.querySelectorAll('.st-bts .st-bt')].map(b => b.textContent.trim()), agenda: !!el.querySelector('.st-ag'), txt: el.innerText }; });
       const s0 = await st();
       ok(s0 && s0.cheia && s0.barras >= 3 && s0.at === 0 && /Mesa · 1 de \d+/.test(s0.rot) && s0.h3.length > 3 && !s0.folha, 'a seta do Entenda abre os Stories em tela cheia, com tracinhos, no 1º item da Mesa: ' + (s0 && s0.rot) + ' | ' + (s0 && s0.h3));
+      const md = await p.evaluate(() => { const el = document.querySelector('#ag3-st'); return { nsm: !!el.querySelector('.nsm, .nsm-bt, [data-ct]'), obj: !!el.querySelector('.ag3-obj'), nums: [...el.querySelectorAll('.st-nums small')].map(x => x.textContent) }; });
+      ok(!md.nsm && md.obj && md.nums.indexOf('dólar agora') >= 0, 'item no modelo aprovado: números com o dólar agora e o Meu objetivo, sem o quadro Na sua mesa: ' + JSON.stringify(md));
       ok(s0 && s0.bts.join('|') === 'Ver no gráfico|Enviar', 'cada item da Mesa tem "Ver no gráfico" e "Enviar": ' + (s0 && s0.bts.join('|')));
-      await p.mouse.click(370, 380); await p.waitForTimeout(300);
+      await p.mouse.click(370, 640); await p.waitForTimeout(300);
       const s1 = await st(); ok(s1 && s1.at === 1, 'tocar à direita passa para o próximo');
-      await p.mouse.click(30, 380); await p.waitForTimeout(300);
+      await p.mouse.click(30, 640); await p.waitForTimeout(300);
       const s2 = await st(); ok(s2 && s2.at === 0, 'tocar à esquerda volta');
-      let sa = s2; for (let i = 0; i < 12 && sa && !sa.agenda; i++) { await p.mouse.click(370, 380); await p.waitForTimeout(250); sa = await st(); }
+      let sa = s2; for (let i = 0; i < 12 && sa && !sa.agenda; i++) { await p.mouse.click(370, 640); await p.waitForTimeout(250); sa = await st(); }
       ok(sa && sa.agenda && /Agenda · 1 de \d+/.test(sa.rot) && /Fechamento do dólar/.test(sa.h3), 'depois da Mesa vem a Agenda (o fechamento das 17h primeiro): ' + (sa && sa.rot) + ' | ' + (sa && sa.h3));
       ok(sa && !/feche o c[âa]mbio|\bACC\b|\bACE\b|\bNDF\b|D\+\d/i.test(sa.txt), 'Stories: tom sem "feche o câmbio", produto ou prazo');
       await p.click('#ag3-st .st-x'); await p.waitForTimeout(300);
@@ -132,6 +134,17 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
     await ctx.close();
   }
   DG = null;
+  // 4c. 20/12 (Diego): a tela simples saiu da Agora nova; quem tinha escolhido a simples abre a Agora nova, sem o botão
+  { const { p, ctx } = await abrir(393, 759, { 'spot-tela': 'simples', 'spot-vencs': conta, 'spot-ag3-visto': 'ult:conf-eua' });
+    const r = await p.evaluate(() => ({ ag3: !!document.querySelector('#p-agora .ag3-pq'), simples: document.body.classList.contains('tela-simples') || !!document.querySelector('.as-tela'), bt: !!document.querySelector('[data-trocar-tela]') }));
+    ok(r.ag3 && !r.simples && !r.bt, 'sem tela simples na Agora nova (nem o botão), mesmo para quem tinha escolhido: ' + JSON.stringify(r));
+    // "Ver no gráfico" nos Stories fecha e mostra o ponto do item na Agora
+    await p.click('#p-agora [data-ag3-mesa]'); await p.waitForTimeout(400);
+    for (let i = 0; i < 8; i++) { const h = await p.evaluate(() => (document.querySelector('#ag3-st .st-c h3') || {}).textContent || ''); if (/Confiança EUA/.test(h)) break; await p.mouse.click(370, 640); await p.waitForTimeout(250); }
+    await p.click('#ag3-st [data-st-grafico]'); await p.waitForTimeout(400);
+    const g = await p.evaluate(() => ({ aberto: !!document.querySelector('#ag3-st'), agora: !!document.querySelector('#p-agora .ag3-pq') && getComputedStyle(document.querySelector('#p-agora')).display !== 'none', pisca: document.querySelectorAll('#p-agora .ag3-pisca').length }));
+    ok(!g.aberto && g.agora && g.pisca > 0, '"Ver no gráfico" fecha os Stories e mostra o ponto do dado na Agora: ' + JSON.stringify(g));
+    await ctx.close(); }
   // 5. spot-agora = 'v2' volta à Agora anterior
   { const { p, ctx } = await abrir(393, 759, { 'spot-agora': 'v2' });
     const r = await medir(p);
