@@ -3669,3 +3669,61 @@ body.em-web.ag2 #p-agora .as-dolar .as-preco > b{flex:0 0 auto}
 body.em-web.ag2 #p-agora .as-dolar .as-preco > .as-var2{flex:0 1 auto;min-width:0;margin-left:2px}
 body.ag2 .as-dif .selo-var.c-neutro{color:#C9D0D8;background:rgba(255,255,255,.08)}
 .as-venceu .as-venc-q{margin:2px 0 6px;font:600 16px/1.3 Manrope,system-ui,sans-serif;color:#C9D0D8}
+
+/* ---------- 20/12 Agora nova em grafite (proposta "caminho B" aprovada pelo Diego) ---------- */
+body.em-web.ag3{--azul-topo:#0E0F11;--bg:#0E0F11}
+body.em-web.ag3,body.em-web.ag3 .popup{background:#0E0F11}
+body.em-web.ag3 .popup-header .cab-comp,body.em-web.ag3:not(.tela-simples) .popup-header .data-app,body.em-web.ag3:not(.tela-simples) .popup-header .cab-tela,body.em-web.ag3.tela-simples .cab-falar{display:none}
+body.em-web.ag3 .titulo-app{flex:1 1 auto;min-width:98px}
+body.em-web.ag3 .cab-bts{gap:8px;align-items:center}
+body.em-web.ag3 .cab-falar{display:flex;align-items:center;gap:8px;height:38px;padding:0 14px 0 4px;border-radius:19px;border:0;background:#1B1D21;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);color:#E9EDF2;font:600 13.5px/1 var(--fonte-ui,inherit);white-space:nowrap;cursor:pointer}
+body.em-web.ag3 .cab-falar img{width:30px;height:30px;border-radius:50%;object-fit:cover;display:block}
+body.em-web.ag3 .cab-bts .cab-bt{width:36px;height:36px;background:#1B1D21;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);border:0}
+body.em-web.ag3 #p-agora .ag-bloco{background:none;padding-bottom:0}
+body.em-web.ag3 #p-agora .ag-bloco:before,body.em-web.ag3 #p-agora .ag-bloco:after{display:none}
+body.em-web.ag3 .ag3-num{padding:6px 0 0}
+body.em-web.ag3 .ag3-rot{font:500 11px/1.2 var(--fonte-mono,ui-monospace,monospace);letter-spacing:.6px;text-transform:uppercase;color:#8B9096;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden}
+body.em-web.ag3 .ag3-rot small{font:inherit;text-transform:none;letter-spacing:0;color:#8B9096}
+body.em-web.ag3 .ag3-vivo{display:inline-flex;align-items:center;gap:5px;color:#5EE0A0;text-transform:none;letter-spacing:0}
+body.em-web.ag3 .ag3-vivo:before{content:"";width:7px;height:7px;border-radius:50%;background:#5EE0A0;box-shadow:0 0 0 3px rgba(94,224,160,.18);animation:ag3-vivo 2s ease-in-out infinite}
+@keyframes ag3-vivo{50%{box-shadow:0 0 0 5px rgba(94,224,160,.05)}}
+body.em-web.ag3 .ag3-preco{display:flex;align-items:center;gap:12px;margin:4px 0 0}
+body.em-web.ag3 .ag3-preco b{font-size:42px;line-height:1.05;letter-spacing:-1.2px}
+body.em-web.ag3 .ag3-preco .rs{font-size:17px;align-self:flex-end;margin-bottom:7px;color:#8B9096}
+body.em-web.ag3 .ag3-trad{display:flex;flex-direction:column;gap:9px;margin:12px 0 0;padding:0;border:0;background:none;text-align:left;color:#C9CDD2;font:400 14px/1.42 var(--fonte-ui,inherit);width:100%;cursor:pointer}
+body.em-web.ag3 .ag3-fala{display:block}
+body.em-web.ag3 .ag3-fala b{color:#F2F3F4;font-weight:600}
+body.em-web.ag3 .ag3-fala small{display:block;font:500 10.5px/1 var(--fonte-mono,ui-monospace,monospace);letter-spacing:.5px;text-transform:uppercase;color:#8B9096;margin-bottom:4px}
+body.em-web.ag3 .ag3-ult small{color:#7EA2FF}
+body.em-web.ag3 .ag3-novo small:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#7EA2FF;margin-right:6px;vertical-align:1px;animation:ag3-vivo 1.6s ease-in-out infinite}
+/* gráfico: o + guarda Dia/Semana/Mês/Ano, a faixa do dia, Selic e Fed */
+body.em-web.ag3 #p-agora .fita-graf{position:relative;margin-top:8px}
+body.em-web.ag3:not(.ag3-mais) #p-agora .fita-seg,body.em-web.ag3 #p-agora .ag3-juros{display:none}
+body.em-web.ag3.ag3-mais #p-agora .ag3-juros{display:block;margin:8px 0 0}
+body.em-web.ag3 #p-agora .ag2-bts .graf-alerta{display:none}
+body.em-web.ag3 #p-agora .ag3-spot{position:absolute;right:auto;width:56px;z-index:4;pointer-events:auto}
+body.em-web.ag3 #p-agora .ag3-spot .sw{--sw-tam:56px !important}
+/* cartão largo do Meu objetivo */
+body.em-web.ag3 .ag3-obj{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:10px;width:100%;margin:12px 0 0;padding:13px 14px 13px 16px;border:0;border-radius:18px;text-align:left;color:#E9EDF2;cursor:pointer;
+  background:radial-gradient(120% 140% at 100% 100%,rgba(47,107,255,.22) 0,rgba(47,107,255,0) 55%),linear-gradient(135deg,#252A31 0%,#16191D 65%,#121417 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+body.em-web.ag3 .ag3-obj > span{display:flex}
+body.em-web.ag3 .ag3-obj-r{gap:8px;font:500 10.5px/1 var(--fonte-mono,ui-monospace,monospace);letter-spacing:.6px;color:#C9CDD2}
+body.em-web.ag3 .ag3-obj-fin{color:#8B9096}
+body.em-web.ag3 .ag3-obj-b{align-items:flex-end;gap:10px}
+body.em-web.ag3 .ag3-obj-l{flex:1 1 auto;display:flex;align-items:baseline;gap:10px;min-width:0;flex-wrap:wrap;row-gap:4px}
+body.em-web.ag3 .ag3-obj-v{font:600 24px/1 var(--fonte-num,inherit);letter-spacing:-.6px;white-space:nowrap}
+body.em-web.ag3 .ag3-obj-v .un{font-size:14px;color:#8B9096;letter-spacing:0}
+body.em-web.ag3 .ag3-obj-l small{font-size:12.5px;color:#C2C7CD;white-space:nowrap}
+body.em-web.ag3 .ag3-obj-dif{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+body.em-web.ag3 .ag3-obj-dif b{font:600 16px/1.1 var(--fonte-num,inherit);white-space:nowrap}
+body.em-web.ag3 .ag3-obj-dif small{font-size:11.5px;color:#8B9096;white-space:nowrap}
+body.em-web.ag3 .ag3-obj-seta{flex:none;color:#8B9096;font-size:22px;line-height:1;align-self:center}
+body.em-web.ag3 .ag3-obj-conv{font:600 18px/1.2 var(--fonte-ui,inherit)}
+/* o rodapé fica só com o aviso legal (Falar com a Mesa está no alto) */
+body.em-web.ag3 #p-agora .quem-rodape{display:none}
+/* barra de baixo em vidro (tipo Instagram) */
+body.em-web.ag3 .tabs-wrap.doca .tabbar{background:rgba(30,32,36,.55);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.08),0 10px 30px rgba(0,0,0,.45);border:0}
+body.em-web.ag3 .ag3-obj-dif b.c-up{color:#FF5C5C}body.em-web.ag3 .ag3-obj-dif b.c-dn{color:#3DDC84}
+body.em-web.ag3 #p-agora .ag3-anotar{position:absolute;left:40px;bottom:30px;z-index:3;display:flex;align-items:center;gap:6px;height:28px;padding:0 11px 0 8px;border-radius:14px;border:1px dashed rgba(245,197,66,.7);background:rgba(14,15,17,.85);color:#F5C542;font:600 12px/1 var(--fonte-ui,inherit);cursor:pointer}
+body.em-web.ag3 #p-agora .ag3-anotar svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6}
+body.em-web.ag3 #p-agora .fita:not([data-modo="dia"]) .ag2-stats{display:none}

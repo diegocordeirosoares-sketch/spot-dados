@@ -267,6 +267,13 @@
       "nivel": "critico",
       "area": "telas",
       "web": true
+    },
+    {
+      "nome": "Agora nova em grafite (prévia): falas sob a taxa, $pot no último preço, Meu objetivo largo, + com o período (20/12)",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-agora-nova.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
     }
   ]
 }
