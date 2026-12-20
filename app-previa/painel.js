@@ -787,7 +787,85 @@
     if (CONVERSA) ligarConversa(d);
     if (novo) guiarAg3();
   }
-  document.addEventListener('click', function (e) { if (AG3 && e.target.closest && e.target.closest('[data-ag3-mesa]')) { e.stopPropagation(); conta('toque/ag3-mesa'); vistoAg3(); var t = document.getElementById('t-mesa'); if (t) t.click(); } }, true);
+  document.addEventListener('click', function (e) { if (AG3 && e.target.closest && e.target.closest('[data-ag3-mesa]')) { e.stopPropagation(); conta('toque/ag3-stories'); vistoAg3(); abrirStoriesAg3(); } }, true);
+  // 20/12 tarde (Diego): a seta do Entenda abre a sequência de Stories do dia (proposta aprovada): primeiro os itens da
+  // Mesa, do mais cedo ao mais novo, depois a Agenda. Tracinhos no alto; tocar à direita passa, à esquerda volta; o X fecha.
+  // O conteúdo de cada item é o mesmo do cartão aberto da Mesa (abrirItemMesaUm), mostrado aqui no escuro e em tela cheia.
+  var ST_AG3 = null;
+  function slidesMesaAg3() {
+    try { if (estado.dados) renderMesa(estado.dados); } catch (e) {}
+    var ks = chavesDaMesa(), dias = ks.map(function (k) { return k.split(':')[1]; }).filter(Boolean).sort(), dia = dias[dias.length - 1], vistos = {};
+    return ks.filter(function (k) { if (k.split(':')[1] !== dia || vistos[k]) return false; vistos[k] = 1; return true; }).reverse().map(function (k) { return { tipo: 'mesa', chave: k }; });
+  }
+  function slidesAgendaAg3(d) {
+    var agora = agoraRef(d), ag = (d.agenda || []).filter(function (e) { return !e.resultado && new Date(e.em) > agora; }).sort(function (a, b) { return new Date(a.em) - new Date(b.em); });
+    var hj = F.dataISO(agora.toISOString()), h = +F.partesBR(agora.toISOString()).hour, dds = new Date(hj + 'T12:00:00-03:00').getUTCDay();
+    var lista = ag.map(function (e) { return { em: e.em, tit: semEmoji(e.titulo), desc: e.descricao || '', pais: e.pais }; });
+    if (dds > 0 && dds < 6 && h < 17 && !lista.some(function (x) { return /fechamento/i.test(x.tit) && F.dataISO(x.em) === hj; }))
+      lista.unshift({ em: hj + 'T17:00:00-03:00', tit: 'Fechamento do dólar', desc: 'Às 17h sai a taxa de fechamento. O $pot conta como foi o dia e quanto o seu objetivo mudou.', fecha: true });
+    lista.sort(function (a, b) { return new Date(a.em) - new Date(b.em); });
+    return lista.slice(0, 3).map(function (x, i) { return { tipo: 'agenda', ev: x, depois: lista.slice(i + 1, i + 3) }; });
+  }
+  function abrirStoriesAg3(i0) {
+    var d = estado.dados; if (!d) return;
+    var sl = slidesMesaAg3().concat(slidesAgendaAg3(d));
+    if (!sl.length) { var tv = document.getElementById('t-vem'); if (tv) tv.click(); return; }
+    var el = document.getElementById('ag3-st'); if (!el) { el = document.createElement('div'); el.id = 'ag3-st'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'O dia em sequência'); document.body.appendChild(el); }
+    ST_AG3 = { sl: sl, i: Math.max(0, Math.min(sl.length - 1, i0 || 0)), el: el };
+    document.body.classList.add('ag3-st-on');
+    mostrarStoryAg3();
+  }
+  function fecharStoriesAg3() { var el = document.getElementById('ag3-st'); if (el) el.remove(); ST_AG3 = null; document.body.classList.remove('ag3-st-on'); try { colocarSpot(); } catch (e) {} }
+  function conteudoMesaAg3(k) {
+    // abre o cartão da Mesa como sempre e copia o que ele mostra; a folha some antes de aparecer
+    var f = abrirItemMesaUm(k); if (!f) return '';
+    marcarAberto(k);
+    var fo = f.querySelector('.folha'), h = fo ? fo.innerHTML : '';
+    f.hidden = true; f.classList.remove('aberta'); f.innerHTML = '';
+    return h;
+  }
+  function mostrarStoryAg3() {
+    var st = ST_AG3; if (!st) return;
+    var sl = st.sl, s = sl[st.i], nm = sl.filter(function (x) { return x.tipo === 'mesa'; }).length, na = sl.length - nm, ehM = s.tipo === 'mesa';
+    var barras = sl.map(function (x, j) { return '<i class="' + (j < st.i ? 'vis' : j === st.i ? 'at' : '') + (j === nm && nm ? ' sep' : '') + '"></i>'; }).join('');
+    var rotM = nm ? 'Mesa · ' + (ehM ? (st.i + 1) + ' de ' + nm : 'vista') : '', rotA = na ? 'Agenda' + (ehM ? '' : ' · ' + (st.i - nm + 1) + ' de ' + na) : '';
+    var corpo = '', fala = '', bts = '';
+    if (ehM) {
+      corpo = '<div class="st-mesa">' + conteudoMesaAg3(s.chave) + '</div>';
+      fala = st.i === 0 ? 'Toque do lado para passar.' + (na ? ' Depois da Mesa vem a Agenda.' : '') : st.i === nm - 1 && na ? 'Depois deste, a Agenda do dia.' : 'Toque à direita para o próximo, à esquerda para voltar.';
+      bts = (/^ft:/.test(s.chave) ? '<button type="button" class="st-bt st-claro" data-st-grafico>Ver no gráfico</button>' : '<button type="button" class="st-bt st-claro" data-st-fechar>Voltar à Agora</button>') +
+        (EM_WEB && window.SpotCartaoImagem ? '<button type="button" class="st-bt" data-st-enviar>Enviar</button>' : '');
+    } else {
+      var e = s.ev, hj = F.dataISO(agoraRef(estado.dados).toISOString()), ehHoje = F.dataISO(e.em) === hj;
+      corpo = '<div class="st-ag"><p class="st-eti">Agenda · Vem aí</p><div class="st-ag-h"><span class="st-fd"><b>' + (ehHoje ? 'Hoje' : esc(diaCurto(F.dataISO(e.em)))) + '</b><span>' + esc(horaDe(e.em).replace(/h00$/, 'h')) + '</span></span><h3>' + esc(e.tit) + '</h3></div>' +
+        (e.desc ? '<p class="st-ag-d">' + esc(e.desc) + '</p>' : '') +
+        (s.depois.length ? '<p class="st-dep">Depois</p><ul class="st-dep-l">' + s.depois.map(function (x) { return '<li><span>' + (F.dataISO(x.em) === hj ? 'Hoje' : esc(diaCurto(F.dataISO(x.em)))) + '<br>' + esc(horaDe(x.em)) + '</span><b>' + esc(x.tit) + '</b></li>'; }).join('') + '</ul>' : '') + '</div>';
+      fala = e.fecha ? 'Às 17h eu conto como foi o dia.' : 'É isso que vem por aí.';
+      bts = '<button type="button" class="st-bt st-claro" data-st-agenda>Ver a Agenda</button><button type="button" class="st-bt" data-st-fechar>Fechar</button>';
+    }
+    st.el.innerHTML = '<div class="st-topo"><div class="st-barras">' + barras + '</div><div class="st-rot"><span>' + esc(rotM) + '</span><span>' + esc(rotA) + '</span></div>' +
+      '<button type="button" class="st-x" data-st-fechar aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
+      '<div class="st-c">' + corpo + '</div><div class="st-pe"><div class="st-fala"><span class="st-spot" aria-hidden="true"></span><p>' + esc(fala) + '</p></div><div class="st-bts">' + bts + '</div></div>';
+    try { var sp = st.el.querySelector('.st-spot'); sp.innerHTML = SpotDesenho.svg('st-'); var sv = sp.querySelector('svg'); SpotDesenho.aplicar(sv, 'st-', { olhos: 'neutral', etiqueta: null, legenda: '' }); } catch (x) {}
+    st.el.querySelectorAll('.st-mesa [data-fechar], .st-mesa .folha-leve').forEach(function (b) { b.remove(); });
+    st.el.scrollTop = 0;
+  }
+  function passarStoryAg3(dir) {
+    var st = ST_AG3; if (!st) return;
+    var j = st.i + dir; if (j < 0) return; if (j >= st.sl.length) { fecharStoriesAg3(); return; }
+    st.i = j; conta('toque/ag3-story'); mostrarStoryAg3();
+  }
+  document.addEventListener('click', function (e) {
+    if (!ST_AG3 || !e.target.closest || !e.target.closest('#ag3-st')) return;
+    var st = ST_AG3, s = st.sl[st.i];
+    if (e.target.closest('[data-st-fechar]')) { fecharStoriesAg3(); return; }
+    if (e.target.closest('[data-st-agenda]')) { fecharStoriesAg3(); var tv = document.getElementById('t-vem'); if (tv) tv.click(); return; }
+    if (e.target.closest('[data-st-grafico]')) { fecharStoriesAg3(); if (estado.aba !== 'agora') irPara('agora'); return; }
+    if (e.target.closest('[data-st-enviar]')) { if (s && s.chave) { conta('toque/ag3-story-enviar'); enviarCartao(infoDaLinha(s.chave)); } return; }
+    if (e.target.closest('button, a, input, label, select, [role="button"], [data-ct]')) return;
+    passarStoryAg3(e.clientX < innerWidth * 0.3 ? -1 : 1);
+  });
+  document.addEventListener('keydown', function (e) { if (!ST_AG3) return; if (e.key === 'Escape') fecharStoriesAg3(); else if (e.key === 'ArrowRight') passarStoryAg3(1); else if (e.key === 'ArrowLeft') passarStoryAg3(-1); });
   // 20/12 (Diego): quando sai um dado, o $pot pequeno vai para o lado do ponto do dado no gráfico, depois para o texto do
   // último dado, e volta ao último preço. Faz isso enquanto a pessoa não tocou no texto ou no ponto (convite para tocar).
   var CANDLE_AG3 = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3.5v3M8 16v4.5"/><rect x="5.5" y="6.5" width="5" height="9.5" rx="1.2"/><path d="M16 7v3.5M16 17.5v3"/><rect x="13.5" y="10.5" width="5" height="7" rx="1.2" fill="currentColor"/></svg>';

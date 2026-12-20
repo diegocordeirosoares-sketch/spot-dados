@@ -3,7 +3,7 @@
 // (sem "sobre ontem"); a taxa do momento numa etiqueta no eixo direito, na altura do último preço; um cartão largo do Meu
 // objetivo; no iPhone 16 tudo acima da barra sem rolar; Dia/Semana/Mês/Ano, Selic e Fed só no +; "Anotar alerta" sem alerta;
 // 20/12 tarde (Diego): "Por que mexeu?" mostra o texto do porquê (Lá fora / Aqui) sem seta; embaixo o Entenda sem título,
-// com a seta que leva aos Stories da Mesa (aba Mesa); a tela de item solto do "ver o dia" saiu; dado novo leva o $pot pequeno
+// com a seta que abre os Stories do dia em tela cheia (Mesa e depois Agenda); a folha solta da Mesa saiu; dado novo leva o $pot pequeno
 // para o lado do ponto e depois ao título, e o toque marca como visto; spot-agora = 'v2' volta à Agora anterior; tom.
 // Rodar com o servidor local: (python3 -m http.server 8765 &) ; node ferramentas/teste-agora-nova.js
 const fs = require('fs'), path = require('path');
@@ -110,9 +110,24 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
     ok(/LÁ FORA|Lá fora/.test(r.mot) && /AQUI|Aqui/.test(r.mot) && /confiança do consumidor/.test(r.mot) && /investidor estrangeiro/i.test(r.mot), nome + ': com o texto do dia, "Por que mexeu?" mostra Lá fora e Aqui');
     ok(!r.rola && r.fim <= r.doca + 1 && r.vaza === 0, nome + ': com os motivos, tudo acima da barra, sem rolar e sem vazar');
     if (nome === 'iPhone 16') {
-      await p.click('#p-agora [data-ag3-mesa]'); await p.waitForTimeout(700);
-      const m = await p.evaluate(() => ({ aba: !!document.querySelector('#p-mesa') && getComputedStyle(document.querySelector('#p-mesa')).display !== 'none' && document.querySelector('#p-mesa').getBoundingClientRect().width > 0, folha: !!document.querySelector('.folha-item .mi-nav') }));
-      ok(m.aba && !m.folha, 'a seta do Entenda abre a Mesa (Stories do dia), não a tela de item solto');
+      // 20/12 tarde (Diego): a seta abre a sequência de Stories do dia (Mesa e depois Agenda), não a aba Mesa nem a folha solta
+      await p.click('#p-agora [data-ag3-mesa]'); await p.waitForTimeout(500);
+      const st = () => p.evaluate(() => { const el = document.querySelector('#ag3-st'); if (!el) return null; const r = el.getBoundingClientRect();
+        return { cheia: r.top <= 1 && r.height >= innerHeight - 1, barras: el.querySelectorAll('.st-barras i').length, at: [...el.querySelectorAll('.st-barras i')].findIndex(i => i.classList.contains('at')),
+          rot: el.querySelector('.st-rot').textContent, h3: ((el.querySelector('.st-c h3') || {}).textContent || '').trim(), folha: !!document.querySelector('#folha:not([hidden]) .folha'),
+          bts: [...el.querySelectorAll('.st-bts .st-bt')].map(b => b.textContent.trim()), agenda: !!el.querySelector('.st-ag'), txt: el.innerText }; });
+      const s0 = await st();
+      ok(s0 && s0.cheia && s0.barras >= 3 && s0.at === 0 && /Mesa · 1 de \d+/.test(s0.rot) && s0.h3.length > 3 && !s0.folha, 'a seta do Entenda abre os Stories em tela cheia, com tracinhos, no 1º item da Mesa: ' + (s0 && s0.rot) + ' | ' + (s0 && s0.h3));
+      ok(s0 && s0.bts.join('|') === 'Ver no gráfico|Enviar', 'cada item da Mesa tem "Ver no gráfico" e "Enviar": ' + (s0 && s0.bts.join('|')));
+      await p.mouse.click(370, 380); await p.waitForTimeout(300);
+      const s1 = await st(); ok(s1 && s1.at === 1, 'tocar à direita passa para o próximo');
+      await p.mouse.click(30, 380); await p.waitForTimeout(300);
+      const s2 = await st(); ok(s2 && s2.at === 0, 'tocar à esquerda volta');
+      let sa = s2; for (let i = 0; i < 12 && sa && !sa.agenda; i++) { await p.mouse.click(370, 380); await p.waitForTimeout(250); sa = await st(); }
+      ok(sa && sa.agenda && /Agenda · 1 de \d+/.test(sa.rot) && /Fechamento do dólar/.test(sa.h3), 'depois da Mesa vem a Agenda (o fechamento das 17h primeiro): ' + (sa && sa.rot) + ' | ' + (sa && sa.h3));
+      ok(sa && !/feche o c[âa]mbio|\bACC\b|\bACE\b|\bNDF\b|D\+\d/i.test(sa.txt), 'Stories: tom sem "feche o câmbio", produto ou prazo');
+      await p.click('#ag3-st .st-x'); await p.waitForTimeout(300);
+      ok(!(await st()), 'o X fecha os Stories e volta à Agora');
     }
     await ctx.close();
   }
