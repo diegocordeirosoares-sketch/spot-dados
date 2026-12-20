@@ -120,6 +120,8 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
       ok(s0 && s0.cheia && s0.barras >= 3 && s0.at === 0 && /Mesa · 1 de \d+/.test(s0.rot) && s0.h3.length > 3 && !s0.folha, 'a seta do Entenda abre os Stories em tela cheia, com tracinhos, no 1º item da Mesa: ' + (s0 && s0.rot) + ' | ' + (s0 && s0.h3));
       const md = await p.evaluate(() => { const el = document.querySelector('#ag3-st'); return { nsm: !!el.querySelector('.nsm, .nsm-bt, [data-ct]'), obj: !!el.querySelector('.ag3-obj'), nums: [...el.querySelectorAll('.st-nums small')].map(x => x.textContent) }; });
       ok(!md.nsm && md.obj && md.nums.indexOf('dólar agora') >= 0, 'item no modelo aprovado: números com o dólar agora e o Meu objetivo, sem o quadro Na sua mesa: ' + JSON.stringify(md));
+      const ft = await p.evaluate(() => { const f = document.querySelector('#ag3-st .st-foto'); return f ? getComputedStyle(f).backgroundImage : ''; });
+      ok(/imagens\//.test(ft), 'o item dos Stories tem a imagem de fundo do cartão da Mesa: ' + ft.slice(0, 80));
       ok(s0 && s0.bts.join('|') === 'Ver no gráfico|Enviar', 'cada item da Mesa tem "Ver no gráfico" e "Enviar": ' + (s0 && s0.bts.join('|')));
       await p.mouse.click(370, 640); await p.waitForTimeout(300);
       const s1 = await st(); ok(s1 && s1.at === 1, 'tocar à direita passa para o próximo');

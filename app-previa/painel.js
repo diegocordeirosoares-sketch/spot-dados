@@ -826,6 +826,15 @@
     var ef = efeito(item), sen = ef ? null : sentidoDoTexto(item), pf = quemSou() === 'pessoa', tx = ef || (sen && (pf ? NSM_PESSOA : NSM)[sen]); if (!tx) return '';
     var sl = ladosDaPessoa(); return (sl.recebe && !sl.paga ? tx.recebe : tx.paga) || '';
   }
+  // 20/12 (Diego): os Stories com a imagem de fundo, a mesma do cartão da Mesa (banco por tipo; no "Por que o dólar
+  // subiu/caiu", a faixa do Franklin), no alto, escurecendo até o grafite antes do texto
+  function fotoStoryAg3(k) {
+    try {
+      var pz = k.split(':'); if (pz[0] === 'tx') { var t = textosDoDia(pz[1]).filter(function (y) { return String(y.id) === pz.slice(2).join(':'); })[0];
+        if (t && /^\s*por que o d[óo]lar/i.test(t.titulo || '')) return fotoFaixa(t, sinal(L.variacao((estado.dados || {}).cotacao || {}))); }
+      return fotoDaChave(k);
+    } catch (e) { return null; }
+  }
   function slideMesaAg3(k) {
     var pz = k.split(':'), tipo = pz[0], data = pz[1], id = pz.slice(2).join(':'), x = diaDaChave(data), d = estado.dados;
     var serie = (x && x.d.serie) || [], cot = d && d.cotacao && d.cotacao.valor, casas = 3;
@@ -864,9 +873,9 @@
     var sl = st.sl, s = sl[st.i], nm = sl.filter(function (x) { return x.tipo === 'mesa'; }).length, na = sl.length - nm, ehM = s.tipo === 'mesa';
     var barras = sl.map(function (x, j) { return '<i class="' + (j < st.i ? 'vis' : j === st.i ? 'at' : '') + (j === nm && nm ? ' sep' : '') + '"></i>'; }).join('');
     var rotM = nm ? 'Mesa · ' + (ehM ? (st.i + 1) + ' de ' + nm : 'vista') : '', rotA = na ? 'Agenda' + (ehM ? '' : ' · ' + (st.i - nm + 1) + ' de ' + na) : '';
-    var corpo = '', fala = '', bts = '';
+    var corpo = '', fala = '', bts = '', foto = null;
     if (ehM) {
-      corpo = slideMesaAg3(s.chave); marcarAberto(s.chave);
+      corpo = slideMesaAg3(s.chave); marcarAberto(s.chave); foto = fotoStoryAg3(s.chave);
       fala = st.i === 0 ? 'Toque do lado para passar.' + (na ? ' Depois da Mesa vem a Agenda.' : '') : st.i === nm - 1 && na ? 'Depois deste, a Agenda do dia.' : 'Toque à direita para o próximo, à esquerda para voltar.';
       bts = (/^ft:/.test(s.chave) ? '<button type="button" class="st-bt st-claro" data-st-grafico>Ver no gráfico</button>' : '<button type="button" class="st-bt st-claro" data-st-fechar>Voltar à Agora</button>') +
         (EM_WEB && window.SpotCartaoImagem ? '<button type="button" class="st-bt" data-st-enviar>Enviar</button>' : '');
@@ -878,7 +887,8 @@
       fala = e.fecha ? 'Às 17h eu conto como foi o dia.' : 'É isso que vem por aí.';
       bts = '<button type="button" class="st-bt st-claro" data-st-agenda>Ver a Agenda</button><button type="button" class="st-bt" data-st-fechar>Fechar</button>';
     }
-    st.el.innerHTML = '<div class="st-topo"><div class="st-barras">' + barras + '</div><div class="st-rot"><span>' + esc(rotM) + '</span><span>' + esc(rotA) + '</span></div>' +
+    st.el.classList.toggle('st-com-foto', !!(foto && foto.url));
+    st.el.innerHTML = (foto && foto.url ? '<div class="st-foto' + (foto.faixa ? ' st-faixa' : '') + '" aria-hidden="true" style="background-image:url(&quot;' + esc(foto.url) + '&quot;)"></div>' : '') + '<div class="st-topo"><div class="st-barras">' + barras + '</div><div class="st-rot"><span>' + esc(rotM) + '</span><span>' + esc(rotA) + '</span></div>' +
       '<button type="button" class="st-x" data-st-fechar aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
       '<div class="st-c">' + corpo + '</div><div class="st-pe"><div class="st-fala"><span class="st-spot" aria-hidden="true"></span><p>' + esc(fala) + '</p></div><div class="st-bts">' + bts + '</div></div>';
     try { var sp = st.el.querySelector('.st-spot'); sp.innerHTML = SpotDesenho.svg('st-'); var sv = sp.querySelector('svg'); SpotDesenho.aplicar(sv, 'st-', { olhos: 'neutral', etiqueta: null, legenda: '' }); } catch (x) {}

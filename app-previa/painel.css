@@ -3853,3 +3853,10 @@ body.ag3-st-on .sw{visibility:hidden!important}
 #ag3-st .st-fonte{margin:14px 0 0;font-size:12.5px!important;color:#8B9096!important}
 @keyframes ag3-pisca{0%,100%{opacity:1;filter:none}25%,75%{opacity:1;filter:drop-shadow(0 0 6px #7EA2FF) brightness(1.6)}50%{opacity:.55}}
 body.em-web.ag3 #p-agora .ag3-pisca{animation:ag3-pisca .85s ease-in-out 3}
+#ag3-st .st-foto{position:absolute;left:0;right:0;top:0;height:46%;background-size:cover;background-position:center;z-index:0;pointer-events:none}
+#ag3-st .st-foto:after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(14,15,17,.55) 0%,rgba(14,15,17,.25) 30%,rgba(14,15,17,.75) 70%,#0E0F11 100%)}
+#ag3-st .st-foto.st-faixa{background-position:22% center}
+#ag3-st .st-topo,#ag3-st .st-c,#ag3-st .st-pe{position:relative;z-index:1}
+#ag3-st.st-com-foto .st-c{padding-top:clamp(84px,16vh,150px)}
+#ag3-st.st-com-foto .st-rot{color:#C9CDD2}
+#ag3-st.st-com-foto .st-mesa h3{text-shadow:0 1px 14px rgba(0,0,0,.6)}
