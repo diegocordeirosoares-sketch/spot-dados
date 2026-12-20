@@ -794,10 +794,18 @@
   // Mesa, do mais cedo ao mais novo, depois a Agenda. Tracinhos no alto; tocar à direita passa, à esquerda volta; o X fecha.
   // O conteúdo de cada item é o mesmo do cartão aberto da Mesa (abrirItemMesaUm), mostrado aqui no escuro e em tela cheia.
   var ST_AG3 = null;
+  function emDaChaveAg3(k) {
+    try { var pz = k.split(':'), id = pz.slice(2).join(':');
+      if (pz[0] === 'tx') { var t = textosDoDia(pz[1]).filter(function (y) { return String(y.id) === id; })[0]; return t ? (t.publicadoEm || t.criadoEm) : null; }
+      var x = diaDaChave(pz[1]), f = x && fatosDoDia(x.d).filter(function (y) { return y.id === id; })[0]; return f ? f.em : null; } catch (e) { return null; }
+  }
   function slidesMesaAg3() {
     try { if (estado.dados) renderMesa(estado.dados); } catch (e) {}
     var ks = chavesDaMesa(), dias = ks.map(function (k) { return k.split(':')[1]; }).filter(Boolean).sort(), dia = dias[dias.length - 1], vistos = {};
-    return ks.filter(function (k) { if (k.split(':')[1] !== dia || vistos[k]) return false; vistos[k] = 1; return true; }).reverse().map(function (k) { return { tipo: 'mesa', chave: k }; });
+    var sl = ks.filter(function (k) { if (k.split(':')[1] !== dia || vistos[k]) return false; vistos[k] = 1; return true; }).reverse().map(function (k) { return { tipo: 'mesa', chave: k, em: emDaChaveAg3(k) }; });
+    // 20/12 (Diego): o áudio da manhã também entra na sequência, na hora dele
+    if (dia) midiaDoDia(dia).filter(function (m) { return m.tipo === 'audio'; }).forEach(function (m) { sl.push({ tipo: 'mesa', midia: m, em: m.em }); });
+    return sl.map(function (x, i) { x.ord = i; return x; }).sort(function (a, b) { var ta = a.em ? new Date(a.em).getTime() : 0, tb = b.em ? new Date(b.em).getTime() : 0; return (ta && tb && ta !== tb) ? ta - tb : a.ord - b.ord; });
   }
   function slidesAgendaAg3(d) {
     var agora = agoraRef(d), ag = (d.agenda || []).filter(function (e) { return !e.resultado && new Date(e.em) > agora; }).sort(function (a, b) { return new Date(a.em) - new Date(b.em); });
@@ -835,6 +843,14 @@
       return fotoDaChave(k);
     } catch (e) { return null; }
   }
+  function slideAudioAg3(m) {
+    var d = estado.dados, cot = d && d.cotacao && d.cotacao.valor, x = diaDaChave(F.dataISO(m.em)), vEm = x && (x.d.serie || []).length ? valorEm(x.d.serie, m.em) : null;
+    var nums = []; if (vEm != null) nums.push({ r: 'dólar às ' + horaDe(m.em), v: F.num(vEm, 3) }); if (cot != null) nums.push({ r: 'dólar agora', v: F.num(cot, 3) });
+    return '<div class="st-mesa st-audio"><p class="st-eti">' + esc(horaDe(m.em)) + ' · Áudio do Diego</p><h3>' + esc(m.titulo && !/^áudio do diego$/i.test(m.titulo) ? m.titulo : 'Leitura do Diego') + '</h3>' +
+      '<button type="button" class="st-play" data-st-ouvir><img src="imagens/diego.jpg" alt="" width="52" height="52"><span><b>Ouvir a leitura</b><small>Diego Cordeiro · ' + esc(m.dur || 'áudio') + '</small></span><i class="st-play-bt" aria-hidden="true"></i></button>' +
+      (nums.length ? '<div class="st-nums">' + nums.map(function (n) { return '<span><small>' + esc(n.r) + '</small><b>' + esc(n.v) + '</b></span>'; }).join('') + '</div>' : '') +
+      (d ? cartaoObjetivo(d) : '') + '</div>';
+  }
   function slideMesaAg3(k) {
     var pz = k.split(':'), tipo = pz[0], data = pz[1], id = pz.slice(2).join(':'), x = diaDaChave(data), d = estado.dados;
     var serie = (x && x.d.serie) || [], cot = d && d.cotacao && d.cotacao.valor, casas = 3;
@@ -846,7 +862,11 @@
       tit = rt ? rt.titulo : mt ? mt.manchete : semEmoji(String(t.titulo || '').replace(/\s*-\s*\d{2}\/\d{2}\s*$/, ''));
       var lei = /\*?Leitura:\*?\s*(.+)/i.exec(String(t.texto || '')); lead = lei ? textoPlano(lei[1]) : (t.resumo || resumoDoTexto(t.texto));
       if (mt && mt.num != null) nums.push({ r: mt.rotNum || 'Dólar', v: triVar(mt.num, mt.cor), c: mt.cor });
-      efe = efeitoAg3(t); fonte = rt ? rt.fonte : '';
+      if (t.tipo === 'expectativa') { var ex = expectativaDoTexto(t.texto), dq = /destaque do dia\W*\n+\s*([^\n]+)/i.exec(String(t.texto || ''));
+        tit = 'Expectativa do dólar'; rot = [horaDe(em), 'Observações']; lead = ex.destaque || (dq ? 'Destaque do dia: ' + textoPlano(dq[1]) : '');
+        // termômetros sem cor: Nasdaq ou juros subindo não é o dólar subindo
+        nums = ex.termo.slice(0, 3).map(function (q) { return { r: q.k, v: q.v }; }); }
+      efe = t.tipo === 'expectativa' ? '' : efeitoAg3(t); fonte = rt ? rt.fonte : '';
       verNovidade('diego:texto:' + id, 'dg-' + id);
     } else {
       if (!x) return '';
@@ -860,8 +880,8 @@
       efe = efeitoAg3(ev.tipo ? ev : { titulo: f.titulo, texto: f.frase }); fonte = f.fonte || '';
     }
     var vEm = em && serie.length ? valorEm(serie, em) : null;
-    if (vEm != null && !nums.some(function (n) { return /^dólar/i.test(n.r); })) nums.push({ r: 'dólar às ' + horaDe(em), v: F.num(vEm, casas) });
-    if (cot != null && data === hojeData(d)) nums.push({ r: 'dólar agora', v: F.num(cot, casas) });
+    if (vEm != null && nums.length < 3 && !nums.some(function (n) { return /^dólar/i.test(n.r); })) nums.push({ r: 'dólar às ' + horaDe(em), v: F.num(vEm, casas) });
+    if (cot != null && data === hojeData(d) && nums.length < 3) nums.push({ r: 'dólar agora', v: F.num(cot, casas) });
     nums = nums.slice(0, 3);
     return '<div class="st-mesa"><p class="st-eti">' + rot.map(esc).join(' · ') + '</p><h3>' + esc(tit) + '</h3>' +
       (lead && lead !== tit ? '<p class="st-lead">' + esc(lead) + '</p>' : '') +
@@ -875,9 +895,11 @@
     var rotM = nm ? 'Mesa · ' + (ehM ? (st.i + 1) + ' de ' + nm : 'vista') : '', rotA = na ? 'Agenda' + (ehM ? '' : ' · ' + (st.i - nm + 1) + ' de ' + na) : '';
     var corpo = '', fala = '', bts = '', foto = null;
     if (ehM) {
-      corpo = slideMesaAg3(s.chave); marcarAberto(s.chave); foto = fotoStoryAg3(s.chave);
+      if (s.midia) { corpo = slideAudioAg3(s.midia); foto = { url: 'imagens/atalho-microfone.jpg' }; }
+      else { corpo = slideMesaAg3(s.chave); marcarAberto(s.chave); foto = fotoStoryAg3(s.chave); }
       fala = st.i === 0 ? 'Toque do lado para passar.' + (na ? ' Depois da Mesa vem a Agenda.' : '') : st.i === nm - 1 && na ? 'Depois deste, a Agenda do dia.' : 'Toque à direita para o próximo, à esquerda para voltar.';
-      bts = (/^ft:/.test(s.chave) ? '<button type="button" class="st-bt st-claro" data-st-grafico>Ver no gráfico</button>' : '<button type="button" class="st-bt st-claro" data-st-fechar>Voltar à Agora</button>') +
+      bts = s.midia ? '<button type="button" class="st-bt st-claro" data-st-ouvir>Ouvir o áudio</button><button type="button" class="st-bt" data-st-grafico>Ver no gráfico</button>' :
+        (/^ft:/.test(s.chave) ? '<button type="button" class="st-bt st-claro" data-st-grafico>Ver no gráfico</button>' : '<button type="button" class="st-bt st-claro" data-st-fechar>Voltar à Agora</button>') +
         (EM_WEB && window.SpotCartaoImagem ? '<button type="button" class="st-bt" data-st-enviar>Enviar</button>' : '');
     } else {
       var e = s.ev, hj = F.dataISO(agoraRef(estado.dados).toISOString()), ehHoje = F.dataISO(e.em) === hj;
@@ -895,9 +917,9 @@
         st.el.scrollTop = 0;
   }
   // "Ver no gráfico" (Diego): fecha os Stories e mostra o ponto do item no gráfico da Agora
-  function piscarPontoAg3(id) {
+  function piscarPontoAg3(id, midia) {
     if (!id) return; var q = window.CSS && CSS.escape ? CSS.escape(id) : id;
-    var els = document.querySelectorAll('#fig .fato[data-id="' + q + '"], #p-agora .ag3-marco[data-fato="' + q + '"]'); if (!els.length) return;
+    var els = document.querySelectorAll(midia ? '#p-agora [data-midia="' + q + '"]' : '#fig .fato[data-id="' + q + '"], #p-agora .ag3-marco[data-fato="' + q + '"]'); if (!els.length) return;
     els.forEach(function (el) { el.classList.remove('ag3-pisca'); void el.getBoundingClientRect(); el.classList.add('ag3-pisca'); setTimeout(function () { el.classList.remove('ag3-pisca'); }, 2600); });
   }
   function passarStoryAg3(dir) {
@@ -910,6 +932,8 @@
     var st = ST_AG3, s = st.sl[st.i];
     if (e.target.closest('[data-st-fechar]')) { fecharStoriesAg3(); return; }
     if (e.target.closest('[data-st-agenda]')) { fecharStoriesAg3(); var tv = document.getElementById('t-vem'); if (tv) tv.click(); return; }
+    if (e.target.closest('[data-st-ouvir]')) { if (s && s.midia) { var m = s.midia; verNovidade('diego:audio:' + (m.a.id || m.a.url), 'diego:audio:' + (m.a.id || m.a.url)); ouvirAudio({ url: m.a.url, titulo: m.titulo, em: m.em, dur: m.a.duracaoSeg }); } return; }
+    if (e.target.closest('[data-st-grafico]') && s && s.midia) { var idM = s.midia.id; fecharStoriesAg3(); if (estado.aba !== 'agora') irPara('agora'); setTimeout(function () { piscarPontoAg3(idM, true); }, 120); return; }
     if (e.target.closest('[data-st-grafico]')) { var idF = s && s.chave ? s.chave.split(':').slice(2).join(':') : ''; fecharStoriesAg3(); if (estado.aba !== 'agora') irPara('agora'); setTimeout(function () { piscarPontoAg3(idF); }, 120); return; }
     if (e.target.closest('[data-st-enviar]')) { if (s && s.chave) { conta('toque/ag3-story-enviar'); enviarCartao(infoDaLinha(s.chave)); } return; }
     if (e.target.closest('button, a, input, label, select, [role="button"], [data-ct]')) return;

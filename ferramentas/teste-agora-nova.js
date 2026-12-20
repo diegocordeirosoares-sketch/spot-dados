@@ -102,7 +102,10 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
     ok(visto === 'ult:conf-eua', 'tocar no "Por que mexeu?" marca o dado como visto');
     await ctx.close(); }
   // 4b. Com o texto "POR QUE O DÓLAR..." do dia, o alto mostra Lá fora e Aqui; a seta do Entenda abre a Mesa (Stories)
-  DG = { versao: 1, data: '2026-12-14', textos: [{ id: 'pq1', titulo: 'Por que o dólar caiu hoje', em: '2026-12-14T13:10:00-03:00', publicadoEm: '2026-12-14T13:10:00-03:00',
+  DG = { versao: 1, data: '2026-12-14', audio: { id: 'au14', url: 'https://app.mesadecambio.com.br/audio/2026-12-14.mp3', em: '2026-12-14T09:03:00-03:00', titulo: 'Leitura do Diego', duracaoSeg: 142 }, textos: [
+    { id: 'ex1', tipo: 'expectativa', titulo: 'Expectativa do dólar - 14/12', em: '2026-12-14T06:40:00-03:00', publicadoEm: '2026-12-14T06:40:00-03:00',
+      texto: '*EXPECTATIVA DO DÓLAR HOJE - 14/12*\n\n*Termômetros do pré-mercado (6h38)*\n• *Dólar global (DXY):* 106,1 (estável)\n• *Juros EUA 10 anos:* 4,95% ▲\n• *Nasdaq futuro:* +0,6% ▲\n\n*Destaque do dia*\nConfiança do consumidor nos EUA, às 12h' },
+    { id: 'pq1', titulo: 'Por que o dólar caiu hoje', em: '2026-12-14T13:10:00-03:00', publicadoEm: '2026-12-14T13:10:00-03:00',
     texto: '*POR QUE O DÓLAR CAI HOJE - 14/12*\n\n• *Exterior:* dólar perde força lá fora depois da confiança do consumidor americano vir abaixo do esperado.\n• *Brasil:* investidor estrangeiro segue trazendo recursos para a bolsa, o que ajuda o real.' }] };
   for (const [nome, w, h] of [['iPhone 16', 393, 759], ['iPhone 16 Pro Max', 430, 836]]) {
     const { p, ctx } = await abrir(w, h, { 'spot-vencs': conta, 'spot-ag3-visto': 'ult:conf-eua' });
@@ -127,7 +130,13 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
       const s1 = await st(); ok(s1 && s1.at === 1, 'tocar à direita passa para o próximo');
       await p.mouse.click(30, 640); await p.waitForTimeout(300);
       const s2 = await st(); ok(s2 && s2.at === 0, 'tocar à esquerda volta');
-      let sa = s2; for (let i = 0; i < 12 && sa && !sa.agenda; i++) { await p.mouse.click(370, 640); await p.waitForTimeout(250); sa = await st(); }
+      const vistos = []; let sa = s2; for (let i = 0; i < 12 && sa && !sa.agenda; i++) {
+        vistos.push(await p.evaluate(() => { const el = document.querySelector('#ag3-st'); return { eti: (el.querySelector('.st-eti') || {}).textContent || '', h3: (el.querySelector('.st-c h3') || {}).textContent || '', ouvir: !!el.querySelector('.st-play[data-st-ouvir]'), nums: [...el.querySelectorAll('.st-nums small')].map(x => x.textContent), cor: el.querySelectorAll('.st-nums b.c-up, .st-nums b.c-dn').length }; }));
+        await p.mouse.click(370, 640); await p.waitForTimeout(250); sa = await st(); }
+      const ho = vistos.map(v => v.eti.split(' · ')[0]).map(h => +h.replace('h', '.')), au = vistos.filter(v => /Áudio do Diego/.test(v.eti))[0], exv = vistos.filter(v => /Expectativa do dólar/.test(v.h3))[0];
+      ok(ho.every((h, i) => !i || h >= ho[i - 1]), 'os itens da Mesa seguem a hora do dia: ' + vistos.map(v => v.eti.split(' · ')[0]).join(' '));
+      ok(au && au.ouvir && /^9h03/.test(au.eti), 'o áudio da manhã entra na sequência, na hora dele, com o botão de ouvir');
+      ok(exv && exv.nums.join('|') === 'DXY|Juros EUA|Nasdaq' && exv.cor === 0, 'a Expectativa do dólar mostra os termômetros, sem cor de dólar: ' + JSON.stringify(exv));
       ok(sa && sa.agenda && /Agenda · 1 de \d+/.test(sa.rot) && /Fechamento do dólar/.test(sa.h3), 'depois da Mesa vem a Agenda (o fechamento das 17h primeiro): ' + (sa && sa.rot) + ' | ' + (sa && sa.h3));
       ok(sa && !/feche o c[âa]mbio|\bACC\b|\bACE\b|\bNDF\b|D\+\d/i.test(sa.txt), 'Stories: tom sem "feche o câmbio", produto ou prazo');
       await p.click('#ag3-st .st-x'); await p.waitForTimeout(300);
