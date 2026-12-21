@@ -21,7 +21,7 @@
     "fonte": "InfoMoney",
     "fonteUrl": null
   },
-  "resumo": null,
+  "resumo": "O dólar fechou em leve queda de 0,06%, na terceira baixa seguida, depois de devolver à tarde o avanço da manhã. O Focus elevou a projeção para a moeda e a balança semanal teve superávit.",
   "serie": [
     {
       "id": "p0903",
@@ -286,5 +286,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-21T17:50:50-03:00"
+  "atualizadoEm": "2026-12-21T17:51:04-03:00"
 }
