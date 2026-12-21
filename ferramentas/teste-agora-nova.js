@@ -90,6 +90,15 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
     for (let i = 0; i < 45 && !rf; i++) { rf = await p.evaluate(() => { const t = (document.querySelector('#conversa .cv-txt') || {}).textContent || ''; return /Por enquanto é isso/.test(t) ? ((document.querySelector('#conversa .cv-rot') || {}).textContent || '').trim() : ''; }); if (!rf) { await p.clock.runFor(4000); await p.waitForTimeout(120); } }
     ok(rf === 'sem dado novo', 'a última fala do pregão tem o rótulo "sem dado novo" (não "por enquanto"): ' + rf);
     await ctx.close(); }
+  // 1c. 21/12 (Diego, 12h24): com o dedo no gráfico, os marcos do alto somem para não embolar com a linha do dedo
+  { const { p, ctx } = await abrir(393, 759, { 'spot-vencs': conta, 'spot-ag3-visto': 'ult:conf-eua' });
+    const fb = await (await p.$('#fig')).boundingBox();
+    const antes = await p.evaluate(() => { const m = document.querySelector('#p-agora .ag3-marcos'); return m ? getComputedStyle(m).visibility : 'sem'; });
+    await p.mouse.move(fb.x + fb.width * 0.3, fb.y + fb.height * 0.6); await p.mouse.down(); await p.mouse.move(fb.x + fb.width * 0.4, fb.y + fb.height * 0.6, { steps: 4 });
+    const durante = await p.evaluate(() => { const m = document.querySelector('#p-agora .ag3-marcos'), i = document.querySelector('#p-agora .arr-info'); return { m: m ? getComputedStyle(m).visibility : 'sem', info: !!(i && i.textContent.trim()) }; });
+    await p.mouse.up(); await p.waitForTimeout(200);
+    ok(antes === 'visible' && durante.m === 'hidden' && durante.info, 'com o dedo no gráfico, os marcos do alto somem e fica só a linha do dedo: ' + JSON.stringify({ antes, durante }));
+    await ctx.close(); }
   // 2. O + mostra o período, a faixa do dia, Selic e Fed
   { const { p, ctx } = await abrir(393, 759, { 'spot-vencs': conta, 'spot-ag3-visto': 'ult:conf-eua' });
     await p.click('#p-agora [data-dobra]'); await p.waitForTimeout(500);
@@ -149,7 +158,7 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
         vistos.push(await p.evaluate(() => { const el = document.querySelector('#ag3-st'); return { eti: (el.querySelector('.st-eti') || {}).textContent || '', h3: (el.querySelector('.st-c h3') || {}).textContent || '', ouvir: !!el.querySelector('.st-play[data-st-tocar]'), nums: [...el.querySelectorAll('.st-nums small')].map(x => x.textContent), cor: el.querySelectorAll('.st-nums b.c-up, .st-nums b.c-dn').length }; }));
         await p.mouse.click(370, 640); await p.waitForTimeout(250); sa = await st(); }
       const ho = vistos.map(v => v.eti.split(' · ')[0]).map(h => +h.replace('h', '.')), au = vistos.filter(v => /Áudio do Diego/.test(v.eti))[0], exv = vistos.filter(v => /Expectativa do dólar/.test(v.h3))[0];
-      ok(ho.every((h, i) => !i || h >= ho[i - 1]), 'os itens da Mesa seguem a hora do dia: ' + vistos.map(v => v.eti.split(' · ')[0]).join(' '));
+      ok(ho.every((h, i) => !i || h <= ho[i - 1]), 'os itens da Mesa vão do mais recente ao mais antigo (Diego, 21/12): ' + vistos.map(v => v.eti.split(' · ')[0]).join(' '));
       ok(au && au.ouvir && /^9h03/.test(au.eti), 'o áudio da manhã entra na sequência, na hora dele, com o botão de ouvir');
       ok(exv && exv.nums.join('|') === 'DXY|Juros EUA|Nasdaq' && exv.cor === 0, 'a Expectativa do dólar mostra os termômetros, sem cor de dólar: ' + JSON.stringify(exv));
       ok(sa && sa.agenda && /Agenda · 1 de \d+/.test(sa.rot) && /Fechamento do dólar/.test(sa.h3), 'depois da Mesa vem a Agenda (o fechamento das 17h primeiro): ' + (sa && sa.rot) + ' | ' + (sa && sa.h3));
