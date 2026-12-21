@@ -87,7 +87,12 @@
       "tipo": "dados-br",
       "titulo": "Boletim Focus",
       "descricao": "Projeções semanais do mercado para dólar, inflação, juros e PIB, reunidas pelo Banco Central.",
-      "fonte": "Banco Central"
+      "fonte": "Banco Central",
+      "resultado": {
+        "frase": "Mercado sobe a projeção do dólar para 2026 e 2027; inflação de 2027 vai a 5,38% e Selic recua a 12,75%",
+        "em": "2026-12-21T08:29:00-03:00",
+        "fonte": "InfoMoney"
+      }
     },
     {
       "id": "a2",
@@ -243,5 +248,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-21T07:00:40-03:00"
+  "atualizadoEm": "2026-12-21T08:55:49-03:00"
 }
