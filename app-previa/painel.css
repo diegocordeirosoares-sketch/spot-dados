@@ -4066,3 +4066,6 @@ body.em-web.ag3 .fita-graf.arrastando .ag3-marcos{visibility:hidden}
 #ag3-st.st-aperta3 .st-proj span{padding-top:7px;padding-bottom:7px}
 #ag3-st.st-aperta3 .st-proj small{margin-bottom:5px}
 #ag3-st.st-aperta3 .st-proj em{margin-top:4px}
+/* 21/12 (Diego): bolinha azul no que ainda não foi visto, na Mesa e na Agenda novas */
+body.ag3 .me3-c small .nv,body.ag3 .me3-eti .nv,body.ag3 .me3-audio small .nv{display:inline-block;width:7px;height:7px;border-radius:50%;background:#4F86C6;margin:0 6px 1px 0;vertical-align:middle;box-shadow:0 0 0 3px rgba(79,134,198,.18)}
+body.ag3 .me3-li.me3-nv .me3-c b{color:#fff}

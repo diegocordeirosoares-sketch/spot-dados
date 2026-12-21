@@ -209,6 +209,25 @@ const txt = (p, s) => p.evaluate(s => { const e = document.querySelector(s); ret
     }
     DIEGO.textos[0].texto = orig; DIEGO.textos.pop(); }
 
+  // ---------- 3c. 21/12 (Diego): o que não foi visto tem a bolinha azul; o $pot vai à 1ª linha não vista e, depois de ver, passa à próxima ----------
+  ({ ctx, p } = await abrir(b, null));
+  await p.click('#t-mesa'); await p.waitForTimeout(1500);
+  const estM = () => p.evaluate(() => { const sw = document.querySelector('.sw'), b = sw && sw.querySelector('.sw-botao').getBoundingClientRect();
+    const ls = [...document.querySelectorAll('#p-mesa .me3-li')].map(l => { const r = l.getBoundingClientRect(); return { t: l.querySelector('b').textContent, nv: l.classList.contains('me3-nv') && !!l.querySelector('.nv'), top: r.top, bot: r.bottom }; });
+    const cy = b ? b.top + b.height / 2 : -1, emLinha = ls.findIndex(l => cy >= l.top && cy <= l.bot);
+    return { ls, guia: !!(sw && sw.classList.contains('guia')), emLinha, hero: !!document.querySelector('#p-mesa .me3-hero .me3-eti .nv'), audio: !!document.querySelector('#p-mesa .me3-audio .nv') }; });
+  let m0 = await estM();
+  ok(m0.ls.length >= 2 && m0.ls.every(l => l.nv) && m0.hero && m0.audio, 'Mesa: o que ainda não foi visto hoje tem a bolinha azul (Expectativa, áudio e Fatos do dia): ' + m0.ls.map(l => l.nv ? '•' : '·').join(''));
+  ok(m0.guia && m0.emLinha === 0, 'Mesa: o $pot vai até a 1ª notícia não vista (' + (m0.ls[0] || {}).t + '), na linha dela (linha ' + m0.emLinha + ')');
+  await p.click('#p-mesa .me3-li >> nth=0'); await p.waitForTimeout(800); await p.click('#ag3-st .st-x'); await p.waitForTimeout(800);
+  await p.evaluate(() => { const r = document.getElementById('rolagem'); r.scrollTop += 220; }); await p.waitForTimeout(1500);
+  let m1 = await estM();
+  ok(!m1.ls[0].nv && m1.ls[1].nv && m1.guia && m1.emLinha === 1, 'Mesa: depois de ver, a bolinha sai e o $pot passa à próxima não vista (' + (m1.ls[1] || {}).t + ', linha ' + m1.emLinha + ')');
+  await p.click('#t-vem'); await p.waitForTimeout(1200);
+  const vv = await p.evaluate(() => [...document.querySelectorAll('#p-vem .me3-li.feito')].map(l => ({ t: l.querySelector('b').textContent, nv: !!l.querySelector('.nv'), res: !/Aguardando/.test(l.textContent) })));
+  ok(vv.length && vv.every(v => v.nv === (v.res && v.t !== m0.ls[0].t)), 'Agenda: "Já divulgados" com resultado e ainda não visto têm a bolinha; o que já foi visto na Mesa, não: ' + JSON.stringify(vv.map(v => [v.t.slice(0, 18), v.nv])));
+  await ctx.close();
+
   // ---------- 4. iPhone SE: nada vaza para o lado ----------
   ({ ctx, p } = await abrir(b, null, { width: 375, height: 647 }));
   for (const t of ['#t-mesa', '#t-vem']) {

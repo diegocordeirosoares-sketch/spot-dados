@@ -853,7 +853,10 @@
     ['play', 'pause', 'timeupdate', 'ended'].forEach(function (ev) { au.addEventListener(ev, marca); });
     au.play().catch(function () {});
   }
-  function fecharStoriesAg3() { pararAudioAg3(); var el = document.getElementById('ag3-st'); if (el) el.remove(); ST_AG3 = null; document.body.classList.remove('ag3-st-on'); try { colocarSpot(); } catch (e) {} }
+  function fecharStoriesAg3() { pararAudioAg3(); var el = document.getElementById('ag3-st'); if (el) el.remove(); ST_AG3 = null; document.body.classList.remove('ag3-st-on');
+    // o que foi visto perde a bolinha, e o $pot passa à próxima notícia ainda não vista
+    try { if (estado.dados && estado.aba === 'mesa') renderMesa3(estado.dados); else if (estado.dados && estado.aba === 'vem') renderVem3(estado.dados); } catch (e) {}
+    try { colocarSpot(); } catch (e) {} }
 
   // 20/12 tarde (Diego: "a proposta é outra"): cada item segue o modelo aprovado: rótulo (hora · tipo · país), título em
   // serifa, números lado a lado (saiu / esperado / dólar), o texto do efeito e o quadro Meu objetivo com o resumo da
@@ -1010,7 +1013,7 @@
     var rotM = nm ? 'Mesa · ' + (ehM ? (st.i + 1) + ' de ' + nm : 'vista') : '', rotA = na ? 'Agenda' + (ehM ? '' : ' · ' + (st.i - nm + 1) + ' de ' + na) : '';
     var corpo = '', fala = '', bts = '', foto = null;
     if (ehM) {
-      if (s.midia) { corpo = slideAudioAg3(s.midia); foto = { url: 'imagens/atalho-microfone.jpg' }; }
+      if (s.midia) { corpo = slideAudioAg3(s.midia); marcarAberto('md:' + s.midia.id); foto = { url: 'imagens/atalho-microfone.jpg' }; }
       else { corpo = slideMesaAg3(s.chave); marcarAberto(s.chave); foto = fotoStoryAg3(s.chave); }
       fala = s.midia ? 'Toque no play para ouvir aqui. Para sair, toque no X ou deslize para baixo.' : st.i === 0 ? 'Toque do lado para passar.' + (na ? ' Depois da Mesa vem a Agenda.' : '') : st.i === nm - 1 && na ? 'Depois deste, a Agenda do dia.' : 'Toque à direita para o próximo, à esquerda para voltar.';
       // 21/12 (Diego: "sobre o envio do áudio, sim"): o Story do áudio também tem o Enviar (imagem e vídeo do áudio)
@@ -3860,6 +3863,8 @@
     var p = $('#p-mesa'); if (!p) return;
     var dm = diasDaMesaAg3(d), dias = dm.dias, dia = dm.dia, x = dias.filter(function (y) { return y.data === dia; })[0], s = (x && x.d && x.d.serie) || [];
     var sl = slidesMesaAg3(dia), html = mesaTopo2(d, dias, dia);
+    // 21/12 (Diego): o que a pessoa ainda não viu hoje fica com a bolinha azul, e o $pot vai até ele (guiaMesa)
+    var vistos = abertosMesa().k, ehHj = dia === hojeBR(), nv = function (k) { return ehHj && k && vistos.indexOf(k) < 0 ? '<i class="nv" aria-label="ainda não visto"></i>' : ''; };
     var ex = null, au = null;
     sl.forEach(function (it) { var ln = linhaMesaAg3(it); it.ln = ln; if (ln && ln.exp) ex = it; if (it.midia) au = it; });
     // destaque: a Expectativa do dia e o áudio do Diego
@@ -3869,7 +3874,7 @@
         var e = expectativaDoTexto(ex.ln.t.texto), ft = null; try { ft = fotoDaChave(ex.chave); } catch (z) {}
         html += '<button type="button" class="me3-hero" data-ag3-st="' + esc(ex.chave) + '" data-ag3-dia="' + dia + '" data-mesa-item="' + esc(ex.chave) + '">' +
           '<span class="me3-foto" aria-hidden="true" style="background-image:url(&quot;' + esc((ft && ft.url) || 'imagens/atalho-nota.jpg') + '&quot;)"></span>' +
-          '<span class="me3-eti">' + esc(horaDe(ex.em)) + ' · Expectativa do dólar</span>' +
+          '<span class="me3-eti">' + nv(ex.chave) + esc(horaDe(ex.em)) + ' · Expectativa do dólar</span>' +
           '<b class="me3-tit">' + esc(e.destaque ? 'Destaque do dia: ' + e.destaque : 'O que esperar do dólar hoje') + '</b>' +
           (e.termo.length ? '<span class="me3-termo">' + e.termo.slice(0, 3).map(function (q) { return '<span><small>' + esc(q.k) + '</small><b>' + esc(q.v) + '</b></span>'; }).join('') + '</span>' : '') +
           '<span class="me3-ver">Ver a sequência do dia' + SETA_D + '</span></button>';
@@ -3877,7 +3882,7 @@
       if (au) {
         var m = au.midia;
         html += '<button type="button" class="me3-audio" data-midia="' + esc(m.id) + '"><img src="imagens/diego.jpg" alt="" width="44" height="44">' +
-          '<span><small>' + esc(horaDe(m.em)) + ' · Áudio do Diego</small><b>' + esc(au.ln.tit) + '</b></span>' +
+          '<span><small>' + nv('md:' + m.id) + esc(horaDe(m.em)) + ' · Áudio do Diego</small><b>' + esc(au.ln.tit) + '</b></span>' +
           '<span class="me3-dur">' + esc(m.dur || '') + '</span><i class="me3-play" aria-hidden="true"></i></button>';
       }
       html += '</section>';
@@ -3890,7 +3895,8 @@
     html += lin.length ? lin.map(function (it) {
       var v = s.length && it.em ? valorEm(s, it.em) : null;
       var at = it.video ? 'data-midia="' + esc(it.video.id) + '"' : 'data-ag3-st="' + esc(it.chave) + '" data-ag3-dia="' + dia + '" data-mesa-item="' + esc(it.chave) + '"';
-      return '<button type="button" class="me3-li" ' + at + '><span class="me3-h">' + esc(it.em ? horaDe(it.em) : '') + '</span><span class="me3-c"><small>' + esc(it.ln.tag) + '</small><b>' + esc(it.ln.tit) + '</b>' +
+      var dot = nv(it.video ? 'md:' + it.video.id : it.chave);
+      return '<button type="button" class="me3-li' + (dot ? ' me3-nv' : '') + '" ' + at + '><span class="me3-h">' + esc(it.em ? horaDe(it.em) : '') + '</span><span class="me3-c"><small>' + dot + esc(it.ln.tag) + '</small><b>' + esc(it.ln.tit) + '</b>' +
         (it.ln.sub ? '<em>' + esc(it.ln.sub) + '</em>' : '') + (v != null ? '<i>dólar R$ ' + F.num(Math.round(v * 1000) / 1000, 3) + '</i>' : '') + '</span>' + SETA_D + '</button>';
     }).join('') : '<p class="fl-vazio">Nada marcado neste dia.</p>';
     html += '</section><button type="button" class="vm-link" data-ir-consulta><span><b>Fechamentos e indicadores</b><small>Fechamento, PTAX e No Radar</small></span>' + SETA_D + '</button>' + RODAPE;
@@ -3925,12 +3931,13 @@
     } else html += '<div class="vm3-dest vazio"><b class="vm-nome">Nada mais na agenda por enquanto</b><span class="vm3-desc">A agenda do próximo dia sai cedo, na página das 6h.</span></div>';
     // os resultados de hoje estão nos Stories da Mesa
     if (feitos.length) html += '<section class="me3-lista ag3-bloco"><h2 class="me3-h">Já divulgados<small>' + feitos.length + (feitos.length === 1 ? ' resultado' : ' resultados') + '</small></h2>' + feitos.map(function (e) {
-      var fr = e.resultado ? L.fraseEvento(e) : null, k = 'ft:' + hojeData(d) + ':' + e.id;
-      return '<button type="button" class="me3-li feito" data-ag3-st="' + esc(k) + '" data-ag3-dia="' + hojeData(d) + '"><span class="me3-h">' + esc(horaDe(e.em)) + '</span><span class="me3-c">' + (e.pais ? '<small>' + pais(e) + '</small>' : '') + '<b>' + esc(semEmoji(e.titulo)) + '</b>' +
+      var fr = e.resultado ? L.fraseEvento(e) : null, k = 'ft:' + hojeData(d) + ':' + e.id, dot = e.resultado && hojeData(d) === hojeBR() && abertosMesa().k.indexOf(k) < 0 ? '<i class="nv" aria-label="ainda não visto"></i>' : '';
+      return '<button type="button" class="me3-li feito' + (dot ? ' me3-nv' : '') + '" data-ag3-st="' + esc(k) + '" data-ag3-dia="' + hojeData(d) + '"><span class="me3-h">' + esc(horaDe(e.em)) + '</span><span class="me3-c">' + (e.pais || dot ? '<small>' + dot + (e.pais ? pais(e) : 'Resultado') + '</small>' : '') + '<b>' + esc(semEmoji(e.titulo)) + '</b>' +
         (fr ? '<em>' + fr.map(function (x) { return x.t != null ? esc(x.t) : '<strong>' + esc(x.n) + '</strong>'; }).join('') + '</em>' : !e.resultado ? '<em>Aguardando o resultado</em>' : '') + '</span>' + SETA_D + '</button>';
     }).join('') + '</section>';
     html += '<button type="button" class="vm-link" data-ir-consulta>' + (I.info || '') + '<span><b>Dados para consulta</b><small>Fechamento, PTAX e No Radar</small></span>' + SETA_D + '</button>' + RODAPE_ABA;
     $('#p-vem').innerHTML = '<div class="vm3">' + html + '</div>';
+    if (EM_WEB) setTimeout(guiaMesa, 0);
   }
   document.addEventListener('click', function (e) {
     if (!AG3 || !e.target.closest) return; var b = e.target.closest('[data-ag3-st]'); if (!b || b.closest('#ag3-st')) return;
@@ -4417,7 +4424,7 @@
     if (EM_WEB && e.target.closest('[data-painel]')) { folhaPainel(); return; }
     var pn = EM_WEB && e.target.closest('[data-pn]'); if (pn) { acaoPainel(pn.getAttribute('data-pn')); return; }
     var fi = e.target.closest('[data-fita]'); if (fi) { conta('toque/fita-' + fi.dataset.fita); trocarFita(fi.dataset.fita); return; }
-    var md = e.target.closest('[data-midia]'); if (md) { conta('toque/' + (/^au-/.test(md.dataset.midia) ? 'audio' : 'video') + '-' + (md.closest('.fita-midia') ? 'grafico' : md.closest('#p-mesa') ? 'mesa' : 'lista')); abrirMidia(md.dataset.midia); return; }
+    var md = e.target.closest('[data-midia]'); if (md) { conta('toque/' + (/^au-/.test(md.dataset.midia) ? 'audio' : 'video') + '-' + (md.closest('.fita-midia') ? 'grafico' : md.closest('#p-mesa') ? 'mesa' : 'lista')); marcarAberto('md:' + md.dataset.midia); if (AG3 && estado.dados && md.closest('#p-mesa')) setTimeout(function () { renderMesa3(estado.dados); }, 0); abrirMidia(md.dataset.midia); return; }
     var mf = e.target.closest('[data-mesa-filtro]'); if (mf) { conta('toque/mesa-filtro-' + mf.dataset.mesaFiltro); estado.mesaFiltro = mf.dataset.mesaFiltro; renderMesa(estado.dados); return; }
     var me = EM_WEB && e.target.closest('[data-mesa-enviar]'); if (me) { e.preventDefault(); e.stopPropagation(); conta('toque/mesa-linha-enviar'); enviarCartao(infoDaLinha(me.dataset.mesaEnviar)); return; }
     var mi = e.target.closest('[data-mesa-item]'); if (mi) { abrirItemMesa(mi.dataset.mesaItem); return; }
@@ -6785,7 +6792,7 @@
   // ele desce pequeno para perto da fala; na Mesa, fica pequeno ao lado da seta da primeira linha não lida que está à
   // vista e passa para a próxima conforme ela lê. Lido tudo (ou fato já visto), volta ao lugar e ao tamanho de antes.
   var guiaAgora = false;
-  function guiaMesa() { if (estado.aba === 'mesa') reposicionar(120); }
+  function guiaMesa() { if (estado.aba === 'mesa' || (AG3 && estado.aba === 'vem')) reposicionar(120); }
   function alvoGuia() {
     if (!EM_WEB || !spot || web.pos) return null;
     var rr = $('#rolagem').getBoundingClientRect(), dk = $('.doca'), fundo = dk ? Math.min(dk.getBoundingClientRect().top, innerHeight - dk.offsetHeight - 12) : innerHeight;
@@ -6798,6 +6805,12 @@
       return alv && aVista(alv, 4) ? { el: alv, tipo: web.alvoAg3 === 'ponto' ? 'ponto' : 'texto' } : null; }
     if (estado.aba === 'agora' && AG3) return null; // 20/12: na Agora nova o $pot já fica ao lado da fala
     if (estado.aba === 'agora' && guiaAgora) { var cr = document.querySelector('#conversa .cv-linha .cv-rot'); return cr && aVista(cr, 30) ? { el: cr, tipo: 'agora' } : null; }
+    // 21/12 (Diego): na Mesa e na Agenda novas, o $pot vai à 1ª linha ainda não vista (bolinha azul); ao ver, passa à próxima
+    if (AG3 && (estado.aba === 'mesa' || estado.aba === 'vem') && !ST_AG3) {
+      var ls3 = document.querySelectorAll(estado.aba === 'mesa' ? '#p-mesa .me3-li.me3-nv' : '#p-vem .me3-li.me3-nv');
+      for (var j = 0; j < ls3.length; j++) if (aVista(ls3[j], 0)) return { el: ls3[j].querySelector('.ag2-seta') || ls3[j], linha: ls3[j], tipo: 'mesa' };
+      return null;
+    }
     if (estado.aba === 'mesa') {
       var nv = document.querySelectorAll('#p-mesa .ev-mexeu .nv');
       for (var i = 0; i < nv.length; i++) { var row = nv[i].closest('.ev-mexeu'); if (row && aVista(row, 0)) return { el: row.querySelector('.mc-env') || row, linha: row, tipo: 'mesa' }; }
@@ -6812,9 +6825,10 @@
     while ((n = tw.nextNode())) { rg.selectNodeContents(n); var rs = rg.getClientRects(); for (var k = 0; k < rs.length; k++) { var r = rs[k]; if (r.width && r.bottom > rr.top && r.top < rr.bottom) cx.push([r.left - 4, r.top - 2, r.right + 4, r.bottom + 2]); } }
     pane.querySelectorAll('img, svg, canvas, button, .mc-env, .nv, hr').forEach(function (el) {
       if (el.closest('.sw') || (el.tagName === 'svg' && el.parentNode.closest('svg'))) return;
+      if (el.classList.contains('me3-li')) return; // 21/12: a linha da Mesa/Agenda nova é um botão inteiro; contam as letras, a bolinha e a seta
       var r = el.getBoundingClientRect(); if (r.width > 1 && r.height > 1 && r.bottom > rr.top && r.top < rr.bottom) cx.push([r.left - 4, r.top - 4, r.right + 4, r.bottom + 4]);
     });
-    pane.querySelectorAll('li').forEach(function (li) { var r = li.getBoundingClientRect(); if (r.height && r.bottom > rr.top && r.top < rr.bottom) cx.push([r.left, r.bottom - 2, r.right, r.bottom + 2]); }); // fio entre linhas
+    pane.querySelectorAll('li, .me3-li').forEach(function (li) { var r = li.getBoundingClientRect(); if (r.height && r.bottom > rr.top && r.top < rr.bottom) cx.push([r.left, r.bottom - 2, r.right, r.bottom + 2]); }); // fio entre linhas
     return cx;
   }
   function medirVis() {
