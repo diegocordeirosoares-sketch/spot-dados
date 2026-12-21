@@ -20,7 +20,7 @@
   function limparApelido(a) { return String(a || '').trim().replace(/^@+/, '').replace(/\s+/g, ' ').slice(0, 24).replace(/[<>"'`\\]/g, ''); }
   function apelido() { var r = lerArroba(); return r && r.a ? r.a : limparApelido(ler('spot-apelido')); }
   // ---------- nome e @ (18/12) ----------
-  function limparNome(n) { return String(n || '').replace(/[<>"'`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40); }
+  function limparNome(n) { return String(n || '').replace(/[’´`]/g, "'").replace(/[<>"\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40); }
   function semAcento(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
   // @ de 3 a 20 letras: a-z, 0-9, ponto e sublinhado, sem começar ou terminar com ponto (o servidor usa a mesma regra)
   function normArroba(a) {
@@ -66,7 +66,8 @@
     VERSAO_TERMOS: VERSAO_TERMOS,
     apelido: apelido,
     nome: function () { return limparNome(ler('spot-nome')); },
-    definirNome: function (n) { n = limparNome(n); por('spot-nome', n || null); return n; },
+    // 21/12 (Diego): só nome de pessoa ou apelido (lib/nome.js); símbolo, número ou palavrão não é guardado
+    definirNome: function (n) { n = limparNome(n); if (n && window.SpotNome && SpotNome.ver(n).motivo) return ''; por('spot-nome', n || null); return n; },
     normArroba: normArroba, arrobaValido: arrobaValido, sugerirArroba: sugerirArroba,
     // @ reservado no servidor ('' se ainda não tem)
     arroba: function () { var r = lerArroba(); return r && r.a ? r.a : ''; },

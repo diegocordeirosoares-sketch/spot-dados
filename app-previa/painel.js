@@ -6232,12 +6232,13 @@
         if (!SC.arrobaValido(a)) { st.textContent = 'Use de 3 a 20 letras ou números. Pode ter ponto e _.'; return; }
         tv = setTimeout(function () { SC.verArroba(a).then(function (j) { if (n !== vez) return; st.textContent = j.erro ? 'Sem internet agora. Confiro o @ quando ela voltar.' : j.livre ? '@' + j.arroba + (j.seu ? ' é seu.' : ' está livre.') : '@' + (j.arroba || a) + ' já tem dono.' + (j.sugestoes && j.sugestoes.length ? ' Que tal @' + j.sugestoes.join(', @') + '?' : ''); }); }, 450);
       };
-      nm.oninput = function () { msg.textContent = ''; if (!manual) { inp.value = SC.sugerirArroba(nm.value); conferir(); } };
+      nm.oninput = function () { var ruim = window.SpotNome && SpotNome.ver(nm.value).motivo === 'nao'; msg.textContent = ruim ? SpotNome.RECADO : ''; if (!manual) { inp.value = ruim ? '' : SC.sugerirArroba(nm.value); conferir(); } };
       inp.oninput = function () { msg.textContent = ''; manual = !!inp.value; conferir(); };
       nm.onkeydown = function (e) { if (e.key === 'Enter') inp.focus(); };
       inp.onkeydown = function (e) { if (e.key === 'Enter') bt.click(); };
       if (inp.value) conferir();
       bt.onclick = function () {
+        if (window.SpotNome && SpotNome.ver(nm.value).motivo === 'nao') { msg.textContent = SpotNome.RECADO; nm.focus(); return; }
         var n = SC.definirNome(nm.value), a = SC.normArroba(inp.value);
         if (!n && !a) { msg.textContent = 'Escreva o seu nome ou toque em ' + pularTxt + '.'; return; }
         if (!a || a === (SC.arroba && SC.arroba())) { conta('perfil/apelido'); return seguir('apelido'); }
@@ -6754,7 +6755,9 @@
       '<button type="button" class="fa3-ok" data-cvd-ir></button><p class="fa3-nota" data-cvd-st role="status">O seu nome aparece só para quem abrir o convite.</p></div>', true, 'clara');
     f.classList.add('fa3-folha');
     spotVivo(f.querySelector('.fa3-spot svg'), 'cvd-');
-    var i = f.querySelector('#cvd-nome'), b = f.querySelector('[data-cvd-ir]'), pinta = function () { var n = SpotConvite.limpar(i.value); f.querySelector('[data-cvd-msg]').textContent = SpotConvite.texto(n); b.textContent = n ? 'Enviar convite' : 'Enviar sem nome'; };
+    var i = f.querySelector('#cvd-nome'), b = f.querySelector('[data-cvd-ir]'), st0 = f.querySelector('[data-cvd-st]'), nota = st0.textContent, pinta = function () {
+      var n = SpotConvite.limpar(i.value), ruim = SpotNome.ver(i.value).motivo === 'nao'; f.querySelector('[data-cvd-msg]').textContent = SpotConvite.texto(n);
+      b.textContent = n || ruim ? 'Enviar convite' : 'Enviar sem nome'; b.disabled = ruim; st0.textContent = ruim ? SpotNome.RECADO : nota; st0.classList.toggle('cvd-ruim', ruim); };
     i.oninput = pinta; i.onkeydown = function (e) { if (e.key === 'Enter') i.blur(); }; pinta();
     b.onclick = function () {
       var n = SpotConvite.limpar(i.value), t = SpotConvite.texto(n), st = f.querySelector('[data-cvd-st]');

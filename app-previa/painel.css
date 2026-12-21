@@ -4062,6 +4062,7 @@ body.ag3 .mu3-trocar{display:block;width:100%;min-height:48px;margin-top:16px;bo
 /* 21/12 (Diego): o convite em nome de quem chama */
 .cvd-campo{display:block;background:#F1EEE8;border-radius:16px;padding:10px 14px}.cvd-campo span{display:block;font:500 12.5px Manrope,system-ui,sans-serif;color:#6B675F}
 .cvd-campo input{width:100%;border:0;outline:0;background:none;padding:3px 0 0;font:600 18px Manrope,system-ui,sans-serif;color:#17191B}.cvd-campo input::placeholder{font-weight:400;color:#8C887F}
+.fa3-nota.cvd-ruim{color:#B4261A;font-weight:500}
 .cvd-msg{margin:0;padding:12px 14px;border:1px solid #E3DFD7;border-radius:16px;font:400 14.5px/1.45 Manrope,system-ui,sans-serif;color:#3A3832;white-space:pre-line;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
 /* 21/12 noite (Diego: "deixar o Story como seria o post compartilhado"): mesmo conteúdo da imagem de Enviar, em telas.
    Cada pedaço é um .st-u; a altura dele é medida de verdade para dividir o assunto em telas (ver paginarStory) */

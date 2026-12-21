@@ -82,3 +82,8 @@ Vale para toda sequência de imagens (Stories 1080x1920 e feed 1080x1350) feita 
 
 - O toque em "Caro no ano ›" e no aviso abre um Story de tela cheia; a prévia de encaminhamento só aparece no "Enviar". No celular nenhuma letra fica abaixo de 13 px e nada rola (`teste-caro-tela.js`).
 - `historico/ano.json` depende do agendamento do GitHub, que atrasa horas. Em dia útil, depois das 13h, se falta a PTAX de hoje, o app (pelo `/consulta`) e o servidor (no Banco Central) pegam a PTAX **final**. Parcial nunca entra. Os dois completam a lista pela mesma regra (`teste-caro-barato.mjs`).
+
+## Nome de pessoa (21/12/2026)
+
+- Convite e Perfil da versão de teste usam `convite/nome.js` (cópia igual em `app-previa/lib/nome.js`): só letras de qualquer alfabeto, com apóstrofo e hífen entre letras; sem símbolo, número ou palavrão. O nome do link passa pela mesma regra; reprovado, o convite abre sem nome.
+- Palavrão se compara com a palavra inteira, nunca com um pedaço. Nome real barrado por engano é erro: entra na lista `REAIS` de `ferramentas/teste-convite.js` junto com a correção.

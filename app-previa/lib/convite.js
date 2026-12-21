@@ -4,12 +4,8 @@
 (function (raiz) {
   'use strict';
   var URL_CONVITE = 'https://app.mesadecambio.com.br/convite/', MAX = 24;
-  // nome que vem num link é texto de estranho: só letras, espaço, hífen e apóstrofo, até 24 letras
-  function limpar(n) {
-    var t = String(n == null ? '' : n).slice(0, 200); try { t = t.normalize('NFC'); } catch (e) {}
-    t = t.replace(/[’´`]/g, "'").replace(/[^\p{L}\p{M}' -]+/gu, ' ').replace(/\p{M}{2,}/gu, '').replace(/\s+/g, ' ').trim();
-    return Array.from(t).slice(0, MAX).join('').replace(/^[' -]+|[' -]+$/g, '');
-  }
+  // o nome do link pode ser trocado à mão: passa pela mesma regra de quem digita (nome.js); reprovado, o convite abre sem nome
+  function limpar(n) { return raiz.SpotNome.ver(n, MAX).nome; }
   function link(n) { n = limpar(n); return URL_CONVITE + (n ? '#de=' + encodeURIComponent(n) : ''); }
   function ler(hash) { var m = /(?:^#|&)de=([^&]*)/.exec(String(hash || '')); if (!m) return ''; try { return limpar(decodeURIComponent(m[1])); } catch (e) { return ''; } }
   function titulo(n) { n = limpar(n); return n ? n + ' te chamou para acompanhar o dólar' : 'Te chamaram para acompanhar o dólar'; }
