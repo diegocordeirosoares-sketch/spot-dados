@@ -228,6 +228,31 @@
   // ---------- Agora ----------
   // No app: o gráfico vira a Fita (Dia, Semana, Mês), sem os atalhos de Leitura e Dados e sem a foto no rodapé
   function legendaHTML(d) { return '<span class="leg-vista"><i></i>À vista</span><span class="leg-ontem"><i class="ontem"></i>' + refDia(d).Nome + '</span>' + (alertas().length ? '<span class="leg-aviso"><i></i>' + (alertas().length > 1 ? 'Seus avisos' : 'Seu aviso') + '</span>' : ''); }
+  // 21/12 (Diego aprovou): "Caro no ano ›" ao lado de "ontem 5,659"; o toque abre o cartão pronto para enviar.
+  // Usa a PTAX do último dia (EXTRA.ano), a mesma do cartão, para a tela e a imagem nunca se contradizerem.
+  function leituraCaro(dia) {
+    var r = window.SpotCaro && EXTRA.ano ? SpotCaro.ler(EXTRA.ano.pontos, dia) : null;
+    // PTAX parada há mais de uma semana: melhor não dizer nada
+    return r && (dia || Date.parse(hojeBR() + 'T12:00:00Z') - Date.parse(r.d + 'T12:00:00Z') <= 7 * 864e5) ? r : null;
+  }
+  function caroHTML() { var t = window.SpotCaro ? SpotCaro.rotulo(leituraCaro()) : ''; return t ? '<button type="button" data-caro aria-label="O dólar está caro ou barato? ' + t + '. Ver e enviar o cartão">' + t + '<em aria-hidden="true">›</em></button>' : ''; }
+  function pintarCaro() { var e = $('#p-agora .ag3-caro'); if (e) e.innerHTML = caroHTML(); }
+  function abrirCaro(dia) {
+    var r = leituraCaro(dia); if (!r || !(r.recorde || r.nivel)) return false;
+    var tit = r.recorde ? 'O ' + r.recorde + ' dólar em 3 meses' : 'O dólar está caro ou barato?', p = r.d.split('-').map(Number);
+    var ap = r.recorde ? 'PTAX de ' + new Date(Date.UTC(p[0], p[1] - 1, p[2], 12)).toLocaleDateString('pt-BR', { weekday: 'long', timeZone: 'UTC' }).replace('-feira', '') + ', ' + dataBR(r.d) : SpotCaro.apoio(r);
+    conta('toque/caro-' + (r.recorde || r.nivel));
+    enviarCartao({ data: r.d, manchete: tit, titulo: tit, numero: SpotCaro.rotulo(r), apoio: ap, leitura: r, hoje: hojeBR(),
+      texto: (r.recorde ? tit + ': R$ ' + F.num(r.v, 3) + ' (PTAX de ' + dataBR(r.d) + ').' : 'O dólar está caro ou barato? ' + SpotCaro.rotulo(r) + ': ' + ap.charAt(0).toLowerCase() + ap.slice(1) + '.') + '\n\nAcompanhe o dólar no app do $pot.' + LINKS_APP }, 'caro');
+    return true;
+  }
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-caro]')) abrirCaro(); });
+  // toque no aviso do celular (?caro=AAAA-MM-DD): abre o cartão daquele dia assim que a PTAX dele chegar
+  var caroPedido = /^\d{4}-\d{2}-\d{2}$/.test(params.get('caro') || '') ? params.get('caro') : null;
+  function caroDoAviso() {
+    if (!caroPedido || !AG3 || !estado.dados || !abrirCaro(caroPedido)) return;
+    caroPedido = null; try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  }
   function fitaHTML(d, vMin, vMax, ab) {
     var c = d.cotacao;
     // 15/12 (Diego): na Agora nova a legenda (À vista, Ontem, Seu aviso) fica embaixo do gráfico, ao lado dos botões;
@@ -239,7 +264,7 @@
         // 17/12 (Diego no TestFlight: "você sumiu com o +"): Semana, Mês e Ano têm o mesmo + do Dia, que abre a faixa do período
         (AG2 ? '<button type="button" class="stats-dobra per-dobra" data-dobra-per aria-expanded="' + !!estado.perAberto + '" aria-label="Faixa do período: início, mínima, máxima e variação"><i aria-hidden="true"></i></button>' : '') + '</div>' +
         (AG2 ? '<div class="per-stats' + (estado.perAberto ? '' : ' recolhido') + '"></div>' : '') : '') +
-      (AG3 ? '<div class="fita-faixa ag2-faixa"><div class="ag2-leg leg ag3-leg">' + (c.fechamentoAnterior ? '<span class="leg-ontem"><i class="ontem"></i>' + esc(refDia(d).nome) + ' ' + F.num(c.fechamentoAnterior, 3) + '</span>' : '') + '</div><div class="ag2-bts">' + botaoAlerta() + '<button type="button" class="stats-dobra" data-dobra aria-expanded="' + !!estado.statsAberto + '" aria-label="Faixa do dia, abertura, mínima e máxima"><span class="sr">' + faixaTxt + '</span><i aria-hidden="true"></i></button><button type="button" class="graf-env" data-graf-env aria-label="Enviar o gráfico do dia">' + I_ENVIAR + '</button></div></div><div class="ag2-stats">' :
+      (AG3 ? '<div class="fita-faixa ag2-faixa"><div class="ag2-leg leg ag3-leg">' + (c.fechamentoAnterior ? '<span class="leg-ontem"><i class="ontem"></i>' + esc(refDia(d).nome) + ' ' + F.num(c.fechamentoAnterior, 3) + '</span>' : '') + '<span class="ag3-caro">' + caroHTML() + '</span></div><div class="ag2-bts">' + botaoAlerta() + '<button type="button" class="stats-dobra" data-dobra aria-expanded="' + !!estado.statsAberto + '" aria-label="Faixa do dia, abertura, mínima e máxima"><span class="sr">' + faixaTxt + '</span><i aria-hidden="true"></i></button><button type="button" class="graf-env" data-graf-env aria-label="Enviar o gráfico do dia">' + I_ENVIAR + '</button></div></div><div class="ag2-stats">' :
       AG2 ? '<div class="fita-faixa ag2-faixa"><div class="ag2-leg leg">' + legendaHTML(d) + '</div><div class="ag2-bts">' + botaoAlerta() + '<button type="button" class="graf-env" data-graf-env aria-label="Enviar o gráfico do dia">' + I_ENVIAR + '</button><button type="button" class="stats-dobra" data-dobra aria-expanded="' + !!estado.statsAberto + '" aria-label="Faixa do dia, abertura, mínima e máxima"><span class="sr">' + faixaTxt + '</span><i aria-hidden="true"></i></button></div></div><div class="ag2-stats">' :
       '<div class="fita-faixa">' + (EM_WEB ? botaoAlerta() + '<button type="button" class="graf-env" data-graf-env aria-label="Enviar o gráfico do dia">' + I_ENVIAR + '</button>' : '') + '<button type="button" class="stats-dobra" data-dobra aria-expanded="' + !!estado.statsAberto + '">' + faixaTxt + '<i aria-hidden="true"></i></button>') +
       '<div class="stats' + (!estado.statsAberto ? ' recolhido' : '') + '">' +
@@ -786,7 +811,7 @@
       '</div><div><div class="fita-lista" id="fita-lista"></div>' + RODAPE + '</div></div>';
     document.body.classList.toggle('ag3-mais', !!estado.statsAberto);
     $('#p-agora').innerHTML = html;
-    dataAg3();
+    dataAg3(); setTimeout(caroDoAviso, 0);
     var gf = $('#p-agora .fita-graf'); if (gf) gf.insertAdjacentHTML('beforeend', (alertas().length ? '' : '<button type="button" class="ag3-anotar" data-avisos>' + CANDLE_AG3 + 'Anotar alerta</button>') + (tem ? '<span class="ag3-tag" aria-hidden="true">' + F.num(c.valor, 4) + '</span>' : ''));
     desenharGrafico();
     renderFitaLista();
@@ -3641,14 +3666,14 @@
     // 14/12 (Diego): decisão do Copom e Boletim Focus abrem com a imagem própria (Meta Selic com a escada do ano;
     // o quadro do Focus), na cara da Mesa; as outras telas da sequência seguem depois
     var especial = !comoRecado && imagemEspecial(info);
-    var feito = comoRecado === 'grafico' ? SpotCartaoImagem.grafico(info) : comoRecado === 'audio' ? (AG3 && info.quadro && SpotCartaoImagem.audioQuadro ? quadroDoAudio(info) : SpotCartaoImagem.audio(info).then(SpotCartaoImagem.emPe)) : comoRecado ? SpotCartaoImagem.recado(info).then(SpotCartaoImagem.emPe) : SpotCartaoImagem.stories(info);
+    var feito = comoRecado === 'caro' ? SpotCartaoImagem.caro(info) : comoRecado === 'grafico' ? SpotCartaoImagem.grafico(info) : comoRecado === 'audio' ? (AG3 && info.quadro && SpotCartaoImagem.audioQuadro ? quadroDoAudio(info) : SpotCartaoImagem.audio(info).then(SpotCartaoImagem.emPe)) : comoRecado ? SpotCartaoImagem.recado(info).then(SpotCartaoImagem.emPe) : SpotCartaoImagem.stories(info);
     if (especial) { var normais = feito; feito = especial.then(function (sp) { return normais.then(function (st) { return sp.concat((Array.isArray(st) ? st : [st]).slice(1)); }); }); }
     feito.then(function (res) {
       var blobs = (Array.isArray(res) ? res : [res]).filter(Boolean); if (!blobs.length) return;
       var blob = blobs[0], n = blobs.length;
       var nome = 'mesa-de-cambio-' + info.data + '.png', url = URL.createObjectURL(blob);
       var arqs = blobs.map(function (b, i) { return new File([b], nome.replace(/\.png$/, n > 1 ? '-' + (i + 1) + '.png' : '.png'), { type: 'image/png' }); }), urls = blobs.map(function (b, i) { return i ? URL.createObjectURL(b) : url; });
-      cartaoPronto = { file: arqs[0], files: arqs, urls: urls, url: url, texto: comoRecado === 'grafico' ? info.texto : comoRecado === 'audio' ? 'Ouça o áudio do Diego no app do $pot.' + LINKS_APP : 'Acompanhe o dólar com o $pot.' + LINKS_APP };
+      cartaoPronto = { file: arqs[0], files: arqs, urls: urls, url: url, texto: comoRecado === 'grafico' || comoRecado === 'caro' ? info.texto : comoRecado === 'audio' ? 'Ouça o áudio do Diego no app do $pot.' + LINKS_APP : 'Acompanhe o dólar com o $pot.' + LINKS_APP };
       var pode = navigator.canShare && navigator.canShare({ files: arqs });
       // 15/12 (Diego ficou preso na imagem em tela cheia): no iPhone, o link "Salvar a imagem" (href da imagem + download)
       // abria a imagem por cima do app, sem botão de voltar. Onde dá para compartilhar, salvar usa a folha do iPhone
@@ -3656,7 +3681,7 @@
       if (claro) {
         var alt = comoRecado === 'audio' ? 'Imagem do áudio do Diego' : 'Cartão da Mesa de Câmbio';
         // 15/12 (Diego): "Prévia de encaminhamento" do GPT: título, Stories ou Feed, a tira de imagens e, no pé, Salvar e Enviar
-        var temFeed = pode && (!comoRecado || comoRecado === 'grafico');
+        var temFeed = pode && (!comoRecado || comoRecado === 'grafico' || comoRecado === 'caro');
         var fc = AG2 ? abrirFolha('<div class="fc-nav pe-nav"><span></span><b>Prévia de encaminhamento</b><button type="button" class="fc-x" data-fechar aria-label="Fechar">' + I_X + '</button></div><div class="ilha ilha-form ilha-cartao pe2">' +
           '<h3 class="pe-tit">' + esc(semEmoji(info.manchete || (comoRecado === 'audio' ? 'Áudio do Diego' : 'Cartão da Mesa'))) + '</h3>' +
           (temFeed ? '<p class="pe-sub">Escolha o formato</p><div class="pe-fmt" role="tablist"><button type="button" role="tab" aria-selected="true" data-pe-fmt="stories">Stories</button><button type="button" role="tab" aria-selected="false" data-pe-fmt="feed" disabled>Feed</button></div>' : '') +
@@ -3675,7 +3700,7 @@
           (n > 1 ? (pode ? '<button class="folha-leve" type="button" data-cartao-ir data-cartao-salvar>Salvar as ' + n + '</button>' : urls.map(function (u, i) { return '<a class="folha-leve" href="' + u + '" download="' + arqs[i].name + '">Salvar a imagem ' + (i + 1) + '</a>'; }).join('')) : pode ? '<button class="folha-leve" type="button" data-cartao-ir data-cartao-salvar>Salvar a imagem</button>' : '<a class="folha-leve" href="' + url + '" download="' + nome + '">Salvar a imagem</a>') + '</div>', true, 'clara');
         // 12/12 (Diego aprovou): versão do feed (4:5) feita já ao abrir, para o toque compartilhar na hora (o iPhone exige)
         var bf = fc.querySelector('[data-cartao-feed]'), meu = cartaoPronto;
-        if (bf) (comoRecado === 'grafico' ? SpotCartaoImagem.grafico(info, 'feed') : SpotCartaoImagem.stories(info, 'feed')).then(function (r2) {
+        if (bf) (comoRecado === 'caro' ? SpotCartaoImagem.caro(info, 'feed') : comoRecado === 'grafico' ? SpotCartaoImagem.grafico(info, 'feed') : SpotCartaoImagem.stories(info, 'feed')).then(function (r2) {
           var bl2 = (Array.isArray(r2) ? r2 : [r2]).filter(Boolean); if (!bl2.length || cartaoPronto !== meu) return;
           meu.feed = bl2.map(function (b2, i) { return new File([b2], nome.replace(/\.png$/, '-feed' + (bl2.length > 1 ? '-' + (i + 1) : '') + '.png'), { type: 'image/png' }); });
           if (AG2) { var bfm = fc.querySelector('[data-pe-fmt="feed"]'); if (bfm) bfm.disabled = false; var sf = fc.querySelector('.pe-seq-feed'); if (sf) sf.innerHTML = bl2.map(function (b2, i) { return '<span class="cartao-um"><img src="' + URL.createObjectURL(b2) + '" alt="Versão do feed' + (bl2.length > 1 ? ', parte ' + (i + 1) : '') + '"></span>'; }).join(''); }
@@ -4326,6 +4351,7 @@
     if (x.focus) EXTRA.focus = x.focus;
     if (!estado.dados) return;
     if (estado.aba === 'agora') { desenharGrafico(); renderFitaLista(); }
+    if (AG3) { pintarCaro(); caroDoAviso(); }
     if (AG3 && estado.aba === 'meu') try { renderMeu(estado.dados); } catch (e) {}
     // 18/12: as datas guardadas do Fechamento chegam depois da primeira montagem da Consulta
     try { renderConsulta(estado.dados); } catch (e) {}

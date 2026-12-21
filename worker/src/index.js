@@ -15,6 +15,8 @@ const URL_DOLAR = 'https://economia.awesomeapi.com.br/json/last/USD-BRL';
 // preenche a linha do dia de 5 em 5 minutos desde as 9h quando o servidor ficou sem gravar.
 const URL_YAHOO = 'https://query1.finance.yahoo.com/v8/finance/chart/BRL=X?interval=5m&range=1d';
 import { liberado } from './trava.js';
+import { conferirCaro } from './caro.js';
+const URL_ANO = 'https://raw.githubusercontent.com/diegocordeirosoares-sketch/spot-dados/main/historico/ano.json';
 const URL_HOJE = 'https://raw.githubusercontent.com/diegocordeirosoares-sketch/spot-dados/main/hoje.json';
 // 14/12 (Diego): título dos avisos de texto novo, áudio novo e vários textos juntos (o corpo segue com o título, ex.: "Fechamento do câmbio - 14/12")
 export const TITULO_AVISO = 'Mesa de Câmbio • $pot avisa';
@@ -318,11 +320,13 @@ export async function tratar(req, env) {
     const sub = validarSub(b.sub); if (!sub) return json(req, { erro: 'inscrição inválida' }, 400);
     const chave = await chaveDe(sub.endpoint);
     const meta = { s: sub, a: validarAlertas(b.alertas), t: b.textos ? 1 : 0, u: Date.now() };
+    // 21/12: p = aparelho na versão de teste (/app-previa/, TestFlight). O app da loja não manda e fica sem.
+    if (b.previa === true) meta.p = 1;
     // 06/12: travas. Nada mudou = não grava de novo (poupa o limite diário do KV);
     // aviso de teste no máximo 1 por minuto por aparelho.
     const antes = await env.INSCRICOES.getWithMetadata(chave);
     const m0 = antes && antes.metadata;
-    const igual = m0 && m0.t === meta.t && JSON.stringify(m0.a || []) === JSON.stringify(meta.a) && m0.s && (sub.apns ? m0.s.endpoint === sub.endpoint : m0.s.keys && m0.s.keys.auth === sub.keys.auth);
+    const igual = m0 && m0.t === meta.t && !!m0.p === !!meta.p && JSON.stringify(m0.a || []) === JSON.stringify(meta.a) && m0.s && (sub.apns ? m0.s.endpoint === sub.endpoint : m0.s.keys && m0.s.keys.auth === sub.keys.auth);
     const testeRecente = m0 && m0.u && Date.now() - m0.u < 60000;
     if (!igual) { try { await gravar(env, chave, meta); } catch (e) { return json(req, { erro: 'grande' }, 413); } }
     let teste = null;
@@ -333,6 +337,12 @@ export async function tratar(req, env) {
     if (typeof b.endpoint !== 'string') return json(req, { erro: 'endpoint' }, 400);
     const r = await env.INSCRICOES.getWithMetadata(await chaveDe(b.endpoint));
     if (!r || !r.metadata) return json(req, { inscrito: false });
+    // 21/12: as duas versões perguntam isto ao abrir. Quem trocou o TestFlight pelo app da loja (o token é o mesmo)
+    // perde a marca de teste aqui; quem já estava na versão de teste ganha.
+    if (!!r.metadata.p !== (b.previa === true)) {
+      const meta = { ...r.metadata }; if (b.previa === true) meta.p = 1; else delete meta.p;
+      try { await gravar(env, await chaveDe(b.endpoint), meta); } catch (e) {}
+    }
     return json(req, { inscrito: true, alertas: (r.metadata.a || []).map((x) => ({ valor: x.v, dir: x.d })), textos: !!r.metadata.t });
   }
   if (u.pathname === '/cancelar') {
@@ -489,6 +499,25 @@ export async function rotina(env, agora = new Date(), fetcher = fetch) {
         }
       }
     } catch (e) { log.push('preço: ' + e.message); }
+  }
+
+  // 4) 21/12 (Diego): menor ou maior valor em 3 meses, com a PTAX do dia (sai por volta das 13h40). No máximo um aviso de
+  // cada tipo por mês, uns 7 por ano. Só para a versão de teste (meta.p) e só para quem recebe os avisos do Diego (meta.t).
+  if (h.dia >= 1 && h.dia <= 5 && h.min >= 13 * 60 && h.min <= 20 * 60) {
+    try {
+      const hoje = new Date(agora.getTime() - 3 * 3600e3).toISOString().slice(0, 10), est = await env.INSCRICOES.get('estado:caro', 'json');
+      if (!est || est.dia !== hoje) {
+        const r = conferirCaro((await pegarJSON(URL_ANO, fetcher)).pontos, est, hoje);
+        if (r) {
+          await env.INSCRICOES.put('estado:caro', JSON.stringify(r.est)); // antes de enviar: se falhar no meio, não repete
+          if (r.aviso) {
+            const quer = (await carregar()).filter((i) => i.meta.p && i.meta.t && !i.morta);
+            const msg = { titulo: TITULO_AVISO, corpo: r.aviso.corpo, url: String(env.APP_URL).replace(/\/app\/$/, '/app-previa/') + '?caro=' + r.aviso.dia, tag: 'caro', ttl: 4 * 3600 };
+            log.push('caro: ' + r.aviso.tipo + ' em 3 meses, avisados ' + (await entregar(env, quer, msg, fetcher, log)) + '/' + quer.length);
+          }
+        }
+      }
+    } catch (e) { log.push('caro: ' + e.message); }
   }
   return log;
 }

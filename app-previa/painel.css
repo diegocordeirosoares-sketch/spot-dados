@@ -4069,3 +4069,6 @@ body.em-web.ag3 .fita-graf.arrastando .ag3-marcos{visibility:hidden}
 /* 21/12 (Diego): bolinha azul no que ainda não foi visto, na Mesa e na Agenda novas */
 body.ag3 .me3-c small .nv,body.ag3 .me3-eti .nv,body.ag3 .me3-audio small .nv{display:inline-block;width:7px;height:7px;border-radius:50%;background:#4F86C6;margin:0 6px 1px 0;vertical-align:middle;box-shadow:0 0 0 3px rgba(79,134,198,.18)}
 body.ag3 .me3-li.me3-nv .me3-c b{color:#fff}
+/* 21/12 (Diego): "Caro no ano ›" ao lado de "ontem", só na legenda do Dia; abre o cartão para enviar */
+body.em-web.ag3 #p-agora .ag3-caro button{display:inline-flex;align-items:center;gap:6px;padding:12px 6px;margin:-12px 0 -12px 8px;border:0;background:none;color:#F2F3F4;font:500 13px/1 Manrope,system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+body.em-web.ag3 #p-agora .ag3-caro em{font-style:normal;color:#8B9096}

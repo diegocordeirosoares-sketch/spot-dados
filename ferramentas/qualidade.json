@@ -298,6 +298,19 @@
       "nivel": "critico",
       "area": "telas",
       "web": true
+    },
+    {
+      "nome": "Caro ou barato: a conta do ano e o aviso de menor/maior em 3 meses, só na versão de teste (21/12)",
+      "cmd": "node ferramentas/teste-caro-barato.mjs",
+      "nivel": "critico",
+      "area": "alertas"
+    },
+    {
+      "nome": "Caro ou barato na Agora: cabe sem encolher o gráfico, cartão Stories e feed, toque no aviso (21/12)",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-caro-tela.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
     }
   ]
 }

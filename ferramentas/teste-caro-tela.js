@@ -1,0 +1,68 @@
+// 21/12 (Diego): "Caro no ano ›" na Agora da versão de teste, o cartão para enviar (Stories e feed) e o toque no aviso.
+// Rodar com o servidor local: (python3 -m http.server 8765 &) ; APP=http://localhost:8765/app-previa/ node ferramentas/teste-caro-tela.js
+const fs = require('fs'), path = require('path');
+let falhas = 0; const ok = (c, m) => { console.log((c ? 'ok ' : 'FALHA ') + m); if (!c) falhas++; };
+const APP = process.env.APP || 'http://localhost:8765/app-previa/', FOTOS = process.env.FOTOS;
+(async () => {
+  const { chromium } = require('playwright');
+  const FIX = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/hoje-2026-12-14-pregao.json'), 'utf8')); FIX.serie = [];
+  const PT = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/ptax-2021-2026.json'), 'utf8')).pontos.filter(x => x.d > '2025-11-10' && x.d <= '2026-12-14');
+  const pontos = []; for (let i = 0; i <= 80; i++) { const m = 540 + i * 5; pontos.push({ em: '2026-12-14T' + String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0') + ':00-03:00', valor: +(5.75 + 0.016 * Math.sin(i / 25)).toFixed(4) }); }
+  const conta = JSON.stringify([{ id: 'v1', tipo: 'viagem', lado: 'paga', valor: 3000, data: '2027-01-20', cotAnotada: 5.52, em: Date.parse('2026-12-10T12:00:00-03:00') }]);
+  const b = await chromium.launch();
+  async function abrir(w, h, op) {
+    op = op || {};
+    const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: FOTOS ? 2 : 1, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+    const j = (r, x) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(x) });
+    await ctx.route('**/hoje.json*', r => j(r, FIX));
+    await ctx.route('**/historico/ano.json*', r => op.semAno ? r.fulfill({ status: 404, body: '' }) : j(r, { versao: 1, pontos: op.pontos || PT }));
+    await ctx.route(/workers\.dev/, r => j(r, /serie(\?|$)/.test(r.request().url()) && !/dia=/.test(r.request().url()) ? { dia: '2026-12-14', pontos } : { dia: '', pontos: [] }));
+    await ctx.route(/awesomeapi/, r => j(r, { USDBRL: { bid: '5.7473', create_date: '2026-12-14 15:40:00', pctChange: '-0.05', low: '5.744', high: '5.768' } }));
+    const p = await ctx.newPage(); p.on('pageerror', e => { falhas++; console.log('PAGEERR', e.message); });
+    await p.clock.install({ time: Date.parse('2026-12-14T15:40:00-03:00') });
+    await p.addInitScript(([c]) => { ['spot-inicio-visto', 'spot-apelido-perguntou', 'spot-perfil-perguntou'].forEach(k => localStorage.setItem(k, '1')); localStorage.setItem('spot-instalar-fechado', '9999999999999'); localStorage.setItem('spot-usou', '{"tour":1,"alerta":1,"menu":1,"calc":1,"vencs":1}');
+      localStorage.setItem('spot-perfil', JSON.stringify({ lado: 'paga', objetivo: 'viagem', valor: 3000 })); localStorage.setItem('spot-vencs', c); localStorage.setItem('spot-ag3-visto', 'ult:x');
+      window.__env = []; navigator.canShare = () => true; navigator.share = d => { window.__env.push({ n: (d.files || []).length, t: d.text || '' }); return Promise.resolve(); }; }, [conta]);
+    await p.goto((op.app || APP) + (op.q || '')); await p.waitForTimeout(2600);
+    return { p, ctx };
+  }
+  const medir = p => p.evaluate(() => { const q = s => document.querySelector(s), R = e => e && e.getBoundingClientRect(), c = q('#p-agora [data-caro]'), rol = q('#rolagem'), l = q('#p-agora .leg-ontem');
+    return { t: c ? c.textContent.trim() : '', esq: c && R(c).left, dir: c && R(c).right, alt: c && R(c).height, meio: c && (R(c).top + R(c).bottom) / 2, leg: l && R(l), bts: R(q('#p-agora .ag2-bts')), fig: R(q('#fig')).height, rola: rol.scrollHeight > rol.clientHeight + 1 }; });
+  const figSem = {};
+  await Promise.all([['iPhone SE', 375, 647], ['iPhone 16', 393, 759], ['iPhone 16 Pro Max', 430, 836]].map(async ([nome, w, h]) => {
+    const s = await abrir(w, h, { semAno: true }), r0 = await medir(s.p); await s.ctx.close();
+    ok(!r0.t, nome + ': sem a PTAX do ano, nada aparece');
+    const { p, ctx } = await abrir(w, h), r = await medir(p);
+    ok(r.t === 'Caro no ano›' && await p.evaluate(() => { const e = document.querySelector('[data-caro] em'); return !!e && e.getBoundingClientRect().height > 8 && getComputedStyle(e).borderTopWidth === '0px'; }), nome + ': "' + r.t + '"');
+    ok(r.esq >= r.leg.right && r.dir <= r.bts.left && Math.abs(r.meio - (r.leg.top + r.leg.height / 2)) < 3 && r.alt >= 34, nome + ': cabe entre o "sexta" e os botões, na mesma linha, com área de toque (' + [r.leg.right, r.esq, r.dir, r.bts.left, r.alt].map(Math.round) + ')');
+    ok(Math.abs(r.fig - r0.fig) < 1 && r.rola === r0.rola, nome + ': o gráfico não encolhe e a tela não passa a rolar (' + r0.fig + ' e ' + r.fig + ')');
+    // o nome de dia mais comprido (segunda) com o rótulo mais comprido (Normal no ano)
+    const lg = await p.evaluate(() => { document.querySelector('.leg-ontem').lastChild.textContent = 'segunda 5,750'; document.querySelector('[data-caro]').firstChild.textContent = 'Barato no ano'; const a = document.querySelector('[data-caro]').getBoundingClientRect(), l = document.querySelector('.leg-ontem').getBoundingClientRect(), z = document.querySelector('.ag2-bts').getBoundingClientRect(); return [l.right, a.left, a.right, z.left, l.height]; });
+    ok(lg[0] <= lg[1] && lg[2] <= lg[3] && lg[4] < 24, nome + ': também cabe com "segunda" e "Barato no ano" (' + lg.map(Math.round) + ')');
+    await ctx.close();
+  }));
+  // o cartão, os dois formatos e o envio
+  { const { p, ctx } = await abrir(393, 759); if (FOTOS) await p.screenshot({ path: FOTOS + '/agora.png' });
+    await p.click('[data-caro]'); await p.waitForSelector('.pe-seq img'); await p.waitForFunction(() => !document.querySelector('[data-pe-fmt="feed"]').disabled);
+    const r = await p.evaluate(async () => { const im = document.querySelector('.pe-seq img'), f = document.querySelector('.pe-seq-feed img'); await Promise.all([im.decode(), f.decode()]); return { t: document.querySelector('.pe-tit').textContent, s: [im.naturalWidth, im.naturalHeight], f: [f.naturalWidth, f.naturalHeight] }; });
+    ok(r.t === 'O dólar está caro ou barato?' && r.s.join() === '1080,1920' && r.f.join() === '1080,1350', 'o toque abre o cartão, em Stories e em feed: ' + JSON.stringify(r));
+    await p.waitForTimeout(500); if (FOTOS) await p.screenshot({ path: FOTOS + '/folha.png' });
+    if (FOTOS) for (const [s, n] of [['.pe-seq img', 'dia-stories'], ['.pe-seq-feed img', 'dia-feed']]) fs.writeFileSync(FOTOS + '/' + n + '.png', Buffer.from(await p.evaluate(s => { const m = document.querySelector(s), c = document.createElement('canvas'); c.width = m.naturalWidth; c.height = m.naturalHeight; c.getContext('2d').drawImage(m, 0, 0); return c.toDataURL('image/png').split(',')[1]; }, s), 'base64'));
+    await p.click('.pe-bts [data-pe-normal]'); const e = await p.evaluate(() => window.__env[0]);
+    ok(e && e.n === 1 && /^O dólar está caro ou barato\? Caro no ano: mais alto que em (\d de cada 10|quase todos os) dias/.test(e.t) && /apps\.apple\.com/.test(e.t), 'Enviar manda 1 imagem e o texto: ' + (e && e.t.split('\n')[0]));
+    ok(!/3\.000/.test(e.t) && !/feche o c[âa]mbio|\bACC\b|\bACE\b|\bNDF\b|D\+\d|compre\b/i.test(e.t), 'sem o valor da pessoa e no tom');
+    await ctx.close(); }
+  // toque no aviso
+  { const { p, ctx } = await abrir(393, 759, { q: '?caro=2026-05-11', pontos: JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/ptax-2021-2026.json'), 'utf8')).pontos.filter(x => x.d <= '2026-12-14') });
+    await p.waitForSelector('.pe-seq img'); await p.waitForFunction(() => !document.querySelector('[data-pe-fmt="feed"]').disabled); await p.waitForTimeout(500);
+    const t = await p.evaluate(() => [document.querySelector('.pe-tit').textContent, location.search, document.querySelectorAll('.pe2').length]);
+    ok(t[0] === 'O menor dólar em 3 meses' && t[1] === '' && t[2] === 1, 'o toque no aviso abre o cartão daquele dia, uma vez só: ' + t.join(' | '));
+    if (FOTOS) { await p.screenshot({ path: FOTOS + '/folha-menor.png' }); for (const [s, n] of [['.pe-seq img', 'menor-stories'], ['.pe-seq-feed img', 'menor-feed']]) fs.writeFileSync(FOTOS + '/' + n + '.png', Buffer.from(await p.evaluate(s => { const m = document.querySelector(s), c = document.createElement('canvas'); c.width = m.naturalWidth; c.height = m.naturalHeight; c.getContext('2d').drawImage(m, 0, 0); return c.toDataURL('image/png').split(',')[1]; }, s), 'base64')); }
+    await p.click('.fc-x'); await p.waitForTimeout(1200);
+    ok(await p.evaluate(() => { const f = document.querySelector('#folha'); return !f || f.hidden || !f.classList.contains('aberta'); }), 'fechou, não reabre'); await ctx.close(); }
+  { const { p, ctx } = await abrir(393, 759, { q: '?caro=2020-01-01' }); ok(await p.evaluate(() => !document.querySelector('.pe2')), 'dia que não existe: abre a Agora normal'); await ctx.close(); }
+  // PTAX parada há mais de uma semana, e o app da loja
+  { const { p, ctx } = await abrir(393, 759, { pontos: PT.filter(x => x.d < '2026-12-04') }); ok(!(await medir(p)).t, 'PTAX velha (mais de 7 dias): não diz nada'); await ctx.close(); }
+  { const { p, ctx } = await abrir(393, 759, { app: APP.replace('/app-previa/', '/app/') }); ok(await p.evaluate(() => !document.querySelector('[data-caro]') && !window.SpotCaro), 'o app da loja (/app/) não muda'); await ctx.close(); }
+  await b.close(); console.log(falhas ? falhas + ' falha(s)' : 'tudo ok'); process.exit(falhas ? 1 : 0);
+})();
