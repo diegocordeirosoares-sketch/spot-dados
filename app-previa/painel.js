@@ -68,7 +68,7 @@
       // 20/12 (Agora nova): no alto ficam o ? (tour) e a pílula Falar com a Mesa com a foto do Diego
       // 20/12 tarde (Diego): a tela simples para leigos sai da Agora nova ("mais uma tela vai complicar o usuário");
       // ela só continua na Agora anterior (spot-agora = 'v2')
-      if (AG3) grupo.innerHTML = '<span class="cab-dia"></span><button type="button" class="cab-falar" data-quem aria-label="Falar com a Mesa"><img src="imagens/diego.jpg" alt="" width="34" height="34"></button>';
+      if (AG3) grupo.innerHTML = '<span class="cab-dia"></span><button type="button" class="cab-bt cab-ajuda" data-tour aria-label="Conhecer o app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4.1"/><circle cx="12" cy="17.6" r=".6" fill="currentColor"/></svg></button><button type="button" class="cab-falar" data-quem aria-label="Falar com a Mesa"><img src="imagens/diego.jpg" alt="" width="34" height="34"></button>';
       else grupo.innerHTML = (AG2 ? '<button type="button" class="cab-tela" data-trocar-tela><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="7" height="16" rx="2"/><rect x="13.5" y="4" width="7" height="16" rx="2"/></svg><span>Tela simples</span></button>' : '') + '<button type="button" class="cab-bt" data-tour aria-label="Conhecer o app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4.1"/><circle cx="12" cy="17.6" r=".6" fill="currentColor"/></svg></button>';
       cab.insertBefore(grupo, comp); grupo.appendChild(comp); comp.classList.add('cab-bt');
       if (AG2) setTimeout(marcarTela, 0);
@@ -766,16 +766,17 @@
     // 20/12 tarde (Diego): no alto o texto do "Por que mexeu?", sem seta (os motivos do dia: Lá fora / Aqui; sem eles,
     // como o dólar está). Embaixo, o Entenda de sempre (conversa do $pot; parado, "Veja o resumo"), sem o título, com a
     // seta que leva aos Stories da Mesa (a aba Mesa, um cartão por vez). A tela de item solto do "ver o dia" saiu.
-    var pq = '<section class="ag2-entenda ag3-pq" aria-label="Por que mexeu?"><div class="ag3-pq-h"><b>' + icRot('entenda') + 'Por que mexeu?</b></div>' +
+    var pq = '<section class="ag2-entenda ag3-pq ag3-bloco" aria-label="Por que mexeu?"><div class="ag3-pq-h"><b>' + icRot('entenda') + 'Por que mexeu?</b></div>' +
       '<div class="ag3-pq-c"><div class="spot-slot ag3-slot" id="spot-slot"></div><div class="ag3-pq-t">' + porQueAg3(d) + '</div></div>' +
       '<div class="ag3-ent"><div class="ag3-ent-t">' + (parado ? entendaParado(d).replace(SETA_D, '') : CONVERSA ? '<div class="conversa" id="conversa" aria-live="polite"></div>' : '<p class="resumo" id="news">' + newsHTML(d) + '</p>') + '</div>' +
       '<button type="button" class="ag3-ent-ir" data-ag3-mesa aria-label="Ver na Mesa">' + SETA_D + '</button></div></section>';
     var novo = ultNovoAg3(d);
     if (novo) estado.falaFato = idUltAg3(d).replace(/^ult:/, '');
     var html = blocoAviso(d) +
-      '<div class="agora-grid ag2 ag3-grid"><div class="agora-topo"><div class="ag-bloco">' + pq + taxa +
-        fitaHTML(d, vMin, vMax, ab) +
-        '<div class="ag3-juros">' + jurosHTML() + '</div></div>' +
+      '<div class="agora-grid ag2 ag3-grid"><div class="agora-topo"><div class="ag-bloco">' + pq +
+        // 21/12 (Diego: "as pessoas veem as coisas em blocos"): três blocos de vidro (por que mexeu, o dólar com o gráfico, meu objetivo)
+        '<section class="ag3-bloco ag3-b-dolar" aria-label="Dólar agora">' + taxa + fitaHTML(d, vMin, vMax, ab) +
+        '<div class="ag3-juros">' + jurosHTML() + '</div></section></div>' +
         cartaoObjetivo(d) +
       '</div><div><div class="fita-lista" id="fita-lista"></div>' + RODAPE + '</div></div>';
     document.body.classList.toggle('ag3-mais', !!estado.statsAberto);
@@ -1174,7 +1175,7 @@
 
   // Tour (06/12, proposta): holofote sobre cada parte do app e o $pot explicando em uma frase.
   // Mesma ideia do driver.js e do Shepherd (bibliotecas abertas de tour), feito aqui em poucas linhas para não pesar o app.
-  var PASSOS = [
+  var PASSOS0 = [
     { alvo: '#conversa', aba: 'agora', t: 'Aqui eu converso com você', x: 'Conto como está o dia, qual é o próximo dado e o que ele pode fazer com o seu lado. Quando sai algo novo, eu interrompo e aviso.' },
     { alvo: '#fig', aba: 'agora', t: 'O gráfico do dia', x: 'A linha anda o dia todo. Cada ponto numerado é um fato: toque e eu conto o que aconteceu naquela hora. A linha pontilhada azul é o seu aviso de taxa.' },
     { alvo: EM_WEB ? '.fita-faixa .graf-alerta' : '#t-alertas', t: 'Alertas', x: 'Ligue e eu te aviso o que está acontecendo, mesmo com o app fechado. Aqui também você escolhe um valor e eu aviso quando o dólar chegar lá.' },
@@ -1189,7 +1190,20 @@
     { alvo: '.doca .tabbar', t: 'A barra de baixo', x: 'Agora e Mesa. O resto fica no meu menu: é só tocar em mim.' },
     { alvo: '[data-tour]', aba: 'agora', t: 'Quer rever?', x: 'É só tocar aqui. Bom proveito.' }
   ];
+  // 21/12 (Diego): o (?) volta ao topo da Agora nova, com o tour das partes dela
+  var PASSOS_AG3 = [
+    { alvo: '.ag3-pq', aba: 'agora', t: 'Por que mexeu?', x: 'Aqui eu conto, em poucas linhas, por que o dólar mexeu hoje. Quando sai algo novo, eu aviso.' },
+    { alvo: '.ag3-ent-ir', aba: 'agora', t: 'O dia em sequência', x: 'Toque na seta e eu mostro o dia como Stories: o que a Mesa publicou e, depois, a agenda.' },
+    { alvo: '.ag3-b-dolar', aba: 'agora', t: 'O dólar agora', x: 'A taxa, a linha do dia e os marcos de cada dado e do áudio do Diego. A etiqueta clara à direita é o dólar de agora.' },
+    { alvo: '.ag3-anotar, .graf-alerta', aba: 'agora', t: 'Seu alerta', x: 'Escolha um preço e eu te aviso quando o dólar chegar lá, mesmo com o app fechado.' },
+    { alvo: '.ag3-obj', aba: 'agora', t: 'Meu objetivo', x: 'Sua conta em dólar: quanto dá em reais hoje e quanto mudou desde que você anotou.' },
+    { alvo: '.cab-falar', aba: 'agora', t: 'Falar com a Mesa', x: 'Fale com a Mesa para assessorar você na sua operação.' },
+    { alvo: '.marca-bt', aba: 'agora', t: 'Menu da Mesa', x: 'Toque na marca: abre seu perfil, os alertas, seu lado e o contato da Mesa.' },
+    { alvo: '.tabbar', t: 'A barra de baixo', x: 'Agora, Mesa, Agenda e Objetivo.' },
+    { alvo: '[data-tour]', aba: 'agora', t: 'Quer rever?', x: 'É só tocar aqui. Bom proveito.' }
+  ];
   function tour() {
+    var PASSOS = AG3 ? PASSOS_AG3 : PASSOS0;
     usou('tour'); conta('toque/tour');
     if (conversa) conversa.pausar(true);
     var fundo = document.createElement('div'); fundo.className = 'tour'; fundo.innerHTML = '<div class="tour-luz"></div><div class="tour-bal" role="dialog" aria-live="polite"></div>';
