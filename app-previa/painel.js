@@ -989,9 +989,12 @@
     return { eti: eti, tit: info.manchete, u: u, extra: extra, texto: !!t };
   }
   // distribui as unidades em telas pela altura de verdade do celular; med(html) devolve a altura
-  function paginarStory(u, cap1, cap, med) {
+  // cap1 = capa, cap = telas que continuam (com a seta no pé), capU = última tela do assunto (sem seta, cabe um pouco mais)
+  function paginarStory(u, cap1, cap, med, capU) {
     var pg = [[]], uso = [0]; u.forEach(function (q) { q.a = med(q.h); });
     var abre = function () { pg.push([]); uso.push(0); };
+    // tudo o que falta, com os fios que separam as explicações: se cabe inteiro na tela, ela é a última
+    var resto = function (i) { return u.slice(i).reduce(function (n, q, z) { return n + q.a + (q.nova && z ? 34 : 0); }, 0); };
     for (var i = 0; i < u.length;) {
       var bl = [u[i]], j = i + 1; // título com o que vem depois, e grupo inteiro
       while (bl[bl.length - 1].tit && j < u.length && !u[j].nova) bl.push(u[j++]);
@@ -1000,6 +1003,8 @@
          lim = function () { return pg.length === 1 ? cap1 : cap; };
       // a explicação abre tela própria depois da capa; nas outras, aproveita a tela se couber inteira
       if ((bl[0].nova && pg[n].length && (n === 0 || uso[n] + alt > cap)) || (!bl[0].pe && alt <= cap && uso[n] + alt > lim() && (pg[n].length || n === 0))) abre();
+      var ut = pg.length - 1, falta = resto(i) + (u[i].nova && pg[ut].length ? 34 : 0);
+      if (ut > 0 && uso[ut] + falta <= capU) { pg[ut] = pg[ut].concat(u.slice(i)); uso[ut] += falta; break; }
       if (alt > cap) { // não cabe nem numa tela vazia: parte entre os itens, com pelo menos dois juntos
         bl.forEach(function (q, z) { var m = pg.length - 1, junto = q.a + ((q.tit || (z === 0 && bl[1])) && bl[z + 1] ? bl[z + 1].a : 0); if (uso[m] + junto > lim() && (pg[m].length || m === 0)) { abre(); m++; } pg[m].push(q); uso[m] += q.a; });
       } else bl.forEach(function (q) { var m = pg.length - 1; if (q.nova && pg[m].length) uso[m] += 34; pg[m].push(q); uso[m] += q.a; });
@@ -1010,11 +1015,12 @@
       if (!k || !l.length || l[0].nova || uso[k] > cap * .3 || pg[k - 1].length < 2) return;
       var an = pg[k - 1], z = an.length - 1; while (z > 0 && ((an[z].g && an[z - 1].g === an[z].g) || an[z - 1].tit)) z--;
       if (z < 1 || an[z].nova) return; var mv = an.slice(z), h = mv.reduce(function (n, q) { return n + q.a; }, 0);
-      if (uso[k] + h <= cap && uso[k - 1] - h > uso[k]) { pg[k - 1] = an.slice(0, z); pg[k] = mv.concat(l); uso[k - 1] -= h; uso[k] += h; }
+      if (uso[k] + h <= (k === pg.length - 1 ? capU : cap) && uso[k - 1] - h > uso[k]) { pg[k - 1] = an.slice(0, z); pg[k] = mv.concat(l); uso[k - 1] -= h; uso[k] += h; }
     });
     return { pg: pg, uso: uso };
   }
-  function paginasMesaAg3(k, el, foto) {
+  function paginasMesaAg3(k, el, foto, seta) { // seta = altura da linha da seta nas telas que continuam (0 = assunto de uma tela só)
+    seta = seta || 0;
     var h = historiaMesaAg3(k); if (!h) return ['<div class="st-mesa"></div>'];
     var cab = '<p class="st-eti">' + h.eti.map(esc).join(' · ') + '</p><h3>' + esc(h.tit) + '</h3>', cont = '<p class="st-eti">2 de 3</p>';
     // mede no próprio Story, com a mesma largura e letra. Testa a letra normal e a um pouco mais junta (st-justo), e a foto
@@ -1024,13 +1030,14 @@
     var alt = c.clientHeight - 30, B = null, pads = foto ? [Math.min(150, Math.max(84, innerHeight * .16)), 84, 56, 36] : [0];
     ['', ' st-justo'].forEach(function (cl) {
       m.className = 'st-mesa st-mede' + cl; var hCab = med(cab), cap = alt - med(cont) - 6;
-      pads.forEach(function (pd) { var q = paginarStory(h.u.slice(), alt - pd - hCab, cap, med), so = !q.pg[0].length, l1 = alt - pd - hCab,
-          passa = q.uso.some(function (x, i) { return x > (i ? cap : l1 + (pd - pads[pads.length - 1])) + 1; }); // o aviso do pé não pode empurrar a tela para fora
-        if (!B || (B.passa && !passa) || (B.passa === passa && (q.pg.length < B.r.pg.length || (q.pg.length === B.r.pg.length && B.so && !so)))) B = { passa: passa, r: q, pad: pd, cl: cl, hCab: hCab, cap: cap, so: so }; });
+      pads.forEach(function (pd) { var q = paginarStory(h.u.slice(), alt - pd - hCab - seta, cap - seta, med, cap), so = !q.pg[0].length, l1 = alt - pd - hCab - seta,
+          // quanto passa da tela (o aviso do pé não pode empurrar nada para fora); até 5 px cabem na folga da medida
+          passa = q.uso.reduce(function (n, x, i) { var p = x - (i ? cap - (i < q.pg.length - 1 ? seta : 0) : l1 + (pd - pads[pads.length - 1])); return Math.max(n, p > 5 ? Math.round(p) : 0); }, 0);
+        if (!B || passa < B.passa || (B.passa === passa && (q.pg.length < B.r.pg.length || (q.pg.length === B.r.pg.length && B.so && !so)))) B = { passa: passa, r: q, pad: pd, cl: cl, hCab: hCab, cap: cap, so: so }; });
     });
     m.className = 'st-mesa st-mede' + B.cl;
     // dólar na hora e Meu objetivo: na última tela, se couberem; senão na primeira (nunca abrem tela nova)
-    var r = B.r, pad = B.pad, livre = r.pg.map(function (l, i) { return (i ? B.cap : alt - pad - B.hCab) - r.uso[i]; }), z = r.pg.length - 1, folga = foto ? pad - 36 : 0;
+    var r = B.r, pad = B.pad, livre = r.pg.map(function (l, i) { return (i ? B.cap : alt - pad - B.hCab) - (i < r.pg.length - 1 ? seta : 0) - r.uso[i]; }), z = r.pg.length - 1, folga = foto ? pad - 36 : 0;
     h.extra.slice().sort(function (a, b) { return (b.obj ? 1 : 0) - (a.obj ? 1 : 0); }).forEach(function (e) { e.a = med(e.h); e.em = livre[z] + (z ? 0 : folga) >= e.a ? z : livre[0] + folga >= e.a ? 0 : -1; if (e.em >= 0) livre[e.em] -= e.a; });
     if (livre[0] < 0) pad = Math.max(36, pad + livre[0]);
     c.removeChild(m);
@@ -1041,6 +1048,8 @@
       return { saber: l.some(function (q) { return q.saber; }), pad: i ? 0 : pad, h: '<div class="st-mesa' + B.cl + (h.texto ? ' st-texto' : '') + (i ? ' st-cont' : '') + '">' + (i ? '<p class="st-eti"><span>' + esc(h.tit) + '</span><span>' + (i + 1) + ' de ' + nt + '</span></p><div class="st-meio">' + dentro + '</div>' : cab + dentro) + '</div>' };
     });
   }
+  // a mesma seta fina das imagens do Enviar: "este assunto continua". A última tela do assunto não tem
+  var SETA_ST = '<div class="st-segue" role="img" aria-label="Este assunto continua na próxima tela"><svg viewBox="0 0 56 18" width="56" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 9h53M46 1.5 54 9l-8 7.5"/></svg></div>';
   function mostrarStoryAg3() {
     var st = ST_AG3; if (!st) return;
     var sl = st.sl, s = sl[st.i], nm = sl.filter(function (x) { return x.tipo === 'mesa'; }).length, na = sl.length - nm, ehM = s.tipo === 'mesa';
@@ -1049,7 +1058,10 @@
     if (ehM && !s.midia) {
       // as telas do assunto são medidas dentro do Story, com o pé do mesmo tamanho; st.pg = -1 é "a última" (voltando do seguinte)
       foto = fotoStoryAg3(s.chave); st.el.innerHTML = '<div class="st-topo"><div class="st-barras"><i></i></div><div class="st-rot"><span>Mesa</span></div></div><div class="st-c"></div><div class="st-pe"><div class="st-fala"><span class="st-spot"></span><p>Toque à direita para o próximo, à esquerda para voltar.</p></div><div class="st-bts"><button type="button" class="st-bt">Enviar</button></div></div>';
-      pgs = paginasMesaAg3(s.chave, st.el, !!(foto && foto.url)); np = pgs.length; if (st.pg < 0 || st.pg >= np) st.pg = np - 1; pg = st.pg;
+      pgs = paginasMesaAg3(s.chave, st.el, !!(foto && foto.url));
+      // 21/12 (Diego): seta nas telas que continuam. Ela ocupa 28 px no pé, e só a última tela, sem seta, usa a altura toda
+      if (pgs.length > 1) pgs = paginasMesaAg3(s.chave, st.el, !!(foto && foto.url), 28);
+      np = pgs.length; if (st.pg < 0 || st.pg >= np) st.pg = np - 1; pg = st.pg;
     } else st.pg = 0;
     st.np = np;
     // um tracinho por assunto; o do assunto aberto é mais largo e vai enchendo a cada tela dele
@@ -1075,7 +1087,7 @@
     st.el.classList.toggle('st-com-foto', !!(foto && foto.url));
     st.el.innerHTML = (foto && foto.url ? '<div class="st-foto' + (foto.faixa ? ' st-faixa' : '') + '" aria-hidden="true" style="background-image:url(&quot;' + esc(foto.url) + '&quot;)"></div>' : '') + '<div class="st-topo"><div class="st-barras">' + barras + '</div><div class="st-rot"><span>' + esc(rotM) + '</span><span>' + esc(rotA) + '</span></div>' +
       '<button type="button" class="st-x" data-st-fechar aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
-      '<div class="st-c">' + corpo + '</div><div class="st-pe"><div class="st-fala"><span class="st-spot" aria-hidden="true"></span><p>' + esc(fala) + '</p></div><div class="st-bts">' + bts + '</div></div>';
+      '<div class="st-c">' + corpo + '</div><div class="st-pe">' + (pg < np - 1 ? SETA_ST : '') + '<div class="st-fala"><span class="st-spot" aria-hidden="true"></span><p>' + esc(fala) + '</p></div><div class="st-bts">' + bts + '</div></div>';
     try { var sp = st.el.querySelector('.st-spot'); sp.innerHTML = SpotDesenho.svg('st-'); var sv = sp.querySelector('svg'); SpotDesenho.aplicar(sv, 'st-', { olhos: 'neutral', etiqueta: null, legenda: '' }); } catch (x) {}
         st.el.scrollTop = 0;
     st.el.classList.toggle('st-sem-foto', !!pgs && pg > 0);
@@ -3732,7 +3744,7 @@
   });
   // 12/12 (Diego): o app foi lançado na App Store do Brasil (Apple ID 6845658877); o texto que vai junto leva os dois caminhos
   var LOJA_IOS = 'https://apps.apple.com/br/app/id6845658877', LINKS_APP = '\nNo iPhone: ' + LOJA_IOS + '\nNo navegador: https://app.mesadecambio.com.br/';
-  function imagemEspecial(info) {
+  function imagemEspecial(info, segue) { // segue: promessa que diz se vem outra imagem depois (a seta de "continua")
     if (!window.SpotCartaoImagem || !SpotCartaoImagem.selic || !info || !info.data) return null;
     var tx = [info.manchete, info.rotulo].concat((info.blocos || []).map(function (b) { return [b.rot, b.num].join(' '); })).join(' ');
     var b0 = (info.blocos || []).filter(function (b) { return b.t === 'destaque'; })[0], j = EXTRA.juros && EXTRA.juros.selic, fo = EXTRA.focus;
@@ -3741,13 +3753,13 @@
       var n = parseFloat(String(b0.num || '').replace(/\./g, '').replace(',', '.'));
       if (Math.abs(n - j.v) > 1e-9 || F.dataISO(new Date(Date.parse(info.data + 'T12:00:00Z') + 2 * 864e5).toISOString()) < j.desde) return null;
       var hist = Array.isArray(j.hist) && j.hist.length ? j.hist : [{ desde: j.desde, v: j.v }];
-      return SpotCartaoImagem.selic({ data: info.data, v: j.v, hist: hist, frase: b0.resto || b0.apoio || '', fonte: 'Banco Central do Brasil', foto: info.foto, dia: diaLongo(info.data) });
+      return SpotCartaoImagem.selic({ data: info.data, v: j.v, hist: hist, frase: b0.resto || b0.apoio || '', fonte: 'Banco Central do Brasil', foto: info.foto, dia: diaLongo(info.data), segue: segue });
     }
     // 21/12: a "expectativa" do Focus saía com o quadro do resultado; o quadro é só do resultado
     if (fo && /\bfocus\b/i.test(info.manchete || '') && !/expectativa/i.test(info.manchete || '')) {
       var dd = (Date.parse(info.data + 'T12:00:00Z') - Date.parse(fo.data + 'T12:00:00Z')) / 864e5;
       if (!(dd >= 0 && dd <= 7)) return null; // o Focus do arquivo é o da semana deste cartão
-      return SpotCartaoImagem.focus({ focus: fo, dia: diaLongo(info.data), foto: info.foto });
+      return SpotCartaoImagem.focus({ focus: fo, dia: diaLongo(info.data), foto: info.foto, segue: segue });
     }
     return null;
   }
@@ -3781,8 +3793,8 @@
     if (!comoRecado) info = prepararCartao(info); else if (comoRecado === 'grafico') acertarFotoPais(info);
     // 14/12 (Diego): decisão do Copom e Boletim Focus abrem com a imagem própria (Meta Selic com a escada do ano;
     // o quadro do Focus), na cara da Mesa; as outras telas da sequência seguem depois
-    var especial = !comoRecado && imagemEspecial(info);
     var feito = comoRecado === 'grafico' ? SpotCartaoImagem.grafico(info) : comoRecado === 'audio' ? (AG3 && info.quadro && SpotCartaoImagem.audioQuadro ? quadroDoAudio(info) : SpotCartaoImagem.audio(info).then(SpotCartaoImagem.emPe)) : comoRecado ? SpotCartaoImagem.recado(info).then(SpotCartaoImagem.emPe) : SpotCartaoImagem.stories(info);
+    var especial = !comoRecado && imagemEspecial(info, feito.then(function (l) { return Array.isArray(l) && l.length > 1; }));
     if (especial) { var normais = feito; feito = especial.then(function (sp) { return normais.then(function (st) { return sp.concat((Array.isArray(st) ? st : [st]).slice(1)); }); }); }
     feito.then(function (res) {
       var blobs = (Array.isArray(res) ? res : [res]).filter(Boolean); if (!blobs.length) return;

@@ -4,6 +4,7 @@
 //  2. todo dado explica o que é e por que importa; o assunto que não cabe continua na tela seguinte ("2 de 2");
 //  3. nenhuma tela rola nem corta (iPhone 16 e SE, edições fixas de 15, 18 e 21/12);
 //  4. um tracinho por assunto, que enche a cada tela; o toque passa a tela e o deslizar passa o assunto;
+//  4b. a seta de "continua" aparece em todas as telas do assunto, menos na última; também nas imagens do Enviar;
 //  5. Enviar, de qualquer tela, leva o conjunto inteiro na ordem, com o mesmo conteúdo do Story;
 //  6. a lista "Hoje" (10h30, 12h, 15h) mantém o título no Story e na imagem.
 // Uso: APP=http://localhost:8765/app-previa/ node ferramentas/teste-stories-como-post.js (servidor local na raiz, porta 8765)
@@ -31,7 +32,7 @@ const ler = p => p.evaluate(() => {
   const e = document.querySelector('#ag3-st'); if (!e) return null; const c = e.querySelector('.st-c'), u = e.querySelector('.st-barras u'), h = e.querySelector('.st-c h3'), rot = e.querySelector('.st-rot').textContent, cx = c.getBoundingClientRect();
   const fim = Math.max(0, ...[...c.querySelectorAll('.st-mesa *')].map(x => x.getBoundingClientRect().bottom)), m = /Mesa · (\d+) de (\d+)/.exec(rot);
   return { n: m ? +m[1] : 0, de: m ? +m[2] : 0, parte: u ? u.dataset.parte : '1/1', cheio: u ? parseFloat(u.style.width) : 100, barras: e.querySelectorAll('.st-barras > i').length, tit: h ? h.textContent : '', cont: (e.querySelector('.st-cont > .st-eti') || {}).textContent || '',
-    foto: (e.querySelector('.st-foto') || { style: {} }).style.backgroundImage || '', t: c.innerText.replace(/\s+/g, ' '), saber: !!e.querySelector('.st-saber'), audio: !!e.querySelector('.st-audio'), sobra: Math.max(c.scrollHeight - c.clientHeight, Math.round(fim - cx.bottom)), fala: e.querySelector('.st-fala p').textContent };
+    foto: (e.querySelector('.st-foto') || { style: {} }).style.backgroundImage || '', t: c.innerText.replace(/\s+/g, ' '), saber: !!e.querySelector('.st-saber'), audio: !!e.querySelector('.st-audio'), seta: !!e.querySelector('.st-segue svg') && e.querySelector('.st-segue').getBoundingClientRect().height > 10, sobra: Math.max(c.scrollHeight - c.clientHeight, Math.round(fim - cx.bottom)), fala: e.querySelector('.st-fala p').textContent };
 });
 async function andar(p) { const l = []; for (let i = 0; i < 70; i++) { const s = await ler(p); if (!s || !s.n) break; l.push(s); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(60); } return l; }
 const assunto = (l, rx) => { const a = l.find(s => rx.test(s.tit) && /^1\//.test(s.parte)); return a ? l.filter(s => s.n === a.n) : []; };
@@ -56,6 +57,7 @@ const deslizar = (p, dx) => p.evaluate(dx => { const el = document.querySelector
   const so = l.filter(s => !s.audio), tot = l.length ? l[0].de : 0;
   ok(tot >= 10 && l.every(s => s.barras >= tot && s.barras <= tot + 40) && l.some(s => s.barras !== l.length), 'um tracinho por assunto, não por tela (' + tot + ' assuntos, ' + l.length + ' telas)');
   ok(so.every(s => { const [a, n] = s.parte.split('/').map(Number); return Math.abs(s.cheio - a / n * 100) < 1 && (a === 1 ? !s.cont : new RegExp(a + ' de ' + n + '$').test(s.cont)); }), 'o tracinho do assunto enche a cada tela, e a continuação diz "2 de 2"');
+  ok(l.some(s => s.seta) && l.every(s => { const [a, n] = s.parte.split('/').map(Number); return s.seta === (a < n); }), 'a seta aparece quando o assunto continua, e nunca na última tela nem no assunto de uma tela só');
   const ex = assunto(l, /Expectativa do dólar/).map(s => s.t).join(' ');
   ok(/China\. Hoje 10h30|Hoje 10h30/.test(ex) && /15h/.test(ex), 'Expectativa: a lista das horas mantém o título "Hoje"');
   // ---------- 3: nada rola nem corta ----------
@@ -74,12 +76,17 @@ const deslizar = (p, dx) => p.evaluate(dx => { const el = document.querySelector
   await p.evaluate(() => { const o = SpotCartaoImagem.stories; SpotCartaoImagem.stories = function (info, f) { const r = o.apply(this, arguments); if (f !== 'feed') r.then(() => { window.__seq = window.__spotSeq; }); return r; }; });
   const enviar = async () => { await p.evaluate(() => { window.__seq = null; }); await p.click('#ag3-st [data-st-enviar]'); const q = await p.waitForFunction(() => window.__seq, null, { timeout: 15000 }).then(h => h.jsonValue()).catch(() => null);
     await p.waitForSelector('#folha img[src^="blob:"]', { timeout: 9000 }).catch(() => {}); await p.waitForTimeout(400);
-    const f = await p.evaluate(() => ({ n: [...document.querySelectorAll('#folha img[src^="blob:"]')].filter(i => i.naturalHeight / i.naturalWidth > 1.5).length, t: document.querySelector('#folha').innerText.replace(/\s+/g, ' ') })); await p.click('#folha [data-fechar]'); await p.waitForTimeout(500); return { q, f }; };
+    const f = await p.evaluate(async () => ({ setas: await Promise.all([...document.querySelectorAll('#folha img[src^="blob:"]')].filter(i => i.naturalHeight / i.naturalWidth > 1.5).map(async i => { await i.decode(); // a haste da seta: um traço claro contínuo no pé, à direita
+        const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const g = c.getContext('2d'); g.drawImage(i, 0, 0); const k = c.width / 1080;
+        for (let y = 1600; y < 1680; y++) { const d = g.getImageData(Math.round(850 * k), Math.round(y * k), Math.round(140 * k), 1).data; let ok = true; for (let j = 0; j < d.length; j += 4) if (d[j] < 110 || Math.abs(d[j] - d[j + 2]) > 30) { ok = false; break; } if (ok) return true; } return false; })), n: [...document.querySelectorAll('#folha img[src^="blob:"]')].filter(i => i.naturalHeight / i.naturalWidth > 1.5).length, t: document.querySelector('#folha').innerText.replace(/\s+/g, ' ') })); await p.click('#folha [data-fechar]'); await p.waitForTimeout(500); return { q, f }; };
   let e = await enviar(), T = e.q ? e.q.telas : [];
   ok(e.q && /Balança comercial/.test(e.q.capa) && T.length >= 2 && e.f.n === T.length, 'Enviar na tela 2 da balança leva o conjunto inteiro, da capa em diante (' + e.f.n + ' imagens)');
   ok(new RegExp('Enviar as ' + T.length).test(e.f.t), 'o botão diz quantas vão juntas: ' + (e.f.t.match(/Enviar as \d+/) || [e.f.t.slice(0, 200)])[0]);
   ok(T.length && T.findIndex(t => t.pecas.some(q => q.nova)) === T.length - 1, 'a explicação fecha a sequência, na mesma ordem do Story');
+  const setasOk = f => f.setas.length > 1 && f.setas.every((v, i) => v === (i < f.setas.length - 1));
+  ok(setasOk(e.f), 'imagens da balança: seta em todas, menos na última: ' + JSON.stringify(e.f.setas));
   s = await ler(p); ok(s && s.n === a.n && s.parte === '2/2', 'fechando o Enviar, o Story continua onde estava');
+  await irAte(p, /Focus · resultado/); e = await enviar(); ok(setasOk(e.f), 'imagens do Focus (o quadro das projeções é a capa): seta em todas, menos na última: ' + JSON.stringify(e.f.setas));
   await irAte(p, /Expectativa do dólar/); e = await enviar(); T = e.q ? e.q.telas : [];
   ok(T.some(t => t.pecas.some(q => /^hoje$/i.test((q.tx || '').trim()))), 'imagem da Expectativa: a lista das horas mantém o título "Hoje"');
   await ctx.close(); await b.close();

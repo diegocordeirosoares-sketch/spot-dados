@@ -1171,7 +1171,7 @@
         y = GB + 60;
       }
       pePonto(x, 'Fonte: ' + (info.fonte || 'Banco Central do Brasil') + '.', PE_LIVRE - 40);
-      return new Promise(function (ok) { b.c.toBlob(function (bl) { ok([bl]); }, 'image/png'); });
+      return Promise.resolve(info.segue).then(function (seg) { if (seg) continua(x, W - SX, PE_LIVRE - 18); return new Promise(function (ok) { b.c.toBlob(function (bl) { ok([bl]); }, 'image/png'); }); });
     });
   }
   // info: { focus (focus.json), dia ("Seg 14 dez"), foto }
@@ -1203,7 +1203,7 @@
       });
       y += 2 * CH + GAP;
       var dt = fo.data || ''; pePonto(x, 'Fonte: Banco Central do Brasil, Focus de ' + (dt ? dt.slice(8, 10) + '/' + dt.slice(5, 7) + '/' + dt.slice(0, 4) : '') + '. Comparação com a semana anterior.', Math.min(PE_LIVRE - 40, y + 80));
-      return new Promise(function (ok) { b.c.toBlob(function (bl) { ok([bl]); }, 'image/png'); });
+      return Promise.resolve(info.segue).then(function (seg) { if (seg) continua(x, W - SX, PE_LIVRE - 18); return new Promise(function (ok) { b.c.toBlob(function (bl) { ok([bl]); }, 'image/png'); }); });
     });
   }
   raiz.SpotCartaoImagem = { stories: stories, selic: selic, focus: focus, emPe: emPe, desenhar: desenhar, recado: recado, audio: audio, audioQuadro: audioQuadro, faseSpot: faseSpot, dataDoAudio: dataDoAudio, videoQuadro: videoQuadro, videoConvite: videoConvite, grafico: grafico };

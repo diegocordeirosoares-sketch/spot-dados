@@ -66,6 +66,7 @@ Vale para toda sequência de imagens (Stories 1080x1920 e feed 1080x1350) feita 
 - Dado mostra em destaque o que saiu, o esperado e o anterior, e explica "O que é...?" e "Por que é importante saber?" (lista `SABER`). Dado novo sem explicação ganha uma, só com conceito, sem número.
 - O que não cabe continua na tela seguinte do mesmo assunto. O toque passa a tela, o deslizar passa o assunto, e há um tracinho por assunto.
 - Enviar, de qualquer tela, leva o conjunto inteiro na ordem.
+- A seta fina no pé à direita aparece em toda tela que continua, no Story e na imagem. A última tela do assunto e o assunto de uma tela só não têm seta.
 - **Teste obrigatório:** `ferramentas/teste-stories-como-post.js` (edições fixas de 15, 18 e 21/12, no iPhone 16 e no SE).
 
 ## Pendente (depende de configuração no GitHub, só o dono pode fazer)
