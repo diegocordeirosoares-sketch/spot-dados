@@ -1,201 +1,149 @@
 {
   "versao": 1,
   "edicao": {
-    "data": "2026-12-18",
+    "data": "2026-12-21",
     "status": "live",
     "rotulo": null,
-    "publicadaEm": "2026-12-18T07:05:00-03:00"
+    "publicadaEm": "2026-12-21T07:10:00-03:00"
   },
   "feriado": false,
   "mercadoFechado": false,
-  "destaqueEvento": "a3",
+  "destaqueEvento": "a1",
   "cotacao": {
     "simbolo": "USD/BRL",
     "nome": "Dólar à vista",
     "tipo": "à vista",
     "valor": 5.659,
     "casas": 3,
-    "fechamentoAnterior": 5.677,
+    "fechamentoAnterior": 5.659,
     "variacaoPct": null,
     "observadoEm": "2026-12-18T17:00:00-03:00",
     "fonte": "InfoMoney",
     "fonteUrl": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-18122026/"
   },
-  "resumo": "Dólar fecha em queda de 0,32%, a segunda seguida, e acumula recuo de 1,58% na semana. Dia calmo, com arrecadação recorde, investimento estrangeiro forte e bolsas de Nova York em alta.",
-  "serie": [
-    {
-      "id": "p0903",
-      "em": "2026-12-18T09:03:00-03:00",
-      "valor": 5.674,
-      "casas": 3,
-      "fonte": "InfoMoney",
-      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-18122026/",
-      "evento": null
-    },
-    {
-      "id": "p1113",
-      "em": "2026-12-18T11:13:00-03:00",
-      "valor": 5.681,
-      "casas": 3,
-      "fonte": "Yahoo Finance",
-      "url": null,
-      "evento": null
-    },
-    {
-      "id": "p1521",
-      "em": "2026-12-18T15:21:00-03:00",
-      "valor": 5.662,
-      "casas": 3,
-      "fonte": "Yahoo Finance",
-      "url": null,
-      "evento": null
-    },
-    {
-      "id": "p1700",
-      "em": "2026-12-18T17:00:00-03:00",
-      "valor": 5.659,
-      "casas": 3,
-      "fonte": "InfoMoney",
-      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-18122026/",
-      "evento": null
-    }
-  ],
+  "resumo": "Na sexta o dólar caiu 0,32% e fechou a semana em queda de 1,58%. Nesta manhã os futuros de Nova York sobem e o dólar está estável no mundo; o minério de ferro cai na China. No radar, o Boletim Focus, às 8h25, e a balança comercial semanal, às 15h.",
+  "serie": [],
   "linhaDoTempo": [
     {
       "id": "n1",
-      "em": "2026-12-17T08:03:00-03:00",
+      "em": "2026-12-18T08:47:00-03:00",
       "pais": "BR",
-      "titulo": "Banco Central corta a projeção do PIB de 2027 de 1,4% para 0,7%",
+      "titulo": "Contas externas: déficit de US$ 4,4 bilhões em novembro, com investimento direto de US$ 11,3 bilhões",
       "fonte": "InfoMoney",
-      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-17122026/",
-      "tipo": "central_bank"
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-18122026/",
+      "tipo": "macro"
     },
     {
       "id": "n2",
-      "em": "2026-12-17T10:29:00-03:00",
-      "pais": "EU",
-      "titulo": "Banco Central Europeu sobe os juros para 2,75% ao ano, como esperado",
-      "fonte": "InfoMoney",
-      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-17122026/",
-      "tipo": "central_bank"
+      "em": "2026-12-18T11:05:00-03:00",
+      "pais": "BR",
+      "titulo": "Arrecadação federal soma R$ 253,9 bilhões em novembro, recorde para o mês",
+      "fonte": "Agência Brasil",
+      "url": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/arrecadacao-federal-bate-recorde-de-r-2539-bilhoes-em-novembro",
+      "tipo": "macro"
     },
     {
       "id": "n3",
-      "em": "2026-12-17T17:00:00-03:00",
+      "em": "2026-12-18T17:00:00-03:00",
       "pais": "BR",
-      "titulo": "Dólar fecha em queda de 1,72%, perto da mínima do dia",
+      "titulo": "Dólar fecha em queda de 0,32% e acumula recuo de 1,58% na semana",
       "fonte": "InfoMoney",
-      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-17122026/",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-18122026/",
       "tipo": "macro"
     },
     {
       "id": "n4",
-      "em": "2026-12-18T01:41:00-03:00",
+      "em": "2026-12-18T18:00:00-03:00",
       "pais": "BR",
-      "titulo": "Congresso aprova o Orçamento de 2027 e derruba vetos, restabelecendo reajustes de servidores",
+      "titulo": "Governo confirma salário mínimo de R$ 1.743 em 2027, alta de 7,52%",
       "fonte": "Agência Brasil",
-      "url": "https://agenciabrasil.ebc.com.br/politica/noticia/2026-12/congresso-aprova-orcamento-para-2027-com-despesas-de-r-75-trilhoes",
-      "tipo": "macro"
+      "url": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/salario-minimo-deve-chegar-r-1743-em-2027",
+      "tipo": "policy"
     },
     {
       "id": "n5",
-      "em": "2026-12-18T05:50:00-03:00",
+      "em": "2026-12-21T06:00:00-03:00",
       "pais": "US",
-      "titulo": "Futuros de Nova York caem após projeção da Micron decepcionar",
+      "titulo": "Senado dos EUA aprova restrição à venda de chips à China; Câmara analisa hoje",
       "fonte": "InfoMoney",
-      "url": "https://www.infomoney.com.br/mercados/futuros-de-nova-york-caem-apos-projecao-da-micron-decepcionar-investidores/",
-      "tipo": "macro"
+      "url": "https://www.infomoney.com.br/mercados/futuros-de-nova-york-sobem-a-espera-de-inflacao-pce-na-semana-do-natal/",
+      "tipo": "policy"
     },
     {
       "id": "n6",
-      "em": "2026-12-18T05:50:00-03:00",
+      "em": "2026-12-21T06:00:00-03:00",
       "pais": "MUNDO",
-      "titulo": "Banco do Japão sobe os juros para 1,5% ao ano, como esperado",
+      "titulo": "Minério de ferro cai ao menor nível em mais de 4 anos na China",
       "fonte": "InfoMoney",
-      "url": "https://www.infomoney.com.br/mercados/arrecadacao-confianca-eua-juros-japao-agenda-18122026/",
-      "tipo": "central_bank"
+      "url": "https://www.infomoney.com.br/mercados/futuros-de-nova-york-sobem-a-espera-de-inflacao-pce-na-semana-do-natal/",
+      "tipo": "macro"
     }
   ],
   "agenda": [
     {
       "id": "a1",
-      "em": "2026-12-18T08:30:00-03:00",
+      "em": "2026-12-21T08:25:00-03:00",
       "pais": "BR",
       "tipo": "dados-br",
-      "titulo": "Contas externas de novembro",
-      "descricao": "Nota do Banco Central com o saldo das contas externas e o investimento estrangeiro direto no país.",
-      "fonte": "Banco Central",
-      "resultado": {
-        "frase": "Déficit de US$ 4,4 bilhões, em linha com o esperado; investimento estrangeiro de US$ 11,3 bilhões, acima da projeção",
-        "em": "2026-12-18T08:47:00-03:00",
-        "fonte": "Banco Central/InfoMoney"
-      }
+      "titulo": "Boletim Focus",
+      "descricao": "Projeções semanais do mercado para dólar, inflação, juros e PIB, reunidas pelo Banco Central.",
+      "fonte": "Banco Central"
     },
     {
       "id": "a2",
-      "em": "2026-12-18T11:00:00-03:00",
-      "pais": "BR",
-      "tipo": "dados-br",
-      "titulo": "Arrecadação federal de novembro",
-      "descricao": "Quanto o governo arrecadou em impostos no mês; ajuda a medir o fôlego das contas públicas.",
-      "fonte": "Receita Federal",
-      "resultado": {
-        "frase": "Alta real de 6,8% e recorde para o mês",
-        "em": "2026-12-18T11:03:00-03:00",
-        "fonte": "Receita Federal/InfoMoney"
-      }
+      "em": "2026-12-21T10:30:00-03:00",
+      "pais": "US",
+      "tipo": "dados-us",
+      "titulo": "EUA: índice de atividade nacional",
+      "descricao": "Indicador do Fed de Chicago que resume o ritmo da economia americana em novembro.",
+      "fonte": "Fed de Chicago"
     },
     {
       "id": "a3",
-      "em": "2026-12-18T12:00:00-03:00",
-      "pais": "US",
-      "tipo": "dados-us",
-      "titulo": "EUA: confiança do consumidor",
-      "descricao": "Pesquisa da Universidade de Michigan sobre o ânimo do consumidor americano e a inflação que ele espera.",
-      "fonte": "Universidade de Michigan"
+      "em": "2026-12-21T12:00:00-03:00",
+      "pais": "EU",
+      "tipo": "dados-mundo",
+      "titulo": "Zona do euro: confiança do consumidor",
+      "descricao": "Prévia de dezembro do ânimo do consumidor europeu.",
+      "fonte": "Comissão Europeia"
     },
     {
       "id": "a4",
-      "em": "2026-12-18T14:30:00-03:00",
+      "em": "2026-12-21T15:00:00-03:00",
       "pais": "BR",
       "tipo": "dados-br",
-      "titulo": "Tesouro apresenta o plano de dívida para 2027",
-      "descricao": "Plano Anual de Financiamento: como o Tesouro pretende financiar a dívida pública no ano que vem.",
-      "fonte": "Tesouro Nacional",
-      "resultado": {
-        "frase": "Meta para a dívida pública em 2027 fica entre R$ 10,9 trilhões e R$ 11,5 trilhões, com prazo médio de 3,7 a 4,1 anos",
-        "em": "2026-12-18T14:36:00-03:00",
-        "fonte": "Tesouro Nacional/InfoMoney"
-      }
+      "titulo": "Balança comercial semanal",
+      "descricao": "Saldo entre exportações e importações do Brasil na semana, divulgado pela Secex.",
+      "fonte": "Secex"
     }
   ],
   "leitura": {
-    "texto": "Ontem o dólar caiu 1,72%, a maior parte por apetite por risco no mundo: as bolsas de Nova York subiram forte e a bolsa brasileira avançou 0,87%. O Banco Central cortou a projeção do PIB de 2027 e o Banco Central Europeu subiu os juros, como esperado. À noite, o Congresso aprovou o Orçamento de 2027 e derrubou vetos de Lula, restabelecendo reajustes de servidores, o que pesa nas contas públicas. Nesta manhã o quadro lá fora é mais morno: os futuros de Nova York recuam após a projeção de receita da Micron decepcionar, e o dólar está estável no mundo. O Banco do Japão subiu os juros, como esperado. Na agenda, contas externas às 8h30, arrecadação federal às 11h e confiança do consumidor nos EUA às 12h.",
+    "texto": "Na sexta o dólar caiu 0,32%, a segunda queda seguida, e fechou a semana em baixa de 1,58%, com arrecadação federal recorde, investimento estrangeiro forte e bolsas de Nova York em alta. A bolsa brasileira ficou estável. No fim de semana, o governo confirmou o salário mínimo de R$ 1.743 em 2027, alta de 7,52%, e o Senado dos Estados Unidos aprovou restrição à venda de chips à China, que a Câmara analisa hoje. Nesta manhã os futuros de Nova York sobem e o dólar está estável no mundo, mas o minério de ferro cai ao menor nível em mais de 4 anos na China. A agenda é leve, com Boletim Focus às 8h25 e balança comercial semanal às 15h. Na quarta saem a inflação PCE dos Estados Unidos e o IPCA-15.",
     "audioUrl": null
   },
   "fechamento": {
-    "data": "2026-12-17",
+    "data": "2026-12-18",
     "itens": [
       {
         "id": "usd",
         "nome": "Dólar à vista",
         "pais": "USBR",
-        "detalhe": "Fechamento · 17/12",
-        "valor": 5.677,
+        "detalhe": "Fechamento · 18/12",
+        "valor": 5.659,
         "casas": 3,
         "prefixo": "R$ ",
-        "variacaoPct": -1.72,
-        "minima": 5.668,
+        "variacaoPct": -0.32,
+        "minima": 5.653,
         "fonte": "InfoMoney",
-        "maxima": 5.749,
-        "fonteUrl": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-17122026/"
+        "maxima": 5.693,
+        "fonteUrl": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-18122026/"
       },
       {
         "id": "ptax",
         "nome": "PTAX dólar",
         "pais": "BR",
-        "detalhe": "Venda · 17/12",
-        "valor": 5.7256,
+        "detalhe": "Venda · 18/12",
+        "valor": 5.6807,
         "casas": 4,
         "prefixo": "R$ ",
         "variacaoPct": null,
@@ -205,8 +153,8 @@
         "id": "ptaxeur",
         "nome": "PTAX euro",
         "pais": "EU",
-        "detalhe": "Venda · 17/12",
-        "valor": 6.127,
+        "detalhe": "Venda · 18/12",
+        "valor": 6.0664,
         "casas": 4,
         "prefixo": "R$ ",
         "variacaoPct": null,
@@ -216,11 +164,11 @@
         "id": "ibov",
         "nome": "Ibovespa",
         "pais": "BR",
-        "detalhe": "17/12",
-        "valor": 165026,
+        "detalhe": "18/12",
+        "valor": 165061,
         "casas": 0,
         "prefixo": "",
-        "variacaoPct": 0.87,
+        "variacaoPct": 0.02,
         "fonte": "InfoMoney"
       }
     ]
@@ -235,11 +183,11 @@
         "grupo": "agenda",
         "nome": "EWZ",
         "pais": "BR",
-        "detalhe": "Fechamento de quinta em Nova York",
-        "valor": 29.6,
+        "detalhe": "Pré-mercado em Nova York",
+        "valor": 29.7,
         "casas": 2,
         "prefixo": "US$ ",
-        "variacaoPct": 2.85
+        "variacaoPct": 0.34
       },
       {
         "id": "dxy",
@@ -247,17 +195,17 @@
         "nome": "DXY",
         "pais": "US",
         "detalhe": "Às 6h58",
-        "valor": 106.08,
+        "valor": 106.23,
         "casas": 2,
-        "variacaoPct": 0.03
+        "variacaoPct": -0.06
       },
       {
         "id": "ust10",
         "grupo": "fora",
         "nome": "Treasury 10 anos",
         "pais": "US",
-        "detalhe": "Fechamento de quinta",
-        "valor": 4.97,
+        "detalhe": "Fechamento de sexta",
+        "valor": 4.98,
         "casas": 2,
         "sufixo": "%",
         "variacaoPct": null
@@ -268,8 +216,8 @@
         "nome": "Nasdaq futuro",
         "pais": "US",
         "detalhe": "Às 6h58",
-        "valor": 27543,
-        "variacaoPct": -0.45,
+        "valor": 28317,
+        "variacaoPct": 0.55,
         "casas": 0
       }
     ]
@@ -277,13 +225,13 @@
   "fontes": [
     {
       "nome": "InfoMoney",
-      "sobre": "Fechamento do dólar em 17/12",
+      "sobre": "Fechamento do dólar em 18/12",
       "hora": "fechamento",
-      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-17122026/"
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-18122026/"
     },
     {
       "nome": "Banco Central",
-      "sobre": "PTAX de 17/12 e consulta de leilões (nenhum hoje)",
+      "sobre": "PTAX de 18/12",
       "hora": "6h58",
       "url": "https://www.bcb.gov.br/estabilidadefinanceira/historicocotacoes"
     },
@@ -295,5 +243,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-18T17:51:07-03:00"
+  "atualizadoEm": "2026-12-21T07:00:40-03:00"
 }
