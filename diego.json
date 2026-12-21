@@ -32,7 +32,17 @@
       "criadoEm": "2026-12-21T07:01:24-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-21T07:01:24-03:00"
+    },
+    {
+      "id": "20261221-081555-expectativa-dado-ae1b",
+      "tipo": "expectativa-dado",
+      "titulo": "Boletim Focus · expectativa",
+      "texto": "*EXPECTATIVA - Boletim Focus (8h25) - 21/12*\n\n*Na semana passada*\n• *Dólar:* R$ 5,60 no fim de 2026 e R$ 5,50 no fim de 2027\n• *Inflação (IPCA) 2026:* 5,20%\n• *Inflação (IPCA) 2027:* 5,32%\n• *Selic:* 13,00% no fim de 2027\n\n• *Projeção de dólar mais alta* → mercado vê o real mais fraco à frente ▲\n• *Projeção de inflação mais alta* → reforça juros altos por mais tempo\n\n*Quarta:* IPCA-15 e inflação nos EUA (PCE).",
+      "resumo": "Focus sai às 8h25; na semana passada, dólar a R$ 5,60 no fim de 2026",
+      "criadoEm": "2026-12-21T08:15:55-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-21T08:15:55-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-21T07:01:24-03:00"
+  "atualizadoEm": "2026-12-21T08:15:55-03:00"
 }
