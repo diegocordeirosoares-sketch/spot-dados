@@ -298,6 +298,13 @@
       "nivel": "critico",
       "area": "telas",
       "web": true
+    },
+    {
+      "nome": "Entrada nova: um lado e um objetivo só",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-entrada-nova.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
     }
   ]
 }
