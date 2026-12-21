@@ -12,7 +12,7 @@ const RAIZ = path.join(__dirname, '..'), APP = process.env.APP || 'http://localh
 const FIX = JSON.parse(fs.readFileSync(path.join(RAIZ, 'ferramentas/fixtures/hoje-2026-12-14-pregao.json')));
 let falhas = 0;
 const ok = (c, t) => { console.log((c ? 'ok    ' : 'FALHA ') + t); if (!c) falhas++; };
-const DIEGO = { versao: 1, data: '2026-12-14', audio: { id: 'au14', url: 'https://app.mesadecambio.com.br/audio/2026-12-14.mp3', em: '2026-12-14T09:03:00-03:00', titulo: 'Leitura do Diego', duracaoSeg: 142 }, textos: [
+const DIEGO = { versao: 1, data: '2026-12-14', audio: { id: 'au14', url: 'https://app.mesadecambio.com.br/audios/20261214-090300.m4a', em: '2026-12-14T09:03:00-03:00', titulo: 'Leitura do Diego', duracaoSeg: 142 }, textos: [
   { id: 'ex1', tipo: 'expectativa', titulo: 'Expectativa do dólar - 14/12', em: '2026-12-14T06:40:00-03:00', publicadoEm: '2026-12-14T06:40:00-03:00', texto: '*EXPECTATIVA DO DÓLAR HOJE - 14/12*\n\n*Termômetros do pré-mercado (6h38)*\n• *Dólar global (DXY):* 106,1 (estável)\n• *Juros EUA 10 anos:* 4,95% ▲\n\n*Destaque do dia*\nConfiança do consumidor nos EUA, às 12h\n\n_Ontem: dólar R$ 5,750_' },
   { id: 'pq1', titulo: 'Por que o dólar caiu hoje', texto: '*POR QUE O DÓLAR CAI HOJE - 14/12*\n\n• *Exterior:* dólar perde força lá fora.\n• *Brasil:* estrangeiro traz recursos para a bolsa.', em: '2026-12-14T13:10:00-03:00', publicadoEm: '2026-12-14T13:10:00-03:00' }] };
 const VENC = [{ id: 'v1', tipo: 'viagem', lado: 'paga', valor: 3000, data: '2027-01-20', cotAnotada: 5.52, em: Date.parse('2026-12-10T12:00:00-03:00') }];
@@ -21,6 +21,8 @@ async function abrir(b, alertas, tela) {
   await ctx.route('**/hoje.json*', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(FIX) }));
   await ctx.route('**/diego.json*', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(DIEGO) }));
   await ctx.route(/workers\.dev/, r => r.fulfill({ contentType: 'application/json', body: '{"dia":"","pontos":[]}' }));
+  // o vídeo do áudio que o robô gera (audios/<id>.previa.mp4 na prévia)
+  await ctx.route('**/audios/*.mp4', r => r.fulfill({ contentType: 'video/mp4', body: Buffer.alloc(2048) }));
   await ctx.route(/awesomeapi/, r => r.fulfill({ contentType: 'application/json', body: '{}' }));
   const p = await ctx.newPage(); p.on('pageerror', e => { console.log('PAGEERR', e.message); falhas++; });
   await p.clock.install({ time: new Date('2026-12-14T15:40:00-03:00').getTime() });
@@ -73,7 +75,7 @@ const txt = (p, s) => p.evaluate(s => { const e = document.querySelector(s); ret
   ok(/^Salvar alerta em R\$/.test(await txt(p, '#fa3-ok')) && /Tirar este alerta/.test(await txt(p, '.fa3-leve')), 'pelo Objetivo a folha abre para alterar: ' + await txt(p, '#fa3-ok'));
   await p.click('.fa3 .fc-x'); await p.waitForTimeout(500);
   // a folha da conta se chama Meu objetivo
-  await p.click('#p-meu .mu3-hero'); await p.waitForTimeout(800);
+  await p.click('#p-meu .mu3-hero .mu3-l1'); await p.waitForTimeout(800); // 21/12: o gráfico do meio agora mostra preço e data ao toque; a conta abre pelo resto do cartão
   ok(/^Meu objetivo$/.test(await txt(p, '#folha .md-cab h3')), 'folha da conta com o título "Meu objetivo": ' + await txt(p, '#folha .md-cab h3'));
   await ctx.close();
 
@@ -100,6 +102,37 @@ const txt = (p, s) => p.evaluate(s => { const e = document.querySelector(s); ret
   await p.click('#ag3-st [data-st-fechar].st-x'); await p.waitForTimeout(400);
   await p.click('#p-mesa .me3-hero'); await p.waitForTimeout(700);
   ok(/Expectativa do dólar/.test(await txt(p, '#ag3-st .st-c h3')), 'o destaque abre os Stories na Expectativa');
+  // 21/12 (Diego: "sobre o envio do áudio, sim"): o Story do áudio tem o Enviar
+  for (let i = 0; i < 8 && !(await p.$('#ag3-st .st-audio')); i++) { await p.mouse.click(330, 330); await p.waitForTimeout(350); }
+  ok(!!(await p.$('#ag3-st .st-audio')) && !!(await p.$('#ag3-st [data-st-enviar]')), 'o Story do áudio tem o Enviar');
+  // 21/12 (Diego, imagem marcada): o play do cartão toca ali mesmo, o botão de baixo é "Ver no gráfico"
+  // e dá para sair pelo X ou deslizando para baixo, para ninguém se sentir preso
+  ok(/Ver no gráfico/.test(await txt(p, '#ag3-st [data-st-grafico]')), 'o Story do áudio tem "Ver no gráfico" embaixo');
+  await p.evaluate(() => { window.__tocou = 0; HTMLMediaElement.prototype.play = function () { window.__tocou++; this.dispatchEvent(new Event('play')); return Promise.resolve(); }; });
+  await p.click('#ag3-st [data-st-tocar]'); await p.waitForTimeout(500);
+  r = await p.evaluate(() => ({ tocou: window.__tocou, classe: !!document.querySelector('#ag3-st .st-play.tocando'), st: !!document.querySelector('#ag3-st .st-audio'), player: !!document.querySelector('.ouvir.aberto, .ouvir.ativo, #ouvir.aberto') }));
+  ok(r.tocou > 0 && r.classe && r.st && !r.player, 'o play do Story toca o áudio ali mesmo, sem sair dos Stories: ' + JSON.stringify(r));
+  ok(/Para sair/.test(await txt(p, '#ag3-st')), 'o Story do áudio diz como sair');
+  await p.click('#ag3-st [data-st-enviar]'); await p.waitForTimeout(2500);
+  ok(/Áudio do Diego/.test(await txt(p, '#folha .pe-tit')), 'o Enviar do áudio abre a prévia de encaminhamento do áudio');
+  // 21/12 (Diego: "o usuário precisa ter a opção de baixar o vídeo do áudio"): o vídeo aparece na prévia de encaminhamento
+  await p.waitForSelector('#folha .folha-vid', { timeout: 6000 }).catch(() => {});
+  ok(/vídeo/.test(await txt(p, '#folha .folha-vid')), 'a prévia do áudio oferece o vídeo (Enviar/Baixar o vídeo): ' + (await txt(p, '#folha .folha-vid')));
+  // a imagem enviada é o quadro do vídeo aprovado (cartão branco sobre o amanhecer)
+  r = await p.evaluate(async () => { const im = document.querySelector('#folha img[src^="blob:"], #folha img[src^="data:"]'); if (!im) return null; await im.decode().catch(() => {});
+    const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+    const px = (x, y) => [...g.getImageData(Math.round(x * c.width), Math.round(y * c.height), 1, 1).data]; return { w: c.width, h: c.height, card: px(130 / 1080, 300 / 1920), topo: px(0.5, 0.03) }; });
+  ok(r && r.w === 1080 && r.h === 1920 && r.card.slice(0, 3).every(v => v > 240) && r.topo.slice(0, 3).some(v => v < 200), 'a imagem do áudio é o quadro do vídeo (cartão branco sobre o amanhecer): ' + JSON.stringify(r));
+  await p.click('#folha .pe-x, #folha [data-fechar]').catch(() => {}); await p.waitForTimeout(400);
+  // deslizar para baixo fecha os Stories (o usuário não fica preso)
+  await p.evaluate(() => { const f = document.querySelector('#folha'); if (f && f.classList) document.body.classList.remove('folha-on'); if (window.fecharFolha) fecharFolha(); });
+  if (!(await p.$('#ag3-st'))) { await p.click('#p-mesa .me3-hero', { force: true }).catch(() => {}); await p.waitForTimeout(700); }
+  r = await p.evaluate(() => { const el = document.querySelector('#ag3-st .st-c') || document.querySelector('#ag3-st'); if (!el) return 'sem stories';
+    const t = (y) => new Touch({ identifier: 1, target: el, clientX: 200, clientY: y });
+    el.dispatchEvent(new TouchEvent('touchstart', { touches: [t(200)], changedTouches: [t(200)], bubbles: true }));
+    el.dispatchEvent(new TouchEvent('touchend', { touches: [], changedTouches: [t(420)], bubbles: true }));
+    return document.querySelector('#ag3-st') ? 'continua aberto' : 'fechou'; });
+  ok(r === 'fechou', 'deslizar para baixo fecha os Stories: ' + r);
   await ctx.close();
 
   // ---------- 3. Agenda ----------

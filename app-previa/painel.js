@@ -273,6 +273,11 @@
     return idade > 20 * 60000 && agoraH >= 9 && agoraH < 17.5 && horaNum(c.observadoEm) < 17 && String(c.observadoEm).slice(0, 10) === new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10);
   }
   function linhaAtualizado(d, c) {
+    // 21/12 (Diego, TestFlight às 7h41: "Fechou às 17h00de 18/12, sem a de hoje" quebrava e empurrava o número):
+    // na Agora nova, antes do 1º preço do dia fica curto: "Fechou sexta · 17h"
+    if (AG3) { var hj0 = new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10), dt0 = String(c.observadoEm || '').slice(0, 10);
+      if (dt0 && dt0 !== hj0) { var nd0 = Math.round((new Date(hj0 + 'T12:00:00-03:00') - new Date(dt0 + 'T12:00:00-03:00')) / 864e5);
+        return 'Fechou ' + (nd0 === 1 ? 'ontem' : nd0 < 7 ? NOME_DIA[new Date(dt0 + 'T12:00:00-03:00').getUTCDay()] : dt0.slice(8, 10) + '/' + dt0.slice(5, 7)) + ' · ' + horaDe(c.observadoEm).replace(/h00$/, 'h'); } }
     var hjBR = new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10), dtC = String(c.observadoEm || '').slice(0, 10);
     // revisão 13/12: no fim de semana (e de madrugada) a taxa ao vivo é a do fechamento do último dia útil
     if (d._viva && dtC && dtC !== hjBR) {
@@ -829,7 +834,24 @@
     document.body.classList.add('ag3-st-on');
     mostrarStoryAg3();
   }
-  function fecharStoriesAg3() { var el = document.getElementById('ag3-st'); if (el) el.remove(); ST_AG3 = null; document.body.classList.remove('ag3-st-on'); try { colocarSpot(); } catch (e) {} }
+  function enviarAudioAg3(m) {
+    var a = { url: m.a.url, titulo: m.titulo, em: m.em, dur: m.a.duracaoSeg }, quando = a.em ? diaLongo(F.dataISO(a.em)).toLowerCase() + ' · ' + horaDe(a.em) : '';
+    var sv = null; try { sv = new DOMParser().parseFromString(SpotDesenho.svg('ou-'), 'image/svg+xml').documentElement; } catch (x) {}
+    enviarCartao({ data: F.dataISO(a.em || new Date().toISOString()), titulo: tituloAudio(a), quando: 'Áudio do Diego' + (quando ? ' · ' + quando : ''), dataTxt: quando, video: urlVideoAudio(a), dur: a.dur ? mmss(a.dur) : '', onda: ondaAudio(a.url).d, svg: sv ? spotComTaxa(sv, 'ou-') : null, quadro: AG3 ? infoVideoAudio(a) : null }, 'audio');
+  }
+  // 21/12 (Diego): o play do Story do áudio toca dentro do app, sem abrir outra tela; passar ou fechar o Story para o som
+  var AU_AG3 = null;
+  function pararAudioAg3() { if (AU_AG3) { try { AU_AG3.pause(); } catch (x) {} AU_AG3 = null; } }
+  function tocarAudioAg3(m, bt) {
+    if (AU_AG3 && AU_AG3.dataset && AU_AG3.dataset.id === m.id) { if (AU_AG3.paused) AU_AG3.play().catch(function () {}); else AU_AG3.pause(); return; }
+    pararAudioAg3(); conta('toque/ag3-story-tocar');
+    var au = new Audio(m.a.url); au.dataset.id = m.id; AU_AG3 = au;
+    verNovidade('diego:audio:' + (m.a.id || m.a.url), 'diego:audio:' + (m.a.id || m.a.url));
+    var marca = function (ev) { var b = document.querySelector('#ag3-st [data-st-tocar]'); if (!b) return; if (ev && ev.type === 'play') b.classList.add('tocando'); else if (ev && (ev.type === 'pause' || ev.type === 'ended')) b.classList.remove('tocando'); var sm = b.querySelector('small'); if (sm) sm.textContent = 'Diego Cordeiro · ' + (au.paused && !au.currentTime ? (m.dur || 'áudio') : mmss(Math.floor(au.currentTime)) + (au.duration ? ' de ' + mmss(Math.floor(au.duration)) : '')); };
+    ['play', 'pause', 'timeupdate', 'ended'].forEach(function (ev) { au.addEventListener(ev, marca); });
+    au.play().catch(function () {});
+  }
+  function fecharStoriesAg3() { pararAudioAg3(); var el = document.getElementById('ag3-st'); if (el) el.remove(); ST_AG3 = null; document.body.classList.remove('ag3-st-on'); try { colocarSpot(); } catch (e) {} }
 
   // 20/12 tarde (Diego: "a proposta é outra"): cada item segue o modelo aprovado: rótulo (hora · tipo · país), título em
   // serifa, números lado a lado (saiu / esperado / dólar), o texto do efeito e o quadro Meu objetivo com o resumo da
@@ -851,7 +873,7 @@
     var d = estado.dados, cot = d && d.cotacao && d.cotacao.valor, x = diaDaChave(F.dataISO(m.em)), vEm = x && (x.d.serie || []).length ? valorEm(x.d.serie, m.em) : null;
     var nums = []; if (vEm != null) nums.push({ r: 'dólar às ' + horaDe(m.em), v: F.num(vEm, 3) }); if (cot != null) nums.push({ r: 'dólar agora', v: F.num(cot, 3) });
     return '<div class="st-mesa st-audio"><p class="st-eti">' + esc(horaDe(m.em)) + ' · Áudio do Diego</p><h3>' + esc(m.titulo && !/^áudio do diego$/i.test(m.titulo) ? m.titulo : 'Leitura do Diego') + '</h3>' +
-      '<button type="button" class="st-play" data-st-ouvir><img src="imagens/diego.jpg" alt="" width="52" height="52"><span><b>Ouvir a leitura</b><small>Diego Cordeiro · ' + esc(m.dur || 'áudio') + '</small></span><i class="st-play-bt" aria-hidden="true"></i></button>' +
+      '<button type="button" class="st-play" data-st-tocar aria-label="Ouvir a leitura aqui"><img src="imagens/diego.jpg" alt="" width="52" height="52"><span><b>Ouvir a leitura</b><small>Diego Cordeiro · ' + esc(m.dur || 'áudio') + '</small></span><i class="st-play-bt" aria-hidden="true"></i></button>' +
       (nums.length ? '<div class="st-nums">' + nums.map(function (n) { return '<span><small>' + esc(n.r) + '</small><b>' + esc(n.v) + '</b></span>'; }).join('') + '</div>' : '') +
       (d ? cartaoObjetivo(d) : '') + '</div>';
   }
@@ -901,8 +923,10 @@
     if (ehM) {
       if (s.midia) { corpo = slideAudioAg3(s.midia); foto = { url: 'imagens/atalho-microfone.jpg' }; }
       else { corpo = slideMesaAg3(s.chave); marcarAberto(s.chave); foto = fotoStoryAg3(s.chave); }
-      fala = st.i === 0 ? 'Toque do lado para passar.' + (na ? ' Depois da Mesa vem a Agenda.' : '') : st.i === nm - 1 && na ? 'Depois deste, a Agenda do dia.' : 'Toque à direita para o próximo, à esquerda para voltar.';
-      bts = s.midia ? '<button type="button" class="st-bt st-claro" data-st-ouvir>Ouvir o áudio</button><button type="button" class="st-bt" data-st-grafico>Ver no gráfico</button>' :
+      fala = s.midia ? 'Toque no play para ouvir aqui. Para sair, toque no X ou deslize para baixo.' : st.i === 0 ? 'Toque do lado para passar.' + (na ? ' Depois da Mesa vem a Agenda.' : '') : st.i === nm - 1 && na ? 'Depois deste, a Agenda do dia.' : 'Toque à direita para o próximo, à esquerda para voltar.';
+      // 21/12 (Diego: "sobre o envio do áudio, sim"): o Story do áudio também tem o Enviar (imagem e vídeo do áudio)
+    // 21/12 (Diego, prévia anotada): o play do cartão toca o áudio aqui mesmo; embaixo, "Ver no gráfico" e "Enviar"
+    bts = s.midia ? '<button type="button" class="st-bt st-claro" data-st-grafico>Ver no gráfico</button>' + (EM_WEB && window.SpotCartaoImagem ? '<button type="button" class="st-bt" data-st-enviar>Enviar</button>' : '') :
         (/^ft:/.test(s.chave) ? '<button type="button" class="st-bt st-claro" data-st-grafico>Ver no gráfico</button>' : '<button type="button" class="st-bt st-claro" data-st-fechar>Voltar à Agora</button>') +
         (EM_WEB && window.SpotCartaoImagem ? '<button type="button" class="st-bt" data-st-enviar>Enviar</button>' : '');
     } else {
@@ -929,7 +953,7 @@
   function passarStoryAg3(dir) {
     var st = ST_AG3; if (!st) return;
     var j = st.i + dir; if (j < 0) return; if (j >= st.sl.length) { fecharStoriesAg3(); return; }
-    st.i = j; conta('toque/ag3-story'); mostrarStoryAg3();
+    st.i = j; conta('toque/ag3-story'); pararAudioAg3(); mostrarStoryAg3();
   }
   document.addEventListener('click', function (e) {
     if (!ST_AG3 || !e.target.closest || !e.target.closest('#ag3-st')) return;
@@ -939,11 +963,20 @@
     if (e.target.closest('[data-st-ouvir]')) { if (s && s.midia) { var m = s.midia; verNovidade('diego:audio:' + (m.a.id || m.a.url), 'diego:audio:' + (m.a.id || m.a.url)); ouvirAudio({ url: m.a.url, titulo: m.titulo, em: m.em, dur: m.a.duracaoSeg }); } return; }
     if (e.target.closest('[data-st-grafico]') && s && s.midia) { var idM = s.midia.id; fecharStoriesAg3(); if (estado.aba !== 'agora') irPara('agora'); setTimeout(function () { piscarPontoAg3(idM, true); }, 120); return; }
     if (e.target.closest('[data-st-grafico]')) { var idF = s && s.chave ? s.chave.split(':').slice(2).join(':') : ''; fecharStoriesAg3(); if (estado.aba !== 'agora') irPara('agora'); setTimeout(function () { piscarPontoAg3(idF); }, 120); return; }
+    if (e.target.closest('[data-st-tocar]')) { if (s && s.midia) tocarAudioAg3(s.midia, e.target.closest('[data-st-tocar]')); return; }
+    if (e.target.closest('[data-st-enviar]') && s && s.midia) { conta('toque/ag3-story-enviar-audio'); enviarAudioAg3(s.midia); return; }
     if (e.target.closest('[data-st-enviar]')) { if (s && s.chave) { conta('toque/ag3-story-enviar'); enviarCartao(infoDaLinha(s.chave)); } return; }
     if (e.target.closest('button, a, input, label, select, [role="button"], [data-ct]')) return;
     passarStoryAg3(e.clientX < innerWidth * 0.3 ? -1 : 1);
   });
   document.addEventListener('click', function (e) { if (ST_AG3 && e.target.closest && e.target.closest('#ag3-st .ag3-obj')) fecharStoriesAg3(); }, true);
+  // 21/12 (Diego: "o usuário não pode se sentir preso"): deslizar para baixo fecha os Stories; para os lados, passa
+  (function () { var x0 = null, y0 = null;
+    document.addEventListener('touchstart', function (e) { if (!ST_AG3 || !e.target.closest || !e.target.closest('#ag3-st')) return; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    document.addEventListener('touchend', function (e) { if (!ST_AG3 || x0 == null) return; var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = y0 = null;
+      if (dy > 90 && dy > Math.abs(dx) * 1.3 && (document.getElementById('ag3-st') || {}).scrollTop <= 0) fecharStoriesAg3();
+      else if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.3) passarStoryAg3(dx < 0 ? 1 : -1); }, { passive: true });
+  })();
   document.addEventListener('keydown', function (e) { if (!ST_AG3) return; if (e.key === 'Escape') fecharStoriesAg3(); else if (e.key === 'ArrowRight') passarStoryAg3(1); else if (e.key === 'ArrowLeft') passarStoryAg3(-1); });
   // 20/12 (Diego): quando sai um dado, o $pot pequeno vai para o lado do ponto do dado no gráfico, depois para o texto do
   // último dado, e volta ao último preço. Faz isso enquanto a pessoa não tocou no texto ou no ponto (convite para tocar).
@@ -1745,7 +1778,9 @@
     if (AG3 && F.dataISO(new Date().toISOString()) === hojeData(d) && horaNum(new Date().toISOString()) < 17) h1 = Math.max(h1, 17);
     if (hs[hs.length - 1] > h1) { s = s.filter(function (p) { return horaNum(p.em) <= h1; }); hs = s.map(function (p) { return horaNum(p.em); }); }
     h0 = Math.min(h0, Math.floor(hs[0]));
-    if (preAb) { var fh = fatosDoDia(d).map(function (f) { return horaNum(f.em); }).filter(function (h) { return h < 9; }); if (fh.length) h0 = Math.max(6, Math.floor(Math.min.apply(null, fh))); }
+    // 21/12 (Diego, TestFlight às 7h41: "vários pontos de manhã no gráfico sem sentido"): na Agora nova o eixo começa às 9h
+    // e nada de antes da abertura vira ponto nem marco (o "Por que mexeu?" já diz que o mercado abre às 9h)
+    if (preAb && !AG3) { var fh = fatosDoDia(d).map(function (f) { return horaNum(f.em); }).filter(function (h) { return h < 9; }); if (fh.length) h0 = Math.max(6, Math.floor(Math.min.apply(null, fh))); }
     // 10/12 (Diego: gráfico "deitado, tudo reto"): a escala vai da mínima à máxima do dia; o fechamento de ontem só entra se já estiver perto
     var vals = s.map(function (p) { return p.valor; }), lo0 = Math.min.apply(null, vals), hi0 = Math.max.apply(null, vals);
     // 17/12 (Diego, TestFlight às 8h: "na lateral esquerda não tem as taxas e no gráfico não está mostrando as linhas"):
@@ -1786,13 +1821,14 @@
       var xe = X(Math.min(h1, hAgora)), pu = pts[pts.length - 1];
       espera = '<path class="linha-espera" d="M' + pu[0].toFixed(1) + ' ' + pu[1].toFixed(1) + ' L' + xe.toFixed(1) + ' ' + pu[1].toFixed(1) + '"/>';
     }
-    if (preAb) g += '<text class="pre-ab" x="' + ((pl + W - pr) / 2).toFixed(1) + '" y="' + (pt - 8) + '" text-anchor="middle">' + preAb + '</text>';
-    else {
+    if (preAb && !AG3) g += '<text class="pre-ab" x="' + ((pl + W - pr) / 2).toFixed(1) + '" y="' + (pt - 8) + '" text-anchor="middle">' + preAb + '</text>';
+    else if (!preAb) {
       g += '<path d="' + linha + ' L' + pts[pts.length - 1][0].toFixed(1) + ' ' + (H - pb) + ' L' + pts[0][0].toFixed(1) + ' ' + (H - pb) + 'Z" fill="url(#area)"/>';
       g += espera + '<path class="linha"' + (AG3 ? ' style="stroke:' + corDia + '"' : '') + ' d="' + linha + '"/>';
     }
     var fatos = fatosDoDia(d), fsel = fatoSel(d);
     var tMin = preAb ? 0 : new Date(s[0].em).getTime() - 30 * 60000;
+    if (AG3) tMin = Math.max(tMin, new Date(hojeData(d) + 'T09:00:00-03:00').getTime());
     var marcas = fatos.filter(function (f) { return new Date(f.em).getTime() >= tMin; }).map(function (f) {
       return { f: f, v: valorEm(s, f.em), x: X(Math.max(h0, Math.min(h1, horaNum(f.em)))) };
     });
@@ -2219,7 +2255,7 @@
     o.querySelector('.ou-env').addEventListener('click', function () {
       conta('toque/audio-compartilhar');
       var dd = dur();
-      enviarCartao({ data: F.dataISO(a.em || new Date().toISOString()), titulo: tituloAudio(a), quando: 'Áudio do Diego' + (quando ? ' · ' + quando : ''), dataTxt: quando, video: urlVideoAudio(a), dur: dd ? mmss(dd) : '', onda: ondaAudio(a.url).d, svg: spotComTaxa(o.querySelector('.ou-spot svg'), 'ou-') }, 'audio');
+      enviarCartao({ data: F.dataISO(a.em || new Date().toISOString()), titulo: tituloAudio(a), quando: 'Áudio do Diego' + (quando ? ' · ' + quando : ''), dataTxt: quando, video: urlVideoAudio(a), dur: dd ? mmss(dd) : '', onda: ondaAudio(a.url).d, svg: spotComTaxa(o.querySelector('.ou-spot svg'), 'ou-'), quadro: AG3 ? infoVideoAudio({ url: a.url, titulo: a.titulo, em: a.em, dur: dd }) : null }, 'audio');
     });
     o.querySelector('.ou-fundo').addEventListener('click', fechar);
     requestAnimationFrame(function () { o.classList.add('on'); });
@@ -3477,6 +3513,11 @@
     }
     return null;
   }
+  // 21/12 (Diego): na versão nova, a imagem do áudio para enviar é o 1º quadro do vídeo aprovado (amanhecer, quadro branco)
+  function quadroDoAudio(info) {
+    return SpotCartaoImagem.audioQuadro(info.quadro).then(function (Q) { Q.desenhar(0); return new Promise(function (ok) { Q.canvas.toBlob(ok, 'image/png'); }); })
+      .catch(function () { return SpotCartaoImagem.audio(info).then(SpotCartaoImagem.emPe); });
+  }
   function enviarCartao(info, comoRecado) {
     if (!info || !window.SpotCartaoImagem) return;
     var eti = comoRecado === 'audio' ? 'áudio do Diego' : 'cartão da Mesa';
@@ -3497,7 +3538,7 @@
     // 14/12 (Diego): decisão do Copom e Boletim Focus abrem com a imagem própria (Meta Selic com a escada do ano;
     // o quadro do Focus), na cara da Mesa; as outras telas da sequência seguem depois
     var especial = !comoRecado && imagemEspecial(info);
-    var feito = comoRecado === 'grafico' ? SpotCartaoImagem.grafico(info) : comoRecado === 'audio' ? SpotCartaoImagem.audio(info).then(SpotCartaoImagem.emPe) : comoRecado ? SpotCartaoImagem.recado(info).then(SpotCartaoImagem.emPe) : SpotCartaoImagem.stories(info);
+    var feito = comoRecado === 'grafico' ? SpotCartaoImagem.grafico(info) : comoRecado === 'audio' ? (AG3 && info.quadro && SpotCartaoImagem.audioQuadro ? quadroDoAudio(info) : SpotCartaoImagem.audio(info).then(SpotCartaoImagem.emPe)) : comoRecado ? SpotCartaoImagem.recado(info).then(SpotCartaoImagem.emPe) : SpotCartaoImagem.stories(info);
     if (especial) { var normais = feito; feito = especial.then(function (sp) { return normais.then(function (st) { return sp.concat((Array.isArray(st) ? st : [st]).slice(1)); }); }); }
     feito.then(function (res) {
       var blobs = (Array.isArray(res) ? res : [res]).filter(Boolean); if (!blobs.length) return;
@@ -6214,7 +6255,8 @@
     var pts = trajetoriaObjetivo(p, cot); if (pts.length < 2) return '';
     var W = 320, H = 92, vs = pts.map(function (x) { return x.v; }).concat([p.cotAnotada]), lo = Math.min.apply(null, vs), hi = Math.max.apply(null, vs);
     // o alerta entra na escala só se estiver perto (até o dobro da faixa); longe, vira uma seta na borda
-    var alV = al ? al.valor : null, faixa = Math.max(hi - lo, cot * 0.002), alDentro = alV != null && alV >= lo - faixa && alV <= hi + faixa;
+    // 21/12 (Diego: "o gráfico está tudo reto"): o alerta só entra na escala se estiver dentro da faixa do preço (mais 30%); longe, vira a etiqueta da borda
+    var alV = al ? al.valor : null, faixa = Math.max(hi - lo, cot * 0.002) * 0.3, alDentro = alV != null && alV >= lo - faixa && alV <= hi + faixa;
     if (alDentro) { lo = Math.min(lo, alV); hi = Math.max(hi, alV); }
     var pad = (hi - lo) * 0.12 || cot * 0.001; lo -= pad; hi += pad;
     var t0 = pts[0].t, t1 = pts[pts.length - 1].t, X = function (t) { return ((t - t0) / ((t1 - t0) || 1) * (W - 8) + 2).toFixed(1); }, Y = function (v) { return (H - 4 - (v - lo) / (hi - lo) * (H - 8)).toFixed(1); };
@@ -6223,12 +6265,32 @@
     var alL = alDentro ? '<line x1="0" x2="' + W + '" y1="' + Y(alV) + '" y2="' + Y(alV) + '" class="mu3-g-al"/>' : '';
     var alS = alV != null && !alDentro ? '<span class="mu3-g-fora">alerta ' + (alV < lo ? '↓' : '↑') + ' ' + F.num(alV, 3) + '</span>' : '';
     var ini = p.em ? new Date(p.em) : null, iniTxt = ini ? (F.dataISO(ini.toISOString()) === hojeBR() ? 'anotado ' + horaDe(ini.toISOString()) : F.dataISO(ini.toISOString()).slice(8, 10) + '/' + F.dataISO(ini.toISOString()).slice(5, 7)) : '';
-    return '<span class="mu3-g" aria-hidden="true" data-pts="' + pts.length + '" data-ini="' + pts[0].v + '" data-fim="' + ult.v + '" data-vals="' + pts.map(function (x) { return x.v; }).join(' ') + '"><svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' +
+    return '<span class="mu3-g" aria-hidden="true" data-pts="' + pts.length + '" data-ini="' + pts[0].v + '" data-fim="' + ult.v + '" data-vals="' + pts.map(function (x) { return x.v; }).join(' ') + '" data-ts="' + pts.map(function (x) { return x.t; }).join(' ') + '" data-xs="' + pts.map(function (x) { return (X(x.t) / W * 100).toFixed(2); }).join(' ') + '" data-ys="' + pts.map(function (x) { return (Y(x.v) / H * 100).toFixed(2); }).join(' ') + '"><svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' +
       '<line x1="0" x2="' + W + '" y1="' + Y(p.cotAnotada) + '" y2="' + Y(p.cotAnotada) + '" class="mu3-g-anot"/>' + alL +
       '<path d="' + d + '" fill="none" stroke="' + cor + '" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>' +
       '<i class="mu3-g-pt" style="left:' + (X(ult.t) / W * 100).toFixed(2) + '%;top:' + (Y(ult.v) / H * 100).toFixed(2) + '%;background:' + cor + '"></i>' + alS +
       '<span class="mu3-g-x"><small>' + esc(iniTxt) + '</small><small>agora</small></span></span>';
   }
+  // dia (ou hora, se for hoje) de um ponto da trajetória do Objetivo
+  function quandoObj(t) { var iso = new Date(+t).toISOString(), dI = F.dataISO(iso); return dI === hojeBR() ? 'hoje, ' + horaDe(iso) : dI.slice(8, 10) + '/' + dI.slice(5, 7); }
+  // 21/12 (Diego): ao passar o dedo no gráfico do Objetivo, mostra o preço e a data de cada ponto (tocar no gráfico não abre a conta)
+  function riscoObj(g, ev) {
+    var xs = g.dataset.xs.split(' ').map(Number), ys = g.dataset.ys.split(' ').map(Number), vs = g.dataset.vals.split(' ').map(Number), ts = g.dataset.ts.split(' ');
+    var r = g.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width * 100, k = 0;
+    xs.forEach(function (x, i) { if (Math.abs(x - px) < Math.abs(xs[k] - px)) k = i; });
+    var m = g.querySelector('.mu3-g-mira'); if (!m) { m = document.createElement('span'); m.className = 'mu3-g-mira'; m.innerHTML = '<i></i><em></em><b></b>'; g.appendChild(m); }
+    m.style.left = xs[k] + '%'; m.querySelector('em').style.top = ys[k] + '%';
+    m.querySelector('b').innerHTML = 'R$ ' + F.num(vs[k], 3) + ' <small>' + esc(k === 0 ? 'anotado ' + quandoObj(ts[k]) : k === xs.length - 1 ? 'agora' : quandoObj(ts[k])) + '</small>';
+    m.classList.toggle('dir', xs[k] > 60); g.classList.add('mirando');
+  }
+  (function () {
+    var ativo = null, mexeu = false;
+    document.addEventListener('pointerdown', function (e) { var g = e.target.closest && e.target.closest('#p-meu .mu3-g[data-xs]'); if (!g) return; ativo = g; mexeu = true; riscoObj(g, e); }, true);
+    document.addEventListener('pointermove', function (e) { if (ativo) riscoObj(ativo, e); }, true);
+    var fim = function () { if (!ativo) return; var g = ativo; ativo = null; setTimeout(function () { g.classList.remove('mirando'); var m = g.querySelector('.mu3-g-mira'); if (m) m.remove(); }, 1800); };
+    document.addEventListener('pointerup', fim, true); document.addEventListener('pointercancel', fim, true);
+    window.addEventListener('click', function (e) { if (mexeu && e.target.closest && e.target.closest('#p-meu .mu3-g')) { e.stopPropagation(); e.preventDefault(); } mexeu = false; }, true);
+  })();
   function anelMu3(frac, cls) {
     var R0 = 21, C0 = 2 * Math.PI * R0;
     return '<svg class="mu3-anel ' + cls + '" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="' + R0 + '" class="mu3-anel-f"/><circle cx="26" cy="26" r="' + R0 + '" class="mu3-anel-v" stroke-dasharray="' + (C0 * Math.max(0, Math.min(1, frac))).toFixed(1) + ' ' + C0.toFixed(1) + '"/></svg>';
@@ -6270,8 +6332,14 @@
         cCk = '<button type="button" class="mu3-c" data-check><span class="mu3-c-h"><span class="mu3-rot">Checklist</span>' + anelMu3(tot ? ok / tot : 0, 'ck') + '</span><b>' + ok + ' de ' + tot + '</b><small>' + (prox ? 'próximo: ' + ({ 30: '30 dias antes', 7: '1 semana antes', 1: 'na véspera', 0: 'no dia' }[prox[0]] || esc(prox[1].toLowerCase())) : 'tudo feito') + '</small></button>';
       } else cCk = '<button type="button" class="mu3-c" data-mu-conta="' + esc(p.id || '') + '"><span class="mu3-c-h"><span class="mu3-rot">Checklist</span></span><b class="mu3-conv">Pôr a data</b><small>a lista vai até o dia</small></button>';
       h += '<div class="mu3-duo">' + cAl + cCk + '</div>';
-      var up = difDe(p, cot * 1.01, cot), dn = difDe(p, cot * 0.99, cot), sx = function (x, s) { return '<b class="c-' + x.cls + '">' + s + ' ' + esc(x.txt.replace(/ a (mais|menos)$/, '')) + '</b>'; };
-      h += '<div class="mu3-duo mu3-se"><div class="mu3-c"><span class="mu3-rot">se o dólar subir 1%</span>' + sx(up, '+') + '</div><div class="mu3-c"><span class="mu3-rot">se o dólar cair 1%</span>' + sx(dn, '−') + '</div></div>';
+      // 21/12 (Diego: "subir 1% e cair 1% dá o mesmo valor ao contrário, é lógico"): no lugar, o dólar mais barato e o mais
+      // caro desde que a pessoa anotou, com o dia, e quanto a conta daria em cada um
+      var tj = trajetoriaObjetivo(p, cot);
+      if (tj.length >= 2) {
+        var mn = tj.reduce(function (a, x) { return x.v < a.v ? x : a; }), mx = tj.reduce(function (a, x) { return x.v > a.v ? x : a; });
+        var bx = function (rot, x) { var cx = contaDe(p, x.v); return '<div class="mu3-c"><span class="mu3-rot">' + esc(rot) + '</span><b>R$ ' + F.num(x.v, 3) + '</b><small>' + esc(quandoObj(x.t)) + ' · ' + (emBRL(p) ? 'compraria ' : p.lado === 'recebe' ? 'valeria ' : 'custaria ') + esc(cx.txt) + '</small></div>'; };
+        h += '<div class="mu3-duo mu3-se mu3-ext">' + bx('menor preço', mn) + bx('maior preço', mx) + '</div>';
+      }
     } else {
       h += '<div class="mu3-hero mu3-vazio"><b>Quanto vale o seu dólar hoje?</b><p>Anote o valor e a data da sua conta em dólar. O $pot mostra quanto ela vale em reais e avisa antes do dia.</p><button type="button" class="mu-verde" data-mu-nova>Anotar valor e data</button></div>';
     }

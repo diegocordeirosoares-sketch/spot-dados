@@ -1,6 +1,6 @@
 // 21/12 (Diego): aba Objetivo da reformulação (prévia aprovada agora-v7) com o mini gráfico da TRAJETÓRIA REAL do dólar
 // desde a anotação: cotação anotada, fechamento de cada dia útil depois dela (dias guardados ou PTAX do historico/ano.json)
-// e o dólar de agora. Confere também alerta, checklist, "se subir/cair 1%", o $pot com a fala e que tudo cabe acima da doca.
+// e o dólar de agora. Confere também alerta, checklist, o menor e o maior preço desde a anotação, o $pot com a fala e que tudo cabe acima da doca.
 // Uso: APP=http://localhost:8765/app-previa/ node ferramentas/teste-objetivo-novo.js (servidor local na raiz, porta 8765)
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
@@ -55,13 +55,23 @@ async function abrir(b, vencs, alertas, tela) {
   ok(/desde 17\/11/.test(r.pe) && /anotado a 5,785/.test(r.pe), 'pé: diferença desde a anotação e a cotação anotada');
   ok(/Meu alerta/i.test(r.cAl) && /Cair até/.test(r.cAl) && /faltam/.test(r.cAl), 'cartão Meu alerta: ' + r.cAl);
   ok(/Checklist/i.test(r.cCk) && /de 12/.test(r.cCk) && /próximo: 30 dias antes/.test(r.cCk), 'cartão Checklist: ' + r.cCk);
-  ok(/subir 1%.*\+ R\$ \d/.test(r.se) && /cair 1%.*− R\$ \d/.test(r.se), 'se o dólar subir/cair 1%: ' + r.se);
+  // 21/12 (Diego): o ±1% dava o mesmo valor ao contrário; no lugar, o menor e o maior preço desde a anotação, com o dia
+  const mn = Math.min(...r.vals), mx = Math.max(...r.vals), f3 = v => v.toFixed(3).replace('.', ',');
+  ok(/menor preço\s*R\$ \d,\d{3}\s*\d{2}\/\d{2}/.test(r.se) && /maior preço\s*R\$ \d,\d{3}\s*\d{2}\/\d{2}/.test(r.se) && r.se.includes(f3(mn)) && r.se.includes(f3(mx)) && !/1%/.test(r.se), 'menor e maior preço desde a anotação, com o dia: ' + r.se);
+  // passar o dedo no gráfico mostra o preço e a data; tocar no gráfico não abre a conta
+  { const g = await p.$('#p-meu .mu3-g'), bb = await g.boundingBox();
+    await p.mouse.move(bb.x + bb.width * 0.1, bb.y + bb.height / 2); await p.mouse.down(); await p.mouse.move(bb.x + bb.width * 0.3, bb.y + bb.height / 2, { steps: 4 });
+    const m1 = await p.evaluate(() => (document.querySelector('#p-meu .mu3-g-mira b') || {}).textContent || '');
+    await p.mouse.up(); await p.waitForTimeout(300);
+    const abriu = await p.evaluate(() => !!document.querySelector('#folha.aberta, #folha .md-cab'));
+    ok(/^R\$ \d,\d{3} \d{2}\/\d{2}$/.test(m1.trim()), 'ao passar o dedo, o preço e a data do ponto: ' + m1);
+    ok(!abriu, 'passar o dedo no gráfico não abre a conta'); }
   ok(r.spotFala && /alerta/.test(r.fala), '$pot com a fala do alerta: ' + r.fala);
   ok(r.swOculto, 'o $pot que flutua some nesta aba (fica o da fala)');
   ok(r.cabe === true, 'tudo até a fala do $pot cabe acima da doca (iPhone 16)');
   ok(!/feche o câmbio|\bACC\b|\bACE\b|\bNDF\b|D\+\d|tarifa/i.test(r.texto), 'tom: sem "feche o câmbio", produto, tarifa ou prazo');
   // tocar no cartão grande abre a conta; tocar no alerta abre a folha do alerta
-  await p.click('#p-meu .mu3-hero'); await p.waitForTimeout(800);
+  await p.click('#p-meu .mu3-hero .mu3-l1'); await p.waitForTimeout(800); // 21/12: o gráfico do meio agora mostra preço e data ao toque; a conta abre pelo resto do cartão
   const conta = await p.evaluate(() => { const f = document.querySelector('#folha'); return f && !f.hidden ? f.innerText.slice(0, 80) : ''; });
   ok(/conta|3\.000|viagem/i.test(conta), 'tocar no cartão abre a conta: ' + conta.replace(/\s+/g, ' ').slice(0, 50));
   await p.evaluate(() => { const x = document.querySelector('#folha [data-fechar], #folha .folha-x'); if (x) x.click(); }); await p.waitForTimeout(500);

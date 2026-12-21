@@ -131,7 +131,7 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
       await p.mouse.click(30, 640); await p.waitForTimeout(300);
       const s2 = await st(); ok(s2 && s2.at === 0, 'tocar à esquerda volta');
       const vistos = []; let sa = s2; for (let i = 0; i < 12 && sa && !sa.agenda; i++) {
-        vistos.push(await p.evaluate(() => { const el = document.querySelector('#ag3-st'); return { eti: (el.querySelector('.st-eti') || {}).textContent || '', h3: (el.querySelector('.st-c h3') || {}).textContent || '', ouvir: !!el.querySelector('.st-play[data-st-ouvir]'), nums: [...el.querySelectorAll('.st-nums small')].map(x => x.textContent), cor: el.querySelectorAll('.st-nums b.c-up, .st-nums b.c-dn').length }; }));
+        vistos.push(await p.evaluate(() => { const el = document.querySelector('#ag3-st'); return { eti: (el.querySelector('.st-eti') || {}).textContent || '', h3: (el.querySelector('.st-c h3') || {}).textContent || '', ouvir: !!el.querySelector('.st-play[data-st-tocar]'), nums: [...el.querySelectorAll('.st-nums small')].map(x => x.textContent), cor: el.querySelectorAll('.st-nums b.c-up, .st-nums b.c-dn').length }; }));
         await p.mouse.click(370, 640); await p.waitForTimeout(250); sa = await st(); }
       const ho = vistos.map(v => v.eti.split(' · ')[0]).map(h => +h.replace('h', '.')), au = vistos.filter(v => /Áudio do Diego/.test(v.eti))[0], exv = vistos.filter(v => /Expectativa do dólar/.test(v.h3))[0];
       ok(ho.every((h, i) => !i || h >= ho[i - 1]), 'os itens da Mesa seguem a hora do dia: ' + vistos.map(v => v.eti.split(' · ')[0]).join(' '));
@@ -166,12 +166,13 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
     const g = await p.evaluate(() => ({ aberto: !!document.querySelector('#ag3-st'), agora: !!document.querySelector('#p-agora .ag3-pq') && getComputedStyle(document.querySelector('#p-agora')).display !== 'none', pisca: document.querySelectorAll('#p-agora .ag3-pisca').length }));
     ok(!g.aberto && g.agora && g.pisca > 0, '"Ver no gráfico" fecha os Stories e mostra o ponto do dado na Agora: ' + JSON.stringify(g));
     await ctx.close(); }
-  // 6. 21/12 (Diego): o (?) volta ao topo com o tour da Agora nova; a tela lê em blocos (Por que mexeu e o dólar, em vidro)
+  // 6. 21/12 (Diego): o (?) volta ao topo com o tour da Agora nova (os blocos de vidro saíram no mesmo dia, pedido dele)
   { const { p, ctx } = await abrir(393, 759, { 'spot-vencs': conta, 'spot-ag3-visto': 'ult:conf-eua' });
     const r = await p.evaluate(() => { const a = document.querySelector('.popup-header .cab-ajuda[data-tour]'); const bl = [...document.querySelectorAll('#p-agora .ag3-bloco')];
       return { ajuda: !!a && a.getBoundingClientRect().width > 0, blocos: bl.length, vidro: bl.every(e => /blur/.test(getComputedStyle(e).backdropFilter || getComputedStyle(e).webkitBackdropFilter || '')), dolar: !!document.querySelector('#p-agora .ag3-b-dolar #fig') }; });
     ok(r.ajuda, 'o (?) está no topo da Agora nova');
-    ok(r.blocos === 2 && r.vidro && r.dolar, 'blocos de vidro: Por que mexeu? e o dólar com o gráfico (o Meu objetivo é o terceiro): ' + JSON.stringify(r));
+    // 21/12 manhã (Diego, TestFlight): a Agora volta ao desenho aprovado, sem os blocos de vidro
+    ok(!r.vidro || r.blocos === 0, 'a Agora fica sem os blocos de vidro (decisão do Diego, 21/12): ' + JSON.stringify(r));
     await p.click('.popup-header .cab-ajuda'); await p.waitForTimeout(700);
     const t = await p.evaluate(() => { const bal = document.querySelector('.tour .tour-bal'); return bal ? bal.innerText : ''; });
     ok(/Por que mexeu\?/.test(t) && /1 de 9/.test(t), 'o tour começa pelo Por que mexeu? (9 passos): ' + t.replace(/\s+/g, ' ').slice(0, 60));

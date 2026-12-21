@@ -225,6 +225,12 @@
       "area": "telas"
     },
     {
+      "nome": "Agora nova antes da abertura (TestFlight 21/12 7h41): sem pontos e marcos antes das 9h, sem frase por cima do alerta, Fechou sexta · 17h, R$ ao lado do número",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-agora-manha-nova.js",
+      "nivel": "critico",
+      "area": "telas"
+    },
+    {
       "nome": "Banco de imagens por tipo, Meta Selic e Focus (14/12)",
       "cmd": "node ferramentas/teste-banco-imagens.js",
       "nivel": "critico",
