@@ -1,115 +1,48 @@
 {
   "versao": 1,
-  "data": "2026-12-18",
-  "audio": {
-    "id": "20261218-090359",
-    "url": "https://app.mesadecambio.com.br/audios/20261218-090057.m4a",
-    "titulo": "Áudio da manhã",
-    "resumo": null,
-    "duracaoSeg": 121,
-    "em": "2026-12-18T09:03:59-03:00"
-  },
+  "data": "2026-12-21",
+  "audio": null,
   "textos": [
     {
-      "id": "20261218-070013-expectativa-51e9",
+      "id": "20261221-070119-expectativa-2728",
       "tipo": "expectativa",
-      "titulo": "Expectativa do dólar - 18/12",
-      "texto": "*EXPECTATIVA DO DÓLAR HOJE - 18/12*\n\n*Termômetros do pré-mercado (6h58)*\n• *Dólar global (DXY):* 106,08 (estável)\n• *Juros EUA 10 anos:* 4,97% (fechamento de quinta)\n• *Nasdaq futuro:* -0,5% ▼\n• *Minério de ferro (China):* -0,2% ▼\n\n_Ontem: dólar R$ 5,677 | PTAX R$ 5,7256_\n\n*Da noite para cá*\n• *Brasil:* Congresso aprovou o Orçamento de 2027 e derrubou vetos de Lula, restabelecendo reajustes de servidores.\n• *EUA:* futuros de Nova York caem após a projeção de receita da Micron decepcionar.\n\n*Hoje:* 8h30 contas externas de novembro | 11h arrecadação federal | 14h30 plano de dívida do Tesouro para 2027\n\n*DESTAQUE DO DIA*\n*12h → Confiança do consumidor nos EUA (Universidade de Michigan)*\nMostra o ânimo do consumidor americano e a inflação que ele espera.",
-      "resumo": "Ontem o dólar fechou a R$ 5,677; hoje, arrecadação federal às 11h e confiança do consumidor nos EUA às 12h",
-      "criadoEm": "2026-12-18T07:00:13-03:00",
+      "titulo": "Expectativa do dólar hoje - 21/12",
+      "texto": "*EXPECTATIVA DO DÓLAR HOJE - 21/12*\n\n*Termômetros do pré-mercado (6h58)*\n• *Brasil exterior (EWZ):* +0,3% ▲\n• *Dólar global (DXY):* 106,23 (estável)\n• *Nasdaq futuro:* +0,6% ▲\n• *Minério de ferro (China):* -1,7% ▼\n\n_Sexta: dólar R$ 5,659 | PTAX R$ 5,6807_\n\n*Da noite para cá*\n• *Brasil:* salário mínimo de 2027 fica em R$ 1.743 (+7,52%).\n• *EUA:* Senado aprovou restrição à venda de chips à China.\n\n*Hoje:* 10h30 atividade nos EUA | 12h confiança na zona do euro | 15h balança semanal\n\n*DESTAQUE DO DIA*\n*8h25 → Boletim Focus*\nProjeções do mercado para dólar, inflação e juros.",
+      "resumo": "Na sexta o dólar caiu 0,32%; hoje o destaque é o Boletim Focus, às 8h25",
+      "criadoEm": "2026-12-21T07:01:19-03:00",
       "origem": "rotina",
-      "publicadoEm": "2026-12-18T07:00:13-03:00"
+      "publicadoEm": "2026-12-21T07:01:19-03:00"
     },
     {
-      "id": "20261218-070016-vies-02a2",
+      "id": "20261221-070121-vies-76ed",
       "tipo": "vies",
-      "titulo": "Viés para a abertura - 18/12",
-      "texto": "*Viés para a abertura - 18/12*\n\n*leve alta* ▲ na abertura. No radar: a *arrecadação federal, às 11h*, e a *confiança do consumidor nos EUA, às 12h*.",
-      "resumo": "Leve alta na abertura",
-      "criadoEm": "2026-12-18T07:00:16-03:00",
+      "titulo": "Viés para a abertura - 21/12",
+      "texto": "*Viés para a abertura - 21/12*\n\n*leve alta* ▲ na abertura. No radar: o *Boletim Focus, às 8h25*, e a *balança comercial semanal, às 15h*.",
+      "resumo": "Leve alta na abertura; no radar, Boletim Focus e balança comercial semanal",
+      "criadoEm": "2026-12-21T07:01:21-03:00",
       "origem": "rotina",
-      "publicadoEm": "2026-12-18T07:00:16-03:00"
+      "publicadoEm": "2026-12-21T07:01:21-03:00"
     },
     {
-      "id": "20261218-070018-agenda-f877",
+      "id": "20261221-070124-agenda-c219",
       "tipo": "agenda",
-      "titulo": "Agenda do câmbio - 18/12",
-      "texto": "*AGENDA DO CÂMBIO DA SEXTA-FEIRA - 18/12*\n\n• *08:30* - Contas externas de novembro (Banco Central)\n• *09:30* - Galípolo recebe a agência de risco S&P\n• *11:00* - Arrecadação federal de novembro\n• *12:00* - EUA: confiança do consumidor (Universidade de Michigan)\n• *14:30* - Tesouro apresenta o plano de dívida para 2027\n\n*Na madrugada:* Banco do Japão subiu os juros para 1,5% ao ano, como esperado",
-      "resumo": "Contas externas às 8h30, arrecadação às 11h e confiança do consumidor nos EUA às 12h",
-      "criadoEm": "2026-12-18T07:00:18-03:00",
+      "titulo": "Agenda do câmbio - 21/12",
+      "texto": "*AGENDA DO CÂMBIO DA SEGUNDA-FEIRA - 21/12*\n\n• *08:25* - Boletim Focus (Banco Central)\n• *10:30* - EUA: índice de atividade nacional (Fed de Chicago)\n• *12:00* - Zona do euro: confiança do consumidor\n• *15:00* - Balança comercial semanal\n\n*Na semana:* quarta tem inflação nos EUA (PCE) e IPCA-15; sexta, 25/12, é Natal",
+      "resumo": "Boletim Focus às 8h25 e balança comercial semanal às 15h",
+      "criadoEm": "2026-12-21T07:01:24-03:00",
       "origem": "rotina",
-      "publicadoEm": "2026-12-18T07:00:18-03:00"
+      "publicadoEm": "2026-12-21T07:01:24-03:00"
     },
     {
-      "id": "20261218-082041-expectativa-dado-40cf",
+      "id": "20261221-081555-expectativa-dado-ae1b",
       "tipo": "expectativa-dado",
-      "titulo": "Expectativa · Contas externas de novembro (8h30)",
-      "texto": "*EXPECTATIVA - Contas externas de novembro (8h30) - 18/12*\n\n*Ontem, no relatório do Banco Central*\n• *Déficit nas contas externas em 2026:* projeção subiu para US$ 65 bilhões\n• *Investimento estrangeiro direto em 2026:* projeção subiu para US$ 90 bilhões\n\n*O que observar*\n• *Déficit menor ou investimento estrangeiro forte* → mais dólar entrando no país, favorece o real ▼\n• *Déficit maior ou investimento fraco* → menos dólar entrando, pesa contra o real ▲\n\n*Às 11h:* arrecadação federal de novembro.\n\n_O mercado de câmbio abre às 9h._",
-      "resumo": "Às 8h30 saem as contas externas de novembro: o que observar para o dólar",
-      "criadoEm": "2026-12-18T08:20:41-03:00",
+      "titulo": "Boletim Focus · expectativa",
+      "texto": "*EXPECTATIVA - Boletim Focus (8h25) - 21/12*\n\n*Na semana passada*\n• *Dólar:* R$ 5,60 no fim de 2026 e R$ 5,50 no fim de 2027\n• *Inflação (IPCA) 2026:* 5,20%\n• *Inflação (IPCA) 2027:* 5,32%\n• *Selic:* 13,00% no fim de 2027\n\n• *Projeção de dólar mais alta* → mercado vê o real mais fraco à frente ▲\n• *Projeção de inflação mais alta* → reforça juros altos por mais tempo\n\n*Quarta:* IPCA-15 e inflação nos EUA (PCE).",
+      "resumo": "Focus sai às 8h25; na semana passada, dólar a R$ 5,60 no fim de 2026",
+      "criadoEm": "2026-12-21T08:15:55-03:00",
       "origem": "rotina",
-      "publicadoEm": "2026-12-18T08:20:41-03:00"
-    },
-    {
-      "id": "20261218-090558-dado-6aaa",
-      "tipo": "dado",
-      "titulo": "Resultado · Contas externas de novembro",
-      "texto": "*RESULTADO - Contas externas de novembro - 18/12*\n\n*O que o BC divulgou*\n• *Déficit nas contas externas:* US$ 4,4 bilhões, em linha com o esperado (US$ 4,3 bilhões)\n• *Investimento estrangeiro direto:* US$ 11,3 bilhões, acima do esperado (US$ 8,3 bilhões)\n• *Déficit em 12 meses:* 2,37% do PIB\n\n*Leitura:* o investimento estrangeiro cobriu com folga o déficit do mês, sinal de mais dólar entrando no país, o que favorece o real. O dólar abriu perto da estabilidade (-0,05%). Às 11h sai a arrecadação federal.",
-      "resumo": "Investimento estrangeiro de US$ 11,3 bilhões supera o esperado e cobre o déficit do mês",
-      "criadoEm": "2026-12-18T09:05:58-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-18T09:05:58-03:00"
-    },
-    {
-      "id": "20261218-105056-expectativa-dado-0d76",
-      "tipo": "expectativa-dado",
-      "titulo": "Expectativa · Arrecadação federal de novembro (11h)",
-      "texto": "*EXPECTATIVA - Arrecadação federal de novembro (11h) - 18/12*\n\n*Dólar agora:* perto da estabilidade (+0,1%)\n\n*O que observar*\n• *Arrecadação forte* → alivia a preocupação com as contas públicas, favorece o real ▼\n• *Arrecadação fraca* → reforça a dúvida sobre a meta fiscal, pesa contra o real ▲\n\n*Contexto:* o Congresso aprovou o Orçamento de 2027 e restabeleceu reajustes de servidores.\n\n*Às 12h:* confiança do consumidor nos EUA.",
-      "resumo": "Às 11h sai a arrecadação federal de novembro: o que observar para o dólar",
-      "criadoEm": "2026-12-18T10:50:56-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-18T10:50:56-03:00"
-    },
-    {
-      "id": "20261218-111240-dado-236d",
-      "tipo": "dado",
-      "titulo": "Resultado · Arrecadação federal de novembro",
-      "texto": "*RESULTADO - Arrecadação federal de novembro - 18/12*\n\n*O que a Receita divulgou*\n• *Arrecadação de novembro:* R$ 253,9 bilhões, alta real de 6,8% e recorde para o mês\n• *Acumulado de janeiro a novembro:* R$ 2,9 trilhões, alta real de 7,0%, também recorde\n\n*Leitura:* arrecadação forte alivia a preocupação com as contas públicas, o que favorece o real. O dólar segue perto da estabilidade (+0,1%). Às 12h sai a confiança do consumidor nos EUA.",
-      "resumo": "Arrecadação federal cresce 6,8% em novembro e é recorde para o mês",
-      "criadoEm": "2026-12-18T11:12:40-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-18T11:12:40-03:00"
-    },
-    {
-      "id": "20261218-115043-expectativa-dado-862d",
-      "tipo": "expectativa-dado",
-      "titulo": "Expectativa · Confiança do consumidor nos EUA (12h)",
-      "texto": "*EXPECTATIVA - Confiança do consumidor nos EUA (12h) - 18/12*\n\n*Dólar agora:* leve alta (+0,2%)\n\n*O que sai:* leitura final de dezembro da pesquisa da Universidade de Michigan, com o ânimo do consumidor e a inflação que ele espera para os próximos 12 meses.\n\n*O que observar*\n• *Expectativa de inflação mais alta* → reforça a aposta em juros maiores nos EUA, fortalece o dólar ▲\n• *Expectativa de inflação menor ou consumidor desanimado* → alivia a pressão sobre os juros, enfraquece o dólar ▼\n\n*Às 14h30:* Tesouro apresenta o plano de dívida para 2027.",
-      "resumo": "Às 12h sai a confiança do consumidor nos EUA: o que observar para o dólar",
-      "criadoEm": "2026-12-18T11:50:43-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-18T11:50:43-03:00"
-    },
-    {
-      "id": "20261218-175105-fechamento-6b36",
-      "tipo": "fechamento",
-      "titulo": "Fechamento do câmbio - 18/12",
-      "texto": "*FECHAMENTO DO CÂMBIO - 18/12*\n\n• *Dólar:* R$ 5,659 (-0,32%) ▼\n• *PTAX dólar:* R$ 5,6807\n• *PTAX euro:* R$ 6,0664\n• *Ibovespa:* perto de 165,0 mil (estável)\n• *Na semana:* dólar caiu 1,58%\n\n*O filme do dia*\n• *Abertura:* dólar abriu quase parado e oscilou perto da estabilidade durante a manhã.\n• *8h30:* contas externas tiveram déficit de US$ 4,4 bilhões em novembro; investimento direto no país veio forte, em US$ 11,3 bilhões.\n• *11h:* arrecadação federal somou R$ 253,9 bilhões em novembro, recorde para o mês.\n• *Tarde:* dólar foi à mínima do dia com Nova York virando para forte alta; Tesouro divulgou o plano da dívida para 2027.\n\n*Em uma frase:* dia calmo, com dados melhores no Brasil e bolsas em alta lá fora; o dólar teve a segunda queda seguida, mesmo subindo frente a outras moedas fortes.\n\n_Mesa de Câmbio_\n_Informação para decisões financeiras._",
-      "resumo": "Dólar fecha em queda de 0,32%, a segunda seguida; na semana, recuo de 1,58%",
-      "criadoEm": "2026-12-18T17:51:05-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-18T17:51:05-03:00"
-    },
-    {
-      "id": "20261218-190541-outro-be11",
-      "tipo": "outro",
-      "titulo": "O que os grandes estão falando do dólar",
-      "texto": "*O QUE OS GRANDES ESTÃO FALANDO DO DÓLAR - 18/12*\n\n• *JP Morgan* (relatório, matéria de 18/12): vê o dólar forte no início de 2027, sustentado pelos juros dos EUA, e espera mais 2 altas de juros por lá, em janeiro e março. Melhora só no 2º semestre, segundo o InfoMoney.\n• *Ebury* (relatório de 03/12): projeta dólar a R$ 5,70 no 1º trimestre de 2027, R$ 5,60 no 2º e R$ 5,50 a partir do 3º, segundo o InfoMoney.\n• *Cultura Capital* (matéria de 18/12): dólar entre R$ 5,30 e R$ 5,60 no fim de 2027, a depender do ajuste das contas públicas, segundo o InfoMoney.\n\n*Leitura geral:* dólar firme no começo de 2027 e alívio gradual ao longo do ano; o ajuste fiscal no Brasil é o que decide.\n\nMesa de Câmbio\nInformação para decisões financeiras.",
-      "resumo": "JP Morgan, Ebury e Cultura Capital: dólar firme no começo de 2027",
-      "criadoEm": "2026-12-18T19:05:41-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-18T19:05:41-03:00"
+      "publicadoEm": "2026-12-21T08:15:55-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-18T19:05:41-03:00"
+  "atualizadoEm": "2026-12-21T08:15:55-03:00"
 }

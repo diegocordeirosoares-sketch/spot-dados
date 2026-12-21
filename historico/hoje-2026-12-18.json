@@ -1,0 +1,299 @@
+{
+  "versao": 1,
+  "edicao": {
+    "data": "2026-12-18",
+    "status": "live",
+    "rotulo": null,
+    "publicadaEm": "2026-12-18T07:05:00-03:00"
+  },
+  "feriado": false,
+  "mercadoFechado": false,
+  "destaqueEvento": "a3",
+  "cotacao": {
+    "simbolo": "USD/BRL",
+    "nome": "Dólar à vista",
+    "tipo": "à vista",
+    "valor": 5.659,
+    "casas": 3,
+    "fechamentoAnterior": 5.677,
+    "variacaoPct": null,
+    "observadoEm": "2026-12-18T17:00:00-03:00",
+    "fonte": "InfoMoney",
+    "fonteUrl": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-18122026/"
+  },
+  "resumo": "Dólar fecha em queda de 0,32%, a segunda seguida, e acumula recuo de 1,58% na semana. Dia calmo, com arrecadação recorde, investimento estrangeiro forte e bolsas de Nova York em alta.",
+  "serie": [
+    {
+      "id": "p0903",
+      "em": "2026-12-18T09:03:00-03:00",
+      "valor": 5.674,
+      "casas": 3,
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-18122026/",
+      "evento": null
+    },
+    {
+      "id": "p1113",
+      "em": "2026-12-18T11:13:00-03:00",
+      "valor": 5.681,
+      "casas": 3,
+      "fonte": "Yahoo Finance",
+      "url": null,
+      "evento": null
+    },
+    {
+      "id": "p1521",
+      "em": "2026-12-18T15:21:00-03:00",
+      "valor": 5.662,
+      "casas": 3,
+      "fonte": "Yahoo Finance",
+      "url": null,
+      "evento": null
+    },
+    {
+      "id": "p1700",
+      "em": "2026-12-18T17:00:00-03:00",
+      "valor": 5.659,
+      "casas": 3,
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-18122026/",
+      "evento": null
+    }
+  ],
+  "linhaDoTempo": [
+    {
+      "id": "n1",
+      "em": "2026-12-17T08:03:00-03:00",
+      "pais": "BR",
+      "titulo": "Banco Central corta a projeção do PIB de 2027 de 1,4% para 0,7%",
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-17122026/",
+      "tipo": "central_bank"
+    },
+    {
+      "id": "n2",
+      "em": "2026-12-17T10:29:00-03:00",
+      "pais": "EU",
+      "titulo": "Banco Central Europeu sobe os juros para 2,75% ao ano, como esperado",
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-17122026/",
+      "tipo": "central_bank"
+    },
+    {
+      "id": "n3",
+      "em": "2026-12-17T17:00:00-03:00",
+      "pais": "BR",
+      "titulo": "Dólar fecha em queda de 1,72%, perto da mínima do dia",
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-17122026/",
+      "tipo": "macro"
+    },
+    {
+      "id": "n4",
+      "em": "2026-12-18T01:41:00-03:00",
+      "pais": "BR",
+      "titulo": "Congresso aprova o Orçamento de 2027 e derruba vetos, restabelecendo reajustes de servidores",
+      "fonte": "Agência Brasil",
+      "url": "https://agenciabrasil.ebc.com.br/politica/noticia/2026-12/congresso-aprova-orcamento-para-2027-com-despesas-de-r-75-trilhoes",
+      "tipo": "macro"
+    },
+    {
+      "id": "n5",
+      "em": "2026-12-18T05:50:00-03:00",
+      "pais": "US",
+      "titulo": "Futuros de Nova York caem após projeção da Micron decepcionar",
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/futuros-de-nova-york-caem-apos-projecao-da-micron-decepcionar-investidores/",
+      "tipo": "macro"
+    },
+    {
+      "id": "n6",
+      "em": "2026-12-18T05:50:00-03:00",
+      "pais": "MUNDO",
+      "titulo": "Banco do Japão sobe os juros para 1,5% ao ano, como esperado",
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/arrecadacao-confianca-eua-juros-japao-agenda-18122026/",
+      "tipo": "central_bank"
+    }
+  ],
+  "agenda": [
+    {
+      "id": "a1",
+      "em": "2026-12-18T08:30:00-03:00",
+      "pais": "BR",
+      "tipo": "dados-br",
+      "titulo": "Contas externas de novembro",
+      "descricao": "Nota do Banco Central com o saldo das contas externas e o investimento estrangeiro direto no país.",
+      "fonte": "Banco Central",
+      "resultado": {
+        "frase": "Déficit de US$ 4,4 bilhões, em linha com o esperado; investimento estrangeiro de US$ 11,3 bilhões, acima da projeção",
+        "em": "2026-12-18T08:47:00-03:00",
+        "fonte": "Banco Central/InfoMoney"
+      }
+    },
+    {
+      "id": "a2",
+      "em": "2026-12-18T11:00:00-03:00",
+      "pais": "BR",
+      "tipo": "dados-br",
+      "titulo": "Arrecadação federal de novembro",
+      "descricao": "Quanto o governo arrecadou em impostos no mês; ajuda a medir o fôlego das contas públicas.",
+      "fonte": "Receita Federal",
+      "resultado": {
+        "frase": "Alta real de 6,8% e recorde para o mês",
+        "em": "2026-12-18T11:03:00-03:00",
+        "fonte": "Receita Federal/InfoMoney"
+      }
+    },
+    {
+      "id": "a3",
+      "em": "2026-12-18T12:00:00-03:00",
+      "pais": "US",
+      "tipo": "dados-us",
+      "titulo": "EUA: confiança do consumidor",
+      "descricao": "Pesquisa da Universidade de Michigan sobre o ânimo do consumidor americano e a inflação que ele espera.",
+      "fonte": "Universidade de Michigan"
+    },
+    {
+      "id": "a4",
+      "em": "2026-12-18T14:30:00-03:00",
+      "pais": "BR",
+      "tipo": "dados-br",
+      "titulo": "Tesouro apresenta o plano de dívida para 2027",
+      "descricao": "Plano Anual de Financiamento: como o Tesouro pretende financiar a dívida pública no ano que vem.",
+      "fonte": "Tesouro Nacional",
+      "resultado": {
+        "frase": "Meta para a dívida pública em 2027 fica entre R$ 10,9 trilhões e R$ 11,5 trilhões, com prazo médio de 3,7 a 4,1 anos",
+        "em": "2026-12-18T14:36:00-03:00",
+        "fonte": "Tesouro Nacional/InfoMoney"
+      }
+    }
+  ],
+  "leitura": {
+    "texto": "Ontem o dólar caiu 1,72%, a maior parte por apetite por risco no mundo: as bolsas de Nova York subiram forte e a bolsa brasileira avançou 0,87%. O Banco Central cortou a projeção do PIB de 2027 e o Banco Central Europeu subiu os juros, como esperado. À noite, o Congresso aprovou o Orçamento de 2027 e derrubou vetos de Lula, restabelecendo reajustes de servidores, o que pesa nas contas públicas. Nesta manhã o quadro lá fora é mais morno: os futuros de Nova York recuam após a projeção de receita da Micron decepcionar, e o dólar está estável no mundo. O Banco do Japão subiu os juros, como esperado. Na agenda, contas externas às 8h30, arrecadação federal às 11h e confiança do consumidor nos EUA às 12h.",
+    "audioUrl": null
+  },
+  "fechamento": {
+    "data": "2026-12-17",
+    "itens": [
+      {
+        "id": "usd",
+        "nome": "Dólar à vista",
+        "pais": "USBR",
+        "detalhe": "Fechamento · 17/12",
+        "valor": 5.677,
+        "casas": 3,
+        "prefixo": "R$ ",
+        "variacaoPct": -1.72,
+        "minima": 5.668,
+        "fonte": "InfoMoney",
+        "maxima": 5.749,
+        "fonteUrl": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-17122026/"
+      },
+      {
+        "id": "ptax",
+        "nome": "PTAX dólar",
+        "pais": "BR",
+        "detalhe": "Venda · 17/12",
+        "valor": 5.7256,
+        "casas": 4,
+        "prefixo": "R$ ",
+        "variacaoPct": null,
+        "fonte": "Banco Central"
+      },
+      {
+        "id": "ptaxeur",
+        "nome": "PTAX euro",
+        "pais": "EU",
+        "detalhe": "Venda · 17/12",
+        "valor": 6.127,
+        "casas": 4,
+        "prefixo": "R$ ",
+        "variacaoPct": null,
+        "fonte": "Banco Central"
+      },
+      {
+        "id": "ibov",
+        "nome": "Ibovespa",
+        "pais": "BR",
+        "detalhe": "17/12",
+        "valor": 165026,
+        "casas": 0,
+        "prefixo": "",
+        "variacaoPct": 0.87,
+        "fonte": "InfoMoney"
+      }
+    ]
+  },
+  "termometros": {
+    "hora": "6h58",
+    "fonte": "Yahoo Finance",
+    "destaque": null,
+    "itens": [
+      {
+        "id": "ewz",
+        "grupo": "agenda",
+        "nome": "EWZ",
+        "pais": "BR",
+        "detalhe": "Fechamento de quinta em Nova York",
+        "valor": 29.6,
+        "casas": 2,
+        "prefixo": "US$ ",
+        "variacaoPct": 2.85
+      },
+      {
+        "id": "dxy",
+        "grupo": "agenda",
+        "nome": "DXY",
+        "pais": "US",
+        "detalhe": "Às 6h58",
+        "valor": 106.08,
+        "casas": 2,
+        "variacaoPct": 0.03
+      },
+      {
+        "id": "ust10",
+        "grupo": "fora",
+        "nome": "Treasury 10 anos",
+        "pais": "US",
+        "detalhe": "Fechamento de quinta",
+        "valor": 4.97,
+        "casas": 2,
+        "sufixo": "%",
+        "variacaoPct": null
+      },
+      {
+        "id": "nqf",
+        "grupo": "fora",
+        "nome": "Nasdaq futuro",
+        "pais": "US",
+        "detalhe": "Às 6h58",
+        "valor": 27543,
+        "variacaoPct": -0.45,
+        "casas": 0
+      }
+    ]
+  },
+  "fontes": [
+    {
+      "nome": "InfoMoney",
+      "sobre": "Fechamento do dólar em 17/12",
+      "hora": "fechamento",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-17122026/"
+    },
+    {
+      "nome": "Banco Central",
+      "sobre": "PTAX de 17/12 e consulta de leilões (nenhum hoje)",
+      "hora": "6h58",
+      "url": "https://www.bcb.gov.br/estabilidadefinanceira/historicocotacoes"
+    },
+    {
+      "nome": "Yahoo Finance",
+      "sobre": "Termômetros",
+      "hora": "6h58",
+      "url": "https://finance.yahoo.com/"
+    }
+  ],
+  "observacoes": [],
+  "atualizadoEm": "2026-12-18T17:51:07-03:00"
+}
