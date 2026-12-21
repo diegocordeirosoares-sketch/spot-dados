@@ -16,7 +16,7 @@ const DIEGO = { versao: 1, data: '2026-12-14', audio: { id: 'au14', url: 'https:
   { id: 'ex1', tipo: 'expectativa', titulo: 'Expectativa do dólar - 14/12', em: '2026-12-14T06:40:00-03:00', publicadoEm: '2026-12-14T06:40:00-03:00', texto: '*EXPECTATIVA DO DÓLAR HOJE - 14/12*\n\n*Termômetros do pré-mercado (6h38)*\n• *Dólar global (DXY):* 106,1 (estável)\n• *Juros EUA 10 anos:* 4,95% ▲\n\n*Destaque do dia*\nConfiança do consumidor nos EUA, às 12h\n\n_Ontem: dólar R$ 5,750_' },
   { id: 'pq1', titulo: 'Por que o dólar caiu hoje', texto: '*POR QUE O DÓLAR CAI HOJE - 14/12*\n\n• *Exterior:* dólar perde força lá fora.\n• *Brasil:* estrangeiro traz recursos para a bolsa.', em: '2026-12-14T13:10:00-03:00', publicadoEm: '2026-12-14T13:10:00-03:00' }] };
 const VENC = [{ id: 'v1', tipo: 'viagem', lado: 'paga', valor: 3000, data: '2027-01-20', cotAnotada: 5.52, em: Date.parse('2026-12-10T12:00:00-03:00') }];
-async function abrir(b, alertas, tela) {
+async function abrir(b, alertas, tela, quando) {
   const ctx = await b.newContext({ viewport: tela || { width: 393, height: 759 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
   await ctx.route('**/hoje.json*', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(FIX) }));
   await ctx.route('**/diego.json*', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(DIEGO) }));
@@ -25,7 +25,7 @@ async function abrir(b, alertas, tela) {
   await ctx.route('**/audios/*.mp4', r => r.fulfill({ contentType: 'video/mp4', body: Buffer.alloc(2048) }));
   await ctx.route(/awesomeapi/, r => r.fulfill({ contentType: 'application/json', body: '{}' }));
   const p = await ctx.newPage(); p.on('pageerror', e => { console.log('PAGEERR', e.message); falhas++; });
-  await p.clock.install({ time: new Date('2026-12-14T15:40:00-03:00').getTime() });
+  await p.clock.install({ time: new Date(quando || '2026-12-14T15:40:00-03:00').getTime() });
   await p.addInitScript(([v, a]) => { if (sessionStorage.getItem('ja')) return; sessionStorage.setItem('ja', '1');
     ['spot-inicio-visto', 'spot-apelido-perguntou', 'spot-perfil-perguntou'].forEach(k => localStorage.setItem(k, '1'));
     localStorage.setItem('spot-instalar-fechado', '9999999999999'); localStorage.setItem('spot-usou', '{"tour":1,"alerta":1,"menu":1,"calc":1,"vencs":1}');
@@ -226,6 +226,14 @@ const txt = (p, s) => p.evaluate(s => { const e = document.querySelector(s); ret
   await p.click('#t-vem'); await p.waitForTimeout(1200);
   const vv = await p.evaluate(() => [...document.querySelectorAll('#p-vem .me3-li.feito')].map(l => ({ t: l.querySelector('b').textContent, nv: !!l.querySelector('.nv'), res: !/Aguardando/.test(l.textContent) })));
   ok(vv.length && vv.every(v => v.nv === (v.res && v.t !== m0.ls[0].t)), 'Agenda: "Já divulgados" com resultado e ainda não visto têm a bolinha; o que já foi visto na Mesa, não: ' + JSON.stringify(vv.map(v => [v.t.slice(0, 18), v.nv])));
+  await ctx.close();
+  // 21/12 (Diego): "no dia seguinte os avisos do dia anterior não precisam ficar ativos" (vale também no fim de semana)
+  ({ ctx, p } = await abrir(b, null, null, '2026-12-15T08:00:00-03:00'));
+  await p.click('#t-mesa'); await p.waitForTimeout(1500);
+  const ont = await p.evaluate(() => ({ nv: document.querySelectorAll('#p-mesa .nv').length, guia: document.querySelector('.sw') && document.querySelector('.sw').classList.contains('guia') }));
+  await p.click('#t-vem'); await p.waitForTimeout(1000);
+  ont.nvAg = await p.evaluate(() => document.querySelectorAll('#p-vem .nv').length);
+  ok(ont.nv === 0 && ont.nvAg === 0 && !ont.guia, 'no dia seguinte, o que era do dia anterior fica sem bolinha e o $pot não vai até ele: ' + JSON.stringify(ont));
   await ctx.close();
 
   // ---------- 4. iPhone SE: nada vaza para o lado ----------
