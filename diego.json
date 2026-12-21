@@ -22,7 +22,17 @@
       "criadoEm": "2026-12-21T07:01:21-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-21T07:01:21-03:00"
+    },
+    {
+      "id": "20261221-070124-agenda-c219",
+      "tipo": "agenda",
+      "titulo": "Agenda do câmbio - 21/12",
+      "texto": "*AGENDA DO CÂMBIO DA SEGUNDA-FEIRA - 21/12*\n\n• *08:25* - Boletim Focus (Banco Central)\n• *10:30* - EUA: índice de atividade nacional (Fed de Chicago)\n• *12:00* - Zona do euro: confiança do consumidor\n• *15:00* - Balança comercial semanal\n\n*Na semana:* quarta tem inflação nos EUA (PCE) e IPCA-15; sexta, 25/12, é Natal",
+      "resumo": "Boletim Focus às 8h25 e balança comercial semanal às 15h",
+      "criadoEm": "2026-12-21T07:01:24-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-21T07:01:24-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-21T07:01:21-03:00"
+  "atualizadoEm": "2026-12-21T07:01:24-03:00"
 }
