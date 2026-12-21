@@ -48,7 +48,7 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
       obj: (q('.ag3-obj') || {}).innerText || '', objs: document.querySelectorAll('#p-agora .ag3-obj').length,
       velhos: document.querySelectorAll('#p-agora .ag2-cards').length,
       seg: q('#p-agora .fita-seg') ? getComputedStyle(q('#p-agora .fita-seg')).display : 'sem', juros: q('#p-agora .ag3-juros') ? getComputedStyle(q('#p-agora .ag3-juros')).display : 'sem',
-      anotar: !!q('#p-agora .ag3-anotar'), sw: sw && sw.getBoundingClientRect(), pt: pt && pt.getBoundingClientRect(), slot: !!(sw && sw.closest('.ag3-slot')),
+      anotar: !!q('#p-agora .ag3-anotar'), candle: vis(q('#p-agora .ag2-bts .graf-alerta')), slotR: q('#spot-slot') && q('#spot-slot').getBoundingClientRect(), sw: sw && sw.getBoundingClientRect(), pt: pt && pt.getBoundingClientRect(), slot: !!(sw && sw.closest('.ag3-slot')),
       tag: vis(tag) ? Object.assign(tag.getBoundingClientRect().toJSON(), { t: tag.textContent }) : null, figR: fig && fig.getBoundingClientRect().right,
       dentroGraf: [...document.querySelectorAll('#fig text')].filter(t => /^agora/i.test(t.textContent)).length,
       rola: rol.scrollHeight > rol.clientHeight + 1, fim: fim && fim.getBoundingClientRect().bottom, doca: doca ? doca.getBoundingClientRect().top : innerHeight,
@@ -67,6 +67,13 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
     ok(/^R\$\s*5,74\d$/.test(r.preco.trim()) && r.precoPx <= 48 && r.rsPx <= 16, nome + ': taxa menor no alto, R$ pequeno: ' + r.preco + ' (' + r.precoPx + '/' + r.rsPx + ' px)');
     ok(!/sobre ontem/i.test(r.txt), nome + ': sem "sobre ontem"');
     ok(r.tag && /^5,7\d{2,3}$/.test(r.tag.t) && r.pt && Math.abs((r.tag.top + r.tag.height / 2) - (r.pt.top + r.pt.height / 2)) < 4 && r.tag.right <= r.figR + 2 && r.tag.left > r.pt.right, nome + ': etiqueta da taxa no eixo direito, na altura do último preço: ' + (r.tag && r.tag.t));
+    // 21/12 (Diego, TestFlight): o $pot saía 16 px para a esquerda do lugar e ficava cortado na borda; a etiqueta da taxa
+    // com 4 casas passava da tela; o candle do alerta só aparecia com o + aberto
+    ok(r.sw && r.slotR && r.sw.left >= r.slotR.left - 1 && r.sw.left >= 4, nome + ': o $pot fica inteiro no lugar dele, sem cortar na borda: ' + JSON.stringify({ sw: r.sw && Math.round(r.sw.left), slot: r.slotR && Math.round(r.slotR.left) }));
+    ok(r.tag && r.tag.right <= w - 4, nome + ': a etiqueta da taxa fica inteira dentro da tela (' + (r.tag && Math.round(r.tag.right)) + ' de ' + w + ')');
+    ok(r.candle, nome + ': o candle do alerta aparece na tela inicial, sem abrir o +');
+    { const tr = await p.evaluate(() => { const g = document.querySelector('#p-agora .ag3-tag'); g.style.letterSpacing = '2px'; return g.getBoundingClientRect().right; });
+      ok(tr <= w - 4, nome + ': a etiqueta continua inteira quando a letra fica mais larga (fonte que carrega depois): ' + Math.round(tr)); }
     ok(r.dentroGraf === 0, nome + ': sem "agora 5,7xx" escrito dentro do gráfico');
     ok(r.objs === 1 && /US\$\s*3\.000/.test(r.obj) && /hoje dá R\$/.test(r.obj) && /desde 10\/12/.test(r.obj), nome + ': um cartão largo do Meu objetivo com o valor e o "desde"');
     ok(r.velhos === 0, nome + ': sem os cartões Meu dólar/Vem aí antigos');
@@ -77,6 +84,12 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
     ok(!/feche o c[âa]mbio|\bACC\b|\bACE\b|\bNDF\b|D\+\d/i.test(r.txt), nome + ': tom sem "feche o câmbio", produto ou prazo');
     await ctx.close();
   }
+  // 1b. 21/12 (Diego): a última fala do $pot não leva mais o rótulo "por enquanto", que não dizia nada
+  { const { p, ctx } = await abrir(393, 759, { 'spot-vencs': conta, 'spot-ag3-visto': 'ult:conf-eua' });
+    let rf = '';
+    for (let i = 0; i < 45 && !rf; i++) { rf = await p.evaluate(() => { const t = (document.querySelector('#conversa .cv-txt') || {}).textContent || ''; return /Por enquanto é isso/.test(t) ? ((document.querySelector('#conversa .cv-rot') || {}).textContent || '').trim() : ''; }); if (!rf) { await p.clock.runFor(4000); await p.waitForTimeout(120); } }
+    ok(rf === 'sem dado novo', 'a última fala do pregão tem o rótulo "sem dado novo" (não "por enquanto"): ' + rf);
+    await ctx.close(); }
   // 2. O + mostra o período, a faixa do dia, Selic e Fed
   { const { p, ctx } = await abrir(393, 759, { 'spot-vencs': conta, 'spot-ag3-visto': 'ult:conf-eua' });
     await p.click('#p-agora [data-dobra]'); await p.waitForTimeout(500);
@@ -95,8 +108,10 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
       const a = c.getBoundingClientRect(), b = s.getBoundingClientRect(); return { dx: b.left - a.right, dy: Math.abs((b.top + b.height / 2) - (a.top + a.height / 2)) }; });
     ok(ponto && ponto.dx >= 0 && ponto.dx < 40 && ponto.dy < 40, 'dado novo: o $pot fica ao lado do ponto do dado (não em cima): ' + JSON.stringify(ponto));
     await p.waitForTimeout(3700);
-    const texto = await p.evaluate(() => { const l = document.querySelector('.ag3-pq-h b'), s = document.querySelector('.sw .sw-botao'); const a = l.getBoundingClientRect(), b = s.getBoundingClientRect(); return { dx: b.left - a.right, dy: Math.abs((b.top + b.height / 2) - (a.top + a.height / 2)) }; });
-    ok(texto.dx > -10 && texto.dx < 40 && texto.dy < 40, 'depois, o $pot vai para o lado do "Por que mexeu?": ' + JSON.stringify(texto));
+    // 21/12 (Diego, foto das 10h): o $pot pequeno parava em cima do texto; agora ele chama no próprio lugar, ao lado da fala
+    const texto = await p.evaluate(() => { const sl = document.querySelector('#spot-slot'), s = document.querySelector('.sw .sw-botao'), t = document.querySelector('#p-agora .ag3-pq-t');
+      const b = s.getBoundingClientRect(), tt = t.getBoundingClientRect(); return { noLugar: !!s.closest('#spot-slot'), chama: sl.classList.contains('ag3-chama'), cobre: b.right > tt.left + 2 && b.bottom > tt.top && b.top < tt.bottom }; });
+    ok(texto.noLugar && texto.chama && !texto.cobre, 'depois, o $pot chama para o "Por que mexeu?" do lugar dele, sem cobrir o texto: ' + JSON.stringify(texto));
     await p.click('#p-agora .ag3-pq-t'); await p.waitForTimeout(400);
     const visto = await p.evaluate(() => localStorage.getItem('spot-ag3-visto'));
     ok(visto === 'ult:conf-eua', 'tocar no "Por que mexeu?" marca o dado como visto');

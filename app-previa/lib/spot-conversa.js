@@ -134,7 +134,9 @@
       : pu.feriado ? 'Por hoje é isso, e vem aí um fim de semana prolongado. ' + Nome + ' cedo tem página nova.'
       : 'Por hoje é isso. ' + Nome + ' cedo tem página nova. Bom fim de semana.';
     // 14/12 (Diego, print das 8h41): com as notícias do dia já publicadas, a fala não manda esperar as 6h; convida para a Mesa
-    out.push({ id: 'fim', rot: 'por enquanto', html: fecho, fim: true, acao: dia === 'antes' && c.noticiasHoje ? { t: 'Ver na Mesa', ir: 'mesa' } : undefined });
+    // 21/12 (Diego): "por enquanto" não diz nada; o rótulo diz em que pé o dia está
+    var rotFim = dia === 'aberto' ? 'sem dado novo' : dia === 'fimdesemana' || dia === 'feriado' ? 'mercado fechado' : dia === 'antes' ? (c.noticiasHoje ? 'notícias do dia' : 'antes das 9h') : 'dia encerrado';
+    out.push({ id: 'fim', rot: rotFim, html: fecho, fim: true, acao: dia === 'antes' && c.noticiasHoje ? { t: 'Ver na Mesa', ir: 'mesa' } : undefined });
     return out;
   }
 

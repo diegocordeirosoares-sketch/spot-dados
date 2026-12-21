@@ -40,7 +40,7 @@ ok(/Por enquanto é isso/.test(f.html) && !f.acao, 'com o mercado aberto o fecho
     localStorage.setItem('spot-perfil', JSON.stringify({ lado: 'paga', valor: 100000, cotAnotada: 5.75, em: Date.now() - 3 * 864e5 }));
     localStorage.setItem('spot-alertas', JSON.stringify([{ valor: 5.59, dir: 'abaixo' }])); });
   await p.goto(process.env.APP || 'http://localhost:8765/app/'); await p.waitForTimeout(4000);
-  for (let i = 0; i < 40; i++) { const t = await p.evaluate(() => (document.querySelector('#conversa .cv-rot') || {}).textContent || ''); if (/por enquanto/.test(t)) break; await p.clock.runFor(4000); await p.waitForTimeout(150); }
+  for (let i = 0; i < 40; i++) { const t = await p.evaluate(() => (document.querySelector('#conversa .cv-rot') || {}).textContent || ''); if (/por enquanto|notícias do dia/.test(t)) break; await p.clock.runFor(4000); await p.waitForTimeout(150); }
   await p.waitForTimeout(600);
   const r = await p.evaluate(() => {
     const cv = document.querySelector('#conversa'), bt = cv && cv.querySelector('.cv-acao'), at = document.querySelector('.atualizado');

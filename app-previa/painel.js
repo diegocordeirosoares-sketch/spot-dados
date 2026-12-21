@@ -239,7 +239,7 @@
         // 17/12 (Diego no TestFlight: "você sumiu com o +"): Semana, Mês e Ano têm o mesmo + do Dia, que abre a faixa do período
         (AG2 ? '<button type="button" class="stats-dobra per-dobra" data-dobra-per aria-expanded="' + !!estado.perAberto + '" aria-label="Faixa do período: início, mínima, máxima e variação"><i aria-hidden="true"></i></button>' : '') + '</div>' +
         (AG2 ? '<div class="per-stats' + (estado.perAberto ? '' : ' recolhido') + '"></div>' : '') : '') +
-      (AG3 ? '<div class="fita-faixa ag2-faixa"><div class="ag2-leg leg ag3-leg">' + (c.fechamentoAnterior ? '<span class="leg-ontem"><i class="ontem"></i>' + esc(refDia(d).nome) + ' ' + F.num(c.fechamentoAnterior, 3) + '</span>' : '') + '</div><div class="ag2-bts"><button type="button" class="stats-dobra" data-dobra aria-expanded="' + !!estado.statsAberto + '" aria-label="Faixa do dia, abertura, mínima e máxima"><span class="sr">' + faixaTxt + '</span><i aria-hidden="true"></i></button><button type="button" class="graf-env" data-graf-env aria-label="Enviar o gráfico do dia">' + I_ENVIAR + '</button></div></div><div class="ag2-stats">' :
+      (AG3 ? '<div class="fita-faixa ag2-faixa"><div class="ag2-leg leg ag3-leg">' + (c.fechamentoAnterior ? '<span class="leg-ontem"><i class="ontem"></i>' + esc(refDia(d).nome) + ' ' + F.num(c.fechamentoAnterior, 3) + '</span>' : '') + '</div><div class="ag2-bts">' + botaoAlerta() + '<button type="button" class="stats-dobra" data-dobra aria-expanded="' + !!estado.statsAberto + '" aria-label="Faixa do dia, abertura, mínima e máxima"><span class="sr">' + faixaTxt + '</span><i aria-hidden="true"></i></button><button type="button" class="graf-env" data-graf-env aria-label="Enviar o gráfico do dia">' + I_ENVIAR + '</button></div></div><div class="ag2-stats">' :
       AG2 ? '<div class="fita-faixa ag2-faixa"><div class="ag2-leg leg">' + legendaHTML(d) + '</div><div class="ag2-bts">' + botaoAlerta() + '<button type="button" class="graf-env" data-graf-env aria-label="Enviar o gráfico do dia">' + I_ENVIAR + '</button><button type="button" class="stats-dobra" data-dobra aria-expanded="' + !!estado.statsAberto + '" aria-label="Faixa do dia, abertura, mínima e máxima"><span class="sr">' + faixaTxt + '</span><i aria-hidden="true"></i></button></div></div><div class="ag2-stats">' :
       '<div class="fita-faixa">' + (EM_WEB ? botaoAlerta() + '<button type="button" class="graf-env" data-graf-env aria-label="Enviar o gráfico do dia">' + I_ENVIAR + '</button>' : '') + '<button type="button" class="stats-dobra" data-dobra aria-expanded="' + !!estado.statsAberto + '">' + faixaTxt + '<i aria-hidden="true"></i></button>') +
       '<div class="stats' + (!estado.statsAberto ? ' recolhido' : '') + '">' +
@@ -1039,7 +1039,12 @@
     var old = gf.querySelector('.ag3-guia'); if (old) old.remove();
     if (!pt || estado.fita !== 'dia') { tg.style.display = 'none'; return; }
     var rg = gf.getBoundingClientRect(), rp = pt.getBoundingClientRect(), y = rp.top + rp.height / 2 - rg.top, x = rp.left + rp.width / 2 - rg.left, e = estado.escAg3, xa = rg.width - (e ? e.pr : 50) + 3;
-    tg.style.display = ''; xa = Math.min(xa, rg.width - tg.offsetWidth - 2); tg.style.left = xa + 'px'; tg.style.top = Math.round(y - 9) + 'px';
+    // 21/12 (Diego, foto do TestFlight): com 4 casas (5,6865) a etiqueta passava da borda da tela. Ela fica presa pela
+    // direita, alinhada ao fim das taxas do eixo e nunca além da tela; assim a letra que carrega depois não a empurra para fora
+    var axR = 0; gf.querySelectorAll('#fig text.eixo-d').forEach(function (t) { var r = t.getBoundingClientRect(); if (r.width) axR = Math.max(axR, r.right - rg.left); });
+    var lim = Math.min(axR ? axR + 2 : rg.width - 4, innerWidth - rg.left - 6, rg.width - 2);
+    tg.style.display = ''; tg.style.left = 'auto'; tg.style.right = Math.max(0, rg.width - lim).toFixed(1) + 'px'; tg.style.top = Math.round(y - 9) + 'px';
+    xa = Math.min(xa, lim - tg.offsetWidth);
     gf.insertAdjacentHTML('beforeend', '<i class="ag3-guia" style="left:' + (x + 8).toFixed(1) + 'px;width:' + Math.max(0, xa - x - 10).toFixed(1) + 'px;top:' + y.toFixed(1) + 'px"></i>');
     // a etiqueta toma o lugar da taxa da grade que ficaria embaixo dela
     gf.querySelectorAll('#fig text.eixo-d').forEach(function (t) { var r = t.getBoundingClientRect(); t.style.visibility = Math.abs(r.top + r.height / 2 - rg.top - y) < 13 ? 'hidden' : ''; });
@@ -6686,6 +6691,10 @@
     if (!EM_WEB || !spot || web.pos) return null;
     var rr = $('#rolagem').getBoundingClientRect(), dk = $('.doca'), fundo = dk ? Math.min(dk.getBoundingClientRect().top, innerHeight - dk.offsetHeight - 12) : innerHeight;
     var aVista = function (el, folga) { var r = el.getBoundingClientRect(); return r.height && r.top >= rr.top + (folga || 0) && r.bottom <= fundo - (folga || 0); };
+    // 21/12 (Diego, foto das 10h): o $pot pequeno parava em cima do texto do "Por que mexeu?". O $pot já mora ao lado
+    // da fala; no passo do texto ele fica no lugar dele e dá uns pulinhos (ag3-chama), sem cobrir nada
+    var slAg3 = document.getElementById('spot-slot'); if (slAg3) slAg3.classList.toggle('ag3-chama', estado.aba === 'agora' && AG3 && web.alvoAg3 === 'texto');
+    if (estado.aba === 'agora' && AG3 && web.alvoAg3 === 'texto') return null;
     if (estado.aba === 'agora' && AG3 && web.alvoAg3) { var idU = idUltAg3(estado.dados || {}).replace(/^ult:/, ''), alv = web.alvoAg3 === 'ponto' ? document.querySelector('#fig .fato[data-id="' + (window.CSS && CSS.escape ? CSS.escape(idU) : idU) + '"] .center') : document.querySelector('.ag3-pq-h b');
       return alv && aVista(alv, 4) ? { el: alv, tipo: web.alvoAg3 === 'ponto' ? 'ponto' : 'texto' } : null; }
     if (estado.aba === 'agora' && AG3) return null; // 20/12: na Agora nova o $pot já fica ao lado da fala
