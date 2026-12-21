@@ -42,7 +42,17 @@
       "criadoEm": "2026-12-21T08:38:17-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-21T08:38:17-03:00"
+    },
+    {
+      "id": "20261221-085546-dado-674b",
+      "tipo": "dado",
+      "titulo": "Boletim Focus · resultado",
+      "texto": "*RESULTADO - Boletim Focus - 21/12*\n\n• *Dólar:* *R$ 5,68* no fim de 2026 (antes: R$ 5,60) e *R$ 5,55* no fim de 2027 (antes: R$ 5,50) ▲\n• *Inflação (IPCA) 2026:* 5,20% (sem mudança)\n• *Inflação (IPCA) 2027:* *5,38%* (antes: 5,32%) ▲\n• *Selic:* *12,75%* no fim de 2027 (antes: 13,00%) ▼\n• *PIB 2027:* *0,60%* (antes: 0,70%) ▼\n\n*Leitura:* o mercado subiu a projeção do dólar para este ano e o próximo. Para 2027, vê mais inflação, menos crescimento e juros um pouco menores.\n\n*Dólar:* o mercado abre às 9h.\n*Quarta:* IPCA-15 e inflação nos EUA (PCE).",
+      "resumo": "Focus sobe a projeção do dólar para R$ 5,68 no fim de 2026 e R$ 5,55 no fim de 2027",
+      "criadoEm": "2026-12-21T08:55:46-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-21T08:55:46-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-21T08:38:17-03:00"
+  "atualizadoEm": "2026-12-21T08:55:46-03:00"
 }
