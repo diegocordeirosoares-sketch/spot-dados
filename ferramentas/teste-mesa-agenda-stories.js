@@ -1,0 +1,138 @@
+// 21/12 (Diego): ajustes da reformulação antes do TestFlight (prévia).
+// 1) Alerta numa folha BRANCA no desenho aprovado ($pot, "Sua viagem custa hoje R$ X.", três atalhos pelo lado da conta),
+//    com "Outro valor" (− / campo / +), o botão Confirmar e a confirmação na mesma folha.
+// 2) A folha da conta se chama "Meu objetivo".
+// 3) Mesa: no alto, a Expectativa do dia e o áudio; embaixo a lista dos fatos do dia SEM botão de enviar. Tocar num item
+//    abre os Stories naquele item (lá tem o Enviar), e a sequência segue para a Agenda.
+// 4) Agenda: o próximo evento em destaque e a lista; tocar abre os Stories da Agenda naquele evento.
+// Uso: APP=http://localhost:8765/app-previa/ node ferramentas/teste-mesa-agenda-stories.js (servidor local na raiz, porta 8765)
+const fs = require('fs'), path = require('path');
+const { chromium } = require('playwright');
+const RAIZ = path.join(__dirname, '..'), APP = process.env.APP || 'http://localhost:8765/app-previa/';
+const FIX = JSON.parse(fs.readFileSync(path.join(RAIZ, 'ferramentas/fixtures/hoje-2026-12-14-pregao.json')));
+let falhas = 0;
+const ok = (c, t) => { console.log((c ? 'ok    ' : 'FALHA ') + t); if (!c) falhas++; };
+const DIEGO = { versao: 1, data: '2026-12-14', audio: { id: 'au14', url: 'https://app.mesadecambio.com.br/audio/2026-12-14.mp3', em: '2026-12-14T09:03:00-03:00', titulo: 'Leitura do Diego', duracaoSeg: 142 }, textos: [
+  { id: 'ex1', tipo: 'expectativa', titulo: 'Expectativa do dólar - 14/12', em: '2026-12-14T06:40:00-03:00', publicadoEm: '2026-12-14T06:40:00-03:00', texto: '*EXPECTATIVA DO DÓLAR HOJE - 14/12*\n\n*Termômetros do pré-mercado (6h38)*\n• *Dólar global (DXY):* 106,1 (estável)\n• *Juros EUA 10 anos:* 4,95% ▲\n\n*Destaque do dia*\nConfiança do consumidor nos EUA, às 12h\n\n_Ontem: dólar R$ 5,750_' },
+  { id: 'pq1', titulo: 'Por que o dólar caiu hoje', texto: '*POR QUE O DÓLAR CAI HOJE - 14/12*\n\n• *Exterior:* dólar perde força lá fora.\n• *Brasil:* estrangeiro traz recursos para a bolsa.', em: '2026-12-14T13:10:00-03:00', publicadoEm: '2026-12-14T13:10:00-03:00' }] };
+const VENC = [{ id: 'v1', tipo: 'viagem', lado: 'paga', valor: 3000, data: '2027-01-20', cotAnotada: 5.52, em: Date.parse('2026-12-10T12:00:00-03:00') }];
+async function abrir(b, alertas, tela) {
+  const ctx = await b.newContext({ viewport: tela || { width: 393, height: 759 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+  await ctx.route('**/hoje.json*', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(FIX) }));
+  await ctx.route('**/diego.json*', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(DIEGO) }));
+  await ctx.route(/workers\.dev/, r => r.fulfill({ contentType: 'application/json', body: '{"dia":"","pontos":[]}' }));
+  await ctx.route(/awesomeapi/, r => r.fulfill({ contentType: 'application/json', body: '{}' }));
+  const p = await ctx.newPage(); p.on('pageerror', e => { console.log('PAGEERR', e.message); falhas++; });
+  await p.clock.install({ time: new Date('2026-12-14T15:40:00-03:00').getTime() });
+  await p.addInitScript(([v, a]) => { if (sessionStorage.getItem('ja')) return; sessionStorage.setItem('ja', '1');
+    ['spot-inicio-visto', 'spot-apelido-perguntou', 'spot-perfil-perguntou'].forEach(k => localStorage.setItem(k, '1'));
+    localStorage.setItem('spot-instalar-fechado', '9999999999999'); localStorage.setItem('spot-usou', '{"tour":1,"alerta":1,"menu":1,"calc":1,"vencs":1}');
+    localStorage.setItem('spot-vencs', JSON.stringify(v)); if (a) localStorage.setItem('spot-alertas', JSON.stringify(a)); }, [VENC, alertas]);
+  await p.goto(APP); await p.waitForTimeout(3500);
+  return { ctx, p };
+}
+const txt = (p, s) => p.evaluate(s => { const e = document.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; }, s);
+(async () => {
+  const b = await chromium.launch();
+  // ---------- 1. alerta na folha branca ----------
+  let { ctx, p } = await abrir(b, null);
+  const cot = await p.evaluate(() => { const t = document.querySelector('.ag3-tag'); return t ? parseFloat(t.textContent.replace(',', '.')) : null; });
+  await p.click('.ag3-anotar'); await p.waitForTimeout(700);
+  let r = await p.evaluate(() => {
+    const f = document.querySelector('#folha .fa3'), q = s => { const e = f && f.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; };
+    const fundo = f ? getComputedStyle(f).backgroundColor : '';
+    return { tem: !!f, fundo, tit: q('.fa3-tit'), ats: f ? [...f.querySelectorAll('.fa3-at')].map(x => x.textContent.replace(/\s+/g, ' ').trim()) : [], on: q('.fa3-at.on'),
+      campo: !!(f && f.querySelector('#fa3-valor')), outro: q('.fa3-rot'), okb: q('#fa3-ok'), agoraNao: q('.fa3-leve'), spot: !!(f && f.querySelector('.fa3-spot svg')) };
+  });
+  ok(r.tem, 'o alerta abre a folha nova');
+  ok(/rgb\((2[3-5]\d), (2[3-5]\d), (2[3-5]\d)\)/.test(r.fundo), 'a folha é branca: ' + r.fundo);
+  ok(r.spot, 'o $pot no alto da folha');
+  ok(/^Sua viagem custa hoje R\$\s17\.\d{3}\.$/.test(r.tit), 'título com o custo da viagem: ' + r.tit);
+  ok(r.ats.length === 3 && /−0,4%/.test(r.ats[0]) && /−1%/.test(r.ats[1]) && /−2%/.test(r.ats[2]), 'três atalhos abaixo do dólar para quem paga: ' + r.ats.join(' | '));
+  ok(/−0,4%/.test(r.on), 'o primeiro atalho já vem marcado');
+  ok(r.campo && /Outro valor/.test(r.outro), 'campo "Outro valor" para anotar o preço que quiser');
+  ok(/^Confirmar alerta em R\$ \d,\d{3}$/.test(r.okb), 'botão Confirmar com o valor: ' + r.okb);
+  ok(/Agora não/.test(r.agoraNao), '"Agora não"');
+  await p.click('.fa3-at:nth-child(2)'); await p.waitForTimeout(200);
+  const v1 = await p.inputValue('#fa3-valor'), b1 = await txt(p, '#fa3-ok');
+  ok(b1.endsWith(v1) && /−1%/.test(await txt(p, '.fa3-at.on')), 'tocar no atalho põe o valor no campo e no botão: ' + b1);
+  await p.click('[data-fa3-passo="-1"]'); await p.waitForTimeout(200);
+  const v2 = await p.inputValue('#fa3-valor');
+  ok(Math.abs(parseFloat(v1.replace(',', '.')) - parseFloat(v2.replace(',', '.')) - 0.01) < 1e-6, 'o − tira um centavo (' + v1 + ' → ' + v2 + ')');
+  ok(!(await p.$('.fa3-at.on')), 'valor fora dos atalhos desmarca os atalhos');
+  await p.fill('#fa3-valor', '1,00'); await p.click('#fa3-ok'); await p.waitForTimeout(300);
+  ok(/Escolha um valor entre/.test(await txt(p, '#fa3-msg')), 'valor fora da faixa mostra o motivo e não salva');
+  await p.fill('#fa3-valor', v2); await p.click('#fa3-ok'); await p.waitForTimeout(600);
+  const al = await p.evaluate(() => JSON.parse(localStorage.getItem('spot-alertas') || '[]'));
+  ok(al.length === 1 && Math.abs(al[0].valor - parseFloat(v2.replace(',', '.'))) < 1e-6 && al[0].dir === 'abaixo', 'confirmar grava o alerta (abaixo, ' + v2 + ')');
+  ok(/Alerta anotado/.test(await txt(p, '.fa3-feito')) && /cair até R\$\s/.test(await txt(p, '.fa3-tit')), 'a mesma folha confirma: ' + await txt(p, '.fa3-tit'));
+  await p.click('.fa3 .fa3-ok'); await p.waitForTimeout(600);
+  ok(!(await p.$('.ag3-anotar')), 'com alerta, o "Anotar alerta" sai do gráfico');
+  // pelo cartão Meu alerta da aba Objetivo, a folha abre para alterar o alerta
+  await p.click('#t-meu'); await p.waitForTimeout(900); await p.click('#p-meu [data-mu-alerta]'); await p.waitForTimeout(700);
+  ok(/^Salvar alerta em R\$/.test(await txt(p, '#fa3-ok')) && /Tirar este alerta/.test(await txt(p, '.fa3-leve')), 'pelo Objetivo a folha abre para alterar: ' + await txt(p, '#fa3-ok'));
+  await p.click('.fa3 .fc-x'); await p.waitForTimeout(500);
+  // a folha da conta se chama Meu objetivo
+  await p.click('#p-meu .mu3-hero'); await p.waitForTimeout(800);
+  ok(/^Meu objetivo$/.test(await txt(p, '#folha .md-cab h3')), 'folha da conta com o título "Meu objetivo": ' + await txt(p, '#folha .md-cab h3'));
+  await ctx.close();
+
+  // ---------- 2. Mesa ----------
+  ({ ctx, p } = await abrir(b, null));
+  await p.click('#t-mesa'); await p.waitForTimeout(1200);
+  r = await p.evaluate(() => {
+    const q = s => { const e = document.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; };
+    return { hero: q('#p-mesa .me3-hero'), audio: q('#p-mesa .me3-audio'), lis: [...document.querySelectorAll('#p-mesa .me3-li')].map(x => x.querySelector('b').textContent.trim()),
+      enviar: document.querySelectorAll('#p-mesa [data-mesa-enviar], #p-mesa [data-cartao-enviar], #p-mesa .mc-env').length, cards: document.querySelectorAll('#p-mesa .mc').length,
+      ordem: !!document.querySelector('#p-mesa .me3-dest + .me3-lista') };
+  });
+  ok(/Expectativa do dólar/.test(r.hero) && /Confiança do consumidor/.test(r.hero), 'no alto, a Expectativa do dia: ' + r.hero.slice(0, 80));
+  ok(/Leitura do Diego/.test(r.audio) && /2:22/.test(r.audio), 'ao lado, o áudio do Diego: ' + r.audio);
+  ok(r.ordem, 'a lista dos fatos vem logo depois do destaque');
+  ok(r.lis.length >= 3 && !r.lis.some(t => /Expectativa/.test(t)), 'lista dos fatos do dia, sem repetir o destaque (' + r.lis.length + ' itens)');
+  ok(r.enviar === 0 && r.cards === 0, 'sem botão de enviar e sem o cartão de foto na Mesa');
+  const alvo = r.lis.find(t => /Por que/.test(t)) || r.lis[0];
+  await p.click('#p-mesa .me3-li:has-text("' + alvo + '")'); await p.waitForTimeout(700);
+  r = await p.evaluate(() => { const q = s => { const e = document.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; }; return { st: !!document.querySelector('#ag3-st'), h3: q('#ag3-st .st-c h3'), rot: q('#ag3-st .st-topo'), env: !!document.querySelector('#ag3-st [data-st-enviar]') }; });
+  ok(r.st && r.h3 === alvo, 'tocar no item abre os Stories nele: ' + r.h3);
+  ok(/Mesa · \d de \d/.test(r.rot) && /Agenda/.test(r.rot), 'os Stories contam a Mesa e seguem para a Agenda: ' + r.rot);
+  ok(r.env, 'o Enviar fica nos Stories');
+  await p.click('#ag3-st [data-st-fechar].st-x'); await p.waitForTimeout(400);
+  await p.click('#p-mesa .me3-hero'); await p.waitForTimeout(700);
+  ok(/Expectativa do dólar/.test(await txt(p, '#ag3-st .st-c h3')), 'o destaque abre os Stories na Expectativa');
+  await ctx.close();
+
+  // ---------- 3. Agenda ----------
+  ({ ctx, p } = await abrir(b, null));
+  await p.click('#t-vem'); await p.waitForTimeout(1200);
+  r = await p.evaluate(() => { const q = s => { const e = document.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; };
+    return { dest: q('#p-vem .vm3-dest'), lis: [...document.querySelectorAll('#p-vem .me3-li[data-ag3-ag]')].map(x => x.querySelector('b').textContent.trim()), feitos: document.querySelectorAll('#p-vem .me3-li.feito').length, player: !!document.querySelector('#p-vem .player') }; });
+  ok(/Próximo/.test(r.dest) && /Fechamento do dólar/.test(r.dest), 'o próximo evento em destaque: ' + r.dest.slice(0, 60));
+  ok(r.lis.length >= 1, 'lista do que vem (' + r.lis.length + ')');
+  ok(r.feitos >= 1, 'já divulgados de hoje (' + r.feitos + ')');
+  ok(!r.player, 'o áudio fica na Mesa, não repete na Agenda');
+  const alvoAg = r.lis[0];
+  await p.click('#p-vem .me3-li[data-ag3-ag]'); await p.waitForTimeout(700);
+  r = await p.evaluate(() => { const q = s => { const e = document.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; }; return { h3: q('#ag3-st .st-c h3'), rot: q('#ag3-st .st-topo') }; });
+  ok(r.h3 === alvoAg, 'tocar no evento abre os Stories nele: ' + r.h3);
+  ok(/Agenda · 2 de \d/.test(r.rot) && !/Mesa/.test(r.rot), 'os Stories da Agenda começam no evento tocado: ' + r.rot);
+  await p.click('#ag3-st [data-st-fechar].st-x'); await p.waitForTimeout(400);
+  await p.click('#p-vem .me3-li.feito'); await p.waitForTimeout(700);
+  ok(/Mesa · \d de \d/.test(await txt(p, '#ag3-st .st-topo')), 'um resultado já divulgado abre o Story dele na Mesa');
+  await ctx.close();
+
+  // ---------- 4. iPhone SE: nada vaza para o lado ----------
+  ({ ctx, p } = await abrir(b, null, { width: 375, height: 647 }));
+  for (const t of ['#t-mesa', '#t-vem']) {
+    await p.click(t); await p.waitForTimeout(900);
+    const w = await p.evaluate(() => document.documentElement.scrollWidth);
+    ok(w <= 375, 'iPhone SE sem rolagem para o lado em ' + t + ' (' + w + ')');
+  }
+  await p.click('#t-agora'); await p.waitForTimeout(800); await p.click('.ag3-anotar'); await p.waitForTimeout(700);
+  const fb = await p.evaluate(() => { const f = document.querySelector('#folha .folha'); const r = f.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight + 1; });
+  ok(fb, 'iPhone SE: a folha do alerta cabe na tela');
+  await ctx.close();
+  await b.close();
+  console.log(falhas ? '\n' + falhas + ' falha(s)' : '\ntudo ok');
+  process.exit(falhas ? 1 : 0);
+})();

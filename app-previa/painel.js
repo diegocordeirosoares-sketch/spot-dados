@@ -800,26 +800,29 @@
       if (pz[0] === 'tx') { var t = textosDoDia(pz[1]).filter(function (y) { return String(y.id) === id; })[0]; return t ? (t.publicadoEm || t.criadoEm) : null; }
       var x = diaDaChave(pz[1]), f = x && fatosDoDia(x.d).filter(function (y) { return y.id === id; })[0]; return f ? f.em : null; } catch (e) { return null; }
   }
-  function slidesMesaAg3() {
-    try { if (estado.dados) renderMesa(estado.dados); } catch (e) {}
-    var ks = chavesDaMesa(), dias = ks.map(function (k) { return k.split(':')[1]; }).filter(Boolean).sort(), dia = dias[dias.length - 1], vistos = {};
-    var sl = ks.filter(function (k) { if (k.split(':')[1] !== dia || vistos[k]) return false; vistos[k] = 1; return true; }).reverse().map(function (k) { return { tipo: 'mesa', chave: k, em: emDaChaveAg3(k) }; });
+  function slidesMesaAg3(dia) {
+    var d = estado.dados; if (!d) return [];
+    dia = dia || diasDaMesaAg3(d, true).dia;
+    var x = diaDaChave(dia), sl = [];
+    textosDoDia(dia).forEach(function (t) { sl.push({ tipo: 'mesa', chave: 'tx:' + dia + ':' + t.id, em: t.publicadoEm || t.criadoEm }); });
+    if (x && x.d) fatosDoDia(x.d).forEach(function (f) { if (!f.textoId) sl.push({ tipo: 'mesa', chave: 'ft:' + dia + ':' + f.id, em: f.em }); });
     // 20/12 (Diego): o áudio da manhã também entra na sequência, na hora dele
-    if (dia) midiaDoDia(dia).filter(function (m) { return m.tipo === 'audio'; }).forEach(function (m) { sl.push({ tipo: 'mesa', midia: m, em: m.em }); });
-    return sl.map(function (x, i) { x.ord = i; return x; }).sort(function (a, b) { var ta = a.em ? new Date(a.em).getTime() : 0, tb = b.em ? new Date(b.em).getTime() : 0; return (ta && tb && ta !== tb) ? ta - tb : a.ord - b.ord; });
+    midiaDoDia(dia).filter(function (m) { return m.tipo === 'audio'; }).forEach(function (m) { sl.push({ tipo: 'mesa', midia: m, em: m.em }); });
+    return sl.map(function (y, i) { y.ord = i; return y; }).sort(function (a, b) { var ta = a.em ? new Date(a.em).getTime() : 0, tb = b.em ? new Date(b.em).getTime() : 0; return (ta && tb && ta !== tb) ? ta - tb : a.ord - b.ord; });
   }
-  function slidesAgendaAg3(d) {
+  function slidesAgendaAg3(d, n) {
     var agora = agoraRef(d), ag = (d.agenda || []).filter(function (e) { return !e.resultado && new Date(e.em) > agora; }).sort(function (a, b) { return new Date(a.em) - new Date(b.em); });
     var hj = F.dataISO(agora.toISOString()), h = +F.partesBR(agora.toISOString()).hour, dds = new Date(hj + 'T12:00:00-03:00').getUTCDay();
-    var lista = ag.map(function (e) { return { em: e.em, tit: semEmoji(e.titulo), desc: e.descricao || '', pais: e.pais }; });
+    var lista = ag.map(function (e) { var ef = ''; try { ef = efeitoAg3(e); } catch (z) {} return { id: e.id, em: e.em, tit: semEmoji(e.titulo), desc: e.descricao || '', pais: e.pais, ef: ef }; });
     if (dds > 0 && dds < 6 && h < 17 && !lista.some(function (x) { return /fechamento/i.test(x.tit) && F.dataISO(x.em) === hj; }))
-      lista.unshift({ em: hj + 'T17:00:00-03:00', tit: 'Fechamento do dólar', desc: 'Às 17h sai a taxa de fechamento. O $pot conta como foi o dia e quanto o seu objetivo mudou.', fecha: true });
+      lista.unshift({ id: 'fecha-' + hj, em: hj + 'T17:00:00-03:00', tit: 'Fechamento do dólar', desc: 'Às 17h sai a taxa de fechamento. O $pot conta como foi o dia e quanto o seu objetivo mudou.', fecha: true });
     lista.sort(function (a, b) { return new Date(a.em) - new Date(b.em); });
-    return lista.slice(0, 3).map(function (x, i) { return { tipo: 'agenda', ev: x, depois: lista.slice(i + 1, i + 3) }; });
+    return lista.slice(0, n || 3).map(function (x, i) { return { tipo: 'agenda', k: 'ev:' + x.id, ev: x, depois: lista.slice(i + 1, i + 3) }; });
   }
-  function abrirStoriesAg3(i0) {
-    var d = estado.dados; if (!d) return;
-    var sl = slidesMesaAg3().concat(slidesAgendaAg3(d));
+  function abrirStoriesAg3(i0, op) {
+    var d = estado.dados; if (!d) return; op = op || {};
+    var sl = op.agenda ? slidesAgendaAg3(d, 40) : slidesMesaAg3(op.dia).concat(slidesAgendaAg3(d));
+    if (typeof i0 === 'string') { var k0 = i0; i0 = 0; sl.some(function (s, j) { if (s.chave === k0 || s.k === k0 || (s.midia && chaveAudioAg3(s.midia) === k0)) { i0 = j; return true; } return false; }); }
     if (!sl.length) { var tv = document.getElementById('t-vem'); if (tv) tv.click(); return; }
     var el = document.getElementById('ag3-st'); if (!el) { el = document.createElement('div'); el.id = 'ag3-st'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'O dia em sequência'); document.body.appendChild(el); }
     ST_AG3 = { sl: sl, i: Math.max(0, Math.min(sl.length - 1, i0 || 0)), el: el };
@@ -905,7 +908,7 @@
     } else {
       var e = s.ev, hj = F.dataISO(agoraRef(estado.dados).toISOString()), ehHoje = F.dataISO(e.em) === hj;
       corpo = '<div class="st-ag"><p class="st-eti">Agenda · Vem aí</p><div class="st-ag-h"><span class="st-fd"><b>' + (ehHoje ? 'Hoje' : esc(diaCurto(F.dataISO(e.em)))) + '</b><span>' + esc(horaDe(e.em).replace(/h00$/, 'h')) + '</span></span><h3>' + esc(e.tit) + '</h3></div>' +
-        (e.desc ? '<p class="st-ag-d">' + esc(e.desc) + '</p>' : '') +
+        (e.desc ? '<p class="st-ag-d">' + esc(e.desc) + '</p>' : '') + (e.ef ? '<p class="st-efe">' + esc(e.ef) + '</p>' : '') +
         (s.depois.length ? '<p class="st-dep">Depois</p><ul class="st-dep-l">' + s.depois.map(function (x) { return '<li><span>' + (F.dataISO(x.em) === hj ? 'Hoje' : esc(diaCurto(F.dataISO(x.em)))) + '<br>' + esc(horaDe(x.em)) + '</span><b>' + esc(x.tit) + '</b></li>'; }).join('') + '</ul>' : '') + '</div>';
       fala = e.fecha ? 'Às 17h eu conto como foi o dia.' : 'É isso que vem por aí.';
       bts = '<button type="button" class="st-bt st-claro" data-st-agenda>Ver a Agenda</button><button type="button" class="st-bt" data-st-fechar>Fechar</button>';
@@ -1167,7 +1170,7 @@
 
   // ---------- Topo: avisos (candle) e tour ----------
   document.addEventListener('click', function (e) {
-    if (e.target.closest('[data-avisos]')) { e.stopPropagation(); usou('alerta'); if (EM_WEB && alertas().length) caixaAlerta(); else folhaAlerta(); return; }
+    if (e.target.closest('[data-avisos]')) { e.stopPropagation(); usou('alerta'); if (AG3) folhaAlerta3(alertas().length ? 0 : undefined); else if (EM_WEB && alertas().length) caixaAlerta(); else folhaAlerta(); return; }
     if (e.target.closest('[data-tour]')) { e.stopPropagation(); tour(); }
   }, true);
   function usou(k) { try { var u = JSON.parse(localStorage.getItem('spot-usou')) || {}; u[k] = Date.now(); localStorage.setItem('spot-usou', JSON.stringify(u)); } catch (x) {} }
@@ -1925,6 +1928,7 @@
   // 15/12 (Diego): "Agenda · Vem aí" conversa com o card Vem aí da Agora. O próximo evento vem primeiro, em destaque;
   // a data aparece uma vez só (não em cada item); cada item mostra a hora e a bandeira; depois os já divulgados.
   function renderVem2(d) {
+    if (AG3) return renderVem3(d);
     var agora = agoraRef(d), ag = (d.agenda || []).slice().sort(function (a, b) { return new Date(a.em) - new Date(b.em); });
     var hojeISO = F.dataISO(agora.toISOString()), ph = F.partesBR(agora.toISOString());
     var deHoje = ag.filter(function (e) { return F.dataISO(e.em) === hojeISO; });
@@ -3634,7 +3638,8 @@
     ls.forEach(function (l, i) {
       var c = lim(l);
       if (/^term[ôo]metros/i.test(c)) { emT = true; return; }
-      if (emT && !/^[•\-]/.test(l.trim())) { if (c) emT = false; return; }
+      // 21/12: a linha depois da lista dos termômetros (o "Destaque do dia") também é lida; antes ela só fechava a lista e se perdia
+      if (emT && !/^[•\-]/.test(l.trim())) { if (!c) return; emT = false; }
       if (emT) {
         var m = /^[•\-]\s*([^:]+):\s*(.+)$/.exec(c); if (!m) return;
         var k = m[1].trim(), p = /\(([A-Z0-9]{2,6})\)/.exec(k), k2 = /^\(?([A-Z0-9]{2,6})\b/.exec(k);
@@ -3680,7 +3685,111 @@
     var f = estado.mesaFiltro || 'tudo';
     return '<div class="mesa-filtros" role="tablist">' + MESA_FILTROS.map(function (x) { return '<button type="button" role="tab" aria-selected="' + (f === x[0]) + '" data-mesa-filtro="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
   }
+  // 21/12 (Diego): a Mesa e a Agenda da versão nova levam aos Stories. Na Mesa, o destaque do alto é a Expectativa do
+  // dia e o áudio (o cartão de foto do fato do dia já está nos Stories); embaixo, a lista dos fatos do dia, sem botão de
+  // enviar: tocar num item abre a sequência dos Stories naquele item, e lá tem o Enviar. A Agenda segue a mesma lógica.
+  function diasDaMesaAg3(d, ignorarEscolha) {
+    var vids = (EXTRA.videos || []).filter(function (v) { return temVideo(v); });
+    var dias = diasDaFita(d, 40).slice().reverse();
+    if (!dias.some(function (x) { return x.data === hojeData(d); })) dias.unshift({ data: hojeData(d), d: d });
+    var temAlgo = function (x) { return textosDoCarrossel(x.data).length > 0 || textosDoDia(x.data).length > 0 || (x.d && fatosDoDia(x.d).length > 0) || vids.some(function (v) { return F.dataISO(v.em) === x.data; }); };
+    var cheio = dias.filter(temAlgo)[0];
+    var dia = !ignorarEscolha && estado.mesaDia && dias.some(function (x) { return x.data === estado.mesaDia; }) ? estado.mesaDia : (cheio || dias[0]).data;
+    return { dias: dias, dia: dia };
+  }
+  function chaveAudioAg3(m) { return 'au:' + m.id; }
+  function linhaMesaAg3(s) {
+    if (s.midia) return { tag: 'Áudio do Diego', tit: s.midia.titulo && !/^áudio do diego$/i.test(s.midia.titulo) ? s.midia.titulo : 'Leitura do Diego' };
+    var pz = s.chave.split(':'), data = pz[1], id = pz.slice(2).join(':');
+    if (pz[0] === 'tx') { var t = textosDoDia(data).filter(function (y) { return String(y.id) === id; })[0]; if (!t) return null;
+      return { tag: t.tipo === 'expectativa' ? 'Expectativa do dólar' : 'Observações do Diego', tit: t.tipo === 'expectativa' ? 'Expectativa do dólar hoje' : semEmoji(String(t.titulo || '').replace(/\s*-\s*\d{2}\/\d{2}\s*$/, '')), exp: t.tipo === 'expectativa', t: t }; }
+    var x = diaDaChave(data), f = x && fatosDoDia(x.d).filter(function (y) { return String(y.id) === id; })[0]; if (!f) return null;
+    var ev = (x.d.agenda || []).filter(function (e) { return e.id === f.id; })[0];
+    return { tag: (f.agenda ? (ev && ev.resultado ? 'Dado divulgado' : 'Dado') : (f.fonte || 'Mercado')) + (ev && ev.pais && PAIS[ev.pais] ? ' · ' + (ev.pais === 'US' ? 'EUA' : PAIS[ev.pais]) : ''), tit: semEmoji(f.titulo || ''), sub: f.frase || '' };
+  }
+  function renderMesa3(d) {
+    var p = $('#p-mesa'); if (!p) return;
+    var dm = diasDaMesaAg3(d), dias = dm.dias, dia = dm.dia, x = dias.filter(function (y) { return y.data === dia; })[0], s = (x && x.d && x.d.serie) || [];
+    var sl = slidesMesaAg3(dia), html = mesaTopo2(d, dias, dia);
+    var ex = null, au = null;
+    sl.forEach(function (it) { var ln = linhaMesaAg3(it); it.ln = ln; if (ln && ln.exp) ex = it; if (it.midia) au = it; });
+    // destaque: a Expectativa do dia e o áudio do Diego
+    if (ex || au) {
+      html += '<section class="me3-dest">';
+      if (ex) {
+        var e = expectativaDoTexto(ex.ln.t.texto), ft = null; try { ft = fotoDaChave(ex.chave); } catch (z) {}
+        html += '<button type="button" class="me3-hero" data-ag3-st="' + esc(ex.chave) + '" data-ag3-dia="' + dia + '" data-mesa-item="' + esc(ex.chave) + '">' +
+          '<span class="me3-foto" aria-hidden="true" style="background-image:url(&quot;' + esc((ft && ft.url) || 'imagens/atalho-nota.jpg') + '&quot;)"></span>' +
+          '<span class="me3-eti">' + esc(horaDe(ex.em)) + ' · Expectativa do dólar</span>' +
+          '<b class="me3-tit">' + esc(e.destaque ? 'Destaque do dia: ' + e.destaque : 'O que esperar do dólar hoje') + '</b>' +
+          (e.termo.length ? '<span class="me3-termo">' + e.termo.slice(0, 3).map(function (q) { return '<span><small>' + esc(q.k) + '</small><b>' + esc(q.v) + '</b></span>'; }).join('') + '</span>' : '') +
+          '<span class="me3-ver">Ver a sequência do dia' + SETA_D + '</span></button>';
+      }
+      if (au) {
+        var m = au.midia;
+        html += '<button type="button" class="me3-audio" data-midia="' + esc(m.id) + '"><img src="imagens/diego.jpg" alt="" width="44" height="44">' +
+          '<span><small>' + esc(horaDe(m.em)) + ' · Áudio do Diego</small><b>' + esc(au.ln.tit) + '</b></span>' +
+          '<span class="me3-dur">' + esc(m.dur || '') + '</span><i class="me3-play" aria-hidden="true"></i></button>';
+      }
+      html += '</section>';
+    }
+    // a lista: tudo do dia, do mais novo ao mais cedo (o que está no destaque fica fora); vídeos tocam direto
+    var lin = sl.filter(function (it) { return it !== ex && it !== au && it.ln; });
+    midiaDoDia(dia).filter(function (m) { return m.tipo === 'video'; }).forEach(function (m) { lin.push({ video: m, em: m.em, ln: { tag: 'Vídeo do Diego', tit: m.titulo } }); });
+    lin.sort(function (a, b) { return new Date(b.em || 0) - new Date(a.em || 0); });
+    html += '<section class="me3-lista ag3-bloco"><h2 class="me3-h">Fatos do dia<small>' + lin.length + (lin.length === 1 ? ' item' : ' itens') + '</small></h2>';
+    html += lin.length ? lin.map(function (it) {
+      var v = s.length && it.em ? valorEm(s, it.em) : null;
+      var at = it.video ? 'data-midia="' + esc(it.video.id) + '"' : 'data-ag3-st="' + esc(it.chave) + '" data-ag3-dia="' + dia + '" data-mesa-item="' + esc(it.chave) + '"';
+      return '<button type="button" class="me3-li" ' + at + '><span class="me3-h">' + esc(it.em ? horaDe(it.em) : '') + '</span><span class="me3-c"><small>' + esc(it.ln.tag) + '</small><b>' + esc(it.ln.tit) + '</b>' +
+        (it.ln.sub ? '<em>' + esc(it.ln.sub) + '</em>' : '') + (v != null ? '<i>dólar R$ ' + F.num(Math.round(v * 1000) / 1000, 3) + '</i>' : '') + '</span>' + SETA_D + '</button>';
+    }).join('') : '<p class="fl-vazio">Nada marcado neste dia.</p>';
+    html += '</section><button type="button" class="vm-link" data-ir-consulta><span><b>Fechamentos e indicadores</b><small>Fechamento, PTAX e No Radar</small></span>' + SETA_D + '</button>' + RODAPE;
+    var rl = $('#rolagem'), naMesa = rl && !p.hidden, y0 = naMesa ? rl.scrollTop : 0;
+    p.innerHTML = '<div class="me3">' + html + '</div>';
+    if (naMesa && y0) rl.scrollTop = y0;
+    if (EM_WEB) setTimeout(guiaMesa, 0);
+  }
+  function renderVem3(d) {
+    var agora = agoraRef(d), hojeISO = F.dataISO(agora.toISOString());
+    var sl = slidesAgendaAg3(d, 40), ag = (d.agenda || []).slice().sort(function (a, b) { return new Date(a.em) - new Date(b.em); });
+    var feitos = ag.filter(function (e) { return F.dataISO(e.em) === hojeISO && (e.resultado || new Date(e.em) <= agora); }).reverse();
+    var pr = proximoDia(d);
+    function diaRot(iso) { var nd = Math.round((new Date(iso + 'T12:00:00-03:00') - new Date(hojeISO + 'T12:00:00-03:00')) / 864e5), pp = F.partesBR(iso + 'T12:00:00-03:00'); return nd === 0 ? 'Hoje' : nd === 1 ? 'Amanhã' : maiuscula(pp.weekday.replace('-feira', '')); }
+    function pais(e) { return e.pais ? '<span class="vm-pais">' + bandeira(e.pais, 16) + esc(PAIS[e.pais] || e.pais) + '</span>' : ''; }
+    var html = blocoAviso(d) + '<h1 class="sec vm-tit">Agenda <i>·</i> Vem aí</h1><p class="sub">Horário de Brasília</p>';
+    if (sl.length) {
+      var e0 = sl[0].ev, ehHoje = F.dataISO(e0.em) === hojeISO, cd = ehHoje ? contagem(new Date(e0.em) - agora) : diaRot(F.dataISO(e0.em));
+      html += '<button type="button" class="vm3-dest" data-ag3-st="' + esc(sl[0].k) + '" data-ag3-ag="1"><span class="vm3-dh"><span>Próximo</span>' + pais(e0) + '<span class="cd">' + I.relogio + esc(cd || '') + '</span></span>' +
+        '<span class="vm-dest-c">' + folhaData(F.dataISO(e0.em), '', ehHoje && horaDe(e0.em)) + '<span class="vm-dest-t">' + (ehHoje ? '' : '<b class="vm-hora">' + horaDe(e0.em) + '</b>') + '<b class="vm-nome">' + esc(e0.tit) + '</b></span></span>' +
+        (e0.desc ? '<span class="vm3-desc">' + esc(e0.desc) + '</span>' : '') + '<span class="me3-ver">Ver na sequência' + SETA_D + '</span></button>';
+      var grupos = {}, ordem = [];
+      sl.slice(1).forEach(function (s) { var k = F.dataISO(s.ev.em); if (!grupos[k]) { grupos[k] = []; ordem.push(k); } grupos[k].push(s); });
+      ordem.forEach(function (k) {
+        html += '<section class="me3-lista ag3-bloco"><div class="vm3-sec">' + folhaData(k, 'fdata-m') + '<h2 class="me3-h">' + esc(k === hojeISO ? 'Ainda hoje' : diaRot(k)) + '<small>' + grupos[k].length + (grupos[k].length === 1 ? ' evento' : ' eventos') + '</small></h2></div>' +
+          grupos[k].map(function (s) { var e = s.ev; return '<button type="button" class="me3-li" data-ag3-st="' + esc(s.k) + '" data-ag3-ag="1"><span class="me3-h">' + esc(horaDe(e.em)) + '</span><span class="me3-c">' + (e.pais ? '<small>' + pais(e) + '</small>' : '') + '<b>' + esc(e.tit) + '</b>' + (e.desc ? '<em>' + esc(e.desc) + '</em>' : '') + '</span>' + SETA_D + '</button>'; }).join('') + '</section>';
+      });
+    } else if (pr && pr.itens.length) {
+      html += '<div class="vm3-dest vazio"><span class="vm3-dh"><span>Próximo</span><span class="cd">' + I.relogio + esc(diaRot(pr.data)) + '</span></span><span class="vm-dest-c">' + folhaData(pr.data) + '<span class="vm-dest-t"><b class="vm-nome">' + esc(pr.itens[0].nome) + '</b></span></span>' +
+        '<span class="vm3-desc">Da agenda do Fechamento de hoje. A agenda completa do dia sai cedo, na página das 6h.</span></div>' +
+        (pr.itens.length > 1 ? '<section class="me3-lista ag3-bloco">' + pr.itens.slice(1).map(function (x) { return '<div class="me3-li"><span class="me3-h">' + esc(x.hora || '·') + '</span><span class="me3-c"><b>' + esc(x.nome) + '</b></span></div>'; }).join('') + '</section>' : '');
+    } else html += '<div class="vm3-dest vazio"><b class="vm-nome">Nada mais na agenda por enquanto</b><span class="vm3-desc">A agenda do próximo dia sai cedo, na página das 6h.</span></div>';
+    // os resultados de hoje estão nos Stories da Mesa
+    if (feitos.length) html += '<section class="me3-lista ag3-bloco"><h2 class="me3-h">Já divulgados<small>' + feitos.length + (feitos.length === 1 ? ' resultado' : ' resultados') + '</small></h2>' + feitos.map(function (e) {
+      var fr = e.resultado ? L.fraseEvento(e) : null, k = 'ft:' + hojeData(d) + ':' + e.id;
+      return '<button type="button" class="me3-li feito" data-ag3-st="' + esc(k) + '" data-ag3-dia="' + hojeData(d) + '"><span class="me3-h">' + esc(horaDe(e.em)) + '</span><span class="me3-c">' + (e.pais ? '<small>' + pais(e) + '</small>' : '') + '<b>' + esc(semEmoji(e.titulo)) + '</b>' +
+        (fr ? '<em>' + fr.map(function (x) { return x.t != null ? esc(x.t) : '<strong>' + esc(x.n) + '</strong>'; }).join('') + '</em>' : !e.resultado ? '<em>Aguardando o resultado</em>' : '') + '</span>' + SETA_D + '</button>';
+    }).join('') + '</section>';
+    html += '<button type="button" class="vm-link" data-ir-consulta>' + (I.info || '') + '<span><b>Dados para consulta</b><small>Fechamento, PTAX e No Radar</small></span>' + SETA_D + '</button>' + RODAPE_ABA;
+    $('#p-vem').innerHTML = '<div class="vm3">' + html + '</div>';
+  }
+  document.addEventListener('click', function (e) {
+    if (!AG3 || !e.target.closest) return; var b = e.target.closest('[data-ag3-st]'); if (!b || b.closest('#ag3-st')) return;
+    e.stopPropagation(); e.preventDefault(); conta('toque/ag3-stories-' + (b.dataset.ag3Ag ? 'agenda' : 'mesa'));
+    abrirStoriesAg3(b.dataset.ag3St, b.dataset.ag3Ag ? { agenda: true } : { dia: b.dataset.ag3Dia });
+  }, true);
   function renderMesa(d) {
+    if (AG3) return renderMesa3(d);
     var p = $('#p-mesa'); if (!p) return;
     var vids = (EXTRA.videos || []).filter(function (v) { return temVideo(v); }).sort(function (a, b) { return new Date(b.em) - new Date(a.em); });
     var dias = diasDaFita(d, 40).slice().reverse();
@@ -4405,7 +4514,94 @@
     f.querySelectorAll('[data-ca-editar]').forEach(function (b) { b.onclick = function () { folhaAlerta(+b.dataset.caEditar); }; });
     f.querySelector('[data-ca-tudo]').onclick = function () { folhaAlerta(); };
   }
+  // 21/12 (Diego): na Agora nova o alerta abre numa folha BRANCA, no desenho que ele aprovou na prévia ($pot, "Sua viagem
+  // custa hoje R$ X.", três atalhos pelo lado da conta), com "Outro valor" para anotar o preço que quiser e o botão Confirmar.
+  // Depois de confirmar, a mesma folha mostra que ficou anotado (regra dele de 19/12: um fluxo só, com confirmação).
+  function tituloAlerta3(p, cot) { return tituloAlerta3b(p, cot).replace(/(R\$|US\$) /g, '$1\u00a0'); }
+  function tituloAlerta3b(p, cot) {
+    if (!p || !p.valor || !(cot > 0)) return cot > 0 ? 'O dólar está em R$ ' + F.num(cot, 3) + ' agora.' : 'Seu alerta de preço';
+    var cc = contaDe(p, cot), vs = vencs(), top = p.id ? vs.filter(function (x) { return x.id === p.id; })[0] : null, tf = tipoFluxo(top || p);
+    if (emBRL(p)) return 'Seus R$ ' + F.num(p.valor, 0) + ' ' + (p.lado === 'recebe' ? 'valem' : 'compram') + ' hoje ' + cc.txt + '.';
+    return (tf === 'viagem' ? 'Sua viagem' : p.lado === 'recebe' ? 'Seu recebimento' : 'Seu pagamento') + ' ' + cc.verbo1 + ' hoje ' + cc.txt + '.';
+  }
+  function atalhosAlerta3(cot, lado) {
+    var s = lado === 'recebe' ? 1 : -1;
+    return [0.4, 1, 2].map(function (p) { return { p: s * p, v: Math.round(cot * (1 + s * p / 100) * 1000) / 1000 }; });
+  }
+  function folhaAlerta3(editar) {
+    conta('toque/alerta-de-preco');
+    var c = estado.dados && estado.dados.cotacao, atual = c && c.valor, A = window.SpotAvisos;
+    var ja = alertas(), ed = typeof editar === 'number' && ja[editar] ? ja[editar] : null;
+    var p = contaDoTopo(), lado = p && p.lado === 'recebe' ? 'recebe' : 'paga';
+    var ats = atual ? atalhosAlerta3(atual, lado) : [], cheio = ja.length >= MAX_AVISOS && !ed;
+    var ini = ed ? ed.valor : ats.length ? ats[0].v : 5;
+    var outros = ja.filter(function (x) { return x !== ed; });
+    var f = abrirFolha('<div class="fa3">' +
+      '<div class="fa3-cab"><span class="fa3-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('fa3-') : '') + '</span>' +
+      '<button type="button" class="fc-x" data-fechar aria-label="Fechar">' + I_X + '</button></div>' +
+      '<h3 class="fa3-tit">' + esc(tituloAlerta3(p, atual)) + '</h3>' +
+      '<p class="fa3-txt">' + (ed ? 'Seu alerta está em R$ ' + F.num(ed.valor, 3) + '. Escolha outro preço ou anote o valor que quiser.' : 'Quer que eu te avise quando o dólar chegar num preço bom para você? Escolha um preço ou anote outro valor.') + '</p>' +
+      (cheio ? '<p class="fa3-msg">Você já tem ' + MAX_AVISOS + ' alertas, o máximo. Tire um abaixo para anotar outro.</p>' : '') +
+      '<div class="fa3-ats">' + ats.map(function (a) { return '<button type="button" class="fa3-at" data-fa3-v="' + a.v.toFixed(3) + '"><span>' + (a.p > 0 ? '+' : '−') + String(Math.abs(a.p)).replace('.', ',') + '%</span><b>' + F.num(a.v, 3) + '</b></button>'; }).join('') + '</div>' +
+      '<p class="fa3-rot">Outro valor</p>' +
+      '<div class="fa3-campo"><button type="button" class="fa3-pa" data-fa3-passo="-1" aria-label="Um centavo a menos"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>' +
+      '<label><span>R$</span><input id="fa3-valor" inputmode="decimal" data-taxa="3" data-int="' + intTaxa(atual) + '" maxlength="9" autocomplete="off" value="' + F.num(ini, 3) + '" aria-label="Valor do alerta em reais"></label>' +
+      '<button type="button" class="fa3-pa" data-fa3-passo="1" aria-label="Um centavo a mais"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></div>' +
+      '<p class="fa3-agora">Agora: R$ ' + (atual ? F.num(atual, 3) : '…') + '</p>' +
+      '<p class="fa3-msg" id="fa3-msg" role="status" aria-live="polite"></p>' +
+      '<button type="button" class="fa3-ok" id="fa3-ok"></button>' +
+      (ed ? '<button type="button" class="fa3-leve al-tirar" data-tirar-alerta="' + editar + '">Tirar este alerta</button>' : '<button type="button" class="fa3-leve" data-fechar>Agora não</button>') +
+      (outros.length ? '<div class="fa3-lista"><p class="fa3-rot">' + (ed ? 'Outros alertas' : 'Seus alertas') + '</p>' + outros.map(function (x) { var i = ja.indexOf(x); return '<div class="fa3-li"><span>' + (x.dir === 'acima' ? 'Subir até' : 'Cair até') + ' <b>R$ ' + F.num(x.valor, 3) + '</b></span><button type="button" data-tirar-alerta="' + i + '">Tirar</button></div>'; }).join('') + '</div>' : '') +
+      (ed && ja.length < MAX_AVISOS ? '<button type="button" class="fa3-link" data-fa3-novo>Anotar outro alerta</button>' : '') +
+      '<p class="fa3-nota">' + (A && A.situacao() === 'pode' && A.ligado() ? 'Com o app fechado, o aviso chega em até 5 minutos, nos dias úteis das 9h às 18h30.' : 'O $pot avisa com o app aberto ou quando você volta para ele.') + '</p>' +
+      '</div>', true, 'clara');
+    f.classList.add('fa3-folha');
+    spotVivo(f.querySelector('.fa3-spot svg'), 'fa3-');
+    marcarAlertas(true);
+    var inp = f.querySelector('#fa3-valor'), bt = f.querySelector('#fa3-ok'), msg = f.querySelector('#fa3-msg'), criando = false;
+    function marcar() {
+      var v = lerValor(inp.value);
+      f.querySelectorAll('[data-fa3-v]').forEach(function (b) { b.classList.toggle('on', isFinite(v) && Math.abs(+b.dataset.fa3V - v) < 0.0005); });
+      bt.textContent = (isFinite(v) && v > 0 ? (ed ? 'Salvar alerta em R$ ' : 'Confirmar alerta em R$ ') + F.num(v, 3) : 'Confirmar alerta');
+      msg.textContent = '';
+    }
+    marcar();
+    if (cheio) { inp.disabled = true; bt.disabled = true; f.querySelectorAll('[data-fa3-v],[data-fa3-passo]').forEach(function (b) { b.disabled = true; }); }
+    f.querySelectorAll('[data-fa3-v]').forEach(function (b) { b.onclick = function () { inp.value = F.num(+b.dataset.fa3V, 3); marcar(); }; });
+    f.querySelectorAll('[data-fa3-passo]').forEach(function (b) { b.onclick = function () {
+      if (inp.disabled) return;
+      var v = lerValor(inp.value); if (!(v > 0)) v = atual || 5;
+      v = Math.round((v + (+b.dataset.fa3Passo) * 0.01) * 1000) / 1000; if (v < 0.01) v = 0.01;
+      inp.value = F.num(v, 3); marcar();
+    }; });
+    inp.oninput = marcar;
+    inp.onfocus = function () { setTimeout(function () { try { inp.select(); } catch (e) {} }, 0); };
+    var nv = f.querySelector('[data-fa3-novo]'); if (nv) nv.onclick = function () { folhaAlerta3(); };
+    bt.onclick = function () {
+      if (criando) return; // toque duplo não cria dois alertas
+      if (!atual) { msg.textContent = 'Ainda estou buscando o dólar de agora. Tente em alguns segundos.'; return; }
+      var v = lerValor(inp.value), lista = alertas(); if (ed) lista = lista.filter(function (x) { return x.valor !== ed.valor; });
+      var erro = validarAviso(v, atual, lista);
+      if (erro) { msg.textContent = erro; return; }
+      criando = true; bt.disabled = true;
+      v = Math.round(v * 1000) / 1000;
+      var dir = v >= atual ? 'acima' : 'abaixo';
+      lista.push({ valor: v, dir: dir, criadoEm: Date.now() }); salvarAlertas(lista);
+      ultimaChave = null; render(estado.dados);
+      sincronizarAvisos();
+      if (!(A && A.situacao() === 'pode') && window.Notification && Notification.permission === 'default') Notification.requestPermission();
+      var fo = f.querySelector('.fa3'); if (!fo) return;
+      fo.innerHTML = '<div class="fa3-cab"><span class="fa3-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('fa3-') : '') + '</span>' +
+        '<button type="button" class="fc-x" data-fechar aria-label="Fechar">' + I_X + '</button></div>' +
+        '<p class="fa3-feito">✓ ' + (ed ? 'Alerta salvo' : 'Alerta anotado') + '</p>' +
+        '<h3 class="fa3-tit">Eu te aviso quando o dólar ' + (dir === 'acima' ? 'subir' : 'cair') + ' até R$\u00a0' + F.num(v, 3) + '.</h3>' +
+        '<p class="fa3-txt">Agora ele está em R$ ' + F.num(atual, 3) + '. O alerta aparece no gráfico como uma linha amarela.</p>' +
+        '<button type="button" class="fa3-ok" data-fechar>Pronto</button>';
+      spotVivo(fo.querySelector('.fa3-spot svg'), 'fa3-');
+    };
+  }
   function folhaAlerta(editar) {
+    if (AG3) return folhaAlerta3(editar);
     conta('toque/alerta-de-preco');
     var c = estado.dados && estado.dados.cotacao, atual = c && c.valor, A = window.SpotAvisos;
     var ja = alertas(), ed = typeof editar === 'number' && ja[editar] ? ja[editar] : null;
@@ -4569,7 +4765,7 @@
     var b = e.target.closest('[data-tirar-alerta]'); if (!b) return;
     var a = alertas(); a.splice(+b.dataset.tirarAlerta, 1); salvarAlertas(a); ultimaChave = null; render(estado.dados);
     sincronizarAvisos();
-    if (b.classList.contains('al-tirar')) fecharFolha(); else if (b.closest('.folha')) folhaAlerta();
+    if (b.classList.contains('al-tirar')) fecharFolha(); else if (b.closest('.folha')) { if (AG3) folhaAlerta3(alertas().length ? 0 : undefined); else folhaAlerta(); }
   });
   // ---------- Qual é o seu lado (04/12, Fase 1 da proposta "$pot com utilidade") ----------
   // O cliente diz se paga ou recebe em dólar e um valor de referência. Fica só neste aparelho.
@@ -5083,7 +5279,7 @@
     if (!so) meuDolar.so = null;
     // 17/12 (Diego): o $pot pequeno, em movimento, no topo da Sua conta (como no alto do Meu dólar)
     if (!so) meuDolar.voltar = false;
-    var h = so ? (meuDolar.voltar ? '<button type="button" class="md-voltar" data-md-voltar>' + SETA_E + 'Todas as contas</button>' : '') + '<div class="md-cab md-so"><h3>Sua conta</h3>' + (window.SpotDesenho ? '<div class="md-spot" aria-hidden="true">' + SpotDesenho.svg('md-') + '</div>' : '') + '</div>' : '<div class="md-cab"><h3>' + esc(titMeu()) + '</h3><button type="button" class="md-lado" data-meu-lado>' + rotuloLado() + '</button></div>' +
+    var h = so ? (meuDolar.voltar ? '<button type="button" class="md-voltar" data-md-voltar>' + SETA_E + 'Todas as contas</button>' : '') + '<div class="md-cab md-so"><h3>' + (AG3 ? 'Meu objetivo' : 'Sua conta') + '</h3>' + (window.SpotDesenho ? '<div class="md-spot" aria-hidden="true">' + SpotDesenho.svg('md-') + '</div>' : '') + '</div>' : '<div class="md-cab"><h3>' + esc(titMeu()) + '</h3><button type="button" class="md-lado" data-meu-lado>' + rotuloLado() + '</button></div>' +
       (so ? '' : '<p class="folha-sub md-sub">Cada conta com o valor e a data. O $pot mostra quanto ela vale hoje.</p>');
     // 04/12 (Diego): sem "Operações fechadas", porque o app não executa operação
     meuDolar.aba = 'venc';
@@ -6231,7 +6427,7 @@
       if (EM_WEB) try { reposicionar(60); } catch (x) {} // o $pot acompanha, sem cobrir o bloco aberto
       return;
     }
-    if (e.target.closest('[data-mu-alerta]')) { e.stopPropagation(); folhaAlerta(); return; }
+    if (e.target.closest('[data-mu-alerta]')) { e.stopPropagation(); if (AG3) folhaAlerta3(alertas().length ? 0 : undefined); else folhaAlerta(); return; }
     if (e.target.closest('[data-mu-nova]')) { e.stopPropagation(); meuDolar.form = 'venc'; folhaMeuDolar('venc'); return; }
     if ((b = e.target.closest('[data-mu-conta]'))) { e.stopPropagation(); meuDolar.form = null;
       // 17/12 noite (Diego): o cartão Seu dólar abre o Meu dólar com TODAS as contas (a pessoa vê que tem mais de uma);

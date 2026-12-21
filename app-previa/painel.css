@@ -3928,3 +3928,84 @@ body.em-web.ag3 #p-agora .ag3-ent{margin-top:6px;padding-top:6px!important}
 body.em-web.ag3 #p-agora .ag3-pq-c{margin-top:4px}
 body.em-web.ag3 #p-agora .ag3-pq-h{padding-top:0}
 body.em-web.ag3 #p-agora .ag3-mot li,body.em-web.ag3 #p-agora .ag3-mot-f{font-size:15.5px;line-height:1.22}
+/* 21/12 (Diego): alerta da Agora nova numa folha branca, no desenho aprovado, com "Outro valor" e Confirmar */
+.fa3{background:#FBFAF7;border-radius:24px;padding:14px 16px 12px;color:#17191B}
+.fa3-cab{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:6px}
+.fa3-spot{display:block;width:58px;height:58px}
+.fa3-spot svg{width:100%;height:100%;overflow:visible}
+.fa3-tit{margin:0 0 8px;font:400 27px/1.14 "Plex Serif",'IBM Plex Serif',Georgia,serif;letter-spacing:-.01em;color:#17191B}
+.fa3-txt{margin:0 0 14px;font:400 15px/1.4 Manrope,system-ui,sans-serif;color:#5F5B54}
+.fa3-ats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fa3-at{display:flex;flex-direction:column;align-items:center;gap:2px;border:1.5px solid #E3DFD7;background:#fff;border-radius:16px;padding:10px 4px 9px;font:600 13px/1.1 Manrope,system-ui,sans-serif;color:#7A766E;cursor:pointer}
+.fa3-at b{font:600 17px/1.1 'Plex Mono','IBM Plex Mono',ui-monospace,monospace;color:#17191B}
+.fa3-at.on{border-color:#E8B91C;background:#FFF6D6;color:#8A6A00}
+.fa3-at:disabled{opacity:.45}
+.fa3-rot{margin:14px 0 6px;font:600 12.5px/1 Manrope,system-ui,sans-serif;color:#7A766E}
+.fa3-campo{display:flex;align-items:center;gap:8px}
+.fa3-campo label{flex:1;display:flex;align-items:baseline;justify-content:center;gap:6px;background:#F1EEE8;border-radius:16px;padding:9px 10px}
+.fa3-campo label span{font:600 15px Manrope,system-ui,sans-serif;color:#7A766E}
+.fa3-campo input{width:6.2ch;border:0;background:none;outline:0;text-align:center;font:600 24px/1.1 'Plex Mono','IBM Plex Mono',ui-monospace,monospace;color:#17191B;padding:0}
+.fa3-pa{flex:0 0 46px;height:46px;border-radius:50%;border:1.5px solid #E3DFD7;background:#fff;display:grid;place-items:center;cursor:pointer}
+.fa3-pa svg{width:20px;height:20px;fill:none;stroke:#17191B;stroke-width:2;stroke-linecap:round}
+.fa3-agora{margin:8px 0 0;text-align:center;font:500 13px Manrope,system-ui,sans-serif;color:#7A766E}
+.fa3-msg{margin:6px 0 0;min-height:0;font:600 13.5px/1.35 Manrope,system-ui,sans-serif;color:#B4261A}
+.fa3-msg:empty{display:none}
+.fa3-ok{display:block;width:100%;margin:12px 0 0;border:0;border-radius:999px;background:#17A35A;color:#fff;padding:15px 12px;font:700 16px/1.1 Manrope,system-ui,sans-serif;cursor:pointer}
+.fa3-ok:disabled{opacity:.5}
+.fa3-leve,.fa3-link{display:block;width:100%;margin:4px 0 0;border:0;background:none;padding:12px;font:600 15px Manrope,system-ui,sans-serif;color:#5F5B54;cursor:pointer}
+.fa3-link{color:#17191B;text-decoration:underline;text-underline-offset:3px}
+.fa3-lista{border-top:1px solid #ECE9E3;margin-top:6px}
+.fa3-li{display:flex;align-items:center;justify-content:space-between;padding:8px 0;font:500 14.5px Manrope,system-ui,sans-serif;color:#3A3832}
+.fa3-li b{font-family:'Plex Mono','IBM Plex Mono',ui-monospace,monospace}
+.fa3-li button{border:1px solid #E3DFD7;background:#fff;border-radius:999px;padding:6px 12px;font:600 13px Manrope,system-ui,sans-serif;color:#5F5B54}
+.fa3-nota{margin:8px 0 0;text-align:center;font:400 12px/1.35 Manrope,system-ui,sans-serif;color:#8C887F}
+.fa3-feito{margin:0 0 6px;font:700 14px Manrope,system-ui,sans-serif;color:#17A35A}
+/* 21/12 (Diego): Mesa e Agenda da versão nova. Destaque no alto (Expectativa + áudio; na Agenda, o próximo evento),
+   lista em vidro; tocar abre os Stories naquele item. Sem botão de enviar na lista (o Enviar fica nos Stories). */
+body.ag3 .me3-lista,body.ag3 .me3-hero,body.ag3 .vm3-dest,body.ag3 .me3-audio{border-radius:22px;background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.028));border:1px solid rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 10px 30px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%)}
+body.ag3 .me3-dest{display:flex;flex-direction:column;gap:8px;margin:0 0 10px}
+body.ag3 .me3-hero{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;text-align:left;width:100%;padding:118px 16px 14px;color:#F2F4F6;cursor:pointer;font:inherit}
+body.ag3 .me3-foto{position:absolute;inset:0 0 auto 0;height:170px;background-size:cover;background-position:center 35%;opacity:.9}
+body.ag3 .me3-foto::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,12,15,0) 20%,rgba(17,20,24,.75) 62%,#15181C 100%)}
+body.ag3 .me3-hero>*:not(.me3-foto){position:relative}
+body.ag3 .me3-eti{font:600 12px/1.2 'Plex Mono','IBM Plex Mono',ui-monospace,monospace;color:#9FB8D6;letter-spacing:.02em}
+body.ag3 .me3-tit{margin:6px 0 0;font:300 23px/1.18 "Plex Serif",'IBM Plex Serif',Georgia,serif;color:#fff;letter-spacing:-.01em}
+body.ag3 .me3-termo{display:flex;gap:16px;margin-top:12px}
+body.ag3 .me3-termo span{display:flex;flex-direction:column;gap:2px}
+body.ag3 .me3-termo small{font:600 11px Manrope,system-ui,sans-serif;color:#8C939C}
+body.ag3 .me3-termo b{font:500 15px 'Plex Mono','IBM Plex Mono',ui-monospace,monospace;color:#E9EDF2}
+body.ag3 .me3-ver{display:inline-flex;align-items:center;gap:4px;margin-top:12px;font:700 13.5px Manrope,system-ui,sans-serif;color:#7FD9A6}
+body.ag3 .me3-ver .ag2-seta{width:12px;height:12px;stroke:currentColor}
+body.ag3 .me3-audio{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;color:#F2F4F6;text-align:left;font:inherit;cursor:pointer}
+body.ag3 .me3-audio img{width:44px;height:44px;border-radius:12px;object-fit:cover;flex:none}
+body.ag3 .me3-audio>span:not(.me3-dur){flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+body.ag3 .me3-audio small{font:600 12px Manrope,system-ui,sans-serif;color:#9AA3AD}
+body.ag3 .me3-audio b{font:650 15.5px/1.2 Manrope,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.ag3 .me3-dur{font:500 13px 'Plex Mono','IBM Plex Mono',ui-monospace,monospace;color:#9AA3AD}
+body.ag3 .me3-play{flex:none;width:40px;height:40px;border-radius:50%;background:#17A35A;position:relative}
+body.ag3 .me3-play::after{content:"";position:absolute;left:15px;top:12px;border-style:solid;border-width:8px 0 8px 13px;border-color:transparent transparent transparent #fff}
+body.ag3 .me3-lista{padding:4px 14px;margin:0 0 10px}
+body.ag3 .me3-h{display:flex;align-items:baseline;justify-content:space-between;margin:10px 0 4px;font:700 15px Manrope,system-ui,sans-serif;color:#E9EDF2;letter-spacing:0;text-transform:none}
+body.ag3 .me3-h small{font:500 12.5px Manrope,system-ui,sans-serif;color:#8C939C}
+body.ag3 .me3-li{display:grid;grid-template-columns:44px minmax(0,1fr) 14px;gap:10px;align-items:start;width:100%;padding:12px 0;border:0;border-top:1px solid rgba(255,255,255,.07);background:none;color:#E9EDF2;text-align:left;font:inherit;cursor:pointer}
+body.ag3 .me3-h+.me3-li,body.ag3 .vm3-sec+.me3-li{border-top:0}
+body.ag3 .me3-li>.me3-h{margin:1px 0 0;font:500 13px 'Plex Mono','IBM Plex Mono',ui-monospace,monospace;color:#9AA3AD;display:block}
+body.ag3 .me3-c{display:flex;flex-direction:column;gap:3px;min-width:0}
+body.ag3 .me3-c small{font:600 11.5px Manrope,system-ui,sans-serif;color:#8C939C}
+body.ag3 .me3-c small .vm-pais{font-size:11.5px}
+body.ag3 .me3-c b{font:650 15.5px/1.28 Manrope,system-ui,sans-serif;color:#F2F4F6}
+body.ag3 .me3-c em{font:400 13.5px/1.35 Manrope,system-ui,sans-serif;font-style:normal;color:#A9B0B8;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body.ag3 .me3-c em strong{color:#E9EDF2}
+body.ag3 .me3-c i{font:400 12px 'Plex Mono','IBM Plex Mono',ui-monospace,monospace;font-style:normal;color:#7E8690}
+body.ag3 .me3-li>.ag2-seta{width:12px;height:12px;margin-top:6px;stroke:#6E7680}
+body.ag3 .me3-li.feito b{color:#C9CFD6}
+body.ag3 .vm3-sec{display:flex;align-items:center;gap:10px;margin:10px 0 2px}
+body.ag3 .vm3-sec .me3-h{flex:1;margin:0;flex-direction:column;align-items:flex-start;gap:2px}
+body.ag3 .vm3-dest{display:block;width:100%;margin:12px 0 10px;padding:14px 16px;color:#F2F4F6;text-align:left;font:inherit;cursor:pointer}
+body.ag3 .vm3-dest.vazio{cursor:default}
+body.ag3 .vm3-dh{display:flex;align-items:center;gap:10px;font-size:12.5px}
+body.ag3 .vm3-dh>span:first-child{font-weight:700;color:#7FA9DA;text-transform:uppercase;letter-spacing:.06em;font-size:11.5px}
+body.ag3 .vm3-dh .cd{margin-left:auto;display:inline-flex;align-items:center;gap:5px;color:#A9B0B8;white-space:nowrap}
+body.ag3 .vm3-dh .cd svg{width:13px;height:13px}
+body.ag3 .vm3-dest .vm-nome{font:300 22px/1.2 "Plex Serif",'IBM Plex Serif',Georgia,serif;letter-spacing:-.01em}
+body.ag3 .vm3-desc{display:block;margin-top:10px;font:400 14px/1.45 Manrope,system-ui,sans-serif;color:#A9B0B8}

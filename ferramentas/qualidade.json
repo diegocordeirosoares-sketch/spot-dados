@@ -219,6 +219,12 @@
       "area": "telas"
     },
     {
+      "nome": "Reformulação (prévia): alerta na folha branca com Outro valor e Confirmar, Meu objetivo, Mesa e Agenda que levam aos Stories, Destaque do dia lido (21/12)",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-mesa-agenda-stories.js",
+      "nivel": "critico",
+      "area": "telas"
+    },
+    {
       "nome": "Banco de imagens por tipo, Meta Selic e Focus (14/12)",
       "cmd": "node ferramentas/teste-banco-imagens.js",
       "nivel": "critico",
