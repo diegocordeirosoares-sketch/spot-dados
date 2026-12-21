@@ -28,7 +28,7 @@ const CASA = { id: 'v1', tipo: 'pagar', lado: 'paga', valor: 300000, data: '2027
     await p.clock.install({ time: new Date(op.hora || '2026-12-14T15:40:00-03:00').getTime() });
     await p.addInitScript(ls => { if (sessionStorage.getItem('ja')) return; sessionStorage.setItem('ja', '1'); localStorage.setItem('spot-instalar-fechado', '9999999999999'); localStorage.setItem('spot-usou', '{"tour":1,"alerta":1,"menu":1,"calc":1,"vencs":1}');
       if (ls) { ['spot-inicio-visto', 'spot-apelido-perguntou', 'spot-perfil-perguntou'].forEach(k => localStorage.setItem(k, '1')); for (const k in ls) localStorage.setItem(k, typeof ls[k] === 'string' ? ls[k] : JSON.stringify(ls[k])); } }, ls || null);
-    await p.goto(APP); await p.waitForTimeout(3500);
+    await p.goto(APP); await p.waitForSelector(ls ? '.ag3-n' : '.sent-in', { timeout: 20000 }); await p.waitForTimeout(3500);
     return { p, ctx };
   }
   const foto = async (p, n) => { if (FOTOS) { await p.waitForTimeout(500); await p.screenshot({ path: path.join(FOTOS, n + '.png') }); } };
