@@ -13,7 +13,7 @@ const { chromium } = require('playwright');
 const APP = process.env.APP || 'http://localhost:8765/app-previa/', FIX = path.join(__dirname, 'fixtures');
 let falhas = 0;
 const ok = (c, t) => { console.log((c ? 'ok    ' : 'FALHA ') + t); if (!c) falhas++; };
-async function abrir(b, dia, tela) {
+async function abrir(b, dia, tela, larga) {
   const ctx = await b.newContext({ viewport: tela, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
   for (const n of ['hoje', 'diego']) await ctx.route('**/' + n + '.json*', r => r.fulfill({ contentType: 'application/json', body: fs.readFileSync(path.join(FIX, n + '-' + dia + '.json')) }));
   await ctx.route(/workers\.dev/, r => r.fulfill({ contentType: 'application/json', body: '{"dia":"","pontos":[]}' }));
@@ -24,6 +24,8 @@ async function abrir(b, dia, tela) {
     ['spot-inicio-visto', 'spot-apelido-perguntou', 'spot-perfil-perguntou'].forEach(k => localStorage.setItem(k, '1'));
     localStorage.setItem('spot-instalar-fechado', '9999999999999'); localStorage.setItem('spot-usou', '{"tour":1,"alerta":1,"menu":1,"calc":1,"vencs":1}');
     localStorage.setItem('spot-vencs', JSON.stringify([{ id: 'v1', tipo: 'pagamento', lado: 'paga', valor: 100000, data: '2027-09-25', cotAnotada: 5.65, em: Date.now() }])); });
+  // letra um pouco mais larga, como no GitHub e em outros aparelhos: a fala do $pot passa a 3 linhas e não pode empurrar o texto
+  if (larga) await p.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { const e = document.createElement('style'); e.textContent = '#ag3-st, #ag3-st *{letter-spacing:.35px!important}'; document.head.appendChild(e); }));
   await p.goto(APP); await p.waitForTimeout(3500);
   await p.click('#t-mesa'); await p.waitForTimeout(1000); await p.click('#p-mesa .me3-hero .me3-ver'); await p.waitForTimeout(600);
   return { ctx, p };
@@ -41,7 +43,7 @@ const deslizar = (p, dx) => p.evaluate(dx => { const el = document.querySelector
   el.dispatchEvent(new TouchEvent('touchstart', { touches: [t(200)], changedTouches: [t(200)], bubbles: true })); el.dispatchEvent(new TouchEvent('touchend', { touches: [], changedTouches: [t(200 + dx)], bubbles: true })); }, dx);
 (async () => {
   const b = await chromium.launch(), G = { width: 393, height: 759 }, SE = { width: 375, height: 647 };
-  const passeio = async (dia, tela) => { const { ctx, p } = await abrir(b, dia, tela), l = await andar(p); await ctx.close(); return l; };
+  const passeio = async (dia, tela, larga) => { const { ctx, p } = await abrir(b, dia, tela, larga), l = await andar(p); await ctx.close(); return l; };
   // ---------- 1, 2, 4 e 6: a edição de 21/12 ----------
   const l = await passeio('2026-12-21', G);
   const ze = assunto(l, /Zona do euro/), z = ze[0] || { t: '', foto: '' };
@@ -62,7 +64,7 @@ const deslizar = (p, dx) => p.evaluate(dx => { const el = document.querySelector
   ok(/China\. Hoje 10h30|Hoje 10h30/.test(ex) && /15h/.test(ex), 'Expectativa: a lista das horas mantém o título "Hoje"');
   // ---------- 3: nada rola nem corta ----------
   // (o Story do áudio não muda aqui e tem o próprio teste em teste-mesa-agenda-stories.js)
-  const vs = [['2026-12-21', G, l]]; await Promise.all([['2026-12-21', SE], ['2026-12-18', G], ['2026-12-18', SE], ['2026-12-15', G], ['2026-12-15', SE]].map(async x => { vs.push([x[0], x[1], await passeio(x[0], x[1])]); }));
+  const vs = [['2026-12-21', G, l]]; await Promise.all([['2026-12-21', SE], ['2026-12-18', G], ['2026-12-18', SE], ['2026-12-15', G], ['2026-12-15', SE], ['2026-12-15', SE, 1], ['2026-12-18', SE, 1]].map(async x => { vs.push([x[0] + (x[2] ? ' (letra mais larga)' : ''), x[1], await passeio(x[0], x[1], x[2])]); }));
   vs.forEach(v => { const t = v[2].filter(s => !s.audio), r = t.filter(s => s.sobra > 1); ok(t.length > 8 && !r.length, v[0] + ' em ' + v[1].width + ' px: ' + t.length + ' telas sem rolar nem cortar' + (r.length ? ' · SOBRA: ' + r.map(s => (s.tit || s.cont) + ' ' + s.sobra).join(' | ') : '')); });
   // ---------- 4: o toque passa a tela, o deslizar passa o assunto ----------
   const { ctx, p } = await abrir(b, '2026-12-21', G);

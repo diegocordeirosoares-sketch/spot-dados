@@ -10,10 +10,11 @@ const pj = fs.readFileSync(path.join(R, 'app', 'painel.js'), 'utf8'), m = /var B
 const BANCO = m ? Function('return ' + m[1])() : {};
 ok(Object.keys(BANCO).length >= 14, 'tipos no banco: ' + Object.keys(BANCO).join(', '));
 Object.keys(BANCO).forEach(t => { const d = path.join(R, 'app', 'imagens', 'banco', t), fsx = fs.existsSync(d) ? fs.readdirSync(d).filter(f => /^\d\d\.jpg$/.test(f)) : []; ok(fsx.length === BANCO[t], t + ': ' + fsx.length + ' fotos (app conta ' + BANCO[t] + ')'); });
-async function abrir(b, hoje, agora, juros) {
+async function abrir(b, hoje, agora, juros, focus) {
   const ctx = await b.newContext({ ...devices['iPhone 14'], viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
   await ctx.route(/\/(hoje|diego)\.json(\?|$)/, r => { const n = /diego\.json/.test(r.request().url()) ? 'diego-2026-12-11.json' : hoje; r.fulfill({ contentType: 'application/json', body: fs.readFileSync(path.join(FIX, n), 'utf8') }); });
   if (juros) await ctx.route(/\/juros\.json(\?|$)/, r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(juros) }));
+  if (focus) await ctx.route(/\/focus\.json(\?|$)/, r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(focus) }));
   await ctx.route('https://spot-avisos.mesadecambio.workers.dev/dolar', r => r.fulfill({ status: 503, body: '' }));
   await ctx.route(/^https:\/\/spot-avisos\.mesadecambio\.workers\.dev\/(?!dolar)/, r => r.fulfill({ contentType: 'application/json', body: r.request().url().includes('serie') ? '{"dia":"","pontos":[]}' : '{}' }));
   const p = await ctx.newPage(); p.on('pageerror', e => ok(false, 'erro na página: ' + e.message));
@@ -40,12 +41,14 @@ const enviar = (p, re, soLinha) => p.evaluate(([re, soLinha]) => { const c = !so
   await enviar(p, 'Decisão de juros no Brasil'); await p.waitForTimeout(4000);
   q = await p.evaluate(() => window.__q); ok(q.length === 0, 'número diferente do oficial: sem imagem da Meta Selic');
   await ctx.close();
-  if (fs.existsSync(path.join(R, 'focus.json'))) {
-    const FO = JSON.parse(fs.readFileSync(path.join(R, 'focus.json'), 'utf8'));
-    ({ p, ctx } = await abrir(b, 'hoje-2026-12-14-pregao.json', FO.data.slice(0, 8) + String(+FO.data.slice(8) + 3).padStart(2, '0') + 'T12:00:00-03:00'));
+  // 21/12: o Focus do teste é fixo (o de 11/12, da página de 14/12). Com o focus.json do dia, o teste caía toda semana quando o robô o renovava.
+  const FO = JSON.parse(fs.readFileSync(path.join(FIX, 'focus-2026-12-11.json'), 'utf8'));
+  for (const [focus, certo] of [[FO, true], [Object.assign({}, FO, { data: '2026-12-18' }), false]]) {
+    ({ p, ctx } = await abrir(b, 'hoje-2026-12-14-pregao.json', '2026-12-14T12:00:00-03:00', null, focus));
     const ach = await enviar(p, '^Boletim Focus', true); await p.waitForTimeout(4000);
     q = await p.evaluate(() => window.__q);
-    ok(!ach || (q.length === 1 && q[0].nm === 'focus'), 'Focus abre com o quadro do Focus (' + (ach || 'sem linha do Focus nesta data') + ')');
+    if (certo) ok(ach && q.length === 1 && q[0].nm === 'focus', 'Focus abre com o quadro do Focus (' + (ach || 'não achou a linha') + ')');
+    else ok(ach && q.length === 0, 'Focus de outra semana não entra no cartão (' + (ach || 'não achou a linha') + ')');
     await ctx.close();
   }
   await b.close(); console.log('falhas:', falhas); process.exit(falhas ? 1 : 0);

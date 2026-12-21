@@ -1206,5 +1206,46 @@
       return Promise.resolve(info.segue).then(function (seg) { if (seg) continua(x, W - SX, PE_LIVRE - 18); return new Promise(function (ok) { b.c.toBlob(function (bl) { ok([bl]); }, 'image/png'); }); });
     });
   }
-  raiz.SpotCartaoImagem = { stories: stories, selic: selic, focus: focus, emPe: emPe, desenhar: desenhar, recado: recado, audio: audio, audioQuadro: audioQuadro, faseSpot: faseSpot, dataDoAudio: dataDoAudio, videoQuadro: videoQuadro, videoConvite: videoConvite, grafico: grafico };
+  // 21/12 (Diego aprovou): "O dólar está caro ou barato?" / "O menor dólar em 3 meses". Papel claro da Mesa, com a linha da
+  // PTAX e US$ 1.000 como exemplo (nunca o valor da pessoa). r = SpotCaro.ler(...); hoje = data de hoje
+  function caro(info, formato) {
+    var I = 'Manrope, system-ui, sans-serif', r = info.leitura, FEED = formato === 'feed', H = FEED ? 1350 : 1920;
+    var fontes = Promise.all(['300 100px ' + F.serif, '400 30px ' + I, '500 40px ' + I, '600 60px ' + I].map(function (f) { return document.fonts.load(f).catch(function () {}); }));
+    return Promise.all([fontes, marcaMesa(true), mascoteMarca()]).then(function (z) {
+      var c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d'), T = '#111417', S = '#4A4D50', G = '#66686A', FIO = 'rgba(17,20,23,.16)';
+      x.fillStyle = '#F3F0E8'; x.fillRect(0, 0, W, H);
+      var topo = FEED ? 72 : 250, pe = FEED ? 1350 - 60 : 1920 - 250, y = topo;
+      assinaturaMesa(x, z[1], SX, y, 74, G, '500 27px ' + I);
+      y += FEED ? 210 : 260;
+      var tam = FEED ? 88 : 104; x.fillStyle = T; x.font = '300 ' + tam + 'px ' + F.serif;
+      quebrar(x, info.titulo, FEED ? 780 : SW).forEach(function (l) { x.fillText(l, SX, y); y += tam * 1.1; });
+      y += FEED ? 44 : 60;
+      if (r.recorde) {
+        x.font = '400 50px ' + I; x.fillStyle = G; x.fillText('R$', SX, y - (FEED ? 46 : 58)); var rw = x.measureText('R$').width + 18;
+        x.font = '300 ' + (FEED ? 140 : 176) + 'px ' + F.serif; x.fillStyle = T; x.fillText(numBR(r.v, 3), SX + rw, y + (FEED ? 34 : 44)); y += FEED ? 96 : 120;
+      } else { x.font = '300 ' + (FEED ? 112 : 136) + 'px ' + F.serif; x.fillStyle = T; x.fillText(info.numero, SX - 4, y + 24); y += FEED ? 86 : 106; }
+      x.font = '500 40px ' + I; x.fillStyle = S; quebrar(x, info.apoio, SW).forEach(function (l) { x.fillText(l, SX, y); y += 52; });
+      // o pé primeiro: a linha ocupa o que sobra
+      var ypar = pe - (FEED ? 234 : 290), gt = y + 46, gb = ypar - 74, s = r.serie, mn = r.min.v, mx = r.max.v, X = function (k) { return SX + 6 + k / (s.length - 1) * (SW - 24); }, Y = function (v) { return gb - (v - mn) / ((mx - mn) || 1) * (gb - gt); };
+      x.strokeStyle = r.recorde === 'menor' ? '#17805A' : r.recorde === 'maior' ? '#C23B3B' : T; x.lineWidth = 5; x.lineJoin = 'round'; x.beginPath(); s.forEach(function (p, k) { x[k ? 'lineTo' : 'moveTo'](X(k), Y(p.v)); }); x.stroke();
+      [[r.max, -24], [r.min, 46]].forEach(function (q) {
+        if (q[0].d === r.d) return; var k = s.indexOf(q[0]), px = X(k), py = Y(q[0].v), t = numBR(q[0].v, 3) + ' em ' + diaDois(q[0].d);
+        x.fillStyle = '#F3F0E8'; x.strokeStyle = T; x.lineWidth = 4; x.beginPath(); x.arc(px, py, 9, 0, Math.PI * 2); x.fill(); x.stroke();
+        x.font = '500 30px ' + I; x.fillStyle = S; var w = x.measureText(t).width; x.fillText(t, Math.max(SX, Math.min(px - w / 2, SX + SW - w)), py + q[1]);
+      });
+      x.fillStyle = '#2F6BFF'; x.beginPath(); x.arc(X(s.length - 1), Y(r.v), 15, 0, Math.PI * 2); x.fill();
+      // US$ 1.000: no dia e no ponto mais distante (o pico; se o dia é o pico, o menor valor)
+      var o = r.max.d === r.d ? r.min : r.max, mil = function (v) { return 'R$ ' + String(Math.round(v * 1000)).replace(/\B(?=(\d{3})+$)/g, '.'); };
+      x.fillStyle = FIO; x.fillRect(SX, ypar, SW, 2); x.fillRect(SX + SW / 2, ypar + 26, 2, 112);
+      [[SX, 'US$ 1.000 ' + (r.d === info.hoje ? 'hoje' : 'em ' + diaDois(r.d)), r.v], [SX + SW / 2 + 40, (o === r.max ? 'no pico, em ' : 'no menor valor, em ') + diaDois(o.d), o.v]].forEach(function (q) {
+        x.font = '500 33px ' + I; x.fillStyle = G; x.fillText(q[1], q[0], ypar + 60); x.font = '600 56px ' + I; x.fillStyle = T; x.fillText(mil(q[2]), q[0], ypar + 130);
+      });
+      x.font = '400 25px ' + I; x.fillStyle = G; var pl = quebrar(x, 'PTAX, Banco Central. Conteúdo informativo. Não constitui recomendação de investimento.', SW - 230), py0 = pe - (pl.length - 1) * 34;
+      pl.forEach(function (l, k) { x.fillText(l, SX, py0 + k * 34); });
+      marcaDagua(x, z[2], W - 64, FEED ? topo + 56 : pe - 46, FEED ? 140 : 170, 1);
+      return new Promise(function (ok) { c.toBlob(function (b) { ok([b]); }, 'image/png'); });
+    });
+  }
+  function diaDois(iso) { return iso.slice(8, 10) + '/' + iso.slice(5, 7); }
+  raiz.SpotCartaoImagem = { caro: caro, stories: stories, selic: selic, focus: focus, emPe: emPe, desenhar: desenhar, recado: recado, audio: audio, audioQuadro: audioQuadro, faseSpot: faseSpot, dataDoAudio: dataDoAudio, videoQuadro: videoQuadro, videoConvite: videoConvite, grafico: grafico };
 })(window);

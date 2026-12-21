@@ -11,6 +11,10 @@
   // 09/12: dentro do app nativo do iPhone (App Store) o aviso vem pela Apple (APNs), não pelo Web Push
   var nativo = !!(window.SPOT_NATIVO && window.SPOT_NATIVO.plataforma === 'ios' && window.SpotNativo);
 
+  // 21/12: diz ao servidor que este aparelho está na versão de teste (só ela recebe o aviso do menor/maior valor em 3 meses).
+  // Copiado para /app/, vira false sozinho.
+  var PREVIA = /\/app-previa\//.test(location.pathname);
+
   function ler() { try { return JSON.parse(localStorage.getItem('spot-avisos')) || {}; } catch (e) { return {}; } }
   function gravar(o) { try { localStorage.setItem('spot-avisos', JSON.stringify(o)); } catch (e) {} }
   function chave(b64) {
@@ -48,7 +52,7 @@
       return SpotNativo.pedir('avisos-ligar').then(function (r) {
         if (!r || !r.ok) { var o0 = ler(); o0.bloqueado = r && r.erro === 'negado'; gravar(o0); throw new Error(r && r.erro || 'negado'); }
         var s = subNativa({ token: r.token, amb: r.amb });
-        return post('/inscrever', { sub: s.toJSON(), alertas: alertas || [], textos: !!textos, testar: true }).then(function (res) {
+        return post('/inscrever', { sub: s.toJSON(), alertas: alertas || [], textos: !!textos, testar: true, previa: PREVIA }).then(function (res) {
           gravar({ ligado: true, textos: !!textos, em: Date.now(), token: r.token, amb: r.amb }); return res;
         });
       });
@@ -61,7 +65,7 @@
         return s || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: chave(CHAVE_PUBLICA) });
       });
     }).then(function (s) {
-      return post('/inscrever', { sub: s.toJSON(), alertas: alertas || [], textos: !!textos, testar: true });
+      return post('/inscrever', { sub: s.toJSON(), alertas: alertas || [], textos: !!textos, testar: true, previa: PREVIA });
     }).then(function (r) { gravar({ ligado: true, textos: !!textos, em: Date.now() }); return r; });
   }
   function desligar() {
@@ -77,7 +81,7 @@
     var o = ler(); if (!o.ligado) return Promise.resolve(null);
     return inscricao().then(function (s) {
       if (!s) { gravar({ ligado: false }); return null; }
-      return post('/inscrever', { sub: s.toJSON(), alertas: alertas || [], textos: !!o.textos });
+      return post('/inscrever', { sub: s.toJSON(), alertas: alertas || [], textos: !!o.textos, previa: PREVIA });
     }).catch(function () { return null; });
   }
   function trocarTextos(textos, alertas) { var o = ler(); o.textos = !!textos; gravar(o); return sincronizar(alertas); }
@@ -86,7 +90,7 @@
     var o = ler(); if (!o.ligado) return Promise.resolve(null);
     return inscricao().then(function (s) {
       if (!s) { gravar({ ligado: false }); return null; }
-      return post('/estado', { endpoint: s.endpoint });
+      return post('/estado', { endpoint: s.endpoint, previa: PREVIA });
     }).then(function (r) {
       if (!r) return null;
       if (!r.inscrito) { gravar({ ligado: false }); return null; }

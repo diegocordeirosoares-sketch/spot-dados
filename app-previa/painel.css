@@ -4112,3 +4112,6 @@ body.ag3 .me3-li.me3-nv .me3-c b{color:#fff}
 #ag3-st.st-com-foto .st-mesa>.st-eti{color:#A9C0FF!important;text-shadow:0 1px 8px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,.7)}
 /* a seta de "continua", no pé à direita, igual à das imagens do Enviar */
 #ag3-st .st-segue{display:flex;justify-content:flex-end;height:18px;margin:0 2px 10px;color:#E9EDF2}
+/* 21/12 (Diego): "Caro no ano ›" ao lado de "ontem", só na legenda do Dia; abre o cartão para enviar */
+body.em-web.ag3 #p-agora .ag3-caro button{display:inline-flex;align-items:center;gap:6px;padding:12px 6px;margin:-12px 0 -12px 8px;border:0;background:none;color:#F2F3F4;font:500 13px/1 Manrope,system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+body.em-web.ag3 #p-agora .ag3-caro em{font-style:normal;color:#8B9096}
