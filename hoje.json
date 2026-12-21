@@ -120,7 +120,12 @@
       "tipo": "dados-mundo",
       "titulo": "Zona do euro: confiança do consumidor",
       "descricao": "Prévia de dezembro do ânimo do consumidor europeu.",
-      "fonte": "Comissão Europeia"
+      "fonte": "Comissão Europeia",
+      "resultado": {
+        "frase": "Subiu para -16,1 em dezembro (antes: -16,9); o mercado esperava queda para -17,4",
+        "em": "2026-12-21T12:26:00-03:00",
+        "fonte": "InfoMoney"
+      }
     },
     {
       "id": "a4",
@@ -258,5 +263,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-21T09:05:33-03:00"
+  "atualizadoEm": "2026-12-21T15:10:46-03:00"
 }
