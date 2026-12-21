@@ -3908,25 +3908,9 @@ body.ag3 .mu3-spot{flex:none;width:54px;height:54px}body.ag3 .mu3-spot svg{width
 body.ag3 .mu3-fala p{margin:0;flex:1;background:#F2F3F4;color:#0E0F11;border-radius:18px;padding:10px 13px;font:500 14px/1.35 Manrope,system-ui,sans-serif}
 body.ag3 .mu3-vazio b{display:block;font:600 22px/1.2 Manrope,system-ui,sans-serif}body.ag3 .mu3-vazio p{color:#C9CED4;font-size:14.5px}
 body.ag3 .mu3-outras{margin-top:26px}
-/* 21/12 (Diego: "as pessoas veem as coisas em blocos", ideia liquid glass): a Agora nova em três blocos de vidro.
-   O vão do $pot ao lado do "Por que mexeu?" só ocupa lugar quando ele está lá (antes ficava uma coluna vazia). */
-body.em-web.ag3 #p-agora .ag3-bloco{position:relative;border-radius:22px;padding:12px 14px 12px!important;margin:0 0 10px!important;
-  background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.028))!important;border:1px solid rgba(255,255,255,.09)!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 10px 30px rgba(0,0,0,.25)!important;-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%)}
-body.em-web.ag3 #p-agora .ag3-pq-c{margin-top:6px}
-body.em-web.ag3 #p-agora .ag3-ent{border-top:1px solid rgba(255,255,255,.07)!important;margin-top:8px;padding-top:8px!important}
-body.em-web.ag3 #p-agora .ag3-b-dolar{padding:10px 12px 8px!important}
+/* 21/12 manhã (Diego, TestFlight): a Agora volta ao desenho aprovado, sem os blocos de vidro; fica só o (?) */
 body.em-web.ag3 .cab-bts .cab-ajuda{display:flex;align-items:center;justify-content:center;border-radius:50%;color:#C9CDD2}
 body.em-web.ag3 .cab-bts .cab-ajuda svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
-body.em-web.ag3 #p-agora .ag3-b-dolar .ag3-taxa{border-top:0;padding-top:0;margin-top:0}
-body.em-web.ag3 #p-agora .ag3-bloco{margin-bottom:8px!important}
-body.em-web.ag3 #p-agora .ag3-pq{padding:10px 14px 8px!important}
-body.em-web.ag3 #p-agora .ag3-bloco{margin-bottom:6px!important}
-body.em-web.ag3 #p-agora .ag3-pq{padding:8px 14px 6px!important}
-body.em-web.ag3 #p-agora .ag3-b-dolar{padding:8px 12px 6px!important}
-body.em-web.ag3 #p-agora .ag3-ent{margin-top:6px;padding-top:6px!important}
-body.em-web.ag3 #p-agora .ag3-pq-c{margin-top:4px}
-body.em-web.ag3 #p-agora .ag3-pq-h{padding-top:0}
 body.em-web.ag3 #p-agora .ag3-mot li,body.em-web.ag3 #p-agora .ag3-mot-f{font-size:15.5px;line-height:1.22}
 /* 21/12 (Diego): alerta da Agora nova numa folha branca, no desenho aprovado, com "Outro valor" e Confirmar */
 .fa3{background:#FBFAF7;border-radius:24px;padding:14px 16px 12px;color:#17191B}
@@ -4014,3 +3998,17 @@ body.em-web.ag3 #p-agora .ag3-pq.ag3-aperta{padding-top:6px!important;padding-bo
 body.em-web.ag3 #p-agora .ag3-pq.ag3-aperta .ag3-mot li{line-height:1.18}
 body.em-web.ag3 #p-agora .ag3-pq.ag3-aperta .ag3-ent{margin-top:4px;padding-top:4px}
 body.em-web.ag3 #p-agora .ag3-pq.ag3-aperta2 .ag3-mot li{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+/* 21/12 (TestFlight 7h41): o número da taxa nunca encolhe (o "R$" ficava por cima dele) */
+body.em-web.ag3 #p-agora .ag3-n{flex:none}
+body.em-web.ag3 #p-agora .ag3-taxa>*:not(.ag3-n){min-width:0;text-align:right}
+/* 21/12 (Diego, TestFlight): gráfico do Objetivo mais alto, com o preço e a data ao passar o dedo; no lugar do ±1%, o mais barato e o mais caro desde a anotação */
+body.ag3 .mu3-g{height:84px;touch-action:pan-y;cursor:crosshair}
+body.ag3 .mu3-g-mira{position:absolute;top:-6px;bottom:0;width:0;pointer-events:none;z-index:2}
+body.ag3 .mu3-g-mira i{position:absolute;top:0;bottom:0;left:0;border-left:1px dashed rgba(255,255,255,.45)}
+body.ag3 .mu3-g-mira em{position:absolute;left:-5px;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.18)}
+body.ag3 .mu3-g-mira b{position:absolute;top:-30px;left:6px;white-space:nowrap;padding:4px 8px;border-radius:8px;background:#F2F4F6;color:#111418;font:600 12.5px/1.2 "Plex Mono",monospace}
+body.ag3 .mu3-g-mira.dir b{left:auto;right:6px}
+body.ag3 .mu3-g-mira b small{font:500 11px Manrope,system-ui,sans-serif;color:#5F656C;margin-left:4px}
+body.ag3 .mu3-g.mirando .mu3-g-pt{opacity:.35}
+body.ag3 .mu3-ext .mu3-c b{color:#F2F4F6}
+body.ag3 .mu3-ext .mu3-c small{display:block;margin-top:5px;font:500 11.5px/1.3 Manrope,system-ui,sans-serif;color:#8C939C}

@@ -166,12 +166,13 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
     const g = await p.evaluate(() => ({ aberto: !!document.querySelector('#ag3-st'), agora: !!document.querySelector('#p-agora .ag3-pq') && getComputedStyle(document.querySelector('#p-agora')).display !== 'none', pisca: document.querySelectorAll('#p-agora .ag3-pisca').length }));
     ok(!g.aberto && g.agora && g.pisca > 0, '"Ver no gráfico" fecha os Stories e mostra o ponto do dado na Agora: ' + JSON.stringify(g));
     await ctx.close(); }
-  // 6. 21/12 (Diego): o (?) volta ao topo com o tour da Agora nova; a tela lê em blocos (Por que mexeu e o dólar, em vidro)
+  // 6. 21/12 (Diego): o (?) volta ao topo com o tour da Agora nova (os blocos de vidro saíram no mesmo dia, pedido dele)
   { const { p, ctx } = await abrir(393, 759, { 'spot-vencs': conta, 'spot-ag3-visto': 'ult:conf-eua' });
     const r = await p.evaluate(() => { const a = document.querySelector('.popup-header .cab-ajuda[data-tour]'); const bl = [...document.querySelectorAll('#p-agora .ag3-bloco')];
       return { ajuda: !!a && a.getBoundingClientRect().width > 0, blocos: bl.length, vidro: bl.every(e => /blur/.test(getComputedStyle(e).backdropFilter || getComputedStyle(e).webkitBackdropFilter || '')), dolar: !!document.querySelector('#p-agora .ag3-b-dolar #fig') }; });
     ok(r.ajuda, 'o (?) está no topo da Agora nova');
-    ok(r.blocos === 2 && r.vidro && r.dolar, 'blocos de vidro: Por que mexeu? e o dólar com o gráfico (o Meu objetivo é o terceiro): ' + JSON.stringify(r));
+    // 21/12 manhã (Diego, TestFlight): a Agora volta ao desenho aprovado, sem os blocos de vidro
+    ok(!r.vidro || r.blocos === 0, 'a Agora fica sem os blocos de vidro (decisão do Diego, 21/12): ' + JSON.stringify(r));
     await p.click('.popup-header .cab-ajuda'); await p.waitForTimeout(700);
     const t = await p.evaluate(() => { const bal = document.querySelector('.tour .tour-bal'); return bal ? bal.innerText : ''; });
     ok(/Por que mexeu\?/.test(t) && /1 de 9/.test(t), 'o tour começa pelo Por que mexeu? (9 passos): ' + t.replace(/\s+/g, ' ').slice(0, 60));

@@ -73,7 +73,7 @@ const txt = (p, s) => p.evaluate(s => { const e = document.querySelector(s); ret
   ok(/^Salvar alerta em R\$/.test(await txt(p, '#fa3-ok')) && /Tirar este alerta/.test(await txt(p, '.fa3-leve')), 'pelo Objetivo a folha abre para alterar: ' + await txt(p, '#fa3-ok'));
   await p.click('.fa3 .fc-x'); await p.waitForTimeout(500);
   // a folha da conta se chama Meu objetivo
-  await p.click('#p-meu .mu3-hero'); await p.waitForTimeout(800);
+  await p.click('#p-meu .mu3-hero .mu3-l1'); await p.waitForTimeout(800); // 21/12: o gráfico do meio agora mostra preço e data ao toque; a conta abre pelo resto do cartão
   ok(/^Meu objetivo$/.test(await txt(p, '#folha .md-cab h3')), 'folha da conta com o título "Meu objetivo": ' + await txt(p, '#folha .md-cab h3'));
   await ctx.close();
 
@@ -100,6 +100,11 @@ const txt = (p, s) => p.evaluate(s => { const e = document.querySelector(s); ret
   await p.click('#ag3-st [data-st-fechar].st-x'); await p.waitForTimeout(400);
   await p.click('#p-mesa .me3-hero'); await p.waitForTimeout(700);
   ok(/Expectativa do dólar/.test(await txt(p, '#ag3-st .st-c h3')), 'o destaque abre os Stories na Expectativa');
+  // 21/12 (Diego: "sobre o envio do áudio, sim"): o Story do áudio tem o Enviar
+  for (let i = 0; i < 8 && !(await p.$('#ag3-st .st-audio')); i++) { await p.mouse.click(330, 330); await p.waitForTimeout(350); }
+  ok(!!(await p.$('#ag3-st .st-audio')) && !!(await p.$('#ag3-st [data-st-enviar]')), 'o Story do áudio tem o Enviar');
+  await p.click('#ag3-st [data-st-enviar]'); await p.waitForTimeout(2500);
+  ok(/Áudio do Diego/.test(await txt(p, '#folha .pe-tit')), 'o Enviar do áudio abre a prévia de encaminhamento do áudio');
   await ctx.close();
 
   // ---------- 3. Agenda ----------
