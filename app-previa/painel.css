@@ -4009,3 +4009,8 @@ body.ag3 .vm3-dh .cd{margin-left:auto;display:inline-flex;align-items:center;gap
 body.ag3 .vm3-dh .cd svg{width:13px;height:13px}
 body.ag3 .vm3-dest .vm-nome{font:300 22px/1.2 "Plex Serif",'IBM Plex Serif',Georgia,serif;letter-spacing:-.01em}
 body.ag3 .vm3-desc{display:block;margin-top:10px;font:400 14px/1.45 Manrope,system-ui,sans-serif;color:#A9B0B8}
+/* 21/12: "Por que mexeu?" longo no iPhone 16: primeiro aperta os espaços, depois cada motivo fica em até 3 linhas (o gráfico não encolhe) */
+body.em-web.ag3 #p-agora .ag3-pq.ag3-aperta{padding-top:6px!important;padding-bottom:4px!important}
+body.em-web.ag3 #p-agora .ag3-pq.ag3-aperta .ag3-mot li{line-height:1.18}
+body.em-web.ag3 #p-agora .ag3-pq.ag3-aperta .ag3-ent{margin-top:4px;padding-top:4px}
+body.em-web.ag3 #p-agora .ag3-pq.ag3-aperta2 .ag3-mot li{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}

@@ -1650,6 +1650,14 @@
     if (Math.abs(h - fig.offsetHeight) > 2) fig.style.height = h + 'px';
     // 20/12 (Agora nova): a barra de vidro é mais alta; se ainda sobra rolagem de poucos pixels, o gráfico cede
     if (AG3 && estado.fita === 'dia') { var ex = rol.scrollHeight - rol.clientHeight; if (ex > 0 && ex < 60 && fig.offsetHeight - ex >= min) fig.style.height = (fig.offsetHeight - ex) + 'px'; }
+    // 21/12 (GitHub, iPhone 16): com o porquê longo, o gráfico no mínimo ainda deixava a tela rolar alguns pixels. Antes de
+    // encolher o gráfico (Diego não quer), o bloco do "Por que mexeu?" aperta os espaços e, se ainda faltar, cada motivo
+    // fica em até 3 linhas. As classes ficam no próprio bloco, que é refeito a cada desenho (texto novo começa sem aperto)
+    if (AG3 && estado.fita === 'dia') {
+      var pq = document.querySelector('#p-agora .ag3-pq'), excede = function () { return Math.max(rol.scrollHeight - rol.clientHeight, fim.getBoundingClientRect().bottom - limite); };
+      if (pq && excede() > 0 && !pq.classList.contains('ag3-aperta')) pq.classList.add('ag3-aperta');
+      if (pq && excede() > 0 && !pq.classList.contains('ag3-aperta2')) pq.classList.add('ag3-aperta2');
+    }
   }
   // 10/12 (Diego, TestFlight): algo que cresce depois de desenhar (fala, fonte, linha do servidor) empurrava o aviso
   // legal para baixo da barra e a tela abria rolada. Vigia a Agora e reencaixa o gráfico quando a altura muda.

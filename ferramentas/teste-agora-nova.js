@@ -111,7 +111,7 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
     const { p, ctx } = await abrir(w, h, { 'spot-vencs': conta, 'spot-ag3-visto': 'ult:conf-eua' });
     const r = await medir(p);
     ok(/LÁ FORA|Lá fora/.test(r.mot) && /AQUI|Aqui/.test(r.mot) && /confiança do consumidor/.test(r.mot) && /investidor estrangeiro/i.test(r.mot), nome + ': com o texto do dia, "Por que mexeu?" mostra Lá fora e Aqui');
-    ok(!r.rola && r.fim <= r.doca + 1 && r.vaza === 0, nome + ': com os motivos, tudo acima da barra, sem rolar e sem vazar');
+    ok(!r.rola && r.fim <= r.doca + 1 && r.vaza === 0, nome + ': com os motivos, tudo acima da barra, sem rolar e sem vazar ' + JSON.stringify({ rola: r.rola, fim: r.fim, doca: r.doca, vaza: r.vaza, graf: r.grafH }));
     if (nome === 'iPhone 16') {
       // 20/12 tarde (Diego): a seta abre a sequência de Stories do dia (Mesa e depois Agenda), não a aba Mesa nem a folha solta
       await p.click('#p-agora [data-ag3-mesa]'); await p.waitForTimeout(500);
@@ -144,6 +144,16 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
     }
     await ctx.close();
   }
+  // 4d. 21/12 (falhou no GitHub): porquê mais longo no iPhone 16. O bloco aperta, o gráfico não encolhe abaixo do mínimo
+  // e tudo continua acima da barra, com Lá fora e Aqui à vista
+  { const dg0 = DG; DG = JSON.parse(JSON.stringify(DG));
+    DG.textos[1].texto = '*POR QUE O DÓLAR CAI HOJE - 14/12*\n\n• *Exterior:* dólar perde força lá fora depois da confiança do consumidor americano vir abaixo do esperado, e os juros dos títulos americanos de dez anos também recuam no dia.\n• *Brasil:* investidor estrangeiro segue trazendo recursos para a bolsa brasileira, o que ajuda o real e alivia a pressão sobre o câmbio nesta tarde.';
+    const { p, ctx } = await abrir(393, 759, { 'spot-vencs': conta, 'spot-ag3-visto': 'ult:conf-eua' });
+    const r = await medir(p), g = await p.evaluate(() => document.querySelector('#fig').offsetHeight);
+    ok(/LÁ FORA|Lá fora/.test(r.mot) && /AQUI|Aqui/.test(r.mot), 'porquê longo: Lá fora e Aqui continuam à vista');
+    ok(!r.rola && r.fim <= r.doca + 1 && r.vaza === 0, 'porquê longo no iPhone 16: tudo acima da barra, sem rolar ' + JSON.stringify({ rola: r.rola, fim: r.fim, doca: r.doca }));
+    ok(g >= 170, 'porquê longo: o gráfico não fica menor que o mínimo (' + g + ' px)');
+    await ctx.close(); DG = dg0; }
   DG = null;
   // 4c. 20/12 (Diego): a tela simples saiu da Agora nova; quem tinha escolhido a simples abre a Agora nova, sem o botão
   { const { p, ctx } = await abrir(393, 759, { 'spot-tela': 'simples', 'spot-vencs': conta, 'spot-ag3-visto': 'ult:conf-eua' });
