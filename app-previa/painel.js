@@ -6230,7 +6230,7 @@
         clearTimeout(tv); var a = SC.normArroba(inp.value), n = ++vez;
         if (!inp.value) { st.textContent = 'O @ é só seu: ninguém mais no app usa o mesmo.'; return; }
         if (!SC.arrobaValido(a)) { st.textContent = 'Use de 3 a 20 letras ou números. Pode ter ponto e _.'; return; }
-        tv = setTimeout(function () { SC.verArroba(a).then(function (j) { if (n !== vez) return; st.textContent = j.erro ? 'Sem internet agora. Confiro o @ quando ela voltar.' : j.livre ? '@' + j.arroba + (j.seu ? ' é seu.' : ' está livre.') : '@' + (j.arroba || a) + ' já tem dono.' + (j.sugestoes && j.sugestoes.length ? ' Que tal @' + j.sugestoes.join(', @') + '?' : ''); }); }, 450);
+        tv = setTimeout(function () { SC.verArroba(a).then(function (j) { if (n !== vez) return; st.textContent = j.erro ? 'Sem internet agora. Confiro o @ quando ela voltar.' : j.livre ? '@' + j.arroba + (j.seu ? ' é seu.' : ' está livre.') : j.motivo === 'palavra' ? 'Escolha outro @, com o seu nome ou apelido.' : '@' + (j.arroba || a) + ' já tem dono.' + (j.sugestoes && j.sugestoes.length ? ' Que tal @' + j.sugestoes.join(', @') + '?' : ''); }); }, 450);
       };
       nm.oninput = function () { var ruim = window.SpotNome && SpotNome.ver(nm.value).motivo === 'nao'; msg.textContent = ruim ? SpotNome.RECADO : ''; if (!manual) { inp.value = ruim ? '' : SC.sugerirArroba(nm.value); conferir(); } };
       inp.oninput = function () { msg.textContent = ''; manual = !!inp.value; conferir(); };
@@ -6246,7 +6246,7 @@
         bt.disabled = true;
         SC.reservarArroba(a).then(function (j) {
           bt.disabled = false;
-          if (j.erro === 'ocupado') { msg.textContent = '@' + a + ' já tem dono.' + (j.sugestoes && j.sugestoes.length ? ' Que tal @' + j.sugestoes.join(', @') + '?' : ''); return; }
+          if (j.erro === 'ocupado') { msg.textContent = j.motivo === 'palavra' ? 'Escolha outro @, com o seu nome ou apelido.' : '@' + a + ' já tem dono.' + (j.sugestoes && j.sugestoes.length ? ' Que tal @' + j.sugestoes.join(', @') + '?' : ''); return; }
           try { localStorage.removeItem('spot-arroba-escolher'); } catch (e) {}
           conta('perfil/apelido'); seguir('apelido');
         });

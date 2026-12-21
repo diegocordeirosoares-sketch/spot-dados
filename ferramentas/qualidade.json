@@ -307,6 +307,13 @@
       "web": true
     },
     {
+      "nome": "Entrada nova: um lado e um objetivo só",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-entrada-nova.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
+    },
+    {
       "nome": "Caro ou barato: a conta do ano e o aviso de menor/maior em 3 meses, só na versão de teste (21/12)",
       "cmd": "node ferramentas/teste-caro-barato.mjs",
       "nivel": "critico",
@@ -325,6 +332,13 @@
       "nivel": "critico",
       "area": "telas",
       "web": true
+    },
+    {
+      "nome": "O @ não aceita palavrão, sem barrar nome de verdade nem apagar @ que já existe (21/12)",
+      "cmd": "node ferramentas/teste-arroba.mjs",
+      "nivel": "critico",
+      "area": "servidor",
+      "web": false
     },
     {
       "nome": "Convite em nome de quem chama: só o nome, sem valor e sem chegar ao servidor (21/12)",

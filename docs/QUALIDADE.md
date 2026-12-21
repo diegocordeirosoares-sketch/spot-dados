@@ -87,3 +87,4 @@ Vale para toda sequência de imagens (Stories 1080x1920 e feed 1080x1350) feita 
 
 - Convite e Perfil da versão de teste usam `convite/nome.js` (cópia igual em `app-previa/lib/nome.js`): só letras de qualquer alfabeto, com apóstrofo e hífen entre letras; sem símbolo, número ou palavrão. O nome do link passa pela mesma regra; reprovado, o convite abre sem nome.
 - Palavrão se compara com a palavra inteira, nunca com um pedaço. Nome real barrado por engano é erro: entra na lista `REAIS` de `ferramentas/teste-convite.js` junto com a correção.
+- O @ do perfil usa a mesma lista, no servidor (`worker/src/conta.js` importa `convite/nome.js`): vale também para a loja. @ que já existe não é apagado; a publicação conta quantos cairiam na trava e mostra só o número (`ferramentas/contar_arrobas.mjs`).

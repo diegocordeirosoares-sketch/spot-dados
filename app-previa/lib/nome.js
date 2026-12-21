@@ -36,6 +36,18 @@
     var sol = '', achou = false; sem.concat('').forEach(function (p) { if (p.length === 1) { sol += p; return; } if (sol.length >= 3 && feia(sol)) achou = true; sol = ''; });
     return achou;
   }
+  // o @ do perfil (a-z, 0-9, ponto e _) tem as palavras coladas. Aqui também vale a parte inteira entre ponto e _, mais o número
+  // no lugar da letra ("p0rra") e frases coladas que não existem dentro de nome nenhum. Siglas (crl, tnc) só quando são o @
+  // todo, porque podem ser iniciais: crl.silva passa.
+  var COLADAS = /buceta|boceta(?!no)|caralho|xoxota|xereca|punheta|boquete|siririca|filh[oa]s?daputa|tomarn?ocu|tomanocu|nomeucu|nocudasuamae|vaisefod|vaisefud|sefoder|sefuder|motherfuck|fuckyou/;
+  var SIGLAS = lista('fdp pqp vsf vtnc vtmnc tnc tmnc pnc krl crl');
+  function letras(t, um) { return t.replace(/[013457]/g, function (d) { return { 0: 'o', 1: um, 3: 'e', 4: 'a', 5: 's', 7: 't' }[d]; }); }
+  function arrobaFeio(a) {
+    var s = String(a == null ? '' : a).toLowerCase().replace(/^@/, ''), ps = s.split(/[._]+/).filter(Boolean), tudo = ps.join('');
+    var formas = function (t) { return [t, t.replace(/^\d+|\d+$/g, ''), t.replace(/\d/g, ''), letras(t, 'i'), letras(t, 'l'), letras(t.replace(/^\d+|\d+$/g, ''), 'i')]; };
+    return formas(tudo).some(function (t) { return feia(t) || !!SOZINHAS[t] || COLADAS.test(t) || COLADAS.test(junto(t)); }) ||
+      ps.some(function (p) { return formas(p).some(function (t) { return !SIGLAS[t] && feia(t); }); });
+  }
   // devolve { nome, motivo }: motivo '' (serve), 'vazio' ou 'nao' (tem símbolo, número ou palavrão)
   function ver(t, max) {
     var n = String(t == null ? '' : t).slice(0, 200); try { n = n.normalize('NFKC'); } catch (e) {}
@@ -49,5 +61,5 @@
     if (max) n = Array.from(n).slice(0, max).join('').replace(/[' -]+$/, '');
     return palavrao(n) ? { nome: '', motivo: 'nao' } : { nome: n, motivo: '' };
   }
-  raiz.SpotNome = { ver: ver, RECADO: RECADO };
+  raiz.SpotNome = { ver: ver, arrobaFeio: arrobaFeio, RECADO: RECADO };
 })(typeof window !== 'undefined' ? window : globalThis);

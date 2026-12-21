@@ -16,6 +16,9 @@
 // (O KV é eventual: dois pedidos do mesmo @ no mesmo segundo, em lugares diferentes, podem passar os dois. Para um
 // app deste tamanho serve; se crescer muito, trocar por um Durable Object.)
 
+// a regra de palavrão é a mesma do convite e do Perfil, no mesmo arquivo; ele cria globalThis.SpotNome
+import '../../convite/nome.js';
+const SpotNome = globalThis.SpotNome;
 export const VERSAO_TERMOS = '2026-12-07';
 const DIA_MS = 86400e3;
 const VIDA_TOKEN = 180 * 86400; // segundos
@@ -47,12 +50,14 @@ export function limparArroba(a) {
 }
 // nomes da marca e do Diego ficam guardados (ninguém se passa pela Mesa)
 export const ARROBAS_GUARDADOS = new Set(['spot', 'pot', 'mesa', 'mesadecambio', 'mesa.de.cambio', 'mesa_de_cambio', 'mesadecambio_', 'admin', 'suporte', 'ajuda', 'oficial', 'contato', 'app', 'diegocordeiro', 'diego.cordeiro', 'diego_cordeiro', 'diegocordeirosoares', 'goldeninvest', 'golden.invest']);
+// 21/12 (Diego): palavrão não vira @ novo. Quem já tinha o seu continua com ele: nenhum é apagado
 async function arrobaLivre(KV, a, hk) {
   if (ARROBAS_GUARDADOS.has(a)) return false;
   const r = await KV.get('arroba:' + a, 'json');
-  return !r || (!!hk && r.h === hk);
+  return r ? !!hk && r.h === hk : !SpotNome.arrobaFeio(a);
 }
 async function sugerirArrobas(KV, a) {
+  if (SpotNome.arrobaFeio(a)) return [];
   const base = a.slice(0, 17), fim = [];
   const cand = [base + '.br', base + '_'];
   for (let i = 0; i < 4; i++) cand.push(base + (10 + (crypto.getRandomValues(new Uint8Array(1))[0] % 90)));
@@ -192,15 +197,15 @@ export async function tratarConta(path, b, env, ip, fetcher) {
       await contar(env, 'lim:av:' + ci, 3600);
       if (!a) return [{ ok: true, valido: false, livre: false }, 200];
       const r = await KV.get('arroba:' + a, 'json'), seu = !!(r && hk && r.h === hk);
-      const livre = !ARROBAS_GUARDADOS.has(a) && (!r || seu);
-      return [{ ok: true, valido: true, arroba: a, livre, seu, sugestoes: livre ? [] : await sugerirArrobas(KV, a) }, 200];
+      const livre = await arrobaLivre(KV, a, hk), palavra = !livre && !r && SpotNome.arrobaFeio(a);
+      return [{ ok: true, valido: true, arroba: a, livre, seu, ...(palavra ? { motivo: 'palavra' } : {}), sugestoes: livre ? [] : await sugerirArrobas(KV, a) }, 200];
     }
     if (!k) return [{ erro: 'chave' }, 400];
     if (!a) return [{ erro: 'arroba' }, 400];
     if (path === '/conta/arroba/reservar') {
       if ((+(await KV.get('lim:ar:' + ci)) || 0) >= 20) return [{ erro: 'limite' }, 429];
       await contar(env, 'lim:ar:' + ci, 3600);
-      if (!(await arrobaLivre(KV, a, hk))) return [{ erro: 'ocupado', arroba: a, sugestoes: await sugerirArrobas(KV, a) }, 409];
+      if (!(await arrobaLivre(KV, a, hk))) return [{ erro: 'ocupado', ...(SpotNome.arrobaFeio(a) ? { motivo: 'palavra' } : {}), arroba: a, sugestoes: await sugerirArrobas(KV, a) }, 409];
       const r = await KV.get('arroba:' + a, 'json');
       if (!r) await KV.put('arroba:' + a, JSON.stringify({ h: hk, em: Date.now() }));
       const ant = limparArroba(b.antiga);
