@@ -458,11 +458,23 @@
     if (c < AQ.TROCA) return { nome: 'taxa', desde: c, olhos2: c >= AQ.TROCA / 2 };
     return { nome: 'cifrao', desde: c - AQ.TROCA };
   }
+  // 20/12 (Diego aprovou a v5): o vídeo do áudio da manhã com o amanhecer ao fundo (a foto da Expectativa) e o quadro da
+  // frente em branco puro. A data clara numa linha ("Sexta, 18 de dezembro · 9h03") e o título em serifa. SEM taxa: o $pot
+  // mostra só o "$" (a taxa fica para o vídeo do fechamento) e, nos últimos 5 s, a nota com a bandeira dos EUA. A linha é a do
+  // áudio (a mesma do app), com a nota de US$ 100 andando; aos 20 s o $pot entra no botão e a foto do Diego vai ao centro.
+  // O conteúdo fica entre as faixas de 250 px de cima e de baixo (Stories).
+  var AQV = { CX: 80, CY: 250, CW: 920, CH: 1220, FUNDO: 'imagens/banco/expectativa/03.jpg' };
+  function dataDoAudio(info) {
+    var em = info.em ? new Date(info.em) : null; if (!em || isNaN(em)) return info.dataTxt || '';
+    var DS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'], MS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+    var p = {}; try { new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit', weekday: 'short', hourCycle: 'h23' }).formatToParts(em).forEach(function (x) { p[x.type] = x.value; }); } catch (e) { return info.dataTxt || ''; }
+    var wd = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday);
+    return DS[wd] + ', ' + (+p.day) + ' de ' + MS[+p.month - 1] + ' · ' + (+p.hour) + 'h' + p.minute;
+  }
   function audioQuadro(info) {
-    var I = '"Plex Sans", SpotInter, system-ui, sans-serif', W2 = 1080, H2 = 1920;
-    var fontes = document.fonts && document.fonts.load ? Promise.all(['500 62px ' + I, '400 30px ' + I, '500 30px ' + I, '600 34px ' + I].map(function (f) { return document.fonts.load(f).catch(function () {}); })) : Promise.resolve();
-    // 09/12 (Diego): a taxa da antena vinha clara demais no fundo claro do vídeo (a cor do app vem de uma variável de CSS,
-    // que não existe na imagem solta): aqui ela vira escura. Duas imagens do $pot: humor e variação do dia, alternando.
+    var I = 'Manrope, "Plex Sans", system-ui, sans-serif', MO = '"Plex Mono", ui-monospace, monospace', W2 = 1080, H2 = 1920;
+    var fontes = document.fonts && document.fonts.load ? Promise.all(['300 66px ' + F.serif, '600 34px ' + I, '500 22px ' + I, '500 30px ' + MO].map(function (f) { return document.fonts.load(f).catch(function () {}); })) : Promise.resolve();
+    // a plaquinha do $pot vem de uma variável de CSS que não existe na imagem solta: aqui ela vira escura
     var rasterizar = function (svg) {
       return new Promise(function (ok) {
         if (!svg) return ok(null);
@@ -475,84 +487,61 @@
         } catch (e) { ok(null); }
       });
     };
-    return Promise.all([fontes, rasterizar(info.svg), imagem('imagens/atalho-nota.jpg'), imagem('imagens/nota-100-grande.jpg'), marcaMesa(true), rasterizar(info.svg2), imagem('icone-512.png'), seloLoja(), rasterizar(info.svgCif), rasterizar(info.svgFim), imagem('imagens/diego.jpg')]).then(function (r) { var SL = r[7], foto = r[10];
-      var sp = r[1], capa = r[2], nota = r[3], mc = r[4], sp2 = r[5], ic = r[6], spCif = r[8], spFim = r[9];
+    return Promise.all([fontes, rasterizar(info.svgCif || info.svg), imagem('imagens/atalho-nota.jpg'), imagem('imagens/nota-100-grande.jpg'), marcaMesa(true), rasterizar(info.svgFim), imagem('icone-512.png'), seloLoja(), imagem(AQV.FUNDO), imagem('imagens/diego.jpg')]).then(function (r) {
+      var sp = r[1], capa = r[2], nota = r[3], mc = r[4], spFim = r[5], ic = r[6], SL = r[7], fundo = r[8], foto = r[9];
+      var CX0 = AQV.CX, CY = AQV.CY, CW0 = AQV.CW, CH = AQV.CH;
       var base = document.createElement('canvas'); base.width = W2; base.height = H2; var ctx = base.getContext('2d');
-      var g0 = ctx.createLinearGradient(0, 0, 0, H2); g0.addColorStop(0, '#1b1e22'); g0.addColorStop(1, '#0e1012'); ctx.fillStyle = g0; ctx.fillRect(0, 0, W2, H2);
-      var CX0 = 80, CY = 250, CW0 = W2 - 160, CH = 1220, P = 64;
-      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 70; ctx.shadowOffsetY = 26; ctx.fillStyle = '#F5F4F0'; redondo(ctx, CX0, CY, CW0, CH, 64); ctx.fill(); ctx.restore();
-      var ay = CY + 92, ax = CX0 + P - 4;
-      assinaturaMesa(ctx, mc, ax, ay - 40, 56, '#6B6862', '500 21px ' + I);
-      if (info.dataTxt) { ctx.fillStyle = '#6B6862'; ctx.font = '400 28px ' + I; ctx.textAlign = 'right'; ctx.fillText(info.dataTxt, CX0 + CW0 - P, ay + 10); ctx.textAlign = 'left'; }
-      var vb = sp ? (info.svg.getAttribute('viewBox') || '0 12 346 296').split(/\s+/).map(Number) : null;
-      // 14/12 (Diego: "ficou um pouco grande"): o $pot desenha com 380 px (era 440); o resto do cartão fica no mesmo lugar
-      // 17/12 (Diego): com a foto dele ao lado, o $pot menor (260; era 340)
-      var sw = foto ? 260 : 340, sh = vb ? sw * vb[3] / vb[2] : 0, topoSp = CY + 190, altSp = 440 * 308 / 346, pe = topoSp + altSp - 18;
-      // 17/12 (Diego): a foto dele ao lado do $pot, como na tela do áudio do app
-      var fsq = foto ? 290 : 0, gapq = foto ? 40 : 0, xq = (W2 - (fsq + gapq + sw)) / 2, cxSp = xq + fsq + gapq + sw / 2;
-      // 17/12 (Diego: "o mascote não fez o movimento combinado"): a foto vai a cada quadro (em desenhar), porque aos 20 s,
-      // como no app, o $pot entra no botão de tocar e o Diego vai para o centro (AQ.ENTRA)
-      var ty = topoSp + altSp + 120;
-      ctx.fillStyle = '#141414'; ctx.textAlign = 'center';
-      var tf = 62; ctx.font = '500 ' + tf + 'px ' + I; while (ctx.measureText(info.titulo || '').width > CW0 - P * 2 && tf > 40) { tf -= 2; ctx.font = '500 ' + tf + 'px ' + I; }
-      ctx.fillText(info.titulo || '', W2 / 2, ty); ctx.textAlign = 'left';
-      var LX = CX0 + P + 50, LW = CW0 - P * 2 - 100, LY = ty + 80, LHh = 110;
-      var pts = ((info.onda || '').match(/[ML]\s*[\d.]+\s+[\d.]+/g) || []).map(function (t) { var n = t.slice(1).trim().split(/\s+/).map(Number); return [LX + n[0] / 300 * LW, LY + n[1] / 44 * LHh]; });
-      var linha = function (g, cor) { g.strokeStyle = cor; g.lineWidth = 6; g.lineJoin = 'round'; g.lineCap = 'round'; g.beginPath(); pts.forEach(function (p, k) { if (!k) g.moveTo(p[0], p[1]); else g.lineTo(p[0], p[1]); }); g.stroke(); };
-      if (pts.length) linha(ctx, '#D3CFC6');
-      var PX = W2 / 2, PY = LY + LHh + 190, PR = 92;
-      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 10; ctx.fillStyle = '#1d2a2a'; ctx.beginPath(); ctx.arc(PX, PY, PR, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-      if (capa) { ctx.save(); ctx.beginPath(); ctx.arc(PX, PY, PR, 0, Math.PI * 2); ctx.clip(); var e = PR * 2 * 2.4 / capa.naturalWidth, iw = capa.naturalWidth * e, ih = capa.naturalHeight * e; ctx.drawImage(capa, PX - PR - (iw - PR * 2) * .42, PY - PR - (ih - PR * 2) * .30, iw, ih); ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(PX - PR, PY - PR, PR * 2, PR * 2); ctx.restore(); }
+      // o amanhecer: o sol fica acima do quadro e a foto se apaga no grafite embaixo
+      ctx.fillStyle = '#1a1c22'; ctx.fillRect(0, 0, W2, H2);
+      if (fundo) { var e0 = 1.45, fw = fundo.naturalWidth * e0, fh = fundo.naturalHeight * e0, fy = -470; ctx.drawImage(fundo, (W2 - fw) / 2 - 60, fy, fw, fh);
+        var q = ctx.createLinearGradient(0, fy + fh - 360, 0, fy + fh); q.addColorStop(0, 'rgba(26,28,34,0)'); q.addColorStop(1, '#1a1c22'); ctx.fillStyle = q; ctx.fillRect(0, fy + fh - 360, W2, 361); }
+      var gr = ctx.createLinearGradient(0, 0, 0, H2); gr.addColorStop(0, 'rgba(10,12,16,.15)'); gr.addColorStop(.45, 'rgba(10,12,16,.35)'); gr.addColorStop(.75, 'rgba(10,12,16,.8)'); gr.addColorStop(1, 'rgba(10,12,16,.95)'); ctx.fillStyle = gr; ctx.fillRect(0, 0, W2, H2);
+      // o quadro branco
+      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 50; ctx.fillStyle = '#FFFFFF'; redondo(ctx, CX0, CY, CW0, CH, 52); ctx.fill(); ctx.restore();
+      assinaturaMesa(ctx, mc, CX0 + 56, CY + 52, 54, '#6B7078', '500 22px ' + I);
+      // data clara numa linha (para ninguém achar que o áudio é de outro dia) e o título
+      ctx.textAlign = 'center'; ctx.fillStyle = '#111418';
+      var dt = dataDoAudio(info), df = 34; ctx.font = '600 ' + df + 'px ' + I; while (ctx.measureText(dt).width > CW0 - 120 && df > 24) { df -= 2; ctx.font = '600 ' + df + 'px ' + I; }
+      ctx.fillText(dt, W2 / 2, CY + 600);
+      var tf = 66; ctx.font = '300 ' + tf + 'px ' + F.serif; while (ctx.measureText(info.titulo || '').width > CW0 - 120 && tf > 44) { tf -= 2; ctx.font = '300 ' + tf + 'px ' + F.serif; }
+      ctx.fillText(info.titulo || '', W2 / 2, CY + 690); ctx.textAlign = 'left';
+      // a linha do áudio, a mesma do app
+      var LX = CX0 + 70, LW = CW0 - 140, LY = CY + 760, LHh = 90;
+      var pts = ((info.onda || '').match(/[ML]\s*[\d.]+\s+[\d.]+/g) || []).map(function (t) { var n = t.slice(1).trim().split(/\s+/).map(Number); return [LX + n[0] / 300 * LW, LY + (n[1] - 6) / 32 * LHh]; });
+      var linha = function (g, cor, lw) { g.strokeStyle = cor; g.lineWidth = lw; g.lineJoin = 'round'; g.lineCap = 'round'; g.beginPath(); pts.forEach(function (p, k) { if (!k) g.moveTo(p[0], p[1]); else g.lineTo(p[0], p[1]); }); g.stroke(); };
+      if (pts.length) linha(ctx, 'rgba(17,20,24,.16)', 5);
+      // o botão com o olho do Franklin, tocando
+      var PX = W2 / 2, PY = CY + 1060, PR = 86;
+      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = 24; ctx.fillStyle = '#1d2a2a'; ctx.beginPath(); ctx.arc(PX, PY, PR, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      if (capa) { ctx.save(); ctx.beginPath(); ctx.arc(PX, PY, PR, 0, Math.PI * 2); ctx.clip(); var e = PR * 2 * 2.4 / capa.naturalWidth, iw = capa.naturalWidth * e, ih = capa.naturalHeight * e; ctx.drawImage(capa, PX - iw * .42, PY - ih * .5, iw, ih); ctx.restore(); }
       ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(PX, PY, PR - 2.5, 0, Math.PI * 2); ctx.stroke();
-      // tocando: duas barras de pausa
-      ctx.fillStyle = '#fff'; redondo(ctx, PX - 26, PY - 34, 18, 68, 5); ctx.fill(); redondo(ctx, PX + 8, PY - 34, 18, 68, 5); ctx.fill();
-      linhaDoApp(ctx, ic, SL, CX0, CY + CH + 56, CW0, false); // 12/12 (Diego): convite pequeno da loja no lugar do site
+      ctx.fillStyle = '#fff'; redondo(ctx, PX - 24, PY - 30, 16, 60, 5); ctx.fill(); redondo(ctx, PX + 8, PY - 30, 16, 60, 5); ctx.fill();
+      linhaDoApp(ctx, ic, SL, CX0, CY + CH + 56, CW0, false); // convite pequeno da loja, fora do quadro
       var c = document.createElement('canvas'); c.width = W2; c.height = H2; var g = c.getContext('2d');
-      var dur = info.durSeg || 0;
-      function mmss(t) { t = Math.max(0, Math.round(t)); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
-      // cada imagem tem a sua altura (a taxa sobe a plaquinha): todas pousam no mesmo pé, centradas
-      function desenharSpot(gg, im, bob, alfa, esc) {
-        var h = sw * im.naturalHeight / im.naturalWidth, w2 = sw * esc, h2 = h * esc;
-        gg.save(); gg.globalAlpha *= alfa; gg.drawImage(im, cxSp - w2 / 2, pe - h2 + bob, w2, h2); gg.restore();
-      }
+      var dur = info.durSeg || 0, sw = foto ? 250 : 320, fsq = foto ? 290 : 0, gapq = foto ? 40 : 0, xq = (W2 - (fsq + gapq + sw)) / 2, yq = CY + 200, cxSp = xq + fsq + gapq + sw / 2, pe = yq + fsq;
+      function mmss(t) { t = Math.max(0, Math.floor(t)); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
       function yEm(x) { for (var k = 1; k < pts.length; k++) if (pts[k][0] >= x) { var a = pts[k - 1], b = pts[k], u = (x - a[0]) / ((b[0] - a[0]) || 1); return a[1] + (b[1] - a[1]) * u; } return pts.length ? pts[pts.length - 1][1] : LY; }
       return {
         canvas: c,
         desenhar: function (fr) {
           fr = Math.max(0, Math.min(1, fr));
+          var t = fr * dur, entra = foto && dur >= AQ.ENTRA + 5 ? t - AQ.ENTRA : -1;
           g.drawImage(base, 0, 0);
-          // o $pot balança de leve enquanto "fala"
-          var t = fr * dur, bob = Math.sin(t * 5.2) * 6;
-          // como no app: aos 20 s o $pot entra no botão (0,32 s de espera, 0,8 s acelerando até sumir) e, 1,15 s depois,
-          // a foto do Diego desliza para o centro e cresce um pouco (84 → 96 no app). Áudio curto (menos de 25 s): os dois ficam.
-          var entra = foto && dur >= AQ.ENTRA + 5 ? t - AQ.ENTRA : -1;
-          if (foto) {
-            var uF = entra < 1.15 ? 0 : Math.min(1, (entra - 1.15) / 0.55), eF = 1 - Math.pow(1 - uF, 3);
-            var fs1 = fsq * 96 / 84, fsN = fsq + (fs1 - fsq) * eF, cyF = pe - 34 - fsq / 2;
-            var xF = xq + ((W2 - fs1) / 2 - xq) * eF;
-            fotoDiego(g, foto, xF, cyF - fsN / 2, fsN);
-          }
-          if (entra >= 1.15 && entra < 1.65) { var uP = (entra - 1.15) / 0.5, eP = 1 + 0.08 * (uP < 0.4 ? uP / 0.4 : (1 - uP) / 0.6), RR = PR + 12;
+          // o botão dá um pulinho quando o $pot entra nele
+          if (entra >= 1.15 && entra < 1.65) { var uP = (entra - 1.15) / 0.5, eP = 1 + 0.1 * (uP < 0.4 ? uP / 0.4 : (1 - uP) / 0.6), RR = PR + 14;
             g.save(); g.drawImage(base, PX - RR, PY - RR, RR * 2, RR * 2, PX - RR * eP, PY - RR * eP, RR * 2 * eP, RR * 2 * eP); g.restore(); }
-          if (entra >= 1.15) return marcarLinha();
-          var f = faseSpot(t, dur), im = f.nome === 'fim' ? (spFim || spCif || sp) : f.nome === 'cifrao' ? (spCif || sp) : f.olhos2 && sp2 ? sp2 : sp;
-          if (im) {
-            // troca suave (0,4 s) entre a taxa e o "$"; a nota com a bandeira entra com um pulinho
-            var antes = f.nome === 'fim' ? (spCif || sp) : null, k = f.nome === 'fim' ? Math.min(1, f.desde / 0.4) : 1;
-            if (antes && k < 1) desenharSpot(g, antes, bob, 1, 1);
-            if (entra >= 0.32) { var uE = Math.min(1, (entra - 0.32) / 0.8), eE = uE * uE * uE, hS = sw * im.naturalHeight / im.naturalWidth, cyS = pe - hS / 2;
-              var esc = 1 - 0.92 * eE, w2 = sw * esc, h2 = hS * esc, cx = cxSp + (PX - cxSp) * eE, cy = cyS + (PY - cyS) * eE;
-              g.save(); g.globalAlpha = 1 - eE; g.drawImage(im, cx - w2 / 2, cy - h2 / 2, w2, h2); g.restore(); return marcarLinha(); }
-            desenharSpot(g, im, bob, k, f.nome === 'fim' ? 1 + 0.08 * Math.sin(Math.min(1, f.desde / 0.6) * Math.PI) : 1);
-            if (f.nome !== 'fim' && f.desde < 0.4 && t > 1) { var ant = f.nome === 'cifrao' ? (sp2 || sp) : (spCif || sp); g.save(); g.globalAlpha = 1 - f.desde / 0.4; desenharSpot(g, ant, bob, 1, 1); g.restore(); }
-          }
-          marcarLinha();
-          function marcarLinha() {
-          if (pts.length) { var xf = LX + fr * LW; g.save(); g.beginPath(); g.rect(0, 0, xf, H2); g.clip(); linha(g, '#141414'); g.restore();
-            if (nota) { var nw2 = 120, nh2 = nw2 * nota.naturalHeight / nota.naturalWidth, yf = yEm(xf); g.save(); g.shadowColor = 'rgba(0,0,0,.3)'; g.shadowBlur = 14; g.shadowOffsetY = 4; g.drawImage(nota, xf - nw2 / 2, yf - nh2 / 2, nw2, nh2); g.restore(); } }
-          g.fillStyle = '#6B6862'; g.font = '400 32px ' + I; g.fillText(mmss(t), CX0 + P, LY + LHh + 64);
-          if (dur) { g.textAlign = 'right'; g.fillText(mmss(dur), CX0 + CW0 - P, LY + LHh + 64); g.textAlign = 'left'; }
-          }
+          if (foto) { var uF = entra < 1.15 ? 0 : Math.min(1, (entra - 1.15) / 0.55), eF = 1 - Math.pow(1 - uF, 3); fotoDiego(g, foto, xq + ((W2 - fsq) / 2 - xq) * eF, yq, fsq); }
+          // a linha ouvida escurece e a nota anda
+          if (pts.length) { var xf = LX + fr * LW; g.save(); g.beginPath(); g.rect(0, 0, xf, H2); g.clip(); linha(g, '#111418', 6); g.restore();
+            if (nota) { var nw = 112, nh = nw * nota.naturalHeight / nota.naturalWidth, yf = yEm(xf); g.save(); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 14; g.shadowOffsetY = 4; g.drawImage(nota, xf - nw / 2, yf - nh / 2, nw, nh); g.restore(); } }
+          g.font = '500 30px ' + MO; g.fillStyle = '#111418'; g.fillText(mmss(t), LX, CY + 940);
+          if (dur) { g.textAlign = 'right'; g.fillStyle = '#8A9098'; g.fillText(mmss(dur), LX + LW, CY + 940); g.textAlign = 'left'; }
+          // o $pot ao lado da foto, balançando; aos 20 s voa para dentro do botão
+          var fim = dur > AQ.FIM * 2 && t >= dur - AQ.FIM, im = fim && spFim ? spFim : sp;
+          if (!im || entra >= 1.12) return;
+          var sh = sw * im.naturalHeight / im.naturalWidth, bob = entra < 0.32 ? Math.sin(t * 5.2) * 6 : 0, cx = cxSp, cy = pe - sh / 2 + bob, es = 1, al = 1;
+          if (entra >= 0.32) { var u = Math.min(1, (entra - 0.32) / 0.8), k = u * u * u; cx = cxSp + (PX - cxSp) * k; cy = cy + (PY - cy) * k; es = 1 - 0.92 * k; al = 1 - k * k; }
+          g.save(); g.globalAlpha = al; g.drawImage(im, cx - sw * es / 2, cy - sh * es / 2, sw * es, sh * es); g.restore();
         }
       };
     });
@@ -1216,5 +1205,5 @@
       return new Promise(function (ok) { b.c.toBlob(function (bl) { ok([bl]); }, 'image/png'); });
     });
   }
-  raiz.SpotCartaoImagem = { stories: stories, selic: selic, focus: focus, emPe: emPe, desenhar: desenhar, recado: recado, audio: audio, audioQuadro: audioQuadro, faseSpot: faseSpot, videoQuadro: videoQuadro, videoConvite: videoConvite, grafico: grafico };
+  raiz.SpotCartaoImagem = { stories: stories, selic: selic, focus: focus, emPe: emPe, desenhar: desenhar, recado: recado, audio: audio, audioQuadro: audioQuadro, faseSpot: faseSpot, dataDoAudio: dataDoAudio, videoQuadro: videoQuadro, videoConvite: videoConvite, grafico: grafico };
 })(window);

@@ -207,6 +207,24 @@
       "area": "compartilhar"
     },
     {
+      "nome": "Vídeo do áudio da manhã do TestFlight (amanhecer, quadro branco, data numa linha, sem taxa, $pot entra no botão; 20/12)",
+      "cmd": "node ferramentas/teste-video-audio-manha.js",
+      "nivel": "critico",
+      "area": "compartilhar"
+    },
+    {
+      "nome": "Aba Objetivo da reformulação (prévia): trajetória real do dólar desde a anotação, alerta, checklist, 1%, cabe acima da doca (21/12)",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-objetivo-novo.js",
+      "nivel": "critico",
+      "area": "telas"
+    },
+    {
+      "nome": "Reformulação (prévia): alerta na folha branca com Outro valor e Confirmar, Meu objetivo, Mesa e Agenda que levam aos Stories, Destaque do dia lido (21/12)",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-mesa-agenda-stories.js",
+      "nivel": "critico",
+      "area": "telas"
+    },
+    {
       "nome": "Banco de imagens por tipo, Meta Selic e Focus (14/12)",
       "cmd": "node ferramentas/teste-banco-imagens.js",
       "nivel": "critico",
@@ -264,6 +282,13 @@
     {
       "nome": "Tela simples da Agora: cabe numa tela, cor do bolso, foto e nome só nela (18/12)",
       "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-tela-simples.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
+    },
+    {
+      "nome": "Agora mista escura (prévia, v3): Por que mexeu? com o texto do porquê, Entenda com seta para a Mesa, taxa no eixo, Meu objetivo largo, + com o período (20/12)",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-agora-nova.js",
       "nivel": "critico",
       "area": "telas",
       "web": true

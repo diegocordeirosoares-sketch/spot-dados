@@ -2326,7 +2326,7 @@ body.em-web .pp-linha b{margin-left:auto;color:#8FB4E8;font-size:20px;font-weigh
 .pp-folha .pp-fase{margin:14px 0 6px;font-size:14px;font-weight:700;color:#16181B}
 .pp-folha .pp-fase.fecha{color:#9a9ea3}
 .pp-folha .pp-fase small{font-weight:500;font-size:12.5px;margin-left:4px}
-.pp-folha .pp-lista{display:flex;flex-direction:column;gap:6px}
+.pp-folha .pp-lista{display:flex;flex-direction:column;gap:4px}
 .pp-folha .pp-item{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:14px;background:#fff;color:#16181B;font-size:14.5px;line-height:1.3}
 .pp-folha .pp-item.fecha{background:rgba(255,255,255,.5);color:#9a9ea3}
 .pp-folha .pp-c{flex:0 0 24px;width:24px;height:24px;padding:0;border-radius:50%;border:1.8px solid #B9BDC2;background:#fff;box-sizing:border-box;display:flex;align-items:center;justify-content:center;cursor:pointer}
@@ -3669,3 +3669,348 @@ body.em-web.ag2 #p-agora .as-dolar .as-preco > b{flex:0 0 auto}
 body.em-web.ag2 #p-agora .as-dolar .as-preco > .as-var2{flex:0 1 auto;min-width:0;margin-left:2px}
 body.ag2 .as-dif .selo-var.c-neutro{color:#C9D0D8;background:rgba(255,255,255,.08)}
 .as-venceu .as-venc-q{margin:2px 0 6px;font:600 16px/1.3 Manrope,system-ui,sans-serif;color:#C9D0D8}
+
+/* ---------- 20/12 Agora nova em grafite (proposta "caminho B" aprovada pelo Diego) ---------- */
+body.em-web.ag3{--azul-topo:#0E0F11;--bg:#0E0F11}
+body.em-web.ag3,body.em-web.ag3 .popup{background:#0E0F11}
+body.em-web.ag3 .popup-header .cab-comp,body.em-web.ag3:not(.tela-simples) .popup-header .data-app,body.em-web.ag3:not(.tela-simples) .popup-header .cab-tela,body.em-web.ag3.tela-simples .cab-falar{display:none}
+body.em-web.ag3 .titulo-app{flex:1 1 auto;min-width:98px}
+body.em-web.ag3 .cab-bts{gap:8px;align-items:center}
+body.em-web.ag3 .cab-falar{display:flex;align-items:center;gap:8px;height:38px;padding:0 14px 0 4px;border-radius:19px;border:0;background:#1B1D21;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);color:#E9EDF2;font:600 13.5px/1 Manrope,system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+body.em-web.ag3 .cab-falar img{width:30px;height:30px;border-radius:50%;object-fit:cover;display:block}
+body.em-web.ag3 .cab-bts .cab-bt{width:36px;height:36px;background:#1B1D21;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);border:0}
+body.em-web.ag3 #p-agora .ag-bloco{background:none;padding-bottom:0}
+body.em-web.ag3 #p-agora .ag-bloco:before,body.em-web.ag3 #p-agora .ag-bloco:after{display:none}
+body.em-web.ag3 .ag3-num{padding:6px 0 0}
+body.em-web.ag3 .ag3-rot{font:500 11px/1.2 var(--fonte-mono,ui-monospace,monospace);letter-spacing:.6px;text-transform:uppercase;color:#8B9096;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden}
+body.em-web.ag3 .ag3-rot small{font:inherit;text-transform:none;letter-spacing:0;color:#8B9096}
+body.em-web.ag3 .ag3-vivo{display:inline-flex;align-items:center;gap:5px;color:#5EE0A0;text-transform:none;letter-spacing:0}
+body.em-web.ag3 .ag3-vivo:before{content:"";width:7px;height:7px;border-radius:50%;background:#5EE0A0;box-shadow:0 0 0 3px rgba(94,224,160,.18);animation:ag3-vivo 2s ease-in-out infinite}
+@keyframes ag3-vivo{50%{box-shadow:0 0 0 5px rgba(94,224,160,.05)}}
+body.em-web.ag3 .ag3-preco{display:flex;align-items:center;gap:12px;margin:4px 0 0}
+body.em-web.ag3 .ag3-preco b{font-size:42px;line-height:1.05;letter-spacing:-1.2px}
+body.em-web.ag3 .ag3-preco .rs{font-size:17px;align-self:flex-end;margin-bottom:7px;color:#8B9096}
+body.em-web.ag3 .ag3-trad{display:flex;flex-direction:column;gap:9px;margin:12px 0 0;padding:0;border:0;background:none;text-align:left;color:#C9CDD2;font:400 14px/1.42 Manrope,system-ui,sans-serif;width:100%;cursor:pointer}
+body.em-web.ag3 .ag3-fala{display:block}
+body.em-web.ag3 .ag3-fala b{color:#F2F3F4;font-weight:600}
+body.em-web.ag3 .ag3-fala small{display:block;font:500 10.5px/1 var(--fonte-mono,ui-monospace,monospace);letter-spacing:.5px;text-transform:uppercase;color:#8B9096;margin-bottom:4px}
+body.em-web.ag3 .ag3-ult small{color:#7EA2FF}
+body.em-web.ag3 .ag3-novo small:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#7EA2FF;margin-right:6px;vertical-align:1px;animation:ag3-vivo 1.6s ease-in-out infinite}
+/* gráfico: o + guarda Dia/Semana/Mês/Ano, a faixa do dia, Selic e Fed */
+body.em-web.ag3 #p-agora .fita-graf{position:relative;margin-top:8px}
+body.em-web.ag3:not(.ag3-mais) #p-agora .fita-seg,body.em-web.ag3 #p-agora .ag3-juros{display:none}
+body.em-web.ag3.ag3-mais #p-agora .ag3-juros{display:block;margin:8px 0 0}
+body.em-web.ag3 #p-agora .ag2-bts .graf-alerta{display:none}
+body.em-web.ag3 #p-agora .ag3-spot{position:absolute;right:auto;width:56px;z-index:4;pointer-events:auto}
+body.em-web.ag3 #p-agora .ag3-spot .sw{--sw-tam:56px !important}
+/* cartão largo do Meu objetivo */
+body.em-web.ag3 .ag3-obj{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:10px;width:100%;margin:12px 0 0;padding:13px 14px 13px 16px;border:0;border-radius:18px;text-align:left;color:#E9EDF2;cursor:pointer;
+  background:radial-gradient(120% 140% at 100% 100%,rgba(47,107,255,.22) 0,rgba(47,107,255,0) 55%),linear-gradient(135deg,#252A31 0%,#16191D 65%,#121417 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+body.em-web.ag3 .ag3-obj > span{display:flex}
+body.em-web.ag3 .ag3-obj-r{gap:8px;font:500 10.5px/1 var(--fonte-mono,ui-monospace,monospace);letter-spacing:.6px;color:#C9CDD2}
+body.em-web.ag3 .ag3-obj-fin{color:#8B9096}
+body.em-web.ag3 .ag3-obj-b{align-items:flex-end;gap:10px}
+body.em-web.ag3 .ag3-obj-l{flex:1 1 auto;display:flex;align-items:baseline;gap:10px;min-width:0;flex-wrap:wrap;row-gap:4px}
+body.em-web.ag3 .ag3-obj-v{font:600 24px/1 var(--fonte-num,inherit);letter-spacing:-.6px;white-space:nowrap}
+body.em-web.ag3 .ag3-obj-v .un{font-size:14px;color:#8B9096;letter-spacing:0}
+body.em-web.ag3 .ag3-obj-l small{font-size:12.5px;color:#C2C7CD;white-space:nowrap}
+body.em-web.ag3 .ag3-obj-dif{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+body.em-web.ag3 .ag3-obj-dif b{font:600 16px/1.1 var(--fonte-num,inherit);white-space:nowrap}
+body.em-web.ag3 .ag3-obj-dif small{font-size:11.5px;color:#8B9096;white-space:nowrap}
+body.em-web.ag3 .ag3-obj-seta{flex:none;color:#8B9096;font-size:22px;line-height:1;align-self:center}
+body.em-web.ag3 .ag3-obj-conv{font:600 18px/1.2 Manrope,system-ui,sans-serif}
+/* o rodapé fica só com o aviso legal (Falar com a Mesa está no alto) */
+body.em-web.ag3 #p-agora .quem-rodape{display:none}
+/* barra de baixo em vidro (tipo Instagram) */
+body.em-web.ag3:not(.tela-simples) .tabs-wrap.doca .tabbar{background:rgba(30,32,36,.55);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.08),0 10px 30px rgba(0,0,0,.45);border:0}
+body.em-web.ag3 .ag3-obj-dif b.c-up{color:#FF5C5C}body.em-web.ag3 .ag3-obj-dif b.c-dn{color:#3DDC84}
+body.em-web.ag3 #p-agora .ag3-anotar{position:absolute;left:40px;bottom:30px;z-index:3;display:flex;align-items:center;gap:6px;height:28px;padding:0 11px 0 8px;border-radius:14px;border:1px dashed rgba(245,197,66,.7);background:rgba(14,15,17,.85);color:#F5C542;font:600 12px/1 Manrope,system-ui,sans-serif;cursor:pointer}
+body.em-web.ag3 #p-agora .ag3-anotar svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6}
+body.em-web.ag3 #p-agora .fita:not([data-modo="dia"]) .ag2-stats{display:none}
+/* 20/12 revisão contra a proposta aprovada */
+body.em-web.ag3 #p-agora .ag3-preco b{font-size:42px !important;font-weight:600;letter-spacing:-1.4px;line-height:1}
+body.em-web.ag3 #p-agora .ag3-preco .rs{font-size:18px !important}
+body.em-web.ag3 #p-agora .fig text.eixo-d{fill:#6C7177;font-family:var(--fonte-mono,ui-monospace,monospace);font-size:10.5px}
+body.em-web.ag3 #p-agora .fig .num-fato,body.em-web.ag3 #p-agora .fita-midia .pend-faixa,body.em-web.ag3 #p-agora .fig .fio-m{display:none}
+body.em-web.ag3 #p-agora .ag3-marcos{position:absolute;inset:0;pointer-events:none;z-index:2}
+body.em-web.ag3 #p-agora .ag3-fio{position:absolute;width:1px;background:#33373C;transform:translateX(-.5px)}
+body.em-web.ag3 #p-agora .ag3-fio-f{width:0;background:none;border-left:1.5px dotted #2F6BFF}
+body.em-web.ag3 #p-agora .ag3-marco{position:absolute;display:flex;align-items:flex-start;gap:5px;padding:0;border:0;background:none;pointer-events:auto;cursor:pointer;transform:translateX(-4px);color:#D7DADE;font:500 11px/1.25 var(--fonte-mono,ui-monospace,monospace);white-space:nowrap;text-align:left}
+body.em-web.ag3 #p-agora .ag3-marco > i{flex:none;width:7px;height:7px;border-radius:50%;background:#E9EDF2;margin-top:2px}
+body.em-web.ag3 #p-agora .ag3-marco small{display:block;font:inherit;color:#8B9096}
+body.em-web.ag3 #p-agora .ag3-marco.ag3-so-hora span{font-size:0}body.em-web.ag3 #p-agora .ag3-marco.ag3-so-hora small{font-size:11px}
+body.em-web.ag3 #p-agora .ag3-m-novo{color:#7EA2FF}body.em-web.ag3 #p-agora .ag3-m-novo > i{background:#7EA2FF;box-shadow:0 0 0 4px rgba(126,162,255,.22)}
+body.em-web.ag3 #p-agora .ag3-fecha{flex-direction:row-reverse;transform:translateX(4px);text-align:right;color:#7EA2FF;cursor:default}
+body.em-web.ag3 #p-agora .ag3-fecha small{color:#7EA2FF}body.em-web.ag3 #p-agora .ag3-fecha > i{background:#2F6BFF}
+body.em-web.ag3 #p-agora .ag3-leg .leg-ontem{font-family:var(--fonte-mono,ui-monospace,monospace);font-size:11px;color:#6C7177}
+body.em-web.ag3 .ag3-obj-v{font-size:28px !important;letter-spacing:-1px}
+body.em-web.ag3 .ag3-obj-v .un{font-size:16px !important}
+/* barra de baixo como na proposta: vidro, só o nome das abas, a aberta numa pílula de vidro mais clara */
+body.em-web.ag3:not(.tela-simples) .tabs-wrap.doca .tabbar{height:58px;border-radius:29px;padding:0 8px;align-items:center}
+body.em-web.ag3:not(.tela-simples) .tabs-wrap.doca .tab svg,body.em-web.ag3:not(.tela-simples) .tabs-wrap.doca .doca-antena,body.em-web.ag3:not(.tela-simples) .tabs-wrap.doca .doca-ind{display:none !important}
+body.em-web.ag3:not(.tela-simples) .tabs-wrap.doca .tab{flex:1;justify-content:center;font-weight:600;font-size:14px;color:#D7DADE;height:42px;border-radius:21px;background:none}
+body.em-web.ag3:not(.tela-simples) .tabs-wrap.doca .tab[aria-selected="true"]{background:rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.1);color:#fff}
+body.em-web.ag3 .ag3-fala small .ag3-h{font-style:normal;text-transform:none}
+/* 20/12 tarde: prévia v3 aprovada (agora-mista, escuro) */
+body.em-web.ag3 .popup-header .cab-falar{width:38px;height:38px;padding:0;border-radius:50%;background:none;box-shadow:0 0 0 1.5px #0E0F11,0 0 0 2.5px rgba(255,255,255,.12)}
+body.em-web.ag3 .popup-header .cab-falar img{width:38px;height:38px}
+body.em-web.ag3 .cab-dia{display:flex;align-items:center;gap:7px;font:400 12.5px/1 var(--fonte-mono,'Plex Mono',ui-monospace,monospace);color:#8B9096;white-space:nowrap}
+body.em-web.ag3 .cab-dia i{width:7px;height:7px;border-radius:50%;background:#5B8CFF}
+body.em-web.ag3.tela-simples .cab-dia{display:none}
+body.em-web.ag3 #p-agora .ag3-pq{margin:2px 0 0;padding:0;border:0;border-radius:0;background:none!important;box-shadow:none!important}
+body.em-web.ag3 #p-agora .ag3-pq-h{display:flex;width:100%;align-items:center;justify-content:space-between;padding:4px 0 0;border:0;background:none;color:#C9CDD2;cursor:pointer}
+body.em-web.ag3 #p-agora .ag3-pq-h b{display:flex;align-items:center;gap:7px;font:600 11px/1 var(--fonte-mono,'Plex Mono',ui-monospace,monospace);letter-spacing:.8px;text-transform:uppercase}
+body.em-web.ag3 #p-agora .ag3-pq-h span{font-size:12px;color:#8B9096}
+body.em-web.ag3 #p-agora .ag3-pq-c{display:flex;gap:12px;align-items:flex-start;margin-top:8px}
+body.em-web.ag3 #p-agora .ag3-slot{position:relative;top:auto;right:auto;flex:none;width:56px;min-height:60px;margin-top:30px}
+body.em-web.ag3 #p-agora .ag3-slot .sw{--sw-tam:56px !important}
+body.em-web.ag3 #p-agora .ag3-pq-t{flex:1;min-width:0}
+body.em-web.ag3 #p-agora .ag3-pq .conversa{margin:0!important;padding:0!important;border:0;height:auto!important;min-height:44px;max-height:96px;overflow:hidden}
+body.em-web.ag3 #p-agora .ag3-pq .cv-txt{font-family:Manrope,system-ui,sans-serif!important;font-weight:500;font-size:15px!important;line-height:1.36!important;color:#E9EDF2}
+body.em-web.ag3 #p-agora .ag3-pq .cv-txt b{font-weight:400}
+body.em-web.ag3 #p-agora .ag3-pq .conversa.cv-menor .cv-txt{font-size:14px!important}
+body.em-web.ag3 #p-agora .ag3-pq .cv-rot{font-size:11.5px;margin-bottom:7px}
+body.em-web.ag3 #p-agora .ag3-taxa{display:flex;justify-content:space-between;align-items:flex-end;margin-top:6px;padding-top:12px;border-top:1px solid rgba(255,255,255,.18)}
+body.em-web.ag3 #p-agora .ag3-n{display:flex;align-items:flex-start;font:300 46px/1 "Plex Serif",'IBM Plex Serif',Georgia,serif;letter-spacing:-1.2px;color:#F2F3F4}
+body.em-web.ag3 #p-agora .ag3-n small{font-size:15px!important;font-weight:400;line-height:1;font-family:Manrope,system-ui,sans-serif;letter-spacing:0;color:#8B9096;margin:5px 6px 0 0}
+body.em-web.ag3 #p-agora .ag3-v{text-align:right;font:400 12px/1.5 var(--fonte-mono,'Plex Mono',ui-monospace,monospace);color:#8B9096}
+body.em-web.ag3 #p-agora .ag3-v b{display:block;font:500 15px/1.3 var(--fonte-mono,'Plex Mono',ui-monospace,monospace)}
+body.em-web.ag3 #p-agora .ag3-v b.c-dn{color:#5EE0A0}body.em-web.ag3 #p-agora .ag3-v b.c-up{color:#FF6B6B}body.em-web.ag3 #p-agora .ag3-v b.c-eq{color:#C9CDD2}
+body.em-web.ag3 #p-agora .ag3-tag{position:absolute;z-index:3;font:600 11px/1 var(--fonte-mono,'Plex Mono',ui-monospace,monospace);background:#F2F3F4;color:#0E0F11;border-radius:5px;padding:4px 5px;pointer-events:none}
+body.em-web.ag3 #p-agora .ag3-guia{position:absolute;height:0;border-top:1px dashed rgba(139,144,150,.7);pointer-events:none;z-index:1}
+body.em-web.ag3 #p-agora .fig .agora-pt{fill:#5B8CFF;stroke:rgba(91,140,255,.25);stroke-width:10;paint-order:stroke}
+
+/* 20/12 tarde (Diego): texto do Por que mexeu? sem seta; embaixo o Entenda (sem título) com a seta para a Mesa */
+body.em-web.ag3 #p-agora .ag3-mot{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+body.em-web.ag3 #p-agora .ag3-mot li,body.em-web.ag3 #p-agora .ag3-mot-f{margin:0;font-family:"Plex Serif",'IBM Plex Serif',Georgia,serif;font-weight:300;font-size:16px;line-height:1.25;letter-spacing:-.1px;color:#F2F3F4}
+body.em-web.ag3 #p-agora .ag3-mot li b{font-family:Manrope,system-ui,sans-serif;font-weight:600;font-size:11.5px;letter-spacing:.4px;text-transform:uppercase;color:#8B9096;margin-right:4px}
+body.em-web.ag3 #p-agora .ag3-mot-f b{font-weight:400}
+body.em-web.ag3 #p-agora .ag3-ent{display:flex;align-items:center;gap:10px;margin:10px 0 0;padding:4px 0 2px 0;border-radius:0;background:none;box-shadow:none}
+body.em-web.ag3 #p-agora .ag3-ent-t{flex:1;min-width:0}
+body.em-web.ag3 #p-agora .ag3-ent .ag2-pregao{display:block;width:100%;margin:0;padding:0;border:0;background:none;text-align:left}
+body.em-web.ag3 #p-agora .ag3-ent-ir{flex:none;width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:50%;background:none;cursor:pointer}
+body.em-web.ag3 #p-agora .ag3-ent-ir .ag2-seta{width:16px;height:16px;fill:none;stroke:#7EA2FF;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* 20/12 tarde (Diego): Stories do dia (Mesa e depois Agenda), em tela cheia no grafite */
+#ag3-st{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;background:#0E0F11;color:#E9EDF2;padding:12px 20px calc(14px + env(safe-area-inset-bottom));font-family:Manrope,system-ui,sans-serif;animation:st-in .22s ease-out}
+@keyframes st-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+body.ag3-st-on .sw{visibility:hidden!important}
+#ag3-st .st-topo{position:relative;flex:none;padding-right:44px}
+#ag3-st .st-barras{display:flex;gap:4px;padding-top:6px}
+#ag3-st .st-barras i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.16)}
+#ag3-st .st-barras i.vis{background:rgba(255,255,255,.75)}
+#ag3-st .st-barras i.at{background:#7EA2FF}
+#ag3-st .st-barras i.sep{margin-left:8px}
+#ag3-st .st-rot{display:flex;justify-content:space-between;margin-top:8px;font:500 12px/1 'Plex Mono',ui-monospace,monospace;color:#8B9096}
+#ag3-st .st-x{position:absolute;right:-6px;top:-4px;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.08);display:grid;place-items:center;cursor:pointer}
+#ag3-st .st-x svg{width:18px;height:18px;fill:none;stroke:#E9EDF2;stroke-width:2;stroke-linecap:round}
+#ag3-st .st-c{flex:1;min-height:0;overflow-y:auto;padding:20px 0 10px;-webkit-overflow-scrolling:touch}
+#ag3-st .st-mesa .folha-eti,#ag3-st .st-eti{margin:0 0 12px!important;font:500 12.5px/1.3 'Plex Mono',ui-monospace,monospace!important;letter-spacing:.6px;text-transform:uppercase!important;color:#7EA2FF!important;text-align:left}
+#ag3-st .st-mesa,#ag3-st .st-mesa p{text-align:left!important}
+#ag3-st .st-mesa h3,#ag3-st .st-ag h3{margin:0 0 16px;font:300 29px/1.14 "Plex Serif",'IBM Plex Serif',Georgia,serif;letter-spacing:-.4px;color:#F2F3F4}
+#ag3-st .st-mesa *{color:inherit;border-color:rgba(255,255,255,.12)!important}
+#ag3-st .st-mesa p,#ag3-st .st-mesa li{color:#C9CDD2;font-size:15.5px;line-height:1.45}
+#ag3-st .st-mesa strong,#ag3-st .st-mesa b{color:#F2F3F4}
+#ag3-st .st-mesa .c-up,#ag3-st .st-mesa .up{color:#FF6B6B!important}
+#ag3-st .st-mesa .c-dn,#ag3-st .st-mesa .dn{color:#3DDC97!important}
+#ag3-st .st-mesa [class*="fi-num"] strong{font-size:34px}
+#ag3-st .st-mesa .nsm,#ag3-st .st-mesa [class*="card"],#ag3-st .st-mesa [class*="quadro"]{background:rgba(255,255,255,.04)!important;border-radius:16px}
+#ag3-st .st-mesa .nsm{padding:14px 16px;margin-top:16px}
+#ag3-st .st-mesa .nsm-bt{background:none;border:1px solid rgba(255,255,255,.25)!important;color:#E9EDF2;border-radius:18px;padding:8px 14px}
+#ag3-st .st-mesa .nsm-bt.nsm-escuro{background:#2FA866;border-color:#2FA866!important;color:#fff}
+#ag3-st .st-mesa .folha-ok{display:block;text-align:center;margin-top:14px;padding:13px;border-radius:24px;background:rgba(255,255,255,.08);color:#E9EDF2;text-decoration:none;font-weight:600}
+#ag3-st .st-mesa img{max-width:100%;border-radius:14px}
+#ag3-st .st-ag-h{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+#ag3-st .st-ag-h h3{margin:0}
+#ag3-st .st-fd{flex:none;width:62px;border-radius:12px;overflow:hidden;background:#F2F3F4;text-align:center}
+#ag3-st .st-fd b{display:block;background:#E5484D;color:#fff;font:700 11px/1 'Plex Mono',ui-monospace,monospace;text-transform:uppercase;padding:5px 0}
+#ag3-st .st-fd span{display:block;color:#0E0F11;font:600 20px/1 Manrope,system-ui,sans-serif;padding:8px 0 9px}
+#ag3-st .st-ag-d{margin:0;font-size:17px;line-height:1.45;color:#C9CDD2}
+#ag3-st .st-dep{margin:26px 0 6px;font:500 12px/1 'Plex Mono',ui-monospace,monospace;letter-spacing:.6px;text-transform:uppercase;color:#8B9096}
+#ag3-st .st-dep-l{list-style:none;margin:0;padding:0}
+#ag3-st .st-dep-l li{display:flex;gap:18px;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+#ag3-st .st-dep-l span{flex:none;width:56px;font:400 13px/1.4 'Plex Mono',ui-monospace,monospace;color:#8B9096}
+#ag3-st .st-dep-l b{font-weight:400;font-size:16px;line-height:1.35;color:#E9EDF2}
+#ag3-st .st-pe{flex:none;padding-top:8px}
+#ag3-st .st-fala{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+#ag3-st .st-spot{flex:none;width:58px;height:58px}
+#ag3-st .st-spot svg{width:100%;height:100%}
+#ag3-st .st-fala p{margin:0;flex:1;background:#F2F3F4;color:#0E0F11;border-radius:18px;padding:11px 14px;font-size:14.5px;line-height:1.35}
+#ag3-st .st-bts{display:flex;gap:10px}
+#ag3-st .st-bt{flex:1;height:48px;border-radius:24px;border:1px solid rgba(255,255,255,.3);background:none;color:#F2F3F4;font:600 15.5px/1 Manrope,system-ui,sans-serif;cursor:pointer}
+#ag3-st .st-bt.st-claro{background:#F2F3F4;border-color:#F2F3F4;color:#0E0F11}
+#ag3-st .st-mesa h3{margin:0 0 14px}
+#ag3-st .st-lead{margin:0 0 16px;font-size:17px!important;line-height:1.42!important;color:#C9CDD2}
+#ag3-st .st-nums{display:flex;border-top:1px solid rgba(255,255,255,.12);border-bottom:1px solid rgba(255,255,255,.12);margin:4px 0 18px}
+#ag3-st .st-nums span{flex:1;min-width:0;padding:12px 0 12px 14px;border-left:1px solid rgba(255,255,255,.12)}
+#ag3-st .st-nums span:first-child{padding-left:0;border-left:0}
+#ag3-st .st-nums small{display:block;font:400 12px/1 'Plex Mono',ui-monospace,monospace;color:#8B9096;margin-bottom:8px}
+#ag3-st .st-nums b{display:block;font:600 24px/1 Manrope,system-ui,sans-serif;color:#F2F3F4!important;letter-spacing:-.3px}
+#ag3-st .st-nums b.c-up{color:#FF6B6B!important}
+#ag3-st .st-nums b.c-dn{color:#3DDC97!important}
+#ag3-st .st-efe{margin:0 0 18px;font-size:17px!important;line-height:1.45!important;color:#C9CDD2}
+#ag3-st .st-mesa .ag3-obj{width:100%;margin:0}
+#ag3-st .st-fonte{margin:14px 0 0;font-size:12.5px!important;color:#8B9096!important}
+@keyframes ag3-pisca{0%,100%{opacity:1;filter:none}25%,75%{opacity:1;filter:drop-shadow(0 0 6px #7EA2FF) brightness(1.6)}50%{opacity:.55}}
+body.em-web.ag3 #p-agora .ag3-pisca{animation:ag3-pisca .85s ease-in-out 3}
+#ag3-st .st-foto{position:absolute;left:0;right:0;top:0;height:46%;background-size:cover;background-position:center;z-index:0;pointer-events:none}
+#ag3-st .st-foto:after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(14,15,17,.55) 0%,rgba(14,15,17,.25) 30%,rgba(14,15,17,.75) 70%,#0E0F11 100%)}
+#ag3-st .st-foto.st-faixa{background-position:22% center}
+#ag3-st .st-topo,#ag3-st .st-c,#ag3-st .st-pe{position:relative;z-index:1}
+#ag3-st.st-com-foto .st-c{padding-top:clamp(84px,16vh,150px)}
+#ag3-st.st-com-foto .st-rot{color:#C9CDD2}
+#ag3-st.st-com-foto .st-mesa h3{text-shadow:0 1px 14px rgba(0,0,0,.6)}
+#ag3-st .st-play{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 18px;padding:12px 14px;border:0;border-radius:18px;background:rgba(255,255,255,.08);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);text-align:left;cursor:pointer}
+#ag3-st .st-play img{width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none}
+#ag3-st .st-play span{flex:1;min-width:0}
+#ag3-st .st-play b{display:block;font:600 17px/1.2 Manrope,system-ui,sans-serif;color:#F2F3F4}
+#ag3-st .st-play small{display:block;margin-top:4px;font-size:13px;color:#A9AEB4}
+#ag3-st .st-play-bt{flex:none;width:46px;height:46px;border-radius:50%;background:#2FA866;position:relative}
+#ag3-st .st-play-bt:after{content:"";position:absolute;left:18px;top:14px;border-left:14px solid #fff;border-top:9px solid transparent;border-bottom:9px solid transparent}
+#ag3-st .st-nums b:not(.c-up):not(.c-dn){color:#F2F3F4!important}
+/* 21/12 (Diego): aba Objetivo da reformulação (prévia agora-v7 aprovada), com a trajetória real desde a anotação */
+body.ag3-meu .sw{visibility:hidden}
+body.ag3 #p-meu .mu3-tit{font:600 24px/1.1 Manrope,system-ui,sans-serif;letter-spacing:-.02em;color:#F2F3F4;margin:-6px 0 10px}
+body.ag3 .mu3-hero{display:block;width:100%;text-align:left;border:1px solid rgba(255,255,255,.07);border-radius:22px;padding:16px 16px 13px;color:#F2F3F4;cursor:pointer;
+  background:radial-gradient(120% 90% at 85% 85%,rgba(43,84,180,.32),rgba(43,84,180,0) 60%),linear-gradient(180deg,#1E2228,#14171B)}
+body.ag3 .mu3-l1{display:flex;justify-content:space-between;gap:10px;font:500 11.5px/1 "Plex Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.06em;color:#A9AFB7}
+body.ag3 .mu3-v{display:block;margin:10px 0 4px;font:600 40px/1 Manrope,system-ui,sans-serif;letter-spacing:-.02em;color:#fff}
+body.ag3 .mu3-v small{font-size:22px;font-weight:500;color:#C9CED4;margin-right:4px}
+body.ag3 .mu3-hoje{display:block;font:500 14.5px/1.35 Manrope,system-ui,sans-serif;color:#C9CED4}
+body.ag3 .mu3-hoje b{color:#fff;font-weight:700}
+body.ag3 .mu3-g{position:relative;display:block;height:70px;margin:12px 0 6px}
+body.ag3 .mu3-g svg{display:block;width:100%;height:100%;overflow:visible}
+body.ag3 .mu3-g-anot{stroke:rgba(233,237,242,.35);stroke-width:1.2;stroke-dasharray:2 4;vector-effect:non-scaling-stroke}
+body.ag3 .mu3-g-al{stroke:#F2C94C;stroke-width:1.4;stroke-dasharray:6 5;vector-effect:non-scaling-stroke}
+body.ag3 .mu3-g-pt{position:absolute;width:8px;height:8px;border-radius:50%;margin:-4px 0 0 -4px;box-shadow:0 0 0 3px rgba(255,255,255,.12)}
+body.ag3 .mu3-g-fora{position:absolute;right:0;top:-4px;font:500 10.5px/1 "Plex Mono",monospace;color:#F2C94C}
+body.ag3 .mu3-g-x{position:absolute;left:0;right:0;bottom:-16px;display:flex;justify-content:space-between;font:400 10.5px/1 "Plex Mono",monospace;color:#7E858D}
+body.ag3 .mu3-pe{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:20px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08);font:500 13px/1.2 "Plex Mono",ui-monospace,monospace}
+body.ag3 .mu3-pe b{font-weight:500}body.ag3 .mu3-pe small{font-size:12.5px;color:#A9AFB7}
+body.ag3 .mu3-pe .c-up,body.ag3 .mu3-se .c-up{color:#FF6B6B}body.ag3 .mu3-pe .c-dn,body.ag3 .mu3-se .c-dn{color:#3DDC97}body.ag3 .mu3-pe .c-eq{color:#C9CED4}
+body.ag3 .mu3-duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+body.ag3 .mu3-c{display:block;text-align:left;border:1px solid rgba(255,255,255,.07);border-radius:18px;background:#17191C;padding:12px 13px 12px;color:#F2F3F4;min-width:0}
+body.ag3 button.mu3-c{cursor:pointer;width:100%}
+body.ag3 .mu3-c-h{display:flex;justify-content:space-between;align-items:flex-start;min-height:34px}
+body.ag3 .mu3-rot{display:block;font:500 11px/1.2 "Plex Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.06em;color:#A9AFB7}
+body.ag3 .mu3-rot-al{color:#F2C94C}
+body.ag3 .mu3-c b{display:block;font:600 16px/1.25 Manrope,system-ui,sans-serif;color:#F2F3F4;margin-top:2px}
+body.ag3 .mu3-c b.mu3-conv{color:#3DDC97}
+body.ag3 .mu3-c small{display:block;margin-top:4px;font:500 12.5px/1.3 Manrope,system-ui,sans-serif;color:#A9AFB7}
+body.ag3 .mu3-anel{width:34px;height:34px;transform:rotate(-90deg)}
+body.ag3 .mu3-anel-f{fill:none;stroke:rgba(255,255,255,.1);stroke-width:5}
+body.ag3 .mu3-anel-v{fill:none;stroke-width:5;stroke-linecap:round}
+body.ag3 .mu3-anel.al .mu3-anel-v{stroke:#F2C94C}body.ag3 .mu3-anel.ck .mu3-anel-v{stroke:#3DDC97}
+body.ag3 .mu3-se .mu3-c{padding:10px 13px}body.ag3 .mu3-se .mu3-c b{font:600 19px/1 Manrope,system-ui,sans-serif;margin-top:6px}
+body.ag3 .mu3-se .mu3-rot{text-transform:none;letter-spacing:0;font-size:12px}
+body.ag3 .mu3-fala{display:flex;align-items:center;gap:10px;margin:14px 0 6px}
+body.ag3 .mu3-spot{flex:none;width:54px;height:54px}body.ag3 .mu3-spot svg{width:100%;height:100%}
+body.ag3 .mu3-fala p{margin:0;flex:1;background:#F2F3F4;color:#0E0F11;border-radius:18px;padding:10px 13px;font:500 14px/1.35 Manrope,system-ui,sans-serif}
+body.ag3 .mu3-vazio b{display:block;font:600 22px/1.2 Manrope,system-ui,sans-serif}body.ag3 .mu3-vazio p{color:#C9CED4;font-size:14.5px}
+body.ag3 .mu3-outras{margin-top:26px}
+/* 21/12 (Diego: "as pessoas veem as coisas em blocos", ideia liquid glass): a Agora nova em três blocos de vidro.
+   O vão do $pot ao lado do "Por que mexeu?" só ocupa lugar quando ele está lá (antes ficava uma coluna vazia). */
+body.em-web.ag3 #p-agora .ag3-bloco{position:relative;border-radius:22px;padding:12px 14px 12px!important;margin:0 0 10px!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.028))!important;border:1px solid rgba(255,255,255,.09)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 10px 30px rgba(0,0,0,.25)!important;-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%)}
+body.em-web.ag3 #p-agora .ag3-pq-c{margin-top:6px}
+body.em-web.ag3 #p-agora .ag3-ent{border-top:1px solid rgba(255,255,255,.07)!important;margin-top:8px;padding-top:8px!important}
+body.em-web.ag3 #p-agora .ag3-b-dolar{padding:10px 12px 8px!important}
+body.em-web.ag3 .cab-bts .cab-ajuda{display:flex;align-items:center;justify-content:center;border-radius:50%;color:#C9CDD2}
+body.em-web.ag3 .cab-bts .cab-ajuda svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+body.em-web.ag3 #p-agora .ag3-b-dolar .ag3-taxa{border-top:0;padding-top:0;margin-top:0}
+body.em-web.ag3 #p-agora .ag3-bloco{margin-bottom:8px!important}
+body.em-web.ag3 #p-agora .ag3-pq{padding:10px 14px 8px!important}
+body.em-web.ag3 #p-agora .ag3-bloco{margin-bottom:6px!important}
+body.em-web.ag3 #p-agora .ag3-pq{padding:8px 14px 6px!important}
+body.em-web.ag3 #p-agora .ag3-b-dolar{padding:8px 12px 6px!important}
+body.em-web.ag3 #p-agora .ag3-ent{margin-top:6px;padding-top:6px!important}
+body.em-web.ag3 #p-agora .ag3-pq-c{margin-top:4px}
+body.em-web.ag3 #p-agora .ag3-pq-h{padding-top:0}
+body.em-web.ag3 #p-agora .ag3-mot li,body.em-web.ag3 #p-agora .ag3-mot-f{font-size:15.5px;line-height:1.22}
+/* 21/12 (Diego): alerta da Agora nova numa folha branca, no desenho aprovado, com "Outro valor" e Confirmar */
+.fa3{background:#FBFAF7;border-radius:24px;padding:14px 16px 12px;color:#17191B}
+.fa3-cab{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:6px}
+.fa3-spot{display:block;width:58px;height:58px}
+.fa3-spot svg{width:100%;height:100%;overflow:visible}
+.fa3-tit{margin:0 0 8px;font:400 27px/1.14 "Plex Serif",'IBM Plex Serif',Georgia,serif;letter-spacing:-.01em;color:#17191B}
+.fa3-txt{margin:0 0 14px;font:400 15px/1.4 Manrope,system-ui,sans-serif;color:#5F5B54}
+.fa3-ats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fa3-at{display:flex;flex-direction:column;align-items:center;gap:2px;border:1.5px solid #E3DFD7;background:#fff;border-radius:16px;padding:10px 4px 9px;font:600 13px/1.1 Manrope,system-ui,sans-serif;color:#7A766E;cursor:pointer}
+.fa3-at b{font:600 17px/1.1 'Plex Mono','IBM Plex Mono',ui-monospace,monospace;color:#17191B}
+.fa3-at.on{border-color:#E8B91C;background:#FFF6D6;color:#8A6A00}
+.fa3-at:disabled{opacity:.45}
+.fa3-rot{margin:14px 0 6px;font:600 12.5px/1 Manrope,system-ui,sans-serif;color:#7A766E}
+.fa3-campo{display:flex;align-items:center;gap:8px}
+.fa3-campo label{flex:1;display:flex;align-items:baseline;justify-content:center;gap:6px;background:#F1EEE8;border-radius:16px;padding:9px 10px}
+.fa3-campo label span{font:600 15px Manrope,system-ui,sans-serif;color:#7A766E}
+.fa3-campo input{width:6.2ch;border:0;background:none;outline:0;text-align:center;font:600 24px/1.1 'Plex Mono','IBM Plex Mono',ui-monospace,monospace;color:#17191B;padding:0}
+.fa3-pa{flex:0 0 46px;height:46px;border-radius:50%;border:1.5px solid #E3DFD7;background:#fff;display:grid;place-items:center;cursor:pointer}
+.fa3-pa svg{width:20px;height:20px;fill:none;stroke:#17191B;stroke-width:2;stroke-linecap:round}
+.fa3-agora{margin:8px 0 0;text-align:center;font:500 13px Manrope,system-ui,sans-serif;color:#7A766E}
+.fa3-msg{margin:6px 0 0;min-height:0;font:600 13.5px/1.35 Manrope,system-ui,sans-serif;color:#B4261A}
+.fa3-msg:empty{display:none}
+.fa3-ok{display:block;width:100%;margin:12px 0 0;border:0;border-radius:999px;background:#17A35A;color:#fff;padding:15px 12px;font:700 16px/1.1 Manrope,system-ui,sans-serif;cursor:pointer}
+.fa3-ok:disabled{opacity:.5}
+.fa3-leve,.fa3-link{display:block;width:100%;margin:4px 0 0;border:0;background:none;padding:12px;font:600 15px Manrope,system-ui,sans-serif;color:#5F5B54;cursor:pointer}
+.fa3-link{color:#17191B;text-decoration:underline;text-underline-offset:3px}
+.fa3-lista{border-top:1px solid #ECE9E3;margin-top:6px}
+.fa3-li{display:flex;align-items:center;justify-content:space-between;padding:8px 0;font:500 14.5px Manrope,system-ui,sans-serif;color:#3A3832}
+.fa3-li b{font-family:'Plex Mono','IBM Plex Mono',ui-monospace,monospace}
+.fa3-li button{border:1px solid #E3DFD7;background:#fff;border-radius:999px;padding:6px 12px;font:600 13px Manrope,system-ui,sans-serif;color:#5F5B54}
+.fa3-nota{margin:8px 0 0;text-align:center;font:400 12px/1.35 Manrope,system-ui,sans-serif;color:#8C887F}
+.fa3-feito{margin:0 0 6px;font:700 14px Manrope,system-ui,sans-serif;color:#17A35A}
+/* 21/12 (Diego): Mesa e Agenda da versão nova. Destaque no alto (Expectativa + áudio; na Agenda, o próximo evento),
+   lista em vidro; tocar abre os Stories naquele item. Sem botão de enviar na lista (o Enviar fica nos Stories). */
+body.ag3 .me3-lista,body.ag3 .me3-hero,body.ag3 .vm3-dest,body.ag3 .me3-audio{border-radius:22px;background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.028));border:1px solid rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 10px 30px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%)}
+body.ag3 .me3-dest{display:flex;flex-direction:column;gap:8px;margin:0 0 10px}
+body.ag3 .me3-hero{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;text-align:left;width:100%;padding:118px 16px 14px;color:#F2F4F6;cursor:pointer;font:inherit}
+body.ag3 .me3-foto{position:absolute;inset:0 0 auto 0;height:170px;background-size:cover;background-position:center 35%;opacity:.9}
+body.ag3 .me3-foto::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,12,15,0) 20%,rgba(17,20,24,.75) 62%,#15181C 100%)}
+body.ag3 .me3-hero>*:not(.me3-foto){position:relative}
+body.ag3 .me3-eti{font:600 12px/1.2 'Plex Mono','IBM Plex Mono',ui-monospace,monospace;color:#9FB8D6;letter-spacing:.02em}
+body.ag3 .me3-tit{margin:6px 0 0;font:300 23px/1.18 "Plex Serif",'IBM Plex Serif',Georgia,serif;color:#fff;letter-spacing:-.01em}
+body.ag3 .me3-termo{display:flex;gap:16px;margin-top:12px}
+body.ag3 .me3-termo span{display:flex;flex-direction:column;gap:2px}
+body.ag3 .me3-termo small{font:600 11px Manrope,system-ui,sans-serif;color:#8C939C}
+body.ag3 .me3-termo b{font:500 15px 'Plex Mono','IBM Plex Mono',ui-monospace,monospace;color:#E9EDF2}
+body.ag3 .me3-ver{display:inline-flex;align-items:center;gap:4px;margin-top:12px;font:700 13.5px Manrope,system-ui,sans-serif;color:#7FD9A6}
+body.ag3 .me3-ver .ag2-seta{width:12px;height:12px;stroke:currentColor}
+body.ag3 .me3-audio{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;color:#F2F4F6;text-align:left;font:inherit;cursor:pointer}
+body.ag3 .me3-audio img{width:44px;height:44px;border-radius:12px;object-fit:cover;flex:none}
+body.ag3 .me3-audio>span:not(.me3-dur){flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+body.ag3 .me3-audio small{font:600 12px Manrope,system-ui,sans-serif;color:#9AA3AD}
+body.ag3 .me3-audio b{font:650 15.5px/1.2 Manrope,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.ag3 .me3-dur{font:500 13px 'Plex Mono','IBM Plex Mono',ui-monospace,monospace;color:#9AA3AD}
+body.ag3 .me3-play{flex:none;width:40px;height:40px;border-radius:50%;background:#17A35A;position:relative}
+body.ag3 .me3-play::after{content:"";position:absolute;left:15px;top:12px;border-style:solid;border-width:8px 0 8px 13px;border-color:transparent transparent transparent #fff}
+body.ag3 .me3-lista{padding:4px 14px;margin:0 0 10px}
+body.ag3 .me3-h{display:flex;align-items:baseline;justify-content:space-between;margin:10px 0 4px;font:700 15px Manrope,system-ui,sans-serif;color:#E9EDF2;letter-spacing:0;text-transform:none}
+body.ag3 .me3-h small{font:500 12.5px Manrope,system-ui,sans-serif;color:#8C939C}
+body.ag3 .me3-li{display:grid;grid-template-columns:44px minmax(0,1fr) 14px;gap:10px;align-items:start;width:100%;padding:12px 0;border:0;border-top:1px solid rgba(255,255,255,.07);background:none;color:#E9EDF2;text-align:left;font:inherit;cursor:pointer}
+body.ag3 .me3-h+.me3-li,body.ag3 .vm3-sec+.me3-li{border-top:0}
+body.ag3 .me3-li>.me3-h{margin:1px 0 0;font:500 13px 'Plex Mono','IBM Plex Mono',ui-monospace,monospace;color:#9AA3AD;display:block}
+body.ag3 .me3-c{display:flex;flex-direction:column;gap:3px;min-width:0}
+body.ag3 .me3-c small{font:600 11.5px Manrope,system-ui,sans-serif;color:#8C939C}
+body.ag3 .me3-c small .vm-pais{font-size:11.5px}
+body.ag3 .me3-c b{font:650 15.5px/1.28 Manrope,system-ui,sans-serif;color:#F2F4F6}
+body.ag3 .me3-c em{font:400 13.5px/1.35 Manrope,system-ui,sans-serif;font-style:normal;color:#A9B0B8;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body.ag3 .me3-c em strong{color:#E9EDF2}
+body.ag3 .me3-c i{font:400 12px 'Plex Mono','IBM Plex Mono',ui-monospace,monospace;font-style:normal;color:#7E8690}
+body.ag3 .me3-li>.ag2-seta{width:12px;height:12px;margin-top:6px;stroke:#6E7680}
+body.ag3 .me3-li.feito b{color:#C9CFD6}
+body.ag3 .vm3-sec{display:flex;align-items:center;gap:10px;margin:10px 0 2px}
+body.ag3 .vm3-sec .me3-h{flex:1;margin:0;flex-direction:column;align-items:flex-start;gap:2px}
+body.ag3 .vm3-dest{display:block;width:100%;margin:12px 0 10px;padding:14px 16px;color:#F2F4F6;text-align:left;font:inherit;cursor:pointer}
+body.ag3 .vm3-dest.vazio{cursor:default}
+body.ag3 .vm3-dh{display:flex;align-items:center;gap:10px;font-size:12.5px}
+body.ag3 .vm3-dh>span:first-child{font-weight:700;color:#7FA9DA;text-transform:uppercase;letter-spacing:.06em;font-size:11.5px}
+body.ag3 .vm3-dh .cd{margin-left:auto;display:inline-flex;align-items:center;gap:5px;color:#A9B0B8;white-space:nowrap}
+body.ag3 .vm3-dh .cd svg{width:13px;height:13px}
+body.ag3 .vm3-dest .vm-nome{font:300 22px/1.2 "Plex Serif",'IBM Plex Serif',Georgia,serif;letter-spacing:-.01em}
+body.ag3 .vm3-desc{display:block;margin-top:10px;font:400 14px/1.45 Manrope,system-ui,sans-serif;color:#A9B0B8}
+/* 21/12: "Por que mexeu?" longo no iPhone 16: primeiro aperta os espaços, depois cada motivo fica em até 3 linhas (o gráfico não encolhe) */
+body.em-web.ag3 #p-agora .ag3-pq.ag3-aperta{padding-top:6px!important;padding-bottom:4px!important}
+body.em-web.ag3 #p-agora .ag3-pq.ag3-aperta .ag3-mot li{line-height:1.18}
+body.em-web.ag3 #p-agora .ag3-pq.ag3-aperta .ag3-ent{margin-top:4px;padding-top:4px}
+body.em-web.ag3 #p-agora .ag3-pq.ag3-aperta2 .ag3-mot li{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
