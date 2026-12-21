@@ -1044,9 +1044,11 @@
     });
     return { pg: pg, uso: uso };
   }
-  function paginasMesaAg3(k, el, foto, seta) { // seta = altura da linha da seta nas telas que continuam (0 = assunto de uma tela só)
+  function paginasMesaAg3(k, el, foto, seta, comObj) { // seta = altura da linha da seta nas telas que continuam (0 = assunto de uma tela só)
     seta = seta || 0;
     var h = historiaMesaAg3(k); if (!h) return ['<div class="st-mesa"></div>'];
+    // comObj: o Meu objetivo não coube na folga de nenhuma tela; entra na conta das telas, antes da explicação (o Story de dado nunca fica sem ele)
+    if (comObj) { var iE = 0; while (iE < h.u.length && !h.u[iE].nova && !h.u[iE].pe) iE++; h.extra = h.extra.filter(function (e) { if (e.obj) h.u.splice(iE, 0, e); return !e.obj; }); }
     var cab = '<p class="st-eti">' + h.eti.map(esc).join(' · ') + '</p><h3>' + esc(h.tit) + '</h3>', cont = '<p class="st-eti">2 de 3</p>';
     // mede no próprio Story, com a mesma largura e letra. Testa a letra normal e a um pouco mais junta (st-justo), e a foto
     // maior ou menor: fica com a que dá menos telas e, no empate, com a mais folgada
@@ -1066,6 +1068,7 @@
     h.extra.slice().sort(function (a, b) { return (b.obj ? 1 : 0) - (a.obj ? 1 : 0); }).forEach(function (e) { e.a = med(e.h); e.em = livre[z] + (z ? 0 : folga) >= e.a ? z : livre[0] + folga >= e.a ? 0 : -1; if (e.em >= 0) livre[e.em] -= e.a; });
     if (livre[0] < 0) pad = Math.max(36, pad + livre[0]);
     c.removeChild(m);
+    if (!comObj && h.extra.some(function (e) { return e.obj && e.em < 0; })) return paginasMesaAg3(k, el, foto, seta, true);
     var nt = r.pg.length;
     return r.pg.map(function (l, i) {
       var ex = h.extra.filter(function (e) { return e.em === i; }), un = function (q, z) { return '<div class="st-u' + (q.nova && z ? ' st-fio' : '') + '">' + q.h + '</div>'; }, pe = l.filter(function (q) { return q.pe; });
