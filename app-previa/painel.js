@@ -1115,6 +1115,8 @@
   }
   // a mesma seta fina das imagens do Enviar: "este assunto continua". A última tela do assunto não tem
   var SETA_ST = '<div class="st-segue" role="img" aria-label="Este assunto continua na próxima tela"><svg viewBox="0 0 56 18" width="56" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 9h53M46 1.5 54 9l-8 7.5"/></svg></div>';
+  // a fala mais comprida do $pot nos Stories: as telas são medidas com ela, para nenhuma fala tomar o lugar do texto
+  var FALA_MAIOR = 'Toque à direita para continuar. Para pular o assunto, deslize para o lado.';
   function mostrarStoryAg3() {
     var st = ST_AG3; if (!st) return;
     var sl = st.sl, s = sl[st.i], nm = sl.filter(function (x) { return x.tipo === 'mesa'; }).length, ehC = s.tipo === 'caro', na = ehC ? 0 : sl.length - nm, ehM = s.tipo === 'mesa';
@@ -1122,7 +1124,7 @@
     var corpo = '', fala = '', bts = '', foto = null, pgs = null, np = 1, pg = 0;
     if (ehM && !s.midia) {
       // as telas do assunto são medidas dentro do Story, com o pé do mesmo tamanho; st.pg = -1 é "a última" (voltando do seguinte)
-      foto = fotoStoryAg3(s.chave); st.el.innerHTML = '<div class="st-topo"><div class="st-barras"><i></i></div><div class="st-rot"><span>Mesa</span></div></div><div class="st-c"></div><div class="st-pe"><div class="st-fala"><span class="st-spot"></span><p>Toque à direita para o próximo, à esquerda para voltar.</p></div><div class="st-bts"><button type="button" class="st-bt">Enviar</button></div></div>';
+      foto = fotoStoryAg3(s.chave); st.el.innerHTML = '<div class="st-topo"><div class="st-barras"><i></i></div><div class="st-rot"><span>Mesa</span></div></div><div class="st-c"></div><div class="st-pe"><div class="st-fala"><span class="st-spot"></span><p>' + FALA_MAIOR + '</p></div><div class="st-bts"><button type="button" class="st-bt">Enviar</button></div></div>';
       pgs = paginasMesaAg3(s.chave, st.el, !!(foto && foto.url));
       // 21/12 (Diego): seta nas telas que continuam. Ela ocupa 28 px no pé, e só a última tela, sem seta, usa a altura toda
       if (pgs.length > 1) pgs = paginasMesaAg3(s.chave, st.el, !!(foto && foto.url), 28);
@@ -1135,7 +1137,7 @@
       if (s.midia) { corpo = slideAudioAg3(s.midia); marcarAberto('md:' + s.midia.id); foto = { url: 'imagens/atalho-microfone.jpg' }; }
       else { corpo = pgs[pg].h; marcarAberto(s.chave); if (pg) foto = null; }
       fala = s.midia ? 'Toque no play para ouvir aqui. Para sair, toque no X ou deslize para baixo.' : st.i === 0 ? 'Toque do lado para passar.' + (na ? ' Depois da Mesa vem a Agenda.' : '') : st.i === nm - 1 && na ? 'Depois deste, a Agenda do dia.' : 'Toque à direita para o próximo, à esquerda para voltar.';
-      if (np > 1 && pg < np - 1) fala = pgs[pg + 1].saber ? 'Toque à direita e eu explico o que é e por que importa.' : 'Toque à direita para continuar. Para pular o assunto, deslize para o lado.';
+      if (np > 1 && pg < np - 1) fala = pgs[pg + 1].saber ? 'Toque à direita e eu explico o que é e por que importa.' : FALA_MAIOR;
       // 21/12 (Diego: "sobre o envio do áudio, sim"): o Story do áudio também tem o Enviar (imagem e vídeo do áudio)
     // 21/12 (Diego, prévia anotada): o play do cartão toca o áudio aqui mesmo; embaixo, "Ver no gráfico" e "Enviar"
     bts = s.midia ? '<button type="button" class="st-bt st-claro" data-st-grafico>Ver no gráfico</button>' + (EM_WEB && window.SpotCartaoImagem ? '<button type="button" class="st-bt" data-st-enviar>Enviar</button>' : '') :
