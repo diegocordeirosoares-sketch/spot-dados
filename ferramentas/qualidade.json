@@ -213,6 +213,12 @@
       "area": "compartilhar"
     },
     {
+      "nome": "Aba Objetivo da reformulação (prévia): trajetória real do dólar desde a anotação, alerta, checklist, 1%, cabe acima da doca (21/12)",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-objetivo-novo.js",
+      "nivel": "critico",
+      "area": "telas"
+    },
+    {
       "nome": "Banco de imagens por tipo, Meta Selic e Focus (14/12)",
       "cmd": "node ferramentas/teste-banco-imagens.js",
       "nivel": "critico",

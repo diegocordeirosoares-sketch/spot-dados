@@ -4045,6 +4045,7 @@
     if (x.focus) EXTRA.focus = x.focus;
     if (!estado.dados) return;
     if (estado.aba === 'agora') { desenharGrafico(); renderFitaLista(); }
+    if (AG3 && estado.aba === 'meu') try { renderMeu(estado.dados); } catch (e) {}
     // 18/12: as datas guardadas do Fechamento chegam depois da primeira montagem da Consulta
     try { renderConsulta(estado.dados); } catch (e) {}
     renderMesa(estado.dados);
@@ -4078,6 +4079,7 @@
     if (aba === 'agora') desenharGrafico();
     if (aba === 'consulta') lerConsulta(true);
     if (aba === 'meu' && estado.dados) renderMeu(estado.dados);
+    document.body.classList.toggle('ag3-meu', AG3 && aba === 'meu');
     if (AG2) try { figuraMeu(aba === 'meu' || (aba === 'agora' && telaSimples())); } catch (e) {}
     if (aba !== 'meu') { estado.ckConta = null; estado.muAberto = ''; }
     document.body.classList.remove('rolou-meu');
@@ -5962,7 +5964,113 @@
     var f = e.itens.filter(function (x) { return x.ok; }).length;
     return '<small class="mu-ct-ck">Checklist ' + f + ' de ' + e.itens.length + '</small>';
   }
+  // 21/12 (Diego): a aba Objetivo da reformulação, como a prévia aprovada (agora-v7): um objetivo só, grande, com o
+  // mini gráfico da TRAJETÓRIA REAL do dólar desde o dia em que a pessoa anotou (não é ilustração): a cotação anotada,
+  // o fechamento de cada dia útil depois dela (dias guardados do app; sem eles, a PTAX do arquivo do ano) e o dólar de
+  // agora. A linha na cor do bolso; a linha amarela tracejada é o alerta; a cinza pontilhada, a cotação anotada.
+  // Embaixo: Meu alerta e Checklist com anel, "se o dólar subir/cair 1%" e o $pot com a figura do lado na cabeça.
+  function trajetoriaObjetivo(p, cot) {
+    if (!p || !p.cotAnotada || cot == null) return [];
+    var emT = p.em ? +new Date(p.em) : 0, d0 = emT ? F.dataISO(new Date(emT).toISOString()) : null, hoje = hojeBR(), pts = [];
+    if (!d0 || d0 > hoje) return [];
+    pts.push({ t: emT, v: p.cotAnotada });
+    if (d0 === hoje) {
+      // anotou hoje: a linha do dia depois da anotação
+      ((estado.dados && estado.dados.serie) || []).forEach(function (x) { var t = +new Date(x.em); if (x.valor != null && t > emT) pts.push({ t: t, v: x.valor }); });
+    } else {
+      var ano = {}; ((EXTRA.ano && EXTRA.ano.pontos) || []).forEach(function (x) { if (x && x.d && x.v != null) ano[x.d] = x.v; });
+      var dias = {}; Object.keys(EXTRA.dias || {}).forEach(function (iso) { var dd = EXTRA.dias[iso], sr = (dd && dd.serie) || [], u = sr.length ? sr[sr.length - 1].valor : dd && dd.cotacao && dd.cotacao.valor; if (u != null) dias[iso] = u; });
+      var k = new Date(d0 + 'T12:00:00-03:00'), fim = new Date(hoje + 'T12:00:00-03:00');
+      for (k = new Date(+k + 864e5); k < fim; k = new Date(+k + 864e5)) {
+        var iso = k.toISOString().slice(0, 10), w = k.getUTCDay(); if (w === 0 || w === 6) continue;
+        var v = dias[iso] != null ? dias[iso] : ano[iso]; if (v != null) pts.push({ t: +new Date(iso + 'T17:00:00-03:00'), v: v });
+      }
+      // e o caminho de hoje (até 12 pontos da linha do dia)
+      var sh = ((estado.dados && estado.dados.serie) || []).filter(function (x) { return x.valor != null && F.dataISO(x.em) === hoje; }), passo = Math.max(1, Math.ceil(sh.length / 12));
+      sh.forEach(function (x, i) { if (i % passo === 0) pts.push({ t: +new Date(x.em), v: x.valor }); });
+    }
+    pts.push({ t: Date.now(), v: cot });
+    return pts;
+  }
+  function graficoObjetivo(p, cot, al, cls) {
+    var pts = trajetoriaObjetivo(p, cot); if (pts.length < 2) return '';
+    var W = 320, H = 92, vs = pts.map(function (x) { return x.v; }).concat([p.cotAnotada]), lo = Math.min.apply(null, vs), hi = Math.max.apply(null, vs);
+    // o alerta entra na escala só se estiver perto (até o dobro da faixa); longe, vira uma seta na borda
+    var alV = al ? al.valor : null, faixa = Math.max(hi - lo, cot * 0.002), alDentro = alV != null && alV >= lo - faixa && alV <= hi + faixa;
+    if (alDentro) { lo = Math.min(lo, alV); hi = Math.max(hi, alV); }
+    var pad = (hi - lo) * 0.12 || cot * 0.001; lo -= pad; hi += pad;
+    var t0 = pts[0].t, t1 = pts[pts.length - 1].t, X = function (t) { return ((t - t0) / ((t1 - t0) || 1) * (W - 8) + 2).toFixed(1); }, Y = function (v) { return (H - 4 - (v - lo) / (hi - lo) * (H - 8)).toFixed(1); };
+    var d = pts.map(function (x, i) { return (i ? 'L' : 'M') + X(x.t) + ' ' + Y(x.v); }).join(''), ult = pts[pts.length - 1];
+    var cor = cls === 'up' ? '#FF6B6B' : '#3DDC97';
+    var alL = alDentro ? '<line x1="0" x2="' + W + '" y1="' + Y(alV) + '" y2="' + Y(alV) + '" class="mu3-g-al"/>' : '';
+    var alS = alV != null && !alDentro ? '<span class="mu3-g-fora">alerta ' + (alV < lo ? '↓' : '↑') + ' ' + F.num(alV, 3) + '</span>' : '';
+    var ini = p.em ? new Date(p.em) : null, iniTxt = ini ? (F.dataISO(ini.toISOString()) === hojeBR() ? 'anotado ' + horaDe(ini.toISOString()) : F.dataISO(ini.toISOString()).slice(8, 10) + '/' + F.dataISO(ini.toISOString()).slice(5, 7)) : '';
+    return '<span class="mu3-g" aria-hidden="true" data-pts="' + pts.length + '" data-ini="' + pts[0].v + '" data-fim="' + ult.v + '" data-vals="' + pts.map(function (x) { return x.v; }).join(' ') + '"><svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' +
+      '<line x1="0" x2="' + W + '" y1="' + Y(p.cotAnotada) + '" y2="' + Y(p.cotAnotada) + '" class="mu3-g-anot"/>' + alL +
+      '<path d="' + d + '" fill="none" stroke="' + cor + '" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>' +
+      '<i class="mu3-g-pt" style="left:' + (X(ult.t) / W * 100).toFixed(2) + '%;top:' + (Y(ult.v) / H * 100).toFixed(2) + '%;background:' + cor + '"></i>' + alS +
+      '<span class="mu3-g-x"><small>' + esc(iniTxt) + '</small><small>agora</small></span></span>';
+  }
+  function anelMu3(frac, cls) {
+    var R0 = 21, C0 = 2 * Math.PI * R0;
+    return '<svg class="mu3-anel ' + cls + '" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="' + R0 + '" class="mu3-anel-f"/><circle cx="26" cy="26" r="' + R0 + '" class="mu3-anel-v" stroke-dasharray="' + (C0 * Math.max(0, Math.min(1, frac))).toFixed(1) + ' ' + C0.toFixed(1) + '"/></svg>';
+  }
+  function falaObjetivo(p, cot, al) {
+    if (!p) return 'Anote o valor e a data da sua conta em dólar. Eu mostro quanto ela vale em reais todo dia.';
+    if (!al) return 'Anote um alerta e eu te aviso quando o dólar chegar no seu preço.';
+    var falta = cot ? Math.abs(al.valor / cot - 1) * 100 : null;
+    if (falta == null) return 'Eu te aviso quando o dólar chegar no seu alerta.';
+    if (falta < 0.3) return 'Falta muito pouco para o seu alerta. Eu te aviso quando chegar.';
+    return 'Faltam ' + F.pct(falta) + ' para o seu alerta. Eu te aviso quando chegar.';
+  }
+  function renderMeu3(d) {
+    var pn = $('#p-meu'); if (!pn) return;
+    var cot = cotAgora(), vs = vencs(), p = contaDoTopo(), top = p && p.id ? vs.filter(function (x) { return x.id === p.id; })[0] : null;
+    var h = '<h1 class="mu3-tit">' + esc(titMeu()) + '</h1>';
+    var al = alertas()[0] || null;
+    if (p && p.valor && cot != null) {
+      var cc = contaDe(p, cot), df = p.cotAnotada ? difDe(p, cot, p.cotAnotada) : null, tp = TIPOS_FLUXO[tipoFluxo(top || p)] || null;
+      var data = p.venc || (top && top.data) || '', n = data ? diasAte(data) : null;
+      var esq = (tp ? tp.nome : 'Minha conta') + ' · ' + (p.lado === 'recebe' ? 'eu recebo' : 'eu pago');
+      var dir = data ? data.slice(8, 10) + '/' + data.slice(5, 7) + ' · ' + (n === 0 ? 'hoje' : n === 1 ? 'amanhã' : 'em ' + n + ' dias') : 'sem data';
+      var dfTxt = df ? (Math.abs(df.v) < 1 ? 'R$ 0 desde ' : (df.v > 0 ? '▲ ' : '▼ ') + df.txt.replace(/ a (mais|menos)$/, '') + ' desde ') + quandoAnotou(p.em || Date.now()) : '';
+      h += '<button type="button" class="mu3-hero" data-mu-conta="' + esc(p.id || '') + '"><span class="mu3-l1"><span>' + esc(esq) + '</span><span>' + esc(dir) + ' ›</span></span>' +
+        '<b class="mu3-v">' + numUn(emBRL(p) ? 'R$ ' + F.num(p.valor, 0) : 'US$ ' + F.num(p.valor, 0)) + '</b>' +
+        '<span class="mu3-hoje">hoje ' + (emBRL(p) ? 'compra' : 'dá') + ' <b>' + cc.txt + '</b> na cotação de referência</span>' +
+        graficoObjetivo(p, cot, al, df ? df.cls : 'dn') +
+        (df ? '<span class="mu3-pe"><b class="c-' + (Math.abs(df.v) < 1 ? 'eq' : df.cls) + '">' + esc(dfTxt) + '</b><small>anotado a ' + F.num(p.cotAnotada, 3) + '</small></span>' : '') + '</button>';
+      // Meu alerta e Checklist
+      var cAl;
+      if (al) {
+        var falta = (al.valor / cot - 1) * 100, base = 1 - Math.min(1, Math.abs(falta) / 2); // o anel enche quando o dólar chega perto do alerta (2% ou menos)
+        cAl = '<button type="button" class="mu3-c mu3-c-al" data-mu-alerta><span class="mu3-c-h"><span class="mu3-rot mu3-rot-al">Meu alerta</span>' + anelMu3(base, 'al') + '</span>' +
+          '<b>' + (al.dir === 'acima' ? 'Subir até' : 'Cair até') + '<br>R$ ' + F.num(al.valor, 3) + '</b><small>faltam ' + F.pct(Math.abs(falta)) + '</small></button>';
+      } else cAl = '<button type="button" class="mu3-c mu3-c-al" data-mu-alerta><span class="mu3-c-h"><span class="mu3-rot mu3-rot-al">Meu alerta</span></span><b class="mu3-conv">Anotar alerta</b><small>eu aviso no seu preço</small></button>';
+      var ev = eventoCheck(p.id || false), cCk = '';
+      if (ev) {
+        var tot = ev.itens.length, ok = ev.itens.filter(function (x) { return x.ok; }).length, prox = CHECK_FASES.filter(function (fs) { return ev.itens.some(function (x) { return x.d === fs[0] && !x.ok; }); })[0];
+        cCk = '<button type="button" class="mu3-c" data-check><span class="mu3-c-h"><span class="mu3-rot">Checklist</span>' + anelMu3(tot ? ok / tot : 0, 'ck') + '</span><b>' + ok + ' de ' + tot + '</b><small>' + (prox ? 'próximo: ' + ({ 30: '30 dias antes', 7: '1 semana antes', 1: 'na véspera', 0: 'no dia' }[prox[0]] || esc(prox[1].toLowerCase())) : 'tudo feito') + '</small></button>';
+      } else cCk = '<button type="button" class="mu3-c" data-mu-conta="' + esc(p.id || '') + '"><span class="mu3-c-h"><span class="mu3-rot">Checklist</span></span><b class="mu3-conv">Pôr a data</b><small>a lista vai até o dia</small></button>';
+      h += '<div class="mu3-duo">' + cAl + cCk + '</div>';
+      var up = difDe(p, cot * 1.01, cot), dn = difDe(p, cot * 0.99, cot), sx = function (x, s) { return '<b class="c-' + x.cls + '">' + s + ' ' + esc(x.txt.replace(/ a (mais|menos)$/, '')) + '</b>'; };
+      h += '<div class="mu3-duo mu3-se"><div class="mu3-c"><span class="mu3-rot">se o dólar subir 1%</span>' + sx(up, '+') + '</div><div class="mu3-c"><span class="mu3-rot">se o dólar cair 1%</span>' + sx(dn, '−') + '</div></div>';
+    } else {
+      h += '<div class="mu3-hero mu3-vazio"><b>Quanto vale o seu dólar hoje?</b><p>Anote o valor e a data da sua conta em dólar. O $pot mostra quanto ela vale em reais e avisa antes do dia.</p><button type="button" class="mu-verde" data-mu-nova>Anotar valor e data</button></div>';
+    }
+    h += '<div class="mu3-fala"><span class="mu3-spot" aria-hidden="true"></span><p>' + esc(falaObjetivo(p && p.valor ? p : null, cot, al)) + '</p></div>';
+    // as outras contas continuam aqui (o + anota outra), embaixo, fora da primeira tela
+    var outras = vs.filter(function (v) { return !p || v.id !== p.id; });
+    h += '<section class="mu-contas mu-contas-fora mu3-outras"><div class="mu-sec-h"><h2>' + (outras.length ? 'Outras contas' : 'Anotar outra conta') + '</h2><button type="button" class="mu-mais" data-mu-nova aria-label="Anotar outra conta ou vencimento"><i></i></button></div>' +
+      outras.map(function (v) { var nn = v.data ? diasAte(v.data) : null;
+        return '<button type="button" class="mu-ct' + (nn != null && nn < 0 ? ' passou' : '') + '" data-mu-conta="' + esc(v.id) + '">' + (v.data ? folhaData(v.data, 'fdata-m md-fdata') : '<span class="md-dia">sem<br>data</span>') + '<span class="mu-ct-t"><b>' + esc(nomeFluxo(v)) + '</b><small>' + esc(valorTxt(v)) + (v.data ? ' · ' + esc(prazoFluxo(v, nn)) : '') + '</small></span></button>'; }).join('') +
+      '</section><p class="folha-nota mu-nota">Fica guardado só neste aparelho. A Mesa não recebe esses dados.</p>' + RODAPE_ABA;
+    var rlM = $('#rolagem'), y0M = rlM && !pn.hidden && estado.aba === 'meu' ? rlM.scrollTop : 0;
+    pn.innerHTML = h;
+    if (y0M) rlM.scrollTop = y0M;
+    try { var sp = pn.querySelector('.mu3-spot'); sp.innerHTML = SpotDesenho.svg('mu3-'); var sv = sp.querySelector('svg'); SpotDesenho.aplicar(sv, 'mu3-', { olhos: 'neutral', etiqueta: null, legenda: '' }); figuraNaCabeca(sv, 'mu3-', tipoMeu()); } catch (x) {}
+  }
   function renderMeu(d) {
+    if (AG3) return renderMeu3(d);
     var pn = $('#p-meu'); if (!pn) return;
     var cot = cotAgora(), vs = vencs(), fut = vs.filter(function (v) { return v.data && diasAte(v.data) >= 0; }), sd = contaSemData();
     var top = fut[0] || sd || null, ev = eventoCheck();

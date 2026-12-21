@@ -3868,3 +3868,43 @@ body.em-web.ag3 #p-agora .ag3-pisca{animation:ag3-pisca .85s ease-in-out 3}
 #ag3-st .st-play-bt{flex:none;width:46px;height:46px;border-radius:50%;background:#2FA866;position:relative}
 #ag3-st .st-play-bt:after{content:"";position:absolute;left:18px;top:14px;border-left:14px solid #fff;border-top:9px solid transparent;border-bottom:9px solid transparent}
 #ag3-st .st-nums b:not(.c-up):not(.c-dn){color:#F2F3F4!important}
+/* 21/12 (Diego): aba Objetivo da reformulação (prévia agora-v7 aprovada), com a trajetória real desde a anotação */
+body.ag3-meu .sw{visibility:hidden}
+body.ag3 #p-meu .mu3-tit{font:600 24px/1.1 Manrope,system-ui,sans-serif;letter-spacing:-.02em;color:#F2F3F4;margin:-6px 0 10px}
+body.ag3 .mu3-hero{display:block;width:100%;text-align:left;border:1px solid rgba(255,255,255,.07);border-radius:22px;padding:16px 16px 13px;color:#F2F3F4;cursor:pointer;
+  background:radial-gradient(120% 90% at 85% 85%,rgba(43,84,180,.32),rgba(43,84,180,0) 60%),linear-gradient(180deg,#1E2228,#14171B)}
+body.ag3 .mu3-l1{display:flex;justify-content:space-between;gap:10px;font:500 11.5px/1 "Plex Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.06em;color:#A9AFB7}
+body.ag3 .mu3-v{display:block;margin:10px 0 4px;font:600 40px/1 Manrope,system-ui,sans-serif;letter-spacing:-.02em;color:#fff}
+body.ag3 .mu3-v small{font-size:22px;font-weight:500;color:#C9CED4;margin-right:4px}
+body.ag3 .mu3-hoje{display:block;font:500 14.5px/1.35 Manrope,system-ui,sans-serif;color:#C9CED4}
+body.ag3 .mu3-hoje b{color:#fff;font-weight:700}
+body.ag3 .mu3-g{position:relative;display:block;height:70px;margin:12px 0 6px}
+body.ag3 .mu3-g svg{display:block;width:100%;height:100%;overflow:visible}
+body.ag3 .mu3-g-anot{stroke:rgba(233,237,242,.35);stroke-width:1.2;stroke-dasharray:2 4;vector-effect:non-scaling-stroke}
+body.ag3 .mu3-g-al{stroke:#F2C94C;stroke-width:1.4;stroke-dasharray:6 5;vector-effect:non-scaling-stroke}
+body.ag3 .mu3-g-pt{position:absolute;width:8px;height:8px;border-radius:50%;margin:-4px 0 0 -4px;box-shadow:0 0 0 3px rgba(255,255,255,.12)}
+body.ag3 .mu3-g-fora{position:absolute;right:0;top:-4px;font:500 10.5px/1 "Plex Mono",monospace;color:#F2C94C}
+body.ag3 .mu3-g-x{position:absolute;left:0;right:0;bottom:-16px;display:flex;justify-content:space-between;font:400 10.5px/1 "Plex Mono",monospace;color:#7E858D}
+body.ag3 .mu3-pe{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:20px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08);font:500 13px/1.2 "Plex Mono",ui-monospace,monospace}
+body.ag3 .mu3-pe b{font-weight:500}body.ag3 .mu3-pe small{font-size:12.5px;color:#A9AFB7}
+body.ag3 .mu3-pe .c-up,body.ag3 .mu3-se .c-up{color:#FF6B6B}body.ag3 .mu3-pe .c-dn,body.ag3 .mu3-se .c-dn{color:#3DDC97}body.ag3 .mu3-pe .c-eq{color:#C9CED4}
+body.ag3 .mu3-duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+body.ag3 .mu3-c{display:block;text-align:left;border:1px solid rgba(255,255,255,.07);border-radius:18px;background:#17191C;padding:12px 13px 12px;color:#F2F3F4;min-width:0}
+body.ag3 button.mu3-c{cursor:pointer;width:100%}
+body.ag3 .mu3-c-h{display:flex;justify-content:space-between;align-items:flex-start;min-height:34px}
+body.ag3 .mu3-rot{display:block;font:500 11px/1.2 "Plex Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.06em;color:#A9AFB7}
+body.ag3 .mu3-rot-al{color:#F2C94C}
+body.ag3 .mu3-c b{display:block;font:600 16px/1.25 Manrope,system-ui,sans-serif;color:#F2F3F4;margin-top:2px}
+body.ag3 .mu3-c b.mu3-conv{color:#3DDC97}
+body.ag3 .mu3-c small{display:block;margin-top:4px;font:500 12.5px/1.3 Manrope,system-ui,sans-serif;color:#A9AFB7}
+body.ag3 .mu3-anel{width:34px;height:34px;transform:rotate(-90deg)}
+body.ag3 .mu3-anel-f{fill:none;stroke:rgba(255,255,255,.1);stroke-width:5}
+body.ag3 .mu3-anel-v{fill:none;stroke-width:5;stroke-linecap:round}
+body.ag3 .mu3-anel.al .mu3-anel-v{stroke:#F2C94C}body.ag3 .mu3-anel.ck .mu3-anel-v{stroke:#3DDC97}
+body.ag3 .mu3-se .mu3-c{padding:10px 13px}body.ag3 .mu3-se .mu3-c b{font:600 19px/1 Manrope,system-ui,sans-serif;margin-top:6px}
+body.ag3 .mu3-se .mu3-rot{text-transform:none;letter-spacing:0;font-size:12px}
+body.ag3 .mu3-fala{display:flex;align-items:center;gap:10px;margin:14px 0 6px}
+body.ag3 .mu3-spot{flex:none;width:54px;height:54px}body.ag3 .mu3-spot svg{width:100%;height:100%}
+body.ag3 .mu3-fala p{margin:0;flex:1;background:#F2F3F4;color:#0E0F11;border-radius:18px;padding:10px 13px;font:500 14px/1.35 Manrope,system-ui,sans-serif}
+body.ag3 .mu3-vazio b{display:block;font:600 22px/1.2 Manrope,system-ui,sans-serif}body.ag3 .mu3-vazio p{color:#C9CED4;font-size:14.5px}
+body.ag3 .mu3-outras{margin-top:26px}
