@@ -419,18 +419,18 @@
   },
   "2026-12-21": {
    "url": "fotos/mesa-2026-12-21.jpg",
-   "credito": "Marcelo Camargo/Agência Brasil",
-   "link": "https://agenciabrasil.ebc.com.br/politica/noticia/2026-12/camara-aprova-estatuto-do-aprendiz-texto-vai-sancao-presidencial",
-   "titulo": "Câmara aprova Estatuto do Aprendiz; texto vai à sanção presidencial",
-   "imagem": "https://imagens.ebc.com.br/cDCbl24Ks81tpkXbCGQS_EeFrCw=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/mcmgo_abr_210620194930df.jpg?itok=90Kuxht_",
-   "assunto": "Boletim Focus"
-  },
-  "2026-12-21:tx:20261221-070119-expectativa-2728": {
-   "url": "fotos/mesa-2026-12-21-tx-20261221-070119-expectativa-2728.jpg",
    "credito": "Lula Marques/Agência Brasil",
    "link": "https://agenciabrasil.ebc.com.br/politica/noticia/2026-12/boletim-medico-informa-que-estado-de-saude-de-sarney-e-estavel",
    "titulo": "Boletim médico informa que estado de saúde de Sarney é estável",
    "imagem": "https://imagens.ebc.com.br/2fJI4Ue9fewSVqZIchtqnQff524=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/2025/03/18/lula4727.jpg?itok=Qg2NNCLD",
+   "assunto": "Boletim Focus"
+  },
+  "2026-12-21:tx:20261221-070119-expectativa-2728": {
+   "url": "fotos/mesa-2026-12-21-tx-20261221-070119-expectativa-2728.jpg",
+   "credito": "Marcello Casal jr/Agência Brasil",
+   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/mercado-aumenta-expectativa-de-inflacao-em-2027-mas-reduz-de-juros",
+   "titulo": "Mercado aumenta expectativa de inflação em 2027 e reduz a de juros",
+   "imagem": "https://imagens.ebc.com.br/3VXrOhYg0p-Bt2kaFhwd1s2UePI=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/banco_central_economia_0413202009.jpg?itok=FonBpLQc",
    "assunto": "Expectativa do dólar hoje - 21/12"
   },
   "2026-12-21:tx:20261221-070121-vies-76ed": {
@@ -443,10 +443,10 @@
   },
   "2026-12-21:tx:20261221-070124-agenda-c219": {
    "url": "fotos/mesa-2026-12-21-tx-20261221-070124-agenda-c219.jpg",
-   "credito": "Marcello Casal jr/Agência Brasil",
-   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/mercado-financeiro-eleva-previsao-da-inflacao-para-52-este-ano",
-   "titulo": "Mercado financeiro eleva previsão da inflação para 5,2% este ano",
-   "imagem": "https://imagens.ebc.com.br/3VXrOhYg0p-Bt2kaFhwd1s2UePI=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/banco_central_economia_0413202009.jpg?itok=FonBpLQc",
+   "credito": "Valter Campanato/Agência Brasil",
+   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/dolar-sobe-040-e-fecha-r-577-com-pressao-externa",
+   "titulo": "Dólar sobe 0,40% e fecha a R$ 5,77 com pressão externa",
+   "imagem": "https://imagens.ebc.com.br/mrDjTR2zqhBRdsHsB9DYyyoKlEs=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/dolar_moeda_0803221206.jpg?itok=Lfnkvs7j",
    "assunto": "Agenda do câmbio - 21/12"
   },
   "2026-12-21:tx:20261221-081555-expectativa-dado-ae1b": {
@@ -467,10 +467,10 @@
   },
   "2026-12-21:tx:20261221-085546-dado-674b": {
    "url": "fotos/mesa-2026-12-21-tx-20261221-085546-dado-674b.jpg",
-   "credito": "Valter Campanato/Agência Brasil",
-   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/dolar-sobe-040-e-fecha-r-577-com-pressao-externa",
-   "titulo": "Dólar sobe 0,40% e fecha a R$ 5,77 com pressão externa",
-   "imagem": "https://imagens.ebc.com.br/mrDjTR2zqhBRdsHsB9DYyyoKlEs=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/dolar_moeda_0803221206.jpg?itok=Lfnkvs7j",
+   "credito": "Marcello Casal Jr/Agência Brasil",
+   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/inpc-inflacao-que-corrige-salarios-acumula-489-em-12-meses",
+   "titulo": "INPC: inflação que corrige salários acumula 4,89% em 12 meses",
+   "imagem": "https://imagens.ebc.com.br/9UQKWhfOvfjleRp0i0WQOf2iK_Q=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/economia_1609210409_0.jpg?itok=PV1W5XZA",
    "assunto": "Boletim Focus · resultado"
   }
  }
