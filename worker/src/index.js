@@ -6,7 +6,7 @@
 
 import { tratarConta } from './conta.js';
 import { listarContatos } from './admin.js';
-import { consultaGuardada } from './consulta.js';
+import { consultaGuardada, ptaxMoeda } from './consulta.js';
 
 const ORIGENS = ['https://app.mesadecambio.com.br', 'https://diegocordeirosoares-sketch.github.io'];
 const SERVICOS_PUSH = /^(fcm\.googleapis\.com|android\.googleapis\.com|web\.push\.apple\.com|[a-z0-9.-]+\.push\.apple\.com|updates\.push\.services\.mozilla\.com|[a-z0-9.-]+\.push\.services\.mozilla\.com|[a-z0-9.-]+\.notify\.windows\.com)$/;
@@ -15,7 +15,7 @@ const URL_DOLAR = 'https://economia.awesomeapi.com.br/json/last/USD-BRL';
 // preenche a linha do dia de 5 em 5 minutos desde as 9h quando o servidor ficou sem gravar.
 const URL_YAHOO = 'https://query1.finance.yahoo.com/v8/finance/chart/BRL=X?interval=5m&range=1d';
 import { liberado } from './trava.js';
-import { conferirCaro } from './caro.js';
+import { conferirCaro, completar } from './caro.js';
 const URL_ANO = 'https://raw.githubusercontent.com/diegocordeirosoares-sketch/spot-dados/main/historico/ano.json';
 const URL_HOJE = 'https://raw.githubusercontent.com/diegocordeirosoares-sketch/spot-dados/main/hoje.json';
 // 14/12 (Diego): título dos avisos de texto novo, áudio novo e vários textos juntos (o corpo segue com o título, ex.: "Fechamento do câmbio - 14/12")
@@ -507,7 +507,10 @@ export async function rotina(env, agora = new Date(), fetcher = fetch) {
     try {
       const hoje = new Date(agora.getTime() - 3 * 3600e3).toISOString().slice(0, 10), est = await env.INSCRICOES.get('estado:caro', 'json');
       if (!est || est.dia !== hoje) {
-        const r = conferirCaro((await pegarJSON(URL_ANO, fetcher)).pontos, est, hoje);
+        let pontos = (await pegarJSON(URL_ANO, fetcher)).pontos;
+        // o arquivo ainda não tem hoje: pergunta ao Banco Central (sem resposta, tenta de novo na próxima rodada)
+        if (!(pontos || []).some((x) => x.d === hoje)) { try { pontos = completar(pontos, await ptaxMoeda('USD', hoje, fetcher), hoje); } catch (e) { log.push('caro: ' + e.message); } }
+        const r = conferirCaro(pontos, est, hoje);
         if (r) {
           await env.INSCRICOES.put('estado:caro', JSON.stringify(r.est)); // antes de enviar: se falhar no meio, não repete
           if (r.aviso) {

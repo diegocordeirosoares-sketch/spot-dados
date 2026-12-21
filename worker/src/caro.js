@@ -23,3 +23,11 @@ export function conferirCaro(pontos, est, hoje) {
   novo[tipo] = hoje;
   return { est: novo, aviso: { tipo, dia: hoje, corpo: 'Cheguei a R$ ' + p[i].v.toFixed(3).replace('.', ',') + ', meu ' + tipo + ' valor em 3 meses. Veja no gráfico.' } };
 }
+// 21/12: historico/ano.json às vezes chega horas depois. Quem falta (a PTAX final de hoje e a do dia útil anterior) vem do
+// Banco Central, por montarPtax (consulta.js). Parcial não entra; a lista guardada tem preferência.
+export function completar(pontos, ptax, hoje) {
+  const p = limpos(pontos), u = ptax || {}, f = (u.boletins || []).find((b) => b.tipo === 'final');
+  const novos = limpos([u.anterior && { d: u.anterior.dia, v: u.anterior.venda }, f && { d: hoje, v: f.venda }]);
+  novos.forEach((x) => { if (p.length && x.d > p[p.length - 1].d) p.push(x); });
+  return p;
+}

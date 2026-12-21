@@ -105,14 +105,15 @@ const txt = (p, s) => p.evaluate(s => { const e = document.querySelector(s); ret
   // 21/12 (Diego): "Ver a sequência do dia" abre no item mais recente, e a sequência desce até o mais antigo
   await p.click('#ag3-st [data-st-fechar].st-x'); await p.waitForTimeout(400);
   await p.click('#p-mesa .me3-hero .me3-ver'); await p.waitForTimeout(700);
-  { const hs = []; for (let i = 0; i < 12; i++) { const t = await p.evaluate(() => { const r = (document.querySelector('#ag3-st .st-topo') || {}).textContent || '', e = (document.querySelector('#ag3-st .st-eti') || {}).textContent || ''; return /Mesa/.test(r) && !document.querySelector('#ag3-st .st-agenda, #ag3-st [data-st-agenda-ev]') ? { r, e } : null; });
+  { const hs = []; for (let i = 0; i < 40; i++) { const t = await p.evaluate(() => { const u = document.querySelector('#ag3-st .st-barras u'); if (u && !/^1\//.test(u.dataset.parte)) return { cont: 1 }; const r = (document.querySelector('#ag3-st .st-topo') || {}).textContent || '', e = (document.querySelector('#ag3-st .st-eti') || {}).textContent || ''; return /Mesa/.test(r) && !document.querySelector('#ag3-st .st-agenda, #ag3-st [data-st-agenda-ev]') ? { r, e } : null; });
+      if (t && t.cont) { await p.mouse.click(330, 330); await p.waitForTimeout(150); continue; } // a continuação do mesmo item
       if (!t || !/^\d/.test(t.e) || (hs.length && /Agenda · /.test(t.r))) break; hs.push({ r: t.r.replace(/\s+/g, ' ').trim(), h: +t.e.split(' · ')[0].replace('h', '.') }); await p.mouse.click(330, 330); await p.waitForTimeout(300); }
     ok(hs.length >= 3 && /Mesa · 1 de/.test(hs[0].r) && hs.every((x, i) => !i || x.h <= hs[i - 1].h), '"Ver a sequência do dia" abre no mais recente e vai ao mais antigo: ' + hs.map(x => x.h).join(' ')); }
   await p.click('#ag3-st [data-st-fechar].st-x'); await p.waitForTimeout(400);
   await p.click('#p-mesa .me3-hero'); await p.waitForTimeout(700);
   // 21/12 (Diego: "sobre o envio do áudio, sim"): o Story do áudio tem o Enviar
   // 21/12: a sequência vai do mais recente ao mais antigo; o áudio (9h03) vem antes da Expectativa, à esquerda
-  for (let i = 0; i < 8 && !(await p.$('#ag3-st .st-audio')); i++) { await p.mouse.click(40, 330); await p.waitForTimeout(350); }
+  for (let i = 0; i < 20 && !(await p.$('#ag3-st .st-audio')); i++) { await p.mouse.click(40, 330); await p.waitForTimeout(350); }
   ok(!!(await p.$('#ag3-st .st-audio')) && !!(await p.$('#ag3-st [data-st-enviar]')), 'o Story do áudio tem o Enviar');
   // 21/12 (Diego, imagem marcada): o play do cartão toca ali mesmo, o botão de baixo é "Ver no gráfico"
   // e dá para sair pelo X ou deslizando para baixo, para ninguém se sentir preso
@@ -182,26 +183,33 @@ const txt = (p, s) => p.evaluate(s => { const e = document.querySelector(s); ret
       const nome = tela ? 'iPhone SE' : 'iPhone 16';
       ({ ctx, p } = await abrir(b, null, tela));
       await p.click('#t-mesa'); await p.waitForTimeout(1200); await p.click('#p-mesa .me3-hero .me3-tit'); await p.waitForTimeout(800);
-      const ver = () => p.evaluate(() => { const c = document.querySelector('#ag3-st .st-c'), t = c ? c.innerText : '';
-        return { h3: (document.querySelector('#ag3-st .st-c h3') || {}).textContent || '', texto: !!document.querySelector('#ag3-st .st-texto'), obj: !!document.querySelector('#ag3-st .st-c .ag3-obj'), t,
-          hoje: document.querySelectorAll('#ag3-st .st-bl .st-ln small').length, rola: c ? c.scrollHeight - c.clientHeight : 99 }; });
+      // 21/12 (Diego: "vale incluir mais story sobre a mesma informação"): lê o item inteiro, da 1ª à última tela dele, e fica na 1ª
+      const parte = () => p.evaluate(() => ((document.querySelector('#ag3-st .st-barras u') || { dataset: {} }).dataset.parte || '1/1').split('/').map(Number));
+      const ver = async () => { for (let q = await parte(); q[0] > 1; q = await parte()) { await p.mouse.click(40, 330); await p.waitForTimeout(120); }
+        const n = (await parte())[1]; let tot = null;
+        for (let i = 1; i <= n; i++) { const x = await p.evaluate(() => { const c = document.querySelector('#ag3-st .st-c'), q = s => [...document.querySelectorAll('#ag3-st ' + s)];
+            return { h3: (q('.st-c h3')[0] || {}).textContent || '', texto: !!q('.st-texto').length, obj: !!q('.st-c .ag3-obj').length, t: c ? c.innerText : '', rola: c ? c.scrollHeight - c.clientHeight : 99,
+              proj: q('.st-proj span').map(s => ({ r: s.querySelector('small').textContent, v: s.querySelector('b').textContent, e: s.querySelector('em').textContent, c: s.querySelector('b').className })),
+              dol: q('.st-dol').length, efe: q('.st-efe').length, lead: (q('.st-lead')[0] || {}).textContent || '' }; });
+          if (!tot) tot = x; else { tot.obj = tot.obj || x.obj; tot.t += '\n' + x.t; tot.rola = Math.max(tot.rola, x.rola); tot.proj = tot.proj.concat(x.proj); tot.dol += x.dol; tot.efe += x.efe; tot.lead = tot.lead || x.lead; }
+          if (i < n) { await p.mouse.click(330, 330); await p.waitForTimeout(120); } }
+        for (let i = 1; i < n; i++) { await p.mouse.click(40, 330); await p.waitForTimeout(120); }
+        return tot; };
       let r = await ver();
-      ok(/Expectativa do dólar/.test(r.h3) && r.texto && !r.obj && /DA NOITE PARA CÁ|Da noite para cá/i.test(r.t) && /salário mínimo/.test(r.t) && /Senado aprovou/.test(r.t) && /10h30/.test(r.t) && /balança semanal/.test(r.t) && /Boletim Focus/.test(r.t),
-        nome + ': o Story da Expectativa mostra o texto do Diego (Da noite para cá, Hoje, Destaque) no lugar do Meu objetivo');
+      ok(/Expectativa do dólar/.test(r.h3) && r.texto && !r.obj && /DA NOITE PARA CÁ|Da noite para cá/i.test(r.t) && /salário mínimo/i.test(r.t) && /Senado aprovou/.test(r.t) && /10h30/.test(r.t) && /balança semanal/i.test(r.t) && /Boletim Focus/.test(r.t),
+        nome + ': o Story da Expectativa mostra o texto do Diego (Da noite para cá, Hoje, Destaque) no lugar do Meu objetivo' + (r.obj || !r.texto ? ' ' + JSON.stringify(r) : ''));
       ok(r.rola <= 1, nome + ': o texto longo da Expectativa cabe sem rolar (sobra ' + r.rola + ' px)');
       // o "Por que o dólar caiu" (mais novo que a Expectativa, à esquerda) também mostra o texto
       let fo = null;
       for (let i = 0; i < 10 && !/Por que/.test(r.h3); i++) { await p.mouse.click(40, 330); await p.waitForTimeout(300); r = await ver();
-        if (/Focus/.test(r.h3)) fo = await p.evaluate(() => { const q = [...document.querySelectorAll('#ag3-st .st-proj span')].map(s => ({ r: s.querySelector('small').textContent, v: s.querySelector('b').textContent, e: s.querySelector('em').textContent, c: s.querySelector('b').className }));
-          const c = document.querySelector('#ag3-st .st-c'); return { q, nums: !!document.querySelector('#ag3-st .st-nums'), efe: !!document.querySelector('#ag3-st .st-efe'), obj: !!document.querySelector('#ag3-st .st-c .ag3-obj'),
-            lead: (document.querySelector('#ag3-st .st-lead') || {}).textContent || '', t: c.innerText, rola: c.scrollHeight - c.clientHeight }; }); }
+        if (/Focus/.test(r.h3)) fo = { q: r.proj, nums: r.dol > 0, efe: r.efe > 0, obj: r.obj, lead: r.lead, t: r.t, rola: r.rola }; }
       const qq = fo ? Object.fromEntries(fo.q.map(x => [x.r, x])) : {};
       ok(fo && fo.q.length === 6 && qq['Dólar 2026'] && qq['Dólar 2026'].v === 'R$ 5,68' && /▲ antes R\$ 5,60/.test(qq['Dólar 2026'].e) && qq['Dólar 2026'].c === 'c-up' && qq['Dólar 2027'] && qq['Dólar 2027'].v === 'R$ 5,55' &&
         qq['IPCA 2026'] && qq['IPCA 2026'].e === 'sem mudança' && qq['IPCA 2027'] && /▲ antes 5,32%/.test(qq['IPCA 2027'].e) && qq['IPCA 2027'].c === '' && qq['Selic 2027'] && qq['Selic 2027'].v === '12,75%' && /▼ antes 13,00%/.test(qq['Selic 2027'].e) && qq['PIB 2027'] && /▼/.test(qq['PIB 2027'].e),
         nome + ': o Focus mostra as 6 projeções em quadro (dólar 2026/2027 em vermelho ao subir, IPCA, Selic e PIB sem cor), com o antes e a seta: ' + JSON.stringify(fo && fo.q.map(x => x.r)));
       ok(fo && !fo.nums && !fo.efe && !fo.obj && /^O mercado subiu/.test(fo.lead) && /abre às 9h/.test(fo.t) && !/\(antes/.test(fo.t) && fo.rola <= 1,
         nome + ': o Focus sem "dólar às/agora", sem frase de efeito e sem o Meu objetivo; a leitura em maiúscula; o resto do texto embaixo; sem rolar (sobra ' + (fo && fo.rola) + ' px)');
-      ok(/Por que/.test(r.h3) && r.texto && !r.obj && /perde força/.test(r.t) && /estrangeiro/.test(r.t) && r.rola <= 1, nome + ': o Story do "Por que o dólar caiu" mostra o texto (Exterior e Brasil), sem o Meu objetivo e sem rolar');
+      ok(/Por que/.test(r.h3) && r.texto && !r.obj && /perde força/.test(r.t) && /estrangeiro/i.test(r.t) && r.rola <= 1, nome + ': o Story do "Por que o dólar caiu" mostra o texto (Exterior e Brasil), sem o Meu objetivo e sem rolar');
       // um dado (sem texto do Diego) continua com o Meu objetivo
       for (let i = 0; i < 8 && r.texto; i++) { await p.mouse.click(40, 330); await p.waitForTimeout(300); r = await ver(); }
       ok(!r.texto && r.obj, nome + ': o Story de um dado continua com o Meu objetivo: ' + r.h3);

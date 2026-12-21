@@ -17,9 +17,10 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/', FOTOS = proc
     await ctx.route('**/hoje.json*', r => j(r, FIX));
     await ctx.route('**/historico/ano.json*', r => op.semAno ? r.fulfill({ status: 404, body: '' }) : j(r, { versao: 1, pontos: op.pontos || PT }));
     await ctx.route(/workers\.dev/, r => j(r, /serie(\?|$)/.test(r.request().url()) && !/dia=/.test(r.request().url()) ? { dia: '2026-12-14', pontos } : { dia: '', pontos: [] }));
+    if (op.consulta) await ctx.route(/workers\.dev\/consulta/, r => j(r, op.consulta));
     await ctx.route(/awesomeapi/, r => j(r, { USDBRL: { bid: '5.7473', create_date: '2026-12-14 15:40:00', pctChange: '-0.05', low: '5.744', high: '5.768' } }));
     const p = await ctx.newPage(); p.on('pageerror', e => { falhas++; console.log('PAGEERR', e.message); });
-    await p.clock.install({ time: Date.parse('2026-12-14T15:40:00-03:00') });
+    await p.clock.install({ time: Date.parse(op.hora || '2026-12-14T15:40:00-03:00') });
     await p.addInitScript(([c]) => { ['spot-inicio-visto', 'spot-apelido-perguntou', 'spot-perfil-perguntou'].forEach(k => localStorage.setItem(k, '1')); localStorage.setItem('spot-instalar-fechado', '9999999999999'); localStorage.setItem('spot-usou', '{"tour":1,"alerta":1,"menu":1,"calc":1,"vencs":1}');
       localStorage.setItem('spot-perfil', JSON.stringify({ lado: 'paga', objetivo: 'viagem', valor: 3000 })); localStorage.setItem('spot-vencs', c); localStorage.setItem('spot-ag3-visto', 'ult:x');
       window.__env = []; navigator.canShare = () => true; navigator.share = d => { window.__env.push({ n: (d.files || []).length, t: d.text || '' }); return Promise.resolve(); }; }, [conta]);
@@ -43,9 +44,17 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/', FOTOS = proc
   }));
   // o cartão, os dois formatos e o envio
   { const { p, ctx } = await abrir(393, 759); if (FOTOS) await p.screenshot({ path: FOTOS + '/agora.png' });
-    await p.click('[data-caro]'); await p.waitForSelector('.pe-seq img'); await p.waitForFunction(() => !document.querySelector('[data-pe-fmt="feed"]').disabled);
+    await p.click('[data-caro]'); await p.waitForSelector('#ag3-st .st-caro'); await p.waitForTimeout(500);
+    ok(await p.evaluate(() => !document.querySelector('.pe2')), 'o toque abre o Story, sem a prévia de encaminhamento');
+    if (FOTOS) await p.screenshot({ path: FOTOS + '/story-dia.png' });
+    // toque no lado direito (não há próxima tela) fecha; deslizar para baixo e o X também
+    await p.mouse.click(360, 330); ok(await p.evaluate(() => !document.querySelector('#ag3-st')), 'tocar à direita na única tela fecha, sem prender a pessoa');
+    await p.click('[data-caro]'); await p.evaluate(() => { const e = document.querySelector('#ag3-st .st-caro'), t = y => new Touch({ identifier: 1, target: e, clientX: 200, clientY: y }); e.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [t(200)], changedTouches: [t(200)] })); e.dispatchEvent(new TouchEvent('touchend', { bubbles: true, touches: [], changedTouches: [t(400)] })); });
+    ok(await p.evaluate(() => !document.querySelector('#ag3-st')), 'deslizar para baixo fecha');
+    await p.click('[data-caro]'); await p.click('#ag3-st .st-x'); ok(await p.evaluate(() => !document.querySelector('#ag3-st')), 'o X fecha');
+    await p.click('[data-caro]'); await p.click('#ag3-st [data-st-enviar]'); await p.waitForSelector('.pe-seq img'); await p.waitForFunction(() => !document.querySelector('[data-pe-fmt="feed"]').disabled);
     const r = await p.evaluate(async () => { const im = document.querySelector('.pe-seq img'), f = document.querySelector('.pe-seq-feed img'); await Promise.all([im.decode(), f.decode()]); return { t: document.querySelector('.pe-tit').textContent, s: [im.naturalWidth, im.naturalHeight], f: [f.naturalWidth, f.naturalHeight] }; });
-    ok(r.t === 'O dólar está caro ou barato?' && r.s.join() === '1080,1920' && r.f.join() === '1080,1350', 'o toque abre o cartão, em Stories e em feed: ' + JSON.stringify(r));
+    ok(r.t === 'O dólar está caro ou barato?' && r.s.join() === '1080,1920' && r.f.join() === '1080,1350', 'o Enviar abre a prévia de encaminhamento, em Stories e em feed: ' + JSON.stringify(r));
     await p.waitForTimeout(500); if (FOTOS) await p.screenshot({ path: FOTOS + '/folha.png' });
     if (FOTOS) for (const [s, n] of [['.pe-seq img', 'dia-stories'], ['.pe-seq-feed img', 'dia-feed']]) fs.writeFileSync(FOTOS + '/' + n + '.png', Buffer.from(await p.evaluate(s => { const m = document.querySelector(s), c = document.createElement('canvas'); c.width = m.naturalWidth; c.height = m.naturalHeight; c.getContext('2d').drawImage(m, 0, 0); return c.toDataURL('image/png').split(',')[1]; }, s), 'base64'));
     await p.click('.pe-bts [data-pe-normal]'); const e = await p.evaluate(() => window.__env[0]);
@@ -54,13 +63,31 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/', FOTOS = proc
     await ctx.close(); }
   // toque no aviso
   { const { p, ctx } = await abrir(393, 759, { q: '?caro=2026-05-11', pontos: JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/ptax-2021-2026.json'), 'utf8')).pontos.filter(x => x.d <= '2026-12-14') });
-    await p.waitForSelector('.pe-seq img'); await p.waitForFunction(() => !document.querySelector('[data-pe-fmt="feed"]').disabled); await p.waitForTimeout(500);
-    const t = await p.evaluate(() => [document.querySelector('.pe-tit').textContent, location.search, document.querySelectorAll('.pe2').length]);
-    ok(t[0] === 'O menor dólar em 3 meses' && t[1] === '' && t[2] === 1, 'o toque no aviso abre o cartão daquele dia, uma vez só: ' + t.join(' | '));
+    await p.waitForSelector('#ag3-st .st-caro'); await p.waitForTimeout(500);
+    const t = await p.evaluate(() => [document.querySelector('.st-caro h3').textContent, location.search, document.querySelectorAll('.pe2').length, document.querySelector('.st-caro-n').textContent, document.querySelector('.st-caro-a').textContent]);
+    ok(t[0] === 'O menor dólar em 3 meses' && t[1] === '' && t[2] === 0 && t[3] === 'R$4,897' && /11\/05/.test(t[4]), 'o toque no aviso abre o Story daquele dia: ' + t.join(' | '));
+    if (FOTOS) await p.screenshot({ path: FOTOS + '/story-menor.png' });
+    await p.click('#ag3-st [data-st-enviar]'); await p.waitForSelector('.pe-seq img'); await p.waitForFunction(() => !document.querySelector('[data-pe-fmt="feed"]').disabled); await p.waitForTimeout(500);
     if (FOTOS) { await p.screenshot({ path: FOTOS + '/folha-menor.png' }); for (const [s, n] of [['.pe-seq img', 'menor-stories'], ['.pe-seq-feed img', 'menor-feed']]) fs.writeFileSync(FOTOS + '/' + n + '.png', Buffer.from(await p.evaluate(s => { const m = document.querySelector(s), c = document.createElement('canvas'); c.width = m.naturalWidth; c.height = m.naturalHeight; c.getContext('2d').drawImage(m, 0, 0); return c.toDataURL('image/png').split(',')[1]; }, s), 'base64')); }
-    await p.click('.fc-x'); await p.waitForTimeout(1200);
-    ok(await p.evaluate(() => { const f = document.querySelector('#folha'); return !f || f.hidden || !f.classList.contains('aberta'); }), 'fechou, não reabre'); await ctx.close(); }
+    await p.click('.fc-x'); await p.waitForTimeout(600); ok(await p.evaluate(() => !!document.querySelector('#ag3-st .st-caro')), 'fechar a prévia volta ao Story'); await p.click('#ag3-st [data-st-fechar]'); await p.waitForTimeout(1200);
+    ok(await p.evaluate(() => { const f = document.querySelector('#folha'); return !document.querySelector('#ag3-st') && (!f || f.hidden || !f.classList.contains('aberta')); }), 'fechou, não reabre'); await ctx.close(); }
   { const { p, ctx } = await abrir(393, 759, { q: '?caro=2020-01-01' }); ok(await p.evaluate(() => !document.querySelector('.pe2')), 'dia que não existe: abre a Agora normal'); await ctx.close(); }
+  // letra de ler no celular: nada abaixo de 13 px, nada cortado nem rolando, nos tamanhos de iPhone
+  await Promise.all([['SE', 375, 647], ['16', 393, 759], ['16 Pro Max', 430, 836]].map(async ([nome, w, h]) => {
+    for (const q of ['', '?caro=2026-05-11']) {
+      const { p, ctx } = await abrir(w, h, { q, pontos: JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/ptax-2021-2026.json'), 'utf8')).pontos.filter(x => x.d <= '2026-12-14') });
+      if (!q) await p.click('[data-caro]'); await p.waitForSelector('.st-caro-g svg'); await p.waitForTimeout(400);
+      const m = await p.evaluate(() => { const c = document.querySelector('#ag3-st .st-c'), f = [...document.querySelectorAll('.st-caro p, .st-caro small, .st-caro b, .st-caro h3, .st-caro text')].map(e => parseFloat(getComputedStyle(e).fontSize)), fora = [...document.querySelectorAll('.st-caro *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.left < 0 || r.right > innerWidth + .5); }).length;
+        const g = document.querySelector('.st-caro-g').getBoundingClientRect(), tx = [...document.querySelectorAll('.st-caro text')].map(e => e.getBoundingClientRect()); return { min: Math.min(...f), rola: c.scrollHeight - c.clientHeight, fora, g: Math.round(g.height), txt: tx.every(r => r.left >= g.left - 1 && r.right <= g.right + 1 && r.top >= g.top - 1 && r.bottom <= g.bottom + 1), cola: tx.length === 2 && !(tx[0].bottom < tx[1].top || tx[1].bottom < tx[0].top || tx[0].right < tx[1].left || tx[1].right < tx[0].left) }; });
+      if (FOTOS && nome === "SE" && !q) await p.screenshot({ path: FOTOS + "/story-se.png" });
+      ok(m.min >= 13 && m.rola <= 1 && !m.fora && m.g >= 120 && m.txt && !m.cola, 'iPhone ' + nome + (q ? ' (menor valor)' : '') + ': cabe, sem rolar, letra legível: ' + JSON.stringify(m)); await ctx.close(); }
+  }));
+  // 21/12: o robô do historico/ano.json atrasou e às 19h44 a tela ainda dizia sexta; a PTAX final de hoje vem do servidor
+  const U = (bol) => ({ dia: '2026-12-14', ptax: { USD: { boletins: bol, anterior: { venda: 5.71, dia: '2026-12-11' } }, EUR: null }, radar: [] }), atrasado = PT.filter(x => x.d < '2026-12-11'), noite = '2026-12-14T19:44:00-03:00';
+  { const { p, ctx } = await abrir(393, 759, { hora: noite, pontos: atrasado, consulta: U([{ tipo: 'parcial', n: 1, venda: 5.9, hora: '10:04' }, { tipo: 'final', n: null, venda: 5.6759, hora: '13:03' }]) });
+    await p.click('[data-caro]'); const t = await p.evaluate(() => document.querySelector('.st-caro').textContent); ok(/PTAX de 14\/12 · R\$ 5,676/.test(t) && /US\$ 1\.000 hojeR\$ 5\.676/.test(t), 'arquivo atrasado: usa a PTAX final de hoje'); await ctx.close(); }
+  { const { p, ctx } = await abrir(393, 759, { hora: noite, pontos: atrasado, consulta: U([{ tipo: 'parcial', n: 1, venda: 5.9, hora: '10:04' }]) });
+    await p.click('[data-caro]'); const t = await p.evaluate(() => document.querySelector('.st-caro').textContent); ok(/PTAX de 11\/12 · R\$ 5,710/.test(t), 'só parcial: fica a final do dia útil anterior, nunca a parcial'); await ctx.close(); }
   // PTAX parada há mais de uma semana, e o app da loja
   { const { p, ctx } = await abrir(393, 759, { pontos: PT.filter(x => x.d < '2026-12-04') }); ok(!(await medir(p)).t, 'PTAX velha (mais de 7 dias): não diz nada'); await ctx.close(); }
   { const { p, ctx } = await abrir(393, 759, { app: APP.replace('/app-previa/', '/app/') }); ok(await p.evaluate(() => !document.querySelector('[data-caro]') && !window.SpotCaro), 'o app da loja (/app/) não muda'); await ctx.close(); }

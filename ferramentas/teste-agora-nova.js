@@ -141,26 +141,30 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
       await p.click('#p-agora [data-ag3-mesa]'); await p.waitForTimeout(500);
       const st = () => p.evaluate(() => { const el = document.querySelector('#ag3-st'); if (!el) return null; const r = el.getBoundingClientRect();
         return { cheia: r.top <= 1 && r.height >= innerHeight - 1, barras: el.querySelectorAll('.st-barras i').length, at: [...el.querySelectorAll('.st-barras i')].findIndex(i => i.classList.contains('at')),
-          rot: el.querySelector('.st-rot').textContent, h3: ((el.querySelector('.st-c h3') || {}).textContent || '').trim(), folha: !!document.querySelector('#folha:not([hidden]) .folha'),
+          parte: ((el.querySelector('.st-barras u') || { dataset: {} }).dataset.parte || '1/1').split('/').map(Number), rot: el.querySelector('.st-rot').textContent, h3: ((el.querySelector('.st-c h3') || {}).textContent || '').trim(), folha: !!document.querySelector('#folha:not([hidden]) .folha'),
           bts: [...el.querySelectorAll('.st-bts .st-bt')].map(b => b.textContent.trim()), agenda: !!el.querySelector('.st-ag'), txt: el.innerText }; });
       const s0 = await st();
       ok(s0 && s0.cheia && s0.barras >= 3 && s0.at === 0 && /Mesa · 1 de \d+/.test(s0.rot) && s0.h3.length > 3 && !s0.folha, 'a seta do Entenda abre os Stories em tela cheia, com tracinhos, no 1º item da Mesa: ' + (s0 && s0.rot) + ' | ' + (s0 && s0.h3));
-      const md = await p.evaluate(() => { const el = document.querySelector('#ag3-st'); return { nsm: !!el.querySelector('.nsm, .nsm-bt, [data-ct]'), obj: !!el.querySelector('.ag3-obj'), nums: [...el.querySelectorAll('.st-nums small')].map(x => x.textContent) }; });
+      // 21/12 (Diego): o Story fica como o post; o item que não cabe numa tela continua na seguinte. O modelo vale para o item inteiro
+      const lerMd = () => p.evaluate(() => { const el = document.querySelector('#ag3-st'); return { nsm: !!el.querySelector('.nsm, .nsm-bt, [data-ct]'), obj: !!el.querySelector('.ag3-obj'), nums: [...el.querySelectorAll('.st-nums small')].map(x => x.textContent) }; });
+      const md = await lerMd(); for (let i = 1; i < s0.parte[1]; i++) { await p.keyboard.press('ArrowRight'); await p.waitForTimeout(150); const m = await lerMd(); md.nsm = md.nsm || m.nsm; md.obj = md.obj || m.obj; md.nums = md.nums.concat(m.nums); }
+      for (let i = 1; i < s0.parte[1]; i++) { await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(150); }
       ok(!md.nsm && md.obj && md.nums.indexOf('dólar agora') >= 0, 'item no modelo aprovado: números com o dólar agora e o Meu objetivo, sem o quadro Na sua mesa: ' + JSON.stringify(md));
       const ft = await p.evaluate(() => { const f = document.querySelector('#ag3-st .st-foto'); return f ? getComputedStyle(f).backgroundImage : ''; });
       ok(/imagens\//.test(ft), 'o item dos Stories tem a imagem de fundo do cartão da Mesa: ' + ft.slice(0, 80));
       ok(s0 && s0.bts.join('|') === 'Ver no gráfico|Enviar', 'cada item da Mesa tem "Ver no gráfico" e "Enviar": ' + (s0 && s0.bts.join('|')));
+      let certo = true; for (let i = 1; i < s0.parte[1]; i++) { await p.mouse.click(370, 640); await p.waitForTimeout(300); const x = await st(); certo = certo && x && x.at === 0 && x.parte[0] === i + 1; }
       await p.mouse.click(370, 640); await p.waitForTimeout(300);
-      const s1 = await st(); ok(s1 && s1.at === 1, 'tocar à direita passa para o próximo');
-      await p.mouse.click(30, 640); await p.waitForTimeout(300);
-      const s2 = await st(); ok(s2 && s2.at === 0, 'tocar à esquerda volta');
-      const vistos = []; let sa = s2; for (let i = 0; i < 12 && sa && !sa.agenda; i++) {
-        vistos.push(await p.evaluate(() => { const el = document.querySelector('#ag3-st'); return { eti: (el.querySelector('.st-eti') || {}).textContent || '', h3: (el.querySelector('.st-c h3') || {}).textContent || '', ouvir: !!el.querySelector('.st-play[data-st-tocar]'), nums: [...el.querySelectorAll('.st-nums small')].map(x => x.textContent), cor: el.querySelectorAll('.st-nums b.c-up, .st-nums b.c-dn').length }; }));
+      const s1 = await st(); ok(certo && s1 && s1.at === 1, 'tocar à direita passa as telas do item e depois o próximo item');
+      for (let i = 0; i < s0.parte[1]; i++) { await p.mouse.click(30, 640); await p.waitForTimeout(300); }
+      const s2 = await st(); ok(s2 && s2.at === 0 && s2.parte[0] === 1, 'tocar à esquerda volta');
+      const vistos = []; let sa = s2; for (let i = 0; i < 40 && sa && !sa.agenda; i++) {
+        if (sa.parte[0] === 1) vistos.push(await p.evaluate(() => { const el = document.querySelector('#ag3-st'); return { eti: (el.querySelector('.st-eti') || {}).textContent || '', h3: (el.querySelector('.st-c h3') || {}).textContent || '', ouvir: !!el.querySelector('.st-play[data-st-tocar]'), nums: [...el.querySelectorAll('.st-tl > span:first-child')].map(x => x.textContent), cor: el.querySelectorAll('.st-tl .c-up, .st-tl .c-dn').length }; }));
         await p.mouse.click(370, 640); await p.waitForTimeout(250); sa = await st(); }
       const ho = vistos.map(v => v.eti.split(' · ')[0]).map(h => +h.replace('h', '.')), au = vistos.filter(v => /Áudio do Diego/.test(v.eti))[0], exv = vistos.filter(v => /Expectativa do dólar/.test(v.h3))[0];
       ok(ho.every((h, i) => !i || h <= ho[i - 1]), 'os itens da Mesa vão do mais recente ao mais antigo (Diego, 21/12): ' + vistos.map(v => v.eti.split(' · ')[0]).join(' '));
       ok(au && au.ouvir && /^9h03/.test(au.eti), 'o áudio da manhã entra na sequência, na hora dele, com o botão de ouvir');
-      ok(exv && exv.nums.join('|') === 'DXY|Juros EUA|Nasdaq' && exv.cor === 0, 'a Expectativa do dólar mostra os termômetros, sem cor de dólar: ' + JSON.stringify(exv));
+      ok(exv && /^[^|]*DXY[^|]*\|Juros EUA[^|]*\|Nasdaq[^|]*$/.test(exv.nums.join('|')) && exv.cor === 0, 'a Expectativa do dólar mostra os termômetros, sem cor de dólar: ' + JSON.stringify(exv));
       ok(sa && sa.agenda && /Agenda · 1 de \d+/.test(sa.rot) && /Fechamento do dólar/.test(sa.h3), 'depois da Mesa vem a Agenda (o fechamento das 17h primeiro): ' + (sa && sa.rot) + ' | ' + (sa && sa.h3));
       ok(sa && !/feche o c[âa]mbio|\bACC\b|\bACE\b|\bNDF\b|D\+\d/i.test(sa.txt), 'Stories: tom sem "feche o câmbio", produto ou prazo');
       await p.click('#ag3-st .st-x'); await p.waitForTimeout(300);
@@ -185,7 +189,7 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
     ok(r.ag3 && !r.simples && !r.bt, 'sem tela simples na Agora nova (nem o botão), mesmo para quem tinha escolhido: ' + JSON.stringify(r));
     // "Ver no gráfico" nos Stories fecha e mostra o ponto do item na Agora
     await p.click('#p-agora [data-ag3-mesa]'); await p.waitForTimeout(400);
-    for (let i = 0; i < 8; i++) { const h = await p.evaluate(() => (document.querySelector('#ag3-st .st-c h3') || {}).textContent || ''); if (/Confiança EUA/.test(h)) break; await p.mouse.click(370, 640); await p.waitForTimeout(250); }
+    for (let i = 0; i < 25; i++) { const h = await p.evaluate(() => (document.querySelector('#ag3-st .st-c h3') || {}).textContent || ''); if (/Confiança EUA/.test(h)) break; await p.mouse.click(370, 640); await p.waitForTimeout(250); }
     await p.click('#ag3-st [data-st-grafico]'); await p.waitForTimeout(400);
     const g = await p.evaluate(() => ({ aberto: !!document.querySelector('#ag3-st'), agora: !!document.querySelector('#p-agora .ag3-pq') && getComputedStyle(document.querySelector('#p-agora')).display !== 'none', pisca: document.querySelectorAll('#p-agora .ag3-pisca').length }));
     ok(!g.aberto && g.agora && g.pisca > 0, '"Ver no gráfico" fecha os Stories e mostra o ponto do dado na Agora: ' + JSON.stringify(g));

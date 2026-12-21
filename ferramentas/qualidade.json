@@ -225,6 +225,13 @@
       "area": "telas"
     },
     {
+      "nome": "Stories iguais ao post, com o conjunto inteiro no Enviar (TestFlight)",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-stories-como-post.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
+    },
+    {
       "nome": "Agora nova antes da abertura (TestFlight 21/12 7h41): sem pontos e marcos antes das 9h, sem frase por cima do alerta, Fechou sexta · 17h, R$ ao lado do número",
       "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-agora-manha-nova.js",
       "nivel": "critico",
