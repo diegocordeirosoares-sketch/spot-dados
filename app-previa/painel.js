@@ -2094,7 +2094,7 @@
     // e aparece a nota com a bandeira dos EUA que é do $pot (a etiqueta note-us). Nada de arte nova, nada de seta na cabeça.
     var svCif = svg.cloneNode(true), svFim = null;
     try { svFim = svg.cloneNode(true); SpotDesenho.aplicar(svFim, 'vq-', { olhos: (d0 && d0.olhos) || 'neutral', etiqueta: 'note-us', legenda: '' }); } catch (e) { svFim = null; }
-    return { svg: sv1, svg2: sv2, svgCif: svCif, svgFim: svFim, titulo: tituloAudio(a), dataTxt: quando, onda: ondaAudio(a.url).d, durSeg: a.dur || 0 };
+    return { svg: sv1, svg2: sv2, svgCif: svCif, svgFim: svFim, titulo: tituloAudio(a), dataTxt: quando, em: a.em || '', onda: ondaAudio(a.url).d, durSeg: a.dur || 0 };
   }
   if (EM_WEB) window.SpotInfoVideoAudio = infoVideoAudio;
   // 10/12 (Diego: demorava a aparecer o vídeo): o vídeo do áudio (7-8 MB) começa a baixar quando a tela do áudio abre

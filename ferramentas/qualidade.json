@@ -207,6 +207,12 @@
       "area": "compartilhar"
     },
     {
+      "nome": "Vídeo do áudio da manhã do TestFlight (amanhecer, quadro branco, data numa linha, sem taxa, $pot entra no botão; 20/12)",
+      "cmd": "node ferramentas/teste-video-audio-manha.js",
+      "nivel": "critico",
+      "area": "compartilhar"
+    },
+    {
       "nome": "Banco de imagens por tipo, Meta Selic e Focus (14/12)",
       "cmd": "node ferramentas/teste-banco-imagens.js",
       "nivel": "critico",
