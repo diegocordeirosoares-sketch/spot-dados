@@ -59,7 +59,17 @@
       "criadoEm": "2026-12-21T08:55:46-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-21T08:55:46-03:00"
+    },
+    {
+      "id": "20261221-151803-dado-8797",
+      "tipo": "dado",
+      "titulo": "Resultado · Balança comercial semanal - 21/12",
+      "texto": "*RESULTADO - Balança comercial semanal - 21/12*\n\n• *3ª semana de dezembro:* superávit de *US$ 1,872 bilhão* ▲\n• *Dezembro até agora:* superávit de US$ 4,145 bilhões\n• *2026 até agora:* superávit de *US$ 82,618 bilhões*, 26,9% acima do mesmo período de 2025 ▲\n\n*Leitura:* o Brasil segue vendendo ao exterior mais do que compra, o que mantém a entrada de dólares pelo comércio.\n\n*Dólar:* sobe 0,3% no dia, sem reação ao dado.\n*Quarta:* IPCA-15 e inflação nos EUA (PCE).",
+      "resumo": "Superávit de US$ 1,872 bilhão na 3ª semana de dezembro; no ano, US$ 82,618 bilhões",
+      "criadoEm": "2026-12-21T15:18:03-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-21T15:18:03-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-21T09:00:29-03:00"
+  "atualizadoEm": "2026-12-21T15:18:03-03:00"
 }
