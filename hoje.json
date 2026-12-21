@@ -134,7 +134,12 @@
       "tipo": "dados-br",
       "titulo": "Balança comercial semanal",
       "descricao": "Saldo entre exportações e importações do Brasil na semana, divulgado pela Secex.",
-      "fonte": "Secex"
+      "fonte": "Secex",
+      "resultado": {
+        "frase": "Superávit de US$ 1,872 bilhão na 3ª semana de dezembro; no ano, US$ 82,618 bilhões",
+        "em": "2026-12-21T15:14:00-03:00",
+        "fonte": "InfoMoney"
+      }
     }
   ],
   "leitura": {
@@ -263,5 +268,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-21T15:10:46-03:00"
+  "atualizadoEm": "2026-12-21T15:18:07-03:00"
 }
