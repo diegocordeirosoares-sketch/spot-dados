@@ -16,7 +16,7 @@ const DIEGO = { versao: 1, data: '2026-12-14', audio: { id: 'au14', url: 'https:
   { id: 'ex1', tipo: 'expectativa', titulo: 'Expectativa do dólar - 14/12', em: '2026-12-14T06:40:00-03:00', publicadoEm: '2026-12-14T06:40:00-03:00', texto: '*EXPECTATIVA DO DÓLAR HOJE - 14/12*\n\n*Termômetros do pré-mercado (6h38)*\n• *Dólar global (DXY):* 106,1 (estável)\n• *Juros EUA 10 anos:* 4,95% ▲\n\n*Destaque do dia*\nConfiança do consumidor nos EUA, às 12h\n\n_Ontem: dólar R$ 5,750_' },
   { id: 'pq1', titulo: 'Por que o dólar caiu hoje', texto: '*POR QUE O DÓLAR CAI HOJE - 14/12*\n\n• *Exterior:* dólar perde força lá fora.\n• *Brasil:* estrangeiro traz recursos para a bolsa.', em: '2026-12-14T13:10:00-03:00', publicadoEm: '2026-12-14T13:10:00-03:00' }] };
 const VENC = [{ id: 'v1', tipo: 'viagem', lado: 'paga', valor: 3000, data: '2027-01-20', cotAnotada: 5.52, em: Date.parse('2026-12-10T12:00:00-03:00') }];
-async function abrir(b, alertas, tela) {
+async function abrir(b, alertas, tela, quando) {
   const ctx = await b.newContext({ viewport: tela || { width: 393, height: 759 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
   await ctx.route('**/hoje.json*', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(FIX) }));
   await ctx.route('**/diego.json*', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(DIEGO) }));
@@ -25,7 +25,7 @@ async function abrir(b, alertas, tela) {
   await ctx.route('**/audios/*.mp4', r => r.fulfill({ contentType: 'video/mp4', body: Buffer.alloc(2048) }));
   await ctx.route(/awesomeapi/, r => r.fulfill({ contentType: 'application/json', body: '{}' }));
   const p = await ctx.newPage(); p.on('pageerror', e => { console.log('PAGEERR', e.message); falhas++; });
-  await p.clock.install({ time: new Date('2026-12-14T15:40:00-03:00').getTime() });
+  await p.clock.install({ time: new Date(quando || '2026-12-14T15:40:00-03:00').getTime() });
   await p.addInitScript(([v, a]) => { if (sessionStorage.getItem('ja')) return; sessionStorage.setItem('ja', '1');
     ['spot-inicio-visto', 'spot-apelido-perguntou', 'spot-perfil-perguntou'].forEach(k => localStorage.setItem(k, '1'));
     localStorage.setItem('spot-instalar-fechado', '9999999999999'); localStorage.setItem('spot-usou', '{"tour":1,"alerta":1,"menu":1,"calc":1,"vencs":1}');
@@ -208,6 +208,33 @@ const txt = (p, s) => p.evaluate(s => { const e = document.querySelector(s); ret
       await ctx.close();
     }
     DIEGO.textos[0].texto = orig; DIEGO.textos.pop(); }
+
+  // ---------- 3c. 21/12 (Diego): o que não foi visto tem a bolinha azul; o $pot vai à 1ª linha não vista e, depois de ver, passa à próxima ----------
+  ({ ctx, p } = await abrir(b, null));
+  await p.click('#t-mesa'); await p.waitForTimeout(1500);
+  const estM = () => p.evaluate(() => { const sw = document.querySelector('.sw'), b = sw && sw.querySelector('.sw-botao').getBoundingClientRect();
+    const ls = [...document.querySelectorAll('#p-mesa .me3-li')].map(l => { const r = l.getBoundingClientRect(); return { t: l.querySelector('b').textContent, nv: l.classList.contains('me3-nv') && !!l.querySelector('.nv'), top: r.top, bot: r.bottom }; });
+    const cy = b ? b.top + b.height / 2 : -1, emLinha = ls.findIndex(l => cy >= l.top && cy <= l.bot);
+    return { ls, guia: !!(sw && sw.classList.contains('guia')), emLinha, hero: !!document.querySelector('#p-mesa .me3-hero .me3-eti .nv'), audio: !!document.querySelector('#p-mesa .me3-audio .nv') }; });
+  let m0 = await estM();
+  ok(m0.ls.length >= 2 && m0.ls.every(l => l.nv) && m0.hero && m0.audio, 'Mesa: o que ainda não foi visto hoje tem a bolinha azul (Expectativa, áudio e Fatos do dia): ' + m0.ls.map(l => l.nv ? '•' : '·').join(''));
+  ok(m0.guia && m0.emLinha === 0, 'Mesa: o $pot vai até a 1ª notícia não vista (' + (m0.ls[0] || {}).t + '), na linha dela (linha ' + m0.emLinha + ')');
+  await p.click('#p-mesa .me3-li >> nth=0'); await p.waitForTimeout(800); await p.click('#ag3-st .st-x'); await p.waitForTimeout(800);
+  await p.evaluate(() => { const r = document.getElementById('rolagem'); r.scrollTop += 220; }); await p.waitForTimeout(1500);
+  let m1 = await estM();
+  ok(!m1.ls[0].nv && m1.ls[1].nv && m1.guia && m1.emLinha === 1, 'Mesa: depois de ver, a bolinha sai e o $pot passa à próxima não vista (' + (m1.ls[1] || {}).t + ', linha ' + m1.emLinha + ')');
+  await p.click('#t-vem'); await p.waitForTimeout(1200);
+  const vv = await p.evaluate(() => [...document.querySelectorAll('#p-vem .me3-li.feito')].map(l => ({ t: l.querySelector('b').textContent, nv: !!l.querySelector('.nv'), res: !/Aguardando/.test(l.textContent) })));
+  ok(vv.length && vv.every(v => v.nv === (v.res && v.t !== m0.ls[0].t)), 'Agenda: "Já divulgados" com resultado e ainda não visto têm a bolinha; o que já foi visto na Mesa, não: ' + JSON.stringify(vv.map(v => [v.t.slice(0, 18), v.nv])));
+  await ctx.close();
+  // 21/12 (Diego): "no dia seguinte os avisos do dia anterior não precisam ficar ativos" (vale também no fim de semana)
+  ({ ctx, p } = await abrir(b, null, null, '2026-12-15T08:00:00-03:00'));
+  await p.click('#t-mesa'); await p.waitForTimeout(1500);
+  const ont = await p.evaluate(() => ({ nv: document.querySelectorAll('#p-mesa .nv').length, guia: document.querySelector('.sw') && document.querySelector('.sw').classList.contains('guia') }));
+  await p.click('#t-vem'); await p.waitForTimeout(1000);
+  ont.nvAg = await p.evaluate(() => document.querySelectorAll('#p-vem .nv').length);
+  ok(ont.nv === 0 && ont.nvAg === 0 && !ont.guia, 'no dia seguinte, o que era do dia anterior fica sem bolinha e o $pot não vai até ele: ' + JSON.stringify(ont));
+  await ctx.close();
 
   // ---------- 4. iPhone SE: nada vaza para o lado ----------
   ({ ctx, p } = await abrir(b, null, { width: 375, height: 647 }));
