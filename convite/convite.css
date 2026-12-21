@@ -9,7 +9,7 @@ main{min-height:100vh;min-height:100dvh;max-width:440px;margin:0 auto;display:fl
 .meio{flex:1;display:flex;flex-direction:column;justify-content:center;padding:20px 0}
 #spot{width:128px;margin-bottom:28px}#spot svg{display:block;width:100%;height:auto;overflow:visible}
 h1{margin:0;font:300 34px/1.15 "Plex Serif",Georgia,serif;letter-spacing:-.4px;color:#F2F3F4;overflow-wrap:anywhere;text-wrap:balance}
-p{margin:14px 0 0;color:#B4BAC1}.cada{color:#E9EDF2}
+p{margin:16px 0 0;font-size:17.5px;line-height:1.45;color:#C9CDD2}
 .bt{display:grid;place-items:center;height:54px;border-radius:999px;background:#2FA866;color:#fff;font-weight:600;text-decoration:none}
 .leve{display:grid;place-items:center;min-height:48px;color:#C9CDD2;font-size:15px;font-weight:500;text-underline-offset:3px}
 small{display:block;margin-top:6px;text-align:center;font-size:12px;line-height:1.45;color:#8C939C}

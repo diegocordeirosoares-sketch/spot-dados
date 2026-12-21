@@ -12,7 +12,8 @@
   }
   function link(n) { n = limpar(n); return URL_CONVITE + (n ? '#de=' + encodeURIComponent(n) : ''); }
   function ler(hash) { var m = /(?:^#|&)de=([^&]*)/.exec(String(hash || '')); if (!m) return ''; try { return limpar(decodeURIComponent(m[1])); } catch (e) { return ''; } }
-  function titulo(n) { n = limpar(n); return n ? n + ' convidou você para acompanhar o dólar' : 'Você foi convidado para acompanhar o dólar'; }
-  function texto(n) { return titulo(n) + ' com o $pot, da Mesa de Câmbio. É grátis:\n' + link(n); }
+  function titulo(n) { n = limpar(n); return n ? n + ' te chamou para acompanhar o dólar' : 'Te chamaram para acompanhar o dólar'; }
+  // quem manda é a própria pessoa: a mensagem fala por ela, e o nome aparece no título quando o convite abre
+  function texto(n) { return 'Vem acompanhar o dólar comigo? O $pot, da Mesa de Câmbio, mostra quanto o seu dólar dá em reais e explica o que mexeu no dia. É grátis:\n' + link(n); }
   raiz.SpotConvite = { limpar: limpar, link: link, ler: ler, titulo: titulo, texto: texto, MAX: MAX };
 })(typeof window !== 'undefined' ? window : globalThis);
