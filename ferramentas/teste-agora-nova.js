@@ -131,7 +131,7 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
       await p.mouse.click(30, 640); await p.waitForTimeout(300);
       const s2 = await st(); ok(s2 && s2.at === 0, 'tocar à esquerda volta');
       const vistos = []; let sa = s2; for (let i = 0; i < 12 && sa && !sa.agenda; i++) {
-        vistos.push(await p.evaluate(() => { const el = document.querySelector('#ag3-st'); return { eti: (el.querySelector('.st-eti') || {}).textContent || '', h3: (el.querySelector('.st-c h3') || {}).textContent || '', ouvir: !!el.querySelector('.st-play[data-st-ouvir]'), nums: [...el.querySelectorAll('.st-nums small')].map(x => x.textContent), cor: el.querySelectorAll('.st-nums b.c-up, .st-nums b.c-dn').length }; }));
+        vistos.push(await p.evaluate(() => { const el = document.querySelector('#ag3-st'); return { eti: (el.querySelector('.st-eti') || {}).textContent || '', h3: (el.querySelector('.st-c h3') || {}).textContent || '', ouvir: !!el.querySelector('.st-play[data-st-tocar]'), nums: [...el.querySelectorAll('.st-nums small')].map(x => x.textContent), cor: el.querySelectorAll('.st-nums b.c-up, .st-nums b.c-dn').length }; }));
         await p.mouse.click(370, 640); await p.waitForTimeout(250); sa = await st(); }
       const ho = vistos.map(v => v.eti.split(' · ')[0]).map(h => +h.replace('h', '.')), au = vistos.filter(v => /Áudio do Diego/.test(v.eti))[0], exv = vistos.filter(v => /Expectativa do dólar/.test(v.h3))[0];
       ok(ho.every((h, i) => !i || h >= ho[i - 1]), 'os itens da Mesa seguem a hora do dia: ' + vistos.map(v => v.eti.split(' · ')[0]).join(' '));

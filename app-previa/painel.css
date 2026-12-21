@@ -4012,3 +4012,5 @@ body.ag3 .mu3-g-mira b small{font:500 11px Manrope,system-ui,sans-serif;color:#5
 body.ag3 .mu3-g.mirando .mu3-g-pt{opacity:.35}
 body.ag3 .mu3-ext .mu3-c b{color:#F2F4F6}
 body.ag3 .mu3-ext .mu3-c small{display:block;margin-top:5px;font:500 11.5px/1.3 Manrope,system-ui,sans-serif;color:#8C939C}
+/* 21/12: o play do Story do áudio toca ali mesmo; tocando, vira pausa */
+#ag3-st .st-play.tocando .st-play-bt:after{left:15px;top:14px;width:5px;height:18px;border:0;background:#fff;box-shadow:11px 0 0 #fff}

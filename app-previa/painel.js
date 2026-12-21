@@ -837,9 +837,21 @@
   function enviarAudioAg3(m) {
     var a = { url: m.a.url, titulo: m.titulo, em: m.em, dur: m.a.duracaoSeg }, quando = a.em ? diaLongo(F.dataISO(a.em)).toLowerCase() + ' · ' + horaDe(a.em) : '';
     var sv = null; try { sv = new DOMParser().parseFromString(SpotDesenho.svg('ou-'), 'image/svg+xml').documentElement; } catch (x) {}
-    enviarCartao({ data: F.dataISO(a.em || new Date().toISOString()), titulo: tituloAudio(a), quando: 'Áudio do Diego' + (quando ? ' · ' + quando : ''), dataTxt: quando, video: urlVideoAudio(a), dur: a.dur ? mmss(a.dur) : '', onda: ondaAudio(a.url).d, svg: sv ? spotComTaxa(sv, 'ou-') : null }, 'audio');
+    enviarCartao({ data: F.dataISO(a.em || new Date().toISOString()), titulo: tituloAudio(a), quando: 'Áudio do Diego' + (quando ? ' · ' + quando : ''), dataTxt: quando, video: urlVideoAudio(a), dur: a.dur ? mmss(a.dur) : '', onda: ondaAudio(a.url).d, svg: sv ? spotComTaxa(sv, 'ou-') : null, quadro: AG3 ? infoVideoAudio(a) : null }, 'audio');
   }
-  function fecharStoriesAg3() { var el = document.getElementById('ag3-st'); if (el) el.remove(); ST_AG3 = null; document.body.classList.remove('ag3-st-on'); try { colocarSpot(); } catch (e) {} }
+  // 21/12 (Diego): o play do Story do áudio toca dentro do app, sem abrir outra tela; passar ou fechar o Story para o som
+  var AU_AG3 = null;
+  function pararAudioAg3() { if (AU_AG3) { try { AU_AG3.pause(); } catch (x) {} AU_AG3 = null; } }
+  function tocarAudioAg3(m, bt) {
+    if (AU_AG3 && AU_AG3.dataset && AU_AG3.dataset.id === m.id) { if (AU_AG3.paused) AU_AG3.play().catch(function () {}); else AU_AG3.pause(); return; }
+    pararAudioAg3(); conta('toque/ag3-story-tocar');
+    var au = new Audio(m.a.url); au.dataset.id = m.id; AU_AG3 = au;
+    verNovidade('diego:audio:' + (m.a.id || m.a.url), 'diego:audio:' + (m.a.id || m.a.url));
+    var marca = function (ev) { var b = document.querySelector('#ag3-st [data-st-tocar]'); if (!b) return; if (ev && ev.type === 'play') b.classList.add('tocando'); else if (ev && (ev.type === 'pause' || ev.type === 'ended')) b.classList.remove('tocando'); var sm = b.querySelector('small'); if (sm) sm.textContent = 'Diego Cordeiro · ' + (au.paused && !au.currentTime ? (m.dur || 'áudio') : mmss(Math.floor(au.currentTime)) + (au.duration ? ' de ' + mmss(Math.floor(au.duration)) : '')); };
+    ['play', 'pause', 'timeupdate', 'ended'].forEach(function (ev) { au.addEventListener(ev, marca); });
+    au.play().catch(function () {});
+  }
+  function fecharStoriesAg3() { pararAudioAg3(); var el = document.getElementById('ag3-st'); if (el) el.remove(); ST_AG3 = null; document.body.classList.remove('ag3-st-on'); try { colocarSpot(); } catch (e) {} }
 
   // 20/12 tarde (Diego: "a proposta é outra"): cada item segue o modelo aprovado: rótulo (hora · tipo · país), título em
   // serifa, números lado a lado (saiu / esperado / dólar), o texto do efeito e o quadro Meu objetivo com o resumo da
@@ -861,7 +873,7 @@
     var d = estado.dados, cot = d && d.cotacao && d.cotacao.valor, x = diaDaChave(F.dataISO(m.em)), vEm = x && (x.d.serie || []).length ? valorEm(x.d.serie, m.em) : null;
     var nums = []; if (vEm != null) nums.push({ r: 'dólar às ' + horaDe(m.em), v: F.num(vEm, 3) }); if (cot != null) nums.push({ r: 'dólar agora', v: F.num(cot, 3) });
     return '<div class="st-mesa st-audio"><p class="st-eti">' + esc(horaDe(m.em)) + ' · Áudio do Diego</p><h3>' + esc(m.titulo && !/^áudio do diego$/i.test(m.titulo) ? m.titulo : 'Leitura do Diego') + '</h3>' +
-      '<button type="button" class="st-play" data-st-ouvir><img src="imagens/diego.jpg" alt="" width="52" height="52"><span><b>Ouvir a leitura</b><small>Diego Cordeiro · ' + esc(m.dur || 'áudio') + '</small></span><i class="st-play-bt" aria-hidden="true"></i></button>' +
+      '<button type="button" class="st-play" data-st-tocar aria-label="Ouvir a leitura aqui"><img src="imagens/diego.jpg" alt="" width="52" height="52"><span><b>Ouvir a leitura</b><small>Diego Cordeiro · ' + esc(m.dur || 'áudio') + '</small></span><i class="st-play-bt" aria-hidden="true"></i></button>' +
       (nums.length ? '<div class="st-nums">' + nums.map(function (n) { return '<span><small>' + esc(n.r) + '</small><b>' + esc(n.v) + '</b></span>'; }).join('') + '</div>' : '') +
       (d ? cartaoObjetivo(d) : '') + '</div>';
   }
@@ -911,9 +923,10 @@
     if (ehM) {
       if (s.midia) { corpo = slideAudioAg3(s.midia); foto = { url: 'imagens/atalho-microfone.jpg' }; }
       else { corpo = slideMesaAg3(s.chave); marcarAberto(s.chave); foto = fotoStoryAg3(s.chave); }
-      fala = st.i === 0 ? 'Toque do lado para passar.' + (na ? ' Depois da Mesa vem a Agenda.' : '') : st.i === nm - 1 && na ? 'Depois deste, a Agenda do dia.' : 'Toque à direita para o próximo, à esquerda para voltar.';
+      fala = s.midia ? 'Toque no play para ouvir aqui. Para sair, toque no X ou deslize para baixo.' : st.i === 0 ? 'Toque do lado para passar.' + (na ? ' Depois da Mesa vem a Agenda.' : '') : st.i === nm - 1 && na ? 'Depois deste, a Agenda do dia.' : 'Toque à direita para o próximo, à esquerda para voltar.';
       // 21/12 (Diego: "sobre o envio do áudio, sim"): o Story do áudio também tem o Enviar (imagem e vídeo do áudio)
-    bts = s.midia ? '<button type="button" class="st-bt st-claro" data-st-ouvir>Ouvir o áudio</button>' + (EM_WEB && window.SpotCartaoImagem ? '<button type="button" class="st-bt" data-st-enviar>Enviar</button>' : '<button type="button" class="st-bt" data-st-grafico>Ver no gráfico</button>') :
+    // 21/12 (Diego, prévia anotada): o play do cartão toca o áudio aqui mesmo; embaixo, "Ver no gráfico" e "Enviar"
+    bts = s.midia ? '<button type="button" class="st-bt st-claro" data-st-grafico>Ver no gráfico</button>' + (EM_WEB && window.SpotCartaoImagem ? '<button type="button" class="st-bt" data-st-enviar>Enviar</button>' : '') :
         (/^ft:/.test(s.chave) ? '<button type="button" class="st-bt st-claro" data-st-grafico>Ver no gráfico</button>' : '<button type="button" class="st-bt st-claro" data-st-fechar>Voltar à Agora</button>') +
         (EM_WEB && window.SpotCartaoImagem ? '<button type="button" class="st-bt" data-st-enviar>Enviar</button>' : '');
     } else {
@@ -940,7 +953,7 @@
   function passarStoryAg3(dir) {
     var st = ST_AG3; if (!st) return;
     var j = st.i + dir; if (j < 0) return; if (j >= st.sl.length) { fecharStoriesAg3(); return; }
-    st.i = j; conta('toque/ag3-story'); mostrarStoryAg3();
+    st.i = j; conta('toque/ag3-story'); pararAudioAg3(); mostrarStoryAg3();
   }
   document.addEventListener('click', function (e) {
     if (!ST_AG3 || !e.target.closest || !e.target.closest('#ag3-st')) return;
@@ -950,12 +963,20 @@
     if (e.target.closest('[data-st-ouvir]')) { if (s && s.midia) { var m = s.midia; verNovidade('diego:audio:' + (m.a.id || m.a.url), 'diego:audio:' + (m.a.id || m.a.url)); ouvirAudio({ url: m.a.url, titulo: m.titulo, em: m.em, dur: m.a.duracaoSeg }); } return; }
     if (e.target.closest('[data-st-grafico]') && s && s.midia) { var idM = s.midia.id; fecharStoriesAg3(); if (estado.aba !== 'agora') irPara('agora'); setTimeout(function () { piscarPontoAg3(idM, true); }, 120); return; }
     if (e.target.closest('[data-st-grafico]')) { var idF = s && s.chave ? s.chave.split(':').slice(2).join(':') : ''; fecharStoriesAg3(); if (estado.aba !== 'agora') irPara('agora'); setTimeout(function () { piscarPontoAg3(idF); }, 120); return; }
+    if (e.target.closest('[data-st-tocar]')) { if (s && s.midia) tocarAudioAg3(s.midia, e.target.closest('[data-st-tocar]')); return; }
     if (e.target.closest('[data-st-enviar]') && s && s.midia) { conta('toque/ag3-story-enviar-audio'); enviarAudioAg3(s.midia); return; }
     if (e.target.closest('[data-st-enviar]')) { if (s && s.chave) { conta('toque/ag3-story-enviar'); enviarCartao(infoDaLinha(s.chave)); } return; }
     if (e.target.closest('button, a, input, label, select, [role="button"], [data-ct]')) return;
     passarStoryAg3(e.clientX < innerWidth * 0.3 ? -1 : 1);
   });
   document.addEventListener('click', function (e) { if (ST_AG3 && e.target.closest && e.target.closest('#ag3-st .ag3-obj')) fecharStoriesAg3(); }, true);
+  // 21/12 (Diego: "o usuário não pode se sentir preso"): deslizar para baixo fecha os Stories; para os lados, passa
+  (function () { var x0 = null, y0 = null;
+    document.addEventListener('touchstart', function (e) { if (!ST_AG3 || !e.target.closest || !e.target.closest('#ag3-st')) return; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    document.addEventListener('touchend', function (e) { if (!ST_AG3 || x0 == null) return; var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = y0 = null;
+      if (dy > 90 && dy > Math.abs(dx) * 1.3 && (document.getElementById('ag3-st') || {}).scrollTop <= 0) fecharStoriesAg3();
+      else if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.3) passarStoryAg3(dx < 0 ? 1 : -1); }, { passive: true });
+  })();
   document.addEventListener('keydown', function (e) { if (!ST_AG3) return; if (e.key === 'Escape') fecharStoriesAg3(); else if (e.key === 'ArrowRight') passarStoryAg3(1); else if (e.key === 'ArrowLeft') passarStoryAg3(-1); });
   // 20/12 (Diego): quando sai um dado, o $pot pequeno vai para o lado do ponto do dado no gráfico, depois para o texto do
   // último dado, e volta ao último preço. Faz isso enquanto a pessoa não tocou no texto ou no ponto (convite para tocar).
@@ -2234,7 +2255,7 @@
     o.querySelector('.ou-env').addEventListener('click', function () {
       conta('toque/audio-compartilhar');
       var dd = dur();
-      enviarCartao({ data: F.dataISO(a.em || new Date().toISOString()), titulo: tituloAudio(a), quando: 'Áudio do Diego' + (quando ? ' · ' + quando : ''), dataTxt: quando, video: urlVideoAudio(a), dur: dd ? mmss(dd) : '', onda: ondaAudio(a.url).d, svg: spotComTaxa(o.querySelector('.ou-spot svg'), 'ou-') }, 'audio');
+      enviarCartao({ data: F.dataISO(a.em || new Date().toISOString()), titulo: tituloAudio(a), quando: 'Áudio do Diego' + (quando ? ' · ' + quando : ''), dataTxt: quando, video: urlVideoAudio(a), dur: dd ? mmss(dd) : '', onda: ondaAudio(a.url).d, svg: spotComTaxa(o.querySelector('.ou-spot svg'), 'ou-'), quadro: AG3 ? infoVideoAudio({ url: a.url, titulo: a.titulo, em: a.em, dur: dd }) : null }, 'audio');
     });
     o.querySelector('.ou-fundo').addEventListener('click', fechar);
     requestAnimationFrame(function () { o.classList.add('on'); });
@@ -3492,6 +3513,11 @@
     }
     return null;
   }
+  // 21/12 (Diego): na versão nova, a imagem do áudio para enviar é o 1º quadro do vídeo aprovado (amanhecer, quadro branco)
+  function quadroDoAudio(info) {
+    return SpotCartaoImagem.audioQuadro(info.quadro).then(function (Q) { Q.desenhar(0); return new Promise(function (ok) { Q.canvas.toBlob(ok, 'image/png'); }); })
+      .catch(function () { return SpotCartaoImagem.audio(info).then(SpotCartaoImagem.emPe); });
+  }
   function enviarCartao(info, comoRecado) {
     if (!info || !window.SpotCartaoImagem) return;
     var eti = comoRecado === 'audio' ? 'áudio do Diego' : 'cartão da Mesa';
@@ -3512,7 +3538,7 @@
     // 14/12 (Diego): decisão do Copom e Boletim Focus abrem com a imagem própria (Meta Selic com a escada do ano;
     // o quadro do Focus), na cara da Mesa; as outras telas da sequência seguem depois
     var especial = !comoRecado && imagemEspecial(info);
-    var feito = comoRecado === 'grafico' ? SpotCartaoImagem.grafico(info) : comoRecado === 'audio' ? SpotCartaoImagem.audio(info).then(SpotCartaoImagem.emPe) : comoRecado ? SpotCartaoImagem.recado(info).then(SpotCartaoImagem.emPe) : SpotCartaoImagem.stories(info);
+    var feito = comoRecado === 'grafico' ? SpotCartaoImagem.grafico(info) : comoRecado === 'audio' ? (AG3 && info.quadro && SpotCartaoImagem.audioQuadro ? quadroDoAudio(info) : SpotCartaoImagem.audio(info).then(SpotCartaoImagem.emPe)) : comoRecado ? SpotCartaoImagem.recado(info).then(SpotCartaoImagem.emPe) : SpotCartaoImagem.stories(info);
     if (especial) { var normais = feito; feito = especial.then(function (sp) { return normais.then(function (st) { return sp.concat((Array.isArray(st) ? st : [st]).slice(1)); }); }); }
     feito.then(function (res) {
       var blobs = (Array.isArray(res) ? res : [res]).filter(Boolean); if (!blobs.length) return;

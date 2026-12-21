@@ -103,8 +103,31 @@ const txt = (p, s) => p.evaluate(s => { const e = document.querySelector(s); ret
   // 21/12 (Diego: "sobre o envio do áudio, sim"): o Story do áudio tem o Enviar
   for (let i = 0; i < 8 && !(await p.$('#ag3-st .st-audio')); i++) { await p.mouse.click(330, 330); await p.waitForTimeout(350); }
   ok(!!(await p.$('#ag3-st .st-audio')) && !!(await p.$('#ag3-st [data-st-enviar]')), 'o Story do áudio tem o Enviar');
+  // 21/12 (Diego, imagem marcada): o play do cartão toca ali mesmo, o botão de baixo é "Ver no gráfico"
+  // e dá para sair pelo X ou deslizando para baixo, para ninguém se sentir preso
+  ok(/Ver no gráfico/.test(await txt(p, '#ag3-st [data-st-grafico]')), 'o Story do áudio tem "Ver no gráfico" embaixo');
+  await p.evaluate(() => { window.__tocou = 0; HTMLMediaElement.prototype.play = function () { window.__tocou++; this.dispatchEvent(new Event('play')); return Promise.resolve(); }; });
+  await p.click('#ag3-st [data-st-tocar]'); await p.waitForTimeout(500);
+  r = await p.evaluate(() => ({ tocou: window.__tocou, classe: !!document.querySelector('#ag3-st .st-play.tocando'), st: !!document.querySelector('#ag3-st .st-audio'), player: !!document.querySelector('.ouvir.aberto, .ouvir.ativo, #ouvir.aberto') }));
+  ok(r.tocou > 0 && r.classe && r.st && !r.player, 'o play do Story toca o áudio ali mesmo, sem sair dos Stories: ' + JSON.stringify(r));
+  ok(/Para sair/.test(await txt(p, '#ag3-st')), 'o Story do áudio diz como sair');
   await p.click('#ag3-st [data-st-enviar]'); await p.waitForTimeout(2500);
   ok(/Áudio do Diego/.test(await txt(p, '#folha .pe-tit')), 'o Enviar do áudio abre a prévia de encaminhamento do áudio');
+  // a imagem enviada é o quadro do vídeo aprovado (cartão branco sobre o amanhecer)
+  r = await p.evaluate(async () => { const im = document.querySelector('#folha img[src^="blob:"], #folha img[src^="data:"]'); if (!im) return null; await im.decode().catch(() => {});
+    const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+    const px = (x, y) => [...g.getImageData(Math.round(x * c.width), Math.round(y * c.height), 1, 1).data]; return { w: c.width, h: c.height, card: px(130 / 1080, 300 / 1920), topo: px(0.5, 0.03) }; });
+  ok(r && r.w === 1080 && r.h === 1920 && r.card.slice(0, 3).every(v => v > 240) && r.topo.slice(0, 3).some(v => v < 200), 'a imagem do áudio é o quadro do vídeo (cartão branco sobre o amanhecer): ' + JSON.stringify(r));
+  await p.click('#folha .pe-x, #folha [data-fechar]').catch(() => {}); await p.waitForTimeout(400);
+  // deslizar para baixo fecha os Stories (o usuário não fica preso)
+  await p.evaluate(() => { const f = document.querySelector('#folha'); if (f && f.classList) document.body.classList.remove('folha-on'); if (window.fecharFolha) fecharFolha(); });
+  if (!(await p.$('#ag3-st'))) { await p.click('#p-mesa .me3-hero', { force: true }).catch(() => {}); await p.waitForTimeout(700); }
+  r = await p.evaluate(() => { const el = document.querySelector('#ag3-st .st-c') || document.querySelector('#ag3-st'); if (!el) return 'sem stories';
+    const t = (y) => new Touch({ identifier: 1, target: el, clientX: 200, clientY: y });
+    el.dispatchEvent(new TouchEvent('touchstart', { touches: [t(200)], changedTouches: [t(200)], bubbles: true }));
+    el.dispatchEvent(new TouchEvent('touchend', { touches: [], changedTouches: [t(420)], bubbles: true }));
+    return document.querySelector('#ag3-st') ? 'continua aberto' : 'fechou'; });
+  ok(r === 'fechou', 'deslizar para baixo fecha os Stories: ' + r);
   await ctx.close();
 
   // ---------- 3. Agenda ----------
