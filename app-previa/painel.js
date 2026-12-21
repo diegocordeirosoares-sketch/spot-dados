@@ -925,10 +925,39 @@
     fecha();
     return html;
   }
+  // 21/12 (Diego: "o boletim Focus precisa ficar um pouco melhor organizado"): texto de projeções ("X (antes: Y)")
+  // vira um quadro de números grandes lado a lado, um por projeção e ano, com o "antes" e a seta embaixo
+  function projecoesAg3(txt) {
+    var lim = function (x) { return semEmoji(String(x || '')).replace(/[*_▲▼]/g, '').replace(/\s+/g, ' ').trim(); };
+    var num = function (x) { var m = /-?\d+(?:\.\d{3})*(?:,\d+)?/.exec(String(x || '')); return m ? parseFloat(m[0].replace(/\./g, '').replace(',', '.')) : NaN; };
+    var cards = [], usadas = [];
+    String(txt || '').replace(/\r/g, '').split('\n').forEach(function (l, i) {
+      var m = /^\s*[•\-]\s*\*([^*:]{1,40}):?\*:?\s*(.+)$/.exec(l); if (!m) return;
+      var k = lim(m[1]), v = lim(m[2]), achou = 0;
+      var re = /((?:R\$|US\$)\s*)?(-?\d+(?:\.\d{3})*(?:,\d+)?\s*%?)([^()]*?)\((antes:?\s*[^)]+|sem mudan[çc]a|est[áa]vel)\)/gi, q;
+      while ((q = re.exec(v))) {
+        var ano = (/\b(20\d{2})\b/.exec(q[3]) || /\b(20\d{2})\b/.exec(k) || [])[1] || '';
+        var curto = (/\(([^)]+)\)/.exec(k) || [])[1] || k.replace(/\s*\b20\d{2}\b/, '');
+        var vv = (q[1] ? q[1].trim() + ' ' : '') + q[2].replace(/\s+/g, ''), an = /^antes/i.test(q[4]) ? q[4].replace(/^antes:?\s*/i, '').trim() : '';
+        var a = num(an), b = num(q[2]), dir = an && !isNaN(a) && !isNaN(b) ? (b > a ? 1 : b < a ? -1 : 0) : 0;
+        cards.push({ r: curto.trim() + (ano && curto.indexOf(ano) < 0 ? ' ' + ano : ''), v: vv, antes: an, dir: dir, dolar: /d[óo]lar/i.test(k) });
+        achou++;
+      }
+      if (achou) usadas.push(i);
+    });
+    if (cards.length < 2) return null;
+    var resto = String(txt || '').replace(/\r/g, '').split('\n').filter(function (l, i) { return usadas.indexOf(i) < 0; }).join('\n');
+    var html = '<div class="st-proj">' + cards.map(function (c) {
+      var cor = c.dolar && c.dir ? (c.dir > 0 ? ' c-up' : ' c-dn') : '';
+      return '<span><small>' + esc(c.r) + '</small><b class="' + cor.trim() + '">' + esc(c.v) + '</b><em class="' + cor.trim() + '">' +
+        (c.antes ? (c.dir > 0 ? '▲ ' : c.dir < 0 ? '▼ ' : '') + 'antes ' + esc(c.antes) : 'sem mudança') + '</em></span>';
+    }).join('') + '</div>';
+    return { html: html, resto: resto, n: cards.length };
+  }
   function slideMesaAg3(k) {
     var pz = k.split(':'), tipo = pz[0], data = pz[1], id = pz.slice(2).join(':'), x = diaDaChave(data), d = estado.dados;
     var serie = (x && x.d.serie) || [], cot = d && d.cotacao && d.cotacao.valor, casas = 3;
-    var rot = [], tit = '', lead = '', nums = [], efe = '', fonte = '', em = null, corpoTx = '', semObj = false;
+    var rot = [], tit = '', lead = '', nums = [], efe = '', fonte = '', em = null, corpoTx = '', semObj = false, semDolar = false;
     if (tipo === 'tx') {
       var t = textosDoDia(data).filter(function (y) { return y.id === id; })[0]; if (!t) return '';
       em = t.publicadoEm || t.criadoEm; rot = [horaDe(em), 'Do Diego'];
@@ -944,9 +973,13 @@
         if (bx.dest) lead = bx.dest;
         if (bx.destDesc) lead += '. ' + bx.destDesc; }
       // 21/12 (Diego): todo Story de texto mostra o texto do Diego, organizado em blocos, no lugar do Meu objetivo
-      corpoTx = corpoTextoAg3(t.texto, t.tipo === 'expectativa');
+      var pj = t.tipo !== 'expectativa' && !rt ? projecoesAg3(t.texto) : null;
+      corpoTx = pj ? pj.html + corpoTextoAg3(pj.resto, false) : corpoTextoAg3(t.texto, t.tipo === 'expectativa');
       if (corpoTx) { semObj = true; if (t.tipo !== 'expectativa' && !lei) lead = ''; }
-      efe = t.tipo === 'expectativa' ? '' : efeitoAg3(t); fonte = rt ? rt.fonte : '';
+      // projeções: os números do quadro tomam o lugar do "dólar às / agora", e sem a frase de efeito (ela fala do dólar do dia)
+      if (pj) { nums = []; semDolar = true; }
+      efe = t.tipo === 'expectativa' || pj ? '' : efeitoAg3(t); fonte = rt ? rt.fonte : '';
+      if (lead) lead = lead.charAt(0).toUpperCase() + lead.slice(1);
       verNovidade('diego:texto:' + id, 'dg-' + id);
     } else {
       if (!x) return '';
@@ -960,8 +993,8 @@
       efe = efeitoAg3(ev.tipo ? ev : { titulo: f.titulo, texto: f.frase }); fonte = f.fonte || '';
     }
     var vEm = em && serie.length ? valorEm(serie, em) : null;
-    if (vEm != null && nums.length < 3 && !nums.some(function (n) { return /^dólar/i.test(n.r); })) nums.push({ r: 'dólar às ' + horaDe(em), v: F.num(vEm, casas) });
-    if (cot != null && data === hojeData(d) && nums.length < 3) nums.push({ r: 'dólar agora', v: F.num(cot, casas) });
+    if (!semDolar && vEm != null && nums.length < 3 && !nums.some(function (n) { return /^dólar/i.test(n.r); })) nums.push({ r: 'dólar às ' + horaDe(em), v: F.num(vEm, casas) });
+    if (!semDolar && cot != null && data === hojeData(d) && nums.length < 3) nums.push({ r: 'dólar agora', v: F.num(cot, casas) });
     nums = nums.slice(0, 3);
     var numsH = nums.length ? '<div class="st-nums">' + nums.map(function (n) { return '<span><small>' + esc(n.r) + '</small><b' + (n.c ? ' class="c-' + n.c + '"' : '') + '>' + esc(n.v) + '</b></span>'; }).join('') + '</div>' : '';
     // na Expectativa com texto, o texto do Diego toma o lugar do Meu objetivo (pedido dele, 21/12)

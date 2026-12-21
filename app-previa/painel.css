@@ -4052,3 +4052,17 @@ body.em-web.ag3 .fita-graf.arrastando .ag3-marcos{visibility:hidden}
 #ag3-st.st-aperta3 .st-bl{margin-bottom:8px}
 #ag3-st.st-aperta3 .st-bl h4:not(:first-child){margin-top:8px}
 #ag3-st.st-aperta3 .st-c{padding-bottom:4px}
+/* 21/12 (Diego): Story do Focus organizado, projeções em números grandes lado a lado */
+#ag3-st .st-proj{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid rgba(255,255,255,.12);margin:4px 0 14px}
+#ag3-st .st-proj span{min-width:0;padding:12px 0 12px 14px;border-bottom:1px solid rgba(255,255,255,.12)}
+#ag3-st .st-proj span:nth-child(odd){padding-left:0;border-right:1px solid rgba(255,255,255,.12)}
+#ag3-st .st-proj small{display:block;font:400 12px/1.2 'Plex Mono',ui-monospace,monospace;color:#7EA2FF;margin-bottom:8px}
+#ag3-st .st-proj b{display:block;font:600 26px/1 Manrope,system-ui,sans-serif;color:#F2F3F4;letter-spacing:-.3px}
+#ag3-st .st-proj em{display:block;font:500 13px/1.2 Manrope,system-ui,sans-serif;font-style:normal;color:#9AA0A6;margin-top:7px}
+#ag3-st .st-proj .c-up{color:#FF6B6B}
+#ag3-st .st-proj .c-dn{color:#3DDC97}
+#ag3-st.st-aperta2 .st-proj span{padding-top:9px;padding-bottom:9px}
+#ag3-st.st-aperta3 .st-proj b{font-size:22px}
+#ag3-st.st-aperta3 .st-proj span{padding-top:7px;padding-bottom:7px}
+#ag3-st.st-aperta3 .st-proj small{margin-bottom:5px}
+#ag3-st.st-aperta3 .st-proj em{margin-top:4px}

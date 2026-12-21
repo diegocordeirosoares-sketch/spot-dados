@@ -175,6 +175,9 @@ const txt = (p, s) => p.evaluate(s => { const e = document.querySelector(s); ret
   // ---------- 3b. 21/12 (Diego): o texto do Diego aparece no Story, em blocos, no lugar do Meu objetivo; sem rolar ----------
   { const LONGO = '*EXPECTATIVA DO DÓLAR HOJE - 14/12*\n\n*Termômetros do pré-mercado (6h58)*\n• *Brasil exterior (EWZ):* +0,3% ▲\n• *Dólar global (DXY):* 106,23 (estável)\n• *Nasdaq futuro:* +0,6% ▲\n• *Minério de ferro (China):* -1,7% ▼\n\n_Sexta: dólar R$ 5,659 | PTAX R$ 5,6807_\n\n*Da noite para cá*\n• *Brasil:* salário mínimo de 2027 fica em R$ 1.743 (+7,52%).\n• *EUA:* Senado aprovou restrição à venda de chips à China.\n\n*Hoje:* 10h30 atividade nos EUA | 12h confiança na zona do euro | 15h balança semanal\n\n*DESTAQUE DO DIA*\n*8h25 → Boletim Focus*\nProjeções do mercado para dólar, inflação e juros.';
     const orig = DIEGO.textos[0].texto; DIEGO.textos[0].texto = LONGO;
+    // 21/12 (Diego: "o boletim focus precisa ficar um pouco melhor organizado"): projeções em quadro, sem o "dólar às/agora"
+    DIEGO.textos.push({ id: 'fo1', tipo: 'dado', titulo: 'Boletim Focus · resultado', em: '2026-12-14T08:55:00-03:00', publicadoEm: '2026-12-14T08:55:00-03:00',
+      texto: '*RESULTADO - Boletim Focus - 14/12*\n\n• *Dólar:* *R$ 5,68* no fim de 2026 (antes: R$ 5,60) e *R$ 5,55* no fim de 2027 (antes: R$ 5,50) ▲\n• *Inflação (IPCA) 2026:* 5,20% (sem mudança)\n• *Inflação (IPCA) 2027:* *5,38%* (antes: 5,32%) ▲\n• *Selic:* *12,75%* no fim de 2027 (antes: 13,00%) ▼\n• *PIB 2027:* *0,60%* (antes: 0,70%) ▼\n\n*Leitura:* o mercado subiu a projeção do dólar para este ano e o próximo. Para 2027, vê mais inflação, menos crescimento e juros um pouco menores.\n\n*Dólar:* o mercado abre às 9h.\n*Quarta:* IPCA-15 e inflação nos EUA (PCE).' });
     for (const tela of [null, { width: 375, height: 647 }]) {
       const nome = tela ? 'iPhone SE' : 'iPhone 16';
       ({ ctx, p } = await abrir(b, null, tela));
@@ -187,14 +190,24 @@ const txt = (p, s) => p.evaluate(s => { const e = document.querySelector(s); ret
         nome + ': o Story da Expectativa mostra o texto do Diego (Da noite para cá, Hoje, Destaque) no lugar do Meu objetivo');
       ok(r.rola <= 1, nome + ': o texto longo da Expectativa cabe sem rolar (sobra ' + r.rola + ' px)');
       // o "Por que o dólar caiu" (mais novo que a Expectativa, à esquerda) também mostra o texto
-      for (let i = 0; i < 8 && !/Por que/.test(r.h3); i++) { await p.mouse.click(40, 330); await p.waitForTimeout(300); r = await ver(); }
+      let fo = null;
+      for (let i = 0; i < 10 && !/Por que/.test(r.h3); i++) { await p.mouse.click(40, 330); await p.waitForTimeout(300); r = await ver();
+        if (/Focus/.test(r.h3)) fo = await p.evaluate(() => { const q = [...document.querySelectorAll('#ag3-st .st-proj span')].map(s => ({ r: s.querySelector('small').textContent, v: s.querySelector('b').textContent, e: s.querySelector('em').textContent, c: s.querySelector('b').className }));
+          const c = document.querySelector('#ag3-st .st-c'); return { q, nums: !!document.querySelector('#ag3-st .st-nums'), efe: !!document.querySelector('#ag3-st .st-efe'), obj: !!document.querySelector('#ag3-st .st-c .ag3-obj'),
+            lead: (document.querySelector('#ag3-st .st-lead') || {}).textContent || '', t: c.innerText, rola: c.scrollHeight - c.clientHeight }; }); }
+      const qq = fo ? Object.fromEntries(fo.q.map(x => [x.r, x])) : {};
+      ok(fo && fo.q.length === 6 && qq['Dólar 2026'] && qq['Dólar 2026'].v === 'R$ 5,68' && /▲ antes R\$ 5,60/.test(qq['Dólar 2026'].e) && qq['Dólar 2026'].c === 'c-up' && qq['Dólar 2027'] && qq['Dólar 2027'].v === 'R$ 5,55' &&
+        qq['IPCA 2026'] && qq['IPCA 2026'].e === 'sem mudança' && qq['IPCA 2027'] && /▲ antes 5,32%/.test(qq['IPCA 2027'].e) && qq['IPCA 2027'].c === '' && qq['Selic 2027'] && qq['Selic 2027'].v === '12,75%' && /▼ antes 13,00%/.test(qq['Selic 2027'].e) && qq['PIB 2027'] && /▼/.test(qq['PIB 2027'].e),
+        nome + ': o Focus mostra as 6 projeções em quadro (dólar 2026/2027 em vermelho ao subir, IPCA, Selic e PIB sem cor), com o antes e a seta: ' + JSON.stringify(fo && fo.q.map(x => x.r)));
+      ok(fo && !fo.nums && !fo.efe && !fo.obj && /^O mercado subiu/.test(fo.lead) && /abre às 9h/.test(fo.t) && !/\(antes/.test(fo.t) && fo.rola <= 1,
+        nome + ': o Focus sem "dólar às/agora", sem frase de efeito e sem o Meu objetivo; a leitura em maiúscula; o resto do texto embaixo; sem rolar (sobra ' + (fo && fo.rola) + ' px)');
       ok(/Por que/.test(r.h3) && r.texto && !r.obj && /perde força/.test(r.t) && /estrangeiro/.test(r.t) && r.rola <= 1, nome + ': o Story do "Por que o dólar caiu" mostra o texto (Exterior e Brasil), sem o Meu objetivo e sem rolar');
       // um dado (sem texto do Diego) continua com o Meu objetivo
       for (let i = 0; i < 8 && r.texto; i++) { await p.mouse.click(40, 330); await p.waitForTimeout(300); r = await ver(); }
       ok(!r.texto && r.obj, nome + ': o Story de um dado continua com o Meu objetivo: ' + r.h3);
       await ctx.close();
     }
-    DIEGO.textos[0].texto = orig; }
+    DIEGO.textos[0].texto = orig; DIEGO.textos.pop(); }
 
   // ---------- 4. iPhone SE: nada vaza para o lado ----------
   ({ ctx, p } = await abrir(b, null, { width: 375, height: 647 }));
