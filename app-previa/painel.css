@@ -4025,3 +4025,30 @@ body.em-web.ag3 #p-agora .ag3-slot.ag3-chama .sw-botao{animation:ag3Chama 1.1s e
 /* 21/12 (Diego, 12h24): com o dedo no gráfico, os marcos do alto (9h Áudio, 10h30, 12h, 17h Fecha) somem, para não
    embolar com a linha do dedo (hora, taxa e variação) */
 body.em-web.ag3 .fita-graf.arrastando .ag3-marcos{visibility:hidden}
+/* 21/12 (Diego): o texto do Diego dentro do Story (no lugar do Meu objetivo), em blocos curtos, sem rolar */
+#ag3-st .st-texto .st-lead{margin-bottom:12px}
+#ag3-st .st-texto .st-nums{margin:2px 0 12px}
+#ag3-st .st-bl{margin:0 0 12px}
+#ag3-st .st-bl h4{margin:0 0 6px;font:500 11.5px/1.2 'Plex Mono',ui-monospace,monospace;letter-spacing:.6px;text-transform:uppercase;color:#8B9096}
+#ag3-st .st-bl h4:not(:first-child){margin-top:12px}
+#ag3-st .st-mesa .st-ln{margin:0 0 7px;font-size:15px!important;line-height:1.4!important;color:#D5D9DE}
+#ag3-st .st-ln small{display:inline-block;min-width:0;margin-right:8px;font:500 12px/1 'Plex Mono',ui-monospace,monospace;color:#7EA2FF}
+#ag3-st .st-ln b{font-weight:600}
+/* se não couber, aperta: menos espaço no alto, título menor, letra um pouco menor */
+#ag3-st.st-com-foto.st-aperta .st-c{padding-top:56px}
+#ag3-st.st-com-foto.st-aperta2 .st-c{padding-top:24px}
+#ag3-st.st-com-foto .st-texto .st-lead{text-shadow:0 1px 10px rgba(0,0,0,.7)}
+#ag3-st.st-aperta .st-mesa h3{font-size:25px;margin-bottom:10px}
+#ag3-st.st-aperta .st-lead{font-size:15.5px!important}
+#ag3-st.st-aperta2 .st-mesa .st-ln{font-size:14px!important;margin-bottom:5px}
+#ag3-st.st-aperta2 .st-nums span{padding-top:8px;padding-bottom:8px}
+#ag3-st.st-aperta2 .st-nums b{font-size:20px}
+#ag3-st.st-com-foto .st-texto .st-eti{text-shadow:0 1px 8px rgba(0,0,0,.85)}
+#ag3-st.st-aperta2 .st-foto:after{background:linear-gradient(to bottom,rgba(14,15,17,.7) 0%,rgba(14,15,17,.55) 30%,rgba(14,15,17,.85) 70%,#0E0F11 100%)}
+/* 3º passo (iPhone SE com texto longo): título e letras um pouco menores, menos vão entre os blocos */
+#ag3-st.st-aperta3 .st-mesa h3{font-size:22px;margin-bottom:8px}
+#ag3-st.st-aperta3 .st-lead{font-size:14px!important;margin-bottom:8px}
+#ag3-st.st-aperta3 .st-mesa .st-ln{font-size:13.5px!important;margin-bottom:4px}
+#ag3-st.st-aperta3 .st-bl{margin-bottom:8px}
+#ag3-st.st-aperta3 .st-bl h4:not(:first-child){margin-top:8px}
+#ag3-st.st-aperta3 .st-c{padding-bottom:4px}

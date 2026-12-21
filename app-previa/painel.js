@@ -879,10 +879,56 @@
       (nums.length ? '<div class="st-nums">' + nums.map(function (n) { return '<span><small>' + esc(n.r) + '</small><b>' + esc(n.v) + '</b></span>'; }).join('') + '</div>' : '') +
       (d ? cartaoObjetivo(d) : '') + '</div>';
   }
+  // 21/12 (Diego): no Story da Expectativa o texto do Diego aparece inteiro e organizado (antes só o título, os termômetros
+  // e o Meu objetivo; o texto só aparecia ao tocar em Enviar). Lê os blocos "Da noite para cá" (Brasil, EUA...), "Hoje:"
+  // (hora e evento, separados por |) e a linha que explica o Destaque do dia.
+  function blocosExpectativaAg3(txt) {
+    var lim = function (x) { return semEmoji(String(x || '').replace(/[*_]/g, '')).replace(/\s+/g, ' ').trim(); };
+    var ls = String(txt || '').replace(/\r/g, '').split('\n'), out = { noite: [], hoje: [], dest: '', destDesc: '' }, em = null;
+    ls.forEach(function (l, i) {
+      var c = lim(l); if (!c) { em = null; return; }
+      if (/^da noite para c[áa]:?$/i.test(c)) { em = 'noite'; return; }
+      if (em === 'noite' && /^[•\-]/.test(l.trim())) { var m = /^[•\-]\s*([^:]{2,30}):\s*(.+)$/.exec(c); if (m) out.noite.push({ k: m[1].trim(), v: m[2].trim() }); else out.noite.push({ k: '', v: c.replace(/^[•\-]\s*/, '') }); return; }
+      if (em === 'noite') em = null;
+      var h = /^hoje:\s*(.+)$/i.exec(c);
+      if (h) { h[1].split(/\s*\|\s*/).forEach(function (p) { var q = /^(\d{1,2}h\d{0,2})\s+(.+)$/.exec(p.trim()); if (q) out.hoje.push({ h: q[1], t: q[2] }); else if (p.trim()) out.hoje.push({ h: '', t: p.trim() }); }); return; }
+      if (/^destaque do dia:?$/i.test(c) && ls[i + 1]) { out.dest = lim(ls[i + 1]).replace(/\s*(→|->)\s*/g, ' · '); var nx = lim(ls[i + 2] || ''); if (nx && !/^esperad/i.test(nx) && !/^[•\-]/.test(nx)) out.destDesc = nx; }
+    });
+    return out;
+  }
+  function corpoTextoAg3(txt, ehExp) {
+    var ls = String(txt || '').replace(/\r/g, '').split('\n'), html = '', pula = null, n = 0, abriu = false;
+    var lim = function (x) { return semEmoji(String(x || '')).replace(/\s+/g, ' ').trim(); };
+    var fmt = function (x) { return esc(lim(x).replace(/_/g, '')).replace(/\*([^*]+)\*/g, '<b>$1</b>').replace(/\*/g, '').replace(/\s*(→|-&gt;)\s*/g, ' → '); };
+    var plano = function (x) { return lim(x).replace(/[*_]/g, ''); };
+    var fecha = function () { if (abriu) { html += '</section>'; abriu = false; } };
+    ls.forEach(function (l, i) {
+      var c = plano(l); if (!c) { pula = null; return; }
+      if (!n++ && /\d{1,2}\/\d{2}/.test(c) && /^\*/.test(l.trim())) return; // o título com a data
+      if (/^leitura:/i.test(c)) return; // já está no alto
+      if (ehExp && /^term[ôo]metros/i.test(c)) { pula = 'termo'; return; } // os termômetros já estão nos números
+      if (ehExp && /^destaque do dia:?$/i.test(c)) { pula = 'dest'; return; } // o destaque já está no alto
+      if (pula) return;
+      var cab = /^\*([^*]+)\*:?$/.exec(l.trim());
+      if (cab && !/:\s*\S/.test(cab[1])) { fecha(); html += '<section class="st-bl"><h4>' + esc(plano(cab[1]).replace(/:$/, '')) + '</h4>'; abriu = true; return; }
+      if (!abriu) { html += '<section class="st-bl">'; abriu = true; }
+      var m = /^([•\-])?\s*\*([^*]{1,40}?)(:?)\*(:?)\s*(?:[-–]\s*)?(.*)$/.exec(l.trim());
+      if (m && m[5] && (m[1] || m[3] || m[4])) {
+        var k = plano(m[2]).replace(/:$/, ''), v = m[5];
+        // "Hoje: 10h30 atividade | 12h confiança | 15h balança" vira uma linha por evento
+        if (/\s\|\s/.test(v) && /\d{1,2}h/.test(v)) { html += '<h4>' + esc(k) + '</h4>' + v.split(/\s*\|\s*/).map(function (p) { var q = /^(\d{1,2}h\d{0,2})\s+(.+)$/.exec(plano(p)); return '<p class="st-ln">' + (q ? '<small>' + esc(q[1]) + '</small>' + esc(q[2]) : fmt(p)) + '</p>'; }).join(''); return; }
+        // rótulo curto vira etiqueta azul; frase longa em negrito fica como texto ("Projeção de dólar mais alta → ...")
+        html += k.length <= 24 ? '<p class="st-ln"><small>' + esc(k) + '</small>' + fmt(v) + '</p>' : '<p class="st-ln"><b>' + esc(k) + '</b> ' + fmt(v) + '</p>'; return;
+      }
+      html += '<p class="st-ln">' + fmt(l.replace(/^\s*[•\-]\s*/, '')) + '</p>';
+    });
+    fecha();
+    return html;
+  }
   function slideMesaAg3(k) {
     var pz = k.split(':'), tipo = pz[0], data = pz[1], id = pz.slice(2).join(':'), x = diaDaChave(data), d = estado.dados;
     var serie = (x && x.d.serie) || [], cot = d && d.cotacao && d.cotacao.valor, casas = 3;
-    var rot = [], tit = '', lead = '', nums = [], efe = '', fonte = '', em = null;
+    var rot = [], tit = '', lead = '', nums = [], efe = '', fonte = '', em = null, corpoTx = '', semObj = false;
     if (tipo === 'tx') {
       var t = textosDoDia(data).filter(function (y) { return y.id === id; })[0]; if (!t) return '';
       em = t.publicadoEm || t.criadoEm; rot = [horaDe(em), 'Do Diego'];
@@ -893,7 +939,13 @@
       if (t.tipo === 'expectativa') { var ex = expectativaDoTexto(t.texto), dq = /destaque do dia\W*\n+\s*([^\n]+)/i.exec(String(t.texto || ''));
         tit = 'Expectativa do dólar'; rot = [horaDe(em), 'Observações']; lead = ex.destaque || (dq ? 'Destaque do dia: ' + textoPlano(dq[1]) : '');
         // termômetros sem cor: Nasdaq ou juros subindo não é o dólar subindo
-        nums = ex.termo.slice(0, 3).map(function (q) { return { r: q.k, v: q.v }; }); }
+        nums = ex.termo.slice(0, 3).map(function (q) { return { r: q.k, v: q.v }; });
+        var bx = blocosExpectativaAg3(t.texto);
+        if (bx.dest) lead = bx.dest;
+        if (bx.destDesc) lead += '. ' + bx.destDesc; }
+      // 21/12 (Diego): todo Story de texto mostra o texto do Diego, organizado em blocos, no lugar do Meu objetivo
+      corpoTx = corpoTextoAg3(t.texto, t.tipo === 'expectativa');
+      if (corpoTx) { semObj = true; if (t.tipo !== 'expectativa' && !lei) lead = ''; }
       efe = t.tipo === 'expectativa' ? '' : efeitoAg3(t); fonte = rt ? rt.fonte : '';
       verNovidade('diego:texto:' + id, 'dg-' + id);
     } else {
@@ -911,10 +963,12 @@
     if (vEm != null && nums.length < 3 && !nums.some(function (n) { return /^dólar/i.test(n.r); })) nums.push({ r: 'dólar às ' + horaDe(em), v: F.num(vEm, casas) });
     if (cot != null && data === hojeData(d) && nums.length < 3) nums.push({ r: 'dólar agora', v: F.num(cot, casas) });
     nums = nums.slice(0, 3);
-    return '<div class="st-mesa"><p class="st-eti">' + rot.map(esc).join(' · ') + '</p><h3>' + esc(tit) + '</h3>' +
+    var numsH = nums.length ? '<div class="st-nums">' + nums.map(function (n) { return '<span><small>' + esc(n.r) + '</small><b' + (n.c ? ' class="c-' + n.c + '"' : '') + '>' + esc(n.v) + '</b></span>'; }).join('') + '</div>' : '';
+    // na Expectativa com texto, o texto do Diego toma o lugar do Meu objetivo (pedido dele, 21/12)
+    return '<div class="st-mesa' + (semObj ? ' st-texto' : '') + '"><p class="st-eti">' + rot.map(esc).join(' · ') + '</p><h3>' + esc(tit) + '</h3>' +
       (lead && lead !== tit ? '<p class="st-lead">' + esc(lead) + '</p>' : '') +
-      (nums.length ? '<div class="st-nums">' + nums.map(function (n) { return '<span><small>' + esc(n.r) + '</small><b' + (n.c ? ' class="c-' + n.c + '"' : '') + '>' + esc(n.v) + '</b></span>'; }).join('') + '</div>' : '') +
-      (efe ? '<p class="st-efe">' + esc(efe) + '</p>' : '') + (d ? cartaoObjetivo(d) : '') + (fonte ? '<p class="st-fonte">Fonte: ' + esc(fonte) + '</p>' : '') + '</div>';
+      numsH + corpoTx +
+      (efe ? '<p class="st-efe">' + esc(efe) + '</p>' : '') + (d && !semObj ? cartaoObjetivo(d) : '') + (fonte ? '<p class="st-fonte">Fonte: ' + esc(fonte) + '</p>' : '') + '</div>';
   }
   function mostrarStoryAg3() {
     var st = ST_AG3; if (!st) return;
@@ -945,6 +999,10 @@
       '<div class="st-c">' + corpo + '</div><div class="st-pe"><div class="st-fala"><span class="st-spot" aria-hidden="true"></span><p>' + esc(fala) + '</p></div><div class="st-bts">' + bts + '</div></div>';
     try { var sp = st.el.querySelector('.st-spot'); sp.innerHTML = SpotDesenho.svg('st-'); var sv = sp.querySelector('svg'); SpotDesenho.aplicar(sv, 'st-', { olhos: 'neutral', etiqueta: null, legenda: '' }); } catch (x) {}
         st.el.scrollTop = 0;
+    // 21/12: com o texto do Diego, se não couber, o Story aperta em dois passos antes de rolar
+    st.el.classList.remove('st-aperta', 'st-aperta2', 'st-aperta3');
+    var cS = st.el.querySelector('.st-c'), sobra = function () { return cS && cS.scrollHeight > cS.clientHeight + 1; };
+    if (cS && cS.querySelector('.st-texto') && sobra()) { st.el.classList.add('st-aperta'); if (sobra()) st.el.classList.add('st-aperta2'); if (sobra()) st.el.classList.add('st-aperta3'); }
   }
   // "Ver no gráfico" (Diego): fecha os Stories e mostra o ponto do item no gráfico da Agora
   function piscarPontoAg3(id, midia) {

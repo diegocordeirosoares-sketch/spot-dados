@@ -172,6 +172,30 @@ const txt = (p, s) => p.evaluate(s => { const e = document.querySelector(s); ret
   ok(/Mesa · \d de \d/.test(await txt(p, '#ag3-st .st-topo')), 'um resultado já divulgado abre o Story dele na Mesa');
   await ctx.close();
 
+  // ---------- 3b. 21/12 (Diego): o texto do Diego aparece no Story, em blocos, no lugar do Meu objetivo; sem rolar ----------
+  { const LONGO = '*EXPECTATIVA DO DÓLAR HOJE - 14/12*\n\n*Termômetros do pré-mercado (6h58)*\n• *Brasil exterior (EWZ):* +0,3% ▲\n• *Dólar global (DXY):* 106,23 (estável)\n• *Nasdaq futuro:* +0,6% ▲\n• *Minério de ferro (China):* -1,7% ▼\n\n_Sexta: dólar R$ 5,659 | PTAX R$ 5,6807_\n\n*Da noite para cá*\n• *Brasil:* salário mínimo de 2027 fica em R$ 1.743 (+7,52%).\n• *EUA:* Senado aprovou restrição à venda de chips à China.\n\n*Hoje:* 10h30 atividade nos EUA | 12h confiança na zona do euro | 15h balança semanal\n\n*DESTAQUE DO DIA*\n*8h25 → Boletim Focus*\nProjeções do mercado para dólar, inflação e juros.';
+    const orig = DIEGO.textos[0].texto; DIEGO.textos[0].texto = LONGO;
+    for (const tela of [null, { width: 375, height: 647 }]) {
+      const nome = tela ? 'iPhone SE' : 'iPhone 16';
+      ({ ctx, p } = await abrir(b, null, tela));
+      await p.click('#t-mesa'); await p.waitForTimeout(1200); await p.click('#p-mesa .me3-hero .me3-tit'); await p.waitForTimeout(800);
+      const ver = () => p.evaluate(() => { const c = document.querySelector('#ag3-st .st-c'), t = c ? c.innerText : '';
+        return { h3: (document.querySelector('#ag3-st .st-c h3') || {}).textContent || '', texto: !!document.querySelector('#ag3-st .st-texto'), obj: !!document.querySelector('#ag3-st .st-c .ag3-obj'), t,
+          hoje: document.querySelectorAll('#ag3-st .st-bl .st-ln small').length, rola: c ? c.scrollHeight - c.clientHeight : 99 }; });
+      let r = await ver();
+      ok(/Expectativa do dólar/.test(r.h3) && r.texto && !r.obj && /DA NOITE PARA CÁ|Da noite para cá/i.test(r.t) && /salário mínimo/.test(r.t) && /Senado aprovou/.test(r.t) && /10h30/.test(r.t) && /balança semanal/.test(r.t) && /Boletim Focus/.test(r.t),
+        nome + ': o Story da Expectativa mostra o texto do Diego (Da noite para cá, Hoje, Destaque) no lugar do Meu objetivo');
+      ok(r.rola <= 1, nome + ': o texto longo da Expectativa cabe sem rolar (sobra ' + r.rola + ' px)');
+      // o "Por que o dólar caiu" (mais novo que a Expectativa, à esquerda) também mostra o texto
+      for (let i = 0; i < 8 && !/Por que/.test(r.h3); i++) { await p.mouse.click(40, 330); await p.waitForTimeout(300); r = await ver(); }
+      ok(/Por que/.test(r.h3) && r.texto && !r.obj && /perde força/.test(r.t) && /estrangeiro/.test(r.t) && r.rola <= 1, nome + ': o Story do "Por que o dólar caiu" mostra o texto (Exterior e Brasil), sem o Meu objetivo e sem rolar');
+      // um dado (sem texto do Diego) continua com o Meu objetivo
+      for (let i = 0; i < 8 && r.texto; i++) { await p.mouse.click(40, 330); await p.waitForTimeout(300); r = await ver(); }
+      ok(!r.texto && r.obj, nome + ': o Story de um dado continua com o Meu objetivo: ' + r.h3);
+      await ctx.close();
+    }
+    DIEGO.textos[0].texto = orig; }
+
   // ---------- 4. iPhone SE: nada vaza para o lado ----------
   ({ ctx, p } = await abrir(b, null, { width: 375, height: 647 }));
   for (const t of ['#t-mesa', '#t-vem']) {
