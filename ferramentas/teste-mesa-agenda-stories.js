@@ -12,7 +12,7 @@ const RAIZ = path.join(__dirname, '..'), APP = process.env.APP || 'http://localh
 const FIX = JSON.parse(fs.readFileSync(path.join(RAIZ, 'ferramentas/fixtures/hoje-2026-12-14-pregao.json')));
 let falhas = 0;
 const ok = (c, t) => { console.log((c ? 'ok    ' : 'FALHA ') + t); if (!c) falhas++; };
-const DIEGO = { versao: 1, data: '2026-12-14', audio: { id: 'au14', url: 'https://app.mesadecambio.com.br/audio/2026-12-14.mp3', em: '2026-12-14T09:03:00-03:00', titulo: 'Leitura do Diego', duracaoSeg: 142 }, textos: [
+const DIEGO = { versao: 1, data: '2026-12-14', audio: { id: 'au14', url: 'https://app.mesadecambio.com.br/audios/20261214-090300.m4a', em: '2026-12-14T09:03:00-03:00', titulo: 'Leitura do Diego', duracaoSeg: 142 }, textos: [
   { id: 'ex1', tipo: 'expectativa', titulo: 'Expectativa do dólar - 14/12', em: '2026-12-14T06:40:00-03:00', publicadoEm: '2026-12-14T06:40:00-03:00', texto: '*EXPECTATIVA DO DÓLAR HOJE - 14/12*\n\n*Termômetros do pré-mercado (6h38)*\n• *Dólar global (DXY):* 106,1 (estável)\n• *Juros EUA 10 anos:* 4,95% ▲\n\n*Destaque do dia*\nConfiança do consumidor nos EUA, às 12h\n\n_Ontem: dólar R$ 5,750_' },
   { id: 'pq1', titulo: 'Por que o dólar caiu hoje', texto: '*POR QUE O DÓLAR CAI HOJE - 14/12*\n\n• *Exterior:* dólar perde força lá fora.\n• *Brasil:* estrangeiro traz recursos para a bolsa.', em: '2026-12-14T13:10:00-03:00', publicadoEm: '2026-12-14T13:10:00-03:00' }] };
 const VENC = [{ id: 'v1', tipo: 'viagem', lado: 'paga', valor: 3000, data: '2027-01-20', cotAnotada: 5.52, em: Date.parse('2026-12-10T12:00:00-03:00') }];
@@ -21,6 +21,8 @@ async function abrir(b, alertas, tela) {
   await ctx.route('**/hoje.json*', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(FIX) }));
   await ctx.route('**/diego.json*', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(DIEGO) }));
   await ctx.route(/workers\.dev/, r => r.fulfill({ contentType: 'application/json', body: '{"dia":"","pontos":[]}' }));
+  // o vídeo do áudio que o robô gera (audios/<id>.previa.mp4 na prévia)
+  await ctx.route('**/audios/*.mp4', r => r.fulfill({ contentType: 'video/mp4', body: Buffer.alloc(2048) }));
   await ctx.route(/awesomeapi/, r => r.fulfill({ contentType: 'application/json', body: '{}' }));
   const p = await ctx.newPage(); p.on('pageerror', e => { console.log('PAGEERR', e.message); falhas++; });
   await p.clock.install({ time: new Date('2026-12-14T15:40:00-03:00').getTime() });
@@ -113,6 +115,9 @@ const txt = (p, s) => p.evaluate(s => { const e = document.querySelector(s); ret
   ok(/Para sair/.test(await txt(p, '#ag3-st')), 'o Story do áudio diz como sair');
   await p.click('#ag3-st [data-st-enviar]'); await p.waitForTimeout(2500);
   ok(/Áudio do Diego/.test(await txt(p, '#folha .pe-tit')), 'o Enviar do áudio abre a prévia de encaminhamento do áudio');
+  // 21/12 (Diego: "o usuário precisa ter a opção de baixar o vídeo do áudio"): o vídeo aparece na prévia de encaminhamento
+  await p.waitForSelector('#folha .folha-vid', { timeout: 6000 }).catch(() => {});
+  ok(/vídeo/.test(await txt(p, '#folha .folha-vid')), 'a prévia do áudio oferece o vídeo (Enviar/Baixar o vídeo): ' + (await txt(p, '#folha .folha-vid')));
   // a imagem enviada é o quadro do vídeo aprovado (cartão branco sobre o amanhecer)
   r = await p.evaluate(async () => { const im = document.querySelector('#folha img[src^="blob:"], #folha img[src^="data:"]'); if (!im) return null; await im.decode().catch(() => {});
     const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
