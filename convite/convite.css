@@ -13,3 +13,5 @@ p{margin:16px 0 0;font-size:17.5px;line-height:1.45;color:#C9CDD2}
 .bt{display:grid;place-items:center;height:54px;border-radius:999px;background:#2FA866;color:#fff;font-weight:600;text-decoration:none}
 .leve{display:grid;place-items:center;min-height:48px;color:#C9CDD2;font-size:15px;font-weight:500;text-underline-offset:3px}
 small{display:block;margin-top:6px;text-align:center;font-size:12px;line-height:1.45;color:#8C939C}
+/* iPhone SE com a barra do Safari: tudo numa tela */
+@media (max-height:600px){#spot{width:88px;margin-bottom:16px}.meio{padding:10px 0}h1{font-size:29px}p{margin-top:10px;font-size:16px}.bt{height:50px}.leve{min-height:44px}}
