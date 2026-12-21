@@ -318,6 +318,13 @@
       "nivel": "critico",
       "area": "telas",
       "web": true
+    },
+    {
+      "nome": "E se fosse antes? (valor em cada mês pela PTAX) e convite só com o nome, sem valor e sem chegar ao servidor (21/12)",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-antes-convite.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
     }
   ]
 }

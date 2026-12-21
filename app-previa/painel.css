@@ -4086,3 +4086,19 @@ body.ag3 .mu3-limpar-b,body.ag3 .mu3-limpar button{min-height:44px;padding:0;bor
 body.ag3 .mu3-limpar{display:flex;align-items:center;gap:18px;color:#E9EDF2;font:500 14px Manrope,system-ui,sans-serif}
 body.ag3 .mu3-limpar .sim{color:#FF8A8A}
 body.ag3 .mu3-trocar{display:block;width:100%;min-height:48px;margin-top:16px;border:0;border-radius:999px;background:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);color:#E9EDF2;font:500 15px Manrope,system-ui,sans-serif;cursor:pointer}
+
+/* 21/12 (Diego): "E se fosse antes?" (aba Objetivo e folha branca) e o convite em nome de quem chama */
+body.ag3 button.mu3-ant{display:flex;align-items:center;gap:12px;margin-top:10px;padding:13px}
+body.ag3 .mu3-ant>span{flex:1;min-width:0}body.ag3 .mu3-ant b{margin:0}body.ag3 .mu3-ant i{font:400 20px/1 Manrope,system-ui,sans-serif;color:#8C939C}
+.ant-g{display:block;overflow:visible;cursor:pointer}.ant-g polyline{fill:none;stroke:#17191B;stroke-width:2;stroke-linejoin:round}
+.ant-g circle{fill:#FBFAF7;stroke:#17191B;stroke-width:1.6}.ant-g circle.on{fill:#17A35A;stroke:#17A35A}.ant-g circle.hoje{fill:#2F6BFF;stroke:#2F6BFF}
+.ant-g text{font:500 11.5px Manrope,system-ui,sans-serif;fill:#6B675F;text-anchor:middle}.ant-g text.on,.ant-g text.hoje{font-weight:700;fill:#17191B}
+.mu3-ant .ant-g{flex:none}.mu3-ant .ant-g polyline{stroke:#E9EDF2}
+.ant-ok{font:600 14px/38px Manrope,system-ui,sans-serif;color:#17814A}
+.ant-par{display:grid;grid-template-columns:1fr 1fr;margin-top:12px}.ant-par div+div{border-left:1px solid #E3DFD7;padding-left:16px}
+.ant-par span{display:block;font:500 13px Manrope,system-ui,sans-serif;color:#6B675F}.ant-par b{display:block;margin-top:3px;font:600 21px/1.2 Manrope,system-ui,sans-serif;color:#17191B}
+.ant-dif{margin:12px 0 0;font:500 15px/1.4 Manrope,system-ui,sans-serif;color:#3A3832}.ant-dif b{font-weight:600}.ant-dif .c-up{color:#B4261A!important}.ant-dif .c-dn{color:#17814A!important}
+.fa3-nota.ant-nota{text-align:left;color:#6B675F}
+.cvd-campo{display:block;background:#F1EEE8;border-radius:16px;padding:10px 14px}.cvd-campo span{display:block;font:500 12.5px Manrope,system-ui,sans-serif;color:#6B675F}
+.cvd-campo input{width:100%;border:0;outline:0;background:none;padding:3px 0 0;font:600 18px Manrope,system-ui,sans-serif;color:#17191B}.cvd-campo input::placeholder{font-weight:400;color:#8C887F}
+.cvd-msg{margin:0;padding:12px 14px;border:1px solid #E3DFD7;border-radius:16px;font:400 14.5px/1.45 Manrope,system-ui,sans-serif;color:#3A3832;white-space:pre-line;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}

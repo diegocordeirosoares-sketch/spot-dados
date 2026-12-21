@@ -64,7 +64,9 @@ const CASA = { id: 'v1', tipo: 'pagar', lado: 'paga', valor: 300000, data: '2027
   await p.clock.runFor(20000); const fala = await p.evaluate(() => (document.querySelector('#conversa') || { innerText: '' }).innerText);
   ok(!/Me conta o seu lado/.test(fala), 'o $pot não pede de novo o lado que a pessoa acabou de dar: ' + fala.replace(/\s+/g, ' ').slice(0, 90));
   ok(/3\.000/.test(await p.textContent('.ag3-obj')) && !(await p.$('.esc-conta')), 'a Agora já mostra a viagem, sem perguntar qual conta'); await foto(p, '5-agora');
-  ok(!(await p.$('#folha:not([hidden])')), 'nenhuma pergunta de nome logo depois da entrada');
+  // 21/12: a única folha que pode abrir aqui é o "E se fosse antes?" (aprovado pelo Diego), que não pergunta nada
+  ok(await p.evaluate(() => { const f = document.querySelector('#folha:not([hidden])'); return !f || (!!f.querySelector('.ant') && !f.querySelector('input')); }), 'nenhuma pergunta de nome logo depois da entrada');
+  if (await p.$('#folha .ant')) await toque(p, '#folha .ant .fa3-ok');
   const g = await ls(p, 'spot-lembretes'); ok(g && g.prox > '2026-12-14' && g.prox <= '2026-12-17', 'nenhum lembrete no dia da entrada (o primeiro fica para ' + (g && g.prox) + ')');
   await p.reload(); await p.waitForTimeout(2500); await p.clock.runFor(40000); await p.waitForTimeout(400);
   ok(!(await p.$('#folha:not([hidden])')) && !(await p.$('.sp-lemb')), 'reabrir no mesmo dia não pede nome nem nada');

@@ -5830,6 +5830,7 @@
       ['lado', 'Meu lado', lado ? lado.charAt(0).toUpperCase() + lado.slice(1) : 'Escolher', ICONES.lado, lado ? 'ok' : 'falta'],
       ['vencs', 'Vencimentos', vs.length ? 'Próximo ' + dataBR(vs[0].data).slice(0, 5) : 'Incluir', ICONES.vencs, vs.length ? 'ok' : 'falta'],
       ['check', 'Checklist', !ev ? 'Ativar' : feitosCk === ev.itens.length ? 'Feita' : 'Ativa · ' + feitosCk + ' de ' + ev.itens.length, IC_CK, ev ? 'ok' : ''],
+      AG3 && window.SpotConvite ? ['convidar', 'Convidar alguém', 'Em seu nome', '<circle cx="9.5" cy="8.5" r="3.5"/><path d="M3 19.5c.6-3.4 3.2-5 6.5-5s5.9 1.6 6.5 5M18.5 8v6M15.5 11h6"/>', ''] : null,
       ['falar', 'Falar com a Mesa', 'WhatsApp', ICONES.falar, '']
     ].filter(Boolean);
   }
@@ -5866,6 +5867,7 @@
     var d = estado.dados;
     VOLTA_PAINEL = id !== 'painel';
     conta('toque/painel/' + id);
+    if (id === 'convidar') { VOLTA_PAINEL = false; return folhaConvite(); }
     var voltar = '<button class="folha-leve" type="button" data-pn="painel">Voltar</button>';
     if (id === 'painel') return folhaPainel();
     if (id === 'perfil') return folhaConta();
@@ -6538,6 +6540,71 @@
     if (falta < 0.3) return 'Falta muito pouco para o seu alerta. Eu te aviso quando chegar.';
     return 'Faltam ' + F.pct(falta) + ' para o seu alerta. Eu te aviso quando chegar.';
   }
+  // 21/12 (Diego aprovou): "E se fosse antes?" = quanto o mesmo valor custou em cada mês do último ano (média da PTAX)
+  function leituraAntes(p, cot) {
+    if (!p || !p.valor || cot == null || !window.SpotAntes) return null;
+    var ms = SpotAntes.meses(EXTRA.ano && EXTRA.ano.pontos, hojeBR()), ds = SpotAntes.destaque(ms, cot, emBRL(p) ? 'paga' : p.lado);
+    return ds ? { ms: ms, ds: ds } : null;
+  }
+  // "custaria", "valeria" ou "compraria": passado, de uma conta só
+  function verboAntes(p) { return emBRL(p) ? 'compraria' : p.lado === 'recebe' ? 'valeria' : 'custaria'; }
+  function linhaAntes(L, cot, w, h, mini) {
+    var vs = L.ms.map(function (x) { return x.v; }).concat(cot), lo = Math.min.apply(null, vs), hi = Math.max.apply(null, vs), n = vs.length, bx = mini ? 5 : 14, dir = mini ? 5 : 20;
+    var X = function (k) { return k === n - 1 ? w - dir : bx + k * (w - bx - dir - (mini ? 0 : 12)) / (n - 1); }, top = mini ? 5 : 12, pe = mini ? 5 : 34, Y = function (v) { return top + (hi - v) / ((hi - lo) || 1) * (h - top - pe); };
+    var iD = L.ms.indexOf(L.ds), pt = vs.map(function (v, k) { return X(k).toFixed(1) + ',' + Y(v).toFixed(1); });
+    return '<svg class="ant-g" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" aria-hidden="true"><polyline points="' + pt.join(' ') + '"/>' +
+      vs.map(function (v, k) { var hj = k === n - 1; if (mini && !hj && k !== iD) return ''; return '<circle data-k="' + k + '" class="' + (hj ? 'hoje' : k === iD ? 'on' : '') + '" cx="' + X(k).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="' + (mini ? 4 : hj || k === iD ? 6 : 3.5) + '"/>' +
+        (mini ? '' : '<text data-k="' + k + '" class="' + (hj ? 'hoje' : k === iD ? 'on' : '') + '" x="' + X(k).toFixed(1) + '" y="' + (h - 6) + '">' + (hj ? 'hoje' : SpotAntes.nome(L.ms[k].m).slice(0, 3)) + '</text>'); }).join('') + '</svg>';
+  }
+  function cartaoAntes(p, cot) {
+    var L = leituraAntes(p, cot); if (!L) return '';
+    return '<button type="button" class="mu3-c mu3-ant" data-mu-antes><span><b>E se fosse antes?</b><small>Em ' + SpotAntes.nome(L.ds.m) + ', ' + verboAntes(p) + ' ' + esc(contaDe(p, L.ds.v).txt) + '</small></span>' + linhaAntes(L, cot, 84, 34, true) + '<i aria-hidden="true">›</i></button>';
+  }
+  function folhaAntes(anotou) {
+    var p = contaDoTopo(), cot = cotAgora(), L = leituraAntes(p, cot); if (!L) return false;
+    var v = vencs().filter(function (x) { return x.id === p.id; })[0], vg = !!v && tipoFluxo(v) === 'viagem', temAl = alertas().length > 0, W = Math.min(innerWidth, 440) - 72;
+    conta('objetivo/antes');
+    var f = abrirFolha('<div class="ant"><div class="fa3-cab"><span class="ant-ok">' + (anotou ? '✓ ' + (vg ? 'Viagem anotada' : 'Objetivo anotado') : '') + '</span><button type="button" class="fc-x" data-fechar aria-label="Fechar">' + I_X + '</button></div>' +
+      '<h3 class="fa3-tit">E se fosse antes?</h3><p class="fa3-txt">Quanto ' + (emBRL(p) ? 'R$ ' : 'US$ ') + F.num(p.valor, 0) + ' ' + contaDe(p, cot).verbo + ' em cada mês, na média da PTAX.</p>' +
+      linhaAntes(L, cot, W, 190) + '<div class="ant-par"><div><span data-ant-m></span><b data-ant-v></b></div><div><span>hoje</span><b>' + esc(contaDe(p, cot).txt) + '</b></div></div><p class="ant-dif" data-ant-d role="status"></p>' +
+      '<p class="fa3-nota ant-nota">Isso já passou e não diz para onde o dólar vai. Toque num mês para ver o valor.</p>' +
+      (temAl || anotou ? '<button type="button" class="fa3-ok" data-fechar>Pronto</button>' : '<button type="button" class="fa3-ok" data-ant-al>Me avise se o dólar mexer</button><button type="button" class="fa3-leve" data-fechar>Agora não</button>') + '</div>', true, 'clara');
+    f.classList.add('fa3-folha', 'ant-folha');
+    var g = f.querySelector('.ant-g'), N = L.ms.length;
+    var por = function (k) {
+      var x = L.ms[k], df = difDe(p, cot, x.v), so = Math.abs(df.v) < 1;
+      f.querySelector('[data-ant-m]').textContent = 'em ' + SpotAntes.nome(x.m); f.querySelector('[data-ant-v]').textContent = contaDe(p, x.v).txt;
+      f.querySelector('[data-ant-d]').innerHTML = so ? 'Hoje dá o mesmo que em ' + SpotAntes.nome(x.m) + '.' : 'Hoje dá <b class="c-' + df.cls + '">' + esc(df.txt) + '</b> que em ' + SpotAntes.nome(x.m) + '.';
+      [].forEach.call(g.querySelectorAll('[data-k]'), function (e) { var on = +e.dataset.k === k; if (+e.dataset.k < N) { e.classList.toggle('on', on); if (e.tagName === 'circle') e.setAttribute('r', on ? 6 : 3.5); } });
+    };
+    por(L.ms.indexOf(L.ds));
+    g.onclick = function (e) { var r = g.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width, m = 0, md = 1e9; [].forEach.call(g.querySelectorAll('circle'), function (c) { var k = +c.dataset.k, d = Math.abs(+c.getAttribute('cx') - x); if (k < N && d < md) { md = d; m = k; } }); por(m); };
+    var ba = f.querySelector('[data-ant-al]'); if (ba) ba.onclick = function () { conta('objetivo/antes-alerta'); folhaAlerta3(); };
+    return true;
+  }
+  // 21/12 (Diego): convite em nome de quem chama. Vai só o nome, dentro do link (depois do #, que não chega ao servidor); nunca
+  // valor, data ou objetivo. O nome digitado aqui fica neste aparelho (não entra na conta) para o próximo convite.
+  function folhaConvite() {
+    if (!window.SpotConvite) return;
+    var n0 = ''; try { n0 = localStorage.getItem('spot-convite-nome') || ''; } catch (e) {}
+    n0 = SpotConvite.limpar(n0 || (window.SpotPerfil && SpotPerfil.nome ? SpotPerfil.nome().split(' ')[0] : ''));
+    var f = abrirFolha('<div class="cvd"><div class="fa3-cab"><span class="fa3-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('cvd-') : '') + '</span><button type="button" class="fc-x" data-fechar aria-label="Fechar">' + I_X + '</button></div>' +
+      '<h3 class="fa3-tit">Convidar alguém</h3><p class="fa3-txt">A pessoa recebe o convite em seu nome e acompanha o dólar dela. O seu valor e a sua data não vão.</p>' +
+      '<label class="cvd-campo"><span>Quem convida</span><input id="cvd-nome" maxlength="' + SpotConvite.MAX + '" autocomplete="given-name" autocapitalize="words" enterkeyhint="done" placeholder="Seu nome (opcional)" value="' + esc(n0) + '"></label>' +
+      '<p class="fa3-rot">A mensagem</p><p class="cvd-msg" data-cvd-msg></p>' +
+      '<button type="button" class="fa3-ok" data-cvd-ir></button><p class="fa3-nota" data-cvd-st role="status">O nome vai só no convite. A Mesa não recebe.</p></div>', true, 'clara');
+    f.classList.add('fa3-folha');
+    spotVivo(f.querySelector('.fa3-spot svg'), 'cvd-');
+    var i = f.querySelector('#cvd-nome'), b = f.querySelector('[data-cvd-ir]'), pinta = function () { var n = SpotConvite.limpar(i.value); f.querySelector('[data-cvd-msg]').textContent = SpotConvite.texto(n); b.textContent = n ? 'Enviar convite' : 'Enviar sem nome'; };
+    i.oninput = pinta; i.onkeydown = function (e) { if (e.key === 'Enter') i.blur(); }; pinta();
+    b.onclick = function () {
+      var n = SpotConvite.limpar(i.value), t = SpotConvite.texto(n), st = f.querySelector('[data-cvd-st]');
+      try { if (n) localStorage.setItem('spot-convite-nome', n); else localStorage.removeItem('spot-convite-nome'); } catch (e) {}
+      conta('convite/enviar' + (n ? '-com-nome' : ''));
+      if (navigator.share) { navigator.share({ text: t }).catch(function () {}); return; }
+      var cp = navigator.clipboard && navigator.clipboard.writeText(t); if (cp) cp.then(function () { st.textContent = 'Convite copiado. Cole na conversa.'; }, function () { st.textContent = 'Não consegui copiar. Selecione a mensagem acima.'; });
+    };
+  }
   function renderMeu3(d) {
     var pn = $('#p-meu'); if (!pn) return;
     var cot = cotAgora(), vs = vencs(), p = contaDoTopo(), top = p && p.id ? vs.filter(function (x) { return x.id === p.id; })[0] : null;
@@ -6575,10 +6642,13 @@
         var bx = function (rot, x) { var cx = contaDe(p, x.v); return '<div class="mu3-c"><span class="mu3-rot">' + esc(rot) + '</span><b>R$ ' + F.num(x.v, 3) + '</b><small>' + esc(quandoObj(x.t)) + ' · ' + (emBRL(p) ? 'compraria ' : p.lado === 'recebe' ? 'valeria ' : 'custaria ') + esc(cx.txt) + '</small></div>'; };
         h += '<div class="mu3-duo mu3-se mu3-ext">' + bx('menor preço', mn) + bx('maior preço', mx) + '</div>';
       }
+      // no primeiro dia ainda não há menor e maior preço: o cartão ocupa esse lugar. Depois ele desce para baixo da fala do $pot
+      var ant = cartaoAntes(p, cot); if (tj.length < 2) { h += ant; ant = ''; }
     } else {
       h += '<div class="mu3-hero mu3-vazio"><b>Quanto vale o seu dólar hoje?</b><p>Anote o valor e a data da sua conta em dólar. O $pot mostra quanto ela vale em reais e avisa antes do dia.</p><button type="button" class="mu-verde" data-mu-nova>Anotar valor e data</button></div>';
     }
     h += '<div class="mu3-fala"><span class="mu3-spot" aria-hidden="true"></span><p>' + esc(falaObjetivo(p && p.valor ? p : null, cot, al)) + '</p></div>';
+    if (ant) h += ant;
     // 21/12 (Diego): um objetivo só. Os anteriores ficam no histórico, só para consulta: o app não acompanha mais nenhum deles
     var hist = historico();
     h += '<section class="mu-contas mu-contas-fora mu3-outras">' +
@@ -6740,6 +6810,7 @@
       if (EM_WEB) try { reposicionar(60); } catch (x) {} // o $pot acompanha, sem cobrir o bloco aberto
       return;
     }
+    if (e.target.closest('[data-mu-antes]')) { e.stopPropagation(); folhaAntes(); return; }
     if (e.target.closest('[data-mu-alerta]')) { e.stopPropagation(); if (AG3) folhaAlerta3(alertas().length ? 0 : undefined); else folhaAlerta(); return; }
     if ((b = e.target.closest('[data-mu-limpar]'))) {
       e.stopPropagation(); estado.limparHist = b.dataset.muLimpar === '1';
@@ -7635,6 +7706,7 @@
         // o $pot passa a falar do lado novo na hora (antes ele ainda pedia "me conta o seu lado" logo depois da entrada)
         if (x) falarDoObjetivo();
         esconderSpot(false); atualizarBalao(); if (x && estado.dados && estado.aba === 'meu') { renderMeu(estado.dados); var rl = $('#rolagem'); if (rl) rl.scrollTop = 0; }
+        if (!direto && x && x.valor) setTimeout(function () { if (!document.querySelector('#folha:not([hidden]), .sent, .tour')) folhaAntes(true); }, 500); // o primeiro número já no primeiro dia
         if (!direto) { var g0 = regLemb(); g0.prox = maisDias(sorteio(1, 3)); gravarLemb(g0); } // o primeiro lembrete nunca vem no dia da entrada
       } });
   }
