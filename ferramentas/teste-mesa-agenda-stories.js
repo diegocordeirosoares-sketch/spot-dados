@@ -102,8 +102,17 @@ const txt = (p, s) => p.evaluate(s => { const e = document.querySelector(s); ret
   await p.click('#ag3-st [data-st-fechar].st-x'); await p.waitForTimeout(400);
   await p.click('#p-mesa .me3-hero'); await p.waitForTimeout(700);
   ok(/Expectativa do dólar/.test(await txt(p, '#ag3-st .st-c h3')), 'o destaque abre os Stories na Expectativa');
+  // 21/12 (Diego): "Ver a sequência do dia" abre no item mais recente, e a sequência desce até o mais antigo
+  await p.click('#ag3-st [data-st-fechar].st-x'); await p.waitForTimeout(400);
+  await p.click('#p-mesa .me3-hero .me3-ver'); await p.waitForTimeout(700);
+  { const hs = []; for (let i = 0; i < 12; i++) { const t = await p.evaluate(() => { const r = (document.querySelector('#ag3-st .st-topo') || {}).textContent || '', e = (document.querySelector('#ag3-st .st-eti') || {}).textContent || ''; return /Mesa/.test(r) && !document.querySelector('#ag3-st .st-agenda, #ag3-st [data-st-agenda-ev]') ? { r, e } : null; });
+      if (!t || !/^\d/.test(t.e) || (hs.length && /Agenda · /.test(t.r))) break; hs.push({ r: t.r.replace(/\s+/g, ' ').trim(), h: +t.e.split(' · ')[0].replace('h', '.') }); await p.mouse.click(330, 330); await p.waitForTimeout(300); }
+    ok(hs.length >= 3 && /Mesa · 1 de/.test(hs[0].r) && hs.every((x, i) => !i || x.h <= hs[i - 1].h), '"Ver a sequência do dia" abre no mais recente e vai ao mais antigo: ' + hs.map(x => x.h).join(' ')); }
+  await p.click('#ag3-st [data-st-fechar].st-x'); await p.waitForTimeout(400);
+  await p.click('#p-mesa .me3-hero'); await p.waitForTimeout(700);
   // 21/12 (Diego: "sobre o envio do áudio, sim"): o Story do áudio tem o Enviar
-  for (let i = 0; i < 8 && !(await p.$('#ag3-st .st-audio')); i++) { await p.mouse.click(330, 330); await p.waitForTimeout(350); }
+  // 21/12: a sequência vai do mais recente ao mais antigo; o áudio (9h03) vem antes da Expectativa, à esquerda
+  for (let i = 0; i < 8 && !(await p.$('#ag3-st .st-audio')); i++) { await p.mouse.click(40, 330); await p.waitForTimeout(350); }
   ok(!!(await p.$('#ag3-st .st-audio')) && !!(await p.$('#ag3-st [data-st-enviar]')), 'o Story do áudio tem o Enviar');
   // 21/12 (Diego, imagem marcada): o play do cartão toca ali mesmo, o botão de baixo é "Ver no gráfico"
   // e dá para sair pelo X ou deslizando para baixo, para ninguém se sentir preso
@@ -148,7 +157,16 @@ const txt = (p, s) => p.evaluate(s => { const e = document.querySelector(s); ret
   await p.click('#p-vem .me3-li[data-ag3-ag]'); await p.waitForTimeout(700);
   r = await p.evaluate(() => { const q = s => { const e = document.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; }; return { h3: q('#ag3-st .st-c h3'), rot: q('#ag3-st .st-topo') }; });
   ok(r.h3 === alvoAg, 'tocar no evento abre os Stories nele: ' + r.h3);
-  ok(/Agenda · 2 de \d/.test(r.rot) && !/Mesa/.test(r.rot), 'os Stories da Agenda começam no evento tocado: ' + r.rot);
+  ok(/Agenda · 2 de \d/.test(r.rot), 'os Stories da Agenda começam no evento tocado: ' + r.rot);
+  await p.click('#ag3-st [data-st-fechar].st-x'); await p.waitForTimeout(400);
+  // 21/12 (Diego): "Ver na sequência" da Agenda abre no próximo evento e, voltando, mostra a Mesa completa
+  await p.click('#p-vem .vm3-dest .me3-ver'); await p.waitForTimeout(700);
+  r = await p.evaluate(() => (document.querySelector('#ag3-st .st-topo') || {}).textContent.replace(/\s+/g, ' ').trim());
+  ok(/Agenda · 1 de \d/.test(r), '"Ver na sequência" da Agenda abre no próximo evento: ' + r);
+  await p.mouse.click(40, 330); await p.waitForTimeout(400);
+  r = await p.evaluate(() => (document.querySelector('#ag3-st .st-topo') || {}).textContent.replace(/\s+/g, ' ').trim());
+  const nm = (r.match(/Mesa · (\d+) de (\d+)/) || []);
+  ok(nm[1] && nm[1] === nm[2] && +nm[2] >= 3, 'voltando da Agenda, aparece a Mesa completa: ' + r);
   await p.click('#ag3-st [data-st-fechar].st-x'); await p.waitForTimeout(400);
   await p.click('#p-vem .me3-li.feito'); await p.waitForTimeout(700);
   ok(/Mesa · \d de \d/.test(await txt(p, '#ag3-st .st-topo')), 'um resultado já divulgado abre o Story dele na Mesa');

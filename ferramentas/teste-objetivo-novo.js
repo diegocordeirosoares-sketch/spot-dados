@@ -60,12 +60,16 @@ async function abrir(b, vencs, alertas, tela) {
   ok(/menor preço\s*R\$ \d,\d{3}\s*\d{2}\/\d{2}/.test(r.se) && /maior preço\s*R\$ \d,\d{3}\s*\d{2}\/\d{2}/.test(r.se) && r.se.includes(f3(mn)) && r.se.includes(f3(mx)) && !/1%/.test(r.se), 'menor e maior preço desde a anotação, com o dia: ' + r.se);
   // passar o dedo no gráfico mostra o preço e a data; tocar no gráfico não abre a conta
   { const g = await p.$('#p-meu .mu3-g'), bb = await g.boundingBox();
+    // 21/12 (Diego): o gráfico do objetivo faz o mesmo som do gráfico da Agora ao passar o dedo
+    const temTique = await p.evaluate(() => { const ok = typeof window.spotTique === 'function'; window.__tq = 0; const t0 = window.spotTique; window.spotTique = () => { window.__tq++; try { t0(); } catch (e) {} }; return ok; });
     await p.mouse.move(bb.x + bb.width * 0.1, bb.y + bb.height / 2); await p.mouse.down(); await p.mouse.move(bb.x + bb.width * 0.3, bb.y + bb.height / 2, { steps: 4 });
     const m1 = await p.evaluate(() => (document.querySelector('#p-meu .mu3-g-mira b') || {}).textContent || '');
     await p.mouse.up(); await p.waitForTimeout(300);
     const abriu = await p.evaluate(() => !!document.querySelector('#folha.aberta, #folha .md-cab'));
     ok(/^R\$ \d,\d{3} \d{2}\/\d{2}$/.test(m1.trim()), 'ao passar o dedo, o preço e a data do ponto: ' + m1);
-    ok(!abriu, 'passar o dedo no gráfico não abre a conta'); }
+    ok(!abriu, 'passar o dedo no gráfico não abre a conta');
+    const tq = await p.evaluate(() => window.__tq);
+    ok(temTique && tq >= 1, 'passar o dedo no gráfico do objetivo faz o som a cada ponto (' + tq + ')'); }
   ok(r.spotFala && /alerta/.test(r.fala), '$pot com a fala do alerta: ' + r.fala);
   ok(r.swOculto, 'o $pot que flutua some nesta aba (fica o da fala)');
   ok(r.cabe === true, 'tudo até a fala do $pot cabe acima da doca (iPhone 16)');

@@ -797,7 +797,7 @@
   }
   document.addEventListener('click', function (e) { if (AG3 && e.target.closest && e.target.closest('[data-ag3-mesa]')) { e.stopPropagation(); conta('toque/ag3-stories'); vistoAg3(); abrirStoriesAg3(); } }, true);
   // 20/12 tarde (Diego): a seta do Entenda abre a sequência de Stories do dia (proposta aprovada): primeiro os itens da
-  // Mesa, do mais cedo ao mais novo, depois a Agenda. Tracinhos no alto; tocar à direita passa, à esquerda volta; o X fecha.
+  // Mesa, do mais novo ao mais cedo (Diego, 21/12), depois a Agenda. Tracinhos no alto; tocar à direita passa, à esquerda volta; o X fecha.
   // O conteúdo de cada item é o mesmo do cartão aberto da Mesa (abrirItemMesaUm), mostrado aqui no escuro e em tela cheia.
   var ST_AG3 = null;
   function emDaChaveAg3(k) {
@@ -813,7 +813,7 @@
     if (x && x.d) fatosDoDia(x.d).forEach(function (f) { if (!f.textoId) sl.push({ tipo: 'mesa', chave: 'ft:' + dia + ':' + f.id, em: f.em }); });
     // 20/12 (Diego): o áudio da manhã também entra na sequência, na hora dele
     midiaDoDia(dia).filter(function (m) { return m.tipo === 'audio'; }).forEach(function (m) { sl.push({ tipo: 'mesa', midia: m, em: m.em }); });
-    return sl.map(function (y, i) { y.ord = i; return y; }).sort(function (a, b) { var ta = a.em ? new Date(a.em).getTime() : 0, tb = b.em ? new Date(b.em).getTime() : 0; return (ta && tb && ta !== tb) ? ta - tb : a.ord - b.ord; });
+    return sl.map(function (y, i) { y.ord = i; return y; }).sort(function (a, b) { var ta = a.em ? new Date(a.em).getTime() : 0, tb = b.em ? new Date(b.em).getTime() : 0; return (ta && tb && ta !== tb) ? tb - ta : a.ord - b.ord; });
   }
   function slidesAgendaAg3(d, n) {
     var agora = agoraRef(d), ag = (d.agenda || []).filter(function (e) { return !e.resultado && new Date(e.em) > agora; }).sort(function (a, b) { return new Date(a.em) - new Date(b.em); });
@@ -826,7 +826,9 @@
   }
   function abrirStoriesAg3(i0, op) {
     var d = estado.dados; if (!d) return; op = op || {};
-    var sl = op.agenda ? slidesAgendaAg3(d, 40) : slidesMesaAg3(op.dia).concat(slidesAgendaAg3(d));
+    // 21/12 (Diego, 12h30): a Mesa vai do mais recente ao mais antigo. Da Agenda, a sequência abre no evento tocado e,
+    // voltando, mostra a Mesa completa (igual aos já divulgados); op.agenda leva a Agenda inteira depois da Mesa
+    var sl = op.agenda ? slidesMesaAg3(op.dia).concat(slidesAgendaAg3(d, 40)) : slidesMesaAg3(op.dia).concat(slidesAgendaAg3(d));
     if (typeof i0 === 'string') { var k0 = i0; i0 = 0; sl.some(function (s, j) { if (s.chave === k0 || s.k === k0 || (s.midia && chaveAudioAg3(s.midia) === k0)) { i0 = j; return true; } return false; }); }
     if (!sl.length) { var tv = document.getElementById('t-vem'); if (tv) tv.click(); return; }
     var el = document.getElementById('ag3-st'); if (!el) { el = document.createElement('div'); el.id = 'ag3-st'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'O dia em sequência'); document.body.appendChild(el); }
@@ -1583,6 +1585,8 @@
   var ARRASTE = null, FIXAR_PONTO = function () { return false; };
   (function () {
     var ini = null, ativo = false, ult = -1, ultFato = null, ac = null, tT = 0, segurar = null, engolirClique = false;
+    // 21/12 (Diego): o gráfico do Meu objetivo usa o mesmo tique ao passar o dedo
+    window.spotTique = function () { tique(); };
     function tique() {
       try {
         var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
@@ -3840,7 +3844,9 @@
   document.addEventListener('click', function (e) {
     if (!AG3 || !e.target.closest) return; var b = e.target.closest('[data-ag3-st]'); if (!b || b.closest('#ag3-st')) return;
     e.stopPropagation(); e.preventDefault(); conta('toque/ag3-stories-' + (b.dataset.ag3Ag ? 'agenda' : 'mesa'));
-    abrirStoriesAg3(b.dataset.ag3St, b.dataset.ag3Ag ? { agenda: true } : { dia: b.dataset.ag3Dia });
+    // 21/12 (Diego): "Ver a sequência do dia" abre no mais recente (o 1º da sequência), e não no item do destaque
+    var k0 = b.dataset.ag3St; if (!b.dataset.ag3Ag && e.target.closest('.me3-ver')) k0 = 0;
+    abrirStoriesAg3(k0, b.dataset.ag3Ag ? { agenda: true } : { dia: b.dataset.ag3Dia });
   }, true);
   function renderMesa(d) {
     if (AG3) return renderMesa3(d);
@@ -6287,6 +6293,8 @@
     m.style.left = xs[k] + '%'; m.querySelector('em').style.top = ys[k] + '%';
     m.querySelector('b').innerHTML = 'R$ ' + F.num(vs[k], 3) + ' <small>' + esc(k === 0 ? 'anotado ' + quandoObj(ts[k]) : k === xs.length - 1 ? 'agora' : quandoObj(ts[k])) + '</small>';
     m.classList.toggle('dir', xs[k] > 60); g.classList.add('mirando');
+    // 21/12 (Diego): o mesmo som (e a vibração) do gráfico da Agora, a cada ponto novo sob o dedo
+    if (g._k !== k) { g._k = k; try { if (window.spotTique) window.spotTique(); } catch (x) {} }
   }
   (function () {
     var ativo = null, mexeu = false;
