@@ -1262,6 +1262,7 @@
     }
     var pend = ag.filter(function (e) { var dt = agora - new Date(e.em); return !e.resultado && F.dataISO(e.em) === hojeISO && dt > 0 && dt < 3 * 3600000 && /^(payroll|inflacao|dados-eua|fed|copom|dado-br)$/.test(e.tipo); }).slice(-1)[0];
     var vs = vencs().filter(function (x) { return diasAte(x.data) >= 0; })[0];
+    if (AG3) { var cAt = contaDoTopo(); vs = cAt && cAt.id && cAt.venc ? vencs().filter(function (x) { return x.id === cAt.id; })[0] : null; } // o $pot fala do objetivo escolhido
     var pd = F.partesBR(d.edicao.data + 'T12:00:00-03:00');
     return { F: F, momento: mom, variacao: L.variacao(c), cotacao: c.valor, ontem: c.fechamentoAnterior, ref: refDia(d), resumo: mom === 'depois' || mom === 'fimdesemana' ? d.resumo : null,
       diaEdicao: pd.weekday.replace('-feira', ''), perfil: perfilDaConta(), usdCurto: usdCurto, valorTxt: valorTxt, contaDe: contaDe, difDe: difDe, fatos: fatosDoDia(d),
@@ -4780,7 +4781,13 @@
         '<p class="fa3-feito">✓ ' + (ed ? 'Alerta salvo' : 'Alerta anotado') + '</p>' +
         '<h3 class="fa3-tit">Eu te aviso quando o dólar ' + (dir === 'acima' ? 'subir' : 'cair') + ' até R$\u00a0' + F.num(v, 3) + '.</h3>' +
         '<p class="fa3-txt">Agora ele está em R$ ' + F.num(atual, 3) + '. O alerta aparece no gráfico como uma linha amarela.</p>' +
-        '<button type="button" class="fa3-ok" data-fechar>Pronto</button>';
+        (A && A.situacao() === 'pode' && !A.ligado() ? '<p class="fa3-txt fa3-cel">Falta só ligar os avisos, para ele chegar no seu celular com o app fechado.</p><button type="button" class="fa3-ok" data-fa3-cel>Avisar no meu celular</button><button type="button" class="fa3-leve" data-fechar>Agora não</button>' : '<button type="button" class="fa3-ok" data-fechar>Pronto</button>');
+      var cel = fo.querySelector('[data-fa3-cel]');
+      if (cel) cel.onclick = function () { // o pedido do iPhone precisa sair deste toque
+        cel.disabled = true; cel.textContent = 'Ligando…'; conta('alerta/ligar-avisos');
+        var diz = function (t) { fo.querySelector('.fa3-cel').textContent = t; cel.remove(); fo.querySelector('.fa3-leve').textContent = 'Fechar'; };
+        A.ligar(alertas(), true).then(function () { diz('Pronto, os avisos estão ligados. Mandei um de teste.'); }, function (er) { diz(er && er.message === 'negado' ? 'Os avisos ficaram desligados. O alerta aparece quando você abrir o app.' : 'Não consegui ligar agora. O alerta aparece quando você abrir o app.'); });
+      };
       spotVivo(fo.querySelector('.fa3-spot svg'), 'fa3-');
     };
   }
@@ -4839,6 +4846,9 @@
   if (EM_WEB && window.SpotAvisos) SpotAvisos.puxar().then(function (a) {
     if (!a) return;
     var loc = alertas();
+    // alerta de um objetivo encerrado que ainda está no servidor (a troca foi feita sem internet): sai de lá também
+    if (AG3) { var velhos = []; lerLista('spot-vencs').forEach(function (v) { if (v && v.fim) velhos = velhos.concat(v.alertas || []); });
+      var na = a.filter(function (x) { return velhos.indexOf(x.valor) < 0 || loc.some(function (y) { return y.valor === x.valor; }); }); if (na.length < a.length) { a = na; setTimeout(sincronizarAvisos, 0); } }
     loc.filter(function (x) { return !a.some(function (y) { return y.valor === x.valor; }); }).forEach(function (x) {
       var dados = estado.dados, cz = dados ? cruzamento(x, dados) : null;
       if (!cz && !(x.criadoEm && Date.now() - x.criadoEm > 30000)) return; // recém-criado ainda não chegou ao servidor
@@ -4859,7 +4869,7 @@
   var filaAviso = [];
   function avisoGrande(op) {
     if (document.querySelector('.aviso-g')) { filaAviso.push(op); return; }
-    if (document.querySelector('.sr-ini, .tour')) { setTimeout(function () { avisoGrande(op); }, 4000); return; }
+    if (document.querySelector('.sr-ini, .sent, .tour')) { setTimeout(function () { avisoGrande(op); }, 4000); return; }
     var tx = taxaDoSpot();
     var o = document.createElement('div'); o.className = 'ouvir aviso-g'; o.setAttribute('role', 'alertdialog'); o.setAttribute('aria-label', op.titulo);
     o.innerHTML = '<div class="ou-fundo"></div><div class="ou-folha ag-folha">' +
@@ -4973,7 +4983,88 @@
   // 12/12 (revisão): "do imóvel", "da família" só quando a conta é a do perfil; uma conta de Meu dólar ou da calculadora
   // usa o nome dela (antes "Seus US$ 80 mil do imóvel" aparecia para um recebimento de cliente)
   function perfilDaConta() { var p = perfil(), c = contaDoTopo(); if (!p || !c || c === p) return p; var o = {}; for (var k in p) o[k] = p[k]; o.valor = c.valor; o.moeda = c.moeda; o.lado = c.lado || p.lado; o.cotAnotada = c.cotAnotada; o.em = c.em; if (c.origem !== 'perfil') o.rotulo = c.rotulo || ''; return o; }
+  // 21/12 (Diego: "o usuário teria só um lado"): o app acompanha UM objetivo. O escolhido fica em perfil.conta (vai junto com
+  // a conta para outro celular); 'nenhuma' = só acompanha ou ainda não deu o valor. Ao trocar, o anterior ganha 'fim' e vai para o histórico.
+  function semObjetivo() { var p = perfil(); return !!(AG3 && p && p.conta === 'nenhuma'); }
+  // o que a conta é (viagem, imóvel, família...). Conta antiga, sem isso anotado, segue o perfil, como sempre foi
+  function objDaConta(v) {
+    if (v.obj) return v.obj;
+    var t = tipoFluxo(v), p = perfil() || {}; if (t === 'viagem') return 'viagem';
+    return p.objetivo && p.objetivo !== 'viagem' && p.objetivo !== 'acompanha' && p.lado === v.lado ? p.objetivo : v.lado === 'recebe' ? 'recebe' : 'paga';
+  }
+  // só um objetivo em andamento: os outros da lista viram histórico (sem aviso de vencimento, sem checklist e sem os relógios dela)
+  function encerrarOutros(l, ativo) {
+    var agora = Date.now(), al = alarmesCheck(), N = window.SpotNativo, saiu = [];
+    l.forEach(function (v) {
+      if (!v || v.fim || v.id === ativo) return;
+      v.fim = agora; saiu.push(v);
+      if (al[v.id]) { CHECK_FASES.forEach(function (fs) { if (al[v.id][fs[0]] && N && N.pedir) N.pedir('lembrete-tirar', { lembrete: 'check-' + v.id + '-' + fs[0] }).catch(function () {}); }); delete al[v.id]; }
+    });
+    if (saiu.length) try { localStorage.setItem('spot-check-alarmes', JSON.stringify(al)); } catch (e) {}
+    return saiu;
+  }
+  // o alerta de taxa foi pensado para o objetivo antigo: sai junto, aqui e no servidor (o histórico guarda qual era)
+  function encerrarAlertas(v) {
+    var a = alertas(); if (!v || !a.length) return;
+    v.alertas = a.map(function (x) { return x.valor; }); salvarAlertas([]); sincronizarAvisos();
+  }
+  function historico() {
+    var hoje = hojeBR(), p = contaDoTopo();
+    return lerLista('spot-vencs').filter(function (v) { return v && v.valor && (v.fim || (v.data && v.data < hoje)) && !(p && p.id === v.id); })
+      .sort(function (a, b) { return (b.fim || Date.parse(b.data)) - (a.fim || Date.parse(a.data)); });
+  }
+  function resumoConta(v) { return nomeFluxo(v) + ', ' + valorTxt(v) + (v.data ? ', ' + dataBR(v.data) : ''); }
+  // quem já tinha várias contas em andamento: fica a que aparece na Agora, as outras vão para o histórico (e o $pot conta uma vez)
+  function umObjetivoSo() {
+    if (!AG3) return;
+    var hoje = hojeBR(), l = lerLista('spot-vencs'), abertas = l.filter(function (v) { return v && v.valor && !v.fim && (!v.data || v.data >= hoje); });
+    var top = contaDoTopo(), id = semObjetivo() ? 'nenhuma' : top && top.id;
+    if (!id || (id === 'nenhuma' ? !abertas.length : abertas.length < 2)) return;
+    anotarObjetivos(l);
+    var foi = encerrarOutros(l, id).filter(function (v) { return abertas.indexOf(v) >= 0; });
+    gravarLista('spot-vencs', l);
+    if (id !== 'nenhuma') { usarConta(id); try { localStorage.setItem('spot-um-objetivo', JSON.stringify(foi.map(resumoConta))); } catch (e) {} }
+  }
+  function usarConta(id) {
+    var l = lerLista('spot-vencs'), v = l.filter(function (x) { return x.id === id; })[0]; if (!v) return;
+    anotarObjetivos(l); gravarLista('spot-vencs', l);
+    var p = perfil() || {};
+    p.objetivo = v.obj; p.lado = v.lado; if (v.quem) p.quem = v.quem; p.valor = 0; p.conta = id;
+    gravarPerfil(p);
+  }
+  function gravarPerfil(p) { try { localStorage.setItem('spot-perfil', JSON.stringify(p)); localStorage.removeItem('spot-conta-tela'); } catch (e) {} }
+  // antes de o perfil mudar, cada conta guarda o que ela é, para a checklist e o nome dela não mudarem junto
+  function anotarObjetivos(l) { l.forEach(function (v) { if (!v.obj) { v.obj = objDaConta(v); var q = quemSou(); if (q && !v.quem) v.quem = q; } }); }
+  // grava o que veio da entrada nova. Mesmo lado: muda a conta que já existe. Outro lado: cria a nova, e a anterior vai para o histórico.
+  function salvarEntrada(p, direto) {
+    var ant = perfil(), l = lerLista('spot-vencs'), agora = Date.now();
+    // valor antigo que só existia no perfil, sem data: vira conta antes de o perfil mudar, para não se perder
+    if (ant && ant.valor > 0 && ant.lado !== 'acompanha' && !l.length) l.push({ id: 'v' + (agora - 1), tipo: ant.objetivo === 'viagem' && ant.lado !== 'recebe' ? 'viagem' : ant.lado === 'recebe' ? 'receber' : 'pagar', lado: ant.lado, valor: ant.valor, moeda: ant.moeda, data: '', desc: '', cotAnotada: ant.cotAnotada, em: ant.em });
+    anotarObjetivos(l);
+    var top = contaDoTopo(), idAt = top && top.origem === 'perfil' && l.length ? l[0].id : top && top.id, at = idAt ? l.filter(function (x) { return x.id === idAt; })[0] : null;
+    var mesmo = !!(direto && at && at.obj === p.objetivo && (!at.quem || !p.quem || at.quem === p.quem)), idc = 'nenhuma', antiga = null;
+    if (p.valor) {
+      var tp = p.objetivo === 'viagem' && p.lado !== 'recebe' ? 'viagem' : p.lado === 'recebe' ? 'receber' : 'pagar', cot = cotAgora();
+      if (mesmo) {
+        if (at.lado !== p.lado || (at.moeda || undefined) !== p.moeda) { at.cotAnotada = cot; at.em = agora; }
+        at.tipo = tp; at.lado = p.lado; at.valor = p.valor; at.moeda = p.moeda; at.data = p.data || ''; at.quem = p.quem; at.editadoEm = agora; idc = at.id;
+      } else {
+        idc = 'v' + agora;
+        l.push({ id: idc, origem: 'entrada', obj: p.objetivo, quem: p.quem, tipo: tp, lado: p.lado, valor: p.valor, moeda: p.moeda, data: p.data || '', desc: p.nome || '', cotAnotada: cot, em: agora });
+        antiga = at; conta('meu-dolar/anotou-na-entrada');
+      }
+    } else if (mesmo) idc = at.id; // pulou o valor sem trocar de lado: nada muda
+    else antiga = at;
+    encerrarOutros(l, idc); encerrarAlertas(antiga);
+    gravarLista('spot-vencs', l);
+    gravarPerfil({ quem: p.quem, lado: mesmo && !p.valor ? at.lado : p.lado, objetivo: p.objetivo, valor: 0, conta: idc, em: agora });
+    conta('perfil/' + p.lado);
+    var nv = l.filter(function (x) { return x.id === idc; })[0];
+    if (!antiga) return {};
+    return { guardou: resumoConta(antiga), titulo: nv ? valorTxt(nv) : nomeDoLado() || 'Só acompanho', resumo: nv ? nomeFluxo(nv) + (nv.data ? ' · ' + dataBR(nv.data) : ' · sem data') : p.lado === 'acompanha' ? 'O dólar, sem conta' : 'Sem valor por enquanto' };
+  }
   function contaEscolhida() {
+    if (AG3) { var pc = perfil(), idp = pc && pc.conta; if (idp && idp !== 'nenhuma') { var hj = hojeBR(); return vencs().filter(function (x) { return x && x.id === idp && x.valor && (!x.data || x.data >= hj); })[0] || null; } }
     var id = ''; try { id = localStorage.getItem('spot-conta-tela') || ''; } catch (e) {}
     if (!id) return null;
     var hoje = hojeBR(), v = vencs().filter(function (x) { return x && x.id === id && x.valor && (!x.data || x.data >= hoje); })[0];
@@ -4982,6 +5073,7 @@
   }
   function contaDoTopo() {
     var p = perfil(), hoje = hojeBR(), op = [];
+    if (semObjetivo()) return p;
     // 17/12 (Diego: "a conta do Meu dólar não está batendo com a aba Meu dólar, está mostrando outro valor"): o cartão da Agora
     // e a fala do $pot pegavam a conta anotada por ÚLTIMO (inclusive uma conta feita no "Fazer a conta"), e a aba mostra a conta
     // que VENCE PRIMEIRO. Agora os dois mostram a mesma: a próxima a vencer; sem data, a conta sem data; só sem nenhuma conta
@@ -5343,7 +5435,7 @@
     var hoje = hojeBR(), feitos = {}, antes = {}, cal = avisosVenc();
     try { antes = JSON.parse(localStorage.getItem('spot-venc-push') || '{}') || {}; } catch (e) {}
     lerLista('spot-vencs').forEach(function (v) {
-      if (!v || !v.id || !v.data || !v.valor || v.data < hoje) return;
+      if (!v || !v.id || !v.data || !v.valor || v.data < hoje || (AG3 && v.fim)) return;
       if ((cal[v.id] || {}).calar) return; // a pessoa tocou em "Não quero este aviso"
       var id = 'venc-' + v.id, chave = v.data + '|' + v.valor + '|' + (v.tipo || ''), tp = tipoFluxo(v);
       feitos[id] = chave; if (antes[id] === chave) return;
@@ -5358,7 +5450,9 @@
   function diasAte(data) { return Math.round((new Date(data + 'T12:00:00-03:00') - new Date(hojeBR() + 'T12:00:00-03:00')) / 864e5); }
   function dataBR(data) { var p = data.split('-'); return p[2] + '/' + p[1]; }
   function quandoTxt(n) { return n === 0 ? 'vence hoje' : n === 1 ? 'vence amanhã' : n > 1 ? 'vence em ' + n + ' dias' : 'venceu há ' + (-n) + (n === -1 ? ' dia' : ' dias'); }
-  function vencs() { return lerLista('spot-vencs').sort(function (a, b) { return a.data < b.data ? -1 : 1; }); }
+  // 21/12 (Diego: "se ele muda, muda tudo, e o antigo talvez fica no histórico; o sistema para de acompanhar o antigo"): o objetivo
+  // encerrado ganha a marca "fim". Ele continua em spot-vencs (vai junto na conta), mas daqui para a frente nada o acompanha
+  function vencs() { return lerLista('spot-vencs').filter(function (v) { return !AG3 || !v || !v.fim; }).sort(function (a, b) { return a.data < b.data ? -1 : 1; }); }
   function cotAgora() { var c = estado.dados && estado.dados.cotacao; return c && c.valor != null ? c.valor : null; }
   function reais(v) { return 'R$ ' + F.num(Math.abs(v), 0); }
   // 11/12 (Diego): cada fluxo é um só, com tipo, valor e data juntos. Viagem conta como compra de dólar (lado de quem paga).
@@ -5382,6 +5476,7 @@
   // de Meu dólar podem dizer o outro. Tudo que fala "pelo seu lado" olha os dois.
   function ladosDaPessoa() {
     var s = {}, p = perfil();
+    if (AG3) { var ca = contaDoTopo(), la = ca && ca.lado || p && p.lado; if (la === 'paga' || la === 'recebe') s[la] = 1; return s; } // um lado só
     if (p && (p.lado === 'paga' || p.lado === 'recebe')) s[p.lado] = 1;
     vencs().forEach(function (v) { if (v.data && diasAte(v.data) >= 0 && (v.lado === 'paga' || v.lado === 'recebe')) s[v.lado] = 1; });
     return s;
@@ -5477,7 +5572,7 @@
         var pr = !v && meuDolar.pre, vv = v || pr || null;
         var tp = v ? tipoFluxo(v) : pr ? pr.tipo : (p && p.objetivo === 'viagem' ? 'viagem' : p && p.lado === 'recebe' ? 'receber' : 'pagar');
         // 13/12 (Diego): o formulário diz o que está fazendo (nova conta ou editar), para não parecer que mexe na de cima
-        return '<div class="md-form' + (v ? '' : ' md-nova') + '">' + (v ? '<p class="md-form-t">' + (v.data ? 'Editar conta' : 'Pôr a data desta conta') + '</p>' : '<p class="md-form-t">Nova conta</p><p class="md-form-s">Outro pagamento, recebimento ou viagem. Fica separado do que já está anotado.</p>') +
+        return '<div class="md-form' + (v ? '' : ' md-nova') + '">' + (v ? '<p class="md-form-t">' + (v.data ? 'Editar conta' : 'Pôr a data desta conta') + '</p>' : '<p class="md-form-t">' + (AG3 ? 'Novo objetivo' : 'Nova conta') + '</p><p class="md-form-s">' + (!AG3 ? 'Outro pagamento, recebimento ou viagem. Fica separado do que já está anotado.' : vs.length ? 'O app acompanha um objetivo por vez. Este entra no lugar de <b>' + esc(resumoConta(vs[0])) + '</b>, que vai para o histórico' + (alertas().length ? ' com o alerta de taxa' : '') + '.' : 'Um pagamento, um recebimento ou uma viagem.') + '</p>') +
           '<div class="md-seg md-seg3">' + Object.keys(TIPOS_FLUXO).map(function (k) { return '<button type="button" data-f-tipo="' + k + '"' + (k === tp ? ' class="on"' : '') + '>' + TIPOS_FLUXO[k].t + '</button>'; }).join('') + '</div>' +
           '<div class="md-duas"><label class="campo"><span>Valor em ' + btMoeda(vv && vv.moeda) + '</span><input id="f-valor" inputmode="decimal" data-moeda data-cur="' + (vv && vv.moeda === 'BRL' ? 'BRL' : 'USD') + '" placeholder="50.000" value="' + (vv && vv.valor ? F.num(vv.valor, vv.valor % 1 ? 2 : 0) : '') + '"></label>' +
           '<label class="campo"><span>Data</span><input id="f-data" type="date" value="' + (v && v.data ? v.data : '') + '"' + (v && v.data && v.data < hojeBR() ? '' : ' min="' + hojeBR() + '"') + '></label></div>' +
@@ -5517,7 +5612,7 @@
             '<div class="md-acoes"><button type="button" class="md-edita" data-md-editar="' + v.id + '">' + 'Editar valor e data' + '</button><button type="button" class="md-excluir" data-md-apagar="' + v.id + '">' + I_LIXO + 'Excluir</button></div>') + '</div>' : '') + '</li>';
       }).join('') + '</ul>' : '<p class="md-vazio">Anote cada conta em dólar com o valor e a data: ' + (quemSou() === 'pessoa' ? 'uma conta a pagar lá fora, um salário a receber de fora ou a compra para uma viagem' : quemSou() === 'empresa' ? 'uma importação a pagar ou uma exportação a receber' : 'uma importação a pagar, uma exportação a receber ou a compra para uma viagem') + '. O $pot mostra quanto ela vale hoje em reais.</p>';
       if (meuDolar.form === 'venc') h += formHTML(null);
-      else if (!meuDolar.editar && !so) h += '<button class="md-novo" type="button" data-md-form="venc">' + (lista.length ? '+ Anotar outra conta' : '+ Anotar valor e data') + '</button>';
+      else if (!meuDolar.editar && !so) h += '<button class="md-novo" type="button" data-md-form="venc">' + (!lista.length ? '+ Anotar valor e data' : AG3 ? 'Trocar meu objetivo' : '+ Anotar outra conta') + '</button>';
     } else {
       var os = ops();
       h += resumoOps() + (os.length ? '<ul class="md-lista ops">' + os.map(function (o) {
@@ -5552,6 +5647,7 @@
         // editar não apaga: troca valor, data, tipo e nome, e guarda o dólar do dia em que foi anotado
         if (ex.lado !== TIPOS_FLUXO[tp].lado) ex.cotAnotada = cotAgora();
         if ((ex.moeda || undefined) !== moeda) ex.cotAnotada = cotAgora();
+        if (ex.obj && (tp === 'viagem' || /^(viagem|paga|recebe)$/.test(ex.obj))) ex.obj = tp === 'viagem' ? 'viagem' : tp === 'receber' ? 'recebe' : 'paga';
         ex.tipo = tp; ex.lado = TIPOS_FLUXO[tp].lado; ex.valor = v; ex.moeda = moeda; ex.data = dt; ex.desc = desc; ex.editadoEm = Date.now();
         conta('meu-dolar/editou');
       } else {
@@ -5561,7 +5657,10 @@
       }
       // o valor solto da tela de entrada vira parte do fluxo: não fica um segundo número sem data
       var pf = perfil(); if (pf && pf.valor) { pf.valor = 0; try { localStorage.setItem('spot-perfil', JSON.stringify(pf)); } catch (e) {} }
-      gravarLista('spot-vencs', l); meuDolar.pre = null; meuDolar.form = null; meuDolar.editar = null; meuDolar.abrir = ex ? ex.id : null;
+      if (AG3 && !ex) { anotarObjetivos(l); var velha = vencs()[0]; encerrarOutros(l, l[l.length - 1].id); if (velha) encerrarAlertas(l.filter(function (x) { return x.id === velha.id; })[0]); }
+      gravarLista('spot-vencs', l);
+      if (AG3) { if (!ex) usarConta(l[l.length - 1].id); else if (ex && pf && pf.conta === ex.id) usarConta(ex.id); }
+      meuDolar.pre = null; meuDolar.form = null; meuDolar.editar = null; meuDolar.abrir = ex ? ex.id : null;
       // 19/12 (Diego): quem editou pela seta da tela simples confirma em seguida qual conta aparece na tela inicial
       if (meuDolar.depois && meuDolar.depoisId === id) { var dp = meuDolar.depois; meuDolar.depois = null; meuDolar.depoisId = null; atualizarBalao(); dp(ex ? ex.id : null); return; }
       desenharMeuDolar(f); atualizarBalao();
@@ -5832,7 +5931,7 @@
       (AG2 && falta.length ? '<p class="pf-inc">Seu perfil está incompleto. Nada é obrigatório.</p>' : '') +
       (AG2 && aviso ? '<p class="pf-ok-msg pf-nota" role="status"><span class="pf-nota-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('pfn-') : '') + '</span><span>' + esc(aviso) + '</span></p>' : '<p class="pf-ok-msg" role="status">' + esc(aviso) + '</p>') +
       '<div class="pf-itens">' + linha('apelido', 'Nome e @', [SC.nome ? SC.nome() : '', SC.arroba && SC.arroba() ? '@' + SC.arroba() : ''].filter(Boolean).join(' · ') || (SC.apelido() ? '@' + SC.apelido() : ''), 'Como te chamo?') +
-        (window.SpotRoda ? '<button type="button" class="pf-item" data-pn-quem><span>Você é</span><b>' + ({ pessoa: 'Pessoa', empresa: 'Empresa' }[quemSou()] || 'Pessoa ou empresa?') + '</b>' + SETA_PN + '</button>' : '') +
+        (window.SpotRoda && !AG3 ? '<button type="button" class="pf-item" data-pn-quem><span>Você é</span><b>' + ({ pessoa: 'Pessoa', empresa: 'Empresa' }[quemSou()] || 'Pessoa ou empresa?') + '</b>' + SETA_PN + '</button>' : '') +
         linha('email', 'E-mail', log ? SC.email() : '', 'Guardar com e-mail') +
         linha('telefone', 'Telefone', SC.telefone() ? foneBR(SC.telefone()) : '', log ? 'Se quiser contato' : 'Depois do e-mail') + '</div>' +
       '<p class="alerta-msg" id="pf-msg" role="status" aria-live="polite"></p>' +
@@ -5996,8 +6095,9 @@
   // o $pot pergunta o apelido uma vez só, sem travar: é o primeiro passo do cadastro. "Agora não" fecha tudo.
   function perguntarApelido() {
     var SC = window.SpotPerfil; if (!SC || SC.apelido()) return;
+    if (AG3) return; // 21/12 (Diego): sem barreira para entrar. O perfil vira um dos lembretes do $pot (podeLembrar)
     try { if (localStorage.getItem('spot-apelido-perguntou')) return; } catch (e) { return; }
-    if (document.querySelector('.tour, .sr-ini, .sr-menu, #folha:not([hidden])') || (spot && spot.aberto && spot.aberto())) return setTimeout(perguntarApelido, 15000);
+    if (document.querySelector('.tour, .sr-ini, .sent, .sr-menu, #folha:not([hidden])') || (spot && spot.aberto && spot.aberto())) return setTimeout(perguntarApelido, 15000);
     try { localStorage.setItem('spot-apelido-perguntou', '1'); } catch (e) {}
     conta('perfil/pergunta');
     folhaPasso('apelido', { primeira: true });
@@ -6005,7 +6105,7 @@
   // 14/12 (Diego): quem deixou o perfil pela metade recebe um lembrete do $pot, em balão, numa abertura tranquila:
   // 3 dias depois de pular, no máximo 2 vezes, nunca junto do convite dos alertas. "Completar" abre o passo que falta.
   function podeLembrarPerfil() {
-    if (!EM_WEB || !window.SpotPerfil || !spot || !faltaNoPerfil().length) return false;
+    if (AG3 || !EM_WEB || !window.SpotPerfil || !spot || !faltaNoPerfil().length) return false;
     try { if (!localStorage.getItem('spot-apelido-perguntou')) return false; } catch (e) { return false; }
     var g = regLembrete(); return !g.fim && (g.n || 0) < 2 && !!g.ult && Date.now() - g.ult > 3 * 864e5;
   }
@@ -6028,12 +6128,7 @@
       '<div class="cvt-bts"><button type="button" class="cvt-sim" data-lp-sim>Completar</button><button type="button" class="cvt-nao" data-lp-nao>Agora não</button></div></div>';
     o.appendChild(sp); o.appendChild(b); document.body.appendChild(o);
     esconderSpot(true); spotVivo(sp.querySelector('svg'), 'rc-', { olhos: 'wink' });
-    var W = innerWidth, bw = Math.min(292, W - 32); b.style.width = bw + 'px';
-    var h = b.offsetHeight, cx = r.left + r.width / 2, x, y, lado;
-    if (W - r.right - 20 >= bw) { lado = 'dir'; x = r.right + 8; y = Math.max(60, Math.min(innerHeight - h - 110, r.top + r.height / 2 - h / 2)); b.style.setProperty('--bico', Math.max(18, Math.min(h - 18, r.top + r.height / 2 - y)) + 'px'); }
-    else if (r.left - 20 >= bw) { lado = 'esq'; x = r.left - bw - 8; y = Math.max(60, Math.min(innerHeight - h - 110, r.top + r.height / 2 - h / 2)); b.style.setProperty('--bico', Math.max(18, Math.min(h - 18, r.top + r.height / 2 - y)) + 'px'); }
-    else { lado = r.top - h - 44 > 60 ? 'cima' : 'baixo'; x = Math.max(16, Math.min(W - bw - 16, cx - bw / 2)); y = lado === 'cima' ? r.top - h - 12 : r.bottom + 12; b.style.setProperty('--bicox', Math.max(22, Math.min(bw - 22, cx - x)) + 'px'); }
-    b.style.left = x + 'px'; b.style.top = y + 'px'; b.classList.add('spr-' + lado);
+    posBalao(b, r);
     requestAnimationFrame(function () { o.classList.add('on'); b.classList.add('on'); });
     var fechado = false;
     var fim = function (depois) { if (fechado) return; fechado = true; o.classList.remove('on'); b.classList.remove('on'); setTimeout(function () { o.remove(); esconderSpot(false); if (conversa) conversa.pausar(estado.aba !== 'agora'); if (depois) depois(); }, 260); };
@@ -6178,7 +6273,8 @@
   function tipoCheck(v) {
     var t = tipoFluxo(v), p = perfil() || {};
     if (t === 'viagem') return 'viagem';
-    var pessoa = quemSou() === 'pessoa';
+    if (AG3 && v.obj) p = { objetivo: v.obj };
+    var pessoa = (AG3 && v.quem || quemSou()) === 'pessoa';
     if (t === 'receber') return p.objetivo === 'imovel' ? 'imovelVenda' : pessoa && (!p.objetivo || p.objetivo === 'recebe' || p.objetivo === 'paga') ? 'recebePessoa' : 'recebe';
     var o = CHECKLISTS[p.objetivo] && p.objetivo !== 'viagem' && p.objetivo !== 'recebe' ? p.objetivo : 'paga';
     return o === 'paga' && pessoa ? 'pagaPessoa' : o;
@@ -6195,6 +6291,8 @@
   function eventoCheck(id) {
     if (window.SPOT_CHECKLIST === false) return null;
     var fut = contasComData(), qual = id === false ? null : id || estado.ckConta;
+    // a checklist é a do objetivo escolhido (o histórico não puxa a dele)
+    if (AG3 && !id) { var ce = contaDoTopo(); if (!ce || !ce.id || !ce.venc) return null; qual = ce.id; }
     var v = (qual && fut.filter(function (x) { return x.id === qual; })[0]) || fut[0];
     if (!v) return null;
     var tp = tipoCheck(v), cl = CHECKLISTS[tp], n = diasAte(v.data), feitos = lerChecks()[v.id || v.data] || {}, primeira = CHECK_FASES[0][0];
@@ -6448,7 +6546,7 @@
     if (p && p.valor && cot != null) {
       var cc = contaDe(p, cot), df = p.cotAnotada ? difDe(p, cot, p.cotAnotada) : null, tp = TIPOS_FLUXO[tipoFluxo(top || p)] || null;
       var data = p.venc || (top && top.data) || '', n = data ? diasAte(data) : null;
-      var esq = (tp ? tp.nome : 'Minha conta') + ' · ' + (p.lado === 'recebe' ? 'eu recebo' : 'eu pago');
+      var esq = (tp ? tp.nome : 'Minha conta') + (tp === TIPOS_FLUXO.viagem || !tp ? ' · ' + (p.lado === 'recebe' ? 'eu recebo' : 'eu pago') : ''); // "Recebimento · eu recebo" repetia e quebrava em duas linhas
       var dir = data ? data.slice(8, 10) + '/' + data.slice(5, 7) + ' · ' + (n === 0 ? 'hoje' : n === 1 ? 'amanhã' : 'em ' + n + ' dias') : 'sem data';
       var dfTxt = df ? (Math.abs(df.v) < 1 ? 'R$ 0 desde ' : (df.v > 0 ? '▲ ' : '▼ ') + df.txt.replace(/ a (mais|menos)$/, '') + ' desde ') + quandoAnotou(p.em || Date.now()) : '';
       h += '<button type="button" class="mu3-hero" data-mu-conta="' + esc(p.id || '') + '"><span class="mu3-l1"><span>' + esc(esq) + '</span><span>' + esc(dir) + ' ›</span></span>' +
@@ -6481,11 +6579,13 @@
       h += '<div class="mu3-hero mu3-vazio"><b>Quanto vale o seu dólar hoje?</b><p>Anote o valor e a data da sua conta em dólar. O $pot mostra quanto ela vale em reais e avisa antes do dia.</p><button type="button" class="mu-verde" data-mu-nova>Anotar valor e data</button></div>';
     }
     h += '<div class="mu3-fala"><span class="mu3-spot" aria-hidden="true"></span><p>' + esc(falaObjetivo(p && p.valor ? p : null, cot, al)) + '</p></div>';
-    // as outras contas continuam aqui (o + anota outra), embaixo, fora da primeira tela
-    var outras = vs.filter(function (v) { return !p || v.id !== p.id; });
-    h += '<section class="mu-contas mu-contas-fora mu3-outras"><div class="mu-sec-h"><h2>' + (outras.length ? 'Outras contas' : 'Anotar outra conta') + '</h2><button type="button" class="mu-mais" data-mu-nova aria-label="Anotar outra conta ou vencimento"><i></i></button></div>' +
-      outras.map(function (v) { var nn = v.data ? diasAte(v.data) : null;
-        return '<button type="button" class="mu-ct' + (nn != null && nn < 0 ? ' passou' : '') + '" data-mu-conta="' + esc(v.id) + '">' + (v.data ? folhaData(v.data, 'fdata-m md-fdata') : '<span class="md-dia">sem<br>data</span>') + '<span class="mu-ct-t"><b>' + esc(nomeFluxo(v)) + '</b><small>' + esc(valorTxt(v)) + (v.data ? ' · ' + esc(prazoFluxo(v, nn)) : '') + '</small></span></button>'; }).join('') +
+    // 21/12 (Diego): um objetivo só. Os anteriores ficam no histórico, só para consulta: o app não acompanha mais nenhum deles
+    var hist = historico();
+    h += '<section class="mu-contas mu-contas-fora mu3-outras">' +
+      (p && p.valor ? '<button type="button" class="mu3-trocar" data-meu-lado>Trocar meu objetivo</button>' : '') +
+      (hist.length ? '<div class="mu-sec-h mu3-hist-h"><h2>Histórico</h2></div><p class="mu3-hist-s">O $pot não acompanha mais estes.</p><ul class="mu3-hist">' + hist.slice(0, 20).map(function (v) {
+        return '<li><span><b>' + esc(nomeFluxo(v)) + '</b><small>' + esc(v.fim ? 'encerrado em ' + dataBR(F.dataISO(new Date(v.fim).toISOString())) : (tipoFluxo(v) === 'viagem' ? 'viagem em ' : 'venceu em ') + dataBR(v.data)) + (v.alertas && v.alertas.length ? ' · alerta em ' + F.num(v.alertas[0], 3) : '') + '</small></span><span class="mu3-hist-v">' + esc(valorTxt(v)) + '</span></li>'; }).join('') + '</ul>' +
+        (estado.limparHist ? '<div class="mu3-limpar"><span>Apagar o histórico?</span><button type="button" data-mu-limpar="nao">Cancelar</button><button type="button" class="sim" data-mu-limpar="sim">Apagar</button></div>' : '<button type="button" class="mu3-limpar-b" data-mu-limpar="1">Limpar histórico</button>') : '') +
       '</section><p class="folha-nota mu-nota">Fica guardado só neste aparelho. A Mesa não recebe esses dados.</p>' + RODAPE_ABA;
     var rlM = $('#rolagem'), y0M = rlM && !pn.hidden && estado.aba === 'meu' ? rlM.scrollTop : 0;
     pn.innerHTML = h;
@@ -6641,6 +6741,12 @@
       return;
     }
     if (e.target.closest('[data-mu-alerta]')) { e.stopPropagation(); if (AG3) folhaAlerta3(alertas().length ? 0 : undefined); else folhaAlerta(); return; }
+    if ((b = e.target.closest('[data-mu-limpar]'))) {
+      e.stopPropagation(); estado.limparHist = b.dataset.muLimpar === '1';
+      if (b.dataset.muLimpar === 'sim') { var fora = historico().map(function (x) { return x.id; }); gravarLista('spot-vencs', lerLista('spot-vencs').filter(function (x) { return fora.indexOf(x.id) < 0; })); conta('meu-dolar/limpou-historico'); }
+      if (estado.dados) renderMeu(estado.dados); return;
+    }
+    if (AG3 && e.target.closest('[data-mu-nova]')) { e.stopPropagation(); telaInicial(true); return; }
     if (e.target.closest('[data-mu-nova]')) { e.stopPropagation(); meuDolar.form = 'venc'; folhaMeuDolar('venc'); return; }
     if ((b = e.target.closest('[data-mu-conta]'))) { e.stopPropagation(); meuDolar.form = null;
       // 17/12 noite (Diego): o cartão Seu dólar abre o Meu dólar com TODAS as contas (a pessoa vê que tem mais de uma);
@@ -7046,7 +7152,7 @@
   function eventoForte(e) { return FORTE.test((e.tipo || '') + ' ' + (e.titulo || '')); }
   function nomeEv(e) { return e.nomeCurto || String(e.titulo || '').replace(/\s*\(.*?\)\s*/g, ' ').trim(); }
   function frase1(t) { t = String(t || ''); var m = t.match(/^.*?[.!?](\s|$)/); return (m ? m[0] : t).trim(); }
-  function ocupado() { return !!document.querySelector('#folha:not([hidden]).aberta, .sr-menu, .sr-ini, .tour, .aviso-g, .ouvir') || document.hidden; }
+  function ocupado() { return !!document.querySelector('#folha:not([hidden]).aberta, .sr-menu, .sr-ini, .sent, .tour, .aviso-g, .ouvir') || document.hidden; }
   function recados(d) {
     if (!EM_WEB || !spot || !d || !d.agenda || (d.edicao && d.edicao.status === 'historical')) return;
     clearTimeout(recados.t); recados.t = setTimeout(function () { recados(estado.dados); }, 30000);
@@ -7152,9 +7258,18 @@
   // 14/12 (Diego): um usuário não achou onde ligar os alertas. O $pot convida, uma vez depois da entrada e, para quem
   // já usa o app com os avisos desligados, numa abertura tranquila. "Agora não" espera 3 dias; no máximo 2 convites.
   // O botão liga direto (o pedido de permissão do iPhone precisa vir de um toque, e vem).
+  // o balão ao lado, acima ou abaixo do $pot, sempre dentro da tela
+  function posBalao(b, r) {
+    var W = innerWidth, bw = Math.min(292, W - 32); b.style.width = bw + 'px';
+    var h = b.offsetHeight, cx = r.left + r.width / 2, x, y, lado;
+    if (W - r.right - 20 >= bw) { lado = 'dir'; x = r.right + 8; y = Math.max(60, Math.min(innerHeight - h - 110, r.top + r.height / 2 - h / 2)); b.style.setProperty('--bico', Math.max(18, Math.min(h - 18, r.top + r.height / 2 - y)) + 'px'); }
+    else if (r.left - 20 >= bw) { lado = 'esq'; x = r.left - bw - 8; y = Math.max(60, Math.min(innerHeight - h - 110, r.top + r.height / 2 - h / 2)); b.style.setProperty('--bico', Math.max(18, Math.min(h - 18, r.top + r.height / 2 - y)) + 'px'); }
+    else { lado = r.top - h - 44 > 60 ? 'cima' : 'baixo'; x = Math.max(16, Math.min(W - bw - 16, cx - bw / 2)); y = lado === 'cima' ? r.top - h - 12 : r.bottom + 12; b.style.setProperty('--bicox', Math.max(22, Math.min(bw - 22, cx - x)) + 'px'); }
+    b.style.left = x + 'px'; b.style.top = y + 'px'; b.classList.add('spr-' + lado);
+  }
   function regConvite() { try { return JSON.parse(localStorage.getItem('spot-convite-avisos')) || { n: 0, ult: 0 }; } catch (e) { return { n: 0, ult: 0 }; } }
   function podeConvidar() {
-    var A = window.SpotAvisos; if (!EM_WEB || !A || !spot || A.situacao() !== 'pode' || A.ligado()) return false;
+    var A = window.SpotAvisos; if (AG3 || !EM_WEB || !A || !spot || A.situacao() !== 'pode' || A.ligado()) return false; // na Agora nova valem os lembretes (podeLembrar)
     var g = regConvite(); return !g.fim && g.n < 2 && Date.now() - (g.ult || 0) > 3 * 864e5;
   }
   function convidarAvisos(origem) {
@@ -7171,12 +7286,7 @@
       '<div class="cvt-bts"><button type="button" class="cvt-sim" data-cvt-sim>Ligar os alertas</button><button type="button" class="cvt-nao" data-cvt-nao>Agora não</button></div></div>';
     o.appendChild(sp); o.appendChild(b); document.body.appendChild(o);
     esconderSpot(true); spotVivo(sp.querySelector('svg'), 'rc-', { olhos: 'wink' });
-    var W = innerWidth, bw = Math.min(292, W - 32); b.style.width = bw + 'px';
-    var h = b.offsetHeight, cx = r.left + r.width / 2, x, y, lado;
-    if (W - r.right - 20 >= bw) { lado = 'dir'; x = r.right + 8; y = Math.max(60, Math.min(innerHeight - h - 110, r.top + r.height / 2 - h / 2)); b.style.setProperty('--bico', Math.max(18, Math.min(h - 18, r.top + r.height / 2 - y)) + 'px'); }
-    else if (r.left - 20 >= bw) { lado = 'esq'; x = r.left - bw - 8; y = Math.max(60, Math.min(innerHeight - h - 110, r.top + r.height / 2 - h / 2)); b.style.setProperty('--bico', Math.max(18, Math.min(h - 18, r.top + r.height / 2 - y)) + 'px'); }
-    else { lado = r.top - h - 44 > 60 ? 'cima' : 'baixo'; x = Math.max(16, Math.min(W - bw - 16, cx - bw / 2)); y = lado === 'cima' ? r.top - h - 12 : r.bottom + 12; b.style.setProperty('--bicox', Math.max(22, Math.min(bw - 22, cx - x)) + 'px'); }
-    b.style.left = x + 'px'; b.style.top = y + 'px'; b.classList.add('spr-' + lado);
+    posBalao(b, r);
     requestAnimationFrame(function () { o.classList.add('on'); b.classList.add('on'); });
     var fechado = false;
     var fim = function () { if (fechado) return; fechado = true; o.classList.remove('on'); b.classList.remove('on'); setTimeout(function () { o.remove(); esconderSpot(false); if (conversa) conversa.pausar(estado.aba !== 'agora'); }, 260); };
@@ -7211,6 +7321,96 @@
     };
     setTimeout(tentar, 9000);
   })();
+  // 21/12 (Diego: "avisar algumas vezes na semana de forma aleatória, sem perturbar... se clicar em esquecer duas vezes, lembre só depois
+  // de muito tempo"): um lembrete só por vez para avisos do celular, alerta de taxa e perfil. No máximo 2 em 7 dias, com 2 a 5 dias
+  // sorteados entre um e outro. Dois "Agora não" no mesmo assunto: ele só volta 60 dias depois.
+  var LEMB = { porSemana: 2, folga: [2, 5], descanso: 60 };
+  function regLemb() { var g = null; try { g = JSON.parse(localStorage.getItem('spot-lembretes')); } catch (e) {} g = g || {}; g.dias = g.dias || []; g.nao = g.nao || {}; g.ate = g.ate || {}; g.ult = g.ult || {}; return g; }
+  function gravarLemb(g) { try { localStorage.setItem('spot-lembretes', JSON.stringify(g)); } catch (e) {} }
+  function maisDias(n) { return F.dataISO(new Date(new Date(hojeBR() + 'T12:00:00-03:00').getTime() + n * 864e5).toISOString()); }
+  function sorteio(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function assuntosLemb() {
+    var A = window.SpotAvisos, g = regLemb(), hoje = hojeBR(), st = A ? A.situacao() : 'nao', r = [];
+    if (A && !A.ligado() && (st === 'pode' || (st === 'bloqueado' && A.nativo))) r.push('avisos');
+    if (!alertas().length) r.push('alerta');
+    if (window.SpotPerfil && faltaNoPerfil().length) r.push('perfil');
+    return r.filter(function (k) { return !(g.ate[k] > hoje); }).sort(function (a, b) { return (g.ult[a] || '') < (g.ult[b] || '') ? -1 : (g.ult[a] || '') > (g.ult[b] || '') ? 1 : 0; }); // o que faz mais tempo que não aparece
+  }
+  function podeLembrar() {
+    if (!AG3 || !EM_WEB || !spot || !perfil()) return false;
+    var g = regLemb(), hoje = hojeBR(), sem = maisDias(-6);
+    return !(g.prox > hoje) && g.dias.filter(function (x) { return x >= sem; }).length < LEMB.porSemana && assuntosLemb().length > 0;
+  }
+  function mostrouLemb(k) { var g = regLemb(), hoje = hojeBR(); g.dias = g.dias.concat(hoje).slice(-4); g.prox = maisDias(sorteio(LEMB.folga[0], LEMB.folga[1])); if (k) g.ult[k] = hoje; gravarLemb(g); }
+  function agoraNaoLemb(k) { var g = regLemb(); g.nao[k] = (g.nao[k] || 0) + 1; if (g.nao[k] >= 2) { g.nao[k] = 0; g.ate[k] = maisDias(LEMB.descanso); } gravarLemb(g); }
+  // balão do $pot com um botão que leva direto ao lugar certo. op: rot, t, s, sim, nao, aoSim(fim, dizer), aoNao()
+  function balaoLemb(op) {
+    var r = retSpot(); if (!r) return false;
+    if (conversa) conversa.pausar(true);
+    var o = document.createElement('div'); o.className = 'rc-fundo cvt-fundo';
+    var sp = document.createElement('div'); sp.className = 'rc-spot'; sp.setAttribute('aria-hidden', 'true'); sp.innerHTML = SpotDesenho.svg('rc-');
+    sp.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
+    var b = document.createElement('div'); b.className = 'sp-recado sp-convite sp-lemb'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', op.rot);
+    b.innerHTML = '<div class="spr-corpo"><span class="spr-t">' + esc(op.t) + '</span><small>' + esc(op.s) + '</small><div class="cvt-bts"><button type="button" class="cvt-sim" data-lb-sim>' + esc(op.sim) + '</button><button type="button" class="cvt-nao" data-lb-nao>' + esc(op.nao) + '</button></div></div>';
+    o.appendChild(sp); o.appendChild(b); document.body.appendChild(o);
+    esconderSpot(true); spotVivo(sp.querySelector('svg'), 'rc-', { olhos: 'wink' });
+    posBalao(b, r);
+    requestAnimationFrame(function () { o.classList.add('on'); b.classList.add('on'); });
+    var fechado = false, respondeu = false;
+    var fim = function (depois) { if (fechado) return; fechado = true; o.classList.remove('on'); b.classList.remove('on'); setTimeout(function () { o.remove(); esconderSpot(false); if (conversa) conversa.pausar(estado.aba !== 'agora'); if (depois) depois(); }, 260); };
+    var dizer = function (t, s, bts) { b.querySelector('.spr-t').textContent = t; b.querySelector('small').textContent = s || ''; b.querySelector('.cvt-bts').innerHTML = bts || ''; };
+    o.addEventListener('click', function (e) {
+      if (e.target.closest('[data-abrir-ajustes]')) return fim();
+      if (e.target.closest('[data-lb-sim]')) { respondeu = true; return op.aoSim(fim, dizer); }
+      if (e.target.closest('[data-lb-nao]') || !e.target.closest('.sp-lemb')) { if (!respondeu && op.aoNao) op.aoNao(); fim(); } // toque fora conta como "Agora não"
+    });
+    return true;
+  }
+  var BT_AJUSTES = '<button type="button" class="cvt-sim" data-abrir-ajustes>Abrir Ajustes</button><button type="button" class="cvt-nao" data-lb-nao>Fechar</button>';
+  function lembrar() {
+    var k = podeLembrar() && assuntosLemb()[0]; if (!k) return false;
+    var A = window.SpotAvisos, al = alertas()[0], blq = A && A.situacao() === 'bloqueado', fl = faltaNoPerfil();
+    var op = k === 'avisos' ? { rot: 'Ligar os avisos do celular', t: al ? 'Seu alerta de R$ ' + F.num(al.valor, 3) + ' só aparece com o app aberto.' : 'Posso te avisar no celular?',
+        s: blq ? 'Os avisos estão desligados no iPhone. Em Ajustes, toque em Notificações e ligue.' : al ? 'Com os avisos ligados, ele chega mesmo com o app fechado.' : 'Sem os avisos, você só sabe do dólar quando abre o app.', sim: blq ? 'Abrir Ajustes' : 'Ligar os avisos',
+        aoSim: function (fim, dizer) {
+          if (blq) { A.abrirAjustes(); return fim(); }
+          dizer('Ligando…');
+          A.ligar(alertas(), true).then(function () { dizer('Pronto, avisos ligados.', 'Mandei um de teste. Para mudar, é no menu da Mesa.'); setTimeout(fim, 2600); }, function (er) {
+            if (er && er.message === 'negado' && A.nativo) return dizer('Os avisos ficaram desligados.', 'Para ligar depois, abra os Ajustes do iPhone e toque em Notificações.', BT_AJUSTES);
+            dizer(er && er.message === 'negado' ? 'Tudo bem, fica desligado.' : 'Não consegui ligar agora.', 'Quando quiser, os avisos ficam no menu da Mesa.'); setTimeout(fim, 3200);
+          });
+        } }
+      : k === 'alerta' ? { rot: 'Anotar um alerta de taxa', t: 'Quer que eu vigie um preço para você?', s: 'Me diga a taxa e eu aviso quando o dólar chegar nela.', sim: 'Anotar alerta', aoSim: function (fim) { fim(function () { folhaAlerta3(); }); } }
+      : { rot: 'Completar o perfil', t: fl[0] === 'apelido' ? 'Ainda não sei como te chamar.' : fl[0] === 'email' ? 'Seu perfil está só neste celular.' : 'Falta pouco no seu perfil.',
+          s: fl[0] === 'apelido' ? 'Leva dez segundos e você conclui o seu perfil.' : fl[0] === 'email' ? 'Com o e-mail, sem senha, ele volta se você trocar de celular.' : 'Deixe o telefone, se quiser que a Mesa fale com você.', sim: 'Completar perfil',
+          aoSim: function (fim) { fim(function () { folhaPasso(faltaNoPerfil()[0] || 'apelido', { seguir: true }); }); } };
+    op.nao = 'Agora não'; op.aoNao = function () { conta('lembrete/' + k + '/agora-nao'); agoraNaoLemb(k); };
+    var faz = op.aoSim; op.aoSim = function (a, b) { conta('lembrete/' + k + '/sim'); faz(a, b); };
+    if (!balaoLemb(op)) return false;
+    mostrouLemb(k); conta('lembrete/' + k); return true;
+  }
+  // uma vez, para quem tinha várias contas: diz com qual o app ficou e onde estão as outras
+  function contarUmObjetivo() {
+    var foi = null, c = contaDoTopo(); try { foi = JSON.parse(localStorage.getItem('spot-um-objetivo')); } catch (e) {}
+    if (!foi || !foi.length || !c || !c.id) return false;
+    var v = vencs().filter(function (x) { return x.id === c.id; })[0]; if (!v) return false;
+    var ok = balaoLemb({ rot: 'Um objetivo por vez', t: 'Agora eu acompanho um objetivo por vez.', s: 'Fiquei com ' + resumoConta(v) + '. ' + (foi.length > 1 ? 'As outras ' + foi.length + ' contas foram' : foi[0] + ' foi') + ' para o histórico, na aba Objetivo.', sim: 'Entendi', nao: 'Trocar', aoSim: function (fim) { fim(); }, aoNao: null });
+    if (!ok) return false;
+    var nao = document.querySelector('.sp-lemb [data-lb-nao]'); nao.addEventListener('click', function () { setTimeout(function () { telaInicial(true); }, 320); });
+    try { localStorage.removeItem('spot-um-objetivo'); } catch (e) {} mostrouLemb(null); return true;
+  }
+  try { umObjetivoSo(); } catch (e) {}
+  if (EM_WEB && AG3) (function () {
+    var t0 = Date.now(), tentar = function () {
+      var tem = false; try { tem = !!localStorage.getItem('spot-um-objetivo'); } catch (e) {}
+      if (Date.now() - t0 > 180000 || (!tem && (!podeLembrar() || podeAvisarAudio()))) return; // com áudio novo do Diego, o lembrete fica para outra abertura
+      var livre = estado.aba === 'agora' && estado.dados && !ocupado() && !document.querySelector('.rc-fundo, .sroda, .tour') && Date.now() - ultToque > 4000;
+      if (!livre || (Date.now() - t0 < 20000 && conversa && !conversa.terminou())) return setTimeout(tentar, 4000);
+      if (!(tem ? contarUmObjetivo() : lembrar())) setTimeout(tentar, 5000);
+    };
+    setTimeout(tentar, 9000);
+  })();
+  window.SpotLembretes = { reg: regLemb, pode: podeLembrar, assuntos: assuntosLemb, mostrar: lembrar };
   // 18/12 (Diego): o $pot avisa que tem áudio do Diego do dia e toca ali mesmo (botão ou toque no $pot).
   // No máximo 3 vezes por dia, só até o meio-dia (Brasília) e só para quem ainda não ouviu; uma por abertura do app,
   // com pelo menos 20 min entre uma e outra. "Hoje não" dispensa até o dia seguinte (amanhã volta, se tiver áudio).
@@ -7255,12 +7455,7 @@
       '<div class="cvt-bts"><button type="button" class="cvt-sim au-ouvir" data-au-ouvir>' + PLAY.split('</svg>')[0].replace('class="i-play"', 'class="au-play"') + '</svg>' + 'Ouvir agora</button><button type="button" class="cvt-nao" data-au-hoje>Hoje não</button></div></div>';
     o.appendChild(sp); o.appendChild(b); document.body.appendChild(o);
     esconderSpot(true); spotVivo(sp.querySelector('svg'), 'rc-', { olhos: 'wink' });
-    var W = innerWidth, bw = Math.min(292, W - 32); b.style.width = bw + 'px';
-    var h = b.offsetHeight, cx = r.left + r.width / 2, x, y, lado;
-    if (W - r.right - 20 >= bw) { lado = 'dir'; x = r.right + 8; y = Math.max(60, Math.min(innerHeight - h - 110, r.top + r.height / 2 - h / 2)); b.style.setProperty('--bico', Math.max(18, Math.min(h - 18, r.top + r.height / 2 - y)) + 'px'); }
-    else if (r.left - 20 >= bw) { lado = 'esq'; x = r.left - bw - 8; y = Math.max(60, Math.min(innerHeight - h - 110, r.top + r.height / 2 - h / 2)); b.style.setProperty('--bico', Math.max(18, Math.min(h - 18, r.top + r.height / 2 - y)) + 'px'); }
-    else { lado = r.top - h - 44 > 60 ? 'cima' : 'baixo'; x = Math.max(16, Math.min(W - bw - 16, cx - bw / 2)); y = lado === 'cima' ? r.top - h - 12 : r.bottom + 12; b.style.setProperty('--bicox', Math.max(22, Math.min(bw - 22, cx - x)) + 'px'); }
-    b.style.left = x + 'px'; b.style.top = y + 'px'; b.classList.add('spr-' + lado);
+    posBalao(b, r);
     requestAnimationFrame(function () { o.classList.add('on'); b.classList.add('on'); });
     var fechado = false;
     var fim = function () { if (fechado) return; fechado = true; o.classList.remove('on'); b.classList.remove('on'); setTimeout(function () { o.remove(); esconderSpot(false); if (conversa) conversa.pausar(estado.aba !== 'agora'); }, 260); };
@@ -7408,11 +7603,47 @@
     conta('toque/conta-tela'); ultimaChave = null; if (estado.dados) render(estado.dados);
     pronto(contasFuturas().filter(function (x) { return x.id === id; })[0]);
   }, true);
+  // 21/12 (Diego): a entrada nova (um lado e um objetivo, sem perguntar pessoa ou empresa nem qual conta aparece na Agora)
+  function falarDoObjetivo() {
+    if (!conversa || !estado.dados) return;
+    var f = null; try { f = CONVERSA.roteiro(ctxConversa(estado.dados, {})).filter(function (l) { return l.id === 'lado'; })[0]; } catch (e) {}
+    if (f) conversa.trocar(f); else { conversa.pausar(true); conversa = null; } // só acompanha: a conversa recomeça sem falar de conta
+  }
+  function entradaNova(direto, alvo, t) {
+    var p = perfil(), c = contaDoTopo(), v = c && c.id ? vencs().filter(function (x) { return x.id === c.id; })[0] : null, at = null;
+    if (v) at = { objetivo: objDaConta(v), quem: v.quem || quemSou(), lado: v.lado, valor: v.valor, moeda: v.moeda, data: v.data, nome: v.desc || '' };
+    else if (p) at = { objetivo: p.objetivo, quem: quemSou(), lado: p.lado, valor: p.valor, moeda: p.moeda, data: '' };
+    var velho = v || (p && p.valor && p.lado !== 'acompanha' ? { lado: p.lado, tipo: p.objetivo === 'viagem' ? 'viagem' : null, valor: p.valor, moeda: p.moeda } : null);
+    var s = ((estado.dados && estado.dados.serie) || []).map(function (x) { return x.valor; }).filter(Boolean);
+    if (s.length < 8) s = ((EXTRA.ano && EXTRA.ano.pontos) || []).slice(-24).map(function (x) { return x.v; });
+    SpotEntrada.inicio({ direto: !!direto, alvo: alvo || null, atual: at, taxa: t.taxa, sentido: t.sentido, cotacao: t.cotacao, limite: limiteUSD(), serie: s, aoEvento: conta,
+      figura: function (svg, pre, id) { figuraNaCabeca(svg, pre, id && FIG_DO_TIPO[id] ? id : null); },
+      // o que deixa de ser acompanhado se a pessoa mudar de lado, para ela ler antes de trocar
+      antigo: velho ? { nome: resumoConta(velho), data: !!velho.data, alertas: alertas().map(function (x) { return 'R$ ' + F.num(x.valor, 3); }) } : null,
+      avisos: window.SpotAvisos && SpotAvisos.situacao() === 'pode' && !SpotAvisos.ligado() ? { ligar: function () { return SpotAvisos.ligar(alertas(), true); }, ajustes: SpotAvisos.nativo ? SpotAvisos.abrirAjustes : null } : null,
+      // o alerta de taxa é oferecido logo no início e de novo a cada troca de objetivo
+      alerta: function () {
+        var cot = cotAgora(), c = contaDoTopo(), tem = c && c.valor; if (cot == null || alertas().length) return null;
+        return { frase: tituloAlerta3(tem ? c : null, cot), casas: intTaxa(cot), taxa: F.num,
+          ats: (tem ? atalhosAlerta3(cot, c.lado) : [-1, 1, 2].map(function (q) { return { p: q, v: Math.round(cot * (1 + q / 100) * 1000) / 1000 }; })).map(function (a) { a.t = F.num(a.v, 3); a.q = (a.p > 0 ? '+' : '−') + String(Math.abs(a.p)).replace('.', ',') + '%'; a.r = tem ? contaDe(c, a.v).txt : ''; return a; }),
+          ler: lerValor, validar: function (v) { return validarAviso(v, cot, alertas()); },
+          salvar: function (v) { v = Math.round(v * 1000) / 1000; salvarAlertas(alertas().concat({ valor: v, dir: v >= cot ? 'acima' : 'abaixo', criadoEm: Date.now() })); sincronizarAvisos(); conta('alerta/na-entrada'); } };
+      },
+      salvar: function (x) { return salvarEntrada(x, !!direto); },
+      aoTerminar: function (x) {
+        try { localStorage.setItem('spot-inicio-visto', '1'); localStorage.setItem('spot-perfil-perguntou', '1'); } catch (e) {}
+        // o $pot passa a falar do lado novo na hora (antes ele ainda pedia "me conta o seu lado" logo depois da entrada)
+        if (x) falarDoObjetivo();
+        esconderSpot(false); atualizarBalao(); if (x && estado.dados && estado.aba === 'meu') { renderMeu(estado.dados); var rl = $('#rolagem'); if (rl) rl.scrollTop = 0; }
+        if (!direto) { var g0 = regLemb(); g0.prox = maisDias(sorteio(1, 3)); gravarLemb(g0); } // o primeiro lembrete nunca vem no dia da entrada
+      } });
+  }
   function telaInicial(direto, alvo) {
     if (!RODA) return;
     var t = taxaDoSpot();
     if (spot) spot.fechar();
     esconderSpot(true);
+    if (AG3 && window.SpotEntrada) return entradaNova(direto, alvo, t);
     // 13/12 (Diego): quem volta para trocar o lado vê o valor e a data que deu na entrada (eles viraram uma conta do Meu dólar)
     var atual = perfil(), vi = lerLista('spot-vencs').filter(function (x) { return x.origem === 'inicio'; })[0];
     if (atual && !atual.valor && vi) atual = Object.assign({}, atual, { valor: vi.valor, moeda: vi.moeda, data: vi.data });
@@ -7546,7 +7777,7 @@
       if (!jaPerguntou) setTimeout(function () { if (perfil() || spot.aberto() || $('#folha:not([hidden])')) return; try { localStorage.setItem('spot-perfil-perguntou', '1'); } catch (e) {} spot.abrir(12); }, 3500); }
     if (EM_WEB && window.SpotPerfil) {
       setTimeout(perguntarApelido, 12000);
-      var aoMudarConta = function () { ultimaChave = null; render(estado.dados); sincronizarAvisos(); };
+      var aoMudarConta = function () { umObjetivoSo(); ultimaChave = null; render(estado.dados); sincronizarAvisos(); };
       setTimeout(function () { SpotPerfil.sincronizar(aoMudarConta); }, 2500);
       // 18/12: @ único. Reserva o apelido de quem já tinha um e tenta de novo o @ pedido sem internet
       if (SpotPerfil.conferirArroba) setTimeout(function () { SpotPerfil.conferirArroba(); }, 4000);
