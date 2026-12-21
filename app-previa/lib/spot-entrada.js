@@ -3,8 +3,8 @@
 //   1. abertura com o $pot (só na primeira vez)
 //   2. "O que você faz com o dólar?": para mim e para a empresa na mesma tela. O lado escolhido já diz se é pessoa ou empresa
 //   3. "Quanto e quando?"
-//   4. avisos do celular (só na primeira vez, onde o aparelho pode receber)
-// Quem troca de objetivo vê, no fim, que o anterior ficou guardado. O nome e o @ ficam no Perfil.
+//   4. alerta de taxa e avisos do celular (os dois dá para deixar para depois)
+// Quem troca de objetivo lê antes que o app para de acompanhar o anterior, que vai para o histórico. O nome e o @ ficam no Perfil.
 (function (raiz) {
   'use strict';
   // conta: paga | recebe | acompanha · volta: também existe no sentido contrário (os dois nomes aparecem no passo 3)
@@ -68,6 +68,8 @@
     '.sent-alto{flex:1;display:flex;flex-direction:column;justify-content:center}.sent-alto .sent-spot{width:112px;margin:0 0 26px}',
     '.sent-res{margin:22px 0 0;padding:16px 18px;border-radius:16px;background:#17191C;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}.sent-res b{display:block;font:300 26px/1.2 ' + SERIF + ';color:#F2F3F4}.sent-res span{display:block;margin-top:4px;color:#A5AAB0}',
     '.sent-guardou{margin:16px 0 0;color:#C9CDD2}.sent-guardou b{font-weight:600;color:#F2F3F4}',
+    '.sent-para{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px;color:#C9CDD2}.sent-para li{display:flex;gap:10px}.sent-para li:before{content:"";flex:none;width:12px;height:1.5px;margin-top:10px;background:#7A8087}',
+    '.sent-ats{margin-top:22px}.sent-ats button{min-height:76px;font-size:17px}.sent-ats button small{margin:3px 0}.sent-al .sent-outro{box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);padding-left:14px}.sent-al .sent-outro:focus-within{box-shadow:inset 0 0 0 1.5px #F2F3F4}.sent-rs{color:#A5AAB0}',
     '.sent-teclado .sent-in{padding-bottom:calc(var(--teclado,0px) + 8px)}.sent-teclado .sent-leve{display:none}',
     '@media (max-height:700px){.sent h1{font-size:27px}.sent-topo{margin:8px 0 6px}.sent-topo .sent-spot{width:48px}.sent-g{margin:12px 0 6px}.sent-t button,.sent-data{min-height:44px;padding-top:5px;padding-bottom:5px}.sent-lista{gap:12px;margin-top:16px}.sent-alto .sent-spot{width:84px;margin-bottom:16px}}',
     '@media (min-height:960px){.sent-in{max-height:860px;margin:auto}}', // iPad: o botão fica perto das opções
@@ -95,7 +97,7 @@
 
   var n = 0;
   // op: direto (trocar o lado), atual {objetivo, quem, lado, valor, moeda, data, nome}, taxa, sentido, cotacao, limite, serie [números],
-  //     figura(svg, pre, id), vivo(svg, pre), avisos {ligar}, salvar(p) -> {guardou, resumo}, aoTerminar(p), aoEvento(nome)
+  //     antigo {nome, data, alertas}, figura(svg, pre, id), avisos {ligar, ajustes}, alerta() -> {frase, ats, ler, validar, salvar}, salvar(p) -> {guardou, titulo, resumo}, aoTerminar(p), aoEvento(nome)
   function inicio(op) {
     css(); op = op || {};
     var ev = function (x) { if (op.aoEvento) op.aoEvento('entrada/' + x); };
@@ -152,8 +154,21 @@
         cada('[data-lado]', function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); });
         $('[data-seguir]').disabled = false; spot('wink', lado.id !== 'acompanha' ? lado.id : null);
       }; });
-      $('[data-seguir]').onclick = function () { ev('lado/' + lado.k); if (lado.id === 'acompanha') return concluir(); preparar(); passoQuanto(); };
+      $('[data-seguir]').onclick = function () { ev('lado/' + lado.k); if (op.direto && op.antigo && !mesmoObjetivo()) return passoTroca(); seguir(); };
       if ($('[data-x]')) $('[data-x]').onclick = function () { ev('fechou'); sair(null); };
+    }
+
+    function seguir() { if (lado.id === 'acompanha') return concluir(); preparar(); passoQuanto(); }
+    // mudar de lado encerra o objetivo atual: a pessoa lê o que para antes de trocar
+    function mesmoObjetivo() { return A.objetivo === lado.id && (!A.quem || !lado.quem || A.quem === lado.quem); }
+    function passoTroca() {
+      var q = op.antigo, para = (q.data ? ['Aviso do vencimento', 'Checklist até o dia'] : []).concat(q.alertas.length ? [(q.alertas.length > 1 ? 'Alertas de taxa em ' : 'Alerta de taxa em ') + q.alertas.join(' e ')] : []);
+      por('<div class="sent-alto"><div class="sent-spot"></div><h1>Trocar de objetivo?</h1><p class="sent-sub">Eu acompanho um por vez. Este vai para o seu histórico:</p><div class="sent-res"><b>' + esc(q.nome) + '</b></div>' +
+        (para.length ? '<p class="sent-guardou">E eu paro de acompanhar:</p><ul class="sent-para">' + para.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') + '</div>' +
+        '<div class="sent-pe"><button type="button" class="sent-btn" data-trocar-sim>Trocar</button><button type="button" class="sent-leve" data-trocar-nao>Ficar com o atual</button></div>');
+      spot('think', lado.id === 'acompanha' ? null : lado.id);
+      $('[data-trocar-sim]').onclick = function () { ev('trocar/sim'); seguir(); };
+      $('[data-trocar-nao]').onclick = function () { ev('trocar/nao'); sair(null); };
     }
 
     // ---------- 3. quanto e quando ----------
@@ -236,26 +251,54 @@
       if (concluiu) return; concluiu = true;
       var ac = lado.id === 'acompanha', p = { quem: lado.quem || A.quem || undefined, lado: ac ? 'acompanha' : sentido || lado.conta, objetivo: lado.id, valor: comValor ? valor : 0, moeda: comValor && moeda === 'BRL' ? 'BRL' : undefined, data: comValor ? data : '', nome: lado.nome || '' };
       var r = op.salvar ? op.salvar(p) || {} : {};
-      if (op.avisos) return passoAvisos(p);
-      if (r.guardou) return guardado(p, r);
-      sair(p);
+      if (r.guardou) return trocado(p, r);
+      passoAlerta(p);
     }
-    // o objetivo anterior não some: a pessoa lê onde ele ficou
-    function guardado(p, r) {
+    function trocado(p, r) {
+      var quer = !!(op.alerta && op.alerta());
       por('<div class="sent-alto"><div class="sent-spot"></div><h1>Pronto, está trocado</h1><div class="sent-res"><b>' + esc(r.titulo) + '</b>' + (r.resumo ? '<span>' + esc(r.resumo) + '</span>' : '') + '</div>' +
-        '<p class="sent-guardou"><b>' + esc(r.guardou) + '</b> ' + (r.varios ? 'ficaram guardadas' : 'ficou guardada') + ' na aba Objetivo. Para voltar, é só tocar em Usar.</p></div>' +
-        '<div class="sent-pe"><button type="button" class="sent-btn" data-pronto>Ver o meu dólar</button></div>');
+        '<p class="sent-guardou"><b>' + esc(r.guardou) + '</b> foi para o histórico, na aba Objetivo.</p></div>' +
+        '<div class="sent-pe"><button type="button" class="sent-btn" data-pronto>' + (quer ? 'Anotar um alerta de taxa' : 'Ver o meu dólar') + '</button>' + (quer ? '<button type="button" class="sent-leve" data-sem-alerta>Agora não</button>' : '') + '</div>');
       spot('wink', lado.id === 'acompanha' ? null : lado.id);
-      $('[data-pronto]').onclick = function () { sair(p); };
+      $('[data-pronto]').onclick = function () { if (quer) passoAlerta(p); else sair(p); };
+      if (quer) $('[data-sem-alerta]').onclick = function () { sair(p); };
     }
-    function passoAvisos(p) {
-      por('<div class="sent-alto"><div class="sent-spot"></div><h1>Posso te avisar?</h1><p class="sent-sub">Mando uma mensagem no celular, mesmo com o app fechado.</p>' +
-        '<ul class="sent-lista"><li><b>Seu alerta de preço</b><span>quando o dólar chegar à taxa que você marcar</span></li><li><b>Expectativa e fechamento</b><span>a leitura da manhã e como o dólar fechou</span></li><li><b>Áudios e vídeos do Diego</b><span>quando sair um novo</span></li></ul></div>' +
+    // o alerta vem antes dos avisos: quem marca uma taxa já entende por que o celular vai pedir permissão
+    function passoAlerta(p) {
+      var a = op.alerta && op.alerta(), v = null; if (!a) return op.direto ? sair(p) : passoAvisos(p);
+      por('<div class="sent-alto sent-al"><div class="sent-spot"></div><h1>Quer um alerta de taxa?</h1><p class="sent-sub">' + esc(a.frase) + ' Escolha uma taxa e eu aviso quando o dólar chegar nela.</p>' +
+        '<div class="sent-t sent-t3 sent-ats">' + a.ats.map(function (x) { return '<button type="button" data-al="' + x.v + '"><small>' + esc(x.q) + '</small>' + esc(x.t) + (x.r ? '<small>' + esc(x.r) + '</small>' : '') + '</button>'; }).join('') + '</div>' +
+        '<label class="sent-outro"><span class="sent-rs">R$</span><input type="text" inputmode="decimal" data-taxa="3" data-int="' + a.casas + '" maxlength="9" autocomplete="off" enterkeyhint="done" placeholder="Outra taxa" aria-label="Outra taxa" data-al-dig></label><p class="sent-nota" data-nota role="status"></p></div>' +
+        '<div class="sent-pe"><button type="button" class="sent-btn" data-al-ok disabled>Anotar alerta</button><button type="button" class="sent-leve" data-al-nao>Agora não</button></div>');
+      spot('focus', lado.id === 'acompanha' ? null : lado.id);
+      var dig = $('[data-al-dig]'), bt = $('[data-al-ok]');
+      function pintar() { cada('[data-al]', function (b) { b.classList.toggle('on', +b.dataset.al === v); b.setAttribute('aria-pressed', +b.dataset.al === v); }); bt.disabled = !(v > 0); bt.textContent = v > 0 ? 'Anotar alerta em R$ ' + a.taxa(v, 3) : 'Anotar alerta'; $('[data-nota]').textContent = ''; }
+      cada('[data-al]', function (b) { b.onclick = function () { v = +b.dataset.al; dig.value = ''; pintar(); }; });
+      dig.addEventListener('input', function () { setTimeout(function () { v = a.ler(dig.value) || null; pintar(); }, 0); }); // a vírgula entra sozinha antes desta leitura
+      dig.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); dig.blur(); } };
+      bt.onclick = function () { var er = a.validar(v); if (er) { $('[data-nota]').textContent = er; return; } a.salvar(v); ev('alerta/anotou'); passoAvisos(p, a.taxa(Math.round(v * 1000) / 1000, 3)); };
+      $('[data-al-nao]').onclick = function () { ev('alerta/agora-nao'); if (op.direto) sair(p); else passoAvisos(p); };
+    }
+    function passoAvisos(p, taxa) {
+      if (!op.avisos) return sair(p);
+      por('<div class="sent-alto"><div class="sent-spot"></div><h1>' + (taxa ? 'Falta ligar os avisos' : 'Posso te avisar?') + '</h1><p class="sent-sub">' + (taxa ? 'Sem eles, o alerta de R$ ' + esc(taxa) + ' só aparece com o app aberto.' : 'Mando uma mensagem no celular, mesmo com o app fechado.') + '</p>' +
+        '<ul class="sent-lista"><li><b>Seu alerta de taxa</b><span>quando o dólar chegar ao preço que você marcar</span></li><li><b>Expectativa e fechamento</b><span>a leitura da manhã e como o dólar fechou</span></li><li><b>Áudios e vídeos do Diego</b><span>quando sair um novo</span></li></ul></div>' +
         '<div class="sent-pe"><button type="button" class="sent-btn" data-av-sim>Ativar avisos</button><button type="button" class="sent-leve" data-av-nao>Agora não</button></div>');
       spot('wide');
       var sim = $('[data-av-sim]');
-      sim.onclick = function () { sim.disabled = true; sim.textContent = 'Ligando…'; ev('avisos/ligar'); var f = function () { sair(p); }; Promise.resolve(op.avisos.ligar()).then(f, f); }; // o pedido do celular precisa sair deste toque
+      sim.onclick = function () { // o pedido do celular precisa sair deste toque
+        sim.disabled = true; sim.textContent = 'Ligando…'; ev('avisos/ligar');
+        Promise.resolve(op.avisos.ligar()).then(function () { sair(p); }, function (er) { if (er && er.message === 'negado' && op.avisos.ajustes) negado(p); else sair(p); });
+      };
       $('[data-av-nao]').onclick = function () { ev('avisos/agora-nao'); sair(p); };
+    }
+    // o iPhone só pergunta uma vez: quem disse não precisa ligar pelos Ajustes
+    function negado(p) {
+      por('<div class="sent-alto"><div class="sent-spot"></div><h1>Os avisos ficaram desligados</h1><p class="sent-sub">O iPhone só pergunta uma vez. Para ligar, abra os Ajustes, toque em Notificações e ative.</p></div>' +
+        '<div class="sent-pe"><button type="button" class="sent-btn" data-aj>Abrir Ajustes</button><button type="button" class="sent-leve" data-aj-nao>Seguir sem avisos</button></div>');
+      spot('neutral');
+      $('[data-aj]').onclick = function () { ev('avisos/ajustes'); op.avisos.ajustes(); sair(p); };
+      $('[data-aj-nao]').onclick = function () { sair(p); };
     }
 
     if (op.direto) {
