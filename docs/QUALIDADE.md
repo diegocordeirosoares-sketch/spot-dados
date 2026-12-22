@@ -88,3 +88,12 @@ Vale para toda sequência de imagens (Stories 1080x1920 e feed 1080x1350) feita 
 - Convite e Perfil da versão de teste usam `convite/nome.js` (cópia igual em `app-previa/lib/nome.js`): só letras de qualquer alfabeto, com apóstrofo e hífen entre letras; sem símbolo, número ou palavrão. O nome do link passa pela mesma regra; reprovado, o convite abre sem nome.
 - Palavrão se compara com a palavra inteira, nunca com um pedaço. Nome real barrado por engano é erro: entra na lista `REAIS` de `ferramentas/teste-convite.js` junto com a correção.
 - O @ do perfil usa a mesma lista, no servidor (`worker/src/conta.js` importa `convite/nome.js`): vale também para a loja. @ que já existe não é apagado; a publicação conta quantos cairiam na trava e mostra só o número (`ferramentas/contar_arrobas.mjs`).
+
+## O @ e a conta (22/12/2026)
+
+- Com e-mail confirmado, o @ é da conta, não do aparelho (`worker/src/conta.js`: `arroba:<@>.c` = conta dona; `conta.arr` = o @ dela). Entrar com o e-mail em qualquer celular traz o @. O servidor decide; o apelido escrito pelo app nunca prova que o @ é de alguém, só a chave que o reservou.
+- Um aparelho sem @ nunca apaga o @ da conta nem o de outro aparelho. Vale para o app da loja, que não mudou.
+- Uma troca de @ a cada 14 dias; o antigo fica guardado para a pessoa nesse prazo e ela pode voltar a ele. Só quem manda `regra: 14` (versão de teste) segue o prazo; o app da loja, quando for atualizado.
+- Trocar o e-mail pede código no e-mail novo; e-mail que já tem conta não é sobrescrito; o antigo recebe um aviso.
+- O telefone não é confirmado por código e o Perfil diz isso.
+- **Teste obrigatório:** `ferramentas/teste-arroba-conta.mjs` (servidor, app da loja e versão de teste juntos).

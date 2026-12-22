@@ -334,6 +334,13 @@
       "web": true
     },
     {
+      "nome": "O @ é da conta e volta em outro celular; trocar o e-mail com código no novo; uma troca de @ a cada 14 dias (22/12)",
+      "cmd": "node ferramentas/teste-arroba-conta.mjs",
+      "nivel": "critico",
+      "area": "segurança",
+      "web": true
+    },
+    {
       "nome": "O @ não aceita palavrão, sem barrar nome de verdade nem apagar @ que já existe (21/12)",
       "cmd": "node ferramentas/teste-arroba.mjs",
       "nivel": "critico",
