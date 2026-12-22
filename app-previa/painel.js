@@ -219,9 +219,10 @@
     var erro = d._fonte && d._fonte.ok === false;
     return '<p class="aviso' + (erro ? ' erro' : '') + '">' + I.info + '<span>' + esc(av) + '</span></p>';
   }
-  var RODAPE = (EM_WEB ? '<button type="button" class="quem-rodape" data-quem><img src="imagens/diego.jpg" alt="" width="34" height="34"><span>Feito por <b>Diego Cordeiro</b><small><i class="qr-m">Mesa de Câmbio · </i>falar com a Mesa</small></span></button>' : '') +
+  var QUEM_RODAPE = '<button type="button" class="quem-rodape" data-quem><img src="imagens/diego.jpg" alt="" width="34" height="34"><span>Feito por <b>Diego Cordeiro</b><small><i class="qr-m">Mesa de Câmbio · </i>falar com a Mesa</small></span></button>';
+  var RODAPE = (EM_WEB ? QUEM_RODAPE : '') +
     '<p class="rodape">Conteúdo informativo. Não constitui recomendação de investimento.</p>';
-  // no app a foto do Diego fica só na Consulta e no Falar com a Mesa (pedido de 04/12)
+  // no app a foto do Diego fica só na Consulta e no Falar com a Mesa (pedido de 04/12); 22/12: volta também ao pé do Meu objetivo
   var RODAPE_TXT = '<p class="rodape">Conteúdo informativo. Não constitui recomendação de investimento.</p>';
   var RODAPE_ABA = EM_WEB ? RODAPE_TXT : RODAPE;
 
@@ -855,11 +856,11 @@
     if (!p || !p.valor || cot == null)
       return '<button type="button" class="ag3-obj ag3-obj-vazio" data-meu><span class="ag3-obj-r"><span>' + esc(tit) + '</span></span><span class="ag3-obj-b"><span class="ag3-obj-l"><b class="ag3-obj-conv">Anotar meu objetivo</b><small>' + (nomeDaPessoa() ? esc(nomeDaPessoa()) + ', veja' : 'Veja') + ' quanto custa hoje em reais</small></span><span class="ag3-obj-seta" aria-hidden="true">›</span></span></button>';
     var orig = p.id ? vencs().filter(function (x) { return x && x.id === p.id; })[0] : null;
-    var cc = contaDe(p, cot), df = p.cotAnotada ? difDe(p, cot, p.cotAnotada) : null, tp = TIPOS_FLUXO[tipoFluxo(orig || p)] || null;
+    var cc = contaDe(p, cot), df = p.cotAnotada && !semPrecoNovo(p) ? difDe(p, cot, p.cotAnotada) : null, tp = TIPOS_FLUXO[tipoFluxo(orig || p)] || null;
     var vTxt = emBRL(p) ? 'R$ ' + F.num(p.valor, 0) : 'US$ ' + F.num(p.valor, 0);
     var de = p.venc ? p.venc.slice(8, 10) + '/' + p.venc.slice(5, 7) : (p.data ? p.data.slice(8, 10) + '/' + p.data.slice(5, 7) : '');
     var fin = (tp ? tp.nome.toUpperCase() : '') + (de ? (tp ? ' · ' : '') + de : '');
-    var dif = df && p.em ? '<span class="ag3-obj-dif"><b class="c-' + df.cls + '">' + (Math.abs(df.v) < 1 ? 'R$ 0' : (df.v > 0 ? '▲ ' : '▼ ') + esc(df.txt.replace(/ a (mais|menos)$/, ''))) + '</b><small>desde ' + esc(quandoAnotou(p.em)) + '</small></span>' : '';
+    var dif = df && p.em ? '<span class="ag3-obj-dif"><b class="c-' + df.cls + '">' + (Math.abs(df.v) < 1 ? 'R$ 0' : (df.v > 0 ? '▲ ' : '▼ ') + esc(df.txt.replace(/ a (mais|menos)$/, ''))) + '</b><small>desde ' + esc(quandoAnotou(p.em)) + '</small></span>' : p.cotAnotada && p.em && semPrecoNovo(p) ? '<span class="ag3-obj-dif"><b class="c-eq">R$ 0</b><small>sem preço novo</small></span>' : '';
     return '<button type="button" class="ag3-obj" data-meu aria-label="' + esc(titMeu() + ': ' + valorTxt(p) + ' ' + cc.verbo + ' hoje ' + cc.txt.replace(/<[^>]+>/g, '') + (df && p.em ? ', ' + df.txt + ' desde ' + quandoAnotou(p.em) : '')) + '">' +
       '<span class="ag3-obj-r"><span>' + esc(tit) + '</span>' + (fin ? '<span class="ag3-obj-fin">' + esc(fin) + '</span>' : '') + '</span>' +
       '<span class="ag3-obj-b"><span class="ag3-obj-l"><b class="ag3-obj-v">' + numUn(vTxt) + '</b><small>Valor estimado ' + cc.txt + '</small></span>' + dif +
@@ -6988,27 +6989,45 @@
   // o fechamento de cada dia útil depois dela (dias guardados do app; sem eles, a PTAX do arquivo do ano) e o dólar de
   // agora. A linha na cor do bolso; a linha amarela tracejada é o alerta; a cinza pontilhada, a cotação anotada.
   // Embaixo: Meu alerta e Checklist com anel, "se o dólar subir/cair 1%" e o $pot com a figura do lado na cabeça.
+  // 22/12 (Diego, 7h19: "abri hoje de manhã e ele falava de hoje"): o último ponto levava a hora do CELULAR, e o fechamento
+  // de ontem virava "hoje, 7h15" e "agora". Agora todo preço leva a hora em que foi observado (cotacao.observadoEm).
+  function diaObj(iso) {
+    var hoje = hojeBR(), n = Math.round((new Date(hoje + 'T12:00:00-03:00') - new Date(iso + 'T12:00:00-03:00')) / 864e5);
+    return n === 0 ? 'hoje' : n === 1 ? 'ontem' : iso.slice(8, 10) + '/' + iso.slice(5, 7);
+  }
+  // com a hora só em hoje e ontem; nos outros dias basta a data
+  function quandoObj(t) { var iso = new Date(+t).toISOString(), q = diaObj(F.dataISO(iso)); return /\//.test(q) ? q : q + ', ' + horaDe(iso).replace(/h00$/, 'h'); }
+  function precoObj() {
+    var c = (estado.dados && estado.dados.cotacao) || {}, t = c.observadoEm ? +new Date(c.observadoEm) : NaN; if (isNaN(t)) t = Date.now();
+    var dia = F.dataISO(new Date(t).toISOString()), deHoje = dia === hojeBR(), idade = Date.now() - t;
+    var nd = Math.round((new Date(hojeBR() + 'T12:00:00-03:00') - new Date(dia + 'T12:00:00-03:00')) / 864e5);
+    return { t: t, dia: dia, hoje: deHoje, rot: deHoje && idade < 20 * 60000 ? 'agora' : quandoObj(t), fech: nd > 1 && nd < 7 ? NOME_DIA[new Date(dia + 'T12:00:00-03:00').getUTCDay()] : diaObj(dia) };
+  }
+  // o preço na tela é mais antigo que a anotação (anotou à noite, ou antes das 9h): ainda não há "desde que anotou"
+  function semPrecoNovo(p) { return !!(p && p.em && precoObj().t < +new Date(p.em)); }
   function trajetoriaObjetivo(p, cot) {
     if (!p || !p.cotAnotada || cot == null) return [];
     var emT = p.em ? +new Date(p.em) : 0, d0 = emT ? F.dataISO(new Date(emT).toISOString()) : null, hoje = hojeBR(), pts = [];
     if (!d0 || d0 > hoje) return [];
-    pts.push({ t: emT, v: p.cotAnotada });
+    var ag = precoObj();
+    pts.push({ t: emT, v: p.cotAnotada, q: quandoObj(emT) });
+    if (ag.t <= emT) return pts;
     if (d0 === hoje) {
       // anotou hoje: a linha do dia depois da anotação
-      ((estado.dados && estado.dados.serie) || []).forEach(function (x) { var t = +new Date(x.em); if (x.valor != null && t > emT) pts.push({ t: t, v: x.valor }); });
+      ((estado.dados && estado.dados.serie) || []).forEach(function (x) { var t = +new Date(x.em); if (x.valor != null && t > emT && t < ag.t) pts.push({ t: t, v: x.valor, q: quandoObj(t) }); });
     } else {
       var ano = {}; ((EXTRA.ano && EXTRA.ano.pontos) || []).forEach(function (x) { if (x && x.d && x.v != null) ano[x.d] = x.v; });
       var dias = {}; Object.keys(EXTRA.dias || {}).forEach(function (iso) { var dd = EXTRA.dias[iso], sr = (dd && dd.serie) || [], u = sr.length ? sr[sr.length - 1].valor : dd && dd.cotacao && dd.cotacao.valor; if (u != null) dias[iso] = u; });
       var k = new Date(d0 + 'T12:00:00-03:00'), fim = new Date(hoje + 'T12:00:00-03:00');
       for (k = new Date(+k + 864e5); k < fim; k = new Date(+k + 864e5)) {
-        var iso = k.toISOString().slice(0, 10), w = k.getUTCDay(); if (w === 0 || w === 6) continue;
-        var v = dias[iso] != null ? dias[iso] : ano[iso]; if (v != null) pts.push({ t: +new Date(iso + 'T17:00:00-03:00'), v: v });
+        var iso = k.toISOString().slice(0, 10), w = k.getUTCDay(); if (w === 0 || w === 6 || iso >= ag.dia) continue; // o dia do preço da tela entra uma vez só, no fim
+        var v = dias[iso] != null ? dias[iso] : ano[iso]; if (v != null) pts.push({ t: +new Date(iso + 'T17:00:00-03:00'), v: v, q: diaObj(iso) });
       }
       // e o caminho de hoje (até 12 pontos da linha do dia)
       var sh = ((estado.dados && estado.dados.serie) || []).filter(function (x) { return x.valor != null && F.dataISO(x.em) === hoje; }), passo = Math.max(1, Math.ceil(sh.length / 12));
-      sh.forEach(function (x, i) { if (i % passo === 0) pts.push({ t: +new Date(x.em), v: x.valor }); });
+      sh.forEach(function (x, i) { if (i % passo === 0 && +new Date(x.em) < ag.t) pts.push({ t: +new Date(x.em), v: x.valor, q: quandoObj(+new Date(x.em)) }); });
     }
-    pts.push({ t: Date.now(), v: cot });
+    pts.push({ t: ag.t, v: cot, q: quandoObj(ag.t), rot: ag.rot });
     return pts;
   }
   function graficoObjetivo(p, cot, al, cls) {
@@ -7024,23 +7043,21 @@
     var cor = cls === 'up' ? '#FF6B6B' : '#3DDC97';
     var alL = alDentro ? '<line x1="0" x2="' + W + '" y1="' + Y(alV) + '" y2="' + Y(alV) + '" class="mu3-g-al"/>' : '';
     var alS = alV != null && !alDentro ? '<span class="mu3-g-fora">alerta ' + (alV < lo ? '↓' : '↑') + ' ' + F.num(alV, 3) + '</span>' : '';
-    var ini = p.em ? new Date(p.em) : null, iniTxt = ini ? (F.dataISO(ini.toISOString()) === hojeBR() ? 'anotado ' + horaDe(ini.toISOString()) : F.dataISO(ini.toISOString()).slice(8, 10) + '/' + F.dataISO(ini.toISOString()).slice(5, 7)) : '';
-    return '<span class="mu3-g" aria-hidden="true" data-pts="' + pts.length + '" data-ini="' + pts[0].v + '" data-fim="' + ult.v + '" data-vals="' + pts.map(function (x) { return x.v; }).join(' ') + '" data-ts="' + pts.map(function (x) { return x.t; }).join(' ') + '" data-xs="' + pts.map(function (x) { return (X(x.t) / W * 100).toFixed(2); }).join(' ') + '" data-ys="' + pts.map(function (x) { return (Y(x.v) / H * 100).toFixed(2); }).join(' ') + '"><svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' +
+    var ini = p.em ? new Date(p.em) : null, iniTxt = ini ? (F.dataISO(ini.toISOString()) === hojeBR() ? 'anotado ' + horaDe(ini.toISOString()) : quandoObj(+ini)) : '';
+    return '<span class="mu3-g" aria-hidden="true" data-pts="' + pts.length + '" data-ini="' + pts[0].v + '" data-fim="' + ult.v + '" data-vals="' + pts.map(function (x) { return x.v; }).join(' ') + '" data-qs="' + esc(pts.map(function (x) { return x.rot || x.q; }).join('|')) + '" data-xs="' + pts.map(function (x) { return (X(x.t) / W * 100).toFixed(2); }).join(' ') + '" data-ys="' + pts.map(function (x) { return (Y(x.v) / H * 100).toFixed(2); }).join(' ') + '"><svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' +
       '<line x1="0" x2="' + W + '" y1="' + Y(p.cotAnotada) + '" y2="' + Y(p.cotAnotada) + '" class="mu3-g-anot"/>' + alL +
       '<path d="' + d + '" fill="none" stroke="' + cor + '" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>' +
       '<i class="mu3-g-pt" style="left:' + (X(ult.t) / W * 100).toFixed(2) + '%;top:' + (Y(ult.v) / H * 100).toFixed(2) + '%;background:' + cor + '"></i>' + alS +
-      '<span class="mu3-g-x"><small>' + esc(iniTxt) + '</small><small>agora</small></span></span>';
+      '<span class="mu3-g-x"><small>' + esc(iniTxt) + '</small><small>' + esc(ult.rot) + '</small></span></span>';
   }
-  // dia (ou hora, se for hoje) de um ponto da trajetória do Objetivo
-  function quandoObj(t) { var iso = new Date(+t).toISOString(), dI = F.dataISO(iso); return dI === hojeBR() ? 'hoje, ' + horaDe(iso) : dI.slice(8, 10) + '/' + dI.slice(5, 7); }
   // 21/12 (Diego): ao passar o dedo no gráfico do Objetivo, mostra o preço e a data de cada ponto (tocar no gráfico não abre a conta)
   function riscoObj(g, ev) {
-    var xs = g.dataset.xs.split(' ').map(Number), ys = g.dataset.ys.split(' ').map(Number), vs = g.dataset.vals.split(' ').map(Number), ts = g.dataset.ts.split(' ');
+    var xs = g.dataset.xs.split(' ').map(Number), ys = g.dataset.ys.split(' ').map(Number), vs = g.dataset.vals.split(' ').map(Number), qs = g.dataset.qs.split('|');
     var r = g.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width * 100, k = 0;
     xs.forEach(function (x, i) { if (Math.abs(x - px) < Math.abs(xs[k] - px)) k = i; });
     var m = g.querySelector('.mu3-g-mira'); if (!m) { m = document.createElement('span'); m.className = 'mu3-g-mira'; m.innerHTML = '<i></i><em></em><b></b>'; g.appendChild(m); }
     m.style.left = xs[k] + '%'; m.querySelector('em').style.top = ys[k] + '%';
-    m.querySelector('b').innerHTML = 'R$ ' + F.num(vs[k], 3) + ' <small>' + esc(k === 0 ? 'anotado ' + quandoObj(ts[k]) : k === xs.length - 1 ? 'agora' : quandoObj(ts[k])) + '</small>';
+    m.querySelector('b').innerHTML = 'R$ ' + F.num(vs[k], 3) + ' <small>' + esc((k === 0 ? 'anotado ' : '') + qs[k]) + '</small>';
     m.classList.toggle('dir', xs[k] > 60); g.classList.add('mirando');
     // 21/12 (Diego): o mesmo som (e a vibração) do gráfico da Agora, a cada ponto novo sob o dedo
     if (g._k !== k) { g._k = k; try { if (window.spotTique) window.spotTique(); } catch (x) {} }
@@ -7056,14 +7073,6 @@
   function anelMu3(frac, cls) {
     var R0 = 21, C0 = 2 * Math.PI * R0;
     return '<svg class="mu3-anel ' + cls + '" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="' + R0 + '" class="mu3-anel-f"/><circle cx="26" cy="26" r="' + R0 + '" class="mu3-anel-v" stroke-dasharray="' + (C0 * Math.max(0, Math.min(1, frac))).toFixed(1) + ' ' + C0.toFixed(1) + '"/></svg>';
-  }
-  function falaObjetivo(p, cot, al) {
-    if (!p) return 'Anote o valor e a data da sua conta em dólar. Eu mostro quanto ela vale em reais todo dia.';
-    if (!al) return 'Anote um alerta e eu te aviso quando o dólar chegar no seu preço.';
-    var falta = cot ? Math.abs(al.valor / cot - 1) * 100 : null;
-    if (falta == null) return 'Eu te aviso quando o dólar chegar no seu alerta.';
-    if (falta < 0.3) return 'Falta muito pouco para o seu alerta. Eu te aviso quando chegar.';
-    return 'Faltam ' + F.pct(falta) + ' para o seu alerta. Eu te aviso quando chegar.';
   }
   // 21/12 (Diego): convite em nome de quem chama. Vai só o nome, dentro do link (depois do #, que não chega ao servidor); nunca
   // valor, data ou objetivo. O nome digitado aqui fica neste aparelho (não entra na conta) para o próximo convite.
@@ -7093,19 +7102,20 @@
   function renderMeu3(d) {
     var pn = $('#p-meu'); if (!pn) return;
     var cot = cotAgora(), vs = vencs(), p = contaDoTopo(), top = p && p.id ? vs.filter(function (x) { return x.id === p.id; })[0] : null;
-    var h = '<h1 class="mu3-tit">' + esc(titMeu()) + '</h1>';
+    // 22/12 (Diego): no pé volta a foto dele; o $pot sobe para o lado do título (o balão repetia o cartão Meu alerta)
+    var h = '<div class="mu3-cab"><h1 class="mu3-tit">' + esc(titMeu()) + '</h1><span class="mu3-spot" aria-hidden="true"></span></div>';
     var al = alertas()[0] || null;
     if (p && p.valor && cot != null) {
-      var cc = contaDe(p, cot), df = p.cotAnotada ? difDe(p, cot, p.cotAnotada) : null, tp = TIPOS_FLUXO[tipoFluxo(top || p)] || null;
+      var cc = contaDe(p, cot), velho = semPrecoNovo(p), df = p.cotAnotada && !velho ? difDe(p, cot, p.cotAnotada) : null, pr = precoObj(), tp = TIPOS_FLUXO[tipoFluxo(top || p)] || null;
       var data = p.venc || (top && top.data) || '', n = data ? diasAte(data) : null;
       var esq = (tp ? tp.nome : 'Minha conta') + (tp === TIPOS_FLUXO.viagem || !tp ? ' · ' + (p.lado === 'recebe' ? 'eu recebo' : 'eu pago') : ''); // "Recebimento · eu recebo" repetia e quebrava em duas linhas
       var dir = data ? data.slice(8, 10) + '/' + data.slice(5, 7) + ' · ' + (n === 0 ? 'hoje' : n === 1 ? 'amanhã' : 'em ' + n + ' dias') : 'sem data';
       var dfTxt = df ? (Math.abs(df.v) < 1 ? 'R$ 0 desde ' : (df.v > 0 ? '▲ ' : '▼ ') + df.txt.replace(/ a (mais|menos)$/, '') + ' desde ') + quandoAnotou(p.em || Date.now()) : '';
       h += '<button type="button" class="mu3-hero" data-mu-conta="' + esc(p.id || '') + '"><span class="mu3-l1"><span>' + esc(esq) + '</span><span>' + esc(dir) + ' ›</span></span>' +
         '<b class="mu3-v">' + numUn(emBRL(p) ? 'R$ ' + F.num(p.valor, 0) : 'US$ ' + F.num(p.valor, 0)) + '</b>' +
-        '<span class="mu3-hoje">hoje ' + (emBRL(p) ? 'compra' : 'dá') + ' <b>' + cc.txt + '</b> na cotação de referência</span>' +
+        '<span class="mu3-hoje">' + (pr.hoje ? 'hoje ' : '') + (emBRL(p) ? 'compra' : 'dá') + ' <b>' + cc.txt + '</b> ' + (pr.hoje ? 'na cotação de referência' : 'no fechamento de ' + esc(pr.fech)) + '</span>' +
         graficoObjetivo(p, cot, al, df ? df.cls : 'dn') +
-        (df ? '<span class="mu3-pe"><b class="c-' + (Math.abs(df.v) < 1 ? 'eq' : df.cls) + '">' + esc(dfTxt) + '</b><small>anotado a ' + F.num(p.cotAnotada, 3) + '</small></span>' : '') + '</button>';
+        (df ? '<span class="mu3-pe"><b class="c-' + (Math.abs(df.v) < 1 ? 'eq' : df.cls) + '">' + esc(dfTxt) + '</b><small>anotado a ' + F.num(p.cotAnotada, 3) + '</small></span>' : velho && p.cotAnotada ? '<span class="mu3-pe"><b class="c-eq">Sem preço novo ainda</b><small>anotado a ' + F.num(p.cotAnotada, 3) + '</small></span>' : '') + '</button>';
       // Meu alerta e Checklist
       var cAl;
       if (al) {
@@ -7124,14 +7134,13 @@
       var tj = trajetoriaObjetivo(p, cot);
       if (tj.length >= 2) {
         var mn = tj.reduce(function (a, x) { return x.v < a.v ? x : a; }), mx = tj.reduce(function (a, x) { return x.v > a.v ? x : a; });
-        var bx = function (rot, x) { var cx = contaDe(p, x.v); return '<div class="mu3-c"><span class="mu3-rot">' + esc(rot) + '</span><b>R$ ' + F.num(x.v, 3) + '</b><small>' + esc(quandoObj(x.t)) + ' · ' + (emBRL(p) ? 'compraria ' : p.lado === 'recebe' ? 'valeria ' : 'custaria ') + esc(cx.txt) + '</small></div>'; };
+        var bx = function (rot, x) { var cx = contaDe(p, x.v); return '<div class="mu3-c"><span class="mu3-rot">' + esc(rot) + '</span><b>R$ ' + F.num(x.v, 3) + '</b><small>' + esc(x.q) + '<br>' + (emBRL(p) ? 'compraria ' : p.lado === 'recebe' ? 'valeria ' : 'custaria ') + esc(cx.txt).replace(/ /g, '&nbsp;') + '</small></div>'; };
         h += '<div class="mu3-duo mu3-se mu3-ext">' + bx('menor preço', mn) + bx('maior preço', mx) + '</div>';
       }
-      // no primeiro dia ainda não há menor e maior preço: o cartão ocupa esse lugar. Depois ele desce para baixo da fala do $pot
     } else {
       h += '<div class="mu3-hero mu3-vazio"><b>Quanto vale o seu dólar hoje?</b><p>Anote o valor e a data da sua conta em dólar. O $pot mostra quanto ela vale em reais e avisa antes do dia.</p><button type="button" class="mu-verde" data-mu-nova>Anotar valor e data</button></div>';
     }
-    h += '<div class="mu3-fala"><span class="mu3-spot" aria-hidden="true"></span><p>' + esc(falaObjetivo(p && p.valor ? p : null, cot, al)) + '</p></div>';
+    h += QUEM_RODAPE;
     // 21/12 (Diego): um objetivo só. Os anteriores ficam no histórico, só para consulta: o app não acompanha mais nenhum deles
     var hist = historico();
     h += '<section class="mu-contas mu-contas-fora mu3-outras">' +
