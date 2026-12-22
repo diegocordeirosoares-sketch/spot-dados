@@ -49,7 +49,17 @@
       "criadoEm": "2026-12-22T11:50:44-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-22T11:50:44-03:00"
+    },
+    {
+      "id": "20261222-121442-dado-0433",
+      "tipo": "dado",
+      "titulo": "Confiança do consumidor nos EUA · dezembro",
+      "texto": "*RESULTADO - Confiança do consumidor nos EUA - 22/12*\n\n• *Dezembro:* *92,2 pontos*, queda de 10,2 pontos ▼\n• *Novembro:* 102,4 pontos (revisado)\n• *Esperado:* perto de 102 pontos\n\n*Leitura:* o consumidor americano ficou bem mais desanimado do que se previa, tanto com o momento atual quanto com os próximos meses. Dado fraco alivia a pressão sobre os juros nos EUA e costuma enfraquecer o dólar.\n\n*Dólar:* perto da estabilidade no dia, sem reação forte ao dado.\n*Amanhã:* inflação nos EUA (PCE) e IPCA-15.",
+      "resumo": "Confiança do consumidor nos EUA caiu para 92,2 pontos, bem abaixo do esperado.",
+      "criadoEm": "2026-12-22T12:14:42-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-22T12:14:42-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-22T11:50:44-03:00"
+  "atualizadoEm": "2026-12-22T12:14:42-03:00"
 }
