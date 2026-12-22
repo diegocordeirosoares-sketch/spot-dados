@@ -28,19 +28,18 @@ ok(/TARGETED_DEVICE_FAMILY="?1,2"?/.test(wf) && !/TARGETED_DEVICE_FAMILY=1 /.tes
 
 // 2) Moldura: lê as constantes do Swift e refaz a conta
 const k = n => +(nav.match(new RegExp('static let ' + n + ': CGFloat = ([0-9.]+)')) || [])[1];
-const B = k('larguraBase'), A = k('alturaMinima'), ZM = k('zoomMaximo');
-ok([B, A, ZM].every(x => x > 0), 'constantes da Moldura lidas do Navegador.swift');
+const B = k('larguraBase'), A = k('alturaMinima'), CD = k('colunaDeitado'), CP = k('colunaPagina'), ZM = k('zoomMaximo');
+ok([B, A, CD, CP, ZM].every(x => x > 0), 'constantes da Moldura lidas do Navegador.swift');
 const baixo = z => Math.floor(z * 100) / 100;
 function moldura(w, h) {
   if (w <= 500 || (w > h && h < 500)) return { z: 1, l: w };
   if (h >= w) return { z: Math.max(1, baixo(Math.min(w / B, h / A, ZM))), l: w };
   const z = Math.max(1, baixo(Math.min(h / A, ZM)));
-  // 16/12 (Diego aprovou): deitado, o app usa a tela inteira (antes era uma coluna de 640 no meio, com faixas dos lados)
-  return { z, l: w };
+  return { z, l: Math.min(w, Math.max(CD, CP * z)) };
 }
 const casos = [
   ['iPhone 16', 393, 852, 1, 393], ['iPhone 16 Pro Max', 440, 956, 1, 440], ['iPhone deitado', 852, 393, 1, 852],
-  ['Duo fora', 466, 678, 1, 466], ['Duo dentro em pé', 669, 951, 1.35, 669], ['Duo dentro deitado', 951, 669, 1, 951],
+  ['Duo fora', 466, 678, 1, 466], ['Duo dentro em pé', 669, 951, 1.35, 669], ['Duo dentro deitado', 951, 669, 1, 640],
 ];
 casos.forEach(([n, w, h, z, l]) => { const m = moldura(w, h); ok(m.z === z && m.l === l, n + ': igual ao aprovado (' + m.z + 'x, ' + m.l + ' pt)'); });
 const ipads = [
@@ -48,12 +47,10 @@ const ipads = [
   ['iPad mini deitado', 1133, 744], ['iPad 11" deitado', 1180, 820], ['iPad Pro 13" deitado', 1376, 1032],
   ['iPad Split View metade', 590, 1180], ['iPad Split View estreito', 375, 1180], ['Stage Manager janela', 700, 600],
 ];
-ipads.push(['Duo dentro deitado', 951, 669]);
 if (process.env.IPHONE) ipads.push(['iPhone 390 (comparação)', 390, 844]);
 const telas = ipads.map(([n, w, h]) => { const m = moldura(w, h); return { n, w, h, z: m.z, l: m.l, cw: Math.round(m.l / m.z), ch: Math.round(h / m.z) }; });
 telas.forEach(t => {
-  if (t.w > t.h) ok(t.l === t.w && (t.cw >= 860 || t.w < 860), t.n + ': deitado usa a tela inteira; a página enxerga ' + t.cw + ' x ' + t.ch + ' (' + t.z + 'x)');
-  else ok(t.cw >= 375 && t.cw <= 640, t.n + ': a página enxerga ' + t.cw + ' x ' + t.ch + ' (largura de celular, ' + t.z + 'x)');
+  ok(t.cw >= 375 && t.cw <= 640, t.n + ': a página enxerga ' + t.cw + ' x ' + t.ch + ' (largura de celular, ' + t.z + 'x)');
   ok(t.ch >= 600 || t.h < 700, t.n + ': altura suficiente para o app');
   ok(t.l <= t.w, t.n + ': coluna cabe na tela');
 });
@@ -73,9 +70,7 @@ telas.forEach(t => {
     await p.addInitScript(() => { window.SPOT_NATIVO = { plataforma: 'ios' }; if (sessionStorage.getItem('ja')) return; sessionStorage.setItem('ja', '1');
       ['spot-inicio-visto', 'spot-apelido-perguntou', 'spot-perfil-perguntou'].forEach(k => localStorage.setItem(k, '1'));
       localStorage.setItem('spot-instalar-fechado', '9999999999999'); localStorage.setItem('spot-usou', '{"tour":1,"alerta":1,"menu":1,"calc":1,"vencs":1}'); });
-    // 22/12: esta fonte nativa sai só no TestFlight, que abre a versão de teste (a tela deitada ainda não foi para a loja)
-    await p.goto(process.env.APP || 'http://localhost:8765/app-previa/'); await p.waitForTimeout(2500); await p.clock.runFor(8000); await p.waitForTimeout(400);
-    ok(await p.evaluate(() => document.body.classList.contains('largo')) === (t.w > t.h && t.cw >= 860), t.n + ': a página se rearruma na largura só quando está deitada');
+    await p.goto(process.env.APP || 'http://localhost:8765/app/'); await p.waitForTimeout(2500); await p.clock.runFor(8000); await p.waitForTimeout(400);
     for (const [i, aba] of [['t-agora', 'Agora'], ['t-mesa', 'Mesa'], ['t-check', 'Checklist']]) {
       await p.evaluate(i => { const x = document.getElementById(i); x && x.click(); }, i); await p.waitForTimeout(300); await p.clock.runFor(1500); await p.waitForTimeout(700); /* deixa a doca terminar de pular */
       const r = await p.evaluate(() => {
