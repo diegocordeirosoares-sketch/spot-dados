@@ -145,6 +145,7 @@ Vale para toda sequência de imagens (Stories 1080x1920 e feed 1080x1350) feita 
 - Papel de cada letra: serifa na taxa e na resposta do "Por que mexeu?"; mono só nos dois rótulos ("Por que mexeu?" e "Meu objetivo"); Manrope no resto. Oito tamanhos: 36, 24, 16, 15, 14, 13, 12 e 11.
 - O cartão do dólar é o azul-marinho liso #101D2F, da imagem de referência do Diego (22/12), só na Agora por enquanto. O ponto de agora e "Voltar ao dia" usam o tom claro do #385C85 da marca (`--azul-claro`), nunca lilás.
 - Com o dedo no gráfico, a hora, a taxa e a variação ficam na linha da data, fora do gráfico; o "máx" e o "mín" cedem quando a bolinha passa por eles. Teste: `ferramentas/teste-leitura-dedo.js`.
+- O nome do dado aparece uma vez só: se a primeira frase já o diz inteiro, ela vem sozinha (`SpotConversa.repeteNome`). Teste: `ferramentas/teste-fala-sem-repeticao.js`.
 - No iPhone tudo começa a 24 px da borda, e os dois cartões têm a mesma largura.
 - "R$" e o número nunca ficam em linhas diferentes (`semQuebra`).
 - **Teste obrigatório:** `ferramentas/teste-base-visual.js` (SE, mini, 402 x 777 e Pro Max, com texto curto e de 180 letras).

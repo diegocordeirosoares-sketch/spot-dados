@@ -4427,3 +4427,6 @@ body.em-web.ag3 #p-agora #fig svg text.ano-ext-t{stroke:var(--ag4-azul)}
 body.em-web.ag3 #p-agora #fig svg text.ano-ext-t.cede{visibility:hidden}
 /* o (?) acompanha o azul do cartão */
 @media(max-width:599px){body.em-web.ag3:has(#p-agora:not([hidden])) .popup-header .cab-ajuda{background:rgba(255,255,255,.07)}}
+/* 22/12 (print do Diego): o rótulo da fala ("agora", "às 12h") fica na mesma linha de base do texto; antes descia 2 px */
+body.em-web.ag3 #p-agora .ag3-pq:is(.ag4-com,.ag3-aperta) .cv-linha:not(.cv-pensa) .cv-rot{display:inline;white-space:nowrap}
+body.em-web.ag3 #p-agora .ag3-pq:is(.ag4-com,.ag3-aperta) .cv-linha:not(.cv-pensa) .cv-rot i{display:inline-block;margin-right:6px;vertical-align:1.5px}

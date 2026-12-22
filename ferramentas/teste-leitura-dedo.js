@@ -47,10 +47,14 @@ const ANO = []; for (let t = Date.UTC(2025, 11, 19); t <= Date.UTC(2026, 11, 18)
       const alt1 = await p.evaluate(() => document.querySelector('.ag-bloco').offsetHeight);
       await p.mouse.up(); await p.waitForTimeout(200);
       const n = nome + ', ' + per + ': '; ok(lidos.size > 15 && !Object.keys(ruim).length, n + 'o dedo leu ' + lidos.size + ' pontos e nada ficou em cima de nada ' + (Object.keys(ruim).length ? JSON.stringify(ruim) : '(' + [...lidos][9] + ')'));
-      ok(alt0 === alt1 && await p.evaluate(() => !document.querySelector('.arr-info,.lendo,.cede') && /Hoje/.test(document.querySelector('.ag4-quando').innerText)), n + 'o cartão não muda de altura e a data volta ao soltar');
+      ok(alt0 === alt1 && await p.evaluate(() => !document.querySelector('.arr-info,.lendo,.cede') && /Hoje/.test(document.querySelector('.ag4-quando').innerText)), n + 'o cartão não muda de altura e a data volta ao soltar (' + alt0 + ', ' + alt1 + ')');
+      await p.waitForTimeout(500); const sobra = await p.evaluate(() => document.querySelector('#p-agora .rodape').getBoundingClientRect().bottom - document.querySelector('.tabs-wrap.doca .tabbar').getBoundingClientRect().top);
+      if (h > 700) ok(sobra <= 1, n + 'ao soltar, a tela se reencaixa e nada fica atrás da barra (' + sobra.toFixed(1) + ')');
     }
     await c.close();
   };
-  await Promise.all([['iPhone do Diego', 402, 777, 5.78, ['dia', 'semana', 'mes', 'ano']], ['alerta perto da taxa', 402, 777, 5.683, ['dia']], ['iPhone SE', 375, 647, 5.78, ['dia', 'ano']]].map(caso));
+  await Promise.all([['iPhone do Diego', 402, 777, 5.78, ['dia', 'semana', 'mes', 'ano']], ['alerta perto da taxa', 402, 777, 5.683, ['dia']], ['iPhone SE', 375, 647, 5.78, ['dia', 'ano']],
+    // nestas alturas a fala longa encolhia o gráfico em até 9 px embaixo do dedo (o GitHub achou, com a letra um pouco mais alta)
+    ['402 x 768', 402, 768, 5.78, ['dia']], ['402 x 784', 402, 784, 5.78, ['dia']]].map(caso));
   await b.close(); console.log(falhas ? falhas + ' falha(s)' : 'tudo certo'); process.exit(falhas ? 1 : 0);
 })();

@@ -909,10 +909,12 @@
   // 22/12: o fato do mais completo ao mais curto, cortando só em fim de frase ou em ponto e vírgula; o último é o nome sozinho
   function versoesFato(titulo, frase) {
     var nome = String(titulo).replace(/\.\s*$/, '') + '.', f = String(frase || '').trim(), l = [];
+    // 22/12 (Diego): a frase que já diz o nome do dado vem sozinha
+    var ini = window.SpotConversa && SpotConversa.repeteNome && SpotConversa.repeteNome(titulo, f) ? '' : nome + ' ';
     if (f) {
-      l.push(nome + ' ' + f.replace(/([^.!?…])$/, '$1.'));
+      l.push(ini + f.replace(/([^.!?…])$/, '$1.'));
       var partes = f.replace(/([.!?…])\s+/g, '$1\u0001').replace(/;\s+/g, '\u0001').split('\u0001');
-      for (var n = partes.length - 1; n > 0; n--) { var fim = 0; for (var i = 0; i < n; i++) fim = f.indexOf(partes[i], fim) + partes[i].length; l.push(nome + ' ' + f.slice(0, fim).replace(/([^.!?…])$/, '$1.')); }
+      for (var n = partes.length - 1; n > 0; n--) { var fim = 0; for (var i = 0; i < n; i++) fim = f.indexOf(partes[i], fim) + partes[i].length; l.push(ini + f.slice(0, fim).replace(/([^.!?…])$/, '$1.')); }
     }
     l.push(nome); return l;
   }
@@ -2137,7 +2139,7 @@
       mostrar(fig, fig.getBoundingClientRect().left + m.x);
       fixT = setTimeout(limpar, 7000); return true;
     };
-    function tirarLeitura() { document.querySelectorAll('#fig .ano-ext-t.cede').forEach(function (e) { e.classList.remove('cede'); }); document.querySelectorAll('#p-agora .arr-info').forEach(function (e) { e.remove(); }); document.querySelectorAll('#p-agora .ag4-quando.lendo').forEach(function (e) { e.classList.remove('lendo'); }); }
+    function tirarLeitura() { document.querySelectorAll('#fig .ano-ext-t.cede').forEach(function (e) { e.classList.remove('cede'); }); document.querySelectorAll('#p-agora .arr-info').forEach(function (e) { e.remove(); }); document.querySelectorAll('#p-agora .ag4-quando.lendo').forEach(function (e) { e.classList.remove('lendo'); }); if (AG3) reencaixar(); }
     function limpar() {
       clearTimeout(fixT); fixT = null;
       var fig = $('#fig'); if (!fig) return;
@@ -2187,6 +2189,9 @@
   function encaixarFig(fig) {
     // 10/12 (Diego): vale para Dia, Semana, Mês e Ano; nada sai da tela principal
     if (estado.aba !== 'agora') return;
+    // 22/12: com o dedo no gráfico ele não muda de tamanho (uma notícia mais longa na fala encolhia a linha em até 9 px embaixo
+    // do dedo); a medida é refeita quando o dedo sai
+    if (AG3 && fig.classList.contains('arrastando')) return;
     var rol = $('#rolagem'), doca = document.querySelector('.tabs-wrap.doca'), fim = document.querySelector('#p-agora .rodape');
     if (!rol || !doca || !fim || !fig.offsetHeight) return;
     // 10/12 (Diego): o aviso legal fica acima da moedinha verde da barra, sem encostar
@@ -2253,18 +2258,19 @@
   // 10/12 (Diego, TestFlight): algo que cresce depois de desenhar (fala, fonte, linha do servidor) empurrava o aviso
   // legal para baixo da barra e a tela abria rolada. Vigia a Agora e reencaixa o gráfico quando a altura muda.
   var vigiaAgora = null, tVigia = 0;
+  function reencaixar() {
+    clearTimeout(tVigia);
+    tVigia = setTimeout(function () {
+      var fig = $('#fig'), rol = $('#rolagem'); if (!fig || !rol || estado.aba !== 'agora' || !fig.offsetHeight) return;
+      var h0 = fig.offsetHeight; encaixarFig(fig);
+      if (Math.abs(fig.offsetHeight - h0) > 2) desenharGrafico();
+      if (rol.scrollHeight <= rol.clientHeight + 1) rol.scrollTop = 0;
+    }, 120);
+  }
   function vigiarAgora() {
     if (vigiaAgora || !EM_WEB || !window.ResizeObserver) return;
     var pane = $('#p-agora'), rol = $('#rolagem'); if (!pane || !rol) return;
-    vigiaAgora = new ResizeObserver(function () {
-      clearTimeout(tVigia);
-      tVigia = setTimeout(function () {
-        var fig = $('#fig'); if (!fig || estado.aba !== 'agora' || !fig.offsetHeight) return;
-        var h0 = fig.offsetHeight; encaixarFig(fig);
-        if (Math.abs(fig.offsetHeight - h0) > 2) desenharGrafico();
-        if (rol.scrollHeight <= rol.clientHeight + 1) rol.scrollTop = 0;
-      }, 120);
-    });
+    vigiaAgora = new ResizeObserver(reencaixar);
     vigiaAgora.observe(pane); vigiaAgora.observe(rol);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { var fig = $('#fig'); if (fig && estado.aba === 'agora') { var h0 = fig.offsetHeight; encaixarFig(fig); if (Math.abs(fig.offsetHeight - h0) > 2) desenharGrafico(); } });
   }
