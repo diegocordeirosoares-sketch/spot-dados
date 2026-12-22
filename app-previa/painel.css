@@ -4027,31 +4027,8 @@ body.em-web.ag3 #p-agora .ag3-slot.ag3-chama .sw-botao{animation:ag3Chama 1.1s e
 body.em-web.ag3 .fita-graf.arrastando .ag3-marcos{visibility:hidden}
 /* 21/12 (Diego): o texto do Diego dentro do Story (no lugar do Meu objetivo), em blocos curtos, sem rolar */
 #ag3-st .st-texto .st-lead{margin-bottom:12px}
-#ag3-st .st-texto .st-nums{margin:2px 0 12px}
-#ag3-st .st-bl{margin:0 0 12px}
-#ag3-st .st-bl h4{margin:0 0 6px;font:500 11.5px/1.2 'Plex Mono',ui-monospace,monospace;letter-spacing:.6px;text-transform:uppercase;color:#8B9096}
-#ag3-st .st-bl h4:not(:first-child){margin-top:12px}
-#ag3-st .st-mesa .st-ln{margin:0 0 7px;font-size:15px!important;line-height:1.4!important;color:#D5D9DE}
-#ag3-st .st-ln small{display:inline-block;min-width:0;margin-right:8px;font:500 12px/1 'Plex Mono',ui-monospace,monospace;color:#7EA2FF}
-#ag3-st .st-ln b{font-weight:600}
-/* se não couber, aperta: menos espaço no alto, título menor, letra um pouco menor */
-#ag3-st.st-com-foto.st-aperta .st-c{padding-top:56px}
-#ag3-st.st-com-foto.st-aperta2 .st-c{padding-top:24px}
 #ag3-st.st-com-foto .st-texto .st-lead{text-shadow:0 1px 10px rgba(0,0,0,.7)}
-#ag3-st.st-aperta .st-mesa h3{font-size:25px;margin-bottom:10px}
-#ag3-st.st-aperta .st-lead{font-size:15.5px!important}
-#ag3-st.st-aperta2 .st-mesa .st-ln{font-size:14px!important;margin-bottom:5px}
-#ag3-st.st-aperta2 .st-nums span{padding-top:8px;padding-bottom:8px}
-#ag3-st.st-aperta2 .st-nums b{font-size:20px}
 #ag3-st.st-com-foto .st-texto .st-eti{text-shadow:0 1px 8px rgba(0,0,0,.85)}
-#ag3-st.st-aperta2 .st-foto:after{background:linear-gradient(to bottom,rgba(14,15,17,.7) 0%,rgba(14,15,17,.55) 30%,rgba(14,15,17,.85) 70%,#0E0F11 100%)}
-/* 3º passo (iPhone SE com texto longo): título e letras um pouco menores, menos vão entre os blocos */
-#ag3-st.st-aperta3 .st-mesa h3{font-size:22px;margin-bottom:8px}
-#ag3-st.st-aperta3 .st-lead{font-size:14px!important;margin-bottom:8px}
-#ag3-st.st-aperta3 .st-mesa .st-ln{font-size:13.5px!important;margin-bottom:4px}
-#ag3-st.st-aperta3 .st-bl{margin-bottom:8px}
-#ag3-st.st-aperta3 .st-bl h4:not(:first-child){margin-top:8px}
-#ag3-st.st-aperta3 .st-c{padding-bottom:4px}
 /* 21/12 (Diego): Story do Focus organizado, projeções em números grandes lado a lado */
 #ag3-st .st-proj{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid rgba(255,255,255,.12);margin:4px 0 14px}
 #ag3-st .st-proj span{min-width:0;padding:12px 0 12px 14px;border-bottom:1px solid rgba(255,255,255,.12)}
@@ -4061,11 +4038,6 @@ body.em-web.ag3 .fita-graf.arrastando .ag3-marcos{visibility:hidden}
 #ag3-st .st-proj em{display:block;font:500 13px/1.2 Manrope,system-ui,sans-serif;font-style:normal;color:#9AA0A6;margin-top:7px}
 #ag3-st .st-proj .c-up{color:#FF6B6B}
 #ag3-st .st-proj .c-dn{color:#3DDC97}
-#ag3-st.st-aperta2 .st-proj span{padding-top:9px;padding-bottom:9px}
-#ag3-st.st-aperta3 .st-proj b{font-size:22px}
-#ag3-st.st-aperta3 .st-proj span{padding-top:7px;padding-bottom:7px}
-#ag3-st.st-aperta3 .st-proj small{margin-bottom:5px}
-#ag3-st.st-aperta3 .st-proj em{margin-top:4px}
 /* 21/12 (Diego): bolinha azul no que ainda não foi visto, na Mesa e na Agenda novas */
 body.ag3 .me3-c small .nv,body.ag3 .me3-eti .nv,body.ag3 .me3-audio small .nv{display:inline-block;width:7px;height:7px;border-radius:50%;background:#4F86C6;margin:0 6px 1px 0;vertical-align:middle;box-shadow:0 0 0 3px rgba(79,134,198,.18)}
 body.ag3 .me3-li.me3-nv .me3-c b{color:#fff}
@@ -4087,3 +4059,108 @@ body.ag3 .mu3-trocar{display:block;width:100%;min-height:48px;margin-top:16px;bo
 /* 21/12 (Diego): "Caro no ano ›" ao lado de "ontem", só na legenda do Dia; abre o cartão para enviar */
 body.em-web.ag3 #p-agora .ag3-caro button{display:inline-flex;align-items:center;gap:6px;padding:12px 6px;margin:-12px 0 -12px 8px;border:0;background:none;color:#F2F3F4;font:500 13px/1 Manrope,system-ui,sans-serif;white-space:nowrap;cursor:pointer}
 body.em-web.ag3 #p-agora .ag3-caro em{font-style:normal;color:#8B9096}
+
+/* 21/12 (Diego): um objetivo só; os anteriores ficam no histórico da aba Objetivo */
+body.ag3 .mu3-hist-h{margin-top:30px}
+body.ag3 .mu3-hist-s{margin:4px 0 6px;font:400 13px/1.4 Manrope,system-ui,sans-serif;color:#969CA3}
+body.ag3 .mu3-hist{list-style:none;margin:0;padding:0}
+body.ag3 .mu3-hist li{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:12px 0;border-top:1px solid rgba(255,255,255,.08);color:#A5AAB0}
+body.ag3 .mu3-hist li>span:first-child{min-width:0}
+body.ag3 .mu3-hist b{display:block;font:500 15px/1.3 Manrope,system-ui,sans-serif;color:#C9CDD2;overflow-wrap:anywhere}
+body.ag3 .mu3-hist small{display:block;margin-top:2px;font:400 13px/1.35 Manrope,system-ui,sans-serif;color:#969CA3}
+body.ag3 .mu3-hist-v{flex:none;font:500 14px Manrope,system-ui,sans-serif}
+body.ag3 .mu3-limpar-b,body.ag3 .mu3-limpar button{min-height:44px;padding:0;border:0;background:none;color:#A5AAB0;font:500 14px Manrope,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+body.ag3 .mu3-limpar{display:flex;align-items:center;gap:18px;color:#E9EDF2;font:500 14px Manrope,system-ui,sans-serif}
+body.ag3 .mu3-limpar .sim{color:#FF8A8A}
+body.ag3 .mu3-trocar{display:block;width:100%;min-height:48px;margin-top:16px;border:0;border-radius:999px;background:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);color:#E9EDF2;font:500 15px Manrope,system-ui,sans-serif;cursor:pointer}
+
+/* 21/12 (Diego): o convite em nome de quem chama */
+.cvd-campo{display:block;background:#F1EEE8;border-radius:16px;padding:10px 14px}.cvd-campo span{display:block;font:500 12.5px Manrope,system-ui,sans-serif;color:#6B675F}
+.cvd-campo input{width:100%;border:0;outline:0;background:none;padding:3px 0 0;font:600 18px Manrope,system-ui,sans-serif;color:#17191B}.cvd-campo input::placeholder{font-weight:400;color:#8C887F}
+.fa3-nota.cvd-ruim{color:#B4261A;font-weight:500}
+.cvd-msg{margin:0;padding:12px 14px;border:1px solid #E3DFD7;border-radius:16px;font:400 14.5px/1.45 Manrope,system-ui,sans-serif;color:#3A3832;white-space:pre-line;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+/* 21/12 noite (Diego: "deixar o Story como seria o post compartilhado"): mesmo conteúdo da imagem de Enviar, em telas.
+   Cada pedaço é um .st-u; a altura dele é medida de verdade para dividir o assunto em telas (ver paginarStory) */
+#ag3-st .st-u{display:flow-root}
+#ag3-st .st-mede{position:absolute;left:20px;right:20px;top:0;visibility:hidden;pointer-events:none}
+#ag3-st .st-c{position:relative}
+#ag3-st .st-mesa.st-cont{min-height:100%;display:flex;flex-direction:column}
+#ag3-st.st-sem-foto .st-mesa.st-cont>.st-eti{color:#8B9096!important;margin-bottom:14px!important}
+#ag3-st .st-num{margin:0 0 16px}
+#ag3-st .st-num small{display:block;font:500 14px/1.3 Manrope,system-ui,sans-serif;color:#A3A9B0;margin-bottom:6px}
+#ag3-st .st-num-l{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 14px}
+#ag3-st .st-num strong{font:300 58px/1 "Plex Serif",'IBM Plex Serif',Georgia,serif;letter-spacing:-1.5px;color:#F2F3F4;white-space:nowrap}
+#ag3-st .st-num strong.st-num-m{font-size:50px}
+#ag3-st .st-num strong.st-num-t{display:block;font-size:36px;line-height:1.1;letter-spacing:-.6px;white-space:normal}
+#ag3-st .st-selo{flex:none;font:600 13px/1 Manrope,system-ui,sans-serif;font-style:normal;color:#C9CDD2;border:1px solid rgba(255,255,255,.28)!important;border-radius:999px;padding:8px 12px}
+#ag3-st .st-selo.c-up{border-color:rgba(255,107,107,.5)!important}#ag3-st .st-selo.c-dn{border-color:rgba(61,220,151,.45)!important}
+#ag3-st .st-nums .st-ant{margin:8px 0 0}
+#ag3-st .st-mesa .st-p,#ag3-st .st-mesa .st-li{margin:0 0 14px;font-size:16.5px;line-height:1.45;color:#D5D9DE}
+#ag3-st .st-mesa .st-p b{font-weight:650}
+#ag3-st .st-mesa .st-li{position:relative;padding-left:16px}
+#ag3-st .st-mesa .st-li:before{content:"";position:absolute;left:0;top:10px;width:6px;height:6px;border-radius:50%;background:#7EA2FF}
+#ag3-st .st-h4{margin:10px 0 8px;font:650 16px/1.3 Manrope,system-ui,sans-serif;color:#F2F3F4}
+#ag3-st .st-mesa .st-tl{display:flex;justify-content:space-between;align-items:baseline;gap:14px;margin:0;padding:11px 0;border-top:1px solid;font-size:15.5px;line-height:1.3;color:#B9BEC4}
+#ag3-st .st-tl b{text-align:right;font-weight:600}
+#ag3-st .st-mesa .st-tl i{font-style:normal;font-weight:500;color:#B9BEC4;margin-left:6px;white-space:nowrap}
+#ag3-st .st-mesa .st-hl{display:grid;grid-template-columns:58px minmax(0,1fr);gap:8px;margin:0;padding:11px 0;border-top:1px solid;font-size:16px;line-height:1.4;color:#D5D9DE}
+#ag3-st .st-hl span:first-child{font:300 18px/1.25 "Plex Serif",'IBM Plex Serif',Georgia,serif;color:#F2F3F4}
+#ag3-st .st-it{padding:4px 0 12px}
+#ag3-st .st-it>b{display:block;font:300 21px/1.25 "Plex Serif",'IBM Plex Serif',Georgia,serif;color:#F2F3F4}
+#ag3-st .st-mesa .st-it p{margin:4px 0 0;font-size:16px;color:#C9CDD2}
+#ag3-st .st-mesa .st-q{margin:8px 0 14px;padding:2px 0 2px 16px;border-left:3px solid #7EA2FF!important;font:300 20px/1.38 "Plex Serif",'IBM Plex Serif',Georgia,serif;color:#F2F3F4}
+#ag3-st .st-mesa .st-apoio{margin:0 0 8px;font-weight:600;color:#8FB0FF}
+#ag3-st .st-mesa .st-fonte{margin:4px 0 12px}
+#ag3-st .st-saber h3{font-size:27px;margin:0 0 12px}
+#ag3-st .st-mesa .st-saber p{margin:0 0 12px;font-size:16.5px;line-height:1.48;color:#C9CDD2}
+#ag3-st .st-saber i{display:block;width:26px;height:2px;background:#4F86C6;margin:18px 0}
+#ag3-st .st-saber h4{margin:0 0 8px;font:650 17px/1.3 Manrope,system-ui,sans-serif;color:#F2F3F4}
+#ag3-st .st-mesa .st-saber h4+p{color:#E9EDF2}
+#ag3-st .st-cd{padding:12px 0;border-top:1px solid}
+#ag3-st .st-cd small{display:block;font:500 13px/1.3 Manrope,system-ui,sans-serif;color:#A3A9B0;margin-bottom:3px}
+#ag3-st .st-cd b{display:block;font:650 18px/1.3 Manrope,system-ui,sans-serif}
+#ag3-st .st-cd strong{display:block;font:300 46px/1.1 "Plex Serif",'IBM Plex Serif',Georgia,serif}
+#ag3-st .st-cd em{display:block;font-style:normal;font-size:15px;color:#8FB0FF}
+#ag3-st .st-mesa .st-cd p{margin:4px 0 0;font-size:15px}
+#ag3-st .st-nums.st-dol{margin:6px 0 14px}
+#ag3-st .st-nums.st-dol b{font-size:20px}
+#ag3-st .st-obj{padding-bottom:4px}
+#ag3-st .st-mesa .termo{color:inherit;text-decoration:underline dotted rgba(126,162,255,.75);text-underline-offset:4px;border:0!important}
+#ag3-st .st-meio{margin:auto 0}
+/* letra e espaços um pouco mais juntos quando isso poupa uma tela */
+#ag3-st .st-justo h3{font-size:26px;margin-bottom:10px}
+#ag3-st .st-mesa.st-justo .st-p,#ag3-st .st-mesa.st-justo .st-li,#ag3-st .st-mesa.st-justo .st-saber p{font-size:15.5px;line-height:1.42;margin-bottom:10px}
+#ag3-st .st-mesa.st-justo .st-it{padding:0 0 9px}
+#ag3-st .st-mesa.st-justo .st-it>b{font-size:18px}
+#ag3-st .st-mesa.st-justo .st-it p{font-size:15px;line-height:1.38;margin-top:2px}
+#ag3-st .st-mesa.st-justo .st-tl,#ag3-st .st-mesa.st-justo .st-hl{padding:9px 0;font-size:15px}
+#ag3-st .st-mesa.st-justo .st-q{font-size:18px;margin:4px 0 10px}
+#ag3-st .st-justo .st-num{margin-bottom:12px}#ag3-st .st-justo .st-num strong{font-size:50px}#ag3-st .st-justo .st-num strong.st-num-m{font-size:44px}#ag3-st .st-justo .st-num strong.st-num-t{font-size:32px}
+#ag3-st .st-justo .st-nums{margin-bottom:12px}#ag3-st .st-justo .st-nums span{padding-top:10px;padding-bottom:10px}#ag3-st .st-justo .st-nums b{font-size:21px}
+#ag3-st .st-mesa.st-justo .st-lead{font-size:15.5px!important;margin-bottom:10px}
+#ag3-st .st-justo .st-proj{margin-bottom:10px}#ag3-st .st-justo .st-proj span{padding-top:9px;padding-bottom:9px}#ag3-st .st-justo .st-proj b{font-size:23px}
+#ag3-st .st-justo .st-saber i{margin:13px 0}#ag3-st .st-justo .st-h4{margin:6px 0 6px}
+/* o tracinho do assunto aberto é mais largo e vai enchendo a cada tela dele */
+#ag3-st .st-barras i.at.partes{flex-grow:2.4;background:rgba(126,162,255,.3)}
+#ag3-st .st-barras i u{display:block;height:3px;border-radius:2px;background:#7EA2FF}
+#ag3-st .st-mesa.st-cont>.st-eti{display:flex;justify-content:space-between;gap:14px}
+#ag3-st .st-cont>.st-eti span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ag3-st .st-cont>.st-eti span+span{flex:none}
+#ag3-st .st-u.st-fio{margin-top:12px;padding-top:21px;border-top:1px solid}
+#ag3-st.st-com-foto .st-mesa>.st-eti{color:#A9C0FF!important;text-shadow:0 1px 8px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,.7)}
+/* a seta de "continua", no pé à direita, igual à das imagens do Enviar */
+#ag3-st .st-segue{display:flex;justify-content:flex-end;height:18px;margin:0 2px 10px;color:#E9EDF2}
+/* 21/12 (Diego): "O dólar está caro ou barato?" em Story de tela cheia, com letra de ler no celular */
+#ag3-st .st-caro{min-height:100%;display:flex;flex-direction:column}
+#ag3-st .st-mesa.st-caro .st-caro-n{margin:0;font:300 54px/1.05 "Plex Serif",'IBM Plex Serif',Georgia,serif;letter-spacing:-1.2px;color:#F2F3F4;white-space:nowrap}
+#ag3-st .st-caro-n small{font:400 22px/1 Manrope,system-ui,sans-serif;letter-spacing:0;color:#A3A9B0;margin-right:8px;vertical-align:.7em}
+#ag3-st .st-mesa.st-caro .st-caro-a{margin:10px 0 0;font-size:17.5px;line-height:1.4;color:#D5D9DE}
+#ag3-st .st-caro-g{flex:1 1 0;min-height:150px;margin:14px 0 12px;position:relative}
+#ag3-st .st-caro-g svg{position:absolute;inset:0;display:block}
+#ag3-st .st-caro-g text{font:500 14.5px Manrope,system-ui,sans-serif;fill:#D5D9DE}
+#ag3-st .st-caro .st-nums{margin:0 0 10px}
+#ag3-st .st-caro .st-nums small{font:500 14px/1.25 Manrope,system-ui,sans-serif;color:#A3A9B0}
+#ag3-st .st-caro .st-nums b{font-size:26px}
+#ag3-st .st-mesa.st-caro .st-fonte{margin:0;font-size:13px!important;line-height:1.35;color:#A3A9B0!important}
+#ag3-st .st-mesa.st-caro>.st-eti{font-size:13.5px!important}
+@media (max-height:700px){#ag3-st .st-mesa.st-caro h3{font-size:24.5px;margin-bottom:8px}#ag3-st .st-mesa.st-caro .st-eti{margin-bottom:8px!important}#ag3-st .st-mesa.st-caro .st-caro-n{font-size:44px}#ag3-st .st-mesa.st-caro .st-caro-a{margin-top:6px;font-size:16px;line-height:1.35}#ag3-st .st-caro-g{min-height:124px;margin:6px 0 8px}#ag3-st .st-caro .st-nums{margin-bottom:8px}#ag3-st .st-caro .st-nums span{padding-top:9px;padding-bottom:9px}}

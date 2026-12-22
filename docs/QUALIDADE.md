@@ -60,6 +60,15 @@ Vale para toda sequência de imagens (Stories 1080x1920 e feed 1080x1350) feita 
 5. **Continuam valendo os blocos inteiros por tela** (13/12): lista, tabela, agenda, número com a frase dele não se partem, a não ser que não caibam numa tela vazia (aí partem com pelo menos dois itens juntos). Relatório de banco (projeções) é um por tela. "O que é...? / Por que é importante saber?" e "Para se organizar" abrem tela própria. Fonte e referência nunca viram tela.
 6. **Teste obrigatório:** `node ferramentas/teste-distribuicao-telas.js` passa por todos os cards da edição fixa de 15/12 (`ferramentas/fixtures/*-2026-12-15.json`, com Copom, Fed, Focus, IPCA, payroll, "Por que o dólar subiu/caiu", agenda, fechamento e relatórios) e reprova qualquer sequência que quebre as regras 1 a 4. Mudou a forma de montar as telas ou criou um tipo de card novo: rode o teste e mostre as imagens ao Diego antes de subir.
 
+### Story e post contam a mesma história (Diego 21/12, versão nova em `app-previa/`)
+
+- O Story da Mesa e a imagem de compartilhar saem do mesmo conteúdo (`prepararCartao` em `app-previa/painel.js`). Mudou um, muda o outro.
+- Dado mostra em destaque o que saiu, o esperado e o anterior, e explica "O que é...?" e "Por que é importante saber?" (lista `SABER`). Dado novo sem explicação ganha uma, só com conceito, sem número.
+- O que não cabe continua na tela seguinte do mesmo assunto. O toque passa a tela, o deslizar passa o assunto, e há um tracinho por assunto.
+- Enviar, de qualquer tela, leva o conjunto inteiro na ordem.
+- A seta fina no pé à direita aparece em toda tela que continua, no Story e na imagem. A última tela do assunto e o assunto de uma tela só não têm seta.
+- **Teste obrigatório:** `ferramentas/teste-stories-como-post.js` (edições fixas de 15, 18 e 21/12, no iPhone 16 e no SE).
+
 ## Pendente (depende de configuração no GitHub, só o dono pode fazer)
 
 - **Travar o site de verdade:** em Settings, Branches, criar uma regra para `main` com "Require status checks to pass" marcando **Qualidade / testes**. Assim nem um push direto entra no `main` com a suíte vermelha. Enquanto isso não existe, vale a regra 1 acima.
@@ -68,3 +77,14 @@ Vale para toda sequência de imagens (Stories 1080x1920 e feed 1080x1350) feita 
 ## Testes antigos fora da suíte
 
 `teste-valor-e-fotos`, `teste-semana`, `teste-ponto-noticia`, `teste-alerta`, `teste-eeu`, `teste-texto-imagem` falham igual no `main` desde antes da auditoria (escritos para telas que mudaram). `teste-arraste` e `teste-fala` oscilam. Ficam fora até serem atualizados; atualizar é tarefa pendente, não apagar.
+
+## "Caro ou barato?" e a PTAX do dia (21/12/2026)
+
+- O toque em "Caro no ano ›" e no aviso abre um Story de tela cheia; a prévia de encaminhamento só aparece no "Enviar". No celular nenhuma letra fica abaixo de 13 px e nada rola (`teste-caro-tela.js`).
+- `historico/ano.json` depende do agendamento do GitHub, que atrasa horas. Em dia útil, depois das 13h, se falta a PTAX de hoje, o app (pelo `/consulta`) e o servidor (no Banco Central) pegam a PTAX **final**. Parcial nunca entra. Os dois completam a lista pela mesma regra (`teste-caro-barato.mjs`).
+
+## Nome de pessoa (21/12/2026)
+
+- Convite e Perfil da versão de teste usam `convite/nome.js` (cópia igual em `app-previa/lib/nome.js`): só letras de qualquer alfabeto, com apóstrofo e hífen entre letras; sem símbolo, número ou palavrão. O nome do link passa pela mesma regra; reprovado, o convite abre sem nome.
+- Palavrão se compara com a palavra inteira, nunca com um pedaço. Nome real barrado por engano é erro: entra na lista `REAIS` de `ferramentas/teste-convite.js` junto com a correção.
+- O @ do perfil usa a mesma lista, no servidor (`worker/src/conta.js` importa `convite/nome.js`): vale também para a loja. @ que já existe não é apagado; a publicação conta quantos cairiam na trava e mostra só o número (`ferramentas/contar_arrobas.mjs`).

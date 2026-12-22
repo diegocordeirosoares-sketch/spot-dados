@@ -774,17 +774,17 @@
     var fim = function () { if (info.aviso) P0.push(avisoP(info.aviso)); if (info.saber) P0.push(saber(info.saber)); if (info.orientacao) [].concat(info.orientacao).forEach(function (o) { P0.push(orientar(o)); }); return P0; };
     if (info.tipo === 'dado') {
       var n0 = P0.length; P.push(numero(info.rotAtual || 'Atual', info.atual, COR[info.cor] || COR.texto, info.selo));
-      var pp = info.projecao ? [['Projeção', info.projecao]] : []; if (info.anterior) pp.push(['Anterior', info.anterior]); if (pp.length) P.push(par(pp, 40)); juntar(n0, 'nu');
+      var pp = info.projecao ? [['Esperado', info.projecao]] : []; if (info.anterior) pp.push(['Antes', info.anterior]); if (pp.length) P.push(par(pp, 40)); juntar(n0, 'nu');
       if (info.texto) P.push(txt('400 40px ' + F.sans, COR.suave, info.texto, 56, 40));
-      if (info.fonte) P.push(fonteP('Fonte: ' + info.fonte));
-      return fim();
+      // 21/12: o dado com o texto do Diego junto (tabela, leitura) segue com os blocos e termina na fonte
+      if (!(info.blocos && info.blocos.length)) { if (info.fonte) P.push(fonteP('Fonte: ' + info.fonte)); return fim(); }
     }
     if (info.tipo === 'motivo') {
       var m0 = P0.length; P.push(numero(info.rotNum || 'Dólar agora', info.num, COR[info.cor] || COR.texto, info.selo));
       var pm = []; if (info.cotacao) pm.push([info.rotCot || 'Cotação', info.cotacao]); if (info.ontem) pm.push(['Fechamento de ontem', info.ontem]); if (pm.length) P.push(par(pm, 40)); juntar(m0, 'mo');
     }
     var ASSIN = /^\s*(mesa de c[âa]mbio|informa[çc][ãa]o para decis[õo]es financeiras)\.?\s*$/i;
-    if (info.tipo === 'texto' || info.tipo === 'motivo') {
+    if (info.tipo === 'texto' || info.tipo === 'motivo' || info.tipo === 'dado') {
       (info.blocos || []).filter(function (b) { var t = b.x || (b.partes || []).map(function (q) { return q.t; }).join(''); return !(t && ASSIN.test(t)); }).forEach(function (b) {
         // 12/12 (Diego: "falta hierarquia"): expectativa ("No mês: esperado +0,35%") vira números grandes lado a lado
         var ESP = /^esperad[oa]:?\s+/i;
@@ -896,6 +896,7 @@
           else if (b.x) P.push(txt('400 44px ' + F.sans, COR.suave, b.x, 62, b.k ? 6 : 40));
         }
       });
+      if (info.tipo === 'dado' && info.fonte) P.push(fonteP('Fonte: ' + info.fonte));
       return fim();
     }
     var k0 = P0.length;
@@ -991,7 +992,7 @@
       // (4) nenhuma tela fica só com título ou com uma frase solta: a última tela pega o último bloco da anterior se precisar.
       var palavras = function (t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9%,]+/g, ' ').trim().split(' ').filter(function (w) { return w.length > 1; }); };
       var capaP = palavras(info.manchete);
-      var repete = function (q) { if (!q.tx) return false; var w = palavras(q.tx); if (!w.length || !capaP.length) return false; var dentro = w.every(function (x) { return capaP.indexOf(x) >= 0; }); return q.titulo ? dentro : dentro && w.length >= capaP.length - 1; };
+      var repete = function (q) { if (!q.tx || /^\s*hoje\s*:?\s*$/i.test(q.tx)) return false; /* "Hoje" abre a lista com as horas do dia: não é repetição da capa */ var w = palavras(q.tx); if (!w.length || !capaP.length) return false; var dentro = w.every(function (x) { return capaP.indexOf(x) >= 0; }); return q.titulo ? dentro : dentro && w.length >= capaP.length - 1; };
       var Z0 = pecas.Z; pecas = pecas.filter(function (q) { return !repete(q); }); pecas.Z = Z0;
       // unidades: pedaços que nunca se separam
       var unid = [];
@@ -1170,7 +1171,7 @@
         y = GB + 60;
       }
       pePonto(x, 'Fonte: ' + (info.fonte || 'Banco Central do Brasil') + '.', PE_LIVRE - 40);
-      return new Promise(function (ok) { b.c.toBlob(function (bl) { ok([bl]); }, 'image/png'); });
+      return Promise.resolve(info.segue).then(function (seg) { if (seg) continua(x, W - SX, PE_LIVRE - 18); return new Promise(function (ok) { b.c.toBlob(function (bl) { ok([bl]); }, 'image/png'); }); });
     });
   }
   // info: { focus (focus.json), dia ("Seg 14 dez"), foto }
@@ -1202,7 +1203,7 @@
       });
       y += 2 * CH + GAP;
       var dt = fo.data || ''; pePonto(x, 'Fonte: Banco Central do Brasil, Focus de ' + (dt ? dt.slice(8, 10) + '/' + dt.slice(5, 7) + '/' + dt.slice(0, 4) : '') + '. Comparação com a semana anterior.', Math.min(PE_LIVRE - 40, y + 80));
-      return new Promise(function (ok) { b.c.toBlob(function (bl) { ok([bl]); }, 'image/png'); });
+      return Promise.resolve(info.segue).then(function (seg) { if (seg) continua(x, W - SX, PE_LIVRE - 18); return new Promise(function (ok) { b.c.toBlob(function (bl) { ok([bl]); }, 'image/png'); }); });
     });
   }
   // 21/12 (Diego aprovou): "O dólar está caro ou barato?" / "O menor dólar em 3 meses". Papel claro da Mesa, com a linha da

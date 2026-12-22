@@ -4,7 +4,7 @@
 // Rodar: node ferramentas/teste-caro-barato.mjs
 import fs from 'node:fs';
 import { tratar, rotina } from '../worker/src/index.js';
-import { recorde, conferirCaro } from '../worker/src/caro.js';
+import { completar, recorde, conferirCaro } from '../worker/src/caro.js';
 import { liberado } from '../worker/src/trava.js';
 const aqui = new URL('.', import.meta.url);
 (0, eval)(fs.readFileSync(new URL('../app-previa/lib/caro-barato.js', aqui), 'utf8'));
@@ -55,10 +55,11 @@ await post('/inscrever', { sub: { apns: TROCOU, amb: 'p' }, alertas: [], textos:
 await post('/inscrever', { sub: { apns: FORJADO, amb: 'p' }, alertas: [], textos: true, previa: 'sim' });
 const eT = await post('/estado', { endpoint: 'apns:p:' + TROCOU }); // voltou para o app da loja, com o mesmo token
 ok(eT.inscrito && eT.textos, 'quem voltou ao app da loja continua inscrito nos avisos de sempre');
-let pontos = ate('2026-05-10'), apple = [], quebrado = false;
+let pontos = ate('2026-05-10'), apple = [], quebrado = false, bc = null;
 const fake = async (url, o) => {
   url = String(url);
   if (url.includes('historico/ano.json')) return quebrado ? new Response('', { status: 500 }) : new Response(JSON.stringify({ versao: 1, pontos }), { status: 200 });
+  if (url.includes('olinda.bcb.gov.br')) return bc ? new Response(JSON.stringify({ value: bc }), { status: 200 }) : new Response('', { status: 500 });
   if (url.includes('push.apple.com')) { apple.push({ tk: url.split('/').pop(), b: JSON.parse(o.body) }); return new Response('', { status: 200 }); }
   return new Response('', { status: 404 });
 };
@@ -77,4 +78,15 @@ ok(mt.p === 1 && mt.a.length === 1 && !('p' in ml), 'a marca de teste não mexe 
 // quem já estava no TestFlight ganha a marca só de abrir o app
 await post('/estado', { endpoint: 'apns:p:' + LOJA, previa: true });
 ok([...mapa.values()].map((x) => x.m).find((x) => x && x.s && x.s.apns === LOJA).p === 1, 'quem já tinha os avisos ligados passa a receber ao abrir a versão de teste');
+// 6) 21/12: o arquivo do ano atrasou horas; o servidor pega a PTAX final direto no Banco Central, nunca a parcial
+mapa.delete('estado:caro'); apple = []; pontos = ate('2026-05-08');
+const bol = (d, h, v, t) => ({ cotacaoCompra: v, cotacaoVenda: v, dataHoraCotacao: d + ' ' + h, tipoBoletim: t }), V11 = P.find((x) => x.d === '2026-05-11').v;
+bc = [bol('2026-05-08', '13:03:00', 5, 'Fechamento'), bol('2026-05-11', '10:03:00', 4.5, 'Abertura')]; await as('2026-05-11T13:01'); ok(apple.length === 0, 'só a parcial do dia: não avisa');
+bc = null; await as('2026-05-11T13:05'); ok(apple.length === 0, 'Banco Central fora do ar: não avisa e tenta de novo');
+bc = [bol('2026-05-11', '10:03:00', 4.5, 'Abertura'), bol('2026-05-11', '13:03:00', V11, 'Fechamento')]; await as('2026-05-11T13:10');
+ok(apple.length >= 1 && /R\$ 4,897/.test(apple[0].b.aps.alert.body), 'arquivo atrasado: o aviso sai com a PTAX final do Banco Central');
+const nC = apple.length; await as('2026-05-11T13:15'); ok(apple.length === nC, 'e não repete');
+const cons = { dia: '2026-05-11', ptax: { USD: { boletins: [{ tipo: 'parcial', venda: 4.5 }, { tipo: 'final', venda: V11 }], anterior: { dia: '2026-05-08', venda: 5 } } } };
+[ate('2026-05-07'), ate('2026-05-08'), ate('2026-05-11')].forEach((l) => ok(JSON.stringify(S.juntar(l, S.daConsulta(cons)).slice(-2).map((x) => [x.d, x.v])) === JSON.stringify(completar(l, cons.ptax.USD, '2026-05-11').slice(-2).map((x) => [x.d, x.v])), 'app e servidor completam a lista igual (' + l.at(-1).d + ')'));
+ok(S.daConsulta(null).length === 0 && S.daConsulta({ ptax: { USD: null } }).length === 0, 'sem resposta, a lista fica como está');
 console.log(falhas ? falhas + ' falha(s)' : 'tudo ok'); process.exit(falhas ? 1 : 0);

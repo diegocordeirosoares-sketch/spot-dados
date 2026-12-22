@@ -1,0 +1,17 @@
+@font-face{font-family:"Plex Serif";src:url(../app/fontes/plex-serif-300.woff2) format("woff2");font-weight:300;font-display:swap}
+@font-face{font-family:Manrope;src:url(../app/fontes/manrope-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Manrope;src:url(../app/fontes/manrope-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:Manrope;src:url(../app/fontes/manrope-600.woff2) format("woff2");font-weight:600;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;background:#0E0F11;color:#E9EDF2;font:400 16px/1.45 Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{min-height:100vh;min-height:100dvh;max-width:440px;margin:0 auto;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 18px) 24px calc(env(safe-area-inset-bottom,0px) + 18px)}
+.marca{height:30px;width:auto;align-self:flex-start}
+.meio{flex:1;display:flex;flex-direction:column;justify-content:center;padding:20px 0}
+#spot{width:128px;margin-bottom:28px}#spot svg{display:block;width:100%;height:auto;overflow:visible}
+h1{margin:0;font:300 34px/1.15 "Plex Serif",Georgia,serif;letter-spacing:-.4px;color:#F2F3F4;overflow-wrap:anywhere;text-wrap:balance}
+p{margin:16px 0 0;font-size:17.5px;line-height:1.45;color:#C9CDD2}
+.bt{display:grid;place-items:center;height:54px;border-radius:999px;background:#2FA866;color:#fff;font-weight:600;text-decoration:none}
+.leve{display:grid;place-items:center;min-height:48px;color:#C9CDD2;font-size:15px;font-weight:500;text-underline-offset:3px}
+small{display:block;margin-top:6px;text-align:center;font-size:12px;line-height:1.45;color:#8C939C}
+/* iPhone SE com a barra do Safari: tudo numa tela */
+@media (max-height:600px){#spot{width:88px;margin-bottom:16px}.meio{padding:10px 0}h1{font-size:29px}p{margin-top:10px;font-size:16px}.bt{height:50px}.leve{min-height:44px}}

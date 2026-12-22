@@ -34,5 +34,18 @@
     var baixo = r.nivel === 'barato', n = Math.round((baixo ? 1 - r.pos : r.pos) * 10);
     return 'Mais ' + (baixo ? 'baixo' : 'alto') + ' que em ' + (n >= 10 ? 'quase todos os' : n + ' de cada 10') + ' dias dos últimos 12 meses';
   }
-  raiz.SpotCaro = { ler: ler, recorde: recorde, limpos: limpos, rotulo: rotulo, apoio: apoio, JANELA: JANELA, INTERVALO: INTERVALO };
+  // resposta do servidor (/consulta) -> pontos do Banco Central: a PTAX final do dia e a do dia útil anterior (parcial não entra)
+  function daConsulta(c) {
+    var u = c && c.ptax && c.ptax.USD, f = u && (u.boletins || []).filter(function (b) { return b.tipo === 'final'; })[0], l = [];
+    if (u && u.anterior) l.push({ d: u.anterior.dia, v: u.anterior.venda });
+    if (f) l.push({ d: c.dia, v: f.venda });
+    return limpos(l);
+  }
+  // põe no fim da lista só o que é mais novo que o último dia dela
+  function juntar(p, novos) {
+    var l = (Array.isArray(p) ? p : []).slice();
+    limpos(novos).forEach(function (x) { if (!l.length || x.d > l[l.length - 1].d) l.push(x); });
+    return l;
+  }
+  raiz.SpotCaro = { daConsulta: daConsulta, juntar: juntar, ler: ler, recorde: recorde, limpos: limpos, rotulo: rotulo, apoio: apoio, JANELA: JANELA, INTERVALO: INTERVALO };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

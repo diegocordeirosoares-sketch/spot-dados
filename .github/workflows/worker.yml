@@ -3,7 +3,7 @@ name: Publicar servidor de avisos
 on:
   push:
     branches: [main]
-    paths: ['worker/**', '.github/workflows/worker.yml']
+    paths: ['worker/**', 'convite/nome.js', '.github/workflows/worker.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,5 +24,15 @@ jobs:
           command: deploy
       - name: Conferir se respondeu
         run: sleep 5 && curl -fsS https://spot-avisos.mesadecambio.workers.dev/
+      # 21/12: quantos @ já reservados cairiam na trava de palavrão. Só o número: o registro é público e nenhum @ aparece nele
+      - name: Contar @ na trava (sem mostrar nenhum)
+        continue-on-error: true
+        working-directory: worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx --yes wrangler@4 kv key list --binding INSCRICOES --remote --prefix arroba: > /tmp/a.json 2>/dev/null
+          node ../ferramentas/contar_arrobas.mjs /tmp/a.json
       - name: Diagnóstico dos avisos
         run: curl -fsS https://spot-avisos.mesadecambio.workers.dev/diag

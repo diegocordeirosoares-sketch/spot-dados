@@ -32,7 +32,7 @@ export function montarPtax(valores, dia) {
   return { boletins, anterior: ant ? { venda: +ant.cotacaoVenda, dia: ant.dataHoraCotacao.slice(0, 10) } : null };
 }
 
-async function ptaxMoeda(moeda, dia, fetcher) {
+export async function ptaxMoeda(moeda, dia, fetcher) {
   const u = OLINDA + "?@moeda='" + moeda + "'&@dataInicial='" + mdY(menosDias(dia, 10)) + "'&@dataFinalCotacao='" + mdY(dia) + "'&$format=json&$top=200";
   const r = await fetcher(u, { headers: { Accept: 'application/json', 'User-Agent': 'spot-avisos' } });
   if (!r.ok) throw new Error('bc ' + r.status);
