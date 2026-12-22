@@ -90,6 +90,13 @@ Vale para toda sequência de imagens (Stories 1080x1920 e feed 1080x1350) feita 
 - Palavrão se compara com a palavra inteira, nunca com um pedaço. Nome real barrado por engano é erro: entra na lista `REAIS` de `ferramentas/teste-convite.js` junto com a correção.
 - O @ do perfil usa a mesma lista, no servidor (`worker/src/conta.js` importa `convite/nome.js`): vale também para a loja. @ que já existe não é apagado; a publicação conta quantos cairiam na trava e mostra só o número (`ferramentas/contar_arrobas.mjs`).
 
+## Gráfico da Agora: só os pontos (21/12/2026, versão de teste)
+
+- Nada de linha reta, hora ou nome de acontecimento no gráfico. Ficam os pontos em cima da linha do dólar, a linha do alerta e o microfone pequeno do áudio.
+- Dado novo: o $pot desce até perto do ponto e diz o que saiu, uma vez por abertura do app. Ele e o balão não cobrem a linha, os pontos nem os números; o que não cabe encolhe (só o nome do dado).
+- O toque no ponto abre o Story daquele dado. A dica "Toque num ponto..." é rara (5 dias de folga, 6 ao todo), para depois do primeiro toque e nunca divide o dia com outro lembrete.
+- **Teste obrigatório:** `ferramentas/teste-grafico-pontos.js` (iPhone 16 e SE).
+
 ## O @ e a conta (22/12/2026)
 
 - Com e-mail confirmado, o @ é da conta, não do aparelho (`worker/src/conta.js`: `arroba:<@>.c` = conta dona; `conta.arr` = o @ dela). Entrar com o e-mail em qualquer celular traz o @. O servidor decide; o apelido escrito pelo app nunca prova que o @ é de alguém, só a chave que o reservou.

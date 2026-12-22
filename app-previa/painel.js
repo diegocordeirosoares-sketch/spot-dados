@@ -1178,7 +1178,7 @@
   // "Ver no gráfico" (Diego): fecha os Stories e mostra o ponto do item no gráfico da Agora
   function piscarPontoAg3(id, midia) {
     if (!id) return; var q = window.CSS && CSS.escape ? CSS.escape(id) : id;
-    var els = document.querySelectorAll(midia ? '#p-agora [data-midia="' + q + '"]' : '#fig .fato[data-id="' + q + '"], #p-agora .ag3-marco[data-fato="' + q + '"]'); if (!els.length) return;
+    var els = document.querySelectorAll(midia ? '#p-agora [data-midia="' + q + '"]' : '#fig .fato[data-id="' + q + '"]'); if (!els.length) return;
     els.forEach(function (el) { el.classList.remove('ag3-pisca'); void el.getBoundingClientRect(); el.classList.add('ag3-pisca'); setTimeout(function () { el.classList.remove('ag3-pisca'); }, 2600); });
   }
   // tocar passa de tela em tela; deslizar (assunto = true) vai direto ao próximo assunto, como nos Stories do Instagram
@@ -1216,60 +1216,164 @@
   // 20/12 (Diego): quando sai um dado, o $pot pequeno vai para o lado do ponto do dado no gráfico, depois para o texto do
   // último dado, e volta ao último preço. Faz isso enquanto a pessoa não tocou no texto ou no ponto (convite para tocar).
   var CANDLE_AG3 = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3.5v3M8 16v4.5"/><rect x="5.5" y="6.5" width="5" height="9.5" rx="1.2"/><path d="M16 7v3.5M16 17.5v3"/><rect x="13.5" y="10.5" width="5" height="7" rx="1.2" fill="currentColor"/></svg>';
-  var tGuiaAg3 = [];
-  function guiarAg3() {
-    tGuiaAg3.forEach(clearTimeout); tGuiaAg3 = [];
-    var passo = function (alvo, ms) { tGuiaAg3.push(setTimeout(function () { if (estado.aba !== 'agora' || !AG3 || telaSimples()) return; web.alvoAg3 = alvo; colocarSpot(); }, ms)); };
-    var idU = idUltAg3(estado.dados || {}).replace(/^ult:/, ''), temPonto = !!document.querySelector('#fig .fato[data-id="' + (window.CSS && CSS.escape ? CSS.escape(idU) : idU) + '"]');
-    if (temPonto) { passo('ponto', 1200); passo('texto', 4800); passo(null, 8400); } else { passo('texto', 1200); passo(null, 4800); }
+  // 21/12 (Diego): ele desce até perto do ponto e DIZ o que saiu, num balão pequeno, sem cobrir a linha nem os números.
+  // Uma visita por dado a cada abertura do app (a tela se refaz a cada cotação e ele não pode repetir sem parar).
+  var tGuiaAg3 = [], visitouAg3 = {}, falaPt = null;
+  function pontoDoFato(id) { return document.querySelector('#p-agora #fig .fato[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"] .center'); }
+  function semVezAg3() { return estado.aba !== 'agora' || !AG3 || telaSimples() || ocupado() || !!ST_AG3 || !!document.querySelector('.rc-fundo, .sroda, .tour, #p-agora .fita-graf.arrastando'); }
+  function falaDoDadoAg3(id) {
+    var f = fatosDoDia(estado.dados).filter(function (x) { return String(x.id) === String(id); })[0]; if (!f) return null;
+    var fr = semEmoji(String(f.frase || '')).split(/\s*;\s*|\s+\(|\.\s+/)[0].replace(/[.\s]+$/, '');
+    return { id: String(id), rot: 'Saiu às ' + horaDe(f.em).replace(/h00$/, 'h'), t: semEmoji(f.titulo || ''), s: fr && fr.length <= 72 ? fr : '' };
   }
+  function guiarAg3() {
+    var idU = idUltAg3(estado.dados || {}).replace(/^ult:/, ''); if (!idU || visitouAg3[idU]) return;
+    tGuiaAg3.forEach(clearTimeout); tGuiaAg3 = [];
+    var depois = function (f, ms) { tGuiaAg3.push(setTimeout(f, ms)); };
+    var texto = function () { web.alvoAg3 = 'texto'; fecharBalaoAg3(); depois(function () { web.alvoAg3 = null; colocarSpot(); }, 3600); };
+    var ir = function (n) {
+      if (visitouAg3[idU]) return;
+      if (semVezAg3()) { if (n < 60) depois(function () { ir(n + 1); }, 3000); return; } // espera a vez: outro balão, folha ou o dedo no gráfico
+      visitouAg3[idU] = 1;
+      var fala = pontoDoFato(idU) && falaDoDadoAg3(idU); if (!fala) return texto();
+      falarNoPonto(fala); depois(texto, 7000);
+    };
+    depois(function () { ir(0); }, 1200);
+  }
+  function falarNoPonto(fala) { falaPt = fala; web.alvoAg3 = 'ponto'; if (conversa) conversa.pausar(true); colocarSpot(); piscarPontoAg3(fala.id); }
+  function fecharBalaoAg3() {
+    var b = document.querySelector('.ag3-balao'); if (b) b.remove();
+    if (!falaPt) return; falaPt = null; if (web.alvoAg3 === 'ponto') web.alvoAg3 = null;
+    if (conversa) conversa.pausar(estado.aba !== 'agora' || pregaoParado(estado.dados)); colocarSpot();
+  }
+  // lugar do $pot pequeno e do balão dentro do gráfico: o mais perto do ponto em que nada fica coberto. Se o balão inteiro
+  // não cabe, vai só o nome do dado; se nem isso cabe, vai só o $pot (a fala do alto já conta o dado)
+  function lugarNoGrafAg3(r, v) {
+    var gf = document.querySelector('#p-agora .fita-graf'), fig = gf && gf.querySelector('#fig'), e = estado.escAg3; if (!fig || !e) return null;
+    var cx = caixasGrafAg3(gf, '.ag3-tag, .ag3-mic, .ag3-anotar'), rf = fig.getBoundingClientRect(), px = r.left + r.width / 2, py = r.top + r.height / 2;
+    var x0 = rf.left + 4, x1 = rf.left + e.W - 4, y0 = rf.top - 10, y1 = rf.top + e.H - e.pb + 2, vagas = [];
+    for (var y = y0; y <= y1 - v.h; y += 4) for (var x = x0; x <= x1 - v.w; x += 4) {
+      var dist = Math.hypot(Math.max(x - px, 0, px - x - v.w), Math.max(y - py, 0, py - y - v.h));
+      if (dist <= 110 && !bateAg3(cx, x, y, v.w, v.h)) vagas.push({ x: x, y: y, d: dist });
+    }
+    vagas.sort(function (a, b) { return a.d - b.d; });
+    var b = falaPt && document.querySelector('.ag3-balao'); if (!b) return vagas[0] || null;
+    // perto do ponto, com o resultado do dado e sem passar por cima da linha do alerta; se não cabe, só o nome do dado
+    var cxA = cx.slice(); gf.querySelectorAll('#fig .aviso-lin').forEach(function (l) { var q = l.getBoundingClientRect(); cxA.push([q.left, q.top - 2, q.right, q.bottom + 2]); });
+    var cheio = [[230, ''], [206, ''], [176, ''], [150, '']], curto = [[215, 'curto'], [176, 'curto'], [140, 'curto']], achou = null;
+    [[34, cxA, cheio], [70, cxA, cheio], [34, cxA, curto], [110, cxA, curto], [70, cx, cheio], [110, cx, curto]].some(function (t) { return t[2].some(function (j) {
+      b.className = 'ag3-balao ' + j[1]; b.style.width = 'max-content'; b.style.maxWidth = j[0] + 'px';
+      var w = Math.ceil(b.offsetWidth), h = b.offsetHeight;
+      for (var k = 0; k < vagas.length && vagas[k].d <= t[0]; k++) {
+        var g = vagas[k], dx = g.x + v.w + 5, ex = g.x - w - 5, meio = g.y + v.h / 2 - h / 2, cima = g.y - h - 3,
+          ps = [[dx, meio], [dx, g.y + v.h - h], [dx, g.y], [ex, meio], [ex, g.y + v.h - h], [ex, g.y], [g.x + v.w / 2 - w / 2, cima], [g.x + v.w - w, cima], [x1 - w, cima], [g.x, cima]];
+        for (var i = 0; i < ps.length; i++) { var bx = ps[i][0], by = ps[i][1];
+          if (by === cima && (bx > g.x + v.w - 12 || bx + w < g.x + 12)) continue; // em cima, o balão precisa ficar sobre ele
+          if (bx >= x0 && bx + w <= x1 && by >= y0 && by + h <= y1 && !bateAg3(t[1], bx, by, w, h)) { achou = { x: g.x, y: g.y, bx: bx, by: by }; return true; } }
+      }
+      return false;
+    }); });
+    if (!achou) { b.classList.add('sem-lugar'); return vagas[0] || null; }
+    b.style.left = achou.bx.toFixed(1) + 'px'; b.style.top = achou.by.toFixed(1) + 'px'; return achou;
+  }
+  function balaoAg3() {
+    var b = document.querySelector('.ag3-balao'); if (!falaPt) { if (b) b.remove(); return; }
+    if (b && b.dataset.id === falaPt.id) return;
+    if (b) b.remove();
+    b = document.createElement('button'); b.type = 'button'; b.className = 'ag3-balao'; b.dataset.id = falaPt.id; b.setAttribute('aria-live', 'polite');
+    b.innerHTML = (falaPt.rot ? '<small>' + esc(falaPt.rot) + '</small>' : '') + '<b>' + esc(falaPt.t) + '</b>' + (falaPt.s ? '<span>' + esc(falaPt.s) + '</span>' : '');
+    document.body.appendChild(b);
+  }
+  document.addEventListener('click', function (e) { if (falaPt && e.target.closest && e.target.closest('.ag3-balao')) { e.stopPropagation(); abrirPontoAg3(falaPt.id); } }, true);
+  // qualquer outro toque dispensa o balão (menos no ponto, que abre o Story, e no próprio $pot)
+  document.addEventListener('pointerdown', function (e) { if (falaPt && e.target.closest && !e.target.closest('.ag3-balao, .sw, #fig .fato')) fecharBalaoAg3(); }, true);
   function vistoAg3() {
     var d = estado.dados; if (!d || !AG3) return; var id = idUltAg3(d); if (!id || !ultNovoAg3(d)) return;
     try { localStorage.setItem('spot-ag3-visto', id); } catch (x) {}
-    tGuiaAg3.forEach(clearTimeout); tGuiaAg3 = []; web.alvoAg3 = null;
+    tGuiaAg3.forEach(clearTimeout); tGuiaAg3 = []; fecharBalaoAg3(); web.alvoAg3 = null;
     document.querySelectorAll('.ag3-novo').forEach(function (el) { el.classList.remove('ag3-novo'); }); colocarSpot();
   }
   document.addEventListener('click', function (e) { if (AG3 && e.target.closest && e.target.closest('.ag3-pq, #fig .fato')) vistoAg3(); }, true);
   // o $pot do gráfico fica no último preço do Dia (círculo .agora-pt); nos outros períodos ele procura um lugar livre
-  // 20/12 (proposta aprovada): os marcos do dia ficam no alto do gráfico, com a hora e o nome, e um fio até o ponto
-  // (o áudio do Diego igual ao dado: "9h03 · Áudio do Diego"); o fechamento das 17h fica marcado à direita
-  function marcosAg3() {
+  // 21/12 (Diego: "as linhas retas que avisam os acontecimentos complicam a cabeça do usuário"): saíram os marcos do alto,
+  // com hora, nome e fio. Ficam os pontos em cima da linha do dólar, a linha do alerta e o microfone pequeno do áudio.
+  // caixas do que não pode ser coberto no gráfico (na tela): letras, pontos, etiquetas e a linha, amostrada de 4 em 4 px
+  function caixasGrafAg3(gf, mais) {
+    var cx = [], sv = gf.querySelector('#fig svg'), por = function (e, f) { var r = e.getBoundingClientRect(); if ((r.width || r.height) && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).display !== 'none') cx.push([r.left - f, r.top - f, r.right + f, r.bottom + f]); };
+    if (!sv) return cx;
+    sv.querySelectorAll('text:not(.num-fato), .aviso-tag rect, .tag-valor rect, .market-point .center, .agora-pt, .ano-ext').forEach(function (e) { por(e, 2); });
+    var m = sv.getScreenCTM();
+    sv.querySelectorAll('path.linha, path.linha-espera').forEach(function (ln) {
+      var tot = 0; try { tot = ln.getTotalLength(); } catch (e) {} if (!tot || !m) return;
+      for (var d = 0; d <= tot; d += 4) { var q = ln.getPointAtLength(d), x = m.a * q.x + m.c * q.y + m.e, y = m.b * q.x + m.d * q.y + m.f; cx.push([x - 3, y - 3, x + 3, y + 3]); }
+    });
+    gf.querySelectorAll(mais || '.ag3-tag').forEach(function (e) { por(e, 2); });
+    return cx;
+  }
+  function bateAg3(cx, x, y, w, h) { return cx.some(function (c) { return x < c[2] && x + w > c[0] && y < c[3] && y + h > c[1]; }); }
+  // o áudio do Diego: a capa do microfone, menor, encostada no ponto da hora dele (em cima, embaixo ou um pouco ao lado),
+  // sem cobrir a linha, os pontos nem os números
+  function microfoneAg3() {
     var gf = document.querySelector('#p-agora .fita-graf'), fig = gf && gf.querySelector('#fig'), e = estado.escAg3, d = estado.dados;
     var old = gf && gf.querySelector('.ag3-marcos'); if (old) old.remove();
-    if (!gf || !fig || !e || !d || estado.fita !== 'dia') return;
-    var rg = gf.getBoundingClientRect(), rf = fig.getBoundingClientRect(), ox = rf.left - rg.left, oy = rf.top - rg.top;
-    var X = function (h) { return ox + e.pl + (h - e.h0) / (e.h1 - e.h0) * (e.W - e.pl - e.pr); };
-    var itens = [];
-    fig.querySelectorAll('.fato[data-id]').forEach(function (g) {
-      var f = fatosDoDia(d).filter(function (x) { return String(x.id) === g.getAttribute('data-id'); })[0], c = g.querySelector('.center'); if (!f || !c) return;
-      var rc = c.getBoundingClientRect();
-      itens.push({ x: rc.left + rc.width / 2 - rg.left, y: rc.top + rc.height / 2 - rg.top, hora: horaDe(f.em).replace(/h00$/, 'h'), nome: f.nomeCurto || f.titulo, attr: 'data-fato="' + esc(f.id) + '"', novo: estado.falaFato === String(f.id) });
-    });
+    if (!gf || !fig || !e || !d || estado.fita !== 'dia' || !ARRASTE || !ARRASTE.pts.length) return;
+    var rg = gf.getBoundingClientRect(), rf = fig.getBoundingClientRect(), pts = ARRASTE.pts, cx = caixasGrafAg3(gf), html = '';
     midiaDoDia(hojeData(d)).filter(function (m) { return m.tipo === 'audio'; }).forEach(function (m) {
       var h = horaNum(m.em); if (h < e.h0 || h > e.h1) return;
-      itens.push({ x: X(h), y: null, hora: horaDe(m.em).replace(/h00$/, 'h'), nome: 'Áudio do Diego', attr: 'data-midia="' + esc(m.id) + '"' });
+      var x = Math.max(pts[0].x, Math.min(pts[pts.length - 1].x, e.pl + (h - e.h0) / (e.h1 - e.h0) * (e.W - e.pl - e.pr))), y = yNaLinha(pts, x);
+      var X = rf.left + x, Y = rf.top + y, w = 20, a = 26, lugar = null;
+      var base = rf.top + e.H - e.pb - a - 1, topo = rf.top + 2, dir = rf.left + e.W - e.pr - w;
+      for (var dist = 8; dist <= 64 && !lugar; dist += 4) [0, 14, -14, 26, -26, 40, -40, 56, -56].some(function (dx) {
+        return [Y - dist - a, Y + dist].some(function (ty) {
+          var tx = Math.max(rf.left + 3, Math.min(dir, X - w / 2 + dx));
+          if (ty < topo || ty > base || bateAg3(cx, tx, ty, w, a)) return false;
+          lugar = { x: tx, y: ty }; return true;
+        });
+      });
+      if (!lugar) lugar = { x: Math.max(rf.left + 3, Math.min(dir, X - w / 2)), y: Y - 8 - a < topo ? Math.min(base, Y + 8) : Y - 8 - a };
+      var lx = lugar.x - rg.left, ly = lugar.y - rg.top, py = Y - rg.top, px = X - rg.left, cima = ly + a < py, y0 = cima ? ly + a : ly, x0 = lx + w / 2;
+      html += '<svg class="ag3-mic-fio" aria-hidden="true"><line x1="' + x0.toFixed(1) + '" y1="' + y0.toFixed(1) + '" x2="' + px.toFixed(1) + '" y2="' + py.toFixed(1) + '"/><circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="2.5"/></svg>' +
+        '<button type="button" class="ag3-mic" data-midia="' + esc(m.id) + '" style="left:' + lx.toFixed(1) + 'px;top:' + ly.toFixed(1) + 'px" aria-label="Áudio do Diego às ' + horaDe(m.em) + ': ' + esc(m.titulo) + '"><i aria-hidden="true"></i></button>';
     });
-    var agH = horaNum(new Date().toISOString()), hoje = F.dataISO(new Date().toISOString()) === hojeData(d);
-    var fecha = hoje && agH < 17 && e.h1 >= 17 ? X(17) : null;
-    itens.sort(function (a, b) { return a.x - b.x; });
-    var topo = oy + 6, base = oy + e.H - e.pb, html = '';
-    itens.forEach(function (it, i) {
-      html += '<i class="ag3-fio" style="left:' + it.x.toFixed(1) + 'px;top:' + (topo + 4) + 'px;height:' + Math.max(0, (it.y != null ? it.y : base) - topo - 4).toFixed(1) + 'px"></i>' +
-        '<button type="button" class="ag3-marco' + (it.novo ? ' ag3-m-novo' : '') + '" ' + it.attr + ' style="left:' + it.x.toFixed(1) + 'px;top:' + topo + 'px"><i></i><span><small>' + esc(it.hora) + '</small>' + esc(it.nome) + '</span></button>';
+    if (html) gf.insertAdjacentHTML('beforeend', '<div class="ag3-marcos">' + html + '</div>');
+  }
+  function yNaLinha(pts, x) {
+    if (x <= pts[0].x) return pts[0].y;
+    for (var i = 1; i < pts.length; i++) if (x <= pts[i].x) { var a = pts[i - 1], b = pts[i]; return b.x === a.x ? b.y : a.y + (b.y - a.y) * (x - a.x) / (b.x - a.x); }
+    return pts[pts.length - 1].y;
+  }
+  // "Anotar alerta" procura um canto livre: ele não fica em cima da linha nem de um ponto (o ponto precisa aceitar o toque)
+  function lugarAnotarAg3(gf, an) {
+    an.style.left = an.style.top = an.style.bottom = ''; var e = estado.escAg3, r = an.getBoundingClientRect(); if (!e || !r.width) return;
+    var rf = gf.querySelector('#fig').getBoundingClientRect(), rg = gf.getBoundingClientRect(), cx = caixasGrafAg3(gf, '.ag3-tag, .ag3-mic'), x1 = rf.left + e.W - e.pr - r.width - 4;
+    [rf.top + e.H - e.pb - r.height - 6, rf.top + 4].some(function (y) {
+      for (var x = rf.left + 26; x <= x1; x += 8) if (!bateAg3(cx, x, y, r.width, r.height)) { an.style.left = (x - rg.left).toFixed(1) + 'px'; an.style.top = (y - rg.top).toFixed(1) + 'px'; an.style.bottom = 'auto'; return true; }
+      return false;
     });
-    if (fecha != null) html += '<i class="ag3-fio ag3-fio-f" style="left:' + fecha.toFixed(1) + 'px;top:' + (topo + 4) + 'px;height:' + (base - topo - 4).toFixed(1) + 'px"></i><span class="ag3-marco ag3-fecha" style="right:' + (gf.clientWidth - fecha - 4).toFixed(1) + 'px;top:' + topo + 'px"><i></i><span><small>17h</small>Fecha</span></span>';
-    gf.insertAdjacentHTML('beforeend', '<div class="ag3-marcos">' + html + '</div>');
-    // nomes que se encostam: fica o mais recente inteiro; o de antes mostra só a hora
-    var ms = [].slice.call(gf.querySelectorAll('.ag3-marcos .ag3-marco')), lim = gf.clientWidth;
-    for (var i = ms.length - 1; i >= 0; i--) {
-      var r = ms[i].getBoundingClientRect(), dir = i < ms.length - 1 ? ms[i + 1].getBoundingClientRect().left - 6 : rg.right;
-      if (r.right > dir) ms[i].classList.add('ag3-so-hora');
-    }
+  }
+  // Tocar no ponto (Diego: "ele conta o que aconteceu") abre o Story daquele dado. Com dois pontos vizinhos, ou o ponto ao
+  // lado do microfone, vale o mais perto do dedo. Sem Story para o fato, fica a marca de antes (hora, taxa e variação).
+  function chaveFatoAg3(id) {
+    var d = estado.dados, dia = d && hojeData(d), f = d && fatosDoDia(d).filter(function (x) { return String(x.id) === String(id); })[0]; if (!f) return null;
+    var ks = (f.textoId ? ['tx:' + dia + ':' + String(f.textoId).replace(/^dg-/, '')] : []).concat('ft:' + dia + ':' + f.id);
+    var sl = slidesMesaAg3(dia); return ks.filter(function (k) { return sl.some(function (s) { return s.chave === k; }); })[0] || null;
+  }
+  function abrirPontoAg3(id) {
+    var k = chaveFatoAg3(id); if (!k) return false;
+    conta('toque/ag3-ponto'); usou('ponto3'); fecharBalaoAg3(); vistoAg3(); abrirStoriesAg3(k, { dia: hojeData(estado.dados) }); return true;
+  }
+  function tocouPontoAg3(e) {
+    if (!AG3 || estado.fita !== 'dia' || !e.target.closest) return false;
+    var alvo = e.target.closest('#p-agora #fig .fato, #p-agora .ag3-mic'); if (!alvo) return false;
+    if (e.clientX || e.clientY) { var m = 1e9; document.querySelectorAll('#p-agora #fig .fato .center, #p-agora .ag3-mic').forEach(function (c) {
+      var r = c.getBoundingClientRect(), dd = Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom)); if (dd < m) { m = dd; alvo = c.closest('.fato') || c; } }); }
+    if (alvo.dataset.midia) { conta('toque/audio-grafico'); marcarAberto('md:' + alvo.dataset.midia); abrirMidia(alvo.dataset.midia); return true; }
+    return abrirPontoAg3(alvo.dataset.id);
   }
   function posSpotAg3() {
-    try { marcosAg3(); } catch (x) {}
+    try { microfoneAg3(); } catch (x) {}
     var gf = document.querySelector('#p-agora .fita-graf'), pt = gf && gf.querySelector('#fig .agora-pt'), tg = gf && gf.querySelector('.ag3-tag'), an = gf && gf.querySelector('.ag3-anotar');
-    if (an) an.style.display = estado.fita === 'dia' ? '' : 'none';
+    if (an) { an.style.display = estado.fita === 'dia' ? '' : 'none'; if (estado.fita === 'dia') try { lugarAnotarAg3(gf, an); } catch (x) {} }
     if (!tg) return;
     var old = gf.querySelector('.ag3-guia'); if (old) old.remove();
     if (!pt || estado.fita !== 'dia') { tg.style.display = 'none'; return; }
@@ -1471,7 +1575,7 @@
   var PASSOS_AG3 = [
     { alvo: '.ag3-pq', aba: 'agora', t: 'Por que mexeu?', x: 'Aqui eu conto, em poucas linhas, por que o dólar mexeu hoje. Quando sai algo novo, eu aviso.' },
     { alvo: '.ag3-ent-ir', aba: 'agora', t: 'O dia em sequência', x: 'Toque na seta e eu mostro o dia como Stories: o que a Mesa publicou e, depois, a agenda.' },
-    { alvo: '.ag3-b-dolar', aba: 'agora', t: 'O dólar agora', x: 'A taxa, a linha do dia e os marcos de cada dado e do áudio do Diego. A etiqueta clara à direita é o dólar de agora.' },
+    { alvo: '.ag3-b-dolar', aba: 'agora', t: 'O dólar agora', x: 'A taxa e a linha do dia. Cada ponto é algo que aconteceu: toque nele e eu conto. A etiqueta clara à direita é o dólar de agora.' },
     { alvo: '.ag3-anotar, .graf-alerta', aba: 'agora', t: 'Seu alerta', x: 'Escolha um preço e eu te aviso quando o dólar chegar lá, mesmo com o app fechado.' },
     { alvo: '.ag3-obj', aba: 'agora', t: 'Meu objetivo', x: 'Sua conta em dólar: quanto dá em reais hoje e quanto mudou desde que você anotou.' },
     { alvo: '.cab-falar', aba: 'agora', t: 'Falar com a Mesa', x: 'Fale com a Mesa para assessorar você na sua operação.' },
@@ -1818,7 +1922,7 @@
   // O tique é Web Audio: no iPhone obedece à chave do silencioso; vibração só no Android (o Safari não tem).
   var ARRASTE = null, FIXAR_PONTO = function () { return false; };
   (function () {
-    var ini = null, ativo = false, ult = -1, ultFato = null, ac = null, tT = 0, segurar = null, engolirClique = false;
+    var ini = null, ativo = false, ult = -1, ultFato = null, ac = null, tT = 0, segurar = null, engolirClique = false, demorou = null;
     // 21/12 (Diego): o gráfico do Meu objetivo usa o mesmo tique ao passar o dedo
     window.spotTique = function () { tique(); };
     function tique() {
@@ -1873,13 +1977,15 @@
     function soltarFatoSel(fig) { fig.querySelectorAll('.fita-fato-g.sel').forEach(function (g) { if (g.dataset.id !== estado.selFato) g.classList.remove('sel'); }); }
     function acabar() {
       clearTimeout(segurar); segurar = null;
+      // 21/12: dedo que demora um pouco em cima do ponto, sem andar, ainda é toque (abre o Story), não arraste
+      if (AG3 && ativo && ini && ini.pt && !ini.andou && Date.now() - ini.t < 800) demorou = Date.now();
       if (ativo) { var fig = $('#fig'); if (fig) { fig.classList.remove('arrastando'); fig.querySelectorAll('.arr-guia,.arr-pt').forEach(function (e) { e.remove(); }); var gf = fig.closest('.fita-graf'); if (gf) { gf.classList.remove('arrastando'); var inf = gf.querySelector('.arr-info'); if (inf) inf.remove(); } soltarFatoSel(fig); } }
       ativo = false; ini = null; setTimeout(function () { engolirClique = false; }, 400); /* 12/12: no iPhone o clique depois do arraste chega tarde e marcava o ponto */
     }
     document.addEventListener('pointerdown', function (e) {
       var fig = e.target.closest && e.target.closest('#fig'); if (!EM_WEB || !fig || !ARRASTE || e.target.closest('.pend')) return;
       if (fixT) limpar();
-      ini = { x: e.clientX, y: e.clientY, fig: fig };
+      ini = { x: e.clientX, y: e.clientY, fig: fig, t: Date.now(), pt: !!e.target.closest('.fato') }; demorou = null;
       // dedo parado por um instante também começa (como no app de referência)
       segurar = setTimeout(function () { if (ini && !ativo) comecar(ini.fig, ini.x); }, 260);
     }, true);
@@ -1891,10 +1997,11 @@
         if (dx > 6 && dx > dy) { clearTimeout(segurar); comecar(ini.fig, e.clientX); }
         return;
       }
+      if (Math.abs(e.clientX - ini.x) > 6) ini.andou = true;
       mostrar(ini.fig, e.clientX);
     }, true);
     ['pointerup', 'pointercancel'].forEach(function (t) { document.addEventListener(t, function () { if (ini || ativo) acabar(); }, true); });
-    document.addEventListener('click', function (e) { if (engolirClique && e.target.closest && e.target.closest('#fig')) { e.stopPropagation(); e.preventDefault(); engolirClique = false; } }, true);
+    document.addEventListener('click', function (e) { if (demorou && Date.now() - demorou < 400) { demorou = null; engolirClique = false; return; } if (engolirClique && e.target.closest && e.target.closest('#fig')) { e.stopPropagation(); e.preventDefault(); engolirClique = false; } }, true);
   })();
   // 17/12 tarde (Diego, build 186: "minha imagem está sumindo do rodapé"): o fim das telas fica acima da barra de baixo pela
   // altura REAL dela (no iPhone a área da barra muda com o aparelho), não por um número fixo
@@ -2002,7 +2109,7 @@
     }
     // 10/12 (Diego: linha "achatada" perto da imagem de compartilhar): a linha começa logo abaixo da taxa de agora; a capa do áudio fica por cima
     // 20/12 (Agora nova, proposta aprovada): taxas na lateral DIREITA, com 3 casas; marcos com nome no alto
-    var pl = AG3 ? 14 : 36, pr = AG3 ? 50 : 14, pt = AG3 ? 58 : AG2 ? 52 : EM_WEB ? 64 : 22, pb = 22;
+    var pl = AG3 ? 14 : 36, pr = AG3 ? 50 : 14, pt = AG3 ? 48 : AG2 ? 52 : EM_WEB ? 64 : 22, pb = 22;
     if (EM_WEB) { var cm = $('#fita-midia'); if (cm) cm.innerHTML = ''; }
     if (!s.length) {
       // 07/12 (Diego: app sem informação de manhã): sem preço do dia ainda, nada quebra; avisa quando a linha começa
@@ -2051,7 +2158,7 @@
       g += '<line class="grade" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(t) + '" y2="' + Y(t) + '"/>';
       g += AG3 ? '<text class="eixo-d" x="' + (W - pr + 8) + '" y="' + (Y(t) + 3.5) + '" text-anchor="start">' + F.num(t, 3) + '</text>' : '<text x="' + (pl - 6) + '" y="' + (Y(t) + 3.5) + '" text-anchor="end">' + F.num(t, passo < 0.01 ? 3 : 2) + '</text>';
     }
-    for (var hx = h0, passoH = h1 - h0 > 9 ? 2 : 1; hx <= h1; hx += passoH) if (!EM_WEB || hx < h1 - 0.01) g += '<text x="' + X(hx) + '" y="' + (H - 4) + '" text-anchor="middle">' + hx + 'h</text>';
+    for (var hx = h0, passoH = h1 - h0 > 9 ? 2 : 1; hx <= h1; hx += passoH) if (!EM_WEB || AG3 || hx < h1 - 0.01) g += '<text x="' + X(hx) + '" y="' + (H - 4) + '" text-anchor="middle">' + hx + 'h</text>';
     if (c.fechamentoAnterior && c.fechamentoAnterior >= lo && c.fechamentoAnterior <= hi) g += '<line class="ontem" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(c.fechamentoAnterior) + '" y2="' + Y(c.fechamentoAnterior) + '"/>';
     var xMidia = EM_WEB ? midiaDoDia(hojeData(d)).map(function (m) { return X(Math.max(hs[0], Math.min(hs[hs.length - 1], horaNum(m.em)))); }) : [];
     var pts = s.map(function (p, i) { return [X(hs[i]), Y(p.valor)]; });
@@ -2076,7 +2183,13 @@
       return { f: f, v: valorEm(s, f.em), x: X(Math.max(h0, Math.min(h1, horaNum(f.em)))) };
     });
     // fatos no mesmo horário ficam lado a lado, sem uma bolinha cobrir a outra
-    marcas.forEach(function (m, i) { if (i && m.x - marcas[i - 1].x < 11) m.x = marcas[i - 1].x + 11; });
+    marcas.forEach(function (m, i) { m.x0 = m.x; if (i && m.x - marcas[i - 1].x < 11) m.x = marcas[i - 1].x + 11; });
+    // 21/12: sem os marcos do alto, o ponto precisa ficar EM CIMA da linha: o vizinho que andou não passa do último preço
+    // (o par recua junto) e a altura é a da linha no lugar onde o ponto ficou
+    if (AG3 && !preAb) { var pl2 = pts.map(function (q) { return { x: q[0], y: q[1] }; }), lx = pl2[pl2.length - 1].x;
+      for (var im = marcas.length - 1; im >= 0; im--) { marcas[im].x = Math.min(marcas[im].x, Math.max(lx, marcas[im].x0)); if (im < marcas.length - 1) marcas[im].x = Math.min(marcas[im].x, marcas[im + 1].x - 11); }
+      marcas.forEach(function (m) { m.y = yNaLinha(pl2, m.x); }); }
+    var yM = function (m) { return m.y != null ? m.y : Y(m.v); };
     var ult = s[s.length - 1], xu = pts[pts.length - 1][0], yu = pts[pts.length - 1][1];
     function tag(x, y, txt) {
       var tw = txt.length * 6.2 + 12, tx = x + 10, ty = y - 9;
@@ -2087,7 +2200,7 @@
     // 07/12 (Diego): máx/mín também não encostam no ponto de agora nem na etiqueta dele
     function caixaTag(x, y, txt) { var tw = String(txt).length * 6.2 + 12; return { x: x + 10 + tw > W - 2 ? x - 10 - tw : x + 10, y: y - 9 < 2 ? y + 9 : y - 9, w: tw, h: 18 }; }
     var evitarDia = lav.caixas.concat(AG2 ? [] : [caixaTag(xu, yu, cv(ult.valor))], [{ x: xu - 8, y: yu - 8, w: 16, h: 16 }]);
-    marcas.forEach(function (m) { var y = Y(m.v); evitarDia.push({ x: m.x - 7, y: y - 20, w: 14, h: 26 }); if (fsel && m.f.id === fsel.id) evitarDia.push(caixaTag(m.x, y, cv(Math.round(m.v * 1000) / 1000))); });
+    marcas.forEach(function (m) { var y = yM(m); evitarDia.push({ x: m.x - 7, y: y - 20, w: 14, h: 26 }); if (fsel && m.f.id === fsel.id) evitarDia.push(caixaTag(m.x, y, cv(Math.round(m.v * 1000) / 1000))); });
     if (!preAb) g += extremos(pts.map(function (q, i) { return [q[0], q[1], s[i].valor]; }), pl, W - pr, H - pb, 3, evitarDia);
     g += lav.tags;
     // ponto de agora, no fim da linha
@@ -2097,7 +2210,7 @@
     // quando a pessoa toca num ponto ou passa o dedo
     if (window.SPOT_TOPO !== 'antigo' && !AG2) g += tag(xu, yu, cv(ult.valor)).replace('class="tag-valor"', 'class="tag-valor tag-agora"');
     marcas.forEach(function (m, i) {
-      var on = !!(estado.selFato && fsel && m.f.id === fsel.id), y = Y(m.v), fala = !on && estado.falaFato === m.f.id;
+      var on = !!(estado.selFato && fsel && m.f.id === fsel.id), y = yM(m), fala = !on && estado.falaFato === m.f.id;
       var rot = horaDe(m.f.em) + ', ' + m.f.titulo + (m.f.frase ? ': ' + m.f.frase : '') + '. Dólar a ' + F.brl(m.v, 3);
       g += '<g class="market-point fato' + (on ? ' is-selected' : '') + (fala ? ' falando' : '') + (estado.acesos && estado.acesos[m.f.id] ? ' aceso' : '') + '" data-id="' + esc(m.f.id) + '" tabindex="' + (on ? 0 : -1) + '" role="button" aria-pressed="' + on + '" aria-label="' + esc(rot) + '" transform="translate(' + m.x.toFixed(1) + ' ' + y.toFixed(1) + ')">' +
         '<circle class="hit-zone" r="20"/>' + (fala ? '<circle class="halo-fala" r="10"/><circle class="ring-fala" r="7"/>' : '') +
@@ -4663,6 +4776,7 @@
     if (EM_WEB && e.target.closest('[data-painel]')) { folhaPainel(); return; }
     var pn = EM_WEB && e.target.closest('[data-pn]'); if (pn) { acaoPainel(pn.getAttribute('data-pn')); return; }
     var fi = e.target.closest('[data-fita]'); if (fi) { conta('toque/fita-' + fi.dataset.fita); trocarFita(fi.dataset.fita); return; }
+    if (e.target.closest('.ag3-mic') && tocouPontoAg3(e)) return;
     var md = e.target.closest('[data-midia]'); if (md) { conta('toque/' + (/^au-/.test(md.dataset.midia) ? 'audio' : 'video') + '-' + (md.closest('.fita-midia') ? 'grafico' : md.closest('#p-mesa') ? 'mesa' : 'lista')); marcarAberto('md:' + md.dataset.midia); if (AG3 && estado.dados && md.closest('#p-mesa')) setTimeout(function () { renderMesa3(estado.dados); }, 0); abrirMidia(md.dataset.midia); return; }
     var mf = e.target.closest('[data-mesa-filtro]'); if (mf) { conta('toque/mesa-filtro-' + mf.dataset.mesaFiltro); estado.mesaFiltro = mf.dataset.mesaFiltro; renderMesa(estado.dados); return; }
     var me = EM_WEB && e.target.closest('[data-mesa-enviar]'); if (me) { e.preventDefault(); e.stopPropagation(); conta('toque/mesa-linha-enviar'); enviarCartao(infoDaLinha(me.dataset.mesaEnviar)); return; }
@@ -4673,6 +4787,7 @@
     if (e.target.closest('[data-mesa-filtros]')) { estado.mesaFiltros = !estado.mesaFiltros; if (!estado.mesaFiltros) estado.mesaFiltro = 'tudo'; renderMesa(estado.dados); return; }
     var mfl = e.target.closest('[data-mesa-filtro]'); if (mfl) { estado.mesaFiltro = mfl.dataset.mesaFiltro; conta('toque/mesa-filtro/' + mfl.dataset.mesaFiltro); renderMesa(estado.dados); return; }
     var md = e.target.closest('[data-mesa-dia]'); if (md) { conta('toque/mesa-cartao-dia'); var alvo = document.getElementById('mesa-' + md.dataset.mesaDia); if (alvo) alvo.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
+    if (tocouPontoAg3(e)) return;
     var fl = e.target.closest('[data-fato]'); if (fl) { selecionarPonto(fl.dataset.fato); return; }
     var dpe = EM_WEB && e.target.closest('[data-dobra-per]');
     if (dpe) { estado.perAberto = !estado.perAberto; dpe.setAttribute('aria-expanded', estado.perAberto); var pst = $('.per-stats'); if (pst) pst.classList.toggle('recolhido', !estado.perAberto);
@@ -7215,8 +7330,8 @@
     // da fala; no passo do texto ele fica no lugar dele e dá uns pulinhos (ag3-chama), sem cobrir nada
     var slAg3 = document.getElementById('spot-slot'); if (slAg3) slAg3.classList.toggle('ag3-chama', estado.aba === 'agora' && AG3 && web.alvoAg3 === 'texto');
     if (estado.aba === 'agora' && AG3 && web.alvoAg3 === 'texto') return null;
-    if (estado.aba === 'agora' && AG3 && web.alvoAg3) { var idU = idUltAg3(estado.dados || {}).replace(/^ult:/, ''), alv = web.alvoAg3 === 'ponto' ? document.querySelector('#fig .fato[data-id="' + (window.CSS && CSS.escape ? CSS.escape(idU) : idU) + '"] .center') : document.querySelector('.ag3-pq-h b');
-      return alv && aVista(alv, 4) ? { el: alv, tipo: web.alvoAg3 === 'ponto' ? 'ponto' : 'texto' } : null; }
+    if (estado.aba === 'agora' && AG3 && web.alvoAg3) { var alv = falaPt && estado.fita === 'dia' && pontoDoFato(falaPt.id);
+      return alv && aVista(alv, 4) ? { el: alv, tipo: 'ponto' } : null; }
     if (estado.aba === 'agora' && AG3) return null; // 20/12: na Agora nova o $pot já fica ao lado da fala
     if (estado.aba === 'agora' && guiaAgora) { var cr = document.querySelector('#conversa .cv-linha .cv-rot'); return cr && aVista(cr, 30) ? { el: cr, tipo: 'agora' } : null; }
     // 21/12 (Diego): na Mesa e na Agenda novas, o $pot vai à 1ª linha ainda não vista (bolinha azul); ao ver, passa à próxima
@@ -7258,11 +7373,8 @@
     // Mesa: dentro da própria linha (nunca na de baixo), de preferência logo à esquerda da seta, na altura do título
     var lr = g.linha ? g.linha.getBoundingClientRect() : r;
     var ix = g.tipo === 'mesa' ? r.left - v.w - 6 : innerWidth - 18 - v.w, iy = g.tipo === 'mesa' ? r.top + r.height / 2 - v.h / 2 : r.top + r.height / 2 - v.h / 2;
-    // 20/12 (Agora nova): ao lado do ponto do dado (nunca em cima) e, no texto, logo à direita do rótulo "último dado"
-    if (g.tipo === 'ponto') { ix = r.right + 10; iy = r.top + r.height / 2 - v.h / 2; }
-    if (g.tipo === 'texto') { ix = r.right + 8; iy = r.top + r.height / 2 - v.h * .7; }
-    // é uma visita curta, para chamar o toque: fica exatamente ao lado, sem procurar vão
-    if (g.tipo === 'ponto' || g.tipo === 'texto') return { x: Math.max(6, Math.min(innerWidth - 6 - v.w, ix)) - v.ox, y: Math.max(rr.top + 6, Math.min(doca - 6 - v.h, iy)) - v.oy };
+    // 21/12: no lugar livre mais perto do ponto, com o balão do que saiu, sem cobrir a linha nem os números
+    if (g.tipo === 'ponto') { balaoAg3(); var lg = lugarNoGrafAg3(r, v); return lg ? { x: lg.x - v.ox, y: lg.y - v.oy } : null; }
     var y0 = Math.max(rr.top + 6, (g.tipo === 'mesa' ? lr.top + 2 : r.top - 70)), y1 = Math.min(doca - 6 - v.h, (g.tipo === 'mesa' ? lr.bottom - v.h - 2 : r.bottom + 70));
     var x0 = Math.max(6, (g.tipo === 'mesa' ? lr.left + lr.width * 0.45 : 6)), x1 = innerWidth - 6 - v.w, melhor = null;
     // 15/12 (Agora nova): a fala fica dentro do cartão "Entenda o movimento"; o $pot desce para dentro dele, à direita
@@ -7315,6 +7427,7 @@
     document.body.classList.toggle('spot-solto', !!web.pos);
     var guia = !web.pos && EM_WEB && !temChrome ? alvoGuia() : null;
     var flutua = !web.pos && EM_WEB && !temChrome && (!!guia || !slotVisivel());
+    if (!guia || guia.tipo !== 'ponto') { var bal3 = document.querySelector('.ag3-balao'); if (bal3) bal3.remove(); }
     spot.el.classList.toggle('flutua', flutua);
     if (web.pos || flutua) {
       // 10/12: o lugar do $pot no topo guarda a altura quando ele sai (o topo não encolhe nem pula)
@@ -7326,8 +7439,8 @@
         // 09/12 (Diego): parado, ele procura um vão livre; se não acha, diminui e procura de novo; se nem assim cabe, fica bem apagado
             spot.el.classList.remove('mini');
         var gp = null, ia = spot.el.classList.contains('guia');
-        if (guia) { spot.el.classList.add('mini', 'guia'); spot.el.classList.toggle('guia-ag', guia.tipo === 'agora'); gp = lugarPerto(guia); }
-        if (!gp) spot.el.classList.remove('mini', 'guia', 'guia-ag');
+        if (guia) { spot.el.classList.add('mini', 'guia'); spot.el.classList.toggle('guia-ag', guia.tipo === 'agora'); spot.el.classList.toggle('guia-pt', guia.tipo === 'ponto'); gp = lugarPerto(guia); }
+        if (!gp) spot.el.classList.remove('mini', 'guia', 'guia-ag', 'guia-pt');
         if (gp && (!ia || !web.guiaEl || web.guiaEl !== guia.el)) { spot.el.classList.remove('guia-chega'); void spot.el.offsetWidth; spot.el.classList.add('guia-chega'); }
         web.guiaEl = gp ? guia.el : null;
         var b = gp ? { x: gp.x, y: gp.y, cobrindo: false } : escolherLugar();
@@ -7351,7 +7464,7 @@
       spot.el.classList.remove('balao-esq');
       if (bal) { bal.style.left = (bl - esq) + 'px'; bal.style.right = 'auto'; bal.style.setProperty('--seta', Math.max(14, Math.min(bw - 28, esq + w / 2 - bl - 7)) + 'px'); }
     } else {
-      spot.el.classList.remove('solto', 'balao-cima', 'balao-esq', 'cobrindo', 'guia', 'mini', 'guia-chega', 'guia-ag'); web.guiaEl = null; spot.el.style.left = spot.el.style.top = '';
+      spot.el.classList.remove('solto', 'balao-cima', 'balao-esq', 'cobrindo', 'guia', 'mini', 'guia-chega', 'guia-ag', 'guia-pt'); web.guiaEl = null; spot.el.style.left = spot.el.style.top = '';
       var bal0 = spot.el.querySelector('.sw-balao'); if (bal0) { bal0.style.left = bal0.style.right = ''; bal0.style.removeProperty('--seta'); }
       var slot = $('#spot-slot'); if (slot && spot.el.parentNode !== slot) slot.appendChild(spot.el);
       if (slot) slot.style.minHeight = '';
@@ -7434,7 +7547,7 @@
   function eventoForte(e) { return FORTE.test((e.tipo || '') + ' ' + (e.titulo || '')); }
   function nomeEv(e) { return e.nomeCurto || String(e.titulo || '').replace(/\s*\(.*?\)\s*/g, ' ').trim(); }
   function frase1(t) { t = String(t || ''); var m = t.match(/^.*?[.!?](\s|$)/); return (m ? m[0] : t).trim(); }
-  function ocupado() { return !!document.querySelector('#folha:not([hidden]).aberta, .sr-menu, .sr-ini, .sent, .tour, .aviso-g, .ouvir') || document.hidden; }
+  function ocupado() { return !!document.querySelector('#folha:not([hidden]).aberta, .sr-menu, .sr-ini, .sent, .tour, .aviso-g, .ouvir, .ag3-balao') || document.hidden; }
   function recados(d) {
     if (!EM_WEB || !spot || !d || !d.agenda || (d.edicao && d.edicao.status === 'historical')) return;
     clearTimeout(recados.t); recados.t = setTimeout(function () { recados(estado.dados); }, 30000);
@@ -7451,6 +7564,8 @@
       } else if (!e.resultado && min > 0 && min <= 15 && !reg.ja[id + ':15']) cands.push({ k: id + ':15', e: e, tipo: '15', min: min });
       else if (!e.resultado && min > 15 && min <= 65 && !reg.ja[id + ':60']) cands.push({ k: id + ':60', e: e, tipo: '60', min: min });
     });
+    // 21/12 (Agora nova): quem conta o dado que saiu é o $pot, ao lado do ponto no gráfico; o recado com fundo desfocado não repete
+    if (AG3 && estado.aba === 'agora' && estado.fita === 'dia') cands = cands.filter(function (x) { if (x.tipo !== 'saiu' || !pontoDoFato(x.e.id)) return true; reg.ja[x.k] = agora; gravarRecados(reg); return false; });
     if (!cands.length) return;
     var c = cands.filter(function (x) { return x.fura; })[0] || cands[0];
     if (!c.fura && (reg.n >= 6 || agora - (reg.ult || 0) < 15 * 60000)) return;
@@ -7621,6 +7736,7 @@
   function podeLembrar() {
     if (!AG3 || !EM_WEB || !spot || !perfil()) return false;
     var g = regLemb(), hoje = hojeBR(), sem = maisDias(-6);
+    if (regDicaPt().dia === hoje) return false; // no dia da dica do ponto, nenhum lembrete
     return !(g.prox > hoje) && g.dias.filter(function (x) { return x >= sem; }).length < LEMB.porSemana && assuntosLemb().length > 0;
   }
   function mostrouLemb(k) { var g = regLemb(), hoje = hojeBR(); g.dias = g.dias.concat(hoje).slice(-4); g.prox = maisDias(sorteio(LEMB.folga[0], LEMB.folga[1])); if (k) g.ult[k] = hoje; gravarLemb(g); }
@@ -7692,6 +7808,34 @@
     };
     setTimeout(tentar, 9000);
   })();
+  // 21/12 (Diego: "de vez em quando ele avisa que se clicar no ponto do gráfico ele conta o que aconteceu"): rara, no máximo uma
+  // a cada 5 dias e 6 ao todo; para de vez quando a pessoa abre um ponto. Nunca no dia da entrada nem de outro lembrete,
+  // nem com áudio novo esperando ou dado novo a contar.
+  var DICA_PT = { folga: 5, total: 6 };
+  function regDicaPt() { var g = null; try { g = JSON.parse(localStorage.getItem('spot-dica-ponto')); } catch (e) {} return g || { n: 0, dia: '' }; }
+  function ultimoPontoAg3() { var ps = document.querySelectorAll('#p-agora #fig .fato'); for (var i = ps.length - 1; i >= 0; i--) if (chaveFatoAg3(ps[i].dataset.id)) return ps[i].dataset.id; return null; }
+  function podeDicaPt() {
+    if (!AG3 || !EM_WEB || !spot || !perfil() || jaUsou('ponto3')) return false;
+    var g = regDicaPt(), l = regLemb(), hoje = hojeBR();
+    if (Object.keys(visitouAg3).length) return false; // nesta abertura ele já contou um dado; a dica fica para outra
+    if (g.n >= DICA_PT.total || (g.dia && maisDias(-DICA_PT.folga) < g.dia)) return false;
+    return l.dias.indexOf(hoje) < 0 && !podeLembrar() && !podeAvisarAudio() && l.entrou !== hoje;
+  }
+  function dicaDoPonto() {
+    var id = podeDicaPt() && !semVezAg3() && !falaPt && !web.pos && !web.alvoAg3 && ultimoPontoAg3(); if (!id) return false;
+    falarNoPonto({ id: id, rot: '', t: 'Toque num ponto e eu conto o que aconteceu.', s: '' });
+    if (!document.querySelector('.ag3-balao:not(.sem-lugar)')) { fecharBalaoAg3(); return false; } // sem espaço para a frase, fica para outra abertura
+    var g = regDicaPt(); g.n++; g.dia = hojeBR(); try { localStorage.setItem('spot-dica-ponto', JSON.stringify(g)); } catch (e) {} conta('dica-ponto');
+    tGuiaAg3.push(setTimeout(fecharBalaoAg3, 6500)); return true;
+  }
+  if (EM_WEB && AG3) (function () {
+    var t0 = Date.now(), tentar = function () {
+      if (Date.now() - t0 > 180000 || jaUsou('ponto3')) return;
+      if (Date.now() - ultToque < 4000 || (Date.now() - t0 < 30000 && conversa && !conversa.terminou()) || !dicaDoPonto()) setTimeout(tentar, 5000);
+    };
+    setTimeout(tentar, 16000);
+  })();
+  window.SpotDicaPonto = { pode: podeDicaPt, mostrar: dicaDoPonto };
   window.SpotLembretes = { reg: regLemb, pode: podeLembrar, assuntos: assuntosLemb, mostrar: lembrar };
   // 18/12 (Diego): o $pot avisa que tem áudio do Diego do dia e toca ali mesmo (botão ou toque no $pot).
   // No máximo 3 vezes por dia, só até o meio-dia (Brasília) e só para quem ainda não ouviu; uma por abertura do app,
@@ -7917,7 +8061,7 @@
         // o $pot passa a falar do lado novo na hora (antes ele ainda pedia "me conta o seu lado" logo depois da entrada)
         if (x) falarDoObjetivo();
         esconderSpot(false); atualizarBalao(); if (x && estado.dados && estado.aba === 'meu') { renderMeu(estado.dados); var rl = $('#rolagem'); if (rl) rl.scrollTop = 0; }
-        if (!direto) { var g0 = regLemb(); g0.prox = maisDias(sorteio(1, 3)); gravarLemb(g0); } // o primeiro lembrete nunca vem no dia da entrada
+        if (!direto) { var g0 = regLemb(); g0.entrou = hojeBR(); g0.prox = maisDias(sorteio(1, 3)); gravarLemb(g0); } // o primeiro lembrete nunca vem no dia da entrada
       } });
   }
   function telaInicial(direto, alvo) {
