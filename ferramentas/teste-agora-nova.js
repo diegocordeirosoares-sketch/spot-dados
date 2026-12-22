@@ -90,14 +90,14 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
     for (let i = 0; i < 45 && !rf; i++) { rf = await p.evaluate(() => { const t = (document.querySelector('#conversa .cv-txt') || {}).textContent || ''; return /Por enquanto é isso/.test(t) ? ((document.querySelector('#conversa .cv-rot') || {}).textContent || '').trim() : ''; }); if (!rf) { await p.clock.runFor(4000); await p.waitForTimeout(120); } }
     ok(rf === 'sem dado novo', 'a última fala do pregão tem o rótulo "sem dado novo" (não "por enquanto"): ' + rf);
     await ctx.close(); }
-  // 1c. 21/12 (Diego, 12h24): com o dedo no gráfico, os marcos do alto somem para não embolar com a linha do dedo
+  // 1c. 21/12 noite (Diego): saíram os marcos do alto, com hora, nome e linha reta; com o dedo no gráfico fica só a linha do dedo
   { const { p, ctx } = await abrir(393, 759, { 'spot-vencs': conta, 'spot-ag3-visto': 'ult:conf-eua' });
     const fb = await (await p.$('#fig')).boundingBox();
-    const antes = await p.evaluate(() => { const m = document.querySelector('#p-agora .ag3-marcos'); return m ? getComputedStyle(m).visibility : 'sem'; });
+    const antes = await p.evaluate(() => document.querySelectorAll('#p-agora .ag3-marco, #p-agora .ag3-fio').length);
     await p.mouse.move(fb.x + fb.width * 0.3, fb.y + fb.height * 0.6); await p.mouse.down(); await p.mouse.move(fb.x + fb.width * 0.4, fb.y + fb.height * 0.6, { steps: 4 });
-    const durante = await p.evaluate(() => { const m = document.querySelector('#p-agora .ag3-marcos'), i = document.querySelector('#p-agora .arr-info'); return { m: m ? getComputedStyle(m).visibility : 'sem', info: !!(i && i.textContent.trim()) }; });
+    const info = await p.evaluate(() => { const i = document.querySelector('#p-agora .arr-info'); return !!(i && i.textContent.trim()); });
     await p.mouse.up(); await p.waitForTimeout(200);
-    ok(antes === 'visible' && durante.m === 'hidden' && durante.info, 'com o dedo no gráfico, os marcos do alto somem e fica só a linha do dedo: ' + JSON.stringify({ antes, durante }));
+    ok(antes === 0 && info, 'sem marcos nem linhas retas no gráfico; o dedo mostra hora, taxa e variação: ' + JSON.stringify({ antes, info }));
     await ctx.close(); }
   // 2. O + mostra o período, a faixa do dia, Selic e Fed
   { const { p, ctx } = await abrir(393, 759, { 'spot-vencs': conta, 'spot-ag3-visto': 'ult:conf-eua' });
@@ -113,10 +113,11 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
     await ctx.close(); }
   // 4. Dado novo: o $pot pequeno vai ao lado do ponto, depois ao título "Por que mexeu?"; tocar no bloco marca como visto
   { const { p, ctx } = await abrir(393, 759, { 'spot-vencs': conta });
-    const ponto = await p.evaluate(() => { const c = document.querySelector('#fig .fato[data-id="conf-eua"] .center'), s = document.querySelector('.sw .sw-botao'); if (!c || !s) return null;
-      const a = c.getBoundingClientRect(), b = s.getBoundingClientRect(); return { dx: b.left - a.right, dy: Math.abs((b.top + b.height / 2) - (a.top + a.height / 2)) }; });
-    ok(ponto && ponto.dx >= 0 && ponto.dx < 40 && ponto.dy < 40, 'dado novo: o $pot fica ao lado do ponto do dado (não em cima): ' + JSON.stringify(ponto));
-    await p.waitForTimeout(3700);
+    // 21/12 noite (Diego): ele desce até perto do ponto e diz o que saiu (as regras completas estão em teste-grafico-pontos.js)
+    const ponto = await p.evaluate(() => { const c = document.querySelector('#fig .fato[data-id="conf-eua"] .center'), s = document.querySelector('.sw.guia .sw-botao'), bl = document.querySelector('.ag3-balao'); if (!c || !s || !bl) return null;
+      const a = c.getBoundingClientRect(), b = s.getBoundingClientRect(), dx = Math.max(b.left - a.right, a.left - b.right, 0), dy = Math.max(b.top - a.bottom, a.top - b.bottom, 0); return { dist: Math.hypot(dx, dy), txt: bl.innerText }; });
+    ok(ponto && ponto.dist > 0 && ponto.dist <= 114 && /Confiança/.test(ponto.txt), 'dado novo: o $pot fica perto do ponto do dado (não em cima) e diz o que saiu: ' + JSON.stringify(ponto));
+    await p.waitForTimeout(6300);
     // 21/12 (Diego, foto das 10h): o $pot pequeno parava em cima do texto; agora ele chama no próprio lugar, ao lado da fala
     const texto = await p.evaluate(() => { const sl = document.querySelector('#spot-slot'), s = document.querySelector('.sw .sw-botao'), t = document.querySelector('#p-agora .ag3-pq-t');
       const b = s.getBoundingClientRect(), tt = t.getBoundingClientRect(); return { noLugar: !!s.closest('#spot-slot'), chama: sl.classList.contains('ag3-chama'), cobre: b.right > tt.left + 2 && b.bottom > tt.top && b.top < tt.bottom }; });

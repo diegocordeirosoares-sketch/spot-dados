@@ -32,7 +32,7 @@ const DG = { versao: 1, data: '2026-12-14', audio: { id: 'au14', url: 'https://a
       const q = s => document.querySelector(s), n = q('#p-agora .ag3-n'), sm = n && n.querySelector('small');
       let txtL = null; if (n) { const tn = [...n.childNodes].find(x => x.nodeType === 3 && x.textContent.trim()); if (tn) { const rg = document.createRange(); rg.selectNodeContents(tn); txtL = rg.getBoundingClientRect().left; } }
       const rol = q('#rolagem'), doca = q('.tabs-wrap.doca .tabbar'), fim = q('#p-agora .rodape');
-      return { ag3: document.body.classList.contains('ag3'), fatos: document.querySelectorAll('#fig .fato').length, marcos: [...document.querySelectorAll('#p-agora .ag3-marco:not(.ag3-fecha)')].map(x => x.textContent.trim()),
+      return { ag3: document.body.classList.contains('ag3'), fatos: document.querySelectorAll('#fig .fato').length, marcos: [...document.querySelectorAll('#p-agora .ag3-marco, #p-agora .ag3-mic')].map(x => x.textContent.trim()),
         preAb: document.querySelectorAll('#fig text.pre-ab').length, linha: !!q('#fig path.linha'), at: (q('#p-agora .ag3-v span') || {}).textContent || '',
         rs: sm && txtL != null ? sm.getBoundingClientRect().right <= txtL + 1 : null, alerta: !!q('#fig .aviso-etq, #fig .graf-alerta, #p-agora .ag3-al, #fig [class*="aviso"]'),
         rola: rol.scrollHeight > rol.clientHeight + 1, fim: fim && fim.getBoundingClientRect().bottom, doca: doca ? doca.getBoundingClientRect().top : innerHeight };
