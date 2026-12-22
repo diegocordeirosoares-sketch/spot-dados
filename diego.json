@@ -59,7 +59,17 @@
       "criadoEm": "2026-12-22T12:14:42-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-22T12:14:42-03:00"
+    },
+    {
+      "id": "20261222-175151-fechamento-1798",
+      "tipo": "fechamento",
+      "titulo": "Fechamento do câmbio - 22/12",
+      "texto": "*FECHAMENTO DO CÂMBIO - 22/12*\n\n• *Dólar:* R$ 5,655 (-0,02%) ▼\n• *PTAX dólar:* R$ 5,6635\n• *PTAX euro:* R$ 6,0622\n• *Ibovespa:* perto de 165,9 mil (-0,9%)\n\n*O filme do dia*\n• *8h:* confiança do consumidor no Brasil (FGV) subiu 0,5 ponto em dezembro, para 84,0 pontos.\n• *Abertura:* dólar abriu em alta de 0,16% e foi à máxima de R$ 5,680 pela manhã, com as bolsas em queda lá fora.\n• *12h:* confiança do consumidor nos EUA caiu para 92,2 pontos, bem abaixo do esperado (perto de 102).\n• *Tarde:* dólar virou para queda perto das 16h e fechou quase no mesmo lugar de ontem.\n\n*Lá fora:* índice do dólar ficou estável (-0,05%); a moeda americana subiu contra rand sul-africano e pesos chileno e colombiano. O real se saiu melhor que os pares.\n\n*Em uma frase:* dia de pouca variação e quarta queda seguida do dólar, mesmo com bolsa em baixa e petróleo em alta de mais de 3%.\n\n*Amanhã (23/12):* IPCA-15 de dezembro e inflação PCE dos EUA.\n\n_Mesa de Câmbio_\n_Informação para decisões financeiras._",
+      "resumo": "Dólar fecha a R$ 5,655 (-0,02%), quarta queda seguida em dia de pouca variação",
+      "criadoEm": "2026-12-22T17:51:51-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-22T17:51:51-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-22T12:14:42-03:00"
+  "atualizadoEm": "2026-12-22T17:51:51-03:00"
 }
