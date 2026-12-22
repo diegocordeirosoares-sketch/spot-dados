@@ -104,3 +104,12 @@ Vale para toda sequência de imagens (Stories 1080x1920 e feed 1080x1350) feita 
 - Vem de análise publicada com `publicar_hoje.py analise` (campo `analises` do `hoje.json`). O comando pede duas fontes e recusa construção usada nos últimos 30 pregões.
 - O app mostra a hora da análise e a tira da tela se o dólar virar depois dela, se ela passar de 4 horas ou se sair um "Por que o dólar..." mais novo. Aí ficam os motivos publicados ou como o dólar está. **Nunca** montar resposta com molde nem deduzir motivo no app.
 - **Teste obrigatório:** `ferramentas/teste-analise-do-dia.js` (15 respostas de quatro pregões reais).
+
+## O @ e a conta (22/12/2026)
+
+- Com e-mail confirmado, o @ é da conta, não do aparelho (`worker/src/conta.js`: `arroba:<@>.c` = conta dona; `conta.arr` = o @ dela). Entrar com o e-mail em qualquer celular traz o @. O servidor decide; o apelido escrito pelo app nunca prova que o @ é de alguém, só a chave que o reservou.
+- Um aparelho sem @ nunca apaga o @ da conta nem o de outro aparelho. Vale para o app da loja, que não mudou.
+- Uma troca de @ a cada 14 dias; o antigo fica guardado para a pessoa nesse prazo e ela pode voltar a ele. Só quem manda `regra: 14` (versão de teste) segue o prazo; o app da loja, quando for atualizado.
+- Trocar o e-mail pede código no e-mail novo; e-mail que já tem conta não é sobrescrito; o antigo recebe um aviso.
+- O telefone não é confirmado por código e o Perfil diz isso.
+- **Teste obrigatório:** `ferramentas/teste-arroba-conta.mjs` (servidor, app da loja e versão de teste juntos).
