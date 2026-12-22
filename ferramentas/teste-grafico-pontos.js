@@ -28,7 +28,7 @@ const ORDEM = { prox: '2026-12-25', dias: [] };
     F.agenda.sort((x, y) => Date.parse(x.em) - Date.parse(y.em));
     D.textos = D.textos.filter(t => Date.parse(t.publicadoEm || t.criadoEm || t.em) <= now);
     D.audio = o.audio ? { id: 'au21', url: 'https://app.mesadecambio.com.br/audio/x.mp3', em: DIA + 'T' + (o.audio === 1 ? '09:03' : o.audio) + ':00-03:00', titulo: 'Leitura do Diego', duracaoSeg: 142 } : null;
-    const pontos = []; for (let m = 540; m <= M; m += 5) pontos.push({ em: DIA + 'T' + hh(m) + ':00-03:00', valor: +(o.queda ? naCurva(KQ, m / 60) : val(m / 60)).toFixed(4) }); const U = pontos[pontos.length - 1];
+    const pontos = []; for (let m = 540; m <= M; m += 5) pontos.push({ em: DIA + 'T' + hh(m) + ':00-03:00', valor: +(o.cheio && m < 720 ? 5.6385 + (m / 5 % 2) * .018 : o.queda ? naCurva(KQ, m / 60) : val(m / 60)).toFixed(4) }); const U = pontos[pontos.length - 1];
     const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: FOTOS ? 2 : 1, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
     const J = (r, x) => ctx.route(r, q => q.fulfill({ contentType: 'application/json', body: JSON.stringify(x) }));
     await J('**/hoje.json*', F); await J('**/diego.json*', D);
@@ -106,7 +106,15 @@ const ORDEM = { prox: '2026-12-25', dias: [] };
         const fio = await p.evaluate(() => { const f = document.querySelector('.ag3-mic-fio path'), ln = document.querySelector('#fig path.linha'), m = ln.getScreenCTM(), g = f.getScreenCTM(), L = []; for (let d = 0; d <= ln.getTotalLength(); d += 1) { const k = ln.getPointAtLength(d); L.push([m.a * k.x + m.e, m.d * k.y + m.f]); }
           let perto = 99; for (let d = 9; d <= f.getTotalLength(); d += 1) { const k = f.getPointAtLength(d), x = g.a * k.x + g.e, y = g.d * k.y + g.f; L.forEach(q => { perto = Math.min(perto, Math.hypot(q[0] - x, q[1] - y)); }); } return perto; });
         ok(r.mic && r.mic.r.l >= mg - .5 && !r.mic.cobre.length && fio > 1.5, nome + ', ' + hora + ': o microfone fica dentro da margem, sem cobrir nada, e o fio não corta a linha: ' + JSON.stringify([r.mic && r.mic.r.l, r.mic && r.mic.cobre, +fio.toFixed(1)]));
+        ok(await p.evaluate(() => getComputedStyle(document.querySelector('.ag3-mic')).opacity === '1'), nome + ', ' + hora + ': com lugar livre, o microfone fica aceso');
         await ctx.close(); }),
+      (async () => { // manhã sem nenhum lugar livre: a miniatura fica apagada, e o toque continua abrindo o áudio
+        const { p, ctx } = await abrir(tam, '12:30', { visto: 'a3', al: 5.662, audio: '09:00', queda: 1, cheio: 1 }), r = await medir(p); await foto(p, '8-sem-lugar-livre' + s);
+        const op = await p.evaluate(() => +getComputedStyle(document.querySelector('.ag3-mic')).opacity), mg = await p.evaluate(() => document.querySelector('#p-agora .ag3-n').getBoundingClientRect().left);
+        const cobre = r.mic.cobre.length > 0; // no 16 ainda sobra um vão embaixo da linha; no SE não sobra nenhum
+        ok((nome !== 'SE' || cobre) && (cobre ? op < .5 && op > .25 : op === 1) && r.mic.r.l >= mg - .5, nome + ': o microfone apaga quando cobre a linha ou um número, e só então: ' + JSON.stringify([op, r.mic.cobre, r.mic.r.l]));
+        const cdp = await ctx.newCDPSession(p), x = r.mic.r.l + 10, y = r.mic.r.t + 13; await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(400);
+        ok(await p.evaluate(() => !!document.querySelector('.ouvir')), nome + ': mesmo sem lugar livre, o microfone continua abrindo o áudio no toque'); await ctx.close(); })(),
       (async () => { // dois dados quase na mesma hora
         const { p, ctx } = await abrir(tam, '14:00', { visto: 'j2', al: 5.7, juntos: 1 }), r = await medir(p); await foto(p, '6-dois-dados-juntos' + s);
         const a = centro(r, 'a3'), c = centro(r, 'j2'); ok(Math.hypot(a[0] - c[0], a[1] - c[1]) >= 10 && r.longe.every(d => d < 1.6), nome + ': dois dados com 1 minuto de diferença ficam lado a lado, na linha');

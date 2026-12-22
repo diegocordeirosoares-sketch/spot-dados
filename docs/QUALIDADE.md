@@ -96,7 +96,7 @@ Vale para toda sequência de imagens (Stories 1080x1920 e feed 1080x1350) feita 
 - Dado novo: o $pot desce até perto do ponto e diz o que saiu, uma vez por abertura do app. Ele e o balão não cobrem a linha, os pontos nem os números; o que não cabe encolhe (só o nome do dado).
 - O toque no ponto abre o Story daquele dado. A dica "Toque num ponto..." é rara (5 dias de folga, 6 ao todo), para depois do primeiro toque e nunca divide o dia com outro lembrete.
 - **Teste obrigatório:** `ferramentas/teste-grafico-pontos.js` (iPhone 16 e SE).
-- 22/12: a miniatura do áudio nunca começa antes da margem dos textos ("R$"). Rente à borda ela parecia entrar no celular. O fio liga ao ponto da hora do áudio, curto e sem cortar a linha do dólar.
+- 22/12: a miniatura do áudio nunca começa antes da margem dos textos ("R$"). Rente à borda ela parecia entrar no celular. O fio liga ao ponto da hora do áudio, curto e sem cortar a linha do dólar. Sem nenhum lugar livre, a miniatura fica apagada onde cobre menos, e o toque continua abrindo o áudio.
 
 ## A resposta do "Por que mexeu?" (21/12/2026, versão de teste)
 
