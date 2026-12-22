@@ -57,7 +57,7 @@ const ORDEM = { prox: '2026-12-25', dias: [] };
     const pts = [...sv.querySelectorAll('.fato .center')].map(e => [e.parentNode.dataset.id, R(e)]);
     const cobre = (x, semPontos) => { if (!x || !x.w) return ['sem caixa']; const c = []; if (linha.some(k => k[0] > x.l && k[0] < x.r && k[1] > x.t && k[1] < x.b)) c.push('linha');
       nums.forEach(n => { if (n[1].w && x.l < n[1].r && x.r > n[1].l && x.t < n[1].b && x.b > n[1].t) c.push(n[0]); }); if (!semPontos) pts.forEach(n => { if (x.l < n[1].r && x.r > n[1].l && x.t < n[1].b && x.b > n[1].t) c.push('ponto ' + n[0]); }); return c; };
-    const bl = q('.ag3-balao'), sw = q('.sw.guia .sw-botao'), mic = q('.ag3-mic'), an = q('.ag3-anotar');
+    const bl = q('.ag3-balao'), sw = q('.sw.guia .sw-botao'), mic = q('.ag3-mic'), an = q('.ag4-al');
     return { retas: document.querySelectorAll('#p-agora .ag3-marco, #p-agora .ag3-fio, #p-agora .fio-m').length, nomes: /Balança|confiança|atividade|Fecha\b|Áudio do Diego/i.test(q('#p-agora .fita-graf').innerText),
       longe: pts.map(n => { const cx = (n[1].l + n[1].r) / 2, cy = (n[1].t + n[1].b) / 2; return Math.min(...linha.map(k => Math.hypot(k[0] - cx, k[1] - cy))); }), pts, alerta: !!sv.querySelector('.aviso-lin'), eixo17: nums.some(n => n[0] === '17h'),
       bal: bl && R(bl).w ? { txt: bl.innerText, id: bl.dataset.id, cobre: cobre(R(bl)), dentro: R(bl).l >= 0 && R(bl).r <= innerWidth } : null, sw: sw ? { r: R(sw), cobre: cobre(R(sw)) } : null, mic: mic ? { r: R(mic), cobre: cobre(R(mic)) } : null, anotar: an && vis(an) ? cobre(R(an)) : null };
@@ -109,10 +109,10 @@ const ORDEM = { prox: '2026-12-25', dias: [] };
         ok(await p.evaluate(() => getComputedStyle(document.querySelector('.ag3-mic')).opacity === '1'), nome + ', ' + hora + ': com lugar livre, o microfone fica aceso');
         await ctx.close(); }),
       (async () => { // manhã sem nenhum lugar livre: a miniatura fica apagada, e o toque continua abrindo o áudio
-        const { p, ctx } = await abrir(tam, '12:30', { visto: 'a3', al: 5.662, audio: '09:00', queda: 1, cheio: 1 }), r = await medir(p); await foto(p, '8-sem-lugar-livre' + s);
+        const { p, ctx } = await abrir(tam, '12:30', { visto: 'a3', al: 5.65, audio: '09:00', queda: 1, cheio: 1 }), r = await medir(p); await foto(p, '8-sem-lugar-livre' + s);
         const op = await p.evaluate(() => +getComputedStyle(document.querySelector('.ag3-mic')).opacity), mg = await p.evaluate(() => document.querySelector('#p-agora .ag3-n').getBoundingClientRect().left);
-        const cobre = r.mic.cobre.length > 0; // no 16 ainda sobra um vão embaixo da linha; no SE não sobra nenhum
-        ok((nome !== 'SE' || cobre) && (cobre ? op < .5 && op > .25 : op === 1) && r.mic.r.l >= mg - .5, nome + ': o microfone apaga quando cobre a linha ou um número, e só então: ' + JSON.stringify([op, r.mic.cobre, r.mic.r.l]));
+        const cobre = r.mic.cobre.length > 0; // 22/12: com a escala nova é no 16 que não sobra lugar; no SE sobra um vão em cima da linha
+        ok((nome === 'SE' || cobre) && (cobre ? op < .5 && op > .25 : op === 1) && r.mic.r.l >= mg - .5, nome + ': o microfone apaga quando cobre a linha ou um número, e só então: ' + JSON.stringify([op, r.mic.cobre, r.mic.r.l]));
         const cdp = await ctx.newCDPSession(p), x = r.mic.r.l + 10, y = r.mic.r.t + 13; await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(400);
         ok(await p.evaluate(() => !!document.querySelector('.ouvir')), nome + ': mesmo sem lugar livre, o microfone continua abrindo o áudio no toque'); await ctx.close(); })(),
       (async () => { // dois dados quase na mesma hora

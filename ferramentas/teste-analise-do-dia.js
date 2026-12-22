@@ -48,8 +48,8 @@ const ptsDe = (dia, ate) => SER[dia].filter(x => x[0] <= ate).map(x => ({ em: di
     const r = await p.evaluate(() => { const q = s => document.querySelector(s), rol = q('#rolagem'), t = q('#p-agora .ag3-pq-t'), a = q('#p-agora .ag3-an'), doca = q('.tabs-wrap.doca .tabbar');
       const lin = e => { const r = document.createRange(); r.selectNodeContents(e); return new Set([...r.getClientRects()].map(x => Math.round(x.top))).size; };
       return { analise: a ? a.textContent : '', linhas: a ? lin(a) : 0, hora: (q('#p-agora .ag3-pq-h span') || {}).textContent || '', nota: (q('#p-agora .ag3-an-nota') || {}).textContent || '', bloco: t.textContent, lis: t.querySelectorAll('li').length, cortada: [...t.querySelectorAll('p')].some(e => e.scrollHeight > e.clientHeight + 2),
-        v: (q('#p-agora .ag3-v b') || {}).textContent || '', conversa: !!q('#p-agora .ag3-ent #conversa, #p-agora .ag3-ent .ag2-pregao'), graf: q('#fig').offsetHeight, rola: rol.scrollHeight - rol.clientHeight, fim: q('#p-agora .rodape').getBoundingClientRect().bottom, doca: doca.getBoundingClientRect().top,
-        topoSpot: Math.min(...[...document.querySelectorAll('#spot-slot .sw-botao svg *')].map(e => e.getBoundingClientRect()).filter(x => x.width > 4 && x.height > 4).map(x => x.top)) - q('#rolagem').getBoundingClientRect().top,
+        v: (q('#p-agora .ag3-v b') || {}).textContent || '', conversa: !!q('#p-agora .ag3-ent #conversa, #p-agora .ag3-ent .ag2-pregao'), graf: q('#fig').offsetHeight, area: q('#fig').offsetHeight - 46, rola: rol.scrollHeight - rol.clientHeight, fim: q('#p-agora .rodape').getBoundingClientRect().bottom, doca: doca.getBoundingClientRect().top,
+        topoSpot: Math.min(...[...document.querySelectorAll('#spot-slot .sw-botao svg *')].map(e => e.getBoundingClientRect()).filter(x => x.width > 4 && x.height > 4).map(x => x.top)) ,
         vaza: [...document.querySelectorAll('#p-agora *')].filter(e => !e.closest('.sr') && e.getBoundingClientRect().right > innerWidth + 1).length }; });
     if (FOTOS && o.foto) await p.screenshot({ path: path.join(FOTOS, o.foto + '.png') });
     if (o.story) { await p.locator('#p-agora .ag3-an').click(); await p.waitForTimeout(FOTOS ? 2500 : 900);
@@ -60,7 +60,7 @@ const ptsDe = (dia, ate) => SER[dia].filter(x => x[0] <= ate).map(x => ({ em: di
     await ctx.close(); console.log('      ' + dia.slice(8) + ' ' + hora + ' ' + w + 'px ' + JSON.stringify(r)); return r;
   }
   const I16 = [393, 759], SE = [375, 647], D11 = '2026-12-11', D17 = '2026-12-17', D18 = '2026-12-18', D21 = '2026-12-21';
-  const cabe = (r, n) => { ok(r.rola <= 1 && r.fim <= r.doca + 1 && !r.vaza && r.graf >= 170 && !r.cortada, n + ': sem rolar nem cortar, gráfico com ' + r.graf + ' px'); ok(r.topoSpot >= -1, n + ': a plaquinha do $pot aparece inteira'); ok(r.conversa, n + ': a conversa do $pot continua embaixo'); };
+  const cabe = (r, n) => { ok(r.rola <= 1 && r.fim <= r.doca + 1 && !r.vaza && r.area >= 100 && !r.cortada, n + ': sem rolar nem cortar, linha do gráfico com ' + r.area + ' px de altura (gráfico ' + r.graf + ')'); ok(r.topoSpot >= -1, n + ': a plaquinha do $pot aparece inteira'); ok(r.conversa, n + ': a conversa do $pot continua embaixo'); };
   const tem = (r, a, n) => { ok(r.analise === a.texto && r.linhas <= 5 && !r.lis, n + ': a resposta, inteira, em ' + r.linhas + ' linhas'); ok(r.hora === (a.fechamento ? 'análise do fechamento' : 'análise das ' + a.em.slice(11, 13).replace(/^0/, '') + 'h' + a.em.slice(14, 16).replace('00', '')), n + ': diz de quando ela é (' + r.hora + ')'); };
   const T = [];
   // cada resposta 20 minutos depois de escrita, no 16 e no SE

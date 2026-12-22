@@ -1,0 +1,100 @@
+// 22/12/2026 (Diego): a Agora no modelo que ele desenhou. Confere, no iPhone SE, 16 e 16 Pro Max:
+// o $pot entre a marca e o (?); a foto da pessoa no canto (sem foto, "Olá, Diego", nunca uma bolinha vazia); a data fora do
+// alto e junto da cotação; "Fechou ontem" e a variação fora do gráfico; no gráfico só a linha amarela do alerta, sem quadrinho;
+// embaixo dele a pílula do alerta e um botão só com o + e o enviar, em todos os períodos; "Por que mexeu?" abaixo do gráfico e
+// o Meu objetivo por último, tudo sem rolar; a foto escolhida no Perfil fica só no aparelho; no app do iPhone a opção da foto
+// só existe no build com permissão de câmera; antes das 9h a variação é a do último pregão, e não 17h contra 18h de ontem.
+// Uso: (python3 -m http.server 8765 &) ; node ferramentas/teste-agora-modelo.js     FOTOS=pasta guarda as telas
+const fs = require('fs'), path = require('path'), { chromium } = require('playwright');
+const APP = process.env.APP || 'http://localhost:8765/app-previa/', FOTOS = process.env.FOTOS;
+let falhas = 0; const ok = (c, m) => { console.log((c ? 'ok    ' : 'FALHA ') + m); if (!c) falhas++; };
+const ler = f => JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', f), 'utf8'));
+const hh = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+// uma imagem de verdade, do próprio repositório, faz o papel da foto da pessoa
+const ARQ = path.join(__dirname, '../app-previa/imagens/diego.jpg'), FOTO = 'data:image/jpeg;base64,' + fs.readFileSync(ARQ).toString('base64');
+const linha = (dia, ate) => { const l = []; for (let m = 540; m <= Math.min(ate, 1080); m += 5) l.push({ em: dia + 'T' + hh(m) + ':00-03:00', valor: +(5.678 - (m - 540) / 540 * .024 + .003 * Math.sin(m / 40)).toFixed(4) }); return l; };
+(async () => {
+  const b = await chromium.launch(), rede = [];
+  async function abrir([w, h], o) {
+    const dia = o.dia || '2026-12-21', now = Date.parse(dia + 'T' + o.hora + ':00-03:00'), M = +o.hora.slice(0, 2) * 60 + +o.hora.slice(3), manha = M < 540;
+    const F = ler('hoje-2026-12-21.json'), D = ler('diego-2026-12-21.json'); F.serie = [];
+    F.edicao.data = dia; D.data = dia;
+    if (manha) { F.agenda = []; F.linhaDoTempo = []; D.textos = []; F.resumo = null; Object.assign(F.cotacao, { valor: 5.656, fechamentoAnterior: 5.656, variacaoPct: null, observadoEm: '2026-12-21T17:00:00-03:00' });
+      F.fechamento = { data: '2026-12-21', itens: [{ id: 'usd', nome: 'Dólar à vista', valor: 5.656, casas: 3, variacaoPct: o.pub === undefined ? -0.42 : o.pub }] }; }
+    else { F.fechamento = null; F.linhaDoTempo = F.linhaDoTempo.filter(x => Date.parse(x.em) <= now); F.agenda.forEach(a => { if (a.resultado && Date.parse(a.resultado.em) > now) a.resultado = null; }); D.textos = D.textos.filter(t => Date.parse(t.publicadoEm || t.criadoEm || t.em) <= now); }
+    D.audio = null;
+    const hoje = manha ? [] : linha(dia, M), ontem = linha('2026-12-21', 1080), U = hoje[hoje.length - 1];
+    const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: FOTOS ? 2 : 1, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+    ctx.on('request', r => { const d = r.postData(); if (d) rede.push(d); });
+    const J = (r, x) => ctx.route(r, q => q.fulfill({ contentType: 'application/json', body: JSON.stringify(x) }));
+    await J('**/hoje.json*', F); await J('**/diego.json*', D);
+    await ctx.route(/workers\.dev/, r => { const u = r.request().url(); r.fulfill({ contentType: 'application/json', body: JSON.stringify(/serie/.test(u) ? (/dia=2026-12-21/.test(u) && manha ? { dia: '2026-12-21', pontos: ontem } : !/dia=/.test(u) && U ? { dia, pontos: hoje } : { dia: '', pontos: [] }) : {}) }); });
+    if (U) await J(/awesomeapi/, { USDBRL: { bid: String(U.valor), create_date: dia + ' ' + o.hora + ':00', pctChange: '-0.40', low: '5.655', high: '5.691' } }); else await ctx.route(/awesomeapi/, r => r.abort());
+    const p = await ctx.newPage(); p.on('pageerror', e => { falhas++; console.log('PAGEERR', e.message); });
+    await p.clock.install({ time: now });
+    await p.addInitScript(([o, now, FOTO]) => { if (o.nativo) window.SPOT_NATIVO = o.nativo; if (sessionStorage.getItem('ja')) return; sessionStorage.setItem('ja', '1'); const S = (k, v) => localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
+      ['spot-inicio-visto', 'spot-apelido-perguntou', 'spot-perfil-perguntou'].forEach(k => S(k, '1')); S('spot-instalar-fechado', '9999999999999'); S('spot-usou', { tour: 1, alerta: 1, menu: 1, calc: 1, vencs: 1 });
+      S('spot-vencs', [{ id: 'v1', tipo: 'importacao', lado: 'paga', valor: 100000, data: '2027-09-25', cotAnotada: 5.65, em: Date.parse('2026-12-20T12:00:00-03:00') }]); S('spot-perfil', { lado: 'paga', conta: 'v1' });
+      S('spot-lembretes', { prox: '2027-12-25', dias: [] }); S('spot-ag3-visto', 'ult:a4'); S('spot-dica-ponto', { tocou: 1 });
+      if (o.nome) S('spot-nome', o.nome); if (o.foto) S('spot-foto', FOTO); if (o.al) S('spot-alertas', o.al.map((v, i) => ({ id: 'a' + i, valor: v, dir: 'acima', criadoEm: now }))); }, [o, now, FOTO]);
+    await p.goto(APP); await p.waitForTimeout(3000);
+    return { p, ctx };
+  }
+  const medir = p => p.evaluate(() => {
+    const q = s => document.querySelector(s), vis = e => !!e && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden' && e.getBoundingClientRect().width > 0, R = s => { const e = typeof s === 'string' ? q(s) : s; if (!vis(e)) return null; const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
+    const rol = q('#rolagem'), eu = q('.cab-eu');
+    return { marca: R('.marca-bt') || R('.popup-header .marca'), spot: R('.popup-header #spot-slot .sw-botao'), aj: R('.popup-header .cab-ajuda'), eu: R(eu), euTxt: eu ? eu.textContent.trim() : '', euImg: !!(eu && eu.querySelector('img') && eu.querySelector('img').naturalWidth), dia: vis(q('.popup-header .cab-dia')), falar: vis(q('.popup-header .cab-falar')),
+      n: R('.ag3-n'), v: R('.ag4-l1 .ag3-v'), vTxt: (q('.ag4-l1 .ag3-v') || {}).textContent || '', quando: (q('.ag4-quando') || {}).textContent || '', qd: R('.ag4-quando'), fig: R('#fig'), graf: (q('#p-agora .fita-graf') || {}).innerText || '',
+      tags: [...document.querySelectorAll('#fig .aviso-tag')].filter(vis).length, al: document.querySelectorAll('#fig .aviso-lin').length, cor: q('#fig .aviso-lin') ? getComputedStyle(q('#fig .aviso-lin')).stroke : '',
+      pil: R('.ag4-al'), pilTxt: (q('.ag4-al-t') || {}).textContent || '', duo: R('.ag4-duo'), bts: [...document.querySelectorAll('.ag4-duo button')].filter(vis).length, soltos: [...document.querySelectorAll('#p-agora .graf-env, #p-agora .graf-alerta:not(.ag4-al), #p-agora .per-dobra')].filter(vis).length,
+      pq: R('.ag3-pq'), pqTxt: (q('.ag3-pq-t') || {}).textContent || '', obj: R('.ag3-obj'), rod: R('#p-agora .rodape'), doca: R('.doca .tabbar'), rola: rol.scrollHeight - rol.clientHeight, vaza: [...document.querySelectorAll('#p-agora *, .popup-header *')].filter(e => vis(e) && !e.closest('.sr') && !e.closest('#spot-slot') && e.getBoundingClientRect().right > innerWidth + 1).length };
+  });
+  const foto = async (p, n) => { if (FOTOS) { fs.mkdirSync(FOTOS, { recursive: true }); await p.screenshot({ path: path.join(FOTOS, n + '.png') }); } };
+  const TELAS = { 'iPhone SE': [375, 647], 'iPhone 16': [393, 759], 'iPhone 16 Pro Max': [430, 836] };
+  await Promise.all(Object.keys(TELAS).map(async nome => {
+    const { p, ctx } = await abrir(TELAS[nome], { hora: '16:05', nome: 'Diego Cordeiro', al: [5.7, 5.9] }), r = await medir(p); await foto(p, 'dia-' + TELAS[nome][0]);
+    ok(r.marca && r.spot && r.aj && r.eu && r.spot.l >= r.marca.r - 6 && r.spot.r <= r.aj.l + 6 && r.aj.r <= r.eu.l + 1 && r.eu.r <= TELAS[nome][0], nome + ': no alto, marca, $pot, (?) e a pessoa, nesta ordem');
+    ok(r.spot.t >= 0, nome + ': o $pot aparece inteiro no alto (' + Math.round(r.spot.t) + ')');
+    ok(r.euTxt === 'Olá, Diego' && !r.euImg, nome + ': sem foto, chama pelo primeiro nome, sem bolinha vazia: ' + r.euTxt);
+    ok(!r.dia && !r.falar && r.quando === 'Hoje, 21/12 · 16h05 · ao vivo', nome + ': a data sai do alto e fica com a cotação: ' + r.quando);
+    ok(r.qd.b <= r.fig.t + 1 && r.v.b <= r.fig.t && Math.abs((r.v.t + r.v.b) / 2 - (r.n.t + r.n.b) / 2) < 12 && r.v.l >= r.n.r && !/%|ao vivo|Fechou/.test(r.graf), nome + ': a variação fica ao lado da taxa e nada disso entra no gráfico');
+    ok(r.tags === 0 && r.al >= 1 && !/alerta/i.test(r.graf), nome + ': no gráfico só a linha do alerta, sem o quadrinho');
+    ok(r.pilTxt === 'Alerta R$ 5,700+1' && r.pil.t >= r.fig.b - 1 && r.pil.h >= 44, nome + ': o alerta mais perto fica escrito no pé do gráfico: ' + r.pilTxt);
+    ok(r.bts === 2 && r.soltos === 0 && r.duo.l > r.pil.r && r.duo.h >= 44 && Math.abs(r.duo.t - r.pil.t) < 2, nome + ': o + e o enviar são um botão só, depois do alerta');
+    ok(r.pq.t >= r.pil.b && r.obj.t >= r.pq.b - 1 && r.rod.t >= r.obj.b, nome + ': o texto fica abaixo do gráfico e o objetivo por último');
+    ok(!r.vaza && (nome === 'iPhone SE' || r.rola <= 1 && r.rod.b <= r.doca.t + 1), nome + ': nada vaza e a tela não rola (' + r.rola + ')');
+    // todos os períodos: a pílula e o botão continuam lá, e o + abre e fecha
+    await p.click('[data-ag4-mais]'); await p.waitForTimeout(400); ok(await p.evaluate(() => document.querySelector('[data-ag4-mais]').getAttribute('aria-expanded') === 'true' && document.querySelector('#p-agora .fita-seg').offsetHeight > 0), nome + ': o + abre Dia, Semana, Mês e Ano');
+    for (const f of ['semana', 'mes', 'ano', 'dia']) { await p.click('[data-fita=' + f + ']'); await p.waitForTimeout(500); const x = await medir(p); ok(x.pil && x.duo && x.bts === 2 && x.soltos === 0 && x.tags === 0, nome + ', ' + f + ': alerta e botão no mesmo lugar'); }
+    // o enviar e a pílula funcionam
+    await p.click('.ag4-al'); await p.waitForTimeout(500); ok(await p.evaluate(() => /5,70/.test((document.querySelector('.folha') || {}).innerText || '') || [...document.querySelectorAll('.folha input')].some(i => /5,70/.test(i.value))), nome + ': tocar no alerta abre aquele alerta para mudar');
+    await ctx.close();
+  }));
+  const I = TELAS['iPhone 16'];
+  await Promise.all([
+    (async () => { // com foto; de manhã; variação do último pregão
+      const { p, ctx } = await abrir(I, { dia: '2026-12-22', hora: '07:46', nome: 'Diego Cordeiro', foto: 1, al: [5.78] }), r = await medir(p); await foto(p, 'manha-foto');
+      ok(r.euImg && !/Olá/.test(r.euTxt.replace(/.*Perfil.*/, '')) && r.eu.w >= 34 && Math.abs(r.eu.w - r.eu.h) < 14, 'com foto escolhida, ela aparece redonda no canto');
+      ok(r.quando === 'Fechou ontem, 21/12 · 17h', 'antes da abertura, embaixo da taxa: ' + r.quando);
+      ok(r.vTxt === '▼ 0,42%' && /Ontem caiu 0,42%/.test(r.pqTxt), 'antes das 9h a variação é a do último pregão, e o texto diz isso: ' + r.vTxt + ' | ' + r.pqTxt);
+      ok(r.rola <= 1, 'de manhã também cabe sem rolar'); await ctx.close(); })(),
+    (async () => { // nomes: sem nome e nome comprido
+      const a = await abrir(I, { hora: '16:05' }), r = await medir(a.p); ok(r.euTxt === 'Olá!' && r.pilTxt === 'Anotar alerta', 'sem nome e sem alerta: "Olá!" e "Anotar alerta": ' + r.euTxt + ' | ' + r.pilTxt); await a.ctx.close();
+      const c = await abrir(TELAS['iPhone SE'], { hora: '16:05', nome: 'Maximiliano Souza' }), x = await medir(c.p); ok(!x.vaza && x.eu.r <= 375 && x.spot.r <= x.aj.l + 6, 'nome comprido cabe no SE sem empurrar o $pot: ' + x.euTxt); await c.ctx.close(); })(),
+    (async () => { // escolher a foto no Perfil
+      const { p, ctx } = await abrir(I, { hora: '16:05', nome: 'Diego Cordeiro' }); await p.click('.cab-eu'); await p.waitForTimeout(600);
+      ok(/Colocar sua foto/.test(await p.innerText('.folha')) && /só neste celular/.test(await p.innerText('.folha')), 'tocar no nome abre o Perfil, com a opção da foto e onde ela fica');
+      await p.setInputFiles('#pf-foto-arq', ARQ); await p.waitForSelector('#pf-foto-ok'); await p.waitForTimeout(300);
+      await p.evaluate(() => { const z = document.querySelector('.pf-zoom'); z.value = 2; z.dispatchEvent(new Event('input', { bubbles: true })); }); await p.click('#pf-foto-ok'); await p.waitForTimeout(500);
+      const g = await p.evaluate(() => localStorage.getItem('spot-foto') || ''); ok(/^data:image\/jpeg;base64,/.test(g) && g.length < 60000, 'a foto recortada fica guardada no aparelho, pequena (' + g.length + ')');
+      ok((await medir(p)).euImg && !rede.some(d => /data:image|spot-foto/.test(d) || d.includes(g.slice(40, 100))), 'ela aparece no alto e não é enviada para lugar nenhum');
+      await p.click('#pf-foto-tira'); await p.waitForTimeout(400); ok(await p.evaluate(() => !localStorage.getItem('spot-foto') && document.querySelector('.cab-eu').textContent.trim() === 'Olá, Diego'), 'tirar a foto volta ao nome');
+      await p.setInputFiles('#pf-foto-arq', { name: 'x.png', mimeType: 'image/png', buffer: Buffer.from('nada') }); await p.waitForTimeout(500); ok(/Não consegui abrir/.test(await p.innerText('.folha')) && await p.evaluate(() => !localStorage.getItem('spot-foto')), 'arquivo que não é imagem: avisa e não guarda');
+      await ctx.close(); })(),
+    ...[[{ plataforma: 'ios' }, false], [{ plataforma: 'ios', camera: true }, true]].map(async ([nativo, tem]) => { const { p, ctx } = await abrir(I, { hora: '16:05', nome: 'Diego', nativo }); await p.click('.cab-eu'); await p.waitForTimeout(600);
+      ok(!!(await p.$('#pf-foto-arq')) === tem, 'app do iPhone ' + (tem ? 'com' : 'sem') + ' permissão de câmera no build: ' + (tem ? 'mostra' : 'não mostra') + ' a opção da foto'); await ctx.close(); })
+  ]);
+  { const { p, ctx } = await abrir(I, { dia: '2026-12-22', hora: '07:46', nome: 'Diego', pub: null }), r = await medir(p); ok(!/Ontem (caiu|subiu)/.test(r.pqTxt), 'sem variação publicada, não inventa a do pregão: ' + r.vTxt + ' | ' + r.pqTxt);
+    await p.locator('.doca .tabbar button', { hasText: 'Mesa' }).click(); await p.waitForTimeout(600); const m = await medir(p); ok(m.dia && m.falar && !m.eu, 'nas outras abas o alto continua com a data e o Falar com a Mesa'); await ctx.close(); }
+  await b.close(); console.log(falhas ? falhas + ' FALHA(S)' : 'tudo ok'); process.exit(falhas ? 1 : 0);
+})();

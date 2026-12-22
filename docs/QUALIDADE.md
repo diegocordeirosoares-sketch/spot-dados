@@ -114,3 +114,14 @@ Vale para toda sequência de imagens (Stories 1080x1920 e feed 1080x1350) feita 
 - Trocar o e-mail pede código no e-mail novo; e-mail que já tem conta não é sobrescrito; o antigo recebe um aviso.
 - O telefone não é confirmado por código e o Perfil diz isso.
 - **Teste obrigatório:** `ferramentas/teste-arroba-conta.mjs` (servidor, app da loja e versão de teste juntos).
+
+## A Agora no modelo do Diego (22/12/2026, versão de teste)
+
+- No alto: marca, $pot, (?) e a pessoa. Com foto, a foto; sem foto, "Olá, <primeiro nome>". Nunca uma bolinha vazia. A data não fica no alto: ela vai com a cotação ("Hoje, 21/12 · 16h05" ou "Fechou ontem, 21/12 · 17h").
+- A variação e o horário ficam ao lado e embaixo da taxa, fora do gráfico. No gráfico, do alerta só a linha amarela.
+- No pé do gráfico, a pílula do alerta e um botão só com o + e o enviar, iguais em Dia, Semana, Mês e Ano.
+- "Por que mexeu?" fica abaixo do gráfico e o Meu objetivo por último. No iPhone 16 e no Pro Max nada rola: com texto longo os vãos apertam em três passos (`ag3-aperta`, `ag3-aperta2`, `ag3-aperta3`) e o gráfico não passa do mínimo.
+- O mínimo do gráfico do Dia é 146 px (era 170). As etiquetas que ocupavam 24 px do alto dele saíram, então a linha mantém a mesma altura.
+- A foto da pessoa fica só no aparelho (`spot-foto`), nunca na conta nem no servidor. No app do iPhone a opção só aparece se o build tiver a permissão de câmera (`SPOT_NATIVO.camera`), senão "Tirar foto" fecharia o app.
+- Antes das 9h a variação é a publicada do último pregão, e o texto diz de que dia ela é. Nunca a conta entre o preço das 17h e o das 18h do mesmo dia.
+- Teste: `ferramentas/teste-agora-modelo.js`.

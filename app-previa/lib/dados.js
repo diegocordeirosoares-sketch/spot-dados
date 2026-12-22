@@ -40,7 +40,7 @@
       var mesmaData = viva.data === d.edicao.data;
       var ant = viva.variacaoPct != null ? viva.valor / (1 + viva.variacaoPct / 100) : null;
       d.cotacao = Object.assign({}, d.cotacao, {
-        valor: viva.valor, casas: 4, variacaoPct: viva.variacaoPct, fechamentoAnterior: ant,
+        valor: viva.valor, casas: 4, varDe: null, variacaoPct: viva.variacaoPct, fechamentoAnterior: ant,
         minima: viva.minima, maxima: viva.maxima, observadoEm: viva.observadoEm, fonte: viva.fonte, fonteUrl: null, atrasoMin: viva.atrasoMin || null
       });
       d._viva = true;

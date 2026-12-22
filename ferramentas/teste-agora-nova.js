@@ -41,14 +41,14 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
     const q = s => document.querySelector(s);
     const rol = q('#rolagem'), doca = q('.tabs-wrap.doca .tabbar'), sw = q('.sw .sw-botao'), pt = q('#fig .agora-pt'), fim = q('#p-agora .rodape'), tag = q('#p-agora .ag3-tag'), fig = q('#fig');
     const vis = e => !!e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0;
-    return { ag3: document.body.classList.contains('ag3'), falar: vis(q('.popup-header .cab-falar[data-quem]')) && !!q('.cab-falar img'),
-      dia: (q('.cab-dia') || {}).textContent || '', pq: (q('#p-agora .ag3-pq-h') || {}).textContent || '', conversa: !!q('#p-agora .ag3-ent #conversa'), setaPq: !!q('#p-agora .ag3-pq-h svg.ag2-seta, #p-agora [data-ag3-dia]'), ir: !!q('#p-agora .ag3-ent [data-ag3-mesa]'), mot: (q('#p-agora .ag3-pq-t') || {}).innerText || '', entTit: /Entenda o movimento/i.test((q('#p-agora .ag3-ent') || {}).innerText || ''),
+    return { ag3: document.body.classList.contains('ag3'), falar: vis(q('.popup-header .cab-falar[data-quem]')), eu: vis(q('.popup-header .cab-eu')) ? q('.cab-eu').textContent.trim() : '', quando: (q('#p-agora .ag4-quando') || {}).textContent || '', diaVis: vis(q('.popup-header .cab-dia')),
+      dia: (q('.cab-dia') || {}).textContent || '', pq: (q('#p-agora .ag3-pq-h') || {}).textContent || '', conversa: !!q('#p-agora .ag3-ent #conversa'), setaPq: !!q('#p-agora .ag3-pq-h svg.ag2-seta, #p-agora [data-ag3-dia]'), ir: !!q('#p-agora .ag3-taxa [data-ag3-mesa]') && !q('#p-agora .ag3-ent [data-ag3-mesa]'), mot: (q('#p-agora .ag3-pq-t') || {}).innerText || '', entTit: /Entenda o movimento/i.test((q('#p-agora .ag3-ent') || {}).innerText || ''),
       conv: (q('#conversa .cv-txt') || {}).textContent || '', rot: ((q('#conversa .cv-rot') || {}).textContent || '').trim().toLowerCase(),
       preco: (q('.ag3-n') || {}).textContent || '', precoPx: q('.ag3-n') ? parseFloat(getComputedStyle(q('.ag3-n')).fontSize) : 0, rsPx: q('.ag3-n small') ? parseFloat(getComputedStyle(q('.ag3-n small')).fontSize) : 0,
       obj: (q('.ag3-obj') || {}).innerText || '', objs: document.querySelectorAll('#p-agora .ag3-obj').length,
       velhos: document.querySelectorAll('#p-agora .ag2-cards').length,
       seg: q('#p-agora .fita-seg') ? getComputedStyle(q('#p-agora .fita-seg')).display : 'sem', juros: q('#p-agora .ag3-juros') ? getComputedStyle(q('#p-agora .ag3-juros')).display : 'sem',
-      anotar: !!q('#p-agora .ag3-anotar'), candle: vis(q('#p-agora .ag2-bts .graf-alerta')), slotR: q('#spot-slot') && q('#spot-slot').getBoundingClientRect(), sw: sw && sw.getBoundingClientRect(), pt: pt && pt.getBoundingClientRect(), slot: !!(sw && sw.closest('.ag3-slot')),
+      anotar: /Anotar alerta/.test((q('#p-agora .ag4-al') || {}).textContent || ''), candle: vis(q('#p-agora .ag4-al svg')), slotR: q('#spot-slot') && q('#spot-slot').getBoundingClientRect(), sw: sw && sw.getBoundingClientRect(), pt: pt && pt.getBoundingClientRect(), slot: !!(sw && sw.closest('.popup-header .ag3-slot')),
       tag: vis(tag) ? Object.assign(tag.getBoundingClientRect().toJSON(), { t: tag.textContent }) : null, figR: fig && fig.getBoundingClientRect().right,
       dentroGraf: [...document.querySelectorAll('#fig text')].filter(t => /^agora/i.test(t.textContent)).length,
       rola: rol.scrollHeight > rol.clientHeight + 1, fim: fim && fim.getBoundingClientRect().bottom, doca: doca ? doca.getBoundingClientRect().top : innerHeight,
@@ -59,11 +59,11 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
     const { p, ctx } = await abrir(w, h, { 'spot-vencs': conta, 'spot-ag3-visto': 'ult:conf-eua' });
     const r = await medir(p);
     ok(r.ag3, nome + ': abre a Agora nova');
-    ok(r.falar, nome + ': foto do Diego no alto (Falar com a Mesa)');
-    ok(/seg 14 dez · 15h40/.test(r.dia), nome + ': data e hora no alto: ' + r.dia);
+    ok(!r.falar && r.eu === 'Olá!', nome + ': no alto, o lugar da pessoa (sem nome e sem foto, "Olá!"): ' + r.eu);
+    ok(!r.diaVis && /^Hoje, 14\/12 · 15h40 · ao vivo$/.test(r.quando), nome + ': a data saiu do alto e ficou embaixo da cotação: ' + r.quando);
     ok(/Por que mexeu\?/.test(r.pq) && !/ver o dia/.test(r.pq) && !r.setaPq && /^Dólar (de lado|em alta|em queda)\./.test(r.mot.trim()), nome + ': "Por que mexeu?" sem seta, com o texto do porquê (sem os motivos do dia, como o dólar está): ' + r.mot.trim());
-    ok(r.conversa && r.conv.length > 5 && r.rot === 'agora' && r.ir && !r.entTit, nome + ': embaixo, o Entenda (conversa do $pot) sem título e com a seta para a Mesa: ' + r.rot + ' | ' + r.conv);
-    ok(r.slot && r.sw, nome + ': $pot pequeno ao lado do texto do "Por que mexeu?"');
+    ok(r.conversa && r.conv.length > 5 && r.rot === 'agora' && r.ir && !r.entTit, nome + ': embaixo, o Entenda (conversa do $pot) sem título; o "Ver resumo" fica ao lado do Dólar à vista: ' + r.rot + ' | ' + r.conv);
+    ok(r.slot && r.sw, nome + ': $pot no alto, entre a marca e o (?)');
     ok(/^R\$\s*5,74\d$/.test(r.preco.trim()) && r.precoPx <= 48 && r.rsPx <= 16, nome + ': taxa menor no alto, R$ pequeno: ' + r.preco + ' (' + r.precoPx + '/' + r.rsPx + ' px)');
     ok(!/sobre ontem/i.test(r.txt), nome + ': sem "sobre ontem"');
     ok(r.tag && /^5,7\d{2,3}$/.test(r.tag.t) && r.pt && Math.abs((r.tag.top + r.tag.height / 2) - (r.pt.top + r.pt.height / 2)) < 4 && r.tag.right <= r.figR + 2 && r.tag.left > r.pt.right, nome + ': etiqueta da taxa no eixo direito, na altura do último preço: ' + (r.tag && r.tag.t));
@@ -75,10 +75,10 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
     { const tr = await p.evaluate(() => { const g = document.querySelector('#p-agora .ag3-tag'); g.style.letterSpacing = '2px'; return g.getBoundingClientRect().right; });
       ok(tr <= w - 4, nome + ': a etiqueta continua inteira quando a letra fica mais larga (fonte que carrega depois): ' + Math.round(tr)); }
     ok(r.dentroGraf === 0, nome + ': sem "agora 5,7xx" escrito dentro do gráfico');
-    ok(r.objs === 1 && /US\$\s*3\.000/.test(r.obj) && /hoje dá R\$/.test(r.obj) && /desde 10\/12/.test(r.obj), nome + ': um cartão largo do Meu objetivo com o valor e o "desde"');
+    ok(r.objs === 1 && /US\$\s*3\.000/.test(r.obj) && /Valor estimado R\$/.test(r.obj) && /desde 10\/12/.test(r.obj), nome + ': um cartão largo do Meu objetivo com o valor e o "desde"');
     ok(r.velhos === 0, nome + ': sem os cartões Meu dólar/Vem aí antigos');
     ok(r.seg === 'none' && r.juros === 'none', nome + ': Dia/Semana/Mês/Ano, Selic e Fed escondidos até tocar no +');
-    ok(r.anotar, nome + ': sem alerta, o gráfico mostra "Anotar alerta"');
+    ok(r.anotar, nome + ': sem alerta, a pílula embaixo do gráfico diz "Anotar alerta"');
     ok(r.vaza === 0, nome + ': nada vaza para os lados');
     if (nome !== 'iPhone SE') ok(!r.rola && r.fim <= r.doca + 1, nome + ': tudo acima da barra, sem rolar (fim ' + Math.round(r.fim) + ', barra ' + Math.round(r.doca) + ')');
     ok(!/feche o c[âa]mbio|\bACC\b|\bACE\b|\bNDF\b|D\+\d/i.test(r.txt), nome + ': tom sem "feche o câmbio", produto ou prazo');
@@ -101,7 +101,7 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
     await ctx.close(); }
   // 2. O + mostra o período, a faixa do dia, Selic e Fed
   { const { p, ctx } = await abrir(393, 759, { 'spot-vencs': conta, 'spot-ag3-visto': 'ult:conf-eua' });
-    await p.click('#p-agora [data-dobra]'); await p.waitForTimeout(500);
+    await p.click('#p-agora [data-ag4-mais]'); await p.waitForTimeout(500);
     const r = await medir(p);
     ok(r.seg !== 'none' && r.juros !== 'none', 'com o + aberto aparecem Dia/Semana/Mês/Ano, Selic e Fed');
     await ctx.close(); }
@@ -181,7 +181,7 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
     const r = await medir(p), g = await p.evaluate(() => document.querySelector('#fig').offsetHeight);
     ok(/LÁ FORA|Lá fora/.test(r.mot) && /AQUI|Aqui/.test(r.mot), 'porquê longo: Lá fora e Aqui continuam à vista');
     ok(!r.rola && r.fim <= r.doca + 1 && r.vaza === 0, 'porquê longo no iPhone 16: tudo acima da barra, sem rolar ' + JSON.stringify({ rola: r.rola, fim: r.fim, doca: r.doca }));
-    ok(g >= 170, 'porquê longo: o gráfico não fica menor que o mínimo (' + g + ' px)');
+    ok(g >= 146, 'porquê longo: o gráfico não fica menor que o mínimo (' + g + ' px)');
     await ctx.close(); DG = dg0; }
   DG = null;
   // 4c. 20/12 (Diego): a tela simples saiu da Agora nova; quem tinha escolhido a simples abre a Agora nova, sem o botão
@@ -204,7 +204,7 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
     ok(!r.vidro || r.blocos === 0, 'a Agora fica sem os blocos de vidro (decisão do Diego, 21/12): ' + JSON.stringify(r));
     await p.click('.popup-header .cab-ajuda'); await p.waitForTimeout(700);
     const t = await p.evaluate(() => { const bal = document.querySelector('.tour .tour-bal'); return bal ? bal.innerText : ''; });
-    ok(/Por que mexeu\?/.test(t) && /1 de 9/.test(t), 'o tour começa pelo Por que mexeu? (9 passos): ' + t.replace(/\s+/g, ' ').slice(0, 60));
+    ok(/Ver resumo/.test(t) && /1 de 10/.test(t), 'o tour começa pelo Ver resumo e segue a ordem da tela (10 passos): ' + t.replace(/\s+/g, ' ').slice(0, 60));
     await ctx.close(); }
   // 5. spot-agora = 'v2' volta à Agora anterior
   { const { p, ctx } = await abrir(393, 759, { 'spot-agora': 'v2' });
