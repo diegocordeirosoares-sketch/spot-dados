@@ -107,7 +107,7 @@ const txt = (p, s) => p.evaluate(s => { const e = document.querySelector(s); ret
   await p.click('#p-mesa .me3-hero .me3-ver'); await p.waitForTimeout(700);
   { const hs = []; for (let i = 0; i < 40; i++) { const t = await p.evaluate(() => { const u = document.querySelector('#ag3-st .st-barras u'); if (u && !/^1\//.test(u.dataset.parte)) return { cont: 1 }; const r = (document.querySelector('#ag3-st .st-topo') || {}).textContent || '', e = (document.querySelector('#ag3-st .st-eti') || {}).textContent || ''; return /Mesa/.test(r) && !document.querySelector('#ag3-st .st-agenda, #ag3-st [data-st-agenda-ev]') ? { r, e } : null; });
       if (t && t.cont) { await p.mouse.click(330, 330); await p.waitForTimeout(150); continue; } // a continuação do mesmo item
-      if (!t || !/^\d/.test(t.e) || (hs.length && /Agenda · /.test(t.r))) break; hs.push({ r: t.r.replace(/\s+/g, ' ').trim(), h: +t.e.split(' · ')[0].replace('h', '.') }); await p.mouse.click(330, 330); await p.waitForTimeout(300); }
+      if (!t || !/\d{1,2}h\d{2}/.test(t.e) || (hs.length && /Agenda · /.test(t.r))) break; hs.push({ r: t.r.replace(/\s+/g, ' ').trim(), h: +/(\d{1,2})h(\d{2})/.exec(t.e).slice(1).join('.') }); await p.mouse.click(330, 330); await p.waitForTimeout(300); }
     ok(hs.length >= 3 && /Mesa · 1 de/.test(hs[0].r) && hs.every((x, i) => !i || x.h <= hs[i - 1].h), '"Ver a sequência do dia" abre no mais recente e vai ao mais antigo: ' + hs.map(x => x.h).join(' ')); }
   await p.click('#ag3-st [data-st-fechar].st-x'); await p.waitForTimeout(400);
   await p.click('#p-mesa .me3-hero'); await p.waitForTimeout(700);

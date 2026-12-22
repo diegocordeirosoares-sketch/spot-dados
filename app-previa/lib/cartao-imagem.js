@@ -234,7 +234,7 @@
               if (b.rot) { T('400 30px ' + F.sans, COR.rot); if (!so) ctx.fillText(b.rot, IX, y); }
               var tn = 118; T('300 ' + tn + 'px ' + F.serif, COR.texto); while (ctx.measureText(b.num).width > IW && tn > 70) { tn -= 4; T('300 ' + tn + 'px ' + F.serif, COR.texto); }
               y += tn + 6; if (!so) ctx.fillText(b.num, IX - 4, y);
-              if (b.apoio) { y += 70; T('600 36px ' + F.sans, '#8FB0FF'); if (!so) ctx.fillText(b.apoio, IX, y); }
+              if (b.apoio) { y += 70; T('600 36px ' + F.sans, COR.azul); if (!so) ctx.fillText(b.apoio, IX, y); }
               if (b.resto) { y += 14; T('400 31px ' + F.sans, COR.suave); quebrar(ctx, b.resto, IW).forEach(function (l) { y += 46; if (!so) ctx.fillText(l, IX, y); }); }
               if (b.fonte) { y += 52; T('400 26px ' + F.sans, COR.cinza); if (!so) ctx.fillText('Fonte: ' + b.fonte, IX, y); }
               y += 6;
@@ -715,7 +715,7 @@
   }
   function kickerDe(info) {
     var p = String(info.rotulo || '').split('·').map(function (x) { return x.trim(); }).filter(Boolean);
-    var dia = p[0] ? normal(p[0]).replace(/^(\w)/, function (m) { return m.toUpperCase(); }) : '', hora = p[1] ? p[1].toLowerCase() : '', quem = p[2] ? normal(p[2]) : (info.sub || ''); if (/diego/i.test(quem)) quem = ''; // 12/12 (Diego): o nome dele não vai nas imagens
+    var dia = p[0] ? normal(p[0]).replace(/^(\w)/, function (m) { return m.toUpperCase(); }) : '', hora = p[1] ? p[1].toLowerCase() : '', quem = p[2] ? p.slice(2).map(normal).join(' · ') : (info.sub || ''); if (/diego/i.test(quem)) quem = ''; // 12/12 (Diego): o nome dele não vai nas imagens
     dia = dia.replace(/\b(Jan|Fev|Mar|Abr|Mai|Jun|Jul|Ago|Set|Out|Nov|Dez)\b/, function (m) { return m.toLowerCase(); });
     return { forte: [dia, hora].filter(Boolean).join(' · '), resto: quem };
   }
@@ -800,21 +800,31 @@
             });
           } });
         }
-        else if (b.t === 'linhas') { var l0 = P0.length; b.itens.forEach(function (it, ii) {
+        else if (b.t === 'linhas') { var l0 = P0.length;
+          // 22/12: nome e valor compridos quebram em linhas (antes um caía em cima do outro, ou o valor saía cortado)
+          var medeL = function (it) {
+            var pw = 0; if (it.pct) { Z.c.font = '500 36px ' + F.sans; pw = Z.c.measureText('▲ ' + it.pct).width + 28; }
+            Z.c.font = '400 36px ' + F.sans; var kw = Z.c.measureText(it.k).width; Z.c.font = '600 38px ' + F.sans; var vw = Z.c.measureText(it.v).width, livre = SW - pw - 30;
+            if (it.so || kw + vw <= livre) return { k: [it.k], v: [it.v] };
+            var maxV = Math.max(livre * .5, Math.min(vw, livre - kw)), v = quebrar(Z.c, it.v, maxV), lv = v.reduce(function (n, l) { return Math.max(n, Z.c.measureText(l).width); }, 0);
+            Z.c.font = '400 36px ' + F.sans; return { k: quebrar(Z.c, it.k, livre - lv), v: v };
+          }, altL = function (it) { var q = medeL(it); return 92 + (Math.max(q.k.length, q.v.length) - 1) * 48; };
+          b.itens.forEach(function (it, ii) {
           // 12/12: a tabela não se parte entre telas (o primeiro item mede a tabela inteira)
-          P.push({ gh: ii === 0 && b.itens.length <= 8 ? function () { return 92 * b.itens.length; } : null, h: function () { return 92; }, d: function (y) {
+          P.push({ gh: ii === 0 && b.itens.length <= 8 ? function () { return b.itens.reduce(function (n, q) { return n + altL(q); }, 0); } : null, h: function () { return altL(it); }, d: function (y) {
+            var ql = medeL(it);
             Z.c.fillStyle = COR.fio; Z.c.fillRect(SX, y + 6, SW, 2);
-            T('400 36px ' + F.sans, COR.suave); Z.c.fillText(it.k, SX, y + 66);
+            T('400 36px ' + F.sans, COR.suave); ql.k.forEach(function (l, i) { Z.c.fillText(l, SX, y + 66 + i * 48); });
             Z.c.textAlign = 'right'; var xr = SX + SW;
             if (it.pct) { T('500 36px ' + F.sans, COR[it.sg] || COR.eq); var tp = (it.sg === 'up' ? '▲ ' : it.sg === 'dn' ? '▼ ' : '') + it.pct; Z.c.fillText(tp, xr, y + 66); xr -= Z.c.measureText(tp).width + 28; }
             if (it.so) { T('500 36px ' + F.sans, COR[it.sg] || COR.texto); Z.c.fillText((it.sg === 'up' ? '▲ ' : it.sg === 'dn' ? '▼ ' : '') + it.v, xr, y + 66); Z.c.textAlign = 'left'; return; }
-            T('600 38px ' + F.sans, COR.texto); var vl = it.v; while (Z.c.measureText(vl).width > xr - SX - 260 && vl.length > 8) vl = vl.slice(0, -2); Z.c.fillText(vl, xr, y + 66); Z.c.textAlign = 'left';
+            T('600 38px ' + F.sans, COR.texto); ql.v.forEach(function (l, i) { Z.c.fillText(l, xr, y + 66 + i * 48); }); Z.c.textAlign = 'left';
           } });
         }); P0.slice(l0).forEach(function (q) { q.grp = 'ln' + l0; }); }
         else if (b.t === 'destaque') {
           var d0 = P0.length;
           P.push(numero(b.rot, b.num, COR.texto, null, b.grande));
-          if (b.apoio) P.push(txt('600 42px ' + F.sans, '#8FB0FF', b.apoio, 58, 24));
+          if (b.apoio) P.push(txt('600 42px ' + F.sans, COR.azul, b.apoio, 58, 24));
           if (b.resto) P.push(txt('400 40px ' + F.sans, COR.suave, b.resto, 56, 30));
           // 13/12 (Diego): número, "Subiu/Caiu" e a frase ficam juntos (antes o número ia na capa e o "Subiu" sozinho na tela 2)
           var dq = P0.slice(d0); dq.forEach(function (q) { q.grp = 'dq' + d0; }); if (dq.length > 1) dq[0].gh = function () { var t = 0; dq.forEach(function (q) { t += q.h(); }); return t; };
@@ -859,8 +869,9 @@
             if (rel.resto) { yy += 40; T('400 44px ' + F.sans, COR.suave); quebrar(Z.c, rel.resto, SW).forEach(function (l) { yy += 62; Z.c.fillText(l, SX, yy - 16); }); }
           } });
           else if (it.k) { var mq = /^\s*\(([^)]{3,60})\)\s*:?\s*/.exec(it.x || ''), sub = mq ? mq[1] : '', corpo = (mq ? it.x.slice(mq[0].length) : it.x).replace(/^\s*[-–•]\s*/, ''); corpo = corpo.charAt(0).toUpperCase() + corpo.slice(1); var longo = corpo.length > 140, tk = longo ? 76 : 56, ant = longo ? 40 : 44;
-            P.push(Object.assign({ h: function () { Z.c.font = '400 46px ' + F.sans; return ant + tk + 6 + (sub ? 50 : 0) + 20 + quebrar(Z.c, corpo, SW).length * 64; }, d: function (y) {
-              T('300 ' + tk + 'px ' + F.serif, COR.texto); Z.c.fillText(it.k, SX, y + ant + tk * .84); var yy = y + ant + tk + 6;
+            var nomeL = function () { Z.c.font = '300 ' + tk + 'px ' + F.serif; return quebrar(Z.c, it.k, SW); }; // nome comprido quebra (saía cortado na borda)
+            P.push(Object.assign({ h: function () { var xk = (nomeL().length - 1) * tk * 1.12; Z.c.font = '400 46px ' + F.sans; return xk + ant + tk + 6 + (sub ? 50 : 0) + 20 + quebrar(Z.c, corpo, SW).length * 64; }, d: function (y) {
+              T('300 ' + tk + 'px ' + F.serif, COR.texto); var nl = nomeL(); T('300 ' + tk + 'px ' + F.serif, COR.texto); nl.forEach(function (l, i) { Z.c.fillText(l, SX, y + ant + tk * .84 + i * tk * 1.12); }); var yy = y + ant + tk + 6 + (nl.length - 1) * tk * 1.12;
               if (sub) { T('400 34px ' + F.sans, COR.cinza); Z.c.fillText(sub.charAt(0).toUpperCase() + sub.slice(1), SX, yy + 30); yy += 50; }
               yy += 20; T('400 46px ' + F.sans, COR.suave); quebrar(Z.c, corpo, SW).forEach(function (l, k) { Z.c.fillText(l, SX, yy + (k + 1) * 64 - 16); });
             } }, {})); } // 13/12: item longo não força tela própria; a lista inteira anda junta (ver grp)
@@ -968,7 +979,7 @@
           cx.font = '500 32px ' + F.sans; cx.fillStyle = '#9AA0A6'; cx.fillText(it.rot, SX, yy + 32); yy += 44;
           cx.font = '600 50px ' + F.sans; cx.fillStyle = COR.texto; cx.fillText(it.t, SX, yy + 50); yy += 62;
           if (it.num) { cx.font = '300 140px ' + F.serif; cx.fillStyle = COR.texto; cx.fillText(it.num, SX - 4, yy + 128); yy += 150; }
-          if (it.sub) { yy += 10; cx.font = '500 38px ' + F.sans; cx.fillStyle = '#8FB0FF'; quebrar(cx, it.sub, SW).forEach(function (l) { yy += 50; cx.fillText(l, SX, yy - 12); }); }
+          if (it.sub) { yy += 10; cx.font = '500 38px ' + F.sans; cx.fillStyle = COR.azul; quebrar(cx, it.sub, SW).forEach(function (l) { yy += 50; cx.fillText(l, SX, yy - 12); }); }
           if (it.x) { yy += 10; cx.font = '400 38px ' + F.sans; cx.fillStyle = COR.suave; quebrar(cx, it.x, SW).forEach(function (l) { yy += 50; cx.fillText(l, SX, yy - 12); }); }
         });
       }
@@ -1057,7 +1068,7 @@
       var vazias = function (m) { return m.pags.filter(function (l, k) { return quaseVazia(m, k); }).length; };
       var menor = function (m) { var v = Infinity; m.pags.forEach(function (l, k) { if (k && l.length && !unid[l[0].u].nova) v = Math.min(v, m.usado[k]); }); return v; };
       var M = montar(null);
-      if (vazias(M)) for (var nc = M.nCapa - 1; nc >= 0; nc--) {
+      if (vazias(M)) for (var nc = M.nCapa - 1; nc >= (/^(dado|motivo)$/.test(info.tipo) ? 1 : 0); nc--) { // 22/12: o número do dado nunca sai da capa
         var M2 = montar(nc), n1 = M.pags.filter(function (l) { return l.length; }).length, n2 = M2.pags.filter(function (l) { return l.length; }).length;
         if (n2 < n1 || (n2 === n1 && (vazias(M2) < vazias(M) || (vazias(M2) === vazias(M) && menor(M2) > menor(M))))) M = M2;
       }
@@ -1103,7 +1114,7 @@
   // Ideia tirada dos posts do Banco Central, sem copiar: fundo escuro, foto do banco de imagens com pouca cor, título em
   // serifa, número grande, rótulos em escrita normal, ponto azul da Mesa, fonte no pé. Cores suaves (nada fluorescente).
   var MESES_C = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
-  var SUAVE = { up: '#E07A7A', dn: '#6FBF8E', eq: '#B8BDC3', azul: '#2F6BFF', azulTx: '#8FB0FF', linha: '#C9CCD0', fio: '#2c3035', cinza: '#9AA0A6' };
+  var SUAVE = { up: '#E07A7A', dn: '#6FBF8E', eq: '#B8BDC3', azul: '#2F6BFF', azulTx: '#4F86C6', linha: '#C9CCD0', fio: '#2c3035', cinza: '#9AA0A6' };
   function numBR(v, c) { return Number(v).toFixed(c == null ? 2 : c).replace('.', ','); }
   function diaMes(iso) { return (+iso.slice(8, 10)) + '/' + (+iso.slice(5, 7)); }
   function menosDia(iso) { var t = new Date(iso + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() - 1); return t.toISOString().slice(0, 10); }
@@ -1262,5 +1273,5 @@
     });
   }
   function diaDois(iso) { return iso.slice(8, 10) + '/' + iso.slice(5, 7); }
-  raiz.SpotCartaoImagem = { caro: caro, stories: stories, selic: selic, focus: focus, emPe: emPe, desenhar: desenhar, recado: recado, audio: audio, audioQuadro: audioQuadro, faseSpot: faseSpot, dataDoAudio: dataDoAudio, videoQuadro: videoQuadro, videoConvite: videoConvite, grafico: grafico };
+  raiz.SpotCartaoImagem = { rotulo: kickerDe, caro: caro, stories: stories, selic: selic, focus: focus, emPe: emPe, desenhar: desenhar, recado: recado, audio: audio, audioQuadro: audioQuadro, faseSpot: faseSpot, dataDoAudio: dataDoAudio, videoQuadro: videoQuadro, videoConvite: videoConvite, grafico: grafico };
 })(window);

@@ -67,7 +67,11 @@ Vale para toda sequência de imagens (Stories 1080x1920 e feed 1080x1350) feita 
 - O que não cabe continua na tela seguinte do mesmo assunto. O toque passa a tela, o deslizar passa o assunto, e há um tracinho por assunto.
 - Enviar, de qualquer tela, leva o conjunto inteiro na ordem.
 - A seta fina no pé à direita aparece em toda tela que continua, no Story e na imagem. A última tela do assunto e o assunto de uma tela só não têm seta.
-- **Teste obrigatório:** `ferramentas/teste-stories-como-post.js` (edições fixas de 15, 18 e 21/12, no iPhone 16 e no SE).
+- As cores e a hierarquia do Story são as do post (Diego 22/12): linha de cima com dia e hora em branco e o resto em cinza, letra Plex, azul da Mesa (#4F86C6) nos detalhes, setas e cores iguais, a mesma foto. Nada de lilás.
+- Dado com número sempre tem o número grande, também o índice em pontos e o que só vem na tabela do texto (`numerosDaFrase`, `quadroDoTexto`). Relatório com vários assuntos continua lista.
+- O país é o do próprio dado (`eventoDoTexto`): dois dados de nome igual no mesmo dia não trocam texto, foto nem rótulo.
+- Na imagem, nome e valor compridos quebram em linhas; nunca um em cima do outro.
+- **Teste obrigatório:** `ferramentas/teste-stories-como-post.js` (edições fixas de 15, 17, 18, 21 e 22/12, no iPhone 16 e no SE).
 
 ## Pendente (depende de configuração no GitHub, só o dono pode fazer)
 
