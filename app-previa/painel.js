@@ -1468,7 +1468,7 @@
         var cobre = cx.reduce(function (n, c) { return n + (tx < c[2] && tx + w > c[0] && ty < c[3] && ty + a > c[1] ? (c[2] - c[0] > 6.5 ? 8 : 1) : 0); }, 0);
         if (cobre) { if (cobre * 10 + custo < menos) { menos = cobre * 10 + custo; aperto = { x: tx, y: ty, apagado: true }; } return; }
         // o fio também não corta a linha do dólar nem os números, se houver outro lugar
-        if (cortaAg3(cx, X, Y, tx + w / 2, ty > Y ? ty : ty + a, 9)) custo += 60;
+        if (cortaAg3(cx, X, Y, tx + w / 2, ty > Y ? ty : ty + a, 8)) custo += 160;
         if (custo >= melhor) return;
         melhor = custo; lugar = { x: tx, y: ty };
       });
