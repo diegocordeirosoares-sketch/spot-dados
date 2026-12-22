@@ -2,7 +2,7 @@
 // Confere, do iPhone SE ao Pro Max: nenhuma letra abaixo de 11 px (o mínimo da Apple); contraste de pelo menos 4,5 para 1 no
 // texto pequeno, medido na tela; a letra mono só nos dois rótulos; marca, cotação, gráfico, texto, objetivo e aviso legal na
 // mesma margem; os dois cartões com a mesma largura; "R$" e o número nunca em linhas diferentes; a etiqueta da taxa sem
-// encostar nas taxas do eixo; área de toque de 44 px no alto e na barra; o azul vindo do #385C85 da marca; e a bolinha
+// encostar nas taxas do eixo; área de toque de 44 px no alto e na barra; o cartão no azul-marinho liso #101D2F (Diego, 22/12); e a bolinha
 // amarela da marca no lugar dela, à direita.
 // Uso: (python3 -m http.server 8765 &) ; node ferramentas/teste-base-visual.js
 const fs = require('fs'), path = require('path'), { chromium } = require('playwright');
@@ -73,7 +73,7 @@ const linha = ate => { const l = []; for (let m = 540; m <= ate; m += 5) l.push(
     ok(!r.fatoRepetido, n + 'o fato do dia aparece uma vez só');
     ok(!r.tag.length, n + 'a etiqueta da taxa não encosta nos números do eixo ' + r.tag.join(' · '));
     const cur = r.toque.filter(t => t[1] < 44 || t[2] < 44); ok(r.toque.length === 7 && !cur.length, n + 'área de toque de 44 px no alto e na barra' + (cur.length ? ': ' + JSON.stringify(cur) : ''));
-    ok(!/91, ?140, ?255/.test(r.ponto) && /56, ?92, ?133/.test(r.fundo), n + 'o azul é o da marca (#385C85) ' + r.ponto);
+    ok(!/91, ?140, ?255/.test(r.ponto) && /rgb\(16, 29, 47\)/.test(r.fundo) && (r.fundo.match(/rgba?\([^)]+\)/g) || []).every(c => c === 'rgb(16, 29, 47)'), n + 'o cartão é o azul-marinho liso da referência do Diego (#101D2F) e o ponto não é lilás ' + r.ponto);
     ok(r.bolinha && r.bolinha[0] === '8px' && r.bolinha[1] < 0, n + 'a bolinha amarela da marca continua à direita dela');
     ok(/Dólar/.test(r.titulos[0]) && /Por que mexeu/.test(r.titulos[1]), n + 'os títulos existem para quem usa o VoiceOver');
     await ctx.close();
