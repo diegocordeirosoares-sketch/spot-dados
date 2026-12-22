@@ -1,62 +1,6 @@
 {
  "versao": 1,
  "dias": {
-  "2026-12-14": {
-   "url": "fotos/mesa-2026-12-14.jpg",
-   "credito": "Marcello Casal jr/Agência Brasil",
-   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/mercado-financeiro-eleva-previsao-da-inflacao-para-52-este-ano",
-   "titulo": "Mercado financeiro eleva previsão da inflação para 5,2% este ano",
-   "imagem": "https://imagens.ebc.com.br/3VXrOhYg0p-Bt2kaFhwd1s2UePI=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/banco_central_economia_0413202009.jpg?itok=FonBpLQc",
-   "assunto": "Boletim Focus"
-  },
-  "2026-12-14:tx:20261214-063009-expectativa-f633": {
-   "url": "fotos/mesa-2026-12-14-tx-20261214-063009-expectativa-f633.jpg",
-   "credito": "José Cruz/Agência Brasil",
-   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/abono-salarial-2027-comeca-ser-pago-dia-15-de-fevereiro",
-   "titulo": "Abono salarial 2027 começa a ser pago dia 15 de fevereiro",
-   "imagem": "https://imagens.ebc.com.br/yXe-mepq38YqqnUb2NUGelOtGW8=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/real_moedadinheiro_jfcrz_abr_1701220040_1.jpg?itok=RmOtaXf2",
-   "assunto": "Expectativa do dólar hoje · 14/12"
-  },
-  "2026-12-14:tx:20261214-063011-vies-3506": {
-   "url": "fotos/mesa-2026-12-14-tx-20261214-063011-vies-3506.jpg",
-   "credito": "Marcello Casal Jr/Agência Brasil",
-   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/mercado-eleva-previsao-da-inflacao-para-518-em-2026",
-   "titulo": "Mercado eleva previsão da inflação para 5,18% em 2026",
-   "imagem": "https://imagens.ebc.com.br/5ACOjU0BmGT_Z-dyrOe8MeNxubI=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/economia_1609210412_0.jpg?itok=pEt_terf",
-   "assunto": "Viés para a abertura · 14/12"
-  },
-  "2026-12-14:tx:20261214-063014-agenda-caf3": {
-   "url": "fotos/mesa-2026-12-14-tx-20261214-063014-agenda-caf3.jpg",
-   "credito": "Valter Campanato/Agência Brasil",
-   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/dolar-cai-apenas-024-com-reacao-pacote-fiscal",
-   "titulo": "Dólar tem leve queda e cai 0,24% com reação a pacote fiscal",
-   "imagem": "https://imagens.ebc.com.br/ABCzDV1BNGLK1WelR64FGvUJtDs=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/dolar_moeda_0803221211.jpg?itok=9aRcSX3F",
-   "assunto": "Agenda do câmbio · 14/12"
-  },
-  "2026-12-14:tx:20261214-081638-expectativa-dado-d9ce": {
-   "url": "fotos/mesa-2026-12-14-tx-20261214-081638-expectativa-dado-d9ce.jpg",
-   "credito": "Rafa Neddermeyer/Agência Brasil",
-   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/dolar-sobe-171-e-fecha-proximo-de-r-580-em-dia-de-aversao-ao-risco",
-   "titulo": "Dólar sobe 1,71% e fecha próximo de R$ 5,80 em dia de aversão ao risco",
-   "imagem": "https://imagens.ebc.com.br/HC6PhNU9RZRnPT1Tu5Kjxdw5jRA=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/2026/07/20/20190310_162000.jpg?itok=Jyj9cZ7G",
-   "assunto": "Boletim Focus · 8h25"
-  },
-  "2026-12-14:tx:20261214-083258-dado-1469": {
-   "url": "fotos/mesa-2026-12-14-tx-20261214-083258-dado-1469.jpg",
-   "credito": "Fernando Frazão/Agência Brasil",
-   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/inflacao-oficial-fica-em-036-em-novembro-puxada-por-alimentos",
-   "titulo": "Inflação oficial fica em 0,36% em novembro, puxada por alimentos",
-   "imagem": "https://imagens.ebc.com.br/SHsbJEPEPrQDZ6bjmEA_T_KNEL0=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/atoms/image/960399-20052015-_tng1894.jpg?itok=CuJYXSU2",
-   "assunto": "Boletim Focus · resultado"
-  },
-  "2026-12-14:tx:20261214-084553-expectativa-9827": {
-   "url": "fotos/mesa-2026-12-14-tx-20261214-084553-expectativa-9827.jpg",
-   "credito": "Tomaz Silva/Agência Brasil",
-   "link": "https://agenciabrasil.ebc.com.br/internacional/noticia/2026-12/idh-global-em-2025-teve-pior-desempenho-excluidos-os-anos-de-pandemia",
-   "titulo": "IDH global em 2025 teve pior desempenho excluídos os anos de pandemia",
-   "imagem": "https://imagens.ebc.com.br/cAp85qXBxJkOecmD1OJsbZTzTuY=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/_dsc7812.jpg?itok=YFdOxrSa",
-   "assunto": "Expectativa do dólar · 14/12 (8h45)"
-  },
   "2026-12-15": {
    "url": "fotos/mesa-2026-12-15.jpg",
    "credito": "Valter Campanato/Agência Brasil",
@@ -488,6 +432,14 @@
    "titulo": "Bolsa volta a cair e fecha no menor nível desde janeiro",
    "imagem": "https://imagens.ebc.com.br/J1s9VLw3udVm8bUyu_s0hnBSBug=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/2026/07/10/_raf1037_1.jpg?itok=0kwDCPe7",
    "assunto": "Fechamento do câmbio - 21/12"
+  },
+  "2026-12-22": {
+   "url": "fotos/mesa-2026-12-22.jpg",
+   "credito": "Marcelo Camargo/Agência Brasil",
+   "link": "https://agenciabrasil.ebc.com.br/politica/noticia/2026-12/camara-aprova-estatuto-do-aprendiz-texto-vai-sancao-presidencial",
+   "titulo": "Câmara aprova Estatuto do Aprendiz; texto vai à sanção presidencial",
+   "imagem": "https://imagens.ebc.com.br/cDCbl24Ks81tpkXbCGQS_EeFrCw=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/mcmgo_abr_210620194930df.jpg?itok=90Kuxht_",
+   "assunto": "Congresso dos EUA aprova restrição à venda de chips à China; texto vai à sanção de Trump"
   }
  }
 }
