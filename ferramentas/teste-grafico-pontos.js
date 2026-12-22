@@ -39,7 +39,10 @@ const ORDEM = { prox: '2026-12-25', dias: [] };
       S('spot-lembretes', o.lemb || ORDEM); if (o.visto) S('spot-ag3-visto', 'ult:' + o.visto);
       S('spot-aviso-audio', { dia: '2026-12-21', id: 'au21', n: 1, ouviu: 1 });
       if (o.al) S('spot-alertas', [{ id: 'a1', valor: o.al, dir: 'acima', criadoEm: now }]); }, [o, now, ORDEM]);
-    await p.goto(APP); await p.waitForTimeout(o.espera || 2900); return { p, ctx };
+    await p.goto(APP); await p.waitForTimeout(o.espera || 2900);
+    // com a máquina ocupada o balão pode demorar: espera ele aparecer (se não vier em 15 s, a conferência falha como antes)
+    if (o.fala) { await p.waitForSelector('.ag3-balao', { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(600); }
+    return { p, ctx };
   }
   // o que o $pot, o balão, o microfone e o "Anotar alerta" cobrem (medido aqui, sem usar o código do app)
   const medir = p => p.evaluate(() => {
@@ -73,7 +76,7 @@ const ORDEM = { prox: '2026-12-25', dias: [] };
         ok(await p.evaluate(() => !SpotDicaPonto.pode()), nome + ': depois do primeiro toque num ponto, a dica não volta');
         await ctx.close(); })(),
       (async () => { // saiu um dado, com alerta
-        const { p, ctx } = await abrir(tam, '15:16', { al: 5.7 }), r = await medir(p); if (FOTOS) await p.waitForTimeout(900); await foto(p, '2-saiu-um-dado' + s);
+        const { p, ctx } = await abrir(tam, '15:16', { al: 5.7, fala: 1 }), r = await medir(p); if (FOTOS) await p.waitForTimeout(900); await foto(p, '2-saiu-um-dado' + s);
         ok(r.bal && /Balança comercial/.test(r.bal.txt) && /15h14/.test(r.bal.txt), nome + ': o $pot diz o que saiu: ' + (r.bal && r.bal.txt.replace(/\n/g, ' | ')));
         ok(r.bal && !r.bal.cobre.length && r.bal.dentro && r.sw && !r.sw.cobre.length, nome + ': $pot e balão sem cobrir linha, pontos ou números: ' + JSON.stringify([r.bal && r.bal.cobre, r.sw && r.sw.cobre]));
         const oc = await p.evaluate(() => SpotLembretes.mostrar() || SpotDicaPonto.mostrar() || !!document.querySelector('.rc-fundo')); ok(!oc, nome + ': enquanto ele conta o dado, nenhum lembrete aparece junto');
@@ -81,7 +84,7 @@ const ORDEM = { prox: '2026-12-25', dias: [] };
         ok(/Balança/i.test(await story(p) || ''), nome + ': tocar no balão abre o Story do dado');
         await ctx.close(); })(),
       (async () => { // sem alerta; uma visita só
-        const { p, ctx } = await abrir(tam, '15:16', {}), r = await medir(p); await foto(p, '5-sem-alerta' + s);
+        const { p, ctx } = await abrir(tam, '15:16', { fala: 1 }), r = await medir(p); await foto(p, '5-sem-alerta' + s);
         ok(r.bal && !r.bal.cobre.length && r.sw && !r.sw.cobre.length && r.anotar && !r.anotar.length, nome + ': "Anotar alerta" também não cobre a linha nem os pontos: ' + JSON.stringify([r.bal && r.bal.cobre, r.sw && r.sw.cobre, r.anotar]));
         await p.waitForTimeout(8000); const fim = await p.evaluate(() => (document.querySelector('.ag3-balao') || {}).innerText || 'sumiu'); await p.clock.runFor(60000); await p.waitForTimeout(500);
         const dep = await p.evaluate(() => (document.querySelector('.ag3-balao') || {}).innerText || 'nada');
