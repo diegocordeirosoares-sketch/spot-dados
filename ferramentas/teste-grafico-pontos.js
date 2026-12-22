@@ -42,7 +42,7 @@ const ORDEM = { prox: '2026-12-25', dias: [] };
       S('spot-lembretes', o.lemb || ORDEM); if (o.visto) S('spot-ag3-visto', 'ult:' + o.visto);
       S('spot-aviso-audio', { dia: '2026-12-21', id: 'au21', n: 1, ouviu: 1 });
       if (o.al) S('spot-alertas', [{ id: 'a1', valor: o.al, dir: 'acima', criadoEm: now }]); }, [o, now, ORDEM]);
-    await p.goto(APP); await p.waitForTimeout(o.espera || 2900);
+    await p.goto(APP); await p.waitForSelector('#fig svg path.linha', { state: 'attached', timeout: 15000 }).catch(() => {}); await p.waitForTimeout(o.espera || 2900);
     // com a máquina ocupada o balão pode demorar: espera ele aparecer (se não vier em 15 s, a conferência falha como antes)
     if (o.fala) { await p.waitForSelector('.ag3-balao', { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(600); }
     return { p, ctx };
@@ -86,6 +86,12 @@ const ORDEM = { prox: '2026-12-25', dias: [] };
         await p.evaluate(() => document.querySelector('.ag3-balao').click()); await p.waitForTimeout(350);
         ok(/Balança/i.test(await story(p) || ''), nome + ': tocar no balão abre o Story do dado');
         await ctx.close(); })(),
+      (async () => { // 22/12: medido no meio de um pulinho, o $pot sentava em cima do ponto. O lugar não pode depender da hora da medida
+        const { p, ctx } = await abrir(tam, '15:16', { al: 5.7, fala: 1 }), lugares = new Set(); await p.clock.pauseAt(await p.evaluate(() => Date.now() + 1500)); // relógio parado: a fala não acaba no meio
+        await p.evaluate(() => addEventListener('resize', () => { window.larguraVista = innerWidth; })); // entra depois do app: quando muda, ele já escolheu o lugar
+        for (const t of [0, 420, 1860, 2580]) for (const w of [tam[0] + 20, tam[0]]) { await p.evaluate(t => (document.querySelector('.sw.guia .sw-botao') || document.body).getAnimations().forEach(a => { a.pause(); a.currentTime = t; }), t);
+          await p.setViewportSize({ width: w, height: tam[1] }); for (let i = 0; i < 100 && await p.evaluate(() => window.larguraVista) !== w; i++) await p.waitForTimeout(50); if (w === tam[0]) lugares.add(await p.evaluate(() => { const e = document.querySelector('.sw.guia'); return e ? e.style.left + ' ' + e.style.top : 'saiu do gráfico'; })); }
+        ok(lugares.size === 1 && /px/.test([...lugares][0]), nome + ': o lugar do $pot no gráfico não muda com o pulinho dele: ' + [...lugares].join(' | ')); await ctx.close(); })(),
       (async () => { // sem alerta; uma visita só
         const { p, ctx } = await abrir(tam, '15:16', { fala: 1 }), r = await medir(p); await foto(p, '5-sem-alerta' + s);
         ok(r.bal && !r.bal.cobre.length && r.sw && !r.sw.cobre.length && r.anotar && !r.anotar.length, nome + ': "Anotar alerta" também não cobre a linha nem os pontos: ' + JSON.stringify([r.bal && r.bal.cobre, r.sw && r.sw.cobre, r.anotar]));
@@ -123,7 +129,7 @@ const ORDEM = { prox: '2026-12-25', dias: [] };
         ok(/Zona do euro/i.test(s1 || '') && /casas usadas/i.test(s2 || ''), nome + ': cada um abre o seu Story: ' + s1 + ' | ' + s2); await ctx.close(); })(),
       (async () => { // dica do toque
         const { p, ctx } = await abrir(tam, '16:05', { visto: 'a4', al: 5.7 }); const deu = await p.evaluate(() => SpotDicaPonto.mostrar()); await p.waitForTimeout(700); const r = await medir(p); await foto(p, '4-dica-do-toque' + s);
-        ok(deu && r.bal && /Toque num ponto/.test(r.bal.txt) && !r.bal.cobre.length && !r.sw.cobre.length, nome + ': de vez em quando ele lembra que o ponto aceita o toque, sem cobrir nada');
+        ok(deu && r.bal && /Toque num ponto/.test(r.bal.txt) && !r.bal.cobre.length && !r.sw.cobre.length, nome + ': de vez em quando ele lembra que o ponto aceita o toque, sem cobrir nada ' + JSON.stringify([deu, r.bal && r.bal.txt, r.bal && r.bal.cobre, r.sw && r.sw.cobre]));
         const g = await p.evaluate(() => ({ g: JSON.parse(localStorage.getItem('spot-dica-ponto')), pode: SpotDicaPonto.pode(), l: SpotLembretes.pode() }));
         ok(g.g.n === 1 && !g.pode && !g.l, nome + ': a dica não se repete no dia, e no dia dela não vem outro lembrete');
         const reg = await p.evaluate(() => { const t = v => { localStorage.setItem('spot-dica-ponto', JSON.stringify(v)); return SpotDicaPonto.pode(); }, r = [t({ n: 1, dia: '2026-12-18' }), t({ n: 1, dia: '2026-12-15' }), t({ n: 6, dia: '2026-11-01' })];

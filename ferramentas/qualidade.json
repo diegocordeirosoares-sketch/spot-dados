@@ -314,6 +314,13 @@
       "web": true
     },
     {
+      "nome": "Base visual da Agora (22/12): letra mínima de 11, contraste 4,5, uma margem só, toque de 44 px, azul da marca",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-base-visual.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
+    },
+    {
       "nome": "Gráfico só com pontos, $pot contando o dado e microfone pequeno",
       "cmd": "node ferramentas/teste-grafico-pontos.js",
       "nivel": "critico",

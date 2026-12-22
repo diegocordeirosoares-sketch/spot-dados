@@ -478,6 +478,8 @@
   }
   // 16/12 Ideia 3 (referência Strava Progresso): número grande e unidade pequena ("US$ 250 mil" → US$ e mil menores),
   // para o olho ler o número primeiro. Recebe texto puro; devolve HTML já escapado
+  // 22/12 (base visual): "R$" nunca fica numa linha e o número na outra. Só mexe no texto, nunca dentro de uma etiqueta
+  function semQuebra(h) { return String(h).replace(/(<[^>]*>)|((?:US|R)\$ [\d.,]*\d)/g, function (m, tag, v) { return tag || '<span class="nq">' + v + '</span>'; }); }
   function numUn(txt) {
     var m = /^([+−-]?\s?)(US\$|R\$|€|£)?\s?([\d.,]+)\s?(mil|mi|bi|%|p\.p\.)?(.*)$/.exec(String(txt || ''));
     if (!m || m[5]) return esc(txt);
@@ -919,10 +921,10 @@
     saiu = saiu.filter(function (f) { return f.frase; }).pop() || saiu.pop();
     if (saiu) {
       var t4 = versoesFato(saiu.titulo, saiu.frase);
-      li.push('<li data-fato="ult:' + esc(saiu.id) + '" data-todo="' + esc(t4[0]) + '" data-curtos="' + esc(JSON.stringify(t4.slice(1))) + '"><b>Saiu às ' + horaDe(saiu.em).replace(/h00$/, 'h') + '</b> ' + esc(t4[0]) + '</li>');
+      li.push('<li data-fato="ult:' + esc(saiu.id) + '" data-todo="' + esc(t4[0]) + '" data-curtos="' + esc(JSON.stringify(t4.slice(1))) + '"><b>Saiu às ' + horaDe(saiu.em).replace(/h00$/, 'h') + '</b><span> ' + esc(t4[0]) + '</span></li>');
     }
     if (px) li.push('<li data-fato="prox:' + esc(px.id) + '"><b>' + (px.hoje ? 'Vem às ' : 'Vem ' + esc(px.dia) + ', ') + horaDe(px.em).replace(/h00$/, 'h') + '</b> ' + esc(px.nome) + '.</li>');
-    return li.length ? '<ul class="ag4-fatos">' + li.join('') + '</ul>' : '';
+    return li.length ? '<ul class="ag4-fatos">' + semQuebra(li.join('')) + '</ul>' : '';
   }
   function fatosNaTela() { return [].map.call(document.querySelectorAll('#p-agora .ag4-fatos li:not([hidden])'), function (l) { return l.dataset.fato; }); }
   function porQueAg3(d) {
@@ -948,15 +950,15 @@
     var la = tem ? linhaAtualizado(d, c) : '', vivo = tem && d._viva && !taxaParada(d) && /^Atualizado/.test(la);
     var hjA = F.dataISO(new Date().toISOString()), quando = vivo ? 'Hoje, ' + hjA.slice(8, 10) + '/' + hjA.slice(5, 7) + ' · ' + horaDe(c.observadoEm) + ' · <span class="ag3-vivo">ao vivo</span>' : /^Fechou /.test(la) ? la : 'Hoje, ' + hjA.slice(8, 10) + '/' + hjA.slice(5, 7) + ' · ' + la.charAt(0).toLowerCase() + la.slice(1);
     var taxa = tem ? '<div class="ag3-taxa"><span class="sr">R$ ' + F.num(c.valor, casas) + (v != null ? ', ' + (v > 0 ? 'alta' : v < 0 ? 'queda' : 'estável') + ' de ' + F.pct(Math.abs(v)) + ' ' + (c.varDe ? 'no último pregão' : refDia(d).sobre) : '') + '</span>' +
-        '<div class="ag4-l0"><b>' + esc(c.nome || 'Dólar à vista') + '</b></div>' +
+        '<div class="ag4-l0"><b role="heading" aria-level="1">' + esc(c.nome || 'Dólar à vista') + '</b></div>' +
         '<div class="ag4-l1" aria-hidden="true"><div class="ag3-n"><small>R$</small>' + F.num(c.valor, 3) + '</div>' + (v != null ? '<div class="ag3-v"><b class="c-' + sg + '">' + (sg === 'up' ? '▲ ' : sg === 'dn' ? '▼ ' : '') + (sg === 'up' || sg === 'dn' ? F.pct(Math.abs(v)) : F.pct(v, true)) + '</b></div>' : '') + '</div>' +
         '<div class="ag4-quando">' + quando + '</div></div>'
       : '<div class="ag2-preco indisp">Dado indisponível</div>';
     // 20/12 tarde (Diego): no alto o texto do "Por que mexeu?", sem seta (os motivos do dia: Lá fora / Aqui; sem eles,
     // como o dólar está). Embaixo, o Entenda de sempre (conversa do $pot; parado, "Veja o resumo"), sem o título, com a
     // seta que leva aos Stories da Mesa (a aba Mesa, um cartão por vez). A tela de item solto do "ver o dia" saiu.
-    var pqTxt = porQueAg3(d), an = analiseAg3(d).a;
-    var pq = '<section class="ag2-entenda ag3-pq ag3-bloco' + (an ? ' ag3-larga' : '') + '" aria-label="Por que mexeu?"><div class="ag3-pq-h"><b>' + icRot('entenda') + 'Por que mexeu?</b>' + (an ? '<span>' + esc(horaAnalise(an)) + '</span>' : '') + '<button type="button" class="ag4-ir" data-ag3-mesa aria-label="Ver as notícias do dia na Mesa, em Stories">' + SETA_D + '</button></div>' +
+    var pqTxt = semQuebra(porQueAg3(d)), an = analiseAg3(d).a;
+    var pq = '<section class="ag2-entenda ag3-pq ag3-bloco' + (an ? ' ag3-larga' : '') + '" aria-label="Por que mexeu?"><div class="ag3-pq-h"><b role="heading" aria-level="2">' + icRot('entenda') + 'Por que mexeu?</b>' + (an ? '<span>' + esc(horaAnalise(an)) + '</span>' : '') + '<button type="button" class="ag4-ir" data-ag3-mesa aria-label="Ver as notícias do dia na Mesa, em Stories">' + SETA_D + '</button></div>' +
       '<div class="ag3-pq-c"><div class="ag3-pq-t">' + pqTxt + '</div></div>' + fatosAg4(d) +
       '<div class="ag3-ent"><div class="ag3-ent-t">' + (parado ? entendaParado(d).replace(SETA_D, '') : CONVERSA ? '<div class="conversa" id="conversa" aria-live="polite"></div>' : '<p class="resumo" id="news">' + newsHTML(d) + '</p>') + '</div></div></section>';
     var novo = ultNovoAg3(d);
@@ -1466,7 +1468,7 @@
         var cobre = cx.reduce(function (n, c) { return n + (tx < c[2] && tx + w > c[0] && ty < c[3] && ty + a > c[1] ? (c[2] - c[0] > 6.5 ? 8 : 1) : 0); }, 0);
         if (cobre) { if (cobre * 10 + custo < menos) { menos = cobre * 10 + custo; aperto = { x: tx, y: ty, apagado: true }; } return; }
         // o fio também não corta a linha do dólar nem os números, se houver outro lugar
-        if (cortaAg3(cx, X, Y, tx + w / 2, ty > Y ? ty : ty + a, 9)) custo += 60;
+        if (cortaAg3(cx, X, Y, tx + w / 2, ty > Y ? ty : ty + a, 8)) custo += 160;
         if (custo >= melhor) return;
         melhor = custo; lugar = { x: tx, y: ty };
       });
@@ -1529,7 +1531,7 @@
     xa = Math.min(xa, lim - tg.offsetWidth);
     gf.insertAdjacentHTML('beforeend', '<i class="ag3-guia" style="left:' + (x + 8).toFixed(1) + 'px;width:' + Math.max(0, xa - x - 10).toFixed(1) + 'px;top:' + y.toFixed(1) + 'px"></i>');
     // a etiqueta toma o lugar da taxa da grade que ficaria embaixo dela
-    gf.querySelectorAll('#fig text.eixo-d').forEach(function (t) { var r = t.getBoundingClientRect(); t.style.visibility = Math.abs(r.top + r.height / 2 - rg.top - y) < 13 ? 'hidden' : ''; });
+    gf.querySelectorAll('#fig text.eixo-d').forEach(function (t) { var r = t.getBoundingClientRect(); t.style.visibility = Math.abs(r.top + r.height / 2 - rg.top - y) < 17 ? 'hidden' : ''; });
   }
   function renderAgora(d) {
     var c = d.cotacao, v = L.variacao(c);
@@ -2171,11 +2173,15 @@
     var tb = doca.querySelector('.tabbar'), an = doca.querySelector('.doca-antena'), topoDoca = Math.min(tb ? tb.getBoundingClientRect().top : innerHeight - doca.offsetHeight, an && an.getBoundingClientRect().height ? an.getBoundingClientRect().top : 1e9);
     var limite = Math.min(innerHeight - doca.offsetHeight, topoDoca) - 8;
     var ag4 = AG3 && innerWidth < 600, pq4 = ag4 && document.querySelector('#p-agora .ag3-pq'), fatos = pq4 ? [].slice.call(pq4.querySelectorAll('.ag4-fatos li')) : [];
+    // a conta dos fatos guarda lugar para três linhas de fala. Com "R$" junto do número algumas passavam para a quarta e o
+    // fato encurtava na troca: essas falas vão um ponto menores (15 para 14)
+    var cvF = ag4 && document.querySelector('#conversa'), lnF = cvF && cvF.querySelector('.cv-linha .cv-txt');
+    if (lnF) { cvF.classList.remove('ag4-quatro'); if (pq4 && pq4.classList.contains('ag4-com') && cvF.querySelector('.cv-linha').offsetHeight > 66) cvF.classList.add('ag4-quatro'); }
     // a conta começa sempre do zero: um aperto de uma medida anterior (fala que já trocou) não pode ficar preso
     if (pq4) { pq4.classList.remove('ag3-aperta', 'ag3-aperta2', 'ag3-aperta3'); pq4.parentNode.style.setProperty('--ag4-ar', '0px'); 
       // o fato que uma fala comprida tirou não volta na fala curta seguinte: nada pisca na tela (vale até a tela mudar de tamanho)
       var medida = innerWidth + 'x' + innerHeight; if (!estado.foraAg4 || estado.foraAg4.m !== medida) estado.foraAg4 = { m: medida };
-      fatos.forEach(function (l) { l.hidden = !!estado.foraAg4[l.dataset.fato]; if (l.dataset.todo) l.lastChild.textContent = ' ' + l.dataset.todo; }); pq4.classList.toggle('ag4-com', !!fatos.length && !fatos[0].hidden); limite -= 8; } // 8 = o respiro do pé da rolagem
+      fatos.forEach(function (l) { l.hidden = !!estado.foraAg4[l.dataset.fato]; if (l.dataset.todo) l.lastChild.innerHTML = ' ' + semQuebra(esc(l.dataset.todo)); }); pq4.classList.toggle('ag4-com', !!fatos.length && !fatos[0].hidden); limite -= 8; } // 8 = o respiro do pé da rolagem
     var sobra = limite - (fim.getBoundingClientRect().bottom + rol.scrollTop);
     // 17/12 (Diego, TestFlight: "os gráficos de semana e demais estão mal desenhados"): com os cartões mais altos, o
     // gráfico encolhia até 120 px, e nesses 120 cabiam também os dias, as datas e o mín/máx; a linha ficava espremida numa
@@ -2197,7 +2203,7 @@
       if (cv4 && livre < basta) ganha(function () { pq4.classList.add('ag3-aperta'); });
       // o "Saiu" ainda não coube: conta menos, sempre em frase inteira, antes de sumir (o texto volta inteiro na próxima medida)
       var curtos = fatos.length && !fatos[0].hidden && fatos[0].dataset.curtos ? JSON.parse(fatos[0].dataset.curtos) : [];
-      for (var c4 = 0; c4 < curtos.length && livre < basta; c4++) ganha(function () { fatos[0].lastChild.textContent = ' ' + curtos[c4]; });
+      for (var c4 = 0; c4 < curtos.length && livre < basta; c4++) ganha(function () { fatos[0].lastChild.innerHTML = ' ' + semQuebra(esc(curtos[c4])); });
       for (var k = fatos.length - 1; k >= 0 && livre < basta; k--) if (!fatos[k].hidden) ganha(function () { fatos[k].hidden = true; if (document.querySelector('#conversa .cv-txt')) estado.foraAg4[fatos[k].dataset.fato] = 1; });
       if (cv4) ganha(function () { cv4.style.minHeight = ''; });
       if (fatos.length && fatos[0].hidden) ganha(function () { pq4.classList.remove('ag4-com', 'ag3-aperta'); });
@@ -2222,6 +2228,7 @@
       if (falta > 0 && fig.offsetHeight > min) fig.style.height = Math.max(min, fig.offsetHeight - falta) + 'px';
       if (pq && excede() > 0 && innerHeight >= 700) pq.classList.add('ag3-aperta3'); // o gráfico só chegou ao mínimo agora (iPhone mini depois das 17h)
     }
+    if (AG3) medirCartaoAg4(); // o cartão pode ter mudado de altura: sem isto sobrava um fio sem cor no pé dele
   }
   // 10/12 (Diego, TestFlight): algo que cresce depois de desenhar (fala, fonte, linha do servidor) empurrava o aviso
   // legal para baixo da barra e a tela abria rolada. Vigia a Agora e reencaixa o gráfico quando a altura muda.
@@ -2345,7 +2352,7 @@
       g += '<line class="grade" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(t) + '" y2="' + Y(t) + '"/>';
       g += AG3 ? '<text class="eixo-d" x="' + (W - pr + 8) + '" y="' + (Y(t) + 3.5) + '" text-anchor="start">' + F.num(t, 3) + '</text>' : '<text x="' + (pl - 6) + '" y="' + (Y(t) + 3.5) + '" text-anchor="end">' + F.num(t, passo < 0.01 ? 3 : 2) + '</text>';
     }
-    for (var hx = h0, passoH = h1 - h0 > 9 ? 2 : 1; hx <= h1; hx += passoH) if (!EM_WEB || AG3 || hx < h1 - 0.01) g += '<text x="' + X(hx) + '" y="' + (H - 4) + '" text-anchor="middle">' + hx + 'h</text>';
+    for (var hx = h0, passoH = h1 - h0 > 9 ? 2 : 1; hx <= h1; hx += passoH) if (!EM_WEB || AG3 || hx < h1 - 0.01) g += '<text' + (AG3 ? ' class="eixo-h"' : '') + ' x="' + X(hx) + '" y="' + (H - 4) + '" text-anchor="' + (AG3 && hx === h0 ? 'start' : 'middle') + '">' + hx + 'h</text>';
     if (c.fechamentoAnterior && c.fechamentoAnterior >= lo && c.fechamentoAnterior <= hi) g += '<line class="ontem" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(c.fechamentoAnterior) + '" y2="' + Y(c.fechamentoAnterior) + '"/>';
     var xMidia = EM_WEB ? midiaDoDia(hojeData(d)).map(function (m) { return X(Math.max(hs[0], Math.min(hs[hs.length - 1], horaNum(m.em)))); }) : [];
     var pts = s.map(function (p, i) { return [X(hs[i]), Y(p.valor)]; });
@@ -7606,8 +7613,17 @@
     el.querySelectorAll('.sw-botao svg > *, .spot-n').forEach(function (k) { var r = k.getBoundingClientRect(); if (!r.width || !r.height) return; u = u ? { l: Math.min(u.l, r.left), t: Math.min(u.t, r.top), r: Math.max(u.r, r.right), b: Math.max(u.b, r.bottom) } : { l: r.left, t: r.top, r: r.right, b: r.bottom }; });
     return u ? { ox: u.l - re.left - 2, oy: u.t - re.top - 2, w: u.r - u.l + 4, h: u.b - u.t + 4, bw: w, bh: h } : { ox: 0, oy: 0, w: w * .64, h: h * .64, bw: w, bh: h };
   }
+  // 22/12 (GitHub): no gráfico o $pot era medido no meio de um pulinho, e o lugar escolhido mudava conforme a hora da medida;
+  // às vezes ele ficava em cima de um ponto. Aqui ele é medido parado, e o lugar já reserva o que ele sobe e balança
+  function medirParado() {
+    var bt = spot.el.querySelector('.sw-botao'), an = bt && bt.getAnimations ? bt.getAnimations({ subtree: true }) : [], ts = an.map(function (a) { return a.currentTime; });
+    try { an.forEach(function (a) { a.currentTime = 0; }); } catch (e) {}
+    var v = medirVis();
+    try { an.forEach(function (a, i) { a.currentTime = ts[i]; }); } catch (e) {}
+    return { ox: v.ox - 1, oy: v.oy - 5, w: v.w + 2, h: v.h + 5, bw: v.bw, bh: v.bh };
+  }
   function lugarPerto(g) {
-    spot.el.style.transition = 'none'; void spot.el.offsetWidth; var v0 = medirVis(); spot.el.style.transition = '';
+    spot.el.style.transition = 'none'; void spot.el.offsetWidth; var v0 = g.tipo === 'ponto' ? medirParado() : medirVis(); spot.el.style.transition = '';
     var r = g.el.getBoundingClientRect(), v = v0, cx = caixasFinas(), rr = $('#rolagem').getBoundingClientRect();
     var dk = $('.doca'), doca = dk ? Math.min(dk.getBoundingClientRect().top, innerHeight - dk.offsetHeight - 12) : innerHeight;
     // ponto ideal (canto de cima à esquerda do desenho): Mesa logo abaixo da seta; Agora à direita do rótulo da fala nova
