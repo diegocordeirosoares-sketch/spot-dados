@@ -21,6 +21,9 @@ Comandos:
       fato e resultado também aceitam --foto URL --credito "..." [--foto-link URL].
   resumo --texto "Uma frase do dia"
       Troca a frase do dia (aparece no News quando ainda não saiu nenhum fato).
+  frase --texto "O dólar amanheceu mais caro, depois de duas quedas." [--fechamento]
+      A frase do momento, no alto do "Por que mexeu?" do app. Uma ideia, até 70 letras, sem porcentagem nem hora.
+      Recusa construção repetida: não pode começar como outra frase do dia nem do dia anterior.
 Todas as horas são de Brasília. Se o arquivo do repositório for de outro dia, só "manha" é aceito.
 """
 import argparse, datetime, json, os, re, subprocess, sys, urllib.request
@@ -135,6 +138,31 @@ def travar(texto, tipo, d):
     return False
 
 
+def comeco(t):
+    return ' '.join(re.sub(r'[^\w\s]', '', t.lower()).split()[:2])
+
+
+def conferir_frase(texto, d, anteriores=()):
+    """Frase do momento (Diego 21/12: não pode parecer robô nem ficar enorme). Devolve a lista de problemas."""
+    t, p = limpar(texto), []
+    if len(t) > 70:
+        p.append(f'tem {len(t)} letras; o limite é 70 (2 linhas no celular)')
+    if re.search(r'%|\b\d{1,2}h(\d{2})?\b', t):
+        p.append('tem porcentagem ou hora, que o gráfico e a taxa já mostram')
+    for f in list(d.get('frases') or []) + list(anteriores):
+        if comeco(f.get('texto') or '') == comeco(t):
+            p.append('começa igual a outra frase recente: "' + f['texto'] + '"')
+    return p + problemas(t, 'frase', d)  # tom; a taxa ao vivo quem confere é o app, na hora de mostrar
+
+
+def frases_do_dia_anterior(pasta, hoje):
+    dias = sorted(n for n in os.listdir(os.path.join(pasta, 'historico')) if re.fullmatch(r'hoje-\d{4}-\d{2}-\d{2}\.json', n) and n[5:15] < hoje) if os.path.isdir(os.path.join(pasta, 'historico')) else []
+    if not dias:
+        return []
+    with open(os.path.join(pasta, 'historico', dias[-1]), encoding='utf-8') as fh:
+        return json.load(fh).get('frases') or []
+
+
 def conferir_manha(d):
     """Na edição da manhã, o texto com problema sai da edição (a edição vai ao ar com os dados) e o aviso fica no log."""
     if d.get('resumo'):
@@ -182,6 +210,7 @@ def main():
         q.add_argument('--foto'); q.add_argument('--credito'); q.add_argument('--foto-link')
     fo = sub.add_parser('foto'); fo.add_argument('--id', required=True); fo.add_argument('--url', required=True); fo.add_argument('--credito', required=True); fo.add_argument('--link')
     s = sub.add_parser('resumo'); s.add_argument('--texto', required=True)
+    fr = sub.add_parser('frase'); fr.add_argument('--texto', required=True); fr.add_argument('--fechamento', action='store_true')
     t = sub.add_parser('termometro'); t.add_argument('--id', required=True); t.add_argument('--valor', type=float); t.add_argument('--variacao', type=float); t.add_argument('--detalhe'); t.add_argument('--hora')
     a = ap.parse_args()
     pasta = a.pasta
@@ -202,6 +231,8 @@ def main():
                 os.makedirs(os.path.join(pasta, 'historico'), exist_ok=True)
                 with open(os.path.join(pasta, 'historico', 'hoje-' + antigo['edicao']['data'] + '.json'), 'w', encoding='utf-8') as fh:
                     json.dump(antigo, fh, ensure_ascii=False, indent=2)
+            if antigo and antigo.get('edicao', {}).get('data') == d['edicao']['data'] and antigo.get('frases') and not d.get('frases'):
+                d['frases'] = antigo['frases']  # publicar a edição de novo não apaga as frases do dia
             d['edicao'].setdefault('publicadaEm', agora().isoformat())
             # 13/12 (auditoria): a base da variação de hoje precisa ser o fechamento da edição anterior
             if antigo and antigo.get('edicao', {}).get('data', '') < d['edicao']['data']:
@@ -256,6 +287,14 @@ def main():
                     raise SystemExit('fato ou evento não encontrado: ' + a.id + ' (ids: ' + ', '.join(e['id'] for e in d['linhaDoTempo'] + d['agenda']) + ')')
                 alvo['foto'] = foto_item(pasta, a.url, a.credito, a.link, hoje + '-' + a.id)
                 msg = 'Foto: ' + alvo.get('titulo', a.id)
+            elif a.cmd == 'frase':
+                p = conferir_frase(a.texto, d, frases_do_dia_anterior(pasta, hoje))
+                if p:
+                    raise SystemExit('frase recusada (nada foi publicado). Reescreva:\n- ' + '\n- '.join(p))
+                item = {'em': agora().isoformat(), 'texto': limpar(a.texto)}
+                if a.fechamento: item['fechamento'] = True
+                d.setdefault('frases', []).append(item)
+                msg = 'Frase do momento'
             elif a.cmd == 'termometro':
                 te = d.setdefault('termometros', {'itens': []})
                 it = next((x for x in te['itens'] if x['id'] == a.id), None)

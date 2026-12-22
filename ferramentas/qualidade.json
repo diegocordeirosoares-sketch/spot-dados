@@ -355,7 +355,7 @@
       "web": true
     },
     {
-      "nome": "Por que mexeu?: a frase do momento bate com a taxa, o motivo só vem de texto publicado e o gráfico não encolhe (21/12)",
+      "nome": "Por que mexeu?: frase curta que não desmente a taxa nem se repete, um motivo só, publicado (21/12)",
       "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-frase-do-dia.js",
       "nivel": "critico",
       "area": "telas",

@@ -811,34 +811,29 @@
     var a = new Date(), iso = F.dataISO(a.toISOString()), w = new Date(iso + 'T12:00:00-03:00').getUTCDay();
     var el = document.querySelector('.cab-dia'); if (el) el.innerHTML = '<i aria-hidden="true"></i>' + DIAS_AG3[w] + ' ' + (+iso.slice(8, 10)) + ' ' + MESES_AG3[+iso.slice(5, 7) - 1] + ' · ' + horaDe(a.toISOString());
   }
-  // 21/12 noite (Diego): "deveria falar mais coisas no dia". No alto, a frase do momento (lib/frase-dia.js): o que o dólar fez,
-  // pela linha do dia, ou o "Em uma frase" publicado. Embaixo continua o Lá fora / Aqui; sem ele, o que os textos do dia já
-  // explicaram (a Leitura dos dados e, cedo, o Da noite para cá). Sem nada disso, volta o "Dólar de lado" de antes.
+  // 21/12 noite (Diego): conta o dia sem parecer robô e sem ficar enorme. No alto, uma frase curta (lib/frase-dia.js): a que a
+  // rotina publicou para aquele momento ou, sem ela, a de reserva. Embaixo, um motivo só; o texto inteiro está nos Stories (seta).
   function fraseDoDia(d) {
-    var FD = window.SpotFraseDia, mom = momentoDoDia(d), dia = hojeData(d), agora = agoraRef(d); if (!FD || mom === 'feriado') return { txt: '', itens: [] };
-    var c = d.cotacao || {}, s = d.serie || [], h = horaNum(agora.toISOString()), tmp = function (t) { return t.publicadoEm || t.criadoEm || t.em; };
-    var o = { F: F, agora: agora, valor: c.valor, base: c.fechamentoAnterior, variacao: L.variacao(c), ref: refDia(d).nome, fechou: mom === 'depois' || mom === 'fimdesemana' || h >= 17,
+    var FD = window.SpotFraseDia, mom = momentoDoDia(d), dia = hojeData(d), agora = agoraRef(d); if (!FD || mom === 'feriado' || mom === 'fimdesemana') return { txt: '' };
+    var c = d.cotacao || {}, s = d.serie || [], h = horaNum(agora.toISOString()), tmp = function (t) { return t.publicadoEm || t.criadoEm || t.em; }, doDia = function (t) { return tmp(t) && F.dataISO(tmp(t)) === dia && new Date(tmp(t)) <= agora; };
+    var o = { agora: agora, dia: dia, valor: c.valor, base: c.fechamentoAnterior, variacao: L.variacao(c), fechou: mom === 'depois' || h >= 17, antes: mom === 'antes',
       pontos: s.filter(function (p) { return F.dataISO(p.em) === dia && horaNum(p.em) >= 9; }), valorEm: function (em) { return s.length ? valorEm(s, em) : null; },
-      textos: textosDoDia(dia).filter(function (t) { return tmp(t) && F.dataISO(tmp(t)) === dia && new Date(tmp(t)) <= agora; }) };
-    var f = mom === 'antes' ? FD.manha(o) : FD.escrita(o), ls = FD.leituras(o);
-    var mv = f || mom === 'antes' ? '' : FD.movimento(o) || '';
-    if (mv && mom === 'fimdesemana') mv = 'Na ' + F.partesBR(dia + 'T12:00:00-03:00').weekday.replace('-feira', '') + ', ' + mv.charAt(0).toLowerCase() + mv.slice(1);
-    // no máximo dois fatos, e só os que cabem sem encolher o gráfico quando a fala de baixo é comprida
-    var itens = (f && f.fechamento ? [] : ls.concat(ls.length < 2 && h < 10 ? FD.noite(o) : [])).slice(0, 2);
-    return { txt: f ? f.txt : mv, itens: itens.length === 2 && (itens[0].rot + itens[0].txt + itens[1].rot + itens[1].txt).length > 190 ? itens.slice(0, 1) : itens };
+      frases: (d.frases || []).filter(doDia), textos: textosDoDia(dia).filter(doDia) };
+    var pub = FD.publicada(o) || (o.fechou ? FD.fechamento(o) : null);
+    return { txt: pub || (o.antes ? '' : FD.reserva(o)) || '', item: pub || o.fechou ? null : FD.leitura(o) };
   }
   function porQueAg3(d) {
-    var ms = motivosDoDia(d), fd = fraseDoDia(d), topo = fd.txt ? '<p class="ag3-mot-f ag3-frase">' + esc(fd.txt) + '</p>' : '';
-    var lista = function (l, cl) { return l.length ? '<ul class="ag3-mot' + cl + '">' + l.map(function (m) { return '<li><b>' + esc(m.rot) + '</b> ' + esc(m.txt) + '</li>'; }).join('') + '</ul>' : ''; };
+    var ms = motivosDoDia(d), fd = fraseDoDia(d), m = window.SpotFraseDia && ms.length ? SpotFraseDia.motivo(ms) : null, em = ms.texto && (ms.texto.publicadoEm || ms.texto.criadoEm || ms.texto.em);
     // motivo com mais de 1 hora leva a hora do texto: o dólar pode ter andado depois dele
-    if (ms.length) { var em = ms.texto.publicadoEm || ms.texto.criadoEm || ms.texto.em, velho = em && !mercadoParado(d) && agoraRef(d) - new Date(em) > 3600000;
-      return topo + lista(ms.map(function (m, i) { return { rot: m.rot + (velho && !i ? ' · ' + horaDe(em) : ''), txt: m.txt }; }), ''); }
-    if (topo) return topo + lista(fd.itens, ' ag3-fatos');
-    var c = d.cotacao || {}, v = L.variacao(c), sg = sinal(v), fechado = mercadoParado(d), lado = v == null || Math.abs(v) < 0.30, mais = lista(fd.itens, ' ag3-fatos');
-    if (v == null) return '<p class="ag3-mot-f ag3-frase">Dólar sem negócio agora.</p>' + mais;
+    if (m && em && !mercadoParado(d) && agoraRef(d) - new Date(em) > 3600000) m.rot += ' · ' + horaDe(em);
+    m = m || (ms.length ? null : fd.item);
+    var baixo = m ? '<ul class="ag3-mot"><li><b>' + esc(m.rot) + '</b> ' + esc(m.txt) + '</li></ul>' : '', topo = function (h) { return '<p class="ag3-mot-f ag3-frase">' + h + '</p>' + baixo; };
+    if (fd.txt) return topo(esc(fd.txt));
+    var c = d.cotacao || {}, v = L.variacao(c), sg = sinal(v), fechado = mercadoParado(d), lado = v == null || Math.abs(v) < 0.30;
+    if (v == null) return topo('Dólar sem negócio agora.');
     var tit = lado ? 'Dólar de lado.' : sg === 'up' ? 'Dólar em alta.' : 'Dólar em queda.';
     var sub = lado ? (fechado ? 'Fechou quase igual a ' : 'Quase igual a ') + refDia(d).nome + '.' : (fechado ? 'Fechou ' : '') + F.pct(Math.abs(v)) + (sg === 'up' ? ' mais caro ' : ' mais barato ') + refDia(d).que + '.';
-    return '<p class="ag3-mot-f ag3-frase"><b>' + esc(tit) + '</b> ' + esc(sub) + '</p>' + mais;
+    return topo('<b>' + esc(tit) + '</b> ' + esc(sub));
   }
   function renderAgora3(d) {
     var c = d.cotacao, v = L.variacao(c), s = d.serie || [], ext = L.extremos({ serie: s, cotacao: {} }), ab = s[0];
@@ -2051,10 +2046,7 @@
     // fica em até 3 linhas. As classes ficam no próprio bloco, que é refeito a cada desenho (texto novo começa sem aperto)
     if (AG3 && estado.fita === 'dia') {
       var pq = document.querySelector('#p-agora .ag3-pq'), excede = function () { return Math.max(rol.scrollHeight - rol.clientHeight, fim.getBoundingClientRect().bottom - limite); };
-      // 21/12 noite: os fatos do dia são um extra; sem lugar, saem do último para o primeiro (continuam nos Stories, na seta)
-      var tiraFato = function () { var fs = pq.querySelectorAll('.ag3-fatos li:not([hidden])'); if (!fs.length) return false; fs[fs.length - 1].hidden = true; return true; };
       if (pq && excede() > 0 && !pq.classList.contains('ag3-aperta')) pq.classList.add('ag3-aperta');
-      while (pq && excede() > 0 && tiraFato());
       if (pq && excede() > 0 && !pq.classList.contains('ag3-aperta2')) pq.classList.add('ag3-aperta2');
       var falta = pq ? Math.ceil(excede()) : 0; // o que ainda sobra depois do aperto sai do gráfico, só até o mínimo dele
       if (falta > 0 && fig.offsetHeight > min) fig.style.height = Math.max(min, fig.offsetHeight - falta) + 'px';

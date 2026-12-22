@@ -4174,30 +4174,12 @@ body.em-web.ag3 #p-agora .ag3-mic-fio circle{fill:#F2F3F4}
 /* ao lado do ponto do gráfico ele fica um pouco maior que nas listas, para dar para ver o rosto */
 body.ag3 .sw.solto.mini.guia.guia-pt{transform:scale(.66)}
 
-/* 21/12 noite (Diego): a frase do momento no alto do "Por que mexeu?", acima do Lá fora / Aqui e dos fatos do dia */
-body.em-web.ag3 #p-agora .ag3-frase+.ag3-mot,body.em-web.ag3 #p-agora .ag3-mot-f+.ag3-mot{margin-top:7px}
-body.em-web.ag3 #p-agora .ag3-frase~.ag3-mot li,body.em-web.ag3 #p-agora .ag3-fatos li{font-family:Manrope,system-ui,sans-serif;font-weight:400;font-size:13.5px;line-height:1.32;letter-spacing:0;color:#C9CDD2}
-body.em-web.ag3 #p-agora .ag3-frase~.ag3-mot li b,body.em-web.ag3 #p-agora .ag3-fatos li b{font-size:11px}
-body.em-web.ag3 #p-agora .ag3-mot li[hidden]{display:none}
-/* com a frase no alto, o $pot sobe para o lado do título e os motivos usam a largura toda, embaixo dele: assim o bloco
-   conta mais e o gráfico não encolhe */
+/* 21/12 noite (Diego): "Por que mexeu?" com uma frase curta ao lado do $pot e, embaixo, um motivo só na largura toda */
 body.em-web.ag3 #p-agora .ag3-larga .ag3-pq-h{padding:11px 0 0 68px;box-sizing:border-box}
 body.em-web.ag3 #p-agora .ag3-larga .ag3-pq-c{display:flow-root;margin-top:-11px}
 body.em-web.ag3 #p-agora .ag3-larga .ag3-slot{float:left;margin:13px 12px 0 0;min-height:48px}
-body.em-web.ag3 #p-agora .ag3-larga .ag3-frase{display:flow-root;padding-top:18px;min-height:43px;line-height:1.2}
-body.em-web.ag3 #p-agora .ag3-larga .ag3-mot{clear:left;margin-top:4px;gap:3px}
-body.em-web.ag3 #p-agora .ag3-larga .ag3-mot li{font-size:13.2px;line-height:1.26}
-body.em-web.ag3 #p-agora .ag3-larga .ag3-ent{margin-top:6px}
-body.em-web.ag3 #p-agora .ag3-larga.ag3-aperta .ag3-ent{margin-top:2px;padding-top:2px}
-body.em-web.ag3 #p-agora .ag3-larga.ag3-aperta .ag3-frase{font-size:15px;line-height:1.18}
-body.em-web.ag3 #p-agora .ag3-larga.ag3-aperta .ag2-pregao small{display:none}
-body.em-web.ag3 #p-agora .ag3-larga.ag3-aperta .ag3-mot{margin-top:2px;gap:1px}
-body.em-web.ag3 #p-agora .ag3-larga.ag3-aperta .ag3-mot li{line-height:1.2}
-body.em-web.ag3 #p-agora .ag3-larga.ag3-aperta .cv-rot{margin-bottom:4px}
-body.em-web.ag3 #p-agora .ag3-larga.ag3-aperta2 .ag3-mot li{font-size:12.6px;line-height:1.17}
-body.em-web.ag3 #p-agora .ag3-larga.ag3-aperta2 .ag3-ent{margin-top:0;padding:0}
-body.em-web.ag3 #p-agora .ag3-larga.ag3-aperta2 .cv-txt{line-height:1.28!important}
-body.em-web.ag3 #p-agora .ag3-larga.ag3-aperta2 .cv-rot{margin-bottom:2px}
-body.em-web.ag3 #p-agora .ag3-larga.ag3-aperta2 .ag3-frase{padding-top:15px}
-body.em-web.ag3 #p-agora .ag3-larga.ag3-aperta2 .ag3-slot{margin-top:11px;min-height:46px}
-body.em-web.ag3 #p-agora .ag3-larga.ag3-aperta2 .ag3-mot{margin-top:0}
+body.em-web.ag3 #p-agora .ag3-larga .ag3-frase{display:flow-root;padding-top:18px;min-height:43px;font-size:17px;line-height:1.22}
+body.em-web.ag3 #p-agora .ag3-larga .ag3-mot{clear:left;margin-top:6px}
+body.em-web.ag3 #p-agora .ag3-larga .ag3-mot li{font-family:Manrope,system-ui,sans-serif;font-weight:400;font-size:13.5px;line-height:1.32;letter-spacing:0;color:#C9CDD2}
+body.em-web.ag3 #p-agora .ag3-larga .ag3-mot li b{font-size:11px}
+@media (max-width:380px){body.em-web.ag3 #p-agora .ag3-larga .ag3-frase{font-size:15.5px}}

@@ -1,0 +1,119 @@
+{
+ "sobre": "Exemplos do que a rotina publica (comando frase), escritos a partir dos textos e da cotação de cada dia",
+ "dias": {
+  "2026-12-14": [
+   {
+    "em": "2026-12-14T09:15:00-03:00",
+    "texto": "Semana começa com o dólar mais caro, como no resto do mundo."
+   },
+   {
+    "em": "2026-12-14T12:00:00-03:00",
+    "texto": "O minério caiu forte lá fora, e a alta continua por aqui."
+   },
+   {
+    "em": "2026-12-14T15:30:00-03:00",
+    "texto": "Sem notícia nova no Brasil, o câmbio só acompanha o exterior."
+   },
+   {
+    "em": "2026-12-14T17:50:00-03:00",
+    "texto": "Devolveu parte do alívio de sexta.",
+    "fechamento": true
+   }
+  ],
+  "2026-12-15": [
+   {
+    "em": "2026-12-15T09:15:00-03:00",
+    "texto": "A ata do Copom veio dura, e o dólar nem se mexeu."
+   },
+   {
+    "em": "2026-12-15T12:00:00-03:00",
+    "texto": "Subiu no fim da manhã e já voltou tudo."
+   },
+   {
+    "em": "2026-12-15T15:30:00-03:00",
+    "texto": "Ganhou um pouco de altura, sem muita convicção."
+   },
+   {
+    "em": "2026-12-15T17:50:00-03:00",
+    "texto": "Depois de tanto vaivém, parou onde estava.",
+    "fechamento": true
+   }
+  ],
+  "2026-12-16": [
+   {
+    "em": "2026-12-16T09:15:00-03:00",
+    "texto": "Dólar forte no mundo puxou a abertura para cima."
+   },
+   {
+    "em": "2026-12-16T12:00:00-03:00",
+    "texto": "A alta da abertura já tinha sumido antes das dez."
+   },
+   {
+    "em": "2026-12-16T15:30:00-03:00",
+    "texto": "Saiu dinheiro do país na semana passada, e o preço nem ligou."
+   },
+   {
+    "em": "2026-12-16T17:50:00-03:00",
+    "texto": "Lá fora o dólar subiu; por aqui, o real aguentou firme.",
+    "fechamento": true
+   }
+  ],
+  "2026-12-17": [
+   {
+    "em": "2026-12-17T09:15:00-03:00",
+    "texto": "Bolsas em festa no exterior, e o câmbio já abriu em queda."
+   },
+   {
+    "em": "2026-12-17T12:00:00-03:00",
+    "texto": "Dia de apetite por risco, bom para o real."
+   },
+   {
+    "em": "2026-12-17T15:30:00-03:00",
+    "texto": "Nova York acelerou, e o dólar renovou a mínima do dia."
+   },
+   {
+    "em": "2026-12-17T17:50:00-03:00",
+    "texto": "Foram dois dias quase parado, e hoje caiu de vez.",
+    "fechamento": true
+   }
+  ],
+  "2026-12-18": [
+   {
+    "em": "2026-12-18T09:15:00-03:00",
+    "texto": "Depois do tombo de ontem, começo de dia quieto."
+   },
+   {
+    "em": "2026-12-18T12:00:00-03:00",
+    "texto": "Arrecadação recorde, e o dólar quase no mesmo lugar."
+   },
+   {
+    "em": "2026-12-18T15:30:00-03:00",
+    "texto": "Cedeu um pouco depois do almoço."
+   },
+   {
+    "em": "2026-12-18T17:50:00-03:00",
+    "texto": "Segunda queda seguida, numa semana boa para o real.",
+    "fechamento": true
+   }
+  ],
+  "2026-12-21": [
+   {
+    "em": "2026-12-21T09:15:00-03:00",
+    "texto": "O dólar amanheceu mais caro, depois de duas quedas."
+   },
+   {
+    "em": "2026-12-21T12:00:00-03:00",
+    "texto": "Manhã de vaivém, com alta pequena."
+   },
+   {
+    "em": "2026-12-21T15:30:00-03:00",
+    "texto": "Balança comercial positiva, e o preço quase não reagiu."
+   },
+   {
+    "em": "2026-12-21T17:50:00-03:00",
+    "texto": "Perdeu a alta da manhã e emendou a terceira queda.",
+    "fechamento": true
+   }
+  ]
+ }
+}

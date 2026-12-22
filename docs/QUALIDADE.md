@@ -98,7 +98,8 @@ Vale para toda sequência de imagens (Stories 1080x1920 e feed 1080x1350) feita 
 
 ## A frase do "Por que mexeu?" (21/12/2026, versão de teste)
 
-- No alto do bloco, `app-previa/lib/frase-dia.js` conta o dia em até 2 frases. O **movimento** (abriu, chegou a, devolveu, virou) sai só da linha do dia e da mesma variação da tela; se as contas não batem, a frase não aparece.
-- O **motivo** nunca é deduzido: só copiado de texto publicado no dia ("Em uma frase", "Leitura" dos resultados, "Da noite para cá", "Por que o dólar..."). Motivo com mais de 1 hora mostra a hora dele. O "Em uma frase" do meio do dia sai depois de 90 min ou se o dólar andar mais de 0,30%.
-- O "Lá fora / Aqui" continua embaixo da frase. Os fatos extras nunca encolhem o gráfico: sem lugar, saem do bloco e ficam nos Stories.
-- **Teste obrigatório:** `ferramentas/teste-frase-do-dia.js` (taxa real de 5 em 5 min em cinco dias).
+- Diego: quem lê não pode achar que é um robô, e o texto não pode ficar enorme. No alto vai **uma ideia**, em até 70 letras (2 linhas no iPhone SE), sem porcentagem nem hora. Embaixo, no máximo **um motivo**; o resto está nos Stories.
+- A frase vem da rotina (`publicar_hoje.py frase`, campo `frases` do `hoje.json`). O comando recusa frase comprida, com número repetido da tela ou que começa como outra do dia ou da véspera. O app só a mostra enquanto ela combina com a taxa.
+- Sem ela, entra a reserva escrita à mão (`app-previa/lib/frase-dia.js`): só descreve a situação e troca quando a situação muda.
+- **Nunca** montar frase com molde e números, nem deduzir motivo. Motivo só sai de texto publicado.
+- **Teste obrigatório:** `ferramentas/teste-frase-do-dia.js` (oito pregões reais; `LISTA=1` mostra as frases para ler em voz alta antes de aprovar).

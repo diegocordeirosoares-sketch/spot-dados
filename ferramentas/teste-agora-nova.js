@@ -61,7 +61,7 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
     ok(r.ag3, nome + ': abre a Agora nova');
     ok(r.falar, nome + ': foto do Diego no alto (Falar com a Mesa)');
     ok(/seg 14 dez · 15h40/.test(r.dia), nome + ': data e hora no alto: ' + r.dia);
-    ok(/Por que mexeu\?/.test(r.pq) && !/ver o dia/.test(r.pq) && !r.setaPq && /^Dia de pouca variação: o dólar anda entre R\$ 5,7\d\d e R\$ 5,7\d\d\./.test(r.mot.trim()), nome + ': "Por que mexeu?" sem seta, com o texto do porquê (sem os motivos do dia, o que o dólar fez): ' + r.mot.trim());
+    ok(/Por que mexeu\?/.test(r.pq) && !/ver o dia/.test(r.pq) && !r.setaPq && /^[A-ZÀ-Ý][^%\d]{8,69}\.$/.test(r.mot.trim()), nome + ': "Por que mexeu?" sem seta, com o texto do porquê (sem os motivos do dia, a frase curta de como o dólar está): ' + r.mot.trim());
     ok(r.conversa && r.conv.length > 5 && r.rot === 'agora' && r.ir && !r.entTit, nome + ': embaixo, o Entenda (conversa do $pot) sem título e com a seta para a Mesa: ' + r.rot + ' | ' + r.conv);
     ok(r.slot && r.sw, nome + ': $pot pequeno ao lado do texto do "Por que mexeu?"');
     ok(/^R\$\s*5,74\d$/.test(r.preco.trim()) && r.precoPx <= 48 && r.rsPx <= 16, nome + ': taxa menor no alto, R$ pequeno: ' + r.preco + ' (' + r.precoPx + '/' + r.rsPx + ' px)');
@@ -137,7 +137,7 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
   for (const [nome, w, h] of [['iPhone 16', 393, 759], ['iPhone 16 Pro Max', 430, 836]]) {
     const { p, ctx } = await abrir(w, h, { 'spot-vencs': conta, 'spot-ag3-visto': 'ult:conf-eua' });
     const r = await medir(p);
-    ok(/LÁ FORA|Lá fora/.test(r.mot) && /AQUI|Aqui/.test(r.mot) && /confiança do consumidor/.test(r.mot) && /investidor estrangeiro/i.test(r.mot), nome + ': com o texto do dia, "Por que mexeu?" mostra Lá fora e Aqui');
+    ok(/LÁ FORA|Lá fora/.test(r.mot) && /confiança do consumidor/.test(r.mot) && !/AQUI|investidor estrangeiro/i.test(r.mot), nome + ': com o texto do dia, "Por que mexeu?" mostra a frase e um motivo só (Diego 21/12: o texto ficava enorme)');
     ok(!r.rola && r.fim <= r.doca + 1 && r.vaza === 0, nome + ': com os motivos, tudo acima da barra, sem rolar e sem vazar ' + JSON.stringify({ rola: r.rola, fim: r.fim, doca: r.doca, vaza: r.vaza, graf: r.grafH }));
     if (nome === 'iPhone 16') {
       // 20/12 tarde (Diego): a seta abre a sequência de Stories do dia (Mesa e depois Agenda), não a aba Mesa nem a folha solta
@@ -181,7 +181,7 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
     DG.textos[1].texto = '*POR QUE O DÓLAR CAI HOJE - 14/12*\n\n• *Exterior:* dólar perde força lá fora depois da confiança do consumidor americano vir abaixo do esperado, e os juros dos títulos americanos de dez anos também recuam no dia.\n• *Brasil:* investidor estrangeiro segue trazendo recursos para a bolsa brasileira, o que ajuda o real e alivia a pressão sobre o câmbio nesta tarde.';
     const { p, ctx } = await abrir(393, 759, { 'spot-vencs': conta, 'spot-ag3-visto': 'ult:conf-eua' });
     const r = await medir(p), g = await p.evaluate(() => document.querySelector('#fig').offsetHeight);
-    ok(/LÁ FORA|Lá fora/.test(r.mot) && /AQUI|Aqui/.test(r.mot), 'porquê longo: Lá fora e Aqui continuam à vista');
+    ok(/LÁ FORA|Lá fora/.test(r.mot), 'porquê longo: o motivo continua à vista');
     ok(!r.rola && r.fim <= r.doca + 1 && r.vaza === 0, 'porquê longo no iPhone 16: tudo acima da barra, sem rolar ' + JSON.stringify({ rola: r.rola, fim: r.fim, doca: r.doca }));
     ok(g >= 170, 'porquê longo: o gráfico não fica menor que o mínimo (' + g + ' px)');
     await ctx.close(); DG = dg0; }
