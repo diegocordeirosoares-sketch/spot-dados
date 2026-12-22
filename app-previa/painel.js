@@ -6147,12 +6147,15 @@
   // soltas. O texto da direita é uma AÇÃO quando falta ("Completar", "Incluir", "Ligar") e um estado em verde com
   // ✓ quando está feito. Regra de escrita: sempre com a primeira letra maiúscula.
   // Âmbar, não vermelho: no app o vermelho é "dólar subindo" e, em UX, erro; o que falta é um convite, não um erro.
+  // 22/12: só aparece com @ na frente o @ que é mesmo da pessoa. Antes o menu dizia "@Diego · falta o apelido" com o nome
+  function rotuloPerfil() { var SC = window.SpotPerfil; return SC.arroba() ? '@' + SC.arroba() : SC.nome() || 'Perfil'; }
+  function faltaSoArroba() { var SC = window.SpotPerfil; return !!SC && SC.precisaEscolherArroba() && !!(SC.nome() || SC.apelido()); }
   function itensPainel2(ap, lado, vs) {
     var fl = window.SpotPerfil ? faltaNoPerfil() : [], A = window.SpotAvisos, nAl = alertas().length, ligado = A && A.ligado();
     var ev = eventoCheck(false), feitosCk = ev ? ev.itens.filter(function (x) { return x.ok; }).length : 0;
     var IC_CK = '<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="m7.5 8.6 1.4 1.4 2.4-2.6M7.5 14.6l1.4 1.4 2.4-2.6M13.5 9h3.5M13.5 15h3.5"/>';
     return [
-      window.SpotPerfil ? ['perfil', ap ? '@' + ap : 'Perfil', fl.length ? 'Completar · ' + (fl.length === 1 ? 'falta ' + ({ apelido: 'o apelido', email: 'o e-mail', telefone: 'o telefone' })[fl[0]] : ap && fl[0] === 'email' ? 'falta o e-mail' : (3 - fl.length) + ' de 3') : 'Completo', ICONES.perfil, fl.length ? 'falta' : 'ok'] : null,
+      window.SpotPerfil ? ['perfil', rotuloPerfil(), fl.length ? 'Completar · ' + (fl.length === 1 ? 'falta ' + ({ apelido: faltaSoArroba() ? 'o @' : 'o nome', email: 'o e-mail', telefone: 'o telefone' })[fl[0]] : ap && fl[0] === 'email' ? 'falta o e-mail' : (3 - fl.length) + ' de 3') : 'Completo', ICONES.perfil, fl.length ? 'falta' : 'ok'] : null,
       ['avisos', 'Alertas', ligado ? 'Avisos ligados' + (nAl ? ' · ' + nAl + ' de preço' : ' · Criar alerta') : 'Ligar · avisos desligados', ICONES.alertas, ligado && nAl ? 'ok' : 'falta'],
       ['lado', 'Meu lado', lado ? lado.charAt(0).toUpperCase() + lado.slice(1) : 'Escolher', ICONES.lado, lado ? 'ok' : 'falta'],
       ['vencs', 'Vencimentos', vs.length ? 'Próximo ' + dataBR(vs[0].data).slice(0, 5) : 'Incluir', ICONES.vencs, vs.length ? 'ok' : 'falta'],
@@ -6182,7 +6185,7 @@
     var et = AG2 ? etapasDoSpot() : null, nf = et ? et.filter(function (x) { return !x.ok; }).length : 0;
     // 16/12 (Diego): os tracinhos enchem sempre do início, um por etapa feita, em qualquer ordem (salteado confundia)
     var etH = et && nf ? '<div class="pn-etapas" aria-label="' + (et.length - nf) + ' de ' + et.length + ' etapas feitas"><i class="pf-barra">' + et.map(function (x, i) { return '<b' + (i < et.length - nf ? ' class="ok"' : '') + '></b>'; }).join('') + '</i><small>' + (nf === 1 ? 'Falta 1 etapa' : 'Faltam ' + nf + ' etapas') + '</small></div>' : '';
-    var fp = abrirFolha('<div class="pf-cab"><span class="pn-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('pn-') : '') + '</span><p>' + (ap ? 'Oi, ' + esc(ap) + '. ' : '') + 'Seus dados e o contato da Mesa.</p></div>' + etH + corpo, true, 'suspensa');
+    var fp = abrirFolha('<div class="pf-cab"><span class="pn-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('pn-') : '') + '</span><p>' + (ap ? 'Oi, ' + esc(nomeDaPessoa() || ap) + '. ' : '') + 'Seus dados e o contato da Mesa.</p></div>' + etH + corpo, true, 'suspensa');
     fp.firstChild.classList.add('pn-' + estilo);
     spotVivo(fp.querySelector('.pn-spot svg'), 'pn-');
     // 14/12: deslizar de volta para a esquerda fecha o menu (o caminho inverso do gesto que abre)
@@ -6222,6 +6225,9 @@
     if (e === 'espere') return 'Mandei um código agora há pouco. Espere ' + (j.segundos || 60) + ' segundos para pedir outro.';
     if (e === 'limite' || e === 'limite-dia') return 'Muitos pedidos de código. Tente de novo mais tarde.';
     if (e === 'email') return 'Confira o e-mail digitado.';
+    if (e === 'mesmo-email') return 'Esse já é o e-mail da sua conta.';
+    if (e === 'email-em-uso') return 'Esse e-mail já tem outra conta no app. Para usar aquela, saia deste celular e entre com ele.';
+    if (e === 'sessao') return 'Sua conta saiu deste celular. Entre de novo com o seu e-mail.';
     if (e === 'aceite') return 'Para guardar com e-mail, marque que leu os Termos e a Política de privacidade.';
     if (e === 'codigo') return 'Código errado.' + (j.restam ? ' Restam ' + j.restam + (j.restam === 1 ? ' tentativa.' : ' tentativas.') : '');
     if (e === 'expirou') return 'Esse código não vale mais. Peça um novo.';
@@ -6253,13 +6259,13 @@
     // e "Completar perfil" segue um campo por vez. Nada é obrigatório.
     var aviso = arguments[2] || '', log = SC.logado(), falta = faltaNoPerfil(), feitos = 3 - falta.length;
     var linha = function (id, rot, val, vazio) {
-      return '<button type="button" class="pf-item' + (val ? '' : ' pf-falta') + (AG2 && !val && falta[0] === id ? ' pf-prox' : '') + '" data-pf="' + id + '"><span>' + rot + '</span><b>' + (val ? esc(val) : vazio) + '</b>' + SETA_PN + '</button>';
+      return '<button type="button" class="pf-item' + (val ? '' : ' pf-falta') + (AG2 && !val && falta[0] === id ? ' pf-prox' : '') + '" data-pf="' + id + '"><span>' + rot + (id === 'telefone' && val ? '<small class="pf-nconf">não confirmado</small>' : '') + '</span><b>' + (val ? esc(val) : vazio) + '</b>' + SETA_PN + '</button>';
     };
     f = abrirFolha('<div class="pn-cab"><small>$pot</small><h3>Perfil</h3></div>' +
       '<div class="pf-medidor" aria-label="Perfil ' + feitos + ' de 3"><i class="pf-barra">' + PF_PASSOS.map(function (x, i) { return '<b' + (i < PF_PASSOS.length - falta.length ? ' class="ok"' : '') + '></b>'; }).join('') + '</i><small>' + (falta.length ? feitos + ' de 3 · ' + (falta.length === 1 ? 'falta pouco' : 'opcional') : 'completo') + '</small></div>' +
       (AG2 && falta.length ? '<p class="pf-inc">Seu perfil está incompleto. Nada é obrigatório.</p>' : '') +
       (AG2 && aviso ? '<p class="pf-ok-msg pf-nota" role="status"><span class="pf-nota-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('pfn-') : '') + '</span><span>' + esc(aviso) + '</span></p>' : '<p class="pf-ok-msg" role="status">' + esc(aviso) + '</p>') +
-      '<div class="pf-itens">' + linha('apelido', 'Nome e @', [SC.nome ? SC.nome() : '', SC.arroba && SC.arroba() ? '@' + SC.arroba() : ''].filter(Boolean).join(' · ') || (SC.apelido() ? '@' + SC.apelido() : ''), 'Como te chamo?') +
+      '<div class="pf-itens">' + linha('apelido', 'Nome e @', [SC.nome ? SC.nome() : '', SC.arroba && SC.arroba() ? '@' + SC.arroba() : ''].filter(Boolean).join(' · ') || SC.apelido(), 'Como te chamo?') +
         (window.SpotRoda && !AG3 ? '<button type="button" class="pf-item" data-pn-quem><span>Você é</span><b>' + ({ pessoa: 'Pessoa', empresa: 'Empresa' }[quemSou()] || 'Pessoa ou empresa?') + '</b>' + SETA_PN + '</button>' : '') +
         linha('email', 'E-mail', log ? SC.email() : '', 'Guardar com e-mail') +
         linha('telefone', 'Telefone', SC.telefone() ? foneBR(SC.telefone()) : '', log ? 'Se quiser contato' : 'Depois do e-mail') + '</div>' +
@@ -6274,6 +6280,36 @@
       folhaPainel();
     };
   }
+  // 22/12 (Diego): trocar o e-mail da conta. Código no e-mail NOVO; o @, os alertas e o resto continuam
+  function folhaTrocaEmail(novo) {
+    var SC = window.SpotPerfil; conta('perfil/trocar-email' + (novo ? '/codigo' : ''));
+    var f = abrirFolha('<div class="pn-cab"><small>Perfil</small><h3>' + (novo ? 'Digite o código' : 'Trocar o e-mail') + '</h3></div>' +
+      (novo ? '<p class="pf-txt">Mandei para <b>' + esc(novo) + '</b>. Vale por 10 minutos. Se não chegar, veja o lixo eletrônico.</p><label class="campo-valor pf-campo pf-cod"><input id="pf-cod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" aria-label="Código de 6 dígitos"></label>'
+        : '<p class="pf-txt">Hoje a sua conta usa <b class="pf-quebra">' + esc(SC.email()) + '</b>. Mando um código para o e-mail novo. O seu @, os alertas e o resto continuam.</p><label class="campo-valor pf-campo"><input id="pf-email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" placeholder="novo@email.com" aria-label="E-mail novo"></label>') +
+      '<p class="alerta-msg" id="pf-msg" role="status" aria-live="polite"></p><button class="folha-ok" type="button" id="pf-ok">' + (novo ? 'Confirmar' : 'Enviar código') + '</button>' +
+      (novo ? '<div class="pf-dois"><button class="folha-leve" type="button" id="pf-outro">Mandar outro</button><button class="folha-leve" type="button" id="pf-trocar">Mudar o e-mail</button></div>' : '<button class="folha-leve" type="button" data-pf="perfil">Voltar</button>'));
+    var msg = f.querySelector('#pf-msg'), bt = f.querySelector('#pf-ok'), inp = f.querySelector('input'), rot = bt.textContent;
+    var falhou = function (j) { msg.textContent = erroConta(j); bt.disabled = false; bt.textContent = rot; };
+    inp.onkeydown = function (e) { if (e.key === 'Enter') bt.click(); };
+    inp.oninput = function () { msg.textContent = ''; if (novo) { inp.value = inp.value.replace(/\D/g, '').slice(0, 6); if (inp.value.length === 6) bt.click(); } };
+    bt.onclick = function () {
+      if (bt.disabled) return;
+      var v = inp.value.trim().toLowerCase();
+      if (novo ? v.length !== 6 : !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(v)) { msg.textContent = novo ? 'O código tem 6 números.' : erroConta({ erro: 'email' }); return; }
+      if (!novo && v === SC.email()) { msg.textContent = erroConta({ erro: 'mesmo-email' }); return; }
+      bt.disabled = true; bt.textContent = novo ? 'Confirmando…' : 'Enviando…';
+      (novo ? SC.trocarEmail(v) : SC.pedirTrocaEmail(v)).then(function (j) {
+        if (!j.ok) { falhou(j); if (novo) inp.select(); return; }
+        if (!novo) return folhaTrocaEmail(v);
+        conta('perfil/email-trocado'); if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+        folhaConta(null, null, 'E-mail trocado. O seu perfil continua o mesmo.');
+      }).catch(function () { falhou(null); });
+    };
+    if (novo) {
+      f.querySelector('#pf-outro').onclick = function () { SC.pedirTrocaEmail(novo).then(function (j) { msg.textContent = j.ok ? 'Mandei outro código.' : erroConta(j); }).catch(function () { msg.textContent = erroConta(null); }); };
+      f.querySelector('#pf-trocar').onclick = function () { folhaTrocaEmail(); };
+    }
+  }
   // clique nos botões do perfil (linhas do resumo, Voltar, Sair, Apagar)
   document.addEventListener('click', function (e) {
     var b = EM_WEB && e.target.closest('[data-pf]'); if (!b) return;
@@ -6281,7 +6317,7 @@
     if (a === 'sair' && SC) { SC.sair(); return folhaConta(null, null, 'Você saiu deste celular. Suas escolhas continuam aqui.'); }
     if (a === 'apelido' || a === 'email' || a === 'telefone') {
       if (a === 'telefone' && SC && !SC.logado()) a = 'email'; // o telefone fica na conta: primeiro o e-mail
-      if (a === 'email' && SC && SC.logado()) return;
+      if (a === 'email' && SC && SC.logado()) return folhaTrocaEmail();
       return folhaPasso(a, { seguir: true });
     }
     folhaConta(a === 'perfil' ? null : a);
@@ -6303,18 +6339,19 @@
     op = op || {};
     conta('perfil/passo/' + passo);
     var falta = faltaNoPerfil(), n = passo === 'codigo' ? 2 : PF_PASSOS.indexOf(passo) + 1;
-    var pularTxt = op.primeira && passo === 'apelido' ? 'Agora não' : 'Pular';
+    var pularTxt = op.primeira && passo === 'apelido' ? 'Agora não' : falta.length ? 'Pular' : 'Voltar';
     var barra = PF_PASSOS.map(function (x, i) { return '<b class="' + (falta.indexOf(x) < 0 ? 'ok' : '') + (i + 1 === n ? ' aqui' : '') + '"></b>'; }).join('');
     var restam = falta.filter(function (x) { return x !== (passo === 'codigo' ? 'email' : passo); }).length;
     var cab = '<div class="pf-passos"><span class="pn-spot pf-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('pp-') : '') + '</span>' +
-      '<div class="pf-prog"><small>Passo ' + n + ' de 3' + (restam === 0 ? ' · falta pouco' : '') + '</small><i class="pf-barra">' + barra + '</i></div></div>';
+      '<div class="pf-prog"><small>' + (falta.length ? 'Passo ' + n + ' de 3' + (restam === 0 ? ' · falta pouco' : '') : 'Perfil completo') + '</small><i class="pf-barra">' + barra + '</i></div></div>';
     cab += '<p class="pf-ok-msg pf-ok-cima" role="status">' + esc(op.aviso || '') + '</p>';
     var corpo, rodape = '<p class="alerta-msg" id="pf-msg" role="status" aria-live="polite"></p>';
     if (passo === 'apelido') corpo = '<h3 class="pf-h">Como posso te chamar?</h3>' +
       '<label class="campo-valor pf-campo"><input id="pf-nome" maxlength="40" autocomplete="given-name" autocapitalize="words" placeholder="Seu nome" value="' + esc(SC.nome ? SC.nome() : '') + '" aria-label="Seu nome"></label>' +
       campoApelido(SC.arroba ? SC.arroba() : SC.apelido()) + '<p class="folha-nota" id="pf-arr-st" role="status" aria-live="polite">O @ é só seu: ninguém mais no app usa o mesmo.</p>' +
+      (SC.arroba && SC.arroba() ? '<p class="folha-nota pf-nota14">Você troca de @ uma vez a cada 14 dias. O antigo fica guardado para você nesse prazo.</p>' : '') +
       rodape + '<button class="folha-ok" type="button" id="pf-ok">Continuar</button><button class="folha-leve" type="button" id="pf-pular">' + pularTxt + '</button>' +
-      '<p class="folha-nota">O nome fica neste celular. Dá para mudar quando quiser, tocando na marca da Mesa.</p>';
+      '<p class="folha-nota">' + (SC.logado() ? 'O nome e o @ ficam na sua conta e voltam em outro celular.' : 'O nome fica neste celular.') + ' Dá para mudar o nome quando quiser, tocando na marca da Mesa.</p>';
     else if (passo === 'email') corpo = '<h3 class="pf-h">Quer guardar seu perfil?</h3>' +
       '<p class="pf-txt">Sem senha. Mando um código para o seu e-mail e, se trocar de celular, tudo volta com ele.</p>' +
       '<label class="campo-valor pf-campo"><input id="pf-email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" placeholder="seu@email.com" value="' + esc(op.email || '') + '" aria-label="E-mail"></label>' +
@@ -6327,6 +6364,7 @@
       '<div class="pf-dois"><button class="folha-leve" type="button" id="pf-outro">Mandar outro</button><button class="folha-leve" type="button" id="pf-trocar">Trocar e-mail</button></div>';
     else corpo = '<h3 class="pf-h">Quer que a Mesa fale com você?</h3>' +
       '<label class="campo-valor pf-campo pf-tel"><input id="pf-tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="(27) 99999-0000" value="' + esc(foneBR(SC.telefone())) + '" aria-label="Telefone"></label>' +
+      '<p class="folha-nota">Use um número seu. Ele não é confirmado por código e só serve para a Mesa falar com você.</p>' +
       '<label class="pf-aceite"><input type="checkbox" id="pf-contato"' + (SC.aceitaContato() ? ' checked' : '') + '><span>Aceito que o Diego me procure, pelo <span class="pf-nb">(27) 9 8114&#8209;5854</span>, para saber da minha experiência no app. Dá para desmarcar quando quiser.</span></label>' +
       rodape + '<button class="folha-ok" type="button" id="pf-ok">Concluir</button><button class="folha-leve" type="button" id="pf-pular">' + pularTxt + '</button>';
     var f = abrirFolha(cab + corpo, passo === 'telefone' && !!op.aviso);
@@ -6341,7 +6379,7 @@
       if (prox) return folhaPasso(prox, { seguir: true, primeira: op.primeira, aviso: aviso });
       if (fl.length) marcarLembrete(); // pulou algo: o $pot lembra depois de alguns dias
       if (op.primeira && !fl.length) { fecharFolha(); return; }
-      var NOME_PF = { apelido: 'o apelido', email: 'o e-mail', telefone: 'o telefone' };
+      var NOME_PF = { apelido: faltaSoArroba() ? 'o @' : 'o nome', email: 'o e-mail', telefone: 'o telefone' };
       folhaConta(null, null, aviso || (fl.length ? (AG2 ? 'Anotado. Quando quiser, o próximo é ' + NOME_PF[fl[0]] + '.' : 'Pronto. Quando quiser, é só completar aqui.') : 'Perfil completo. Obrigado!'));
     };
     if (pular) pular.onclick = function () {
@@ -6356,8 +6394,10 @@
         clearTimeout(tv); var a = SC.normArroba(inp.value), n = ++vez;
         if (!inp.value) { st.textContent = 'O @ é só seu: ninguém mais no app usa o mesmo.'; return; }
         if (!SC.arrobaValido(a)) { st.textContent = 'Use de 3 a 20 letras ou números. Pode ter ponto e _.'; return; }
-        tv = setTimeout(function () { SC.verArroba(a).then(function (j) { if (n !== vez) return; st.textContent = j.erro ? 'Sem internet agora. Confiro o @ quando ela voltar.' : j.livre ? '@' + j.arroba + (j.seu ? ' é seu.' : ' está livre.') : j.motivo === 'palavra' ? 'Escolha outro @, com o seu nome ou apelido.' : '@' + (j.arroba || a) + ' já tem dono.' + (j.sugestoes && j.sugestoes.length ? ' Que tal @' + j.sugestoes.join(', @') + '?' : ''); }); }, 450);
+        tv = setTimeout(function () { SC.verArroba(a).then(function (j) { if (n !== vez) return; st.textContent = j.erro ? 'Sem internet agora. Confiro o @ quando ela voltar.' : j.livre ? '@' + j.arroba + (j.seu ? ' é seu.' : ' está livre.') : j.motivo === 'palavra' ? 'Escolha outro @, com o seu nome ou apelido.' : seuArroba(j.arroba || a) + (j.sugestoes && j.sugestoes.length ? ' Que tal @' + j.sugestoes.join(', @') + '?' : ''); }); }, 450);
       };
+      // 22/12: o @ pode ser da própria pessoa, em outro celular: com o e-mail ele volta
+      var seuArroba = function (j) { return '@' + j + ' já tem dono.' + (SC.logado() ? '' : ' Se é seu, entre com o seu e-mail e ele volta.'); };
       nm.oninput = function () { var ruim = window.SpotNome && SpotNome.ver(nm.value).motivo === 'nao'; msg.textContent = ruim ? SpotNome.RECADO : ''; if (!manual) { inp.value = ruim ? '' : SC.sugerirArroba(nm.value); conferir(); } };
       inp.oninput = function () { msg.textContent = ''; manual = !!inp.value; conferir(); };
       nm.onkeydown = function (e) { if (e.key === 'Enter') inp.focus(); };
@@ -6372,7 +6412,8 @@
         bt.disabled = true;
         SC.reservarArroba(a).then(function (j) {
           bt.disabled = false;
-          if (j.erro === 'ocupado') { msg.textContent = j.motivo === 'palavra' ? 'Escolha outro @, com o seu nome ou apelido.' : '@' + a + ' já tem dono.' + (j.sugestoes && j.sugestoes.length ? ' Que tal @' + j.sugestoes.join(', @') + '?' : ''); return; }
+          if (j.erro === 'prazo') { msg.textContent = 'Você trocou de @ há pouco. Dá para trocar de novo em ' + j.dias + (j.dias === 1 ? ' dia.' : ' dias.') + ' Seu @ continua @' + j.arroba + '.'; inp.value = j.arroba; st.textContent = ''; return; }
+          if (j.erro === 'ocupado') { msg.textContent = j.motivo === 'palavra' ? 'Escolha outro @, com o seu nome ou apelido.' : seuArroba(a) + (j.sugestoes && j.sugestoes.length ? ' Que tal @' + j.sugestoes.join(', @') + '?' : ''); return; }
           try { localStorage.removeItem('spot-arroba-escolher'); } catch (e) {}
           conta('perfil/apelido'); seguir('apelido');
         });

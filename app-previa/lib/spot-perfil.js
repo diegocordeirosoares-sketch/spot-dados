@@ -7,7 +7,9 @@
    O que vai junto com a conta: lado escolhido, valores, avisos de preço, vencimentos e a última conta feita.
    18/12 (Diego): o nome é pedido logo na entrada (o app chama a pessoa pelo nome, spot-nome) e o @ passa a ser
    único: o servidor reserva cada @ para um aparelho (spot-arroba = {a, k}; k é a chave secreta do aparelho, que
-   vai junto com a conta para o @ continuar dela num celular novo). spot-apelido segue com o @ para o código antigo. */
+   vai junto com a conta para o @ continuar dela num celular novo). spot-apelido segue com o @ para o código antigo.
+   22/12 (Diego): com e-mail confirmado, o @ é da conta. O servidor diz qual é o @ dela e o app adota, no lugar do que
+   estiver neste celular; antes, entrar num celular que já tinha dados deixava o @ para trás e ainda o apagava da conta. */
 (function () {
   var URL = 'https://spot-avisos.mesadecambio.workers.dev';
   var VERSAO_TERMOS = '2026-12-07';
@@ -55,9 +57,20 @@
     if (c.apelido && !apelido()) por('spot-apelido', c.apelido);
     return true;
   }
+  // o @ da conta vale neste celular (devolve true se mudou algo)
+  function adotarArroba(c) {
+    var v = c && c.dados && c.dados['spot-arroba'], r = null; try { r = JSON.parse(v); } catch (e) {}
+    if (!r || !r.a || !r.k) return false;
+    por('spot-apelido', r.a); por('spot-arroba-escolher', null); por('spot-arroba-pedido', null);
+    if (ler('spot-arroba') === v) return false;
+    por('spot-arroba', v); return true;
+  }
+  // o @ guardado aqui não é desta pessoa (outra conta usou este celular, ou a conta foi apagada)
+  function esquecerArroba() { por('spot-arroba', null); por('spot-apelido', null); por('spot-arroba-pedido', null); por('spot-arroba-migrou', '1'); }
   function aplicarDados(d) {
     if (!d || typeof d !== 'object') return false;
-    CHAVES.forEach(function (k) { if (typeof d[k] === 'string') por(k, d[k]); });
+    CHAVES.forEach(function (k) { if (k !== 'spot-arroba' && typeof d[k] === 'string') por(k, d[k]); });
+    adotarArroba({ dados: d });
     marcarSinc(dadosLocais());
     return true;
   }
@@ -75,16 +88,16 @@
     verArroba: function (a) {
       a = normArroba(a); if (!arrobaValido(a)) return Promise.resolve({ valido: false });
       var r = lerArroba();
-      return chamar('/conta/arroba/ver', { arroba: a, chave: r ? r.k : '' }).catch(function () { return { erro: 'rede' }; });
+      return chamar('/conta/arroba/ver', { arroba: a, chave: r ? r.k : '', token: (sessao() || {}).token }).catch(function () { return { erro: 'rede' }; });
     },
     // reserva o @ para este aparelho e solta o anterior; sem internet, guarda o pedido para tentar depois
     reservarArroba: function (a) {
       a = normArroba(a); if (!arrobaValido(a)) return Promise.resolve({ erro: 'arroba' });
       var k = chaveAparelho(), antiga = SpotPerfil.arroba();
-      return chamar('/conta/arroba/reservar', { arroba: a, chave: k, antiga: antiga }).then(function (j) {
+      return chamar('/conta/arroba/reservar', { arroba: a, chave: k, antiga: antiga, regra: 14, token: (sessao() || {}).token }).then(function (j) {
         if (j.ok) {
-          por('spot-arroba', JSON.stringify({ a: j.arroba, k: k })); por('spot-apelido', j.arroba); por('spot-arroba-pedido', null);
-          if (sessao()) SpotPerfil.salvar({ apelido: j.arroba });
+          por('spot-arroba', JSON.stringify({ a: j.arroba, k: j.chave || k })); por('spot-apelido', j.arroba); por('spot-arroba-pedido', null); por('spot-arroba-escolher', null);
+          if (sessao()) SpotPerfil.salvar({ apelido: j.arroba, dados: dadosLocais() });
         }
         return j;
       }).catch(function () { por('spot-arroba-pedido', a); return { erro: 'rede' }; });
@@ -128,9 +141,20 @@
       var corpo = { token: s.token }; for (var k in extra) corpo[k] = extra[k];
       return chamar('/conta/salvar', corpo, opc).then(function (j) {
         if (j._status === 401) por('spot-conta', null);
-        else if (j.ok) { aplicarConta(j.conta); if (corpo.dados) marcarSinc(corpo.dados); }
+        else if (j.ok) {
+          aplicarConta(j.conta);
+          if (j.arrobaDeOutra && corpo.dados && corpo.dados['spot-arroba'] === ler('spot-arroba')) { esquecerArroba(); por('spot-arroba-escolher', '1'); }
+          // só adota se o @ não mudou aqui enquanto o pedido ia e voltava
+          else if (corpo.dados && (corpo.dados['spot-arroba'] || null) === ler('spot-arroba')) adotarArroba(j.conta);
+          if (corpo.dados) { var env = {}, arr = ler('spot-arroba'); CHAVES.forEach(function (k) { var v = k === 'spot-arroba' ? arr : corpo.dados[k]; if (v != null) env[k] = v; }); marcarSinc(env); }
+        }
         return j;
       }).catch(function () { return { erro: 'rede' }; });
+    },
+    // 22/12 (Diego): trocar o e-mail da conta. O código vai para o e-mail novo; a conta, o @ e os dados continuam
+    pedirTrocaEmail: function (email) { return chamar('/conta/email/codigo', { token: (sessao() || {}).token, email: email }); },
+    trocarEmail: function (codigo) {
+      return chamar('/conta/email/trocar', { token: (sessao() || {}).token, codigo: codigo }).then(function (j) { if (j.ok) aplicarConta(j.conta); return j; });
     },
     // chamado ao abrir o app, a cada minuto e ao sair: manda o que mudou aqui ou traz o que mudou em outro aparelho
     sincronizar: function (aoMudar, opc) {
@@ -143,6 +167,8 @@
         if (!j.ok) return false;
         aplicarConta(j.conta);
         if (j.conta.apelido && j.conta.apelido !== apelido()) por('spot-apelido', j.conta.apelido);
+        // conta sem @: a deste celular não some, e o que ele tiver sobe
+        if (j.conta.arroba === '' && lerArroba()) { if (SpotPerfil.arroba()) SpotPerfil.salvar({ dados: loc }); delete loc['spot-arroba']; }
         if (j.conta.dados && retrato(j.conta.dados) !== retrato(loc)) { aplicarDados(j.conta.dados); if (aoMudar) aoMudar(); return true; }
         return false;
       }).catch(function () { return false; });
@@ -153,7 +179,7 @@
     },
     apagar: function () {
       var s = sessao(); if (!s || !s.token) return Promise.resolve({ erro: 'sessao' });
-      return chamar('/conta/apagar', { token: s.token }).then(function (j) { if (j.ok) { por('spot-conta', null); por('spot-conta-sinc', null); } return j; });
+      return chamar('/conta/apagar', { token: s.token }).then(function (j) { if (j.ok) { por('spot-conta', null); por('spot-conta-sinc', null); esquecerArroba(); } return j; });
     }
   };
   window.SpotPerfil = SpotPerfil;

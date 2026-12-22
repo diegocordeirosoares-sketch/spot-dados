@@ -96,3 +96,12 @@ Vale para toda sequência de imagens (Stories 1080x1920 e feed 1080x1350) feita 
 - Dado novo: o $pot desce até perto do ponto e diz o que saiu, uma vez por abertura do app. Ele e o balão não cobrem a linha, os pontos nem os números; o que não cabe encolhe (só o nome do dado).
 - O toque no ponto abre o Story daquele dado. A dica "Toque num ponto..." é rara (5 dias de folga, 6 ao todo), para depois do primeiro toque e nunca divide o dia com outro lembrete.
 - **Teste obrigatório:** `ferramentas/teste-grafico-pontos.js` (iPhone 16 e SE).
+
+## O @ e a conta (22/12/2026)
+
+- Com e-mail confirmado, o @ é da conta, não do aparelho (`worker/src/conta.js`: `arroba:<@>.c` = conta dona; `conta.arr` = o @ dela). Entrar com o e-mail em qualquer celular traz o @. O servidor decide; o apelido escrito pelo app nunca prova que o @ é de alguém, só a chave que o reservou.
+- Um aparelho sem @ nunca apaga o @ da conta nem o de outro aparelho. Vale para o app da loja, que não mudou.
+- Uma troca de @ a cada 14 dias; o antigo fica guardado para a pessoa nesse prazo e ela pode voltar a ele. Só quem manda `regra: 14` (versão de teste) segue o prazo; o app da loja, quando for atualizado.
+- Trocar o e-mail pede código no e-mail novo; e-mail que já tem conta não é sobrescrito; o antigo recebe um aviso.
+- O telefone não é confirmado por código e o Perfil diz isso.
+- **Teste obrigatório:** `ferramentas/teste-arroba-conta.mjs` (servidor, app da loja e versão de teste juntos).
