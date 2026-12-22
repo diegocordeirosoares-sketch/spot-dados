@@ -61,7 +61,7 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
     ok(r.ag3, nome + ': abre a Agora nova');
     ok(r.falar, nome + ': foto do Diego no alto (Falar com a Mesa)');
     ok(/seg 14 dez · 15h40/.test(r.dia), nome + ': data e hora no alto: ' + r.dia);
-    ok(/Por que mexeu\?/.test(r.pq) && !/ver o dia/.test(r.pq) && !r.setaPq && /^Dólar (de lado|em alta|em queda)\./.test(r.mot.trim()), nome + ': "Por que mexeu?" sem seta, com o texto do porquê (sem os motivos do dia, como o dólar está): ' + r.mot.trim());
+    ok(/Por que mexeu\?/.test(r.pq) && !/ver o dia/.test(r.pq) && !r.setaPq && /^Dia de pouca variação: o dólar anda entre R\$ 5,7\d\d e R\$ 5,7\d\d\./.test(r.mot.trim()), nome + ': "Por que mexeu?" sem seta, com o texto do porquê (sem os motivos do dia, o que o dólar fez): ' + r.mot.trim());
     ok(r.conversa && r.conv.length > 5 && r.rot === 'agora' && r.ir && !r.entTit, nome + ': embaixo, o Entenda (conversa do $pot) sem título e com a seta para a Mesa: ' + r.rot + ' | ' + r.conv);
     ok(r.slot && r.sw, nome + ': $pot pequeno ao lado do texto do "Por que mexeu?"');
     ok(/^R\$\s*5,74\d$/.test(r.preco.trim()) && r.precoPx <= 48 && r.rsPx <= 16, nome + ': taxa menor no alto, R$ pequeno: ' + r.preco + ' (' + r.precoPx + '/' + r.rsPx + ' px)');
@@ -120,7 +120,9 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
     await p.waitForTimeout(6300);
     // 21/12 (Diego, foto das 10h): o $pot pequeno parava em cima do texto; agora ele chama no próprio lugar, ao lado da fala
     const texto = await p.evaluate(() => { const sl = document.querySelector('#spot-slot'), s = document.querySelector('.sw .sw-botao'), t = document.querySelector('#p-agora .ag3-pq-t');
-      const b = s.getBoundingClientRect(), tt = t.getBoundingClientRect(); return { noLugar: !!s.closest('#spot-slot'), chama: sl.classList.contains('ag3-chama'), cobre: b.right > tt.left + 2 && b.bottom > tt.top && b.top < tt.bottom }; });
+      // 21/12 noite: o texto passa por baixo do $pot; mede linha por linha do texto, não a caixa
+      const rg = document.createRange(); rg.selectNodeContents(t); const b = s.getBoundingClientRect();
+      return { noLugar: !!s.closest('#spot-slot'), chama: sl.classList.contains('ag3-chama'), cobre: [...rg.getClientRects()].some(tt => tt.width && b.right > tt.left + 2 && b.left < tt.right && b.bottom > tt.top + 4 && b.top < tt.bottom) }; });
     ok(texto.noLugar && texto.chama && !texto.cobre, 'depois, o $pot chama para o "Por que mexeu?" do lugar dele, sem cobrir o texto: ' + JSON.stringify(texto));
     await p.click('#p-agora .ag3-pq-t'); await p.waitForTimeout(400);
     const visto = await p.evaluate(() => localStorage.getItem('spot-ag3-visto'));

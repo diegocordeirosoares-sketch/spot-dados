@@ -811,14 +811,34 @@
     var a = new Date(), iso = F.dataISO(a.toISOString()), w = new Date(iso + 'T12:00:00-03:00').getUTCDay();
     var el = document.querySelector('.cab-dia'); if (el) el.innerHTML = '<i aria-hidden="true"></i>' + DIAS_AG3[w] + ' ' + (+iso.slice(8, 10)) + ' ' + MESES_AG3[+iso.slice(5, 7) - 1] + ' · ' + horaDe(a.toISOString());
   }
+  // 21/12 noite (Diego): "deveria falar mais coisas no dia". No alto, a frase do momento (lib/frase-dia.js): o que o dólar fez,
+  // pela linha do dia, ou o "Em uma frase" publicado. Embaixo continua o Lá fora / Aqui; sem ele, o que os textos do dia já
+  // explicaram (a Leitura dos dados e, cedo, o Da noite para cá). Sem nada disso, volta o "Dólar de lado" de antes.
+  function fraseDoDia(d) {
+    var FD = window.SpotFraseDia, mom = momentoDoDia(d), dia = hojeData(d), agora = agoraRef(d); if (!FD || mom === 'feriado') return { txt: '', itens: [] };
+    var c = d.cotacao || {}, s = d.serie || [], h = horaNum(agora.toISOString()), tmp = function (t) { return t.publicadoEm || t.criadoEm || t.em; };
+    var o = { F: F, agora: agora, valor: c.valor, base: c.fechamentoAnterior, variacao: L.variacao(c), ref: refDia(d).nome, fechou: mom === 'depois' || mom === 'fimdesemana' || h >= 17,
+      pontos: s.filter(function (p) { return F.dataISO(p.em) === dia && horaNum(p.em) >= 9; }), valorEm: function (em) { return s.length ? valorEm(s, em) : null; },
+      textos: textosDoDia(dia).filter(function (t) { return tmp(t) && F.dataISO(tmp(t)) === dia && new Date(tmp(t)) <= agora; }) };
+    var f = mom === 'antes' ? FD.manha(o) : FD.escrita(o), ls = FD.leituras(o);
+    var mv = f || mom === 'antes' ? '' : FD.movimento(o) || '';
+    if (mv && mom === 'fimdesemana') mv = 'Na ' + F.partesBR(dia + 'T12:00:00-03:00').weekday.replace('-feira', '') + ', ' + mv.charAt(0).toLowerCase() + mv.slice(1);
+    // no máximo dois fatos, e só os que cabem sem encolher o gráfico quando a fala de baixo é comprida
+    var itens = (f && f.fechamento ? [] : ls.concat(ls.length < 2 && h < 10 ? FD.noite(o) : [])).slice(0, 2);
+    return { txt: f ? f.txt : mv, itens: itens.length === 2 && (itens[0].rot + itens[0].txt + itens[1].rot + itens[1].txt).length > 190 ? itens.slice(0, 1) : itens };
+  }
   function porQueAg3(d) {
-    var ms = motivosDoDia(d);
-    if (ms.length) return '<ul class="ag3-mot">' + ms.map(function (m) { return '<li><b>' + esc(m.rot) + '</b> ' + esc(m.txt) + '</li>'; }).join('') + '</ul>';
-    var c = d.cotacao || {}, v = L.variacao(c), sg = sinal(v), fechado = mercadoParado(d), lado = v == null || Math.abs(v) < 0.30;
-    if (v == null) return '<p class="ag3-mot-f">Dólar sem negócio agora.</p>';
+    var ms = motivosDoDia(d), fd = fraseDoDia(d), topo = fd.txt ? '<p class="ag3-mot-f ag3-frase">' + esc(fd.txt) + '</p>' : '';
+    var lista = function (l, cl) { return l.length ? '<ul class="ag3-mot' + cl + '">' + l.map(function (m) { return '<li><b>' + esc(m.rot) + '</b> ' + esc(m.txt) + '</li>'; }).join('') + '</ul>' : ''; };
+    // motivo com mais de 1 hora leva a hora do texto: o dólar pode ter andado depois dele
+    if (ms.length) { var em = ms.texto.publicadoEm || ms.texto.criadoEm || ms.texto.em, velho = em && !mercadoParado(d) && agoraRef(d) - new Date(em) > 3600000;
+      return topo + lista(ms.map(function (m, i) { return { rot: m.rot + (velho && !i ? ' · ' + horaDe(em) : ''), txt: m.txt }; }), ''); }
+    if (topo) return topo + lista(fd.itens, ' ag3-fatos');
+    var c = d.cotacao || {}, v = L.variacao(c), sg = sinal(v), fechado = mercadoParado(d), lado = v == null || Math.abs(v) < 0.30, mais = lista(fd.itens, ' ag3-fatos');
+    if (v == null) return '<p class="ag3-mot-f ag3-frase">Dólar sem negócio agora.</p>' + mais;
     var tit = lado ? 'Dólar de lado.' : sg === 'up' ? 'Dólar em alta.' : 'Dólar em queda.';
     var sub = lado ? (fechado ? 'Fechou quase igual a ' : 'Quase igual a ') + refDia(d).nome + '.' : (fechado ? 'Fechou ' : '') + F.pct(Math.abs(v)) + (sg === 'up' ? ' mais caro ' : ' mais barato ') + refDia(d).que + '.';
-    return '<p class="ag3-mot-f"><b>' + esc(tit) + '</b> ' + esc(sub) + '</p>';
+    return '<p class="ag3-mot-f ag3-frase"><b>' + esc(tit) + '</b> ' + esc(sub) + '</p>' + mais;
   }
   function renderAgora3(d) {
     var c = d.cotacao, v = L.variacao(c), s = d.serie || [], ext = L.extremos({ serie: s, cotacao: {} }), ab = s[0];
@@ -836,8 +856,9 @@
     // 20/12 tarde (Diego): no alto o texto do "Por que mexeu?", sem seta (os motivos do dia: Lá fora / Aqui; sem eles,
     // como o dólar está). Embaixo, o Entenda de sempre (conversa do $pot; parado, "Veja o resumo"), sem o título, com a
     // seta que leva aos Stories da Mesa (a aba Mesa, um cartão por vez). A tela de item solto do "ver o dia" saiu.
-    var pq = '<section class="ag2-entenda ag3-pq ag3-bloco" aria-label="Por que mexeu?"><div class="ag3-pq-h"><b>' + icRot('entenda') + 'Por que mexeu?</b></div>' +
-      '<div class="ag3-pq-c"><div class="spot-slot ag3-slot" id="spot-slot"></div><div class="ag3-pq-t">' + porQueAg3(d) + '</div></div>' +
+    var pqTxt = porQueAg3(d);
+    var pq = '<section class="ag2-entenda ag3-pq ag3-bloco' + (/ag3-frase/.test(pqTxt) ? ' ag3-larga' : '') + '" aria-label="Por que mexeu?"><div class="ag3-pq-h"><b>' + icRot('entenda') + 'Por que mexeu?</b></div>' +
+      '<div class="ag3-pq-c"><div class="spot-slot ag3-slot" id="spot-slot"></div><div class="ag3-pq-t">' + pqTxt + '</div></div>' +
       '<div class="ag3-ent"><div class="ag3-ent-t">' + (parado ? entendaParado(d).replace(SETA_D, '') : CONVERSA ? '<div class="conversa" id="conversa" aria-live="polite"></div>' : '<p class="resumo" id="news">' + newsHTML(d) + '</p>') + '</div>' +
       '<button type="button" class="ag3-ent-ir" data-ag3-mesa aria-label="Ver na Mesa">' + SETA_D + '</button></div></section>';
     var novo = ultNovoAg3(d);
@@ -2030,8 +2051,13 @@
     // fica em até 3 linhas. As classes ficam no próprio bloco, que é refeito a cada desenho (texto novo começa sem aperto)
     if (AG3 && estado.fita === 'dia') {
       var pq = document.querySelector('#p-agora .ag3-pq'), excede = function () { return Math.max(rol.scrollHeight - rol.clientHeight, fim.getBoundingClientRect().bottom - limite); };
+      // 21/12 noite: os fatos do dia são um extra; sem lugar, saem do último para o primeiro (continuam nos Stories, na seta)
+      var tiraFato = function () { var fs = pq.querySelectorAll('.ag3-fatos li:not([hidden])'); if (!fs.length) return false; fs[fs.length - 1].hidden = true; return true; };
       if (pq && excede() > 0 && !pq.classList.contains('ag3-aperta')) pq.classList.add('ag3-aperta');
+      while (pq && excede() > 0 && tiraFato());
       if (pq && excede() > 0 && !pq.classList.contains('ag3-aperta2')) pq.classList.add('ag3-aperta2');
+      var falta = pq ? Math.ceil(excede()) : 0; // o que ainda sobra depois do aperto sai do gráfico, só até o mínimo dele
+      if (falta > 0 && fig.offsetHeight > min) fig.style.height = Math.max(min, fig.offsetHeight - falta) + 'px';
     }
   }
   // 10/12 (Diego, TestFlight): algo que cresce depois de desenhar (fala, fonte, linha do servidor) empurrava o aviso

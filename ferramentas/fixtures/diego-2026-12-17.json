@@ -1,0 +1,135 @@
+{
+  "versao": 1,
+  "data": "2026-12-17",
+  "audio": {
+    "id": "20261217-090321",
+    "url": "https://app.mesadecambio.com.br/audios/20261217-090232.m4a",
+    "titulo": "Áudio da manhã",
+    "resumo": null,
+    "duracaoSeg": 150,
+    "em": "2026-12-17T09:03:21-03:00"
+  },
+  "textos": [
+    {
+      "id": "20261217-070002-expectativa-8251",
+      "tipo": "expectativa",
+      "titulo": "Expectativa do dólar · 17/12",
+      "texto": "*EXPECTATIVA DO DÓLAR HOJE - 17/12*\n\n*Termômetros do pré-mercado (6h55)*\n• *Dólar global (DXY):* 106,27 (-0,3%) ▼\n• *Juros EUA 10 anos:* 4,90% (fechamento de quarta)\n• *Nasdaq futuro:* +1,9% ▲\n• *Minério de ferro (China):* -0,1% ▼\n\n_Ontem: dólar R$ 5,776 | PTAX R$ 5,7691_\n\n*Da noite para cá*\n• *EUA:* futuros de Nova York sobem forte com anúncios bilionários de Samsung, Apple e Anthropic no setor de chips.\n• *Petróleo:* sobe com novos ataques a petroleiros no Oriente Médio.\n\n*Hoje:* 10h15 juros na Europa | 11h coletiva de Galípolo | Congresso vota o Orçamento de 2027\n\n*DESTAQUE DO DIA*\n*8h → Relatório de Política Monetária do BC*\nTraz as novas projeções do Banco Central para inflação e crescimento.",
+      "resumo": "Dólar perde força no mundo nesta manhã; às 8h sai o relatório do Banco Central",
+      "criadoEm": "2026-12-17T07:00:02-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-17T07:00:02-03:00"
+    },
+    {
+      "id": "20261217-070007-agenda-0cb8",
+      "tipo": "agenda",
+      "titulo": "Agenda do câmbio · 17/12",
+      "texto": "*AGENDA DO CÂMBIO DA QUINTA-FEIRA - 17/12*\n\n• *08:00* - Relatório de Política Monetária (Banco Central)\n• *08:00* - IGP-M, 2ª prévia de dezembro (FGV)\n• *09:00* - Reino Unido: decisão de juros\n• *10:15* - Zona do euro: decisão de juros (BCE)\n• *10:30* - EUA: pedidos de seguro-desemprego\n• *11:00* - Coletiva de Gabriel Galípolo (Banco Central)\n• *Hoje* - Congresso vota o Orçamento de 2027\n\n*Depois do fechamento:* balanço da Micron nos EUA",
+      "resumo": "Relatório do Banco Central às 8h e juros na Europa às 10h15",
+      "criadoEm": "2026-12-17T07:00:07-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-17T07:00:07-03:00"
+    },
+    {
+      "id": "20261217-075303-expectativa-dado-f9de",
+      "tipo": "expectativa-dado",
+      "titulo": "Expectativa · Relatório do Banco Central (8h) - 17/12",
+      "texto": "*EXPECTATIVA - Relatório do Banco Central (8h) - 17/12*\n\n*Na semana passada*\n• *Selic:* mantida em 13,75% ao ano\n\n*O que observar*\n• *Projeções de inflação mais altas, tom duro* → juros altos por mais tempo, favorece o real ▼\n• *Sinal de alívio na inflação* → abre espaço para corte, pesa contra o real ▲\n\n*Também às 8h:* 2ª prévia do IGP-M de dezembro.\n*Às 11h:* coletiva de Gabriel Galípolo sobre o relatório.\n\n_O mercado de câmbio abre às 9h._",
+      "resumo": "Às 8h sai o relatório do Banco Central com as novas projeções de inflação",
+      "criadoEm": "2026-12-17T07:53:03-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-17T07:53:03-03:00"
+    },
+    {
+      "id": "20261217-082439-dado-b3d5",
+      "tipo": "dado",
+      "titulo": "Resultado · Relatório do Banco Central - 17/12",
+      "texto": "*RESULTADO - Relatório do Banco Central - 17/12*\n\n*O que o BC projetou*\n• *PIB de 2027:* alta de 0,7%, ante 1,4% na projeção anterior\n• *PIB de 2026:* alta de 1,7%, ante 1,8%\n• *Crédito em 2026:* alta de 7,5%, ante 9,1%\n• *Contas externas em 2026:* déficit de US$ 65 bilhões, ante US$ 60 bilhões\n• *Investimento estrangeiro direto em 2026:* US$ 90 bilhões, ante US$ 75 bilhões\n\n*Leitura:* o BC vê a economia perdendo fôlego em 2027, mas com mais investimento estrangeiro entrando no país. Às 11h, Gabriel Galípolo comenta o relatório. O mercado abre às 9h.",
+      "resumo": "BC corta a projeção do PIB de 2027 de 1,4% para 0,7%",
+      "criadoEm": "2026-12-17T08:24:39-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-17T08:24:39-03:00"
+    },
+    {
+      "id": "20261217-084527-vies-0901",
+      "tipo": "vies",
+      "titulo": "Viés para a abertura - 17/12 (atualizado 8h45)",
+      "texto": "*Viés para a abertura - 17/12 (atualizado 8h45)*\n\n*baixa forte* ▼ na abertura. No radar: a *decisão de juros na Europa, às 10h15*, e a *coletiva de Galípolo, às 11h*.",
+      "resumo": "Viés passa de leve baixa para baixa forte na abertura",
+      "criadoEm": "2026-12-17T08:45:27-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-17T08:45:27-03:00"
+    },
+    {
+      "id": "20261217-090759-alerta-21da",
+      "tipo": "alerta",
+      "titulo": "▼ USD/BRL -0,7%",
+      "texto": "*POR QUE O DÓLAR CAIU - 17/12*\n\nDólar cai 0,7% no dia, já na abertura (9h07) ▼\n\n• *Exterior:* dólar perde força no mundo e as bolsas sobem com anúncios bilionários no setor de chips e sinal de trégua comercial entre EUA e China.\n• *Brasil:* sem fato novo; no radar, a coletiva de Galípolo às 11h.",
+      "resumo": "Por que o dólar caiu 0,7%",
+      "criadoEm": "2026-12-17T09:07:59-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-17T09:07:59-03:00"
+    },
+    {
+      "id": "20261217-100622-expectativa-dado-d590",
+      "tipo": "expectativa-dado",
+      "titulo": "Expectativa · Juros na Europa (10h15) - 17/12",
+      "texto": "*EXPECTATIVA - Juros na Europa (10h15) - 17/12*\n\n*Banco Central Europeu*\n• *Projeção:* alta de 0,25 ponto percentual, para 2,75% ao ano\n• *Mais cedo:* o Banco da Inglaterra surpreendeu e manteve os juros em 4,0%\n\n*O que observar*\n• *Alta com sinal de novas altas em 2027* → euro mais forte, dólar perde força no mundo ▼\n• *Manutenção ou tom brando* → euro mais fraco, dólar ganha força no mundo ▲\n\n*Também às 10h30:* pedidos de seguro-desemprego nos EUA.\n\n*Dólar agora (10h07):* -1,0% ▼",
+      "resumo": "Às 10h15 o BCE decide os juros; projeção é de alta para 2,75% ao ano",
+      "criadoEm": "2026-12-17T10:06:22-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-17T10:06:22-03:00"
+    },
+    {
+      "id": "20261217-102626-alerta-eb23",
+      "tipo": "alerta",
+      "titulo": "▼ USD/BRL -1,0%",
+      "texto": "*POR QUE O DÓLAR CAIU - 17/12*\n\nDólar cai 1,0% no dia (10h26) ▼\n\n• *Exterior:* dólar segue fraco no mundo, com bolsas em alta após anúncios bilionários no setor de chips.\n• *Brasil:* Ibovespa renova a máxima do dia, com alta de 1,1%, sinal de apetite por ativos brasileiros.",
+      "resumo": "Por que o dólar caiu 1,0%",
+      "criadoEm": "2026-12-17T10:26:26-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-17T10:26:26-03:00"
+    },
+    {
+      "id": "20261217-104108-dado-62bf",
+      "tipo": "dado",
+      "titulo": "Resultado · Juros na Europa - 17/12",
+      "texto": "*RESULTADO - Juros na Europa - 17/12*\n\n• *Decisão:* o Banco Central Europeu subiu os juros em 0,25 ponto percentual, para 2,75% ao ano, como esperado\n• *Inflação projetada:* 3,1% em 2026 e 3,1% em 2027\n• *Tom:* riscos de inflação ainda são de alta, mas estão mais equilibrados\n\n*Leitura:* decisão sem surpresa e tom moderado. O euro ganha um pouco de força e o dólar segue fraco no mundo.\n\n*Dólar agora (10h41):* -0,8% ▼",
+      "resumo": "BCE sobe os juros para 2,75% ao ano, como esperado",
+      "criadoEm": "2026-12-17T10:41:08-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-17T10:41:08-03:00"
+    },
+    {
+      "id": "20261217-140933-alerta-motivo-34a5",
+      "tipo": "alerta-motivo",
+      "titulo": "Por que o dólar perdeu força",
+      "texto": "*POR QUE O DÓLAR PERDEU FORÇA - 17/12*\n\nDólar recua 0,7% desde o pico da manhã e renova a mínima do dia (14h09) ▼\n\n• *Exterior:* dólar segue fraco no mundo e as bolsas de Nova York sobem com o setor de tecnologia.\n• *Brasil:* Ibovespa na máxima do dia, com alta de 1,3%; sem notícia nova confirmada para o câmbio.",
+      "resumo": "Dólar recua 0,7% desde o pico da manhã",
+      "criadoEm": "2026-12-17T14:09:33-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-17T14:09:33-03:00"
+    },
+    {
+      "id": "20261217-152806-alerta-5888",
+      "tipo": "alerta",
+      "titulo": "▼ USD/BRL -1,5%",
+      "texto": "*POR QUE O DÓLAR CAIU - 17/12*\n\nDólar cai 1,5% no dia e renova a mínima (15h27) ▼\n\n• *Exterior:* bolsas de Nova York em forte alta, com o S&P 500 subindo mais de 2%, e dólar fraco no mundo.\n• *Brasil:* Ibovespa sobe perto de 1%; Durigan diz que novas medidas de ajuste fiscal serão levadas a Lula.",
+      "resumo": "Por que o dólar caiu 1,5%",
+      "criadoEm": "2026-12-17T15:28:06-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-17T15:28:06-03:00"
+    },
+    {
+      "id": "20261217-175059-fechamento-41da",
+      "tipo": "fechamento",
+      "titulo": "Fechamento do câmbio - 17/12",
+      "texto": "*FECHAMENTO DO CÂMBIO - 17/12*\n\n• *Dólar:* R$ 5,677 (-1,72%) ▼\n• *PTAX dólar:* R$ 5,7256\n• *PTAX euro:* R$ 6,1270\n• *Ibovespa:* perto de 165,1 mil (+0,9%)\n\n*O filme do dia*\n• *Abertura:* dólar já abriu em queda de 0,8%, com bolsas em alta no mundo após anúncios bilionários no setor de chips.\n• *8h:* Banco Central cortou a projeção do PIB de 2027 de 1,4% para 0,7%.\n• *10h15:* Banco Central Europeu subiu os juros para 2,75% ao ano, como esperado.\n• *Tarde:* dólar renovou mínimas com Nova York em forte alta; comissão do Congresso aprovou o Orçamento de 2027.\n\n*Em uma frase:* dia de apetite por risco no mundo; o dólar caiu forte depois de dois dias quase parado e fechou perto da mínima.\n\n_Mesa de Câmbio_\n_Informação para decisões financeiras._",
+      "resumo": "Dólar fecha a R$ 5,677, em queda de 1,72%",
+      "criadoEm": "2026-12-17T17:50:59-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-17T17:50:59-03:00"
+    }
+  ],
+  "atualizadoEm": "2026-12-17T17:50:59-03:00"
+}
