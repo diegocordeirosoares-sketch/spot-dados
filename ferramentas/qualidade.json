@@ -355,8 +355,8 @@
       "web": true
     },
     {
-      "nome": "Por que mexeu?: frase curta que não desmente a taxa nem se repete, um motivo só, publicado (21/12)",
-      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-frase-do-dia.js",
+      "nome": "Por que mexeu?: a resposta tem motivo, dado, fonte e hora, não se repete e sai da tela se o dólar virar (21/12)",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-analise-do-dia.js",
       "nivel": "critico",
       "area": "telas",
       "web": true

@@ -811,29 +811,27 @@
     var a = new Date(), iso = F.dataISO(a.toISOString()), w = new Date(iso + 'T12:00:00-03:00').getUTCDay();
     var el = document.querySelector('.cab-dia'); if (el) el.innerHTML = '<i aria-hidden="true"></i>' + DIAS_AG3[w] + ' ' + (+iso.slice(8, 10)) + ' ' + MESES_AG3[+iso.slice(5, 7) - 1] + ' · ' + horaDe(a.toISOString());
   }
-  // 21/12 noite (Diego): conta o dia sem parecer robô e sem ficar enorme. No alto, uma frase curta (lib/frase-dia.js): a que a
-  // rotina publicou para aquele momento ou, sem ela, a de reserva. Embaixo, um motivo só; o texto inteiro está nos Stories (seta).
-  function fraseDoDia(d) {
-    var FD = window.SpotFraseDia, mom = momentoDoDia(d), dia = hojeData(d), agora = agoraRef(d); if (!FD || mom === 'feriado' || mom === 'fimdesemana') return { txt: '' };
-    var c = d.cotacao || {}, s = d.serie || [], h = horaNum(agora.toISOString()), tmp = function (t) { return t.publicadoEm || t.criadoEm || t.em; }, doDia = function (t) { return tmp(t) && F.dataISO(tmp(t)) === dia && new Date(tmp(t)) <= agora; };
-    var o = { agora: agora, dia: dia, valor: c.valor, base: c.fechamentoAnterior, variacao: L.variacao(c), fechou: mom === 'depois' || h >= 17, antes: mom === 'antes',
-      pontos: s.filter(function (p) { return F.dataISO(p.em) === dia && horaNum(p.em) >= 9; }), valorEm: function (em) { return s.length ? valorEm(s, em) : null; },
-      frases: (d.frases || []).filter(doDia), textos: textosDoDia(dia).filter(doDia) };
-    var pub = FD.publicada(o) || (o.fechou ? FD.fechamento(o) : null);
-    return { txt: pub || (o.antes ? '' : FD.reserva(o)) || '', item: pub || o.fechou ? null : FD.leitura(o) };
+  // 21/12 noite (Diego): o bloco responde "Por que mexeu?" com motivo, dado e interpretação (lib/analise-dia.js). A análise mais
+  // nova aparece com a hora dela; sem análise, ou se o dólar virou depois, ficam os motivos publicados ou como o dólar está.
+  function analisesDoDia(d, dia) { var a = agoraRef(d); return window.SpotAnaliseDia ? SpotAnaliseDia.validas(d.analises, a, function (em) { return F.dataISO(em) === (dia || hojeData(d)); }) : []; }
+  function analiseAg3(d) {
+    if (F.dataISO(agoraRef(d).toISOString()) !== hojeData(d)) return {}; // no dia seguinte ela já não responde por hoje
+    var l = analisesDoDia(d), c = d.cotacao || {}, s = d.serie || [], t = motivosDoDia(d).texto; if (!l.length) return {};
+    var r = SpotAnaliseDia.atual({ analises: l, agora: agoraRef(d), valor: c.valor, base: c.fechamentoAnterior, valorEm: function (em) { return s.length ? valorEm(s, em) : null; }, fechou: mercadoParado(d) || horaNum(agoraRef(d).toISOString()) >= 17 });
+    // um "Por que o dólar..." mais novo que a análise passa na frente dela
+    return r.a && !r.a.fechamento && t && new Date(t.publicadoEm || t.criadoEm) > new Date(r.a.em) ? {} : r;
   }
+  function horaAnalise(a) { return a.fechamento ? 'análise do fechamento' : 'análise das ' + horaDe(a.em).replace(/h00$/, 'h'); }
   function porQueAg3(d) {
-    var ms = motivosDoDia(d), fd = fraseDoDia(d), m = window.SpotFraseDia && ms.length ? SpotFraseDia.motivo(ms) : null, em = ms.texto && (ms.texto.publicadoEm || ms.texto.criadoEm || ms.texto.em);
-    // motivo com mais de 1 hora leva a hora do texto: o dólar pode ter andado depois dele
-    if (m && em && !mercadoParado(d) && agoraRef(d) - new Date(em) > 3600000) m.rot += ' · ' + horaDe(em);
-    m = m || (ms.length ? null : fd.item);
-    var baixo = m ? '<ul class="ag3-mot"><li><b>' + esc(m.rot) + '</b> ' + esc(m.txt) + '</li></ul>' : '', topo = function (h) { return '<p class="ag3-mot-f ag3-frase">' + h + '</p>' + baixo; };
-    if (fd.txt) return topo(esc(fd.txt));
+    var an = analiseAg3(d); if (an.a) return '<p class="ag3-mot-f ag3-an" data-ag3-analise="' + esc(an.a.em) + '">' + esc(an.a.texto) + '</p>';
+    var nota = an.virou ? '<p class="ag3-an-nota">O dólar mudou depois da ' + esc(horaAnalise(an.virou)) + '.</p>' : '';
+    var ms = motivosDoDia(d);
+    if (ms.length) return '<ul class="ag3-mot">' + ms.map(function (m) { return '<li><b>' + esc(m.rot) + '</b> ' + esc(m.txt) + '</li>'; }).join('') + '</ul>';
     var c = d.cotacao || {}, v = L.variacao(c), sg = sinal(v), fechado = mercadoParado(d), lado = v == null || Math.abs(v) < 0.30;
-    if (v == null) return topo('Dólar sem negócio agora.');
+    if (v == null) return '<p class="ag3-mot-f">Dólar sem negócio agora.</p>';
     var tit = lado ? 'Dólar de lado.' : sg === 'up' ? 'Dólar em alta.' : 'Dólar em queda.';
     var sub = lado ? (fechado ? 'Fechou quase igual a ' : 'Quase igual a ') + refDia(d).nome + '.' : (fechado ? 'Fechou ' : '') + F.pct(Math.abs(v)) + (sg === 'up' ? ' mais caro ' : ' mais barato ') + refDia(d).que + '.';
-    return topo('<b>' + esc(tit) + '</b> ' + esc(sub));
+    return '<p class="ag3-mot-f"><b>' + esc(tit) + '</b> ' + esc(sub) + '</p>' + nota;
   }
   function renderAgora3(d) {
     var c = d.cotacao, v = L.variacao(c), s = d.serie || [], ext = L.extremos({ serie: s, cotacao: {} }), ab = s[0];
@@ -851,8 +849,8 @@
     // 20/12 tarde (Diego): no alto o texto do "Por que mexeu?", sem seta (os motivos do dia: Lá fora / Aqui; sem eles,
     // como o dólar está). Embaixo, o Entenda de sempre (conversa do $pot; parado, "Veja o resumo"), sem o título, com a
     // seta que leva aos Stories da Mesa (a aba Mesa, um cartão por vez). A tela de item solto do "ver o dia" saiu.
-    var pqTxt = porQueAg3(d);
-    var pq = '<section class="ag2-entenda ag3-pq ag3-bloco' + (/ag3-frase/.test(pqTxt) ? ' ag3-larga' : '') + '" aria-label="Por que mexeu?"><div class="ag3-pq-h"><b>' + icRot('entenda') + 'Por que mexeu?</b></div>' +
+    var pqTxt = porQueAg3(d), an = analiseAg3(d).a;
+    var pq = '<section class="ag2-entenda ag3-pq ag3-bloco' + (an ? ' ag3-larga' : '') + '" aria-label="Por que mexeu?"><div class="ag3-pq-h"><b>' + icRot('entenda') + 'Por que mexeu?</b>' + (an ? '<span>' + esc(horaAnalise(an)) + '</span>' : '') + '</div>' +
       '<div class="ag3-pq-c"><div class="spot-slot ag3-slot" id="spot-slot"></div><div class="ag3-pq-t">' + pqTxt + '</div></div>' +
       '<div class="ag3-ent"><div class="ag3-ent-t">' + (parado ? entendaParado(d).replace(SETA_D, '') : CONVERSA ? '<div class="conversa" id="conversa" aria-live="polite"></div>' : '<p class="resumo" id="news">' + newsHTML(d) + '</p>') + '</div>' +
       '<button type="button" class="ag3-ent-ir" data-ag3-mesa aria-label="Ver na Mesa">' + SETA_D + '</button></div></section>';
@@ -877,6 +875,8 @@
     if (novo) guiarAg3();
   }
   document.addEventListener('click', function (e) { if (AG3 && e.target.closest && e.target.closest('[data-ag3-mesa]')) { e.stopPropagation(); conta('toque/ag3-stories'); vistoAg3(); abrirStoriesAg3(); } }, true);
+  // tocar na resposta abre o Story dela, com o complemento e as fontes
+  document.addEventListener('click', function (e) { var a = AG3 && e.target.closest && e.target.closest('[data-ag3-analise]'); if (a) { conta('toque/ag3-analise'); vistoAg3(); abrirStoriesAg3('an:' + a.getAttribute('data-ag3-analise')); } });
   // 20/12 tarde (Diego): a seta do Entenda abre a sequência de Stories do dia (proposta aprovada): primeiro os itens da
   // Mesa, do mais novo ao mais cedo (Diego, 21/12), depois a Agenda. Tracinhos no alto; tocar à direita passa, à esquerda volta; o X fecha.
   // O conteúdo de cada item é o mesmo do cartão aberto da Mesa (abrirItemMesaUm), mostrado aqui no escuro e em tela cheia.
@@ -894,6 +894,7 @@
     if (x && x.d) fatosDoDia(x.d).forEach(function (f) { if (!f.textoId) sl.push({ tipo: 'mesa', chave: 'ft:' + dia + ':' + f.id, em: f.em }); });
     // 20/12 (Diego): o áudio da manhã também entra na sequência, na hora dele
     midiaDoDia(dia).filter(function (m) { return m.tipo === 'audio'; }).forEach(function (m) { sl.push({ tipo: 'mesa', midia: m, em: m.em }); });
+    if (dia === hojeData(d)) analisesDoDia(d).forEach(function (a) { sl.push({ tipo: 'mesa', analise: a, k: 'an:' + a.em, em: a.em }); });
     return sl.map(function (y, i) { y.ord = i; return y; }).sort(function (a, b) { var ta = a.em ? new Date(a.em).getTime() : 0, tb = b.em ? new Date(b.em).getTime() : 0; return (ta && tb && ta !== tb) ? tb - ta : a.ord - b.ord; });
   }
   function slidesAgendaAg3(d, n) {
@@ -962,6 +963,15 @@
       '<button type="button" class="st-play" data-st-tocar aria-label="Ouvir a leitura aqui"><img src="imagens/diego.jpg" alt="" width="52" height="52"><span><b>Ouvir a leitura</b><small>Diego Cordeiro · ' + esc(m.dur || 'áudio') + '</small></span><i class="st-play-bt" aria-hidden="true"></i></button>' +
       (nums.length ? '<div class="st-nums">' + nums.map(function (n) { return '<span><small>' + esc(n.r) + '</small><b>' + esc(n.v) + '</b></span>'; }).join('') + '</div>' : '') +
       (d ? cartaoObjetivo(d) : '') + '</div>';
+  }
+  // 21/12 noite: o Story da resposta do "Por que mexeu?": a mesma frase, o complemento, o dólar na hora e agora e de onde saiu
+  function slideAnaliseAg3(a) {
+    var d = estado.dados, c = d.cotacao || {}, vEm = (d.serie || []).length ? valorEm(d.serie, a.em) : null, nums = [];
+    if (vEm != null && !a.fechamento) nums.push(['dólar às ' + horaDe(a.em), F.num(vEm, 3)]); if (c.valor != null) nums.push([a.fechamento ? 'fechamento' : 'dólar agora', F.num(c.valor, 3)]);
+    var fs = (Array.isArray(a.fontes) ? a.fontes : []).filter(function (f) { return f && f.nome; });
+    return '<div class="st-mesa st-an"><p class="st-eti">' + (a.fechamento ? 'Fechamento' : esc(horaDe(a.em))) + ' · Por que mexeu?</p><h3>' + esc(a.texto) + '</h3>' + (a.mais ? '<p class="st-lead">' + esc(a.mais) + '</p>' : '') +
+      (nums.length ? '<div class="st-nums">' + nums.map(function (n) { return '<span><small>' + esc(n[0]) + '</small><b>' + esc(n[1]) + '</b></span>'; }).join('') + '</div>' : '') +
+      (fs.length ? '<p class="st-fonte">Fonte: ' + fs.map(function (f) { var u = urlSegura(f.url); return u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(f.nome) + '</a>' : esc(f.nome); }).join(', ') + '</p>' : '') + '</div>';
   }
   // 21/12 (Diego: "o boletim Focus precisa ficar um pouco melhor organizado"): texto de projeções ("X (antes: Y)")
   // vira um quadro de números grandes lado a lado, um por projeção e ano, com o "antes" e a seta embaixo
@@ -1141,7 +1151,7 @@
     var sl = st.sl, s = sl[st.i], nm = sl.filter(function (x) { return x.tipo === 'mesa'; }).length, ehC = s.tipo === 'caro', na = ehC ? 0 : sl.length - nm, ehM = s.tipo === 'mesa';
     var rotM = ehC ? 'Dólar no ano' : nm ? 'Mesa · ' + (ehM ? (st.i + 1) + ' de ' + nm : 'vista') : '', rotA = na ? 'Agenda' + (ehM ? '' : ' · ' + (st.i - nm + 1) + ' de ' + na) : '';
     var corpo = '', fala = '', bts = '', foto = null, pgs = null, np = 1, pg = 0;
-    if (ehM && !s.midia) {
+    if (ehM && !s.midia && !s.analise) {
       // as telas do assunto são medidas dentro do Story, com o pé do mesmo tamanho; st.pg = -1 é "a última" (voltando do seguinte)
       foto = fotoStoryAg3(s.chave); st.el.innerHTML = '<div class="st-topo"><div class="st-barras"><i></i></div><div class="st-rot"><span>Mesa</span></div></div><div class="st-c"></div><div class="st-pe"><div class="st-fala"><span class="st-spot"></span><p>' + FALA_MAIOR + '</p></div><div class="st-bts"><button type="button" class="st-bt">Enviar</button></div></div>';
       pgs = paginasMesaAg3(s.chave, st.el, !!(foto && foto.url));
@@ -1153,13 +1163,14 @@
     // um tracinho por assunto; o do assunto aberto é mais largo e vai enchendo a cada tela dele
     var barras = sl.map(function (x, j) { var a = j === st.i, dentro = a && np > 1 ? '<u style="width:' + Math.round((pg + 1) / np * 100) + '%" data-parte="' + (pg + 1) + '/' + np + '"></u>' : ''; return '<i class="' + (j < st.i ? 'vis' : a ? 'at' : '') + (dentro ? ' partes' : '') + (j === nm && nm ? ' sep' : '') + '"' + '' + '>' + dentro + '</i>'; }).join('');
     if (ehM) {
-      if (s.midia) { corpo = slideAudioAg3(s.midia); marcarAberto('md:' + s.midia.id); foto = { url: 'imagens/atalho-microfone.jpg' }; }
+      if (s.analise) { corpo = slideAnaliseAg3(s.analise); var dv = s.analise.fechamento || !(estado.dados.serie || []).length ? L.variacao(estado.dados.cotacao || {}) : (valorEm(estado.dados.serie, s.em) / estado.dados.cotacao.fechamentoAnterior - 1) * 100; foto = fotoFaixa(null, Math.abs(dv || 0) < 0.3 ? 'eq' : sinal(dv)); }
+      else if (s.midia) { corpo = slideAudioAg3(s.midia); marcarAberto('md:' + s.midia.id); foto = { url: 'imagens/atalho-microfone.jpg' }; }
       else { corpo = pgs[pg].h; marcarAberto(s.chave); if (pg) foto = null; }
       fala = s.midia ? 'Toque no play para ouvir aqui. Para sair, toque no X ou deslize para baixo.' : st.i === 0 ? 'Toque do lado para passar.' + (na ? ' Depois da Mesa vem a Agenda.' : '') : st.i === nm - 1 && na ? 'Depois deste, a Agenda do dia.' : 'Toque à direita para o próximo, à esquerda para voltar.';
       if (np > 1 && pg < np - 1) fala = pgs[pg + 1].saber ? 'Toque à direita e eu explico o que é e por que importa.' : FALA_MAIOR;
       // 21/12 (Diego: "sobre o envio do áudio, sim"): o Story do áudio também tem o Enviar (imagem e vídeo do áudio)
     // 21/12 (Diego, prévia anotada): o play do cartão toca o áudio aqui mesmo; embaixo, "Ver no gráfico" e "Enviar"
-    bts = s.midia ? '<button type="button" class="st-bt st-claro" data-st-grafico>Ver no gráfico</button>' + (EM_WEB && window.SpotCartaoImagem ? '<button type="button" class="st-bt" data-st-enviar>Enviar</button>' : '') :
+    bts = s.analise ? '<button type="button" class="st-bt st-claro" data-st-fechar>Voltar à Agora</button>' : s.midia ? '<button type="button" class="st-bt st-claro" data-st-grafico>Ver no gráfico</button>' + (EM_WEB && window.SpotCartaoImagem ? '<button type="button" class="st-bt" data-st-enviar>Enviar</button>' : '') :
         (/^ft:/.test(s.chave) ? '<button type="button" class="st-bt st-claro" data-st-grafico>Ver no gráfico</button>' : '<button type="button" class="st-bt st-claro" data-st-fechar>Voltar à Agora</button>') +
         (EM_WEB && window.SpotCartaoImagem ? '<button type="button" class="st-bt" data-st-enviar>Enviar</button>' : '');
     } else if (ehC) {
@@ -4222,7 +4233,7 @@
   function renderMesa3(d) {
     var p = $('#p-mesa'); if (!p) return;
     var dm = diasDaMesaAg3(d), dias = dm.dias, dia = dm.dia, x = dias.filter(function (y) { return y.data === dia; })[0], s = (x && x.d && x.d.serie) || [];
-    var sl = slidesMesaAg3(dia), html = mesaTopo2(d, dias, dia);
+    var sl = slidesMesaAg3(dia).filter(function (y) { return !y.analise; }), html = mesaTopo2(d, dias, dia); // a resposta do "Por que mexeu?" mora na Agora e no Story
     // 21/12 (Diego): o que a pessoa ainda não viu hoje fica com a bolinha azul, e o $pot vai até ele (guiaMesa)
     var vistos = abertosMesa().k, ehHj = dia === hojeBR(), nv = function (k) { return ehHj && k && vistos.indexOf(k) < 0 ? '<i class="nv" aria-label="ainda não visto"></i>' : ''; };
     var ex = null, au = null;

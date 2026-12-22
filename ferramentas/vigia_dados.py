@@ -156,13 +156,15 @@ def conferir_hoje(d):
                     achar('CRITICO-CORRIGIDO', 'texto-ia', 'hoje.json ' + onde, 'retirado do ar até ser validado: ' + '; '.join(p))
                 else:
                     achar('CRITICO', 'texto-ia', 'hoje.json ' + onde, '; '.join(p))
-    # frases do momento (21/12): o app esconde a que fere o tom; aqui ela também sai do arquivo
-    for x in list(d.get('frases') or []):
-        p = problemas(str(x.get('texto') or ''), 'frase', None) if isinstance(x, dict) else ['formato inválido']
+    # respostas do "Por que mexeu?" (21/12): o app esconde a que fere o tom; aqui ela também sai do arquivo
+    for x in list(d.get('analises') or []):
+        p = problemas(str(x.get('texto') or '') + '\n' + str(x.get('mais') or ''), 'analise', None) if isinstance(x, dict) else ['formato inválido']
+        if isinstance(x, dict) and not x.get('fontes'):
+            p.append('análise sem fonte')
         if p:
             if CORRIGIR:
-                d['frases'].remove(x)
-            achar('CRITICO-CORRIGIDO' if CORRIGIR else 'CRITICO', 'texto-ia', 'hoje.json frases', '; '.join(p))
+                d['analises'].remove(x)
+            achar('CRITICO-CORRIGIDO' if CORRIGIR else 'CRITICO', 'texto-ia', 'hoje.json analises', '; '.join(p))
     for x in d.get('linhaDoTempo') or []:
         if isinstance(x, dict) and x.get('titulo'):
             p = [m for m in problemas(x['titulo'], 'noticia', None) if 'previsão' in m or 'cita' in m or 'fechar' in m]

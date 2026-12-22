@@ -30,7 +30,7 @@
   function juntar(d, viva, fonte) {
     d._fonte = fonte || null;
     if (d.resumo && proibido(d.resumo)) d.resumo = null;
-    if (d.frases) d.frases = (Array.isArray(d.frases) ? d.frases : []).filter(function (f) { return f && f.texto && !proibido(f.texto); }); // frase do momento (21/12)
+    if (d.analises) d.analises = (Array.isArray(d.analises) ? d.analises : []).filter(function (a) { return a && a.texto && !proibido(a.texto + '\n' + (a.mais || '')); }); // respostas do "Por que mexeu?" (21/12)
     if (d.leitura && d.leitura.texto && proibido(d.leitura.texto)) d.leitura = Object.assign({}, d.leitura, { texto: null });
     // 07/12 (Diego: sumiu o histórico no fim de semana): sábado e domingo não há pregão. A AwesomeAPI
     // às vezes manda cotação com data do fim de semana; aí o app achava que era um dia novo e trocava a

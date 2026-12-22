@@ -33,7 +33,9 @@ def caso(nome, mexer, codigo, **kw):
 
 cod, out, _ = rodar(BASE)
 ok(cod == 0 and 'CRITICO ' not in out, 'dia normal (11/12) sem alarme crítico')
-caso('frase do momento com previsão', lambda d: d.update(frases=[{'em': '2026-12-11T12:00:00-03:00', 'texto': 'O dólar vai subir mais.'}]), 'texto-ia')
+F_AN = [{'nome': 'InfoMoney', 'url': 'https://www.infomoney.com.br/'}]
+caso('análise com previsão', lambda d: d.update(analises=[{'em': '2026-12-11T12:00:00-03:00', 'texto': 'O dólar vai subir mais.', 'fontes': F_AN}]), 'texto-ia')
+caso('análise sem fonte', lambda d: d.update(analises=[{'em': '2026-12-11T12:00:00-03:00', 'texto': 'O petróleo caiu e aliviou o dólar.'}]), 'texto-ia')
 caso('cotação longe do gráfico', lambda d: d['cotacao'].update(valor=6.2), 'cotacao-x-grafico')
 caso('ponto do gráfico fora da curva', lambda d: d['serie'][1].update(valor=5.0), 'grafico-fora')
 caso('variação informada diferente da conta', lambda d: d['cotacao'].update(variacaoPct=0.8), 'variacao-x-conta')

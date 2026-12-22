@@ -96,10 +96,10 @@ Vale para toda sequência de imagens (Stories 1080x1920 e feed 1080x1350) feita 
 - O toque no ponto abre o Story daquele dado. A dica "Toque num ponto..." é rara (5 dias de folga, 6 ao todo), para depois do primeiro toque e nunca divide o dia com outro lembrete.
 - **Teste obrigatório:** `ferramentas/teste-grafico-pontos.js` (iPhone 16 e SE).
 
-## A frase do "Por que mexeu?" (21/12/2026, versão de teste)
+## A resposta do "Por que mexeu?" (21/12/2026, versão de teste)
 
-- Diego: quem lê não pode achar que é um robô, e o texto não pode ficar enorme. No alto vai **uma ideia**, em até 70 letras (2 linhas no iPhone SE), sem porcentagem nem hora. Embaixo, no máximo **um motivo**; o resto está nos Stories.
-- A frase vem da rotina (`publicar_hoje.py frase`, campo `frases` do `hoje.json`). O comando recusa frase comprida, com número repetido da tela ou que começa como outra do dia ou da véspera. O app só a mostra enquanto ela combina com a taxa.
-- Sem ela, entra a reserva escrita à mão (`app-previa/lib/frase-dia.js`): só descreve a situação e troca quando a situação muda.
-- **Nunca** montar frase com molde e números, nem deduzir motivo. Motivo só sai de texto publicado.
-- **Teste obrigatório:** `ferramentas/teste-frase-do-dia.js` (oito pregões reais; `LISTA=1` mostra as frases para ler em voz alta antes de aprovar).
+- Diego: o bloco precisa responder a pergunta, com contexto, dado e interpretação, também quando a causa está fora da agenda. Não pode parecer robô nem ficar enorme.
+- Motivo primeiro, depois o dado. Causa provável leva "pode" ou "costuma". Sem causa clara, a resposta diz isso e conta o que o mercado espera. Até 180 letras na Agora; o complemento (até 320) e as fontes ficam no Story.
+- Vem de análise publicada com `publicar_hoje.py analise` (campo `analises` do `hoje.json`). O comando pede duas fontes e recusa construção usada nos últimos 30 pregões.
+- O app mostra a hora da análise e a tira da tela se o dólar virar depois dela, se ela passar de 4 horas ou se sair um "Por que o dólar..." mais novo. Aí ficam os motivos publicados ou como o dólar está. **Nunca** montar resposta com molde nem deduzir motivo no app.
+- **Teste obrigatório:** `ferramentas/teste-analise-do-dia.js` (15 respostas de quatro pregões reais).
