@@ -70,7 +70,7 @@
       out.push({ id: 'abre', rot: 'fechamento', html: quando + (cot ? ' em <b>R$ ' + F.num(cot, 4) + '</b>' + (v != null && Math.abs(v) > 0.0049 ? ', ' + (v > 0 ? 'alta' : 'queda') + ' de ' + F.pct(Math.abs(v)) : '') : '') + '.' });
       if (c.resumo) out.push({ id: 'resumo', rot: 'como foi', html: esc(c.resumo) });
       // 15/12 (Diego): ao pedir o resumo do último pregão, os fatos do dia passam um a um, em ordem, e acendem no gráfico
-      if (c.rever) (c.fatos || []).forEach(function (f) { out.push({ id: 'rev:' + f.id, rot: 'às ' + hr(F, f.em), html: '<b>' + esc(f.titulo) + '</b>' + (f.frase ? '. ' + esc(frases(f.frase)) : '') }); });
+      if (c.rever) (c.fatos || []).forEach(function (f) { out.push({ id: 'rev:' + f.id, rot: 'às ' + hr(F, f.em), html: nomeEFrase(f) }); });
     }
     else if (dia === 'feriado') out.push({ id: 'abre', rot: 'feriado', html: 'Feriado, mercado fechado por aqui. Eu também descanso.' });
 
@@ -90,7 +90,7 @@
 
     // 3. o último dado e o que o mercado fez
     var ult = c.fatos.filter(function (f) { return f.frase; }).slice(-1)[0];
-    if (ult && !c.rever && (dia === 'aberto' || dia === 'depois')) out.push({ id: 'ult:' + ult.id, rot: 'último dado', html: 'O último dado foi <b>' + esc(ult.titulo) + '</b>, às ' + hr(F, ult.em) + '. ' + esc(frases(ult.frase)) + andou(ult, c), acao: { t: 'Ver no gráfico', ir: 'grafico:' + ult.id } });
+    if (ult && !c.rever && (dia === 'aberto' || dia === 'depois')) out.push({ id: 'ult:' + ult.id, rot: 'último dado', html: (repeteNome(ult.titulo, ult.frase) ? 'O último dado saiu às ' + hr(F, ult.em) + '. ' : 'O último dado foi <b>' + esc(ult.titulo) + '</b>, às ' + hr(F, ult.em) + '. ') + esc(frases(ult.frase)) + andou(ult, c), acao: { t: 'Ver no gráfico', ir: 'grafico:' + ult.id } });
 
     // 4. o que estou esperando
     var pend = c.aguardando;
@@ -123,7 +123,7 @@
     // 6. fecho: o $pot fica quieto até ter novidade
     // 11/12 (Diego): o fecho olha o próximo dia útil (sexta e véspera de feriado não dizem "amanhã")
     var pu = c.proxUtil || { amanha: true, nome: 'segunda' }, Nome = pu.nome.charAt(0).toUpperCase() + pu.nome.slice(1);
-    var fecho = dia === 'aberto' ? 'Por enquanto é isso. Quando sair dado novo, eu te aviso aqui.'
+    var fecho = dia === 'aberto' ? 'Quando sair, eu te aviso aqui.'
       : dia === 'fimdesemana' ? 'Fim de semana, mercado fechado. ' + Nome + ' cedo tem página nova.'
       : dia === 'feriado' ? 'Feriado, mercado fechado. ' + Nome + ' cedo tem página nova.'
       : dia === 'antes' && c.noticiasHoje ? 'As notícias de hoje já saíram. Estão na Mesa, é só tocar para ver. Quando o mercado abrir, às 9h, eu volto a falar.'
@@ -140,11 +140,20 @@
     return out;
   }
 
+  // 22/12 (print do Diego das 15h25): "EUA: confiança do consumidor. Confiança do consumidor nos EUA caiu para 92,2 pontos" dizia o
+  // nome duas vezes. Se a primeira frase já traz todas as palavras do nome, o nome sai; se falta alguma, ele fica
+  function repeteNome(titulo, frase) {
+    var limpa = function (t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); };
+    var pri = ' ' + limpa(String(frase || '').split(/[.!?;…](?:\s|$)/)[0]) + ' ', ps = limpa(titulo).split(' ').filter(function (p) { return p && !/^(a|o|e|as|os|de|da|do|das|dos|em|no|na|nos|nas|ao|para|por|com|um|uma)$/.test(p); });
+    return ps.length > 0 && ps.every(function (p) { return pri.indexOf(' ' + p + ' ') >= 0; });
+  }
+  function nomeEFrase(f) { return f.frase && repeteNome(f.titulo, f.frase) ? esc(frases(f.frase)) : '<b>' + esc(f.titulo) + '</b>' + (f.frase ? '. ' + esc(frases(f.frase)) : '.'); }
+
   // Interrupção: fato novo que chegou com o leitor no app (ou desde a última visita)
   function falaNova(f, c) {
     if (f.diego) return { id: 'novo:' + f.id, rot: 'saiu agora', novo: true, html: 'O Diego acabou de escrever: <b>' + esc(f.titulo) + '</b>.', acao: { t: 'Ler o texto', ir: 'mexeu' } };
     return { id: 'novo:' + f.id + (f.frase ? ':com-frase' : ''), rot: c.foraDoApp ? 'enquanto você estava fora' : 'saiu agora', novo: true,
-      html: (c.foraDoApp ? 'Saiu ' : 'Saiu agora ') + '<b>' + esc(f.titulo) + '</b>' + (f.frase ? '. ' + esc(frases(f.frase)) : ', às ' + hr(c.F, f.em) + '.') + andou(f, c),
+      html: (f.frase && repeteNome(f.titulo, f.frase) ? nomeEFrase(f) : (c.foraDoApp ? 'Saiu ' : 'Saiu agora ') + '<b>' + esc(f.titulo) + '</b>' + (f.frase ? '. ' + esc(frases(f.frase)) : ', às ' + hr(c.F, f.em) + '.')) + andou(f, c),
       acao: { t: 'Ver no gráfico', ir: 'grafico:' + f.id } };
   }
   function faltaAlvo(c) {
@@ -266,14 +275,14 @@
       agora: function (f, rot) {
         if (!f) return;
         clearTimeout(timer); timer = null; var c = fila.filter(function (x) { return /^ponto:/.test(x.id); }); fila = fila.filter(function (x) { return c.indexOf(x) < 0; });
-        var fala = { id: 'ponto:' + f.id + ':' + Date.now(), rot: rot || 'às ' + hr(op.F, f.em), html: '<b>' + esc(f.titulo) + '</b>' + (f.frase ? '. ' + esc(frases(f.frase)) : '.') };
+        var fala = { id: 'ponto:' + f.id + ':' + Date.now(), rot: rot || 'às ' + hr(op.F, f.em), html: nomeEFrase(f) };
         if (ditas.length && /^ponto:/.test(ditas[ditas.length - 1].id)) ditas[ditas.length - 1] = fala; else ditas.push(fala);
         pintar(false); if (!pausado && !esperandoVer) timer = setTimeout(proxima, tempoDe(fala) + 4000);
       },
       sobre: function (f) {
         if (!f) return;
         clearTimeout(timer); timer = null;
-        fila.unshift({ id: 'ponto:' + f.id + ':' + Date.now(), rot: 'às ' + hr(op.F, f.em), html: '<b>' + esc(f.titulo) + '</b>' + (f.frase ? '. ' + esc(frases(f.frase)) : '.') });
+        fila.unshift({ id: 'ponto:' + f.id + ':' + Date.now(), rot: 'às ' + hr(op.F, f.em), html: nomeEFrase(f) });
         proxima();
       },
       visto: vistoFato,
@@ -285,5 +294,5 @@
       trocar: function (f) { if (!f) return; trocas[f.id] = f; var mudou = false; ditas.forEach(function (d, i) { if (d.id === f.id) { ditas[i] = f; mudou = true; } }); fila.forEach(function (d, i) { if (d.id === f.id) fila[i] = f; }); fila = fila.filter(function (d) { return d.id !== f.id + ':cont'; }); if (mudou) pintar(false); }
     };
   }
-  raiz.SpotConversa = { roteiro: roteiro, criar: criar, CENARIO: CENARIO };
+  raiz.SpotConversa = { roteiro: roteiro, criar: criar, repeteNome: repeteNome, CENARIO: CENARIO };
 })(typeof window !== 'undefined' ? window : globalThis);

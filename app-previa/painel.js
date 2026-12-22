@@ -909,10 +909,12 @@
   // 22/12: o fato do mais completo ao mais curto, cortando só em fim de frase ou em ponto e vírgula; o último é o nome sozinho
   function versoesFato(titulo, frase) {
     var nome = String(titulo).replace(/\.\s*$/, '') + '.', f = String(frase || '').trim(), l = [];
+    // 22/12 (Diego): a frase que já diz o nome do dado vem sozinha
+    var ini = window.SpotConversa && SpotConversa.repeteNome && SpotConversa.repeteNome(titulo, f) ? '' : nome + ' ';
     if (f) {
-      l.push(nome + ' ' + f.replace(/([^.!?…])$/, '$1.'));
+      l.push(ini + f.replace(/([^.!?…])$/, '$1.'));
       var partes = f.replace(/([.!?…])\s+/g, '$1\u0001').replace(/;\s+/g, '\u0001').split('\u0001');
-      for (var n = partes.length - 1; n > 0; n--) { var fim = 0; for (var i = 0; i < n; i++) fim = f.indexOf(partes[i], fim) + partes[i].length; l.push(nome + ' ' + f.slice(0, fim).replace(/([^.!?…])$/, '$1.')); }
+      for (var n = partes.length - 1; n > 0; n--) { var fim = 0; for (var i = 0; i < n; i++) fim = f.indexOf(partes[i], fim) + partes[i].length; l.push(ini + f.slice(0, fim).replace(/([^.!?…])$/, '$1.')); }
     }
     l.push(nome); return l;
   }
