@@ -78,7 +78,12 @@
       "tipo": "dados-br",
       "titulo": "Confiança do consumidor (FGV)",
       "descricao": "Sondagem de dezembro da FGV sobre o ânimo das famílias brasileiras com a economia e o consumo.",
-      "fonte": "FGV"
+      "fonte": "FGV",
+      "resultado": {
+        "frase": "Avançou 0,5 ponto em dezembro, para 84,0 pontos, com melhora das expectativas.",
+        "em": "2026-12-22T08:35:00-03:00",
+        "fonte": "FGV/InfoMoney"
+      }
     },
     {
       "id": "a2",
@@ -222,5 +227,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-22T07:00:36-03:00"
+  "atualizadoEm": "2026-12-22T08:45:42-03:00"
 }
