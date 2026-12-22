@@ -103,7 +103,8 @@ Vale para toda sequência de imagens (Stories 1080x1920 e feed 1080x1350) feita 
 - Diego: o bloco precisa responder a pergunta, com contexto, dado e interpretação, também quando a causa está fora da agenda. Não pode parecer robô nem ficar enorme.
 - Motivo primeiro, depois o dado. Causa provável leva "pode" ou "costuma". Sem causa clara, a resposta diz isso e conta o que o mercado espera. Até 180 letras na Agora; o complemento (até 320) e as fontes ficam no Story.
 - Vem de análise publicada com `publicar_hoje.py analise` (campo `analises` do `hoje.json`). O comando pede duas fontes e recusa construção usada nos últimos 30 pregões.
-- O app mostra a hora da análise e a tira da tela se o dólar virar depois dela, se ela passar de 4 horas ou se sair um "Por que o dólar..." mais novo. Aí ficam os motivos publicados ou como o dólar está. **Nunca** montar resposta com molde nem deduzir motivo no app.
+- Na tela ela se chama "observações das 15h30", nunca "análise" nem "analista" (Diego, 22/12: ele é assessor, não analista).
+- O app mostra a hora dela e a tira da tela se o dólar virar depois dela, se ela passar de 4 horas ou se sair um "Por que o dólar..." mais novo. Aí ficam os motivos publicados ou como o dólar está. **Nunca** montar resposta com molde nem deduzir motivo no app.
 - **Teste obrigatório:** `ferramentas/teste-analise-do-dia.js` (15 respostas de quatro pregões reais).
 
 ## O @ e a conta (22/12/2026)
@@ -114,3 +115,15 @@ Vale para toda sequência de imagens (Stories 1080x1920 e feed 1080x1350) feita 
 - Trocar o e-mail pede código no e-mail novo; e-mail que já tem conta não é sobrescrito; o antigo recebe um aviso.
 - O telefone não é confirmado por código e o Perfil diz isso.
 - **Teste obrigatório:** `ferramentas/teste-arroba-conta.mjs` (servidor, app da loja e versão de teste juntos).
+
+## A Agora no modelo do Diego (22/12/2026, versão de teste)
+
+- No alto: marca, $pot, (?) e a pessoa. Com foto, a foto; sem foto, "Olá, <primeiro nome>". Nunca uma bolinha vazia. A data não fica no alto: ela vai com a cotação ("Hoje, 21/12 · 16h05" ou "Fechou ontem, 21/12 · 17h").
+- A variação e o horário ficam ao lado e embaixo da taxa, fora do gráfico. No gráfico, do alerta só a linha amarela.
+- No pé do gráfico só o alerta, em contorno fino e centralizado. O (?) do alto abre a escolha: enviar o gráfico; ver o gráfico de outro período; mínima, máxima e juros; como usar a tela. Os períodos (Hoje, Semana, Mês, Ano) só aparecem no passo seguinte, com a pergunta que diz que são do gráfico e sem nenhum marcado. Nada disso fica solto na tela.
+- À direita do "Por que mexeu?", uma seta sem texto leva aos Stories da Mesa.
+- "Por que mexeu?" fica abaixo do gráfico e o Meu objetivo por último. Do iPhone mini (375 x 728) ao Pro Max nada rola, nem com a resposta no limite de 180 letras e a fala do $pot; no SE o texto aparece inteiro e a tela rola até o objetivo. Com texto longo os vãos apertam em três passos (`ag3-aperta`, `ag3-aperta2`, `ag3-aperta3`) e o gráfico não passa do mínimo.
+- O mínimo do gráfico do Dia é 146 px (era 170). As etiquetas que ocupavam 24 px do alto dele saíram, então a linha mantém a mesma altura.
+- A foto da pessoa fica só no aparelho (`spot-foto`), nunca na conta nem no servidor. No app do iPhone a opção só aparece se o build tiver a permissão de câmera (`SPOT_NATIVO.camera`), senão "Tirar foto" fecharia o app.
+- Antes das 9h a variação é a publicada do último pregão, e o texto diz de que dia ela é. Nunca a conta entre o preço das 17h e o das 18h do mesmo dia.
+- Teste: `ferramentas/teste-agora-modelo.js`.

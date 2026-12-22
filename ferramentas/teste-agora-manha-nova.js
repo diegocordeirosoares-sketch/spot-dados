@@ -1,7 +1,7 @@
 // 21/12 (Diego, TestFlight às 7h41 de segunda): a Agora nova antes da abertura estava quebrada: vários pontos e marcos de
 // manhã no gráfico ("sem sentido"), "A linha do dia começa às 9h" por cima do alerta, o "R$" por cima do número e
 // "Fechou às 17h00de 18/12, sem a de hoje" quebrando. Confere: nada de antes das 9h vira ponto ou marco, sem a frase no
-// gráfico, a linha curta "Fechou sexta · 17h", o "R$" ao lado do número e tudo acima da barra, sem rolar.
+// gráfico, a linha curta "Fechou sexta, dd/mm · 17h" embaixo da cotação, o "R$" ao lado do número e tudo acima da barra, sem rolar.
 // Uso: APP=http://localhost:8765/app-previa/ node ferramentas/teste-agora-manha-nova.js (servidor local na raiz, porta 8765)
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
@@ -33,14 +33,14 @@ const DG = { versao: 1, data: '2026-12-14', audio: { id: 'au14', url: 'https://a
       let txtL = null; if (n) { const tn = [...n.childNodes].find(x => x.nodeType === 3 && x.textContent.trim()); if (tn) { const rg = document.createRange(); rg.selectNodeContents(tn); txtL = rg.getBoundingClientRect().left; } }
       const rol = q('#rolagem'), doca = q('.tabs-wrap.doca .tabbar'), fim = q('#p-agora .rodape');
       return { ag3: document.body.classList.contains('ag3'), fatos: document.querySelectorAll('#fig .fato').length, marcos: [...document.querySelectorAll('#p-agora .ag3-marco, #p-agora .ag3-mic')].map(x => x.textContent.trim()),
-        preAb: document.querySelectorAll('#fig text.pre-ab').length, linha: !!q('#fig path.linha'), at: (q('#p-agora .ag3-v span') || {}).textContent || '',
+        preAb: document.querySelectorAll('#fig text.pre-ab').length, linha: !!q('#fig path.linha'), at: (q('#p-agora .ag4-quando') || {}).textContent || '',
         rs: sm && txtL != null ? sm.getBoundingClientRect().right <= txtL + 1 : null, alerta: !!q('#fig .aviso-etq, #fig .graf-alerta, #p-agora .ag3-al, #fig [class*="aviso"]'),
         rola: rol.scrollHeight > rol.clientHeight + 1, fim: fim && fim.getBoundingClientRect().bottom, doca: doca ? doca.getBoundingClientRect().top : innerHeight };
     });
     ok(r.ag3, nome + ': Agora nova');
     ok(r.fatos === 0 && r.marcos.length === 0, nome + ': nada de antes das 9h vira ponto ou marco no gráfico (pontos ' + r.fatos + ', marcos ' + JSON.stringify(r.marcos) + ')');
     ok(r.preAb === 0 && !r.linha, nome + ': sem a frase "A linha do dia começa às 9h" por cima do alerta, e sem linha antes da abertura');
-    ok(/^\s*Fechou sexta · 17h\s*$/.test(r.at), nome + ': linha curta do fechamento: "' + r.at.trim() + '"');
+    ok(/^\s*Fechou sexta, \d{2}\/12 · 17h\s*$/.test(r.at), nome + ': linha curta do fechamento: "' + r.at.trim() + '"');
     ok(r.rs === true, nome + ': o "R$" fica ao lado do número, sem cobrir');
     if (nome === 'iPhone 16') ok(!r.rola && r.fim <= r.doca + 1, nome + ': tudo acima da barra, sem rolar ' + JSON.stringify({ fim: r.fim, doca: r.doca }));
     await ctx.close();

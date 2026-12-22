@@ -68,7 +68,7 @@
       // 20/12 (Agora nova): no alto ficam o ? (tour) e a pílula Falar com a Mesa com a foto do Diego
       // 20/12 tarde (Diego): a tela simples para leigos sai da Agora nova ("mais uma tela vai complicar o usuário");
       // ela só continua na Agora anterior (spot-agora = 'v2')
-      if (AG3) grupo.innerHTML = '<span class="cab-dia"></span><button type="button" class="cab-bt cab-ajuda" data-tour aria-label="Conhecer o app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4.1"/><circle cx="12" cy="17.6" r=".6" fill="currentColor"/></svg></button><button type="button" class="cab-falar" data-quem aria-label="Falar com a Mesa"><img src="imagens/diego.jpg" alt="" width="34" height="34"></button>';
+      if (AG3) grupo.innerHTML = '<div class="spot-slot ag3-slot" id="spot-slot"></div><span class="cab-dia"></span><button type="button" class="cab-bt cab-ajuda" data-tour aria-label="Conhecer o app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4.1"/><circle cx="12" cy="17.6" r=".6" fill="currentColor"/></svg></button><button type="button" class="cab-falar" data-quem aria-label="Falar com a Mesa"><img src="imagens/diego.jpg" alt="" width="34" height="34"></button><button type="button" class="cab-eu" data-eu aria-label="Meu perfil"></button>';
       else grupo.innerHTML = (AG2 ? '<button type="button" class="cab-tela" data-trocar-tela><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="7" height="16" rx="2"/><rect x="13.5" y="4" width="7" height="16" rx="2"/></svg><span>Tela simples</span></button>' : '') + '<button type="button" class="cab-bt" data-tour aria-label="Conhecer o app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4.1"/><circle cx="12" cy="17.6" r=".6" fill="currentColor"/></svg></button>';
       cab.insertBefore(grupo, comp); grupo.appendChild(comp); comp.classList.add('cab-bt');
       if (AG2) setTimeout(marcarTela, 0);
@@ -309,11 +309,11 @@
     var faixaTxt = '<span>Faixa do dia</span><b>' + (vMin != null && vMax != null ? 'R$ ' + F.num(vMin, 3) + ' a ' + F.num(vMax, 3) : 'sem dados') + '</b>';
     return '<div class="fita" data-modo="' + estado.fita + '">' +
       '<div class="fita-graf"><div class="fita-leg leg">' + (AG2 ? '' : legendaHTML(d)) + '</div><div class="fig" id="fig"><svg role="group" aria-label="Gráfico do dólar à vista. Use as setas para ir de um fato a outro."></svg></div><div class="fita-midia" id="fita-midia"></div></div>' +
-      (EM_WEB ? '<div class="fita-semana' + (AG2 && estado.perAberto ? ' per-aberto' : '') + '"><span>Faixa da semana</span><b></b>' + botaoAlerta() + '<button type="button" class="graf-env" data-graf-env aria-label="Enviar o gráfico da semana">' + I_ENVIAR + '</button>' +
+      (EM_WEB ? '<div class="fita-semana' + (AG2 && estado.perAberto ? ' per-aberto' : '') + '"><span>Faixa da semana</span><b></b>' + (AG3 ? '<button type="button" class="ag4-dia" data-fita="dia">Voltar ao dia</button>' : botaoAlerta() + '<button type="button" class="graf-env" data-graf-env aria-label="Enviar o gráfico da semana">' + I_ENVIAR + '</button>') +
         // 17/12 (Diego no TestFlight: "você sumiu com o +"): Semana, Mês e Ano têm o mesmo + do Dia, que abre a faixa do período
-        (AG2 ? '<button type="button" class="stats-dobra per-dobra" data-dobra-per aria-expanded="' + !!estado.perAberto + '" aria-label="Faixa do período: início, mínima, máxima e variação"><i aria-hidden="true"></i></button>' : '') + '</div>' +
+        (AG2 && !AG3 ? '<button type="button" class="stats-dobra per-dobra" data-dobra-per aria-expanded="' + !!estado.perAberto + '" aria-label="Faixa do período: início, mínima, máxima e variação"><i aria-hidden="true"></i></button>' : '') + '</div>' +
         (AG2 ? '<div class="per-stats' + (estado.perAberto ? '' : ' recolhido') + '"></div>' : '') : '') +
-      (AG3 ? '<div class="fita-faixa ag2-faixa"><div class="ag2-leg leg ag3-leg">' + (c.fechamentoAnterior ? '<span class="leg-ontem"><i class="ontem"></i>' + esc(refDia(d).nome) + ' ' + F.num(c.fechamentoAnterior, 3) + '</span>' : '') + '<span class="ag3-caro">' + caroHTML() + '</span></div><div class="ag2-bts">' + botaoAlerta() + '<button type="button" class="stats-dobra" data-dobra aria-expanded="' + !!estado.statsAberto + '" aria-label="Faixa do dia, abertura, mínima e máxima"><span class="sr">' + faixaTxt + '</span><i aria-hidden="true"></i></button><button type="button" class="graf-env" data-graf-env aria-label="Enviar o gráfico do dia">' + I_ENVIAR + '</button></div></div><div class="ag2-stats">' :
+      (AG3 ? '<div class="fita-faixa ag2-faixa"><div class="ag2-leg leg ag3-leg">' + (c.fechamentoAnterior ? '<span class="leg-ontem"><i class="ontem"></i>' + esc(refDia(d).nome) + ' ' + F.num(c.fechamentoAnterior, 3) + '</span>' : '') + '<span class="ag3-caro">' + caroHTML() + '</span></div></div>' + acoesAg4(c) + '<div class="ag2-stats">' :
       AG2 ? '<div class="fita-faixa ag2-faixa"><div class="ag2-leg leg">' + legendaHTML(d) + '</div><div class="ag2-bts">' + botaoAlerta() + '<button type="button" class="graf-env" data-graf-env aria-label="Enviar o gráfico do dia">' + I_ENVIAR + '</button><button type="button" class="stats-dobra" data-dobra aria-expanded="' + !!estado.statsAberto + '" aria-label="Faixa do dia, abertura, mínima e máxima"><span class="sr">' + faixaTxt + '</span><i aria-hidden="true"></i></button></div></div><div class="ag2-stats">' :
       '<div class="fita-faixa">' + (EM_WEB ? botaoAlerta() + '<button type="button" class="graf-env" data-graf-env aria-label="Enviar o gráfico do dia">' + I_ENVIAR + '</button>' : '') + '<button type="button" class="stats-dobra" data-dobra aria-expanded="' + !!estado.statsAberto + '">' + faixaTxt + '<i aria-hidden="true"></i></button>') +
       '<div class="stats' + (!estado.statsAberto ? ' recolhido' : '') + '">' +
@@ -331,6 +331,74 @@
   // 09/12 (Diego): dizer de quando é a taxa e com quanto atraso. AwesomeAPI = até 1 min (cache do serviço gratuito);
   // servidor do $pot = ponto de 5 em 5 min; sem nenhum dos dois, é o fechamento do último pregão (e não "Atualizado").
   // 10/12 (Diego): Alertas saiu da doca e fica ao lado do compartilhar, na linha da Faixa (cria o alerta olhando a taxa)
+  // 22/12 (Diego, modelo dele): no pé do gráfico, o alerta escrito numa pílula amarela e, no canto, um botão só com o + e o
+  // enviar. Vale para Dia, Semana, Mês e Ano. Com mais de um alerta, aparece o mais perto da taxa de agora.
+  function alertaPertoAg4(cot) { var l = alertas(), k = -1; l.forEach(function (a, i) { if (k < 0 || cot && Math.abs(a.valor - cot) < Math.abs(l[k].valor - cot)) k = i; }); return k; }
+  function pilulaAg4(cot) {
+    var l = alertas(), k = alertaPertoAg4(cot), n = batidosHoje().length;
+    return '<button type="button" class="graf-alerta ag4-al' + (l.length ? '' : ' ag4-novo') + '" data-avisos' + (k >= 0 ? ' data-al-i="' + k + '"' : '') + '><span class="ag4-ic">' + CANDLE_AG3 + '<b class="graf-n"' + (n ? '' : ' hidden') + '>' + n + '</b></span><span class="ag4-al-t">' +
+      (l.length ? 'Alerta R$ ' + F.num(l[k].valor, 3) + (l.length > 1 ? '<em>+' + (l.length - 1) + '</em>' : '') : 'Anotar alerta') + '</span>' + SETA_D + '</button>';
+  }
+  // 22/12 (Diego, na foto): o alerta fica sozinho e centralizado; o + e o enviar foram para dentro do "?" do alto, que abre
+  // uma escolha: período do gráfico, mínima e máxima com os juros, enviar o gráfico e como usar a tela.
+  function acoesAg4(c) { return '<div class="ag4-acoes">' + pilulaAg4(c && c.valor) + '</div>'; }
+  function maisAg4() {
+    var ab = estado.statsAberto = estado.perAberto = !estado.statsAberto, st = $('#p-agora .ag2-stats .stats'), ps = $('.per-stats');
+    if (st) st.classList.toggle('recolhido', !ab); if (ps) ps.classList.toggle('recolhido', !ab);
+    document.body.classList.toggle('ag3-mais', ab); desenharGrafico(); colocarSpot();
+  }
+  var qAg4 = null;
+  function fecharQAg4(volta) { if (!qAg4) return; qAg4.remove(); qAg4 = null; var b = $('.popup-header .cab-ajuda'); if (b) { b.setAttribute('aria-expanded', 'false'); if (volta) b.focus({ preventScroll: true }); } }
+  function abrirQAg4(bt) {
+    if (qAg4) return fecharQAg4(true); conta('toque/ag4-escolha');
+    var r = bt.getBoundingClientRect(), lin = function (k, svg, t, x) { return '<button type="button" class="q4-l" ' + k + '>' + ic(svg, 20) + '<span><b>' + t + '</b>' + (x ? '<small>' + x + '</small>' : '') + '</span></button>'; };
+    qAg4 = document.createElement('div'); qAg4.className = 'q4-fundo';
+    // 22/12 (Diego): os períodos soltos no alto da escolha, com "Dia" marcado, não diziam que eram do gráfico. Agora cada ação
+    // pergunta o período no passo seguinte, sem nada marcado
+    var inicio = '<p>O que você quer ver?</p>' +
+      lin('data-q4="enviar"', '<path d="M20.5 3.5L10 14M20.5 3.5L14 20.5l-4-6.5-6.5-4z"/>', 'Enviar o gráfico', 'Do dia, da semana, do mês ou do ano') +
+      lin('data-q4="ver"', '<path d="M4 16.5l5-5.5 4 3.5 7-8"/><path d="M4 20.5h16"/>', 'Ver o gráfico de outro período', 'Semana, mês ou ano, aqui na tela') +
+      lin('data-q4="mais"', '<path d="M5 19V9M12 19V5M19 19v-7"/>', estado.statsAberto ? 'Esconder mínima, máxima e juros' : 'Mínima, máxima e juros', estado.statsAberto ? '' : 'Abertura do dia, Selic e Fed') +
+      lin('data-q4="tour"', '<circle cx="12" cy="12" r="8.5"/><path d="M9.7 9.8a2.4 2.4 0 0 1 4.6.9c0 1.6-2.3 2-2.3 3.4"/><path d="M12 17v.1"/>', 'Como usar esta tela', '');
+    var passo = function (env) {
+      return '<div class="q4-cab"><button type="button" class="q4-volta" data-q4="volta" aria-label="Voltar">' + ic('<path d="M14.5 5.5L8 12l6.5 6.5"/>', 20) + '</button><p>' + (env ? 'Qual gráfico você quer enviar?' : 'Qual período você quer ver?') + '</p></div>' +
+        [['dia', 'Hoje', 'O dia, hora a hora'], ['semana', 'Semana', 'De segunda até hoje'], ['mes', 'Mês', 'Os últimos 22 pregões'], ['ano', 'Ano', 'Os últimos 12 meses']].filter(function (o) { return env || o[0] !== estado.fita; }).map(function (o) {
+          return '<button type="button" class="q4-l q4-p" ' + (env ? 'data-graf-env data-per' : 'data-fita') + '="' + o[0] + '"><span><b>' + o[1] + '</b><small>' + o[2] + '</small></span>' + SETA_D + '</button>'; }).join('');
+    };
+    qAg4.innerHTML = '<div class="q4" role="dialog" aria-label="O que você quer ver?">' + inicio + '</div>';
+    document.body.appendChild(qAg4); bt.setAttribute('aria-expanded', 'true');
+    var cx = qAg4.firstChild, w = cx.offsetWidth, x = Math.max(12, Math.min(innerWidth - 12 - w, r.right - w + 40));
+    cx.style.left = x + 'px'; cx.style.top = (r.bottom + 10) + 'px'; cx.style.setProperty('--q4-bico', (r.left + r.width / 2 - x) + 'px');
+    var trocar = function (h) { cx.innerHTML = h; cx.querySelector('button').focus({ preventScroll: true }); };
+    qAg4.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-q4]'), k = b && b.dataset.q4, dentro = e.target.closest('.q4');
+      if (k === 'enviar' || k === 'ver') return trocar(passo(k === 'enviar'));
+      if (k === 'volta') return trocar(inicio);
+      if (dentro && !k && !e.target.closest('[data-graf-env],[data-fita]')) return;
+      var env = e.target.closest('[data-graf-env]');
+      if (env) { perEnvio = env.dataset.per; if (!infoDoGrafico()) { // sem linha para desenhar (antes das 9h) ou sem os dados do ano
+        e.stopPropagation(); env.disabled = true; env.querySelector('small').textContent = perEnvio === 'dia' ? 'Começa às 9h, com o primeiro preço' : 'Ainda não carregou. Tente de novo em instantes'; return; } }
+      // o período e o enviar seguem para os toques de sempre do gráfico; a escolha fecha depois deles
+      setTimeout(function () { fecharQAg4(k !== 'tour'); if (k === 'mais') { conta('toque/ag4-mais'); maisAg4(); } else if (k === 'tour') tour(); }, 0);
+    });
+    cx.querySelector('button').focus({ preventScroll: true });
+  }
+  document.addEventListener('keydown', function (e) { if (qAg4 && e.key === 'Escape') fecharQAg4(true); });
+  // 22/12 (Diego): "pedimos o nome da pessoa e nunca usamos". No alto da Agora fica a foto que ela pôs no Perfil; sem foto,
+  // nenhuma bolinha vazia: "Olá, Diego". A foto fica só neste aparelho (spot-foto), não vai para o servidor.
+  function fotoEu() { try { var f = localStorage.getItem('spot-foto') || ''; return /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(f) ? f : ''; } catch (e) { return ''; } }
+  function pintarEu() {
+    var b = document.querySelector('.cab-eu'); if (!b) return; var f = fotoEu(), n = nomeDaPessoa();
+    b.classList.toggle('com-foto', !!f); b.classList.remove('duas');
+    b.innerHTML = f ? '<img src="' + f + '" alt="">' : '<span>' + (n ? 'Olá, <b>' + esc(n) + '</b>' : 'Olá!') + '</span>';
+    b.setAttribute('aria-label', (n ? 'Olá, ' + n + '. ' : '') + 'Abrir o seu perfil');
+    // nome comprido: "Olá," em cima e o nome embaixo; passando disso, reticências
+    var sp = b.firstChild; if (!f && sp.scrollWidth > b.clientWidth + 1) b.classList.add('duas');
+  }
+  document.addEventListener('click', function (e) {
+    if (!AG3 || !e.target.closest) return;
+    if (e.target.closest('[data-eu]')) { conta('toque/ag4-perfil'); folhaConta(); }
+  });
   function botaoAlerta() { var n = batidosHoje().length; return '<button type="button" class="graf-env graf-alerta" data-avisos aria-label="Alertas do $pot">' + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3.5v3M8 16v4.5"/><rect x="5.5" y="6.5" width="5" height="9.5" rx="1.2"/><path d="M16 7v3.5M16 17.5v3"/><rect x="13.5" y="10.5" width="5" height="7" rx="1.2" fill="currentColor"/></svg>' + '<b class="graf-n"' + (n ? '' : ' hidden') + '>' + n + '</b></button>'; }
   // 10/12 (Diego): "Atualizado" pequeno, colado embaixo de "Dólar à vista" e da largura do nome, para o gráfico ganhar espaço
   function ajustarAtualizado() {
@@ -351,7 +419,8 @@
     // na Agora nova, antes do 1º preço do dia fica curto: "Fechou sexta · 17h"
     if (AG3) { var hj0 = new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10), dt0 = String(c.observadoEm || '').slice(0, 10);
       if (dt0 && dt0 !== hj0) { var nd0 = Math.round((new Date(hj0 + 'T12:00:00-03:00') - new Date(dt0 + 'T12:00:00-03:00')) / 864e5);
-        return 'Fechou ' + (nd0 === 1 ? 'ontem' : nd0 < 7 ? NOME_DIA[new Date(dt0 + 'T12:00:00-03:00').getUTCDay()] : dt0.slice(8, 10) + '/' + dt0.slice(5, 7)) + ' · ' + horaDe(c.observadoEm).replace(/h00$/, 'h'); } }
+        // 22/12 (Diego): a data saiu do alto da tela e veio para cá, onde ela explica de quando é o preço
+        return 'Fechou ' + (nd0 === 1 ? 'ontem, ' : nd0 < 7 ? NOME_DIA[new Date(dt0 + 'T12:00:00-03:00').getUTCDay()] + ', ' : '') + dt0.slice(8, 10) + '/' + dt0.slice(5, 7) + ' · ' + horaDe(c.observadoEm).replace(/h00$/, 'h'); } }
     var hjBR = new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10), dtC = String(c.observadoEm || '').slice(0, 10);
     // revisão 13/12: no fim de semana (e de madrugada) a taxa ao vivo é a do fechamento do último dia útil
     if (d._viva && dtC && dtC !== hjBR) {
@@ -809,7 +878,7 @@
     var dif = df && p.em ? '<span class="ag3-obj-dif"><b class="c-' + df.cls + '">' + (Math.abs(df.v) < 1 ? 'R$ 0' : (df.v > 0 ? '▲ ' : '▼ ') + esc(df.txt.replace(/ a (mais|menos)$/, ''))) + '</b><small>desde ' + esc(quandoAnotou(p.em)) + '</small></span>' : p.cotAnotada && p.em && semPrecoNovo(p) ? '<span class="ag3-obj-dif"><b class="c-eq">R$ 0</b><small>sem preço novo</small></span>' : '';
     return '<button type="button" class="ag3-obj" data-meu aria-label="' + esc(titMeu() + ': ' + valorTxt(p) + ' ' + cc.verbo + ' hoje ' + cc.txt.replace(/<[^>]+>/g, '') + (df && p.em ? ', ' + df.txt + ' desde ' + quandoAnotou(p.em) : '')) + '">' +
       '<span class="ag3-obj-r"><span>' + esc(tit) + '</span>' + (fin ? '<span class="ag3-obj-fin">' + esc(fin) + '</span>' : '') + '</span>' +
-      '<span class="ag3-obj-b"><span class="ag3-obj-l"><b class="ag3-obj-v">' + numUn(vTxt) + '</b><small>hoje dá ' + cc.txt + '</small></span>' + dif +
+      '<span class="ag3-obj-b"><span class="ag3-obj-l"><b class="ag3-obj-v">' + numUn(vTxt) + '</b><small>Valor estimado ' + cc.txt + '</small></span>' + dif +
       '<span class="ag3-obj-seta" aria-hidden="true">›</span></span></button>';
   }
   // 20/12 tarde (Diego aprovou a prévia v3 "agora-mista", escuro): no alto, "Por que mexeu?" com a MESMA conversa do
@@ -830,14 +899,17 @@
     // um "Por que o dólar..." mais novo que a análise passa na frente dela
     return r.a && !r.a.fechamento && t && new Date(t.publicadoEm || t.criadoEm) > new Date(r.a.em) ? {} : r;
   }
-  function horaAnalise(a) { return a.fechamento ? 'análise do fechamento' : 'análise das ' + horaDe(a.em).replace(/h00$/, 'h'); }
+  // 22/12 (Diego): "observações", nunca "análise": ele é assessor, não analista. Vale para todo texto que a pessoa lê
+  function horaAnalise(a) { return a.fechamento ? 'observações do fechamento' : 'observações das ' + horaDe(a.em).replace(/h00$/, 'h'); }
   function porQueAg3(d) {
     var an = analiseAg3(d); if (an.a) return '<p class="ag3-mot-f ag3-an" data-ag3-analise="' + esc(an.a.em) + '">' + esc(an.a.texto) + '</p>';
-    var nota = an.virou ? '<p class="ag3-an-nota">O dólar mudou depois da ' + esc(horaAnalise(an.virou)) + '.</p>' : '';
+    var nota = an.virou ? '<p class="ag3-an-nota">O dólar mudou depois das ' + esc(horaAnalise(an.virou)) + '.</p>' : '';
     var ms = motivosDoDia(d);
     if (ms.length) return '<ul class="ag3-mot">' + ms.map(function (m) { return '<li><b>' + esc(m.rot) + '</b> ' + esc(m.txt) + '</li>'; }).join('') + '</ul>';
     var c = d.cotacao || {}, v = L.variacao(c), sg = sinal(v), fechado = mercadoParado(d), lado = v == null || Math.abs(v) < 0.30;
     if (v == null) return '<p class="ag3-mot-f">Dólar sem negócio agora.</p>';
+    // antes da abertura a variação é a do pregão anterior: o texto diz de que dia ela é
+    if (c.varDe) { var q = refDia(d).nome; q = q.charAt(0).toUpperCase() + q.slice(1); return '<p class="ag3-mot-f"><b>' + (lado ? 'Dólar de lado.' : sg === 'up' ? 'Dólar fechou em alta.' : 'Dólar fechou em queda.') + '</b> ' + esc(q + (v ? (v > 0 ? ' subiu ' : ' caiu ') + F.pct(Math.abs(v)) : ' terminou estável') + '.') + '</p>'; }
     var tit = lado ? 'Dólar de lado.' : sg === 'up' ? 'Dólar em alta.' : 'Dólar em queda.';
     var sub = lado ? (fechado ? 'Fechou quase igual a ' : 'Quase igual a ') + refDia(d).nome + '.' : (fechado ? 'Fechou ' : '') + F.pct(Math.abs(v)) + (sg === 'up' ? ' mais caro ' : ' mais barato ') + refDia(d).que + '.';
     return '<p class="ag3-mot-f"><b>' + esc(tit) + '</b> ' + esc(sub) + '</p>' + nota;
@@ -850,32 +922,32 @@
     var vMin = d._viva && c.minima != null ? c.minima : (ext ? ext.min : null), vMax = d._viva && c.maxima != null ? c.maxima : (ext ? ext.max : null);
     var tem = c && c.valor != null, sg = sinal(v), casas = c.casas || 3;
     var la = tem ? linhaAtualizado(d, c) : '', vivo = tem && d._viva && !taxaParada(d) && /^Atualizado/.test(la);
-    var quando = vivo ? horaDe(c.observadoEm) + ' · <span class="ag3-vivo">ao vivo</span>' : la;
-    var taxa = tem ? '<div class="ag3-taxa"><span class="sr">R$ ' + F.num(c.valor, casas) + (v != null ? ', ' + (v > 0 ? 'alta' : v < 0 ? 'queda' : 'estável') + ' de ' + F.pct(Math.abs(v)) + ' ' + refDia(d).sobre : '') + '</span>' +
-        '<div class="ag3-n" aria-hidden="true"><small>R$</small>' + F.num(c.valor, 3) + '</div>' +
-        '<div class="ag3-v" aria-hidden="true">' + (v != null ? '<b class="c-' + sg + '">' + (sg === 'up' ? '▲ ' : sg === 'dn' ? '▼ ' : '') + (sg === 'up' || sg === 'dn' ? F.pct(Math.abs(v)) : F.pct(v, true)) + '</b>' : '') + '<span>' + quando + '</span></div></div>'
+    var hjA = F.dataISO(new Date().toISOString()), quando = vivo ? 'Hoje, ' + hjA.slice(8, 10) + '/' + hjA.slice(5, 7) + ' · ' + horaDe(c.observadoEm) + ' · <span class="ag3-vivo">ao vivo</span>' : /^Fechou /.test(la) ? la : 'Hoje, ' + hjA.slice(8, 10) + '/' + hjA.slice(5, 7) + ' · ' + la.charAt(0).toLowerCase() + la.slice(1);
+    var taxa = tem ? '<div class="ag3-taxa"><span class="sr">R$ ' + F.num(c.valor, casas) + (v != null ? ', ' + (v > 0 ? 'alta' : v < 0 ? 'queda' : 'estável') + ' de ' + F.pct(Math.abs(v)) + ' ' + (c.varDe ? 'no último pregão' : refDia(d).sobre) : '') + '</span>' +
+        '<div class="ag4-l0"><b>' + esc(c.nome || 'Dólar à vista') + '</b></div>' +
+        '<div class="ag4-l1" aria-hidden="true"><div class="ag3-n"><small>R$</small>' + F.num(c.valor, 3) + '</div>' + (v != null ? '<div class="ag3-v"><b class="c-' + sg + '">' + (sg === 'up' ? '▲ ' : sg === 'dn' ? '▼ ' : '') + (sg === 'up' || sg === 'dn' ? F.pct(Math.abs(v)) : F.pct(v, true)) + '</b></div>' : '') + '</div>' +
+        '<div class="ag4-quando">' + quando + '</div></div>'
       : '<div class="ag2-preco indisp">Dado indisponível</div>';
     // 20/12 tarde (Diego): no alto o texto do "Por que mexeu?", sem seta (os motivos do dia: Lá fora / Aqui; sem eles,
     // como o dólar está). Embaixo, o Entenda de sempre (conversa do $pot; parado, "Veja o resumo"), sem o título, com a
     // seta que leva aos Stories da Mesa (a aba Mesa, um cartão por vez). A tela de item solto do "ver o dia" saiu.
     var pqTxt = porQueAg3(d), an = analiseAg3(d).a;
-    var pq = '<section class="ag2-entenda ag3-pq ag3-bloco' + (an ? ' ag3-larga' : '') + '" aria-label="Por que mexeu?"><div class="ag3-pq-h"><b>' + icRot('entenda') + 'Por que mexeu?</b>' + (an ? '<span>' + esc(horaAnalise(an)) + '</span>' : '') + '</div>' +
-      '<div class="ag3-pq-c"><div class="spot-slot ag3-slot" id="spot-slot"></div><div class="ag3-pq-t">' + pqTxt + '</div></div>' +
-      '<div class="ag3-ent"><div class="ag3-ent-t">' + (parado ? entendaParado(d).replace(SETA_D, '') : CONVERSA ? '<div class="conversa" id="conversa" aria-live="polite"></div>' : '<p class="resumo" id="news">' + newsHTML(d) + '</p>') + '</div>' +
-      '<button type="button" class="ag3-ent-ir" data-ag3-mesa aria-label="Ver na Mesa">' + SETA_D + '</button></div></section>';
+    var pq = '<section class="ag2-entenda ag3-pq ag3-bloco' + (an ? ' ag3-larga' : '') + '" aria-label="Por que mexeu?"><div class="ag3-pq-h"><b>' + icRot('entenda') + 'Por que mexeu?</b>' + (an ? '<span>' + esc(horaAnalise(an)) + '</span>' : '') + '<button type="button" class="ag4-ir" data-ag3-mesa aria-label="Ver as notícias do dia na Mesa, em Stories">' + SETA_D + '</button></div>' +
+      '<div class="ag3-pq-c"><div class="ag3-pq-t">' + pqTxt + '</div></div>' +
+      '<div class="ag3-ent"><div class="ag3-ent-t">' + (parado ? entendaParado(d).replace(SETA_D, '') : CONVERSA ? '<div class="conversa" id="conversa" aria-live="polite"></div>' : '<p class="resumo" id="news">' + newsHTML(d) + '</p>') + '</div></div></section>';
     var novo = ultNovoAg3(d);
     if (novo) estado.falaFato = idUltAg3(d).replace(/^ult:/, '');
     var html = blocoAviso(d) +
-      '<div class="agora-grid ag2 ag3-grid"><div class="agora-topo"><div class="ag-bloco">' + pq +
+      '<div class="agora-grid ag2 ag3-grid"><div class="agora-topo"><div class="ag-bloco">' +
         // 21/12 (Diego: "as pessoas veem as coisas em blocos"): três blocos de vidro (por que mexeu, o dólar com o gráfico, meu objetivo)
         '<section class="ag3-bloco ag3-b-dolar" aria-label="Dólar agora">' + taxa + fitaHTML(d, vMin, vMax, ab) +
-        '<div class="ag3-juros">' + jurosHTML() + '</div></section></div>' +
+        '<div class="ag3-juros">' + jurosHTML() + '</div></section></div>' + pq +
         cartaoObjetivo(d) +
       '</div><div><div class="fita-lista" id="fita-lista"></div>' + RODAPE + '</div></div>';
     document.body.classList.toggle('ag3-mais', !!estado.statsAberto);
     $('#p-agora').innerHTML = html;
-    dataAg3(); setTimeout(caroDoAviso, 0);
-    var gf = $('#p-agora .fita-graf'); if (gf) gf.insertAdjacentHTML('beforeend', (alertas().length ? '' : '<button type="button" class="ag3-anotar" data-avisos>' + CANDLE_AG3 + 'Anotar alerta</button>') + (tem ? '<span class="ag3-tag" aria-hidden="true">' + F.num(c.valor, 4) + '</span>' : ''));
+    dataAg3(); pintarEu(); setTimeout(caroDoAviso, 0);
+    var gf = $('#p-agora .fita-graf'); if (gf) gf.insertAdjacentHTML('beforeend', (tem ? '<span class="ag3-tag" aria-hidden="true">' + F.num(c.valor, 4) + '</span>' : ''));
     desenharGrafico();
     renderFitaLista();
     estado.relogioBase = Date.now(); colocarSpot(); tictac();
@@ -1593,8 +1665,8 @@
 
   // ---------- Topo: avisos (candle) e tour ----------
   document.addEventListener('click', function (e) {
-    if (e.target.closest('[data-avisos]')) { e.stopPropagation(); usou('alerta'); if (AG3) folhaAlerta3(alertas().length ? 0 : undefined); else if (EM_WEB && alertas().length) caixaAlerta(); else folhaAlerta(); return; }
-    if (e.target.closest('[data-tour]')) { e.stopPropagation(); tour(); }
+    if (e.target.closest('[data-avisos]')) { e.stopPropagation(); usou('alerta'); if (AG3) { var alI = e.target.closest('[data-avisos]').getAttribute('data-al-i'); folhaAlerta3(alertas().length ? +(alI || 0) : undefined); } else if (EM_WEB && alertas().length) caixaAlerta(); else folhaAlerta(); return; }
+    var aj = e.target.closest('[data-tour]'); if (aj) { e.stopPropagation(); if (AG3 && estado.aba === 'agora') abrirQAg4(aj); else tour(); }
   }, true);
   function usou(k) { try { var u = JSON.parse(localStorage.getItem('spot-usou')) || {}; u[k] = Date.now(); localStorage.setItem('spot-usou', JSON.stringify(u)); } catch (x) {} }
   function jaUsou(k) { try { return !!(JSON.parse(localStorage.getItem('spot-usou')) || {})[k]; } catch (x) { return false; } }
@@ -1618,15 +1690,14 @@
   ];
   // 21/12 (Diego): o (?) volta ao topo da Agora nova, com o tour das partes dela
   var PASSOS_AG3 = [
-    { alvo: '.ag3-pq', aba: 'agora', t: 'Por que mexeu?', x: 'Aqui eu conto, em poucas linhas, por que o dólar mexeu hoje. Quando sai algo novo, eu aviso.' },
-    { alvo: '.ag3-ent-ir', aba: 'agora', t: 'O dia em sequência', x: 'Toque na seta e eu mostro o dia como Stories: o que a Mesa publicou e, depois, a agenda.' },
     { alvo: '.ag3-b-dolar', aba: 'agora', t: 'O dólar agora', x: 'A taxa e a linha do dia. Cada ponto é algo que aconteceu: toque nele e eu conto. A etiqueta clara à direita é o dólar de agora.' },
-    { alvo: '.ag3-anotar, .graf-alerta', aba: 'agora', t: 'Seu alerta', x: 'Escolha um preço e eu te aviso quando o dólar chegar lá, mesmo com o app fechado.' },
+    { alvo: '.ag4-al', aba: 'agora', t: 'Seu alerta', x: 'Escolha um preço e eu te aviso quando o dólar chegar lá, mesmo com o app fechado.' },
+    { alvo: '.ag3-pq', aba: 'agora', t: 'Por que mexeu?', x: 'Aqui eu conto, em poucas linhas, por que o dólar mexeu hoje. Toque na seta e eu mostro o dia como Stories.' },
     { alvo: '.ag3-obj', aba: 'agora', t: 'Meu objetivo', x: 'Sua conta em dólar: quanto dá em reais hoje e quanto mudou desde que você anotou.' },
-    { alvo: '.cab-falar', aba: 'agora', t: 'Falar com a Mesa', x: 'Fale com a Mesa para assessorar você na sua operação.' },
-    { alvo: '.marca-bt', aba: 'agora', t: 'Menu da Mesa', x: 'Toque na marca: abre seu perfil, os alertas, seu lado e o contato da Mesa.' },
+    { alvo: '.cab-eu', aba: 'agora', t: 'Seu perfil', x: 'Aqui ficam o seu nome e a sua foto, se quiser colocar uma.' },
+    { alvo: '.marca-bt', aba: 'agora', t: 'Menu da Mesa', x: 'Toque na marca: abre os alertas e o contato. Fale com a Mesa para assessorar você na sua operação.' },
     { alvo: '.tabbar', t: 'A barra de baixo', x: 'Agora, Mesa, Agenda e Objetivo.' },
-    { alvo: '[data-tour]', aba: 'agora', t: 'Quer rever?', x: 'É só tocar aqui. Bom proveito.' }
+    { alvo: '[data-tour]', aba: 'agora', t: 'O que você quer ver?', x: 'Aqui você envia o gráfico, vê a semana, o mês ou o ano e revê estas dicas.' }
   ];
   function tour() {
     var PASSOS = AG3 ? PASSOS_AG3 : PASSOS0;
@@ -1956,6 +2027,12 @@
         });
         if (melhor) { tx = melhor.x; ty = melhor.y; }
       }
+      // 22/12 (Diego): "não vai aparecer mais o quadrinho dele no gráfico, só a linha amarela"; o valor está na pílula do pé.
+      // Fora da escala, a linha corre no alto (ou no pé) com uma pontinha que diz para que lado o preço está
+      if (AG3) {
+        if (!dentro) { var yq = a.valor > hi ? topo - 14 : base - 4; linhas = linhas.replace(/<line class="aviso-lin aviso-fora"[^>]*>$/, '') + '<line class="aviso-lin aviso-fora" x1="' + x0 + '" x2="' + (x1 - 12) + '" y1="' + yq + '" y2="' + yq + '"/><path class="aviso-ponta" d="' + (a.valor > hi ? 'M' + (x1 - 8) + ' ' + (yq + 3) + 'l4 -6l4 6z' : 'M' + (x1 - 8) + ' ' + (yq - 3) + 'l4 6l4 -6z') + '"/>'; }
+        return;
+      }
       usados.push(ty); caixas.push({ x: tx, y: ty, w: tw, h: 16 });
       tags += '<g class="aviso-tag"><rect x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '" width="' + tw.toFixed(1) + '" height="16" rx="4"/><text class="aviso-txt" x="' + (tx + 5).toFixed(1) + '" y="' + (ty + 11.5).toFixed(1) + '">' + txt + '</text></g>';
     });
@@ -2070,7 +2147,8 @@
     // 17/12 (Diego, TestFlight: "os gráficos de semana e demais estão mal desenhados"): com os cartões mais altos, o
     // gráfico encolhia até 120 px, e nesses 120 cabiam também os dias, as datas e o mín/máx; a linha ficava espremida numa
     // faixa fina. Agora o gráfico tem um mínimo de verdade (a tela rola um pouco, se precisar); o fim da tela fica acima da barra
-    var min = AG2 ? (estado.fita === 'dia' ? (innerHeight < 820 ? 170 : 190) : (innerHeight < 820 ? 165 : 220)) : (estado.fita !== 'dia' ? 120 : innerHeight < 720 ? 150 : document.querySelector('#p-agora .ct-topo') ? 150 : 170);
+    // 22/12: sem as etiquetas do alto, 152 px dão à linha a mesma altura que 170 davam antes
+    var min = AG3 && estado.fita === 'dia' ? (innerHeight < 700 ? 150 : 146) : AG2 ? (estado.fita === 'dia' ? (innerHeight < 820 ? 170 : 190) : (innerHeight < 820 ? 165 : 220)) : (estado.fita !== 'dia' ? 120 : innerHeight < 720 ? 150 : document.querySelector('#p-agora .ct-topo') ? 150 : 170);
     // 17/12 tarde (Diego, iPhone com ~777 px úteis): abaixo de 820 px o Dia desce a 170 e Semana/Mês/Ano a 165 (a linha de
     // PTAX/dias em cima já ocupa espaço), para o Entenda caber inteiro acima da foto fixa do rodapé
     // inteiro acima da foto fixa do rodapé
@@ -2085,8 +2163,10 @@
       var pq = document.querySelector('#p-agora .ag3-pq'), excede = function () { return Math.max(rol.scrollHeight - rol.clientHeight, fim.getBoundingClientRect().bottom - limite); };
       if (pq && excede() > 0 && !pq.classList.contains('ag3-aperta')) pq.classList.add('ag3-aperta');
       if (pq && excede() > 0 && !pq.classList.contains('ag3-aperta2')) pq.classList.add('ag3-aperta2');
+      if (pq && excede() > 0 && fig.offsetHeight <= min + 1 && innerHeight >= 700) pq.classList.add('ag3-aperta3'); // 22/12: por último, o cartão do objetivo fica mais baixo
       var falta = pq ? Math.ceil(excede()) : 0; // o que ainda sobra depois do aperto sai do gráfico, só até o mínimo dele
       if (falta > 0 && fig.offsetHeight > min) fig.style.height = Math.max(min, fig.offsetHeight - falta) + 'px';
+      if (pq && excede() > 0 && innerHeight >= 700) pq.classList.add('ag3-aperta3'); // o gráfico só chegou ao mínimo agora (iPhone mini depois das 17h)
     }
   }
   // 10/12 (Diego, TestFlight): algo que cresce depois de desenhar (fala, fonte, linha do servidor) empurrava o aviso
@@ -2130,7 +2210,13 @@
     inf.classList.toggle('ai-b', topo === 'b'); inf.classList.toggle('ai-a', topo === 'a');
     gf.classList.add('com-agora');
   }
-  function desenharGrafico() { var r = desenharGrafico0.apply(this, arguments); if (AG3) try { posSpotAg3(); } catch (e) {} return r; }
+  function desenharGrafico() { var r = desenharGrafico0.apply(this, arguments); if (AG3) try { medirCartaoAg4(); posSpotAg3(); } catch (e) {} return r; }
+  // 22/12: o cartão azul da Agora começa no alto (marca, $pot, foto) e segue até o pé do gráfico. São duas partes com o
+  // mesmo degradê; a altura de cada uma faz a cor continuar sem emenda
+  function medirCartaoAg4() {
+    var cab = document.querySelector('.popup-header'), bl = document.querySelector('#p-agora .ag-bloco'); if (!cab || !bl || !bl.offsetHeight) return;
+    var st = document.body.style, a = cab.offsetHeight; st.setProperty('--ag4-cab', a + 'px'); st.setProperty('--ag4-h', (a + bl.offsetHeight) + 'px');
+  }
   function desenharGrafico0() {
     var gf0 = document.querySelector('.fita-graf.com-agora'); if (gf0 && estado.fita !== 'dia') { gf0.classList.remove('com-agora'); var ai = gf0.querySelector('.agora-info'); if (ai) ai.remove(); }
     ARRASTE = null;
@@ -2156,7 +2242,7 @@
     }
     // 10/12 (Diego: linha "achatada" perto da imagem de compartilhar): a linha começa logo abaixo da taxa de agora; a capa do áudio fica por cima
     // 20/12 (Agora nova, proposta aprovada): taxas na lateral DIREITA, com 3 casas; marcos com nome no alto
-    var pl = AG3 ? 14 : 36, pr = AG3 ? 50 : 14, pt = AG3 ? 48 : AG2 ? 52 : EM_WEB ? 64 : 22, pb = 22;
+    var pl = AG3 ? 14 : 36, pr = AG3 ? 50 : 14, pt = AG3 ? 24 : AG2 ? 52 : EM_WEB ? 64 : 22, pb = 22;
     if (EM_WEB) { var cm = $('#fita-midia'); if (cm) cm.innerHTML = ''; }
     if (!s.length) {
       // 07/12 (Diego: app sem informação de manhã): sem preço do dia ainda, nada quebra; avisa quando a linha começa
@@ -3929,11 +4015,12 @@
       spot: svgDoSpotDaImagem(), temSpot: true, pontos: pontos, seps: [], eixo: eixo, dataTxt: 'Ano', data: fim.d + '-ano',
       texto: frase + '\n\nAcompanhe o dólar no app do $pot.' + LINKS_APP };
   }
+  var perEnvio = null; // 22/12: o período escolhido para enviar pode não ser o que está na tela
   function infoDoGrafico(tema) {
-    var d = estado.dados; if (!d) return null;
-    if (estado.fita === 'mes') return infoDoMes(tema);
-    if (estado.fita === 'ano') return infoDoAno(tema);
-    var hoje = hojeData(d), semana = estado.fita === 'semana', dias = semana ? diasDaSemana(d) : [{ data: hoje, d: d }];
+    var d = estado.dados, per = perEnvio || estado.fita; if (!d) return null;
+    if (per === 'mes') return infoDoMes(tema);
+    if (per === 'ano') return infoDoAno(tema);
+    var hoje = hojeData(d), semana = per === 'semana', dias = semana ? diasDaSemana(d) : [{ data: hoje, d: d }];
     if (!dias.length || !(dias[dias.length - 1].d.serie || []).length) return null;
     var k = dias.length, pontos = [], seps = [], eixo = [];
     var f9 = function (iso) { return (Math.max(9, Math.min(18, horaNum(iso))) - 9) / 9; };
@@ -3976,9 +4063,10 @@
       texto: frase + '\n\nAcompanhe o dólar no app do $pot.' + LINKS_APP };
   }
   document.addEventListener('click', function (e) {
-    if (!e.target.closest('[data-graf-env]')) return;
+    var bEnv = e.target.closest('[data-graf-env]'); if (!bEnv) return;
+    perEnvio = bEnv.getAttribute('data-per') || null;
     var info = infoDoGrafico(); if (!info) return;
-    conta('toque/grafico-enviar-' + estado.fita); enviarCartao(info, 'grafico');
+    conta('toque/grafico-enviar-' + (perEnvio || estado.fita)); enviarCartao(info, 'grafico');
   });
   // 09/12 (Diego): ele escolhe se o $pot aparece no rodapé da imagem do Dia
   document.addEventListener('change', function (e) {
@@ -6312,7 +6400,7 @@
       '<div class="pf-medidor" aria-label="Perfil ' + feitos + ' de 3"><i class="pf-barra">' + PF_PASSOS.map(function (x, i) { return '<b' + (i < PF_PASSOS.length - falta.length ? ' class="ok"' : '') + '></b>'; }).join('') + '</i><small>' + (falta.length ? feitos + ' de 3 · ' + (falta.length === 1 ? 'falta pouco' : 'opcional') : 'completo') + '</small></div>' +
       (AG2 && falta.length ? '<p class="pf-inc">Seu perfil está incompleto. Nada é obrigatório.</p>' : '') +
       (AG2 && aviso ? '<p class="pf-ok-msg pf-nota" role="status"><span class="pf-nota-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('pfn-') : '') + '</span><span>' + esc(aviso) + '</span></p>' : '<p class="pf-ok-msg" role="status">' + esc(aviso) + '</p>') +
-      '<div class="pf-itens">' + linha('apelido', 'Nome e @', [SC.nome ? SC.nome() : '', SC.arroba && SC.arroba() ? '@' + SC.arroba() : ''].filter(Boolean).join(' · ') || SC.apelido(), 'Como te chamo?') +
+      linhaFotoEu() + '<div class="pf-itens">' + linha('apelido', 'Nome e @', [SC.nome ? SC.nome() : '', SC.arroba && SC.arroba() ? '@' + SC.arroba() : ''].filter(Boolean).join(' · ') || SC.apelido(), 'Como te chamo?') +
         (window.SpotRoda && !AG3 ? '<button type="button" class="pf-item" data-pn-quem><span>Você é</span><b>' + ({ pessoa: 'Pessoa', empresa: 'Empresa' }[quemSou()] || 'Pessoa ou empresa?') + '</b>' + SETA_PN + '</button>' : '') +
         linha('email', 'E-mail', log ? SC.email() : '', 'Guardar com e-mail') +
         linha('telefone', 'Telefone', SC.telefone() ? foneBR(SC.telefone()) : '', log ? 'Se quiser contato' : 'Depois do e-mail') + '</div>' +
@@ -6322,9 +6410,50 @@
       '<p class="folha-nota">' + (log ? 'Guardado na sua conta: lado, avisos, vencimentos e a última conta. Volta em outro celular com o mesmo e-mail.' : 'Por enquanto, tudo fica só neste celular.') + '<br><a href="../termos/" target="_blank" rel="noopener">Termos de uso</a> · <a href="../privacidade/" target="_blank" rel="noopener">Privacidade</a></p>' +
       '<button class="folha-leve" type="button" data-pn="painel">Voltar</button>', true);
     var bq = f.querySelector('[data-pn-quem]'); if (bq) bq.onclick = function () { fecharFolha(); telaInicial(true); };
+    ligarFotoEu(f);
     f.querySelector('#pf-ok').onclick = function () {
       if (falta.length) { conta('perfil/completar'); return folhaPasso(falta[0], { seguir: true }); }
       folhaPainel();
+    };
+  }
+  // 22/12 (Diego): a pessoa pode pôr a foto dela, que aparece no alto da Agora. Fica só neste aparelho: não vai para a
+  // conta nem para o servidor. No app do iPhone, "Tirar foto" fecha o app se o build não tiver a permissão da câmera; por
+  // isso a opção só aparece no build que avisa SPOT_NATIVO.camera (no navegador aparece sempre).
+  function podeFotoEu() { var n = window.SPOT_NATIVO; return AG3 && (!n || n.plataforma !== 'ios' || n.camera === true); }
+  function linhaFotoEu() {
+    if (!podeFotoEu()) return ''; var f = fotoEu();
+    return '<div class="pf-foto"><label class="pf-foto-l"><span class="pf-foto-c">' + (f ? '<img src="' + f + '" alt="">' : ic('<path d="M4 8.5h3.2L8.8 6h6.4l1.6 2.5H20v10.5H4z"/><circle cx="12" cy="13.3" r="3.3"/>', 22)) + '</span><span class="pf-foto-t"><b>' + (f ? 'Trocar a foto' : 'Colocar sua foto') + '</b><small>Fica só neste celular</small></span><input type="file" accept="image/*" id="pf-foto-arq" class="sr"></label>' + (f ? '<button type="button" id="pf-foto-tira">Tirar</button>' : '') + '</div>';
+  }
+  function ligarFotoEu(f) {
+    var a = f.querySelector('#pf-foto-arq'), t = f.querySelector('#pf-foto-tira');
+    if (a) a.onchange = function () { var arq = a.files && a.files[0]; a.value = ''; if (arq) abrirFotoEu(arq); };
+    if (t) t.onclick = function () { conta('perfil/foto-tirar'); try { localStorage.removeItem('spot-foto'); } catch (e) {} pintarEu(); folhaConta(null, null, 'Foto retirada. Volto a te chamar pelo nome.'); };
+  }
+  function abrirFotoEu(arq) {
+    var u = URL.createObjectURL(arq), im = new Image(), erro = function () { URL.revokeObjectURL(u); folhaConta(null, null, 'Não consegui abrir essa imagem. Tente outra foto.'); };
+    im.onerror = erro;
+    im.onload = function () { if (!im.naturalWidth || !im.naturalHeight) return erro(); cortarFotoEu(im, function () { URL.revokeObjectURL(u); }); };
+    im.src = u;
+  }
+  // arrastar para posicionar e a barra para aproximar; o círculo é o que vai aparecer no alto
+  function cortarFotoEu(im, fim) {
+    var L = 240, iw = im.naturalWidth, ih = im.naturalHeight, base = L / Math.min(iw, ih), z = 1, x = (L - iw * base) / 2, y = Math.min(0, (L - ih * base) * .35);
+    var f = abrirFolha('<div class="pn-cab"><small>Perfil</small><h3>Sua foto</h3></div><p class="pf-txt">Arraste para ajustar e use a barra para aproximar.</p>' +
+      '<div class="pf-corte"><canvas width="' + L * 2 + '" height="' + L * 2 + '" aria-label="Prévia da sua foto"></canvas></div>' +
+      '<input type="range" class="pf-zoom" min="1" max="3" step="0.01" value="1" aria-label="Aproximar a foto">' +
+      '<button class="folha-ok" type="button" id="pf-foto-ok">Usar esta foto</button><button class="folha-leve" type="button" id="pf-foto-nao">Cancelar</button>', true);
+    var cv = f.querySelector('canvas'), dedo = null;
+    var pintar = function (c, t) { var k = t / L, g = c.getContext('2d'), e = base * z; x = Math.max(L - iw * e, Math.min(0, x)); y = Math.max(L - ih * e, Math.min(0, y)); g.fillStyle = '#fff'; g.fillRect(0, 0, t, t); g.imageSmoothingQuality = 'high'; g.drawImage(im, x * k, y * k, iw * e * k, ih * e * k); };
+    pintar(cv, L * 2);
+    cv.onpointerdown = function (e) { dedo = { x: e.clientX, y: e.clientY }; try { cv.setPointerCapture(e.pointerId); } catch (er) {} };
+    cv.onpointermove = function (e) { if (!dedo) return; x += e.clientX - dedo.x; y += e.clientY - dedo.y; dedo = { x: e.clientX, y: e.clientY }; pintar(cv, L * 2); };
+    cv.onpointerup = cv.onpointercancel = function () { dedo = null; };
+    f.querySelector('.pf-zoom').oninput = function () { var n = +this.value, k = n / z; x = L / 2 - (L / 2 - x) * k; y = L / 2 - (L / 2 - y) * k; z = n; pintar(cv, L * 2); };
+    f.querySelector('#pf-foto-nao').onclick = function () { fim(); folhaConta(); };
+    f.querySelector('#pf-foto-ok').onclick = function () {
+      var s = document.createElement('canvas'), ok = true; s.width = s.height = 240; pintar(s, 240);
+      try { localStorage.setItem('spot-foto', s.toDataURL('image/jpeg', .86)); } catch (e) { ok = false; }
+      fim(); conta('perfil/foto'); pintarEu(); folhaConta(null, null, ok ? 'Pronto, sua foto já está no alto da Agora.' : 'Não consegui guardar a foto neste celular.');
     };
   }
   // 22/12 (Diego): trocar o e-mail da conta. Código no e-mail NOVO; o @, os alertas e o resto continuam
@@ -7318,6 +7447,7 @@
   function slotVisivel() {
     var slot = $('#spot-slot'), rol = $('#rolagem');
     if (!slot || estado.aba !== 'agora' || !slot.offsetParent) return false;
+    if (slot.closest('.popup-header')) return true; // 22/12 (Diego): na Agora ele mora no alto, entre a marca e o ?
     var r = slot.getBoundingClientRect(), rr = rol.getBoundingClientRect();
     return r.top >= rr.top - 30 && r.top + 60 < rr.bottom;
   }

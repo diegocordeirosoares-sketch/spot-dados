@@ -307,6 +307,13 @@
       "web": true
     },
     {
+      "nome": "Agora no modelo do Diego (22/12): alto, alerta, botão único, texto embaixo e foto da pessoa",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-agora-modelo.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
+    },
+    {
       "nome": "Gráfico só com pontos, $pot contando o dado e microfone pequeno",
       "cmd": "node ferramentas/teste-grafico-pontos.js",
       "nivel": "critico",

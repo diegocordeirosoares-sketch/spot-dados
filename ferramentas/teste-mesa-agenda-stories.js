@@ -39,7 +39,7 @@ const txt = (p, s) => p.evaluate(s => { const e = document.querySelector(s); ret
   // ---------- 1. alerta na folha branca ----------
   let { ctx, p } = await abrir(b, null);
   const cot = await p.evaluate(() => { const t = document.querySelector('.ag3-tag'); return t ? parseFloat(t.textContent.replace(',', '.')) : null; });
-  await p.click('.ag3-anotar'); await p.waitForTimeout(700);
+  await p.click('.ag4-al'); await p.waitForTimeout(700);
   let r = await p.evaluate(() => {
     const f = document.querySelector('#folha .fa3'), q = s => { const e = f && f.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; };
     const fundo = f ? getComputedStyle(f).backgroundColor : '';
@@ -69,7 +69,7 @@ const txt = (p, s) => p.evaluate(s => { const e = document.querySelector(s); ret
   ok(al.length === 1 && Math.abs(al[0].valor - parseFloat(v2.replace(',', '.'))) < 1e-6 && al[0].dir === 'abaixo', 'confirmar grava o alerta (abaixo, ' + v2 + ')');
   ok(/Alerta anotado/.test(await txt(p, '.fa3-feito')) && /cair até R\$\s/.test(await txt(p, '.fa3-tit')), 'a mesma folha confirma: ' + await txt(p, '.fa3-tit'));
   await p.click('.fa3 .fa3-ok'); await p.waitForTimeout(600);
-  ok(!(await p.$('.ag3-anotar')), 'com alerta, o "Anotar alerta" sai do gráfico');
+  ok(/^Alerta R\$ \d,\d{3}$/.test((await p.textContent('.ag4-al-t')).trim()), 'com alerta, a pílula troca "Anotar alerta" pelo valor dele');
   // pelo cartão Meu alerta da aba Objetivo, a folha abre para alterar o alerta
   await p.click('#t-meu'); await p.waitForTimeout(900); await p.click('#p-meu [data-mu-alerta]'); await p.waitForTimeout(700);
   ok(/^Salvar alerta em R\$/.test(await txt(p, '#fa3-ok')) && /Tirar este alerta/.test(await txt(p, '.fa3-leve')), 'pelo Objetivo a folha abre para alterar: ' + await txt(p, '#fa3-ok'));
@@ -251,7 +251,7 @@ const txt = (p, s) => p.evaluate(s => { const e = document.querySelector(s); ret
     const w = await p.evaluate(() => document.documentElement.scrollWidth);
     ok(w <= 375, 'iPhone SE sem rolagem para o lado em ' + t + ' (' + w + ')');
   }
-  await p.click('#t-agora'); await p.waitForTimeout(800); await p.click('.ag3-anotar'); await p.waitForTimeout(700);
+  await p.click('#t-agora'); await p.waitForTimeout(800); await p.click('.ag4-al'); await p.waitForTimeout(700);
   const fb = await p.evaluate(() => { const f = document.querySelector('#folha .folha'); const r = f.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight + 1; });
   ok(fb, 'iPhone SE: a folha do alerta cabe na tela');
   await ctx.close();

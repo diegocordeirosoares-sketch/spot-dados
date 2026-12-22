@@ -30,17 +30,17 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/', FOTOS = proc
   // 22/12: o rótulo comprido era cortado por um pai com overflow e o teste não via; agora mede contra todos os pais
   const CORTADO = "window.cortado=function(c){if(!c)return false;var a=c.getBoundingClientRect(),e=c.querySelector('em').getBoundingClientRect(),p=c;if(e.right>a.right+1||c.scrollWidth>c.clientWidth+1)return true;while((p=p.parentElement)&&p!==document.body){var s=getComputedStyle(p);if(s.overflowX!=='visible'){var r=p.getBoundingClientRect();if(e.right>r.right+.5||a.left<r.left-.5)return true}}return false}";
   const medir = p => p.evaluate(CORTADO).then(() => p.evaluate(() => { const q = s => document.querySelector(s), R = e => e && e.getBoundingClientRect(), c = q('#p-agora [data-caro]'), rol = q('#rolagem'), l = q('#p-agora .leg-ontem');
-    return { corte: cortado(c), t: c ? c.textContent.trim() : '', esq: c && R(c).left, dir: c && R(c).right, alt: c && R(c).height, meio: c && (R(c).top + R(c).bottom) / 2, leg: l && R(l), bts: R(q('#p-agora .ag2-bts')), fig: R(q('#fig')).height, rola: rol.scrollHeight > rol.clientHeight + 1 }; }));
+    return { corte: cortado(c), t: c ? c.textContent.trim() : '', esq: c && R(c).left, dir: c && R(c).right, alt: c && R(c).height, meio: c && (R(c).top + R(c).bottom) / 2, leg: l && R(l), bts: R(q('#p-agora .ag2-faixa')), ac: R(q('#p-agora .ag4-acoes')), fig: R(q('#fig')).height, rola: rol.scrollHeight > rol.clientHeight + 1 }; }));
   const figSem = {};
   await Promise.all([['iPhone SE', 375, 647], ['iPhone 16', 393, 759], ['iPhone 16 Pro Max', 430, 836]].map(async ([nome, w, h]) => {
     const s = await abrir(w, h, { semAno: true }), r0 = await medir(s.p); await s.ctx.close();
     ok(!r0.t, nome + ': sem a PTAX do ano, nada aparece');
     const { p, ctx } = await abrir(w, h), r = await medir(p);
     ok(r.t === 'Acima da média›' && !r.corte && await p.evaluate(() => { const e = document.querySelector('[data-caro] em'); return !!e && e.getBoundingClientRect().height > 8 && getComputedStyle(e).borderTopWidth === '0px'; }), nome + ': "' + r.t + '"');
-    ok(r.esq >= r.leg.right && r.dir <= r.bts.left && Math.abs(r.meio - (r.leg.top + r.leg.height / 2)) < 3 && r.alt >= 34, nome + ': cabe entre o "sexta" e os botões, na mesma linha, com área de toque (' + [r.leg.right, r.esq, r.dir, r.bts.left, r.alt].map(Math.round) + ')');
+    ok(r.esq >= r.leg.right && r.dir <= r.bts.right + 1 && r.ac.top >= r.leg.bottom && Math.abs(r.meio - (r.leg.top + r.leg.height / 2)) < 3 && r.alt >= 34, nome + ': cabe na linha do "sexta", acima do alerta e dos botões, com área de toque (' + [r.leg.right, r.esq, r.dir, r.bts.right, r.alt].map(Math.round) + ')');
     ok(Math.abs(r.fig - r0.fig) < 1 && r.rola === r0.rola, nome + ': o gráfico não encolhe e a tela não passa a rolar (' + r0.fig + ' e ' + r.fig + ')');
     // o nome de dia mais comprido (segunda) com o rótulo mais comprido
-    const lg = await p.evaluate(() => { document.querySelector('.leg-ontem').lastChild.textContent = 'segunda 5,750'; document.querySelector('[data-caro]').firstChild.textContent = 'Abaixo da média'; const a = document.querySelector('[data-caro]').getBoundingClientRect(), l = document.querySelector('.leg-ontem').getBoundingClientRect(), z = document.querySelector('.ag2-bts').getBoundingClientRect(); return [l.right, a.left, a.right, z.left, l.height, cortado(document.querySelector('[data-caro]'))]; });
+    const lg = await p.evaluate(() => { document.querySelector('.leg-ontem').lastChild.textContent = 'segunda 5,750'; document.querySelector('[data-caro]').firstChild.textContent = 'Abaixo da média'; const a = document.querySelector('[data-caro]').getBoundingClientRect(), l = document.querySelector('.leg-ontem').getBoundingClientRect(), z = document.querySelector('.ag2-faixa').getBoundingClientRect(); return [l.right, a.left, a.right, z.right + 1, l.height, cortado(document.querySelector('[data-caro]'))]; });
     ok(lg[0] <= lg[1] && lg[2] <= lg[3] && lg[4] < 24 && !lg[5], nome + ': também cabe com "segunda" e "Abaixo da média" (' + lg.map(Math.round) + ')');
     await ctx.close();
   }));

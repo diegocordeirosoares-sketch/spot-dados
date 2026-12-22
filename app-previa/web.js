@@ -68,6 +68,15 @@
       guardar('spot-fech-ontem', f); return f;
     }).catch(function () { return null; });
   }
+  // 22/12: antes da abertura, a taxa é a do fechamento de ontem (17h) e a base já é o último preço de ontem (18h); a conta
+  // entre as duas mostrava "0,03%" que não é variação de dia nenhum. Aí vale a variação publicada daquele fechamento, e
+  // "ontem" na tela é esse mesmo preço (não 5,656 em cima e 5,6541 embaixo). Às 9h a base volta a ser o último preço de ontem.
+  function variacaoDaVespera(d) {
+    var c = d && d.cotacao, f = d && d.fechamento, dia = c && String(c.observadoEm || '').slice(0, 10);
+    if (!c || !d.edicao || d.edicao.data !== hojeBR() || !dia || dia >= d.edicao.data || !f || f.data !== dia) return d;
+    var u = (f.itens || []).filter(function (x) { return x && x.id === 'usd' && isFinite(x.variacaoPct) && x.variacaoPct != null; })[0];
+    return u ? Object.assign({}, d, { cotacao: Object.assign({}, c, { variacaoPct: +u.variacaoPct, varDe: dia, fechamentoAnterior: c.valor }) }) : d;
+  }
   function mesclar(d, s) {
     if (!d || !s || !Array.isArray(s.pontos) || s.dia !== d.edicao.data) return d;
     var ref = d.cotacao && (d.cotacao.valor || d.cotacao.fechamentoAnterior), x = JSON.parse(JSON.stringify(d));
@@ -102,6 +111,7 @@
       if (fo && ref0 && Math.abs(fo.valor / ref0 - 1) > 0.03) fo = null;
       // a edição de hoje passa a ter o fechamento de verdade de ontem (linha "Ontem" do gráfico e base da variação)
       if (fo && d && d.edicao && d.edicao.data === hojeBR() && c0) { d = Object.assign({}, d, { cotacao: Object.assign({}, c0, { fechamentoAnterior: fo.valor }) }); }
+      d = variacaoDaVespera(d);
       if (d) { ultimo.d = d; guardar('spot-hoje', d); }
       if (dg) { ultimo.dg = dg; guardar('spot-diego', dg); }
       // 12/12: o diego.json de um dia que já passou vale para aquele dia na Mesa enquanto o histórico não sai
