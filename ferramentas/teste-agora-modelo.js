@@ -23,7 +23,7 @@ const linha = (dia, ate) => { const l = []; for (let m = 540; m <= Math.min(ate,
     if (manha) { F.agenda = []; F.linhaDoTempo = []; D.textos = []; F.resumo = null; Object.assign(F.cotacao, { valor: 5.656, fechamentoAnterior: 5.656, variacaoPct: null, observadoEm: '2026-12-21T17:00:00-03:00' });
       F.fechamento = { data: '2026-12-21', itens: [{ id: 'usd', nome: 'Dólar à vista', valor: 5.656, casas: 3, variacaoPct: o.pub === undefined ? -0.42 : o.pub }] }; }
     else { F.fechamento = null; F.linhaDoTempo = F.linhaDoTempo.filter(x => Date.parse(x.em) <= now); F.agenda.forEach(a => { if (a.resultado && Date.parse(a.resultado.em) > now) a.resultado = null; }); D.textos = D.textos.filter(t => Date.parse(t.publicadoEm || t.criadoEm || t.em) <= now); }
-    D.audio = null; if (o.analise) F.analises = [o.analise];
+    D.audio = o.aud ? { id: 'au', url: 'https://app.mesadecambio.com.br/audio/x.mp3', em: dia + 'T' + o.aud + ':00-03:00', titulo: 'Áudio da manhã', duracaoSeg: 157 } : null; if (o.analise) F.analises = [o.analise];
     const hoje = manha ? [] : linha(dia, M), ontem = linha('2026-12-21', 1080), U = hoje[hoje.length - 1];
     const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: FOTOS ? 2 : 1, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
     ctx.on('request', r => { const d = r.postData(); if (d) rede.push(d); });
@@ -36,7 +36,7 @@ const linha = (dia, ate) => { const l = []; for (let m = 540; m <= Math.min(ate,
     await p.addInitScript(([o, now, FOTO]) => { if (o.nativo) window.SPOT_NATIVO = o.nativo; if (sessionStorage.getItem('ja')) return; sessionStorage.setItem('ja', '1'); const S = (k, v) => localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
       ['spot-inicio-visto', 'spot-apelido-perguntou', 'spot-perfil-perguntou'].forEach(k => S(k, '1')); S('spot-instalar-fechado', '9999999999999'); S('spot-usou', { tour: 1, alerta: 1, menu: 1, calc: 1, vencs: 1 });
       S('spot-vencs', [{ id: 'v1', tipo: 'importacao', lado: 'paga', valor: 100000, data: '2027-09-25', cotAnotada: 5.65, em: Date.parse('2026-12-20T12:00:00-03:00') }]); S('spot-perfil', { lado: 'paga', conta: 'v1' });
-      S('spot-lembretes', { prox: '2027-12-25', dias: [] }); S('spot-ag3-visto', 'ult:a4'); S('spot-dica-ponto', { tocou: 1 });
+      S('spot-lembretes', { prox: '2027-12-25', dias: [] }); S('spot-ag3-visto', 'ult:a4'); S('spot-dica-ponto', { tocou: 1 }); if (o.aud) S('spot-aviso-audio', { dia: o.dia || '2026-12-21', id: 'au', n: 1, ouviu: 1 });
       if (o.nome) S('spot-nome', o.nome); if (o.foto) S('spot-foto', FOTO); if (o.al) S('spot-alertas', o.al.map((v, i) => ({ id: 'a' + i, valor: v, dir: 'acima', criadoEm: now }))); }, [o, now, FOTO]);
     await p.goto(APP); await p.waitForTimeout(3000);
     return { p, ctx };
@@ -88,7 +88,7 @@ const linha = (dia, ate) => { const l = []; for (let m = 540; m <= Math.min(ate,
     for (const per of ['ano', 'semana', 'dia']) { // escolhe o gráfico para enviar sem trocar o da tela
       await abre(); await p.click('[data-q4=enviar]'); const t = await p.innerText('.q4'); if (per === 'ano') { ok(/Qual gráfico você quer enviar/.test(t) && /Hoje/.test(t) && /Semana/.test(t) && /Mês/.test(t) && /Ano/.test(t), nome + ': "Enviar o gráfico" pergunta qual: ' + t.replace(/\s+/g, ' ')); await p.click('[data-q4=volta]'); ok(/O que você quer ver/.test(await p.innerText('.q4')), nome + ': a seta volta à primeira escolha'); await p.click('[data-q4=enviar]'); }
       await p.evaluate(() => { const g = SpotCartaoImagem.grafico; SpotCartaoImagem.grafico = x => { window.__per = x.periodo; return g(x); }; });
-      await p.click('.q4 [data-per=' + per + ']'); await p.waitForTimeout(900); const i = await p.evaluate(() => ({ per: window.__per || '', tela: document.querySelector('.fita').dataset.modo, aberta: !!document.querySelector('.pe2, .pe-tit, [data-pe-fmt]') }));
+      await p.click('.q4 [data-per=' + per + ']'); await p.waitForSelector('.pe2, .pe-tit, [data-pe-fmt]', { timeout: 8000 }).catch(() => {}); const i = await p.evaluate(() => ({ per: window.__per || '', tela: document.querySelector('.fita').dataset.modo, aberta: !!document.querySelector('.pe2, .pe-tit, [data-pe-fmt]') }));
       ok(!await p.$('.q4') && i.aberta && i.per === per && i.tela === 'dia', nome + ', enviar ' + per + ': a prévia abre com esse gráfico e a tela continua no dia: ' + JSON.stringify(i)); await p.reload(); await p.waitForTimeout(2600); }
     await p.click('.ag4-ir'); await p.waitForTimeout(600); ok(await p.evaluate(() => /Mesa/.test((document.querySelector('#ag3-st') || {}).innerText || '')), nome + ': a seta abre os Stories da Mesa'); await p.click('#ag3-st .st-x'); await p.waitForTimeout(500);
     await p.click('.ag4-al'); await p.waitForTimeout(500); ok(await p.evaluate(() => /5,70/.test((document.querySelector('.folha') || {}).innerText || '') || [...document.querySelectorAll('.folha input')].some(i => /5,70/.test(i.value))), nome + ': tocar no alerta abre aquele alerta para mudar');
@@ -97,6 +97,22 @@ const linha = (dia, ate) => { const l = []; for (let m = 540; m <= Math.min(ate,
   const I = TELAS['iPhone 16'];
   // 22/12 (Diego: "você considerou textos maiores?"): resposta no limite de 180 letras, com a fala do $pot embaixo. Do mini para
   // cima tudo cabe; no SE o texto aparece inteiro e a tela rola até o Meu objetivo
+  // 22/12 (Diego, no iPhone dele: "nosso gráfico não ficou no tamanho que caberia mais textos embaixo" e "meu áudio de hoje não
+  // apareceu no gráfico"): com texto curto o gráfico tem a proporção da foto aprovada (154 px em 393 de largura), o espaço vira
+  // os fatos do dia, e o áudio publicado antes das 9h fica no começo da linha
+  await Promise.all([['15', [390, 763]], ['16', I], ['16 Pro', [402, 777]], ['Pro Max', [430, 836]]].map(async ([nome, t]) => {
+    const { p, ctx } = await abrir(t, { hora: '15:55', nome: 'Diego', al: [5.78], aud: '08:38' }), r = await medir(p), prop = r.fig.h / t[0]; await foto(p, 'curto-' + nome.replace(' ', ''));
+    ok(prop > .36 && prop < .43, 'iPhone ' + nome + ', texto curto: o gráfico fica na proporção aprovada (' + r.fig.h + ' px, ' + prop.toFixed(2) + ' da largura)');
+    ok(r.rola <= 1 && r.rod.b <= r.doca.t && r.doca.t - r.rod.b < 40, 'iPhone ' + nome + ', texto curto: sem rolar e sem vão no pé (' + Math.round(r.doca.t - r.rod.b) + ' px)');
+    const f = await p.evaluate(() => ({ li: [...document.querySelectorAll('.ag4-fatos li:not([hidden])')].map(l => l.innerText), mic: (m => m && { n: m.getAttribute('aria-label'), x: m.getBoundingClientRect().left, r: innerWidth })(document.querySelector('.ag3-mic')) }));
+    if (nome !== '15') ok(f.li.length && /^Saiu às \d+h/.test(f.li[0]), 'iPhone ' + nome + ': o espaço mostra o que saiu hoje: ' + f.li.join(' | '));
+    ok(f.mic && /8h38/.test(f.mic.n) && f.mic.x < f.mic.r * .3, 'iPhone ' + nome + ': o áudio das 8h38 aparece no começo da linha: ' + JSON.stringify(f.mic));
+    if (nome === '16 Pro') { let rep = 0, sobe = new Set(); for (let i = 0; i < 24; i++) { await p.clock.runFor(4000); await p.waitForTimeout(160); const x = await p.evaluate(() => ({ h: document.querySelector('#fig').offsetHeight, id: [...document.querySelectorAll('.ag4-fatos li:not([hidden])')].map(l => l.innerText), c: document.querySelector('#conversa').innerText })); if (/último dado/.test(x.c) && x.id.some(l => /^Saiu/.test(l))) rep++; sobe.add(x.h); }
+      ok(!rep, 'o $pot não repete o fato que já está escrito'); ok(Math.max(...sobe) - Math.min(...sobe) <= 24, 'a fala troca e o gráfico quase não mexe: ' + [...sobe].join(', ') + ' px'); }
+    await ctx.close(); }));
+  { const { p, ctx } = await abrir(I, { dia: '2026-12-22', hora: '10:30', nome: 'Diego' }); await p.click('.popup-header .cab-ajuda'); await p.click('[data-q4=ver]'); await p.click('.q4 [data-fita=mes]'); await p.waitForTimeout(900);
+    const xs = await p.evaluate(() => [...document.querySelectorAll('#fig text.ano-mes')].map(t => { const c = t.getBoundingClientRect(); return [t.textContent, c.left, c.right]; }));
+    ok(xs.length > 2 && xs.every((x, i) => !i || x[1] > xs[i - 1][2] + 2), 'Mês: as datas embaixo não encostam uma na outra: ' + xs.map(x => x[0]).join(' ')); await ctx.close(); }
   const LONGO = 'Foram dois empurrões. O mundo voltou a arriscar, e o Tesouro pode ter vendido aqui cerca de US$ 670 milhões captados na China. Pagar US$ 10 mil ficou uns R$ 1.000 mais barato hoje.';
   ok(LONGO.length >= 178 && LONGO.length <= 180, 'texto de prova no limite (' + LONGO.length + ' letras)');
   await Promise.all([['SE', [375, 647]], ['mini', [375, 728]], ['15', [390, 763]], ['16', I], ['Pro Max', [430, 836]]].map(async ([nome, t]) => { for (const [hora, em, f] of [['15:55', '15:30'], ['17:58', '17:50', true]]) {

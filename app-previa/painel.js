@@ -901,6 +901,17 @@
   }
   // 22/12 (Diego): "observações", nunca "análise": ele é assessor, não analista. Vale para todo texto que a pessoa lê
   function horaAnalise(a) { return a.fechamento ? 'observações do fechamento' : 'observações das ' + horaDe(a.em).replace(/h00$/, 'h'); }
+  // 22/12 (Diego: "nosso gráfico não ficou no tamanho que caberia mais textos embaixo"): com resposta curta o gráfico
+  // esticava e ocupava o lugar do texto. Agora ele fica na proporção aprovada, e o espaço vira texto: o que já saiu hoje e
+  // o que ainda vem. São fatos publicados, com hora, sem dizer que foram a causa. encaixarFig esconde os que não couberem
+  function fatosAg4(d) {
+    var saiu = fatosDoDia(d).filter(function (f) { return !f.alerta; }), px = ctxConversa(d, {}).proximo, li = [];
+    saiu = saiu.filter(function (f) { return f.frase; }).pop() || saiu.pop();
+    if (saiu) li.push('<li data-fato="ult:' + esc(saiu.id) + '"><b>Saiu às ' + horaDe(saiu.em).replace(/h00$/, 'h') + '</b> ' + esc(String(saiu.titulo).replace(/\.\s*$/, '') + '.' + (saiu.frase ? ' ' + String(saiu.frase).replace(/([^.!?…])\s*$/, '$1.') : '')) + '</li>');
+    if (px) li.push('<li data-fato="prox:' + esc(px.id) + '"><b>' + (px.hoje ? 'Vem às ' : 'Vem ' + esc(px.dia) + ', ') + horaDe(px.em).replace(/h00$/, 'h') + '</b> ' + esc(px.nome) + '.</li>');
+    return li.length ? '<ul class="ag4-fatos">' + li.join('') + '</ul>' : '';
+  }
+  function fatosNaTela() { return [].map.call(document.querySelectorAll('#p-agora .ag4-fatos li:not([hidden])'), function (l) { return l.dataset.fato; }); }
   function porQueAg3(d) {
     var an = analiseAg3(d); if (an.a) return '<p class="ag3-mot-f ag3-an" data-ag3-analise="' + esc(an.a.em) + '">' + esc(an.a.texto) + '</p>';
     var nota = an.virou ? '<p class="ag3-an-nota">O dólar mudou depois das ' + esc(horaAnalise(an.virou)) + '.</p>' : '';
@@ -933,7 +944,7 @@
     // seta que leva aos Stories da Mesa (a aba Mesa, um cartão por vez). A tela de item solto do "ver o dia" saiu.
     var pqTxt = porQueAg3(d), an = analiseAg3(d).a;
     var pq = '<section class="ag2-entenda ag3-pq ag3-bloco' + (an ? ' ag3-larga' : '') + '" aria-label="Por que mexeu?"><div class="ag3-pq-h"><b>' + icRot('entenda') + 'Por que mexeu?</b>' + (an ? '<span>' + esc(horaAnalise(an)) + '</span>' : '') + '<button type="button" class="ag4-ir" data-ag3-mesa aria-label="Ver as notícias do dia na Mesa, em Stories">' + SETA_D + '</button></div>' +
-      '<div class="ag3-pq-c"><div class="ag3-pq-t">' + pqTxt + '</div></div>' +
+      '<div class="ag3-pq-c"><div class="ag3-pq-t">' + pqTxt + '</div></div>' + fatosAg4(d) +
       '<div class="ag3-ent"><div class="ag3-ent-t">' + (parado ? entendaParado(d).replace(SETA_D, '') : CONVERSA ? '<div class="conversa" id="conversa" aria-live="polite"></div>' : '<p class="resumo" id="news">' + newsHTML(d) + '</p>') + '</div></div></section>';
     var novo = ultNovoAg3(d);
     if (novo) estado.falaFato = idUltAg3(d).replace(/^ult:/, '');
@@ -1425,7 +1436,9 @@
     if (!gf || !fig || !e || !d || estado.fita !== 'dia' || !ARRASTE || !ARRASTE.pts.length) return;
     var rg = gf.getBoundingClientRect(), rf = fig.getBoundingClientRect(), pts = ARRASTE.pts, cx = caixasGrafAg3(gf), html = '';
     midiaDoDia(hojeData(d)).filter(function (m) { return m.tipo === 'audio'; }).forEach(function (m) {
-      var h = horaNum(m.em); if (h < e.h0 || h > e.h1) return;
+      // 22/12 (Diego: "meu áudio de hoje não apareceu no gráfico"): ele saiu às 8h38 e o gráfico começa às 9h. O áudio de
+      // antes da abertura fica no começo da linha, e o de depois do fechamento, no fim dela; o aria-label diz a hora certa
+      var h = Math.max(e.h0, Math.min(e.h1, horaNum(m.em)));
       var x = Math.max(pts[0].x, Math.min(pts[pts.length - 1].x, e.pl + (h - e.h0) / (e.h1 - e.h0) * (e.W - e.pl - e.pr))), y = yNaLinha(pts, x);
       var X = rf.left + x, Y = rf.top + y, w = 20, a = 26, lugar = null;
       var base = rf.top + e.H - e.pb - a - 1, topo = rf.top + 2, dir = rf.left + e.W - e.pr - w;
@@ -1620,7 +1633,8 @@
   function ligarConversa(d) {
     var fatos = fatosDoDia(d);
     if (!conversa) {
-      conversa = CONVERSA.criar({ F: F, movimento: movimentoDesde, alvo: function () { var c = estado.dados && estado.dados.cotacao, a = alertas()[0]; return c && c.valor && a ? { valor: a.valor, agora: c.valor } : null; }, hoje: function () { return hojeData(d); }, roteiro: function (disse) { return CONVERSA.roteiro(ctxConversa(estado.dados, disse)); },
+      conversa = CONVERSA.criar({ F: F, movimento: movimentoDesde, alvo: function () { var c = estado.dados && estado.dados.cotacao, a = alertas()[0]; return c && c.valor && a ? { valor: a.valor, agora: c.valor } : null; }, hoje: function () { return hojeData(d); }, roteiro: function (disse) { var ja = AG3 ? fatosNaTela() : []; return CONVERSA.roteiro(ctxConversa(estado.dados, disse)).filter(function (f) { return ja.indexOf(f.id) < 0; }); }, // o que já está escrito no "Por que mexeu?" o $pot não repete
+       
         aoFalar: function (f) { var g0 = guiaAgora; guiaAgora = !!(f.novo || !/^(conv:|dica:|fim$|tour)/.test(f.id) || (g0 && /:cont$/.test(f.id))); /* 12/12 (Diego, 2ª): desce em TODA mensagem de atualização na parte em relevo (também ao reabrir e repetir); sobe só nos convites, dicas e no fecho */ /* 12/12 (Diego): toda fala que informa (fechamento, como foi o dia, fatos, próximo dado) desce o $pot e põe a placa em relevo; convites não */ var cvEl = document.getElementById('conversa'); if (cvEl) cvEl.classList.toggle('cv-novo', guiaAgora); /* 11/12 (Diego): também no "último dado" */ if (g0 !== guiaAgora || guiaAgora) reposicionar(guiaAgora ? 120 : 600); if (spot) { var sv = spot.el.querySelector('.sw-botao svg'); if (sv) try { SpotDesenho.pulsar(sv, spot.prefixo); } catch (x) {} }; if (f.novo) conta('conversa/novo'); marcarFala(f); } });
       conversa.montar($('#conversa'));
       conversa.comecar(fatos);
@@ -2143,6 +2157,12 @@
     // 10/12 (Diego): o aviso legal fica acima da moedinha verde da barra, sem encostar
     var tb = doca.querySelector('.tabbar'), an = doca.querySelector('.doca-antena'), topoDoca = Math.min(tb ? tb.getBoundingClientRect().top : innerHeight - doca.offsetHeight, an && an.getBoundingClientRect().height ? an.getBoundingClientRect().top : 1e9);
     var limite = Math.min(innerHeight - doca.offsetHeight, topoDoca) - 8;
+    var ag4 = AG3 && innerWidth < 600, pq4 = ag4 && document.querySelector('#p-agora .ag3-pq'), fatos = pq4 ? [].slice.call(pq4.querySelectorAll('.ag4-fatos li')) : [];
+    // a conta começa sempre do zero: um aperto de uma medida anterior (fala que já trocou) não pode ficar preso
+    if (pq4) { pq4.classList.remove('ag3-aperta', 'ag3-aperta2', 'ag3-aperta3'); pq4.parentNode.style.setProperty('--ag4-ar', '0px'); 
+      // o fato que uma fala comprida tirou não volta na fala curta seguinte: nada pisca na tela (vale até a tela mudar de tamanho)
+      var medida = innerWidth + 'x' + innerHeight; if (!estado.foraAg4 || estado.foraAg4.m !== medida) estado.foraAg4 = { m: medida };
+      fatos.forEach(function (l) { l.hidden = !!estado.foraAg4[l.dataset.fato]; }); pq4.classList.toggle('ag4-com', !!fatos.length && !fatos[0].hidden); limite -= 8; } // 8 = o respiro do pé da rolagem
     var sobra = limite - (fim.getBoundingClientRect().bottom + rol.scrollTop);
     // 17/12 (Diego, TestFlight: "os gráficos de semana e demais estão mal desenhados"): com os cartões mais altos, o
     // gráfico encolhia até 120 px, e nesses 120 cabiam também os dias, as datas e o mín/máx; a linha ficava espremida numa
@@ -2152,7 +2172,17 @@
     // 17/12 tarde (Diego, iPhone com ~777 px úteis): abaixo de 820 px o Dia desce a 170 e Semana/Mês/Ano a 165 (a linha de
     // PTAX/dias em cima já ocupa espaço), para o Entenda caber inteiro acima da foto fixa do rodapé
     // inteiro acima da foto fixa do rodapé
-    var h = Math.round(Math.max(min, Math.min(360, fig.offsetHeight + sobra)));
+    var livre = fig.offsetHeight + sobra, h;
+    if (pq4) {
+      // a proporção da foto aprovada: 154 px de gráfico em 393 de largura (os outros períodos têm a linha dos dias em cima)
+      var alvo = Math.max(min, Math.round(innerWidth * 154 / 393) + (estado.fita === 'dia' ? 0 : 16)), basta = estado.fita === 'dia' ? Math.max(min, alvo - 8) : alvo;
+      var ganha = function (faz) { var a0 = fim.getBoundingClientRect().bottom; faz(); livre += a0 - fim.getBoundingClientRect().bottom; };
+      for (var k = fatos.length - 1; k >= 0 && livre < basta; k--) if (!fatos[k].hidden) ganha(function () { fatos[k].hidden = true; if (document.querySelector('#conversa .cv-txt')) estado.foraAg4[fatos[k].dataset.fato] = 1; });
+      if (fatos.length && fatos[0].hidden) ganha(function () { pq4.classList.remove('ag4-com'); });
+      // o que ainda sobrar vira respiro entre os blocos; só o resto disso volta para o gráfico
+      if (livre > alvo) { var ar = Math.min(20, Math.floor((livre - alvo) / 3)); pq4.parentNode.style.setProperty('--ag4-ar', ar + 'px'); livre -= ar * 3; }
+    }
+    h = Math.floor(Math.max(min, Math.min(360, livre)));
     if (Math.abs(h - fig.offsetHeight) > 2) fig.style.height = h + 'px';
     // 20/12 (Agora nova): a barra de vidro é mais alta; se ainda sobra rolagem de poucos pixels, o gráfico cede
     if (AG3 && estado.fita === 'dia') { var ex = rol.scrollHeight - rol.clientHeight; if (ex > 0 && ex < 60 && fig.offsetHeight - ex >= min) fig.style.height = (fig.offsetHeight - ex) + 'px'; }
@@ -2160,7 +2190,7 @@
     // encolher o gráfico (Diego não quer), o bloco do "Por que mexeu?" aperta os espaços e, se ainda faltar, cada motivo
     // fica em até 3 linhas. As classes ficam no próprio bloco, que é refeito a cada desenho (texto novo começa sem aperto)
     if (AG3 && estado.fita === 'dia') {
-      var pq = document.querySelector('#p-agora .ag3-pq'), excede = function () { return Math.max(rol.scrollHeight - rol.clientHeight, fim.getBoundingClientRect().bottom - limite); };
+      var pq = document.querySelector('#p-agora .ag3-pq'), excede = function () { return Math.max(rol.scrollHeight - rol.clientHeight, fim.getBoundingClientRect().bottom - limite - .5); };
       if (pq && excede() > 0 && !pq.classList.contains('ag3-aperta')) pq.classList.add('ag3-aperta');
       if (pq && excede() > 0 && !pq.classList.contains('ag3-aperta2')) pq.classList.add('ag3-aperta2');
       if (pq && excede() > 0 && fig.offsetHeight <= min + 1 && innerHeight >= 700) pq.classList.add('ag3-aperta3'); // 22/12: por último, o cartão do objetivo fica mais baixo
@@ -3210,7 +3240,9 @@
         var w = new Date(x.d + 'T12:00:00-03:00').getUTCDay(), novo = !i || w < new Date(p[i - 1].d + 'T12:00:00-03:00').getUTCDay();
         if (!novo) return;
         if (i) g += '<line class="fita-sep" x1="' + X(i).toFixed(1) + '" x2="' + X(i).toFixed(1) + '" y1="' + (pt - 6) + '" y2="' + (H - pb) + '"/>';
-        if (i < k - 2) g += '<text class="ano-mes" x="' + (X(i) + 3).toFixed(1) + '" y="' + (H - 6) + '">' + x.d.slice(8, 10) + '/' + x.d.slice(5, 7) + '</text>';
+        // o começo do mês numa quinta ou sexta: a data dele encostava na da segunda-feira seguinte ("19/1123/11")
+        var colada = !i && p.some(function (y, j) { return j && X(j) - X(0) < 36 && new Date(y.d + 'T12:00:00-03:00').getUTCDay() === 1; });
+        if (i < k - 2 && !colada) g += '<text class="ano-mes" x="' + (X(i) + 3).toFixed(1) + '" y="' + (H - 6) + '">' + x.d.slice(8, 10) + '/' + x.d.slice(5, 7) + '</text>';
       });
     } else {
       // meses: linha fina no primeiro dia de cada mês e o nome embaixo (um sim, um não se não couber)

@@ -4330,3 +4330,18 @@ body.em-web.ag3 #p-agora .ag3-obj{padding-top:10px;padding-bottom:10px;gap:3px}
 body.em-web.ag3 #p-agora .ag3-obj .ag3-obj-v{font-size:24px!important}
 body.em-web.ag3 #p-agora .ag3-obj .ag3-obj-l{gap:3px}
 .q4-l:disabled{opacity:.55;cursor:default}
+/* 22/12 (Diego): o gráfico fica na proporção aprovada e o espaço vira texto: o que saiu hoje e o que vem */
+body.em-web.ag3 #p-agora .ag4-fatos{list-style:none;margin:0;padding:0}
+body.em-web.ag3 #p-agora .ag4-fatos li{margin:7px 0 0;font:400 14px/1.36 Manrope,system-ui,sans-serif;color:#C9CDD2;text-wrap:pretty}
+body.em-web.ag3 #p-agora .ag4-fatos li[hidden]{display:none}
+body.em-web.ag3 #p-agora .ag4-fatos li b{margin-right:4px;font-weight:600;color:#8B9096}
+@media(max-width:599px){
+body.em-web.ag3 #p-agora .ag3-pq:not(.ag3-aperta){margin-top:calc(14px + var(--ag4-ar,0px))}
+body.em-web.ag3 #p-agora .ag3-pq:not(.ag3-aperta) .ag3-ent{margin-top:calc(10px + var(--ag4-ar,0px))}
+body.em-web.ag3 #p-agora .ag3-pq:not(.ag3-aperta)~.ag3-obj{margin-top:calc(12px + var(--ag4-ar,0px))}
+}
+/* com os fatos na tela, o rótulo da fala vai na linha dela e o lugar de duas linhas fica guardado: a fala troca e o gráfico não mexe */
+body.em-web.ag3 #p-agora .ag3-pq.ag4-com .conversa{min-height:41px}
+body.em-web.ag3 #p-agora .ag3-pq.ag4-com .cv-linha{display:block}
+body.em-web.ag3 #p-agora .ag3-pq.ag4-com .cv-linha .cv-rot{display:inline-flex;margin:0 8px 0 0}
+body.em-web.ag3 #p-agora .ag3-pq.ag4-com .cv-linha .cv-txt{display:inline}
