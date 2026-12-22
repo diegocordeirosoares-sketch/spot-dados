@@ -54,7 +54,15 @@ const linha = (dia, ate) => { const l = []; for (let m = 540; m <= Math.min(ate,
   await Promise.all(Object.keys(TELAS).map(async nome => {
     const { p, ctx } = await abrir(TELAS[nome], { hora: '16:05', nome: 'Diego Cordeiro', al: [5.7, 5.9] }), r = await medir(p); await foto(p, 'dia-' + TELAS[nome][0]);
     ok(r.marca && r.spot && r.aj && r.eu && r.spot.l >= r.marca.r - 6 && r.spot.r <= r.aj.l + 6 && r.aj.r <= r.eu.l + 1 && r.eu.r <= TELAS[nome][0], nome + ': no alto, marca, $pot, (?) e a pessoa, nesta ordem');
-    ok(r.spot.t >= 0, nome + ': o $pot aparece inteiro no alto (' + Math.round(r.spot.t) + ')');
+    // a bolinha das novidades não cobre o visor, e a plaquinha da antena não encosta na borda do cartão nem quando ele flutua
+    const top = await p.evaluate(async () => { const cab = document.querySelector('.popup-header').getBoundingClientRect().top, R = e => e.getBoundingClientRect(), s = document.querySelector('#spot-slot .sw-botao'), n = document.querySelector('#spot-slot .spot-n'); let menor = 1e9, corpo = null;
+      const vis = [...s.querySelectorAll('svg *')].filter(e => { const r = R(e); return r.width > 3 && r.height > 3 && !e.closest('defs') && !/^(g|svg)$/i.test(e.tagName) && !/halo/.test(e.getAttribute('class') || ''); });
+      const nums = [...s.querySelectorAll('svg text')].filter(e => /%/.test(e.textContent) && R(e).width > 3);
+      for (let i = 0; i < 12; i++) { vis.forEach(e => { menor = Math.min(menor, R(e).top); }); await new Promise(f => setTimeout(f, 250)); }
+      const a = n && R(n), cobre = !!a && nums.some(e => { const b = R(e); return a.right > b.left - 1 && a.left < b.right && a.bottom > b.top && a.top < b.bottom; });
+      return { folga: menor - cab, bolinha: a ? n.textContent : '', cobre, nums: nums.length, marca: a ? a.left - R(document.querySelector('.marca-bt')).right : 0 }; });
+    ok(top.folga >= 3, nome + ': o $pot aparece inteiro, com folga até a borda do cartão: ' + top.folga.toFixed(1));
+    ok(!top.bolinha || !top.cobre && top.nums > 0 && top.marca >= 0, nome + ': a bolinha das novidades não cobre o visor nem a marca: ' + JSON.stringify(top));
     ok(r.euTxt === 'Olá, Diego' && !r.euImg, nome + ': sem foto, chama pelo primeiro nome, sem bolinha vazia: ' + r.euTxt);
     ok(!r.dia && !r.falar && r.quando === 'Hoje, 21/12 · 16h05 · ao vivo', nome + ': a data sai do alto e fica com a cotação: ' + r.quando);
     ok(r.qd.b <= r.fig.t + 1 && r.v.b <= r.fig.t && Math.abs((r.v.t + r.v.b) / 2 - (r.n.t + r.n.b) / 2) < 12 && r.v.l >= r.n.r && !/%|ao vivo|Fechou/.test(r.graf), nome + ': a variação fica ao lado da taxa e nada disso entra no gráfico');

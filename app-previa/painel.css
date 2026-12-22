@@ -4207,8 +4207,8 @@ body.em-web.ag3:has(#p-agora:not([hidden])) .cab-dia,body.em-web.ag3:has(#p-agor
 body.em-web.ag3:has(#p-agora:not([hidden])) .titulo-app{flex:none}
 body.em-web.ag3:has(#p-agora:not([hidden])) .cab-bts{flex:1 1 auto;min-width:0;gap:10px}
 body.em-web.ag3:has(#p-agora:not([hidden])) .popup-header .ag3-slot{display:flex;align-items:center;justify-content:center;flex:1 1 auto;position:relative;top:auto;right:auto;min-width:58px;width:auto;height:48px;min-height:0!important;margin:0}
-body.em-web.ag3 .popup-header .ag3-slot .sw{--sw-tam:54px !important;right:auto;left:auto;bottom:auto;top:4px}
-body.em-web.ag3 .popup-header .ag3-slot .sw .spot-n{left:-7px;top:12px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;font-size:10px;line-height:17px}
+body.em-web.ag3 .popup-header .ag3-slot .sw{--sw-tam:51px !important;right:auto;left:auto;bottom:auto;top:11px}
+body.em-web.ag3 .popup-header .ag3-slot .sw .spot-n{left:-15px;top:8px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;font-size:10px;line-height:17px}
 body.em-web.ag3 .popup-header .ag3-slot.ag3-chama .sw-botao{animation:ag3Chama 1.1s ease-in-out 3}
 @media (prefers-reduced-motion:reduce){body.em-web.ag3 .popup-header .ag3-slot.ag3-chama .sw-botao{animation:none}}
 body.em-web.ag3:has(#p-agora:not([hidden])) .cab-eu{display:block;flex:0 1 auto;min-width:0;max-width:118px;height:44px;padding:0 2px;border:0;background:none;color:#C9CDD2;font:500 14.5px/1.15 Manrope,system-ui,sans-serif;text-align:right;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -4289,3 +4289,4 @@ body.em-web.ag3 #p-agora .ag-bloco:has(~.ag3-aperta3){padding-bottom:10px}
 body.em-web.ag3:not(.tela-simples):has(#p-agora:not([hidden])) .popup-header{margin:0;background:none;box-shadow:none;border-radius:0}
 body.em-web.ag3 #p-agora .ag-bloco{margin-top:6px;padding-top:14px;border-radius:26px;background:var(--ag4-fundo)!important;background-size:100% 100%!important;background-position:0 0!important}
 }
+@media(max-width:380px){body.em-web.ag3 .popup-header .ag3-slot .sw{margin-left:8px}}
