@@ -16,6 +16,16 @@ const ARQ = path.join(__dirname, '../app-previa/imagens/diego.jpg'), FOTO = 'dat
 const linha = (dia, ate) => { const l = []; for (let m = 540; m <= Math.min(ate, 1080); m += 5) l.push({ em: dia + 'T' + hh(m) + ':00-03:00', valor: +(5.678 - (m - 540) / 540 * .024 + .003 * Math.sin(m / 40)).toFixed(4) }); return l; };
 (async () => {
   const b = await chromium.launch(), rede = [];
+  // quando a fala troca, a tela se reencaixa em até meio segundo; a medida só vale com ela parada (600 ms sem mudar).
+  // Uma tela que fica rolando continua parada nesse estado, e o teste acusa do mesmo jeito
+  async function assentar(p) {
+    let antes = '', desde = Date.now(); const fim = Date.now() + 8000;
+    while (Date.now() < fim && Date.now() - desde < 600) {
+      const x = await p.evaluate(() => { const r = document.querySelector('#rolagem'), f = document.querySelector('#fig'), c = document.querySelector('#conversa'); return [r && r.scrollHeight - r.clientHeight, f && f.offsetHeight, c && c.offsetHeight].join(); });
+      if (x !== antes) { antes = x; desde = Date.now(); }
+      await p.waitForTimeout(80);
+    }
+  }
   async function abrir([w, h], o) {
     const dia = o.dia || '2026-12-21', now = Date.parse(dia + 'T' + o.hora + ':00-03:00'), M = +o.hora.slice(0, 2) * 60 + +o.hora.slice(3), manha = M < 540;
     const F = ler('hoje-2026-12-21.json'), D = ler('diego-2026-12-21.json'); F.serie = [];
@@ -38,7 +48,7 @@ const linha = (dia, ate) => { const l = []; for (let m = 540; m <= Math.min(ate,
       S('spot-vencs', [{ id: 'v1', tipo: 'importacao', lado: 'paga', valor: 100000, data: '2027-09-25', cotAnotada: 5.65, em: Date.parse('2026-12-20T12:00:00-03:00') }]); S('spot-perfil', { lado: 'paga', conta: 'v1' });
       S('spot-lembretes', { prox: '2027-12-25', dias: [] }); S('spot-ag3-visto', 'ult:a4'); S('spot-dica-ponto', { tocou: 1 }); if (o.aud) S('spot-aviso-audio', { dia: o.dia || '2026-12-21', id: 'au', n: 1, ouviu: 1 });
       if (o.nome) S('spot-nome', o.nome); if (o.foto) S('spot-foto', FOTO); if (o.al) S('spot-alertas', o.al.map((v, i) => ({ id: 'a' + i, valor: v, dir: 'acima', criadoEm: now }))); }, [o, now, FOTO]);
-    await p.goto(APP); await p.waitForTimeout(3000);
+    await p.goto(APP); await p.waitForTimeout(3000); await assentar(p);
     return { p, ctx };
   }
   const medir = p => p.evaluate(() => {
@@ -116,7 +126,7 @@ const linha = (dia, ate) => { const l = []; for (let m = 540; m <= Math.min(ate,
   const LONGO = 'Foram dois empurrões. O mundo voltou a arriscar, e o Tesouro pode ter vendido aqui cerca de US$ 670 milhões captados na China. Pagar US$ 10 mil ficou uns R$ 1.000 mais barato hoje.';
   ok(LONGO.length >= 178 && LONGO.length <= 180, 'texto de prova no limite (' + LONGO.length + ' letras)');
   await Promise.all([['SE', [375, 647]], ['mini', [375, 728]], ['15', [390, 763]], ['16', I], ['Pro Max', [430, 836]]].map(async ([nome, t]) => { for (const [hora, em, f] of [['15:55', '15:30'], ['17:58', '17:50', true]]) {
-    const { p, ctx } = await abrir(t, { hora, nome: 'Diego', al: [5.78], analise: { em: '2026-12-21T' + em + ':00-03:00', texto: LONGO, mais: 'x', fechamento: f, fontes: [{ nome: 'B3', url: 'https://www.b3.com.br' }] } }), r = await medir(p); await foto(p, 'longo-' + nome.replace(' ', '') + '-' + hora.slice(0, 2));
+    const { p, ctx } = await abrir(t, { hora, nome: 'Diego', al: [5.78], analise: { em: '2026-12-21T' + em + ':00-03:00', texto: LONGO, mais: 'x', fechamento: f, fontes: [{ nome: 'B3', url: 'https://www.b3.com.br' }] } }); await p.waitForSelector('#conversa .cv-txt, .ag3-ent .ag2-pregao', { timeout: 8000 }).catch(() => {}); await assentar(p); const r = await medir(p); await foto(p, 'longo-' + nome.replace(' ', '') + '-' + hora.slice(0, 2));
     const x = await p.evaluate(() => { const a = document.querySelector('.ag3-an'), e = document.querySelector('.ag3-ent'); return { inteiro: !!a && a.scrollHeight <= a.clientHeight + 2, fim: a ? a.getBoundingClientRect().bottom : 1e9, ent: e.innerText.trim().length > 5, fimEnt: e.getBoundingClientRect().bottom }; });
     ok(r.pqTxt === LONGO && x.inteiro && x.ent && x.fimEnt <= r.doca.t && r.fig.h >= 146, 'iPhone ' + nome + ', ' + hora + ': o texto longo e a fala do $pot aparecem inteiros (gráfico com ' + r.fig.h + ' px)');
     ok(await p.evaluate(() => { const h = document.querySelector('.ag3-pq-h'), t = document.body.innerText; return /observações d/i.test(h.innerText) && h.offsetHeight < 30 && [...h.children].every((x, i, l) => !i || x.getBoundingClientRect().left >= l[i - 1].getBoundingClientRect().right - 1) && !/análise|analista/i.test(t); }), 'iPhone ' + nome + ', ' + hora + ': a resposta se chama "observações", nunca "análise", e cabe na linha do título');
