@@ -73,7 +73,7 @@ const ORDEM = { prox: '2026-12-25', dias: [] };
         ok(await p.evaluate(() => !SpotDicaPonto.pode()), nome + ': depois do primeiro toque num ponto, a dica não volta');
         await ctx.close(); })(),
       (async () => { // saiu um dado, com alerta
-        const { p, ctx } = await abrir(tam, '15:16', { al: 5.7 }), r = await medir(p); await foto(p, '2-saiu-um-dado' + s);
+        const { p, ctx } = await abrir(tam, '15:16', { al: 5.7 }), r = await medir(p); if (FOTOS) await p.waitForTimeout(900); await foto(p, '2-saiu-um-dado' + s);
         ok(r.bal && /Balança comercial/.test(r.bal.txt) && /15h14/.test(r.bal.txt), nome + ': o $pot diz o que saiu: ' + (r.bal && r.bal.txt.replace(/\n/g, ' | ')));
         ok(r.bal && !r.bal.cobre.length && r.bal.dentro && r.sw && !r.sw.cobre.length, nome + ': $pot e balão sem cobrir linha, pontos ou números: ' + JSON.stringify([r.bal && r.bal.cobre, r.sw && r.sw.cobre]));
         const oc = await p.evaluate(() => SpotLembretes.mostrar() || SpotDicaPonto.mostrar() || !!document.querySelector('.rc-fundo')); ok(!oc, nome + ': enquanto ele conta o dado, nenhum lembrete aparece junto');
