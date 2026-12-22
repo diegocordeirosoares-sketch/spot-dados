@@ -160,12 +160,12 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
       for (let i = 0; i < s0.parte[1]; i++) { await p.mouse.click(30, 640); await p.waitForTimeout(300); }
       const s2 = await st(); ok(s2 && s2.at === 0 && s2.parte[0] === 1, 'tocar à esquerda volta');
       const vistos = []; let sa = s2; for (let i = 0; i < 40 && sa && !sa.agenda; i++) {
-        if (sa.parte[0] === 1) vistos.push(await p.evaluate(() => { const el = document.querySelector('#ag3-st'); return { eti: (el.querySelector('.st-eti') || {}).textContent || '', h3: (el.querySelector('.st-c h3') || {}).textContent || '', ouvir: !!el.querySelector('.st-play[data-st-tocar]'), nums: [...el.querySelectorAll('.st-tl > span:first-child')].map(x => x.textContent), cor: el.querySelectorAll('.st-tl .c-up, .st-tl .c-dn').length }; }));
+        if (sa.parte[0] === 1) vistos.push(await p.evaluate(() => { const el = document.querySelector('#ag3-st'); return { eti: (el.querySelector('.st-eti') || {}).textContent || '', h3: (el.querySelector('.st-c h3') || {}).textContent || '', ouvir: !!el.querySelector('.st-play[data-st-tocar]'), nums: [...el.querySelectorAll('.st-tl > span:first-child')].map(x => x.textContent), cor: [...el.querySelectorAll('.st-tl')].filter(l => /[▲▼]/.test(l.textContent)).every(l => l.querySelector(/▲/.test(l.textContent) ? '.c-up' : '.c-dn')) && ![...el.querySelectorAll('.st-tl')].some(l => !/[▲▼]/.test(l.textContent) && l.querySelector('.c-up, .c-dn')) }; }));
         await p.mouse.click(370, 640); await p.waitForTimeout(250); sa = await st(); }
-      const ho = vistos.map(v => v.eti.split(' · ')[0]).map(h => +h.replace('h', '.')), au = vistos.filter(v => /Áudio do Diego/.test(v.eti))[0], exv = vistos.filter(v => /Expectativa do dólar/.test(v.h3))[0];
-      ok(ho.every((h, i) => !i || h <= ho[i - 1]), 'os itens da Mesa vão do mais recente ao mais antigo (Diego, 21/12): ' + vistos.map(v => v.eti.split(' · ')[0]).join(' '));
-      ok(au && au.ouvir && /^9h03/.test(au.eti), 'o áudio da manhã entra na sequência, na hora dele, com o botão de ouvir');
-      ok(exv && /^[^|]*DXY[^|]*\|Juros EUA[^|]*\|Nasdaq[^|]*$/.test(exv.nums.join('|')) && exv.cor === 0, 'a Expectativa do dólar mostra os termômetros, sem cor de dólar: ' + JSON.stringify(exv));
+      const ho = vistos.map(v => (/(\d{1,2})h(\d{2})/.exec(v.eti) || []).slice(1).join('.')).map(Number), au = vistos.filter(v => /Áudio do Diego/.test(v.eti))[0], exv = vistos.filter(v => /Expectativa do dólar/.test(v.h3))[0];
+      ok(ho.length && ho.every(h => h > 0) && ho.every((h, i) => !i || h <= ho[i - 1]), 'os itens da Mesa vão do mais recente ao mais antigo (Diego, 21/12): ' + vistos.map(v => v.eti).join(' | '));
+      ok(au && au.ouvir && /^\w{3} \d{2} \w{3} · 9h03 · /.test(au.eti), 'o áudio da manhã entra na sequência, na hora dele, com o botão de ouvir');
+      ok(exv && /^[^|]*DXY[^|]*\|Juros EUA[^|]*\|Nasdaq[^|]*$/.test(exv.nums.join('|')) && exv.cor, 'a Expectativa do dólar mostra os termômetros, com as setas e cores do post (Diego, 22/12): ' + JSON.stringify(exv));
       ok(sa && sa.agenda && /Agenda · 1 de \d+/.test(sa.rot) && /Fechamento do dólar/.test(sa.h3), 'depois da Mesa vem a Agenda (o fechamento das 17h primeiro): ' + (sa && sa.rot) + ' | ' + (sa && sa.h3));
       ok(sa && !/feche o c[âa]mbio|\bACC\b|\bACE\b|\bNDF\b|D\+\d/i.test(sa.txt), 'Stories: tom sem "feche o câmbio", produto ou prazo');
       await p.click('#ag3-st .st-x'); await p.waitForTimeout(300);

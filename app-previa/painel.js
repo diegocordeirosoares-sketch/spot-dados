@@ -254,7 +254,7 @@
   }
   function slideCaroAg3(info) {
     var r = info.leitura, o = r.max.d === r.d ? r.min : r.max, mil = function (v) { return 'R$ ' + F.num(Math.round(v * 1000), 0); };
-    return '<div class="st-mesa st-caro' + (r.recorde ? '' : ' st-media') + '"><p class="st-eti">' + (r.recorde ? 'Últimos 3 meses' : 'Dólar em reais · PTAX de ' + dataBR(r.d)) + '</p><h3>' + esc(info.titulo) + '</h3>' +
+    return '<div class="st-mesa st-caro' + (r.recorde ? '' : ' st-media') + '"><p class="st-eti">' + (r.recorde ? '<b>Últimos 3 meses</b>' : '<b>Dólar em reais</b> · PTAX de ' + dataBR(r.d)) + '</p><h3>' + esc(info.titulo) + '</h3>' +
       '<p class="st-caro-n">' + (r.recorde ? '<small>R$</small>' + F.num(r.v, 3) : esc(info.numero)) + '</p><p class="st-caro-a">' + esc(info.apoio) + '</p><div class="st-caro-g"></div>' +
       (!r.recorde ? '<div class="st-nums">' + SpotCaro.numeros(r, info.hoje).map(function (q) { return '<span><small>' + q[0] + '</small><b>' + F.num(q[1], 3) + '</b></span>'; }).join('') + '</div>' :
       '<div class="st-nums"><span><small>US$ 1.000 ' + (r.d === info.hoje ? 'hoje' : 'em ' + dataBR(r.d)) + '</small><b>' + mil(r.v) + '</b></span><span><small>' + (o === r.max ? 'no pico, em ' : 'no menor valor, em ') + dataBR(o.d) + '</small><b>' + mil(o.v) + '</b></span></div>') +
@@ -1026,7 +1026,12 @@
     ST_AG3 = { sl: sl, i: Math.max(0, Math.min(sl.length - 1, i0 || 0)), pg: 0, np: 1, el: el };
     document.body.classList.add('ag3-st-on');
     mostrarStoryAg3();
+    // as telas são medidas com a letra do post; se ela ainda estava chegando, mede de novo quando chegar
+    var st0 = ST_AG3; if (!letraStory()) FT_AG3.then(function () { if (ST_AG3 === st0 && !AU_AG3) mostrarStoryAg3(); });
   }
+  var LETRAS_ST = ['400 16px "Plex Sans"', '500 16px "Plex Sans"', '600 16px "Plex Sans"', '300 30px "Plex Serif"'];
+  function letraStory() { return !document.fonts || !document.fonts.check || LETRAS_ST.every(function (f) { return document.fonts.check(f); }); }
+  var FT_AG3 = document.fonts && document.fonts.load ? Promise.all(LETRAS_ST.map(function (f) { return document.fonts.load(f); })).catch(function () {}) : Promise.resolve();
   function enviarAudioAg3(m) {
     var a = { url: m.a.url, titulo: m.titulo, em: m.em, dur: m.a.duracaoSeg }, quando = a.em ? diaLongo(F.dataISO(a.em)).toLowerCase() + ' · ' + horaDe(a.em) : '';
     var sv = null; try { sv = new DOMParser().parseFromString(SpotDesenho.svg('ou-'), 'image/svg+xml').documentElement; } catch (x) {}
@@ -1058,17 +1063,14 @@
   }
   // 20/12 (Diego): os Stories com a imagem de fundo, a mesma do cartão da Mesa (banco por tipo; no "Por que o dólar
   // subiu/caiu", a faixa do Franklin), no alto, escurecendo até o grafite antes do texto
+  // 22/12: a foto do Story é a mesma do post (no "Por que o dólar", a faixa do Franklin)
   function fotoStoryAg3(k) {
-    try {
-      var pz = k.split(':'); if (pz[0] === 'tx') { var t = textosDoDia(pz[1]).filter(function (y) { return String(y.id) === pz.slice(2).join(':'); })[0];
-        if (t && /^\s*por que o d[óo]lar/i.test(t.titulo || '')) return fotoFaixa(t, sinal(L.variacao((estado.dados || {}).cotacao || {}))); }
-      return fotoDaChave(k);
-    } catch (e) { return null; }
+    try { var info = infoDaLinha(k); info = info && prepararCartao(info); return (info && info.foto) || fotoDaChave(k); } catch (e) { return null; }
   }
   function slideAudioAg3(m) {
     var d = estado.dados, cot = d && d.cotacao && d.cotacao.valor, x = diaDaChave(F.dataISO(m.em)), vEm = x && (x.d.serie || []).length ? valorEm(x.d.serie, m.em) : null;
     var nums = []; if (vEm != null) nums.push({ r: 'dólar às ' + horaDe(m.em), v: F.num(vEm, 3) }); if (cot != null) nums.push({ r: 'dólar agora', v: F.num(cot, 3) });
-    return '<div class="st-mesa st-audio"><p class="st-eti">' + esc(horaDe(m.em)) + ' · Áudio do Diego</p><h3>' + esc(m.titulo && !/^áudio do diego$/i.test(m.titulo) ? m.titulo : 'Leitura do Diego') + '</h3>' +
+    return '<div class="st-mesa st-audio">' + etiAg3(null, m.em, 'Áudio do Diego') + '<h3>' + esc(m.titulo && !/^áudio do diego$/i.test(m.titulo) ? m.titulo : 'Leitura do Diego') + '</h3>' +
       '<button type="button" class="st-play" data-st-tocar aria-label="Ouvir a leitura aqui"><img src="imagens/diego.jpg" alt="" width="52" height="52"><span><b>Ouvir a leitura</b><small>Diego Cordeiro · ' + esc(m.dur || 'áudio') + '</small></span><i class="st-play-bt" aria-hidden="true"></i></button>' +
       (nums.length ? '<div class="st-nums">' + nums.map(function (n) { return '<span><small>' + esc(n.r) + '</small><b>' + esc(n.v) + '</b></span>'; }).join('') + '</div>' : '') +
       (d ? cartaoObjetivo(d) : '') + '</div>';
@@ -1078,7 +1080,7 @@
     var d = estado.dados, c = d.cotacao || {}, vEm = (d.serie || []).length ? valorEm(d.serie, a.em) : null, nums = [];
     if (vEm != null && !a.fechamento) nums.push(['dólar às ' + horaDe(a.em), F.num(vEm, 3)]); if (c.valor != null) nums.push([a.fechamento ? 'fechamento' : 'dólar agora', F.num(c.valor, 3)]);
     var fs = (Array.isArray(a.fontes) ? a.fontes : []).filter(function (f) { return f && f.nome; });
-    return '<div class="st-mesa st-an"><p class="st-eti">' + (a.fechamento ? 'Fechamento' : esc(horaDe(a.em))) + ' · Por que mexeu?</p><h3>' + esc(a.texto) + '</h3>' + (a.mais ? '<p class="st-lead">' + esc(a.mais) + '</p>' : '') +
+    return '<div class="st-mesa st-an"><p class="st-eti"><b>' + (a.fechamento ? 'Fechamento' : esc(horaDe(a.em))) + '</b> · Por que mexeu?</p><h3>' + esc(a.texto) + '</h3>' + (a.mais ? '<p class="st-lead">' + esc(a.mais) + '</p>' : '') +
       (nums.length ? '<div class="st-nums">' + nums.map(function (n) { return '<span><small>' + esc(n[0]) + '</small><b>' + esc(n[1]) + '</b></span>'; }).join('') + '</div>' : '') +
       (fs.length ? '<p class="st-fonte">Fonte: ' + fs.map(function (f) { var u = urlSegura(f.url); return u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(f.nome) + '</a>' : esc(f.nome); }).join(', ') + '</p>' : '') + '</div>';
   }
@@ -1117,7 +1119,8 @@
   // assunto. Cada pedaço é uma unidade { h, nova, tit, g }: "nova" abre tela própria, "tit" anda com o que vem depois e
   // as do mesmo grupo "g" ficam juntas quando cabem numa tela.
   function frStory(x) { return glossar(esc(semEmoji(String(x || '')))); }
-  function partesStory(b) { return b.partes && b.partes.length ? b.partes.map(function (q) { var t = esc(String(q.t || '')); return q.b ? '<b>' + t + '</b>' : t; }).join(' ').replace(/\s+([.,;:])/g, '$1') : frStory(b.x); }
+  function partesStory(b) { return setasStory(b.partes && b.partes.length ? b.partes.map(function (q) { var t = esc(String(q.t || '')); return q.b ? '<b>' + t + '</b>' : t; }).join(' ').replace(/\s+([.,;:])/g, '$1') : frStory(b.x)); }
+  function setasStory(h) { return h.replace(/▲/g, '<span class="c-up">▲</span>').replace(/▼/g, '<span class="c-dn">▼</span>'); }
   function numeroStory(o) {
     var duas = (o.duas || []).filter(function (q) { return q && q[1]; });
     return '<div class="st-num"><small>' + esc(o.rot || '') + '</small><div class="st-num-l"><strong class="' + (o.cor && o.cor !== 'eq' ? 'c-' + o.cor : '') + (String(o.num).length > 9 ? ' st-num-m' : '') + '">' + esc(o.num) + '</strong>' + (o.selo ? '<i class="st-selo' + (o.cor && o.cor !== 'eq' ? ' c-' + o.cor : '') + '">' + esc(o.selo) + '</i>' : '') + '</div></div>' +
@@ -1130,7 +1133,7 @@
     var linha = function (k, v) { return '<p class="st-tl"><span>' + esc(up(String(k).trim())) + '</span><b>' + v + '</b></p>'; };
     (info.capaDestaque || []).forEach(function (c) { p('<div class="st-cd"><small>' + esc(c.rot) + '</small><b>' + esc(c.t) + '</b>' + (c.num ? '<strong>' + esc(c.num) + '</strong>' : '') + (c.sub ? '<em>' + esc(c.sub) + '</em>' : '') + (c.x ? '<p>' + esc(c.x) + '</p>' : '') + '</div>', { g: 'cd' }); });
     if (info.tipo === 'dado') p(numeroStory({ rot: info.rotAtual || 'Resultado', num: info.atual, cor: info.cor, selo: info.selo, duas: [['Esperado', info.projecao], ['Antes', info.anterior]] }));
-    if (info.tipo === 'motivo') p(numeroStory({ rot: info.rotNum || 'Dólar agora', num: triVar(info.num, info.cor), cor: info.cor, selo: info.selo, duas: [[info.rotCot || 'Cotação', info.cotacao], ['Fechamento de ontem', info.ontem]] }));
+    if (info.tipo === 'motivo') p(numeroStory({ rot: info.rotNum || 'Dólar agora', num: info.num, cor: info.cor, selo: info.selo, duas: [[info.rotCot || 'Cotação', info.cotacao], ['Fechamento de ontem', info.ontem]] }));
     if (info.tipo === 'dado' && info.texto) p('<p class="st-p">' + frStory(info.texto) + '</p>');
     (info.blocos || []).forEach(function (b) {
       var tx = b.x || (b.partes || []).map(function (q) { return q.t; }).join(''); if (tx && ASS.test(tx)) return;
@@ -1141,10 +1144,10 @@
       if (b.t === 'linhas') {
         if (b.itens.length <= 3 && b.itens.every(function (it) { return /^esperad[oa]:?\s+/i.test(it.v); })) {
           p('<div class="st-num"><small>Esperado</small></div><div class="st-nums">' + b.itens.map(function (it) { return '<span><small>' + esc(it.k) + '</small><b>' + esc(it.v.replace(/^esperad[oa]:?\s+/i, '')) + '</b>' + (it.ant ? '<small class="st-ant">antes ' + esc(it.ant) + '</small>' : '') + '</span>'; }).join('') + '</div>'); return; }
-        // sem cor na tabela: Ibovespa ou Nasdaq subindo não é o dólar subindo
-        b.itens.forEach(function (it) { var sg = it.sg === 'up' ? '▲ ' : it.sg === 'dn' ? '▼ ' : ''; p(linha(it.k, it.so ? sg + esc(it.v) : esc(it.v) + (it.pct && String(it.v).indexOf(it.pct) < 0 ? ' <i>' + sg + esc(it.pct) + '</i>' : '')), { g: g }); }); return; }
+        // 22/12 (Diego): a tabela tem as mesmas setas e cores do post
+        b.itens.forEach(function (it) { var sg = it.sg === 'up' ? '▲ ' : it.sg === 'dn' ? '▼ ' : ''; var cl = /^(up|dn)$/.test(it.sg || '') ? 'c-' + it.sg : ''; p(linha(it.k, it.so ? '<i class="' + cl + '">' + sg + esc(it.v) + '</i>' : esc(it.v) + (it.pct && String(it.v).indexOf(it.pct) < 0 ? ' <i class="' + cl + '">' + sg + esc(it.pct) + '</i>' : '')), { g: g }); }); return; }
       if (b.t === 'destaque') { p(numeroStory({ rot: b.rot, num: b.num }) + (b.apoio ? '<p class="st-apoio">' + esc(b.apoio) + '</p>' : '') + (b.resto ? '<p class="st-p">' + frStory(b.resto) + '</p>' : '')); if (b.fonte) fontes.push(b.fonte); return; }
-      if (b.t === 'vies') { p('<div class="st-num"><small>' + esc(b.rot || 'Na abertura') + '</small><strong class="st-num-t' + (b.sg && b.sg !== 'eq' ? ' c-' + b.sg : '') + '">' + (b.sg === 'up' ? '▲ ' : b.sg === 'dn' ? '▼ ' : '') + esc(b.x) + '</strong></div>'); return; }
+      if (b.t === 'vies') { p('<div class="st-num"><small>' + esc(b.rot || 'Na abertura') + '</small><strong class="st-num-t' + (b.sg && b.sg !== 'eq' ? ' c-' + b.sg : '') + '">' + esc(b.x) + (b.sg === 'up' ? ' ▲' : b.sg === 'dn' ? ' ▼' : '') + '</strong></div>'); return; }
       if (b.t === 'lista') {
         var hs = b.itens.every(function (it) { return it.k && HORA.test(it.k.trim()); }) && (b.itens.length > 1 || b.agenda);
         b.itens.forEach(function (it) {
@@ -1162,14 +1165,21 @@
     return u;
   }
   // o que é só do app (não vai na imagem): o dólar na hora do fato e agora, e o Meu objetivo
+  // 22/12 (Diego: "o lilás não orna com as cores do post"): a linha de cima do Story é a mesma do post: dia e hora em branco, o resto em cinza
+  function etiAg3(info, em, resto) {
+    var k = info && info.rotulo && window.SpotCartaoImagem && SpotCartaoImagem.rotulo ? SpotCartaoImagem.rotulo(info) : null;
+    if (!k) k = { forte: diaLongo(F.dataISO(em)) + ' · ' + horaDe(em), resto: resto || '' };
+    return '<p class="st-eti"><b>' + esc(k.forte) + '</b>' + (k.resto ? ' · ' + esc(k.resto) : '') + '</p>';
+  }
+  // "Dado · EUA": o país do próprio dado, igual no Story e na imagem
+  function comPais(rot, pais) { var n = pais && (pais === 'US' ? 'EUA' : PAIS[pais]); return n ? rot + '  ·  ' + n : rot; }
   function historiaMesaAg3(k) {
     var pz = k.split(':'), ehTx = pz[0] === 'tx', data = pz[1], id = pz.slice(2).join(':'), x = diaDaChave(data), d = estado.dados;
     var t = ehTx ? textosDoDia(data).filter(function (y) { return String(y.id) === id; })[0] : null, f = !ehTx && x ? fatosDoDia(x.d).filter(function (y) { return y.id === id; })[0] : null; if (!t && !f) return null;
     var info = infoDaLinha(k); if (!info) return null; info = prepararCartao(info);
     var em = t ? (t.publicadoEm || t.criadoEm) : f.em, evs = x ? (x.d.agenda || []) : [];
-    var ev = t ? (t.tipo === 'dado' ? evs.filter(function (e) { return e.resultado && textosDoEvento(data, e.titulo).some(function (y) { return y.id === t.id; }); })[0] : null) : evs.concat(x.d.linhaDoTempo || []).filter(function (e) { return e.id === f.id; })[0];
-    var pais = ev && ev.pais && PAIS[ev.pais] ? [ev.pais === 'US' ? 'EUA' : PAIS[ev.pais]] : [];
-    var eti = [horaDe(em)].concat(t ? (ev ? ['Dado divulgado'].concat(pais) : [t.tipo === 'expectativa' ? 'Observações' : 'Do Diego']) : [f.agenda ? (ev && ev.resultado ? 'Dado divulgado' : 'Dado') : 'Mercado'].concat(pais));
+    var ev = t ? (t.tipo === 'dado' ? eventoDoTexto(t, evs, true) : null) : evs.concat(x.d.linhaDoTempo || []).filter(function (e) { return e.id === f.id; })[0];
+    var eti = etiAg3(info, em);
     // Boletim Focus: o quadro de projeções aprovado em 21/12, com a leitura em cima
     var pj = t && t.tipo === 'dado' ? projecoesAg3(t.texto) : null, u;
     if (pj) {
@@ -1224,22 +1234,22 @@
     var h = historiaMesaAg3(k); if (!h) return ['<div class="st-mesa"></div>'];
     // comObj: o Meu objetivo não coube na folga de nenhuma tela; entra na conta das telas, antes da explicação (o Story de dado nunca fica sem ele)
     if (comObj) { var iE = 0; while (iE < h.u.length && !h.u[iE].nova && !h.u[iE].pe) iE++; h.extra = h.extra.filter(function (e) { if (e.obj) h.u.splice(iE, 0, e); return !e.obj; }); }
-    var cab = '<p class="st-eti">' + h.eti.map(esc).join(' · ') + '</p><h3>' + esc(h.tit) + '</h3>', cont = '<p class="st-eti">2 de 3</p>';
+    var cab = h.eti + '<h3>' + esc(h.tit) + '</h3>', cont = '<p class="st-eti">2 de 3</p>';
     // mede no próprio Story, com a mesma largura e letra. Testa a letra normal e a um pouco mais junta (st-justo), e a foto
     // maior ou menor: fica com a que dá menos telas e, no empate, com a mais folgada
     var c = el.querySelector('.st-c'), m = document.createElement('div'); c.appendChild(m);
     var med = function (x) { m.innerHTML = '<div class="st-u">' + x + '</div>'; return m.firstChild.getBoundingClientRect().height; };
-    var alt = c.clientHeight - 30, B = null, pads = foto ? [Math.min(150, Math.max(84, innerHeight * .16)), 84, 56, 36] : [0];
+    var alt = c.clientHeight - 30, B = null, pads = foto === 'faixa' ? [126, 112, 36] : foto ? [Math.min(150, Math.max(84, innerHeight * .16)), 84, 56, 36] : [0], PMIN = foto === 'faixa' ? 112 : 36;
     ['', ' st-justo'].forEach(function (cl) {
       m.className = 'st-mesa st-mede' + cl; var hCab = med(cab), cap = alt - med(cont) - 6;
-      pads.forEach(function (pd) { var q = paginarStory(h.u.slice(), alt - pd - hCab - seta, cap - seta, med, cap), so = !q.pg[0].length, l1 = alt - pd - hCab - seta,
+      pads.forEach(function (pd) { if (foto === 'faixa' && pd < PMIN && B && !B.passa) return; /* a faixa inteira só sai se nem com mais telas o texto couber */ var q = paginarStory(h.u.slice(), alt - pd - hCab - seta, cap - seta, med, cap), so = !q.pg[0].length, l1 = alt - pd - hCab - seta,
           // quanto passa da tela (o aviso do pé não pode empurrar nada para fora); até 5 px cabem na folga da medida
           passa = q.uso.reduce(function (n, x, i) { var p = x - (i ? cap - (i < q.pg.length - 1 ? seta : 0) : l1 + (pd - pads[pads.length - 1])); return Math.max(n, p > 5 ? Math.round(p) : 0); }, 0);
         if (!B || passa < B.passa || (B.passa === passa && (q.pg.length < B.r.pg.length || (q.pg.length === B.r.pg.length && B.so && !so)))) B = { passa: passa, r: q, pad: pd, cl: cl, hCab: hCab, cap: cap, so: so }; });
     });
     m.className = 'st-mesa st-mede' + B.cl;
     // dólar na hora e Meu objetivo: na última tela, se couberem; senão na primeira (nunca abrem tela nova)
-    var r = B.r, pad = B.pad, livre = r.pg.map(function (l, i) { return (i ? B.cap : alt - pad - B.hCab) - (i < r.pg.length - 1 ? seta : 0) - r.uso[i]; }), z = r.pg.length - 1, folga = foto ? pad - 36 : 0;
+    var r = B.r, pad = B.pad, livre = r.pg.map(function (l, i) { return (i ? B.cap : alt - pad - B.hCab) - (i < r.pg.length - 1 ? seta : 0) - r.uso[i]; }), z = r.pg.length - 1, folga = foto ? Math.max(0, pad - PMIN) : 0;
     h.extra.slice().sort(function (a, b) { return (b.obj ? 1 : 0) - (a.obj ? 1 : 0); }).forEach(function (e) { e.a = med(e.h); e.em = livre[z] + (z ? 0 : folga) >= e.a ? z : livre[0] + folga >= e.a ? 0 : -1; if (e.em >= 0) livre[e.em] -= e.a; });
     if (livre[0] < 0) pad = Math.max(36, pad + livre[0]);
     c.removeChild(m);
@@ -1263,9 +1273,9 @@
     if (ehM && !s.midia && !s.analise) {
       // as telas do assunto são medidas dentro do Story, com o pé do mesmo tamanho; st.pg = -1 é "a última" (voltando do seguinte)
       foto = fotoStoryAg3(s.chave); st.el.innerHTML = '<div class="st-topo"><div class="st-barras"><i></i></div><div class="st-rot"><span>Mesa</span></div></div><div class="st-c"></div><div class="st-pe"><div class="st-fala"><span class="st-spot"></span><p>' + FALA_MAIOR + '</p></div><div class="st-bts"><button type="button" class="st-bt">Enviar</button></div></div>';
-      pgs = paginasMesaAg3(s.chave, st.el, !!(foto && foto.url));
+      pgs = paginasMesaAg3(s.chave, st.el, foto && foto.url ? (foto.faixa ? 'faixa' : true) : false);
       // 21/12 (Diego): seta nas telas que continuam. Ela ocupa 28 px no pé, e só a última tela, sem seta, usa a altura toda
-      if (pgs.length > 1) pgs = paginasMesaAg3(s.chave, st.el, !!(foto && foto.url), 28);
+      if (pgs.length > 1) pgs = paginasMesaAg3(s.chave, st.el, foto && foto.url ? (foto.faixa ? 'faixa' : true) : false, 28);
       np = pgs.length; if (st.pg < 0 || st.pg >= np) st.pg = np - 1; pg = st.pg;
     } else st.pg = 0;
     st.np = np;
@@ -1287,14 +1297,16 @@
       bts = '<button type="button" class="st-bt st-claro" data-st-fechar>Voltar à Agora</button>' + (EM_WEB && window.SpotCartaoImagem ? '<button type="button" class="st-bt" data-st-enviar>Enviar</button>' : '');
     } else {
       var e = s.ev, hj = F.dataISO(agoraRef(estado.dados).toISOString()), ehHoje = F.dataISO(e.em) === hj;
-      corpo = '<div class="st-ag"><p class="st-eti">Agenda · Vem aí</p><div class="st-ag-h"><span class="st-fd"><b>' + (ehHoje ? 'Hoje' : esc(diaCurto(F.dataISO(e.em)))) + '</b><span>' + esc(horaDe(e.em).replace(/h00$/, 'h')) + '</span></span><h3>' + esc(e.tit) + '</h3></div>' +
+      corpo = '<div class="st-ag"><p class="st-eti"><b>Agenda</b> · Vem aí</p><div class="st-ag-h"><span class="st-fd"><b>' + (ehHoje ? 'Hoje' : esc(diaCurto(F.dataISO(e.em)))) + '</b><span>' + esc(horaDe(e.em).replace(/h00$/, 'h')) + '</span></span><h3>' + esc(e.tit) + '</h3></div>' +
         (e.desc ? '<p class="st-ag-d">' + esc(e.desc) + '</p>' : '') + (e.ef ? '<p class="st-efe">' + esc(e.ef) + '</p>' : '') +
         (s.depois.length ? '<p class="st-dep">Depois</p><ul class="st-dep-l">' + s.depois.map(function (x) { return '<li><span>' + (F.dataISO(x.em) === hj ? 'Hoje' : esc(diaCurto(F.dataISO(x.em)))) + '<br>' + esc(horaDe(x.em)) + '</span><b>' + esc(x.tit) + '</b></li>'; }).join('') + '</ul>' : '') + '</div>';
       fala = e.fecha ? 'Às 17h eu conto como foi o dia.' : 'É isso que vem por aí.';
       bts = '<button type="button" class="st-bt st-claro" data-st-agenda>Ver a Agenda</button><button type="button" class="st-bt" data-st-fechar>Fechar</button>';
     }
-    st.el.classList.toggle('st-com-foto', !!(foto && foto.url));
-    st.el.innerHTML = (foto && foto.url ? '<div class="st-foto' + (foto.faixa ? ' st-faixa' : '') + '" aria-hidden="true" style="background-image:url(&quot;' + esc(foto.url) + '&quot;)"></div>' : '') + '<div class="st-topo"><div class="st-barras">' + barras + '</div><div class="st-rot"><span>' + esc(rotM) + '</span><span>' + esc(rotA) + '</span></div>' +
+    var fundoFx = !!(foto && foto.faixa) && (pgs ? pgs[pg].pad < 100 : innerHeight < 700);
+    st.el.classList.toggle('st-com-faixa', !!(foto && foto.faixa) && !fundoFx);
+    st.el.classList.toggle('st-com-foto', foto && foto.url ? (foto.faixa ? 'faixa' : true) : false);
+    st.el.innerHTML = (foto && foto.url ? '<div class="st-foto' + (foto.faixa ? ' st-faixa' + (fundoFx ? ' st-faixa-fundo' : '') : '') + '" aria-hidden="true" style="background-image:url(&quot;' + esc(foto.url) + '&quot;)"></div>' : '') + '<div class="st-topo"><div class="st-barras">' + barras + '</div><div class="st-rot"><span>' + esc(rotM) + '</span><span>' + esc(rotA) + '</span></div>' +
       '<button type="button" class="st-x" data-st-fechar aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
       '<div class="st-c">' + corpo + '</div><div class="st-pe">' + (pg < np - 1 ? SETA_ST : '') + '<div class="st-fala"><span class="st-spot" aria-hidden="true"></span><p>' + esc(fala) + '</p></div><div class="st-bts">' + bts + '</div></div>';
     try { var sp = st.el.querySelector('.st-spot'); sp.innerHTML = SpotDesenho.svg('st-'); var sv = sp.querySelector('svg'); SpotDesenho.aplicar(sv, 'st-', { olhos: 'neutral', etiqueta: null, legenda: '' }); } catch (x) {}
@@ -1949,7 +1961,9 @@
         fatos.push({ id: 'dg-' + t.id, em: em, titulo: t.titulo, frase: frase, fonte: 'Mesa de Câmbio', textoId: 'dg-' + t.id }); return;
       }
       // texto do Diego logo depois de um fato da agenda: vira a frase daquele fato
-      var par = fatos.filter(function (f) { var dt = (new Date(em) - new Date(f.em)) / 60000; return dt >= -40 && dt <= 90; })[0];
+      // (o dado de que o texto fala; sem um claro, o primeiro da hora que não seja de outro país)
+      var perto = fatos.filter(function (f) { var dt = (new Date(em) - new Date(f.em)) / 60000; return dt >= -40 && dt <= 90; }), evT = eventoDoTexto(t, d.agenda), pT = paisDoTexto(t.titulo);
+      var par = perto.filter(function (f) { return evT && f.id === evT.id; })[0] || perto.filter(function (f) { var e = f.agenda && (d.agenda || []).filter(function (y) { return y.id === f.id; })[0], pe = e && paisDoEvento(e); return !pT || !pe || pT === pe; })[0];
       if (par) { par.frase = frase; par.fonte = 'Mesa de Câmbio'; par.textoId = 'dg-' + t.id; return; }
       fatos.push({ id: 'dg-' + t.id, em: em, titulo: t.titulo, frase: frase, fonte: 'Mesa de Câmbio', textoId: 'dg-' + t.id });
     });
@@ -3612,6 +3626,13 @@
   function numerosDaFrase(frase) {
     var t = String(frase || '').replace(/\s+/g, ' ').trim(), N = '(?:(?:US\\$|R\\$|€)\\s?)?[+\\-−]?\\d+(?:\\.\\d{3})*(?:,\\d+)?(?:\\s?%|\\s(?:bilh(?:ão|ões)|milh(?:ão|ões)|trilh(?:ão|ões)|mil)\\b)?';
     var up = function (x) { return x ? x.charAt(0).toUpperCase() + x.slice(1) : ''; };
+    // 22/12: índice em pontos ("Caiu 10,2 pontos, para 92,2 pontos, bem abaixo do esperado (perto de 102)"): o número grande é o
+    // nível do índice e a variação vira texto. Decisão de juros ("0,25 ponto percentual") tem desenho próprio
+    var mp = /^(subiu|cresceu|avan[çc]ou|caiu|recuou)\s+(\d+(?:,\d+)?)\s+pontos?(?!\s+percentua)(\s+em\s+[a-zç]+)?,?\s+para\s+(\d+(?:\.\d{3})*(?:,\d+)?)\s+pontos?\b(.*)$/i.exec(t);
+    if (mp) t = mp[4] + (mp[3] || '') + mp[5];
+    else if ((mp = /^(\d{2,}(?:,\d+)?)\s+pontos(?!\s+percentua)\b(.*)$/i.exec(t))) t = mp[1] + mp[2];
+    t = t.replace(/,?\s*(?:bem|muito|pouco|um pouco)\s+(acima|abaixo)\s/i, ', $1 ');
+    var perto = /\((?:esperad[oa]:?\s*)?(perto|cerca|em torno) de\s+/i.exec(t); if (perto) t = t.replace(perto[0], '(');
     var m = new RegExp('^(?:(super[áa]vit|d[ée]ficit|saldo positivo|saldo negativo|sa[íi]da(?: l[íi]quida)?|entrada(?: l[íi]quida)?|alta|queda|infla[çc][ãa]o|subiu|cresceu|avan[çc]ou|caiu|recuou|ficou|veio)(?:\\s+real)?(?:\\s+(de|para|em))?\\s+)?(' + N + ')(?![\\d,.]*\\s*(?:a|e)\\s+' + N + ')(.*)$', 'i').exec(t); if (!m) return null;
     var vb = (m[1] || '').toLowerCase(), atual = m[3].replace(/-/g, '−').replace(/^\+/, ''), resto = m[4], sg = ''; if (/^\s*ponto/i.test(resto)) return null; // "0,25 ponto" é decisão de juros, com desenho próprio
     if (!/^para$/i.test(m[2] || '') && !/^−/.test(atual)) sg = /^(subiu|cresceu|avan|alta)/.test(vb) ? '+' : /^(caiu|recuou|queda)/.test(vb) ? '−' : '';
@@ -3625,11 +3646,17 @@
     var num = function (x) { var q = /[+−]?\d+(?:\.\d{3})*(?:,\d+)?/.exec(x); return q ? parseFloat(q[0].replace('−', '-').replace(/\./g, '').replace(',', '.')) : null; };
     if (o.rel == null && o.projecao && !/bilh|milh|trilh|mil\b/.test(o.atual + o.projecao)) { var a = num(o.atual), b = num(o.projecao); o.rel = a > b ? 1 : a < b ? -1 : 0; }
     o.selo = o.rel == null ? '' : o.rel > 0 ? 'Acima do esperado' : o.rel < 0 ? 'Abaixo do esperado' : 'Dentro do esperado';
+    if (perto && o.projecao) o.projecao = perto[1].toLowerCase() + ' de ' + o.projecao;
     // o que sobra antes do ponto e vírgula diz do que é o número ("em dezembro", "na 3ª semana de dezembro"); o resto vira texto
     var ps = resto.replace(/^[\s,]+/, '').split(/\s*;\s*/), qd = ps.shift().replace(/[\s.,]+$/, '').trim();
     if (qd.length > 44 || /^e\s/i.test(qd) || /\.\s/.test(qd)) { ps.unshift(qd.replace(/^e\s+/i, '')); qd = ''; }
     var nome = /^(super|d[ée]fi|saldo|sa[íi]da|entrada|infla)/.test(vb) ? up(m[1].toLowerCase()) : '';
     o.rot = up([nome, qd].filter(Boolean).join(' ')) || 'Resultado';
+    if (mp) {
+      o.rot = 'Pontos' + (qd ? ' ' + qd.replace(/,.*$/, '') : '');
+      if (/,/.test(qd)) ps.unshift(qd.replace(/^[^,]*,\s*/, ''));
+      if (mp[4]) ps = [mp[1] + ' ' + mp[2] + ' ponto' + (parseFloat(mp[2].replace(',', '.')) >= 2 ? 's' : '') + (ps.length ? ', ' + ps.shift() : '')].concat(ps);
+    }
     o.texto = ps.map(function (x) { return x.trim(); }).filter(Boolean).map(function (x) { return up(x).replace(/\.?\s*$/, '.'); }).join(' ');
     o.cor = o.rel > 0 ? 'up' : o.rel < 0 ? 'dn' : 'eq';
     // "US$ 1,872 bilhão" cabe grande como "US$ 1,872 bi"
@@ -3813,7 +3840,7 @@
       if ((m = /^[•\-]\s*\*([^*]+?):?\*:?\s*(.+)$/.exec(l))) {
         var k = lim(m[1]).replace(/:$/, ''), v = lim(m[2]).replace(/\s*[▲▼]\s*$/, ''), pm = /\(([+-]?\s?[\d.,]+%)\)/.exec(v);
         // 12/12 (Diego): "Juros EUA 10 anos: em queda ▼" é linha da tabela (sem número), não título solto
-        var soSentido = v.length <= 24 && /^(em\s+)?(leve\s+|forte\s+)?(alta|queda|est[áa]vel|subindo|caindo|sem dire[çc][ãa]o)\b/i.test(v);
+        var soSentido = v.length <= 24 && /^(em\s+)?(leve\s+|forte\s+)?(alta|queda|est[áa]vel|subindo|caindo|sem dire[çc][ãa]o)\b/i.test(v) && (!/\d/.test(v) || /[▲▼]/.test(m[2])); // "PIB de 2026: alta de 1,7%, ante 1,8%" é número, não o sentido de um termômetro
         if ((v.length <= 42 && /\d/.test(v)) || soSentido) {
           var an = /\(anterior:?\s*([^)]+)\)/i.exec(v);
           var it = { k: k, v: v.replace(/\s*\(anterior:?[^)]*\)/i, '').replace(/\s*\([^)]*%\)/, '').trim() };
@@ -3882,12 +3909,12 @@
     var outros = bal.slice(1, 3).map(function (b) { var m = RX.exec(b); return m ? m[1].trim() + ': ' + m[2] + (/em linha/i.test(m[4]) ? ', em linha' : '') : b.split(/\.\s/)[0]; });
     var texto = [outros.length ? outros.join('. ') + '.' : '', leitura].filter(Boolean).join(' ');
     var x = diaDaChave(data), pal = lim(t.titulo).split(/\s+/).slice(0, 2).join(' ').toLowerCase();
-    var ev = x && (x.d.agenda || []).filter(function (v) { return pal && semEmoji(v.titulo || '').toLowerCase().indexOf(pal) === 0; })[0];
+    var pT = paisDoTexto(t.titulo), ev = x && (eventoDoTexto(t, x.d.agenda) || (x.d.agenda || []).filter(function (v) { var pv = paisDoEvento(v); return pal && semEmoji(v.titulo || '').toLowerCase().indexOf(pal) === 0 && (!pT || !pv || pT === pv); })[0]);
     var eua = /\beua\b|payroll|fed/i.test(t.titulo + ' ' + (ev ? ev.titulo : '')), pais = ev ? ev.pais : eua ? 'US' : 'BR';
     var cart = ev && CARTOES.filter(function (c) { return c.manchete === ev.titulo && c.foto; })[0];
     var fonte = ev && ((ev.resultado && ev.resultado.fonte) || ev.fonte);
     var rotA = /12 meses/i.test(b0[1]) ? 'Variação em 12 meses. ' : '';
-    return { tipo: 'dado', data: data, sub: 'Resultado do dado', rotulo: diaLongo(data) + '  ·  ' + (ev ? horaDe(ev.em) : hora) + '  ·  ' + (pais === 'US' ? 'EUA' : 'Brasil'),
+    return { tipo: 'dado', data: data, sub: 'Resultado do dado', rotulo: diaLongo(data) + '  ·  ' + (ev ? horaDe(ev.em) : hora) + '  ·  Dado  ·  ' + (pais === 'US' ? 'EUA' : PAIS[pais] || 'Brasil'),
       manchete: lim(t.titulo).replace(/\s*·\s*/, ' em ').replace(/\s+-\s+\d{1,2}h\d{0,2}$/, ''), atual: atual, cor: cor, selo: selo, projecao: proj ? proj.trim() : '', anterior: ant ? ant.trim() : '', texto: texto,
       fonte: fonte ? fonte + ', ' + data.slice(8, 10) + '/' + data.slice(5, 7) + '/' + data.slice(0, 4) + '. ' + rotA + (proj ? 'Projeção: consenso de mercado.' : '') : '',
       foto: cart ? cart.foto : fotoDoResultado(data + ':tx:' + t.id, pais, CARTOES.map(function (c) { return c.foto && c.foto.url; }), semEmoji(t.titulo || '') + ' ' + (ev ? ev.titulo : '')) };
@@ -3963,7 +3990,7 @@
   }
   function infoDoResultadoTexto(rt, data, hora) {
     var x = diaDaChave(data), fc = x ? fechamentoDia(x) : {}, sg = sinal(fc.pct), hoje = estado.dados && data === hojeData(estado.dados);
-    return { tipo: 'texto', data: data, sub: 'Resultado', rotulo: diaLongo(data) + '  ·  ' + hora + '  ·  ' + (rt.pais === 'BR' ? 'Brasil' : 'EUA'),
+    return { tipo: 'texto', data: data, sub: 'Resultado', rotulo: diaLongo(data) + '  ·  ' + hora + '  ·  Dado  ·  ' + (rt.pais === 'BR' ? 'Brasil' : 'EUA'),
       manchete: rt.titulo, blocos: blocosDestaque(rt.dq, rt.fonte), foto: rt.foto,
       peRot: fc.valor != null ? (hoje ? 'Dólar agora' : 'Dólar no dia') : '', peValor: fc.valor != null ? 'R$ ' + F.num(fc.valor, 3) : '', pePct: fc.pct != null ? F.pct(Math.abs(fc.pct)) : '', peSg: sg };
   }
@@ -3983,22 +4010,52 @@
   function fraseDaSurpresa(ev, n) { if (n.rel == null) return ''; try { return resultadoEmPalavras(ev, { num: n.atual, proj: '', selo: n.selo }, saberDe(ev.titulo)); } catch (e) { return ''; } }
   // 21/12: texto "Resultado · Balança comercial semanal" junta com o dado da agenda: o número grande, as outras linhas do
   // texto numa tabela, a leitura e o resto. Projeções (Focus) e juros têm o desenho próprio e não passam por aqui.
+  // 22/12 (Diego: "nos stories os dados estão saindo sem hierarquia"): quando a frase da agenda não traz o número, ele sai da
+  // tabela do próprio texto ("Dezembro: 92,2 pontos", "Novembro: 102,4 pontos", "Esperado: perto de 102 pontos").
+  // Só vale quando a primeira linha é o resultado (mês, período, total, decisão) ou traz a comparação com o esperado; lista de
+  // vários assuntos (Relatório do BC, ata) continua lista.
+  function quadroDoTexto(blocos, titulo) {
+    var ls = [], MES = /^(janeiro|fevereiro|mar[çc]o|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)$/i;
+    (blocos || []).forEach(function (b) { if (b.t === 'linhas' || b.t === 'lista') b.itens.forEach(function (it) { if (it.k) ls.push({ it: it, k: it.k.trim(), v: String(it.v != null ? it.v : it.x).trim() }); }); });
+    if (!ls.length) return null;
+    var val = function (l) { var m = /(?:(?:US\$|R\$|€)\s?)?[+\-−]?\d+(?:\.\d{3})*(?:,\d+)?(?:\s?%|\s(?:bilh(?:ão|ões)|milh(?:ão|ões)))?/i.exec(l.v); return m ? m[0].replace(/-/g, '−').replace(/\s?bilh(ão|ões)/i, ' bi').replace(/\s?milh(ão|ões)/i, ' mi') : ''; }, aprox = function (l) { var q = /^(perto|cerca|em torno) de\s/i.exec(l.v); return (q ? q[0].toLowerCase() : '') + val(l); };
+    var esp = ls.filter(function (l) { return /^(esperado|proje[çc][ãa]o|consenso|o mercado esperava)$/i.test(l.k); })[0], ant = ls.filter(function (l, i) { return i && (/^(anterior|antes|m[êe]s anterior)$/i.test(l.k) || (MES.test(l.k) && MES.test(ls[0].k))); })[0];
+    var o = { projecao: esp ? aprox(esp) : '', anterior: ant ? val(ant) : '', usados: [esp, ant].filter(Boolean).map(function (l) { return l.it; }), n: null }, L0 = ls[0], n, dj;
+    if (/^decis[ãa]o$/i.test(L0.k) && (dj = /\b(subiu|elevou|aumentou|cortou|reduziu|baixou|manteve)\b.*?(?:em\s+(\d+(?:,\d+)?)\s+pontos?\s+percentua(?:l|is),?\s+)?(?:para|em)\s+(\d+(?:,\d+)?%)\s*(ao ano)?/i.exec(L0.v))) {
+      var cE = /como (?:o )?(?:mercado )?esperad[oa]|em linha|dentro do esperado/i.test(L0.v), cx = /subiu|elevou|aumentou/i.test(dj[1]) ? 'Alta' : /manteve/i.test(dj[1]) ? '' : 'Corte';
+      n = { atual: dj[3], rot: 'Juros ao ano', projecao: '', anterior: '', selo: cE ? 'Dentro do esperado' : '', cor: 'eq', texto: cx && dj[2] ? cx + ' de ' + dj[2] + ' ponto percentual.' : cx ? '' : 'Os juros foram mantidos.' };
+    } else {
+      var pT = palavrasDoDado(titulo), doTit = palavrasDoDado(L0.k).some(function (w) { return pT.indexOf(w) >= 0; });
+      n = numerosDaFrase(L0.v);
+      if (n && !(MES.test(L0.k) || /^(atual|resultado|total|volume|no m[êe]s|varia[çc][ãa]o)/i.test(L0.k) || n.selo || (doTit && ls.length <= 3))) n = null;
+      if (n) { n.rot = /^Pontos/.test(n.rot) && MES.test(L0.k) ? 'Pontos em ' + L0.k.toLowerCase() : /^(atual|resultado)$/i.test(L0.k) ? n.rot : L0.k.charAt(0).toUpperCase() + L0.k.slice(1); }
+    }
+    if (n) {
+      if (!n.projecao) n.projecao = o.projecao; if (!n.anterior) n.anterior = o.anterior; o.usados.push(L0.it);
+      var num = function (v) { var q = /[+−-]?\d+(?:\.\d{3})*(?:,\d+)?/.exec(v || ''); return q ? parseFloat(q[0].replace('−', '-').replace(/\./g, '').replace(',', '.')) : null; }, a = num(n.atual), e = num(n.projecao);
+      if (!n.selo && a != null && e != null) { n.selo = a > e ? 'Acima do esperado' : a < e ? 'Abaixo do esperado' : 'Dentro do esperado'; n.cor = a > e ? 'up' : a < e ? 'dn' : 'eq'; }
+      o.n = n;
+    }
+    return o;
+  }
   function resultadoComNumero(t, data, foto) {
     if (!t || t.tipo !== 'dado' || projecoesAg3(t.texto)) return null;
-    var x = diaDaChave(data), ev = x && (x.d.agenda || []).filter(function (e) { return e.resultado && textosDoEvento(data, e.titulo).some(function (y) { return y.id === t.id; }); })[0]; if (!ev) return null;
-    var n = numerosDaFrase(ev.resultado.frase); if (!n) return null;
+    var x = diaDaChave(data), ev = x ? eventoDoTexto(t, x.d.agenda, true) : null, blT = blocosDoTexto(t.texto), qt = quadroDoTexto(blT, t.titulo);
+    var n = (ev && numerosDaFrase(ev.resultado.frase)) || (qt && qt.n); if (!n) return null;
+    // o que a frase da agenda não diz (o anterior, o esperado) vem da tabela do próprio texto
+    if (qt) { if (n.rot === 'Pontos' && qt.n) n.rot = qt.n.rot; if (!n.anterior) n.anterior = qt.anterior; if (!n.projecao) n.projecao = qt.projecao; if (!n.selo && qt.n && qt.n.selo) { n.selo = qt.n.selo; n.cor = qt.n.cor; } }
     // a linha do texto que repete o número grande sai (o mesmo número, escrito por extenso)
     var n0 = (/\d+(?:\.\d{3})*(?:,\d+)?/.exec(n.atual) || [''])[0], tem = function (s) { return n0 && new RegExp('(^|[^\\d,.])' + n0.replace(/[.]/g, '\\.') + '(?![\\d,])').test(String(s || '')); }, tirou = false;
-    var bl = blocosDoTexto(t.texto).map(function (b) {
+    var bl = blT.map(function (b) {
       if (b.t !== 'linhas' && b.t !== 'lista') return b;
-      return Object.assign({}, b, { itens: b.itens.filter(function (it) { if (!tirou && tem(it.v != null ? it.v : it.x)) { tirou = true; return false; } return true; }) });
+      return Object.assign({}, b, { itens: b.itens.filter(function (it) { if (qt && qt.usados.indexOf(it) >= 0) { if (tem(it.v != null ? it.v : it.x)) tirou = true; return false; } if (!tirou && tem(it.v != null ? it.v : it.x)) { tirou = true; return false; } return true; }) });
     }).filter(function (b) { return !b.itens || b.itens.length; });
     // "superávit de US$ 4,145 bilhões" embaixo de "Superávit": na tabela fica só "US$ 4,145 bi"
     var nm = (/^(super[áa]vit|d[ée]ficit)/i.exec(n.rot) || [])[1];
     bl.forEach(function (b) { if (b.t === 'linhas') b.itens.forEach(function (it) { if (nm) it.v = it.v.replace(new RegExp('^' + nm + '\\s+de\\s+', 'i'), ''); it.v = it.v.replace(/\sbilh(ão|ões)$/i, ' bi').replace(/\smilh(ão|ões)$/i, ' mi'); }); });
     // lista curta ("2026 até agora: superávit de US$ 82,618 bilhões, 26,9% acima...") segue como lista; a tabela vem antes
-    return { tipo: 'dado', data: data, sub: 'Resultado', rotulo: diaLongo(data) + '  ·  ' + horaDe(t.publicadoEm || t.criadoEm) + '  ·  Dado', manchete: semEmoji(ev.titulo), rotAtual: n.rot, atual: n.atual, cor: n.cor,
-      selo: n.selo, projecao: n.projecao, anterior: n.anterior, texto: tirou ? '' : n.texto, blocos: bl, fonte: ev.resultado.fonte || ev.fonte || '', foto: fotoDoAssunto(ev.titulo, ev.pais) || foto };
+    return { tipo: 'dado', data: data, sub: 'Resultado', rotulo: diaLongo(data) + '  ·  ' + comPais(horaDe(t.publicadoEm || t.criadoEm) + '  ·  Dado', ev ? ev.pais : paisDoTexto(t.titulo).replace('FORA', '')), manchete: ev ? semEmoji(ev.titulo) : semEmoji(t.titulo || '').replace(/^\s*resultado\s*·\s*/i, '').replace(/\s+[-·]\s+(\d{1,2}h\d{0,2}|\d{1,2}\/\d{1,2}|resultado)$/i, ''), rotAtual: n.rot, atual: n.atual, cor: n.cor,
+      selo: n.selo, projecao: n.projecao, anterior: n.anterior, texto: tirou && !/^(Subiu|Cresceu|Avan|Caiu|Recuou) [\d,]+ ponto|percentual/.test(n.texto) ? '' : n.texto, blocos: bl, fonte: ev ? ev.resultado.fonte || ev.fonte || '' : '', foto: (ev && fotoDoAssunto(ev.titulo, ev.pais)) || foto };
   }
   function infoDaLinha(chave) {
     var pz = chave.split(':'), tipo = pz[0], data = pz[1], id = pz.slice(2).join(':');
@@ -4021,13 +4078,13 @@
     // 12/12 (Diego: "falta hierarquia"): "Subiu 0,1%, abaixo do esperado (0,2%)" vira o cartão de resultado (número grande, esperado ao lado)
     // 21/12 (Diego): saiu, esperado e antes em destaque; a cor segue a regra dele de 16/12 (acima do esperado vermelho, abaixo verde)
     var evL = f.agenda ? (x.d.agenda || []).filter(function (e) { return e.id === f.id; })[0] : null, epL = !dqL && evL && evL.resultado ? numerosDaFrase(evL.resultado.frase || f.frase) : null;
-    if (epL) return { tipo: 'dado', data: data, sub: 'Resultado', rotulo: rot(horaDe(f.em), 'DADO'), manchete: semEmoji(f.titulo), rotAtual: epL.rot, atual: epL.atual, cor: epL.cor,
+    if (epL) return { tipo: 'dado', data: data, sub: 'Resultado', rotulo: comPais(rot(horaDe(f.em), 'DADO'), evL.pais), manchete: semEmoji(f.titulo), rotAtual: epL.rot, atual: epL.atual, cor: epL.cor,
       selo: epL.selo, projecao: epL.projecao, anterior: epL.anterior, texto: [epL.texto, fraseDaSurpresa(evL, epL)].filter(Boolean).join(' '), fonte: f.fonte || '', foto: foto };
     // dado que ainda não tem resultado: o que ele é, com as palavras da agenda
-    if (evL && !evL.resultado) return { tipo: 'texto', data: data, sub: 'Agenda do câmbio', rotulo: rot(horaDe(f.em), 'DADO'), manchete: semEmoji(f.titulo), foto: foto,
+    if (evL && !evL.resultado) return { tipo: 'texto', data: data, sub: 'Agenda do câmbio', rotulo: comPais(rot(horaDe(f.em), 'DADO'), evL.pais), manchete: semEmoji(f.titulo), foto: foto,
       blocos: [{ t: 'p', x: 'Aguardando o resultado.' }].concat(evL.descricao ? [{ t: 'p', x: semEmoji(evL.descricao) }] : []).concat(f.fonte ? [{ t: 'p', k: 'Fonte', x: f.fonte }] : []) };
     var bl = dqL ? blocosDestaque(dqL, f.fonte) : []; if (!dqL) { if (f.frase) bl.push({ t: 'p', x: semEmoji(f.frase) }); if (f.fonte) bl.push({ t: 'p', k: 'Fonte', x: f.fonte }); }
-    return { tipo: 'texto', data: data, sub: dqL ? 'Resultado' : f.agenda ? 'Agenda do câmbio' : 'Mercado', rotulo: rot(horaDe(f.em), f.agenda ? 'DADO' : 'MERCADO'), manchete: semEmoji(f.titulo), blocos: bl, foto: foto };
+    return { tipo: 'texto', data: data, sub: dqL ? 'Resultado' : f.agenda ? 'Agenda do câmbio' : 'Mercado', rotulo: comPais(rot(horaDe(f.em), f.agenda ? 'DADO' : 'MERCADO'), evL && evL.pais), manchete: semEmoji(f.titulo), blocos: bl, foto: foto };
   }
   // 09/12 (Diego): enviar o trecho do gráfico (Dia ou Semana) como imagem, com uma frase sobre o momento e o link do app
   var LEIS = ['O dólar da tela é igual para todos. O seu depende do que você precisa fazer, e quando.', 'Planejamento vale mais que a cotação.', 'Hedge: a capacidade de decidir o futuro antes que ele decida por você.'];
@@ -4178,6 +4235,8 @@
   // 21/12 (Diego: "deixar o Story como seria o post compartilhado"): o preparo do cartão é um só. O Story e a imagem de
   // Enviar saem do mesmo conteúdo, na mesma ordem; mudou aqui, muda nos dois.
   function prepararCartao(info) {
+    // "POR QUE O DÓLAR CAIU - 17/12": a data já está na linha do dia e o título não grita
+    if (/^\s*por que o d[óo]lar/i.test(info.manchete || '')) { var mq = info.manchete.replace(/\s+[-·]\s+\d{1,2}\/\d{1,2}\s*$/, '').trim(); if (!/[a-zà-ú]/.test(mq)) mq = mq.charAt(0) + mq.slice(1).toLowerCase(); info = Object.assign({}, info, { manchete: mq }); }
     // 12/12 (Diego): dado técnico ganha a tela "Por que é importante saber?" no fim da sequência
     if (info.tipo === 'texto' && /^\s*agenda do c[âa]mbio/i.test(info.manchete || '')) agendaDoPost(info);
     else if (info.tipo === 'texto' && /^\s*vi[ée]s para a abertura/i.test(info.manchete || '')) viesDoPost(info);
@@ -4677,16 +4736,34 @@
   // 15/12 (Diego): card aberto de um dado, melhor explicado: rótulo, título, número grande com selo, projeção e anterior
   // lado a lado, a leitura, "O que é...?", os textos de expectativa e resultado, e os botões No gráfico e Enviar.
   var MESES_RX = /\b(janeiro|fevereiro|março|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\b/i;
-  function textosDoEvento(data, titulo) {
-    var pal = function (x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').split(/[^a-z0-9]+/).filter(function (w) { return w.length >= 3 && !/^(dos|das|del|que|com|para|eua|novembro|dezembro|outubro|resultado)$/.test(w); }); };
-    var base = pal(titulo);
-    return textosDoDia(data).filter(function (t) { if (!/^(dado|expectativa-dado)$/.test(t.tipo)) return false; var w = pal(t.titulo); return base.filter(function (b) { return w.indexOf(b) >= 0; }).length >= 2; })
-      .sort(function (a, b) { return new Date(a.publicadoEm || a.criadoEm) - new Date(b.publicadoEm || b.criadoEm); });
+  // 22/12 (Diego: a confiança dos EUA saiu como "Brasil"): no mesmo dia podem sair dois dados de nome igual em países
+  // diferentes. O país de cada um manda: dado de um país nunca pega o texto, a foto nem o rótulo do outro.
+  function paisDoTexto(txt) { return RX_FORA.test(txt) ? 'FORA' : RX_CN.test(txt) ? 'CN' : paisDoAssunto(txt); }
+  function paisDoEvento(e) { return /^(US|BR|CN)$/.test(e.pais || '') ? e.pais : e.pais ? 'FORA' : paisDoTexto(e.titulo); }
+  function palavrasDoDado(x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter(function (w) { return w.length >= 3 && !/^(dos|das|del|que|com|para|eua|novembro|dezembro|outubro|resultado)$/.test(w); }); }
+  // o evento da agenda de que o texto fala: mesmo país e mais palavras em comum (no empate, o mais perto na hora)
+  function eventoDoTexto(t, agenda, comResultado) {
+    if (!t || !/^(dado|expectativa-dado)$/.test(t.tipo)) return null;
+    var pt = paisDoTexto(t.titulo) || paisDoTexto(String(t.texto || '').split('\n')[0]), w = palavrasDoDado(t.titulo), em = new Date(t.publicadoEm || t.criadoEm), melhor = null;
+    (agenda || []).forEach(function (e) {
+      if (comResultado && !e.resultado) return;
+      var n = palavrasDoDado(e.titulo).filter(function (b) { return w.indexOf(b) >= 0; }).length, pe = paisDoEvento(e); if (n < 2 || (pt && pe && pt !== pe)) return;
+      var q = { e: e, n: n + (!pt && pe === 'BR' ? .5 : 0), dt: Math.abs(em - new Date(e.em)) }; // sem país no título, o dado é daqui
+      if (!melhor || q.n > melhor.n || (q.n === melhor.n && q.dt < melhor.dt)) melhor = q;
+    });
+    return melhor && melhor.e;
+  }
+  function textosDoEvento(data, ev) {
+    var x = diaDaChave(data), ag = (x && x.d.agenda) || [ev], base = palavrasDoDado(ev.titulo), pe = paisDoEvento(ev);
+    return textosDoDia(data).filter(function (t) {
+      var w = palavrasDoDado(t.titulo); if (base.filter(function (b) { return w.indexOf(b) >= 0; }).length < 2) return false;
+      var e = eventoDoTexto(t, ag); return !!e && paisDoEvento(e) === pe;
+    }).sort(function (a, b) { return new Date(a.publicadoEm || a.criadoEm) - new Date(b.publicadoEm || b.criadoEm); });
   }
   function sinalPct(verbo, n) { var neg = /queda|caiu|recu|baix|desacel|negativ/i.test(verbo || ''), pos = /alta|subiu|avan|cresc|acel|positiv/i.test(verbo || ''); n = n.replace(/^\+/, ''); if (/^-/.test(n)) return '−' + n.slice(1); return (neg ? '−' : pos ? '+' : '') + n; }
   function detalheDado(ev, data) {
     var rr = ev.resultado || {}, fr = String(rr.frase || ''), m = /^(.*?)(?:de\s+)?([+-]?\d+(?:,\d+)?%)\s*([^,;(]*)/i.exec(fr); if (!m || m[1].length > 30) return null;
-    var txs = textosDoEvento(data, ev.titulo), res = txs.filter(function (t) { return t.tipo === 'dado'; }).pop(), exp = txs.filter(function (t) { return t.tipo === 'expectativa-dado'; }).pop();
+    var txs = textosDoEvento(data, ev), res = txs.filter(function (t) { return t.tipo === 'dado'; }).pop(), exp = txs.filter(function (t) { return t.tipo === 'expectativa-dado'; }).pop();
     var limpa = function (x) { return String(x || '').replace(/[*_]/g, '').replace(/[▲▼]/g, '').trim(); };
     var o = { num: sinalPct(m[1], m[2]), quando: m[3].trim(), txs: txs };
     var mes = MESES_RX.exec(ev.titulo || ''); o.rot = (mes ? maiuscula(mes[1]) + ' · ' : '') + (o.quando ? 'variação ' + o.quando.replace(/^no\s+/, 'no ') : 'resultado');
@@ -4755,7 +4832,7 @@
     if (tipo === 'tx') {
       var t = textosDoDia(data).filter(function (x) { return x.id === id; })[0]; if (!t) return;
       verNovidade('diego:texto:' + id, 'dg-' + id);
-      if (AG2 && t.tipo === 'dado') { var xd = diaDaChave(data), evd = xd && (xd.d.agenda || []).filter(function (e) { return e.resultado && textosDoEvento(data, e.titulo).some(function (y) { return y.id === t.id; }); })[0];
+      if (AG2 && t.tipo === 'dado') { var xd = diaDaChave(data), evd = xd && eventoDoTexto(t, xd.d.agenda, true);
         if (evd) { var fd = fatosDoDia(xd.d).filter(function (y) { return y.id === evd.id || y.textoId === t.id; })[0]; var fo2 = folhaDado2(evd, data, 'ft:' + data + ':' + evd.id, fd && fd.id); if (fo2) return fo2; } }
       var rtF = resultadoDoTexto(t, data);
       var mtF = !rtF && dolarDoTexto(t, data, horaDe(t.publicadoEm || t.criadoEm));

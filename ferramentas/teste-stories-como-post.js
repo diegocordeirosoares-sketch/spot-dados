@@ -7,6 +7,9 @@
 //  4b. a seta de "continua" aparece em todas as telas do assunto, menos na última; também nas imagens do Enviar;
 //  5. Enviar, de qualquer tela, leva o conjunto inteiro na ordem, com o mesmo conteúdo do Story;
 //  6. a lista "Hoje" (10h30, 12h, 15h) mantém o título no Story e na imagem.
+//  7. (22/12) o Story tem as cores e a hierarquia do post: sem lilás, mesma linha de cima (dia, hora, tipo e país), mesma foto,
+//     número grande também no índice em pontos e no dado que só vem no texto; o país é o do próprio dado;
+//  8. (22/12) na imagem do Enviar, nome e valor compridos não se sobrepõem nem são cortados, e o número do dado fica na capa.
 // Uso: APP=http://localhost:8765/app-previa/ node ferramentas/teste-stories-como-post.js (servidor local na raiz, porta 8765)
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
@@ -30,11 +33,15 @@ async function abrir(b, dia, tela, larga) {
   await p.click('#t-mesa'); await p.waitForTimeout(1000); await p.click('#p-mesa .me3-hero .me3-ver'); await p.waitForTimeout(600);
   return { ctx, p };
 }
+const rgb = c => (String(c).match(/[\d.]+/g) || []).map(Number);
+const lilas = c => { const [r, g, b, a] = rgb(c); return (a === undefined || a > .05) && b > 200 && b - g > 40 && b - r > 60; }; // #7EA2FF, #8FB0FF, #A9C0FF
 const ler = p => p.evaluate(() => {
   const e = document.querySelector('#ag3-st'); if (!e) return null; const c = e.querySelector('.st-c'), u = e.querySelector('.st-barras u'), h = e.querySelector('.st-c h3'), rot = e.querySelector('.st-rot').textContent, cx = c.getBoundingClientRect();
   const fim = Math.max(0, ...[...c.querySelectorAll('.st-mesa *')].map(x => x.getBoundingClientRect().bottom)), m = /Mesa · (\d+) de (\d+)/.exec(rot);
-  return { n: m ? +m[1] : 0, de: m ? +m[2] : 0, parte: u ? u.dataset.parte : '1/1', cheio: u ? parseFloat(u.style.width) : 100, barras: e.querySelectorAll('.st-barras > i').length, tit: h ? h.textContent : '', cont: (e.querySelector('.st-cont > .st-eti') || {}).textContent || '',
-    foto: (e.querySelector('.st-foto') || { style: {} }).style.backgroundImage || '', t: c.innerText.replace(/\s+/g, ' '), saber: !!e.querySelector('.st-saber'), audio: !!e.querySelector('.st-audio'), obj: !!e.querySelector('.ag3-obj'), dado: !!e.querySelector('.st-mesa:not(.st-texto)') && /* com texto do Diego, o texto fica no lugar do objetivo */ /dado divulgado/i.test((e.querySelector('.st-eti') || {}).textContent || ''), seta: !!e.querySelector('.st-segue svg') && e.querySelector('.st-segue').getBoundingClientRect().height > 10, sobra: Math.max(c.scrollHeight - c.clientHeight, Math.round(fim - cx.bottom)), fala: e.querySelector('.st-fala p').textContent };
+  const cs = new Set(); [e.querySelector('.st-topo'), c].forEach(q => q.querySelectorAll('*').forEach(x => { if (x.closest('.ag3-obj')) return; const k = getComputedStyle(x); cs.add(k.color); cs.add(k.backgroundColor); cs.add(k.borderLeftColor); cs.add(getComputedStyle(x, '::before').backgroundColor); }));
+  const num = e.querySelector('.st-num strong'), txt = q => q ? q.textContent.trim() : '';
+  return { cores: [...cs], eti: txt(e.querySelector('.st-eti')), num: txt(num), numPx: num ? parseFloat(getComputedStyle(num).fontSize) : 0, numCor: num ? getComputedStyle(num).color : '', selo: txt(e.querySelector('.st-selo')), n: m ? +m[1] : 0, de: m ? +m[2] : 0, parte: u ? u.dataset.parte : '1/1', cheio: u ? parseFloat(u.style.width) : 100, barras: e.querySelectorAll('.st-barras > i').length, tit: h ? h.textContent : '', cont: (e.querySelector('.st-cont > .st-eti') || {}).textContent || '',
+    foto: (e.querySelector('.st-foto') || { style: {} }).style.backgroundImage || '', t: c.innerText.replace(/\s+/g, ' '), saber: !!e.querySelector('.st-saber'), audio: !!e.querySelector('.st-audio'), obj: !!e.querySelector('.ag3-obj'), dado: !!e.querySelector('.st-mesa:not(.st-texto)') && /* com texto do Diego, o texto fica no lugar do objetivo */ / · Dado( ·|$)/.test((e.querySelector('.st-eti') || {}).textContent || ''), seta: !!e.querySelector('.st-segue svg') && e.querySelector('.st-segue').getBoundingClientRect().height > 10, sobra: Math.max(c.scrollHeight - c.clientHeight, Math.round(fim - cx.bottom)), fala: e.querySelector('.st-fala p').textContent };
 });
 async function andar(p) { const l = []; for (let i = 0; i < 70; i++) { const s = await ler(p); if (!s || !s.n) break; l.push(s); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(60); } return l; }
 const assunto = (l, rx) => { const a = l.find(s => rx.test(s.tit) && /^1\//.test(s.parte)); return a ? l.filter(s => s.n === a.n) : []; };
@@ -64,11 +71,23 @@ const deslizar = (p, dx) => p.evaluate(dx => { const el = document.querySelector
   ok(/China\. Hoje 10h30|Hoje 10h30/.test(ex) && /15h/.test(ex), 'Expectativa: a lista das horas mantém o título "Hoje"');
   // ---------- 3: nada rola nem corta ----------
   // (o Story do áudio não muda aqui e tem o próprio teste em teste-mesa-agenda-stories.js)
-  const vs = [['2026-12-21', G, l]]; await Promise.all([['2026-12-21', SE], ['2026-12-18', G], ['2026-12-18', SE], ['2026-12-15', G], ['2026-12-15', SE], ['2026-12-15', SE, 1], ['2026-12-18', SE, 1], ['2026-12-21', SE, 1]].map(async x => { vs.push([x[0] + (x[2] ? ' (letra mais larga)' : ''), x[1], await passeio(x[0], x[1], x[2])]); }));
+  const vs = [['2026-12-21', G, l]]; await Promise.all([['2026-12-21', SE], ['2026-12-18', G], ['2026-12-18', SE], ['2026-12-15', G], ['2026-12-15', SE], ['2026-12-15', SE, 1], ['2026-12-18', SE, 1], ['2026-12-21', SE, 1], ['2026-12-22', G], ['2026-12-22', SE, 1], ['2026-12-17', G], ['2026-12-17', SE, 1]].map(async x => { vs.push([x[0] + (x[2] ? ' (letra mais larga)' : ''), x[1], await passeio(x[0], x[1], x[2])]); }));
   vs.forEach(v => { const t = v[2].filter(s => !s.audio), r = t.filter(s => s.sobra > 1); ok(t.length > 8 && !r.length, v[0] + ' em ' + v[1].width + ' px: ' + t.length + ' telas sem rolar nem cortar' + (r.length ? ' · SOBRA: ' + r.map(s => (s.tit || s.cont) + ' ' + s.sobra).join(' | ') : '')); });
   // Story de dado sempre leva o Meu objetivo (regra do Diego), mesmo quando a letra ocupa mais espaço
   vs.forEach(v => { const ds = v[2].filter(s => s.dado && /^1\//.test(s.parte)), sem = ds.filter(d => !v[2].some(s => s.n === d.n && s.obj)); ok(!sem.length, v[0] + ' em ' + v[1].width + ' px: os ' + ds.length + ' dados levam o Meu objetivo' + (sem.length ? ' · SEM: ' + sem.map(s => s.tit).join(' | ') : '')); });
   ok(vs.some(v => v[2].some(s => s.dado && s.obj)), 'há dado sem texto do Diego nas edições fixas, com o Meu objetivo');
+  // ---------- 7: cores e hierarquia do post ----------
+  vs.forEach(v => { const r = v[2].filter(s => s.cores.some(lilas)); ok(!r.length, v[0] + ' em ' + v[1].width + ' px: nenhum lilás nos Stories' + (r.length ? ' · ' + r.map(s => s.tit + ' ' + s.cores.filter(lilas)).join(' | ') : '')); });
+  const de = (dia, rx) => assunto(vs.find(v => v[0] === dia && v[1] === G)[2], rx)[0] || { t: '', eti: '', num: '' };
+  const eua = de('2026-12-22', /^EUA: confiança do consumidor/), fgv = de('2026-12-22', /^Confiança do consumidor \(FGV\)/);
+  ok(eua.eti === 'Ter 22 dez · 12h14 · Dado · EUA', 'confiança dos EUA: a linha de cima diz EUA, como no post: ' + eua.eti);
+  ok(eua.num === '92,2' && eua.selo === 'Abaixo do esperado' && eua.numCor === 'rgb(61, 220, 132)' && eua.numPx >= 60, 'confiança dos EUA: 92,2 em destaque e em verde (abaixo do esperado): ' + [eua.num, eua.selo, eua.numCor, eua.numPx].join(' · '));
+  ok(/Pontos em dezembro 92,2/.test(eua.t) && /Esperado perto de 102 Antes 102,4/.test(eua.t) && !/Novembro 102,4/.test(eua.t), 'confiança dos EUA: esperado e antes ao lado, sem repetir na tabela: ' + eua.t.slice(0, 140));
+  ok(!/dado-brasil/.test(eua.foto) && fgv.eti === 'Ter 22 dez · 8h35 · Dado · Brasil' && fgv.num === '84,0', 'a da FGV segue como Brasil, com 84,0 em destaque: ' + fgv.eti + ' · ' + fgv.num);
+  for (const [dia, rx, n, selo, pais] of [['2026-12-17', /^Juros na Europa/, '2,75%', 'Dentro do esperado', ''], ['2026-12-18', /^Contas externas de novembro/, 'US$ 4,4 bi', 'Dentro do esperado', 'Brasil'], ['2026-12-21', /^Zona do euro/, '−16,1', 'Acima do esperado', 'Zona do euro'], ['2026-12-15', /^IGP-10/, '+0,65%', 'Abaixo do esperado', 'Brasil']]) {
+    const q = de(dia, rx); ok(q.num === n && q.selo === selo && (!pais || q.eti.endsWith(' · ' + pais)), dia + ': ' + n + ' em destaque, com o selo e o país: ' + [q.eti, q.num, q.selo].join(' | ')); }
+  const rel = assunto(vs.find(v => v[0] === '2026-12-17' && v[1] === G)[2], /Relatório do Banco Central$/); ok(rel.length && !rel.some(s => s.num) && !/▲ Alta de 1,7%/.test(rel.map(s => s.t).join(' ')), 'relatório com vários assuntos continua lista, sem número escolhido a esmo');
+  const pq = vs.find(v => v[0] === '2026-12-17' && v[1] === G)[2].filter(s => /^por que o d/i.test(s.tit)); ok(pq.length > 2 && pq.every(s => !/\d\d\/\d\d|POR QUE/.test(s.tit) && /faixas\//.test(s.foto) && /^−/.test(s.num)), '"Por que o dólar": faixa do Franklin, título sem grito nem data, número como no post');
   // ---------- 4: o toque passa a tela, o deslizar passa o assunto ----------
   const { ctx, p } = await abrir(b, '2026-12-21', G);
   let a = await irAte(p, /Balança comercial/); ok(a && /^1\/2$/.test(a.parte) && /explico o que é/.test(a.fala), 'na primeira tela, o $pot avisa que a explicação vem ao tocar: ' + (a && a.fala));
@@ -94,6 +113,25 @@ const deslizar = (p, dx) => p.evaluate(dx => { const el = document.querySelector
   await irAte(p, /Focus · resultado/); e = await enviar(); ok(setasOk(e.f), 'imagens do Focus (o quadro das projeções é a capa): seta em todas, menos na última: ' + JSON.stringify(e.f.setas));
   await irAte(p, /Expectativa do dólar/); e = await enviar(); T = e.q ? e.q.telas : [];
   ok(T.some(t => t.pecas.some(q => /^hoje$/i.test((q.tx || '').trim()))), 'imagem da Expectativa: a lista das horas mantém o título "Hoje"');
-  await ctx.close(); await b.close();
+  await ctx.close();
+  // ---------- 8: as imagens do Enviar ----------
+  const desenhos = () => { const f = CanvasRenderingContext2D.prototype.fillText; window.__tx = []; CanvasRenderingContext2D.prototype.fillText = function (t, x, y) { const w = this.measureText(t).width, e = this.textAlign === 'right' ? x - w : this.textAlign === 'center' ? x - w / 2 : x; window.__tx.push({ c: this.canvas, t: String(t), x0: e, x1: e + w, y: y, h: parseFloat((/(\d+(?:\.\d+)?)px/.exec(this.font) || [0, 30])[1]) }); return f.apply(this, arguments); }; };
+  const colisoes = () => { const l = window.__tx.filter(q => q.c.width === 1080 && q.c.height === 1920 && q.t.trim()), r = []; l.forEach((a, i) => { if (a.x1 > 1080) r.push('passa da borda: ' + a.t); l.slice(i + 1).forEach(b => { if (a.c === b.c && a.t !== b.t && Math.abs(a.y - b.y) < Math.min(a.h, b.h) * .6 && a.x0 < b.x1 - 4 && b.x0 < a.x1 - 4) r.push(a.t + ' × ' + b.t); }); }); return [...new Set(r)].slice(0, 5); };
+  for (const [dia, rxs] of [['2026-12-18', [/^Expectativa · Contas externas/, /^Contas externas/]], ['2026-12-17', [/^Juros na Europa/, /Relatório do Banco Central$/]], ['2026-12-22', [/^EUA: confiança do consumidor/]]]) {
+    const { ctx, p } = await abrir(b, dia, G);
+    await p.evaluate(() => { const o = SpotCartaoImagem.stories; SpotCartaoImagem.stories = function (info, f) { const r = o.apply(this, arguments); if (f !== 'feed') r.then(() => { window.__seq = window.__spotSeq; window.__info = info; }); return r; }; });
+    await p.evaluate(desenhos);
+    const achados = []; for (let i = 0; i < 70; i++) { const s = await ler(p); if (!s || !s.n) break;
+      const rx = /^1\//.test(s.parte) && rxs.find(x => x.test(s.tit));
+      if (rx) { achados.push(s.tit); await p.evaluate(() => { window.__seq = null; window.__tx = []; }); await p.click('#ag3-st [data-st-enviar]'); const q = await p.waitForFunction(() => window.__seq, null, { timeout: 15000 }).then(h => h.jsonValue()).catch(() => null);
+        await p.waitForSelector('#folha img[src^="blob:"]', { timeout: 9000 }).catch(() => {}); const c = await p.evaluate(colisoes), t = await p.evaluate(() => window.__tx.map(q => q.t)), inf = await p.evaluate(() => ({ pais: window.__info.rotulo, atual: window.__info.atual || '' }));
+        ok(!c.length, 'imagem de "' + s.tit + '": nada se sobrepõe nem sai da borda' + (c.length ? ' · ' + c.join(' | ') : ''));
+        if (s.num) ok(inf.atual === s.num && t.includes(s.num) && q.telas[0].pecas.length > 0, 'imagem de "' + s.tit + '": o mesmo número do Story, na capa: ' + inf.atual);
+        if (/^EUA: conf/.test(s.tit)) ok(/EUA$/.test(inf.pais) && !t.some(x => /Brasil/.test(x)), 'imagem da confiança dos EUA: país certo: ' + inf.pais);
+        await p.click('#folha [data-fechar]'); await p.waitForTimeout(400); }
+      await p.keyboard.press('ArrowRight'); await p.waitForTimeout(60); }
+    ok(achados.length === rxs.length, dia + ': imagens conferidas: ' + achados.join(' | ')); await ctx.close();
+  }
+  await b.close();
   console.log(falhas ? '\n' + falhas + ' falha(s)' : '\ntudo ok'); process.exit(falhas ? 1 : 0);
 })();
