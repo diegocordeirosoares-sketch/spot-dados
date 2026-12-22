@@ -11,14 +11,6 @@ on:
         description: 'Mandar para o TestFlight'
         type: boolean
         default: false
-      base:
-        description: 'Só para build de TESTE: endereço que o app abre (ex.: https://app.mesadecambio.com.br/app-previa/). Vazio = app de sempre'
-        type: string
-        default: ''
-      versao:
-        description: 'Versão do build (vazio = a do projeto)'
-        type: string
-        default: ''
 permissions:
   contents: write
 concurrency:
@@ -180,9 +172,7 @@ jobs:
           xcodebuild -project ios/Spot.xcodeproj -scheme Spot -configuration Release -destination 'generic/platform=iOS' \
             -archivePath build/Spot.xcarchive DEVELOPMENT_TEAM=$APPLE_TEAM_ID CURRENT_PROJECT_VERSION=${{ github.run_number }} \
             CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Apple Distribution" OTHER_CODE_SIGN_FLAGS="--keychain $SPOT_KEYCHAIN" \
-            SPOT_PERFIL_APP="$SPOT_PERFIL_APP" SPOT_PERFIL_WIDGET="$SPOT_PERFIL_WIDGET" TARGETED_DEVICE_FAMILY=1,2 \
-            SPOT_BASE="${{ inputs.base }}" ${{ inputs.versao != '' && format('MARKETING_VERSION={0}', inputs.versao) || '' }} archive | tail -60
-          echo "Endereço que o app abre: $(/usr/libexec/PlistBuddy -c 'Print :SpotBase' build/Spot.xcarchive/Products/Applications/Spot.app/Info.plist || echo vazio)"
+            SPOT_PERFIL_APP="$SPOT_PERFIL_APP" SPOT_PERFIL_WIDGET="$SPOT_PERFIL_WIDGET" TARGETED_DEVICE_FAMILY=1,2 archive | tail -60
           # 14/12 (iPad): desde a 1.0.1 (build com Duo corrigido) o app é de iPhone e iPad. Sem o iPad o app abre pequeno no iPad
           # (modo de compatibilidade) e some da busca da loja do iPad
           FAM=$(/usr/libexec/PlistBuddy -c "Print :UIDeviceFamily" build/Spot.xcarchive/Products/Applications/Spot.app/Info.plist); echo "UIDeviceFamily: $FAM"
