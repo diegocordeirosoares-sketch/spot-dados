@@ -61,7 +61,7 @@ const ptsDe = (dia, ate) => SER[dia].filter(x => x[0] <= ate).map(x => ({ em: di
   }
   const I16 = [393, 759], SE = [375, 647], D11 = '2026-12-11', D17 = '2026-12-17', D18 = '2026-12-18', D21 = '2026-12-21';
   const cabe = (r, n) => { ok(r.rola <= 1 && r.fim <= r.doca + 1 && !r.vaza && r.area >= 100 && !r.cortada, n + ': sem rolar nem cortar, linha do gráfico com ' + r.area + ' px de altura (gráfico ' + r.graf + ')'); ok(r.topoSpot >= -1, n + ': a plaquinha do $pot aparece inteira'); ok(r.conversa, n + ': a conversa do $pot continua embaixo'); };
-  const tem = (r, a, n) => { ok(r.analise === a.texto && r.linhas <= 5 && !r.lis, n + ': a resposta, inteira, em ' + r.linhas + ' linhas'); ok(r.hora === (a.fechamento ? 'análise do fechamento' : 'análise das ' + a.em.slice(11, 13).replace(/^0/, '') + 'h' + a.em.slice(14, 16).replace('00', '')), n + ': diz de quando ela é (' + r.hora + ')'); };
+  const tem = (r, a, n) => { ok(r.analise === a.texto && r.linhas <= 5 && !r.lis, n + ': a resposta, inteira, em ' + r.linhas + ' linhas'); ok(r.hora === (a.fechamento ? 'observações do fechamento' : 'observações das ' + a.em.slice(11, 13).replace(/^0/, '') + 'h' + a.em.slice(14, 16).replace('00', '')), n + ': diz de quando ela é (' + r.hora + ')'); };
   const T = [];
   // cada resposta 20 minutos depois de escrita, no 16 e no SE
   const FT = { '2026-12-21T10:00': '1-dia-calmo-10h', '2026-12-18T11:30': '2-dia-calmo-11h30', '2026-12-17T10:00': '3-dia-forte-10h', '2026-12-17T17:50': '4-dia-forte-fechamento' };

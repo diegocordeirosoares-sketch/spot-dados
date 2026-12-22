@@ -899,10 +899,11 @@
     // um "Por que o dólar..." mais novo que a análise passa na frente dela
     return r.a && !r.a.fechamento && t && new Date(t.publicadoEm || t.criadoEm) > new Date(r.a.em) ? {} : r;
   }
-  function horaAnalise(a) { return a.fechamento ? 'análise do fechamento' : 'análise das ' + horaDe(a.em).replace(/h00$/, 'h'); }
+  // 22/12 (Diego): "observações", nunca "análise": ele é assessor, não analista. Vale para todo texto que a pessoa lê
+  function horaAnalise(a) { return a.fechamento ? 'observações do fechamento' : 'observações das ' + horaDe(a.em).replace(/h00$/, 'h'); }
   function porQueAg3(d) {
     var an = analiseAg3(d); if (an.a) return '<p class="ag3-mot-f ag3-an" data-ag3-analise="' + esc(an.a.em) + '">' + esc(an.a.texto) + '</p>';
-    var nota = an.virou ? '<p class="ag3-an-nota">O dólar mudou depois da ' + esc(horaAnalise(an.virou)) + '.</p>' : '';
+    var nota = an.virou ? '<p class="ag3-an-nota">O dólar mudou depois das ' + esc(horaAnalise(an.virou)) + '.</p>' : '';
     var ms = motivosDoDia(d);
     if (ms.length) return '<ul class="ag3-mot">' + ms.map(function (m) { return '<li><b>' + esc(m.rot) + '</b> ' + esc(m.txt) + '</li>'; }).join('') + '</ul>';
     var c = d.cotacao || {}, v = L.variacao(c), sg = sinal(v), fechado = mercadoParado(d), lado = v == null || Math.abs(v) < 0.30;

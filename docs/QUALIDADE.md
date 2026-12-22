@@ -103,7 +103,8 @@ Vale para toda sequência de imagens (Stories 1080x1920 e feed 1080x1350) feita 
 - Diego: o bloco precisa responder a pergunta, com contexto, dado e interpretação, também quando a causa está fora da agenda. Não pode parecer robô nem ficar enorme.
 - Motivo primeiro, depois o dado. Causa provável leva "pode" ou "costuma". Sem causa clara, a resposta diz isso e conta o que o mercado espera. Até 180 letras na Agora; o complemento (até 320) e as fontes ficam no Story.
 - Vem de análise publicada com `publicar_hoje.py analise` (campo `analises` do `hoje.json`). O comando pede duas fontes e recusa construção usada nos últimos 30 pregões.
-- O app mostra a hora da análise e a tira da tela se o dólar virar depois dela, se ela passar de 4 horas ou se sair um "Por que o dólar..." mais novo. Aí ficam os motivos publicados ou como o dólar está. **Nunca** montar resposta com molde nem deduzir motivo no app.
+- Na tela ela se chama "observações das 15h30", nunca "análise" nem "analista" (Diego, 22/12: ele é assessor, não analista).
+- O app mostra a hora dela e a tira da tela se o dólar virar depois dela, se ela passar de 4 horas ou se sair um "Por que o dólar..." mais novo. Aí ficam os motivos publicados ou como o dólar está. **Nunca** montar resposta com molde nem deduzir motivo no app.
 - **Teste obrigatório:** `ferramentas/teste-analise-do-dia.js` (15 respostas de quatro pregões reais).
 
 ## O @ e a conta (22/12/2026)
