@@ -22,7 +22,17 @@
       "criadoEm": "2026-12-22T07:00:46-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-22T07:00:46-03:00"
+    },
+    {
+      "id": "20261222-070048-agenda-5ad5",
+      "tipo": "agenda",
+      "titulo": "Agenda do câmbio da terça-feira - 22/12",
+      "texto": "*AGENDA DO CÂMBIO DA TERÇA-FEIRA - 22/12*\n\n• *08:00* - Confiança do consumidor (FGV)\n• *12:00* - EUA: confiança do consumidor (Conference Board)\n\n*Na semana:* amanhã tem inflação nos EUA (PCE) e IPCA-15; sexta, 25/12, é Natal",
+      "resumo": "8h confiança do consumidor (FGV); 12h confiança do consumidor nos EUA",
+      "criadoEm": "2026-12-22T07:00:48-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-22T07:00:48-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-22T07:00:46-03:00"
+  "atualizadoEm": "2026-12-22T07:00:48-03:00"
 }
