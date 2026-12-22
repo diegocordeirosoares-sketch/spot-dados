@@ -4222,28 +4222,12 @@ body.em-web.ag3 #p-agora .ag3-taxa{display:block;margin:0;padding:6px 4px 0;bord
 body.em-web.ag3 #p-agora .ag3-taxa>*:not(.ag3-n){text-align:left}
 body.em-web.ag3 #p-agora .ag4-l0{display:flex;align-items:center;justify-content:space-between;font:500 15px/1.2 Manrope,system-ui,sans-serif;color:#D7DADE}
 body.em-web.ag3 #p-agora .ag4-l0 b{font-weight:500}
-body.em-web.ag3 #p-agora .ag4-resumo{display:inline-flex;align-items:center;gap:4px;margin:-12px -4px -12px 0;padding:12px 4px;border:0;background:none;color:#8FB0FF;font:600 14px/1.2 Manrope,system-ui,sans-serif;cursor:pointer}
-body.em-web.ag3 #p-agora .ag4-resumo .ag2-seta,body.em-web.ag3 #p-agora .ag4-al .ag2-seta{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 body.em-web.ag3 #p-agora .ag4-l1{display:flex;align-items:center;gap:16px;margin-top:4px}
 body.em-web.ag3 #p-agora .ag4-l1 .ag3-v b{font-size:17px}
 body.em-web.ag3 #p-agora .ag4-quando{margin-top:4px;font:400 13px/1.3 Manrope,system-ui,sans-serif;color:#A3A9B0}
 /* pé do gráfico: alerta em destaque e o botão do + e do enviar */
 .fig .aviso-ponta{fill:#F5C542;opacity:.95}
 body.em-web.ag3 #p-agora .ag3-leg{width:100%;justify-content:space-between}
-body.em-web.ag3 #p-agora .ag4-acoes{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
-body.em-web.ag3 #p-agora .ag4-al{position:relative;display:flex;align-items:center;gap:10px;min-width:0;height:44px;margin:0;padding:0 14px 0 0;border:0;border-radius:22px;background:rgba(245,197,66,.10);box-shadow:inset 0 0 0 1.5px #F5C542;color:#F5C542;font:600 16px/1 Manrope,system-ui,sans-serif;white-space:nowrap;cursor:pointer}
-body.em-web.ag3 #p-agora .ag4-al.ag4-novo{box-shadow:inset 0 0 0 1px rgba(245,197,66,.6)}
-body.em-web.ag3 #p-agora .ag4-ic{position:relative;flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #F5C542}
-body.em-web.ag3 #p-agora .ag4-ic svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
-body.em-web.ag3 #p-agora .ag4-al-t em{margin-left:7px;font-style:normal;font-size:13px;opacity:.85}
-body.em-web.ag3 #p-agora .ag4-al .graf-n{top:-4px;right:-4px}
-body.em-web.ag3 #p-agora .ag4-duo{flex:none;display:flex;height:44px;border-radius:22px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
-body.em-web.ag3 #p-agora .ag4-duo button{position:relative;display:grid;place-items:center;width:46px;height:44px;margin:0;padding:0;border:0;background:none;color:#F2F3F4;cursor:pointer}
-body.em-web.ag3 #p-agora .ag4-duo button+button:before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:1px;background:rgba(255,255,255,.16)}
-body.em-web.ag3 #p-agora .ag4-duo i{width:18px;height:18px;border:0;margin:0}
-body.em-web.ag3 #p-agora .ag4-duo i:before,body.em-web.ag3 #p-agora .ag4-duo i:after{width:15px;height:1.9px}
-body.em-web.ag3 #p-agora .ag4-duo svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-@media(max-width:380px){body.em-web.ag3 #p-agora .ag4-al{font-size:15px;gap:8px}body.em-web.ag3 #p-agora .ag4-duo button{width:42px}}
 /* embaixo do cartão: o texto do "Por que mexeu?", aberto, na largura toda */
 body.em-web.ag3 #p-agora .ag3-pq{margin:14px 0 0}
 body.em-web.ag3 #p-agora .ag3-larga .ag3-an{padding-top:0;font-size:15.5px}
@@ -4259,7 +4243,7 @@ body.em-web.ag3 #p-agora .ag3-pq.ag3-aperta .cv-linha:not(.cv-pensa){display:blo
 body.em-web.ag3 #p-agora .ag3-pq.ag3-aperta .cv-linha:not(.cv-pensa) .cv-rot{display:inline-flex;margin:0 8px 0 0}
 body.em-web.ag3 #p-agora .ag3-pq.ag3-aperta .cv-linha:not(.cv-pensa) .cv-txt{display:inline}
 body.em-web.ag3 #p-agora .ag3-pq.ag3-aperta .ag3-ent{margin-top:4px;padding:0}
-body.em-web.ag3 #p-agora .ag3-pq.ag3-aperta2~.ag3-obj{margin-top:8px;padding-top:10px;padding-bottom:10px;gap:6px}
+body.em-web.ag3 #p-agora .ag3-pq.ag3-aperta2~.ag3-obj{margin-top:8px}
 body.em-web.ag3 #p-agora .ag3-pq.ag3-aperta2 .cv-txt{font-size:14px!important}
 /* foto da pessoa no Perfil */
 .pf-foto{display:flex;align-items:center;gap:10px;margin:12px 0 2px;padding:0 0 10px;border-bottom:1px solid #ECE9E3}
@@ -4275,14 +4259,51 @@ body.em-web.ag3 #p-agora .ag3-pq.ag3-aperta2 .cv-txt{font-size:14px!important}
 .pf-zoom{display:block;width:220px;margin:0 auto 14px;accent-color:#2F6BFF}
 /* fechamento com análise longa: o "Ver resumo" já está no alto e a taxa também; aqui fica só o convite */
 body.em-web.ag3 #p-agora .ag3-pq.ag3-aperta2 .ag2-pregao small,body.em-web.ag3 #p-agora .ag3-pq.ag3-aperta2 .ag2-pregao em{display:none}
+/* pé do gráfico: o alerta sozinho, no meio, de contorno fino (a referência do Diego) */
+body.em-web.ag3 #p-agora .ag4-acoes{display:flex;justify-content:center;margin-top:7px}
+body.em-web.ag3 #p-agora .ag4-al{--am:#DDB23C;position:relative;display:flex;align-items:center;gap:12px;min-width:0;height:30px;margin:2px 0;padding:0 12px 0 0;border:0;border-radius:15px;background:none;box-shadow:inset 0 0 0 1px rgba(221,178,60,.7);color:var(--am);font:500 13.5px/1 Manrope,system-ui,sans-serif;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+body.em-web.ag3 #p-agora .ag4-al:before{content:"";position:absolute;inset:-7px -6px}
+body.em-web.ag3 #p-agora .ag4-ic{position:relative;flex:none;display:grid;place-items:center;width:34px;height:34px;margin:-2px 0 -2px -2px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--am)}
+body.em-web.ag3 #p-agora .ag4-ic svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+body.em-web.ag3 #p-agora .ag4-al .ag2-seta{width:10px;height:10px;margin-left:-4px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+body.em-web.ag3 #p-agora .ag4-al-t em{margin-left:6px;font-style:normal;font-size:12px;opacity:.85}
+body.em-web.ag3 #p-agora .ag4-al .graf-n{top:-5px;right:-5px}
+/* a seta do "Por que mexeu?", sem texto, leva aos Stories da Mesa */
+body.em-web.ag3 #p-agora .ag3-pq-h{justify-content:flex-start;gap:10px}
+body.em-web.ag3 #p-agora .ag3-pq-h>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.em-web.ag3 #p-agora .ag4-ir{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:-14px -10px -14px auto;padding:0;border:0;background:none;color:#A3A9B0;cursor:pointer}
+body.em-web.ag3 #p-agora .ag4-ir .ag2-seta{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+/* o período se troca no "?"; embaixo do gráfico fica só a volta */
+body.em-web.ag3 #p-agora .fita-seg{display:none!important}
+body.em-web.ag3 #p-agora .fita-semana.per-aberto>span,body.em-web.ag3 #p-agora .fita-semana.per-aberto>b{visibility:visible}
+body.em-web.ag3 #p-agora .ag4-dia{flex:none;margin:-12px 0;padding:12px 0 12px 12px;border:0;background:none;color:#8FB0FF;font:600 13px/1.2 Manrope,system-ui,sans-serif;cursor:pointer}
+/* a escolha do "?" */
+.q4-fundo{position:fixed;inset:0;z-index:9000;background:rgba(5,7,9,.45);animation:q4f .16s ease-out}
+.q4{position:absolute;width:min(316px,calc(100vw - 24px));padding:14px 14px 6px;border-radius:20px;background:#FBFAF7;color:#17191B;box-shadow:0 18px 50px rgba(0,0,0,.5);animation:q4 .18s ease-out}
+.q4:before{content:"";position:absolute;left:calc(var(--q4-bico,50%) - 7px);top:-6px;width:14px;height:14px;border-radius:3px;background:#FBFAF7;transform:rotate(45deg)}
+.q4>p{margin:0 0 10px;font:600 15px/1.3 Manrope,system-ui,sans-serif}
+.q4 .fita-seg{display:flex!important;gap:2px;margin:0 0 6px;padding:3px;border:0;border-radius:13px;background:#ECE9E3}
+.q4 .fita-seg button{flex:1;min-height:38px;padding:0;border:0;border-radius:10px;background:none;color:#4A4D50;font:600 13.5px/1 Manrope,system-ui,sans-serif;cursor:pointer}
+.q4 .fita-seg button[aria-pressed="true"]{background:#fff;color:#17191B;box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.q4-l{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 2px;border:0;border-top:1px solid #ECE9E3;background:none;color:#17191B;text-align:left;cursor:pointer}
+.q4 .fita-seg+.q4-l{border-top:0}
+.q4-l svg{flex:none;width:20px;height:20px;fill:none;stroke:#4A4D50;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.q4-l b{display:block;font:600 14.5px/1.3 Manrope,system-ui,sans-serif}
+.q4-l small{display:block;font:400 12.5px/1.3 Manrope,system-ui,sans-serif;color:#6E6A62}
+@keyframes q4{from{opacity:0;transform:translateY(-6px)}}@keyframes q4f{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.q4,.q4-fundo{animation:none}}
+/* taxa menor */
+body.em-web.ag3 #p-agora .ag4-l1{margin-top:2px;gap:14px}
+body.em-web.ag3 #p-agora .ag4-l1 .ag3-n{font-size:36px;letter-spacing:-.9px}
+body.em-web.ag3 #p-agora .ag4-l1 .ag3-n small{font-size:13px!important;margin-top:3px}
+body.em-web.ag3 #p-agora .ag4-l1 .ag3-v b{font-size:15px}
 body.em-web.ag3 #p-agora .ag2-stats .stats{row-gap:0;padding-bottom:0}
 body.em-web.ag3 #p-agora .ag2-stats .stats-nota{margin:0;padding:4px 0 0}
 body.em-web.ag3 #p-agora #fig svg text.ano-ext-t{paint-order:stroke;stroke:#1A1E23;stroke-width:4px;stroke-linejoin:round}
 /* último passo antes de rolar: o cartão do objetivo e os vãos do cartão de cima ficam mais baixos */
 body.em-web.ag3 #p-agora .ag3-pq.ag3-aperta3{margin-top:6px}
 body.em-web.ag3 #p-agora .ag3-pq.ag3-aperta3 .ag3-pq-c{margin-top:4px}
-body.em-web.ag3 #p-agora .ag3-pq.ag3-aperta3~.ag3-obj{padding-top:8px;padding-bottom:8px;gap:2px}
-body.em-web.ag3 #p-agora .ag3-pq.ag3-aperta3~.ag3-obj .ag3-obj-v{font-size:24px!important}
+body.em-web.ag3 #p-agora .ag3-pq.ag3-aperta3~.ag3-obj{padding-top:7px;padding-bottom:7px}
 body.em-web.ag3 #p-agora .ag-bloco:has(~.ag3-aperta3){padding-bottom:10px}
 /* iPad e telas largas: o cartão é mais estreito que o alto, então o alto fica solto e o cartão ganha os quatro cantos */
 @media(min-width:600px){
@@ -4290,3 +4311,7 @@ body.em-web.ag3:not(.tela-simples):has(#p-agora:not([hidden])) .popup-header{mar
 body.em-web.ag3 #p-agora .ag-bloco{margin-top:6px;padding-top:14px;border-radius:26px;background:var(--ag4-fundo)!important;background-size:100% 100%!important;background-position:0 0!important}
 }
 @media(max-width:380px){body.em-web.ag3 .popup-header .ag3-slot .sw{margin-left:8px}}
+/* 22/12 (Diego, foto do pregão): o Meu objetivo fica mais baixo sempre, para sobrar lugar ao texto do "Por que mexeu?" */
+body.em-web.ag3 #p-agora .ag3-obj{padding-top:10px;padding-bottom:10px;gap:3px}
+body.em-web.ag3 #p-agora .ag3-obj .ag3-obj-v{font-size:24px!important}
+body.em-web.ag3 #p-agora .ag3-obj .ag3-obj-l{gap:3px}

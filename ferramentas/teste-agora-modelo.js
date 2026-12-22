@@ -1,7 +1,8 @@
 // 22/12/2026 (Diego): a Agora no modelo que ele desenhou. Confere, no iPhone SE, 16 e 16 Pro Max:
 // o $pot entre a marca e o (?); a foto da pessoa no canto (sem foto, "Olá, Diego", nunca uma bolinha vazia); a data fora do
 // alto e junto da cotação; "Fechou ontem" e a variação fora do gráfico; no gráfico só a linha amarela do alerta, sem quadrinho;
-// embaixo dele a pílula do alerta e um botão só com o + e o enviar, em todos os períodos; "Por que mexeu?" abaixo do gráfico e
+// embaixo dele só o alerta, centralizado; o (?) abre a escolha com o período, mínima e máxima, o enviar e a ajuda; ao lado do
+// "Por que mexeu?" a seta sem texto que leva aos Stories da Mesa; o texto fica abaixo do gráfico, cabe com ~180 letras, e
 // o Meu objetivo por último, tudo sem rolar; a foto escolhida no Perfil fica só no aparelho; no app do iPhone a opção da foto
 // só existe no build com permissão de câmera; antes das 9h a variação é a do último pregão, e não 17h contra 18h de ontem.
 // Uso: (python3 -m http.server 8765 &) ; node ferramentas/teste-agora-modelo.js     FOTOS=pasta guarda as telas
@@ -22,7 +23,7 @@ const linha = (dia, ate) => { const l = []; for (let m = 540; m <= Math.min(ate,
     if (manha) { F.agenda = []; F.linhaDoTempo = []; D.textos = []; F.resumo = null; Object.assign(F.cotacao, { valor: 5.656, fechamentoAnterior: 5.656, variacaoPct: null, observadoEm: '2026-12-21T17:00:00-03:00' });
       F.fechamento = { data: '2026-12-21', itens: [{ id: 'usd', nome: 'Dólar à vista', valor: 5.656, casas: 3, variacaoPct: o.pub === undefined ? -0.42 : o.pub }] }; }
     else { F.fechamento = null; F.linhaDoTempo = F.linhaDoTempo.filter(x => Date.parse(x.em) <= now); F.agenda.forEach(a => { if (a.resultado && Date.parse(a.resultado.em) > now) a.resultado = null; }); D.textos = D.textos.filter(t => Date.parse(t.publicadoEm || t.criadoEm || t.em) <= now); }
-    D.audio = null;
+    D.audio = null; if (o.analise) F.analises = [o.analise];
     const hoje = manha ? [] : linha(dia, M), ontem = linha('2026-12-21', 1080), U = hoje[hoje.length - 1];
     const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: FOTOS ? 2 : 1, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
     ctx.on('request', r => { const d = r.postData(); if (d) rede.push(d); });
@@ -46,7 +47,7 @@ const linha = (dia, ate) => { const l = []; for (let m = 540; m <= Math.min(ate,
     return { marca: R('.marca-bt') || R('.popup-header .marca'), spot: R('.popup-header #spot-slot .sw-botao'), aj: R('.popup-header .cab-ajuda'), eu: R(eu), euTxt: eu ? eu.textContent.trim() : '', euImg: !!(eu && eu.querySelector('img') && eu.querySelector('img').naturalWidth), dia: vis(q('.popup-header .cab-dia')), falar: vis(q('.popup-header .cab-falar')),
       n: R('.ag3-n'), v: R('.ag4-l1 .ag3-v'), vTxt: (q('.ag4-l1 .ag3-v') || {}).textContent || '', quando: (q('.ag4-quando') || {}).textContent || '', qd: R('.ag4-quando'), fig: R('#fig'), graf: (q('#p-agora .fita-graf') || {}).innerText || '',
       tags: [...document.querySelectorAll('#fig .aviso-tag')].filter(vis).length, al: document.querySelectorAll('#fig .aviso-lin').length, cor: q('#fig .aviso-lin') ? getComputedStyle(q('#fig .aviso-lin')).stroke : '',
-      pil: R('.ag4-al'), pilTxt: (q('.ag4-al-t') || {}).textContent || '', duo: R('.ag4-duo'), bts: [...document.querySelectorAll('.ag4-duo button')].filter(vis).length, soltos: [...document.querySelectorAll('#p-agora .graf-env, #p-agora .graf-alerta:not(.ag4-al), #p-agora .per-dobra')].filter(vis).length,
+      pil: R('.ag4-al'), pilTxt: (q('.ag4-al-t') || {}).textContent || '', ac: R('.ag4-acoes'), nPx: q('.ag3-n') ? parseFloat(getComputedStyle(q('.ag3-n')).fontSize) : 0, ir: R('.ag3-pq-h [data-ag3-mesa]'), irTxt: ((q('.ag3-pq-h [data-ag3-mesa]') || {}).textContent || '').trim(), resumo: /Ver resumo/.test(q('#p-agora').innerText), seg: [...document.querySelectorAll('#p-agora .fita-seg')].filter(vis).length, mais: [...document.querySelectorAll('#p-agora .stats-dobra, #p-agora [data-graf-env]')].filter(vis).length, soltos: [...document.querySelectorAll('#p-agora .graf-env, #p-agora .graf-alerta:not(.ag4-al), #p-agora .per-dobra')].filter(vis).length,
       pq: R('.ag3-pq'), pqTxt: (q('.ag3-pq-t') || {}).textContent || '', cv: (q('#conversa .cv-txt') || {}).textContent || '', leg: (q('.leg-ontem') || {}).textContent || '', obj: R('.ag3-obj'), rod: R('#p-agora .rodape'), doca: R('.doca .tabbar'), rola: rol.scrollHeight - rol.clientHeight, vaza: [...document.querySelectorAll('#p-agora *, .popup-header *')].filter(e => vis(e) && !e.closest('.sr') && !e.closest('#spot-slot') && e.getBoundingClientRect().right > innerWidth + 1).length };
   });
   const foto = async (p, n) => { if (FOTOS) { fs.mkdirSync(FOTOS, { recursive: true }); await p.screenshot({ path: path.join(FOTOS, n + '.png') }); } };
@@ -57,28 +58,48 @@ const linha = (dia, ate) => { const l = []; for (let m = 540; m <= Math.min(ate,
     // a bolinha das novidades não cobre o visor, e a plaquinha da antena não encosta na borda do cartão nem quando ele flutua
     const top = await p.evaluate(async () => { const cab = document.querySelector('.popup-header').getBoundingClientRect().top, R = e => e.getBoundingClientRect(), s = document.querySelector('#spot-slot .sw-botao'), n = document.querySelector('#spot-slot .spot-n'); let menor = 1e9, corpo = null;
       const vis = [...s.querySelectorAll('svg *')].filter(e => { const r = R(e); return r.width > 3 && r.height > 3 && !e.closest('defs') && !/^(g|svg)$/i.test(e.tagName) && !/halo/.test(e.getAttribute('class') || ''); });
-      const nums = [...s.querySelectorAll('svg text')].filter(e => /%/.test(e.textContent) && R(e).width > 3);
-      for (let i = 0; i < 12; i++) { vis.forEach(e => { menor = Math.min(menor, R(e).top); }); await new Promise(f => setTimeout(f, 250)); }
-      const a = n && R(n), cobre = !!a && nums.some(e => { const b = R(e); return a.right > b.left - 1 && a.left < b.right && a.bottom > b.top && a.top < b.bottom; });
-      return { folga: menor - cab, bolinha: a ? n.textContent : '', cobre, nums: nums.length, marca: a ? a.left - R(document.querySelector('.marca-bt')).right : 0 }; });
+      // o visor alterna o rosto e a variação: olha por até 12 s, até ver o número
+      let nums = 0, cobre = false; const a = n && R(n);
+      for (let i = 0; i < 48 && (i < 12 || !nums); i++) { vis.forEach(e => { menor = Math.min(menor, R(e).top); });
+        [...s.querySelectorAll('svg text')].filter(e => /%/.test(e.textContent) && R(e).width > 3).forEach(e => { nums++; const b = R(e); cobre = cobre || !!a && a.right > b.left - 1 && a.left < b.right && a.bottom > b.top && a.top < b.bottom; });
+        await new Promise(f => setTimeout(f, 250)); }
+      return { folga: menor - cab, bolinha: a ? n.textContent : '', cobre, nums, marca: a ? a.left - R(document.querySelector('.marca-bt')).right : 0 }; });
     ok(top.folga >= 3, nome + ': o $pot aparece inteiro, com folga até a borda do cartão: ' + top.folga.toFixed(1));
     ok(!top.bolinha || !top.cobre && top.nums > 0 && top.marca >= 0, nome + ': a bolinha das novidades não cobre o visor nem a marca: ' + JSON.stringify(top));
     ok(r.euTxt === 'Olá, Diego' && !r.euImg, nome + ': sem foto, chama pelo primeiro nome, sem bolinha vazia: ' + r.euTxt);
     ok(!r.dia && !r.falar && r.quando === 'Hoje, 21/12 · 16h05 · ao vivo', nome + ': a data sai do alto e fica com a cotação: ' + r.quando);
     ok(r.qd.b <= r.fig.t + 1 && r.v.b <= r.fig.t && Math.abs((r.v.t + r.v.b) / 2 - (r.n.t + r.n.b) / 2) < 12 && r.v.l >= r.n.r && !/%|ao vivo|Fechou/.test(r.graf), nome + ': a variação fica ao lado da taxa e nada disso entra no gráfico');
     ok(r.tags === 0 && r.al >= 1 && !/alerta/i.test(r.graf), nome + ': no gráfico só a linha do alerta, sem o quadrinho');
-    ok(r.pilTxt === 'Alerta R$ 5,700+1' && r.pil.t >= r.fig.b - 1 && r.pil.h >= 44, nome + ': o alerta mais perto fica escrito no pé do gráfico: ' + r.pilTxt);
-    ok(r.bts === 2 && r.soltos === 0 && r.duo.l > r.pil.r && r.duo.h >= 44 && Math.abs(r.duo.t - r.pil.t) < 2, nome + ': o + e o enviar são um botão só, depois do alerta');
+    ok(r.pilTxt === 'Alerta R$ 5,700+1' && r.pil.t >= r.fig.b - 1 && r.pil.h <= 34 && Math.abs((r.pil.l + r.pil.r) / 2 - TELAS[nome][0] / 2) < 6, nome + ': o alerta mais perto fica no pé do gráfico, discreto e no meio: ' + r.pilTxt);
+    ok(!r.mais && !r.soltos && !r.seg && !r.resumo, nome + ': sem +, enviar, períodos nem "Ver resumo" soltos na tela');
+    ok(r.nPx <= 38 && r.ir && !r.irTxt && r.ir.w >= 44 && r.ir.t < r.pq.t + 30 && r.ir.r >= TELAS[nome][0] - 40, nome + ': taxa menor (' + r.nPx + ' px) e, à direita do título, a seta sem texto');
+    { const t = await p.evaluate(() => { const b = document.querySelector('.ag4-al').getBoundingClientRect(), x = b.left + b.width / 2; return [b.top - 5, b.bottom + 5].every(y => (document.elementFromPoint(x, y) || document.body).closest('.ag4-al')); }); ok(t, nome + ': a área de toque do alerta é maior que o desenho'); }
     ok(r.pq.t >= r.pil.b && r.obj.t >= r.pq.b - 1 && r.rod.t >= r.obj.b, nome + ': o texto fica abaixo do gráfico e o objetivo por último');
     ok(!r.vaza && (nome === 'iPhone SE' || r.rola <= 1 && r.rod.b <= r.doca.t + 1), nome + ': nada vaza e a tela não rola (' + r.rola + ')');
-    // todos os períodos: a pílula e o botão continuam lá, e o + abre e fecha
-    await p.click('[data-ag4-mais]'); await p.waitForTimeout(400); ok(await p.evaluate(() => document.querySelector('[data-ag4-mais]').getAttribute('aria-expanded') === 'true' && document.querySelector('#p-agora .fita-seg').offsetHeight > 0), nome + ': o + abre Dia, Semana, Mês e Ano');
-    for (const f of ['semana', 'mes', 'ano', 'dia']) { await p.click('[data-fita=' + f + ']'); await p.waitForTimeout(500); const x = await medir(p); ok(x.pil && x.duo && x.bts === 2 && x.soltos === 0 && x.tags === 0, nome + ', ' + f + ': alerta e botão no mesmo lugar'); }
-    // o enviar e a pílula funcionam
+    // o (?) abre a escolha: período, mínima e máxima, enviar e ajuda
+    const abre = async () => { await p.click('.popup-header .cab-ajuda'); await p.waitForSelector('.q4'); };
+    await abre(); const q = await p.evaluate(() => { const r = document.querySelector('.q4').getBoundingClientRect(); return { t: document.querySelector('.q4').innerText, cabe: r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, alvo: Math.min(...[...document.querySelectorAll('.q4 button')].map(b => b.getBoundingClientRect().height)) }; });
+    ok(/Dia\s+Semana\s+Mês\s+Ano/.test(q.t) && /Mínima, máxima e juros/.test(q.t) && /Enviar o gráfico/.test(q.t) && /Como usar esta tela/.test(q.t) && q.cabe && q.alvo >= 38, nome + ': o (?) abre a escolha, inteira na tela: ' + q.t.replace(/\s+/g, ' '));
+    await p.keyboard.press('Escape'); ok(!await p.$('.q4'), nome + ': Esc fecha a escolha'); await abre(); await p.mouse.click(20, TELAS[nome][1] - 30); await p.waitForTimeout(100); ok(!await p.$('.q4') && await p.evaluate(() => !document.querySelector('#p-agora').hidden), nome + ': tocar fora fecha, sem trocar de aba');
+    for (const f of ['semana', 'mes', 'ano']) { await abre(); await p.click('.q4 [data-fita=' + f + ']'); await p.waitForTimeout(500); const x = await medir(p); ok(!await p.$('.q4') && await p.evaluate(m => document.querySelector('.fita').dataset.modo === m, f) && x.pil && !x.tags && !x.mais, nome + ', ' + f + ': troca o gráfico e o alerta continua no lugar'); }
+    await p.click('.ag4-dia'); await p.waitForTimeout(400); ok(await p.evaluate(() => document.querySelector('.fita').dataset.modo === 'dia'), nome + ': "Voltar ao dia" volta ao gráfico do dia');
+    await abre(); await p.click('[data-q4=mais]'); await p.waitForTimeout(500); ok(await p.evaluate(() => { const s = document.querySelector('.ag2-stats .stats'), j = document.querySelector('.ag3-juros'); return s.offsetHeight > 20 && j.offsetHeight > 10 && /Mínima/.test(s.innerText) && /Selic/.test(j.innerText); }), nome + ': mínima, máxima, Selic e Fed aparecem');
+    await abre(); ok(/Esconder/.test(await p.innerText('.q4')), nome + ': e a mesma linha esconde de novo'); await p.click('[data-q4=mais]'); await p.waitForTimeout(400); ok(await p.evaluate(() => document.querySelector('.ag3-juros').offsetHeight === 0), nome + ': escondeu');
+    await abre(); await p.click('.q4 [data-graf-env]'); await p.waitForTimeout(900); ok(!await p.$('.q4') && await p.evaluate(() => !!document.querySelector('.pe2, .pe-tit, [data-pe-fmt]')), nome + ': enviar abre a prévia do gráfico para compartilhar'); await p.reload(); await p.waitForTimeout(2600);
+    await p.click('.ag4-ir'); await p.waitForTimeout(600); ok(await p.evaluate(() => /Mesa/.test((document.querySelector('#ag3-st') || {}).innerText || '')), nome + ': a seta abre os Stories da Mesa'); await p.click('#ag3-st .st-x'); await p.waitForTimeout(500);
     await p.click('.ag4-al'); await p.waitForTimeout(500); ok(await p.evaluate(() => /5,70/.test((document.querySelector('.folha') || {}).innerText || '') || [...document.querySelectorAll('.folha input')].some(i => /5,70/.test(i.value))), nome + ': tocar no alerta abre aquele alerta para mudar');
     await ctx.close();
   }));
   const I = TELAS['iPhone 16'];
+  // 22/12 (Diego: "você considerou textos maiores?"): resposta no limite de 180 letras, com a fala do $pot embaixo. Do mini para
+  // cima tudo cabe; no SE o texto aparece inteiro e a tela rola até o Meu objetivo
+  const LONGO = 'Foram dois empurrões. O mundo voltou a arriscar, e o Tesouro pode ter vendido aqui cerca de US$ 670 milhões captados na China. Pagar US$ 10 mil ficou uns R$ 1.000 mais barato hoje.';
+  ok(LONGO.length >= 178 && LONGO.length <= 180, 'texto de prova no limite (' + LONGO.length + ' letras)');
+  await Promise.all([['SE', [375, 647]], ['mini', [375, 728]], ['15', [390, 763]], ['16', I], ['Pro Max', [430, 836]]].map(async ([nome, t]) => { for (const [hora, em, f] of [['15:55', '15:30'], ['17:58', '17:50', true]]) {
+    const { p, ctx } = await abrir(t, { hora, nome: 'Diego', al: [5.78], analise: { em: '2026-12-21T' + em + ':00-03:00', texto: LONGO, mais: 'x', fechamento: f, fontes: [{ nome: 'B3', url: 'https://www.b3.com.br' }] } }), r = await medir(p); await foto(p, 'longo-' + nome.replace(' ', '') + '-' + hora.slice(0, 2));
+    const x = await p.evaluate(() => { const a = document.querySelector('.ag3-an'), e = document.querySelector('.ag3-ent'); return { inteiro: !!a && a.scrollHeight <= a.clientHeight + 2, fim: a ? a.getBoundingClientRect().bottom : 1e9, ent: e.innerText.trim().length > 5, fimEnt: e.getBoundingClientRect().bottom }; });
+    ok(r.pqTxt === LONGO && x.inteiro && x.ent && x.fimEnt <= r.doca.t && r.fig.h >= 146, 'iPhone ' + nome + ', ' + hora + ': o texto longo e a fala do $pot aparecem inteiros (gráfico com ' + r.fig.h + ' px)');
+    if (nome !== 'SE') ok(r.rola <= 1 && r.rod.b <= r.doca.t + 1, 'iPhone ' + nome + ', ' + hora + ': cabe tudo sem rolar'); await ctx.close(); } }));
   await Promise.all([
     (async () => { // com foto; de manhã; variação do último pregão
       const { p, ctx } = await abrir(I, { dia: '2026-12-22', hora: '07:46', nome: 'Diego Cordeiro', foto: 1, al: [5.78] }), r = await medir(p); await foto(p, 'manha-foto');

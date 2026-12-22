@@ -42,7 +42,7 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
     const rol = q('#rolagem'), doca = q('.tabs-wrap.doca .tabbar'), sw = q('.sw .sw-botao'), pt = q('#fig .agora-pt'), fim = q('#p-agora .rodape'), tag = q('#p-agora .ag3-tag'), fig = q('#fig');
     const vis = e => !!e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0;
     return { ag3: document.body.classList.contains('ag3'), falar: vis(q('.popup-header .cab-falar[data-quem]')), eu: vis(q('.popup-header .cab-eu')) ? q('.cab-eu').textContent.trim() : '', quando: (q('#p-agora .ag4-quando') || {}).textContent || '', diaVis: vis(q('.popup-header .cab-dia')),
-      dia: (q('.cab-dia') || {}).textContent || '', pq: (q('#p-agora .ag3-pq-h') || {}).textContent || '', conversa: !!q('#p-agora .ag3-ent #conversa'), setaPq: !!q('#p-agora .ag3-pq-h svg.ag2-seta, #p-agora [data-ag3-dia]'), ir: !!q('#p-agora .ag3-taxa [data-ag3-mesa]') && !q('#p-agora .ag3-ent [data-ag3-mesa]'), mot: (q('#p-agora .ag3-pq-t') || {}).innerText || '', entTit: /Entenda o movimento/i.test((q('#p-agora .ag3-ent') || {}).innerText || ''),
+      dia: (q('.cab-dia') || {}).textContent || '', pq: (q('#p-agora .ag3-pq-h') || {}).textContent || '', conversa: !!q('#p-agora .ag3-ent #conversa'), setaPq: !!q('#p-agora [data-ag3-dia]'), ir: !!q('#p-agora .ag3-pq-h [data-ag3-mesa]') && !q('#p-agora .ag3-ent [data-ag3-mesa]'), mot: (q('#p-agora .ag3-pq-t') || {}).innerText || '', entTit: /Entenda o movimento/i.test((q('#p-agora .ag3-ent') || {}).innerText || ''),
       conv: (q('#conversa .cv-txt') || {}).textContent || '', rot: ((q('#conversa .cv-rot') || {}).textContent || '').trim().toLowerCase(),
       preco: (q('.ag3-n') || {}).textContent || '', precoPx: q('.ag3-n') ? parseFloat(getComputedStyle(q('.ag3-n')).fontSize) : 0, rsPx: q('.ag3-n small') ? parseFloat(getComputedStyle(q('.ag3-n small')).fontSize) : 0,
       obj: (q('.ag3-obj') || {}).innerText || '', objs: document.querySelectorAll('#p-agora .ag3-obj').length,
@@ -61,8 +61,8 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
     ok(r.ag3, nome + ': abre a Agora nova');
     ok(!r.falar && r.eu === 'Olá!', nome + ': no alto, o lugar da pessoa (sem nome e sem foto, "Olá!"): ' + r.eu);
     ok(!r.diaVis && /^Hoje, 14\/12 · 15h40 · ao vivo$/.test(r.quando), nome + ': a data saiu do alto e ficou embaixo da cotação: ' + r.quando);
-    ok(/Por que mexeu\?/.test(r.pq) && !/ver o dia/.test(r.pq) && !r.setaPq && /^Dólar (de lado|em alta|em queda)\./.test(r.mot.trim()), nome + ': "Por que mexeu?" sem seta, com o texto do porquê (sem os motivos do dia, como o dólar está): ' + r.mot.trim());
-    ok(r.conversa && r.conv.length > 5 && r.rot === 'agora' && r.ir && !r.entTit, nome + ': embaixo, o Entenda (conversa do $pot) sem título; o "Ver resumo" fica ao lado do Dólar à vista: ' + r.rot + ' | ' + r.conv);
+    ok(/Por que mexeu\?/.test(r.pq) && !/ver o dia/.test(r.pq) && !r.setaPq && /^Dólar (de lado|em alta|em queda)\./.test(r.mot.trim()), nome + ': "Por que mexeu?" com o texto do porquê (sem os motivos do dia, como o dólar está): ' + r.mot.trim());
+    ok(r.conversa && r.conv.length > 5 && r.rot === 'agora' && r.ir && !r.entTit, nome + ': embaixo, o Entenda (conversa do $pot) sem título; a seta para os Stories fica na linha do "Por que mexeu?": ' + r.rot + ' | ' + r.conv);
     ok(r.slot && r.sw, nome + ': $pot no alto, entre a marca e o (?)');
     ok(/^R\$\s*5,74\d$/.test(r.preco.trim()) && r.precoPx <= 48 && r.rsPx <= 16, nome + ': taxa menor no alto, R$ pequeno: ' + r.preco + ' (' + r.precoPx + '/' + r.rsPx + ' px)');
     ok(!/sobre ontem/i.test(r.txt), nome + ': sem "sobre ontem"');
@@ -77,7 +77,7 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
     ok(r.dentroGraf === 0, nome + ': sem "agora 5,7xx" escrito dentro do gráfico');
     ok(r.objs === 1 && /US\$\s*3\.000/.test(r.obj) && /Valor estimado R\$/.test(r.obj) && /desde 10\/12/.test(r.obj), nome + ': um cartão largo do Meu objetivo com o valor e o "desde"');
     ok(r.velhos === 0, nome + ': sem os cartões Meu dólar/Vem aí antigos');
-    ok(r.seg === 'none' && r.juros === 'none', nome + ': Dia/Semana/Mês/Ano, Selic e Fed escondidos até tocar no +');
+    ok(r.seg === 'none' && r.juros === 'none', nome + ': Dia/Semana/Mês/Ano, Selic e Fed escondidos até escolher no (?)');
     ok(r.anotar, nome + ': sem alerta, a pílula embaixo do gráfico diz "Anotar alerta"');
     ok(r.vaza === 0, nome + ': nada vaza para os lados');
     if (nome !== 'iPhone SE') ok(!r.rola && r.fim <= r.doca + 1, nome + ': tudo acima da barra, sem rolar (fim ' + Math.round(r.fim) + ', barra ' + Math.round(r.doca) + ')');
@@ -101,9 +101,9 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
     await ctx.close(); }
   // 2. O + mostra o período, a faixa do dia, Selic e Fed
   { const { p, ctx } = await abrir(393, 759, { 'spot-vencs': conta, 'spot-ag3-visto': 'ult:conf-eua' });
-    await p.click('#p-agora [data-ag4-mais]'); await p.waitForTimeout(500);
+    await p.click('.popup-header .cab-ajuda'); await p.click('[data-q4=mais]'); await p.waitForTimeout(500);
     const r = await medir(p);
-    ok(r.seg !== 'none' && r.juros !== 'none', 'com o + aberto aparecem Dia/Semana/Mês/Ano, Selic e Fed');
+    ok(r.juros !== 'none', 'pelo (?), "Mínima, máxima e juros" mostra Selic e Fed (os períodos ficam na própria escolha)');
     await ctx.close(); }
   // 3. Sem objetivo anotado e com alerta
   { const { p, ctx } = await abrir(393, 759, { 'spot-ag3-visto': 'ult:conf-eua', 'spot-alertas': JSON.stringify([{ valor: 5.744, dir: 'abaixo', criadoEm: Date.parse('2026-12-14T10:00:00-03:00') }]) });
@@ -202,9 +202,9 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
     ok(r.ajuda, 'o (?) está no topo da Agora nova');
     // 21/12 manhã (Diego, TestFlight): a Agora volta ao desenho aprovado, sem os blocos de vidro
     ok(!r.vidro || r.blocos === 0, 'a Agora fica sem os blocos de vidro (decisão do Diego, 21/12): ' + JSON.stringify(r));
-    await p.click('.popup-header .cab-ajuda'); await p.waitForTimeout(700);
+    await p.click('.popup-header .cab-ajuda'); await p.click('[data-q4=tour]'); await p.waitForTimeout(700);
     const t = await p.evaluate(() => { const bal = document.querySelector('.tour .tour-bal'); return bal ? bal.innerText : ''; });
-    ok(/Ver resumo/.test(t) && /1 de 10/.test(t), 'o tour começa pelo Ver resumo e segue a ordem da tela (10 passos): ' + t.replace(/\s+/g, ' ').slice(0, 60));
+    ok(/O dólar agora/.test(t) && /1 de 8/.test(t), 'pelo (?), "Como usar esta tela" abre o tour (8 passos): ' + t.replace(/\s+/g, ' ').slice(0, 60));
     await ctx.close(); }
   // 5. spot-agora = 'v2' volta à Agora anterior
   { const { p, ctx } = await abrir(393, 759, { 'spot-agora': 'v2' });
