@@ -21,6 +21,10 @@ Comandos:
       fato e resultado também aceitam --foto URL --credito "..." [--foto-link URL].
   resumo --texto "Uma frase do dia"
       Troca a frase do dia (aparece no News quando ainda não saiu nenhum fato).
+  analise --texto "..." --mais "..." --fonte "InfoMoney|https://..." --fonte "Times Brasil|https://..." [--fechamento] [--fonte-unica]
+      A resposta do "Por que mexeu?" do app: motivo primeiro, depois o dado que sustenta. --mais é o complemento do Story.
+      Pede duas fontes; com --fonte-unica o texto precisa dizer que é provável ou que falta confirmar.
+      Recusa construção já usada nos últimos 30 pregões. Com --so-conferir, confere e não publica nada.
 Todas as horas são de Brasília. Se o arquivo do repositório for de outro dia, só "manha" é aceito.
 """
 import argparse, datetime, json, os, re, subprocess, sys, urllib.request
@@ -135,6 +139,42 @@ def travar(texto, tipo, d):
     return False
 
 
+def palavras(t):
+    return re.findall(r'[^\W_]+(?:,\d+)?', t.lower())
+
+
+def conferir_analise(texto, mais, fontes, d, anteriores=(), fonte_unica=False):
+    """Resposta do "Por que mexeu?" (Diego 21/12: contexto, dado e interpretação, sem parecer robô). Devolve os problemas."""
+    t, m, p = limpar(texto), limpar(mais or ''), []
+    if not 60 <= len(t) <= 180:
+        p.append(f'o texto tem {len(t)} letras; precisa ter de 60 a 180 (até 4 linhas no celular)')
+    if not 1 <= len(m) <= 320:
+        p.append(f'o complemento tem {len(m)} letras; precisa ter de 1 a 320')
+    sites = {re.sub(r'^www\.', '', f['url'].split('/')[2]) for f in fontes if re.match(r'https://[^/\s]+/', f.get('url') or '')}
+    if len(sites) < (1 if fonte_unica else 2):
+        p.append('precisa de duas fontes de sites diferentes, com endereço https (ou --fonte-unica)')
+    if fonte_unica and not re.search(r'\bpode|costuma|prov[áa]vel|confirm|n[ãa]o h[áa] not[íi]cia|nenhuma not[íi]cia', t + ' ' + m, re.I):
+        p.append('com uma fonte só, diga que é provável ou que falta confirmar')
+    w = palavras(t)
+    for a in anteriores:
+        v = palavras(a.get('texto') or '')
+        if w[:3] == v[:3]:
+            p.append('começa igual a uma resposta recente: "' + a['texto'] + '"')
+        elif {tuple(w[i:i + 6]) for i in range(len(w) - 5)} & {tuple(v[i:i + 6]) for i in range(len(v) - 5)}:
+            p.append('repete um trecho de uma resposta recente: "' + a['texto'] + '"')
+    return p + problemas(t + '\n' + m, 'analise', d)  # tom; se o dólar virou depois, quem tira da tela é o app
+
+
+def analises_anteriores(pasta, hoje, pregoes=30):
+    h = os.path.join(pasta, 'historico')
+    dias = sorted(n for n in os.listdir(h) if re.fullmatch(r'hoje-\d{4}-\d{2}-\d{2}\.json', n) and n[5:15] < hoje) if os.path.isdir(h) else []
+    out = []
+    for n in dias[-pregoes:]:
+        with open(os.path.join(h, n), encoding='utf-8') as fh:
+            out += json.load(fh).get('analises') or []
+    return out
+
+
 def conferir_manha(d):
     """Na edição da manhã, o texto com problema sai da edição (a edição vai ao ar com os dados) e o aviso fica no log."""
     if d.get('resumo'):
@@ -182,6 +222,7 @@ def main():
         q.add_argument('--foto'); q.add_argument('--credito'); q.add_argument('--foto-link')
     fo = sub.add_parser('foto'); fo.add_argument('--id', required=True); fo.add_argument('--url', required=True); fo.add_argument('--credito', required=True); fo.add_argument('--link')
     s = sub.add_parser('resumo'); s.add_argument('--texto', required=True)
+    an = sub.add_parser('analise'); an.add_argument('--texto', required=True); an.add_argument('--mais', required=True); an.add_argument('--fonte', action='append', default=[]); an.add_argument('--fonte-unica', action='store_true'); an.add_argument('--fechamento', action='store_true'); an.add_argument('--so-conferir', action='store_true')
     t = sub.add_parser('termometro'); t.add_argument('--id', required=True); t.add_argument('--valor', type=float); t.add_argument('--variacao', type=float); t.add_argument('--detalhe'); t.add_argument('--hora')
     a = ap.parse_args()
     pasta = a.pasta
@@ -202,6 +243,8 @@ def main():
                 os.makedirs(os.path.join(pasta, 'historico'), exist_ok=True)
                 with open(os.path.join(pasta, 'historico', 'hoje-' + antigo['edicao']['data'] + '.json'), 'w', encoding='utf-8') as fh:
                     json.dump(antigo, fh, ensure_ascii=False, indent=2)
+            if antigo and antigo.get('edicao', {}).get('data') == d['edicao']['data'] and antigo.get('analises') and not d.get('analises'):
+                d['analises'] = antigo['analises']  # publicar a edição de novo não apaga as respostas do dia
             d['edicao'].setdefault('publicadaEm', agora().isoformat())
             # 13/12 (auditoria): a base da variação de hoje precisa ser o fechamento da edição anterior
             if antigo and antigo.get('edicao', {}).get('data', '') < d['edicao']['data']:
@@ -256,6 +299,17 @@ def main():
                     raise SystemExit('fato ou evento não encontrado: ' + a.id + ' (ids: ' + ', '.join(e['id'] for e in d['linhaDoTempo'] + d['agenda']) + ')')
                 alvo['foto'] = foto_item(pasta, a.url, a.credito, a.link, hoje + '-' + a.id)
                 msg = 'Foto: ' + alvo.get('titulo', a.id)
+            elif a.cmd == 'analise':
+                fontes = [dict(zip(('nome', 'url'), [x.strip() for x in f.split('|', 1)])) for f in a.fonte]
+                p = conferir_analise(a.texto, a.mais, fontes, d, analises_anteriores(pasta, hoje) + list(d.get('analises') or []), a.fonte_unica)
+                if p:
+                    raise SystemExit('análise recusada (nada foi publicado). Reescreva:\n- ' + '\n- '.join(p))
+                if a.so_conferir:
+                    print('análise ok; nada foi publicado (--so-conferir)'); return
+                item = {'em': agora().isoformat(), 'texto': limpar(a.texto), 'mais': limpar(a.mais), 'fontes': fontes}
+                if a.fechamento: item['fechamento'] = True
+                d.setdefault('analises', []).append(item)
+                msg = 'Análise: por que mexeu'
             elif a.cmd == 'termometro':
                 te = d.setdefault('termometros', {'itens': []})
                 it = next((x for x in te['itens'] if x['id'] == a.id), None)
