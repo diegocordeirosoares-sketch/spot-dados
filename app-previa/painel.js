@@ -1338,6 +1338,12 @@
     return cx;
   }
   function bateAg3(cx, x, y, w, h) { return cx.some(function (c) { return x < c[2] && x + w > c[0] && y < c[3] && y + h > c[1]; }); }
+  // o traço de (x1,y1) a (x2,y2) passa por cima de alguma caixa? (folga = quanto pular na saída do ponto)
+  function cortaAg3(cx, x1, y1, x2, y2, folga) {
+    var t = Math.hypot(x2 - x1, y2 - y1);
+    for (var q = folga; q < t - 1; q += 2) if (bateAg3(cx, x1 + (x2 - x1) * q / t, y1 + (y2 - y1) * q / t, 1, 1)) return true;
+    return false;
+  }
   // o áudio do Diego: a capa do microfone, menor, encostada no ponto da hora dele (em cima, embaixo ou um pouco ao lado),
   // sem cobrir a linha, os pontos nem os números
   function microfoneAg3() {
@@ -1350,17 +1356,28 @@
       var x = Math.max(pts[0].x, Math.min(pts[pts.length - 1].x, e.pl + (h - e.h0) / (e.h1 - e.h0) * (e.W - e.pl - e.pr))), y = yNaLinha(pts, x);
       var X = rf.left + x, Y = rf.top + y, w = 20, a = 26, lugar = null;
       var base = rf.top + e.H - e.pb - a - 1, topo = rf.top + 2, dir = rf.left + e.W - e.pr - w;
-      for (var dist = 8; dist <= 64 && !lugar; dist += 4) [0, 14, -14, 26, -26, 40, -40, 56, -56].some(function (dx) {
-        return [Y - dist - a, Y + dist].some(function (ty) {
-          var tx = Math.max(rf.left + 3, Math.min(dir, X - w / 2 + dx));
-          if (ty < topo || ty > base || bateAg3(cx, tx, ty, w, a)) return false;
-          lugar = { x: tx, y: ty }; return true;
-        });
+      // 22/12 (Diego): na mão, a miniatura rente à borda parecia entrar no celular; ela começa na margem dos textos ("R$")
+      var num = document.querySelector('#p-agora .ag3-n'), esq = Math.max(rf.left + 3, num ? num.getBoundingClientRect().left : 0);
+      // o lugar livre mais perto do ponto, para o fio ficar curto (o desvio para o lado pesa mais que o para cima ou para baixo)
+      var melhor = 1e9, menos = 1e9, aperto = null;
+      for (var dist = -6; dist <= 84; dist += 2) for (var tx = Math.min(dir, Math.max(esq, X - w / 2 - 56)); tx <= Math.min(dir, Math.max(esq, X - w / 2) + 56); tx += 6) [Y + dist, Y - dist - a].forEach(function (ty) {
+        var custo = (dist < 6 ? 24 - dist : dist) + 1.5 * Math.abs(tx + w / 2 - X);
+        if (custo >= melhor || dist < 2 && (ty < Y - 6 || tx < X + 6) || ty < topo || ty > base + 18) return;
+        // quanto ela cobriria ali: um pedaço da linha pesa 1; um ponto ou um número, 8
+        var cobre = cx.reduce(function (n, c) { return n + (tx < c[2] && tx + w > c[0] && ty < c[3] && ty + a > c[1] ? (c[2] - c[0] > 6.5 ? 8 : 1) : 0); }, 0);
+        if (cobre) { if (cobre * 10 + custo < menos) { menos = cobre * 10 + custo; aperto = { x: tx, y: ty, apagado: true }; } return; }
+        // o fio também não corta a linha do dólar nem os números, se houver outro lugar
+        if (cortaAg3(cx, X, Y, tx + w / 2, ty > Y ? ty : ty + a, 9)) custo += 60;
+        if (custo >= melhor) return;
+        melhor = custo; lugar = { x: tx, y: ty };
       });
-      if (!lugar) lugar = { x: Math.max(rf.left + 3, Math.min(dir, X - w / 2)), y: Y - 8 - a < topo ? Math.min(base, Y + 8) : Y - 8 - a };
+      // 22/12 (Diego): sem lugar livre, ela fica onde cobre menos e apagada, para o gráfico aparecer por baixo; o toque acende
+      if (!lugar) lugar = aperto || { x: Math.max(esq, Math.min(dir, X - w / 2)), y: Math.max(topo, Math.min(base, Y + 8)), apagado: true };
+      // encostar só na folga de uma letra ou da linha não apaga: apaga quando cobre de verdade
+      if (lugar.apagado) lugar.apagado = cx.some(function (c) { return lugar.x < c[2] - 2 && lugar.x + w > c[0] + 2 && lugar.y < c[3] - 2 && lugar.y + a > c[1] + 2; });
       var lx = lugar.x - rg.left, ly = lugar.y - rg.top, py = Y - rg.top, px = X - rg.left, cima = ly + a < py, y0 = cima ? ly + a : ly, x0 = lx + w / 2;
-      html += '<svg class="ag3-mic-fio" aria-hidden="true"><line x1="' + x0.toFixed(1) + '" y1="' + y0.toFixed(1) + '" x2="' + px.toFixed(1) + '" y2="' + py.toFixed(1) + '"/><circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="2.5"/></svg>' +
-        '<button type="button" class="ag3-mic" data-midia="' + esc(m.id) + '" style="left:' + lx.toFixed(1) + 'px;top:' + ly.toFixed(1) + 'px" aria-label="Áudio do Diego às ' + horaDe(m.em) + ': ' + esc(m.titulo) + '"><i aria-hidden="true"></i></button>';
+      html += '<svg class="ag3-mic-fio' + (lugar.apagado ? ' apagado' : '') + '" aria-hidden="true"><path d="M' + px.toFixed(1) + ' ' + py.toFixed(1) + 'L' + x0.toFixed(1) + ' ' + y0.toFixed(1) + '"/><circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="2.5"/></svg>' +
+        '<button type="button" class="ag3-mic' + (lugar.apagado ? ' apagado' : '') + '" data-midia="' + esc(m.id) + '" style="left:' + lx.toFixed(1) + 'px;top:' + ly.toFixed(1) + 'px" aria-label="Áudio do Diego às ' + horaDe(m.em) + ': ' + esc(m.titulo) + '"><i aria-hidden="true"></i></button>';
     });
     if (html) gf.insertAdjacentHTML('beforeend', '<div class="ag3-marcos">' + html + '</div>');
   }

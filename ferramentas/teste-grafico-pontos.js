@@ -13,6 +13,9 @@ const ler = f => JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', f),
 const DIA = '2026-12-21', BASE = 5.659, hh = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
 const K = [[9, 5.678], [9.5, 5.6885], [10.2, 5.690], [11, 5.683], [12.4, 5.6795], [13.5, 5.681], [15.25, 5.676], [16, 5.664], [17, 5.656]];
 const val = t => { for (let i = 1; i < K.length; i++) if (t <= K[i][0]) { const a = K[i - 1], b = K[i]; return a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0]) + .0011 * Math.sin(t * 9) + .0007 * Math.sin(t * 23); } return 5.656; };
+// dia do print do Diego (22/12): a linha sobe logo depois da primeira cotação
+const KQ = [[9, 5.6465], [9.08, 5.6498], [9.17, 5.6468], [9.33, 5.6485], [9.5, 5.6518], [9.67, 5.6488], [9.83, 5.6472], [10, 5.6502], [10.17, 5.6478], [10.33, 5.6535], [10.7, 5.6565], [11, 5.6535], [11.5, 5.6445], [12, 5.6462], [14, 5.6405], [15.25, 5.642], [16, 5.638], [17, 5.6395]];
+const naCurva = (k, t) => { for (let i = 1; i < k.length; i++) if (t <= k[i][0]) { const a = k[i - 1], b = k[i]; return a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0]); } return k[k.length - 1][1]; };
 const ORDEM = { prox: '2026-12-25', dias: [] };
 (async () => {
   const b = await chromium.launch();
@@ -24,13 +27,13 @@ const ORDEM = { prox: '2026-12-25', dias: [] };
     if (o.juntos) F.agenda.push({ id: 'j2', tipo: 'dados-eua', em: DIA + 'T12:25:00-03:00', titulo: 'EUA: vendas de casas usadas', pais: 'US', resultado: { frase: 'Subiram 0,5% em novembro', em: DIA + 'T12:27:00-03:00', fonte: 'NAR' } });
     F.agenda.sort((x, y) => Date.parse(x.em) - Date.parse(y.em));
     D.textos = D.textos.filter(t => Date.parse(t.publicadoEm || t.criadoEm || t.em) <= now);
-    D.audio = o.audio ? { id: 'au21', url: 'https://app.mesadecambio.com.br/audio/x.mp3', em: DIA + 'T09:03:00-03:00', titulo: 'Leitura do Diego', duracaoSeg: 142 } : null;
-    const pontos = []; for (let m = 540; m <= M; m += 5) pontos.push({ em: DIA + 'T' + hh(m) + ':00-03:00', valor: +val(m / 60).toFixed(4) }); const U = pontos[pontos.length - 1];
+    D.audio = o.audio ? { id: 'au21', url: 'https://app.mesadecambio.com.br/audio/x.mp3', em: DIA + 'T' + (o.audio === 1 ? '09:03' : o.audio) + ':00-03:00', titulo: 'Leitura do Diego', duracaoSeg: 142 } : null;
+    const pontos = []; for (let m = 540; m <= M; m += 5) pontos.push({ em: DIA + 'T' + hh(m) + ':00-03:00', valor: +(o.cheio && m < 720 ? 5.6385 + (m / 5 % 2) * .018 : o.queda ? naCurva(KQ, m / 60) : val(m / 60)).toFixed(4) }); const U = pontos[pontos.length - 1];
     const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: FOTOS ? 2 : 1, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
     const J = (r, x) => ctx.route(r, q => q.fulfill({ contentType: 'application/json', body: JSON.stringify(x) }));
     await J('**/hoje.json*', F); await J('**/diego.json*', D);
     await ctx.route(/workers\.dev/, r => r.fulfill({ contentType: 'application/json', body: /serie(\?|$)/.test(r.request().url()) && !/dia=/.test(r.request().url()) ? JSON.stringify({ dia: DIA, pontos }) : '{"dia":"","pontos":[]}' }));
-    await J(/awesomeapi/, { USDBRL: { bid: String(U.valor), create_date: DIA + ' ' + hora + ':00', pctChange: ((U.valor / BASE - 1) * 100).toFixed(2), low: '5.655', high: '5.691' } });
+    await J(/awesomeapi/, { USDBRL: { bid: String(U.valor), create_date: DIA + ' ' + hora + ':00', pctChange: ((U.valor / BASE - 1) * 100).toFixed(2), low: o.queda ? '5.638' : '5.655', high: o.queda ? '5.6565' : '5.691' } });
     const p = await ctx.newPage(); p.on('pageerror', e => { falhas++; console.log('PAGEERR', e.message); });
     await p.clock.install({ time: now });
     await p.addInitScript(([o, now, ORDEM]) => { if (sessionStorage.getItem('ja')) return; sessionStorage.setItem('ja', '1'); const L = localStorage, S = (k, v) => L.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
@@ -93,8 +96,25 @@ const ORDEM = { prox: '2026-12-25', dias: [] };
       (async () => { // áudio e alerta
         const { p, ctx } = await abrir(tam, '10:40', { visto: 'a2', al: 5.7, audio: 1 }), r = await medir(p); await foto(p, '3-audio-e-alerta' + s);
         ok(r.mic && r.mic.r.w <= 22 && r.mic.r.h <= 28 && !r.mic.cobre.length, nome + ': o microfone do áudio é pequeno e não cobre nada: ' + JSON.stringify(r.mic));
+        // 22/12 (Diego): na mão, a miniatura rente à borda parecia entrar no celular. Ela nunca começa antes da margem do "R$"
+        const mg = await p.evaluate(() => document.querySelector('#p-agora .ag3-n').getBoundingClientRect().left); ok(r.mic && r.mic.r.l >= mg - .5, nome + ': o microfone começa na margem dos textos: ' + r.mic.r.l + ' >= ' + mg);
         await p.touchscreen.tap(r.mic.r.l + 10, r.mic.r.t + 13); await p.waitForTimeout(350);
         ok(await p.evaluate(() => !!document.querySelector('.ouvir')), nome + ': tocar no microfone abre o áudio'); await ctx.close(); })(),
+      ...['09:05', '12:00', '17:05'].map(async hora => { // o áudio na primeira cotação, com a linha subindo: antes ele colava na borda
+        const { p, ctx } = await abrir(tam, hora, { visto: hora === '09:05' ? '' : hora === '12:00' ? 'a2' : 'a4', al: 5.662, audio: '09:00', queda: 1 }), r = await medir(p); await foto(p, '7-audio-na-abertura-' + hora.replace(':', '') + s);
+        const mg = await p.evaluate(() => document.querySelector('#p-agora .ag3-n').getBoundingClientRect().left);
+        const fio = await p.evaluate(() => { const f = document.querySelector('.ag3-mic-fio path'), ln = document.querySelector('#fig path.linha'), m = ln.getScreenCTM(), g = f.getScreenCTM(), L = []; for (let d = 0; d <= ln.getTotalLength(); d += 1) { const k = ln.getPointAtLength(d); L.push([m.a * k.x + m.e, m.d * k.y + m.f]); }
+          let perto = 99; for (let d = 9; d <= f.getTotalLength(); d += 1) { const k = f.getPointAtLength(d), x = g.a * k.x + g.e, y = g.d * k.y + g.f; L.forEach(q => { perto = Math.min(perto, Math.hypot(q[0] - x, q[1] - y)); }); } return perto; });
+        ok(r.mic && r.mic.r.l >= mg - .5 && !r.mic.cobre.length && fio > 1.5, nome + ', ' + hora + ': o microfone fica dentro da margem, sem cobrir nada, e o fio não corta a linha: ' + JSON.stringify([r.mic && r.mic.r.l, r.mic && r.mic.cobre, +fio.toFixed(1)]));
+        ok(await p.evaluate(() => getComputedStyle(document.querySelector('.ag3-mic')).opacity === '1'), nome + ', ' + hora + ': com lugar livre, o microfone fica aceso');
+        await ctx.close(); }),
+      (async () => { // manhã sem nenhum lugar livre: a miniatura fica apagada, e o toque continua abrindo o áudio
+        const { p, ctx } = await abrir(tam, '12:30', { visto: 'a3', al: 5.662, audio: '09:00', queda: 1, cheio: 1 }), r = await medir(p); await foto(p, '8-sem-lugar-livre' + s);
+        const op = await p.evaluate(() => +getComputedStyle(document.querySelector('.ag3-mic')).opacity), mg = await p.evaluate(() => document.querySelector('#p-agora .ag3-n').getBoundingClientRect().left);
+        const cobre = r.mic.cobre.length > 0; // no 16 ainda sobra um vão embaixo da linha; no SE não sobra nenhum
+        ok((nome !== 'SE' || cobre) && (cobre ? op < .5 && op > .25 : op === 1) && r.mic.r.l >= mg - .5, nome + ': o microfone apaga quando cobre a linha ou um número, e só então: ' + JSON.stringify([op, r.mic.cobre, r.mic.r.l]));
+        const cdp = await ctx.newCDPSession(p), x = r.mic.r.l + 10, y = r.mic.r.t + 13; await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(400);
+        ok(await p.evaluate(() => !!document.querySelector('.ouvir')), nome + ': mesmo sem lugar livre, o microfone continua abrindo o áudio no toque'); await ctx.close(); })(),
       (async () => { // dois dados quase na mesma hora
         const { p, ctx } = await abrir(tam, '14:00', { visto: 'j2', al: 5.7, juntos: 1 }), r = await medir(p); await foto(p, '6-dois-dados-juntos' + s);
         const a = centro(r, 'a3'), c = centro(r, 'j2'); ok(Math.hypot(a[0] - c[0], a[1] - c[1]) >= 10 && r.longe.every(d => d < 1.6), nome + ': dois dados com 1 minuto de diferença ficam lado a lado, na linha');

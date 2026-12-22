@@ -4168,10 +4168,13 @@ body.ag3 .mu3-trocar{display:block;width:100%;min-height:48px;margin-top:16px;bo
 /* 21/12 (Diego): no gráfico só os pontos em cima da linha, a linha do alerta e o microfone pequeno do áudio */
 body.em-web.ag3 #p-agora .fig .market-point.fato .center{fill:#F2F3F4;stroke:#0E0F11;stroke-width:2}
 body.em-web.ag3 #p-agora .ag3-mic{position:absolute;width:20px;height:26px;padding:0;border:1px solid rgba(255,255,255,.85);border-radius:5px;background:#1c2024 url("imagens/atalho-microfone.jpg") center/cover no-repeat;box-shadow:0 2px 8px rgba(0,0,0,.6);pointer-events:auto;cursor:pointer}
+body.em-web.ag3 #p-agora .ag3-mic{transition:opacity .15s}
+body.em-web.ag3 #p-agora .apagado{opacity:.38}
+body.em-web.ag3 #p-agora .ag3-mic.apagado:active,body.em-web.ag3 #p-agora .ag3-mic.apagado:focus-visible{opacity:1}
 body.em-web.ag3 #p-agora .ag3-mic:before{content:"";position:absolute;inset:-9px -12px}
 body.em-web.ag3 #p-agora .ag3-mic i{position:absolute;left:50%;top:50%;margin:-4px 0 0 -2.5px;border-left:7px solid #fff;border-top:4px solid transparent;border-bottom:4px solid transparent;filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))}
 body.em-web.ag3 #p-agora .ag3-mic-fio{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-body.em-web.ag3 #p-agora .ag3-mic-fio line{stroke:rgba(255,255,255,.7);stroke-width:1.2}
+body.em-web.ag3 #p-agora .ag3-mic-fio path{fill:none;stroke:rgba(255,255,255,.7);stroke-width:1.2}
 body.em-web.ag3 #p-agora .ag3-mic-fio circle{fill:#F2F3F4}
 .ag3-balao{position:fixed;z-index:60;box-sizing:border-box;padding:7px 10px 8px;border:0;border-radius:12px;background:#F5F4F0;color:#17191B;text-align:left;font:500 13px/1.28 Manrope,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.45);cursor:pointer;animation:ag3Balao .28s ease-out .35s both}
 .ag3-balao small{display:block;margin-bottom:2px;font:500 11px/1.2 Manrope,system-ui,sans-serif;color:#66635C}
