@@ -228,20 +228,20 @@
   // ---------- Agora ----------
   // No app: o gráfico vira a Fita (Dia, Semana, Mês), sem os atalhos de Leitura e Dados e sem a foto no rodapé
   function legendaHTML(d) { return '<span class="leg-vista"><i></i>À vista</span><span class="leg-ontem"><i class="ontem"></i>' + refDia(d).Nome + '</span>' + (alertas().length ? '<span class="leg-aviso"><i></i>' + (alertas().length > 1 ? 'Seus avisos' : 'Seu aviso') + '</span>' : ''); }
-  // 21/12 (Diego aprovou): "Caro no ano ›" ao lado de "ontem 5,659"; o toque abre o cartão pronto para enviar.
+  // 21/12 (Diego aprovou) e 22/12 (o rótulo compara com a média): "Acima da média ›" (sem "do ano", que não cabe no iPhone) ao lado de "ontem 5,659"; o toque abre o cartão pronto para enviar.
   // Usa a PTAX do último dia (EXTRA.ano), a mesma do cartão, para a tela e a imagem nunca se contradizerem.
   function leituraCaro(dia) {
-    var r = window.SpotCaro && EXTRA.ano ? SpotCaro.ler(EXTRA.ano.pontos, dia) : null;
+    var r = window.SpotCaro && EXTRA.ano ? SpotCaro.ler(EXTRA.ano.pontos, dia, !dia) : null;
     // PTAX parada há mais de uma semana: melhor não dizer nada
     return r && (dia || Date.parse(hojeBR() + 'T12:00:00Z') - Date.parse(r.d + 'T12:00:00Z') <= 7 * 864e5) ? r : null;
   }
-  function caroHTML() { var t = window.SpotCaro ? SpotCaro.rotulo(leituraCaro()) : ''; return t ? '<button type="button" data-caro aria-label="O dólar está caro ou barato? ' + t + '. Abrir em tela cheia">' + t + '<em aria-hidden="true">›</em></button>' : ''; }
+  function caroHTML() { var t = window.SpotCaro ? SpotCaro.rotulo(leituraCaro()) : ''; return t ? '<button type="button" data-caro aria-label="O dólar está caro ou barato? ' + t + '. Abrir em tela cheia">' + t.replace(' do ano', '') + '<em aria-hidden="true">›</em></button>' : ''; }
   function pintarCaro() { var e = $('#p-agora .ag3-caro'); if (e) e.innerHTML = caroHTML(); }
   function infoCaro(r) {
     var tit = r.recorde ? 'O ' + r.recorde + ' dólar em 3 meses' : 'O dólar está caro ou barato?', p = r.d.split('-').map(Number);
     var ap = r.recorde ? 'PTAX de ' + new Date(Date.UTC(p[0], p[1] - 1, p[2], 12)).toLocaleDateString('pt-BR', { weekday: 'long', timeZone: 'UTC' }).replace('-feira', '') + ', ' + dataBR(r.d) : SpotCaro.apoio(r);
     return { data: r.d, manchete: tit, titulo: tit, numero: SpotCaro.rotulo(r), apoio: ap, leitura: r, hoje: hojeBR(),
-      texto: (r.recorde ? tit + ': R$ ' + F.num(r.v, 3) + ' (PTAX de ' + dataBR(r.d) + ').' : 'O dólar está caro ou barato? ' + SpotCaro.rotulo(r) + ': ' + ap.charAt(0).toLowerCase() + ap.slice(1) + '.') + '\n\nAcompanhe o dólar no app do $pot.' + LINKS_APP };
+      texto: (r.recorde ? tit + ': R$ ' + F.num(r.v, 3) + ' (PTAX de ' + dataBR(r.d) + ').' : 'O dólar está caro ou barato? ' + SpotCaro.rotulo(r) + '. ' + SpotCaro.numeros(r, hojeBR()).map(function (q) { return q[0] + ': R$ ' + F.num(q[1], 3); }).join(' · ') + ' (PTAX).') + '\n\nAcompanhe o dólar no app do $pot.' + LINKS_APP };
   }
   // 21/12 (Diego: "fica muito pequeno para ele ler ali"): o toque e o aviso abrem um Story de tela cheia, com o mesmo
   // conteúdo do cartão; a prévia de encaminhamento só aparece no "Enviar"
@@ -253,9 +253,10 @@
   }
   function slideCaroAg3(info) {
     var r = info.leitura, o = r.max.d === r.d ? r.min : r.max, mil = function (v) { return 'R$ ' + F.num(Math.round(v * 1000), 0); };
-    return '<div class="st-mesa st-caro"><p class="st-eti">' + (r.recorde ? 'Últimos 3 meses' : 'PTAX de ' + dataBR(r.d) + ' · R$ ' + F.num(r.v, 3)) + '</p><h3>' + esc(info.titulo) + '</h3>' +
+    return '<div class="st-mesa st-caro' + (r.recorde ? '' : ' st-media') + '"><p class="st-eti">' + (r.recorde ? 'Últimos 3 meses' : 'Dólar em reais · PTAX de ' + dataBR(r.d)) + '</p><h3>' + esc(info.titulo) + '</h3>' +
       '<p class="st-caro-n">' + (r.recorde ? '<small>R$</small>' + F.num(r.v, 3) : esc(info.numero)) + '</p><p class="st-caro-a">' + esc(info.apoio) + '</p><div class="st-caro-g"></div>' +
-      '<div class="st-nums"><span><small>US$ 1.000 ' + (r.d === info.hoje ? 'hoje' : 'em ' + dataBR(r.d)) + '</small><b>' + mil(r.v) + '</b></span><span><small>' + (o === r.max ? 'no pico, em ' : 'no menor valor, em ') + dataBR(o.d) + '</small><b>' + mil(o.v) + '</b></span></div>' +
+      (!r.recorde ? '<div class="st-nums">' + SpotCaro.numeros(r, info.hoje).map(function (q) { return '<span><small>' + q[0] + '</small><b>' + F.num(q[1], 3) + '</b></span>'; }).join('') + '</div>' :
+      '<div class="st-nums"><span><small>US$ 1.000 ' + (r.d === info.hoje ? 'hoje' : 'em ' + dataBR(r.d)) + '</small><b>' + mil(r.v) + '</b></span><span><small>' + (o === r.max ? 'no pico, em ' : 'no menor valor, em ') + dataBR(o.d) + '</small><b>' + mil(o.v) + '</b></span></div>') +
       '<p class="st-fonte">PTAX, Banco Central. Conteúdo informativo. Não constitui recomendação de investimento.</p></div>';
   }
   // o gráfico ocupa a altura que sobra na tela; desenhado em pontos de verdade, para a letra não encolher
@@ -267,7 +268,14 @@
       var px = X(s.indexOf(q[0])), py = Y(q[0].v), t = F.num(q[0].v, 3) + ' em ' + dataBR(q[0].d), m = 58;
       return '<circle cx="' + n1(px) + '" cy="' + n1(py) + '" r="4.5" fill="#0E0F11" stroke="' + cor + '" stroke-width="2"/><text x="' + n1(Math.max(m, Math.min(px, w - m))) + '" y="' + n1(py + q[1]) + '" text-anchor="middle">' + t + '</text>';
     }).join('');
-    g.innerHTML = '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="Linha do dólar: maior ' + F.num(mx, 3) + ' em ' + dataBR(r.max.d) + ', menor ' + F.num(mn, 3) + ' em ' + dataBR(r.min.d) + '"><polyline fill="none" stroke="' + cor + '" stroke-width="2.2" stroke-linejoin="round" points="' + s.map(function (p, k) { return n1(X(k)) + ',' + n1(Y(p.v)); }).join(' ') + '"/>' + pts +
+    // a média tracejada: é dela que o rótulo fala
+    var med = '';
+    if (!r.recorde) {
+      var yM = Y(r.media), cx = [[r.max, -13], [r.min, 25]].map(function (q) { var m = Math.max(58, Math.min(X(s.indexOf(q[0])), w - 58)), b = Y(q[0].v) + q[1]; return [m - 58, b - 13, m + 58, b + 4]; });
+      var lg = SpotCaro.lugarMedia(s.map(function (p, k) { return [X(k), Y(p.v)]; }), yM, 44, 16, cx, 4, w - 14);
+      med = '<line class="st-med" x1="4" x2="' + n1(w - 8) + '" y1="' + n1(yM) + '" y2="' + n1(yM) + '" stroke="#A3A9B0" stroke-width="1.5" stroke-dasharray="4 5"/><text class="st-med-t" x="' + n1(lg.x) + '" y="' + n1(lg.y) + '">média</text>';
+    }
+    g.innerHTML = '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="Linha do dólar: maior ' + F.num(mx, 3) + ' em ' + dataBR(r.max.d) + ', menor ' + F.num(mn, 3) + ' em ' + dataBR(r.min.d) + (r.recorde ? '' : ', média ' + F.num(r.media, 3)) + '">' + med + '<polyline fill="none" stroke="' + cor + '" stroke-width="2.2" stroke-linejoin="round" points="' + s.map(function (p, k) { return n1(X(k)) + ',' + n1(Y(p.v)); }).join(' ') + '"/>' + pts +
       '<circle cx="' + n1(X(s.length - 1)) + '" cy="' + n1(Y(r.v)) + '" r="6.5" fill="#4F86FF"/></svg>';
   }
   // 21/12: o robô que grava historico/ano.json atrasa horas (às 19h44 a tela ainda dizia sexta). Em dia útil, depois das
