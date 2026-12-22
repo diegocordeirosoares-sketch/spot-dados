@@ -47,7 +47,7 @@ const linha = (dia, ate) => { const l = []; for (let m = 540; m <= Math.min(ate,
       n: R('.ag3-n'), v: R('.ag4-l1 .ag3-v'), vTxt: (q('.ag4-l1 .ag3-v') || {}).textContent || '', quando: (q('.ag4-quando') || {}).textContent || '', qd: R('.ag4-quando'), fig: R('#fig'), graf: (q('#p-agora .fita-graf') || {}).innerText || '',
       tags: [...document.querySelectorAll('#fig .aviso-tag')].filter(vis).length, al: document.querySelectorAll('#fig .aviso-lin').length, cor: q('#fig .aviso-lin') ? getComputedStyle(q('#fig .aviso-lin')).stroke : '',
       pil: R('.ag4-al'), pilTxt: (q('.ag4-al-t') || {}).textContent || '', duo: R('.ag4-duo'), bts: [...document.querySelectorAll('.ag4-duo button')].filter(vis).length, soltos: [...document.querySelectorAll('#p-agora .graf-env, #p-agora .graf-alerta:not(.ag4-al), #p-agora .per-dobra')].filter(vis).length,
-      pq: R('.ag3-pq'), pqTxt: (q('.ag3-pq-t') || {}).textContent || '', obj: R('.ag3-obj'), rod: R('#p-agora .rodape'), doca: R('.doca .tabbar'), rola: rol.scrollHeight - rol.clientHeight, vaza: [...document.querySelectorAll('#p-agora *, .popup-header *')].filter(e => vis(e) && !e.closest('.sr') && !e.closest('#spot-slot') && e.getBoundingClientRect().right > innerWidth + 1).length };
+      pq: R('.ag3-pq'), pqTxt: (q('.ag3-pq-t') || {}).textContent || '', cv: (q('#conversa .cv-txt') || {}).textContent || '', leg: (q('.leg-ontem') || {}).textContent || '', obj: R('.ag3-obj'), rod: R('#p-agora .rodape'), doca: R('.doca .tabbar'), rola: rol.scrollHeight - rol.clientHeight, vaza: [...document.querySelectorAll('#p-agora *, .popup-header *')].filter(e => vis(e) && !e.closest('.sr') && !e.closest('#spot-slot') && e.getBoundingClientRect().right > innerWidth + 1).length };
   });
   const foto = async (p, n) => { if (FOTOS) { fs.mkdirSync(FOTOS, { recursive: true }); await p.screenshot({ path: path.join(FOTOS, n + '.png') }); } };
   const TELAS = { 'iPhone SE': [375, 647], 'iPhone 16': [393, 759], 'iPhone 16 Pro Max': [430, 836] };
@@ -77,6 +77,7 @@ const linha = (dia, ate) => { const l = []; for (let m = 540; m <= Math.min(ate,
       ok(r.euImg && !/Olá/.test(r.euTxt.replace(/.*Perfil.*/, '')) && r.eu.w >= 34 && Math.abs(r.eu.w - r.eu.h) < 14, 'com foto escolhida, ela aparece redonda no canto');
       ok(r.quando === 'Fechou ontem, 21/12 · 17h', 'antes da abertura, embaixo da taxa: ' + r.quando);
       ok(r.vTxt === '▼ 0,42%' && /Ontem caiu 0,42%/.test(r.pqTxt), 'antes das 9h a variação é a do último pregão, e o texto diz isso: ' + r.vTxt + ' | ' + r.pqTxt);
+      ok(/fechei em R\$ 5,656\./.test(r.cv) && /ontem 5,656$/.test(r.leg.trim()), 'o fechamento de ontem é um número só na tela toda: ' + r.cv + ' | ' + r.leg);
       ok(r.rola <= 1, 'de manhã também cabe sem rolar'); await ctx.close(); })(),
     (async () => { // nomes: sem nome e nome comprido
       const a = await abrir(I, { hora: '16:05' }), r = await medir(a.p); ok(r.euTxt === 'Olá!' && r.pilTxt === 'Anotar alerta', 'sem nome e sem alerta: "Olá!" e "Anotar alerta": ' + r.euTxt + ' | ' + r.pilTxt); await a.ctx.close();

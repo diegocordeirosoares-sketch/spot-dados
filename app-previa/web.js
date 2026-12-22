@@ -69,12 +69,13 @@
     }).catch(function () { return null; });
   }
   // 22/12: antes da abertura, a taxa é a do fechamento de ontem (17h) e a base já é o último preço de ontem (18h); a conta
-  // entre as duas mostrava "0,03%" que não é variação de dia nenhum. Aí vale a variação publicada daquele fechamento.
+  // entre as duas mostrava "0,03%" que não é variação de dia nenhum. Aí vale a variação publicada daquele fechamento, e
+  // "ontem" na tela é esse mesmo preço (não 5,656 em cima e 5,6541 embaixo). Às 9h a base volta a ser o último preço de ontem.
   function variacaoDaVespera(d) {
     var c = d && d.cotacao, f = d && d.fechamento, dia = c && String(c.observadoEm || '').slice(0, 10);
     if (!c || !d.edicao || d.edicao.data !== hojeBR() || !dia || dia >= d.edicao.data || !f || f.data !== dia) return d;
     var u = (f.itens || []).filter(function (x) { return x && x.id === 'usd' && isFinite(x.variacaoPct) && x.variacaoPct != null; })[0];
-    return u ? Object.assign({}, d, { cotacao: Object.assign({}, c, { variacaoPct: +u.variacaoPct, varDe: dia }) }) : d;
+    return u ? Object.assign({}, d, { cotacao: Object.assign({}, c, { variacaoPct: +u.variacaoPct, varDe: dia, fechamentoAnterior: c.valor }) }) : d;
   }
   function mesclar(d, s) {
     if (!d || !s || !Array.isArray(s.pontos) || s.dia !== d.edicao.data) return d;

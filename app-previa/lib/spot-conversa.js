@@ -63,7 +63,7 @@
     else if (dia === 'antes') {
       // 07/12: antes das 9h vale o fechamento da última sessão (não a cotação de agora); na segunda, ela foi na sexta
       var fech = c.ontem || cot;
-      out.push({ id: 'abre', rot: 'antes da abertura', html: 'O mercado abre às 9h. ' + (fech ? quandoRef + ' eu fechei em <b>R$ ' + F.num(fech, 4) + '</b>.' : '') });
+      out.push({ id: 'abre', rot: 'antes da abertura', html: 'O mercado abre às 9h. ' + (fech ? quandoRef + ' eu fechei em <b>R$ ' + F.num(fech, Math.abs(fech * 1000 - Math.round(fech * 1000)) < 1e-6 ? 3 : 4) + '</b>.' : '') });
     }
     else if (dia === 'depois' || dia === 'fimdesemana') {
       var quando = dia === 'fimdesemana' ? 'Mercado fechado no fim de semana. Na ' + c.diaEdicao + ' eu fechei' : 'O mercado já fechou. Hoje eu terminei';
