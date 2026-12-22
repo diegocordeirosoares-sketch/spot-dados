@@ -123,7 +123,7 @@ const ORDEM = { prox: '2026-12-25', dias: [] };
         ok(/Zona do euro/i.test(s1 || '') && /casas usadas/i.test(s2 || ''), nome + ': cada um abre o seu Story: ' + s1 + ' | ' + s2); await ctx.close(); })(),
       (async () => { // dica do toque
         const { p, ctx } = await abrir(tam, '16:05', { visto: 'a4', al: 5.7 }); const deu = await p.evaluate(() => SpotDicaPonto.mostrar()); await p.waitForTimeout(700); const r = await medir(p); await foto(p, '4-dica-do-toque' + s);
-        ok(deu && r.bal && /Toque num ponto/.test(r.bal.txt) && !r.bal.cobre.length && !r.sw.cobre.length, nome + ': de vez em quando ele lembra que o ponto aceita o toque, sem cobrir nada');
+        ok(deu && r.bal && /Toque num ponto/.test(r.bal.txt) && !r.bal.cobre.length && !r.sw.cobre.length, nome + ': de vez em quando ele lembra que o ponto aceita o toque, sem cobrir nada ' + JSON.stringify([deu, r.bal && r.bal.txt, r.bal && r.bal.cobre, r.sw && r.sw.cobre]));
         const g = await p.evaluate(() => ({ g: JSON.parse(localStorage.getItem('spot-dica-ponto')), pode: SpotDicaPonto.pode(), l: SpotLembretes.pode() }));
         ok(g.g.n === 1 && !g.pode && !g.l, nome + ': a dica não se repete no dia, e no dia dela não vem outro lembrete');
         const reg = await p.evaluate(() => { const t = v => { localStorage.setItem('spot-dica-ponto', JSON.stringify(v)); return SpotDicaPonto.pode(); }, r = [t({ n: 1, dia: '2026-12-18' }), t({ n: 1, dia: '2026-12-15' }), t({ n: 6, dia: '2026-11-01' })];
