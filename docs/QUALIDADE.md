@@ -118,6 +118,9 @@ Vale para toda sequência de imagens (Stories 1080x1920 e feed 1080x1350) feita 
 
 ## A Agora no modelo do Diego (22/12/2026, versão de teste)
 
+- 22/12: o fato escrito ("Saiu às...") tem folga: antes de sumir por falta de espaço, os espaços do bloco apertam. Uma tela nunca pode depender de 1 ou 2 px, porque a letra muda de altura de um navegador para outro.
+- 22/12: no alto do cartão, o pulo do $pot é para baixo. Nenhum movimento dele passa da borda.
+
 - No alto: marca, $pot, (?) e a pessoa. Com foto, a foto; sem foto, "Olá, <primeiro nome>". Nunca uma bolinha vazia. A data não fica no alto: ela vai com a cotação ("Hoje, 21/12 · 16h05" ou "Fechou ontem, 21/12 · 17h").
 - A variação e o horário ficam ao lado e embaixo da taxa, fora do gráfico. No gráfico, do alerta só a linha amarela.
 - No pé do gráfico só o alerta, em contorno fino e centralizado. O (?) do alto abre a escolha: enviar o gráfico; ver o gráfico de outro período; mínima, máxima e juros; como usar a tela. Os períodos (Hoje, Semana, Mês, Ano) só aparecem no passo seguinte, com a pergunta que diz que são do gráfico e sem nenhum marcado. Nada disso fica solto na tela.

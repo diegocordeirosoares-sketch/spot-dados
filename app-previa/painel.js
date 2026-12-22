@@ -2181,9 +2181,12 @@
       var ganha = function (faz) { var a0 = fim.getBoundingClientRect().bottom; faz(); livre += a0 - fim.getBoundingClientRect().bottom; };
       // a decisão já conta com uma fala de três linhas: assim o fato não aparece na fala curta para sumir na comprida
       var cv4 = pq4.classList.contains('ag4-com') && pq4.querySelector('#conversa'); if (cv4) ganha(function () { cv4.style.minHeight = '62px'; });
+      // antes de tirar o fato, os espaços do bloco apertam: no iPhone 16 Pro ele cabia por 1,6 px, e uma letra desenhada
+      // 2 px mais alta (outro navegador) já o fazia sumir. Se nem assim couber, o aperto sai junto com o fato
+      if (cv4 && livre < basta) ganha(function () { pq4.classList.add('ag3-aperta'); });
       for (var k = fatos.length - 1; k >= 0 && livre < basta; k--) if (!fatos[k].hidden) ganha(function () { fatos[k].hidden = true; if (document.querySelector('#conversa .cv-txt')) estado.foraAg4[fatos[k].dataset.fato] = 1; });
       if (cv4) ganha(function () { cv4.style.minHeight = ''; });
-      if (fatos.length && fatos[0].hidden) ganha(function () { pq4.classList.remove('ag4-com'); });
+      if (fatos.length && fatos[0].hidden) ganha(function () { pq4.classList.remove('ag4-com', 'ag3-aperta'); });
       // o que ainda sobrar vira respiro entre os blocos; só o resto disso volta para o gráfico
       if (livre > alvo) { var ar = Math.min(20, Math.floor((livre - alvo) / 3)); pq4.parentNode.style.setProperty('--ag4-ar', ar + 'px'); livre -= ar * 3; }
     }
