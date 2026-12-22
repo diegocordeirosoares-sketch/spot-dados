@@ -80,7 +80,8 @@ Vale para toda sequência de imagens (Stories 1080x1920 e feed 1080x1350) feita 
 
 ## "Caro ou barato?" e a PTAX do dia (21/12/2026)
 
-- O toque em "Caro no ano ›" e no aviso abre um Story de tela cheia; a prévia de encaminhamento só aparece no "Enviar". No celular nenhuma letra fica abaixo de 13 px e nada rola (`teste-caro-tela.js`).
+- 22/12: o rótulo é "Acima da média do ano", "Abaixo da média do ano" ou "Na média do ano" (menos de 1% de distância), contra a média da PTAX dos últimos 12 meses. Hoje, média e máxima aparecem juntas e o rótulo nunca contradiz os números (conferido em todos os dias desde 2022, `teste-caro-barato.mjs`). O aviso de menor ou maior em 3 meses não mudou.
+- Na Agora ele aparece sem "do ano", que não cabe no iPhone. O toque em "Acima da média ›" e no aviso abre um Story de tela cheia; a prévia de encaminhamento só aparece no "Enviar". No celular nenhuma letra fica abaixo de 13 px e nada rola (`teste-caro-tela.js`).
 - `historico/ano.json` depende do agendamento do GitHub, que atrasa horas. Em dia útil, depois das 13h, se falta a PTAX de hoje, o app (pelo `/consulta`) e o servidor (no Banco Central) pegam a PTAX **final**. Parcial nunca entra. Os dois completam a lista pela mesma regra (`teste-caro-barato.mjs`).
 
 ## Nome de pessoa (21/12/2026)
