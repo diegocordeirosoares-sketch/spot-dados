@@ -12,7 +12,17 @@
       "criadoEm": "2026-12-22T07:00:42-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-22T07:00:42-03:00"
+    },
+    {
+      "id": "20261222-070046-vies-7678",
+      "tipo": "vies",
+      "titulo": "Viés para a abertura - 22/12",
+      "texto": "*Viés para a abertura - 22/12*\n\n*sem direção definida* na abertura. No radar: a *confiança do consumidor nos EUA, às 12h*, e a *inflação americana (PCE), amanhã*.",
+      "resumo": "Sem direção definida na abertura",
+      "criadoEm": "2026-12-22T07:00:46-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-22T07:00:46-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-22T07:00:42-03:00"
+  "atualizadoEm": "2026-12-22T07:00:46-03:00"
 }
