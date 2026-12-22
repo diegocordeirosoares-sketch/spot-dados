@@ -48,7 +48,6 @@ const linha = (dia, ate) => { const l = []; for (let m = 540; m <= Math.min(ate,
       S('spot-vencs', [{ id: 'v1', tipo: 'importacao', lado: 'paga', valor: 100000, data: '2027-09-25', cotAnotada: 5.65, em: Date.parse('2026-12-20T12:00:00-03:00') }]); S('spot-perfil', { lado: 'paga', conta: 'v1' });
       S('spot-lembretes', { prox: '2027-12-25', dias: [] }); S('spot-ag3-visto', 'ult:a4'); S('spot-dica-ponto', { tocou: 1 }); if (o.aud) S('spot-aviso-audio', { dia: o.dia || '2026-12-21', id: 'au', n: 1, ouviu: 1 });
       if (o.nome) S('spot-nome', o.nome); if (o.foto) S('spot-foto', FOTO); if (o.al) S('spot-alertas', o.al.map((v, i) => ({ id: 'a' + i, valor: v, dir: 'acima', criadoEm: now }))); }, [o, now, FOTO]);
-    if (o.letra) await p.addInitScript(m => document.addEventListener('DOMContentLoaded', () => { const e = document.createElement('style'); e.textContent = '.ag3-obj{margin-bottom:' + m + 'px!important}'; document.head.append(e); }), o.letra);
     await p.goto(APP); await p.waitForTimeout(3000); await assentar(p);
     return { p, ctx };
   }
@@ -68,18 +67,24 @@ const linha = (dia, ate) => { const l = []; for (let m = 540; m <= Math.min(ate,
     ok(r.marca && r.spot && r.aj && r.eu && r.spot.l >= r.marca.r - 6 && r.spot.r <= r.aj.l + 6 && r.aj.r <= r.eu.l + 1 && r.eu.r <= TELAS[nome][0], nome + ': no alto, marca, $pot, (?) e a pessoa, nesta ordem');
     // a bolinha das novidades não cobre o visor, e a plaquinha da antena não encosta na borda do cartão nem quando ele flutua
     const top = await p.evaluate(async () => { const cab = document.querySelector('.popup-header').getBoundingClientRect().top, R = e => e.getBoundingClientRect(), s = document.querySelector('#spot-slot .sw-botao'), n = document.querySelector('#spot-slot .spot-n'); let menor = 1e9, corpo = null;
-      const vis = [...s.querySelectorAll('svg *')].filter(e => { const r = R(e); return r.width > 3 && r.height > 3 && !e.closest('defs') && !/^(g|svg)$/i.test(e.tagName) && !/halo/.test(e.getAttribute('class') || ''); });
+      // as peças são buscadas a cada medida: quando o rosto troca, o desenho é refeito, e a peça antiga mediria 0 (22/12)
+      const vis = () => [...s.querySelectorAll('svg *')].filter(e => { const r = R(e); return r.width > 3 && r.height > 3 && !e.closest('defs') && !/^(g|svg)$/i.test(e.tagName) && !/halo/.test(e.getAttribute('class') || ''); });
       // o visor alterna o rosto e a variação: olha por até 12 s, até ver o número
       let nums = 0, cobre = false; const a = n && R(n);
-      for (let i = 0; i < 48 && (i < 12 || !nums); i++) { vis.forEach(e => { menor = Math.min(menor, R(e).top); });
+      for (let i = 0; i < 48 && (i < 12 || !nums); i++) { vis().forEach(e => { menor = Math.min(menor, R(e).top); });
         [...s.querySelectorAll('svg text')].filter(e => /%/.test(e.textContent) && R(e).width > 3).forEach(e => { nums++; const b = R(e); cobre = cobre || !!a && a.right > b.left - 1 && a.left < b.right && a.bottom > b.top && a.top < b.bottom; });
         await new Promise(f => setTimeout(f, 250)); }
       return { folga: menor - cab, bolinha: a ? n.textContent : '', cobre, nums, marca: a ? a.left - R(document.querySelector('.marca-bt')).right : 0 }; });
-    // o pulo de chamar para o texto também não passa da borda (22/12: subia 9 px e cortava)
-    const pulo = await p.evaluate(async () => { const s = document.querySelector('.popup-header .ag3-slot'), bt = s.querySelector('.sw-botao'); s.classList.remove('ag3-chama'); void bt.offsetWidth; s.classList.add('ag3-chama');
-      const a = bt.getAnimations().find(x => /ag3Chama/.test(x.animationName)); if (!a) return null; a.pause(); a.currentTime = 0; const y0 = bt.getBoundingClientRect().top; let sobe = 0;
-      for (let t = 0; t <= 1100; t += 50) { a.currentTime = t; sobe = Math.max(sobe, y0 - bt.getBoundingClientRect().top); } s.classList.remove('ag3-chama'); return sobe; });
-    ok(pulo !== null && pulo <= 3, nome + ': o $pot, ao pular para chamar, sobe no máximo 3 px (não passa da borda): ' + (pulo === null ? 'sem o pulo' : pulo.toFixed(1)));
+    // 22/12: o corpo e o desenho do $pot se mexem em ritmos diferentes; aqui vale o pior encontro dos dois em cada movimento
+    // (parado, chamando para o texto, reagindo à alta e à queda): antes subia 22 px na alta e 9 px na chamada, e cortava
+    const pior = await p.evaluate(() => { const sl = document.querySelector('.popup-header .ag3-slot'), bt = sl.querySelector('.sw-botao'), svg = bt.querySelector('svg'), cab = document.querySelector('.popup-header').getBoundingClientRect().top;
+      const partes = () => [...bt.querySelectorAll('svg *')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 3 && r.height > 3 && !e.closest('defs') && !/^(g|svg)$/i.test(e.tagName) && !/halo/.test(e.getAttribute('class') || ''); });
+      const mede = () => { const an = [bt, svg].map(e => e.getAnimations()[0]).filter(Boolean), v = partes(); let m = 1e9; an.forEach(a => a.pause());
+        for (let i = 0; i <= 20; i++) { if (an[0]) an[0].currentTime = an[0].effect.getTiming().duration * i / 20; for (let j = 0; j <= 10; j++) { if (an[1]) an[1].currentTime = an[1].effect.getTiming().duration * j / 10; v.forEach(e => { m = Math.min(m, e.getBoundingClientRect().top - cab); }); } }
+        an.forEach(a => a.play()); return an.length ? +m.toFixed(1) : null; };
+      const o = {}; ['ag3-chama', 'reage-sobe', 'reage-cai'].forEach(c => { sl.classList.remove(c); bt.classList.remove(c); }); o.parado = mede();
+      [['chamando', sl, 'ag3-chama'], ['alta', bt, 'reage-sobe'], ['queda', bt, 'reage-cai']].forEach(([n, e, c]) => { e.classList.add(c); o[n] = mede(); e.classList.remove(c); }); return o; });
+    ok(Object.values(pior).every(v => v !== null && v >= 1), nome + ': o $pot nunca passa da borda do cartão, em nenhum movimento: ' + JSON.stringify(pior));
     ok(top.folga >= 3, nome + ': o $pot aparece inteiro, com folga até a borda do cartão: ' + top.folga.toFixed(1));
     ok(!top.bolinha || !top.cobre && top.nums > 0 && top.marca >= 0, nome + ': a bolinha das novidades não cobre o visor nem a marca: ' + JSON.stringify(top));
     ok(r.euTxt === 'Olá, Diego' && !r.euImg, nome + ': sem foto, chama pelo primeiro nome, sem bolinha vazia: ' + r.euTxt);
@@ -126,10 +131,12 @@ const linha = (dia, ate) => { const l = []; for (let m = 540; m <= Math.min(ate,
     if (nome !== 'Pro Max') { let muda = 0, rep = 0, sobe = new Set(); for (let i = 0; i < 24; i++) { await p.clock.runFor(4000); await p.waitForTimeout(160); const x = await p.evaluate(() => ({ h: document.querySelector('#fig').offsetHeight, id: [...document.querySelectorAll('.ag4-fatos li:not([hidden])')].map(l => l.innerText), c: document.querySelector('#conversa').innerText })); if (/último dado/.test(x.c) && x.id.some(l => /^Saiu/.test(l))) rep++; if (x.id.join() !== f.li.join()) muda++; sobe.add(x.h); }
       ok(!muda, 'iPhone ' + nome + ': os fatos escritos não aparecem nem somem quando a fala troca'); ok(!rep, 'o $pot não repete o fato que já está escrito'); if (nome === '16 Pro') ok(Math.max(...sobe) - Math.min(...sobe) <= 24, 'a fala troca e o gráfico quase não mexe: ' + [...sobe].join(', ') + ' px'); }
     await ctx.close(); }));
-  // no aparelho do Diego o fato cabia por 1,6 px e sumia onde a letra sai um pouco mais alta (GitHub, Safari): com 18 px a menos ele continua
-  await Promise.all([12, 18].map(async letra => { const { p, ctx } = await abrir([402, 777], { hora: '15:55', nome: 'Diego', al: [5.78], aud: '08:38', letra }), r = await medir(p); await foto(p, 'folga-' + letra);
-    const li = await p.evaluate(() => [...document.querySelectorAll('.ag4-fatos li:not([hidden])')].map(l => l.innerText));
-    ok(/^Saiu às/.test(li[0] || '') && r.rola <= 1 && r.fig.h >= 146, 'iPhone 16 Pro com ' + letra + ' px a menos de tela: o fato de hoje continua escrito, sem rolar (gráfico com ' + r.fig.h + ' px)'); await ctx.close(); }));
+  // no aparelho do Diego o fato cabia por 1,6 px e sumia quando outro navegador, com a letra um pouco mais larga, punha o título em duas linhas (GitHub).
+  // Com menos tela ele conta menos, em frase inteira, e continua ali, sem rolar e com o gráfico no tamanho
+  await Promise.all([777, 765, 750].map(async h => { const { p, ctx } = await abrir([402, h], { hora: '15:55', nome: 'Diego', al: [5.78], aud: '08:38' }), r = await medir(p); await foto(p, 'folga-' + h);
+    const x = await p.evaluate(() => { const l = document.querySelector('.ag4-fatos li:not([hidden])'); return l && { t: l.innerText, v: [l.dataset.todo].concat(JSON.parse(l.dataset.curtos)) }; });
+    ok(x && /^Saiu às \d+h/.test(x.t) && x.v.some(v => x.t.endsWith(v)) && x.v.every(v => /[.!?…]$/.test(v)) && r.rola <= 1 && r.fig.h >= 146, 'iPhone de 402x' + h + ': o fato de hoje continua escrito, em frase inteira, sem rolar (gráfico com ' + r.fig.h + ' px): ' + (x && x.t));
+    await ctx.close(); }));
   { const { p, ctx } = await abrir(I, { dia: '2026-12-22', hora: '10:30', nome: 'Diego' }); await p.click('.popup-header .cab-ajuda'); await p.click('[data-q4=ver]'); await p.click('.q4 [data-fita=mes]'); await p.waitForTimeout(900);
     const xs = await p.evaluate(() => [...document.querySelectorAll('#fig text.ano-mes')].map(t => { const c = t.getBoundingClientRect(); return [t.textContent, c.left, c.right]; }));
     ok(xs.length > 2 && xs.every((x, i) => !i || x[1] > xs[i - 1][2] + 2), 'Mês: as datas embaixo não encostam uma na outra: ' + xs.map(x => x[0]).join(' ')); await ctx.close(); }

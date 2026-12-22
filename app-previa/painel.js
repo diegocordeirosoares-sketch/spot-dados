@@ -904,10 +904,23 @@
   // 22/12 (Diego: "nosso gráfico não ficou no tamanho que caberia mais textos embaixo"): com resposta curta o gráfico
   // esticava e ocupava o lugar do texto. Agora ele fica na proporção aprovada, e o espaço vira texto: o que já saiu hoje e
   // o que ainda vem. São fatos publicados, com hora, sem dizer que foram a causa. encaixarFig esconde os que não couberem
+  // 22/12: o fato do mais completo ao mais curto, cortando só em fim de frase ou em ponto e vírgula; o último é o nome sozinho
+  function versoesFato(titulo, frase) {
+    var nome = String(titulo).replace(/\.\s*$/, '') + '.', f = String(frase || '').trim(), l = [];
+    if (f) {
+      l.push(nome + ' ' + f.replace(/([^.!?…])$/, '$1.'));
+      var partes = f.replace(/([.!?…])\s+/g, '$1\u0001').replace(/;\s+/g, '\u0001').split('\u0001');
+      for (var n = partes.length - 1; n > 0; n--) { var fim = 0; for (var i = 0; i < n; i++) fim = f.indexOf(partes[i], fim) + partes[i].length; l.push(nome + ' ' + f.slice(0, fim).replace(/([^.!?…])$/, '$1.')); }
+    }
+    l.push(nome); return l;
+  }
   function fatosAg4(d) {
     var saiu = fatosDoDia(d).filter(function (f) { return !f.alerta; }), px = ctxConversa(d, {}).proximo, li = [];
     saiu = saiu.filter(function (f) { return f.frase; }).pop() || saiu.pop();
-    if (saiu) li.push('<li data-fato="ult:' + esc(saiu.id) + '"><b>Saiu às ' + horaDe(saiu.em).replace(/h00$/, 'h') + '</b> ' + esc(String(saiu.titulo).replace(/\.\s*$/, '') + '.' + (saiu.frase ? ' ' + String(saiu.frase).replace(/([^.!?…])\s*$/, '$1.') : '')) + '</li>');
+    if (saiu) {
+      var t4 = versoesFato(saiu.titulo, saiu.frase);
+      li.push('<li data-fato="ult:' + esc(saiu.id) + '" data-todo="' + esc(t4[0]) + '" data-curtos="' + esc(JSON.stringify(t4.slice(1))) + '"><b>Saiu às ' + horaDe(saiu.em).replace(/h00$/, 'h') + '</b> ' + esc(t4[0]) + '</li>');
+    }
     if (px) li.push('<li data-fato="prox:' + esc(px.id) + '"><b>' + (px.hoje ? 'Vem às ' : 'Vem ' + esc(px.dia) + ', ') + horaDe(px.em).replace(/h00$/, 'h') + '</b> ' + esc(px.nome) + '.</li>');
     return li.length ? '<ul class="ag4-fatos">' + li.join('') + '</ul>' : '';
   }
@@ -2162,7 +2175,7 @@
     if (pq4) { pq4.classList.remove('ag3-aperta', 'ag3-aperta2', 'ag3-aperta3'); pq4.parentNode.style.setProperty('--ag4-ar', '0px'); 
       // o fato que uma fala comprida tirou não volta na fala curta seguinte: nada pisca na tela (vale até a tela mudar de tamanho)
       var medida = innerWidth + 'x' + innerHeight; if (!estado.foraAg4 || estado.foraAg4.m !== medida) estado.foraAg4 = { m: medida };
-      fatos.forEach(function (l) { l.hidden = !!estado.foraAg4[l.dataset.fato]; }); pq4.classList.toggle('ag4-com', !!fatos.length && !fatos[0].hidden); limite -= 8; } // 8 = o respiro do pé da rolagem
+      fatos.forEach(function (l) { l.hidden = !!estado.foraAg4[l.dataset.fato]; if (l.dataset.todo) l.lastChild.textContent = ' ' + l.dataset.todo; }); pq4.classList.toggle('ag4-com', !!fatos.length && !fatos[0].hidden); limite -= 8; } // 8 = o respiro do pé da rolagem
     var sobra = limite - (fim.getBoundingClientRect().bottom + rol.scrollTop);
     // 17/12 (Diego, TestFlight: "os gráficos de semana e demais estão mal desenhados"): com os cartões mais altos, o
     // gráfico encolhia até 120 px, e nesses 120 cabiam também os dias, as datas e o mín/máx; a linha ficava espremida numa
@@ -2182,11 +2195,16 @@
       // antes de tirar o fato, os espaços do bloco apertam: no iPhone 16 Pro ele cabia por 1,6 px, e uma letra desenhada
       // 2 px mais alta (outro navegador) já o fazia sumir. Se nem assim couber, o aperto sai junto com o fato
       if (cv4 && livre < basta) ganha(function () { pq4.classList.add('ag3-aperta'); });
+      // o "Saiu" ainda não coube: conta menos, sempre em frase inteira, antes de sumir (o texto volta inteiro na próxima medida)
+      var curtos = fatos.length && !fatos[0].hidden && fatos[0].dataset.curtos ? JSON.parse(fatos[0].dataset.curtos) : [];
+      for (var c4 = 0; c4 < curtos.length && livre < basta; c4++) ganha(function () { fatos[0].lastChild.textContent = ' ' + curtos[c4]; });
       for (var k = fatos.length - 1; k >= 0 && livre < basta; k--) if (!fatos[k].hidden) ganha(function () { fatos[k].hidden = true; if (document.querySelector('#conversa .cv-txt')) estado.foraAg4[fatos[k].dataset.fato] = 1; });
       if (cv4) ganha(function () { cv4.style.minHeight = ''; });
       if (fatos.length && fatos[0].hidden) ganha(function () { pq4.classList.remove('ag4-com', 'ag3-aperta'); });
+      // com o texto mais curto talvez já caiba sem o aperto: a tela folgada vem primeiro
+      if (pq4.classList.contains('ag3-aperta')) { ganha(function () { pq4.classList.remove('ag3-aperta'); }); if (livre < basta) ganha(function () { pq4.classList.add('ag3-aperta'); }); }
       // o que ainda sobrar vira respiro entre os blocos; só o resto disso volta para o gráfico
-      if (livre > alvo) { var ar = Math.min(20, Math.floor((livre - alvo) / 3)); pq4.parentNode.style.setProperty('--ag4-ar', ar + 'px'); livre -= ar * 3; }
+      if (livre > alvo && !pq4.classList.contains('ag3-aperta')) { var ar = Math.min(20, Math.floor((livre - alvo) / 3)); pq4.parentNode.style.setProperty('--ag4-ar', ar + 'px'); livre -= ar * 3; }
     }
     h = Math.floor(Math.max(min, Math.min(360, livre)));
     if (Math.abs(h - fig.offsetHeight) > 2) fig.style.height = h + 'px';
