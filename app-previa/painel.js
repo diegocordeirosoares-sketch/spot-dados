@@ -478,6 +478,8 @@
   }
   // 16/12 Ideia 3 (referência Strava Progresso): número grande e unidade pequena ("US$ 250 mil" → US$ e mil menores),
   // para o olho ler o número primeiro. Recebe texto puro; devolve HTML já escapado
+  // 22/12 (base visual): "R$" nunca fica numa linha e o número na outra. Só mexe no texto, nunca dentro de uma etiqueta
+  function semQuebra(h) { return String(h).replace(/(<[^>]*>)|((?:US|R)\$ [\d.,]*\d)/g, function (m, tag, v) { return tag || '<span class="nq">' + v + '</span>'; }); }
   function numUn(txt) {
     var m = /^([+−-]?\s?)(US\$|R\$|€|£)?\s?([\d.,]+)\s?(mil|mi|bi|%|p\.p\.)?(.*)$/.exec(String(txt || ''));
     if (!m || m[5]) return esc(txt);
@@ -909,7 +911,7 @@
     saiu = saiu.filter(function (f) { return f.frase; }).pop() || saiu.pop();
     if (saiu) li.push('<li data-fato="ult:' + esc(saiu.id) + '"><b>Saiu às ' + horaDe(saiu.em).replace(/h00$/, 'h') + '</b> ' + esc(String(saiu.titulo).replace(/\.\s*$/, '') + '.' + (saiu.frase ? ' ' + String(saiu.frase).replace(/([^.!?…])\s*$/, '$1.') : '')) + '</li>');
     if (px) li.push('<li data-fato="prox:' + esc(px.id) + '"><b>' + (px.hoje ? 'Vem às ' : 'Vem ' + esc(px.dia) + ', ') + horaDe(px.em).replace(/h00$/, 'h') + '</b> ' + esc(px.nome) + '.</li>');
-    return li.length ? '<ul class="ag4-fatos">' + li.join('') + '</ul>' : '';
+    return li.length ? '<ul class="ag4-fatos">' + semQuebra(li.join('')) + '</ul>' : '';
   }
   function fatosNaTela() { return [].map.call(document.querySelectorAll('#p-agora .ag4-fatos li:not([hidden])'), function (l) { return l.dataset.fato; }); }
   function porQueAg3(d) {
@@ -935,15 +937,15 @@
     var la = tem ? linhaAtualizado(d, c) : '', vivo = tem && d._viva && !taxaParada(d) && /^Atualizado/.test(la);
     var hjA = F.dataISO(new Date().toISOString()), quando = vivo ? 'Hoje, ' + hjA.slice(8, 10) + '/' + hjA.slice(5, 7) + ' · ' + horaDe(c.observadoEm) + ' · <span class="ag3-vivo">ao vivo</span>' : /^Fechou /.test(la) ? la : 'Hoje, ' + hjA.slice(8, 10) + '/' + hjA.slice(5, 7) + ' · ' + la.charAt(0).toLowerCase() + la.slice(1);
     var taxa = tem ? '<div class="ag3-taxa"><span class="sr">R$ ' + F.num(c.valor, casas) + (v != null ? ', ' + (v > 0 ? 'alta' : v < 0 ? 'queda' : 'estável') + ' de ' + F.pct(Math.abs(v)) + ' ' + (c.varDe ? 'no último pregão' : refDia(d).sobre) : '') + '</span>' +
-        '<div class="ag4-l0"><b>' + esc(c.nome || 'Dólar à vista') + '</b></div>' +
+        '<div class="ag4-l0"><b role="heading" aria-level="1">' + esc(c.nome || 'Dólar à vista') + '</b></div>' +
         '<div class="ag4-l1" aria-hidden="true"><div class="ag3-n"><small>R$</small>' + F.num(c.valor, 3) + '</div>' + (v != null ? '<div class="ag3-v"><b class="c-' + sg + '">' + (sg === 'up' ? '▲ ' : sg === 'dn' ? '▼ ' : '') + (sg === 'up' || sg === 'dn' ? F.pct(Math.abs(v)) : F.pct(v, true)) + '</b></div>' : '') + '</div>' +
         '<div class="ag4-quando">' + quando + '</div></div>'
       : '<div class="ag2-preco indisp">Dado indisponível</div>';
     // 20/12 tarde (Diego): no alto o texto do "Por que mexeu?", sem seta (os motivos do dia: Lá fora / Aqui; sem eles,
     // como o dólar está). Embaixo, o Entenda de sempre (conversa do $pot; parado, "Veja o resumo"), sem o título, com a
     // seta que leva aos Stories da Mesa (a aba Mesa, um cartão por vez). A tela de item solto do "ver o dia" saiu.
-    var pqTxt = porQueAg3(d), an = analiseAg3(d).a;
-    var pq = '<section class="ag2-entenda ag3-pq ag3-bloco' + (an ? ' ag3-larga' : '') + '" aria-label="Por que mexeu?"><div class="ag3-pq-h"><b>' + icRot('entenda') + 'Por que mexeu?</b>' + (an ? '<span>' + esc(horaAnalise(an)) + '</span>' : '') + '<button type="button" class="ag4-ir" data-ag3-mesa aria-label="Ver as notícias do dia na Mesa, em Stories">' + SETA_D + '</button></div>' +
+    var pqTxt = semQuebra(porQueAg3(d)), an = analiseAg3(d).a;
+    var pq = '<section class="ag2-entenda ag3-pq ag3-bloco' + (an ? ' ag3-larga' : '') + '" aria-label="Por que mexeu?"><div class="ag3-pq-h"><b role="heading" aria-level="2">' + icRot('entenda') + 'Por que mexeu?</b>' + (an ? '<span>' + esc(horaAnalise(an)) + '</span>' : '') + '<button type="button" class="ag4-ir" data-ag3-mesa aria-label="Ver as notícias do dia na Mesa, em Stories">' + SETA_D + '</button></div>' +
       '<div class="ag3-pq-c"><div class="ag3-pq-t">' + pqTxt + '</div></div>' + fatosAg4(d) +
       '<div class="ag3-ent"><div class="ag3-ent-t">' + (parado ? entendaParado(d).replace(SETA_D, '') : CONVERSA ? '<div class="conversa" id="conversa" aria-live="polite"></div>' : '<p class="resumo" id="news">' + newsHTML(d) + '</p>') + '</div></div></section>';
     var novo = ultNovoAg3(d);
@@ -1516,7 +1518,7 @@
     xa = Math.min(xa, lim - tg.offsetWidth);
     gf.insertAdjacentHTML('beforeend', '<i class="ag3-guia" style="left:' + (x + 8).toFixed(1) + 'px;width:' + Math.max(0, xa - x - 10).toFixed(1) + 'px;top:' + y.toFixed(1) + 'px"></i>');
     // a etiqueta toma o lugar da taxa da grade que ficaria embaixo dela
-    gf.querySelectorAll('#fig text.eixo-d').forEach(function (t) { var r = t.getBoundingClientRect(); t.style.visibility = Math.abs(r.top + r.height / 2 - rg.top - y) < 13 ? 'hidden' : ''; });
+    gf.querySelectorAll('#fig text.eixo-d').forEach(function (t) { var r = t.getBoundingClientRect(); t.style.visibility = Math.abs(r.top + r.height / 2 - rg.top - y) < 17 ? 'hidden' : ''; });
   }
   function renderAgora(d) {
     var c = d.cotacao, v = L.variacao(c);
@@ -2201,6 +2203,7 @@
       if (falta > 0 && fig.offsetHeight > min) fig.style.height = Math.max(min, fig.offsetHeight - falta) + 'px';
       if (pq && excede() > 0 && innerHeight >= 700) pq.classList.add('ag3-aperta3'); // o gráfico só chegou ao mínimo agora (iPhone mini depois das 17h)
     }
+    if (AG3) medirCartaoAg4(); // o cartão pode ter mudado de altura: sem isto sobrava um fio sem cor no pé dele
   }
   // 10/12 (Diego, TestFlight): algo que cresce depois de desenhar (fala, fonte, linha do servidor) empurrava o aviso
   // legal para baixo da barra e a tela abria rolada. Vigia a Agora e reencaixa o gráfico quando a altura muda.
@@ -2324,7 +2327,7 @@
       g += '<line class="grade" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(t) + '" y2="' + Y(t) + '"/>';
       g += AG3 ? '<text class="eixo-d" x="' + (W - pr + 8) + '" y="' + (Y(t) + 3.5) + '" text-anchor="start">' + F.num(t, 3) + '</text>' : '<text x="' + (pl - 6) + '" y="' + (Y(t) + 3.5) + '" text-anchor="end">' + F.num(t, passo < 0.01 ? 3 : 2) + '</text>';
     }
-    for (var hx = h0, passoH = h1 - h0 > 9 ? 2 : 1; hx <= h1; hx += passoH) if (!EM_WEB || AG3 || hx < h1 - 0.01) g += '<text x="' + X(hx) + '" y="' + (H - 4) + '" text-anchor="middle">' + hx + 'h</text>';
+    for (var hx = h0, passoH = h1 - h0 > 9 ? 2 : 1; hx <= h1; hx += passoH) if (!EM_WEB || AG3 || hx < h1 - 0.01) g += '<text' + (AG3 ? ' class="eixo-h"' : '') + ' x="' + X(hx) + '" y="' + (H - 4) + '" text-anchor="' + (AG3 && hx === h0 ? 'start' : 'middle') + '">' + hx + 'h</text>';
     if (c.fechamentoAnterior && c.fechamentoAnterior >= lo && c.fechamentoAnterior <= hi) g += '<line class="ontem" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(c.fechamentoAnterior) + '" y2="' + Y(c.fechamentoAnterior) + '"/>';
     var xMidia = EM_WEB ? midiaDoDia(hojeData(d)).map(function (m) { return X(Math.max(hs[0], Math.min(hs[hs.length - 1], horaNum(m.em)))); }) : [];
     var pts = s.map(function (p, i) { return [X(hs[i]), Y(p.valor)]; });

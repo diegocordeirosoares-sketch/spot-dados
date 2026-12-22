@@ -129,3 +129,12 @@ Vale para toda sequência de imagens (Stories 1080x1920 e feed 1080x1350) feita 
 - A foto da pessoa fica só no aparelho (`spot-foto`), nunca na conta nem no servidor. No app do iPhone a opção só aparece se o build tiver a permissão de câmera (`SPOT_NATIVO.camera`), senão "Tirar foto" fecharia o app.
 - Antes das 9h a variação é a publicada do último pregão, e o texto diz de que dia ela é. Nunca a conta entre o preço das 17h e o das 18h do mesmo dia.
 - Teste: `ferramentas/teste-agora-modelo.js`.
+
+## Base visual da Agora (22/12/2026, versão de teste)
+
+- Referência: Human Interface Guidelines da Apple (texto de pelo menos 11 pt, contraste de 4,5 para 1 no texto pequeno, área de toque de 44 pt). A ordem dos blocos e o tamanho do gráfico são os aprovados pelo Diego e não mudaram.
+- Papel de cada letra: serifa na taxa e na resposta do "Por que mexeu?"; mono só nos dois rótulos ("Por que mexeu?" e "Meu objetivo"); Manrope no resto. Nove tamanhos: 36, 24, 16, 15,5, 15, 14, 13, 12 e 11.
+- O azul sai do #385C85 da marca: luz dos dois cartões, ponto de agora e "Voltar ao dia". No fundo escuro a letra e o ponto usam o tom claro dele (`--azul-claro`).
+- No iPhone tudo começa a 24 px da borda, e os dois cartões têm a mesma largura.
+- "R$" e o número nunca ficam em linhas diferentes (`semQuebra`).
+- **Teste obrigatório:** `ferramentas/teste-base-visual.js` (SE, mini, 402 x 777 e Pro Max, com texto curto e de 180 letras).

@@ -160,11 +160,13 @@
     function lerDisse() { try { var g = JSON.parse(localStorage.getItem('spot-conversa')); return g && g.dia === hoje ? g : { dia: hoje, disse: {}, fatos: null }; } catch (e) { return { dia: hoje, disse: {}, fatos: null }; } }
     function gravar() { try { localStorage.setItem('spot-conversa', JSON.stringify(guard)); } catch (e) {} }
     function tempoDe(f) { var n = f.html.replace(/<[^>]+>/g, '').split(/\s+/).length; return Math.min(16000, Math.max(6500, 2500 + n * 420)); } // 06/12 (Diego): mais tempo para ler
+    // 22/12: "R$" e o número ficam na mesma linha (a mesma regra de semQuebra em painel.js)
+    function semQuebra(h) { return String(h).replace(/(<[^>]*>)|((?:US|R)\$ [\d.,]*\d)/g, function (m, tag, v) { return tag || '<span class="nq">' + v + '</span>'; }); }
     function html() {
       if (!ditas.length) return '<div class="cv-linha cv-pensa"><span class="cv-rot"><i></i>$pot</span><span class="cv-pontos"><b></b><b></b><b></b></span></div>';
       var a = ditas[ditas.length - 1], b = ditas[ditas.length - 2];
       return (b ? '<p class="cv-ant">' + b.html + '</p>' : '') +
-        '<div class="cv-linha' + (a.novo ? ' cv-novo' : '') + '"><span class="cv-rot"><i></i>' + esc(a.rot) + '</span><p class="cv-txt">' + a.html +
+        '<div class="cv-linha' + (a.novo ? ' cv-novo' : '') + '"><span class="cv-rot"><i></i>' + esc(a.rot) + '</span><p class="cv-txt">' + semQuebra(a.html) +
         (a.acao ? ' <button type="button" class="cv-acao" data-cv-ir="' + esc(a.acao.ir) + '">' + esc(a.acao.t) + '</button>' : '') + '</p></div>';
     }
     // 07/12 (Diego): fala nunca sai cortada. Se não cabe na caixa, some a frase anterior; se ainda não cabe,
@@ -177,7 +179,7 @@
       var a = ditas[ditas.length - 1], partes = a.html.replace(/\.\s+(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ<])/g, '.\u0001').split('\u0001');
       if (partes.length < 2) { el.classList.add('cv-menor'); return; }
       var txt = el.querySelector('.cv-txt'), n = partes.length - 1;
-      for (; n >= 1; n--) { txt.innerHTML = partes.slice(0, n).join(' '); if (cabe()) break; }
+      for (; n >= 1; n--) { txt.innerHTML = semQuebra(partes.slice(0, n).join(' ')); if (cabe()) break; }
       if (n < 1) n = 1;
       var resto = { id: a.id + ':cont', rot: a.rot, html: partes.slice(n).join(' '), acao: a.acao, novo: false, fim: a.fim };
       a.html = partes.slice(0, n).join(' '); a.acao = null;
