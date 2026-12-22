@@ -1217,16 +1217,25 @@
       var topo = FEED ? 72 : 250, pe = FEED ? 1350 - 60 : 1920 - 250, y = topo;
       assinaturaMesa(x, z[1], SX, y, 74, G, '500 27px ' + I);
       y += FEED ? 210 : 260;
-      var tam = FEED ? 88 : 104; x.fillStyle = T; x.font = '300 ' + tam + 'px ' + F.serif;
+      var tam = r.recorde ? (FEED ? 88 : 104) : (FEED ? 56 : 64); x.fillStyle = T; x.font = '300 ' + tam + 'px ' + F.serif;
       quebrar(x, info.titulo, FEED ? 780 : SW).forEach(function (l) { x.fillText(l, SX, y); y += tam * 1.1; });
-      y += FEED ? 44 : 60;
+      y += r.recorde ? (FEED ? 44 : 60) : (FEED ? 30 : 44);
       if (r.recorde) {
         x.font = '400 50px ' + I; x.fillStyle = G; x.fillText('R$', SX, y - (FEED ? 46 : 58)); var rw = x.measureText('R$').width + 18;
         x.font = '300 ' + (FEED ? 140 : 176) + 'px ' + F.serif; x.fillStyle = T; x.fillText(numBR(r.v, 3), SX + rw, y + (FEED ? 34 : 44)); y += FEED ? 96 : 120;
-      } else { x.font = '300 ' + (FEED ? 112 : 136) + 'px ' + F.serif; x.fillStyle = T; x.fillText(info.numero, SX - 4, y + 24); y += FEED ? 86 : 106; }
+      } else {
+        // 22/12: a resposta numa linha só, do tamanho que a largura deixa
+        var tn = FEED ? 100 : 112; do { x.font = '300 ' + tn + 'px ' + F.serif; tn -= 2; } while (x.measureText(info.numero).width > SW && tn > 60);
+        x.fillStyle = T; x.fillText(info.numero, SX - 4, y + 24); y += FEED ? 86 : 100;
+      }
       x.font = '500 40px ' + I; x.fillStyle = S; quebrar(x, info.apoio, SW).forEach(function (l) { x.fillText(l, SX, y); y += 52; });
       // o pé primeiro: a linha ocupa o que sobra
       var ypar = pe - (FEED ? 234 : 290), gt = y + 46, gb = ypar - 74, s = r.serie, mn = r.min.v, mx = r.max.v, X = function (k) { return SX + 6 + k / (s.length - 1) * (SW - 24); }, Y = function (v) { return gb - (v - mn) / ((mx - mn) || 1) * (gb - gt); };
+      if (!r.recorde) { // a média tracejada, com o nome onde a linha do dólar não passa
+        var yM = Y(r.media); x.font = '500 30px ' + I; var lm = x.measureText('média').width, cx = [[r.max, -24], [r.min, 46]].map(function (q) { var m = Math.max(SX + 125, Math.min(X(s.indexOf(q[0])), SX + SW - 125)), b = Y(q[0].v) + q[1]; return [m - 125, b - 26, m + 125, b + 8]; });
+        x.strokeStyle = G; x.lineWidth = 3; x.setLineDash([9, 11]); x.beginPath(); x.moveTo(SX, yM); x.lineTo(SX + SW, yM); x.stroke(); x.setLineDash([]);
+        var lg = SpotCaro.lugarMedia(s.map(function (p, k) { return [X(k), Y(p.v)]; }), yM, lm, 34, cx, SX, SX + SW - 30); x.fillStyle = S; x.fillText('média', lg.x, lg.y);
+      }
       x.strokeStyle = r.recorde === 'menor' ? '#17805A' : r.recorde === 'maior' ? '#C23B3B' : T; x.lineWidth = 5; x.lineJoin = 'round'; x.beginPath(); s.forEach(function (p, k) { x[k ? 'lineTo' : 'moveTo'](X(k), Y(p.v)); }); x.stroke();
       [[r.max, -24], [r.min, 46]].forEach(function (q) {
         if (q[0].d === r.d) return; var k = s.indexOf(q[0]), px = X(k), py = Y(q[0].v), t = numBR(q[0].v, 3) + ' em ' + diaDois(q[0].d);
@@ -1236,8 +1245,14 @@
       x.fillStyle = '#2F6BFF'; x.beginPath(); x.arc(X(s.length - 1), Y(r.v), 15, 0, Math.PI * 2); x.fill();
       // US$ 1.000: no dia e no ponto mais distante (o pico; se o dia é o pico, o menor valor)
       var o = r.max.d === r.d ? r.min : r.max, mil = function (v) { return 'R$ ' + String(Math.round(v * 1000)).replace(/\B(?=(\d{3})+$)/g, '.'); };
-      x.fillStyle = FIO; x.fillRect(SX, ypar, SW, 2); x.fillRect(SX + SW / 2, ypar + 26, 2, 112);
-      [[SX, 'US$ 1.000 ' + (r.d === info.hoje ? 'hoje' : 'em ' + diaDois(r.d)), r.v], [SX + SW / 2 + 40, (o === r.max ? 'no pico, em ' : 'no menor valor, em ') + diaDois(o.d), o.v]].forEach(function (q) {
+      x.fillStyle = FIO; x.fillRect(SX, ypar, SW, 2);
+      // 22/12 (Diego): hoje, média e máxima explicam o rótulo; US$ 1.000 fica só no menor/maior em 3 meses
+      if (!r.recorde) SpotCaro.numeros(r, info.hoje).forEach(function (q, k) {
+        var cx0 = SX + k * SW / 3 + (k ? 34 : 0); if (k) { x.fillStyle = FIO; x.fillRect(SX + k * SW / 3, ypar + 26, 2, 112); }
+        x.font = '500 33px ' + I; x.fillStyle = G; x.fillText(q[0] === 'Hoje' ? 'Hoje, ' + diaDois(r.d) : q[0], cx0, ypar + 60); x.font = '600 56px ' + I; x.fillStyle = T; x.fillText('R$ ' + numBR(q[1], 3), cx0, ypar + 130);
+      });
+      else x.fillRect(SX + SW / 2, ypar + 26, 2, 112);
+      if (r.recorde) [[SX, 'US$ 1.000 ' + (r.d === info.hoje ? 'hoje' : 'em ' + diaDois(r.d)), r.v], [SX + SW / 2 + 40, (o === r.max ? 'no pico, em ' : 'no menor valor, em ') + diaDois(o.d), o.v]].forEach(function (q) {
         x.font = '500 33px ' + I; x.fillStyle = G; x.fillText(q[1], q[0], ypar + 60); x.font = '600 56px ' + I; x.fillStyle = T; x.fillText(mil(q[2]), q[0], ypar + 130);
       });
       x.font = '400 25px ' + I; x.fillStyle = G; var pl = quebrar(x, 'PTAX, Banco Central. Conteúdo informativo. Não constitui recomendação de investimento.', SW - 230), py0 = pe - (pl.length - 1) * 34;
