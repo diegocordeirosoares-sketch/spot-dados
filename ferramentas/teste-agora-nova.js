@@ -87,7 +87,7 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
   // 1b. 21/12 (Diego): a última fala do $pot não leva mais o rótulo "por enquanto", que não dizia nada
   { const { p, ctx } = await abrir(393, 759, { 'spot-vencs': conta, 'spot-ag3-visto': 'ult:conf-eua' });
     let rf = '';
-    for (let i = 0; i < 45 && !rf; i++) { rf = await p.evaluate(() => { const t = (document.querySelector('#conversa .cv-txt') || {}).textContent || ''; return /Por enquanto é isso/.test(t) ? ((document.querySelector('#conversa .cv-rot') || {}).textContent || '').trim() : ''; }); if (!rf) { await p.clock.runFor(4000); await p.waitForTimeout(120); } }
+    for (let i = 0; i < 45 && !rf; i++) { rf = await p.evaluate(() => { const t = (document.querySelector('#conversa .cv-txt') || {}).textContent || ''; return /^Quando sair, eu te aviso aqui/.test(t) ? ((document.querySelector('#conversa .cv-rot') || {}).textContent || '').trim() : ''; }); if (!rf) { await p.clock.runFor(4000); await p.waitForTimeout(120); } }
     ok(rf === 'sem dado novo', 'a última fala do pregão tem o rótulo "sem dado novo" (não "por enquanto"): ' + rf);
     await ctx.close(); }
   // 1c. 21/12 noite (Diego): saíram os marcos do alto, com hora, nome e linha reta; com o dedo no gráfico fica só a linha do dedo

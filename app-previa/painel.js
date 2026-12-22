@@ -909,10 +909,12 @@
   // 22/12: o fato do mais completo ao mais curto, cortando só em fim de frase ou em ponto e vírgula; o último é o nome sozinho
   function versoesFato(titulo, frase) {
     var nome = String(titulo).replace(/\.\s*$/, '') + '.', f = String(frase || '').trim(), l = [];
+    // 22/12 (Diego): a frase que já diz o nome do dado vem sozinha
+    var ini = window.SpotConversa && SpotConversa.repeteNome && SpotConversa.repeteNome(titulo, f) ? '' : nome + ' ';
     if (f) {
-      l.push(nome + ' ' + f.replace(/([^.!?…])$/, '$1.'));
+      l.push(ini + f.replace(/([^.!?…])$/, '$1.'));
       var partes = f.replace(/([.!?…])\s+/g, '$1\u0001').replace(/;\s+/g, '\u0001').split('\u0001');
-      for (var n = partes.length - 1; n > 0; n--) { var fim = 0; for (var i = 0; i < n; i++) fim = f.indexOf(partes[i], fim) + partes[i].length; l.push(nome + ' ' + f.slice(0, fim).replace(/([^.!?…])$/, '$1.')); }
+      for (var n = partes.length - 1; n > 0; n--) { var fim = 0; for (var i = 0; i < n; i++) fim = f.indexOf(partes[i], fim) + partes[i].length; l.push(ini + f.slice(0, fim).replace(/([^.!?…])$/, '$1.')); }
     }
     l.push(nome); return l;
   }
@@ -2096,8 +2098,13 @@
       var q = A.pts[i], gl = fig.querySelector('.arr-guia');
       if (!gl) { fig.insertAdjacentHTML('beforeend', '<i class="arr-guia"></i><i class="arr-pt"></i>'); gl = fig.querySelector('.arr-guia'); }
       gl.style.left = q.x + 'px'; var pt = fig.querySelector('.arr-pt'); pt.style.left = q.x + 'px'; pt.style.top = q.y + 'px';
-      var gf = fig.closest('.fita-graf'), leg = gf && gf.querySelector('.fita-leg');
+      // a bolinha do dedo não fica em cima do "máx" nem do "mín": a etiqueta cede enquanto ela passa
+      fig.querySelectorAll('.ano-ext-t').forEach(function (e) { var b = e.getBBox(); e.classList.toggle('cede', q.x + 10 > b.x && q.x - 10 < b.x + b.width && q.y + 10 > b.y && q.y - 10 < b.y + b.height); });
+      // 22/12 (Diego, "os dados estão se sobrepondo"): a leitura do dedo ficava solta no alto do gráfico, em cima do "máx" e da
+      // linha do alerta. Agora ela ocupa, enquanto o dedo está ali, a linha da data, que fica fora do gráfico
+      var gf = fig.closest('.fita-graf'), leg = document.querySelector('#p-agora .ag4-quando') || (gf && gf.querySelector('.fita-leg'));
       if (leg) {
+        leg.classList.add('lendo');
         var inf = leg.querySelector('.arr-info'); if (!inf) { leg.insertAdjacentHTML('beforeend', '<span class="arr-info"></span>'); inf = leg.querySelector('.arr-info'); }
         var pct = A.ref ? (q.v / A.ref - 1) * 100 : null, sg = sinal(pct);
         inf.innerHTML = '<b>' + esc(q.rot || '') + '</b><strong>' + F.num(q.v, A.casas) + '</strong>' + (pct == null ? '' : '<em class="c-' + sg + '">' + (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + F.pct(Math.abs(pct)) + '</em><small>' + esc(A.sobre) + '</small>');
@@ -2118,11 +2125,12 @@
       mostrar(fig, fig.getBoundingClientRect().left + m.x);
       fixT = setTimeout(limpar, 7000); return true;
     };
+    function tirarLeitura() { document.querySelectorAll('#fig .ano-ext-t.cede').forEach(function (e) { e.classList.remove('cede'); }); document.querySelectorAll('#p-agora .arr-info').forEach(function (e) { e.remove(); }); document.querySelectorAll('#p-agora .ag4-quando.lendo').forEach(function (e) { e.classList.remove('lendo'); }); if (AG3) reencaixar(); }
     function limpar() {
       clearTimeout(fixT); fixT = null;
       var fig = $('#fig'); if (!fig) return;
       fig.classList.remove('arrastando'); fig.querySelectorAll('.arr-guia,.arr-pt').forEach(function (e) { e.remove(); });
-      var gf = fig.closest('.fita-graf'); if (gf) { gf.classList.remove('arrastando'); var inf = gf.querySelector('.arr-info'); if (inf) inf.remove(); } soltarFatoSel(fig);
+      var gf = fig.closest('.fita-graf'); if (gf) { gf.classList.remove('arrastando'); tirarLeitura(); } soltarFatoSel(fig);
     }
     // 12/12 (Diego): ao soltar o dedo, a etiqueta do ponto que o arraste marcou some (ficavam duas taxas no gráfico parado)
     function soltarFatoSel(fig) { fig.querySelectorAll('.fita-fato-g.sel').forEach(function (g) { if (g.dataset.id !== estado.selFato) g.classList.remove('sel'); }); }
@@ -2130,7 +2138,7 @@
       clearTimeout(segurar); segurar = null;
       // 21/12: dedo que demora um pouco em cima do ponto, sem andar, ainda é toque (abre o Story), não arraste
       if (AG3 && ativo && ini && ini.pt && !ini.andou && Date.now() - ini.t < 800) demorou = Date.now();
-      if (ativo) { var fig = $('#fig'); if (fig) { fig.classList.remove('arrastando'); fig.querySelectorAll('.arr-guia,.arr-pt').forEach(function (e) { e.remove(); }); var gf = fig.closest('.fita-graf'); if (gf) { gf.classList.remove('arrastando'); var inf = gf.querySelector('.arr-info'); if (inf) inf.remove(); } soltarFatoSel(fig); } }
+      if (ativo) { var fig = $('#fig'); if (fig) { fig.classList.remove('arrastando'); fig.querySelectorAll('.arr-guia,.arr-pt').forEach(function (e) { e.remove(); }); var gf = fig.closest('.fita-graf'); if (gf) { gf.classList.remove('arrastando'); tirarLeitura(); } soltarFatoSel(fig); } }
       ativo = false; ini = null; setTimeout(function () { engolirClique = false; }, 400); /* 12/12: no iPhone o clique depois do arraste chega tarde e marcava o ponto */
     }
     document.addEventListener('pointerdown', function (e) {
@@ -2167,6 +2175,9 @@
   function encaixarFig(fig) {
     // 10/12 (Diego): vale para Dia, Semana, Mês e Ano; nada sai da tela principal
     if (estado.aba !== 'agora') return;
+    // 22/12: com o dedo no gráfico ele não muda de tamanho (uma notícia mais longa na fala encolhia a linha em até 9 px embaixo
+    // do dedo); a medida é refeita quando o dedo sai
+    if (AG3 && fig.classList.contains('arrastando')) return;
     var rol = $('#rolagem'), doca = document.querySelector('.tabs-wrap.doca'), fim = document.querySelector('#p-agora .rodape');
     if (!rol || !doca || !fim || !fig.offsetHeight) return;
     // 10/12 (Diego): o aviso legal fica acima da moedinha verde da barra, sem encostar
@@ -2233,18 +2244,19 @@
   // 10/12 (Diego, TestFlight): algo que cresce depois de desenhar (fala, fonte, linha do servidor) empurrava o aviso
   // legal para baixo da barra e a tela abria rolada. Vigia a Agora e reencaixa o gráfico quando a altura muda.
   var vigiaAgora = null, tVigia = 0;
+  function reencaixar() {
+    clearTimeout(tVigia);
+    tVigia = setTimeout(function () {
+      var fig = $('#fig'), rol = $('#rolagem'); if (!fig || !rol || estado.aba !== 'agora' || !fig.offsetHeight) return;
+      var h0 = fig.offsetHeight; encaixarFig(fig);
+      if (Math.abs(fig.offsetHeight - h0) > 2) desenharGrafico();
+      if (rol.scrollHeight <= rol.clientHeight + 1) rol.scrollTop = 0;
+    }, 120);
+  }
   function vigiarAgora() {
     if (vigiaAgora || !EM_WEB || !window.ResizeObserver) return;
     var pane = $('#p-agora'), rol = $('#rolagem'); if (!pane || !rol) return;
-    vigiaAgora = new ResizeObserver(function () {
-      clearTimeout(tVigia);
-      tVigia = setTimeout(function () {
-        var fig = $('#fig'); if (!fig || estado.aba !== 'agora' || !fig.offsetHeight) return;
-        var h0 = fig.offsetHeight; encaixarFig(fig);
-        if (Math.abs(fig.offsetHeight - h0) > 2) desenharGrafico();
-        if (rol.scrollHeight <= rol.clientHeight + 1) rol.scrollTop = 0;
-      }, 120);
-    });
+    vigiaAgora = new ResizeObserver(reencaixar);
     vigiaAgora.observe(pane); vigiaAgora.observe(rol);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { var fig = $('#fig'); if (fig && estado.aba === 'agora') { var h0 = fig.offsetHeight; encaixarFig(fig); if (Math.abs(fig.offsetHeight - h0) > 2) desenharGrafico(); } });
   }

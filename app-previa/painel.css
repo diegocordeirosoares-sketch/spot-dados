@@ -4357,12 +4357,12 @@ body.em-web.ag3 #p-agora .ag3-pq.ag4-com .cv-linha .cv-txt{display:inline}
    Azul: tudo sai do #385C85 da marca; no fundo escuro a letra e o ponto usam o tom claro dele (--azul-claro). ---------- */
 @font-face{font-family:"Plex Serif Texto";font-weight:400;font-style:normal;font-display:swap;src:url(fontes/plex-serif-400.woff2) format('woff2')}
 body.em-web.ag3{--azul-claro:#8DB4E0;--azul-luz:rgba(56,92,133,.62);--cinza-1:#D7DADE;--cinza-2:#A9AFB6;
-  --ag4-fundo:radial-gradient(95% 70% at 100% 100%,var(--azul-luz) 0,rgba(56,92,133,0) 72%),linear-gradient(160deg,#252A31 0,#191D22 45%,#14171B 100%)}
+  --ag4-azul:#101D2F;--ag4-fundo:linear-gradient(var(--ag4-azul),var(--ag4-azul))} /* 22/12 (Diego): o azul-marinho da imagem de referência dele, liso, só na Agora */
 .nq{white-space:nowrap}
 /* azul da marca */
 body.em-web.ag3 #p-agora .fig .agora-pt{fill:var(--azul-claro);stroke:rgba(141,180,224,.28)}
 body.em-web.ag3 #p-agora .ag4-dia{color:var(--azul-claro)}
-body.em-web.ag3 #p-agora .ag3-obj{background:radial-gradient(120% 140% at 100% 100%,var(--azul-luz) 0,rgba(56,92,133,0) 58%),linear-gradient(135deg,#252A31 0%,#16191D 65%,#121417 100%)}
+body.em-web.ag3 #p-agora .ag3-obj{background:radial-gradient(120% 140% at 100% 100%,rgba(18,36,72,.9) 0,rgba(18,36,72,0) 62%),linear-gradient(135deg,#1C2430 0%,#161E2A 100%)}
 /* gráfico: nada abaixo de 11 px e cinza que se lê */
 body.em-web.ag3 #p-agora .fig text,body.em-web.ag3 #p-agora .fig text.eixo-d{font-family:Manrope,system-ui,sans-serif;font-size:11px;font-weight:500;fill:var(--cinza-2);font-variant-numeric:tabular-nums}
 body.em-web.ag3 #p-agora #fig svg text.ano-ext-t{fill:var(--cinza-1)}
@@ -4415,3 +4415,16 @@ body.em-web.ag3 #p-agora .ag3-obj{width:calc(100% + 28px);margin-left:-14px;marg
 @media(max-width:380px){body.em-web.ag3 #p-agora .rodape{letter-spacing:-.15px}}
 /* "Aumentar contraste" ligado no iPhone: os cinzas clareiam mais um passo */
 @media(prefers-contrast:more){body.em-web.ag3{--cinza-1:#fff;--cinza-2:#D7DADE;--azul-claro:#B5D0EE}}
+/* 22/12 (Diego): com o dedo no gráfico, a hora, a taxa e a variação ficam no lugar da data, fora do gráfico (antes cobriam o "máx" e o alerta) */
+body.em-web.ag3 #p-agora .ag4-quando.lendo{position:relative;color:transparent}
+body.em-web.ag3 #p-agora .ag4-quando.lendo .ag3-vivo{visibility:hidden}
+body.em-web.ag3 #p-agora .ag4-quando .arr-info{position:absolute;left:0;top:50%;transform:translateY(-50%);line-height:1.2}
+body.em-web.ag3 #p-agora .ag4-quando .arr-info b,body.em-web.ag3 #p-agora .ag4-quando .arr-info small{font-size:13px;color:var(--cinza-2)}
+body.em-web.ag3 #p-agora .ag4-quando .arr-info strong{font:600 16px/1.2 Manrope,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+body.em-web.ag3 #p-agora #fig svg text.ano-ext-t{stroke:var(--ag4-azul)}
+body.em-web.ag3 #p-agora #fig svg text.ano-ext-t.cede{visibility:hidden}
+/* o (?) acompanha o azul do cartão */
+@media(max-width:599px){body.em-web.ag3:has(#p-agora:not([hidden])) .popup-header .cab-ajuda{background:rgba(255,255,255,.07)}}
+/* 22/12 (print do Diego): o rótulo da fala ("agora", "às 12h") fica na mesma linha de base do texto; antes descia 2 px */
+body.em-web.ag3 #p-agora .ag3-pq:is(.ag4-com,.ag3-aperta) .cv-linha:not(.cv-pensa) .cv-rot{display:inline;white-space:nowrap}
+body.em-web.ag3 #p-agora .ag3-pq:is(.ag4-com,.ag3-aperta) .cv-linha:not(.cv-pensa) .cv-rot i{display:inline-block;margin-right:6px;vertical-align:1.5px}

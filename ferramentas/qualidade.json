@@ -314,7 +314,21 @@
       "web": true
     },
     {
-      "nome": "Base visual da Agora (22/12): letra mínima de 11, contraste 4,5, uma margem só, toque de 44 px, azul da marca",
+      "nome": "Dedo no gráfico da Agora (22/12): a leitura não fica em cima do máx, do mín nem do alerta, no Dia, Semana, Mês e Ano",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-leitura-dedo.js",
+      "nivel": "critico",
+      "area": "gráfico",
+      "web": true
+    },
+    {
+      "nome": "Falas da Agora (22/12): o nome do dado aparece uma vez só e a última fala cabe numa linha ao lado do rótulo",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-fala-sem-repeticao.js",
+      "nivel": "critico",
+      "area": "conversa",
+      "web": true
+    },
+    {
+      "nome": "Base visual da Agora (22/12): letra mínima de 11, contraste 4,5, uma margem só, toque de 44 px, azul-marinho da referência",
       "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-base-visual.js",
       "nivel": "critico",
       "area": "telas",
