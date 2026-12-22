@@ -119,7 +119,7 @@ Vale para toda sequência de imagens (Stories 1080x1920 e feed 1080x1350) feita 
 
 - No alto: marca, $pot, (?) e a pessoa. Com foto, a foto; sem foto, "Olá, <primeiro nome>". Nunca uma bolinha vazia. A data não fica no alto: ela vai com a cotação ("Hoje, 21/12 · 16h05" ou "Fechou ontem, 21/12 · 17h").
 - A variação e o horário ficam ao lado e embaixo da taxa, fora do gráfico. No gráfico, do alerta só a linha amarela.
-- No pé do gráfico só o alerta, em contorno fino e centralizado. O (?) do alto abre a escolha: Dia, Semana, Mês e Ano; mínima, máxima e juros; enviar o gráfico; como usar a tela. Nada disso fica solto na tela.
+- No pé do gráfico só o alerta, em contorno fino e centralizado. O (?) do alto abre a escolha: enviar o gráfico; ver o gráfico de outro período; mínima, máxima e juros; como usar a tela. Os períodos (Hoje, Semana, Mês, Ano) só aparecem no passo seguinte, com a pergunta que diz que são do gráfico e sem nenhum marcado. Nada disso fica solto na tela.
 - À direita do "Por que mexeu?", uma seta sem texto leva aos Stories da Mesa.
 - "Por que mexeu?" fica abaixo do gráfico e o Meu objetivo por último. Do iPhone mini (375 x 728) ao Pro Max nada rola, nem com a resposta no limite de 180 letras e a fala do $pot; no SE o texto aparece inteiro e a tela rola até o objetivo. Com texto longo os vãos apertam em três passos (`ag3-aperta`, `ag3-aperta2`, `ag3-aperta3`) e o gráfico não passa do mínimo.
 - O mínimo do gráfico do Dia é 146 px (era 170). As etiquetas que ocupavam 24 px do alto dele saíram, então a linha mantém a mesma altura.

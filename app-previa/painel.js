@@ -353,18 +353,33 @@
     if (qAg4) return fecharQAg4(true); conta('toque/ag4-escolha');
     var r = bt.getBoundingClientRect(), lin = function (k, svg, t, x) { return '<button type="button" class="q4-l" ' + k + '>' + ic(svg, 20) + '<span><b>' + t + '</b>' + (x ? '<small>' + x + '</small>' : '') + '</span></button>'; };
     qAg4 = document.createElement('div'); qAg4.className = 'q4-fundo';
-    qAg4.innerHTML = '<div class="q4" role="dialog" aria-label="O que você quer ver?"><p>O que você quer ver?</p>' + segFita() +
+    // 22/12 (Diego): os períodos soltos no alto da escolha, com "Dia" marcado, não diziam que eram do gráfico. Agora cada ação
+    // pergunta o período no passo seguinte, sem nada marcado
+    var inicio = '<p>O que você quer ver?</p>' +
+      lin('data-q4="enviar"', '<path d="M20.5 3.5L10 14M20.5 3.5L14 20.5l-4-6.5-6.5-4z"/>', 'Enviar o gráfico', 'Do dia, da semana, do mês ou do ano') +
+      lin('data-q4="ver"', '<path d="M4 16.5l5-5.5 4 3.5 7-8"/><path d="M4 20.5h16"/>', 'Ver o gráfico de outro período', 'Semana, mês ou ano, aqui na tela') +
       lin('data-q4="mais"', '<path d="M5 19V9M12 19V5M19 19v-7"/>', estado.statsAberto ? 'Esconder mínima, máxima e juros' : 'Mínima, máxima e juros', estado.statsAberto ? '' : 'Abertura do dia, Selic e Fed') +
-      lin('data-graf-env', '<path d="M20.5 3.5L10 14M20.5 3.5L14 20.5l-4-6.5-6.5-4z"/>', 'Enviar o gráfico', 'Para o WhatsApp ou os Stories') +
-      lin('data-q4="tour"', '<circle cx="12" cy="12" r="8.5"/><path d="M9.7 9.8a2.4 2.4 0 0 1 4.6.9c0 1.6-2.3 2-2.3 3.4"/><path d="M12 17v.1"/>', 'Como usar esta tela', '') + '</div>';
+      lin('data-q4="tour"', '<circle cx="12" cy="12" r="8.5"/><path d="M9.7 9.8a2.4 2.4 0 0 1 4.6.9c0 1.6-2.3 2-2.3 3.4"/><path d="M12 17v.1"/>', 'Como usar esta tela', '');
+    var passo = function (env) {
+      return '<div class="q4-cab"><button type="button" class="q4-volta" data-q4="volta" aria-label="Voltar">' + ic('<path d="M14.5 5.5L8 12l6.5 6.5"/>', 20) + '</button><p>' + (env ? 'Qual gráfico você quer enviar?' : 'Qual período você quer ver?') + '</p></div>' +
+        [['dia', 'Hoje', 'O dia, hora a hora'], ['semana', 'Semana', 'De segunda até hoje'], ['mes', 'Mês', 'Os últimos 22 pregões'], ['ano', 'Ano', 'Os últimos 12 meses']].filter(function (o) { return env || o[0] !== estado.fita; }).map(function (o) {
+          return '<button type="button" class="q4-l q4-p" ' + (env ? 'data-graf-env data-per' : 'data-fita') + '="' + o[0] + '"><span><b>' + o[1] + '</b><small>' + o[2] + '</small></span>' + SETA_D + '</button>'; }).join('');
+    };
+    qAg4.innerHTML = '<div class="q4" role="dialog" aria-label="O que você quer ver?">' + inicio + '</div>';
     document.body.appendChild(qAg4); bt.setAttribute('aria-expanded', 'true');
     var cx = qAg4.firstChild, w = cx.offsetWidth, x = Math.max(12, Math.min(innerWidth - 12 - w, r.right - w + 40));
     cx.style.left = x + 'px'; cx.style.top = (r.bottom + 10) + 'px'; cx.style.setProperty('--q4-bico', (r.left + r.width / 2 - x) + 'px');
+    var trocar = function (h) { cx.innerHTML = h; cx.querySelector('button').focus({ preventScroll: true }); };
     qAg4.addEventListener('click', function (e) {
-      var k = e.target.closest('[data-q4]'), dentro = e.target.closest('.q4');
+      var b = e.target.closest('[data-q4]'), k = b && b.dataset.q4, dentro = e.target.closest('.q4');
+      if (k === 'enviar' || k === 'ver') return trocar(passo(k === 'enviar'));
+      if (k === 'volta') return trocar(inicio);
       if (dentro && !k && !e.target.closest('[data-graf-env],[data-fita]')) return;
+      var env = e.target.closest('[data-graf-env]');
+      if (env) { perEnvio = env.dataset.per; if (!infoDoGrafico()) { // sem linha para desenhar (antes das 9h) ou sem os dados do ano
+        e.stopPropagation(); env.disabled = true; env.querySelector('small').textContent = perEnvio === 'dia' ? 'Começa às 9h, com o primeiro preço' : 'Ainda não carregou. Tente de novo em instantes'; return; } }
       // o período e o enviar seguem para os toques de sempre do gráfico; a escolha fecha depois deles
-      setTimeout(function () { fecharQAg4(!k || k.dataset.q4 !== 'tour'); if (k && k.dataset.q4 === 'mais') { conta('toque/ag4-mais'); maisAg4(); } else if (k) tour(); }, 0);
+      setTimeout(function () { fecharQAg4(k !== 'tour'); if (k === 'mais') { conta('toque/ag4-mais'); maisAg4(); } else if (k === 'tour') tour(); }, 0);
     });
     cx.querySelector('button').focus({ preventScroll: true });
   }
@@ -1681,7 +1696,7 @@
     { alvo: '.cab-eu', aba: 'agora', t: 'Seu perfil', x: 'Aqui ficam o seu nome e a sua foto, se quiser colocar uma.' },
     { alvo: '.marca-bt', aba: 'agora', t: 'Menu da Mesa', x: 'Toque na marca: abre os alertas e o contato. Fale com a Mesa para assessorar você na sua operação.' },
     { alvo: '.tabbar', t: 'A barra de baixo', x: 'Agora, Mesa, Agenda e Objetivo.' },
-    { alvo: '[data-tour]', aba: 'agora', t: 'O que você quer ver?', x: 'Aqui você troca para a semana, o mês ou o ano, envia o gráfico e revê estas dicas.' }
+    { alvo: '[data-tour]', aba: 'agora', t: 'O que você quer ver?', x: 'Aqui você envia o gráfico, vê a semana, o mês ou o ano e revê estas dicas.' }
   ];
   function tour() {
     var PASSOS = AG3 ? PASSOS_AG3 : PASSOS0;
@@ -2150,6 +2165,7 @@
       if (pq && excede() > 0 && fig.offsetHeight <= min + 1 && innerHeight >= 700) pq.classList.add('ag3-aperta3'); // 22/12: por último, o cartão do objetivo fica mais baixo
       var falta = pq ? Math.ceil(excede()) : 0; // o que ainda sobra depois do aperto sai do gráfico, só até o mínimo dele
       if (falta > 0 && fig.offsetHeight > min) fig.style.height = Math.max(min, fig.offsetHeight - falta) + 'px';
+      if (pq && excede() > 0 && innerHeight >= 700) pq.classList.add('ag3-aperta3'); // o gráfico só chegou ao mínimo agora (iPhone mini depois das 17h)
     }
   }
   // 10/12 (Diego, TestFlight): algo que cresce depois de desenhar (fala, fonte, linha do servidor) empurrava o aviso
@@ -3998,11 +4014,12 @@
       spot: svgDoSpotDaImagem(), temSpot: true, pontos: pontos, seps: [], eixo: eixo, dataTxt: 'Ano', data: fim.d + '-ano',
       texto: frase + '\n\nAcompanhe o dólar no app do $pot.' + LINKS_APP };
   }
+  var perEnvio = null; // 22/12: o período escolhido para enviar pode não ser o que está na tela
   function infoDoGrafico(tema) {
-    var d = estado.dados; if (!d) return null;
-    if (estado.fita === 'mes') return infoDoMes(tema);
-    if (estado.fita === 'ano') return infoDoAno(tema);
-    var hoje = hojeData(d), semana = estado.fita === 'semana', dias = semana ? diasDaSemana(d) : [{ data: hoje, d: d }];
+    var d = estado.dados, per = perEnvio || estado.fita; if (!d) return null;
+    if (per === 'mes') return infoDoMes(tema);
+    if (per === 'ano') return infoDoAno(tema);
+    var hoje = hojeData(d), semana = per === 'semana', dias = semana ? diasDaSemana(d) : [{ data: hoje, d: d }];
     if (!dias.length || !(dias[dias.length - 1].d.serie || []).length) return null;
     var k = dias.length, pontos = [], seps = [], eixo = [];
     var f9 = function (iso) { return (Math.max(9, Math.min(18, horaNum(iso))) - 9) / 9; };
@@ -4045,9 +4062,10 @@
       texto: frase + '\n\nAcompanhe o dólar no app do $pot.' + LINKS_APP };
   }
   document.addEventListener('click', function (e) {
-    if (!e.target.closest('[data-graf-env]')) return;
+    var bEnv = e.target.closest('[data-graf-env]'); if (!bEnv) return;
+    perEnvio = bEnv.getAttribute('data-per') || null;
     var info = infoDoGrafico(); if (!info) return;
-    conta('toque/grafico-enviar-' + estado.fita); enviarCartao(info, 'grafico');
+    conta('toque/grafico-enviar-' + (perEnvio || estado.fita)); enviarCartao(info, 'grafico');
   });
   // 09/12 (Diego): ele escolhe se o $pot aparece no rodapé da imagem do Dia
   document.addEventListener('change', function (e) {

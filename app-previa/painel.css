@@ -4272,11 +4272,11 @@ body.em-web.ag3 #p-agora .ag3-pq.ag3-aperta2 .cv-txt{font-size:14px!important}
 body.em-web.ag3 #p-agora .ag3-pq.ag3-aperta2 .ag2-pregao small,body.em-web.ag3 #p-agora .ag3-pq.ag3-aperta2 .ag2-pregao em{display:none}
 /* pé do gráfico: o alerta sozinho, no meio, de contorno fino (a referência do Diego) */
 body.em-web.ag3 #p-agora .ag4-acoes{display:flex;justify-content:center;margin-top:7px}
-body.em-web.ag3 #p-agora .ag4-al{--am:#DDB23C;position:relative;display:flex;align-items:center;gap:12px;min-width:0;height:30px;margin:2px 0;padding:0 12px 0 0;border:0;border-radius:15px;background:none;box-shadow:inset 0 0 0 1px rgba(221,178,60,.7);color:var(--am);font:500 13.5px/1 Manrope,system-ui,sans-serif;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
-body.em-web.ag3 #p-agora .ag4-al:before{content:"";position:absolute;inset:-7px -6px}
-body.em-web.ag3 #p-agora .ag4-ic{position:relative;flex:none;display:grid;place-items:center;width:34px;height:34px;margin:-2px 0 -2px -2px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--am)}
-body.em-web.ag3 #p-agora .ag4-ic svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
-body.em-web.ag3 #p-agora .ag4-al .ag2-seta{width:10px;height:10px;margin-left:-4px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+body.em-web.ag3 #p-agora .ag4-al{--am:#DDB23C;position:relative;display:flex;align-items:center;gap:8px;min-width:0;height:26px;margin:1px 0;padding:0 10px 0 0;border:0;border-radius:13px;background:none;box-shadow:inset 0 0 0 1px rgba(221,178,60,.7);color:var(--am);font:500 12.5px/1 Manrope,system-ui,sans-serif;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+body.em-web.ag3 #p-agora .ag4-al:before{content:"";position:absolute;inset:-9px -10px}
+body.em-web.ag3 #p-agora .ag4-ic{position:relative;flex:none;display:grid;place-items:center;width:28px;height:28px;margin:-1px 0 -1px -1px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--am)}
+body.em-web.ag3 #p-agora .ag4-ic svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+body.em-web.ag3 #p-agora .ag4-al .ag2-seta{width:9px;height:9px;margin-left:-2px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 body.em-web.ag3 #p-agora .ag4-al-t em{margin-left:6px;font-style:normal;font-size:12px;opacity:.85}
 body.em-web.ag3 #p-agora .ag4-al .graf-n{top:-5px;right:-5px}
 /* a seta do "Por que mexeu?", sem texto, leva aos Stories da Mesa */
@@ -4292,12 +4292,15 @@ body.em-web.ag3 #p-agora .ag4-dia{flex:none;margin:-12px 0;padding:12px 0 12px 1
 .q4-fundo{position:fixed;inset:0;z-index:9000;background:rgba(5,7,9,.45);animation:q4f .16s ease-out}
 .q4{position:absolute;width:min(316px,calc(100vw - 24px));padding:14px 14px 6px;border-radius:20px;background:#FBFAF7;color:#17191B;box-shadow:0 18px 50px rgba(0,0,0,.5);animation:q4 .18s ease-out}
 .q4:before{content:"";position:absolute;left:calc(var(--q4-bico,50%) - 7px);top:-6px;width:14px;height:14px;border-radius:3px;background:#FBFAF7;transform:rotate(45deg)}
-.q4>p{margin:0 0 10px;font:600 15px/1.3 Manrope,system-ui,sans-serif}
-.q4 .fita-seg{display:flex!important;gap:2px;margin:0 0 6px;padding:3px;border:0;border-radius:13px;background:#ECE9E3}
-.q4 .fita-seg button{flex:1;min-height:38px;padding:0;border:0;border-radius:10px;background:none;color:#4A4D50;font:600 13.5px/1 Manrope,system-ui,sans-serif;cursor:pointer}
-.q4 .fita-seg button[aria-pressed="true"]{background:#fff;color:#17191B;box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.q4>p{margin:0 0 4px;font:600 15px/1.3 Manrope,system-ui,sans-serif}
 .q4-l{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 2px;border:0;border-top:1px solid #ECE9E3;background:none;color:#17191B;text-align:left;cursor:pointer}
-.q4 .fita-seg+.q4-l{border-top:0}
+.q4>p+.q4-l,.q4-cab+.q4-l{border-top:0}
+.q4-cab{display:flex;align-items:center;gap:2px;margin:-8px 0 0 -10px}
+.q4-cab p{margin:0;font:600 15px/1.3 Manrope,system-ui,sans-serif}
+.q4-volta{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;color:#17191B;cursor:pointer}
+.q4-volta svg{width:20px;height:20px}
+.q4-p span{flex:1}
+.q4-p .ag2-seta{width:12px;height:12px}
 .q4-l svg{flex:none;width:20px;height:20px;fill:none;stroke:#4A4D50;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .q4-l b{display:block;font:600 14.5px/1.3 Manrope,system-ui,sans-serif}
 .q4-l small{display:block;font:400 12.5px/1.3 Manrope,system-ui,sans-serif;color:#6E6A62}
@@ -4326,3 +4329,4 @@ body.em-web.ag3 #p-agora .ag-bloco{margin-top:6px;padding-top:14px;border-radius
 body.em-web.ag3 #p-agora .ag3-obj{padding-top:10px;padding-bottom:10px;gap:3px}
 body.em-web.ag3 #p-agora .ag3-obj .ag3-obj-v{font-size:24px!important}
 body.em-web.ag3 #p-agora .ag3-obj .ag3-obj-l{gap:3px}
+.q4-l:disabled{opacity:.55;cursor:default}
