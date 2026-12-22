@@ -136,7 +136,7 @@ Vale para toda sequência de imagens (Stories 1080x1920 e feed 1080x1350) feita 
 ## Base visual da Agora (22/12/2026, versão de teste)
 
 - Referência: Human Interface Guidelines da Apple (texto de pelo menos 11 pt, contraste de 4,5 para 1 no texto pequeno, área de toque de 44 pt). A ordem dos blocos e o tamanho do gráfico são os aprovados pelo Diego e não mudaram.
-- Papel de cada letra: serifa na taxa e na resposta do "Por que mexeu?"; mono só nos dois rótulos ("Por que mexeu?" e "Meu objetivo"); Manrope no resto. Nove tamanhos: 36, 24, 16, 15,5, 15, 14, 13, 12 e 11.
+- Papel de cada letra: serifa na taxa e na resposta do "Por que mexeu?"; mono só nos dois rótulos ("Por que mexeu?" e "Meu objetivo"); Manrope no resto. Oito tamanhos: 36, 24, 16, 15, 14, 13, 12 e 11.
 - O azul sai do #385C85 da marca: luz dos dois cartões, ponto de agora e "Voltar ao dia". No fundo escuro a letra e o ponto usam o tom claro dele (`--azul-claro`).
 - No iPhone tudo começa a 24 px da borda, e os dois cartões têm a mesma largura.
 - "R$" e o número nunca ficam em linhas diferentes (`semQuebra`).

@@ -921,7 +921,7 @@
     saiu = saiu.filter(function (f) { return f.frase; }).pop() || saiu.pop();
     if (saiu) {
       var t4 = versoesFato(saiu.titulo, saiu.frase);
-      li.push('<li data-fato="ult:' + esc(saiu.id) + '" data-todo="' + esc(t4[0]) + '" data-curtos="' + esc(JSON.stringify(t4.slice(1))) + '"><b>Saiu às ' + horaDe(saiu.em).replace(/h00$/, 'h') + '</b> ' + esc(t4[0]) + '</li>');
+      li.push('<li data-fato="ult:' + esc(saiu.id) + '" data-todo="' + esc(t4[0]) + '" data-curtos="' + esc(JSON.stringify(t4.slice(1))) + '"><b>Saiu às ' + horaDe(saiu.em).replace(/h00$/, 'h') + '</b><span> ' + esc(t4[0]) + '</span></li>');
     }
     if (px) li.push('<li data-fato="prox:' + esc(px.id) + '"><b>' + (px.hoje ? 'Vem às ' : 'Vem ' + esc(px.dia) + ', ') + horaDe(px.em).replace(/h00$/, 'h') + '</b> ' + esc(px.nome) + '.</li>');
     return li.length ? '<ul class="ag4-fatos">' + semQuebra(li.join('')) + '</ul>' : '';
@@ -2173,11 +2173,15 @@
     var tb = doca.querySelector('.tabbar'), an = doca.querySelector('.doca-antena'), topoDoca = Math.min(tb ? tb.getBoundingClientRect().top : innerHeight - doca.offsetHeight, an && an.getBoundingClientRect().height ? an.getBoundingClientRect().top : 1e9);
     var limite = Math.min(innerHeight - doca.offsetHeight, topoDoca) - 8;
     var ag4 = AG3 && innerWidth < 600, pq4 = ag4 && document.querySelector('#p-agora .ag3-pq'), fatos = pq4 ? [].slice.call(pq4.querySelectorAll('.ag4-fatos li')) : [];
+    // a conta dos fatos guarda lugar para três linhas de fala. Com "R$" junto do número algumas passavam para a quarta e o
+    // fato encurtava na troca: essas falas vão um ponto menores (15 para 14)
+    var cvF = ag4 && document.querySelector('#conversa'), lnF = cvF && cvF.querySelector('.cv-linha .cv-txt');
+    if (lnF) { cvF.classList.remove('ag4-quatro'); if (pq4 && pq4.classList.contains('ag4-com') && cvF.querySelector('.cv-linha').offsetHeight > 66) cvF.classList.add('ag4-quatro'); }
     // a conta começa sempre do zero: um aperto de uma medida anterior (fala que já trocou) não pode ficar preso
     if (pq4) { pq4.classList.remove('ag3-aperta', 'ag3-aperta2', 'ag3-aperta3'); pq4.parentNode.style.setProperty('--ag4-ar', '0px'); 
       // o fato que uma fala comprida tirou não volta na fala curta seguinte: nada pisca na tela (vale até a tela mudar de tamanho)
       var medida = innerWidth + 'x' + innerHeight; if (!estado.foraAg4 || estado.foraAg4.m !== medida) estado.foraAg4 = { m: medida };
-      fatos.forEach(function (l) { l.hidden = !!estado.foraAg4[l.dataset.fato]; if (l.dataset.todo) l.lastChild.textContent = ' ' + l.dataset.todo; }); pq4.classList.toggle('ag4-com', !!fatos.length && !fatos[0].hidden); limite -= 8; } // 8 = o respiro do pé da rolagem
+      fatos.forEach(function (l) { l.hidden = !!estado.foraAg4[l.dataset.fato]; if (l.dataset.todo) l.lastChild.innerHTML = ' ' + semQuebra(esc(l.dataset.todo)); }); pq4.classList.toggle('ag4-com', !!fatos.length && !fatos[0].hidden); limite -= 8; } // 8 = o respiro do pé da rolagem
     var sobra = limite - (fim.getBoundingClientRect().bottom + rol.scrollTop);
     // 17/12 (Diego, TestFlight: "os gráficos de semana e demais estão mal desenhados"): com os cartões mais altos, o
     // gráfico encolhia até 120 px, e nesses 120 cabiam também os dias, as datas e o mín/máx; a linha ficava espremida numa
@@ -2199,7 +2203,7 @@
       if (cv4 && livre < basta) ganha(function () { pq4.classList.add('ag3-aperta'); });
       // o "Saiu" ainda não coube: conta menos, sempre em frase inteira, antes de sumir (o texto volta inteiro na próxima medida)
       var curtos = fatos.length && !fatos[0].hidden && fatos[0].dataset.curtos ? JSON.parse(fatos[0].dataset.curtos) : [];
-      for (var c4 = 0; c4 < curtos.length && livre < basta; c4++) ganha(function () { fatos[0].lastChild.textContent = ' ' + curtos[c4]; });
+      for (var c4 = 0; c4 < curtos.length && livre < basta; c4++) ganha(function () { fatos[0].lastChild.innerHTML = ' ' + semQuebra(esc(curtos[c4])); });
       for (var k = fatos.length - 1; k >= 0 && livre < basta; k--) if (!fatos[k].hidden) ganha(function () { fatos[k].hidden = true; if (document.querySelector('#conversa .cv-txt')) estado.foraAg4[fatos[k].dataset.fato] = 1; });
       if (cv4) ganha(function () { cv4.style.minHeight = ''; });
       if (fatos.length && fatos[0].hidden) ganha(function () { pq4.classList.remove('ag4-com', 'ag3-aperta'); });

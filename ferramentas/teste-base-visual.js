@@ -46,6 +46,7 @@ const linha = ate => { const l = []; for (let m = 540; m <= ate; m += 5) l.push(
     const m = q('.marca-bt'), af = getComputedStyle(m, ':after'), mr = m.getBoundingClientRect();
     return { txt, margem: { marca: X('.marca-mesa').left, cotacao: esq('.ag4-l0 b'), moeda: esq('.ag3-n'), quando: esq('.ag4-quando'), linha: Math.min(...[...document.querySelectorAll('#fig .grade')].map(e => e.getBoundingClientRect().left)), resposta: esq('.ag3-pq-t'), objetivo: esq('.ag3-obj-r'), aviso: esq('#p-agora .rodape') },
       cartoes: [X('.ag-bloco'), X('.ag3-obj')].map(r => [r.left, r.right]), pintado: parseFloat(getComputedStyle(document.body).getPropertyValue('--ag4-h')) - X('.popup-header').height - X('.ag-bloco').height, nove: gr.filter(g => g.hora)[0], quebrados: [...document.querySelectorAll('#p-agora .nq')].filter(e => vis(e) && e.getClientRects().length > 1).map(e => e.textContent), nq: document.querySelectorAll('#p-agora .nq').length,
+      fatoRepetido: [...document.querySelectorAll('.ag4-fatos li:not([hidden])')].some(l => { const t = l.innerText, f = t.replace(/^Saiu às \S+\s*/, '').slice(0, 18); return t.split(f).length > 2; }),
       tag: tag && tag.width ? gr.filter(g => g.r.right > tag.left - 1 && g.r.left < tag.right + 1 && g.r.bottom > tag.top + 1 && g.r.top < tag.bottom - 1).map(g => g.t) : ['sem etiqueta'],
       toque: [['marca', m], ['(?)', q('.cab-ajuda')], ['pessoa', q('.cab-eu')]].concat([...document.querySelectorAll('.doca .tab')].filter(vis).map(e => [e.textContent.trim(), e])).map(([n, e]) => [n].concat(alcance(e))),
       bolinha: m.classList.contains('pf-incompleto') ? [af.width, parseFloat(af.right)] : null, marcaR: mr.right,
@@ -63,12 +64,13 @@ const linha = ate => { const l = []; for (let m = 540; m <= ate; m += 5) l.push(
     const { p, ctx } = await abrir(TELAS[nome], longo), r = await medir(p), n = nome + (longo ? ', texto longo' : '') + ': ';
     const peq = r.txt.filter(t => t.px < 11); ok(!peq.length, n + 'nenhuma letra abaixo de 11 px' + (peq.length ? ': ' + peq.map(t => t.t + ' ' + t.px).join(' · ') : ' (' + r.txt.length + ' textos)'));
     const ct = await contraste(p, r.txt.filter(t => t.px < 18)), ruim = ct.filter(c => c[2] < 4.5); ok(ct.length > 15 && !ruim.length, n + 'contraste de 4,5 ou mais no texto pequeno; o menor: ' + JSON.stringify((ruim.length ? ruim : [ct.sort((a, b) => a[2] - b[2])[0]]).map(c => [c[0], +c[2].toFixed(2)])));
-    const tam = [...new Set(r.txt.map(t => t.px))].sort((a, b) => a - b), mono = r.txt.filter(t => /mono/i.test(t.fam) && !t.rot); ok(tam.length <= 9 && !mono.length, n + 'poucos tamanhos de letra e mono só nos rótulos: ' + tam.join(' ') + (mono.length ? ' · mono fora do lugar: ' + mono.map(t => t.t).join(', ') : ''));
+    const tam = [...new Set(r.txt.map(t => t.px))].sort((a, b) => a - b), mono = r.txt.filter(t => /mono/i.test(t.fam) && !t.rot); ok(tam.length <= 8 && !mono.length, n + 'poucos tamanhos de letra e mono só nos rótulos: ' + tam.join(' ') + (mono.length ? ' · mono fora do lugar: ' + mono.map(t => t.t).join(', ') : ''));
     const mg = Object.entries(r.margem).filter(([, v]) => v == null || Math.abs(v - 24) > 2); ok(!mg.length, n + 'tudo começa na mesma margem de 24 px' + (mg.length ? ': ' + JSON.stringify(mg) : ''));
     ok(Math.abs(r.cartoes[0][0] - r.cartoes[1][0]) < 1 && Math.abs(r.cartoes[0][1] - r.cartoes[1][1]) < 1 && r.largura <= 0, n + 'os dois cartões têm a mesma largura e nada passa da tela');
     ok(r.pintado > -.6, n + 'a cor do cartão vai até o pé dele (' + r.pintado.toFixed(1) + ')');
     ok(r.nove && r.nove.t === '9h' && r.nove.r.left >= 23, n + 'o "9h" não passa da margem');
     ok(!r.quebrados.length && (!longo || r.nq >= 3), n + '"R$" e o número na mesma linha (' + r.nq + ')' + r.quebrados.join(' · '));
+    ok(!r.fatoRepetido, n + 'o fato do dia aparece uma vez só');
     ok(!r.tag.length, n + 'a etiqueta da taxa não encosta nos números do eixo ' + r.tag.join(' · '));
     const cur = r.toque.filter(t => t[1] < 44 || t[2] < 44); ok(r.toque.length === 7 && !cur.length, n + 'área de toque de 44 px no alto e na barra' + (cur.length ? ': ' + JSON.stringify(cur) : ''));
     ok(!/91, ?140, ?255/.test(r.ponto) && /56, ?92, ?133/.test(r.fundo), n + 'o azul é o da marca (#385C85) ' + r.ponto);

@@ -4353,7 +4353,7 @@ body.em-web.ag3 #p-agora .ag3-pq.ag4-com .cv-linha .cv-txt{display:inline}
 
 /* ---------- 22/12: base visual da Agora (letras, contraste, azul da marca, uma margem só). A ordem dos blocos é a aprovada.
    Papéis das letras: serifa só na taxa e na resposta; mono só nos dois rótulos; Manrope no resto.
-   Tamanhos: 36 taxa · 24 valor do objetivo · 16 variação · 15,5 resposta · 15 leitura · 14 o que saiu e o que vem · 13 apoio · 12 rótulo · 11 eixo e aviso legal (o mínimo).
+   Tamanhos: 36 taxa · 24 valor do objetivo · 16 variação · 15 resposta e leitura · 14 o que saiu e o que vem · 13 apoio · 12 rótulo · 11 eixo e aviso legal (o mínimo).
    Azul: tudo sai do #385C85 da marca; no fundo escuro a letra e o ponto usam o tom claro dele (--azul-claro). ---------- */
 @font-face{font-family:"Plex Serif Texto";font-weight:400;font-style:normal;font-display:swap;src:url(fontes/plex-serif-400.woff2) format('woff2')}
 body.em-web.ag3{--azul-claro:#8DB4E0;--azul-luz:rgba(56,92,133,.62);--cinza-1:#D7DADE;--cinza-2:#A9AFB6;
@@ -4383,18 +4383,22 @@ body.em-web.ag3 #p-agora .ag4-al-t em{font-size:13px}
 /* por que mexeu? */
 body.em-web.ag3 #p-agora .ag3-pq-h b{font:600 12px/1 'Plex Mono',ui-monospace,monospace;letter-spacing:.4px;color:var(--cinza-1)}
 body.em-web.ag3 #p-agora .ag3-pq-h span{font-size:13px;color:var(--cinza-2)}
-body.em-web.ag3 #p-agora .ag3-mot li,body.em-web.ag3 #p-agora .ag3-mot-f{font-family:"Plex Serif Texto","Plex Serif",Georgia,serif;font-weight:400;font-size:15.5px}
-body.em-web.ag3 #p-agora .ag3-larga .ag3-an{font-size:15.5px}
+body.em-web.ag3 #p-agora .ag3-mot li,body.em-web.ag3 #p-agora .ag3-mot-f{font-family:"Plex Serif Texto","Plex Serif",Georgia,serif;font-weight:400;font-size:15px;letter-spacing:-.15px}
+body.em-web.ag3 #p-agora .ag3-larga .ag3-an{font-size:15px}
 body.em-web.ag3 #p-agora .ag3-mot li b{font-size:12px;color:var(--cinza-2)}
 body.em-web.ag3 #p-agora .ag3-an-nota{font-size:13px;color:var(--cinza-2)}
 body.em-web.ag3 #p-agora .ag4-fatos li{color:var(--cinza-1)}
 body.em-web.ag3 #p-agora .ag4-fatos li b{color:var(--cinza-2)}
-body.em-web.ag3 #p-agora .ag3-pq .cv-rot{font:500 13px/1.3 Manrope,system-ui,sans-serif}
+body.em-web.ag3 #p-agora .ag3-pq .cv-rot{font:500 12px/1 Manrope,system-ui,sans-serif}
+/* a coluna perdeu 4 px para a margem; a letra um fio mais junta mantém a fala no mesmo número de linhas */
+body.em-web.ag3 #p-agora .ag3-pq .cv-txt{letter-spacing:-.15px}
+body.em-web.ag3 #p-agora .ag3-pq .conversa.ag4-quatro .cv-txt{font-size:14px!important}
 body.em-web.ag3 #p-agora .ag3-pq .cv-linha:not(.cv-novo) .cv-rot{color:var(--cinza-2)}
 /* meu objetivo e aviso legal */
 body.em-web.ag3 #p-agora .ag3-obj-r{font:500 12px/1 'Plex Mono',ui-monospace,monospace;letter-spacing:.4px;color:var(--cinza-1)}
 body.em-web.ag3 #p-agora .ag3-obj-fin,body.em-web.ag3 #p-agora .ag3-obj-dif small,body.em-web.ag3 #p-agora .ag3-obj-v .un,body.em-web.ag3 #p-agora .ag3-obj-seta{color:var(--cinza-2)}
 body.em-web.ag3 #p-agora .ag3-obj-l small,body.em-web.ag3 #p-agora .ag3-obj-dif small{font-size:13px}
+body.em-web.ag3 #p-agora .ag3-pq:not(.ag3-aperta3)~.ag3-obj{padding-top:9px;padding-bottom:9px}
 body.em-web.ag3 #p-agora .rodape{font-size:11px;color:var(--cinza-2)}
 /* área de toque de 44 px sem mudar o desenho */
 body.em-web.ag3 .marca-bt,body.em-web.ag3 .cab-bts .cab-ajuda,body.em-web.ag3:not(.tela-simples) .tabs-wrap.doca .tab{position:relative}
