@@ -3899,9 +3899,20 @@ body.ag3 .mu3-anel-v{fill:none;stroke-width:5;stroke-linecap:round}
 body.ag3 .mu3-anel.al .mu3-anel-v{stroke:#F2C94C}body.ag3 .mu3-anel.ck .mu3-anel-v{stroke:#3DDC97}
 body.ag3 .mu3-se .mu3-c{padding:10px 13px}body.ag3 .mu3-se .mu3-c b{font:600 19px/1 Manrope,system-ui,sans-serif;margin-top:6px}
 body.ag3 .mu3-se .mu3-rot{text-transform:none;letter-spacing:0;font-size:12px}
-body.ag3 .mu3-fala{display:flex;align-items:center;gap:10px;margin:14px 0 6px}
-body.ag3 .mu3-spot{flex:none;width:54px;height:54px}body.ag3 .mu3-spot svg{width:100%;height:100%}
-body.ag3 .mu3-fala p{margin:0;flex:1;background:#F2F3F4;color:#0E0F11;border-radius:18px;padding:10px 13px;font:500 14px/1.35 Manrope,system-ui,sans-serif}
+/* o botão centraliza o conteúdo na vertical: o Checklist ficava mais baixo que o Meu alerta ao lado */
+body.ag3 .mu3-duo button.mu3-c{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start}
+body.ag3 #p-meu .mu3-duo .mu3-c small{margin-top:3px}
+body.ag3 #p-meu .mu3-g{height:76px}
+body.ag3 #p-meu .mu3-pe{margin-top:18px;padding-top:9px}
+body.ag3 .mu3-cab{display:flex;align-items:center;justify-content:space-between;margin:-22px 0 6px}
+body.ag3 #p-meu .mu3-cab .mu3-tit{margin:0}
+body.ag3 .mu3-spot{flex:none;width:46px;height:46px}body.ag3 .mu3-spot svg{width:100%;height:100%}
+/* 22/12 (Diego): a foto dele no pé, inteira, sem contorno no quadro */
+body.em-web.ag3 #p-meu .quem-rodape{margin:12px 0 6px;padding:0;gap:14px;border:0;border-radius:0;background:none;box-shadow:none}
+body.em-web.ag3 #p-meu .quem-rodape img{flex:none;width:56px;height:56px;border:0;border-radius:14px;box-shadow:none}
+body.em-web.ag3 #p-meu .quem-rodape span{font:500 15px/1.35 Manrope,system-ui,sans-serif;color:#F2F3F4}
+body.em-web.ag3 #p-meu .quem-rodape .qr-m{font-style:normal}
+body.em-web.ag3 #p-meu .quem-rodape small{margin-top:3px;font:500 13px/1.3 Manrope,system-ui,sans-serif;color:#A9AFB7}
 body.ag3 .mu3-vazio b{display:block;font:600 22px/1.2 Manrope,system-ui,sans-serif}body.ag3 .mu3-vazio p{color:#C9CED4;font-size:14.5px}
 body.ag3 .mu3-outras{margin-top:26px}
 /* 21/12 manhã (Diego, TestFlight): a Agora volta ao desenho aprovado, sem os blocos de vidro; fica só o (?) */
