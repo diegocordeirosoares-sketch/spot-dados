@@ -49,5 +49,19 @@ m = copy.deepcopy(fixa); m['edicao']['data'] = _dt.datetime.now(P.BR).date().iso
 caso('manhã: frase certa fica (limpa)', m['resumo'] == 'Dólar fechou em queda de 0,55% · sexta.')
 try: P.travar('Feche o câmbio com a Mesa.', 'fato', real); caso('comando fato recusa regra de tom', False)
 except SystemExit: caso('comando fato recusa regra de tom', True)
+# 21/12: respostas do "Por que mexeu?" (publicar_hoje.py analise)
+AN = json.load(open(os.path.join(os.path.dirname(__file__), 'fixtures', 'analises-2026-12.json'), encoding='utf-8'))['dias']
+vistas = []
+for dia, l in AN.items():
+    for x in l:
+        pr = P.conferir_analise(x['texto'], x['mais'], x['fontes'], None, vistas, len(x['fontes']) < 2); vistas.append(x)
+        caso('análise ' + x['em'][:16] + ' passa na conferência ' + ' | '.join(pr), not pr)
+bom = AN['2026-12-21'][0]; conf = lambda t=bom['texto'], m=bom['mais'], f=bom['fontes'], a=(), u=False: ' '.join(P.conferir_analise(t, m, f, None, a, u))
+caso('análise recusa texto enorme', 'letras' in conf(t=bom['texto'] * 2)); caso('análise recusa frase solta', 'letras' in conf(t='Dia de vaivém no câmbio.'))
+caso('análise recusa uma fonte só sem avisar', 'duas fontes' in conf(f=bom['fontes'][:1])); caso('análise recusa duas páginas do mesmo site', 'duas fontes' in conf(f=[bom['fontes'][0]] * 2))
+caso('fonte única precisa dizer que é provável', 'provável' in conf(t='O petróleo caiu 5% e o dólar acompanhou. ' + 'x' * 40, m='Sem mais.', f=bom['fontes'][:1], u=True))
+caso('análise recusa a mesma abertura', 'começa igual' in conf(t='O governo quer cortar gastos no ano que vem, e isso ajudou o real nesta manhã de pouco negócio.', a=[bom]))
+caso('análise recusa trecho repetido', 'repete' in conf(t='Mudou o assunto: ' + bom['texto'][0].lower() + bom['texto'][1:], a=[bom]))
+caso('análise passa na trava de tom', 'previsão' in conf(m='Amanhã o dólar vai subir.'))
 print('falhas:', falhas)
 sys.exit(1 if falhas else 0)
