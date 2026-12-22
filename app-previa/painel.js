@@ -2175,9 +2175,12 @@
     var livre = fig.offsetHeight + sobra, h;
     if (pq4) {
       // a proporção da foto aprovada: 154 px de gráfico em 393 de largura (os outros períodos têm a linha dos dias em cima)
-      var alvo = Math.max(min, Math.round(innerWidth * 154 / 393) + (estado.fita === 'dia' ? 0 : 16)), basta = estado.fita === 'dia' ? Math.max(min, alvo - 8) : alvo;
+      var alvo = Math.max(min, Math.round(innerWidth * 154 / 393) + (estado.fita === 'dia' ? 0 : 16)), basta = estado.fita === 'dia' ? Math.max(min, alvo - 10) : alvo;
       var ganha = function (faz) { var a0 = fim.getBoundingClientRect().bottom; faz(); livre += a0 - fim.getBoundingClientRect().bottom; };
+      // a decisão já conta com uma fala de três linhas: assim o fato não aparece na fala curta para sumir na comprida
+      var cv4 = pq4.classList.contains('ag4-com') && pq4.querySelector('#conversa'); if (cv4) ganha(function () { cv4.style.minHeight = '62px'; });
       for (var k = fatos.length - 1; k >= 0 && livre < basta; k--) if (!fatos[k].hidden) ganha(function () { fatos[k].hidden = true; if (document.querySelector('#conversa .cv-txt')) estado.foraAg4[fatos[k].dataset.fato] = 1; });
+      if (cv4) ganha(function () { cv4.style.minHeight = ''; });
       if (fatos.length && fatos[0].hidden) ganha(function () { pq4.classList.remove('ag4-com'); });
       // o que ainda sobrar vira respiro entre os blocos; só o resto disso volta para o gráfico
       if (livre > alvo) { var ar = Math.min(20, Math.floor((livre - alvo) / 3)); pq4.parentNode.style.setProperty('--ag4-ar', ar + 'px'); livre -= ar * 3; }
