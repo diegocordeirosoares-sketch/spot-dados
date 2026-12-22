@@ -143,7 +143,8 @@ Vale para toda sequência de imagens (Stories 1080x1920 e feed 1080x1350) feita 
 
 - Referência: Human Interface Guidelines da Apple (texto de pelo menos 11 pt, contraste de 4,5 para 1 no texto pequeno, área de toque de 44 pt). A ordem dos blocos e o tamanho do gráfico são os aprovados pelo Diego e não mudaram.
 - Papel de cada letra: serifa na taxa e na resposta do "Por que mexeu?"; mono só nos dois rótulos ("Por que mexeu?" e "Meu objetivo"); Manrope no resto. Oito tamanhos: 36, 24, 16, 15, 14, 13, 12 e 11.
-- O azul sai do #385C85 da marca: luz dos dois cartões, ponto de agora e "Voltar ao dia". No fundo escuro a letra e o ponto usam o tom claro dele (`--azul-claro`).
+- O cartão do dólar é o azul-marinho liso #101D2F, da imagem de referência do Diego (22/12), só na Agora por enquanto. O ponto de agora e "Voltar ao dia" usam o tom claro do #385C85 da marca (`--azul-claro`), nunca lilás.
+- Com o dedo no gráfico, a hora, a taxa e a variação ficam na linha da data, fora do gráfico; o "máx" e o "mín" cedem quando a bolinha passa por eles. Teste: `ferramentas/teste-leitura-dedo.js`.
 - No iPhone tudo começa a 24 px da borda, e os dois cartões têm a mesma largura.
 - "R$" e o número nunca ficam em linhas diferentes (`semQuebra`).
 - **Teste obrigatório:** `ferramentas/teste-base-visual.js` (SE, mini, 402 x 777 e Pro Max, com texto curto e de 180 letras).
