@@ -7613,8 +7613,17 @@
     el.querySelectorAll('.sw-botao svg > *, .spot-n').forEach(function (k) { var r = k.getBoundingClientRect(); if (!r.width || !r.height) return; u = u ? { l: Math.min(u.l, r.left), t: Math.min(u.t, r.top), r: Math.max(u.r, r.right), b: Math.max(u.b, r.bottom) } : { l: r.left, t: r.top, r: r.right, b: r.bottom }; });
     return u ? { ox: u.l - re.left - 2, oy: u.t - re.top - 2, w: u.r - u.l + 4, h: u.b - u.t + 4, bw: w, bh: h } : { ox: 0, oy: 0, w: w * .64, h: h * .64, bw: w, bh: h };
   }
+  // 22/12 (GitHub): no gráfico o $pot era medido no meio de um pulinho, e o lugar escolhido mudava conforme a hora da medida;
+  // às vezes ele ficava em cima de um ponto. Aqui ele é medido parado, e o lugar já reserva o que ele sobe e balança
+  function medirParado() {
+    var bt = spot.el.querySelector('.sw-botao'), an = bt && bt.getAnimations ? bt.getAnimations({ subtree: true }) : [], ts = an.map(function (a) { return a.currentTime; });
+    try { an.forEach(function (a) { a.currentTime = 0; }); } catch (e) {}
+    var v = medirVis();
+    try { an.forEach(function (a, i) { a.currentTime = ts[i]; }); } catch (e) {}
+    return { ox: v.ox - 1, oy: v.oy - 5, w: v.w + 2, h: v.h + 5, bw: v.bw, bh: v.bh };
+  }
   function lugarPerto(g) {
-    spot.el.style.transition = 'none'; void spot.el.offsetWidth; var v0 = medirVis(); spot.el.style.transition = '';
+    spot.el.style.transition = 'none'; void spot.el.offsetWidth; var v0 = g.tipo === 'ponto' ? medirParado() : medirVis(); spot.el.style.transition = '';
     var r = g.el.getBoundingClientRect(), v = v0, cx = caixasFinas(), rr = $('#rolagem').getBoundingClientRect();
     var dk = $('.doca'), doca = dk ? Math.min(dk.getBoundingClientRect().top, innerHeight - dk.offsetHeight - 12) : innerHeight;
     // ponto ideal (canto de cima à esquerda do desenho): Mesa logo abaixo da seta; Agora à direita do rótulo da fala nova

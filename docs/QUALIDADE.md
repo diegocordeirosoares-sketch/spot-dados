@@ -98,6 +98,8 @@ Vale para toda sequência de imagens (Stories 1080x1920 e feed 1080x1350) feita 
 - **Teste obrigatório:** `ferramentas/teste-grafico-pontos.js` (iPhone 16 e SE).
 - 22/12: a miniatura do áudio nunca começa antes da margem dos textos ("R$"). Rente à borda ela parecia entrar no celular. O fio liga ao ponto da hora do áudio, curto e sem cortar a linha do dólar. Sem nenhum lugar livre, a miniatura fica apagada onde cobre menos, e o toque continua abrindo o áudio.
 
+- 22/12: o $pot do gráfico é medido parado, e o lugar dele já reserva o que ele sobe e balança. Medido no meio de um pulinho, às vezes ele parava em cima de um ponto.
+
 ## A resposta do "Por que mexeu?" (21/12/2026, versão de teste)
 
 - Diego: o bloco precisa responder a pergunta, com contexto, dado e interpretação, também quando a causa está fora da agenda. Não pode parecer robô nem ficar enorme.
