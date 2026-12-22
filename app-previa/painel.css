@@ -4220,8 +4220,13 @@ body.em-web.ag3:has(#p-agora:not([hidden])) .cab-bts{flex:1 1 auto;min-width:0;g
 body.em-web.ag3:has(#p-agora:not([hidden])) .popup-header .ag3-slot{display:flex;align-items:center;justify-content:center;flex:1 1 auto;position:relative;top:auto;right:auto;min-width:58px;width:auto;height:48px;min-height:0!important;margin:0}
 body.em-web.ag3 .popup-header .ag3-slot .sw{--sw-tam:51px !important;right:auto;left:auto;bottom:auto;top:11px}
 body.em-web.ag3 .popup-header .ag3-slot .sw .spot-n{left:-15px;top:8px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;font-size:10px;line-height:17px}
-body.em-web.ag3 .popup-header .ag3-slot.ag3-chama .sw-botao{animation:ag3Chama 1.1s ease-in-out 3}
-@media (prefers-reduced-motion:reduce){body.em-web.ag3 .popup-header .ag3-slot.ag3-chama .sw-botao{animation:none}}
+/* 22/12: no alto do cartão o pulo é para baixo; os 9 px para cima passavam da borda */
+body.em-web.ag3 .popup-header .ag3-slot.ag3-chama .sw-botao{animation:ag3ChamaTopo 1.1s ease-in-out 3}
+@keyframes ag3ChamaTopo{0%,100%{transform:translateY(0)}30%{transform:translateY(6px)}55%{transform:translateY(-2px)}72%{transform:translateY(3px)}}
+/* a reação à alta subia 22 px (12 além da borda): aqui ele se abaixa e sobe pouco */
+body.em-web.ag3 .popup-header .ag3-slot .sw-botao.reage-sobe{animation:reageSobeTopo .9s cubic-bezier(.3,1.2,.5,1) 2}
+@keyframes reageSobeTopo{0%,100%{transform:translateY(0)}22%{transform:translateY(6px) scale(1.06,.92)}48%{transform:translateY(-3px) rotate(-6deg)}72%{transform:translateY(3px) scale(1.04,.95)}}
+@media (prefers-reduced-motion:reduce){body.em-web.ag3 .popup-header .ag3-slot.ag3-chama .sw-botao,body.em-web.ag3 .popup-header .ag3-slot .sw-botao.reage-sobe{animation:none}}
 body.em-web.ag3:has(#p-agora:not([hidden])) .cab-eu{display:block;flex:0 1 auto;min-width:0;max-width:118px;height:44px;padding:0 2px;border:0;background:none;color:#C9CDD2;font:500 14.5px/1.15 Manrope,system-ui,sans-serif;text-align:right;cursor:pointer;-webkit-tap-highlight-color:transparent}
 body.em-web.ag3 .cab-eu span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.em-web.ag3 .cab-eu b{font-weight:650;color:#F2F3F4}
@@ -4330,3 +4335,18 @@ body.em-web.ag3 #p-agora .ag3-obj{padding-top:10px;padding-bottom:10px;gap:3px}
 body.em-web.ag3 #p-agora .ag3-obj .ag3-obj-v{font-size:24px!important}
 body.em-web.ag3 #p-agora .ag3-obj .ag3-obj-l{gap:3px}
 .q4-l:disabled{opacity:.55;cursor:default}
+/* 22/12 (Diego): o gráfico fica na proporção aprovada e o espaço vira texto: o que saiu hoje e o que vem */
+body.em-web.ag3 #p-agora .ag4-fatos{list-style:none;margin:0;padding:0}
+body.em-web.ag3 #p-agora .ag4-fatos li{margin:7px 0 0;font:400 14px/1.36 Manrope,system-ui,sans-serif;color:#C9CDD2;text-wrap:pretty}
+body.em-web.ag3 #p-agora .ag4-fatos li[hidden]{display:none}
+body.em-web.ag3 #p-agora .ag4-fatos li b{margin-right:4px;font-weight:600;color:#8B9096}
+@media(max-width:599px){
+body.em-web.ag3 #p-agora .ag3-pq:not(.ag3-aperta){margin-top:calc(14px + var(--ag4-ar,0px))}
+body.em-web.ag3 #p-agora .ag3-pq:not(.ag3-aperta) .ag3-ent{margin-top:calc(10px + var(--ag4-ar,0px))}
+body.em-web.ag3 #p-agora .ag3-pq:not(.ag3-aperta)~.ag3-obj{margin-top:calc(12px + var(--ag4-ar,0px))}
+}
+/* com os fatos na tela, o rótulo da fala vai na linha dela e o lugar de duas linhas fica guardado: a fala troca e o gráfico não mexe */
+body.em-web.ag3 #p-agora .ag3-pq.ag4-com .conversa{min-height:41px}
+body.em-web.ag3 #p-agora .ag3-pq.ag4-com .cv-linha{display:block}
+body.em-web.ag3 #p-agora .ag3-pq.ag4-com .cv-linha .cv-rot{display:inline-flex;margin:0 8px 0 0}
+body.em-web.ag3 #p-agora .ag3-pq.ag4-com .cv-linha .cv-txt{display:inline}

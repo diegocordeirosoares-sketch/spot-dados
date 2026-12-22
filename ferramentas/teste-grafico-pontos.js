@@ -28,7 +28,7 @@ const ORDEM = { prox: '2026-12-25', dias: [] };
     F.agenda.sort((x, y) => Date.parse(x.em) - Date.parse(y.em));
     D.textos = D.textos.filter(t => Date.parse(t.publicadoEm || t.criadoEm || t.em) <= now);
     D.audio = o.audio ? { id: 'au21', url: 'https://app.mesadecambio.com.br/audio/x.mp3', em: DIA + 'T' + (o.audio === 1 ? '09:03' : o.audio) + ':00-03:00', titulo: 'Leitura do Diego', duracaoSeg: 142 } : null;
-    const pontos = []; for (let m = 540; m <= M; m += 5) pontos.push({ em: DIA + 'T' + hh(m) + ':00-03:00', valor: +(o.cheio && m < 720 ? 5.6385 + (m / 5 % 2) * .018 : o.queda ? naCurva(KQ, m / 60) : val(m / 60)).toFixed(4) }); const U = pontos[pontos.length - 1];
+    const pontos = []; for (let m = 540; m <= M; m += 5) pontos.push({ em: DIA + 'T' + hh(m) + ':00-03:00', valor: +(o.cheio && m < 740 ? 5.6365 + (m / 5 % 2) * .021 : o.queda ? naCurva(KQ, m / 60) : val(m / 60)).toFixed(4) }); const U = pontos[pontos.length - 1];
     const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: FOTOS ? 2 : 1, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
     const J = (r, x) => ctx.route(r, q => q.fulfill({ contentType: 'application/json', body: JSON.stringify(x) }));
     await J('**/hoje.json*', F); await J('**/diego.json*', D);
