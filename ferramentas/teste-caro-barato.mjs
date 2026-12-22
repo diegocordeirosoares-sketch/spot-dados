@@ -1,5 +1,5 @@
 // 21/12 (Diego): "O dólar está caro ou barato?" e o aviso do menor/maior valor em 3 meses.
-// Confere, com a PTAX real de 2021 a 21/12/2026: a leitura (caro, barato, normal), a mesma regra no app e no servidor,
+// Confere, com a PTAX real de 2021 a 21/12/2026: a leitura (acima, abaixo ou na média), a mesma regra no app e no servidor,
 // quantos avisos sairiam por ano, e que o aviso SÓ chega à versão de teste (nunca a quem usa o app da loja).
 // Rodar: node ferramentas/teste-caro-barato.mjs
 import fs from 'node:fs';
@@ -14,14 +14,20 @@ const ate = (d) => P.filter((x) => x.d <= d);
 
 // 1) leitura
 const h = S.ler(P);
-ok(h.d === '2026-12-21' && h.nivel === 'caro' && !h.recorde && /^Mais alto que em 9 de cada 10 dias/.test(S.apoio(h)), '21/12/2026: ' + S.rotulo(h) + '. ' + S.apoio(h));
+ok(h.d === '2026-12-21' && h.nivel === 'acima' && !h.recorde && S.apoio(h) === '8,5% acima da média dos últimos 12 meses e 4,9% abaixo da máxima', '21/12/2026: ' + S.rotulo(h) + '. ' + S.apoio(h));
 ok(h.max.d === '2026-11-23' && h.min.d === '2026-05-11', 'pico em 23/11 e menor valor em 11/05');
 const m = S.ler(P, '2026-05-11');
-ok(m.recorde === 'menor' && m.nivel === 'barato' && m.v === 4.8973 && m.serie.length === 64, '11/05/2026: menor valor em 3 meses, a R$ ' + m.v);
+ok(m.recorde === 'menor' && m.nivel === 'abaixo' && m.v === 4.8973 && m.serie.length === 64, '11/05/2026: menor valor em 3 meses, a R$ ' + m.v);
 ok(S.ler(ate('2026-11-06')).recorde === 'maior', '06/11/2026: maior valor em 3 meses');
 ok(S.ler(P, '2026-05-10') === null && S.ler([], null) === null && S.ler(null) === null && S.ler(P.slice(-40)) === null, 'dia sem PTAX, lista vazia ou curta: não diz nada');
 const nv = {}; P.slice(260).forEach((x) => { const r = S.ler(P, x.d); nv[r.nivel] = (nv[r.nivel] || 0) + 1; });
-ok(nv.caro && nv.barato && nv.normal, 'os três rótulos acontecem: ' + JSON.stringify(nv));
+ok(nv.acima && nv.abaixo && nv.media, 'os três rótulos acontecem: ' + JSON.stringify(nv));
+// 22/12 (Diego: "por que caro, se está abaixo da máxima?"): em todos os dias o rótulo bate com os números que aparecem
+const ruins = P.slice(260).filter((x) => { const r = S.ler(P, x.d, true), [a, b, c] = S.numeros(r, x.d).map((q) => +q[1].toFixed(3)), t = S.rotulo(r), ap = S.apoio(r);
+  const cedo = /^Acima/.test(t) ? a > b && /^\d+,\d% acima da média/.test(ap) : /^Abaixo/.test(t) ? a < b && /^\d+,\d% abaixo da média/.test(ap) : t === 'Na média do ano' && Math.abs(a / b - 1) < .0105 && /^Quase igual à média/.test(ap);
+  return !cedo || r.recorde || (r.max.d === r.d ? c >= a || !/na máxima$/.test(ap) : c < a); });
+ok(ruins.length === 0, 'nos ' + (P.length - 260) + ' dias desde 2022 o rótulo nunca contradiz hoje, média e máxima' + (ruins[0] ? ': ' + ruins[0].d : ''));
+ok(P.every((x, i) => i < 260 || !/caro|barato|normal/i.test(S.rotulo(S.ler(P, x.d)))), 'o rótulo não diz mais caro, barato nem normal');
 const igualM = P.slice(0, 70).map((x) => ({ d: x.d, v: 5 })); ok(recorde(igualM, 69) === null, 'valor igual ao de antes não é recorde');
 
 // 2) mesma regra no app e no servidor, em todos os dias

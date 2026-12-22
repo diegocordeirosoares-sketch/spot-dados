@@ -4056,9 +4056,10 @@ body.ag3 .mu3-limpar{display:flex;align-items:center;gap:18px;color:#E9EDF2;font
 body.ag3 .mu3-limpar .sim{color:#FF8A8A}
 body.ag3 .mu3-trocar{display:block;width:100%;min-height:48px;margin-top:16px;border:0;border-radius:999px;background:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);color:#E9EDF2;font:500 15px Manrope,system-ui,sans-serif;cursor:pointer}
 
-/* 21/12 (Diego): "Caro no ano ›" ao lado de "ontem", só na legenda do Dia; abre o cartão para enviar */
-body.em-web.ag3 #p-agora .ag3-caro button{display:inline-flex;align-items:center;gap:6px;padding:12px 6px;margin:-12px 0 -12px 8px;border:0;background:none;color:#F2F3F4;font:500 13px/1 Manrope,system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+/* 21/12 (Diego): "Acima da média ›" ao lado de "ontem", só na legenda do Dia; abre o cartão para enviar */
+body.em-web.ag3 #p-agora .ag3-caro button{display:inline-flex;align-items:center;gap:4px;padding:12px 2px;margin:-12px 0 -12px 3px;border:0;background:none;color:#F2F3F4;font:500 13px/1 Manrope,system-ui,sans-serif;white-space:nowrap;cursor:pointer}
 body.em-web.ag3 #p-agora .ag3-caro em{font-style:normal;color:#8B9096}
+@media (max-width:380px){body.em-web.ag3 #p-agora .ag3-caro button{font-size:12px;letter-spacing:-.1px;margin-left:0}}
 
 /* 21/12 (Diego): um objetivo só; os anteriores ficam no histórico da aba Objetivo */
 body.ag3 .mu3-hist-h{margin-top:30px}
@@ -4161,6 +4162,10 @@ body.ag3 .mu3-trocar{display:block;width:100%;min-height:48px;margin-top:16px;bo
 #ag3-st .st-caro .st-nums{margin:0 0 10px}
 #ag3-st .st-caro .st-nums small{font:500 14px/1.25 Manrope,system-ui,sans-serif;color:#A3A9B0}
 #ag3-st .st-caro .st-nums b{font-size:26px}
+/* 22/12 (Diego): a pergunta menor, a resposta grande numa linha, e hoje, média e máxima lado a lado */
+#ag3-st .st-mesa.st-caro.st-media h3{font-size:22px}
+#ag3-st .st-mesa.st-caro.st-media .st-caro-n{font-size:min(34px,7.9vw);letter-spacing:-.8px}
+#ag3-st .st-caro.st-media .st-nums span{padding-left:12px}#ag3-st .st-caro.st-media .st-nums span:first-child{padding-left:0}
 #ag3-st .st-mesa.st-caro .st-fonte{margin:0;font-size:13px!important;line-height:1.35;color:#A3A9B0!important}
 #ag3-st .st-mesa.st-caro>.st-eti{font-size:13.5px!important}
 @media (max-height:700px){#ag3-st .st-mesa.st-caro h3{font-size:24.5px;margin-bottom:8px}#ag3-st .st-mesa.st-caro .st-eti{margin-bottom:8px!important}#ag3-st .st-mesa.st-caro .st-caro-n{font-size:44px}#ag3-st .st-mesa.st-caro .st-caro-a{margin-top:6px;font-size:16px;line-height:1.35}#ag3-st .st-caro-g{min-height:124px;margin:6px 0 8px}#ag3-st .st-caro .st-nums{margin-bottom:8px}#ag3-st .st-caro .st-nums span{padding-top:9px;padding-bottom:9px}}

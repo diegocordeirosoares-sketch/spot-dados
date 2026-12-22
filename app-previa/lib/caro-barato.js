@@ -14,25 +14,47 @@
     for (var k = i - JANELA; k < i; k++) { if (p[k].v < min) min = p[k].v; if (p[k].v > max) max = p[k].v; }
     return p[i].v < min ? 'menor' : p[i].v > max ? 'maior' : null;
   }
-  // leitura do último dia (ou de `dia`, quando a pessoa toca no aviso dele)
-  function ler(pontos, dia) {
+  // 22/12 (Diego: "por que caro, se está abaixo da máxima?"): o rótulo é só a comparação com a MÉDIA dos últimos 12 meses,
+  // que a tela mostra ao lado de hoje e da máxima. Menos de 1% de distância, já arredondada como aparece, é "na média":
+  // assim o rótulo nunca contradiz os números
+  var PERTO = 1;
+  function pct1(a, b) { return Math.round((a / b - 1) * 1000) / 10; }
+  // leitura do último dia (ou de `dia`, quando a pessoa toca no aviso dele). `noAno`: sempre os 12 meses, mesmo em dia de recorde
+  function ler(pontos, dia, noAno) {
     var p = limpos(pontos), i = p.length - 1;
     if (dia) { i = -1; p.forEach(function (x, k) { if (x.d === dia) i = k; }); }
     if (i < 0) return null;
     var h = p[i], ini = (+h.d.slice(0, 4) - 1) + h.d.slice(4), ano = p.slice(0, i + 1).filter(function (x) { return x.d > ini; });
-    var rec = recorde(p, i);
-    if (ano.length < 200 && !rec) return null; // sem um ano de dados não dá para dizer se está caro
+    var rec = noAno ? null : recorde(p, i);
+    if (ano.length < 200 && !rec) return null; // sem um ano de dados não dá para falar da média
     var serie = rec ? p.slice(i - JANELA, i + 1) : ano, min = serie[0], max = serie[0];
     serie.forEach(function (x) { if (x.v < min.v) min = x; if (x.v > max.v) max = x; });
-    var pos = ano.filter(function (x) { return x.v < h.v; }).length / ano.length;
-    var nivel = ano.length < 200 ? null : pos >= 2 / 3 ? 'caro' : pos <= 1 / 3 ? 'barato' : 'normal';
-    return { d: h.d, v: h.v, recorde: rec, nivel: nivel, pos: pos, serie: serie, min: min, max: max };
+    var media = ano.reduce(function (s, x) { return s + x.v; }, 0) / ano.length, dif = pct1(h.v, media);
+    var nivel = ano.length < 200 ? null : dif >= PERTO ? 'acima' : dif <= -PERTO ? 'abaixo' : 'media';
+    return { d: h.d, v: h.v, recorde: rec, nivel: nivel, media: media, dif: dif, serie: serie, min: min, max: max };
   }
-  var ROTULO = { caro: 'Caro no ano', barato: 'Barato no ano', normal: 'Normal no ano' };
+  var ROTULO = { acima: 'Acima da média do ano', abaixo: 'Abaixo da média do ano', media: 'Na média do ano' };
   function rotulo(r) { return r && r.nivel ? ROTULO[r.nivel] : ''; }
   function apoio(r) {
-    var baixo = r.nivel === 'barato', n = Math.round((baixo ? 1 - r.pos : r.pos) * 10);
-    return 'Mais ' + (baixo ? 'baixo' : 'alto') + ' que em ' + (n >= 10 ? 'quase todos os' : n + ' de cada 10') + ' dias dos últimos 12 meses';
+    var n = function (x) { return Math.abs(x).toFixed(1).replace('.', ',') + '%'; }, m = pct1(r.v, r.max.v);
+    return (r.nivel === 'media' ? 'Quase igual à' : n(r.dif) + ' ' + r.nivel + ' da') + ' média dos últimos 12 meses e ' + (m ? n(m) + ' abaixo da máxima' : 'na máxima');
+  }
+  // os três números que explicam o rótulo: o dia, a média e a máxima (se o dia é a máxima, a mínima)
+  function numeros(r, hoje) {
+    var pico = r.max.d === r.d;
+    return [[r.d === hoje ? 'Hoje' : 'Em ' + r.d.slice(8, 10) + '/' + r.d.slice(5, 7), r.v], ['Média do ano', r.media], [pico ? 'Mínima' : 'Máxima', (pico ? r.min : r.max).v]];
+  }
+  // onde escrever "média" no gráfico: o ponto da linha tracejada mais longe da linha do dólar e dos outros textos.
+  // linha: [[x, y]]; yM: altura da média; l, a: largura e altura do texto; caixas: [[x0, y0, x1, y1]]; devolve x e y da base
+  function lugarMedia(linha, yM, l, a, caixas, x0, x1) {
+    var bom = null;
+    for (var x = x0; x + l <= x1; x += Math.max(2, (x1 - x0) / 120)) [-1, 1].forEach(function (s) {
+      var t = s < 0 ? yM - a * 1.25 : yM + a * .25, b = t + a, livre = 1e9;
+      linha.forEach(function (q) { if (q[0] > x - 6 && q[0] < x + l + 6) livre = Math.min(livre, q[1] < t ? t - q[1] : q[1] > b ? q[1] - b : -1); });
+      if (caixas.some(function (c) { return x < c[2] + 6 && x + l > c[0] - 6 && t < c[3] + 4 && b > c[1] - 4; })) livre = -2;
+      if (!bom || livre > bom.livre) bom = { x: x, y: b - a * .2, livre: livre };
+    });
+    return bom;
   }
   // resposta do servidor (/consulta) -> pontos do Banco Central: a PTAX final do dia e a do dia útil anterior (parcial não entra)
   function daConsulta(c) {
@@ -47,5 +69,5 @@
     limpos(novos).forEach(function (x) { if (!l.length || x.d > l[l.length - 1].d) l.push(x); });
     return l;
   }
-  raiz.SpotCaro = { daConsulta: daConsulta, juntar: juntar, ler: ler, recorde: recorde, limpos: limpos, rotulo: rotulo, apoio: apoio, JANELA: JANELA, INTERVALO: INTERVALO };
+  raiz.SpotCaro = { daConsulta: daConsulta, juntar: juntar, ler: ler, recorde: recorde, limpos: limpos, rotulo: rotulo, apoio: apoio, numeros: numeros, lugarMedia: lugarMedia, JANELA: JANELA, INTERVALO: INTERVALO };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
