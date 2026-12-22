@@ -124,6 +124,8 @@ Vale para toda sequência de imagens (Stories 1080x1920 e feed 1080x1350) feita 
 - À direita do "Por que mexeu?", uma seta sem texto leva aos Stories da Mesa.
 - "Por que mexeu?" fica abaixo do gráfico e o Meu objetivo por último. Do iPhone mini (375 x 728) ao Pro Max nada rola, nem com a resposta no limite de 180 letras e a fala do $pot; no SE o texto aparece inteiro e a tela rola até o objetivo. Com texto longo os vãos apertam em três passos (`ag3-aperta`, `ag3-aperta2`, `ag3-aperta3`) e o gráfico não passa do mínimo.
 - O mínimo do gráfico do Dia é 146 px (era 170). As etiquetas que ocupavam 24 px do alto dele saíram, então a linha mantém a mesma altura.
+- O gráfico do Dia tem a proporção da foto aprovada (154 px em 393 de largura) com texto longo ou curto; nunca estica para tapar vão. O espaço que sobra vira texto: o que saiu hoje e o que vem (`ag4-fatos`), só fatos publicados e com hora, sem dizer que foram a causa. O $pot não repete o que já está escrito ali.
+- O áudio do dia sempre aparece no gráfico: publicado antes das 9h, no começo da linha; depois do fechamento, no fim.
 - A foto da pessoa fica só no aparelho (`spot-foto`), nunca na conta nem no servidor. No app do iPhone a opção só aparece se o build tiver a permissão de câmera (`SPOT_NATIVO.camera`), senão "Tirar foto" fecharia o app.
 - Antes das 9h a variação é a publicada do último pregão, e o texto diz de que dia ela é. Nunca a conta entre o preço das 17h e o das 18h do mesmo dia.
 - Teste: `ferramentas/teste-agora-modelo.js`.
