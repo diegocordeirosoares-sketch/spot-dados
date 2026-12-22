@@ -5,6 +5,7 @@ import WebKit
 import WidgetKit
 import UIKit
 import UserNotifications
+import Photos
 
 @MainActor
 final class Navegador: NSObject, ObservableObject {
@@ -13,6 +14,8 @@ final class Navegador: NSObject, ObservableObject {
     static var inicio: URL {
         // nos testes do Mac na nuvem o app abre a cópia local do site (-base http://localhost:8765/app/)
         if let b = UserDefaults.standard.string(forKey: "base"), let u = URL(string: b) { return u }
+        // 16/12: build de teste (TestFlight) pode abrir a prévia; só aceita endereço do próprio domínio
+        if let b = Bundle.main.object(forInfoDictionaryKey: "SpotBase") as? String, b.hasPrefix("https://" + dominio + "/"), let u = URL(string: b) { return u }
         return URL(string: "https://app.mesadecambio.com.br/app/")!
     }
     static let versao = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "1.0"
@@ -128,7 +131,7 @@ final class Navegador: NSObject, ObservableObject {
 
     // ------------------------------------------------------------ ponte com a página
     static let ponteJS = """
-    window.SPOT_NATIVO = { plataforma: 'ios', versao: '\(Navegador.versao)' };
+    window.SPOT_NATIVO = { plataforma: 'ios', versao: '\(Navegador.versao)', camera: true };
     (function () {
       var n = 0, esp = {};
       window.__spotResposta = function (id, r) { var f = esp[id]; delete esp[id]; if (f) f(r); };
@@ -182,8 +185,68 @@ final class Navegador: NSObject, ObservableObject {
             responder(["ok": true])
         case "compartilhar":
             compartilhar(m) { ok in responder(["ok": ok]) }
+        // 17/12 noite (Diego: "Salvar imagem só vai para o Arquivos, por que não vai para a galeria?"): salva direto no Fotos
+        case "salvar-fotos":
+            Navegador.salvarNasFotos(m) { ok, erro in
+                var r: [String: Any] = ["ok": ok]
+                if !ok { r["erro"] = erro }
+                responder(r)
+            }
+        case "lembrete":
+            // 17/12 (Diego): o relógio da checklist marca um aviso no próprio iPhone (chega com o app fechado)
+            Task { responder(["ok": await Navegador.marcarLembrete(m)]) }
+        case "lembrete-tirar":
+            if let id = m["lembrete"] as? String { UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [id]) }
+            responder(["ok": true])
         default:
             responder(["ok": false, "erro": "desconhecido"])
+        }
+    }
+
+    static func marcarLembrete(_ m: [String: Any]) async -> Bool {
+        guard let id = m["lembrete"] as? String, let dia = m["dia"] as? String else { return false }
+        let p = dia.split(separator: "-").compactMap { Int($0) }
+        guard p.count == 3 else { return false }
+        let central = UNUserNotificationCenter.current()
+        let st = await central.notificationSettings().authorizationStatus
+        if st == .notDetermined { _ = try? await central.requestAuthorization(options: [.alert, .sound, .badge]) }
+        else if st == .denied { return false }
+        var quando = DateComponents(); quando.year = p[0]; quando.month = p[1]; quando.day = p[2]
+        quando.hour = (m["hora"] as? Int) ?? 9; quando.minute = 0
+        quando.timeZone = TimeZone(identifier: "America/Sao_Paulo")
+        let c = UNMutableNotificationContent()
+        c.title = (m["titulo"] as? String) ?? "$pot"
+        c.body = (m["texto"] as? String) ?? ""
+        c.sound = .default
+        let gatilho = UNCalendarNotificationTrigger(dateMatching: quando, repeats: false)
+        // dia de hoje e 9h já passou: avisa daqui a um minuto
+        if gatilho.nextTriggerDate() == nil {
+            let t = UNTimeIntervalNotificationTrigger(timeInterval: 60, repeats: false)
+            try? await central.add(UNNotificationRequest(identifier: id, content: c, trigger: t)); return true
+        }
+        do { try await central.add(UNNotificationRequest(identifier: id, content: c, trigger: gatilho)); return true } catch { return false }
+    }
+
+    /// Grava as imagens (PNG/JPG) e vídeos (MP4) recebidos do app no Fotos do aparelho, na ordem dada.
+    /// Pede só a permissão de ADICIONAR (não lê as fotos da pessoa).
+    nonisolated static func salvarNasFotos(_ m: [String: Any], fim: @escaping (Bool, String) -> Void) {
+        let arqs = (m["arquivos"] as? [[String: Any]]) ?? []
+        guard !arqs.isEmpty else { fim(false, "vazio"); return }
+        PHPhotoLibrary.requestAuthorization(for: .addOnly) { st in
+            guard st == .authorized || st == .limited else { DispatchQueue.main.async { fim(false, "negado") }; return }
+            var urls: [(URL, Bool)] = []
+            for a in arqs {
+                guard let b = a["dados"] as? String, let d = Data(base64Encoded: b) else { continue }
+                let nome = ((a["nome"] as? String) ?? "spot").replacingOccurrences(of: "/", with: "-")
+                let url = FileManager.default.temporaryDirectory.appendingPathComponent(nome)
+                if (try? d.write(to: url)) != nil { urls.append((url, ((a["tipo"] as? String) ?? "").hasPrefix("video") || nome.hasSuffix(".mp4"))) }
+            }
+            PHPhotoLibrary.shared().performChanges({
+                for (u, video) in urls {
+                    if video { _ = PHAssetChangeRequest.creationRequestForAssetFromVideo(atFileURL: u) }
+                    else { _ = PHAssetChangeRequest.creationRequestForAssetFromImage(atFileURL: u) }
+                }
+            }) { ok, _ in DispatchQueue.main.async { fim(ok, ok ? "" : "falhou") } }
         }
     }
 
@@ -195,6 +258,9 @@ final class Navegador: NSObject, ObservableObject {
             guard let b = a["dados"] as? String, let d = Data(base64Encoded: b) else { continue }
             let nome = ((a["nome"] as? String) ?? "spot").replacingOccurrences(of: "/", with: "-")
             let url = FileManager.default.temporaryDirectory.appendingPathComponent(nome)
+            // 17/12 noite: imagem vai como imagem (a folha do iPhone mostra "Salvar imagem", que manda para o Fotos);
+            // arquivo (URL) só oferecia "Salvar em Arquivos"
+            if ((a["tipo"] as? String) ?? "").hasPrefix("image"), let img = UIImage(data: d) { itens.append(img); continue }
             if (try? d.write(to: url)) != nil { itens.append(url) }
         }
         guard !itens.isEmpty, let topo = Navegador.telaDeCima() else { fim(false); return }
@@ -300,17 +366,15 @@ struct TelaWeb: UIViewRepresentable {
 // 14/12 (iPhone Duo): a tela de dentro do Duo (669 x 951 pontos) é bem maior que a de um iPhone.
 // O app da web foi desenhado para a tela do iPhone (390 de largura). Em tela grande em pé, o app
 // é ampliado por inteiro (viewport com escala, ver ajustarMolde), como se fosse um iPhone maior: ocupa a tela toda, sem faixas,
-// e cada tela continua com a mesma arrumação aprovada. Deitado, o app fica numa coluna no meio,
-// com o fundo do app dos lados (o desenho do app é em pé).
+// e cada tela continua com a mesma arrumação aprovada. Deitado (16/12), o app ocupa a tela toda e a
+// página se rearruma na largura (antes ficava numa coluna no meio com faixas dos lados).
 // 14/12 (iPad): mesma regra. Em pé o iPad amplia até 2x (iPad 13": a página enxerga ~526 x 702,
-// iPad 11": ~488 x 702, mini: ~462 x 703). Deitado, a coluna também é ampliada pela altura, para a
-// letra não ficar miúda (iPad 11" deitado: coluna de 640 pontos com 1,17x). Janela do Split View ou
+// iPad 11": ~488 x 702, mini: ~462 x 703). Deitado, a escala segue a altura, para a
+// letra não ficar miúda (iPad 11" deitado: página de ~1008 x 700 com 1,17x). Janela do Split View ou
 // do Stage Manager estreita (até 500) fica igual ao iPhone.
 enum Moldura {
     static let larguraBase: CGFloat = 390   // iPhone para o qual o app foi desenhado
     static let alturaMinima: CGFloat = 700  // altura que o app precisa para caber sem apertar
-    static let colunaDeitado: CGFloat = 640 // coluna mínima deitado (aprovada no Duo)
-    static let colunaPagina: CGFloat = 520  // largura que a página enxerga na coluna deitada ampliada
     static let zoomMaximo: CGFloat = 2.0
 
     static func calcular(_ t: CGSize) -> (zoom: CGFloat, largura: CGFloat) {
@@ -322,7 +386,9 @@ enum Moldura {
             let z = min(w / larguraBase, h / alturaMinima, zoomMaximo)
             return (max(1, (z * 100).rounded(.down) / 100), w)
         }
+        // 16/12 (Diego aprovou): deitado, o app ocupa a tela inteira e a página se rearruma na largura
+        // (dólar e gráfico à esquerda, cartões à direita; ver body.largo no painel.css). A escala segue a altura.
         let z = max(1, (min(h / alturaMinima, zoomMaximo) * 100).rounded(.down) / 100)
-        return (z, min(w, max(colunaDeitado, colunaPagina * z)))
+        return (z, w)
     }
 }
