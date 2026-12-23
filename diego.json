@@ -42,7 +42,17 @@
       "criadoEm": "2026-12-23T08:50:50-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-23T08:50:50-03:00"
+    },
+    {
+      "id": "20261223-090716-dado-812e",
+      "tipo": "dado",
+      "titulo": "IPCA-15 · dezembro",
+      "texto": "*RESULTADO - IPCA-15 de dezembro - 23/12*\n\n• *Dezembro:* *+0,67%* no mês ▲ e *5,08%* em 12 meses\n• *Novembro:* +0,22% no mês e 4,64% em 12 meses\n• *Esperado:* +0,66% no mês e 5,07% em 12 meses\n\n*Leitura:* a prévia da inflação acelerou forte, mas veio praticamente em linha com o previsto. Passagens aéreas, tomate, carnes e energia elétrica puxaram a alta. Sem surpresa, o dado mantém o cenário de juros altos no Brasil.\n\n*Dólar:* abriu perto da estabilidade, sem reação ao dado.\n*Depois:* 10h30, inflação dos EUA (PCE).",
+      "resumo": "IPCA-15 sobe 0,67% em dezembro e 5,08% em 12 meses, em linha com o esperado",
+      "criadoEm": "2026-12-23T09:07:16-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-23T09:07:16-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-23T08:50:50-03:00"
+  "atualizadoEm": "2026-12-23T09:07:16-03:00"
 }
