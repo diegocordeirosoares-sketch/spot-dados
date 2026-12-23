@@ -1,10 +1,10 @@
 {
   "versao": 1,
   "edicao": {
-    "data": "2026-12-22",
+    "data": "2026-12-23",
     "status": "live",
     "rotulo": null,
-    "publicadaEm": "2026-12-22T07:10:00-03:00"
+    "publicadaEm": "2026-12-23T07:10:00-03:00"
   },
   "feriado": false,
   "mercadoFechado": false,
@@ -15,146 +15,126 @@
     "tipo": "à vista",
     "valor": 5.655,
     "casas": 3,
-    "fechamentoAnterior": 5.656,
+    "fechamentoAnterior": 5.655,
     "variacaoPct": null,
     "observadoEm": "2026-12-22T17:00:00-03:00",
     "fonte": "InfoMoney",
     "fonteUrl": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-22122026/"
   },
-  "resumo": "Dólar fechou a R$ 5,655, queda de 0,02%, a quarta seguida. Dia de pouca variação, mesmo com bolsa em baixa e petróleo em alta de mais de 3%.",
-  "serie": [
-    {
-      "id": "p0907",
-      "em": "2026-12-22T09:07:00-03:00",
-      "valor": 5.666,
-      "casas": 3,
-      "fonte": "InfoMoney",
-      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-22122026/",
-      "evento": null
-    },
-    {
-      "id": "p1148",
-      "em": "2026-12-22T11:48:00-03:00",
-      "valor": 5.651,
-      "casas": 3,
-      "fonte": "InfoMoney",
-      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-22122026/",
-      "evento": null
-    },
-    {
-      "id": "p1700",
-      "em": "2026-12-22T17:00:00-03:00",
-      "valor": 5.655,
-      "casas": 3,
-      "fonte": "InfoMoney",
-      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-22122026/",
-      "evento": null
-    }
-  ],
+  "resumo": "Ontem o dólar caiu 0,02%, na quarta queda seguida, e a bolsa recuou 0,86%. Nesta manhã o dólar sobe um pouco no mundo e o petróleo cai cerca de 3%, depois de Trump dizer que não planeja atacar o Irã. No radar, o IPCA-15, às 9h, e a inflação PCE dos Estados Unidos, às 10h30.",
+  "serie": [],
   "linhaDoTempo": [
     {
       "id": "n1",
-      "em": "2026-12-21T08:26:00-03:00",
-      "pais": "BR",
-      "titulo": "Focus eleva projeção do dólar para o fim de 2026 e de 2027",
+      "em": "2026-12-22T12:00:00-03:00",
+      "pais": "US",
+      "titulo": "Confiança do consumidor nos EUA cai 10,2 pontos em dezembro, bem abaixo do esperado",
       "fonte": "InfoMoney",
-      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-21122026/",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-22122026/",
       "tipo": "macro"
     },
     {
       "id": "n2",
-      "em": "2026-12-21T14:28:00-03:00",
+      "em": "2026-12-22T17:05:00-03:00",
       "pais": "BR",
-      "titulo": "STF valida acordo e adia para março a cobrança dos novos impostos da reforma tributária",
+      "titulo": "Dólar fecha em queda de 0,02%, na quarta baixa seguida",
       "fonte": "InfoMoney",
-      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-21122026/",
-      "tipo": "policy"
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-22122026/",
+      "tipo": "macro"
     },
     {
       "id": "n3",
-      "em": "2026-12-21T15:14:00-03:00",
+      "em": "2026-12-22T20:42:00-03:00",
       "pais": "BR",
-      "titulo": "Balança comercial tem superávit de US$ 1,872 bilhão na 3ª semana de dezembro",
+      "titulo": "Brasil e EUA resolvem impasse diplomático sobre embaixadores",
       "fonte": "InfoMoney",
-      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-21122026/",
-      "tipo": "macro"
+      "url": "https://www.infomoney.com.br/politica/brasil-e-eua-resolvem-impasse-diplomatico-e-acertam-situacao-de-embaixadores/",
+      "tipo": "policy"
     },
     {
       "id": "n4",
-      "em": "2026-12-21T17:02:00-03:00",
-      "pais": "BR",
-      "titulo": "Dólar fecha em queda de 0,06%, na terceira baixa seguida",
-      "fonte": "InfoMoney",
-      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-21122026/",
-      "tipo": "macro"
-    },
-    {
-      "id": "n5",
-      "em": "2026-12-22T06:00:00-03:00",
+      "em": "2026-12-23T05:49:00-03:00",
       "pais": "US",
-      "titulo": "Congresso dos EUA aprova restrição à venda de chips à China; texto vai à sanção de Trump",
+      "titulo": "Petróleo cai depois de Trump dizer que não há planos de atacar o Irã",
       "fonte": "InfoMoney",
-      "url": "https://www.infomoney.com.br/mercados/futuros-de-ny-oscilam-com-duvidas-sobre-acoes-de-ia-e-trajetoria-dos-juros/",
-      "tipo": "policy"
+      "url": "https://www.infomoney.com.br/mercados/dow-jones-futuro-sobe-a-espera-de-indicador-de-inflacao-preferido-do-fed/",
+      "tipo": "macro"
     }
   ],
   "agenda": [
     {
       "id": "a1",
-      "em": "2026-12-22T08:00:00-03:00",
+      "em": "2026-12-23T09:00:00-03:00",
       "pais": "BR",
       "tipo": "dados-br",
-      "titulo": "Confiança do consumidor (FGV)",
-      "descricao": "Sondagem de dezembro da FGV sobre o ânimo das famílias brasileiras com a economia e o consumo.",
-      "fonte": "FGV",
-      "resultado": {
-        "frase": "Avançou 0,5 ponto em dezembro, para 84,0 pontos, com melhora das expectativas.",
-        "em": "2026-12-22T08:35:00-03:00",
-        "fonte": "FGV/InfoMoney"
-      }
+      "titulo": "IPCA-15 de dezembro",
+      "descricao": "Prévia da inflação oficial. Economistas esperam aceleração, com a taxa em 12 meses acima de 5%.",
+      "fonte": "IBGE"
     },
     {
       "id": "a2",
-      "em": "2026-12-22T12:00:00-03:00",
+      "em": "2026-12-23T10:30:00-03:00",
       "pais": "US",
       "tipo": "dados-us",
-      "titulo": "EUA: confiança do consumidor",
-      "descricao": "Índice de dezembro do Conference Board sobre o ânimo das famílias americanas, o último do ano.",
-      "fonte": "Conference Board",
-      "resultado": {
-        "frase": "Caiu 10,2 pontos, para 92,2 pontos, bem abaixo do esperado (perto de 102).",
-        "em": "2026-12-22T12:00:00-03:00",
-        "fonte": "Conference Board"
-      }
+      "titulo": "EUA: inflação PCE",
+      "descricao": "Índice de preços de novembro, a medida de inflação preferida do Fed. Núcleo esperado em 3,7% em 12 meses.",
+      "fonte": "BEA"
+    },
+    {
+      "id": "a3",
+      "em": "2026-12-23T10:30:00-03:00",
+      "pais": "US",
+      "tipo": "dados-us",
+      "titulo": "EUA: PIB, bens duráveis e auxílio-desemprego",
+      "descricao": "Leitura final do PIB do 3º trimestre (projeção de 4,3%), encomendas de bens duráveis de novembro (projeção de queda de 0,6%) e pedidos semanais de auxílio-desemprego (projeção de 190 mil).",
+      "fonte": "Governo dos EUA"
+    },
+    {
+      "id": "a4",
+      "em": "2026-12-23T12:00:00-03:00",
+      "pais": "US",
+      "tipo": "dados-us",
+      "titulo": "EUA: vendas de moradias novas",
+      "descricao": "Vendas de casas novas em novembro.",
+      "fonte": "Census Bureau"
+    },
+    {
+      "id": "a5",
+      "em": "2026-12-23T14:30:00-03:00",
+      "pais": "BR",
+      "tipo": "dados-br",
+      "titulo": "Fluxo cambial semanal",
+      "descricao": "Entrada e saída de dólares do país na semana, divulgadas pelo Banco Central.",
+      "fonte": "Banco Central"
     }
   ],
   "leitura": {
-    "texto": "Ontem o dólar subiu pela manhã, devolveu tudo à tarde e fechou em queda de 0,06%, a terceira baixa seguida. A bolsa brasileira subiu 1,41%. O Boletim Focus elevou a projeção do dólar e a balança comercial teve superávit na semana. O ministro Dias Toffoli, do STF, validou o acordo que adia para março a cobrança dos novos impostos da reforma tributária. Nos Estados Unidos, o Congresso aprovou restrição à venda de chips avançados à China, e o texto segue para sanção. Nesta manhã o dólar está estável no mundo, o Nasdaq futuro cai e o petróleo fica perto da estabilidade. A agenda é curta, com confiança do consumidor no Brasil às 8h e nos Estados Unidos às 12h. Amanhã saem a inflação PCE dos Estados Unidos e o IPCA-15.",
+    "texto": "Ontem o dólar subiu pela manhã, virou para queda à tarde e fechou em baixa de 0,02%, a quarta seguida, em dia de pouca variação. A bolsa brasileira caiu 0,86% e Nova York recuou com a lei que restringe a venda de chips à China. A confiança do consumidor nos Estados Unidos veio bem abaixo do esperado. Nesta manhã o dólar sobe um pouco no mundo, os futuros de Nova York ficam perto da estabilidade e o petróleo cai cerca de 3%, depois de Trump dizer que não planeja atacar o Irã. Brasil e Estados Unidos acertaram o impasse dos embaixadores. Hoje saem o IPCA-15, às 9h, e a inflação PCE dos Estados Unidos, às 10h30, junto com PIB, bens duráveis e auxílio-desemprego. É o último pregão antes do Natal: a B3 fecha na quinta e na sexta.",
     "audioUrl": null
   },
   "fechamento": {
-    "data": "2026-12-21",
+    "data": "2026-12-22",
     "itens": [
       {
         "id": "usd",
         "nome": "Dólar à vista",
         "pais": "USBR",
-        "detalhe": "Fechamento · 21/12",
-        "valor": 5.656,
+        "detalhe": "Fechamento · 22/12",
+        "valor": 5.655,
         "casas": 3,
         "prefixo": "R$ ",
-        "variacaoPct": -0.06,
-        "minima": 5.651,
-        "maxima": 5.691,
+        "variacaoPct": -0.02,
+        "minima": 5.64,
+        "maxima": 5.68,
         "fonte": "InfoMoney",
-        "fonteUrl": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-21122026/"
+        "fonteUrl": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-22122026/"
       },
       {
         "id": "ptax",
         "nome": "PTAX dólar",
         "pais": "BR",
-        "detalhe": "Venda · 21/12",
-        "valor": 5.6759,
+        "detalhe": "Venda · 22/12",
+        "valor": 5.6635,
         "casas": 4,
         "prefixo": "R$ ",
         "variacaoPct": null,
@@ -164,8 +144,8 @@
         "id": "ptaxeur",
         "nome": "PTAX euro",
         "pais": "EU",
-        "detalhe": "Venda · 21/12",
-        "valor": 6.0795,
+        "detalhe": "Venda · 22/12",
+        "valor": 6.0622,
         "casas": 4,
         "prefixo": "R$ ",
         "variacaoPct": null,
@@ -175,11 +155,11 @@
         "id": "ibov",
         "nome": "Ibovespa",
         "pais": "BR",
-        "detalhe": "21/12",
-        "valor": 167388,
+        "detalhe": "22/12",
+        "valor": 165945,
         "casas": 0,
         "prefixo": "",
-        "variacaoPct": 1.41,
+        "variacaoPct": -0.86,
         "fonte": "InfoMoney"
       }
     ]
@@ -195,10 +175,10 @@
         "nome": "EWZ",
         "pais": "BR",
         "detalhe": "Pré-mercado em Nova York",
-        "valor": 30.13,
+        "valor": 30.08,
         "casas": 2,
         "prefixo": "US$ ",
-        "variacaoPct": 0.02
+        "variacaoPct": 0.47
       },
       {
         "id": "dxy",
@@ -206,9 +186,9 @@
         "nome": "DXY",
         "pais": "US",
         "detalhe": "Às 6h58",
-        "valor": 106.07,
+        "valor": 106.25,
         "casas": 2,
-        "variacaoPct": -0.08
+        "variacaoPct": 0.13
       },
       {
         "id": "ust10",
@@ -227,8 +207,8 @@
         "nome": "Nasdaq futuro",
         "pais": "US",
         "detalhe": "Às 6h58",
-        "valor": 27869,
-        "variacaoPct": -1.1,
+        "valor": 27807,
+        "variacaoPct": -0.03,
         "casas": 0
       }
     ]
@@ -236,13 +216,13 @@
   "fontes": [
     {
       "nome": "InfoMoney",
-      "sobre": "Fechamento do dólar em 21/12",
+      "sobre": "Fechamento do dólar em 22/12",
       "hora": "fechamento",
-      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-21122026/"
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-22122026/"
     },
     {
       "nome": "Banco Central",
-      "sobre": "PTAX de 21/12",
+      "sobre": "PTAX de 22/12",
       "hora": "6h58",
       "url": "https://www.bcb.gov.br/estabilidadefinanceira/historicocotacoes"
     },
@@ -255,10 +235,10 @@
     {
       "nome": "InfoMoney",
       "sobre": "Agenda do dia",
-      "hora": "6h13",
-      "url": "https://www.infomoney.com.br/mercados/confianca-consumidor-eua-brasil-agenda-22122026/"
+      "hora": "6h23",
+      "url": "https://www.infomoney.com.br/mercados/inflacao-pce-pib-eua-ipca-15-agenda-23122026/"
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-22T17:51:54-03:00"
+  "atualizadoEm": "2026-12-23T07:00:45-03:00"
 }
