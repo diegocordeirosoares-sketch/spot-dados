@@ -107,7 +107,12 @@
       "tipo": "dados-us",
       "titulo": "EUA: PIB, bens duráveis e auxílio-desemprego",
       "descricao": "Leitura final do PIB do 3º trimestre (projeção de 4,3%), encomendas de bens duráveis de novembro (projeção de queda de 0,6%) e pedidos semanais de auxílio-desemprego (projeção de 190 mil).",
-      "fonte": "Governo dos EUA"
+      "fonte": "Governo dos EUA",
+      "resultado": {
+        "frase": "PIB do 3º tri em 4,3% (em linha); bens duráveis -1,6% (esperado -0,6%); auxílio-desemprego 181 mil (esperado 190 mil)",
+        "em": "2026-12-23T10:30:00-03:00",
+        "fonte": "Depto. do Comércio e do Trabalho dos EUA"
+      }
     },
     {
       "id": "a4",
@@ -260,5 +265,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-23T10:39:41-03:00"
+  "atualizadoEm": "2026-12-23T10:39:44-03:00"
 }
