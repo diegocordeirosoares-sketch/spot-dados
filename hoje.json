@@ -139,7 +139,12 @@
       "tipo": "dados-br",
       "titulo": "Fluxo cambial semanal",
       "descricao": "Entrada e saída de dólares do país na semana, divulgadas pelo Banco Central.",
-      "fonte": "Banco Central"
+      "fonte": "Banco Central",
+      "resultado": {
+        "frase": "Saída líquida de US$ 2,84 bilhões na semana de 14 a 18/12; no ano, entrada de US$ 22,4 bilhões",
+        "em": "2026-12-23T14:30:00-03:00",
+        "fonte": "Banco Central"
+      }
     }
   ],
   "leitura": {
@@ -274,5 +279,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-23T10:39:53-03:00"
+  "atualizadoEm": "2026-12-23T15:30:39-03:00"
 }
