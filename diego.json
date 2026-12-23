@@ -22,7 +22,17 @@
       "criadoEm": "2026-12-23T07:01:31-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-23T07:01:31-03:00"
+    },
+    {
+      "id": "20261223-070134-agenda-4246",
+      "tipo": "agenda",
+      "titulo": "Agenda do câmbio - 23/12",
+      "texto": "*AGENDA DO CÂMBIO DA QUARTA-FEIRA - 23/12*\n\n• *09:00* - IPCA-15 de dezembro\n• *10:30* - EUA: inflação PCE de novembro\n• *10:30* - EUA: PIB do 3º trimestre, bens duráveis e auxílio-desemprego\n• *12:00* - EUA: vendas de moradias novas\n• *14:30* - Fluxo cambial semanal\n\n*Na semana:* B3 fechada amanhã (24/12) e sexta (25/12, Natal); Nova York fecha mais cedo amanhã e não abre na sexta",
+      "resumo": "9h IPCA-15; 10h30 inflação PCE e PIB dos EUA; B3 fechada amanhã e sexta",
+      "criadoEm": "2026-12-23T07:01:34-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-23T07:01:34-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-23T07:01:31-03:00"
+  "atualizadoEm": "2026-12-23T07:01:34-03:00"
 }
