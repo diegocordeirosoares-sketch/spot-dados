@@ -1,94 +1,6 @@
 {
  "versao": 1,
  "dias": {
-  "2026-12-15": {
-   "url": "fotos/mesa-2026-12-15.jpg",
-   "credito": "Valter Campanato/Agência Brasil",
-   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/dolar-sobe-040-e-fecha-r-577-com-pressao-externa",
-   "titulo": "Dólar sobe 0,40% e fecha a R$ 5,77 com pressão externa",
-   "imagem": "https://imagens.ebc.com.br/mrDjTR2zqhBRdsHsB9DYyyoKlEs=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/dolar_moeda_0803221206.jpg?itok=Lfnkvs7j",
-   "assunto": "Ata do Copom"
-  },
-  "2026-12-15:tx:20261215-062958-expectativa-6eb8": {
-   "url": "fotos/mesa-2026-12-15-tx-20261215-062958-expectativa-6eb8.jpg",
-   "credito": "Rafa Neddermeyer/Agência Brasil",
-   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/dolar-cai-070-e-fecha-abaixo-de-r-570-em-dia-de-copom",
-   "titulo": "Dólar cai 0,70% e fecha abaixo de R$ 5,70 em dia de Copom",
-   "imagem": "https://imagens.ebc.com.br/HC6PhNU9RZRnPT1Tu5Kjxdw5jRA=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/2026/07/20/20190310_162000.jpg?itok=Jyj9cZ7G",
-   "assunto": "Expectativa do dólar · 15/12"
-  },
-  "2026-12-15:tx:20261215-063001-vies-9606": {
-   "url": "fotos/mesa-2026-12-15-tx-20261215-063001-vies-9606.jpg",
-   "credito": "Marcello Casal Jr/Agência Brasil",
-   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/copom-mantem-juros-basicos-em-1375-ao-ano-por-segunda-vez-seguida",
-   "titulo": "Copom mantém juros básicos em 13,75% ao ano pela segunda vez seguida",
-   "imagem": "https://imagens.ebc.com.br/ub_gbw1C7CK4fmjXuu2iZ-lvGi0=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/banco_central_abr_30091923894.jpg?itok=r4u1sRkJ",
-   "assunto": "Viés para a abertura · 15/12"
-  },
-  "2026-12-15:tx:20261215-063003-agenda-8180": {
-   "url": "fotos/mesa-2026-12-15-tx-20261215-063003-agenda-8180.jpg",
-   "credito": "Marcello Casal jr/Agência Brasil",
-   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/mercado-financeiro-eleva-previsao-da-inflacao-para-52-este-ano",
-   "titulo": "Mercado financeiro eleva previsão da inflação para 5,2% este ano",
-   "imagem": "https://imagens.ebc.com.br/3VXrOhYg0p-Bt2kaFhwd1s2UePI=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/banco_central_economia_0413202009.jpg?itok=FonBpLQc",
-   "assunto": "Agenda do câmbio · 15/12"
-  },
-  "2026-12-15:tx:20261215-075054-expectativa-dado-ef2e": {
-   "url": "fotos/mesa-2026-12-15-tx-20261215-075054-expectativa-dado-ef2e.jpg",
-   "credito": "Fabio Rodrigues-Pozzebom/Agência Brasil",
-   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/tempo-medio-de-espera-do-inss-cai-para-21-dias-em-dezembro",
-   "titulo": "Tempo médio de espera do INSS cai para 21 dias em dezembro",
-   "imagem": "https://imagens.ebc.com.br/eULPLQ9t6I1RVxVxkH1La9b_rCM=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/2025/05/09/09052025-pzzb8406.jpg?itok=7PVSDE4b",
-   "assunto": "Ata do Copom · 8h"
-  },
-  "2026-12-15:tx:20261215-081241-dado-f171": {
-   "url": "fotos/mesa-2026-12-15-tx-20261215-081241-dado-f171.jpg",
-   "credito": "Rafa Neddermeyer/Agência Brasil",
-   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/dolar-cai-070-e-fecha-abaixo-de-r-570-em-dia-de-copom",
-   "titulo": "Dólar cai 0,70% e fecha abaixo de R$ 5,70 em dia de Copom",
-   "imagem": "https://imagens.ebc.com.br/HC6PhNU9RZRnPT1Tu5Kjxdw5jRA=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/2026/07/20/20190310_162000.jpg?itok=Jyj9cZ7G",
-   "assunto": "Ata do Copom · resultado"
-  },
-  "2026-12-15:tx:20261215-084605-expectativa-f21b": {
-   "url": "fotos/mesa-2026-12-15-tx-20261215-084605-expectativa-f21b.jpg",
-   "credito": "Fernando Frazão/Agência Brasil",
-   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/inflacao-oficial-fica-em-036-em-novembro-puxada-por-alimentos",
-   "titulo": "Inflação oficial fica em 0,36% em novembro, puxada por alimentos",
-   "imagem": "https://imagens.ebc.com.br/SHsbJEPEPrQDZ6bjmEA_T_KNEL0=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/atoms/image/960399-20052015-_tng1894.jpg?itok=CuJYXSU2",
-   "assunto": "Expectativa do dólar · 8h45"
-  },
-  "2026-12-15:tx:20261215-102050-expectativa-dado-85b3": {
-   "url": "fotos/mesa-2026-12-15-tx-20261215-102050-expectativa-dado-85b3.jpg",
-   "credito": "Marcello Casal Jr/Agência Brasil",
-   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/inpc-inflacao-que-corrige-salarios-acumula-489-em-12-meses",
-   "titulo": "INPC: inflação que corrige salários acumula 4,89% em 12 meses",
-   "imagem": "https://imagens.ebc.com.br/9UQKWhfOvfjleRp0i0WQOf2iK_Q=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/economia_1609210409_0.jpg?itok=PV1W5XZA",
-   "assunto": "Inflação ao produtor EUA · 10h30"
-  },
-  "2026-12-15:tx:20261215-103741-dado-1683": {
-   "url": "fotos/mesa-2026-12-15-tx-20261215-103741-dado-1683.jpg",
-   "credito": "Valter Campanato/Agência Brasil",
-   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/dolar-cai-apenas-024-com-reacao-pacote-fiscal",
-   "titulo": "Dólar tem leve queda e cai 0,24% com reação a pacote fiscal",
-   "imagem": "https://imagens.ebc.com.br/ABCzDV1BNGLK1WelR64FGvUJtDs=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/dolar_moeda_0803221211.jpg?itok=9aRcSX3F",
-   "assunto": "Inflação ao produtor EUA · novembro"
-  },
-  "2026-12-15:tx:20261215-175100-fechamento-a342": {
-   "url": "fotos/mesa-2026-12-15-tx-20261215-175100-fechamento-a342.jpg",
-   "credito": "Marcelo Camargo/Agência Brasil",
-   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/fazenda-trabuco-mantera-chefes-da-receita-federal-e-da-pgfn",
-   "titulo": "Fazenda: Trabuco manterá chefes da Receita Federal e da PGFN",
-   "imagem": "https://imagens.ebc.com.br/-fdrD2qpRl4ASFSeXwZYbdVN1Jw=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/fazenda_05.12.jpg?itok=Lkmf8Sml",
-   "assunto": "Fechamento do câmbio - 15/12"
-  },
-  "2026-12-15:tx:20261215-190558-outro-c9f2": {
-   "url": "fotos/mesa-2026-12-15-tx-20261215-190558-outro-c9f2.jpg",
-   "credito": "Marcelo Camargo/Agência Brasil",
-   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/trabalho-temporario-nao-implica-perda-do-bolsa-familia-diz-ministro",
-   "titulo": "Trabalho temporário não implica perda do Bolsa Família, diz ministro",
-   "imagem": "https://imagens.ebc.com.br/VRlp0RSJHx751UZ0xdgdC7kPKmI=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/2026/12/10/wellington-dias-bdm-mc_abr_10122026-4.jpg?itok=KJ2oHmrN",
-   "assunto": "O que os grandes estão falando do dólar"
-  },
   "2026-12-16": {
    "url": "fotos/mesa-2026-12-16.jpg",
    "credito": "Rafa Neddermeyer/Agência Brasil",
@@ -496,6 +408,14 @@
    "titulo": "BC reduz de 1,4% para 0,7% previsão de crescimento do PIB em 2027",
    "imagem": "https://imagens.ebc.com.br/raQ9qbHuz5_JaO1QQsBxt92CC7Q=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/2026/12/11/dji_20261211140414_0352_d-7.jpg?itok=_HBrLvf9",
    "assunto": "O que os grandes estão falando do dólar"
+  },
+  "2026-12-23": {
+   "url": "fotos/mesa-2026-12-23.jpg",
+   "credito": "Marcello Casal jr/Agência Brasil",
+   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/mercado-aumenta-expectativa-de-inflacao-em-2027-mas-reduz-de-juros",
+   "titulo": "Mercado aumenta expectativa de inflação em 2027 e reduz a de juros",
+   "imagem": "https://imagens.ebc.com.br/3VXrOhYg0p-Bt2kaFhwd1s2UePI=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/banco_central_economia_0413202009.jpg?itok=FonBpLQc",
+   "assunto": "Petróleo cai depois de Trump dizer que não há planos de atacar o Irã"
   }
  }
 }
