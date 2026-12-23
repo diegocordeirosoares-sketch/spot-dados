@@ -21,7 +21,7 @@
     "fonte": "InfoMoney",
     "fonteUrl": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-23122026/"
   },
-  "resumo": null,
+  "resumo": "Dólar caiu 0,10%, quinta queda seguida, em dia de pouco negócio antes do Natal; IPCA-15 e inflação dos EUA vieram perto do esperado.",
   "serie": [
     {
       "id": "p0904",
@@ -297,5 +297,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-23T17:51:10-03:00"
+  "atualizadoEm": "2026-12-23T17:51:21-03:00"
 }
