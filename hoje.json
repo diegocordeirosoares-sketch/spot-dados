@@ -93,7 +93,12 @@
       "tipo": "dados-us",
       "titulo": "EUA: inflação PCE",
       "descricao": "Índice de preços de novembro, a medida de inflação preferida do Fed. Núcleo esperado em 3,7% em 12 meses.",
-      "fonte": "BEA"
+      "fonte": "BEA",
+      "resultado": {
+        "frase": "PCE subiu 0,1% no mês e 3,8% em 12 meses (esperado 3,7%); núcleo em 3,4%, em linha",
+        "em": "2026-12-23T10:30:00-03:00",
+        "fonte": "BEA"
+      }
     },
     {
       "id": "a3",
@@ -255,5 +260,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-23T09:07:22-03:00"
+  "atualizadoEm": "2026-12-23T10:39:41-03:00"
 }
