@@ -13,13 +13,13 @@
     "simbolo": "USD/BRL",
     "nome": "Dólar à vista",
     "tipo": "à vista",
-    "valor": 5.648,
+    "valor": 5.649,
     "casas": 3,
     "fechamentoAnterior": 5.655,
     "variacaoPct": null,
-    "observadoEm": "2026-12-23T15:01:00-03:00",
+    "observadoEm": "2026-12-23T17:00:00-03:00",
     "fonte": "InfoMoney",
-    "fonteUrl": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-23122026/"
+    "fonteUrl": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-23122026/"
   },
   "resumo": null,
   "serie": [
@@ -48,6 +48,15 @@
       "casas": 3,
       "fonte": "InfoMoney",
       "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-23122026/",
+      "evento": null
+    },
+    {
+      "id": "p1700",
+      "em": "2026-12-23T17:00:00-03:00",
+      "valor": 5.649,
+      "casas": 3,
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-23122026/",
       "evento": null
     }
   ],
@@ -288,5 +297,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-23T15:30:42-03:00"
+  "atualizadoEm": "2026-12-23T17:51:10-03:00"
 }
