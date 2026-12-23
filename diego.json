@@ -69,7 +69,17 @@
       "criadoEm": "2026-12-23T10:20:42-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-23T10:20:42-03:00"
+    },
+    {
+      "id": "20261223-103938-dado-4b3f",
+      "tipo": "dado",
+      "titulo": "PCE dos EUA · novembro",
+      "texto": "*RESULTADO - Inflação PCE dos EUA de novembro - 23/12*\n\n• *Índice cheio:* +0,1% no mês e *3,8%* em 12 meses ▲\n• *Núcleo:* +0,2% no mês e 3,4% em 12 meses\n• *Esperado:* 3,7% no índice cheio e 3,4% no núcleo\n\n*Leitura:* a inflação americana veio um pouco acima do previsto no índice cheio, mas o núcleo, que o banco central dos EUA olha mais de perto, ficou em linha. O dado não muda a aposta em alta de juros lá em janeiro.\n\n*No mesmo horário:* PIB do 3º trimestre em 4,3% (em linha), bens duráveis em -1,6% (pior que o previsto) e 181 mil pedidos de auxílio-desemprego (abaixo dos 190 mil esperados).\n\n*Dólar:* perto da estabilidade, sem reação forte aos dados.",
+      "resumo": "Inflação PCE dos EUA fica em 3,8% em 12 meses, com núcleo de 3,4% em linha com o esperado",
+      "criadoEm": "2026-12-23T10:39:38-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-23T10:39:38-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-23T10:20:42-03:00"
+  "atualizadoEm": "2026-12-23T10:39:38-03:00"
 }
