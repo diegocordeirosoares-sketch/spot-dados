@@ -59,7 +59,17 @@
       "criadoEm": "2026-12-23T09:07:16-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-23T09:07:16-03:00"
+    },
+    {
+      "id": "20261223-102042-expectativa-dado-4469",
+      "tipo": "expectativa-dado",
+      "titulo": "PCE dos EUA · expectativa",
+      "texto": "*EXPECTATIVA - Inflação PCE dos EUA (10h30) - 23/12*\n\n*Dólar agora:* em queda de 0,2%\n\n*O que sai:* o PCE de novembro, a medida de inflação que o banco central americano mais acompanha.\n\n*Projeção:* 3,7% em 12 meses, com núcleo em 3,4% (pesquisa Reuters).\n\n*O que observar*\n• *Acima do esperado* → reforça a aposta em alta de juros nos EUA em janeiro, fortalece o dólar ▲\n• *Abaixo do esperado* → alivia a pressão sobre os juros, enfraquece o dólar ▼\n\n*No mesmo horário:* PIB do 3º trimestre (projeção de 4,3%), bens duráveis (-0,6%) e pedidos de auxílio-desemprego (190 mil).",
+      "resumo": "Inflação PCE dos EUA sai às 10h30; projeção de 3,7% em 12 meses",
+      "criadoEm": "2026-12-23T10:20:42-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-23T10:20:42-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-23T09:16:05-03:00"
+  "atualizadoEm": "2026-12-23T10:20:42-03:00"
 }
