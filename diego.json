@@ -32,7 +32,17 @@
       "criadoEm": "2026-12-23T07:01:34-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-23T07:01:34-03:00"
+    },
+    {
+      "id": "20261223-085050-expectativa-dado-978f",
+      "tipo": "expectativa-dado",
+      "titulo": "IPCA-15 · expectativa",
+      "texto": "*EXPECTATIVA - IPCA-15 de dezembro (9h) - 23/12*\n\n*Dólar agora:* mercado abre às 9h, junto com o dado\n\n*O que sai:* a prévia da inflação oficial do mês, medida pelo IBGE.\n\n*Projeção:* alta de 0,66% no mês e de 5,07% em 12 meses (pesquisa Reuters). Em novembro: 0,22% e 4,64%.\n\n*O que observar*\n• *Acima do esperado* → reforça juros altos por mais tempo no Brasil, o que costuma segurar o dólar ▼\n• *Abaixo do esperado* → alivia a pressão sobre os juros, tira um apoio do real ▲\n\n*Depois:* 10h30, inflação dos EUA (PCE).",
+      "resumo": "Prévia da inflação sai às 9h; projeção de 0,66% no mês e 5,07% em 12 meses",
+      "criadoEm": "2026-12-23T08:50:50-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-23T08:50:50-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-23T07:01:34-03:00"
+  "atualizadoEm": "2026-12-23T08:50:50-03:00"
 }
