@@ -99,7 +99,7 @@ position:relative;overflow:hidden;background:linear-gradient(#0B1322,#060A13 60%
 .T .topo{grid-area:to}.T .tx{grid-area:tx}.T .gr{grid-area:gr}.T .cv{grid-area:cv}.T .pq{grid-area:pq}.T .ft{grid-area:ft}.T .li{grid-area:li}.T .le{grid-area:le}.T .dg{grid-area:dg}.T .pa{grid-area:pa}.T .pb{grid-area:pb}
 /* barra de status */
 .T{box-sizing:border-box}.T .corpo,
-.duop .cv .a{padding:16px 16px 10px}.duop .cv .r{padding:0 16px;font-size:14.5px}.duop .cv .v{font-size:38px;line-height:46px}.duop .cv .a p{font-size:14px}.duop .cv .pg{display:none}.duop .lo button{padding:0 11px}.duop .pq p{font-size:15.5px;line-height:23px}
+.duop .cv .a{padding:16px 16px 10px}.duop .cv .r{padding:0 16px;font-size:14.5px}.duop .cv .v{font-size:38px;line-height:46px}.duop .cv .a p{font-size:14px}.duop .cv .pg{display:none}.duop .lo button{padding:0 10px;gap:6px}.duop .pq p{font-size:15.5px;line-height:23px}
 .duop .ft .fl:nth-of-type(n+3){display:none}.duop .ft .fl{min-height:54px;padding:6px 0}
 .duop .mesa .le{padding:20px 24px}.duop .le .n{font-size:46px;line-height:52px;margin-top:4px}.duop .le h1{font-size:24px;line-height:30px;margin-top:2px}.duop .le .b{margin-top:14px}.duop .le p{margin-top:10px;font-size:15px;line-height:22px}
 .duol .agora .ft{padding-top:22px}
@@ -112,7 +112,7 @@ position:relative;overflow:hidden;background:linear-gradient(#0B1322,#060A13 60%
 .T{height:100%;width:100%}.T .plano9{display:block}.T .cv .r+.r span b,.T .cv .r+.r span em{color:var(--al);font-weight:500;font-size:inherit}
 .T .corpo{overflow:auto;scrollbar-width:none;overscroll-behavior:contain}.T .corpo::-webkit-scrollbar,.T .rol::-webkit-scrollbar{display:none}
 .T .ban svg{width:20px;height:20px}.T .topo button{height:48px;display:flex;align-items:center}.T .eu{font-size:15px;font-weight:500}
-.T .gh b{font-weight:500}.T .pq h2{white-space:nowrap}.duop .pq h2{font-size:18px}.T .gr{min-height:210px}.T .sg [hidden]{display:none}
+.T .gh b{font-weight:500}.T .pq h2{white-space:nowrap}.duop .pq h2{font-size:17px}.T .gr{min-height:210px}.T .sg [hidden]{display:none}
 .T .cv .r>span:first-child{min-width:0;flex:1;overflow:hidden}.T .cv button.a{display:block;width:100%}.T .cv .r button{font-size:14px;font-weight:500;color:var(--t);height:44px;padding:0 4px;flex:none}.T .cv .r .mk{color:var(--al);height:34px;border:1px solid var(--al);border-radius:17px;padding:0 14px}
 .T .cv.sem b{display:block;font-size:20px;line-height:28px;font-weight:500;letter-spacing:-.02em;margin-top:8px}.T .cv.sem small{display:block;font-size:14px;line-height:20px;color:var(--c);margin-top:4px}
 .T .lo:after{display:none}.T .lo.luz:after{display:block}.T .mot{display:block;width:100%}.T .pq button.x{width:100%;text-align:left}
