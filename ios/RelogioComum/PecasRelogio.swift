@@ -117,10 +117,14 @@ struct MostradorRetangular: View {
 struct MostradorDolar: View {
     let d: DiaDoDolar?
     var body: some View {
-        VStack(spacing: 1) {
-            SpotPequeno(imagem: d?.imagem ?? "relogio-neutro", largura: 22)
-            Text(d.map { Formatar.numero($0.valor, casas: 3) } ?? "-").font(Letra.de(14.5, .forte)).foregroundStyle(Tom.texto).minimumScaleFactor(0.7).lineLimit(1)
-        }.padding(.horizontal, 2).offset(y: -1)
+        // o círculo do mostrador é menor nos relógios menores: tudo encolhe junto, sem encostar na borda
+        GeometryReader { g in
+            let k = min(g.size.width, g.size.height) / 52
+            VStack(spacing: k) {
+                SpotPequeno(imagem: d?.imagem ?? "relogio-neutro", largura: 21 * k)
+                Text(d.map { Formatar.numero($0.valor, casas: 3) } ?? "-").font(Letra.de(14 * k, .forte)).foregroundStyle(Tom.texto).lineLimit(1).fixedSize()
+            }.frame(width: g.size.width, height: g.size.height).offset(y: -2 * k)
+        }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(d.map { "Dólar à vista, " + Formatar.reais($0.valor) } ?? "Dólar")
     }
@@ -132,9 +136,12 @@ struct MostradorCirculo: View {
     let nome: String
     var cor = Tom.texto
     var body: some View {
-        VStack(spacing: -1) {
-            Text(numero).font(Letra.de(15, .forte)).foregroundStyle(cor).minimumScaleFactor(0.7).lineLimit(1)
-            Text(nome).font(Letra.de(10.5, .medio)).foregroundStyle(Tom.segundo)
-        }.padding(.horizontal, 2)
+        GeometryReader { g in
+            let k = min(g.size.width, g.size.height) / 52
+            VStack(spacing: -1) {
+                Text(numero).font(Letra.de(14.5 * k, .forte)).foregroundStyle(cor).lineLimit(1).fixedSize()
+                Text(nome).font(Letra.de(10.5 * k, .medio)).foregroundStyle(Tom.segundo)
+            }.frame(width: g.size.width, height: g.size.height)
+        }
     }
 }
