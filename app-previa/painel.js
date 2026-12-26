@@ -1882,11 +1882,15 @@
     fecha();
     return '<div class="rico">' + out.join('') + '</div>';
   }
-  function urlSegura(u) { return /^https:\/\//i.test(String(u || '')) ? u : ''; }
+  function urlSegura(u) { u = String(u || ''); return /^https:\/\//i.test(u) || (/^http/.test(location.origin) && u.indexOf(location.origin + '/') === 0) ? u : ''; }
   function textoPlano(t) { return String(t || '').replace(/```/g, '').replace(/[*_]/g, '').replace(/\s+/g, ' ').trim(); }
   // No app (site), arquivos do proprio repositorio viram endereco relativo: funciona no github.io e em dominio proprio.
   var SITE_GH = 'https://diegocordeirosoares-sketch.github.io/spot-dados/';
-  function urlDoSite(u) { return (window.SPOT_WEB && typeof u === 'string' && u.indexOf(SITE_GH) === 0) ? new URL('../' + u.slice(SITE_GH.length), location.href).href : u; }
+  // o áudio pode vir com o endereço do app; aberto por outro endereço do mesmo site, a página só toca o que é dela
+  function urlDoSite(u) {
+    var b = window.SPOT_WEB && typeof u === 'string' && [SITE_GH, 'https://app.mesadecambio.com.br/'].filter(function (x) { return u.indexOf(x) === 0; })[0];
+    return b ? new URL('../' + u.slice(b.length), location.href).href : u;
+  }
   function playerHTML(url, titulo, dur, extra) {
     url = urlDoSite(url);
     return '<div class="player' + (extra ? ' ' + extra : '') + '"' + (dur ? ' data-dur="' + (+dur || 0) + '"' : '') + '>' + ILU_MIC +
@@ -5013,7 +5017,10 @@
   // que cada toque faz. As telas antigas da Agora e do Meu objetivo continuam prontas por baixo e voltam com spot-agora = 'v3'.
   var AG5 = AG3 && !!window.SpotAgora && (function () { try { return localStorage.getItem('spot-agora') !== 'v3'; } catch (e) { return true; } })();
   // o app inteiro no azul da Agora nova (painel-azul.css, gerado por ferramentas/gera-azul.py); a Agora anterior usa as cores dela
-  if (!AG5) document.querySelectorAll('link[href*="painel-azul.css"]').forEach(function (x) { x.href = x.getAttribute('href').replace('painel-azul.css', 'painel.css'); });
+  // a folha azul só sai depois que a outra carregou: um instante sem estilo media a tela errado e escondia os fatos do dia
+  if (!AG5) document.querySelectorAll('link[href*="painel-azul.css"]').forEach(function (x) {
+    var n = x.cloneNode(); n.href = x.getAttribute('href').replace('painel-azul.css', 'painel.css'); n.onload = function () { x.remove(); }; x.after(n);
+  });
   var AG5_API = null, AG5_VEZ = 0, ABAS_AG5 = ['agora', 'mesa', 'vem', 'meu'];
   // objetivo da tela nova ↔ o que o app já guarda (quem, objetivo, lado). "Outro recebimento" se reconhece pelo nome da conta
   var OBJ_AG5 = { 'Vou viajar': ['pessoa', 'viagem', 'paga'], 'Estudo fora': ['pessoa', 'estudo', 'paga'], 'Vou morar fora': ['pessoa', 'mudanca', 'paga'], 'Mando para a família': ['pessoa', 'familia', 'paga'],

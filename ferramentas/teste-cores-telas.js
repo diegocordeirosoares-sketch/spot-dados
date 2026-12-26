@@ -50,7 +50,7 @@ const FALAR = () => { const r = document.querySelector('#ag5').shadowRoot, i = r
     if (PASTA) { fs.mkdirSync(PASTA, { recursive: true }); await p.screenshot({ path: path.join(PASTA, k.replace(/[^\wÀ-ú]+/g, '-') + '.png') }); } await ctx.close();
   } catch (e) { ok(false, k + ': ' + e.message.split('\n')[0]); } } };
   const falar = async () => { for (const [n, a] of [['na Agora', ''], ['na Mesa', "x.irPara('mesa');"], ['na Agenda', "x.irPara('vem');"]]) { const { p, ctx } = await abrir(comPorta(b), [402, 777], C); if (a) await chama(p, a); await p.waitForTimeout(500);
-    await chama(p, 'x.folhaPainel()'); await p.waitForTimeout(700); await p.evaluate(() => document.querySelector('#ag5').shadowRoot.querySelector('.mx [data-k="fl"]').click()); await p.waitForTimeout(700); ok(await p.evaluate(FALAR), 'Falar com a Mesa ' + n + ': foto, nome e apresentação do Diego'); await ctx.close(); } };
+    await chama(p, 'x.folhaPainel()'); await p.waitForFunction(() => document.querySelector('#ag5').shadowRoot.querySelector('.mx [data-k="fl"]'), null, { timeout: 8000 }); await p.waitForTimeout(500); await p.evaluate(() => document.querySelector('#ag5').shadowRoot.querySelector('.mx [data-k="fl"]').click()); await p.waitForTimeout(700); ok(await p.evaluate(FALAR), 'Falar com a Mesa ' + n + ': foto, nome e apresentação do Diego'); await ctx.close(); } };
   // sem edição no dia, os dois botões seguem com a última (o diego.json já é o aviso do feriado)
   const lerOuvir = async () => { const D = ler('diego-2026-12-21.json');
     for (const [n, dia, hora, folga] of [['sábado', '2026-12-26', '10:00', 1], ['feriado', '2026-12-25', '11:00', 1], ['manhã antes da edição', '2026-12-22', '05:30', 0]]) {
