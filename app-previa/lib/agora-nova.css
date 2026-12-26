@@ -864,3 +864,10 @@ b,strong{font-weight:500}
 #larga>#plano .co9{position:relative}#larga>#plano .sp3{top:0;right:0}
 /* alerta que chegou: a folha aberta mostra "Falar com a Mesa" no alto */
 .sinal .lamina .zam{display:block}.sinal #obl{height:20px;opacity:1}
+
+/* três pontinhos dos gráficos e a janelinha com Compartilhar */
+.p3{display:flex;align-items:center;justify-content:center;gap:4px;width:44px;height:44px;padding:0;border:0;background:none;color:var(--c);cursor:pointer;-webkit-tap-highlight-color:transparent}.p3[hidden]{display:none}.p3 i{width:4px;height:4px;border-radius:50%;background:currentColor}.p3[aria-expanded=true]{color:#F3F6FB}
+.m3{position:fixed;z-index:80;border-radius:16px;background:#1A2840;border:1px solid rgba(200,220,250,.14);box-shadow:0 14px 34px rgba(0,0,0,.45);overflow:hidden;transform-origin:100% 0;animation:m3a .16s ease-out}.m3 button{display:flex;align-items:center;gap:12px;height:52px;padding:0 22px 0 18px;border:0;background:none;color:#F3F6FB;font:500 16px/20px Manrope,system-ui,sans-serif;cursor:pointer}.m3 button:active{background:rgba(200,220,250,.08)}@keyframes m3a{from{opacity:0;transform:scale(.92)}}@media (prefers-reduced-motion:reduce){.m3{animation:none}}
+.zg .puxa .p3{position:absolute;right:6px;top:6px;z-index:2}.edt .puxa .p3{display:none}.so2 .p3{flex:none;margin:-14px -14px -14px -6px}.so2 #sot{flex:1}.so2{gap:8px}
+.so2 .p3 i{margin:0}
+@media (max-width:350px){.so2 em{display:none}}

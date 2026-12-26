@@ -122,6 +122,27 @@ parte('mercado fechado: o gráfico abre na semana', async b => {
 
 // 26/12 (Diego): "Pensei em deixar só dois quadros retangulares", o cartão com o título Acompanhamento e o $pot flutuando e orientando,
 // sem a taxa na cabeça onde a tela já mostra a taxa
+// 26/12 (Diego): três pontinhos em todo gráfico do dólar, com Compartilhar. O que sai é o que está na tela, sem o alerta nem o valor da pessoa
+parte('três pontinhos compartilham o gráfico', async b => {
+  const PER = ['Dólar hoje', 'Dólar na semana', 'Dólar no mês', 'Dólar no ano'];
+  const manda = async (p, bt) => p.evaluate(async bt => {
+    const R = document.querySelector('#ag5').shadowRoot, dorme = ms => new Promise(r => setTimeout(r, ms)), espera = async f => { for (let i = 0; i < 80 && !f(); i++) await dorme(100); return f(); };
+    window.__env = null; navigator.canShare = () => true; navigator.share = async o => { window.__env = { t: o.text, n: o.files.length, k: o.files[0].size }; };
+    const b = R.querySelector(bt), r = b.getBoundingClientRect(), quem = R.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (!b.contains(quem)) return { erro: 'coberto' };
+    b.click(); const m = R.querySelector('.m3'); if (!m) return { erro: 'a janelinha não abriu' }; const c = m.getBoundingClientRect(), s = { menu: m.innerText.trim(), dentro: c.left >= 0 && c.right <= innerWidth && c.bottom <= innerHeight, alvo: Math.min(r.width, r.height), preco: (R.querySelector('#pr').getAttribute('aria-label') || '') };
+    m.querySelector('button').click(); s.fechou = !R.querySelector('.m3'); const f = await espera(() => document.querySelector('.pe-seq img')); if (!f) return Object.assign(s, { erro: 'a prévia não abriu' });
+    s.tit = document.querySelector('.pe-tit').innerText; await espera(() => { const x = document.querySelector('[data-pe-fmt="feed"]'); return x && !x.disabled; }); s.feed = !document.querySelector('[data-pe-fmt="feed"]').disabled; s.w = f.naturalWidth; s.h = f.naturalHeight;
+    document.querySelector('[data-pe-normal]').click(); await espera(() => window.__env); s.env = window.__env; const x = document.querySelector('#folha [data-fechar]') || document.querySelector('[data-fechar]'); if (x) x.click(); await dorme(500); return s; }, bt);
+  const bom = (s, i, v) => !s.erro && s.menu === 'Compartilhar' && s.dentro && s.fechou && s.alvo >= 44 && s.tit === PER[i] && s.w === 1080 && s.h === 1920 && s.feed && s.env && s.env.n === 1 && s.env.k > 20000 && s.env.t.startsWith(PER[i] + ': R$ ' + v) && !/US\$|5,600|10\.000|undefined|NaN/.test(s.env.t);
+  { const { p, ctx } = await abrir(b, [390, 844], Object.assign({}, FEITO, { preco: 5.63 })), t = ajuda(p); await t.toca('#dq1'); await t.espera(700);
+    for (let i = 0; i < 4; i++) { await p.evaluate(i => document.querySelector('#ag5').shadowRoot.querySelectorAll('#seg button')[i].click(), i); await t.espera(500); const s = await manda(p, '#p3g'); ok(bom(s, i, '5,630'), 'folha do gráfico, ' + PER[i] + ': ' + JSON.stringify(s)); }
+    await p.evaluate(() => document.querySelector('#ag5').shadowRoot.querySelector('#p3g').click()); await p.mouse.click(60, 500); await t.espera(200); ok(!await t.ve('.m3'), 'tocar fora fecha a janelinha'); ok(!p.erros.length, 'sem erro: ' + p.erros.join('|')); await ctx.close(); }
+  for (const tam of [[375, 667], [320, 568], [440, 956]]) { const { p, ctx } = await abrir(b, tam, { nome: 'Diego', calmo: 1 }), t = ajuda(p);
+    for (const i of [0, 1]) { await p.evaluate(i => document.querySelector('#ag5').shadowRoot.querySelectorAll('#sos button')[i].click(), i); await t.espera(300); const s = await manda(p, '#p3s'), cabe = await p.evaluate(() => { const q = document.querySelector('#ag5').shadowRoot.querySelector('.so2'), l = [...q.children].map(e => e.getBoundingClientRect()); const v = l.filter(x => x.width); return v.every((x, i) => (i === v.length - 1 || x.height < 26) && (!i || v[i - 1].right <= x.left + 14)); });
+      ok(bom(s, i, '5,664') && cabe, 'só acompanha, ' + tam.join('x') + ', ' + PER[i] + (cabe ? ': ' : ', cabeçalho apertado: ') + JSON.stringify(s)); }
+    ok(!p.erros.length, 'sem erro: ' + p.erros.join('|')); await ctx.close(); }
+  { const { p, ctx } = await abrir(b, [390, 844], { nome: 'Diego', calmo: 1, dia: '2026-12-26', hora: '11:00' }), t = ajuda(p); await p.evaluate(() => document.querySelector('#ag5').shadowRoot.querySelectorAll('#sos button')[0].click()); await t.espera(300); ok(!await t.ve('#p3s'), 'mercado fechado, em Hoje não há linha: os pontinhos somem'); await p.evaluate(() => document.querySelector('#ag5').shadowRoot.querySelectorAll('#sos button')[1].click()); await t.espera(300); ok(await t.ve('#p3s'), 'na semana eles voltam'); await ctx.close(); }
+});
 parte('dois quadros no pé, Acompanhamento e o $pot que orienta', async b => {
   const R = "const R = document.querySelector('#ag5').shadowRoot, q = s => R.querySelector(s);", ev = (p, x) => p.evaluate(`(() => { ${R} return ${x}; })()`);
   for (const [n, o, re, cor] of [['de lado', { preco: 5.67 }, /De lado/, 'ld'], ['em baixa', { preco: 5.63 }, /Em baixa/, 'dn'], ['em alta', { preco: 5.7 }, /Em alta/, 'up'], ['fechado', { hora: '18:20' }, /Fechou/, '']]) {

@@ -147,3 +147,8 @@ position:relative;overflow:hidden;background:linear-gradient(#0B1322,#060A13 60%
 @keyframes p9flutua{0%,100%{transform:none}25%{transform:translateY(-2.500px) rotate(-1.500deg)}50%{transform:translateY(-5px)}75%{transform:translateY(-2.500px) rotate(1.500deg)}}
 @keyframes p9respira{0%,100%{transform:none}50%{transform:scale(1.018,.982)}}
 @keyframes p9olha{0%,14%,30%,44%,62%,73%,100%{transform:none}17%,27%{transform:translate(-13px,3px)}20.600%,51%,86%{transform:translate(0,0) scaleY(.12)}22%{transform:translate(-13px,3px)}47%,50%,52.500%,59%{transform:translate(13px,-3px)}76%,83%{transform:translate(9px,4px)}88%{transform:none}}
+
+/* três pontinhos dos gráficos e a janelinha com Compartilhar */
+.p3{display:flex;align-items:center;justify-content:center;gap:4px;width:44px;height:44px;padding:0;border:0;background:none;color:var(--c);cursor:pointer;-webkit-tap-highlight-color:transparent}.p3[hidden]{display:none}.p3 i{width:4px;height:4px;border-radius:50%;background:currentColor}.p3[aria-expanded=true]{color:#F3F6FB}
+.m3{position:fixed;z-index:80;border-radius:16px;background:#1A2840;border:1px solid rgba(200,220,250,.14);box-shadow:0 14px 34px rgba(0,0,0,.45);overflow:hidden;transform-origin:100% 0;animation:m3a .16s ease-out}.m3 button{display:flex;align-items:center;gap:12px;height:52px;padding:0 22px 0 18px;border:0;background:none;color:#F3F6FB;font:500 16px/20px Manrope,system-ui,sans-serif;cursor:pointer}.m3 button:active{background:rgba(200,220,250,.08)}@keyframes m3a{from{opacity:0;transform:scale(.92)}}@media (prefers-reduced-motion:reduce){.m3{animation:none}}
+.T .gh b{flex:1}.T .gh .p3{flex:none;align-self:center;margin:0 -10px 0 -8px}
