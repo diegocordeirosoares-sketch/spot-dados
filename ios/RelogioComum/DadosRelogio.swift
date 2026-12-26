@@ -265,7 +265,9 @@ enum FonteRelogio {
     static func buscar(completo: Bool, antes: DiaDoDolar?) async -> DiaDoDolar? {
         async let a = Fonte.pedir(URL(string: servidor + "/dolar")!)
         guard completo || antes == nil else {
-            guard var r = antes, let t = Leitura.taxa(await a), Leitura.iso(t.em) == Leitura.iso(r.em), abs(t.valor / r.valor - 1) <= 0.03 else { return nil }
+            guard var r = antes, let t = Leitura.taxa(await a) else { return nil }
+            if Leitura.iso(t.em) != Leitura.iso(Date()), Leitura.iso(r.em) != Leitura.iso(Date()) { return r }   // feriado: nada mudou
+            guard Leitura.iso(t.em) == Leitura.iso(r.em), abs(t.valor / r.valor - 1) <= 0.03 else { return nil }
             r.valor = t.valor; r.em = min(t.em, Date())
             if let b = r.base { r.variacaoPct = (t.valor / b - 1) * 100 } else if let p = t.pct { r.variacaoPct = p }
             if let u = r.pontos.last, r.em.timeIntervalSince(u.em) > 60 { r.pontos.append(Ponto(em: r.em, valor: r.valor)) }
