@@ -3693,6 +3693,8 @@
   // 09/12 (Diego, post de referência): o resultado mostra o número decisivo grande, uma linha de apoio e a fonte.
   // Tira o número da própria frase da rotina: faixa ("4,00% a 4,25%") ou valor único ("10,50%").
   function destaqueDoResultado(frase, titulo) {
+    // 26/12: a frase do Focus é projeção do mercado; "sobe" e "Selic" nela viravam "Copom sobe a Selic para 5,38%" (que era a inflação)
+    if (/focus/i.test(titulo || '')) return null;
     var t = String(frase || ''), m = /(\d+(?:,\d+)?%)\s*(?:a|e|-)\s*(\d+(?:,\d+)?%)/.exec(t) || /(\d+(?:,\d+)?%)/.exec(t); if (!m) return null;
     var faixa = !!m[2], antes = t.slice(0, m.index).replace(/[,;:\s]*(para|em|a|de)?\s*$/i, '').trim(), depois = t.slice(m.index + m[0].length).replace(/^[\s,.;:]+/, '').trim();
     var juros = /juro|fed|copom|selic|taxa/i.test((titulo || '') + ' ' + t), selic = /copom|selic/i.test((titulo || '') + ' ' + t);
@@ -5103,11 +5105,16 @@
     ((d.fechamento && d.fechamento.itens) || []).forEach(function (x) { if (/ibov/i.test(x.id + x.nome) && x.valor != null) out.push({ k: 'IBOV', n: 'Ibovespa', v: x.valor, pct: x.variacaoPct == null ? null : x.variacaoPct, s: x.detalhe || 'no último fechamento' }); });
     return out;
   }
+  // 26/12: ao lado de "Dólar à vista" cabem umas 22 letras; a frase inteira entrava por cima do $pot
+  function curtoTm(t) {
+    return t.replace(/, (última taxa recebida|antes da abertura)$/, '').replace(/^Última taxa às (\S+), sem conexão$/, 'Sem conexão, $1');
+  }
   function dadosAg5() {
     var d = estado.dados, c = d.cotacao || {}, hoje = hojeBR(), mom = momentoDoDia(d), agora = agoraRef(d), dia = pontosAg5(d.serie), ref = refDia(d), r = {};
     var dias = diasDaFita(d, 40), ant = dias.filter(function (x) { return x.data < hojeData(d) && pontosAg5(x.d.serie).length > 1; }).pop();
     var semHoje = dia.length < 2 || hojeData(d) !== hoje;
-    r.mom = mom === 'fimdesemana' || mom === 'feriado' ? 'folga' : mom === 'depois' ? 'depois' : mom === 'antes' || semHoje ? 'antes' : '';
+    // 26/12: no feriado de Natal a edição ainda era a da véspera e a tela dizia "9h, o dólar abre"; quem manda é o calendário
+    r.mom = mom === 'fimdesemana' || mom === 'feriado' || feriadoBR(hoje) ? 'folga' : mom === 'depois' ? 'depois' : mom === 'antes' || semHoje ? 'antes' : '';
     if (r.mom === 'antes' && dia.length > 1 && hojeData(d) === hoje) r.mom = '';
     r.hoje = hoje; r.preco = c.valor;
     // sem negócio hoje a variação é a publicada do último pregão, e a comparação é com o dia antes dele
@@ -5116,7 +5123,7 @@
     r.ontemRot = c.varDe ? 'antes' : ref.nome; r.sobre = c.varDe ? 'no último pregão' : 'sobre o fechamento de ' + ref.nome;
     var base = dia.length > 1 ? dia : ant ? pontosAg5(ant.d.serie) : []; if (base.length < 2) base = [[540, r.ontem], [1020, c.valor]];
     if (dia.length > 1) base = base.slice(0, -1).concat([[base[base.length - 1][0], c.valor]]);
-    r.dia = base; r.tm = String(linhaAtualizado(d, c)).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').replace(/ ,/g, ',').replace(/, até .*atraso.*$/, '').replace(/, \d\d\/\d\d · /, ' às ').replace(/ · /g, ', ').trim();
+    r.dia = base; r.tm = curtoTm(String(linhaAtualizado(d, c)).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').replace(/ ,/g, ',').replace(/, até .*atraso.*$/, '').replace(/, \d\d\/\d\d · /, ' às ').replace(/ · /g, ', ').trim());
     // semana: um dia ao lado do outro, na ordem
     var sem = diasDaSemana(d).map(function (x) { return { k: x.data, l: pontosAg5(x.d.serie), a: x.d.cotacao && x.d.cotacao.fechamentoAnterior }; }).filter(function (x) { return x.l.length > 1; });
     r.semana = []; r.semE = []; r.semBase = sem.length ? sem[0].a || null : null;
@@ -5132,7 +5139,8 @@
     var feitos = fatosDoDia(d).filter(function (f) { return !f.alerta; }), px = ctxConversa(d, {}).proximo, st = slidesAgendaAg3(d, 6), vis = lerVistosWeb().concat(vistosAg5().fatos || []);
     r.volta = (function () { var u = proximoUtil(hoje); return u.amanha ? 'amanhã' : /^(sábado|domingo)$/.test(u.nome) ? 'no ' + u.nome : 'na ' + u.nome; })();
     var pxs = st.map(function (x) { return x.ev; }), p1 = pxs[0], qd = function (e) { var k = F.dataISO(e.em), n = Math.round((new Date(k + 'T12:00:00Z') - new Date(hoje + 'T12:00:00Z')) / 864e5); return n === 0 ? '' : n === 1 ? 'amanhã' : n < 7 ? diaCurtoAg5(k) : dataBR(k); };
-    if (r.mom === 'antes' && !(p1 && !qd(p1) && horaNum(p1.em) < 9)) r.prox = { b: '9h', x: 'O dólar abre. Até lá, vale o preço de ' + ref.nome + '.' };
+    var dpr = c.observadoEm ? F.dataISO(c.observadoEm) : '', npr = dpr && dpr !== hoje ? diaCurtoAg5(dpr) : ref.nome;
+    if (r.mom === 'antes' && horaNum(new Date().toISOString()) < 9 && !(p1 && !qd(p1) && horaNum(p1.em) < 9)) r.prox = { b: '9h', x: 'O dólar abre. Até lá, vale o preço de ' + npr + '.' };
     else if (r.mom === 'folga') r.prox = { b: r.volta.replace(/^n[ao] /, '').replace(/^./, function (x) { return x.toUpperCase(); }), x: 'O dólar volta a abrir às 9h.' };
     else if (p1) r.prox = { b: horaAg5(p1.em), x: (p1.fecha ? 'Fechamento do dólar.' : p1.tit + (qd(p1) ? ', ' + qd(p1) : '') + '.') + ' Eu te aviso aqui.', ch: 'ev:' + p1.id }; else r.prox = null;
     if (r.prox && !p1) delete r.prox.ch;

@@ -7,7 +7,7 @@ const fs = require('fs'), path = require('path'), { chromium } = require('playwr
 const RAIZ = path.join(__dirname, '../app-previa'), PASTA = process.env.FOTOS && process.env.FOTOS !== '1' ? process.env.FOTOS : '', FILTRO = new RegExp(process.argv[2] || '.');
 let falhas = 0; const ok = (c, m) => { console.log((c ? 'ok    ' : 'FALHA ') + m); if (!c) falhas++; };
 // as funções do painel são internas: o teste serve o mesmo arquivo com uma porta para chamá-las
-const NOMES = ['abrirCaro', 'abrirStoriesAg3', 'abrirMidia', 'abrirItemMesa', 'caixaAlerta', 'folhaAlerta', 'folhaAlerta3', 'folhaTermo', 'folhaCalc', 'folhaMeuDolar', 'folhaPainel', 'folhaConta', 'folhaPasso', 'folhaTrocaEmail', 'folhaConvite', 'folhaCheck', 'folhaContato', 'escolherContaTela', 'pronto', 'telaInicial', 'abrirMenuRoda', 'irPara', 'hojeData', 'estado', 'fatosDoDia', 'textosDoDia', 'midiaDoDia'];
+const NOMES = ['curtoTm', 'abrirCaro', 'abrirStoriesAg3', 'abrirMidia', 'abrirItemMesa', 'caixaAlerta', 'folhaAlerta', 'folhaAlerta3', 'folhaTermo', 'folhaCalc', 'folhaMeuDolar', 'folhaPainel', 'folhaConta', 'folhaPasso', 'folhaTrocaEmail', 'folhaConvite', 'folhaCheck', 'folhaContato', 'escolherContaTela', 'pronto', 'telaInicial', 'abrirMenuRoda', 'irPara', 'hojeData', 'estado', 'fatosDoDia', 'textosDoDia', 'midiaDoDia'];
 const comPorta = b => ({ newContext: async o => { const c = await b.newContext(o); await c.route(/painel\.js/, r => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(RAIZ, 'painel.js'), 'utf8').replace('\n  function iniciar() {', '\n  window.TELAS = {' + NOMES.join(',') + '};\n  function iniciar() {') })); return c; } });
 const chama = (p, js) => p.evaluate(`(() => { const x = window.TELAS, dia = x.hojeData(x.estado.dados); ${js} })()`);
 const TELAS = {
@@ -56,9 +56,19 @@ const FALAR = () => { const r = document.querySelector('#ag5').shadowRoot, i = r
     for (const [n, dia, hora, folga] of [['sábado', '2026-12-26', '10:00', 1], ['feriado', '2026-12-25', '11:00', 1], ['manhã antes da edição', '2026-12-22', '05:30', 0]]) {
       const { p, ctx } = await abrir(b, [402, 777], { nome: 'Diego', calmo: 1, dia, hora, folga, espera: 2500, mexe: (F, G) => { G.data = dia; G.audio = null; G.textos = [{ id: 'aviso', tipo: 'outro', titulo: 'Feriado de Natal', texto: 'Sem pregão hoje.', publicadoEm: dia + 'T06:58:00-03:00' }]; }, ls: { 'spot-dias': { '2026-12-21': { d: ler('hoje-2026-12-21.json'), dg: D } } } });
       const r = await p.evaluate(() => { const s = document.querySelector('#ag5').shadowRoot, v = i => { const e = s.getElementById(i); return !!e && !e.hidden && e.getClientRects().length > 0; }; return { ler: v('ler'), ouvir: v('pl') }; });
+      const tx = await p.evaluate(() => document.querySelector('#ag5').shadowRoot.querySelector('.app').innerText); ok(folga ? /O dólar volta a abrir às 9h/.test(tx) && !/O dólar abre\./.test(tx) : /vale o preço de segunda/.test(tx), 'Ler ' + n + ': a linha de baixo diz quando o dólar abre');
       ok(r.ler && r.ouvir, `Ler e Ouvir ${n}: ${JSON.stringify(r)}`);
       if (r.ler) { await p.evaluate(() => document.querySelector('#ag5').shadowRoot.getElementById('ler').click()); await p.waitForTimeout(700); const t = await p.evaluate(() => document.querySelector('#ag5').shadowRoot.querySelector('.mx').innerText); ok(/21 de dezembro/.test(t), 'Ler ' + n + ': mostra a data da edição'); }
       await ctx.close(); } };
-  await Promise.all([um(), um(), um(), FILTRO.test('Falar') && falar().catch(e => ok(false, 'falar: ' + e.message.split('\n')[0])), FILTRO.test('Ler') && lerOuvir().catch(e => ok(false, 'ler e ouvir: ' + e.message.split('\n')[0]))]);
+  // o horário ao lado de "Dólar à vista" não encosta no $pot, em nenhuma das frases; o $pot não ganha moldura; projeção do Focus não vira decisão do Copom
+  const detalhes = async () => {
+    const TOCA = f => { const s = document.querySelector('#ag5').shadowRoot, t = s.getElementById('tm'), g = document.createRange(); if (f) t.textContent = f; g.selectNodeContents(t); const a = g.getBoundingClientRect(), z = s.getElementById('sp').getBoundingClientRect(); return { frase: t.textContent, toca: a.right > z.left && a.left < z.right && a.bottom > z.top && a.top < z.bottom }; };
+    for (const W of [402, 375]) { const { p, ctx } = await abrir(comPorta(b), [W, W === 375 ? 667 : 777], { conta: true, nome: 'Diego', calmo: 1, hora: '17:30', mexe: F => { F.cotacao.observadoEm = '2026-12-21T17:00:00-03:00'; }, semAoVivo: 1 });
+      for (const f of ['', 'Fechou às 17h00, última taxa recebida', 'Fechou segunda às 17h', 'Última taxa às 14h25, sem conexão', 'Última taxa às 8h25, antes da abertura']) { const r = await p.evaluate(TOCA, f && await p.evaluate(x => window.TELAS.curtoTm(x), f)); ok(!r.toca && r.frase, `Detalhe ${W}: "${r.frase}" não encosta no $pot`); }
+      await ctx.close(); }
+    const { p, ctx } = await abrir(comPorta(b), [402, 777], C); await chama(p, "x.irPara('mesa')"); await p.waitForTimeout(900);
+    ok(await p.evaluate(() => { const e = document.querySelector('.sw.mini'), s = e && getComputedStyle(e); return !e || /, 0\)$/.test(s.borderTopColor) || !parseFloat(s.borderTopWidth); }), 'Detalhe: $pot pequeno sem moldura');
+    await chama(p, TELAS['dado do dia']); await p.waitForTimeout(900); const t = await p.evaluate(() => document.querySelector('#folha').innerText); ok(/Focus/.test(t) && !/Copom sobe/.test(t), 'Detalhe: Focus sem "Copom sobe a Selic"'); await ctx.close(); };
+  await Promise.all([um(), um(), um(), FILTRO.test('Falar') && falar().catch(e => ok(false, 'falar: ' + e.message.split('\n')[0])), FILTRO.test('Ler') && lerOuvir().catch(e => ok(false, 'ler e ouvir: ' + e.message.split('\n')[0])), FILTRO.test('Detalhe') && detalhes().catch(e => ok(false, 'detalhes: ' + e.message.split('\n')[0]))]);
   await b.close(); console.log(falhas ? falhas + ' falha(s)' : 'Cores das telas: tudo certo'); process.exit(falhas ? 1 : 0);
 })();
