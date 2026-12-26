@@ -342,6 +342,19 @@
       "web": true
     },
     {
+      "nome": "Entrada em três passos com a abertura em 3D: cada foto grava o lado certo, troca de objetivo, aviso, conta por e-mail e do iPhone pequeno ao Mac (26/12)",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-entrada-tres-passos.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
+    },
+    {
+      "nome": "Entrar com o e-mail não apaga os dados da conta: o que era do celular vai para o histórico (26/12)",
+      "cmd": "node ferramentas/teste-entrar-conta.mjs",
+      "nivel": "critico",
+      "area": "conta"
+    },
+    {
       "nome": "Entrada nova: um lado e um objetivo só",
       "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-entrada-nova.js",
       "nivel": "critico",

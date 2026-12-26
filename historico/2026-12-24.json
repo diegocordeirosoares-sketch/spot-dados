@@ -1,0 +1,18 @@
+{
+  "versao": 1,
+  "data": "2026-12-24",
+  "audio": null,
+  "textos": [
+    {
+      "id": "20261224-065914-outro-0136",
+      "tipo": "outro",
+      "titulo": "Sem pregão hoje - 24/12",
+      "texto": "*CÂMBIO HOJE - 24/12*\n\n*Sem pregão no Brasil.* A B3 não abre hoje nem amanhã (25/12, Natal). O mercado de dólar volta na segunda-feira, 28/12.\n\n_Último fechamento (23/12): dólar R$ 5,649 (-0,10%) | PTAX R$ 5,6568_\n\n*Lá fora*\n• Nova York funciona hoje, mas fecha mais cedo, e não abre amanhã.\n• Ontem as bolsas americanas subiram: S&P 500 +0,82% e Nasdaq +1,14%.\n• Petróleo e dólar global estáveis nesta manhã.\n\nBoas festas!\n\n_Mesa de Câmbio_\n_Informação para decisões financeiras._",
+      "resumo": "B3 fechada hoje e amanhã; o mercado de dólar volta na segunda, 28/12",
+      "criadoEm": "2026-12-24T06:59:14-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-24T06:59:14-03:00"
+    }
+  ],
+  "atualizadoEm": "2026-12-24T06:59:14-03:00"
+}
