@@ -19,6 +19,6 @@ struct VistaAviso: View {
             Text(taxa.map { "O dólar chegou em " + Formatar.numero($0, casas: 3) } ?? titulo).font(Letra.de(p(17), .forte)).foregroundStyle(Tom.texto)
             Text(taxa.flatMap { Conta.noAviso(meu, taxa: $0) } ?? texto).font(Letra.de(p(14.5))).foregroundStyle(Tom.segundo)
         }
-        .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity)
+        .padding(.horizontal, p(8)).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity)
     }
 }

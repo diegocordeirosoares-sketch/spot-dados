@@ -93,18 +93,22 @@ struct MostradorRetangular: View {
     var body: some View {
         if let d {
             VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 5) {
-                    SpotPequeno(imagem: d.imagem, largura: 23)
-                    Text(Formatar.numero(d.valor, casas: 3)).font(Letra.de(22, .forte)).foregroundStyle(Tom.texto).lineLimit(1).fixedSize()
-                    Spacer(minLength: 2)
-                    if Calendar.brasilia.isDateInToday(d.em) { VariacaoRelogio(v: d.variacaoPct, tamanho: 13, sinal: false) }
-                    else { Text(Formatar.diaCurto(d.em)).font(Letra.de(13, .medio)).foregroundStyle(Tom.segundo) }
-                }
+                // nos relógios menores o mostrador é mais estreito: a linha encolhe por igual em vez de ser cortada
+                ViewThatFits(in: .horizontal) { alto(d, 1); alto(d, 0.86); alto(d, 0.74) }
                 if d.pontos.count >= 2 { LinhaRelogio(dia: d, grossura: 1.6) }
                 else { Text("Dólar à vista").font(Letra.de(13)).foregroundStyle(Tom.segundo) }
             }
         } else {
             HStack(spacing: 6) { SpotPequeno(largura: 28); Text("Abra o Spot para ver o dólar").font(Letra.de(13)).foregroundStyle(Tom.texto) }
+        }
+    }
+    private func alto(_ d: DiaDoDolar, _ k: CGFloat) -> some View {
+        HStack(spacing: 5 * k) {
+            SpotPequeno(imagem: d.imagem, largura: 23 * k)
+            Text(Formatar.numero(d.valor, casas: 3)).font(Letra.de(22 * k, .forte)).foregroundStyle(Tom.texto).lineLimit(1).fixedSize()
+            Spacer(minLength: 4)
+            if Calendar.brasilia.isDateInToday(d.em) { VariacaoRelogio(v: d.variacaoPct, tamanho: 13 * k, sinal: false) }
+            else { Text(Formatar.diaCurto(d.em)).font(Letra.de(13 * k, .medio)).foregroundStyle(Tom.segundo).fixedSize() }
         }
     }
 }

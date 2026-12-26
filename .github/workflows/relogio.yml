@@ -39,6 +39,13 @@ jobs:
           grep -E "error:|BUILD|warning: .*Relogio" build.log | sort -u | tee saida/build.txt
           test -d build/Build/Products/Debug-iphonesimulator/Spot.app/Watch/SpotRelogio.app/PlugIns/SpotRelogioWidget.appex
           test -f build/Build/Products/Debug-iphonesimulator/Spot.app/Watch/SpotRelogio.app/PrivacyInfo.xcprivacy
+      - name: Montar como vai para a loja (sem assinar)
+        run: |
+          xcodebuild -project ios/Spot.xcodeproj -scheme Spot -configuration Release -destination 'generic/platform=iOS' \
+            -derivedDataPath build-loja CODE_SIGNING_ALLOWED=NO build > loja.log 2>&1 || true
+          grep -E "error:|BUILD" loja.log | sort -u | tee saida/loja.txt
+          A=build-loja/Build/Products/Release-iphoneos/Spot.app; test -d $A/Watch/SpotRelogio.app/PlugIns/SpotRelogioWidget.appex
+          for x in $A $A/Watch/SpotRelogio.app $A/Watch/SpotRelogio.app/PlugIns/SpotRelogioWidget.appex; do /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' -c 'Print :CFBundleShortVersionString' -c 'Print :CFBundleVersion' -c 'Print :UIDeviceFamily' $x/Info.plist | tr '\n' ' '; echo; done | tee -a saida/loja.txt
       - name: Fotos
         run: |
           set -x
