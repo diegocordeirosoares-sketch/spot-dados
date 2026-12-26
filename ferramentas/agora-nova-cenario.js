@@ -19,7 +19,7 @@ async function abrir(b, [w, h], o = {}) {
   if (o.analise) F.analises = [{ em: dia + 'T' + (o.analiseEm || hora) + ':00-03:00', texto: o.analise, fontes: [{ nome: 'x', url: 'https://exemplo.com' }], sentido: 0 }];
   if (o.mexe) o.mexe(F, D);
   const hoje = semPregao ? [] : linha(dia, M), U = o.preco || (hoje.length ? hoje[hoje.length - 1].valor : null); if (hoje.length && o.preco) hoje[hoje.length - 1].valor = o.preco;
-  const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: o.dpr || (process.env.FOTOS ? 2 : 1), isMobile: w < 900, hasTouch: w < 900, serviceWorkers: 'block', reducedMotion: o.calmo ? 'reduce' : 'no-preference' });
+  const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: o.dpr || (process.env.FOTOS ? 2 : 1), isMobile: o.touch == null ? w < 900 : o.touch, hasTouch: o.touch == null ? w < 900 : o.touch, serviceWorkers: 'block', reducedMotion: o.calmo ? 'reduce' : 'no-preference' });
   const J = (r, x) => ctx.route(r, q => q.fulfill({ contentType: 'application/json', body: JSON.stringify(x) }));
   await J('**/hoje.json*', F); await J('**/diego.json*', D);
   const passado = { '2026-12-18': linha('2026-12-18', 1080, 5.69), '2026-12-17': linha('2026-12-17', 1080, 5.71), '2026-12-21': linha('2026-12-21', 1080) };

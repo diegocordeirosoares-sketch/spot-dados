@@ -429,6 +429,19 @@
       "nivel": "critico",
       "area": "telas",
       "web": true
+    },
+    {
+      "nome": "Agora nova nas telas largas (26/12): Duo fechado e aberto, iPad e Mac, folhas e girar",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-agora-larga.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
+    },
+    {
+      "nome": "Decisões de juros do Plano iguais ao calendário do robô (26/12)",
+      "cmd": "node ferramentas/teste-juros-plano.mjs",
+      "nivel": "critico",
+      "area": "dados"
     }
   ]
 }

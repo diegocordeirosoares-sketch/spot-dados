@@ -100,8 +100,8 @@ nav{position:absolute;left:20px;right:20px;bottom:12px;height:56px;border-radius
 .mg{width:158px;height:80px;margin:9px -4px -3px 0;border-radius:0;flex:0 1 158px;min-width:120px}.ob .v{white-space:nowrap}.ob .l>div:first-child{flex:none}.mg svg{overflow:visible}
 .pes{border-top:1px solid var(--ln);margin-top:11px;padding-top:10px;font-size:13px;font-weight:500}.pes>span{display:flex;align-items:center;gap:5px}
 .fi{border-radius:16px;padding:0 11px 0 14px;height:58px}.fi.au{padding-left:10px}
-#ex{background:linear-gradient(90deg,#252526 22%,rgba(37,37,38,.62) 52%,rgba(37,37,38,.12)),url(../imagens/agora/fundo-bandeira.jpg) 50%/cover}
-#au{background:linear-gradient(90deg,#252526 18%,rgba(37,37,38,.62) 52%,rgba(37,37,38,.12)),url(../imagens/agora/fundo-microfone.jpg) 50%/cover}
+#ex{background:linear-gradient(90deg,#252526 22%,rgba(37,37,38,.62) 52%,rgba(37,37,38,.12)),none 50%/cover}
+#au{background:linear-gradient(90deg,#252526 18%,rgba(37,37,38,.62) 52%,rgba(37,37,38,.12)),none 50%/cover}
 .pl{background:rgba(231,235,242,.94);box-shadow:none;color:#1E1E1F}.pl svg{fill:currentColor}#ex .n{margin-left:0}
 .fi img{width:38px;height:38px}.fi span.n{margin-left:10px}.duo.toca #ex .n{display:none}
 .pq{padding:24px 2px 0}.pq h2{font-size:20px;line-height:1.2;margin:0;letter-spacing:-.3px}.pq .r{font-size:16px;line-height:1.45;margin-top:9px;color:#E0E4EB;letter-spacing:-.1px}
@@ -122,8 +122,8 @@ nav{position:absolute;left:20px;right:20px;bottom:12px;height:56px;border-radius
 .alto{background:linear-gradient(rgba(209,212,218,.09),rgba(209,212,218,.05));box-shadow:inset 0 1px 0 rgba(231,235,242,.16),inset 0 0 0 .5px rgba(221,225,231,.1),0 10px 18px -10px rgba(0,0,0,.55)}
 .ob{padding:11px 16px 10px;border-radius:22px}.ob .q{margin-top:3px}.ob .v{font-size:25px;margin:0}.ob .h{font-size:15px;font-weight:500;color:#E0E4EB;margin-top:4px;white-space:nowrap}
 .mg{width:150px;height:66px;margin:0 -2px 0 8px;flex:0 1 150px;min-width:104px}.pes{margin-top:3px;padding-top:7px}
-#ex{background:linear-gradient(90deg,#1A1B1C 22%,rgba(26,27,28,.66) 52%,rgba(26,27,28,.34)),url(../imagens/agora/fundo-bandeira.jpg) 50%/cover}
-#au{background:linear-gradient(90deg,#1A1B1C 18%,rgba(26,27,28,.66) 52%,rgba(26,27,28,.34)),url(../imagens/agora/fundo-microfone.jpg) 50%/cover}
+#ex{background:linear-gradient(90deg,#1A1B1C 22%,rgba(26,27,28,.66) 52%,rgba(26,27,28,.34)),none 50%/cover}
+#au{background:linear-gradient(90deg,#1A1B1C 18%,rgba(26,27,28,.66) 52%,rgba(26,27,28,.34)),none 50%/cover}
 .mx{background:linear-gradient(#262728,#1C1D1E 40%,#19191A)}.tt{background:linear-gradient(#262728 80%,transparent)}
 @media(max-width:385px){.ob .v{font-size:23px}.ob .h{font-size:14px}.pq{padding-top:16px}.pq .r{font-size:15px;line-height:1.4;margin-top:6px;letter-spacing:-.15px}.pq .x{margin-top:9px;font-size:13.5px;line-height:1.35;gap:9px}.tx{height:92px}.cab{height:58px}.duo{margin-top:12px}.fi{height:54px}.di{padding-top:10px}.roda{padding-bottom:142px}}
 .mi svg{overflow:visible}.mi .lin{padding:0}
@@ -171,7 +171,7 @@ input.gr{background:none;border:0;outline:0;width:170px;height:40px;font:550 40p
 .qs{gap:6px 10px}.qs>.q0{border-radius:0;height:auto;padding:0 2px;display:block;font-size:13px;line-height:16px;font-weight:500;color:#B0B2B8}
 .qs>.alto{height:98px;padding:10px 13px;border-radius:18px}.ql{margin-top:0;font-size:13px;line-height:16px}
 .qd1 .v{font-size:19px;line-height:23px;margin-top:0;letter-spacing:-.4px}.qd1 .v small{font-size:13px}.qd1 .fh{height:16px}.qd2 #mg{margin-top:0}
-.bl{height:48px;border-radius:16px;align-items:center;gap:6px;padding:0 9px;margin-top:12px;background:linear-gradient(90deg,#1A1B1C 30%,rgba(26,27,28,.7) 62%,rgba(26,27,28,.45)),url(../imagens/agora/fundo-bandeira.jpg) 50% 40%/cover}
+.bl{height:48px;border-radius:16px;align-items:center;gap:6px;padding:0 9px;margin-top:12px;background:linear-gradient(90deg,#1A1B1C 30%,rgba(26,27,28,.7) 62%,rgba(26,27,28,.45)),none 50% 40%/cover}
 .bx{display:flex;align-items:center;gap:9px;flex:1;min-width:0;height:100%;text-align:left;white-space:nowrap}.bx img{width:32px;height:32px;border-radius:50%;object-fit:cover;flex:none}.bx .n{font-size:14.5px;font-weight:500;line-height:17px;letter-spacing:-.15px}.bx small{display:block;font-size:12.5px;font-weight:450;color:#B0B2B8;line-height:16px}
 .pi{position:relative;height:32px;border-radius:16px;padding:0 12px;display:flex;align-items:center;gap:6px;flex:none;font-size:13px;font-weight:500;background:rgba(231,235,242,.15);color:var(--t);transition:background .25s,color .25s}.pi:after{content:"";position:absolute;inset:-7px -3px}.pi.on{background:rgba(231,235,242,.94);color:#1E1E1F}.pi svg,.jp svg{width:12px;height:12px;fill:currentColor}
 #ex{background:none}.ql{color:#B0B2B8}.jt{margin-top:10px!important}
@@ -310,7 +310,7 @@ h2{font-weight:550;letter-spacing:-.02em;margin:0}
 @media(min-width:600px){.zd{min-height:calc(min(100dvh,860px) - var(--ca,262px) - 80px)}}
 .zq{padding:20px 0 0;cursor:pointer}.zq h2{font-size:20px;line-height:26px}.zq .r{font-size:16px;line-height:23px;margin-top:7px;color:#E6E9F0}.zq .x{display:flex;gap:10px;margin-top:9px;font-size:14px;line-height:20px;color:var(--c)}.zq .x b{color:var(--t);font-weight:550;flex:none}
 #nov{font-size:14px;font-weight:500;color:var(--c)}#nov i{background:var(--az)}
-.zf .bl{height:52px;border-radius:16px;margin:15px 0 16px;padding:0 9px;box-shadow:none;background:linear-gradient(90deg,#242425 34%,rgba(36,36,37,.72) 66%,rgba(36,36,37,.5)),url(../imagens/agora/fundo-bandeira.jpg) 50% 40%/cover}.bx .n{font-size:15px;font-weight:500;letter-spacing:-.015em}.pi{font-weight:500}.pi.on{background:#fff}
+.zf .bl{height:52px;border-radius:16px;margin:15px 0 16px;padding:0 9px;box-shadow:none;background:linear-gradient(90deg,#242425 34%,rgba(36,36,37,.72) 66%,rgba(36,36,37,.5)),none 50% 40%/cover}.bx .n{font-size:15px;font-weight:500;letter-spacing:-.015em}.pi{font-weight:500}.pi.on{background:#fff}
 /* meu acompanhamento: fica preso embaixo até chegar a vez dele na rolagem */
 .za{position:sticky;bottom:80px;z-index:3;margin:auto -8px 0;padding:0 14px;border-radius:24px;background:var(--p1);box-shadow:inset 0 0 0 1px rgba(193,196,202,.1),0 -14px 30px -10px rgba(6,6,7,.85);touch-action:pan-y}
 .za1{display:flex;align-items:center;gap:10px;height:50px}.za1 img{width:32px;height:32px;border-radius:50%;flex:none}.za1 h2{font-size:17px;flex:1;white-space:nowrap}
@@ -402,7 +402,7 @@ nav.vid{z-index:4}.pe{z-index:3}.za{z-index:3}
 .zp{bottom:calc(6px + var(--s)*.3)}.semv .zt{padding-bottom:calc(10px + var(--s)*.4)}.semv .zp{bottom:calc(52px + var(--s)*.4)}.zt .zb{bottom:calc(90px + var(--s)*.3)}.semv .zt .zb{bottom:138px}
 .zp:after{content:"";position:absolute;left:16%;right:16%;bottom:-7px;height:8px;border-radius:50%;background:radial-gradient(closest-side,rgba(15,15,15,.55),transparent)}
 .zq{padding-top:calc(16px + var(--s)*.9)}.zq .r{color:#EDF1F8}#nov i{background:#BABCC2}
-.zf .bl{background:linear-gradient(90deg,#262628 34%,rgba(38,38,40,.74) 66%,rgba(38,38,40,.5)),url(../imagens/agora/fundo-bandeira.jpg) 50% 40%/cover}
+.zf .bl{background:linear-gradient(90deg,#262628 34%,rgba(38,38,40,.74) 66%,rgba(38,38,40,.5)),none 50% 40%/cover}
 .lamina{-webkit-backdrop-filter:blur(22px) saturate(115%);backdrop-filter:blur(22px) saturate(115%)}.lamina.cheia{-webkit-backdrop-filter:none;backdrop-filter:none}.lamina .zs,.lamina .zpv,.lamina .mud{background:rgba(216,219,226,.13)}
 @media(max-width:385px){.zx{max-width:216px}.zp{width:74px}}
 
@@ -423,7 +423,7 @@ nav.vid{z-index:4}.pe{z-index:3}.za{z-index:3}
 .zt .zb,.semv .zt .zb{right:88px;bottom:calc(100% - 2px);max-width:150px;border-radius:16px 16px 5px 16px}
 .zq{padding:calc(20px + var(--s)*.8) 0 0}.zq .r{color:#E3E7EE}
 #nov{gap:8px}.aneis{display:flex}.aneis u{width:28px;height:28px;border-radius:50%;margin-left:-9px;background:50%/cover;box-shadow:0 0 0 2px #1A1A1B,0 0 0 3.500px #8F9195}.aneis u.vi{box-shadow:0 0 0 2px #1A1A1B,0 0 0 3.500px #494A4C}
-.zf .bl{background:linear-gradient(90deg,#2A2B2C 34%,rgba(42,43,44,.72) 66%,rgba(42,43,44,.45)),url(../imagens/agora/fundo-bandeira.jpg) 50% 40%/cover;box-shadow:inset 0 1px 0 rgba(226,230,237,.1),0 8px 16px -10px rgba(6,6,6,.7)}
+.zf .bl{background:linear-gradient(90deg,#2A2B2C 34%,rgba(42,43,44,.72) 66%,rgba(42,43,44,.45)),none 50% 40%/cover;box-shadow:inset 0 1px 0 rgba(226,230,237,.1),0 8px 16px -10px rgba(6,6,6,.7)}
 .lamina{box-shadow:inset 0 1px 0 rgba(232,236,243,.2),inset 0 0 0 1px rgba(206,209,216,.1),0 -14px 34px -12px rgba(5,5,5,.8)}
 @media(max-width:385px){.zx{font-size:13px}#hv{font-size:46px;line-height:52px}.zv{height:52px}.zp,.semv .zp{width:60px}}
 
@@ -444,7 +444,7 @@ nav.vid{z-index:4}.pe{z-index:3}.za{z-index:3}
 @media(max-height:690px){.zq .x{margin-top:4px}.zf .bl{margin-top:8px}}
 
 .app{background:#1D1D1E}.fundo{background:radial-gradient(130% 400px at 50% -70px,#434446,transparent 74%),linear-gradient(#2D2D2F,#202021 60%,#252527)}.aneis u{box-shadow:0 0 0 2px #242526,0 0 0 3.500px #999CA0}.aneis u.vi{box-shadow:0 0 0 2px #242526,0 0 0 3.500px #535557}
-.fundo,.zt{--c:#BDC0C6}.zf .bl{background:linear-gradient(90deg,#323234 34%,rgba(50,50,52,.72) 66%,rgba(50,50,52,.45)),url(../imagens/agora/fundo-bandeira.jpg) 50% 40%/cover}
+.fundo,.zt{--c:#BDC0C6}.zf .bl{background:linear-gradient(90deg,#323234 34%,rgba(50,50,52,.72) 66%,rgba(50,50,52,.45)),none 50% 40%/cover}
 
 /* ===== 20ª rodada: azul que esmorece até o preto, vidro de verdade, duas peças soltas no rodapé ===== */
 :host{--p0:#080808;--p1:#141415;--p2:#222324;--ceu:linear-gradient(#1F2021,#161617 34%,#0A0A0A 66%,#000)}
@@ -791,3 +791,24 @@ b,strong{font-weight:500}
 .exp9{font-size:15px;line-height:23px;margin:0 0 10px;color:var(--t)}
 .ou9{margin-top:8px}
 .duo.um9 #ler,.duo.um9 #pl{border-left:0}
+
+.bola{transform:translateX(calc(var(--n,0)*100%))}
+/* ===== telas largas (lib/agora-larga.js): a tela do iPhone sai de cena e ficam as folhas, o áudio e os avisos ===== */
+#larga{position:absolute;inset:0;z-index:1}
+#larga[hidden]{display:none}
+:host(.larga){pointer-events:auto!important}
+:host(.larga) .app{left:50%!important;right:auto!important;width:430px;margin-left:-215px;background:none!important;pointer-events:none;z-index:2;overflow:visible!important}
+:host(.larga) .app:before,:host(.larga) #fundo,:host(.larga) .fita,:host(.larga) .lamina,:host(.larga) nav.vid{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+:host(.larga) .app>#plano{display:none}
+:host(.larga) #veu{position:fixed;inset:0}
+:host(.larga) .mx,:host(.larga) .va{pointer-events:auto}
+:host(.larga) #veu[style*="auto"]{pointer-events:auto}
+.co9{display:contents}
+:host(.fora) .app{right:84px!important}
+:host(.fora) nav.vid{position:absolute!important;left:auto!important;right:-84px!important;top:0!important;bottom:0!important;width:84px!important;height:auto!important;flex-direction:column;justify-content:flex-end;gap:6px;border-radius:0!important;background:#05080F!important;padding:0 10px 24px!important}
+:host(.fora) nav.vid button{flex:none!important;height:62px!important;width:64px}
+:host(.fora) nav.vid .bola{left:10px!important;top:auto!important;bottom:calc(24px + 204px)!important;height:62px;width:64px!important;transform:translateY(calc(var(--n,0)*68px))!important}
+#larga>#plano{position:static!important;display:grid!important;grid-template-columns:1fr 1fr;gap:0 48px;padding:8px 0 24px!important;overflow:visible!important;transform:none!important;opacity:1!important;height:auto!important;inset:auto!important}
+#larga>#plano .co9{display:block}#larga>#plano .co9:nth-child(3){grid-column:1/-1}
+:host(.fora) .app{overflow:visible!important}
+:host(.larga) .va{top:24px!important;bottom:24px!important;height:auto!important;border-radius:30px;overflow:hidden}:host(.larga) .va[aria-hidden="false"]{box-shadow:0 0 0 100vmax rgba(4,8,16,.6)}

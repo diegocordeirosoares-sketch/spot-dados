@@ -5132,6 +5132,7 @@
   function redesenha() { ultimaChave = null; if (estado.dados) render(estado.dados); }
   var ponteAg5 = {
     dados: dadosAg5,
+    mudou: function () { acertarAbaAg5(estado.aba); }, // girou o aparelho ou abriu o Duo
     story: function (ch) {
       conta('toque/agora-story');
       if (ch && typeof ch === 'string') { var x = vistosAg5(); x.fatos = (x.fatos || []).filter(function (k) { return k !== ch; }).concat(ch).slice(-60); try { localStorage.setItem('spot-ag5-visto', JSON.stringify(x)); } catch (e) {} setTimeout(pintarAg5, 400); }
@@ -5185,6 +5186,37 @@
     avisarTextos: function (on) { var A = window.SpotAvisos; if (!A) return Promise.resolve(false); return Promise.resolve(A.ligado() ? A.trocarTextos(on, alertas()) : A.ligar(alertas(), on)).then(function () { return true; }, function () { return false; }); },
     marcar: function (k, sim) { var v = contaAg5(); if (v) marcarCheck(v.id || v.data, k, sim); }
   };
+  // telas largas (iPad, Duo aberto e Mac): a Mesa com a lista e a leitura lado a lado e a Agenda com um dia por coluna
+  var MESA_DIA_AG5 = null;
+  function diaMesaAg5() { return MESA_DIA_AG5 || hojeData(estado.dados); }
+  function fatoAg5(f, x) {
+    var dia = x.data, ev = f.agenda ? (x.d.agenda || []).filter(function (e) { return e.id === f.id; })[0] : null, np = ev && ev.resultado ? numerosDaFrase(ev.resultado.frase || f.frase || '') : null, ch = f.textoId ? 'tx:' + dia + ':' + f.textoId.replace(/^dg-/, '') : 'ft:' + dia + ':' + f.id, ft = null;
+    try { ft = fotoDaChave(ch); } catch (e) {}
+    return { ch: ch, em: f.em, h: horaAg5(f.em), o: ev ? 'Dado' + (ev.pais === 'US' ? ', EUA' : ev.pais === 'BR' ? ', Brasil' : '') : f.textoId ? 'Mesa' : 'Mercado', t: semEmoji(String(f.titulo).replace(/US\$/g, 'USD')), n: np && np.atual ? np.atual : '', e: np && np.selo ? String(np.selo).toLowerCase() : '', c: np && np.cor || '',
+      l: np ? [['Esperado', np.projecao], ['Antes', np.anterior]].filter(function (q) { return q[1]; }) : [], x: semEmoji(String(f.frase || '').replace(/[*_]/g, '').replace(/US\$/g, 'USD')), foto: ft && ft.url || 'imagens/agora/amanhecer.jpg' };
+  }
+  ponteAg5.mesa = function () {
+    var d = estado.dados, dia = diaMesaAg5(), x = diaDaChave(dia) || { data: dia, d: d }, l = fatosDoDia(x.d).filter(function (f) { return !f.alerta; }).map(function (f) { return fatoAg5(f, x); }), tem = {};
+    l.forEach(function (y) { tem[y.ch] = 1; });
+    textosDoDia(dia).forEach(function (t) { var ch = 'tx:' + dia + ':' + t.id, ft = fotoDaChave(ch), em = t.publicadoEm || t.criadoEm; if (tem[ch]) return; var ps = partesAg5(t.texto).filter(function (p) { return p.p; })[0]; l.push({ ch: ch, em: em, h: horaAg5(em), o: 'Mesa', t: semEmoji(String(t.titulo || '').replace(/US\$/g, 'USD')), n: '', e: '', c: '', l: [], x: ps ? ps.p.join(' ') : '', foto: ft && ft.url || 'imagens/agora/amanhecer.jpg' }); });
+    if (dia === hojeData(d)) midiaDoDia(dia).filter(function (m) { return m.tipo === 'audio'; }).forEach(function (m) { l.push({ ch: '', audio: 1, em: m.em, h: horaAg5(m.em), o: 'Áudio do Diego', t: tituloAudio(m.a), n: '', e: '', c: '', l: [], x: 'A leitura do dia, na voz do Diego.', foto: 'imagens/agora/amanhecer.jpg' }); });
+    return l.sort(function (a, b) { return new Date(b.em) - new Date(a.em); });
+  };
+  ponteAg5.mesaDia = function () { var k = diaMesaAg5(), t = +k.slice(8) + ' de ' + MESES_LONGOS_AG5[+k.slice(5, 7) - 1]; return k === hojeBR() ? 'Hoje, ' + t : diaCurtoAg5(k).replace(/^./, function (x) { return x.toUpperCase(); }) + ', ' + t; };
+  ponteAg5.mesaAndar = function (n) { // 0 volta para hoje; 1 vai um dia para trás
+    var h = hojeData(estado.dados); if (!n) { MESA_DIA_AG5 = null; return; }
+    var l = diasDaFita(estado.dados, 40).map(function (x) { return x.data; }).filter(function (k) { return k <= h; }); if (l.indexOf(h) < 0) l.push(h); l.sort();
+    var i = Math.max(0, Math.min(l.length - 1, l.indexOf(diaMesaAg5()) - n)); MESA_DIA_AG5 = l[i] === h ? null : l[i];
+  };
+  ponteAg5.agenda = function () {
+    var d = estado.dados, hoje = hojeBR(), dias = {}, x = { data: hojeData(d), d: d }, guarda = function (k, o) { (dias[k] = dias[k] || []).push(o); };
+    if (x.data === hoje) fatosDoDia(d).filter(function (f) { return f.agenda; }).forEach(function (f) { var y = fatoAg5(f, x); guarda(hoje, { em: y.em, h: y.h, t: y.t, x: y.e ? y.e.replace(/^./, function (z) { return z.toUpperCase(); }) : '', v: y.n, c: y.c, ch: y.ch }); });
+    slidesAgendaAg3(d, 40).forEach(function (s) { var e = s.ev; guarda(F.dataISO(e.em), { em: e.em, h: horaAg5(e.em), t: e.tit.replace(/US\$/g, 'USD'), x: String(e.desc || '').replace(/US\$/g, 'USD'), v: '', ch: 'ev:' + e.id }); });
+    return Object.keys(dias).sort().slice(0, 3).map(function (k) {
+      var n = Math.round((new Date(k + 'T12:00:00Z') - new Date(hoje + 'T12:00:00Z')) / 864e5);
+      return { n: +k.slice(8), r: n === 0 ? MESES_LONGOS_AG5[+k.slice(5, 7) - 1] + ', hoje' : diaCurtoAg5(k) + (n === 1 ? ', amanhã' : ''), l: dias[k].sort(function (a, b) { return new Date(a.em) - new Date(b.em); }).slice(0, 7) };
+    });
+  };
   var AG5_SIG = '';
   function pintarAg5() {
     if (!AG5 || !estado.dados || !estado.dados.cotacao || estado.dados.cotacao.valor == null) return;
@@ -5200,12 +5232,12 @@
     if (!AG5_API) { AG5 = false; document.body.classList.remove('ag5'); if (estado.dados) redesenha(); }
   }
   function acertarAbaAg5(aba) {
-    if (!AG5_API) return; var i = ABAS_AG5.indexOf(aba);
-    document.body.classList.toggle('ag5-cobre', i === 0 || i === 3);
+    if (!AG5_API) return; var i = ABAS_AG5.indexOf(aba), cobre = i === 0 || i === 3 || (i > 0 && AG5_API.larga());
+    document.body.classList.toggle('ag5-cobre', cobre); document.body.classList.toggle('ag5-fora', AG5_API.casca.classList.contains('fora'));
     AG5_API.casca.hidden = i < 0;
     if (i >= 0 && AG5_API.qual() !== i) AG5_API.aba(i);
     // o que está por baixo não é lido em voz alta nem recebe o foco enquanto a tela nova cobre tudo
-    var pp = document.querySelector('.popup'); if (pp) pp.inert = i === 0 || i === 3;
+    var pp = document.querySelector('.popup'); if (pp) pp.inert = cobre;
   }
   // 26/12: o relógio (Apple Watch) mostra a mesma conta do cartão. Vai do iPhone para o relógio da própria pessoa, nunca ao servidor
   var RELOGIO_SIG = null;

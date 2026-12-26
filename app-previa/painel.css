@@ -4437,6 +4437,8 @@ body.em-web.ag3 #p-agora .ag3-pq:is(.ag4-com,.ag3-aperta) .cv-linha:not(.cv-pens
 body.ag5 .tabs-wrap{visibility:hidden!important;pointer-events:none!important}
 /* na Agora nova e no Plano o $pot é o da própria tela; o que flutua e o balão da tela antiga ficam para a Mesa e a Agenda */
 #ag5[hidden]{display:none!important}
-body.ag5-cobre .sw,body.ag5-cobre .ag3-balao{display:none!important}
+body.ag5-fora .sw,body.ag5-cobre .sw,body.ag5-cobre .ag3-balao{display:none!important}
 /* o "?" abre o passeio pelas telas antigas; na Agora nova quem explica é o $pot, no toque */
 body.ag5 [data-tour]{display:none!important}
+/* iPhone Duo fechado: o menu fica na lateral, e a Mesa e a Agenda cedem o lugar dele */
+body.ag5-fora .popup{width:calc(100% - 84px)!important;margin-left:0!important;margin-right:84px!important}
