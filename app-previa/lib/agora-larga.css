@@ -20,7 +20,7 @@ position:relative;overflow:hidden;background:linear-gradient(#0B1322,#060A13 60%
 /* taxa */
 .T .tx{position:relative}
 .T .tx .l1{display:flex;align-items:center;gap:8px;font-size:14px;line-height:20px;color:var(--c)}.T .tx time{color:var(--c2)}
-.T .ban{width:20px;height:20px;border-radius:50%;overflow:hidden;flex:none}
+.T .ban{display:flex;flex:none}.T .ban i{display:block;width:20px;height:20px;border-radius:50%;overflow:hidden;flex:none}.T .ban i+i{margin-left:-6px;box-shadow:0 0 0 2px #0B1322}
 .T .tx .l2{display:flex;align-items:baseline;gap:12px;margin-top:4px}
 .T .tx .l2 b{font-size:44px;line-height:52px;font-weight:600;letter-spacing:-.035em}.T .tx .l2 span{font-size:16px;font-weight:500}
 .T .sp{position:absolute;right:0;bottom:4px;width:64px}.T .sp svg{width:100%;height:auto;overflow:visible}
@@ -131,3 +131,7 @@ position:relative;overflow:hidden;background:linear-gradient(#0B1322,#060A13 60%
 @media (max-width:668px){.duop .agora{grid-template:"to" 48px "tx" 84px "gr" 257px "cv" auto "pq" auto "ft" auto/minmax(0,1fr)}.duop .agora .cv{margin-top:24px}.duop .agora .pq{margin-top:20px}}
 @media (max-width:800px){.ipadp .pq h2{font-size:18px}.ipadp .lo button{padding:0 11px}}
 @media (max-height:760px){.duop .mesa .li{min-height:320px}}
+
+.T .cv .v{display:flex;align-items:baseline}.T .cv .v .dt9{margin-left:auto;align-self:center;padding-left:12px;text-align:right;font-size:13px;line-height:18px;font-weight:450;letter-spacing:0;color:var(--c)}.T .cv .v .dt9 b{display:block;font-size:14px;line-height:19px;font-weight:500;color:var(--t)}.T .cv .v .dt9 small{display:block;font-size:13px;font-weight:450;letter-spacing:0;margin:0}.T .cv .v .dt9.sem{font-size:14px;font-weight:500;color:#A9C9EA}
+.duop .cv .v{font-size:34px}.T.duop .cv .v .dt9{padding-left:8px}
+.T .cv .a p{white-space:nowrap}.T .cv .a p b{font-size:1em}

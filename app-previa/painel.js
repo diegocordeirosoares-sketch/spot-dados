@@ -5170,8 +5170,8 @@
     r.sig = (r.exp ? r.exp.id : '') + '|' + (r.audio ? r.audio.id : ''); r.viu = r.sig === '|' || vistosAg5().sig === r.sig;
     // a pessoa: conta, aviso, histórico e checklist
     var v = contaAg5(), ra = v ? null : rascunhoAg5(); r.conta = null; r.rascunho = null;
-    var doDia = function (em) { return F.dataISO(new Date(em || Date.now()).toISOString()) === hoje; }, monta = function (x) { var n = doDia(x.em); return { id: x.id || '', valor: x.valor, moeda: x.moeda === 'BRL' ? 'BRL' : 'USD', data: x.data || '', cot: x.cotAnotada || c.valor, novo: n, ini: n ? 'hoje' : quandoAnotou(x.em), serie: x.cotAnotada && !n ? serieContaAg5(x, d) : null }; };
-    if (v) { r.conta = monta(v); r.conta.rotulo = rotuloAg5(v); } else if (ra && ra.valor) { r.rascunho = monta({ valor: ra.valor, moeda: ra.moeda, data: ra.data, cotAnotada: ra.cot, em: ra.em }); r.rascunho.rotulo = ''; }
+    var doDia = function (em) { return F.dataISO(new Date(em || Date.now()).toISOString()) === hoje; }, monta = function (x) { var n = doDia(x.em); return { id: x.id || '', valor: x.valor, moeda: x.moeda === 'BRL' ? 'BRL' : 'USD', data: x.data || '', semData: !!x.semData, cot: x.cotAnotada || c.valor, novo: n, ini: n ? 'hoje' : quandoAnotou(x.em), serie: x.cotAnotada && !n ? serieContaAg5(x, d) : null }; };
+    if (v) { r.conta = monta(v); r.conta.rotulo = rotuloAg5(v); } else if (ra && ra.valor) { r.rascunho = monta({ valor: ra.valor, moeda: ra.moeda, data: ra.data, semData: ra.semData, cotAnotada: ra.cot, em: ra.em }); r.rascunho.rotulo = ''; }
     r.tck = v ? tipoCheck(v) : 'paga'; r.feitos = v ? lerChecks()[v.id || v.data] || {} : {};
     var al = alertas().map(function (x) { return x.valor; }).sort(function (a, b) { return Math.abs(a - c.valor) - Math.abs(b - c.valor); }), bt = batidosHoje().pop(); r.alertas = al; r.alerta = al.length ? al[0] : null;
     r.bateu = !al.length && bt ? { v: bt.valor, h: bt.em ? horaDe(bt.em) : '' } : null;
@@ -5201,7 +5201,7 @@
     leu: function (id) { conta('toque/agora-ler'); try { verNovidade('texto:' + hojeData(estado.dados) + ':' + id, 'dg-' + id); } catch (e) {} },
     tocou: function () { document.querySelectorAll('.player audio').forEach(function (o) { if (!o.paused) o.pause(); }); conta('toque/agora-ouvir'); },
     ouviu: function (id) { try { var o = JSON.parse(localStorage.getItem('spot-aviso-audio')) || {}; o.dia = hojeData(estado.dados); o.id = String(id || '').replace(/^au-/, ''); o.ouviu = 1; localStorage.setItem('spot-aviso-audio', JSON.stringify(o)); } catch (e) {} },
-    rascunho: function (c) { gravarRascunhoAg5({ valor: c.valor, moeda: c.moeda, data: c.data, cot: cotAgora(), em: Date.now() }); },
+    rascunho: function (c) { gravarRascunhoAg5({ valor: c.valor, moeda: c.moeda, data: c.data, semData: !!c.semData, cot: cotAgora(), em: Date.now() }); },
     // mudar objetivo, valor ou data continua a mesma conta (o dólar de quando anotou não se perde); começar do zero abre outra
     salvarConta: function (c, nova) {
       var o = OBJ_AG5[c.rotulo]; if (!o || !(c.valor > 0)) return;
@@ -5213,7 +5213,7 @@
       else v.editadoEm = agora;
       if (v.obj !== o[1] || v.lado !== o[2] || v.desc === 'Outro recebimento') v.desc = c.rotulo === 'Outro recebimento' ? c.rotulo : '';
       v.quem = o[0]; v.obj = o[1]; v.lado = o[2]; v.tipo = o[1] === 'viagem' ? 'viagem' : o[2] === 'recebe' ? 'receber' : 'pagar';
-      v.valor = c.valor; v.moeda = c.moeda === 'BRL' ? 'BRL' : undefined; v.data = c.data || '';
+      v.valor = c.valor; v.moeda = c.moeda === 'BRL' ? 'BRL' : undefined; v.data = c.data || ''; if (c.semData && !c.data) v.semData = 1; else delete v.semData; // disse "Ainda não sei"
       encerrarOutros(l, v.id); gravarLista('spot-vencs', l); gravarRascunhoAg5(null);
       gravarPerfil({ quem: o[0], lado: o[2], objetivo: o[1], valor: 0, conta: v.id, em: agora });
       if (antes !== v.lado + (v.moeda || '')) try { falarDoObjetivo(); } catch (e) {}
@@ -5224,6 +5224,11 @@
       if (v) { var x = l.filter(function (y) { return y.id === v.id; })[0]; encerrarAlertas(x); }
       encerrarOutros(l, 'nenhuma'); gravarLista('spot-vencs', l);
       gravarPerfil({ quem: p.quem, lado: p.lado || 'acompanha', objetivo: p.objetivo || 'acompanha', valor: 0, conta: 'nenhuma', em: Date.now() }); conta('meu-dolar/encerrou'); redesenha();
+    },
+    // só acompanhar: a operação vai para o histórico, o aviso de preço continua valendo
+    acompanhar: function () {
+      var l = lerLista('spot-vencs'), p = perfil() || {}; gravarRascunhoAg5(null); encerrarOutros(l, 'nenhuma'); gravarLista('spot-vencs', l);
+      gravarPerfil({ quem: p.quem, lado: 'acompanha', objetivo: 'acompanha', valor: 0, conta: 'nenhuma', em: Date.now() }); conta('meu-dolar/so-acompanhar'); redesenha();
     },
     validar: function (v, velho) { var c = cotAgora(); return c == null ? 'Ainda estou buscando o dólar de agora. Tente em alguns segundos.' : validarAviso(Math.round(v * 1000) / 1000, c, alertas().filter(function (x) { return x.valor !== velho; })) || ''; },
     salvarAlerta: function (v, velho) {

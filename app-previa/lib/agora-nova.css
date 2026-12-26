@@ -284,7 +284,7 @@ h2{font-weight:550;letter-spacing:-.02em;margin:0}
 .app{background:var(--p0)}
 .roda{padding:0;scroll-behavior:auto;overscroll-behavior:contain}
 .roda.plano{padding:0 20px 150px}
-.trava .roda{overflow:hidden}
+
 .pe{height:104px;background:linear-gradient(transparent,var(--p0) 70%)}
 /* cabeçalho: uma superfície azul só, de ponta a ponta. Quem separa é a folha escura que passa por cima */
 .zt{--up:#FFA79E;--dn:#6FE9B4;--c:#CCCFD6;position:relative;padding:0 20px 50px;background:radial-gradient(130% 90% at 82% 100%,rgba(138,140,144,.38),transparent 62%),linear-gradient(#343436,#47484A)}
@@ -331,7 +331,7 @@ h2{font-weight:550;letter-spacing:-.02em;margin:0}
 .bal{position:absolute;z-index:5;background:#fff;color:#212122;font-size:13px;line-height:17px;font-weight:500;padding:7px 11px;border-radius:11px;white-space:nowrap;box-shadow:0 8px 20px -6px rgba(0,0,0,.6);animation:ap .15s}
 /* aberto ali mesmo, sem sair da rolagem */
 .zab{display:none}.za.ab{position:relative;bottom:auto}.ab .zu,.ab .zy{display:none}.ab .zab{display:block;padding:2px 4px 12px}.ab .par{padding:12px 0}
-.zab #cp{touch-action:pan-y}.edt #cp,.edt .g,.cpx{touch-action:none!important}
+.zab #cp,.cpx{touch-action:pan-y}
 /* dólar hoje, na sequência */
 .zg{position:static;height:auto;visibility:visible;clip-path:none;background:none;box-shadow:none;border-radius:0;display:block;padding:30px 0 4px}
 .zg .puxa{height:52px;padding:0 20px;touch-action:auto}.zg .puxa:before{display:none}.zg .puxa h2{font-size:22px;line-height:28px;font-weight:550}.zg .puxa span{font-size:14px}
@@ -374,7 +374,7 @@ nav.vid{z-index:4}.pe{z-index:3}.za{z-index:3}
 .lamina{position:absolute;left:8px;right:8px;bottom:8px;z-index:4;display:flex;flex-direction:column;overflow:hidden;border-radius:32px;background:var(--f);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);box-shadow:inset 0 0 0 1px rgba(206,209,216,.13),0 -12px 34px -10px rgba(0,0,0,.75);touch-action:none;user-select:none;-webkit-user-select:none}
 .lamina.cheia{border-radius:30px 30px 0 0;background:#131314;-webkit-backdrop-filter:none;backdrop-filter:none}
 .alca{position:relative;flex:none;height:16px;width:100%;z-index:3}.alca:before{content:"";position:absolute;left:50%;top:7px;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:rgba(207,210,216,.42)}.alca:after{content:"";position:absolute;inset:0 30% -10px}
-.lamina .roda{position:relative;inset:auto;flex:1;min-height:0;height:auto;overflow:hidden;padding:0;touch-action:none;scrollbar-width:none}.lamina.cheia .roda{overflow-y:auto;touch-action:pan-y}.trava .lamina.cheia .roda{overflow:hidden}
+.lamina .roda{position:relative;inset:auto;flex:1;min-height:0;height:auto;overflow:hidden;padding:0;touch-action:none;scrollbar-width:none}.lamina.cheia .roda{overflow-y:auto;touch-action:pan-y}
 .lamina nav.vid{position:relative;left:0;right:0;bottom:0;flex:none;height:58px;border-radius:0;padding:6px 10px;background:rgba(11,11,12,.5);box-shadow:inset 0 1px 0 rgba(214,218,224,.12);-webkit-backdrop-filter:none;backdrop-filter:none}.lamina.cheia nav.vid{background:#101011}
 .lamina.soabas{height:58px!important;left:8px!important;right:8px!important;bottom:8px!important;border-radius:29px;background:rgba(33,34,35,.92)}.soabas .alca,.soabas .roda{display:none}
 .za,.za.ab,.sep.za{position:relative;bottom:auto;margin:0;padding:0 12px;border-radius:0;background:none;box-shadow:none;touch-action:none}.sep.za:before{display:none}.cheia .za{touch-action:pan-y}
@@ -819,3 +819,8 @@ b,strong{font-weight:500}
 /* 26/12 (Diego): o menu fica só na marca da Mesa; à direita, só o nome. A foto de quem pôs uma aparece no menu, em Meu perfil */
 .eu9{display:block;width:26px;height:26px;border-radius:50%;object-fit:cover}
 .zo.semfoto{min-height:44px}
+
+/* 26/12 (Diego): bandeiras dos dois países, vencimento ao lado do valor, botão que diz o que falta */
+#fl{display:flex;width:auto;height:20px;overflow:visible;border-radius:0}#fl i{display:block;width:20px;height:20px;border-radius:50%;overflow:hidden;flex:none}#fl i+i{margin-left:-6px;box-shadow:0 0 0 2px #0B1322}
+.dt9{margin-left:auto;align-self:center;padding:4px 0 4px 10px;text-align:right;letter-spacing:0;color:var(--c);font-size:13px;line-height:17px;white-space:nowrap;flex:none}.dt9 b{display:block;font-size:14px;line-height:18px;font-weight:500;color:var(--t)}.zv .dt9 small{display:block;font-size:13px;line-height:17px;font-weight:450;letter-spacing:0;color:var(--c);margin:0}.dt9.sem{font-size:14px;font-weight:500;color:#A9C9EA}.dt9[hidden]{display:none}
+.bt.falta{background:var(--s2)!important;color:var(--c)!important;box-shadow:none!important}.lk9{color:#A9C9EA}
