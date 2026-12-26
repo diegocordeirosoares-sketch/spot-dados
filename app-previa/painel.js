@@ -1797,6 +1797,7 @@
     }, 25000);
   }
   function dicaNaDoca(dc) {
+    if (AG5) return; // a barra nova não tem o toque longo da antiga
     var r = document.getElementById('sroda-recado');
     if (!r) { r = document.createElement('div'); r.id = 'sroda-recado'; r.setAttribute('role', 'status'); document.body.appendChild(r); }
     r.innerHTML = '<b>você sabia</b><span>' + esc(dc.x) + (dc.ir ? ' <u data-cv-ir="' + dc.ir + '">' + esc(dc.t) + '</u>' : '') + '</span>';
@@ -5137,7 +5138,7 @@
       abrirStoriesAg3(ch || 0);
     },
     // por cima da tela nova há uma folha, um Story ou um aviso do app
-    coberta: function () { return !!document.querySelector('#ag3-st, #folha.aberta:not([hidden]), .ouvir, .sroda, .sent, .aviso-g, .sr-ini, .en5'); },
+    coberta: function () { return !!document.querySelector('#ag3-st, #folha.aberta:not([hidden]), .ouvir, .sroda, .sent, .aviso-g, .sr-ini, .en5, .rc-fundo, .tour, .q4-fundo'); },
     aba: function (i) { irPara(ABAS_AG5[i]); },
     wa: function () { return linkWhats(msgContato()); }, conta: conta,
     consulta: function () { irPara('consulta'); }, perfil: function () { folhaPerfil(); }, convite: function () { folhaConvite(); }, caro: function () { if (!abrirCaro()) irPara('consulta'); },
@@ -8445,6 +8446,8 @@
     var g = regAvisoAudio(a); if (!g.ouviu) { g.ouviu = 1; gravarAvisoAudio(g); }
   }, true);
   function podeAvisarAudio() {
+    // na Agora nova quem chama para o áudio é a luz em volta do Ler e Ouvir: o balão por cima repetiria o convite
+    if (AG5 && estado.aba === 'agora') return null;
     var a = audioDoDia(); if (!EM_WEB || !spot || !a || horaBR() >= AUDIO_AVISO.ateHora) return null;
     var g = regAvisoAudio(a);
     return !g.ouviu && !g.fim && g.n < AUDIO_AVISO.vezes && Date.now() - (g.ult || 0) >= AUDIO_AVISO.intervalo ? a : null;
