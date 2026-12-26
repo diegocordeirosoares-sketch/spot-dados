@@ -2,3 +2,8 @@ __pycache__/
 qualidade-saida/
 ios/Relogio/Info.plist
 ios/RelogioWidget/Info.plist
+
+# skills:start
+/.claude/skills/apple-hig-dickwu
+/.claude/skills/apple-motion-emil
+# skills:end
