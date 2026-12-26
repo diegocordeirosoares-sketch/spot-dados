@@ -5762,7 +5762,7 @@
     o.innerHTML = '<div class="ou-fundo"></div><div class="ou-folha ag-folha">' +
       '<div class="ou-topo"><span>' + esc(op.eti || '') + '</span><button type="button" class="ou-x" data-ag-fim aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
       '<div class="ou-spot ag-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('ag-') : '') + '</div>' +
-      '<h2 class="ag-tit">' + esc(op.titulo) + '</h2><p class="ag-txt">' + op.html + '</p>' +
+      '<h2 class="ag-tit">' + esc(op.titulo) + '</h2><p class="ag-txt">' + (AG5 ? op.html.replace(/US\$/g, 'USD') : op.html) + '</p>' +
       '<div class="ag-bts"><a class="ag-ok" href="' + esc(linkWhats(op.whats)) + '" target="_blank" rel="noopener" data-ag-zap>' + ICONE_ZAP + 'Falar com a Mesa</a>' +
       (op.extras || []).map(function (x, i) { return '<button type="button" class="ag-leve" data-ag-extra="' + i + '">' + esc(x.t) + '</button>'; }).join('') +
       '<button type="button" class="ag-leve" data-ag-fim>Ok, entendi</button></div></div>';
@@ -5814,7 +5814,7 @@
       avisoGrande({ id: 'vencimento-' + n, eti: (tp === 'viagem' ? 'Sua viagem · ' : 'Seu vencimento · ') + dataBR(v.data), olhos: 'focus',
         titulo: tit,
         html: '<b>' + esc(nomeFluxo(v)) + '</b>, de <b>' + esc(valorTxt(v)) + '</b>, ' + (tp === 'viagem' ? 'é ' : 'vence ') + (n === 2 ? 'em ' + dataBR(v.data) : quando) + '.' +
-          (cv ? ' Hoje ' + (emBRL(v) ? 'esse valor ' : 'ele ') + cv.verbo1 + ' <b>' + cv.txt + '</b>' + (dfv && Math.abs(dfv.v) >= 1 ? ', <span class="' + dfv.cls + '">' + dfv.txt + '</span> que no dia em que você anotou' : '') + '.' : '') +
+          (cv ? ' Hoje ' + 'esse valor ' + cv.verbo1 + ' <b>' + cv.txt + '</b>' + (dfv && Math.abs(dfv.v) >= 1 ? ', <span class="' + dfv.cls + '">' + dfv.txt + '</span> que no dia em que você anotou' : '') + '.' : '') +
           ' Quer falar com a Mesa sobre a sua operação?',
         whats: msgFluxo(v),
         extras: (window.SPOT_CHECKLIST !== false ? [{ t: 'Ver a checklist', fn: function () { conta('vencimento/checklist'); setTimeout(folhaCheck, 320); } }] : []).concat(n > 0 ? [{ t: 'Me lembre só no vencimento', fn: function () { var o = avisosVenc(); o[v.id] = o[v.id] || {}; o[v.id].soDia = 1; gravarAvisosVenc(o); conta('vencimento/so-no-dia'); } }] : [])
