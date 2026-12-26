@@ -2140,7 +2140,7 @@ body.em-web .mc-novo .mc-num small,body.em-web .mc-novo .mc-num em,body.em-web .
 /* 10/12 (Diego): "Atualizado" pequeno, numa linha só (sobra espaço para o gráfico) */
 body.em-web .atualizado,body.em-web .ag-info .atualizado{flex-wrap:nowrap;gap:6px;font-size:12px;font-weight:500;color:#A9ADB3;line-height:1.2}
 body.em-web .atualizado .atraso{flex-basis:auto;padding-left:0;font-size:12px;color:#7E838A}
-body.em-web .atualizado .atraso:before{content:"· ";color:#5B6067}
+body.em-web .atualizado .atraso:before{content:" · ";color:#5B6067}
 body.em-web .atualizado i{width:5px;height:5px}
 /* 10/12 (Diego): o botão de enviar fica na linha da "Faixa do dia", não no meio dos números quando ela abre */
 body.em-web .fita-faixa>.graf-env{top:var(--env-top,20px)}

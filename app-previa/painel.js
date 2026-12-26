@@ -407,12 +407,19 @@
     var ri = inf.getBoundingClientRect(), rn = nm.getBoundingClientRect();
     at.style.marginLeft = Math.round(rn.left - ri.left) + 'px'; at.style.maxWidth = Math.round(Math.max(rn.width, 150)) + 'px';
   }
-  // taxa ao vivo de hoje, no meio do pregão, sem renovar há mais de 20 min (sem conexão)
+  // taxa ao vivo de hoje, no meio do pregão, sem renovar (sem conexão). 26/12 (revisão): eram 20 min com a internet caída e o
+  // app ainda dizendo "Atualizado". Agora, se nenhuma fonte respondeu na última conferência (atrasoMin vazio, ver web.js),
+  // bastam 2 min; se a fonte responde mas o preço não anda (mercado parado), seguem os 20 min
   function taxaParada(d) {
     var c = d && d.cotacao; if (!d || !d._viva || !c || !c.observadoEm) return false;
     var idade = Date.now() - new Date(c.observadoEm).getTime(), agoraH = horaNum(new Date().toISOString());
     // 14/12 (Diego, print das 8h41): antes das 9h a taxa quase não muda; isso não é falta de conexão
-    return idade > 20 * 60000 && agoraH >= 9 && agoraH < 17.5 && horaNum(c.observadoEm) < 17 && String(c.observadoEm).slice(0, 10) === new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10);
+    return idade > (c.atrasoMin ? 20 : 2) * 60000 && agoraH >= 9 && agoraH < 17.5 && horaNum(c.observadoEm) < 17 && String(c.observadoEm).slice(0, 10) === new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10);
+  }
+  // "ao vivo" só com taxa de até 3 min (a fonte renova a cada minuto, mais ou menos)
+  function taxaFresca(d) {
+    var c = d && d.cotacao;
+    return !!(d && d._viva && c && c.observadoEm && Date.now() - new Date(c.observadoEm).getTime() <= 3 * 60000);
   }
   function linhaAtualizado(d, c) {
     // 21/12 (Diego, TestFlight às 7h41: "Fechou às 17h00de 18/12, sem a de hoje" quebrava e empurrava o número):
@@ -949,7 +956,8 @@
     document.body.classList.toggle('ag2-parado', parado);
     var vMin = d._viva && c.minima != null ? c.minima : (ext ? ext.min : null), vMax = d._viva && c.maxima != null ? c.maxima : (ext ? ext.max : null);
     var tem = c && c.valor != null, sg = sinal(v), casas = c.casas || 3;
-    var la = tem ? linhaAtualizado(d, c) : '', vivo = tem && d._viva && !taxaParada(d) && /^Atualizado/.test(la);
+    var la = tem ? linhaAtualizado(d, c) : '', vivo = tem && taxaFresca(d) && !taxaParada(d) && /^Atualizado/.test(la);
+    la = la.replace('<span class="sr">, </span>', ' · '); // aqui os dois textos ficam na mesma linha: sem isto saía "17h00última taxa recebida"
     var hjA = F.dataISO(new Date().toISOString()), quando = vivo ? 'Hoje, ' + hjA.slice(8, 10) + '/' + hjA.slice(5, 7) + ' · ' + horaDe(c.observadoEm) + ' · <span class="ag3-vivo">ao vivo</span>' : /^Fechou /.test(la) ? la : 'Hoje, ' + hjA.slice(8, 10) + '/' + hjA.slice(5, 7) + ' · ' + la.charAt(0).toLowerCase() + la.slice(1);
     var taxa = tem ? '<div class="ag3-taxa"><span class="sr">R$ ' + F.num(c.valor, casas) + (v != null ? ', ' + (v > 0 ? 'alta' : v < 0 ? 'queda' : 'estável') + ' de ' + F.pct(Math.abs(v)) + ' ' + (c.varDe ? 'no último pregão' : refDia(d).sobre) : '') + '</span>' +
         '<div class="ag4-l0"><b role="heading" aria-level="1">' + esc(c.nome || 'Dólar à vista') + '</b></div>' +
@@ -1068,7 +1076,7 @@
     try { var info = infoDaLinha(k); info = info && prepararCartao(info); return (info && info.foto) || fotoDaChave(k); } catch (e) { return null; }
   }
   function slideAudioAg3(m) {
-    var d = estado.dados, cot = d && d.cotacao && d.cotacao.valor, x = diaDaChave(F.dataISO(m.em)), vEm = x && (x.d.serie || []).length ? valorEm(x.d.serie, m.em) : null;
+    var d = estado.dados, cot = d && d.cotacao && d.cotacao.valor, x = diaDaChave(F.dataISO(m.em)), vEm = x ? precoNaHora(x.d.serie, m.em) : null;
     var nums = []; if (vEm != null) nums.push({ r: 'dólar às ' + horaDe(m.em), v: F.num(vEm, 3) }); if (cot != null) nums.push({ r: 'dólar agora', v: F.num(cot, 3) });
     return '<div class="st-mesa st-audio">' + etiAg3(null, m.em, 'Áudio do Diego') + '<h3>' + esc(m.titulo && !/^áudio do diego$/i.test(m.titulo) ? m.titulo : 'Leitura do Diego') + '</h3>' +
       '<button type="button" class="st-play" data-st-tocar aria-label="Ouvir a leitura aqui"><img src="imagens/diego.jpg" alt="" width="52" height="52"><span><b>Ouvir a leitura</b><small>Diego Cordeiro · ' + esc(m.dur || 'áudio') + '</small></span><i class="st-play-bt" aria-hidden="true"></i></button>' +
@@ -1077,7 +1085,7 @@
   }
   // 21/12 noite: o Story da resposta do "Por que mexeu?": a mesma frase, o complemento, o dólar na hora e agora e de onde saiu
   function slideAnaliseAg3(a) {
-    var d = estado.dados, c = d.cotacao || {}, vEm = (d.serie || []).length ? valorEm(d.serie, a.em) : null, nums = [];
+    var d = estado.dados, c = d.cotacao || {}, vEm = precoNaHora(d.serie, a.em), nums = [];
     if (vEm != null && !a.fechamento) nums.push(['dólar às ' + horaDe(a.em), F.num(vEm, 3)]); if (c.valor != null) nums.push([a.fechamento ? 'fechamento' : 'dólar agora', F.num(c.valor, 3)]);
     var fs = (Array.isArray(a.fontes) ? a.fontes : []).filter(function (f) { return f && f.nome; });
     return '<div class="st-mesa st-an"><p class="st-eti"><b>' + (a.fechamento ? 'Fechamento' : esc(horaDe(a.em))) + '</b> · Por que mexeu?</p><h3>' + esc(a.texto) + '</h3>' + (a.mais ? '<p class="st-lead">' + esc(a.mais) + '</p>' : '') +
@@ -1190,7 +1198,7 @@
     if (t) verNovidade('diego:texto:' + id, 'dg-' + id);
     var extra = [], ehDado = !!(ev && !pj && (f || t.tipo === 'dado')) || !!f;
     if (ehDado) {
-      var serie = (x && x.d.serie) || [], vEm = em && serie.length ? valorEm(serie, em) : null, cot = d && d.cotacao && d.cotacao.valor, ns = [];
+      var serie = (x && x.d.serie) || [], vEm = precoNaHora(serie, em), cot = d && d.cotacao && d.cotacao.valor, ns = [];
       if (vEm != null) ns.push(['dólar às ' + horaDe(em), F.num(vEm, 3)]); if (cot != null && data === hojeData(d)) ns.push(['dólar agora', F.num(cot, 3)]);
       if (ns.length) extra.push({ h: '<div class="st-nums st-dol">' + ns.map(function (n) { return '<span><small>' + esc(n[0]) + '</small><b>' + esc(n[1]) + '</b></span>'; }).join('') + '</div>' });
       if (f && !f.agenda) { var ef = efeitoAg3(ev && ev.tipo ? ev : { titulo: f.titulo, texto: f.frase }); if (ef) extra.push({ h: '<p class="st-efe">' + esc(ef) + '</p>' }); }
@@ -1282,7 +1290,7 @@
     // um tracinho por assunto; o do assunto aberto é mais largo e vai enchendo a cada tela dele
     var barras = sl.map(function (x, j) { var a = j === st.i, dentro = a && np > 1 ? '<u style="width:' + Math.round((pg + 1) / np * 100) + '%" data-parte="' + (pg + 1) + '/' + np + '"></u>' : ''; return '<i class="' + (j < st.i ? 'vis' : a ? 'at' : '') + (dentro ? ' partes' : '') + (j === nm && nm ? ' sep' : '') + '"' + '' + '>' + dentro + '</i>'; }).join('');
     if (ehM) {
-      if (s.analise) { corpo = slideAnaliseAg3(s.analise); var dv = s.analise.fechamento || !(estado.dados.serie || []).length ? L.variacao(estado.dados.cotacao || {}) : (valorEm(estado.dados.serie, s.em) / estado.dados.cotacao.fechamentoAnterior - 1) * 100; foto = fotoFaixa(null, Math.abs(dv || 0) < 0.3 ? 'eq' : sinal(dv)); }
+      if (s.analise) { corpo = slideAnaliseAg3(s.analise); var dv = s.analise.fechamento || precoNaHora(estado.dados.serie, s.em) == null ? L.variacao(estado.dados.cotacao || {}) : (valorEm(estado.dados.serie, s.em) / estado.dados.cotacao.fechamentoAnterior - 1) * 100; foto = fotoFaixa(null, Math.abs(dv || 0) < 0.3 ? 'eq' : sinal(dv)); }
       else if (s.midia) { corpo = slideAudioAg3(s.midia); marcarAberto('md:' + s.midia.id); foto = { url: 'imagens/atalho-microfone.jpg' }; }
       else { corpo = pgs[pg].h; marcarAberto(s.chave); if (pg) foto = null; }
       fala = s.midia ? 'Toque no play para ouvir aqui. Para sair, toque no X ou deslize para baixo.' : st.i === 0 ? 'Toque do lado para passar.' + (na ? ' Depois da Mesa vem a Agenda.' : '') : st.i === nm - 1 && na ? 'Depois deste, a Agenda do dia.' : 'Toque à direita para o próximo, à esquerda para voltar.';
@@ -1996,6 +2004,12 @@
     if (d.resumo && !d._edicaoAntiga) return '<span class="news">news</span>' + esc(d.resumo);
     return '';
   }
+  // 26/12 (revisão): notícia das 6h saía na Mesa com o preço das 9h, porque antes do 1º ponto a conta devolve o próprio 1º
+  // ponto (serve para desenhar no gráfico, não para escrever). Onde o preço é ESCRITO, sem negócio ainda não há preço
+  function precoNaHora(s, iso) {
+    if (!s || !s.length || !iso || horaNum(iso) < 9 || new Date(s[0].em).getTime() - new Date(iso).getTime() > 10 * 60000) return null;
+    return valorEm(s, iso);
+  }
   // valor do dólar num horário, pela linha do dia (interpolado entre dois pontos)
   function valorEm(s, iso) {
     if (!s.length) return null;
@@ -2451,9 +2465,9 @@
     // linha abaixo do gráfico: o movimento do dólar no horário do fato (ou o último registro)
     var cap;
     if (fsel && marcas.length) {
-      var v = valorEm(s, fsel.em), ant = c.fechamentoAnterior;
-      var pct = ant ? (v / ant - 1) * 100 : null;
-      cap = '<span class="h">' + horaDe(fsel.em) + '</span><span class="t">Dólar ' + (pct == null ? 'a ' : pct > 0.005 ? 'sobe ' + F.pct(pct) + ' e está a ' : pct < -0.005 ? 'cai ' + F.pct(Math.abs(pct)) + ' e está a ' : 'estável a ') + F.brl(Math.round(v * 1000) / 1000, 3) + '</span>';
+      var v = precoNaHora(s, fsel.em), ant = c.fechamentoAnterior;
+      var pct = v != null && ant ? (v / ant - 1) * 100 : null;
+      cap = '<span class="h">' + horaDe(fsel.em) + '</span><span class="t">' + (v == null ? 'Antes da abertura do dólar' : 'Dólar ' + (pct == null ? 'a ' : pct > 0.005 ? 'sobe ' + F.pct(pct) + ' e está a ' : pct < -0.005 ? 'cai ' + F.pct(Math.abs(pct)) + ' e está a ' : 'estável a ') + F.brl(Math.round(v * 1000) / 1000, 3)) + '</span>';
     } else {
       var evs = ult.evento && evento(ult.evento);
       cap = '<span class="h">' + horaDe(ult.em) + '</span><span class="t">' + esc(evs ? evs.titulo : 'Cotação registrada: ' + F.brl(ult.valor, ult.casas || 3)) + '</span>' +
@@ -3401,7 +3415,7 @@
       html = '<div class="fl-cab"><span>Hoje · ' + itens.length + (itens.length === 1 ? ' registro' : ' registros') + '</span><span>dólar · % ' + refDia(d).sobre + '</span></div>';
       if (!itens.length) html += '<p class="fl-vazio">Os fatos do dia entram aqui conforme acontecem.</p>';
       html += itens.map(function (it) {
-        var v = s.length ? valorEm(s, it.em) : null, pct = v != null && ant ? (v / ant - 1) * 100 : null, sg = sinal(pct);
+        var v = precoNaHora(s, it.em), pct = v != null && ant ? (v / ant - 1) * 100 : null, sg = sinal(pct);
         var dir = v != null ? '<span class="fl-v c-' + sg + '">' + F.num(Math.round(v * 1000) / 1000, 3) + (pct != null ? '<small>' + (pct > 0 ? '+' : pct < 0 ? '−' : '') + F.pct(Math.abs(pct)) + '</small>' : '') + '</span>' : '<span></span>';
         if (it.m) return '<button type="button" class="fl-lin fl-midia" data-midia="' + esc(it.m.id) + '">' + thumbMidia(it.m, 'fl-th') + '<span class="fl-t">' + esc(it.m.titulo) + '<small>' + (it.m.tipo === 'video' ? 'vídeo do Diego · ' + horaDe(it.em) : 'áudio do Diego · ' + horaDe(it.em)) + '</small></span>' + dir + '</button>';
         var on = fsel && it.f.id === fsel.id, tag = it.f.textoId ? 'do Diego' : it.f.agenda ? 'dado' : 'mercado';
@@ -4512,7 +4526,7 @@
     lin.sort(function (a, b) { return new Date(b.em || 0) - new Date(a.em || 0); });
     html += '<section class="me3-lista ag3-bloco"><h2 class="me3-h">Fatos do dia<small>' + lin.length + (lin.length === 1 ? ' item' : ' itens') + '</small></h2>';
     html += lin.length ? lin.map(function (it) {
-      var v = s.length && it.em ? valorEm(s, it.em) : null;
+      var v = precoNaHora(s, it.em);
       var at = it.video ? 'data-midia="' + esc(it.video.id) + '"' : 'data-ag3-st="' + esc(it.chave) + '" data-ag3-dia="' + dia + '" data-mesa-item="' + esc(it.chave) + '"';
       var dot = nv(it.video ? 'md:' + it.video.id : it.chave);
       return '<button type="button" class="me3-li' + (dot ? ' me3-nv' : '') + '" ' + at + '><span class="me3-h">' + esc(it.em ? horaDe(it.em) : '') + '</span><span class="me3-c"><small>' + dot + esc(it.ln.tag) + '</small><b>' + esc(it.ln.tit) + '</b>' +
@@ -4706,7 +4720,7 @@
       if (AG2 && estado.mesaFiltro && estado.mesaFiltro !== 'tudo') linhas = linhas.filter(function (l) { return l.cat === estado.mesaFiltro; });
       if (!AG2) html += '<div class="mesa-dia" id="mesa-' + x.data + '"><span>' + diaLongo(x.data) + (x.data === hojeData(d) && x.data === SpotDados.hojeBR() ? ' · hoje' : '') + '</span><span class="c-' + sg + '">' + (fc.valor != null ? F.num(fc.valor, 3) : '') + (fc.pct != null ? ' <em>' + (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + F.pct(Math.abs(fc.pct)) + '</em>' : '') + '</span></div>';
       html += linhas.length ? '<ul class="lista mesa-lista' + (AG2 ? ' ag2-tl' : '') + '">' + linhas.map(function (l) {
-        var v = s.length ? valorEm(s, l.em) : null, m = [];
+        var v = precoNaHora(s, l.em), m = [];
         m.push(l.tag ? '<span class="dg-tag">' + l.tag + '</span>' : '<span>' + esc(l.fonte) + '</span>');
         if (v != null) m.push('<span class="dot"></span><span class="p">R$ ' + F.num(Math.round(v * 1000) / 1000, 3) + '</span>');
         return '<li><div class="ev-mexeu" role="button" tabindex="0"' + (l.midia ? ' data-midia="' + esc(l.midia) + '"' : ' data-mesa-item="' + esc(l.chave) + '"') + '><span class="h">' + (F.dataISO(l.em) !== x.data ? diaCurto(F.dataISO(l.em)).toLowerCase() + '<br>' : '') + horaDe(l.em) + '</span><div><b>' + (l.novo ? '<i class="nv" aria-label="ainda não visto"></i>' : '') + esc(l.tit) + '</b>' +
@@ -5578,6 +5592,13 @@
   // ---------- Qual é o seu lado (04/12, Fase 1 da proposta "$pot com utilidade") ----------
   // O cliente diz se paga ou recebe em dólar e um valor de referência. Fica só neste aparelho.
   // O $pot passa a falar em reais, com o valor dele, e cada dado ganha o "E eu com isso?".
+  // 26/12 (revisão): a nota dizia "só neste aparelho" também para quem entrou com o e-mail, e aí o perfil, as contas e os
+  // alertas ficam guardados na conta (CHAVES em lib/spot-perfil.js). Compra e venda registradas nunca saem do aparelho
+  function notaGuarda(oque) {
+    if (oque !== 'ops' && window.SpotPerfil && SpotPerfil.logado()) return 'Fica guardado na sua conta, para não se perder se você trocar de aparelho.';
+    if (oque === 'alerta' && window.SpotAvisos && SpotAvisos.ligado() && alertas().length) return 'Fica guardado neste aparelho. Só o preço do alerta vai ao nosso servidor, para o aviso chegar.';
+    return 'Fica guardado só neste aparelho.';
+  }
   function perfil() { try { var p = JSON.parse(localStorage.getItem('spot-perfil')); return p && p.lado ? p : null; } catch (e) { return null; } }
   // 08/12 (Diego): a conta do perfil também compara com o dólar do dia em que foi anotada
   function salvarPerfil(p) {
@@ -5855,7 +5876,7 @@
       { id: 'recebe', t: 'Recebo', s: 'Exporto ou recebo do exterior' },
       { id: 'acompanha', t: 'Só acompanho', s: 'Quero ver o dólar, sem conta' }
     ];
-    var f = abrirFolha('<h3>Qual é o seu lado no dólar?</h3><p class="folha-sub">Assim eu explico cada movimento pelo seu lado e faço a conta em reais. Fica guardado só neste aparelho.</p>' +
+    var f = abrirFolha('<h3>Qual é o seu lado no dólar?</h3><p class="folha-sub">Assim eu explico cada movimento pelo seu lado e faço a conta em reais. ' + notaGuarda() + '</p>' +
       '<div class="lados" role="radiogroup">' + LADOS.map(function (l) { return '<button type="button" role="radio" class="lado' + (p.lado === l.id ? ' on' : '') + '" aria-checked="' + (p.lado === l.id) + '" data-lado="' + l.id + '" data-ajuda="' + l.s + '"><b>' + l.t + '</b></button>'; }).join('') + '</div>' +
       '<p class="lado-ajuda">' + (p.lado ? LADOS.filter(function (l) { return l.id === p.lado; })[0].s : 'Escolha uma opção') + '</p>' +
       '<div class="lado-valor"' + (p.lado === 'acompanha' ? ' hidden' : '') + '><p class="folha-rot">Valor que costuma ' + (p.lado === 'recebe' ? 'receber' : 'pagar') + ' por vez</p>' +
@@ -6239,7 +6260,7 @@
           '<button class="folha-ok" type="button" id="o-ok">Registrar</button><button class="folha-leve" type="button" data-md-form="">Cancelar</button></div>';
       } else h += '<button class="md-novo" type="button" data-md-form="ops">+ Registrar operação</button>';
     }
-    if (!so) h += '<p class="folha-nota">Fica guardado só neste aparelho. A Mesa não recebe esses dados.</p>';
+    if (!so) h += '<p class="folha-nota">' + notaGuarda(meuDolar.aba === 'ops' ? 'ops' : '') + '</p>';
     var md = f.querySelector('#md'); md.innerHTML = h; var mdSp = md.querySelector('.md-spot svg'); if (mdSp) spotVivo(mdSp, 'md-');
     var sel = function (attr) { var b = md.querySelector('[' + attr + '].on'); return b ? b.getAttribute(attr) : null; };
     md.querySelectorAll('.md-seg button').forEach(function (b) { b.onclick = function () { b.parentNode.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
@@ -7319,7 +7340,7 @@
       (hist.length ? '<div class="mu-sec-h mu3-hist-h"><h2>Histórico</h2></div><p class="mu3-hist-s">O $pot não acompanha mais estes.</p><ul class="mu3-hist">' + hist.slice(0, 20).map(function (v) {
         return '<li><span><b>' + esc(nomeFluxo(v)) + '</b><small>' + esc(v.fim ? 'encerrado em ' + dataBR(F.dataISO(new Date(v.fim).toISOString())) : (tipoFluxo(v) === 'viagem' ? 'viagem em ' : 'venceu em ') + dataBR(v.data)) + (v.alertas && v.alertas.length ? ' · alerta em ' + F.num(v.alertas[0], 3) : '') + '</small></span><span class="mu3-hist-v">' + esc(valorTxt(v)) + '</span></li>'; }).join('') + '</ul>' +
         (estado.limparHist ? '<div class="mu3-limpar"><span>Apagar o histórico?</span><button type="button" data-mu-limpar="nao">Cancelar</button><button type="button" class="sim" data-mu-limpar="sim">Apagar</button></div>' : '<button type="button" class="mu3-limpar-b" data-mu-limpar="1">Limpar histórico</button>') : '') +
-      '</section><p class="folha-nota mu-nota">Fica guardado só neste aparelho. A Mesa não recebe esses dados.</p>' + RODAPE_ABA;
+      '</section><p class="folha-nota mu-nota">' + notaGuarda('alerta') + '</p>' + RODAPE_ABA;
     var rlM = $('#rolagem'), y0M = rlM && !pn.hidden && estado.aba === 'meu' ? rlM.scrollTop : 0;
     pn.innerHTML = h;
     if (y0M) rlM.scrollTop = y0M;
@@ -7431,7 +7452,7 @@
       (corpoDuo ? '<section class="mu-bloco aberto mu-duo-corpo" data-bloco="' + aberto + '"><div class="mu-bc">' + corpoDuo + '</div></section>' : '') + '</div>';
     // 5. atalhos lado a lado
     h += '<div class="mu-atalhos"><button type="button" data-calc>' + ic(ICONES.conta, 18) + '<span><b>Fazer a conta</b><small>Dólar em reais</small></span></button><button type="button" data-quem>' + ic(ICONES.falar, 18) + '<span><b>Falar com a Mesa</b><small>Assessoria na sua operação</small></span></button></div>' +
-      (typeof bV === 'string' ? bV : '') + '<p class="folha-nota mu-nota">Fica guardado só neste aparelho. A Mesa não recebe esses dados.</p>' + RODAPE_ABA;
+      (typeof bV === 'string' ? bV : '') + '<p class="folha-nota mu-nota">' + notaGuarda('alerta') + '</p>' + RODAPE_ABA;
     // 17/12 (Diego, TestFlight): marcar uma etapa da checklist fazia a tela pular. Redesenhar a aba não mexe na rolagem:
     // a tela fica onde estava (no iPhone, o botão tocado some com o redesenho e a página podia correr)
     var rlM = $('#rolagem'), y0M = rlM && !pn.hidden && estado.aba === 'meu' ? rlM.scrollTop : 0;
@@ -8598,7 +8619,7 @@
   var ultimaChave = null;
   function render(d) {
     // a cada minuto o fundo grava a hora da última leitura; se nada mais mudou, a tela fica como está
-    var chave = JSON.stringify(Object.assign({}, d, { _fonte: d && d._fonte ? { ok: d._fonte.ok } : null, _parada: taxaParada(d) }));
+    var chave = JSON.stringify(Object.assign({}, d, { _fonte: d && d._fonte ? { ok: d._fonte.ok } : null, _parada: taxaParada(d), _fresca: taxaFresca(d) }));
     if (chave === ultimaChave) return;
     ultimaChave = chave;
     if (EM_WEB) {

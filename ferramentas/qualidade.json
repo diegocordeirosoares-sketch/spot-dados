@@ -395,6 +395,20 @@
       "nivel": "critico",
       "area": "telas",
       "web": true
+    },
+    {
+      "nome": "Loja: entrar com o e-mail soma os dados do celular aos da conta, sem apagar nada (26/12)",
+      "cmd": "node ferramentas/teste-entrar-conta-loja.mjs",
+      "nivel": "critico",
+      "area": "servidor",
+      "web": false
+    },
+    {
+      "nome": "Sem conexão em até 3 min, nada de preço antes das 9h e a frase certa de onde os dados ficam (26/12)",
+      "cmd": "node ferramentas/teste-horario-e-guarda.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
     }
   ]
 }
