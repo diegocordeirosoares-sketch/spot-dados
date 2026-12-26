@@ -469,6 +469,19 @@
       "cmd": "python3 ferramentas/teste-registros.py",
       "nivel": "critico",
       "area": "qualidade"
+    },
+    {
+      "nome": "Azul do app em dia com o painel.css (26/12)",
+      "cmd": "python3 ferramentas/gera-azul.py --conferir",
+      "nivel": "critico",
+      "area": "telas"
+    },
+    {
+      "nome": "Todas as telas e menus no azul do app, foto do Diego em Falar com a Mesa, Ler e Ouvir sem pregão (26/12)",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-cores-telas.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
     }
   ]
 }

@@ -5,13 +5,19 @@
 const fs = require('fs'), path = require('path'), { chromium } = require('playwright'), { abrir } = require('./agora-nova-cenario.js');
 const PASTA = process.env.FOTOS && process.env.FOTOS !== '1' ? process.env.FOTOS : '';
 let falhas = 0; const ok = (c, m) => { console.log((c ? 'ok    ' : 'FALHA ') + m); if (!c) falhas++; };
-const TELAS = [['Duo fechado', 466, 678, 'duofora', true], ['Duo aberto em pé', 669, 951, 'duop', true], ['Duo aberto deitado', 951, 669, 'duol', true], ['iPad em pé', 834, 1210, 'ipadp', true], ['iPad mini em pé', 744, 1133, 'ipadp', true], ['iPad deitado', 1210, 834, 'ipadl', true], ['Mac', 1280, 800, 'mac', false]];
+const TELAS = [['Duo fechado', 466, 678, 'duofora', true], ['Duo aberto em pé', 669, 951, 'duop', true], ['Duo aberto deitado', 951, 669, 'duol', true], ['iPad em pé', 834, 1210, 'ipadp', true], ['iPad mini em pé', 744, 1133, 'ipadp', true], ['iPad deitado', 1210, 834, 'ipadl', true], ['Mac', 1280, 800, 'mac', false],
+  // 26/12/2026 (Diego: "em uma página aberta ele ficava quebrado"): o link aberto no computador, com a janela de qualquer tamanho
+  ['janela cheia', 1920, 950, 'mac', false], ['janela de notebook', 1366, 620, 'mac', false], ['janela baixa', 1000, 430, 'mac', false], ['janela média', 960, 900, 'duol', false], ['meia tela', 800, 600, 'duol', false], ['janela pequena', 700, 500, 'duop', false], ['janela estreita', 620, 800, 'duop', false]];
 const LONGO = 'O Fed disse que não tem pressa para cortar os juros nos EUA. O dólar ganhou força no mundo todo e aqui subiu junto. Pagar USD 10 mil ficou uns R$ 180 mais caro que ontem à tarde.';
 const raiz = "const R = document.querySelector('#ag5').shadowRoot, L = R.querySelector('#larga'), T = L.hidden ? R.querySelector('.app') : L.shadowRoot;";
 const vai = (p, i) => p.evaluate(`(() => { ${raiz} [...T.querySelectorAll('nav button')].filter(b => /^(Agora|Mesa|Agenda|Plano)$/.test(b.innerText.trim()))[${i}].click(); })()`).then(() => p.waitForTimeout(500));
 const cortes = p => p.evaluate(`(() => { ${raiz} const out = [], W = innerWidth, visivel = e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
   if (L.hidden) return out;
   T.querySelectorAll('.tx *,.cv *,.pq *,.ft *,.li *,.le *,.dg *,nav *,.gh *,.sg *').forEach(e => { if (e.children.length || !e.textContent.trim() || !visivel(e)) return; const b = e.getBoundingClientRect(); if (b.right > W + 1 || b.left < -1) out.push('fora da tela: ' + e.textContent.slice(0, 24)); });
+  const co = T.querySelector('.corpo'), cr = co.getBoundingClientRect(); if (co.scrollWidth > co.clientWidth + 1) out.push('a tela passa da largura: ' + co.scrollWidth + ' em ' + co.clientWidth);
+  T.querySelectorAll('.corpo .cv,.corpo .lo,.corpo .sg,.corpo .le,.corpo .dg,.corpo .ft').forEach(e => { if (visivel(e) && e.getBoundingClientRect().right > cr.right + 1) out.push('quadro cortado na lateral: ' + e.className); });
+  T.querySelectorAll('.cv .r>span:first-child').forEach(e => { if (visivel(e) && e.scrollWidth > e.clientWidth + 1) out.push('frase cortada no cartão: ' + e.textContent); });
+  const h = T.querySelector('.pq h2'), lo = T.querySelector('.pq .lo'); if (h && lo && visivel(lo) && lo.getBoundingClientRect().left - h.getBoundingClientRect().right < 6) out.push('título encostado em Ler e Ouvir');
   T.querySelectorAll('.cv,.cv .r').forEach(c => { if (c.scrollWidth > c.clientWidth + 1) out.push('texto cortado no cartão: ' + c.innerText.slice(0, 40)); });
   const cx = ['.tx', '.gr', '.cv', '.pq', '.ft'].map(s => [s, T.querySelector(s)]).filter(x => x[1]).map(x => [x[0], x[1].getBoundingClientRect()]);
   cx.forEach((a, i) => cx.slice(i + 1).forEach(b => { const x = Math.min(a[1].right, b[1].right) - Math.max(a[1].left, b[1].left), y = Math.min(a[1].bottom, b[1].bottom) - Math.max(a[1].top, b[1].top); if (x > 2 && y > 2) out.push(a[0] + ' em cima de ' + b[0]); }));

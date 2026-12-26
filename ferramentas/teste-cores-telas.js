@@ -1,0 +1,74 @@
+// 26/12/2026 (Diego: "as cores internas de outras abas e sub telas de menus estão abrindo com a cor branca", "você sumiu com
+// minha foto aqui", "você sumiu com o botão ler e ouvir"). Abre todas as telas, folhas e opções do app e confere, em cada uma:
+// nenhum quadro claro, letra legível no fundo dela, nada de "US$" nem "undefined", e a folha inteira dentro da tela.
+// Depois: a foto do Diego em "Falar com a Mesa", vinda do menu, da Mesa e da Agenda; e Ler e Ouvir em feriado, fim de semana e manhã.
+// Uso: (python3 -m http.server 8765 &) ; node ferramentas/teste-cores-telas.js [filtro]     FOTOS=pasta guarda as telas
+const fs = require('fs'), path = require('path'), { chromium } = require('playwright'), { abrir, ler } = require('./agora-nova-cenario.js');
+const RAIZ = path.join(__dirname, '../app-previa'), PASTA = process.env.FOTOS && process.env.FOTOS !== '1' ? process.env.FOTOS : '', FILTRO = new RegExp(process.argv[2] || '.');
+let falhas = 0; const ok = (c, m) => { console.log((c ? 'ok    ' : 'FALHA ') + m); if (!c) falhas++; };
+// as funções do painel são internas: o teste serve o mesmo arquivo com uma porta para chamá-las
+const NOMES = ['curtoTm', 'abrirCaro', 'abrirStoriesAg3', 'abrirMidia', 'abrirItemMesa', 'caixaAlerta', 'folhaAlerta', 'folhaAlerta3', 'folhaTermo', 'folhaCalc', 'folhaMeuDolar', 'folhaPainel', 'folhaConta', 'folhaPasso', 'folhaTrocaEmail', 'folhaConvite', 'folhaCheck', 'folhaContato', 'escolherContaTela', 'pronto', 'telaInicial', 'abrirMenuRoda', 'irPara', 'hojeData', 'estado', 'fatosDoDia', 'textosDoDia', 'midiaDoDia'];
+const comPorta = b => ({ newContext: async o => { const c = await b.newContext(o); await c.route(/painel\.js/, r => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(RAIZ, 'painel.js'), 'utf8').replace('\n  function iniciar() {', '\n  window.TELAS = {' + NOMES.join(',') + '};\n  function iniciar() {') })); return c; } });
+const chama = (p, js) => p.evaluate(`(() => { const x = window.TELAS, dia = x.hojeData(x.estado.dados); ${js} })()`);
+const TELAS = {
+  'aba Mesa': "x.irPara('mesa')", 'aba Agenda': "x.irPara('vem')", 'Cotações de referência': "x.irPara('consulta')",
+  'Meu perfil': 'x.folhaConta()', 'perfil: apagar conta': "x.folhaConta('apagar')", 'perfil: nome': "x.folhaPasso('apelido', { seguir: true })", 'perfil: e-mail': "x.folhaPasso('email', { seguir: true })", 'perfil: código': "x.folhaPasso('codigo', { email: 'a@exemplo.com', seguir: true })", 'perfil: telefone': "x.folhaPasso('telefone', { seguir: true })", 'perfil: trocar e-mail': 'x.folhaTrocaEmail()',
+  'Convidar alguém': 'x.folhaConvite()', 'Fazer a conta': 'x.folhaCalc()', 'Falar com a Mesa': 'x.folhaContato()', Checklist: 'x.folhaCheck()', Alertas: 'x.folhaAlerta()', 'Alertas (caixa)': 'x.caixaAlerta()', 'Alertas (passos)': 'x.folhaAlerta3()',
+  'Meu objetivo': "x.folhaMeuDolar('venc')", 'conta da tela inicial': 'x.escolherContaTela(null, false)', 'conta salva': 'x.pronto()', 'palavra explicada': 'x.folhaTermo(0)', 'Trocar de objetivo': 'x.telaInicial(true)',
+  'Caro ou barato': 'x.abrirCaro()', 'Story da Mesa': 'x.abrirStoriesAg3(0)', 'Story do Focus': 'x.abrirStoriesAg3(3)', 'Story da Agenda': 'x.abrirStoriesAg3(10)', 'Áudio do Diego': 'x.abrirMidia(x.midiaDoDia(dia)[0].id)',
+  'texto do Diego': "x.abrirItemMesa('tx:' + dia + ':' + x.textosDoDia(dia)[0].id)", 'dado do dia': "x.abrirItemMesa('ft:' + dia + ':' + x.fatosDoDia(x.estado.dados).filter(f => f.agenda)[0].id)",
+  'enviar um Story': "x.abrirStoriesAg3(0); setTimeout(() => [...document.querySelectorAll('#ag3-st button')].filter(b => /Enviar/.test(b.innerText))[0].click(), 700)",
+  'menu do $pot': "x.irPara('mesa'); setTimeout(() => x.abrirMenuRoda(), 300)"
+};
+[1, 2, 6, 7, 8, 9].forEach(i => { TELAS['menu do $pot, opção ' + (i + 1)] = `x.irPara('mesa'); setTimeout(() => x.abrirMenuRoda(), 200); setTimeout(() => document.querySelectorAll('.sr-lista button')[${i}].click(), 1000)`; });
+// na página: quadros claros à vista, letra sem contraste com o fundo sólido dela, texto errado e folha cortada
+const CONFERE = () => {
+  const out = [], W = innerWidth, H = innerHeight, cor = c => { const n = (c.match(/[\d.]+/g) || []).map(Number); return n.length < 3 ? null : { r: n[0], g: n[1], b: n[2], a: n.length > 3 ? n[3] : 1 }; };
+  const lum = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(c.r) + .7152 * f(c.g) + .0722 * f(c.b); };
+  const todos = [], anda = r => r.querySelectorAll('*').forEach(e => { todos.push(e); if (e.shadowRoot) anda(e.shadowRoot); }); anda(document);
+  const naTela = e => { const b = e.getBoundingClientRect(); if (b.width < 2 || b.height < 2 || b.right < 0 || b.left > W || b.bottom < 0 || b.top > H) return false; const x = Math.min(W - 2, Math.max(1, b.left + b.width / 2)), y = Math.min(H - 2, Math.max(1, b.top + b.height / 2)); let t = document.elementFromPoint(x, y); while (t && t.shadowRoot) { const i = t.shadowRoot.elementFromPoint(x, y); if (!i || i === t) break; t = i; } return !!t && (t === e || e.contains(t) || t.contains(e)); };
+  todos.forEach(e => {
+    if (e.closest('svg') || /^(IMG|SCRIPT|STYLE|BR|HTML|HEAD|LINK|META|CANVAS)$/.test(e.tagName)) return; const s = getComputedStyle(e); if (s.visibility === 'hidden' || +s.opacity < .3) return;
+    const b = e.getBoundingClientRect(), f = cor(s.backgroundColor), nome = e.tagName.toLowerCase() + '.' + String(e.className).slice(0, 30);
+    if (f && f.a > .5 && lum(f) > .55 && b.width * b.height > 900 && naTela(e)) out.push('quadro claro: ' + nome + ' ' + s.backgroundColor);
+    const g = s.backgroundImage; if (/gradient/.test(g) && b.width * b.height > 900) { const l = (g.match(/rgba?\([^)]*\)/g) || []).map(cor).filter(c => c && c.a > .5 && lum(c) > .55); if (l.length && naTela(e)) out.push('degradê claro: ' + nome); }
+    const tx = [...e.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim(); if (!tx || !naTela(e)) return;
+    if (/US\$|undefined|NaN/.test(tx)) out.push('texto: ' + tx.slice(0, 40));
+    if (s.fontFamily && /Plex|Inter|mono/i.test(s.fontFamily.split(',')[0])) out.push('letra de outro padrão: ' + s.fontFamily.split(',')[0] + ' em ' + tx.slice(0, 20));
+    let q = e, fundo = null; while (q && !fundo) { const c = cor(getComputedStyle(q).backgroundColor); if (getComputedStyle(q).backgroundImage !== 'none') break; if (c && c.a > .9) fundo = c; q = q.parentElement; }
+    const c = cor(s.color); if (fundo && c && c.a > .5) { const a = lum(c), z = lum(fundo), k = (Math.max(a, z) + .05) / (Math.min(a, z) + .05); if (k < 3) out.push('letra apagada (' + k.toFixed(1) + '): ' + tx.slice(0, 24)); }
+  });
+  const fo = document.querySelector('#folha.aberta .folha'); if (fo) { const b = fo.getBoundingClientRect(); if (b.left < 0 || b.right > W || b.top < 0 || b.bottom > H + 1) out.push('folha fora da tela'); if (fo.scrollWidth > fo.clientWidth + 1) out.push('folha rola para o lado'); const x = fo.querySelector('.fc-x'); if (x) { const r = x.getBoundingClientRect(); if (r.left < b.left || r.right > b.right || r.top < b.top) out.push('X fora da folha'); } }
+  return [...new Set(out)];
+};
+const FALAR = () => { const r = document.querySelector('#ag5').shadowRoot, i = r.querySelector('.mx .qc9 img'), b = i && i.getBoundingClientRect(); return !!i && b.width > 40 && i.naturalWidth > 0 && /Diego Cordeiro/.test(r.querySelector('.mx').innerText) && /Assessor especialista em câmbio/.test(r.querySelector('.mx').innerText); };
+(async () => {
+  const b = await chromium.launch(), fila = Object.keys(TELAS).filter(k => FILTRO.test(k)), C = { conta: true, alertas: [5.6], nome: 'Diego', calmo: 1, espera: 700 };
+  const um = async () => { while (fila.length) { const k = fila.shift(); try {
+    const { p, ctx } = await abrir(comPorta(b), [402, 777], C); await chama(p, TELAS[k]); await p.waitForTimeout(/enviar/.test(k) ? 3500 : /\$pot/.test(k) ? 2300 : 1300);
+    const r = await p.evaluate(CONFERE); ok(!r.length && !p.erros.length, k + (r.length ? ': ' + r.slice(0, 4).join('; ') : '') + p.erros.join('|'));
+    if (PASTA) { fs.mkdirSync(PASTA, { recursive: true }); await p.screenshot({ path: path.join(PASTA, k.replace(/[^\wÀ-ú]+/g, '-') + '.png') }); } await ctx.close();
+  } catch (e) { ok(false, k + ': ' + e.message.split('\n')[0]); } } };
+  const falar = async () => { for (const [n, a] of [['na Agora', ''], ['na Mesa', "x.irPara('mesa');"], ['na Agenda', "x.irPara('vem');"]]) { const { p, ctx } = await abrir(comPorta(b), [402, 777], C); if (a) await chama(p, a); await p.waitForTimeout(500);
+    await chama(p, 'x.folhaPainel()'); await p.waitForFunction(() => document.querySelector('#ag5').shadowRoot.querySelector('.mx [data-k="fl"]'), null, { timeout: 8000 }); await p.waitForTimeout(500); await p.evaluate(() => document.querySelector('#ag5').shadowRoot.querySelector('.mx [data-k="fl"]').click()); await p.waitForTimeout(700); ok(await p.evaluate(FALAR), 'Falar com a Mesa ' + n + ': foto, nome e apresentação do Diego'); await ctx.close(); } };
+  // sem edição no dia, os dois botões seguem com a última (o diego.json já é o aviso do feriado)
+  const lerOuvir = async () => { const D = ler('diego-2026-12-21.json');
+    for (const [n, dia, hora, folga] of [['sábado', '2026-12-26', '10:00', 1], ['feriado', '2026-12-25', '11:00', 1], ['manhã antes da edição', '2026-12-22', '05:30', 0]]) {
+      const { p, ctx } = await abrir(b, [402, 777], { nome: 'Diego', calmo: 1, dia, hora, folga, espera: 2500, mexe: (F, G) => { G.data = dia; G.audio = null; G.textos = [{ id: 'aviso', tipo: 'outro', titulo: 'Feriado de Natal', texto: 'Sem pregão hoje.', publicadoEm: dia + 'T06:58:00-03:00' }]; }, ls: { 'spot-dias': { '2026-12-21': { d: ler('hoje-2026-12-21.json'), dg: D } } } });
+      const r = await p.evaluate(() => { const s = document.querySelector('#ag5').shadowRoot, v = i => { const e = s.getElementById(i); return !!e && !e.hidden && e.getClientRects().length > 0; }; return { ler: v('ler'), ouvir: v('pl') }; });
+      const tx = await p.evaluate(() => document.querySelector('#ag5').shadowRoot.querySelector('.app').innerText); ok(folga ? /O dólar volta a abrir às 9h/.test(tx) && !/O dólar abre\./.test(tx) : /vale o preço de segunda/.test(tx), 'Ler ' + n + ': a linha de baixo diz quando o dólar abre');
+      ok(r.ler && r.ouvir, `Ler e Ouvir ${n}: ${JSON.stringify(r)}`);
+      if (r.ler) { await p.evaluate(() => document.querySelector('#ag5').shadowRoot.getElementById('ler').click()); await p.waitForTimeout(700); const t = await p.evaluate(() => document.querySelector('#ag5').shadowRoot.querySelector('.mx').innerText); ok(/21 de dezembro/.test(t), 'Ler ' + n + ': mostra a data da edição'); }
+      await ctx.close(); } };
+  // o horário ao lado de "Dólar à vista" não encosta no $pot, em nenhuma das frases; o $pot não ganha moldura; projeção do Focus não vira decisão do Copom
+  const detalhes = async () => {
+    const TOCA = f => { const s = document.querySelector('#ag5').shadowRoot, t = s.getElementById('tm'), g = document.createRange(); if (f) t.textContent = f; g.selectNodeContents(t); const a = g.getBoundingClientRect(), z = s.getElementById('sp').getBoundingClientRect(); return { frase: t.textContent, toca: a.right > z.left && a.left < z.right && a.bottom > z.top && a.top < z.bottom }; };
+    for (const W of [402, 375]) { const { p, ctx } = await abrir(comPorta(b), [W, W === 375 ? 667 : 777], { conta: true, nome: 'Diego', calmo: 1, hora: '17:30', mexe: F => { F.cotacao.observadoEm = '2026-12-21T17:00:00-03:00'; }, semAoVivo: 1 });
+      for (const f of ['', 'Fechou às 17h00, última taxa recebida', 'Fechou segunda às 17h', 'Última taxa às 14h25, sem conexão', 'Última taxa às 8h25, antes da abertura']) { const r = await p.evaluate(TOCA, f && await p.evaluate(x => window.TELAS.curtoTm(x), f)); ok(!r.toca && r.frase, `Detalhe ${W}: "${r.frase}" não encosta no $pot`); }
+      await ctx.close(); }
+    const { p, ctx } = await abrir(comPorta(b), [402, 777], C); await chama(p, "x.irPara('mesa')"); await p.waitForTimeout(900);
+    ok(await p.evaluate(() => { const e = document.querySelector('.sw.mini'), s = e && getComputedStyle(e); return !e || /, 0\)$/.test(s.borderTopColor) || !parseFloat(s.borderTopWidth); }), 'Detalhe: $pot pequeno sem moldura');
+    await chama(p, TELAS['dado do dia']); await p.waitForTimeout(900); const t = await p.evaluate(() => document.querySelector('#folha').innerText); ok(/Focus/.test(t) && !/Copom sobe/.test(t), 'Detalhe: Focus sem "Copom sobe a Selic"'); await ctx.close(); };
+  await Promise.all([um(), um(), um(), FILTRO.test('Falar') && falar().catch(e => ok(false, 'falar: ' + e.message.split('\n')[0])), FILTRO.test('Ler') && lerOuvir().catch(e => ok(false, 'ler e ouvir: ' + e.message.split('\n')[0])), FILTRO.test('Detalhe') && detalhes().catch(e => ok(false, 'detalhes: ' + e.message.split('\n')[0]))]);
+  await b.close(); console.log(falhas ? falhas + ' falha(s)' : 'Cores das telas: tudo certo'); process.exit(falhas ? 1 : 0);
+})();

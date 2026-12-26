@@ -96,7 +96,7 @@ parte('abas, menu, notícias e leitura', async b => {
 });
 
 parte('manhã, fechado, fim de semana e alerta batido', async b => {
-  for (const [n, o, re, nao] of [['7h41', { dia: '2026-12-22', hora: '07:41', conta: true }, /Fechou ontem às 17h.*−0,42%.*No fechamento/, /Atualizado|Ouvir/], ['sábado', { dia: '2026-12-26', hora: '10:00', conta: true }, /Fechou segunda às 17h.*Segunda O dólar volta a abrir às 9h/, /Atualizado/], ['18h20', { hora: '18:20', conta: true }, /No fechamento/, /xxx/]]) {
+  for (const [n, o, re, nao] of [['7h41', { dia: '2026-12-22', hora: '07:41', conta: true }, /Fechou ontem às 17h.*−0,42%.*No fechamento.*Ler.*Ouvir/, /Atualizado/], ['sábado', { dia: '2026-12-26', hora: '10:00', conta: true }, /Fechou segunda às 17h.*Segunda O dólar volta a abrir às 9h/, /Atualizado/], ['18h20', { hora: '18:20', conta: true }, /No fechamento/, /xxx/]]) {
     const { p, ctx } = await abrir(b, [402, 777], Object.assign({ foto: 1, calmo: 1 }, o)), t = ajuda(p), s = await t.tudo(), v = (await t.txt('#vr') || '');
     ok(re.test(s.replace(/▼ ?/g, '')) && !nao.test(s), n + ': ' + s.slice(0, 260)); await t.foto('10-' + n); ok(!p.erros.length, 'sem erro: ' + p.erros.join('|')); await ctx.close();
   }
