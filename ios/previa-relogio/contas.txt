@@ -20,6 +20,7 @@ ok taxa que foge 3% da linha do dia não entra
 ok sem a taxa, vale o último ponto do servidor
 ok sem rede, fica o que estava guardado
 ok fim de semana mostra o último pregão, com a data
+ok feriado mostra o último pregão, igual ao iPhone
 ok a resposta da Mesa vem antes do dado
 ok o dólar virou, a resposta sai
 ok depois do pregão, o fechamento
