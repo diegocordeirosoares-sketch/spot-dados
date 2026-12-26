@@ -120,7 +120,7 @@
     // e o alerta de preço podia disparar (e sumir) com um valor de horas atrás
     window.SPOT_VIVA = x.viva || null;
     window.__diego = x.dg || null;
-    var s = document.createElement('script'); s.src = 'painel.js?v=141';
+    var s = document.createElement('script'); s.src = 'painel.js?v=144';
     s.onload = function () { carregado = true; if (x.d) SpotDados.injetar(x.d, x.dg || null, x.viva); if (pendente) { var y = pendente; pendente = null; entregar(y); } };
     document.body.appendChild(s);
   }

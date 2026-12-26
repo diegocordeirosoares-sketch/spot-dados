@@ -227,12 +227,14 @@
     var ri = inf.getBoundingClientRect(), rn = nm.getBoundingClientRect();
     at.style.marginLeft = Math.round(rn.left - ri.left) + 'px'; at.style.maxWidth = Math.round(Math.max(rn.width, 150)) + 'px';
   }
-  // taxa ao vivo de hoje, no meio do pregão, sem renovar há mais de 20 min (sem conexão)
+  // taxa ao vivo de hoje, no meio do pregão, sem renovar (sem conexão). 26/12 (revisão): eram 20 min com a internet caída e o
+  // app ainda dizendo "Atualizado". Agora, se nenhuma fonte respondeu na última conferência (atrasoMin vazio, ver web.js),
+  // bastam 2 min; se a fonte responde mas o preço não anda (mercado parado), seguem os 20 min
   function taxaParada(d) {
     var c = d && d.cotacao; if (!d || !d._viva || !c || !c.observadoEm) return false;
     var idade = Date.now() - new Date(c.observadoEm).getTime(), agoraH = horaNum(new Date().toISOString());
     // 14/12 (Diego, print das 8h41): antes das 9h a taxa quase não muda; isso não é falta de conexão
-    return idade > 20 * 60000 && agoraH >= 9 && agoraH < 17.5 && horaNum(c.observadoEm) < 17 && String(c.observadoEm).slice(0, 10) === new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10);
+    return idade > (c.atrasoMin ? 20 : 2) * 60000 && agoraH >= 9 && agoraH < 17.5 && horaNum(c.observadoEm) < 17 && String(c.observadoEm).slice(0, 10) === new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10);
   }
   function linhaAtualizado(d, c) {
     var hjBR = new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10), dtC = String(c.observadoEm || '').slice(0, 10);
@@ -687,6 +689,12 @@
     if (d.resumo && !d._edicaoAntiga) return '<span class="news">news</span>' + esc(d.resumo);
     return '';
   }
+  // 26/12 (revisão): notícia das 6h saía na Mesa com o preço das 9h, porque antes do 1º ponto a conta devolve o próprio 1º
+  // ponto (serve para desenhar no gráfico, não para escrever). Onde o preço é ESCRITO, sem negócio ainda não há preço
+  function precoNaHora(s, iso) {
+    if (!s || !s.length || !iso || horaNum(iso) < 9 || new Date(s[0].em).getTime() - new Date(iso).getTime() > 10 * 60000) return null;
+    return valorEm(s, iso);
+  }
   // valor do dólar num horário, pela linha do dia (interpolado entre dois pontos)
   function valorEm(s, iso) {
     if (!s.length) return null;
@@ -964,9 +972,9 @@
     // linha abaixo do gráfico: o movimento do dólar no horário do fato (ou o último registro)
     var cap;
     if (fsel && marcas.length) {
-      var v = valorEm(s, fsel.em), ant = c.fechamentoAnterior;
-      var pct = ant ? (v / ant - 1) * 100 : null;
-      cap = '<span class="h">' + horaDe(fsel.em) + '</span><span class="t">Dólar ' + (pct == null ? 'a ' : pct > 0.005 ? 'sobe ' + F.pct(pct) + ' e está a ' : pct < -0.005 ? 'cai ' + F.pct(Math.abs(pct)) + ' e está a ' : 'estável a ') + F.brl(Math.round(v * 1000) / 1000, 3) + '</span>';
+      var v = precoNaHora(s, fsel.em), ant = c.fechamentoAnterior;
+      var pct = v != null && ant ? (v / ant - 1) * 100 : null;
+      cap = '<span class="h">' + horaDe(fsel.em) + '</span><span class="t">' + (v == null ? 'Antes da abertura do dólar' : 'Dólar ' + (pct == null ? 'a ' : pct > 0.005 ? 'sobe ' + F.pct(pct) + ' e está a ' : pct < -0.005 ? 'cai ' + F.pct(Math.abs(pct)) + ' e está a ' : 'estável a ') + F.brl(Math.round(v * 1000) / 1000, 3)) + '</span>';
     } else {
       var evs = ult.evento && evento(ult.evento);
       cap = '<span class="h">' + horaDe(ult.em) + '</span><span class="t">' + esc(evs ? evs.titulo : 'Cotação registrada: ' + F.brl(ult.valor, ult.casas || 3)) + '</span>' +
@@ -1712,7 +1720,7 @@
       html = '<div class="fl-cab"><span>Hoje · ' + itens.length + (itens.length === 1 ? ' registro' : ' registros') + '</span><span>dólar · % ' + refDia(d).sobre + '</span></div>';
       if (!itens.length) html += '<p class="fl-vazio">Os fatos do dia entram aqui conforme acontecem.</p>';
       html += itens.map(function (it) {
-        var v = s.length ? valorEm(s, it.em) : null, pct = v != null && ant ? (v / ant - 1) * 100 : null, sg = sinal(pct);
+        var v = precoNaHora(s, it.em), pct = v != null && ant ? (v / ant - 1) * 100 : null, sg = sinal(pct);
         var dir = v != null ? '<span class="fl-v c-' + sg + '">' + F.num(Math.round(v * 1000) / 1000, 3) + (pct != null ? '<small>' + (pct > 0 ? '+' : pct < 0 ? '−' : '') + F.pct(Math.abs(pct)) + '</small>' : '') + '</span>' : '<span></span>';
         if (it.m) return '<button type="button" class="fl-lin fl-midia" data-midia="' + esc(it.m.id) + '">' + thumbMidia(it.m, 'fl-th') + '<span class="fl-t">' + esc(it.m.titulo) + '<small>' + (it.m.tipo === 'video' ? 'vídeo do Diego · ' + horaDe(it.em) : 'áudio do Diego · ' + horaDe(it.em)) + '</small></span>' + dir + '</button>';
         var on = fsel && it.f.id === fsel.id, tag = it.f.textoId ? 'do Diego' : it.f.agenda ? 'dado' : 'mercado';
@@ -2641,7 +2649,7 @@
       linhas.sort(function (a, b) { return new Date(b.em) - new Date(a.em); });
       html += '<div class="mesa-dia" id="mesa-' + x.data + '"><span>' + diaLongo(x.data) + (x.data === hojeData(d) && x.data === SpotDados.hojeBR() ? ' · hoje' : '') + '</span><span class="c-' + sg + '">' + (fc.valor != null ? F.num(fc.valor, 3) : '') + (fc.pct != null ? ' <em>' + (sg === 'up' ? '▲' : sg === 'dn' ? '▼' : '') + F.pct(Math.abs(fc.pct)) + '</em>' : '') + '</span></div>';
       html += linhas.length ? '<ul class="lista mesa-lista">' + linhas.map(function (l) {
-        var v = s.length ? valorEm(s, l.em) : null, m = [];
+        var v = precoNaHora(s, l.em), m = [];
         m.push(l.tag ? '<span class="dg-tag">' + l.tag + '</span>' : '<span>' + esc(l.fonte) + '</span>');
         if (v != null) m.push('<span class="dot"></span><span class="p">R$ ' + F.num(Math.round(v * 1000) / 1000, 3) + '</span>');
         return '<li><div class="ev-mexeu" role="button" tabindex="0"' + (l.midia ? ' data-midia="' + esc(l.midia) + '"' : ' data-mesa-item="' + esc(l.chave) + '"') + '><span class="h">' + (F.dataISO(l.em) !== x.data ? diaCurto(F.dataISO(l.em)).toLowerCase() + '<br>' : '') + horaDe(l.em) + '</span><div><b>' + (l.novo ? '<i class="nv" aria-label="ainda não visto"></i>' : '') + esc(l.tit) + '</b>' +
@@ -3308,6 +3316,13 @@
   // ---------- Qual é o seu lado (04/12, Fase 1 da proposta "$pot com utilidade") ----------
   // O cliente diz se paga ou recebe em dólar e um valor de referência. Fica só neste aparelho.
   // O $pot passa a falar em reais, com o valor dele, e cada dado ganha o "E eu com isso?".
+  // 26/12 (revisão): a nota dizia "só neste aparelho" também para quem entrou com o e-mail, e aí o perfil, as contas e os
+  // alertas ficam guardados na conta (CHAVES em lib/spot-perfil.js). Compra e venda registradas nunca saem do aparelho
+  function notaGuarda(oque) {
+    if (oque !== 'ops' && window.SpotPerfil && SpotPerfil.logado()) return 'Fica guardado na sua conta, para não se perder se você trocar de aparelho.';
+    if (oque === 'alerta' && window.SpotAvisos && SpotAvisos.ligado() && alertas().length) return 'Fica guardado neste aparelho. Só o preço do alerta vai ao nosso servidor, para o aviso chegar.';
+    return 'Fica guardado só neste aparelho.';
+  }
   function perfil() { try { var p = JSON.parse(localStorage.getItem('spot-perfil')); return p && p.lado ? p : null; } catch (e) { return null; } }
   // 08/12 (Diego): a conta do perfil também compara com o dólar do dia em que foi anotada
   function salvarPerfil(p) {
@@ -3473,7 +3488,7 @@
       { id: 'recebe', t: 'Recebo', s: 'Exporto ou recebo do exterior' },
       { id: 'acompanha', t: 'Só acompanho', s: 'Quero ver o dólar, sem conta' }
     ];
-    var f = abrirFolha('<h3>Qual é o seu lado no dólar?</h3><p class="folha-sub">Assim eu explico cada movimento pelo seu lado e faço a conta em reais. Fica guardado só neste aparelho.</p>' +
+    var f = abrirFolha('<h3>Qual é o seu lado no dólar?</h3><p class="folha-sub">Assim eu explico cada movimento pelo seu lado e faço a conta em reais. ' + notaGuarda() + '</p>' +
       '<div class="lados" role="radiogroup">' + LADOS.map(function (l) { return '<button type="button" role="radio" class="lado' + (p.lado === l.id ? ' on' : '') + '" aria-checked="' + (p.lado === l.id) + '" data-lado="' + l.id + '" data-ajuda="' + l.s + '"><b>' + l.t + '</b></button>'; }).join('') + '</div>' +
       '<p class="lado-ajuda">' + (p.lado ? LADOS.filter(function (l) { return l.id === p.lado; })[0].s : 'Escolha uma opção') + '</p>' +
       '<div class="lado-valor"' + (p.lado === 'acompanha' ? ' hidden' : '') + '><p class="folha-rot">Valor que costuma ' + (p.lado === 'recebe' ? 'receber' : 'pagar') + ' por vez</p>' +
@@ -3798,7 +3813,7 @@
           '<button class="folha-ok" type="button" id="o-ok">Registrar</button><button class="folha-leve" type="button" data-md-form="">Cancelar</button></div>';
       } else h += '<button class="md-novo" type="button" data-md-form="ops">+ Registrar operação</button>';
     }
-    h += '<p class="folha-nota">Fica guardado só neste aparelho. A Mesa não recebe esses dados.</p>';
+    h += '<p class="folha-nota">' + notaGuarda(meuDolar.aba === 'ops' ? 'ops' : '') + '</p>';
     var md = f.querySelector('#md'); md.innerHTML = h;
     var sel = function (attr) { var b = md.querySelector('[' + attr + '].on'); return b ? b.getAttribute(attr) : null; };
     md.querySelectorAll('.md-seg button').forEach(function (b) { b.onclick = function () { b.parentNode.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); }; });

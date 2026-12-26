@@ -62,6 +62,33 @@
     return true;
   }
 
+  // ---------- entrar com o e-mail (26/12): nada se perde, nem da conta nem deste celular ----------
+  // O perfil, o nome e o @ são os da conta. As contas do Meu dólar e os alertas dos dois lugares se somam (repetido entra uma
+  // vez só; a mesma conta mudada nos dois lados fica com a mudança mais nova). Devolve true quando a conta trouxe algo.
+  function lerJSON(t, v) { try { return JSON.parse(t) || v; } catch (e) { return v; } }
+  function lista(d, k) { var l = lerJSON(d[k], []); return Array.isArray(l) ? l.filter(function (x) { return x && typeof x === 'object'; }) : []; }
+  function mudouEm(v) { return Math.max(v.em || 0, v.editadoEm || 0, v.fim || 0); }
+  function juntar(dc) {
+    if (!dc || typeof dc !== 'object' || !CHAVES.some(function (k) { return typeof dc[k] === 'string'; })) return false;
+    var loc = dadosLocais(), novo = {}, minhas = false;
+    CHAVES.forEach(function (k) { var v = typeof dc[k] === 'string' ? dc[k] : loc[k]; if (v != null) novo[k] = v; });
+    var vs = lista(dc, 'spot-vencs'), igual = function (v) { return [v.tipo, v.lado, v.moeda || 'USD', v.valor, v.data].join('|'); };
+    lista(loc, 'spot-vencs').forEach(function (v) {
+      var i = -1; vs.forEach(function (x, n) { if (x.id === v.id) i = n; });
+      if (i >= 0) { minhas = true; if (mudouEm(v) > mudouEm(vs[i])) vs[i] = v; }
+      else if (!vs.some(function (x) { return igual(x) === igual(v); })) vs.push(v);
+    });
+    if (vs.length) novo['spot-vencs'] = JSON.stringify(vs);
+    var als = lista(dc, 'spot-alertas');
+    lista(loc, 'spot-alertas').forEach(function (a) { if (!als.some(function (x) { return +x.valor === +a.valor; })) als.push(a); });
+    if (als.length) novo['spot-alertas'] = JSON.stringify(als);
+    // perfil: o da conta; o daqui só quando a conta não tem um, ou quando é a mesma pessoa de volta e o daqui é mais novo
+    var pc = lerJSON(dc['spot-perfil'], {}), pl = lerJSON(loc['spot-perfil'], {});
+    if (pl.lado && (!pc.lado || (minhas && mudouEm(pl) > mudouEm(pc)))) novo['spot-perfil'] = loc['spot-perfil'];
+    aplicarDados(novo);
+    return true;
+  }
+
   var SpotPerfil = {
     VERSAO_TERMOS: VERSAO_TERMOS,
     apelido: apelido,
@@ -116,9 +143,8 @@
         if (!j.ok) return j;
         por('spot-conta', JSON.stringify({ token: j.token, email: j.conta.email, telefone: j.conta.telefone || '', contato: !!j.conta.contato }));
         if (j.conta.apelido && !apelido()) por('spot-apelido', j.conta.apelido);
-        // aparelho novo (nada guardado aqui) recebe o que estava na conta; senão, este celular manda o que tem
-        var loc = dadosLocais(), temLocal = Object.keys(loc).length > 0;
-        if (j.conta.dados && (!temLocal || (j.conta.dados['spot-perfil'] && !loc['spot-perfil']))) { aplicarDados(j.conta.dados); j.restaurou = true; }
+        // 26/12: um celular que só respondeu a entrada apagava o perfil, as contas e os alertas da conta. Agora juntar() soma os dois
+        j.restaurou = juntar(j.conta.dados);
         return SpotPerfil.salvar({ apelido: apelido(), dados: dadosLocais() }).then(function () { return j; });
       });
     },
