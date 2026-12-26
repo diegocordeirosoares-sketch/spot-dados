@@ -1,0 +1,21 @@
+{
+  "skills": {
+    "apple-hig-dickwu": {
+      "commit": "1a49b2289d23e34be196334786c8d176827586a5",
+      "computedHash": "97d893be0c12baf3ccf43e1341949e16a95a7a813efeb0044a155e8f310b59dd",
+      "skillName": "apple-design",
+      "skillPath": "SKILL.md",
+      "source": "dickwu/apple-design-skill",
+      "sourceType": "github"
+    },
+    "apple-motion-emil": {
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "computedHash": "29a1878ee51191e10156ab0044ba549628b7e933714877c04c06798c92b56ddb",
+      "skillName": "apple-design",
+      "skillPath": "skills/apple-design/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
