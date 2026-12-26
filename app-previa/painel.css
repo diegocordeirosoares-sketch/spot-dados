@@ -4436,6 +4436,7 @@ body.em-web.ag3 #p-agora .ag3-pq:is(.ag4-com,.ag3-aperta) .cv-linha:not(.cv-pens
 /* a barra antiga guarda o lugar (o $pot e o fim das telas medem por ela), mas não aparece */
 body.ag5 .tabs-wrap{visibility:hidden!important;pointer-events:none!important}
 /* na Agora nova e no Plano o $pot é o da própria tela; o que flutua e o balão da tela antiga ficam para a Mesa e a Agenda */
+#ag5[hidden]{display:none!important}
 body.ag5-cobre .sw,body.ag5-cobre .ag3-balao{display:none!important}
 /* o "?" abre o passeio pelas telas antigas; na Agora nova quem explica é o $pot, no toque */
 body.ag5 [data-tour]{display:none!important}

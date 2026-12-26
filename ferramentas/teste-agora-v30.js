@@ -39,7 +39,7 @@ parte('acompanha: gráfico no cartão, um preço marcado em um passo', async b =
 parte('valor, objetivo e preço em 3 passos', async b => {
   const { p, ctx } = await abrir(b, [402, 777], { nome: 'Diego', calmo: 1 }), t = ajuda(p);
   await p.evaluate(() => { window.__rel = []; const N = window.SpotNativo; window.SpotNativo = Object.assign({}, N || {}, { pedir: (k, v) => { window.__rel.push([k, v]); return Promise.reject(new Error('desconhecido')); } }); });
-  await t.toca('#alca'); await t.toca('#obv'); ok(/Passo 1 de 3/.test(await t.tudo()), 'mostra quantos passos faltam'); await t.foto('3-valor');
+  await t.toca('#alca'); await t.toca('#so4'); ok(/Passo 1 de 3/.test(await t.tudo()), 'mostra quantos passos faltam'); await t.foto('3-valor');
   await t.toca('[data-v1="10000"]'); await t.espera(500); ok(/Qual é o seu objetivo\?/.test(await t.tudo()), 'o valor sugerido já leva ao objetivo'); await t.foto('4-objetivo');
   await t.toca('[data-ob="Vou viajar"]'); await t.espera(500); ok(/Passo 3 de 3/.test(await t.tudo()), 'depois o aviso'); await t.foto('5-aviso');
   await t.preco('5,60'); await t.espera(900); await t.foto('6-pronto');
@@ -53,13 +53,13 @@ parte('valor, objetivo e preço em 3 passos', async b => {
 
 parte('mudar valor, objetivo e começar do zero', async b => {
   const { p, ctx } = await abrir(b, [402, 777], FEITO), t = ajuda(p), conta = async () => (await t.guardado('spot-vencs')).filter(v => !v.fim);
-  await t.toca('#edob'); await t.foto('7-mudar'); await t.escreve('#vq0', '25000'); await t.toca('#vq3'); let c = await conta();
+  await t.toca('#hv'); await t.foto('7-mudar'); await t.escreve('#vq0', '25000'); await t.toca('#vq3'); let c = await conta();
   ok(c.length === 1 && c[0].id === 'v1' && c[0].valor === 25000 && c[0].cotAnotada === 5.732 && c[0].data === '2027-03-12', 'mudar o valor mantém a conta, a data e o dólar de quando anotou: ' + JSON.stringify(c));
-  await t.toca('#edob'); await t.toca('#oba9'); await t.toca('[data-l="1"]'); await t.toca('[data-ob="Exporto"]'); await t.espera(400); await t.foto('8-objetivo-trocado');
+  await t.toca('#edob'); await t.toca('[data-l="1"]'); await t.toca('[data-ob="Exporto"]'); await t.espera(400); await t.foto('8-objetivo-trocado');
   if (await t.ve('#vq3')) await t.toca('#vq3'); if (await t.ve('#tr1')) await t.toca('#tr1'); await t.espera(400); c = await conta();
   ok(c.length === 1 && c[0].id === 'v1' && c[0].lado === 'recebe' && c[0].obj === 'recebe' && c[0].quem === 'empresa' && c[0].valor === 25000, 'trocar o objetivo mantém valor e data: ' + JSON.stringify(c[0]));
   ok(/receb/i.test(await t.txt('#hf')) && (await t.guardado('spot-perfil')).lado === 'recebe', 'a tela e o perfil passam para o lado de quem recebe: ' + await t.txt('#hf'));
-  await t.toca('#edob'); await t.toca('#vqz'); await t.escreve('#vq0', '3000'); await t.toca('#vq3'); await t.espera(500); await t.toca('[data-l="0"]'); await t.toca('[data-ob="Mando para a família"]'); await t.espera(600);
+  await t.toca('#hv'); await t.toca('#vqz'); await t.escreve('#vq0', '3000'); await t.toca('#vq3'); await t.espera(500); await t.toca('[data-l="0"]'); await t.toca('[data-ob="Mando para a família"]'); await t.espera(600);
   const l = await t.guardado('spot-vencs'); ok(l.length === 2 && l[0].fim && !l[1].fim && l[1].valor === 3000 && l[1].obj === 'familia', 'começar do zero guarda a anterior no histórico e abre outra: ' + JSON.stringify(l));
   ok(!((await t.guardado('spot-alertas')) || []).length, 'o aviso da conta antiga para junto'); ok(!p.erros.length, 'sem erro: ' + p.erros.join('|')); await ctx.close();
 });
@@ -79,7 +79,7 @@ parte('abas, menu, notícias e leitura', async b => {
   await t.toca('#nav button:nth-of-type(4)'); ok(/dias até a viagem/.test(await t.txt('#plano')), 'Plano conta os dias'); await t.toca('#nav button:nth-of-type(1)');
   ok(await p.evaluate(() => document.querySelector('.popup').inert === true), 'a tela antiga por baixo não recebe foco');
   await t.toca('#logo'); await t.toca('[data-k="ct"]', 'Cotações'); await t.espera(700); ok(await p.evaluate(() => document.querySelector('#ag5').hidden && !!document.elementFromPoint(200, 300).closest('.pane')), 'Cotações de referência abre inteira'); await t.foto('9-consulta');
-  await p.evaluate(() => { const v = document.querySelector('[data-ir="agora"], [data-volta], .cn-voltar, .voltar'); if (v) v.click(); }); await t.espera(600); ok(await p.evaluate(() => !document.querySelector('#ag5').hidden), 'e volta para a Agora');
+  await p.evaluate(() => { const v = document.querySelector('#p-consulta [data-sub-volta]'); if (v) v.click(); }); await t.espera(600); ok(await p.evaluate(() => !document.querySelector('#ag5').hidden), 'e volta para a Agora');
   await t.toca('#pq'); await t.espera(700); ok(await p.evaluate(() => !!document.getElementById('ag3-st')), 'tocar no "Por que mexeu?" abre as notícias em sequência');
   await p.keyboard.press('Escape'); await t.espera(500); if (await p.evaluate(() => !!document.getElementById('ag3-st'))) { await p.evaluate(() => { const x = document.querySelector('#ag3-st [aria-label*="echar"]'); if (x) x.click(); }); await t.espera(500); } ok(await p.evaluate(() => !document.getElementById('ag3-st')), 'e fecha');
   await t.toca('#ler'); await t.espera(400); const s = await t.tudo(); ok(/Expectativa do dólar hoje/.test(s) && /Boletim Focus/.test(s) && /Ouvir enquanto lê/.test(s), 'Ler abre a leitura inteira, com o áudio junto'); ok(!/[*_]{1}\w|US\$/.test(s), 'sem marca de formatação nem "US$"');

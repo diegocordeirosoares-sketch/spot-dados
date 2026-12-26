@@ -5138,7 +5138,7 @@
       abrirStoriesAg3(ch || 0);
     },
     // por cima da tela nova há uma folha, um Story ou um aviso do app
-    coberta: function () { return !!document.querySelector('#ag3-st, #folha.aberta:not([hidden]), .ouvir, .sroda, .sent, .aviso-g, .sr-ini, .en5, .rc-fundo, .tour, .q4-fundo'); },
+    coberta: function () { return !!document.querySelector('#ag3-st, #folha.aberta:not([hidden]), .ouvir, .sroda, .sent, .aviso-g, .sr-ini, .e3, .e3-abre, .rc-fundo, .tour, .q4-fundo'); },
     aba: function (i) { irPara(ABAS_AG5[i]); },
     wa: function () { return linkWhats(msgContato()); }, conta: conta,
     consulta: function () { irPara('consulta'); }, perfil: function () { folhaPerfil(); }, convite: function () { folhaConvite(); }, caro: function () { if (!abrirCaro()) irPara('consulta'); },
@@ -5191,7 +5191,7 @@
     if (AG5_API) { try { var n = dadosAg5(), s = JSON.stringify(n); if (s !== AG5_SIG) { AG5_SIG = s; AG5_API.sinc(n); } } catch (e) { erroAg5(e); } contarRelogio(); return; }
     if (AG5_VEZ) return; AG5_VEZ = 1;
     SpotAgora.montar(ponteAg5).then(function (a) {
-      AG5_API = a; document.body.classList.add('ag5'); acertarAbaAg5(estado.aba); if (!document.querySelector('.sroda, .sent, .en5')) a.luz(1100); pintarAg5();
+      AG5_API = a; document.body.classList.add('ag5'); acertarAbaAg5(estado.aba); var viu = null; try { viu = localStorage.getItem('spot-inicio-visto'); } catch (e) {} if (viu && !document.querySelector('.sroda, .sent, .e3')) a.luz(1100); pintarAg5();
     }).catch(erroAg5);
   }
   // a tela nova não abriu neste aparelho: fica a anterior, que está pronta por baixo
@@ -8631,10 +8631,10 @@
     var velho = v || (p && p.valor && p.lado !== 'acompanha' ? { lado: p.lado, tipo: p.objetivo === 'viagem' ? 'viagem' : null, valor: p.valor, moeda: p.moeda } : null);
     var s = ((estado.dados && estado.dados.serie) || []).map(function (x) { return x.valor; }).filter(Boolean);
     if (s.length < 8) s = ((EXTRA.ano && EXTRA.ano.pontos) || []).slice(-24).map(function (x) { return x.v; });
-    SpotEntrada.inicio({ direto: !!direto, alvo: alvo || null, atual: at, taxa: t.taxa, sentido: t.sentido, cotacao: t.cotacao, limite: limiteUSD(), serie: s, aoEvento: conta,
+    SpotEntrada.inicio({ direto: !!direto, alvo: alvo || null, atual: at, taxa: t.taxa, sentido: t.sentido, cotacao: t.cotacao, limite: limiteUSD(), serie: s, mes: pontosDoAno().slice(-22).map(function (x) { return x.v; }), aoEvento: conta,
       figura: function (svg, pre, id) { figuraNaCabeca(svg, pre, id && FIG_DO_TIPO[id] ? id : null); },
       // o que deixa de ser acompanhado se a pessoa mudar de lado, para ela ler antes de trocar
-      antigo: velho ? { nome: resumoConta(velho), data: !!velho.data, alertas: alertas().map(function (x) { return 'R$ ' + F.num(x.valor, 3); }) } : null,
+      antigo: velho ? { nome: resumoConta(velho).replace(/US\$/g, 'USD'), data: !!velho.data, alertas: alertas().map(function (x) { return 'R$ ' + F.num(x.valor, 3); }) } : null,
       avisos: window.SpotAvisos && SpotAvisos.situacao() === 'pode' && !SpotAvisos.ligado() ? { ligar: function () { return SpotAvisos.ligar(alertas(), true); }, ajustes: SpotAvisos.nativo ? SpotAvisos.abrirAjustes : null } : null,
       // o alerta de taxa é oferecido logo no início e de novo a cada troca de objetivo
       alerta: function () {
@@ -8645,7 +8645,10 @@
           salvar: function (v) { v = Math.round(v * 1000) / 1000; salvarAlertas(alertas().concat({ valor: v, dir: v >= cot ? 'acima' : 'abaixo', criadoEm: Date.now() })); sincronizarAvisos(); conta('alerta/na-entrada'); } };
       },
       salvar: function (x) { return salvarEntrada(x, !!direto); },
-      aoTerminar: function (x) {
+      aoTerminar: function (x, extra) {
+        gravarRascunhoAg5(null);
+        // a luz em volta do Ler e Ouvir só corre quando a entrada sai; antes ela passaria escondida
+        if (AG5_API) setTimeout(function () { pintarAg5(); if (extra && extra.aviso) AG5_API.aviso(extra.aviso); AG5_API.luz(1100); }, 0);
         try { localStorage.setItem('spot-inicio-visto', '1'); localStorage.setItem('spot-perfil-perguntou', '1'); } catch (e) {}
         // o $pot passa a falar do lado novo na hora (antes ele ainda pedia "me conta o seu lado" logo depois da entrada)
         if (x) falarDoObjetivo();

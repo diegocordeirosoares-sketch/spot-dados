@@ -89,7 +89,7 @@ nav{position:absolute;left:20px;right:20px;bottom:12px;height:56px;border-radius
 .rl:after{content:"";position:absolute;left:50%;top:10px;height:44px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--al)}
 .gr{font-size:44px;font-weight:550;letter-spacing:-1.4px;line-height:1;display:flex;justify-content:center;margin-top:8px}
 .av{position:absolute;left:50%;top:14px;z-index:12;transform:translate(-50%,-90px);transition:transform .5s var(--mola);border-radius:24px;padding:12px 18px;font-size:14px;font-weight:500;width:max-content;max-width:86%;text-align:center}.av.on{transform:translate(-50%,0)}
-@media(prefers-reduced-motion:reduce){*,*:before{transition-duration:.01s!important;animation:none!important}}
+@media(prefers-reduced-motion:reduce){*,*:before{transition:none!important;animation:none!important}}
 
 /* 2ª rodada. Volume só no que é conteúdo (três quadros). Controle é liso, gráfico fica direto no quadro, informação pronta nunca fica escondida. */
 .liso{background:rgba(206,209,216,.1);transition:background .15s,transform .4s var(--mola)}.liso:active{background:rgba(206,209,216,.22);transform:scale(.94)}
