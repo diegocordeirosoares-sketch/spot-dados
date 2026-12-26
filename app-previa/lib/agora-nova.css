@@ -822,6 +822,9 @@ b,strong{font-weight:500}
 
 /* 26/12 (Diego): bandeiras dos dois países, vencimento ao lado do valor, botão que diz o que falta */
 #fl{display:flex;width:auto;height:20px;overflow:visible;border-radius:0}#fl i{display:block;width:20px;height:20px;border-radius:50%;overflow:hidden;flex:none}#fl i+i{margin-left:-6px;box-shadow:0 0 0 2px #0B1322}
-.dt9{margin-left:auto;align-self:center;padding:4px 0 4px 10px;text-align:right;letter-spacing:0;color:var(--c);font-size:13px;line-height:17px;white-space:nowrap;flex:none}.dt9 b{display:block;font-size:14px;line-height:18px;font-weight:500;color:var(--t)}.zv .dt9 small{display:block;font-size:13px;line-height:17px;font-weight:450;letter-spacing:0;color:var(--c);margin:0}.dt9.sem{font-size:14px;font-weight:500;color:#A9C9EA}.dt9[hidden]{display:none}
+.dt9{margin-left:auto;align-self:flex-start;padding:0 0 0 10px;text-align:right;letter-spacing:0;white-space:nowrap;flex:none}.dt9 .fol{display:block;width:38px;margin-left:auto;border-radius:9px;overflow:hidden;background:rgba(231,235,242,.13);text-align:center;color:var(--t)}.dt9 .fol u{display:block;font-size:12px;line-height:15px;font-weight:450;text-decoration:none;background:rgba(231,235,242,.17)}.dt9 .fol b{display:block;font-size:17px;line-height:22px;font-weight:550;letter-spacing:0;color:inherit}.zv .dt9 small{display:block;font-size:13px;line-height:16px;font-weight:450;letter-spacing:0;color:var(--c);margin:3px 0 0}.dt9.sem{align-self:center;font-size:14px;line-height:20px;font-weight:500;color:#A9C9EA}.dt9[hidden]{display:none}
+.dt0.prox label{background:var(--bt)!important;color:#fff}
 .bt.falta{background:var(--s2)!important;color:var(--c)!important;box-shadow:none!important}.lk9{color:#A9C9EA}
 .zg.edt .puxa{padding-top:20px;height:102px}.zg.edt .puxa:before{opacity:0}
+.zv:has(.dt9:not(.sem):not([hidden])){margin-bottom:26px}.dt9 .fol{margin-top:3px}
+@media(max-height:690px){.zv:has(.dt9:not(.sem):not([hidden])){margin-bottom:24px}}

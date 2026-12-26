@@ -22,7 +22,7 @@
     const { raiz, casca, P, IMG, A } = o, $ = i => raiz.getElementById(i), el = document.createElement('div');
     el.id = 'larga'; el.hidden = true; // área própria: o desenho do iPhone e o da tela larga não se misturam
     const sh = el.attachShadow({ mode: 'open' }); sh.innerHTML = (o.css || '') + '<div class="T"></div>'; const T = sh.querySelector('.T'); raiz.insertBefore(el, raiz.querySelector('.app'));
-    let D = null, m = '', aba = 0, per = 0, lido = 0, tocando = false, sig = '', dedo = null;
+    let D = null, m = '', aba = 0, per = 0, lido = 0, tocando = false, escolheu = false, sig = '', dedo = null;
     const spot = (e, p) => { e.innerHTML = SpotDesenho.svg(p); SpotDesenho.aplicar(e.firstElementChild, p, { olhos: 'neutral', etiqueta: null, legenda: '' }); };
 
     /* ---------- gráfico: direto no fundo, sem quadro ---------- */
@@ -100,7 +100,7 @@ ${x ? `<div class="le"><i style="background-image:url('${limpo(x.foto)}')"></i><
       const b = e.target.closest('button,[data-fato]'); if (!b) return; const s = b.dataset;
       if (b.hasAttribute('data-fato')) return P.story(D.fato.ch);
       if (s.v != null) return A.aba(+s.v); if (s.s) return P.story(s.s);
-      if (s.p != null) { per = +s.p; dedo = null; T.querySelectorAll('[data-p]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); return graf(); }
+      if (s.p != null) { per = +s.p; escolheu = true; dedo = null; T.querySelectorAll('[data-p]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); return graf(); }
       if (s.d) { P.mesaAndar(+s.d); lido = 0; return pinta(); }
       if (s.f != null) { if (aba === 0) return P.story(D.fatos[+s.f].ch); lido = +s.f; pinta(); return; }
       if (s.a) A[s.a](b);
@@ -110,7 +110,7 @@ ${x ? `<div class="le"><i style="background-image:url('${limpo(x.foto)}')"></i><
     addEventListener('resize', arruma);
     return {
       ativa: () => !!m && m !== 'duofora', arruma,
-      sinc(d) { D = d; const s = JSON.stringify(d) + $('hl').innerHTML + $('hv').getAttribute('aria-label') + $('hf').innerHTML + $('obl').innerHTML; if (!m) return arruma(); if (s !== sig) { sig = s; pinta(); } },
+      sinc(d) { D = d; if (!escolheu) per = $('g').dataset.aviso && D.semana.length > 2 ? 1 : 0; /* mercado fechado: abre na semana */ const s = JSON.stringify(d) + $('hl').innerHTML + $('hv').getAttribute('aria-label') + $('hf').innerHTML + $('obl').innerHTML; if (!m) return arruma(); if (s !== sig) { sig = s; pinta(); } },
       aba(i) { if (i === aba) return; aba = i; if (i === 1) { lido = 0; P.mesaAndar(0); } pinta(); },
       som(t) { if (t === tocando) return; tocando = t; const b = T.querySelector('.lo [data-a="ouvir"]'); if (b) b.innerHTML = t ? PAUSA + 'Pausar' : TOCAR + 'Ouvir'; }
     };

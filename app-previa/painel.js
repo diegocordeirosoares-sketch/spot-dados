@@ -5155,7 +5155,7 @@
     var chDia = hojeData(d);
     r.fatos = feitos.slice().sort(function (a, b) { return new Date(b.em) - new Date(a.em); }).slice(0, 8).map(function (f) {
       var ev = f.agenda ? (d.agenda || []).filter(function (e) { return e.id === f.id; })[0] : null, np = ev && ev.resultado ? numerosDaFrase(ev.resultado.frase || f.frase || '') : null, ch = f.textoId ? 'tx:' + chDia + ':' + f.textoId.replace(/^dg-/, '') : 'ft:' + chDia + ':' + f.id;
-      return { ch: ch, em: f.em, h: horaAg5(f.em), o: ev ? 'Dado' + (ev.pais === 'US' ? ', EUA' : ev.pais === 'BR' ? ', Brasil' : '') : 'Mercado', t: semEmoji(String(f.titulo).replace(/US\$/g, 'USD')), n: np && np.atual ? np.atual : '', e: np && np.selo ? String(np.selo).toLowerCase() : '', c: np && np.cor || '', vi: vis.indexOf(ch) >= 0 };
+      return { ch: ch, em: f.em, h: horaAg5(f.em), o: ev ? 'Dado' + (ev.pais === 'US' ? ', EUA' : ev.pais === 'BR' ? ', Brasil' : '') : 'Mercado', t: semEmoji(String(f.titulo).replace(/US\$/g, 'USD')), n: np && np.atual ? String(np.atual).replace(/US\$/g, 'USD') : '', e: np && np.selo ? String(np.selo).toLowerCase() : '', c: np && np.cor || '', vi: vis.indexOf(ch) >= 0 };
     });
     r.fatosTit = r.mom === 'folga' || chDia !== hoje ? 'Fatos de ' + diaCurtoAg5(chDia) : 'Fatos do dia';
     r.semFatos = 'Ainda não saiu nenhum dado hoje. Quando sair, eu te conto aqui.';
@@ -5250,7 +5250,7 @@
   function fatoAg5(f, x) {
     var dia = x.data, ev = f.agenda ? (x.d.agenda || []).filter(function (e) { return e.id === f.id; })[0] : null, np = ev && ev.resultado ? numerosDaFrase(ev.resultado.frase || f.frase || '') : null, ch = f.textoId ? 'tx:' + dia + ':' + f.textoId.replace(/^dg-/, '') : 'ft:' + dia + ':' + f.id, ft = null;
     try { ft = fotoDaChave(ch); } catch (e) {}
-    return { ch: ch, em: f.em, h: horaAg5(f.em), o: ev ? 'Dado' + (ev.pais === 'US' ? ', EUA' : ev.pais === 'BR' ? ', Brasil' : '') : f.textoId ? 'Mesa' : 'Mercado', t: semEmoji(String(f.titulo).replace(/US\$/g, 'USD')), n: np && np.atual ? np.atual : '', e: np && np.selo ? String(np.selo).toLowerCase() : '', c: np && np.cor || '',
+    return { ch: ch, em: f.em, h: horaAg5(f.em), o: ev ? 'Dado' + (ev.pais === 'US' ? ', EUA' : ev.pais === 'BR' ? ', Brasil' : '') : f.textoId ? 'Mesa' : 'Mercado', t: semEmoji(String(f.titulo).replace(/US\$/g, 'USD')), n: np && np.atual ? String(np.atual).replace(/US\$/g, 'USD') : '', e: np && np.selo ? String(np.selo).toLowerCase() : '', c: np && np.cor || '',
       l: np ? [['Esperado', np.projecao], ['Antes', np.anterior]].filter(function (q) { return q[1]; }) : [], x: semEmoji(String(f.frase || '').replace(/[*_]/g, '').replace(/US\$/g, 'USD')), foto: ft && ft.url || 'imagens/agora/amanhecer.jpg' };
   }
   ponteAg5.mesa = function () {
