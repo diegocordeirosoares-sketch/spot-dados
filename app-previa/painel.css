@@ -4430,3 +4430,7 @@ body.em-web.ag3 #p-agora #fig svg text.ano-ext-t.cede{visibility:hidden}
 /* 22/12 (print do Diego): o rótulo da fala ("agora", "às 12h") fica na mesma linha de base do texto; antes descia 2 px */
 body.em-web.ag3 #p-agora .ag3-pq:is(.ag4-com,.ag3-aperta) .cv-linha:not(.cv-pensa) .cv-rot{display:inline;white-space:nowrap}
 body.em-web.ag3 #p-agora .ag3-pq:is(.ag4-com,.ag3-aperta) .cv-linha:not(.cv-pensa) .cv-rot i{display:inline-block;margin-right:6px;vertical-align:1.5px}
+
+/* 26/12/2026: a Agora nova (lib/agora-nova.js) mora numa área isolada; a letra precisa estar no documento */
+@font-face{font-family:ManropeV;src:url(fontes/manrope-variavel.woff2) format("woff2");font-weight:200 800;font-display:swap}
+body.ag5 .tabs-wrap{display:none!important}
