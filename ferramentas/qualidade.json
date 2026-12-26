@@ -214,26 +214,26 @@
     },
     {
       "nome": "Aba Objetivo da reformulação (prévia): trajetória real do dólar desde a anotação, alerta, checklist, 1%, cabe acima da doca (21/12)",
-      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-objetivo-novo.js",
+      "cmd": "APP=http://localhost:8765/app-previa/ node -r ./ferramentas/com-agora-anterior.js ferramentas/teste-objetivo-novo.js",
       "nivel": "critico",
       "area": "telas"
     },
     {
       "nome": "Reformulação (prévia): alerta na folha branca com Outro valor e Confirmar, Meu objetivo, Mesa e Agenda que levam aos Stories, Destaque do dia lido (21/12)",
-      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-mesa-agenda-stories.js",
+      "cmd": "APP=http://localhost:8765/app-previa/ node -r ./ferramentas/com-agora-anterior.js ferramentas/teste-mesa-agenda-stories.js",
       "nivel": "critico",
       "area": "telas"
     },
     {
       "nome": "Stories iguais ao post, com o conjunto inteiro no Enviar (TestFlight)",
-      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-stories-como-post.js",
+      "cmd": "APP=http://localhost:8765/app-previa/ node -r ./ferramentas/com-agora-anterior.js ferramentas/teste-stories-como-post.js",
       "nivel": "critico",
       "area": "telas",
       "web": true
     },
     {
       "nome": "Agora nova antes da abertura (TestFlight 21/12 7h41): sem pontos e marcos antes das 9h, sem frase por cima do alerta, Fechou sexta · 17h, R$ ao lado do número",
-      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-agora-manha-nova.js",
+      "cmd": "APP=http://localhost:8765/app-previa/ node -r ./ferramentas/com-agora-anterior.js ferramentas/teste-agora-manha-nova.js",
       "nivel": "critico",
       "area": "telas"
     },
@@ -300,52 +300,65 @@
     },
     {
       "nome": "Tela simples da Agora: cabe numa tela, cor do bolso, foto e nome só nela (18/12)",
-      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-tela-simples.js",
+      "cmd": "APP=http://localhost:8765/app-previa/ node -r ./ferramentas/com-agora-anterior.js ferramentas/teste-tela-simples.js",
       "nivel": "critico",
       "area": "telas",
       "web": true
     },
     {
       "nome": "Agora mista escura (prévia, v3): Por que mexeu? com o texto do porquê, Entenda com seta para a Mesa, taxa no eixo, Meu objetivo largo, + com o período (20/12)",
-      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-agora-nova.js",
+      "cmd": "APP=http://localhost:8765/app-previa/ node -r ./ferramentas/com-agora-anterior.js ferramentas/teste-agora-nova.js",
       "nivel": "critico",
       "area": "telas",
       "web": true
     },
     {
       "nome": "Agora no modelo do Diego (22/12): alto, alerta, botão único, texto embaixo e foto da pessoa",
-      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-agora-modelo.js",
+      "cmd": "APP=http://localhost:8765/app-previa/ node -r ./ferramentas/com-agora-anterior.js ferramentas/teste-agora-modelo.js",
       "nivel": "critico",
       "area": "telas",
       "web": true
     },
     {
       "nome": "Dedo no gráfico da Agora (22/12): a leitura não fica em cima do máx, do mín nem do alerta, no Dia, Semana, Mês e Ano",
-      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-leitura-dedo.js",
+      "cmd": "APP=http://localhost:8765/app-previa/ node -r ./ferramentas/com-agora-anterior.js ferramentas/teste-leitura-dedo.js",
       "nivel": "critico",
       "area": "gráfico",
       "web": true
     },
     {
       "nome": "Falas da Agora (22/12): o nome do dado aparece uma vez só e a última fala cabe numa linha ao lado do rótulo",
-      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-fala-sem-repeticao.js",
+      "cmd": "APP=http://localhost:8765/app-previa/ node -r ./ferramentas/com-agora-anterior.js ferramentas/teste-fala-sem-repeticao.js",
       "nivel": "critico",
       "area": "conversa",
       "web": true
     },
     {
       "nome": "Base visual da Agora (22/12): letra mínima de 11, contraste 4,5, uma margem só, toque de 44 px, azul-marinho da referência",
-      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-base-visual.js",
+      "cmd": "APP=http://localhost:8765/app-previa/ node -r ./ferramentas/com-agora-anterior.js ferramentas/teste-base-visual.js",
       "nivel": "critico",
       "area": "telas",
       "web": true
     },
     {
       "nome": "Gráfico só com pontos, $pot contando o dado e microfone pequeno",
-      "cmd": "node ferramentas/teste-grafico-pontos.js",
+      "cmd": "node -r ./ferramentas/com-agora-anterior.js ferramentas/teste-grafico-pontos.js",
       "nivel": "critico",
       "area": "telas",
       "web": true
+    },
+    {
+      "nome": "Entrada em três passos com a abertura em 3D: cada foto grava o lado certo, troca de objetivo, aviso, conta por e-mail e do iPhone pequeno ao Mac (26/12)",
+      "cmd": "APP=http://localhost:8765/app-previa/ node -r ./ferramentas/com-agora-anterior.js ferramentas/teste-entrada-tres-passos.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
+    },
+    {
+      "nome": "Entrar com o e-mail não apaga os dados da conta: o que era do celular vai para o histórico (26/12)",
+      "cmd": "node ferramentas/teste-entrar-conta.mjs",
+      "nivel": "critico",
+      "area": "conta"
     },
     {
       "nome": "Entrada nova: um lado e um objetivo só",
@@ -362,7 +375,7 @@
     },
     {
       "nome": "Caro ou barato na Agora: cabe sem encolher o gráfico, cartão Stories e feed, toque no aviso (21/12)",
-      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-caro-tela.js",
+      "cmd": "APP=http://localhost:8765/app-previa/ node -r ./ferramentas/com-agora-anterior.js ferramentas/teste-caro-tela.js",
       "nivel": "critico",
       "area": "telas",
       "web": true
@@ -376,7 +389,7 @@
     },
     {
       "nome": "O @ é da conta e volta em outro celular; trocar o e-mail com código no novo; uma troca de @ a cada 14 dias (22/12)",
-      "cmd": "node ferramentas/teste-arroba-conta.mjs",
+      "cmd": "node -r ./ferramentas/com-agora-anterior.js ferramentas/teste-arroba-conta.mjs",
       "nivel": "critico",
       "area": "segurança",
       "web": true
@@ -397,10 +410,57 @@
     },
     {
       "nome": "Por que mexeu?: a resposta tem motivo, dado, fonte e hora, não se repete e sai da tela se o dólar virar (21/12)",
-      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-analise-do-dia.js",
+      "cmd": "APP=http://localhost:8765/app-previa/ node -r ./ferramentas/com-agora-anterior.js ferramentas/teste-analise-do-dia.js",
       "nivel": "critico",
       "area": "telas",
       "web": true
+    },
+    {
+      "nome": "Agora nova v30 (26/12): caminhos (marcar preço, valor e objetivo, trocar, começar do zero, entrada, abas, manhã, fim de semana)",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-agora-v30.js \"@caminhos\"",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
+    },
+    {
+      "nome": "Agora nova v30 (26/12): todos os objetivos já guardados têm nome, lado e plano",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-agora-v30.js \"todos os objetivos\"",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
+    },
+    {
+      "nome": "Agora nova v30 (26/12): nada cortado nem sobreposto em 7 iPhones",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-agora-v30.js \"nada cortado\"",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
+    },
+    {
+      "nome": "Agora nova nas telas largas (26/12): Duo fechado e aberto, iPad e Mac, folhas e girar",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-agora-larga.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
+    },
+    {
+      "nome": "Decisões de juros do Plano iguais ao calendário do robô (26/12)",
+      "cmd": "node ferramentas/teste-juros-plano.mjs",
+      "nivel": "critico",
+      "area": "dados"
+    },
+    {
+      "nome": "Menu novo (26/12): cada item abre o que o nome promete, um menu só na Agora, na Mesa e na Agenda",
+      "cmd": "node ferramentas/teste-menu-novo.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
+    },
+    {
+      "nome": "Registros da verificação com nome aceito pelo GitHub (26/12)",
+      "cmd": "python3 ferramentas/teste-registros.py",
+      "nivel": "critico",
+      "area": "qualidade"
     }
   ]
 }

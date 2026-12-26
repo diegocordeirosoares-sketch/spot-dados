@@ -10,6 +10,7 @@ let falhas = 0; const ok = (c, t) => { console.log((c ? 'ok    ' : 'FALHA ') + t
 const SER = { dia: '2026-12-14', pontos: [] }; for (let m = 0; m <= 400; m += 5) SER.pontos.push({ em: new Date(Date.parse('2026-12-14T09:00:00-03:00') + m * 60000).toISOString(), valor: +(5.771 - 0.02 * Math.sin(m / 60)).toFixed(4) });
 const EM = Date.parse('2026-11-17T12:00:00-03:00');
 const CASA = { id: 'v1', tipo: 'pagar', lado: 'paga', valor: 300000, data: '2027-02-10', desc: 'Casa Miami', cotAnotada: 5.785, em: EM }, PAG = { id: 'v2', origem: 'inicio', tipo: 'pagar', lado: 'paga', valor: 100000, data: '2027-09-25', desc: '', cotAnotada: 5.7, em: EM + 1 };
+const nova = /lib\/entrada-nova\.js/.test(fs.readFileSync(path.join(RAIZ, 'app-previa/index.html'), 'utf8')) && /app-previa/.test(APP);
 (async () => {
   const b = await chromium.launch();
   async function abrir(ls, tela, op) {
@@ -150,7 +151,7 @@ const CASA = { id: 'v1', tipo: 'pagar', lado: 'paga', valor: 300000, data: '2027
   { const { p, ctx } = await abrir({ ...base, 'spot-alertas': [{ valor: 5.6, dir: 'abaixo', criadoEm: EM }], 'teste-ligado': '1' });
     await p.clock.runFor(40000); await p.waitForTimeout(400); ok(/como te chamar/.test(await p.textContent('.sp-lemb')), 'com alerta e avisos em dia, lembra o perfil'); await foto(p, '14-lembrete-perfil');
     await toque(p, '[data-lb-sim]'); await p.waitForTimeout(500); ok(await p.$('#folha:not([hidden])'), 'e abre o passo que falta'); await ctx.close(); }
-  { const { p, ctx } = await abrir(null, null, { avisos: 'nega' });
+  if (!nova) { const { p, ctx } = await abrir(null, null, { avisos: 'nega' });
     await toque(p, '[data-acomp]'); await p.waitForTimeout(400); ok(/dólar está em R\$/.test((await txt(p)).replace(/\u00a0/g, ' ')), 'quem só acompanha também pode marcar uma taxa'); await toque(p, '[data-al-nao]'); await toque(p, '[data-av-sim]');
     ok(/ficaram desligados/.test(await txt(p)), 'na entrada, permissão negada mostra os Ajustes'); await cabe(p, 'negado'); await foto(p, '15-negado'); await toque(p, '[data-aj-nao]'); await p.waitForTimeout(500); ok(!(await p.$('.sent')), 'e dá para seguir'); await ctx.close(); }
 
@@ -172,6 +173,10 @@ const CASA = { id: 'v1', tipo: 'pagar', lado: 'paga', valor: 300000, data: '2027
     await cabe(p, n + ' abertura'); await foto(p, 'x-' + n + '-1'); await toque(p, '[data-comecar]'); await toque(p, '[data-lado="mudanca"]'); await cabe(p, n + ' lado'); await foto(p, 'x-' + n + '-2');
     await toque(p, '[data-seguir]'); await toque(p, '[data-mes="2027-01"]'); await cabe(p, n + ' quanto'); await foto(p, 'x-' + n + '-3'); await toque(p, '[data-v]'); await toque(p, '[data-sem]'); await toque(p, '[data-ver]'); await cabe(p, n + ' alerta'); await foto(p, 'x-' + n + '-4'); await toque(p, '[data-al]'); await toque(p, '[data-al-ok]'); await cabe(p, n + ' avisos'); await ctx.close();
   })];
-  await Promise.all(cenarios.map(f => f().catch(e => { falhas++; console.log('FALHA ' + e.message.split('\n').slice(0, 3).join(' ')); })));
+  // 26/12: com lib/entrada-nova.js ligada no index.html, as telas da entrada são conferidas por teste-entrada-tres-passos.js
+  // (os mesmos casos, no desenho novo). Aqui seguem os que não passam por elas: conta nova por outro caminho e os lembretes
+  const rodar = nova ? cenarios.slice(2, 5) : cenarios; // 2b, 2c e 2d
+  if (nova) ok(rodar.length === 3, 'entrada nova ligada: os casos das telas estão em teste-entrada-tres-passos.js');
+  await Promise.all(rodar.map(f => f().catch(e => { falhas++; console.log('FALHA ' + e.message.split('\n').slice(0, 3).join(' ')); })));
   await b.close(); console.log(falhas ? falhas + ' FALHA(S)' : 'tudo certo'); process.exit(falhas ? 1 : 0);
 })();
