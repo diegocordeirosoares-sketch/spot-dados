@@ -1,5 +1,5 @@
 /* 26/12/2026: arrumação da Agora nova em telas largas (iPhone Duo aberto, iPad e Mac). Só vale dentro da área de lib/agora-nova.js. */
-.T{--t:#F3F6FB;--c:#A3AFC0;--c2:#7E8CA1;--p1:#0F1A2C;--p2:#1A2840;--up:#EE7C7C;--dn:#79D9A0;--al:#EFC55E;--az:#2F6BA8;--ln:rgba(200,220,250,.1);
+.T{--t:#F3F6FB;--c:#A3AFC0;--c2:#8E9BB0;--p1:#0F1A2C;--p2:#1A2840;--up:#EE7C7C;--dn:#79D9A0;--al:#EFC55E;--az:#2F6BA8;--ln:rgba(200,220,250,.1);
 position:relative;overflow:hidden;background:linear-gradient(#0B1322,#060A13 60%);color:var(--t);font:450 15px/21px ManropeV,-apple-system,system-ui,sans-serif;letter-spacing:-.006em;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;display:grid}
 .T *{box-sizing:border-box;margin:0;padding:0}
 .T button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;text-align:left;cursor:pointer}

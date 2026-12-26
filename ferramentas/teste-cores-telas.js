@@ -27,6 +27,12 @@ const CONFERE = () => {
   const lum = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(c.r) + .7152 * f(c.g) + .0722 * f(c.b); };
   const todos = [], anda = r => r.querySelectorAll('*').forEach(e => { todos.push(e); if (e.shadowRoot) anda(e.shadowRoot); }); anda(document);
   const naTela = e => { const b = e.getBoundingClientRect(); if (b.width < 2 || b.height < 2 || b.right < 0 || b.left > W || b.bottom < 0 || b.top > H) return false; const x = Math.min(W - 2, Math.max(1, b.left + b.width / 2)), y = Math.min(H - 2, Math.max(1, b.top + b.height / 2)); let t = document.elementFromPoint(x, y); while (t && t.shadowRoot) { const i = t.shadowRoot.elementFromPoint(x, y); if (!i || i === t) break; t = i; } return !!t && (t === e || e.contains(t) || t.contains(e)); };
+  // o esquema das 14 cores (Diego, 26/12): os cinzas são azulados e o amarelo é um só. Bandeiras e fotos ficam de fora
+  const CINZA = (c, onde) => { const x = cor(c); if (!x || x.a < .1) return; const mx = Math.max(x.r, x.g, x.b), mn = Math.min(x.r, x.g, x.b);
+    if (mx - mn < 9 && mx > 70 && mx < 238) out.push('cinza sem azul ' + c + ' em ' + onde);
+    if (x.r > 150 && x.g > 120 && x.b < x.r * .75 && x.g < x.r && x.g > x.r * .6 && !(x.r === 239 && x.g === 197 && x.b === 94)) out.push('outro amarelo ' + c + ' em ' + onde);
+    if (x.r === 126 && x.g === 140 && x.b === 161) out.push('letra de apoio antiga em ' + onde); };
+  todos.forEach(e => { if (e.closest('svg') || e.tagName === 'SELECT' || !naTela(e)) return; const s = getComputedStyle(e), n = e.tagName.toLowerCase() + '.' + String(e.className).slice(0, 30); CINZA(s.backgroundColor, 'fundo ' + n); if (parseFloat(s.borderTopWidth)) CINZA(s.borderTopColor, 'borda ' + n); });
   todos.forEach(e => {
     if (e.closest('svg') || /^(IMG|SCRIPT|STYLE|BR|HTML|HEAD|LINK|META|CANVAS)$/.test(e.tagName)) return; const s = getComputedStyle(e); if (s.visibility === 'hidden' || +s.opacity < .3) return;
     const b = e.getBoundingClientRect(), f = cor(s.backgroundColor), nome = e.tagName.toLowerCase() + '.' + String(e.className).slice(0, 30);
@@ -34,6 +40,7 @@ const CONFERE = () => {
     const g = s.backgroundImage; if (/gradient/.test(g) && b.width * b.height > 900) { const l = (g.match(/rgba?\([^)]*\)/g) || []).map(cor).filter(c => c && c.a > .5 && lum(c) > .55); if (l.length && naTela(e)) out.push('degradê claro: ' + nome); }
     const tx = [...e.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim(); if (!tx || !naTela(e)) return;
     if (/US\$|undefined|NaN/.test(tx)) out.push('texto: ' + tx.slice(0, 40));
+    CINZA(s.color, 'letra ' + tx.slice(0, 20));
     if (s.fontFamily && /Plex|Inter|mono/i.test(s.fontFamily.split(',')[0])) out.push('letra de outro padrão: ' + s.fontFamily.split(',')[0] + ' em ' + tx.slice(0, 20));
     let q = e, fundo = null; while (q && !fundo) { const c = cor(getComputedStyle(q).backgroundColor); if (getComputedStyle(q).backgroundImage !== 'none') break; if (c && c.a > .9) fundo = c; q = q.parentElement; }
     const c = cor(s.color); if (fundo && c && c.a > .5) { const a = lum(c), z = lum(fundo), k = (Math.max(a, z) + .05) / (Math.min(a, z) + .05); if (k < 3) out.push('letra apagada (' + k.toFixed(1) + '): ' + tx.slice(0, 24)); }
@@ -66,6 +73,10 @@ const FALAR = () => { const r = document.querySelector('#ag5').shadowRoot, i = r
     for (const W of [402, 375]) { const { p, ctx } = await abrir(comPorta(b), [W, W === 375 ? 667 : 777], { conta: true, nome: 'Diego', calmo: 1, hora: '17:30', mexe: F => { F.cotacao.observadoEm = '2026-12-21T17:00:00-03:00'; }, semAoVivo: 1 });
       for (const f of ['', 'Fechou às 17h00, última taxa recebida', 'Fechou segunda às 17h', 'Última taxa às 14h25, sem conexão', 'Última taxa às 8h25, antes da abertura']) { const r = await p.evaluate(TOCA, f && await p.evaluate(x => window.TELAS.curtoTm(x), f)); ok(!r.toca && r.frase, `Detalhe ${W}: "${r.frase}" não encosta no $pot`); }
       await ctx.close(); }
+    for (const [onde, js] of [['no gráfico da Agora', "[...document.querySelector('#ag5').shadowRoot.querySelectorAll('button')].filter(e => /Mudar|Marcar/.test(e.innerText) && e.getClientRects().length)[0].click()"], ['na folha de Alertas', "x.folhaAlerta(); setTimeout(() => [...document.querySelector('#ag5').shadowRoot.querySelectorAll('.mx button')].filter(e => /Mudar/.test(e.innerText))[0].click(), 700)"]]) {
+      const { p, ctx } = await abrir(comPorta(b), [402, 777], C); await chama(p, js); await p.waitForTimeout(1900);
+      const r = await p.evaluate(() => { const e = [...document.querySelector('#ag5').shadowRoot.querySelectorAll('#ok')].filter(x => x.getClientRects().length)[0]; return e && [e.innerText, getComputedStyle(e).backgroundColor]; }); ok(r && /Me avise/.test(r[0]) && r[1] === 'rgb(239, 197, 94)', 'Detalhe: "Me avise nesse preço" amarelo ' + onde + ': ' + r); if (PASTA) await p.screenshot({ path: path.join(PASTA, 'aviso-' + onde.replace(/[^\wÀ-ú]+/g, '-') + '.png') });
+      const c = await p.evaluate(CONFERE); ok(!c.filter(x => /cinza|amarelo|apoio/.test(x)).length, 'Detalhe: cores do esquema ' + onde + ' ' + c.filter(x => /cinza|amarelo|apoio/.test(x)).slice(0, 3).join('; ')); await ctx.close(); }
     const { p, ctx } = await abrir(comPorta(b), [402, 777], C); await chama(p, "x.irPara('mesa')"); await p.waitForTimeout(900);
     ok(await p.evaluate(() => { const e = document.querySelector('.sw.mini'), s = e && getComputedStyle(e); return !e || /, 0\)$/.test(s.borderTopColor) || !parseFloat(s.borderTopWidth); }), 'Detalhe: $pot pequeno sem moldura');
     await chama(p, TELAS['dado do dia']); await p.waitForTimeout(900); const t = await p.evaluate(() => document.querySelector('#folha').innerText); ok(/Focus/.test(t) && !/Copom sobe/.test(t), 'Detalhe: Focus sem "Copom sobe a Selic"'); await ctx.close(); };
