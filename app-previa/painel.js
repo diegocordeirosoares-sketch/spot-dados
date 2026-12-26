@@ -388,7 +388,9 @@
   // nenhuma bolinha vazia: "Olá, Diego". A foto fica só neste aparelho (spot-foto), não vai para o servidor.
   function fotoEu() { try { var f = localStorage.getItem('spot-foto') || ''; return /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(f) ? f : ''; } catch (e) { return ''; } }
   function pintarEu() {
-    var b = document.querySelector('.cab-eu'); if (!b) return; var f = fotoEu(), n = nomeDaPessoa();
+    var b = document.querySelector('.cab-eu'); if (!b) return; var n = nomeDaPessoa();
+    if (document.body.classList.contains('ag5')) { b.className = b.className.replace(/ ?(com-foto|duas)/g, ''); b.textContent = n ? 'Olá, ' + nomeEu() : ''; b.setAttribute('aria-label', b.textContent); b.tabIndex = -1; return; }
+    var f = fotoEu();
     b.classList.toggle('com-foto', !!f); b.classList.remove('duas');
     b.innerHTML = f ? '<img src="' + f + '" alt="">' : '<span>' + (n ? 'Olá, <b>' + esc(n) + '</b>' : 'Olá!') + '</span>';
     b.setAttribute('aria-label', (n ? 'Olá, ' + n + '. ' : '') + 'Abrir o seu perfil');
@@ -5225,7 +5227,7 @@
     if (AG5_API) { try { var n = dadosAg5(), s = JSON.stringify(n); if (s !== AG5_SIG) { AG5_SIG = s; AG5_API.sinc(n); } } catch (e) { erroAg5(e); } contarRelogio(); return; }
     if (AG5_VEZ) return; AG5_VEZ = 1;
     SpotAgora.montar(ponteAg5).then(function (a) {
-      AG5_API = a; document.body.classList.add('ag5'); acertarAbaAg5(estado.aba); var viu = null; try { viu = localStorage.getItem('spot-inicio-visto'); } catch (e) {} if (viu && !document.querySelector('.sroda, .sent, .e3')) a.luz(1100); pintarAg5();
+      AG5_API = a; document.body.classList.add('ag5'); try { pintarEu(); } catch (e) {} acertarAbaAg5(estado.aba); var viu = null; try { viu = localStorage.getItem('spot-inicio-visto'); } catch (e) {} if (viu && !document.querySelector('.sroda, .sent, .e3')) a.luz(1100); pintarAg5();
     }).catch(erroAg5);
   }
   // a tela nova não abriu neste aparelho: fica a anterior, que está pronta por baixo
@@ -6885,7 +6887,7 @@
     f.querySelector('#pf-foto-ok').onclick = function () {
       var s = document.createElement('canvas'), ok = true; s.width = s.height = 240; pintar(s, 240);
       try { localStorage.setItem('spot-foto', s.toDataURL('image/jpeg', .86)); } catch (e) { ok = false; }
-      fim(); conta('perfil/foto'); pintarEu(); folhaConta(null, null, ok ? 'Pronto, sua foto já está no alto da Agora.' : 'Não consegui guardar a foto neste celular.');
+      fim(); conta('perfil/foto'); pintarEu(); folhaConta(null, null, ok ? AG5_API ? 'Pronto, sua foto já aparece no menu.' : 'Pronto, sua foto já está no alto da Agora.' : 'Não consegui guardar a foto neste celular.');
     };
   }
   // 22/12 (Diego): trocar o e-mail da conta. Código no e-mail NOVO; o @, os alertas e o resto continuam

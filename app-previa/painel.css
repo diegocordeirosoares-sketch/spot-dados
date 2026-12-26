@@ -4460,3 +4460,8 @@ body.ag5 .aviso-g .ag-leve[data-ag-fim]{display:none}
 body.ag5 .sw .spot-n{left:-12px;top:8px}
 body.ag5 .aviso-g .ag-tit{text-wrap:balance}
 body.ag5-menu .sw,body.ag5-menu .ag3-balao{visibility:hidden!important}
+/* 26/12 (Diego): em todas as abas, o menu na marca da Mesa e, à direita, só o nome da pessoa. "Falar com a Mesa" está no menu */
+body.em-web.ag3.ag5 .popup-header .cab-falar,body.em-web.ag3.ag5 .popup-header .cab-dia{display:none!important}
+body.em-web.ag3.ag5 .popup-header .cab-eu{display:block!important;max-width:170px;margin-left:auto;padding:0 4px;border:0;background:none;color:#EAEEF5;font:500 15px/44px ManropeV,Manrope,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+/* o amarelo é só do alerta: sem o ponto de perfil incompleto na marca */
+body.ag5 .marca-bt.pf-incompleto:after{display:none}

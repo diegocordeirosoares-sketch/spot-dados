@@ -54,7 +54,7 @@
     };
 
     /* ---------- telas ---------- */
-    const topo = () => `<div class="topo"><button data-a="menu" aria-label="Abrir o menu da Mesa de Câmbio"><img class="m" src="${IMG}marca-mesa.png" alt="Mesa de Câmbio"></button><button class="eu" data-a="menu" aria-label="Abrir o menu">${D.foto ? `<img class="e" src="${D.foto}" alt="">` : D.nome ? `<span>Olá, ${limpo(D.nome.split(' ')[0])}</span>` : ''}</button></div>`;
+    const topo = () => `<div class="topo"><button data-a="menu" aria-label="Abrir o menu da Mesa de Câmbio"><img class="m" src="${IMG}marca-mesa.png" alt="Mesa de Câmbio"><svg class="st" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 4.6l3 3 3-3"/></svg></button><span class="eu">${D.nome ? `Olá, ${limpo(D.nome.split(' ')[0])}` : ''}</span></div>`;
     const fato = (x, i, im) => `<button class="fl${im && i === lido ? ' on' : ''}" data-f="${i}">${im ? `<img src="${limpo(x.foto)}" alt="">` : `<time>${limpo(x.h)}</time>`}<span><b>${limpo(x.t)}</b><small>${im ? limpo(x.h) + ' · ' : ''}${limpo(x.o)}${x.e ? ` · <span class="${x.c || ''}">${limpo(x.e)}</span>` : ''}</small></span>${x.n ? `<i>${limpo(x.n)}</i>` : IR}</button>`;
     const cartao = () => {
       if (!D.conta && !D.rascunho) return `<div class="cv sem"><button class="a" data-a="valor"><p><span>Meu objetivo</span></p><b>Tem um valor em mente?</b><small>Eu mostro quanto ele dá em reais e o que muda a cada dia.</small></button><div class="r"><span>${D.alerta ? `Te aviso quando chegar a <span class="al">${n3(D.alerta)}</span>` : 'Quer um aviso de preço?'}</span><button data-a="alerta"${D.alerta ? '' : ' class="mk"'}>${D.alerta ? 'Mudar' : 'Marcar'}</button></div></div>`;

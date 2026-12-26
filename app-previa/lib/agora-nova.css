@@ -814,3 +814,6 @@ b,strong{font-weight:500}
 :host(.larga) .va{top:24px!important;bottom:24px!important;height:auto!important;border-radius:30px;overflow:hidden}:host(.larga) .va[aria-hidden="false"]{box-shadow:0 0 0 100vmax rgba(4,8,16,.6)}
 /* o que rola some atrás da barra: sem isto sobrava um pedaço de texto cortado embaixo dela */
 .app.outra nav.vid{box-shadow:inset 0 1px 0 var(--ln),0 34px 0 12px #08090D!important}
+/* 26/12 (Diego): o menu fica só na marca da Mesa; à direita, só o nome. A foto de quem pôs uma aparece no menu, em Meu perfil */
+.eu9{display:block;width:26px;height:26px;border-radius:50%;object-fit:cover}
+.zo.semfoto{min-height:44px}

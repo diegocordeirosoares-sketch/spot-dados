@@ -16,7 +16,7 @@ const abreMenu = async (p, aba, por) => { if (aba) { await p.locator('#ag5 .app 
   const b = await chromium.launch(), fila = [];
   for (const [aba, nome] of [[0, 'Agora'], [1, 'Mesa'], [2, 'Agenda']]) for (const it of ITENS) fila.push([aba, nome, it]);
   const um = async () => { while (fila.length) { const [aba, nome, [k, tem, onde]] = fila.shift(); try {
-    const { p, ctx } = await abrir(b, [390, 763], F); p.setDefaultTimeout(5000); await abreMenu(p, aba, '#eu');
+    const { p, ctx } = await abrir(b, [390, 763], F); p.setDefaultTimeout(5000); await abreMenu(p, aba, '#logo');
     ok(await p.locator('#ag5 .mx [data-k]').count() === 6 && !(await p.locator('.pn-lin').count()), `${nome}: abre o menu novo, com os 6 itens`);
     const rot = (await p.locator(`#ag5 .mx [data-k="${k}"]`).innerText()).split('\n')[0]; await p.click(`#ag5 .mx [data-k="${k}"]`); await p.waitForTimeout(900);
     const t = await visivel(p, onde); ok(tem.test(t) && !(NAO[k] && NAO[k].test(t)), `${nome}: "${rot}" abre o que promete (${t.trim().replace(/\s+/g, ' ').slice(0, 60)})`);
@@ -24,5 +24,15 @@ const abreMenu = async (p, aba, por) => { if (aba) { await p.locator('#ag5 .app 
     if (onde === 'dentro') { await p.click('#ag5 .mx [data-x]'); await p.waitForTimeout(500); ok(!(await p.locator('#ag5 .mx').count()), `${nome}: "${rot}" fecha no X`); }
     ok(!p.erros.length, `${nome}: "${rot}" sem erro ${p.erros.join('|')}`); await ctx.close();
   } catch (e) { ok(false, `${nome} ${k}: ` + e.message.split('\n')[0]); } } };
-  await Promise.all([um(), um(), um()]); await b.close(); console.log(falhas ? falhas + ' falha(s)' : 'Menu: tudo certo'); process.exit(falhas ? 1 : 0);
+  // Diego, 26/12: o menu abre só pela marca; à direita, só o nome, sem foto e sem abrir nada. Vale em todas as abas e telas
+  const alto = async () => { for (const [n, t, touch] of [['iPhone', [390, 763], true], ['iPad', [1210, 834], true], ['Mac', [1280, 800], false], ['iPhone sem nome', [390, 763], true]]) { const sem = /sem nome/.test(n), { p, ctx } = await abrir(b, t, Object.assign({}, F, { touch, nome: sem ? '' : F.nome }));
+    for (const i of [0, 1, 2]) { const r = await p.evaluate(async i => { const R = document.querySelector('#ag5').shadowRoot, L = R.querySelector('#larga'), T = L.hidden ? R.querySelector('.app') : L.shadowRoot, W = innerWidth, espera = ms => new Promise(f => setTimeout(f, ms));
+        [...T.querySelectorAll('nav button')].filter(b => /^(Agora|Mesa|Agenda|Plano)$/.test(b.innerText.trim()))[i].click(); await espera(500);
+        const raizes = [document, R, L.shadowRoot].filter(Boolean), vis = e => { const c = e.getBoundingClientRect(); return e.getClientRects().length && c.top < 62 && c.bottom > 6 && c.left > W / 2 && getComputedStyle(e).visibility !== 'hidden'; }, topo = L.hidden && i ? [document] : [L.hidden ? R : L.shadowRoot];
+        const nomes = topo.flatMap(r => [...r.querySelectorAll('#eu,.eu,.cab-eu')]).filter(vis), fotos = topo.flatMap(r => [...r.querySelectorAll('.zt img,.topo img,.popup-header img,.cab-falar')]).filter(vis);
+        nomes.forEach(e => e.click()); await espera(300); const abriu = raizes.some(r => r.querySelector('.mx')) || !!document.querySelector('#folha.aberta'); return { nome: nomes.map(e => e.textContent.trim()).join('|'), fotos: fotos.length, abriu }; }, i);
+      ok(r.nome === (sem || n === 'Mac' ? '' : 'Olá, Diego') && !r.fotos && !(await p.locator('#ag5 .mx').count()), `${n}, aba ${i + 1}: à direita só "${r.nome}", sem foto e sem menu ${JSON.stringify(r)}`); }
+    if (!/iPhone/.test(n)) { await p.evaluate(() => [...document.querySelector('#ag5').shadowRoot.querySelector('#larga').shadowRoot.querySelectorAll('[data-a="menu"]')].filter(e => e.getClientRects().length)[0].click()); await p.waitForTimeout(600); ok(await p.locator('#ag5 .mx [data-k]').count() === 6 && await p.evaluate(() => [...document.querySelector('#ag5').shadowRoot.querySelector('#larga').shadowRoot.querySelectorAll('[data-a="menu"]')].filter(e => e.getClientRects().length).length) === 1, n + ': o menu abre pela marca, e só por ela'); }
+    await ctx.close(); } };
+  await Promise.all([um(), um(), um(), alto().catch(e => ok(false, 'alto: ' + e.message.split('\n')[0]))]); await b.close(); console.log(falhas ? falhas + ' falha(s)' : 'Menu: tudo certo'); process.exit(falhas ? 1 : 0);
 })();
