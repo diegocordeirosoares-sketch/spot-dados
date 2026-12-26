@@ -938,6 +938,10 @@
     return li.length ? '<ul class="ag4-fatos">' + semQuebra(li.join('')) + '</ul>' : '';
   }
   function fatosNaTela() { return [].map.call(document.querySelectorAll('#p-agora .ag4-fatos li:not([hidden])'), function (l) { return l.dataset.fato; }); }
+  function semEstadoAg5(t) {
+    var s = t.replace(/^\s*<b>Dólar (de lado|em alta|em queda|fechou em alta|fechou em queda)\.<\/b>\s*/, '').replace(/^\s*(O )?dólar (está |segue |opera |fechou )?(de lado|em alta|em baixa|em queda)[.:]\s+/i, '');
+    return s ? s.charAt(0).toUpperCase() + s.slice(1) : t;
+  }
   function porQueAg3(d) {
     var an = analiseAg3(d); if (an.a) return '<p class="ag3-mot-f ag3-an" data-ag3-analise="' + esc(an.a.em) + '">' + esc(an.a.texto) + '</p>';
     var nota = an.virou ? '<p class="ag3-an-nota">O dólar mudou depois das ' + esc(horaAnalise(an.virou)) + '.</p>' : '';
@@ -5143,6 +5147,8 @@
     var mot = document.createElement('div'); mot.innerHTML = porQueAg3(d);
     var li = mot.querySelectorAll('li'), par = mot.querySelectorAll('p');
     r.mot = (li.length ? Array.prototype.map.call(li, function (x) { return x.innerHTML; }).join(' ') : Array.prototype.map.call(par, function (x) { return x.innerHTML; }).join(' ')).replace(/US\$/g, 'USD');
+    // 26/12 (Diego): o quadro do pé já diz se o dólar está em alta, em baixa ou de lado; aqui o texto começa pelo motivo
+    r.mot = semEstadoAg5(r.mot);
     var feitos = fatosDoDia(d).filter(function (f) { return !f.alerta; }), px = ctxConversa(d, {}).proximo, st = slidesAgendaAg3(d, 6), vis = lerVistosWeb().concat(vistosAg5().fatos || []);
     r.volta = (function () { var u = proximoUtil(hoje); return u.amanha ? 'amanhã' : /^(sábado|domingo)$/.test(u.nome) ? 'no ' + u.nome : 'na ' + u.nome; })();
     var pxs = st.map(function (x) { return x.ev; }), p1 = pxs[0], qd = function (e) { var k = F.dataISO(e.em), n = Math.round((new Date(k + 'T12:00:00Z') - new Date(hoje + 'T12:00:00Z')) / 864e5); return n === 0 ? '' : n === 1 ? 'amanhã' : n < 7 ? diaCurtoAg5(k) : dataBR(k); };
@@ -8624,7 +8630,7 @@
     if (CONTA.em) return; // contando para um dado: a antena mostra o relógio
     // 18/12 noite (Diego): na tela simples, com o $pot ao lado da taxa grande, a antena fica com o "$" (sem a placa repetida)
     var soCifrao = telaSimples() && estado.aba === 'agora' && !!svg.closest('.as-dolar, .as-entenda');
-    SpotDesenho.antena(svg, spot.prefixo, !soCifrao && c && c.valor != null ? F.num(c.valor, c.casas || 3) : '', sentido); // 11/12 (Diego): a taxa continua na cabeça do $pot
+    SpotDesenho.antena(svg, spot.prefixo, !soCifrao && c && c.valor != null ? F.num(c.valor, AG5 ? 3 : c.casas || 3) : '', sentido); // 11/12 (Diego): a taxa continua na cabeça do $pot
   }
   function cicloPlacar() {
     if (!spot || timerPlacar) return;

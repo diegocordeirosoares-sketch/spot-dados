@@ -135,3 +135,15 @@ position:relative;overflow:hidden;background:linear-gradient(#0B1322,#060A13 60%
 .T .cv .v{display:flex;align-items:baseline}.T .cv .v .dt9{margin-left:auto;align-self:flex-start;padding-left:12px;text-align:right;font-size:13px;line-height:16px;font-weight:450;letter-spacing:0;color:var(--c)}.T .cv .v .dt9 .fol{display:block;width:38px;margin-left:auto;border-radius:9px;overflow:hidden;background:rgba(231,235,242,.13);text-align:center;color:var(--t)}.T .cv .v .dt9 .fol u{display:block;font-size:12px;line-height:15px;font-weight:450;text-decoration:none;background:rgba(231,235,242,.17)}.T .cv .v .dt9 .fol b{display:block;font-size:17px;line-height:22px;font-weight:550;letter-spacing:0;color:inherit}.T .cv .v .dt9 small{display:block;font-size:13px;line-height:16px;font-weight:450;letter-spacing:0;margin:3px 0 0}.T .cv .v .dt9.sem{align-self:center;font-size:14px;font-weight:500;color:#A9C9EA}
 .duop .cv .v{font-size:34px}.T.duop .cv .v .dt9{padding-left:8px}
 .T .cv .a p{white-space:nowrap}.T .cv .a p b{font-size:1em}
+
+/* 26/12 (Diego): o cartão do valor também diz o que é, e o $pot volta a se mexer */
+.T .cv{position:relative;overflow:visible;min-width:0}.mac .agora{padding-top:36px}.mac .agora .gr{height:max(250px,calc(100vh - 148px))}.T .cv>.r:last-child{border-radius:0 0 22px 22px}
+.etq{position:absolute;z-index:3;top:-12px;left:20px;height:22px;padding:0 9px;border-radius:7px;background:#2B384E;box-shadow:inset 0 0 0 1px rgba(200,220,250,.11);font-size:12.5px;line-height:22px;font-weight:600;color:#D5DCE7;white-space:nowrap;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+.T .sp svg{animation:p9flutua 4.200s ease-in-out infinite}
+.T .sp .spot-casco{transform-box:fill-box;transform-origin:50% 100%;animation:p9respira 3.200s ease-in-out infinite}
+.T .sp .spot-olhos{transform-box:fill-box;transform-origin:50% 50%;animation:p9olha 11s ease-in-out infinite}
+}
+@keyframes p9flutua{0%,100%{transform:none}25%{transform:translateY(-2.500px) rotate(-1.500deg)}50%{transform:translateY(-5px)}75%{transform:translateY(-2.500px) rotate(1.500deg)}}
+@keyframes p9respira{0%,100%{transform:none}50%{transform:scale(1.018,.982)}}
+@keyframes p9olha{0%,14%,30%,44%,62%,73%,100%{transform:none}17%,27%{transform:translate(-13px,3px)}20.600%,51%,86%{transform:translate(0,0) scaleY(.12)}22%{transform:translate(-13px,3px)}47%,50%,52.500%,59%{transform:translate(13px,-3px)}76%,83%{transform:translate(9px,4px)}88%{transform:none}}
