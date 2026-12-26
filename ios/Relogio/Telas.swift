@@ -39,6 +39,8 @@ struct Moldura<C: View>: View {
             VStack(alignment: .leading, spacing: 0) { conteudo }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .padding(.leading, p(10)).padding(.trailing, p(14))
+                // o pé fica livre da curva do vidro, mas sem o vão que a Apple reserva
+                .padding(.bottom, -max(0, g.safeAreaInsets.bottom - p(14)))
                 .overlay(alignment: .topLeading) {
                     HStack(spacing: p(5)) {
                         SpotPequeno(imagem: imagem, largura: p(26))
@@ -46,7 +48,7 @@ struct Moldura<C: View>: View {
                     }
                     .frame(width: g.size.width * 0.56, height: p(26), alignment: .leading)
                     .padding(.leading, p(14))
-                    .offset(y: -g.safeAreaInsets.top / 2 - p(9))
+                    .offset(y: -g.safeAreaInsets.top / 2 - p(14))
                     .accessibilityElement(children: .combine)
                     .accessibilityAddTraits(.isHeader)
                 }

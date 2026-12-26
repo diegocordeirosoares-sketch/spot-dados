@@ -47,6 +47,12 @@ ok(monta(nil, s22, 5.65, hoje, agora)!.valor == 5.667, "sem a taxa, vale o últi
 ok(monta(nil, nil, nil, nil, agora, r) == r, "sem rede, fica o que estava guardado")
 let sab = monta(taxa("5.649", "2026-12-23 17:59:00"), serie("2026-12-23", [("09:00", 5.65), ("17:58", 5.649)]), 5.655, ["edicao": ["data": "2026-12-23"], "resumo": "Dólar caiu 0,10%", "atualizadoEm": "2026-12-23T18:05:00-03:00"], D("2026-12-26T10:00:00-03:00"))!
 ok(sab.variacaoPct < 0 && sab.motivo?.texto == "Dólar caiu 0,10%." && sab.rotuloHora(D("2026-12-26T10:00:00-03:00")) == "Fechou em 23/12", "fim de semana mostra o último pregão, com a data")
+// 26/12: a fonte mexeu em 24/12, dia sem pregão; vale a edição de 23/12, com a variação publicada
+let natal = monta(taxa("5.649", "2026-12-24 12:00:00"), serie("2026-12-24", [("09:00", 5.649), ("17:55", 5.649)]), 5.649,
+  ["edicao": ["data": "2026-12-23"], "cotacao": ["valor": 5.649, "fechamentoAnterior": 5.655, "observadoEm": "2026-12-23T17:00:00-03:00"],
+   "fechamento": ["data": "2026-12-23", "itens": [["id": "usd", "variacaoPct": -0.10]]], "resumo": "Dólar caiu 0,10%",
+   "serie": [["em": "2026-12-23T09:04:00-03:00", "valor": 5.655], ["em": "2026-12-23T17:00:00-03:00", "valor": 5.649]]], D("2026-12-26T10:00:00-03:00"))!
+ok(natal.variacaoPct == -0.10 && natal.pontos.count == 2 && natal.rotuloHora(D("2026-12-26T10:00:00-03:00")) == "Fechou em 23/12", "feriado mostra o último pregão, igual ao iPhone")
 var comAnalise = hoje; comAnalise["analises"] = [["em": "2026-12-22T13:00:00-03:00", "texto": "Resposta da Mesa."], ["em": "2026-12-22T18:05:00-03:00", "texto": "Como fechou.", "fechamento": true]]
 let s2 = serie("2026-12-22", [("09:00", 5.652), ("13:00", 5.664), ("14:20", 5.667)])
 ok(monta(taxa("5.668", "2026-12-22 14:24:40"), s2, 5.65, comAnalise, agora)!.motivo?.texto == "Resposta da Mesa.", "a resposta da Mesa vem antes do dado")

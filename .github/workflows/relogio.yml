@@ -54,19 +54,16 @@ jobs:
             abrir "$D" $T-1-dolar -exemplo YES -tela 0; abrir "$D" $T-2-valor -exemplo YES -tela 1; abrir "$D" $T-3-porque -exemplo YES -tela 2
             abrir "$D" $T-4-sem-valor -exemplo YES -semValor YES -tela 1
             abrir "$D" $T-5-mostrador -exemplo YES -mostrador YES
+            abrir "$D" $T-8-aviso -exemplo YES -aviso YES
             abrir "$D" $T-6-de-verdade -tela 0; sleep 6; foto "$D" $T-6-de-verdade; abrir "$D" $T-7-porque-de-verdade -tela 2
           done
-          # aviso de preço de verdade, com o app fechado
-          xcrun simctl privacy "$G" grant notifications $W || true
-          abrir "$G" descarte -exemplo YES -tela 1; rm -f saida/descarte.png; xcrun simctl terminate "$G" $W || true
-          echo '{"aps":{"alert":{"title":"Dólar a R$ 5,780","body":"Passou do seu alerta de R$ 5,780. Toque para ver o dia."},"category":"spot-preco","sound":"default"}}' > /tmp/a.json
-          xcrun simctl push "$G" $W /tmp/a.json || true; sleep 2; foto "$G" 46-8-aviso-a; sleep 3; foto "$G" 46-8-aviso-b
           # iPhone e relógio juntos: o que a pessoa anotou chega ao pulso
-          I=$(escolher iOS 'iPhone 1[78] Pro$')
-          xcrun simctl shutdown all; xcrun simctl pair "$G" "$I" || true; xcrun simctl boot "$I"; xcrun simctl boot "$G"; xcrun simctl bootstatus "$I" -b; xcrun simctl bootstatus "$G" -b
+          I=$(xcrun simctl list pairs -j | python3 -c "import json,sys;print([p['phone']['udid'] for p in json.load(sys.stdin)['pairs'].values() if p['watch']['udid']=='$G'][0])")
+          xcrun simctl shutdown all; xcrun simctl boot "$I"; xcrun simctl boot "$G"; xcrun simctl bootstatus "$I" -b; xcrun simctl bootstatus "$G" -b
           xcrun simctl install "$I" $APP; xcrun simctl uninstall "$G" $W || true; xcrun simctl install "$G" $APP/Watch/SpotRelogio.app
-          xcrun simctl launch "$G" $W; sleep 5; xcrun simctl launch "$I" $B -relogioExemplo YES; sleep 25; xcrun simctl launch "$I" $B; sleep 5
-          abrir "$G" 46-9-veio-do-iphone -tela 1
+          xcrun simctl launch "$G" $W; sleep 30; xcrun simctl launch "$I" $B -relogioExemplo YES; sleep 60; foto "$I" iphone-junto
+          abrir "$G" 46-9-veio-do-iphone -tela 1; sleep 30; foto "$G" 46-9-veio-do-iphone
+          xcrun simctl terminate "$I" $B; xcrun simctl launch "$I" $B -relogioExemplo YES; sleep 30; foto "$G" 46-9-veio-do-iphone-b
           xcrun simctl list pairs > saida/pares.txt
       - name: Guardar no branch
         if: ${{ always() && github.event_name == 'push' }}

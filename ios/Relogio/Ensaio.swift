@@ -22,17 +22,28 @@ enum Ensaio {
         Guarda.meu = m.meu
     }
     @ViewBuilder static var sobreposicao: some View {
+        if UserDefaults.standard.bool(forKey: "aviso") {
+            ZStack {
+                Color.black.ignoresSafeArea()
+                ScrollView {
+                    VStack(spacing: 10) {
+                        VistaAviso(titulo: "Dólar a R$ 5,780", texto: "Passou do seu alerta de R$ 5,780. Toque para ver o dia.", meu: Modelo.unico.meu)
+                        Button("Falar com a Mesa") { Modelo.unico.falarComAMesa() }
+                    }
+                }
+            }
+        }
         if UserDefaults.standard.bool(forKey: "mostrador"), let d = Modelo.unico.dia {
             ZStack {
                 Color.black.ignoresSafeArea()
                 VStack(spacing: 14) {
-                    MostradorRetangular(d: d).frame(width: 176, height: 60).padding(8).background(Tom.quadro, in: RoundedRectangle(cornerRadius: 16))
+                    MostradorRetangular(d: d).frame(width: Medida.largura * 0.82, height: 60).padding(8).background(Tom.quadro, in: RoundedRectangle(cornerRadius: 16))
                     HStack(spacing: 8) {
                         Group {
                             MostradorCirculo(numero: Formatar.numero(d.valor, casas: 3), nome: "dólar")
                             MostradorCirculo(numero: "5,780", nome: "aviso", cor: Tom.aviso)
-                            SpotPequeno(imagem: d.imagem, largura: 36)
-                        }.frame(width: 50, height: 50).background(Tom.quadro, in: Circle())
+                            SpotPequeno(imagem: d.imagem, largura: 34)
+                        }.frame(width: Medida.largura * 0.24, height: Medida.largura * 0.24).background(Tom.quadro, in: Circle())
                     }
                 }
             }

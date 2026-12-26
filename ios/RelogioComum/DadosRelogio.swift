@@ -173,26 +173,47 @@ enum Leitura {
         else if let u = s?.pontos.last { valor = u.valor; em = u.em; pct = nil }   // taxa que foge mais de 3% da linha do dia não entra
         else { return antes }
         if em > agora { em = agora }
-        let dia = iso(em), h = objeto(hoje)
+        let h = objeto(hoje), cot = h?["cotacao"] as? [String: Any]
         let edicao = (h?["edicao"] as? [String: Any])?["data"] as? String
+        // fim de semana e feriado: vale o último pregão, o mesmo que o iPhone mostra, e não uma cotação solta de um dia
+        // em que a bolsa não abriu (25/12: a fonte ainda mexia em 24/12, sem pregão, e a variação saía 0,00%)
+        if let e = edicao, iso(em) != iso(agora), iso(em) != e, let v = Fonte.numero(cot?["valor"]), v > 1, v < 20,
+           let q = (cot?["observadoEm"] as? String).flatMap({ data($0) }), iso(q) == e {
+            let fe = h?["fechamento"] as? [String: Any]
+            let usd = fe?["data"] as? String == e ? ((fe?["itens"] as? [[String: Any]]) ?? []).first { $0["id"] as? String == "usd" } : nil
+            let b = Fonte.numero(cot?["fechamentoAnterior"])
+            let daEdicao = ((h?["serie"] as? [[String: Any]]) ?? []).compactMap { x -> Ponto? in
+                guard let n = Fonte.numero(x["valor"]), n > 1, let d = (x["em"] as? String).flatMap({ data($0) }) else { return nil }
+                return Ponto(em: d, valor: n)
+            }.sorted { $0.em < $1.em }
+            let p = s?.dia == e ? s!.pontos : daEdicao
+            var r = DiaDoDolar(valor: v, em: q, base: b, variacaoPct: Fonte.numero(usd?["variacaoPct"]) ?? b.map { (v / $0 - 1) * 100 } ?? 0, pontos: p, motivo: nil, audio: nil, audioEm: nil)
+            r.motivo = motivo(h!, dia: e, valor: v, base: b, pontos: p, agora: agora)
+            comAudio(&r, diego, antes)
+            return r
+        }
+        let dia = iso(em)
         var pontos = s?.dia == dia ? s!.pontos : (antes.flatMap { iso($0.em) == dia ? $0.pontos : nil } ?? [])
         if let u = pontos.last, em.timeIntervalSince(u.em) > 30 { pontos.append(Ponto(em: em, valor: valor)) }
 
         var base = fechamento
-        if base == nil, edicao == dia { base = Fonte.numero((h?["cotacao"] as? [String: Any])?["fechamentoAnterior"]) }
+        if base == nil, edicao == dia { base = Fonte.numero(cot?["fechamentoAnterior"]) }
         if base == nil, let a = antes, iso(a.em) == dia { base = a.base }
         if let b = base, abs(valor / b - 1) > 0.08 { base = nil }
         if let b = base { pct = (valor / b - 1) * 100 }
 
         var r = DiaDoDolar(valor: valor, em: em, base: base, variacaoPct: pct ?? 0, pontos: pontos, motivo: nil, audio: nil, audioEm: nil)
         r.motivo = h == nil ? antes?.motivo : motivo(h!, dia: dia, valor: valor, base: base, pontos: pontos, agora: agora)
+        comAudio(&r, diego, antes)
+        return r
+    }
+    private static func comAudio(_ r: inout DiaDoDolar, _ diego: Data?, _ antes: DiaDoDolar?) {
         if let g = objeto(diego) {
             if let a = g["audio"] as? [String: Any], let u = (a["url"] as? String).flatMap(URL.init(string:)),
                u.scheme == "https", u.host == "app.mesadecambio.com.br" {
                 r.audio = u; r.audioEm = (a["em"] as? String).flatMap { data($0) }
             }
         } else { r.audio = antes?.audio; r.audioEm = antes?.audioEm }
-        return r
     }
 
     static func taxaEm(_ q: Date, _ pontos: [Ponto]) -> Double? {
