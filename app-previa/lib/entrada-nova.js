@@ -197,7 +197,7 @@
 
   var CSS = [
     '@font-face{font-family:"Manrope E3";font-weight:200 800;font-style:normal;font-display:swap;src:url(fontes/manrope-variavel.woff2) format("woff2")}',
-    '.e3{--t:#F3F6FB;--c:#A3AFC0;--c3:#7E8CA1;--al:#EFC55E;--br:#6FA8DC;--s1:#0F1A2C;--s2:#1A2840;--b0:#0B1322;--b1:#060A13;--bt:#2F6BA8;--ln:rgba(200,220,250,.1);--m1:cubic-bezier(.3,1.25,.4,1);--m2:cubic-bezier(.2,.85,.25,1);--e3f:"Manrope E3",Manrope;',
+    '.e3{--t:#F3F6FB;--c:#A3AFC0;--c3:#8E9BB0;--al:#EFC55E;--br:#6FA8DC;--s1:#0F1A2C;--s2:#1A2840;--b0:#0B1322;--b1:#060A13;--bt:#2F6BA8;--ln:rgba(200,220,250,.1);--m1:cubic-bezier(.3,1.25,.4,1);--m2:cubic-bezier(.2,.85,.25,1);--e3f:"Manrope E3",Manrope;',
     'position:fixed;inset:0;z-index:2000;overflow:hidden;overflow:clip;color:var(--t);background:linear-gradient(var(--b0),var(--b1) 60%);font:450 15px/1.4 var(--e3f),-apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums;word-spacing:.07em;text-align:left;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-text-size-adjust:100%;color-scheme:dark;transition:opacity .42s}',
     '.e3.e3-sai{opacity:0;pointer-events:none}',
     '.e3 :where(*){box-sizing:border-box;margin:0;padding:0;min-width:0;letter-spacing:inherit;font-family:inherit}',
@@ -464,7 +464,7 @@
         var W = g.clientWidth, H = g.clientHeight; if (!W || !H) return;
         var y = function (v) { return 16 + (HI - v) / (HI - LO) * (H - 32); }, XB = W - 62, x = function (i) { return 16 + i / (LINHA.length - 1) * (XB - 30); }, t = Math.min(HI, Math.max(LO, S.t)), yt = y(t), yp = y(T), perto = Math.abs(yt - yp) < 27;
         var d = LINHA.map(function (v, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); }).join(''), cor = (LINHA[0] > T) === !S.rec ? '#79D9A0' : '#EE7C7C';
-        g.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">' + (op.mes ? '<text x="16" y="' + (H - 12) + '" font-size="12" fill="#7E8CA1" opacity="' + (yt > H - 34 ? 0 : 1) + '">Último mês</text>' : '') + '<path d="' + d + '" fill="none" stroke="' + cor + '" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="' + x(LINHA.length - 1) + '" cy="' + yp + '" r="4.5" fill="#fff"/>' +
+        g.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">' + (op.mes ? '<text x="16" y="' + (H - 12) + '" font-size="12" fill="#8E9BB0" opacity="' + (yt > H - 34 ? 0 : 1) + '">Último mês</text>' : '') + '<path d="' + d + '" fill="none" stroke="' + cor + '" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="' + x(LINHA.length - 1) + '" cy="' + yp + '" r="4.5" fill="#fff"/>' +
           '<text x="' + (W - 14) + '" y="' + (yp + (perto ? (yt > yp ? -9 : 17) : 4.5)) + '" text-anchor="end" font-size="13" font-weight="500" fill="#A3AFC0">' + n3(T) + '</text>' + (perto ? '' : '<text x="' + (W - 14) + '" y="' + (yp - 11) + '" text-anchor="end" font-size="12" fill="#A3AFC0">agora</text>') +
           '<path d="M16 ' + yt + 'H' + XB + '" stroke="#EFC55E" stroke-width="1.8" stroke-dasharray="6 5"/><rect x="' + (W - 66) + '" y="' + (yt - 14) + '" width="58" height="28" rx="14" fill="#EFC55E"/><text x="' + (W - 37) + '" y="' + (yt + 4.8) + '" text-anchor="middle" font-size="14" font-weight="550" fill="#1D1605">' + n3(S.t) + '</text></svg>';
       };

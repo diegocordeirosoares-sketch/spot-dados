@@ -1,0 +1,28 @@
+
+/* ---------- ajustes à mão, por cima do que foi gerado ---------- */
+/* a folha é um quadro só, como o menu da Mesa: sem caixa dentro de caixa; os campos e os cartões de dentro é que sobem de tom */
+body.ag5 #folha .folha{position:relative}
+body.ag5 #folha .folha,body.ag5 .ouvir .ou-folha{background:#0F1A2C;border:1px solid rgba(200,220,250,.1);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+body.ag5 #folha .folha>.ilha,body.ag5 #folha .fa3{background:none;border-color:transparent;box-shadow:none}
+body.ag5 #folha input[type=checkbox]{accent-color:#2F6BA8}
+body.ag5 #folha .pf-barra b:not(.ok):not(.on){background:#24344F}
+/* sem uma linha vazia só para o X: ele fica no canto, ao lado do título. Com a seta de voltar, a linha continua */
+body.ag5 #folha .fc-nav:has(>span:first-child:empty):not(:has(>b)){position:absolute;right:14px;top:14px;z-index:2;padding:0}
+body.ag5 #folha .folha:has(>.fc-nav:not(:has(>b))>span:first-child:empty)>.ilha{padding-top:22px}
+body.ag5 #folha .folha:has(>.fc-nav:not(:has(>b))>span:first-child:empty) :is(.pn-cab,.esc-conta>h3,.quem){padding-right:44px}
+body.ag5 #folha .fc-x,body.ag5 #folha .fc-volta,body.ag5 .ouvir .ou-x,body.ag5 .ouvir .ou-enviar{background:#1A2840;color:#E9EEF6}
+body.ag5 #folha .folha-ok{margin-top:14px}
+/* foto que some no fundo, sem linha de corte */
+body.ag5 #ag3-st .st-foto:not(.st-faixa){-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
+body.ag5 .me3-foto{-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+body.ag5 .me3-play::after{border-color:transparent transparent transparent #F3F6FB}
+/* o número de novidades não cobre o rosto do $pot */
+body.ag5 .sw .spot-n{left:-20px;top:2px}
+/* .mini também é nome de um botão com contorno: o $pot não tem moldura */
+body.ag5 .sw.mini{border-color:transparent}
+/* o objetivo é uma informação, não um botão */
+body.ag5 #folha .md-lado{background:#1A2840;border-color:transparent;color:#C9D6E6}
+/* respostas do $pot: a ação principal em azul, como no resto do app */
+body.ag5 .sr-menu .sr-acoes :is(a,button):not(.leve){background:#2F6BA8;color:#fff}
+body.ag5 .sr-menu .sr-folha{background:#0F1A2C;border:1px solid rgba(200,220,250,.1)}
+body.ag5 .sr-menu :is(.sr-ic,.sr-volta){background:#1A2840}
