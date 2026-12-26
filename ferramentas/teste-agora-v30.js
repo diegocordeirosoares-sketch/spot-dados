@@ -110,6 +110,7 @@ parte('nada cortado nem sobreposto nos iPhones', async b => {
       const nav = B('#nav'), fl = B('#fl2'), px = B('#prx'), mt = B('#mot'), av = nav.bottom <= innerHeight + 1; if (!av) out.push('barra fora'); const f = q('#prx').innerText ? px : mt, vis = q('#mais') && !q('#mais').hidden; if (f.bottom > fl.top + 2 && !vis) out.push('texto atrás do quadro ' + Math.round(f.bottom - fl.top));
       [...R.querySelectorAll('.zt *,.zq *,#ob *,nav *')].forEach(e => { if (!e.children.length && e.textContent.trim() && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden') { const b = e.getBoundingClientRect(); if (b.right > innerWidth + 1 || b.left < -1) out.push('fora: ' + e.textContent.slice(0, 20)); } });
       const pares = [['#tm', '#sp'], ['#vr', '#sp'], ['#hl', '#edob'], ['#pqh', '#duo']]; pares.forEach(([a, b]) => { const A = q(a) && q(a).getClientRects().length && B(a), C = q(b) && q(b).getClientRects().length && B(b); if (A && C && A.width && C.width && A.right > C.left + 1 && A.left < C.right && A.bottom > C.top + 6 && A.top < C.bottom - 6) out.push(a + ' encosta em ' + b); });
+      if (innerWidth === 440 && /Te aviso quando/.test(q('#ob').innerText) && !(fl.height > 200)) out.push('no Pro Max com aviso marcado o quadro de baixo não abriu sozinho');
       return out; });
     ok(!r.length && !p.erros.length, T.join('x') + ' ' + n + (r.length ? ': ' + r.slice(0, 4).join('; ') : '') + p.erros.join('|')); await ctx.close();
   }
