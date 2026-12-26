@@ -1,0 +1,32 @@
+ok conta em dólar
+ok quem paga: dólar caiu é bom
+ok a conta usa a taxa que está escrita na tela
+ok quem recebe: dólar caiu é ruim
+ok valor em reais compra mais dólar
+ok sem diferença
+ok anotado hoje mostra a hora
+ok sem valor não há conta
+ok dado torto vira não anotado
+ok o que o iPhone manda chega igual no relógio
+ok taxa lida do aviso
+ok frase do aviso
+ok variação contra o fechamento de ontem do servidor, não a da fonte
+ok a taxa de agora fecha a linha
+ok motivo é o último dado que já saiu
+ok taxa velha no pregão diz a hora
+ok fora do pregão diz quando fechou
+ok sem o servidor, usa o fechamento da edição
+ok taxa que foge 3% da linha do dia não entra
+ok sem a taxa, vale o último ponto do servidor
+ok sem rede, fica o que estava guardado
+ok fim de semana mostra o último pregão, com a data
+ok feriado mostra o último pregão, igual ao iPhone
+ok a resposta da Mesa vem antes do dado
+ok o dólar virou, a resposta sai
+ok depois do pregão, o fechamento
+ok fechamento até 18h05
+ok linha pela metade não vale como fechamento
+ok segunda volta para sexta
+ok áudio só do site da Mesa
+ok resposta torta não vira taxa
+TUDO CERTO

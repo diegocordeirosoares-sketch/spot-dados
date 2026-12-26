@@ -1,0 +1,16 @@
+-- watchOS 27.0 --
+    Apple Watch Series 12 (46mm) (24EFF48A-4BC4-43AC-880B-BCC4BFA6320C) (Shutdown) 
+    Apple Watch Series 12 (42mm) (6357CE79-7D78-4267-8166-791090C6152E) (Shutdown) 
+    Apple Watch Ultra 4 (49mm) (36F963A5-A4BF-4FA1-AFED-124D66623F9E) (Shutdown) 
+    Apple Watch SE 3 (44mm) (04D95A6F-6E4F-4282-8DE7-90ADA47FE451) (Shutdown) 
+    Apple Watch SE 3 (40mm) (77A5B8B7-349E-4E06-B9CA-E4A332F63679) (Shutdown) 
+-- watchOS 27.2 --
+    Apple Watch Series 12 (46mm) (DAB6EE4F-1553-4758-9364-7A955121EFFD) (Shutdown) 
+    Apple Watch Series 12 (42mm) (52B0C4B7-45FA-4E80-BD8B-6E492FC9FE99) (Shutdown) 
+    Apple Watch Ultra 4 (49mm) (5A203AE7-81F8-4824-B9CF-E520A37DAA15) (Shutdown) 
+    Apple Watch SE 3 (44mm) (F49D1830-2016-43A7-BA35-3D2B286E95D2) (Shutdown) 
+    Apple Watch SE 3 (40mm) (58D1E6B2-E434-47F1-9DC3-40D6927175A4) (Shutdown) 
+-- visionOS 27.0 --
+    Apple Vision Pro (CA15349B-3DB5-46DF-8A2C-58BE7C7E4EFD) (Shutdown) 
+-- visionOS 27.2 --
+    Apple Vision Pro (8F1B4A74-06E7-46D5-922C-FF4632ED4487) (Shutdown) 

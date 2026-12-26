@@ -1,0 +1,82 @@
+# App do $pot para Apple Watch: confere as contas, monta o relógio, abre no simulador e tira as fotos.
+# O envio ao TestFlight é o mesmo do iPhone (ios.yml): o relógio vai dentro do app.
+name: App do Apple Watch
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['ios/Relogio/**', 'ios/RelogioWidget/**', 'ios/RelogioComum/**', 'ios/TesteRelogio/**', 'ios/Spot/LigacaoRelogio.swift', 'ios/Compartilhado/Cotacao.swift', 'ios/project.yml', '.github/workflows/relogio.yml']
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: relogio-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  relogio:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode
+        run: |
+          X=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1); [ -n "$X" ] && sudo xcode-select -s "$X"
+          xcodebuild -version; xcodebuild -showsdks | grep -i watch || true
+          brew install xcodegen >/dev/null
+          mkdir -p saida
+      - name: Contas do relógio
+        run: |
+          swiftc ios/Compartilhado/Cotacao.swift ios/RelogioComum/DadosRelogio.swift ios/TesteRelogio/main.swift -o /tmp/teste-relogio
+          set -o pipefail; /tmp/teste-relogio | tee saida/contas.txt
+      - name: Simulador do Apple Watch
+        run: |
+          xcrun simctl list runtimes | grep -i watch || { echo "baixando o watchOS"; xcodebuild -downloadPlatform watchOS; }
+          xcrun simctl list devices available | grep -i -A12 watchos | tee saida/aparelhos.txt || true
+      - name: Montar o iPhone com o relógio dentro
+        run: |
+          cd ios && xcodegen generate && cd ..
+          xcodebuild -project ios/Spot.xcodeproj -scheme Spot -configuration Debug -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || true
+          grep -E "error:|BUILD|warning: .*Relogio" build.log | sort -u | tee saida/build.txt
+          test -d build/Build/Products/Debug-iphonesimulator/Spot.app/Watch/SpotRelogio.app/PlugIns/SpotRelogioWidget.appex
+          test -f build/Build/Products/Debug-iphonesimulator/Spot.app/Watch/SpotRelogio.app/PrivacyInfo.xcprivacy
+      - name: Montar como vai para a loja (sem assinar)
+        run: |
+          xcodebuild -project ios/Spot.xcodeproj -scheme Spot -configuration Release -destination 'generic/platform=iOS' \
+            -derivedDataPath build-loja CODE_SIGNING_ALLOWED=NO build > loja.log 2>&1 || true
+          grep -E "error:|BUILD" loja.log | sort -u | tee saida/loja.txt
+          A=build-loja/Build/Products/Release-iphoneos/Spot.app; test -d $A/Watch/SpotRelogio.app/PlugIns/SpotRelogioWidget.appex
+          for x in $A $A/Watch/SpotRelogio.app $A/Watch/SpotRelogio.app/PlugIns/SpotRelogioWidget.appex; do /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' -c 'Print :CFBundleShortVersionString' -c 'Print :CFBundleVersion' -c 'Print :UIDeviceFamily' $x/Info.plist | tr '\n' ' '; echo; done | tee -a saida/loja.txt
+      - name: Fotos
+        run: |
+          set -x
+          B=br.com.mesadecambio.spot; W=$B.watchkitapp; APP=build/Build/Products/Debug-iphonesimulator/Spot.app
+          escolher() { xcrun simctl list devices available -j | python3 -c "import json,sys,re;d=json.load(sys.stdin)['devices'];l=[x for k,v in d.items() if '$1' in k for x in v if re.search(sys.argv[1],x['name'])];print(l[-1]['udid'] if l else '')" "$2"; }
+          G=$(escolher watchOS '46mm'); P=$(escolher watchOS '4[0-2]mm')
+          foto() { xcrun simctl io "$1" screenshot "saida/$2.png"; }
+          abrir() { D=$1; N=$2; shift 2; xcrun simctl terminate "$D" $W || true; xcrun simctl launch "$D" $W "$@"; sleep 6; foto "$D" "$N"; }
+          for par in "$G:46" "$P:pequeno"; do D=${par%%:*}; T=${par##*:}; [ -n "$D" ] || continue
+            xcrun simctl boot "$D"; xcrun simctl bootstatus "$D" -b
+            xcrun simctl install "$D" $APP/Watch/SpotRelogio.app
+            [ "$T" = 46 ] && { xcrun simctl launch "$D" $W; sleep 12; }
+            abrir "$D" $T-1-dolar -exemplo YES -tela 0; abrir "$D" $T-2-valor -exemplo YES -tela 1; abrir "$D" $T-3-porque -exemplo YES -tela 2
+            abrir "$D" $T-4-sem-valor -exemplo YES -semValor YES -tela 1
+            abrir "$D" $T-5-mostrador -exemplo YES -mostrador grande; abrir "$D" $T-5-mostrador-pequenas -exemplo YES -mostrador pequenas
+            abrir "$D" $T-8-aviso -exemplo YES -aviso YES
+            abrir "$D" $T-6-de-verdade -tela 0; sleep 6; foto "$D" $T-6-de-verdade; abrir "$D" $T-7-porque-de-verdade -tela 2
+          done
+          # iPhone e relógio juntos: o que a pessoa anotou chega ao pulso
+          I=$(xcrun simctl list pairs -j | python3 -c "import json,sys;print([p['phone']['udid'] for p in json.load(sys.stdin)['pairs'].values() if p['watch']['udid']=='$G'][0])")
+          xcrun simctl shutdown all; xcrun simctl boot "$I"; xcrun simctl boot "$G"; xcrun simctl bootstatus "$I" -b; xcrun simctl bootstatus "$G" -b
+          xcrun simctl install "$I" $APP; xcrun simctl uninstall "$G" $W || true; xcrun simctl install "$G" $APP/Watch/SpotRelogio.app
+          xcrun simctl launch "$G" $W; sleep 30; xcrun simctl launch "$I" $B -relogioExemplo YES; sleep 60; foto "$I" iphone-junto
+          abrir "$G" 46-9-veio-do-iphone -tela 1; sleep 30; foto "$G" 46-9-veio-do-iphone
+          xcrun simctl terminate "$I" $B; xcrun simctl launch "$I" $B -relogioExemplo YES; sleep 30; foto "$G" 46-9-veio-do-iphone-b
+          xcrun simctl list pairs > saida/pares.txt
+      - name: Guardar no branch
+        if: ${{ always() && github.event_name == 'push' }}
+        run: |
+          tail -c 6000 build.log > saida/build-fim.log 2>/dev/null || true
+          rm -rf ios/previa-relogio && mkdir -p ios/previa-relogio && cp -R saida/. ios/previa-relogio/
+          git add ios/previa-relogio
+          git -c user.name=spot-ci -c user.email=ci@users.noreply.github.com commit -qm "Fotos do simulador do Apple Watch [skip ci]" || exit 0
+          git pull -q --rebase origin ${{ github.ref_name }} && git push -q origin HEAD:${{ github.ref_name }} || true

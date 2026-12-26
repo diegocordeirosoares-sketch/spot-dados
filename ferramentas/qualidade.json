@@ -252,6 +252,12 @@
       "web": true
     },
     {
+      "nome": "Apple Watch (projeto, $pot em toda tela, aviso, tom; 25/12)",
+      "cmd": "node ferramentas/teste-relogio.mjs",
+      "nivel": "critico",
+      "area": "relógio"
+    },
+    {
       "nome": "Distribuição das telas nas imagens de compartilhar (nada repete a capa, sem tela solta, menos telas; 15/12)",
       "cmd": "node ferramentas/teste-distribuicao-telas.js",
       "nivel": "critico",
