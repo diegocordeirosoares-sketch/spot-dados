@@ -1313,6 +1313,7 @@
       fala = e.fecha ? 'Às 17h eu conto como foi o dia.' : 'É isso que vem por aí.';
       bts = '<button type="button" class="st-bt st-claro" data-st-agenda>Ver a Agenda</button><button type="button" class="st-bt" data-st-fechar>Fechar</button>';
     }
+    corpo = telaUSD(corpo);
     var fundoFx = !!(foto && foto.faixa) && (pgs ? pgs[pg].pad < 100 : innerHeight < 700);
     st.el.classList.toggle('st-com-faixa', !!(foto && foto.faixa) && !fundoFx);
     st.el.classList.toggle('st-com-foto', foto && foto.url ? (foto.faixa ? 'faixa' : true) : false);
@@ -2593,7 +2594,7 @@
         (e.resultado && e.fonte ? '<span class="vm-fonte">' + esc(e.fonte) + ' · Resultado</span>' : '') +
         (!feito ? eEuHTML(e, 'ag-' + e.id) : '') + '</div></article>';
     }
-    var html = blocoAviso(d) + '<h1 class="sec vm-tit">Agenda <i>·</i> Vem aí</h1><p class="sub">Horário de Brasília' + (deHoje.length ? ' · ' + deHoje.length + (deHoje.length === 1 ? ' evento hoje' : ' eventos hoje') : '') + '</p>'; // 16/12 (Diego): a data já está no alto, não repete
+    var html = blocoAviso(d) + '<h1 class="sec vm-tit">' + (AG5 ? 'Agenda' : 'Agenda <i>·</i> Vem aí') + '</h1><p class="sub">Horário de Brasília' + (deHoje.length ? ' · ' + deHoje.length + (deHoje.length === 1 ? ' evento hoje' : ' eventos hoje') : '') + '</p>'; // 16/12 (Diego): a data já está no alto, não repete
     if (prox) {
       var t = new Date(prox.em), ehHoje = F.dataISO(prox.em) === hojeISO, cd = ehHoje ? contagem(t - agora) : diaRot(F.dataISO(prox.em));
       html += '<article class="vm-dest" id="vm-prox"><div class="vm-dest-h"><span>Próximo</span>' + pais(prox) + '<span class="cd">' + I.relogio + esc(cd || '') + '</span></div>' +
@@ -2630,7 +2631,7 @@
       playerHTML(le.audioUrl, le.audioUrl ? (le.audioTitulo || 'Ouça a leitura do Diego') : 'Áudio da Mesa', le.audioDuracao) +
       '<p class="leitura-txt">' + glossar(esc(le.texto || 'A leitura do dia ainda não saiu.')) + '</p>' +
       '<button type="button" class="vm-link" data-ir-consulta>' + (I.info || '') + '<span><b>Dados para consulta</b><small>Fechamento, PTAX e No Radar</small></span>' + SETA_D + '</button>' + RODAPE_ABA;
-    $('#p-vem').innerHTML = html;
+    $('#p-vem').innerHTML = telaUSD(html);
     ligarPlayer($('#p-vem .player'));
   }
   document.addEventListener('click', function (e) {
@@ -2670,7 +2671,7 @@
     html += '</div><div><div class="sec-h" id="leitura"><h2>Leitura do Diego</h2></div>' +
       playerHTML(le.audioUrl, le.audioUrl ? (le.audioTitulo || 'Ouça a leitura do Diego') : 'Áudio da Mesa', le.audioDuracao) +
       '<p class="leitura-txt">' + glossar(esc(le.texto || 'A leitura do dia ainda não saiu.')) + '</p>' + RODAPE_ABA + '</div></div>';
-    $('#p-vem').innerHTML = html;
+    $('#p-vem').innerHTML = telaUSD(html);
     ligarPlayer($('#p-vem .player'));
   }
   function mmss(s) { s = Math.round(s || 0); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
@@ -2953,7 +2954,7 @@
     }
     var fd = estado.fechDia && guard[estado.fechDia] ? estado.fechDia : datas[0];
     var fe = (fd && guard[fd]) || d.fechamento || { itens: [] }, te = d.termometros || { itens: [] };
-    var html = blocoAviso(d) + '<h1 class="sec">Consulta</h1><p class="sub">Cotações e indicadores de referência</p><div class="duas"><div>' +
+    var html = blocoAviso(d) + (AG5 ? '<h1 class="sec">Cotações</h1><p class="sub">Fechamento, PTAX e o radar do dia</p>' : '<h1 class="sec">Consulta</h1><p class="sub">Cotações e indicadores de referência</p>') + '<div class="duas"><div>' +
       '<div class="sec-h"><h2>Fechamento</h2>' + seletorData(datas, fe.data, hj) + '</div>' + (fe.aviso ? '<p class="fech-aviso">' + esc(fe.aviso) + '</p>' : '') + '<div class="linhas">';
     fe.itens.filter(visivel).forEach(function (it, i) { html += linha(it, i === 0); });
     html += '</div>';
@@ -2976,7 +2977,7 @@
       html += '<div class="obs"><h3>Observações · só para o Diego</h3><ul>' + obs.map(function (o) { return '<li>' + esc(o) + '</li>'; }).join('') + '</ul></div>';
     }
     html += RODAPE + '</div></div>';
-    pn.innerHTML = html;
+    pn.innerHTML = telaUSD(html);
     if (tinhaVolta) pn.insertAdjacentElement('afterbegin', tinhaVolta);
   }
   document.addEventListener('change', function (e) {
@@ -2999,6 +3000,14 @@
   var MESES_LONGOS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
   function diaExtenso(data) { var dt = new Date(data + 'T12:00:00-03:00'); return SEMANA_LONGA[dt.getUTCDay()] + ', ' + (+data.slice(8, 10)) + ' de ' + MESES_LONGOS[+data.slice(5, 7) - 1]; }
   function periodoExtenso(a, b) { var ma = +a.slice(5, 7), mb = +b.slice(5, 7); return (+a.slice(8, 10)) + (ma !== mb ? ' de ' + MESES_LONGOS[ma - 1] : '') + ' a ' + (+b.slice(8, 10)) + ' de ' + MESES_LONGOS[mb - 1]; }
+  // telas novas escrevem USD (Diego); os textos compartilhados continuam com US$
+  function telaUSD(h) { return AG5 ? String(h).replace(/US\$/g, 'USD') : h; }
+  // o que o Diego publicou naquele dia. Em feriado o diego.json traz só o aviso do feriado: ele se soma ao último pregão, sem apagar
+  function diegoDoDia(data) {
+    var g = data === hojeData(estado.dados) ? estado.dados.diego : null, h = EXTRA.diegoDias[data] || null;
+    if (!g || !h || !g.data || g.data === data) return g || h;
+    return { data: data, audio: g.audio || h.audio, textos: (h.textos || []).concat(g.textos || []) };
+  }
   function hojeData(d) { return d._dataHoje || d.edicao.data; }
   function urlVideo(v) { return urlSegura(v && v.url); }
   // vídeo enviado pelo gerencial: arquivo no próprio site (toca aqui dentro); o link do Instagram/YouTube fica opcional
@@ -3058,7 +3067,7 @@
     var out = (EXTRA.videos || []).filter(function (v) { if (!temVideo(v)) return false; var dv = F.dataISO(v.em); return dv === data || (ultimo && dv > data); }).map(function (v) {
       return { tipo: 'video', id: 'vd-' + v.id, em: v.em, titulo: v.titulo || 'Vídeo do Diego', capa: capaVideo(v), dur: v.duracao || '', v: v };
     });
-    var a = data === hojeData(estado.dados) ? estado.dados.diego && estado.dados.diego.audio : (EXTRA.diegoDias[data] || {}).audio;
+    var a = (diegoDoDia(data) || {}).audio;
     if (a && a.url && a.em) out.push({ tipo: 'audio', id: 'au-' + (a.id || data), em: a.em, titulo: a.titulo || 'Áudio do Diego', dur: a.duracaoSeg ? mmss(a.duracaoSeg) : '', a: a });
     return out.sort(function (x, y) { return new Date(x.em) - new Date(y.em); });
   }
@@ -3469,7 +3478,8 @@
 
   // ---------- aba Mesa: vitrine de vídeos + feed por dia ----------
   function textosDoDia(data) {
-    var dg = data === hojeData(estado.dados) ? estado.dados.diego : EXTRA.diegoDias[data];
+    // 26/12: em feriado e fim de semana o diego.json já é de outro dia; os textos do último pregão vêm do histórico
+    var dg = diegoDoDia(data);
     // dias anteriores chegam crus: o título de expectativa de dado ganha "· expectativa" aqui também (14/12)
     return (dg && dg.textos || []).filter(function (t) { return t && t.titulo; }).map(function (t) {
       var tc = window.SpotDados && SpotDados.tituloClaro ? SpotDados.tituloClaro(t) : t.titulo; if (tc === t.titulo) return t;
@@ -4537,7 +4547,7 @@
     }).join('') : '<p class="fl-vazio">Nada marcado neste dia.</p>';
     html += '</section><button type="button" class="vm-link" data-ir-consulta><span><b>Fechamentos e indicadores</b><small>Fechamento, PTAX e No Radar</small></span>' + SETA_D + '</button>' + RODAPE;
     var rl = $('#rolagem'), naMesa = rl && !p.hidden, y0 = naMesa ? rl.scrollTop : 0;
-    p.innerHTML = '<div class="me3">' + html + '</div>';
+    p.innerHTML = '<div class="me3">' + telaUSD(html) + '</div>';
     if (naMesa && y0) rl.scrollTop = y0;
     if (EM_WEB) setTimeout(guiaMesa, 0);
   }
@@ -4548,7 +4558,7 @@
     var pr = proximoDia(d);
     function diaRot(iso) { var nd = Math.round((new Date(iso + 'T12:00:00-03:00') - new Date(hojeISO + 'T12:00:00-03:00')) / 864e5), pp = F.partesBR(iso + 'T12:00:00-03:00'); return nd === 0 ? 'Hoje' : nd === 1 ? 'Amanhã' : maiuscula(pp.weekday.replace('-feira', '')); }
     function pais(e) { return e.pais ? '<span class="vm-pais">' + bandeira(e.pais, 16) + esc(PAIS[e.pais] || e.pais) + '</span>' : ''; }
-    var html = blocoAviso(d) + '<h1 class="sec vm-tit">Agenda <i>·</i> Vem aí</h1><p class="sub">Horário de Brasília</p>';
+    var html = blocoAviso(d) + '<h1 class="sec vm-tit">' + (AG5 ? 'Agenda' : 'Agenda <i>·</i> Vem aí') + '</h1><p class="sub">Horário de Brasília</p>';
     if (sl.length) {
       var e0 = sl[0].ev, ehHoje = F.dataISO(e0.em) === hojeISO, cd = ehHoje ? contagem(new Date(e0.em) - agora) : diaRot(F.dataISO(e0.em));
       html += '<button type="button" class="vm3-dest" data-ag3-st="' + esc(sl[0].k) + '" data-ag3-ag="1"><span class="vm3-dh"><span>Próximo</span>' + pais(e0) + '<span class="cd">' + I.relogio + esc(cd || '') + '</span></span>' +
@@ -4572,7 +4582,7 @@
         (fr ? '<em>' + fr.map(function (x) { return x.t != null ? esc(x.t) : '<strong>' + esc(x.n) + '</strong>'; }).join('') + '</em>' : !e.resultado ? '<em>Aguardando o resultado</em>' : '') + '</span>' + SETA_D + '</button>';
     }).join('') + '</section>';
     html += '<button type="button" class="vm-link" data-ir-consulta>' + (I.info || '') + '<span><b>Dados para consulta</b><small>Fechamento, PTAX e No Radar</small></span>' + SETA_D + '</button>' + RODAPE_ABA;
-    $('#p-vem').innerHTML = '<div class="vm3">' + html + '</div>';
+    $('#p-vem').innerHTML = '<div class="vm3">' + telaUSD(html) + '</div>';
     if (EM_WEB) setTimeout(guiaMesa, 0);
   }
   document.addEventListener('click', function (e) {
@@ -4737,7 +4747,7 @@
     // 10/12 (Diego): abrir e fechar uma notícia (ou a cotação nova de cada minuto) refazia a lista e a tela pulava para
     // o início. A lista é refeita no mesmo lugar: guarda a rolagem da tela e dos cartões e devolve depois.
     var rl = $('#rolagem'), naMesa = rl && !p.hidden, y0 = naMesa ? rl.scrollTop : 0, mc0 = p.querySelector('.mesa-cards'), x0 = mc0 ? mc0.scrollLeft : 0;
-    p.innerHTML = '<div>' + html + '</div>';
+    p.innerHTML = '<div>' + telaUSD(html) + '</div>';
     if (naMesa && y0) { rl.scrollTop = y0; requestAnimationFrame(function () { if (Math.abs(rl.scrollTop - y0) > 2) rl.scrollTop = y0; }); }
     var mc1 = p.querySelector('.mesa-cards'); if (mc1 && x0) mc1.scrollLeft = x0;
     if (AG2 && mc1) { var pts = p.querySelectorAll('.mesa-pontos i'), sinc = function () { var w = mc1.firstElementChild ? mc1.firstElementChild.getBoundingClientRect().width + 10 : 1, k = Math.round(mc1.scrollLeft / w); pts.forEach(function (q, j) { q.classList.toggle('on', j === k); });
@@ -5000,6 +5010,8 @@
   // O desenho mora em lib/agora-nova.js, numa área isolada por cima da tela. Aqui fica só a ponte: o dia pronto para mostrar e o
   // que cada toque faz. As telas antigas da Agora e do Meu objetivo continuam prontas por baixo e voltam com spot-agora = 'v3'.
   var AG5 = AG3 && !!window.SpotAgora && (function () { try { return localStorage.getItem('spot-agora') !== 'v3'; } catch (e) { return true; } })();
+  // o app inteiro no azul da Agora nova (painel-azul.css, gerado por ferramentas/gera-azul.py); a Agora anterior usa as cores dela
+  if (!AG5) document.querySelectorAll('link[href*="painel-azul.css"]').forEach(function (x) { x.href = x.getAttribute('href').replace('painel-azul.css', 'painel.css'); });
   var AG5_API = null, AG5_VEZ = 0, ABAS_AG5 = ['agora', 'mesa', 'vem', 'meu'];
   // objetivo da tela nova ↔ o que o app já guarda (quem, objetivo, lado). "Outro recebimento" se reconhece pelo nome da conta
   var OBJ_AG5 = { 'Vou viajar': ['pessoa', 'viagem', 'paga'], 'Estudo fora': ['pessoa', 'estudo', 'paga'], 'Vou morar fora': ['pessoa', 'mudanca', 'paga'], 'Mando para a família': ['pessoa', 'familia', 'paga'],
@@ -5063,9 +5075,17 @@
       return { h: p.h, p: p.l.map(function (x) { return typeof x === 'string' ? x.replace(/\s*\|\s*/g, ' · ') : x[0] + ': ' + x[1]; }) };
     });
   }
+  // 26/12 (Diego: "você sumiu com o botão ler e ouvir"): em feriado, fim de semana ou antes da edição do dia, Ler e Ouvir
+  // seguem com a última edição e o último áudio (a tela mostra a data deles). Até 7 dias para trás.
+  function ultimosDiasAg5(d) {
+    var h = hojeData(d), lim = F.dataISO(new Date(new Date(h + 'T12:00:00-03:00').getTime() - 7 * 864e5).toISOString());
+    return [h].concat(Object.keys(EXTRA.diegoDias).filter(function (k) { return k < h && k >= lim; }).sort().reverse());
+  }
   function leituraAg5(d) {
-    var dia = hojeData(d), ts = textosDoDia(dia), por = function (re) { return ts.filter(function (t) { return re.test(t.tipo || ''); }).pop(); };
-    var t = por(/^fechamento$/) || por(/^expectativa$/); if (!t) return null;
+    var t = ultimosDiasAg5(d).map(function (dia) {
+      var ts = textosDoDia(dia), por = function (re) { return ts.filter(function (x) { return re.test(x.tipo || ''); }).pop(); };
+      return por(/^fechamento$/) || por(/^expectativa$/);
+    }).filter(Boolean)[0]; if (!t) return null;
     var ex = t.tipo === 'expectativa', em = t.publicadoEm || t.criadoEm, dest = null, ls = String(t.texto || '').split('\n');
     if (ex) ls.some(function (l, i) {
       if (!/^\*?destaque do dia/i.test(l.trim())) return false;
@@ -5130,8 +5150,8 @@
     if (lista2.length && lista2.every(function (e) { return qd(e) === qd(lista2[0]); })) r.prox2Tit = qd(lista2[0]) ? qd(lista2[0]).replace(/^./, function (x) { return x.toUpperCase(); }) : 'Ainda hoje';
     r.prox2 = lista2.map(function (e) { return { ch: 'ev:' + e.id, h: horaAg5(e.em), t: e.tit.replace(/US\$/g, 'USD'), x: r.prox2Tit === 'O que vem' ? (qd(e) || 'hoje').replace(/^./, function (x) { return x.toUpperCase(); }) : '' }; });
     // leitura e áudio do dia
-    r.exp = leituraAg5(d); var md = midiaDoDia(chDia).filter(function (m) { return m.tipo === 'audio'; }).pop();
-    r.audio = md && urlSegura(urlDoSite(md.a.url)) ? { id: md.id, url: urlDoSite(md.a.url), dur: md.a.duracaoSeg || 0, tit: tituloAudio(md.a), min: Math.round(horaNum(md.em) * 60), quando: diaPorExtensoAg5(md.em) } : null;
+    r.exp = leituraAg5(d); var md = ultimosDiasAg5(d).map(function (k) { return midiaDoDia(k).filter(function (m) { return m.tipo === 'audio'; }).pop(); }).filter(Boolean)[0];
+    r.audio = md && urlSegura(urlDoSite(md.a.url)) ? { id: md.id, url: urlDoSite(md.a.url), dur: md.a.duracaoSeg || 0, tit: tituloAudio(md.a), min: F.dataISO(md.em) === chDia ? Math.round(horaNum(md.em) * 60) : null, quando: diaPorExtensoAg5(md.em) } : null;
     r.sig = (r.exp ? r.exp.id : '') + '|' + (r.audio ? r.audio.id : ''); r.viu = r.sig === '|' || vistosAg5().sig === r.sig;
     // a pessoa: conta, aviso, histórico e checklist
     var v = contaAg5(), ra = v ? null : rascunhoAg5(); r.conta = null; r.rascunho = null;
@@ -5531,6 +5551,7 @@
       modo = 'clara';
       html = '<div class="fc-nav">' + (VOLTA_PAINEL ? '<button type="button" class="fc-volta" data-pn="painel" aria-label="Voltar ao menu">' + I_VOLTA + '</button>' : VOLTA_SPOT ? '<button type="button" class="fc-volta" data-volta-spot aria-label="Voltar ao menu do $pot">' + I_VOLTA + '</button>' : '<span></span>') + '<button type="button" class="fc-x" data-fechar aria-label="Fechar">' + I_X + '</button></div><div class="ilha ilha-form">' + html + '</div>';
     }
+    html = telaUSD(html);
     var f = $('#folha'); if (!f) { f = document.createElement('div'); f.id = 'folha'; document.body.appendChild(f); }
     var aberta = f.classList.contains('aberta') && !f.hidden;
     f.className = 'folha-fundo' + (modo === 'suspensa' ? ' suspensa' : modo === 'clara' ? ' clara' : modo === 'item' ? ' clara item' : '') + (aberta ? ' aberta' : '');
@@ -5590,6 +5611,7 @@
   }
   // 08/12 (Diego): com um alerta já criado, o botão Alertas abre só uma caixinha com o valor e "Alterar alerta"
   function caixaAlerta() {
+    if (AG5_API) { folhaAg5('alertas'); return; }
     conta('toque/alerta-caixa');
     var c = estado.dados && estado.dados.cotacao, atual = c && c.valor, ja = alertas();
     var linhas = ja.map(function (x, i) {
@@ -5619,6 +5641,7 @@
     return [0.4, 1, 2].map(function (p) { return { p: s * p, v: Math.round(cot * (1 + s * p / 100) * 1000) / 1000 }; });
   }
   function folhaAlerta3(editar) {
+    if (AG5_API) { folhaAg5('alertas'); return; }
     conta('toque/alerta-de-preco');
     var c = estado.dados && estado.dados.cotacao, atual = c && c.valor, A = window.SpotAvisos;
     var ja = alertas(), ed = typeof editar === 'number' && ja[editar] ? ja[editar] : null;
@@ -5697,6 +5720,7 @@
     };
   }
   function folhaAlerta(editar) {
+    if (AG5_API) { folhaAg5('alertas'); return; }
     if (AG3) return folhaAlerta3(editar);
     conta('toque/alerta-de-preco');
     var c = estado.dados && estado.dados.cotacao, atual = c && c.valor, A = window.SpotAvisos;
@@ -6305,14 +6329,14 @@
       var base = cot ? usdV * cot : null, iof = base != null ? base * t.iof / 100 : null;
       var linhas = [];
       if (base != null) {
-        linhas.push(['US$ ' + F.num(usdV, brl ? 0 : v % 1 ? 2 : 0) + ' a R$ ' + F.num(cot, 4), 'R$ ' + F.num(base, 2)]);
+        linhas.push([telaUSD('US$ ') + F.num(usdV, brl ? 0 : v % 1 ? 2 : 0) + ' a R$ ' + F.num(cot, 4), 'R$ ' + F.num(base, 2)]);
         linhas.push(['IOF' + (t.iof ? ' de ' + F.num(t.iof, t.iof % 1 ? 1 : 0) + '%' : ''), t.iof ? 'R$ ' + F.num(iof, 2) : 'Não incide']);
         linhas.push(['IR', t.ir ? 'Analisado caso a caso' : 'Não incide']);
       }
       var total = base != null ? base + (t.paga ? iof : -iof) : null;
       $('#calc-res').innerHTML = base == null ? '<p class="folha-sub">Cotação indisponível agora.</p>' :
         '<dl>' + linhas.map(function (l) { return '<div><dt>' + l[0] + '</dt><dd>' + l[1] + '</dd></div>'; }).join('') + '</dl>' +
-        (brl ? '<div class="calc-total"><span>' + (t.paga ? 'Você compra' : 'Em dólar') + '</span><b>US$ ' + F.num(usdV, 0) + '</b></div>'
+        (brl ? '<div class="calc-total"><span>' + (t.paga ? 'Você compra' : 'Em dólar') + '</span><b>' + telaUSD('US$ ') + F.num(usdV, 0) + '</b></div>'
           : '<div class="calc-total"><span>' + (t.paga ? 'Você paga' : 'Você recebe') + '</span><b>R$ ' + F.num(total, 2) + '</b></div>');
       var msg = 'Olá, Diego! Vim pelo $pot e quero orientação sobre uma operação.\n' + t.t + ': ' + (brl ? 'R$ ' + F.num(v, 0) : 'US$ ' + F.num(v, v % 1 ? 2 : 0)) + '.' + (cot ? '\nSimulei no app com o dólar a R$ ' + F.num(cot, 4) + '.' : '');
       $('#calc-wa').href = linkWhats(msg);
@@ -6538,7 +6562,7 @@
       } else h += '<button class="md-novo" type="button" data-md-form="ops">+ Registrar operação</button>';
     }
     if (!so) h += '<p class="folha-nota">' + notaGuarda(meuDolar.aba === 'ops' ? 'ops' : '') + '</p>';
-    var md = f.querySelector('#md'); md.innerHTML = h; var mdSp = md.querySelector('.md-spot svg'); if (mdSp) spotVivo(mdSp, 'md-');
+    var md = f.querySelector('#md'); md.innerHTML = telaUSD(h); var mdSp = md.querySelector('.md-spot svg'); if (mdSp) spotVivo(mdSp, 'md-');
     var sel = function (attr) { var b = md.querySelector('[' + attr + '].on'); return b ? b.getAttribute(attr) : null; };
     md.querySelectorAll('.md-seg button').forEach(function (b) { b.onclick = function () { b.parentNode.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
     var ok = md.querySelector('#f-ok');
@@ -6748,6 +6772,11 @@
       AG3 && window.SpotConvite ? ['convidar', 'Convidar alguém', 'Em seu nome', '<circle cx="9.5" cy="8.5" r="3.5"/><path d="M3 19.5c.6-3.4 3.2-5 6.5-5s5.9 1.6 6.5 5M18.5 8v6M15.5 11h6"/>', ''] : null,
       ['falar', 'Falar com a Mesa', 'WhatsApp', ICONES.falar, '']
     ].filter(Boolean);
+  }
+  // 26/12 (Diego: "muita coisa está despadronizada"): contato e alertas abrem sempre na folha nova, de qualquer tela
+  function folhaAg5(qual) {
+    var f = $('#folha'), aberta = f && !f.hidden; if (aberta) fecharFolha();
+    setTimeout(function () { AG5_API.abre(qual, estado.aba === 'agora' || estado.aba === 'meu' ? null : document.querySelector('[data-painel]')); }, aberta ? 320 : 0);
   }
   function folhaPainel() {
     // 26/12: um menu só no app inteiro. Na Mesa, na Agenda e no "Voltar" do perfil abre o mesmo menu da Agora nova
@@ -7624,7 +7653,7 @@
         (estado.limparHist ? '<div class="mu3-limpar"><span>Apagar o histórico?</span><button type="button" data-mu-limpar="nao">Cancelar</button><button type="button" class="sim" data-mu-limpar="sim">Apagar</button></div>' : '<button type="button" class="mu3-limpar-b" data-mu-limpar="1">Limpar histórico</button>') : '') +
       '</section><p class="folha-nota mu-nota">' + notaGuarda('alerta') + '</p>' + RODAPE_ABA;
     var rlM = $('#rolagem'), y0M = rlM && !pn.hidden && estado.aba === 'meu' ? rlM.scrollTop : 0;
-    pn.innerHTML = h;
+    pn.innerHTML = telaUSD(h);
     if (y0M) rlM.scrollTop = y0M;
     try { var sp = pn.querySelector('.mu3-spot'); sp.innerHTML = SpotDesenho.svg('mu3-'); var sv = sp.querySelector('svg'); SpotDesenho.aplicar(sv, 'mu3-', { olhos: 'neutral', etiqueta: null, legenda: '' }); figuraNaCabeca(sv, 'mu3-', tipoMeu()); } catch (x) {}
   }
@@ -7738,7 +7767,7 @@
     // 17/12 (Diego, TestFlight): marcar uma etapa da checklist fazia a tela pular. Redesenhar a aba não mexe na rolagem:
     // a tela fica onde estava (no iPhone, o botão tocado some com o redesenho e a página podia correr)
     var rlM = $('#rolagem'), y0M = rlM && !pn.hidden && estado.aba === 'meu' ? rlM.scrollTop : 0;
-    pn.innerHTML = h;
+    pn.innerHTML = telaUSD(h);
     if (y0M) { rlM.scrollTop = y0M; var segura = function () { if (estado.aba === 'meu' && Math.abs(rlM.scrollTop - y0M) > 2) rlM.scrollTop = y0M; }; requestAnimationFrame(segura); setTimeout(segura, 120); }
     if (estado.aba === 'meu') try { figuraMeu(true); } catch (e) {}
   }
@@ -7832,6 +7861,7 @@
   }, true);
 
   function folhaContato() {
+    if (AG5_API) { folhaAg5('falar'); return; } // 26/12: um "Falar com a Mesa" só, o do menu novo
     conta('toque/falar-com-a-mesa'); usou('contato');
     if (!window.SPOT_FORM_CONTATO) {
       abrirFolha(cartaoDiego() + '<a class="folha-ok folha-wa" href="' + esc(linkWhats(msgContato())) + '" target="_blank" rel="noopener"><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 20.4l1.3-4.3A8.6 8.6 0 1 1 8.1 19.3z" fill="#25D366"/><path fill="#fff" d="M9.2 8.6c.2-.5.5-.5.8-.5h.4c.2 0 .3.1.4.3l.6 1.5c.1.2 0 .4-.1.5l-.4.5c-.1.1-.1.3 0 .4.6 1 1.4 1.7 2.4 2.2.2.1.3.1.4 0l.5-.6c.1-.2.3-.2.5-.1l1.5.7c.2.1.3.2.3.4 0 .5-.2 1.1-.7 1.4-.5.3-1.3.5-2.6 0-2.1-.8-3.6-2.4-4.3-4-.4-.9-.3-1.7-.1-2.2z"/></svg>Chamar no WhatsApp</a>' +
@@ -8786,8 +8816,8 @@
       { id: 'mim', ic: ICONES.mim, t: 'E para mim', s: nomeLado ? 'seu lado: ' + nomeLado : 'conte o seu lado',
         abrir: function () { return { titulo: 'E para mim', sub: nomeLado ? 'seu lado: ' + nomeLado : '', html: '<p class="sr-txt">' + respostaParaMim(d) + '</p><div class="sr-acoes"><button type="button" data-lado-sr>' + (p ? 'Trocar meu lado' : 'Contar o meu lado') + '</button><button type="button" class="leve" data-ir-sr>Ver o que vem aí</button></div>',
           ligar: function (c, fechar) { c.querySelector('[data-lado-sr]').onclick = function () { fechar(); setTimeout(function () { telaInicial(true); }, 260); }; c.querySelector('[data-ir-sr]').onclick = function () { fechar(); irPara('vem'); }; } }; } },
-      { id: 'vem', ic: ICONES.vem, t: 'Vem aí', s: pd ? 'próximo às ' + horaDe(pd.em) + ': ' + semEmoji(pd.titulo) : 'agenda dos próximos dados', acao: function () { irPara('vem'); } },
-      { id: 'consulta', ic: ICONES.consulta, t: 'Consultas', s: 'fechamento, PTAX e No Radar', acao: function () { irPara('consulta'); } },
+      { id: 'vem', ic: ICONES.vem, t: AG5 ? 'Agenda' : 'Vem aí', s: pd ? 'próximo às ' + horaDe(pd.em) + ': ' + semEmoji(pd.titulo) : 'agenda dos próximos dados', acao: function () { irPara('vem'); } },
+      { id: 'consulta', ic: ICONES.consulta, t: AG5 ? 'Cotações de referência' : 'Consultas', s: 'fechamento, PTAX e No Radar', acao: function () { irPara('consulta'); } },
       { id: 'diego', ic: ICONES.diego, t: 'Textos do Diego', s: 'leitura do dia, na Mesa', acao: function () { irPara('mesa'); } },
       { id: 'vencs', ic: ICONES.vencs, t: 'Meus vencimentos', s: vs.length ? vs.length + (vs.length === 1 ? ' anotado' : ' anotados') + ' · próximo ' + dataBR(vs[0].data) : 'nenhum anotado',
         abrir: function () {

@@ -145,7 +145,7 @@
     // e o alerta de preço podia disparar (e sumir) com um valor de horas atrás
     window.SPOT_VIVA = x.viva || null;
     window.__diego = x.dg || null;
-    var s = document.createElement('script'); s.src = 'painel.js?v=140p55';
+    var s = document.createElement('script'); s.src = 'painel.js?v=140p56';
     s.onload = function () { carregado = true; if (x.d) SpotDados.injetar(x.d, x.dg || null, x.viva); if (pendente) { var y = pendente; pendente = null; entregar(y); } };
     document.body.appendChild(s);
   }
@@ -224,8 +224,9 @@
     })).then(function (lista) {
       var novo = {};
       lista.forEach(function (x) {
+        if (x[2]) extra.diegoDias[x[0]] = x[2]; // os textos valem mesmo quando o arquivo de preços do dia ainda não saiu
         if (!x[1]) return;
-        extra.dias[x[0]] = x[1]; if (x[2]) extra.diegoDias[x[0]] = x[2];
+        extra.dias[x[0]] = x[1];
         novo[x[0]] = { d: x[1], dg: x[2] || null };
       });
       // dias passados não mudam: ficam no aparelho (só os últimos 22)
