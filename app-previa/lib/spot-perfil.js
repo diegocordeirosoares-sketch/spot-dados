@@ -75,6 +75,35 @@
     return true;
   }
 
+  // ---------- entrar com o e-mail (26/12): a conta ou este celular? ----------
+  function lerJSON(t, v) { try { return JSON.parse(t) || v; } catch (e) { return v; } }
+  function contasDe(d) { var l = lerJSON(d && d['spot-vencs'], []); return Array.isArray(l) ? l.filter(Boolean) : []; }
+  function alertasDe(d) { var l = lerJSON(d && d['spot-alertas'], []); return Array.isArray(l) ? l.filter(Boolean) : []; }
+  function temObjetivo(d) { return !!(d && (lerJSON(d['spot-perfil'], {}).lado || contasDe(d).length || alertasDe(d).length)); }
+  function ultimaMudanca(d) {
+    return Math.max.apply(null, [lerJSON(d['spot-perfil'], {}).em || 0].concat(contasDe(d).map(function (v) { return Math.max(v.em || 0, v.editadoEm || 0, v.fim || 0); }), alertasDe(d).map(function (a) { return a.criadoEm || 0; })));
+  }
+  // A conta manda. A exceção é a mesma pessoa voltando ao mesmo celular (as duas listas têm uma conta em comum) com algo mais
+  // novo aqui. Quando a conta manda, o que foi anotado neste celular antes de entrar vai para o histórico, com o alerta que tinha.
+  // Devolve true quando os dados da conta vieram para este celular
+  function juntar(dc) {
+    var loc = dadosLocais();
+    if (!dc || typeof dc !== 'object') return false;
+    var daConta = contasDe(dc), ids = daConta.map(function (v) { return v.id; }), daqui = contasDe(loc);
+    var minhas = daqui.some(function (v) { return ids.indexOf(v.id) >= 0; });
+    if (temObjetivo(loc) && (!temObjetivo(dc) || (minhas && ultimaMudanca(loc) >= ultimaMudanca(dc)))) {
+      CHAVES.forEach(function (k) { if (k !== 'spot-arroba' && loc[k] == null && typeof dc[k] === 'string') por(k, dc[k]); }); // só o que falta aqui (nome, última conta feita)
+      return false;
+    }
+    if (!Object.keys(dc).some(function (k) { return k !== 'spot-arroba' && CHAVES.indexOf(k) >= 0; })) return false;
+    var agora = Date.now(), al = alertasDe(loc).map(function (a) { return a.valor; }), p = lerJSON(loc['spot-perfil'], {}), sobra = daqui.filter(function (v) { return v.valor && ids.indexOf(v.id) < 0; });
+    sobra.forEach(function (v) { if (!v.fim) { v.fim = agora; if (al.length) v.alertas = al; if (!v.obj && p.objetivo && p.objetivo !== 'acompanha') v.obj = p.objetivo; } });
+    aplicarDados(dc);
+    if (dc['spot-alertas'] == null) por('spot-alertas', null); // o alerta daqui era do objetivo que saiu
+    if (sobra.length) por('spot-vencs', JSON.stringify(daConta.concat(sobra)));
+    return true;
+  }
+
   var SpotPerfil = {
     VERSAO_TERMOS: VERSAO_TERMOS,
     apelido: apelido,
@@ -130,9 +159,8 @@
         if (!j.ok) return j;
         por('spot-conta', JSON.stringify({ token: j.token, email: j.conta.email, telefone: j.conta.telefone || '', contato: !!j.conta.contato }));
         if (j.conta.apelido && !apelido()) por('spot-apelido', j.conta.apelido);
-        // aparelho novo (nada guardado aqui) recebe o que estava na conta; senão, este celular manda o que tem
-        var loc = dadosLocais(), temLocal = Object.keys(loc).length > 0;
-        if (j.conta.dados && (!temLocal || (j.conta.dados['spot-perfil'] && !loc['spot-perfil']))) { aplicarDados(j.conta.dados); j.restaurou = true; }
+        // 26/12: um celular que só respondeu a entrada apagava o objetivo, os alertas e o histórico da conta. Agora juntar() decide
+        j.restaurou = juntar(j.conta.dados);
         return SpotPerfil.salvar({ apelido: apelido(), dados: dadosLocais() }).then(function () { return j; });
       });
     },
