@@ -6,7 +6,7 @@ Uso:  python3 ferramentas/qualidade.py            (tudo; sobe um servidor local 
       python3 ferramentas/qualidade.py --rapido   (só os testes sem navegador, ~1 min)
 Sai com código 1 se um teste 'critico' falhar. O GitHub usa isso para barrar a publicação.
 """
-import json, os, subprocess, sys, time, urllib.request
+import json, os, re, shlex, subprocess, sys, time, urllib.request
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAPIDO = '--rapido' in sys.argv
@@ -18,6 +18,13 @@ def servidor_no_ar():
         return True
     except Exception:
         return False
+
+
+def nome_log(cmd):
+    # o GitHub recusa guardar registro com aspas, dois-pontos etc. no nome, e a verificação ficava vermelha com tudo certo (26/12)
+    partes = [x.split('/')[-1].replace('--', '') for x in shlex.split(cmd)]
+    i = max([k for k, x in enumerate(partes) if x.endswith(('.js', '.mjs', '.py'))] or [0])
+    return re.sub(r'[^\w.-]+', '-', '-'.join(partes[i:]), flags=re.ASCII).strip('-') + '.log'
 
 
 def main():
@@ -35,7 +42,7 @@ def main():
     try:
         for t in testes:
             ini = time.time()
-            log = os.path.join(RAIZ, 'qualidade-saida', t['cmd'].split()[-1].split('/')[-1].replace('--', '') + '.log')
+            log = os.path.join(RAIZ, 'qualidade-saida', nome_log(t['cmd']))
             try:
                 r = subprocess.run(t['cmd'], shell=True, cwd=RAIZ, capture_output=True, text=True, timeout=t.get('limite', 900))
                 saida, cod = r.stdout + r.stderr, r.returncode

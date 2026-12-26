@@ -4430,3 +4430,38 @@ body.em-web.ag3 #p-agora #fig svg text.ano-ext-t.cede{visibility:hidden}
 /* 22/12 (print do Diego): o rótulo da fala ("agora", "às 12h") fica na mesma linha de base do texto; antes descia 2 px */
 body.em-web.ag3 #p-agora .ag3-pq:is(.ag4-com,.ag3-aperta) .cv-linha:not(.cv-pensa) .cv-rot{display:inline;white-space:nowrap}
 body.em-web.ag3 #p-agora .ag3-pq:is(.ag4-com,.ag3-aperta) .cv-linha:not(.cv-pensa) .cv-rot i{display:inline-block;margin-right:6px;vertical-align:1.5px}
+
+/* 26/12/2026: a Agora nova (lib/agora-nova.js) mora numa área isolada; a letra precisa estar no documento */
+@font-face{font-family:ManropeV;src:url(fontes/manrope-variavel.woff2) format("woff2");font-weight:200 800;font-display:swap}
+/* a barra antiga guarda o lugar (o $pot e o fim das telas medem por ela), mas não aparece */
+body.ag5 .tabs-wrap{visibility:hidden!important;pointer-events:none!important}
+/* na Agora nova e no Plano o $pot é o da própria tela; o que flutua e o balão da tela antiga ficam para a Mesa e a Agenda */
+#ag5[hidden]{display:none!important}
+body.ag5-fora .sw,body.ag5-cobre .sw,body.ag5-cobre .ag3-balao{display:none!important}
+/* o "?" abre o passeio pelas telas antigas; na Agora nova quem explica é o $pot, no toque */
+body.ag5 [data-tour]{display:none!important}
+/* iPhone Duo fechado: o menu fica na lateral, e a Mesa e a Agenda cedem o lugar dele */
+body.ag5-fora .popup{width:calc(100% - 84px)!important;margin-left:0!important;margin-right:84px!important}
+/* 26/12: o aviso grande (conta que vence, preço que chegou) abre por cima da Agora nova: mesmas cores e letras dela, um botão só em destaque */
+body.ag5 .aviso-g .ag-folha{background:#0F1A2C;color:#E9EEF6;border:1px solid rgba(160,185,220,.14)}
+body.ag5 .aviso-g .ou-topo span{color:#A3AFC0}
+body.ag5 .aviso-g .ou-x{background:#1A2840;color:#E9EEF6}
+body.ag5 .aviso-g .ou-x svg{stroke:#E9EEF6}
+body.ag5 .aviso-g .ag-tit{color:#F2F5FA;font-family:ManropeV,Manrope,system-ui,sans-serif}
+body.ag5 .aviso-g .ag-txt{color:#A3AFC0}
+body.ag5 .aviso-g .ag-txt b{color:#F2F5FA;font-weight:500}
+body.ag5 .aviso-g .ag-txt .up,body.ag5 .aviso-g .ag-txt .ruim{color:#EE7C7C}
+body.ag5 .aviso-g .ag-txt .dn,body.ag5 .aviso-g .ag-txt .bom{color:#79D9A0}
+body.ag5 .aviso-g .ag-bts{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:4px 10px}
+body.ag5 .aviso-g .ag-ok{flex:1 0 100%;height:48px;background:#2F6BA8;color:#fff}
+body.ag5 .aviso-g .ag-leve{flex:0 1 auto;height:44px;padding:0 8px;background:none;color:#A9C9EA;font-size:14px}
+body.ag5 .aviso-g .ag-leve[data-ag-fim]{display:none}
+/* o número de novidades fica ao lado do $pot, sem tapar o rosto dele */
+body.ag5 .sw .spot-n{left:-12px;top:8px}
+body.ag5 .aviso-g .ag-tit{text-wrap:balance}
+body.ag5-menu .sw,body.ag5-menu .ag3-balao{visibility:hidden!important}
+/* 26/12 (Diego): em todas as abas, o menu na marca da Mesa e, à direita, só o nome da pessoa. "Falar com a Mesa" está no menu */
+body.em-web.ag3.ag5 .popup-header .cab-falar,body.em-web.ag3.ag5 .popup-header .cab-dia{display:none!important}
+body.em-web.ag3.ag5 .popup-header .cab-eu{display:block!important;max-width:170px;margin-left:auto;padding:0 4px;border:0;background:none;color:#EAEEF5;font:500 15px/44px ManropeV,Manrope,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+/* o amarelo é só do alerta: sem o ponto de perfil incompleto na marca */
+body.ag5 .marca-bt.pf-incompleto:after{display:none}
