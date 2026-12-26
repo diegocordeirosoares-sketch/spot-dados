@@ -4458,3 +4458,4 @@ body.ag5 .aviso-g .ag-leve{flex:0 1 auto;height:44px;padding:0 8px;background:no
 body.ag5 .aviso-g .ag-leve[data-ag-fim]{display:none}
 /* o número de novidades fica ao lado do $pot, sem tapar o rosto dele */
 body.ag5 .sw .spot-n{left:-12px;top:8px}
+body.ag5 .aviso-g .ag-tit{text-wrap:balance}
