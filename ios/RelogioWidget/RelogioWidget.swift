@@ -1,4 +1,5 @@
-// O $pot no mostrador do Apple Watch: a taxa com a linha do dia, a taxa ou o aviso num círculo, e o $pot para abrir o app.
+// O $pot no mostrador do Apple Watch: o dólar (peça grande com a linha do dia, ou círculo) e o preço do aviso.
+// Diego 26/12: nada se repete. O $pot e a taxa ficam só na peça do dólar; tocar em qualquer peça abre o app.
 // A Apple decide quando o mostrador atualiza: pedimos de 15 em 15 min no pregão e de hora em hora fora dele.
 import SwiftUI
 import WidgetKit
@@ -36,7 +37,7 @@ struct VistaDolar: View {
             case .accessoryRectangular: MostradorRetangular(d: e.dia)
             case .accessoryInline: Text(e.dia.map { "Dólar " + n + " " + Formatar.seta($0.variacaoPct) + Formatar.pct($0.variacaoPct) } ?? "Dólar no Spot")
             case .accessoryCorner: SpotPequeno(imagem: e.dia?.imagem ?? "relogio-neutro", largura: 30).widgetLabel("Dólar " + n)
-            default: ZStack { AccessoryWidgetBackground(); MostradorCirculo(numero: n, nome: "dólar") }
+            default: ZStack { AccessoryWidgetBackground(); MostradorDolar(d: e.dia) }
             }
         }.containerBackground(for: .widget) { Color.clear }
     }
@@ -68,17 +69,8 @@ struct AvisoNoMostrador: Widget {
             .supportedFamilies([.accessoryCircular, .accessoryCorner])
     }
 }
-struct SpotNoMostrador: Widget {
-    var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "SpotRelogioAbrir", provider: ProvedorRelogio()) { e in
-            ZStack { AccessoryWidgetBackground(); SpotPequeno(imagem: e.dia?.imagem ?? "relogio-neutro", largura: 36) }
-                .containerBackground(for: .widget) { Color.clear }.accessibilityLabel("Abrir o Spot")
-        }
-        .configurationDisplayName("Spot").description("Abre o Spot.").supportedFamilies([.accessoryCircular])
-    }
-}
 
 @main
 struct PacoteRelogio: WidgetBundle {
-    var body: some Widget { DolarNoMostrador(); AvisoNoMostrador(); SpotNoMostrador() }
+    var body: some Widget { DolarNoMostrador(); AvisoNoMostrador() }
 }

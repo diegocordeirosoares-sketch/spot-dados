@@ -13,6 +13,13 @@ struct Telas: View {
     @EnvironmentObject var m: Modelo
     @Environment(\.scenePhase) var fase
     var body: some View {
+        #if DEBUG
+        if Ensaio.cobre { Ensaio.sobreposicao } else { paginas }
+        #else
+        paginas
+        #endif
+    }
+    private var paginas: some View {
         TabView(selection: $m.tela) {
             TelaDolar().tag(0)
             TelaValor().tag(1)
@@ -21,11 +28,6 @@ struct Telas: View {
         .tabViewStyle(.verticalPage)
         .task(id: fase) { if fase == .active { await m.acompanhar() } }
         .sheet(isPresented: $m.mesa) { TelaMesa() }
-        .overlay {
-            #if DEBUG
-            Ensaio.sobreposicao
-            #endif
-        }
     }
 }
 

@@ -18,6 +18,11 @@ const moldura = telas.slice(telas.indexOf('struct Moldura<'), telas.indexOf('str
 ok(/SpotPequeno\(/.test(moldura), 'o $pot está no alto de toda tela');
 for (const t of ['TelaDolar', 'TelaValor', 'TelaMotivo', 'TelaMesa']) { const i = telas.indexOf('struct ' + t + ':'), c = telas.slice(i, telas.indexOf('\n}\n', i)); ok(/Moldura\(titulo:/.test(c) || /SpotPequeno\(/.test(c), t + ': tem o $pot'); }
 ok(/SpotPequeno\(/.test(L('ios/Relogio/AvisoDePreco.swift')), 'o aviso de preço tem o $pot');
+// Diego 26/12: "não entendi o mascote aparecer duas vezes e a taxa que já aparece em cima aparecer no rodapé também"
+const mostr = L('ios/RelogioWidget/RelogioWidget.swift'), avisoM = mostr.slice(mostr.indexOf('struct VistaAvisoMarcado'), mostr.indexOf('struct DolarNoMostrador'));
+ok((mostr.match(/: Widget \{/g) || []).length === 2 && !/dia/.test(avisoM), 'mostrador: só a peça do dólar traz a taxa; a do aviso não repete');
+const grande = L('ios/Relogio/Ensaio.swift').split('k == "grande"')[1].split('} else {')[0];
+ok(/MostradorRetangular/.test(grande) && !/MostradorDolar|SpotPequeno/.test(grande), 'mostrador com a peça grande: um $pot e uma taxa só');
 const cat = 'spot-preco';
 ok([L('worker/src/index.js'), L('ios/Relogio/RelogioApp.swift'), L('ios/Spot/LigacaoRelogio.swift')].every((x) => x.includes(cat)), 'servidor, iPhone e relógio usam a mesma categoria do aviso');
 ok([L('ios/Relogio/RelogioApp.swift'), L('ios/Spot/SpotApp.swift'), L('ios/Spot/LigacaoRelogio.swift')].every((x) => x.includes('"spot-mesa"')), 'o botão "Falar com a Mesa" é o mesmo no iPhone e no relógio');

@@ -60,7 +60,7 @@ jobs:
             [ "$T" = 46 ] && { xcrun simctl launch "$D" $W; sleep 12; }
             abrir "$D" $T-1-dolar -exemplo YES -tela 0; abrir "$D" $T-2-valor -exemplo YES -tela 1; abrir "$D" $T-3-porque -exemplo YES -tela 2
             abrir "$D" $T-4-sem-valor -exemplo YES -semValor YES -tela 1
-            abrir "$D" $T-5-mostrador -exemplo YES -mostrador YES
+            abrir "$D" $T-5-mostrador -exemplo YES -mostrador grande; abrir "$D" $T-5-mostrador-pequenas -exemplo YES -mostrador pequenas
             abrir "$D" $T-8-aviso -exemplo YES -aviso YES
             abrir "$D" $T-6-de-verdade -tela 0; sleep 6; foto "$D" $T-6-de-verdade; abrir "$D" $T-7-porque-de-verdade -tela 2
           done

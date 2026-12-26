@@ -113,6 +113,19 @@ struct MostradorRetangular: View {
     }
 }
 
+/// Círculo do dólar: o $pot em cima diz o que é o número. Serve ao mostrador que não tem lugar para a peça grande.
+struct MostradorDolar: View {
+    let d: DiaDoDolar?
+    var body: some View {
+        VStack(spacing: 1) {
+            SpotPequeno(imagem: d?.imagem ?? "relogio-neutro", largura: 22)
+            Text(d.map { Formatar.numero($0.valor, casas: 3) } ?? "-").font(Letra.de(14.5, .forte)).foregroundStyle(Tom.texto).minimumScaleFactor(0.7).lineLimit(1)
+        }.padding(.horizontal, 2).offset(y: -1)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(d.map { "Dólar à vista, " + Formatar.reais($0.valor) } ?? "Dólar")
+    }
+}
+
 /// Círculo com número e nome embaixo.
 struct MostradorCirculo: View {
     let numero: String

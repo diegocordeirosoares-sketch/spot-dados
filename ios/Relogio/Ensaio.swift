@@ -33,21 +33,26 @@ enum Ensaio {
                 }
             }
         }
-        if UserDefaults.standard.bool(forKey: "mostrador"), let d = Modelo.unico.dia {
+        // dois jeitos de montar o mostrador: com a peça grande, ou só com as pequenas
+        if let k = mostrador, let d = Modelo.unico.dia {
+            let r = Medida.largura * 0.27
             ZStack {
                 Color.black.ignoresSafeArea()
-                VStack(spacing: 14) {
-                    MostradorRetangular(d: d).frame(width: Medida.largura * 0.82, height: 60).padding(8).background(Tom.quadro, in: RoundedRectangle(cornerRadius: 16))
-                    HStack(spacing: 8) {
-                        Group {
-                            MostradorCirculo(numero: Formatar.numero(d.valor, casas: 3), nome: "dólar")
-                            MostradorCirculo(numero: "5,780", nome: "aviso", cor: Tom.aviso)
-                            SpotPequeno(imagem: d.imagem, largura: 34)
-                        }.frame(width: Medida.largura * 0.24, height: Medida.largura * 0.24).background(Tom.quadro, in: Circle())
+                if k == "grande" {
+                    VStack(alignment: .leading, spacing: 12) {
+                        MostradorCirculo(numero: "5,780", nome: "aviso", cor: Tom.aviso).frame(width: r, height: r).background(Tom.quadro, in: Circle())
+                        MostradorRetangular(d: d).frame(width: Medida.largura * 0.82, height: 64).padding(8).background(Tom.quadro, in: RoundedRectangle(cornerRadius: 16))
+                    }
+                } else {
+                    HStack(spacing: 14) {
+                        MostradorDolar(d: d).frame(width: r, height: r).background(Tom.quadro, in: Circle())
+                        MostradorCirculo(numero: "5,780", nome: "aviso", cor: Tom.aviso).frame(width: r, height: r).background(Tom.quadro, in: Circle())
                     }
                 }
             }
         }
     }
+    static var mostrador: String? { UserDefaults.standard.string(forKey: "mostrador") }
+    static var cobre: Bool { mostrador != nil || UserDefaults.standard.bool(forKey: "aviso") }
 }
 #endif
