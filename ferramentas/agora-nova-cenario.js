@@ -26,6 +26,7 @@ async function abrir(b, [w, h], o = {}) {
   await ctx.route(/workers\.dev/, r => { const u = r.request().url(), q = (/dia=([\d-]+)/.exec(u) || [])[1]; r.fulfill({ contentType: 'application/json', body: JSON.stringify(/serie/.test(u) ? (q ? { dia: q, pontos: passado[q] || [] } : hoje.length ? { dia, pontos: hoje } : { dia: '', pontos: [] }) : {}) }); });
   await ctx.route(/goatcounter/, r => r.abort()); await ctx.route(/\.m4a|\.mp3/, r => r.abort());
   if (U) await J(/awesomeapi/, { USDBRL: { bid: String(U), create_date: dia + ' ' + hora + ':00', pctChange: '-0.40', low: '5.655', high: '5.691' } }); else await ctx.route(/awesomeapi/, r => r.abort());
+  if (o.semAno) await ctx.route('**/historico/ano.json*', r => r.abort());
   const p = await ctx.newPage(); p.erros = []; p.on('pageerror', e => p.erros.push(e.message)); p.on('console', m => { if (m.type() === 'error' && /Agora nova|Refused|script-src|style-src/.test(m.text())) p.erros.push(m.text()); });
   await p.clock.install({ time: now });
   await p.addInitScript(([o, now, FOTO, CONTA]) => {

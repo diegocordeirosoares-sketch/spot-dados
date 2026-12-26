@@ -4970,6 +4970,8 @@
     // 18/12: as datas guardadas do Fechamento chegam depois da primeira montagem da Consulta
     try { renderConsulta(estado.dados); } catch (e) {}
     renderMesa(estado.dados);
+    // 26/12: a PTAX do ano e os dias guardados chegam depois da primeira pintura; sem isto a Agora nova ficava sem Mês e Ano
+    pintarAg5();
   };
 
   // ---------- abas ----------

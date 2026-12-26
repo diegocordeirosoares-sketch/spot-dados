@@ -393,7 +393,7 @@ let sp9=0,tocou=0,VI9=null;const ordem=g=>{const R=$('roda');!TEM.v&&SO=='a'&&!g
 const NP=['Dólar hoje','Dólar na semana','Dólar no mês','Dólar no ano'],ALTG=()=>innerHeight>=850?176:innerHeight>=761?124:innerHeight>=691?96:74;
 $('hoje').insertAdjacentHTML('beforeend',`<div class="so1"><div class="so2"><span id="sot"></span><em id="sor"></em></div><div id="sog"></div></div><div class="zr so3"><div class="chs" id="sos">${['Hoje','Semana','Mês','Ano'].map((n,i)=>`<button data-sp="${i}">${n}</button>`).join('')}</div></div>`);
 $('zk').insertAdjacentHTML('afterend',`<button class="lin so4" id="so4"><span>Tem um valor em mente?</span><b>Pôr meu valor</b>${IR}</button>`);
-const desS=()=>{if(TEM.v||SO!='a')return;const el=$('sog'),W=el.clientWidth;if(!W)return;const o=PER[sp9],H=ALTG(),avs=!sp9&&MM().g;raiz.querySelectorAll('#sos button').forEach((b,i)=>{b.classList.toggle('on',i==sp9);b.setAttribute('aria-pressed',i==sp9)});
+const desS=()=>{if(TEM.v||SO!='a')return;const el=$('sog'),W=el.clientWidth;if(!W)return;const o=PER[sp9],H=ALTG(),avs=!sp9&&MM().g;raiz.querySelectorAll('#sos button').forEach((b,i)=>{b.hidden=i==1&&!(D.semana.length>1)||i==2&&!(D.mes.length>1)||i==3&&!(D.ano.length>1);b.classList.toggle('on',i==sp9);b.setAttribute('aria-pressed',i==sp9)});
 const V=o.P.map(p=>p[1]);if(sp9<2)V[V.length-1]=preco;const mi=Math.min(...V),ma=Math.max(...V),b=o.base||V[0],f=V[V.length-1],v=(f/b-1)*100,c=f>=b?'var(--up)':'var(--dn)';
 $('sot').innerHTML=NP[sp9]+(sp9?` <i style="color:${c}">${v>=0?'▲ +':'▼ −'}${Math.abs(v).toFixed(2).replace('.',',')}%</i>`:'');$('sor').textContent=avs?'':`de ${n3(mi)} a ${n3(ma)}`;
 if(avs){el.innerHTML=`<p class="so5" style="height:${H}px">${MM().g.replace('\n','<br>')}</p>`;return}
