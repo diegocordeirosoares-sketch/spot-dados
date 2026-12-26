@@ -1,0 +1,42 @@
+// Só nos testes do Mac na nuvem: dia de exemplo fixo e a tela pedida, para as fotos. Não entra na versão da loja.
+#if DEBUG
+import SwiftUI
+
+@MainActor
+enum Ensaio {
+    static let ligado = UserDefaults.standard.bool(forKey: "exemplo")
+    static func preparar(_ m: Modelo) {
+        m.tela = UserDefaults.standard.integer(forKey: "tela")
+        guard ligado else { return }
+        let hoje = Leitura.iso(Date()), v = [5.650, 5.661, 5.664, 5.669, 5.676, 5.671, 5.662, 5.667, 5.660, 5.654, 5.670, 5.652, 5.642, 5.655, 5.658, 5.656, 5.660, 5.665, 5.669, 5.667, 5.670, 5.668]
+        let ini = Leitura.data(hoje + "T09:00:00-03:00")!
+        let pts = v.enumerated().map { Ponto(em: ini.addingTimeInterval(Double($0.offset) * 925), valor: $0.element) }
+        let fato = Leitura.data(hoje + "T12:00:00-03:00")!
+        m.dia = DiaDoDolar(valor: 5.668, em: pts.last!.em, base: 5.650, variacaoPct: 0.3186, pontos: pts,
+                           motivo: Motivo(texto: "Confiança do consumidor nos EUA: 92,2, abaixo dos 102 esperados.", em: fato, de: 5.652),
+                           audio: URL(string: "https://app.mesadecambio.com.br/audios/20261223-091450.m4a"), audioEm: nil)
+        m.agora = m.dia!.em
+        if !UserDefaults.standard.bool(forKey: "semValor") {
+            m.meu = MeuValor(["objetivo": "Viagem", "lado": "paga", "valor": 100000.0, "moeda": "USD", "taxaAnotada": 5.732, "anotadaEm": "2026-12-17T10:00:00-03:00", "aviso": 5.78])
+        } else { m.meu = MeuValor() }
+        Guarda.meu = m.meu
+    }
+    @ViewBuilder static var sobreposicao: some View {
+        if UserDefaults.standard.bool(forKey: "mostrador"), let d = Modelo.unico.dia {
+            ZStack {
+                Color.black.ignoresSafeArea()
+                VStack(spacing: 14) {
+                    MostradorRetangular(d: d).frame(width: 176, height: 60).padding(8).background(Tom.quadro, in: RoundedRectangle(cornerRadius: 16))
+                    HStack(spacing: 8) {
+                        Group {
+                            MostradorCirculo(numero: Formatar.numero(d.valor, casas: 3), nome: "dólar")
+                            MostradorCirculo(numero: "5,780", nome: "aviso", cor: Tom.aviso)
+                            SpotPequeno(imagem: d.imagem, largura: 36)
+                        }.frame(width: 50, height: 50).background(Tom.quadro, in: Circle())
+                    }
+                }
+            }
+        }
+    }
+}
+#endif

@@ -1,2 +1,4 @@
 __pycache__/
 qualidade-saida/
+ios/Relogio/Info.plist
+ios/RelogioWidget/Info.plist

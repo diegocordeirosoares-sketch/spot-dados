@@ -5,6 +5,7 @@ options:
   bundleIdPrefix: br.com.mesadecambio
   deploymentTarget:
     iOS: "17.0"
+    watchOS: "10.0"
   developmentLanguage: pt-BR
   createIntermediateGroups: true
 settings:
@@ -23,8 +24,11 @@ targets:
     sources:
       - path: Spot
       - path: Compartilhado
+      - path: RelogioComum/DadosRelogio.swift
     dependencies:
       - target: SpotWidget
+        embed: true
+      - target: SpotRelogio
         embed: true
     settings:
       base:
@@ -40,10 +44,13 @@ targets:
     info:
       path: Spot/Info.plist
       properties:
-        CFBundleDisplayName: "$pot"
+        CFBundleDisplayName: "Spot"
         CFBundleDevelopmentRegion: pt-BR
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        # 16/12: endereço que o app abre. Vazio = o app de sempre (app.mesadecambio.com.br/app/). Só o build de
+        # teste do TestFlight leva outro (ex.: /app-previa/), pelo campo "base" do Run workflow
+        SpotBase: "$(SPOT_BASE)"
         LSApplicationCategoryType: public.app-category.finance
         ITSAppUsesNonExemptEncryption: false
         INAlternativeAppNames:
@@ -62,6 +69,10 @@ targets:
           - CFBundleURLName: br.com.mesadecambio.spot
             CFBundleURLSchemes: [spot]
         LSApplicationQueriesSchemes: [whatsapp, instagram]
+        # 17/12 noite (Diego): "Salvar imagem" grava no Fotos. Só ADICIONAR fotos; o app não lê a galeria
+        NSPhotoLibraryAddUsageDescription: "Para salvar no seu Fotos as imagens e os vídeos da Mesa que você escolher."
+        # 22/12 (Diego): foto da pessoa no alto da Agora. "Tirar foto" fecha o app sem esta permissão; a foto fica só no aparelho
+        NSCameraUsageDescription: "Para tirar a sua foto, que aparece no alto do app. Ela fica só neste aparelho."
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
   SpotWidget:
@@ -80,9 +91,66 @@ targets:
     info:
       path: SpotWidget/Info.plist
       properties:
-        CFBundleDisplayName: "$pot"
+        CFBundleDisplayName: "Spot"
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+  # 25/12/2026 (Diego: "trabalhe para liberar o Apple Watch também"): app do relógio, vai dentro do app do iPhone
+  SpotRelogio:
+    type: application
+    platform: watchOS
+    sources:
+      - path: Relogio
+      - path: RelogioComum
+      - path: Compartilhado/Cotacao.swift
+    dependencies:
+      - target: SpotRelogioWidget
+        embed: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: br.com.mesadecambio.spot.watchkitapp
+        PRODUCT_NAME: SpotRelogio
+        TARGETED_DEVICE_FAMILY: "4"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_ENTITLEMENTS: Relogio/Relogio.entitlements
+        PROVISIONING_PROFILE_SPECIFIER: "$(SPOT_PERFIL_RELOGIO)"
+    info:
+      path: Relogio/Info.plist
+      properties:
+        CFBundleDisplayName: "Spot"
+        CFBundleDevelopmentRegion: pt-BR
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        WKApplication: true
+        WKCompanionAppBundleIdentifier: br.com.mesadecambio.spot
+        ITSAppUsesNonExemptEncryption: false
+        SpotGrupo: "$(AppIdentifierPrefix)br.com.mesadecambio.spot.relogio"
+        UIAppFonts: [SpotManrope-Regular.ttf, SpotManrope-Medium.ttf, SpotManrope-SemiBold.ttf]
+  SpotRelogioWidget:
+    type: app-extension
+    platform: watchOS
+    sources:
+      - path: RelogioWidget
+      - path: RelogioComum
+      - path: Compartilhado/Cotacao.swift
+      - path: Relogio/Fontes
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: br.com.mesadecambio.spot.watchkitapp.widget
+        PRODUCT_NAME: SpotRelogioWidget
+        TARGETED_DEVICE_FAMILY: "4"
+        CODE_SIGN_ENTITLEMENTS: RelogioWidget/RelogioWidget.entitlements
+        PROVISIONING_PROFILE_SPECIFIER: "$(SPOT_PERFIL_RELOGIO_WIDGET)"
+    info:
+      path: RelogioWidget/Info.plist
+      properties:
+        CFBundleDisplayName: "Spot"
+        CFBundleDevelopmentRegion: pt-BR
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        SpotGrupo: "$(AppIdentifierPrefix)br.com.mesadecambio.spot.relogio"
+        UIAppFonts: [SpotManrope-Regular.ttf, SpotManrope-Medium.ttf, SpotManrope-SemiBold.ttf]
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
 schemes:
@@ -94,3 +162,9 @@ schemes:
       config: Debug
     archive:
       config: Release
+  SpotRelogio:
+    build:
+      targets:
+        SpotRelogio: all
+    run:
+      config: Debug
