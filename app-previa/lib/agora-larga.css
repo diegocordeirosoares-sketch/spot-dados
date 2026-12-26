@@ -123,3 +123,11 @@ position:relative;overflow:hidden;background:linear-gradient(#0B1322,#060A13 60%
 .T .le p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden}
 .T .ag{width:100%}.T .ag small{display:block;font-size:14px;line-height:20px;color:var(--c2);margin-top:2px}.T .dg{align-content:start}
 .T .topo .st{margin:14px 0 0 8px;color:#A3AFC0;width:12px;height:12px}
+/* janela do navegador no computador: qualquer tamanho cabe; o que passa da altura rola, com a barra fina à vista */
+.duol .agora,.duol .mesa{grid-template-columns:minmax(0,427px) minmax(300px,1fr)}.duol .dg{grid-template-columns:minmax(0,427px) minmax(0,1fr)}
+@media (max-width:940px){.duol .agora,.duol .mesa{column-gap:28px}.duol .pq h2{font-size:18px}.duol .lo button{padding:0 11px}}
+@media (min-height:760px){.duol .ft .fl:nth-of-type(n+3){display:grid}}
+@media (hover:hover) and (pointer:fine){.T .corpo{scrollbar-width:thin;scrollbar-color:#24344F transparent}.mac .agora .gr{align-self:start;height:max(250px,calc(100vh - 136px))}.duol .agora .gr{align-self:start;height:max(250px,calc(100vh - 170px))}}
+@media (max-width:668px){.duop .agora{grid-template:"to" 48px "tx" 84px "gr" 257px "cv" auto "pq" auto "ft" auto/minmax(0,1fr)}.duop .agora .cv{margin-top:24px}.duop .agora .pq{margin-top:20px}}
+@media (max-width:800px){.ipadp .pq h2{font-size:18px}.ipadp .lo button{padding:0 11px}}
+@media (max-height:760px){.duop .mesa .li{min-height:320px}}

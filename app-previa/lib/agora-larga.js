@@ -12,8 +12,9 @@
   // que arrumação cabe nesta tela. Vazio = a do iPhone
   function modo() {
     const W = innerWidth, H = innerHeight, mouse = matchMedia('(hover:hover) and (pointer:fine)').matches;
+    if (mouse && W >= 1000 && H >= 420) return 'mac'; // no navegador do computador a janela pode ter qualquer tamanho
+    if (mouse && W >= 600 && W < 800) return 'duop';
     if (H < 560 || W < 600) return W >= 440 && H >= 560 && W / H > .64 ? 'duofora' : W >= 600 ? 'duol' : '';
-    if (mouse && W >= 1000) return 'mac';
     return H >= W ? (W >= 744 ? 'ipadp' : 'duop') : W >= 1000 ? 'ipadl' : 'duol';
   }
 

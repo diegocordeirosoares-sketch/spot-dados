@@ -809,6 +809,7 @@ b,strong{font-weight:500}
 :host(.fora) nav.vid button{flex:none!important;height:62px!important;width:64px}
 :host(.fora) nav.vid .bola{left:10px!important;top:auto!important;bottom:calc(24px + 204px)!important;height:62px;width:64px!important;transform:translateY(calc(var(--n,0)*68px))!important}
 #larga>#plano{position:static!important;display:grid!important;grid-template-columns:1fr 1fr;gap:0 48px;padding:8px 0 24px!important;overflow:visible!important;transform:none!important;opacity:1!important;height:auto!important;inset:auto!important}
+#larga>#plano .jr9{margin-right:0;margin-left:0}#larga>#plano:has(.pvz){grid-template-columns:minmax(0,560px)!important;justify-content:center}
 #larga>#plano .co9{display:block}#larga>#plano .co9:nth-child(3){grid-column:1/-1}
 :host(.fora) .app{overflow:visible!important}
 :host(.larga) .va{top:24px!important;bottom:24px!important;height:auto!important;border-radius:30px;overflow:hidden}:host(.larga) .va[aria-hidden="false"]{box-shadow:0 0 0 100vmax rgba(4,8,16,.6)}
