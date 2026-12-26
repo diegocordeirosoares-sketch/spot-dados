@@ -30,8 +30,8 @@ async function abrir(b, [w, h], o = {}) {
   await p.clock.install({ time: now });
   await p.addInitScript(([o, now, FOTO, CONTA]) => {
     if (sessionStorage.getItem('ja')) return; sessionStorage.setItem('ja', '1'); const S = (k, v) => localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
-    ['spot-inicio-visto', 'spot-apelido-perguntou', 'spot-perfil-perguntou'].forEach(k => S(k, '1')); S('spot-instalar-fechado', '9999999999999'); S('spot-usou', { tour: 1, alerta: 1, menu: 1, calc: 1, vencs: 1 }); S('spot-lembretes', { prox: '2027-12-25', dias: [] });
-    if (o.conta) { S('spot-vencs', [Object.assign({}, CONTA, o.conta === true ? {} : o.conta)]); S('spot-perfil', { quem: 'pessoa', lado: (o.conta.lado || 'paga'), objetivo: o.conta.obj || 'viagem', conta: 'v1', valor: 0 }); } else S('spot-perfil', { lado: 'acompanha', objetivo: 'acompanha', conta: 'nenhuma', valor: 0 });
+    if (!o.novo) ['spot-inicio-visto', 'spot-apelido-perguntou', 'spot-perfil-perguntou'].forEach(k => S(k, '1')); S('spot-instalar-fechado', '9999999999999'); S('spot-usou', { tour: 1, alerta: 1, menu: 1, calc: 1, vencs: 1 }); S('spot-lembretes', { prox: '2027-12-25', dias: [] });
+    if (o.conta) { S('spot-vencs', [Object.assign({}, CONTA, o.conta === true ? {} : o.conta)]); S('spot-perfil', { quem: 'pessoa', lado: (o.conta.lado || 'paga'), objetivo: o.conta.obj || 'viagem', conta: 'v1', valor: 0 }); } else if (!o.novo) S('spot-perfil', { lado: 'acompanha', objetivo: 'acompanha', conta: 'nenhuma', valor: 0 });
     if (o.alertas) S('spot-alertas', o.alertas.map(v => ({ valor: v, dir: v > 5.665 ? 'acima' : 'abaixo', criadoEm: now }))); if (o.nome) S('spot-nome', o.nome); if (o.foto) S('spot-foto', FOTO);
     Object.entries(o.ls || {}).forEach(([k, v]) => S(k, v));
   }, [Object.assign({}, o, { mexe: undefined }), now, FOTO, CONTA]);

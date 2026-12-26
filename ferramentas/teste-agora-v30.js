@@ -51,6 +51,15 @@ parte('valor, objetivo e preço em 3 passos', async b => {
   await t.volta(); ok(/USD 10\.000/.test(await t.tudo()), 'continua depois de fechar e abrir'); ok(!p.erros.length, 'sem erro: ' + p.erros.join('|')); await ctx.close();
 });
 
+parte('da entrada direto para a Agora, com o que a pessoa disse', async b => {
+  const { p, ctx } = await abrir(b, [402, 777], { calmo: 1, novo: 1, espera: 800 }), t = ajuda(p), clica = async s => { await p.click(s); await t.espera(700); };
+  if (await p.$('.e3-abre')) await p.click('.e3-abre', { position: { x: 20, y: 20 } }).catch(() => {}); await p.waitForSelector('.e3-h h1'); await t.espera(900);
+  await clica('.e3 [data-lado^="viagem"], .e3 button:has-text("Vou viajar")'); await clica('.e3 button:has-text("10 mil")'); await t.foto('e-aviso');
+  for (let i = 0; i < 4 && await p.$('.e3'); i++) { const x = await p.$('.e3 button:has-text("Agora não"), .e3 button:has-text("Ver a Agora"), .e3 button:has-text("Continuar"), .e3 button:has-text("Começar")'); if (x) await x.click(); await t.espera(900); }
+  ok(!await p.$('.e3'), 'a entrada sai da frente'); const s = await t.tudo(); await t.foto('e-agora');
+  ok(/USD 10\.000/.test(s) && /Viagem/.test(s) && await t.ve('#hoje'), 'a Agora já mostra a viagem de USD 10.000'); ok(!p.erros.length, 'sem erro: ' + p.erros.join('|')); await ctx.close();
+});
+
 parte('mudar valor, objetivo e começar do zero', async b => {
   const { p, ctx } = await abrir(b, [402, 777], FEITO), t = ajuda(p), conta = async () => (await t.guardado('spot-vencs')).filter(v => !v.fim);
   await t.toca('#hv'); await t.foto('7-mudar'); await t.escreve('#vq0', '25000'); await t.toca('#vq3'); let c = await conta();
@@ -107,7 +116,7 @@ parte('nada cortado nem sobreposto nos iPhones', async b => {
 });
 
 (async () => {
-  const b = await chromium.launch(), fila = partes.filter(x => !SO || x[0].includes(SO));
+  const b = await chromium.launch(), fila = partes.filter(x => !SO || (SO === '@caminhos' ? !/^(todos os objetivos|nada cortado)/.test(x[0]) : x[0].includes(SO)));
   const um = async () => { while (fila.length) { const [n, f] = fila.shift(); try { await f(b); } catch (e) { ok(false, n + ': ' + e.message.split('\n')[0]); } } };
   await Promise.all([um(), um()]); await b.close(); console.log(falhas ? falhas + ' falha(s)' : 'Agora nova: tudo certo'); process.exit(falhas ? 1 : 0);
 })();
