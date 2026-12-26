@@ -118,6 +118,7 @@ async function jwtApns(env) {
   tokApns = { t: cab + '.' + corpo + '.' + b64u(sig), em: Date.now(), kid: env.APNS_KEY_ID };
   return tokApns.t;
 }
+// 25/12: o aviso de preço leva a categoria, para o Apple Watch mostrar a conta e o botão "Falar com a Mesa"
 export async function enviarApns(env, sub, msg, fetcher = fetch) {
   if (!env.APNS_KEY_P8 || !env.APNS_KEY_ID || !env.APNS_TEAM_ID) return 503;
   let jwt; try { jwt = await jwtApns(env); } catch (e) { await registrar(env, { host: 'apns', etapa: 'chave APNs', erro: String(e && e.message || e) }); throw e; }
@@ -129,7 +130,7 @@ export async function enviarApns(env, sub, msg, fetcher = fetch) {
   if (msg.tag) cab['apns-collapse-id'] = String(msg.tag).slice(0, 60);
   const r = await fetcher('https://' + host + '/3/device/' + sub.apns, {
     method: 'POST', headers: cab,
-    body: JSON.stringify({ aps: { alert: { title: msg.titulo || '$pot', body: msg.corpo || '' }, sound: 'default', 'thread-id': msg.tag || 'spot' }, url: msg.url || env.APP_URL })
+    body: JSON.stringify({ aps: { alert: { title: msg.titulo || '$pot', body: msg.corpo || '' }, sound: 'default', 'thread-id': msg.tag || 'spot', ...(msg.tag === 'alerta' ? { category: 'spot-preco' } : {}) }, url: msg.url || env.APP_URL })
   });
   let st = r.status;
   if (st >= 300 || msg.tag === 'teste') {
