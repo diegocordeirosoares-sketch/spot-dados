@@ -463,6 +463,12 @@
       "nivel": "critico",
       "area": "telas",
       "web": true
+    },
+    {
+      "nome": "Registros da verificação com nome aceito pelo GitHub (26/12)",
+      "cmd": "python3 ferramentas/teste-registros.py",
+      "nivel": "critico",
+      "area": "qualidade"
     }
   ]
 }
