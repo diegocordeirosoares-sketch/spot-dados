@@ -4459,3 +4459,4 @@ body.ag5 .aviso-g .ag-leve[data-ag-fim]{display:none}
 /* o número de novidades fica ao lado do $pot, sem tapar o rosto dele */
 body.ag5 .sw .spot-n{left:-12px;top:8px}
 body.ag5 .aviso-g .ag-tit{text-wrap:balance}
+body.ag5-menu .sw,body.ag5-menu .ag3-balao{visibility:hidden!important}

@@ -5144,7 +5144,7 @@
     coberta: function () { return !!document.querySelector('#ag3-st, #folha.aberta:not([hidden]), .ouvir, .sroda, .sent, .aviso-g, .sr-ini, .e3, .e3-abre, .rc-fundo, .tour, .q4-fundo'); },
     aba: function (i) { irPara(ABAS_AG5[i]); },
     wa: function () { return linkWhats(msgContato()); }, conta: conta,
-    consulta: function () { irPara('consulta'); }, perfil: function () { folhaPerfil(); }, convite: function () { folhaConvite(); }, caro: function () { if (!abrirCaro()) irPara('consulta'); },
+    consulta: function () { irPara('consulta'); }, perfil: function () { acaoPainel('perfil'); }, convite: function () { folhaConvite(); }, caro: function () { if (!abrirCaro()) irPara('consulta'); },
     feriado: function (iso) { return feriadoBR(iso); },
     jaViu: function (sig) { var x = vistosAg5(); x.sig = sig; try { localStorage.setItem('spot-ag5-visto', JSON.stringify(x)); } catch (e) {} if (estado.dados) gravarVistosWeb(); },
     leu: function (id) { conta('toque/agora-ler'); try { verNovidade('texto:' + hojeData(estado.dados) + ':' + id, 'dg-' + id); } catch (e) {} },
@@ -6727,6 +6727,11 @@
     ].filter(Boolean);
   }
   function folhaPainel() {
+    // 26/12: um menu só no app inteiro. Na Mesa, na Agenda e no "Voltar" do perfil abre o mesmo menu da Agora nova
+    if (AG5_API) {
+      var aberta = $('#folha') && !$('#folha').hidden, de = document.querySelector('[data-painel]'); if (aberta) fecharFolha(); conta('toque/menu');
+      setTimeout(function () { AG5_API.menu(estado.aba === 'agora' || estado.aba === 'meu' ? null : de); }, aberta ? 320 : 0); return;
+    }
     conta('toque/painel-marca');
     var p = perfil(), lado = nomeDoLado(), vs = vencs().filter(function (x) { return diasAte(x.data) >= 0; });
     var ap = window.SpotPerfil && SpotPerfil.apelido();

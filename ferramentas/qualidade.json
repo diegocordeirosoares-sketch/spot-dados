@@ -383,7 +383,7 @@
     },
     {
       "nome": "O @ é da conta e volta em outro celular; trocar o e-mail com código no novo; uma troca de @ a cada 14 dias (22/12)",
-      "cmd": "node ferramentas/teste-arroba-conta.mjs",
+      "cmd": "node -r ./ferramentas/com-agora-anterior.js ferramentas/teste-arroba-conta.mjs",
       "nivel": "critico",
       "area": "segurança",
       "web": true
@@ -442,6 +442,13 @@
       "cmd": "node ferramentas/teste-juros-plano.mjs",
       "nivel": "critico",
       "area": "dados"
+    },
+    {
+      "nome": "Menu novo (26/12): cada item abre o que o nome promete, um menu só na Agora, na Mesa e na Agenda",
+      "cmd": "node ferramentas/teste-menu-novo.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
     }
   ]
 }
