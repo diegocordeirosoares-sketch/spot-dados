@@ -315,7 +315,7 @@ const RODA=$('roda'),FITA=$('fita'),ALTF=72,LIGA=!CALMO;
 
 /* no pé ficam os dois quadros (Dólar hoje e Meu alerta). A folha com tudo nasce deles: fechada ou aberta, sem parada
    no meio. O que está atrás não sai do lugar e a barra das abas é outra peça, solta */
-const FL=$('fl2'),DQ=$('dq'),PE9=80,ALTQ=67;let fh=0,fk=0,fan=0;
+const FL=$('fl2'),DQ=$('dq'),PE9=innerHeight<700?90:98,ALTQ=67;DQ.style.bottom=PE9+'px';let fh=0,fk=0,fan=0;
 const HQ=()=>$('cx').offsetHeight+6,altB=()=>PE9+ALTQ,PAR=()=>{const b=altB();return[b,b+90,app.clientHeight-ALTF]},
 poeF=h=>{const[a,m,z]=PAR();fh=h;if(PRONTO==2&&h<=a+1)ordem();fk=lim((h-a)/(m-a),0,1);const t=lim((h-m)/(z-m),0,1),g=12*(1-t),pe=PE9*(1-t);FL.style.height=h-pe+'px';FL.style.left=FL.style.right=g+'px';FL.style.bottom=pe+'px';FL.style.setProperty('--k',fk);/* translúcida embaixo, sólida no alto */const e=lim((h-a)/(z-a),0,1);FL.style.setProperty('--v',(86+14*Math.min(1,e*1.25)).toFixed(1)+'%');$('zk').style.height=TEM.v?HQ()+'px':'0px';const ap=lim((h-a)/60,0,1);FL.style.opacity=ap;FL.style.visibility=ap?'':'hidden';DQ.style.opacity=1-ap;DQ.style.visibility=ap==1?'hidden':'';FL.classList.toggle('baixa',fk<.5);FL.classList.toggle('cheia',t>.995);FITA.classList.toggle('on',t>.8&&!app.classList.contains('outra'));$('fundo').style.opacity=1-t},
 paradaF=()=>{const P=PAR();return fh-P[0]<P[2]-fh?0:2},
