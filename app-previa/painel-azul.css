@@ -3932,6 +3932,9 @@ body.ag5-menu .sw,body.ag5-menu .ag3-balao{visibility:hidden!important}
 body.em-web.ag3.ag5 .popup-header .cab-falar,body.em-web.ag3.ag5 .popup-header .cab-dia{display:none!important}
 body.em-web.ag3.ag5 .popup-header .cab-eu{display:block!important;max-width:170px;margin-left:auto;padding:0 4px;border:0;background:none;color:#EAEEF5;font:500 15px/44px ManropeV,Manrope,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 body.ag5 .marca-bt.pf-incompleto:after{display:none}
+body.ag5 .sw.solto.flutua .spot-antena-cot{transform:scale(1.55);transform-origin:172px 56px}
+body.ag5 .sw.solto.flutua.mini .spot-antena-cot{transform:scale(2.3)}
+body.ag5 .sw.solto.flutua .spot-antena-cot rect{fill:#0B1322}
 
 /* ---------- ajustes à mão, por cima do que foi gerado ---------- */
 /* a folha é um quadro só, como o menu da Mesa: sem caixa dentro de caixa; os campos e os cartões de dentro é que sobem de tom */

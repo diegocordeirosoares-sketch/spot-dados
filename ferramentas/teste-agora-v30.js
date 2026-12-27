@@ -28,11 +28,11 @@ const ajuda = p => {
 
 parte('acompanha: gráfico no cartão, um preço marcado em um passo', async b => {
   const { p, ctx } = await abrir(b, [402, 777], { nome: 'Diego', calmo: 1 }), t = ajuda(p);
-  let s = await t.tudo(); ok(/Dólar hoje/.test(s) && /Quer um aviso\?/.test(s), 'quem só acompanha vê o dólar do dia e um convite só'); ok(!/USD 1\.000|Exemplo/.test(s), 'sem valor de exemplo');
+  let s = await t.tudo(); ok(/Dólar hoje/.test(s) && /Criar alerta/.test(s) && !/Quer um aviso\?/.test(s), 'quem só acompanha vê o dólar do dia e um convite só'); ok(!/USD 1\.000|Exemplo/.test(s), 'sem valor de exemplo');
   ok(await t.ve('#seg') || /Semana/.test(s), 'períodos no cartão'); ok(/Olá, Diego/.test(s), 'sem foto aparece "Olá, nome"');
   await t.toca('[data-marca]'); await t.foto('1-marcar'); await t.preco('5,70'); await t.foto('2-marcado');
   const a = await t.guardado('spot-alertas'); ok(a && a.length === 1 && a[0].valor === 5.7 && a[0].dir === 'acima', 'o alerta ficou guardado no app, com o lado certo: ' + JSON.stringify(a));
-  s = await t.tudo(); ok(/5,700/.test(s) && /Te aviso quando chegar a/.test(s), 'a tela mostra o aviso marcado'); ok(!((await t.guardado('spot-vencs')) || []).length, 'marcar um preço não inventa uma conta');
+  s = await t.tudo(); ok(/Meu alerta 5,700/.test(s), 'a tela mostra o aviso marcado'); ok(!((await t.guardado('spot-vencs')) || []).length, 'marcar um preço não inventa uma conta');
   await t.volta(); ok(/5,700/.test(await t.tudo()), 'o aviso continua depois de fechar e abrir'); ok(!p.erros.length, 'sem erro: ' + p.erros.join('|')); await ctx.close();
 });
 
@@ -120,6 +120,54 @@ parte('mercado fechado: o gráfico abre na semana', async b => {
   }
 });
 
+// 26/12 (Diego): "Pensei em deixar só dois quadros retangulares", o cartão com o título Acompanhamento e o $pot flutuando e orientando,
+// sem a taxa na cabeça onde a tela já mostra a taxa
+// 26/12 (Diego): três pontinhos em todo gráfico do dólar, com Compartilhar. O que sai é o que está na tela, sem o alerta nem o valor da pessoa
+parte('três pontinhos compartilham o gráfico', async b => {
+  const PER = ['Dólar hoje', 'Dólar na semana', 'Dólar no mês', 'Dólar no ano'];
+  const manda = async (p, bt) => p.evaluate(async bt => {
+    const R = document.querySelector('#ag5').shadowRoot, dorme = ms => new Promise(r => setTimeout(r, ms)), espera = async f => { for (let i = 0; i < 80 && !f(); i++) await dorme(100); return f(); };
+    window.__env = null; navigator.canShare = () => true; navigator.share = async o => { window.__env = { t: o.text, n: o.files.length, k: o.files[0].size }; };
+    const b = R.querySelector(bt), r = b.getBoundingClientRect(), quem = R.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (!b.contains(quem)) return { erro: 'coberto' };
+    b.click(); const m = R.querySelector('.m3'); if (!m) return { erro: 'a janelinha não abriu' }; const c = m.getBoundingClientRect(), s = { menu: m.innerText.trim(), dentro: c.left >= 0 && c.right <= innerWidth && c.bottom <= innerHeight, alvo: Math.min(r.width, r.height), preco: (R.querySelector('#pr').getAttribute('aria-label') || '') };
+    m.querySelector('button').click(); s.fechou = !R.querySelector('.m3'); const f = await espera(() => document.querySelector('.pe-seq img')); if (!f) return Object.assign(s, { erro: 'a prévia não abriu' });
+    s.tit = document.querySelector('.pe-tit').innerText; await espera(() => { const x = document.querySelector('[data-pe-fmt="feed"]'); return x && !x.disabled; }); s.feed = !document.querySelector('[data-pe-fmt="feed"]').disabled; s.w = f.naturalWidth; s.h = f.naturalHeight;
+    document.querySelector('[data-pe-normal]').click(); await espera(() => window.__env); s.env = window.__env; const x = document.querySelector('#folha [data-fechar]') || document.querySelector('[data-fechar]'); if (x) x.click(); await dorme(500); return s; }, bt);
+  const bom = (s, i, v) => !s.erro && s.menu === 'Compartilhar' && s.dentro && s.fechou && s.alvo >= 44 && s.tit === PER[i] && s.w === 1080 && s.h === 1920 && s.feed && s.env && s.env.n === 1 && s.env.k > 20000 && s.env.t.startsWith(PER[i] + ': R$ ' + v) && !/US\$|5,600|10\.000|undefined|NaN/.test(s.env.t);
+  { const { p, ctx } = await abrir(b, [390, 844], Object.assign({}, FEITO, { preco: 5.63 })), t = ajuda(p); await t.toca('#dq1'); await t.espera(700);
+    for (let i = 0; i < 4; i++) { await p.evaluate(i => document.querySelector('#ag5').shadowRoot.querySelectorAll('#seg button')[i].click(), i); await t.espera(500); const s = await manda(p, '#p3g'); ok(bom(s, i, '5,630'), 'folha do gráfico, ' + PER[i] + ': ' + JSON.stringify(s)); }
+    await p.evaluate(() => document.querySelector('#ag5').shadowRoot.querySelector('#p3g').click()); await p.mouse.click(60, 500); await t.espera(200); ok(!await t.ve('.m3'), 'tocar fora fecha a janelinha'); ok(!p.erros.length, 'sem erro: ' + p.erros.join('|')); await ctx.close(); }
+  for (const tam of [[375, 667], [320, 568], [440, 956]]) { const { p, ctx } = await abrir(b, tam, { nome: 'Diego', calmo: 1 }), t = ajuda(p);
+    for (const i of [0, 1]) { await p.evaluate(i => document.querySelector('#ag5').shadowRoot.querySelectorAll('#sos button')[i].click(), i); await t.espera(300); const s = await manda(p, '#p3s'), cabe = await p.evaluate(() => { const q = document.querySelector('#ag5').shadowRoot.querySelector('.so2'), l = [...q.children].map(e => e.getBoundingClientRect()); const v = l.filter(x => x.width); return v.every((x, i) => (i === v.length - 1 || x.height < 26) && (!i || v[i - 1].right <= x.left + 14)); });
+      ok(bom(s, i, '5,664') && cabe, 'só acompanha, ' + tam.join('x') + ', ' + PER[i] + (cabe ? ': ' : ', cabeçalho apertado: ') + JSON.stringify(s)); }
+    ok(!p.erros.length, 'sem erro: ' + p.erros.join('|')); await ctx.close(); }
+  { const { p, ctx } = await abrir(b, [390, 844], { nome: 'Diego', calmo: 1, dia: '2026-12-26', hora: '11:00' }), t = ajuda(p); await p.evaluate(() => document.querySelector('#ag5').shadowRoot.querySelectorAll('#sos button')[0].click()); await t.espera(300); ok(!await t.ve('#p3s'), 'mercado fechado, em Hoje não há linha: os pontinhos somem'); await p.evaluate(() => document.querySelector('#ag5').shadowRoot.querySelectorAll('#sos button')[1].click()); await t.espera(300); ok(await t.ve('#p3s'), 'na semana eles voltam'); await ctx.close(); }
+});
+parte('dois quadros no pé, Acompanhamento e o $pot que orienta', async b => {
+  const R = "const R = document.querySelector('#ag5').shadowRoot, q = s => R.querySelector(s);", ev = (p, x) => p.evaluate(`(() => { ${R} return ${x}; })()`);
+  for (const [n, o, re, cor] of [['de lado', { preco: 5.67 }, /De lado/, 'ld'], ['em baixa', { preco: 5.63 }, /Em baixa/, 'dn'], ['em alta', { preco: 5.7 }, /Em alta/, 'up'], ['fechado', { hora: '18:20' }, /Fechou/, '']]) {
+    const { p, ctx } = await abrir(b, [390, 844], Object.assign({}, FEITO, o)), t = ajuda(p), s = await t.txt('#dq1');
+    ok(/^Dólar hoje/.test(s) && re.test(s) && (!cor || await ev(p, `q('#dq1 .tx9').classList.contains('${cor}')`)) && await t.ve('#dq1 .gd9 svg'), n + ': "' + s + '", com triângulo e gráfico');
+    ok(/^Meu alerta.*56\.000/.test(await t.txt('#dq2')) && await t.ve('#dq2 .ve9 svg') && await t.txt('#etv') === 'Acompanhamento' && await t.ve('#etv'), n + ': alerta com o valor e os candles, e o cartão com o título');
+    ok(!/^\s*(O )?dólar (está )?(de lado|em alta|em queda|fechou em)/i.test(await t.txt('#mot')) && (await t.txt('#mot')).length > 8, n + ': "Por que mexeu?" não repete o estado: ' + await t.txt('#mot')); await ctx.close();
+  }
+  { const { p, ctx } = await abrir(b, [390, 844], FEITO), t = ajuda(p);
+    ok(!await t.ve('#fl2'), 'a folha fica guardada'); await t.toca('#dq1'); await t.espera(500); ok(await t.ve('#g svg') && await t.ve('#seg') && !await t.ve('#dq'), 'Dólar hoje abre o gráfico e os fatos'); await t.toca('#alca'); await t.espera(500); ok(await t.ve('#dq1') && !await t.ve('#fl2'), 'a alça volta para a tela');
+    await t.toca('#dq2'); await t.espera(400); ok(/Mudar meu preço/.test(await t.tudo()), 'Meu alerta abre a mudança do preço'); await t.toca('[data-x]'); await t.espera(600);
+    await t.toca('.zr'); await t.espera(600); let s = await t.tudo(); ok(/Meu acompanhamento/.test(s) && /Menor desde o início/.test(s) && /Iniciou em 5,732/.test(s), 'a linha de baixo do cartão abre o seu acompanhamento completo'); await t.toca('#obs'); await t.espera(600); ok(await t.ve('#dq1') && !await t.ve('#fl2'), 'recolher volta para a tela');
+    ok(!p.erros.length, 'sem erro: ' + p.erros.join('|')); await ctx.close(); }
+  { const { p, ctx } = await abrir(b, [390, 844], { nome: 'Diego', calmo: 1 }), t = ajuda(p); ok(/^Acompanhamento Pôr um valor/.test(await t.txt('#dq1')) && /Criar alerta/.test(await t.txt('#dq2')) && !await t.ve('#etv') && /De lado/.test(await t.txt('#sot')), 'só acompanha: convida a pôr um valor e a criar o alerta, sem repetir o gráfico'); await t.toca('#dq1'); await t.espera(400); ok(/Passo 1 de 3/.test(await t.tudo()), 'Pôr um valor começa os 3 passos'); await ctx.close(); }
+  { const { p, ctx } = await abrir(b, [390, 844], Object.assign({}, FEITO, { alertas: [5.67], ls: { 'spot-alertas': JSON.stringify([{ valor: 5.67, dir: 'abaixo', criadoEm: 0 }]) } })), t = ajuda(p); await t.espera(1500); const s1 = await t.txt('#dq2'); ok(/Chegou/.test(s1), 'o quadro diz que chegou'); { await t.toca('#dq2'); await t.espera(500); ok(await t.ve('.zam') && /Falar com a Mesa/.test(await t.txt('.zam')) && /Bateu 5,670/.test(await t.txt('#obl')), 'alerta que chegou leva a Falar com a Mesa'); } await ctx.close(); }
+  // o $pot: mexe, orienta uma vez por abertura, não repete no dia e nunca cobre a taxa
+  { const { p, ctx } = await abrir(b, [390, 844], Object.assign({}, FEITO, { calmo: 0 })), t = ajuda(p), an = await ev(p, "[q('#sp svg'), q('#sp .spot-casco'), q('#sp .spot-olhos')].map(e => getComputedStyle(e).animationName).join()");
+    ok(an === 'p9flutua,p9respira,p9olha', '$pot flutua, respira, pisca e olha em volta: ' + an); ok(!await ev(p, "!!q('#sp .spot-antena-cot, #sp .spot-placar')"), 'na Agora ele não mostra a taxa na cabeça nem a variação no olho');
+    await p.waitForFunction(() => document.querySelector('#ag5').shadowRoot.querySelector('#fala').classList.contains('on'), null, { timeout: 12000 }).catch(() => 0); await t.espera(500); const f = await ev(p, "q('#fala').classList.contains('on') && q('#fala').textContent"); ok(f && f.length < 75, 'ele orienta sozinho, em uma frase curta: ' + f);
+    const B = await ev(p, "[q('#fala'), q('.zc2')].map(e => { const r = e.getBoundingClientRect(); return [r.top, r.bottom]; })"); ok(B[0][1] <= B[1][0] + 1 && B[0][0] >= 0, 'o balão não cobre a taxa nem sai da tela: ' + B.join(' | ')); const d = await t.guardado('spot-ag5-dica'); ok(d && d.v.length === 1, 'fica anotado para não repetir hoje');
+    for (const i of [2, 3]) { await t.toca(`#nav button:nth-of-type(${i})`); await t.espera(2500); const x = await p.evaluate(() => { const e = document.querySelector('.sw .spot-antena-cot text'); return e && [e.textContent, e.getBoundingClientRect().height]; }); ok(x && /^\d,\d{3}$/.test(x[0]) && x[1] >= 11, (i === 2 ? 'Mesa' : 'Agenda') + ': o $pot leva a taxa na cabeça, em tamanho de ler: ' + x); }
+    await t.toca('#nav button:nth-of-type(4)'); ok(/^\d,\d{3}$/.test(await ev(p, "q('#sp3 .spot-antena-cot text').textContent")), 'Plano: o $pot também leva a taxa'); await t.toca('#sp3'); await t.espera(1200); ok(await t.ve('#g svg'), 'e tocar nele abre o gráfico'); ok(!p.erros.length, 'sem erro: ' + p.erros.join('|')); await ctx.close(); }
+  { const { p, ctx } = await abrir(b, [390, 844], FEITO); ok(await ev(p, "getComputedStyle(q('#sp svg')).animationName") === 'none', 'quem pediu menos movimento vê o $pot parado'); await ctx.close(); }
+});
+
 parte('todos os objetivos que o app já guardou têm nome na tela nova', async b => {
   const CASOS = [['viagem', 'paga', 'pessoa'], ['paga', 'paga', 'pessoa'], ['recebe', 'recebe', 'pessoa'], ['familia', 'paga', 'pessoa'], ['familia', 'recebe', 'pessoa'], ['investe', 'paga', 'pessoa'], ['investe', 'recebe', 'pessoa'], ['estudo', 'paga', 'pessoa'], ['mudanca', 'paga', 'pessoa'], ['imovel', 'paga', 'pessoa'], ['imovel', 'recebe', 'pessoa'], ['paga', 'paga', 'empresa'], ['recebe', 'recebe', 'empresa'], ['empresa', 'paga', 'empresa'], ['empresa', 'recebe', 'empresa']];
   for (const [obj, lado, quem] of CASOS) {
@@ -154,10 +202,14 @@ parte('nada cortado nem sobreposto nos iPhones', async b => {
   for (const T of [[402, 777], [402, 758], [390, 844], [375, 728], [375, 667], [420, 912], [440, 956]]) for (const [n, o] of [['só acompanha', {}], ['tudo marcado', FEITO], ['texto longo', Object.assign({}, FEITO, { analise: LONGO })], ['sábado', Object.assign({}, FEITO, { dia: '2026-12-26', hora: '10:00' })], ['valor grande', { conta: { valor: 1250000, obj: 'paga', quem: 'empresa', tipo: 'pagar' }, alertas: [5.6] }]]) {
     const { p, ctx } = await abrir(b, T, Object.assign({ calmo: 1, espera: 700 }, o));
     const r = await p.evaluate(() => { const R = document.querySelector('#ag5').shadowRoot, q = s => R.querySelector(s), B = s => q(s).getBoundingClientRect(), out = [];
-      if (q('#edob').getClientRects().length && B('#edob').right > B('.zob').right + 1) out.push('objetivo passa da margem do cartão'); const nav = B('#nav'), fl = B('#fl2'), px = B('#prx'), mt = B('#mot'), av = nav.bottom <= innerHeight + 1; if (!av) out.push('barra fora'); const f = q('#prx').innerText ? px : mt, vis = q('#mais') && !q('#mais').hidden; if (f.bottom > fl.top + 2 && !vis) out.push('texto atrás do quadro ' + Math.round(f.bottom - fl.top));
+      if (q('#edob').getClientRects().length && B('#edob').right > B('.zob').right + 1) out.push('objetivo passa da margem do cartão'); const nav = B('#nav'), fl = B('#dq'), px = B('#prx'), mt = B('#mot'), av = nav.bottom <= innerHeight + 1; if (!av) out.push('barra fora'); const f = q('#prx').innerText ? px : mt, vis = q('#mais') && !q('#mais').hidden; if (f.bottom > fl.top + 2 && !vis) out.push('texto atrás do quadro ' + Math.round(f.bottom - fl.top));
       [...R.querySelectorAll('.zt *,.zq *,#ob *,nav *')].forEach(e => { if (!e.children.length && e.textContent.trim() && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden') { const b = e.getBoundingClientRect(); if (b.right > innerWidth + 1 || b.left < -1) out.push('fora: ' + e.textContent.slice(0, 20)); } });
       const pares = [['#tm', '#sp'], ['#vr', '#sp'], ['#hl', '#edob'], ['#pqh', '#duo']]; pares.forEach(([a, b]) => { const A = q(a) && q(a).getClientRects().length && B(a), C = q(b) && q(b).getClientRects().length && B(b); if (A && C && A.width && C.width && A.right > C.left + 1 && A.left < C.right && A.bottom > C.top + 6 && A.top < C.bottom - 6) out.push(a + ' encosta em ' + b); });
-      if (innerWidth === 440 && /Te aviso quando/.test(q('#ob').innerText) && !(fl.height > 200)) out.push('no Pro Max com aviso marcado o quadro de baixo não abriu sozinho');
+      // 26/12 (Diego): no pé ficam os dois quadros, lado a lado, em todo iPhone, com o título inteiro e nada cortado dentro deles
+      const d1 = B('#dq1'), d2 = B('#dq2'); if (d1.top !== d2.top || d1.height !== d2.height || d1.right > d2.left || d1.left < 0 || d2.right > innerWidth || d2.bottom > nav.top) out.push('os dois quadros do pé fora do lugar'); if (nav.top - d1.bottom < 16) out.push('os quadros do pé estão colados na barra: ' + (nav.top - d1.bottom));
+      [...R.querySelectorAll('#dq .tx9')].forEach(e => { if (e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > e.parentNode.getBoundingClientRect().right - 6) out.push('texto cortado no quadro do pé: ' + e.textContent); });
+      const et = q('#etv'); if (et.getClientRects().length && (B('#etv').top < B('.zc2').bottom - 3 || B('#etv').bottom > B('.zob').top + 3)) out.push('a etiqueta Acompanhamento encosta em outro texto');
+      const vai = q('.vai9'), fr = q('#hf .fr'); if (fr && vai.getClientRects().length && fr.getBoundingClientRect().right > vai.getBoundingClientRect().left + 8) out.push('a frase do cartão encosta na seta');
       return out; });
     ok(!r.length && !p.erros.length, T.join('x') + ' ' + n + (r.length ? ': ' + r.slice(0, 4).join('; ') : '') + p.erros.join('|')); await ctx.close();
   }

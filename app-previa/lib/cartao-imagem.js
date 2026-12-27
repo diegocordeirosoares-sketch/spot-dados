@@ -624,7 +624,56 @@
       } catch (e) { ok(null); }
     });
   }
+  // 26/12 (Diego: os três pontinhos do gráfico, com Compartilhar): a imagem repete o gráfico que está na tela, nas cores do
+  // app. Mesmos números, mesmo período. O alerta e o valor da pessoa nunca entram: são dela.
+  function graficoDaTela(info, formato) {
+    var FEED = formato === 'feed', H = FEED ? 1350 : 1920, M = 'Manrope, system-ui, sans-serif', X0 = 80, IW = W - 160, TOPO = FEED ? 72 : TOPO_LIVRE, PE = (FEED ? 1350 - 72 : PE_LIVRE) - 104;
+    var TX = '#F3F6FB', TX2 = '#A3AFC0', TX3 = '#8E9BB0', COR = { up: '#EE7C7C', dn: '#79D9A0', ld: TX2 }, linha = COR[info.sobe ? 'up' : 'dn'];
+    var fontes = document.fonts && document.fonts.load ? Promise.all(['400', '500', '600'].map(function (p) { return document.fonts.load(p + ' 40px ' + M).catch(function () {}); })) : Promise.resolve();
+    return Promise.all([fontes, marcaMesa(false), imagem('icone-512.png'), seloLoja()]).then(function (r) {
+      var c = document.createElement('canvas'), g; c.width = W; c.height = H; g = c.getContext('2d');
+      var fu = g.createLinearGradient(0, 0, 0, H); fu.addColorStop(0, '#0B1322'); fu.addColorStop(1, '#060A13'); g.fillStyle = fu; g.fillRect(0, 0, W, H);
+      var esc = function (t, x, y, cor, fonte, lado) { g.fillStyle = cor; g.font = fonte + 'px ' + M; g.textAlign = lado || 'left'; g.fillText(t, x, y); var w = g.measureText(t).width; g.textAlign = 'left'; return w; };
+      var marca = function (x, y, s) { // triângulo desenhado: letra de seta muda de cara em cada aparelho
+        g.fillStyle = COR[s]; g.beginPath();
+        if (s === 'ld') { g.moveTo(x + 13, y - 24); g.lineTo(x + 13, y); g.lineTo(x, y - 12); g.closePath(); g.moveTo(x + 19, y - 24); g.lineTo(x + 19, y); g.lineTo(x + 32, y - 12); }
+        else if (s === 'up') { g.moveTo(x + 14, y - 24); g.lineTo(x + 28, y); g.lineTo(x, y); } else { g.moveTo(x, y - 24); g.lineTo(x + 28, y - 24); g.lineTo(x + 14, y); }
+        g.closePath(); g.fill();
+      };
+      assinaturaMesa(g, r[1], X0, TOPO, 60, TX3, '500 23px ' + M);
+      var y = TOPO + (FEED ? 172 : 206), w = esc(info.manchete, X0, y, TX, '500 50');
+      if (info.estado) { marca(X0 + w + 28, y - 4, info.s); esc(info.estado, X0 + w + 74, y, COR[info.s], '500 38'); }
+      y += FEED ? 112 : 136; esc('R$ ' + info.valorTxt, X0 - 4, y, TX, '600 ' + (FEED ? 104 : 124));
+      y += 66; w = esc(info.pctTxt, X0, y, COR[info.s], '600 34'); esc(info.sobre, X0 + w + 12, y, TX2, '400 34');
+      y += 46; esc(info.quando, X0, y, TX3, '400 28');
+      // o motivo do dia fica embaixo do gráfico, em até 5 linhas
+      g.font = '400 36px ' + M; var ls = info.motivo ? quebrar(g, info.motivo, IW) : []; if (ls.length > 5) ls = [];
+      var altM = ls.length ? 74 + ls.length * 50 : 0, G0 = y + (FEED ? 44 : 64), G1 = PE - (FEED ? 56 : 76) - (altM ? altM + (FEED ? 34 : 50) : 0);
+      var P = info.pontos, v = P.map(function (p) { return p.v; }), mi = Math.min.apply(null, v), ma = Math.max.apply(null, v), lo = info.base ? Math.min(mi, info.base) : mi, hi = info.base ? Math.max(ma, info.base) : ma, d = Math.max(hi - lo, .002);
+      var y0 = G0 + 52, y1 = G1 - 104, X = function (f) { return X0 + f * IW; }, Y = function (q) { return y0 + (hi - q) / d * (y1 - y0); };
+      var cam = function () { g.beginPath(); P.forEach(function (p, i) { g[i ? 'lineTo' : 'moveTo'](X(p.f), Y(p.v)); }); }, u = P[P.length - 1];
+      var ar = g.createLinearGradient(0, y0, 0, G1 - 48); ar.addColorStop(0, linha + '40'); ar.addColorStop(1, linha + '00');
+      cam(); g.lineTo(X(u.f), G1 - 48); g.lineTo(X(P[0].f), G1 - 48); g.closePath(); g.fillStyle = ar; g.fill();
+      var iM = v.indexOf(ma), im = v.indexOf(mi), rot = [];
+      [[iM, 'máx ', -22], [im, 'mín ', 46]].forEach(function (m) { g.font = '500 28px ' + M; var t = m[1] + (v[m[0]] + 1e-7).toFixed(3).replace('.', ','), tw = g.measureText(t).width, x = Math.max(X0, Math.min(X0 + IW - tw, X(P[m[0]].f) - tw / 2)); rot.push({ t: t, x: x, y: Y(v[m[0]]) + m[2], w: tw }); });
+      if (info.base) {
+        var yb = Y(info.base); g.save(); g.strokeStyle = TX3; g.globalAlpha = .7; g.lineWidth = 2; g.setLineDash([4, 10]); g.beginPath(); g.moveTo(X0, yb); g.lineTo(X0 + IW, yb); g.stroke(); g.restore();
+        // o nome da linha vai para o canto onde não encosta no gráfico nem no máx/mín
+        var tb = info.baseRot + ' ' + (info.base + 1e-7).toFixed(3).replace('.', ','); g.font = '400 27px ' + M; var wb = g.measureText(tb).width, livre = [[X0 + IW - wb, yb - 14], [X0 + IW - wb, yb + 34], [X0, yb - 14], [X0, yb + 34]].filter(function (q) {
+          return !P.some(function (p) { var px = X(p.f), py = Y(p.v); return px > q[0] - 12 && px < q[0] + wb + 12 && py > q[1] - 34 && py < q[1] + 14; }) && !rot.some(function (z) { return z.x < q[0] + wb + 12 && z.x + z.w > q[0] - 12 && Math.abs(z.y - q[1]) < 36; });
+        })[0]; if (livre) esc(tb, livre[0], livre[1], TX3, '400 27');
+      }
+      cam(); g.strokeStyle = linha; g.lineWidth = 5; g.lineJoin = g.lineCap = 'round'; g.stroke();
+      rot.forEach(function (z) { esc(z.t, z.x, z.y, TX, '500 28'); });
+      g.fillStyle = '#fff'; g.beginPath(); g.arc(X(u.f), Y(u.v), 11, 0, 7); g.fill();
+      var fim = -99; info.eixo.forEach(function (e, i, l) { g.font = '400 27px ' + M; var tw = g.measureText(e.rot).width, x = Math.max(X0, Math.min(X0 + IW - tw, X(e.f) - (i ? tw / 2 : 0))); if (x < fim + 18) return; esc(e.rot, x, G1 - 4, TX3, '400 27'); fim = x + tw; });
+      if (altM) { var ym = G1 + (FEED ? 34 : 50) + 34; esc('Por que mexeu?', X0, ym, TX, '500 38'); ls.forEach(function (l, i) { esc(l, X0, ym + 62 + i * 50, TX2, '400 36'); }); }
+      linhaDoApp(g, r[2], r[3], X0, PE, IW, false);
+      return new Promise(function (ok) { c.toBlob(ok, 'image/png'); });
+    });
+  }
   function grafico(info, formato) {
+    if (info.daTela) return graficoDaTela(info, formato);
     var FEED = formato === 'feed', PE_G = FEED ? 1350 - 6 : 1670, M = 'Manrope, system-ui, sans-serif', H = FEED ? 1350 : 1920, sem = info.periodo === 'semana' || info.periodo === 'mes' || info.periodo === 'ano'; // Mês e Ano (17/12) seguem o desenho escuro da Semana
     var C = sem ? { fundo: '#121416', tx: '#F2F3F5', suave: '#C9CCD0', cinza: '#8E9297', fio: '#3A3F45', linha: '#6FA3E8', area: '111,163,232', up: '#FF7A7A', dn: '#5EE0A0', ponto: '#121416' }
       : { fundo: '#FFFFFF', tx: '#141414', suave: '#3A3833', cinza: '#77736B', fio: '#E4E1DA', linha: '#2F6FBF', area: '47,111,191', up: '#D9363E', dn: '#1E9E55', ponto: '#FFFFFF' };
