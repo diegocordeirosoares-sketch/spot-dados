@@ -4000,3 +4000,17 @@ body.ag5 #ag3-st .st-capa{position:relative;display:block;width:min(100%,250px);
 body.ag5 #ag3-st .st-capa .st-play-bt{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;background:#2F6BA8}
 body.ag5 #ag3-st .st-capa .st-play-bt:after{left:24px;top:21px}
 body.ag5 #ag3-st .st-capa small{position:absolute;right:10px;bottom:10px;padding:3px 9px;border-radius:9px;background:rgba(6,10,19,.72);color:#F3F6FB;font-size:13px}
+/* 27/12 (Diego, fotos do iPhone): o $pot saía sem orelhas (verde-escuro sobre azul-marinho) e com a placa da taxa cortada no alto.
+   O Safari corta o que passa da caixa do desenho quando ele tem sombra (filter), por isso a sombra sai; o desenho é o mesmo */
+body.ag5 :is(.sw-botao,.mi-spot) svg{filter:none;overflow:visible}
+body.ag5 .sw [id$="ears"] rect,body.ag5 .mi-spot [id$="ears"] rect{fill:#2C5A46;fill-opacity:1;stroke:#6FAF91;stroke-opacity:1}
+body.ag5 .sw [id$="ears"] text,body.ag5 .mi-spot [id$="ears"] text{fill:#E3F3EA}
+/* 27/12: na Mesa e na Agenda sobrava um pedaço de texto cortado embaixo da barra das abas; agora ele se apaga antes de passar por ela */
+@media (max-width:599px){body.ag5:not(.ag5-fora) #rolagem{-webkit-mask-image:linear-gradient(#000 calc(100% - 104px),transparent calc(100% - 66px));mask-image:linear-gradient(#000 calc(100% - 104px),transparent calc(100% - 66px))}}
+/* 27/12 (Diego): cartão do Fechamento no alto da Mesa, com a hierarquia da loja */
+body.ag3 .me3-fech{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:4px}
+body.ag3 .me3-fech b{font:450 40px/48px ManropeV,system-ui,sans-serif;letter-spacing:-.035em}
+body.ag3 .me3-fech i{font-style:normal;font-size:18px;letter-spacing:0;margin-right:6px;vertical-align:7px}
+body.ag3 .me3-fech em{font:500 14px/20px ManropeV,system-ui,sans-serif;padding:5px 13px;border-radius:16px;box-shadow:inset 0 0 0 1px currentColor}
+body.ag3 .me3-fech .dn{color:#79D9A0}body.ag3 .me3-fech .up{color:#EE7C7C}body.ag3 .me3-fech .eq{color:#F3F6FB}
+body.ag3 .me3-frase{margin-top:12px;font:400 15px/22px ManropeV,system-ui,sans-serif;color:#F3F6FB}

@@ -9,7 +9,7 @@
 
   // ---------- formatação ----------
   function num(v, casas) {
-    var s = Math.abs(v).toFixed(casas);
+    var s = (Math.abs(v) + 1e-7).toFixed(casas); // 5,6635 guardado como 5,663499… virava 5,663 na placa do $pot e 5,664 na tela (27/12)
     var p = s.split('.');
     p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
     return (v < 0 ? '−' : '') + p.join(',');

@@ -554,7 +554,7 @@ nav.vid,nav{border-radius:22px;padding:5px}.bola{border-radius:17px;background:l
 /* a taxa informa, não disputa */
 .zc{position:relative}.zc1{font-size:14px;line-height:20px;gap:8px}.zc1 time{margin-left:2px;color:#8A8C90}.zc2{height:36px;margin-top:3px}#pr{font-size:30px;line-height:36px;font-weight:500;letter-spacing:-.03em}
 #vr{font-size:15px;line-height:26px;padding:0;margin-left:10px;border-radius:0;background:none!important;font-weight:500}
-.zp,.semv .zp{right:4px;bottom:2px;width:60px}.zp svg g[id*=orelha],.zp svg text{display:none}.zt .zb,.semv .zt .zb{right:76px;bottom:0;max-width:210px;border-radius:16px 16px 5px 16px}
+.zp,.semv .zp{right:4px;bottom:2px;width:60px}.zt .zb,.semv .zt .zb{right:76px;bottom:0;max-width:210px;border-radius:16px 16px 5px 16px}
 /* cartão: uma superfície só, a foto no canto e nenhum texto por cima dela */
 .zhw{margin-top:calc(14px + var(--s)*.4)}
 .zh{padding:14px 18px 15px;border-radius:24px;background:linear-gradient(160deg,#242526,#1A1A1B 60%,#141415);box-shadow:inset 0 1px 0 rgba(233,237,244,.13),0 20px 36px -22px #000}
@@ -815,7 +815,8 @@ b,strong{font-weight:500}
 :host(.fora) .app{overflow:visible!important}
 :host(.larga) .va{top:24px!important;bottom:24px!important;height:auto!important;border-radius:30px;overflow:hidden}:host(.larga) .va[aria-hidden="false"]{box-shadow:0 0 0 100vmax rgba(4,8,16,.6)}
 /* o que rola some atrás da barra: sem isto sobrava um pedaço de texto cortado embaixo dela */
-.app.outra nav.vid{box-shadow:inset 0 1px 0 var(--ln),0 34px 0 12px #0B1322!important}
+/* 27/12: em vez de um calço de outro tom atrás da barra (aparecia como um canto redondo no Plano), o próprio conteúdo se apaga */
+.app.outra nav.vid{box-shadow:inset 0 1px 0 var(--ln)!important}.outra #plano{-webkit-mask-image:linear-gradient(#000 calc(100% - 104px),transparent calc(100% - 66px));mask-image:linear-gradient(#000 calc(100% - 104px),transparent calc(100% - 66px))}:host(.larga) #plano{-webkit-mask-image:none!important;mask-image:none!important}
 /* 26/12 (Diego): o menu fica só na marca da Mesa; à direita, só o nome. A foto de quem pôs uma aparece no menu, em Meu perfil */
 .eu9{display:block;width:26px;height:26px;border-radius:50%;object-fit:cover}
 .zo.semfoto{min-height:44px}
@@ -856,10 +857,12 @@ b,strong{font-weight:500}
 @keyframes p9respira{0%,100%{transform:none}50%{transform:scale(1.018,.982)}}
 @keyframes p9olha{0%,14%,30%,44%,62%,73%,100%{transform:none}17%,27%{transform:translate(-13px,3px)}20.600%,51%,86%{transform:translate(0,0) scaleY(.12)}22%{transform:translate(-13px,3px)}47%,50%,52.500%,59%{transform:translate(13px,-3px)}76%,83%{transform:translate(9px,4px)}88%{transform:none}}
 /* o balão sobe para o cabeçalho: a taxa nunca fica coberta enquanto ele fala */
-.zt .zb,.semv .zt .zb{right:0;bottom:calc(100% - 5px);width:max-content;max-width:246px;border-radius:16px 16px 5px 16px;background:#1A2840;color:var(--t);box-shadow:inset 0 0 0 1px rgba(200,220,250,.16),0 10px 26px -8px rgba(2,5,12,.8)}
-@media(max-height:760px){.zt .zb,.semv .zt .zb{bottom:calc(100% - 22px)}}
+.zt .zb,.semv .zt .zb{right:0;width:max-content;max-width:min(300px,calc(100vw - 40px));padding:7px 13px;line-height:18px;border-radius:16px 16px 5px 16px;background:#1A2840;color:var(--t);box-shadow:inset 0 0 0 1px rgba(200,220,250,.16),0 10px 26px -8px rgba(2,5,12,.8)}
+@media(max-height:760px),(max-width:350px){.zt .zb,.semv .zt .zb{padding:4px 12px;font-size:13px;line-height:16px}}
 /* Plano não mostra a taxa: o $pot vai junto e leva a taxa na cabeça, em tamanho de ler */
-.sp3{position:absolute;top:26px;right:20px;width:68px;padding:0;z-index:1}.sp3 svg{display:block;width:100%;height:auto;overflow:visible}:is(.sp3,.pvz) g[id*=ears]{display:none}
+.sp3{position:absolute;top:26px;right:20px;width:68px;padding:0;z-index:1}.sp3 svg{display:block;width:100%;height:auto;overflow:visible}
+/* 27/12 (Diego): o $pot tem as orelhas em todas as telas. No azul-marinho o verde-escuro delas sumia; mesmo desenho, tom mais claro */
+[id$=ears] rect{fill:#2C5A46;fill-opacity:1;stroke:#6FAF91;stroke-opacity:1}[id$=ears] text{fill:#E3F3EA}
 :is(.sp3,.pvz) .spot-antena-cot{transform:scale(1.550);transform-origin:172px 56px}:is(.sp3,.pvz) .spot-antena-cot rect{fill:#0B1322}
 #larga>#plano .co9{position:relative}#larga>#plano .sp3{top:0;right:0}
 /* alerta que chegou: a folha aberta mostra "Falar com a Mesa" no alto */
@@ -879,3 +882,32 @@ b,strong{font-weight:500}
 .va9{display:flex;flex-direction:column;gap:8px;width:100%;touch-action:pan-y}.va9[hidden]{display:none}.va9 button{display:flex;align-items:center;gap:10px;height:48px;padding:0 16px;border:0;border-radius:16px;background:rgba(15,26,44,.9);color:#F3F6FB;font:500 15px/20px Manrope,system-ui,sans-serif;text-align:left}.va9 span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.va9 small{color:#A3AFC0;font-size:14px}.va9 .ic{width:16px;height:16px;fill:currentColor;flex:none}
 /* tela de 320: o título não passa por baixo de Ler e Ouvir */
 @media(max-width:330px){.zq h2{font-size:16px!important}}
+/* 27/12: com o acompanhamento aberto, a linha do gráfico aparecia cortada embaixo da barra das abas */
+.lamina.cheia .roda{-webkit-mask-image:linear-gradient(#000 calc(100% - 104px),transparent calc(100% - 66px));mask-image:linear-gradient(#000 calc(100% - 104px),transparent calc(100% - 66px))}:host(.larga) .lamina.cheia .roda{-webkit-mask-image:none;mask-image:none}
+@media(max-width:350px){.zp,.semv .zp{width:46px;right:0}.fh span{font-size:14px}}
+.jb9 b{font-weight:500;color:#C5CDD9}
+
+/* 27/12: enquanto o $pot fala, o nome dá lugar à frase (antes sobrava meio "Olá" atrás do balão) */
+#eu,#logo{transition:opacity .18s}.falando #eu,.falando.estreito #logo{opacity:0;pointer-events:none}
+
+/* 27/12 (Diego): o Fechamento com o que já era bom na loja: variação grande e selo, fechou em | anterior, placar em linhas, filme do dia com a linha do tempo e a frase em destaque */
+.fec9 .exf{height:150px;background:linear-gradient(rgba(var(--sb),.15),rgba(var(--sb),.45) 50%,rgb(var(--sb))),var(--ft,url(../imagens/agora/amanhecer.jpg)) 50% 35%/cover}
+.fv9{margin-top:12px}.fv9 small,.fo9 small{display:block;font-size:14px;line-height:18px;color:var(--c)}.fv9>div{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:2px}.fv9 b{font-size:44px;line-height:52px;font-weight:450;letter-spacing:-.035em;white-space:nowrap}.fv9 i{font-style:normal;font-size:20px;line-height:1;letter-spacing:0;margin-right:7px;vertical-align:8px}.fv9 em{font-style:normal;font-size:15px;line-height:20px;font-weight:500;padding:6px 14px;border-radius:17px;box-shadow:inset 0 0 0 1px currentColor;white-space:nowrap}.fv9 .up{color:var(--up)}.fv9 .dn{color:var(--dn)}.fv9 .eq{color:var(--t)}
+.fo9{display:flex;margin-top:14px;padding-top:14px;border-top:1px solid var(--ln)}.fo9>div{flex:1}.fo9>div+div{padding-left:16px;border-left:1px solid var(--ln)}.fo9 b{display:block;font-size:20px;line-height:26px;font-weight:500;margin-top:2px}
+.pl9{margin-top:16px;border-radius:18px;background:var(--s2);padding:0 16px}.pl9>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:12px 0;font-size:15px;line-height:21px}.pl9>div+div{border-top:1px solid var(--ln)}.pl9 span{color:var(--c)}.pl9 b{font-weight:500;text-align:right}.pl9 em{font-style:normal;font-weight:450;color:var(--c);margin-left:8px}
+.ex9 dl.fi9{grid-template-columns:76px 1fr;gap:0 12px}.fi9 dt{position:relative;padding:0 0 14px 18px}.fi9 dt:before{content:"";position:absolute;left:1px;top:7px;width:7px;height:7px;border-radius:50%;background:var(--br)}.fi9 dt:not(:last-of-type):after{content:"";position:absolute;left:4px;top:18px;bottom:-3px;width:1px;background:rgba(200,220,250,.25)}.fi9 dd{padding-bottom:14px}
+.fr9{margin-top:22px;margin-bottom:0;padding:2px 0 2px 16px;border-left:3px solid var(--br);font-size:18px;line-height:26px;font-weight:450;color:var(--t)}
+.ac9{display:flex;gap:10px;margin-top:24px}.ac9 .bt{white-space:nowrap;padding:0 10px;flex:1;background:var(--s2);color:var(--t)}.ac9 .bt.az{flex:1.5;background:var(--bt)!important;color:var(--bx9)!important}
+.tt.cheio:has(+.ex9){box-shadow:0 -14px 0 var(--s1);background:linear-gradient(var(--s1) 86%,transparent)!important}
+
+.wa9{width:100%;height:50px!important;border-radius:25px!important;background:var(--bt)!important;color:var(--bx9)!important;text-decoration:none;font-size:16px!important}.wa9 svg{width:24px;height:24px}
+.mi>.rs9.sr9{grid-template-columns:1fr 1fr;gap:10px;background:none;padding:10px 0 0}.sr9 a{flex-direction:row;justify-content:center;min-height:46px;border-radius:23px;background:var(--s2);font-size:15px}.sr9 svg{width:20px;height:20px}
+/* 27/12 (Diego): o aviso que ficava no rodapé da tela principal volta, sempre no mesmo lugar e sem precisar rolar */
+.inf9{position:absolute;left:-8px;right:-8px;top:100%;margin:0;padding-top:6px;font-size:11px;line-height:14px;letter-spacing:-.1px;text-align:center;white-space:nowrap;color:#96A2B5;pointer-events:none}
+@media(max-height:699px){.inf9{padding-top:4px}}
+@media(max-width:349px){.inf9{line-height:12px;padding-top:2px}.inf9 span{display:block}}
+.ex9 .di,.mi .di{white-space:normal}
+.ba9{width:1px;height:15px;flex:none;background:rgba(200,220,250,.3)}.dq.dois9 #dq2{flex:0 0 auto;min-width:44%;max-width:56%;padding-right:13px;gap:8px}.dq.dois9 #dq2 .tx9{gap:7px}
+.dq .conv9{box-shadow:inset 0 0 0 1.25px rgba(220,235,255,.75)}
+@media(max-width:349px){.dq.dois9 button,.dq.dois9 #dq2{padding:5px 8px 0;gap:6px}.dq.dois9 .ve9,.dq.dois9 img{width:26px;height:26px}.dq.dois9 .tx9{gap:5px!important}.dq.dois9 .gd9{display:none}.dq.dois9 #dq2{max-width:55%}}
+@media(min-width:350px) and (max-width:380px){.inf9{letter-spacing:-.24px}}

@@ -423,7 +423,7 @@
       "web": true
     },
     {
-      "nome": "Agora nova v30 (26/12): caminhos (marcar preço, valor e objetivo, trocar, começar do zero, vencimento no cartão, só acompanhar, rolar sem mexer no alerta, entrada, abas, manhã, fim de semana, dois quadros no pé, $pot que orienta, Ler e Ouvir juntos, vários áudios e o vídeo do dia)",
+      "nome": "Agora nova v30 (26/12): caminhos (marcar preço, valor e objetivo, trocar, começar do zero, vencimento no cartão, só acompanhar, rolar sem mexer no alerta, entrada, abas, manhã, fim de semana, dois quadros no pé, $pot que orienta, Ler e Ouvir juntos, vários áudios e o vídeo do dia, alerta marcado no gráfico)",
       "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-agora-v30.js \"@caminhos\"",
       "nivel": "critico",
       "area": "telas",
@@ -492,6 +492,28 @@
     {
       "nome": "Todas as telas e menus no azul do app, foto do Diego em Falar com a Mesa, Ler e Ouvir sem pregão (26/12)",
       "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-cores-telas.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
+    },
+    {
+      "nome": "Falhas de 27/12 (fotos do Diego e debug geral): orelhas e placa do $pot inteiras, frase dentro do app, nomes do gráfico legíveis, cor de quem recebe, feriado, alertas que já bateram, um aviso por conta",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-caca-falhas.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
+    },
+    {
+      "nome": "Fechamento com a variação grande, o placar e a linha do tempo, e a nota de dólar andando na tela do áudio (27/12)",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-fechamento-audio.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
+    },
+    {
+      "id": "de-volta-da-loja",
+      "nome": "O que a loja tinha volta: Fechamento no alto da Mesa, a frase dele no Por que mexeu, Expectativa organizada, WhatsApp principal, Selic e Fed (27/12)",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-de-volta-da-loja.js",
       "nivel": "critico",
       "area": "telas",
       "web": true

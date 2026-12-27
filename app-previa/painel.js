@@ -949,6 +949,8 @@
     if (ms.length) return '<ul class="ag3-mot">' + ms.map(function (m) { return '<li><b>' + esc(m.rot) + '</b> ' + esc(m.txt) + '</li>'; }).join('') + '</ul>';
     var c = d.cotacao || {}, v = L.variacao(c), sg = sinal(v), fechado = mercadoParado(d), lado = v == null || Math.abs(v) < 0.30;
     if (v == null) return '<p class="ag3-mot-f">Dólar sem negócio agora.</p>';
+    // 27/12 (Diego): com o Fechamento publicado, a resposta é a frase dele (na loja ela está no cartão); "Fechou quase igual a ontem" não dizia o motivo
+    if (AG5 && fechado && !c.varDe) { var fz = fraseFechamento(textoAg5(hojeData(d), 'fechamento')); if (fz) return '<p class="ag3-mot-f">' + esc(fz) + '</p>'; }
     // antes da abertura a variação é a do pregão anterior: o texto diz de que dia ela é
     if (c.varDe) { var q = refDia(d).nome; q = q.charAt(0).toUpperCase() + q.slice(1); return '<p class="ag3-mot-f"><b>' + (lado ? 'Dólar de lado.' : sg === 'up' ? 'Dólar fechou em alta.' : 'Dólar fechou em queda.') + '</b> ' + esc(q + (v ? (v > 0 ? ' subiu ' : ' caiu ') + F.pct(Math.abs(v)) : ' terminou estável') + '.') + '</p>'; }
     var tit = lado ? 'Dólar de lado.' : sg === 'up' ? 'Dólar em alta.' : 'Dólar em queda.';
@@ -1025,7 +1027,7 @@
     var agora = agoraRef(d), ag = (d.agenda || []).filter(function (e) { return !e.resultado && new Date(e.em) > agora; }).sort(function (a, b) { return new Date(a.em) - new Date(b.em); });
     var hj = F.dataISO(agora.toISOString()), h = +F.partesBR(agora.toISOString()).hour, dds = new Date(hj + 'T12:00:00-03:00').getUTCDay();
     var lista = ag.map(function (e) { var ef = ''; try { ef = efeitoAg3(e); } catch (z) {} return { id: e.id, em: e.em, tit: semEmoji(e.titulo), desc: e.descricao || '', pais: e.pais, ef: ef }; });
-    if (dds > 0 && dds < 6 && h < 17 && !lista.some(function (x) { return /fechamento/i.test(x.tit) && F.dataISO(x.em) === hj; }))
+    if (dds > 0 && dds < 6 && !feriadoBR(hj) && h < 17 && !lista.some(function (x) { return /fechamento/i.test(x.tit) && F.dataISO(x.em) === hj; }))
       lista.unshift({ id: 'fecha-' + hj, em: hj + 'T17:00:00-03:00', tit: 'Fechamento do dólar', desc: 'Às 17h sai a taxa de fechamento. O $pot conta como foi o dia e quanto o seu objetivo mudou.', fecha: true });
     lista.sort(function (a, b) { return new Date(a.em) - new Date(b.em); });
     return lista.slice(0, n || 3).map(function (x, i) { return { tipo: 'agenda', k: 'ev:' + x.id, ev: x, depois: lista.slice(i + 1, i + 3) }; });
@@ -1658,6 +1660,7 @@
     var pascoa = Date.UTC(y, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1), dia = Date.UTC(y, +iso.slice(5, 7) - 1, +iso.slice(8, 10));
     return [-48, -47, -2, 60].some(function (n) { return dia === pascoa + n * 864e5; });
   }
+  function utilAntes(iso) { var t = Date.parse(iso + 'T12:00:00Z'), x, w; do { t -= 864e5; x = new Date(t).toISOString().slice(0, 10); w = new Date(t).getUTCDay(); } while (w === 0 || w === 6 || feriadoBR(x)); return x; }
   function proximoUtil(iso) {
     var t = Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)), n = 0, fds = false, fer = false, x, w;
     do { t += 864e5; n++; x = new Date(t).toISOString().slice(0, 10); w = new Date(t).getUTCDay(); if (w === 0 || w === 6) fds = true; else if (feriadoBR(x)) fer = true; } while ((w === 0 || w === 6 || feriadoBR(x)) && n < 10);
@@ -2983,7 +2986,7 @@
     }
     var fd = estado.fechDia && guard[estado.fechDia] ? estado.fechDia : datas[0];
     var fe = (fd && guard[fd]) || d.fechamento || { itens: [] }, te = d.termometros || { itens: [] };
-    var html = blocoAviso(d) + (AG5 ? '<h1 class="sec">Cotações</h1><p class="sub">Fechamento, PTAX e o radar do dia</p>' : '<h1 class="sec">Consulta</h1><p class="sub">Cotações e indicadores de referência</p>') + '<div class="duas"><div>' +
+    var html = blocoAviso(d) + (AG5 ? '<h1 class="sec">Cotações</h1><p class="sub">Fechamento, PTAX, o radar do dia e os juros</p>' : '<h1 class="sec">Consulta</h1><p class="sub">Cotações e indicadores de referência</p>') + '<div class="duas"><div>' +
       '<div class="sec-h"><h2>Fechamento</h2>' + seletorData(datas, fe.data, hj) + '</div>' + (fe.aviso ? '<p class="fech-aviso">' + esc(fe.aviso) + '</p>' : '') + '<div class="linhas">';
     fe.itens.filter(visivel).forEach(function (it, i) { html += linha(it, i === 0); });
     html += '</div>';
@@ -3005,6 +3008,9 @@
       fe.itens.concat(te.itens).forEach(function (it) { if (it.falta) obs.push(it.nome + ': ' + it.falta); });
       html += '<div class="obs"><h3>Observações · só para o Diego</h3><ul>' + obs.map(function (o) { return '<li>' + esc(o) + '</li>'; }).join('') + '</ul></div>';
     }
+    // 27/12 (Diego): Selic e Fed, que na loja ficam no alto da Agora, tinham sumido da versão nova
+    if (AG5) { var JR = jurosAtuais(), ds = function (o) { return o && o.desde ? 'Desde ' + o.desde.slice(8, 10) + '/' + o.desde.slice(5, 7) + '/' + o.desde.slice(0, 4) : 'Taxa atual'; }, jl = function (p, n, x, v) { return '<div class="lin"><span class="fl">' + iconePais(p) + '</span><div><b>' + n + '</b><small>' + x + '</small></div><div class="val"><b>' + esc(v) + '</b></div></div>'; };
+      html += '<div class="sec-h" id="juros"><h2>Juros</h2></div><div class="linhas">' + jl('BR', 'Selic', ds(EXTRA.juros && EXTRA.juros.selic), JR.selic) + jl('US', 'Fed', ds(EXTRA.juros && EXTRA.juros.fed), JR.fed) + '</div>'; }
     html += RODAPE + '</div></div>';
     pn.innerHTML = telaUSD(html);
     if (tinhaVolta) pn.insertAdjacentElement('afterbegin', tinhaVolta);
@@ -4536,6 +4542,8 @@
     var ev = (x.d.agenda || []).filter(function (e) { return e.id === f.id; })[0];
     return { tag: (f.agenda ? (ev && ev.resultado ? 'Dado divulgado' : 'Dado') : (f.fonte || 'Mercado')) + (ev && ev.pais && PAIS[ev.pais] ? ' · ' + (ev.pais === 'US' ? 'EUA' : PAIS[ev.pais]) : ''), tit: semEmoji(f.titulo || ''), sub: f.frase || '' };
   }
+  // a frase do dia, nas palavras do próprio Fechamento ("Em uma frase")
+  function fraseFechamento(t) { var m = /^\s*\*?Em uma frase:?\*?:?\s*(.+)$/im.exec(String(t && t.texto || '')); return m ? maiuscula(semEmoji(m[1].replace(/[*_]/g, ''))) : ''; }
   function renderMesa3(d) {
     var p = $('#p-mesa'); if (!p) return;
     var dm = diasDaMesaAg3(d), dias = dm.dias, dia = dm.dia, x = dias.filter(function (y) { return y.data === dia; })[0], s = (x && x.d && x.d.serie) || [];
@@ -4544,16 +4552,23 @@
     var vistos = abertosMesa().k, ehHj = dia === hojeBR(), nv = function (k) { return ehHj && k && vistos.indexOf(k) < 0 ? '<i class="nv" aria-label="ainda não visto"></i>' : ''; };
     var ex = null, md = [];
     sl.forEach(function (it) { var ln = linhaMesaAg3(it); it.ln = ln; if (ln && ln.exp) ex = it; if (it.midia) md.push(it); });
+    // 27/12 (Diego): como na loja, o cartão do alto é o mais recente: depois do Fechamento é ele, com a variação grande; a Expectativa desce para a lista
+    var fc = null; if (AG5) sl.forEach(function (it) { if (!it.ln || !it.ln.t || it.ln.t.tipo !== 'fechamento') return; var q = fechamentoDoTexto(it.ln.t, dia, horaDe(it.em)); if (q) { fc = q; ex = it; } });
     // destaque: a Expectativa do dia e, do mais novo ao mais cedo, os áudios e os vídeos do Diego
     if (ex || md.length) {
       html += '<section class="me3-dest">';
       if (ex) {
-        var e = expectativaDoTexto(ex.ln.t.texto), ft = null; try { ft = fotoDaChave(ex.chave); } catch (z) {}
+        var e = fc ? null : expectativaDoTexto(ex.ln.t.texto), ft = null; try { ft = fotoDaChave(ex.chave); } catch (z) {}
         html += '<button type="button" class="me3-hero" data-ag3-st="' + esc(ex.chave) + '" data-ag3-dia="' + dia + '" data-mesa-item="' + esc(ex.chave) + '">' +
           '<span class="me3-foto" aria-hidden="true" style="background-image:url(&quot;' + esc((ft && ft.url) || 'imagens/atalho-nota.jpg') + '&quot;)"></span>' +
+          (fc ? '<span class="me3-eti">' + nv(ex.chave) + esc(horaDe(ex.em)) + ' · Fechamento do câmbio</span>' +
+            '<span class="me3-fech"><b class="' + fc.cor + '">' + esc(triVar(fc.num, fc.cor)).replace(/^([▲▼]) /, '<i>$1</i>') + '</b><em class="' + fc.cor + '">' + (fc.selo === 'Andando de lado' ? 'De lado' : fc.selo) + '</em></span>' +
+            '<span class="me3-termo"><span><small>Fechou em</small><b>' + esc(fc.cotacao) + '</b></span>' + (fc.ontem ? '<span><small>Fechamento anterior</small><b>' + esc(fc.ontem) + '</b></span>' : '') + '</span>' +
+            (fraseFechamento(ex.ln.t) ? '<span class="me3-frase">' + esc(fraseFechamento(ex.ln.t)) + '</span>' : '')
+          :
           '<span class="me3-eti">' + nv(ex.chave) + esc(horaDe(ex.em)) + ' · Expectativa do dólar</span>' +
           '<b class="me3-tit">' + esc(e.destaque ? 'Destaque do dia: ' + e.destaque : 'O que esperar do dólar hoje') + '</b>' +
-          (e.termo.length ? '<span class="me3-termo">' + e.termo.slice(0, 3).map(function (q) { return '<span><small>' + esc(q.k) + '</small><b>' + esc(q.v) + '</b></span>'; }).join('') + '</span>' : '') +
+          (e.termo.length ? '<span class="me3-termo">' + e.termo.slice(0, 3).map(function (q) { return '<span><small>' + esc(q.k) + '</small><b>' + esc(q.v) + '</b></span>'; }).join('') + '</span>' : '')) +
           '<span class="me3-ver">Ver a sequência do dia' + SETA_D + '</span></button>';
       }
       md.forEach(function (it) {
@@ -4602,11 +4617,11 @@
       });
     } else if (pr && pr.itens.length) {
       html += '<div class="vm3-dest vazio"><span class="vm3-dh"><span>Próximo</span><span class="cd">' + I.relogio + esc(diaRot(pr.data)) + '</span></span><span class="vm-dest-c">' + folhaData(pr.data) + '<span class="vm-dest-t"><b class="vm-nome">' + esc(pr.itens[0].nome) + '</b></span></span>' +
-        '<span class="vm3-desc">Da agenda do Fechamento de hoje. A agenda completa do dia sai cedo, na página das 6h.</span></div>' +
+        '<span class="vm3-desc">Da agenda do Fechamento de ' + esc(hojeData(d) === hojeISO ? 'hoje' : diaCurtoAg5(hojeData(d))) + '. A agenda completa do dia sai cedo, na página das 6h.</span></div>' +
         (pr.itens.length > 1 ? '<section class="me3-lista ag3-bloco">' + pr.itens.slice(1).map(function (x) { return '<div class="me3-li"><span class="me3-h">' + esc(x.hora || '·') + '</span><span class="me3-c"><b>' + esc(x.nome) + '</b></span></div>'; }).join('') + '</section>' : '');
     } else html += '<div class="vm3-dest vazio"><b class="vm-nome">Nada mais na agenda por enquanto</b><span class="vm3-desc">A agenda do próximo dia sai cedo, na página das 6h.</span></div>';
     // os resultados de hoje estão nos Stories da Mesa
-    if (feitos.length) html += '<section class="me3-lista ag3-bloco"><h2 class="me3-h">Já divulgados<small>' + feitos.length + (feitos.length === 1 ? ' resultado' : ' resultados') + '</small></h2>' + feitos.map(function (e) {
+    if (feitos.length) html += '<section class="me3-lista ag3-bloco"><h2 class="me3-h">Já divulgados<small>' + (function (n, t) { return n < t ? n + ' de ' + t + (n === 1 ? ' saiu' : ' saíram') : n + (n === 1 ? ' resultado' : ' resultados'); })(feitos.filter(function (e) { return e.resultado; }).length, feitos.length) + '</small></h2>' + feitos.map(function (e) {
       var fr = e.resultado ? L.fraseEvento(e) : null, k = 'ft:' + hojeData(d) + ':' + e.id, dot = e.resultado && hojeData(d) === hojeBR() && abertosMesa().k.indexOf(k) < 0 ? '<i class="nv" aria-label="ainda não visto"></i>' : '';
       return '<button type="button" class="me3-li feito' + (dot ? ' me3-nv' : '') + '" data-ag3-st="' + esc(k) + '" data-ag3-dia="' + hojeData(d) + '"><span class="me3-h">' + esc(horaDe(e.em)) + '</span><span class="me3-c">' + (e.pais || dot ? '<small>' + dot + (e.pais ? pais(e) : 'Resultado') + '</small>' : '') + '<b>' + esc(semEmoji(e.titulo)) + '</b>' +
         (fr ? '<em>' + fr.map(function (x) { return x.t != null ? esc(x.t) : '<strong>' + esc(x.n) + '</strong>'; }).join('') + '</em>' : !e.resultado ? '<em>Aguardando o resultado</em>' : '') + '</span>' + SETA_D + '</button>';
@@ -5104,8 +5119,8 @@
       if (par.length === p.l.length && par.every(function (x) { return x[1].length <= 22; })) return { h: p.h, q: par.map(function (x) {
         var v = x[1].replace(/\s*[▲▼]\s*/g, ' ').trim(), s = /▲/.test(x[1]) ? '▲' : /▼/.test(x[1]) ? '▼' : '', nota = /^(.*?)\s*\(([^)]*)\)$/.exec(v);
         return [x[0].replace(/\s*\(([^)]*)\)/, ''), (s ? s + ' ' : '') + (nota ? nota[1] : v).replace(/^[+\-−](?=\d)/, s ? '' : '$&'), nota ? nota[2] : '']; }) };
-      if (par.length === p.l.length) return { h: p.h, dl: par };
-      return { h: p.h, p: p.l.map(function (x) { return typeof x === 'string' ? x.replace(/\s*\|\s*/g, ' · ') : x[0] + ': ' + x[1]; }) };
+      if (par.length === p.l.length) return { h: p.h, dl: par.map(function (x) { return [x[0], p.h ? maiuscula(x[1]) : x[1]]; }) };
+      return { h: p.h, p: p.l.map(function (x) { return maiuscula(typeof x === 'string' ? x.replace(/\s*\|\s*/g, ' · ') : x[0] + ': ' + x[1]); }) };
     });
   }
   // 26/12 (Diego: "você sumiu com o botão ler e ouvir"): em feriado, fim de semana ou antes da edição do dia, Ler e Ouvir
@@ -5134,7 +5149,15 @@
       var a = semEmoji(String(ls[i + 1] || '').replace(/[*_]/g, '')).trim(), m = /^(\d{1,2}h\d{0,2})\s*(?:→|->|·|-)\s*(.+)$/.exec(a);
       dest = { h: m ? m[1] : '', t: m ? m[2] : a, x: semEmoji(String(ls[i + 2] || '').replace(/[*_]/g, '')).trim() }; return !!a;
     });
-    return { id: t.id, tit: ex ? 'Expectativa do dólar hoje' : 'Fechamento do dólar', quando: diaPorExtensoAg5(em) + ', ' + horaAg5(em), dest: dest && dest.t ? dest : null, partes: partesAg5(t.texto) };
+    // 27/12 (Diego: "a tela do fechamento na loja está melhor"): a variação grande com o selo, fechou em | anterior e o placar em linhas,
+    // com a mesma conta do cartão da Mesa; a foto é a do Fechamento (o sino), não a do amanhecer
+    var fd = ex ? null : fechamentoDoTexto(t, F.dataISO(em), horaAg5(em)), partes = partesAg5(fd ? fd.texto : t.texto), fe = null;
+    if (fd) { fe = { rot: fd.rotNum, num: triVar(fd.num, fd.cor), cor: fd.cor, selo: fd.selo === 'Andando de lado' ? 'De lado' : fd.selo, val: fd.cotacao, ant: fd.ontem, foto: fd.foto && fd.foto.url || '', pl: [] };
+      if (partes[0] && !partes[0].h && (partes[0].q || partes[0].dl)) fe.pl = partes.shift(); fe.pl = (fe.pl.q || fe.pl.dl || []).map(function (k) { var m = /^(.*?)\s*\(([^)]*%)\)\s*[▲▼]?$/.exec(k[1]); return [k[0], (m ? m[1] : k[1]).replace(/\s*[▲▼]\s*/g, ' ').trim(), k[2] || (m ? m[2] : '')]; }); }
+    // Ontem vira placar e Hoje vira linha do tempo, como no Fechamento; o que não tiver esse formato fica como texto
+    partes.forEach(function (q) { if (!q.p || q.p.length !== 1) return; var ps = q.p[0].split(' · '), pr = ps.map(function (x) { return /^ontem$/i.test(q.h) ? /^(.+?)\s+(R\$.*)$/.exec(x) : /^hoje$/i.test(q.h) ? /^(\d{1,2}h\d{0,2})\s+(.+)$/.exec(x) : null; });
+      if (!pr.every(Boolean)) return; if (/^ontem$/i.test(q.h)) q.pl = pr.map(function (m) { return [m[1], m[2], '']; }); else { q.dl = pr.map(function (m) { return [m[1], maiuscula(m[2])]; }); q.fi = 1; } });
+    return { id: t.id, fe: fe, tit: ex ? 'Expectativa do dólar hoje' : 'Fechamento do dólar', quando: diaPorExtensoAg5(em) + ', ' + horaAg5(em), dest: dest && dest.t ? dest : null, partes: partes, chave: 'tx:' + F.dataISO(em) + ':' + t.id };
   }
   var MESES_LONGOS_AG5 = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
   function diaPorExtensoAg5(em) { var d = F.dataISO(em); return diaCurtoAg5(d).replace(/^./, function (x) { return x.toUpperCase(); }) + ', ' + (+d.slice(8)) + ' de ' + MESES_LONGOS_AG5[+d.slice(5, 7) - 1]; }
@@ -5160,7 +5183,7 @@
     // sem negócio hoje a variação é a publicada do último pregão, e a comparação é com o dia antes dele
     var v0 = L.variacao(c); r.ontem = v0 != null ? c.valor / (1 + v0 / 100) : c.fechamentoAnterior || c.valor;
     if (!c.varDe && c.fechamentoAnterior && Math.abs(r.ontem - c.fechamentoAnterior) < .003) r.ontem = c.fechamentoAnterior;
-    r.ontemRot = c.varDe ? 'antes' : ref.nome; r.sobre = c.varDe ? 'no último pregão' : 'sobre o fechamento de ' + ref.nome;
+    r.ontemRot = c.varDe ? diaCurtoAg5(utilAntes(c.observadoEm ? F.dataISO(c.observadoEm) : hoje)) : ref.nome; r.sobre = c.varDe ? 'no último pregão' : 'sobre o fechamento de ' + ref.nome;
     var base = dia.length > 1 ? dia : ant ? pontosAg5(ant.d.serie) : []; if (base.length < 2) base = [[540, r.ontem], [1020, c.valor]];
     if (dia.length > 1) base = base.slice(0, -1).concat([[base[base.length - 1][0], c.valor]]);
     r.dia = base; r.tm = curtoTm(String(linhaAtualizado(d, c)).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').replace(/ ,/g, ',').replace(/, até .*atraso.*$/, '').replace(/, \d\d\/\d\d · /, ' às ').replace(/ · /g, ', ').trim());
@@ -5170,7 +5193,7 @@
     sem.forEach(function (x, i) { x.l.forEach(function (p) { r.semana.push([i + (p[0] - 540) / 545, p[1], dataBR(x.k) + ' ' + horaAg5(x.k + 'T' + ('0' + Math.floor(p[0] / 60)).slice(-2) + ':' + ('0' + p[0] % 60).slice(-2) + ':00-03:00')]); }); });
     var tot = r.semana.length ? r.semana[r.semana.length - 1][0] || 1 : 1; sem.forEach(function (x, i) { if (i / tot < .95) r.semE.push([i / tot, i ? x.k.slice(8) : dataBR(x.k)]); });
     if (r.semana.length && hojeData(d) === hoje) r.semana[r.semana.length - 1][1] = c.valor;
-    r.semDe = sem.length ? dataBR(sem[0].k) : dataBR(hoje); r.semFim = sem.length && sem[sem.length - 1].k !== hoje ? dataBR(sem[sem.length - 1].k) : 'hoje'; r.semRef = 'antes';
+    r.semDe = sem.length ? dataBR(sem[0].k) : dataBR(hoje); r.semFim = sem.length && sem[sem.length - 1].k !== hoje ? dataBR(sem[sem.length - 1].k) : 'hoje'; r.semRef = sem.length ? dataBR(utilAntes(sem[0].k)) + ':' : 'antes'; // 27/12 (Diego): "antes 5,659" não dizia de quando; agora leva a data do fechamento
     var ano = pontosDoAno(); r.ano = ano; r.mes = ano.slice(-22); r.diaD = [{ d: hoje, v: r.ontem }, { d: hoje, v: c.valor }];
     // por que mexeu: a mesma resposta de hoje, com o motivo e a fonte já conferidos
     var mot = document.createElement('div'); mot.innerHTML = porQueAg3(d);
@@ -5258,6 +5281,7 @@
   var ponteAg5 = {
     dados: dadosAg5, menuGrafico: menuGrafAg5,
     enviarAudio: function (id) { var l = audiosAg5(estado.dados), m = l.filter(function (x) { return x.id === id; })[0] || l[l.length - 1]; if (!m) return; conta('toque/agora-enviar-audio'); enviarAudioAg3(m); },
+    enviarTexto: function (ch) { var i = infoDaLinha(ch); if (!i) return; conta('toque/agora-enviar-texto'); enviarCartao(i); },
     video: function (id) { conta('toque/agora-video'); abrirMidia(id); },
     mudou: function () { acertarAbaAg5(estado.aba); }, // girou o aparelho ou abriu o Duo
     story: function (ch) {
@@ -5313,7 +5337,7 @@
       setTimeout(redesenha, 0);
     },
     apagarAlerta: function (v) { salvarAlertas(alertas().filter(function (x) { return x.valor !== v; })); sincronizarAvisos(); setTimeout(redesenha, 0); },
-    avisos: function () { var A = window.SpotAvisos, s = A ? A.situacao() : ''; return { pode: s === 'pode', negado: s === 'bloqueado', ligado: !!(A && A.ligado()), textos: !!(A && A.textos()), ajustes: !!(A && A.nativo) }; },
+    avisos: function () { var A = window.SpotAvisos, s = A ? A.situacao() : ''; return { pode: s === 'pode', negado: s === 'bloqueado', ligado: !!(A && A.ligado()), textos: !!(A && A.textos()), ajustes: !!(A && A.nativo), hist: histAlertas().filter(function (x) { return x && x.valor; }).map(function (x) { var em = x.em || (x.vistoEm && new Date(x.vistoEm).toISOString()); return { v: x.valor, q: em ? 'em ' + dataBR(F.dataISO(em)) + ', ' + horaAg5(em) : '' }; }) }; },
     ajustes: function () { if (window.SpotAvisos) SpotAvisos.abrirAjustes(); },
     avisarTextos: function (on) { var A = window.SpotAvisos; if (!A) return Promise.resolve(false); return Promise.resolve(A.ligado() ? A.trocarTextos(on, alertas()) : A.ligar(alertas(), on)).then(function () { return true; }, function () { return false; }); },
     marcar: function (k, sim) { var v = contaAg5(); if (v) marcarCheck(v.id || v.data, k, sim); }
@@ -5891,6 +5915,8 @@
   function marcarBatidos() { var n = batidosHoje().length; document.querySelectorAll('#avisos-n, .graf-alerta .graf-n').forEach(function (an) { an.hidden = !n; an.textContent = n; }); }
   var filaAviso = [];
   function avisoGrande(op) {
+    // 27/12: no dia do vencimento chegavam dois avisos de tela cheia seguidos sobre a mesma conta; o do vencimento já leva à checklist
+    if (op.conta) { var ja = avisoGrande.ja = avisoGrande.ja || {}; if (ja[op.conta]) return; ja[op.conta] = 1; }
     if (document.querySelector('.aviso-g')) { filaAviso.push(op); return; }
     if (document.querySelector('.sr-ini, .sent, .tour')) { setTimeout(function () { avisoGrande(op); }, 4000); return; }
     var tx = taxaDoSpot();
@@ -5947,7 +5973,7 @@
       // 12/12 (revisão): título e texto pelo tipo da conta (antes "O Casa em Orlando", e viagem virava "pagamento")
       var tp = tipoFluxo(v), quando = n === 0 ? 'hoje' : n === 1 ? 'amanhã' : 'em 2 dias';
       var tit = tp === 'viagem' ? 'Sua viagem é ' + quando : tp === 'receber' ? 'Seu recebimento vence ' + quando : 'Seu pagamento vence ' + quando;
-      avisoGrande({ id: 'vencimento-' + n, eti: (tp === 'viagem' ? 'Sua viagem · ' : 'Seu vencimento · ') + dataBR(v.data), olhos: 'focus',
+      avisoGrande({ id: 'vencimento-' + n, conta: v.id, eti: (tp === 'viagem' ? 'Sua viagem · ' : 'Seu vencimento · ') + dataBR(v.data), olhos: 'focus',
         titulo: tit,
         html: '<b>' + esc(nomeFluxo(v)) + '</b>, de <b>' + esc(valorTxt(v)) + '</b>, ' + (tp === 'viagem' ? 'é ' : 'vence ') + (n === 2 ? 'em ' + dataBR(v.data) : quando) + '.' +
           (cv ? ' Hoje ' + 'esse valor ' + cv.verbo1 + ' <b>' + cv.txt + '</b>' + (dfv && Math.abs(dfv.v) >= 1 ? ', <span class="' + dfv.cls + '">' + dfv.txt + '</span> que no dia em que você anotou' : '') + '.' : '') +
@@ -7562,7 +7588,7 @@
     if (!fase) return;
     disp[fase[0]] = Date.now(); meus.disparou = disp; al[ev.fid] = meus; try { localStorage.setItem('spot-check-alarmes', JSON.stringify(al)); } catch (e) {}
     var faltam = ev.itens.filter(function (x) { return x.d === fase[0] && !x.ok; }).length;
-    avisoGrande({ id: 'checklist-' + fase[0], eti: 'Sua checklist · ' + dataBR(ev.v.data), olhos: 'focus', titulo: 'Hora da etapa "' + fase[1] + '"',
+    avisoGrande({ id: 'checklist-' + fase[0], conta: ev.v.id, eti: 'Sua checklist · ' + dataBR(ev.v.data), olhos: 'focus', titulo: 'Hora da etapa "' + fase[1] + '"',
       html: '<b>' + esc(nomeFluxo(ev.v)) + '</b>, de <b>' + esc(valorTxt(ev.v)) + '</b>, é ' + quandoCheck(ev.n) + '. ' + (faltam ? (faltam === 1 ? 'Falta 1 item' : 'Faltam ' + faltam + ' itens') + ' desta etapa.' : 'Esta etapa já está feita.') + ' Quer falar com a Mesa sobre a sua operação?',
       whats: msgFluxo(ev.v), extras: [{ t: 'Ver a checklist', fn: function () { conta('checklist/aviso'); estado.ckConta = ev.v.id; setTimeout(folhaCheck, 320); } }] });
   }
@@ -8033,6 +8059,8 @@
   // 04/12 (Diego): o $pot procura qualquer espaço vazio da tela, inclusive ao lado dos títulos e nos vãos dos cartões.
   // Mede onde há letra de verdade (caixas das linhas de texto, não a largura inteira do parágrafo), imagens e botões,
   // e testa uma grade de posições. Sem espaço livre, ele vai para a direita e fica quase transparente.
+  // 27/12: na Mesa e na Agenda há um vão entre a marca e o nome da pessoa; com a tela no começo o $pot cabe nele inteiro
+  function casaNoAlto() { return document.body.classList.contains('ag5') && (estado.aba === 'mesa' || estado.aba === 'vem'); }
   function caixasDeInformacao() {
     var pane = document.querySelector('.pane:not([hidden])'), cx = []; if (!pane) return cx;
     var rr = $('#rolagem').getBoundingClientRect();
@@ -8069,6 +8097,9 @@
       if (!el.offsetParent) return;
       var r = el.getBoundingClientRect(); if (r.width > 2 && r.bottom > rr.top && r.top < rr.bottom) cx.push([r.left - 10, r.top - 10, r.right + 10, r.bottom + 10]);
     });
+    // 27/12 (Diego): na Mesa o $pot sentava em cima da barra da data; e o alto da tela (marca e nome) também conta
+    pane.querySelectorAll('.mesa-datas').forEach(function (el) { var r = el.getBoundingClientRect(); if (r.height) cx.push([r.left, r.top, r.right, r.bottom]); });
+    if (casaNoAlto()) document.querySelectorAll('.popup-header > *, .popup-header button').forEach(function (el) { if (el.closest('.sw')) return; var r = el.getBoundingClientRect(); if (r.width > 2 && r.height > 2 && r.width < innerWidth * .6) cx.push([r.left - 4, r.top, r.right + 4, r.bottom]); });
     // 05/12: o aviso de instalar e os botões também contam inteiros (o $pot não senta em cima de botão)
     document.querySelectorAll('.instalar, .pane:not([hidden]) button.mini, .pane:not([hidden]) .eeu-bt, .pane:not([hidden]) .mesa-chips').forEach(function (el) {
       if (el.hidden || !el.offsetParent) return;
@@ -8166,16 +8197,17 @@
     var re = el.getBoundingClientRect(), u = null;
     el.querySelectorAll('.sw-botao svg > *, .spot-n').forEach(function (k) { var r = k.getBoundingClientRect(); if (!r.width || !r.height) return; u = u ? { l: Math.min(u.l, r.left), t: Math.min(u.t, r.top), r: Math.max(u.r, r.right), b: Math.max(u.b, r.bottom) } : { l: r.left, t: r.top, r: r.right, b: r.bottom }; });
     var vis = u ? { ox: u.l - re.left - 3, oy: u.t - re.top - 3, w: u.r - u.l + 6, h: u.b - u.t + 6 } : { ox: -3, oy: -3, w: w + 6, h: h + 6 };
-    var cab = $('#rolagem').getBoundingClientRect().top, dk = $('.doca'), doca = dk ? Math.min(dk.getBoundingClientRect().top, innerHeight - dk.offsetHeight - 12) : innerHeight; // 07/12: a barra some ao rolar, mas volta: o $pot nunca senta no lugar dela
+    var cab = casaNoAlto() ? 10 /* folga para ele flutuar sem encostar no teto */ : $('#rolagem').getBoundingClientRect().top, dk = $('.doca'), doca = dk ? Math.min(dk.getBoundingClientRect().top, innerHeight - dk.offsetHeight - 12) : innerHeight; // 07/12: a barra some ao rolar, mas volta: o $pot nunca senta no lugar dela
     var W = innerWidth, m = 6, alto = cab + m, baixo = doca - h - m, cx = caixasDeInformacao(), melhor = null;
-    var ant = web.lugarXY || { x: W - w - m, y: baixo };
+    var ant = web.lugarXY || { x: W - w - m, y: baixo }, casa = casaNoAlto() && $('#rolagem').scrollTop < 5 ? .05 : 0; // 27/12: com a tela no começo, o lugar dele na Mesa e na Agenda é sempre o alto
+    if (casa) ant = { x: W * .5, y: 14 };
     // a área do desenho é menor que a caixa: as orelhas e a sombra podem encostar em algo sem atrapalhar
     var xmin = Math.max(m, m - vis.ox), xmax = W - m - (vis.ox + vis.w), ymin = Math.max(alto, alto - vis.oy), ymax = Math.min(baixo, doca - m - (vis.oy + vis.h));
     for (var y = ymin; y <= ymax; y += 8) for (var x = xmin; x <= xmax; x += 8) {
       var c = cobre(cx, x + vis.ox, y + vis.oy, vis.w, vis.h);
       // prefere vãos com folga em volta (ao lado de um título, meio de cartão vazio) a frestas espremidas entre textos
       var folga = cobre(cx, x + vis.ox - 14, y + vis.oy - 14, vis.w + 28, vis.h + 28);
-      var custo = c * 400 + folga * 60 + Math.hypot(x - ant.x, y - ant.y) * 0.002 + (W - w - m - x) * 0.001; // se empatar: perto de onde estava e à direita
+      var custo = c * 400 + folga * 60 + Math.hypot(x - ant.x, y - ant.y) * (casa || 0.002) + (W - w - m - x) * 0.001; // se empatar: perto de onde estava e à direita
       if (!melhor || custo < melhor.custo) melhor = { x: x, y: y, c: c, custo: custo };
     }
     if (!melhor || melhor.c > 0.03) {
@@ -8765,7 +8797,7 @@
   function retSpot() { var s = svgDoSpot(); return s ? s.getBoundingClientRect() : null; }
   function taxaDoSpot() {
     var c = estado.dados && estado.dados.cotacao, dec = spot && spot.decisao(), v = dec && dec.variacao;
-    return { taxa: c && c.valor != null ? F.num(c.valor, c.casas || 3) : '', sentido: v == null || isNaN(v) ? 'eq' : v > 0.0049 ? 'up' : v < -0.0049 ? 'dn' : 'eq', cotacao: c && c.valor };
+    return { taxa: c && c.valor != null ? F.num(c.valor, AG5 ? 3 : c.casas || 3) : '', sentido: v == null || isNaN(v) ? 'eq' : v > 0.0049 ? 'up' : v < -0.0049 ? 'dn' : 'eq', cotacao: c && c.valor };
   }
   function esconderSpot(sim) { if (spot) spot.el.querySelector('.sw-botao').style.visibility = sim ? 'hidden' : ''; }
   // 19/12 (Diego): "quando ele conclui a mudança de lado talvez deveria aparecer a opção dele escolher qual valor aparecer
