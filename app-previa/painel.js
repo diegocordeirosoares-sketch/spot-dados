@@ -5166,6 +5166,7 @@
   function vistosAg5() { try { return JSON.parse(localStorage.getItem('spot-ag5-visto')) || {}; } catch (e) { return {}; } }
   function moedasAg5(d) {
     var out = [{ k: 'USD', n: 'Dólar', v: 0, pct: 0, o: 0, p: null }], te = (d.termometros && d.termometros.itens) || [], it = function (id) { return te.filter(function (x) { return x.id === id; }).map(radarVivo)[0]; };
+    var mo = window.SPOT_MOEDAS || {}; [['EUR', 'Euro'], ['CAD', 'Dólar canadense'], ['GBP', 'Libra'], ['AUD', 'Dólar australiano'], ['AED', 'Dirham dos Emirados']].forEach(function (m) { var x = mo[m[0]]; if (x && x.v > .05 && x.v < 100 && isFinite(x.pct)) out.push({ k: m[0], n: m[1], v: +x.v, pct: x.pct == null ? null : +x.pct }); });
     [['dxy', 'DXY', 'Dólar no mundo'], ['ust10', 'US10Y', 'Juro dos EUA, 10 anos']].forEach(function (m) { var x = it(m[0]); if (x && x.valor != null) out.push({ k: m[1], n: m[2], v: x.valor, pct: x.variacaoPct == null ? null : x.variacaoPct, s: x.detalhe || '' }); });
     ((d.fechamento && d.fechamento.itens) || []).forEach(function (x) { if (/ibov/i.test(x.id + x.nome) && x.valor != null) out.push({ k: 'IBOV', n: 'Ibovespa', v: x.valor, pct: x.variacaoPct == null ? null : x.variacaoPct, s: x.detalhe || 'no último fechamento' }); });
     return out;

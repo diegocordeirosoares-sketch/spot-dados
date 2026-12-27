@@ -50,6 +50,19 @@
   }
   // 06/12: a linha do dia inteiro vem do servidor de avisos, que grava o dólar a cada 5 minutos (9h às 18h, dias úteis)
   var URL_SERIE = 'https://spot-avisos.mesadecambio.workers.dev/serie';
+  // 27/12 (Diego): euro, dólar canadense, libra, dólar australiano e dirham na fita do alto da Agora. Não segura a tela:
+  // chega depois e entra no que já está aberto. Sem rede, vale a última por 30 min; depois a moeda sai da fita.
+  var URL_MOEDAS = 'https://spot-avisos.mesadecambio.workers.dev/moedas', moedasT = 0, entregue = null;
+  function moedasValidas(g) { return g && g.t && Math.abs(Date.now() - g.t) < 1800000 && g.m && typeof g.m === 'object' ? g.m : null; }
+  function buscarMoedas() {
+    window.SPOT_MOEDAS = moedasValidas(ler('spot-moedas'));
+    if (Date.now() - moedasT < 110000) return; moedasT = Date.now();
+    buscarJSON(URL_MOEDAS, 8000).then(function (j) {
+      if (!j || !j.moedas || typeof j.moedas !== 'object') return;
+      guardar('spot-moedas', { t: Date.now(), m: j.moedas }); var antes = JSON.stringify(window.SPOT_MOEDAS); window.SPOT_MOEDAS = j.moedas;
+      if (carregado && entregue && antes !== JSON.stringify(j.moedas)) SpotDados.injetar(entregue.d, entregue.dg || null, entregue.viva);
+    }).catch(function () {});
+  }
   function serieDoDia() {
     return buscarJSON(URL_SERIE, 8000).catch(function () { return null; });
   }
@@ -105,6 +118,7 @@
     return c.fechamentoAnterior || c.valor || null;
   }
   function buscar() {
+    buscarMoedas();
     return Promise.all([pegar('hoje.json'), pegar('diego.json'), viva(), serieDoDia(), fechamentoDeOntem()]).then(function (r) {
       var d = valido(r[0]) ? mesclar(r[0], r[3]) : ultimo.d, dg = r[1] || ultimo.dg;
       var fo = r[4], c0 = d && d.cotacao, ref0 = c0 && (c0.valor || c0.fechamentoAnterior);
@@ -144,8 +158,8 @@
     // 13/12 (auditoria): o primeiro desenho já leva a cotação ao vivo; antes ele saía com o ponto da edição
     // e o alerta de preço podia disparar (e sumir) com um valor de horas atrás
     window.SPOT_VIVA = x.viva || null;
-    window.__diego = x.dg || null;
-    var s = document.createElement('script'); s.src = 'painel.js?v=140p70';
+    window.__diego = x.dg || null; entregue = x;
+    var s = document.createElement('script'); s.src = 'painel.js?v=140p71';
     s.onload = function () { carregado = true; if (x.d) SpotDados.injetar(x.d, x.dg || null, x.viva); if (pendente) { var y = pendente; pendente = null; entregar(y); } };
     document.body.appendChild(s);
   }
@@ -165,7 +179,7 @@
     pronto = true; comecar(x);
   }
   var carregado = false, pendente = null;
-  function entregar(x) { if (!x || !x.d) return; if (carregado) SpotDados.injetar(x.d, x.dg || null, x.viva); else pendente = x; }
+  function entregar(x) { if (!x || !x.d) return; entregue = x; if (carregado) SpotDados.injetar(x.d, x.dg || null, x.viva); else pendente = x; }
   buscar().then(primeiro);
   if (ultimo.d) setTimeout(function () { if (!pronto) primeiro({ d: ultimo.d, dg: ultimo.dg, viva: vivaGuardada() }); }, 2500);
   function atualizar() {
