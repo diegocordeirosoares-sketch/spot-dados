@@ -46,7 +46,7 @@ parte('valor, objetivo e preço em 3 passos', async b => {
   const v = (await t.guardado('spot-vencs') || [])[0] || {}, pf = await t.guardado('spot-perfil'), a = await t.guardado('spot-alertas');
   ok(v.valor === 10000 && v.obj === 'viagem' && v.lado === 'paga' && !v.moeda && v.cotAnotada > 5 && v.origem === 'entrada', 'a conta ficou guardada: ' + JSON.stringify(v));
   ok(pf && pf.conta === v.id && pf.objetivo === 'viagem' && pf.lado === 'paga', 'o perfil aponta para ela'); ok(a && a[0] && a[0].valor === 5.6 && a[0].dir === 'abaixo', 'e o alerta também');
-  const s = await t.tudo(); ok(/USD 10\.000/.test(s) && /R\$ ?5[67]\.\d{3}/.test(s), 'o cartão mostra quanto dá hoje');
+  const s = await t.tudo(), hv = await p.evaluate(() => { const e = document.querySelector('#ag5').shadowRoot.querySelector('#hv'); return e.getAttribute('aria-label') || e.textContent; }); ok(/USD 10\.000/.test(s) && /^5[67]\.\d{3}$/.test(hv.trim()), 'o cartão mostra quanto dá hoje: ' + hv);
   const r = await p.evaluate(() => window.__rel.filter(x => x[0] === 'relogio').pop()); ok(r && r[1].valor === 10000 && r[1].lado === 'paga' && r[1].aviso === 5.6 && r[1].moeda === 'USD', 'o relógio recebe a mesma conta: ' + JSON.stringify(r));
   await t.volta(); ok(/USD 10\.000/.test(await t.tudo()), 'continua depois de fechar e abrir'); ok(!p.erros.length, 'sem erro: ' + p.erros.join('|')); await ctx.close();
 });
