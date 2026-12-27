@@ -2,7 +2,7 @@
 // Percorre como a pessoa: só acompanha, marca um preço, põe valor e objetivo, muda valor, muda objetivo, começa do zero, volta outro dia.
 // Confere o que ficou guardado no aparelho (conta, alerta, perfil), o que a tela diz e que nada fica preso nem cortado.
 // Uso: (python3 -m http.server 8765 &) ; node ferramentas/teste-agora-v30.js [parte]     FOTOS=pasta guarda as telas
-const fs = require('fs'), path = require('path'), { chromium } = require('playwright'), { abrir } = require('./agora-nova-cenario.js');
+const fs = require('fs'), path = require('path'), { chromium } = require('playwright'), { abrir, periodo } = require('./agora-nova-cenario.js');
 const PASTA = process.env.FOTOS && process.env.FOTOS !== '1' ? process.env.FOTOS : '', SO = process.argv[2];
 let falhas = 0; const ok = (c, m) => { console.log((c ? 'ok    ' : 'FALHA ') + m); if (!c) falhas++; };
 const FEITO = { conta: true, alertas: [5.6], foto: 1, nome: 'Diego Cordeiro', calmo: 1 };
@@ -138,10 +138,10 @@ parte('três pontinhos compartilham o gráfico', async b => {
     for (let i = 0; i < 4; i++) { await p.evaluate(i => document.querySelector('#ag5').shadowRoot.querySelectorAll('#seg button')[i].click(), i); await t.espera(500); const s = await manda(p, '#p3g'); ok(bom(s, i, '5,630'), 'folha do gráfico, ' + PER[i] + ': ' + JSON.stringify(s)); }
     await p.evaluate(() => document.querySelector('#ag5').shadowRoot.querySelector('#p3g').click()); await p.mouse.click(60, 500); await t.espera(200); ok(!await t.ve('.m3'), 'tocar fora fecha a janelinha'); ok(!p.erros.length, 'sem erro: ' + p.erros.join('|')); await ctx.close(); }
   for (const tam of [[375, 667], [320, 568], [440, 956]]) { const { p, ctx } = await abrir(b, tam, { nome: 'Diego', calmo: 1 }), t = ajuda(p);
-    for (const i of [0, 1]) { await p.evaluate(i => document.querySelector('#ag5').shadowRoot.querySelectorAll('#sos button')[i].click(), i); await t.espera(300); const s = await manda(p, '#p3s'), cabe = await p.evaluate(() => { const q = document.querySelector('#ag5').shadowRoot.querySelector('.so2'), l = [...q.children].map(e => e.getBoundingClientRect()); const v = l.filter(x => x.width); return v.every((x, i) => (i === v.length - 1 || x.height < 26) && (!i || v[i - 1].right <= x.left + 14)); });
+    for (const i of [0, 1]) { await periodo(p, i); await t.espera(300); const s = await manda(p, '#p3s'), cabe = await p.evaluate(() => { const q = document.querySelector('#ag5').shadowRoot.querySelector('.so2'), l = [...q.children].map(e => e.getBoundingClientRect()); const v = l.filter(x => x.width); return v.every((x, i) => (i === v.length - 1 || x.height < 26) && (!i || v[i - 1].right <= x.left + 14)); });
       ok(bom(s, i, '5,664') && cabe, 'só acompanha, ' + tam.join('x') + ', ' + PER[i] + (cabe ? ': ' : ', cabeçalho apertado: ') + JSON.stringify(s)); }
     ok(!p.erros.length, 'sem erro: ' + p.erros.join('|')); await ctx.close(); }
-  { const { p, ctx } = await abrir(b, [390, 844], { nome: 'Diego', calmo: 1, dia: '2026-12-26', hora: '11:00' }), t = ajuda(p); await p.evaluate(() => document.querySelector('#ag5').shadowRoot.querySelectorAll('#sos button')[0].click()); await t.espera(300); ok(!await t.ve('#p3s'), 'mercado fechado, em Hoje não há linha: os pontinhos somem'); await p.evaluate(() => document.querySelector('#ag5').shadowRoot.querySelectorAll('#sos button')[1].click()); await t.espera(300); ok(await t.ve('#p3s'), 'na semana eles voltam'); await ctx.close(); }
+  { const { p, ctx } = await abrir(b, [390, 844], { nome: 'Diego', calmo: 1, dia: '2026-12-26', hora: '11:00' }), t = ajuda(p); await periodo(p, 0); await t.espera(300); ok(!await t.ve('#p3s'), 'mercado fechado, em Hoje não há linha: os pontinhos somem'); await periodo(p, 1); await t.espera(300); ok(await t.ve('#p3s'), 'na semana eles voltam'); await ctx.close(); }
 });
 // 27/12 (Diego): o áudio da manhã abria o texto do Fechamento, faltava a seta de compartilhar o vídeo e o play do Story estava apagado
 parte('ler e ouvir andam juntos e o áudio se compartilha', async b => {
@@ -250,7 +250,7 @@ parte('alerta marcado no gráfico', async b => {
     return { linha: !!l, borda: !!f, igual: !l || !base || l.getAttribute('stroke-dasharray') === base.getAttribute('stroke-dasharray') && l.getAttribute('stroke-width') === base.getAttribute('stroke-width'), amarelo: (l || (f && f.querySelector('path')) || g).outerHTML.includes('#EFC55E'), t: c.map(x => x[0]).join('|'), tr }; });
   for (const T of [[402, 777], [375, 667], [320, 568]]) for (const [v, q] of [[5.655, ['linha', 'linha']], [5.672, ['linha', 'linha']], [5.45, ['borda', 'borda']], [5.95, ['borda', 'borda']]]) {
     const { p, ctx } = await abrir(b, T, { nome: 'Diego', calmo: 1, alertas: [v] }), t = ajuda(p), n = T.join('x') + ' ' + v;
-    for (const k of [0, 1, 2, 3]) { await t.toca('#sos [data-sp="' + k + '"]'); await t.espera(200); const r = await le(p); ok(r.linha !== r.borda && (k > 1 || r[q[k]]) && r.amarelo && r.igual, n + ' período ' + k + ': alerta marcado (' + (r.linha ? 'linha' : r.borda ? 'seta' : 'nada') + ')'); ok(r.t.includes('alerta ' + v.toFixed(3).replace('.', ',')) && !r.tr.length, n + ' período ' + k + ': textos sem se encostar ' + r.tr.join('; ')); }
+    for (const k of [0, 1, 2, 3]) { await periodo(p, k); await t.espera(200); const r = await le(p); ok(r.linha !== r.borda && (k > 1 || r[q[k]]) && r.amarelo && r.igual, n + ' período ' + k + ': alerta marcado (' + (r.linha ? 'linha' : r.borda ? 'seta' : 'nada') + ')'); ok(r.t.includes('alerta ' + v.toFixed(3).replace('.', ',')) && !r.tr.length, n + ' período ' + k + ': textos sem se encostar ' + r.tr.join('; ')); }
     ok(!p.erros.length, 'sem erro: ' + p.erros.join('|')); await ctx.close();
   }
   const { p, ctx } = await abrir(b, [402, 777], { nome: 'Diego', calmo: 1 }), r = await le(p); ok(!r.linha && !r.borda, 'sem alerta, nada amarelo no gráfico'); await ctx.close();

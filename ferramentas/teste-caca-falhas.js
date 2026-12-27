@@ -2,7 +2,7 @@
 // embaralhado no gráfico. O debug geral achou ainda: ganho e perda trocados para quem recebe, fechamento marcado em feriado, "hoje dá" com o
 // mercado fechado, placa com outra taxa, alertas que já bateram sem lugar para ver e dois avisos seguidos da mesma conta. Cada um tem teste aqui.
 // Uso: (python3 -m http.server 8765 &) ; node ferramentas/teste-caca-falhas.js
-const { chromium } = require('playwright'), { abrir } = require('./agora-nova-cenario.js');
+const { chromium } = require('playwright'), { abrir, periodo } = require('./agora-nova-cenario.js');
 let falhas = 0; const ok = (c, m) => { console.log((c ? 'ok    ' : 'FALHA ') + m); if (!c) falhas++; };
 const FEITO = { conta: true, alertas: [5.6], nome: 'Diego', calmo: 1 };
 const R = (p, f, a) => p.evaluate(([f, a]) => { const r = document.querySelector('#ag5').shadowRoot; return new Function('r', 'a', 'return (' + f + ')(r,a)')(r, a); }, [String(f), a]);
@@ -34,7 +34,7 @@ for (const T of [[402, 777], [375, 667], [320, 568]]) casos.push(['$pot inteiro 
   await ctx.close(); }]);
 casos.push(['gráficos sem texto embaralhado', async b => {
   for (const [n, o] of [['pregão', FEITO], ['só acompanha', { calmo: 1, alertas: [5.66] }], ['sábado', { dia: '2026-12-26', hora: '10:00', calmo: 1 }], ['alerta perto do preço', Object.assign({}, FEITO, { alertas: [5.672] })], ['preço na mesma linha', { calmo: 1, preco: 5.667 }]]) {
-    const { p, ctx } = await abrir(b, [402, 777], o), r = await R(p, rotulos); if (!o.conta) for (const i of [1, 2, 3]) { await R(p, (r, i) => { const b = r.querySelectorAll('#sos button')[i]; if (!b.hidden) b.click(); }, i); await p.waitForTimeout(250); r.push(...await R(p, rotulos)); }
+    const { p, ctx } = await abrir(b, [402, 777], o), r = await R(p, rotulos); if (!o.conta) for (const i of [1, 2, 3]) { await periodo(p, i); await p.waitForTimeout(250); r.push(...await R(p, rotulos)); }
     await acomp(p); r.push(...await R(p, rotulos)); for (const i of [0, 1, 2, 3]) { await R(p, (r, i) => r.querySelectorAll('#seg button')[i].click(), i); await p.waitForTimeout(500); r.push(...await R(p, rotulos)); } ok(!r.length, n + ': os nomes dos gráficos ficam legíveis ' + [...new Set(r)].join('; ')); await ctx.close(); }
   const { p, ctx } = await abrir(b, [402, 777], Object.assign({}, FEITO, { conta: { em: Date.parse('2026-12-21T14:20:00-03:00'), cotAnotada: 5.6635 } })); await acomp(p); ok(!/Iniciou em/.test(await R(p, r => r.querySelector('#cp').innerText || r.querySelector('#cp').textContent)), 'começou hoje no mesmo preço: o gráfico não repete o número em cima da linha'); await ctx.close(); }]);
 casos.push(['quem recebe, feriado e mercado fechado', async b => {

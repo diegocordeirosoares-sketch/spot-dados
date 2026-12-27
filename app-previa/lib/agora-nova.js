@@ -444,12 +444,14 @@ $('mais').onclick=e=>{e.stopPropagation();forma($('mais'),m=>tela(m,porqueT),{ra
 new MutationObserver(corta9).observe($('mot'),{childList:true,characterData:true,subtree:true});addEventListener('resize',()=>{corta9();cabe9()});new ResizeObserver(()=>cabe9()).observe($('hf'));document.fonts.ready.then(()=>{corta9();cabe9()});
 /* ================= 28ª rodada: quem só acompanha. Um assunto por tela e um convite só ================= */
 let sp9=0,tocou=0,VI9=null;const ordem=g=>{const R=$('roda');!TEM.v&&SO=='a'&&!g?R.insertBefore($('zn'),$('fo')):R.insertBefore($('fo'),$('zn'))};
-const NP=['Dólar hoje','Dólar na semana','Dólar no mês','Dólar no ano'],ALTG=()=>innerHeight>=850?176:innerHeight>=761?124:innerHeight>=691?96:innerHeight>=600?74:54;
-$('hoje').insertAdjacentHTML('beforeend',`<div class="so1"><div class="so2"><span id="sot"></span><em id="sor"></em>${P3('p3s')}</div><div id="sog"></div></div><div class="zr so3"><div class="chs" id="sos">${['Hoje','Semana','Mês','Ano'].map((n,i)=>`<button data-sp="${i}">${n}</button>`).join('')}</div></div>`);
+const NP=['Dólar hoje','Dólar na semana','Dólar no mês','Dólar no ano'],PS8=['Hoje','Semana','Mês','Ano'],
+/* 27/12 (Diego): sem a fileira dos períodos, sobra altura. Em dia sem vídeo ela vai para o gráfico; com vídeo, para o texto e o recado da agenda */
+ALTG=()=>{const h=innerHeight,v=!!D.video;return h>=850?v?176:200:h>=761?v?124:144:h>=691?v?96:112:h>=600?v?74:90:v?54:70};
+$('hoje').insertAdjacentHTML('beforeend',`<div class="so1"><div class="so2"><span id="sot"><button class="pi8" id="sob8" aria-haspopup="menu" aria-expanded="false"><b></b><svg viewBox="0 0 11 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l4.500 4.500L10 1"/></svg></button><span id="soe"></span></span><em id="sor"></em>${P3('p3s')}</div><div id="sog"></div></div>`);
 $('zk').insertAdjacentHTML('afterend',`<button class="lin so4" id="so4"><span>Tem um valor em mente?</span><b>Pôr meu valor</b>${IR}</button>`);
-const desS=()=>{if(TEM.v||SO!='a')return;const el=$('sog'),W=el.clientWidth;if(!W)return;const o=PER[sp9],H=ALTG(),avs=!sp9&&MM().g;raiz.querySelectorAll('#sos button').forEach((b,i)=>{b.hidden=i==1&&!(D.semana.length>1)||i==2&&!(D.mes.length>1)||i==3&&!(D.ano.length>1);b.classList.toggle('on',i==sp9);b.setAttribute('aria-pressed',i==sp9)});
+const desS=()=>{if(TEM.v||SO!='a')return;const el=$('sog'),W=el.clientWidth;if(!W)return;const o=PER[sp9],H=ALTG(),avs=!sp9&&MM().g;$('sob8').firstChild.textContent=PS8[sp9];$('sob8').setAttribute('aria-label','Período do gráfico: '+PS8[sp9]);
 const V=o.P.map(p=>p[1]);if(sp9<2)V[V.length-1]=preco;const mi=Math.min(...V),ma=Math.max(...V),b=o.base||V[0],f=V[V.length-1],v=(f/b-1)*100,c=f>=b?'var(--up)':'var(--dn)';
-$('sot').innerHTML=(sp9&&innerWidth<420?NP[sp9].replace('Dólar n','N'):NP[sp9])+(sp9?` <i style="color:${c}">${v>=0?'▲ +':'▼ −'}${Math.abs(v).toFixed(2).replace('.',',')}%</i>`:MM().hl?'':(q=>` <i class="${q.c}">${q.s}${q.t}</i>`)(sitD()));$('p3s').hidden=!!avs;$('sor').textContent=avs?'':`de ${n3(mi)} a ${n3(ma)}`;
+$('soe').innerHTML=(sp9?` <i style="color:${c}">${v>=0?'▲ +':'▼ −'}${Math.abs(v).toFixed(2).replace('.',',')}%</i>`:MM().hl?'':(q=>` <i class="${q.c}">${q.s}${q.t}</i>`)(sitD()));$('p3s').hidden=!!avs;$('sor').textContent=avs?'':`de ${n3(mi)} a ${n3(ma)}`;
 if(avs){el.innerHTML=`<p class="so5" style="height:${H}px">${MM().g.replace('\n','<br>')}</p>`;return}
 /* 27/12 (Diego): o alerta fica marcado nos quatro períodos, no mesmo pontilhado fino do "antes", em amarelo.
    Perto da faixa, a escala abre um pouco e a linha fica no lugar certo; longe, só a seta na borda, para a curva não achatar */
@@ -471,8 +473,18 @@ el.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img"
 function so9(){const so=!TEM.v;app.classList.toggle('so',so);app.classList.toggle('soa',so&&SO=='a');app.classList.toggle('sob',so&&SO=='b');
 ordem();if(!tocou)sp9=MM().g?1:0;
 if(!MM().t)$('obh').textContent=!so?'Meu acompanhamento':TEM.al?'Meu aviso':'Quer um aviso?';if(!MM().a)$('ob').querySelector('.zam').textContent=so&&TEM.al?'Mudar':'Marcar';$('chm').textContent=so?'Outro':'Alterar';desS();if(VI9!==null&&VI9!=so)setTimeout(()=>{mede();vaiF(0);corta9();cabe9()});VI9=so}
-$('hoje').addEventListener('click',e=>{if(TEM.v||e.target.closest('.p3'))return;const p=e.target.closest('[data-sp]');if(p){e.stopImmediatePropagation();sp9=+p.dataset.sp;tocou=1;desS();return}e.stopImmediatePropagation();const q=e.target.closest('[data-q]');if(q){SIM=+q.dataset.q;zPinta();mostra();return}if(SO=='a'){PRONTO=3;setTimeout(()=>PRONTO=2,1200);ordem(1);tg9=1;troca(sp9);return rola($('fo'))}},true);
+$('hoje').addEventListener('click',e=>{if(TEM.v||e.target.closest('.p3,.pi8'))return;e.stopImmediatePropagation();const q=e.target.closest('[data-q]');if(q){SIM=+q.dataset.q;zPinta();mostra();return}if(SO=='a'){PRONTO=3;setTimeout(()=>PRONTO=2,1200);ordem(1);tg9=1;troca(sp9);return rola($('fo'))}},true);
 $('so4').onclick=e=>{e.stopPropagation();valor($('ob'))};
+/* 27/12 (Diego): o período é um botão no alto do gráfico; tocar abre as opções. Só entram as que têm linha para mostrar */
+const temP=i=>!i||[0,D.semana,D.mes,D.ano][i].length>1;
+{const b=$('sob8');['pointerdown','pointerup','touchstart'].forEach(k=>b.addEventListener(k,e=>e.stopPropagation(),{passive:true}));b.addEventListener('click',e=>{e.stopPropagation();const v=raiz.querySelector('.m3');if(v){v.fecha();if(v.dono==b)return}
+const m=document.createElement('div'),q=b.getBoundingClientRect(),n=PS8.map((_,i)=>i).filter(temP);m.className='m3 mp8';m.dono=b;m.setAttribute('role','menu');m.setAttribute('aria-label','Período do gráfico');
+m.innerHTML=n.map(i=>`<button type="button" role="menuitemradio" aria-checked="${i==sp9}" data-sp="${i}">${PS8[i]}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></button>`).join('');
+m.style.left=q.left+'px';m.style.top=Math.min(q.bottom+6,innerHeight-n.length*46-12)+'px';
+const T=['pointerdown','keydown','wheel','touchmove'],fora=e=>{const c=e.composedPath();if(e.type=='keydown'?e.key=='Escape':c.indexOf(m)<0&&c.indexOf(b)<0){m.fecha();if(e.type=='keydown')b.focus()}};
+m.fecha=()=>{m.remove();b.setAttribute('aria-expanded','false');T.forEach(k=>removeEventListener(k,fora,true))};T.forEach(k=>addEventListener(k,fora,true));
+m.onclick=e=>{const o=e.target.closest('[data-sp]');e.stopPropagation();if(!o)return;const tc=o.matches(':focus-visible');m.fecha();sp9=+o.dataset.sp;tocou=1;desS();if(tc)b.focus()};
+raiz.appendChild(m);b.setAttribute('aria-expanded','true');if(b.matches(':focus-visible'))m.querySelector('[aria-checked=true]').focus()})}
 /* três pontinhos dos gráficos (26/12, Diego): só Compartilhar. Sem linha na tela (mercado fechado), não aparecem */
 for(const[id,qual]of[['p3g',()=>per],['p3s',()=>sp9]]){const b=$(id);['pointerdown','pointerup','touchstart'].forEach(k=>b.addEventListener(k,e=>e.stopPropagation(),{passive:true}));b.addEventListener('click',e=>{e.stopPropagation();P.menuGrafico(b,qual())})}
 PRONTO=2;document.fonts.ready.then(()=>{desS();corta9()});addEventListener('resize',desS);
