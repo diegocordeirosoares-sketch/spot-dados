@@ -423,7 +423,7 @@
       "web": true
     },
     {
-      "nome": "Agora nova v30 (26/12): caminhos (marcar preço, valor e objetivo, trocar, começar do zero, vencimento no cartão, só acompanhar, rolar sem mexer no alerta, entrada, abas, manhã, fim de semana, dois quadros no pé, $pot que orienta, Ler e Ouvir juntos, vários áudios e o vídeo do dia)",
+      "nome": "Agora nova v30 (26/12): caminhos (marcar preço, valor e objetivo, trocar, começar do zero, vencimento no cartão, só acompanhar, rolar sem mexer no alerta, entrada, abas, manhã, fim de semana, dois quadros no pé, $pot que orienta, Ler e Ouvir juntos, vários áudios e o vídeo do dia, alerta marcado no gráfico)",
       "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-agora-v30.js \"@caminhos\"",
       "nivel": "critico",
       "area": "telas",

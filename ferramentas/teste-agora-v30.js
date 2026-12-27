@@ -231,6 +231,19 @@ parte('abas, menu, notícias e leitura', async b => {
   ok(!/feche o câmbio|\bACC\b|\bACE\b|\bNDF\b|D\+\d/i.test(s), 'sem produto, prazo ou "feche o câmbio"'); ok(!p.erros.length, 'sem erro: ' + p.erros.join('|')); await ctx.close();
 });
 
+// 27/12 (Diego): o alerta marcado no gráfico nos quatro períodos, no mesmo pontilhado fino do "antes"; longe da faixa, só a seta na borda
+parte('alerta marcado no gráfico', async b => {
+  const le = p => p.evaluate(() => { const g = document.querySelector('#ag5').shadowRoot.querySelector('#sog'), G = g.getBoundingClientRect(), l = g.querySelector('[data-al=linha]'), f = g.querySelector('[data-al=borda]'), base = [...g.querySelectorAll('path[stroke-dasharray]')].find(e => e !== l), c = [...g.querySelectorAll('text')].map(e => [e.textContent, e.getBoundingClientRect()]), tr = [];
+    for (let i = 0; i < c.length; i++) { const A = c[i][1]; if (A.left < G.left - 1 || A.right > G.right + 1) tr.push('fora: ' + c[i][0]); for (let j = i + 1; j < c.length; j++) { const B = c[j][1]; if (A.left < B.right && B.left < A.right && A.top + 3 < B.bottom - 3 && B.top + 3 < A.bottom - 3) tr.push(c[i][0] + ' x ' + c[j][0]); } }
+    return { linha: !!l, borda: !!f, igual: !l || !base || l.getAttribute('stroke-dasharray') === base.getAttribute('stroke-dasharray') && l.getAttribute('stroke-width') === base.getAttribute('stroke-width'), amarelo: (l || (f && f.querySelector('path')) || g).outerHTML.includes('#EFC55E'), t: c.map(x => x[0]).join('|'), tr }; });
+  for (const T of [[402, 777], [375, 667], [320, 568]]) for (const [v, q] of [[5.655, ['linha', 'linha']], [5.672, ['linha', 'linha']], [5.45, ['borda', 'borda']], [5.95, ['borda', 'borda']]]) {
+    const { p, ctx } = await abrir(b, T, { nome: 'Diego', calmo: 1, alertas: [v] }), t = ajuda(p), n = T.join('x') + ' ' + v;
+    for (const k of [0, 1, 2, 3]) { await t.toca('#sos [data-sp="' + k + '"]'); await t.espera(200); const r = await le(p); ok(r.linha !== r.borda && (k > 1 || r[q[k]]) && r.amarelo && r.igual, n + ' período ' + k + ': alerta marcado (' + (r.linha ? 'linha' : r.borda ? 'seta' : 'nada') + ')'); ok(r.t.includes('alerta ' + v.toFixed(3).replace('.', ',')) && !r.tr.length, n + ' período ' + k + ': textos sem se encostar ' + r.tr.join('; ')); }
+    ok(!p.erros.length, 'sem erro: ' + p.erros.join('|')); await ctx.close();
+  }
+  const { p, ctx } = await abrir(b, [402, 777], { nome: 'Diego', calmo: 1 }), r = await le(p); ok(!r.linha && !r.borda, 'sem alerta, nada amarelo no gráfico'); await ctx.close();
+  for (const [v, q] of [[5.655, 'M'], [5.4, 'borda']]) { const { p, ctx } = await abrir(b, [1280, 800], { nome: 'Diego', calmo: 1, alertas: [v] }), s = await p.evaluate(() => { const tem = r => [...r.querySelectorAll('.gg'), ...[...r.querySelectorAll('*')].filter(e => e.shadowRoot).flatMap(e => tem(e.shadowRoot))], g = tem(document).find(e => e.getClientRects().length); return g ? g.innerHTML : ''; }); ok(s.includes('#EFC55E') && s.includes(v.toFixed(3).replace('.', ',')) && s.includes('data-al="borda"') === (q === 'borda'), 'computador com alerta em ' + v); await ctx.close(); }
+});
 parte('manhã, fechado, fim de semana e alerta batido', async b => {
   for (const [n, o, re, nao] of [['7h41', { dia: '2026-12-22', hora: '07:41', conta: true }, /Fechou ontem às 17h.*−0,42%.*No fechamento.*Ler.*Ouvir/, /Atualizado/], ['sábado', { dia: '2026-12-26', hora: '10:00', conta: true }, /Fechou segunda às 17h.*Segunda O dólar volta a abrir às 9h/, /Atualizado/], ['18h20', { hora: '18:20', conta: true }, /No fechamento/, /xxx/]]) {
     const { p, ctx } = await abrir(b, [402, 777], Object.assign({ foto: 1, calmo: 1 }, o)), t = ajuda(p), s = await t.tudo(), v = (await t.txt('#vr') || '');
