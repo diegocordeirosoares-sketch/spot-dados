@@ -36,7 +36,9 @@ ok(cab.alg === 'ES256' && cab.kid === 'ABC123DEFG' && corpo.iss === 'TEAM123456'
 const valida = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, par.publicKey, Buffer.from(sig, 'base64url'), new TextEncoder().encode(h + '.' + c));
 ok(valida, 'assinatura ES256 confere');
 const b = JSON.parse(p.o.body); ok(b.aps.alert.title === '$pot' && b.aps.alert.body.includes('6,20') && b.url === env.APP_URL, 'corpo da notificação');
+ok(b.aps.category === 'spot-preco', 'aviso de preço leva a categoria do Apple Watch');
 await enviar(env, { ...sub, amb: 'p' }, { titulo: 'x', corpo: 'y' }, fake); ok(pedidos.at(-1).url.startsWith('https://api.push.apple.com/'), 'produção vai para api.push.apple.com');
+ok(!('category' in JSON.parse(pedidos.at(-1).o.body).aps), 'os outros avisos vão sem a categoria de preço');
 resposta = () => new Response('{"reason":"BadDeviceToken"}', { status: 400 });
 st = await enviar(env, sub, { titulo: 'x', corpo: 'y' }, fake); ok(st === 410, 'token ruim vira inscrição morta');
 st = await enviar({ ...env, APNS_KEY_P8: '' }, sub, { titulo: 'x', corpo: 'y' }, fake); ok(st === 503, 'sem a chave da Apple não envia');

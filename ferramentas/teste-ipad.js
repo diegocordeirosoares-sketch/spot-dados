@@ -12,7 +12,8 @@ const raiz = path.join(__dirname, '..');
 
 // 1) projeto
 const yml = fs.readFileSync(path.join(raiz, 'ios/project.yml'), 'utf8');
-const fam = yml.match(/TARGETED_DEVICE_FAMILY: "([^"]+)"/g) || [];
+// 25/12: as partes do Apple Watch são da família 4 (teste-relogio.mjs confere); aqui valem só as do iPhone e iPad
+const fam = yml.slice(0, yml.indexOf('\n  SpotRelogio:')).match(/TARGETED_DEVICE_FAMILY: "([^"]+)"/g) || [];
 ok(fam.length >= 3 && fam.every(f => /"1,2"/.test(f)), 'app e widget saem para iPhone e iPad (família 1,2): ' + fam.join(' | '));
 ok(/UISupportedInterfaceOrientations~ipad:[^\n]*Portrait[^\n]*PortraitUpsideDown[^\n]*LandscapeLeft[^\n]*LandscapeRight/.test(yml), 'no iPad o app aceita as quatro posições');
 ok(!/^\s*UIRequiresFullScreen/m.test(yml), 'sem UIRequiresFullScreen (a Apple tirou essa chave no iPadOS 26)');
@@ -24,22 +25,23 @@ ok(/preferredContentMode = \.mobile/.test(nav), 'no iPad a página abre como cel
 ok(/v\.pageZoom = 1/.test(nav) && !/v\.pageZoom = zoom/.test(nav), 'a ampliação não usa o pageZoom (só aumentava o desenho, sem mudar a largura da página)');
 ok(/width=\\\(w\),initial-scale=\\\(z\)/.test(nav) && /ajustarMolde\(zoom: zoom, largura: largura\)/.test(nav), 'a ampliação troca a viewport (largura de celular + escala) e vale também depois de recarregar');
 const wf = fs.readFileSync(path.join(raiz, '.github/workflows/ios.yml'), 'utf8');
-ok(/TARGETED_DEVICE_FAMILY="?1,2"?/.test(wf) && !/TARGETED_DEVICE_FAMILY=1 /.test(wf), 'o envio ao TestFlight monta para iPhone e iPad');
+// 25/12: a família saiu do comando, porque lá ela mudaria também o relógio; vale a do projeto, e o envio para se faltar o iPad ou o iPhone
+ok(!/^[^#]*TARGETED_DEVICE_FAMILY=/m.test(wf) && /UIDeviceFamily/.test(wf) && /O app saiu sem o iPad"; exit 1/.test(wf) && /O app saiu sem o iPhone"; exit 1/.test(wf), 'o envio ao TestFlight monta para iPhone e iPad');
 
 // 2) Moldura: lê as constantes do Swift e refaz a conta
 const k = n => +(nav.match(new RegExp('static let ' + n + ': CGFloat = ([0-9.]+)')) || [])[1];
-const B = k('larguraBase'), A = k('alturaMinima'), CD = k('colunaDeitado'), CP = k('colunaPagina'), ZM = k('zoomMaximo');
-ok([B, A, CD, CP, ZM].every(x => x > 0), 'constantes da Moldura lidas do Navegador.swift');
+const B = k('larguraBase'), A = k('alturaMinima'), ZM = k('zoomMaximo');
+ok([B, A, ZM].every(x => x > 0), 'constantes da Moldura lidas do Navegador.swift');
 const baixo = z => Math.floor(z * 100) / 100;
 function moldura(w, h) {
   if (w <= 500 || (w > h && h < 500)) return { z: 1, l: w };
   if (h >= w) return { z: Math.max(1, baixo(Math.min(w / B, h / A, ZM))), l: w };
   const z = Math.max(1, baixo(Math.min(h / A, ZM)));
-  return { z, l: Math.min(w, Math.max(CD, CP * z)) };
+  return { z, l: w }; // 16/12 (Diego aprovou): deitado, a tela inteira (antes, coluna de 640 no meio com faixas dos lados)
 }
 const casos = [
   ['iPhone 16', 393, 852, 1, 393], ['iPhone 16 Pro Max', 440, 956, 1, 440], ['iPhone deitado', 852, 393, 1, 852],
-  ['Duo fora', 466, 678, 1, 466], ['Duo dentro em pé', 669, 951, 1.35, 669], ['Duo dentro deitado', 951, 669, 1, 640],
+  ['Duo fora', 466, 678, 1, 466], ['Duo dentro em pé', 669, 951, 1.35, 669], ['Duo dentro deitado', 951, 669, 1, 951],
 ];
 casos.forEach(([n, w, h, z, l]) => { const m = moldura(w, h); ok(m.z === z && m.l === l, n + ': igual ao aprovado (' + m.z + 'x, ' + m.l + ' pt)'); });
 const ipads = [
@@ -50,7 +52,8 @@ const ipads = [
 if (process.env.IPHONE) ipads.push(['iPhone 390 (comparação)', 390, 844]);
 const telas = ipads.map(([n, w, h]) => { const m = moldura(w, h); return { n, w, h, z: m.z, l: m.l, cw: Math.round(m.l / m.z), ch: Math.round(h / m.z) }; });
 telas.forEach(t => {
-  ok(t.cw >= 375 && t.cw <= 640, t.n + ': a página enxerga ' + t.cw + ' x ' + t.ch + ' (largura de celular, ' + t.z + 'x)');
+  if (t.w > t.h) ok(t.l === t.w, t.n + ': deitado usa a tela inteira; a página enxerga ' + t.cw + ' x ' + t.ch + ' (' + t.z + 'x)');
+  else ok(t.cw >= 375 && t.cw <= 640, t.n + ': a página enxerga ' + t.cw + ' x ' + t.ch + ' (largura de celular, ' + t.z + 'x)');
   ok(t.ch >= 600 || t.h < 700, t.n + ': altura suficiente para o app');
   ok(t.l <= t.w, t.n + ': coluna cabe na tela');
 });
@@ -70,7 +73,8 @@ telas.forEach(t => {
     await p.addInitScript(() => { window.SPOT_NATIVO = { plataforma: 'ios' }; if (sessionStorage.getItem('ja')) return; sessionStorage.setItem('ja', '1');
       ['spot-inicio-visto', 'spot-apelido-perguntou', 'spot-perfil-perguntou'].forEach(k => localStorage.setItem(k, '1'));
       localStorage.setItem('spot-instalar-fechado', '9999999999999'); localStorage.setItem('spot-usou', '{"tour":1,"alerta":1,"menu":1,"calc":1,"vencs":1}'); });
-    await p.goto(process.env.APP || 'http://localhost:8765/app/'); await p.waitForTimeout(2500); await p.clock.runFor(8000); await p.waitForTimeout(400);
+    // deitado, a página que se rearruma na largura é a da versão de teste (a da loja ainda é a coluna de celular)
+    await p.goto(process.env.APP || 'http://localhost:8765/' + (t.w > t.h ? 'app-previa' : 'app') + '/'); await p.waitForTimeout(2500); await p.clock.runFor(8000); await p.waitForTimeout(400);
     for (const [i, aba] of [['t-agora', 'Agora'], ['t-mesa', 'Mesa'], ['t-check', 'Checklist']]) {
       await p.evaluate(i => { const x = document.getElementById(i); x && x.click(); }, i); await p.waitForTimeout(300); await p.clock.runFor(1500); await p.waitForTimeout(700); /* deixa a doca terminar de pular */
       const r = await p.evaluate(() => {

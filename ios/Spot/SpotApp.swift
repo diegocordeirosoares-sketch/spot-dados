@@ -43,6 +43,13 @@ struct Raiz: View {
 final class Delegado: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     func application(_ app: UIApplication, didFinishLaunchingWithOptions o: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         UNUserNotificationCenter.current().delegate = self
+        LigacaoRelogio.registrarCategoria()
+        LigacaoRelogio.unica.ligar()
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "relogioExemplo") {
+            LigacaoRelogio.unica.guardar(["objetivo": "Intercâmbio", "lado": "paga", "valor": 20000, "moeda": "USD", "taxaAnotada": 5.700, "anotadaEm": "2026-12-20T10:00:00-03:00", "aviso": 5.6])
+        }
+        #endif
         // se o aviso já estava ligado, renova o token com a Apple a cada abertura
         UNUserNotificationCenter.current().getNotificationSettings { s in
             if s.authorizationStatus == .authorized { DispatchQueue.main.async { app.registerForRemoteNotifications() } }
@@ -61,6 +68,7 @@ final class Delegado: NSObject, UIApplicationDelegate, UNUserNotificationCenterD
     }
     // toque no aviso: abre o app no endereço que veio junto
     func userNotificationCenter(_ c: UNUserNotificationCenter, didReceive r: UNNotificationResponse) async {
+        if r.actionIdentifier == "spot-mesa" { await MainActor.run { UIApplication.shared.open(LigacaoRelogio.mesa) }; return }
         let u = (r.notification.request.content.userInfo["url"] as? String).flatMap(URL.init(string:))
         await MainActor.run { Navegador.compartilhado.abrirLink(u ?? Navegador.inicio) }
     }
