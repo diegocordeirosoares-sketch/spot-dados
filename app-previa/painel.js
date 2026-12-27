@@ -4324,14 +4324,14 @@
         var alt = comoRecado === 'audio' ? 'Imagem do áudio do Diego' : 'Cartão da Mesa de Câmbio';
         // 15/12 (Diego): "Prévia de encaminhamento" do GPT: título, Stories ou Feed, a tira de imagens e, no pé, Salvar e Enviar
         var temFeed = pode && (!comoRecado || comoRecado === 'grafico' || comoRecado === 'caro');
-        var fc = AG2 ? abrirFolha('<div class="fc-nav pe-nav"><span></span><b>Prévia de encaminhamento</b><button type="button" class="fc-x" data-fechar aria-label="Fechar">' + I_X + '</button></div><div class="ilha ilha-form ilha-cartao pe2">' +
+        var fc = AG2 ? abrirFolha('<div class="fc-nav pe-nav"><span></span><b>Prévia de encaminhamento</b><button type="button" class="fc-x" data-fechar aria-label="Fechar">' + I_X + '</button></div><div class="ilha ilha-form ilha-cartao pe2' + (info.video ? ' pe-au' : '') + '">' +
           '<h3 class="pe-tit">' + esc(semEmoji(info.manchete || (comoRecado === 'audio' ? 'Áudio do Diego' : 'Cartão da Mesa'))) + '</h3>' +
           (temFeed ? '<p class="pe-sub">Escolha o formato</p><div class="pe-fmt" role="tablist"><button type="button" role="tab" aria-selected="true" data-pe-fmt="stories">Stories</button><button type="button" role="tab" aria-selected="false" data-pe-fmt="feed" disabled>Feed</button></div>' : '') +
           '<div class="cartao-seq pe-seq">' + urls.map(function (u, i) { return '<button type="button" class="cartao-um" data-cartao-um="' + i + '" aria-label="Enviar só a imagem ' + (i + 1) + '"><img src="' + u + '" alt="' + alt + (n > 1 ? ', parte ' + (i + 1) : '') + '"></button>'; }).join('') + '</div><div class="cartao-seq pe-seq pe-seq-feed" hidden></div>' +
           '<p class="cartao-dica">' + (n > 1 ? 'Toque numa imagem para enviar só ela. ' : '') + 'Stories em 1080 × 1920' + (temFeed ? '; feed em 1080 × 1350' : '') + '.</p>' +
           (info.video ? '<div class="vid-vaga"><p class="vid-nota vid-prep">Preparando o vídeo…</p></div>' : '<div class="vid-vaga" hidden></div>') +
           (n > 1 && pode ? '<button class="pe-link" type="button" data-cartao-ir data-cartao-stories>Postar nos Stories (a capa sai primeiro)</button>' : '') +
-          (pode ? '<div class="pe-bts"><button class="folha-leve" type="button" data-cartao-ir data-cartao-salvar>' + (n > 1 ? 'Salvar as ' + n : 'Salvar imagem') + '</button><button class="folha-ok folha-env" type="button" data-cartao-ir data-pe-normal>' + I_ENVIAR + (n > 1 ? 'Enviar as ' + n : 'Enviar') + '</button></div>'
+          (pode ? '<div class="pe-bts"><button class="folha-leve" type="button" data-cartao-ir data-cartao-salvar>' + (n > 1 ? 'Salvar as ' + n : 'Salvar imagem') + '</button><button class="' + (info.video ? 'folha-leve' : 'folha-ok folha-env') + '" type="button" data-cartao-ir data-pe-normal>' + (info.video ? 'Enviar imagem' : I_ENVIAR + (n > 1 ? 'Enviar as ' + n : 'Enviar')) + '</button></div>'
             : '<div class="pe-bts">' + urls.map(function (u, i) { return '<a class="folha-leve" href="' + u + '" download="' + arqs[i].name + '">Salvar' + (n > 1 ? ' ' + (i + 1) : ' imagem') + '</a>'; }).join('') + '</div>') +
           (temFeed ? '<button type="button" data-cartao-feed disabled hidden></button>' : '') + '</div>', true, 'clara') :
           abrirFolha(nav + '<div class="ilha ilha-form ilha-cartao">' + (n > 1 ? '<div class="cartao-seq">' + urls.map(function (u, i) { return '<button type="button" class="cartao-um" data-cartao-um="' + i + '" aria-label="Enviar só a imagem ' + (i + 1) + '"><img' + (i ? '' : ' class="folha-cartao"') + ' src="' + u + '" alt="' + alt + ', parte ' + (i + 1) + '"></button>'; }).join('') + '</div><p class="cartao-dica">Toque numa imagem para enviar só ela. Nos Stories, a capa sai primeiro.</p>' : '<img class="folha-cartao" src="' + url + '" alt="' + alt + '">') +
@@ -4351,7 +4351,7 @@
         // 08/12 (Diego): o robô faz o vídeo do áudio (Reels, Stories, grupos); se já existe, aparece aqui
         if (info.video) videoDoAudio(info.video).then(function (bl) {
           var vg = fc.querySelector('.vid-vaga'); if (!vg || !document.contains(vg)) return;
-          if (!bl) { vg.hidden = true; return; }
+          if (!bl) { vg.hidden = true; var so = fc.querySelector('.pe-au [data-pe-normal]'); if (so) so.className = 'folha-ok folha-env'; return; }
           var nv = nome.replace(/\.png$/, '.mp4'), fv = new File([bl], nv, { type: 'video/mp4' }), uv = URL.createObjectURL(bl);
           var podeV = navigator.canShare && navigator.canShare({ files: [fv] });
           vg.innerHTML = podeV ? '<button class="folha-ok folha-vid" type="button">' + I_VIDEO + 'Enviar o vídeo</button><p class="vid-nota">Para Reels, Stories e grupos</p>' : '<a class="folha-ok folha-vid" href="' + uv + '" download="' + nv + '">' + I_VIDEO + 'Baixar o vídeo</a><p class="vid-nota">Para Reels, Stories e grupos</p>';
@@ -5105,11 +5105,18 @@
     var h = hojeData(d), lim = F.dataISO(new Date(new Date(h + 'T12:00:00-03:00').getTime() - 7 * 864e5).toISOString());
     return [h].concat(Object.keys(EXTRA.diegoDias).filter(function (k) { return k < h && k >= lim; }).sort().reverse());
   }
+  function textoAg5(dia, tipo) { return textosDoDia(dia).filter(function (x) { return x.tipo === tipo; }).pop(); }
+  // 27/12 (Diego): "Ler" mostra o texto principal mais novo do último dia que tem texto: a Expectativa e, depois das 17h, o Fechamento
   function leituraAg5(d) {
-    var t = ultimosDiasAg5(d).map(function (dia) {
-      var ts = textosDoDia(dia), por = function (re) { return ts.filter(function (x) { return re.test(x.tipo || ''); }).pop(); };
-      return por(/^fechamento$/) || por(/^expectativa$/);
-    }).filter(Boolean)[0]; if (!t) return null;
+    var dia = ultimosDiasAg5(d).filter(function (k) { return textoAg5(k, 'fechamento') || textoAg5(k, 'expectativa'); })[0]; if (!dia) return null;
+    var f = textoAg5(dia, 'fechamento'), e = textoAg5(dia, 'expectativa'), r = folhaTextoAg5(f || e);
+    if (f && e) r.outro = folhaTextoAg5(e); // lendo o Fechamento, a Expectativa do dia fica no pé
+    return r;
+  }
+  // "Ouvir" é o áudio mais novo, e o texto dele é o do mesmo momento: gravado até as 17h, a Expectativa daquele dia; depois, o Fechamento
+  function audioAg5(d) { return ultimosDiasAg5(d).map(function (k) { return midiaDoDia(k).filter(function (m) { return m.tipo === 'audio'; }).pop(); }).filter(Boolean)[0]; }
+  function textoDoAudioAg5(em) { var t = textoAg5(F.dataISO(em), horaNum(em) < 17 ? 'expectativa' : 'fechamento'); return t ? folhaTextoAg5(t) : null; }
+  function folhaTextoAg5(t) {
     var ex = t.tipo === 'expectativa', em = t.publicadoEm || t.criadoEm, dest = null, ls = String(t.texto || '').split('\n');
     if (ex) ls.some(function (l, i) {
       if (!/^\*?destaque do dia/i.test(l.trim())) return false;
@@ -5182,8 +5189,8 @@
     if (lista2.length && lista2.every(function (e) { return qd(e) === qd(lista2[0]); })) r.prox2Tit = qd(lista2[0]) ? qd(lista2[0]).replace(/^./, function (x) { return x.toUpperCase(); }) : 'Ainda hoje';
     r.prox2 = lista2.map(function (e) { return { ch: 'ev:' + e.id, h: horaAg5(e.em), t: e.tit.replace(/US\$/g, 'USD'), x: r.prox2Tit === 'O que vem' ? (qd(e) || 'hoje').replace(/^./, function (x) { return x.toUpperCase(); }) : '' }; });
     // leitura e áudio do dia
-    r.exp = leituraAg5(d); var md = ultimosDiasAg5(d).map(function (k) { return midiaDoDia(k).filter(function (m) { return m.tipo === 'audio'; }).pop(); }).filter(Boolean)[0];
-    r.audio = md && urlSegura(urlDoSite(md.a.url)) ? { id: md.id, url: urlDoSite(md.a.url), dur: md.a.duracaoSeg || 0, tit: tituloAudio(md.a), min: F.dataISO(md.em) === chDia ? Math.round(horaNum(md.em) * 60) : null, quando: diaPorExtensoAg5(md.em) } : null;
+    r.exp = leituraAg5(d); var md = audioAg5(d);
+    r.audio = md && urlSegura(urlDoSite(md.a.url)) ? { id: md.id, url: urlDoSite(md.a.url), dur: md.a.duracaoSeg || 0, tit: tituloAudio(md.a), min: F.dataISO(md.em) === chDia ? Math.round(horaNum(md.em) * 60) : null, quando: diaPorExtensoAg5(md.em), texto: textoDoAudioAg5(md.em) } : null;
     r.sig = (r.exp ? r.exp.id : '') + '|' + (r.audio ? r.audio.id : ''); r.viu = r.sig === '|' || vistosAg5().sig === r.sig;
     // a pessoa: conta, aviso, histórico e checklist
     var v = contaAg5(), ra = v ? null : rascunhoAg5(); r.conta = null; r.rascunho = null;
@@ -5237,6 +5244,7 @@
   }
   var ponteAg5 = {
     dados: dadosAg5, menuGrafico: menuGrafAg5,
+    enviarAudio: function () { var m = audioAg5(estado.dados); if (!m) return; conta('toque/agora-enviar-audio'); enviarAudioAg3(m); },
     mudou: function () { acertarAbaAg5(estado.aba); }, // girou o aparelho ou abriu o Duo
     story: function (ch) {
       conta('toque/agora-story');
