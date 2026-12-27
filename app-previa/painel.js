@@ -1025,7 +1025,7 @@
     var agora = agoraRef(d), ag = (d.agenda || []).filter(function (e) { return !e.resultado && new Date(e.em) > agora; }).sort(function (a, b) { return new Date(a.em) - new Date(b.em); });
     var hj = F.dataISO(agora.toISOString()), h = +F.partesBR(agora.toISOString()).hour, dds = new Date(hj + 'T12:00:00-03:00').getUTCDay();
     var lista = ag.map(function (e) { var ef = ''; try { ef = efeitoAg3(e); } catch (z) {} return { id: e.id, em: e.em, tit: semEmoji(e.titulo), desc: e.descricao || '', pais: e.pais, ef: ef }; });
-    if (dds > 0 && dds < 6 && h < 17 && !lista.some(function (x) { return /fechamento/i.test(x.tit) && F.dataISO(x.em) === hj; }))
+    if (dds > 0 && dds < 6 && !feriadoBR(hj) && h < 17 && !lista.some(function (x) { return /fechamento/i.test(x.tit) && F.dataISO(x.em) === hj; }))
       lista.unshift({ id: 'fecha-' + hj, em: hj + 'T17:00:00-03:00', tit: 'Fechamento do dólar', desc: 'Às 17h sai a taxa de fechamento. O $pot conta como foi o dia e quanto o seu objetivo mudou.', fecha: true });
     lista.sort(function (a, b) { return new Date(a.em) - new Date(b.em); });
     return lista.slice(0, n || 3).map(function (x, i) { return { tipo: 'agenda', k: 'ev:' + x.id, ev: x, depois: lista.slice(i + 1, i + 3) }; });
@@ -1658,6 +1658,7 @@
     var pascoa = Date.UTC(y, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1), dia = Date.UTC(y, +iso.slice(5, 7) - 1, +iso.slice(8, 10));
     return [-48, -47, -2, 60].some(function (n) { return dia === pascoa + n * 864e5; });
   }
+  function utilAntes(iso) { var t = Date.parse(iso + 'T12:00:00Z'), x, w; do { t -= 864e5; x = new Date(t).toISOString().slice(0, 10); w = new Date(t).getUTCDay(); } while (w === 0 || w === 6 || feriadoBR(x)); return x; }
   function proximoUtil(iso) {
     var t = Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)), n = 0, fds = false, fer = false, x, w;
     do { t += 864e5; n++; x = new Date(t).toISOString().slice(0, 10); w = new Date(t).getUTCDay(); if (w === 0 || w === 6) fds = true; else if (feriadoBR(x)) fer = true; } while ((w === 0 || w === 6 || feriadoBR(x)) && n < 10);
@@ -4602,11 +4603,11 @@
       });
     } else if (pr && pr.itens.length) {
       html += '<div class="vm3-dest vazio"><span class="vm3-dh"><span>Próximo</span><span class="cd">' + I.relogio + esc(diaRot(pr.data)) + '</span></span><span class="vm-dest-c">' + folhaData(pr.data) + '<span class="vm-dest-t"><b class="vm-nome">' + esc(pr.itens[0].nome) + '</b></span></span>' +
-        '<span class="vm3-desc">Da agenda do Fechamento de hoje. A agenda completa do dia sai cedo, na página das 6h.</span></div>' +
+        '<span class="vm3-desc">Da agenda do Fechamento de ' + esc(hojeData(d) === hojeISO ? 'hoje' : diaCurtoAg5(hojeData(d))) + '. A agenda completa do dia sai cedo, na página das 6h.</span></div>' +
         (pr.itens.length > 1 ? '<section class="me3-lista ag3-bloco">' + pr.itens.slice(1).map(function (x) { return '<div class="me3-li"><span class="me3-h">' + esc(x.hora || '·') + '</span><span class="me3-c"><b>' + esc(x.nome) + '</b></span></div>'; }).join('') + '</section>' : '');
     } else html += '<div class="vm3-dest vazio"><b class="vm-nome">Nada mais na agenda por enquanto</b><span class="vm3-desc">A agenda do próximo dia sai cedo, na página das 6h.</span></div>';
     // os resultados de hoje estão nos Stories da Mesa
-    if (feitos.length) html += '<section class="me3-lista ag3-bloco"><h2 class="me3-h">Já divulgados<small>' + feitos.length + (feitos.length === 1 ? ' resultado' : ' resultados') + '</small></h2>' + feitos.map(function (e) {
+    if (feitos.length) html += '<section class="me3-lista ag3-bloco"><h2 class="me3-h">Já divulgados<small>' + (function (n, t) { return n < t ? n + ' de ' + t + (n === 1 ? ' saiu' : ' saíram') : n + (n === 1 ? ' resultado' : ' resultados'); })(feitos.filter(function (e) { return e.resultado; }).length, feitos.length) + '</small></h2>' + feitos.map(function (e) {
       var fr = e.resultado ? L.fraseEvento(e) : null, k = 'ft:' + hojeData(d) + ':' + e.id, dot = e.resultado && hojeData(d) === hojeBR() && abertosMesa().k.indexOf(k) < 0 ? '<i class="nv" aria-label="ainda não visto"></i>' : '';
       return '<button type="button" class="me3-li feito' + (dot ? ' me3-nv' : '') + '" data-ag3-st="' + esc(k) + '" data-ag3-dia="' + hojeData(d) + '"><span class="me3-h">' + esc(horaDe(e.em)) + '</span><span class="me3-c">' + (e.pais || dot ? '<small>' + dot + (e.pais ? pais(e) : 'Resultado') + '</small>' : '') + '<b>' + esc(semEmoji(e.titulo)) + '</b>' +
         (fr ? '<em>' + fr.map(function (x) { return x.t != null ? esc(x.t) : '<strong>' + esc(x.n) + '</strong>'; }).join('') + '</em>' : !e.resultado ? '<em>Aguardando o resultado</em>' : '') + '</span>' + SETA_D + '</button>';
@@ -5160,7 +5161,7 @@
     // sem negócio hoje a variação é a publicada do último pregão, e a comparação é com o dia antes dele
     var v0 = L.variacao(c); r.ontem = v0 != null ? c.valor / (1 + v0 / 100) : c.fechamentoAnterior || c.valor;
     if (!c.varDe && c.fechamentoAnterior && Math.abs(r.ontem - c.fechamentoAnterior) < .003) r.ontem = c.fechamentoAnterior;
-    r.ontemRot = c.varDe ? 'antes' : ref.nome; r.sobre = c.varDe ? 'no último pregão' : 'sobre o fechamento de ' + ref.nome;
+    r.ontemRot = c.varDe ? diaCurtoAg5(utilAntes(c.observadoEm ? F.dataISO(c.observadoEm) : hoje)) : ref.nome; r.sobre = c.varDe ? 'no último pregão' : 'sobre o fechamento de ' + ref.nome;
     var base = dia.length > 1 ? dia : ant ? pontosAg5(ant.d.serie) : []; if (base.length < 2) base = [[540, r.ontem], [1020, c.valor]];
     if (dia.length > 1) base = base.slice(0, -1).concat([[base[base.length - 1][0], c.valor]]);
     r.dia = base; r.tm = curtoTm(String(linhaAtualizado(d, c)).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').replace(/ ,/g, ',').replace(/, até .*atraso.*$/, '').replace(/, \d\d\/\d\d · /, ' às ').replace(/ · /g, ', ').trim());
@@ -5170,7 +5171,7 @@
     sem.forEach(function (x, i) { x.l.forEach(function (p) { r.semana.push([i + (p[0] - 540) / 545, p[1], dataBR(x.k) + ' ' + horaAg5(x.k + 'T' + ('0' + Math.floor(p[0] / 60)).slice(-2) + ':' + ('0' + p[0] % 60).slice(-2) + ':00-03:00')]); }); });
     var tot = r.semana.length ? r.semana[r.semana.length - 1][0] || 1 : 1; sem.forEach(function (x, i) { if (i / tot < .95) r.semE.push([i / tot, i ? x.k.slice(8) : dataBR(x.k)]); });
     if (r.semana.length && hojeData(d) === hoje) r.semana[r.semana.length - 1][1] = c.valor;
-    r.semDe = sem.length ? dataBR(sem[0].k) : dataBR(hoje); r.semFim = sem.length && sem[sem.length - 1].k !== hoje ? dataBR(sem[sem.length - 1].k) : 'hoje'; r.semRef = 'antes';
+    r.semDe = sem.length ? dataBR(sem[0].k) : dataBR(hoje); r.semFim = sem.length && sem[sem.length - 1].k !== hoje ? dataBR(sem[sem.length - 1].k) : 'hoje'; r.semRef = sem.length ? dataBR(utilAntes(sem[0].k)) + ':' : 'antes'; // 27/12 (Diego): "antes 5,659" não dizia de quando; agora leva a data do fechamento
     var ano = pontosDoAno(); r.ano = ano; r.mes = ano.slice(-22); r.diaD = [{ d: hoje, v: r.ontem }, { d: hoje, v: c.valor }];
     // por que mexeu: a mesma resposta de hoje, com o motivo e a fonte já conferidos
     var mot = document.createElement('div'); mot.innerHTML = porQueAg3(d);
@@ -5313,7 +5314,7 @@
       setTimeout(redesenha, 0);
     },
     apagarAlerta: function (v) { salvarAlertas(alertas().filter(function (x) { return x.valor !== v; })); sincronizarAvisos(); setTimeout(redesenha, 0); },
-    avisos: function () { var A = window.SpotAvisos, s = A ? A.situacao() : ''; return { pode: s === 'pode', negado: s === 'bloqueado', ligado: !!(A && A.ligado()), textos: !!(A && A.textos()), ajustes: !!(A && A.nativo) }; },
+    avisos: function () { var A = window.SpotAvisos, s = A ? A.situacao() : ''; return { pode: s === 'pode', negado: s === 'bloqueado', ligado: !!(A && A.ligado()), textos: !!(A && A.textos()), ajustes: !!(A && A.nativo), hist: histAlertas().filter(function (x) { return x && x.valor; }).map(function (x) { var em = x.em || (x.vistoEm && new Date(x.vistoEm).toISOString()); return { v: x.valor, q: em ? 'em ' + dataBR(F.dataISO(em)) + ', ' + horaAg5(em) : '' }; }) }; },
     ajustes: function () { if (window.SpotAvisos) SpotAvisos.abrirAjustes(); },
     avisarTextos: function (on) { var A = window.SpotAvisos; if (!A) return Promise.resolve(false); return Promise.resolve(A.ligado() ? A.trocarTextos(on, alertas()) : A.ligar(alertas(), on)).then(function () { return true; }, function () { return false; }); },
     marcar: function (k, sim) { var v = contaAg5(); if (v) marcarCheck(v.id || v.data, k, sim); }
@@ -5891,6 +5892,8 @@
   function marcarBatidos() { var n = batidosHoje().length; document.querySelectorAll('#avisos-n, .graf-alerta .graf-n').forEach(function (an) { an.hidden = !n; an.textContent = n; }); }
   var filaAviso = [];
   function avisoGrande(op) {
+    // 27/12: no dia do vencimento chegavam dois avisos de tela cheia seguidos sobre a mesma conta; o do vencimento já leva à checklist
+    if (op.conta) { var ja = avisoGrande.ja = avisoGrande.ja || {}; if (ja[op.conta]) return; ja[op.conta] = 1; }
     if (document.querySelector('.aviso-g')) { filaAviso.push(op); return; }
     if (document.querySelector('.sr-ini, .sent, .tour')) { setTimeout(function () { avisoGrande(op); }, 4000); return; }
     var tx = taxaDoSpot();
@@ -5947,7 +5950,7 @@
       // 12/12 (revisão): título e texto pelo tipo da conta (antes "O Casa em Orlando", e viagem virava "pagamento")
       var tp = tipoFluxo(v), quando = n === 0 ? 'hoje' : n === 1 ? 'amanhã' : 'em 2 dias';
       var tit = tp === 'viagem' ? 'Sua viagem é ' + quando : tp === 'receber' ? 'Seu recebimento vence ' + quando : 'Seu pagamento vence ' + quando;
-      avisoGrande({ id: 'vencimento-' + n, eti: (tp === 'viagem' ? 'Sua viagem · ' : 'Seu vencimento · ') + dataBR(v.data), olhos: 'focus',
+      avisoGrande({ id: 'vencimento-' + n, conta: v.id, eti: (tp === 'viagem' ? 'Sua viagem · ' : 'Seu vencimento · ') + dataBR(v.data), olhos: 'focus',
         titulo: tit,
         html: '<b>' + esc(nomeFluxo(v)) + '</b>, de <b>' + esc(valorTxt(v)) + '</b>, ' + (tp === 'viagem' ? 'é ' : 'vence ') + (n === 2 ? 'em ' + dataBR(v.data) : quando) + '.' +
           (cv ? ' Hoje ' + 'esse valor ' + cv.verbo1 + ' <b>' + cv.txt + '</b>' + (dfv && Math.abs(dfv.v) >= 1 ? ', <span class="' + dfv.cls + '">' + dfv.txt + '</span> que no dia em que você anotou' : '') + '.' : '') +
@@ -7562,7 +7565,7 @@
     if (!fase) return;
     disp[fase[0]] = Date.now(); meus.disparou = disp; al[ev.fid] = meus; try { localStorage.setItem('spot-check-alarmes', JSON.stringify(al)); } catch (e) {}
     var faltam = ev.itens.filter(function (x) { return x.d === fase[0] && !x.ok; }).length;
-    avisoGrande({ id: 'checklist-' + fase[0], eti: 'Sua checklist · ' + dataBR(ev.v.data), olhos: 'focus', titulo: 'Hora da etapa "' + fase[1] + '"',
+    avisoGrande({ id: 'checklist-' + fase[0], conta: ev.v.id, eti: 'Sua checklist · ' + dataBR(ev.v.data), olhos: 'focus', titulo: 'Hora da etapa "' + fase[1] + '"',
       html: '<b>' + esc(nomeFluxo(ev.v)) + '</b>, de <b>' + esc(valorTxt(ev.v)) + '</b>, é ' + quandoCheck(ev.n) + '. ' + (faltam ? (faltam === 1 ? 'Falta 1 item' : 'Faltam ' + faltam + ' itens') + ' desta etapa.' : 'Esta etapa já está feita.') + ' Quer falar com a Mesa sobre a sua operação?',
       whats: msgFluxo(ev.v), extras: [{ t: 'Ver a checklist', fn: function () { conta('checklist/aviso'); estado.ckConta = ev.v.id; setTimeout(folhaCheck, 320); } }] });
   }
@@ -8033,6 +8036,8 @@
   // 04/12 (Diego): o $pot procura qualquer espaço vazio da tela, inclusive ao lado dos títulos e nos vãos dos cartões.
   // Mede onde há letra de verdade (caixas das linhas de texto, não a largura inteira do parágrafo), imagens e botões,
   // e testa uma grade de posições. Sem espaço livre, ele vai para a direita e fica quase transparente.
+  // 27/12: na Mesa e na Agenda há um vão entre a marca e o nome da pessoa; com a tela no começo o $pot cabe nele inteiro
+  function casaNoAlto() { return document.body.classList.contains('ag5') && (estado.aba === 'mesa' || estado.aba === 'vem'); }
   function caixasDeInformacao() {
     var pane = document.querySelector('.pane:not([hidden])'), cx = []; if (!pane) return cx;
     var rr = $('#rolagem').getBoundingClientRect();
@@ -8069,6 +8074,9 @@
       if (!el.offsetParent) return;
       var r = el.getBoundingClientRect(); if (r.width > 2 && r.bottom > rr.top && r.top < rr.bottom) cx.push([r.left - 10, r.top - 10, r.right + 10, r.bottom + 10]);
     });
+    // 27/12 (Diego): na Mesa o $pot sentava em cima da barra da data; e o alto da tela (marca e nome) também conta
+    pane.querySelectorAll('.mesa-datas').forEach(function (el) { var r = el.getBoundingClientRect(); if (r.height) cx.push([r.left, r.top, r.right, r.bottom]); });
+    if (casaNoAlto()) document.querySelectorAll('.popup-header > *, .popup-header button').forEach(function (el) { if (el.closest('.sw')) return; var r = el.getBoundingClientRect(); if (r.width > 2 && r.height > 2 && r.width < innerWidth * .6) cx.push([r.left - 4, r.top, r.right + 4, r.bottom]); });
     // 05/12: o aviso de instalar e os botões também contam inteiros (o $pot não senta em cima de botão)
     document.querySelectorAll('.instalar, .pane:not([hidden]) button.mini, .pane:not([hidden]) .eeu-bt, .pane:not([hidden]) .mesa-chips').forEach(function (el) {
       if (el.hidden || !el.offsetParent) return;
@@ -8166,16 +8174,17 @@
     var re = el.getBoundingClientRect(), u = null;
     el.querySelectorAll('.sw-botao svg > *, .spot-n').forEach(function (k) { var r = k.getBoundingClientRect(); if (!r.width || !r.height) return; u = u ? { l: Math.min(u.l, r.left), t: Math.min(u.t, r.top), r: Math.max(u.r, r.right), b: Math.max(u.b, r.bottom) } : { l: r.left, t: r.top, r: r.right, b: r.bottom }; });
     var vis = u ? { ox: u.l - re.left - 3, oy: u.t - re.top - 3, w: u.r - u.l + 6, h: u.b - u.t + 6 } : { ox: -3, oy: -3, w: w + 6, h: h + 6 };
-    var cab = $('#rolagem').getBoundingClientRect().top, dk = $('.doca'), doca = dk ? Math.min(dk.getBoundingClientRect().top, innerHeight - dk.offsetHeight - 12) : innerHeight; // 07/12: a barra some ao rolar, mas volta: o $pot nunca senta no lugar dela
+    var cab = casaNoAlto() ? 10 /* folga para ele flutuar sem encostar no teto */ : $('#rolagem').getBoundingClientRect().top, dk = $('.doca'), doca = dk ? Math.min(dk.getBoundingClientRect().top, innerHeight - dk.offsetHeight - 12) : innerHeight; // 07/12: a barra some ao rolar, mas volta: o $pot nunca senta no lugar dela
     var W = innerWidth, m = 6, alto = cab + m, baixo = doca - h - m, cx = caixasDeInformacao(), melhor = null;
-    var ant = web.lugarXY || { x: W - w - m, y: baixo };
+    var ant = web.lugarXY || { x: W - w - m, y: baixo }, casa = casaNoAlto() && $('#rolagem').scrollTop < 5 ? .05 : 0; // 27/12: com a tela no começo, o lugar dele na Mesa e na Agenda é sempre o alto
+    if (casa) ant = { x: W * .5, y: 14 };
     // a área do desenho é menor que a caixa: as orelhas e a sombra podem encostar em algo sem atrapalhar
     var xmin = Math.max(m, m - vis.ox), xmax = W - m - (vis.ox + vis.w), ymin = Math.max(alto, alto - vis.oy), ymax = Math.min(baixo, doca - m - (vis.oy + vis.h));
     for (var y = ymin; y <= ymax; y += 8) for (var x = xmin; x <= xmax; x += 8) {
       var c = cobre(cx, x + vis.ox, y + vis.oy, vis.w, vis.h);
       // prefere vãos com folga em volta (ao lado de um título, meio de cartão vazio) a frestas espremidas entre textos
       var folga = cobre(cx, x + vis.ox - 14, y + vis.oy - 14, vis.w + 28, vis.h + 28);
-      var custo = c * 400 + folga * 60 + Math.hypot(x - ant.x, y - ant.y) * 0.002 + (W - w - m - x) * 0.001; // se empatar: perto de onde estava e à direita
+      var custo = c * 400 + folga * 60 + Math.hypot(x - ant.x, y - ant.y) * (casa || 0.002) + (W - w - m - x) * 0.001; // se empatar: perto de onde estava e à direita
       if (!melhor || custo < melhor.custo) melhor = { x: x, y: y, c: c, custo: custo };
     }
     if (!melhor || melhor.c > 0.03) {
@@ -8765,7 +8774,7 @@
   function retSpot() { var s = svgDoSpot(); return s ? s.getBoundingClientRect() : null; }
   function taxaDoSpot() {
     var c = estado.dados && estado.dados.cotacao, dec = spot && spot.decisao(), v = dec && dec.variacao;
-    return { taxa: c && c.valor != null ? F.num(c.valor, c.casas || 3) : '', sentido: v == null || isNaN(v) ? 'eq' : v > 0.0049 ? 'up' : v < -0.0049 ? 'dn' : 'eq', cotacao: c && c.valor };
+    return { taxa: c && c.valor != null ? F.num(c.valor, AG5 ? 3 : c.casas || 3) : '', sentido: v == null || isNaN(v) ? 'eq' : v > 0.0049 ? 'up' : v < -0.0049 ? 'dn' : 'eq', cotacao: c && c.valor };
   }
   function esconderSpot(sim) { if (spot) spot.el.querySelector('.sw-botao').style.visibility = sim ? 'hidden' : ''; }
   // 19/12 (Diego): "quando ele conclui a mudança de lado talvez deveria aparecer a opção dele escolher qual valor aparecer
