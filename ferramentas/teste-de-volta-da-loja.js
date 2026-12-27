@@ -1,5 +1,5 @@
 // 27/12/2026 (Diego: "veja se outros precisam e melhorias que já tinham sido aprovadas"): o que a loja tinha e a versão nova perdeu.
-// Fechamento no alto da Mesa, a frase dele no "Por que mexeu?", a Expectativa em placar e linha do tempo, WhatsApp como botão principal, Selic e Fed.
+// Fechamento no alto da Mesa, a frase dele no "Por que mexeu?", a Expectativa em placar e linha do tempo, WhatsApp como botão principal, Selic e Fed, e o aviso "Não constitui recomendação de investimento" no pé da Agora.
 const { chromium } = require('playwright'), { abrir } = require('./agora-nova-cenario.js');
 let falhas = 0; const ok = (c, t) => { console.log((c ? 'ok    ' : 'FALHA ') + t); if (!c) falhas++; };
 const R = (p, f) => p.evaluate(`(${f})(document.querySelector('#ag5').shadowRoot)`);
@@ -39,5 +39,29 @@ casos.push(async b => {
   const { p, ctx } = await abrir(b, [402, 777], { nome: 'Diego', calmo: 1 });
   const j = await p.evaluate(() => { const h = document.querySelector('#juros'), l = h && h.nextElementSibling; return l && l.innerText.replace(/\s+/g, ' '); });
   ok(j && /Selic.*\d,\d\d%/.test(j) && /Fed.*\d,\d\d–\d,\d\d%/.test(j), 'Cotações: Selic e Fed em Juros: ' + j); await ctx.close();
+});
+// o aviso do rodapé: sempre à vista na Agora, sem rolar, inteiro, sem encostar em nada; e também na leitura, no Dólar hoje e nas outras abas
+const LONGO = FECHA.replace(/quinta queda.*/, 'quinta queda seguida do dólar, de novo pequena, em dia de pouco negócio antes do Natal, com o Fluxo cambial positivo e o PCE dos EUA dentro do que os economistas esperavam hoje.');
+const AV = /Conteúdo informativo\. Não constitui recomendação de investimento\./;
+for (const T of [[440, 870], [402, 777], [375, 667], [360, 640], [320, 568]]) casos.push(async b => {
+  const n = T.join('x'), { p, ctx } = await abrir(b, T, { nome: 'Diego', calmo: 1, hora: '18:05', mexe: so(E1, texto('fechamento', 'Fechamento do câmbio - 21/12', LONGO, '17:51')) });
+  const x = await R(p, r => { const q = s => r.querySelector(s).getBoundingClientRect(), e = r.querySelector('.inf9'), g = document.createRange(); g.selectNodeContents(e); const t = g.getBoundingClientRect(), m = q('#mot'), l = r.querySelector('#mais'), et = Math.min(...[...r.querySelectorAll('#dq *')].map(e => e.getBoundingClientRect().top)); return { t: e.textContent, tam: parseFloat(getComputedStyle(e).fontSize), l: t.left, r: t.right, a: t.top - q('#dq1').bottom, z: q('#nav').top - t.bottom, et: et - Math.max(m.bottom, l.hidden ? 0 : l.getBoundingClientRect().bottom) }; });
+  ok(AV.test(x.t) && x.tam >= 11 && x.l >= 4 && x.r <= T[0] - 4 && x.a >= 0 && x.z >= 0, n + ': aviso inteiro entre os quadros e as abas (' + [x.a, x.z].map(Math.round) + ')');
+  ok(x.et >= 0, n + ': texto longo não passa por baixo dos quadros: ' + Math.round(x.et)); await ctx.close();
+});
+casos.push(async b => {
+  const { p, ctx } = await abrir(b, [402, 777], { nome: 'Diego', calmo: 1, hora: '18:05', mexe: so(E1, F1) });
+  const z = await R(p, r => r.querySelector('#zn').textContent); ok(AV.test(z), 'aviso no Dólar hoje');
+  await R(p, r => r.querySelector('#ler').click()); await p.waitForTimeout(1000); const m = await R(p, r => r.querySelector('.mi').textContent); ok(AV.test(m), 'aviso na leitura do texto'); await R(p, r => r.querySelector('.mi [data-x]').click()); await p.waitForTimeout(800);
+  for (const a of ['mesa', 'vem']) { await p.evaluate(a => document.querySelector('#t-' + a).click(), a); await p.waitForTimeout(900); const t = await p.evaluate(a => (document.querySelector('.pane:not([hidden])') || document.body).textContent, a); ok(AV.test(t), 'aviso na aba ' + a); }
+  await R(p, r => r.querySelectorAll('#nav button')[3].click()); await p.waitForTimeout(900); ok(AV.test(await R(p, r => r.querySelector('#plano').textContent)), 'aviso no Plano'); await ctx.close();
+});
+for (const T of [[1280, 800], [820, 1100]]) casos.push(async b => {
+  const { p, ctx } = await abrir(b, T, { nome: 'Diego', calmo: 1, hora: '18:05' });
+  for (const [i, a] of ['Agora', 'Mesa', 'Agenda', 'Plano'].entries()) {
+    await p.evaluate(i => document.querySelector('#ag5').shadowRoot.querySelector('#larga').shadowRoot.querySelectorAll('.nv button[data-v]')[i].click(), i); await p.waitForTimeout(900);
+    const x = await p.evaluate(i => { const c = document.querySelector('#ag5').shadowRoot.querySelector('#larga').shadowRoot, r = i === 3 ? document.querySelector('#ag5').shadowRoot : c, e = [...r.querySelectorAll('.inf9,.di')].filter(e => e.getClientRects().length && (i !== 3 || e.closest('#plano')))[0]; if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const b = e.getBoundingClientRect(); return { t: e.textContent, v: b.top >= 0 && b.bottom <= innerHeight && b.width > 200 }; }, i);
+    ok(x && AV.test(x.t) && x.v, T.join('x') + ': aviso na aba ' + a);
+  } await ctx.close();
 });
 (async () => { const b = await chromium.launch(), um = async () => { while (casos.length) try { await casos.shift()(b); } catch (e) { ok(false, e.message.split('\n')[0]); } }; await Promise.all([um(), um(), um()]); await b.close(); console.log(falhas ? falhas + ' falha(s)' : 'De volta da loja: tudo certo'); process.exit(falhas ? 1 : 0); })();

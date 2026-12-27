@@ -902,3 +902,8 @@ b,strong{font-weight:500}
 
 .wa9{width:100%;height:50px!important;border-radius:25px!important;background:var(--bt)!important;color:var(--bx9)!important;text-decoration:none;font-size:16px!important}.wa9 svg{width:24px;height:24px}
 .mi>.rs9.sr9{grid-template-columns:1fr 1fr;gap:10px;background:none;padding:10px 0 0}.sr9 a{flex-direction:row;justify-content:center;min-height:46px;border-radius:23px;background:var(--s2);font-size:15px}.sr9 svg{width:20px;height:20px}
+/* 27/12 (Diego): o aviso que ficava no rodapé da tela principal volta, sempre no mesmo lugar e sem precisar rolar */
+.inf9{position:absolute;left:-8px;right:-8px;top:100%;margin:0;padding-top:6px;font-size:11px;line-height:14px;letter-spacing:-.1px;text-align:center;white-space:nowrap;color:#96A2B5;pointer-events:none}
+@media(max-height:699px){.inf9{padding-top:4px}}
+@media(max-width:349px){.inf9{line-height:12px;padding-top:2px}.inf9 span{display:block}}
+.ex9 .di,.mi .di{white-space:normal}
