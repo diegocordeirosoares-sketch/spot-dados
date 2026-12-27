@@ -78,7 +78,8 @@ function fonte(url) {
   const r = await ler(p);
   ok(r.aberta, 'app: Consulta aberta');
   ok(r.h2[0] === 'Fechamento', 'app: título "Fechamento" (' + r.h2.join(' | ') + ')');
-  ok(r.h2.length === 2 && r.h2[1] === 'No Radar' && !/Termômetros da manhã|Parcial/.test(r.tx), 'app: só Fechamento e No Radar (sem parte separada de PTAX)');
+  const nova = await p.evaluate(() => document.body.classList.contains('ag5')); // 27/12 (Diego aprovou): na versão nova, Selic e Fed ficam no quadro Juros, depois do No Radar
+  ok(r.h2.join('|') === (nova ? 'Fechamento|No Radar|Juros' : 'Fechamento|No Radar') && !/Termômetros da manhã|Parcial/.test(r.tx), 'app: só Fechamento, No Radar e, na versão nova, Juros (sem parte separada de PTAX)');
   ok(!/Fontes e horários|Yahoo|InfoMoney|Banco Central/.test(r.tx), 'app: sem fontes e horários');
   ok(!/Agenda do Câmbio/.test(r.tx), 'app: sem o rótulo "Agenda do Câmbio"');
   ok(/29,60/.test(r.ewz) && /Pregão de hoje/.test(r.ewz), 'app: EWZ com o preço do momento: ' + r.ewz);

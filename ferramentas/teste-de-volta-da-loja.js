@@ -46,7 +46,7 @@ const AV = /Conteúdo informativo\. Não constitui recomendação de investiment
 for (const T of [[440, 870], [402, 777], [375, 667], [360, 640], [320, 568]]) casos.push(async b => {
   const n = T.join('x'), { p, ctx } = await abrir(b, T, { nome: 'Diego', calmo: 1, hora: '18:05', mexe: so(E1, texto('fechamento', 'Fechamento do câmbio - 21/12', LONGO, '17:51')) });
   const x = await R(p, r => { const q = s => r.querySelector(s).getBoundingClientRect(), e = r.querySelector('.inf9'), g = document.createRange(); g.selectNodeContents(e); const t = g.getBoundingClientRect(), m = q('#mot'), l = r.querySelector('#mais'), et = Math.min(...[...r.querySelectorAll('#dq *')].map(e => e.getBoundingClientRect().top)); return { t: e.textContent, tam: parseFloat(getComputedStyle(e).fontSize), l: t.left, r: t.right, a: t.top - q('#dq1').bottom, z: q('#nav').top - t.bottom, et: et - Math.max(m.bottom, l.hidden ? 0 : l.getBoundingClientRect().bottom) }; });
-  ok(AV.test(x.t) && x.tam >= 11 && x.l >= 4 && x.r <= T[0] - 4 && x.a >= 0 && x.z >= 0, n + ': aviso inteiro entre os quadros e as abas (' + [x.a, x.z].map(Math.round) + ')');
+  ok(AV.test(x.t) && x.tam >= 11 && x.l >= 4 && x.r <= T[0] - 4 && x.a >= 0 && x.z >= 0, n + ': aviso inteiro entre os quadros e as abas (' + [x.a, x.z].map(Math.round) + '; ' + Math.round(Math.min(x.l, T[0] - x.r)) + ' de margem)');
   ok(x.et >= 0, n + ': texto longo não passa por baixo dos quadros: ' + Math.round(x.et)); await ctx.close();
 });
 casos.push(async b => {
