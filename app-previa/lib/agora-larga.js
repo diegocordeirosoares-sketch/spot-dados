@@ -51,7 +51,7 @@
       let leu = '';
       if (dedo != null) { const k = (dedo - x0) / (x1 - x0), q = Q.reduce((z, p) => Math.abs(p[0] - k) < Math.abs(z[0] - k) ? p : z), x = X(q[0]); s += `<path d="M${x} ${y0}V${y1}" stroke="rgba(243,246,251,.4)"/><circle cx="${x}" cy="${Y(q[1])}" r="5" fill="#fff"/>`; leu = n3(q[1]) + (q[2] ? ' ' + (per ? '· ' : 'às ') + q[2] : ''); }
       g.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="${TIT[per]}">${s}</svg>`;
-      const fx = Q.map(p => p[1]); T.querySelector('.gh').innerHTML = `<b>${TIT[per]}</b><span>${leu || 'de ' + n3(Math.min(...fx)) + ' a ' + n3(Math.max(...fx))}</span>`;
+      const fx = Q.map(p => p[1]); T.querySelector('.gh b').textContent = TIT[per]; T.querySelector('.gh span').textContent = leu || 'de ' + n3(Math.min(...fx)) + ' a ' + n3(Math.max(...fx)); T.querySelector('[data-p3]').hidden = !per && !!$('g').dataset.aviso;
     };
 
     /* ---------- telas ---------- */
@@ -60,10 +60,10 @@
     const cartao = () => {
       if (!D.conta && !D.rascunho) return `<div class="cv sem"><button class="a" data-a="valor"><p><span>Meu objetivo</span></p><b>Tem um valor em mente?</b><small>Eu mostro quanto ele dá em reais e o que muda a cada dia.</small></button><div class="r"><span>${D.alerta ? `Te aviso quando chegar a <span class="al">${n3(D.alerta)}</span>` : 'Quer um aviso de preço?'}</span><button data-a="alerta"${D.alerta ? '' : ' class="mk"'}>${D.alerta ? 'Mudar' : 'Marcar'}</button></div></div>`;
       const fr = $('hf').querySelector('.fr'), ac = $('hf').querySelector('.ac');
-      return `<div class="cv" style="--ft:${($('foto').style.backgroundImage || 'none').replace(/"/g, '').replace(/url\(([^)]+)\)/g, (_, u) => `url('${new URL(u, document.baseURI).href}')`)}"><button class="a" data-a="valor"><p><span>${$('hl').innerHTML}</span><span>${limpo($('obj9').textContent)}</span></p><div class="v"><small>${$('mo9').textContent}</small>${limpo($('hv').getAttribute('aria-label') || '')}<span class="dt9${$('dt9').classList.contains('sem') ? ' sem' : ''}">${$('dt9').innerHTML}</span></div></button><div class="r"><span>${fr ? (/^duo|ipadp/.test(m) ? fr.innerHTML.replace(/^Você \S+ (?=<b)/, '') : fr.innerHTML) : limpo($('hf').innerText.replace(ac ? ac.innerText : '', ''))}</span>${ac ? `<button data-a="ac">${limpo(ac.innerText)}</button>` : ''}</div><div class="r"><span>${D.alerta ? $('obl').innerHTML : 'Que preço você espera?'}</span><button data-a="alerta"${D.alerta ? '' : ' class="mk"'}>${D.alerta ? 'Mudar' : 'Marcar'}</button></div></div>`;
+      return `<div class="cv" style="--ft:${($('foto').style.backgroundImage || 'none').replace(/"/g, '').replace(/url\(([^)]+)\)/g, (_, u) => `url('${new URL(u, document.baseURI).href}')`)}"><span class="etq">Acompanhamento</span><button class="a" data-a="valor"><p><span>${$('hl').innerHTML}</span><span>${limpo($('obj9').textContent)}</span></p><div class="v"><small>${$('mo9').textContent}</small>${limpo($('hv').getAttribute('aria-label') || '')}<span class="dt9${$('dt9').classList.contains('sem') ? ' sem' : ''}">${$('dt9').innerHTML}</span></div></button><div class="r"><span>${fr ? (/^duo|ipadp/.test(m) ? fr.innerHTML.replace(/^Você \S+ (?=<b)/, '') : fr.innerHTML) : limpo($('hf').innerText.replace(ac ? ac.innerText : '', ''))}</span>${ac ? `<button data-a="ac">${limpo(ac.innerText)}</button>` : ''}</div><div class="r"><span>${D.alerta ? $('obl').innerHTML : 'Que preço você espera?'}</span><button data-a="alerta"${D.alerta ? '' : ' class="mk"'}>${D.alerta ? 'Mudar' : 'Marcar'}</button></div></div>`;
     };
     const agora = () => `<div class="corpo agora">${topo()}<div class="tx"><div class="l1"><span class="ban">${$('fl').innerHTML}</span><span>USD/BRL</span><time>${limpo(D.tm)}</time></div><div class="l2"><b>${n3(D.preco)}</b><span class="${$('vr').className}">${$('vr').innerHTML}</span></div><button class="sp" data-a="spot" aria-label="Falar com o $pot"></button></div>
-<div class="gr"><div class="gh"></div><div class="gg"></div><div class="sg">${PER.map((p, i) => `<button data-p="${i}" class="${i === per ? 'on' : ''}" aria-pressed="${i === per}"${vale(i) ? '' : ' hidden'}>${p}</button>`).join('')}</div></div>
+<div class="gr"><div class="gh"><b></b><span></span><button class="p3" data-p3 aria-label="Opções do gráfico" aria-haspopup="menu" aria-expanded="false"><i></i><i></i><i></i></button></div><div class="gg"></div><div class="sg">${PER.map((p, i) => `<button data-p="${i}" class="${i === per ? 'on' : ''}" aria-pressed="${i === per}"${vale(i) ? '' : ' hidden'}>${p}</button>`).join('')}</div></div>
 ${cartao()}
 <div class="pq"><div class="h"><h2>${limpo($('pqh').textContent)}</h2>${D.exp || D.audio ? `<div class="lo${D.viu ? '' : ' luz'}">${D.exp ? `<button data-a="ler">${LIVRO}Ler</button>` : ''}${D.audio ? `<button data-a="ouvir">${tocando ? PAUSA + 'Pausar' : TOCAR + 'Ouvir'}</button>` : ''}</div>` : ''}</div><button class="mot" data-a="porque"><p>${D.mot}</p></button>${D.prox ? `<button class="x" ${D.prox.ch ? `data-s="${limpo(D.prox.ch)}"` : 'data-v="2"'}><b>${limpo(D.prox.b)}</b><span>${limpo(D.prox.x)}</span></button>` : ''}</div>
 <div class="ft"><h2>${limpo(D.fatosTit)}</h2>${D.fatos.length ? D.fatos.slice(0, 4).map((x, i) => fato(x, i)).join('') : `<p class="c">${limpo(D.semFatos)}</p>`}</div></div>`;
@@ -98,7 +98,7 @@ ${x ? `<div class="le"><i style="background-image:url('${limpo(x.foto)}')"></i><
     };
     T.onclick = e => {
       const b = e.target.closest('button,[data-fato]'); if (!b) return; const s = b.dataset;
-      if (b.hasAttribute('data-fato')) return P.story(D.fato.ch);
+      if (b.hasAttribute('data-p3')) return P.menuGrafico(b, per); if (b.hasAttribute('data-fato')) return P.story(D.fato.ch);
       if (s.v != null) return A.aba(+s.v); if (s.s) return P.story(s.s);
       if (s.p != null) { per = +s.p; escolheu = true; dedo = null; T.querySelectorAll('[data-p]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); return graf(); }
       if (s.d) { P.mesaAndar(+s.d); lido = 0; return pinta(); }

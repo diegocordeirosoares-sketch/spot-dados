@@ -938,6 +938,10 @@
     return li.length ? '<ul class="ag4-fatos">' + semQuebra(li.join('')) + '</ul>' : '';
   }
   function fatosNaTela() { return [].map.call(document.querySelectorAll('#p-agora .ag4-fatos li:not([hidden])'), function (l) { return l.dataset.fato; }); }
+  function semEstadoAg5(t) {
+    var s = t.replace(/^\s*<b>Dólar (de lado|em alta|em queda|fechou em alta|fechou em queda)\.<\/b>\s*/, '').replace(/^\s*(O )?dólar (está |segue |opera |fechou )?(de lado|em alta|em baixa|em queda)[.:]\s+/i, '');
+    return s ? s.charAt(0).toUpperCase() + s.slice(1) : t;
+  }
   function porQueAg3(d) {
     var an = analiseAg3(d); if (an.a) return '<p class="ag3-mot-f ag3-an" data-ag3-analise="' + esc(an.a.em) + '">' + esc(an.a.texto) + '</p>';
     var nota = an.virou ? '<p class="ag3-an-nota">O dólar mudou depois das ' + esc(horaAnalise(an.virou)) + '.</p>' : '';
@@ -5143,6 +5147,8 @@
     var mot = document.createElement('div'); mot.innerHTML = porQueAg3(d);
     var li = mot.querySelectorAll('li'), par = mot.querySelectorAll('p');
     r.mot = (li.length ? Array.prototype.map.call(li, function (x) { return x.innerHTML; }).join(' ') : Array.prototype.map.call(par, function (x) { return x.innerHTML; }).join(' ')).replace(/US\$/g, 'USD');
+    // 26/12 (Diego): o quadro do pé já diz se o dólar está em alta, em baixa ou de lado; aqui o texto começa pelo motivo
+    r.mot = semEstadoAg5(r.mot);
     var feitos = fatosDoDia(d).filter(function (f) { return !f.alerta; }), px = ctxConversa(d, {}).proximo, st = slidesAgendaAg3(d, 6), vis = lerVistosWeb().concat(vistosAg5().fatos || []);
     r.volta = (function () { var u = proximoUtil(hoje); return u.amanha ? 'amanhã' : /^(sábado|domingo)$/.test(u.nome) ? 'no ' + u.nome : 'na ' + u.nome; })();
     var pxs = st.map(function (x) { return x.ev; }), p1 = pxs[0], qd = function (e) { var k = F.dataISO(e.em), n = Math.round((new Date(k + 'T12:00:00Z') - new Date(hoje + 'T12:00:00Z')) / 864e5); return n === 0 ? '' : n === 1 ? 'amanhã' : n < 7 ? diaCurtoAg5(k) : dataBR(k); };
@@ -5183,8 +5189,43 @@
   }
   function encurta(t, n) { t = String(t || ''); if (t.length <= n) return t; var p = t.slice(0, n + 1).split(' '); p.pop(); return p.join(' ').replace(/[,:;]$/, '') || t.slice(0, n); }
   function redesenha() { ultimaChave = null; if (estado.dados) render(estado.dados); }
+  // 26/12 (Diego): três pontinhos em todo gráfico do dólar, com Compartilhar. A imagem sai dos mesmos dados da tela.
+  function infoGrafAg5(per) {
+    if (!estado.dados) return null; var r = dadosAg5();
+    var P, base = null, br = '', eixo, sobre, v = r.preco, MM3 = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+    if (per === 0) {
+      var f = r.dia[r.dia.length - 1][0] > 1020 ? 1080 : 1020; base = r.ontem; br = r.ontemRot; sobre = r.sobre;
+      P = r.dia.map(function (x) { return { f: (x[0] - 540) / (f - 540), v: x[1] }; }); eixo = [9, 11, 13, 15, 17].map(function (h) { return { f: (h * 60 - 540) / (f - 540), rot: h + 'h' }; });
+    } else if (per === 1) {
+      var z = r.semana.length ? r.semana[r.semana.length - 1][0] || 1 : 1; base = r.semBase; br = r.semRef; sobre = 'na semana';
+      P = r.semana.map(function (x) { return { f: x[0] / z, v: x[1] }; }); eixo = r.semE.map(function (e) { return { f: e[0], rot: e[1] }; }).concat({ f: 1, rot: r.semFim });
+    } else {
+      var l = (per === 2 ? r.mes : r.ano).concat({ d: r.hoje, v: v }), n = l.length - 1; sobre = per === 2 ? 'em um mês' : 'em 12 meses';
+      P = l.map(function (x, i) { return { f: i / n, v: x.v }; }); eixo = [0, 1 / 3, 2 / 3, 1].map(function (k) { var dd = l[Math.round(k * n)].d; return { f: k, rot: k === 1 ? 'hoje' : per === 2 ? dataBR(dd) : MM3[+dd.slice(5, 7) - 1] }; });
+    }
+    if (P.length < 2) return null; P[P.length - 1].v = v;
+    var pct = (v / (base || P[0].v) - 1) * 100, q = Math.abs(pct), nome = ['Dólar hoje', 'Dólar na semana', 'Dólar no mês', 'Dólar no ano'][per], chave = ['dia', 'semana', 'mes', 'ano'][per];
+    var fechou = r.mom === 'folga' || r.mom === 'antes' || r.mom === 'depois', cd = estado.dados.cotacao || {}, quando = diaMesExtensoAg5(F.dataISO(cd.observadoEm || new Date().toISOString()));
+    var mt = per ? '' : String(r.mot || '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim(), num = F.num(v + 1e-7, 3) /* arredonda como a tela */, pt = (pct < 0 ? '−' : '+') + F.num(q, 2) + '%';
+    return { daTela: true, manchete: nome, valorTxt: num, pctTxt: pt, sobre: sobre, sobe: pct >= 0, s: per ? (pct >= 0 ? 'up' : 'dn') : q <= .3 ? 'ld' : pct > 0 ? 'up' : 'dn', estado: per ? '' : q <= .3 ? 'De lado' : pct > 0 ? 'Em alta' : 'Em baixa',
+      quando: 'USD/BRL, ' + quando + (fechou ? ', último fechamento' : '. ' + r.tm), pontos: P, base: base, baseRot: br, eixo: eixo, motivo: mt.length >= 60 && r.mom !== 'folga' && r.mom !== 'antes' ? mt : '', data: r.hoje + '-' + chave, chave: chave,
+      texto: nome + ': R$ ' + num + ', ' + pt + ' ' + sobre + '.\n\nAcompanhe o dólar no app do $pot.' + LINKS_APP };
+  }
+  function diaMesExtensoAg5(iso) { return +iso.slice(8, 10) + ' de ' + ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'][+iso.slice(5, 7) - 1]; }
+  // a janelinha abre embaixo dos três pontinhos, na mesma área isolada do botão; toque fora, Esc ou rolar a tela fecham
+  function menuGrafAg5(bt, per) {
+    var casa = bt.getRootNode(), velho = casa.querySelector('.m3'); if (velho) return velho.fecha();
+    var m = document.createElement('div'), b = bt.getBoundingClientRect(); m.className = 'm3'; m.setAttribute('role', 'menu');
+    m.innerHTML = '<button type="button" role="menuitem"><svg width="20" height="22" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14V1.500M6 5l4-3.500L14 5M6 8.500H4a2 2 0 0 0-2 2V18a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.500a2 2 0 0 0-2-2h-2"/></svg>Compartilhar</button>';
+    m.style.top = Math.min(b.bottom + 2, innerHeight - 70) + 'px'; m.style.right = Math.max(10, innerWidth - b.right + 4) + 'px';
+    var fora = function (e) { if (e.type === 'keydown' ? e.key === 'Escape' : e.composedPath().indexOf(m) < 0 && e.composedPath().indexOf(bt) < 0) m.fecha(); };
+    m.fecha = function () { m.remove(); bt.setAttribute('aria-expanded', 'false'); ['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach(function (k) { removeEventListener(k, fora, true); }); };
+    ['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach(function (k) { addEventListener(k, fora, true); });
+    casa.appendChild(m); bt.setAttribute('aria-expanded', 'true'); if (bt.matches(':focus-visible')) m.firstChild.focus();
+    m.firstChild.onclick = function (e) { e.stopPropagation(); m.fecha(); var info = infoGrafAg5(per); if (!info) return; conta('toque/grafico-enviar-' + info.chave); enviarCartao(info, 'grafico'); };
+  }
   var ponteAg5 = {
-    dados: dadosAg5,
+    dados: dadosAg5, menuGrafico: menuGrafAg5,
     mudou: function () { acertarAbaAg5(estado.aba); }, // girou o aparelho ou abriu o Duo
     story: function (ch) {
       conta('toque/agora-story');
@@ -8624,7 +8665,7 @@
     if (CONTA.em) return; // contando para um dado: a antena mostra o relógio
     // 18/12 noite (Diego): na tela simples, com o $pot ao lado da taxa grande, a antena fica com o "$" (sem a placa repetida)
     var soCifrao = telaSimples() && estado.aba === 'agora' && !!svg.closest('.as-dolar, .as-entenda');
-    SpotDesenho.antena(svg, spot.prefixo, !soCifrao && c && c.valor != null ? F.num(c.valor, c.casas || 3) : '', sentido); // 11/12 (Diego): a taxa continua na cabeça do $pot
+    SpotDesenho.antena(svg, spot.prefixo, !soCifrao && c && c.valor != null ? F.num(c.valor, AG5 ? 3 : c.casas || 3) : '', sentido); // 11/12 (Diego): a taxa continua na cabeça do $pot
   }
   function cicloPlacar() {
     if (!spot || timerPlacar) return;
