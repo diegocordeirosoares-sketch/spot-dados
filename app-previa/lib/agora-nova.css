@@ -889,3 +889,13 @@ b,strong{font-weight:500}
 
 /* 27/12: enquanto o $pot fala, o nome dá lugar à frase (antes sobrava meio "Olá" atrás do balão) */
 #eu,#logo{transition:opacity .18s}.falando #eu,.falando.estreito #logo{opacity:0;pointer-events:none}
+
+/* 27/12 (Diego): o Fechamento com o que já era bom na loja: variação grande e selo, fechou em | anterior, placar em linhas, filme do dia com a linha do tempo e a frase em destaque */
+.fec9 .exf{height:150px;background:linear-gradient(rgba(var(--sb),.15),rgba(var(--sb),.45) 50%,rgb(var(--sb))),var(--ft,url(../imagens/agora/amanhecer.jpg)) 50% 35%/cover}
+.fv9{margin-top:12px}.fv9 small,.fo9 small{display:block;font-size:14px;line-height:18px;color:var(--c)}.fv9>div{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:2px}.fv9 b{font-size:44px;line-height:52px;font-weight:450;letter-spacing:-.035em;white-space:nowrap}.fv9 i{font-style:normal;font-size:20px;line-height:1;letter-spacing:0;margin-right:7px;vertical-align:8px}.fv9 em{font-style:normal;font-size:15px;line-height:20px;font-weight:500;padding:6px 14px;border-radius:17px;box-shadow:inset 0 0 0 1px currentColor;white-space:nowrap}.fv9 .up{color:var(--up)}.fv9 .dn{color:var(--dn)}.fv9 .eq{color:var(--t)}
+.fo9{display:flex;margin-top:14px;padding-top:14px;border-top:1px solid var(--ln)}.fo9>div{flex:1}.fo9>div+div{padding-left:16px;border-left:1px solid var(--ln)}.fo9 b{display:block;font-size:20px;line-height:26px;font-weight:500;margin-top:2px}
+.pl9{margin-top:16px;border-radius:18px;background:var(--s2);padding:0 16px}.pl9>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:12px 0;font-size:15px;line-height:21px}.pl9>div+div{border-top:1px solid var(--ln)}.pl9 span{color:var(--c)}.pl9 b{font-weight:500;text-align:right}.pl9 em{font-style:normal;font-weight:450;color:var(--c);margin-left:8px}
+.ex9 dl.fi9{grid-template-columns:76px 1fr;gap:0 12px}.fi9 dt{position:relative;padding:0 0 14px 18px}.fi9 dt:before{content:"";position:absolute;left:1px;top:7px;width:7px;height:7px;border-radius:50%;background:var(--br)}.fi9 dt:not(:last-of-type):after{content:"";position:absolute;left:4px;top:18px;bottom:-3px;width:1px;background:rgba(200,220,250,.25)}.fi9 dd{padding-bottom:14px}
+.fr9{margin-top:22px;margin-bottom:0;padding:2px 0 2px 16px;border-left:3px solid var(--br);font-size:18px;line-height:26px;font-weight:450;color:var(--t)}
+.ac9{display:flex;gap:10px;margin-top:24px}.ac9 .bt{white-space:nowrap;padding:0 10px;flex:1;background:var(--s2);color:var(--t)}.ac9 .bt.az{flex:1.5;background:var(--bt)!important;color:var(--bx9)!important}
+.tt.cheio:has(+.ex9){box-shadow:0 -14px 0 var(--s1);background:linear-gradient(var(--s1) 86%,transparent)!important}

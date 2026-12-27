@@ -5105,8 +5105,8 @@
       if (par.length === p.l.length && par.every(function (x) { return x[1].length <= 22; })) return { h: p.h, q: par.map(function (x) {
         var v = x[1].replace(/\s*[▲▼]\s*/g, ' ').trim(), s = /▲/.test(x[1]) ? '▲' : /▼/.test(x[1]) ? '▼' : '', nota = /^(.*?)\s*\(([^)]*)\)$/.exec(v);
         return [x[0].replace(/\s*\(([^)]*)\)/, ''), (s ? s + ' ' : '') + (nota ? nota[1] : v).replace(/^[+\-−](?=\d)/, s ? '' : '$&'), nota ? nota[2] : '']; }) };
-      if (par.length === p.l.length) return { h: p.h, dl: par };
-      return { h: p.h, p: p.l.map(function (x) { return typeof x === 'string' ? x.replace(/\s*\|\s*/g, ' · ') : x[0] + ': ' + x[1]; }) };
+      if (par.length === p.l.length) return { h: p.h, dl: par.map(function (x) { return [x[0], p.h ? maiuscula(x[1]) : x[1]]; }) };
+      return { h: p.h, p: p.l.map(function (x) { return maiuscula(typeof x === 'string' ? x.replace(/\s*\|\s*/g, ' · ') : x[0] + ': ' + x[1]); }) };
     });
   }
   // 26/12 (Diego: "você sumiu com o botão ler e ouvir"): em feriado, fim de semana ou antes da edição do dia, Ler e Ouvir
@@ -5135,7 +5135,12 @@
       var a = semEmoji(String(ls[i + 1] || '').replace(/[*_]/g, '')).trim(), m = /^(\d{1,2}h\d{0,2})\s*(?:→|->|·|-)\s*(.+)$/.exec(a);
       dest = { h: m ? m[1] : '', t: m ? m[2] : a, x: semEmoji(String(ls[i + 2] || '').replace(/[*_]/g, '')).trim() }; return !!a;
     });
-    return { id: t.id, tit: ex ? 'Expectativa do dólar hoje' : 'Fechamento do dólar', quando: diaPorExtensoAg5(em) + ', ' + horaAg5(em), dest: dest && dest.t ? dest : null, partes: partesAg5(t.texto) };
+    // 27/12 (Diego: "a tela do fechamento na loja está melhor"): a variação grande com o selo, fechou em | anterior e o placar em linhas,
+    // com a mesma conta do cartão da Mesa; a foto é a do Fechamento (o sino), não a do amanhecer
+    var fd = ex ? null : fechamentoDoTexto(t, F.dataISO(em), horaAg5(em)), partes = partesAg5(fd ? fd.texto : t.texto), fe = null;
+    if (fd) { fe = { rot: fd.rotNum, num: triVar(fd.num, fd.cor), cor: fd.cor, selo: fd.selo === 'Andando de lado' ? 'De lado' : fd.selo, val: fd.cotacao, ant: fd.ontem, foto: fd.foto && fd.foto.url || '', pl: [] };
+      if (partes[0] && !partes[0].h && (partes[0].q || partes[0].dl)) fe.pl = partes.shift(); fe.pl = (fe.pl.q || fe.pl.dl || []).map(function (k) { var m = /^(.*?)\s*\(([^)]*%)\)\s*[▲▼]?$/.exec(k[1]); return [k[0], (m ? m[1] : k[1]).replace(/\s*[▲▼]\s*/g, ' ').trim(), k[2] || (m ? m[2] : '')]; }); }
+    return { id: t.id, fe: fe, tit: ex ? 'Expectativa do dólar hoje' : 'Fechamento do dólar', quando: diaPorExtensoAg5(em) + ', ' + horaAg5(em), dest: dest && dest.t ? dest : null, partes: partes, chave: 'tx:' + F.dataISO(em) + ':' + t.id };
   }
   var MESES_LONGOS_AG5 = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
   function diaPorExtensoAg5(em) { var d = F.dataISO(em); return diaCurtoAg5(d).replace(/^./, function (x) { return x.toUpperCase(); }) + ', ' + (+d.slice(8)) + ' de ' + MESES_LONGOS_AG5[+d.slice(5, 7) - 1]; }
@@ -5259,6 +5264,7 @@
   var ponteAg5 = {
     dados: dadosAg5, menuGrafico: menuGrafAg5,
     enviarAudio: function (id) { var l = audiosAg5(estado.dados), m = l.filter(function (x) { return x.id === id; })[0] || l[l.length - 1]; if (!m) return; conta('toque/agora-enviar-audio'); enviarAudioAg3(m); },
+    enviarTexto: function (ch) { var i = infoDaLinha(ch); if (!i) return; conta('toque/agora-enviar-texto'); enviarCartao(i); },
     video: function (id) { conta('toque/agora-video'); abrirMidia(id); },
     mudou: function () { acertarAbaAg5(estado.aba); }, // girou o aparelho ou abriu o Duo
     story: function (ch) {

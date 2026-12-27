@@ -502,6 +502,13 @@
       "nivel": "critico",
       "area": "telas",
       "web": true
+    },
+    {
+      "nome": "Fechamento com a variação grande, o placar e a linha do tempo, e a nota de dólar andando na tela do áudio (27/12)",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-fechamento-audio.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
     }
   ]
 }
