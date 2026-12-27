@@ -33,3 +33,8 @@ body.ag5 #ag3-st .st-play.tocando .st-play-bt:after{background:#F3F6FB;box-shado
 body.ag5 .pe-au .pe-tit{margin-bottom:14px}
 body.ag5 .pe-au .cartao-seq{justify-content:center}
 body.ag5 .pe-au .cartao-dica{text-align:center}
+/* 27/12 (Diego): o vídeo dele no Story: a capa inteira é o botão */
+body.ag5 #ag3-st .st-capa{position:relative;display:block;width:min(100%,250px);aspect-ratio:4/5;max-height:42vh;margin:4px 0 18px;border:0;border-radius:20px;background:#1A2840 50% 25%/cover;box-shadow:0 14px 34px rgba(0,0,0,.4);cursor:pointer}
+body.ag5 #ag3-st .st-capa .st-play-bt{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;background:#2F6BA8}
+body.ag5 #ag3-st .st-capa .st-play-bt:after{left:24px;top:21px}
+body.ag5 #ag3-st .st-capa small{position:absolute;right:10px;bottom:10px;padding:3px 9px;border-radius:9px;background:rgba(6,10,19,.72);color:#F3F6FB;font-size:13px}

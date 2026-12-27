@@ -194,9 +194,11 @@ def conferir_diego(dg, hoje):
             achar('CRITICO', 'texto-diego', onde, '; '.join(p))
         if not quando(t.get('publicadoEm') or t.get('criadoEm')):
             achar('AVISO', 'texto-sem-hora', onde, 'texto sem hora de publicação')
-    a = dg.get('audio')
-    if isinstance(a, dict) and a.get('url') and not str(a['url']).startswith('https://'):
-        achar('AVISO', 'link-inseguro', 'diego.json audio', 'áudio sem https')
+    varios = dg.get('audios') if isinstance(dg.get('audios'), list) else []
+    for a in [dg.get('audio')] + varios:
+        if isinstance(a, dict) and a.get('url') and not str(a['url']).startswith('https://'):
+            achar('AVISO', 'link-inseguro', 'diego.json audio', 'áudio sem https')
+            break
 
 
 def conferir_juros(j):
