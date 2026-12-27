@@ -509,6 +509,14 @@
       "nivel": "critico",
       "area": "telas",
       "web": true
+    },
+    {
+      "id": "de-volta-da-loja",
+      "nome": "O que a loja tinha volta: Fechamento no alto da Mesa, a frase dele no Por que mexeu, Expectativa organizada, WhatsApp principal, Selic e Fed (27/12)",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-de-volta-da-loja.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
     }
   ]
 }

@@ -949,6 +949,8 @@
     if (ms.length) return '<ul class="ag3-mot">' + ms.map(function (m) { return '<li><b>' + esc(m.rot) + '</b> ' + esc(m.txt) + '</li>'; }).join('') + '</ul>';
     var c = d.cotacao || {}, v = L.variacao(c), sg = sinal(v), fechado = mercadoParado(d), lado = v == null || Math.abs(v) < 0.30;
     if (v == null) return '<p class="ag3-mot-f">Dólar sem negócio agora.</p>';
+    // 27/12 (Diego): com o Fechamento publicado, a resposta é a frase dele (na loja ela está no cartão); "Fechou quase igual a ontem" não dizia o motivo
+    if (AG5 && fechado && !c.varDe) { var fz = fraseFechamento(textoAg5(hojeData(d), 'fechamento')); if (fz) return '<p class="ag3-mot-f">' + esc(fz) + '</p>'; }
     // antes da abertura a variação é a do pregão anterior: o texto diz de que dia ela é
     if (c.varDe) { var q = refDia(d).nome; q = q.charAt(0).toUpperCase() + q.slice(1); return '<p class="ag3-mot-f"><b>' + (lado ? 'Dólar de lado.' : sg === 'up' ? 'Dólar fechou em alta.' : 'Dólar fechou em queda.') + '</b> ' + esc(q + (v ? (v > 0 ? ' subiu ' : ' caiu ') + F.pct(Math.abs(v)) : ' terminou estável') + '.') + '</p>'; }
     var tit = lado ? 'Dólar de lado.' : sg === 'up' ? 'Dólar em alta.' : 'Dólar em queda.';
@@ -2984,7 +2986,7 @@
     }
     var fd = estado.fechDia && guard[estado.fechDia] ? estado.fechDia : datas[0];
     var fe = (fd && guard[fd]) || d.fechamento || { itens: [] }, te = d.termometros || { itens: [] };
-    var html = blocoAviso(d) + (AG5 ? '<h1 class="sec">Cotações</h1><p class="sub">Fechamento, PTAX e o radar do dia</p>' : '<h1 class="sec">Consulta</h1><p class="sub">Cotações e indicadores de referência</p>') + '<div class="duas"><div>' +
+    var html = blocoAviso(d) + (AG5 ? '<h1 class="sec">Cotações</h1><p class="sub">Fechamento, PTAX, o radar do dia e os juros</p>' : '<h1 class="sec">Consulta</h1><p class="sub">Cotações e indicadores de referência</p>') + '<div class="duas"><div>' +
       '<div class="sec-h"><h2>Fechamento</h2>' + seletorData(datas, fe.data, hj) + '</div>' + (fe.aviso ? '<p class="fech-aviso">' + esc(fe.aviso) + '</p>' : '') + '<div class="linhas">';
     fe.itens.filter(visivel).forEach(function (it, i) { html += linha(it, i === 0); });
     html += '</div>';
@@ -3006,6 +3008,9 @@
       fe.itens.concat(te.itens).forEach(function (it) { if (it.falta) obs.push(it.nome + ': ' + it.falta); });
       html += '<div class="obs"><h3>Observações · só para o Diego</h3><ul>' + obs.map(function (o) { return '<li>' + esc(o) + '</li>'; }).join('') + '</ul></div>';
     }
+    // 27/12 (Diego): Selic e Fed, que na loja ficam no alto da Agora, tinham sumido da versão nova
+    if (AG5) { var JR = jurosAtuais(), ds = function (o) { return o && o.desde ? 'Desde ' + o.desde.slice(8, 10) + '/' + o.desde.slice(5, 7) + '/' + o.desde.slice(0, 4) : 'Taxa atual'; }, jl = function (p, n, x, v) { return '<div class="lin"><span class="fl">' + iconePais(p) + '</span><div><b>' + n + '</b><small>' + x + '</small></div><div class="val"><b>' + esc(v) + '</b></div></div>'; };
+      html += '<div class="sec-h" id="juros"><h2>Juros</h2></div><div class="linhas">' + jl('BR', 'Selic', ds(EXTRA.juros && EXTRA.juros.selic), JR.selic) + jl('US', 'Fed', ds(EXTRA.juros && EXTRA.juros.fed), JR.fed) + '</div>'; }
     html += RODAPE + '</div></div>';
     pn.innerHTML = telaUSD(html);
     if (tinhaVolta) pn.insertAdjacentElement('afterbegin', tinhaVolta);
@@ -4537,6 +4542,8 @@
     var ev = (x.d.agenda || []).filter(function (e) { return e.id === f.id; })[0];
     return { tag: (f.agenda ? (ev && ev.resultado ? 'Dado divulgado' : 'Dado') : (f.fonte || 'Mercado')) + (ev && ev.pais && PAIS[ev.pais] ? ' · ' + (ev.pais === 'US' ? 'EUA' : PAIS[ev.pais]) : ''), tit: semEmoji(f.titulo || ''), sub: f.frase || '' };
   }
+  // a frase do dia, nas palavras do próprio Fechamento ("Em uma frase")
+  function fraseFechamento(t) { var m = /^\s*\*?Em uma frase:?\*?:?\s*(.+)$/im.exec(String(t && t.texto || '')); return m ? maiuscula(semEmoji(m[1].replace(/[*_]/g, ''))) : ''; }
   function renderMesa3(d) {
     var p = $('#p-mesa'); if (!p) return;
     var dm = diasDaMesaAg3(d), dias = dm.dias, dia = dm.dia, x = dias.filter(function (y) { return y.data === dia; })[0], s = (x && x.d && x.d.serie) || [];
@@ -4545,16 +4552,23 @@
     var vistos = abertosMesa().k, ehHj = dia === hojeBR(), nv = function (k) { return ehHj && k && vistos.indexOf(k) < 0 ? '<i class="nv" aria-label="ainda não visto"></i>' : ''; };
     var ex = null, md = [];
     sl.forEach(function (it) { var ln = linhaMesaAg3(it); it.ln = ln; if (ln && ln.exp) ex = it; if (it.midia) md.push(it); });
+    // 27/12 (Diego): como na loja, o cartão do alto é o mais recente: depois do Fechamento é ele, com a variação grande; a Expectativa desce para a lista
+    var fc = null; if (AG5) sl.forEach(function (it) { if (!it.ln || !it.ln.t || it.ln.t.tipo !== 'fechamento') return; var q = fechamentoDoTexto(it.ln.t, dia, horaDe(it.em)); if (q) { fc = q; ex = it; } });
     // destaque: a Expectativa do dia e, do mais novo ao mais cedo, os áudios e os vídeos do Diego
     if (ex || md.length) {
       html += '<section class="me3-dest">';
       if (ex) {
-        var e = expectativaDoTexto(ex.ln.t.texto), ft = null; try { ft = fotoDaChave(ex.chave); } catch (z) {}
+        var e = fc ? null : expectativaDoTexto(ex.ln.t.texto), ft = null; try { ft = fotoDaChave(ex.chave); } catch (z) {}
         html += '<button type="button" class="me3-hero" data-ag3-st="' + esc(ex.chave) + '" data-ag3-dia="' + dia + '" data-mesa-item="' + esc(ex.chave) + '">' +
           '<span class="me3-foto" aria-hidden="true" style="background-image:url(&quot;' + esc((ft && ft.url) || 'imagens/atalho-nota.jpg') + '&quot;)"></span>' +
+          (fc ? '<span class="me3-eti">' + nv(ex.chave) + esc(horaDe(ex.em)) + ' · Fechamento do câmbio</span>' +
+            '<span class="me3-fech"><b class="' + fc.cor + '">' + esc(triVar(fc.num, fc.cor)).replace(/^([▲▼]) /, '<i>$1</i>') + '</b><em class="' + fc.cor + '">' + (fc.selo === 'Andando de lado' ? 'De lado' : fc.selo) + '</em></span>' +
+            '<span class="me3-termo"><span><small>Fechou em</small><b>' + esc(fc.cotacao) + '</b></span>' + (fc.ontem ? '<span><small>Fechamento anterior</small><b>' + esc(fc.ontem) + '</b></span>' : '') + '</span>' +
+            (fraseFechamento(ex.ln.t) ? '<span class="me3-frase">' + esc(fraseFechamento(ex.ln.t)) + '</span>' : '')
+          :
           '<span class="me3-eti">' + nv(ex.chave) + esc(horaDe(ex.em)) + ' · Expectativa do dólar</span>' +
           '<b class="me3-tit">' + esc(e.destaque ? 'Destaque do dia: ' + e.destaque : 'O que esperar do dólar hoje') + '</b>' +
-          (e.termo.length ? '<span class="me3-termo">' + e.termo.slice(0, 3).map(function (q) { return '<span><small>' + esc(q.k) + '</small><b>' + esc(q.v) + '</b></span>'; }).join('') + '</span>' : '') +
+          (e.termo.length ? '<span class="me3-termo">' + e.termo.slice(0, 3).map(function (q) { return '<span><small>' + esc(q.k) + '</small><b>' + esc(q.v) + '</b></span>'; }).join('') + '</span>' : '')) +
           '<span class="me3-ver">Ver a sequência do dia' + SETA_D + '</span></button>';
       }
       md.forEach(function (it) {
@@ -5140,6 +5154,9 @@
     var fd = ex ? null : fechamentoDoTexto(t, F.dataISO(em), horaAg5(em)), partes = partesAg5(fd ? fd.texto : t.texto), fe = null;
     if (fd) { fe = { rot: fd.rotNum, num: triVar(fd.num, fd.cor), cor: fd.cor, selo: fd.selo === 'Andando de lado' ? 'De lado' : fd.selo, val: fd.cotacao, ant: fd.ontem, foto: fd.foto && fd.foto.url || '', pl: [] };
       if (partes[0] && !partes[0].h && (partes[0].q || partes[0].dl)) fe.pl = partes.shift(); fe.pl = (fe.pl.q || fe.pl.dl || []).map(function (k) { var m = /^(.*?)\s*\(([^)]*%)\)\s*[▲▼]?$/.exec(k[1]); return [k[0], (m ? m[1] : k[1]).replace(/\s*[▲▼]\s*/g, ' ').trim(), k[2] || (m ? m[2] : '')]; }); }
+    // Ontem vira placar e Hoje vira linha do tempo, como no Fechamento; o que não tiver esse formato fica como texto
+    partes.forEach(function (q) { if (!q.p || q.p.length !== 1) return; var ps = q.p[0].split(' · '), pr = ps.map(function (x) { return /^ontem$/i.test(q.h) ? /^(.+?)\s+(R\$.*)$/.exec(x) : /^hoje$/i.test(q.h) ? /^(\d{1,2}h\d{0,2})\s+(.+)$/.exec(x) : null; });
+      if (!pr.every(Boolean)) return; if (/^ontem$/i.test(q.h)) q.pl = pr.map(function (m) { return [m[1], m[2], '']; }); else { q.dl = pr.map(function (m) { return [m[1], maiuscula(m[2])]; }); q.fi = 1; } });
     return { id: t.id, fe: fe, tit: ex ? 'Expectativa do dólar hoje' : 'Fechamento do dólar', quando: diaPorExtensoAg5(em) + ', ' + horaAg5(em), dest: dest && dest.t ? dest : null, partes: partes, chave: 'tx:' + F.dataISO(em) + ':' + t.id };
   }
   var MESES_LONGOS_AG5 = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
