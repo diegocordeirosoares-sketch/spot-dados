@@ -2892,13 +2892,15 @@
     if (it.valor == null) return null;
     return (it.aproximado ? '≈ ' : '') + (it.prefixo || '') + F.num(it.valor, it.casas == null ? 2 : it.casas) + (it.sufixo || '');
   }
+  // 27/12 (Diego): vermelho subindo e verde caindo é regra do dólar. Bolsa (Ibovespa, EWZ, EEM, Nasdaq, S&P) sobe e cai sem cor
+  function sinalItem(it) { return /^(ibov|ewz|eem|nqf?|esf?|spx?|ymf?)$/i.test(it.id || '') || /ibovespa|\bewz\b|\beem\b|nasdaq|s&p|dow jones/i.test(it.nome || '') ? 'eq' : sinal(it.variacaoPct); }
   function linha(it, top, tagDestaque) {
     var val = valorItem(it), falta = val == null && it.variacaoPct == null;
     var dir;
     if (falta && it.grupo === 'agenda') dir = '<b class="espera">' + (antesNY() ? 'Abre às ' + aberturaNY().txt : 'Sem número') + '</b>';
     else if (falta) dir = '<b>Não encontrado</b>';
-    else if (val == null) dir = '<span class="v so ' + sinal(it.variacaoPct) + '">' + F.pct(it.variacaoPct, true) + '</span>';
-    else dir = '<b>' + esc(val) + '</b>' + (it.variacaoPct != null ? '<span class="v ' + sinal(it.variacaoPct) + '">' + F.pct(it.variacaoPct, true) + '</span>' : '');
+    else if (val == null) dir = '<span class="v so ' + sinalItem(it) + '">' + F.pct(it.variacaoPct, true) + '</span>';
+    else dir = '<b>' + esc(val) + '</b>' + (it.variacaoPct != null ? '<span class="v ' + sinalItem(it) + '">' + F.pct(it.variacaoPct, true) + '</span>' : '');
     var det = it.detalhe || '';
     var mm = it.minima != null && it.maxima != null ? '<small class="mm">Mín ' + F.num(it.minima, 3) + ' · Máx ' + F.num(it.maxima, 3) + '</small>' : '';
     return '<div class="lin' + (top ? ' top' : '') + (falta ? ' falta' : '') + '"><span class="fl">' + iconePais(it.pais) + '</span>' +

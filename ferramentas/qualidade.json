@@ -517,6 +517,14 @@
       "nivel": "critico",
       "area": "telas",
       "web": true
+    },
+    {
+      "id": "periodo-grafico",
+      "nome": "Agora: período num botão no alto do gráfico, texto longo com vídeo e agenda cabendo, e bolsa sem cor em Cotações (27/12)",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-periodo-grafico.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
     }
   ]
 }

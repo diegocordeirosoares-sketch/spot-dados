@@ -757,18 +757,15 @@ b,strong{font-weight:500}
 /* focar um campo não pode rolar a tela inteira */
 :host,.app{overflow:clip!important}
 /* ===== 28ª rodada: quem só acompanha ===== */
-.so1,.so3,.so4,.so9{display:none}
+.so1,.so4,.so9{display:none}
 
-.soa .zh>.zob,.soa .zh>.zv,.soa .zh>.zr:not(.so3),.soa .foto,.soa .gui{display:none!important}
-.soa .so1{display:block;position:relative}.soa .so3{display:flex}
+.soa .zh>.zob,.soa .zh>.zv,.soa .zh>.zr,.soa .foto,.soa .gui{display:none!important}
+.soa .so1{display:block;position:relative}
 .so2{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;font-size:16px;line-height:20px;font-weight:500}.so2 i{font-style:normal;font-size:13px;font-weight:450;margin-left:5px}.so2 em{font-style:normal;font-size:13px;font-weight:450;color:var(--c)}
 .so5{display:flex;align-items:center;font-size:15px;line-height:22px;color:var(--c)}#sog svg{display:block;overflow:visible}
-.soa .zh .so3{margin-top:12px;background:none;box-shadow:none}
-.zt #sos button{flex:1;padding:0;background:none;color:var(--c)}.zt #sos{gap:4px}.zt #sos .on{background:var(--s2);color:var(--t);box-shadow:none}
 .sob #obj9{display:none}
 .so .zam,.so .baixa .zam{display:block!important}.so .zpv,.so .zs{display:none!important}.so #zk{display:none}
 .so .so4{display:flex;width:100%;align-items:center;padding:0 4px;height:50px;font-size:15px;border-top:1px solid var(--ln)}.so4 span{flex:1;text-align:left;color:var(--c)}.so4 b{font-weight:500;margin-right:4px}
-.zt #sos button{display:flex;align-items:center;justify-content:center}
 .so .so4{height:calc(50px*var(--k,0));overflow:hidden;opacity:var(--k,0);border-top-color:rgba(200,220,250,calc(.1*var(--k,0)))}
 .so .so4{min-height:0!important;padding-top:0!important;padding-bottom:0!important;margin:0!important}
 /* quem recebe: alta ajuda (verde) também no gráfico do cartão */
@@ -911,3 +908,7 @@ b,strong{font-weight:500}
 .dq .conv9{box-shadow:inset 0 0 0 1.25px rgba(220,235,255,.75)}
 @media(max-width:349px){.dq.dois9 button,.dq.dois9 #dq2{padding:5px 8px 0;gap:6px}.dq.dois9 .ve9,.dq.dois9 img{width:26px;height:26px}.dq.dois9 .tx9{gap:5px!important}.dq.dois9 .gd9{display:none}.dq.dois9 #dq2{max-width:55%}}
 @media(min-width:350px) and (max-width:380px){.inf9{letter-spacing:-.24px}}
+/* 27/12 (Diego): o período do gráfico num botão no alto, no lugar da fileira Hoje, Semana, Mês e Ano */
+.soa .zh{padding-bottom:14px!important}.so .so2{margin-bottom:10px}#sot,.so2 em{white-space:nowrap}
+.zt .pi8{position:relative;display:inline-flex;align-items:center;gap:8px;height:32px;margin:-6px 4px -6px -6px;padding:0 12px 0 14px;border:0;border-radius:16px;background:var(--s2);color:var(--t);font:500 15px/20px Manrope,system-ui,sans-serif;cursor:pointer}.pi8 b{font-weight:500}.pi8 svg{width:11px;height:7px;color:#A9C8F5;transition:transform .16s}.pi8[aria-expanded=true] svg{transform:rotate(180deg)}.pi8:after{content:"";position:absolute;inset:-6px}
+.m3.mp8{width:190px;transform-origin:0 0}.m3.mp8 button{width:100%;height:46px;justify-content:space-between;padding:0 18px}.mp8 svg{width:18px;height:18px;color:#A9C8F5;visibility:hidden}.mp8 [aria-checked=true] svg{visibility:visible}
