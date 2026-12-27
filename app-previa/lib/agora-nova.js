@@ -366,13 +366,14 @@ const mini=()=>{const P=D.dia.map(p=>p[1]);P[P.length-1]=preco;const W=96,H=30,l
 /* os dois quadros do pé: o que o dólar está fazendo e o aviso da pessoa. O título fica sobre a linha de cima */
 const VELA='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#EFC55E" stroke-width="1.500" stroke-linecap="round" aria-hidden="true"><path d="M8 3.500v3M8 16v4.500"/><rect x="5.500" y="6.500" width="5" height="9.500" rx="1.200"/><path d="M16 5.500v3.500M16 16v3"/><rect x="13.500" y="9" width="5" height="7" rx="1.200" fill="#EFC55E"/></svg>',
 sitD=()=>{const v=(preco/ONTEM-1)*100,l=Math.abs(v)<=.3;return{c:l?'ld':v>0?'up':'dn',t:PRONTO&&MM().hl?'Fechou':l?'De lado':v>0?'Em alta':'Em baixa',s:l?'<svg class="tri9" width="17" height="11" viewBox="0 0 17 11" aria-hidden="true"><path d="M7.500.8v9.400L.5 5.500zM9.500.8v9.400l7-4.700z"/></svg>':`<svg class="tri9" width="12" height="11" viewBox="0 0 12 11" aria-hidden="true"><path d="${v>0?'M6 .8 11.500 10.200H.5z':'M6 10.200 .5.8h11z'}"/></svg>`}},
-pe9=()=>{const a=$('dq1'),b=$('dq2'),so=!TEM.v&&SO=='a',S=sitD(),bt=PRONTO&&MM().t,vl=TEM.al?TEM.v?mostraV(vale(alerta)):n3(alerta):'Criar alerta';
+curtoV=v=>(MOE=='USD'?'R$ ':'USD ')+(v>=999950?(v/1e6).toFixed(2).replace(/\.?0+$/,'').replace('.',',')+' mi':v>=1e4?(v/1e3).toFixed(v>=99950?0:1).replace('.0','').replace('.',',')+' mil':mil(v)),
+pe9=()=>{const a=$('dq1'),b=$('dq2'),so=!TEM.v&&SO=='a',S=sitD(),bt=PRONTO&&MM().t,tx=n3(alerta).replace(/0$/,''),vl=TEM.al?TEM.v?`${mostraV(vale(alerta))}, dólar a ${tx}`:n3(alerta):'Criar alerta',/* 27/12 (Diego): o quanto dá e a taxa marcada, os dois sempre à vista */par=TEM.al&&TEM.v?`<span>${curtoV(vale(alerta))}</span><i class="ba9"></i><span>${tx}</span>`:vl;
 /* quem só acompanha já tem o Dólar hoje no cartão de cima: aqui o quadro convida a pôr um valor */
 poe(a,so?`<span class="etq">Acompanhamento</span><i class="ve9"><svg width="14" height="14" viewBox="0 0 14 14" stroke="#A9C9EA" stroke-width="1.700" stroke-linecap="round" aria-hidden="true"><path d="M7 1.500v11M1.500 7h11"/></svg></i><b class="tx9">Pôr um valor</b>`:`<span class="etq">Dólar hoje</span><img src="${IMG}nota.jpg" alt=""><b class="tx9 ${S.c}">${S.s}${S.t}</b><i class="gd9"></i>`);
 a.setAttribute('aria-label',so?'Acompanhamento: pôr um valor':`Dólar hoje: ${S.t.toLowerCase()}. Abrir o gráfico e os fatos do dia`);
-poe(b,`<span class="etq">Meu alerta</span><i class="ve9">${VELA}</i><b class="tx9${bt?' ch9':''}">${bt?'Chegou':vl}</b>`);b.classList.toggle('sem',!TEM.al);
+poe(b,`<span class="etq">Meu alerta</span><i class="ve9">${VELA}</i><b class="tx9${bt?' ch9':''}">${bt?'Chegou':par}</b>`);b.classList.toggle('sem',!TEM.al);DQ.classList.toggle('dois9',!bt&&TEM.al&&TEM.v);
 b.setAttribute('aria-label',bt?'Meu alerta: chegou no seu preço. Abrir':TEM.al?`Meu alerta: ${vl}. Mudar`:'Criar alerta de preço');
-const g=a.querySelector('.gd9');if(g&&g.clientWidth){const W=g.clientWidth,H=18,L=D.dia,n=Math.min(L.length,14),P=[...Array(n)].map((_,i)=>L[Math.round(i*(L.length-1)/((n-1)||1))][1]);P[n-1]=preco;const lo=Math.min(...P),hi=Math.max(...P),X=i=>i/((n-1)||1)*(W-4),Y=v=>hi-lo<.001?H/2:2+(hi-v)/(hi-lo)*(H-4);let d='M0 '+Y(P[0]).toFixed(1);for(let i=1;i<n;i++){const m=((X(i-1)+X(i))/2).toFixed(1);d+=`C${m} ${Y(P[i-1]).toFixed(1)} ${m} ${Y(P[i]).toFixed(1)} ${X(i).toFixed(1)} ${Y(P[i]).toFixed(1)}`}
+const g=a.querySelector('.gd9');if(g&&g.clientWidth<22)poe(g,'');else if(g){const W=g.clientWidth,H=18,L=D.dia,n=Math.min(L.length,14),P=[...Array(n)].map((_,i)=>L[Math.round(i*(L.length-1)/((n-1)||1))][1]);P[n-1]=preco;const lo=Math.min(...P),hi=Math.max(...P),X=i=>i/((n-1)||1)*(W-4),Y=v=>hi-lo<.001?H/2:2+(hi-v)/(hi-lo)*(H-4);let d='M0 '+Y(P[0]).toFixed(1);for(let i=1;i<n;i++){const m=((X(i-1)+X(i))/2).toFixed(1);d+=`C${m} ${Y(P[i-1]).toFixed(1)} ${m} ${Y(P[i]).toFixed(1)} ${X(i).toFixed(1)} ${Y(P[i]).toFixed(1)}`}
 const c=preco>=ONTEM?'var(--up)':'var(--dn)';poe(g,`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${d}" fill="none" stroke="${c}" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${W-4}" cy="${Y(preco).toFixed(1)}" r="3" fill="${c}"/></svg>`)}
 [a,b].forEach(q=>{const t=q.querySelector('.tx9');t.style.fontSize='';for(let f=15.5;f>11&&t.scrollWidth>t.clientWidth;f-=.5)t.style.fontSize=f+'px'})};
 $('dq1').onclick=()=>!TEM.v&&SO=='a'?valor($('dq1')):rola($('fo'));$('dq2').onclick=()=>MM().t?vaiF(2,{s:0}):marca($('dq2'));
@@ -474,23 +475,26 @@ PRONTO=2;document.fonts.ready.then(()=>{desS();corta9()});addEventListener('resi
 /* ================= 30ª rodada: a luz que corre em volta de Ler e Ouvir =================
    Só para quem ainda não leu nem ouviu a leitura do dia. Passa uma vez ao entrar na Agora e sai sozinha.
    Tempos medidos na gravação do Diego: 2,7 s, uma volta e um terço, cabeça forte e cauda que some */
-const LZ=document.createElement('canvas');LZ.className='luz9';LZ.setAttribute('aria-hidden','true');$('duo').after(LZ);
+const LZ=document.createElement('canvas');LZ.className='luz9';LZ.setAttribute('aria-hidden','true');$('duo').after(LZ);const LA=LZ.cloneNode();
 let feito9=0,lz=0,lzA=[];const PAD9=18,DUR9=2700;
-const paraLuz=()=>{cancelAnimationFrame(lz);clearTimeout(LZ.t);lz=0;LZ.style.opacity=0;lzA.forEach(a=>a.cancel());lzA=[];$('duo').classList.remove('conv9')};
-let LIVRE=0;const luz=(forca,ate)=>{paraLuz();const d=$('duo');if((feito9&&!forca)||d.classList.contains('toca'))return;if(CALMO){d.classList.add('conv9');return}
-const W=d.offsetWidth,H=d.offsetHeight,r=H/2,k=Math.min(3,devicePixelRatio||1),reta=W-H,arco=Math.PI*r,P=2*(reta+arco),x=LZ.getContext('2d');
-LZ.width=(W+2*PAD9)*k;LZ.height=(H+2*PAD9)*k;LZ.style.width=W+2*PAD9+'px';LZ.style.height=H+2*PAD9+'px';LZ.style.right=-PAD9+'px';LZ.style.top=d.offsetTop-PAD9+'px';LZ.style.opacity=1;
+const paraLuz=()=>{cancelAnimationFrame(lz);clearTimeout(LZ.t);lz=0;LZ.style.opacity=LA.style.opacity=0;clearTimeout(LA.f);$('dq2').classList.remove('conv9');lzA.forEach(a=>a.cancel());lzA=[];$('duo').classList.remove('conv9')};
+let LIVRE=0;const luz=(forca,ate,al)=>{paraLuz();const d=$(al?'dq2':'duo'),C=al?LA:LZ;if(!d.offsetWidth||!al&&((feito9&&!forca)||d.classList.contains('toca')))return;if(al)d.append(LA);if(CALMO){d.classList.add('conv9');if(al)LA.f=setTimeout(paraLuz,DUR9);return}
+const W=d.offsetWidth,H=d.offsetHeight,r=al?19:H/2,k=Math.min(3,devicePixelRatio||1),reta=W-2*r,lado=H-2*r,arco=Math.PI*r/2,P=2*(reta+lado)+4*arco,x=C.getContext('2d');
+C.width=(W+2*PAD9)*k;C.height=(H+2*PAD9)*k;C.style.width=W+2*PAD9+'px';C.style.height=H+2*PAD9+'px';C.style.right=-PAD9+'px';C.style.top=(al?0:d.offsetTop)-PAD9+'px';C.style.opacity=1;
 /* ponto do contorno: começa no alto, à esquerda, e segue o relógio */
-const pt=s=>{s=((s%P)+P)%P;if(s<reta)return[r+s,0];s-=reta;if(s<arco){const a=-Math.PI/2+s/r;return[W-r+r*Math.cos(a),r+r*Math.sin(a)]}s-=arco;if(s<reta)return[W-r-s,H];s-=reta;const a=Math.PI/2+s/r;return[r+r*Math.cos(a),r+r*Math.sin(a)]},
+const canto=(cx,cy,a)=>[cx+r*Math.cos(a),cy+r*Math.sin(a)],pt=s=>{s=((s%P)+P)%P;const h=Math.PI/2;if(s<reta)return[r+s,0];s-=reta;if(s<arco)return canto(W-r,r,s/r-h);s-=arco;if(s<lado)return[W,r+s];s-=lado;if(s<arco)return canto(W-r,H-r,s/r);s-=arco;if(s<reta)return[W-r-s,H];s-=reta;if(s<arco)return canto(r,H-r,h+s/r);s-=arco;if(s<lado)return[0,H-r-s];s-=lado;return canto(r,r,2*h+s/r)},
 pinta=t=>{x.setTransform(k,0,0,k,PAD9*k,PAD9*k);x.clearRect(-PAD9,-PAD9,W+2*PAD9,H+2*PAD9);const q=Math.pow(t,.7),e=q*q*(3-2*q),c=(.28+1.37*e)*P,f=Math.pow(Math.sin(Math.PI*t),1.2),L=.38*P*f;if(f<.01)return;x.lineCap='round';
 /* riscos que terminam todos na cabeça e vão ficando mais curtos: a cauda some sem emenda */
 const n=26,risco=(u,larg,alfa)=>{const a=c-L*(1-u),m=Math.max(2,Math.ceil((c-a)/2));x.globalAlpha=alfa;x.lineWidth=larg;x.beginPath();x.moveTo(...pt(a));for(let i=1;i<=m;i++)x.lineTo(...pt(a+(c-a)*i/m));x.stroke()};
 x.strokeStyle='#fff';x.shadowColor='rgba(222,236,255,.9)';x.save();x.translate(-2000,0);x.shadowOffsetX=2000*k;for(const[u,b]of[[.2,4],[.4,6],[.6,9],[.78,13]]){x.shadowBlur=b*f*k;risco(u,.8+1.4*f,.42)}x.restore();
 for(let i=0;i<n;i++)risco(i/n,.7+1.5*f*Math.pow(i/n,.6),.13);x.globalAlpha=1};
 if(ate!=null)return pinta(ate);
-const cresce={duration:DUR9,easing:'ease-in-out'},kf=[{transform:'none'},{transform:'scale(1.03)',offset:.18},{transform:'scale(1.03)',offset:.8},{transform:'none'}];lzA=[d.animate(kf,cresce),LZ.animate(kf,cresce)];
+const cresce={duration:DUR9,easing:'ease-in-out'},kf=[{transform:'none'},{transform:'scale(1.03)',offset:.18},{transform:'scale(1.03)',offset:.8},{transform:'none'}];if(!al)lzA=[d.animate(kf,cresce),LZ.animate(kf,cresce)];
 let t0=0;const q=T=>{t0=t0||T;const t=(T-t0)/DUR9;if(t>=1)return paraLuz();pinta(t);lz=requestAnimationFrame(q)};lz=requestAnimationFrame(q)},
-entra9=(ms=900)=>{clearTimeout(LZ.t);LZ.t=setTimeout(()=>{if(!mx&&!P.coberta()&&!app.classList.contains('outra')&&!FL.classList.contains('cheia'))luz()},ms);clearTimeout(LZ.f);LZ.f=setTimeout(orienta,ms+(feito9?600:DUR9+500))};
+/* 27/12 (Diego): a mesma luz passa no Meu alerta, só na primeira entrada do dia e na primeira depois das 17h. Nunca junto com a de Ler e Ouvir */
+VEZ='spot-ag5-luz-alerta',veza=()=>{const h=+new Date().toLocaleString('en-GB',{timeZone:'America/Sao_Paulo',hour:'2-digit',hour12:false}).slice(0,2),q=h>=17?'f':'m';try{const o=JSON.parse(localStorage.getItem(VEZ)||'{}'),v=o.d==D.hoje?o.v:'';return v.includes(q)?null:{d:D.hoje,v:v+q}}catch(_){return null}},
+podeA=()=>!mx&&!ED&&!document.hidden&&!P.coberta()&&!app.classList.contains('outra')&&!FL.classList.contains('cheia')&&!casca.classList.contains('larga'),
+entra9=(ms=900)=>{clearTimeout(LZ.t);LZ.t=setTimeout(()=>{if(!mx&&!P.coberta()&&!app.classList.contains('outra')&&!FL.classList.contains('cheia'))luz()},ms);let z=ms+(feito9?0:DUR9+300);clearTimeout(LA.t);if(veza()){LA.t=setTimeout(()=>{const v=veza();if(!v||!podeA()||paradaF())return;luz(0,null,1);try{localStorage.setItem(VEZ,JSON.stringify(v))}catch(_){}},z);z+=DUR9}clearTimeout(LZ.f);LZ.f=setTimeout(orienta,z+(feito9?600:200))};
 /* leu ou ouviu: a luz não volta mais hoje */
 ['ler','pl'].forEach(i=>$(i).addEventListener('click',()=>{feito9=1;P.jaViu(D.sig);paraLuz()},true));
 $('nav').querySelector('button').addEventListener('click',()=>entra9(500));document.addEventListener('visibilitychange',()=>document.hidden?paraLuz():LIVRE&&entra9());
