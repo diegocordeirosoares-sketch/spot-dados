@@ -1037,6 +1037,9 @@
     if (typeof i0 === 'string') { var k0 = i0; i0 = 0; sl.some(function (s, j) { if (s.chave === k0 || s.k === k0 || (s.midia && chaveAudioAg3(s.midia) === k0)) { i0 = j; return true; } return false; }); }
     if (!sl.length) { var tv = document.getElementById('t-vem'); if (tv) tv.click(); return; }
     var el = document.getElementById('ag3-st'); if (!el) { el = document.createElement('div'); el.id = 'ag3-st'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'O dia em sequência'); document.body.appendChild(el); }
+    // 27/12 (Diego, no computador: "não ficou legal"): em tela larga o Story fica do tamanho de um celular, no meio, com a foto
+    // desfocada atrás e setas dos lados. No iPhone esta camada não aparece.
+    if (!document.getElementById('ag3-fundo')) { var fu = document.createElement('div'); fu.id = 'ag3-fundo'; fu.innerHTML = '<i></i><button type="button" data-st-ir="-1" aria-label="Voltar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" data-st-ir="1" aria-label="Próximo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>'; document.body.insertBefore(fu, el); }
     ST_AG3 = { sl: sl, i: Math.max(0, Math.min(sl.length - 1, i0 || 0)), pg: 0, np: 1, el: el };
     document.body.classList.add('ag3-st-on');
     mostrarStoryAg3();
@@ -1063,7 +1066,7 @@
     ['play', 'pause', 'timeupdate', 'ended'].forEach(function (ev) { au.addEventListener(ev, marca); });
     au.play().catch(function () {});
   }
-  function fecharStoriesAg3() { pararAudioAg3(); var el = document.getElementById('ag3-st'); if (el) el.remove(); ST_AG3 = null; document.body.classList.remove('ag3-st-on');
+  function fecharStoriesAg3() { pararAudioAg3(); var el = document.getElementById('ag3-st'), fu = document.getElementById('ag3-fundo'); if (el) el.remove(); if (fu) fu.remove(); ST_AG3 = null; document.body.classList.remove('ag3-st-on');
     // o que foi visto perde a bolinha, e o $pot passa à próxima notícia ainda não vista
     try { if (estado.dados && estado.aba === 'mesa') renderMesa3(estado.dados); else if (estado.dados && estado.aba === 'vem') renderVem3(estado.dados); } catch (e) {}
     try { colocarSpot(); } catch (e) {} }
@@ -1318,6 +1321,8 @@
       bts = '<button type="button" class="st-bt st-claro" data-st-agenda>Ver a Agenda</button><button type="button" class="st-bt" data-st-fechar>Fechar</button>';
     }
     corpo = telaUSD(corpo);
+    if (matchMedia('(hover:hover) and (pointer:fine)').matches) fala = fala.replace('toque no X ou deslize para baixo', 'clique no X ou fora do cartão').replace(' Para pular o assunto, deslize para o lado.', '').replace(/\bToque\b/g, 'Clique');
+    var fu = document.getElementById('ag3-fundo'); if (fu) { if (foto && foto.url) fu.firstChild.style.backgroundImage = 'url("' + foto.url + '")'; else if (!pg) fu.firstChild.style.backgroundImage = ''; fu.children[1].disabled = !st.i && !st.pg; }
     var fundoFx = !!(foto && foto.faixa) && (pgs ? pgs[pg].pad < 100 : innerHeight < 700);
     st.el.classList.toggle('st-com-faixa', !!(foto && foto.faixa) && !fundoFx);
     st.el.classList.toggle('st-com-foto', foto && foto.url ? (foto.faixa ? 'faixa' : true) : false);
@@ -1357,8 +1362,14 @@
     if (e.target.closest('[data-st-enviar]') && s && s.midia) { conta('toque/ag3-story-enviar-audio'); enviarAudioAg3(s.midia); return; }
     if (e.target.closest('[data-st-enviar]')) { if (s && s.chave) { conta('toque/ag3-story-enviar'); enviarCartao(infoDaLinha(s.chave)); } return; }
     if (e.target.closest('button, a, input, label, select, [role="button"], [data-ct]')) return;
-    passarStoryAg3(e.clientX < innerWidth * 0.3 ? -1 : 1);
+    var cx = st.el.getBoundingClientRect(); passarStoryAg3(e.clientX - cx.left < cx.width * 0.3 ? -1 : 1);
   });
+  document.addEventListener('click', function (e) { // em volta do cartão, em tela larga: as setas passam, o resto fecha
+    if (!ST_AG3 || !e.target.closest || !e.target.closest('#ag3-fundo')) return;
+    var ir = e.target.closest('[data-st-ir]'); if (ir) passarStoryAg3(+ir.dataset.stIr); else fecharStoriesAg3();
+  });
+  // a janela mudou de tamanho: as telas do Story são medidas de novo (menos com o áudio tocando)
+  (function () { var t = 0, l = innerWidth; addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { if (ST_AG3 && !AU_AG3 && (innerWidth !== l || innerWidth >= 600)) mostrarStoryAg3(); l = innerWidth; }, 180); }); })();
   document.addEventListener('click', function (e) { if (ST_AG3 && e.target.closest && e.target.closest('#ag3-st .ag3-obj')) fecharStoriesAg3(); }, true);
   // 21/12 (Diego: "o usuário não pode se sentir preso"): deslizar para baixo fecha os Stories; para os lados, passa
   (function () { var x0 = null, y0 = null;

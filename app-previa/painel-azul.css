@@ -3935,6 +3935,31 @@ body.ag5 .marca-bt.pf-incompleto:after{display:none}
 body.ag5 .sw.solto.flutua .spot-antena-cot{transform:scale(1.55);transform-origin:172px 56px}
 body.ag5 .sw.solto.flutua.mini .spot-antena-cot{transform:scale(2.3)}
 body.ag5 .sw.solto.flutua .spot-antena-cot rect{fill:#0B1322}
+#ag3-fundo{display:none}
+@media (min-width:600px){
+#ag3-fundo,#ag3-st{--st-l:460px}
+#ag3-fundo{display:block;position:fixed;inset:0;z-index:89;overflow:hidden;background:#0B1322;cursor:pointer;animation:st-in .22s ease-out}
+#ag3-fundo i{position:absolute;inset:-60px;background-size:cover;background-position:center;filter:blur(36px) brightness(.42) saturate(.8)}
+#ag3-fundo button{position:absolute;top:50%;left:calc(50% - var(--st-l)/2 - 76px);width:52px;height:52px;margin-top:-26px;padding:0;border:0;border-radius:50%;background:rgba(15,26,44,.82);color:#F3F6FB;display:grid;place-items:center;cursor:pointer}
+#ag3-fundo button+button{left:calc(50% + var(--st-l)/2 + 24px)}
+#ag3-fundo button:hover{background:#1A2840}
+#ag3-fundo button:disabled{opacity:0;pointer-events:none}
+#ag3-fundo svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#ag3-st{margin:auto;width:var(--st-l);height:min(100dvh - 48px,800px);padding:16px 24px 20px;border-radius:28px;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.55),0 0 0 1px rgba(200,220,250,.1)}
+#ag3-st .st-mede{left:24px;right:24px}
+#ag3-st .st-foto.st-faixa{height:120px;top:60px}
+#ag3-st .st-foto.st-faixa.st-faixa-fundo{height:46%;top:0}
+}
+@media (min-width:600px) and (max-height:620px){
+#ag3-fundo,#ag3-st{--st-l:560px}
+#ag3-st{height:calc(100dvh - 24px);border-radius:22px}
+}
+@media (min-width:600px) and (max-width:740px){
+#ag3-fundo,#ag3-st{--st-l:min(460px,100vw - 144px)}
+#ag3-fundo button{left:14px;width:44px;height:44px}
+#ag3-fundo button+button{left:auto;right:14px}
+}
+@media (min-width:600px) and (max-height:520px){#ag3-st .st-fala{display:none}}
 
 /* ---------- ajustes à mão, por cima do que foi gerado ---------- */
 /* a folha é um quadro só, como o menu da Mesa: sem caixa dentro de caixa; os campos e os cartões de dentro é que sobem de tom */
