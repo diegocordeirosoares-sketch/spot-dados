@@ -40,7 +40,7 @@ parte('valor, objetivo e preço em 3 passos', async b => {
   const { p, ctx } = await abrir(b, [402, 777], { nome: 'Diego', calmo: 1 }), t = ajuda(p);
   await p.evaluate(() => { window.__rel = []; const N = window.SpotNativo; window.SpotNativo = Object.assign({}, N || {}, { pedir: (k, v) => { window.__rel.push([k, v]); return Promise.reject(new Error('desconhecido')); } }); });
   await t.toca('#alca'); await t.toca('#so4'); ok(/Passo 1 de 3/.test(await t.tudo()), 'mostra quantos passos faltam'); await t.foto('3-valor');
-  await t.toca('[data-v1="10000"]'); await t.espera(500); ok(/Qual é o seu objetivo\?/.test(await t.tudo()), 'o valor sugerido já leva ao objetivo'); await t.foto('4-objetivo');
+  await t.toca('[data-v1="10000"]'); await t.espera(500); ok(/Passo 1 de 3/.test(await t.tudo()) && await p.evaluate(() => { const R = document.querySelector('#ag5').shadowRoot, cor = s => getComputedStyle(R.querySelector(s)).backgroundColor; return R.querySelector('#vq3').getAttribute('aria-disabled') === 'true' && cor('#dt0 label') === 'rgb(47, 107, 168)' && cor('#vq3') !== 'rgb(47, 107, 168)'; }), 'com o valor escolhido, o dia fica aceso como próximo passo e o botão apagado'); await t.toca('#vq3'); ok(/Passo 1 de 3/.test(await t.tudo()), 'e não deixa passar sem ela'); await t.toca('[data-sem]'); await t.toca('#vq3'); await t.espera(500); ok(/Qual é o seu objetivo\?/.test(await t.tudo()), 'com valor e data respondidos, leva ao objetivo'); await t.foto('4-objetivo');
   await t.toca('[data-ob="Vou viajar"]'); await t.espera(500); ok(/Passo 3 de 3/.test(await t.tudo()), 'depois o aviso'); await t.foto('5-aviso');
   await t.preco('5,60'); await t.espera(900); await t.foto('6-pronto');
   const v = (await t.guardado('spot-vencs') || [])[0] || {}, pf = await t.guardado('spot-perfil'), a = await t.guardado('spot-alertas');
@@ -68,9 +68,56 @@ parte('mudar valor, objetivo e começar do zero', async b => {
   if (await t.ve('#vq3')) await t.toca('#vq3'); if (await t.ve('#tr1')) await t.toca('#tr1'); await t.espera(400); c = await conta();
   ok(c.length === 1 && c[0].id === 'v1' && c[0].lado === 'recebe' && c[0].obj === 'recebe' && c[0].quem === 'empresa' && c[0].valor === 25000, 'trocar o objetivo mantém valor e data: ' + JSON.stringify(c[0]));
   ok(/receb/i.test(await t.txt('#hf')) && (await t.guardado('spot-perfil')).lado === 'recebe', 'a tela e o perfil passam para o lado de quem recebe: ' + await t.txt('#hf'));
-  await t.toca('#hv'); await t.toca('#vqz'); await t.escreve('#vq0', '3000'); await t.toca('#vq3'); await t.espera(500); await t.toca('[data-l="0"]'); await t.toca('[data-ob="Mando para a família"]'); await t.espera(600);
+  await t.toca('#hv'); await t.toca('#vqz'); await t.escreve('#vq0', '3000'); ok(await p.evaluate(() => document.querySelector('#ag5').shadowRoot.querySelector('#vq3').getAttribute('aria-disabled')) === 'true', 'operação nova pede uma data nova'); await t.toca('[data-sem]'); await t.toca('#vq3'); await t.espera(500); await t.toca('[data-l="0"]'); await t.toca('[data-ob="Mando para a família"]'); await t.espera(600);
   const l = await t.guardado('spot-vencs'); ok(l.length === 2 && l[0].fim && !l[1].fim && l[1].valor === 3000 && l[1].obj === 'familia', 'começar do zero guarda a anterior no histórico e abre outra: ' + JSON.stringify(l));
   ok(!((await t.guardado('spot-alertas')) || []).length, 'o aviso da conta antiga para junto'); ok(!p.erros.length, 'sem erro: ' + p.erros.join('|')); await ctx.close();
+});
+
+// 26/12 (Diego testando): vencimento na Agora, só acompanhar no objetivo, rolar sem mexer no alerta, um "Mudar alerta" só, data que não se pula, as duas bandeiras
+parte('vencimento no cartão e bandeiras', async b => {
+  for (const [n, c, re] of [['viagem', {}, /^mar 12 faltam 81 dias$/], ['pagar', { obj: 'paga', tipo: 'pagar', data: '2026-12-22' }, /^dez 22 falta 1 dia$/], ['receber', { lado: 'recebe', obj: 'recebe', tipo: 'receber', data: '2027-01-08' }, /^jan 8 faltam 18 dias$/], ['hoje', { data: '2026-12-21' }, /^dez 21 é hoje$/], ['sem data', { data: '' }, /^Pôr a data$/], ['valor enorme', { valor: 9900000 }, /^mar 12 faltam/]]) for (const T of [[402, 777], [375, 667]]) {
+    const { p, ctx } = await abrir(b, T, { conta: c, calmo: 1, espera: 700 }), t = ajuda(p), x = await t.txt('#dt9');
+    const cabe = await p.evaluate(() => { const R = document.querySelector('#ag5').shadowRoot, B = s => R.querySelector(s).getBoundingClientRect(); return B('#dt9').right <= B('#hoje').right - 10 && B('#hv').right <= B('#dt9').left && B('#dt9').bottom <= B('.zr').top + 2 && B('#dt9').top >= B('#edob').bottom - 1; });
+    ok(re.test(x) && await t.ve('#dt9') && cabe, `${n} ${T[0]}: "${x}" no cartão, sem encostar`);
+    if (n === 'sem data') { await t.toca('#dt9'); ok(/Para quando\?/.test(await t.tudo()), 'tocar em "Pôr a data" abre a escolha da data'); }
+    if (n === 'viagem') { const z = await p.evaluate(() => { const R = document.querySelector('#ag5').shadowRoot; return { f: R.querySelectorAll('#fl svg').length, t: R.querySelector('.zc1').innerText }; }); ok(z.f === 2 && /USD\/BRL/.test(z.t) && !/à vista/.test(z.t), 'duas bandeiras e USD/BRL no alto'); }
+    await ctx.close();
+  }
+  const { p, ctx } = await abrir(b, [402, 777], { calmo: 1 }), t = ajuda(p); ok(!await t.ve('#dt9'), 'quem só acompanha não vê data'); await ctx.close();
+});
+
+parte('voltar a só acompanhar', async b => {
+  const { p, ctx } = await abrir(b, [402, 777], FEITO), t = ajuda(p);
+  await t.toca('#edob'); await t.toca('#soa9'); let s = await t.tudo(); ok(/vai para o seu histórico/.test(s) && /Seu aviso em 5,600 continua/.test(s), 'diz o que acontece com a operação e com o aviso');
+  await t.toca('#sa2'); ok((await t.guardado('spot-vencs')).every(v => !v.fim) && /USD 10\.000/.test(await t.tudo()), 'manter não mexe em nada');
+  await t.toca('#edob'); await t.toca('#soa9'); await t.toca('#sa1'); await t.espera(500); const v = await t.guardado('spot-vencs'), pf = await t.guardado('spot-perfil'), a = await t.guardado('spot-alertas');
+  ok(v.length === 1 && v[0].fim && pf.lado === 'acompanha' && pf.conta === 'nenhuma' && a.length === 1 && a[0].valor === 5.6, 'a operação foi para o histórico, o perfil só acompanha e o aviso ficou');
+  for (const q of ['na hora', 'depois de abrir de novo']) { s = await t.tudo(); ok(/Dólar hoje/.test(s) && !/USD 10\.000/.test(s) && /5,600/.test(s), q + ': a tela mostra só o dólar do dia'); if (q === 'na hora') await t.volta(); }
+  ok(!p.erros.length, 'sem erro: ' + p.erros.join('|')); await ctx.close();
+});
+
+parte('rolar a tela não muda o preço do alerta', async b => {
+  const { p, ctx } = await abrir(b, [402, 777], FEITO), t = ajuda(p), cdp = await ctx.newCDPSession(p);
+  const dedo = async (x, y, dy) => { const T = (type, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] }); await T('touchStart', y); for (let i = 1; i <= 10 && dy; i++) { await T('touchMove', y + dy * i / 10); await t.espera(16); } await T('touchEnd'); await t.espera(700); };
+  const le = () => p.evaluate(() => { const R = document.querySelector('#ag5').shadowRoot, g = R.querySelector('#g').getBoundingClientRect(), l = [...R.querySelectorAll('#g text')].filter(e => /^(Alerta )?5,600$/.test(e.textContent)).pop(), r = l && l.getBoundingClientRect(); return { ed: R.querySelector('#fo').classList.contains('edt'), v: R.querySelector('#gr')?.getAttribute('aria-label'), rolagem: R.querySelector('#roda').scrollTop, g: [g.left, g.top, g.width, g.height], y: r && r.top + r.height / 2, x: r && r.left + r.width / 2 }; });
+  await t.toca('#obs'); await t.espera(500); ok(await p.evaluate(() => [...document.querySelector('#ag5').shadowRoot.querySelectorAll('button')].filter(e => e.getClientRects().length && /Mudar alerta/.test(e.innerText)).length) === 1, 'com tudo aberto há um "Mudar alerta" só');
+  await t.toca('#ga'); await t.espera(700); let a = await le(); ok(a.ed && a.v === '5,600', 'Mudar alerta abre no gráfico grande com o preço atual');
+  await dedo(a.g[0] + 120, a.g[1] + 90, 70); let d = await le(); ok(d.ed && d.v === '5,600' && d.rolagem !== a.rolagem, `arrastar fora da linha amarela rola a tela e o preço fica: ${d.v}, rolagem ${a.rolagem} para ${d.rolagem}`);
+  await dedo(d.g[0] + 120, d.g[1] + 90, 0); d = await le(); ok(d.v === '5,600', 'tocar no gráfico não faz o preço pular'); ok((await t.guardado('spot-alertas'))[0].valor === 5.6, 'o alerta guardado é o mesmo');
+  await dedo(d.g[0] + 120, d.y, -60); const e = await le(); ok(e.ed && +e.v.replace(',', '.') > 5.605 && e.rolagem === d.rolagem, 'arrastar a linha amarela muda o preço, sem rolar a tela: ' + e.v);
+  await t.toca('#ec'); await t.espera(700); d = await le(); ok(!d.ed && (await t.guardado('spot-alertas'))[0].valor === 5.6, 'Cancelar deixa o alerta como estava');
+  if (d.y) { await dedo(d.x, d.y, -70); ok(!(await le()).ed, 'rolar passando o dedo pela etiqueta do alerta não abre a mudança'); d = await le(); await dedo(d.x, d.y, 0); ok((await le()).ed, 'o toque parado na etiqueta abre'); } else ok(false, 'achar a etiqueta do alerta');
+  ok(!p.erros.length, 'sem erro: ' + p.erros.join('|')); await ctx.close();
+});
+
+// 26/12 (Diego): "Sim, pode abrir direto na semana"
+parte('mercado fechado: o gráfico abre na semana', async b => {
+  for (const [n, o, sem] of [['sábado', { dia: '2026-12-26', hora: '10:00' }, true], ['antes das 9h', { dia: '2026-12-22', hora: '07:41' }, true], ['pregão', {}, false]]) {
+    const { p, ctx } = await abrir(b, [402, 777], Object.assign({ conta: true, calmo: 1 }, o)), t = ajuda(p), per = () => p.evaluate(() => document.querySelector('#ag5').shadowRoot.querySelector('#seg button.on').textContent);
+    await t.toca('#irdh'); await t.espera(600); ok(await per() === (sem ? 'Semana' : 'Hoje') && await t.ve('#g svg'), n + ': abre em ' + await per());
+    if (sem) { await t.toca('#seg button', 'Hoje'); ok(await per() === 'Hoje' && /9h/.test(await p.evaluate(() => document.querySelector('#ag5').shadowRoot.querySelector('#g').dataset.aviso)), n + ': quem toca em Hoje vê quando o dólar volta'); await t.toca('#irdh'); ok(await per() === 'Hoje', n + ': a escolha da pessoa fica'); }
+    ok(!p.erros.length, 'sem erro: ' + p.erros.join('|')); await ctx.close();
+  }
 });
 
 parte('todos os objetivos que o app já guardou têm nome na tela nova', async b => {
@@ -96,7 +143,7 @@ parte('abas, menu, notícias e leitura', async b => {
 });
 
 parte('manhã, fechado, fim de semana e alerta batido', async b => {
-  for (const [n, o, re, nao] of [['7h41', { dia: '2026-12-22', hora: '07:41', conta: true }, /Fechou ontem às 17h.*−0,42%.*No fechamento/, /Atualizado|Ouvir/], ['sábado', { dia: '2026-12-26', hora: '10:00', conta: true }, /Fechou segunda às 17h.*Segunda O dólar volta a abrir às 9h/, /Atualizado/], ['18h20', { hora: '18:20', conta: true }, /No fechamento/, /xxx/]]) {
+  for (const [n, o, re, nao] of [['7h41', { dia: '2026-12-22', hora: '07:41', conta: true }, /Fechou ontem às 17h.*−0,42%.*No fechamento.*Ler.*Ouvir/, /Atualizado/], ['sábado', { dia: '2026-12-26', hora: '10:00', conta: true }, /Fechou segunda às 17h.*Segunda O dólar volta a abrir às 9h/, /Atualizado/], ['18h20', { hora: '18:20', conta: true }, /No fechamento/, /xxx/]]) {
     const { p, ctx } = await abrir(b, [402, 777], Object.assign({ foto: 1, calmo: 1 }, o)), t = ajuda(p), s = await t.tudo(), v = (await t.txt('#vr') || '');
     ok(re.test(s.replace(/▼ ?/g, '')) && !nao.test(s), n + ': ' + s.slice(0, 260)); await t.foto('10-' + n); ok(!p.erros.length, 'sem erro: ' + p.erros.join('|')); await ctx.close();
   }
@@ -104,10 +151,10 @@ parte('manhã, fechado, fim de semana e alerta batido', async b => {
 
 parte('nada cortado nem sobreposto nos iPhones', async b => {
   const LONGO = 'O Fed disse que não tem pressa para cortar os juros nos EUA. O dólar ganhou força no mundo todo e aqui subiu junto. Pagar USD 10 mil ficou uns R$ 180 mais caro que ontem à tarde.';
-  for (const T of [[402, 777], [402, 758], [390, 844], [375, 728], [375, 667], [420, 912], [440, 956]]) for (const [n, o] of [['só acompanha', {}], ['tudo marcado', FEITO], ['texto longo', Object.assign({}, FEITO, { analise: LONGO })], ['valor grande', { conta: { valor: 1250000, obj: 'paga', quem: 'empresa', tipo: 'pagar' }, alertas: [5.6] }]]) {
+  for (const T of [[402, 777], [402, 758], [390, 844], [375, 728], [375, 667], [420, 912], [440, 956]]) for (const [n, o] of [['só acompanha', {}], ['tudo marcado', FEITO], ['texto longo', Object.assign({}, FEITO, { analise: LONGO })], ['sábado', Object.assign({}, FEITO, { dia: '2026-12-26', hora: '10:00' })], ['valor grande', { conta: { valor: 1250000, obj: 'paga', quem: 'empresa', tipo: 'pagar' }, alertas: [5.6] }]]) {
     const { p, ctx } = await abrir(b, T, Object.assign({ calmo: 1, espera: 700 }, o));
     const r = await p.evaluate(() => { const R = document.querySelector('#ag5').shadowRoot, q = s => R.querySelector(s), B = s => q(s).getBoundingClientRect(), out = [];
-      const nav = B('#nav'), fl = B('#fl2'), px = B('#prx'), mt = B('#mot'), av = nav.bottom <= innerHeight + 1; if (!av) out.push('barra fora'); const f = q('#prx').innerText ? px : mt, vis = q('#mais') && !q('#mais').hidden; if (f.bottom > fl.top + 2 && !vis) out.push('texto atrás do quadro ' + Math.round(f.bottom - fl.top));
+      if (q('#edob').getClientRects().length && B('#edob').right > B('.zob').right + 1) out.push('objetivo passa da margem do cartão'); const nav = B('#nav'), fl = B('#fl2'), px = B('#prx'), mt = B('#mot'), av = nav.bottom <= innerHeight + 1; if (!av) out.push('barra fora'); const f = q('#prx').innerText ? px : mt, vis = q('#mais') && !q('#mais').hidden; if (f.bottom > fl.top + 2 && !vis) out.push('texto atrás do quadro ' + Math.round(f.bottom - fl.top));
       [...R.querySelectorAll('.zt *,.zq *,#ob *,nav *')].forEach(e => { if (!e.children.length && e.textContent.trim() && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden') { const b = e.getBoundingClientRect(); if (b.right > innerWidth + 1 || b.left < -1) out.push('fora: ' + e.textContent.slice(0, 20)); } });
       const pares = [['#tm', '#sp'], ['#vr', '#sp'], ['#hl', '#edob'], ['#pqh', '#duo']]; pares.forEach(([a, b]) => { const A = q(a) && q(a).getClientRects().length && B(a), C = q(b) && q(b).getClientRects().length && B(b); if (A && C && A.width && C.width && A.right > C.left + 1 && A.left < C.right && A.bottom > C.top + 6 && A.top < C.bottom - 6) out.push(a + ' encosta em ' + b); });
       if (innerWidth === 440 && /Te aviso quando/.test(q('#ob').innerText) && !(fl.height > 200)) out.push('no Pro Max com aviso marcado o quadro de baixo não abriu sozinho');

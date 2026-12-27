@@ -7,7 +7,7 @@ const hh = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 6
 const linha = (dia, ate, v0 = 5.678) => { const l = []; for (let m = 540; m <= Math.min(ate, 1080); m += 5) l.push({ em: dia + 'T' + hh(m) + ':00-03:00', valor: +(v0 - (m - 540) / 540 * .024 + .004 * Math.sin(m / 34) + .0015 * Math.sin(m / 7)).toFixed(4) }); return l; };
 const FOTO = 'data:image/jpeg;base64,' + fs.readFileSync(path.join(__dirname, '../app-previa/imagens/diego.jpg')).toString('base64');
 const CONTA = { id: 'v1', origem: 'entrada', obj: 'viagem', quem: 'pessoa', tipo: 'viagem', lado: 'paga', valor: 10000, data: '2027-03-12', cotAnotada: 5.732, em: Date.parse('2026-12-16T10:00:00-03:00') };
-/* o: dia, hora, conta, alertas, nome, foto, analise, audio (hora), ls (o que mais guardar), ptax (false tira a do ano) */
+/* o: dia, hora, conta, alertas, nome, foto, analise, audio (hora), ls (o que mais guardar), ptax (false tira a do ano), semAoVivo (só a taxa da edição) */
 async function abrir(b, [w, h], o = {}) {
   const dia = o.dia || '2026-12-21', hora = o.hora || '14:25', now = Date.parse(dia + 'T' + hora + ':00-03:00'), M = +hora.slice(0, 2) * 60 + +hora.slice(3), util = ![0, 6].includes(new Date(dia + 'T12:00:00Z').getUTCDay()) && !o.folga, manha = util && M < 540, semPregao = !util || manha;
   const F = ler('hoje-2026-12-21.json'), D = ler('diego-2026-12-21.json'); F.serie = [];
@@ -26,6 +26,7 @@ async function abrir(b, [w, h], o = {}) {
   await ctx.route(/workers\.dev/, r => { const u = r.request().url(), q = (/dia=([\d-]+)/.exec(u) || [])[1]; r.fulfill({ contentType: 'application/json', body: JSON.stringify(/serie/.test(u) ? (q ? { dia: q, pontos: passado[q] || [] } : hoje.length ? { dia, pontos: hoje } : { dia: '', pontos: [] }) : {}) }); });
   await ctx.route(/goatcounter/, r => r.abort()); await ctx.route(/\.m4a|\.mp3/, r => r.abort());
   if (U) await J(/awesomeapi/, { USDBRL: { bid: String(U), create_date: dia + ' ' + hora + ':00', pctChange: '-0.40', low: '5.655', high: '5.691' } }); else await ctx.route(/awesomeapi/, r => r.abort());
+  if (o.semAoVivo) await ctx.route(/awesomeapi|workers\.dev/, r => r.abort());
   if (o.semAno) await ctx.route('**/historico/ano.json*', r => r.abort());
   const p = await ctx.newPage(); p.erros = []; p.on('pageerror', e => p.erros.push(e.message)); p.on('console', m => { if (m.type() === 'error' && /Agora nova|Refused|script-src|style-src/.test(m.text())) p.erros.push(m.text()); });
   await p.clock.install({ time: now });

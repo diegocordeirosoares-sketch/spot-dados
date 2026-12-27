@@ -119,7 +119,7 @@ const nova = /lib\/entrada-nova\.js/.test(fs.readFileSync(path.join(RAIZ, 'app-p
   ok(await p.evaluate(() => PEDIDOS.some(x => x[0] === 'sinc' && x[1].join() === '5.6')), 'e sai do servidor na abertura');
   await p.evaluate(() => { const b = document.createElement('button'); b.setAttribute('data-calc', ''); document.body.appendChild(b); b.click(); b.remove(); }); await p.waitForTimeout(500);
   await p.fill('#calc-valor', '8000'); await p.click('#calc-anotar'); await p.waitForTimeout(800);
-  ok(/entra no lugar de Pagamento, US\$ 100 mil/.test(await p.textContent('.md-form-s')), 'a folha de conta nova avisa que o atual vai para o histórico');
+  ok(/entra no lugar de Pagamento, USD 100 mil/.test(await p.textContent('.md-form-s')), 'a folha de conta nova avisa que o atual vai para o histórico');
   await p.fill('#f-data', '2027-03-01'); await p.click('#f-ok'); await p.waitForTimeout(500); const v = await ls(p, 'spot-vencs');
   ok(v.filter(x => !x.fim).length === 1 && v[2].valor === 8000 && (await ls(p, 'spot-perfil')).conta === v[2].id && !(await ls(p, 'spot-alertas')).length, 'e só o novo fica em andamento');
   await ctx.close();
@@ -147,7 +147,7 @@ const nova = /lib\/entrada-nova\.js/.test(fs.readFileSync(path.join(RAIZ, 'app-p
     await toque(p, '[data-lb-sim]'); ok(/Ajustes do iPhone/.test(await p.textContent('.sp-lemb')), 'quem nega vê o caminho dos Ajustes'); await toque(p, '.sp-lemb [data-abrir-ajustes]'); ok(await p.evaluate(() => PEDIDOS.some(x => x[0] === 'ajustes')), 'e o botão abre os Ajustes'); await ctx.close(); }
   { const { p, ctx } = await abrir({ ...base, 'teste-ligado': '1' });
     await p.clock.runFor(40000); await p.waitForTimeout(400); ok(/vigie um preço/.test(await p.textContent('.sp-lemb')), 'sem alerta, o $pot oferece vigiar um preço'); await foto(p, '13-lembrete-alerta');
-    await toque(p, '[data-lb-sim]'); await p.waitForTimeout(500); ok(await p.$('.fa3 #fa3-valor'), 'o botão abre direto a folha do alerta'); await ctx.close(); }
+    await toque(p, '[data-lb-sim]'); await p.waitForTimeout(500); ok(await p.evaluate(() => { const g = document.querySelector('#ag5'), m = g && g.shadowRoot.querySelector('.mx'); return !!m && /Alertas/.test(m.innerText) && m.getBoundingClientRect().height > 100 && !document.querySelector('.fa3 #fa3-valor'); }), 'o botão abre direto a folha do alerta (a nova, uma só)'); await ctx.close(); }
   { const { p, ctx } = await abrir({ ...base, 'spot-alertas': [{ valor: 5.6, dir: 'abaixo', criadoEm: EM }], 'teste-ligado': '1' });
     await p.clock.runFor(40000); await p.waitForTimeout(400); ok(/como te chamar/.test(await p.textContent('.sp-lemb')), 'com alerta e avisos em dia, lembra o perfil'); await foto(p, '14-lembrete-perfil');
     await toque(p, '[data-lb-sim]'); await p.waitForTimeout(500); ok(await p.$('#folha:not([hidden])'), 'e abre o passo que falta'); await ctx.close(); }
