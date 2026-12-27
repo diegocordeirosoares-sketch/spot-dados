@@ -101,7 +101,7 @@
     textos.forEach(function (t) { var k = String(t.titulo || '').toLowerCase(), q = porTitulo[k]; if (!q || new Date(t.publicadoEm || t.criadoEm) > new Date(q.publicadoEm || q.criadoEm)) porTitulo[k] = t; });
     textos = textos.filter(function (t) { return porTitulo[String(t.titulo || '').toLowerCase()] === t; });
     if (!dg.audio && !textos.length) return d;
-    d.diego = { data: dg.data, audio: dg.audio && dg.audio.url ? dg.audio : null, textos: textos };
+    d.diego = { data: dg.data, audio: dg.audio && dg.audio.url ? dg.audio : null, audios: audiosDe(dg), textos: textos };
     if (d.diego.audio) {
       d.leitura = Object.assign({}, d.leitura, { audioUrl: dg.audio.url, audioTitulo: dg.audio.titulo || null, audioDuracao: dg.audio.duracaoSeg || null });
     }
@@ -116,11 +116,19 @@
     return d;
   }
 
+  // 27/12 (Diego: "posso colocar mais áudios no dia"): o gerencial guarda todos em `audios`; `audio` continua sendo o mais
+  // novo, para o app da loja e o relógio. Arquivo antigo, só com `audio`, vale como um áudio.
+  function audiosDe(dg) {
+    var l = (dg && Array.isArray(dg.audios) ? dg.audios : []).filter(function (a) { return a && a.url && a.em; }), u = dg && dg.audio;
+    if (u && u.url && !l.some(function (a) { return a.url === u.url; })) l = l.concat(u);
+    return l.slice().sort(function (a, b) { return new Date(a.em) - new Date(b.em); });
+  }
+
   // Lista do que o Diego publicou hoje, do mais novo para o mais antigo: [{ chave, tipo, titulo, ... }].
   function itensDiego(d) {
     var dg = d && d.diego; if (!dg) return [];
     var r = [];
-    if (dg.audio) r.push({ chave: 'diego:audio:' + (dg.audio.id || dg.audio.url), tipo: 'audio', titulo: dg.audio.titulo || 'Áudio do Diego', resumo: dg.audio.resumo || null, duracaoSeg: dg.audio.duracaoSeg || null, em: dg.audio.em });
+    audiosDe(dg).forEach(function (a) { r.push({ chave: 'diego:audio:' + (a.id || a.url), tipo: 'audio', titulo: a.titulo || 'Áudio do Diego', resumo: a.resumo || null, duracaoSeg: a.duracaoSeg || null, em: a.em }); });
     (dg.textos || []).forEach(function (t) { r.push({ chave: 'diego:texto:' + t.id, tipo: 'texto', titulo: t.titulo, resumo: t.resumo || null, em: t.publicadoEm || t.criadoEm }); });
     return r.sort(function (a, b) { return new Date(b.em) - new Date(a.em); });
   }
@@ -171,5 +179,5 @@
     return null;
   }
 
-  raiz.SpotDados = { proibido: proibido, tituloClaro: tituloClaro, _juntarDiego: juntarDiego, liberado: liberado, hojeBR: hojeBR, itensDiego: itensDiego, carregar: carregar, assinar: assinar, injetar: injetar, lerMemoria: lerMemoria, gravarMemoria: gravarMemoria, aviso: aviso };
+  raiz.SpotDados = { proibido: proibido, tituloClaro: tituloClaro, _juntarDiego: juntarDiego, liberado: liberado, hojeBR: hojeBR, audiosDe: audiosDe, itensDiego: itensDiego, carregar: carregar, assinar: assinar, injetar: injetar, lerMemoria: lerMemoria, gravarMemoria: gravarMemoria, aviso: aviso };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

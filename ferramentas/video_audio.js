@@ -13,7 +13,7 @@ const SUFIXO = arg('--sufixo', '');
 
 function audiosParaFazer() {
   const lista = [], vistos = new Set();
-  const juntar = (f) => { try { const d = JSON.parse(fs.readFileSync(f, 'utf8')); if (d.audio && d.audio.url) lista.push(d.audio); } catch (e) {} };
+  const juntar = (f) => { try { const d = JSON.parse(fs.readFileSync(f, 'utf8')); for (const a of [...(Array.isArray(d.audios) ? d.audios : []), d.audio]) if (a && a.url) lista.push(a); } catch (e) {} };
   juntar(path.join(RAIZ, 'diego.json'));
   const hist = path.join(RAIZ, 'historico');
   if (fs.existsSync(hist)) fs.readdirSync(hist).filter(n => /^\d{4}-\d{2}-\d{2}\.json$/.test(n)).sort().slice(-1).forEach(n => juntar(path.join(hist, n)));

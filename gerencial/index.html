@@ -165,14 +165,14 @@ button.link{background:none;border:0;color:var(--blue);padding:0;min-height:0;fo
     <a href="conteudo/?tipo=V"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10.5 9.5v5l4-2.5z"/></svg><b>Vídeo curto</b><small>texto na tela</small></a>
   </nav>
 
-  <div class="sec"><h2>Áudio do dia</h2><span class="lab" id="audio-status"></span></div>
+  <div class="sec"><h2>Áudios do dia</h2><span class="lab" id="audio-status"></span></div>
   <div class="card" id="card-audio">
     <div class="rec">
       <button class="mic" id="mic" aria-label="Gravar áudio">
         <svg class="ic-mic" width="22" height="28" viewBox="0 0 18 22" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="1" width="8" height="13" rx="4" fill="#fff"/><path d="M1.5 10a7.5 7.5 0 0 0 15 0M9 17.5V21"/></svg>
         <svg class="ic-stop" width="22" height="22" viewBox="0 0 22 22"><rect x="2" y="2" width="18" height="18" rx="3" fill="#fff"/></svg>
       </button>
-      <div style="flex:1"><div class="tempo" id="tempo">0:00</div><div class="lab" id="rec-dica">Toque no botão vermelho para gravar. Toque de novo para parar.</div></div>
+      <div style="flex:1"><div class="tempo" id="tempo">0:00</div><div class="lab" id="rec-dica">Toque no botão vermelho para gravar. Toque de novo para parar. Pode publicar mais de um por dia.</div></div>
       <label class="btn leve" for="arquivo" style="margin:0">Escolher arquivo</label>
       <input id="arquivo" type="file" accept="audio/*" hidden>
     </div>
@@ -303,6 +303,15 @@ function apagar(caminho, sha, mensagem) { return gh('/contents/' + caminho, { me
 
 // diego.json: o que está no ar hoje. Troca de dia: guarda o anterior em historico/.
 function vazio() { return { versao: 1, data: hojeISO(), atualizadoEm: agoraISO(), audio: null, textos: [] }; }
+// 27/12 (Diego): mais de um áudio no dia. `audios` guarda todos, do mais cedo ao mais novo; `audio` é sempre o mais novo,
+// que é o que o app da loja, o relógio e o aviso leem. Dia antigo, só com `audio`, vale como um áudio.
+function audiosDe(d) {
+  const l = (d && Array.isArray(d.audios) ? d.audios : []).filter(a => a && a.url), u = d && d.audio;
+  if (u && u.url && !l.some(a => a.url === u.url)) l.push(u);
+  return l.slice().sort((a, b) => (a.em < b.em ? -1 : 1));
+}
+function porAudios(d, l) { d.audios = l; d.audio = l[l.length - 1] || null; }
+function statusAudios(d) { const l = d && d.data === hojeISO() ? audiosDe(d) : []; $('#audio-status').textContent = !l.length ? '' : l.length === 1 ? 'Áudio no ar desde ' + hora(l[0].em) : l.length + ' no ar, último ' + hora(l[l.length - 1].em); }
 async function mudarNoAr(fn, mensagem) {
   for (let tentativa = 0; tentativa < 3; tentativa++) {
     const atual = await lerJSON('diego.json');
@@ -443,20 +452,21 @@ function desenharNoAr(d) {
   const hoje = d && d.data === hojeISO();
   $('#noar-data').textContent = hoje ? 'Hoje' : '';
   const itens = [];
-  if (hoje && d.audio) itens.push({ id: 'audio', h: d.audio.em, t: (d.audio.titulo || 'Áudio') + (d.audio.duracaoSeg ? ', ' + mmss(d.audio.duracaoSeg) : '') });
+  if (hoje) audiosDe(d).forEach(a => itens.push({ id: 'audio:' + (a.id || a.url), url: a.url, h: a.em, t: (a.titulo || 'Áudio') + (a.duracaoSeg ? ', ' + mmss(a.duracaoSeg) : '') }));
   if (hoje) (d.textos || []).forEach(x => itens.push({ id: x.id, h: x.publicadoEm || x.criadoEm, t: x.titulo }));
   itens.sort((a, b) => (a.h < b.h ? 1 : -1));
-  $('#noar').innerHTML = itens.length ? itens.map(x => '<div class="linha"><div><b>' + esc(x.t) + '</b><div class="h">' + esc(hora(x.h)) + '</div></div><div class="bts">' + (x.id === 'audio' ? '<button class="leve" data-baixar="1">Baixar</button>' : '') + '<button class="perigo" data-tirar="' + esc(x.id) + '">Tirar do ar</button></div></div>').join('')
+  $('#noar').innerHTML = itens.length ? itens.map(x => '<div class="linha"><div><b>' + esc(x.t) + '</b><div class="h">' + esc(hora(x.h)) + '</div></div><div class="bts">' + (x.url ? '<button class="leve" data-baixar="' + esc(x.url) + '">Baixar</button>' : '') + '<button class="perigo" data-tirar="' + esc(x.id) + '">Tirar do ar</button></div></div>').join('')
     : '<p class="vazio">Nada no ar hoje ainda.</p>';
 }
 $('#noar').addEventListener('click', async e => {
   const bx = e.target.closest('[data-baixar]');
-  if (bx && noAr && noAr.audio) {
+  const au = bx && audiosDe(noAr).find(a => a.url === bx.dataset.baixar);
+  if (au) {
     bx.disabled = true; bx.textContent = 'Baixando…';
     try {
-      const r = await fetch(noAr.audio.url, { cache: 'no-store' }); if (!r.ok) throw new Error('arquivo não encontrado');
-      const u = noAr.audio.url.split('?')[0];
-      await entregarAudio(await r.blob(), noAr.audio.titulo, extDe('', u));
+      const r = await fetch(au.url, { cache: 'no-store' }); if (!r.ok) throw new Error('arquivo não encontrado');
+      const u = au.url.split('?')[0];
+      await entregarAudio(await r.blob(), au.titulo, extDe('', u));
     } catch (er) { aviso('Não baixou: ' + er.message, true); }
     bx.disabled = false; bx.textContent = 'Baixar'; return;
   }
@@ -464,8 +474,8 @@ $('#noar').addEventListener('click', async e => {
   if (b.dataset.certeza !== '1') { b.dataset.certeza = '1'; b.textContent = 'Confirmar'; return; }
   b.disabled = true; const id = b.dataset.tirar;
   try {
-    const d = await mudarNoAr(d => { if (id === 'audio') d.audio = null; else d.textos = (d.textos || []).filter(x => x.id !== id); }, 'Tira do ar ' + id);
-    desenharNoAr(d); aviso('Saiu do ar.');
+    const d = await mudarNoAr(d => { if (id.startsWith('audio:')) porAudios(d, audiosDe(d).filter(a => 'audio:' + (a.id || a.url) !== id)); else d.textos = (d.textos || []).filter(x => x.id !== id); }, 'Tira do ar ' + id);
+    desenharNoAr(d); statusAudios(d); aviso('Saiu do ar.');
   } catch (er) { b.disabled = false; aviso('Não deu: ' + er.message, true); }
 });
 
@@ -527,7 +537,7 @@ document.addEventListener('visibilitychange', () => {
 });
 $('#regravar').onclick = () => { limparAudio(); $('#mic').click(); };
 $('#arquivo').onchange = e => { const f = e.target.files[0]; if (!f) return; if (f.size > 40e6) { aviso('Arquivo grande demais (máximo 40 MB).', true); return; } duracao = 0; mostrarPrevia(f, f.name); $('#tempo').textContent = f.name.length > 28 ? f.name.slice(0, 26) + '…' : f.name; e.target.value = ''; };
-function limparAudio() { blob = null; $('#previa').hidden = true; $('#tempo').textContent = '0:00'; $('#rec-dica').textContent = 'Toque no botão vermelho para gravar. Toque de novo para parar.'; }
+function limparAudio() { blob = null; $('#previa').hidden = true; $('#tempo').textContent = '0:00'; $('#rec-dica').textContent = 'Toque no botão vermelho para gravar. Toque de novo para parar. Pode publicar mais de um por dia.'; }
 $('#descartar-audio').onclick = limparAudio;
 // Baixar o áudio: no celular abre o compartilhar (escolhe WhatsApp direto); no computador salva o arquivo.
 function nomeAudio(titulo, e) {
@@ -565,9 +575,9 @@ $('#publicar-audio').onclick = async () => {
     const pronto = await esperarNoSite(url);
     if (!pronto) throw new Error('o GitHub demorou para liberar o arquivo. Tente publicar de novo em alguns minutos.');
     const titulo = $('#audio-titulo').value.trim() || tituloPadrao();
-    const d = await mudarNoAr(d => { d.audio = { id: carimbo(), url, titulo, resumo: $('#audio-resumo').value.trim() || null, duracaoSeg: Math.round(duracao) || null, em: agoraISO() }; }, 'No ar: ' + titulo);
+    const d = await mudarNoAr(d => { porAudios(d, audiosDe(d).concat({ id: carimbo(), url, titulo, resumo: $('#audio-resumo').value.trim() || null, duracaoSeg: Math.round(duracao) || null, em: agoraISO() })); }, 'No ar: ' + titulo);
     desenharNoAr(d); limparAudio(); $('#audio-resumo').value = ''; $('#audio-titulo').value = '';
-    $('#audio-status').textContent = 'Áudio no ar desde ' + hora(d.audio.em);
+    statusAudios(d);
     aviso('Áudio no ar. O $pot avisa em cerca de 1 minuto.');
   } catch (er) { $('#audio-status').textContent = ''; aviso('Não publicou: ' + er.message, true); }
   trava($('#card-audio'), false); b.textContent = 'Publicar no $pot';
@@ -784,7 +794,7 @@ async function tudo() {
   try {
     const [d] = await Promise.all([lerJSON('diego.json'), carregarCaixa(), carregarConfig(), carregarVideos().catch(() => {})]);
     desenharNoAr(d.dados);
-    if (d.dados && d.dados.data === hojeISO() && d.dados.audio) $('#audio-status').textContent = 'Áudio no ar desde ' + hora(d.dados.audio.em);
+    statusAudios(d.dados);
   } catch (er) {
     if (er.status === 401 || er.status === 403) { aviso('A chave não abriu o spot-dados (pode ter vencido). Crie uma nova e cole de novo.', true); SpotSessao.sair(); try { localStorage.removeItem('spot-chave'); localStorage.removeItem(COFRE); } catch (e) {} chave = ''; chaveSolta = ''; entrar(); return; }
     aviso('Sem conexão com o GitHub: ' + er.message, true);

@@ -21,7 +21,7 @@ async function abrir(b, [w, h], o = {}) {
   const hoje = semPregao ? [] : linha(dia, M), U = o.preco || (hoje.length ? hoje[hoje.length - 1].valor : null); if (hoje.length && o.preco) hoje[hoje.length - 1].valor = o.preco;
   const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: o.dpr || (process.env.FOTOS ? 2 : 1), isMobile: o.touch == null ? w < 900 : o.touch, hasTouch: o.touch == null ? w < 900 : o.touch, serviceWorkers: 'block', reducedMotion: o.calmo ? 'reduce' : 'no-preference' });
   const J = (r, x) => ctx.route(r, q => q.fulfill({ contentType: 'application/json', body: JSON.stringify(x) }));
-  await J('**/hoje.json*', F); await J('**/diego.json*', D);
+  await J('**/hoje.json*', F); await J('**/diego.json*', D); if (o.videos) await J('**/videos.json*', { versao: 1, videos: o.videos });
   const passado = { '2026-12-18': linha('2026-12-18', 1080, 5.69), '2026-12-17': linha('2026-12-17', 1080, 5.71), '2026-12-21': linha('2026-12-21', 1080) };
   await ctx.route(/workers\.dev/, r => { const u = r.request().url(), q = (/dia=([\d-]+)/.exec(u) || [])[1]; r.fulfill({ contentType: 'application/json', body: JSON.stringify(/serie/.test(u) ? (q ? { dia: q, pontos: passado[q] || [] } : hoje.length ? { dia, pontos: hoje } : { dia: '', pontos: [] }) : {}) }); });
   await ctx.route(/goatcounter/, r => r.abort()); await ctx.route(/\.m4a|\.mp3/, r => r.abort());
