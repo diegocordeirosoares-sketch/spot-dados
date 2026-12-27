@@ -704,7 +704,7 @@ nav.vid,nav{background:color-mix(in srgb,var(--s1) 86%,transparent);box-shadow:n
 .ex9>*:not(.exf){margin-left:18px;margin-right:18px}.ex9 h3{font-size:17px;line-height:22px;font-weight:500;margin-top:24px;margin-bottom:10px}
 .exd{padding:14px 16px 16px;border-radius:18px;background:var(--s2)}.exd small{font-size:14px;color:var(--c)}.exd>div{display:flex;gap:14px;align-items:flex-start;margin-top:5px}.exd b{font-size:32px;line-height:38px;font-weight:500;letter-spacing:-.03em}.exd span{font-size:17px;line-height:22px;font-weight:500;padding-top:4px}.exd em{display:block;font-style:normal;font-size:14px;line-height:20px;font-weight:400;color:var(--c);margin-top:4px}
 .ext{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ext div{padding:11px 13px;border-radius:14px;background:rgba(0,0,0,.2)}.ext small{display:block;font-size:13px;line-height:17px;color:var(--c)}.ext b{font-size:17px;line-height:23px;font-weight:500}.ext em{font-style:normal;font-size:14px}
-.ex9 dl{display:grid;grid-template-columns:56px 1fr;gap:10px 8px;font-size:15px;line-height:21px}.ex9 dt{font-weight:500}.ex9 dd{margin:0;color:var(--c)}
+.ex9 dl{display:grid;grid-template-columns:66px 1fr;gap:10px 12px;font-size:15px;line-height:21px}.ex9 dt{font-weight:500}.ex9 dd{margin:0;color:var(--c)}
 .ex9 .jt{margin-top:12px!important;border:0;padding-bottom:4px}.tt:has(+.ex9){background:none!important;z-index:3}
 .pq9{font-size:16px;line-height:25px;color:var(--c)}.pq9 b{color:var(--t)}.exl{display:flex;align-items:center;gap:12px;width:100%;margin-top:18px;padding:8px 14px 8px 8px;border-radius:16px;background:var(--s2);text-align:left;font-size:16px;font-weight:500}.exl img{width:52px;height:52px;border-radius:11px;object-fit:cover}.exl span{flex:1}.exl small{display:block;font-size:14px;font-weight:400;color:var(--c)}
 /* tela do áudio: mesma foto, cartão da cor do app */
@@ -871,3 +871,5 @@ b,strong{font-weight:500}
 .zg .puxa .p3{position:absolute;right:6px;top:6px;z-index:2}.edt .puxa .p3{display:none}.so2 .p3{flex:none;margin:-14px -14px -14px -6px}.so2 #sot{flex:1}.so2{gap:8px}
 .so2 .p3 i{margin:0}
 @media (max-width:350px){.so2 em{display:none}}
+/* 27/12 (Diego): a seta de compartilhar o vídeo do áudio volta ao alto da tela, ao lado do X */
+.vt0{gap:10px}#venv{margin-left:auto}.vle{background:#1A2840;color:#F3F6FB}

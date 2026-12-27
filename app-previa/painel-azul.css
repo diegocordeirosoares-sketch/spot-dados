@@ -3988,3 +3988,10 @@ body.ag5 #folha .md-lado{background:#1A2840;border-color:transparent;color:#C9D6
 body.ag5 .sr-menu .sr-acoes :is(a,button):not(.leve){background:#2F6BA8;color:#fff}
 body.ag5 .sr-menu .sr-folha{background:#0F1A2C;border:1px solid rgba(200,220,250,.1)}
 body.ag5 .sr-menu :is(.sr-ic,.sr-volta){background:#1A2840}
+/* 27/12 (Diego): o play e a pausa do Story do áudio ficavam apagados dentro do botão azul */
+body.ag5 #ag3-st .st-play-bt:after{border-left-color:#F3F6FB}
+body.ag5 #ag3-st .st-play.tocando .st-play-bt:after{background:#F3F6FB;box-shadow:11px 0 0 #F3F6FB}
+/* prévia do áudio: a imagem no meio, solta do título, e só o vídeo aceso */
+body.ag5 .pe-au .pe-tit{margin-bottom:14px}
+body.ag5 .pe-au .cartao-seq{justify-content:center}
+body.ag5 .pe-au .cartao-dica{text-align:center}
