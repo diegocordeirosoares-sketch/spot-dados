@@ -886,3 +886,6 @@ b,strong{font-weight:500}
 .lamina.cheia .roda{-webkit-mask-image:linear-gradient(#000 calc(100% - 104px),transparent calc(100% - 66px));mask-image:linear-gradient(#000 calc(100% - 104px),transparent calc(100% - 66px))}:host(.larga) .lamina.cheia .roda{-webkit-mask-image:none;mask-image:none}
 @media(max-width:350px){.zp,.semv .zp{width:46px;right:0}.fh span{font-size:14px}}
 .jb9 b{font-weight:500;color:#C5CDD9}
+
+/* 27/12: enquanto o $pot fala, o nome dá lugar à frase (antes sobrava meio "Olá" atrás do balão) */
+#eu,#logo{transition:opacity .18s}.falando #eu,.falando.estreito #logo{opacity:0;pointer-events:none}

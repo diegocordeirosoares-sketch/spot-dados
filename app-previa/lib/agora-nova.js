@@ -344,7 +344,7 @@ let gira9=0;[FL,DQ].forEach(el=>el.addEventListener('wheel',e=>{if(ED||mx||Math.
 $('alca').onclick=()=>vaiF(paradaF()?0:2)}
 const mede=()=>app.style.setProperty('--bx',PAR()[0]+'px');mede();
 /* o $pot responde o "i": a taxa do dia em que a pessoa marcou só aparece quando ela pergunta */
-const fala=(t,ms=5200)=>{const f=$('fala');f.textContent=t;/* 27/12 (Diego): a frase cabe inteira entre o teto do app e a linha da taxa, em qualquer iPhone */{const a=f.offsetParent.getBoundingClientRect().top;f.style.bottom='auto';f.style.top=Math.max(4,raiz.querySelector('.zc1').getBoundingClientRect().top-f.offsetHeight-1)-a+'px'}f.classList.add('on');clearTimeout(f.t);f.t=setTimeout(()=>f.classList.remove('on'),ms);pula()};
+const fala=(t,ms=5200)=>{const f=$('fala');f.textContent=t;/* 27/12 (Diego): a frase cabe inteira entre o teto do app e a linha da taxa, em qualquer iPhone */{const a=f.offsetParent.getBoundingClientRect().top;f.style.bottom='auto';{const l=f.offsetParent.getBoundingClientRect().right-parseFloat(getComputedStyle(f).right)-raiz.querySelector('#logo img').getBoundingClientRect().right-6;f.style.maxWidth=(l<215?288:Math.min(300,l))+'px';$('zt').classList.toggle('estreito',l<215)}f.style.top=Math.max(4,raiz.querySelector('.zc1').getBoundingClientRect().top-f.offsetHeight-1)-a+'px'}const z=$('zt');f.classList.add('on');z.classList.add('falando');clearTimeout(f.t);f.t=setTimeout(()=>{f.classList.remove('on');z.classList.remove('falando')},ms);pula()};
 /* cor do bolso: verde ajuda, vermelho pesa */
 const corP=()=>Math.abs(preco-COMECO)<.0005?'var(--c)':(RECEBE?preco>COMECO:preco<COMECO)?'var(--dn)':'var(--up)';
 /* gráfico pequeno: a linha, o ponto de hoje e o preço marcado. Sem régua e sem números na lateral */

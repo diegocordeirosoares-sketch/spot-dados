@@ -18,8 +18,8 @@ const casos = [];
 for (const T of [[402, 777], [390, 844], [390, 664], [375, 553], [320, 568], [440, 870]]) casos.push(['frase do $pot ' + T.join('x'), async b => {
   for (const [n, o] of [['acompanha', { nome: 'Diego', calmo: 1 }], ['com valor e sem data', Object.assign({}, FEITO, { alertas: [5.66], conta: { data: '' } })]]) {
     const { p, ctx } = await abrir(b, T, o), ruins = [], L = new Set();
-    for (let i = 0; i < 9; i++) { await R(p, r => r.querySelector('#sp').click()); await p.waitForTimeout(430); const x = await R(p, r => { const B = s => r.querySelector(s).getBoundingClientRect(), f = B('#fala'); return { t: r.querySelector('#fala').textContent, f: [f.left, f.top, f.right, f.bottom], tx: Math.min(B('#pr').top, B('#tm').top + 3), on: r.querySelector('#fala').classList.contains('on') }; }); L.add(x.t);
-      if (!x.on || x.f[1] < 2 || x.f[0] < 2 || x.f[2] > T[0] - 2 || x.f[3] > x.tx + 1) ruins.push(x.t + ' ' + x.f.map(Math.round) + ' taxa em ' + Math.round(x.tx)); }
+    for (let i = 0; i < 9; i++) { await R(p, r => r.querySelector('#sp').click()); await p.waitForTimeout(430); const x = await R(p, r => { const B = s => r.querySelector(s).getBoundingClientRect(), f = B('#fala'); return { t: r.querySelector('#fala').textContent, f: [f.left, f.top, f.right, f.bottom], mr: +getComputedStyle(r.querySelector('#logo')).opacity > .1 ? B('#logo img').right : 0, eu: +getComputedStyle(r.querySelector('#eu')).opacity, tx: Math.min(B('#pr').top, B('#tm').top + 3), on: r.querySelector('#fala').classList.contains('on') }; }); L.add(x.t);
+      if (!x.on || x.f[1] < 2 || x.f[0] < 2 || x.f[2] > T[0] - 2 || x.f[3] > x.tx + 1 || x.f[0] < x.mr || x.eu > .1) ruins.push(x.t + ' ' + x.f.map(Math.round) + ' taxa em ' + Math.round(x.tx) + ' marca até ' + Math.round(x.mr) + ' nome ' + x.eu); }
     ok(L.size >= 3 && !ruins.length, T.join('x') + ' ' + n + ': ' + L.size + ' frases inteiras, sem passar do teto nem cobrir a taxa ' + ruins.join(' | ')); await ctx.close();
   } }]);
 for (const T of [[402, 777], [375, 667], [320, 568]]) casos.push(['$pot inteiro ' + T.join('x'), async b => {
