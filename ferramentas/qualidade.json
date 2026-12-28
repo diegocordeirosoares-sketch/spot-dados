@@ -535,6 +535,14 @@
       "web": true
     },
     {
+      "id": "vaos-agora",
+      "nome": "Agora sem espaço sobrando: texto curto dá altura ao gráfico e os vãos ficam iguais (28/12)",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-vaos-agora.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
+    },
+    {
       "id": "alerta-confiavel",
       "nome": "Alerta de preço: diz quando não chega com o app fechado, liga ou leva aos ajustes, distância e lado certo no gráfico (28/12)",
       "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-alerta-confiavel.js",
