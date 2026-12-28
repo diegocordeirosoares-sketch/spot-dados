@@ -191,9 +191,11 @@
     var curto = function (v) { return E.n > 4 || mil(v).length > 6 ? '<small>' + (US ? 'USD' : 'R$') + '</small>' + mil(v) : un(v); };
     var nomeC = REC ? 'recebimento' : 'compra', art = REC ? 'º' : 'ª', ordem = function (i) { return (i + 1) + art; };
     function ent(x) { return US ? x.usd : x.rs; }
-    function feito() { return E.ok.reduce(function (a, x) { return a + ent(x); }, 0); }
-    function falta() { return Math.max(0, o.valor - feito()); }
-    function tudo() { return falta() < Math.max(1, o.valor * .002); }
+    // a conta das compras é uma só, a mesma da Agora (lib/compras.js)
+    function soma9() { return raizJ.SpotCompras.resumo({ valor: o.valor, moeda: o.moeda, compras: E.ok }); }
+    function feito() { return soma9().comprado; }
+    function falta() { return soma9().falta; }
+    function tudo() { return !falta(); }
     function lim() { return Math.max(E.ok.length + (tudo() ? 0 : 1), Math.min(6, E.ok.length + Math.max(1, o.uteis))); }
     function acerta(novo) { // só se refaz o que falta, e as datas que a pessoa escolheu ficam
       E.n = tudo() ? E.ok.length : Math.max(E.ok.length + 1, Math.min(E.n, lim())); var f = E.n - E.ok.length, muda = E.venc !== o.venc;
@@ -204,7 +206,7 @@
     function parte() { return E.ds.length ? falta() / E.ds.length : 0; }
     function outra(v) { return US ? rs(v * o.preco) : us(v / o.preco); }
     function cot(d) { if (d >= o.hoje) return { v: o.preco, n: 'Dólar agora' }; var i = ano.length - 1; while (i >= 0 && ano[i].d > d) i--; return i >= 0 && entre(ano[i].d, d) < 8 ? { v: ano[i].v, n: 'Dólar oficial do dia (PTAX)' } : null; }
-    function media() { var a = 0, b = 0; E.ok.forEach(function (x) { a += x.rs; b += x.usd; }); return b ? a / b : 0; }
+    function media() { return soma9().medio; }
     var emDolar = function () { return US ? o.valor : o.valor / o.preco; };
 
     // ---------- gastos: em quem recebe, em reais; nos outros, na moeda do plano ----------
@@ -318,7 +320,7 @@
     function compras(p, anima) {
       var n = E.ok.length, T0 = tudo(), md = media(), m0 = n ? E.ok.reduce(function (a, x) { return a + (conta(x.rs, x.usd, x.r, REC, x.iof) || { iof: 0 }).iof; }, 0) : 0;
       p.innerHTML = '<section class="et7"><h2 class="h7">' + (REC ? 'Receber em etapas' : 'Comprar em etapas') + '<span id="vz7"></span></h2><p class="s7">' + (T0 ? (REC ? 'O dinheiro todo já entrou.' : 'Você já tem todos os dólares ' + T.dia + '.') : n ? 'Toque numa folhinha para mudar o dia ou corrigir.' : 'Arraste e veja como fica em mais vezes.') + '</p>'
-        + (n ? '<div class="rs7"><small>' + (REC ? 'Já entrou' : 'Na mão') + '</small><b>' + un(feito()) + '</b><i>' + (US ? rs(E.ok.reduce(function (a, x) { return a + x.rs; }, 0)) + (REC ? ' na conta' : ' pagos') : us(E.ok.reduce(function (a, x) { return a + x.usd; }, 0))) + '</i><small>' + (REC ? 'Cada dólar rendeu' : 'Cada dólar saiu por') + '</small><b id="md7">R$ ' + o.n3(md) + '</b><i>' + (m0 >= 1 ? (REC ? 'já sem o IOF, ' : 'com o IOF, ') + rs(m0) : REC ? 'o que caiu na conta' : 'contando tudo') + '</i></div>' : '')
+        + (n ? '<div class="rs7"><small>' + (REC ? 'Já entrou' : 'Na mão') + '</small><b>' + un(feito()) + '</b><i>' + (US ? rs(soma9().pago) + (REC ? ' na conta' : ' pagos') : us(soma9().usd)) + '</i><small>' + (REC ? 'Cada dólar rendeu' : 'Cada dólar saiu por') + '</small><b id="md7">R$ ' + o.n3(md) + '</b><i>' + (m0 >= 1 ? (REC ? 'já sem o IOF, ' : 'com o IOF, ') + rs(m0) : REC ? 'o que caiu na conta' : 'contando tudo') + '</i></div>' : '')
         + (T0 || lim() < 2 ? '' : '<div class="rg7"><input type="range" min="1" max="6" step="1" id="rg7" aria-label="Em quantas vezes"></div><div class="nu7" aria-hidden="true">' + [1, 2, 3, 4, 5, 6].map(function (i) { return '<span>' + i + '</span>'; }).join('') + '</div>') + '<div class="fo7" id="fo7"></div>'
         + (T0 ? '' : '<button class="bt7" data-reg>Registrar ' + (REC ? 'o ' : 'a ') + ordem(n) + ' ' + nomeC + '</button><p class="me7">' + (o.leImagem ? 'Mande o contrato de câmbio, em print, foto ou PDF, ou escreva os valores.' : 'Escreva quanto ' + (REC ? 'entrou' : 'saiu') + ' em reais e quantos dólares ' + (REC ? 'vieram.' : 'recebeu.')) + ' Eu faço a conta.</p>') + '<div class="cp7" id="cp7"></div></section>';
       folhas(anima); var r = $('#rg7'); if (r) r.oninput = function (e) { var v = Math.max(E.ok.length + 1, Math.min(+e.target.value, lim())); if (v === E.n) { e.target.value = v; return; } E.n = v; acerta(1); folhas(1); guarda(); abas(); };

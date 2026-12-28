@@ -188,7 +188,7 @@ parte('dois quadros no pé, Acompanhamento e o $pot que orienta', async b => {
   const R = "const R = document.querySelector('#ag5').shadowRoot, q = s => R.querySelector(s);", ev = (p, x) => p.evaluate(`(() => { ${R} return ${x}; })()`);
   for (const [n, o, re, cor] of [['de lado', { preco: 5.67 }, /De lado/, 'ld'], ['em baixa', { preco: 5.63 }, /Em baixa/, 'dn'], ['em alta', { preco: 5.7 }, /Em alta/, 'up'], ['fechado', { hora: '18:20' }, /Fechou/, '']]) {
     const { p, ctx } = await abrir(b, [390, 844], Object.assign({}, FEITO, o)), t = ajuda(p), s = await t.txt('#dq1');
-    ok(/^Dólar hoje/.test(s) && re.test(s) && (!cor || await ev(p, `q('#dq1 .tx9').classList.contains('${cor}')`)) && await t.ve('#dq1 .gd9 svg'), n + ': "' + s + '", com triângulo e gráfico');
+    ok(/^Dólar hoje/.test(s) && re.test(s) && (!cor || await ev(p, `q('#dq1 .tx9').classList.contains('${cor}')`)) && await t.ve('#dq1 img') && !await t.ve('#dq1 svg'), n + ': "' + s + '", só a foto e a palavra (28/12, Diego)');
     ok(/^Meu alerta\s*R\$ 56 mil\s*5,60?$/.test(await t.txt('#dq2')) && /R\$ 56\.000, dólar a 5,6/.test(await ev(p, `q('#dq2').getAttribute('aria-label')`)) && await t.ve('#dq2 .ve9 svg') && await t.txt('#etv') === 'Acompanhamento' && await t.ve('#etv'), n + ': alerta com o valor e os candles, e o cartão com o título');
     ok(!/^\s*(O )?dólar (está )?(de lado|em alta|em queda|fechou em)/i.test(await t.txt('#mot')) && (await t.txt('#mot')).length > 8, n + ': "Por que mexeu?" não repete o estado: ' + await t.txt('#mot')); await ctx.close();
   }

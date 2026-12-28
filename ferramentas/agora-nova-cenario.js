@@ -42,7 +42,9 @@ async function abrir(b, [w, h], o = {}) {
 }
 /* 27/12: o período do gráfico é um botão no alto; abre a lista e toca na opção (0 Hoje, 1 Semana, 2 Mês, 3 Ano). Devolve falso se a opção não existe */
 const periodo = (p, i) => p.evaluate(i => { const r = document.querySelector('#ag5').shadowRoot; r.querySelector('#sob8').click(); const o = r.querySelector('.mp8 [data-sp="' + i + '"]'); if (o) o.click(); else r.querySelector('#sob8').click(); return !!o; }, i);
-module.exports = { abrir, periodo, CONTA, FOTO, linha, ler };
+// 28/12: celular com os avisos ligados, e a tela medida de novo (o quadro Meu alerta só diz "Ativo" assim)
+const avisosLigados = async p => { await p.evaluate(() => { SpotAvisos.situacao = () => 'pode'; SpotAvisos.ligado = () => true; dispatchEvent(new Event('resize')); }); await p.waitForTimeout(500); };
+module.exports = { avisosLigados, abrir, periodo, CONTA, FOTO, linha, ler };
 if (require.main === module) (async () => {
   const { chromium } = require('playwright'), pasta = process.argv[2] || 'fotos', b = await chromium.launch(); fs.mkdirSync(pasta, { recursive: true }); process.env.FOTOS = '1';
   const TXT = 'O Fed disse que não tem pressa para cortar os juros nos EUA. O dólar ganhou força no mundo todo e aqui subiu junto. Pagar USD 10 mil ficou uns R$ 180 mais caro que ontem à tarde.';
