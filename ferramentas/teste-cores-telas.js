@@ -53,6 +53,8 @@ const FALAR = () => { const r = document.querySelector('#ag5').shadowRoot, i = r
   const b = await chromium.launch(), fila = Object.keys(TELAS).filter(k => FILTRO.test(k)), C = { conta: true, alertas: [5.6], nome: 'Diego', calmo: 1, espera: 700 };
   const um = async () => { while (fila.length) { const k = fila.shift(); try {
     const { p, ctx } = await abrir(comPorta(b), [402, 777], C); await chama(p, TELAS[k]); await p.waitForTimeout(/enviar/.test(k) ? 3500 : /\$pot/.test(k) ? 2300 : 1300);
+    // 28/12: com a máquina ocupada a folha ainda subia quando era medida; mede só depois que ela para (no máximo 6 s)
+    await Promise.race([p.evaluate(() => Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})))).then(() => {}), new Promise(f => setTimeout(f, 6000))]);
     const r = await p.evaluate(CONFERE); ok(!r.length && !p.erros.length, k + (r.length ? ': ' + r.slice(0, 4).join('; ') : '') + p.erros.join('|'));
     if (PASTA) { fs.mkdirSync(PASTA, { recursive: true }); await p.screenshot({ path: path.join(PASTA, k.replace(/[^\wÀ-ú]+/g, '-') + '.png') }); } await ctx.close();
   } catch (e) { ok(false, k + ': ' + e.message.split('\n')[0]); } } };

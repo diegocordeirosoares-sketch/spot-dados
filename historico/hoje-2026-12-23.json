@@ -1,0 +1,301 @@
+{
+  "versao": 1,
+  "edicao": {
+    "data": "2026-12-23",
+    "status": "live",
+    "rotulo": null,
+    "publicadaEm": "2026-12-23T07:10:00-03:00"
+  },
+  "feriado": false,
+  "mercadoFechado": false,
+  "destaqueEvento": "a2",
+  "cotacao": {
+    "simbolo": "USD/BRL",
+    "nome": "Dólar à vista",
+    "tipo": "à vista",
+    "valor": 5.649,
+    "casas": 3,
+    "fechamentoAnterior": 5.655,
+    "variacaoPct": null,
+    "observadoEm": "2026-12-23T17:00:00-03:00",
+    "fonte": "InfoMoney",
+    "fonteUrl": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-23122026/"
+  },
+  "resumo": "Dólar caiu 0,10%, quinta queda seguida, em dia de pouco negócio antes do Natal; IPCA-15 e inflação dos EUA vieram perto do esperado.",
+  "serie": [
+    {
+      "id": "p0904",
+      "em": "2026-12-23T09:04:00-03:00",
+      "valor": 5.655,
+      "casas": 3,
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-23122026/",
+      "evento": null
+    },
+    {
+      "id": "p1039",
+      "em": "2026-12-23T10:39:00-03:00",
+      "valor": 5.653,
+      "casas": 3,
+      "fonte": "Yahoo Finance",
+      "url": null,
+      "evento": null
+    },
+    {
+      "id": "p1501",
+      "em": "2026-12-23T15:01:00-03:00",
+      "valor": 5.648,
+      "casas": 3,
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-23122026/",
+      "evento": null
+    },
+    {
+      "id": "p1700",
+      "em": "2026-12-23T17:00:00-03:00",
+      "valor": 5.649,
+      "casas": 3,
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-23122026/",
+      "evento": null
+    }
+  ],
+  "linhaDoTempo": [
+    {
+      "id": "n1",
+      "em": "2026-12-22T12:00:00-03:00",
+      "pais": "US",
+      "titulo": "Confiança do consumidor nos EUA cai 10,2 pontos em dezembro, bem abaixo do esperado",
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-22122026/",
+      "tipo": "macro"
+    },
+    {
+      "id": "n2",
+      "em": "2026-12-22T17:05:00-03:00",
+      "pais": "BR",
+      "titulo": "Dólar fecha em queda de 0,02%, na quarta baixa seguida",
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-22122026/",
+      "tipo": "macro"
+    },
+    {
+      "id": "n3",
+      "em": "2026-12-22T20:42:00-03:00",
+      "pais": "BR",
+      "titulo": "Brasil e EUA resolvem impasse diplomático sobre embaixadores",
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/politica/brasil-e-eua-resolvem-impasse-diplomatico-e-acertam-situacao-de-embaixadores/",
+      "tipo": "policy"
+    },
+    {
+      "id": "n4",
+      "em": "2026-12-23T05:49:00-03:00",
+      "pais": "US",
+      "titulo": "Petróleo cai depois de Trump dizer que não há planos de atacar o Irã",
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/dow-jones-futuro-sobe-a-espera-de-indicador-de-inflacao-preferido-do-fed/",
+      "tipo": "macro"
+    }
+  ],
+  "agenda": [
+    {
+      "id": "a1",
+      "em": "2026-12-23T09:00:00-03:00",
+      "pais": "BR",
+      "tipo": "dados-br",
+      "titulo": "IPCA-15 de dezembro",
+      "descricao": "Prévia da inflação oficial. Economistas esperam aceleração, com a taxa em 12 meses acima de 5%.",
+      "fonte": "IBGE",
+      "resultado": {
+        "frase": "IPCA-15 subiu 0,67% em dezembro e 5,08% em 12 meses, em linha com o esperado (0,66% e 5,07%)",
+        "em": "2026-12-23T09:00:00-03:00",
+        "fonte": "IBGE"
+      }
+    },
+    {
+      "id": "a2",
+      "em": "2026-12-23T10:30:00-03:00",
+      "pais": "US",
+      "tipo": "dados-us",
+      "titulo": "EUA: inflação PCE",
+      "descricao": "Índice de preços de novembro, a medida de inflação preferida do Fed. Núcleo esperado em 3,7% em 12 meses.",
+      "fonte": "BEA",
+      "resultado": {
+        "frase": "PCE subiu 0,1% no mês e 3,8% em 12 meses (esperado 3,7%); núcleo em 3,4%, em linha",
+        "em": "2026-12-23T10:30:00-03:00",
+        "fonte": "BEA"
+      }
+    },
+    {
+      "id": "a3",
+      "em": "2026-12-23T10:30:00-03:00",
+      "pais": "US",
+      "tipo": "dados-us",
+      "titulo": "EUA: PIB, bens duráveis e auxílio-desemprego",
+      "descricao": "Leitura final do PIB do 3º trimestre (projeção de 4,3%), encomendas de bens duráveis de novembro (projeção de queda de 0,6%) e pedidos semanais de auxílio-desemprego (projeção de 190 mil).",
+      "fonte": "Governo dos EUA",
+      "resultado": {
+        "frase": "PIB do 3º tri em 4,3% (em linha); bens duráveis -1,6% (esperado -0,6%); auxílio-desemprego 181 mil (esperado 190 mil)",
+        "em": "2026-12-23T10:30:00-03:00",
+        "fonte": "Depto. do Comércio e do Trabalho dos EUA"
+      }
+    },
+    {
+      "id": "a4",
+      "em": "2026-12-23T12:00:00-03:00",
+      "pais": "US",
+      "tipo": "dados-us",
+      "titulo": "EUA: vendas de moradias novas",
+      "descricao": "Vendas de casas novas em novembro.",
+      "fonte": "Census Bureau"
+    },
+    {
+      "id": "a5",
+      "em": "2026-12-23T14:30:00-03:00",
+      "pais": "BR",
+      "tipo": "dados-br",
+      "titulo": "Fluxo cambial semanal",
+      "descricao": "Entrada e saída de dólares do país na semana, divulgadas pelo Banco Central.",
+      "fonte": "Banco Central",
+      "resultado": {
+        "frase": "Saída líquida de US$ 2,84 bilhões na semana de 14 a 18/12; no ano, entrada de US$ 22,4 bilhões",
+        "em": "2026-12-23T14:30:00-03:00",
+        "fonte": "Banco Central"
+      }
+    }
+  ],
+  "leitura": {
+    "texto": "Ontem o dólar subiu pela manhã, virou para queda à tarde e fechou em baixa de 0,02%, a quarta seguida, em dia de pouca variação. A bolsa brasileira caiu 0,86% e Nova York recuou com a lei que restringe a venda de chips à China. A confiança do consumidor nos Estados Unidos veio bem abaixo do esperado. Nesta manhã o dólar sobe um pouco no mundo, os futuros de Nova York ficam perto da estabilidade e o petróleo cai cerca de 3%, depois de Trump dizer que não planeja atacar o Irã. Brasil e Estados Unidos acertaram o impasse dos embaixadores. Hoje saem o IPCA-15, às 9h, e a inflação PCE dos Estados Unidos, às 10h30, junto com PIB, bens duráveis e auxílio-desemprego. É o último pregão antes do Natal: a B3 fecha na quinta e na sexta.",
+    "audioUrl": null
+  },
+  "fechamento": {
+    "data": "2026-12-22",
+    "itens": [
+      {
+        "id": "usd",
+        "nome": "Dólar à vista",
+        "pais": "USBR",
+        "detalhe": "Fechamento · 22/12",
+        "valor": 5.655,
+        "casas": 3,
+        "prefixo": "R$ ",
+        "variacaoPct": -0.02,
+        "minima": 5.64,
+        "maxima": 5.68,
+        "fonte": "InfoMoney",
+        "fonteUrl": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-22122026/"
+      },
+      {
+        "id": "ptax",
+        "nome": "PTAX dólar",
+        "pais": "BR",
+        "detalhe": "Venda · 22/12",
+        "valor": 5.6635,
+        "casas": 4,
+        "prefixo": "R$ ",
+        "variacaoPct": null,
+        "fonte": "Banco Central"
+      },
+      {
+        "id": "ptaxeur",
+        "nome": "PTAX euro",
+        "pais": "EU",
+        "detalhe": "Venda · 22/12",
+        "valor": 6.0622,
+        "casas": 4,
+        "prefixo": "R$ ",
+        "variacaoPct": null,
+        "fonte": "Banco Central"
+      },
+      {
+        "id": "ibov",
+        "nome": "Ibovespa",
+        "pais": "BR",
+        "detalhe": "22/12",
+        "valor": 165945,
+        "casas": 0,
+        "prefixo": "",
+        "variacaoPct": -0.86,
+        "fonte": "InfoMoney"
+      }
+    ]
+  },
+  "termometros": {
+    "hora": "6h58",
+    "fonte": "Yahoo Finance",
+    "destaque": null,
+    "itens": [
+      {
+        "id": "ewz",
+        "grupo": "agenda",
+        "nome": "EWZ",
+        "pais": "BR",
+        "detalhe": "Pré-mercado em Nova York",
+        "valor": 30.08,
+        "casas": 2,
+        "prefixo": "US$ ",
+        "variacaoPct": 0.47
+      },
+      {
+        "id": "dxy",
+        "grupo": "agenda",
+        "nome": "DXY",
+        "pais": "US",
+        "detalhe": "Às 6h58",
+        "valor": 106.25,
+        "casas": 2,
+        "variacaoPct": 0.13
+      },
+      {
+        "id": "ust10",
+        "grupo": "fora",
+        "nome": "Treasury 10 anos",
+        "pais": "US",
+        "detalhe": "Fechamento de ontem",
+        "valor": 5.01,
+        "casas": 2,
+        "sufixo": "%",
+        "variacaoPct": null
+      },
+      {
+        "id": "nqf",
+        "grupo": "fora",
+        "nome": "Nasdaq futuro",
+        "pais": "US",
+        "detalhe": "Às 6h58",
+        "valor": 27807,
+        "variacaoPct": -0.03,
+        "casas": 0
+      }
+    ]
+  },
+  "fontes": [
+    {
+      "nome": "InfoMoney",
+      "sobre": "Fechamento do dólar em 22/12",
+      "hora": "fechamento",
+      "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-22122026/"
+    },
+    {
+      "nome": "Banco Central",
+      "sobre": "PTAX de 22/12",
+      "hora": "6h58",
+      "url": "https://www.bcb.gov.br/estabilidadefinanceira/historicocotacoes"
+    },
+    {
+      "nome": "Yahoo Finance",
+      "sobre": "Termômetros",
+      "hora": "6h58",
+      "url": "https://finance.yahoo.com/"
+    },
+    {
+      "nome": "InfoMoney",
+      "sobre": "Agenda do dia",
+      "hora": "6h23",
+      "url": "https://www.infomoney.com.br/mercados/inflacao-pce-pib-eua-ipca-15-agenda-23122026/"
+    }
+  ],
+  "observacoes": [],
+  "atualizadoEm": "2026-12-23T17:51:21-03:00"
+}

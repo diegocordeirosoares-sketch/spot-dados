@@ -5246,7 +5246,7 @@
     r.sig = (r.exp ? r.exp.id : '') + '|' + (r.audio ? r.audio.id : ''); r.viu = r.sig === '|' || vistosAg5().sig === r.sig;
     // a pessoa: conta, aviso, histórico e checklist
     var v = contaAg5(), ra = v ? null : rascunhoAg5(); r.conta = null; r.rascunho = null;
-    var doDia = function (em) { return F.dataISO(new Date(em || Date.now()).toISOString()) === hoje; }, monta = function (x) { var n = doDia(x.em); return { id: x.id || '', valor: x.valor, moeda: x.moeda === 'BRL' ? 'BRL' : 'USD', data: x.data || '', semData: !!x.semData, cot: x.cotAnotada || c.valor, novo: n, ini: n ? 'hoje' : quandoAnotou(x.em), serie: x.cotAnotada && !n ? serieContaAg5(x, d) : null }; };
+    var doDia = function (em) { return F.dataISO(new Date(em || Date.now()).toISOString()) === hoje; }, monta = function (x) { var n = doDia(x.em); return { id: x.id || '', valor: x.valor, moeda: x.moeda === 'BRL' ? 'BRL' : 'USD', data: x.data || '', semData: !!x.semData, cot: x.cotAnotada || c.valor, novo: n, desde: F.dataISO(new Date(x.em || Date.now()).toISOString()), ini: n ? 'hoje' : quandoAnotou(x.em), serie: x.cotAnotada && !n ? serieContaAg5(x, d) : null }; };
     if (v) { r.conta = monta(v); r.conta.rotulo = rotuloAg5(v); } else if (ra && ra.valor) { r.rascunho = monta({ valor: ra.valor, moeda: ra.moeda, data: ra.data, semData: ra.semData, cotAnotada: ra.cot, em: ra.em }); r.rascunho.rotulo = ''; }
     r.tck = v ? tipoCheck(v) : 'paga'; r.feitos = v ? lerChecks()[v.id || v.data] || {} : {};
     var al = alertas().map(function (x) { return x.valor; }).sort(function (a, b) { return Math.abs(a - c.valor) - Math.abs(b - c.valor); }), bt = batidosHoje().pop(); r.alertas = al; r.alerta = al.length ? al[0] : null;
