@@ -5343,7 +5343,10 @@
     avisos: function () { var A = window.SpotAvisos, s = A ? A.situacao() : ''; return { pode: s === 'pode', negado: s === 'bloqueado', ligado: !!(A && A.ligado()), textos: !!(A && A.textos()), ajustes: !!(A && A.nativo), hist: histAlertas().filter(function (x) { return x && x.valor; }).map(function (x) { var em = x.em || (x.vistoEm && new Date(x.vistoEm).toISOString()); return { v: x.valor, q: em ? 'em ' + dataBR(F.dataISO(em)) + ', ' + horaAg5(em) : '' }; }) }; },
     ajustes: function () { if (window.SpotAvisos) SpotAvisos.abrirAjustes(); },
     avisarTextos: function (on) { var A = window.SpotAvisos; if (!A) return Promise.resolve(false); return Promise.resolve(A.ligado() ? A.trocarTextos(on, alertas()) : A.ligar(alertas(), on)).then(function () { return true; }, function () { return false; }); },
-    marcar: function (k, sim) { var v = contaAg5(); if (v) marcarCheck(v.id || v.data, k, sim); }
+    marcar: function (k, sim) { var v = contaAg5(); if (v) marcarCheck(v.id || v.data, k, sim); },
+    // 28/12: taxas de hoje no calendário e o que a pessoa marcou no plano da viagem (só no aparelho; vale para a conta aberta)
+    taxas: function () { var j = jurosAtuais(); return { selic: j.selic, fed: j.fed.replace('–', ' a ') }; },
+    viagem: function (e) { var v = contaAg5(), x = null; if (!v) return null; try { if (e) localStorage.setItem('spot-viagem', JSON.stringify(Object.assign({ id: v.id }, e))); else x = JSON.parse(localStorage.getItem('spot-viagem')); } catch (er) {} return x && x.id === v.id && Array.isArray(x.ok) && Array.isArray(x.ds) ? x : null; }
   };
   // telas largas (iPad, Duo aberto e Mac): a Mesa com a lista e a leitura lado a lado e a Agenda com um dia por coluna
   var MESA_DIA_AG5 = null;

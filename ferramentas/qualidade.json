@@ -536,8 +536,16 @@
     },
     {
       "id": "calendario",
-      "nome": "Plano: calendário de feriados Brasil, EUA e China, dias úteis, ano inteiro e imagem (27/12)",
+      "nome": "Calendário separado do plano: feriados Brasil, EUA e China, decisões de juros com a Europa, ano e imagens (28/12)",
       "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-calendario.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
+    },
+    {
+      "id": "viagem",
+      "nome": "Plano da viagem: bilhete, compra em etapas e passaporte com carimbos (28/12)",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-viagem.js",
       "nivel": "critico",
       "area": "telas",
       "web": true
