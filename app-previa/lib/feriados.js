@@ -35,6 +35,8 @@
       ['2027-05-01', '2027-05-05', 'Dia do Trabalho'], ['2027-06-09', '2027-06-09', 'Festival do Barco-Dragão'], ['2027-09-15', '2027-09-15', 'Festival do Meio do Outono'],
       ['2027-10-01', '2027-10-07', 'Dia Nacional (Semana Dourada)']]
   };
+  // fins de semana em que a China trabalha para compensar (mesmo comunicado; conferido em duas fontes em 27/12/2026)
+  var CHINA_REPOE = { 2027: ['2027-01-31', '2027-02-14', '2027-05-08', '2027-09-26', '2027-10-09'] };
   function china(y) { return (CHINA[y] || []).map(function (x) { return { ini: x[0], fim: x[1], nome: x[2] }; }); }
   // feriados que tocam o intervalo [de, ate] (datas AAAA-MM-DD), em ordem de data
   function entre(de, ate) {
@@ -51,5 +53,16 @@
     return j;
   }
   function eFeriado(data, pais) { return entre(data, data).some(function (f) { return f.pais === pais; }); }
-  raiz.SpotFeriados = { entre: entre, eFeriado: eFeriado, temChina: function (y) { return !!CHINA[y]; } };
+  // dia útil de cada país: Brasil (bancos), EUA (Federal Reserve) e China (com os dias de reposição)
+  function util(data, pais) {
+    if (pais === 'CN' && (CHINA_REPOE[+data.slice(0, 4)] || []).indexOf(data) >= 0) return true;
+    var w = new Date(data + 'T12:00:00Z').getUTCDay(); return w !== 0 && w !== 6 && !eFeriado(data, pais);
+  }
+  // quantos dias do intervalo [de, ate] são úteis em TODOS os países pedidos
+  function uteis(de, ate, paises) {
+    var n = 0; for (var t = Date.parse(de + 'T12:00:00Z'), f = Date.parse(ate + 'T12:00:00Z'); t <= f; t += 864e5) { var d = iso(t); if ([].concat(paises).every(function (p) { return util(d, p); })) n++; }
+    return n;
+  }
+  raiz.SpotFeriados = { util: util, uteis: uteis, repoe: function (y) { return CHINA_REPOE[y] || []; }, china: function (y) { return !!CHINA_REPOE[y]; },
+    entre: entre, eFeriado: eFeriado, temChina: function (y) { return !!CHINA[y]; } };
 })(typeof window !== 'undefined' ? window : globalThis);

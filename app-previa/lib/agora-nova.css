@@ -912,3 +912,8 @@ b,strong{font-weight:500}
 .soa .zh{padding-bottom:14px!important}.so .so2{margin-bottom:10px}#sot,.so2 em{white-space:nowrap}
 .zt .pi8{position:relative;display:inline-flex;align-items:center;gap:8px;height:32px;margin:-6px 4px -6px -6px;padding:0 12px 0 14px;border:0;border-radius:16px;background:var(--s2);color:var(--t);font:500 15px/20px Manrope,system-ui,sans-serif;cursor:pointer}.pi8 b{font-weight:500}.pi8 svg{width:11px;height:7px;color:#A9C8F5;transition:transform .16s}.pi8[aria-expanded=true] svg{transform:rotate(180deg)}.pi8:after{content:"";position:absolute;inset:-6px}
 .m3.mp8{width:190px;transform-origin:0 0}.m3.mp8 button{width:100%;height:46px;justify-content:space-between;padding:0 18px}.mp8 svg{width:18px;height:18px;color:#A9C8F5;visibility:hidden}.mp8 [aria-checked=true] svg{visibility:visible}
+/* 27/12 (Diego): o calendário na aba Plano; no iPad e no computador ele ocupa a coluna da direita */
+#larga>#plano:not(:has(.pvz))>.co9{grid-column:1!important}#larga>#plano:not(:has(.pvz))>#cal9{grid-column:2!important;grid-row:1/span 3}#larga>#plano:not(:has(.pvz)){grid-template-rows:auto auto 1fr}#larga>#plano #cal9 .cal8{margin-top:0}
+@media(max-width:350px){.pd9{font-size:13.500px}}
+#larga>#plano:not(:has(.pvz)){grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+@media(max-width:800px){#larga>#plano:not(:has(.pvz)){grid-template-columns:minmax(0,1fr)!important;grid-template-rows:none}#larga>#plano:not(:has(.pvz))>#cal9{grid-column:1!important;grid-row:auto}#larga>#plano #cal9 .cal8{margin-top:18px}}

@@ -533,6 +533,14 @@
       "nivel": "critico",
       "area": "telas",
       "web": true
+    },
+    {
+      "id": "calendario",
+      "nome": "Plano: calendário de feriados Brasil, EUA e China, dias úteis, ano inteiro e imagem (27/12)",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-calendario.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
     }
   ]
 }
