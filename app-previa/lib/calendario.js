@@ -9,7 +9,7 @@
   var F = raizJ.SpotFeriados, PS = ['BR', 'US', 'CN'], NOME = { BR: 'Brasil', US: 'EUA', CN: 'China' }, COR = { BR: '#2E8F5E', US: '#3F76C4', CN: '#C94B3F' }, TODOS = ['BR', 'US', 'CN', 'EU'], AZ = '#6FA8DC';
   NOME.EU = 'Europa'; var BC = { BR: 'Copom', US: 'Fed', EU: 'BCE' }, TX = { BR: 'Selic', US: 'Juros dos EUA', EU: 'Juros da Europa' };
   var MES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'], SEM = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'], S1 = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
-  var E = { y: 0, m: 0, p: null, d: null }; // mês à vista, país escolhido (null = os três) e dia tocado
+  var E = { y: 0, m: 0, fora: {}, d: null }; // mês à vista, lugares desligados e dia tocado
   function dd(n) { return (n < 10 ? '0' : '') + n; }
   function iso(y, m, d) { return y + '-' + dd(m + 1) + '-' + dd(d); }
   function soma(d, n) { return new Date(Date.parse(d + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10); }
@@ -49,7 +49,7 @@
     + '.di8.hj8>b:after{content:"";position:absolute;bottom:3px;width:16px;height:2px;border-radius:1px;background:var(--t)}.di8.ap8{opacity:.28}'
     + '.di8 .fx8{position:absolute;left:0;right:0;top:0;bottom:0;background:'+COR.CN+';opacity:.5}.fx8.a8{left:2px!important;border-radius:12px 0 0 12px}.fx8.z8{right:2px!important;border-radius:0 12px 12px 0}.fx8.a8.z8{border-radius:12px}.di8.cn8>b{color:#fff;font-weight:650}'
     + '.di8.to8>b{animation:to8 .5s cubic-bezier(.3,1.700,.5,1)}@keyframes to8{40%{transform:scale(1.180) rotate(-4deg)}}@keyframes cai8{0%{opacity:0;transform:translateY(-40px) rotate(-12deg) scale(1.400)}60%{opacity:1}100%{opacity:1;transform:none}}.cai8 .mk8>b{animation:cai8 .5s cubic-bezier(.25,1.350,.45,1) both;animation-delay:calc(var(--i)*60ms + .08s)}'
-    + '.ch8{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 12px}.ch8 button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;height:40px;border-radius:20px;background:var(--s2);color:var(--t);font-size:13.500px;font-weight:500;transition:opacity .2s}.ch8.so8 button:not(.on){opacity:.42}.ch8 .on{box-shadow:inset 0 0 0 1.500px '+AZ+'}'
+    + '.ch8{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 12px}.ch8 button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;height:40px;border-radius:20px;background:var(--s2);color:var(--t);font-size:13.500px;font-weight:500;transition:opacity .2s}.ch8 button:not(.on){opacity:.45;background:none;box-shadow:inset 0 0 0 1px var(--ln)}.ch8 .on{box-shadow:inset 0 0 0 1.500px '+AZ+'}'
     + '.lg8{display:flex;justify-content:center;gap:20px;margin:12px 0 0;font-size:13px;line-height:18px;color:var(--c)}.lg8 span{display:flex;align-items:center;gap:7px}.lg8 i{width:18px;height:18px;border-radius:6px;font:700 11px/18px ManropeV,Manrope,sans-serif;text-align:center;color:#A9C9EA}.lg8 i:not(.v){background:linear-gradient(115deg,'+COR.BR+' 33%,'+COR.US+' 33% 66%,'+COR.CN+' 66%)}.lg8 .v{box-shadow:inset 0 0 0 1.500px '+AZ+'}'
     + '.ut8{margin:26px 0 0;padding:13px 0 0;border-top:1px solid var(--ln);font-size:14px;line-height:20px;color:var(--c)}.ut8 p{margin:0;display:flex;flex-wrap:wrap;gap:2px 14px}.ut8 b{color:var(--t);font-weight:500}.ut8 p span{white-space:nowrap}'
     + '.ent8{position:absolute;inset:0;z-index:2;border-radius:22px;overflow:hidden;pointer-events:none}.ent8>.fol8{box-shadow:none;height:100%;box-sizing:border-box}.rolo8{position:absolute;z-index:3;left:-5px;right:-5px;top:0;height:46px;border-radius:12px/23px;background:linear-gradient(#0E182B,#33486E 22%,#4B638D 38%,#223354 66%,#0C1526);box-shadow:0 16px 22px -4px rgba(0,0,0,.6);pointer-events:none}'
@@ -67,10 +67,16 @@
 
   // ---------- a folhinha do mês ----------
   function uteisDe(y, m, p) { var x = F.uteis(iso(y, m == null ? 0 : m, 1), m == null ? iso(y, 11, 31) : iso(y, m, dias(y, m)), p); return p === 'CN' && !F.temChina(y) ? null : x; }
-  function chips() { return '<div class="ch8' + (E.p ? ' so8' : '') + '" role="group" aria-label="Ver só um lugar">' + TODOS.map(function (p) { return '<button data-p8="' + p + '" class="' + (E.p === p ? 'on' : '') + '" aria-pressed="' + (E.p === p) + '">' + band(p, 18) + NOME[p] + '</button>'; }).join('') + '</div>'; }
+  // os lugares marcados: todos no começo; cada toque liga ou desliga um, e o último não sai
+  function ve(p) { return !E.fora[p]; }
+  function marcados(l) { return l.filter(ve); }
+  function troca(p, o) { if (ve(p) && marcados(TODOS).length === 1) { if (o.diz) o.diz('Deixe pelo menos um marcado.'); return false; } if (ve(p)) E.fora[p] = 1; else delete E.fora[p]; return true; }
+  function ondeF() { var l = marcados(PS).map(function (p) { return { BR: 'no Brasil', US: 'nos EUA', CN: 'na China' }[p]; }); return l.length === PS.length ? ' nos três países' : ' ' + l.join(' nem '); }
+  function ondeJ() { var l = marcados(['BR', 'US', 'EU']); return l.length === 1 ? ' do ' + BC[l[0]] : ''; }
+  function chips() { return '<div class="ch8" role="group" aria-label="Lugares que aparecem no calendário">' + TODOS.map(function (p) { return '<button data-p8="' + p + '" class="' + (ve(p) ? 'on' : '') + '" aria-pressed="' + ve(p) + '">' + band(p, 18) + NOME[p] + '</button>'; }).join('') + '</div>'; }
   var LEG = '<div class="lg8"><span><i></i>Feriado</span><span><i class="v">%</i>Decisão de juros</span></div>';
-  function vistos(d) { return doDia(d).filter(function (f) { return !E.p || f.pais === E.p; }); }
-  function jurosDe(d, o) { return (o.juros[d] || []).filter(function (p) { return !E.p || p === E.p; }); }
+  function vistos(d) { return doDia(d).filter(function (f) { return ve(f.pais); }); }
+  function jurosDe(d, o) { return (o.juros[d] || []).filter(function (p) { return ve(p); }); }
   function celula(y, m, d, o, k) {
     var x = iso(y, m, d), fs = vistos(x), long = fs.filter(function (f) { return f.fim > f.ini && f.pais === 'CN'; })[0], js = jurosDe(x, o), w = sem(x), s = '';
     if (long) s = '<i class="fx8' + (x === long.ini || !w || d === 1 ? ' a8' : '') + (x === long.fim || w === 6 || d === dias(y, m) ? ' z8' : '') + '"></i>';
@@ -104,16 +110,16 @@
   function data8(d, fim, cls, bg) { var a = +d.slice(8), b = fim && fim !== d ? +fim.slice(8) : 0; return '<span class="dt8' + (cls ? ' ' + cls : '') + (b ? ' lo8' : '') + '"' + (bg ? ' style="background:' + bg + '"' : '') + '>' + a + (b ? ' a ' + b : '') + '<u>' + ABR[sem(d)] + (b ? ' a ' + ABR[sem(fim)] : '') + '</u></span>'; }
   function itens(y, m, o) {
     var a = iso(y, m, 1), z = iso(y, m, dias(y, m)), fe = [], ju = [];
-    if (E.p !== 'EU') junta(F.entre(a, z).filter(function (f) { return !E.p || f.pais === E.p; })).forEach(function (u) { var l = linhaDe(u); if (l.fim >= o.hoje) fe.push({ d: u.ini, h: data8(u.ini < a ? a : u.ini, l.fim > z ? z : l.fim, '', fundo(u.fs)), t: l.t, s: l.ps.map(function (p) { return band(p, 15); }).join('') + (l.s.charAt(0).toUpperCase() + l.s.slice(1)) }); });
-    if (!E.p || E.p === 'CN') F.repoe(y).forEach(function (d) { if (d >= a && d <= z && d >= o.hoje) fe.push({ d: d, h: data8(d, '', 'x'), t: 'China trabalha no ' + SEM[sem(d)].toLowerCase(), s: band('CN', 15) + 'Para compensar o feriado' }); });
+    if (marcados(PS).length) junta(F.entre(a, z).filter(function (f) { return ve(f.pais); })).forEach(function (u) { var l = linhaDe(u); if (l.fim >= o.hoje) fe.push({ d: u.ini, h: data8(u.ini < a ? a : u.ini, l.fim > z ? z : l.fim, '', fundo(u.fs)), t: l.t, s: l.ps.map(function (p) { return band(p, 15); }).join('') + (l.s.charAt(0).toUpperCase() + l.s.slice(1)) }); });
+    if (ve('CN')) F.repoe(y).forEach(function (d) { if (d >= a && d <= z && d >= o.hoje) fe.push({ d: d, h: data8(d, '', 'x'), t: 'China trabalha no ' + SEM[sem(d)].toLowerCase(), s: band('CN', 15) + 'Para compensar o feriado' }); });
     Object.keys(o.juros).sort().forEach(function (d) { if (d >= a && d <= z && d >= o.hoje) jurosDe(d, o).forEach(function (p) { ju.push({ d: d, h: data8(d, '', 'v'), t: BC[p], s: band(p, 15) + NOME[p], x: o.taxas[p] ? o.taxas[p] + '<small>hoje</small>' : '' }); }); });
     var c = function (p, q) { return p.d < q.d ? -1 : p.d > q.d ? 1 : 0; }; return { fe: fe.sort(c), ju: ju.sort(c) };
   }
   function linhas(L) { return L.map(function (x) { return '<button class="ln8" data-l8="' + x.d + '">' + x.h + '<div>' + x.t + '<small>' + x.s + '</small></div>' + (x.x ? '<span class="tx8">' + x.x + '</span>' : '') + '</button>'; }).join(''); }
   function lista(y, m, o) {
-    var L = itens(y, m, o), resto = o.hoje.slice(0, 7) === iso(y, m, 1).slice(0, 7) ? ' até o fim do mês' : ' em ' + MES[m].toLowerCase(), us = PS.filter(function (p) { return !E.p || E.p === p || E.p === 'EU'; });
-    return (E.p === 'EU' ? '' : '<h3>Feriados</h3>' + (linhas(L.fe) || '<p class="nd8">Nenhum' + (E.p ? ' ' + { BR: 'no Brasil', US: 'nos EUA', CN: 'na China' }[E.p] : ' nos três países') + resto + '.</p>'))
-      + (E.p === 'CN' ? '' : '<h3>Decisões de juros</h3>' + (linhas(L.ju) || '<p class="nd8">Nenhuma' + (E.p ? ' do ' + BC[E.p] : '') + resto + '.</p>'))
+    var L = itens(y, m, o), resto = o.hoje.slice(0, 7) === iso(y, m, 1).slice(0, 7) ? ' até o fim do mês' : ' em ' + MES[m].toLowerCase(), us = marcados(PS).length ? marcados(PS) : PS;
+    return (!marcados(PS).length ? '' : '<h3>Feriados</h3>' + (linhas(L.fe) || '<p class="nd8">Nenhum' + ondeF() + resto + '.</p>'))
+      + (!marcados(['BR', 'US', 'EU']).length ? '' : '<h3>Decisões de juros</h3>' + (linhas(L.ju) || '<p class="nd8">Nenhuma' + ondeJ() + resto + '.</p>'))
       + '<div class="ut8"><p><span>Dias úteis em ' + MES[m].toLowerCase() + '</span>' + us.map(function (p) { var n = uteisDe(y, m, p); return n == null ? '' : '<span>' + NOME[p] + ' <b>' + n + '</b></span>'; }).join('') + '</p></div>';
   }
 
@@ -147,7 +153,7 @@
       if (moveu) return; var b = e.target.closest('button'); if (!b) return; var z = b.dataset;
       if (z.v8) return vira(+z.v8);
       if ('s8' in z) { if (o.conta) o.conta('calendario/enviou-mes'); return enviar('mes', E.y, E.m, o); }
-      if (z.p8) { E.p = E.p === z.p8 ? null : z.p8; pinta(1); return; }
+      if (z.p8) { if (troca(z.p8, o)) pinta(1); return; }
       if ('a8' in z) { if (o.conta) o.conta('calendario/ano'); return telaAno(el.getRootNode(), Object.assign({}, o, { abre: function (y, m) { E.y = y; E.m = m; pinta(1); var r = q('.cal8'); if (r.scrollIntoView) r.scrollIntoView({ block: 'start' }); }, fechou: function () { pinta(0); var x = q('[data-a8]'); if (x) x.focus({ preventScroll: true }); } })); }
       if (z.d8) { toca(z.d8); var alvo = [].filter.call(el.querySelectorAll('[data-l8]'), function (l) { return doDia(z.d8).some(function (f) { return f.ini <= z.d8 && l.dataset.l8 <= z.d8 && (l.dataset.l8 >= f.ini || l.dataset.l8.slice(8) === '01'); }) || l.dataset.l8 === z.d8; })[0]; if (o.diz) o.diz(frase(z.d8, o)); if (alvo && alvo.animate && !o.calmo) alvo.animate([{ background: 'rgba(200,220,250,.16)' }, { background: 'transparent' }], { duration: 1100 }); return; }
       if (z.l8) toca(z.l8);
@@ -169,16 +175,16 @@
   function datasDe(p, y, o) { return Object.keys(o.juros).sort().filter(function (d) { return +d.slice(0, 4) === y && o.juros[d].indexOf(p) >= 0; }).map(function (d) { return d.slice(8) + '/' + d.slice(5, 7); }).join(', '); }
   function mini(y, m, o) {
     var s = '', v = sem(iso(y, m, 1)); for (var d = 1; d <= dias(y, m); d++) { var x = iso(y, m, d), fs = vistos(x), js = jurosDe(x, o), c = (fds(x) ? 'f ' : '') + (fs.length ? 'h ' : '') + (js.length ? 'j ' : '') + (x === o.hoje ? 't' : ''); s += '<i' + (c ? ' class="' + c.trim() + '"' : '') + (fs.length ? ' style="background:' + fundo(fs) + '"' : '') + '>' + d + '</i>'; }
-    return '<button class="mm8" data-m8="' + m + '"><span>' + MES[m].slice(0, 3) + '<em>' + uteisDe(y, m, E.p && E.p !== 'EU' ? E.p : 'BR') + ' úteis</em></span><div class="mg8">' + (v ? '<i style="grid-column:span ' + v + '"></i>' : '') + s + '</div></button>';
+    return '<button class="mm8" data-m8="' + m + '"><span>' + MES[m].slice(0, 3) + '<em>' + uteisDe(y, m, marcados(PS)[0] || 'BR') + ' úteis</em></span><div class="mg8">' + (v ? '<i style="grid-column:span ' + v + '"></i>' : '') + s + '</div></button>';
   }
   function telaAno(r, o) {
     var y = ano(o.hoje), T = document.createElement('div'); T.className = 'an8'; T.setAttribute('role', 'dialog'); T.setAttribute('aria-modal', 'true'); T.setAttribute('aria-label', 'Calendário de ' + y);
     function pinta() {
-      var q = E.p && E.p !== 'EU' ? E.p : 'BR', s = ''; for (var m = 0; m < 12; m++) s += mini(y, m, o);
-      var L = F.entre(iso(y, 0, 1), iso(y, 11, 31)).filter(function (f) { return !E.p || f.pais === E.p; });
+      var q = marcados(PS)[0] || 'BR', s = ''; for (var m = 0; m < 12; m++) s += mini(y, m, o);
+      var L = F.entre(iso(y, 0, 1), iso(y, 11, 31)).filter(function (f) { return ve(f.pais); });
       T.innerHTML = '<div><div class="tp8"><h1>' + y + '</h1><button data-e8 aria-label="Compartilhar o calendário">' + ENV + '</button><button data-x8 aria-label="Fechar"><svg width="15" height="15" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.600" stroke-linecap="round" aria-hidden="true"><path d="M2.500 2.500l7 7M9.500 2.500l-7 7"/></svg></button></div>' + chips() + LEG + '<div class="ms8">' + s + '</div>'
-        + (E.p === 'EU' ? '' : '<h2>Feriados</h2>' + junta(L).map(function (u) { var l = linhaDe(u); return '<div class="ln8">' + data8(u.ini, l.fim, '', fundo(u.fs)) + '<div>' + l.t + '<small>' + l.ps.map(function (p) { return band(p, 15); }).join('') + (l.s.charAt(0).toUpperCase() + l.s.slice(1)) + '</small></div><em>' + MES[+u.ini.slice(5, 7) - 1].toLowerCase() + '</em></div>'; }).join(''))
-        + (E.p === 'CN' ? '' : '<h2>Decisões de juros</h2>' + ['BR', 'US', 'EU'].filter(function (p) { return !E.p || E.p === p; }).map(function (p) { return '<div class="jl8">' + band(p, 26) + '<div><b>' + BC[p] + ', ' + NOME[p] + (o.taxas[p] ? '. Hoje em ' + o.taxas[p] : '') + '</b>' + datasDe(p, y, o) + '</div></div>'; }).join(''))
+        + (!marcados(PS).length ? '' : '<h2>Feriados</h2>' + junta(L).map(function (u) { var l = linhaDe(u); return '<div class="ln8">' + data8(u.ini, l.fim, '', fundo(u.fs)) + '<div>' + l.t + '<small>' + l.ps.map(function (p) { return band(p, 15); }).join('') + (l.s.charAt(0).toUpperCase() + l.s.slice(1)) + '</small></div><em>' + MES[+u.ini.slice(5, 7) - 1].toLowerCase() + '</em></div>'; }).join(''))
+        + (!marcados(['BR', 'US', 'EU']).length ? '' : '<h2>Decisões de juros</h2>' + ['BR', 'US', 'EU'].filter(ve).map(function (p) { return '<div class="jl8">' + band(p, 26) + '<div><b>' + BC[p] + ', ' + NOME[p] + (o.taxas[p] ? '. Hoje em ' + o.taxas[p] : '') + '</b>' + datasDe(p, y, o) + '</div></div>'; }).join(''))
         + '<div class="ut8"><p><span>Dias úteis no ano</span>' + PS.map(function (p) { return '<span>' + NOME[p] + ' <b>' + uteisDe(y, null, p) + '</b></span>'; }).join('') + '</p><p>Em cada mês, os dias úteis ' + { BR: 'do Brasil', US: 'dos EUA', CN: 'da China' }[q] + '.</p></div>'
         + '<div class="di">Brasil: dias sem expediente bancário. EUA: calendário do Federal Reserve. China: calendário oficial, com os fins de semana em que ela trabalha para compensar. Conteúdo informativo.</div></div>';
     }
@@ -186,7 +192,7 @@
     function tecla(e) { if (e.key === 'Escape') { e.stopPropagation(); fecha(); } }
     T.onclick = function (e) {
       var b = e.target.closest('button'); if (!b) return; var z = b.dataset;
-      if (z.p8) { E.p = E.p === z.p8 ? null : z.p8; var s = T.scrollTop; pinta(); T.scrollTop = s; }
+      if (z.p8) { if (!troca(z.p8, o)) return; var s = T.scrollTop; pinta(); T.scrollTop = s; }
       else if ('x8' in z) fecha();
       else if ('e8' in z) { if (o.conta) o.conta('calendario/enviou'); enviar('ano', y, 0, o); }
       else if (z.m8 && iso(y, +z.m8, 28) >= o.hoje.slice(0, 8) + '01') { fecha(); if (o.abre) o.abre(y, +z.m8); }
@@ -201,8 +207,8 @@
   function svgImg(s) { return img('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s)); }
   function spotDorme() { try { var D = raizJ.SpotDesenho, sv = new DOMParser().parseFromString(D.svg('ca-'), 'image/svg+xml').documentElement; D.aplicar(sv, 'ca-', { olhos: 'sleep', etiqueta: null, legenda: '' }); return svgImg(new XMLSerializer().serializeToString(sv)); } catch (e) { return Promise.resolve(null); } }
   function imagem(tipo, y, m, o) {
-    o = Object.assign({ juros: {}, taxas: {}, hoje: '0' }, o || {}); var guarda = E.p; E.p = null; // a imagem leva sempre todos os lugares
-    var it = tipo === 'mes' ? itens(y, m, Object.assign({}, o, { hoje: '0' })) : null, ju = o.juros; E.p = guarda;
+    o = Object.assign({ juros: {}, taxas: {}, hoje: '0' }, o || {}); var guarda = E.fora; E.fora = {}; // a imagem leva sempre todos os lugares
+    var it = tipo === 'mes' ? itens(y, m, Object.assign({}, o, { hoje: '0' })) : null, ju = o.juros; E.fora = guarda;
     return Promise.all(TODOS.map(function (p) { return svgImg(band(p, 96, 1)); }).concat(img(o.marca || 'imagens/agora/marca-mesa.png'), spotDorme(), document.fonts ? Promise.all(['500 30px ManropeV', '700 30px ManropeV'].map(function (f) { return document.fonts.load(f).catch(function () {}); })) : 0)).then(function (R) {
       var c = document.createElement('canvas'), W = c.width = 1080, X = 68, x = c.getContext('2d'), B = {}; c.height = 1920; TODOS.forEach(function (p, i) { B[p] = R[i]; });
       var g = x.createLinearGradient(0, 0, 0, 1920); g.addColorStop(0, '#101B30'); g.addColorStop(1, '#060A13'); x.fillStyle = g; x.fillRect(0, 0, W, 1920);
@@ -243,5 +249,5 @@
       var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = f.name; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
     });
   }
-  raizJ.SpotCalendario = { folha: folha, ano: telaAno, imagem: imagem, enviar: enviar, frase: frase, estado: E, zera: function () { E.y = 0; E.p = null; } };
+  raizJ.SpotCalendario = { folha: folha, ano: telaAno, imagem: imagem, enviar: enviar, frase: frase, estado: E, zera: function () { E.y = 0; E.fora = {}; } };
 })(typeof window !== 'undefined' ? window : globalThis);

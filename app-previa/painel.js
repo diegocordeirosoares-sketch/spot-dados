@@ -5074,6 +5074,19 @@
     var bate = function (comQuem) { return Object.keys(OBJ_AG5).filter(function (k) { var x = OBJ_AG5[k]; return k !== 'Outro recebimento' && x[1] === o && x[2] === l && (!comQuem || x[0] === q); })[0]; };
     return bate(true) || bate(false) || (l === 'recebe' ? (q === 'empresa' ? 'Trago investimento' : 'Recebo de fora') : q === 'empresa' ? 'Importo' : 'Pago contas lá fora');
   }
+  // lê o texto de um print dentro do aparelho (tesseract.js, em lib/ocr). Só carrega quando a pessoa escolhe a imagem; nada é enviado
+  var OCR9 = null;
+  function lerPrintAg5(f) {
+    var src = new URL('lib/ocr/', location.href).href, solta = null;
+    if (!OCR9) OCR9 = new Promise(function (ok, ruim) { if (window.Tesseract) return ok(); var s = document.createElement('script'); s.src = src + 'tesseract.min.js'; s.onload = ok; s.onerror = ruim; document.head.appendChild(s); })
+      .then(function () { return window.Tesseract.createWorker('por', 1, { workerPath: src + 'worker.min.js', corePath: src + 'tesseract-core-simd-lstm.js', langPath: src.replace(/\/$/, ''), workerBlobURL: false, cacheMethod: 'none', logger: function () {} }); }).catch(function (e) { OCR9 = null; throw e; });
+    // o print entra em cinza e do tamanho certo para a leitura; fundo escuro vira claro
+    var tela = new Promise(function (ok, ruim) { var u = URL.createObjectURL(f), im = new Image(); im.onload = function () { var W = Math.min(1500, Math.max(1100, im.naturalWidth)), k = Math.min(W / im.naturalWidth, 3800 / im.naturalHeight), c = document.createElement('canvas'), x; c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+      var d = x.getImageData(0, 0, c.width, c.height), p = d.data, i, s = 0, g; for (i = 0; i < p.length; i += 4) { g = p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11; s += g; p[i] = p[i + 1] = p[i + 2] = g; } if (s / (p.length / 4) < 110) for (i = 0; i < p.length; i += 4) p[i] = p[i + 1] = p[i + 2] = 255 - p[i]; x.putImageData(d, 0, 0); ok(c); }; im.onerror = function () { URL.revokeObjectURL(u); ruim(new Error('imagem')); }; im.src = u; });
+    var prazo = new Promise(function (_, ruim) { solta = setTimeout(function () { ruim(new Error('demorou')); }, 60000); });
+    return Promise.race([Promise.all([OCR9, tela]).then(function (r) { return r[0].recognize(r[1]); }).then(function (r) { return r.data.text; }), prazo]).then(function (t) { clearTimeout(solta); return t; }, function (e) { clearTimeout(solta); throw e; });
+  }
+  function chaveC5(c) { return [c.dia, c.usd, c.rs, c.iof]; }
   function contaAg5() { var c = contaDoTopo(); return c && c.id ? lerLista('spot-vencs').filter(function (v) { return v && v.id === c.id && !v.fim; })[0] || null : null; }
   function rascunhoAg5() { try { return JSON.parse(localStorage.getItem('spot-ag5-rascunho')) || null; } catch (e) { return null; } }
   function gravarRascunhoAg5(r) { try { if (r) localStorage.setItem('spot-ag5-rascunho', JSON.stringify(r)); else localStorage.removeItem('spot-ag5-rascunho'); } catch (e) {} }
@@ -5313,6 +5326,7 @@
       if (!v) { v = { id: 'v' + agora, origem: 'entrada', cotAnotada: (ra && ra.cot) || cotAgora(), em: (ra && ra.em) || agora, desc: '' }; l.push(v); conta('meu-dolar/anotou'); }
       else v.editadoEm = agora;
       if (v.obj !== o[1] || v.lado !== o[2] || v.desc === 'Outro recebimento') v.desc = c.rotulo === 'Outro recebimento' ? c.rotulo : '';
+      if (v.compras && v.lado !== o[2]) delete v.compras; // de pagar para receber, o que foi registrado não vale mais
       v.quem = o[0]; v.obj = o[1]; v.lado = o[2]; v.tipo = o[1] === 'viagem' ? 'viagem' : o[2] === 'recebe' ? 'receber' : 'pagar';
       v.valor = c.valor; v.moeda = c.moeda === 'BRL' ? 'BRL' : undefined; v.data = c.data || ''; if (c.semData && !c.data) v.semData = 1; else delete v.semData; // disse "Ainda não sei"
       encerrarOutros(l, v.id); gravarLista('spot-vencs', l); gravarRascunhoAg5(null);
@@ -5346,7 +5360,19 @@
     marcar: function (k, sim) { var v = contaAg5(); if (v) marcarCheck(v.id || v.data, k, sim); },
     // 28/12: taxas de hoje no calendário e o que a pessoa marcou no plano da viagem (só no aparelho; vale para a conta aberta)
     taxas: function () { var j = jurosAtuais(); return { selic: j.selic, fed: j.fed.replace('–', ' a ') }; },
-    viagem: function (e) { var v = contaAg5(), x = null; if (!v) return null; try { if (e) localStorage.setItem('spot-viagem', JSON.stringify(Object.assign({ id: v.id }, e))); else x = JSON.parse(localStorage.getItem('spot-viagem')); } catch (er) {} return x && x.id === v.id && Array.isArray(x.ok) && Array.isArray(x.ds) ? x : null; }
+    leImagem: function (f) { return lerPrintAg5(f); },
+    // plano da conta à vista: datas, gastos e parte aberta ficam em spot-viagem; as compras (ou recebimentos) ficam na própria conta, em v.compras,
+    // com { id, dia, usd, rs, iof, r }: rs é o total com o IOF, iof o valor dele em reais e r a alíquota (0 a 1)
+    viagem: function (e) {
+      var v = contaAg5(), x = null, l; if (!v) return null;
+      try {
+        if (e) { var g = Object.assign({ id: v.id }, e); delete g.ok; localStorage.setItem('spot-viagem', JSON.stringify(g));
+          var c = (e.ok || []).map(function (k, i) { return { id: k.id || 'c' + Date.now().toString(36) + i, dia: k.em, usd: Math.round(k.usd * 100) / 100, rs: Math.round(k.rs * 100) / 100, iof: Math.round((k.iof || (window.SpotViagem.conta(k.rs, k.usd, k.r || 0, v.tipo === 'receber') || {}).iof || 0) * 100) / 100, r: k.r || 0, lido: k.iof ? 1 : 0 }; });
+          if (JSON.stringify(c.map(chaveC5)) !== JSON.stringify((v.compras || []).map(chaveC5))) { l = lerLista('spot-vencs'); l.forEach(function (y) { if (y && y.id === v.id) { if (c.length) y.compras = c; else delete y.compras; } }); gravarLista('spot-vencs', l); } return null; }
+        x = JSON.parse(localStorage.getItem('spot-viagem'));
+      } catch (er) {}
+      x = x && x.id === v.id && Array.isArray(x.ds) ? x : v.compras ? { ds: [] } : null; if (x) x.ok = (v.compras || []).map(function (k) { return { id: k.id, em: k.dia, usd: k.usd, rs: k.rs, r: k.r || 0, iof: k.lido ? k.iof : 0 }; }); return x;
+    },
   };
   // telas largas (iPad, Duo aberto e Mac): a Mesa com a lista e a leitura lado a lado e a Agenda com um dia por coluna
   var MESA_DIA_AG5 = null;
@@ -7328,16 +7354,11 @@
       [7, 'carregar', 'Carregue o cartão pré-pago ou a conta global com a parte que falta'],
       [7, 'banco', 'Avise o seu banco da viagem e confira o limite do cartão no exterior'],
       [1, 'embarque', 'Separe o passaporte e o cartão de embarque'],
-      [1, 'especie', 'Separe uma parte em espécie para os primeiros gastos, como transporte e gorjeta'],
-      [1, 'bloqueio', 'Anote o telefone do banco para bloquear o cartão, se precisar'],
-      [0, 'aeroporto', 'Leve o passaporte e o cartão de embarque e chegue ao aeroporto com antecedência'],
-      [0, 'moeda', 'Quando a maquininha perguntar, prefira pagar na moeda local, sem a conversão da loja'],
-      [0, 'compr', 'Guarde os comprovantes do câmbio']] },
+      [1, 'especie', 'Separe uma parte em espécie para os primeiros gastos, como transporte e gorjeta']] },
     paga: { nome: 'do pagamento', itens: [
       [30, 'invoice', 'Confira a invoice: valor, moeda e data de vencimento'],
       [30, 'margem', 'Faça a conta em reais e veja em que taxa a sua margem zera'],
       [30, 'aviso', 'Crie um aviso de preço que protege a sua margem', 'alerta'],
-      [7, 'margem7', 'Refaça a conta em reais com o dólar do dia e veja se ainda cabe na margem'],
       [7, 'docs', 'Separe os documentos: invoice, conhecimento de embarque e DI ou DUIMP, se já registrada'],
       [7, 'swift', 'Confirme os dados bancários do fornecedor: banco, SWIFT e IBAN ou ABA'],
       [1, 'horario', 'Confirme o horário e a data de liquidação do pagamento'],
@@ -7352,7 +7373,6 @@
       [0, 'chegou', 'Confira a chegada do dinheiro e o valor creditado em reais']] },
     // 18/12 (Diego): pessoa que paga ou recebe em dólar não tem invoice, DI nem DU-E
     pagaPessoa: { nome: 'do pagamento', itens: [
-      [30, 'valor', 'Confira o valor, a moeda e a data do pagamento'],
       [30, 'conta', 'Faça a conta em reais e veja quanto o pagamento pesa no seu orçamento'],
       [30, 'aviso', 'Crie um aviso no preço bom para pagar', 'alerta'],
       [7, 'dados', 'Confira os dados de quem recebe: nome completo, banco, conta e SWIFT ou IBAN'],
@@ -7366,7 +7386,6 @@
       [0, 'compr', 'Guarde os comprovantes para a declaração do Imposto de Renda'],
       [0, 'chegou', 'Confira a chegada do dinheiro e o valor creditado em reais']] },
     familia: { nome: 'da remessa', itens: [
-      [30, 'valor', 'Defina o valor e a data da remessa'],
       [30, 'dados', 'Confira os dados de quem recebe: nome completo, banco, conta e SWIFT ou IBAN'],
       [7, 'aviso', 'Crie um aviso no preço bom para enviar', 'alerta'],
       [7, 'custo', 'Compare o custo total da remessa, com a taxa e o IOF'],
@@ -7392,10 +7411,7 @@
       [30, 'saida', 'Veja se cabe a Declaração de Saída Definitiva do País'],
       [7, 'aviso', 'Crie um aviso no preço que cabe no plano', 'alerta'],
       [7, 'docs', 'Separe identidade, comprovante da origem dos recursos e os dados da conta de destino'],
-      [1, 'datas', 'Confirme a data de envio e de chegada do dinheiro'],
-      [1, 'embarque', 'Separe o passaporte e o cartão de embarque'],
-      [0, 'aeroporto', 'Leve o passaporte e o cartão de embarque e chegue ao aeroporto com antecedência'],
-      [0, 'compr', 'Guarde contrato e comprovantes']] },
+      [1, 'embarque', 'Separe o passaporte e o cartão de embarque']] },
     estudo: { nome: 'do intercâmbio', itens: [
       [30, 'passaporte', 'Confira a validade do passaporte e o visto de estudante'],
       [30, 'parcelas', 'Confira valores e datas das parcelas do curso e da moradia'],
@@ -7404,7 +7420,6 @@
       [7, 'escola', 'Separe a carta de aceite e os dados bancários da escola para pagar a mensalidade'],
       [1, 'banco', 'Avise o banco da viagem e confira o limite do cartão no exterior'],
       [1, 'embarque', 'Separe o passaporte e o cartão de embarque'],
-      [0, 'aeroporto', 'Leve o passaporte e o cartão de embarque e chegue ao aeroporto com antecedência'],
       [0, 'pagar', 'Pague a parcela e guarde o comprovante']] },
     // 12/12 (Diego): compra ou venda de imóvel lá fora; o preço já vem em dólar
     imovel: { nome: 'da compra do imóvel', itens: [
@@ -7412,7 +7427,6 @@
       [30, 'reais', 'Faça a conta em reais e veja até que taxa o seu orçamento fecha'],
       [30, 'aviso', 'Crie um aviso de preço que protege o seu orçamento', 'alerta'],
       [30, 'origem', 'Separe o comprovante da origem dos recursos'],
-      [7, 'reais7', 'Refaça a conta em reais com o dólar do dia e veja se o orçamento ainda fecha'],
       [7, 'dados', 'Confirme os dados bancários de quem vai receber: nome, banco, SWIFT e conta'],
       [1, 'horario', 'Confirme o horário e a data de liquidação do pagamento'],
       [0, 'compr', 'Guarde contrato e comprovantes para a declaração do Imposto de Renda']] },
@@ -7421,11 +7435,9 @@
       [30, 'reais', 'Faça a conta em reais e veja quanto a venda vale hoje'],
       [30, 'aviso', 'Crie um aviso de preço para acompanhar o valor em reais', 'alerta'],
       [30, 'imposto', 'Converse com o seu contador sobre o imposto da venda'],
-      [7, 'reais7', 'Refaça a conta em reais com o dólar do dia'],
       [7, 'docs', 'Separe o contrato de venda e os documentos do imóvel'],
       [1, 'mt103', 'Peça o comprovante do envio do dinheiro (SWIFT MT103)'],
-      [0, 'chegou', 'Confira a chegada do dinheiro e o valor creditado em reais'],
-      [0, 'compr', 'Guarde contrato e comprovantes para a declaração do Imposto de Renda']] }
+      [0, 'chegou', 'Confira a chegada do dinheiro e o valor creditado em reais']] }
   };
   function tipoCheck(v) {
     var t = tipoFluxo(v), p = perfil() || {};

@@ -536,7 +536,7 @@
     },
     {
       "id": "calendario",
-      "nome": "Calendário separado do plano: feriados Brasil, EUA e China, decisões de juros com a Europa, ano e imagens (28/12)",
+      "nome": "Calendário separado do plano: vários lugares marcados, feriados, decisões de juros com a Europa, ano e imagens (28/12)",
       "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-calendario.js",
       "nivel": "critico",
       "area": "telas",
@@ -544,7 +544,7 @@
     },
     {
       "id": "viagem",
-      "nome": "Plano da viagem: bilhete, compra em etapas e passaporte com carimbos (28/12)",
+      "nome": "Plano vivo dos 12 objetivos: checklist na bolsa, compras com IOF e print, datas que se refazem e gastos (28/12)",
       "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-viagem.js",
       "nivel": "critico",
       "area": "telas",
