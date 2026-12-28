@@ -572,7 +572,7 @@
       var r = (op.salvar && op.salvar(p)) || {}; ev('entrou/' + l.k + (d ? '/com-data' : ''));
       var a = q.t && op.alerta && op.alerta(), tem = !!a && !a.validar(q.t); if (tem) { a.salvar(q.t); ev('alerta/anotou'); }
       if (!tem) { if (r.guardou) return pronto(p, r, 0, ''); return sair(p, { aviso: ac ? 'Pronto. O dólar de hoje está aqui.' : q.semAviso ? 'Pronto. Você marca o aviso quando quiser.' : 'Pronto.' }); }
-      if (!op.avisos) return pronto(p, r, q.t, raiz.SpotAvisos && !SpotAvisos.ligado() ? 'desligado' : 'ligado');
+      if (!op.avisos) return pronto(p, r, q.t, raiz.SpotAvisos && !(SpotAvisos.ligado() && SpotAvisos.situacao() === 'pode') ? 'desligado' : 'ligado');
       // a janela do celular pode demorar: ninguém fica preso esperando por ela
       var foi = false, segue = function (como) { if (foi) return; foi = true; pronto(p, r, q.t, como); };
       q.bt.disabled = true; q.bt.textContent = 'Ligando os avisos…'; q.nao.textContent = 'Seguir sem as notificações'; q.nao.onclick = function () { ev('avisos/agora-nao'); segue('desligado'); }; ev('avisos/ligar');

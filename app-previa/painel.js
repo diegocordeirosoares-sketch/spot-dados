@@ -5350,12 +5350,18 @@
       var c = cotAgora(), A = window.SpotAvisos; if (c == null) return;
       salvarAlertas(alertas().filter(function (x) { return x.valor !== velho; }).concat({ valor: v, dir: v >= c ? 'acima' : 'abaixo', criadoEm: Date.now() })); conta('alerta/marcou');
       // com os avisos desligados o alerta só valeria com o app aberto: o pedido do celular vem junto, no mesmo toque
-      if (A && A.situacao() === 'pode' && !A.ligado()) A.ligar(alertas(), true).catch(function () {}); else sincronizarAvisos();
-      setTimeout(redesenha, 0);
+      // devolve se o alerta chega com o app fechado: a tela não promete o que não vai acontecer (28/12)
+      var chega = Promise.resolve(!!(A && A.situacao() === 'pode'));
+      if (A && A.situacao() === 'pode' && !A.ligado()) chega = A.ligar(alertas(), true).then(function () { return true; }, function () { return false; }); else sincronizarAvisos();
+      setTimeout(redesenha, 0); return chega;
     },
     apagarAlerta: function (v) { salvarAlertas(alertas().filter(function (x) { return x.valor !== v; })); sincronizarAvisos(); setTimeout(redesenha, 0); },
-    avisos: function () { var A = window.SpotAvisos, s = A ? A.situacao() : ''; return { pode: s === 'pode', negado: s === 'bloqueado', ligado: !!(A && A.ligado()), textos: !!(A && A.textos()), ajustes: !!(A && A.nativo), hist: histAlertas().filter(function (x) { return x && x.valor; }).map(function (x) { var em = x.em || (x.vistoEm && new Date(x.vistoEm).toISOString()); return { v: x.valor, q: em ? 'em ' + dataBR(F.dataISO(em)) + ', ' + horaAg5(em) : '' }; }) }; },
-    ajustes: function () { if (window.SpotAvisos) SpotAvisos.abrirAjustes(); },
+    avisos: function () { var A = window.SpotAvisos, s = A ? A.situacao() : ''; return { pode: s === 'pode', negado: s === 'bloqueado', instalar: s === 'instalar', ligado: !!(A && A.ligado()), textos: !!(A && A.textos()), ajustes: !!(A && A.nativo), hist: histAlertas().filter(function (x) { return x && x.valor; }).map(function (x) { var em = x.em || (x.vistoEm && new Date(x.vistoEm).toISOString()); return { v: x.valor, q: em ? 'em ' + dataBR(F.dataISO(em)) + ', ' + horaAg5(em) : '' }; }) }; },
+    ligarAvisos: function () { var A = window.SpotAvisos; if (!A) return Promise.resolve(false); conta('alerta/ligar-avisos'); return A.ligar(alertas(), A.textos()).then(function () { return true; }, function () { return false; }); },
+    // quem foi aos ajustes liberar volta com os avisos já ligados, sem outro toque
+    ajustes: function () { var A = window.SpotAvisos; if (!A) return; A.abrirAjustes();
+      if (A.voltando) return; A.voltando = 1; addEventListener('spot-avisos', function volta() { if (A.situacao() !== 'pode') return; removeEventListener('spot-avisos', volta); A.voltando = 0; if (A.ligado()) return;
+        A.ligar(alertas(), A.textos()).then(function () { dispatchEvent(new Event('spot-avisos')); }, function () {}); }); },
     avisarTextos: function (on) { var A = window.SpotAvisos; if (!A) return Promise.resolve(false); return Promise.resolve(A.ligado() ? A.trocarTextos(on, alertas()) : A.ligar(alertas(), on)).then(function () { return true; }, function () { return false; }); },
     marcar: function (k, sim) { var v = contaAg5(); if (v) marcarCheck(v.id || v.data, k, sim); },
     // 28/12: taxas de hoje no calendário e o que a pessoa marcou no plano da viagem (só no aparelho; vale para a conta aberta)
