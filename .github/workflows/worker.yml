@@ -24,6 +24,9 @@ jobs:
           command: deploy
       - name: Conferir se respondeu
         run: sleep 5 && curl -fsS https://spot-avisos.mesadecambio.workers.dev/
+      # 27/12: quais das outras moedas da fita do alto a fonte entrega
+      - name: Conferir as moedas
+        run: curl -fsS https://spot-avisos.mesadecambio.workers.dev/moedas
       # 21/12: quantos @ já reservados cairiam na trava de palavrão. Só o número: o registro é público e nenhum @ aparece nele
       - name: Contar @ na trava (sem mostrar nenhum)
         continue-on-error: true

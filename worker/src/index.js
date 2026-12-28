@@ -241,7 +241,50 @@ export class Cotacao {
     await this.p;
     return this.ult;
   }
-  async fetch() { return new Response(JSON.stringify({ USDBRL: await this.pegar() }), { headers: { 'Content-Type': 'application/json' } }); }
+  async fetch(req) {
+    const x = req && /\/moedas$/.test(new URL(req.url || req).pathname) ? { moedas: await (this.mo = this.mo || new Moedas(this.env)).pegar() } : { USDBRL: await this.pegar() };
+    return new Response(JSON.stringify(x), { headers: { 'Content-Type': 'application/json' } });
+  }
+}
+
+// 27/12 (Diego): as outras moedas da fita do alto da Agora (GET /moedas). Ficam à parte do /dolar, que o app da loja usa e
+// não muda. Cada moeda é uma busca: se a fonte não tiver uma delas, só essa fica fora. 5 min no pregão, 30 min fora e
+// 3 h no fim de semana, para somar com o dólar e caber na cota grátis do mês.
+export const MOEDAS = ['EUR', 'CAD', 'GBP', 'AUD', 'AED'];
+export function intervaloMoedas(agora = new Date()) { return { 15: 300, 300: 1800, 1800: 10800 }[intervaloCotacao(agora)]; }
+export async function buscarMoeda(env, k, fetcher = fetch, agora = new Date()) {
+  const vale = (v, pct, seg) => v > 0.05 && v < 100 && Math.abs(pct) < 15 && agora.getTime() / 1000 - seg < 5 * 86400;
+  try {
+    const r = await fetcher(URL_DOLAR.replace('USD-BRL', k + '-BRL'), { headers: { 'User-Agent': 'spot-avisos', Accept: 'application/json', ...chaveCotacao(env.COTACAO_CHAVE) } });
+    if (!r.ok) throw new Error('moeda ' + r.status);
+    const q = ((await r.json()) || {})[k + 'BRL'] || {}, seg = Date.parse(String(q.create_date).replace(' ', 'T') + '-03:00') / 1000;
+    if (q.pctChange == null || !vale(+q.bid, +q.pctChange, seg)) throw new Error('moeda invalida');
+    return { v: +q.bid, pct: +q.pctChange, em: q.create_date };
+  } catch (e) {
+    try {
+      const m = (await yahoo(fetcher, URL_YAHOO.replace('BRL=X', k + 'BRL=X'))).meta || {}, v = +m.regularMarketPrice, pct = (v / +m.chartPreviousClose - 1) * 100;
+      return vale(v, pct, +m.regularMarketTime) ? { v, pct, em: dataBR(m.regularMarketTime) } : null;
+    } catch (e2) { return null; }
+  }
+}
+export class Moedas {
+  constructor(env) { this.env = env || {}; this.ult = {}; this.t = 0; this.p = null; }
+  async pegar(agora = new Date(), fetcher = this.env.FETCH || fetch) {
+    const T = agora.getTime(), ms = intervaloMoedas(agora) * 1000;
+    if (!this.t || T - this.t >= ms) {
+      if (!this.p) this.p = Promise.all(MOEDAS.map(async (k) => { const x = await buscarMoeda(this.env, k, fetcher, agora); if (x) this.ult[k] = { x, t: T }; })).then(() => { this.t = T; }).finally(() => { this.p = null; });
+      await this.p;
+    }
+    // a que parou de responder some da fita depois de 4 buscas, em vez de ficar parada com preço velho
+    const out = {}; MOEDAS.forEach((k) => { const g = this.ult[k]; if (g && T - g.t < 4 * ms) out[k] = g.x; });
+    return out;
+  }
+}
+let moedasLocal = null;
+async function moedasAgora(env) {
+  if (env.COTACAO) return (await (await env.COTACAO.get(env.COTACAO.idFromName('dolar')).fetch('https://cotacao/moedas')).json()).moedas || {};
+  if (!moedasLocal || moedasLocal.env !== env) moedasLocal = new Moedas(env);
+  return moedasLocal.pegar();
 }
 let cotacaoLocal = null; // sem o objeto (testes), o próprio servidor guarda
 async function cotacaoAgora(env) {
@@ -289,6 +332,7 @@ export async function tratar(req, env) {
     const c = await cotacaoAgora(env);
     return c ? json(req, { USDBRL: c }) : json(req, { erro: 'sem cotação' }, 503);
   }
+  if (req.method === 'GET' && u.pathname === '/moedas') return json(req, { moedas: await moedasAgora(env) });
   // 18/12 (Diego): PTAX parcial do dia (BC) e No Radar ao vivo para a tela Consulta; ?dia=AAAA-MM-DD traz a PTAX de outro dia
   if (req.method === 'GET' && u.pathname === '/consulta') {
     const dia = u.searchParams.get('dia');
@@ -364,8 +408,8 @@ async function pegarJSON(url, fetcher, extra) {
 }
 
 // dólar agora (AwesomeAPI), descartado se fugir mais de 3% da última cotação da Mesa (mesma regra do app)
-async function yahoo(fetcher) {
-  const r = await fetcher(URL_YAHOO, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; spot-avisos)', Accept: 'application/json' }, cf: { cacheTtl: 60 } });
+async function yahoo(fetcher, url = URL_YAHOO) {
+  const r = await fetcher(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; spot-avisos)', Accept: 'application/json' }, cf: { cacheTtl: 60 } });
   if (!r.ok) throw new Error('yahoo ' + r.status);
   const res = ((await r.json()).chart || {}).result; if (!res || !res[0]) throw new Error('yahoo vazio');
   return res[0];

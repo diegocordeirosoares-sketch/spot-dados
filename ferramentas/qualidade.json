@@ -525,6 +525,14 @@
       "nivel": "critico",
       "area": "telas",
       "web": true
+    },
+    {
+      "id": "moedas-fita",
+      "nome": "Outras moedas na fita do alto da Agora: servidor, cota, moeda que falta e colunas alinhadas (27/12)",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-moedas.mjs",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
     }
   ]
 }
