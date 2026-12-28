@@ -916,3 +916,5 @@ b,strong{font-weight:500}
 .app.soa:not(.semv) .zhw,.app.soa .zhw{margin-top:calc(16px + var(--e,0px)*.8)}@media(max-height:690px){.app.soa .zhw{margin-top:calc(8px + var(--e,0px)*.8)}}
 @media(min-height:700px){.inf9{padding-top:8px}.app.soa .zq{padding-top:calc(20px + var(--e,0px)*1.2)!important}}
 .sov{position:relative;margin:12px 0 14px}.zh:has(.sov:not([hidden])) .zr{background:none!important}.app:not(.soa):not(.semv) .zhw{margin-top:calc(26px + var(--e,0px)*.8)}@media(max-height:690px){.app:not(.soa):not(.semv) .zhw{margin-top:calc(16px + var(--e,0px)*.8)}}.sov[hidden]{display:none}.sov svg{display:block}
+/* 28/12: distância até o alerta e o aviso de que ele não chega com o app fechado */
+.alx .ft9{font-size:13px;line-height:18px;margin-top:2px}.ef #nb9{all:unset;display:block;margin-top:12px;font-size:13px;line-height:18px;color:var(--c);text-align:center;text-wrap:balance}.av9~.c+.lsw,.av9~#avlg+.lsw{margin-top:12px}.lsw>span:first-child{text-wrap:balance;text-align:left}.ef #nb9[hidden]{display:none}

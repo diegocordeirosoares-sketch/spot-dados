@@ -100,9 +100,19 @@
 
   // 13/12 (auditoria): no iPhone, quem negou e depois liberou em Ajustes ficava para sempre em "Avisos bloqueados".
   // Ao abrir, pergunta ao iPhone como está a permissão e desfaz o bloqueio se foi liberada.
-  if (nativo && ler().bloqueado) {
-    try { SpotNativo.pedir('avisos-estado').then(function (r) { if (r && r.ok && r.estado && r.estado !== 'negado') { var o = ler(); o.bloqueado = false; gravar(o); } }); } catch (e) {}
+  // 28/12: também o contrário (ligou aqui e depois desligou em Ajustes, o app seguia dizendo que o alerta chegava),
+  // e a conferência se repete na volta para o app, sem precisar fechar e abrir. Quando muda, a tela aberta fica sabendo.
+  function conferir() {
+    if (!nativo) { try { dispatchEvent(new Event('spot-avisos')); } catch (e) {} return; }
+    var o0 = ler(); if (!o0.bloqueado && !o0.ligado) return;
+    try { SpotNativo.pedir('avisos-estado').then(function (r) {
+      if (!r || !r.ok || !r.estado) return;
+      var o = ler(), b = r.estado === 'negado'; if (!!o.bloqueado === b) return;
+      o.bloqueado = b; gravar(o); dispatchEvent(new Event('spot-avisos'));
+    }).catch(function () {}); } catch (e) {}
   }
+  conferir();
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) conferir(); });
   function abrirAjustes() { if (nativo) { try { SpotNativo.pedir('abrir-ajustes'); } catch (e) {} } }
   window.SpotAvisos = { abrirAjustes: abrirAjustes, nativo: nativo, situacao: situacao, ligado: function () { return !!ler().ligado; }, textos: function () { return !!ler().textos; },
     ligar: ligar, desligar: desligar, sincronizar: sincronizar, trocarTextos: trocarTextos, puxar: puxar };
