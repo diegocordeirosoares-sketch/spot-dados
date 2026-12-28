@@ -5368,7 +5368,7 @@
       try {
         if (e) { var g = Object.assign({ id: v.id }, e); delete g.ok; localStorage.setItem('spot-viagem', JSON.stringify(g));
           var c = (e.ok || []).map(function (k, i) { return { id: k.id || 'c' + Date.now().toString(36) + i, dia: k.em, usd: Math.round(k.usd * 100) / 100, rs: Math.round(k.rs * 100) / 100, iof: Math.round((k.iof || (window.SpotViagem.conta(k.rs, k.usd, k.r || 0, v.tipo === 'receber') || {}).iof || 0) * 100) / 100, r: k.r || 0, lido: k.iof ? 1 : 0 }; });
-          if (JSON.stringify(c.map(chaveC5)) !== JSON.stringify((v.compras || []).map(chaveC5))) { l = lerLista('spot-vencs'); l.forEach(function (y) { if (y && y.id === v.id) { if (c.length) y.compras = c; else delete y.compras; } }); gravarLista('spot-vencs', l); } return null; }
+          if (JSON.stringify(c.map(chaveC5)) !== JSON.stringify((v.compras || []).map(chaveC5))) { l = lerLista('spot-vencs'); l.forEach(function (y) { if (y && y.id === v.id) { if (c.length) y.compras = c; else delete y.compras; } }); gravarLista('spot-vencs', l); setTimeout(redesenha, 0); } return null; }
         x = JSON.parse(localStorage.getItem('spot-viagem'));
       } catch (er) {}
       x = x && x.id === v.id && Array.isArray(x.ds) ? x : v.compras ? { ds: [] } : null; if (x) x.ok = (v.compras || []).map(function (k) { return { id: k.id, em: k.dia, usd: k.usd, rs: k.rs, r: k.r || 0, iof: k.lido ? k.iof : 0 }; }); return x;
