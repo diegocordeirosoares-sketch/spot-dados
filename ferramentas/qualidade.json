@@ -601,6 +601,14 @@
       "nivel": "critico",
       "area": "telas",
       "web": true
+    },
+    {
+      "id": "degrade",
+      "nome": "Fundo em degradê igual nas quatro abas, quadro da Agora solto, bandeiras de quem só acompanha e embarque na viagem (28/12)",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-degrade.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
     }
   ]
 }

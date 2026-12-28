@@ -25,6 +25,11 @@ struct Raiz: View {
     var body: some View {
         ZStack {
             Cores.fundo.ignoresSafeArea()
+            // mesma descida da página (--ceu-app): azul atrás do relógio, preto atrás da barra de baixo
+            if let alto = nav.corDoAlto, !nav.semInternet {
+                LinearGradient(stops: [.init(color: Color(alto), location: 0), .init(color: Color(alto), location: 0.08), .init(color: .black, location: 0.8)],
+                               startPoint: .top, endPoint: .bottom).ignoresSafeArea()
+            }
             GeometryReader { g in
                 let m = Moldura.calcular(g.size)
                 TelaWeb(nav: nav, zoom: m.zoom, largura: m.largura)

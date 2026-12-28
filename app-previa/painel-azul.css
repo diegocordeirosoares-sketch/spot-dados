@@ -4017,3 +4017,16 @@ body.ag3 .me3-fech i{font-style:normal;font-size:18px;letter-spacing:0;margin-ri
 body.ag3 .me3-fech em{font:500 14px/20px ManropeV,system-ui,sans-serif;padding:5px 13px;border-radius:16px;box-shadow:inset 0 0 0 1px currentColor}
 body.ag3 .me3-fech .dn{color:#79D9A0}body.ag3 .me3-fech .up{color:#EE7C7C}body.ag3 .me3-fech .eq{color:#F3F6FB}
 body.ag3 .me3-frase{margin-top:12px;font:400 15px/22px ManropeV,system-ui,sans-serif;color:#F3F6FB}
+/* 28/12 (Diego): fundo em degradê, do azul dele até o preto, parado atrás de todas as abas; quadros translúcidos, para o degradê seguir dentro deles */
+:root{--ceu-app:linear-gradient(#152036 0,#142034 6%,#101A2C 21%,#0B1220 38%,#05080F 55%,#010204 70%,#000 80%);
+--vidro:linear-gradient(rgba(130,172,245,.13),rgba(118,160,236,.10) 50%,rgba(104,146,226,.095));--vidro2:rgba(122,164,240,.105);
+--solto:inset 0 1px 0 rgba(214,230,255,.20),inset 0 0 0 1px rgba(200,220,250,.075),0 2px 4px rgba(0,0,0,.35),0 14px 22px -6px rgba(0,0,0,.55),0 30px 44px -16px rgba(0,0,0,.7)}
+body.em-web.ag5,body.em-web.ag5.ag3{background:#000}
+body.em-web.ag5 .popup,body.em-web.ag5.ag3 .popup{background:var(--ceu-app)}
+body.ag5 :is(.mesa-datas,.vm-link){background:var(--vidro2)}
+body.ag5 :is(.me3-hero,.vm3-dest){background:var(--vidro);box-shadow:var(--solto);border-color:transparent}
+body.ag5 :is(.me3-audio,.me3-fatos){background:var(--vidro)}
+body.em-web.ag5 .popup-header:after{display:none}
+/* o texto que rola some antes do cabeçalho e antes da barra das abas, sem corte */
+body.ag5 #rolagem{-webkit-mask-image:linear-gradient(transparent,#000 24px);mask-image:linear-gradient(transparent,#000 24px)}
+@media (max-width:599px){body.ag5:not(.ag5-fora) #rolagem{-webkit-mask-image:linear-gradient(transparent,#000 24px calc(100% - 104px),transparent calc(100% - 66px));mask-image:linear-gradient(transparent,#000 24px calc(100% - 104px),transparent calc(100% - 66px))}}
