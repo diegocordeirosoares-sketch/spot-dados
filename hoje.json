@@ -21,7 +21,7 @@
     "fonte": "Yahoo Finance",
     "fonteUrl": "https://finance.yahoo.com/quote/BRL=X/"
   },
-  "resumo": "No último pregão, na quarta (23/12), o dólar caiu 0,10%, a quinta queda seguida. Nesta manhã o dólar sobe no mundo e os futuros de Nova York caem, depois de Trump anunciar um ataque militar dos Estados Unidos a Cuba. No radar, o Boletim Focus, às 8h25, e a balança comercial, às 15h.",
+  "resumo": null,
   "serie": [
     {
       "id": "p0905",
