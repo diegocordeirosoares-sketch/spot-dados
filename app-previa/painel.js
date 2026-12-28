@@ -4000,7 +4000,7 @@
     var num = function (v) { var m = /[+−-]?\d+(?:,\d+)?/.exec(v || ''); return m ? +m[0].replace('−', '-').replace(',', '.') * (/milh/.test(v) ? 1000 : 1) : null; };
     var a = num(atual), e = num(proj), selo = '', cor = 'eq';
     if (proj && a != null && e != null) { if (/em linha/i.test(b0[4]) || Math.abs(a - e) < 1e-9) selo = 'Em linha com o esperado'; else if (a > e) { selo = 'Acima do esperado'; cor = 'up'; } else { selo = 'Abaixo do esperado'; cor = 'dn'; } }
-    var outros = bal.slice(1, 3).map(function (b) { var m = RX.exec(b); return m ? m[1].trim() + ': ' + m[2] + (/em linha/i.test(m[4]) ? ', em linha' : '') : b.split(/\.\s/)[0]; });
+    var outros = bal.slice(1, un[2] ? 4 : 3).map(function (b) { var m = RX.exec(b), es = un[2] && m && /esperado:?\s*([^;)]+)/i.exec(m[3] || ''); return m ? m[1].trim() + ': ' + m[2] + (es ? ' (esperado ' + es[1].trim() + ')' : '') + (/em linha/i.test(m[4]) ? ', em linha' : '') : b.split(/\.\s/)[0]; });
     var texto = [outros.length ? outros.join('. ') + '.' : '', leitura].filter(Boolean).join(' ');
     var x = diaDaChave(data), pal = lim(t.titulo).split(/\s+/).slice(0, 2).join(' ').toLowerCase();
     var pT = paisDoTexto(t.titulo), ev = x && (eventoDoTexto(t, x.d.agenda) || (x.d.agenda || []).filter(function (v) { var pv = paisDoEvento(v); return pal && semEmoji(v.titulo || '').toLowerCase().indexOf(pal) === 0 && (!pT || !pv || pT === pv); })[0]);
