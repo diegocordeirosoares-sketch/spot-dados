@@ -5086,6 +5086,26 @@
     var prazo = new Promise(function (_, ruim) { solta = setTimeout(function () { ruim(new Error('demorou')); }, 60000); });
     return Promise.race([Promise.all([OCR9, tela]).then(function (r) { return r[0].recognize(r[1]); }).then(function (r) { return r.data.text; }), prazo]).then(function (t) { clearTimeout(solta); return t; }, function (e) { clearTimeout(solta); throw e; });
   }
+  // contrato em PDF: o texto sai do próprio arquivo, sem rede (pdf.js, em lib/pdf). PDF escaneado vira imagem e passa pela mesma leitura do print
+  var PDF9 = null;
+  function lerPdfAg5(f) {
+    var src = new URL('lib/pdf/', location.href).href;
+    if (!PDF9) PDF9 = import(src + 'pdf.min.mjs').then(function (m) { m.GlobalWorkerOptions.workerSrc = src + 'pdf.worker.min.mjs'; return m; }).catch(function (e) { PDF9 = null; throw e; });
+    return Promise.all([PDF9, f.arrayBuffer()]).then(function (r) { return r[0].getDocument({ data: new Uint8Array(r[1]), isEvalSupported: false, disableFontFace: true, useSystemFonts: true, verbosity: 0 }).promise; }).then(function (doc) {
+      var n = Math.min(4, doc.numPages), txt = [], i = 1;
+      function pagina() { return i > n ? txt.join('\n') : doc.getPage(i++).then(function (pg) { return pg.getTextContent(); }).then(function (c) { txt.push(linhasPdf(c.items)); return pagina(); }); }
+      return Promise.resolve(pagina()).then(function (t) {
+        if (/\d[\d.]*,\d{2}/.test(t)) return t;
+        return doc.getPage(1).then(function (pg) { var v0 = pg.getViewport({ scale: 1 }), v = pg.getViewport({ scale: Math.min(3, 1500 / v0.width) }), c = document.createElement('canvas'); c.width = Math.round(v.width); c.height = Math.round(v.height); return pg.render({ canvasContext: c.getContext('2d'), viewport: v }).promise.then(function () { return new Promise(function (ok) { c.toBlob(ok, 'image/png'); }); }); }).then(lerPrintAg5);
+      }).then(function (t) { doc.destroy(); return t; }, function (e) { doc.destroy(); throw e; });
+    });
+  }
+  // junta os pedaços do PDF em linhas, de cima para baixo e da esquerda para a direita
+  function linhasPdf(it) {
+    var L = []; it.forEach(function (x) { if (!x.str || !x.str.trim()) return; var y = x.transform[5], l = L.filter(function (l) { return Math.abs(l.y - y) < 3.5; })[0]; if (!l) L.push(l = { y: y, p: [] }); l.p.push({ x: x.transform[4], w: x.width || 0, s: x.str }); });
+    return L.sort(function (a, b) { return b.y - a.y; }).map(function (l) { var f = null; return l.p.sort(function (a, b) { return a.x - b.x; }).map(function (p) { var s = (f == null ? '' : p.x - f > 8 ? '   ' : p.x - f > .8 ? ' ' : '') + p.s; f = p.x + p.w; return s; }).join(''); }).join('\n');
+  }
+  function lerDocAg5(f) { return /pdf$/i.test(f.type || '') || /\.pdf$/i.test(f.name || '') ? lerPdfAg5(f) : lerPrintAg5(f); }
   function chaveC5(c) { return [c.dia, c.usd, c.rs, c.iof]; }
   function contaAg5() { var c = contaDoTopo(); return c && c.id ? lerLista('spot-vencs').filter(function (v) { return v && v.id === c.id && !v.fim; })[0] || null : null; }
   function rascunhoAg5() { try { return JSON.parse(localStorage.getItem('spot-ag5-rascunho')) || null; } catch (e) { return null; } }
@@ -5366,7 +5386,7 @@
     marcar: function (k, sim) { var v = contaAg5(); if (v) marcarCheck(v.id || v.data, k, sim); },
     // 28/12: taxas de hoje no calendário e o que a pessoa marcou no plano da viagem (só no aparelho; vale para a conta aberta)
     taxas: function () { var j = jurosAtuais(); return { selic: j.selic, fed: j.fed.replace('–', ' a ') }; },
-    leImagem: function (f) { return lerPrintAg5(f); },
+    leImagem: function (f) { return lerDocAg5(f); },
     // plano da conta à vista: datas, gastos e parte aberta ficam em spot-viagem; as compras (ou recebimentos) ficam na própria conta, em v.compras,
     // com { id, dia, usd, rs, iof, r }: rs é o total com o IOF, iof o valor dele em reais e r a alíquota (0 a 1)
     viagem: function (e) {
