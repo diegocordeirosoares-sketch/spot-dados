@@ -912,3 +912,7 @@ b,strong{font-weight:500}
 .soa .zh{padding-bottom:14px!important}.so .so2{margin-bottom:10px}#sot,.so2 em{white-space:nowrap}
 .zt .pi8{position:relative;display:inline-flex;align-items:center;gap:8px;height:32px;margin:-6px 4px -6px -6px;padding:0 12px 0 14px;border:0;border-radius:16px;background:var(--s2);color:var(--t);font:500 15px/20px Manrope,system-ui,sans-serif;cursor:pointer}.pi8 b{font-weight:500}.pi8 svg{width:11px;height:7px;color:#A9C8F5;transition:transform .16s}.pi8[aria-expanded=true] svg{transform:rotate(180deg)}.pi8:after{content:"";position:absolute;inset:-6px}
 .m3.mp8{width:190px;transform-origin:0 0}.m3.mp8 button{width:100%;height:46px;justify-content:space-between;padding:0 18px}.mp8 svg{width:18px;height:18px;color:#A9C8F5;visibility:hidden}.mp8 [aria-checked=true] svg{visibility:visible}
+/* 28/12 (Diego): os vãos da Agora num padrão só: 16 da taxa ao cartão, 20 do cartão ao título, 8 em volta do aviso */
+.app.soa:not(.semv) .zhw,.app.soa .zhw{margin-top:calc(16px + var(--e,0px)*.8)}@media(max-height:690px){.app.soa .zhw{margin-top:calc(8px + var(--e,0px)*.8)}}
+@media(min-height:700px){.inf9{padding-top:8px}.app.soa .zq{padding-top:calc(20px + var(--e,0px)*1.2)!important}}
+.sov{position:relative;margin:12px 0 14px}.zh:has(.sov:not([hidden])) .zr{background:none!important}.app:not(.soa):not(.semv) .zhw{margin-top:calc(26px + var(--e,0px)*.8)}@media(max-height:690px){.app:not(.soa):not(.semv) .zhw{margin-top:calc(16px + var(--e,0px)*.8)}}.sov[hidden]{display:none}.sov svg{display:block}

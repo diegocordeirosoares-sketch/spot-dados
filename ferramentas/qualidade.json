@@ -533,6 +533,14 @@
       "nivel": "critico",
       "area": "telas",
       "web": true
+    },
+    {
+      "id": "vaos-agora",
+      "nome": "Agora sem espaço sobrando: texto curto dá altura ao gráfico e os vãos ficam iguais (28/12)",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-vaos-agora.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
     }
   ]
 }
