@@ -914,7 +914,7 @@ b,strong{font-weight:500}
 /* 28/12 (Diego): Meu plano e Calendário em telas separadas; o plano da viagem em peças (lib/viagem.js) */
 .sgp9{position:relative;display:grid;grid-template-columns:1fr 1fr;width:min(256px,calc(100% - 84px));height:44px;padding:3px;box-sizing:border-box;border-radius:22px;background:var(--s1);margin:18px 0 18px}.sgp9 i{position:absolute;left:3px;top:3px;bottom:3px;width:calc(50% - 3px);border-radius:19px;background:var(--bt);transform:translateX(calc(var(--n)*100%))}.sgp9 button{position:relative;font-size:15px;font-weight:500;color:var(--c);min-width:0;border-radius:19px;white-space:nowrap;display:grid;place-items:center}.sgp9 [aria-selected=true]{color:#fff}
 #plano>.sp3{top:36px}#plano:has(>#cal9)>.sgp9{margin-bottom:12px}#plano #cal9~.di{margin-top:18px}.falar.lc9{margin:14px 0!important;min-height:56px}
-@media(max-width:389px){#plano .di{white-space:normal;text-align:center}}
+#plano .di{white-space:normal;text-align:center;text-wrap:balance}
 @media(max-width:350px){#plano .di{white-space:normal;text-align:center}.pd9{font-size:13.500px}.sgp9 button{font-size:14px}}
 #larga>#plano>.sgp9{grid-column:1/-1;width:280px;margin-top:0}#larga>#plano>:is(#cal9,.vgp9,.di){grid-column:1/-1!important}#larga>#plano>.sp3{top:8px;right:0}#larga>#plano{position:relative!important}
 #larga .vgp9{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:0 48px;align-items:start}#larga .vgp9>.co9{grid-column:1!important}#larga .vgp9>.d7{grid-column:2!important;grid-row:1/span 2}#larga .vgp9 .et7{margin-top:26px}#larga .vgp9 .pg7{margin-left:0;margin-right:0;padding-left:0;padding-right:0;scroll-padding:0}
