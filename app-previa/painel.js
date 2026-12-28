@@ -5408,7 +5408,7 @@
       if (!v) { v = { id: 'v' + agora, origem: 'entrada', cotAnotada: (ra && ra.cot) || cotAgora(), em: (ra && ra.em) || agora, desc: '' }; if (ra && ra.compras && ra.compras.length) v.compras = ra.compras; l.push(v); conta('meu-dolar/anotou'); }
       else v.editadoEm = agora;
       if (v.obj !== o[1] || v.lado !== o[2] || v.desc === 'Outro recebimento') v.desc = c.rotulo === 'Outro recebimento' ? c.rotulo : '';
-      if (v.compras && v.lado && v.lado !== o[2]) delete v.compras; // de pagar para receber, o que foi registrado não vale mais
+      if (v.lado && v.lado !== o[2] && (v.compras || v.outras)) { var cz = v.compras; if (v.outras) v.compras = v.outras; else delete v.compras; if (cz && cz.length) v.outras = cz; else delete v.outras; } // de pagar para receber, o que era compra não conta como recebimento: troca de lugar com o que foi anotado no outro sentido
       v.quem = o[0]; v.obj = o[1]; v.lado = o[2]; v.tipo = o[1] === 'viagem' ? 'viagem' : o[2] === 'recebe' ? 'receber' : 'pagar';
       v.valor = c.valor; v.moeda = c.moeda === 'BRL' ? 'BRL' : undefined; v.data = c.data || ''; if (c.semData && !c.data) v.semData = 1; else delete v.semData; // disse "Ainda não sei"
       encerrarOutros(l, v.id); gravarLista('spot-vencs', l); gravarRascunhoAg5(null);
@@ -5450,16 +5450,17 @@
     taxas: function () { var j = jurosAtuais(); return { selic: j.selic, fed: j.fed.replace('–', ' a ') }; },
     leImagem: function (f) { return lerDocAg5(f); },
     // plano da conta à vista: datas, gastos e parte aberta ficam em spot-viagem; as compras (ou recebimentos) ficam na própria conta, em v.compras,
+    // e o que foi no sentido contrário (dinheiro que entrou, num plano de compra) em v.outras, que não abate nem entra no dólar médio. As duas
     // com { id, dia, usd, rs, iof, r }: rs é o total com o IOF, iof o valor dele em reais e r a alíquota (0 a 1)
     viagem: function (e) {
       var v = contaAg5(), x = null, l; if (!v) return null;
       try {
-        if (e) { var g = Object.assign({ id: v.id }, e); delete g.ok; localStorage.setItem('spot-viagem', JSON.stringify(g));
-          var c = (e.ok || []).map(function (k, i) { return { id: k.id || 'c' + Date.now().toString(36) + i, dia: k.em, usd: Math.round(k.usd * 100) / 100, rs: Math.round(k.rs * 100) / 100, iof: Math.round((k.iof || (window.SpotViagem.conta(k.rs, k.usd, k.r || 0, v.tipo === 'receber') || {}).iof || 0) * 100) / 100, r: k.r || 0, lido: k.iof ? 1 : 0 }; });
-          if (JSON.stringify(c.map(chaveC5)) !== JSON.stringify((v.compras || []).map(chaveC5))) { l = lerLista('spot-vencs'); l.forEach(function (y) { if (y && y.id === v.id) { if (c.length) y.compras = c; else delete y.compras; } }); gravarLista('spot-vencs', l); setTimeout(redesenha, 0); } return null; }
+        if (e) { var g = Object.assign({ id: v.id }, e); delete g.ok; delete g.op; localStorage.setItem('spot-viagem', JSON.stringify(g));
+          var ref = v.tipo === 'receber', poe5 = function (li, rec) { return (li || []).map(function (k, i) { return { id: k.id || 'c' + Date.now().toString(36) + i, dia: k.em, usd: Math.round(k.usd * 100) / 100, rs: Math.round(k.rs * 100) / 100, iof: Math.round((k.iof || (window.SpotViagem.conta(k.rs, k.usd, k.r || 0, rec) || {}).iof || 0) * 100) / 100, r: k.r || 0, lido: k.iof ? 1 : 0 }; }); }, c = poe5(e.ok, ref), u = poe5(e.op, !ref), ig5 = function (a, b) { return JSON.stringify(a.map(chaveC5)) === JSON.stringify((b || []).map(chaveC5)); };
+          if (!ig5(c, v.compras) || !ig5(u, v.outras)) { l = lerLista('spot-vencs'); l.forEach(function (y) { if (y && y.id === v.id) { if (c.length) y.compras = c; else delete y.compras; if (u.length) y.outras = u; else delete y.outras; } }); gravarLista('spot-vencs', l); setTimeout(redesenha, 0); } return null; }
         x = JSON.parse(localStorage.getItem('spot-viagem'));
       } catch (er) {}
-      x = x && x.id === v.id && Array.isArray(x.ds) ? x : v.compras ? { ds: [] } : null; if (x) x.ok = (v.compras || []).map(function (k) { return { id: k.id, em: k.dia, usd: k.usd, rs: k.rs, r: k.r || 0, iof: k.lido ? k.iof : 0 }; }); return x;
+      x = x && x.id === v.id && Array.isArray(x.ds) ? x : v.compras || v.outras ? { ds: [] } : null; var tira5 = function (li) { return (li || []).map(function (k) { return { id: k.id, em: k.dia, usd: k.usd, rs: k.rs, r: k.r || 0, iof: k.lido ? k.iof : 0 }; }); }; if (x) { x.ok = tira5(v.compras); x.op = tira5(v.outras); } return x;
     },
   };
   // telas largas (iPad, Duo aberto e Mac): a Mesa com a lista e a leitura lado a lado e a Agenda com um dia por coluna
