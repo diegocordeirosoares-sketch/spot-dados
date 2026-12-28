@@ -22,7 +22,17 @@
       "criadoEm": "2026-12-28T07:01:25-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-28T07:01:25-03:00"
+    },
+    {
+      "id": "20261228-070132-agenda-3fa5",
+      "tipo": "agenda",
+      "titulo": "Agenda do câmbio - 28/12",
+      "texto": "*AGENDA DO CÂMBIO DA SEGUNDA-FEIRA - 28/12*\n\n• *08:25* - Boletim Focus\n• *15:00* - Balança comercial semanal\n• *23:00* - China: vendas no varejo, produção industrial e desemprego de novembro\n\n*Na semana:* IGP-M e desemprego (Pnad) na terça; Caged e contas públicas na quarta; feriado de Ano-Novo na sexta (1º/1)",
+      "resumo": "8h25 Boletim Focus; 15h balança comercial semanal",
+      "criadoEm": "2026-12-28T07:01:32-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-28T07:01:32-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-28T07:01:25-03:00"
+  "atualizadoEm": "2026-12-28T07:01:32-03:00"
 }
