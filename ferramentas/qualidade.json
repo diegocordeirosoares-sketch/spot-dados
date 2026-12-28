@@ -549,6 +549,22 @@
       "nivel": "critico",
       "area": "telas",
       "web": true
+    },
+    {
+      "id": "compras-agora",
+      "nome": "Compra marcada abate do valor anotado (o valor não muda, apagar devolve) e quem não tem objetivo também guarda um valor",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-compras-agora.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
+    },
+    {
+      "id": "grafico-dedo",
+      "nome": "Arrastar o dedo no gráfico da Agora mostra taxa e hora com o tique, sem abrir nada; Semana certa na segunda antes da abertura (28/12)",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-grafico-dedo.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
     }
   ]
 }

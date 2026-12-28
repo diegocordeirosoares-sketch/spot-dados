@@ -2142,6 +2142,8 @@
     var ini = null, ativo = false, ult = -1, ultFato = null, ac = null, tT = 0, segurar = null, engolirClique = false, demorou = null;
     // 21/12 (Diego): o gráfico do Meu objetivo usa o mesmo tique ao passar o dedo
     window.spotTique = function () { tique(); };
+    // 28/12: o iPhone só libera som depois de um toque completo; o primeiro toque na tela já deixa o tique pronto
+    addEventListener('touchend', function abre() { removeEventListener('touchend', abre, true); try { var AC = window.AudioContext || window.webkitAudioContext; if (AC && !ac) ac = new AC(); if (ac && ac.state === 'suspended') ac.resume(); } catch (e) {} }, true);
     function tique() {
       try {
         var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
@@ -5079,16 +5081,18 @@
   function gravarRascunhoAg5(r) { try { if (r) localStorage.setItem('spot-ag5-rascunho', JSON.stringify(r)); else localStorage.removeItem('spot-ag5-rascunho'); } catch (e) {} }
   function diaCurtoAg5(iso) { return F.partesBR(iso + 'T12:00:00-03:00').weekday.replace('-feira', ''); }
   function horaAg5(iso) { return horaDe(iso).replace(/h00$/, 'h'); }
-  function pontosAg5(s) { // a linha de um dia em minutos, das 9h em diante, sempre crescente
-    var l = (s || []).filter(function (p) { return p && p.valor > 1; }).map(function (p) { return [Math.round(horaNum(p.em) * 60), p.valor]; }).filter(function (p) { return p[0] >= 535 && p[0] <= 1080; }).sort(function (a, b) { return a[0] - b[0]; });
+  function pontosAg5(s, dia) { // a linha de um dia em minutos, das 9h em diante, sempre crescente
+    // 28/12 (Diego, foto da Semana na segunda às 7h): um preço de outro dia virava uma linha reta. Só entram pontos do próprio dia, e um ponto só não é linha
+    var l = (s || []).filter(function (p) { return p && p.valor > 1 && (!dia || F.dataISO(p.em) === dia); }).map(function (p) { return [Math.round(horaNum(p.em) * 60), p.valor]; }).filter(function (p) { return p[0] >= 535 && p[0] <= 1080; }).sort(function (a, b) { return a[0] - b[0]; });
     l = l.filter(function (p, i) { return !i || p[0] > l[i - 1][0]; });
+    if (dia && l.length < 2) return [];
     if (l.length && l[0][0] !== 540) { if (l[0][0] < 540) l[0][0] = 540; else l.unshift([540, l[0][1]]); }
     return l;
   }
   // o preço de cada dia desde que a pessoa anotou: PTAX nos dias antigos, a linha do app nos últimos, e o preço de agora no fim
   function serieContaAg5(v, d) {
     var ini = new Date(v.em || Date.now()), dia0 = F.dataISO(ini.toISOString()), hoje = hojeBR(), out = [[0, v.cotAnotada, quandoAnotou(v.em).replace(/^as /, 'às ')]], x = 1;
-    var com = {}; diasDaFita(d, 40).forEach(function (y) { com[y.data] = pontosAg5(y.d.serie); });
+    var com = {}; diasDaFita(d, 40).forEach(function (y) { com[y.data] = pontosAg5(y.d.serie, y.data); });
     var dias = pontosDoAno().map(function (p) { return p.d; }).concat(Object.keys(com)).filter(function (k, i, a) { return k >= dia0 && k <= hoje && a.indexOf(k) === i; }).sort(), ptax = {};
     pontosDoAno().forEach(function (p) { ptax[p.d] = p.v; });
     dias.forEach(function (k) {
@@ -5176,8 +5180,8 @@
     return t.replace(/, (última taxa recebida|antes da abertura)$/, '').replace(/^Última taxa às (\S+), sem conexão$/, 'Sem conexão, $1');
   }
   function dadosAg5() {
-    var d = estado.dados, c = d.cotacao || {}, hoje = hojeBR(), mom = momentoDoDia(d), agora = agoraRef(d), dia = pontosAg5(d.serie), ref = refDia(d), r = {};
-    var dias = diasDaFita(d, 40), ant = dias.filter(function (x) { return x.data < hojeData(d) && pontosAg5(x.d.serie).length > 1; }).pop();
+    var d = estado.dados, c = d.cotacao || {}, hoje = hojeBR(), mom = momentoDoDia(d), agora = agoraRef(d), dia = pontosAg5(d.serie, hojeData(d)), ref = refDia(d), r = {};
+    var dias = diasDaFita(d, 40), ant = dias.filter(function (x) { return x.data < hojeData(d) && pontosAg5(x.d.serie, x.data).length > 1; }).pop();
     var semHoje = dia.length < 2 || hojeData(d) !== hoje;
     // 26/12: no feriado de Natal a edição ainda era a da véspera e a tela dizia "9h, o dólar abre"; quem manda é o calendário
     r.mom = mom === 'fimdesemana' || mom === 'feriado' || feriadoBR(hoje) ? 'folga' : mom === 'depois' ? 'depois' : mom === 'antes' || semHoje ? 'antes' : '';
@@ -5187,15 +5191,17 @@
     var v0 = L.variacao(c); r.ontem = v0 != null ? c.valor / (1 + v0 / 100) : c.fechamentoAnterior || c.valor;
     if (!c.varDe && c.fechamentoAnterior && Math.abs(r.ontem - c.fechamentoAnterior) < .003) r.ontem = c.fechamentoAnterior;
     r.ontemRot = c.varDe ? diaCurtoAg5(utilAntes(c.observadoEm ? F.dataISO(c.observadoEm) : hoje)) : ref.nome; r.sobre = c.varDe ? 'no último pregão' : 'sobre o fechamento de ' + ref.nome;
-    var base = dia.length > 1 ? dia : ant ? pontosAg5(ant.d.serie) : []; if (base.length < 2) base = [[540, r.ontem], [1020, c.valor]];
+    var base = dia.length > 1 ? dia : ant ? pontosAg5(ant.d.serie, ant.data) : []; if (base.length < 2) base = [[540, r.ontem], [1020, c.valor]];
     if (dia.length > 1) base = base.slice(0, -1).concat([[base[base.length - 1][0], c.valor]]);
     r.dia = base; r.tm = curtoTm(String(linhaAtualizado(d, c)).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').replace(/ ,/g, ',').replace(/, até .*atraso.*$/, '').replace(/, \d\d\/\d\d · /, ' às ').replace(/ · /g, ', ').trim());
     // semana: um dia ao lado do outro, na ordem
-    var sem = diasDaSemana(d).map(function (x) { return { k: x.data, l: pontosAg5(x.d.serie), a: x.d.cotacao && x.d.cotacao.fechamentoAnterior }; }).filter(function (x) { return x.l.length > 1; });
+    var emLinha = function (l) { return l.map(function (x) { return { k: x.data, l: pontosAg5(x.d.serie, x.data), a: x.d.cotacao && x.d.cotacao.fechamentoAnterior }; }).filter(function (x) { return x.l.length > 1; }); }, sem = emLinha(diasDaSemana(d));
+    // na segunda antes da abertura ainda não há linha nesta semana: aparece a semana anterior inteira (regra de 09/12)
+    if (!sem.length) { var ult = emLinha(dias.filter(function (x) { return x.data < hoje; })), sg = function (k) { var t = new Date(k + 'T12:00:00Z'); return new Date(t - ((t.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10); }; if (ult.length) sem = ult.filter(function (x) { return x.k >= sg(ult[ult.length - 1].k); }); }
     r.semana = []; r.semE = []; r.semBase = sem.length ? sem[0].a || null : null;
     sem.forEach(function (x, i) { x.l.forEach(function (p) { r.semana.push([i + (p[0] - 540) / 545, p[1], dataBR(x.k) + ' ' + horaAg5(x.k + 'T' + ('0' + Math.floor(p[0] / 60)).slice(-2) + ':' + ('0' + p[0] % 60).slice(-2) + ':00-03:00')]); }); });
     var tot = r.semana.length ? r.semana[r.semana.length - 1][0] || 1 : 1; sem.forEach(function (x, i) { if (i / tot < .95) r.semE.push([i / tot, i ? x.k.slice(8) : dataBR(x.k)]); });
-    if (r.semana.length && hojeData(d) === hoje) r.semana[r.semana.length - 1][1] = c.valor;
+    if (r.semana.length && sem[sem.length - 1].k === hoje) r.semana[r.semana.length - 1][1] = c.valor;
     r.semDe = sem.length ? dataBR(sem[0].k) : dataBR(hoje); r.semFim = sem.length && sem[sem.length - 1].k !== hoje ? dataBR(sem[sem.length - 1].k) : 'hoje'; r.semRef = sem.length ? dataBR(utilAntes(sem[0].k)) + ':' : 'antes'; // 27/12 (Diego): "antes 5,659" não dizia de quando; agora leva a data do fechamento
     var ano = pontosDoAno(); r.ano = ano; r.mes = ano.slice(-22); r.diaD = [{ d: hoje, v: r.ontem }, { d: hoje, v: c.valor }];
     // por que mexeu: a mesma resposta de hoje, com o motivo e a fonte já conferidos
@@ -5233,8 +5239,8 @@
     r.sig = (r.exp ? r.exp.id : '') + '|' + (r.audio ? r.audio.id : ''); r.viu = r.sig === '|' || vistosAg5().sig === r.sig;
     // a pessoa: conta, aviso, histórico e checklist
     var v = contaAg5(), ra = v ? null : rascunhoAg5(); r.conta = null; r.rascunho = null;
-    var doDia = function (em) { return F.dataISO(new Date(em || Date.now()).toISOString()) === hoje; }, monta = function (x) { var n = doDia(x.em); return { id: x.id || '', valor: x.valor, moeda: x.moeda === 'BRL' ? 'BRL' : 'USD', data: x.data || '', semData: !!x.semData, cot: x.cotAnotada || c.valor, novo: n, ini: n ? 'hoje' : quandoAnotou(x.em), serie: x.cotAnotada && !n ? serieContaAg5(x, d) : null }; };
-    if (v) { r.conta = monta(v); r.conta.rotulo = rotuloAg5(v); } else if (ra && ra.valor) { r.rascunho = monta({ valor: ra.valor, moeda: ra.moeda, data: ra.data, semData: ra.semData, cotAnotada: ra.cot, em: ra.em }); r.rascunho.rotulo = ''; }
+    var doDia = function (em) { return F.dataISO(new Date(em || Date.now()).toISOString()) === hoje; }, monta = function (x) { var n = doDia(x.em); return { id: x.id || '', valor: x.valor, moeda: x.moeda === 'BRL' ? 'BRL' : 'USD', data: x.data || '', semData: !!x.semData, cot: x.cotAnotada || c.valor, compras: x.compras || [], semObj: x.semObj ? 1 : 0, novo: n, ini: n ? 'hoje' : quandoAnotou(x.em), serie: x.cotAnotada && !n ? serieContaAg5(x, d) : null }; };
+    if (v) { r.conta = monta(v); r.conta.rotulo = rotuloAg5(v); } else if (ra && ra.valor) { r.rascunho = monta({ valor: ra.valor, moeda: ra.moeda, data: ra.data, semData: ra.semData, cotAnotada: ra.cot, em: ra.em, compras: ra.compras, semObj: ra.semObj }); r.rascunho.rotulo = ''; }
     r.tck = v ? tipoCheck(v) : 'paga'; r.feitos = v ? lerChecks()[v.id || v.data] || {} : {};
     var al = alertas().map(function (x) { return x.valor; }).sort(function (a, b) { return Math.abs(a - c.valor) - Math.abs(b - c.valor); }), bt = batidosHoje().pop(); r.alertas = al; r.alerta = al.length ? al[0] : null;
     r.bateu = !al.length && bt ? { v: bt.valor, h: bt.em ? horaDe(bt.em) : '' } : null;
@@ -5302,7 +5308,15 @@
     leu: function (id) { conta('toque/agora-ler'); try { verNovidade('texto:' + hojeData(estado.dados) + ':' + id, 'dg-' + id); } catch (e) {} },
     tocou: function () { document.querySelectorAll('.player audio').forEach(function (o) { if (!o.paused) o.pause(); }); conta('toque/agora-ouvir'); },
     ouviu: function (id) { try { var o = JSON.parse(localStorage.getItem('spot-aviso-audio')) || {}; o.dia = hojeData(estado.dados); o.id = String(id || '').replace(/^au-/, ''); o.ouviu = 1; localStorage.setItem('spot-aviso-audio', JSON.stringify(o)); } catch (e) {} },
-    rascunho: function (c) { gravarRascunhoAg5({ valor: c.valor, moeda: c.moeda, data: c.data, semData: !!c.semData, cot: cotAgora(), em: Date.now() }); },
+    // 28/12 (Diego): o valor sem objetivo também continua sendo o mesmo quando a pessoa muda o número: guarda o dólar do dia em que ela anotou e as compras
+    rascunho: function (c) { var r = rascunhoAg5(); gravarRascunhoAg5({ valor: c.valor, moeda: c.moeda, data: c.data, semData: !!c.semData, semObj: c.semObj ? 1 : 0, compras: r && r.compras || [], cot: r && r.cot || cotAgora(), em: r && r.em || Date.now() }); },
+    // 28/12: compras marcadas no caminho ficam na própria conta (ou no valor sem objetivo). O valor anotado não muda
+    comprar: function (lista) {
+      var at = contaAg5(), r = rascunhoAg5(), l;
+      if (at) { l = lerLista('spot-vencs'); l.forEach(function (x) { if (x && x.id === at.id) { x.compras = lista; x.editadoEm = Date.now(); } }); gravarLista('spot-vencs', l); }
+      else if (r) { r.compras = lista; gravarRascunhoAg5(r); }
+      conta('meu-dolar/marcou-compra'); redesenha();
+    },
     // mudar objetivo, valor ou data continua a mesma conta (o dólar de quando anotou não se perde); começar do zero abre outra
     salvarConta: function (c, nova) {
       var o = OBJ_AG5[c.rotulo]; if (!o || !(c.valor > 0)) return;
@@ -5310,7 +5324,7 @@
       // valor antigo que só existia no perfil, sem virar conta: continua com o dólar do dia em que foi anotado
       if (!at && !nova && !l.length && p0 && p0.valor > 0 && p0.lado !== 'acompanha') ra = { cot: p0.cotAnotada, em: p0.em };
       var v = at ? l.filter(function (x) { return x.id === at.id; })[0] : null, antes = v ? v.lado + (v.moeda || '') : '';
-      if (!v) { v = { id: 'v' + agora, origem: 'entrada', cotAnotada: (ra && ra.cot) || cotAgora(), em: (ra && ra.em) || agora, desc: '' }; l.push(v); conta('meu-dolar/anotou'); }
+      if (!v) { v = { id: 'v' + agora, origem: 'entrada', cotAnotada: (ra && ra.cot) || cotAgora(), em: (ra && ra.em) || agora, desc: '' }; if (ra && ra.compras && ra.compras.length) v.compras = ra.compras; l.push(v); conta('meu-dolar/anotou'); }
       else v.editadoEm = agora;
       if (v.obj !== o[1] || v.lado !== o[2] || v.desc === 'Outro recebimento') v.desc = c.rotulo === 'Outro recebimento' ? c.rotulo : '';
       v.quem = o[0]; v.obj = o[1]; v.lado = o[2]; v.tipo = o[1] === 'viagem' ? 'viagem' : o[2] === 'recebe' ? 'receber' : 'pagar';
@@ -6136,6 +6150,8 @@
     if (!v) { try { localStorage.removeItem('spot-conta-tela'); } catch (e) {} return null; }
     return v;
   }
+  // 28/12 (Diego): com compra marcada, o $pot fala do que falta, o mesmo número do cartão da Agora e do Plano
+  function faltaDe(v) { return window.SpotCompras ? SpotCompras.falta(v) : v.valor; }
   function contaDoTopo() {
     var p = perfil(), hoje = hojeBR(), op = [];
     if (semObjetivo()) return p;
@@ -6147,9 +6163,9 @@
     // 19/12 (Diego): quem troca o lado escolhe qual conta aparece na tela inicial (a nova, por padrão). Vale enquanto a conta
     // existir e não tiver vencido; depois volta a regra da que vence primeiro
     var esc = contaEscolhida(); if (esc) fut0 = esc;
-    if (fut0) return { origem: 'venc', id: fut0.id, rotulo: tipoFluxo(fut0) === 'viagem' ? 'da viagem' : '', lado: fut0.lado, valor: fut0.valor, moeda: fut0.moeda, cotAnotada: fut0.cotAnotada, em: fut0.em || 0, ord: Math.max(fut0.em || 0, fut0.editadoEm || 0), venc: fut0.data };
+    if (fut0) return { origem: 'venc', id: fut0.id, rotulo: tipoFluxo(fut0) === 'viagem' ? 'da viagem' : '', lado: fut0.lado, valor: faltaDe(fut0), moeda: fut0.moeda, cotAnotada: fut0.cotAnotada, em: fut0.em || 0, ord: Math.max(fut0.em || 0, fut0.editadoEm || 0), venc: fut0.data };
     var sd0 = vencs().filter(function (v) { return v && v.valor && !v.data; })[0];
-    if (sd0) return { origem: 'venc', id: sd0.id, rotulo: '', lado: sd0.lado, valor: sd0.valor, moeda: sd0.moeda, cotAnotada: sd0.cotAnotada, em: sd0.em || 0, ord: Math.max(sd0.em || 0, sd0.editadoEm || 0), venc: '' };
+    if (sd0) return { origem: 'venc', id: sd0.id, rotulo: '', lado: sd0.lado, valor: faltaDe(sd0), moeda: sd0.moeda, cotAnotada: sd0.cotAnotada, em: sd0.em || 0, ord: Math.max(sd0.em || 0, sd0.editadoEm || 0), venc: '' };
     if (p && p.valor && p.lado !== 'acompanha') op.push({ origem: 'perfil', lado: p.lado, valor: p.valor, moeda: p.moeda, cotAnotada: p.cotAnotada, em: p.em || 0 });
     vencs().forEach(function (v) { if (v && v.valor && v.data >= hoje) op.push({ origem: 'venc', rotulo: tipoFluxo(v) === 'viagem' ? 'da viagem' : '', lado: v.lado, valor: v.valor, moeda: v.moeda, cotAnotada: v.cotAnotada, em: v.em || 0, ord: Math.max(v.em || 0, v.editadoEm || 0), venc: v.data }); });
     try { var cc = JSON.parse(localStorage.getItem('spot-calc') || 'null'), tc = cc && TIPOS_CALC.filter(function (t) { return t.id === cc.tipo; })[0];

@@ -835,7 +835,6 @@ b,strong{font-weight:500}
 .dq button{position:relative;flex:1 1 0;min-width:0;display:flex;align-items:center;gap:9px;padding:5px 13px 0 11px;border-radius:19px;background:linear-gradient(#111D31,#0D1727);box-shadow:inset 0 0 0 1px rgba(200,220,250,.12);text-align:left;color:var(--t);transition:transform .25s var(--mola)}.dq #dq1{flex-grow:1.15}.dq button:active{transform:scale(.98)}
 .dq img,.ve9{width:30px;height:30px;border-radius:50%;flex:none;object-fit:cover}.ve9{display:grid;place-items:center;background:#1A2840;box-shadow:inset 0 0 0 1px rgba(200,220,250,.12)}.sem .ve9 svg{opacity:.55}
 .tx9{display:flex;align-items:center;gap:6px;min-width:0;font-size:15.5px;line-height:20px;font-weight:500;letter-spacing:-.01em;white-space:nowrap}.tx9.ch9{color:var(--al)}.tri9{flex:none;fill:#A3AFC0}.up>.tri9{fill:var(--up)}.dn>.tri9{fill:var(--dn)}.tx9.up,.tx9.dn{color:var(--t)}
-.gd9{flex:1;min-width:0;height:18px}.gd9 svg{display:block;overflow:visible}
 .outra .dq,:host(.larga) .dq,:host(.por-baixo) .dq{display:none}
 .app.fundo .dq{pointer-events:none}
 .so2 i.up{color:var(--up)}.so2 i.dn{color:var(--dn)}.so2 i.ld{color:var(--c)}.so2 .tri9{width:auto;height:9px;margin-right:4px}.so2 i.up .tri9{fill:var(--up)}.so2 i.dn .tri9{fill:var(--dn)}
@@ -906,15 +905,27 @@ b,strong{font-weight:500}
 .ex9 .di,.mi .di{white-space:normal}
 .ba9{width:1px;height:15px;flex:none;background:rgba(200,220,250,.3)}.dq.dois9 #dq2{flex:0 0 auto;min-width:44%;max-width:56%;padding-right:13px;gap:8px}.dq.dois9 #dq2 .tx9{gap:7px}
 .dq .conv9{box-shadow:inset 0 0 0 1.25px rgba(220,235,255,.75)}
-@media(max-width:349px){.dq.dois9 button,.dq.dois9 #dq2{padding:5px 8px 0;gap:6px}.dq.dois9 .ve9,.dq.dois9 img{width:26px;height:26px}.dq.dois9 .tx9{gap:5px!important}.dq.dois9 .gd9{display:none}.dq.dois9 #dq2{max-width:55%}}
+@media(max-width:349px){.dq.dois9 button,.dq.dois9 #dq2{padding:5px 8px 0;gap:6px}.dq.dois9 .ve9,.dq.dois9 img{width:26px;height:26px}.dq.dois9 .tx9{gap:5px!important}.dq.dois9 #dq2{max-width:55%}}
 @media(min-width:350px) and (max-width:380px){.inf9{letter-spacing:-.24px}}
 /* 27/12 (Diego): o período do gráfico num botão no alto, no lugar da fileira Hoje, Semana, Mês e Ano */
 .soa .zh{padding-bottom:14px!important}.so .so2{margin-bottom:10px}#sot,.so2 em{white-space:nowrap}
 .zt .pi8{position:relative;display:inline-flex;align-items:center;gap:8px;height:32px;margin:-6px 4px -6px -6px;padding:0 12px 0 14px;border:0;border-radius:16px;background:var(--s2);color:var(--t);font:500 15px/20px Manrope,system-ui,sans-serif;cursor:pointer}.pi8 b{font-weight:500}.pi8 svg{width:11px;height:7px;color:#A9C8F5;transition:transform .16s}.pi8[aria-expanded=true] svg{transform:rotate(180deg)}.pi8:after{content:"";position:absolute;inset:-6px}
 .m3.mp8{width:190px;transform-origin:0 0}.m3.mp8 button{width:100%;height:46px;justify-content:space-between;padding:0 18px}.mp8 svg{width:18px;height:18px;color:#A9C8F5;visibility:hidden}.mp8 [aria-checked=true] svg{visibility:visible}
-/* 28/12 (Diego): os vãos da Agora num padrão só: 16 da taxa ao cartão, 20 do cartão ao título, 8 em volta do aviso */
-.app.soa:not(.semv) .zhw,.app.soa .zhw{margin-top:calc(16px + var(--e,0px)*.8)}@media(max-height:690px){.app.soa .zhw{margin-top:calc(8px + var(--e,0px)*.8)}}
-@media(min-height:700px){.inf9{padding-top:8px}.app.soa .zq{padding-top:calc(20px + var(--e,0px)*1.2)!important}}
+/* 28/12 (Diego): 8 em volta do aviso legal */
+@media(min-height:700px){.inf9{padding-top:8px}}
 .sov{position:relative;margin:12px 0 14px}.zh:has(.sov:not([hidden])) .zr{background:none!important}.app:not(.soa):not(.semv) .zhw{margin-top:calc(26px + var(--e,0px)*.8)}@media(max-height:690px){.app:not(.soa):not(.semv) .zhw{margin-top:calc(16px + var(--e,0px)*.8)}}.sov[hidden]{display:none}.sov svg{display:block}
+/* 28/12 (Diego): a compra marcada abate do valor: barra do que já foi, no pé do número */
+.mi .sv9{height:48px;margin-top:10px;border-radius:24px;background:var(--s2);color:var(--t)}
+.ct9{display:flex;justify-content:space-between;gap:10px;margin-top:7px;font-size:14px;line-height:18px;color:var(--c);white-space:nowrap}.ct9 b{font-weight:550;color:var(--t)}.ct9 em{font-style:normal}
+.cf9{margin-top:12px;border-radius:18px;background:var(--s2);overflow:hidden}.cf9 label{position:relative;display:flex;align-items:center;gap:7px;height:56px;padding:0 16px;font-size:15px}.cf9 label+label{border-top:1px solid var(--ln)}.cf9 span{flex:1;color:var(--c);white-space:nowrap}.cf9 i{font-style:normal;color:var(--c)}.cf9 b{font-weight:550;font-size:18px}
+.cf9 input:not([type=date]){width:104px;font:550 18px/24px var(--ff);letter-spacing:-.02em;color:var(--t);background:none;border:0;outline:0;padding:0;text-align:right;border-bottom:1.500px dashed rgba(178,181,187,.45);border-radius:0;-webkit-user-select:text;user-select:text}.cf9 input::placeholder{color:var(--c)}.cf9 input[type=date]{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.cx9{margin:12px 2px 0!important;min-height:22px;color:var(--c)}.cx9 b{color:var(--t);font-weight:550}.cl9>div{display:flex;align-items:center;gap:12px;min-height:56px}.cl9>div+div{border-top:1px solid var(--ln)}.cl9 span{flex:1}.cl9 b{display:block;font-size:16px;line-height:21px;font-weight:550}.cl9 small{font-size:13px;line-height:17px;color:var(--c)}.cl9 em{font-style:normal;font-size:15px}.cl9 button{min-height:44px;padding:0 4px;color:#A9C9EA;font-size:14px;font-weight:500}
+.ct9 s{text-decoration:none}@media(max-width:350px){.ct9{font-size:13px}.ct9 s{font-size:0}.ct9 s:after{content:"média";font-size:13px}.cf9 label{padding:0 12px;font-size:14px}.cf9 input:not([type=date]){width:92px;font-size:16px}}
+.sfr9 .zr,:host(:not(.larga):not(.por-baixo)) .tudo9 .zr{display:none}.sfr9 .zh{padding-bottom:18px}.sfr9 .sov{margin-top:20px}.sov .le9,.sog .le9{pointer-events:none}#sog,#sov{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#sog svg,#sov svg{overflow:visible}.so1:has(.lendo9) .so2 em,.so1:has(.lendo9) #soe{opacity:.25}
+/* 28/12 (Diego): os três quadros do pé. A cor da palavra segue o bolso: quem envia vê a queda em verde, quem recebe vê em vermelho */
+.dq .tx9.up{color:var(--up)}.dq .tx9.dn{color:var(--dn)}.tx9.am9{color:#EFC55E}.dm9{display:block;text-align:center;line-height:17px;margin-top:-1px;white-space:nowrap}.dm9 b{display:block;font-size:15.5px;font-weight:550;color:#6FA8DC}.dm9 small{display:block;font-size:12px;line-height:15px;color:var(--t)}
+.dq.tres9{gap:8px}.dq.tres9 button,.dq.tres9 #dq2{flex:1 1 0;min-width:0;max-width:none;justify-content:center;padding:5px 6px 0;gap:7px}.dq.tres9 #dq1{flex-grow:1.2}.dq.tres9 .etq{left:50%;transform:translateX(-50%)}.dq.tres9 img,.dq.tres9 .ve9{width:26px;height:26px}
+@media(max-width:374px){.dq.tres9 .ve9{display:none}.dq.tres9 .etq{font-size:11.5px;padding:0 7px}.dq.tres9 img{width:22px;height:22px}.dq.tres9 button{gap:5px}.dm9 small{font-size:11.5px}}
 /* 28/12: distância até o alerta e o aviso de que ele não chega com o app fechado */
 .alx .ft9{font-size:13px;line-height:18px;margin-top:2px}.ef #nb9{all:unset;display:block;margin-top:12px;font-size:13px;line-height:18px;color:var(--c);text-align:center;text-wrap:balance}.av9~.c+.lsw,.av9~#avlg+.lsw{margin-top:12px}.lsw>span:first-child{text-wrap:balance;text-align:left}.ef #nb9[hidden]{display:none}
+@media(max-width:349px){.zr .vai9{display:none}}
