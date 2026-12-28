@@ -813,7 +813,7 @@ b,strong{font-weight:500}
 :host(.larga) .va{top:24px!important;bottom:24px!important;height:auto!important;border-radius:30px;overflow:hidden}:host(.larga) .va[aria-hidden="false"]{box-shadow:0 0 0 100vmax rgba(4,8,16,.6)}
 /* o que rola some atrás da barra: sem isto sobrava um pedaço de texto cortado embaixo dela */
 /* 27/12: em vez de um calço de outro tom atrás da barra (aparecia como um canto redondo no Plano), o próprio conteúdo se apaga */
-.app.outra nav.vid{box-shadow:inset 0 1px 0 var(--ln)!important}.outra #plano{-webkit-mask-image:linear-gradient(#000 calc(100% - 104px),transparent calc(100% - 66px));mask-image:linear-gradient(#000 calc(100% - 104px),transparent calc(100% - 66px))}:host(.larga) #plano{-webkit-mask-image:none!important;mask-image:none!important}
+.app.outra nav.vid{box-shadow:inset 0 1px 0 var(--ln)!important}.outra #plano{-webkit-mask-image:linear-gradient(#000 calc(100% - 84px),transparent calc(100% - 66px));mask-image:linear-gradient(#000 calc(100% - 84px),transparent calc(100% - 66px))}:host(.larga) #plano{-webkit-mask-image:none!important;mask-image:none!important}
 /* 26/12 (Diego): o menu fica só na marca da Mesa; à direita, só o nome. A foto de quem pôs uma aparece no menu, em Meu perfil */
 .eu9{display:block;width:26px;height:26px;border-radius:50%;object-fit:cover}
 .zo.semfoto{min-height:44px}
@@ -913,7 +913,7 @@ b,strong{font-weight:500}
 .m3.mp8{width:190px;transform-origin:0 0}.m3.mp8 button{width:100%;height:46px;justify-content:space-between;padding:0 18px}.mp8 svg{width:18px;height:18px;color:#A9C8F5;visibility:hidden}.mp8 [aria-checked=true] svg{visibility:visible}
 /* 28/12 (Diego): Meu plano e Calendário em telas separadas; o plano da viagem em peças (lib/viagem.js) */
 .sgp9{position:relative;display:grid;grid-template-columns:1fr 1fr;width:min(256px,calc(100% - 84px));height:44px;padding:3px;box-sizing:border-box;border-radius:22px;background:var(--s1);margin:18px 0 18px}.sgp9 i{position:absolute;left:3px;top:3px;bottom:3px;width:calc(50% - 3px);border-radius:19px;background:var(--bt);transform:translateX(calc(var(--n)*100%))}.sgp9 button{position:relative;font-size:15px;font-weight:500;color:var(--c);min-width:0;border-radius:19px;white-space:nowrap;display:grid;place-items:center}.sgp9 [aria-selected=true]{color:#fff}
-#plano>.sp3{top:36px}#plano #cal9~.di{margin-top:18px}.falar.lc9{margin:14px 0!important;min-height:56px}
+#plano>.sp3{top:36px}#plano:has(>#cal9)>.sgp9{margin-bottom:12px}#plano #cal9~.di{margin-top:18px}.falar.lc9{margin:14px 0!important;min-height:56px}
 @media(max-width:389px){#plano .di{white-space:normal;text-align:center}}
 @media(max-width:350px){#plano .di{white-space:normal;text-align:center}.pd9{font-size:13.500px}.sgp9 button{font-size:14px}}
 #larga>#plano>.sgp9{grid-column:1/-1;width:280px;margin-top:0}#larga>#plano>:is(#cal9,.vgp9,.di){grid-column:1/-1!important}#larga>#plano>.sp3{top:8px;right:0}#larga>#plano{position:relative!important}

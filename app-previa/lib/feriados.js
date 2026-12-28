@@ -1,9 +1,11 @@
-// Feriados que mexem com o câmbio (13/12, pedido do Diego): Brasil, EUA e China.
+// Feriados que mexem com o câmbio (13/12, pedido do Diego): Brasil, EUA e China. Europa desde 28/12, só para quem pede (o calendário).
 // Brasil: dias sem câmbio (fixos, Carnaval, Sexta-feira Santa e Corpus Christi, pela data da Páscoa).
 // EUA: feriados do Federal Reserve, quando os bancos americanos não liquidam dólar. Caiu no domingo, vale a segunda;
 // caiu no sábado, não há folga na sexta (regra do Fed).
 // China: o calendário muda todo ano e sai em novembro pelo Conselho de Estado. 2027 conferido em 12/12/2026
 // (english.beijing.gov.cn, "2027 Public Holiday Schedule Announced"). Incluir 2028 quando for anunciado (nov/2027).
+// Europa: cada país tem os seus; valem os seis dias em que o TARGET, o sistema de pagamentos do euro, fecha. 2027 conferido em 28/12/2026
+// na lista do Banco Central Europeu (ecb.europa.eu, "Public holidays", dias com asterisco).
 (function (raiz) {
   function iso(t) { return new Date(t).toISOString().slice(0, 10); }
   function utc(y, m, d) { return Date.UTC(y, m - 1, d); }
@@ -29,6 +31,11 @@
       { ini: enesimo(y, 5, 1, -1), nome: 'Memorial Day' }, fixo(6, 19, 'Juneteenth'), fixo(7, 4, 'Independência dos EUA'), { ini: enesimo(y, 9, 1, 1), nome: 'Dia do Trabalho' },
       { ini: enesimo(y, 10, 1, 2), nome: 'Dia de Colombo' }, fixo(11, 11, 'Dia dos Veteranos'), { ini: enesimo(y, 11, 4, 4), nome: 'Ação de Graças' }, fixo(12, 25, 'Natal')].filter(Boolean);
   }
+  function europa(y) {
+    var p = pascoa(y), D = 864e5;
+    return [['01-01', 'Ano-Novo'], ['05-01', 'Dia do Trabalho'], ['12-25', 'Natal'], ['12-26', 'Segundo dia de Natal']].map(function (x) { return { ini: y + '-' + x[0], nome: x[1] }; })
+      .concat([[-2, 'Sexta-feira Santa'], [1, 'Segunda de Páscoa']].map(function (x) { return { ini: iso(p + x[0] * D), nome: x[1] }; }));
+  }
   var CHINA = {
     2026: [['2026-10-01', '2026-10-07', 'Dia Nacional (Semana Dourada)']],
     2027: [['2027-01-01', '2027-01-03', 'Ano-Novo'], ['2027-02-05', '2027-02-13', 'Ano-Novo Chinês'], ['2027-04-03', '2027-04-05', 'Qingming'],
@@ -39,11 +46,13 @@
   var CHINA_REPOE = { 2027: ['2027-01-31', '2027-02-14', '2027-05-08', '2027-09-26', '2027-10-09'] };
   function china(y) { return (CHINA[y] || []).map(function (x) { return { ini: x[0], fim: x[1], nome: x[2] }; }); }
   // feriados que tocam o intervalo [de, ate] (datas AAAA-MM-DD), em ordem de data
-  function entre(de, ate) {
+  // a Europa só entra para quem pede, para não mudar os avisos de feriado que já existem
+  function entre(de, ate, comEuropa) {
     var y0 = +de.slice(0, 4), y1 = +ate.slice(0, 4), out = [];
     for (var y = y0; y <= y1; y++) {
       brasil(y).forEach(function (f) { out.push({ pais: 'BR', ini: f.ini, fim: f.ini, nome: f.nome }); });
       eua(y).forEach(function (f) { out.push({ pais: 'US', ini: f.ini, fim: f.ini, nome: f.nome }); });
+      if (comEuropa) europa(y).forEach(function (f) { out.push({ pais: 'EU', ini: f.ini, fim: f.ini, nome: f.nome }); });
       china(y).forEach(function (f) { out.push({ pais: 'CN', ini: f.ini, fim: f.fim, nome: f.nome }); });
     }
     // Carnaval são dois dias seguidos: vira um período só
@@ -52,8 +61,8 @@
     out.forEach(function (f) { var u = j[j.length - 1]; if (u && u.pais === f.pais && u.nome === f.nome && iso(Date.parse(u.fim + 'T12:00:00Z') + 864e5) === f.ini) u.fim = f.fim; else j.push(f); });
     return j;
   }
-  function eFeriado(data, pais) { return entre(data, data).some(function (f) { return f.pais === pais; }); }
-  // dia útil de cada país: Brasil (bancos), EUA (Federal Reserve) e China (com os dias de reposição)
+  function eFeriado(data, pais) { return entre(data, data, pais === 'EU').some(function (f) { return f.pais === pais; }); }
+  // dia útil de cada país: Brasil (bancos), EUA (Federal Reserve), Europa (TARGET) e China (com os dias de reposição)
   function util(data, pais) {
     if (pais === 'CN' && (CHINA_REPOE[+data.slice(0, 4)] || []).indexOf(data) >= 0) return true;
     var w = new Date(data + 'T12:00:00Z').getUTCDay(); return w !== 0 && w !== 6 && !eFeriado(data, pais);
