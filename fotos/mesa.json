@@ -411,18 +411,18 @@
   },
   "2026-12-28": {
    "url": "fotos/mesa-2026-12-28.jpg",
-   "credito": "Valter Campanato/Agência Brasil",
-   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/dolar-cai-para-r-564-apos-confirmacao-de-equipe-economica",
-   "titulo": "Dólar cai para R$ 5,64 após confirmação de equipe econômica",
-   "imagem": "https://imagens.ebc.com.br/ABCzDV1BNGLK1WelR64FGvUJtDs=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/dolar_moeda_0803221211.jpg?itok=9aRcSX3F",
+   "credito": "Fabio Rodrigues-Pozzebom/Agência Brasil",
+   "link": "https://agenciabrasil.ebc.com.br/internacional/noticia/2026-12/russia-e-ira-condenam-ataques-dos-estados-unidos-cuba",
+   "titulo": "Rússia e Irã condenam ataques dos Estados Unidos a Cuba",
+   "imagem": "https://imagens.ebc.com.br/IR_w5glQa4utTrxkGlMvTFh0Lvs=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/pzzb1073.jpg?itok=5hxzTyKh",
    "assunto": "Trump anuncia ataque militar dos Estados Unidos a instalações em Havana, Cuba"
   },
   "2026-12-28:tx:20261228-070107-expectativa-60b3": {
    "url": "fotos/mesa-2026-12-28-tx-20261228-070107-expectativa-60b3.jpg",
-   "credito": "Fabio Rodrigues Pozzebom/Agência Brasil",
-   "link": "https://agenciabrasil.ebc.com.br/internacional/noticia/2026-12/governo-brasileiro-repudia-declaracoes-dos-eua-contra-cuba",
-   "titulo": "Governo brasileiro repudia declarações dos EUA contra Cuba",
-   "imagem": "https://imagens.ebc.com.br/YcCciXMN9oMVJDlPufordK1HzuM=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/pzzb1932.jpg?itok=9YXhuKhU",
+   "credito": "Valter Campanato/Agência Brasil",
+   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/dolar-cai-para-r-564-apos-confirmacao-de-equipe-economica",
+   "titulo": "Dólar cai para R$ 5,64 após confirmação de equipe econômica",
+   "imagem": "https://imagens.ebc.com.br/ABCzDV1BNGLK1WelR64FGvUJtDs=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/dolar_moeda_0803221211.jpg?itok=9aRcSX3F",
    "assunto": "Expectativa do dólar - 28/12"
   },
   "2026-12-28:tx:20261228-070125-vies-3338": {
@@ -435,11 +435,19 @@
   },
   "2026-12-28:tx:20261228-070132-agenda-3fa5": {
    "url": "fotos/mesa-2026-12-28-tx-20261228-070132-agenda-3fa5.jpg",
-   "credito": "Valter Campanato/Agência Brasil",
-   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/ibge-previa-da-inflacao-sobe-067-em-dezembro",
-   "titulo": "Prévia da inflação acelera em dezembro e faz ano fechar em 5,08%",
-   "imagem": "https://imagens.ebc.com.br/j-4JD_wTps-Hwky88vv__RNPTzQ=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/banco_de_imagens_vac_abr_2907221184.jpg?itok=RyrB93eH",
+   "credito": "Marcello Casal jr/Agência Brasil",
+   "link": "https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/mercado-aumenta-expectativa-de-inflacao-em-2027-mas-reduz-de-juros",
+   "titulo": "Mercado aumenta expectativa de inflação em 2027 e reduz a de juros",
+   "imagem": "https://imagens.ebc.com.br/3VXrOhYg0p-Bt2kaFhwd1s2UePI=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/banco_central_economia_0413202009.jpg?itok=FonBpLQc",
    "assunto": "Agenda do câmbio - 28/12"
+  },
+  "2026-12-28:tx:20261228-084147-vies-12bf": {
+   "url": "fotos/mesa-2026-12-28-tx-20261228-084147-vies-12bf.jpg",
+   "credito": "Fabio Rodrigues-Pozzebom/Agência Brasil",
+   "link": "https://agenciabrasil.ebc.com.br/geral/noticia/2026-12/banco-do-brasil-passa-vender-esim-dos-correios-por-aplicativo",
+   "titulo": "Banco do Brasil passa a vender eSIM dos Correios por aplicativo",
+   "imagem": "https://imagens.ebc.com.br/ctXUWyiFYC7TlyaGDYUdJWIxRLo=/1600x800/https://agenciabrasil.ebc.com.br/sites/default/files/thumbnails/image/2026/08/05/pzzb3518.jpg?itok=4OzGWTKy",
+   "assunto": "Viés para a abertura - 28/12 (atualizado 8h45)"
   }
  }
 }
