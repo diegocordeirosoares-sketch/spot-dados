@@ -71,6 +71,9 @@ Vale para toda sequência de imagens (Stories 1080x1920 e feed 1080x1350) feita 
 - Dado com número sempre tem o número grande, também o índice em pontos e o que só vem na tabela do texto (`numerosDaFrase`, `quadroDoTexto`). Relatório com vários assuntos continua lista.
 - O país é o do próprio dado (`eventoDoTexto`): dois dados de nome igual no mesmo dia não trocam texto, foto nem rótulo.
 - Na imagem, nome e valor compridos quebram em linhas; nunca um em cima do outro.
+- Focus e decisão do Copom sempre saem na imagem aprovada (Diego 28/12: o Focus do dia caiu no modelo comum porque o `focus.json` atrasou). Sem o arquivo da semana, o quadro do Focus usa os números do próprio texto e deixa de fora o que o texto não traz; nunca completa com número velho. No Copom, se a taxa mudou e o arquivo oficial ainda não foi conferido depois da reunião, vale o número do cartão. O robô do Focus roda também quando a rotina publica o resultado, e o vigia avisa se o arquivo continuar atrasado uma hora depois.
+- O selo combina com o texto: diferença de até 0,02 ponto que o texto chama de "em linha" não vira "acima" nem "abaixo".
+- **Teste obrigatório dos cards de resultado:** `ferramentas/teste-cards-resultado.js` (Focus, Copom, Fed, IPCA, IPCA-15, PCE e Payroll, com dias fixos).
 - **Teste obrigatório:** `ferramentas/teste-stories-como-post.js` (edições fixas de 15, 17, 18, 21 e 22/12, no iPhone 16 e no SE).
 
 ## Pendente (depende de configuração no GitHub, só o dono pode fazer)

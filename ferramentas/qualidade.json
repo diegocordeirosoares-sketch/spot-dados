@@ -565,6 +565,19 @@
       "nivel": "critico",
       "area": "telas",
       "web": true
+    },
+    {
+      "nome": "Robô do Focus: semana com feriado e arredondamento (28/12)",
+      "cmd": "python3 ferramentas/teste-focus.py",
+      "nivel": "critico",
+      "area": "dados"
+    },
+    {
+      "nome": "Cards de resultado: Focus, Copom, Fed, IPCA, PCE e Payroll no modelo aprovado (28/12)",
+      "cmd": "node ferramentas/teste-cards-resultado.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
     }
   ]
 }

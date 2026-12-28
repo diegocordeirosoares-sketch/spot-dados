@@ -1,5 +1,7 @@
 # Boletim Focus da imagem de compartilhar do app (focus.json): fonte oficial (Banco Central, Expectativas de Mercado).
 # O Focus sai às 8h25 de segunda; o robô busca às 8h50 e de reserva às 10h20.
+# 28/12/2026: o GitHub atrasa os horários marcados em horas, e o cartão do dia saía sem o quadro aprovado. Agora ele
+# também roda quando a rotina publica o resultado do Focus (diego.json muda no main), cerca de um minuto depois.
 name: Focus
 on:
   schedule:
@@ -7,8 +9,8 @@ on:
     - cron: '20 13 * * 1'   # segunda, 10h20 (reserva)
   workflow_dispatch:
   push:
-    branches: [claude/project-thread-fbgbas]
-    paths: [ferramentas/focus.py, .github/workflows/focus.yml]
+    branches: [main]
+    paths: [diego.json, ferramentas/focus.py, .github/workflows/focus.yml]
 permissions:
   contents: write
 concurrency: { group: focus, cancel-in-progress: false }
@@ -17,7 +19,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 ferramentas/focus.py
+        with: { fetch-depth: 2 }
+      - run: |
+          # publicação comum do dia: só busca se for o resultado do Focus; mudança no próprio robô e horário marcado sempre buscam
+          if [ "${GITHUB_EVENT_NAME}" = push ] && git rev-parse -q --verify HEAD~1 >/dev/null && ! git diff --name-only HEAD~1 HEAD | grep -qE 'ferramentas/focus\.py|workflows/focus\.yml'; then export SO_SE_SAIU=sim; fi
+          python3 ferramentas/focus.py
       - run: |
           git diff --quiet -- focus.json 2>/dev/null && git ls-files --error-unmatch focus.json >/dev/null 2>&1 && { echo "nada mudou"; exit 0; }
           git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
