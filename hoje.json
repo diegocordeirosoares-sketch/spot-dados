@@ -79,7 +79,12 @@
       "tipo": "dados-br",
       "titulo": "Boletim Focus",
       "descricao": "Projeções semanais do mercado para inflação, juros, PIB e dólar, divulgadas pelo Banco Central.",
-      "fonte": "Banco Central"
+      "fonte": "Banco Central",
+      "resultado": {
+        "frase": "Projeções quase paradas: dólar perto de R$ 5,68 no fim de 2026 e R$ 5,55 no fim de 2027; IPCA de 2026 em 5,21% (antes 5,20%); Selic de 12,75% e PIB de 0,60% em 2027, sem mudança.",
+        "em": "2026-12-28T09:40:00-03:00",
+        "fonte": "Banco Central"
+      }
     },
     {
       "id": "a2",
@@ -232,5 +237,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-28T09:06:05-03:00"
+  "atualizadoEm": "2026-12-28T09:36:59-03:00"
 }
