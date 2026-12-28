@@ -49,9 +49,19 @@
       "criadoEm": "2026-12-28T09:36:56-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-28T09:36:56-03:00"
+    },
+    {
+      "id": "20261228-175155-fechamento-cd7e",
+      "tipo": "fechamento",
+      "titulo": "Fechamento do câmbio - 28/12",
+      "texto": "*FECHAMENTO DO CÂMBIO - 28/12*\n\n• *Dólar:* R$ 5,680 (+0,55%) ▲\n• *PTAX dólar:* R$ 5,6691\n• *PTAX euro:* R$ 6,0529\n• *Ibovespa:* perto de 166,9 mil (estável)\n\n*O filme do dia*\n• *Cedo:* Trump anunciou ataque dos EUA a instalações militares em Havana, Cuba.\n• *8h25:* Focus manteve o dólar perto de R$ 5,68 no fim de 2026; IPCA de 2026 passou de 5,20% para 5,21%.\n• *9h:* dólar abriu em alta, perto de R$ 5,68, com a busca por proteção no mundo todo.\n• *Tarde:* dólar foi à máxima perto de R$ 5,69 por volta das 15h30 e fechou um pouco abaixo.\n\n*Lá fora:* índice do dólar subiu perto de 0,3%; a moeda americana avançou contra rand sul-africano e peso chileno e recuou contra peso colombiano.\n\n*Em uma frase:* dólar interrompe cinco quedas seguidas e sobe com o ataque dos EUA a Cuba, em dia de pouco negócio.\n\n*Amanhã (29/12):* IGP-M (8h) e desemprego da Pnad (9h). Hoje, às 23h, saem dados da China.\n\n_Mesa de Câmbio_\n_Informação para decisões financeiras._",
+      "resumo": "Dólar fecha a R$ 5,680 (+0,55%) com o ataque dos EUA a Cuba; PTAX R$ 5,6691",
+      "criadoEm": "2026-12-28T17:51:55-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-28T17:51:55-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-28T09:36:56-03:00",
+  "atualizadoEm": "2026-12-28T17:51:55-03:00",
   "audios": [
     {
       "id": "20261228-090910",
