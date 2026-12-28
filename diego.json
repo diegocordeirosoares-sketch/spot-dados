@@ -1,18 +1,38 @@
 {
   "versao": 1,
-  "data": "2026-12-25",
+  "data": "2026-12-28",
   "audio": null,
   "textos": [
     {
-      "id": "20261225-065844-outro-8a37",
-      "tipo": "outro",
-      "titulo": "Feriado de Natal - 25/12",
-      "texto": "*CÂMBIO HOJE - 25/12*\n\n*Feriado de Natal.* Sem pregão e sem liquidação de câmbio hoje no Brasil. Nova York também não abre.\n\n_Último fechamento (23/12): dólar R$ 5,649 (-0,10%) | PTAX R$ 5,6568_\n\nO mercado de dólar volta na segunda-feira, 28/12.\n\nFeliz Natal!\n\n_Mesa de Câmbio_\n_Informação para decisões financeiras._",
-      "resumo": "Sem pregão e sem liquidação de câmbio hoje; o mercado volta na segunda, 28/12",
-      "criadoEm": "2026-12-25T06:58:44-03:00",
+      "id": "20261228-070107-expectativa-60b3",
+      "tipo": "expectativa",
+      "titulo": "Expectativa do dólar - 28/12",
+      "texto": "*EXPECTATIVA DO DÓLAR HOJE - 28/12*\n\n*Termômetros do pré-mercado (6h58)*\n• *Brasil exterior (EWZ):* -0,5% ▼\n• *Dólar global (DXY):* 106,37 (+0,3%) ▲\n• *Nasdaq futuro:* -1,1% ▼\n• *Petróleo (Brent):* +0,4% ▲\n\n_Último pregão (23/12): dólar R$ 5,649 | PTAX R$ 5,6568_\n\n*Da noite para cá*\n• *Exterior:* Trump anuncia ataque militar dos EUA a Cuba.\n• *Brasil:* sem fato novo para o câmbio.\n\n*Hoje:* 8h25 Boletim Focus | 15h balança comercial\n\n*DESTAQUE DO DIA*\n*Exterior → ataque dos EUA a Cuba*\nBusca por proteção fortalece o dólar no mundo.",
+      "resumo": "Dólar sobe no mundo depois de Trump anunciar ataque dos EUA a Cuba; Focus às 8h25",
+      "criadoEm": "2026-12-28T07:01:07-03:00",
       "origem": "rotina",
-      "publicadoEm": "2026-12-25T06:58:44-03:00"
+      "publicadoEm": "2026-12-28T07:01:07-03:00"
+    },
+    {
+      "id": "20261228-070125-vies-3338",
+      "tipo": "vies",
+      "titulo": "Viés para a abertura - 28/12",
+      "texto": "*Viés para a abertura - 28/12*\n\n*leve alta* ▲ na abertura. No radar: o *ataque dos EUA a Cuba* e o *Boletim Focus, às 8h25*.",
+      "resumo": "Leve alta na abertura; no radar, o ataque dos EUA a Cuba e o Boletim Focus",
+      "criadoEm": "2026-12-28T07:01:25-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-28T07:01:25-03:00"
+    },
+    {
+      "id": "20261228-070132-agenda-3fa5",
+      "tipo": "agenda",
+      "titulo": "Agenda do câmbio - 28/12",
+      "texto": "*AGENDA DO CÂMBIO DA SEGUNDA-FEIRA - 28/12*\n\n• *08:25* - Boletim Focus\n• *15:00* - Balança comercial semanal\n• *23:00* - China: vendas no varejo, produção industrial e desemprego de novembro\n\n*Na semana:* IGP-M e desemprego (Pnad) na terça; Caged e contas públicas na quarta; feriado de Ano-Novo na sexta (1º/1)",
+      "resumo": "8h25 Boletim Focus; 15h balança comercial semanal",
+      "criadoEm": "2026-12-28T07:01:32-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-28T07:01:32-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-25T06:58:44-03:00"
+  "atualizadoEm": "2026-12-28T07:01:32-03:00"
 }
