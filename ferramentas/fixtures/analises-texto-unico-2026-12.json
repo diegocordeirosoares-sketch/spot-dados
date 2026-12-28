@@ -1,0 +1,69 @@
+{
+ "_": "Texto único do \"Por que mexeu?\" (título, texto e complemento), aprovado pelo Diego em 28/12/2026 nas fotos. \"parado\" só serve ao teste.",
+ "respostas": [
+  {
+   "em": "2026-12-23T15:34:00-03:00",
+   "titulo": "Dia calmo, dólar quase parado",
+   "texto": "As inflações do Brasil e dos EUA saíram perto do previsto. Sem surpresa, o dólar quase não se mexe.",
+   "mais": "O preço ficou o dia todo entre 5,639 e 5,673, uma diferença de 3 centavos. É a véspera do Natal e muita gente já parou de negociar. O próximo pregão é só na segunda, dia 28.",
+   "fontes": [
+    {
+     "nome": "InfoMoney",
+     "url": "https://www.infomoney.com.br/mercados/ibovespa-hoje-bolsa-de-valores-ao-vivo-23122026/"
+    }
+   ],
+   "parado": true
+  },
+  {
+   "em": "2026-12-28T10:35:00-03:00",
+   "titulo": "Dólar sobe após ataque a Cuba",
+   "texto": "O mercado busca proteção depois do ataque dos EUA a Cuba, o que ajuda a fortalecer o dólar aqui e lá fora.",
+   "mais": "Não é só com o real: os pesos mexicano e chileno também perdem valor, e o dólar avança contra o euro e a libra. Esta é uma semana de fim de ano, com menos gente negociando, e nesses dias o preço costuma balançar mais.",
+   "fontes": [
+    {
+     "nome": "InfoMoney",
+     "url": "https://www.infomoney.com.br/mercados/dolar-sobe-globalmente-apos-ataque-dos-eua-a-cuba-impulsionar-busca-por-refugio/"
+    },
+    {
+     "nome": "IstoÉ Dinheiro",
+     "url": "https://istoedinheiro.com.br/dolar-hoje-ataque-eua-cuba-28-12-2026"
+    }
+   ],
+   "parado": false
+  },
+  {
+   "em": "2026-12-28T12:32:00-03:00",
+   "titulo": "Dólar parado, ainda em alta",
+   "texto": "Sem fato novo no fim da manhã. Cuba segue no radar e o dólar está quase no mesmo preço das 10h30.",
+   "mais": "Em duas horas ele andou de 5,672 para 5,675. Para quem paga, está um pouco mais caro que na quarta; para quem recebe, um pouco melhor. A próxima informação do dia é a balança comercial, às 15h.",
+   "fontes": [
+    {
+     "nome": "InfoMoney",
+     "url": "https://www.infomoney.com.br/mercados/dolar-sobe-globalmente-apos-ataque-dos-eua-a-cuba-impulsionar-busca-por-refugio/"
+    },
+    {
+     "nome": "IstoÉ Dinheiro",
+     "url": "https://istoedinheiro.com.br/dolar-hoje-ataque-eua-cuba-28-12-2026"
+    }
+   ],
+   "parado": true
+  },
+  {
+   "em": "2026-12-28T15:32:00-03:00",
+   "titulo": "Dólar vai à máxima do dia",
+   "texto": "A alta continuou à tarde, sem um motivo novo confirmado. O ataque a Cuba segue como o assunto do dia.",
+   "mais": "O dólar subiu aos poucos, de 5,675 no começo da tarde para 5,686 agora, o maior preço do dia. Com menos gente negociando no fim do ano, um movimento assim pode acontecer sem notícia por trás.",
+   "fontes": [
+    {
+     "nome": "InfoMoney",
+     "url": "https://www.infomoney.com.br/mercados/dolar-sobe-globalmente-apos-ataque-dos-eua-a-cuba-impulsionar-busca-por-refugio/"
+    },
+    {
+     "nome": "IstoÉ Dinheiro",
+     "url": "https://istoedinheiro.com.br/dolar-hoje-ataque-eua-cuba-28-12-2026"
+    }
+   ],
+   "parado": true
+  }
+ ]
+}

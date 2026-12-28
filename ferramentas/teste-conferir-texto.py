@@ -63,5 +63,20 @@ caso('fonte única precisa dizer que é provável', 'provável' in conf(t='O pet
 caso('análise recusa a mesma abertura', 'começa igual' in conf(t='O governo quer cortar gastos no ano que vem, e isso ajudou o real nesta manhã de pouco negócio.', a=[bom]))
 caso('análise recusa trecho repetido', 'repete' in conf(t='Mudou o assunto: ' + bom['texto'][0].lower() + bom['texto'][1:], a=[bom]))
 caso('análise passa na trava de tom', 'previsão' in conf(m='Amanhã o dólar vai subir.'))
+# 28/12: texto único, com título; o que o Diego aprovou passa, e o formato grande de antes não volta
+UN = json.load(open(os.path.join(os.path.dirname(__file__), 'fixtures', 'analises-texto-unico-2026-12.json'), encoding='utf-8'))['respostas']
+vistas = []
+for x in UN:
+    pr = P.conferir_analise(x['texto'], x['mais'], x['fontes'], None, vistas, False, x['titulo'], x['parado']); vistas.append(x)
+    caso('texto único ' + x['em'][:16] + ' passa na conferência ' + ' | '.join(pr), not pr)
+u = UN[1]; un = lambda t=u['texto'], m=u['mais'], f=u['fontes'], a=(), tit=u['titulo'], par=False: ' '.join(P.conferir_analise(t, m, f, None, a, False, tit, par))
+caso('texto único recusa texto de 131 letras', 'letras' in un(t='a' * 131)); caso('texto único recusa complemento vazio', 'complemento' in un(m='')); caso('texto único recusa complemento de 226 letras', 'o complemento tem' in un(m='a' * 226)); caso('texto único recusa soma acima de 325 letras', 'somam' in un(t='a' * 130, m='b' * 200))
+caso('texto único recusa título vazio ou comprido', 'título' in un(tit='') and 'título' in un(tit='a' * 35)); caso('texto único recusa título repetido', 'título igual' in un(a=[{'titulo': u['titulo'], 'texto': 'Outro.'}]))
+caso('texto único recusa complemento que repete o texto', 'repete o texto' in un(m=u['texto'])); caso('texto único: a trava de tom olha o título', 'fechar' in un(tit='Feche o câmbio com a Mesa'))
+caso('causa pede duas fontes, parado aceita uma', 'duas fontes' in un(f=u['fontes'][:1]) and 'duas fontes' not in un(f=u['fontes'][:1], par=True)); caso('parado sem fonte é recusado', 'fontes' in un(f=[], par=True))
+r = {'analises': [dict(x) for x in UN[1:]]}
+caso('retirar tira a da hora dita', P.retirar_analise(r, '10h35')['em'] == UN[1]['em'] and len(r['analises']) == 2); caso('retirar sem hora tira a mais nova', P.retirar_analise(r)['em'] == UN[3]['em'] and len(r['analises']) == 1)
+try: P.retirar_analise(r, '09:00'); caso('retirar hora que não existe avisa', False)
+except SystemExit: caso('retirar hora que não existe avisa', len(r['analises']) == 1)
 print('falhas:', falhas)
 sys.exit(1 if falhas else 0)

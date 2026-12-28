@@ -423,6 +423,13 @@
       "web": true
     },
     {
+      "nome": "Por que mexeu? em texto único: cabe inteiro na Agora nova com a hora, e o post tem título, variação, texto e fonte sem rolar (28/12)",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-por-que-mexeu-post.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
+    },
+    {
       "nome": "Agora nova v30 (26/12): caminhos (marcar preço, valor e objetivo, trocar, começar do zero, vencimento no cartão, só acompanhar, rolar sem mexer no alerta, entrada, abas, manhã, fim de semana, dois quadros no pé, $pot que orienta, Ler e Ouvir juntos, vários áudios e o vídeo do dia, alerta marcado no gráfico)",
       "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-agora-v30.js \"@caminhos\"",
       "nivel": "critico",

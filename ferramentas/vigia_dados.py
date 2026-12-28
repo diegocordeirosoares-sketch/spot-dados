@@ -158,7 +158,7 @@ def conferir_hoje(d):
                     achar('CRITICO', 'texto-ia', 'hoje.json ' + onde, '; '.join(p))
     # respostas do "Por que mexeu?" (21/12): o app esconde a que fere o tom; aqui ela também sai do arquivo
     for x in list(d.get('analises') or []):
-        p = problemas(str(x.get('texto') or '') + '\n' + str(x.get('mais') or ''), 'analise', None) if isinstance(x, dict) else ['formato inválido']
+        p = problemas(str(x.get('titulo') or '') + '\n' + str(x.get('texto') or '') + '\n' + str(x.get('mais') or ''), 'analise', None) if isinstance(x, dict) else ['formato inválido']
         if isinstance(x, dict) and not x.get('fontes'):
             p.append('análise sem fonte')
         if p:
