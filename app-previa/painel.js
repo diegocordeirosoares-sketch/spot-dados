@@ -5300,8 +5300,8 @@
     r.mot = (li.length ? Array.prototype.map.call(li, function (x) { return x.innerHTML; }).join(' ') : Array.prototype.map.call(par, function (x) { return x.innerHTML; }).join(' ')).replace(/US\$/g, 'USD');
     // 26/12 (Diego): o quadro do pé já diz se o dólar está em alta, em baixa ou de lado; aqui o texto começa pelo motivo
     r.mot = semEstadoAg5(r.mot);
-    // 28/12: a resposta leva a hora dela na frente, no mesmo desenho da linha de baixo ("15h Balança comercial")
-    var anH = mot.querySelector('.ag3-an') && analiseAg3(d).a; if (anH && !anH.fechamento) r.mot = '<b>' + horaAg5(anH.em) + '</b> ' + r.mot;
+    // 28/12: a resposta leva a hora dela na frente, no mesmo desenho da linha de baixo ("15h Balança comercial"). Só no formato com título, que tem limite de letras
+    var anH = mot.querySelector('.ag3-an') && analiseAg3(d).a; if (anH && anH.titulo && !anH.fechamento) r.mot = '<b>' + horaAg5(anH.em) + '</b> ' + r.mot;
     var feitos = fatosDoDia(d).filter(function (f) { return !f.alerta; }), px = ctxConversa(d, {}).proximo, st = slidesAgendaAg3(d, 6), vis = lerVistosWeb().concat(vistosAg5().fatos || []);
     r.volta = (function () { var u = proximoUtil(hoje); return u.amanha ? 'amanhã' : /^(sábado|domingo)$/.test(u.nome) ? 'no ' + u.nome : 'na ' + u.nome; })();
     var pxs = st.map(function (x) { return x.ev; }), p1 = pxs[0], qd = function (e) { var k = F.dataISO(e.em), n = Math.round((new Date(k + 'T12:00:00Z') - new Date(hoje + 'T12:00:00Z')) / 864e5); return n === 0 ? '' : n === 1 ? 'amanhã' : n < 7 ? diaCurtoAg5(k) : dataBR(k); };
