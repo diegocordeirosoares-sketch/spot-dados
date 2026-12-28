@@ -175,13 +175,13 @@
   var P = [1e3, 2e3, 3e3, 5e3, 1e4, 2e4], F = [500, 1e3, 2e3, 3e3, 5e3, 1e4], G = [1e4, 3e4, 5e4, 1e5, 3e5, 5e5], R = [5e4, 1e5, 2e5, 3e5, 5e5, 1e6], V = [1e3, 5e3, 1e4, 2e4, 5e4, 1e5];
   function L(k, id, quem, conta, t, ic, foto, v, nome, pos) { return { k: k, id: id, quem: quem, conta: conta, t: t, ic: ic, foto: foto, v: v, nome: nome || '', pos: pos || '50%' }; }
   var LADOS = [
-    L('viagem', 'viagem', 'pessoa', 'paga', 'Vou viajar', 'mala', 'viagem', P, '', '62%'),
+    L('viagem', 'viagem', 'pessoa', 'paga', 'Vou viajar', 'mala', 'aeroporto', P, '', '92%'),
     L('estudo', 'estudo', 'pessoa', 'paga', 'Estudo fora', 'estudo', 'estudo', V, 'Estudo'),
     L('familia', 'familia', 'pessoa', 'paga', 'Mando para a família', 'familia', 'globo', F, 'Família', '80%'),
     L('paga-p', 'paga', 'pessoa', 'paga', 'Pago contas lá fora', 'conta', 'notas', [500, 1e3, 2e3, 5e3, 1e4, 2e4]),
     L('investe', 'investe', 'pessoa', 'paga', 'Invisto lá fora', 'graf', 'investe', V, 'Investimento'),
     L('imovel', 'imovel', 'pessoa', 'paga', 'Imóvel lá fora', 'casa', 'imovel', R, 'Imóvel', '78%'),
-    L('mudanca', 'mudanca', 'pessoa', 'paga', 'Vou morar fora', 'caixa', 'aeroporto', V, 'Mudança', '100%'),
+    L('mudanca', 'mudanca', 'pessoa', 'paga', 'Vou morar fora', 'caixa', 'cidade', V, 'Mudança', '82%'),
     L('paga-e', 'paga', 'empresa', 'paga', 'Importo', 'cont', 'importa', G),
     L('empresa', 'empresa', 'empresa', 'paga', 'Capital lá fora', 'emp', 'cidade', G, 'Capital lá fora', '20%'),
     L('recebe-p', 'recebe', 'pessoa', 'recebe', 'Recebo de fora', 'nota', 'notas', P),
@@ -198,7 +198,7 @@
   var CSS = [
     '@font-face{font-family:"Manrope E3";font-weight:200 800;font-style:normal;font-display:swap;src:url(fontes/manrope-variavel.woff2) format("woff2")}',
     '.e3{--t:#F3F6FB;--c:#A3AFC0;--c3:#8E9BB0;--al:#EFC55E;--br:#6FA8DC;--s1:#0F1A2C;--s2:#1A2840;--b0:#0B1322;--b1:#060A13;--bt:#2F6BA8;--ln:rgba(200,220,250,.1);--m1:cubic-bezier(.3,1.25,.4,1);--m2:cubic-bezier(.2,.85,.25,1);--e3f:"Manrope E3",Manrope;',
-    'position:fixed;inset:0;z-index:2000;overflow:hidden;overflow:clip;color:var(--t);background:linear-gradient(var(--b0),var(--b1) 60%);font:450 15px/1.4 var(--e3f),-apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums;word-spacing:.07em;text-align:left;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-text-size-adjust:100%;color-scheme:dark;transition:opacity .42s}',
+    'position:fixed;inset:0;z-index:2000;overflow:hidden;overflow:clip;color:var(--t);background:var(--ceu-app);font:450 15px/1.4 var(--e3f),-apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums;word-spacing:.07em;text-align:left;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-text-size-adjust:100%;color-scheme:dark;transition:opacity .42s}',
     '.e3.e3-sai{opacity:0;pointer-events:none}',
     '.e3 :where(*){box-sizing:border-box;margin:0;padding:0;min-width:0;letter-spacing:inherit;font-family:inherit}',
     '.e3 :where(button){all:unset;box-sizing:border-box;cursor:pointer;touch-action:manipulation;text-align:center;-webkit-tap-highlight-color:transparent}',
@@ -254,7 +254,7 @@
     '.e3 .e3-ac{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:20px;color:var(--c);padding:6px 0}.e3 .e3-ac input{width:20px;height:20px;flex:none;accent-color:var(--bt)}.e3 .e3-ac a{color:var(--br)}',
     '.e3 .e3-ms{position:relative;display:flex;gap:6px;overflow-x:auto;margin:14px -20px 12px;padding:0 20px;scrollbar-width:none}.e3 .e3-ms button{flex:none;height:44px;padding:0 15px;border-radius:14px;background:var(--s2);font-size:15px;font-weight:500;color:var(--c)}.e3 .e3-ms .e3-on{color:#fff;background:var(--bt)}',
     '.e3 .e3-cl{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;min-height:292px;align-content:start}.e3 .e3-cl span{font-size:13px;color:var(--c3);line-height:28px}.e3 .e3-cl button{height:44px;font-size:17px;font-weight:500;border-radius:14px}.e3 .e3-cl button:disabled{color:#46536A;cursor:default}.e3 .e3-cl .e3-fs{color:var(--c3)}.e3 .e3-cl .e3-on{background:var(--bt);color:#fff}',
-    '.e3 .e3-fm{position:absolute;inset:0;z-index:5;background:linear-gradient(var(--b0),var(--b1) 60%);display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 20px 0;animation:e3-ve .25s}.e3 .e3-fc{flex:1;min-height:0;overflow-y:auto;display:flex;padding:20px 8px 60px}.e3 .e3-fi{margin:auto 0;width:100%}.e3 .e3-pe:last-child{position:relative}.e3 .e3-fm:has(.e3-pe) .e3-fc{padding-bottom:20px}',
+    '.e3 .e3-fm{position:absolute;inset:0;z-index:5;background:var(--ceu-app);display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 20px 0;animation:e3-ve .25s}.e3 .e3-fc{flex:1;min-height:0;overflow-y:auto;display:flex;padding:20px 8px 60px}.e3 .e3-fi{margin:auto 0;width:100%}.e3 .e3-pe:last-child{position:relative}.e3 .e3-fm:has(.e3-pe) .e3-fc{padding-bottom:20px}',
     '.e3 .e3-fm .e3-sp{position:static;width:96px;height:106px}.e3 .e3-fm h1{margin:20px 0 18px}.e3 .e3-fm p{font-size:16px;line-height:22px;color:var(--c)}.e3 .e3-res{margin:14px 0 18px;padding:14px 16px;border-radius:16px;background:var(--s1);font-size:18px;line-height:24px;font-weight:500}',
     '.e3 .e3-fm ul{list-style:none}.e3 .e3-fm li{display:flex;align-items:center;gap:12px;font-size:18px;line-height:24px;padding:9px 0;animation:e3-li .4s both cubic-bezier(.2,.8,.3,1)}.e3 .e3-fm li:nth-child(2){animation-delay:.14s}.e3 .e3-fm li:nth-child(3){animation-delay:.28s}.e3 .e3-fm li:nth-child(4){animation-delay:.42s}@keyframes e3-li{from{opacity:0;transform:translateY(10px)}}',
     '.e3 .e3-fm li svg{flex:none;width:24px;height:24px;border-radius:50%;background:var(--bt);padding:5px}.e3 .e3-fm .e3-av svg{background:var(--al);color:#1D1605}.e3 .e3-fm .e3-para{font-size:16px;padding:5px 0}.e3 .e3-para:before{content:"";flex:none;width:12px;height:1.5px;background:var(--c3)}.e3 .e3-foi{margin-top:14px}',
