@@ -535,6 +535,22 @@
       "web": true
     },
     {
+      "id": "calendario",
+      "nome": "Calendário separado do plano: vários lugares marcados, feriados, decisões de juros com a Europa, ano e imagens (28/12)",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-calendario.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
+    },
+    {
+      "id": "viagem",
+      "nome": "Plano vivo dos 12 objetivos: checklist na bolsa, compras com IOF e print, datas que se refazem e gastos (28/12)",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-viagem.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
+    },
+    {
       "id": "vaos-agora",
       "nome": "Agora sem espaço sobrando: texto curto dá altura ao gráfico e os vãos ficam iguais (28/12)",
       "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-vaos-agora.js",

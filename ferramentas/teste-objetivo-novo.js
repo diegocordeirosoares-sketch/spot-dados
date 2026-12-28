@@ -56,7 +56,7 @@ async function abrir(b, vencs, alertas, tela, op) {
   ok(/US\$ ?3\.000/.test(r.v), 'valor em dólar inteiro: ' + r.v);
   ok(/desde 17\/11/.test(r.pe) && /anotado a 5,785/.test(r.pe), 'pé: diferença desde a anotação e a cotação anotada');
   ok(/Meu alerta/i.test(r.cAl) && /Cair até/.test(r.cAl) && /faltam/.test(r.cAl), 'cartão Meu alerta: ' + r.cAl);
-  ok(/Checklist/i.test(r.cCk) && /de 12/.test(r.cCk) && /próximo: 30 dias antes/.test(r.cCk), 'cartão Checklist: ' + r.cCk);
+  ok(/Checklist/i.test(r.cCk) && /de 8(?!\d)/.test(r.cCk) && /próximo: 30 dias antes/.test(r.cCk), 'cartão Checklist: ' + r.cCk);
   // 21/12 (Diego): o ±1% dava o mesmo valor ao contrário; no lugar, o menor e o maior preço desde a anotação, com o dia
   const mn = Math.min(...r.vals), mx = Math.max(...r.vals), f3 = v => v.toFixed(3).replace('.', ',');
   ok(/menor preço\s*R\$ \d,\d{3}\s*\d{2}\/\d{2}/.test(r.se) && /maior preço\s*R\$ \d,\d{3}\s*\d{2}\/\d{2}/.test(r.se) && r.se.includes(f3(mn)) && r.se.includes(f3(mx)) && !/1%/.test(r.se), 'menor e maior preço desde a anotação, com o dia: ' + r.se);
