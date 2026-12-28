@@ -937,3 +937,14 @@ b,strong{font-weight:500}
 /* 28/12: distância até o alerta e o aviso de que ele não chega com o app fechado */
 .alx .ft9{font-size:13px;line-height:18px;margin-top:2px}.ef #nb9{all:unset;display:block;margin-top:12px;font-size:13px;line-height:18px;color:var(--c);text-align:center;text-wrap:balance}.av9~.c+.lsw,.av9~#avlg+.lsw{margin-top:12px}.lsw>span:first-child{text-wrap:balance;text-align:left}.ef #nb9[hidden]{display:none}
 @media(max-width:349px){.zr .vai9{display:none}}
+/* ===== 28/12 (Diego): o azul dele (#152036) escurece até o preto, igual em todas as abas; o quadro do valor fica solto do fundo, com o degradê seguindo dentro dele. As cores do fundo e do quadro ficam em painel-azul-extra.css (--ceu-app, --vidro, --solto) ===== */
+:host{--ceu:var(--ceu-app)}
+:host .app:not(#x){background:var(--ceu-app)}:host .fundo:not(#x){background:none!important}
+:host .zh:not(.mx),:host .semv .zh:not(.mx){background:var(--vidro)!important;box-shadow:var(--solto)!important}
+#fl i+i{box-shadow:0 0 0 2px #111C2F}
+/* quem só acompanha: as bandeiras atrás do gráfico */
+:host .soa .foto{display:block!important;width:100%;background-position:50% 50%;opacity:.23;filter:saturate(.8);-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.55),#000 60%);mask-image:linear-gradient(90deg,rgba(0,0,0,.55),#000 60%)}:host .soa .foto:after{opacity:.35}
+/* o embarque: a mala e o avião na janela, os dois à vista */
+:host .foto[data-f=aeroporto]{background-position:88% 50%;width:86%;opacity:.4}
+/* Plano: os cartões deixam o fundo passar, como o quadro da Agora */
+#plano{--s1:var(--vidro2)}
