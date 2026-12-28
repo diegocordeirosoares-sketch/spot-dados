@@ -543,6 +543,14 @@
       "web": true
     },
     {
+      "id": "alerta-confiavel",
+      "nome": "Alerta de preço: diz quando não chega com o app fechado, liga ou leva aos ajustes, distância e lado certo no gráfico (28/12)",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-alerta-confiavel.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
+    },
+    {
       "id": "compras-agora",
       "nome": "Compra marcada abate do valor anotado (o valor não muda, apagar devolve) e quem não tem objetivo também guarda um valor",
       "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-compras-agora.js",
