@@ -21,7 +21,7 @@
     "fonte": "BP Money",
     "fonteUrl": "https://bpmoney.com.br/mercado/cambio/dolar-sobe-r-567-apos-ataque-eua-cuba/"
   },
-  "resumo": null,
+  "resumo": "Dólar fechou a R$ 5,680 (+0,55%), interrompendo cinco quedas seguidas, com a busca por proteção após o ataque dos EUA a Cuba. PTAX: R$ 5,6691.",
   "serie": [
     {
       "id": "p0905",
@@ -255,5 +255,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-28T17:51:45-03:00"
+  "atualizadoEm": "2026-12-28T17:51:59-03:00"
 }
