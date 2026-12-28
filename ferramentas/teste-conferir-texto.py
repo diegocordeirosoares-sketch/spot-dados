@@ -70,7 +70,7 @@ for x in UN:
     pr = P.conferir_analise(x['texto'], x['mais'], x['fontes'], None, vistas, False, x['titulo'], x['parado']); vistas.append(x)
     caso('texto único ' + x['em'][:16] + ' passa na conferência ' + ' | '.join(pr), not pr)
 u = UN[1]; un = lambda t=u['texto'], m=u['mais'], f=u['fontes'], a=(), tit=u['titulo'], par=False: ' '.join(P.conferir_analise(t, m, f, None, a, False, tit, par))
-caso('texto único recusa texto de 131 letras', 'letras' in un(t='a' * 131)); caso('texto único recusa complemento vazio', 'complemento' in un(m='')); caso('texto único recusa complemento de 226 letras', 'o complemento tem' in un(m='a' * 226)); caso('texto único recusa soma acima de 325 letras', 'somam' in un(t='a' * 130, m='b' * 200))
+caso('texto único recusa texto de 121 letras', 'letras' in un(t='a' * 121)); caso('texto único recusa complemento vazio', 'complemento' in un(m='')); caso('texto único recusa complemento de 226 letras', 'o complemento tem' in un(m='a' * 226)); caso('texto único recusa soma acima de 325 letras', 'somam' in un(t='a' * 120, m='b' * 210))
 caso('texto único recusa título vazio ou comprido', 'título' in un(tit='') and 'título' in un(tit='a' * 35)); caso('texto único recusa título repetido', 'título igual' in un(a=[{'titulo': u['titulo'], 'texto': 'Outro.'}]))
 caso('texto único recusa complemento que repete o texto', 'repete o texto' in un(m=u['texto'])); caso('texto único: a trava de tom olha o título', 'fechar' in un(tit='Feche o câmbio com a Mesa'))
 caso('causa pede duas fontes, parado aceita uma', 'duas fontes' in un(f=u['fontes'][:1]) and 'duas fontes' not in un(f=u['fontes'][:1], par=True)); caso('parado sem fonte é recusado', 'fontes' in un(f=[], par=True))

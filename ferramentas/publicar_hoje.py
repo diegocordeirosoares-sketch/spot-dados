@@ -22,7 +22,7 @@ Comandos:
   resumo --texto "Uma frase do dia"
       Troca a frase do dia (aparece no News quando ainda não saiu nenhum fato).
   analise --titulo "..." --texto "..." --mais "..." --fonte "InfoMoney|https://..." --fonte "Times Brasil|https://..." [--parado] [--fechamento] [--fonte-unica]
-      A resposta do "Por que mexeu?" do app. --texto (60 a 130 letras) aparece na Agora; no post, --titulo (10 a 34) vem em cima
+      A resposta do "Por que mexeu?" do app. --texto (60 a 120 letras) aparece na Agora; no post, --titulo (10 a 34) vem em cima
       e --mais (60 a 225, e no máximo 325 com o --texto) continua o mesmo texto, sem repetir a frase. Motivo primeiro, depois o dado que sustenta.
       Pede duas fontes; com --fonte-unica o texto precisa dizer que é provável ou que falta confirmar.
       --parado: sem fato novo. Conta o que segue no radar, como está o preço e o que vem depois; basta uma fonte consultada.
@@ -154,7 +154,7 @@ def conferir_analise(texto, mais, fontes, d, anteriores=(), fonte_unica=False, t
     # Agora e o complemento continua a mesma leitura no post. Sem título é o formato de antes, que só os testes ainda usam
     novo = titulo is not None
     tit = limpar(titulo or '')
-    lt, lm = (130, (60, 225)) if novo else (180, (1, 320))
+    lt, lm = (120, (60, 225)) if novo else (180, (1, 320))
     if not 60 <= len(t) <= lt:
         p.append(f'o texto tem {len(t)} letras; precisa ter de 60 a {lt} (cabe inteiro na Agora)')
     if not lm[0] <= len(m) <= lm[1]:

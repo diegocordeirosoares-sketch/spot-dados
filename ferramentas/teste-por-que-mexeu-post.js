@@ -6,7 +6,7 @@ const { abrir, ler, linha } = require('./agora-nova-cenario.js'), { chromium } =
 let falhas = 0; const ok = (c, m) => { console.log((c ? 'ok    ' : 'FALHA ') + m); if (!c) falhas++; };
 const AP = ler('analises-texto-unico-2026-12.json').respostas, enche = (t, n) => { let s = ''; while (s.length < n) s += t; return s.slice(0, n - 1).replace(/\s$/, 'o') + '.'; };
 const F2 = [{ nome: 'InfoMoney', url: 'https://www.infomoney.com.br/x' }, { nome: 'Notícias Agrícolas', url: 'https://www.noticiasagricolas.com.br/x' }];
-const LIMITE = { titulo: 'Mercado espera a decisão dos juros nos EUA.', texto: enche('O mercado busca proteção depois da notícia de fora e o dólar ganha força. ', 130), mais: enche('Os pesos mexicano e chileno também perdem valor, e o dólar avança contra o euro. ', 195), fontes: F2 };
+const LIMITE = { titulo: 'Mercado espera a decisão dos juros nos EUA.', texto: enche('O mercado busca proteção depois da notícia de fora e o dólar ganha força. ', 120), mais: enche('Os pesos mexicano e chileno também perdem valor, e o dólar avança contra o euro. ', 205), fontes: F2 };
 LIMITE.titulo = LIMITE.titulo.slice(0, 34);
 const em = h => '2026-12-21T' + h + ':00-03:00', DIA = l => ({ hora: '12:40', nome: 'Diego', calmo: 1, mexe: F => { F.analises = l; F.cotacao.fechamentoAnterior = 5.68; } });
 const BASE = linha('2026-12-18', 1080, 5.69).pop().valor; // o fechamento de sexta que o servidor guarda, a mesma base da Agora
