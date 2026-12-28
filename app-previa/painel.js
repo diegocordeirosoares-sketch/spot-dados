@@ -1020,7 +1020,7 @@
     // 20/12 (Diego): o áudio da manhã também entra na sequência, na hora dele
     // 27/12 (Diego): e o vídeo dele também, como no app da loja
     midiaDoDia(dia).forEach(function (m) { sl.push({ tipo: 'mesa', midia: m, em: m.em }); });
-    if (dia === hojeData(d)) analisesDoDia(d).forEach(function (a) { sl.push({ tipo: 'mesa', analise: a, k: 'an:' + a.em, em: a.em }); });
+    if (dia === hojeData(d)) analisesDoDia(d).slice(AG5 ? -1 : 0).forEach(function (a) { sl.push({ tipo: 'mesa', analise: a, k: 'an:' + a.em, em: a.em }); });
     return sl.map(function (y, i) { y.ord = i; return y; }).sort(function (a, b) { var ta = a.em ? new Date(a.em).getTime() : 0, tb = b.em ? new Date(b.em).getTime() : 0; return (ta && tb && ta !== tb) ? tb - ta : a.ord - b.ord; });
   }
   function slidesAgendaAg3(d, n) {
@@ -1102,12 +1102,21 @@
   }
   function videoEnviavel(v) { return EM_WEB && !!(arqVideo(v) || partesVideo(v).length) && /^[\w-]+$/.test(v.id || ''); }
   // 21/12 noite: o Story da resposta do "Por que mexeu?": a mesma frase, o complemento, o dólar na hora e agora e de onde saiu
+  // 28/12 (Diego: "Resposta e Complemento precisam se fundir", "ficou mal estruturado a postagem"): com título, segue a ordem dos outros
+  // posts da Mesa: título, a variação grande com o preço da hora e um texto só, que começa pela frase da Agora e continua
+  function postAnaliseAg3(a) {
+    var d = estado.dados, c = d.cotacao || {}, val = a.fechamento ? c.valor : precoNaHora(d.serie, a.em), base = c.fechamentoAnterior; if (val != null) val = +val.toFixed(3); // a % sai do preço escrito ao lado
+    var v = val != null && base ? (val / base - 1) * 100 : null;
+    var cor = v == null || Math.abs(v) < 0.005 ? 'eq' : v > 0 ? 'up' : 'dn';
+    return '<h3>' + esc(a.titulo) + '</h3>' + (v == null ? '' : numeroStory({ rot: 'Dólar a ' + F.num(val, 3) + (a.fechamento ? ' no fechamento' : ' às ' + horaAg5(a.em)), num: (v > 0 ? '+' : v < 0 ? '−' : '') + F.pct(Math.abs(v)), cor: cor })) +
+      '<p class="st-lead">' + esc(a.texto) + '</p>' + (a.mais ? '<p class="st-lead">' + esc(a.mais) + '</p>' : '');
+  }
   function slideAnaliseAg3(a) {
     var d = estado.dados, c = d.cotacao || {}, vEm = precoNaHora(d.serie, a.em), nums = [];
     if (vEm != null && !a.fechamento) nums.push(['dólar às ' + horaDe(a.em), F.num(vEm, 3)]); if (c.valor != null) nums.push([a.fechamento ? 'fechamento' : 'dólar agora', F.num(c.valor, 3)]);
     var fs = (Array.isArray(a.fontes) ? a.fontes : []).filter(function (f) { return f && f.nome; });
-    return '<div class="st-mesa st-an"><p class="st-eti"><b>' + (a.fechamento ? 'Fechamento' : esc(horaDe(a.em))) + '</b> · Por que mexeu?</p><h3>' + esc(a.texto) + '</h3>' + (a.mais ? '<p class="st-lead">' + esc(a.mais) + '</p>' : '') +
-      (nums.length ? '<div class="st-nums">' + nums.map(function (n) { return '<span><small>' + esc(n[0]) + '</small><b>' + esc(n[1]) + '</b></span>'; }).join('') + '</div>' : '') +
+    return '<div class="st-mesa st-an' + (a.titulo ? ' st-an2' : '') + '"><p class="st-eti"><b>' + (a.fechamento ? 'Fechamento' : esc(horaDe(a.em))) + '</b> · Por que mexeu?</p>' + (a.titulo ? postAnaliseAg3(a) : '<h3>' + esc(a.texto) + '</h3>' + (a.mais ? '<p class="st-lead">' + esc(a.mais) + '</p>' : '') +
+      (nums.length ? '<div class="st-nums">' + nums.map(function (n) { return '<span><small>' + esc(n[0]) + '</small><b>' + esc(n[1]) + '</b></span>'; }).join('') + '</div>' : '')) +
       (fs.length ? '<p class="st-fonte">Fonte: ' + fs.map(function (f) { var u = urlSegura(f.url); return u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(f.nome) + '</a>' : esc(f.nome); }).join(', ') + '</p>' : '') + '</div>';
   }
   // 21/12 (Diego: "o boletim Focus precisa ficar um pouco melhor organizado"): texto de projeções ("X (antes: Y)")
@@ -5258,6 +5267,8 @@
     r.mot = (li.length ? Array.prototype.map.call(li, function (x) { return x.innerHTML; }).join(' ') : Array.prototype.map.call(par, function (x) { return x.innerHTML; }).join(' ')).replace(/US\$/g, 'USD');
     // 26/12 (Diego): o quadro do pé já diz se o dólar está em alta, em baixa ou de lado; aqui o texto começa pelo motivo
     r.mot = semEstadoAg5(r.mot);
+    // 28/12: a resposta leva a hora dela na frente, no mesmo desenho da linha de baixo ("15h Balança comercial")
+    var anH = mot.querySelector('.ag3-an') && analiseAg3(d).a; if (anH && !anH.fechamento) r.mot = '<b>' + horaAg5(anH.em) + '</b> ' + r.mot;
     var feitos = fatosDoDia(d).filter(function (f) { return !f.alerta; }), px = ctxConversa(d, {}).proximo, st = slidesAgendaAg3(d, 6), vis = lerVistosWeb().concat(vistosAg5().fatos || []);
     r.volta = (function () { var u = proximoUtil(hoje); return u.amanha ? 'amanhã' : /^(sábado|domingo)$/.test(u.nome) ? 'no ' + u.nome : 'na ' + u.nome; })();
     var pxs = st.map(function (x) { return x.ev; }), p1 = pxs[0], qd = function (e) { var k = F.dataISO(e.em), n = Math.round((new Date(k + 'T12:00:00Z') - new Date(hoje + 'T12:00:00Z')) / 864e5); return n === 0 ? '' : n === 1 ? 'amanhã' : n < 7 ? diaCurtoAg5(k) : dataBR(k); };
