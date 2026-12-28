@@ -1,0 +1,241 @@
+{
+  "versao": 1,
+  "edicao": {
+    "data": "2026-12-28",
+    "status": "live",
+    "rotulo": null,
+    "publicadaEm": "2026-12-28T07:10:00-03:00"
+  },
+  "feriado": false,
+  "mercadoFechado": false,
+  "destaqueEvento": "a1",
+  "cotacao": {
+    "simbolo": "USD/BRL",
+    "nome": "Dólar à vista",
+    "tipo": "à vista",
+    "valor": 5.678,
+    "casas": 3,
+    "fechamentoAnterior": 5.649,
+    "variacaoPct": null,
+    "observadoEm": "2026-12-28T09:05:00-03:00",
+    "fonte": "Yahoo Finance",
+    "fonteUrl": "https://finance.yahoo.com/quote/BRL=X/"
+  },
+  "resumo": null,
+  "serie": [
+    {
+      "id": "p0905",
+      "em": "2026-12-28T09:05:00-03:00",
+      "valor": 5.678,
+      "casas": 3,
+      "fonte": "Yahoo Finance",
+      "url": "https://finance.yahoo.com/quote/BRL=X/",
+      "evento": null
+    }
+  ],
+  "linhaDoTempo": [
+    {
+      "id": "n1",
+      "em": "2026-12-23T17:05:00-03:00",
+      "pais": "BR",
+      "titulo": "Dólar fecha em queda de 0,10% no último pregão antes do Natal, a quinta baixa seguida",
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-23122026/",
+      "tipo": "macro"
+    },
+    {
+      "id": "n2",
+      "em": "2026-12-27T20:03:00-03:00",
+      "pais": "US",
+      "titulo": "Trump diz que não vai assinar a lei que restringe a venda de chips à China",
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mundo/trump-nao-assina-lei-de-controle-de-chips-para-preservar-relacao-com-china/",
+      "tipo": "policy"
+    },
+    {
+      "id": "n3",
+      "em": "2026-12-28T05:44:00-03:00",
+      "pais": "US",
+      "titulo": "Trump anuncia ataque militar dos Estados Unidos a instalações em Havana, Cuba",
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mundo/trump-anuncia-ataque-militar-contra-cuba/",
+      "tipo": "policy"
+    },
+    {
+      "id": "n4",
+      "em": "2026-12-28T06:42:00-03:00",
+      "pais": "US",
+      "titulo": "Dólar sobe no mundo com busca por proteção depois do ataque a Cuba",
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/dolar-sobe-globalmente-apos-ataque-dos-eua-a-cuba-impulsionar-busca-por-refugio/",
+      "tipo": "macro"
+    }
+  ],
+  "agenda": [
+    {
+      "id": "a1",
+      "em": "2026-12-28T08:25:00-03:00",
+      "pais": "BR",
+      "tipo": "dados-br",
+      "titulo": "Boletim Focus",
+      "descricao": "Projeções semanais do mercado para inflação, juros, PIB e dólar, divulgadas pelo Banco Central.",
+      "fonte": "Banco Central",
+      "resultado": {
+        "frase": "Projeções quase paradas: dólar perto de R$ 5,68 no fim de 2026 e R$ 5,55 no fim de 2027; IPCA de 2026 em 5,21% (antes 5,20%); Selic de 12,75% e PIB de 0,60% em 2027, sem mudança.",
+        "em": "2026-12-28T09:40:00-03:00",
+        "fonte": "Banco Central"
+      }
+    },
+    {
+      "id": "a2",
+      "em": "2026-12-28T15:00:00-03:00",
+      "pais": "BR",
+      "tipo": "dados-br",
+      "titulo": "Balança comercial semanal",
+      "descricao": "Exportações e importações do país na semana, divulgadas pela Secex.",
+      "fonte": "Secex"
+    },
+    {
+      "id": "a3",
+      "em": "2026-12-28T23:00:00-03:00",
+      "pais": "CN",
+      "tipo": "dados-cn",
+      "titulo": "China: varejo, indústria e desemprego",
+      "descricao": "Vendas no varejo, produção industrial e taxa de desemprego de novembro.",
+      "fonte": "Governo da China"
+    }
+  ],
+  "leitura": {
+    "texto": "No último pregão, na quarta-feira (23/12), o dólar caiu 0,10%, a quinta queda seguida, em dia de pouco negócio, e a bolsa brasileira subiu 0,53%. Nesta madrugada, Trump anunciou um ataque militar dos Estados Unidos a instalações em Havana, em Cuba. Com a busca por proteção, o dólar sobe no mundo, os futuros de Nova York caem e o fundo de ações brasileiras negociado lá fora recua. Trump também disse no domingo que não vai assinar a lei que restringe a venda de chips à China e voltou a atacar o banco central americano. Hoje saem o Boletim Focus, às 8h25, e a balança comercial semanal, às 15h. É a última semana do ano, com poucos negócios, o que costuma aumentar as oscilações.",
+    "audioUrl": null
+  },
+  "fechamento": {
+    "data": "2026-12-23",
+    "itens": [
+      {
+        "id": "usd",
+        "nome": "Dólar à vista",
+        "pais": "USBR",
+        "detalhe": "Fechamento · 23/12",
+        "valor": 5.649,
+        "casas": 3,
+        "prefixo": "R$ ",
+        "variacaoPct": -0.1,
+        "minima": 5.639,
+        "maxima": 5.673,
+        "fonte": "InfoMoney",
+        "fonteUrl": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-23122026/"
+      },
+      {
+        "id": "ptax",
+        "nome": "PTAX dólar",
+        "pais": "BR",
+        "detalhe": "Venda · 23/12",
+        "valor": 5.6568,
+        "casas": 4,
+        "prefixo": "R$ ",
+        "variacaoPct": null,
+        "fonte": "Banco Central"
+      },
+      {
+        "id": "ptaxeur",
+        "nome": "PTAX euro",
+        "pais": "EU",
+        "detalhe": "Venda · 23/12",
+        "valor": 6.0358,
+        "casas": 4,
+        "prefixo": "R$ ",
+        "variacaoPct": null,
+        "fonte": "Banco Central"
+      },
+      {
+        "id": "ibov",
+        "nome": "Ibovespa",
+        "pais": "BR",
+        "detalhe": "23/12",
+        "valor": 166816,
+        "casas": 0,
+        "prefixo": "",
+        "variacaoPct": 0.53,
+        "fonte": "InfoMoney"
+      }
+    ]
+  },
+  "termometros": {
+    "hora": "6h58",
+    "fonte": "Yahoo Finance",
+    "destaque": null,
+    "itens": [
+      {
+        "id": "ewz",
+        "grupo": "agenda",
+        "nome": "EWZ",
+        "pais": "BR",
+        "detalhe": "Pré-mercado em Nova York",
+        "valor": 30.14,
+        "casas": 2,
+        "prefixo": "US$ ",
+        "variacaoPct": -0.53
+      },
+      {
+        "id": "dxy",
+        "grupo": "agenda",
+        "nome": "DXY",
+        "pais": "US",
+        "detalhe": "Às 6h58",
+        "valor": 106.37,
+        "casas": 2,
+        "variacaoPct": 0.29
+      },
+      {
+        "id": "ust10",
+        "grupo": "fora",
+        "nome": "Treasury 10 anos",
+        "pais": "US",
+        "detalhe": "Fechamento de 24/12",
+        "valor": 5.03,
+        "casas": 2,
+        "sufixo": "%",
+        "variacaoPct": null
+      },
+      {
+        "id": "nqf",
+        "grupo": "fora",
+        "nome": "Nasdaq futuro",
+        "pais": "US",
+        "detalhe": "Às 6h58",
+        "valor": 27975,
+        "variacaoPct": -1.05,
+        "casas": 0
+      }
+    ]
+  },
+  "fontes": [
+    {
+      "nome": "InfoMoney",
+      "sobre": "Fechamento do dólar em 23/12",
+      "hora": "fechamento",
+      "url": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-23122026/"
+    },
+    {
+      "nome": "Banco Central",
+      "sobre": "PTAX de 23/12",
+      "hora": "6h58",
+      "url": "https://www.bcb.gov.br/estabilidadefinanceira/historicocotacoes"
+    },
+    {
+      "nome": "Yahoo Finance",
+      "sobre": "Termômetros",
+      "hora": "6h58",
+      "url": "https://finance.yahoo.com/"
+    },
+    {
+      "nome": "InfoMoney",
+      "sobre": "Agenda do dia",
+      "hora": "6h44",
+      "url": "https://www.infomoney.com.br/mercados/ataques-a-cuba-tensoes-internacionais-focus-e-mais-destaques-desta-segunda-feira/"
+    }
+  ],
+  "observacoes": [],
+  "atualizadoEm": "2026-12-28T09:36:59-03:00"
+}

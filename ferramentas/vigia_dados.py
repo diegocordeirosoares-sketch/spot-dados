@@ -215,6 +215,22 @@ def conferir_juros(j):
         achar('AVISO', 'juros-parados', 'juros.json', 'robô dos juros não confere desde %s' % j.get('conferidoEm'))
 
 
+def conferir_focus(fo, dg):
+    """28/12/2026: o resultado do Focus saiu às 9h36 com o focus.json da semana anterior, e o quadro aprovado sumiu sem ninguém saber."""
+    if SO_FORMATO or not isinstance(dg, dict):
+        return
+    for t in dg.get('textos') or []:
+        em = quando(t.get('publicadoEm'))
+        if t.get('tipo') != 'dado' or 'focus' not in (t.get('titulo') or '').lower() or not em or not datetime.timedelta(hours=1) <= AGORA - em <= datetime.timedelta(days=1):
+            continue
+        try:
+            dias = (em.date() - datetime.date.fromisoformat((fo or {}).get('data'))).days
+        except Exception:  # noqa: BLE001
+            dias = 99
+        if not 0 <= dias <= 7:
+            achar('CRITICO', 'focus-atrasado', 'focus.json', 'o resultado do Focus saiu em %s e o arquivo do Banco Central ainda é de %s' % (em.date().isoformat(), (fo or {}).get('data')))
+
+
 # ---------------------------------------------------------------- fontes externas
 def pegar(url):
     req = urllib.request.Request(url, headers={'User-Agent': 'spot-vigia'})
@@ -259,6 +275,7 @@ def main():
     conferir_hoje(hoje)
     conferir_diego(ler('diego.json'), hoje)
     conferir_juros(ler('juros.json'))
+    conferir_focus(ler('focus.json'), ler('diego.json'))
     if FONTES:
         conferir_fontes(hoje)
     if CORRIGIR and any(a['nivel'] == 'CRITICO-CORRIGIDO' for a in achados):

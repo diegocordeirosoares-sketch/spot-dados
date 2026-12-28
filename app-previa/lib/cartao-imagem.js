@@ -1227,7 +1227,7 @@
         pts.forEach(function (p) { if (!p.muda) return; var px = X(p.d), py = Y(p.v); x.fillStyle = '#111315'; x.strokeStyle = SUAVE.linha; x.lineWidth = 3; x.beginPath(); x.arc(px, py, 8, 0, Math.PI * 2); x.fill(); x.stroke(); x.fillStyle = SUAVE.cinza; x.fillText(diaMes(menosDia(p.d)), px + 16, py - 16); });
         var u = pts[pts.length - 1], ux = X(u.d), uy = Y(u.v);
         x.fillStyle = SUAVE.azul; x.beginPath(); x.arc(ux, uy, 13, 0, Math.PI * 2); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 3; x.stroke();
-        x.font = '600 26px ' + F.sans; x.fillStyle = COR.texto; x.textAlign = 'right'; x.fillText(diaMes(data), ux, uy - 28); x.textAlign = 'left';
+        x.font = '600 26px ' + F.sans; x.fillStyle = COR.texto; x.textAlign = 'right'; if (dif) x.fillText(diaMes(data), ux - 28, uy + 9); else x.fillText(diaMes(data), ux, uy - 28); x.textAlign = 'left'; // 28/12: no dia em que a taxa muda, o degrau passava por cima da data
         y = GB + 60;
       }
       pePonto(x, 'Fonte: ' + (info.fonte || 'Banco Central do Brasil') + '.', PE_LIVRE - 40);
@@ -1249,8 +1249,8 @@
         x.fillStyle = '#191C20'; redondo(x, cx0, cy0, CWd, CH, 24); x.fill();
         x.font = '600 38px ' + F.sans; x.fillStyle = COR.texto; x.fillText(it.k, cx0 + 32, cy0 + 64); var kw = x.measureText(it.k).width;
         x.font = '400 26px ' + F.sans; x.fillStyle = SUAVE.cinza; x.fillText(it.u, cx0 + 32 + kw + 12, cy0 + 64);
-        anos.forEach(function (a, j) {
-          var q = it.anos[a]; if (!q) return; var ax = cx0 + 32 + j * (CWd - 64) / 2;
+        anos.filter(function (a) { return it.anos[a]; }).forEach(function (a, j) { // 28/12: projeção que não veio no texto não deixa buraco
+          var q = it.anos[a]; var ax = cx0 + 32 + j * (CWd - 64) / 2;
           x.font = '500 28px ' + F.sans; x.fillStyle = SUAVE.cinza; x.fillText(a, ax, cy0 + 138);
           var colW = (CWd - 64) / 2 - 14, fs = 76; x.font = '300 76px ' + F.serif; while (x.measureText(numBR(q.v)).width > colW && fs > 44) { fs -= 4; x.font = '300 ' + fs + 'px ' + F.serif; } // 13,75 cabe ao lado de 13,00
           x.fillStyle = COR.texto; x.fillText(numBR(q.v), ax - 3, cy0 + 222);
@@ -1262,7 +1262,7 @@
         });
       });
       y += 2 * CH + GAP;
-      var dt = fo.data || ''; pePonto(x, 'Fonte: Banco Central do Brasil, Focus de ' + (dt ? dt.slice(8, 10) + '/' + dt.slice(5, 7) + '/' + dt.slice(0, 4) : '') + '. Comparação com a semana anterior.', Math.min(PE_LIVRE - 40, y + 80));
+      var dt = fo.data || ''; pePonto(x, 'Fonte: Banco Central do Brasil, Focus ' + (fo.divulgado ? 'divulgado em ' + fo.divulgado.split('-').reverse().join('/') : 'de ') + (dt && !fo.divulgado ? dt.slice(8, 10) + '/' + dt.slice(5, 7) + '/' + dt.slice(0, 4) : '') + '. Comparação com a semana anterior.', Math.min(PE_LIVRE - 40, y + 80));
       return Promise.resolve(info.segue).then(function (seg) { if (seg) continua(x, W - SX, PE_LIVRE - 18); return new Promise(function (ok) { b.c.toBlob(function (bl) { ok([bl]); }, 'image/png'); }); });
     });
   }
