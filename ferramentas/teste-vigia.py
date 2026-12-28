@@ -8,11 +8,13 @@ BASE = json.load(open(os.path.join(AQUI, 'fixtures', 'hoje-2026-12-11.json'), en
 falhas = 0
 
 
-def rodar(hoje, *extra, diego=None, juros=None):
+def rodar(hoje, *extra, diego=None, juros=None, focus=None):
     p = tempfile.mkdtemp()
     json.dump(hoje, open(os.path.join(p, 'hoje.json'), 'w'), ensure_ascii=False)
     json.dump(diego or {'versao': 1, 'textos': []}, open(os.path.join(p, 'diego.json'), 'w'), ensure_ascii=False)
     json.dump(juros or {'selic': {'v': 13.75}, 'fed': {'de': 4.0, 'ate': 4.25}, 'conferidoEm': '2026-12-12T01:26Z'}, open(os.path.join(p, 'juros.json'), 'w'))
+    if focus:
+        json.dump(focus, open(os.path.join(p, 'focus.json'), 'w'))
     r = subprocess.run([sys.executable, os.path.join(AQUI, 'vigia_dados.py'), '--pasta', p, '--agora', '2026-12-11T18:00:00-03:00'] + list(extra), capture_output=True, text=True)
     return r.returncode, r.stdout, p
 
@@ -49,6 +51,14 @@ caso('ponto do gráfico no futuro', lambda d: d['serie'][-1].update(em='2026-12-
 caso('formato quebrado (cotação sem hora)', lambda d: d['cotacao'].update(observadoEm='ontem'), 'formato')
 caso('Selic absurda', lambda d: None, 'selic-invalida', juros={'selic': {'v': 1375}, 'fed': {'de': 4, 'ate': 4.25}})
 caso('texto do Diego com produto, sem validação', lambda d: None, 'texto-diego', diego={'textos': [{'id': 't1', 'tipo': 'texto', 'titulo': 'Use ACC agora', 'texto': 'x', 'publicadoEm': '2026-12-11T10:00:00-03:00'}]})
+# 28/12: o resultado do Focus saiu com o arquivo da semana anterior e o quadro aprovado sumiu sem alerta
+def d_focus(h):
+    return {'textos': [{'id': 'f1', 'tipo': 'dado', 'titulo': 'Resultado · Boletim Focus', 'texto': 'x', 'publicadoEm': '2026-12-11T%s:00-03:00' % h}]}
+caso('resultado do Focus com o arquivo da semana anterior', lambda d: None, 'focus-atrasado', diego=d_focus('09:36'), focus={'data': '2026-12-01'})
+cod, out, _ = rodar(BASE, diego=d_focus('09:36'), focus={'data': '2026-12-04'})
+ok('focus-atrasado' not in out, 'Focus da semana certa não dá alarme')
+cod, out, _ = rodar(BASE, diego=d_focus('17:40'), focus={'data': '2026-12-01'})
+ok('focus-atrasado' not in out, 'robô do Focus tem uma hora para buscar antes do alarme')
 d = copy.deepcopy(BASE); d['edicao']['data'] = '2026-12-10'
 cod, out, _ = rodar(d, '--ao-vivo')
 ok(cod == 1 and 'edicao-atrasada' in out, 'às 18h de um dia útil a edição de ontem é cobrada')

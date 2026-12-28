@@ -1119,14 +1119,25 @@
     String(txt || '').replace(/\r/g, '').split('\n').forEach(function (l, i) {
       var m = /^\s*[•\-]\s*\*([^*:]{1,40}):?\*:?\s*(.+)$/.exec(l); if (!m) return;
       var k = lim(m[1]), v = lim(m[2]), achou = 0;
-      var re = /((?:R\$|US\$)\s*)?(-?\d+(?:\.\d{3})*(?:,\d+)?\s*%?)([^()]*?)\((antes:?\s*[^)]+|sem mudan[çc]a|est[áa]vel)\)/gi, q;
+      // 28/12: "R$ 5,68 no fim de 2026 e R$ 5,55 no fim de 2027 (sem mudança)" tem dois valores num parêntese só, e o
+      // segundo sumia do quadro. Só separa quando cada valor vem com o seu ano; "antes" que não dá para repartir fica em branco.
+      var re = /([^()]*)\((antes:?\s*[^)]+|sem mudan[çc]a|est[áa]vel)\)/gi, q;
       while ((q = re.exec(v))) {
-        var ano = (/\b(20\d{2})\b/.exec(q[3]) || /\b(20\d{2})\b/.exec(k) || [])[1] || '';
-        var curto = (/\(([^)]+)\)/.exec(k) || [])[1] || k.replace(/\s*\b20\d{2}\b/, '');
-        var vv = (q[1] ? q[1].trim() + ' ' : '') + q[2].replace(/\s+/g, ''), an = /^antes/i.test(q[4]) ? q[4].replace(/^antes:?\s*/i, '').trim() : '';
-        var a = num(an), b = num(q[2]), dir = an && !isNaN(a) && !isNaN(b) ? (b > a ? 1 : b < a ? -1 : 0) : 0;
-        cards.push({ r: curto.trim() + (ano && curto.indexOf(ano) < 0 ? ' ' + ano : ''), v: vv, antes: an, dir: dir, dolar: /d[óo]lar/i.test(k) });
-        achou++;
+        var vals = [], rv = /((?:R\$|US\$)\s*)?(-?\d+(?:\.\d{3})*(?:,\d+)?\s*%?)/g, w;
+        while ((w = rv.exec(q[1]))) { if (!w[1] && /^20\d{2}\s*$/.test(w[2])) continue; if (!vals.length || w[1] || /[,%]/.test(w[2])) vals.push({ m: w[1], n: w[2], i: w.index }); }
+        if (!vals.length) continue;
+        vals.forEach(function (x, z) { x.ano = (/\b(20\d{2})\b/.exec(q[1].slice(x.i + String(x.m || '').length + x.n.length, z + 1 < vals.length ? vals[z + 1].i : undefined)) || [])[1] || ''; });
+        if (vals.length > 1 && !vals.every(function (x) { return x.ano; })) { vals.length = 1; vals[0].ano = (/\b(20\d{2})\b/.exec(q[1].slice(vals[0].i + vals[0].n.length)) || [])[1] || ''; }
+        var igual = !/^antes/i.test(q[2]), ans = igual ? [] : [q[2].replace(/^antes:?\s*/i, '').trim()];
+        if (vals.length > 1 && !igual) { ans = ans[0].split(/\s+e\s+|\s*;\s*/).map(function (x) { return x.replace(/\s*(?:no fim de|para|em)?\s*\b20\d{2}\b/, '').trim(); }); if (ans.length !== vals.length) ans = []; }
+        vals.forEach(function (x, z) {
+          var ano = x.ano || (/\b(20\d{2})\b/.exec(k) || [])[1] || '';
+          var curto = (/\(([^)]+)\)/.exec(k) || [])[1] || k.replace(/\s*\b20\d{2}\b/, '');
+          var vv = (x.m ? x.m.trim() + ' ' : '') + x.n.replace(/\s+/g, ''), an = ans[z] || '';
+          var a = num(an), b = num(x.n), dir = an && !isNaN(a) && !isNaN(b) ? (b > a ? 1 : b < a ? -1 : 0) : 0;
+          cards.push({ r: curto.trim() + (ano && curto.indexOf(ano) < 0 ? ' ' + ano : ''), v: vv, antes: an, igual: igual, dir: dir, dolar: /d[óo]lar/i.test(k), k: k, ano: ano, b: b, a: igual ? b : isNaN(a) ? null : a });
+          achou++;
+        });
       }
       if (achou) usadas.push(i);
     });
@@ -1135,9 +1146,23 @@
     var html = '<div class="st-proj">' + cards.map(function (c) {
       var cor = c.dolar && c.dir ? (c.dir > 0 ? ' c-up' : ' c-dn') : '';
       return '<span><small>' + esc(c.r) + '</small><b class="' + cor.trim() + '">' + esc(c.v) + '</b><em class="' + cor.trim() + '">' +
-        (c.antes ? (c.dir > 0 ? '▲ ' : c.dir < 0 ? '▼ ' : '') + 'antes ' + esc(c.antes) : 'sem mudança') + '</em></span>';
+        (c.antes ? (c.dir > 0 ? '▲ ' : c.dir < 0 ? '▼ ' : '') + 'antes ' + esc(c.antes) : c.igual ? 'sem mudança' : '') + '</em></span>';
     }).join('') + '</div>';
-    return { html: html, resto: resto, n: cards.length };
+    return { html: html, resto: resto, n: cards.length, cards: cards };
+  }
+  // 28/12 (Diego: "o que foi postado hoje do boletim Focus não foi o que eu havia aprovado"): o robô do focus.json atrasou e o
+  // cartão caía no modelo comum, sem avisar. Sem o arquivo da semana, o quadro aprovado sai com os números do próprio texto;
+  // projeção que o texto não traz fica de fora (nunca completa com número velho).
+  function focusDoTexto(pj) {
+    if (!pj || !pj.cards) return null;
+    var IND = [['IPCA', '%', /ipca/i], ['PIB', 'var. %', /\bpib\b/i], ['Câmbio', 'R$/US$', /d[óo]lar|c[âa]mbio/i], ['Selic', '% a.a.', /selic/i]], anos = [];
+    var itens = IND.map(function (d) {
+      var o = { k: d[0], u: d[1], anos: {} };
+      pj.cards.forEach(function (c) { if (d[2].test(c.k) && c.ano && !isNaN(c.b) && !o.anos[c.ano]) { o.anos[c.ano] = { v: c.b, ant: c.a }; if (anos.indexOf(c.ano) < 0) anos.push(c.ano); } });
+      return o;
+    });
+    if (anos.length > 2 || itens.some(function (o) { return !Object.keys(o.anos).length; })) return null; // o quadro só sai com os quatro indicadores
+    return { anos: anos.sort(), itens: itens };
   }
   // 21/12 noite (Diego: "talvez valha deixar o Story como seria o post compartilhado, pois o post está melhor explicado"):
   // o Story da Mesa sai do MESMO conteúdo da imagem de Enviar (infoDaLinha + prepararCartao): número grande, esperado e
@@ -1149,7 +1174,7 @@
   function setasStory(h) { return h.replace(/▲/g, '<span class="c-up">▲</span>').replace(/▼/g, '<span class="c-dn">▼</span>'); }
   function numeroStory(o) {
     var duas = (o.duas || []).filter(function (q) { return q && q[1]; });
-    return '<div class="st-num"><small>' + esc(o.rot || '') + '</small><div class="st-num-l"><strong class="' + (o.cor && o.cor !== 'eq' ? 'c-' + o.cor : '') + (String(o.num).length > 9 ? ' st-num-m' : '') + '">' + esc(o.num) + '</strong>' + (o.selo ? '<i class="st-selo' + (o.cor && o.cor !== 'eq' ? ' c-' + o.cor : '') + '">' + esc(o.selo) + '</i>' : '') + '</div></div>' +
+    return '<div class="st-num"><small>' + esc(o.rot || '') + '</small><div class="st-num-l"><strong class="' + (o.cor && o.cor !== 'eq' ? 'c-' + o.cor : '') + (String(o.num).length > 12 ? ' st-num-m st-num-p' : String(o.num).length > 9 ? ' st-num-m' : '') + '">' + esc(o.num) + '</strong>' + (o.selo ? '<i class="st-selo' + (o.cor && o.cor !== 'eq' ? ' c-' + o.cor : '') + '">' + esc(o.selo) + '</i>' : '') + '</div></div>' +
       (duas.length ? '<div class="st-nums">' + duas.map(function (q) { return '<span><small>' + esc(q[0]) + '</small><b>' + esc(q[1]) + '</b></span>'; }).join('') + '</div>' : '');
   }
   function unidadesStory(info) {
@@ -3947,6 +3972,7 @@
     var b0 = bal[i0], val = b0.indexOf(':') >= 0 ? b0.slice(b0.indexOf(':') + 1).trim() : b0, par = '';
     val = val.replace(/\(([^)]*)\)/, function (m, c) { par = c.trim(); return ''; }).trim();
     var dq = destaqueDoResultado(val, br ? 'Selic Copom' : 'Juros Fed'); if (!dq) return null;
+    if (par && /^juros (entre|em)$/i.test(dq.apoio)) dq.apoio = ''; // 28/12: saía "Juros entre, alta de 0,25 ponto"
     dq.apoio = [dq.apoio, par].filter(Boolean).join(', '); dq.apoio = dq.apoio.charAt(0).toUpperCase() + dq.apoio.slice(1);
     var curtas = bal.filter(function (b, i) { return i !== i0; }).map(function (b) { return b.split(/\.\s/)[0].replace(/\.$/, ''); }).filter(function (u) { return u.length <= 60; }).slice(0, 2);
     dq.resto = curtas.length ? curtas.join('. ') + '.' : '';
@@ -3967,10 +3993,11 @@
       if ((m = /^[•\-]\s*(.+)$/.exec(l))) bal.push(lim(m[1]));
       else if ((m = /^\*leitura:?\*:?\s*(.+)$/i.exec(l))) { leitura = lim(m[1]); leitura = leitura.charAt(0).toUpperCase() + leitura.slice(1); }
     });
-    var RX = /^([^:]+):\s*([+-]?\d+(?:,\d+)?%?)\s*(?:\(([^)]*)\))?\s*(.*)$/, b0 = bal.length && RX.exec(bal[0]); if (!b0) return null;
-    var atual = b0[2], par = b0[3] || '', proj = (/(?:esperado|projeção|consenso):?\s*([^;)]+?)(?:;|$)/i.exec(par) || [])[1], ant = (/anterior:?\s*([^;)]+?)(?:;|$)/i.exec(par) || [])[1];
+    var RX = /^([^:]+):\s*([+-]?\d+(?:,\d+)?%?(?:\s(?:mil|milh(?:ão|ões))\s(?:vagas|pedidos))?)\s*(?:\(([^)]*)\))?\s*(.*)$/, b0 = bal.length && RX.exec(bal[0]); if (!b0) return null;
+    // 28/12: "-6 mil vagas (esperado: +90 mil)" também é o número grande; "vagas" vira o nome dele
+    var un = /^(.*?)\s(vagas|pedidos)$/.exec(b0[2]) || [b0[2], b0[2], ''], atual = un[1].replace(/^-/, '−'), par = b0[3] || '', proj = (/(?:esperado|projeção|consenso):?\s*([^;)]+?)(?:;|$)/i.exec(par) || [])[1], ant = (/anterior:?\s*([^;)]+?)(?:;|$)/i.exec(par) || [])[1];
     if (!proj && !ant) return null;
-    var num = function (v) { var m = /[+-]?\d+(?:,\d+)?/.exec(v || ''); return m ? +m[0].replace(',', '.') : null; };
+    var num = function (v) { var m = /[+−-]?\d+(?:,\d+)?/.exec(v || ''); return m ? +m[0].replace('−', '-').replace(',', '.') * (/milh/.test(v) ? 1000 : 1) : null; };
     var a = num(atual), e = num(proj), selo = '', cor = 'eq';
     if (proj && a != null && e != null) { if (/em linha/i.test(b0[4]) || Math.abs(a - e) < 1e-9) selo = 'Em linha com o esperado'; else if (a > e) { selo = 'Acima do esperado'; cor = 'up'; } else { selo = 'Abaixo do esperado'; cor = 'dn'; } }
     var outros = bal.slice(1, 3).map(function (b) { var m = RX.exec(b); return m ? m[1].trim() + ': ' + m[2] + (/em linha/i.test(m[4]) ? ', em linha' : '') : b.split(/\.\s/)[0]; });
@@ -3982,7 +4009,7 @@
     var fonte = ev && ((ev.resultado && ev.resultado.fonte) || ev.fonte);
     var rotA = /12 meses/i.test(b0[1]) ? 'Variação em 12 meses. ' : '';
     return { tipo: 'dado', data: data, sub: 'Resultado do dado', rotulo: diaLongo(data) + '  ·  ' + (ev ? horaDe(ev.em) : hora) + '  ·  Dado  ·  ' + (pais === 'US' ? 'EUA' : PAIS[pais] || 'Brasil'),
-      manchete: lim(t.titulo).replace(/\s*·\s*/, ' em ').replace(/\s+-\s+\d{1,2}h\d{0,2}$/, ''), atual: atual, cor: cor, selo: selo, projecao: proj ? proj.trim() : '', anterior: ant ? ant.trim() : '', texto: texto,
+      manchete: lim(t.titulo).replace(/\s*·\s*resultado\s*$/i, '').replace(/^\s*resultado\s*·\s*/i, '').replace(/\s*·\s*/, ' em ').replace(/\s+-\s+\d{1,2}h\d{0,2}$/, ''), rotAtual: un[2] ? un[2].charAt(0).toUpperCase() + un[2].slice(1) : '', atual: atual, cor: cor, selo: selo, projecao: proj ? proj.trim() : '', anterior: ant ? ant.trim() : '', texto: texto,
       fonte: fonte ? fonte + ', ' + data.slice(8, 10) + '/' + data.slice(5, 7) + '/' + data.slice(0, 4) + '. ' + rotA + (proj ? 'Projeção: consenso de mercado.' : '') : '',
       foto: cart ? cart.foto : fotoDoResultado(data + ':tx:' + t.id, pais, CARTOES.map(function (c) { return c.foto && c.foto.url; }), semEmoji(t.titulo || '') + ' ' + (ev ? ev.titulo : '')) };
   }
@@ -4094,16 +4121,27 @@
     } else {
       var pT = palavrasDoDado(titulo), doTit = palavrasDoDado(L0.k).some(function (w) { return pT.indexOf(w) >= 0; });
       n = numerosDaFrase(L0.v);
+      // 28/12: "Índice cheio: +0,1% no mês e 3,8% em 12 meses" com "Esperado: 3,7% no índice cheio e 3,4% no núcleo": o número
+      // grande é o que se compara com o esperado (12 meses); o do mês vira texto e a linha do esperado fica na tabela, por causa do núcleo
+      var mc = /^índice cheio$/i.test(L0.k) && /^([+\-−]?\d+(?:,\d+)?%)\s+no m[êe]s\s+e\s+([+\-−]?\d+(?:,\d+)?%)\s+em 12 meses$/i.exec(L0.v), ec = mc && esp && /([+\-−]?\d+(?:,\d+)?%)\s+no índice cheio/i.exec(esp.v);
+      if (ec) {
+        var dif = function (p) { return Math.abs(parseFloat(p.replace('−', '-').replace(',', '.')) - parseFloat(ec[1].replace('−', '-').replace(',', '.'))); };
+        if (dif(mc[2]) * 3 < dif(mc[1])) { o.usados = o.usados.filter(function (it) { return it !== esp.it; }); return Object.assign(o, { usados: o.usados.concat([L0.it]), n: comSelo({ atual: mc[2], rot: 'Índice cheio, em 12 meses', projecao: ec[1], anterior: '', texto: 'No mês, ' + mc[1] + '.', fixo: true }) }); }
+      }
       if (n && !(MES.test(L0.k) || /^(atual|resultado|total|volume|no m[êe]s|varia[çc][ãa]o)/i.test(L0.k) || n.selo || (doTit && ls.length <= 3))) n = null;
       if (n) { n.rot = /^Pontos/.test(n.rot) && MES.test(L0.k) ? 'Pontos em ' + L0.k.toLowerCase() : /^(atual|resultado)$/i.test(L0.k) ? n.rot : L0.k.charAt(0).toUpperCase() + L0.k.slice(1); }
     }
     if (n) {
       if (!n.projecao) n.projecao = o.projecao; if (!n.anterior) n.anterior = o.anterior; o.usados.push(L0.it);
-      var num = function (v) { var q = /[+−-]?\d+(?:\.\d{3})*(?:,\d+)?/.exec(v || ''); return q ? parseFloat(q[0].replace('−', '-').replace(/\./g, '').replace(',', '.')) : null; }, a = num(n.atual), e = num(n.projecao);
-      if (!n.selo && a != null && e != null) { n.selo = a > e ? 'Acima do esperado' : a < e ? 'Abaixo do esperado' : 'Dentro do esperado'; n.cor = a > e ? 'up' : a < e ? 'dn' : 'eq'; }
-      o.n = n;
+      o.n = comSelo(n);
     }
     return o;
+  }
+  function numeroPuro(v) { var q = /[+−-]?\d+(?:\.\d{3})*(?:,\d+)?/.exec(v || ''); return q ? parseFloat(q[0].replace('−', '-').replace(/\./g, '').replace(',', '.')) : null; }
+  function comSelo(n) {
+    var a = numeroPuro(n.atual), e = numeroPuro(n.projecao);
+    if (!n.selo && a != null && e != null) { n.selo = a > e ? 'Acima do esperado' : a < e ? 'Abaixo do esperado' : 'Dentro do esperado'; n.cor = a > e ? 'up' : a < e ? 'dn' : 'eq'; }
+    return n;
   }
   function resultadoComNumero(t, data, foto) {
     if (!t || t.tipo !== 'dado' || projecoesAg3(t.texto)) return null;
@@ -4111,6 +4149,10 @@
     var n = (ev && numerosDaFrase(ev.resultado.frase)) || (qt && qt.n); if (!n) return null;
     // o que a frase da agenda não diz (o anterior, o esperado) vem da tabela do próprio texto
     if (qt) { if (n.rot === 'Pontos' && qt.n) n.rot = qt.n.rot; if (!n.anterior) n.anterior = qt.anterior; if (!n.projecao) n.projecao = qt.projecao; if (!n.selo && qt.n && qt.n.selo) { n.selo = qt.n.selo; n.cor = qt.n.cor; } }
+    // 28/12: 0,67% com 0,66% esperado saía "Acima do esperado" em vermelho, e a leitura dizia "praticamente em linha".
+    // Diferença de até 0,02 ponto que o próprio texto chama de "em linha" fica em linha, como no IPCA
+    var dfe = Math.abs(numeroPuro(n.atual) - numeroPuro(n.projecao));
+    if (n.projecao && /%/.test(n.atual) && dfe < 0.0201 && dfe > 1e-9 && /em linha/i.test(((/leitura:?\*?:?\s*(.+)/i.exec(t.texto) || [])[1] || '') + ' ' + ((ev && ev.resultado.frase) || ''))) { n.selo = 'Em linha com o esperado'; n.cor = 'eq'; }
     // a linha do texto que repete o número grande sai (o mesmo número, escrito por extenso)
     var n0 = (/\d+(?:\.\d{3})*(?:,\d+)?/.exec(n.atual) || [''])[0], tem = function (s) { return n0 && new RegExp('(^|[^\\d,.])' + n0.replace(/[.]/g, '\\.') + '(?![\\d,])').test(String(s || '')); }, tirou = false;
     var bl = blT.map(function (b) {
@@ -4122,7 +4164,7 @@
     bl.forEach(function (b) { if (b.t === 'linhas') b.itens.forEach(function (it) { if (nm) it.v = it.v.replace(new RegExp('^' + nm + '\\s+de\\s+', 'i'), ''); it.v = it.v.replace(/\sbilh(ão|ões)$/i, ' bi').replace(/\smilh(ão|ões)$/i, ' mi'); }); });
     // lista curta ("2026 até agora: superávit de US$ 82,618 bilhões, 26,9% acima...") segue como lista; a tabela vem antes
     return { tipo: 'dado', data: data, sub: 'Resultado', rotulo: diaLongo(data) + '  ·  ' + comPais(horaDe(t.publicadoEm || t.criadoEm) + '  ·  Dado', ev ? ev.pais : paisDoTexto(t.titulo).replace('FORA', '')), manchete: ev ? semEmoji(ev.titulo) : semEmoji(t.titulo || '').replace(/^\s*resultado\s*·\s*/i, '').replace(/\s+[-·]\s+(\d{1,2}h\d{0,2}|\d{1,2}\/\d{1,2}|resultado)$/i, ''), rotAtual: n.rot, atual: n.atual, cor: n.cor,
-      selo: n.selo, projecao: n.projecao, anterior: n.anterior, texto: tirou && !/^(Subiu|Cresceu|Avan|Caiu|Recuou) [\d,]+ ponto|percentual/.test(n.texto) ? '' : n.texto, blocos: bl, fonte: ev ? ev.resultado.fonte || ev.fonte || '' : '', foto: (ev && fotoDoAssunto(ev.titulo, ev.pais)) || foto };
+      selo: n.selo, projecao: n.projecao, anterior: n.anterior, texto: tirou && !n.fixo && !/^(Subiu|Cresceu|Avan|Caiu|Recuou) [\d,]+ ponto|percentual/.test(n.texto) ? '' : n.texto, blocos: bl, fonte: ev ? ev.resultado.fonte || ev.fonte || '' : '', foto: (ev && fotoDoAssunto(ev.titulo, ev.pais)) || foto };
   }
   function infoDaLinha(chave) {
     var pz = chave.split(':'), tipo = pz[0], data = pz[1], id = pz.slice(2).join(':');
@@ -4135,7 +4177,7 @@
       var mL = dolarDoTexto(t, data, horaDe(t.publicadoEm || t.criadoEm)); if (mL) return mL;
       var rL = resultadoComNumero(t, data, foto); if (rL) return rL;
       // a data já vai na linha do dia: o título fica sem ela
-      return { tipo: 'texto', data: data, sub: 'Do Diego', rotulo: rot(horaDe(t.publicadoEm || t.criadoEm), 'DO DIEGO'), manchete: semEmoji(t.titulo || '').replace(/\s+[-·]\s+(\d{1,2}h\d{0,2}|\d{1,2}\/\d{1,2})$/, ''), blocos: blocosDoTexto(t.texto), foto: foto };
+      return { tipo: 'texto', data: data, sub: 'Do Diego', focusTexto: t.tipo === 'dado' && /\bfocus\b/i.test(t.titulo || '') ? focusDoTexto(projecoesAg3(t.texto)) : null, rotulo: rot(horaDe(t.publicadoEm || t.criadoEm), 'DO DIEGO'), manchete: semEmoji(t.titulo || '').replace(/\s+[-·]\s+(\d{1,2}h\d{0,2}|\d{1,2}\/\d{1,2})$/, ''), blocos: blocosDoTexto(t.texto), foto: foto };
     }
     var x = diaDaChave(data);
     if (!x && estado.dados && data === hojeData(estado.dados)) x = { data: data, d: estado.dados };
@@ -4282,14 +4324,20 @@
     if (j && b0 && /copom|selic/i.test(tx)) {
       // só quando o número do cartão bate com o da fonte oficial (juros.json) e a decisão é a do dia: nada de contradição
       var n = parseFloat(String(b0.num || '').replace(/\./g, '').replace(',', '.'));
-      if (Math.abs(n - j.v) > 1e-9 || F.dataISO(new Date(Date.parse(info.data + 'T12:00:00Z') + 2 * 864e5).toISOString()) < j.desde) return null;
+      // 28/12: no dia em que a taxa muda, a série do BC só atualiza depois e a imagem aprovada não saía. Se o arquivo oficial ainda
+      // não foi conferido depois da reunião e a mudança é de decisão (múltiplo de 0,25, até 1,5), vale o número do cartão
+      var passo = Math.abs(n - j.v) / 0.25, novaTaxa = passo > 1e-9 && Math.abs(passo - Math.round(passo)) < 1e-6 && passo <= 6 && EXTRA.juros.conferidoEm && F.dataISO(EXTRA.juros.conferidoEm) < info.data && j.desde <= info.data;
+      if ((Math.abs(n - j.v) > 1e-9 && !novaTaxa) || F.dataISO(new Date(Date.parse(info.data + 'T12:00:00Z') + 2 * 864e5).toISOString()) < j.desde) return null;
       var hist = Array.isArray(j.hist) && j.hist.length ? j.hist : [{ desde: j.desde, v: j.v }];
-      return SpotCartaoImagem.selic({ data: info.data, v: j.v, hist: hist, frase: b0.resto || b0.apoio || '', fonte: 'Banco Central do Brasil', foto: info.foto, dia: diaLongo(info.data), segue: segue });
+      return SpotCartaoImagem.selic({ data: info.data, v: n, hist: hist, frase: b0.resto || b0.apoio || '', fonte: 'Banco Central do Brasil', foto: info.foto, dia: diaLongo(info.data), segue: segue });
     }
     // 21/12: a "expectativa" do Focus saía com o quadro do resultado; o quadro é só do resultado
-    if (fo && /\bfocus\b/i.test(info.manchete || '') && !/expectativa/i.test(info.manchete || '')) {
-      var dd = (Date.parse(info.data + 'T12:00:00Z') - Date.parse(fo.data + 'T12:00:00Z')) / 864e5;
-      if (!(dd >= 0 && dd <= 7)) return null; // o Focus do arquivo é o da semana deste cartão
+    if ((fo || info.focusTexto) && /\bfocus\b/i.test(info.manchete || '') && !/expectativa/i.test(info.manchete || '')) {
+      var dd = fo ? (Date.parse(info.data + 'T12:00:00Z') - Date.parse(fo.data + 'T12:00:00Z')) / 864e5 : -1;
+      if (!(dd >= 0 && dd <= 7)) { // o Focus do arquivo é o da semana deste cartão; se não for, vale o do próprio texto
+        if (!info.focusTexto) return null;
+        fo = Object.assign({ divulgado: info.data }, info.focusTexto);
+      }
       return SpotCartaoImagem.focus({ focus: fo, dia: diaLongo(info.data), foto: info.foto, segue: segue });
     }
     return null;

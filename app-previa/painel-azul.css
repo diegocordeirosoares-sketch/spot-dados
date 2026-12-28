@@ -3627,6 +3627,7 @@ body.ag3 .mu3-trocar{display:block;width:100%;min-height:48px;margin-top:16px;bo
 #ag3-st .st-num-l{display:block}
 #ag3-st .st-num strong{display:block;font:300 78px/1 ManropeV,ManropeV,ManropeV,serif;letter-spacing:-2px;color:#F3F6FB;white-space:nowrap;margin-left:-2px}
 #ag3-st .st-num strong.st-num-m{font-size:min(58px,14.6vw)}
+#ag3-st .st-num strong.st-num-p{font-size:min(48px,12vw)!important}
 #ag3-st .st-num strong.st-num-t{display:block;font-size:36px;line-height:1.1;letter-spacing:-.6px;white-space:normal}
 #ag3-st .st-mesa .st-num-t.c-up{color:#EE7C7C!important}#ag3-st .st-mesa .st-num-t.c-dn{color:#79D9A0!important}
 #ag3-st .st-selo{display:block;margin-top:8px;font:500 16px/1.2 ManropeV,Manrope,system-ui,sans-serif;font-style:normal;color:#F3F6FB}
