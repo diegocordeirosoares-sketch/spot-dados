@@ -21,10 +21,14 @@ Comandos:
       fato e resultado também aceitam --foto URL --credito "..." [--foto-link URL].
   resumo --texto "Uma frase do dia"
       Troca a frase do dia (aparece no News quando ainda não saiu nenhum fato).
-  analise --texto "..." --mais "..." --fonte "InfoMoney|https://..." --fonte "Times Brasil|https://..." [--fechamento] [--fonte-unica]
-      A resposta do "Por que mexeu?" do app: motivo primeiro, depois o dado que sustenta. --mais é o complemento do Story.
+  analise --titulo "..." --texto "..." --mais "..." --fonte "InfoMoney|https://..." --fonte "Times Brasil|https://..." [--parado] [--fechamento] [--fonte-unica]
+      A resposta do "Por que mexeu?" do app. --texto (60 a 120 letras) aparece na Agora; no post, --titulo (10 a 34) vem em cima
+      e --mais (60 a 225, e no máximo 325 com o --texto) continua o mesmo texto, sem repetir a frase. Motivo primeiro, depois o dado que sustenta.
       Pede duas fontes; com --fonte-unica o texto precisa dizer que é provável ou que falta confirmar.
+      --parado: sem fato novo. Conta o que segue no radar, como está o preço e o que vem depois; basta uma fonte consultada.
       Recusa construção já usada nos últimos 30 pregões. Com --so-conferir, confere e não publica nada.
+  retirar-analise [--hora 10:35]
+      Tira do app uma resposta errada do "Por que mexeu?" (a mais nova, ou a da hora dita). A anterior volta, se ainda valer.
 Todas as horas são de Brasília. Se o arquivo do repositório for de outro dia, só "manha" é aceito.
 """
 import argparse, datetime, json, os, re, subprocess, sys, urllib.request
@@ -143,17 +147,32 @@ def palavras(t):
     return re.findall(r'[^\W_]+(?:,\d+)?', t.lower())
 
 
-def conferir_analise(texto, mais, fontes, d, anteriores=(), fonte_unica=False):
+def conferir_analise(texto, mais, fontes, d, anteriores=(), fonte_unica=False, titulo=None, parado=False):
     """Resposta do "Por que mexeu?" (Diego 21/12: contexto, dado e interpretação, sem parecer robô). Devolve os problemas."""
     t, m, p = limpar(texto), limpar(mais or ''), []
-    if not 60 <= len(t) <= 180:
-        p.append(f'o texto tem {len(t)} letras; precisa ter de 60 a 180 (até 4 linhas no celular)')
-    if not 1 <= len(m) <= 320:
-        p.append(f'o complemento tem {len(m)} letras; precisa ter de 1 a 320')
+    # 28/12 (Diego: "textos estão grandes demais", "Resposta e Complemento precisam se fundir"): com título, o texto cabe inteiro na
+    # Agora e o complemento continua a mesma leitura no post. Sem título é o formato de antes, que só os testes ainda usam
+    novo = titulo is not None
+    tit = limpar(titulo or '')
+    lt, lm = (120, (60, 225)) if novo else (180, (1, 320))
+    if not 60 <= len(t) <= lt:
+        p.append(f'o texto tem {len(t)} letras; precisa ter de 60 a {lt} (cabe inteiro na Agora)')
+    if not lm[0] <= len(m) <= lm[1]:
+        p.append(f'o complemento tem {len(m)} letras; precisa ter de {lm[0]} a {lm[1]}')
+    if novo:
+        if len(t) + len(m) > 325:
+            p.append(f'texto e complemento somam {len(t) + len(m)} letras; juntos podem ter até 325 (o post cabe numa tela)')
+        if not 10 <= len(tit) <= 34:
+            p.append(f'o título tem {len(tit)} letras; precisa ter de 10 a 34')
+        if any(palavras(tit) == palavras(a.get('titulo') or '') for a in anteriores):
+            p.append('título igual ao de uma resposta recente: "' + tit + '"')
+        tm, mm = palavras(t), palavras(m)
+        if {tuple(tm[i:i + 6]) for i in range(len(tm) - 5)} & {tuple(mm[i:i + 6]) for i in range(len(mm) - 5)}:
+            p.append('o complemento repete o texto; no post os dois aparecem juntos')
     sites = {re.sub(r'^www\.', '', f['url'].split('/')[2]) for f in fontes if re.match(r'https://[^/\s]+/', f.get('url') or '')}
-    if len(sites) < (1 if fonte_unica else 2):
+    if len(sites) < (1 if fonte_unica or parado else 2):
         p.append('precisa de duas fontes de sites diferentes, com endereço https (ou --fonte-unica)')
-    if fonte_unica and not re.search(r'\bpode|costuma|prov[áa]vel|confirm|n[ãa]o h[áa] not[íi]cia|nenhuma not[íi]cia', t + ' ' + m, re.I):
+    if fonte_unica and not parado and not re.search(r'\bpode|costuma|prov[áa]vel|confirm|n[ãa]o h[áa] not[íi]cia|nenhuma not[íi]cia', t + ' ' + m, re.I):
         p.append('com uma fonte só, diga que é provável ou que falta confirmar')
     w = palavras(t)
     for a in anteriores:
@@ -162,7 +181,20 @@ def conferir_analise(texto, mais, fontes, d, anteriores=(), fonte_unica=False):
             p.append('começa igual a uma resposta recente: "' + a['texto'] + '"')
         elif {tuple(w[i:i + 6]) for i in range(len(w) - 5)} & {tuple(v[i:i + 6]) for i in range(len(v) - 5)}:
             p.append('repete um trecho de uma resposta recente: "' + a['texto'] + '"')
-    return p + problemas(t + '\n' + m, 'analise', d)  # tom; se o dólar virou depois, quem tira da tela é o app
+    return p + problemas((tit + '\n' if tit else '') + t + '\n' + m, 'analise', d)  # tom; se o dólar virou depois, quem tira da tela é o app
+
+
+def retirar_analise(d, hora=None):
+    """Tira a resposta mais nova do dia, ou a da hora dita (10:35 ou 10h35). Devolve a que saiu."""
+    l = d.get('analises') or []
+    m = re.fullmatch(r'(\d{1,2})[:h](\d{2})', hora or '')
+    h = f'{int(m.group(1)):02d}:{m.group(2)}' if m else hora
+    alvo = [x for x in l if not h or x['em'][11:16] == h]
+    if not alvo:
+        raise SystemExit('nenhuma resposta ' + (f'das {hora} ' if hora else '') + 'para retirar (no ar: ' + (', '.join(x['em'][11:16] for x in l) or 'nenhuma') + ')')
+    x = max(alvo, key=lambda y: y['em'])
+    l.remove(x)
+    return x
 
 
 def analises_anteriores(pasta, hoje, pregoes=30):
@@ -222,7 +254,8 @@ def main():
         q.add_argument('--foto'); q.add_argument('--credito'); q.add_argument('--foto-link')
     fo = sub.add_parser('foto'); fo.add_argument('--id', required=True); fo.add_argument('--url', required=True); fo.add_argument('--credito', required=True); fo.add_argument('--link')
     s = sub.add_parser('resumo'); s.add_argument('--texto', required=True)
-    an = sub.add_parser('analise'); an.add_argument('--texto', required=True); an.add_argument('--mais', required=True); an.add_argument('--fonte', action='append', default=[]); an.add_argument('--fonte-unica', action='store_true'); an.add_argument('--fechamento', action='store_true'); an.add_argument('--so-conferir', action='store_true')
+    an = sub.add_parser('analise'); an.add_argument('--titulo', required=True); an.add_argument('--parado', action='store_true'); an.add_argument('--texto', required=True); an.add_argument('--mais', required=True); an.add_argument('--fonte', action='append', default=[]); an.add_argument('--fonte-unica', action='store_true'); an.add_argument('--fechamento', action='store_true'); an.add_argument('--so-conferir', action='store_true')
+    ra = sub.add_parser('retirar-analise'); ra.add_argument('--hora')
     t = sub.add_parser('termometro'); t.add_argument('--id', required=True); t.add_argument('--valor', type=float); t.add_argument('--variacao', type=float); t.add_argument('--detalhe'); t.add_argument('--hora')
     a = ap.parse_args()
     pasta = a.pasta
@@ -301,15 +334,17 @@ def main():
                 msg = 'Foto: ' + alvo.get('titulo', a.id)
             elif a.cmd == 'analise':
                 fontes = [dict(zip(('nome', 'url'), [x.strip() for x in f.split('|', 1)])) for f in a.fonte]
-                p = conferir_analise(a.texto, a.mais, fontes, d, analises_anteriores(pasta, hoje) + list(d.get('analises') or []), a.fonte_unica)
+                p = conferir_analise(a.texto, a.mais, fontes, d, analises_anteriores(pasta, hoje) + list(d.get('analises') or []), a.fonte_unica, a.titulo, a.parado)
                 if p:
                     raise SystemExit('análise recusada (nada foi publicado). Reescreva:\n- ' + '\n- '.join(p))
                 if a.so_conferir:
                     print('análise ok; nada foi publicado (--so-conferir)'); return
-                item = {'em': agora().isoformat(), 'texto': limpar(a.texto), 'mais': limpar(a.mais), 'fontes': fontes}
+                item = {'em': agora().isoformat(), 'titulo': limpar(a.titulo), 'texto': limpar(a.texto), 'mais': limpar(a.mais), 'fontes': fontes}
                 if a.fechamento: item['fechamento'] = True
                 d.setdefault('analises', []).append(item)
                 msg = 'Análise: por que mexeu'
+            elif a.cmd == 'retirar-analise':
+                msg = 'Análise retirada: ' + retirar_analise(d, a.hora)['em'][11:16]
             elif a.cmd == 'termometro':
                 te = d.setdefault('termometros', {'itens': []})
                 it = next((x for x in te['itens'] if x['id'] == a.id), None)

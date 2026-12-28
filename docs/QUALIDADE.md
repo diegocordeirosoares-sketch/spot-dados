@@ -110,10 +110,14 @@ Vale para toda sequência de imagens (Stories 1080x1920 e feed 1080x1350) feita 
 ## A resposta do "Por que mexeu?" (21/12/2026, versão de teste)
 
 - Diego: o bloco precisa responder a pergunta, com contexto, dado e interpretação, também quando a causa está fora da agenda. Não pode parecer robô nem ficar enorme.
-- Motivo primeiro, depois o dado. Causa provável leva "pode" ou "costuma". Sem causa clara, a resposta diz isso e conta o que o mercado espera. Até 180 letras na Agora; o complemento (até 320) e as fontes ficam no Story.
-- Vem de análise publicada com `publicar_hoje.py analise` (campo `analises` do `hoje.json`). O comando pede duas fontes e recusa construção usada nos últimos 30 pregões.
+- Motivo primeiro, depois o dado. Causa provável leva "pode" ou "costuma". Sem causa clara, a resposta diz isso e conta o que o mercado espera. O tamanho está no item do texto único, abaixo.
+- Vem de análise publicada com `publicar_hoje.py analise` (campo `analises` do `hoje.json`). O comando pede duas fontes (em `--parado`, uma) e recusa construção usada nos últimos 30 pregões.
 - Na tela ela se chama "observações das 15h30", nunca "análise" nem "analista" (Diego, 22/12: ele é assessor, não analista).
 - O app mostra a hora dela e a tira da tela se o dólar virar depois dela, se ela passar de 4 horas ou se sair um "Por que o dólar..." mais novo. Aí ficam os motivos publicados ou como o dólar está. **Nunca** montar resposta com molde nem deduzir motivo no app.
+- **Texto único (28/12, aprovado pelo Diego):** Resposta e Complemento são um texto só. Na Agora, a hora e até 120 letras, inteiras, sem "Ler tudo". No post, nesta ordem: título (até 34), variação grande com o preço daquela hora, a mesma frase da Agora e a continuação (60 a 225; com a frase, até 325) no mesmo corpo, e a fonte. Os Stories levam só a resposta mais nova do dia.
+- **Dia parado também tem resposta** (Diego, 28/12): o que segue no radar, como está o preço e o que vem depois. Sem motivo confirmado, o texto diz isso. Nunca inventar causa para preencher.
+- Texto errado sai com `publicar_hoje.py retirar-analise`. Observação sobre a fonte ou o grau de certeza nunca vai para o `hoje.json`, que é público.
+- **Teste obrigatório:** `ferramentas/teste-por-que-mexeu-post.js` (Agora nova, quatro tamanhos de tela, textos no limite).
 - **Teste obrigatório:** `ferramentas/teste-analise-do-dia.js` (15 respostas de quatro pregões reais).
 
 ## O @ e a conta (22/12/2026)
