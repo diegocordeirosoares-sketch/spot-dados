@@ -13,7 +13,7 @@ button.n-li,a.n-li,label.n-li{cursor:pointer}:is(button,a).n-li:active{opacity:.
 .n-v{text-align:right;flex:none;max-width:60%}.n-v em,.n-num em{font-style:normal}
 .n-s{color:#A3AFC0;flex:none;margin-left:-4px;display:block}
 .n-v input,.n-num input{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;outline:0;padding:0;margin:0;border-radius:0}
-.n-v label{display:flex;align-items:baseline;justify-content:flex-end;gap:5px;font-size:16px;line-height:22px;font-weight:500}.n-v label input{text-align:right;width:108px}.n-v input::placeholder{color:#A3AFC0}
+.n-v label{display:flex;align-items:baseline;justify-content:flex-end;gap:5px;font-size:16px;line-height:22px;font-weight:500}.n-v label input{text-align:right;width:auto;min-width:22px;max-width:130px;field-sizing:content}.n-v input::placeholder{color:#A3AFC0}
 .n-li>input[type=date]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .n-ok,.n-vz{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;box-shadow:inset 0 0 0 1.6px #A3AFC0}.n-ok{background:#2F6BA8;box-shadow:none;color:#fff}
 .n-sw{width:50px;height:30px;border-radius:15px;background:rgba(214,230,255,.2);position:relative;flex:none;transition:background .2s}.n-sw:after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}[aria-checked=true]>.n-sw,.n-sw.on{background:#2F6BA8}[aria-checked=true]>.n-sw:after,.n-sw.on:after{transform:translateX(20px)}
