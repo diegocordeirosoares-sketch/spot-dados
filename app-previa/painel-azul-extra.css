@@ -65,3 +65,31 @@ body.em-web.ag5 .popup-header:after{display:none}
 /* o texto que rola some antes do cabeçalho e antes da barra das abas, sem corte */
 body.ag5 #rolagem{-webkit-mask-image:linear-gradient(transparent,#000 24px);mask-image:linear-gradient(transparent,#000 24px)}
 @media (max-width:599px){body.ag5:not(.ag5-fora) #rolagem{-webkit-mask-image:linear-gradient(transparent,#000 24px calc(100% - 104px),transparent calc(100% - 66px));mask-image:linear-gradient(transparent,#000 24px calc(100% - 104px),transparent calc(100% - 66px))}}
+/* 29/12 (Diego aprovou): fundo das folhas. Vidro, igual aos painéis da Agora; no áudio (ouvir e enviar), a foto em tela cheia, sem bloco */
+body.ag5 #folha:not(.fo-foto),body.ag5 #folha.aberta:not(.fo-foto){background:rgba(6,10,19,.2);-webkit-backdrop-filter:none;backdrop-filter:none}
+body.ag5 #folha:not(.fo-foto) .folha{background:linear-gradient(rgba(74,104,156,.40),rgba(36,56,94,.50));-webkit-backdrop-filter:blur(26px) saturate(170%) brightness(1.12);backdrop-filter:blur(26px) saturate(170%) brightness(1.12);border:0;box-shadow:inset 0 1px 0 rgba(235,243,255,.42),inset 0 0 0 1px rgba(214,230,255,.16),0 24px 60px rgba(0,0,0,.45)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){body.ag5 #folha:not(.fo-foto) .folha{background:linear-gradient(#2A3E63,#1E2F4F)}}
+@media(prefers-reduced-transparency:reduce){body.ag5 #folha:not(.fo-foto) .folha{background:linear-gradient(#2A3E63,#1E2F4F)}}
+body.ag5 #folha:not(.fo-foto) :is(.fc-x,.fc-volta,.folha-leve){background:rgba(214,230,255,.12);border-color:transparent}
+body.ag5 #folha:not(.fo-foto) :is(.cartao-dica,.vid-nota,.pe-nav b,.folha-sub,.pe-sub){color:#D3DDEA}
+body.ag5 #folha.fo-foto{background:#0A0F1A;-webkit-backdrop-filter:none;backdrop-filter:none;overflow:hidden}
+body.ag5 #folha.fo-foto:before{content:"";position:absolute;inset:-40px;background:var(--post,url(imagens/agora/amanhecer.jpg)) 50% 0/cover;filter:blur(18px) saturate(1.2) brightness(.64)}
+body.ag5 #folha.fo-foto:after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(10,15,26,.12),rgba(10,15,26,.42) 60%,rgba(10,15,26,.82));pointer-events:none}
+body.ag5 #folha.fo-foto .folha{z-index:2;background:none;border:0;box-shadow:none}
+body.ag5 #folha.fo-foto .fc-x{background:rgba(255,255,255,.2);color:#fff}
+body.ag5 #folha.fo-foto :is(.folha-vid,.folha-env){background:#fff;color:#0F1A2C}body.ag5 #folha.fo-foto :is(.folha-vid,.folha-env) svg{color:#0F1A2C;stroke:#0F1A2C}
+body.ag5 #folha.fo-foto .folha-leve{background:rgba(255,255,255,.16);border:0;color:#fff}
+body.ag5 #folha.fo-foto :is(.cartao-dica,.vid-nota,.pe-nav b,.pe-tit,.folha-sub){color:#fff}
+body.ag5 #folha.fo-foto .pe-seq img{box-shadow:0 26px 60px rgba(0,0,0,.45)}
+body.ag5 .ouvir{background:#0A0F1A;overflow:hidden;opacity:0;transition:opacity .3s}body.ag5 .ouvir.on{opacity:1}
+body.ag5 .ouvir .ou-fundo{inset:-40px;background:url(imagens/agora/amanhecer.jpg) 40% 0/cover;filter:blur(18px) brightness(.62) saturate(1.15);-webkit-backdrop-filter:none;backdrop-filter:none}
+body.ag5 .ouvir:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(rgba(10,15,26,.15),rgba(10,15,26,.45) 60%,rgba(10,15,26,.85))}
+body.ag5 .ouvir .ou-folha{z-index:2;background:none;border:0;box-shadow:none}
+body.ag5 .ouvir :is(.ou-pulo,.ou-vel,.ou-x,.ou-enviar){background:rgba(255,255,255,.18);color:#fff}
+body.ag5 .ouvir :is(.ou-topo span,.ou-tempos span){color:#fff}
+/* no vidro, o cinza de apoio e as caixas escuras não dão leitura: letra clara e caixa translúcida */
+body.ag5 #folha:not(.fo-foto) .folha :is(small,.pf-item span,.pf-item b,#pf-foto-tira,.folha-nota,.fa3-txt,.fa3-rot,.fa3-nota,.cvd-campo span,.campo-valor>span,#pf-pular,.calc-res dt,.calc-total span,.moeda-seg button:not(.on):not([aria-pressed=true]),.ck-alarme span,.pp-nota,.pe-fmt button:not([aria-selected=true])),body.ag5 #folha:not(.fo-foto) .pp-folha p{color:#D3DDEA}
+body.ag5 #folha:not(.fo-foto) .folha :is(.campo-valor,.cvd-campo,.calc-tipos button:not(.on):not([aria-pressed=true]):not([aria-checked=true]),.calc-total,.ck-alarme,.pp-item){background:rgba(214,230,255,.10);border-color:transparent}
+body.ag5 #folha:not(.fo-foto) .pp-item :is(.pp-c,.pp-ir){background:none}
+body.ag5 #folha:not(.fo-foto) .folha :is(.pe-fmt,.moeda-seg){background:rgba(5,10,20,.35)}body.ag5 #folha:not(.fo-foto) .pe-fmt [aria-selected=true]{background:rgba(214,230,255,.26)}
+body.ag5 #folha:not(.fo-foto) .folha p:not([class]){color:#D3DDEA}

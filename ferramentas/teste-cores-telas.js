@@ -36,7 +36,9 @@ const CONFERE = () => {
   todos.forEach(e => {
     if (e.closest('svg') || /^(IMG|SCRIPT|STYLE|BR|HTML|HEAD|LINK|META|CANVAS)$/.test(e.tagName)) return; const s = getComputedStyle(e); if (s.visibility === 'hidden' || +s.opacity < .3) return;
     const b = e.getBoundingClientRect(), f = cor(s.backgroundColor), nome = e.tagName.toLowerCase() + '.' + String(e.className).slice(0, 30);
-    if (f && f.a > .5 && lum(f) > .55 && b.width * b.height > 900 && naTela(e)) out.push('quadro claro: ' + nome + ' ' + s.backgroundColor);
+    // 29/12 (Diego aprovou): o botão Mudar do alerta é cheio no amarelo do app. Só ele, e só nesse tom
+    const mudar = e.id === 'mdal' && s.backgroundColor === 'rgb(239, 197, 94)';
+    if (!mudar && f && f.a > .5 && lum(f) > .55 && b.width * b.height > 900 && naTela(e)) out.push('quadro claro: ' + nome + ' ' + s.backgroundColor);
     const g = s.backgroundImage; if (/gradient/.test(g) && b.width * b.height > 900) { const l = (g.match(/rgba?\([^)]*\)/g) || []).map(cor).filter(c => c && c.a > .5 && lum(c) > .55); if (l.length && naTela(e)) out.push('degradê claro: ' + nome); }
     const tx = [...e.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim(); if (!tx || !naTela(e)) return;
     if (/US\$|undefined|NaN/.test(tx)) out.push('texto: ' + tx.slice(0, 40));

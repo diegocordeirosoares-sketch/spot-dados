@@ -156,3 +156,10 @@ Vale para toda sequência de imagens (Stories 1080x1920 e feed 1080x1350) feita 
 - No iPhone tudo começa a 24 px da borda, e os dois cartões têm a mesma largura.
 - "R$" e o número nunca ficam em linhas diferentes (`semQuebra`).
 - **Teste obrigatório:** `ferramentas/teste-base-visual.js` (SE, mini, 402 x 777 e Pro Max, com texto curto e de 180 letras).
+
+## Fundo dos painéis (29/12/2026, versão de teste, aprovado pelo Diego)
+
+- Tarefa curta (menu da Mesa, Alertas, conta em reais, perfil, convite) abre em vidro sobre a tela de onde veio. Meu objetivo abre em tela cheia, com a foto do objetivo no alto e os campos sem caixa. Ouvir e enviar o áudio ficam sobre a foto desfocada, sem bloco, e "Enviar o vídeo" é o botão branco.
+- No vidro, a letra de apoio é #D3DDEA ou mais clara; o cinza #A3AFC0 não dá leitura. O véu de trás do vidro nunca leva `backdrop-filter`, senão o vidro deixa de ver a tela.
+- As cores ficam em `lib/agora-nova.css` (`.mx`) e `painel-azul-extra.css` (`#folha` e `.ouvir`).
+- **Teste obrigatório:** `ferramentas/teste-fundo-paineis.js` mede cada texto contra a imagem que está atrás dele.

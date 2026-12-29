@@ -617,6 +617,14 @@
       "nivel": "critico",
       "area": "telas",
       "web": true
+    },
+    {
+      "id": "fundo-paineis",
+      "nome": "Fundo dos painéis aprovado em 29/12: vidro nas tarefas curtas, foto em tela cheia no Meu objetivo e no áudio, e todo texto legível contra o fundo que tem atrás",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-fundo-paineis.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
     }
   ]
 }
