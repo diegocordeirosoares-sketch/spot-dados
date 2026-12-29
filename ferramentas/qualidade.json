@@ -625,6 +625,14 @@
       "nivel": "critico",
       "area": "telas",
       "web": true
+    },
+    {
+      "id": "texto-e-branco",
+      "nome": "O Por que mexeu? nunca some da Agora (cabe ou mostra Ler tudo) e o app usa um branco só, o de cédula, com os quadros no azul das folhas (29/12)",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-texto-e-branco.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
     }
   ]
 }
