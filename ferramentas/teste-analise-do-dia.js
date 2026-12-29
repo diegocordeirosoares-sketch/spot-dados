@@ -56,7 +56,7 @@ const ptsDe = (dia, ate) => SER[dia].filter(x => x[0] <= ate).map(x => ({ em: di
       r.story = await p.evaluate(() => { const st = document.querySelector('#ag3-st'), x = st && st.querySelector('.st-an'); if (!x) return null; const f = [...x.querySelectorAll('.st-fonte a')];
         return { txt: x.textContent, h3: x.querySelector('h3').textContent, fontes: f.map(a => a.href), fim: x.getBoundingClientRect().bottom, bts: Math.min(...[...st.querySelectorAll('.st-bt')].map(e => e.getBoundingClientRect().top)), bt: [...st.querySelectorAll('.st-bt')].map(e => e.textContent).join('|') }; });
       if (FOTOS && o.foto) await p.screenshot({ path: path.join(FOTOS, o.foto + '-story.png') }); }
-    if (o.mesa) { await p.evaluate(() => { document.querySelectorAll('.st-x,[data-st-fechar]').forEach((e, i) => i || e.click()); }); await p.waitForTimeout(500); await p.locator('.tabs-wrap.doca .tabbar button', { hasText: 'Mesa' }).click(); await p.waitForTimeout(700); r.mesa = await p.evaluate(() => document.querySelectorAll('#p-mesa .me3-li').length); }
+    if (o.mesa) { await p.evaluate(() => { document.querySelectorAll('.st-x,[data-st-fechar]').forEach((e, i) => i || e.click()); }); await p.waitForTimeout(500); await p.locator('.tabs-wrap.doca .tabbar button', { hasText: 'Notícias' }).click(); await p.waitForTimeout(700); r.mesa = await p.evaluate(() => document.querySelectorAll('#p-mesa .me3-li').length); }
     await ctx.close(); console.log('      ' + dia.slice(8) + ' ' + hora + ' ' + w + 'px ' + JSON.stringify(r)); return r;
   }
   const I16 = [393, 759], SE = [375, 647], D11 = '2026-12-11', D17 = '2026-12-17', D18 = '2026-12-18', D21 = '2026-12-21';

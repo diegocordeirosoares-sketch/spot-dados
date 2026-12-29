@@ -10,7 +10,7 @@ const TELAS = [['Duo fechado', 466, 678, 'duofora', true], ['Duo aberto em pé',
   ['janela cheia', 1920, 950, 'mac', false], ['janela de notebook', 1366, 620, 'mac', false], ['janela baixa', 1000, 430, 'mac', false], ['janela média', 960, 900, 'duol', false], ['meia tela', 800, 600, 'duol', false], ['janela pequena', 700, 500, 'duop', false], ['janela estreita', 620, 800, 'duop', false]];
 const LONGO = 'O Fed disse que não tem pressa para cortar os juros nos EUA. O dólar ganhou força no mundo todo e aqui subiu junto. Pagar USD 10 mil ficou uns R$ 180 mais caro que ontem à tarde.';
 const raiz = "const R = document.querySelector('#ag5').shadowRoot, L = R.querySelector('#larga'), T = L.hidden ? R.querySelector('.app') : L.shadowRoot;";
-const vai = (p, i) => p.evaluate(`(() => { ${raiz} [...T.querySelectorAll('nav button')].filter(b => /^(Agora|Mesa|Agenda|Plano)$/.test(b.innerText.trim()))[${i}].click(); })()`).then(() => p.waitForTimeout(500));
+const vai = (p, i) => p.evaluate(`(() => { ${raiz} [...T.querySelectorAll('nav button')].filter(b => /^(Agora|Notícias|Agenda|Plano)$/.test(b.innerText.trim()))[${i}].click(); })()`).then(() => p.waitForTimeout(500));
 const cortes = p => p.evaluate(`(() => { ${raiz} const out = [], W = innerWidth, visivel = e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
   if (L.hidden) return out;
   T.querySelectorAll('.tx *,.cv *,.pq *,.ft *,.li *,.le *,.dg *,nav *,.gh *,.sg *').forEach(e => { if (e.children.length || !e.textContent.trim() || !visivel(e)) return; const b = e.getBoundingClientRect(); if (b.right > W + 1 || b.left < -1) out.push('fora da tela: ' + e.textContent.slice(0, 24)); });

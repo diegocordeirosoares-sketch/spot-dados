@@ -609,6 +609,14 @@
       "nivel": "critico",
       "area": "telas",
       "web": true
+    },
+    {
+      "id": "agora-aprovada",
+      "nome": "Agora aprovada em 29/12: botão Mesa e atalhos, quadros que convidam, Meu dólar médio por parte, contorno do Benjamin uma vez por dia e nada cortado",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-agora-aprovada.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
     }
   ]
 }

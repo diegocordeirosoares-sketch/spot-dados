@@ -1328,11 +1328,11 @@
   function mostrarStoryAg3() {
     var st = ST_AG3; if (!st) return;
     var sl = st.sl, s = sl[st.i], nm = sl.filter(function (x) { return x.tipo === 'mesa'; }).length, ehC = s.tipo === 'caro', na = ehC ? 0 : sl.length - nm, ehM = s.tipo === 'mesa';
-    var rotM = ehC ? 'Dólar no ano' : nm ? 'Mesa · ' + (ehM ? (st.i + 1) + ' de ' + nm : 'vista') : '', rotA = na ? 'Agenda' + (ehM ? '' : ' · ' + (st.i - nm + 1) + ' de ' + na) : '';
+    var rotM = ehC ? 'Dólar no ano' : nm ? 'Notícias · ' + (ehM ? (st.i + 1) + ' de ' + nm : 'vista') : '', rotA = na ? 'Agenda' + (ehM ? '' : ' · ' + (st.i - nm + 1) + ' de ' + na) : '';
     var corpo = '', fala = '', bts = '', foto = null, pgs = null, np = 1, pg = 0;
     if (ehM && !s.midia && !s.analise) {
       // as telas do assunto são medidas dentro do Story, com o pé do mesmo tamanho; st.pg = -1 é "a última" (voltando do seguinte)
-      foto = fotoStoryAg3(s.chave); st.el.innerHTML = '<div class="st-topo"><div class="st-barras"><i></i></div><div class="st-rot"><span>Mesa</span></div></div><div class="st-c"></div><div class="st-pe"><div class="st-fala"><span class="st-spot"></span><p>' + FALA_MAIOR + '</p></div><div class="st-bts"><button type="button" class="st-bt">Enviar</button></div></div>';
+      foto = fotoStoryAg3(s.chave); st.el.innerHTML = '<div class="st-topo"><div class="st-barras"><i></i></div><div class="st-rot"><span>Notícias</span></div></div><div class="st-c"></div><div class="st-pe"><div class="st-fala"><span class="st-spot"></span><p>' + FALA_MAIOR + '</p></div><div class="st-bts"><button type="button" class="st-bt">Enviar</button></div></div>';
       pgs = paginasMesaAg3(s.chave, st.el, foto && foto.url ? (foto.faixa ? 'faixa' : true) : false);
       // 21/12 (Diego): seta nas telas que continuam. Ela ocupa 28 px no pé, e só a última tela, sem seta, usa a altura toda
       if (pgs.length > 1) pgs = paginasMesaAg3(s.chave, st.el, foto && foto.url ? (foto.faixa ? 'faixa' : true) : false, 28);
@@ -1811,8 +1811,8 @@
     { alvo: '.ag3-pq', aba: 'agora', t: 'Por que mexeu?', x: 'Aqui eu conto, em poucas linhas, por que o dólar mexeu hoje. Toque na seta e eu mostro o dia como Stories.' },
     { alvo: '.ag3-obj', aba: 'agora', t: 'Meu objetivo', x: 'Sua conta em dólar: quanto dá em reais hoje e quanto mudou desde que você anotou.' },
     { alvo: '.cab-eu', aba: 'agora', t: 'Seu perfil', x: 'Aqui ficam o seu nome e a sua foto, se quiser colocar uma.' },
-    { alvo: '.marca-bt', aba: 'agora', t: 'Menu da Mesa', x: 'Toque na marca: abre os alertas e o contato. Fale com a Mesa para assessorar você na sua operação.' },
-    { alvo: '.tabbar', t: 'A barra de baixo', x: 'Agora, Mesa, Agenda e Objetivo.' },
+    { alvo: '.marca-bt', aba: 'agora', t: 'Mesa de Câmbio', x: 'Toque em Mesa, na barra de baixo: abre os alertas e o contato. Fale com a Mesa para assessorar você na sua operação.' },
+    { alvo: '.tabbar', t: 'A barra de baixo', x: 'Agora, Notícias, Agenda e Objetivo.' },
     { alvo: '[data-tour]', aba: 'agora', t: 'O que você quer ver?', x: 'Aqui você envia o gráfico, vê a semana, o mês ou o ano e revê estas dicas.' }
   ];
   function tour() {
@@ -1852,7 +1852,7 @@
     { k: 'ponto', x: 'Toque num ponto do gráfico e eu conto o que aconteceu naquela hora.', aba: 'agora' },
     { k: 'vencs', x: 'Anote seus vencimentos em dólar e eu acompanho quanto eles valem em reais até lá.', ir: 'anotar', t: 'Anotar' },
     { k: 'calc', x: 'Eu faço a conta em reais do que você precisa pagar ou receber.', ir: 'calc', t: 'Fazer a conta' },
-    { k: 'mesa', x: 'Na aba Mesa ficam os vídeos do Diego e tudo o que passou no app.', ir: 'mesa', t: 'Abrir a Mesa' }
+    { k: 'mesa', x: 'Na aba Notícias ficam os vídeos do Diego e tudo o que passou no app.', ir: 'mesa', t: 'Abrir Notícias' }
   ];
   var parado = { t: null, n: 0, ultima: 0 };
   function proximaDica() { return DICAS.filter(function (x) { return !jaUsou(x.k) && !jaUsou('dica-' + x.k) && !(x.k === 'alerta' && avisosLigados()) && !(x.k === 'vencs' && vencs().length) && (!x.aba || x.aba === estado.aba); })[0]; }
@@ -4558,7 +4558,7 @@
     var i = dias.map(function (x) { return x.data; }).indexOf(diaSel), ant = dias[i + 1], prox = dias[i - 1];
     var pp = F.partesBR(diaSel + 'T12:00:00-03:00'), rot = maiuscula(pp.weekday.replace('-feira', '')) + ', ' + (+pp.day) + ' de ' + MESES_LONGO[+pp.month - 1];
     // 16/12 (Diego): sem o título grande "Mesa"; a aba acesa na doca já diz onde a pessoa está. A data abre a tela.
-    return '<h1 class="sr">Mesa</h1>' +
+    return '<h1 class="sr">Notícias</h1>' +
       '<div class="mesa-datas"><button type="button" data-mesa-ir="' + (ant ? ant.data : '') + '"' + (ant ? '' : ' disabled') + ' aria-label="Dia anterior"><svg viewBox="0 0 12 12"><path d="M7.5 2.5L4 6l3.5 3.5"/></svg></button>' +
       '<b>' + esc(diaSel === hojeData(d) && diaSel === SpotDados.hojeBR() ? 'Hoje, ' + (+pp.day) + ' de ' + MESES_LONGO[+pp.month - 1] : rot) + '</b>' +
       '<button type="button" data-mesa-ir="' + (prox ? prox.data : '') + '"' + (prox ? '' : ' disabled') + ' aria-label="Próximo dia"><svg viewBox="0 0 12 12"><path d="M4.5 2.5L8 6l-3.5 3.5"/></svg></button></div>';
@@ -5325,6 +5325,7 @@
     r.prox2 = lista2.map(function (e) { return { ch: 'ev:' + e.id, h: horaAg5(e.em), t: e.tit.replace(/US\$/g, 'USD'), x: r.prox2Tit === 'O que vem' ? (qd(e) || 'hoje').replace(/^./, function (x) { return x.toUpperCase(); }) : '' }; });
     // leitura e áudio do dia
     r.exp = leituraAg5(d); 
+    var px = EXTRA.ano && EXTRA.ano.pontos && EXTRA.ano.pontos.filter(function (q) { return q.d <= hoje; }).pop(); r.ptax = px || null;
     r.audios = audiosAg5(d).map(function (m) { return fichaAudioAg5(m, chDia); }); r.audio = r.audios[r.audios.length - 1] || null;
     // 27/12 (Diego): o vídeo do dia aparece na Agora, como no app da loja
     var vd = midiaDoDia(hojeData(d)).filter(function (m) { return m.v; }).pop(); r.video = vd ? { id: vd.id, tit: vd.titulo, h: F.dataISO(vd.em) === chDia ? horaAg5(vd.em) : diaCurtoAg5(F.dataISO(vd.em)), dur: vd.dur, capa: vd.capa || 'imagens/diego.jpg' } : null;
@@ -7085,7 +7086,7 @@
     if (id === 'check') { fecharFolha(); setTimeout(folhaCheck, 260); return; }
     if (id === 'mim' && d) return abrirFolha('<div class="pn-cab"><h3>E para mim</h3></div><p class="pn-txt">' + respostaParaMim(d) + '</p>' + voltar, true);
     if (id === 'mexeu' && d) {
-      var f = abrirFolha('<div class="pn-cab"><h3>Por que mexeu hoje</h3></div><p class="pn-txt">' + respostaMexeu(d) + '</p><button class="folha-ok" type="button" data-pn-ir>Ver tudo na Mesa</button>' + voltar, true);
+      var f = abrirFolha('<div class="pn-cab"><h3>Por que mexeu hoje</h3></div><p class="pn-txt">' + respostaMexeu(d) + '</p><button class="folha-ok" type="button" data-pn-ir>Ver tudo em Notícias</button>' + voltar, true);
       var b = f.querySelector('[data-pn-ir]'); if (b) b.onclick = function () { fecharFolha(); irPara('mesa'); };
     }
   }
@@ -7267,7 +7268,7 @@
       campoApelido(SC.arroba ? SC.arroba() : SC.apelido()) + '<p class="folha-nota" id="pf-arr-st" role="status" aria-live="polite">O @ é só seu: ninguém mais no app usa o mesmo.</p>' +
       (SC.arroba && SC.arroba() ? '<p class="folha-nota pf-nota14">Você troca de @ uma vez a cada 14 dias. O antigo fica guardado para você nesse prazo.</p>' : '') +
       rodape + '<button class="folha-ok" type="button" id="pf-ok">Continuar</button><button class="folha-leve" type="button" id="pf-pular">' + pularTxt + '</button>' +
-      '<p class="folha-nota">' + (SC.logado() ? 'O nome e o @ ficam na sua conta e voltam em outro celular.' : 'O nome fica neste celular.') + ' Dá para mudar o nome quando quiser, tocando na marca da Mesa.</p>';
+      '<p class="folha-nota">' + (SC.logado() ? 'O nome e o @ ficam na sua conta e voltam em outro celular.' : 'O nome fica neste celular.') + ' Dá para mudar o nome quando quiser, tocando em Mesa, na barra de baixo.</p>';
     else if (passo === 'email') corpo = '<h3 class="pf-h">Quer guardar seu perfil?</h3>' +
       '<p class="pf-txt">Sem senha. Mando um código para o seu e-mail e, se trocar de celular, tudo volta com ele.</p>' +
       '<label class="campo-valor pf-campo"><input id="pf-email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" placeholder="seu@email.com" value="' + esc(op.email || '') + '" aria-label="E-mail"></label>' +
@@ -8501,7 +8502,7 @@
     if (c.tipo === 'saiu') {
       var r = e.resultado;
       txt = '<b>' + esc(nomeEv(e)) + '</b>: saiu. ' + esc(r.frase || (r.realizado ? 'Veio ' + r.realizado + (r.consenso ? ', esperado ' + r.consenso : '') + '.' : ''));
-      meta = tx.taxa ? 'Dólar agora: R$ ' + tx.taxa : 'Toque para ver na Mesa';
+      meta = tx.taxa ? 'Dólar agora: R$ ' + tx.taxa : 'Toque para ver em Notícias';
     } else if (c.tipo === '15') {
       txt = '<b>' + esc(nomeEv(e)) + '</b> sai daqui a pouco. Deixei o relógio na minha antena.';
       meta = 'Às ' + horaDe(e.em);
@@ -9046,12 +9047,12 @@
     // O recado com o número aparece uma vez por leva; nos toques seguintes a opção continua na frente, sem repetir o recado.
     var fala = null;
     if (n) {
-      opcoes.push({ id: 'novidades', ic: ICONES.novidades, t: n === 1 ? 'Ver a novidade' : 'Ver as ' + n + ' novidades', s: 'na Mesa, com o ponto azul', novo: true, acao: function () { irPara('mesa'); setTimeout(function () { var a = document.querySelector('#p-mesa .nv'); if (a) a.closest('li').scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 350); } });
+      opcoes.push({ id: 'novidades', ic: ICONES.novidades, t: n === 1 ? 'Ver a novidade' : 'Ver as ' + n + ' novidades', s: 'em Notícias, com o ponto azul', novo: true, acao: function () { irPara('mesa'); setTimeout(function () { var a = document.querySelector('#p-mesa .nv'); if (a) a.closest('li').scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 350); } });
       var ids = Object.keys(estado.novos), avisadas = [];
       try { avisadas = JSON.parse(localStorage.getItem('spot-novidades-avisadas')) || []; } catch (e) {}
       if (!Array.isArray(avisadas)) avisadas = [];
       if (ids.some(function (k) { return avisadas.indexOf(k) < 0; })) {
-        fala = (n === 1 ? 'Você tem 1 novidade.' : 'Você tem ' + n + ' novidades.') + ' Estão na Mesa, com o ponto azul.';
+        fala = (n === 1 ? 'Você tem 1 novidade.' : 'Você tem ' + n + ' novidades.') + ' Estão em Notícias, com o ponto azul.';
         try { localStorage.setItem('spot-novidades-avisadas', JSON.stringify(avisadas.concat(ids).slice(-200))); } catch (e) {}
       }
     }
@@ -9059,14 +9060,14 @@
     var pd = proximoDado(d) || (d.agenda || []).filter(function (e) { return !e.resultado && new Date(e.em) > agoraRef(d); }).sort(function (x, y) { return new Date(x.em) - new Date(y.em); })[0];
     opcoes = opcoes.concat([
       { id: 'mexeu', ic: ICONES.mexeu, t: 'Por que mexeu hoje', s: nFatos ? nFatos + (nFatos === 1 ? ' fato hoje' : ' fatos hoje') : 'o dia até agora',
-        abrir: function () { return { titulo: 'Por que mexeu hoje', sub: 'até ' + horaDe(new Date(agoraRef(d)).toISOString()), html: '<p class="sr-txt">' + respostaMexeu(d) + '</p><div class="sr-acoes"><button type="button" data-ir-sr="mesa">Ver tudo na Mesa</button></div>',
+        abrir: function () { return { titulo: 'Por que mexeu hoje', sub: 'até ' + horaDe(new Date(agoraRef(d)).toISOString()), html: '<p class="sr-txt">' + respostaMexeu(d) + '</p><div class="sr-acoes"><button type="button" data-ir-sr="mesa">Ver tudo em Notícias</button></div>',
           ligar: function (c, fechar) { c.querySelector('[data-ir-sr]').onclick = function () { fechar(); irPara('mesa'); }; } }; } },
       { id: 'mim', ic: ICONES.mim, t: 'E para mim', s: nomeLado ? 'seu lado: ' + nomeLado : 'conte o seu lado',
         abrir: function () { return { titulo: 'E para mim', sub: nomeLado ? 'seu lado: ' + nomeLado : '', html: '<p class="sr-txt">' + respostaParaMim(d) + '</p><div class="sr-acoes"><button type="button" data-lado-sr>' + (p ? 'Trocar meu lado' : 'Contar o meu lado') + '</button><button type="button" class="leve" data-ir-sr>Ver o que vem aí</button></div>',
           ligar: function (c, fechar) { c.querySelector('[data-lado-sr]').onclick = function () { fechar(); setTimeout(function () { telaInicial(true); }, 260); }; c.querySelector('[data-ir-sr]').onclick = function () { fechar(); irPara('vem'); }; } }; } },
       { id: 'vem', ic: ICONES.vem, t: AG5 ? 'Agenda' : 'Vem aí', s: pd ? 'próximo às ' + horaDe(pd.em) + ': ' + semEmoji(pd.titulo) : 'agenda dos próximos dados', acao: function () { irPara('vem'); } },
       { id: 'consulta', ic: ICONES.consulta, t: AG5 ? 'Cotações de referência' : 'Consultas', s: 'fechamento, PTAX e No Radar', acao: function () { irPara('consulta'); } },
-      { id: 'diego', ic: ICONES.diego, t: 'Textos do Diego', s: 'leitura do dia, na Mesa', acao: function () { irPara('mesa'); } },
+      { id: 'diego', ic: ICONES.diego, t: 'Textos do Diego', s: 'leitura do dia, em Notícias', acao: function () { irPara('mesa'); } },
       { id: 'vencs', ic: ICONES.vencs, t: 'Meus vencimentos', s: vs.length ? vs.length + (vs.length === 1 ? ' anotado' : ' anotados') + ' · próximo ' + dataBR(vs[0].data) : 'nenhum anotado',
         abrir: function () {
           var cot = cotAgora(), h = '';

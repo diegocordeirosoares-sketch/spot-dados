@@ -126,7 +126,7 @@
     var fecho = dia === 'aberto' ? 'Quando sair, eu te aviso aqui.'
       : dia === 'fimdesemana' ? 'Fim de semana, mercado fechado. ' + Nome + ' cedo tem página nova.'
       : dia === 'feriado' ? 'Feriado, mercado fechado. ' + Nome + ' cedo tem página nova.'
-      : dia === 'antes' && c.noticiasHoje ? 'As notícias de hoje já saíram. Estão na Mesa, é só tocar para ver. Quando o mercado abrir, às 9h, eu volto a falar.'
+      : dia === 'antes' && c.noticiasHoje ? 'As notícias de hoje já saíram. Estão em Notícias, é só tocar para ver. Quando o mercado abrir, às 9h, eu volto a falar.'
       : dia === 'antes' && c.depoisDas6 ? 'A página de hoje sai daqui a pouco. Quando o mercado abrir, às 9h, eu volto a falar.'
       : dia === 'antes' ? 'Às 6h tem a página do dia. Quando o mercado abrir, eu volto a falar.'
       : pu.amanha ? 'Amanhã cedo tem página nova. Até lá.'
@@ -136,7 +136,7 @@
     // 14/12 (Diego, print das 8h41): com as notícias do dia já publicadas, a fala não manda esperar as 6h; convida para a Mesa
     // 21/12 (Diego): "por enquanto" não diz nada; o rótulo diz em que pé o dia está
     var rotFim = dia === 'aberto' ? 'sem dado novo' : dia === 'fimdesemana' || dia === 'feriado' ? 'mercado fechado' : dia === 'antes' ? (c.noticiasHoje ? 'notícias do dia' : 'antes das 9h') : 'dia encerrado';
-    out.push({ id: 'fim', rot: rotFim, html: fecho, fim: true, acao: dia === 'antes' && c.noticiasHoje ? { t: 'Ver na Mesa', ir: 'mesa' } : undefined });
+    out.push({ id: 'fim', rot: rotFim, html: fecho, fim: true, acao: dia === 'antes' && c.noticiasHoje ? { t: 'Ver em Notícias', ir: 'mesa' } : undefined });
     return out;
   }
 

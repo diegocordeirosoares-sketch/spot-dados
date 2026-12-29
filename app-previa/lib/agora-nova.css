@@ -805,7 +805,7 @@ b,strong{font-weight:500}
 :host(.fora) .app{right:84px!important}
 :host(.fora) nav.vid{position:absolute!important;left:auto!important;right:-84px!important;top:0!important;bottom:0!important;width:84px!important;height:auto!important;flex-direction:column;justify-content:flex-end;gap:6px;border-radius:0!important;background:#05080F!important;padding:0 10px 24px!important}
 :host(.fora) nav.vid button{flex:none!important;height:62px!important;width:64px}
-:host(.fora) nav.vid .bola{left:10px!important;top:auto!important;bottom:calc(24px + 204px)!important;height:62px;width:64px!important;transform:translateY(calc(var(--n,0)*68px))!important}
+:host(.fora) nav.vid .bola{left:10px!important;top:auto!important;bottom:calc(24px + 272px)!important;height:62px;width:64px!important;transform:translateY(calc(var(--n,0)*68px))!important}
 #larga>#plano{position:static!important;display:grid!important;grid-template-columns:1fr 1fr;gap:0 48px;padding:8px 0 24px!important;overflow:visible!important;transform:none!important;opacity:1!important;height:auto!important;inset:auto!important}
 #larga>#plano .jr9{margin-right:0;margin-left:0}#larga>#plano:has(.pvz){grid-template-columns:minmax(0,560px)!important;justify-content:center}
 #larga>#plano .co9{display:block}#larga>#plano .co9:nth-child(3){grid-column:1/-1}
@@ -904,7 +904,7 @@ b,strong{font-weight:500}
 @media(max-width:349px){.inf9{line-height:12px;padding-top:2px}.inf9 span{display:block}}
 .ex9 .di,.mi .di{white-space:normal}
 .ba9{width:1px;height:15px;flex:none;background:rgba(200,220,250,.3)}.dq.dois9 #dq2{flex:0 0 auto;min-width:44%;max-width:56%;padding-right:13px;gap:8px}.dq.dois9 #dq2 .tx9{gap:7px}
-.dq .conv9{box-shadow:inset 0 0 0 1.25px rgba(220,235,255,.75)}
+.kq5 button{position:relative}.kq5 .conv9{box-shadow:inset 0 0 0 1.25px rgba(220,235,255,.75)}
 @media(max-width:349px){.dq.dois9 button,.dq.dois9 #dq2{padding:5px 8px 0;gap:6px}.dq.dois9 .ve9,.dq.dois9 img{width:26px;height:26px}.dq.dois9 .tx9{gap:5px!important}.dq.dois9 #dq2{max-width:55%}}
 @media(min-width:350px) and (max-width:380px){.inf9{letter-spacing:-.24px}}
 /* 27/12 (Diego): o período do gráfico num botão no alto, no lugar da fileira Hoje, Semana, Mês e Ano */
@@ -951,3 +951,77 @@ b,strong{font-weight:500}
 
 /* 28/12: Checklist, Compras e Gastos sobem do rodapé; a barra de abas sai de cena e a tela de trás não rola */
 #plano:has(>.vgp9)>.sp3{top:20px;width:58px}#plano:has(>.foc7){overflow:hidden;-webkit-mask-image:none!important;mask-image:none!important}.app:has(#plano>.foc7) nav.vid{opacity:0;pointer-events:none}nav.vid{transition:opacity .2s}
+/* ===== 28/12 (Diego): atalhos no botão + do rodapé, "Você pagaria" no nível do valor, Ler e Ouvir embaixo do motivo ===== */
+.rod5{pointer-events:none;bottom:102px;height:0!important}.rod5 .inf9{top:auto;bottom:-18px;padding:0}@media(max-height:699px){.rod5{bottom:94px}.rod5 .inf9{bottom:-13px}}
+.bola{width:calc(20% - 2px)}
+nav .mais5{position:relative;overflow:visible}.mais5 b{position:absolute;left:50%;bottom:3px;width:64px;height:64px;margin-left:-32px;border-radius:50%;background:#0B1424;box-shadow:0 0 0 4px #0B1424,0 0 0 5px rgba(200,220,250,.2),0 8px 18px rgba(0,0,0,.55);transition:transform .25s var(--mola)}.mais5:active b{transform:scale(.95)}
+.mais5 img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}.mais5 b:after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(200,220,250,.45)}
+nav .mais5 svg{position:absolute;left:18px;top:18px;width:28px;height:28px;stroke:#fff;stroke-width:3;z-index:1;filter:drop-shadow(0 1px 3px rgba(0,0,0,.7));transition:transform .3s var(--mola)}
+.mais5.chegou5 b:after{box-shadow:inset 0 0 0 3px var(--al,#EFC55E)}
+.mq5,.cv5{display:none!important}:host(.larga) .rod5,.outra .rod5,:host(.por-baixo) .rod5{display:none}
+.zc2{cursor:pointer}
+/* cartão: a comparação sobe para o nível do valor e o gráfico vem logo abaixo */
+.zv:has(.dt9:not(.sem):not([hidden])){margin-bottom:0}.zv .dt9 small{position:absolute;right:0;margin-top:9px;font-size:13.5px;line-height:20px}
+.zr,.zh:has(.sov:not([hidden])) .zr{margin:5px 0 0;padding:0 62px 0 0;height:24px;background:none!important;box-shadow:none}.zr:has(.ac){height:auto;padding:0}.zr .vai9{display:none!important}
+.zh{padding-bottom:14px}
+/* Ler e Ouvir: na largura toda, embaixo do motivo */
+.ld5{position:relative;margin-top:calc(16px + var(--e,0px)*.5)}.ld5:has(#duo[hidden]){display:none}.ld5 .duo.cap9{position:relative;width:100%;height:46px;border-radius:23px}.ld5 .cap9:not(.toca) .bt9{flex:1;height:46px;justify-content:center;font-size:16px}.ld5 .cap9.toca :is(.bt9,.tr9,.sx){height:46px}.ld5 .cap9 #pl:before{top:13px;bottom:13px}
+/* ===== 29/12: o essencial. Uma etiqueta no lugar de quatro informações, a compra escrita no gráfico e o botão com nome ===== */
+.e5 #edob,.e5 .dt9{position:absolute!important;opacity:0;pointer-events:none;width:1px;height:1px;overflow:hidden}.e5 .zv{margin-bottom:0!important}.e5 .zr{padding-right:0!important;height:26px!important}
+.e5:not(.soa) .zhw>.etq{pointer-events:auto;cursor:pointer}.e5 .zhw>.etq:before{content:"";position:absolute;inset:-12px -8px}
+nav .mais5{justify-content:flex-end;padding-bottom:7px;color:var(--t)}.mais5 b{width:54px;height:54px;margin-left:-27px;bottom:24px}nav .mais5 svg{left:15px;top:15px;width:24px;height:24px}.mais5>span{white-space:nowrap}
+.e5 .rod5{bottom:118px}@media(max-height:699px){.e5 .rod5{bottom:106px}}
+.gr5{cursor:pointer}.soa .gr5{display:none}
+/* ===== 29/12 (Diego): ajustes do motivo e do quadro da pessoa ===== */
+.e5t:not(.tm5) .zc1 time{display:none}.e5t .fr5{font-weight:inherit}.e5t.cu5 #mot{font-size:0!important;line-height:0!important}.e5t.cu5 .fr5{font-size:17px;line-height:24px}
+.e5t .zq{padding-top:calc(16px + var(--e))!important}.e5t .zq h2{line-height:26px!important}.e5t .pt1{height:26px}.e5t #mot{margin-top:4px}
+.e5t:not(.soa) .zh{padding-bottom:13px}.e5t .sov{margin:0}
+/* o quadro do dólar */
+.soa .gc5{display:none!important}.gc5{position:relative;margin-top:calc(23px + var(--e)*.8);padding:22px 18px 12px;border-radius:22px;background:var(--vidro);box-shadow:var(--solto)}.gc5[hidden]{display:none}
+.gc5 .etq{position:absolute;left:18px;top:-12px;height:22px}
+.e5t #mot{letter-spacing:-.012em}
+/* ===== 29/12 (Diego): organização da tela do Figma, com as nossas peças ===== */
+.e5k:not(.soa) .zhw>.etq,.soa .kt5,.kq5[hidden]{display:none!important}
+.e5k:not(.soa) .zhw{margin-top:calc(2px + var(--e)*.4)!important}
+.kt5{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;height:26px;margin-bottom:7px;cursor:pointer}.kt5 b{font-size:17px;font-weight:600;color:var(--t)}.kt5 span{height:26px;line-height:26px;padding:0 11px;border-radius:9px;font-size:13px;font-weight:500;color:#D5DCE7;background:rgba(43,56,78,.92);box-shadow:inset 0 0 0 1px rgba(200,220,250,.13)}
+.e5k:not(.soa) .zh{padding-top:12px!important}.e5k:not(.soa) .zob{height:20px;margin-bottom:0}
+.e5k .gc5{margin-top:calc(12px + var(--e)*.4);padding:12px 18px 11px}
+.e5k .gc5 .zc{position:relative;padding:0;margin:0 0 9px;background:none;box-shadow:none}.e5k:not(.soa) .zc1 time{display:block;position:absolute;right:0;top:0;margin:0;font-size:13px;line-height:20px}.e5k .gc5 .zc .zp{right:-3px!important;bottom:-4px!important;width:46px!important}
+.kq5{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:calc(12px + var(--e)*.4)}.kq5 button{display:grid;grid-template-columns:auto 1fr;align-items:baseline;column-gap:8px;padding:9px 14px 10px;border-radius:18px;text-align:left;background:var(--vidro);box-shadow:var(--solto)}
+.kq5 span{grid-column:1/3;display:flex;align-items:center;gap:7px;font-size:13px;line-height:18px;color:var(--c);white-space:nowrap}.kq5 b{font-size:20px;line-height:25px;font-weight:600;color:#8FC1EE}.kq5 .a b{color:#EFC55E}.kq5 small{font-size:13px;line-height:18px;color:var(--c);white-space:nowrap}.kq5 b+small{text-align:right}.kq5 span+small{grid-column:1/3;color:#9FC8F0;line-height:25px}
+.kq5 i{flex:none;width:10px;height:10px;border-radius:50%;box-shadow:inset 0 0 0 2px #6FA8DC}.kq5 .a i{width:14px;height:0;border-radius:0;box-shadow:none;border-top:2px dashed #EFC55E}
+.e5k:not(.soa) :is(.foto,.gui){display:none!important}.e5k .kq5{grid-template-columns:repeat(2,minmax(0,1fr))}
+.e5k:not(.soa) .zh{background:linear-gradient(170deg,rgba(150,186,245,.2),rgba(104,146,226,.1))!important;box-shadow:inset 0 1px 0 rgba(225,236,255,.28),inset 0 0 0 1px rgba(200,220,250,.12),0 14px 26px -14px rgba(0,0,0,.8),0 2px 4px rgba(0,0,0,.25)!important}
+@media(max-height:699px){.kt5{height:22px;margin-bottom:2px}.kt5 span{height:22px;line-height:22px}.e5k:not(.soa) .zh{padding:9px 16px 8px!important}.e5k .gc5{margin-top:8px;padding:9px 16px 8px}.e5k .gc5 .zc{margin:0}.kq5{margin-top:8px;gap:8px}.kq5 button{padding:6px 12px 7px}.e5k .zq{padding-top:calc(10px + var(--e))!important}.e5k .ld5{margin-top:10px}}
+@media(min-height:700px){.e5k:not(.soa):not(.vl9) #hv,.e5k:not(.soa) #mo9{font-size:44px}}
+@media(max-height:699px){.e5k .gc5 .zc .zp{width:36px!important;bottom:-2px!important}}
+/* Ler e Ouvir pequenos, na linha do título */
+.e5k .pt1{display:flex;align-items:center;justify-content:space-between;height:34px}.e5k .pt1 .ld5{margin:0;position:static}
+.e5k .pt1 .duo.cap9{position:relative;width:auto;height:34px;gap:8px;background:none!important;box-shadow:none!important;border-radius:0;overflow:visible}
+.e5k .pt1 .cap9:not(.toca) .bt9{flex:none;height:34px;padding:0 13px 0 11px;gap:6px;border-radius:17px;font-size:14.5px;background:rgba(130,172,245,.13);box-shadow:inset 0 0 0 1px rgba(200,220,250,.13);position:relative;overflow:visible}.e5k .pt1 .bt9 svg{width:16px;height:16px}
+.e5k .pt1 .bt9:before{display:none!important}.e5k .pt1 .bt9:after{content:"";position:absolute;inset:-6px -4px;background:none;display:block!important}
+.e5k .zq{padding-top:calc(13px + var(--e)*.8)!important}.e5k #mot{margin-top:6px!important}.e5k #prx{margin-top:10px}
+.kq5.um5{grid-template-columns:1fr!important}.kq5 .v small{color:#9FC8F0;font-size:15px;line-height:25px;grid-column:1/3}.kq5 .v span{color:var(--c)}
+/* quem só acompanha: a taxa dentro do quadro */
+.e5k.soa .zhw{margin-top:calc(2px + var(--e)*.4)!important}.e5k.soa .zh{overflow:visible;padding-top:12px!important}.e5k.soa .foto{border-radius:inherit}.e5k.soa .zh .zc{position:relative;z-index:2;padding:0;margin:0 0 10px;background:none;box-shadow:none}.e5k .zc1 time{display:block;position:absolute;right:0;top:0;margin:0;font-size:13px;line-height:20px}.e5k.soa .zc .zp{right:-3px!important;bottom:-4px!important;width:46px!important}
+@media(max-width:399px){.kq5{gap:8px!important}.kq5 button{padding-left:11px;padding-right:10px;column-gap:5px}.kq5 b{font-size:19px}.kq5 b+small{font-size:12px}}
+/* 29/12 (Diego): o botão do Benjamin é a Mesa; a marca no alto é só a marca */
+.mesa5 .logo{pointer-events:none}.mesa5 .logo svg{display:none}.mesa5 nav button:first-of-type svg path+path{stroke-width:2.1}
+.kt5>svg{margin:1px auto 0 6px;flex:none}
+.fk5{display:flex;align-items:center;gap:13px;width:100%;padding:12px 14px;margin:4px 0 8px;border-radius:18px;background:rgba(130,172,245,.13);box-shadow:inset 0 0 0 1px rgba(200,220,250,.14);text-align:left}.fk5:active{opacity:.75}.fk5 img{width:46px;height:46px;border-radius:50%;object-fit:cover;flex:none}.fk5 span{flex:1;line-height:1.3}.fk5 b{display:block;font-size:17px;font-weight:600}.fk5 small{font-size:13px;color:var(--c)}.fk5~.li:before{left:39px}.fk5+.li:before{display:none}
+.nv5{display:block;padding:10px 0;color:#9FC8F0;font-size:15px;font-weight:500}
+.kq5 .av5 small{color:#EFC55E!important}
+.tk5{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:6px}.tk5 button{display:grid;justify-items:start;gap:1px;padding:11px 11px 10px;border-radius:16px;text-align:left;background:rgba(130,172,245,.07);box-shadow:inset 0 0 0 1px rgba(200,220,250,.1)}.tk5 button:active{opacity:.75}.tk5 svg{width:22px;height:22px;fill:none;stroke:#A9C9EA;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;margin-bottom:5px}.tk5 .al5 svg{stroke:#EFC55E}.tk5 b{font-size:14.5px;line-height:19px;font-weight:550;white-space:nowrap}.tk5 small{font-size:12.5px;line-height:17px;color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.tk5+.li:before{display:none}
+.mais5 b.conv9{box-shadow:0 0 0 4px #0B1424,0 0 0 5.5px rgba(220,235,255,.8)}
+/* 29/12 (Diego): a conta por parte, para o cliente */
+.md5b{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}.md5b div{padding:12px 14px;border-radius:16px;background:rgba(130,172,245,.07);box-shadow:inset 0 0 0 1px rgba(200,220,250,.1)}.md5b small{display:block;font-size:13px;line-height:18px;color:var(--c)}.md5b b{display:block;font-size:27px;line-height:34px;font-weight:600}.md5b div:first-child b{color:#8FC1EE}
+.fm5{font-size:16px;line-height:23px;margin:14px 0 16px}.fm5 b{font-weight:600}
+.pr5{display:grid;grid-template-columns:1.15fr .9fr 1fr;align-items:center;min-height:50px;border-top:1px solid var(--ln);font-size:15px;line-height:19px}.pr5 em{font-style:normal;text-align:right}.pr5>span:last-child{text-align:right}.pr5 b{display:block;font-weight:550}.pr5 small{display:block;font-size:12.5px;line-height:16px;color:var(--c)}
+.cb5{min-height:28px;border:0;font-size:12.5px;color:var(--c)}.to5{border-top:1.5px solid #6FA8DC;min-height:56px;font-size:17px}.to5 b{font-weight:650}
+.nt5{font-size:12.5px;line-height:18px;color:var(--c);margin:10px 0 0}.nt5+.largo{margin-top:14px}.ed5{width:100%;text-align:center;padding:14px 0 2px}
+/* iPhone Duo fechado: a barra fica em pé, e o botão da Mesa é mais um item dela */
+:host(.fora) nav .mais5{padding-bottom:5px}:host(.fora) .mais5 b{width:38px;height:38px;margin-left:-19px;bottom:23px;box-shadow:0 0 0 1px rgba(200,220,250,.2)}
+.kt5 .sd5{color:#9FC8F0}
+@media(max-width:340px){.kq5 button{padding-left:9px;padding-right:8px;column-gap:4px}.kq5 span{font-size:12px;gap:5px}.kq5 b{font-size:17px}.kq5 b+small{font-size:12px;letter-spacing:-.02em}}
+/* quem só acompanha, em iPhone grande: a sobra se divide também aqui, sem esticar o gráfico */
+.e5k.soa #prx{margin-top:calc(10px + var(--e)*.5)}.e5k.soa .zhw{margin-top:calc(2px + var(--e)*.7)!important}

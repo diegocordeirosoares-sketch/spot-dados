@@ -111,7 +111,7 @@ const linha = (dia, ate) => { const l = []; for (let m = 540; m <= Math.min(ate,
       await p.evaluate(() => { const g = SpotCartaoImagem.grafico; SpotCartaoImagem.grafico = x => { window.__per = x.periodo; return g(x); }; });
       await p.click('.q4 [data-per=' + per + ']'); await p.waitForSelector('.pe2, .pe-tit, [data-pe-fmt]', { timeout: 8000 }).catch(() => {}); const i = await p.evaluate(() => ({ per: window.__per || '', tela: document.querySelector('.fita').dataset.modo, aberta: !!document.querySelector('.pe2, .pe-tit, [data-pe-fmt]') }));
       ok(!await p.$('.q4') && i.aberta && i.per === per && i.tela === 'dia', nome + ', enviar ' + per + ': a prévia abre com esse gráfico e a tela continua no dia: ' + JSON.stringify(i)); await p.reload(); await p.waitForTimeout(2600); }
-    await p.click('.ag4-ir'); await p.waitForTimeout(600); ok(await p.evaluate(() => /Mesa/.test((document.querySelector('#ag3-st') || {}).innerText || '')), nome + ': a seta abre os Stories da Mesa'); await p.click('#ag3-st .st-x'); await p.waitForTimeout(500);
+    await p.click('.ag4-ir'); await p.waitForTimeout(600); ok(await p.evaluate(() => /Notícias/.test((document.querySelector('#ag3-st') || {}).innerText || '')), nome + ': a seta abre os Stories da Mesa'); await p.click('#ag3-st .st-x'); await p.waitForTimeout(500);
     await p.click('.ag4-al'); await p.waitForTimeout(500); ok(await p.evaluate(() => /5,70/.test((document.querySelector('.folha') || {}).innerText || '') || [...document.querySelectorAll('.folha input')].some(i => /5,70/.test(i.value))), nome + ': tocar no alerta abre aquele alerta para mudar');
     await ctx.close();
   }));
@@ -174,6 +174,6 @@ const linha = (dia, ate) => { const l = []; for (let m = 540; m <= Math.min(ate,
       ok(!!(await p.$('#pf-foto-arq')) === tem, 'app do iPhone ' + (tem ? 'com' : 'sem') + ' permissão de câmera no build: ' + (tem ? 'mostra' : 'não mostra') + ' a opção da foto'); await ctx.close(); })
   ]);
   { const { p, ctx } = await abrir(I, { dia: '2026-12-22', hora: '07:46', nome: 'Diego', pub: null }), r = await medir(p); ok(!/Ontem (caiu|subiu)/.test(r.pqTxt), 'sem variação publicada, não inventa a do pregão: ' + r.vTxt + ' | ' + r.pqTxt);
-    await p.locator('.doca .tabbar button', { hasText: 'Mesa' }).click(); await p.waitForTimeout(600); const m = await medir(p); ok(m.dia && m.falar && !m.eu, 'nas outras abas o alto continua com a data e o Falar com a Mesa'); await ctx.close(); }
+    await p.locator('.doca .tabbar button', { hasText: 'Notícias' }).click(); await p.waitForTimeout(600); const m = await medir(p); ok(m.dia && m.falar && !m.eu, 'nas outras abas o alto continua com a data e o Falar com a Mesa'); await ctx.close(); }
   await b.close(); console.log(falhas ? falhas + ' FALHA(S)' : 'tudo ok'); process.exit(falhas ? 1 : 0);
 })();
