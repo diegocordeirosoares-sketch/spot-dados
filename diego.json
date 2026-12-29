@@ -22,7 +22,17 @@
       "criadoEm": "2026-12-29T07:00:40-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-29T07:00:40-03:00"
+    },
+    {
+      "id": "20261229-070043-agenda-2b3d",
+      "tipo": "agenda",
+      "titulo": "Agenda do câmbio - 29/12",
+      "texto": "*AGENDA DO CÂMBIO DA TERÇA-FEIRA - 29/12*\n\n• *08:00* - IGP-M de dezembro\n• *09:00* - Desemprego (Pnad) de novembro\n• *09:00* - Resultado primário do Governo Central de novembro\n\n*Na semana:* Caged, contas públicas e ata do Fed na quarta; feriado de Ano-Novo na sexta (1º/1)",
+      "resumo": "IGP-M às 8h; desemprego (Pnad) e contas do Governo Central às 9h",
+      "criadoEm": "2026-12-29T07:00:43-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-29T07:00:43-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-29T07:00:40-03:00"
+  "atualizadoEm": "2026-12-29T07:00:43-03:00"
 }
