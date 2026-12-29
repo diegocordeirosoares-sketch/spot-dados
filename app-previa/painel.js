@@ -5630,7 +5630,7 @@
     coberta: function () { return !!document.querySelector('#ag3-st, #folha.aberta:not([hidden]), .ouvir, .sroda, .sent, .aviso-g, .sr-ini, .e3, .e3-abre, .rc-fundo, .tour, .q4-fundo'); },
     aba: function (i) { irPara(ABAS_AG5[i]); },
     wa: function () { return linkWhats(msgContato()); }, conta: conta,
-    consulta: function () { irPara('consulta'); }, perfil: function () { acaoPainel('perfil'); }, convite: function () { folhaConvite(); }, caro: function () { if (!abrirCaro()) irPara('consulta'); },
+    consulta: function () { irPara('consulta'); }, perfil: function () { acaoPainel('perfil'); }, convite: function () { folhaConvite(); }, calc: function () { folhaCalc(); }, caro: function () { if (!abrirCaro()) irPara('consulta'); },
     feriado: function (iso) { return feriadoBR(iso); },
     jaViu: function (sig) { var x = vistosAg5(); x.sig = sig; try { localStorage.setItem('spot-ag5-visto', JSON.stringify(x)); } catch (e) {} }, // 29/12: não marca mais o dia inteiro como visto; cada coisa sai do número quando é aberta
     leu: function (id) { conta('toque/agora-ler'); try { verNovidade('diego:texto:' + id, 'dg-' + id); marcarAberto('tx:' + hojeData(estado.dados) + ':' + id); if (estado.dados) setTimeout(function () { renderMesa(estado.dados); }, 300); } catch (e) {} },
@@ -9327,8 +9327,29 @@
         if (!direto) { var g0 = regConvite(); g0.ult = Date.now(); g0.n = (g0.n || 0) + 1; try { localStorage.setItem('spot-convite-avisos', JSON.stringify(g0)); } catch (e) {} }
       } });
   }
+  // 29/12 (Diego): o $pot só avisa; a lista de opções mora no botão Mesa. Tocar nele abre a novidade mais recente que a pessoa
+  // ainda não viu, sempre entre os pontos azuis de Notícias, para o toque e os pontos nunca discordarem. Sem novidade, ele diz uma frase curta sobre a aba.
+  function toqueNoSpotAg5() {
+    var d = estado.dados, li = null, hm = -1;
+    // a de hora mais nova, porque a tela põe o destaque do dia em cima mesmo quando ele é mais antigo
+    document.querySelectorAll('#p-mesa .nv').forEach(function (n) { var c = n.closest('[data-mesa-item],button,[role="button"]'), t = /(\d{1,2})h(\d{2})/.exec(n.parentNode.textContent), v = t ? t[1] * 60 + +t[2] : 0; if (c && v > hm) { li = c; hm = v; } });
+    if (li) { conta('spot/novidade'); li.click(); if (estado.aba !== 'mesa') setTimeout(function () { renderMesa(estado.dados); }, 400); return true; }
+    conta('spot/frase'); var e = proximoDado(d);
+    falaCurtaAg5(estado.aba !== 'vem' ? 'Você já viu tudo por aqui. Quando sair algo novo, eu aviso.' : e ? 'O próximo sai às ' + horaDe(e.em) + '. Eu aviso quando sair.' : 'Hoje não falta mais nenhum dado.');
+    return true;
+  }
+  function falaCurtaAg5(t) {
+    var r = retSpot(), f = document.getElementById('sp-frase'); if (!r) return;
+    if (!f) { f = document.createElement('div'); f.id = 'sp-frase'; f.setAttribute('role', 'status'); document.body.appendChild(f); }
+    f.textContent = t; f.classList.remove('on'); f.style.maxWidth = Math.min(280, innerWidth - 32) + 'px';
+    var w = f.offsetWidth, a = f.offsetHeight, x = Math.max(16, Math.min(innerWidth - w - 16, r.left + r.width / 2 - w / 2));
+    f.style.left = x + 'px'; f.style.top = (r.top - a - 8 > 60 ? r.top - a - 8 : r.bottom + 8) + 'px';
+    requestAnimationFrame(function () { f.classList.add('on'); });
+    clearTimeout(f.t); f.t = setTimeout(function () { f.classList.remove('on'); }, 5200);
+  }
   function abrirMenuRoda() {
     if (reverRecado()) return true;
+    if (AG5 && estado.dados) return toqueNoSpotAg5();
     var r = retSpot(); if (!r || !estado.dados) return false;
     var d = estado.dados, t = taxaDoSpot(), p = perfil(), vs = vencs().filter(function (x) { return diasAte(x.data) >= 0; }), n = qtosNovos(), al = alertas();
     var nomeLado = p ? ((RODA.LADOS.filter(function (l) { return l.id === p.objetivo; })[0] || RODA.LADOS.filter(function (l) { return l.conta === p.lado; })[0] || {}).t || '') : '';
