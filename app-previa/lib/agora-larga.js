@@ -91,7 +91,7 @@ ${x ? `<div class="le"><i style="background-image:url('${limpo(x.foto)}')"></i><
       T.innerHTML = lado ? barra() + c : c + barra();
       if (aba === 3) el.append(pl); if (aba === 2) poeCal();
       T.querySelectorAll('.corpo,.rol').forEach((e, i) => { if (rol[i]) e.scrollTop = rol[i]; });
-      const sp = T.querySelector('.sp'); if (sp) spot(sp, 'gl-'); graf(); cabe(); const g = T.querySelector('.gg'); ro.disconnect(); if (g) ro.observe(g);
+      const sp = T.querySelector('.sp'); if (sp) { spot(sp, 'gl-'); const n = D.novas || 0; sp.insertAdjacentHTML('beforeend', `<i class="n5"${n ? '' : ' hidden'}>${n > 9 ? '9+' : n}</i>`); if (n) sp.setAttribute('aria-label', `$pot, ${n} ${n == 1 ? 'novidade' : 'novidades'}. Abrir em Notícias`); if (window.SpotVida) SpotVida.ligar(sp.firstElementChild, 'gl-', { interesse: () => T.querySelector('.gg') }); } graf(); cabe(); const g = T.querySelector('.gg'); ro.disconnect(); if (g) ro.observe(g);
     };
     // o desenho pode chegar depois da primeira pintura, e a janela do Mac muda de tamanho: o gráfico acompanha
     const ro = new ResizeObserver(() => { cabe(); graf(); });
