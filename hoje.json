@@ -1,155 +1,113 @@
 {
   "versao": 1,
   "edicao": {
-    "data": "2026-12-28",
+    "data": "2026-12-29",
     "status": "live",
     "rotulo": null,
-    "publicadaEm": "2026-12-28T07:10:00-03:00"
+    "publicadaEm": "2026-12-29T07:10:00-03:00"
   },
   "feriado": false,
   "mercadoFechado": false,
-  "destaqueEvento": "a1",
+  "destaqueEvento": "a2",
   "cotacao": {
     "simbolo": "USD/BRL",
     "nome": "Dólar à vista",
     "tipo": "à vista",
     "valor": 5.68,
     "casas": 3,
-    "fechamentoAnterior": 5.649,
+    "fechamentoAnterior": 5.68,
     "variacaoPct": null,
     "observadoEm": "2026-12-28T17:00:00-03:00",
     "fonte": "BP Money",
     "fonteUrl": "https://bpmoney.com.br/mercado/cambio/dolar-sobe-r-567-apos-ataque-eua-cuba/"
   },
-  "resumo": "Dólar fechou a R$ 5,680 (+0,55%), interrompendo cinco quedas seguidas, com a busca por proteção após o ataque dos EUA a Cuba. PTAX: R$ 5,6691.",
-  "serie": [
-    {
-      "id": "p0905",
-      "em": "2026-12-28T09:05:00-03:00",
-      "valor": 5.678,
-      "casas": 3,
-      "fonte": "Yahoo Finance",
-      "url": "https://finance.yahoo.com/quote/BRL=X/",
-      "evento": null
-    },
-    {
-      "id": "p1510",
-      "em": "2026-12-28T15:10:00-03:00",
-      "valor": 5.681,
-      "casas": 3,
-      "fonte": "Yahoo Finance",
-      "url": "https://finance.yahoo.com/quote/BRL=X/",
-      "evento": null
-    },
-    {
-      "id": "p1700",
-      "em": "2026-12-28T17:00:00-03:00",
-      "valor": 5.68,
-      "casas": 3,
-      "fonte": "BP Money",
-      "url": "https://bpmoney.com.br/mercado/cambio/dolar-sobe-r-567-apos-ataque-eua-cuba/",
-      "evento": null
-    }
-  ],
+  "resumo": "Ontem o dólar subiu 0,55%, na primeira alta depois de cinco quedas, com a busca por proteção após o ataque dos Estados Unidos a Cuba. Nesta manhã o dólar está estável no mundo e o petróleo sobe. No radar, o IGP-M, às 8h, e o desemprego (Pnad), às 9h.",
+  "serie": [],
   "linhaDoTempo": [
     {
       "id": "n1",
-      "em": "2026-12-23T17:05:00-03:00",
+      "em": "2026-12-28T17:30:00-03:00",
       "pais": "BR",
-      "titulo": "Dólar fecha em queda de 0,10% no último pregão antes do Natal, a quinta baixa seguida",
-      "fonte": "InfoMoney",
-      "url": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-23122026/",
+      "titulo": "Dólar fecha em alta de 0,55% com a tensão após o ataque dos Estados Unidos a Cuba",
+      "fonte": "BP Money",
+      "url": "https://bpmoney.com.br/mercado/cambio/dolar-sobe-r-567-apos-ataque-eua-cuba/",
       "tipo": "macro"
     },
     {
       "id": "n2",
-      "em": "2026-12-27T20:03:00-03:00",
-      "pais": "US",
-      "titulo": "Trump diz que não vai assinar a lei que restringe a venda de chips à China",
+      "em": "2026-12-28T23:03:00-03:00",
+      "pais": "BR",
+      "titulo": "Brasil, Canadá e México pedem que os Estados Unidos evitem novas ações militares em Cuba",
       "fonte": "InfoMoney",
-      "url": "https://www.infomoney.com.br/mundo/trump-nao-assina-lei-de-controle-de-chips-para-preservar-relacao-com-china/",
+      "url": "https://www.infomoney.com.br/mundo/brasil-canada-e-mexico-pedem-que-eua-evitem-novas-acoes-militares-em-cuba/",
       "tipo": "policy"
     },
     {
       "id": "n3",
-      "em": "2026-12-28T05:44:00-03:00",
+      "em": "2026-12-29T05:50:00-03:00",
       "pais": "US",
-      "titulo": "Trump anuncia ataque militar dos Estados Unidos a instalações em Havana, Cuba",
+      "titulo": "Futuros de Nova York têm pouca variação depois da queda de segunda; petróleo sobe mais de 1%",
       "fonte": "InfoMoney",
-      "url": "https://www.infomoney.com.br/mundo/trump-anuncia-ataque-militar-contra-cuba/",
-      "tipo": "policy"
-    },
-    {
-      "id": "n4",
-      "em": "2026-12-28T06:42:00-03:00",
-      "pais": "US",
-      "titulo": "Dólar sobe no mundo com busca por proteção depois do ataque a Cuba",
-      "fonte": "InfoMoney",
-      "url": "https://www.infomoney.com.br/mercados/dolar-sobe-globalmente-apos-ataque-dos-eua-a-cuba-impulsionar-busca-por-refugio/",
+      "url": "https://www.infomoney.com.br/mercados/futuros-do-sp-500-mostram-leve-recuperacao-apos-abrir-semana-em-queda/",
       "tipo": "macro"
     }
   ],
   "agenda": [
     {
       "id": "a1",
-      "em": "2026-12-28T08:25:00-03:00",
+      "em": "2026-12-29T08:00:00-03:00",
       "pais": "BR",
       "tipo": "dados-br",
-      "titulo": "Boletim Focus",
-      "descricao": "Projeções semanais do mercado para inflação, juros, PIB e dólar, divulgadas pelo Banco Central.",
-      "fonte": "Banco Central",
-      "resultado": {
-        "frase": "Projeções quase paradas: dólar perto de R$ 5,68 no fim de 2026 e R$ 5,55 no fim de 2027; IPCA de 2026 em 5,21% (antes 5,20%); Selic de 12,75% e PIB de 0,60% em 2027, sem mudança.",
-        "em": "2026-12-28T09:40:00-03:00",
-        "fonte": "Banco Central"
-      }
+      "titulo": "IGP-M de dezembro",
+      "descricao": "Inflação medida pela FGV, usada em contratos de aluguel. Previsão: alta de 0,39% no mês.",
+      "fonte": "FGV"
     },
     {
       "id": "a2",
-      "em": "2026-12-28T15:00:00-03:00",
+      "em": "2026-12-29T09:00:00-03:00",
       "pais": "BR",
       "tipo": "dados-br",
-      "titulo": "Balança comercial semanal",
-      "descricao": "Exportações e importações do país na semana, divulgadas pela Secex.",
-      "fonte": "Secex"
+      "titulo": "Desemprego (Pnad)",
+      "descricao": "Taxa de desemprego do trimestre até novembro, divulgada pelo IBGE. Previsão: 5,0%.",
+      "fonte": "IBGE"
     },
     {
       "id": "a3",
-      "em": "2026-12-28T23:00:00-03:00",
-      "pais": "CN",
-      "tipo": "dados-cn",
-      "titulo": "China: varejo, indústria e desemprego",
-      "descricao": "Vendas no varejo, produção industrial e taxa de desemprego de novembro.",
-      "fonte": "Governo da China"
+      "em": "2026-12-29T09:00:00-03:00",
+      "pais": "BR",
+      "tipo": "dados-br",
+      "titulo": "Contas do Governo Central",
+      "descricao": "Resultado primário de novembro. Previsão: déficit de R$ 9,1 bilhões.",
+      "fonte": "Tesouro Nacional"
     }
   ],
   "leitura": {
-    "texto": "No último pregão, na quarta-feira (23/12), o dólar caiu 0,10%, a quinta queda seguida, em dia de pouco negócio, e a bolsa brasileira subiu 0,53%. Nesta madrugada, Trump anunciou um ataque militar dos Estados Unidos a instalações em Havana, em Cuba. Com a busca por proteção, o dólar sobe no mundo, os futuros de Nova York caem e o fundo de ações brasileiras negociado lá fora recua. Trump também disse no domingo que não vai assinar a lei que restringe a venda de chips à China e voltou a atacar o banco central americano. Hoje saem o Boletim Focus, às 8h25, e a balança comercial semanal, às 15h. É a última semana do ano, com poucos negócios, o que costuma aumentar as oscilações.",
+    "texto": "Ontem o dólar subiu 0,55%, na primeira alta depois de cinco quedas, com a busca por proteção após o ataque dos Estados Unidos a Cuba. A bolsa brasileira ficou praticamente estável. Da noite para cá, Brasil, Canadá e México pediram em nota conjunta que os Estados Unidos evitem novas ações militares, e o Conselho de Segurança da ONU faz hoje uma reunião de emergência sobre o tema. Nesta manhã o dólar está estável no mundo, os futuros de Nova York têm pouca variação e o petróleo sobe mais de 1%. Hoje saem o IGP-M de dezembro, às 8h, e o desemprego medido pela Pnad, às 9h, junto com as contas do Governo Central. Amanhã é o último pregão do ano.",
     "audioUrl": null
   },
   "fechamento": {
-    "data": "2026-12-23",
+    "data": "2026-12-28",
     "itens": [
       {
         "id": "usd",
         "nome": "Dólar à vista",
         "pais": "USBR",
-        "detalhe": "Fechamento · 23/12",
-        "valor": 5.649,
+        "detalhe": "Fechamento · 28/12",
+        "valor": 5.68,
         "casas": 3,
         "prefixo": "R$ ",
-        "variacaoPct": -0.1,
-        "minima": 5.639,
-        "maxima": 5.673,
-        "fonte": "InfoMoney",
-        "fonteUrl": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-23122026/"
+        "variacaoPct": 0.55,
+        "minima": 5.664,
+        "maxima": 5.686,
+        "fonte": "BP Money",
+        "fonteUrl": "https://bpmoney.com.br/mercado/cambio/dolar-sobe-r-567-apos-ataque-eua-cuba/"
       },
       {
         "id": "ptax",
         "nome": "PTAX dólar",
         "pais": "BR",
-        "detalhe": "Venda · 23/12",
-        "valor": 5.6568,
+        "detalhe": "Venda · 28/12",
+        "valor": 5.6691,
         "casas": 4,
         "prefixo": "R$ ",
         "variacaoPct": null,
@@ -159,8 +117,8 @@
         "id": "ptaxeur",
         "nome": "PTAX euro",
         "pais": "EU",
-        "detalhe": "Venda · 23/12",
-        "valor": 6.0358,
+        "detalhe": "Venda · 28/12",
+        "valor": 6.0529,
         "casas": 4,
         "prefixo": "R$ ",
         "variacaoPct": null,
@@ -170,12 +128,12 @@
         "id": "ibov",
         "nome": "Ibovespa",
         "pais": "BR",
-        "detalhe": "23/12",
-        "valor": 166816,
+        "detalhe": "28/12",
+        "valor": 166942,
         "casas": 0,
         "prefixo": "",
-        "variacaoPct": 0.53,
-        "fonte": "InfoMoney"
+        "variacaoPct": -0.03,
+        "fonte": "BP Money"
       }
     ]
   },
@@ -190,10 +148,10 @@
         "nome": "EWZ",
         "pais": "BR",
         "detalhe": "Pré-mercado em Nova York",
-        "valor": 30.14,
+        "valor": 30.26,
         "casas": 2,
         "prefixo": "US$ ",
-        "variacaoPct": -0.53
+        "variacaoPct": 0.46
       },
       {
         "id": "dxy",
@@ -201,17 +159,17 @@
         "nome": "DXY",
         "pais": "US",
         "detalhe": "Às 6h58",
-        "valor": 106.37,
+        "valor": 106.41,
         "casas": 2,
-        "variacaoPct": 0.29
+        "variacaoPct": 0.01
       },
       {
         "id": "ust10",
         "grupo": "fora",
         "nome": "Treasury 10 anos",
         "pais": "US",
-        "detalhe": "Fechamento de 24/12",
-        "valor": 5.03,
+        "detalhe": "Fechamento de 28/12",
+        "valor": 5.04,
         "casas": 2,
         "sufixo": "%",
         "variacaoPct": null
@@ -222,22 +180,22 @@
         "nome": "Nasdaq futuro",
         "pais": "US",
         "detalhe": "Às 6h58",
-        "valor": 27975,
-        "variacaoPct": -1.05,
+        "valor": 28126,
+        "variacaoPct": -0.21,
         "casas": 0
       }
     ]
   },
   "fontes": [
     {
-      "nome": "InfoMoney",
-      "sobre": "Fechamento do dólar em 23/12",
+      "nome": "BP Money",
+      "sobre": "Fechamento do dólar e do Ibovespa em 28/12",
       "hora": "fechamento",
-      "url": "https://www.infomoney.com.br/mercados/dolar-hoje-abertura-fechamento-comercial-turismo-23122026/"
+      "url": "https://bpmoney.com.br/mercado/cambio/dolar-sobe-r-567-apos-ataque-eua-cuba/"
     },
     {
       "nome": "Banco Central",
-      "sobre": "PTAX de 23/12",
+      "sobre": "PTAX de 28/12",
       "hora": "6h58",
       "url": "https://www.bcb.gov.br/estabilidadefinanceira/historicocotacoes"
     },
@@ -250,10 +208,10 @@
     {
       "nome": "InfoMoney",
       "sobre": "Agenda do dia",
-      "hora": "6h44",
-      "url": "https://www.infomoney.com.br/mercados/ataques-a-cuba-tensoes-internacionais-focus-e-mais-destaques-desta-segunda-feira/"
+      "hora": "6h24",
+      "url": "https://www.infomoney.com.br/mercados/mercado-de-trabalho-e-inflacao-no-brasil-confira-os-destaques-desta-terca-feira/"
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-28T17:51:59-03:00"
+  "atualizadoEm": "2026-12-29T07:00:29-03:00"
 }
