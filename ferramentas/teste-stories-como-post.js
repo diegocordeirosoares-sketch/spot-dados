@@ -37,7 +37,7 @@ const rgb = c => (String(c).match(/[\d.]+/g) || []).map(Number);
 const lilas = c => { const [r, g, b, a] = rgb(c); return (a === undefined || a > .05) && b > 200 && b - g > 40 && b - r > 60; }; // #7EA2FF, #8FB0FF, #A9C0FF
 const ler = p => p.evaluate(() => {
   const e = document.querySelector('#ag3-st'); if (!e) return null; const c = e.querySelector('.st-c'), u = e.querySelector('.st-barras u'), h = e.querySelector('.st-c h3'), rot = e.querySelector('.st-rot').textContent, cx = c.getBoundingClientRect();
-  const fim = Math.max(0, ...[...c.querySelectorAll('.st-mesa *')].map(x => x.getBoundingClientRect().bottom)), m = /Mesa · (\d+) de (\d+)/.exec(rot);
+  const fim = Math.max(0, ...[...c.querySelectorAll('.st-mesa *')].map(x => x.getBoundingClientRect().bottom)), m = /Notícias · (\d+) de (\d+)/.exec(rot);
   const cs = new Set(); [e.querySelector('.st-topo'), c].forEach(q => q.querySelectorAll('*').forEach(x => { if (x.closest('.ag3-obj')) return; const k = getComputedStyle(x); cs.add(k.color); cs.add(k.backgroundColor); cs.add(k.borderLeftColor); cs.add(getComputedStyle(x, '::before').backgroundColor); }));
   const num = e.querySelector('.st-num strong'), txt = q => q ? q.textContent.trim() : '';
   return { cores: [...cs], eti: txt(e.querySelector('.st-eti')), num: txt(num), numPx: num ? parseFloat(getComputedStyle(num).fontSize) : 0, numCor: num ? getComputedStyle(num).color : '', selo: txt(e.querySelector('.st-selo')), n: m ? +m[1] : 0, de: m ? +m[2] : 0, parte: u ? u.dataset.parte : '1/1', cheio: u ? parseFloat(u.style.width) : 100, barras: e.querySelectorAll('.st-barras > i').length, tit: h ? h.textContent : '', cont: (e.querySelector('.st-cont > .st-eti') || {}).textContent || '',

@@ -805,7 +805,7 @@ b,strong{font-weight:500}
 :host(.fora) .app{right:84px!important}
 :host(.fora) nav.vid{position:absolute!important;left:auto!important;right:-84px!important;top:0!important;bottom:0!important;width:84px!important;height:auto!important;flex-direction:column;justify-content:flex-end;gap:6px;border-radius:0!important;background:#05080F!important;padding:0 10px 24px!important}
 :host(.fora) nav.vid button{flex:none!important;height:62px!important;width:64px}
-:host(.fora) nav.vid .bola{left:10px!important;top:auto!important;bottom:calc(24px + 204px)!important;height:62px;width:64px!important;transform:translateY(calc(var(--n,0)*68px))!important}
+:host(.fora) nav.vid .bola{left:10px!important;top:auto!important;bottom:calc(24px + 272px)!important;height:62px;width:64px!important;transform:translateY(calc(var(--n,0)*68px))!important}
 #larga>#plano{position:static!important;display:grid!important;grid-template-columns:1fr 1fr;gap:0 48px;padding:8px 0 24px!important;overflow:visible!important;transform:none!important;opacity:1!important;height:auto!important;inset:auto!important}
 #larga>#plano .jr9{margin-right:0;margin-left:0}#larga>#plano:has(.pvz){grid-template-columns:minmax(0,560px)!important;justify-content:center}
 #larga>#plano .co9{display:block}#larga>#plano .co9:nth-child(3){grid-column:1/-1}
@@ -904,7 +904,7 @@ b,strong{font-weight:500}
 @media(max-width:349px){.inf9{line-height:12px;padding-top:2px}.inf9 span{display:block}}
 .ex9 .di,.mi .di{white-space:normal}
 .ba9{width:1px;height:15px;flex:none;background:rgba(200,220,250,.3)}.dq.dois9 #dq2{flex:0 0 auto;min-width:44%;max-width:56%;padding-right:13px;gap:8px}.dq.dois9 #dq2 .tx9{gap:7px}
-.dq .conv9{box-shadow:inset 0 0 0 1.25px rgba(220,235,255,.75)}
+.kq5 button{position:relative}.kq5 .conv9{box-shadow:inset 0 0 0 1.25px rgba(220,235,255,.75)}
 @media(max-width:349px){.dq.dois9 button,.dq.dois9 #dq2{padding:5px 8px 0;gap:6px}.dq.dois9 .ve9,.dq.dois9 img{width:26px;height:26px}.dq.dois9 .tx9{gap:5px!important}.dq.dois9 #dq2{max-width:55%}}
 @media(min-width:350px) and (max-width:380px){.inf9{letter-spacing:-.24px}}
 /* 27/12 (Diego): o período do gráfico num botão no alto, no lugar da fileira Hoje, Semana, Mês e Ano */
@@ -958,7 +958,7 @@ nav .mais5{position:relative;overflow:visible}.mais5 b{position:absolute;left:50
 .mais5 img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}.mais5 b:after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(200,220,250,.45)}
 nav .mais5 svg{position:absolute;left:18px;top:18px;width:28px;height:28px;stroke:#fff;stroke-width:3;z-index:1;filter:drop-shadow(0 1px 3px rgba(0,0,0,.7));transition:transform .3s var(--mola)}
 .mais5.chegou5 b:after{box-shadow:inset 0 0 0 3px var(--al,#EFC55E)}
-.mq5,.cv5{display:none!important}:host(.larga) .rod5,:host(.fora) .mais5,.outra .rod5,:host(.por-baixo) .rod5{display:none}
+.mq5,.cv5{display:none!important}:host(.larga) .rod5,.outra .rod5,:host(.por-baixo) .rod5{display:none}
 .zc2{cursor:pointer}
 /* cartão: a comparação sobe para o nível do valor e o gráfico vem logo abaixo */
 .zv:has(.dt9:not(.sem):not([hidden])){margin-bottom:0}.zv .dt9 small{position:absolute;right:0;margin-top:9px;font-size:13.5px;line-height:20px}
@@ -991,7 +991,7 @@ nav .mais5{justify-content:flex-end;padding-bottom:7px;color:var(--t)}.mais5 b{w
 .kq5 span{grid-column:1/3;display:flex;align-items:center;gap:7px;font-size:13px;line-height:18px;color:var(--c);white-space:nowrap}.kq5 b{font-size:20px;line-height:25px;font-weight:600;color:#8FC1EE}.kq5 .a b{color:#EFC55E}.kq5 small{font-size:13px;line-height:18px;color:var(--c);white-space:nowrap}.kq5 b+small{text-align:right}.kq5 span+small{grid-column:1/3;color:#9FC8F0;line-height:25px}
 .kq5 i{flex:none;width:10px;height:10px;border-radius:50%;box-shadow:inset 0 0 0 2px #6FA8DC}.kq5 .a i{width:14px;height:0;border-radius:0;box-shadow:none;border-top:2px dashed #EFC55E}
 .e5k:not(.soa) :is(.foto,.gui){display:none!important}.e5k .kq5{grid-template-columns:repeat(2,minmax(0,1fr))}
-.e5k:not(.soa) .zh{background:linear-gradient(170deg,rgba(150,186,245,.2),rgba(104,146,226,.1))!important;box-shadow:inset 0 1px 0 rgba(225,236,255,.28),inset 0 0 0 1px rgba(200,220,250,.12),0 14px 26px -14px rgba(0,0,0,.8)!important}
+.e5k:not(.soa) .zh{background:linear-gradient(170deg,rgba(150,186,245,.2),rgba(104,146,226,.1))!important;box-shadow:inset 0 1px 0 rgba(225,236,255,.28),inset 0 0 0 1px rgba(200,220,250,.12),0 14px 26px -14px rgba(0,0,0,.8),0 2px 4px rgba(0,0,0,.25)!important}
 @media(max-height:699px){.kt5{height:22px;margin-bottom:2px}.kt5 span{height:22px;line-height:22px}.e5k:not(.soa) .zh{padding:9px 16px 8px!important}.e5k .gc5{margin-top:8px;padding:9px 16px 8px}.e5k .gc5 .zc{margin:0}.kq5{margin-top:8px;gap:8px}.kq5 button{padding:6px 12px 7px}.e5k .zq{padding-top:calc(10px + var(--e))!important}.e5k .ld5{margin-top:10px}}
 @media(min-height:700px){.e5k:not(.soa):not(.vl9) #hv,.e5k:not(.soa) #mo9{font-size:44px}}
 @media(max-height:699px){.e5k .gc5 .zc .zp{width:36px!important;bottom:-2px!important}}
@@ -1019,3 +1019,9 @@ nav .mais5{justify-content:flex-end;padding-bottom:7px;color:var(--t)}.mais5 b{w
 .pr5{display:grid;grid-template-columns:1.15fr .9fr 1fr;align-items:center;min-height:50px;border-top:1px solid var(--ln);font-size:15px;line-height:19px}.pr5 em{font-style:normal;text-align:right}.pr5>span:last-child{text-align:right}.pr5 b{display:block;font-weight:550}.pr5 small{display:block;font-size:12.5px;line-height:16px;color:var(--c)}
 .cb5{min-height:28px;border:0;font-size:12.5px;color:var(--c)}.to5{border-top:1.5px solid #6FA8DC;min-height:56px;font-size:17px}.to5 b{font-weight:650}
 .nt5{font-size:12.5px;line-height:18px;color:var(--c);margin:10px 0 0}.nt5+.largo{margin-top:14px}.ed5{width:100%;text-align:center;padding:14px 0 2px}
+/* iPhone Duo fechado: a barra fica em pé, e o botão da Mesa é mais um item dela */
+:host(.fora) nav .mais5{padding-bottom:5px}:host(.fora) .mais5 b{width:38px;height:38px;margin-left:-19px;bottom:23px;box-shadow:0 0 0 1px rgba(200,220,250,.2)}
+.kt5 .sd5{color:#9FC8F0}
+@media(max-width:340px){.kq5 button{padding-left:9px;padding-right:8px;column-gap:4px}.kq5 span{font-size:12px;gap:5px}.kq5 b{font-size:17px}.kq5 b+small{font-size:11px}}
+/* quem só acompanha, em iPhone grande: a sobra se divide também aqui, sem esticar o gráfico */
+.e5k.soa #prx{margin-top:calc(10px + var(--e)*.5)}.e5k.soa .zhw{margin-top:calc(2px + var(--e)*.7)!important}

@@ -97,7 +97,7 @@ const txt = (p, s) => p.evaluate(s => { const e = document.querySelector(s); ret
   await p.click('#p-mesa .me3-li:has-text("' + alvo + '")'); await p.waitForTimeout(700);
   r = await p.evaluate(() => { const q = s => { const e = document.querySelector(s); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; }; return { st: !!document.querySelector('#ag3-st'), h3: q('#ag3-st .st-c h3'), rot: q('#ag3-st .st-topo'), env: !!document.querySelector('#ag3-st [data-st-enviar]') }; });
   ok(r.st && r.h3 === alvo, 'tocar no item abre os Stories nele: ' + r.h3);
-  ok(/Mesa · \d de \d/.test(r.rot) && /Agenda/.test(r.rot), 'os Stories contam a Mesa e seguem para a Agenda: ' + r.rot);
+  ok(/Notícias · \d de \d/.test(r.rot) && /Agenda/.test(r.rot), 'os Stories contam a Mesa e seguem para a Agenda: ' + r.rot);
   ok(r.env, 'o Enviar fica nos Stories');
   await p.click('#ag3-st [data-st-fechar].st-x'); await p.waitForTimeout(400);
   await p.click('#p-mesa .me3-hero'); await p.waitForTimeout(700);
@@ -108,7 +108,7 @@ const txt = (p, s) => p.evaluate(s => { const e = document.querySelector(s); ret
   { const hs = []; for (let i = 0; i < 40; i++) { const t = await p.evaluate(() => { const u = document.querySelector('#ag3-st .st-barras u'); if (u && !/^1\//.test(u.dataset.parte)) return { cont: 1 }; const r = (document.querySelector('#ag3-st .st-topo') || {}).textContent || '', e = (document.querySelector('#ag3-st .st-eti') || {}).textContent || ''; return /Mesa/.test(r) && !document.querySelector('#ag3-st .st-agenda, #ag3-st [data-st-agenda-ev]') ? { r, e } : null; });
       if (t && t.cont) { await p.mouse.click(330, 330); await p.waitForTimeout(150); continue; } // a continuação do mesmo item
       if (!t || !/\d{1,2}h\d{2}/.test(t.e) || (hs.length && /Agenda · /.test(t.r))) break; hs.push({ r: t.r.replace(/\s+/g, ' ').trim(), h: +/(\d{1,2})h(\d{2})/.exec(t.e).slice(1).join('.') }); await p.mouse.click(330, 330); await p.waitForTimeout(300); }
-    ok(hs.length >= 3 && /Mesa · 1 de/.test(hs[0].r) && hs.every((x, i) => !i || x.h <= hs[i - 1].h), '"Ver a sequência do dia" abre no mais recente e vai ao mais antigo: ' + hs.map(x => x.h).join(' ')); }
+    ok(hs.length >= 3 && /Notícias · 1 de/.test(hs[0].r) && hs.every((x, i) => !i || x.h <= hs[i - 1].h), '"Ver a sequência do dia" abre no mais recente e vai ao mais antigo: ' + hs.map(x => x.h).join(' ')); }
   await p.click('#ag3-st [data-st-fechar].st-x'); await p.waitForTimeout(400);
   await p.click('#p-mesa .me3-hero'); await p.waitForTimeout(700);
   // 21/12 (Diego: "sobre o envio do áudio, sim"): o Story do áudio tem o Enviar
@@ -166,11 +166,11 @@ const txt = (p, s) => p.evaluate(s => { const e = document.querySelector(s); ret
   ok(/Agenda · 1 de \d/.test(r), '"Ver na sequência" da Agenda abre no próximo evento: ' + r);
   await p.mouse.click(40, 330); await p.waitForTimeout(400);
   r = await p.evaluate(() => (document.querySelector('#ag3-st .st-topo') || {}).textContent.replace(/\s+/g, ' ').trim());
-  const nm = (r.match(/Mesa · (\d+) de (\d+)/) || []);
+  const nm = (r.match(/Notícias · (\d+) de (\d+)/) || []);
   ok(nm[1] && nm[1] === nm[2] && +nm[2] >= 3, 'voltando da Agenda, aparece a Mesa completa: ' + r);
   await p.click('#ag3-st [data-st-fechar].st-x'); await p.waitForTimeout(400);
   await p.click('#p-vem .me3-li.feito'); await p.waitForTimeout(700);
-  ok(/Mesa · \d de \d/.test(await txt(p, '#ag3-st .st-topo')), 'um resultado já divulgado abre o Story dele na Mesa');
+  ok(/Notícias · \d de \d/.test(await txt(p, '#ag3-st .st-topo')), 'um resultado já divulgado abre o Story dele na Mesa');
   await ctx.close();
 
   // ---------- 3b. 21/12 (Diego): o texto do Diego aparece no Story, em blocos, no lugar do Meu objetivo; sem rolar ----------

@@ -15,7 +15,7 @@ const R = (p, f, a) => p.evaluate(([f, a]) => (new Function('r', 'a', 'return ' 
     const cabe = await R(p, '(g=>{const k=g.getBoundingClientRect(),t=g.querySelector("text").getBoundingClientRect(),w=r.querySelector(a).getBoundingClientRect();return k.left>=w.left-1&&k.right<=w.right+1&&t.left>=k.left+4&&t.right<=k.right-4})(r.querySelector(a+" .le9 rect").parentNode)', sel).catch(() => false); ok(cabe, n + ': etiqueta inteira dentro do gráfico');
     await T('touchEnd'); await p.waitForTimeout(600); ok(!await le() && !await R(p, '!!r.querySelector(".mi")') && await R(p, '!!r.querySelector(a).offsetHeight', sel), n + ': ao soltar a etiqueta some, nada abre e a aba não troca');
     await T('touchStart', X(.4), y); for (let i = 1; i < 8; i++) await T('touchMove', X(.4), y - i * 12); ok(!await le(), n + ': para cima ou para baixo não lê, a tela rola'); await T('touchEnd'); await p.waitForTimeout(300);
-    if (o.conta) { await p.touchscreen.tap(X(.4), y); await p.waitForTimeout(700); ok(await R(p, '!!r.querySelector(".mi")'), n + ': o toque parado abre o valor'); }
+    if (o.conta) { await p.touchscreen.tap(X(.4), y); await p.waitForTimeout(700); ok(await R(p, '!r.querySelector(".mi")&&!!r.querySelector("#g svg").getClientRects().length&&r.querySelector("#fl2").getBoundingClientRect().top<innerHeight/2'), n + ': o toque parado abre o gráfico grande'); }
     ok(!p.erros.length, n + ': sem erro ' + p.erros.join(' | ')); await ctx.close(); }
   { // segunda 28/12, 7h06: o último preço é de 23/12 e ainda não há linha nesta semana
     const { p, ctx } = await abrir(b, [402, 777], { nome: 'Diego', calmo: 1, dia: '2026-12-28', hora: '07:06', mexe: F => { F.edicao.data = '2026-12-28'; F.serie = [{ em: '2026-12-23T17:00:00-03:00', valor: 5.649 }]; } });
