@@ -32,7 +32,17 @@
       "criadoEm": "2026-12-29T07:00:43-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-29T07:00:43-03:00"
+    },
+    {
+      "id": "20261229-075047-expectativa-dado-2083",
+      "tipo": "expectativa-dado",
+      "titulo": "Expectativa · IGP-M - 29/12",
+      "texto": "*EXPECTATIVA - 8h*\n\n*IGP-M de dezembro (FGV)*\n• *Projeção:* alta de 0,39% no mês e de 6,69% em 12 meses\n• *O que é:* inflação medida pela FGV, muito usada em contratos de aluguel.\n• *Como ler:* número acima do previsto reforça a preocupação com a inflação e com os juros.\n• *Peso para o dólar:* baixo.\n\n*Depois:* às 9h saem o desemprego (Pnad) e as contas do Governo Central.",
+      "resumo": "IGP-M de dezembro sai às 8h; projeção de alta de 0,39% no mês",
+      "criadoEm": "2026-12-29T07:50:47-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-29T07:50:47-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-29T07:00:43-03:00"
+  "atualizadoEm": "2026-12-29T07:50:47-03:00"
 }
