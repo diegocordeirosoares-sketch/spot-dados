@@ -42,7 +42,17 @@
       "criadoEm": "2026-12-29T07:50:47-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-29T07:50:47-03:00"
+    },
+    {
+      "id": "20261229-084054-expectativa-dado-fc72",
+      "tipo": "expectativa-dado",
+      "titulo": "Expectativa · Desemprego (Pnad) - 29/12",
+      "texto": "*EXPECTATIVA - 9h*\n\n*Desemprego (Pnad) de novembro*\n• *Projeção:* taxa perto de 5,0%\n• *O que é:* pesquisa do IBGE sobre o mercado de trabalho no trimestre até novembro.\n• *Como ler:* desemprego baixo indica economia aquecida, o que pesa na inflação e nos juros.\n• *Peso para o dólar:* médio.\n\n*Contas do Governo Central de novembro*\n• *Projeção:* déficit de R$ 9,1 bilhões\n• *O que é:* quanto o governo gastou a mais do que arrecadou, sem contar os juros da dívida.\n• *Peso para o dólar:* médio.",
+      "resumo": "Desemprego sai às 9h, com projeção perto de 5,0%; contas do Governo Central com projeção de déficit de R$ 9,1 bilhões",
+      "criadoEm": "2026-12-29T08:40:54-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-29T08:40:54-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-29T07:50:47-03:00"
+  "atualizadoEm": "2026-12-29T08:40:54-03:00"
 }
