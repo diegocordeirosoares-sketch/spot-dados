@@ -89,9 +89,19 @@
       "criadoEm": "2026-12-29T15:20:15-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-29T15:20:15-03:00"
+    },
+    {
+      "id": "20261229-175111-fechamento-29a2",
+      "tipo": "fechamento",
+      "titulo": "Fechamento do câmbio - 29/12",
+      "texto": "*FECHAMENTO DO CÂMBIO - 29/12*\n\n• *Dólar:* R$ 5,677 (-0,07%) ▼\n• *PTAX dólar:* R$ 5,6797\n• *PTAX euro:* R$ 6,0546\n• *Ibovespa:* perto de 168,4 mil (+0,8%)\n\n*O filme do dia*\n• *8h:* IGP-M subiu 0,43% em dezembro, acima da previsão de 0,39%, e fechou o ano em 6,73%.\n• *9h:* desemprego ficou em 5,0%, como previsto, e o dólar abriu estável.\n• *Tarde:* contas do Governo Central tiveram déficit de R$ 9,1 bilhões em novembro, em linha com o esperado.\n• *ONU:* reunião de emergência sobre Cuba teve críticas de China, Rússia e Brasil aos EUA, sem efeito no câmbio.\n\n*Lá fora:* dólar teve sinais mistos entre as principais moedas e subiu contra rand sul-africano e peso chileno; o petróleo Brent caiu 0,87%.\n\n*Em uma frase:* sem notícia forte para mexer no preço, dólar fecha quase no mesmo valor de ontem, em dia de pouco negócio.\n\n*Amanhã (30/12):* último pregão do ano, com Caged, contas públicas e ata do banco central dos EUA.\n\n_Mesa de Câmbio_\n_Informação para decisões financeiras._",
+      "resumo": "Dólar fecha a R$ 5,677 (-0,07%), quase no mesmo valor de ontem",
+      "criadoEm": "2026-12-29T17:51:11-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-29T17:51:11-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-29T15:20:15-03:00",
+  "atualizadoEm": "2026-12-29T17:51:11-03:00",
   "audios": [
     {
       "id": "20261229-090916",
