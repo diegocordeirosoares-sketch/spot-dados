@@ -2849,24 +2849,26 @@
     var tx = taxaDoSpot(), c = estado.dados && estado.dados.cotacao, vd = c ? varDia(c) : null, sg = sinal(vd);
     var quando = a.em ? diaLongo(F.dataISO(a.em)).toLowerCase() + ' · ' + horaDe(a.em) : '';
     var o = document.createElement('div'); o.className = 'ouvir'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Áudio do Diego');
-    o.innerHTML = '<div class="ou-fundo"></div><div class="ou-folha">' +
-      '<div class="ou-topo"><span>Áudio do Diego' + (quando ? ' · ' + esc(quando) : '') + '</span><span class="ou-acoes"><button type="button" class="ou-x ou-env" aria-label="Compartilhar o áudio">' + I_ENVIAR + '</button><button type="button" class="ou-x" aria-label="Fechar o áudio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div>' +
+    // 29/12 (Diego): a foto do amanhecer no alto da folha, o título sem repetir, e as peças do áudio como estão no app
+    var pad = noPadrao();
+    o.innerHTML = '<div class="ou-fundo"></div><div class="ou-folha' + (pad ? ' cf' : '') + '">' + (pad ? '<div class="n-foto" style="background-image:url(imagens/agora/amanhecer.jpg)"></div><div class="n-cab"><h3 class="ou-tit">' + esc(tituloAudio(a).replace(/^D[óo]lar · /, '')) + '</h3><button type="button" class="ou-x fc-x" aria-label="Fechar o áudio">' + I_X + '</button></div><p class="n-ap so">' + esc(quando ? quando.charAt(0).toUpperCase() + quando.slice(1).replace(' · ', ', ') : '') + '</p>' :
+      '<div class="ou-topo"><span>Áudio do Diego' + (quando ? ' · ' + esc(quando) : '') + '</span><span class="ou-acoes"><button type="button" class="ou-x ou-env" aria-label="Compartilhar o áudio">' + I_ENVIAR + '</button><button type="button" class="ou-x" aria-label="Fechar o áudio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div>') +
       // 15/12 (Diego): no áudio vai a foto dele, ao lado do $pot; a barra com a nota (o gráfico do áudio) continua
       (AG2 ? '<div class="ou-duo"><img class="ou-foto" src="imagens/diego.jpg" alt="Diego Cordeiro"><div class="ou-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('ou-') : '') + '</div></div>' :
       '<div class="ou-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('ou-') : '') + '</div>') +
       // 08/12 (Diego): a taxa já está na antena do $pot, não repete em texto
-      '<h2 class="ou-tit">' + esc(tituloAudio(a)) + '</h2>' +
+      (pad ? '' : '<h2 class="ou-tit">' + esc(tituloAudio(a)) + '</h2>') +
       // 16/12 (Diego): sem a linha "Leitura do Diego · 2 min 08 s": o topo já diz que é o áudio dele e a duração está na barra
 
       // 08/12 (Diego): em vez da linha reta, a barra do áudio oscila como o dólar; a parte já ouvida fica escura
       '<div class="ou-onda"><svg viewBox="0 0 300 44" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="ou-clip"><rect x="0" y="0" width="0" height="44"/></clipPath></defs>' +
         '<path class="ou-l0" d="' + ondaAudio(a.url).d + '"/><path class="ou-l1" clip-path="url(#ou-clip)" d="' + ondaAudio(a.url).d + '"/></svg><i class="ou-ponto"></i>' +
         '<input class="ou-barra" type="range" min="0" max="1000" value="0" step="1" aria-label="Posição do áudio"></div>' +
-      '<div class="ou-tempos"><span data-ou-t>0:00</span><span data-ou-d>' + (a.dur ? mmss(a.dur) : '') + '</span></div>' +
+      '<div class="ou-tempos"><span data-ou-t>0:00</span>' + (pad ? '<button type="button" class="ou-vel" aria-label="Velocidade do áudio">' + VEL_ROT[velAudio()] + '</button>' : '') + '<span data-ou-d>' + (a.dur ? mmss(a.dur) : '') + '</span></div>' +
       '<div class="ou-bts"><button type="button" class="ou-pulo" data-ou-pulo="-15" aria-label="Voltar 15 segundos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4v4h4"/></svg><small>15</small></button>' +
         '<button type="button" class="ou-play" aria-label="Pausar"><span class="ou-nota" aria-hidden="true"></span>' + PLAY + '</button>' +
         '<button type="button" class="ou-pulo" data-ou-pulo="15" aria-label="Avançar 15 segundos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4v4h-4"/></svg><small>15</small></button></div>' +
-      '<button type="button" class="ou-vel" aria-label="Velocidade do áudio">' + VEL_ROT[velAudio()] + '</button>' +
+      (pad ? '<button type="button" class="n-bt ou-env">Enviar o áudio</button>' : '<button type="button" class="ou-vel" aria-label="Velocidade do áudio">' + VEL_ROT[velAudio()] + '</button>') +
       '<audio preload="auto" src="' + esc(urlDoSite(a.url)) + '"></audio></div>';
     document.body.appendChild(o);
     // 16/12 (Diego): no áudio os olhos mudam conforme o assunto: alta (vermelho), queda (verde), gráfico, "/ /"; e a antena
@@ -4400,7 +4402,14 @@
         var alt = comoRecado === 'audio' ? 'Imagem do áudio do Diego' : 'Cartão da Mesa de Câmbio';
         // 15/12 (Diego): "Prévia de encaminhamento" do GPT: título, Stories ou Feed, a tira de imagens e, no pé, Salvar e Enviar
         var temFeed = pode && (!comoRecado || comoRecado === 'grafico' || comoRecado === 'caro');
-        var fc = AG2 ? abrirFolha('<div class="fc-nav pe-nav"><span></span><b>Prévia de encaminhamento</b><button type="button" class="fc-x" data-fechar aria-label="Fechar">' + I_X + '</button></div><div class="ilha ilha-form ilha-cartao pe2' + (info.video ? ' pe-au' : '') + '">' +
+        var fc = noPadrao() ? abrirFolha((comoRecado === 'audio' ? '<div class="n-foto" style="background-image:url(imagens/agora/amanhecer.jpg)"></div>' : '') + '<h3 class="pe-tit">' + (comoRecado === 'audio' ? 'Enviar o áudio' : 'Enviar') + '</h3><p class="n-ap so">' + (comoRecado === 'audio' ? 'Para Reels, Stories e grupos' : esc(semEmoji(info.manchete || 'Cartão da Mesa'))) + '</p><div class="pe2' + (info.video ? ' pe-au' : '') + '">' +
+          (temFeed ? '<div class="pe-fmt n-seg" role="tablist"><button type="button" role="tab" aria-selected="true" data-pe-fmt="stories">Stories</button><button type="button" role="tab" aria-selected="false" data-pe-fmt="feed" disabled>Feed</button></div>' : '') +
+          '<div class="cartao-seq pe-seq' + (n > 1 ? '' : ' um') + '">' + urls.map(function (u, i) { return '<button type="button" class="cartao-um" data-cartao-um="' + i + '" aria-label="Enviar só a imagem ' + (i + 1) + '"><img src="' + u + '" alt="' + alt + (n > 1 ? ', parte ' + (i + 1) : '') + '"></button>'; }).join('') + '</div><div class="cartao-seq pe-seq pe-seq-feed' + (n > 1 ? '' : ' um') + '" hidden></div>' +
+          (n > 1 ? '<p class="n-ap meio">Toque numa imagem para enviar só ela.</p>' : '') +
+          (info.video ? '<div class="vid-vaga"><p class="n-ap meio vid-prep">Preparando o vídeo…</p></div>' : '<div class="vid-vaga" hidden></div>') +
+          (pode ? '<button class="n-bt ' + (info.video ? '' : 'az') + '" type="button" data-cartao-ir data-pe-normal>' + (info.video ? 'Enviar só a imagem' : n > 1 ? 'Enviar as ' + n : 'Enviar') + '</button><div class="n-lks">' + (n > 1 ? '<button class="n-bt lk" type="button" data-cartao-ir data-cartao-stories>Postar nos Stories</button>' : '') + '<button class="n-bt lk" type="button" data-cartao-ir data-cartao-salvar>' + (n > 1 ? 'Salvar as ' + n : 'Salvar imagem') + '</button></div>'
+            : '<div class="n-lks">' + urls.map(function (u, i) { return '<a class="n-bt lk" href="' + u + '" download="' + arqs[i].name + '">Salvar' + (n > 1 ? ' ' + (i + 1) : ' imagem') + '</a>'; }).join('') + '</div>') +
+          (temFeed ? '<button type="button" data-cartao-feed disabled hidden></button>' : '') + '</div>', true, 'clara') : AG2 ? abrirFolha('<div class="fc-nav pe-nav"><span></span><b>Prévia de encaminhamento</b><button type="button" class="fc-x" data-fechar aria-label="Fechar">' + I_X + '</button></div><div class="ilha ilha-form ilha-cartao pe2' + (info.video ? ' pe-au' : '') + '">' +
           '<h3 class="pe-tit">' + esc(semEmoji(info.manchete || (comoRecado === 'audio' ? 'Áudio do Diego' : 'Cartão da Mesa'))) + '</h3>' +
           (temFeed ? '<p class="pe-sub">Escolha o formato</p><div class="pe-fmt" role="tablist"><button type="button" role="tab" aria-selected="true" data-pe-fmt="stories">Stories</button><button type="button" role="tab" aria-selected="false" data-pe-fmt="feed" disabled>Feed</button></div>' : '') +
           '<div class="cartao-seq pe-seq">' + urls.map(function (u, i) { return '<button type="button" class="cartao-um" data-cartao-um="' + i + '" aria-label="Enviar só a imagem ' + (i + 1) + '"><img src="' + u + '" alt="' + alt + (n > 1 ? ', parte ' + (i + 1) : '') + '"></button>'; }).join('') + '</div><div class="cartao-seq pe-seq pe-seq-feed" hidden></div>' +
@@ -4427,10 +4436,10 @@
         // 08/12 (Diego): o robô faz o vídeo do áudio (Reels, Stories, grupos); se já existe, aparece aqui
         if (info.video) videoDoAudio(info.video).then(function (bl) {
           var vg = fc.querySelector('.vid-vaga'); if (!vg || !document.contains(vg)) return;
-          if (!bl) { vg.hidden = true; var so = fc.querySelector('.pe-au [data-pe-normal]'); if (so) so.className = 'folha-ok folha-env'; return; }
+          if (!bl) { vg.hidden = true; var so = fc.querySelector('.pe-au [data-pe-normal]'); if (so) so.className = noPadrao() ? 'n-bt az' : 'folha-ok folha-env'; return; }
           var nv = nome.replace(/\.png$/, '.mp4'), fv = new File([bl], nv, { type: 'video/mp4' }), uv = URL.createObjectURL(bl);
           var podeV = navigator.canShare && navigator.canShare({ files: [fv] });
-          vg.innerHTML = podeV ? '<button class="folha-ok folha-vid" type="button">' + I_VIDEO + 'Enviar o vídeo</button><p class="vid-nota">Para Reels, Stories e grupos</p>' : '<a class="folha-ok folha-vid" href="' + uv + '" download="' + nv + '">' + I_VIDEO + 'Baixar o vídeo</a><p class="vid-nota">Para Reels, Stories e grupos</p>';
+          vg.innerHTML = noPadrao() ? (podeV ? '<button class="n-bt az folha-vid" type="button">Enviar o vídeo</button>' : '<a class="n-bt az folha-vid" href="' + uv + '" download="' + nv + '">Baixar o vídeo</a>') : podeV ? '<button class="folha-ok folha-vid" type="button">' + I_VIDEO + 'Enviar o vídeo</button><p class="vid-nota">Para Reels, Stories e grupos</p>' : '<a class="folha-ok folha-vid" href="' + uv + '" download="' + nv + '">' + I_VIDEO + 'Baixar o vídeo</a><p class="vid-nota">Para Reels, Stories e grupos</p>';
           vg.hidden = false;
           var bv = vg.querySelector('button'); if (bv) bv.onclick = function () { conta('toque/audio-video-enviado'); navigator.share({ files: [fv], text: cartaoPronto && cartaoPronto.texto || '' }).catch(function () {}); };
         }).catch(function () {});
@@ -5796,6 +5805,36 @@
   var FORM_CLARO = /id="md"|class="pn-cab"><small>(Perfil|\$pot)<\/small>|class="pn-cab"><h3>|class="quem"|class="pf-passos"|Como você quer ser chamado|<h3>Quanto fica em reais|<h3>Qual é o seu lado no dólar|class="esc-conta/;
   var VOLTA_PAINEL = false, VOLTA_SPOT = false;
   var I_VOLTA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg>', I_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  // 29/12 (Diego): o padrão único. Toda folha da página fica igual às da Agora: presa embaixo, de ponta a ponta, título à
+  // esquerda, X à direita e a seta só quando veio de outra. O desenho está em lib/padrao.css; aqui só o topo é arrumado.
+  var SETA_N = '<svg class="n-s" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+  var IC_N = { pes: '<circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-4 2.8-6 7-6s7 2 7 6"/>', gente: '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-4 2.5-6 6-6s6 2 6 6M18 8v6M15 11h6"/>', mail: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/>', fone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A15 15 0 0 1 4 5a1 1 0 0 1 1-1z"/>' };
+  function icN(k) { return '<svg class="n-ic" viewBox="0 0 24 24" aria-hidden="true">' + IC_N[k] + '</svg>'; }
+  // uma linha de lista: i desenho, t título, s apoio, v valor, w apoio do valor, f fim (sem f, a seta; 0, nada), a atributos, g elemento
+  function linhaN(o) {
+    var g = o.g || (o.f === 0 && !o.a ? 'div' : 'button');
+    return '<' + g + (g === 'button' ? ' type="button"' : '') + ' class="n-li' + (o.c ? ' ' + o.c : '') + '" ' + (o.a || '') + '>' + (o.i ? '<span class="n-i">' + o.i + '</span>' : '') + '<span class="n-t"><b>' + o.t + '</b>' + (o.s ? '<small>' + o.s + '</small>' : '') + '</span>' +
+      (o.v || o.w ? '<span class="n-v">' + (o.v ? '<b>' + o.v + '</b>' : '') + (o.w ? '<small>' + o.w + '</small>' : '') + '</span>' : '') + (o.f === 0 ? '' : o.f || SETA_N) + (o.x || '') + '</' + g + '>';
+  }
+  function secN(t, d) { return '<h2 class="n-sec">' + t + (d ? '<small>' + d + '</small>' : '') + '</h2>'; }
+  function noPadrao() { return document.body.classList.contains('ag5'); }
+  function topoPadrao(fo) {
+    var h = fo.querySelector('.pn-cab h3, .pf-h, .fa3-tit, .pe-tit, h3'), cab = document.createElement('div'), sv = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+    var volta = fo.querySelector('.fc-volta') || fo.querySelector('.folha-leve[data-pf="perfil"], .folha-leve[data-pn="painel"]');
+    cab.className = 'n-cab';
+    if (volta) { volta.className = 'n-volta'; volta.setAttribute('aria-label', 'Voltar'); volta.innerHTML = '<svg width="22" height="22" ' + sv + '><path d="M15 5l-7 7 7 7"/></svg>'; cab.appendChild(volta); }
+    cab.appendChild(h || document.createElement('span'));
+    cab.insertAdjacentHTML('beforeend', '<button type="button" class="fc-x" data-fechar aria-label="Fechar"><svg width="18" height="18" ' + sv + '><path d="M6 6l12 12M18 6 6 18"/></svg></button>');
+    fo.querySelectorAll('.folha-pega, .fc-nav, .fc-spot, .pn-cab small, .fc-x').forEach(function (x) { if (!cab.contains(x)) x.remove(); });
+    var foto = fo.querySelector('.n-foto'); if (foto) { fo.prepend(foto); fo.classList.add('cf'); }
+    if (foto) foto.after(cab); else fo.prepend(cab);
+    fo.addEventListener('scroll', function () { fo.classList.toggle('rl', fo.scrollTop > 6); }, { passive: true });
+  }
+  // com o teclado aberto a folha sobe junto, para o campo e o botão não ficarem embaixo dele
+  if (window.visualViewport) ['resize', 'scroll'].forEach(function (ev) { visualViewport.addEventListener(ev, function () {
+    var f = document.getElementById('folha'); if (!f || f.hidden || !noPadrao()) return;
+    var k = Math.max(0, Math.round(innerHeight - visualViewport.height - visualViewport.offsetTop)); f.style.setProperty('--tec', (k > 120 ? k : 0) + 'px');
+  }); });
   function abrirFolha(html, semFoco, modo) {
     marcarAlertas(false);
     // 19/12: o recado do ⓘ não fica por cima de outra tela
@@ -5809,6 +5848,7 @@
     var aberta = f.classList.contains('aberta') && !f.hidden;
     f.className = 'folha-fundo' + (modo === 'suspensa' ? ' suspensa' : modo === 'clara' ? ' clara' : modo === 'item' ? ' clara item' : '') + (aberta ? ' aberta' : '');
     f.innerHTML = '<div class="folha' + (modo === 'item' ? ' folha-clara folha-item' : modo ? ' folha-' + modo : '') + '" role="dialog" aria-modal="true">' + (modo === 'suspensa' || modo === 'item' ? '' : '<span class="folha-pega" aria-hidden="true"></span>') + html + '</div>';
+    if (noPadrao() && modo !== 'suspensa') { f.classList.add('n-fundo'); f.style.removeProperty('--tec'); topoPadrao(f.firstChild); }
     if (modo === 'suspensa') { if (window.scrollY || (window.visualViewport && window.visualViewport.offsetTop)) window.scrollTo(0, 0);
       var mb = document.querySelector('.marca-bt'), r = mb && mb.getBoundingClientRect(), fo = f.firstChild; if (r) { fo.style.top = Math.max(Math.round(r.bottom + 10), 60) + 'px'; fo.style.setProperty('--bico', Math.max(24, Math.round(r.left + r.width / 2 - 16)) + 'px');
       // a marca continua nítida por cima do desfoque, para a lista parecer sair dela
@@ -7137,7 +7177,18 @@
     var linha = function (id, rot, val, vazio) {
       return '<button type="button" class="pf-item' + (val ? '' : ' pf-falta') + (AG2 && !val && falta[0] === id ? ' pf-prox' : '') + '" data-pf="' + id + '"><span>' + rot + (id === 'telefone' && val ? '<small class="pf-nconf">não confirmado</small>' : '') + '</span><b>' + (val ? esc(val) : vazio) + '</b>' + SETA_PN + '</button>';
     };
-    f = abrirFolha('<div class="pn-cab"><small>$pot</small><h3>Perfil</h3></div>' +
+    if (noPadrao()) {
+      var ft = fotoEu(), nome0 = SC.nome && SC.nome() || SC.apelido() || '', arr = SC.arroba && SC.arroba() ? '@' + SC.arroba() : '';
+      var lin = function (id, ico, t, sb, v) { return linhaN({ a: 'data-pf="' + id + '"', c: 'n-pf' + (v ? '' : ' n-falta'), i: icN(ico), t: t, s: sb, v: v ? esc(v) : 'Pôr' }); };
+      f = abrirFolha('<h3>Meu perfil</h3>' + (aviso ? '<p class="n-ap pf-ok-msg" role="status">' + esc(aviso) + '</p>' : '') +
+        (podeFotoEu() ? linhaN({ g: 'div', c: 'n-1 pf-foto', i: ft ? '<img src="' + ft + '" alt="">' : icN('pes'), t: '<label class="pf-foto-l">' + (ft ? 'Trocar a foto' : 'Colocar sua foto') + '<input type="file" accept="image/*" id="pf-foto-arq" class="sr"></label>', s: 'Fica só neste celular', f: ft ? '<button type="button" class="n-lkb" id="pf-foto-tira">Tirar</button>' : SETA_N }) : '') +
+        secN('Seus dados', falta.length ? feitos + ' de 3, opcional' : 'completo') +
+        lin('apelido', 'pes', 'Nome e @', arr && nome0 ? arr : '', nome0 || arr) + lin('email', 'mail', 'E-mail', log ? '' : 'Guarda a sua conta', log ? SC.email() : '') + lin('telefone', 'fone', 'Telefone', SC.telefone() ? 'Não confirmado' : log ? 'Se quiser contato' : 'Depois do e-mail', SC.telefone() ? foneBR(SC.telefone()) : '') +
+        '<button class="folha-ok" type="button" id="pf-ok">' + (falta.length ? 'Completar perfil' : 'Pronto') + '</button>' +
+        (histAlertas().length || log ? '<div class="pf-mais">' + (histAlertas().length ? linhaN({ a: 'data-pn="avisos"', t: 'Alertas que já bateram', v: histAlertas().length }) : '') + (log ? linhaN({ a: 'data-pf="sair"', t: 'Sair deste celular' }) + linhaN({ a: 'data-pf="apagar"', t: 'Apagar minha conta' }) : '') + '</div>' : '') +
+        '<p class="n-ap meio" style="margin-top:14px">' + (log ? 'Guardado na sua conta: lado, avisos, vencimentos e a última conta. Volta em outro celular com o mesmo e-mail.' : 'Por enquanto, tudo fica só neste celular.') + '<br><a href="../termos/" target="_blank" rel="noopener">Termos de uso</a> e <a href="../privacidade/" target="_blank" rel="noopener">privacidade</a></p>' +
+        '<button class="folha-leve" type="button" data-pn="painel">Voltar</button>', true);
+    } else f = abrirFolha('<div class="pn-cab"><small>$pot</small><h3>Perfil</h3></div>' +
       '<div class="pf-medidor" aria-label="Perfil ' + feitos + ' de 3"><i class="pf-barra">' + PF_PASSOS.map(function (x, i) { return '<b' + (i < PF_PASSOS.length - falta.length ? ' class="ok"' : '') + '></b>'; }).join('') + '</i><small>' + (falta.length ? feitos + ' de 3 · ' + (falta.length === 1 ? 'falta pouco' : 'opcional') : 'completo') + '</small></div>' +
       (AG2 && falta.length ? '<p class="pf-inc">Seu perfil está incompleto. Nada é obrigatório.</p>' : '') +
       (AG2 && aviso ? '<p class="pf-ok-msg pf-nota" role="status"><span class="pf-nota-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('pfn-') : '') + '</span><span>' + esc(aviso) + '</span></p>' : '<p class="pf-ok-msg" role="status">' + esc(aviso) + '</p>') +
@@ -7826,12 +7877,14 @@
     if (!window.SpotConvite) return;
     var n0 = ''; try { n0 = localStorage.getItem('spot-convite-nome') || ''; } catch (e) {}
     n0 = SpotConvite.limpar(n0 || (window.SpotPerfil && SpotPerfil.nome ? SpotPerfil.nome().split(' ')[0] : ''));
-    var f = abrirFolha('<div class="cvd"><div class="fa3-cab"><span class="fa3-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('cvd-') : '') + '</span><button type="button" class="fc-x" data-fechar aria-label="Fechar">' + I_X + '</button></div>' +
+    var f = noPadrao() ? abrirFolha('<h3>Convidar alguém</h3><p class="n-tx">A pessoa abre o convite, vê o seu nome e começa a acompanhar o dólar com o $pot.</p>' + secN('O convite') +
+      linhaN({ g: 'label', i: icN('gente'), t: 'Seu nome', s: '<span data-cvd-st role="status">Aparece só para quem abrir</span>', f: '<span class="n-v"><label><input id="cvd-nome" maxlength="' + SpotConvite.MAX + '" autocomplete="given-name" autocapitalize="words" enterkeyhint="done" placeholder="Opcional" value="' + esc(n0) + '"></label></span>' }) +
+      linhaN({ i: icN('mail'), t: 'A mensagem', s: '<span class="cvd-msg" data-cvd-msg></span>', f: 0 }) + '<button type="button" class="folha-ok" data-cvd-ir></button><button class="folha-leve" type="button" data-pn="painel">Voltar</button>', true) : abrirFolha('<div class="cvd"><div class="fa3-cab"><span class="fa3-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('cvd-') : '') + '</span><button type="button" class="fc-x" data-fechar aria-label="Fechar">' + I_X + '</button></div>' +
       '<h3 class="fa3-tit">Convidar alguém</h3><p class="fa3-txt">A pessoa abre o convite, vê o seu nome e começa a acompanhar o dólar com o $pot.</p>' +
       '<label class="cvd-campo"><span>Seu nome no convite</span><input id="cvd-nome" maxlength="' + SpotConvite.MAX + '" autocomplete="given-name" autocapitalize="words" enterkeyhint="done" placeholder="Opcional" value="' + esc(n0) + '"></label>' +
       '<p class="fa3-rot">A mensagem</p><p class="cvd-msg" data-cvd-msg></p>' +
       '<button type="button" class="fa3-ok" data-cvd-ir></button><p class="fa3-nota" data-cvd-st role="status">O seu nome aparece só para quem abrir o convite.</p></div>', true, 'clara');
-    f.classList.add('fa3-folha');
+    if (!noPadrao()) f.classList.add('fa3-folha');
     spotVivo(f.querySelector('.fa3-spot svg'), 'cvd-');
     var i = f.querySelector('#cvd-nome'), b = f.querySelector('[data-cvd-ir]'), st0 = f.querySelector('[data-cvd-st]'), nota = st0.textContent, pinta = function () {
       var n = SpotConvite.limpar(i.value), ruim = SpotNome.ver(i.value).motivo === 'nao'; f.querySelector('[data-cvd-msg]').textContent = SpotConvite.texto(n);
