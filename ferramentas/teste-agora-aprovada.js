@@ -17,7 +17,7 @@ const LONGO = 'Dólar perde força no mundo e cai aqui pela quinta vez seguida. 
     () => caso('barra', G, TRES, async p => {
       ok(await E(p, "return t('#nav')") === 'Agora Notícias Mesa Agenda Plano', 'a barra diz Agora, Notícias, Mesa, Agenda, Plano');
       ok(!/\+/.test(await E(p, "return t('#mais5')")), 'o botão da Mesa não tem o +');
-      await mesa(p); const k = await E(p, "return [...r.querySelectorAll('.mx [data-k]')].map(e=>e.dataset.k).join()"); ok(k === 'fl,vc,an,al,ct,pf,cv', 'atalhos na ordem aprovada: ' + k);
+      await mesa(p); const k = await E(p, "return [...r.querySelectorAll('.mx [data-k]')].map(e=>e.dataset.k).join()"); ok(k === 'fl,vc,an,al,co,ct,pf,cv', 'atalhos na ordem aprovada: ' + k);
       const tx = await folha(p); ok(['Falar com a Mesa', 'Meu objetivo', 'Anotar', 'Alertas', 'Cotações de referência', 'Meu perfil', 'Convidar alguém'].every(x => tx.includes(x)), 'e os nomes certos');
     }),
     () => caso('marca', G, TRES, async p => { await p.mouse.click(60, 36); await p.waitForTimeout(900); ok(!await folha(p), 'a marca do alto é só marca: tocar não abre nada'); }),
