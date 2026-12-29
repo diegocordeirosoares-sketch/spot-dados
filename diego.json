@@ -52,7 +52,17 @@
       "criadoEm": "2026-12-29T08:40:54-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-29T08:40:54-03:00"
+    },
+    {
+      "id": "20261229-090555-dado-e7f7",
+      "tipo": "dado",
+      "titulo": "Resultado · IGP-M de dezembro - 29/12",
+      "texto": "*RESULTADO - IGP-M de dezembro - 29/12*\n\n• *No mês:* alta de *0,43%* (previsão: 0,39%) ▲\n• *Em novembro:* alta de 1,24%\n• *No ano:* alta de *6,73%*\n\n*Leitura:* o índice perdeu força em relação a novembro, mas menos do que o mercado esperava. Os preços ao consumidor aceleraram, com energia elétrica e passagens aéreas mais caras.\n\n*Peso para o dólar:* baixo.\n\n*Agora:* desemprego (Pnad) e contas do Governo Central.",
+      "resumo": "IGP-M sobe 0,43% em dezembro, acima da previsão de 0,39%; no ano, alta de 6,73%",
+      "criadoEm": "2026-12-29T09:05:55-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-29T09:05:55-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-29T08:40:54-03:00"
+  "atualizadoEm": "2026-12-29T09:05:55-03:00"
 }
