@@ -37,7 +37,7 @@
   var GRD = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + [3, 10, 17].map(function (x) { return [3, 10, 17].map(function (y) { return '<rect x="' + x + '" y="' + y + '" width="4.500" height="4.500" rx="1.300"/>'; }).join(''); }).join('') + '</svg>';
   var ENV = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 14.500V3.500M8 7l4-3.800L16 7M6.500 11H5.500A1.500 1.500 0 0 0 4 12.500v6A1.500 1.500 0 0 0 5.500 20h13a1.500 1.500 0 0 0 1.500-1.500v-6a1.500 1.500 0 0 0-1.500-1.500h-1"/></svg>';
 
-  var CSS = '.nm{padding-top:12px;-webkit-user-select:none;user-select:none}.nm q{quotes:none;font-weight:400;color:var(--c)}.nm .bd8,.an8 .bd8,.cav8 .bd8{display:block;flex:none;border-radius:50%;overflow:hidden}.si8{flex:none;color:#7F90A8}.si8.on{color:#EFC55E}'
+  var CSS = ':where(.nm,.an8,.cav8) button{margin:0;border:0;background:none;box-shadow:none;color:inherit;font:inherit;letter-spacing:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}.nm{padding-top:12px;-webkit-user-select:none;user-select:none}.nm q{quotes:none;font-weight:400;color:var(--c)}.nm .bd8,.an8 .bd8,.cav8 .bd8{display:block;flex:none;border-radius:50%;overflow:hidden}.si8{flex:none;color:#7F90A8}.si8.on{color:#EFC55E}'
     // o quadro do mês
     + '.nm-q{border-radius:22px;padding:6px 16px 2px;background:var(--vidro);box-shadow:var(--solto);touch-action:pan-y}.nm-q header{display:flex;align-items:center}.nm-q header h2{flex:1;margin:0;font-size:24px;line-height:44px;font-weight:550;letter-spacing:-.025em;color:var(--t)}.nm-q header button{width:44px;height:44px;display:grid;place-items:center;color:var(--t)}.nm-q header button:last-child{margin-right:-12px}.nm-q button:disabled{opacity:.25}'
     + '.nm-w,.nm-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}.nm-w{margin:0 0 2px;font-size:12px;line-height:16px;color:#B2BFD6}.nm-g{grid-auto-rows:37px;margin:0 -6px}.nm-g button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;padding:0;border-radius:12px;font-size:15px;color:#C3CEDD}.nm-g .f{color:#7E8CA1}.nm-g .p{opacity:.4}.nm-g b{font-weight:400;line-height:18px}.nm-g .k b{color:var(--t);font-weight:700;font-size:16px}.nm-g .b{background:'+SEMC+'}.nm-g .h{box-shadow:inset 0 0 0 1.500px rgba(214,230,255,.45)}'
@@ -305,5 +305,5 @@
       fs.forEach(function (f) { var a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); });
     });
   }
-  raizJ.SpotCalendario = { folha: folha, ano: telaAno, imagem: imagem, enviar: enviar, frase: frase, estado: E, zera: function () { E.y = 0; E.fora = {}; } };
+  raizJ.SpotCalendario = { bandeira: band, folha: folha, ano: telaAno, imagem: imagem, enviar: enviar, frase: frase, estado: E, zera: function () { E.y = 0; E.fora = {}; } };
 })(typeof window !== 'undefined' ? window : globalThis);
