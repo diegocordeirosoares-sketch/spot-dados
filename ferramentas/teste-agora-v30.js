@@ -226,7 +226,7 @@ parte('todos os objetivos que o app já guardou têm nome na tela nova', async b
   for (const [obj, lado, quem] of CASOS) {
     const { p, ctx } = await abrir(b, [402, 777], { conta: { obj, lado, quem, tipo: obj === 'viagem' ? 'viagem' : lado === 'recebe' ? 'receber' : 'pagar' }, calmo: 1, espera: 500 }), t = ajuda(p);
     const n = await t.txt('#obj9'), f = await t.txt('#hf'); await t.toca('#nav button:nth-of-type(4)'); await t.toca('[data-ab="ck"]'); const pl = await t.txt('#plano');
-    ok(n && n.length > 3 && (lado === 'recebe') === /receb/i.test(f) && /Próximo passo/.test(pl) && !p.erros.length, `${quem} ${obj} ${lado}: "${n}" · ${f}` + p.erros.join('|')); await ctx.close();
+    ok(n && n.length > 3 && (lado === 'recebe') === /receb/i.test(f) && /Toque num objeto para resolver/.test(pl) && /(Conferir|Preencher|Dividir|Comparar|Fazer a conta|Marcar preço|Confirmar|Guardar|Definir|Escolher|Separar)/.test(pl) && !p.erros.length, `${quem} ${obj} ${lado}: "${n}" · ${f}` + p.erros.join('|')); await ctx.close();
   }
 });
 
