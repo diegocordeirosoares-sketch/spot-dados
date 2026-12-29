@@ -1,75 +1,18 @@
 {
   "versao": 1,
-  "data": "2026-12-28",
-  "audio": {
-    "id": "20261228-090910",
-    "url": "https://app.mesadecambio.com.br/audios/20261228-090318.m4a",
-    "titulo": "Áudio da manhã",
-    "resumo": null,
-    "duracaoSeg": 183,
-    "em": "2026-12-28T09:09:10-03:00"
-  },
+  "data": "2026-12-29",
+  "audio": null,
   "textos": [
     {
-      "id": "20261228-070107-expectativa-60b3",
+      "id": "20261229-070037-expectativa-7754",
       "tipo": "expectativa",
-      "titulo": "Expectativa do dólar - 28/12",
-      "texto": "*EXPECTATIVA DO DÓLAR HOJE - 28/12*\n\n*Termômetros do pré-mercado (6h58)*\n• *Brasil exterior (EWZ):* -0,5% ▼\n• *Dólar global (DXY):* 106,37 (+0,3%) ▲\n• *Nasdaq futuro:* -1,1% ▼\n• *Petróleo (Brent):* +0,4% ▲\n\n_Último pregão (23/12): dólar R$ 5,649 | PTAX R$ 5,6568_\n\n*Da noite para cá*\n• *Exterior:* Trump anuncia ataque militar dos EUA a Cuba.\n• *Brasil:* sem fato novo para o câmbio.\n\n*Hoje:* 8h25 Boletim Focus | 15h balança comercial\n\n*DESTAQUE DO DIA*\n*Exterior → ataque dos EUA a Cuba*\nBusca por proteção fortalece o dólar no mundo.",
-      "resumo": "Dólar sobe no mundo depois de Trump anunciar ataque dos EUA a Cuba; Focus às 8h25",
-      "criadoEm": "2026-12-28T07:01:07-03:00",
+      "titulo": "Expectativa do dólar - 29/12",
+      "texto": "*EXPECTATIVA DO DÓLAR HOJE - 29/12*\n\n*Termômetros do pré-mercado (6h58)*\n• *Brasil exterior (EWZ):* +0,5% ▲\n• *Dólar global (DXY):* 106,41 (estável)\n• *Nasdaq futuro:* -0,2% ▼\n• *Petróleo (Brent):* +1,1% ▲\n\n_Ontem: dólar R$ 5,680 | PTAX R$ 5,6691_\n\n*Da noite para cá*\n• *Exterior:* ONU faz reunião de emergência hoje sobre o ataque dos EUA a Cuba.\n• *Brasil:* Lula condena o ataque e pede moderação, em nota com Canadá e México.\n\n*Hoje:* 8h IGP-M | 9h desemprego (Pnad) e contas do Governo Central\n\n*DESTAQUE DO DIA*\n*Brasil → desemprego (Pnad), às 9h*\nMercado espera taxa perto de 5,0% em novembro.",
+      "resumo": "Dólar estável no mundo; no radar, IGP-M às 8h e desemprego (Pnad) às 9h",
+      "criadoEm": "2026-12-29T07:00:37-03:00",
       "origem": "rotina",
-      "publicadoEm": "2026-12-28T07:01:07-03:00"
-    },
-    {
-      "id": "20261228-070132-agenda-3fa5",
-      "tipo": "agenda",
-      "titulo": "Agenda do câmbio - 28/12",
-      "texto": "*AGENDA DO CÂMBIO DA SEGUNDA-FEIRA - 28/12*\n\n• *08:25* - Boletim Focus\n• *15:00* - Balança comercial semanal\n• *23:00* - China: vendas no varejo, produção industrial e desemprego de novembro\n\n*Na semana:* IGP-M e desemprego (Pnad) na terça; Caged e contas públicas na quarta; feriado de Ano-Novo na sexta (1º/1)",
-      "resumo": "8h25 Boletim Focus; 15h balança comercial semanal",
-      "criadoEm": "2026-12-28T07:01:32-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-28T07:01:32-03:00"
-    },
-    {
-      "id": "20261228-084147-vies-12bf",
-      "tipo": "vies",
-      "titulo": "Viés para a abertura - 28/12 (atualizado 8h45)",
-      "texto": "*Viés para a abertura - 28/12 (atualizado 8h45)*\n\n*alta forte* ▲ na abertura. No radar: o *ataque dos EUA a Cuba* e o *Boletim Focus*.",
-      "resumo": "Viés passa a alta forte na abertura, com o dólar mais firme no mundo depois do ataque dos EUA a Cuba",
-      "criadoEm": "2026-12-28T08:41:47-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-28T08:41:47-03:00"
-    },
-    {
-      "id": "20261228-093656-dado-f80d",
-      "tipo": "dado",
-      "titulo": "Resultado · Boletim Focus - 28/12",
-      "texto": "*RESULTADO - Boletim Focus - 28/12*\n\n• *Dólar:* perto de *R$ 5,68* no fim de 2026 e *R$ 5,55* no fim de 2027 (sem mudança)\n• *Inflação (IPCA) 2026:* *5,21%* (antes: 5,20%) ▲\n• *Inflação (IPCA) 2027:* 5,38% (sem mudança)\n• *Selic:* 12,75% no fim de 2027 (sem mudança)\n• *PIB 2027:* 0,60% (sem mudança)\n\n*Leitura:* semana de projeções quase paradas. O mercado manteve o dólar, os juros e o crescimento esperados e mexeu só um pouco na inflação deste ano.\n\n*Amanhã:* IGP-M e desemprego (Pnad).",
-      "resumo": "Projeções quase paradas: dólar perto de R$ 5,68 em 2026 e R$ 5,55 em 2027; IPCA de 2026 sobe para 5,21%",
-      "criadoEm": "2026-12-28T09:36:56-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-28T09:36:56-03:00"
-    },
-    {
-      "id": "20261228-175155-fechamento-cd7e",
-      "tipo": "fechamento",
-      "titulo": "Fechamento do câmbio - 28/12",
-      "texto": "*FECHAMENTO DO CÂMBIO - 28/12*\n\n• *Dólar:* R$ 5,680 (+0,55%) ▲\n• *PTAX dólar:* R$ 5,6691\n• *PTAX euro:* R$ 6,0529\n• *Ibovespa:* perto de 166,9 mil (estável)\n\n*O filme do dia*\n• *Cedo:* Trump anunciou ataque dos EUA a instalações militares em Havana, Cuba.\n• *8h25:* Focus manteve o dólar perto de R$ 5,68 no fim de 2026; IPCA de 2026 passou de 5,20% para 5,21%.\n• *9h:* dólar abriu em alta, perto de R$ 5,68, com a busca por proteção no mundo todo.\n• *Tarde:* dólar foi à máxima perto de R$ 5,69 por volta das 15h30 e fechou um pouco abaixo.\n\n*Lá fora:* índice do dólar subiu perto de 0,3%; a moeda americana avançou contra rand sul-africano e peso chileno e recuou contra peso colombiano.\n\n*Em uma frase:* dólar interrompe cinco quedas seguidas e sobe com o ataque dos EUA a Cuba, em dia de pouco negócio.\n\n*Amanhã (29/12):* IGP-M (8h) e desemprego da Pnad (9h). Hoje, às 23h, saem dados da China.\n\n_Mesa de Câmbio_\n_Informação para decisões financeiras._",
-      "resumo": "Dólar fecha a R$ 5,680 (+0,55%) com o ataque dos EUA a Cuba; PTAX R$ 5,6691",
-      "criadoEm": "2026-12-28T17:51:55-03:00",
-      "origem": "rotina",
-      "publicadoEm": "2026-12-28T17:51:55-03:00"
+      "publicadoEm": "2026-12-29T07:00:37-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-28T17:51:55-03:00",
-  "audios": [
-    {
-      "id": "20261228-090910",
-      "url": "https://app.mesadecambio.com.br/audios/20261228-090318.m4a",
-      "titulo": "Áudio da manhã",
-      "resumo": null,
-      "duracaoSeg": 183,
-      "em": "2026-12-28T09:09:10-03:00"
-    }
-  ]
+  "atualizadoEm": "2026-12-29T07:00:37-03:00"
 }
