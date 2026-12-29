@@ -28,7 +28,7 @@ for (const T of [[402, 777], [375, 553], [320, 568]]) casos.push(async b => {
 });
 casos.push(async b => {
   const { p, ctx } = await abrir(b, [402, 777], { nome: 'Diego', calmo: 1, mexe: F => { for (const k in F) if (F[k] && Array.isArray(F[k].itens)) F[k].itens.forEach(i => { if (/ibov|ewz|nqf/.test(i.id)) i.variacaoPct = 1.2; if (i.id === 'dxy') i.variacaoPct = 0.6; }); } });
-  const l = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll('#p-consulta .lin')].map(e => [e.querySelector('div b').textContent.replace('Destaque', ''), [...(e.querySelector('.v') || { classList: [] }).classList].join(' ')])));
+  const l = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll('#p-consulta .n-li')].map(e => [e.querySelector('.n-t b').textContent, [...(e.querySelector('.n-v em') || { classList: [] }).classList].join(' ')])));
   ok(['Ibovespa', 'EWZ', 'Nasdaq futuro'].every(k => /\beq\b/.test(l[k] || '')), 'Cotações: bolsa subindo sem cor ' + JSON.stringify(l)); ok(/\bup\b/.test(l.DXY) && /\b(up|dn)\b/.test(l['Dólar à vista']), 'Cotações: dólar e DXY seguem com cor'); await ctx.close();
 });
 (async () => { const b = await chromium.launch(); for (let i = 0; i < casos.length; i += 3) await Promise.all(casos.slice(i, i + 3).map(f => f(b).catch(e => ok(false, e.message.split('\n')[0])))); await b.close(); console.log(falhas ? falhas + ' falha(s)' : 'Período no gráfico: tudo certo'); process.exit(falhas ? 1 : 0); })();

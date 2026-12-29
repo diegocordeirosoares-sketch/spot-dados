@@ -13,8 +13,8 @@ for (const T of [[402, 777], [320, 568]]) casos.push(async b => {
   const n = T.join('x'), { p, ctx } = await abrir(b, T, { nome: 'Diego', calmo: 1, hora: '18:05', mexe: so(E1, F1) });
   const m = await R(p, r => r.textContent); ok(/Quinta queda seguida do dólar/.test(m) && !/Fechou quase igual a ontem/.test(m), n + ': "Por que mexeu?" traz a frase do Fechamento');
   await p.evaluate(() => document.querySelector('#t-mesa').click()); await p.waitForTimeout(1200);
-  const h = await p.evaluate(() => { const e = document.querySelector('#p-mesa .me3-hero'), v = e && e.querySelector('.me3-fech b'), L = innerWidth; return e && { t: e.innerText.replace(/\s+/g, ' '), cor: v && v.className, tam: v && parseFloat(getComputedStyle(v).fontSize), sai: [...e.querySelectorAll('*')].some(x => x.getBoundingClientRect().right > L), lista: [...document.querySelectorAll('#p-mesa .me3-li')].map(x => x.innerText).join(' ') }; });
-  ok(h && /Fechamento do câmbio/.test(h.t) && /▼ ?0,1%/.test(h.t) && h.cor === 'dn' && h.tam >= 36 && /De lado/.test(h.t), n + ': Mesa abre no Fechamento, com a variação grande e o selo');
+  const h = await p.evaluate(() => { const e = document.querySelector('#p-mesa .n-qd'), v = e && e.querySelector('.n-gd'), L = innerWidth; return e && { t: e.innerText.replace(/\s+/g, ' '), cor: v && v.className, tam: v && parseFloat(getComputedStyle(v).fontSize), sai: [...e.querySelectorAll('*')].some(x => x.getBoundingClientRect().right > L), lista: [...document.querySelectorAll('#p-mesa .n-li[data-ag3-st]')].map(x => x.innerText).join(' ') }; });
+  ok(h && /fechamento do câmbio/i.test(h.t) && /▼ ?0,1%/.test(h.t) && /\bdn\b/.test(h.cor) && h.tam >= 36 && /De lado/.test(h.t), n + ': Mesa abre no Fechamento, com a variação grande e o selo');
   ok(h && /Fechou em R\$ 5,649/.test(h.t) && /Quinta queda/.test(h.t) && !h.sai, n + ': fechou em, frase, nada fora da tela');
   ok(h && /Expectativa/.test(h.lista) && !/Fechamento/.test(h.lista), n + ': a Expectativa desce para a lista, sem repetir o Fechamento');
   ok(!p.erros.length, n + ': sem erro ' + p.erros.join(' | ')); await ctx.close();
@@ -22,22 +22,22 @@ for (const T of [[402, 777], [320, 568]]) casos.push(async b => {
 casos.push(async b => {
   const { p, ctx } = await abrir(b, [402, 777], { nome: 'Diego', calmo: 1, hora: '11:00', mexe: so(E1) });
   await p.evaluate(() => document.querySelector('#t-mesa').click()); await p.waitForTimeout(1200);
-  ok(await p.evaluate(() => { const e = document.querySelector('#p-mesa .me3-hero'); return !!e && !e.querySelector('.me3-fech') && /PCE/.test(e.innerText); }), 'antes do Fechamento, a Expectativa segue no alto da Mesa');
+  ok(await p.evaluate(() => { const e = document.querySelector('#p-mesa .n-qd'); return !!e && !e.querySelector('.n-gd') && /PCE/.test(e.innerText); }), 'antes do Fechamento, a Expectativa segue no alto da Mesa');
   await p.evaluate(() => document.querySelector('#t-agora').click()); await p.waitForTimeout(700);
   await R(p, r => r.querySelector('#ler').click()); await p.waitForTimeout(1300);
-  const x = await R(p, r => { const m = r.querySelector('.mi'); return { pl: [...m.querySelectorAll('.pl9 > div')].map(e => e.textContent), fi: [...m.querySelectorAll('.fi9 dt')].map(e => e.textContent.trim()), fd: [...m.querySelectorAll('.fi9 dd')].map(e => e.textContent.trim()), bt: [...m.querySelectorAll('.ac9 button')].map(e => e.textContent).join('|') }; });
+  const x = await R(p, r => { const sec = t => { const h = [...r.querySelectorAll('.mi h2.n-sec')].find(e => e.textContent.indexOf(t) === 0), o = []; for (let e = h && h.nextElementSibling; e && e.classList.contains('n-li'); e = e.nextElementSibling) o.push([e.querySelector('.n-t b'), e.querySelector('.n-v b'), e.querySelector('.n-v small'), e.querySelector('.n-t small')].map(x => x ? x.textContent.trim() : '')); return o; }; const m = r.querySelector('.mi'); return { pl: sec('Ontem').map(e => e[0] + e[1]), fi: sec('Hoje').map(e => e[0]), fd: sec('Hoje').map(e => e[3]), bt: [...m.querySelectorAll('#exm,#exe')].map(e => e.textContent).join('|') }; });
   ok(x.pl.join('/') === 'DólarR$ 5,655/PTAXR$ 5,6635', 'Expectativa: Ontem em placar: ' + x.pl.join('/'));
   ok(x.fi.join(' ') === '9h 10h30 14h30' && x.fd[2] === 'Fluxo cambial', 'Expectativa: Hoje na linha do tempo: ' + x.fi.join(' '));
-  ok(x.bt === 'Enviar|Falar com a Mesa', 'Expectativa: Enviar e Falar com a Mesa no pé');
+  ok(x.bt === 'Falar com a Mesa|Enviar', 'Expectativa: Falar com a Mesa e Enviar no pé');
   await R(p, r => r.querySelector('#exm').click()); await p.waitForTimeout(700);
-  const f = await R(p, r => { const w = r.querySelector('.mi [data-wa]'), b = w && w.getBoundingClientRect(), o = [...r.querySelectorAll('.mi .sr9 a')].map(e => e.getBoundingClientRect()); return w && { t: w.textContent.trim(), l: b.width, h: b.height, href: w.href, o: o.map(z => Math.round(z.width)), y: o.every(z => z.top > b.bottom) }; });
+  const f = await R(p, r => { const w = r.querySelector('.mi [data-wa]'), b = w && w.getBoundingClientRect(), o = [...r.querySelectorAll('.mi .n-lks a')].map(e => e.getBoundingClientRect()); return w && { t: w.textContent.trim(), l: b.width, h: b.height, href: w.href, o: o.map(z => Math.round(z.width)), y: o.every(z => z.top > b.bottom) }; });
   ok(f && f.t === 'Chamar no WhatsApp' && f.l > 280 && f.h >= 48 && /wa\.me|whatsapp/.test(f.href), 'Falar com a Mesa: WhatsApp é o botão principal');
   ok(f && f.o.length === 2 && f.y && f.o[0] === f.o[1] && f.o[0] > 130, 'Falar com a Mesa: Instagram e LinkedIn embaixo, do mesmo tamanho: ' + (f && f.o));
   await ctx.close();
 });
 casos.push(async b => {
   const { p, ctx } = await abrir(b, [402, 777], { nome: 'Diego', calmo: 1 });
-  const j = await p.evaluate(() => { const h = document.querySelector('#juros'), l = h && h.nextElementSibling; return l && l.innerText.replace(/\s+/g, ' '); });
+  const j = await p.evaluate(() => { const h = document.querySelector('#juros'), l = h && h.nextElementSibling; return l && (l.innerText + ' ' + l.nextElementSibling.innerText).replace(/\s+/g, ' '); });
   ok(j && /Selic.*\d,\d\d%/.test(j) && /Fed.*\d,\d\d–\d,\d\d%/.test(j), 'Cotações: Selic e Fed em Juros: ' + j); await ctx.close();
 });
 // o aviso do rodapé: sempre à vista na Agora, sem rolar, inteiro, sem encostar em nada; e também na leitura, no Dólar hoje e nas outras abas

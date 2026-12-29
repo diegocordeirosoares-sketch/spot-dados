@@ -156,3 +156,17 @@ Vale para toda sequência de imagens (Stories 1080x1920 e feed 1080x1350) feita 
 - No iPhone tudo começa a 24 px da borda, e os dois cartões têm a mesma largura.
 - "R$" e o número nunca ficam em linhas diferentes (`semQuebra`).
 - **Teste obrigatório:** `ferramentas/teste-base-visual.js` (SE, mini, 402 x 777 e Pro Max, com texto curto e de 180 letras).
+
+## Padrão único do app (29/12/2026, versão de teste, aprovado pelo Diego)
+
+Vale para toda tela nova. Não se inventa desenho próprio para uma tela: usa-se o que está em `app-previa/lib/padrao.css` (classes `n-`).
+
+- **Letra:** título da tela ou da folha 24, peso 550; título de uma parte 18; linha e texto 16; apoio 14; rodapé 12; número grande 44. Nenhum outro tamanho.
+- **Lista:** uma linha só (`.n-li`), solta, sem caixa, com 64 px ou mais, fio de 1 px entre elas, desenho ou bandeira redonda à esquerda, valor e seta à direita. Aviso marcado é o sino amarelo no lugar da seta. Um campo também é uma linha. No Plano, em tela baixa, a linha pode apertar para a folha caber sem rolar.
+- **Quadro** (canto 22): só no destaque da aba, na grade do mês e nos objetos do Plano. Lista nunca fica dentro de quadro.
+- **Folha:** uma só, presa embaixo, de ponta a ponta, canto 28, azul opaco (#263A61 a #14203A), X de 36 à direita, seta de voltar só quando vem de outra folha. Com foto, a foto fica no alto da mesma folha. Nada de vidro nem de `backdrop-filter`.
+- **Cor:** um botão azul (#2F6BA8) por tela; secundário translúcido; ação de texto #A9C9EA; amarelo só no alerta; verde e vermelho só no dólar; #40587F só em dia sem câmbio no Brasil. A chave de escolha é neutra, nunca azul.
+- **Topo:** marca à esquerda, "Olá, nome" à direita e o título (ou a chave) logo abaixo, no mesmo lugar em todas as abas. A Agora aprovada em 29/12 não muda.
+- **Conta:** a tela abre pelo número, nunca por uma frase.
+- **Notícias e Agenda:** o país fica na bandeira e na linha de apoio, não no título. O número do resultado só aparece quando `numeroN` o lê com clareza na frase; projeção nunca vira resultado.
+- **Teste obrigatório:** `ferramentas/teste-padrao-unico.js` abre 21 folhas e as 5 telas de aba e confere tudo isso, com cada texto medido contra a imagem que está atrás dele.

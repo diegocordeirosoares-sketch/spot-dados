@@ -70,19 +70,19 @@ function fonte(url) {
   const { p, ctx } = await abrir(c);
   const ler = (pg) => pg.evaluate(() => {
     const pn = document.getElementById('p-consulta'), tx = pn ? pn.innerText : '';
-    const h2 = [...pn.querySelectorAll('.sec-h h2')].map(e => e.textContent);
-    const lin = (n) => { const l = [...pn.querySelectorAll('.lin')].find(e => e.querySelector('b') && e.querySelector('b').textContent.trim().indexOf(n) === 0); return l ? l.innerText.replace(/\s+/g, ' ') : ''; };
-    const ch = pn.querySelector('.fech-data span'), av = pn.querySelector('.fech-aviso');
-    return { aberta: !pn.hidden, h2, tx, ewz: lin('EWZ'), ptax: lin('PTAX dólar'), eur: lin('PTAX euro'), chip: ch ? ch.textContent : '', aviso: av ? av.textContent : '', sel: !!pn.querySelector('[data-fech-dia]'), volta: !!pn.querySelector('.sub-volta') };
+    const h2 = [...pn.querySelectorAll('.sec-h h2,h2.n-sec')].map(e => e.firstChild.textContent);
+    const lin = (n) => { const l = [...pn.querySelectorAll('.lin,.n-li')].find(e => e.querySelector('b') && e.querySelector('b').textContent.trim().indexOf(n) === 0); return l ? l.innerText.replace(/\s+/g, ' ') : ''; };
+    const ch = pn.querySelector('.fech-data span'), av = pn.querySelector('.fech-aviso,h2.n-sec+.n-ap');
+    return { aberta: !pn.hidden, h2, tx, ewz: lin('EWZ'), ptax: lin('PTAX dólar'), eur: lin('PTAX euro'), chip: ch ? ch.textContent : '', aviso: av ? av.textContent : '', agora: ((pn.querySelector('#termometros small') || {}).textContent || ''), sel: !!pn.querySelector('[data-fech-dia]'), volta: !!pn.querySelector('.sub-volta,[data-sub-volta]') };
   });
   const r = await ler(p);
   ok(r.aberta, 'app: Consulta aberta');
   ok(r.h2[0] === 'Fechamento', 'app: título "Fechamento" (' + r.h2.join(' | ') + ')');
   const nova = await p.evaluate(() => document.body.classList.contains('ag5')); // 27/12 (Diego aprovou): na versão nova, Selic e Fed ficam no quadro Juros, depois do No Radar
-  ok(r.h2.join('|') === (nova ? 'Fechamento|No Radar|Juros' : 'Fechamento|No Radar') && !/Termômetros da manhã|Parcial/.test(r.tx), 'app: só Fechamento, No Radar e, na versão nova, Juros (sem parte separada de PTAX)');
+  ok(r.h2.join('|') === (nova ? 'Fechamento|No radar|Juros' : 'Fechamento|No Radar') && !/Termômetros da manhã|Parcial/.test(r.tx), 'app: só Fechamento, No Radar e, na versão nova, Juros (sem parte separada de PTAX)');
   ok(!/Fontes e horários|Yahoo|InfoMoney|Banco Central/.test(r.tx), 'app: sem fontes e horários');
   ok(!/Agenda do Câmbio/.test(r.tx), 'app: sem o rótulo "Agenda do Câmbio"');
-  ok(/29,60/.test(r.ewz) && /Pregão de hoje/.test(r.ewz), 'app: EWZ com o preço do momento: ' + r.ewz);
+  ok(/29,60/.test(r.ewz) && (nova ? r.agora === 'agora' && !/fechamento|ontem/i.test(r.ewz) : /Pregão de hoje/.test(r.ewz)), 'app: EWZ com o preço do momento: ' + r.ewz);
   ok(/Hoje, 17 dez/.test(r.chip), 'app: abre na data de hoje (' + r.chip + ')');
   ok(/5,7691/.test(r.ptax) && /16\/12/.test(r.ptax) && /6,1643/.test(r.eur), 'app 11h30: PTAX em formação mostra a anterior: ' + r.ptax);
   ok(/em formação e não atualizou/.test(r.aviso) && /16 dez/.test(r.aviso), 'app 11h30: aviso de que a de hoje não atualizou: ' + r.aviso);
@@ -93,7 +93,7 @@ function fonte(url) {
   const opc = await p.evaluate(() => [...document.querySelectorAll('[data-fech-dia] option')].map(o => o.value));
   ok(opc.length >= 5 && opc[0] === '2026-12-17' && opc[1] === '2026-12-16', 'app: datas guardadas para escolher (' + opc.length + ', a primeira ' + opc[0] + ')');
   await p.selectOption('[data-fech-dia]', '2026-12-10'); await p.waitForTimeout(400);
-  const r2 = await p.evaluate(() => ({ t: document.querySelector('#p-consulta .fech-data span').textContent, l: document.querySelector('#p-consulta .linhas .lin').innerText.replace(/\s+/g, ' ') }));
+  const r2 = await p.evaluate(() => ({ t: document.querySelector('#p-consulta .fech-data span').textContent, l: [...document.querySelectorAll('#p-consulta :is(.linhas .lin,.n-li)')].find(e => /^\s*PTAX dólar/.test(e.querySelector('b').textContent)).innerText.replace(/\s+/g, ' ') }));
   ok(/10 dez/.test(r2.t) && /10\/12/.test(r2.l), 'app: escolher 10/12 mostra o fechamento de 10/12: ' + r2.l);
   if (process.env.PREVIA) { await p.evaluate(() => document.getElementById('rolagem').scrollTop = 0); await p.waitForTimeout(200); await p.screenshot({ path: process.env.PREVIA + '/v2-3-fechamento-10-12.png' }); }
   await ctx.close();

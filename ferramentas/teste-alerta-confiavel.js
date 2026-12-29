@@ -25,18 +25,18 @@ const NAO = /[Cc]om o app fechado, o alerta não chega/;
   const b = await chromium.launch(), L = [
     cena(b, 'avisos desligados', {}, async p => {
       await celular(p, 'pode'); await alertas(p); let s = await folha(p); await foto(p, 'desligado');
-      ok(/Os avisos estão desligados/.test(s) && NAO.test(s) && await tem(p, '#avlg'), 'desligado: diz que não chega e oferece Ligar avisos');
+      ok(/Avisos desligados/.test(s) && NAO.test(s) && await tem(p, '#avlg'), 'desligado: diz que não chega e oferece Ligar avisos');
       ok(/Falta cair R\$ 0,06\d, ou 1,[012]%/.test(s), 'mostra a distância em reais e em porcentagem: ' + (/Falta[^%]*%/.exec(s) || ['nada'])[0]);
       await toca(p, '#avlg'); s = await folha(p); await foto(p, 'ligou'); const c = await p.evaluate(() => __c.pedidos);
       ok(c.length === 1 && c[0].n === 1 && !c[0].tx, 'liga só o alerta de preço, sem ligar os textos: ' + JSON.stringify(c));
-      ok(/chega mesmo com o app fechado/.test(s) && !NAO.test(s) && !await tem(p, '#avlg'), 'ligado: a tela passa a dizer que chega');
+      ok(/chega mesmo com o app fechado/i.test(s) && !NAO.test(s) && !await tem(p, '#avlg'), 'ligado: a tela passa a dizer que chega');
     }),
     cena(b, 'ligar e a pessoa nega', {}, async p => {
       await celular(p, 'pode', 'negado'); await alertas(p); await toca(p, '#avlg'); const s = await folha(p); await foto(p, 'negou');
       ok(/desligados nos ajustes do celular/.test(s) && NAO.test(s) && await tem(p, '#avaj'), 'negou: diz que não chega e leva aos ajustes');
       await toca(p, '#avaj'); ok(await p.evaluate(() => __c.ajustes) === 1, 'o botão abre os ajustes');
       await p.evaluate(() => { __c.sit = 'pode'; __c.resp = 'ok'; dispatchEvent(new Event('spot-avisos')); }); await p.waitForTimeout(600);
-      ok(/chega mesmo com o app fechado/.test(await folha(p)), 'liberou e voltou: os avisos ligam e a tela aberta muda sozinha');
+      ok(/chega mesmo com o app fechado/i.test(await folha(p)), 'liberou e voltou: os avisos ligam e a tela aberta muda sozinha');
     }),
     cena(b, 'sem internet ao ligar', {}, async p => {
       await celular(p, 'pode', 'caiu'); await alertas(p); await toca(p, '#avlg');
@@ -44,7 +44,7 @@ const NAO = /[Cc]om o app fechado, o alerta não chega/;
     }),
     cena(b, 'avisos ligados', { ls: LIG, alertas: [5.6, 5.72] }, async p => {
       await celular(p, 'pode'); await alertas(p); const s = await folha(p); await foto(p, 'ligado');
-      ok(/chega mesmo com o app fechado/.test(s) && !await tem(p, '#avlg'), 'ligado: diz quando chega, sem botão a mais');
+      ok(/chega mesmo com o app fechado/i.test(s) && !await tem(p, '#avlg'), 'ligado: diz quando chega, sem botão a mais');
       ok(/Falta cair/.test(s) && /Falta subir/.test(s), 'cada preço diz se falta subir ou cair');
       await toca(p, '#mdal'); ok(!await nota(p), 'com os avisos ligados, a marcação não ganha recado');
     }),
@@ -58,7 +58,7 @@ const NAO = /[Cc]om o app fechado, o alerta não chega/;
       await toca(p, '#dg'); await p.evaluate(() => { const e = document.querySelector('#ag5').shadowRoot.querySelector('#gi'); e.value = '5,600'; e.dispatchEvent(new Event('input', { bubbles: true })); }); await toca(p, '#dg'); await p.waitForTimeout(700); await toca(p, '#ok');
       const fala = await p.evaluate(() => document.querySelector('#ag5').shadowRoot.querySelector('#nt')?.textContent || ''); if (resp !== 'ok' || sit !== 'pode') ok(!/Eu te aviso/.test(fala), 'não promete antes de saber: ' + fala);
       await p.waitForTimeout(1500); await p.waitForTimeout(500); const r = await folha(p) || await recado(p); await foto(p, 'marcou-' + sit + '-' + resp);
-ok(resp === 'ok' && sit === 'pode' ? /chega mesmo com o app fechado/.test(r) : NAO.test(r) && /desligados nos ajustes/.test(r), 'depois de marcar, a tela diz se chega: ' + r.slice(0, 230));
+ok(resp === 'ok' && sit === 'pode' ? /chega mesmo com o app fechado/i.test(r) : NAO.test(r) && /desligados nos ajustes/.test(r), 'depois de marcar, a tela diz se chega: ' + r.slice(0, 230));
       const g = await p.evaluate(() => JSON.parse(localStorage.getItem('spot-alertas') || '[]')); ok(g.length === 1 && g[0].valor === 5.6 && g[0].dir === 'abaixo', 'o alerta fica guardado de qualquer jeito');
     })),
     ...[[5.6, 1], [5.72, -1]].map(([v, lado]) => cena(b, 'posição no gráfico: ' + v, { alertas: [v] }, async p => {

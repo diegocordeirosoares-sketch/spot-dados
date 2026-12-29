@@ -36,7 +36,7 @@ const CONFERE = () => {
   todos.forEach(e => {
     if (e.closest('svg') || /^(IMG|SCRIPT|STYLE|BR|HTML|HEAD|LINK|META|CANVAS)$/.test(e.tagName)) return; const s = getComputedStyle(e); if (s.visibility === 'hidden' || +s.opacity < .3) return;
     const b = e.getBoundingClientRect(), f = cor(s.backgroundColor), nome = e.tagName.toLowerCase() + '.' + String(e.className).slice(0, 30);
-    if (f && f.a > .5 && lum(f) > .55 && b.width * b.height > 900 && naTela(e)) out.push('quadro claro: ' + nome + ' ' + s.backgroundColor);
+    /* 29/12 (Diego liberou): só o botão "Mudar" do Alerta é amarelo cheio */ if (f && f.a > .5 && lum(f) > .55 && b.width * b.height > 900 && naTela(e) && !(e.id === 'mdal' && s.backgroundColor === 'rgb(239, 197, 94)')) out.push('quadro claro: ' + nome + ' ' + s.backgroundColor);
     const g = s.backgroundImage; if (/gradient/.test(g) && b.width * b.height > 900) { const l = (g.match(/rgba?\([^)]*\)/g) || []).map(cor).filter(c => c && c.a > .5 && lum(c) > .55); if (l.length && naTela(e)) out.push('degradê claro: ' + nome); }
     const tx = [...e.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim(); if (!tx || !naTela(e)) return;
     if (/US\$|undefined|NaN/.test(tx)) out.push('texto: ' + tx.slice(0, 40));
@@ -48,7 +48,7 @@ const CONFERE = () => {
   const fo = document.querySelector('#folha.aberta .folha'); if (fo) { const b = fo.getBoundingClientRect(); if (b.left < 0 || b.right > W || b.top < 0 || b.bottom > H + 1) out.push('folha fora da tela'); if (fo.scrollWidth > fo.clientWidth + 1) out.push('folha rola para o lado'); const x = fo.querySelector('.fc-x'); if (x) { const r = x.getBoundingClientRect(); if (r.left < b.left || r.right > b.right || r.top < b.top) out.push('X fora da folha'); } }
   return [...new Set(out)];
 };
-const FALAR = () => { const r = document.querySelector('#ag5').shadowRoot, i = r.querySelector('.mx .qc9 img'), b = i && i.getBoundingClientRect(); return !!i && b.width > 40 && i.naturalWidth > 0 && /Diego Cordeiro/.test(r.querySelector('.mx').innerText) && /Assessor especialista em câmbio/.test(r.querySelector('.mx').innerText); };
+const FALAR = () => { const r = document.querySelector('#ag5').shadowRoot, i = r.querySelector('.mx .n-li .n-i img[src*="diego"]'), b = i && i.getBoundingClientRect(); return !!i && b.width > 40 && i.naturalWidth > 0 && /Diego Cordeiro/.test(r.querySelector('.mx').innerText) && /Assessor especialista em câmbio/.test(r.querySelector('.mx').innerText); };
 (async () => {
   const b = await chromium.launch(), fila = Object.keys(TELAS).filter(k => FILTRO.test(k)), C = { conta: true, alertas: [5.6], nome: 'Diego', calmo: 1, espera: 700 };
   const um = async () => { while (fila.length) { const k = fila.shift(); try {
