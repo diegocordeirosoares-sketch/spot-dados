@@ -12,8 +12,8 @@ const quadro = p => p.evaluate(() => { const r = document.querySelector('#ag5').
   const b = await chromium.launch(), T = [[393, 759], [375, 647]];
   await Promise.all(T.map(async ([w, h]) => {
     const { p, ctx } = await abrir(b, [w, h], { conta: true, alertas: [5.6], calmo: 1 }), onde = ' ' + w + 'x' + h, cores = [];
-    for (const [i, n] of [[0, 'Agora'], [1, 'Mesa'], [2, 'Agenda'], [3, 'Plano']]) {
-      if (i) { await p.evaluate(i => document.querySelector('#ag5').shadowRoot.querySelectorAll('nav button')[i].click(), i); await p.waitForTimeout(900); }
+    for (const [i, n] of [[0, 'Agora'], [1, 'Notícias'], [2, 'Agenda'], [3, 'Plano']]) {
+      if (i) { await p.evaluate(i => document.querySelector('#ag5').shadowRoot.querySelectorAll('nav button:not(.mais5)')[i].click(), i); await p.waitForTimeout(900); }
       const c = await pontos(p, b, w, [1, Math.round(h * .38), h - 3]); cores.push(c);
       ok(perto(c[0], [21, 32, 54]) && perto(c[2], [0, 0, 0]), n + onde + ': do azul do Diego ao preto ' + JSON.stringify(c));
       ok(c.every((x, k) => perto(x, cores[0][k], 4)), n + onde + ': mesmo fundo da Agora');

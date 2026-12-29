@@ -145,7 +145,7 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
           parte: ((el.querySelector('.st-barras u') || { dataset: {} }).dataset.parte || '1/1').split('/').map(Number), rot: el.querySelector('.st-rot').textContent, h3: ((el.querySelector('.st-c h3') || {}).textContent || '').trim(), folha: !!document.querySelector('#folha:not([hidden]) .folha'),
           bts: [...el.querySelectorAll('.st-bts .st-bt')].map(b => b.textContent.trim()), agenda: !!el.querySelector('.st-ag'), txt: el.innerText }; });
       const s0 = await st();
-      ok(s0 && s0.cheia && s0.barras >= 3 && s0.at === 0 && /Mesa · 1 de \d+/.test(s0.rot) && s0.h3.length > 3 && !s0.folha, 'a seta do Entenda abre os Stories em tela cheia, com tracinhos, no 1º item da Mesa: ' + (s0 && s0.rot) + ' | ' + (s0 && s0.h3));
+      ok(s0 && s0.cheia && s0.barras >= 3 && s0.at === 0 && /Notícias · 1 de \d+/.test(s0.rot) && s0.h3.length > 3 && !s0.folha, 'a seta do Entenda abre os Stories em tela cheia, com tracinhos, no 1º item da Mesa: ' + (s0 && s0.rot) + ' | ' + (s0 && s0.h3));
       // 21/12 (Diego): o Story fica como o post; o item que não cabe numa tela continua na seguinte. O modelo vale para o item inteiro
       const lerMd = () => p.evaluate(() => { const el = document.querySelector('#ag3-st'); return { nsm: !!el.querySelector('.nsm, .nsm-bt, [data-ct]'), obj: !!el.querySelector('.ag3-obj'), nums: [...el.querySelectorAll('.st-nums small')].map(x => x.textContent) }; });
       const md = await lerMd(); for (let i = 1; i < s0.parte[1]; i++) { await p.keyboard.press('ArrowRight'); await p.waitForTimeout(150); const m = await lerMd(); md.nsm = md.nsm || m.nsm; md.obj = md.obj || m.obj; md.nums = md.nums.concat(m.nums); }

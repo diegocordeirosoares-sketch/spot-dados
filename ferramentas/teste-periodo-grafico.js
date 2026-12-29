@@ -8,8 +8,8 @@ const VIDEO = { id: '20261205-114001', arquivo: 'videos/20261205-114001.mp4', ur
 const TODOS = { nome: 'Diego', calmo: 1, hora: '14:25', alertas: [5.611], analise: LONGO }, casos = [];
 for (const T of [[440, 870], [402, 777], [375, 667]]) for (const v of [0, 1]) casos.push(async b => {
   const n = T.join('x') + (v ? ' com vídeo' : ''), { p, ctx } = await abrir(b, T, Object.assign({}, TODOS, v ? { videos: [VIDEO] } : {}));
-  const x = await R(p, r => { const q = s => { const e = r.querySelector(s); return e && !e.hidden && e.offsetHeight ? e.getBoundingClientRect() : null; }, m = r.querySelector('#mot'), et = Math.min(...[...r.querySelectorAll('#dq *')].map(e => e.getBoundingClientRect().top).filter(y => y > 0)); return { txt: m.scrollHeight <= m.clientHeight + 1 && !m.style.webkitLineClamp, vdo: !!q('#vdo'), prx: !!q('#prx'), livre: q('#prx') ? et - q('#prx').bottom : -1, graf: q('#sog').height }; });
-  ok(x.txt, n + ': "Por que mexeu?" inteiro, sem Ler tudo'); ok(x.prx && x.livre >= 4 && x.vdo === !!v, n + ': recado da agenda' + (v ? ' e vídeo' : '') + ' na tela, sem encostar nos quadros (' + Math.round(x.livre) + ')');
+  const x = await R(p, r => { const q = s => { const e = r.querySelector(s); return e && !e.hidden && e.offsetHeight ? e.getBoundingClientRect() : null; }, m = r.querySelector('#mot'), et = r.querySelector('.rod5 .inf9').getBoundingClientRect().top; return { txt: m.scrollHeight <= m.clientHeight + 1 && !m.style.webkitLineClamp, vdo: !!q('#vdo'), prx: !!q('#prx'), livre: q('#prx') ? et - q('#prx').bottom : -1, graf: q('#sog').height }; });
+  ok(x.txt, n + ': "Por que mexeu?" inteiro, sem Ler tudo'); ok(x.prx && x.livre >= 4 && x.vdo === !!v, n + ': recado da agenda' + (v ? ' e vídeo' : '') + ' na tela, sem encostar no aviso do pé (' + Math.round(x.livre) + ')');
   if (!v) ok(x.graf >= { 440: 200, 402: 144, 375: 90 }[T[0]], n + ': sem vídeo o gráfico cresce (' + x.graf + ')'); ok(!p.erros.length, n + ': sem erro ' + p.erros.join(' | ')); await ctx.close();
 });
 for (const T of [[402, 777], [375, 553], [320, 568]]) casos.push(async b => {
