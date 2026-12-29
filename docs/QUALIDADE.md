@@ -31,7 +31,8 @@ A trava de tom existe em três lugares (robôs, app, servidor). `ferramentas/tes
 ## Como rodar à mão
 
 ```
-python3 ferramentas/qualidade.py            # tudo (~20 min; sobe um servidor local na porta 8765)
+python3 ferramentas/qualidade.py            # tudo (~1 hora; sobe um servidor local na porta 8765)
+python3 ferramentas/qualidade.py --parte=1/4  # um quarto; o GitHub roda as quatro partes ao mesmo tempo (~25 min)
 python3 ferramentas/qualidade.py --rapido   # só os testes sem navegador (~1 min)
 python3 ferramentas/vigia_dados.py --ao-vivo --fontes   # o estado dos dados agora
 ```
