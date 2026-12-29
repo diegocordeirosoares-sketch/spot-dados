@@ -54,9 +54,6 @@ position:relative;overflow:hidden;background:var(--ceu-app);color:var(--t);font:
 .T .le .b{display:flex;gap:10px;margin-top:20px}
 .T .bt{height:46px;padding:0 20px!important;border-radius:23px;background:var(--az)!important;font-weight:500;text-align:center!important}.T .bt.s{background:var(--p2)!important}
 /* Agenda: um dia por coluna */
-.T .dg{display:grid;min-height:0}.T .dg .dh{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}.T .dg .dh b{font-size:34px;line-height:40px;font-weight:500;letter-spacing:-.03em}
-.T .ag{display:block;padding:12px 0;border-top:1px solid var(--ln)}.T .ag .k{display:flex;justify-content:space-between;font-size:14px;color:var(--c)}.T .ag b{display:block;font-weight:500;font-size:16px;line-height:22px;margin-top:2px}.T .ag p{font-size:14px;line-height:20px;color:var(--c2);margin-top:2px}
-.T .ag.f b{color:var(--c)}
 /* Plano */
 /* entrada */
 
@@ -66,7 +63,6 @@ position:relative;overflow:hidden;background:var(--ceu-app);color:var(--t);font:
 .duop .agora{grid-template:"to to" 48px "tx tx" 84px "gr gr" 257px "cv pq" auto "ft ft" 1fr/1fr 1fr;gap:0 24px}
 .duop .agora .gr{padding-top:10px}.duop .agora .cv,.duop .agora .pq{margin-top:64px;margin-top:62px}.duop .agora .cv{align-self:start;height:206px}.duop .agora .ft{margin-top:20px}
 .duop .mesa{grid-template:"to to" 48px "le le" 361px "li li" 1fr/1fr 1fr;gap:12px 24px}.duop .mesa .li{padding-top:26px}
-.duop .agenda{grid-template:"to to" 48px "dg dg" 1fr/1fr 1fr}.duop .dg{grid-template-columns:1fr 1fr;gap:0 24px;padding-top:12px}.duop .dg>div:nth-child(3){grid-column:1/-1}
 /* ===== Duo aberto deitado, 951 x 669: a dobra é em pé, em 475 ===== */
 .duol{grid-template-columns:1fr 84px;padding-left:24px}
 .duol .nv,.duofora .nv{flex-direction:column;padding:0 10px;gap:6px;justify-content:flex-end;padding-bottom:24px;background:#05080F}.duol .nv button{flex:none;height:62px}
@@ -75,28 +71,25 @@ position:relative;overflow:hidden;background:var(--ceu-app);color:var(--t);font:
 .duol .agora .gr{padding-top:14px}.duol .agora .cv{align-self:start;height:206px;margin-top:6px}.duol .agora .pq{padding-top:20px}.duol .agora .ft{padding-top:14px}
 .duol .fl{min-height:54px;padding:6px 0}.duol .ft .fl:nth-of-type(n+3){display:none}
 .duol .mesa{grid-template:"to le" 48px "li le" 1fr/427px 1fr;gap:10px 48px}
-.duol .agenda{grid-template:"to to" 48px "dg dg" 1fr/1fr 1fr}.duol .dg{grid-template-columns:427px 1fr;gap:0 48px;padding-top:8px}.duol .dg>div:nth-child(3){display:none}.duol .ag{padding:10px 0}
 /* ===== iPad em pé, 834 x 1210 ===== */
 .ipadp{grid-template-rows:max(24px,env(safe-area-inset-top)) 1fr 64px max(20px,env(safe-area-inset-bottom));padding:0 32px}
 .ipadp .nv{background:var(--p1);border-radius:22px;padding:5px;height:64px;width:480px;justify-self:center;grid-row:3}.ipadp .corpo{grid-row:2;padding-bottom:24px}
 .ipadp .agora{grid-template:"to to" 56px "tx tx" 96px "gr gr" 1fr "cv pq" auto "ft ft" auto/1fr 1fr;gap:0 32px}.ipadp .agora .gr{padding-top:18px}.ipadp .agora .cv,.ipadp .agora .pq{margin-top:32px}.ipadp .agora .cv{height:206px}.ipadp .agora .ft{margin-top:24px}
 .ipadp .mesa{grid-template:"to to" 56px "le le" 560px "li li" 1fr/1fr 1fr;gap:16px 32px}
-.ipadp .agenda{grid-template:"to to" 56px "dg dg" 1fr/1fr 1fr}.ipadp .dg{grid-template-columns:1fr 1fr;gap:0 32px;padding-top:16px;align-content:start}.ipadp .dg>div:nth-child(3){grid-column:1/-1;margin-top:36px}
 /* ===== iPad deitado, 1210 x 834 ===== */
 .ipadl{grid-template-columns:96px 1fr}
 .ipadl .nv{flex-direction:column;padding:40px 12px 24px;background:#080E1A;gap:8px;justify-content:center}.ipadl .nv button{flex:none;height:66px}
 .ipadl .corpo{padding:32px 32px 28px}
 .ipadl .agora{grid-template:"to to" 52px "tx cv" auto "gr cv" auto "gr pq" auto "gr ft" 1fr/1fr 400px;gap:0 40px}.ipadl .agora .gr{padding-top:18px}.ipadl .agora .cv{height:222px;margin-top:8px}.ipadl .agora .pq{padding-top:28px}.ipadl .agora .ft{padding-top:22px}
 .ipadl .mesa{grid-template:"to to" 52px "li le" 1fr/400px 1fr;gap:12px 40px}
-.ipadl .agenda{grid-template:"to to" 52px "dg dg" 1fr/1fr}.ipadl .dg{grid-template-columns:repeat(3,1fr);gap:0 40px;padding-top:12px}
 /* ===== Mac, janela de 1280 x 800 ===== */
 .mac{grid-template:"nv co" 1fr/216px 1fr}
 .mac .nv{grid-area:nv;flex-direction:column;background:#080E1A;padding:20px 12px 16px;gap:4px}.mac .nv button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;height:42px;padding:0 12px;font-size:15px;border-radius:12px}.mac .nv svg{width:20px;height:20px}
 .mac .nv .m{height:38px;width:110px;object-fit:contain;object-position:left;margin:0 0 20px 10px}.mac .nv .q{margin-top:auto;display:flex;gap:10px;align-items:center;padding:10px;font-size:14px;line-height:18px}.mac .nv .q img{width:36px;height:36px;border-radius:50%;object-fit:cover}.mac .nv .q small{display:block;color:var(--c2);font-size:12.5px}
 .mac .corpo{grid-area:co;padding:24px 32px 28px}.mac .topo{display:none}
 .mac .agora{grid-template:"tx cv" 84px "gr cv" auto "gr pq" auto "gr ft" 1fr/1fr 392px;gap:0 40px}.mac .agora .gr{padding-top:18px}.mac .agora .cv{height:218px}.mac .agora .pq{padding-top:26px}.mac .agora .ft{padding-top:20px}
-.mac .mesa{grid-template:"li le" 1fr/384px 1fr;gap:0 32px}.mac .agenda{grid-template:"dg" 1fr/1fr}.mac .dg{grid-template-columns:repeat(3,1fr);gap:0 40px}
-.T .topo{grid-area:to}.T .tx{grid-area:tx}.T .gr{grid-area:gr}.T .cv{grid-area:cv}.T .pq{grid-area:pq}.T .ft{grid-area:ft}.T .li{grid-area:li}.T .le{grid-area:le}.T .dg{grid-area:dg}.T .pa{grid-area:pa}.T .pb{grid-area:pb}
+.mac .mesa{grid-template:"li le" 1fr/384px 1fr;gap:0 32px}
+.T .topo{grid-area:to}.T .tx{grid-area:tx}.T .gr{grid-area:gr}.T .cv{grid-area:cv}.T .pq{grid-area:pq}.T .ft{grid-area:ft}.T .li{grid-area:li}.T .le{grid-area:le}.T .pa{grid-area:pa}.T .pb{grid-area:pb}
 /* barra de status */
 .T{box-sizing:border-box}.T .corpo,
 .duop .cv .a{padding:16px 16px 10px}.duop .cv .r{padding:0 16px;font-size:14.5px}.duop .cv .v{font-size:38px;line-height:46px}.duop .cv .a p{font-size:14px}.duop .cv .pg{display:none}.duop .lo button{padding:0 10px;gap:6px}.duop .pq p{font-size:15.5px;line-height:23px}
@@ -121,10 +114,9 @@ position:relative;overflow:hidden;background:var(--ceu-app);color:var(--t);font:
 .T .li{display:flex;flex-direction:column;min-height:0;min-width:0}.T .rol{overflow:auto;min-height:0;flex:1;scrollbar-width:none}
 .T .le>i{position:absolute;inset:0;background-size:cover;background-position:50% 30%}.T .le>i:after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(6,10,19,.1),rgba(6,10,19,.62) 45%,#080E1A 92%)}.T .le .tl{position:relative;min-height:0}.T .le .tl>b{font-weight:500}
 .T .le p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden}
-.T .ag{width:100%}.T .ag small{display:block;font-size:14px;line-height:20px;color:var(--c2);margin-top:2px}.T .dg{align-content:start}
 .T .topo .st{margin:14px 0 0 8px;color:#A3AFC0;width:12px;height:12px}
 /* janela do navegador no computador: qualquer tamanho cabe; o que passa da altura rola, com a barra fina à vista */
-.duol .agora,.duol .mesa{grid-template-columns:minmax(0,427px) minmax(300px,1fr)}.duol .dg{grid-template-columns:minmax(0,427px) minmax(0,1fr)}
+.duol .agora,.duol .mesa{grid-template-columns:minmax(0,427px) minmax(300px,1fr)}
 @media (max-width:940px){.duol .agora,.duol .mesa{column-gap:28px}.duol .pq h2{font-size:18px}.duol .lo button{padding:0 11px}}
 @media (min-height:760px){.duol .ft .fl:nth-of-type(n+3){display:grid}}
 @media (hover:hover) and (pointer:fine){.T .corpo{scrollbar-width:thin;scrollbar-color:#24344F transparent}.mac .agora .gr{align-self:start;height:max(250px,calc(100vh - 136px))}.duol .agora .gr{align-self:start;height:max(250px,calc(100vh - 170px))}}
@@ -154,4 +146,9 @@ position:relative;overflow:hidden;background:var(--ceu-app);color:var(--t);font:
 .T .gh b{flex:1}.T .gh .p3{flex:none;align-self:center;margin:0 -10px 0 -8px}
 .vd9{display:flex;align-items:center;gap:12px;width:100%;min-width:0;padding:6px 14px 6px 6px;border:0;border-radius:16px;background:var(--p1);color:#F3F6FB;text-align:left;font:inherit;cursor:pointer}.vd9[hidden]{display:none}.vd9 i{flex:none;position:relative;display:grid;place-items:center;width:56px;height:44px;border-radius:11px;background:#1A2840 50% 28%/cover}.vd9 i:before{content:"";position:absolute;inset:0;border-radius:11px;background:rgba(6,10,19,.38)}.vd9 i svg{position:relative;width:18px;height:18px;fill:#F3F6FB}.vd9 span{flex:1;min-width:0}.vd9 small{display:block;font-size:13px;line-height:17px;color:#A3AFC0}.vd9 b{display:block;font-size:15px;line-height:20px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vd9 em{flex:none;font-style:normal;font-size:13px;color:#A3AFC0}
 .T .pq .vd9{margin-top:14px}
-.T .inf9{margin:0;padding:16px 0 6px;font-size:12px;line-height:16px;color:#96A2B5}.T .agenda>.inf9{grid-column:1/-1;align-self:end}
+.T .inf9{margin:0;padding:16px 0 6px;font-size:12px;line-height:16px;color:#96A2B5}
+/* 29/12: Agenda, a lista do que vem à esquerda e o calendário à direita */
+.T .agenda{grid-template:"to to" 52px "ls cl" minmax(0,1fr)/minmax(0,1fr) minmax(0,1.1fr);gap:8px 40px}.T .ls{grid-area:ls}.T .cl{grid-area:cl}.mac .agenda{grid-template:"ls cl" minmax(0,1fr)/minmax(0,1fr) minmax(0,1.1fr)}.mac .agenda .topo{display:none}
+.duop .agenda{gap:8px 24px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.T .agenda .nm-g{grid-auto-rows:46px}
+/* as peças do padrão único valem aqui também: o botão neutro da tela larga não pode apagar fundo e fio */
+.T .n-env{background:rgba(214,230,255,.12);border-radius:50%}.T .n-li{border-top:1px solid rgba(200,220,250,.12)}.T :is(.n-sec,.n-qd)+.n-li{border-top:0}.T .n-qd{background:var(--vidro);box-shadow:inset 0 1px 0 rgba(214,230,255,.28)}.T .n-cal .nm-q{box-shadow:inset 0 1px 0 rgba(214,230,255,.28)}.T .n-pg .n-ap{color:#A3AFC0}

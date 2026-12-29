@@ -75,7 +75,10 @@ ${cartao()}
       return `<div class="corpo mesa">${topo()}<div class="li"><div class="dia"><button data-d="1" aria-label="Dia anterior">${IR}</button><h2>${limpo(P.mesaDia())}</h2><button data-d="-1" aria-label="Dia seguinte">${IR}</button></div><div class="rol">${L.map((y, i) => fato(y, i, 1)).join('') || `<p class="c">${limpo(D.semFatos)}</p>`}${INF9}</div></div>
 ${x ? `<div class="le"><i style="background-image:url('${limpo(x.foto)}')"></i><div class="tl"><small>${limpo(x.h)} · ${limpo(x.o)}</small><h1>${limpo(x.t)}</h1>${x.n ? `<div class="n ${x.c || ''}">${limpo(x.n)}</div>` : ''}${x.e ? `<b class="${x.c || ''}">${limpo(x.e[0].toUpperCase() + x.e.slice(1))}</b>` : ''}${x.l && x.l.length ? `<div class="q">${x.l.map(q => `<span><small>${limpo(q[0])}</small><b>${limpo(q[1])}</b></span>`).join('')}</div>` : ''}${x.x ? `<p>${limpo(x.x)}</p>` : ''}<div class="b">${x.video ? `<button class="bt" data-m="${limpo(x.video)}">Ver o vídeo</button>` : x.audio ? `<button class="bt" data-au="${limpo(x.audio)}">Ouvir</button>` : `<button class="bt" data-s="${limpo(x.ch)}">Abrir inteiro</button>`}</div></div></div>` : ''}</div>`;
     };
-    const agenda = () => `<div class="corpo agenda">${topo()}<div class="dg">${P.agenda().map(d => `<div><div class="dh"><b>${d.n}</b><span class="c">${limpo(d.r)}</span></div>${d.l.map(a => `<${a.ch ? `button data-s="${limpo(a.ch)}"` : 'div'} class="ag${a.f ? ' f' : ''}"><span class="k"><span>${limpo(a.h)}</span><span class="${a.c || ''}">${limpo(a.v || '')}</span></span><b>${limpo(a.t)}</b>${a.x ? `<small>${limpo(a.x)}</small>` : ''}</${a.ch ? 'button' : 'div'}>`).join('')}</div>`).join('') || '<p class="c">Nenhum dado marcado para os próximos dias.</p>'}</div>${INF9}</div>`;
+    // 29/12 (Diego): a mesma lista do celular à esquerda e o calendário aberto à direita. O calendário não é refeito a cada cotação
+    let cal = null, calK = '';
+    const agenda = () => `<div class="corpo agenda">${topo()}<div class="ls rol n-pg"><div class="n-tt"><h1>Agenda</h1>${P.temAgenda() ? '<button class="n-env" data-ag-enviar aria-label="Enviar a agenda de hoje">' + P.envN + '</button>' : ''}</div>${P.agenda()}${INF9}</div><div class="cl rol"></div></div>`;
+    const poeCal = () => { const v = T.querySelector('.agenda .cl'), o = P.opcCal(); if (!cal || calK !== o.hoje) { cal = document.createElement('div'); cal.className = 'n-cal'; calK = o.hoje; v.append(cal); SpotCalendario.folha(cal, o); } else v.append(cal); };
     const barra = () => `<nav class="nv">${m === 'mac' ? `<button class="mm" data-a="menu" aria-label="Abrir o menu da Mesa de Câmbio"><img class="m" src="${IMG}marca-mesa.png" alt="Mesa de Câmbio"></button>` : ''}${[...$('nav').querySelectorAll('button:not(.mais5)')].map((b, i) => `<button data-v="${i}" class="${i === aba ? 'on' : ''}"${i === aba ? ' aria-current="page"' : ''}>${b.innerHTML}</button>`).join('')}${m === 'mac' ? `<button class="q" data-a="falar"><img src="${IMG}diego.jpg" alt=""><span>Falar com a Mesa<small>Diego Cordeiro</small></span></button>` : ''}</nav>`;
 
     // valor grande: a frase do cartão encolhe só o necessário para caber em uma linha, como no iPhone
@@ -86,7 +89,7 @@ ${x ? `<div class="le"><i style="background-image:url('${limpo(x.foto)}')"></i><
       if (pl.parentNode !== raiz.querySelector('.app')) raiz.querySelector('.app').insertBefore(pl, $('fl2'));
       T.className = 'T ' + m; const c = aba === 1 ? mesa() : aba === 2 ? agenda() : aba === 3 ? `<div class="corpo plano9">${topo()}<slot></slot></div>` : agora();
       T.innerHTML = lado ? barra() + c : c + barra();
-      if (aba === 3) el.append(pl);
+      if (aba === 3) el.append(pl); if (aba === 2) poeCal();
       T.querySelectorAll('.corpo,.rol').forEach((e, i) => { if (rol[i]) e.scrollTop = rol[i]; });
       const sp = T.querySelector('.sp'); if (sp) spot(sp, 'gl-'); graf(); cabe(); const g = T.querySelector('.gg'); ro.disconnect(); if (g) ro.observe(g);
     };
@@ -100,8 +103,9 @@ ${x ? `<div class="le"><i style="background-image:url('${limpo(x.foto)}')"></i><
       if (de || m) o.mudou(larga);
     };
     T.onclick = e => {
-      const b = e.target.closest('button,[data-fato]'); if (!b) return; const s = b.dataset;
+      const b = e.target.closest('button,[data-fato]'); if (!b || b.closest('.n-cal')) return; const s = b.dataset;
       if (b.hasAttribute('data-p3')) return P.menuGrafico(b, per); if (b.hasAttribute('data-fato')) return P.story(D.fato.ch);
+      if (s.ag3St) return P.story(s.ag3St, 1); if ('agEnviar' in s) return P.enviarAgenda(); if (s.agDia) return P.verCalendario(s.agDia);
       if (s.m) return P.video(s.m); if (s.au) return A.ouvirEste(s.au); if (s.v != null) return A.aba(+s.v); if (s.s) return P.story(s.s);
       if (s.p != null) { per = +s.p; escolheu = true; dedo = null; T.querySelectorAll('[data-p]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); return graf(); }
       if (s.d) { P.mesaAndar(+s.d); lido = 0; return pinta(); }
@@ -112,7 +116,7 @@ ${x ? `<div class="le"><i style="background-image:url('${limpo(x.foto)}')"></i><
     T.addEventListener('pointermove', mexe); T.addEventListener('pointerdown', mexe); ['pointerleave', 'pointerup', 'pointercancel'].forEach(k => T.addEventListener(k, e => { if (dedo != null && (k !== 'pointerup' || e.pointerType !== 'mouse')) { dedo = null; graf(); } }));
     addEventListener('resize', arruma);
     return {
-      ativa: () => !!m && m !== 'duofora', arruma,
+      ativa: () => !!m && m !== 'duofora', arruma, calendario() { cal = null; pinta(); },
       sinc(d) { D = d; if (!escolheu) per = $('g').dataset.aviso && D.semana.length > 2 ? 1 : 0; /* mercado fechado: abre na semana */ const s = JSON.stringify(d) + $('hl').innerHTML + $('hv').getAttribute('aria-label') + $('hf').innerHTML + $('obl').innerHTML; if (!m) return arruma(); if (s !== sig) { sig = s; pinta(); } },
       aba(i) { if (i === aba) return; aba = i; if (i === 1) { lido = 0; P.mesaAndar(0); } pinta(); },
       som(t) { if (t === tocando) return; tocando = t; const b = T.querySelector('.lo [data-a="ouvir"]'); if (b) b.innerHTML = t ? PAUSA + 'Pausar' : TOCAR + 'Ouvir'; }

@@ -22,7 +22,7 @@ for (const T of [[402, 777], [320, 568]]) casos.push(async b => {
 casos.push(async b => {
   const { p, ctx } = await abrir(b, [402, 777], { nome: 'Diego', calmo: 1, hora: '11:00', mexe: so(E1) });
   await p.evaluate(() => document.querySelector('#t-mesa').click()); await p.waitForTimeout(1200);
-  ok(await p.evaluate(() => { const e = document.querySelector('#p-mesa .n-qd'); return !!e && !e.querySelector('.n-gd') && /PCE/.test(e.innerText); }), 'antes do Fechamento, a Expectativa segue no alto da Mesa');
+  ok(await p.evaluate(() => { const e = document.querySelector('#p-mesa .n-qd'); return !!e && !e.querySelector('.n-gd') && /Boletim Focus/.test(e.innerText) && [...document.querySelectorAll('#p-mesa .n-li')].some(l => /^Expectativa do dólar/.test(l.innerText)); }), 'antes do Fechamento, o destaque do dia que já saiu fica no alto e a Expectativa segue na lista (29/12, aprovado)');
   await p.evaluate(() => document.querySelector('#t-agora').click()); await p.waitForTimeout(700);
   await R(p, r => r.querySelector('#ler').click()); await p.waitForTimeout(1300);
   const x = await R(p, r => { const sec = t => { const h = [...r.querySelectorAll('.mi h2.n-sec')].find(e => e.textContent.indexOf(t) === 0), o = []; for (let e = h && h.nextElementSibling; e && e.classList.contains('n-li'); e = e.nextElementSibling) o.push([e.querySelector('.n-t b'), e.querySelector('.n-v b'), e.querySelector('.n-v small'), e.querySelector('.n-t small')].map(x => x ? x.textContent.trim() : '')); return o; }; const m = r.querySelector('.mi'); return { pl: sec('Ontem').map(e => e[0] + e[1]), fi: sec('Hoje').map(e => e[0]), fd: sec('Hoje').map(e => e[3]), bt: [...m.querySelectorAll('#exm,#exe')].map(e => e.textContent).join('|') }; });

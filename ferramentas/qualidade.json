@@ -625,6 +625,8 @@
       "nivel": "critico",
       "area": "telas",
       "web": true
-    }
+    },
+    {"id": "ordem-dia", "nome": "Notícias e Agenda, a regra: próximos dias lidos dos textos, destaque, feriado perto e um dado por linha (29/12)", "cmd": "node ferramentas/teste-ordem-dia.mjs", "nivel": "critico", "area": "dados"},
+    {"id": "noticias-agenda", "nome": "Notícias só com o que saiu e Agenda só com o que vem, sem repetir, com o calendário na Agenda, do iPhone pequeno ao Mac (29/12)", "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-noticias-agenda.js", "nivel": "critico", "area": "telas", "web": true}
   ]
 }
