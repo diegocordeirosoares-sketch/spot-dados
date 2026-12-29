@@ -14,7 +14,7 @@ concurrency:
 jobs:
   relogio:
     runs-on: xcode-27
-    timeout-minutes: 60
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - name: Xcode
@@ -25,7 +25,7 @@ jobs:
           mkdir -p saida
       - name: Contas do relógio
         run: |
-          swiftc ios/Compartilhado/Cotacao.swift ios/RelogioComum/DadosRelogio.swift ios/TesteRelogio/main.swift -o /tmp/teste-relogio
+          swiftc ios/Compartilhado/Cotacao.swift ios/RelogioComum/DadosRelogio.swift ios/RelogioComum/PautaRelogio.swift ios/TesteRelogio/main.swift -o /tmp/teste-relogio
           set -o pipefail; /tmp/teste-relogio | tee saida/contas.txt
       - name: Simulador do Apple Watch
         run: |
@@ -59,10 +59,13 @@ jobs:
             xcrun simctl install "$D" $APP/Watch/SpotRelogio.app
             [ "$T" = 46 ] && { xcrun simctl launch "$D" $W; sleep 12; }
             abrir "$D" $T-1-dolar -exemplo YES -tela 0; abrir "$D" $T-2-valor -exemplo YES -tela 1; abrir "$D" $T-3-porque -exemplo YES -tela 2
+            abrir "$D" $T-10-noticias -exemplo YES -tela 3; abrir "$D" $T-11-agenda -exemplo YES -tela 4
+            for q in cedo feriado longo numero vazio; do abrir "$D" $T-10-noticias-$q -exemplo YES -pauta $q -tela 3; abrir "$D" $T-11-agenda-$q -exemplo YES -pauta $q -tela 4; done
             abrir "$D" $T-4-sem-valor -exemplo YES -semValor YES -tela 1
             abrir "$D" $T-5-mostrador -exemplo YES -mostrador grande; abrir "$D" $T-5-mostrador-pequenas -exemplo YES -mostrador pequenas
             abrir "$D" $T-8-aviso -exemplo YES -aviso YES
             abrir "$D" $T-6-de-verdade -tela 0; sleep 6; foto "$D" $T-6-de-verdade; abrir "$D" $T-7-porque-de-verdade -tela 2
+            abrir "$D" $T-12-noticias-de-verdade -tela 3; abrir "$D" $T-13-agenda-de-verdade -tela 4
           done
           # iPhone e relógio juntos: o que a pessoa anotou chega ao pulso
           I=$(xcrun simctl list pairs -j | python3 -c "import json,sys;print([p['phone']['udid'] for p in json.load(sys.stdin)['pairs'].values() if p['watch']['udid']=='$G'][0])")

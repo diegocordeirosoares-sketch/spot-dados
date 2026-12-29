@@ -175,5 +175,6 @@ Vale para toda tela nova. Não se inventa desenho próprio para uma tela: usa-se
   - "Amanhã" e "Na semana" são lidos dos textos da Mesa. Se o texto do dia não trouxer essas linhas, a aba mostra só hoje e as datas do calendário.
   - O calendário mora na Agenda (chave "Próximos | Calendário"; nas telas largas ele fica aberto à direita). O Plano só aponta para ele.
   - Testes: `ferramentas/teste-ordem-dia.mjs` (a regra) e `ferramentas/teste-noticias-agenda.js` (as telas, com sete momentos reais de dezembro).
+  - No Apple Watch, as telas Notícias e Agenda seguem a mesma regra, escrita em `ios/RelogioComum/PautaRelogio.swift`. Mudou `ordem-dia.js`, `feriados.js`, os juros ou `numeroN`, muda lá também e refaz a resposta guardada com `GRAVAR=1 node ferramentas/teste-relogio-pauta.mjs`; o teste do relógio (`relogio.yml`) exige a mesma resposta do iPhone.
 - **País e número:** o país fica na bandeira e na linha de apoio, não no título. O número do resultado só aparece quando `numeroN` o lê com clareza na frase; projeção nunca vira resultado.
 - **Teste obrigatório:** `ferramentas/teste-padrao-unico.js` abre 21 folhas e as 5 telas de aba e confere tudo isso, com cada texto medido contra a imagem que está atrás dele.

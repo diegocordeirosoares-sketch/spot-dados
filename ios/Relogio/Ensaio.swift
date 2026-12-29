@@ -16,6 +16,33 @@ enum Ensaio {
                            motivo: Motivo(texto: "Confiança do consumidor nos EUA: 92,2, abaixo dos 102 esperados.", em: fato, de: 5.652),
                            audio: URL(string: "https://app.mesadecambio.com.br/audios/20261223-091450.m4a"), audioEm: nil)
         m.agora = m.dia!.em
+        // os momentos das fotos de Agenda e Notícias (dados reais de 29/12/2026 e os casos mais compridos)
+        let k = UserDefaults.standard.string(forKey: "pauta") ?? "meio"
+        let D = { (s: String) in Leitura.data("2026-12-" + s + ":00-03:00")! }
+        func e(_ id: String, _ em: String, _ pais: String, _ t: String, _ pv: String = "", _ fr: String? = nil, _ saiu: String? = nil) -> EventoRelogio {
+            EventoRelogio(id: id, em: D(em), pais: pais, titulo: t, previsao: pv, frase: fr, saiuEm: saiu.map(D))
+        }
+        let caged = [DiaAdiante(data: "2026-12-30", itens: [ItemAdiante(hora: "", nome: "Caged", paises: ["BR"])])]
+        switch k {
+        case "cedo":
+            m.dia!.pauta = Pauta(edicao: "2026-12-29", destaque: "b", eventos: [e("a", "29T08:00", "BR", "IGP-M de dezembro"), e("b", "29T09:00", "BR", "Desemprego (Pnad)", "5,0%")], adiante: caged)
+            m.agora = D("29T07:40")
+        case "feriado":
+            m.dia!.pauta = Pauta(edicao: "2026-12-23", destaque: nil, eventos: [e("a", "23T14:30", "BR", "Fluxo cambial semanal", "", "Saída líquida de US$ 2,84 bilhões na semana", "23T15:10"), e("b", "23T10:30", "US", "Inflação PCE", "", "+0,1% no mês", "23T10:40")], adiante: [])
+            m.agora = D("27T18:00")
+        case "longo":
+            m.dia!.pauta = Pauta(edicao: "2026-12-28", destaque: nil, eventos: [e("a", "28T23:00", "CN", "Varejo, indústria e desemprego"), e("b", "28T08:30", "BR", "Boletim Focus", "", "Projeções quase paradas: dólar perto de R$ 5,68 no fim de 2026 e R$ 5,55 no fim de 2027", "28T09:36")], adiante: [DiaAdiante(data: "2026-12-29", itens: [ItemAdiante(hora: "8h00", nome: "IGP-M", paises: ["BR"])])])
+            m.agora = D("28T18:30")
+        case "numero":
+            m.dia!.pauta = Pauta(edicao: "2026-12-29", destaque: nil, eventos: [e("a", "29T09:00", "BR", "Contas do Governo Central", "", "Déficit de R$ 9,1 bilhões, em linha com o esperado", "29T15:20"), e("b", "29T09:00", "BR", "Desemprego (Pnad)", "", "5,0%, em linha", "29T09:45")], adiante: caged)
+            m.agora = D("29T16:00")
+        case "vazio":
+            m.dia!.pauta = Pauta(edicao: "2026-12-29", destaque: nil, eventos: [], adiante: [])
+            m.agora = D("29T07:10")
+        default:
+            m.dia!.pauta = Pauta(edicao: "2026-12-29", destaque: "b", eventos: [e("a", "29T08:00", "BR", "IGP-M de dezembro", "", "Alta de 0,43% em dezembro", "29T08:11"), e("b", "29T09:00", "BR", "Desemprego (Pnad)", "", "5,0%, em linha com o esperado", "29T09:45"), e("c", "29T09:00", "BR", "Contas do Governo Central")], adiante: caged)
+            m.agora = D("29T10:01")
+        }
         if !UserDefaults.standard.bool(forKey: "semValor") {
             m.meu = MeuValor(["objetivo": "Viagem", "lado": "paga", "valor": 100000.0, "moeda": "USD", "taxaAnotada": 5.732, "anotadaEm": "2026-12-17T10:00:00-03:00", "aviso": 5.78])
         } else { m.meu = MeuValor() }
