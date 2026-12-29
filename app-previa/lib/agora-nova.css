@@ -948,3 +948,6 @@ b,strong{font-weight:500}
 :host .foto[data-f=aeroporto]{background-position:88% 50%;width:86%;opacity:.4}
 /* Plano: os cartões deixam o fundo passar, como o quadro da Agora */
 #plano{--s1:var(--vidro2)}
+
+/* 28/12: Checklist, Compras e Gastos sobem do rodapé; a barra de abas sai de cena e a tela de trás não rola */
+#plano:has(>.vgp9)>.sp3{top:20px;width:58px}#plano:has(>.foc7){overflow:hidden;-webkit-mask-image:none!important;mask-image:none!important}.app:has(#plano>.foc7) nav.vid{opacity:0;pointer-events:none}nav.vid{transition:opacity .2s}
