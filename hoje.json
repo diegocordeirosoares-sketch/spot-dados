@@ -84,7 +84,12 @@
       "tipo": "dados-br",
       "titulo": "Desemprego (Pnad)",
       "descricao": "Taxa de desemprego do trimestre até novembro, divulgada pelo IBGE. Previsão: 5,0%.",
-      "fonte": "IBGE"
+      "fonte": "IBGE",
+      "resultado": {
+        "frase": "Desemprego caiu para 5,0% no trimestre até novembro, em linha com a previsão e na menor taxa da série, iniciada em 2012.",
+        "em": "2026-12-29T09:45:00-03:00",
+        "fonte": "InfoMoney"
+      }
     },
     {
       "id": "a3",
@@ -228,5 +233,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-29T09:05:59-03:00"
+  "atualizadoEm": "2026-12-29T09:45:48-03:00"
 }
