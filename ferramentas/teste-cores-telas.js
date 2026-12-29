@@ -55,6 +55,8 @@ const FALAR = () => { const r = document.querySelector('#ag5').shadowRoot, i = r
     const { p, ctx } = await abrir(comPorta(b), [402, 777], C); await chama(p, TELAS[k]); await p.waitForTimeout(/enviar/.test(k) ? 3500 : /\$pot/.test(k) ? 2300 : 1300);
     // 28/12: com a máquina ocupada a folha ainda subia quando era medida; mede só depois que ela para (no máximo 6 s)
     await Promise.race([p.evaluate(() => Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})))).then(() => {}), new Promise(f => setTimeout(f, 6000))]);
+    // 29/12: a subida da folha podia começar depois da conferência acima (GitHub, "perfil: e-mail"); espera ela ficar no mesmo lugar por 5 medidas seguidas, até 6 s. A exigência é a mesma
+    await p.evaluate(async () => { let igual = 0, antes = ''; for (const fim = performance.now() + 6000; igual < 5 && performance.now() < fim;) { const f = document.querySelector('#folha.aberta .folha'), b = f && f.getBoundingClientRect(), a = b ? [b.top, b.bottom, b.left].join() : ''; igual = a === antes ? igual + 1 : 0; antes = a; await new Promise(z => setTimeout(z, 100)); } });
     const r = await p.evaluate(CONFERE); ok(!r.length && !p.erros.length, k + (r.length ? ': ' + r.slice(0, 4).join('; ') : '') + p.erros.join('|'));
     if (PASTA) { fs.mkdirSync(PASTA, { recursive: true }); await p.screenshot({ path: path.join(PASTA, k.replace(/[^\wÀ-ú]+/g, '-') + '.png') }); } await ctx.close();
   } catch (e) { ok(false, k + ': ' + e.message.split('\n')[0]); } } };
