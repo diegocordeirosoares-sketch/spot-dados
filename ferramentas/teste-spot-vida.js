@@ -1,0 +1,48 @@
+// 29/12/2026 (Diego: "na tela inicial não está aparecendo o aviso (1) ou 2 no mascote sobre atualizações"; "precisa dar mais vida ao mascote"):
+// o número do $pot é a conta dos pontos azuis de Notícias, igual na Agora, no Plano e na tela larga; abrir uma coisa tira só ela; fechar e abrir o app não zera.
+// E a vida dele: os gestos mexem o corpo, assentam no lugar, o desenho não perde peça e quem pede menos movimento vê ele parado.
+// Uso: servidor em http://localhost:8765 e node ferramentas/teste-spot-vida.js
+const { chromium } = require('playwright'), { abrir } = require('./agora-nova-cenario.js');
+let falhas = 0; const ok = (c, m) => { console.log((c ? 'ok    ' : 'FALHA ') + m); if (!c) falhas++; };
+const O = { nome: 'Diego', conta: true, alertas: [5.6], foto: 1, espera: 2500 };
+// n = Agora, w = $pot de Notícias, pontos = pontos azuis de Notícias, l = tela larga
+const le = p => p.evaluate(() => { const r = document.querySelector('#ag5').shadowRoot, L = r.querySelector('#larga'), t = e => e && !e.hidden ? e.textContent : '';
+  return { n: t(r.querySelector('#sp .n5')), plano: t(r.querySelector('.sp3 .n5')), w: t(document.querySelector('.spot-n')), l: L.shadowRoot ? t(L.shadowRoot.querySelector('.sp .n5')) : '', pontos: document.querySelectorAll('#p-mesa .nv').length }; });
+const aba = async (p, i) => { await p.evaluate(i => document.querySelector('#ag5').shadowRoot.querySelectorAll('#nav button')[i].click(), i); await p.waitForTimeout(900); };
+const S = (p, f) => p.evaluate(`(()=>{const r=document.querySelector('#ag5').shadowRoot,q=s=>r.querySelector(s);${f}})()`);
+const volta = async p => { await p.reload(); await p.waitForFunction(() => document.body.classList.contains('ag5')); await p.waitForTimeout(2500); };
+const guarda = (p, deixa) => p.evaluate(deixa => { const k = [...document.querySelectorAll('#p-mesa .nv')].map(e => { const x = e.closest('[data-mesa-item],[data-midia]'); return x.dataset.mesaItem || 'md:' + x.dataset.midia; }); const ja = (JSON.parse(localStorage.getItem('spot-mesa-abertos')) || {}).k || []; localStorage.setItem('spot-mesa-abertos', JSON.stringify({ dia: '2026-12-21', k: ja.concat(k.slice(deixa)) })); }, deixa);
+(async () => {
+  const b = await chromium.launch();
+  const numero = async () => {
+    const { p, ctx } = await abrir(b, [402, 874], O); let x = await le(p); const n0 = x.pontos;
+    ok(n0 > 1 && x.n === String(n0) && x.w === x.n, `Agora: o número do $pot (${x.n}) é a conta dos pontos azuis de Notícias (${n0})`);
+    await aba(p, 4); x = await le(p); ok(x.plano === String(n0), `Plano: o mesmo número (${x.plano})`); await aba(p, 0);
+    const c = await S(p, "const a=q('#sp .n5').getBoundingClientRect(),z=q('#sp-visor')||q('#sp svg'),g=q('#pr').getBoundingClientRect();return{l:a.left,r:a.right,pr:g.right,w:a.width,fs:parseFloat(getComputedStyle(q('#sp .n5')).fontSize)}");
+    ok(c.w >= 16 && c.r <= 402 && c.l > c.pr, `o número tem tamanho para ler (${c.w}px) e não encosta na taxa`);
+    await S(p, "q('#ler').click()"); await p.waitForTimeout(1200); x = await le(p); ok(x.n === String(n0 - 1) && x.pontos === n0 - 1, `tocou em Ler: sai só o que foi lido (${x.n})`);
+    await volta(p); x = await le(p); ok(x.n === String(n0 - 1) && x.pontos === n0 - 1, `fechou e abriu de novo: o número não zera (${x.n}, ${x.pontos} pontos)`);
+    await guarda(p, 2); await volta(p); await S(p, "q('#sp').click()"); await p.waitForTimeout(1500);
+    let v = await p.evaluate(() => { const e = document.querySelector('#p-mesa .nv').getBoundingClientRect(); return e.width > 0 && e.top > 0 && e.bottom < innerHeight; }); ok(v, 'com 2 novidades, tocar no $pot leva a Notícias com a primeira à vista');
+    await guarda(p, 1); await volta(p); await S(p, "q('#sp').click()"); await p.waitForTimeout(1500);
+    v = await p.evaluate(() => { const s = document.querySelector('#ag3-st'); return !!s && s.innerText.trim().length > 20; }); ok(v, 'com 1 novidade, tocar no $pot abre ela direto');
+    await p.keyboard.press('Escape'); await guarda(p, 0); await volta(p); x = await le(p); ok(x.n === '' && x.w === '' && !x.pontos, 'tudo aberto: sem número e sem ponto');
+    ok(!p.erros.length, 'sem erro na página ' + p.erros); await ctx.close();
+  };
+  const larga = async () => { const { p, ctx } = await abrir(b, [1180, 820], O), x = await le(p); ok(x.l && x.l === String(x.pontos), `iPad: o mesmo número (${x.l})`); ok(!p.erros.length, 'iPad sem erro ' + p.erros); await ctx.close(); };
+  const vida = async () => {
+    const { p, ctx } = await abrir(b, [402, 874], O);
+    const r = await p.evaluate(async () => { const pre = 'tv-', d = document.createElement('div'); d.style = 'position:fixed;left:150px;top:300px;width:100px;z-index:9'; const o = document.querySelector('#ag5').shadowRoot.querySelector('#sp svg'), id = o.querySelector('[id$="shell"]').id.slice(0, -5);
+      document.body.append(d); d.append(o.cloneNode(true)); const s = d.firstChild; s.querySelectorAll('[id]').forEach(e => { e.id = e.id.replace(id, pre); }); [...s.querySelectorAll('g')].reverse().forEach(g => { if (!g.id && !g.attributes.length || g.getAttribute('transform') && !g.id && g.querySelector('[id$="eyes"]')) g.replaceWith(...g.childNodes); });
+      const pecas = () => s.querySelectorAll('rect,path,circle,ellipse,text,line,polyline,polygon').length, antes = pecas(), V = SpotVida.ligar(s, pre), W = ms => new Promise(f => setTimeout(f, ms)), max = {};
+      for (const g of ['chega', 'novidade', 'sobe', 'desce', 'toque', 'conta', 'feliz']) { V.gesto(g); let m = 0; for (let i = 0; i < 25; i++) { await W(30); const z = V.medidas(); m = Math.max(m, Math.abs(z.y), Math.abs(z.s) * 100, Math.abs(z.ey) * 20); } max[g] = Math.round(m); await W(500); }
+      V.para({ x: 200, y: 700 }, 900); await W(500); const baixo = V.medidas().ey; V.para({ x: 0, y: 340 }, 900); await W(500); const esq = V.medidas().ex; V.dorme(true); await W(2600); const f = V.medidas(); const fim = { y: Math.abs(f.y), r: Math.abs(f.r), ex: Math.abs(f.ex), ey: Math.abs(f.ey) }; V.fim(); return { antes, depois: pecas(), max, baixo, esq, fim }; });
+    ok(r.antes === r.depois && r.antes > 10, `o desenho oficial não perde nem ganha peça (${r.antes})`);
+    ok(Object.values(r.max).every(v => v >= 5), 'cada gesto mexe de verdade: ' + JSON.stringify(r.max));
+    ok(r.baixo > .6 && r.esq < -.6, `olha para baixo (${r.baixo.toFixed(2)}) e para o lado (${r.esq.toFixed(2)}) de onde está a coisa`);
+    ok(Object.values(r.fim).every(v => v < .1), 'depois do gesto ele volta ao lugar: ' + JSON.stringify(r.fim)); ok(!p.erros.length, 'gestos sem erro ' + p.erros); await ctx.close();
+  };
+  const calmo = async () => { const { p, ctx } = await abrir(b, [402, 874], { ...O, calmo: true }), a = await S(p, "return q('#sp svg').outerHTML"); await p.waitForTimeout(3500); ok(a === await S(p, "return q('#sp svg').outerHTML"), 'menos movimento ligado no iPhone: ele fica parado'); const x = await le(p); ok(x.n === String(x.pontos), 'e o número aparece igual'); await ctx.close(); };
+  await Promise.all([numero(), larga(), vida(), calmo()]); await b.close();
+  console.log(falhas ? falhas + ' falha(s)' : 'TUDO CERTO'); process.exit(falhas ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

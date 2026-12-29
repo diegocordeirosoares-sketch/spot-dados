@@ -4017,3 +4017,5 @@ body.em-web.ag5 .popup-header:after{display:none}
 /* o texto que rola some antes do cabeçalho e antes da barra das abas, sem corte */
 body.ag5 #rolagem{-webkit-mask-image:linear-gradient(transparent,#000 24px);mask-image:linear-gradient(transparent,#000 24px)}
 @media (max-width:599px){body.ag5:not(.ag5-fora) #rolagem{-webkit-mask-image:linear-gradient(transparent,#000 24px calc(100% - 104px),transparent calc(100% - 66px));mask-image:linear-gradient(transparent,#000 24px calc(100% - 104px),transparent calc(100% - 66px))}}
+/* 29/12: a vida do $pot vem de lib/spot-vida.js; as animações em laço saem dele */
+body.ag5 .sw-botao:has(svg.vida),body.ag5 .sw-botao svg.vida .spot-antena,body.ag5 .sw-botao svg.vida [id$="ears"],body.ag5 .sw-botao svg.vida .spot-olhos,body.ag5 .sw-botao svg.vida .spot-casco{animation:none!important}

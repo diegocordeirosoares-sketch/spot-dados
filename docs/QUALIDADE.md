@@ -175,5 +175,9 @@ Vale para toda tela nova. Não se inventa desenho próprio para uma tela: usa-se
   - "Amanhã" e "Na semana" são lidos dos textos da Mesa. Se o texto do dia não trouxer essas linhas, a aba mostra só hoje e as datas do calendário.
   - O calendário mora na Agenda (chave "Próximos | Calendário"; nas telas largas ele fica aberto à direita). O Plano só aponta para ele.
   - Testes: `ferramentas/teste-ordem-dia.mjs` (a regra) e `ferramentas/teste-noticias-agenda.js` (as telas, com sete momentos reais de dezembro).
+- **O número e a vida do $pot** (29/12, versão de teste, à espera do OK do Diego):
+  - O número é a conta dos pontos azuis de Notícias (`novasN()` em `painel.js`), o mesmo na Agora, no Plano, em Notícias e na tela larga. Abrir uma coisa tira só ela. Nunca criar uma segunda conta.
+  - Todo gesto quer dizer alguma coisa (chegou, saiu novidade, a taxa andou, está mostrando algo). Nada de balanço sem motivo. O motor é `app-previa/lib/spot-vida.js` e só mexe peças do desenho oficial.
+  - Quem pede menos movimento no aparelho vê ele parado. Teste: `ferramentas/teste-spot-vida.js`.
 - **País e número:** o país fica na bandeira e na linha de apoio, não no título. O número do resultado só aparece quando `numeroN` o lê com clareza na frase; projeção nunca vira resultado.
 - **Teste obrigatório:** `ferramentas/teste-padrao-unico.js` abre 21 folhas e as 5 telas de aba e confere tudo isso, com cada texto medido contra a imagem que está atrás dele.
