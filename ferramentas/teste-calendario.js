@@ -24,7 +24,7 @@ const R = "const r=document.querySelector('#ag5').shadowRoot,q=s=>r.querySelecto
   await Promise.all([
     um('iPhone', [402, 777], { conta: true }, async p => {
       ok(!await ev(p, "return !!q('.nm-q')") && /51 dias úteis/.test(await ev(p, "return q('#plv').innerText")), 'o plano da pessoa não tem o calendário dentro, e a contagem mostra os dias úteis');
-      ok(/Até lá, 2 feriados no Brasil e 3 decisões de juros/.test(await ev(p, "return q('#plano').innerText")), 'o plano só aponta para o calendário'); await toca(p, '[data-cal]', 500);
+      ok(/Datas até [^\n]+\n+2 feriados no Brasil e 3 decisões de juros/.test(await ev(p, "return q('#plano').innerText")), 'o plano só aponta para o calendário'); await toca(p, '[data-cal]', 500);
       ok(await titulo(p) === 'Janeiro 2027' && !await ev(p, "return !!q('.bi7')||/viagem/i.test(q('#plano').innerText)"), 'na última semana sem nada marcado abre o mês seguinte; nada do plano da pessoa entra aqui');
       igual(await linhas(p), ['Ano-Novo Sem câmbio no Brasil e lá fora 1 sex', 'Martin Luther King Crédito nos EUA pode atrasar 18 seg', 'Juros: Copom e Fed Dólar pode oscilar mais 27 qua'], 'janeiro: cada linha diz o nome, o que muda para o cliente e o dia');
       ok(await bandeiras(p, '2027-01-01') === 2 && /\+2/.test(await txt(p, dia('2027-01-01'))) && await bandeiras(p, '2027-01-18') === 1 && /%/.test(await txt(p, dia('2027-01-27'))) && await bandeiras(p, '2027-01-27') === 2 && !await bandeiras(p, '2027-01-19'), 'bandeira em todo dia de feriado e de juros; no máximo duas, e o resto em número');

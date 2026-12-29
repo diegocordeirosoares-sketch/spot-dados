@@ -619,9 +619,9 @@
       "web": true
     },
     {
-      "id": "fundo-paineis",
-      "nome": "Fundo dos painéis aprovado em 29/12: vidro nas tarefas curtas, foto em tela cheia no Meu objetivo e no áudio, e todo texto legível contra o fundo que tem atrás",
-      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-fundo-paineis.js",
+      "id": "padrao-unico",
+      "nome": "Padrão único aprovado em 29/12: uma folha, uma linha de lista, uma ordem de letras, um botão azul por tela, o mesmo topo em todas as abas e todo texto legível contra o fundo que tem atrás",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-padrao-unico.js",
       "nivel": "critico",
       "area": "telas",
       "web": true

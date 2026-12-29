@@ -1797,7 +1797,7 @@
     { alvo: '#p-mesa .mesa-cards', aba: 'mesa', t: 'A Mesa', x: 'Os vídeos do Diego, o fato que mais mexeu em cada dia e tudo o que passou no app. Em cada linha, a seta envia como imagem.' },
     { alvo: '#p-vem .ag.prox, #p-vem .ag', aba: 'vem', t: 'Vem aí', x: 'A agenda dos próximos dados, com a hora de Brasília e quanto falta. Fica no meu menu.' },
     { alvo: '#leitura', aba: 'vem', t: 'Leitura do Diego', x: 'O que o Diego vai acompanhar no dia, em texto e, quando tem, em áudio.' },
-    { alvo: '#p-consulta .sec-h', aba: 'consulta', t: 'Consultas', x: 'Fechamento do dólar, PTAX, euro e Ibovespa. Toque na data para ver outros dias, inclusive a PTAX de hoje. Também fica no meu menu.' },
+    { alvo: '#p-consulta :is(.sec-h, .n-sec)', aba: 'consulta', t: 'Consultas', x: 'Fechamento do dólar, PTAX, euro e Ibovespa. Toque na data para ver outros dias, inclusive a PTAX de hoje. Também fica no meu menu.' },
     { alvo: '#termometros', aba: 'consulta', t: 'No Radar', x: 'EWZ, DXY e o que mais mexe lá fora, atualizando ao longo do dia. Toque em cada um e eu explico.' },
     { alvo: '.pane:not([hidden]) .quem-rodape', aba: 'consulta', t: 'Falar com a Mesa', x: 'Aqui você fala com o Diego e a equipe pelo WhatsApp, para tirar dúvidas. Fale com a Mesa para assessorar você na sua operação.' },
     { alvo: '.marca-bt', aba: 'agora', t: 'Menu da Mesa', x: 'Toque na marca ou deslize a tela para a direita: abre seu perfil, os alertas, seu lado, os vencimentos e o contato da Mesa.' },
@@ -3026,7 +3026,8 @@
     }
     var fd = estado.fechDia && guard[estado.fechDia] ? estado.fechDia : datas[0];
     var fe = (fd && guard[fd]) || d.fechamento || { itens: [] }, te = d.termometros || { itens: [] };
-    var html = blocoAviso(d) + (AG5 ? '<h1 class="sec">Cotações</h1><p class="sub">Fechamento, PTAX, o radar do dia e os juros</p>' : '<h1 class="sec">Consulta</h1><p class="sub">Cotações e indicadores de referência</p>') + '<div class="duas"><div>' +
+    if (AG5 && !VERSAO_DIEGO) return renderCotacoesN(d, fe, te, datas, hj);
+    var html = blocoAviso(d) + '<h1 class="sec">Consulta</h1><p class="sub">Cotações e indicadores de referência</p>' + '<div class="duas"><div>' +
       '<div class="sec-h"><h2>Fechamento</h2>' + seletorData(datas, fe.data, hj) + '</div>' + (fe.aviso ? '<p class="fech-aviso">' + esc(fe.aviso) + '</p>' : '') + '<div class="linhas">';
     fe.itens.filter(visivel).forEach(function (it, i) { html += linha(it, i === 0); });
     html += '</div>';
@@ -3048,9 +3049,6 @@
       fe.itens.concat(te.itens).forEach(function (it) { if (it.falta) obs.push(it.nome + ': ' + it.falta); });
       html += '<div class="obs"><h3>Observações · só para o Diego</h3><ul>' + obs.map(function (o) { return '<li>' + esc(o) + '</li>'; }).join('') + '</ul></div>';
     }
-    // 27/12 (Diego): Selic e Fed, que na loja ficam no alto da Agora, tinham sumido da versão nova
-    if (AG5) { var JR = jurosAtuais(), ds = function (o) { return o && o.desde ? 'Desde ' + o.desde.slice(8, 10) + '/' + o.desde.slice(5, 7) + '/' + o.desde.slice(0, 4) : 'Taxa atual'; }, jl = function (p, n, x, v) { return '<div class="lin"><span class="fl">' + iconePais(p) + '</span><div><b>' + n + '</b><small>' + x + '</small></div><div class="val"><b>' + esc(v) + '</b></div></div>'; };
-      html += '<div class="sec-h" id="juros"><h2>Juros</h2></div><div class="linhas">' + jl('BR', 'Selic', ds(EXTRA.juros && EXTRA.juros.selic), JR.selic) + jl('US', 'Fed', ds(EXTRA.juros && EXTRA.juros.fed), JR.fed) + '</div>'; }
     html += RODAPE + '</div></div>';
     pn.innerHTML = telaUSD(html);
     if (tinhaVolta) pn.insertAdjacentElement('afterbegin', tinhaVolta);
@@ -4614,7 +4612,108 @@
   }
   // a frase do dia, nas palavras do próprio Fechamento ("Em uma frase")
   function fraseFechamento(t) { var m = /^\s*\*?Em uma frase:?\*?:?\s*(.+)$/im.exec(String(t && t.texto || '')); return m ? maiuscula(semEmoji(m[1].replace(/[*_]/g, ''))) : ''; }
+  // ---------- Notícias, Agenda e Cotações no padrão único (29/12, aprovado pelo Diego) ----------
+  // O mesmo topo, um quadro só no destaque e a mesma linha de lista das outras telas (lib/padrao.css).
+  function banN(cod) { cod = cod === 'USBR' ? 'US' : cod; return bandeira(cod, 28).replace('class="flag"', 'class="n-ban"').replace('0 0 30 20', (cod === 'US' ? 0 : 5) + ' 0 20 20').replace(/ height="\d+"/, ' height="28"'); }
+  var EU_N = '<img src="imagens/diego.jpg" alt="">', PLAY_N = '<u class="n-pl"><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor" aria-hidden="true"><path d="M1 1.2v11.6L11 7z"/></svg></u>';
+  function topoN(t, d, volta) { return '<div class="n-tt">' + (volta ? '<button type="button" class="n-vt" data-sub-volta aria-label="Voltar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>' : '') + '<h1>' + t + '</h1>' + (d || '') + '</div>'; }
+  function novoN(k) { return k && abertosMesa().k.indexOf(k) < 0 ? '<i class="nv" aria-label="ainda não visto"></i>' : ''; }
+  function horaN(iso) { return horaDe(iso).replace(/h00$/, 'h'); }
+  function paisN(cod) { return cod === 'EU' ? 'zona do euro' : PAIS[cod] || ''; }
+  // o país já está na bandeira: "EUA: vendas no varejo" vira "Vendas no varejo"
+  function semPaisN(t, cod) { t = semEmoji(String(t || '')); return cod ? maiuscula(t.replace(/^(zona do euro|eua|estados unidos|brasil|china|alemanha)\s*:\s*/i, '')) : t; }
+  // O número principal de um resultado e como ele veio, tirados da frase. Sem certeza, não mostra número nenhum
+  // (a frase inteira continua nos Stories). Nunca inventa: só copia o que está escrito.
+  function numeroN(frase) {
+    var fr = String(frase || '').replace(/[*_]/g, '').trim(), a = fr.split(/;|\.\s/)[0], N = '[-−+]?\\d+(?:[.,]\\d+)*', m, v = '';
+    var neg = /^(?:\S+\s+){0,3}?(queda|ca[ií]\S*|recu\S*|baixa)(?=\s)/i, pos = /^(?:\S+\s+){0,3}?(alta|sub\S*|avan\S*|cresc\S*)(?=\s)/i;
+    if (/^\D*(?:proje[çc]|meta )/i.test(a)) return null; // projeção não é resultado
+    if ((m = new RegExp('^(super[áa]vit|saldo positivo|entrada(?: l[íi]quida)?|d[ée]ficit|sa[íi]da(?: l[íi]quida)?)(?: de)? (US\\$|R\\$) (' + N + ') (bilh|milh)', 'i').exec(a))) v = (/^(d|sa[íi]da)/i.test(m[1]) ? '−' : '+') + m[2] + ' ' + m[3] + (m[4].toLowerCase() === 'bilh' ? ' bi' : ' mi');
+    else if ((m = new RegExp('^(' + N + '%?)( mil(?:h[õo]es)?)?(?=[\\s,.]|$)').exec(a))) v = m[1] + (m[2] || '');
+    else if ((m = new RegExp('^est[áa]vel\\b.*\\((' + N + '%)\\)', 'i').exec(a))) v = m[1];
+    else if ((neg.test(a) || pos.test(a)) && (m = new RegExp('^\\D{0,40}?(?:' + N + '[^,(]{0,24}, )?para (' + N + '%?)(?: a (' + N + '%))?', 'i').exec(a))) v = m[1] + (m[2] ? ' a ' + m[2] : '');
+    else if ((neg.test(a) || pos.test(a)) && (m = new RegExp('^\\D*?(?:-\\d+\\D+?)?(' + N + '%)').exec(a)) && m[0].length < 48) v = (neg.test(a) ? '−' : '+') + m[1].replace(/^[-−+]/, '');
+    else if ((m = new RegExp('^[^,(]{0,34}?(?:mantida em|em|de) (' + N + '%)', 'i').exec(a))) v = m[1];
+    if (!v) return null;
+    var c = /\b(acima|abaixo)\s+d[aoe]s?\s+[^;]{0,40}?(?:espera|proje|previs|consenso|estim)/i.exec(a), s = c ? c[1].toLowerCase() : /em linha|dentro d[ao]|como esperado/i.test(a) ? 'em linha' : '';
+    if (!s && (m = new RegExp('mercado esperava[^;.]*?para (' + N + ')', 'i').exec(fr))) { var n = function (x) { return parseFloat(x.replace('−', '-').replace(/[^\d,-]/g, '').replace(',', '.')); }, d = n(v) - n(m[1]); s = d > 0 ? 'acima' : d < 0 ? 'abaixo' : 'em linha'; }
+    return { v: v.replace(/^-/, '−'), s: s };
+  }
+  function valorN(ev) { var q = ev && ev.resultado && numeroN(ev.resultado.frase); return q ? { v: esc(q.v), w: q.s } : {}; }
+  // o título da Expectativa: "8h25 · Boletim Focus" vira "Destaque do dia: Boletim Focus às 8h25"
+  function destaqueN(x) { var m = /^(\d{1,2}h\d{0,2})\s*·\s*(.+)$/.exec(x || ''); return !x ? 'O que esperar do dólar hoje' : 'Destaque do dia: ' + (m ? m[2] + (/^1h/.test(m[1]) ? ' à ' : ' às ') + m[1] : x); }
+  function renderNoticiasN(d) {
+    var p = $('#p-mesa'); if (!p) return;
+    var dm = diasDaMesaAg3(d), dias = dm.dias, dia = dm.dia, hj = dia === hojeBR(), i = dias.map(function (x) { return x.data; }).indexOf(dia), nv = function (k) { return hj ? novoN(k) : ''; };
+    var sl = slidesMesaAg3(dia).filter(function (y) { return !y.analise; }), ex = null, fc = null, md = [];
+    sl.forEach(function (it) { it.ln = linhaMesaAg3(it); if (it.ln && it.ln.exp) ex = it; if (it.midia) md.push(it); });
+    // o quadro do alto é o mais recente: depois do Fechamento é ele; a Expectativa desce para a lista
+    sl.forEach(function (it) { if (!it.ln || !it.ln.t || it.ln.t.tipo !== 'fechamento') return; var q = fechamentoDoTexto(it.ln.t, dia, horaDe(it.em)); if (q) { fc = q; ex = it; } });
+    var pp = F.partesBR(dia + 'T12:00:00-03:00'), dd = dia.slice(8, 10) + '/' + dia.slice(5, 7), seta = function (x, a, r) { return '<button type="button" data-mesa-ir="' + (x ? x.data : '') + '"' + (x ? '' : ' disabled') + ' aria-label="' + r + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + a + '"/></svg></button>'; };
+    var html = topoN('Notícias', '<span class="n-dia">' + seta(dias[i + 1], 'M15 5l-7 7 7 7', 'Dia anterior') + '<b>' + (hj ? 'Hoje' : maiuscula(pp.weekday.replace('-feira', '').slice(0, 3))) + ', ' + dd + '</b>' + seta(dias[i - 1], 'M9 5l7 7-7 7', 'Próximo dia') + '</span>');
+    var at = function (it) { return 'data-ag3-st="' + esc(it.chave) + '" data-ag3-dia="' + dia + '" data-mesa-item="' + esc(it.chave) + '"'; };
+    if (ex) {
+      var ft = null; try { ft = fotoDaChave(ex.chave); } catch (z) {}
+      html += '<button type="button" class="n-qd cf" ' + at(ex) + '><i class="n-qf" aria-hidden="true" style="background-image:url(&quot;' + esc((ft && ft.url) || 'imagens/atalho-nota.jpg') + '&quot;)"></i><small>' + nv(ex.chave) + esc(horaDe(ex.em)) + (fc ? ', fechamento do câmbio' : ', expectativa do dólar') + '</small>' +
+        (fc ? '<b class="n-gd ' + fc.cor + '">' + esc(triVar(fc.num, fc.cor)) + (fc.selo ? '<em>' + esc(fc.selo === 'Andando de lado' ? 'De lado' : fc.selo) + '</em>' : '') + '</b><span>Fechou em ' + esc(fc.cotacao) + (fc.ontem ? ', antes ' + esc(fc.ontem) : '') + '</span>' + (fraseFechamento(ex.ln.t) ? '<p>' + esc(fraseFechamento(ex.ln.t)) + '</p>' : '')
+          : '<strong>' + esc(destaqueN(expectativaDoTexto(ex.ln.t.texto).destaque)) + '</strong>') + '</button>';
+    }
+    md.forEach(function (it) { var m = it.midia; html += linhaN({ c: 'n-md', i: '<img src="' + esc(m.capa || 'imagens/diego.jpg') + '" alt="">', t: esc(it.ln.tit), s: nv('md:' + m.id) + esc(horaDe(m.em)) + (m.v ? ', vídeo do Diego' : '') + (m.dur ? ', ' + esc(m.dur) : ''), f: PLAY_N, a: 'data-midia="' + esc(m.id) + '"' }); });
+    // tudo do dia, do mais novo ao mais cedo; o que está no alto fica fora
+    var lin = sl.filter(function (it) { return it !== ex && !it.midia && it.ln; }).sort(function (a, b) { return new Date(b.em || 0) - new Date(a.em || 0); }), x = diaDaChave(dia), ag = (x && x.d.agenda) || [];
+    html += secN('Fatos do dia', lin.length + (lin.length === 1 ? ' item' : ' itens')) + (lin.length ? lin.map(function (it) {
+      var ev = !it.ln.t && ag.filter(function (e) { return 'ft:' + dia + ':' + e.id === it.chave; })[0], pa = ev && ev.pais, q = valorN(ev), dot = nv(it.chave);
+      return linhaN({ c: dot ? 'n-nv' : '', i: it.ln.t ? EU_N : pa ? banN(pa) : icN('nota'), t: esc(semPaisN(it.ln.tit, pa).replace(/\s+-\s+\d{2}\/\d{2}(?=\s|$)/, '')), s: dot + esc([it.em ? horaDe(it.em) : '', pa ? paisN(pa) : it.ln.tag].filter(Boolean).join(', ')), v: q.v, w: q.w, a: at(it) });
+    }).join('') : '<p class="n-ap">Nada marcado neste dia.</p>') + LINHA_COT + RODAPE;
+    var rl = $('#rolagem'), y0 = rl && !p.hidden ? rl.scrollTop : 0;
+    p.innerHTML = '<div class="n-pg">' + telaUSD(html) + '</div>'; if (y0) rl.scrollTop = y0;
+    if (EM_WEB) setTimeout(guiaMesa, 0);
+  }
+  function renderAgendaN(d) {
+    var agora = agoraRef(d), hojeISO = F.dataISO(agora.toISOString()), sl = slidesAgendaAg3(d, 40), pr = proximoDia(d), dd = hojeData(d);
+    var ag = (d.agenda || []).slice().sort(function (a, b) { return new Date(b.em) - new Date(a.em); }), feitos = ag.filter(function (e) { return F.dataISO(e.em) === hojeISO && (e.resultado || new Date(e.em) <= agora); });
+    function dia(iso) { var n = Math.round((new Date(iso + 'T12:00:00-03:00') - new Date(hojeISO + 'T12:00:00-03:00')) / 864e5); return n === 0 ? 'hoje' : n === 1 ? 'amanhã' : F.partesBR(iso + 'T12:00:00-03:00').weekday.replace('-feira', ''); }
+    var quadro = function (s, t, x, a) { return '<' + (a ? 'button type="button"' : 'div') + ' class="n-qd" ' + (a || '') + '><small>' + esc(s) + '</small><strong>' + esc(t) + '</strong>' + (x ? '<p>' + esc(x) + '</p>' : '') + '</' + (a ? 'button' : 'div') + '>'; };
+    var html = topoN('Agenda', '<small>Brasília</small>') + blocoAviso(d), semCab = function (s) { return 'data-ag3-st="' + esc(s.k) + '" data-ag3-ag="1"'; };
+    if (sl.length) {
+      var e0 = sl[0].ev, d0 = F.dataISO(e0.em);
+      html += quadro('Próximo, ' + (d0 === hojeISO ? (contagem(new Date(e0.em) - agora) || 'hoje').replace(/^E/, 'e') : dia(d0)), semPaisN(e0.tit, e0.pais) + (/^1h/.test(horaN(e0.em)) ? ' à ' : ' às ') + horaN(e0.em), e0.desc, semCab(sl[0]));
+      var gr = {}, ord = []; sl.slice(1).forEach(function (s) { var k = F.dataISO(s.ev.em); if (!gr[k]) { gr[k] = []; ord.push(k); } gr[k].push(s); });
+      ord.forEach(function (k) { html += secN(k === hojeISO ? 'Ainda hoje' : maiuscula(dia(k)), gr[k].length + (gr[k].length === 1 ? ' evento' : ' eventos')) + gr[k].map(function (s) { var e = s.ev, pa = e.pais || 'BR'; return linhaN({ i: banN(pa), t: esc(semPaisN(e.tit, e.pais)), s: esc(maiuscula(paisN(pa))), v: esc(horaDe(e.em)), a: semCab(s) }); }).join(''); });
+    } else if (pr && pr.itens.length) {
+      html += quadro('Próximo, ' + dia(pr.data), pr.itens[0].nome, 'Da agenda do Fechamento de ' + (dd === hojeISO ? 'hoje' : diaCurtoAg5(dd)) + '. A agenda completa do dia sai cedo, na página das 6h.') +
+        (pr.itens.length > 1 ? secN(maiuscula(dia(pr.data)), '') + pr.itens.slice(1).map(function (x) { return linhaN({ i: icN('cal'), t: esc(x.nome), v: esc(x.hora || ''), f: 0 }); }).join('') : '');
+    } else html += quadro('Próximo', 'Nada mais na agenda por enquanto', 'A agenda do próximo dia sai cedo, na página das 6h.');
+    if (feitos.length) html += secN('Já divulgados', feitos.filter(function (e) { return e.resultado; }).length + ' de ' + feitos.length) + feitos.map(function (e) {
+      var k = 'ft:' + dd + ':' + e.id, dot = e.resultado && dd === hojeBR() ? novoN(k) : '', q = e.resultado ? valorN(e) : { w: 'aguardando' }, pa = e.pais;
+      return linhaN({ c: 'feito' + (dot ? ' n-nv' : ''), i: pa ? banN(pa) : icN('nota'), t: esc(semPaisN(e.titulo, pa)), s: dot + esc(horaDe(e.em) + (pa ? ', ' + paisN(pa) : '')), v: q.v, w: q.w, a: 'data-ag3-st="' + esc(k) + '" data-ag3-dia="' + dd + '"' });
+    }).join('');
+    $('#p-vem').innerHTML = '<div class="n-pg">' + telaUSD(html + LINHA_COT + RODAPE_ABA) + '</div>';
+    if (EM_WEB) setTimeout(guiaMesa, 0);
+  }
+  // Cotações: o que é cada indicador, em poucas palavras; a hora ou a data entra só quando diz algo que o título da parte não diz
+  var OQUE_N = { ptax: 'Venda', ptaxeur: 'Venda', ibov: 'Pontos', ewz: 'Brasil em Nova York', eem: 'Emergentes em Nova York', dxy: 'Dólar no mundo', ust10: 'Juros dos EUA', nqf: 'Bolsa dos EUA', esf: 'Bolsa dos EUA' };
+  function cotacaoN(it, rad) {
+    var v = valorItem(it), pc = it.variacaoPct, cor = sinalItem(it), dt = String(it.detalhe || ''), s = OQUE_N[it.id] || '';
+    if (it.minima != null && it.maxima != null) s = 'Mín ' + F.num(it.minima, 3) + ', máx ' + F.num(it.maxima, 3);
+    else if (rad && dt && !/^(agora|às \d)/i.test(dt)) s = /em Nova York$/i.test(dt) ? (/^Pregão/i.test(dt) ? s : dt) : s ? s + ', ' + dt.charAt(0).toLowerCase() + dt.slice(1) : dt;
+    else if (!rad && /^ptax/.test(it.id) && /\d{2}\/\d{2}$/.test(dt)) s += ', ' + dt.slice(-5); // a PTAX diz de que dia é
+    else if (!s) s = dt.replace(/\s*·\s*\d{2}\/\d{2}$/, '');
+    var w = pc == null ? '' : pc === 0 ? 'estável' : '<em class="' + cor + '">' + F.pct(pc, true) + '</em>';
+    if (v == null) { v = w; w = ''; } if (!v) w = it.grupo === 'agenda' ? (antesNY() ? 'abre às ' + aberturaNY().txt : 'sem número') : 'não encontrado';
+    return linhaN({ i: banN(it.pais), t: esc(it.nome), s: esc(s), v: v ? (/^</.test(v) ? v : esc(v)) : '', w: w, f: 0 });
+  }
+  function renderCotacoesN(d, fe, te, datas, hj) {
+    var vis = te.itens.filter(visivel).map(radarVivo), vivo = vis.some(function (x) { return x.detalhe === 'Agora'; }), h0 = vis.map(function (x) { return /^às (\d{1,2}h\d*)/i.exec(x.detalhe || ''); }).filter(Boolean)[0];
+    var html = topoN('Cotações', '', 1) + blocoAviso(d) + '<div class="n-dois"><div>' + secN('Fechamento', '').replace('</h2>', seletorData(datas, fe.data, hj) + '</h2>') + (fe.aviso ? '<p class="n-ap">' + esc(fe.aviso) + '</p>' : '') + fe.itens.filter(visivel).map(function (it) { return cotacaoN(it); }).join('') +
+      '</div><div>' + secN('No radar', vivo ? 'agora' : h0 ? 'às ' + h0[1] : 'hoje cedo').replace('<h2', '<h2 id="termometros"') + vis.filter(function (x) { return x.grupo === 'agenda'; }).concat(vis.filter(function (x) { return x.grupo !== 'agenda'; })).map(function (it) { return cotacaoN(it, 1); }).join('');
+    var JR = jurosAtuais(), ds = function (o) { return o && o.desde ? 'Desde ' + o.desde.slice(8, 10) + '/' + o.desde.slice(5, 7) + '/' + o.desde.slice(0, 4) : 'Taxa atual'; }, J = EXTRA.juros || {};
+    html += secN('Juros', 'ao ano').replace('<h2', '<h2 id="juros"') + linhaN({ i: banN('BR'), t: 'Selic', s: ds(J.selic), v: esc(JR.selic), f: 0 }) + linhaN({ i: banN('US'), t: 'Fed', s: ds(J.fed), v: esc(JR.fed), f: 0 }) + '</div></div>';
+    if (fe.itens.some(function (it) { return it.minima != null; })) html += '<p class="n-ap n-pe">Mínima e máxima vêm das cotações registradas com horário. Entre um ponto e outro o dólar pode ter ido mais longe.</p>';
+    $('#p-consulta').innerHTML = '<div class="n-pg">' + telaUSD(html + RODAPE) + '</div>';
+  }
   function renderMesa3(d) {
+    if (AG5) return renderNoticiasN(d);
     var p = $('#p-mesa'); if (!p) return;
     var dm = diasDaMesaAg3(d), dias = dm.dias, dia = dm.dia, x = dias.filter(function (y) { return y.data === dia; })[0], s = (x && x.d && x.d.serie) || [];
     var sl = slidesMesaAg3(dia).filter(function (y) { return !y.analise; }), html = mesaTopo2(d, dias, dia); // a resposta do "Por que mexeu?" mora na Agora e no Story
@@ -4667,6 +4766,7 @@
     if (EM_WEB) setTimeout(guiaMesa, 0);
   }
   function renderVem3(d) {
+    if (AG5) return renderAgendaN(d);
     var agora = agoraRef(d), hojeISO = F.dataISO(agora.toISOString());
     var sl = slidesAgendaAg3(d, 40), ag = (d.agenda || []).slice().sort(function (a, b) { return new Date(a.em) - new Date(b.em); });
     var feitos = ag.filter(function (e) { return F.dataISO(e.em) === hojeISO && (e.resultado || new Date(e.em) <= agora); }).reverse();
@@ -5564,7 +5664,7 @@
     });
     if (EM_WEB) {
       document.body.classList.toggle('na-sub', !!DENTRO_DO_SPOT[aba]); document.body.classList.toggle('na-vem', aba === 'vem');
-      var pn = $('#p-' + aba), vb = pn && pn.querySelector('.sub-volta');
+      var pn = $('#p-' + aba), vb = pn && pn.querySelector('[data-sub-volta]');
       if (DENTRO_DO_SPOT[aba] && pn && !vb) pn.insertAdjacentHTML('afterbegin', '<button type="button" class="sub-volta" data-sub-volta><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Voltar</button>');
     }
     $('#rolagem').scrollTop = 0;
@@ -5809,6 +5909,7 @@
   // esquerda, X à direita e a seta só quando veio de outra. O desenho está em lib/padrao.css; aqui só o topo é arrumado.
   var SETA_N = '<svg class="n-s" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
   var IC_N = { pes: '<circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-4 2.8-6 7-6s7 2 7 6"/>', gente: '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-4 2.5-6 6-6s6 2 6 6M18 8v6M15 11h6"/>', mail: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/>', fone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A15 15 0 0 1 4 5a1 1 0 0 1 1-1z"/>' };
+  IC_N.nota = '<path d="M5 4h11v16H7a2 2 0 0 1-2-2zM16 9h3v9a2 2 0 0 1-2 2M8 8h5M8 12h5M8 16h3"/>'; IC_N.cal = '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>'; IC_N.bar = '<path d="M5 20v-7M10 20V9M15 20v-9M20 20V5"/>';
   function icN(k) { return '<svg class="n-ic" viewBox="0 0 24 24" aria-hidden="true">' + IC_N[k] + '</svg>'; }
   // uma linha de lista: i desenho, t título, s apoio, v valor, w apoio do valor, f fim (sem f, a seta; 0, nada), a atributos, g elemento
   function linhaN(o) {
@@ -5816,6 +5917,7 @@
     return '<' + g + (g === 'button' ? ' type="button"' : '') + ' class="n-li' + (o.c ? ' ' + o.c : '') + '" ' + (o.a || '') + '>' + (o.i ? '<span class="n-i">' + o.i + '</span>' : '') + '<span class="n-t"><b>' + o.t + '</b>' + (o.s ? '<small>' + o.s + '</small>' : '') + '</span>' +
       (o.v || o.w ? '<span class="n-v">' + (o.v ? '<b>' + o.v + '</b>' : '') + (o.w ? '<small>' + o.w + '</small>' : '') + '</span>' : '') + (o.f === 0 ? '' : o.f || SETA_N) + (o.x || '') + '</' + g + '>';
   }
+  var LINHA_COT = '<div class="n-fim">' + linhaN({ i: icN('bar'), t: 'Cotações de referência', s: 'Fechamento, PTAX, radar e juros', a: 'data-ir-consulta' }) + '</div>';
   function secN(t, d) { return '<h2 class="n-sec">' + t + (d ? '<small>' + d + '</small>' : '') + '</h2>'; }
   function noPadrao() { return document.body.classList.contains('ag5'); }
   function topoPadrao(fo) {
@@ -8307,8 +8409,10 @@
     if (estado.aba === 'agora' && guiaAgora) { var cr = document.querySelector('#conversa .cv-linha .cv-rot'); return cr && aVista(cr, 30) ? { el: cr, tipo: 'agora' } : null; }
     // 21/12 (Diego): na Mesa e na Agenda novas, o $pot vai à 1ª linha ainda não vista (bolinha azul); ao ver, passa à próxima
     if (AG3 && (estado.aba === 'mesa' || estado.aba === 'vem') && !ST_AG3) {
-      var ls3 = document.querySelectorAll(estado.aba === 'mesa' ? '#p-mesa .me3-li.me3-nv' : '#p-vem .me3-li.me3-nv');
-      for (var j = 0; j < ls3.length; j++) if (aVista(ls3[j], 0)) return { el: ls3[j].querySelector('.ag2-seta') || ls3[j], linha: ls3[j], tipo: 'mesa' };
+      var ls3 = document.querySelectorAll(estado.aba === 'mesa' ? '#p-mesa :is(.me3-nv, .n-nv)' : '#p-vem :is(.me3-nv, .n-nv)');
+      // 29/12: a linha nova é mais baixa e tem o valor à direita; se o $pot não cabe na 1ª, vai à próxima em que cabe
+      var cand = [].filter.call(ls3, function (l) { return aVista(l, 0); }).map(function (l) { return { el: l.querySelector('.ag2-seta, .n-s') || l, linha: l, tipo: 'mesa' }; });
+      if (cand.length) { cand[0].outras = AG5 ? cand.slice(1) : []; return cand[0]; }
       return null;
     }
     if (estado.aba === 'mesa') {
@@ -8325,10 +8429,10 @@
     while ((n = tw.nextNode())) { rg.selectNodeContents(n); var rs = rg.getClientRects(); for (var k = 0; k < rs.length; k++) { var r = rs[k]; if (r.width && r.bottom > rr.top && r.top < rr.bottom) cx.push([r.left - 4, r.top - 2, r.right + 4, r.bottom + 2]); } }
     pane.querySelectorAll('img, svg, canvas, button, .mc-env, .nv, hr').forEach(function (el) {
       if (el.closest('.sw') || (el.tagName === 'svg' && el.parentNode.closest('svg'))) return;
-      if (el.classList.contains('me3-li')) return; // 21/12: a linha da Mesa/Agenda nova é um botão inteiro; contam as letras, a bolinha e a seta
+      if (el.matches('.me3-li, .n-li')) return; // 21/12: a linha da Mesa/Agenda nova é um botão inteiro; contam as letras, a bolinha e a seta
       var r = el.getBoundingClientRect(); if (r.width > 1 && r.height > 1 && r.bottom > rr.top && r.top < rr.bottom) cx.push([r.left - 4, r.top - 4, r.right + 4, r.bottom + 4]);
     });
-    pane.querySelectorAll('li, .me3-li').forEach(function (li) { var r = li.getBoundingClientRect(); if (r.height && r.bottom > rr.top && r.top < rr.bottom) cx.push([r.left, r.bottom - 2, r.right, r.bottom + 2]); }); // fio entre linhas
+    pane.querySelectorAll('li, .me3-li, .n-li').forEach(function (li) { var r = li.getBoundingClientRect(); if (r.height && r.bottom > rr.top && r.top < rr.bottom) cx.push([r.left, r.bottom - 2, r.right, r.bottom + 2]); }); // fio entre linhas
     return cx;
   }
   function medirVis() {
@@ -8420,7 +8524,7 @@
         // 09/12 (Diego): parado, ele procura um vão livre; se não acha, diminui e procura de novo; se nem assim cabe, fica bem apagado
             spot.el.classList.remove('mini');
         var gp = null, ia = spot.el.classList.contains('guia');
-        if (guia) { spot.el.classList.add('mini', 'guia'); spot.el.classList.toggle('guia-ag', guia.tipo === 'agora'); spot.el.classList.toggle('guia-pt', guia.tipo === 'ponto'); gp = lugarPerto(guia); }
+        if (guia) { spot.el.classList.add('mini', 'guia'); spot.el.classList.toggle('guia-ag', guia.tipo === 'agora'); spot.el.classList.toggle('guia-pt', guia.tipo === 'ponto'); gp = lugarPerto(guia); while (!gp && guia.outras && guia.outras.length) { var ou = guia.outras; guia = ou[0]; guia.outras = ou.slice(1); gp = lugarPerto(guia); } }
         if (!gp) spot.el.classList.remove('mini', 'guia', 'guia-ag', 'guia-pt');
         if (gp && (!ia || !web.guiaEl || web.guiaEl !== guia.el)) { spot.el.classList.remove('guia-chega'); void spot.el.offsetWidth; spot.el.classList.add('guia-chega'); }
         web.guiaEl = gp ? guia.el : null;

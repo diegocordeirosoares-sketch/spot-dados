@@ -32,7 +32,7 @@ const LONGO = 'Dólar perde força no mundo e cai aqui pela quinta vez seguida. 
     () => caso('Meu dólar médio', G, TRES, async p => {
       const fr = await E(p, "return t('#hf')"); ok(/^No que falta, R\$ [\d.]+ a (menos|mais) que em 04\/12$/.test(fr), 'a frase aprovada: ' + fr);
       const v = +fr.match(/R\$ ([\d.]+)/)[1].replace('.', ''), agora = await E(p, "return +q('#rg').dataset.v||0").catch(() => 0);
-      await toca(p, '#kq5 .m', 1700); const t = await folha(p); ok(/Meu dólar médio/.test(t) && ['08/12', '11/12', '17/12'].every(d => t.includes(d)) && /Anotar/.test(t), 'a tela mostra cada parte e o botão Anotar: ' + t.slice(0, 200));
+      await toca(p, '#kq5 .m', 1700); const t = await folha(p); ok(/Meu dólar médio/.test(t) && ['8 de dezembro', '11 de dezembro', '17 de dezembro'].every(d => t.includes(d)) && /Anotar/.test(t), 'a tela mostra cada parte e o botão Anotar: ' + t.slice(0, 200));
       ok(!/undefined|NaN|compras|comprou|feche o câmbio|\b(ACC|ACE|NDF)\b|D\+\d/i.test(t), 'textos no tom: nada de compra de moeda'); ok(t.includes(v.toLocaleString('pt-BR')), 'o valor da frase aparece na conta da tela: R$ ' + v);
       ok(await E(p, "const m=q('.mi');return m.scrollWidth<=m.clientWidth+1&&![...m.querySelectorAll('.pr5>*,.md5b *')].some(e=>e.scrollWidth>e.clientWidth+1)"), 'nada cortado na tabela'); }),
     // o contorno do Ler e Ouvir passa a cada entrada até a pessoa ler ou ouvir (regra antiga); o do Benjamin, uma vez por dia

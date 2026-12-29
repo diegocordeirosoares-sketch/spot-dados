@@ -20,7 +20,7 @@ const abreMenu = async (p, aba, por) => { if (aba) { await p.locator('#ag5 .app 
     ok(await p.locator('#ag5 .mx [data-k]').count() === 7 && !(await p.locator('.pn-lin').count()), `${nome}: abre o menu novo, com os 7 itens`);
     const rot = (await p.locator(`#ag5 .mx [data-k="${k}"]`).innerText()).split('\n')[0]; await p.click(`#ag5 .mx [data-k="${k}"]`); await p.waitForTimeout(900);
     const t = await visivel(p, onde); ok(tem.test(t) && !(NAO[k] && NAO[k].test(t)), `${nome}: "${rot}" abre o que promete (${t.trim().replace(/\s+/g, ' ').slice(0, 60)})`);
-    if (k === 'pf') { await p.locator('#folha .fc-volta').click(); await p.waitForTimeout(900); ok(await p.locator('#ag5 .mx [data-k]').count() === 7, `${nome}: Voltar do perfil cai no mesmo menu`); }
+    if (k === 'pf') { await p.locator('#folha :is(.fc-volta,.n-volta)').click(); await p.waitForTimeout(900); ok(await p.locator('#ag5 .mx [data-k]').count() === 7, `${nome}: Voltar do perfil cai no mesmo menu`); }
     if (onde === 'dentro') { await p.click('#ag5 .mx [data-x]'); await p.waitForTimeout(500); ok(!(await p.locator('#ag5 .mx').count()), `${nome}: "${rot}" fecha no X`); }
     ok(!p.erros.length, `${nome}: "${rot}" sem erro ${p.erros.join('|')}`); await ctx.close();
   } catch (e) { ok(false, `${nome} ${k}: ` + e.message.split('\n')[0]); } } };

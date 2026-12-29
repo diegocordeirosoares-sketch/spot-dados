@@ -48,7 +48,7 @@ const CONFERE = () => {
   const fo = document.querySelector('#folha.aberta .folha'); if (fo) { const b = fo.getBoundingClientRect(); if (b.left < 0 || b.right > W || b.top < 0 || b.bottom > H + 1) out.push('folha fora da tela'); if (fo.scrollWidth > fo.clientWidth + 1) out.push('folha rola para o lado'); const x = fo.querySelector('.fc-x'); if (x) { const r = x.getBoundingClientRect(); if (r.left < b.left || r.right > b.right || r.top < b.top) out.push('X fora da folha'); } }
   return [...new Set(out)];
 };
-const FALAR = () => { const r = document.querySelector('#ag5').shadowRoot, i = r.querySelector('.mx .qc9 img'), b = i && i.getBoundingClientRect(); return !!i && b.width > 40 && i.naturalWidth > 0 && /Diego Cordeiro/.test(r.querySelector('.mx').innerText) && /Assessor especialista em câmbio/.test(r.querySelector('.mx').innerText); };
+const FALAR = () => { const r = document.querySelector('#ag5').shadowRoot, i = r.querySelector('.mx .n-li .n-i img[src*="diego"]'), b = i && i.getBoundingClientRect(); return !!i && b.width > 40 && i.naturalWidth > 0 && /Diego Cordeiro/.test(r.querySelector('.mx').innerText) && /Assessor especialista em câmbio/.test(r.querySelector('.mx').innerText); };
 (async () => {
   const b = await chromium.launch(), fila = Object.keys(TELAS).filter(k => FILTRO.test(k)), C = { conta: true, alertas: [5.6], nome: 'Diego', calmo: 1, espera: 700 };
   const um = async () => { while (fila.length) { const k = fila.shift(); try {
