@@ -69,9 +69,19 @@
       "criadoEm": "2026-12-29T09:05:55-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-29T09:05:55-03:00"
+    },
+    {
+      "id": "20261229-094543-dado-2896",
+      "tipo": "dado",
+      "titulo": "Resultado · Desemprego (Pnad) - 29/12",
+      "texto": "*RESULTADO - Desemprego (Pnad) - 29/12*\n\n• *Taxa:* *5,0%* no trimestre até novembro (previsão: 5,0%)\n• *Trimestre até agosto:* 5,3%\n• *Um ano antes:* 5,2%\n\n*Leitura:* veio em linha com o esperado. É a menor taxa da série, iniciada em 2012, com recorde de pessoas ocupadas e renda em alta de 2,8% em um ano.\n\n*Dólar agora:* abriu estável, com pouco negócio.\n\n*Ainda hoje:* contas do Governo Central, sem resultado até agora.",
+      "resumo": "Desemprego fica em 5,0% no trimestre até novembro, em linha com a previsão e na menor taxa da série",
+      "criadoEm": "2026-12-29T09:45:43-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-29T09:45:43-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-29T09:09:16-03:00",
+  "atualizadoEm": "2026-12-29T09:45:43-03:00",
   "audios": [
     {
       "id": "20261229-090916",
