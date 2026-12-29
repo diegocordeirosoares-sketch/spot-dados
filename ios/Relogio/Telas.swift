@@ -165,19 +165,21 @@ struct TelaMotivo: View {
 /// O pé de Agenda e Notícias: um quadro só, com até duas linhas.
 private struct LinhasPauta: View {
     let linhas: [LinhaPauta]
+    /// Em Notícias a direita é um número, que fica inteiro; na Agenda é a data, à esquerda.
+    var numero = false
     var body: some View {
         VStack(spacing: p(7)) {
             ForEach(Array(linhas.enumerated()), id: \.offset) { _, l in
                 HStack(alignment: .firstTextBaseline, spacing: p(8)) {
-                    Text(l.quando).foregroundStyle(Tom.segundo).lineLimit(1).fixedSize()
+                    Text(l.quando).foregroundStyle(Tom.segundo).fixedSize(horizontal: !numero, vertical: true)
                     Spacer(minLength: 0)
-                    Text(l.oque).foregroundStyle(Tom.texto).multilineTextAlignment(.trailing).fixedSize(horizontal: false, vertical: true)
+                    Text(l.oque).foregroundStyle(Tom.texto).multilineTextAlignment(.trailing).fixedSize(horizontal: numero, vertical: true)
                 }
                 .accessibilityElement(children: .combine)
             }
         }
-        .font(Letra.de(p(14.5), .medio))
-        .padding(.horizontal, p(14)).padding(.vertical, p(10))
+        .font(Letra.de(p(14), .medio))
+        .padding(.horizontal, p(12)).padding(.vertical, p(10))
         .background(Tom.quadro2, in: RoundedRectangle(cornerRadius: p(19)))
     }
 }
@@ -210,10 +212,10 @@ struct TelaNoticias: View {
                             Text(v.frase).font(Letra.de(p(18) * k, .medio)).foregroundStyle(Tom.texto).fixedSize(horizontal: false, vertical: true).padding(.top, p(3))
                         } else {
                             Text(v.numero).font(Letra.de(p(40) * k, .forte)).tracking(p(-1)).foregroundStyle(Tom.texto).lineLimit(1).minimumScaleFactor(0.5).frame(height: p(46) * k)
-                            if !v.como.isEmpty { Text(v.como).font(Letra.de(p(15.5), .medio)).foregroundStyle(Tom.texto).fixedSize(horizontal: false, vertical: true) }
+                            if !v.como.isEmpty { Text(v.como).font(Letra.de(p(14.5), .medio)).foregroundStyle(Tom.texto).fixedSize(horizontal: false, vertical: true) }
                         }
                         Spacer(minLength: p(6))
-                        if let a = v.antes { LinhasPauta(linhas: [a]) }
+                        if let a = v.antes { LinhasPauta(linhas: [a], numero: true) }
                     }
                 }
             } else if m.dia != nil, m.dia?.pauta == nil {

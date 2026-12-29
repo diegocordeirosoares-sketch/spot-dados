@@ -5259,7 +5259,7 @@
   function chavesDaMesa() { return Array.prototype.map.call(document.querySelectorAll('#p-mesa [data-mesa-item]'), function (e) { return e.dataset.mesaItem; }); }
   // 08/12 (Diego): o "1 de N" conta só as mensagens do dia que a pessoa ainda não abriu; o resto ela vê rolando a lista
   function abertosMesa() { try { var o = JSON.parse(localStorage.getItem('spot-mesa-abertos')) || {}; return o.dia === hojeBR() ? o : { dia: hojeBR(), k: [] }; } catch (e) { return { dia: hojeBR(), k: [] }; } }
-  function marcarAberto(k) { var o = abertosMesa(); if (o.k.indexOf(k) < 0) { o.k.push(k); try { localStorage.setItem('spot-mesa-abertos', JSON.stringify(o)); } catch (e) {} } }
+  function marcarAberto(k) { var o = abertosMesa(); if (o.k.indexOf(k) < 0) { o.k.push(k); try { localStorage.setItem('spot-mesa-abertos', JSON.stringify(o)); } catch (e) {} if (AG5) setTimeout(function () { marcarSpot(); pintarAg5(); }, 0); } }
   // 08/12 (Diego): ao passar os avisos, só os que ele ainda não viu. Visto = aberto, ou já estava na lista
   // da Mesa numa visita anterior hoje. Se nunca viu a lista hoje, todos do dia entram.
   var novosMesa = null;
@@ -5566,6 +5566,7 @@
     var al = alertas().map(function (x) { return x.valor; }).sort(function (a, b) { return Math.abs(a - c.valor) - Math.abs(b - c.valor); }), bt = batidosHoje().pop(); r.alertas = al; r.alerta = al.length ? al[0] : null;
     r.bateu = !al.length && bt ? { v: bt.valor, h: bt.em ? horaDe(bt.em) : '' } : null;
     r.hist = historico().slice(0, 12).map(function (h) { return { t: resumoConta(h).replace(/US\$/g, 'USD'), s: h.fim ? 'Encerrado em ' + dataBR(F.dataISO(new Date(h.fim).toISOString())) : 'Venceu em ' + dataBR(h.data) }; });
+    r.novas = novasN().length;
     r.nome = nomeEu(); r.foto = fotoEu(); r.moedas = moedasAg5(d); r.moedas[0].o = r.ontem; r.moedas[0].p = base.map(function (p) { return p[1]; });
     r.media = window.SpotCaro ? SpotCaro.rotulo(leituraCaro()).replace(' do ano', '') : '';
     try { var dz = spot && spot.decisao && spot.decisao(); r.olhos = dz && dz.olhos; } catch (e) {}
@@ -5610,6 +5611,12 @@
   }
   var ponteAg5 = {
     dados: dadosAg5, menuGrafico: menuGrafAg5,
+    // 29/12: tocar no $pot com o número: uma novidade abre direto; mais de uma, Notícias com a primeira à vista
+    novidade: function () {
+      var l = novasN(); if (!l.length) return false; conta('toque/agora-spot-novidade');
+      if (l.length === 1 && !/^md:/.test(l[0])) { abrirStoriesAg3(l[0]); return true; }
+      irPara('mesa'); setTimeout(function () { var a = document.querySelector('#p-mesa .nv'); if (a) (a.closest('li, button, .n-li') || a).scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 350); return true;
+    },
     enviarAudio: function (id) { var l = audiosAg5(estado.dados), m = l.filter(function (x) { return x.id === id; })[0] || l[l.length - 1]; if (!m) return; conta('toque/agora-enviar-audio'); enviarAudioAg3(m); },
     enviarTexto: function (ch) { var i = infoDaLinha(ch); if (!i) return; conta('toque/agora-enviar-texto'); enviarCartao(i); },
     video: function (id) { conta('toque/agora-video'); abrirMidia(id); },
@@ -5623,11 +5630,11 @@
     coberta: function () { return !!document.querySelector('#ag3-st, #folha.aberta:not([hidden]), .ouvir, .sroda, .sent, .aviso-g, .sr-ini, .e3, .e3-abre, .rc-fundo, .tour, .q4-fundo'); },
     aba: function (i) { irPara(ABAS_AG5[i]); },
     wa: function () { return linkWhats(msgContato()); }, conta: conta,
-    consulta: function () { irPara('consulta'); }, perfil: function () { acaoPainel('perfil'); }, convite: function () { folhaConvite(); }, caro: function () { if (!abrirCaro()) irPara('consulta'); },
+    consulta: function () { irPara('consulta'); }, perfil: function () { acaoPainel('perfil'); }, convite: function () { folhaConvite(); }, calc: function () { folhaCalc(); }, caro: function () { if (!abrirCaro()) irPara('consulta'); },
     feriado: function (iso) { return feriadoBR(iso); },
-    jaViu: function (sig) { var x = vistosAg5(); x.sig = sig; try { localStorage.setItem('spot-ag5-visto', JSON.stringify(x)); } catch (e) {} if (estado.dados) gravarVistosWeb(); },
-    leu: function (id) { conta('toque/agora-ler'); try { verNovidade('texto:' + hojeData(estado.dados) + ':' + id, 'dg-' + id); } catch (e) {} },
-    tocou: function () { document.querySelectorAll('.player audio').forEach(function (o) { if (!o.paused) o.pause(); }); conta('toque/agora-ouvir'); },
+    jaViu: function (sig) { var x = vistosAg5(); x.sig = sig; try { localStorage.setItem('spot-ag5-visto', JSON.stringify(x)); } catch (e) {} }, // 29/12: não marca mais o dia inteiro como visto; cada coisa sai do número quando é aberta
+    leu: function (id) { conta('toque/agora-ler'); try { verNovidade('diego:texto:' + id, 'dg-' + id); marcarAberto('tx:' + hojeData(estado.dados) + ':' + id); if (estado.dados) setTimeout(function () { renderMesa(estado.dados); }, 300); } catch (e) {} },
+    tocou: function (id) { if (id) { marcarAberto('md:' + id); verNovidade('diego:audio:' + String(id).replace(/^au-/, ''), 'diego:audio:' + String(id).replace(/^au-/, '')); if (estado.dados) setTimeout(function () { renderMesa(estado.dados); }, 300); }  document.querySelectorAll('.player audio').forEach(function (o) { if (!o.paused) o.pause(); }); conta('toque/agora-ouvir'); },
     ouviu: function (id) { try { var o = JSON.parse(localStorage.getItem('spot-aviso-audio')) || {}; o.dia = hojeData(estado.dados); o.id = String(id || '').replace(/^au-/, ''); o.ouviu = 1; localStorage.setItem('spot-aviso-audio', JSON.stringify(o)); } catch (e) {} },
     // 28/12 (Diego): o valor sem objetivo também continua sendo o mesmo quando a pessoa muda o número: guarda o dólar do dia em que ela anotou e as compras
     rascunho: function (c) { var r = rascunhoAg5(); gravarRascunhoAg5({ valor: c.valor, moeda: c.moeda, data: c.data, semData: !!c.semData, semObj: c.semObj ? 1 : 0, compras: r && r.compras || [], cot: r && r.cot || cotAgora(), em: r && r.em || Date.now() }); },
@@ -8433,11 +8440,15 @@
     return a;
   }
   // número de novidades no $pot (igual ao ícone da extensão no computador)
+  var VIDA = null, novasAntes = null;
   function marcarSpot() {
     if (!spot || !EM_WEB) return;
-    var n = qtosNovos(), bd = spot.el.querySelector('.spot-n');
+    var n = qtosNovos();
+    if (VIDA && novasAntes !== null && n !== novasAntes && spot.el.offsetWidth) VIDA.gesto(n > novasAntes ? 'novidade' : n ? 'conta' : 'feliz');
+    novasAntes = n;
+    var bd = spot.el.querySelector('.spot-n');
     if (!bd) { bd = document.createElement('span'); bd.className = 'spot-n'; bd.setAttribute('aria-hidden', 'true'); spot.el.querySelector('.sw-botao').appendChild(bd); }
-    bd.textContent = n; bd.hidden = !n;
+    bd.textContent = AG5 && n > 9 ? '9+' : n; bd.hidden = !n;
     // com aviso de texto novo, o adesivo da cabeça sai para não poluir o $pot (pedido do Diego, 04/12)
     spot.el.classList.toggle('tem-novo', !!n);
     var nv = spot.el.querySelector('[data-chave="novo"]');
@@ -9316,8 +9327,29 @@
         if (!direto) { var g0 = regConvite(); g0.ult = Date.now(); g0.n = (g0.n || 0) + 1; try { localStorage.setItem('spot-convite-avisos', JSON.stringify(g0)); } catch (e) {} }
       } });
   }
+  // 29/12 (Diego): o $pot só avisa; a lista de opções mora no botão Mesa. Tocar nele abre a novidade mais recente que a pessoa
+  // ainda não viu, sempre entre os pontos azuis de Notícias, para o toque e os pontos nunca discordarem. Sem novidade, ele diz uma frase curta sobre a aba.
+  function toqueNoSpotAg5() {
+    var d = estado.dados, li = null, hm = -1;
+    // a de hora mais nova, porque a tela põe o destaque do dia em cima mesmo quando ele é mais antigo
+    document.querySelectorAll('#p-mesa .nv').forEach(function (n) { var c = n.closest('[data-mesa-item],button,[role="button"]'), t = /(\d{1,2})h(\d{2})/.exec(n.parentNode.textContent), v = t ? t[1] * 60 + +t[2] : 0; if (c && v > hm) { li = c; hm = v; } });
+    if (li) { conta('spot/novidade'); li.click(); if (estado.aba !== 'mesa') setTimeout(function () { renderMesa(estado.dados); }, 400); return true; }
+    conta('spot/frase'); var e = proximoDado(d);
+    falaCurtaAg5(estado.aba !== 'vem' ? 'Você já viu tudo por aqui. Quando sair algo novo, eu aviso.' : e ? 'O próximo sai às ' + horaDe(e.em) + '. Eu aviso quando sair.' : 'Hoje não falta mais nenhum dado.');
+    return true;
+  }
+  function falaCurtaAg5(t) {
+    var r = retSpot(), f = document.getElementById('sp-frase'); if (!r) return;
+    if (!f) { f = document.createElement('div'); f.id = 'sp-frase'; f.setAttribute('role', 'status'); document.body.appendChild(f); }
+    f.textContent = t; f.classList.remove('on'); f.style.maxWidth = Math.min(280, innerWidth - 32) + 'px';
+    var w = f.offsetWidth, a = f.offsetHeight, x = Math.max(16, Math.min(innerWidth - w - 16, r.left + r.width / 2 - w / 2));
+    f.style.left = x + 'px'; f.style.top = (r.top - a - 8 > 60 ? r.top - a - 8 : r.bottom + 8) + 'px';
+    requestAnimationFrame(function () { f.classList.add('on'); });
+    clearTimeout(f.t); f.t = setTimeout(function () { f.classList.remove('on'); }, 5200);
+  }
   function abrirMenuRoda() {
     if (reverRecado()) return true;
+    if (AG5 && estado.dados) return toqueNoSpotAg5();
     var r = retSpot(); if (!r || !estado.dados) return false;
     var d = estado.dados, t = taxaDoSpot(), p = perfil(), vs = vencs().filter(function (x) { return diasAte(x.data) >= 0; }), n = qtosNovos(), al = alertas();
     var nomeLado = p ? ((RODA.LADOS.filter(function (l) { return l.id === p.objetivo; })[0] || RODA.LADOS.filter(function (l) { return l.conta === p.lado; })[0] || {}).t || '') : '';
@@ -9400,6 +9432,8 @@
       aoPerguntar: function (id) { conta('pergunta/' + id); },
       semBalao: !!RODA, aoAvisar: recado,
       aoClicar: function () { if (web.arrastou) { web.arrastou = false; return true; } if (EM_WEB && Date.now() - (web.tocou || 0) < 900) return true; if (RODA) { abrirMenuRoda(); return true; } return false; } });
+    // 29/12: o $pot de Notícias e da Agenda ganha a mesma vida; parado, espia a primeira novidade da tela, ou o próximo dado
+    if (EM_WEB && AG5 && window.SpotVida) { VIDA = SpotVida.ligar(spot.el.querySelector('svg'), spot.prefixo, { interesse: function () { var l = document.querySelectorAll(estado.aba === 'vem' ? '#p-vem .n-qd, #p-vem .n-li' : '#p-mesa .nv'), i; for (i = 0; i < l.length; i++) { var b = l[i].getBoundingClientRect(); if (b.width && b.top > 60 && b.bottom < innerHeight - 90) return l[i]; } return null; } }); }
     if (EM_WEB) { ligarArrasto(); spot.el.classList.add("menu-web"); marcarSpot(); }
     if (RODA) document.body.classList.add('com-roda');
     // o balão nunca passa da doca de abas: se faltar espaço, ele rola por dentro
@@ -9493,7 +9527,14 @@
     if (EM_WEB) marcarAba();
     marcarBatidos();
   }
-  function qtosNovos() { return Object.keys(estado.novos).length; }
+  // 29/12 (Diego: "não está aparecendo o aviso (1) ou 2 no mascote"): o número do $pot é a conta dos pontos azuis de Notícias, nem um a mais.
+  // Antes eram duas listas: a dele esquecia os dados e as notícias, e zerava inteira quando a pessoa tocava em Ler ou Ouvir na Agora.
+  function novasN() {
+    var d = estado.dados; if (!d) return [];
+    if (hojeData(d) !== hojeBR()) return [];
+    try { var ab = abertosMesa().k; return itensN(d, hojeBR()).map(function (it) { return it.y.midia ? 'md:' + it.y.midia.id : it.y.chave; }).filter(function (k, i, l) { return k && l.indexOf(k) === i && ab.indexOf(k) < 0; }); } catch (e) { return []; }
+  }
+  function qtosNovos() { return AG5 ? novasN().length : Object.keys(estado.novos).length; }
   function lerVistosWeb() { try { return JSON.parse(localStorage.getItem('spot-diego-vistos')) || []; } catch (e) { return []; } }
   function gravarVistosWeb() {
     if (!EM_WEB || !estado.dados) return;

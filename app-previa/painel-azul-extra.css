@@ -6,7 +6,7 @@ body.ag5 #folha .pf-barra b:not(.ok):not(.on){background:#24344F}
 /* foto que some no fundo, sem linha de corte */
 body.ag5 #ag3-st .st-foto:not(.st-faixa){-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
 body.ag5 .me3-foto{-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
-body.ag5 .me3-play::after{border-color:transparent transparent transparent #F3F6FB}
+body.ag5 .me3-play::after{border-color:transparent transparent transparent #FFF8EB}
 /* o número de novidades não cobre o rosto do $pot */
 body.ag5 .sw .spot-n{left:-20px;top:2px}
 /* .mini também é nome de um botão com contorno: o $pot não tem moldura */
@@ -18,13 +18,13 @@ body.ag5 .sr-menu .sr-acoes :is(a,button):not(.leve){background:#2F6BA8;color:#f
 body.ag5 .sr-menu .sr-folha{background:#0F1A2C;border:1px solid rgba(200,220,250,.1)}
 body.ag5 .sr-menu :is(.sr-ic,.sr-volta){background:#1A2840}
 /* 27/12 (Diego): o play e a pausa do Story do áudio ficavam apagados dentro do botão azul */
-body.ag5 #ag3-st .st-play-bt:after{border-left-color:#F3F6FB}
-body.ag5 #ag3-st .st-play.tocando .st-play-bt:after{background:#F3F6FB;box-shadow:11px 0 0 #F3F6FB}
+body.ag5 #ag3-st .st-play-bt:after{border-left-color:#FFF8EB}
+body.ag5 #ag3-st .st-play.tocando .st-play-bt:after{background:#FFF8EB;box-shadow:11px 0 0 #FFF8EB}
 /* 27/12 (Diego): o vídeo dele no Story: a capa inteira é o botão */
 body.ag5 #ag3-st .st-capa{position:relative;display:block;width:min(100%,250px);aspect-ratio:4/5;max-height:42vh;margin:4px 0 18px;border:0;border-radius:20px;background:#1A2840 50% 25%/cover;box-shadow:0 14px 34px rgba(0,0,0,.4);cursor:pointer}
 body.ag5 #ag3-st .st-capa .st-play-bt{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;background:#2F6BA8}
 body.ag5 #ag3-st .st-capa .st-play-bt:after{left:24px;top:21px}
-body.ag5 #ag3-st .st-capa small{position:absolute;right:10px;bottom:10px;padding:3px 9px;border-radius:9px;background:rgba(6,10,19,.72);color:#F3F6FB;font-size:13px}
+body.ag5 #ag3-st .st-capa small{position:absolute;right:10px;bottom:10px;padding:3px 9px;border-radius:9px;background:rgba(6,10,19,.72);color:#FFF8EB;font-size:13px}
 /* 27/12 (Diego, fotos do iPhone): o $pot saía sem orelhas (verde-escuro sobre azul-marinho) e com a placa da taxa cortada no alto.
    O Safari corta o que passa da caixa do desenho quando ele tem sombra (filter), por isso a sombra sai; o desenho é o mesmo */
 body.ag5 :is(.sw-botao,.mi-spot) svg{filter:none;overflow:visible}
@@ -37,12 +37,12 @@ body.ag3 .me3-fech{display:flex;align-items:center;justify-content:space-between
 body.ag3 .me3-fech b{font:450 40px/48px ManropeV,system-ui,sans-serif;letter-spacing:-.035em}
 body.ag3 .me3-fech i{font-style:normal;font-size:18px;letter-spacing:0;margin-right:6px;vertical-align:7px}
 body.ag3 .me3-fech em{font:500 14px/20px ManropeV,system-ui,sans-serif;padding:5px 13px;border-radius:16px;box-shadow:inset 0 0 0 1px currentColor}
-body.ag3 .me3-fech .dn{color:#79D9A0}body.ag3 .me3-fech .up{color:#EE7C7C}body.ag3 .me3-fech .eq{color:#F3F6FB}
-body.ag3 .me3-frase{margin-top:12px;font:400 15px/22px ManropeV,system-ui,sans-serif;color:#F3F6FB}
+body.ag3 .me3-fech .dn{color:#79D9A0}body.ag3 .me3-fech .up{color:#EE7C7C}body.ag3 .me3-fech .eq{color:#FFF8EB}
+body.ag3 .me3-frase{margin-top:12px;font:400 15px/22px ManropeV,system-ui,sans-serif;color:#FFF8EB}
 /* 28/12 (Diego): fundo em degradê, do azul dele até o preto, parado atrás de todas as abas; quadros translúcidos, para o degradê seguir dentro deles */
 :root{--ceu-app:linear-gradient(#152036 0,#142034 6%,#101A2C 21%,#0B1220 38%,#05080F 55%,#010204 70%,#000 80%);
---vidro:linear-gradient(rgba(130,172,245,.13),rgba(118,160,236,.10) 50%,rgba(104,146,226,.095));--vidro2:rgba(122,164,240,.105);
---solto:inset 0 1px 0 rgba(214,230,255,.20),inset 0 0 0 1px rgba(200,220,250,.075),0 2px 4px rgba(0,0,0,.35),0 14px 22px -6px rgba(0,0,0,.55),0 30px 44px -16px rgba(0,0,0,.7)}
+--vidro:linear-gradient(rgba(76,132,255,.20),rgba(66,120,245,.145) 50%,rgba(56,108,232,.125));--vidro2:rgba(80,136,250,.15);
+--solto:inset 0 1px 0 rgba(255,236,204,.26),inset 0 0 0 1px rgba(200,220,250,.075),0 2px 4px rgba(0,0,0,.35),0 14px 22px -6px rgba(0,0,0,.55),0 30px 44px -16px rgba(0,0,0,.7)}
 body.em-web.ag5,body.em-web.ag5.ag3{background:#000}
 body.em-web.ag5 .popup,body.em-web.ag5.ag3 .popup{background:var(--ceu-app)}
 body.ag5 :is(.mesa-datas,.vm-link){background:var(--vidro2)}
@@ -52,3 +52,8 @@ body.em-web.ag5 .popup-header:after{display:none}
 /* o texto que rola some antes do cabeçalho e antes da barra das abas, sem corte */
 body.ag5 #rolagem{-webkit-mask-image:linear-gradient(transparent,#000 24px);mask-image:linear-gradient(transparent,#000 24px)}
 @media (max-width:599px){body.ag5:not(.ag5-fora) #rolagem{-webkit-mask-image:linear-gradient(transparent,#000 24px calc(100% - 104px),transparent calc(100% - 66px));mask-image:linear-gradient(transparent,#000 24px calc(100% - 104px),transparent calc(100% - 66px))}}
+/* 29/12: frase curta do $pot em Notícias e na Agenda, igual à da Agora */
+#sp-frase{position:fixed;z-index:88;width:max-content;padding:9px 13px;border-radius:16px;background:#1A2840;color:#fff;font-size:14px;line-height:1.35;font-weight:500;box-shadow:0 8px 24px -8px rgba(0,0,0,.7);opacity:0;transform:translateY(4px);pointer-events:none;transition:opacity .2s,transform .2s}
+#sp-frase.on{opacity:1;transform:none}
+/* 29/12: a vida do $pot vem de lib/spot-vida.js; as animações em laço saem dele */
+body.ag5 .sw-botao:has(svg.vida),body.ag5 .sw-botao svg.vida .spot-antena,body.ag5 .sw-botao svg.vida [id$="ears"],body.ag5 .sw-botao svg.vida .spot-olhos,body.ag5 .sw-botao svg.vida .spot-casco{animation:none!important}

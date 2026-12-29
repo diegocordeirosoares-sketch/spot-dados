@@ -1,5 +1,5 @@
 /* 26/12/2026: arrumação da Agora nova em telas largas (iPhone Duo aberto, iPad e Mac). Só vale dentro da área de lib/agora-nova.js. */
-.T{--t:#F3F6FB;--c:#A3AFC0;--c2:#8E9BB0;--p1:var(--vidro2);--p2:#1A2840;--up:#EE7C7C;--dn:#79D9A0;--al:#EFC55E;--az:#2F6BA8;--ln:rgba(200,220,250,.1);
+.T{--t:#FFF8EB;--c:#B2BFD6;--c2:#9BA9C3;--p1:var(--vidro2);--p2:#1A2840;--up:#EE7C7C;--dn:#79D9A0;--al:#EFC55E;--az:#2F6BA8;--ln:rgba(200,220,250,.1);
 position:relative;overflow:hidden;background:var(--ceu-app);color:var(--t);font:450 15px/21px ManropeV,-apple-system,system-ui,sans-serif;letter-spacing:-.006em;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;display:grid}
 .T *{box-sizing:border-box;margin:0;padding:0}
 .T button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;text-align:left;cursor:pointer}
@@ -114,7 +114,7 @@ position:relative;overflow:hidden;background:var(--ceu-app);color:var(--t);font:
 .T .li{display:flex;flex-direction:column;min-height:0;min-width:0}.T .rol{overflow:auto;min-height:0;flex:1;scrollbar-width:none}
 .T .le>i{position:absolute;inset:0;background-size:cover;background-position:50% 30%}.T .le>i:after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(6,10,19,.1),rgba(6,10,19,.62) 45%,#080E1A 92%)}.T .le .tl{position:relative;min-height:0}.T .le .tl>b{font-weight:500}
 .T .le p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden}
-.T .topo .st{margin:14px 0 0 8px;color:#A3AFC0;width:12px;height:12px}
+.T .topo .st{margin:14px 0 0 8px;color:#B2BFD6;width:12px;height:12px}
 /* janela do navegador no computador: qualquer tamanho cabe; o que passa da altura rola, com a barra fina à vista */
 .duol .agora,.duol .mesa{grid-template-columns:minmax(0,427px) minmax(300px,1fr)}
 @media (max-width:940px){.duol .agora,.duol .mesa{column-gap:28px}.duol .pq h2{font-size:18px}.duol .lo button{padding:0 11px}}
@@ -130,7 +130,7 @@ position:relative;overflow:hidden;background:var(--ceu-app);color:var(--t);font:
 
 /* 26/12 (Diego): o cartão do valor também diz o que é, e o $pot volta a se mexer */
 .T .cv{position:relative;overflow:visible;min-width:0}.mac .agora{padding-top:36px}.mac .agora .gr{height:max(250px,calc(100vh - 148px))}.T .cv>.r:last-child{border-radius:0 0 22px 22px}
-.etq{position:absolute;z-index:3;top:-12px;left:20px;height:22px;padding:0 9px;border-radius:7px;background:#2B384E;box-shadow:inset 0 0 0 1px rgba(200,220,250,.11);font-size:12.5px;line-height:22px;font-weight:600;color:#D5DCE7;white-space:nowrap;pointer-events:none}
+.etq{position:absolute;z-index:3;top:-12px;left:20px;height:22px;padding:0 9px;border-radius:7px;background:#2B384E;box-shadow:inset 0 0 0 1px rgba(200,220,250,.11);font-size:12.5px;line-height:22px;font-weight:600;color:#FFF8EB;white-space:nowrap;pointer-events:none}
 @media(prefers-reduced-motion:no-preference){
 .T .sp svg{animation:p9flutua 4.200s ease-in-out infinite}
 .T .sp .spot-casco{transform-box:fill-box;transform-origin:50% 100%;animation:p9respira 3.200s ease-in-out infinite}
@@ -141,14 +141,17 @@ position:relative;overflow:hidden;background:var(--ceu-app);color:var(--t);font:
 @keyframes p9olha{0%,14%,30%,44%,62%,73%,100%{transform:none}17%,27%{transform:translate(-13px,3px)}20.600%,51%,86%{transform:translate(0,0) scaleY(.12)}22%{transform:translate(-13px,3px)}47%,50%,52.500%,59%{transform:translate(13px,-3px)}76%,83%{transform:translate(9px,4px)}88%{transform:none}}
 
 /* três pontinhos dos gráficos e a janelinha com Compartilhar */
-.p3{display:flex;align-items:center;justify-content:center;gap:4px;width:44px;height:44px;padding:0;border:0;background:none;color:var(--c);cursor:pointer;-webkit-tap-highlight-color:transparent}.p3[hidden]{display:none}.p3 i{width:4px;height:4px;border-radius:50%;background:currentColor}.p3[aria-expanded=true]{color:#F3F6FB}
-.m3{position:fixed;z-index:80;border-radius:16px;background:#1A2840;border:1px solid rgba(200,220,250,.14);box-shadow:0 14px 34px rgba(0,0,0,.45);overflow:hidden;transform-origin:100% 0;animation:m3a .16s ease-out}.m3 button{display:flex;align-items:center;gap:12px;height:52px;padding:0 22px 0 18px;border:0;background:none;color:#F3F6FB;font:500 16px/20px Manrope,system-ui,sans-serif;cursor:pointer}.m3 button:active{background:rgba(200,220,250,.08)}@keyframes m3a{from{opacity:0;transform:scale(.92)}}@media (prefers-reduced-motion:reduce){.m3{animation:none}}
+.p3{display:flex;align-items:center;justify-content:center;gap:4px;width:44px;height:44px;padding:0;border:0;background:none;color:var(--c);cursor:pointer;-webkit-tap-highlight-color:transparent}.p3[hidden]{display:none}.p3 i{width:4px;height:4px;border-radius:50%;background:currentColor}.p3[aria-expanded=true]{color:#FFF8EB}
+.m3{position:fixed;z-index:80;border-radius:16px;background:#1A2840;border:1px solid rgba(200,220,250,.14);box-shadow:0 14px 34px rgba(0,0,0,.45);overflow:hidden;transform-origin:100% 0;animation:m3a .16s ease-out}.m3 button{display:flex;align-items:center;gap:12px;height:52px;padding:0 22px 0 18px;border:0;background:none;color:#FFF8EB;font:500 16px/20px Manrope,system-ui,sans-serif;cursor:pointer}.m3 button:active{background:rgba(200,220,250,.08)}@keyframes m3a{from{opacity:0;transform:scale(.92)}}@media (prefers-reduced-motion:reduce){.m3{animation:none}}
 .T .gh b{flex:1}.T .gh .p3{flex:none;align-self:center;margin:0 -10px 0 -8px}
-.vd9{display:flex;align-items:center;gap:12px;width:100%;min-width:0;padding:6px 14px 6px 6px;border:0;border-radius:16px;background:var(--p1);color:#F3F6FB;text-align:left;font:inherit;cursor:pointer}.vd9[hidden]{display:none}.vd9 i{flex:none;position:relative;display:grid;place-items:center;width:56px;height:44px;border-radius:11px;background:#1A2840 50% 28%/cover}.vd9 i:before{content:"";position:absolute;inset:0;border-radius:11px;background:rgba(6,10,19,.38)}.vd9 i svg{position:relative;width:18px;height:18px;fill:#F3F6FB}.vd9 span{flex:1;min-width:0}.vd9 small{display:block;font-size:13px;line-height:17px;color:#A3AFC0}.vd9 b{display:block;font-size:15px;line-height:20px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vd9 em{flex:none;font-style:normal;font-size:13px;color:#A3AFC0}
+.vd9{display:flex;align-items:center;gap:12px;width:100%;min-width:0;padding:6px 14px 6px 6px;border:0;border-radius:16px;background:var(--p1);color:#FFF8EB;text-align:left;font:inherit;cursor:pointer}.vd9[hidden]{display:none}.vd9 i{flex:none;position:relative;display:grid;place-items:center;width:56px;height:44px;border-radius:11px;background:#1A2840 50% 28%/cover}.vd9 i:before{content:"";position:absolute;inset:0;border-radius:11px;background:rgba(6,10,19,.38)}.vd9 i svg{position:relative;width:18px;height:18px;fill:#FFF8EB}.vd9 span{flex:1;min-width:0}.vd9 small{display:block;font-size:13px;line-height:17px;color:#B2BFD6}.vd9 b{display:block;font-size:15px;line-height:20px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vd9 em{flex:none;font-style:normal;font-size:13px;color:#B2BFD6}
 .T .pq .vd9{margin-top:14px}
 .T .inf9{margin:0;padding:16px 0 6px;font-size:12px;line-height:16px;color:#96A2B5}
 /* 29/12: Agenda, a lista do que vem à esquerda e o calendário à direita */
 .T .agenda{grid-template:"to to" 52px "ls cl" minmax(0,1fr)/minmax(0,1fr) minmax(0,1.1fr);gap:8px 40px}.T .ls{grid-area:ls}.T .cl{grid-area:cl}.mac .agenda{grid-template:"ls cl" minmax(0,1fr)/minmax(0,1fr) minmax(0,1.1fr)}.mac .agenda .topo{display:none}
 .duop .agenda{gap:8px 24px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.T .agenda .nm-g{grid-auto-rows:46px}
 /* as peças do padrão único valem aqui também: o botão neutro da tela larga não pode apagar fundo e fio */
-.T .n-env{background:rgba(214,230,255,.12);border-radius:50%}.T .n-li{border-top:1px solid rgba(200,220,250,.12)}.T :is(.n-sec,.n-qd)+.n-li{border-top:0}.T .n-qd{background:var(--vidro);box-shadow:inset 0 1px 0 rgba(214,230,255,.28)}.T .n-cal .nm-q{box-shadow:inset 0 1px 0 rgba(214,230,255,.28)}.T .n-pg .n-ap{color:#A3AFC0}
+.T .n-env{background:rgba(214,230,255,.12);border-radius:50%}.T .n-li{border-top:1px solid rgba(200,220,250,.12)}.T :is(.n-sec,.n-qd)+.n-li{border-top:0}.T .n-qd{background:var(--vidro);box-shadow:inset 0 1px 0 rgba(214,230,255,.28)}.T .n-cal .nm-q{box-shadow:inset 0 1px 0 rgba(214,230,255,.28)}.T .n-pg .n-ap{color:#B2BFD6}
+/* 29/12: o número de novidades e a vida de lib/spot-vida.js também na tela larga */
+.T .sp>svg.vida,.T .sp svg.vida .spot-casco,.T .sp svg.vida .spot-olhos{animation:none}
+.n5{position:absolute;z-index:2;left:-13px;top:8px;box-sizing:border-box;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#2F6BA8;color:#FFF8EB;font:600 13px/20px ManropeV,Manrope,system-ui,sans-serif;text-align:center;pointer-events:none}.n5[hidden]{display:none}

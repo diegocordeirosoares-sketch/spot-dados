@@ -60,7 +60,7 @@ jobs:
             [ "$T" = 46 ] && { xcrun simctl launch "$D" $W; sleep 12; }
             abrir "$D" $T-1-dolar -exemplo YES -tela 0; abrir "$D" $T-2-valor -exemplo YES -tela 1; abrir "$D" $T-3-porque -exemplo YES -tela 2
             abrir "$D" $T-10-noticias -exemplo YES -tela 3; abrir "$D" $T-11-agenda -exemplo YES -tela 4
-            for q in cedo feriado longo numero vazio; do abrir "$D" $T-10-noticias-$q -exemplo YES -pauta $q -tela 3; abrir "$D" $T-11-agenda-$q -exemplo YES -pauta $q -tela 4; done
+            for q in cedo feriado longo numero pregao vazio; do abrir "$D" $T-10-noticias-$q -exemplo YES -pauta $q -tela 3; abrir "$D" $T-11-agenda-$q -exemplo YES -pauta $q -tela 4; done
             abrir "$D" $T-4-sem-valor -exemplo YES -semValor YES -tela 1
             abrir "$D" $T-5-mostrador -exemplo YES -mostrador grande; abrir "$D" $T-5-mostrador-pequenas -exemplo YES -mostrador pequenas
             abrir "$D" $T-8-aviso -exemplo YES -aviso YES

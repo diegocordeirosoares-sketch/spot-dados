@@ -5,7 +5,7 @@ const { chromium } = require('playwright'), { abrir } = require('./agora-nova-ce
 let falhas = 0; const ok = (c, m) => { console.log((c ? 'ok    ' : 'FALHA ') + m); if (!c) falhas++; };
 const F = { conta: true, alertas: [5.6], foto: 1, nome: 'Diego Cordeiro', calmo: 1, espera: 900 };
 // o que tem de estar escrito na tela que abre
-const ITENS = [['vc', /USD|valor/i, 'dentro'], ['al', /5,600/, 'dentro'], ['fl', /Falar com a Mesa/, 'dentro'], ['ct', /PTAX/, 'aba'], ['pf', /E-mail/i, 'folha'], ['cv', /Convid|chama/i, 'folha'], ['an', /Para quando|Quanto você quer|Passo 1 de 3|compra/i, 'dentro']];
+const ITENS = [['vc', /USD|valor/i, 'dentro'], ['al', /5,600/, 'dentro'], ['fl', /Falar com a Mesa/, 'dentro'], ['ct', /PTAX/, 'aba'], ['co', /Quanto fica em reais/, 'folha'], ['pf', /E-mail/i, 'folha'], ['cv', /Convid|chama/i, 'folha'], ['an', /Para quando|Quanto você quer|Passo 1 de 3|compra/i, 'dentro']];
 const NAO = { pf: /Qual é o seu\s+objetivo|Vou viajar/ };
 const visivel = (p, onde) => p.evaluate(onde => { const R = document.querySelector('#ag5').shadowRoot, vis = e => e && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
   if (onde === 'dentro') return (R.querySelector('.mx') || {}).innerText || ''; if (onde === 'aba') return (document.querySelector('.pane:not([hidden])') || {}).innerText || '';
@@ -17,10 +17,10 @@ const abreMenu = async (p, aba, por) => { if (aba) { await p.locator('#ag5 .app 
   for (const [aba, nome] of [[0, 'Agora'], [1, 'Notícias'], [2, 'Agenda']]) for (const it of ITENS) fila.push([aba, nome, it]);
   const um = async () => { while (fila.length) { const [aba, nome, [k, tem, onde]] = fila.shift(); try {
     const { p, ctx } = await abrir(b, [390, 763], F); p.setDefaultTimeout(5000); await abreMenu(p, aba, '#mais5');
-    ok(await p.locator('#ag5 .mx [data-k]').count() === 7 && !(await p.locator('.pn-lin').count()), `${nome}: abre o menu novo, com os 7 itens`);
+    ok(await p.locator('#ag5 .mx [data-k]').count() === 8 && !(await p.locator('.pn-lin').count()), `${nome}: abre o menu novo, com os 8 itens`);
     const rot = (await p.locator(`#ag5 .mx [data-k="${k}"]`).innerText()).split('\n')[0]; await p.click(`#ag5 .mx [data-k="${k}"]`); await p.waitForTimeout(900);
     const t = await visivel(p, onde); ok(tem.test(t) && !(NAO[k] && NAO[k].test(t)), `${nome}: "${rot}" abre o que promete (${t.trim().replace(/\s+/g, ' ').slice(0, 60)})`);
-    if (k === 'pf') { await p.locator('#folha :is(.fc-volta,.n-volta)').click(); await p.waitForTimeout(900); ok(await p.locator('#ag5 .mx [data-k]').count() === 7, `${nome}: Voltar do perfil cai no mesmo menu`); }
+    if (k === 'pf') { await p.locator('#folha :is(.fc-volta,.n-volta)').click(); await p.waitForTimeout(900); ok(await p.locator('#ag5 .mx [data-k]').count() === 8, `${nome}: Voltar do perfil cai no mesmo menu`); }
     if (onde === 'dentro') { await p.click('#ag5 .mx [data-x]'); await p.waitForTimeout(500); ok(!(await p.locator('#ag5 .mx').count()), `${nome}: "${rot}" fecha no X`); }
     ok(!p.erros.length, `${nome}: "${rot}" sem erro ${p.erros.join('|')}`); await ctx.close();
   } catch (e) { ok(false, `${nome} ${k}: ` + e.message.split('\n')[0]); } } };
@@ -32,7 +32,7 @@ const abreMenu = async (p, aba, por) => { if (aba) { await p.locator('#ag5 .app 
         const nomes = topo.flatMap(r => [...r.querySelectorAll('#eu,.eu,.cab-eu')]).filter(vis), fotos = topo.flatMap(r => [...r.querySelectorAll('.zt img,.topo img,.popup-header img,.cab-falar')]).filter(vis);
         nomes.forEach(e => e.click()); await espera(300); const abriu = raizes.some(r => r.querySelector('.mx')) || !!document.querySelector('#folha.aberta'); return { nome: nomes.map(e => e.textContent.trim()).join('|'), fotos: fotos.length, abriu }; }, i);
       ok(r.nome === (sem || n === 'Mac' ? '' : 'Olá, Diego') && !r.fotos && !(await p.locator('#ag5 .mx').count()), `${n}, aba ${i + 1}: à direita só "${r.nome}", sem foto e sem menu ${JSON.stringify(r)}`); }
-    if (!/iPhone/.test(n)) { await p.evaluate(() => [...document.querySelector('#ag5').shadowRoot.querySelector('#larga').shadowRoot.querySelectorAll('[data-a="menu"]')].filter(e => e.getClientRects().length)[0].click()); await p.waitForTimeout(600); ok(await p.locator('#ag5 .mx [data-k]').count() === 7 && await p.evaluate(() => [...document.querySelector('#ag5').shadowRoot.querySelector('#larga').shadowRoot.querySelectorAll('[data-a="menu"]')].filter(e => e.getClientRects().length).length) === 1, n + ': o menu abre pela marca, e só por ela'); }
+    if (!/iPhone/.test(n)) { await p.evaluate(() => [...document.querySelector('#ag5').shadowRoot.querySelector('#larga').shadowRoot.querySelectorAll('[data-a="menu"]')].filter(e => e.getClientRects().length)[0].click()); await p.waitForTimeout(600); ok(await p.locator('#ag5 .mx [data-k]').count() === 8 && await p.evaluate(() => [...document.querySelector('#ag5').shadowRoot.querySelector('#larga').shadowRoot.querySelectorAll('[data-a="menu"]')].filter(e => e.getClientRects().length).length) === 1, n + ': o menu abre pela marca, e só por ela'); }
     await ctx.close(); } };
   await Promise.all([um(), um(), um(), alto().catch(e => ok(false, 'alto: ' + e.message.split('\n')[0]))]); await b.close(); console.log(falhas ? falhas + ' falha(s)' : 'Menu: tudo certo'); process.exit(falhas ? 1 : 0);
 })();

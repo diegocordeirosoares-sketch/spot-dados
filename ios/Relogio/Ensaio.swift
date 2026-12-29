@@ -36,6 +36,9 @@ enum Ensaio {
         case "numero":
             m.dia!.pauta = Pauta(edicao: "2026-12-29", destaque: nil, eventos: [e("a", "29T09:00", "BR", "Contas do Governo Central", "", "Déficit de R$ 9,1 bilhões, em linha com o esperado", "29T15:20"), e("b", "29T09:00", "BR", "Desemprego (Pnad)", "", "5,0%, em linha", "29T09:45")], adiante: caged)
             m.agora = D("29T16:00")
+        case "pregao":
+            m.dia!.pauta = Pauta(edicao: "2026-12-29", destaque: nil, eventos: [e("a", "29T12:00", "EU", "Confiança do consumidor", "", "-16,1, acima do esperado", "29T12:05"), e("b", "29T09:00", "BR", "Contas do Governo Central", "", "Déficit de R$ 9,1 bilhões", "29T09:45")], adiante: [DiaAdiante(data: "2026-12-30", itens: ["Último pregão do ano", "Caged", "Contas públicas", "Ata do Fed"].map { ItemAdiante(hora: "", nome: $0, paises: ["BR"]) })])
+            m.agora = D("29T20:00")
         case "vazio":
             m.dia!.pauta = Pauta(edicao: "2026-12-29", destaque: nil, eventos: [], adiante: [])
             m.agora = D("29T07:10")

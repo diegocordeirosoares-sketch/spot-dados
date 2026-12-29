@@ -3,7 +3,7 @@
    arrumação da tela larga. Números e frases do cartão são lidos da tela do iPhone, para as duas nunca dizerem coisas diferentes. */
 (() => {
   const n3 = v => (v + 1e-7).toFixed(3).replace('.', ','), limpo = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const IR = '<svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="#8E9BB0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6 4.5 9.5"/></svg>';
+  const IR = '<svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="#9BA9C3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6 4.5 9.5"/></svg>';
   const LIVRO = '<svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M10 5.5C8 4 5 3.8 2.5 4.3v11c2.5-.5 5.5-.3 7.5 1.2 2-1.5 5-1.7 7.5-1.2v-11C15 3.8 12 4 10 5.5zM10 5.5v11"/></svg>';
   const TOCAR = '<svg width="11" height="12" viewBox="0 0 11 12" fill="currentColor" aria-hidden="true"><path d="M1 .8v10.4L10.3 6z"/></svg>', PAUSA = '<svg width="11" height="12" viewBox="0 0 11 12" fill="currentColor" aria-hidden="true"><rect x="1" y="1" width="3.2" height="10" rx="1"/><rect x="6.8" y="1" width="3.2" height="10" rx="1"/></svg>';
   const NOMES = ['agora', 'mesa', 'agenda', 'plano'], PER = ['Hoje', 'Semana', 'Mês', 'Ano'], TIT = ['Dólar hoje', 'Dólar na semana', 'Dólar no mês', 'Dólar no ano'];
@@ -39,19 +39,19 @@
       const x0 = 2, x1 = W - 52, y0 = 8, y1 = H - 34, X = k => x0 + k * (x1 - x0), Y = q => y0 + (b + f - q) / (b - a + 2 * f) * (y1 - y0), u = Q[Q.length - 1], cor = u[1] >= (S.base || Q[0][1]) ? 'var(--up)' : 'var(--dn)', d = Q.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join('');
       let s = `<defs><linearGradient id="ggl" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${cor}" stop-opacity=".2"/><stop offset="1" stop-color="${cor}" stop-opacity="0"/></linearGradient></defs>`;
       const tag = [Y(u[1])]; if (perto) tag.push(Y(al));
-      [0, .5, 1].forEach(k => { const q = b0 - (b0 - a0) * k, y = Y(q); s += `<path d="M${x0} ${y}H${x1}" stroke="rgba(200,220,250,.07)"/>`; if (tag.every(t => Math.abs(t - y) > 20)) s += `<text x="${W}" y="${y + 4}" text-anchor="end" font-size="13" fill="#8E9BB0">${n3(q)}</text>`; });
+      [0, .5, 1].forEach(k => { const q = b0 - (b0 - a0) * k, y = Y(q); s += `<path d="M${x0} ${y}H${x1}" stroke="rgba(200,220,250,.07)"/>`; if (tag.every(t => Math.abs(t - y) > 20)) s += `<text x="${W}" y="${y + 4}" text-anchor="end" font-size="13" fill="#9BA9C3">${n3(q)}</text>`; });
       s += `<path d="${d}L${X(u[0])} ${y1}L${x0} ${y1}Z" fill="url(#ggl)"/>`;
       // o nome da linha de ontem fica no trecho mais livre: depois da última taxa, ou acima ou abaixo dela
-      if (S.base) { const y = Y(S.base), livre = x1 - X(u[0]) > 110, cima = livre || Q.filter(p => X(p[0]) > x1 - 110 && Y(p[1]) < y && Y(p[1]) > y - 26).length === 0; s += `<path d="M${x0} ${y}H${x1}" stroke="#8E9BB0" stroke-dasharray="2 5"/><text x="${x1 - 4}" y="${cima ? y - 8 : y + 18}" text-anchor="end" font-size="13" fill="#A3AFC0">${limpo(S.bn)} ${n3(S.base)}</text>`; }
+      if (S.base) { const y = Y(S.base), livre = x1 - X(u[0]) > 110, cima = livre || Q.filter(p => X(p[0]) > x1 - 110 && Y(p[1]) < y && Y(p[1]) > y - 26).length === 0; s += `<path d="M${x0} ${y}H${x1}" stroke="#9BA9C3" stroke-dasharray="2 5"/><text x="${x1 - 4}" y="${cima ? y - 8 : y + 18}" text-anchor="end" font-size="13" fill="#B2BFD6">${limpo(S.bn)} ${n3(S.base)}</text>`; }
       if (perto) s += `<path d="M${x0} ${Y(al)}H${x1}" stroke="#EFC55E" stroke-opacity=".9" stroke-dasharray="2 5"/><text x="${W}" y="${Y(al) + (Math.abs(Y(al) - Y(u[1])) < 18 ? (al > u[1] ? -10 : 19) : 4.5)}" text-anchor="end" font-size="13" font-weight="500" fill="#EFC55E">${n3(al)}</text>`;
       // longe da faixa, só a seta na borda e o preço: abrir a escala até lá achataria a curva
       else if (al) { const c = al > b0, y = c ? 13 : H - 28, x = W - 42; s += `<g data-al="borda"><path d="${c ? `M${x - 10} ${y - 1}l4-6 4 6z` : `M${x - 10} ${y - 8}l4 6 4-6z`}" fill="#EFC55E"/><text x="${W}" y="${y}" text-anchor="end" font-size="13" font-weight="500" fill="#EFC55E">${n3(al)}</text></g>`; }
       s += `<path d="${d}" fill="none" stroke="${cor}" stroke-width="1.6" stroke-linejoin="round"/>`;
       if (S.fato != null && S.fato <= u[0]) { const q = Q.reduce((z, p) => Math.abs(p[0] - S.fato) < Math.abs(z[0] - S.fato) ? p : z); s += `<g data-fato role="button" aria-label="Abrir a notícia: ${limpo(D.fato.rot)}"><circle cx="${X(q[0])}" cy="${Y(q[1])}" r="20" fill="transparent"/><circle cx="${X(q[0])}" cy="${Y(q[1])}" r="4.5" fill="#0B1322" stroke="#fff" stroke-width="1.7"/></g>`; }
-      s += `<circle cx="${X(u[0])}" cy="${Y(u[1])}" r="5" fill="#fff"/><text x="${W}" y="${Y(u[1]) + 4.5}" text-anchor="end" font-size="14" font-weight="600" fill="#F3F6FB">${n3(u[1])}</text>`;
-      S.e.forEach((t, j) => { s += `<text x="${Math.min(X(t[0]), x1)}" y="${H - 8}" text-anchor="${j ? t[0] > .97 ? 'end' : 'middle' : 'start'}" font-size="13" fill="#8E9BB0">${limpo(t[1])}</text>`; });
+      s += `<circle cx="${X(u[0])}" cy="${Y(u[1])}" r="5" fill="#fff"/><text x="${W}" y="${Y(u[1]) + 4.5}" text-anchor="end" font-size="14" font-weight="600" fill="#FFF8EB">${n3(u[1])}</text>`;
+      S.e.forEach((t, j) => { s += `<text x="${Math.min(X(t[0]), x1)}" y="${H - 8}" text-anchor="${j ? t[0] > .97 ? 'end' : 'middle' : 'start'}" font-size="13" fill="#9BA9C3">${limpo(t[1])}</text>`; });
       let leu = '';
-      if (dedo != null) { const k = (dedo - x0) / (x1 - x0), q = Q.reduce((z, p) => Math.abs(p[0] - k) < Math.abs(z[0] - k) ? p : z), x = X(q[0]); s += `<path d="M${x} ${y0}V${y1}" stroke="rgba(243,246,251,.4)"/><circle cx="${x}" cy="${Y(q[1])}" r="5" fill="#fff"/>`; leu = n3(q[1]) + (q[2] ? ' ' + (per ? '· ' : 'às ') + q[2] : ''); }
+      if (dedo != null) { const k = (dedo - x0) / (x1 - x0), q = Q.reduce((z, p) => Math.abs(p[0] - k) < Math.abs(z[0] - k) ? p : z), x = X(q[0]); s += `<path d="M${x} ${y0}V${y1}" stroke="rgba(255,248,235,.4)"/><circle cx="${x}" cy="${Y(q[1])}" r="5" fill="#fff"/>`; leu = n3(q[1]) + (q[2] ? ' ' + (per ? '· ' : 'às ') + q[2] : ''); }
       g.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="${TIT[per]}">${s}</svg>`;
       const fx = Q.map(p => p[1]); T.querySelector('.gh b').textContent = TIT[per]; T.querySelector('.gh span').textContent = leu || 'de ' + n3(Math.min(...fx)) + ' a ' + n3(Math.max(...fx)); T.querySelector('[data-p3]').hidden = !per && !!$('g').dataset.aviso;
     };
@@ -91,7 +91,7 @@ ${x ? `<div class="le"><i style="background-image:url('${limpo(x.foto)}')"></i><
       T.innerHTML = lado ? barra() + c : c + barra();
       if (aba === 3) el.append(pl); if (aba === 2) poeCal();
       T.querySelectorAll('.corpo,.rol').forEach((e, i) => { if (rol[i]) e.scrollTop = rol[i]; });
-      const sp = T.querySelector('.sp'); if (sp) spot(sp, 'gl-'); graf(); cabe(); const g = T.querySelector('.gg'); ro.disconnect(); if (g) ro.observe(g);
+      const sp = T.querySelector('.sp'); if (sp) { spot(sp, 'gl-'); const n = D.novas || 0; sp.insertAdjacentHTML('beforeend', `<i class="n5"${n ? '' : ' hidden'}>${n > 9 ? '9+' : n}</i>`); if (n) sp.setAttribute('aria-label', `$pot, ${n} ${n == 1 ? 'novidade' : 'novidades'}. Abrir em Notícias`); if (window.SpotVida) SpotVida.ligar(sp.firstElementChild, 'gl-', { interesse: () => T.querySelector('.gg') }); } graf(); cabe(); const g = T.querySelector('.gg'); ro.disconnect(); if (g) ro.observe(g);
     };
     // o desenho pode chegar depois da primeira pintura, e a janela do Mac muda de tamanho: o gráfico acompanha
     const ro = new ResizeObserver(() => { cabe(); graf(); });

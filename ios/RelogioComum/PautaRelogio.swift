@@ -206,7 +206,7 @@ enum Proximos {
     private static let feriadoNoFim = Rx("(?:,|\\s+e)\\s+(?:o\\s+)?(?:feriado|natal|ano-?novo|carnaval)[^,;]*$")
     private static let separa = Rx("\\s*;\\s*|,\\s+|\\s+e\\s+(?!n[oa]s?\\s|d[oea]s?\\s|em\\s)"), ponto = Rx("\\s*;\\s*"), parenteses = Rx("\\([^)]*\\)"), espacos = Rx("\\s+")
     private static let hora = Rx("\\(?(?:[àa]s\\s+)?\\b(\\d{1,2})h(\\d{2})?\\)?"), horaP = Rx("\\s*\\((?:[àa]s\\s+)?\\d{1,2}h\\d{0,2}\\)"), horaV = Rx(",?\\s*[àa]s\\s+\\d{1,2}h\\d{0,2}")
-    private static let verbo = Rx("^\\s*(?:tem|sai|saem|é|e|h[áa]|sai o|sai a)\\s+"), fim = Rx("[.:\\s]+$"), que = Rx("^que\\s")
+    private static let verbo = Rx("^\\s*(?:tem|com|sai|saem|é|e|h[áa]|sai o|sai a)\\s+"), fim = Rx("[.:\\s]+$"), que = Rx("^que\\s")
     private static let us = Rx("\\bfed\\b|\\bfomc\\b|\\beua\\b|estados unidos|payroll|\\bpce\\b|\\bcpi\\b|\\bppi\\b|nova york"), cn = Rx("china|chines")
     private static let eu = Rx("zona do euro|\\bbce\\b|europ|alemanha"), br = Rx("\\bbrasil\\b|copom|selic|ipca|igp|pnad|caged|focus")
 
@@ -422,8 +422,9 @@ struct Pauta: Codable, Equatable {
             usou = ["px" + q.data + i.nome]
             alto = VistaAgenda(rotulo: "Próximo, " + no(q.data), titulo: i.nome + Pauta.as_(Pauta.hora(i.hora)), apoio: "", linhas: [])
         } else if let q = px.first, fer == nil || q.data < fer!.ini {
-            usou = Set(q.itens.map { "px" + q.data + $0.nome })
-            alto = VistaAgenda(rotulo: "Próximo, " + no(q.data), titulo: Datas.lista(q.itens.map(\.nome)), apoio: "", linhas: [])
+            let l = q.itens.prefix(2)   // o resto do dia desce para as linhas
+            usou = Set(l.map { "px" + q.data + $0.nome })
+            alto = VistaAgenda(rotulo: "Próximo, " + no(q.data), titulo: Datas.lista(l.enumerated().map { $0.offset == 0 ? $0.element.nome : $0.element.nome.noMeio }), apoio: "", linhas: [])
         } else if let f = fer {
             feriadoNoAlto = true
             let n = Dia.dist(hoje, f.ini)
@@ -437,20 +438,20 @@ struct Pauta: Codable, Equatable {
         if alto == nil, let a = resto.popFirst() { alto = VistaAgenda(rotulo: "Próxima data, em \(Dia.dist(hoje, a.data)) dias", titulo: a.nome + ", " + Dia.curto(a.data), apoio: a.x, linhas: []) }
         guard var v = alto else { return VistaAgenda(rotulo: "Agenda", titulo: "Nada marcado", apoio: "Os dados de cada dia saem às 6h.", linhas: []) }
         // embaixo: o feriado, que vem logo depois do destaque, e os próximos até completar duas linhas
-        if let f = fer, !feriadoNoAlto { v.linhas.append(LinhaPauta(quando: f.ini <= hoje ? "Hoje" : dia(f.ini), oque: "Feriado, " + f.nome)) }
+        if let f = fer, !feriadoNoAlto { v.linhas.append(LinhaPauta(quando: "Feriado " + (f.ini <= hoje ? "hoje" : "\(Int(f.ini.suffix(2)) ?? 0)/\(Int(f.ini.dropFirst(5).prefix(2)) ?? 0)"), oque: f.nome)) }
         for x in fila where v.linhas.count < 2 && !usou.contains(x.id) { v.linhas.append(x.l) }
         if fila.allSatisfy({ usou.contains($0.id) }) { while v.linhas.count < 2, let a = resto.popFirst() { v.linhas.append(LinhaPauta(quando: Dia.curto(a.data), oque: a.nome)) } }
         return v
     }
 
     // ---------- Notícias: o último que saiu
-    private static let corta = Rx(";|\\.\\s|\\.$")
+    private static let corta = Rx(";|\\.\\s|\\.$"), mes = Rx(" de (?:janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)$")
     func noticias(_ agora: Date) -> VistaNoticias? {
         let l = eventos.filter { $0.saiu && Leitura.iso($0.em) == edicao && $0.em <= agora }.sorted { ($0.saiuEm ?? $0.em, $0.em) > ($1.saiuEm ?? $1.em, $1.em) }
         guard let u = l.first else { return nil }
         let q = u.frase.flatMap(Numero.ler), em = u.saiuEm ?? u.em
         let r = (edicao == Leitura.iso(agora) ? Pauta.h(em) : Dia.curto(edicao)) + ", " + u.titulo.noMeio + (Pauta.nome[u.pais].map { " · " + $0 } ?? "")
-        let a = l.dropFirst().lazy.compactMap { e -> LinhaPauta? in e.frase.flatMap(Numero.ler).map { LinhaPauta(quando: e.titulo, oque: $0.v.comUSD) } }.first
+        let a = l.dropFirst().lazy.compactMap { e -> LinhaPauta? in e.frase.flatMap(Numero.ler).map { LinhaPauta(quando: Pauta.mes.troca(e.titulo), oque: $0.v.comUSD) } }.first
         return VistaNoticias(rotulo: r.comUSD, numero: q?.v.comUSD ?? "", como: q.map { $0.s.isEmpty ? "" : $0.s + ($0.s == "em linha" ? " com o esperado" : " do esperado") } ?? "",
                              frase: q != nil ? "" : u.frase.map { Pauta.corta.divide($0)[0].aparado.comUSD } ?? "O número está no app do iPhone.", antes: a)
     }
