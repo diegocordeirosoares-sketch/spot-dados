@@ -14,7 +14,7 @@ RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'app-previ
 ORIGEM, DESTINO, EXTRA = (os.path.join(RAIZ, n) for n in ('painel.css', 'painel-azul.css', 'painel-azul-extra.css'))
 
 FUNDO, QUADRO, RELEVO, RELEVO2 = '#0B1322', '#0F1A2C', '#1A2840', '#24344F'
-LETRA, LETRA2, LETRA3 = '#F3F6FB', '#A3AFC0', '#8E9BB0'
+LETRA, LETRA2, LETRA3 = '#FFF8EB', '#B2BFD6', '#9BA9C3'
 AZUL, AZUL_CLARO, AMARELO, ALTA, QUEDA = '#2F6BA8', '#6FA8DC', '#EFC55E', '#EE7C7C', '#79D9A0'
 LINHA = '200,220,250'
 # verde de letra só quando é o dólar caindo ou dinheiro a favor; nos links e nas ações ele vira azul claro

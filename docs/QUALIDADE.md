@@ -167,6 +167,8 @@ Vale para toda tela nova. Não se inventa desenho próprio para uma tela: usa-se
 - **Quadro** (canto 22): só no destaque da aba, no feriado logo abaixo do destaque da Agenda, na grade do mês e nos objetos do Plano. Lista nunca fica dentro de quadro.
 - **Folha:** uma só, presa embaixo, de ponta a ponta, canto 28, azul opaco (#263A61 a #14203A), X de 36 à direita, seta de voltar só quando vem de outra folha. Com foto, a foto fica no alto da mesma folha. Nada de vidro nem de `backdrop-filter`.
 - **Cor:** um botão azul (#2F6BA8) por tela; secundário translúcido; ação de texto #A9C9EA; amarelo só no alerta; verde e vermelho só no dólar; #40587F só em dia sem câmbio no Brasil. A chave de escolha é neutra, nunca azul.
+- **Branco (Diego, 29/12):** um só no app, o de cédula, #FFF8EB; apoio #B2BFD6 e rodapé #9BA9C3. Os quadros da Agora usam o azul das folhas (`--vidro`, `--vidro2`, `--solto`). As imagens de compartilhar não mudam.
+- **Texto maior que o espaço:** o "Por que mexeu?" mostra as linhas que cabem e o "Ler tudo"; nunca some. Teste: `ferramentas/teste-texto-e-branco.js`.
 - **Topo:** marca à esquerda, "Olá, nome" à direita e o título (ou a chave) logo abaixo, no mesmo lugar em todas as abas. A Agora aprovada em 29/12 não muda.
 - **Conta:** a tela abre pelo número, nunca por uma frase.
 - **Notícias é o que já saiu; Agenda é o que vem** (29/12, aprovado pelo Diego; a regra está em `app-previa/lib/ordem-dia.js`):
