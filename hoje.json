@@ -233,5 +233,23 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-29T09:45:48-03:00"
+  "atualizadoEm": "2026-12-29T10:17:55-03:00",
+  "analises": [
+    {
+      "em": "2026-12-29T10:17:55-03:00",
+      "titulo": "Dólar perto do valor de ontem",
+      "texto": "O dólar abriu estável e segue perto do valor de ontem. O desemprego veio como o mercado previa, em 5,0%.",
+      "mais": "A tensão entre Estados Unidos e Cuba continua no radar, com reunião de emergência na ONU hoje. Com pouca gente negociando antes do Ano-Novo, uma notícia nova pode pesar mais que o normal.",
+      "fontes": [
+        {
+          "nome": "InfoMoney",
+          "url": "https://www.infomoney.com.br/mercados/dolar-hoje-abre-estavel-ainda-refletindo-tensoes-entre-estados-unidos-e-cuba/"
+        },
+        {
+          "nome": "BP Money",
+          "url": "https://bpmoney.com.br/mercado/cambio/dolar-hoje-abre-estavel-tensao-eua-cuba/"
+        }
+      ]
+    }
+  ]
 }
