@@ -551,7 +551,7 @@
     },
     {
       "id": "viagem",
-      "nome": "Plano vivo dos 12 objetivos: checklist na bolsa, compras com IOF e print, datas que se refazem e gastos (28/12)",
+      "nome": "Plano dos 12 objetivos: uma parte por vez do rodapé até a barra, cada objeto abre a tarefa, compras com IOF e print, datas que se refazem e gastos (28/12)",
       "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-viagem.js",
       "nivel": "critico",
       "area": "telas",
