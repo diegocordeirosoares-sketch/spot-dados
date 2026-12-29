@@ -5325,6 +5325,7 @@
     r.prox2 = lista2.map(function (e) { return { ch: 'ev:' + e.id, h: horaAg5(e.em), t: e.tit.replace(/US\$/g, 'USD'), x: r.prox2Tit === 'O que vem' ? (qd(e) || 'hoje').replace(/^./, function (x) { return x.toUpperCase(); }) : '' }; });
     // leitura e áudio do dia
     r.exp = leituraAg5(d); 
+    var px = EXTRA.ano && EXTRA.ano.pontos && EXTRA.ano.pontos.filter(function (q) { return q.d <= hoje; }).pop(); r.ptax = px || null;
     r.audios = audiosAg5(d).map(function (m) { return fichaAudioAg5(m, chDia); }); r.audio = r.audios[r.audios.length - 1] || null;
     // 27/12 (Diego): o vídeo do dia aparece na Agora, como no app da loja
     var vd = midiaDoDia(hojeData(d)).filter(function (m) { return m.v; }).pop(); r.video = vd ? { id: vd.id, tit: vd.titulo, h: F.dataISO(vd.em) === chDia ? horaAg5(vd.em) : diaCurtoAg5(F.dataISO(vd.em)), dur: vd.dur, capa: vd.capa || 'imagens/diego.jpg' } : null;
