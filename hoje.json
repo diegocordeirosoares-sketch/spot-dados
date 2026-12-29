@@ -233,7 +233,7 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-29T10:17:55-03:00",
+  "atualizadoEm": "2026-12-29T12:19:27-03:00",
   "analises": [
     {
       "em": "2026-12-29T10:17:55-03:00",
@@ -248,6 +248,22 @@
         {
           "nome": "BP Money",
           "url": "https://bpmoney.com.br/mercado/cambio/dolar-hoje-abre-estavel-tensao-eua-cuba/"
+        }
+      ]
+    },
+    {
+      "em": "2026-12-29T12:19:27-03:00",
+      "titulo": "Manhã de pouco movimento",
+      "texto": "O dólar chegou a cair de manhã, mas voltou para perto do valor de ontem. Não há motivo novo confirmado.",
+      "mais": "Lá fora, a moeda americana também anda de lado. O mercado acompanha a reunião da ONU sobre Cuba, marcada para o meio-dia, e espera a ata do banco central dos EUA, que sai amanhã.",
+      "fontes": [
+        {
+          "nome": "InfoMoney",
+          "url": "https://www.infomoney.com.br/mercados/dolar-hoje-abre-estavel-ainda-refletindo-tensoes-entre-estados-unidos-e-cuba/"
+        },
+        {
+          "nome": "InfoMoney",
+          "url": "https://www.infomoney.com.br/mundo/brasil-pede-para-discursar-em-reuniao-de-emergencia-da-onu-sobre-cuba/"
         }
       ]
     }
