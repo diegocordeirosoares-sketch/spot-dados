@@ -1,0 +1,99 @@
+/* A vida do $pot (29/12/2026, pedido do Diego): corpo que pesa e pula, rosto que vira, olhos que olham de verdade para onde a coisa está.
+ * O desenho oficial não muda: aqui só se movem as peças que já existem (casco, visor, olhos, orelhas e antena). Nada de braço, boca ou seta.
+ * Regra: todo gesto quer dizer alguma coisa. Parado, ele só pisca e olha em volta de vez em quando; o quadro a quadro desliga quando ele assenta.
+ * SpotVida.ligar(svg, prefixo, op) devolve:
+ *   olha(x, y, ms)      vira o rosto, de -1 a 1 (y positivo = para baixo)
+ *   para(alvo, ms)      olha para um elemento ou ponto {x, y} da tela
+ *   gesto(nome)         chega | novidade | sobe | desce | toque | conta | feliz
+ *   dorme(sim)          mercado fechado: quase não se mexe
+ * op.interesse()        devolve o elemento que ele espia quando está parado (a novidade, o gráfico) */
+(function (raiz) {
+  'use strict';
+  var calmo = raiz.matchMedia && raiz.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var NADA = { olha: function () {}, para: function () {}, gesto: function () {}, dorme: function () {}, fim: function () {}, parado: function () { return true; } };
+  // cada medida tem a própria mola: os olhos chegam primeiro, o rosto depois, e a antena por último
+  var MOLAS = { ex: [420, 34], ey: [420, 34], fx: [150, 19], fy: [150, 19], y: [260, 17], s: [340, 15], r: [130, 13], a: [150, 7.5], p: [900, 60] };
+  function ligar(svg, pre, op) {
+    op = op || {};
+    if (!svg || calmo) return NADA;
+    var q = function (s) { return svg.querySelector(s); }, casco = q('#' + pre + 'shell'), olhos = q('#' + pre + 'eyes'), antena = q('#' + pre + 'antenna'), orelhas = q('#' + pre + 'ears');
+    if (!casco || !olhos || !antena) return NADA;
+    var NS = 'http://www.w3.org/2000/svg', g = function () { return document.createElementNS(NS, 'g'); };
+    // a sombra do chão fica fora do corpo: quando ele pula, ela encolhe
+    var corpo = g(), rosto = g(), sombra = q('ellipse[filter]'), brilho = casco.nextElementSibling, visor = [], n = brilho && brilho.nextElementSibling;
+    while (n && n !== olhos) { visor.push(n); n = n.nextElementSibling; }
+    var irmaos = [], k = sombra.nextElementSibling; while (k) { irmaos.push(k); k = k.nextElementSibling; }
+    svg.appendChild(corpo); irmaos.forEach(function (e) { corpo.appendChild(e); });
+    corpo.insertBefore(rosto, olhos); visor.forEach(function (e) { rosto.appendChild(e); });
+    var olhar = g(); olhos.parentNode.insertBefore(olhar, olhos); olhar.appendChild(olhos); rosto.appendChild(olhar);
+    var pq = orelhas ? orelhas.querySelectorAll('rect, text') : [];
+    svg.classList.add('vida');
+    var x = {}, v = {}, alvo = {}; Object.keys(MOLAS).forEach(function (c) { x[c] = v[c] = alvo[c] = 0; }); x.p = alvo.p = 1;
+    var quadro = 0, antes = 0, vivo = true, dormindo = false, ocupado = 0, T = [];
+    var f = function (z) { return z.toFixed(2); };
+    function pinta() {
+      var s = x.s, inc = x.fy;
+      corpo.setAttribute('transform', 'translate(172 292) translate(0 ' + f(-Math.max(0, x.y)) + ') rotate(' + f(x.r) + ') scale(' + f(1 + s) + ' ' + f(1 - s * 1.15 + (x.y < 0 ? x.y / 300 : 0)) + ') translate(-172 -292)');
+      sombra.setAttribute('transform', 'translate(173 298) scale(' + f(Math.max(.45, 1 - Math.max(0, x.y) / 90)) + ') translate(-173 -298)');
+      rosto.setAttribute('transform', 'translate(' + f(x.fx * 17) + ' ' + f(inc * 15) + ')');
+      // olhar para baixo encurta os olhos, como numa cabeça que se inclina
+      olhar.setAttribute('transform', 'translate(' + f(x.ex * 23) + ' ' + f(x.ey * 15 + 186) + ') scale(1 ' + f(Math.max(.1, x.p) * (1 - Math.max(0, x.ey) * .16)) + ') translate(0 -186)');
+      if (brilho) brilho.style.transform = 'translate(' + f(x.fx * -7) + 'px,' + f(inc * 5) + 'px)';
+      antena.setAttribute('transform', 'rotate(' + f(x.a) + ' 172 98) translate(' + f(x.fx * 5) + ' ' + f(inc * 4) + ')');
+      // virou para um lado: a orelha desse lado some um pouco atrás da cabeça e a outra aparece mais
+      pq.forEach(function (e, i) { e.setAttribute('transform', 'translate(' + f(x.fx * -9) + ' ' + f(inc * -7) + ')'); });
+    }
+    function passo(t) {
+      quadro = 0; if (!vivo) return;
+      var dt = Math.min(.034, (t - (antes || t - 16)) / 1000), mexe = false; antes = t;
+      for (var h = 0; h < 4; h++) Object.keys(MOLAS).forEach(function (c) {
+        var m = MOLAS[c], d = dt / 4; v[c] += (m[0] * (alvo[c] - x[c]) - m[1] * v[c]) * d; x[c] += v[c] * d;
+        if (c === 'y' && x.y < 0 && v.y < 0) { v.s += -v.y * .0011 * 6; v.y *= -.18; x.y = 0; } // bateu no chão: amassa
+      });
+      Object.keys(MOLAS).forEach(function (c) { if (Math.abs(alvo[c] - x[c]) > .003 || Math.abs(v[c]) > .02) mexe = true; });
+      if (!mexe) Object.keys(MOLAS).forEach(function (c) { x[c] = alvo[c]; v[c] = 0; });
+      pinta(); if (mexe) anda(); else antes = 0;
+    }
+    function anda() { if (!quadro && vivo) quadro = requestAnimationFrame(passo); }
+    function depois(ms, fn) { var t = setTimeout(function () { T.splice(T.indexOf(t), 1); if (vivo) fn(); }, ms); T.push(t); }
+    var volta = 0;
+    function olha(a, b, ms) {
+      a = Math.max(-1, Math.min(1, a)); b = Math.max(-1, Math.min(1, b));
+      alvo.ex = a; alvo.ey = b; alvo.fx = a * .85; alvo.fy = b * .85; alvo.r = a * 4.5; v.a += (a - x.fx) * -60; anda();
+      clearTimeout(volta); if (ms !== 0) volta = setTimeout(function () { olha(0, 0, 0); }, ms || 1500);
+    }
+    function centro() { var r = casco.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+    function para(al, ms) {
+      if (!al) return; if (al.getBoundingClientRect) { var r = al.getBoundingClientRect(); if (!r.width) return; al = { x: r.left + Math.min(r.width, 160) / 2, y: r.top + r.height / 2 }; }
+      var c = centro(), dx = al.x - c.x, dy = al.y - c.y, d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 60); olha(dx / d * k, dy / d * k, ms);
+    }
+    function pisca(duas) { alvo.p = .08; anda(); depois(95, function () { alvo.p = 1; anda(); if (duas) depois(150, function () { pisca(); }); }); }
+    function pula(forca) { v.s += 1.5; anda(); depois(95, function () { v.y += forca || 430; v.s -= 3.2; v.a += 90; anda(); }); }
+    var GESTOS = {
+      chega: function () { x.y = 0; x.s = .3; v.s = -2; pula(520); depois(520, pisca); },
+      novidade: function () { pula(520); depois(620, function () { pula(300); }); depois(1150, function () { pisca(true); }); if (raiz.SpotDesenho) SpotDesenho.pulsar(svg, pre); },
+      sobe: function () { olha(x.fx, -.9, 1300); v.s -= 2.6; v.a += 70; anda(); },
+      desce: function () { olha(x.fx, .95, 1300); v.s += 2.4; v.a -= 50; anda(); },
+      toque: function () { v.s += 3.6; v.a += 130; anda(); depois(130, function () { pisca(); }); depois(330, function () { v.y += 200; anda(); }); },
+      conta: function () { v.y += 150; v.r += 40; anda(); depois(420, function () { v.y += 110; v.r -= 50; anda(); }); },
+      feliz: function () { pula(480); v.r += 120; depois(560, function () { pula(380); v.r -= 150; }); }
+    };
+    function gesto(nome) { if (dormindo && nome !== 'toque' && nome !== 'novidade') return; ocupado = Date.now() + 1800; if (GESTOS[nome]) GESTOS[nome](); }
+    // parado: pisca com frequência de gente, e a cada poucos segundos espia o que interessa na tela
+    var vez = 0, tI, fora = 0;
+    function aVista() { if (document.hidden || !svg.isConnected) return false; var r = svg.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight; }
+    function ocioso() {
+      clearTimeout(tI); if (!vivo) return; if (svg.isConnected) fora = 0; else if (++fora > 3) { vivo = false; return; } // a tela foi redesenhada: esta cópia acabou
+      tI = setTimeout(ocioso, dormindo ? 5200 : 2300 + Math.random() * 1900);
+      if (!aVista() || Date.now() < ocupado) return; vez++;
+      if (dormindo) { v.s += .5; anda(); return; } // só respira fundo
+      if (vez % 3 === 0) { var i = op.interesse && op.interesse(); if (i) { para(i, 1500); return; } olha(Math.random() < .5 ? -.8 : .8, .35, 1200); return; }
+      pisca(vez % 5 === 0);
+    }
+    pinta(); ocioso();
+    return { olha: function (a, b, ms) { ocupado = Date.now() + 1500; olha(a, b, ms); }, para: function (a, ms) { ocupado = Date.now() + (ms || 1500); para(a, ms); }, gesto: gesto, pisca: pisca,
+      dorme: function (s) { dormindo = !!s; }, parado: function () { return !quadro; }, medidas: function () { return Object.assign({}, x); },
+      fim: function () { vivo = false; cancelAnimationFrame(quadro); clearTimeout(volta); clearTimeout(tI); T.forEach(clearTimeout); } };
+  }
+  raiz.SpotVida = { ligar: ligar };
+})(typeof window !== 'undefined' ? window : globalThis);
