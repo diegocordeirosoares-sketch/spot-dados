@@ -13,9 +13,9 @@ const raiz = "const R = document.querySelector('#ag5').shadowRoot, L = R.querySe
 const vai = (p, i) => p.evaluate(`(() => { ${raiz} [...T.querySelectorAll('nav button')].filter(b => /^(Agora|Notícias|Agenda|Plano)$/.test(b.innerText.trim()))[${i}].click(); })()`).then(() => p.waitForTimeout(500));
 const cortes = p => p.evaluate(`(() => { ${raiz} const out = [], W = innerWidth, visivel = e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
   if (L.hidden) return out;
-  T.querySelectorAll('.tx *,.cv *,.pq *,.ft *,.li *,.le *,.dg *,nav *,.gh *,.sg *').forEach(e => { if (e.children.length || !e.textContent.trim() || !visivel(e)) return; const b = e.getBoundingClientRect(); if (b.right > W + 1 || b.left < -1) out.push('fora da tela: ' + e.textContent.slice(0, 24)); });
+  T.querySelectorAll('.tx *,.cv *,.pq *,.ft *,.li *,.le *,.ls *,.cl *,nav *,.gh *,.sg *').forEach(e => { if (e.children.length || !e.textContent.trim() || !visivel(e)) return; const b = e.getBoundingClientRect(); if (b.right > W + 1 || b.left < -1) out.push('fora da tela: ' + e.textContent.slice(0, 24)); });
   const co = T.querySelector('.corpo'), cr = co.getBoundingClientRect(); if (co.scrollWidth > co.clientWidth + 1) out.push('a tela passa da largura: ' + co.scrollWidth + ' em ' + co.clientWidth);
-  T.querySelectorAll('.corpo .cv,.corpo .lo,.corpo .sg,.corpo .le,.corpo .dg,.corpo .ft').forEach(e => { if (visivel(e) && e.getBoundingClientRect().right > cr.right + 1) out.push('quadro cortado na lateral: ' + e.className); });
+  T.querySelectorAll('.corpo .cv,.corpo .lo,.corpo .sg,.corpo .le,.corpo .ls,.corpo .cl,.corpo .ft').forEach(e => { if (visivel(e) && e.getBoundingClientRect().right > cr.right + 1) out.push('quadro cortado na lateral: ' + e.className); });
   T.querySelectorAll('.cv .r>span:first-child').forEach(e => { if (visivel(e) && e.scrollWidth > e.clientWidth + 1) out.push('frase cortada no cartão: ' + e.textContent); });
   const h = T.querySelector('.pq h2'), lo = T.querySelector('.pq .lo'); if (h && lo && visivel(lo) && lo.getBoundingClientRect().left - h.getBoundingClientRect().right < 6) out.push('título encostado em Ler e Ouvir');
   T.querySelectorAll('.cv,.cv .r').forEach(c => { if (c.scrollWidth > c.clientWidth + 1) out.push('texto cortado no cartão: ' + c.innerText.slice(0, 40)); });
