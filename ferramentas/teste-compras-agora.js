@@ -9,6 +9,12 @@ const A = { id: 'a', dia: '2026-12-17', usd: 3000, rs: 17790, iof: 600, r: .035,
   ok(S.resumo({ valor: 2000, compras: [A] }).tudo && S.resumo({ valor: 2000, compras: [A] }).falta === 0, 'valor menor que o comprado: tudo comprado, nunca negativo');
   ok(S.resumo({ valor: 3005, compras: [A] }).tudo && !S.resumo({ valor: 3050, compras: [A] }).tudo, 'arredondamento de até 0,2% não fica devendo');
   ok(S.falta({ valor: 500 }) === 500 && S.falta(null) === 0 && !S.resumo({ valor: 0 }).tudo && S.resumo({ valor: 100, compras: [{ usd: 'x' }, null] }).n === 0, 'sem compra, sem conta ou com dado estragado não quebra');
+  // 29/12 (Diego): "não deveria levar em consideração as outras aquisições que ele fez?"
+  { const q = { valor: 15000, compras: [{ dia: 'a', usd: 3000, rs: 1 }, { dia: 'b', usd: 2000, rs: 1 }, { dia: 'c', usd: 3000, rs: 1 }] }, P = { a: 5.724, b: 5.75, c: 5.6869 }, f = d => P[d];
+    ok(Math.round(S.contando(q, 5.6934, 5.6635, f)) === -24, 'contando tudo: cada parte pelo dólar do dia dela, o que falta pelo de agora');
+    ok(Math.round(S.contando({ valor: 10000 }, 5.732, 5.6635, f)) === -685, 'sem parte anotada, é a conta de sempre');
+    ok(Math.round(S.contando(q, 5.6934, 5.6635, () => 0)) === -209 && S.contando(q, 0, 5.6, f) === 0, 'dia sem cotação não inventa diferença');
+    ok(Math.abs(S.contando({ valor: 50000, moeda: 'BRL', compras: [{ dia: 'a', usd: 3000, rs: 17172 }] }, 5.732, 5.6635, f) - (17172 / 5.724 - 17172 / 5.732 + 32828 / 5.6635 - 32828 / 5.732)) < 1e-6, 'valor em reais: a diferença sai em dólar'); }
   S.poe(c, { id: 'a', dia: '2026-12-18', usd: 1000, rs: 5900 }); ok(c.compras.length === 1 && S.resumo(c).falta === 9000, 'editar a mesma compra troca, não soma'); S.tira(c, 'a'); ok(S.resumo(c).falta === 10000, 'apagar devolve o valor');
   const d = S.poe({ valor: 9e3, compras: [A] }, { dia: '2026-12-19', usd: 10, rs: 58 }); ok(d.compras[0].lido === 1 && d.compras[0].r === .035, 'o que o Plano guardou da compra (IOF e print) continua lá'); }
 const T = p => ({
