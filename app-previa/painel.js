@@ -5722,7 +5722,7 @@
       if (m && m.v) return { ch: '', video: m.id, em: m.em, h: horaAg5(m.em), o: 'Vídeo do Diego', t: m.titulo, n: '', e: '', c: '', l: [], x: m.dur ? 'Duração: ' + m.dur : '', foto: m.capa || 'imagens/diego.jpg' };
       if (m) return { ch: '', audio: m.id, em: m.em, h: horaAg5(m.em), o: 'Áudio do Diego', t: tituloAudio(m.a), n: '', e: '', c: '', l: [], x: 'A leitura do dia, na voz do Diego.', foto: 'imagens/agora/amanhecer.jpg' };
       var id = y.chave.split(':').slice(2).join(':'), f = fatos.filter(function (z) { return z.textoId === 'dg-' + id || z.id === id || (it.ev && z.id === it.ev.id); })[0], o;
-      if (f) { o = fatoAg5(f, x); o.ch = y.chave; o.t = it.t.replace(/US\$/g, 'USD'); return o; }
+      if (f) { o = fatoAg5(f, x); o.ch = y.chave; o.t = it.t.replace(/US\$/g, 'USD'); if (it.ev) { o.em = y.em; o.h = horaAg5(y.em); o.n = it.v; o.c = ''; o.e = !it.w ? '' : it.w === 'em linha' ? 'em linha com o esperado' : it.w + ' do esperado'; } return o; } // a mesma hora e o mesmo número da linha do celular
       var ps = partesAg5(it.ln.t && it.ln.t.texto).filter(function (p) { return p.p; })[0], ft = null; try { ft = fotoDaChave(y.chave); } catch (e) {}
       return { ch: y.chave, em: y.em, h: horaAg5(y.em), o: 'Mesa', t: it.t.replace(/US\$/g, 'USD'), n: it.v || '', e: '', c: '', l: [], x: it.ln.exp ? destaqueN(expectativaDoTexto(it.ln.t.texto).destaque) : ps ? ps.p.join(' ') : '', foto: ft && ft.url || 'imagens/agora/amanhecer.jpg', alto: alto && alto.it.y === y };
     }).sort(function (a, b) { return (b.ch && alto && b.ch === alto.it.y.chave ? 1 : 0) - (a.ch && alto && a.ch === alto.it.y.chave ? 1 : 0) || new Date(b.em) - new Date(a.em); });
