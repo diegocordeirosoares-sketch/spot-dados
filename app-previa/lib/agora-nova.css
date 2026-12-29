@@ -948,3 +948,6 @@ b,strong{font-weight:500}
 :host .foto[data-f=aeroporto]{background-position:88% 50%;width:86%;opacity:.4}
 /* Plano: os cartões deixam o fundo passar, como o quadro da Agora */
 #plano{--s1:var(--vidro2)}
+
+/* 28/12: dentro de uma parte do Plano, a seta de voltar basta */
+#plano:has(>.vgp9.foc7)>.sgp9{display:none}#plano:has(>.vgp9.foc7)>.sp3{top:16px;width:56px}#plano:has(>.vgp9.res7)>.sp3{top:20px;width:58px}
