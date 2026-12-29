@@ -29,7 +29,7 @@ const T = p => ({
   { const { p, ctx } = await abrir(b, [402, 777], Object.assign({ conta: true, alertas: [5.611] }, base)), t = T(p);
     ok(/Seus USD 10\.000 hoje dariam/.test(await t.tx('#hl')) && /Já tem uma parte\?\s*Anotar/.test(await t.tx('#kq5 [data-i=dq3]')), 'sem parte anotada, o cartão é o valor inteiro e o quadro convida a anotar');
     // 28/12: com valor, objetivo e dia, a compra se registra na folha do Plano (a mesma que lê o contrato); a Agora só leva até lá
-    await t.clica('#hoje'); ok(/O que já tenho/.test(await t.folha()), 'a folha do valor oferece marcar a compra'); await t.clica('#cpb9'); await p.waitForTimeout(700); ok(/Registrar a 1ª compra/.test(await t.folha()), 'leva direto ao registro no Plano');
+    await t.clica('#hoje'); ok(/O que já tenho/.test(await t.folha()), 'a folha do valor oferece marcar a compra'); await t.clica('#cpb9'); await p.waitForTimeout(700); ok(/Anotar compra/.test(await t.folha()), 'leva direto ao registro no Plano');
     await t.poe('#vu7', '3000'); await t.poe('#vr7', ''); ok(await t.apagado('.fx7 [data-g]'), 'sem os reais o botão fica apagado');
     await t.poe('#vr7', '1779'); ok(/Confira os dois valores/.test(await t.tx('#ta7')) && await t.apagado('.fx7 [data-g]'), 'valor que não bate com o dólar pede para conferir'); await t.clica('.fx7 [data-g]'); ok(!((await t.ls('spot-vencs'))[0].compras || []).length, 'e não guarda');
     await t.poe('#vr7', '17.790,50'); ok(/Cada dólar saiu por ?R\$ 5,930/.test(await t.tx('#ta7')), 'mostra o dólar da compra: ' + await t.tx('#ta7')); await t.clica('.fx7 [data-g]'); await p.waitForTimeout(500); ok(/USD 3\.000/.test(await t.tx('.rs7')), 'o Plano mostra o que já tem: ' + await t.tx('.rs7')); await t.agora();
