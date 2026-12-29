@@ -60,6 +60,7 @@
             var o = new RegExp('^' + SEMANA + '\\s*(?:\\(' + DATA + '\\))?\\s*:\\s*(.+)$', 'i').exec(f), dt = atual;
             if (o) { dt = resolve(base, o[1], o[2], o[3]); f = o[4]; } else if (i || /^hoje\b/i.test(f)) return;
             f.split(/\s*;\s*/).forEach(function (p) { // "...; Fed e Copom na quarta (09/12)"
+              p = p.replace(/(?:,|\s+e)\s+(?:o\s+)?(?:feriado|natal|ano-?novo|carnaval)[^,;]*$/i, ''); // "PIB (10h30) e feriado na sexta": o PIB continua sendo de amanhã
               var q = noDia(p, base), k = q ? q.data : dt; (por[k] = por[k] || []).push.apply(por[k], itensDe(q ? q.t : p)); });
           });
           Object.keys(por).forEach(function (k) { poe(k, por[k], k === atual ? 2 : 1); }); return;
@@ -95,7 +96,7 @@
     var F = raiz.SpotFeriados, out = []; if (!F) return out;
     var NOME = { 'Confraternização Universal': 'Ano-Novo' }; // o mesmo dia, com dois nomes oficiais
     F.entre(hoje, soma(hoje, ate || 90), 1).filter(mudaCambio).forEach(function (f) {
-      f = { pais: f.pais, ini: f.ini, fim: f.fim, nome: NOME[f.nome] || f.nome };
+      f = { pais: f.pais, ini: f.ini, fim: f.fim, nome: NOME[f.nome] || f.nome.replace(/ Jr\.$/, '') };
       var u = out.filter(function (g) { return g.ini === f.ini && plano(g.nome) === plano(f.nome); })[0];
       if (u) { u.paises.push(f.pais); return; } out.push({ ini: f.ini, fim: f.fim, nome: f.nome, paises: [f.pais], hoje: f.ini <= hoje && f.fim >= hoje });
     });

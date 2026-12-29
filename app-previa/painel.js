@@ -1015,28 +1015,71 @@
     var d = estado.dados; if (!d) return [];
     dia = dia || diasDaMesaAg3(d, true).dia;
     var x = diaDaChave(dia), sl = [];
-    textosDoDia(dia).forEach(function (t) { sl.push({ tipo: 'mesa', chave: 'tx:' + dia + ':' + t.id, em: t.publicadoEm || t.criadoEm }); });
-    if (x && x.d) fatosDoDia(x.d).forEach(function (f) { if (!f.textoId) sl.push({ tipo: 'mesa', chave: 'ft:' + dia + ':' + f.id, em: f.em }); });
+    // 29/12 (Diego): um dado por linha. A expectativa e o resultado são um item só, o dado que não saiu fica na Agenda e o texto
+    // "Agenda do câmbio" vira o enviar daquela aba (a regra está em lib/ordem-dia.js)
+    if (AG5) {
+      var od = ordemN(dia), dito = {};
+      od.textos.forEach(function (t) { var e0 = t.tipo === 'dado' ? od.liga(t) : null; if (e0) dito[e0.id] = 1; sl.push({ tipo: 'mesa', chave: 'tx:' + dia + ':' + t.id, em: t.publicadoEm || t.criadoEm, ev: e0 }); });
+      if (x && x.d) fatosDoDia(x.d).forEach(function (f) { if (f.textoId || dito[f.id]) return; var ev = f.agenda ? (x.d.agenda || []).filter(function (e) { return e.id === f.id; })[0] : null; if (f.agenda && !(ev && ev.resultado)) return; sl.push({ tipo: 'mesa', chave: 'ft:' + dia + ':' + f.id, em: f.em, ev: ev }); });
+    } else {
+      textosDoDia(dia).forEach(function (t) { sl.push({ tipo: 'mesa', chave: 'tx:' + dia + ':' + t.id, em: t.publicadoEm || t.criadoEm }); });
+      if (x && x.d) fatosDoDia(x.d).forEach(function (f) { if (!f.textoId) sl.push({ tipo: 'mesa', chave: 'ft:' + dia + ':' + f.id, em: f.em }); });
+    }
     // 20/12 (Diego): o áudio da manhã também entra na sequência, na hora dele
     // 27/12 (Diego): e o vídeo dele também, como no app da loja
     midiaDoDia(dia).forEach(function (m) { sl.push({ tipo: 'mesa', midia: m, em: m.em }); });
     if (dia === hojeData(d)) analisesDoDia(d).slice(AG5 ? -1 : 0).forEach(function (a) { sl.push({ tipo: 'mesa', analise: a, k: 'an:' + a.em, em: a.em }); });
     return sl.map(function (y, i) { y.ord = i; return y; }).sort(function (a, b) { var ta = a.em ? new Date(a.em).getTime() : 0, tb = b.em ? new Date(b.em).getTime() : 0; return (ta && tb && ta !== tb) ? tb - ta : a.ord - b.ord; });
   }
-  function slidesAgendaAg3(d, n) {
-    var agora = agoraRef(d), ag = (d.agenda || []).filter(function (e) { return !e.resultado && new Date(e.em) > agora; }).sort(function (a, b) { return new Date(a.em) - new Date(b.em); });
+  // "Expectativa · IPCA-15" tem uma palavra só em comum com "IPCA-15 de dezembro": vale quando só um dado do dia serve
+  function soUmN(t, ag) {
+    if (!/^(dado|expectativa-dado)$/.test(t.tipo)) return null; var pt = paisDoTexto(t.titulo), w = palavrasDoDado(String(t.titulo).replace(/expectativa|\d{2}\/\d{2}/gi, ''));
+    var l = w.length ? ag.filter(function (e) { var v = palavrasDoDado(e.titulo), pe = paisDoEvento(e); return !(pt && pe && pt !== pe) && w.every(function (q) { return v.indexOf(q) >= 0; }); }) : []; return l.length === 1 ? l[0] : null;
+  }
+  // os textos do dia arrumados (SpotOrdem.linhas) e a ligação de cada texto com o seu evento da agenda
+  function ordemN(dia) {
+    var x = diaDaChave(dia), ag = (x && x.d.agenda) || [], por = {};
+    if (x && x.d) fatosDoDia(x.d).forEach(function (f) { if (f.agenda && f.textoId) por[f.textoId] = f.id; });
+    var liga = function (t) { var id = por['dg-' + t.id]; return (id && ag.filter(function (e) { return e.id === id; })[0]) || eventoDoTexto(t, ag) || soUmN(t, ag); }, r = SpotOrdem.linhas(textosDoDia(dia), liga);
+    r.liga = liga; return r;
+  }
+  // a agenda de hoje, com o dado que a Mesa já contou marcado como divulgado mesmo que o número ainda não tenha chegado ao arquivo
+  function agendaN(d) {
+    var od = ordemN(hojeData(d)), saiu = {}; od.textos.forEach(function (t) { var e = t.tipo === 'dado' && od.liga(t); if (e) saiu[e.id] = 1; });
+    return (d.agenda || []).map(function (e) { return !e.resultado && saiu[e.id] ? Object.assign({}, e, { resultado: {} }) : e; });
+  }
+  // o trecho da expectativa que fala deste dado ("Expectativa · Desemprego" traz também as contas do governo)
+  function esperaN(t, ev) {
+    if (!t) return null; var w = palavrasDoDado(ev.titulo), partes = [], u = null, m;
+    String(t.texto || '').split('\n').forEach(function (l) { l = l.trim(); if ((m = /^\*([^*:]+)\*$/.exec(l))) { if (!/^expectativa/i.test(m[1])) partes.push(u = { n: palavrasDoDado(m[1]).filter(function (q) { return w.indexOf(q) >= 0; }).length, l: {} }); } else if (u && (m = /^[•\-]\s*\*([^*:]+):?\*:?\s*(.+)$/.exec(l))) u.l[m[1].toLowerCase()] = semEmoji(m[2].replace(/[*_]/g, '')); });
+    var p = partes.sort(function (a, b) { return b.n - a.n; })[0]; if (!p || (!p.n && partes.length > 1)) return null;
+    return { projecao: p.l['projeção'] || p.l.projecao || p.l.esperado || '', ler: p.l['como ler'] || '' };
+  }
+  // tudo = 1 traz também o que passou da hora e não saiu (a aba Agenda); a Agora usa só o que ainda vem
+  function slidesAgendaAg3(d, n, tudo) {
+    var agora = agoraRef(d), hojeS = F.dataISO(agora.toISOString()), ag = (tudo ? agendaN(d) : d.agenda || []).filter(function (e) { return !e.resultado && (new Date(e.em) > agora || (tudo && F.dataISO(e.em) === hojeS)); }).sort(function (a, b) { return new Date(a.em) - new Date(b.em); });
     var hj = F.dataISO(agora.toISOString()), h = +F.partesBR(agora.toISOString()).hour, dds = new Date(hj + 'T12:00:00-03:00').getUTCDay();
-    var lista = ag.map(function (e) { var ef = ''; try { ef = efeitoAg3(e); } catch (z) {} return { id: e.id, em: e.em, tit: semEmoji(e.titulo), desc: e.descricao || '', pais: e.pais, ef: ef }; });
+    var lista = ag.map(function (e) { var ef = ''; try { ef = efeitoAg3(e); } catch (z) {} return { id: e.id, em: e.em, tit: semEmoji(e.titulo), desc: e.descricao || '', pais: e.pais, ef: ef, atrasado: new Date(e.em) <= agora }; });
     if (dds > 0 && dds < 6 && !feriadoBR(hj) && h < 17 && !lista.some(function (x) { return /fechamento/i.test(x.tit) && F.dataISO(x.em) === hj; }))
       lista.unshift({ id: 'fecha-' + hj, em: hj + 'T17:00:00-03:00', tit: 'Fechamento do dólar', desc: 'Às 17h sai a taxa de fechamento. O $pot conta como foi o dia e quanto o seu objetivo mudou.', fecha: true });
     lista.sort(function (a, b) { return new Date(a.em) - new Date(b.em); });
     return lista.slice(0, n || 3).map(function (x, i) { return { tipo: 'agenda', k: 'ev:' + x.id, ev: x, depois: lista.slice(i + 1, i + 3) }; });
   }
+  // aviso, ponto do gráfico e lista podem trazer a chave antiga: a da expectativa abre o resultado do mesmo dado e a do dado que não saiu abre a Agenda
+  function chaveStoryN(k, dia) {
+    var pz = k.split(':'), id = pz.slice(2).join(':'); if (!/^(tx|ft)$/.test(pz[0])) return k;
+    dia = dia || pz[1]; var sl = slidesMesaAg3(dia); if (sl.some(function (s) { return s.chave === k; })) return k;
+    var od = ordemN(pz[1]), t = pz[0] === 'tx' ? textosDoDia(pz[1]).filter(function (y) { return String(y.id) === id; })[0] : null, evId = pz[0] === 'ft' ? id : '';
+    if (t && t.tipo === 'agenda') { var a = slidesAgendaAg3(estado.dados, 1, 1)[0]; return a ? a.k : k; }
+    if (t) { Object.keys(od.par).forEach(function (r) { if (od.par[r] === t) { if (/^ev:/.test(r)) evId = r.slice(3); else k = 'tx:' + pz[1] + ':' + r; } }); Object.keys(od.espera).forEach(function (e) { if (od.espera[e] === t) evId = e; }); }
+    if (!evId) return k; var s = sl.filter(function (y) { return y.ev && y.ev.id === evId; })[0]; return s ? s.chave : 'ev:' + evId;
+  }
   function abrirStoriesAg3(i0, op) {
     var d = estado.dados; if (!d) return; op = op || {};
     // 21/12 (Diego, 12h30): a Mesa vai do mais recente ao mais antigo. Da Agenda, a sequência abre no evento tocado e,
     // voltando, mostra a Mesa completa (igual aos já divulgados); op.agenda leva a Agenda inteira depois da Mesa
-    var sl = op.caro ? [{ tipo: 'caro', caro: op.caro }] : op.agenda ? slidesMesaAg3(op.dia).concat(slidesAgendaAg3(d, 40)) : slidesMesaAg3(op.dia).concat(slidesAgendaAg3(d));
+    if (AG5 && typeof i0 === 'string' && !op.caro) { i0 = chaveStoryN(i0, op.dia); if (/^ev:/.test(i0)) op.agenda = true; }
+    var sl = op.caro ? [{ tipo: 'caro', caro: op.caro }] : op.agenda ? slidesMesaAg3(op.dia).concat(slidesAgendaAg3(d, 40, AG5 ? 1 : 0)) : slidesMesaAg3(op.dia).concat(slidesAgendaAg3(d));
     if (typeof i0 === 'string') { var k0 = i0; i0 = 0; sl.some(function (s, j) { if (s.chave === k0 || s.k === k0 || (s.midia && chaveAudioAg3(s.midia) === k0)) { i0 = j; return true; } return false; }); }
     if (!sl.length) { var tv = document.getElementById('t-vem'); if (tv) tv.click(); return; }
     var el = document.getElementById('ag3-st'); if (!el) { el = document.createElement('div'); el.id = 'ag3-st'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'O dia em sequência'); document.body.appendChild(el); }
@@ -1248,6 +1291,10 @@
       u.unshift({ h: pj.html }); if (lt) u.unshift({ h: '<p class="st-lead">' + esc(lt.charAt(0).toUpperCase() + lt.slice(1)) + '</p>' });
     } else u = unidadesStory(info);
     if (t) verNovidade('diego:texto:' + id, 'dg-' + id);
+    // 29/12: a expectativa do mesmo dado entra aqui, sem repetir a projeção que já está ao lado do resultado
+    if (AG5 && ev && !pj) { var od = ordemN(data), xp = od.par[t ? t.id : 'ev:' + ev.id], q = xp && esperaN(xp, ev);
+      if (xp) verNovidade('diego:texto:' + xp.id, 'dg-' + xp.id);
+      if (q && q.ler) { var iS = 0; while (iS < u.length && !u[iS].nova && !u[iS].pe) iS++; u.splice(iS, 0, { h: '<div class="st-it"><b>Como ler este dado</b><p>' + esc(maiuscula(q.ler)) + '</p></div>' }); } }
     var extra = [], ehDado = !!(ev && !pj && (f || t.tipo === 'dado')) || !!f;
     if (ehDado) {
       var serie = (x && x.d.serie) || [], vEm = precoNaHora(serie, em), cot = d && d.cotacao && d.cotacao.valor, ns = [];
@@ -1358,10 +1405,11 @@
       bts = '<button type="button" class="st-bt st-claro" data-st-fechar>Voltar à Agora</button>' + (EM_WEB && window.SpotCartaoImagem ? '<button type="button" class="st-bt" data-st-enviar>Enviar</button>' : '');
     } else {
       var e = s.ev, hj = F.dataISO(agoraRef(estado.dados).toISOString()), ehHoje = F.dataISO(e.em) === hj;
-      corpo = '<div class="st-ag"><p class="st-eti"><b>Agenda</b> · Vem aí</p><div class="st-ag-h"><span class="st-fd"><b>' + (ehHoje ? 'Hoje' : esc(diaCurto(F.dataISO(e.em)))) + '</b><span>' + esc(horaDe(e.em).replace(/h00$/, 'h')) + '</span></span><h3>' + esc(e.tit) + '</h3></div>' +
-        (e.desc ? '<p class="st-ag-d">' + esc(e.desc) + '</p>' : '') + (e.ef ? '<p class="st-efe">' + esc(e.ef) + '</p>' : '') +
+      var xe = AG5 ? ordemN(hojeData(estado.dados)).espera[e.id] : null, qe = xe && esperaN(xe, { titulo: e.tit }); if (xe) verNovidade('diego:texto:' + xe.id, 'dg-' + xe.id);
+      corpo = '<div class="st-ag"><p class="st-eti"><b>Agenda</b> · ' + (e.atrasado ? 'Aguardando o resultado' : 'Vem aí') + '</p><div class="st-ag-h"><span class="st-fd"><b>' + (ehHoje ? 'Hoje' : esc(diaCurto(F.dataISO(e.em)))) + '</b><span>' + esc(horaDe(e.em).replace(/h00$/, 'h')) + '</span></span><h3>' + esc(e.tit) + '</h3></div>' +
+        (e.desc ? '<p class="st-ag-d">' + esc(e.desc) + '</p>' : '') + (qe && qe.ler ? '<p class="st-ag-d">' + esc(maiuscula(qe.ler)) + '</p>' : '') + (e.ef ? '<p class="st-efe">' + esc(e.ef) + '</p>' : '') +
         (s.depois.length ? '<p class="st-dep">Depois</p><ul class="st-dep-l">' + s.depois.map(function (x) { return '<li><span>' + (F.dataISO(x.em) === hj ? 'Hoje' : esc(diaCurto(F.dataISO(x.em)))) + '<br>' + esc(horaDe(x.em)) + '</span><b>' + esc(x.tit) + '</b></li>'; }).join('') + '</ul>' : '') + '</div>';
-      fala = e.fecha ? 'Às 17h eu conto como foi o dia.' : 'É isso que vem por aí.';
+      fala = e.atrasado ? 'Passou da hora e o resultado ainda não chegou. Quando chegar, eu conto em Notícias.' : e.fecha ? 'Às 17h eu conto como foi o dia.' : 'É isso que vem por aí.';
       bts = '<button type="button" class="st-bt st-claro" data-st-agenda>Ver a Agenda</button><button type="button" class="st-bt" data-st-fechar>Fechar</button>';
     }
     corpo = telaUSD(corpo);
@@ -1587,6 +1635,7 @@
   function chaveFatoAg3(id) {
     var d = estado.dados, dia = d && hojeData(d), f = d && fatosDoDia(d).filter(function (x) { return String(x.id) === String(id); })[0]; if (!f) return null;
     var ks = (f.textoId ? ['tx:' + dia + ':' + String(f.textoId).replace(/^dg-/, '')] : []).concat('ft:' + dia + ':' + f.id);
+    if (AG5) return chaveStoryN(ks[0], dia);
     var sl = slidesMesaAg3(dia); return ks.filter(function (k) { return sl.some(function (s) { return s.chave === k; }); })[0] || null;
   }
   function abrirPontoAg3(id) {
@@ -4594,8 +4643,8 @@
     var vids = (EXTRA.videos || []).filter(function (v) { return temVideo(v); });
     var dias = diasDaFita(d, 40).slice().reverse();
     if (!dias.some(function (x) { return x.data === hojeData(d); })) dias.unshift({ data: hojeData(d), d: d });
-    var temAlgo = function (x) { return textosDoCarrossel(x.data).length > 0 || textosDoDia(x.data).length > 0 || (x.d && fatosDoDia(x.d).length > 0) || vids.some(function (v) { return F.dataISO(v.em) === x.data; }); };
-    var cheio = dias.filter(temAlgo)[0];
+    var temAlgo = AG5 ? function (x) { return slidesMesaAg3(x.data).length > 0; } : function (x) { return textosDoCarrossel(x.data).length > 0 || textosDoDia(x.data).length > 0 || (x.d && fatosDoDia(x.d).length > 0) || vids.some(function (v) { return F.dataISO(v.em) === x.data; }); };
+    var cheio = null; dias.some(function (x) { if (temAlgo(x)) { cheio = x; return true; } return false; });
     var dia = !ignorarEscolha && estado.mesaDia && dias.some(function (x) { return x.data === estado.mesaDia; }) ? estado.mesaDia : (cheio || dias[0]).data;
     return { dias: dias, dia: dia };
   }
@@ -4614,7 +4663,7 @@
   function fraseFechamento(t) { var m = /^\s*\*?Em uma frase:?\*?:?\s*(.+)$/im.exec(String(t && t.texto || '')); return m ? maiuscula(semEmoji(m[1].replace(/[*_]/g, ''))) : ''; }
   // ---------- Notícias, Agenda e Cotações no padrão único (29/12, aprovado pelo Diego) ----------
   // O mesmo topo, um quadro só no destaque e a mesma linha de lista das outras telas (lib/padrao.css).
-  function banN(cod) { cod = cod === 'USBR' ? 'US' : cod; return bandeira(cod, 28).replace('class="flag"', 'class="n-ban"').replace('0 0 30 20', (cod === 'US' ? 0 : 5) + ' 0 20 20').replace(/ height="\d+"/, ' height="28"'); }
+  function banN(cod) { cod = cod === 'USBR' ? 'US' : cod; if (cod === 'CN') return SpotCalendario.bandeira('CN', 28).replace('class="bd8"', 'class="n-ban"'); return bandeira(cod, 28).replace('class="flag"', 'class="n-ban"').replace('0 0 30 20', (cod === 'US' ? 0 : 5) + ' 0 20 20').replace(/ height="\d+"/, ' height="28"'); }
   var EU_N = '<img src="imagens/diego.jpg" alt="">', PLAY_N = '<u class="n-pl"><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor" aria-hidden="true"><path d="M1 1.2v11.6L11 7z"/></svg></u>';
   function topoN(t, d, volta) { return '<div class="n-tt">' + (volta ? '<button type="button" class="n-vt" data-sub-volta aria-label="Voltar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>' : '') + '<h1>' + t + '</h1>' + (d || '') + '</div>'; }
   function novoN(k) { return k && abertosMesa().k.indexOf(k) < 0 ? '<i class="nv" aria-label="ainda não visto"></i>' : ''; }
@@ -4641,56 +4690,126 @@
   }
   function valorN(ev) { var q = ev && ev.resultado && numeroN(ev.resultado.frase); return q ? { v: esc(q.v), w: q.s } : {}; }
   // o título da Expectativa: "8h25 · Boletim Focus" vira "Destaque do dia: Boletim Focus às 8h25"
-  function destaqueN(x) { var m = /^(\d{1,2}h\d{0,2})\s*·\s*(.+)$/.exec(x || ''); return !x ? 'O que esperar do dólar hoje' : 'Destaque do dia: ' + (m ? m[2] + (/^1h/.test(m[1]) ? ' à ' : ' às ') + m[1] : x); }
+  function destaqueN(x) { x = String(x || '').replace(/^(brasil|eua|estados unidos|zona do euro|china)\s*·\s*(.)/i, function (q, p, l) { return l.toUpperCase(); }); var m = /^(\d{1,2}h\d{0,2})\s*·\s*(.+)$/.exec(x || ''); return !x ? 'O que esperar do dólar hoje' : 'Destaque do dia: ' + (m ? m[2] + (/^1h/.test(m[1]) ? ' à ' : ' às ') + m[1] : x); }
+  // ---------- Notícias: só o que já saiu, um dado por linha (29/12, aprovado pelo Diego) ----------
+  // os itens do dia, prontos para a linha: y o slide, ln o texto, ev o dado, t o título limpo, v e w o número e como ele veio
+  function itensN(d, dia) {
+    return slidesMesaAg3(dia).filter(function (y) { return !y.analise; }).map(function (y) {
+      var ln = linhaMesaAg3(y), ev = y.ev, q, o; if (!ln) return null; o = { y: y, ln: ln, ev: ev, t: ln.tit, v: '', w: '' };
+      if (y.midia) return o;
+      if (ln.t) o.t = o.t.replace(/^\s*(resultado|expectativa)\s*·\s*/i, '').replace(/\s*·\s*(resultado|expectativa)\s*$/i, '').replace(/\s+-\s+\d{2}\/\d{2}(?=\s|$)/, '').replace(/\s*\(atualizado[^)]*\)/i, '');
+      if (ev) { o.t = semPaisN(ev.titulo, ev.pais); q = ev.resultado && numeroN(ev.resultado.frase); if (q) { o.v = q.v; o.w = q.s; } }
+      else if (ln.t && ln.t.tipo === 'vies') o.v = sentidoN(ln.t.texto);
+      return o;
+    }).filter(Boolean);
+  }
+  // "*leve baixa* ▼ na abertura" vira "leve baixa", ao lado do Viés
+  function sentidoN(x) { var m = /\*([^*\n]*(?:alta|baixa|queda|est[áa]vel|estabilidade|de lado|neutr)[^*\n]*)\*/i.exec(String(x || '').replace(/^\s*\*vi[ée]s[^\n]*\n/i, '')), v = m ? m[1].replace(/[▲▼:.]/g, '').trim().toLowerCase() : ''; return v.length <= 22 ? v : ''; }
+  // o alto: depois do fechamento é ele; antes, o destaque do dia assim que sai; de manhã, a Expectativa
+  function altoN(d, dia, its) {
+    var x = diaDaChave(dia), fe = null, dd = null, ex = null;
+    its.forEach(function (it) { var t = it.ln.t; if (t && t.tipo === 'fechamento') { var q = fechamentoDoTexto(t, dia, horaDe(it.y.em)); if (q) fe = { it: it, fc: q }; } if (it.ln.exp) ex = { it: it }; if (it.ev && x && it.ev.id === x.d.destaqueEvento) dd = { it: it, ev: it.ev }; });
+    return fe || dd || ex;
+  }
+  // o apoio do dado no alto: a leitura da Mesa, sem repetir se veio acima ou abaixo; sem ela, a frase do resultado
+  function apoioN(it) {
+    var m = it.ln.t && /^\s*\*?Leitura:?\*?:?\s*(.+)$/im.exec(it.ln.t.texto || ''), f = m ? semEmoji(m[1].replace(/[*_]/g, '')).split(/(?<=[.!?])\s+/).filter(function (q) { return !/em linha|acima|abaixo|como esperado/i.test(q); })[0] : '';
+    f = f || (it.v ? '' : it.ev && it.ev.resultado && it.ev.resultado.frase || ''); return f ? maiuscula(primeiras(f, 130)) : '';
+  }
   function renderNoticiasN(d) {
     var p = $('#p-mesa'); if (!p) return;
     var dm = diasDaMesaAg3(d), dias = dm.dias, dia = dm.dia, hj = dia === hojeBR(), i = dias.map(function (x) { return x.data; }).indexOf(dia), nv = function (k) { return hj ? novoN(k) : ''; };
-    var sl = slidesMesaAg3(dia).filter(function (y) { return !y.analise; }), ex = null, fc = null, md = [];
-    sl.forEach(function (it) { it.ln = linhaMesaAg3(it); if (it.ln && it.ln.exp) ex = it; if (it.midia) md.push(it); });
-    // o quadro do alto é o mais recente: depois do Fechamento é ele; a Expectativa desce para a lista
-    sl.forEach(function (it) { if (!it.ln || !it.ln.t || it.ln.t.tipo !== 'fechamento') return; var q = fechamentoDoTexto(it.ln.t, dia, horaDe(it.em)); if (q) { fc = q; ex = it; } });
+    var its = itensN(d, dia), alto = altoN(d, dia, its);
     var pp = F.partesBR(dia + 'T12:00:00-03:00'), dd = dia.slice(8, 10) + '/' + dia.slice(5, 7), seta = function (x, a, r) { return '<button type="button" data-mesa-ir="' + (x ? x.data : '') + '"' + (x ? '' : ' disabled') + ' aria-label="' + r + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + a + '"/></svg></button>'; };
     var html = topoN('Notícias', '<span class="n-dia">' + seta(dias[i + 1], 'M15 5l-7 7 7 7', 'Dia anterior') + '<b>' + (hj ? 'Hoje' : maiuscula(pp.weekday.replace('-feira', '').slice(0, 3))) + ', ' + dd + '</b>' + seta(dias[i - 1], 'M9 5l7 7-7 7', 'Próximo dia') + '</span>');
-    var at = function (it) { return 'data-ag3-st="' + esc(it.chave) + '" data-ag3-dia="' + dia + '" data-mesa-item="' + esc(it.chave) + '"'; };
-    if (ex) {
-      var ft = null; try { ft = fotoDaChave(ex.chave); } catch (z) {}
-      html += '<button type="button" class="n-qd cf" ' + at(ex) + '><i class="n-qf" aria-hidden="true" style="background-image:url(&quot;' + esc((ft && ft.url) || 'imagens/atalho-nota.jpg') + '&quot;)"></i><small>' + nv(ex.chave) + esc(horaDe(ex.em)) + (fc ? ', fechamento do câmbio' : ', expectativa do dólar') + '</small>' +
-        (fc ? '<b class="n-gd ' + fc.cor + '">' + esc(triVar(fc.num, fc.cor)) + (fc.selo ? '<em>' + esc(fc.selo === 'Andando de lado' ? 'De lado' : fc.selo) + '</em>' : '') + '</b><span>Fechou em ' + esc(fc.cotacao) + (fc.ontem ? ', antes ' + esc(fc.ontem) : '') + '</span>' + (fraseFechamento(ex.ln.t) ? '<p>' + esc(fraseFechamento(ex.ln.t)) + '</p>' : '')
-          : '<strong>' + esc(destaqueN(expectativaDoTexto(ex.ln.t.texto).destaque)) + '</strong>') + '</button>';
+    var at = function (it) { return 'data-ag3-st="' + esc(it.y.chave) + '" data-ag3-dia="' + dia + '" data-mesa-item="' + esc(it.y.chave) + '"'; };
+    if (alto) {
+      var it0 = alto.it, fc = alto.fc, ev = alto.ev, ft = null, ap; try { ft = fotoDaChave(it0.y.chave); } catch (z) {}
+      html += '<button type="button" class="n-qd cf" ' + at(it0) + '><i class="n-qf" aria-hidden="true" style="background-image:url(&quot;' + esc((ft && ft.url) || 'imagens/atalho-nota.jpg') + '&quot;)"></i><small>' + nv(it0.y.chave) + esc(horaDe(it0.y.em)) + (fc ? ', fechamento do câmbio' : ev ? ', destaque do dia' : ', expectativa do dólar') + '</small>';
+      if (fc) html += '<b class="n-gd ' + fc.cor + '">' + esc(triVar(fc.num, fc.cor)) + (fc.selo ? '<em>' + esc(fc.selo === 'Andando de lado' ? 'De lado' : fc.selo) + '</em>' : '') + '</b><span>Fechou em ' + esc(fc.cotacao) + (fc.ontem ? ', antes ' + esc(fc.ontem) : '') + '</span>' + (fraseFechamento(it0.ln.t) ? '<p>' + esc(fraseFechamento(it0.ln.t)) + '</p>' : '');
+      else if (ev) { ap = apoioN(it0); html += '<strong>' + esc(it0.t) + '</strong>' + (it0.v ? '<b class="n-gd">' + esc(it0.v) + (it0.w ? '<em>' + esc(it0.w) + (it0.w === 'em linha' ? ' com o esperado' : ' do esperado') + '</em>' : '') + '</b>' : '') + (ap ? '<p>' + esc(ap) + '</p>' : ''); }
+      else html += '<strong>' + esc(destaqueN(expectativaDoTexto(it0.ln.t.texto).destaque)) + '</strong>';
+      html += '</button>';
     }
-    md.forEach(function (it) { var m = it.midia; html += linhaN({ c: 'n-md', i: '<img src="' + esc(m.capa || 'imagens/diego.jpg') + '" alt="">', t: esc(it.ln.tit), s: nv('md:' + m.id) + esc(horaDe(m.em)) + (m.v ? ', vídeo do Diego' : '') + (m.dur ? ', ' + esc(m.dur) : ''), f: PLAY_N, a: 'data-midia="' + esc(m.id) + '"' }); });
-    // tudo do dia, do mais novo ao mais cedo; o que está no alto fica fora
-    var lin = sl.filter(function (it) { return it !== ex && !it.midia && it.ln; }).sort(function (a, b) { return new Date(b.em || 0) - new Date(a.em || 0); }), x = diaDaChave(dia), ag = (x && x.d.agenda) || [];
-    html += secN('Fatos do dia', lin.length + (lin.length === 1 ? ' item' : ' itens')) + (lin.length ? lin.map(function (it) {
-      var ev = !it.ln.t && ag.filter(function (e) { return 'ft:' + dia + ':' + e.id === it.chave; })[0], pa = ev && ev.pais, q = valorN(ev), dot = nv(it.chave);
-      return linhaN({ c: dot ? 'n-nv' : '', i: it.ln.t ? EU_N : pa ? banN(pa) : icN('nota'), t: esc(semPaisN(it.ln.tit, pa).replace(/\s+-\s+\d{2}\/\d{2}(?=\s|$)/, '')), s: dot + esc([it.em ? horaDe(it.em) : '', pa ? paisN(pa) : it.ln.tag].filter(Boolean).join(', ')), v: q.v, w: q.w, a: at(it) });
-    }).join('') : '<p class="n-ap">Nada marcado neste dia.</p>') + LINHA_COT + RODAPE;
+    its.forEach(function (it) { var m = it.y.midia; if (m) html += linhaN({ c: 'n-md', i: '<img src="' + esc(m.capa || 'imagens/diego.jpg') + '" alt="">', t: esc(it.t), s: nv('md:' + m.id) + esc(horaDe(m.em)) + (m.v ? ', vídeo do Diego' : '') + (m.dur ? ', ' + esc(m.dur) : ''), f: PLAY_N, a: 'data-midia="' + esc(m.id) + '"' }); });
+    var lin = its.filter(function (it) { return !(alto && it === alto.it) && !it.y.midia; }).sort(function (a, b) { return new Date(b.y.em || 0) - new Date(a.y.em || 0); });
+    html += secN('Fatos do dia', lin.length ? lin.length + (lin.length === 1 ? ' item' : ' itens') : '') + (lin.length ? lin.map(function (it) {
+      var pa = it.ev && it.ev.pais, dot = nv(it.y.chave), sub = [it.y.em ? horaDe(it.y.em) : '', it.ev ? pa ? paisN(pa) : '' : it.ln.t ? 'Mesa' : it.ln.tag].filter(Boolean).join(', ');
+      return linhaN({ c: dot ? 'n-nv' : '', i: it.ev ? pa ? banN(pa) : icN('nota') : it.ln.t ? EU_N : icN('nota'), t: esc(it.t), s: dot + esc(sub), v: esc(it.v), w: it.w, a: at(it) });
+    }).join('') : '<p class="n-ap">' + (alto || !hj ? 'Nada mais por aqui.' : 'Ainda não saiu nada hoje. O que vem está na Agenda.') + '</p>') + LINHA_COT + RODAPE;
     var rl = $('#rolagem'), y0 = rl && !p.hidden ? rl.scrollTop : 0;
     p.innerHTML = '<div class="n-pg">' + telaUSD(html) + '</div>'; if (y0) rl.scrollTop = y0;
     if (EM_WEB) setTimeout(guiaMesa, 0);
   }
+  // ---------- Agenda: só o que vem (29/12, aprovado pelo Diego) ----------
+  // No alto o dado mais forte do dia, embaixo dele o feriado e depois os próximos, do mais perto ao mais longe
+  var ENV_N = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8.5 7.5 12 4l3.5 3.5"/><path d="M6 11v8h12v-8"/></svg>';
+  function bansN(ps) { ps = ps.slice(0, 2); return ps.length > 1 ? '<span class="n-duo">' + ps.map(banN).join('') + '</span>' : banN(ps[0] || 'BR'); }
+  function asN(h) { return (/^1h/.test(h) ? ' à ' : ' às ') + h; }
+  function minN(t) { return /^[A-ZÀ-Ú][a-zà-ú]+(\s|$)/.test(t) && !/^(Caged|Copom|Fed|Selic|Focus|Payroll|Congresso)\b/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t; }
+  function juntaN(l) { return l.map(function (i, n) { return (n ? n === l.length - 1 ? ' e ' : ', ' : '') + (n ? minN(i.nome) : i.nome); }).join(''); }
+  function previsaoN(x) { var m = /(?:previs[ãa]o|proje[çc][ãa]o)(?: de)?:?\s+((?:[^.;)]|\.(?=\d))+)/i.exec(String(x || '')); return m ? 'Previsão: ' + m[1].trim() : ''; }
+  function textoAgendaN() { var d = estado.dados; return d && hojeData(d) === hojeBR() ? ordemN(hojeData(d)).agenda : null; }
+  function enviarAgendaN() { var t = textoAgendaN(), i = t && infoDaLinha('tx:' + hojeData(estado.dados) + ':' + t.id); if (!i) return; conta('toque/agenda-enviar'); enviarCartao(i); }
+  function abrirCalendarioN(iso) { estado.agCal = true; if (iso && window.SpotCalendario) { SpotCalendario.estado.y = +iso.slice(0, 4); SpotCalendario.estado.m = +iso.slice(5, 7) - 1; } conta('toque/calendario'); if (estado.aba !== 'vem') irPara('vem'); estado.agCalV = (estado.agCalV || 0) + 1; renderAgendaN(estado.dados); $('#rolagem').scrollTop = 0; if (AG5_API && AG5_API.larga()) AG5_API.calendario(); }
+  function corpoAgendaN(d) {
+    var agora = agoraRef(d), hoje = F.dataISO(agora.toISOString()), hojeCedo = hojeData(d) === hoje, O = SpotOrdem, sl = slidesAgendaAg3(d, 40, 1), ag = agendaN(d), ds = O.destaque(ag, d.destaqueEvento, agora), usados = {}, html = '', alto = '', MES3 = 'jan fev mar abr mai jun jul ago set out nov dez'.split(' ');
+    var textos = (d.diego && d.diego.textos || []).filter(function (t) { return !t.publicadoEm || new Date(t.publicadoEm) <= agora; }), px = O.proximos(textos, hoje), fer = O.feriadoPerto(hoje), util = proximoUtil(hoje), falta = '';
+    var qd = function (s, t, x, a, c) { return '<' + (a ? 'button type="button"' : 'div') + ' class="n-qd' + (c || '') + '" ' + (a || '') + '><small>' + esc(s) + '</small><strong>' + esc(t) + '</strong>' + (x ? '<p>' + esc(x) + '</p>' : '') + '</' + (a ? 'button' : 'div') + '>'; };
+    var at = function (k) { return 'data-ag3-st="' + esc(k) + '" data-ag3-ag="1"'; }, dma = function (i) { return i.slice(8, 10) + '/' + i.slice(5, 7); }, sem = function (i) { return diaSemana(i); }, na = function (i) { return O.dist(hoje, i) === 1 ? 'amanhã' : (/^(s[áa]b|dom)/.test(sem(i)) ? 'no ' : 'na ') + sem(i); };
+    var conta1 = function (em) { return (contagem(new Date(em) - agora) || 'hoje').replace(/^E/, 'e'); }, fecha = sl.filter(function (s) { return s.ev.fecha; })[0];
+    var hojeTem = sl.some(function (s) { return F.dataISO(s.ev.em) === hoje && !s.ev.atrasado; });
+    // 1) o destaque
+    if (ds) {
+      var e = ds.ev, h = horaN(e.em); usados['ev:' + e.id] = 1;
+      alto = qd(ds.atrasado ? 'Previsto para ' + asN(h).trim().replace('às', 'as').replace('à ', 'a ') + ', ainda não chegou' : (ds.tipo === 'dia' ? 'Destaque do dia, ' : 'Próximo, ') + conta1(e.em), semPaisN(e.titulo, e.pais) + (ds.atrasado ? '' : asN(h)), e.descricao || '', at('ev:' + e.id));
+    } else if (fecha) { usados[fecha.k] = 1; alto = qd('Próximo, ' + conta1(fecha.ev.em), fecha.ev.tit + asN(horaN(fecha.ev.em)), 'A taxa final do dia. O $pot conta como foi.', at(fecha.k)); }
+    else if (px.length && px[0].comHora) { var i0 = px[0].itens.filter(function (i) { return i.hora; })[0]; i0.alto = 1; alto = qd('Próximo, ' + (O.dist(hoje, px[0].data) === 1 ? 'amanhã' : sem(px[0].data) + ', ' + dma(px[0].data)), i0.nome + asN(i0.hora.replace(/h00$/, 'h')), ''); }
+    else if (px.length && !hojeTem && (!fer || px[0].data < fer.ini)) { px[0].itens.forEach(function (i) { i.alto = 1; }); alto = qd('Próximo, ' + na(px[0].data) + ', ' + dma(px[0].data), juntaN(px[0].itens), ''); }
+    // 2) o feriado: segundo destaque; sem nenhum dado marcado, ele sobe
+    var cal = function (i) { return 'data-ag-dia="' + i + '"'; }, ferN = fer && (fer.hoje ? 0 : O.dist(hoje, fer.ini)), ate = fer && fer.fim > fer.ini ? ', até ' + dma(fer.fim) : '';
+    if (fer && !alto) { alto = fer.hoje ? qd('Hoje é feriado', fer.nome, O.efeitoFeriado(fer) + ate + '.', cal(fer.ini)) : qd('Próximo feriado, ' + (ferN === 1 ? 'amanhã' : 'em ' + ferN + ' dias'), fer.nome + ', ' + sem(fer.ini) + ', ' + dma(fer.ini), O.efeitoFeriado(fer) + ate + '.', cal(fer.ini)); }
+    else if (fer) alto += '<button type="button" class="n-qd n-fer" ' + cal(fer.ini) + '>' + bansN(fer.paises) + '<span class="n-t"><small>' + (fer.hoje ? 'Hoje é feriado' : 'Feriado ' + (ferN < 7 ? na(fer.ini) : 'em ' + ferN + ' dias')) + '</small><b>' + esc(fer.nome) + '</b><small>' + esc(O.efeitoFeriado(fer) + ate) + '</small></span><span class="n-v"><b>' + +fer.ini.slice(8) + '</b><small>' + MES3[+fer.ini.slice(5, 7) - 1] + '</small></span></button>';
+    // 3) os próximos
+    var hj = sl.filter(function (s) { return F.dataISO(s.ev.em) === hoje && !usados[s.k]; }), ev2 = function (n) { return n + (n === 1 ? ' evento' : ' eventos'); };
+    if (hj.length) html += secN('Ainda hoje', ev2(hj.length)) + hj.map(function (s) { var e = s.ev, m = (new Date(e.em) - agora) / 6e4, pv = previsaoN(e.desc); return linhaN({ i: e.fecha ? icN('rel') : e.pais ? banN(e.pais) : icN('cal'), t: esc(semPaisN(e.tit, e.pais)), s: esc(e.fecha ? 'A taxa final do dia' : e.atrasado ? 'Passou da hora, aguardando' : [m <= 60 ? contagem(m * 6e4) : '', pv].filter(Boolean).join('. ') || maiuscula(paisN(e.pais || 'BR'))), v: esc(horaDe(e.em)), a: at(s.k) }); }).join('');
+    // dado de outro dia que já veio na agenda, com hora
+    var outros = {}; sl.forEach(function (s) { var k = F.dataISO(s.ev.em); if (k !== hoje) (outros[k] = outros[k] || []).push(s); });
+    Object.keys(outros).sort().forEach(function (k) { html += secN(maiuscula(O.dist(hoje, k) === 1 ? 'amanhã' : sem(k)) + ', ' + dma(k), ev2(outros[k].length)) + outros[k].map(function (s) { var e = s.ev; return linhaN({ i: banN(e.pais || 'BR'), t: esc(semPaisN(e.tit, e.pais)), s: esc(maiuscula(paisN(e.pais || 'BR'))), v: esc(horaDe(e.em)), a: at(s.k) }); }).join(''); });
+    var sm = '';
+    px.forEach(function (q) {
+      if (outros[q.data]) return; var l = q.itens.filter(function (i) { return !i.alto; }); if (!l.length) return;
+      if (q.comHora) { html += secN(maiuscula(O.dist(hoje, q.data) === 1 ? 'amanhã' : sem(q.data)) + ', ' + dma(q.data), '') + l.map(function (i) { return linhaN({ i: bansN(i.paises), t: esc(semPaisN(i.nome, i.paises[0])), s: esc(maiuscula(paisN(i.paises[0]))), v: esc(i.hora), f: 0 }); }).join(''); return; }
+      // sem hora: uma linha por dia
+      var ps = []; l.forEach(function (i) { i.paises.forEach(function (p) { if (ps.indexOf(p) < 0) ps.push(p); }); }); 
+      sm += linhaN({ i: bansN(ps), t: esc(l[0].nome + (l[1] ? ' e ' + minN(l[1].nome) : '')), s: l[2] ? esc('E ' + l.slice(2).map(function (i) { return minN(i.nome); }).join(', ')) : esc(ps.map(paisN).map(maiuscula).join(' e ')), v: +q.data.slice(8), w: sem(q.data).slice(0, 3), f: 0 });
+    });
+    if (sm) html += secN('Na semana', '') + sm;
+    // fim de semana, feriado e noite sem nada marcado: as próximas datas certas do calendário
+    if (!hj.length && !Object.keys(outros).length && !px.some(function (q) { return q.comHora; })) {
+      var ad = O.adiante(hoje, ponteAg5.juros9, 3, fer); if (!alto && ad.length) { var a0 = ad.shift(); alto = qd('Próxima data, em ' + O.dist(hoje, a0.data) + ' dias', a0.nome + ', ' + dma(a0.data), a0.x + '.', cal(a0.data)); }
+      if (ad.length) html += secN('Mais adiante', '') + ad.map(function (a) { return linhaN({ i: bansN(a.paises), t: esc(a.nome), s: esc(a.x), v: +a.data.slice(8) + ' ' + MES3[+a.data.slice(5, 7) - 1], w: sem(a.data).slice(0, 3), a: cal(a.data) }); }).join('');
+    }
+    var antes6 = hojeBR() !== hojeData(d) && F.partesBR(agora.toISOString()).hour < 7 && !feriadoBR(hoje) && !/^(s[áa]b|dom)/.test(sem(hoje));
+    if (!(px[0] && px[0].comHora) && (antes6 || !hj.length || !hojeCedo)) falta = 'Os dados de ' + (antes6 ? 'hoje' : util.amanha ? 'amanhã' : util.nome) + ', com a hora de cada um, saem às 6h.';
+    return telaUSD(alto + html) + (falta ? '<p class="n-ap n-falta">' + falta + '</p>' : '');
+  }
   function renderAgendaN(d) {
-    var agora = agoraRef(d), hojeISO = F.dataISO(agora.toISOString()), sl = slidesAgendaAg3(d, 40), pr = proximoDia(d), dd = hojeData(d);
-    var ag = (d.agenda || []).slice().sort(function (a, b) { return new Date(b.em) - new Date(a.em); }), feitos = ag.filter(function (e) { return F.dataISO(e.em) === hojeISO && (e.resultado || new Date(e.em) <= agora); });
-    function dia(iso) { var n = Math.round((new Date(iso + 'T12:00:00-03:00') - new Date(hojeISO + 'T12:00:00-03:00')) / 864e5); return n === 0 ? 'hoje' : n === 1 ? 'amanhã' : F.partesBR(iso + 'T12:00:00-03:00').weekday.replace('-feira', ''); }
-    var quadro = function (s, t, x, a) { return '<' + (a ? 'button type="button"' : 'div') + ' class="n-qd" ' + (a || '') + '><small>' + esc(s) + '</small><strong>' + esc(t) + '</strong>' + (x ? '<p>' + esc(x) + '</p>' : '') + '</' + (a ? 'button' : 'div') + '>'; };
-    var html = topoN('Agenda', '<small>Brasília</small>') + blocoAviso(d), semCab = function (s) { return 'data-ag3-st="' + esc(s.k) + '" data-ag3-ag="1"'; };
-    if (sl.length) {
-      var e0 = sl[0].ev, d0 = F.dataISO(e0.em);
-      html += quadro('Próximo, ' + (d0 === hojeISO ? (contagem(new Date(e0.em) - agora) || 'hoje').replace(/^E/, 'e') : dia(d0)), semPaisN(e0.tit, e0.pais) + (/^1h/.test(horaN(e0.em)) ? ' à ' : ' às ') + horaN(e0.em), e0.desc, semCab(sl[0]));
-      var gr = {}, ord = []; sl.slice(1).forEach(function (s) { var k = F.dataISO(s.ev.em); if (!gr[k]) { gr[k] = []; ord.push(k); } gr[k].push(s); });
-      ord.forEach(function (k) { html += secN(k === hojeISO ? 'Ainda hoje' : maiuscula(dia(k)), gr[k].length + (gr[k].length === 1 ? ' evento' : ' eventos')) + gr[k].map(function (s) { var e = s.ev, pa = e.pais || 'BR'; return linhaN({ i: banN(pa), t: esc(semPaisN(e.tit, e.pais)), s: esc(maiuscula(paisN(pa))), v: esc(horaDe(e.em)), a: semCab(s) }); }).join(''); });
-    } else if (pr && pr.itens.length) {
-      html += quadro('Próximo, ' + dia(pr.data), pr.itens[0].nome, 'Da agenda do Fechamento de ' + (dd === hojeISO ? 'hoje' : diaCurtoAg5(dd)) + '. A agenda completa do dia sai cedo, na página das 6h.') +
-        (pr.itens.length > 1 ? secN(maiuscula(dia(pr.data)), '') + pr.itens.slice(1).map(function (x) { return linhaN({ i: icN('cal'), t: esc(x.nome), v: esc(x.hora || ''), f: 0 }); }).join('') : '');
-    } else html += quadro('Próximo', 'Nada mais na agenda por enquanto', 'A agenda do próximo dia sai cedo, na página das 6h.');
-    if (feitos.length) html += secN('Já divulgados', feitos.filter(function (e) { return e.resultado; }).length + ' de ' + feitos.length) + feitos.map(function (e) {
-      var k = 'ft:' + dd + ':' + e.id, dot = e.resultado && dd === hojeBR() ? novoN(k) : '', q = e.resultado ? valorN(e) : { w: 'aguardando' }, pa = e.pais;
-      return linhaN({ c: 'feito' + (dot ? ' n-nv' : ''), i: pa ? banN(pa) : icN('nota'), t: esc(semPaisN(e.titulo, pa)), s: dot + esc(horaDe(e.em) + (pa ? ', ' + paisN(pa) : '')), v: q.v, w: q.w, a: 'data-ag3-st="' + esc(k) + '" data-ag3-dia="' + dd + '"' });
-    }).join('');
-    $('#p-vem').innerHTML = '<div class="n-pg">' + telaUSD(html + LINHA_COT + RODAPE_ABA) + '</div>';
+    var p = $('#p-vem'), c = !!estado.agCal; document.body.classList.toggle('ag-cal', c && estado.aba === 'vem'); var env = !c && textoAgendaN();
+    var html = '<h1 class="sr">Agenda</h1><div class="n-cht"><div class="n-seg" role="tablist" aria-label="Agenda">' + ['Próximos', 'Calendário'].map(function (t, i) { return '<button type="button" role="tab" data-ag-cal="' + i + '" aria-selected="' + (c === !!i) + '">' + t + '</button>'; }).join('') + '</div>' + (env ? '<button type="button" class="n-env" data-ag-enviar aria-label="Enviar a agenda de hoje">' + ENV_N + '</button>' : '') + '</div>';
+    if (c) { // o calendário não é refeito a cada cotação nova, para não perder o mês nem o dedo de quem está nele
+      var oc = ponteAg5.opcCal && ponteAg5.opcCal(), kc = oc && oc.hoje + '|' + (estado.agCalV || 0); if (!oc || (p.querySelector('.n-cal') && p.dataset.cal === kc)) return;
+      p.innerHTML = '<div class="n-pg">' + html + '<div class="n-cal"></div>' + RODAPE_ABA + '</div>'; SpotCalendario.folha(p.querySelector('.n-cal'), oc); p.dataset.cal = kc; return;
+    }
+    var rl = $('#rolagem'), y0 = rl && !p.hidden ? rl.scrollTop : 0;
+    p.innerHTML = '<div class="n-pg">' + html + blocoAviso(d) + corpoAgendaN(d) + RODAPE_ABA + '</div>'; if (y0) rl.scrollTop = y0;
     if (EM_WEB) setTimeout(guiaMesa, 0);
   }
+  document.addEventListener('click', function (e) {
+    if (!AG5 || !e.target.closest) return; var b = e.target.closest('[data-ag-cal],[data-ag-enviar],[data-ag-dia]'); if (!b) return;
+    if ('agEnviar' in b.dataset) return enviarAgendaN(); if (b.dataset.agDia) return abrirCalendarioN(b.dataset.agDia);
+    var c = b.dataset.agCal === '1'; if (c === !!estado.agCal) return; estado.agCal = c; if (c) conta('toque/calendario'); renderAgendaN(estado.dados); $('#rolagem').scrollTop = 0; var f = $('#p-vem [data-ag-cal="' + (c ? 1 : 0) + '"]'); if (f) f.focus({ preventScroll: true });
+  });
   // Cotações: o que é cada indicador, em poucas palavras; a hora ou a data entra só quando diz algo que o título da parte não diz
   var OQUE_N = { ptax: 'Venda', ptaxeur: 'Venda', ibov: 'Pontos', ewz: 'Brasil em Nova York', eem: 'Emergentes em Nova York', dxy: 'Dólar no mundo', ust10: 'Juros dos EUA', nqf: 'Bolsa dos EUA', esf: 'Bolsa dos EUA' };
   function cotacaoN(it, rad) {
@@ -5596,11 +5715,17 @@
       l: np ? [['Esperado', np.projecao], ['Antes', np.anterior]].filter(function (q) { return q[1]; }) : [], x: semEmoji(String(f.frase || '').replace(/[*_]/g, '').replace(/US\$/g, 'USD')), foto: ft && ft.url || 'imagens/agora/amanhecer.jpg' };
   }
   ponteAg5.mesa = function () {
-    var d = estado.dados, dia = diaMesaAg5(), x = diaDaChave(dia) || { data: dia, d: d }, l = fatosDoDia(x.d).filter(function (f) { return !f.alerta; }).map(function (f) { return fatoAg5(f, x); }), tem = {};
-    l.forEach(function (y) { tem[y.ch] = 1; });
-    textosDoDia(dia).forEach(function (t) { var ch = 'tx:' + dia + ':' + t.id, ft = fotoDaChave(ch), em = t.publicadoEm || t.criadoEm; if (tem[ch]) return; var ps = partesAg5(t.texto).filter(function (p) { return p.p; })[0]; l.push({ ch: ch, em: em, h: horaAg5(em), o: 'Mesa', t: semEmoji(String(t.titulo || '').replace(/US\$/g, 'USD')), n: '', e: '', c: '', l: [], x: ps ? ps.p.join(' ') : '', foto: ft && ft.url || 'imagens/agora/amanhecer.jpg' }); });
-    midiaDoDia(dia).forEach(function (m) { if (m.v) l.push({ ch: '', video: m.id, em: m.em, h: horaAg5(m.em), o: 'Vídeo do Diego', t: m.titulo, n: '', e: '', c: '', l: [], x: m.dur ? 'Duração: ' + m.dur : '', foto: m.capa || 'imagens/diego.jpg' }); else if (dia === hojeData(d)) l.push({ ch: '', audio: m.id, em: m.em, h: horaAg5(m.em), o: 'Áudio do Diego', t: tituloAudio(m.a), n: '', e: '', c: '', l: [], x: 'A leitura do dia, na voz do Diego.', foto: 'imagens/agora/amanhecer.jpg' }); });
-    return l.sort(function (a, b) { return new Date(b.em) - new Date(a.em); });
+    var d = estado.dados, dia = diaMesaAg5(), x = diaDaChave(dia) || { data: dia, d: d }, fatos = fatosDoDia(x.d), alto = altoN(d, dia, itensN(d, dia));
+    // 29/12: os mesmos itens do celular, um dado por linha; o do alto vem primeiro e já aparece aberto ao lado
+    return itensN(d, dia).map(function (it) {
+      var y = it.y, m = y.midia;
+      if (m && m.v) return { ch: '', video: m.id, em: m.em, h: horaAg5(m.em), o: 'Vídeo do Diego', t: m.titulo, n: '', e: '', c: '', l: [], x: m.dur ? 'Duração: ' + m.dur : '', foto: m.capa || 'imagens/diego.jpg' };
+      if (m) return { ch: '', audio: m.id, em: m.em, h: horaAg5(m.em), o: 'Áudio do Diego', t: tituloAudio(m.a), n: '', e: '', c: '', l: [], x: 'A leitura do dia, na voz do Diego.', foto: 'imagens/agora/amanhecer.jpg' };
+      var id = y.chave.split(':').slice(2).join(':'), f = fatos.filter(function (z) { return z.textoId === 'dg-' + id || z.id === id || (it.ev && z.id === it.ev.id); })[0], o;
+      if (f) { o = fatoAg5(f, x); o.ch = y.chave; o.t = it.t.replace(/US\$/g, 'USD'); return o; }
+      var ps = partesAg5(it.ln.t && it.ln.t.texto).filter(function (p) { return p.p; })[0], ft = null; try { ft = fotoDaChave(y.chave); } catch (e) {}
+      return { ch: y.chave, em: y.em, h: horaAg5(y.em), o: 'Mesa', t: it.t.replace(/US\$/g, 'USD'), n: it.v || '', e: '', c: '', l: [], x: it.ln.exp ? destaqueN(expectativaDoTexto(it.ln.t.texto).destaque) : ps ? ps.p.join(' ') : '', foto: ft && ft.url || 'imagens/agora/amanhecer.jpg', alto: alto && alto.it.y === y };
+    }).sort(function (a, b) { return (b.ch && alto && b.ch === alto.it.y.chave ? 1 : 0) - (a.ch && alto && a.ch === alto.it.y.chave ? 1 : 0) || new Date(b.em) - new Date(a.em); });
   };
   ponteAg5.mesaDia = function () { var k = diaMesaAg5(), t = +k.slice(8) + ' de ' + MESES_LONGOS_AG5[+k.slice(5, 7) - 1]; return k === hojeBR() ? 'Hoje, ' + t : diaCurtoAg5(k).replace(/^./, function (x) { return x.toUpperCase(); }) + ', ' + t; };
   ponteAg5.mesaAndar = function (n) { // 0 volta para hoje; 1 vai um dia para trás
@@ -5608,15 +5733,11 @@
     var l = diasDaFita(estado.dados, 40).map(function (x) { return x.data; }).filter(function (k) { return k <= h; }); if (l.indexOf(h) < 0) l.push(h); l.sort();
     var i = Math.max(0, Math.min(l.length - 1, l.indexOf(diaMesaAg5()) - n)); MESA_DIA_AG5 = l[i] === h ? null : l[i];
   };
-  ponteAg5.agenda = function () {
-    var d = estado.dados, hoje = hojeBR(), dias = {}, x = { data: hojeData(d), d: d }, guarda = function (k, o) { (dias[k] = dias[k] || []).push(o); };
-    if (x.data === hoje) fatosDoDia(d).filter(function (f) { return f.agenda; }).forEach(function (f) { var y = fatoAg5(f, x); guarda(hoje, { em: y.em, h: y.h, t: y.t, x: y.e ? y.e.replace(/^./, function (z) { return z.toUpperCase(); }) : '', v: y.n, c: y.c, ch: y.ch }); });
-    slidesAgendaAg3(d, 40).forEach(function (s) { var e = s.ev; guarda(F.dataISO(e.em), { em: e.em, h: horaAg5(e.em), t: e.tit.replace(/US\$/g, 'USD'), x: String(e.desc || '').replace(/US\$/g, 'USD'), v: '', ch: 'ev:' + e.id }); });
-    return Object.keys(dias).sort().slice(0, 3).map(function (k) {
-      var n = Math.round((new Date(k + 'T12:00:00Z') - new Date(hoje + 'T12:00:00Z')) / 864e5);
-      return { n: +k.slice(8), r: n === 0 ? MESES_LONGOS_AG5[+k.slice(5, 7) - 1] + ', hoje' : diaCurtoAg5(k) + (n === 1 ? ', amanhã' : ''), l: dias[k].sort(function (a, b) { return new Date(a.em) - new Date(b.em); }).slice(0, 7) };
-    });
-  };
+  // telas largas: a mesma lista do celular à esquerda e o calendário aberto à direita, sem a chave
+  ponteAg5.agenda = function () { return corpoAgendaN(estado.dados); };
+  ponteAg5.temAgenda = function () { return !!textoAgendaN(); }; ponteAg5.envN = ENV_N;
+  ponteAg5.enviarAgenda = enviarAgendaN;
+  ponteAg5.verCalendario = function (iso) { abrirCalendarioN(iso); };
   var AG5_SIG = '';
   function pintarAg5() {
     if (!AG5 || !estado.dados || !estado.dados.cotacao || estado.dados.cotacao.valor == null) return;
@@ -5669,6 +5790,8 @@
     }
     $('#rolagem').scrollTop = 0;
     if (aba === 'agora') desenharGrafico();
+    document.body.classList.toggle('ag-cal', aba === 'vem' && !!estado.agCal);
+    if (AG5 && aba !== 'vem' && estado.agCal) { estado.agCal = false; if (estado.dados) renderAgendaN(estado.dados); } // a Agenda volta sempre no que vem
     if (aba === 'consulta') lerConsulta(true);
     if (aba === 'meu' && estado.dados) renderMeu(estado.dados);
     document.body.classList.toggle('ag3-meu', AG3 && aba === 'meu');
@@ -5909,7 +6032,7 @@
   // esquerda, X à direita e a seta só quando veio de outra. O desenho está em lib/padrao.css; aqui só o topo é arrumado.
   var SETA_N = '<svg class="n-s" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
   var IC_N = { pes: '<circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-4 2.8-6 7-6s7 2 7 6"/>', gente: '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-4 2.5-6 6-6s6 2 6 6M18 8v6M15 11h6"/>', mail: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/>', fone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A15 15 0 0 1 4 5a1 1 0 0 1 1-1z"/>' };
-  IC_N.nota = '<path d="M5 4h11v16H7a2 2 0 0 1-2-2zM16 9h3v9a2 2 0 0 1-2 2M8 8h5M8 12h5M8 16h3"/>'; IC_N.cal = '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>'; IC_N.bar = '<path d="M5 20v-7M10 20V9M15 20v-9M20 20V5"/>';
+  IC_N.nota = '<path d="M5 4h11v16H7a2 2 0 0 1-2-2zM16 9h3v9a2 2 0 0 1-2 2M8 8h5M8 12h5M8 16h3"/>'; IC_N.rel = '<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>'; IC_N.cal = '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>'; IC_N.bar = '<path d="M5 20v-7M10 20V9M15 20v-9M20 20V5"/>';
   function icN(k) { return '<svg class="n-ic" viewBox="0 0 24 24" aria-hidden="true">' + IC_N[k] + '</svg>'; }
   // uma linha de lista: i desenho, t título, s apoio, v valor, w apoio do valor, f fim (sem f, a seta; 0, nada), a atributos, g elemento
   function linhaN(o) {
