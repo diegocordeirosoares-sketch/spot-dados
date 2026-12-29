@@ -238,7 +238,7 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-29T15:20:19-03:00",
+  "atualizadoEm": "2026-12-29T15:20:36-03:00",
   "analises": [
     {
       "em": "2026-12-29T10:17:55-03:00",
@@ -269,6 +269,22 @@
         {
           "nome": "InfoMoney",
           "url": "https://www.infomoney.com.br/mundo/brasil-pede-para-discursar-em-reuniao-de-emergencia-da-onu-sobre-cuba/"
+        }
+      ]
+    },
+    {
+      "em": "2026-12-29T15:20:36-03:00",
+      "titulo": "Dólar anda de lado à tarde",
+      "texto": "O dólar continua quase no mesmo valor de ontem. As contas do governo saíram como previsto e não mexeram no preço.",
+      "mais": "Na ONU, a reunião sobre Cuba teve troca de críticas entre Estados Unidos, Rússia e Brasil. Amanhã é o último pregão do ano, e nesta época o volume de negócios costuma ser menor.",
+      "fontes": [
+        {
+          "nome": "InfoMoney",
+          "url": "https://www.infomoney.com.br/economia/governo-central-tem-deficit-primario-de-r-906-bilhoes-em-novembro/"
+        },
+        {
+          "nome": "InfoMoney",
+          "url": "https://www.infomoney.com.br/mundo/eua-dizem-na-onu-que-nao-permitirao-que-cuba-se-transforme-nos-houthis-do-caribe/"
         }
       ]
     }
