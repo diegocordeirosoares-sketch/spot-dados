@@ -98,7 +98,12 @@
       "tipo": "dados-br",
       "titulo": "Contas do Governo Central",
       "descricao": "Resultado primário de novembro. Previsão: déficit de R$ 9,1 bilhões.",
-      "fonte": "Tesouro Nacional"
+      "fonte": "Tesouro Nacional",
+      "resultado": {
+        "frase": "Déficit de R$ 9,1 bilhões em novembro, em linha com a previsão. Um ano antes, o déficit foi de R$ 20,1 bilhões.",
+        "em": "2026-12-29T14:48:00-03:00",
+        "fonte": "InfoMoney"
+      }
     }
   ],
   "leitura": {
@@ -233,7 +238,7 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-29T12:19:27-03:00",
+  "atualizadoEm": "2026-12-29T15:20:19-03:00",
   "analises": [
     {
       "em": "2026-12-29T10:17:55-03:00",
