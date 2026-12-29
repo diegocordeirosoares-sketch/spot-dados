@@ -4725,7 +4725,7 @@
     var at = function (it) { return 'data-ag3-st="' + esc(it.y.chave) + '" data-ag3-dia="' + dia + '" data-mesa-item="' + esc(it.y.chave) + '"'; };
     if (alto) {
       var it0 = alto.it, fc = alto.fc, ev = alto.ev, ft = null, ap; try { ft = fotoDaChave(it0.y.chave); } catch (z) {}
-      html += '<button type="button" class="n-qd cf" ' + at(it0) + '><i class="n-qf" aria-hidden="true" style="background-image:url(&quot;' + esc((ft && ft.url) || 'imagens/atalho-nota.jpg') + '&quot;)"></i><small>' + nv(it0.y.chave) + esc(horaDe(it0.y.em)) + (fc ? ', fechamento do câmbio' : ev ? ', destaque do dia' : ', expectativa do dólar') + '</small>';
+      html += '<button type="button" class="n-qd cf" ' + at(it0) + '><i class="n-qf" aria-hidden="true" style="background-image:url(&quot;' + esc((ft && ft.url) || 'imagens/atalho-nota.jpg') + '&quot;)"></i><small>' + nv(it0.y.chave) + esc(horaDe(it0.y.em)) + (fc ? ', fechamento do câmbio' : ev ? ', destaque do dia' + (/^(US|EU|CN)$/.test(ev.pais) ? ' · ' + paisN(ev.pais) : '') : ', expectativa do dólar') + '</small>';
       if (fc) html += '<b class="n-gd ' + fc.cor + '">' + esc(triVar(fc.num, fc.cor)) + (fc.selo ? '<em>' + esc(fc.selo === 'Andando de lado' ? 'De lado' : fc.selo) + '</em>' : '') + '</b><span>Fechou em ' + esc(fc.cotacao) + (fc.ontem ? ', antes ' + esc(fc.ontem) : '') + '</span>' + (fraseFechamento(it0.ln.t) ? '<p>' + esc(fraseFechamento(it0.ln.t)) + '</p>' : '');
       else if (ev) { ap = apoioN(it0); html += '<strong>' + esc(it0.t) + '</strong>' + (it0.v ? '<b class="n-gd">' + esc(it0.v) + (it0.w ? '<em>' + esc(it0.w) + (it0.w === 'em linha' ? ' com o esperado' : ' do esperado') + '</em>' : '') + '</b>' : '') + (ap ? '<p>' + esc(ap) + '</p>' : ''); }
       else html += '<strong>' + esc(destaqueN(expectativaDoTexto(it0.ln.t.texto).destaque)) + '</strong>';
@@ -4762,7 +4762,7 @@
     // 1) o destaque
     if (ds) {
       var e = ds.ev, h = horaN(e.em); usados['ev:' + e.id] = 1;
-      alto = qd(ds.atrasado ? 'Previsto para ' + asN(h).trim().replace('às', 'as').replace('à ', 'a ') + ', ainda não chegou' : (ds.tipo === 'dia' ? 'Destaque do dia, ' : 'Próximo, ') + conta1(e.em), semPaisN(e.titulo, e.pais) + (ds.atrasado ? '' : asN(h)), e.descricao || '', at('ev:' + e.id));
+      alto = qd(ds.atrasado ? 'Previsto para ' + asN(h).trim().replace('às', 'as').replace('à ', 'a ') + ', ainda não chegou' : (ds.tipo === 'dia' ? 'Destaque do dia, ' : 'Próximo, ') + conta1(e.em) + (/^(US|EU|CN)$/.test(e.pais) ? ' · ' + paisN(e.pais) : ''), semPaisN(e.titulo, e.pais) + (ds.atrasado ? '' : asN(h)), e.descricao || '', at('ev:' + e.id));
     } else if (fecha) { usados[fecha.k] = 1; alto = qd('Próximo, ' + conta1(fecha.ev.em), fecha.ev.tit + asN(horaN(fecha.ev.em)), 'A taxa final do dia. O $pot conta como foi.', at(fecha.k)); }
     else if (px.length && px[0].comHora) { var i0 = px[0].itens.filter(function (i) { return i.hora; })[0]; i0.alto = 1; alto = qd('Próximo, ' + (O.dist(hoje, px[0].data) === 1 ? 'amanhã' : sem(px[0].data) + ', ' + dma(px[0].data)), i0.nome + asN(i0.hora.replace(/h00$/, 'h')), ''); }
     else if (px.length && !hojeTem && (!fer || px[0].data < fer.ini)) { px[0].itens.forEach(function (i) { i.alto = 1; }); alto = qd('Próximo, ' + na(px[0].data) + ', ' + dma(px[0].data), juntaN(px[0].itens), ''); }
