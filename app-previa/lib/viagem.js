@@ -149,7 +149,7 @@ out.lado = forca || deQueLado(t); if (!out.lado) delete out.lado;
 /* o cartão do valor, com a foto por baixo */
 .bi7{position:relative;border-radius:22px;overflow:hidden;background:var(--vidro);box-shadow:var(--solto)}.fp7{position:absolute;left:0;right:0;top:0;height:190px;background:50% 30%/cover;-webkit-mask-image:linear-gradient(#000 30%,transparent 96%);mask-image:linear-gradient(#000 30%,transparent 96%)}.fp7:after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(20,32,58,.15),rgba(20,32,54,.9) 88%)}
 .bc7{position:relative}.nv8{padding:88px 16px 0}.nv8 small{display:block;font-size:14px;line-height:19px;color:#C9D6E6}.nv8 b{display:block;font-size:44px;line-height:52px;font-weight:550;letter-spacing:-1.5px;white-space:nowrap}.nv8 span{display:block;font-size:16px;line-height:22px}
-.pg8{padding:20px 16px 0}.pt7{display:flex;justify-content:space-between;font-size:14px;line-height:19px;margin-top:14px;color:#A3AFC0}.pt7 b{color:#F3F6FB;font-weight:500}.pt7.v7{display:none}
+.pg8{padding:20px 16px 0}.pt7{display:grid;grid-template-columns:auto auto auto;justify-content:space-between;gap:8px;width:100%;min-height:44px;margin-top:15px;text-align:left;color:#A3AFC0}.pt7 small{white-space:nowrap;display:block;font-size:12.500px;line-height:17px;color:#A3AFC0}.pt7 b{white-space:nowrap;display:block;font-size:17px;line-height:22px;color:#F3F6FB;font-weight:550;letter-spacing:-.02em}.pt7.v7{display:none}
 .qd8{display:flex;align-items:center;gap:10px;width:100%;min-height:64px;margin-top:6px;padding:10px 16px 14px;color:#F3F6FB;text-align:left}.qd8 span{flex:1;min-width:0}.qd8 b{display:block;font-size:16px;line-height:22px;font-weight:500}.qd8 small{display:block;font-size:14px;line-height:19px;color:#A3AFC0}.qd8 em{font-style:normal;font-size:16px;font-weight:500;color:#A9C9EA}
 .res7 .d7>.n-li{margin-top:8px}
 /* checklist, compras e gastos: um quadro só, em três */
@@ -349,15 +349,15 @@ out.lado = forca || deQueLado(t); if (!out.lado) delete out.lado;
     // ---------- bilhete ----------
     function bilhete() {
       return '<div class="bi7"><i class="fp7" style="background-image:url(' + o.IMG + T.foto + '.jpg)' + (T.foto === 'obj-globo' ? ';background-size:144% auto;background-position:100% 20%' : '') + '"></i><div class="bc7"><div class="nv8"><small id="fk8"></small><b id="fa7"></b><span id="fr8"></span></div>'
-        + '<div class="pg8"><div class="tr8" id="tr8" role="img"><i></i><b' + (T.vira ? ' class="v"' : '') + '>' + img(T.anda) + '</b></div><div class="pt7"><span id="jt7"></span><span id="tt8"></span></div></div>'
+        + '<div class="pg8"><div class="tr8" id="tr8" role="img"><i></i><b' + (T.vira ? ' class="v"' : '') + '>' + img(T.anda) + '</b></div><button class="pt7" data-nu id="jt7"></button></div>'
         + '<button class="qd8" id="plv"><span><b>' + o.dias + (o.dias === 1 ? ' dia ' : ' dias ') + T.ate + '</b><small>' + o.quando + '</small></span><em>Mudar</em></button></div>'
         + '</div>';
     }
     // o que falta vem primeiro, na moeda do plano e na outra; a barra é do dinheiro, não dos dias
     function numeros() {
       var f = feito(), td = tudo(), v = Math.max(0, Math.min(1, f / o.valor)), pc = f ? Math.max(1, Math.min(td ? 100 : 99, Math.round(v * 100))) : 0, resta = td ? f : falta(), ap = function (t) { return t.replace(/(\d[\d.]*)$/, function (n) { var k = +n.replace(/\./g, ''); return k >= 10000 ? mil(Math.round(k / 100) * 100) : n; }); };
-      $('#fk8').textContent = td ? (REC ? 'Já recebeu' : 'Já juntou') : f ? (REC ? 'Falta receber' : 'Falta juntar') : T.rot; $('#fa7').textContent = un(resta); $('#fr8').textContent = td ? 'Está tudo ' + (REC ? 'na conta.' : 'na mão.') : 'cerca de ' + ap(outra(resta)) + ' hoje, sem o IOF';
-      $('#tr8').style.setProperty('--v', v); $('#tr8').setAttribute('aria-label', pc + '% ' + (REC ? 'recebido' : 'na mão')); $('#jt7').innerHTML = f ? '<b>' + pc + '%</b> ' + (REC ? 'recebido' : 'na mão') + ', ' + un(f) : (REC ? 'Nada recebido ainda' : 'Nada anotado ainda'); $('#tt8').textContent = f ? 'de ' + un(o.valor) : ''; $('.pt7').classList.toggle('v7', !f);
+      $('#fk8').textContent = td ? (REC ? 'Já recebeu' : 'Já juntou') : f ? (REC ? 'Falta receber' : 'Falta juntar') + ', de ' + un(o.valor) : T.rot; $('#fa7').textContent = un(resta); $('#fr8').textContent = td ? 'Está tudo ' + (REC ? 'na conta.' : 'na mão.') : 'cerca de ' + ap(outra(resta)) + ' hoje, sem o IOF';
+      $('#tr8').style.setProperty('--v', v); $('#tr8').setAttribute('aria-label', pc + '% ' + (REC ? 'recebido' : 'na mão')); var s9 = f ? soma9() : null, ce = function (a, b) { return '<span><small>' + a + '</small><b>' + b.replace(' ', '\u00a0') + '</b></span>'; }; $('#jt7').innerHTML = !f ? '' : ce((REC ? 'Recebido' : 'Na mão') + ', ' + pc + '%', us(s9.usd)) + ce(REC ? 'Entrou em reais' : 'Já pagou', rs(s9.pago)) + ce('Dólar médio', o.n3(s9.pago / s9.usd)); $('.pt7').classList.toggle('v7', !f);
       if ($('#pl7')) { var d = Math.max(0, livre()) / E.dv; $('#pl7').textContent = gSoma() ? 'Livre por ' + T.por[0] : 'Dá por ' + T.por[0]; $('#pd7').textContent = un(d); $('#pr7').textContent = ', ' + outra(d); $('#dv7').textContent = E.dv + ' ' + T.por[E.dv === 1 ? 0 : 1]; $('[data-dv="-1"]').disabled = E.dv <= 1; }
     }
     function CT(i) { return { pagaPessoa: 'conta', paga: 'margem', recebe: 'custos', imovel: 'reais', imovelVenda: 'reais' }[o.tipo] === i.k; }
@@ -376,7 +376,7 @@ out.lado = forca || deQueLado(t); if (!out.lado) delete out.lado;
     // ---------- as três partes ----------
     function conta3() { var L = o.itens(), n = L.filter(function (x) { return !x.ok; }).length, g = gSoma(); return [
       ['ck', R.fila ? T.rc : 'r-' + T.rc, 'Checklist', n ? (L.length - n) + ' de ' + L.length + ' prontos' : 'Tudo pronto', !n],
-      ['co', 'notas', REC ? 'Recebimentos' : 'Meus dólares', E.ok.length ? (tudo() ? 'Tudo feito' : Math.max(1, Math.min(99, Math.round(feito() / o.valor * 100))) + '% ' + (REC ? 'recebido' : 'na mão')) : 'Em ' + E.n + (E.n === 1 ? ' vez' : ' vezes'), E.ok.length && tudo()],
+      ['co', 'notas', REC ? 'Recebimentos' : 'Meus dólares', E.ok.length ? (tudo() ? 'Tudo feito' : E.ok.length + ' de ' + E.n + (REC ? ' feito' : ' feita') + (E.ok.length > 1 ? 's' : '')) : 'Em ' + E.n + (E.n === 1 ? ' vez' : ' vezes'), E.ok.length && tudo()],
       ['ga', T.g[0][1] === 'chave' ? T.g[1][1] : T.g[0][1], REC ? 'Destino' : 'Gastos', g ? gun(g) : 'Planejar']]; }
     function abas() { var fo = FOCO === o.tipo, lg = larga(); el.classList.toggle('foc7', fo && !lg); el.classList.toggle('res7', !lg); $('#ti8').innerHTML = E.ab === 'ck' ? 'Checklist' : E.ab === 'co' ? (REC ? 'Recebimentos' : 'Meus dólares') : REC ? 'Destino' : 'Gastos';
       $('#ab7').innerHTML = conta3().map(function (x) { return '<button aria-haspopup="dialog" data-ab="' + x[0] + '" aria-selected="' + (E.ab === x[0] && lg) + '">' + img(x[1]) + '<b>' + x[2] + '</b><small>' + x[3] + '</small>' + (x[4] ? VI : '') + '</button>'; }).join(''); }
@@ -666,7 +666,7 @@ out.lado = forca || deQueLado(t); if (!out.lado) delete out.lado;
       if (z.dv) { E.dv = Math.max(1, Math.min(365, E.dv + +z.dv)); numeros(); guarda(); return; }
       if ('volta' in z) return foca(0);
       if (z.ab) { var fo = FOCO === o.tipo || larga(); if (E.ab === z.ab && fo) return; if (!fo) { if (E.ab !== z.ab) sel = desf = vs = conf = null; E.ab = z.ab; guarda(); return foca(1); } E.ab = z.ab; sel = desf = vs = conf = null; guarda(); return painel(1); }
-      if ('reg' in z) return registra(b); if ('an' in z) return anotado(b); if (z.et) return mudaDia(b, +z.et); if (z.ok) return registra(b, +z.ok);
+      if ('nu' in z) { var c7 = $('#ab7 [data-ab=co]'); return c7 && c7.click(); } if ('reg' in z) return registra(b); if ('an' in z) return anotado(b); if (z.et) return mudaDia(b, +z.et); if (z.ok) return registra(b, +z.ok);
       if (z.gt) return gasto(b, z.gt); if ('sobe' in z) return o.poeValor(Math.ceil(gSoma()));
       if (z.o) { if ($('#pn7').arrastou) return; return tarefa(b, z.o); } if (z.rv) return tarefa(b, z.rv);
       if ('al' in z) return o.alerta(b); if ('ver' in z) return verDentro(b); if (z.fs) { vs = +z.fs; conf = sel = desf = null; return painel(1); } if ('segue' in z) { vs = conf = sel = desf = null; return painel(1); }
