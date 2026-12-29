@@ -4,12 +4,22 @@
 Criada em 13/12/2026 (pedido do Diego: a qualidade faz parte do sistema, não depende de auditoria manual).
 Uso:  python3 ferramentas/qualidade.py            (tudo; sobe um servidor local na porta 8765 se precisar)
       python3 ferramentas/qualidade.py --rapido   (só os testes sem navegador, ~1 min)
+      python3 ferramentas/qualidade.py --parte=1/4  (um quarto dos testes; o GitHub roda as quatro partes ao mesmo tempo)
 Sai com código 1 se um teste 'critico' falhar. O GitHub usa isso para barrar a publicação.
 """
 import json, os, re, shlex, subprocess, sys, time, urllib.request
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAPIDO = '--rapido' in sys.argv
+# 29/12: a suíte inteira passou de 58 min e o GitHub corta em 60. As partes são fatias da mesma lista: juntas, dão todos os testes.
+PARTE = next((a.split('=')[1] for a in sys.argv if a.startswith('--parte=')), '1/1')
+
+
+def fatia(testes, parte):
+    k, n = map(int, parte.split('/'))
+    if not 1 <= k <= n:
+        sys.exit('parte inválida: ' + parte)
+    return testes[k - 1::n]
 
 
 def servidor_no_ar():
@@ -29,7 +39,7 @@ def nome_log(cmd):
 
 def main():
     cfg = json.load(open(os.path.join(RAIZ, 'ferramentas', 'qualidade.json'), encoding='utf-8'))
-    testes = [t for t in cfg['testes'] if not (RAPIDO and t.get('web'))]
+    testes = fatia([t for t in cfg['testes'] if not (RAPIDO and t.get('web'))], PARTE)
     srv = None
     if any(t.get('web') for t in testes) and not servidor_no_ar():
         srv = subprocess.Popen([sys.executable, '-m', 'http.server', '8765'], cwd=RAIZ, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
