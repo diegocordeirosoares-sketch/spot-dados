@@ -1059,3 +1059,10 @@ nav .mais5{justify-content:flex-end;padding-bottom:7px;color:var(--t)}.mais5 b{w
 .kq5 .av5 small{color:#EFC55E!important}
 .tk5{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:6px}.tk5 button{display:grid;justify-items:start;gap:1px;padding:11px 11px 10px;border-radius:16px;text-align:left;background:rgba(130,172,245,.07);box-shadow:inset 0 0 0 1px rgba(200,220,250,.1)}.tk5 button:active{opacity:.75}.tk5 svg{width:22px;height:22px;fill:none;stroke:#A9C9EA;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;margin-bottom:5px}.tk5 .al5 svg{stroke:#EFC55E}.tk5 b{font-size:14.5px;line-height:19px;font-weight:550;white-space:nowrap}.tk5 small{font-size:12.5px;line-height:17px;color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.tk5+.li:before{display:none}
 .mais5 b.conv9{box-shadow:0 0 0 4px #0B1424,0 0 0 5.5px rgba(220,235,255,.8)}
+
+/* 29/12 (Diego): a conta por parte, para o cliente */
+.md5b{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}.md5b div{padding:12px 14px;border-radius:16px;background:rgba(130,172,245,.07);box-shadow:inset 0 0 0 1px rgba(200,220,250,.1)}.md5b small{display:block;font-size:13px;line-height:18px;color:var(--c)}.md5b b{display:block;font-size:27px;line-height:34px;font-weight:600}.md5b div:first-child b{color:#8FC1EE}
+.fm5{font-size:16px;line-height:23px;margin:14px 0 16px}.fm5 b{font-weight:600}
+.pr5{display:grid;grid-template-columns:1.15fr .9fr 1fr;align-items:center;min-height:50px;border-top:1px solid var(--ln);font-size:15px;line-height:19px}.pr5 em{font-style:normal;text-align:right}.pr5>span:last-child{text-align:right}.pr5 b{display:block;font-weight:550}.pr5 small{display:block;font-size:12.5px;line-height:16px;color:var(--c)}
+.cb5{min-height:28px;border:0;font-size:12.5px;color:var(--c)}.to5{border-top:1.5px solid #6FA8DC;min-height:56px;font-size:17px}.to5 b{font-weight:650}
+.nt5{font-size:12.5px;line-height:18px;color:var(--c);margin:10px 0 0}.nt5+.largo{margin-top:14px}.ed5{width:100%;text-align:center;padding:14px 0 2px}

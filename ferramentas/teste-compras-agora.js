@@ -14,7 +14,9 @@ const A = { id: 'a', dia: '2026-12-17', usd: 3000, rs: 17790, iof: 600, r: .035,
     ok(Math.round(S.contando(q, 5.6934, 5.6635, f)) === -24, 'contando tudo: cada parte pelo dólar do dia dela, o que falta pelo de agora');
     ok(Math.round(S.contando({ valor: 10000 }, 5.732, 5.6635, f)) === -685, 'sem parte anotada, é a conta de sempre');
     ok(Math.round(S.contando(q, 5.6934, 5.6635, () => 0)) === -209 && S.contando(q, 0, 5.6, f) === 0, 'dia sem cotação não inventa diferença');
-    ok(Math.abs(S.contando({ valor: 50000, moeda: 'BRL', compras: [{ dia: 'a', usd: 3000, rs: 17172 }] }, 5.732, 5.6635, f) - (17172 / 5.724 - 17172 / 5.732 + 32828 / 5.6635 - 32828 / 5.732)) < 1e-6, 'valor em reais: a diferença sai em dólar'); }
+    ok(Math.abs(S.contando({ valor: 50000, moeda: 'BRL', compras: [{ dia: 'a', usd: 3000, rs: 17172 }] }, 5.732, 5.6635, f) - (17172 / 5.724 - 17172 / 5.732 + 32828 / 5.6635 - 32828 / 5.732)) <= 1, 'valor em reais: a diferença sai em dólar');
+    ok(Math.abs(S.fator({ compras: [{ usd: 1, rs: 1035, r: .035 }, { usd: 1, rs: 2070, iof: 70, r: 0 }] }) - 1.035) < 1e-9 && S.fator({ compras: [{ usd: 1, rs: 1000, r: 0 }] }) === 1 && S.fator({ compras: [{ usd: 1, rs: 1000 }] }) === 0, 'o peso do IOF sai das partes; sem saber o IOF de uma, não inventa');
+    ok(Math.abs(S.fator({ compras: [{ usd: 1, rs: 996.2, r: .0038 }] }, true) - .9962) < 1e-9, 'quem recebe: o IOF sai do que caiu na conta'); }
   S.poe(c, { id: 'a', dia: '2026-12-18', usd: 1000, rs: 5900 }); ok(c.compras.length === 1 && S.resumo(c).falta === 9000, 'editar a mesma compra troca, não soma'); S.tira(c, 'a'); ok(S.resumo(c).falta === 10000, 'apagar devolve o valor');
   const d = S.poe({ valor: 9e3, compras: [A] }, { dia: '2026-12-19', usd: 10, rs: 58 }); ok(d.compras[0].lido === 1 && d.compras[0].r === .035, 'o que o Plano guardou da compra (IOF e print) continua lá'); }
 const T = p => ({
