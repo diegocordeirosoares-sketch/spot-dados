@@ -4373,19 +4373,12 @@
     if (b0 && b0.t === 'destaque' && b0.grande && b0.rot) info = Object.assign({}, info, { manchete: b0.rot, blocos: [Object.assign({}, b0, { rot: '' })].concat(info.blocos.slice(1)) });
     return info;
   }
-  // um pedaço do céu da foto, no alto do post, longe da marca; o CSS desfoca
-  function fundoDoPost(fc) {
-    var im = fc.querySelector('.pe-seq img, .folha-cartao'); if (!im) return;
-    var pinta = function () { try { var c = document.createElement('canvas'); c.width = 135; c.height = 292; c.getContext('2d').drawImage(im, im.naturalWidth * .32, 0, im.naturalWidth * .3, im.naturalHeight * .115, 0, 0, 135, 292); fc.style.setProperty('--post', 'url(' + c.toDataURL('image/jpeg', .85) + ')'); } catch (e) {} };
-    if (im.complete && im.naturalWidth) pinta(); else im.addEventListener('load', pinta, { once: true });
-  }
   function enviarCartao(info, comoRecado) {
     if (!info || !window.SpotCartaoImagem) return;
     var eti = comoRecado === 'audio' ? 'áudio do Diego' : 'cartão da Mesa';
     var claro = EM_WEB, nav = '<div class="fc-nav"><span></span><button type="button" class="fc-x" data-fechar aria-label="Fechar">' + I_X + '</button></div>';
     if (claro) abrirFolha(nav + '<div class="ilha ilha-form ilha-cartao"><p class="folha-sub">Preparando a imagem…</p></div>', true, 'clara');
     else abrirFolha('<p class="folha-eti">' + eti + '</p><p class="folha-sub">Preparando a imagem…</p>', true);
-    if (comoRecado === 'audio') { $('#folha').style.removeProperty('--post'); $('#folha').classList.add('fo-foto'); }
     // 12/12 (Diego): tudo sai em pé (Story e WhatsApp); texto longo do cartão vira 2 ou 3 imagens, que vão juntas
     if (!comoRecado) info = prepararCartao(info); else if (comoRecado === 'grafico') acertarFotoPais(info);
     // 14/12 (Diego): decisão do Copom e Boletim Focus abrem com a imagem própria (Meta Selic com a escada do ano;
@@ -4425,8 +4418,6 @@
           (n > 1 ? (pode ? '<button class="folha-leve" type="button" data-cartao-ir data-cartao-salvar>Salvar as ' + n + '</button>' : urls.map(function (u, i) { return '<a class="folha-leve" href="' + u + '" download="' + arqs[i].name + '">Salvar a imagem ' + (i + 1) + '</a>'; }).join('')) : pode ? '<button class="folha-leve" type="button" data-cartao-ir data-cartao-salvar>Salvar a imagem</button>' : '<a class="folha-leve" href="' + url + '" download="' + nome + '">Salvar a imagem</a>') + '</div>', true, 'clara');
         // 12/12 (Diego aprovou): versão do feed (4:5) feita já ao abrir, para o toque compartilhar na hora (o iPhone exige)
         var bf = fc.querySelector('[data-cartao-feed]'), meu = cartaoPronto;
-        // 29/12 (Diego aprovou): antes de enviar o áudio, o fundo é a foto do próprio post, desfocada
-        if (comoRecado === 'audio') { fc.classList.add('fo-foto'); fundoDoPost(fc); }
         if (bf) (comoRecado === 'caro' ? SpotCartaoImagem.caro(info, 'feed') : comoRecado === 'grafico' ? SpotCartaoImagem.grafico(info, 'feed') : SpotCartaoImagem.stories(info, 'feed')).then(function (r2) {
           var bl2 = (Array.isArray(r2) ? r2 : [r2]).filter(Boolean); if (!bl2.length || cartaoPronto !== meu) return;
           meu.feed = bl2.map(function (b2, i) { return new File([b2], nome.replace(/\.png$/, '-feed' + (bl2.length > 1 ? '-' + (i + 1) : '') + '.png'), { type: 'image/png' }); });

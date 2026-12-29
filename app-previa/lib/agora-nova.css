@@ -1025,24 +1025,3 @@ nav .mais5{justify-content:flex-end;padding-bottom:7px;color:var(--t)}.mais5 b{w
 @media(max-width:340px){.kq5 button{padding-left:9px;padding-right:8px;column-gap:4px}.kq5 span{font-size:12px;gap:5px}.kq5 b{font-size:17px}.kq5 b+small{font-size:12px;letter-spacing:-.02em}}
 /* quem só acompanha, em iPhone grande: a sobra se divide também aqui, sem esticar o gráfico */
 .e5k.soa #prx{margin-top:calc(10px + var(--e)*.5)}.e5k.soa .zhw{margin-top:calc(2px + var(--e)*.7)!important}
-/* 29/12 (Diego aprovou): fundo dos painéis. Tarefa curta é vidro sobre a tela de onde veio; Meu objetivo é tela cheia com a foto dele.
-   No vidro a letra de apoio é clara (#D3DDEA): o cinza #A3AFC0 não dá leitura */
-:host .mx:not(.ft5){--c:#D3DDEA;--c3:#D3DDEA;--c9:#D3DDEA;--s1:rgba(214,230,255,.10);--s2:rgba(214,230,255,.12);--ln:rgba(214,230,255,.16);background:linear-gradient(rgba(74,104,156,.40),rgba(36,56,94,.50))!important;-webkit-backdrop-filter:blur(26px) saturate(170%) brightness(1.12);backdrop-filter:blur(26px) saturate(170%) brightness(1.12);box-shadow:inset 0 1px 0 rgba(235,243,255,.42),inset 0 0 0 1px rgba(214,230,255,.16),0 24px 60px rgba(0,0,0,.45)!important}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:host .mx:not(.ft5){background:linear-gradient(#2A3E63,#1E2F4F)!important}}
-@media(prefers-reduced-transparency:reduce){:host .mx:not(.ft5){background:linear-gradient(#2A3E63,#1E2F4F)!important}}
-.app.fundo .veu{background:rgba(6,10,19,.12)}
-.mx .tt:not(.cheio){background:none}.mx .ro5 .tt:not(.cheio){background:linear-gradient(#26395C 80%,transparent)}.ft5 .ro5 .tt:not(.cheio){background:linear-gradient(#0C1424 80%,transparent)}
-.mx:not(.ft5) :is(.fk5,.tk5 button,.ta7,.cm7,.md5b div){background:rgba(214,230,255,.10);box-shadow:none;border-color:transparent}
-.mx .un9{background:rgba(5,10,20,.35)}.mx .un9 i{background:rgba(214,230,255,.26)}
-/* Alertas: o preço em destaque e o texto claro */
-.mx .tt+.alx b.al{font-size:46px;line-height:54px;font-weight:550;letter-spacing:-.03em;margin:4px 0 2px;color:#EFC55E}.mx .alx b.al{color:#EFC55E}.mx .alx .c{color:#E6ECF5}.mx .alx .ft9{font-size:15px;line-height:21px;color:#fff}
-.mx #mdal{background:#EFC55E!important;color:#1B1508;font-weight:600;box-shadow:none}.mx .lb0.av9,.mx .alx~.lb0{color:#F3F6FB;font-weight:550;font-size:15px;margin-top:26px}.mx .nv5{color:#CFE3F8;font-weight:550}.mx .apaga{color:#FF9999}
-/* Meu objetivo */
-.bg5{display:none;position:absolute;left:0;right:0;top:0;height:46%;background:50% 0/cover no-repeat}.bg5:after{content:"";position:absolute;inset:0 0 -1px;background:linear-gradient(#152036,rgba(12,19,34,.3) 9%,rgba(9,15,28,.2) 30%,rgba(9,15,28,.62) 60%,#0C1424)}
-:host .mx.ft5{background:linear-gradient(#0C1424 46%,#080D18)!important}.ft5:not(.sf5) .bg5{display:block}:host .mx.ft5.sf5{background:var(--ceu-app)!important}
-.ch5 .mi{border-radius:0;padding:18px 26px 30px}.ch5 .tt{margin:-18px -26px 8px;padding:18px 26px 0}.ch5:not(.sf5) .tt{margin-bottom:clamp(12px,calc(100dvh - 712px),132px)}
-:host .mx.ft5{--c:#C3CFDF;--c9:#C3CFDF}.ft5 .ob9,.ft5 .hz button:not(.on),.ft5 .dt0 button:not(.on),.ft5 .dt0:not(.prox) label:not(.on){background:none!important;box-shadow:none!important;border:0}
-.ft5 .ob9{border-radius:0;border-bottom:1px solid var(--ln);padding-left:0;padding-right:0}.ft5 .ob9 span{color:#E6ECF5}.ft5 .hz button,.ft5 .dt0>*{border-radius:22px}
-.ft5 .hz .on,.ft5 .dt0 .on{background:rgba(111,168,220,.24)!important;box-shadow:none!important;color:#fff}
-.ch5 .gr9 button{height:clamp(84px,calc((100dvh - 390px)/3),150px)}
-.ft5 .vn9{margin-top:26px}.ft5 .vlh{margin-bottom:22px}.ft5 .lb0{margin-top:30px}.ft5 #vq3{margin-top:34px}.ft5 .xis{background:none!important}.ft5 .trk9{background:none!important}
