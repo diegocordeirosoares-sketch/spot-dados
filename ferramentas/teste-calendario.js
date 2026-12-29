@@ -20,7 +20,7 @@ const R = "const r=document.querySelector('#ag5').shadowRoot,q=s=>r.querySelecto
   const cheio = d => `(()=>{const e=q('[data-d8="${d}"]>b');return e&&e.style.background||''})()`;
   await Promise.all([
     um('iPhone', [402, 777], { conta: true }, async p => {
-      ok(!await ev(p, "return !!q('.fol8')") && /51 dias úteis/.test(await ev(p, "return q('.pd9').innerText")), 'o plano da pessoa não tem o calendário dentro, e a contagem mostra os dias úteis');
+      ok(!await ev(p, "return !!q('.fol8')") && /51 dias úteis/.test(await ev(p, "return q('#plv').innerText")), 'o plano da pessoa não tem o calendário dentro, e a contagem mostra os dias úteis');
       ok(/Até lá, 2 feriados no Brasil e 3 decisões de juros/.test(await ev(p, "return q('#plano').innerText")), 'o plano só aponta para o calendário'); await toca(p, '[data-cal]', 500);
       ok(/Janeiro 2027/.test(await ev(p, "return q('.cab8').innerText")) && !await ev(p, "return !!q('.bi7')||/viagem/i.test(q('#plano').innerText)"), 'na última semana sem nada marcado abre o mês seguinte; nada do plano da pessoa entra aqui');
       const c1 = await ev(p, `return ${cheio('2027-01-01')}`), c18 = await ev(p, `return ${cheio('2027-01-18')}`), c19 = await ev(p, `return ${cheio('2027-01-19')}`), c27 = await ev(p, `return ${cheio('2027-01-27')}`); ok(/gradient/.test(c1) && c18 && !/gradient/.test(c18) && !c19 && !c27, 'só dia de feriado é quadrado cheio, com a cor do país');
