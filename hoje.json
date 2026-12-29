@@ -21,7 +21,7 @@
     "fonte": "InfoMoney",
     "fonteUrl": "https://www.infomoney.com.br/mercados/dolar-hoje-abre-estavel-ainda-refletindo-tensoes-entre-estados-unidos-e-cuba/"
   },
-  "resumo": null,
+  "resumo": "Sem notícia forte para mexer no preço, o dólar fechou quase no mesmo valor de ontem, em dia de pouco negócio antes do Ano-Novo.",
   "serie": [
     {
       "id": "p0905",
@@ -247,7 +247,7 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-29T17:51:05-03:00",
+  "atualizadoEm": "2026-12-29T17:51:14-03:00",
   "analises": [
     {
       "em": "2026-12-29T10:17:55-03:00",
