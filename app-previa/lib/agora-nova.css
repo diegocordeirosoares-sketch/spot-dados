@@ -975,11 +975,11 @@ nav .mais5{justify-content:flex-end;padding-bottom:7px;color:var(--t)}.mais5 b{w
 .e5b .zc{padding-top:0;display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center}.e5b .zc1{display:contents}.e5b .zc1 span:not(#fl){display:none}.e5b #fl{grid-row:1/3;transform:scale(1.25);transform-origin:0 50%;margin-right:9px}.e5b .zc1 time{grid-area:2/2;margin:0;font-size:13px;line-height:16px}.e5b .zc2{grid-area:1/2;height:28px!important;margin:0!important}.e5b #pr{line-height:28px!important}.e5b #pr{font-size:24px}.e5b .zp{width:50px!important}
 .e5b:not(.soa) .zh{background:none!important;box-shadow:none!important;padding:22px 0 0!important;overflow:visible}.e5b:not(.soa) :is(.foto,.gui){display:none!important}.e5b .zhw>.etq{left:0;height:28px;line-height:28px;padding:0 12px;border-radius:9px;font-size:15px;background:rgba(200,220,250,.1);box-shadow:none}
 .e5b:not(.soa) .zl{font-size:16px}.e5b #hv,.e5b #mo9{font-size:49px;line-height:54px}.e5b .zv{height:54px}
-.e5b .mq5 .dq{flex-direction:column;height:auto;gap:8px}.e5b .mq5 .dq button{flex:none!important;width:100%;max-width:none!important;height:58px;padding:0 18px!important;justify-content:flex-start!important;gap:12px}.e5b .mq5 .etq{display:none}.e5b .mq5 .dq button:before{content:attr(data-v);order:1;flex:1;font-size:16px;font-weight:500}.e5b .mq5 :is(.tx9,.dm9){order:2}.e5b .mq5 .dm9{text-align:right}.e5b .mq5 :is(img,.ve9){order:0;display:grid}.e5b .mq5 .reg5{display:none}
+:is(.e5b,.e5t) .mq5 .dq{flex-direction:column;height:auto;gap:8px}:is(.e5b,.e5t) .mq5 .dq button{flex:none!important;width:100%;max-width:none!important;height:58px;padding:0 18px!important;justify-content:flex-start!important;gap:12px}:is(.e5b,.e5t) .mq5 .etq{display:none}:is(.e5b,.e5t) .mq5 .dq button:before{content:attr(data-v);order:1;flex:1;font-size:16px;font-weight:500}:is(.e5b,.e5t) .mq5 :is(.tx9,.dm9){order:2}:is(.e5b,.e5t) .mq5 .dm9{text-align:right}:is(.e5b,.e5t) .mq5 :is(img,.ve9){order:0;display:grid}:is(.e5b,.e5t) .mq5 .reg5{display:none}
 .e5b .zq h2{font-size:14px!important;line-height:20px;color:var(--c)}.e5b .pt1{height:20px}.e5b .fr5{display:block;font-size:20px;line-height:27px;letter-spacing:-.01em;margin-bottom:6px;color:var(--t)}
 .e5 .rod5{bottom:118px}@media(max-height:699px){.e5 .rod5{bottom:106px}.e5b .zp{width:38px!important}}
-.e5b.soa .mq5 #dq1 .tx9{display:none}.e5b .zc2{display:flex;align-items:center;gap:8px}.e5b .zc2:after{content:"";width:7px;height:7px;border:solid #8E9BB0;border-width:1.7px 1.7px 0 0;transform:rotate(45deg)}
-.e5b .md5 b{color:#8FC1EE}.e5b .md5 small{color:var(--c)}
+:is(.e5b,.e5t).soa .mq5 #dq1 .tx9{display:none}.e5b .zc2{display:flex;align-items:center;gap:8px}.e5b .zc2:after{content:"";width:7px;height:7px;border:solid #8E9BB0;border-width:1.7px 1.7px 0 0;transform:rotate(45deg)}
+:is(.e5b,.e5t) .md5 b{color:#8FC1EE}:is(.e5b,.e5t) .md5 small{color:var(--c)}
 /* 29/12, opção D: a organização do desenho do Diego com as nossas peças */
 .es5,.dt5,.pe5{display:none}
 .e5d .zc{display:block;margin:0 -16px;padding:calc(11px + var(--e)*.6) 16px calc(12px + var(--e)*.6);background:rgba(130,172,245,.055);box-shadow:inset 0 1px 0 rgba(200,220,250,.11),inset 0 -1px 0 rgba(200,220,250,.11)}
@@ -999,3 +999,26 @@ nav .mais5{justify-content:flex-end;padding-bottom:7px;color:var(--t)}.mais5 b{w
 .e5d .cv5{height:46px;margin-top:calc(10px + var(--e))!important;padding:0 16px;border-radius:16px;box-shadow:inset 0 0 0 1px rgba(200,220,250,.13);background:rgba(130,172,245,.1)}
 .e5d .pe5 button{padding:0 16px;text-align:center}.e5d .zp{right:16px!important}.e5d #vr{border-radius:9px!important;padding:0 10px!important;margin-left:0!important}.e5d .zc2 #vr.dn{background:rgba(79,220,162,.13)!important}.e5d .zc2 #vr.up{background:rgba(255,130,120,.14)!important}.e5d .zc2 #vr{background:rgba(200,220,250,.1)}
 .e5d .pi8 svg{margin-left:6px}
+
+/* ===== 29/12 (Diego): três opções para a parte de cima, em cima do cartão da viagem ===== */
+.e5t:not(.tm5) .zc1 time{display:none}.e5t .fr5{font-weight:inherit}.e5t.cu5 #mot{font-size:0!important;line-height:0!important}.e5t.cu5 .fr5{font-size:17px;line-height:24px}
+.e5t .zq{padding-top:calc(16px + var(--e))!important}.e5t .zq h2{line-height:26px!important}.e5t .pt1{height:26px}.e5t #mot{margin-top:4px}
+.e5t:not(.soa) .zh{padding-bottom:13px}.e5t .sov{margin:0}
+.e5t:not(.soa) .foto{bottom:0}
+/* 1: cartão de embarque */
+.pk5{display:none}.pk7 .pk5{display:block;position:relative;height:0;margin:13px -18px 13px;border-top:1.5px dashed rgba(200,220,250,.3)}
+.pk7 .pk5:before,.pk7 .pk5:after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(200,220,250,.3)}.pk7 .pk5:before{left:-10px}.pk7 .pk5:after{right:-10px}
+.e5f:not(.soa) .zh.pk7{-webkit-mask:radial-gradient(circle at 0 calc(var(--py) - 1px),transparent 9px,#000 9.5px),radial-gradient(circle at 100% calc(var(--py) - 1px),transparent 9px,#000 9.5px);-webkit-mask-composite:source-in;mask-composite:intersect}
+.e5f .pk7 .foto{bottom:auto;height:var(--py)}
+.e5f .pk7:before{content:"";position:absolute;left:0;right:0;top:var(--py);bottom:0;background:rgba(5,9,18,.34)}
+.e5f .pk7 .sov{position:relative}
+/* 2 e 3: dois quadros */
+.soa .gc5{display:none!important}.gc5{position:relative;margin-top:calc(23px + var(--e)*.8);padding:22px 18px 12px;border-radius:22px;background:var(--vidro);box-shadow:var(--solto)}.gc5[hidden]{display:none}
+.gc5 .etq{position:absolute;left:18px;top:-12px;height:22px}
+/* 3: sem foto e a taxa em relevo */
+.e5h:not(.soa) :is(.foto,.gui){display:none!important}
+.e5h .zc{position:relative;width:max-content;min-width:216px;margin-top:4px;padding:10px 18px 11px 14px;border-radius:18px;background:linear-gradient(170deg,rgba(150,186,245,.2),rgba(104,146,226,.09));box-shadow:inset 0 1px 0 rgba(225,236,255,.3),inset 0 0 0 1px rgba(200,220,250,.12),0 10px 20px -10px rgba(0,0,0,.75),0 2px 4px rgba(0,0,0,.25)}
+.e5h .zc .zp{right:auto!important;left:calc(100vw - 100px)}
+.e5t:not(.soa) .foto[data-f=aeroporto]{width:47%;background-position:60% 78%}
+.e5t:not(.soa) .foto[data-f=aeroporto]{background-position:100% 78%}.e5t #mot{letter-spacing:-.012em}.e5h .zc .zp{bottom:13px!important}
+.e5h .zc .zb{right:calc(248px - 100vw)!important}
