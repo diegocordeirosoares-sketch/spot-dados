@@ -79,9 +79,19 @@
       "criadoEm": "2026-12-29T09:45:43-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-29T09:45:43-03:00"
+    },
+    {
+      "id": "20261229-152015-dado-9b1c",
+      "tipo": "dado",
+      "titulo": "Resultado: contas do Governo Central",
+      "texto": "*RESULTADO - Contas do Governo Central - 29/12*\n\n• *Novembro:* déficit de *R$ 9,1 bilhões* (previsão: déficit de R$ 9,1 bilhões)\n• *Um ano antes:* déficit de R$ 20,1 bilhões\n\n*Leitura:* veio em linha com o esperado e bem melhor que o de novembro de 2025. Sem surpresa, tende a pesar pouco no câmbio.\n\n*Dólar agora:* praticamente estável (-0,03%), com pouco negócio.",
+      "resumo": "Déficit de R$ 9,1 bilhões em novembro, em linha com a previsão",
+      "criadoEm": "2026-12-29T15:20:15-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-29T15:20:15-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-29T09:45:43-03:00",
+  "atualizadoEm": "2026-12-29T15:20:15-03:00",
   "audios": [
     {
       "id": "20261229-090916",
