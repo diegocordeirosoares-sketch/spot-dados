@@ -252,5 +252,23 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-30T10:18:11-03:00"
+  "atualizadoEm": "2026-12-30T10:18:40-03:00",
+  "analises": [
+    {
+      "em": "2026-12-30T10:18:40-03:00",
+      "titulo": "PTAX de fim de ano agita o dólar",
+      "texto": "Abertura em alta, depois queda e agora leve baixa: o dólar oscila mais que o normal em dia de definição da PTAX.",
+      "mais": "A PTAX de hoje fecha o ano e serve de referência para contratos e balanços, o que costuma deixar o preço mais agitado. À tarde, às 16h, sai a ata do banco central dos EUA.",
+      "fontes": [
+        {
+          "nome": "InfoMoney",
+          "url": "https://www.infomoney.com.br/mercados/dolar-hoje-abre-em-alta-mas-recua-em-dia-de-disputa-pela-ptax/"
+        },
+        {
+          "nome": "Forbes",
+          "url": "https://forbes.com.br/geral/2026/12/dolar-hoje-moeda-cai-a-r-564-na-ultima-sessao-de-2026-mercado-disputa-ptax/"
+        }
+      ]
+    }
+  ]
 }
