@@ -4120,6 +4120,9 @@
     }).join('\n').replace(/^\s*\*fechamento do c[âa]mbio[^*\n]*\*\s*\n/i, '');
     if (pct == null) return null;
     var x = diaDaChave(data), c = (x && x.d.cotacao) || {}, ant = c.fechamentoAnterior;
+    // 30/12: a cotação ao vivo troca o fechamentoAnterior pela base dela (5,678) e a tela dizia −0,07% de um preço que não dá essa conta.
+    // Vale o fechamento que a Mesa publicou no dia anterior (5,680), o mesmo da variação do texto
+    var fa = (x && x.d.fechamento) || {}, fu = (fa.itens || []).filter(function (i) { return i.id === 'usd'; })[0]; if (fu && fu.valor > 0 && fa.data < data) ant = fu.valor;
     return montarDolar(t, data, hora, pct, 'R$ ' + F.num(val, 3), 'Fechou em', ant, resto, null, 'Dólar no fechamento');
   }
   // 10/12 (Diego: "a imagem do dólar sobe também"): alerta curto da rotina ("🔺 USD/BRL +1,5%", "Dólar sobe 1,5% e vai a R$ 5,77")
@@ -4725,8 +4728,8 @@
     var at = function (it) { return 'data-ag3-st="' + esc(it.y.chave) + '" data-ag3-dia="' + dia + '" data-mesa-item="' + esc(it.y.chave) + '"'; };
     if (alto) {
       var it0 = alto.it, fc = alto.fc, ev = alto.ev, ft = null, ap; try { ft = fotoDaChave(it0.y.chave); } catch (z) {}
-      html += '<button type="button" class="n-qd cf" ' + at(it0) + '><i class="n-qf" aria-hidden="true" style="background-image:url(&quot;' + esc((ft && ft.url) || 'imagens/atalho-nota.jpg') + '&quot;)"></i><small>' + nv(it0.y.chave) + esc(horaDe(it0.y.em)) + (fc ? ', fechamento do câmbio' : ev ? ', destaque do dia' + (/^(US|EU|CN)$/.test(ev.pais) ? ' · ' + paisN(ev.pais) : '') : ', expectativa do dólar') + '</small>';
-      if (fc) html += '<b class="n-gd ' + fc.cor + '">' + esc(triVar(fc.num, fc.cor)) + (fc.selo ? '<em>' + esc(fc.selo === 'Andando de lado' ? 'De lado' : fc.selo) + '</em>' : '') + '</b><span>Fechou em ' + esc(fc.cotacao) + (fc.ontem ? ', antes ' + esc(fc.ontem) : '') + '</span>' + (fraseFechamento(it0.ln.t) ? '<p>' + esc(fraseFechamento(it0.ln.t)) + '</p>' : '');
+      html += '<button type="button" class="n-qd cf" ' + at(it0) + '><i class="n-qf" aria-hidden="true" style="background-image:url(&quot;' + esc((ft && ft.url) || 'imagens/atalho-nota.jpg') + '&quot;)"></i><small>' + nv(it0.y.chave) + esc(horaDe(it0.y.em)) + (fc ? '' : ev ? ', destaque do dia' + (/^(US|EU|CN)$/.test(ev.pais) ? ' · ' + paisN(ev.pais) : '') : ', expectativa do dólar') + '</small>';
+      if (fc) html += '<strong>Fechamento do dólar</strong><b class="n-gd ' + fc.cor + '">' + esc(triVar(fc.num, fc.cor)) + (fc.selo ? '<em class="f9-selo">' + esc(fc.selo === 'Andando de lado' ? 'De lado' : fc.selo) + '</em>' : '') + '</b><span class="f9-par"><span><small>Fechou em</small><b>' + esc(fc.cotacao) + '</b></span>' + (fc.ontem ? '<span><small>Fechamento anterior</small><b>' + esc(fc.ontem) + '</b></span>' : '') + '</span>' + (fraseFechamento(it0.ln.t) ? '<p>' + esc(fraseFechamento(it0.ln.t)) + '</p>' : '');
       else if (ev) { ap = apoioN(it0); html += '<strong>' + esc(it0.t) + '</strong>' + (it0.v ? '<b class="n-gd">' + esc(it0.v) + (it0.w ? '<em>' + esc(it0.w) + (it0.w === 'em linha' ? ' com o esperado' : ' do esperado') + '</em>' : '') + '</b>' : '') + (ap ? '<p>' + esc(ap) + '</p>' : ''); }
       else html += '<strong>' + esc(destaqueN(expectativaDoTexto(it0.ln.t.texto).destaque)) + '</strong>';
       html += '</button>';
@@ -5481,7 +5484,10 @@
     // Ontem vira placar e Hoje vira linha do tempo, como no Fechamento; o que não tiver esse formato fica como texto
     partes.forEach(function (q) { if (!q.p || q.p.length !== 1) return; var ps = q.p[0].split(' · '), pr = ps.map(function (x) { return /^ontem$/i.test(q.h) ? /^(.+?)\s+(R\$.*)$/.exec(x) : /^hoje$/i.test(q.h) ? /^(\d{1,2}h\d{0,2})\s+(.+)$/.exec(x) : null; });
       if (!pr.every(Boolean)) return; if (/^ontem$/i.test(q.h)) q.pl = pr.map(function (m) { return [m[1], m[2], '']; }); else { q.dl = pr.map(function (m) { return [m[1], maiuscula(m[2])]; }); q.fi = 1; } });
-    return { id: t.id, fe: fe, tit: ex ? 'Expectativa do dólar hoje' : 'Fechamento do dólar', quando: diaPorExtensoAg5(em) + ', ' + horaAg5(em), dest: dest && dest.t ? dest : null, partes: partes, chave: 'tx:' + F.dataISO(em) + ':' + t.id };
+    // 30/12: no Fechamento a frase do dia sobe para o alto e o "Amanhã" vira linhas com a bandeira, como na Agenda
+    var frase = ''; if (fe) partes = partes.filter(function (q) { if (!/^em uma frase$/i.test(q.h) || !q.p) return true; frase = q.p.join(' '); return false; });
+    if (fe) partes.forEach(function (q) { if (!q.p || !/^amanh[ãa]/i.test(q.h)) return; var px = SpotOrdem.proximos([t], F.dataISO(em)).filter(function (z) { return SpotOrdem.dist(F.dataISO(em), z.data) === 1; })[0]; if (px && px.itens.length) q.am = px.itens.map(function (i) { return { i: bansN(i.paises), t: maiuscula(i.nome), h: i.hora || '' }; }); });
+    return { id: t.id, fe: fe, frase: frase, tit: ex ? 'Expectativa do dólar hoje' : 'Fechamento do dólar', quando: diaPorExtensoAg5(em) + ', ' + horaAg5(em), dest: dest && dest.t ? dest : null, partes: partes, chave: 'tx:' + F.dataISO(em) + ':' + t.id };
   }
   var MESES_LONGOS_AG5 = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
   function diaPorExtensoAg5(em) { var d = F.dataISO(em); return diaCurtoAg5(d).replace(/^./, function (x) { return x.toUpperCase(); }) + ', ' + (+d.slice(8)) + ' de ' + MESES_LONGOS_AG5[+d.slice(5, 7) - 1]; }
