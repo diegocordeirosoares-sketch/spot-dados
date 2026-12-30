@@ -184,4 +184,6 @@ Vale para toda tela nova. Não se inventa desenho próprio para uma tela: usa-se
   - Todo gesto quer dizer alguma coisa (chegou, saiu novidade, a taxa andou, está mostrando algo). Nada de balanço sem motivo. O motor é `app-previa/lib/spot-vida.js` e só mexe peças do desenho oficial.
   - Quem pede menos movimento no aparelho vê ele parado. Teste: `ferramentas/teste-spot-vida.js`.
 - **País e número:** o país fica na bandeira e na linha de apoio, não no título. O número do resultado só aparece quando `numeroN` o lê com clareza na frase; projeção nunca vira resultado.
+- **Fechamento (30/12/2026):** abre pela variação com o selo na cor do dólar, os dois preços lado a lado e a frase do dia; depois as referências (linhas baixas, sem toque), o filme em linha do tempo e o que vem amanhã com bandeira. Verde e vermelho só no dólar, bolsa sem cor. O fechamento anterior é o que a Mesa publicou, não a base da cotação ao vivo.
+- **Folha rola com o dedo até o fim:** em 30/12 ela travava no primeiro toque, porque a classe `rl` tinha outro desenho antigo. `teste-noticias-agenda.js` leva o dedo até o pé da folha.
 - **Teste obrigatório:** `ferramentas/teste-padrao-unico.js` abre 21 folhas e as 5 telas de aba e confere tudo isso, com cada texto medido contra a imagem que está atrás dele.
