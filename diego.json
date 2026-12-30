@@ -69,9 +69,19 @@
       "criadoEm": "2026-12-30T12:19:07-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-30T12:19:07-03:00"
+    },
+    {
+      "id": "20261230-140511-alerta-motivo-12de",
+      "tipo": "alerta-motivo",
+      "titulo": "Por que o dólar está oscilando tanto hoje",
+      "texto": "*POR QUE O DÓLAR ESTÁ OSCILANDO TANTO HOJE - 30/12*\n\nDólar sobe 0,7% desde a mínima do fim da manhã e avança agora 0,6% no dia (14h06) ▲\n\n• *Exterior:* juros dos títulos americanos seguem altos e o mercado espera a ata do Fed, às 16h.\n• *Brasil:* último pregão do ano, com pouco negócio e ajustes ligados à PTAX; contas públicas e Caged vieram fracos.",
+      "resumo": "Dólar sobe 0,7% desde a mínima do fim da manhã",
+      "criadoEm": "2026-12-30T14:05:11-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-30T14:05:11-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-30T12:19:07-03:00",
+  "atualizadoEm": "2026-12-30T14:05:11-03:00",
   "audios": [
     {
       "id": "20261230-092307",
