@@ -1,6 +1,7 @@
 // 29/12/2026 (Diego: "quando o texto for maior a tela se ajusta?" e "o tom de branco parece desgastado"; escolheu o branco de cédula).
 // 1. O "Por que mexeu?" nunca some da Agora: cabe inteiro ou mostra as linhas que cabem e o "Ler tudo", que abre o texto completo.
 // 2. Um branco só no app (#FFF8EB) e os quadros da Agora no azul das folhas; o branco azulado de antes não volta.
+// 3. Texto que muda com outra aba aberta não tira o gráfico nem os quadros da Agora (no Plano ela continua medida por baixo).
 // Uso: servidor em http://localhost:8765 e node ferramentas/teste-texto-e-branco.js
 const fs = require('fs'), path = require('path'), { chromium } = require('playwright'), { abrir, avisosLigados } = require('./agora-nova-cenario.js');
 let falhas = 0; const ok = (c, t) => { console.log((c ? 'ok    ' : 'FALHA ') + t); if (!c) falhas++; };
@@ -21,5 +22,13 @@ const ler = p => p.evaluate(() => { const r = document.querySelector('#ag5').sha
     ok(!p.erros.length, nome + ': sem erro ' + p.erros.join(' | ')); await ctx.close(); });
   // o texto da rotina (até 120 letras) cabe inteiro até no Android baixo; 618 no lugar de 640 vale pela linha a mais que a letra mais larga do GitHub dá
   casos.push(async () => { const { p, ctx } = await abrir(b, [360, 618], { hora: '12:40', nome: 'Diego', calmo: 1, espera: 1100, conta: { lado: 'paga' }, alertas: [5.6], analise: T.slice(0, 103).replace(/[ ,.]*\S*$/, ', e o dólar caiu aqui.') }), m = await ler(p); ok(!m.mais && !m.cortado && m.linhas >= 3 && m.sobra >= 0, `360x618, texto da rotina inteiro em ${m.linhas} linhas, sobra ${m.sobra}`); await ctx.close(); });
+  // 30/12 (Diego: "agora a noite o gráfico sumiu"): o texto mudou com outra aba aberta; na volta, a Agora tem de estar igual, com gráfico, quadros e sem "Ler tudo" à toa
+  for (const outra of ['Notícias', 'Agenda', 'Plano']) for (const [k, o] of [['com valor', { conta: true, alertas: [5.6] }], ['só acompanha', {}]]) casos.push(async () => {
+    const { p, ctx } = await abrir(b, [402, 777], Object.assign({ nome: 'Diego', calmo: 1, espera: 1100, analise: 'O dólar anda de lado nesta tarde.' }, o)); await avisosLigados(p);
+    const med = () => p.evaluate(() => { const r = document.querySelector('#ag5').shadowRoot, h = s => r.querySelector(s).offsetHeight; return { grafico: h('#sov') || h('#sog'), quadros: h('#kq5'), lerTudo: h('#mais'), texto: h('#mot') }; });
+    const vai = n => p.evaluate(n => { const r = document.querySelector('#ag5').shadowRoot; [...document.querySelectorAll('button,a'), ...r.querySelectorAll('button')].find(x => x.textContent.trim() === n && x.offsetHeight).click(); }, n);
+    const antes = await med(); await vai(outra); await p.waitForTimeout(700); const fora = await med();
+    await p.evaluate(() => { document.querySelector('#ag5').shadowRoot.querySelector('#mot').textContent = 'Quase igual a segunda.'; dispatchEvent(new Event('resize')); }); await p.waitForTimeout(300); await vai('Agora'); await p.waitForTimeout(900); const volta = await med();
+    ok(antes.grafico > 60 && (outra === 'Plano' || !fora.texto) && volta.texto > 0 && Math.abs(volta.grafico - antes.grafico) <= 2 && volta.quadros === antes.quadros && !volta.lerTudo, `volta de ${outra}, ${k}: gráfico ${antes.grafico} e ${volta.grafico}, quadros ${antes.quadros} e ${volta.quadros}, "Ler tudo" ${volta.lerTudo ? 'à toa' : 'fora'}`); await ctx.close(); });
   for (let i = 0; i < casos.length; i += 4) await Promise.all(casos.slice(i, i + 4).map(f => f().catch(e => ok(false, e.message.split('\n')[0])))); await b.close(); console.log(falhas ? falhas + ' FALHA(S)' : 'tudo ok'); process.exit(falhas ? 1 : 0);
 })();
