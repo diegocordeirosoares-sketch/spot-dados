@@ -177,6 +177,7 @@ Vale para toda tela nova. Não se inventa desenho próprio para uma tela: usa-se
   - "Amanhã" e "Na semana" são lidos dos textos da Mesa. Se o texto do dia não trouxer essas linhas, a aba mostra só hoje e as datas do calendário.
   - O calendário mora na Agenda (chave "Próximos | Calendário"; nas telas largas ele fica aberto à direita). O Plano só aponta para ele.
   - Testes: `ferramentas/teste-ordem-dia.mjs` (a regra) e `ferramentas/teste-noticias-agenda.js` (as telas, com sete momentos reais de dezembro).
+  - No Apple Watch, as telas Notícias e Agenda seguem a mesma regra, escrita em `ios/RelogioComum/PautaRelogio.swift`. Mudou `ordem-dia.js`, `feriados.js`, os juros ou `numeroN`, muda lá também e refaz a resposta guardada com `GRAVAR=1 node ferramentas/teste-relogio-pauta.mjs`; o teste do relógio (`relogio.yml`) exige a mesma resposta do iPhone.
 - **O número e a vida do $pot** (29/12, versão de teste, aprovado pelo Diego):
   - O número é a conta dos pontos azuis de Notícias (`novasN()` em `painel.js`), o mesmo na Agora, no Plano, em Notícias e na tela larga. Abrir uma coisa tira só ela. Nunca criar uma segunda conta.
   - Todo gesto quer dizer alguma coisa (chegou, saiu novidade, a taxa andou, está mostrando algo). Nada de balanço sem motivo. O motor é `app-previa/lib/spot-vida.js` e só mexe peças do desenho oficial.

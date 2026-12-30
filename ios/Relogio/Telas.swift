@@ -24,6 +24,8 @@ struct Telas: View {
             TelaDolar().tag(0)
             TelaValor().tag(1)
             TelaMotivo().tag(2)
+            TelaNoticias().tag(3)
+            TelaAgenda().tag(4)
         }
         .tabViewStyle(.verticalPage)
         .task(id: fase) { if fase == .active { await m.acompanhar() } }
@@ -157,6 +159,94 @@ struct TelaMotivo: View {
             }
         }
         .onDisappear { som.parar() }
+    }
+}
+
+/// O pé de Agenda e Notícias: um quadro só, com até duas linhas.
+private struct LinhasPauta: View {
+    let linhas: [LinhaPauta]
+    /// Em Notícias a direita é um número, que fica inteiro; na Agenda é a data, à esquerda.
+    var numero = false
+    var body: some View {
+        VStack(spacing: p(7)) {
+            ForEach(Array(linhas.enumerated()), id: \.offset) { _, l in
+                HStack(alignment: .firstTextBaseline, spacing: 0) {
+                    Text(l.quando).foregroundStyle(Tom.segundo).fixedSize(horizontal: !numero, vertical: true)
+                    Spacer(minLength: p(8))
+                    Text(l.oque).foregroundStyle(Tom.texto).multilineTextAlignment(.trailing).fixedSize(horizontal: numero, vertical: true)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .font(Letra.de(p(14), .medio))
+        .padding(.horizontal, p(12)).padding(.vertical, p(10))
+        .background(Tom.quadro2, in: RoundedRectangle(cornerRadius: p(19)))
+    }
+}
+
+/// Escolhe a maior forma que cabe inteira; se nem a menor couber, a tela rola. Nunca corta o texto.
+private struct Cabe<C: View>: View {
+    @ViewBuilder let forma: (_ k: CGFloat, _ linhas: Int) -> C
+    var body: some View {
+        ViewThatFits(in: .vertical) {
+            forma(1, 2)
+            forma(0.86, 2)
+            forma(1, 1)
+            forma(0.86, 1)
+            ScrollView { forma(0.86, 1) }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+}
+
+/// O último dado que saiu, com o número e como ele veio.
+struct TelaNoticias: View {
+    @EnvironmentObject var m: Modelo
+    var body: some View {
+        Moldura(titulo: "Notícias", imagem: m.dia?.imagem ?? "relogio-neutro") {
+            if let v = m.dia?.pauta?.noticias(m.agora) {
+                Cabe { k, _ in
+                    VStack(alignment: .leading, spacing: p(2)) {
+                        Text(v.rotulo).font(Letra.de(p(15) * k)).foregroundStyle(Tom.segundo).fixedSize(horizontal: false, vertical: true)
+                        if v.numero.isEmpty {
+                            Text(v.frase).font(Letra.de(p(18) * k, .medio)).foregroundStyle(Tom.texto).fixedSize(horizontal: false, vertical: true).padding(.top, p(3))
+                        } else {
+                            Text(v.numero).font(Letra.de(p(40) * k, .forte)).tracking(p(-1)).foregroundStyle(Tom.texto).lineLimit(1).minimumScaleFactor(0.5).frame(height: p(46) * k)
+                            if !v.como.isEmpty { Text(v.como).font(Letra.de(p(14.5), .medio)).foregroundStyle(Tom.texto).fixedSize(horizontal: false, vertical: true) }
+                        }
+                        Spacer(minLength: p(6))
+                        if let a = v.antes { LinhasPauta(linhas: [a], numero: true) }
+                    }
+                }
+            } else if m.dia != nil, m.dia?.pauta == nil {
+                Text("As notícias chegam em instantes.").font(Letra.de(p(16))).foregroundStyle(Tom.texto).fixedSize(horizontal: false, vertical: true)
+            } else if m.dia != nil {
+                Text("Ainda não saiu nada hoje.").font(Letra.de(p(19), .forte)).foregroundStyle(Tom.texto).fixedSize(horizontal: false, vertical: true)
+                Text("O que vem está na Agenda.").font(Letra.de(p(15))).foregroundStyle(Tom.segundo).fixedSize(horizontal: false, vertical: true).padding(.top, p(4))
+            }
+        }
+    }
+}
+
+/// O que vem: o destaque em cima; embaixo o feriado e os próximos.
+struct TelaAgenda: View {
+    @EnvironmentObject var m: Modelo
+    var body: some View {
+        Moldura(titulo: "Agenda", imagem: m.dia?.imagem ?? "relogio-neutro") {
+            if let v = m.dia?.pauta?.agenda(m.agora) {
+                Cabe { k, n in
+                    VStack(alignment: .leading, spacing: p(2)) {
+                        Text(v.rotulo).font(Letra.de(p(15) * k)).foregroundStyle(Tom.segundo).fixedSize(horizontal: false, vertical: true)
+                        Text(v.titulo).font(Letra.de(p(22) * k, .forte)).tracking(p(-0.3)).foregroundStyle(Tom.texto).fixedSize(horizontal: false, vertical: true)
+                        if !v.apoio.isEmpty { Text(v.apoio).font(Letra.de(p(15) * k)).foregroundStyle(Tom.segundo).fixedSize(horizontal: false, vertical: true) }
+                        Spacer(minLength: p(6))
+                        if !v.linhas.isEmpty { LinhasPauta(linhas: Array(v.linhas.prefix(n))) }
+                    }
+                }
+            } else if m.dia != nil {
+                Text("A agenda chega em instantes.").font(Letra.de(p(16))).foregroundStyle(Tom.texto).fixedSize(horizontal: false, vertical: true)
+            }
+        }
     }
 }
 

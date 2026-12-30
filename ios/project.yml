@@ -25,6 +25,7 @@ targets:
       - path: Spot
       - path: Compartilhado
       - path: RelogioComum/DadosRelogio.swift
+      - path: RelogioComum/PautaRelogio.swift
     dependencies:
       - target: SpotWidget
         embed: true

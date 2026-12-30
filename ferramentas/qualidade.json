@@ -637,6 +637,7 @@
     {"id": "ordem-dia", "nome": "Notícias e Agenda, a regra: próximos dias lidos dos textos, destaque, feriado perto e um dado por linha (29/12)", "cmd": "node ferramentas/teste-ordem-dia.mjs", "nivel": "critico", "area": "dados"},
     {"id": "noticias-agenda", "nome": "Notícias só com o que saiu e Agenda só com o que vem, sem repetir, com o calendário na Agenda, do iPhone pequeno ao Mac (29/12)", "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-noticias-agenda.js", "nivel": "critico", "area": "telas", "web": true},
     {"id": "spot-vida", "nome": "O número do $pot é a conta dos pontos azuis de Notícias na Agora, no Plano e no iPad, não zera ao reabrir, e os gestos dele mexem, assentam e não mudam o desenho (29/12)", "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-spot-vida.js", "nivel": "critico", "area": "telas", "web": true},
+    {"id": "relogio-pauta", "nome": "Apple Watch: Agenda e Notícias com a mesma regra do iPhone, sem repetir e sem texto cortado (29/12)", "cmd": "node ferramentas/teste-relogio-pauta.mjs", "nivel": "critico", "area": "relógio"},
     {"id": "partes", "nome": "As quatro partes da verificação do GitHub somam todos os testes, uma vez cada (29/12)", "cmd": "python3 ferramentas/teste-partes.py", "nivel": "critico", "area": "qualidade"},
     {
       "id": "spot-sem-lista",

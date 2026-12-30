@@ -12,6 +12,7 @@ igual(curto(O.proximos([tx('fechamento', 'Amanhã (22/12): PIB dos EUA (10h30) e
 igual(curto(O.proximos([tx('agenda', '• Na semana: IPCA na quarta; payroll na sexta', dia(28))], '2026-12-28')), ['12-30 IPCA BR', '01-01 Payroll US'], 'na semana: cada dia com o seu dado e o seu país, também na virada do ano');
 igual(O.proximos([tx('agenda', 'Sexta: dólar R$ 5,750 | PTAX R$ 5,7412', dia(21))], '2026-12-21'), [], 'o que o dólar fez na sexta passada não vira próximo dia');
 igual(O.proximos([tx('fechamento', 'Amanhã: IGP-M (8h).', dia(28, '17:50'))], '2026-12-29'), [], 'o "amanhã" de ontem sai quando o dia chega');
+igual(curto(O.proximos([tx('fechamento', 'Amanhã (30/12): último pregão do ano, com Caged, contas públicas e ata do banco central dos EUA.', dia(29, '17:50'))], '2026-12-29')), ['12-30 Último pregão do ano BR; Caged BR; Contas públicas BR; Ata do banco central dos EUA US'], '"com Caged" vira só Caged (29/12)');
 igual(O.proximos([], '2026-12-29'), [], 'sem texto, sem próximos dias');
 // o destaque
 const E = (id, h, saiu) => ({ id, titulo: id, em: dia(29, h), resultado: saiu ? { frase: 'x' } : null }), de = (l, id, h) => { const r = O.destaque(l, id, dia(29, h)); return r && [r.ev.id, r.tipo, r.atrasado]; };

@@ -21,6 +21,7 @@ struct DiaDoDolar: Codable, Equatable {
     var motivo: Motivo?
     var audio: URL?
     var audioEm: Date?
+    var pauta: Pauta?          // Agenda e Notícias
 
     var estado: Cotacao.Estado { Cotacao(valor: valor, variacaoPct: variacaoPct, em: em).estado }
     var imagem: String {
@@ -173,6 +174,7 @@ enum Leitura {
         else if let u = s?.pontos.last { valor = u.valor; em = u.em; pct = nil }   // taxa que foge mais de 3% da linha do dia não entra
         else { return antes }
         if em > agora { em = agora }
+        let pauta = objeto(hoje).flatMap { Pauta.ler(hoje: $0, diego: objeto(diego), agora: agora) } ?? antes?.pauta
         let h = objeto(hoje), cot = h?["cotacao"] as? [String: Any]
         let edicao = (h?["edicao"] as? [String: Any])?["data"] as? String
         // fim de semana e feriado: vale o último pregão, o mesmo que o iPhone mostra, e não uma cotação solta de um dia
@@ -190,6 +192,7 @@ enum Leitura {
             var r = DiaDoDolar(valor: v, em: q, base: b, variacaoPct: Fonte.numero(usd?["variacaoPct"]) ?? b.map { (v / $0 - 1) * 100 } ?? 0, pontos: p, motivo: nil, audio: nil, audioEm: nil)
             r.motivo = motivo(h!, dia: e, valor: v, base: b, pontos: p, agora: agora)
             comAudio(&r, diego, antes)
+            r.pauta = pauta
             return r
         }
         let dia = iso(em)
@@ -205,6 +208,7 @@ enum Leitura {
         var r = DiaDoDolar(valor: valor, em: em, base: base, variacaoPct: pct ?? 0, pontos: pontos, motivo: nil, audio: nil, audioEm: nil)
         r.motivo = h == nil ? antes?.motivo : motivo(h!, dia: dia, valor: valor, base: base, pontos: pontos, agora: agora)
         comAudio(&r, diego, antes)
+        r.pauta = pauta
         return r
     }
     private static func comAudio(_ r: inout DiaDoDolar, _ diego: Data?, _ antes: DiaDoDolar?) {

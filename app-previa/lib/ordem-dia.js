@@ -37,7 +37,7 @@
     var guarda = [], x = t.replace(/\([^)]*\)/g, function (m) { guarda.push(m); return '\u0001' + (guarda.length - 1) + '\u0002'; });
     return x.split(/\s*;\s*|,\s+|\s+e\s+(?!n[oa]s?\s|d[oea]s?\s|em\s)/).map(function (p) { return p.replace(/\u0001(\d+)\u0002/g, function (m, i) { return guarda[+i]; }); }).map(function (p) {
       var h = /\(?(?:[àa]s\s+)?\b(\d{1,2})h(\d{2})?\)?/.exec(p), n = p.replace(/\s*\((?:[àa]s\s+)?\d{1,2}h\d{0,2}\)/g, '').replace(/,?\s*[àa]s\s+\d{1,2}h\d{0,2}/g, '');
-      n = n.replace(/^\s*(?:tem|sai|saem|é|e|h[áa]|sai o|sai a)\s+/i, '').replace(/[.:\s]+$/, '').trim();
+      n = n.replace(/^\s*(?:tem|com|sai|saem|é|e|h[áa]|sai o|sai a)\s+/i, '').replace(/[.:\s]+$/, '').trim();
       return { hora: h ? +h[1] + 'h' + (h[2] || '00') : '', nome: maiuscula(n), paises: paisDe(n) };
     }).filter(function (i) { return i.nome.length > 2 && !/^que\s/i.test(i.nome) && !FERIADO.test(i.nome); }); // o feriado tem cartão próprio, com data oficial
   }

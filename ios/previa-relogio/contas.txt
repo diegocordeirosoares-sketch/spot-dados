@@ -29,4 +29,33 @@ ok linha pela metade não vale como fechamento
 ok segunda volta para sexta
 ok áudio só do site da Mesa
 ok resposta torta não vira taxa
+ok as respostas do iPhone foram lidas
+ok o número de cada resultado é o do iPhone
+ok o feriado de cada dia é o do iPhone
+ok feriados e juros mais adiante, os do iPhone
+ok os próximos dias lidos dos textos, os do iPhone
+ok cedo, Agenda: Destaque, em 1h20 | Desemprego (Pnad) às 9h | Previsão: 5,0% || Feriado 1/1: Ano-Novo || 8h: IGP-M de dezembro
+ok cedo, Notícias: nada
+ok meio, Agenda: Previsto para as 9h | Contas do Governo Central | Ainda não chegou || Feriado 1/1: Ano-Novo || 17h: Fechamento do dólar
+ok meio, Notícias: 9h45, desemprego (Pnad) | 5,0% | em linha com o esperado |  || IGP-M: +0,43%
+ok tarde, Agenda: Próximo, em 1h00 | Fechamento do dólar às 17h |  || Feriado 1/1: Ano-Novo || Amanhã: Caged
+ok tarde, Notícias: 15h20, contas do Governo Central | −R$ 9,1 bi | em linha com o esperado |  || Desemprego (Pnad): 5,0%
+ok noite28, Agenda: Próximo, em 4h30 · China | Varejo, indústria e desemprego às 23h |  || Feriado 1/1: Ano-Novo || Amanhã, 8h: IGP-M
+ok noite28, Notícias: 9h36, boletim Focus |  |  | Projeções quase paradas: dólar perto de R$ 5,68 no fim de 2026 e R$ 5,55 no fim de 2027
+ok dom27, Agenda: Feriado, em 5 dias | Ano-Novo | Sexta, 01/01. Sem câmbio no Brasil e lá fora || 18/01: Feriado nos EUA || 27/01: Juros: Copom e Fed
+ok dom27, Notícias: 23/12, fluxo cambial semanal | −USD 2,84 bi |  |  || Inflação PCE: +0,1%
+ok fecha21, Agenda: Próximo, na quarta, 23/12 | Inflação nos EUA (PCE) e IPCA-15 |  || Feriado 25/12: Natal || 01/01: Ano-Novo
+ok fecha21, Notícias: 15h18, balança comercial semanal | +USD 1,872 bi |  |  || Confiança do consumidor: −16,1
+ok meio21, Agenda: Próximo, em 35 min | Balança comercial semanal às 15h |  || Feriado 25/12: Natal || 17h: Fechamento do dólar
+ok meio21, Notícias: 8h55, boletim Focus |  |  | Mercado sobe a projeção do dólar para 2026 e 2027
+ok dado já contado pela Mesa sai da Agenda
+ok noite sem nada marcado: Próxima data, em 2 dias | Juros: Copom, 16/06 | Dólar pode oscilar mais || 05/07: Feriado nos EUA || 22/07: Juros da Europa
+ok no dia do feriado, diz que é hoje: Hoje é feriado | Ano-Novo | Sem câmbio no Brasil e lá fora || 18/01: Feriado nos EUA || 27/01: Juros: Copom e Fed
+ok feriado só lá fora não some com o fechamento daqui: Próximo, em 7h00 | Fechamento do dólar às 17h |  || Feriado hoje: Independência dos EUA || 22/07: Juros da Europa
+ok sem dado, Notícias diz que nada saiu
+ok o último pregão do ano, lido como no iPhone
+ok dia com muitos dados: dois no alto, o resto embaixo: Próximo, amanhã, 30/12 | Último pregão do ano e Caged |  || Feriado 1/1: Ano-Novo || Amanhã: Contas públicas
+ok nada se repete entre Agenda e Notícias 
+ok a pauta guardada volta igual
+ok a pauta chega com o dia
 TUDO CERTO

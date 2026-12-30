@@ -63,5 +63,64 @@ ok(Leitura.fechamento(serie("2026-12-21", [("09:00", 5.6), ("15:00", 5.65)]), di
 ok(Leitura.iso(Leitura.utilAnterior(D("2026-12-28T10:00:00-03:00"))) == "2026-12-25", "segunda volta para sexta")
 ok(monta(taxa("5.668", "2026-12-22 14:24:40"), s22, 5.65, hoje, agora, nil, ["audio": ["url": "https://outro.com/a.m4a"]])!.audio == nil, "áudio só do site da Mesa")
 ok(Leitura.taxa(J(["USDBRL": ["bid": "abc", "create_date": "2026-12-22 14:24:40"]])) == nil && Leitura.taxa(Data("oi".utf8)) == nil, "resposta torta não vira taxa")
+// ---- Agenda e Notícias: a mesma resposta do iPhone (esperado.json vem de ferramentas/teste-relogio-pauta.mjs)
+func arq(_ p: String) -> [String: Any] { (try? JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: p)))) as? [String: Any] ?? [:] }
+let E = arq("ios/TesteRelogio/esperado.json"), F = arq("ferramentas/fixtures/noticias-agenda-2026-12.json")
+func confere(_ l: [String], _ nome: String) { ok(l.isEmpty, nome + (l.isEmpty ? "" : ": " + l.prefix(4).joined(separator: " // "))) }
+let nums = E["numeros"] as? [[String]] ?? [], fers = E["feriados"] as? [String: String] ?? [:], adis = E["adiante"] as? [String: [String]] ?? [:], pxs = E["proximos"] as? [String: [String]] ?? [:]
+ok(nums.count == 24 && fers.count > 280 && adis.count > 30 && pxs.count == 8 && F.count == 7, "as respostas do iPhone foram lidas")
+confere(nums.compactMap { n in let q = Numero.ler(n[0]); return (q?.v ?? "") == n[1] && (q?.s ?? "") == n[2] ? nil : n[0] + " => " + (q?.v ?? "nada") + " " + (q?.s ?? "") + ", o iPhone diz " + n[1] + " " + n[2] }, "o número de cada resultado é o do iPhone")
+confere(fers.compactMap { d, x in let r = Datas.feriadoPerto(d).map { [$0.nome, $0.ini, $0.fim, $0.paises.joined(separator: "+"), $0.efeito].joined(separator: "|") } ?? ""; return r == x ? nil : d + " " + r + " / " + x }, "o feriado de cada dia é o do iPhone")
+confere(adis.compactMap { d, x in let r = Datas.adiante(d).map { [$0.data, $0.nome, $0.x].joined(separator: "|") }; return r == x ? nil : d + " \(r) / \(x)" }, "feriados e juros mais adiante, os do iPhone")
+func pauta(_ k: String, _ mexe: (inout [String: Any]) -> Void = { _ in }) -> (Pauta, Date) {
+    let f = F[k] as! [String: Any], em = D(f["em"] as! String); var h = f["hoje"] as! [String: Any]; mexe(&h)
+    return (Pauta.ler(hoje: h, diego: f["diego"] as? [String: Any], agora: em)!, em)
+}
+confere(pxs.compactMap { k, x in
+    if k == "pregao" { return nil }
+    let r = pauta(k).0.adiante.map { $0.data + " " + $0.itens.map { ($0.hora.isEmpty ? "" : $0.hora + " ") + $0.nome + " " + $0.paises.joined(separator: "+") }.joined(separator: "; ") }
+    return r == x ? nil : k + " \(r) / \(x)"
+}, "os próximos dias lidos dos textos, os do iPhone")
+func linhaA(_ v: VistaAgenda) -> String { [v.rotulo, v.titulo, v.apoio].joined(separator: " | ") + v.linhas.map { " || " + $0.quando + ": " + $0.oque }.joined() }
+func linhaN(_ v: VistaNoticias?) -> String { v.map { [$0.rotulo, $0.numero, $0.como, $0.frase].joined(separator: " | ") + ($0.antes.map { " || " + $0.quando + ": " + $0.oque } ?? "") } ?? "nada" }
+let certoA = [
+    "cedo": "Destaque, em 1h20 | Desemprego (Pnad) às 9h | Previsão: 5,0% || Feriado 1/1: Ano-Novo || 8h: IGP-M de dezembro",
+    "meio": "Previsto para as 9h | Contas do Governo Central | Ainda não chegou || Feriado 1/1: Ano-Novo || 17h: Fechamento do dólar",
+    "tarde": "Próximo, em 1h00 | Fechamento do dólar às 17h |  || Feriado 1/1: Ano-Novo || Amanhã: Caged",
+    "noite28": "Próximo, em 4h30 · China | Varejo, indústria e desemprego às 23h |  || Feriado 1/1: Ano-Novo || Amanhã, 8h: IGP-M",
+    "dom27": "Feriado, em 5 dias | Ano-Novo | Sexta, 01/01. Sem câmbio no Brasil e lá fora || 18/01: Feriado nos EUA || 27/01: Juros: Copom e Fed",
+    "fecha21": "Próximo, na quarta, 23/12 | Inflação nos EUA (PCE) e IPCA-15 |  || Feriado 25/12: Natal || 01/01: Ano-Novo",
+    "meio21": "Próximo, em 35 min | Balança comercial semanal às 15h |  || Feriado 25/12: Natal || 17h: Fechamento do dólar",
+]
+let certoN = [
+    "cedo": "nada",
+    "meio": "9h45, desemprego (Pnad) | 5,0% | em linha com o esperado |  || IGP-M: +0,43%",
+    "tarde": "15h20, contas do Governo Central | −R$ 9,1 bi | em linha com o esperado |  || Desemprego (Pnad): 5,0%",
+    "noite28": "9h36, boletim Focus |  |  | Projeções quase paradas: dólar perto de R$ 5,68 no fim de 2026 e R$ 5,55 no fim de 2027",
+    "dom27": "23/12, fluxo cambial semanal | −USD 2,84 bi |  |  || Inflação PCE: +0,1%",
+    "fecha21": "15h18, balança comercial semanal | +USD 1,872 bi |  |  || Confiança do consumidor: −16,1",
+    "meio21": "8h55, boletim Focus |  |  | Mercado sobe a projeção do dólar para 2026 e 2027",
+]
+for k in ["cedo", "meio", "tarde", "noite28", "dom27", "fecha21", "meio21"] {
+    let (q, em) = pauta(k), a = linhaA(q.agenda(em)), n = linhaN(q.noticias(em))
+    ok(a == certoA[k], k + ", Agenda: " + a); ok(n == certoN[k], k + ", Notícias: " + n)
+}
+// o que a Mesa já contou vale como saído, mesmo sem o número no arquivo; e sem nada marcado a tela não fica vazia
+let (qc, ec) = pauta("meio") { h in h["agenda"] = (h["agenda"] as! [[String: Any]]).map { x in var y = x; if (x["id"] as? String) == "a1" { y["resultado"] = nil }; return y } }
+ok(!linhaA(qc.agenda(ec)).contains("IGP-M") && qc.eventos.first { $0.id == "a1" }?.saiu == true, "dado já contado pela Mesa sai da Agenda")
+let vz = Pauta(edicao: "2027-06-14", destaque: nil, eventos: [], adiante: [])
+ok(linhaA(vz.agenda(D("2027-06-14T20:00:00-03:00"))) == "Próxima data, em 2 dias | Juros: Copom, 16/06 | Dólar pode oscilar mais || 05/07: Feriado nos EUA || 22/07: Juros da Europa", "noite sem nada marcado: " + linhaA(vz.agenda(D("2027-06-14T20:00:00-03:00"))))
+ok(linhaA(vz.agenda(D("2027-01-01T10:00:00-03:00"))).hasPrefix("Hoje é feriado | Ano-Novo | Sem câmbio no Brasil e lá fora"), "no dia do feriado, diz que é hoje: " + linhaA(vz.agenda(D("2027-01-01T10:00:00-03:00"))))
+ok(linhaA(vz.agenda(D("2027-07-05T10:00:00-03:00"))).hasPrefix("Próximo, em 7h00 | Fechamento do dólar às 17h |  || Feriado hoje: Independência dos EUA"), "feriado só lá fora não some com o fechamento daqui: " + linhaA(vz.agenda(D("2027-07-05T10:00:00-03:00"))))
+ok(vz.noticias(D("2027-06-14T07:00:00-03:00")) == nil, "sem dado, Notícias diz que nada saiu")
+let pg = Pauta(edicao: "2026-12-29", destaque: nil, eventos: [], adiante: Proximos.ler([TextoMesa(tipo: "fechamento", titulo: "", texto: "Amanhã (30/12): último pregão do ano, com Caged, contas públicas e ata do banco central dos EUA.", em: D("2026-12-29T17:50:00-03:00"))], hoje: "2026-12-29"))
+ok(pg.adiante.map { $0.data + " " + $0.itens.map { $0.nome + " " + $0.paises.joined(separator: "+") }.joined(separator: "; ") } == pxs["pregao"], "o último pregão do ano, lido como no iPhone")
+ok(linhaA(pg.agenda(D("2026-12-29T20:00:00-03:00"))) == "Próximo, amanhã, 30/12 | Último pregão do ano e Caged |  || Feriado 1/1: Ano-Novo || Amanhã: Contas públicas", "dia com muitos dados: dois no alto, o resto embaixo: " + linhaA(pg.agenda(D("2026-12-29T20:00:00-03:00"))))
+// o mesmo dado nunca está nas duas telas, em nenhuma hora dos sete momentos
+var dobro: [String] = []
+for k in F.keys { let (q, em) = pauta(k); for n in 0..<96 { let t = em.addingTimeInterval(Double(n) * 900), a = linhaA(q.agenda(t)); for e in q.eventos where e.saiu && a.contains(e.titulo) { dobro.append(k + " " + e.titulo + " em " + a) } } }
+ok(dobro.isEmpty, "nada se repete entre Agenda e Notícias " + (dobro.first ?? ""))
+let guardado = try! JSONDecoder().decode(Pauta.self, from: JSONEncoder().encode(qc)); ok(guardado == qc, "a pauta guardada volta igual")
+ok(monta(nil, s22, 5.65, F["cedo"].flatMap { ($0 as! [String: Any])["hoje"] as? [String: Any] }, D("2026-12-29T07:40:00-03:00"))?.pauta?.edicao == "2026-12-29", "a pauta chega com o dia")
 print(falhas == 0 ? "TUDO CERTO" : "\(falhas) falha(s)")
 exit(falhas == 0 ? 0 : 1)
