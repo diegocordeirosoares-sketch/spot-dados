@@ -1051,3 +1051,12 @@ nav .mais5{justify-content:flex-end;padding-bottom:7px;color:var(--t)}.mais5 b{w
 /* quem só acompanha: as bandeiras viram textura, sem brigar com a linha e o alerta */
 .e5k.soa .zh{background:linear-gradient(175deg,#1B2D52,#121E38)!important}:host .e5k.soa .foto{opacity:.1;filter:saturate(.45)}
 @media(max-width:399px){.kq5 button{padding-left:14px;padding-right:12px}}@media(max-width:340px){.kq5 button{padding-left:9px;padding-right:8px}}
+
+/* ===== 30/12 (Diego: "não estou conseguindo mover o spot na tela mais"): o $pot anda com o dedo. O lugar dele fica marcado enquanto ele está no ar ===== */
+#sp7{position:absolute;z-index:4;width:58px;padding:0;transition:left .24s cubic-bezier(.2,.9,.3,1),top .24s cubic-bezier(.2,.9,.3,1),opacity .25s}#sp7[hidden]{display:none}#sp7 svg{display:block;width:100%;height:auto;overflow:visible}
+#sp7:before{content:"";position:absolute;inset:-8px}#sp7.leve{opacity:.32}
+.no-ar7 #sp7{z-index:7;transition:none}
+.solto7 :is(#sp,#sp3){visibility:hidden}.no-ar7 :is(#sp,#sp3){visibility:visible;opacity:.24;transition:opacity .2s}.no-ar7 :is(#sp,#sp3) .n5{visibility:hidden}
+.no-ar7.casa7 :is(#sp,#sp3){opacity:.6}
+.zb.solta{position:absolute;z-index:6;border-radius:16px;padding:7px 13px;line-height:18px;background:#1A2840;color:var(--t);box-shadow:inset 0 0 0 1px rgba(200,220,250,.16),0 10px 26px -8px rgba(2,5,12,.8)}
+@media(prefers-reduced-motion:reduce){#sp7{transition:none}}

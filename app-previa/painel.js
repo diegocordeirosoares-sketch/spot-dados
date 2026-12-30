@@ -5611,6 +5611,9 @@
   }
   var ponteAg5 = {
     dados: dadosAg5, menuGrafico: menuGrafAg5,
+    // 30/12 (Diego): mover o $pot. O lugar vale nas quatro abas; null devolve ele ao canto de sempre
+    lugar: function () { return web.pos; }, arrastou: function () { try { return !!localStorage.getItem('spot-arrastou'); } catch (e) { return false; } },
+    guardaLugar: function (q) { web.pos = q; conta(q ? 'spot/moveu' : 'spot/voltou'); try { if (q) { localStorage.setItem('spot-pos', JSON.stringify(q)); localStorage.setItem('spot-arrastou', '1'); } else localStorage.removeItem('spot-pos'); } catch (e) {} colocarSpot(); },
     // 29/12: tocar no $pot com o número: uma novidade abre direto; mais de uma, Notícias com a primeira à vista
     novidade: function () {
       var l = novasN(); if (!l.length) return false; conta('toque/agora-spot-novidade');
@@ -8640,7 +8643,7 @@
   }
   window.SpotMudouDeVerdade = mudouDeVerdade;
   function colocarSpot() {
-    if (!spot) return;
+    if (!spot || web.noAr) return;
     var volta = spot.el.querySelector('[data-chave="volta"]'); if (volta) volta.hidden = !web.pos;
     // com o $pot solto pela tela, a cotação volta a aparecer em número no topo
     document.body.classList.toggle('spot-solto', !!web.pos);
@@ -8667,11 +8670,20 @@
         if (!gp) web.lugarXY = { x: b.x, y: b.y }; esq = b.x; topo = b.y;
         spot.el.classList.toggle('cobrindo', b.cobrindo && !spot.aberto());
       } else {
+        // 30/12: onde a pessoa deixou, ele fica do tamanho normal (antes ficava miúdo e quase apagado) e escorrega para o vão livre mais perto
+        if (AG5 && window.SpotVida) {
+          spot.el.classList.remove('mini', 'guia', 'guia-chega', 'guia-ag', 'guia-pt', 'cobrindo'); web.guiaEl = null;
+          var bt7 = spot.el.querySelector('.sw-botao'), dk7 = $('.doca'), topo7 = dk7 ? Math.min(dk7.getBoundingClientRect().top || innerHeight, innerHeight - 84) : innerHeight - 84;
+          w = bt7.offsetWidth || w; h = bt7.offsetHeight || h;
+          var q7 = SpotVida.perto(web.pos.x * innerWidth - 22, web.pos.y * innerHeight - 16, w + 22, h + 16, SpotVida.caixas([document.querySelector('.pane:not([hidden])')].concat([].slice.call(document.querySelectorAll('.popup-header > *'))), '.sw'), [8, 56, innerWidth - 8, topo7 - 10]);
+          esq = q7.x + 22; topo = q7.y + 16; /* o número (à esquerda) e a etiqueta da antena (em cima) também não cobrem nada */ spot.el.classList.toggle('cobrindo', q7.c > .12 && !spot.aberto());
+        } else {
         esq = Math.max(6, Math.min(innerWidth - w - 6, web.pos.x * innerWidth));
         topo = Math.max(6, Math.min(innerHeight - h - 6, web.pos.y * innerHeight));
         // 09/12 (Diego): mesmo onde a pessoa deixou, se cobre informação ele apaga (volta a acender ao tocar ou rolar)
         var cbx = spot.el.querySelector('.sw-botao').getBoundingClientRect();
         spot.el.classList.toggle('cobrindo', !spot.aberto() && cobre(caixasDeInformacao(), esq, topo, cbx.width || w, cbx.height || h) > 0.03);
+        }
       }
       spot.el.style.left = esq + 'px'; spot.el.style.top = topo + 'px';
       var doca = ($('.doca') || $('.spot-dock') || { getBoundingClientRect: function () { return { top: innerHeight }; } }).getBoundingClientRect().top;
@@ -8714,7 +8726,19 @@
     // tocar no $pot quase transparente traz ele de volta
     document.addEventListener('pointerdown', function (e) { if (spot && e.target.closest('.sw.cobrindo')) spot.el.classList.remove('cobrindo'); }, true);
   }
+  // 30/12 (Diego): na tela nova ele anda direto com o dedo, sem precisar segurar meio segundo; o toque curto continua sendo toque
+  function ligarArrastoAg5() {
+    var b = spot.el.querySelector('.sw-botao'), x, y, era;
+    SpotVida.pegavel(b, {
+      comeca: function () { if (!AG5 || !document.body.classList.contains('ag5') || (AG5_API && AG5_API.larga())) return false; var r = b.getBoundingClientRect(); era = web.pos; clearTimeout(timerLugar); timerLugar = null; web.noAr = true; spot.fechar();
+        if (spot.el.parentNode !== document.body) document.body.appendChild(spot.el); spot.el.classList.remove('mini', 'guia', 'guia-chega', 'guia-ag', 'guia-pt', 'cobrindo', 'flutua'); spot.el.classList.add('solto', 'arrastando');
+        x = r.left + r.width / 2 - b.offsetWidth / 2; y = r.top + r.height / 2 - b.offsetHeight / 2; if (navigator.vibrate) navigator.vibrate(12); },
+      move: function (dx, dy, vx, vy) { spot.el.style.left = Math.max(4, Math.min(innerWidth - b.offsetWidth - 4, x + dx)) + 'px'; spot.el.style.top = Math.max(40, Math.min(innerHeight - b.offsetHeight - 40, y + dy)) + 'px'; if (VIDA) VIDA.leva(vx, vy); },
+      solta: function (valeu) { web.noAr = false; spot.el.classList.remove('arrastando'); if (VIDA) VIDA.pousa(); var r = spot.el.getBoundingClientRect(); if (valeu) ponteAg5.guardaLugar({ x: r.left / innerWidth, y: r.top / innerHeight }); else { web.pos = era; colocarSpot(); } }
+    });
+  }
   function ligarArrasto() {
+    if (AG5 && window.SpotVida) return ligarArrastoAg5();
     var b = spot.el.querySelector('.sw-botao'), x0, y0, l0, t0, ativo = false, moveu = false, pronto = false, segura = null;
     // no iPhone, segurar o desenho abria a seleção de texto/imagem: aqui o toque é só do $pot
     b.style.touchAction = 'none';

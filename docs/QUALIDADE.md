@@ -183,5 +183,6 @@ Vale para toda tela nova. Não se inventa desenho próprio para uma tela: usa-se
   - O número é a conta dos pontos azuis de Notícias (`novasN()` em `painel.js`), o mesmo na Agora, no Plano, em Notícias e na tela larga. Abrir uma coisa tira só ela. Nunca criar uma segunda conta.
   - Todo gesto quer dizer alguma coisa (chegou, saiu novidade, a taxa andou, está mostrando algo). Nada de balanço sem motivo. O motor é `app-previa/lib/spot-vida.js` e só mexe peças do desenho oficial.
   - Quem pede menos movimento no aparelho vê ele parado. Teste: `ferramentas/teste-spot-vida.js`.
+  - A pessoa muda o $pot de lugar com o dedo, sem segurar antes, nas quatro abas do celular (30/12). O lugar é um só para todas. Ele pousa no vão livre mais perto, nunca em cima de texto, número ou botão, e volta para casa se largado no lugar dele na Agora ou no Plano. Teste: `ferramentas/teste-spot-arrasta.js`.
 - **País e número:** o país fica na bandeira e na linha de apoio, não no título. O número do resultado só aparece quando `numeroN` o lê com clareza na frase; projeção nunca vira resultado.
 - **Teste obrigatório:** `ferramentas/teste-padrao-unico.js` abre 21 folhas e as 5 telas de aba e confere tudo isso, com cada texto medido contra a imagem que está atrás dele.
