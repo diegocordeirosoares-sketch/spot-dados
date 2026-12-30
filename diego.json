@@ -89,9 +89,19 @@
       "criadoEm": "2026-12-30T15:07:50-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-30T15:07:50-03:00"
+    },
+    {
+      "id": "20261230-151830-dado-13cb",
+      "tipo": "dado",
+      "titulo": "Resultado · Fluxo cambial - 30/12",
+      "texto": "*RESULTADO - Fluxo cambial - 30/12*\n\n• *Semana de 21 a 24/12:* saída de *US$ 2,2 bilhões*\n• *Dezembro até o dia 24:* saída de US$ 4,8 bilhões\n• *No ano:* entrada de US$ 20,3 bilhões\n\n*Leitura:* dezembro costuma ter saída de dólares, com remessas de empresas e fundos ao exterior. O número confirma esse padrão e ajuda a explicar a pressão de fim de ano sobre o real.\n\n*Dólar agora:* em alta de 0,9% no dia.",
+      "resumo": "Fluxo cambial: saída de US$ 2,2 bilhões na semana e de US$ 4,8 bilhões em dezembro.",
+      "criadoEm": "2026-12-30T15:18:30-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-30T15:18:30-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-30T15:07:50-03:00",
+  "atualizadoEm": "2026-12-30T15:18:30-03:00",
   "audios": [
     {
       "id": "20261230-092307",
