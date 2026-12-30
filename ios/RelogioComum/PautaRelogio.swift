@@ -69,7 +69,11 @@ struct Feriado: Codable, Equatable {
         return "Crédito " + Datas.lista(fora.compactMap { em[$0] }) + " pode atrasar"
     }
 }
-struct DataCerta: Codable, Equatable { var data: String, nome: String, x: String }
+struct DataCerta: Codable, Equatable {
+    var data: String, nome: String, x: String
+    /// Numa linha estreita, "Martin Luther King" sozinho não diz que é feriado, nem onde.
+    var curto: String { x.hasPrefix("Crédito ") ? "Feriado " + x.dropFirst(8).replacingOccurrences(of: " pode atrasar", with: "") : nome }
+}
 
 enum Datas {
     // iguais às do app (Fed e Copom também em ferramentas/juros-calendario.json)
@@ -440,7 +444,7 @@ struct Pauta: Codable, Equatable {
         // embaixo: o feriado, que vem logo depois do destaque, e os próximos até completar duas linhas
         if let f = fer, !feriadoNoAlto { v.linhas.append(LinhaPauta(quando: "Feriado " + (f.ini <= hoje ? "hoje" : "\(Int(f.ini.suffix(2)) ?? 0)/\(Int(f.ini.dropFirst(5).prefix(2)) ?? 0)"), oque: f.nome)) }
         for x in fila where v.linhas.count < 2 && !usou.contains(x.id) { v.linhas.append(x.l) }
-        if fila.allSatisfy({ usou.contains($0.id) }) { while v.linhas.count < 2, let a = resto.popFirst() { v.linhas.append(LinhaPauta(quando: Dia.curto(a.data), oque: a.nome)) } }
+        if fila.allSatisfy({ usou.contains($0.id) }) { while v.linhas.count < 2, let a = resto.popFirst() { v.linhas.append(LinhaPauta(quando: Dia.curto(a.data), oque: a.curto)) } }
         return v
     }
 

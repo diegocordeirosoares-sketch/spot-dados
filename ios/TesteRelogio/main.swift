@@ -88,7 +88,7 @@ let certoA = [
     "meio": "Previsto para as 9h | Contas do Governo Central | Ainda não chegou || Feriado 1/1: Ano-Novo || 17h: Fechamento do dólar",
     "tarde": "Próximo, em 1h00 | Fechamento do dólar às 17h |  || Feriado 1/1: Ano-Novo || Amanhã: Caged",
     "noite28": "Próximo, em 4h30 · China | Varejo, indústria e desemprego às 23h |  || Feriado 1/1: Ano-Novo || Amanhã, 8h: IGP-M",
-    "dom27": "Feriado, em 5 dias | Ano-Novo | Sexta, 01/01. Sem câmbio no Brasil e lá fora || 18/01: Martin Luther King || 27/01: Juros: Copom e Fed",
+    "dom27": "Feriado, em 5 dias | Ano-Novo | Sexta, 01/01. Sem câmbio no Brasil e lá fora || 18/01: Feriado nos EUA || 27/01: Juros: Copom e Fed",
     "fecha21": "Próximo, na quarta, 23/12 | Inflação nos EUA (PCE) e IPCA-15 |  || Feriado 25/12: Natal || 01/01: Ano-Novo",
     "meio21": "Próximo, em 35 min | Balança comercial semanal às 15h |  || Feriado 25/12: Natal || 17h: Fechamento do dólar",
 ]
@@ -109,7 +109,7 @@ for k in ["cedo", "meio", "tarde", "noite28", "dom27", "fecha21", "meio21"] {
 let (qc, ec) = pauta("meio") { h in h["agenda"] = (h["agenda"] as! [[String: Any]]).map { x in var y = x; if (x["id"] as? String) == "a1" { y["resultado"] = nil }; return y } }
 ok(!linhaA(qc.agenda(ec)).contains("IGP-M") && qc.eventos.first { $0.id == "a1" }?.saiu == true, "dado já contado pela Mesa sai da Agenda")
 let vz = Pauta(edicao: "2027-06-14", destaque: nil, eventos: [], adiante: [])
-ok(linhaA(vz.agenda(D("2027-06-14T20:00:00-03:00"))) == "Próxima data, em 2 dias | Juros: Copom, 16/06 | Dólar pode oscilar mais || 05/07: Independência dos EUA || 22/07: Juros da Europa", "noite sem nada marcado: " + linhaA(vz.agenda(D("2027-06-14T20:00:00-03:00"))))
+ok(linhaA(vz.agenda(D("2027-06-14T20:00:00-03:00"))) == "Próxima data, em 2 dias | Juros: Copom, 16/06 | Dólar pode oscilar mais || 05/07: Feriado nos EUA || 22/07: Juros da Europa", "noite sem nada marcado: " + linhaA(vz.agenda(D("2027-06-14T20:00:00-03:00"))))
 ok(linhaA(vz.agenda(D("2027-01-01T10:00:00-03:00"))).hasPrefix("Hoje é feriado | Ano-Novo | Sem câmbio no Brasil e lá fora"), "no dia do feriado, diz que é hoje: " + linhaA(vz.agenda(D("2027-01-01T10:00:00-03:00"))))
 ok(linhaA(vz.agenda(D("2027-07-05T10:00:00-03:00"))).hasPrefix("Próximo, em 7h00 | Fechamento do dólar às 17h |  || Feriado hoje: Independência dos EUA"), "feriado só lá fora não some com o fechamento daqui: " + linhaA(vz.agenda(D("2027-07-05T10:00:00-03:00"))))
 ok(vz.noticias(D("2027-06-14T07:00:00-03:00")) == nil, "sem dado, Notícias diz que nada saiu")

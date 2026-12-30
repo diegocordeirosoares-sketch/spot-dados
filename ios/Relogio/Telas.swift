@@ -170,9 +170,9 @@ private struct LinhasPauta: View {
     var body: some View {
         VStack(spacing: p(7)) {
             ForEach(Array(linhas.enumerated()), id: \.offset) { _, l in
-                HStack(alignment: .firstTextBaseline, spacing: p(8)) {
+                HStack(alignment: .firstTextBaseline, spacing: 0) {
                     Text(l.quando).foregroundStyle(Tom.segundo).fixedSize(horizontal: !numero, vertical: true)
-                    Spacer(minLength: 0)
+                    Spacer(minLength: p(8))
                     Text(l.oque).foregroundStyle(Tom.texto).multilineTextAlignment(.trailing).fixedSize(horizontal: numero, vertical: true)
                 }
                 .accessibilityElement(children: .combine)
