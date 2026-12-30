@@ -1052,8 +1052,18 @@ nav .mais5{justify-content:flex-end;padding-bottom:7px;color:var(--t)}.mais5 b{w
 .e5k .zc2 .pv8{height:28px;margin:0 0 0 10px;padding:0 10px 0 12px;gap:6px;border-radius:14px;background:#16233E;font-size:14px;line-height:18px;flex:none}.pv8[hidden],.soa .pv8{display:none!important}.pv8:after{inset:-8px -6px}
 @media(max-width:340px){.e5k .zc2 .pv8{margin-left:6px;padding:0 8px 0 9px;font-size:13px}.e5k:not(.soa) #vr{margin-left:7px;font-size:14px}}
 /* com o dedo na linha, a taxa do alto troca na hora, sem rolar */
+/* e o $pot que a pessoa moveu clareia para não tapar a leitura */.dedo9 #sp7{opacity:.32}
 .dedo9 #pr .d i,.dedo9 #hv .d i{transition:none!important}
 /* 30/12: o dólar em movimento, só com o mercado aberto. O ponto de agora respira devagar; o número acende uma vez a cada preço novo */
 .aberto9 .hl9{transform-box:fill-box;transform-origin:center;animation:hl9 3.2s ease-in-out infinite}@keyframes hl9{0%,100%{transform:scale(.8);opacity:1}50%{transform:scale(1.7);opacity:.45}}
 #pr.sobe9{animation:sb9 1.2s ease-out}#pr.desce9{animation:ds9 1.2s ease-out}@keyframes sb9{0%,45%{color:var(--up)}}@keyframes ds9{0%,45%{color:var(--dn)}}
 @media(prefers-reduced-motion:reduce){.hl9,#pr{animation:none!important}}
+
+/* ===== 30/12 (Diego: "não estou conseguindo mover o spot na tela mais"): o $pot anda com o dedo. O lugar dele fica marcado enquanto ele está no ar ===== */
+#sp7{position:absolute;z-index:4;width:58px;padding:0;transition:left .24s cubic-bezier(.2,.9,.3,1),top .24s cubic-bezier(.2,.9,.3,1),opacity .25s}#sp7[hidden]{display:none}#sp7 svg{display:block;width:100%;height:auto;overflow:visible}
+#sp7:before{content:"";position:absolute;inset:-8px}#sp7.leve{opacity:.32}
+.no-ar7 #sp7{z-index:7;transition:none}
+.solto7 :is(#sp,#sp3){visibility:hidden}.no-ar7 :is(#sp,#sp3){visibility:visible;opacity:.24;transition:opacity .2s}.no-ar7 :is(#sp,#sp3) .n5{visibility:hidden}
+.no-ar7.casa7 :is(#sp,#sp3){opacity:.6}
+.zb.solta{position:absolute;z-index:6;border-radius:16px;padding:7px 13px;line-height:18px;background:#1A2840;color:var(--t);box-shadow:inset 0 0 0 1px rgba(200,220,250,.16),0 10px 26px -8px rgba(2,5,12,.8)}
+@media(prefers-reduced-motion:reduce){#sp7{transition:none}}

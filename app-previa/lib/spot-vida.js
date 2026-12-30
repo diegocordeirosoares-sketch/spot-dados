@@ -6,11 +6,13 @@
  *   para(alvo, ms)      olha para um elemento ou ponto {x, y} da tela
  *   gesto(nome)         chega | novidade | sobe | desce | toque | conta | feliz
  *   dorme(sim)          mercado fechado: quase não se mexe
+ *   leva(vx, vy)        no ar, na ponta do dedo: o corpo pende para trás do movimento
+ *   pousa()             soltou: cai, amassa e volta ao normal
  * op.interesse()        devolve o elemento que ele espia quando está parado (a novidade, o gráfico) */
 (function (raiz) {
   'use strict';
   var calmo = raiz.matchMedia && raiz.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var NADA = { olha: function () {}, para: function () {}, gesto: function () {}, dorme: function () {}, fim: function () {}, parado: function () { return true; } };
+  var NADA = { olha: function () {}, para: function () {}, gesto: function () {}, dorme: function () {}, leva: function () {}, pousa: function () {}, fim: function () {}, parado: function () { return true; } };
   // cada medida tem a própria mola: os olhos chegam primeiro, o rosto depois, e a antena por último
   var MOLAS = { ex: [420, 34], ey: [420, 34], fx: [150, 19], fy: [150, 19], y: [260, 17], s: [340, 15], r: [130, 13], a: [150, 7.5], p: [900, 60] };
   function ligar(svg, pre, op) {
@@ -92,8 +94,51 @@
     }
     pinta(); ocioso();
     return { olha: function (a, b, ms) { ocupado = Date.now() + 1500; olha(a, b, ms); }, para: function (a, ms) { ocupado = Date.now() + (ms || 1500); para(a, ms); }, gesto: gesto, pisca: pisca,
+      // 30/12 (Diego: "não estou conseguindo mover o spot"): na ponta do dedo ele fica no ar, pende para trás e olha para onde vai
+      leva: function (vx, vy) { ocupado = Date.now() + 1500; clearTimeout(volta); var l = function (z, m) { return Math.max(-m, Math.min(m, z)); }; alvo.y = 9; alvo.r = l(vx * 16, 15); alvo.ex = alvo.fx = l(vx * 1.6, 1); alvo.ey = alvo.fy = l(vy * 1.6, 1); v.a += l(vx * -40, 50); anda(); },
+      pousa: function () { ocupado = Date.now() + 1500; alvo.y = alvo.r = 0; v.y -= 260; olha(0, 0, 0); depois(420, function () { pisca(); }); },
       dorme: function (s) { dormindo = !!s; }, parado: function () { return !quadro; }, medidas: function () { return Object.assign({}, x); },
       fim: function () { vivo = false; cancelAnimationFrame(quadro); clearTimeout(volta); clearTimeout(tI); T.forEach(clearTimeout); } };
   }
-  raiz.SpotVida = { ligar: ligar };
+  /* arrastar com o dedo (30/12): passou de 8 px, ele vem junto; menos que isso é toque. Um risco muito rápido (rolar a tela por cima dele) não vale.
+   * op: comeca(), move(dx, dy, vx, vy), solta(valeu) */
+  function pegavel(el, op) {
+    var id = null, x0, y0, t0, ux, uy, ut, foi = false, engole = 0;
+    el.style.touchAction = 'none'; el.style.webkitUserSelect = el.style.userSelect = 'none'; el.style.webkitTouchCallout = 'none';
+    ['contextmenu', 'dragstart', 'selectstart'].forEach(function (n) { el.addEventListener(n, function (e) { e.preventDefault(); }); });
+    el.addEventListener('touchmove', function (e) { if (e.cancelable) e.preventDefault(); e.stopPropagation(); }, { passive: false });
+    el.addEventListener('pointerdown', function (e) { if (id !== null || e.button > 0) return; id = e.pointerId; foi = false; x0 = ux = e.clientX; y0 = uy = e.clientY; t0 = ut = e.timeStamp; });
+    el.addEventListener('pointermove', function (e) {
+      if (e.pointerId !== id) return; var dx = e.clientX - x0, dy = e.clientY - y0;
+      if (!foi) { if (Math.hypot(dx, dy) < 8) return; if (op.comeca() === false) { id = null; return; } foi = true; try { el.setPointerCapture(id); } catch (er) {} }
+      e.stopPropagation(); var dt = Math.max(8, e.timeStamp - ut); op.move(dx, dy, (e.clientX - ux) / dt, (e.clientY - uy) / dt); ux = e.clientX; uy = e.clientY; ut = e.timeStamp;
+    });
+    function fim(e) { if (e.pointerId !== id) return; id = null; if (!foi) return; foi = false; engole = Date.now() + 400; op.solta(e.type === 'pointerup' && e.timeStamp - t0 > 160); }
+    el.addEventListener('pointerup', fim); el.addEventListener('pointercancel', fim);
+    el.addEventListener('click', function (e) { if (Date.now() < engole) { engole = 0; e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  }
+  /* o que ele não pode cobrir: textos, botões, figuras pequenas e a linha do gráfico. O vazio em volta da linha é livre. fora: seletor do que não conta */
+  function caixas(raizes, fora) {
+    var L = [], H = innerHeight, poe = function (r, f, peso) { if (r.width > 1 && r.height > 1 && r.bottom > 0 && r.top < H) L.push([r.left - f, r.top - f, r.right + f, r.bottom + f, peso || 1]); };
+    var ve = function (e) { return !(fora && e.closest(fora)) && (e.checkVisibility ? e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) : e.getClientRects().length > 0); };
+    raizes.forEach(function (raizE) {
+      if (!raizE) return; var w = document.createTreeWalker(raizE, NodeFilter.SHOW_TEXT), g = document.createRange(), n;
+      while ((n = w.nextNode())) { if (!n.data.trim() || !ve(n.parentElement)) continue; g.selectNodeContents(n); [].forEach.call(g.getClientRects(), function (r) { poe(r, 1); }); }
+      raizE.querySelectorAll('button, nav, img, circle, i, input').forEach(function (e) { if (!ve(e)) return; var r = e.getBoundingClientRect(); if (e.localName === 'nav' || r.width < innerWidth * .62 && r.height < H * .2) poe(r, 0, e.localName === 'button' || e.localName === 'nav' || e.localName === 'input' ? 5 : 1); });
+      raizE.querySelectorAll('svg path[fill=none]').forEach(function (l) { if ((l.getAttribute('d') || '').length < 60 || l.closest('button') || !ve(l)) return; var m = l.getScreenCTM(), t = l.getTotalLength(); if (!m || l.getBoundingClientRect().width < 120) return; for (var d = 0; d <= t; d += 6) { var q = l.getPointAtLength(d), x = q.x * m.a + m.e, y = q.y * m.d + m.f; poe({ left: x - 3, top: y - 3, right: x + 3, bottom: y + 3, width: 6, height: 6 }, 0); } });
+    });
+    return L;
+  }
+  /* o lugar livre mais perto de onde a pessoa soltou: nunca em cima de número, texto, botão ou da linha. caixas: [esq, alto, dir, baixo]; b: limites iguais */
+  function perto(x, y, w, h, caixas, b) {
+    var cobre = function (px, py) { var a = 0; for (var i = 0; i < caixas.length; i++) { var c = caixas[i], ix = Math.min(px + w, c[2]) - Math.max(px, c[0]), iy = Math.min(py + h, c[3]) - Math.max(py, c[1]); if (ix > 0 && iy > 0) a += ix * iy * (c[4] || 1); } return a / (w * h); };
+    var lim = function (z, m, n) { return Math.max(m, Math.min(n, z)); }; x = lim(x, b[0], b[2] - w); y = lim(y, b[1], b[3] - h);
+    var melhor = { x: x, y: y, c: cobre(x, y) }, nota = melhor.c; if (melhor.c < .01) return melhor;
+    for (var r = 6; r <= 420; r += 6) for (var k = 0, n = Math.max(12, Math.round(r / 5)); k < n; k++) {
+      var px = lim(x + Math.cos(k / n * 6.2832) * r, b[0], b[2] - w), py = lim(y + Math.sin(k / n * 6.2832) * r, b[1], b[3] - h), c = cobre(px, py);
+      if (c < .01) return { x: px, y: py, c: c }; if (r < 200 && c + r / 1500 < nota) { nota = c + r / 1500; melhor = { x: px, y: py, c: c }; }
+    }
+    return melhor;
+  }
+  raiz.SpotVida = { ligar: ligar, pegavel: pegavel, perto: perto, caixas: caixas };
 })(typeof window !== 'undefined' ? window : globalThis);
