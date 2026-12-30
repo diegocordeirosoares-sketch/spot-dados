@@ -17,9 +17,9 @@
     "casas": 3,
     "fechamentoAnterior": 5.677,
     "variacaoPct": null,
-    "observadoEm": "2026-12-30T16:12:00-03:00",
-    "fonte": "Yahoo Finance",
-    "fonteUrl": null
+    "observadoEm": "2026-12-30T17:00:00-03:00",
+    "fonte": "InfoMoney",
+    "fonteUrl": "https://www.infomoney.com.br/mercados/dolar-hoje-abre-em-alta-mas-recua-em-dia-de-disputa-pela-ptax/"
   },
   "resumo": null,
   "serie": [
@@ -93,6 +93,15 @@
       "casas": 3,
       "fonte": "Yahoo Finance",
       "url": null,
+      "evento": null
+    },
+    {
+      "id": "p1700",
+      "em": "2026-12-30T17:00:00-03:00",
+      "valor": 5.727,
+      "casas": 3,
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/dolar-hoje-abre-em-alta-mas-recua-em-dia-de-disputa-pela-ptax/",
       "evento": null
     }
   ],
@@ -330,7 +339,7 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-30T16:13:01-03:00",
+  "atualizadoEm": "2026-12-30T17:51:26-03:00",
   "analises": [
     {
       "em": "2026-12-30T10:18:40-03:00",
