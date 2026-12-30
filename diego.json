@@ -109,9 +109,19 @@
       "criadoEm": "2026-12-30T15:26:28-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-30T15:26:28-03:00"
+    },
+    {
+      "id": "20261230-155037-expectativa-dado-3797",
+      "tipo": "expectativa-dado",
+      "titulo": "Expectativa · Ata do Fed (16h) - 30/12",
+      "texto": "*EXPECTATIVA - Ata do Fed (16h) - 30/12*\n\n*Esperado:* detalhes da reunião que subiu os juros para 4,00% a 4,25% e pistas sobre nova alta em janeiro.\n\n• *Tom duro, mais altas à frente* → dólar tende a subir ▲\n• *Sinal de cautela ou pausa* → dólar tende a cair ▼\n\n*Dólar agora:* +0,9% no dia ▲",
+      "resumo": "Ata do Fed às 16h: mercado busca pistas de nova alta de juros em janeiro.",
+      "criadoEm": "2026-12-30T15:50:37-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-30T15:50:37-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-30T15:26:28-03:00",
+  "atualizadoEm": "2026-12-30T15:50:37-03:00",
   "audios": [
     {
       "id": "20261230-092307",
