@@ -257,7 +257,7 @@
     '.e3 .e3-fm{position:absolute;inset:0;z-index:5;background:var(--ceu-app);display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 20px 0;animation:e3-ve .25s}.e3 .e3-fc{flex:1;min-height:0;overflow-y:auto;display:flex;padding:20px 8px 60px}.e3 .e3-fi{margin:auto 0;width:100%}.e3 .e3-pe:last-child{position:relative}.e3 .e3-fm:has(.e3-pe) .e3-fc{padding-bottom:20px}',
     '.e3 .e3-fm .e3-sp{position:static;width:96px;height:106px}.e3 .e3-fm h1{margin:20px 0 18px}.e3 .e3-fm p{font-size:16px;line-height:22px;color:var(--c)}.e3 .e3-res{margin:14px 0 18px;padding:14px 16px;border-radius:16px;background:var(--s1);font-size:18px;line-height:24px;font-weight:500}',
     '.e3 .e3-fm ul{list-style:none}.e3 .e3-fm li{display:flex;align-items:center;gap:12px;font-size:18px;line-height:24px;padding:9px 0;animation:e3-li .4s both cubic-bezier(.2,.8,.3,1)}.e3 .e3-fm li:nth-child(2){animation-delay:.14s}.e3 .e3-fm li:nth-child(3){animation-delay:.28s}.e3 .e3-fm li:nth-child(4){animation-delay:.42s}@keyframes e3-li{from{opacity:0;transform:translateY(10px)}}',
-    '.e3 .e3-fm li svg{flex:none;width:24px;height:24px;border-radius:50%;background:var(--bt);padding:5px}.e3 .e3-fm .e3-av svg{background:var(--al);color:#1D1605}.e3 .e3-fm .e3-para{font-size:16px;padding:5px 0}.e3 .e3-para:before{content:"";flex:none;width:12px;height:1.5px;background:var(--c3)}.e3 .e3-foi{margin-top:14px}',
+    '.e3 .e3-fm li svg{flex:none;width:24px;height:24px;border-radius:50%;background:var(--bt);padding:5px}.e3 .e3-fm .e3-av svg{background:var(--al);color:#1D1605}.e3 .e3-fm .e3-para{font-size:16px;padding:5px 0}.e3 .e3-para:before{content:"";flex:none;width:12px;height:1.5px;background:var(--c3)}.e3 .e3-foi{margin-top:14px}.e3 .e3-fm .e3-cv{margin-top:14px}.e3 .e3-fm .e3-cv svg{width:26px;height:26px;border-radius:0;background:none;padding:0;color:var(--br)}',
     '.e3.e3-digita .e3-col{bottom:var(--e3-teclado,0px)}.e3.e3-digita .e3-b2{display:none}.e3.e3-digita .e3-pe{padding-bottom:10px}',
     '.e3 .e3-abre{position:absolute;inset:0;z-index:65;overflow:hidden;background:radial-gradient(120% 52% at 50% 38%,rgba(46,92,160,.34),transparent),linear-gradient(#0b1220,#070b13 30%,#04070c 62%,#000);color:#f5f8fc;touch-action:manipulation}',
     '.e3 .e3-abre canvas,.e3 .e3-abre svg{position:absolute;inset:0;width:100%;height:100%}.e3 .e3-abre canvas{opacity:0}.e3 .e3-abre img{display:none;position:absolute;left:0;top:0;max-width:none}.e3 .e3-abre b{position:absolute;opacity:0;font-weight:800;letter-spacing:-.045em;line-height:1}',
@@ -556,7 +556,7 @@
         c.querySelector('[data-outro-cod]').onclick = function () { SpotPerfil.pedirCodigo(mail).then(function (j) { msg.textContent = j.ok ? 'Mandei outro código.' : erroConta(j); }, function () { msg.textContent = erroConta(null); }); };
         c.querySelector('[data-outro-mail]').onclick = passoEmail;
       }
-      function voltou(j) { esquecer(); f.remove(); sair(null, { entrou: true, aviso: 'Pronto. Trouxe o que estava guardado na sua conta.' }, function () { if (op.aoEntrar) op.aoEntrar(j); else location.reload(); }); }
+      function voltou(j) { esquecer(); f.remove(); convite(null, { entrou: true, aviso: 'Pronto. Trouxe o que estava guardado na sua conta.' }, function () { if (op.aoEntrar) op.aoEntrar(j); else location.reload(); }); }
       function nova() { c.innerHTML = '<p>E-mail confirmado. Esta conta ainda não tem um objetivo guardado. Escolha o seu e ele fica salvo nela.</p><button type="button" class="e3-b1">Escolher o meu objetivo</button>'; c.querySelector('button').onclick = function () { f.remove(); p1(); cada(M, '.e3-sp', function (e) { spot(e, e.dataset.o); }); }; }
       passoEmail();
     }
@@ -571,13 +571,34 @@
       var p = { quem: l.quem || A.quem || undefined, lado: ac ? 'acompanha' : S.rec ? 'recebe' : 'paga', objetivo: l.id, valor: v, moeda: v && !usd() ? 'BRL' : undefined, data: d, nome: l.nome };
       var r = (op.salvar && op.salvar(p)) || {}; ev('entrou/' + l.k + (d ? '/com-data' : ''));
       var a = q.t && op.alerta && op.alerta(), tem = !!a && !a.validar(q.t); if (tem) { a.salvar(q.t); ev('alerta/anotou'); }
-      if (!tem) { if (r.guardou) return pronto(p, r, 0, ''); return sair(p, { aviso: ac ? 'Pronto. O dólar de hoje está aqui.' : q.semAviso ? 'Pronto. Você marca o aviso quando quiser.' : 'Pronto.' }); }
+      if (!tem) { if (r.guardou) return pronto(p, r, 0, ''); return convite(p, { aviso: ac ? 'Pronto. O dólar de hoje está aqui.' : q.semAviso ? 'Pronto. Você marca o aviso quando quiser.' : 'Pronto.' }); }
       if (!op.avisos) return pronto(p, r, q.t, raiz.SpotAvisos && !(SpotAvisos.ligado() && SpotAvisos.situacao() === 'pode') ? 'desligado' : 'ligado');
       // a janela do celular pode demorar: ninguém fica preso esperando por ela
       var foi = false, segue = function (como) { if (foi) return; foi = true; pronto(p, r, q.t, como); };
       q.bt.disabled = true; q.bt.textContent = 'Ligando os avisos…'; q.nao.textContent = 'Seguir sem as notificações'; q.nao.onclick = function () { ev('avisos/agora-nao'); segue('desligado'); }; ev('avisos/ligar');
       var pedido; try { pedido = Promise.resolve(op.avisos.ligar()); } catch (e) { pedido = Promise.reject(e); }
       pedido.then(function () { segue('ligado'); }, function (e) { segue(e && e.message === 'negado' ? 'negado' : 'desligado'); });
+    }
+    // 30/12 (Diego: "o usuário está sendo avisado para ativar os avisos?"): quem não marcou preço também recebe o convite, uma vez, antes de
+    // entrar. Só na primeira vez e só onde o celular ainda pode pedir; a janela do celular sai do toque em "Ligar os avisos".
+    function convite(p, x, fim) {
+      if (op.direto || !op.avisos) return sair(p, x, fim);
+      ev('convite'); x.convite = 1;
+      var i = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
+      var f = tela('<div class="e3-sp" data-o="wink"></div><h1>Posso te<br>avisar?</h1><p role="status">Mando uma mensagem no celular, mesmo com o app fechado, quando sair:</p><ul class="e3-cv"><li>' + i('<path d="M4 17l5-5 4 3 7-8M15 7h5v5"/>') + 'Expectativa do dólar</li><li>' + i('<path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10v4"/>') + 'Áudio e vídeo da Mesa</li><li>' + i('<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>') + 'Fechamento do dólar</li></ul>',
+        '<button type="button" class="e3-b1" data-cv-sim>Ligar os avisos</button><button type="button" class="e3-b2" data-cv-nao>Agora não</button>');
+      var b = f.querySelector('[data-cv-sim]'), n = f.querySelector('[data-cv-nao]'), foi = false;
+      var ir = function (m) { if (foi) return; foi = true; if (m) x.aviso = m; sair(p, x, fim); };
+      n.onclick = function () { ev('convite/agora-nao'); ir(); };
+      b.onclick = function () {
+        b.disabled = true; b.textContent = 'Ligando os avisos…'; n.textContent = 'Seguir sem os avisos'; ev('convite/ligar');
+        var q; try { q = Promise.resolve(op.avisos.ligar()); } catch (e) { q = Promise.reject(e); }
+        q.then(function () { ir('Pronto. Os avisos estão ligados.'); }, function (e) {
+          if (foi) return; if (!(e && e.message === 'negado' && op.avisos.ajustes)) return ir('Os avisos ficaram desligados. Para ligar, toque em Alertas no menu.');
+          f.querySelector('h1').innerHTML = 'Os avisos<br>ficaram desligados.'; f.querySelector('p').textContent = 'Para receber com o app fechado, ligue as notificações nos Ajustes do iPhone.'; f.querySelector('ul').remove();
+          b.disabled = false; b.textContent = 'Abrir os Ajustes'; b.onclick = function () { ev('convite/ajustes'); op.avisos.ajustes(); ir(); };
+        });
+      };
     }
     function pronto(p, r, t, como) {
       var ac = l.id === 'acompanha', prende = como === 'negado' && op.avisos && op.avisos.ajustes;

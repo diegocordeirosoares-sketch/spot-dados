@@ -9238,12 +9238,24 @@
   // ---------- 05/12 (Diego aprovou): tela inicial e menu do $pot em roda, só no app do celular ----------
   var RODA = EM_WEB && window.SpotRoda ? window.SpotRoda : null;
   function svgDoSpot() { return spot && spot.el.querySelector('.sw-botao svg.spot-svg'); }
-  function retSpot() { var s = svgDoSpot(); return s ? s.getBoundingClientRect() : null; }
+  // 30/12: na Agora nova e no Plano o $pot que se vê é o de dentro da casca (#ag5). O balão saía do antigo, que está escondido, e caía
+  // no canto da tela sem ninguém ao lado. Fora da vista (tela rolada), devolve nulo e o recado tenta de novo depois.
+  function spotAg5() {
+    var c = document.getElementById('ag5'), r = c && c.shadowRoot, L = r && r.querySelector('#larga'); if (!r) return null;
+    return [L && L.shadowRoot && L.shadowRoot.querySelector('.sp svg')].concat([].slice.call(r.querySelectorAll('#sp svg, .sp3 svg'))).filter(function (e) {
+      if (!e) return false; var q = e.getBoundingClientRect(); return q.width > 20 && q.top > 0 && q.bottom < innerHeight && q.left > -4 && q.right < innerWidth + 4 && (e === ESC_AG5 || getComputedStyle(e).visibility !== 'hidden'); })[0] || null;
+  }
+  function retSpot() { var s = document.body.classList.contains('ag5-cobre') ? spotAg5() : svgDoSpot(); return s ? s.getBoundingClientRect() : null; }
   function taxaDoSpot() {
     var c = estado.dados && estado.dados.cotacao, dec = spot && spot.decisao(), v = dec && dec.variacao;
     return { taxa: c && c.valor != null ? F.num(c.valor, AG5 ? 3 : c.casas || 3) : '', sentido: v == null || isNaN(v) ? 'eq' : v > 0.0049 ? 'up' : v < -0.0049 ? 'dn' : 'eq', cotacao: c && c.valor };
   }
-  function esconderSpot(sim) { if (spot) spot.el.querySelector('.sw-botao').style.visibility = sim ? 'hidden' : ''; }
+  var ESC_AG5 = null; // o $pot da casca que ficou escondido enquanto a cópia dele fala
+  function esconderSpot(sim) {
+    if (ESC_AG5) { ESC_AG5.style.visibility = ''; ESC_AG5 = null; }
+    if (sim && document.body.classList.contains('ag5-cobre') && (ESC_AG5 = spotAg5())) ESC_AG5.style.visibility = 'hidden';
+    if (spot) spot.el.querySelector('.sw-botao').style.visibility = sim ? 'hidden' : '';
+  }
   // 19/12 (Diego): "quando ele conclui a mudança de lado talvez deveria aparecer a opção dele escolher qual valor aparecer
   // na tela inicial". Com mais de uma conta a vencer, a pessoa escolhe; a nova já vem marcada
   // 19/12 (Diego): um fluxo só, no mesmo estilo da Sua conta (folha clara): salvou ou trocou o lado →
@@ -9315,7 +9327,7 @@
         // o $pot passa a falar do lado novo na hora (antes ele ainda pedia "me conta o seu lado" logo depois da entrada)
         if (x) falarDoObjetivo();
         esconderSpot(false); atualizarBalao(); if (x && estado.dados && estado.aba === 'meu') { renderMeu(estado.dados); var rl = $('#rolagem'); if (rl) rl.scrollTop = 0; }
-        if (!direto) { var g0 = regLemb(); g0.entrou = hojeBR(); g0.prox = maisDias(sorteio(1, 3)); gravarLemb(g0); } // o primeiro lembrete nunca vem no dia da entrada
+        if (!direto) { var g0 = regLemb(); g0.entrou = hojeBR(); g0.prox = maisDias(sorteio(1, 3)); if (extra && extra.convite) g0.ult.avisos = hojeBR(); /* já respondeu ao convite na entrada: os avisos vão para o fim da fila */ gravarLemb(g0); } // o primeiro lembrete nunca vem no dia da entrada
       } });
   }
   function telaInicial(direto, alvo) {
