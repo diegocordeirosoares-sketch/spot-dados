@@ -427,7 +427,7 @@ solta(valeu){const volta=perto7();NOAR=0;app.classList.remove('no-ar7','casa7');
 if(!valeu){SOLTO=era;return lugar7()}
 if(volta){const c=casa7();cola7(c.left+c.width/2-s7.offsetWidth/2,c.top+c.height/2-s7.offsetHeight/2);P.guardaLugar(null);setTimeout(()=>{if(NOAR)return;lugar7();VD.gesto('feliz')},CALMO?0:240);return}
 const q=ret7(s7),z=assenta7(q.left,q.top);P.guardaLugar({x:z.x/innerWidth,y:z.y/innerHeight});SOLTO=P.lugar();app.classList.add('solto7')}})}
-pega7(sp);pega7(s7);$('plano').addEventListener('scroll',()=>{if(SOLTO){s7.classList.remove('leve');confere7(260)}},{passive:true});
+pega7(sp);pega7(s7);/* no celular lento a tela ainda se arruma depois de abrir (letra, foto): solto, ele confere de tempos em tempos se continua num vão livre */setInterval(()=>{if(SOLTO&&!s7.hidden&&!document.hidden)confere7(0)},2000);$('plano').addEventListener('scroll',()=>{if(SOLTO){s7.classList.remove('leve');confere7(260)}},{passive:true});
 /* o dedo no gráfico: ele acompanha com os olhos. Um toque em qualquer lugar: uma olhada rápida */
 app.addEventListener('pointerdown',e=>{if(!e.target.closest('#sp,#sp7,#sp3'))VD.para({x:e.clientX,y:e.clientY},700)},{passive:true,capture:true});
 app.addEventListener('pointermove',e=>{if(e.target.closest('#g,#sog,#sov,#gr5')&&e.pressure!==0)VD.para({x:e.clientX,y:e.clientY},900)},{passive:true,capture:true});

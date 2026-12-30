@@ -24,10 +24,10 @@ let falhas = 0; const O = { nome: 'Diego', conta: true, alertas: [5.6], foto: 1,
     await aba(1); q = await onde(); ok(q.w > 55 && q.w < 70, `Notícias: o mesmo tamanho (${Math.round(q.w)}px)`); livre(q, 'Notícias'); ok(await p.evaluate(() => { const F = [document.querySelector('.sw .spot-n'), document.querySelector('.sw-botao svg')].filter(e => e && e.getBoundingClientRect().width).map(e => e.getBoundingClientRect()), L = SpotVida.caixas([document.querySelector('.pane:not([hidden])')], '.sw'); return F.every(f => L.reduce((s, k) => s + Math.max(0, Math.min(f.right, k[2]) - Math.max(f.left, k[0])) * Math.max(0, Math.min(f.bottom, k[3]) - Math.max(f.top, k[1])), 0) / (f.width * f.height) < .2); }), 'Notícias: o número dele também não cobre letra');
     await arrasta(q, t[0] * .62, t[1] * .7); q = await onde(); ok(q.pos !== pos, 'Notícias: um arrastar rápido muda ele de lugar'); livre(q, 'Notícias, depois de mover');
     await aba(3); livre(await onde(), 'Agenda'); await aba(4); q = await onde(); ok(q.solto, 'Plano: ele está solto também'); livre(q, 'Plano'); const p2 = q.pos;
-    await p.reload(); await p.waitForFunction(() => document.body.classList.contains('ag5')); await p.waitForTimeout(2800); q = await onde(); ok(q.solto && q.pos === p2, 'fechou e abriu: ele continua onde a pessoa deixou'); livre(q, 'ao reabrir');
+    await p.reload(); await p.waitForFunction(() => document.body.classList.contains('ag5')); await p.waitForTimeout(4500); q = await onde(); ok(q.solto && q.pos === p2, 'fechou e abriu: ele continua onde a pessoa deixou'); livre(q, 'ao reabrir');
     const fala = await p.evaluate(() => document.querySelectorAll('#p-mesa .nv').length); await p.touchscreen.tap(q.x + q.w / 2, q.y + q.h / 2); await p.waitForTimeout(1600);
     ok(fala > 0 && await p.evaluate(() => { const e = document.querySelector('#p-mesa .nv'); return !!document.querySelector('#ag3-st') || !!e && e.getBoundingClientRect().width > 0; }), 'um toque nele continua abrindo a novidade');
-    await p.reload(); await p.waitForFunction(() => document.body.classList.contains('ag5')); await p.waitForTimeout(2800); await aba(0); q = await onde();
+    await p.reload(); await p.waitForFunction(() => document.body.classList.contains('ag5')); await p.waitForTimeout(4500); await aba(0); q = await onde();
     await arrasta(q, casa.x + casa.w / 2, casa.y + casa.h / 2); q = await onde(); ok(!q.solto && q.sp && !q.pos, 'largado no lugar dele, ele volta para casa');
     ok(!p.erros.length, 'sem erro na página ' + p.erros); await ctx.close();
   };
