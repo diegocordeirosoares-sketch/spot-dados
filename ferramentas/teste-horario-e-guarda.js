@@ -21,7 +21,7 @@ async function abrir(b, app, o = {}) {
   const cot = () => ({ USDBRL: { bid: String(ult), pctChange: '0.05', low: '5.655', high: '5.691', create_date: DIA + ' ' + hora.v } });
   await ctx.route(/\/hoje\.json/, J(h)); await ctx.route(/\/diego\.json/, J(d));
   await ctx.route(/workers\.dev/, r => /\/dolar/.test(r.request().url()) ? J(cot)(r) : /\/serie/.test(r.request().url()) ? J(/dia=/.test(r.request().url()) ? { dia: '', pontos: [] } : { dia: DIA, pontos: linha })(r) : J({})(r));
-  await ctx.route(/awesomeapi/, J(cot));
+  await ctx.route(/awesomeapi|workers\.dev\/dolar/, J(cot));
   const p = await ctx.newPage(); p.on('pageerror', e => { falhas++; console.log('PAGEERR', app, e.message); });
   await p.clock.install({ time: AGORA });
   await p.addInitScript(([ls, agora]) => {

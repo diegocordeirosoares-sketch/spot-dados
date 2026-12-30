@@ -23,7 +23,7 @@ const linha = ate => { const l = []; for (let m = 540; m <= ate; m += 5) l.push(
     const J = (r, x) => ctx.route(r, q => q.fulfill({ contentType: 'application/json', body: JSON.stringify(x) }));
     await J('**/hoje.json*', F); await J('**/diego.json*', D);
     await ctx.route(/workers\.dev/, r => { const u = r.request().url(); r.fulfill({ contentType: 'application/json', body: JSON.stringify(/serie/.test(u) ? (/dia=/.test(u) ? { pontos: [] } : { dia: DIA, pontos: pts }) : {}) }); });
-    await J(/awesomeapi/, { USDBRL: { bid: String(U.valor), create_date: DIA + ' 16:05:00', pctChange: '-0.40', low: '5.655', high: '5.691' } }); await ctx.route(/goatcounter/, r => r.abort());
+    await J(/awesomeapi|workers\.dev\/dolar/, { USDBRL: { bid: String(U.valor), create_date: DIA + ' 16:05:00', pctChange: '-0.40', low: '5.655', high: '5.691' } }); await ctx.route(/goatcounter/, r => r.abort());
     const p = await ctx.newPage(); p.on('pageerror', e => { falhas++; console.log('PAGEERR', e.message); });
     await p.clock.install({ time: now });
     await p.addInitScript(now => { const S = (k, v) => localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));

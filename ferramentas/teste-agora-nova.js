@@ -25,7 +25,7 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/';
     const ctx = await b.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
     await ctx.route('**/hoje.json*', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(FIX) }));
     await ctx.route(/workers\.dev/, r => r.fulfill({ contentType: 'application/json', body: /serie(\?|$)/.test(r.request().url()) && !/dia=/.test(r.request().url()) ? JSON.stringify(SER) : '{"dia":"","pontos":[]}' }));
-    await ctx.route(/awesomeapi/, r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ USDBRL: { bid: String(U.valor), create_date: '2026-12-14 15:40:00', pctChange: '-0.05', low: '5.744', high: '5.768' } }) }));
+    await ctx.route(/awesomeapi|workers\.dev\/dolar/, r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ USDBRL: { bid: String(U.valor), create_date: '2026-12-14 15:40:00', pctChange: '-0.05', low: '5.744', high: '5.768' } }) }));
     if (DG) await ctx.route('**/diego.json*', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(DG) }));
     const p = await ctx.newPage(); p.on('pageerror', e => { falhas++; console.log('PAGEERR', e.message); });
     await p.clock.install({ time: new Date('2026-12-14T15:40:00-03:00').getTime() });

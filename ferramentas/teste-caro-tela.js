@@ -18,7 +18,7 @@ const APP = process.env.APP || 'http://localhost:8765/app-previa/', FOTOS = proc
     await ctx.route('**/historico/ano.json*', r => op.semAno ? r.fulfill({ status: 404, body: '' }) : j(r, { versao: 1, pontos: op.pontos || PT }));
     await ctx.route(/workers\.dev/, r => j(r, /serie(\?|$)/.test(r.request().url()) && !/dia=/.test(r.request().url()) ? { dia: '2026-12-14', pontos } : { dia: '', pontos: [] }));
     if (op.consulta) await ctx.route(/workers\.dev\/consulta/, r => j(r, op.consulta));
-    await ctx.route(/awesomeapi/, r => j(r, { USDBRL: { bid: '5.7473', create_date: '2026-12-14 15:40:00', pctChange: '-0.05', low: '5.744', high: '5.768' } }));
+    await ctx.route(/awesomeapi|workers\.dev\/dolar/, r => j(r, { USDBRL: { bid: '5.7473', create_date: '2026-12-14 15:40:00', pctChange: '-0.05', low: '5.744', high: '5.768' } }));
     const p = await ctx.newPage(); p.on('pageerror', e => { falhas++; console.log('PAGEERR', e.message); });
     await p.clock.install({ time: Date.parse(op.hora || '2026-12-14T15:40:00-03:00') });
     await p.addInitScript(([c]) => { ['spot-inicio-visto', 'spot-apelido-perguntou', 'spot-perfil-perguntou'].forEach(k => localStorage.setItem(k, '1')); localStorage.setItem('spot-instalar-fechado', '9999999999999'); localStorage.setItem('spot-usou', '{"tour":1,"alerta":1,"menu":1,"calc":1,"vencs":1}');

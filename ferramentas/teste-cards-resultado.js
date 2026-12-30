@@ -21,7 +21,7 @@ async function cartao(b, dia, rx, o) {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
   const dados = { hoje: ler(arq.hoje), diego: ler(arq.diego), juros: o.juros || J, focus: o.focus || FO };
   for (const n of Object.keys(dados)) await ctx.route('**/' + n + '.json*', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(dados[n]) }));
-  await ctx.route(/workers\.dev/, r => r.fulfill({ contentType: 'application/json', body: '{"dia":"","pontos":[]}' })); await ctx.route(/awesomeapi/, r => r.fulfill({ contentType: 'application/json', body: '{}' }));
+  await ctx.route(/workers\.dev/, r => r.fulfill({ contentType: 'application/json', body: '{"dia":"","pontos":[]}' })); await ctx.route(/awesomeapi|workers\.dev\/dolar/, r => r.fulfill({ contentType: 'application/json', body: '{}' }));
   const p = await ctx.newPage(); p.on('pageerror', e => ok(false, 'erro na página: ' + e.message)); await p.clock.install({ time: new Date(dia + 'T20:00:00-03:00') });
   await p.addInitScript(() => { navigator.canShare = () => true; navigator.share = () => Promise.resolve(); ['spot-inicio-visto', 'spot-apelido-perguntou', 'spot-perfil-perguntou'].forEach(k => localStorage.setItem(k, '1')); localStorage.setItem('spot-instalar-fechado', '9999999999999'); localStorage.setItem('spot-usou', '{"tour":1,"alerta":1,"menu":1,"calc":1,"vencs":1}'); });
   await p.goto(APP); await p.waitForTimeout(3500); await p.click('#t-mesa'); await p.waitForTimeout(1000); await p.click('#p-mesa .me3-hero .me3-ver'); await p.waitForTimeout(600);

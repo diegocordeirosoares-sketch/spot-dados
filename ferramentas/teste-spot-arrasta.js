@@ -31,6 +31,11 @@ let falhas = 0; const O = { nome: 'Diego', conta: true, alertas: [5.6], foto: 1,
     await arrasta(q, casa.x + casa.w / 2, casa.y + casa.h / 2); q = await onde(); ok(!q.solto && q.sp && !q.pos, 'largado no lugar dele, ele volta para casa');
     ok(!p.erros.length, 'sem erro na página ' + p.erros); await ctx.close();
   };
+  // 30/12: com o mercado aberto, o ponto de agora respira na linha. O $pot parado num vão não pode ficar pulando por causa disso
+  const quieto = async y => { const { p, ctx } = await abrir(b, [375, 667], { ...O, ls: { 'spot-pos': { x: .62, y } } }); await p.evaluate(() => document.querySelector('#ag5').shadowRoot.querySelectorAll('#nav button')[1].click()); await p.waitForTimeout(1200); await p.evaluate(() => document.querySelector('#ag5').shadowRoot.querySelectorAll('#nav button')[0].click()); await p.waitForTimeout(1500);
+    const L = await p.evaluate(async () => { const r = document.querySelector('#ag5').shadowRoot, s = r.querySelector('#sp7'), L = new Set(); for (let i = 0; i < 90; i++) { L.add(Math.round(parseFloat(s.style.left)) + ',' + Math.round(parseFloat(s.style.top))); await new Promise(k => setTimeout(k, 70)); } return [getComputedStyle(r.querySelector('.hl9') || s).animationName, ...L]; });
+    const c = L.length === 2 && L[0] === 'hl9'; console.log((c ? 'ok    ' : 'FALHA ') + `solto na altura ${y}, com o mercado aberto, ele fica quieto: ${L.join(' | ')}`); if (!c) falhas++; await ctx.close(); };
+  await Promise.all([.45, .6, .7].map(quieto));
   await Promise.all([roda([402, 874]), roda([375, 667])]); await Promise.all([roda([320, 568]), roda([440, 956], { calmo: true })]); await b.close();
   console.log(falhas ? falhas + ' falha(s)' : 'TUDO CERTO'); process.exit(falhas ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

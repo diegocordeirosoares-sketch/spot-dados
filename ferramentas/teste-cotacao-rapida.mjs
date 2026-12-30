@@ -54,10 +54,13 @@ const s = await (await tratar(new Request('https://x/serie'), env)).text();
 ok(!/awesome|yahoo/i.test(s), '/serie sem o nome da fonte');
 
 // 5) o app lê do servidor a cada 15 s e não mostra o nome da fonte
-const web = fs.readFileSync(new URL('../app/web.js', import.meta.url), 'utf8');
-ok(/URL_VIVA = 'https:\/\/spot-avisos\.mesadecambio\.workers\.dev\/dolar'/.test(web), 'app lê a cotação do servidor do $pot');
-ok(/setInterval\(rapido, 15000\)/.test(web), 'app confere a cotação a cada 15 s');
-ok(!/fonte: 'AwesomeAPI'|fonte: 'Yahoo/.test(web), 'nenhum ponto do app leva o nome da fonte');
+for (const app of ['app', 'app-previa']) { // 30/12: a versão de teste tinha ficado para trás, uma vez por minuto e na fonte antiga
+  const web = fs.readFileSync(new URL('../' + app + '/web.js', import.meta.url), 'utf8');
+  ok(/URL_VIVA = 'https:\/\/spot-avisos\.mesadecambio\.workers\.dev\/dolar'/.test(web), app + ' lê a cotação do servidor do $pot');
+  ok(/setInterval\(rapido, 15000\)/.test(web), app + ' confere a cotação a cada 15 s');
+  ok(!/fonte: 'AwesomeAPI'|fonte: 'Yahoo/.test(web), app + ': nenhum ponto leva o nome da fonte');
+  ok(!/awesome/i.test(fs.readFileSync(new URL('../' + app + '/index.html', import.meta.url), 'utf8')), app + ': a página não cita a fonte');
+}
 const priv = fs.readFileSync(new URL('../privacidade/index.html', import.meta.url), 'utf8'), idx = fs.readFileSync(new URL('../app/index.html', import.meta.url), 'utf8');
 ok(!/awesome/i.test(priv) && !/awesome/i.test(idx), 'privacidade e página do app sem o nome da fonte');
 const toml = fs.readFileSync(new URL('../worker/wrangler.toml', import.meta.url), 'utf8');
