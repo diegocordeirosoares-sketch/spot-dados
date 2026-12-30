@@ -22,7 +22,17 @@
       "criadoEm": "2026-12-30T07:01:30-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-30T07:01:30-03:00"
+    },
+    {
+      "id": "20261230-070133-agenda-6893",
+      "tipo": "agenda",
+      "titulo": "Agenda do câmbio - 30/12",
+      "texto": "*AGENDA DO CÂMBIO DA QUARTA-FEIRA - 30/12*\n\n• *08:30* - Contas públicas (setor público consolidado) de novembro\n• *14:30* - Fluxo cambial semanal\n• *16:00* - Ata do Fed dos EUA\n• *22:30* - PMI da China de dezembro\n• *Sem hora marcada* - Caged de novembro\n\n*Na semana:* Boletim Focus (8h25) na segunda (04/01); payroll dos EUA (10h30) na sexta (08/01)",
+      "resumo": "Contas públicas às 8h30, Caged e ata do Fed às 16h",
+      "criadoEm": "2026-12-30T07:01:33-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-30T07:01:33-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-30T07:01:30-03:00"
+  "atualizadoEm": "2026-12-30T07:01:33-03:00"
 }
