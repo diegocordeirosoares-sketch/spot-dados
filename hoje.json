@@ -102,7 +102,12 @@
       "tipo": "dados-br",
       "titulo": "Caged de novembro",
       "descricao": "Vagas de emprego com carteira criadas no mês. Sem hora marcada. Previsão: perto de 32 mil vagas.",
-      "fonte": "Ministério do Trabalho"
+      "fonte": "Ministério do Trabalho",
+      "resultado": {
+        "frase": "Fechamento de 12,8 mil vagas em novembro, contra previsão de abertura de 27,5 mil. Primeiro novembro negativo da série.",
+        "em": "2026-12-30T12:00:00-03:00",
+        "fonte": "Ministério do Trabalho, via Jornal de Brasília"
+      }
     },
     {
       "id": "a4",
@@ -261,7 +266,7 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-30T10:30:10-03:00",
+  "atualizadoEm": "2026-12-30T12:19:10-03:00",
   "analises": [
     {
       "em": "2026-12-30T10:18:40-03:00",
