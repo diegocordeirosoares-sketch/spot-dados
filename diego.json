@@ -49,9 +49,19 @@
       "criadoEm": "2026-12-30T10:18:07-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-30T10:18:07-03:00"
+    },
+    {
+      "id": "20261230-103006-alerta-motivo-e8ce",
+      "tipo": "alerta-motivo",
+      "titulo": "Por que o dólar voltou a subir",
+      "texto": "*POR QUE O DÓLAR VOLTOU A SUBIR - 30/12*\n\nDólar sobe 0,7% desde a mínima do dia e está perto da estabilidade (+0,1%, 10h31) ▲\n\n• *Exterior:* dólar ganha força contra euro e libra antes da ata do Fed, às 16h.\n• *Brasil:* disputa pela formação da PTAX de fim de ano faz o preço oscilar mais que o normal.",
+      "resumo": "Dólar sobe 0,7% desde a mínima do dia",
+      "criadoEm": "2026-12-30T10:30:06-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-30T10:30:06-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-30T10:18:07-03:00",
+  "atualizadoEm": "2026-12-30T10:30:06-03:00",
   "audios": [
     {
       "id": "20261230-092307",
