@@ -52,6 +52,7 @@ const foraDaOrdem = l => Object.keys(l).filter(f => !LETRAS.includes(+f)).map(f 
     ok(!er.length, `${n}: a folha única, "${r.tit && r.tit[2]}" ${er.join('; ')}`);
     const bx = r.linhas.filter(l => l[0] < (tam[1] < 700 && /Plano/.test(k) ? 48 : 64)), le = foraDaOrdem(r.letras); // no Plano, em tela baixa, a linha aperta para a folha caber sem rolar (pedido do Diego em 28/12)
     ok(!bx.length && !le.length && r.azul.length <= 1, `${n}: ${r.linhas.length} linhas, letras ${Object.keys(r.letras).join(' ')}, botão "${r.azul}"` + (bx.length ? ' LINHA BAIXA ' + JSON.stringify(bx) : '') + (le.length ? ' LETRA FORA ' + le.join(', ') : ''));
+    const tr = await p.evaluate(() => { const m = document.querySelector('#ag5').shadowRoot.querySelector('.mx .mi'); if (!m) return ''; const tinha = m.classList.contains('rl'); m.classList.add('rl'); const s = getComputedStyle(m), x = s.overflowY + ' ' + s.maskImage; if (!tinha) m.classList.remove('rl'); return x; }); ok(!tr || tr === 'auto none', n + ': a folha continua rolando depois do primeiro toque ' + tr); // 30/12: travava
     await LEGIVEL(p, n); ok(!p.erros.length, n + ': sem erro ' + p.erros.join(' | ')); } catch (e) { ok(false, n + ': ' + e.message.split('\n')[0]); } if (ctx) await ctx.close(); } };
   // as abas: a marca, o "Olá, nome" e o título no mesmo lugar em todas
   const abas = async tam => { if (!SO.test('abas')) return; const { p, ctx } = await abrir(comPorta(b), tam, BASE), T = {}, n0 = tam.join('x');
