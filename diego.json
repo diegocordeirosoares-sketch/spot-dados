@@ -119,9 +119,19 @@
       "criadoEm": "2026-12-30T15:50:37-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-30T15:50:37-03:00"
+    },
+    {
+      "id": "20261230-161253-dado-a43e",
+      "tipo": "dado",
+      "titulo": "Resultado · Ata do Fed - 30/12",
+      "texto": "*RESULTADO - Ata do Fed - 30/12*\n\n• *Juros:* quase todos os dirigentes veem novas altas como prováveis à frente\n• *Inflação:* a maioria avalia que a queda em direção à meta de 2% parou\n• *Detalhe:* 2 dirigentes viram mérito em uma alta maior, de 0,50 ponto, em dezembro\n\n*Leitura:* tom duro, que reforça a aposta em nova alta de juros nos EUA em janeiro. Juro americano mais alto costuma fortalecer o dólar.\n\n*Dólar agora:* mantém a alta de 0,9% no dia, sem reação forte logo após a ata.",
+      "resumo": "Ata do Fed: quase todos os dirigentes veem novas altas de juros como prováveis.",
+      "criadoEm": "2026-12-30T16:12:53-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-30T16:12:53-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-30T15:50:37-03:00",
+  "atualizadoEm": "2026-12-30T16:12:53-03:00",
   "audios": [
     {
       "id": "20261230-092307",
