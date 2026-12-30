@@ -429,7 +429,7 @@ const fala=(t,ms=5200)=>{const f=$('fala');f.textContent=t;/* 27/12 (Diego): a f
 /* ---------- 30/12: mover o $pot com o dedo ---------- */
 /* o lugar guardado é o mesmo nas quatro abas: canto do $pot em fração da tela (spot-pos) */
 const larg7=()=>casca.classList.contains('larga')||casca.classList.contains('fora'),cola7=(x,y)=>{const a=app.getBoundingClientRect();s7.style.left=x-a.left+'px';s7.style.top=y-a.top+'px'},ret7=e=>e.getBoundingClientRect(),
-caixas7=()=>SpotVida.caixas([app],'#sp,#sp7,#sp3,#fala,.mx,.veu,.vid9,#av'),
+caixas7=()=>SpotVida.caixas([app],'#sp,#sp7,#sp3,#fala,.mx,.veu,.vid9,#av,.hl9,.le9'),/* o halo do ponto de agora respira: contado, o vão livre mudaria a cada volta e o $pot ficaria pulando */
 limites7=()=>{const a=ret7(app);return[a.left+20,a.top+22,a.right-8,ret7($('nav')).top-10]},
 /* acerta a posição para o lugar livre mais perto. Sem lugar nenhum, ele fica claro para a pessoa ler através dele */
 assenta7=(x,y)=>{const w=s7.offsetWidth,h=s7.offsetHeight,b=limites7(),q=SpotVida.perto(x-16,y,w+16,h,caixas7(),[b[0]-16,b[1],b[2],b[3]]);q.x+=16;/* 16: o número, do lado esquerdo, também não cobre nada */cola7(q.x,q.y);s7.classList.toggle('leve',q.c>.12);return q},
