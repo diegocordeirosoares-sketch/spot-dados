@@ -13,16 +13,26 @@
     "simbolo": "USD/BRL",
     "nome": "Dólar à vista",
     "tipo": "à vista",
-    "valor": 5.677,
+    "valor": 5.674,
     "casas": 3,
     "fechamentoAnterior": 5.677,
     "variacaoPct": null,
-    "observadoEm": "2026-12-29T17:00:00-03:00",
-    "fonte": "InfoMoney",
-    "fonteUrl": "https://www.infomoney.com.br/mercados/dolar-hoje-abre-estavel-ainda-refletindo-tensoes-entre-estados-unidos-e-cuba/"
+    "observadoEm": "2026-12-30T09:05:00-03:00",
+    "fonte": "Yahoo Finance",
+    "fonteUrl": null
   },
   "resumo": "Ontem o dólar caiu 0,07% e fechou quase no mesmo valor da véspera, sem notícia forte e com pouco negócio. Nesta manhã o dólar sobe um pouco no mundo e o petróleo cai. No radar do último pregão do ano, as contas públicas, às 8h30, o Caged e a ata do Fed, às 16h.",
-  "serie": [],
+  "serie": [
+    {
+      "id": "p0905",
+      "em": "2026-12-30T09:05:00-03:00",
+      "valor": 5.674,
+      "casas": 3,
+      "fonte": "Yahoo Finance",
+      "url": null,
+      "evento": null
+    }
+  ],
   "linhaDoTempo": [
     {
       "id": "n1",
@@ -237,5 +247,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-30T07:01:36-03:00"
+  "atualizadoEm": "2026-12-30T09:05:51-03:00"
 }
