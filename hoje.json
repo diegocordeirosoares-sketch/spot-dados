@@ -307,7 +307,7 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-30T15:18:38-03:00",
+  "atualizadoEm": "2026-12-30T15:18:42-03:00",
   "analises": [
     {
       "em": "2026-12-30T10:18:40-03:00",
@@ -338,6 +338,22 @@
         {
           "nome": "BP Money",
           "url": "https://bpmoney.com.br/mercado/ibovespa-sobe-no-ultimo-pregao-de-2026-dolar-recua-a-r-567/"
+        }
+      ]
+    },
+    {
+      "em": "2026-12-30T15:18:42-03:00",
+      "titulo": "Dólar ganha força à tarde",
+      "texto": "A alta chega perto de 1% no dia, sem motivo novo confirmado. Moedas de outros países emergentes também perdem valor.",
+      "mais": "O Banco Central informou saída de US$ 4,8 bilhões do país em dezembro até o dia 24, o que é comum nesta época. Com pouco negócio no último pregão do ano, o preço pode andar mais. A ata dos EUA sai às 16h.",
+      "fontes": [
+        {
+          "nome": "CNN Brasil",
+          "url": "https://www.cnnbrasil.com.br/economia/money/macroeconomia/brasil-tem-fluxo-cambial-negativo-de-us-48-bilhoes-em-dezembro-ate-dia-24-diz-bc/"
+        },
+        {
+          "nome": "InfoMoney",
+          "url": "https://www.infomoney.com.br/mercados/dolar-hoje-abre-em-alta-mas-recua-em-dia-de-disputa-pela-ptax/"
         }
       ]
     }
