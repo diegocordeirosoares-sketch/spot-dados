@@ -1,6 +1,6 @@
 // 29/12/2026 (Diego: "quando o texto for maior a tela se ajusta?" e "o tom de branco parece desgastado"; escolheu o branco de cédula).
 // 1. O "Por que mexeu?" nunca some da Agora: cabe inteiro ou mostra as linhas que cabem e o "Ler tudo", que abre o texto completo.
-// 2. Um branco só no app (#FFF8EB) e os quadros da Agora no azul das folhas; o branco azulado de antes não volta.
+// 2. Um branco só no app (#FFF8EB) e o quadro do valor no azul forte (30/12); o branco azulado de antes não volta.
 // 3. Texto que muda com outra aba aberta não tira o gráfico nem os quadros da Agora (no Plano ela continua medida por baixo).
 // Uso: servidor em http://localhost:8765 e node ferramentas/teste-texto-e-branco.js
 const fs = require('fs'), path = require('path'), { chromium } = require('playwright'), { abrir, avisosLigados } = require('./agora-nova-cenario.js');
@@ -18,7 +18,7 @@ const ler = p => p.evaluate(() => { const r = document.querySelector('#ag5').sha
     ok(m.px >= 13 && (m.cortado ? m.mais && m.linhas >= 2 : m.linhas >= 1 && !m.mais) && m.sobra >= 0, `${nome}: ${m.linhas} linhas, ${m.cortado ? 'com "Ler tudo"' : 'texto inteiro'}, sobra ${m.sobra}` + (m.cortado && !m.mais ? ' SEM Ler tudo' : ''));
     if (n === 450 && w === 402 && k === 'com valor') { const c = await p.evaluate(() => { const e = document.querySelector('#ag5').shadowRoot.querySelector('#mais').getBoundingClientRect(); return [e.left + 20, e.top + e.height / 2]; }); await p.mouse.click(...c); await p.waitForTimeout(1300);
       const f = await p.evaluate(() => { const e = document.querySelector('#ag5').shadowRoot.querySelector('.mx'); return e ? e.innerText : ''; }); ok(f.includes(t.slice(-60)), 'tocar em "Ler tudo" abre o texto completo'); if (process.env.FOTOS) await p.screenshot({ path: path.join(process.env.FOTOS, 'ler-tudo-aberto.png') }); }
-    if (n === 80 && w === 402) { ok(m.branco === 'rgb(255, 248, 235)' && m.apoio === 'rgb(178, 191, 214)', 'letra no branco de cédula: ' + m.branco + ' ' + m.apoio); ok(/92, 146, 255/.test(m.fundo), 'quadro do valor no azul das folhas: ' + m.fundo); }
+    if (n === 80 && w === 402) { ok(m.branco === 'rgb(255, 248, 235)' && m.apoio === 'rgb(178, 191, 214)', 'letra no branco de cédula: ' + m.branco + ' ' + m.apoio); /* 30/12: acabamento aprovado */ ok(/rgb\(38, 64, 111\), rgb\(27, 48, 88\)/.test(m.fundo), 'quadro do valor no azul forte: ' + m.fundo); }
     ok(!p.erros.length, nome + ': sem erro ' + p.erros.join(' | ')); await ctx.close(); });
   // o texto da rotina (até 120 letras) cabe inteiro até no Android baixo; 618 no lugar de 640 vale pela linha a mais que a letra mais larga do GitHub dá
   casos.push(async () => { const { p, ctx } = await abrir(b, [360, 618], { hora: '12:40', nome: 'Diego', calmo: 1, espera: 1100, conta: { lado: 'paga' }, alertas: [5.6], analise: T.slice(0, 103).replace(/[ ,.]*\S*$/, ', e o dólar caiu aqui.') }), m = await ler(p); ok(!m.mais && !m.cortado && m.linhas >= 3 && m.sobra >= 0, `360x618, texto da rotina inteiro em ${m.linhas} linhas, sobra ${m.sobra}`); await ctx.close(); });

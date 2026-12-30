@@ -1,5 +1,5 @@
 // 28/12/2026 (Diego): o azul dele (#152036) escurece até o preto em TODAS as abas ("senão a cor muda quando a pessoa troca de aba"),
-// o quadro da Agora fica solto do fundo com o degradê seguindo dentro dele, quem só acompanha vê as bandeiras dos EUA e do Brasil,
+// o quadro do valor se separa pelo tom, sem fio (30/12), quem só acompanha vê as bandeiras dos EUA e do Brasil,
 // e a viagem mostra o embarque do aeroporto, não mais a sanfona do avião.
 // Uso: (python3 -m http.server 8765 &) ; node ferramentas/teste-degrade.js
 const { chromium } = require('playwright'), { abrir } = require('./agora-nova-cenario.js');
@@ -20,7 +20,7 @@ const quadro = p => p.evaluate(() => { const r = document.querySelector('#ag5').
     }
     ok(!p.erros.length, 'sem erro' + onde + ' ' + p.erros.join(' | ')); await ctx.close();
   }).concat([
-    (async () => { const { p, ctx } = await abrir(b, [393, 759], { conta: true, calmo: 1 }), q = await quadro(p); ok(/rgba\(/.test(q.fundo) && !/rgb\(/.test(q.fundo), 'quadro da Agora translúcido, o degradê segue nele'); ok((q.sombra.match(/rgba/g) || []).length >= 4, 'quadro da Agora com luz em cima e sombra embaixo'); ok(/obj-aeroporto/.test(q.foto), 'viagem mostra o embarque do aeroporto'); await ctx.close(); })(),
+    (async () => { const { p, ctx } = await abrir(b, [393, 759], { conta: true, calmo: 1 }), q = await quadro(p); /* 30/12: acabamento aprovado pelo Diego, sem fio, luz nem sombra; o quadro do valor é o azul mais forte da tela */ok(/linear-gradient\(175deg, rgb\(38, 64, 111\), rgb\(27, 48, 88\)\)/.test(q.fundo), 'quadro do valor no azul forte ' + q.fundo); ok(q.sombra === 'none', 'quadro do valor sem fio nem sombra'); ok(/obj-aeroporto/.test(q.foto), 'viagem mostra o embarque do aeroporto'); await ctx.close(); })(),
     (async () => { const { p, ctx } = await abrir(b, [393, 759], { alertas: [5.6], calmo: 1 }), q = await quadro(p); ok(q.ve && /obj-bandeiras/.test(q.foto), 'quem só acompanha vê as bandeiras atrás do gráfico'); ok(await p.evaluate(() => fetch('imagens/agora/obj-bandeiras.jpg').then(r => r.ok)), 'a imagem das bandeiras existe'); await ctx.close(); })()
   ]));
   await b.close(); console.log(falhas ? falhas + ' falha(s)' : 'Degradê: tudo certo'); process.exit(falhas ? 1 : 0);
