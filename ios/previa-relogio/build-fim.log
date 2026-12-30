@@ -1,25 +1,25 @@
-s/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os --back-deploy-swift-span
+/Spot.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os --back-deploy-swift-span
 Ignoring --strip-bitcode because --sign was not passed
 
 ValidateEmbeddedBinary /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Watch/SpotRelogio.app (in target 'Spot' from project 'Spot')
     cd /Users/runner/work/spot-dados/spot-dados/ios
-    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Watch/SpotRelogio.app -info-plist-path /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Info.plist
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Watch/SpotRelogio.app -info-plist-path /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Info.plist
 
 ValidateEmbeddedBinary /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/PlugIns/SpotWidget.appex (in target 'Spot' from project 'Spot')
     cd /Users/runner/work/spot-dados/spot-dados/ios
-    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/PlugIns/SpotWidget.appex -info-plist-path /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Info.plist
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/PlugIns/SpotWidget.appex -info-plist-path /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Info.plist
 
 AppIntentsSSUTraining (in target 'Spot' from project 'Spot')
     cd /Users/runner/work/spot-dados/spot-dados/ios
-    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Info.plist --temp-dir-path /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/ssu --bundle-id br.com.mesadecambio.spot --product-path /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app --extracted-metadata-path /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Metadata.appintents --metadata-file-list /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Spot.DependencyMetadataFileList --source-file /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Info.plist --archive-ssu-assets
-2026-12-30 02:20:48.735 appintentsnltrainingprocessor[4570:16510] Parsing options for appintentsnltrainingprocessor
-2026-12-30 02:20:48.737 appintentsnltrainingprocessor[4570:16510] Starting AppIntents SSU YAML Generation
-2026-12-30 02:20:48.760 appintentsnltrainingprocessor[4570:16510] Training 'Quanto está o dólar no ${+applicationName}|Dólar hoje no ${+applicationName}|Cotação do dólar no ${+applicationName}' for pt-BR
-2026-12-30 02:20:48.760 appintentsnltrainingprocessor[4570:16510] Training 'Criar alerta do dólar no ${+applicationName}' for pt-BR
-2026-12-30 02:20:48.760 appintentsnltrainingprocessor[4570:16510] Training Negative Phrases '' for pt-BR
-2026-12-30 02:20:48.760 appintentsnltrainingprocessor[4570:16510] Application name 'SpotSpot' for pt-BR
-2026-12-30 02:20:48.779 appintentsnltrainingprocessor[4570:16510] Generated AppIntents SSU YAML files in file:///Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/ssu/
-2026-12-30 02:20:48.780 appintentsnltrainingprocessor[4570:16510] Copied AppIntents SSU YAML files to file:///Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Metadata.appintents/
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Info.plist --temp-dir-path /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/ssu --bundle-id br.com.mesadecambio.spot --product-path /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app --extracted-metadata-path /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Metadata.appintents --metadata-file-list /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Spot.DependencyMetadataFileList --source-file /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Info.plist --archive-ssu-assets
+2026-12-30 05:15:19.762 appintentsnltrainingprocessor[4581:16621] Parsing options for appintentsnltrainingprocessor
+2026-12-30 05:15:19.763 appintentsnltrainingprocessor[4581:16621] Starting AppIntents SSU YAML Generation
+2026-12-30 05:15:19.779 appintentsnltrainingprocessor[4581:16621] Training 'Quanto está o dólar no ${+applicationName}|Dólar hoje no ${+applicationName}|Cotação do dólar no ${+applicationName}' for pt-BR
+2026-12-30 05:15:19.779 appintentsnltrainingprocessor[4581:16621] Training 'Criar alerta do dólar no ${+applicationName}' for pt-BR
+2026-12-30 05:15:19.779 appintentsnltrainingprocessor[4581:16621] Training Negative Phrases '' for pt-BR
+2026-12-30 05:15:19.780 appintentsnltrainingprocessor[4581:16621] Application name 'SpotSpot' for pt-BR
+2026-12-30 05:15:19.796 appintentsnltrainingprocessor[4581:16621] Generated AppIntents SSU YAML files in file:///Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/ssu/
+2026-12-30 05:15:19.796 appintentsnltrainingprocessor[4581:16621] Copied AppIntents SSU YAML files to file:///Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Metadata.appintents/
 Archiving all locales.
 [------------------------------------------------------------] 0% archiving pt-BR[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢] 100% archived pt-BR[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢] 100% archived 1 locales/Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Metadata.appintents/nlu
 /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Metadata.appintents/nlu/e5a94bafc3ff9515cd20590f390e3b64.version
@@ -36,6 +36,12 @@ Validate /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iph
 Touch /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app (in target 'Spot' from project 'Spot')
     cd /Users/runner/work/spot-dados/spot-dados/ios
     /usr/bin/touch -c /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app
+
+PruneExplicitPrecompiledModules /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/runner/work/spot-dados/spot-dados/build/SDKExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/ExplicitPrecompiledModules
 
 ** BUILD SUCCEEDED **
 
