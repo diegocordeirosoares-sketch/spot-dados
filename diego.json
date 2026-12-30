@@ -99,9 +99,19 @@
       "criadoEm": "2026-12-30T15:18:30-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-30T15:18:30-03:00"
+    },
+    {
+      "id": "20261230-152628-alerta-7cdc",
+      "tipo": "alerta",
+      "titulo": "▲ USD/BRL +1,0%",
+      "texto": "*POR QUE O DÓLAR SUBIU - 30/12*\n\nDólar sobe 1,0% no dia (15h27) ▲ Motivo ainda não confirmado.\n\n• *Exterior:* dólar ganha força também contra outras moedas emergentes, antes da ata do Fed, às 16h.\n• *Brasil:* BC informou saída de US$ 4,8 bilhões em dezembro; último pregão do ano tem pouco negócio.",
+      "resumo": "Por que o dólar subiu 1,0%",
+      "criadoEm": "2026-12-30T15:26:28-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-30T15:26:28-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-30T15:18:30-03:00",
+  "atualizadoEm": "2026-12-30T15:26:28-03:00",
   "audios": [
     {
       "id": "20261230-092307",
