@@ -39,9 +39,19 @@
       "criadoEm": "2026-12-30T08:40:55-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-30T08:40:55-03:00"
+    },
+    {
+      "id": "20261230-101807-dado-9329",
+      "tipo": "dado",
+      "titulo": "Resultado · Contas públicas - 30/12",
+      "texto": "*RESULTADO - Contas públicas (setor público) - 30/12*\n\n• *Novembro:* déficit de *R$ 12,4 bilhões* (previsão: déficit de R$ 8,2 bilhões)\n• *Um ano antes:* déficit de R$ 14,4 bilhões\n• *Dívida bruta:* 83,6% do PIB, a maior desde março de 2021\n\n*Leitura:* veio pior que o esperado, no pior ponto das projeções do mercado. Reforça a preocupação com as contas do governo, mas o dado costuma pesar pouco no câmbio no dia.\n\n*Dólar agora:* em leve queda (-0,2%), em dia de formação da PTAX de fim de ano.",
+      "resumo": "Setor público tem déficit de R$ 12,4 bilhões em novembro, pior que o previsto.",
+      "criadoEm": "2026-12-30T10:18:07-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-30T10:18:07-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-30T09:23:07-03:00",
+  "atualizadoEm": "2026-12-30T10:18:07-03:00",
   "audios": [
     {
       "id": "20261230-092307",
