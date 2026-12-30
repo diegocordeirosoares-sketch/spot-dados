@@ -646,6 +646,7 @@
       "nivel": "critico",
       "area": "telas",
       "web": true
-    }
+    },
+    {"nome": "Acabamento da Agora: quadros pelo tom e sem fio, o valor manda, linha do dólar com o mesmo passo, letra de terminal só em dado, só a aba aberta acesa e bandeiras apagadas (30/12)", "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-acabamento.js", "nivel": "critico", "area": "telas", "web": true}
   ]
 }

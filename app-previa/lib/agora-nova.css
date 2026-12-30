@@ -1032,3 +1032,22 @@ nav .mais5{justify-content:flex-end;padding-bottom:7px;color:var(--t)}.mais5 b{w
 .e5k .gc5 .zc .zp{width:54px!important;bottom:-10px!important}@media(max-height:699px){.e5k .gc5 .zc .zp{width:44px!important;bottom:-5px!important}}
 .n5{position:absolute;z-index:2;left:-13px;top:4px;box-sizing:border-box;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#2F6BA8;color:#FFF8EB;box-shadow:0 0 0 2px #16233A;font:600 13px/20px ManropeV,Manrope,system-ui,sans-serif;font-style:normal;text-align:center;font-variant-numeric:tabular-nums;pointer-events:none}.n5[hidden]{display:none}
 .sp3 .n5{left:-14px;top:18px}
+
+/* ===== 30/12 (Diego: a tela "ficou parecendo um esboço"; aprovou a prévia 4 e 5 de agora-acabamento): o tom separa as áreas, sem fio em volta ===== */
+/* um quadro forte só, o do valor; o gráfico fica solto no fundo; os outros, num azul baixo. O fio dos quadros (--solto) saiu em painel-azul-extra.css */
+.e5k:not(.soa) .zh{background:linear-gradient(175deg,#26406F,#1B3058)!important;box-shadow:none!important}
+.e5k .gc5{background:none;padding-left:4px;padding-right:4px}
+.kq5 button{background:#101B31;padding-left:18px;padding-right:16px}
+.kt5 span{background:rgba(255,248,235,.1);box-shadow:none}
+.e5k .pt1 .cap9:not(.toca) .bt9{background:#16233E;box-shadow:none}
+/* o valor manda: o símbolo recua e o dólar fala mais baixo */
+.e5k:not(.soa) #mo9{font-size:22px!important;font-weight:500;color:#B2BFD6;letter-spacing:0;margin-right:6px;align-self:flex-start;line-height:22px;margin-top:7px}
+.kt5 b{font-weight:500}.e5k:not(.soa) .zl b{font-weight:500;font-size:16px}.e5k:not(.soa) #pr{font-size:24px!important;font-weight:550!important}.kq5 b{font-weight:550}
+/* letra de terminal só em dado: par, data, hora e eixo */
+.e5k :is(.zc1>span,.zc1 time,.sov text,.so1 #sog text,#prx>b,#mot>b:not(.fr5)){font-family:"Plex Mono",ui-monospace,monospace;font-weight:400;letter-spacing:-.03em}
+.e5k :is(.zc1>span,.zc1 time){font-size:12.5px!important}.e5k #sog text{font-size:11.5px}.e5k #mot>b:not(.fr5){font-size:14.5px}.e5k #prx>b{font-size:13.5px}
+/* na barra, só a aba aberta fica no branco */
+.e5 nav .mais5>span{color:#B2BFD6}
+/* quem só acompanha: as bandeiras viram textura, sem brigar com a linha e o alerta */
+.e5k.soa .zh{background:linear-gradient(175deg,#1B2D52,#121E38)!important}:host .e5k.soa .foto{opacity:.1;filter:saturate(.45)}
+@media(max-width:399px){.kq5 button{padding-left:14px;padding-right:12px}}@media(max-width:340px){.kq5 button{padding-left:9px;padding-right:8px}}
