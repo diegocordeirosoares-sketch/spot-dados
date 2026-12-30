@@ -58,3 +58,7 @@ body.ag5 #rolagem{-webkit-mask-image:linear-gradient(transparent,#000 24px);mask
 #sp-frase.on{opacity:1;transform:none}
 /* 29/12: a vida do $pot vem de lib/spot-vida.js; as animações em laço saem dele */
 body.ag5 .sw-botao:has(svg.vida),body.ag5 .sw-botao svg.vida .spot-antena,body.ag5 .sw-botao svg.vida [id$="ears"],body.ag5 .sw-botao svg.vida .spot-olhos,body.ag5 .sw-botao svg.vida .spot-casco{animation:none!important}
+/* 30/12 (Diego): solto pela pessoa, o $pot tem o mesmo tamanho nas quatro abas, e anda sem atraso na ponta do dedo */
+body.ag5 .sw.solto:not(.flutua) .sw-botao,body.ag5 .sw.solto:not(.flutua) .sw-botao>svg{width:62px;height:auto;min-width:0;padding:0}
+body.ag5 .sw.dock.solto.arrastando .sw-botao{transform:none}
+body.ag5 .sw.solto:not(.flutua).cobrindo .sw-botao{opacity:.32!important}
