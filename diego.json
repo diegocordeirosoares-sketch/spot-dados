@@ -129,9 +129,19 @@
       "criadoEm": "2026-12-30T16:12:53-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-30T16:12:53-03:00"
+    },
+    {
+      "id": "20261230-175132-fechamento-b6ad",
+      "tipo": "fechamento",
+      "titulo": "Fechamento do câmbio - 30/12",
+      "texto": "*FECHAMENTO DO CÂMBIO - 30/12*\n\n• *Dólar:* R$ 5,727 (+0,89%) ▲\n• *PTAX dólar:* R$ 5,6768\n• *PTAX euro:* R$ 6,0288\n• *Ibovespa:* perto de 167,9 mil (-0,2%)\n• *No ano:* dólar subiu 4,34% em 2026 (fechou 2025 em R$ 5,489)\n\n*O filme do dia*\n• *Manhã:* disputa pela PTAX de fim de ano fez o dólar oscilar, da mínima de R$ 5,640 a acima de R$ 5,70.\n• *Dados:* contas públicas tiveram déficit de R$ 12,4 bilhões em novembro, pior que o previsto, e o Caged mostrou fechamento de 12,8 mil vagas.\n• *Tarde:* definida a PTAX, o dólar subiu com pouco negócio e bateu a máxima de R$ 5,741 às 15h25.\n• *16h:* ata do Fed mostrou que a maioria dos dirigentes vê necessidade de novas altas de juros nos EUA em 2027.\n\n*Lá fora:* dólar subiu contra euro e libra e também contra peso mexicano, rand sul-africano e peso chileno; o petróleo caiu.\n\n*Em uma frase:* passada a disputa pela PTAX, o dólar subiu à tarde em mercado com pouco negócio e fechou 2026 acima de R$ 5,70.\n\n*Segunda (04/01):* Boletim Focus (8h25)\n*Na semana:* payroll dos EUA (10h30) na sexta (08/01)\n\n_Mesa de Câmbio_\n_Informação para decisões financeiras._",
+      "resumo": "Dólar fecha a R$ 5,727 (+0,89%) e termina 2026 com alta de 4,34%",
+      "criadoEm": "2026-12-30T17:51:32-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-30T17:51:32-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-30T16:12:53-03:00",
+  "atualizadoEm": "2026-12-30T17:51:32-03:00",
   "audios": [
     {
       "id": "20261230-092307",
