@@ -59,9 +59,19 @@
       "criadoEm": "2026-12-30T10:30:06-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-30T10:30:06-03:00"
+    },
+    {
+      "id": "20261230-121907-dado-d4e0",
+      "tipo": "dado",
+      "titulo": "Resultado · Caged - 30/12",
+      "texto": "*RESULTADO - Caged (emprego formal) - 30/12*\n\n• *Novembro:* fechamento de *12,8 mil vagas* (previsão: abertura de 27,5 mil)\n• *Um ano antes:* abertura de 79,6 mil vagas\n\n*Leitura:* veio bem abaixo do esperado e foi o primeiro novembro negativo da série, iniciada em 2020. Emprego mais fraco costuma reforçar a aposta em juros menores à frente, o que tende a tirar força do real.\n\n*Dólar agora:* estável (0,0%), depois de oscilar de manhã com a PTAX de fim de ano.",
+      "resumo": "Caged: país fecha 12,8 mil vagas formais em novembro, bem abaixo do previsto.",
+      "criadoEm": "2026-12-30T12:19:07-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-30T12:19:07-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-30T10:30:06-03:00",
+  "atualizadoEm": "2026-12-30T12:19:07-03:00",
   "audios": [
     {
       "id": "20261230-092307",
