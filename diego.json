@@ -79,9 +79,19 @@
       "criadoEm": "2026-12-30T14:05:11-03:00",
       "origem": "rotina",
       "publicadoEm": "2026-12-30T14:05:11-03:00"
+    },
+    {
+      "id": "20261230-150750-alerta-ad16",
+      "tipo": "alerta",
+      "titulo": "▲ USD/BRL +0,7%",
+      "texto": "*POR QUE O DÓLAR SUBIU - 30/12*\n\nDólar sobe 0,7% no dia (15h08) ▲ Motivo ainda não confirmado.\n\n• *Exterior:* juros dos títulos americanos seguem altos antes da ata do Fed, às 16h.\n• *Brasil:* último pregão do ano, com pouco negócio e ajustes de fim de ano; dívida pública e Caged no radar.",
+      "resumo": "Por que o dólar subiu 0,7%",
+      "criadoEm": "2026-12-30T15:07:50-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-30T15:07:50-03:00"
     }
   ],
-  "atualizadoEm": "2026-12-30T14:05:11-03:00",
+  "atualizadoEm": "2026-12-30T15:07:50-03:00",
   "audios": [
     {
       "id": "20261230-092307",
