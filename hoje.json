@@ -1,147 +1,131 @@
 {
   "versao": 1,
   "edicao": {
-    "data": "2026-12-29",
+    "data": "2026-12-30",
     "status": "live",
     "rotulo": null,
-    "publicadaEm": "2026-12-29T07:10:00-03:00"
+    "publicadaEm": "2026-12-30T07:12:00-03:00"
   },
   "feriado": false,
   "mercadoFechado": false,
-  "destaqueEvento": "a2",
+  "destaqueEvento": "a4",
   "cotacao": {
     "simbolo": "USD/BRL",
     "nome": "Dólar à vista",
     "tipo": "à vista",
     "valor": 5.677,
     "casas": 3,
-    "fechamentoAnterior": 5.68,
+    "fechamentoAnterior": 5.677,
     "variacaoPct": null,
     "observadoEm": "2026-12-29T17:00:00-03:00",
     "fonte": "InfoMoney",
     "fonteUrl": "https://www.infomoney.com.br/mercados/dolar-hoje-abre-estavel-ainda-refletindo-tensoes-entre-estados-unidos-e-cuba/"
   },
-  "resumo": "Sem notícia forte para mexer no preço, o dólar fechou quase no mesmo valor de ontem, em dia de pouco negócio antes do Ano-Novo.",
-  "serie": [
-    {
-      "id": "p0905",
-      "em": "2026-12-29T09:05:00-03:00",
-      "valor": 5.677,
-      "casas": 3,
-      "fonte": "Yahoo Finance",
-      "url": null,
-      "evento": null
-    },
-    {
-      "id": "p1700",
-      "em": "2026-12-29T17:00:00-03:00",
-      "valor": 5.677,
-      "casas": 3,
-      "fonte": "InfoMoney",
-      "url": "https://www.infomoney.com.br/mercados/dolar-hoje-abre-estavel-ainda-refletindo-tensoes-entre-estados-unidos-e-cuba/",
-      "evento": null
-    }
-  ],
+  "resumo": "Ontem o dólar caiu 0,07% e fechou quase no mesmo valor da véspera, sem notícia forte e com pouco negócio. Nesta manhã o dólar sobe um pouco no mundo e o petróleo cai. No radar do último pregão do ano, as contas públicas, às 8h30, o Caged e a ata do Fed, às 16h.",
+  "serie": [],
   "linhaDoTempo": [
     {
       "id": "n1",
-      "em": "2026-12-28T17:30:00-03:00",
+      "em": "2026-12-29T17:35:00-03:00",
       "pais": "BR",
-      "titulo": "Dólar fecha em alta de 0,55% com a tensão após o ataque dos Estados Unidos a Cuba",
-      "fonte": "BP Money",
-      "url": "https://bpmoney.com.br/mercado/cambio/dolar-sobe-r-567-apos-ataque-eua-cuba/",
+      "titulo": "Dólar fecha perto da estabilidade, em queda de 0,07%, sem gatilhos fortes",
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/dolar-hoje-abre-estavel-ainda-refletindo-tensoes-entre-estados-unidos-e-cuba/",
       "tipo": "macro"
     },
     {
       "id": "n2",
-      "em": "2026-12-28T23:03:00-03:00",
+      "em": "2026-12-29T21:38:00-03:00",
       "pais": "BR",
-      "titulo": "Brasil, Canadá e México pedem que os Estados Unidos evitem novas ações militares em Cuba",
+      "titulo": "Lula telefona para o presidente de Cuba e critica omissão do Conselho de Segurança da ONU",
       "fonte": "InfoMoney",
-      "url": "https://www.infomoney.com.br/mundo/brasil-canada-e-mexico-pedem-que-eua-evitem-novas-acoes-militares-em-cuba/",
+      "url": "https://www.infomoney.com.br/politica/lula-liga-para-presidente-de-cuba-apos-ataque-dos-eua-e-critica-omissao-da-onu/",
       "tipo": "policy"
     },
     {
       "id": "n3",
-      "em": "2026-12-29T05:50:00-03:00",
+      "em": "2026-12-30T06:20:00-03:00",
       "pais": "US",
-      "titulo": "Futuros de Nova York têm pouca variação depois da queda de segunda; petróleo sobe mais de 1%",
+      "titulo": "Trump defende o ataque a Cuba; mercado espera a ata do Fed no último pregão do ano",
       "fonte": "InfoMoney",
-      "url": "https://www.infomoney.com.br/mercados/futuros-do-sp-500-mostram-leve-recuperacao-apos-abrir-semana-em-queda/",
+      "url": "https://www.infomoney.com.br/mercados/ata-do-fed-dados-de-mercado-de-trabalho-e-mais-destaques-desta-quarta-feira/",
       "tipo": "macro"
     }
   ],
   "agenda": [
     {
       "id": "a1",
-      "em": "2026-12-29T08:00:00-03:00",
+      "em": "2026-12-30T08:30:00-03:00",
       "pais": "BR",
       "tipo": "dados-br",
-      "titulo": "IGP-M de dezembro",
-      "descricao": "Inflação medida pela FGV, usada em contratos de aluguel. Previsão: alta de 0,39% no mês.",
-      "fonte": "FGV",
-      "resultado": {
-        "frase": "IGP-M subiu 0,43% em dezembro, acima da previsão de 0,39%, e fechou o ano com alta de 6,73%.",
-        "em": "2026-12-29T08:48:00-03:00",
-        "fonte": "InfoMoney"
-      }
+      "titulo": "Contas públicas de novembro",
+      "descricao": "Resultado primário do setor público consolidado, divulgado pelo Banco Central.",
+      "fonte": "Banco Central"
     },
     {
       "id": "a2",
-      "em": "2026-12-29T09:00:00-03:00",
+      "em": "2026-12-30T14:30:00-03:00",
       "pais": "BR",
       "tipo": "dados-br",
-      "titulo": "Desemprego (Pnad)",
-      "descricao": "Taxa de desemprego do trimestre até novembro, divulgada pelo IBGE. Previsão: 5,0%.",
-      "fonte": "IBGE",
-      "resultado": {
-        "frase": "Desemprego caiu para 5,0% no trimestre até novembro, em linha com a previsão e na menor taxa da série, iniciada em 2012.",
-        "em": "2026-12-29T09:45:00-03:00",
-        "fonte": "InfoMoney"
-      }
+      "titulo": "Fluxo cambial semanal",
+      "descricao": "Entrada e saída de dólares do país na semana, divulgadas pelo Banco Central.",
+      "fonte": "Banco Central"
     },
     {
       "id": "a3",
-      "em": "2026-12-29T09:00:00-03:00",
+      "em": "2026-12-30T14:30:00-03:00",
       "pais": "BR",
       "tipo": "dados-br",
-      "titulo": "Contas do Governo Central",
-      "descricao": "Resultado primário de novembro. Previsão: déficit de R$ 9,1 bilhões.",
-      "fonte": "Tesouro Nacional",
-      "resultado": {
-        "frase": "Déficit de R$ 9,1 bilhões em novembro, em linha com a previsão. Um ano antes, o déficit foi de R$ 20,1 bilhões.",
-        "em": "2026-12-29T14:48:00-03:00",
-        "fonte": "InfoMoney"
-      }
+      "titulo": "Caged de novembro",
+      "descricao": "Vagas de emprego com carteira criadas no mês. Sem hora marcada. Previsão: perto de 32 mil vagas.",
+      "fonte": "Ministério do Trabalho"
+    },
+    {
+      "id": "a4",
+      "em": "2026-12-30T16:00:00-03:00",
+      "pais": "US",
+      "tipo": "central_bank",
+      "titulo": "Ata do Fed",
+      "descricao": "Registro da reunião de dezembro, quando o banco central dos EUA subiu os juros em 0,25 ponto.",
+      "fonte": "Federal Reserve"
+    },
+    {
+      "id": "a5",
+      "em": "2026-12-30T22:30:00-03:00",
+      "pais": "CN",
+      "tipo": "dados-ext",
+      "titulo": "PMI da China de dezembro",
+      "descricao": "Índice de atividade da indústria e dos serviços, divulgado pelo órgão de estatísticas da China.",
+      "fonte": "NBS China"
     }
   ],
   "leitura": {
-    "texto": "Ontem o dólar subiu 0,55%, na primeira alta depois de cinco quedas, com a busca por proteção após o ataque dos Estados Unidos a Cuba. A bolsa brasileira ficou praticamente estável. Da noite para cá, Brasil, Canadá e México pediram em nota conjunta que os Estados Unidos evitem novas ações militares, e o Conselho de Segurança da ONU faz hoje uma reunião de emergência sobre o tema. Nesta manhã o dólar está estável no mundo, os futuros de Nova York têm pouca variação e o petróleo sobe mais de 1%. Hoje saem o IGP-M de dezembro, às 8h, e o desemprego medido pela Pnad, às 9h, junto com as contas do Governo Central. Amanhã é o último pregão do ano.",
+    "texto": "Ontem o dólar caiu 0,07% e fechou quase no mesmo valor da véspera, sem notícia forte para mexer no preço e com pouco negócio. A bolsa brasileira subiu 0,82%. Da noite para cá, Trump defendeu o ataque a Cuba e Lula telefonou para o presidente cubano. No Brasil, o economista Bráulio Borges desistiu de um cargo na equipe do futuro ministro da Fazenda. Nesta manhã o dólar sobe um pouco no mundo, os futuros de Nova York têm leve alta e o petróleo cai. Hoje é o último pregão do ano, com as contas públicas, às 8h30, o Caged e a ata do banco central dos Estados Unidos, às 16h.",
     "audioUrl": null
   },
   "fechamento": {
-    "data": "2026-12-28",
+    "data": "2026-12-29",
     "itens": [
       {
         "id": "usd",
         "nome": "Dólar à vista",
         "pais": "USBR",
-        "detalhe": "Fechamento · 28/12",
-        "valor": 5.68,
+        "detalhe": "Fechamento · 29/12",
+        "valor": 5.677,
         "casas": 3,
         "prefixo": "R$ ",
-        "variacaoPct": 0.55,
-        "minima": 5.664,
-        "maxima": 5.686,
-        "fonte": "BP Money",
-        "fonteUrl": "https://bpmoney.com.br/mercado/cambio/dolar-sobe-r-567-apos-ataque-eua-cuba/"
+        "variacaoPct": -0.07,
+        "minima": 5.67,
+        "maxima": 5.689,
+        "fonte": "InfoMoney",
+        "fonteUrl": "https://www.infomoney.com.br/mercados/dolar-hoje-abre-estavel-ainda-refletindo-tensoes-entre-estados-unidos-e-cuba/"
       },
       {
         "id": "ptax",
         "nome": "PTAX dólar",
         "pais": "BR",
-        "detalhe": "Venda · 28/12",
-        "valor": 5.6691,
+        "detalhe": "Venda · 29/12",
+        "valor": 5.6797,
         "casas": 4,
         "prefixo": "R$ ",
         "variacaoPct": null,
@@ -151,8 +135,8 @@
         "id": "ptaxeur",
         "nome": "PTAX euro",
         "pais": "EU",
-        "detalhe": "Venda · 28/12",
-        "valor": 6.0529,
+        "detalhe": "Venda · 29/12",
+        "valor": 6.0546,
         "casas": 4,
         "prefixo": "R$ ",
         "variacaoPct": null,
@@ -162,17 +146,17 @@
         "id": "ibov",
         "nome": "Ibovespa",
         "pais": "BR",
-        "detalhe": "28/12",
-        "valor": 166942,
+        "detalhe": "29/12",
+        "valor": 168361,
         "casas": 0,
         "prefixo": "",
-        "variacaoPct": -0.03,
+        "variacaoPct": 0.82,
         "fonte": "BP Money"
       }
     ]
   },
   "termometros": {
-    "hora": "6h58",
+    "hora": "6h59",
     "fonte": "Yahoo Finance",
     "destaque": null,
     "itens": [
@@ -182,28 +166,28 @@
         "nome": "EWZ",
         "pais": "BR",
         "detalhe": "Pré-mercado em Nova York",
-        "valor": 30.26,
+        "valor": 30.25,
         "casas": 2,
         "prefixo": "US$ ",
-        "variacaoPct": 0.46
+        "variacaoPct": 0.43
       },
       {
         "id": "dxy",
         "grupo": "agenda",
         "nome": "DXY",
         "pais": "US",
-        "detalhe": "Às 6h58",
-        "valor": 106.41,
+        "detalhe": "Às 6h59",
+        "valor": 106.93,
         "casas": 2,
-        "variacaoPct": 0.01
+        "variacaoPct": 0.11
       },
       {
         "id": "ust10",
         "grupo": "fora",
         "nome": "Treasury 10 anos",
         "pais": "US",
-        "detalhe": "Fechamento de 28/12",
-        "valor": 5.04,
+        "detalhe": "Fechamento de 29/12",
+        "valor": 5.06,
         "casas": 2,
         "sufixo": "%",
         "variacaoPct": null
@@ -213,89 +197,45 @@
         "grupo": "fora",
         "nome": "Nasdaq futuro",
         "pais": "US",
-        "detalhe": "Às 6h58",
-        "valor": 28126,
-        "variacaoPct": -0.21,
+        "detalhe": "Às 6h59",
+        "valor": 28110,
+        "variacaoPct": 0.32,
         "casas": 0
       }
     ]
   },
   "fontes": [
     {
+      "nome": "InfoMoney",
+      "sobre": "Fechamento do dólar em 29/12",
+      "hora": "17h35",
+      "url": "https://www.infomoney.com.br/mercados/dolar-hoje-abre-estavel-ainda-refletindo-tensoes-entre-estados-unidos-e-cuba/"
+    },
+    {
       "nome": "BP Money",
-      "sobre": "Fechamento do dólar e do Ibovespa em 28/12",
+      "sobre": "Ibovespa em 29/12",
       "hora": "fechamento",
-      "url": "https://bpmoney.com.br/mercado/cambio/dolar-sobe-r-567-apos-ataque-eua-cuba/"
+      "url": "https://bpmoney.com.br/mercado/ibovespa-sobe-082-fecha-168-mil-pontos-dolar-recua/"
     },
     {
       "nome": "Banco Central",
-      "sobre": "PTAX de 28/12",
-      "hora": "6h58",
+      "sobre": "PTAX de 29/12",
+      "hora": "6h59",
       "url": "https://www.bcb.gov.br/estabilidadefinanceira/historicocotacoes"
     },
     {
       "nome": "Yahoo Finance",
       "sobre": "Termômetros",
-      "hora": "6h58",
+      "hora": "6h59",
       "url": "https://finance.yahoo.com/"
     },
     {
       "nome": "InfoMoney",
       "sobre": "Agenda do dia",
-      "hora": "6h24",
-      "url": "https://www.infomoney.com.br/mercados/mercado-de-trabalho-e-inflacao-no-brasil-confira-os-destaques-desta-terca-feira/"
+      "hora": "6h20",
+      "url": "https://www.infomoney.com.br/mercados/ata-do-fed-dados-de-mercado-de-trabalho-e-mais-destaques-desta-quarta-feira/"
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-29T17:51:14-03:00",
-  "analises": [
-    {
-      "em": "2026-12-29T10:17:55-03:00",
-      "titulo": "Dólar perto do valor de ontem",
-      "texto": "O dólar abriu estável e segue perto do valor de ontem. O desemprego veio como o mercado previa, em 5,0%.",
-      "mais": "A tensão entre Estados Unidos e Cuba continua no radar, com reunião de emergência na ONU hoje. Com pouca gente negociando antes do Ano-Novo, uma notícia nova pode pesar mais que o normal.",
-      "fontes": [
-        {
-          "nome": "InfoMoney",
-          "url": "https://www.infomoney.com.br/mercados/dolar-hoje-abre-estavel-ainda-refletindo-tensoes-entre-estados-unidos-e-cuba/"
-        },
-        {
-          "nome": "BP Money",
-          "url": "https://bpmoney.com.br/mercado/cambio/dolar-hoje-abre-estavel-tensao-eua-cuba/"
-        }
-      ]
-    },
-    {
-      "em": "2026-12-29T12:19:27-03:00",
-      "titulo": "Manhã de pouco movimento",
-      "texto": "O dólar chegou a cair de manhã, mas voltou para perto do valor de ontem. Não há motivo novo confirmado.",
-      "mais": "Lá fora, a moeda americana também anda de lado. O mercado acompanha a reunião da ONU sobre Cuba, marcada para o meio-dia, e espera a ata do banco central dos EUA, que sai amanhã.",
-      "fontes": [
-        {
-          "nome": "InfoMoney",
-          "url": "https://www.infomoney.com.br/mercados/dolar-hoje-abre-estavel-ainda-refletindo-tensoes-entre-estados-unidos-e-cuba/"
-        },
-        {
-          "nome": "InfoMoney",
-          "url": "https://www.infomoney.com.br/mundo/brasil-pede-para-discursar-em-reuniao-de-emergencia-da-onu-sobre-cuba/"
-        }
-      ]
-    },
-    {
-      "em": "2026-12-29T15:20:36-03:00",
-      "titulo": "Dólar anda de lado à tarde",
-      "texto": "O dólar continua quase no mesmo valor de ontem. As contas do governo saíram como previsto e não mexeram no preço.",
-      "mais": "Na ONU, a reunião sobre Cuba teve troca de críticas entre Estados Unidos, Rússia e Brasil. Amanhã é o último pregão do ano, e nesta época o volume de negócios costuma ser menor.",
-      "fontes": [
-        {
-          "nome": "InfoMoney",
-          "url": "https://www.infomoney.com.br/economia/governo-central-tem-deficit-primario-de-r-906-bilhoes-em-novembro/"
-        },
-        {
-          "nome": "InfoMoney",
-          "url": "https://www.infomoney.com.br/mundo/eua-dizem-na-onu-que-nao-permitirao-que-cuba-se-transforme-nos-houthis-do-caribe/"
-        }
-      ]
-    }
-  ]
+  "atualizadoEm": "2026-12-30T07:01:36-03:00"
 }
