@@ -275,7 +275,7 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-30T12:19:13-03:00",
+  "atualizadoEm": "2026-12-30T12:19:16-03:00",
   "analises": [
     {
       "em": "2026-12-30T10:18:40-03:00",
@@ -290,6 +290,22 @@
         {
           "nome": "Forbes",
           "url": "https://forbes.com.br/geral/2026/12/dolar-hoje-moeda-cai-a-r-564-na-ultima-sessao-de-2026-mercado-disputa-ptax/"
+        }
+      ]
+    },
+    {
+      "em": "2026-12-30T12:19:16-03:00",
+      "titulo": "Caged fraco, dólar segue estável",
+      "texto": "O país fechou 12,8 mil vagas formais em novembro, bem abaixo do previsto, mas o dólar segue quase no valor de ontem.",
+      "mais": "De manhã, o preço oscilou bastante com a definição da PTAX de fim de ano e depois se acomodou. O foco da tarde é a ata do banco central dos EUA, às 16h.",
+      "fontes": [
+        {
+          "nome": "Jornal de Brasília",
+          "url": "https://jornaldebrasilia.com.br/noticias/economia/saldo-liquido-de-emprego-formal-e-negativo-em-12-751-vagas-em-novembro-mostra-caged/"
+        },
+        {
+          "nome": "BP Money",
+          "url": "https://bpmoney.com.br/mercado/ibovespa-sobe-no-ultimo-pregao-de-2026-dolar-recua-a-r-567/"
         }
       ]
     }
