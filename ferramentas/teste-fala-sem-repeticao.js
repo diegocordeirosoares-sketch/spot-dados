@@ -24,7 +24,7 @@ if (R) { ok(R('EUA: confiança do consumidor', FRASE) && R('Focus', 'Focus mante
     const J = (r, x) => c.route(r, q => q.fulfill({ contentType: 'application/json', body: JSON.stringify(x) }));
     await J('**/hoje.json*', F); await J('**/diego.json*', D); 
     await c.route(/workers\.dev/, r => { const u = r.request().url(); r.fulfill({ contentType: 'application/json', body: JSON.stringify(/serie/.test(u) ? (/dia=/.test(u) ? { pontos: [] } : { dia: DIA, pontos: pts }) : {}) }); });
-    await J(/awesomeapi/, { USDBRL: { bid: '5.661', create_date: DIA + ' 12:50:00', pctChange: '0.20', low: '5.646', high: '5.677' } }); await c.route(/goatcounter/, r => r.abort());
+    await J(/awesomeapi|workers\.dev\/dolar/, { USDBRL: { bid: '5.661', create_date: DIA + ' 12:50:00', pctChange: '0.20', low: '5.646', high: '5.677' } }); await c.route(/goatcounter/, r => r.abort());
     const p = await c.newPage(); p.on('pageerror', e => { falhas++; console.log('PAGEERR', e.message); }); await p.clock.install({ time: now });
     await p.addInitScript((now) => { const S = (k, v) => localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
       ['spot-inicio-visto', 'spot-apelido-perguntou', 'spot-perfil-perguntou'].forEach(k => S(k, '1')); S('spot-instalar-fechado', '9999999999999'); S('spot-usou', { tour: 1, alerta: 1, menu: 1, calc: 1, vencs: 1 });

@@ -23,7 +23,7 @@ async function abrir(b, alertas, tela, quando) {
   await ctx.route(/workers\.dev/, r => r.fulfill({ contentType: 'application/json', body: '{"dia":"","pontos":[]}' }));
   // o vídeo do áudio que o robô gera (audios/<id>.previa.mp4 na prévia)
   await ctx.route('**/audios/*.mp4', r => r.fulfill({ contentType: 'video/mp4', body: Buffer.alloc(2048) }));
-  await ctx.route(/awesomeapi/, r => r.fulfill({ contentType: 'application/json', body: '{}' }));
+  await ctx.route(/awesomeapi|workers\.dev\/dolar/, r => r.fulfill({ contentType: 'application/json', body: '{}' }));
   const p = await ctx.newPage(); p.on('pageerror', e => { console.log('PAGEERR', e.message); falhas++; });
   await p.clock.install({ time: new Date(quando || '2026-12-14T15:40:00-03:00').getTime() });
   await p.addInitScript(([v, a]) => { if (sessionStorage.getItem('ja')) return; sessionStorage.setItem('ja', '1');

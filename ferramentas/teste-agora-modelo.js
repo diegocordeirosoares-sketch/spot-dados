@@ -40,7 +40,7 @@ const linha = (dia, ate) => { const l = []; for (let m = 540; m <= Math.min(ate,
     const J = (r, x) => ctx.route(r, q => q.fulfill({ contentType: 'application/json', body: JSON.stringify(x) }));
     await J('**/hoje.json*', F); await J('**/diego.json*', D);
     await ctx.route(/workers\.dev/, r => { const u = r.request().url(); r.fulfill({ contentType: 'application/json', body: JSON.stringify(/serie/.test(u) ? (/dia=2026-12-21/.test(u) && manha ? { dia: '2026-12-21', pontos: ontem } : !/dia=/.test(u) && U ? { dia, pontos: hoje } : { dia: '', pontos: [] }) : {}) }); });
-    if (U) await J(/awesomeapi/, { USDBRL: { bid: String(U.valor), create_date: dia + ' ' + o.hora + ':00', pctChange: '-0.40', low: '5.655', high: '5.691' } }); else await ctx.route(/awesomeapi/, r => r.abort());
+    if (U) await J(/awesomeapi|workers\.dev\/dolar/, { USDBRL: { bid: String(U.valor), create_date: dia + ' ' + o.hora + ':00', pctChange: '-0.40', low: '5.655', high: '5.691' } }); else await ctx.route(/awesomeapi|workers\.dev\/dolar/, r => r.abort());
     const p = await ctx.newPage(); p.on('pageerror', e => { falhas++; console.log('PAGEERR', e.message); });
     await p.clock.install({ time: now });
     await p.addInitScript(([o, now, FOTO]) => { if (o.nativo) window.SPOT_NATIVO = o.nativo; if (sessionStorage.getItem('ja')) return; sessionStorage.setItem('ja', '1'); const S = (k, v) => localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));

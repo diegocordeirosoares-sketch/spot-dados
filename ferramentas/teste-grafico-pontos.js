@@ -33,7 +33,7 @@ const ORDEM = { prox: '2026-12-25', dias: [] };
     const J = (r, x) => ctx.route(r, q => q.fulfill({ contentType: 'application/json', body: JSON.stringify(x) }));
     await J('**/hoje.json*', F); await J('**/diego.json*', D);
     await ctx.route(/workers\.dev/, r => r.fulfill({ contentType: 'application/json', body: /serie(\?|$)/.test(r.request().url()) && !/dia=/.test(r.request().url()) ? JSON.stringify({ dia: DIA, pontos }) : '{"dia":"","pontos":[]}' }));
-    await J(/awesomeapi/, { USDBRL: { bid: String(U.valor), create_date: DIA + ' ' + hora + ':00', pctChange: ((U.valor / BASE - 1) * 100).toFixed(2), low: o.queda ? '5.638' : '5.655', high: o.queda ? '5.6565' : '5.691' } });
+    await J(/awesomeapi|workers\.dev\/dolar/, { USDBRL: { bid: String(U.valor), create_date: DIA + ' ' + hora + ':00', pctChange: ((U.valor / BASE - 1) * 100).toFixed(2), low: o.queda ? '5.638' : '5.655', high: o.queda ? '5.6565' : '5.691' } });
     const p = await ctx.newPage(); p.on('pageerror', e => { falhas++; console.log('PAGEERR', e.message); });
     await p.clock.install({ time: now });
     await p.addInitScript(([o, now, ORDEM]) => { if (sessionStorage.getItem('ja')) return; sessionStorage.setItem('ja', '1'); const L = localStorage, S = (k, v) => L.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));

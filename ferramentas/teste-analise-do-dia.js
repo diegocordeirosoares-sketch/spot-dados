@@ -35,7 +35,7 @@ const ptsDe = (dia, ate) => SER[dia].filter(x => x[0] <= ate).map(x => ({ em: di
     const J = (r, x) => ctx.route(r, q => q.fulfill({ contentType: 'application/json', body: JSON.stringify(x) }));
     await J('**/hoje.json*', H); await J('**/diego.json*', D);
     await ctx.route(/workers\.dev/, r => r.fulfill({ contentType: 'application/json', body: /serie(\?|$)/.test(r.request().url()) && !/dia=/.test(r.request().url()) && U ? JSON.stringify({ dia, pontos }) : '{"dia":"","pontos":[]}' }));
-    await ctx.route(/awesomeapi/, r => U ? r.fulfill({ contentType: 'application/json', body: JSON.stringify({ USDBRL: { bid: String(U.valor), create_date: dia + ' ' + U.em.slice(11, 19), pctChange: ((U.valor / BASE[dia] - 1) * 100).toFixed(2), low: String(Math.min(...pontos.map(x => x.valor))), high: String(Math.max(...pontos.map(x => x.valor))) } }) }) : r.abort());
+    await ctx.route(/awesomeapi|workers\.dev\/dolar/, r => U ? r.fulfill({ contentType: 'application/json', body: JSON.stringify({ USDBRL: { bid: String(U.valor), create_date: dia + ' ' + U.em.slice(11, 19), pctChange: ((U.valor / BASE[dia] - 1) * 100).toFixed(2), low: String(Math.min(...pontos.map(x => x.valor))), high: String(Math.max(...pontos.map(x => x.valor))) } }) }) : r.abort());
     const p = await ctx.newPage(); p.on('pageerror', e => { falhas++; console.log('PAGEERR', e.stack.slice(0, 400)); });
     await p.clock.install({ time: now });
     await p.addInitScript(now => { if (sessionStorage.getItem('ja')) return; sessionStorage.setItem('ja', '1'); const S = (k, v) => localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));

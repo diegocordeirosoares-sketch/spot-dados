@@ -1044,10 +1044,13 @@ nav .mais5{justify-content:flex-end;padding-bottom:7px;color:var(--t)}.mais5 b{w
 .e5k:not(.soa) #mo9{font-size:22px!important;font-weight:500;color:#B2BFD6;letter-spacing:0;margin-right:6px;align-self:flex-start;line-height:22px;margin-top:7px}
 .kt5 b{font-weight:500}.e5k:not(.soa) .zl b{font-weight:500;font-size:16px}.e5k:not(.soa) #pr{font-size:24px!important;font-weight:550!important}.kq5 b{font-weight:550}
 /* letra de terminal só em dado: par, data, hora e eixo */
-.e5k :is(.zc1>span,.zc1 time,.sov text,.so1 #sog text,#prx>b,#mot>b:not(.fr5)){font-family:"Plex Mono",ui-monospace,monospace;font-weight:400;letter-spacing:-.03em}
-.e5k :is(.zc1>span,.zc1 time){font-size:12.5px!important}.e5k #sog text{font-size:11.5px}.e5k #mot>b:not(.fr5){font-size:14.5px}.e5k #prx>b{font-size:13.5px}
+.e5k :is(.zc1>span,.zc1 time,.sov text:not(.le9 *),.so1 #sog text:not(.le9 *),#prx>b,#mot>b:not(.fr5)){font-family:"Plex Mono",ui-monospace,monospace;font-weight:400;letter-spacing:-.03em}
+.e5k :is(.zc1>span,.zc1 time){font-size:12.5px!important}.e5k #sog text:not(.le9 *){font-size:11.5px}.e5k #mot>b:not(.fr5){font-size:14.5px}.e5k #prx>b{font-size:13.5px}
 /* na barra, só a aba aberta fica no branco */
 .e5 nav .mais5>span{color:#B2BFD6}
 /* quem só acompanha: as bandeiras viram textura, sem brigar com a linha e o alerta */
 .e5k.soa .zh{background:linear-gradient(175deg,#1B2D52,#121E38)!important}:host .e5k.soa .foto{opacity:.1;filter:saturate(.45)}
 @media(max-width:399px){.kq5 button{padding-left:14px;padding-right:12px}}@media(max-width:340px){.kq5 button{padding-left:9px;padding-right:8px}}
+/* 30/12: hoje ou desde a anotação, no botão ao lado da taxa de quem tem valor */
+.e5k .zc2 .pv8{height:28px;margin:0 0 0 10px;padding:0 10px 0 12px;gap:6px;border-radius:14px;background:#16233E;font-size:14px;line-height:18px;flex:none}.pv8[hidden],.soa .pv8{display:none!important}.pv8:after{inset:-8px -6px}
+@media(max-width:340px){.e5k .zc2 .pv8{margin-left:6px;padding:0 8px 0 9px;font-size:13px}.e5k:not(.soa) #vr{margin-left:7px;font-size:14px}}

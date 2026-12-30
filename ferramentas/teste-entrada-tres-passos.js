@@ -20,7 +20,7 @@ const base = { 'spot-vencs': [PAG], 'spot-perfil': { quem: 'empresa', lado: 'pag
     const ctx = await b.newContext({ viewport: tela || { width: 393, height: 759 }, isMobile: true, hasTouch: true, serviceWorkers: 'block', deviceScaleFactor: FOTOS ? 2 : 1, reducedMotion: op.calmo ? 'reduce' : 'no-preference' });
     await ctx.route('**/hoje.json*', r => r.fulfill(json(FIX)));
     await ctx.route(/workers\.dev/, r => { const u = r.request().url(), k = /\/conta\/(\w+)/.exec(u); if (k && op.conta && op.conta[k[1]]) return r.fulfill(json(op.conta[k[1]])); return r.fulfill(json(/serie(\?|$)/.test(u) && !/dia=/.test(u) ? SER : { dia: '', pontos: [] })); });
-    await ctx.route(/awesomeapi/, r => r.fulfill(json({}))); await ctx.route(/goatcounter/, r => r.fulfill({ status: 204, body: '' }));
+    await ctx.route(/awesomeapi|workers\.dev\/dolar/, r => r.fulfill(json({}))); await ctx.route(/goatcounter/, r => r.fulfill({ status: 204, body: '' }));
     await ctx.route('**/lib/spot-entrada.js*', r => r.fulfill({ contentType: 'text/javascript', body: NOVO }));
     if (!op.abertura || op.sem3d) await ctx.route('**/spot3d-motor.js*', r => r.abort());
     await ctx.route(/lib\/avisos\.js/, r => r.fulfill({ contentType: 'text/javascript', body: `(function(){var st=${JSON.stringify(op.avisos || 'pode')};window.PEDIDOS=[];window.SpotNativo={pedir:function(n,x){PEDIDOS.push([n,x&&x.lembrete]);return Promise.resolve({ok:true})}};

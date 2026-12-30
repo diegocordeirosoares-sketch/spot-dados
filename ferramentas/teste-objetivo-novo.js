@@ -19,7 +19,7 @@ async function abrir(b, vencs, alertas, tela, op) {
   let SER = { dia: '2026-12-14', pontos: [] }; for (let m = 0; m <= 400; m += 5) SER.pontos.push({ em: new Date(Date.parse('2026-12-14T09:00:00-03:00') + m * 60000).toISOString(), valor: +(5.771 - 0.02 * Math.sin(m / 60)).toFixed(4) });
   if (op.semSerie) SER = { dia: '', pontos: [] };
   await ctx.route(/workers\.dev/, r => { const u = r.request().url(); if (/serie(\?|$)/.test(u) && !/dia=/.test(u)) return r.fulfill({ contentType: 'application/json', body: JSON.stringify(SER) }); return r.fulfill({ contentType: 'application/json', body: '{"dia":"","pontos":[]}' }); });
-  await ctx.route(/awesomeapi/, r => r.fulfill({ contentType: 'application/json', body: '{}' }));
+  await ctx.route(/awesomeapi|workers\.dev\/dolar/, r => r.fulfill({ contentType: 'application/json', body: '{}' }));
   const p = await ctx.newPage(); p.on('pageerror', e => { console.log('PAGEERR', e.message); falhas++; });
   await p.clock.install({ time: new Date(op.agora || '2026-12-14T15:40:00-03:00').getTime() });
   await p.addInitScript(([v, a]) => { if (sessionStorage.getItem('ja')) return; sessionStorage.setItem('ja', '1');

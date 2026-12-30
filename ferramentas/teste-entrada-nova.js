@@ -18,7 +18,7 @@ const nova = /lib\/entrada-nova\.js/.test(fs.readFileSync(path.join(RAIZ, 'app-p
     const ctx = await b.newContext({ viewport: tela || { width: 393, height: 759 }, isMobile: true, hasTouch: true, serviceWorkers: 'block', deviceScaleFactor: FOTOS ? 2 : 1 });
     await ctx.route('**/hoje.json*', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(FIX) }));
     await ctx.route(/workers\.dev/, r => { const u = r.request().url(); return r.fulfill({ contentType: 'application/json', body: /serie(\?|$)/.test(u) && !/dia=/.test(u) ? JSON.stringify(SER) : '{"dia":"","pontos":[]}' }); });
-    await ctx.route(/awesomeapi/, r => r.fulfill({ contentType: 'application/json', body: '{}' }));
+    await ctx.route(/awesomeapi|workers\.dev\/dolar/, r => r.fulfill({ contentType: 'application/json', body: '{}' }));
     await ctx.route(/goatcounter/, r => r.fulfill({ status: 204, body: '' }));
     // avisos do celular e a ponte do iPhone de mentira: guardam o que foi pedido
     await ctx.route(/lib\/avisos\.js/, r => r.fulfill({ contentType: 'text/javascript', body: `(function(){var st=${JSON.stringify(op.avisos || 'pode')};window.PEDIDOS=[];window.SpotNativo={pedir:function(n,x){PEDIDOS.push([n,x&&x.lembrete]);return Promise.resolve({ok:true})}};

@@ -20,7 +20,7 @@ async function abrir(b, dia, tela, larga) {
   const ctx = await b.newContext({ viewport: tela, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
   for (const n of ['hoje', 'diego']) await ctx.route('**/' + n + '.json*', r => r.fulfill({ contentType: 'application/json', body: fs.readFileSync(path.join(FIX, n + '-' + dia + '.json')) }));
   await ctx.route(/workers\.dev/, r => r.fulfill({ contentType: 'application/json', body: '{"dia":"","pontos":[]}' }));
-  await ctx.route(/awesomeapi/, r => r.fulfill({ contentType: 'application/json', body: '{}' }));
+  await ctx.route(/awesomeapi|workers\.dev\/dolar/, r => r.fulfill({ contentType: 'application/json', body: '{}' }));
   const p = await ctx.newPage(); p.on('pageerror', e => ok(false, 'erro na página: ' + e.message));
   await p.clock.install({ time: new Date(dia + 'T18:36:00-03:00') });
   await p.addInitScript(() => { navigator.canShare = () => true; navigator.share = () => Promise.resolve(); // como no iPhone, que envia as imagens juntas
