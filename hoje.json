@@ -70,7 +70,12 @@
       "tipo": "dados-br",
       "titulo": "Contas públicas de novembro",
       "descricao": "Resultado primário do setor público consolidado, divulgado pelo Banco Central.",
-      "fonte": "Banco Central"
+      "fonte": "Banco Central",
+      "resultado": {
+        "frase": "Déficit de R$ 12,4 bilhões em novembro, pior que a previsão de R$ 8,2 bilhões. Dívida bruta sobe a 83,6% do PIB.",
+        "em": "2026-12-30T10:05:00-03:00",
+        "fonte": "Banco Central, via InfoMoney"
+      }
     },
     {
       "id": "a2",
@@ -247,5 +252,5 @@
     }
   ],
   "observacoes": [],
-  "atualizadoEm": "2026-12-30T09:05:51-03:00"
+  "atualizadoEm": "2026-12-30T10:18:11-03:00"
 }
