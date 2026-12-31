@@ -6488,7 +6488,7 @@
       (ed ? '<button type="button" class="fa3-leve al-tirar" data-tirar-alerta="' + editar + '">Tirar este alerta</button>' : '<button type="button" class="fa3-leve" data-fechar>Agora não</button>') +
       (outros.length ? '<div class="fa3-lista"><p class="fa3-rot">' + (ed ? 'Outros alertas' : 'Seus alertas') + '</p>' + outros.map(function (x) { var i = ja.indexOf(x); return '<div class="fa3-li"><span>' + (x.dir === 'acima' ? 'Subir até' : 'Cair até') + ' <b>R$ ' + F.num(x.valor, 3) + '</b></span><button type="button" data-tirar-alerta="' + i + '">Tirar</button></div>'; }).join('') + '</div>' : '') +
       (ed && ja.length < MAX_AVISOS ? '<button type="button" class="fa3-link" data-fa3-novo>Anotar outro alerta</button>' : '') +
-      '<p class="fa3-nota">' + (A && A.situacao() === 'pode' && A.ligado() ? 'Com o app fechado, o aviso chega em até 5 minutos, nos dias úteis das 9h às 18h30.' : 'O $pot avisa com o app aberto ou quando você volta para ele.') + '</p>' +
+      '<p class="fa3-nota">' + (A && A.situacao() === 'pode' && A.ligado() ? 'Com o app fechado, o aviso chega em cerca de 1 minuto, nos dias úteis das 9h às 18h30.' : 'O $pot avisa com o app aberto ou quando você volta para ele.') + '</p>' +
       '</div>', true, 'clara');
     f.classList.add('fa3-folha');
     spotVivo(f.querySelector('.fa3-spot svg'), 'fa3-');
@@ -6563,7 +6563,7 @@
       '<p class="alerta-msg" id="alerta-msg" role="status" aria-live="polite"></p>' +
       '<button class="folha-ok" type="button" id="alerta-criar">' + (ed ? 'Salvar alerta' : 'Criar aviso de preço') + '</button>' +
       (ed ? '<button class="folha-leve al-tirar" type="button" data-tirar-alerta="' + editar + '">Tirar este alerta</button>' : '') +
-      '<p class="folha-nota">' + (A && A.situacao() === 'pode' ? 'Com o app fechado, o aviso chega em até 5 minutos, nos dias úteis das 9h às 18h30.' : 'O $pot avisa com o app aberto ou quando você volta para ele.') + '</p></div>' +
+      '<p class="folha-nota">' + (A && A.situacao() === 'pode' ? 'Com o app fechado, o aviso chega em cerca de 1 minuto, nos dias úteis das 9h às 18h30.' : 'O $pot avisa com o app aberto ou quando você volta para ele.') + '</p></div>' +
       (histAlertas().length ? '<div class="ilha">' + histHTML() + '</div>' : ''), true, 'clara');
     spotVivo(f.querySelector('.fc-spot svg'), 'fa-');
     marcarAlertas(true);
