@@ -4947,8 +4947,8 @@
     if (alto) {
       var it0 = alto.it, fc = alto.fc, ev = alto.ev, ft = null; try { ft = fotoDaChave(it0.y.chave); } catch (z) {} o.foto = (ft && ft.url) || 'imagens/atalho-nota.jpg';
       if (fc) {
-        var fr = fraseFechamento(it0.ln.t), mc = partesC(fr), sobe = fc.cor === 'up', cai = fc.cor === 'dn';
-        o.a = 'O dólar ' + (hj ? 'hoje ' : '') + (sobe || cai ? 'fechou em <em class="' + (sobe ? 'U">ALTA' : 'D">QUEDA') + '</em>' : 'fechou <em>ESTÁVEL</em>');
+        var fr = fraseFechamento(it0.ln.t), mc = partesC(fr), sobe = fc.cor === 'up', cai = fc.cor === 'dn', lado = Math.abs(parseFloat(String(fc.num).replace(/[^\d,.]/g, '').replace(',', '.'))) <= .3; // a mesma faixa do $pot (±0,30%), para Notícias não dizer QUEDA quando a Agora diz DE LADO
+        o.a = 'O dólar ' + (hj ? 'hoje ' : '') + (lado ? 'fechou <em>DE LADO</em>' : sobe || cai ? 'fechou em <em class="' + (sobe ? 'U">ALTA' : 'D">QUEDA') + '</em>' : 'fechou <em>ESTÁVEL</em>');
         o.h = esc(mc[0] || 'Fechou em R$ ' + String(fc.cotacao).replace(/^R\$\s*/, '')); o.p = esc(mc[1]);
         q = '<section class="pc-q"><div class="pc-d3"><div><small>Fechou em</small><b>' + esc(fc.cotacao) + '</b></div>' + (fc.ontem ? '<div><small>Na véspera</small><b>' + esc(fc.ontem) + '</b></div>' : '') + '<div><small>Variação</small><b class="' + fc.cor + '">' + esc(triVar(fc.num, fc.cor)) + '</b></div></div><div class="pc-bts">' + btC('livro', 'Ler o fechamento', at(it0)) + '</div></section>';
       } else if (ev) {

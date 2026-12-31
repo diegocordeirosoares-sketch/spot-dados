@@ -28,9 +28,9 @@ const MOMENTOS = {
   meio: { N: [/^Destaque do dia, às 9h45 Desemprego \(Pnad\) 5,0%, como o esperado\. É a menor taxa/, ['Hoje']], A: [[/^Previsto para as 9h, ainda não chegou Contas do Governo Central/, /Ano-Novo/], ['Ainda hoje', 'Na semana'], ['Fechamento do dólar', 'Caged']] },
   tarde: { N: [/^Destaque do dia, às 9h45 Desemprego \(Pnad\) 5,0%/, ['Hoje']], A: [[/^Próximo, em 1h00 Fechamento do dólar às 17h/, /Ano-Novo/], ['Na semana', 'Mais adiante'], ['Caged', 'Martin Luther King', 'Juros: Copom e Fed', 'Juros da Europa']] },
   noite28: { N: [/^O dólar hoje fechou em ALTA Dólar interrompe.* Fechou em R\$ 5,680 Na véspera R\$ 5,649 Variação ▲ 0,55%/, ['Hoje']], A: [[/^Próximo, em 4h30 · China Varejo, indústria e desemprego às 23h /, /Ano-Novo/], ['Ainda hoje', 'Amanhã, 29/12', 'Na semana'], ['Balança comercial', 'IGP-M', 'Desemprego', 'Caged']] },
-  fecha21: { N: [/^O dólar hoje fechou em QUEDA .*Fechou em R\$ 5,656 .*▼ 0,06%/, ['Hoje']], A: [[/^Próximo, na quarta, 23\/12 Inflação nos EUA \(PCE\) e IPCA-15$/, /^dez 25 sexta Natal/], ['Ainda hoje'], ['Índice de atividade nacional']] },
+  fecha21: { N: [/^O dólar hoje fechou DE LADO .*Fechou em R\$ 5,656 .*▼ 0,06%/, ['Hoje']], A: [[/^Próximo, na quarta, 23\/12 Inflação nos EUA \(PCE\) e IPCA-15$/, /^dez 25 sexta Natal/], ['Ainda hoje'], ['Índice de atividade nacional']] },
   meio21: { N: [/^Destaque do dia, às 8h55 Boletim Focus/, ['Hoje']], A: [[/^Próximo, em 35 min Balança comercial semanal às 15h/, /Natal/], ['Ainda hoje', 'Na semana'], ['Índice de atividade', 'Confiança do consumidor', 'Fechamento do dólar', 'Inflação nos EUA']] },
-  dom27: { N: [/^O dólar fechou em QUEDA .*Fechou em R\$ 5,649/, ['Na quarta']], A: [[/^Próximo feriado, em 5 dias Ano-Novo, sexta, 01\/01 Sem câmbio no Brasil e lá fora\. Ver no calendário$/], ['Mais adiante'], ['Martin Luther King', 'Juros: Copom e Fed', 'Juros da Europa']] }
+  dom27: { N: [/^O dólar fechou DE LADO .*Fechou em R\$ 5,649/, ['Na quarta']], A: [[/^Próximo feriado, em 5 dias Ano-Novo, sexta, 01\/01 Sem câmbio no Brasil e lá fora\. Ver no calendário$/], ['Mais adiante'], ['Martin Luther King', 'Juros: Copom e Fed', 'Juros da Europa']] }
 };
 const nomes = l => l.map(x => x.replace(/ (?:\d+h\d\d|passou).*/i, '').toLowerCase()), igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 (async () => {
