@@ -2,25 +2,24 @@
 // o número do $pot é a conta dos pontos azuis de Notícias, igual na Agora, no Plano e na tela larga; abrir uma coisa tira só ela; fechar e abrir o app não zera.
 // E a vida dele: os gestos mexem o corpo, assentam no lugar, o desenho não perde peça e quem pede menos movimento vê ele parado.
 // Uso: servidor em http://localhost:8765 e node ferramentas/teste-spot-vida.js
-const { chromium } = require('playwright'), { abrir } = require('./agora-nova-cenario.js');
+const { chromium } = require('playwright'), { abrir, aba } = require('./agora-nova-cenario.js');
 let falhas = 0; const ok = (c, m) => { console.log((c ? 'ok    ' : 'FALHA ') + m); if (!c) falhas++; };
 const O = { nome: 'Diego', conta: true, alertas: [5.6], foto: 1, espera: 2500 };
 // n = Agora, w = $pot de Notícias, pontos = pontos azuis de Notícias, l = tela larga
 const le = p => p.evaluate(() => { const r = document.querySelector('#ag5').shadowRoot, L = r.querySelector('#larga'), t = e => e && !e.hidden ? e.textContent : '';
   return { n: t(r.querySelector('#sp .n5')), plano: t(r.querySelector('.sp3 .n5')), w: t(document.querySelector('.spot-n')), l: L.shadowRoot ? t(L.shadowRoot.querySelector('.sp .n5')) : '', pontos: document.querySelectorAll('#p-mesa .nv').length }; });
-const aba = async (p, i) => { await p.evaluate(i => document.querySelector('#ag5').shadowRoot.querySelectorAll('#nav button')[i].click(), i); await p.waitForTimeout(900); };
 const S = (p, f) => p.evaluate(`(()=>{const r=document.querySelector('#ag5').shadowRoot,q=s=>r.querySelector(s);${f}})()`);
 const volta = async p => { await p.reload(); await p.waitForFunction(() => document.body.classList.contains('ag5')); await p.waitForTimeout(2500); };
-const guarda = (p, deixa) => p.evaluate(deixa => { const k = [...document.querySelectorAll('#p-mesa .nv')].map(e => { const x = e.closest('[data-mesa-item],[data-midia]'); return x.dataset.mesaItem || 'md:' + x.dataset.midia; }); const ja = (JSON.parse(localStorage.getItem('spot-mesa-abertos')) || {}).k || []; localStorage.setItem('spot-mesa-abertos', JSON.stringify({ dia: '2026-12-21', k: ja.concat(k.slice(deixa)) })); }, deixa);
+const guarda = (p, deixa) => p.evaluate(deixa => { const k = [...document.querySelectorAll('#p-mesa .nv')].map(e => { const x = e.closest('[data-mesa-item],[data-midia]') || e.closest('.pc-nt').querySelector('[data-mesa-item]') /* 31/12: a bolinha do destaque fica no quadro dele */; return x.dataset.mesaItem || 'md:' + x.dataset.midia; }); const ja = (JSON.parse(localStorage.getItem('spot-mesa-abertos')) || {}).k || []; localStorage.setItem('spot-mesa-abertos', JSON.stringify({ dia: '2026-12-21', k: ja.concat(k.slice(deixa)) })); }, deixa);
 (async () => {
   const b = await chromium.launch();
   const numero = async () => {
     const { p, ctx } = await abrir(b, [402, 874], O); let x = await le(p); const n0 = x.pontos;
     ok(n0 > 1 && x.n === String(n0) && x.w === x.n, `Agora: o número do $pot (${x.n}) é a conta dos pontos azuis de Notícias (${n0})`);
-    await aba(p, 4); x = await le(p); ok(x.plano === String(n0), `Plano: o mesmo número (${x.plano})`); await aba(p, 0);
-    const c = await S(p, "const a=q('#sp .n5').getBoundingClientRect(),z=q('#sp-visor')||q('#sp svg'),g=q('#pr').getBoundingClientRect();return{l:a.left,r:a.right,pr:g.right,w:a.width,fs:parseFloat(getComputedStyle(q('#sp .n5')).fontSize)}");
-    ok(c.w >= 16 && c.r <= 402 && c.l > c.pr, `o número tem tamanho para ler (${c.w}px) e não encosta na taxa`);
-    await S(p, "q('#ler').click()"); await p.waitForTimeout(1200); x = await le(p); ok(x.n === String(n0 - 1) && x.pontos === n0 - 1, `tocou em Ler: sai só o que foi lido (${x.n})`);
+    await aba(p, 'Plano'); x = await le(p); ok(x.plano === String(n0), `Plano: o mesmo número (${x.plano})`); await aba(p, 'Agora');
+    const c = await S(p, "const a=q('#sp .n5').getBoundingClientRect(),z=q('#sp-visor')||q('#sp svg'),g=q('#cola b').getBoundingClientRect();return{l:a.left,r:a.right,pr:g.right,w:a.width,fs:parseFloat(getComputedStyle(q('#sp .n5')).fontSize)}");
+    ok(c.w >= 16 && c.r <= 402 && c.l > c.pr, `o número tem tamanho para ler (${c.w}px) e não encosta no nome`);
+    await p.locator('#cxd').click(); await p.waitForTimeout(900); await p.locator('#oul').click(); await p.waitForTimeout(1200); x = await le(p); ok(x.n === String(n0 - 1) && x.pontos === n0 - 1, `leu o texto da Abertura: sai só o que foi lido (${x.n})`);
     await volta(p); x = await le(p); ok(x.n === String(n0 - 1) && x.pontos === n0 - 1, `fechou e abriu de novo: o número não zera (${x.n}, ${x.pontos} pontos)`);
     await guarda(p, 2); await volta(p); await S(p, "q('#sp').click()"); await p.waitForTimeout(1500);
     let v = await p.evaluate(() => { const e = document.querySelector('#p-mesa .nv').getBoundingClientRect(); return e.width > 0 && e.top > 0 && e.bottom < innerHeight; }); ok(v, 'com 2 novidades, tocar no $pot leva a Notícias com a primeira à vista');

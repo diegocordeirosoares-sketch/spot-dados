@@ -154,9 +154,9 @@ q.poe($('cme'),`<section class="c-q c-fal"><img src="${IMG}diego.jpg" alt=""><di
 const medidas=()=>{if(!on||ABA!=0&&ABA!=4)return;const g=cl.querySelector('.gv'),m=ABA?$('cme').querySelector('.c-q'):$('cgr'),y0=cl.scrollTop,a=cl.getBoundingClientRect().top,r=m.getBoundingClientRect(),H=Math.max(116,Math.round(r.top-a+y0+r.height*.5)),W=cl.clientWidth;if(g.h9!=H||g.w9!=W){g.h9=H;g.w9=W;g.style.height=H+'px';g.firstChild.innerHTML=LINHAS(W,H);g.querySelector('.fr').style.top=H-318+'px'}
 const n=$('cnt').getBoundingClientRect(),b=$('crib');b.hidden=!!ABA;b.style.top=n.top-a+y0+4+'px';b.style.height=Math.max(20,n.height-6)+'px';
 const c0=getComputedStyle(cl).paddingBottom;cl.classList.toggle('rola',cl.scrollHeight>cl.clientHeight+2)};
-/* a manchete cabe em três linhas, e o texto usa as que sobram; o resto abre em Notícias */
+/* a manchete cabe em três linhas; o texto aparece inteiro enquanto o gráfico não aperta (até cinco linhas) e, sem altura, o resto abre em Notícias */
 const manchete=()=>{q.poe($('cst'),cabeca());q.poe($('ch1'),limpo(semRede()?'Você está sem internet':D.tit||'O que mexe com o dólar hoje'));q.poe($('ctx'),limpo(semRede()?'Quando a conexão voltar, eu atualizo sozinho.':D.txt||''));$('cnt').setAttribute('aria-label',$('cst').textContent+'. '+$('ch1').textContent+'. Abrir as notícias do dia')};
-const cabe=()=>{if(!on||ABA)return;const h=$('ch1'),t=$('ctx');h.style.fontSize='';t.style.webkitLineClamp='';const g=$('cg'),cheio=()=>cl.scrollHeight>cl.clientHeight+1;for(let l=3;cheio()&&l>1;l--)t.style.webkitLineClamp=l-1;if(cheio())h.style.fontSize='24px'};
+const cabe=()=>{if(!on||ABA)return;const h=$('ch1'),t=$('ctx');h.style.fontSize='';t.style.webkitLineClamp='';const g=$('cg'),cheio=()=>cl.scrollHeight>cl.clientHeight+1;let l=5;t.style.webkitLineClamp=l;while(l>1&&(cheio()||l>3&&g.clientHeight<110))t.style.webkitLineClamp=--l;if(cheio())h.style.fontSize='24px'};
 /* ---------- o botão Abertura / Fechamento ---------- */
 const tipo=()=>{const a=D.audio,e=D.exp;return e&&e.fe||a&&/fech/i.test(a.tit+a.nome)?'Fechamento':'Abertura'},temAb=()=>!!(D.audio||D.exp||D.video),
 botao=()=>{const s=q.som,t=!s.paused,b=$('cxd'),n=tipo(),h=t||s.currentTime>1&&!q.ouviu()?PAU(19):'';b.classList.toggle('toca',t);const f=t?`<i class="i">${PAU(19)}</i><span>${n}</span><u><b style="width:${(s.currentTime/q.DUR*100).toFixed(1)}%"></b></u>`:`<i class="i">${k('ab')}</i><span>${n}</span>${D.viu||!temAb()?'':'<em></em>'}`;if(b.f9!==f){b.f9=f;const c=b.querySelector('canvas');b.innerHTML=f;if(c)b.append(c)}b.setAttribute('aria-label',t?'Pausar o áudio':n+': ouvir e ler'+(D.viu?'':', ainda não aberto'))};
@@ -175,6 +175,6 @@ const casaSp=$('sp').parentNode,depoisSp=$('sp').nextSibling;
 const liga=()=>{const v=quer()&&!casca.classList.contains('larga')&&!casca.classList.contains('fora');if(v===on)return on;on=v;casca.classList.toggle('claro',v);pagina(v);if(v)$('clsp').append($('sp'));else casaSp.insertBefore($('sp'),depoisSp&&depoisSp.parentNode===casaSp?depoisSp:null);if(!v&&(ABA==4||ABA==5))setTimeout(()=>q.vaiAba(0));pinta();return on};
 new ResizeObserver(()=>{if(on)requestAnimationFrame(()=>{cabe();desenha();medidas()})}).observe(cl);new ResizeObserver(()=>on&&requestAnimationFrame(medidas)).observe($('cag'));
 document.fonts.ready.then(()=>pinta());
-return{liga,on:()=>on,pinta,aba,luz,paraLuz,fala,cala,linha:()=>{desenha();if(dedo<0)objetivo()},botao,qual:()=>ABA,periodo:()=>per}}
+return{liga,on:()=>on,pinta,aba,luz,paraLuz,fala,cala,linha:()=>{desenha();if(dedo<0)objetivo()},botao,volta:()=>{tocou=ab=0;if(dedo<0)pinta()},qual:()=>ABA,periodo:()=>per}}
 window.SpotClaro={monta,quer,X,k,qi,REDE,TRI,PAU,ICO,LINHAS,ouveVoz,pintaLuz};
 })();
