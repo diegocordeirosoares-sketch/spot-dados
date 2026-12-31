@@ -16,7 +16,7 @@ const guarda = (p, deixa) => p.evaluate(deixa => { const k = [...document.queryS
   const numero = async () => {
     const { p, ctx } = await abrir(b, [402, 874], O); let x = await le(p); const n0 = x.pontos;
     ok(n0 > 1 && x.n === String(n0) && x.w === x.n, `Agora: o número do $pot (${x.n}) é a conta dos pontos azuis de Notícias (${n0})`);
-    await aba(p, 'Plano'); x = await le(p); ok(x.plano === String(n0), `Plano: o mesmo número (${x.plano})`); await aba(p, 'Agora');
+    await aba(p, 'Plano'); x = await le(p); ok(x.plano === String(n0), `Plano: o mesmo número (${x.plano})`); ok(await S(p, "return !!q('.sp3 [id$=antenna]').querySelector('path[stroke]').getBoundingClientRect().width&&!q('.sp3 .spot-antena-cot')"), 'Plano: o $pot tem o cifrão na antena'); await aba(p, 'Agora');
     const c = await S(p, "const a=q('#sp .n5').getBoundingClientRect(),z=q('#sp-visor')||q('#sp svg'),g=q('#cola b').getBoundingClientRect();return{l:a.left,r:a.right,pr:g.right,w:a.width,fs:parseFloat(getComputedStyle(q('#sp .n5')).fontSize)}");
     ok(c.w >= 16 && c.r <= 402 && c.l > c.pr, `o número tem tamanho para ler (${c.w}px) e não encosta no nome`);
     await p.locator('#cxd').click(); await p.waitForTimeout(900); await p.locator('#oul').click(); await p.waitForTimeout(1200); x = await le(p); ok(x.n === String(n0 - 1) && x.pontos === n0 - 1, `leu o texto da Abertura: sai só o que foi lido (${x.n})`);
