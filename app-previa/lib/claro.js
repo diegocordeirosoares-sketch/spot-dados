@@ -140,7 +140,7 @@ acao=(i,t,b,ky,c,s)=>`<button type="button" class="ln" data-k="${ky}">${qi(i)}<s
 alerta=()=>{const n=D.alertas.length;return MM().t&&n<2?acao('sino','Chegou em '+n3(q.alerta),'Falar','falar','c-am'):!q.AL()?acao('sino','Alerta de preço','Criar alerta','alerta','c-am'):n>1?acao('sino',n+' alertas marcados','Ver','alertas','c-am'):acao('sino','Alerta em '+n3(q.alerta),'Mudar','alerta','c-am')};
 const lista=()=>{const L=[],pc=q.CPR.length?q.RC():null;
 if(MM().pe&&T().v)L.push(acao('ok','Hoje é o dia '+(q.CB=='viagem'?'da viagem':q.RECEBE?'do recebimento':'do pagamento'),q.RECEBE?'Já recebi':'Já fiz','fiz','c-az'));
-if(!T().v)L.push(D.quer=='recebe'?acao('nota','Qual é o seu objetivo?','Contar','primeiro'):D.quer=='paga'?acao('mala','Qual é o seu objetivo?','Contar','primeiro'):acao('mala','Vai precisar ou receber dólar?','Pôr valor','primeiro'));
+if(!T().v)L.push(acao(D.quer=='recebe'?'nota':'mala','Qual é o seu objetivo?','Contar','primeiro'));
 else if(!q.LADO&&!q.SEMO)L.push(acao('mala','Qual é o seu objetivo?','Contar','primeiro'));
 if(T().v)pc?L.push(linha('parte',q.RECEBE?'Já recebi parte':'Já tenho parte',usd(pc.usd),{k:'partes'}),linha('media',q.RECEBE?'Meu dólar recebido':'Meu dólar médio',n3(pc.medio),{k:'media'})):L.push(acao('parte',q.RECEBE?'Já recebi parte':'Já tenho parte','Anotar','anotar'));
 L.push(alerta());q.poe($('cli'),L.join(''))};

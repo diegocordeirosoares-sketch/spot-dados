@@ -9261,6 +9261,8 @@
   function assuntosLemb() {
     var A = window.SpotAvisos, g = regLemb(), hoje = hojeBR(), st = A ? A.situacao() : 'nao', r = [];
     if (A && !A.ligado() && (st === 'pode' || (st === 'bloqueado' && A.nativo))) r.push('avisos');
+    // 31/12 (Diego): a entrada só pede o lado e o alerta; o objetivo, o valor e o dia o $pot chama aos poucos
+    if (emClaro()) { var c9 = contaDoTopo(), p9 = perfil() || {}; if (p9.lado !== 'acompanha') { if (!c9 || !c9.valor) r.push('objetivo'); else if (c9.id && !c9.venc && !c9.data) r.push('dia'); } }
     if (!alertas().length) r.push('alerta');
     if (window.SpotPerfil && faltaNoPerfil().length) r.push('perfil');
     return r.filter(function (k) { return !(g.ate[k] > hoje); }).sort(function (a, b) { return (g.ult[a] || '') < (g.ult[b] || '') ? -1 : (g.ult[a] || '') > (g.ult[b] || '') ? 1 : 0; }); // o que faz mais tempo que não aparece
@@ -9269,10 +9271,10 @@
     if (!AG3 || !EM_WEB || !spot || !perfil()) return false;
     var g = regLemb(), hoje = hojeBR(), sem = maisDias(-6);
     if (regDicaPt().dia === hoje) return false; // no dia da dica do ponto, nenhum lembrete
-    return !(g.prox > hoje) && g.dias.filter(function (x) { return x >= sem; }).length < LEMB.porSemana && assuntosLemb().length > 0;
+    return !(g.prox > hoje) && g.dias.filter(function (x) { return x >= sem; }).length < (emClaro() ? 7 : LEMB.porSemana) && assuntosLemb().length > 0;
   }
-  function mostrouLemb(k) { var g = regLemb(), hoje = hojeBR(); g.dias = g.dias.concat(hoje).slice(-4); g.prox = maisDias(sorteio(LEMB.folga[0], LEMB.folga[1])); if (k) g.ult[k] = hoje; gravarLemb(g); }
-  function agoraNaoLemb(k) { var g = regLemb(); g.nao[k] = (g.nao[k] || 0) + 1; if (g.nao[k] >= 2) { g.nao[k] = 0; g.ate[k] = maisDias(LEMB.descanso); } gravarLemb(g); }
+  function mostrouLemb(k) { var g = regLemb(), hoje = hojeBR(); g.dias = g.dias.concat(hoje).slice(-7); g.prox = emClaro() ? maisDias(1) : maisDias(sorteio(LEMB.folga[0], LEMB.folga[1])); /* no visual claro, um convite por dia de visita; o recusado descansa uma semana */ if (k) g.ult[k] = hoje; gravarLemb(g); }
+  function agoraNaoLemb(k) { var g = regLemb(); if (emClaro()) { g.ate[k] = maisDias(7); return gravarLemb(g); } g.nao[k] = (g.nao[k] || 0) + 1; if (g.nao[k] >= 2) { g.nao[k] = 0; g.ate[k] = maisDias(LEMB.descanso); } gravarLemb(g); }
   // balão do $pot com um botão que leva direto ao lugar certo. op: rot, t, s, sim, nao, aoSim(fim, dizer), aoNao()
   function balaoLemb(op) {
     var r = retSpot(); if (!r) return false;
@@ -9310,6 +9312,8 @@
             dizer(er && er.message === 'negado' ? 'Tudo bem, fica desligado.' : 'Não consegui ligar agora.', 'Quando quiser, os avisos ficam no menu da Mesa.'); setTimeout(fim, 3200);
           });
         } }
+      : k === 'objetivo' ? { rot: 'Contar o seu objetivo', t: 'Qual é o seu objetivo?', s: 'Eu mostro em reais e acompanho com você.', sim: 'Contar', aoSim: function (fim) { fim(function () { AG5_API.objetivo(); }); } }
+      : k === 'dia' ? { rot: 'Pôr o dia do objetivo', t: 'Já tem o dia?', s: 'Com ele eu conto os dias e monto a checklist.', sim: 'Pôr o dia', aoSim: function (fim) { fim(function () { AG5_API.objetivo(); }); } }
       : k === 'alerta' ? { rot: 'Anotar um alerta de taxa', t: 'Quer que eu vigie um preço para você?', s: 'Me diga a taxa e eu aviso quando o dólar chegar nela.', sim: 'Anotar alerta', aoSim: function (fim) { fim(function () { folhaAlerta3(); }); } }
       : { rot: 'Completar o perfil', t: fl[0] === 'apelido' ? 'Ainda não sei como te chamar.' : fl[0] === 'email' ? 'Seu perfil está só neste celular.' : 'Falta pouco no seu perfil.',
           s: fl[0] === 'apelido' ? 'Leva dez segundos e você conclui o seu perfil.' : fl[0] === 'email' ? 'Com o e-mail, sem senha, ele volta se você trocar de celular.' : 'Deixe o telefone, se quiser que a Mesa fale com você.', sim: 'Completar perfil',
@@ -9590,7 +9594,10 @@
     var velho = v || (p && p.valor && p.lado !== 'acompanha' ? { lado: p.lado, tipo: p.objetivo === 'viagem' ? 'viagem' : null, valor: p.valor, moeda: p.moeda } : null);
     var s = ((estado.dados && estado.dados.serie) || []).map(function (x) { return x.valor; }).filter(Boolean);
     if (s.length < 8) s = ((EXTRA.ano && EXTRA.ano.pontos) || []).slice(-24).map(function (x) { return x.v; });
-    SpotEntrada.inicio({ direto: !!direto, alvo: alvo || null, atual: at, taxa: t.taxa, sentido: t.sentido, cotacao: t.cotacao, limite: limiteUSD(), serie: s, mes: pontosDoAno().slice(-22).map(function (x) { return x.v; }), aoEvento: conta,
+    // 31/12: a primeira vez no visual claro tem três toques (lib/entrada-clara.js); trocar de objetivo é na própria Agora
+    var clara = !direto && window.SpotEntradaClara && SpotEntradaClara.vale();
+    if (direto && emClaro() && AG5_API) { AG5_API.objetivo(); esconderSpot(false); return; }
+    (clara ? SpotEntradaClara : SpotEntrada).inicio({ agora: function () { return { cot: cotAgora(), mes: pontosDoAno().slice(-22).map(function (x) { return x.v; }) }; }, direto: !!direto, alvo: alvo || null, atual: at, taxa: t.taxa, sentido: t.sentido, cotacao: t.cotacao, limite: limiteUSD(), serie: s, mes: pontosDoAno().slice(-22).map(function (x) { return x.v; }), aoEvento: conta,
       figura: function (svg, pre, id) { figuraNaCabeca(svg, pre, id && FIG_DO_TIPO[id] ? id : null); },
       // o que deixa de ser acompanhado se a pessoa mudar de lado, para ela ler antes de trocar
       antigo: velho ? { nome: resumoConta(velho).replace(/US\$/g, 'USD'), data: !!velho.data, alertas: alertas().map(function (x) { return 'R$ ' + F.num(x.valor, 3); }) } : null,
@@ -9612,7 +9619,7 @@
         // o $pot passa a falar do lado novo na hora (antes ele ainda pedia "me conta o seu lado" logo depois da entrada)
         if (x) falarDoObjetivo();
         esconderSpot(false); atualizarBalao(); if (x && estado.dados && estado.aba === 'meu') { renderMeu(estado.dados); var rl = $('#rolagem'); if (rl) rl.scrollTop = 0; }
-        if (!direto) { var g0 = regLemb(); g0.entrou = hojeBR(); g0.prox = maisDias(sorteio(1, 3)); if (extra && extra.convite) g0.ult.avisos = hojeBR(); /* já respondeu ao convite na entrada: os avisos vão para o fim da fila */ gravarLemb(g0); } // o primeiro lembrete nunca vem no dia da entrada
+        if (!direto) { var g0 = regLemb(); g0.entrou = hojeBR(); g0.prox = maisDias(clara ? 1 : sorteio(1, 3)); if (extra && extra.convite) g0.ult.avisos = hojeBR(); /* já respondeu ao convite na entrada: os avisos vão para o fim da fila */ gravarLemb(g0); } // o primeiro lembrete nunca vem no dia da entrada
       } });
   }
   function telaInicial(direto, alvo) {

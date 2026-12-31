@@ -299,6 +299,11 @@
     var b = el.querySelector('#' + pre + 'badge'); if (b) b.style.display = 'none';
   }
 
+  function erroConta(j) {
+    var e = j && j.erro;
+    return e === 'espere' ? 'Mandei um código agora há pouco. Espere ' + (j.segundos || 60) + ' segundos para pedir outro.' : e === 'limite' || e === 'limite-dia' ? 'Muitos pedidos de código. Tente de novo mais tarde.' : e === 'email' ? 'Confira o e-mail digitado.' : e === 'aceite' ? 'Marque que leu os Termos e a Política de privacidade.' :
+      e === 'codigo' ? 'Código errado.' + (j.restam ? ' Restam ' + j.restam + (j.restam === 1 ? ' tentativa.' : ' tentativas.') : '') : e === 'expirou' ? 'Esse código não vale mais. Peça um novo.' : e === 'envio' || e === 'email-desligado' ? 'Não consegui mandar o e-mail agora. Tente de novo em instantes.' : 'Sem conexão com o servidor. Tente de novo em instantes.';
+  }
   // op: direto (trocar), alvo, atual {objetivo, quem, lado, valor, moeda, data, nome}, cotacao, limite, serie, antigo {nome, data, alertas},
   //     avisos {ligar, ajustes}, alerta() -> {validar, salvar}, salvar(p) -> {guardou, titulo, resumo}, aoTerminar(p, extra), aoEvento(nome)
   function inicio(op) {
@@ -526,11 +531,6 @@
       cada(fx, 'button', function (b) { b.onclick = function () { mv = +b.dataset.mes; mostra(); meio(b, 1); }; }); mostra(); meio(fx.children[mv]);
     }
     // "Já uso o app": o código chega por e-mail e os dados da conta voltam como estavam
-    function erroConta(j) {
-      var e = j && j.erro;
-      return e === 'espere' ? 'Mandei um código agora há pouco. Espere ' + (j.segundos || 60) + ' segundos para pedir outro.' : e === 'limite' || e === 'limite-dia' ? 'Muitos pedidos de código. Tente de novo mais tarde.' : e === 'email' ? 'Confira o e-mail digitado.' : e === 'aceite' ? 'Marque que leu os Termos e a Política de privacidade.' :
-        e === 'codigo' ? 'Código errado.' + (j.restam ? ' Restam ' + j.restam + (j.restam === 1 ? ' tentativa.' : ' tentativas.') : '') : e === 'expirou' ? 'Esse código não vale mais. Peça um novo.' : e === 'envio' || e === 'email-desligado' ? 'Não consegui mandar o e-mail agora. Tente de novo em instantes.' : 'Sem conexão com o servidor. Tente de novo em instantes.';
-    }
     function folhaConta() {
       ev('ja-uso'); var mail = '', f = folha('Entrar com o meu e-mail', '<div class="e3-fcorpo"></div>'), c = f.querySelector('.e3-fcorpo');
       function passoEmail() {
@@ -654,7 +654,7 @@
     }
     return { fechar: function () { sair(null); } };
   }
-  raiz.SpotEntrada = { inicio: inicio, LADOS: LADOS.concat(ACOMPANHA) };
+  raiz.SpotEntrada = { inicio: inicio, LADOS: LADOS.concat(ACOMPANHA), css: css, erroConta: erroConta };
   // primeira vez no app: o 3D começa a descer já, junto com os dados do dia
   try { if (!CALMO && !localStorage.getItem('spot-inicio-visto') && raiz.SpotAbertura) SpotAbertura.preparar(FOTOS); } catch (e) {}
 })(window);
