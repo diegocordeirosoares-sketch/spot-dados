@@ -278,6 +278,12 @@
       "area": "dados"
     },
     {
+      "nome": "Alerta de taxa com o app fechado: conferido de minuto em minuto, um aviso só, dentro dos limites do dia (31/12)",
+      "cmd": "node ferramentas/teste-alerta-minuto.mjs",
+      "nivel": "critico",
+      "area": "servidor"
+    },
+    {
       "nome": "Dólar acima de 3% no dia: o servidor grava a linha e avisa quando o preço se confirma; número solto fica fora (31/12)",
       "cmd": "node ferramentas/teste-dolar-forte.mjs",
       "nivel": "critico",
