@@ -24,6 +24,9 @@ final class Navegador: NSObject, ObservableObject {
     // 28/12 (degradê do azul ao preto): a cor do alto da página (theme-color) pinta também a faixa do relógio; nil = fundo de sempre
     @Published var corDoAlto: UIColor?
     private var olhoDaCor: NSKeyValueObservation?
+    // 31/12 (layout claro): a cor do fundo da página pinta o pé do aparelho, para não sobrar uma faixa preta embaixo da barra
+    @Published var corDoPe: UIColor?
+    private var olhoDoPe: NSKeyValueObservation?
     let web: WKWebView
     private var iniciou = false
     private var saiuEm = Date()
@@ -55,6 +58,14 @@ final class Navegador: NSObject, ObservableObject {
             // o app da loja diz #090B0D, a mesma cor do fundo: ali nada muda
             let cor = b > 0.12 ? w.themeColor : nil
             DispatchQueue.main.async { self?.corDoAlto = cor }
+        }
+        olhoDoPe = web.observe(\.underPageBackgroundColor, options: [.initial, .new]) { [weak self] w, _ in
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+            let c: UIColor? = w.underPageBackgroundColor
+            c?.getRed(&r, green: &g, blue: &b, alpha: &a)
+            // só o fundo claro da página vale; no visual escuro o pé continua preto
+            let cor = a > 0.9 && min(r, g, b) > 0.8 ? c : nil
+            DispatchQueue.main.async { self?.corDoPe = cor }
         }
         // 13/12 (auditoria): o inspetor do Safari só na versão de teste; na da loja ele deixaria ler os dados do app pelo Mac
         #if DEBUG

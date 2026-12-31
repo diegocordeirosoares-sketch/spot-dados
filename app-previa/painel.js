@@ -5751,6 +5751,7 @@
     var a = analiseAg3(d).a, limpa = function (t) { var x = document.createElement('div'); x.innerHTML = t || ''; return x.textContent.replace(/\s+/g, ' ').trim(); }, frase = function (t) { return /^(.{12,86}?[.!?])(\s+(?=\S)|$)/.exec(t); };
     var fz = fraseFechamento(textoAg5(hojeData(d), 'fechamento')), de = r.exp && r.exp.dest, hojeExp = r.exp && r.exp.dia === r.hoje;
     if (r.mom === 'folga') return { tit: 'O dólar volta a abrir ' + r.volta + ', às 9h', txt: fz || 'Até lá, vale o preço do último fechamento.' };
+    if (r.mom === 'antes' && horaNum(new Date().toISOString()) >= 9) return { tit: 'O preço de hoje ainda não chegou', txt: 'Vale o último fechamento. Quando ele chegar, eu mostro aqui.' }; // pregão aberto e sem cotação: dizer que abre às 9h seria errado
     if (r.mom === 'antes') return hojeExp && de && de.t ? { tit: de.t, txt: (de.x ? de.x.replace(/([^.!?])$/, '$1.') + ' ' : '') + (de.h ? 'Sai às ' + de.h + '. ' : '') + 'O dólar abre às 9h.' } : { tit: 'O dólar abre às 9h', txt: 'Até lá, vale o preço do último fechamento.' + (r.prox && r.prox.ch ? ' ' + limpa(r.prox.x).replace(/ Eu te aviso aqui\.$/, '') : '') };
     if (a && a.titulo) return { tit: semPontoFinal(a.titulo), txt: a.texto };
     var t = limpa(r.mot), m = frase(t), f = r.fatos[0];

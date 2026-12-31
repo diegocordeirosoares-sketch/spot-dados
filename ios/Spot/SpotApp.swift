@@ -27,8 +27,13 @@ struct Raiz: View {
             Cores.fundo.ignoresSafeArea()
             // mesma descida da página (--ceu-app): azul atrás do relógio, preto atrás da barra de baixo
             if let alto = nav.corDoAlto, !nav.semInternet {
-                LinearGradient(stops: [.init(color: Color(alto), location: 0), .init(color: Color(alto), location: 0.08), .init(color: .black, location: 0.8)],
-                               startPoint: .top, endPoint: .bottom).ignoresSafeArea()
+                if let pe = nav.corDoPe {
+                    // layout claro: marinho atrás do relógio e o fundo da página embaixo da barra (o meio fica atrás da página)
+                    VStack(spacing: 0) { Color(alto); Color(pe) }.ignoresSafeArea()
+                } else {
+                    LinearGradient(stops: [.init(color: Color(alto), location: 0), .init(color: Color(alto), location: 0.08), .init(color: .black, location: 0.8)],
+                                   startPoint: .top, endPoint: .bottom).ignoresSafeArea()
+                }
             }
             GeometryReader { g in
                 let m = Moldura.calcular(g.size)
