@@ -55,10 +55,12 @@ const guarda = (p, deixa) => p.evaluate(deixa => { const k = [...document.queryS
     const { p, ctx } = await abrir(b, [402, 874], { real31: 1, conta: true, espera: 2000 });
     for (const a of ['Notícias', 'Mesa', 'Agenda', 'Plano', 'Agora']) {
       await aba(p, a, 60);
-      const r = await p.evaluate(async a => { const R = document.querySelector('#ag5').shadowRoot, s = a === 'Plano' ? R.querySelector('#sp3 svg') : /Not|Agenda/.test(a) ? document.querySelector('.sw-botao svg') : R.querySelector('#sp svg'), c = s.querySelector('[id$="shell"]'), $ = s.querySelector('[id$="antenna"] path[stroke]'), y = [], x = [], topo = [], g = new Set(); for (let i = 0; i < 45; i++) { await new Promise(f => setTimeout(f, 80)); const q = c.getBoundingClientRect(); if (i > 8) { y.push(q.top); x.push(q.left); } /* os primeiros quadros podem ser ele voltando de outra aba */ if ($) topo.push($.getBoundingClientRect().top); g.add(c.parentNode.getAttribute('transform')); }
+      const r = await p.evaluate(async a => { const R = document.querySelector('#ag5').shadowRoot, s = a === 'Plano' ? R.querySelector('#sp3 svg') : /Not|Agenda/.test(a) ? document.querySelector('.sw-botao svg') : R.querySelector('#sp svg'), c = s.querySelector('[id$="shell"]'), $ = s.querySelector('[id$="antenna"] path[stroke]'), y = [], x = [], topo = [], g = new Set(); for (let i = 0; i < 45; i++) { await new Promise(f => setTimeout(f, 80)); const q = c.getBoundingClientRect(); if (i > 8) { y.push(q.top); } /* os primeiros quadros podem ser ele voltando de outra aba */ if ($) topo.push($.getBoundingClientRect().top); g.add(c.parentNode.getAttribute('transform')); }
+        // o passeio de lado leva 10 s para ir e voltar: anda com o relógio dele em vez de esperar uma volta inteira
+        const A = c.parentNode.getAnimations()[0]; if (A) { const t0 = A.currentTime; A.pause(); for (let i = 0; i < 12; i++) { A.currentTime = i * 850; x.push(c.getBoundingClientRect().left); } A.currentTime = t0; A.play(); } else x.push(0);
         const v = z => Math.max(...z) - Math.min(...z); return { vida: s.classList.contains('vida'), y: v(y), x: v(x), g: g.size, larg: s.getBoundingClientRect().width, topo: topo.length ? Math.min(...topo) : 9 }; }, a);
       ok(r.topo >= -3, `${a}: o cifrão não sai pelo alto da tela (${r.topo.toFixed(1)} px)`);
-      ok(r.vida && r.larg > 40 && r.y >= 3 && r.y <= 20 && r.x >= .8 && r.x <= 18 && r.g > 4, `${a}: o $pot chega, flutua e balança (${r.y.toFixed(1)} px, ${r.x.toFixed(1)} de lado, ${r.g} posições)`);
+      ok(r.vida && r.larg > 40 && r.y >= 3 && r.y <= 20 && r.x >= 4 && r.x <= 18 && r.g > 4, `${a}: o $pot chega, flutua e balança (${r.y.toFixed(1)} px, ${r.x.toFixed(1)} de lado, ${r.g} posições)`);
     }
     ok(!p.erros.length, 'abas sem erro ' + p.erros); await ctx.close();
   };
