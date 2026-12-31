@@ -42,6 +42,13 @@ const guarda = (p, deixa) => p.evaluate(deixa => { const k = [...document.queryS
     ok(Object.values(r.fim).every(v => v < .1), 'depois do gesto ele volta ao lugar: ' + JSON.stringify(r.fim)); ok(!p.erros.length, 'gestos sem erro ' + p.erros); await ctx.close();
   };
   const calmo = async () => { const { p, ctx } = await abrir(b, [402, 874], { ...O, calmo: true }), a = await S(p, "return q('#sp svg').outerHTML"); await p.waitForTimeout(3500); ok(a === await S(p, "return q('#sp svg').outerHTML"), 'menos movimento ligado no iPhone: ele fica parado'); const x = await le(p); ok(x.n === String(x.pontos), 'e o número aparece igual'); await ctx.close(); };
-  await Promise.all([numero(), larga(), vida(), calmo()]); await b.close();
+  /* 31/12 (Diego: "o mascote na aba Agora está praticamente estático, a sombra está imperceptível"): num dia sem pregão ele também se mexe, e a sombra aparece no alto azul */
+  const vivo = async () => {
+    const { p, ctx } = await abrir(b, [402, 874], { real31: 1, espera: 2500 });
+    const r = await p.evaluate(async () => { const s = document.querySelector('#ag5').shadowRoot.querySelector('#sp svg'), c = s.querySelector('[id$="shell"]'), o = s.querySelector('ellipse[filter]'), y = [], l = [], a = new Set(); for (let i = 0; i < 60; i++) { await new Promise(f => setTimeout(f, 100)); y.push(c.getBoundingClientRect().top); l.push(o.getBoundingClientRect().width); a.add(c.parentNode.getAttribute('transform')); }
+      const v = z => Math.max(...z) - Math.min(...z); return { y: v(y), l: v(l) / Math.max(...l), gestos: a.size, op: +getComputedStyle(o).opacity, cor: o.getAttribute('fill') }; });
+    ok(r.y >= 1.5 && r.y <= 9, `sem pregão: ele flutua de verdade, sem pular (${r.y.toFixed(1)} px)`); ok(r.l >= .12, `a sombra encolhe quando ele sobe (${Math.round(r.l * 100)}%)`); ok(r.gestos > 3, 'sem pregão: também balança e olha em volta'); ok(r.cor === '#000' && r.op >= .3, `a sombra é escura para aparecer no azul (${r.op.toFixed(2)})`); ok(!p.erros.length, 'sem erro ' + p.erros); await ctx.close();
+  };
+  await Promise.all([numero(), larga(), vida(), calmo(), vivo()]); await b.close();
   console.log(falhas ? falhas + ' falha(s)' : 'TUDO CERTO'); process.exit(falhas ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
