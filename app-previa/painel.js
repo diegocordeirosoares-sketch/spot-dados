@@ -6694,6 +6694,7 @@
     if (document.hidden || !AG5_API || !ponteAg5.opcCal || !SpotCalendario.confereAvisos || document.querySelector('.sroda, .sent, .e3')) return;
     var o = ponteAg5.opcCal(); o.hora = horaNum(new Date().toISOString()); SpotCalendario.confereAvisos(o).then(function (t) { if (t) AG5_API.aviso(t, 9000); });
   }
+  setTimeout(function () { SpotAviso9.renomeia(); remarcarCheck(); }, 5000);
   setTimeout(confereCalendario, 6000); document.addEventListener('visibilitychange', function () { setTimeout(confereCalendario, 1500); });
   // vencimentos: aviso 2 dias antes, na véspera e no dia; dá para calar um ou deixar só o do dia
   function avisosVenc() { try { return JSON.parse(localStorage.getItem('spot-venc-avisos')) || {}; } catch (e) { return {}; } }
@@ -6711,7 +6712,7 @@
       // 12/12 (revisão): título e texto pelo tipo da conta (antes "O Casa em Orlando", e viagem virava "pagamento")
       var tp = tipoFluxo(v), quando = n === 0 ? 'hoje' : n === 1 ? 'amanhã' : 'em 2 dias';
       var tit = tp === 'viagem' ? 'Sua viagem é ' + quando : tp === 'receber' ? 'Seu recebimento vence ' + quando : 'Seu pagamento vence ' + quando;
-      var soDia9 = function () { var o = avisosVenc(); o[v.id] = o[v.id] || {}; o[v.id].soDia = 1; gravarAvisosVenc(o); conta('vencimento/so-no-dia'); }, calar9 = function () { var o = avisosVenc(); o[v.id] = o[v.id] || {}; o[v.id].calar = 1; gravarAvisosVenc(o); conta('vencimento/calar'); if (window.SpotNativo && SpotNativo.pedir) SpotNativo.pedir('lembrete-tirar', { lembrete: 'venc-' + v.id }).catch(function () {}); };
+      var soDia9 = function () { var o = avisosVenc(); o[v.id] = o[v.id] || {}; o[v.id].soDia = 1; gravarAvisosVenc(o); conta('vencimento/so-no-dia'); }, calar9 = function () { var o = avisosVenc(); o[v.id] = o[v.id] || {}; o[v.id].calar = 1; gravarAvisosVenc(o); conta('vencimento/calar'); SpotAviso9.tira('venc-' + v.id).catch(function () {}); };
       var verCk = function () { conta('vencimento/checklist'); setTimeout(folhaCheck, 320); }, naTela = contaAg5(), aqui = naTela && naTela.id === v.id, tp9 = tipoFluxo(v), q9 = tp9 === 'viagem' ? 'Sua viagem' : tp9 === 'receber' ? 'Seu recebimento' : 'Seu pagamento';
       var c9 = { eti: q9 + ', ' + diaLongoC(v.data, true), t: q9 + ' é ' + (n === 0 ? 'hoje' : n === 1 ? 'amanhã' : 'em 2 dias'),
         html: n ? fraseFalta(v, cot) : (tp9 === 'receber' ? 'Já recebeu tudo?' : 'Já juntou tudo?') + ' Marque aqui e eu guardo no seu histórico.',
@@ -6724,7 +6725,7 @@
           ' Quer falar com a Mesa sobre a sua operação?',
         whats: msgFluxo(v),
         extras: (window.SPOT_CHECKLIST !== false ? [{ t: 'Ver a checklist', fn: function () { conta('vencimento/checklist'); setTimeout(folhaCheck, 320); } }] : []).concat(n > 0 ? [{ t: 'Me lembre só no vencimento', fn: function () { var o = avisosVenc(); o[v.id] = o[v.id] || {}; o[v.id].soDia = 1; gravarAvisosVenc(o); conta('vencimento/so-no-dia'); } }] : [])
-          .concat([{ t: 'Não quero este aviso', fn: function () { var o = avisosVenc(); o[v.id] = o[v.id] || {}; o[v.id].calar = 1; gravarAvisosVenc(o); conta('vencimento/calar'); if (window.SpotNativo && SpotNativo.pedir) SpotNativo.pedir('lembrete-tirar', { lembrete: 'venc-' + v.id }).catch(function () {}); } }]) });
+          .concat([{ t: 'Não quero este aviso', fn: function () { var o = avisosVenc(); o[v.id] = o[v.id] || {}; o[v.id].calar = 1; gravarAvisosVenc(o); conta('vencimento/calar'); SpotAviso9.tira('venc-' + v.id).catch(function () {}); } }]) });
     });
     if (mudou) gravarAvisosVenc(reg);
   }
@@ -6798,7 +6799,7 @@
     l.forEach(function (v) {
       if (!v || v.fim || v.id === ativo) return;
       v.fim = agora; saiu.push(v);
-      if (al[v.id]) { CHECK_FASES.forEach(function (fs) { if (al[v.id][fs[0]] && N && N.pedir) N.pedir('lembrete-tirar', { lembrete: 'check-' + v.id + '-' + fs[0] }).catch(function () {}); }); delete al[v.id]; }
+      if (al[v.id]) { CHECK_FASES.forEach(function (fs) { if (al[v.id][fs[0]] && N && N.pedir) SpotAviso9.tira('check-' + v.id + '-' + fs[0]).catch(function () {}); }); delete al[v.id]; }
     });
     if (saiu.length) try { localStorage.setItem('spot-check-alarmes', JSON.stringify(al)); } catch (e) {}
     return saiu;
@@ -7271,13 +7272,13 @@
     lerLista('spot-vencs').forEach(function (v) {
       if (!v || !v.id || !v.data || !v.valor || v.data < hoje || (AG3 && v.fim)) return;
       if ((cal[v.id] || {}).calar) return; // a pessoa tocou em "Não quero este aviso"
-      var id = 'venc-' + v.id, chave = v.data + '|' + v.valor + '|' + (v.tipo || ''), tp = tipoFluxo(v);
+      // 31/12 (Diego): texto com o primeiro nome (lib/lembretes.js) e sem o valor, que aparecia na tela bloqueada. O "2" na chave remarca, uma vez, quem tinha o texto antigo
+      var id = 'venc-' + v.id, chave = v.data + '|2|' + tipoFluxo(v);
       feitos[id] = chave; if (antes[id] === chave) return;
-      N.pedir('lembrete', { lembrete: id, dia: v.data, hora: 9, titulo: 'Mesa de Câmbio • $pot avisa',
-        // o mesmo texto do aviso que aparece dentro do app no dia ("Seu pagamento vence hoje")
-        texto: (tp === 'viagem' ? 'Sua viagem é hoje' : tp === 'receber' ? 'Seu recebimento vence hoje' : 'Seu pagamento vence hoje') + ': ' + nomeFluxo(v) + ', de ' + valorTxt(v) + '. Depois, anote a próxima conta no seu objetivo.' }).catch(function () {});
+      if (antes[id] && antes[id].slice(0, 10) === hoje && v.data === hoje && horaNum(new Date().toISOString()) >= 9) return; // o de hoje já tocou: não toca de novo
+      SpotAviso9.marca(id, v.data, SpotAviso9.noDia(tipoFluxo(v))).catch(function () {});
     });
-    Object.keys(antes).forEach(function (id) { if (!feitos[id] && antes[id].slice(0, 10) >= hoje) N.pedir('lembrete-tirar', { lembrete: id }).catch(function () {}); });
+    Object.keys(antes).forEach(function (id) { if (!feitos[id] && antes[id].slice(0, 10) >= hoje) SpotAviso9.tira(id).catch(function () {}); });
     try { localStorage.setItem('spot-venc-push', JSON.stringify(feitos)); } catch (e) {}
   }
   function hojeBR() { return F.dataISO(new Date().toISOString()); }
@@ -7988,7 +7989,7 @@
       if (inp.value) conferir();
       bt.onclick = function () {
         if (window.SpotNome && SpotNome.ver(nm.value).motivo === 'nao') { msg.textContent = SpotNome.RECADO; nm.focus(); return; }
-        var n = SC.definirNome(nm.value), a = SC.normArroba(inp.value);
+        var n = SC.definirNome(nm.value), a = SC.normArroba(inp.value); SpotAviso9.renomeia(); // os avisos já marcados passam a chamar pelo nome novo
         if (!n && !a) { msg.textContent = 'Escreva o seu nome ou toque em ' + pularTxt + '.'; return; }
         if (!a || a === (SC.arroba && SC.arroba())) { conta('perfil/apelido'); return seguir('apelido'); }
         if (!SC.arrobaValido(a)) { msg.textContent = 'Use de 3 a 20 letras ou números no @. Pode ter ponto e _.'; return; }
@@ -8367,9 +8368,20 @@
   function lembreteNativo(ev, d, on) {
     var N = window.SpotNativo; if (!N || !N.pedir) return;
     var id = 'check-' + ev.fid + '-' + d;
-    if (!on) { N.pedir('lembrete-tirar', { lembrete: id }).catch(function () {}); return; }
-    var nomeF = (CHECK_FASES.filter(function (fs) { return fs[0] === d; })[0] || [0, ''])[1];
-    N.pedir('lembrete', { lembrete: id, dia: diaAvisoFase(ev, d), hora: 9, titulo: 'Mesa de Câmbio • $pot avisa', texto: 'Hora da etapa "' + nomeF + '" da sua checklist: ' + nomeFluxo(ev.v) + ', ' + quandoCheck(diasAte(ev.v.data) - Math.max(0, diasAte(diaAvisoFase(ev, d)))) + '.' }).catch(function () {});
+    if (!on) { SpotAviso9.tira(id).catch(function () {}); return; }
+    var dia = diaAvisoFase(ev, d);
+    SpotAviso9.marca(id, dia, SpotAviso9.etapa(tipoFluxo(ev.v), diasAte(ev.v.data) - Math.max(0, diasAte(dia)))).catch(function () {});
+  }
+  // 31/12: a cada abertura, os avisos da checklist que ainda vão tocar são remarcados (texto novo, data mudada), sem pedir permissão
+  function remarcarCheck() {
+    var N = window.SpotNativo, al = alarmesCheck(); if (!N || !N.pedir || !Object.keys(al).length) return;
+    N.pedir('avisos-estado').then(function (r) {
+      if (!r || r.estado !== 'liberado') return;
+      contasComData().forEach(function (v) {
+        var ev = eventoCheck(v.id), meus = ev && al[ev.fid]; if (!meus) return;
+        CHECK_FASES.forEach(function (fs) { var n = diasAte(diaAvisoFase(ev, fs[0])), certo = diasAte(v.data) >= fs[0]; if (meus[fs[0]] && certo && (n > 0 || (n === 0 && horaNum(new Date().toISOString()) < 9))) lembreteNativo(ev, fs[0], true); });
+      });
+    }).catch(function () {});
   }
   function conferirAlarmesCheck() { contasComData().forEach(function (v) { try { alarmeDaConta(eventoCheck(v.id)); } catch (e) {} }); }
   function alarmeDaConta(ev) {
