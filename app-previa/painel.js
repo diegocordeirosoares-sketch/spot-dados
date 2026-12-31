@@ -5827,6 +5827,9 @@
     }
     if (P.length < 2) return null; P[P.length - 1].v = v;
     var pct = (v / (base || P[0].v) - 1) * 100, q = Math.abs(pct), nome = ['Dólar hoje', 'Dólar na semana', 'Dólar no mês', 'Dólar no ano'][per], chave = ['dia', 'semana', 'mes', 'ano'][per];
+    // 31/12: com o mercado fechado o quadro abre no último pregão, e a imagem leva o nome do dia ("Dólar na quarta"), nunca "hoje"; a variação é a publicada no fechamento
+    if (!per && (r.mom === 'folga' || r.mom === 'antes')) nome = 'Dólar na ' + diaCurtoAg5(F.dataISO((estado.dados.cotacao || {}).observadoEm || new Date().toISOString()));
+    if (!per && r.fech && r.fech.v === F.num(v + 1e-7, 3) && Math.abs(r.fech.p - pct) < .03) { pct = r.fech.p; q = Math.abs(pct); }
     var fechou = r.mom === 'folga' || r.mom === 'antes' || r.mom === 'depois', cd = estado.dados.cotacao || {}, quando = diaMesExtensoAg5(F.dataISO(cd.observadoEm || new Date().toISOString()));
     var mt = per ? '' : String(r.mot || '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim(), num = F.num(v + 1e-7, 3) /* arredonda como a tela */, pt = (pct < 0 ? '−' : '+') + F.num(q, 2) + '%';
     return { daTela: true, manchete: nome, valorTxt: num, pctTxt: pt, sobre: sobre, sobe: pct >= 0, s: per ? (pct >= 0 ? 'up' : 'dn') : q <= .3 ? 'ld' : pct > 0 ? 'up' : 'dn', estado: per ? '' : q <= .3 ? 'De lado' : pct > 0 ? 'Em alta' : 'Em baixa',

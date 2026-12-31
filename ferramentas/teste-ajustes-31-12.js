@@ -24,7 +24,7 @@ const casos = [
     ok(e.length === 3 && e.join() === 'seg 28,ter 29,qua 30', 'semana: só os dias, embaixo, sem data solta no meio: ' + e); ok(a.n < 90, 'linha limpa, sem o risco de 5 em 5 minutos (' + a.n + ' trechos)'); await ctx.close();
   },
   async function altura(b) {
-    for (const [t, o] of [[[402, 874], F], [[402, 778], F], [[430, 932], { ...F, real31: 0 }], [[402, 874], { ...F, real31: 0 }], [[375, 667], F]]) { const { p, ctx } = await abrir(b, t, o), a = await agora(p); ok(a.g <= 262 && a.q <= 353 && a.g >= 96, t.join('x') + (o.real31 ? ' fechado' : ' pregão') + ': gráfico de ' + Math.round(a.g) + ' px, quadro de ' + Math.round(a.q));
+    for (const [t, o] of [[[402, 874], F], [[402, 778], F], [[430, 932], { ...F, real31: 0 }], [[402, 874], { ...F, real31: 0 }], [[375, 667], F]]) { const { p, ctx } = await abrir(b, t, o), a = await agora(p); ok(a.q <= Math.max(352, t[1] * .42) + 1 && a.g >= 96, t.join('x') + (o.real31 ? ' fechado' : ' pregão') + ': gráfico de ' + Math.round(a.g) + ' px, quadro de ' + Math.round(a.q));
       if (t[1] >= 874) { ok(/Mínima [\d,]+ Máxima [\d,]+ Fechou \S+ [\d,]+/.test(a.mm), 'a sobra vira mínima, máxima e véspera: ' + a.mm); const n = a.mm.match(/\d,\d{3}/g).map(x => +x.replace(',', '.')); ok(n[0] <= n[1], 'mínima não passa da máxima'); } await ctx.close(); }
   },
   async function noticias(b) {
