@@ -36,7 +36,7 @@
       var em = q.create_date.replace(' ', 'T') + '-03:00', data = q.create_date.slice(0, 10);
       // 13/12 (auditoria): cotação de dias atrás (serviço parado) não vale. A do último dia útil vale como fechamento
       // (fim de semana, madrugada): o painel escreve "Fechou às", com a data, e não "Atualizado".
-      if (data !== hojeBR() && data !== utilAnterior(hojeBR())) return null;
+      if (folga(data) || (data !== hojeBR() && data !== utilAnterior(hojeBR()))) return null; // nem vai para o widget
       var ant = ler('spot-viva'), pontos = ant && ant.data === data ? ant.pontos || [] : [];
       if (!pontos.length || pontos[pontos.length - 1].em !== em) pontos.push({ em: em, valor: +q.bid });
       if (pontos.length > 600) pontos = pontos.slice(-600);
@@ -102,10 +102,13 @@
     x.serie.sort(function (a, b) { return new Date(a.em) - new Date(b.em); });
     return x;
   }
-  function utilAnterior(iso) { var t = new Date(iso + 'T12:00:00-03:00'); do { t = new Date(t.getTime() - 86400000); } while (t.getUTCDay() === 0 || t.getUTCDay() === 6); return t.toISOString().slice(0, 10); }
+  // 31/12: o último dia com pregão pula feriado e as vésperas de Natal e de Ano-Novo, não só o fim de semana
+  function utilAnterior(iso) { return SpotFeriados.antPregao(iso); }
+  // sem pregão aqui, a fonte continua andando com o dólar lá fora: esse preço não é o do Brasil e não entra
+  function folga(iso) { return !!SpotFeriados.semPregao(iso); }
   function hojeBR() { return new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10); }
   function doServidor(s, ref) {
-    var p = s && s.dia === hojeBR() && Array.isArray(s.pontos) ? s.pontos.filter(function (x) { return x.valor > 1; }) : [];
+    var p = s && s.dia === hojeBR() && !folga(s.dia) && Array.isArray(s.pontos) ? s.pontos.filter(function (x) { return x.valor > 1; }) : [];
     if (!p.length) return null;
     var u = p[p.length - 1], vs = p.map(function (x) { return +x.valor; });
     if (ref && Math.abs(u.valor / ref - 1) > 0.03) return null;
@@ -122,6 +125,10 @@
   function conferir(v, d) {
     var ref = d && d.cotacao && (d.cotacao.valor || d.cotacao.fechamentoAnterior);
     if (v && ref && Math.abs(v.valor / ref - 1) > 0.03) return null;
+    if (v && folga(v.data)) return null;
+    // dia fechado: vale o fechamento publicado (17h) do último pregão, o mesmo número de Notícias, e não o último negócio da fonte
+    var ob = d && d.cotacao && String(d.cotacao.observadoEm || '');
+    if (v && folga(hojeBR()) && ob.slice(0, 10) === v.data && ob.slice(11, 13) >= '17') return null;
     if (v && v.data !== hojeBR() && !(d && d.edicao && d.edicao.data === v.data)) return null;
     return v || null;
   }
@@ -155,7 +162,7 @@
       if (v) v.atrasoMin = v.fonte === 'Dólar à vista' ? 1 : 5;
       // 13/12 (auditoria): sem as duas fontes, fica a última taxa ao vivo de HOJE guardada no aparelho (com o horário
       // dela), em vez de voltar ao ponto da edição de horas atrás. O alerta só dispara com taxa de até 15 min.
-      if (!v) { var g = ler('spot-viva'); if (g && g.data === hojeBR() && g.valor > 1 && !(ref && Math.abs(g.valor / ref - 1) > 0.03)) { v = g; v.atrasoMin = null; } }
+      if (!v) { var g = ler('spot-viva'); if (g && g.data === hojeBR() && !folga(g.data) && g.valor > 1 && !(ref && Math.abs(g.valor / ref - 1) > 0.03)) { v = g; v.atrasoMin = null; } }
       return { d: d, dg: dg, viva: v };
     }).catch(function () { return { d: ultimo.d, dg: ultimo.dg, viva: null }; });
   }
@@ -175,7 +182,7 @@
   // 13/12 (auditoria): se a rede demorar mais de 2,5 s e houver o dia guardado no aparelho, ele aparece (com o horário
   // da taxa à vista) e o dado novo entra quando chegar. Sem nada guardado e sem rede, aparece um aviso claro com
   // "Tentar de novo", e não mais o exemplo de 02/12 como se fosse o dólar de agora.
-  function vivaGuardada() { var g = ler('spot-viva'); return g && g.data === hojeBR() && g.valor > 1 ? g : null; }
+  function vivaGuardada() { var g = ler('spot-viva'); return g && g.data === hojeBR() && !folga(g.data) && g.valor > 1 ? g : null; }
   function semDados() {
     var p = document.getElementById('p-agora'); if (!p) return;
     p.innerHTML = '<p class="aviso">Não consegui carregar os dados do dia. Confira a internet. Vou tentar de novo sozinho.</p><p class="aviso"><button type="button" id="tentar-de-novo" class="tentar-de-novo">Tentar de novo</button></p>';
@@ -269,7 +276,7 @@
       try { localStorage.setItem('spot-dias', JSON.stringify(novo)); } catch (e) {}
       avisarPainel();
       // 07/12: a Semana ganha a linha de 5 em 5 minutos que o servidor gravou em cada dia (só os 5 últimos, uma vez)
-      dias.slice(0, 5).forEach(function (iso) {
+      dias.filter(function (iso) { return !folga(iso); }).slice(0, 5).forEach(function (iso) { // dia sem pregão não ganha linha
         var x = novo[iso];
         if (x && x.d && (x.d.serie || []).length >= 30) return;
         if (!x && extra.dias[iso] && extra.dias[iso]._provisorio) return; // já montado da série nesta sessão
@@ -290,7 +297,7 @@
       });
     });
   }
-  function faltaDia() { return diasUteis(5).some(function (iso) { return !extra.dias[iso] || extra.dias[iso]._provisorio; }); }
+  function faltaDia() { return diasUteis(5).some(function (iso) { return !folga(iso) && (!extra.dias[iso] || extra.dias[iso]._provisorio); }); }
   document.addEventListener('visibilitychange', function () { if (document.visibilityState !== 'hidden' && faltaDia() && Date.now() - diasT > 180000) carregarDias(); });
   setInterval(function () { if (document.visibilityState !== 'hidden' && faltaDia()) carregarDias(); }, 600000);
   carregarExtra();

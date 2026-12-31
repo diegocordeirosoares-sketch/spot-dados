@@ -72,6 +72,20 @@
     var n = 0; for (var t = Date.parse(de + 'T12:00:00Z'), f = Date.parse(ate + 'T12:00:00Z'); t <= f; t += 864e5) { var d = iso(t); if ([].concat(paises).every(function (p) { return util(d, p); })) n++; }
     return n;
   }
-  raiz.SpotFeriados = { util: util, uteis: uteis, repoe: function (y) { return CHINA_REPOE[y] || []; }, china: function (y) { return !!CHINA_REPOE[y]; },
+  // 31/12/2026 (Diego: "como vai chegar preço hoje se o mercado está fechado no Brasil"): dia SEM PREGÃO não é só fim de semana e feriado.
+  // A B3 também não abre nas vésperas de Natal e de Ano-Novo (calendário de negociação de 2026, conferido em 31/12/2026) e, na
+  // Quarta-feira de Cinzas, abre às 13h. Volta null quando há pregão. O feriado do banco (util) continua o de antes: o calendário e os
+  // dias úteis das remessas não mudam por causa da bolsa.
+  function semPregao(data) {
+    var w = new Date(data + 'T12:00:00Z').getUTCDay(), md = data.slice(5), f = entre(data, data).filter(function (x) { return x.pais === 'BR'; })[0];
+    if (f) { var n = f.nome === 'Confraternização Universal' ? 'Ano-Novo' : f.nome; return { q: 'feriado', nome: n }; }
+    if (w === 0 || w === 6) return { q: 'fds', nome: w ? 'sábado' : 'domingo' };
+    if (md === '12-24') return { q: 'vespera', nome: 'véspera de Natal' };
+    if (md === '12-31') return { q: 'vespera', nome: 'véspera de Ano-Novo' };
+    return null;
+  }
+  function pregaoPerto(data, passo) { var t = Date.parse(data + 'T12:00:00Z'), n = 0; do { t += passo * 864e5; n++; } while (semPregao(iso(t)) && n < 15); return iso(t); }
+  function abre(data) { return Date.parse(data + 'T00:00:00Z') === pascoa(+data.slice(0, 4)) - 46 * 864e5 ? 13 : 9; }
+  raiz.SpotFeriados = { semPregao: semPregao, proxPregao: function (d) { return pregaoPerto(d, 1); }, antPregao: function (d) { return pregaoPerto(d, -1); }, abre: abre, util: util, uteis: uteis, repoe: function (y) { return CHINA_REPOE[y] || []; }, china: function (y) { return !!CHINA_REPOE[y]; },
     entre: entre, eFeriado: eFeriado, temChina: function (y) { return !!CHINA[y]; } };
 })(typeof window !== 'undefined' ? window : globalThis);

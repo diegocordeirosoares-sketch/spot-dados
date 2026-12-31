@@ -1,0 +1,393 @@
+{
+  "versao": 1,
+  "edicao": {
+    "data": "2026-12-30",
+    "status": "live",
+    "rotulo": null,
+    "publicadaEm": "2026-12-30T07:12:00-03:00"
+  },
+  "feriado": false,
+  "mercadoFechado": false,
+  "destaqueEvento": "a4",
+  "cotacao": {
+    "simbolo": "USD/BRL",
+    "nome": "Dólar à vista",
+    "tipo": "à vista",
+    "valor": 5.727,
+    "casas": 3,
+    "fechamentoAnterior": 5.677,
+    "variacaoPct": null,
+    "observadoEm": "2026-12-30T17:00:00-03:00",
+    "fonte": "InfoMoney",
+    "fonteUrl": "https://www.infomoney.com.br/mercados/dolar-hoje-abre-em-alta-mas-recua-em-dia-de-disputa-pela-ptax/"
+  },
+  "resumo": "Passada a disputa pela PTAX de fim de ano, o dólar subiu à tarde em mercado com pouco negócio e fechou 2026 acima de R$ 5,70.",
+  "serie": [
+    {
+      "id": "p0905",
+      "em": "2026-12-30T09:05:00-03:00",
+      "valor": 5.674,
+      "casas": 3,
+      "fonte": "Yahoo Finance",
+      "url": null,
+      "evento": null
+    },
+    {
+      "id": "p1031",
+      "em": "2026-12-30T10:31:00-03:00",
+      "valor": 5.681,
+      "casas": 3,
+      "fonte": "Yahoo Finance",
+      "url": null,
+      "evento": null
+    },
+    {
+      "id": "p1220",
+      "em": "2026-12-30T12:20:00-03:00",
+      "valor": 5.677,
+      "casas": 3,
+      "fonte": "Yahoo Finance",
+      "url": null,
+      "evento": null
+    },
+    {
+      "id": "p1406",
+      "em": "2026-12-30T14:06:00-03:00",
+      "valor": 5.71,
+      "casas": 3,
+      "fonte": "Yahoo Finance",
+      "url": null,
+      "evento": null
+    },
+    {
+      "id": "p1508",
+      "em": "2026-12-30T15:08:00-03:00",
+      "valor": 5.721,
+      "casas": 3,
+      "fonte": "Yahoo Finance",
+      "url": null,
+      "evento": null
+    },
+    {
+      "id": "p1520",
+      "em": "2026-12-30T15:20:00-03:00",
+      "valor": 5.731,
+      "casas": 3,
+      "fonte": "Yahoo Finance",
+      "url": null,
+      "evento": null
+    },
+    {
+      "id": "p1527",
+      "em": "2026-12-30T15:27:00-03:00",
+      "valor": 5.737,
+      "casas": 3,
+      "fonte": "Yahoo Finance",
+      "url": null,
+      "evento": null
+    },
+    {
+      "id": "p1612",
+      "em": "2026-12-30T16:12:00-03:00",
+      "valor": 5.727,
+      "casas": 3,
+      "fonte": "Yahoo Finance",
+      "url": null,
+      "evento": null
+    },
+    {
+      "id": "p1700",
+      "em": "2026-12-30T17:00:00-03:00",
+      "valor": 5.727,
+      "casas": 3,
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/dolar-hoje-abre-em-alta-mas-recua-em-dia-de-disputa-pela-ptax/",
+      "evento": null
+    }
+  ],
+  "linhaDoTempo": [
+    {
+      "id": "n1",
+      "em": "2026-12-29T17:35:00-03:00",
+      "pais": "BR",
+      "titulo": "Dólar fecha perto da estabilidade, em queda de 0,07%, sem gatilhos fortes",
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/dolar-hoje-abre-estavel-ainda-refletindo-tensoes-entre-estados-unidos-e-cuba/",
+      "tipo": "macro"
+    },
+    {
+      "id": "n2",
+      "em": "2026-12-29T21:38:00-03:00",
+      "pais": "BR",
+      "titulo": "Lula telefona para o presidente de Cuba e critica omissão do Conselho de Segurança da ONU",
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/politica/lula-liga-para-presidente-de-cuba-apos-ataque-dos-eua-e-critica-omissao-da-onu/",
+      "tipo": "policy"
+    },
+    {
+      "id": "n3",
+      "em": "2026-12-30T06:20:00-03:00",
+      "pais": "US",
+      "titulo": "Trump defende o ataque a Cuba; mercado espera a ata do Fed no último pregão do ano",
+      "fonte": "InfoMoney",
+      "url": "https://www.infomoney.com.br/mercados/ata-do-fed-dados-de-mercado-de-trabalho-e-mais-destaques-desta-quarta-feira/",
+      "tipo": "macro"
+    }
+  ],
+  "agenda": [
+    {
+      "id": "a1",
+      "em": "2026-12-30T08:30:00-03:00",
+      "pais": "BR",
+      "tipo": "dados-br",
+      "titulo": "Contas públicas de novembro",
+      "descricao": "Resultado primário do setor público consolidado, divulgado pelo Banco Central.",
+      "fonte": "Banco Central",
+      "resultado": {
+        "frase": "Déficit de R$ 12,4 bilhões em novembro, pior que a previsão de R$ 8,2 bilhões. Dívida bruta sobe a 83,6% do PIB.",
+        "em": "2026-12-30T10:05:00-03:00",
+        "fonte": "Banco Central, via InfoMoney"
+      }
+    },
+    {
+      "id": "a2",
+      "em": "2026-12-30T14:30:00-03:00",
+      "pais": "BR",
+      "tipo": "dados-br",
+      "titulo": "Fluxo cambial semanal",
+      "descricao": "Entrada e saída de dólares do país na semana, divulgadas pelo Banco Central.",
+      "fonte": "Banco Central",
+      "resultado": {
+        "frase": "Saída de US$ 2,2 bilhões na semana de 21 a 24/12. Em dezembro, saída de US$ 4,8 bilhões; no ano, entrada de US$ 20,3 bilhões.",
+        "em": "2026-12-30T14:30:00-03:00",
+        "fonte": "Banco Central, via CNN Brasil"
+      }
+    },
+    {
+      "id": "a3",
+      "em": "2026-12-30T14:30:00-03:00",
+      "pais": "BR",
+      "tipo": "dados-br",
+      "titulo": "Caged de novembro",
+      "descricao": "Vagas de emprego com carteira criadas no mês. Sem hora marcada. Previsão: perto de 32 mil vagas.",
+      "fonte": "Ministério do Trabalho",
+      "resultado": {
+        "frase": "Fechamento de 12,8 mil vagas em novembro, contra previsão de abertura de 27,5 mil. Primeiro novembro negativo da série.",
+        "em": "2026-12-30T12:00:00-03:00",
+        "fonte": "Ministério do Trabalho, via Jornal de Brasília"
+      }
+    },
+    {
+      "id": "a4",
+      "em": "2026-12-30T16:00:00-03:00",
+      "pais": "US",
+      "tipo": "central_bank",
+      "titulo": "Ata do Fed",
+      "descricao": "Registro da reunião de dezembro, quando o banco central dos EUA subiu os juros em 0,25 ponto.",
+      "fonte": "Federal Reserve",
+      "resultado": {
+        "frase": "Tom duro: quase todos os dirigentes veem novas altas de juros como prováveis e a maioria avalia que a queda da inflação parou.",
+        "em": "2026-12-30T16:00:00-03:00",
+        "fonte": "Federal Reserve"
+      }
+    },
+    {
+      "id": "a5",
+      "em": "2026-12-30T22:30:00-03:00",
+      "pais": "CN",
+      "tipo": "dados-ext",
+      "titulo": "PMI da China de dezembro",
+      "descricao": "Índice de atividade da indústria e dos serviços, divulgado pelo órgão de estatísticas da China.",
+      "fonte": "NBS China"
+    }
+  ],
+  "leitura": {
+    "texto": "Ontem o dólar caiu 0,07% e fechou quase no mesmo valor da véspera, sem notícia forte para mexer no preço e com pouco negócio. A bolsa brasileira subiu 0,82%. Da noite para cá, Trump defendeu o ataque a Cuba e Lula telefonou para o presidente cubano. No Brasil, o economista Bráulio Borges desistiu de um cargo na equipe do futuro ministro da Fazenda. Nesta manhã o dólar sobe um pouco no mundo, os futuros de Nova York têm leve alta e o petróleo cai. Hoje é o último pregão do ano, com as contas públicas, às 8h30, o Caged e a ata do banco central dos Estados Unidos, às 16h.",
+    "audioUrl": null
+  },
+  "fechamento": {
+    "data": "2026-12-29",
+    "itens": [
+      {
+        "id": "usd",
+        "nome": "Dólar à vista",
+        "pais": "USBR",
+        "detalhe": "Fechamento · 29/12",
+        "valor": 5.677,
+        "casas": 3,
+        "prefixo": "R$ ",
+        "variacaoPct": -0.07,
+        "minima": 5.67,
+        "maxima": 5.689,
+        "fonte": "InfoMoney",
+        "fonteUrl": "https://www.infomoney.com.br/mercados/dolar-hoje-abre-estavel-ainda-refletindo-tensoes-entre-estados-unidos-e-cuba/"
+      },
+      {
+        "id": "ptax",
+        "nome": "PTAX dólar",
+        "pais": "BR",
+        "detalhe": "Venda · 29/12",
+        "valor": 5.6797,
+        "casas": 4,
+        "prefixo": "R$ ",
+        "variacaoPct": null,
+        "fonte": "Banco Central"
+      },
+      {
+        "id": "ptaxeur",
+        "nome": "PTAX euro",
+        "pais": "EU",
+        "detalhe": "Venda · 29/12",
+        "valor": 6.0546,
+        "casas": 4,
+        "prefixo": "R$ ",
+        "variacaoPct": null,
+        "fonte": "Banco Central"
+      },
+      {
+        "id": "ibov",
+        "nome": "Ibovespa",
+        "pais": "BR",
+        "detalhe": "29/12",
+        "valor": 168361,
+        "casas": 0,
+        "prefixo": "",
+        "variacaoPct": 0.82,
+        "fonte": "BP Money"
+      }
+    ]
+  },
+  "termometros": {
+    "hora": "6h59",
+    "fonte": "Yahoo Finance",
+    "destaque": null,
+    "itens": [
+      {
+        "id": "ewz",
+        "grupo": "agenda",
+        "nome": "EWZ",
+        "pais": "BR",
+        "detalhe": "Pré-mercado em Nova York",
+        "valor": 30.25,
+        "casas": 2,
+        "prefixo": "US$ ",
+        "variacaoPct": 0.43
+      },
+      {
+        "id": "dxy",
+        "grupo": "agenda",
+        "nome": "DXY",
+        "pais": "US",
+        "detalhe": "Às 6h59",
+        "valor": 106.93,
+        "casas": 2,
+        "variacaoPct": 0.11
+      },
+      {
+        "id": "ust10",
+        "grupo": "fora",
+        "nome": "Treasury 10 anos",
+        "pais": "US",
+        "detalhe": "Fechamento de 29/12",
+        "valor": 5.06,
+        "casas": 2,
+        "sufixo": "%",
+        "variacaoPct": null
+      },
+      {
+        "id": "nqf",
+        "grupo": "fora",
+        "nome": "Nasdaq futuro",
+        "pais": "US",
+        "detalhe": "Às 6h59",
+        "valor": 28110,
+        "variacaoPct": 0.32,
+        "casas": 0
+      }
+    ]
+  },
+  "fontes": [
+    {
+      "nome": "InfoMoney",
+      "sobre": "Fechamento do dólar em 29/12",
+      "hora": "17h35",
+      "url": "https://www.infomoney.com.br/mercados/dolar-hoje-abre-estavel-ainda-refletindo-tensoes-entre-estados-unidos-e-cuba/"
+    },
+    {
+      "nome": "BP Money",
+      "sobre": "Ibovespa em 29/12",
+      "hora": "fechamento",
+      "url": "https://bpmoney.com.br/mercado/ibovespa-sobe-082-fecha-168-mil-pontos-dolar-recua/"
+    },
+    {
+      "nome": "Banco Central",
+      "sobre": "PTAX de 29/12",
+      "hora": "6h59",
+      "url": "https://www.bcb.gov.br/estabilidadefinanceira/historicocotacoes"
+    },
+    {
+      "nome": "Yahoo Finance",
+      "sobre": "Termômetros",
+      "hora": "6h59",
+      "url": "https://finance.yahoo.com/"
+    },
+    {
+      "nome": "InfoMoney",
+      "sobre": "Agenda do dia",
+      "hora": "6h20",
+      "url": "https://www.infomoney.com.br/mercados/ata-do-fed-dados-de-mercado-de-trabalho-e-mais-destaques-desta-quarta-feira/"
+    }
+  ],
+  "observacoes": [],
+  "atualizadoEm": "2026-12-30T17:51:36-03:00",
+  "analises": [
+    {
+      "em": "2026-12-30T10:18:40-03:00",
+      "titulo": "PTAX de fim de ano agita o dólar",
+      "texto": "Abertura em alta, depois queda e agora leve baixa: o dólar oscila mais que o normal em dia de definição da PTAX.",
+      "mais": "A PTAX de hoje fecha o ano e serve de referência para contratos e balanços, o que costuma deixar o preço mais agitado. À tarde, às 16h, sai a ata do banco central dos EUA.",
+      "fontes": [
+        {
+          "nome": "InfoMoney",
+          "url": "https://www.infomoney.com.br/mercados/dolar-hoje-abre-em-alta-mas-recua-em-dia-de-disputa-pela-ptax/"
+        },
+        {
+          "nome": "Forbes",
+          "url": "https://forbes.com.br/geral/2026/12/dolar-hoje-moeda-cai-a-r-564-na-ultima-sessao-de-2026-mercado-disputa-ptax/"
+        }
+      ]
+    },
+    {
+      "em": "2026-12-30T12:19:16-03:00",
+      "titulo": "Caged fraco, dólar segue estável",
+      "texto": "O país fechou 12,8 mil vagas formais em novembro, bem abaixo do previsto, mas o dólar segue quase no valor de ontem.",
+      "mais": "De manhã, o preço oscilou bastante com a definição da PTAX de fim de ano e depois se acomodou. O foco da tarde é a ata do banco central dos EUA, às 16h.",
+      "fontes": [
+        {
+          "nome": "Jornal de Brasília",
+          "url": "https://jornaldebrasilia.com.br/noticias/economia/saldo-liquido-de-emprego-formal-e-negativo-em-12-751-vagas-em-novembro-mostra-caged/"
+        },
+        {
+          "nome": "BP Money",
+          "url": "https://bpmoney.com.br/mercado/ibovespa-sobe-no-ultimo-pregao-de-2026-dolar-recua-a-r-567/"
+        }
+      ]
+    },
+    {
+      "em": "2026-12-30T15:18:42-03:00",
+      "titulo": "Dólar ganha força à tarde",
+      "texto": "A alta chega perto de 1% no dia, sem motivo novo confirmado. Moedas de outros países emergentes também perdem valor.",
+      "mais": "O Banco Central informou saída de US$ 4,8 bilhões do país em dezembro até o dia 24, o que é comum nesta época. Com pouco negócio no último pregão do ano, o preço pode andar mais. A ata dos EUA sai às 16h.",
+      "fontes": [
+        {
+          "nome": "CNN Brasil",
+          "url": "https://www.cnnbrasil.com.br/economia/money/macroeconomia/brasil-tem-fluxo-cambial-negativo-de-us-48-bilhoes-em-dezembro-ate-dia-24-diz-bc/"
+        },
+        {
+          "nome": "InfoMoney",
+          "url": "https://www.infomoney.com.br/mercados/dolar-hoje-abre-em-alta-mas-recua-em-dia-de-disputa-pela-ptax/"
+        }
+      ]
+    }
+  ]
+}

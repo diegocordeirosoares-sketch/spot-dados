@@ -191,7 +191,7 @@
     // é comparada com o fechamento da própria edição (sexta), não com o fechamento que veio antes dela (quinta)
     if (d._dataHoje && d.edicao && d._dataHoje !== d.edicao.data) ref = d.edicao.data;
     var meio = function (x) { return new Date(x + 'T12:00:00-03:00'); };
-    if (!ref || ref >= hoje) { var t = meio(hoje); do { t = new Date(t.getTime() - 86400000); } while (t.getUTCDay() === 0 || t.getUTCDay() === 6); ref = t.toISOString().slice(0, 10); }
+    if (!ref || ref >= hoje) { ref = SpotFeriados.antPregao(hoje); }
     // "ontem" só quando o dia mostrado é hoje e o fechamento é do dia anterior; num dia passado (sábado mostrando sexta, card da Mesa) vai o nome do dia
     var agora = new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10);
     if (hoje === agora && Math.round((meio(hoje) - meio(ref)) / 86400000) <= 1) return refDia.padrao;
@@ -1060,7 +1060,7 @@
     var agora = agoraRef(d), hojeS = F.dataISO(agora.toISOString()), ag = (tudo ? agendaN(d) : d.agenda || []).filter(function (e) { return !e.resultado && (new Date(e.em) > agora || (tudo && F.dataISO(e.em) === hojeS)); }).sort(function (a, b) { return new Date(a.em) - new Date(b.em); });
     var hj = F.dataISO(agora.toISOString()), h = +F.partesBR(agora.toISOString()).hour, dds = new Date(hj + 'T12:00:00-03:00').getUTCDay();
     var lista = ag.map(function (e) { var ef = ''; try { ef = efeitoAg3(e); } catch (z) {} return { id: e.id, em: e.em, tit: semEmoji(e.titulo), desc: e.descricao || '', pais: e.pais, ef: ef, atrasado: new Date(e.em) <= agora }; });
-    if (dds > 0 && dds < 6 && !feriadoBR(hj) && h < 17 && !lista.some(function (x) { return /fechamento/i.test(x.tit) && F.dataISO(x.em) === hj; }))
+    if (!semPregao(hj) && h < 17 && !lista.some(function (x) { return /fechamento/i.test(x.tit) && F.dataISO(x.em) === hj; }))
       lista.unshift({ id: 'fecha-' + hj, em: hj + 'T17:00:00-03:00', tit: 'Fechamento do dólar', desc: 'Às 17h sai a taxa de fechamento. O $pot conta como foi o dia e quanto o seu objetivo mudou.', fecha: true });
     lista.sort(function (a, b) { return new Date(a.em) - new Date(b.em); });
     return lista.slice(0, n || 3).map(function (x, i) { return { tipo: 'agenda', k: 'ev:' + x.id, ev: x, depois: lista.slice(i + 1, i + 3) }; });
@@ -1735,8 +1735,9 @@
   function momentoDoDia(d) {
     var a = agoraRef(d), p = F.partesBR(a.toISOString()), w = new Date(F.dataISO(a.toISOString()) + 'T12:00:00-03:00').getUTCDay(), h = +p.hour + +p.minute / 60;
     if (w === 0 || w === 6) return 'fimdesemana';
-    if (d.feriado || d.mercadoFechado) return 'feriado';
-    if (h < 9) return 'antes';
+    // 31/12: o arquivo do dia não diz que é véspera de Ano-Novo (a edição no ar ainda é a de 30/12); quem manda é o calendário
+    if (d.feriado || d.mercadoFechado || semPregao(F.dataISO(a.toISOString()))) return 'feriado';
+    if (h < SpotFeriados.abre(F.dataISO(a.toISOString()))) return 'antes';
     if (h >= 17.5) return 'depois';
     return 'aberto';
   }
@@ -1750,12 +1751,14 @@
     var pascoa = Date.UTC(y, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1), dia = Date.UTC(y, +iso.slice(5, 7) - 1, +iso.slice(8, 10));
     return [-48, -47, -2, 60].some(function (n) { return dia === pascoa + n * 864e5; });
   }
-  function utilAntes(iso) { var t = Date.parse(iso + 'T12:00:00Z'), x, w; do { t -= 864e5; x = new Date(t).toISOString().slice(0, 10); w = new Date(t).getUTCDay(); } while (w === 0 || w === 6 || feriadoBR(x)); return x; }
+  // o dia sem pregão (fim de semana, feriado e as vésperas de Natal e de Ano-Novo): vale para tudo o que fala do preço do dólar
+  function semPregao(iso) { return SpotFeriados.semPregao(iso); }
+  function utilAntes(iso) { return SpotFeriados.antPregao(iso); }
   function proximoUtil(iso) {
     var t = Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)), n = 0, fds = false, fer = false, x, w;
-    do { t += 864e5; n++; x = new Date(t).toISOString().slice(0, 10); w = new Date(t).getUTCDay(); if (w === 0 || w === 6) fds = true; else if (feriadoBR(x)) fer = true; } while ((w === 0 || w === 6 || feriadoBR(x)) && n < 10);
+    do { t += 864e5; n++; x = new Date(t).toISOString().slice(0, 10); w = new Date(t).getUTCDay(); if (w === 0 || w === 6) fds = true; else if (semPregao(x)) fer = true; } while (semPregao(x) && n < 15);
     var NOMES = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
-    return { amanha: n === 1, nome: NOMES[w], fds: fds, feriado: fer };
+    return { amanha: n === 1, nome: NOMES[w], fds: fds, feriado: fer, data: x };
   }
   function ctxConversa(d, disse) {
     var c = d.cotacao || {}, agora = agoraRef(d), ag = (d.agenda || []).slice().sort(function (a, b) { return new Date(a.em) - new Date(b.em); });
@@ -4800,7 +4803,7 @@
       var ad = O.adiante(hoje, ponteAg5.juros9, 3, fer); if (!alto && ad.length) { var a0 = ad.shift(); alto = qd('Próxima data, em ' + O.dist(hoje, a0.data) + ' dias', a0.nome + ', ' + dma(a0.data), a0.x + '.', cal(a0.data)); }
       if (ad.length) html += secN('Mais adiante', '') + ad.map(function (a) { return linhaN({ i: bansN(a.paises), t: esc(a.nome), s: esc(a.x), v: +a.data.slice(8) + ' ' + MES3[+a.data.slice(5, 7) - 1], w: sem(a.data).slice(0, 3), a: cal(a.data) }); }).join('');
     }
-    var antes6 = hojeBR() !== hojeData(d) && F.partesBR(agora.toISOString()).hour < 7 && !feriadoBR(hoje) && !/^(s[áa]b|dom)/.test(sem(hoje));
+    var antes6 = hojeBR() !== hojeData(d) && F.partesBR(agora.toISOString()).hour < 7 && !semPregao(hoje) && !/^(s[áa]b|dom)/.test(sem(hoje));
     if (!(px[0] && px[0].comHora) && (antes6 || !hj.length || !hojeCedo)) falta = 'Os dados de ' + (antes6 ? 'hoje' : util.amanha ? 'amanhã' : util.nome) + ', com a hora de cada um, saem às 6h.';
     return telaUSD(alto + html) + (falta ? '<p class="n-ap n-falta">' + falta + '</p>' : '');
   }
@@ -4853,7 +4856,7 @@
   function altoC(o) { // o: t título, vo voltar, dir o que fica ao lado do título, seg embaixo dele, foto, r rótulo, a frase grande, h manchete, p texto, b botões
     return '<div class="pc-gv' + (o.foto ? ' im' : '') + '" aria-hidden="true">' + SpotClaro.LINHAS(430, 640) + (o.foto ? '<i style="background-image:url(&quot;' + esc(o.foto) + '&quot;)"></i>' : '') + '</div>' +
       '<header class="pc-cab">' + (o.vo ? '<button type="button" class="n-vt" data-sub-volta aria-label="Voltar">' + SpotClaro.k('vo', 28) + '</button>' : '') + '<h1>' + o.t + '</h1>' + (o.dir || '') + '<span class="pc-sp" id="pc-sp"></span></header>' + (o.seg || '') +
-      (o.h ? '<section class="pc-nt' + (o.foto ? ' im' : '') + '"><i class="rib" aria-hidden="true"></i>' + (o.r ? '<small>' + o.r + '</small>' : '') + (o.a ? '<b class="a">' + o.a + '</b>' : '') + '<h2>' + o.h + '</h2>' + (o.v || '') + (o.p ? '<p>' + o.p + '</p>' : '') + (o.b ? '<div class="pc-bts">' + o.b + '</div>' : '') + '</section>' : '');
+      (o.h ? '<section class="pc-nt' + (o.foto ? ' im' : '') + '"><i class="rib" aria-hidden="true"></i>' + (o.r ? '<small>' + o.r + '</small>' : '') + (o.a ? '<b class="a">' + o.a + '</b>' : '') + '<h2' + (o.h.replace(/<[^>]+>/g, '').length > 64 ? ' class="lg"' : '') + '>' + o.h + '</h2>' + (o.v || '') + (o.p ? '<p>' + o.p + '</p>' : '') + (o.b ? '<div class="pc-bts">' + o.b + '</div>' : '') + '</section>' : '');
   }
   var FIM_C = function (cot) { return '<section class="pc-q li">' + (cot ? linhaN({ i: qiC('cot'), t: 'Cotações', a: 'data-ir-consulta' }) : '') + linhaN({ i: '<img src="imagens/diego.jpg" alt="">', t: 'Falar com a Mesa', a: 'data-quem' }) + '</section>' + LEG_C(); };
   function LEG_C() { return '<p class="pc-leg">Conteúdo informativo. Não constitui recomendação de investimento. O app não negocia ativos.</p>'; }
@@ -4902,6 +4905,26 @@
     var re = String(m[5] || '').split(/\s*·\s*/).filter(function (x) { return x && !/^(dado|mercado)$/i.test(x); }).join(', '); if (!/^(EUA|Brasil|China|Europa)/.test(re)) re = re.charAt(0).toLowerCase() + re.slice(1); if (/^áudio do Diego/i.test(re)) re = 'na voz do Diego';
     return (hoje ? 'Hoje' : maiuscula(m[1]) + ', ' + ('0' + m[2]).slice(-2) + '/' + ('0' + ms).slice(-2)) + ', ' + m[4].replace(/h00$/, 'h') + (re ? ', ' + re : '');
   }
+  // 31/12 (Diego: "falta hierarquia de cores"): no Story do app o dólar que sobe fica vermelho e o que cai, verde, como no post; mínima e máxima também.
+  // Seta solta no meio da frase sai (o número grande já traz a dela), R$ não se separa do valor e "Exterior: ..." vira título e texto
+  function coresC(s) {
+    var SOBE = /^(sob|sub|avan|ganh)/i, MOV = /((?:d|D)ólar (?:já )?(?:sobe|subiu|avança|avançou|cai|caiu|recua|recuou)(?: agora)?|(?:sobe|avança|cai|recua) agora) ((?:de )?[\d,]+%)/g;
+    s.querySelectorAll('.st-num').forEach(function (e) { if (/de lado/i.test((e.querySelector('.st-selo') || {}).textContent || '')) e.querySelectorAll('.c-up,.c-dn').forEach(function (c) { c.classList.remove('c-up', 'c-dn'); }); }); // dentro de ±0,30% não é alta nem queda
+    s.querySelectorAll('.st-li').forEach(function (e) { var m = /^([A-ZÀ-Ú][^:<.]{2,22}):\s*(\S[\s\S]*)$/.exec(e.innerHTML); if (m) { var d = document.createElement('div'); d.className = 'st-it'; d.innerHTML = '<b>' + m[1] + '</b><p>' + maiuscula(m[2]) + '</p>'; e.replaceWith(d); } });
+    s.querySelectorAll('.st-p,.st-lead,.st-it p,.st-hl span,.st-li,.st-q').forEach(function (e) {
+      e.innerHTML = e.innerHTML.replace(/\s*<span class="c-(?:up|dn)">[▲▼]<\/span>(?!\s*[\d+−-])(\s*)(.)?/g, function (z, sp, c, i, t) { return (!c || c === '<' ? /[.!?]$/.test(t.slice(0, i).trim()) ? '' : '.' : /[A-ZÀ-Ú]/.test(c) && !/[.!?:]$/.test(t.slice(0, i).trim()) ? '.' : '') + sp + (c || ''); })
+        .replace(/(R\$|US\$|€) (?=\d)/g, '$1&nbsp;')
+        .replace(MOV, function (z, v, n) { return v + ' <b class="' + (SOBE.test(v.replace(/^dólar (já )?/i, '')) ? 'c-up' : 'c-dn') + '">' + n + '</b>'; })
+        .replace(/((mínima|máxima)(?: do dia)? de) (R\$&nbsp;[\d,]*\d)/g, function (z, a, q, v) { return a + ' <b class="' + (q === 'máxima' ? 'c-up' : 'c-dn') + '">' + v + '</b>'; });
+    });
+  }
+  // "O filme do dia" vira linha do tempo: um ponto por momento, vermelho quando o dólar subiu ali e verde quando caiu
+  function filmeC(us) {
+    us.forEach(function (u) {
+      var t = ' ' + u.textContent, up = /dólar (?:já )?(?:sub|sob|avan|ganh)|(?:nova|a) máxima/i.test(t), dn = /dólar (?:já )?(?:ca[ií]|recu|perd)|(?:nova|a) mínima/i.test(t);
+      u.classList.add('st-fl'); if (up !== dn && !/oscil/i.test(t)) u.classList.add(up ? 'fu' : 'fd');
+    });
+  }
   function storyC(html, o) {
     var x = document.createElement('div'); x.innerHTML = html; var raiz = x.firstElementChild, eti = raiz.querySelector('.st-eti'), h3 = raiz.querySelector(':scope>h3,.st-ag-h h3'), ls = [], p = '', a = '', out = [], pe = [], q = null, fd = raiz.querySelector('.st-fd'), ag = raiz.classList.contains('st-ag');
     var pais = eti && /(zona do euro|EUA|China|Brasil|Alemanha)/i.test(eti.textContent), tit = h3 ? h3.textContent : '', rot = eti ? eti.textContent : '';
@@ -4925,12 +4948,19 @@
       if (u.matches('.st-dol') || (f && f.matches('.st-dol'))) { novo().appendChild(u); q = null; return; }
       if (u.matches('.st-play,.st-capa')) { novo().appendChild(u); q.classList.add('st-qp'); q = null; return; }
       if (u.matches('.st-efe') || (f && f.matches('.st-efe'))) { if (!out.length && ag) { p += ' ' + u.innerHTML; return; } if (!p && !cont) { p = (f || u).innerHTML; return; } }
+      if (q && q.querySelector('.st-num-t') && u.querySelector('.st-h4')) novo(); // Viés: o sentido num quadro, o radar em outro
       (q || novo()).appendChild(u);
     });
     if (!tit) { var h1 = out.length && out[0].querySelector && out[0].querySelector('.st-h4'); if (h1) { tit = h1.textContent; var hu = h1.closest('.st-u') || h1; hu.remove(); } else { tit = rot; rot = o.mais ? 'Continuação' : ''; } if (/^hoje$/i.test(tit)) tit = 'O que vem hoje'; }
     if (caro && raiz.classList.contains('st-media')) { var mc = /^([\d,]+%) (acima|abaixo) da média[^,]*? e (.+)$/.exec(p.replace(/<[^>]+>/g, '').trim()); rot = 'O dólar está caro ou barato?'; tit = mc ? 'Está ' + mc[1] + ' ' + mc[2] + ' da média do ano' : a.replace(/<[^>]+>/g, ''); a = ''; if (mc) p = 'E ' + mc[3] + '. PTAX, do Banco Central.'; }
     var limpaC = function (t) { t = semPontoFinal(t).replace(/\s*·\s*(resultado|expectativa)\s*$/i, ''); return t.replace(/^(zona do euro|eua|estados unidos|brasil|china|alemanha)\s*[:·]\s*(.)/i, function (z, b, c) { return pais || raiz.classList.contains('st-cont') ? c.toUpperCase() : z; }); };
     tit = limpaC(tit); if (raiz.classList.contains('st-cont')) rot = limpaC(rot);
+    out.forEach(function (s) {
+      if (typeof s === 'string') return;
+      coresC(s); var no = /filme do dia/i.test(tit), its = [];
+      [].slice.call(s.children).forEach(function (u) { var h4 = u.querySelector('.st-h4'); if (h4) no = /filme do dia/i.test(h4.textContent); else if (no && u.querySelector('.st-it')) its.push(u); else no = false; });
+      if (its.length > 1) filmeC(its);
+    });
     var h = out.map(function (s) { if (typeof s === 'string') return s; s.querySelectorAll('.st-dol small,.st-nums small').forEach(function (m) { m.textContent = maiuscula(m.textContent.replace(/h00\b/, 'h')); }); return s.outerHTML; }).join('');
     if (ag && !/pc-ob/.test(h)) { var ob2 = objC(); if (ob2) h = ob2 + h; }
     return '<div class="stc"><div class="stc-ar"></div><header class="stc-h"><small>' + esc(rot) + '</small><h3>' + esc(tit) + '</h3>' + (a ? '<b class="stc-n">' + a + '</b>' : '') + (p ? '<p>' + p + '</p>' : '') + '</header>' + h + (o.falta ? '<section class="pc-q li"><button type="button" class="n-li" data-st-segue><span class="n-i">' + qiC('livro') + '</span><span class="n-t"><b>' + o.falta + '</b></span>' + SETA_N + '</button></section>' : '') + (pe.length ? '<p class="stc-f">' + pe.join(' ') + '</p>' : '') + '</div>';
@@ -4949,9 +4979,10 @@
     if (alto) {
       var it0 = alto.it, fc = alto.fc, ev = alto.ev, ft = null; try { ft = fotoDaChave(it0.y.chave); } catch (z) {} o.foto = (ft && ft.url) || 'imagens/atalho-nota.jpg';
       if (fc) {
-        var fr = fraseFechamento(it0.ln.t), mc = partesC(fr), sobe = fc.cor === 'up', cai = fc.cor === 'dn', lado = Math.abs(parseFloat(String(fc.num).replace(/[^\d,.]/g, '').replace(',', '.'))) <= .3; // a mesma faixa do $pot (±0,30%), para Notícias não dizer QUEDA quando a Agora diz DE LADO
-        o.a = 'O dólar ' + (hj ? 'hoje ' : '') + (lado ? 'fechou <em>DE LADO</em>' : sobe || cai ? 'fechou em <em class="' + (sobe ? 'U">ALTA' : 'D">QUEDA') + '</em>' : 'fechou <em>ESTÁVEL</em>');
-        o.h = esc(mc[0] || 'Fechou em R$ ' + String(fc.cotacao).replace(/^R\$\s*/, '')); o.p = esc(mc[1]);
+        var fr = fraseFechamento(it0.ln.t), sobe = fc.cor === 'up', cai = fc.cor === 'dn', lado = Math.abs(parseFloat(String(fc.num).replace(/[^\d,.]/g, '').replace(',', '.'))) <= .3; // a mesma faixa do $pot (±0,30%), para Notícias não dizer QUEDA quando a Agora diz DE LADO
+        // 31/12 (Diego: "não ficou bem distribuído e o tamanho das letras está desproporcional"): o resultado é a manchete e o motivo vira texto corrido
+        o.r = 'Fechamento, às ' + esc(horaN(it0.y.em)); o.h = 'O dólar ' + (hj ? 'hoje ' : '') + (lado ? 'fechou <em>DE LADO</em>' : sobe || cai ? 'fechou em <em class="' + (sobe ? 'U">ALTA' : 'D">QUEDA') + '</em>' : 'fechou <em>ESTÁVEL</em>');
+        o.p = esc(fr ? semPontoFinal(fr) + '.' : '').replace(/R\$ /g, 'R$\u00a0');
         q = '<section class="pc-q"><div class="pc-d3"><div><small>Fechou em</small><b>' + esc(fc.cotacao) + '</b></div>' + (fc.ontem ? '<div><small>Na véspera</small><b>' + esc(fc.ontem) + '</b></div>' : '') + '<div><small>Variação</small><b class="' + fc.cor + '">' + esc(triVar(fc.num, fc.cor)) + '</b></div></div><div class="pc-bts">' + btC('livro', 'Ler o fechamento', at(it0)) + '</div></section>';
       } else if (ev) {
         o.r = 'Destaque do dia, às ' + esc(horaN(it0.y.em)); o.h = esc(it0.t); o.p = [it0.v ? '<b>' + esc(it0.v) + (it0.w ? ', ' + doEsperado(it0.w) : '') + '.</b>' : '', esc(apoioN(it0))].filter(Boolean).join(' '); o.b = btC('', 'Ver o resultado', at(it0), 'ca');
@@ -5684,7 +5715,7 @@
     var dias = diasDaFita(d, 40), ant = dias.filter(function (x) { return x.data < hojeData(d) && pontosAg5(x.d.serie, x.data).length > 1; }).pop();
     var semHoje = dia.length < 2 || hojeData(d) !== hoje;
     // 26/12: no feriado de Natal a edição ainda era a da véspera e a tela dizia "9h, o dólar abre"; quem manda é o calendário
-    r.mom = mom === 'fimdesemana' || mom === 'feriado' || feriadoBR(hoje) ? 'folga' : mom === 'depois' ? 'depois' : mom === 'antes' || semHoje ? 'antes' : '';
+    r.mom = mom === 'fimdesemana' || mom === 'feriado' || semPregao(hoje) ? 'folga' : mom === 'depois' ? 'depois' : mom === 'antes' || semHoje ? 'antes' : '';
     if (r.mom === 'antes' && dia.length > 1 && hojeData(d) === hoje) r.mom = '';
     r.hoje = hoje; r.preco = c.valor;
     // sem negócio hoje a variação é a publicada do último pregão, e a comparação é com o dia antes dele
@@ -5713,11 +5744,12 @@
     // 28/12: a resposta leva a hora dela na frente, no mesmo desenho da linha de baixo ("15h Balança comercial"). Só no formato com título, que tem limite de letras
     var anH = mot.querySelector('.ag3-an') && analiseAg3(d).a; if (anH && anH.titulo && !anH.fechamento) r.mot = '<b>' + horaAg5(anH.em) + '</b> ' + r.mot;
     var feitos = fatosDoDia(d).filter(function (f) { return !f.alerta; }), px = ctxConversa(d, {}).proximo, st = slidesAgendaAg3(d, 6), vis = lerVistosWeb().concat(vistosAg5().fatos || []);
-    r.volta = (function () { var u = proximoUtil(hoje); return u.amanha ? 'amanhã' : /^(sábado|domingo)$/.test(u.nome) ? 'no ' + u.nome : 'na ' + u.nome; })();
+    r.fech = null; if (r.mom) try { var kF = hojeData(d); textosDoDia(kF).forEach(function (t) { var q = fechamentoDoTexto(t, kF, ''), pF = q && parseFloat(String(q.num).replace(/[−–]/g, '-').replace(',', '.').replace(/[^\d.+-]/g, '')); if (q && isFinite(pF)) r.fech = { v: String(q.cotacao).replace(/[^\d,]/g, ''), p: pF }; }); } catch (e) {}
+    r.volta = (function () { var u = proximoUtil(hoje); r.voltaD = dataBR(u.data); r.abre = SpotFeriados.abre(u.data) + 'h'; return u.amanha ? 'amanhã' : 'na ' + u.nome; })();
     var pxs = st.map(function (x) { return x.ev; }), p1 = pxs[0], qd = function (e) { var k = F.dataISO(e.em), n = Math.round((new Date(k + 'T12:00:00Z') - new Date(hoje + 'T12:00:00Z')) / 864e5); return n === 0 ? '' : n === 1 ? 'amanhã' : n < 7 ? diaCurtoAg5(k) : dataBR(k); };
     var dpr = c.observadoEm ? F.dataISO(c.observadoEm) : '', npr = dpr && dpr !== hoje ? diaCurtoAg5(dpr) : ref.nome;
     if (r.mom === 'antes' && horaNum(new Date().toISOString()) < 9 && !(p1 && !qd(p1) && horaNum(p1.em) < 9)) r.prox = { b: '9h', x: 'O dólar abre. Até lá, vale o preço de ' + npr + '.' };
-    else if (r.mom === 'folga') r.prox = { b: r.volta.replace(/^n[ao] /, '').replace(/^./, function (x) { return x.toUpperCase(); }), x: 'O dólar volta a abrir às 9h.' };
+    else if (r.mom === 'folga') r.prox = { b: r.volta.replace(/^n[ao] /, '').replace(/^./, function (x) { return x.toUpperCase(); }), x: 'O dólar volta a abrir às ' + r.abre + '.' };
     else if (p1) r.prox = { b: horaAg5(p1.em), x: (p1.fecha ? 'Fechamento do dólar.' : p1.tit + (qd(p1) ? ', ' + qd(p1) : '') + '.') + ' Eu te aviso aqui.', ch: 'ev:' + p1.id }; else r.prox = null;
     if (r.prox && !p1) delete r.prox.ch;
     // fatos do dia, do mais novo para o mais antigo; tocar abre o Story deles
@@ -5762,9 +5794,14 @@
   function mancheteAg5(d, r) {
     var a = analiseAg3(d).a, limpa = function (t) { var x = document.createElement('div'); x.innerHTML = t || ''; return x.textContent.replace(/\s+/g, ' ').trim(); }, frase = function (t) { return /^(.{12,86}?[.!?])(\s+(?=\S)|$)/.exec(t); };
     var fz = fraseFechamento(textoAg5(hojeData(d), 'fechamento')), de = r.exp && r.exp.dest, hojeExp = r.exp && r.exp.dia === r.hoje;
-    if (r.mom === 'folga') return { tit: 'O dólar volta a abrir ' + r.volta + ', às 9h', txt: fz || 'Até lá, vale o preço do último fechamento.' };
-    if (r.mom === 'antes' && horaNum(new Date().toISOString()) >= 9) return { tit: 'O preço de hoje ainda não chegou', txt: 'Vale o último fechamento. Quando ele chegar, eu mostro aqui.' }; // pregão aberto e sem cotação: dizer que abre às 9h seria errado
-    if (r.mom === 'antes') return hojeExp && de && de.t ? { tit: de.t, txt: (de.x ? de.x.replace(/([^.!?])$/, '$1.') + ' ' : '') + (de.h ? 'Sai às ' + de.h + '. ' : '') + 'O dólar abre às 9h.' } : { tit: 'O dólar abre às 9h', txt: 'Até lá, vale o preço do último fechamento.' + (r.prox && r.prox.ch ? ' ' + limpa(r.prox.x).replace(/ Eu te aviso aqui\.$/, '') : '') };
+    // 31/12 (Diego): sem pregão, a tela diz por que está fechado, de quando é o preço e quando o dólar volta
+    if (r.mom === 'folga') {
+      var sp = semPregao(r.hoje) || { q: 'feriado', nome: '' }, dp = F.dataISO((d.cotacao || {}).observadoEm || new Date().toISOString());
+      return { tit: 'O mercado está fechado hoje', txt: (sp.q === 'fds' ? 'É fim de semana. ' : sp.q === 'vespera' ? 'Não há pregão na ' + sp.nome + '. ' : sp.nome ? 'É feriado, ' + sp.nome + '. ' : 'É feriado. ') +
+        'Vale o preço de ' + diaCurtoAg5(dp) + ', ' + dataBR(dp) + '. O dólar volta ' + r.volta + ', ' + r.voltaD + ', às ' + r.abre + '.' };
+    }
+    if (r.mom === 'antes' && horaNum(new Date().toISOString()) >= SpotFeriados.abre(r.hoje)) return { tit: 'O preço de hoje ainda não chegou', txt: 'Vale o último fechamento. Quando ele chegar, eu mostro aqui.' }; // pregão aberto e sem cotação: dizer que abre às 9h seria errado
+    if (r.mom === 'antes') return hojeExp && de && de.t ? { tit: de.t, txt: (de.x ? de.x.replace(/([^.!?])$/, '$1.') + ' ' : '') + (de.h ? 'Sai às ' + de.h + '. ' : '') + 'O dólar abre às ' + SpotFeriados.abre(r.hoje) + 'h.' } : { tit: 'O dólar abre às ' + SpotFeriados.abre(r.hoje) + 'h', txt: 'Até lá, vale o preço do último fechamento.' + (r.prox && r.prox.ch ? ' ' + limpa(r.prox.x).replace(/ Eu te aviso aqui\.$/, '') : '') };
     if (a && a.titulo) return { tit: semPontoFinal(a.titulo), txt: a.texto };
     var t = limpa(r.mot), m = frase(t), f = r.fatos[0];
     if (/^(Quase igual|Fechou quase igual|\d+,\d+% mais|Fechou \d+,\d+% mais)/.test(t) || !t) return f ? { tit: f.t, txt: 'Saiu às ' + f.h + '. ' + (t || '') } : { tit: 'Nenhum dado importante saiu até agora', txt: t };
