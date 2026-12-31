@@ -11,6 +11,7 @@
 
   // que arrumação cabe nesta tela. Vazio = a do iPhone
   function modo() {
+    if (window.SpotDeitado && SpotDeitado.celular()) return ''; // celular deitado: a faixa das cotações cobre a tela e o app fica como estava em pé
     const W = innerWidth, H = innerHeight, mouse = matchMedia('(hover:hover) and (pointer:fine)').matches;
     if (mouse && W >= 1000 && H >= 420) return 'mac'; // no navegador do computador a janela pode ter qualquer tamanho
     if (mouse && W >= 600 && W < 800) return 'duop';

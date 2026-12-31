@@ -59,7 +59,8 @@ targets:
         UILaunchScreen:
           UIColorName: Fundo
         UIStatusBarStyle: UIStatusBarStyleLightContent
-        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        # 31/12 (Diego): deitado, as cotações passam numa faixa. Quem decide se gira é o Delegado (SpotApp.swift): só quando a página pede
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         # 14/12 (iPad): o app passa a ser do iPad também. No iPad a Apple pede as quatro posições e janela
         # que muda de tamanho (Split View, Stage Manager); a arrumação da tela fica com a Moldura (Navegador.swift)
         UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]

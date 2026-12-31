@@ -22,5 +22,5 @@ const NUM = "(e=>e.getAttribute('aria-label')||e.textContent)(r.querySelector('#
   { // segunda 28/12, 7h06: o último preço é de 23/12 e ainda não há linha nesta semana
     const { p, ctx } = await abrir(b, [402, 777], { nome: 'Diego', calmo: 1, dia: '2026-12-28', hora: '07:06', mexe: F => { F.edicao.data = '2026-12-28'; F.serie = [{ em: '2026-12-23T17:00:00-03:00', valor: 5.649 }]; } });
     await periodo(p, 1); await p.waitForTimeout(500); const s = await R(p, '({b:r.querySelector("#cpe").textContent,t:r.querySelector("#cg").textContent,pts:(r.querySelector("#cg").dd||{V:[]}).V.length})');
-    ok(s.b === 'Semana' && s.pts > 30 && !/28\/12/.test(s.t), 'Semana na segunda cedo mostra a semana anterior, com linha de verdade: ' + JSON.stringify(s)); ok(!p.erros.length, 'segunda cedo: sem erro ' + p.erros.join(' | ')); await ctx.close(); }
+    ok(s.b === 'Semana' && s.pts >= 24 /* 31/12: um ponto a cada meia hora mais a mínima e a máxima de cada dia */ && !/28\/12/.test(s.t), 'Semana na segunda cedo mostra a semana anterior, com linha de verdade: ' + JSON.stringify(s)); ok(!p.erros.length, 'segunda cedo: sem erro ' + p.erros.join(' | ')); await ctx.close(); }
   await b.close(); console.log(falhas ? falhas + ' FALHA(S)' : 'tudo ok'); process.exit(falhas ? 1 : 0); })();

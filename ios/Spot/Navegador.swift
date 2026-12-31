@@ -27,6 +27,14 @@ final class Navegador: NSObject, ObservableObject {
     // 31/12 (layout claro): a cor do fundo da página pinta o pé do aparelho, para não sobrar uma faixa preta embaixo da barra
     @Published var corDoPe: UIColor?
     private var olhoDoPe: NSKeyValueObservation?
+    // 31/12 (Diego: "a cotação não está passando quando viro o celular"): o iPhone só gira quando a página diz que tem a tela
+    // deitada pronta (lib/deitado.js). O app da loja não pede, então continua só em pé
+    var podeGirar = false {
+        didSet {
+            guard podeGirar != oldValue else { return }
+            for c in UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }) { for j in c.windows { j.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations() } }
+        }
+    }
     let web: WKWebView
     private var iniciou = false
     private var saiuEm = Date()
@@ -216,6 +224,9 @@ final class Navegador: NSObject, ObservableObject {
         case "relogio":
             // 25/12 (Diego): o que a pessoa anotou aparece no Apple Watch dela
             LigacaoRelogio.unica.guardar(m)
+            responder(["ok": true])
+        case "girar":
+            podeGirar = (m["pode"] as? Bool) ?? false
             responder(["ok": true])
         case "lembrete":
             // 17/12 (Diego): o relógio da checklist marca um aviso no próprio iPhone (chega com o app fechado)

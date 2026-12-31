@@ -144,11 +144,11 @@ parte('rolar a tela não muda o preço do alerta', async b => {
     await t.fecha(); ok((await t.guardado('spot-alertas'))[0].valor === 5.6 && /5,600/.test(await t.txt('#cli')), 'fechar no X deixa o alerta como estava'); await t.limpo(''); await ctx.close(); }
 });
 
-// 26/12 (Diego): "Sim, pode abrir direto na semana"
-parte('mercado fechado: o gráfico abre na semana', async b => {
+// 26/12 (Diego): "Sim, pode abrir direto na semana". 31/12 (Diego): "não é bom privar as pessoas de ver o dia": abre no último pregão, com o nome dele
+parte('mercado fechado: o gráfico abre no último dia', async b => {
   for (const [n, o, sem] of [['sábado', { dia: '2026-12-26', hora: '10:00' }, true], ['antes das 9h', { dia: '2026-12-22', hora: '07:41' }, true], ['pregão', {}, false]]) {
     const { p, ctx } = await abrir(b, [402, 777], Object.assign({ conta: true, calmo: 1 }, o)), t = ajuda(p), per = () => t.txt('#cpe');
-    ok(await per() === (sem ? 'Semana' : 'Hoje') && await t.ve('#cg svg'), n + ': abre em ' + await per());
+    ok(await per() === (sem ? 'Segunda' : 'Hoje') && await t.ve('#cg svg'), n + ': abre em ' + await per());
     if (sem) { ok(/às 9h/.test(await t.txt('#cnt')), n + ': o alto diz quando o dólar volta: ' + (await t.txt('#cnt')).slice(0, 90)); await t.toca('#cpe'); const m = await t.txt('.menc'); ok(!/^Hoje|\bHoje\b/.test(m), n + ': sem pregão, o período não se chama Hoje: ' + m); await t.toca('.menc [data-sp="2"]'); ok(await per() === 'Mês', n + ': troca'); await aba(p, 'Agenda'); await aba(p, 'Agora'); ok(await per() === 'Mês', n + ': a escolha da pessoa fica'); }
     await t.limpo(n + ' '); await ctx.close();
   }
@@ -174,7 +174,7 @@ parte('compartilhar o gráfico', async b => {
     for (const i of [0, 1]) { await periodo(p, i); await t.espera(300); const s = await manda(p, t), cabe = await cabeA(p);
       ok(bom(s, i, '5,664') && cabe, 'só acompanha, ' + tam.join('x') + ', ' + PER[i] + (cabe ? ': ' : ', cabeçalho apertado: ') + JSON.stringify(s)); }
     await t.limpo(''); await ctx.close(); }
-  { const { p, ctx } = await abrir(b, [390, 844], { nome: 'Diego', calmo: 1, dia: '2026-12-26', hora: '11:00' }), t = ajuda(p); const s = await manda(p, t); ok(!s.erro && s.env && /^Dólar na semana: R\$/.test(s.env.t), 'mercado fechado: sai a semana, que é o que está na tela: ' + JSON.stringify(s)); await ctx.close(); }
+  { const { p, ctx } = await abrir(b, [390, 844], { nome: 'Diego', calmo: 1, dia: '2026-12-26', hora: '11:00' }), t = ajuda(p); const s = await manda(p, t); ok(!s.erro && s.env && /^Dólar na segunda: R\$/.test(s.env.t), 'mercado fechado: sai o último dia, que é o que está na tela: ' + JSON.stringify(s)); await ctx.close(); }
 });
 // 31/12: "Semana" e "Último dia" passavam da borda do quadro em alguns iPhones
 parte('o alto do quadro do dólar cabe em todo iPhone', async b => {
@@ -292,7 +292,7 @@ parte('alerta marcado no gráfico', async b => {
   for (const [v, q] of [[5.655, 'M'], [5.4, 'borda']]) { const { p, ctx } = await abrir(b, [1280, 800], { nome: 'Diego', calmo: 1, alertas: [v] }), s = await p.evaluate(() => { const tem = r => [...r.querySelectorAll('.gg'), ...[...r.querySelectorAll('*')].filter(e => e.shadowRoot).flatMap(e => tem(e.shadowRoot))], g = tem(document).find(e => e.getClientRects().length); return g ? g.innerHTML : ''; }); ok(s.includes('#EFC55E') && s.includes(v.toFixed(3).replace('.', ',')) && s.includes('data-al="borda"') === (q === 'borda'), 'computador com alerta em ' + v); await ctx.close(); }
 });
 parte('manhã, fechado, fim de semana e alerta batido', async b => {
-  for (const [n, o, re, nao] of [['7h41', { dia: '2026-12-22', hora: '07:41', conta: true }, /O dólar fechou segunda em QUEDA O dólar abre às 9h.*Semana.*R\$ 56\.560/, /O dólar agora|Atualizado/], ['sábado', { dia: '2026-12-26', hora: '10:00', conta: true }, /O dólar na semana, em QUEDA O dólar volta a abrir na segunda, às 9h.*Semana/, /O dólar agora|Atualizado/], ['18h20', { hora: '18:20', conta: true }, /O dólar hoje fechou DE LADO.*▼ 0,21% Hoje/, /O dólar agora/]]) {
+  for (const [n, o, re, nao] of [['7h41', { dia: '2026-12-22', hora: '07:41', conta: true }, /O dólar fechou segunda em QUEDA O dólar abre às 9h.*▼ 0,42% Segunda.*R\$ 56\.560/, /O dólar agora|Atualizado/], ['sábado', { dia: '2026-12-26', hora: '10:00', conta: true }, /O dólar fechou segunda em QUEDA O mercado está fechado hoje É fim de semana\. .*O dólar volta na segunda, 28\/12, às 9h\..*▼ 0,42% Segunda/, /O dólar agora|Atualizado/], ['18h20', { hora: '18:20', conta: true }, /O dólar hoje fechou DE LADO.*▼ 0,21% Hoje/, /O dólar agora/]]) {
     const { p, ctx } = await abrir(b, [402, 777], Object.assign({ foto: 1, calmo: 1 }, o)), t = ajuda(p), s = await t.agora();
     ok(re.test(s) && !nao.test(s), n + ': ' + s.slice(0, 260)); await t.foto('10-' + n); await t.limpo(''); await ctx.close();
   }

@@ -8,11 +8,15 @@ const linha = (dia, ate, v0 = 5.678) => { const l = []; for (let m = 540; m <= M
 const FOTO = 'data:image/jpeg;base64,' + fs.readFileSync(path.join(__dirname, '../app-previa/imagens/diego.jpg')).toString('base64');
 const CONTA = { id: 'v1', origem: 'entrada', obj: 'viagem', quem: 'pessoa', tipo: 'viagem', lado: 'paga', valor: 10000, data: '2027-03-12', cotAnotada: 5.732, em: Date.parse('2026-12-16T10:00:00-03:00') };
 /* o: dia, hora, conta, alertas, nome, foto, analise, audio (hora), ls (o que mais guardar), ptax (false tira a do ano), semAoVivo (só a taxa da edição) */
+// 31/12/2026: quinta sem pregão (a B3 não abre em 24 e 31/12), com a edição e o fechamento de verdade de 30/12
+const doDia = (dia, pts) => { const l = []; for (let m = 540; m <= 1080; m += 5) { const i = Math.max(1, pts.findIndex(p => p[0] >= m)), a = pts[i - 1], z = pts[i]; l.push({ em: dia + 'T' + hh(m) + ':00-03:00', valor: +(a[1] + (z[1] - a[1]) * (m - a[0]) / (z[0] - a[0]) + .0022 * Math.sin(m / 9) + .0015 * Math.sin(m / 23)).toFixed(4) }); } return l; };
+const SEMANA31 = { '2026-12-28': doDia('2026-12-28', [[540, 5.672], [700, 5.683], [900, 5.679], [1080, 5.681]]), '2026-12-29': doDia('2026-12-29', [[540, 5.68], [720, 5.684], [900, 5.675], [1080, 5.677]]), '2026-12-30': doDia('2026-12-30', [[540, 5.674], [640, 5.681], [690, 5.642], [740, 5.677], [850, 5.71], [925, 5.739], [980, 5.727], [1080, 5.718]]) };
 async function abrir(b, [w, h], o = {}) {
+  if (o.real31) o = Object.assign({ dia: '2026-12-31', hora: '12:46', folga: 1 }, o);
   const dia = o.dia || '2026-12-21', hora = o.hora || '14:25', now = Date.parse(dia + 'T' + hora + ':00-03:00'), M = +hora.slice(0, 2) * 60 + +hora.slice(3), util = ![0, 6].includes(new Date(dia + 'T12:00:00Z').getUTCDay()) && !o.folga, manha = util && M < 540, semPregao = !util || manha;
-  const F = ler('hoje-2026-12-21.json'), D = ler('diego-2026-12-21.json'); F.serie = [];
+  const F = ler(o.real31 ? 'hoje-2026-12-30.json' : 'hoje-2026-12-21.json'), D = ler(o.real31 ? 'diego-2026-12-31.json' : 'diego-2026-12-21.json'); if (!o.real31) F.serie = [];
   if (dia !== '2026-12-21' && util) { F.edicao.data = dia; D.data = dia; }
-  if (semPregao) { if (util) { F.agenda = o.agenda || []; F.linhaDoTempo = []; D.textos = []; } F.resumo = null; Object.assign(F.cotacao, { valor: 5.656, fechamentoAnterior: util ? 5.656 : 5.68, variacaoPct: null, observadoEm: '2026-12-21T17:00:00-03:00' });
+  if (o.real31) {} else if (semPregao) { if (util) { F.agenda = o.agenda || []; F.linhaDoTempo = []; D.textos = []; } F.resumo = null; Object.assign(F.cotacao, { valor: 5.656, fechamentoAnterior: util ? 5.656 : 5.68, variacaoPct: null, observadoEm: '2026-12-21T17:00:00-03:00' });
     if (util) F.fechamento = { data: '2026-12-21', itens: [{ id: 'usd', nome: 'Dólar à vista', valor: 5.656, casas: 3, variacaoPct: -0.42 }] }; }
   else { F.linhaDoTempo = F.linhaDoTempo.filter(x => Date.parse(x.em) <= now); F.agenda.forEach(a => { if (a.resultado && Date.parse(a.resultado.em) > now) a.resultado = null; }); D.textos = D.textos.filter(t => Date.parse(t.publicadoEm || t.criadoEm || t.em) <= now); }
   if (D.audio) D.audio = o.audio === null || (semPregao && util) || now < Date.parse(D.audio.em) ? null : D.audio;
@@ -22,10 +26,11 @@ async function abrir(b, [w, h], o = {}) {
   const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: o.dpr || (process.env.FOTOS ? 2 : 1), isMobile: o.touch == null ? w < 900 : o.touch, hasTouch: o.touch == null ? w < 900 : o.touch, serviceWorkers: 'block', reducedMotion: o.calmo ? 'reduce' : 'no-preference' });
   const J = (r, x) => ctx.route(r, q => q.fulfill({ contentType: 'application/json', body: JSON.stringify(x) }));
   await J('**/hoje.json*', F); await J('**/diego.json*', D); if (o.videos) await J('**/videos.json*', { versao: 1, videos: o.videos });
-  const passado = { '2026-12-18': linha('2026-12-18', 1080, 5.69), '2026-12-17': linha('2026-12-17', 1080, 5.71), '2026-12-21': linha('2026-12-21', 1080) };
+  const passado = { '2026-12-18': linha('2026-12-18', 1080, 5.69), '2026-12-17': linha('2026-12-17', 1080, 5.71), '2026-12-21': linha('2026-12-21', 1080) }; if (o.real31) Object.assign(passado, SEMANA31);
   await ctx.route(/workers\.dev/, r => { const u = r.request().url(), q = (/dia=([\d-]+)/.exec(u) || [])[1]; r.fulfill({ contentType: 'application/json', body: JSON.stringify(/serie/.test(u) ? (q ? { dia: q, pontos: passado[q] || [] } : hoje.length ? { dia, pontos: hoje } : { dia: '', pontos: [] }) : {}) }); });
   await ctx.route(/goatcounter/, r => r.abort()); await ctx.route(/\.m4a|\.mp3/, r => r.abort());
-  if (U) await J(/awesomeapi|workers\.dev\/dolar/, { USDBRL: { bid: String(U), create_date: dia + ' ' + hora + ':00', pctChange: '-0.40', low: '5.655', high: '5.691' } }); else await ctx.route(/awesomeapi|workers\.dev\/dolar/, r => r.abort());
+  if (o.real31) await J(/awesomeapi|workers\.dev\/dolar/, { USDBRL: { bid: '5.716', create_date: o.fora ? dia + ' ' + hora + ':00' : '2026-12-30 17:59:00', pctChange: '0.70', low: '5.640', high: '5.741' } }); // fora: a fonte anda lá fora mesmo sem pregão aqui
+  else if (U) await J(/awesomeapi|workers\.dev\/dolar/, { USDBRL: { bid: String(U), create_date: dia + ' ' + hora + ':00', pctChange: '-0.40', low: '5.655', high: '5.691' } }); else await ctx.route(/awesomeapi|workers\.dev\/dolar/, r => r.abort());
   if (o.semAoVivo) await ctx.route(/awesomeapi|workers\.dev/, r => r.abort());
   if (o.semAno) await ctx.route('**/historico/ano.json*', r => r.abort());
   const p = await ctx.newPage(); p.erros = []; p.on('pageerror', e => p.erros.push(e.message)); p.on('console', m => { if (m.type() === 'error' && /Agora nova|Refused|script-src|style-src/.test(m.text())) p.erros.push(m.text()); });

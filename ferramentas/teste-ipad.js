@@ -17,8 +17,11 @@ const fam = yml.slice(0, yml.indexOf('\n  SpotRelogio:')).match(/TARGETED_DEVICE
 ok(fam.length >= 3 && fam.every(f => /"1,2"/.test(f)), 'app e widget saem para iPhone e iPad (família 1,2): ' + fam.join(' | '));
 ok(/UISupportedInterfaceOrientations~ipad:[^\n]*Portrait[^\n]*PortraitUpsideDown[^\n]*LandscapeLeft[^\n]*LandscapeRight/.test(yml), 'no iPad o app aceita as quatro posições');
 ok(!/^\s*UIRequiresFullScreen/m.test(yml), 'sem UIRequiresFullScreen (a Apple tirou essa chave no iPadOS 26)');
-ok(/UISupportedInterfaceOrientations: \[UIInterfaceOrientationPortrait\]/.test(yml), 'no iPhone continua só em pé');
 const nav = fs.readFileSync(path.join(raiz, 'ios/Spot/Navegador.swift'), 'utf8');
+// 31/12 (Diego aprovou as cotações passando com o celular deitado): o iPhone pode deitar, mas só quando a página pede. A loja não pede, então segue em pé
+const dele = fs.readFileSync(path.join(raiz, 'ios/Spot/SpotApp.swift'), 'utf8'), pede = d => fs.readdirSync(path.join(raiz, d), { recursive: true }).filter(f => /\.js$/.test(f) && /pedir\('girar'/.test(fs.readFileSync(path.join(raiz, d, f), 'utf8')));
+ok(/UISupportedInterfaceOrientations: \[UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight\]/.test(yml) && /supportedInterfaceOrientationsFor[\s\S]{0,200}podeGirar \? \.allButUpsideDown : \.portrait/.test(dele) && /var podeGirar = false/.test(nav), 'no iPhone continua em pé, a não ser que a página tenha a tela deitada');
+ok(pede('app').length === 0 && pede('app-previa').join() === path.join('lib', 'deitado.js'), 'só a faixa das cotações do app de teste pede para girar; a loja segue em pé');
 ok(/preferredContentMode = \.mobile/.test(nav), 'no iPad a página abre como celular, não como computador');
 // 14/12: na 1ª montagem o pageZoom só aumentava o desenho e a página ficava com a largura do iPad inteiro
 // (app cortado à direita, doca pela metade, foto do simulador). A ampliação é pela viewport da página.
