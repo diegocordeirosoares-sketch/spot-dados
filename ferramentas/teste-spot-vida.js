@@ -14,7 +14,8 @@ const guarda = (p, deixa) => p.evaluate(deixa => { const k = [...document.queryS
 (async () => {
   const b = await chromium.launch();
   const numero = async () => {
-    const { p, ctx } = await abrir(b, [402, 874], O); let x = await le(p); const n0 = x.pontos;
+    const { p, ctx } = await abrir(b, [402, 874], O); /* na abertura um item sai da lista quando o dado chega (7 vira 6): espera os dois números se acertarem, até 5 s; se não se acertarem, a conferência de baixo acusa */ for (let i = 0; i < 25; i++) { const z = await le(p); if (z.w === z.n && z.n === String(z.pontos)) break; await p.waitForTimeout(200); }
+    let x = await le(p); const n0 = x.pontos;
     ok(n0 > 1 && x.n === String(n0) && x.w === x.n, `Agora: o número do $pot (${x.n}) é a conta dos pontos azuis de Notícias (${n0})`);
     await aba(p, 'Plano'); x = await le(p); ok(x.plano === String(n0), `Plano: o mesmo número (${x.plano})`); ok(await S(p, "return !!q('.sp3 [id$=antenna]').querySelector('path[stroke]').getBoundingClientRect().width&&!q('.sp3 .spot-antena-cot')"), 'Plano: o $pot tem o cifrão na antena'); await aba(p, 'Agora');
     const c = await S(p, "const a=q('#sp .n5').getBoundingClientRect(),z=q('#sp-visor')||q('#sp svg'),g=q('#cola b').getBoundingClientRect();return{l:a.left,r:a.right,pr:g.right,w:a.width,fs:parseFloat(getComputedStyle(q('#sp .n5')).fontSize)}");
