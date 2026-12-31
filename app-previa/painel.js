@@ -4994,12 +4994,15 @@
     } else { o.r = hj ? 'Hoje' : D.cheio + ', ' + D.curto; o.h = hj ? 'As notícias de hoje ainda não saíram' : 'Nada publicado neste dia'; if (hj) { o.p = 'O que vem está na Agenda.'; o.b = btC('agenda', 'Ver a Agenda', 'data-ir="vem"', 'ca'); } }
     // hoje, o áudio mais novo mora no botão Abertura ou Fechamento da barra; os outros e os vídeos ficam na lista
     var audios = its.filter(function (it) { return it.y.midia && !it.y.midia.v; }).sort(function (a, b) { return new Date(b.y.midia.em) - new Date(a.y.midia.em); }), lin = its.filter(function (it) { return !(alto && it === alto.it) && !(hj && it === audios[0]); }).sort(function (a, b) { return !!b.y.midia - !!a.y.midia || new Date(b.y.em || 0) - new Date(a.y.em || 0); });
-    var L = lin.map(function (it) {
+    var faz = function (it) {
       var m = it.y.midia; if (m) return linhaN({ c: 'n-md', i: '<img src="' + esc(m.capa || 'imagens/diego.jpg') + '" alt="">', t: nv('md:' + m.id) + esc(it.t), s: (m.v ? 'Vídeo do Diego' : 'Áudio do Diego') + (m.dur ? ', ' + esc(m.dur) : ''), f: '<span class="pc-bt az">' + SpotClaro.TRI(13) + (m.v ? 'Ver' : 'Ouvir') + '</span>', a: 'data-midia="' + esc(m.id) + '"' });
       var pa = it.ev && it.ev.pais, dot = nv(it.y.chave), T = it.ln.t && it.ln.t.tipo, hr = it.y.em ? (/^1h/.test(horaDe(it.y.em)) ? 'à ' : 'às ') + horaN(it.y.em) : '';
       return linhaN({ c: dot ? 'n-nv' : '', i: pa ? banN(pa) : qiC(T === 'vies' ? 'cent' : it.ln.exp ? 'agora' : it.ln.t ? 'chat' : 'news'), t: dot + esc(it.t), s: esc([hr, it.ev ? '' : it.ln.t ? 'da Mesa' : it.ln.tag].filter(Boolean).join(', ')), v: esc(it.v), w: doEsperado(it.w), a: at(it) });
-    }).join('');
-    telaC(p, altoC(o) + q + (lin.length ? '<h2 class="pc-se">' + (hj ? 'Hoje' : D.em) + '<small>' + lin.length + (lin.length === 1 ? ' notícia' : ' notícias') + '</small></h2><section class="pc-q li">' + L + '</section>' : '') + FIM_C(1));
+    };
+    // 31/12: num dia sem pregão, o texto que saiu depois do último dia vem no seu próprio grupo ("Hoje"), nunca como se fosse daquele dia
+    var grupos = []; lin.forEach(function (it) { var e = it.y.midia ? null : F.dataISO(it.y.em), k = e && e > dia ? e : dia, g = grupos.filter(function (x) { return x.k === k; })[0]; if (!g) grupos.push(g = { k: k, l: [] }); g.l.push(it); });
+    grupos.sort(function (a, b) { return a.k < b.k ? 1 : -1; });
+    telaC(p, altoC(o) + q + grupos.map(function (g) { return '<h2 class="pc-se">' + (g.k === hojeBR() ? 'Hoje' : diaC(g.k).em) + '<small>' + g.l.length + (g.l.length === 1 ? ' notícia' : ' notícias') + '</small></h2><section class="pc-q li">' + g.l.map(faz).join('') + '</section>'; }).join('') + FIM_C(1));
   }
   function folhinhaC(iso) { return '<span class="pc-fl"><small>' + 'jan fev mar abr mai jun jul ago set out nov dez'.split(' ')[+iso.slice(5, 7) - 1] + '</small><b>' + +iso.slice(8) + '</b><i>' + diaSemana(iso) + '</i></span>'; }
   function renderAgendaC(d) {
