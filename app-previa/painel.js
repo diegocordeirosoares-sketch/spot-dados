@@ -9276,7 +9276,7 @@
     return !(g.prox > hoje) && g.dias.filter(function (x) { return x >= sem; }).length < (emClaro() ? 7 : LEMB.porSemana) && assuntosLemb().length > 0;
   }
   function mostrouLemb(k) { var g = regLemb(), hoje = hojeBR(); g.dias = g.dias.concat(hoje).slice(-7); g.prox = emClaro() ? maisDias(1) : maisDias(sorteio(LEMB.folga[0], LEMB.folga[1])); /* no visual claro, um convite por dia de visita; o recusado descansa uma semana */ if (k) g.ult[k] = hoje; gravarLemb(g); }
-  function agoraNaoLemb(k) { var g = regLemb(); if (emClaro()) { g.ate[k] = maisDias(7); return gravarLemb(g); } g.nao[k] = (g.nao[k] || 0) + 1; if (g.nao[k] >= 2) { g.nao[k] = 0; g.ate[k] = maisDias(LEMB.descanso); } gravarLemb(g); }
+  function agoraNaoLemb(k) { var g = regLemb(); g.nao[k] = (g.nao[k] || 0) + 1; if (g.nao[k] >= 2) { g.nao[k] = 0; g.ate[k] = maisDias(LEMB.descanso); } else if (emClaro()) g.ate[k] = maisDias(7); gravarLemb(g); } // no claro: 1ª recusa volta em 7 dias, a 2ª em 60
   // balão do $pot com um botão que leva direto ao lugar certo. op: rot, t, s, sim, nao, aoSim(fim, dizer), aoNao()
   function balaoLemb(op) {
     var r = retSpot(); if (!r) return false;
@@ -9668,7 +9668,8 @@
   function toqueNoSpotAg5() {
     var d = estado.dados, li = null, hm = -1;
     // a de hora mais nova, porque a tela põe o destaque do dia em cima mesmo quando ele é mais antigo
-    document.querySelectorAll('#p-mesa .nv').forEach(function (n) { var c = n.closest('[data-mesa-item],button,[role="button"]'), t = /(\d{1,2})h(\d{2})/.exec(n.parentNode.textContent), v = t ? t[1] * 60 + +t[2] : 0; if (c && v > hm) { li = c; hm = v; } });
+    var hrs = {}; if (emClaro()) try { itensN(d, hojeBR()).forEach(function (it) { var m = it.y.midia; hrs[m ? 'md:' + m.id : it.y.chave] = +new Date((m ? m.em : it.y.em) || 0) || 0; }); } catch (z) {} // no claro a hora fica no subtítulo: vale a do próprio dado
+    document.querySelectorAll('#p-mesa .nv').forEach(function (n) { var c = n.closest('[data-mesa-item],button,[role="button"]') || (n.closest('.pc-nt') && n.closest('.pc-nt').querySelector('[data-mesa-item]')) /* no claro, a bolinha do destaque fica no rótulo e o toque é no botão */, t = /(\d{1,2})h(\d{2})/.exec(n.parentNode.textContent), v = t ? t[1] * 60 + +t[2] : 0; if (c && emClaro()) v = hrs[c.dataset.mesaItem || 'md:' + c.dataset.midia] || 0; if (c && v > hm) { li = c; hm = v; } });
     if (li) { conta('spot/novidade'); li.click(); if (estado.aba !== 'mesa') setTimeout(function () { renderMesa(estado.dados); }, 400); return true; }
     conta('spot/frase'); var e = proximoDado(d);
     falaCurtaAg5(estado.aba !== 'vem' ? 'Você já viu tudo por aqui. Quando sair algo novo, eu aviso.' : e ? 'O próximo sai às ' + horaDe(e.em) + '. Eu aviso quando sair.' : 'Hoje não falta mais nenhum dado.');
