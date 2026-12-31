@@ -37,6 +37,7 @@ async function abrir(b, [w, h], o = {}) {
     if (o.alertas) S('spot-alertas', o.alertas.map(v => ({ valor: v, dir: v > 5.665 ? 'acima' : 'abaixo', criadoEm: now }))); if (o.nome) S('spot-nome', o.nome); if (o.foto) S('spot-foto', FOTO);
     Object.entries(o.ls || {}).forEach(([k, v]) => S(k, v));
   }, [Object.assign({}, o, { mexe: undefined }), now, FOTO, CONTA]);
+  if (process.env.LENTO) await (await ctx.newCDPSession(p)).send('Emulation.setCPUThrottlingRate', { rate: +process.env.LENTO }); // LENTO=4 imita a máquina do GitHub
   await p.goto(APP); await p.waitForFunction(() => document.body.classList.contains('ag5'), null, { timeout: 15000 }).catch(() => p.erros.push('a Agora nova não abriu')); await p.waitForTimeout(o.espera || 1500);
   return { p, ctx };
 }
