@@ -8978,7 +8978,7 @@
     var tw = document.createTreeWalker(pane, NodeFilter.SHOW_TEXT, { acceptNode: function (k) { return k.textContent.trim() && !k.parentNode.closest('.sw, svg, [hidden]') ? 1 : 3; } });
     while ((n = tw.nextNode())) { rg.selectNodeContents(n); var rs = rg.getClientRects(); for (var k = 0; k < rs.length; k++) { var r = rs[k]; if (r.width && r.bottom > rr.top && r.top < rr.bottom) cx.push([r.left - 4, r.top - 2, r.right + 4, r.bottom + 2]); } }
     pane.querySelectorAll('img, svg, canvas, button, .mc-env, .nv, hr').forEach(function (el) {
-      if (el.closest('.sw') || (el.tagName === 'svg' && el.parentNode.closest('svg'))) return;
+      if (el.closest('.sw, .pc-gv') /* pc-gv: o desenho de fundo do alto claro */ || (el.tagName === 'svg' && el.parentNode.closest('svg'))) return;
       if (el.matches('.me3-li, .n-li')) return; // 21/12: a linha da Mesa/Agenda nova é um botão inteiro; contam as letras, a bolinha e a seta
       var r = el.getBoundingClientRect(); if (r.width > 1 && r.height > 1 && r.bottom > rr.top && r.top < rr.bottom) cx.push([r.left - 4, r.top - 4, r.right + 4, r.bottom + 4]);
     });
@@ -9055,8 +9055,20 @@
     return !a || a.w !== w || Math.abs(a.h - h) > 140;
   }
   window.SpotMudouDeVerdade = mudouDeVerdade;
-  // 31/12 (layout novo): nas abas claras o $pot mora no alto, à direita, no mesmo lugar da Agora, e não anda pela tela
+  // 31/12 (layout novo): nas abas claras o $pot mora no alto, à direita, no mesmo lugar da Agora
+  // 31/12 (Diego: "fazer o que já está fazendo no app da loja"): havendo notícia ou dado que a pessoa não abriu à vista, ele desce até a linha, como na loja; lido, vai à próxima; sem nenhuma, volta para o alto
+  function guiaC() {
+    var g = emClaro() && !web.pos && !spot.aberto() && (estado.aba === 'mesa' || estado.aba === 'vem') ? alvoGuia() : null; if (!g || g.tipo !== 'mesa') return false;
+    var bl = document.querySelector('.ag3-balao'); if (bl) bl.remove(); // o balão do ponto do gráfico é só da Agora
+    document.body.classList.remove('spot-alto'); if (spot.el.parentNode !== document.body) document.body.appendChild(spot.el);
+    var ia = spot.el.classList.contains('guia'); spot.el.classList.remove('balao-cima', 'cobrindo'); spot.el.classList.add('solto', 'flutua', 'mini', 'guia');
+    var p = lugarPerto(g); while (!p && g.outras && g.outras.length) { var o = g.outras; g = o[0]; g.outras = o.slice(1); p = lugarPerto(g); }
+    if (!p) { spot.el.classList.remove('flutua', 'mini', 'guia'); return false; }
+    if (!ia || web.guiaEl !== g.el) { spot.el.classList.remove('guia-chega'); void spot.el.offsetWidth; spot.el.classList.add('guia-chega'); }
+    web.guiaEl = g.el; spot.el.style.left = p.x + 'px'; spot.el.style.top = p.y + 'px'; return true;
+  }
   function fixoC() {
+    if (guiaC()) return true;
     var on = !web.pos && emClaro() && EM_WEB && !temChrome && estado.aba !== 'agora' && !!document.querySelector('.pane:not([hidden]) .pc-sp'); document.body.classList.toggle('spot-alto', on); if (!on) return false; var b3 = document.querySelector('.ag3-balao'); if (b3) b3.remove();
     if (spot.el.parentNode !== document.body) document.body.appendChild(spot.el);
     spot.el.classList.remove('mini', 'guia', 'guia-chega', 'guia-ag', 'guia-pt', 'cobrindo', 'flutua', 'balao-cima'); spot.el.classList.add('solto'); web.guiaEl = null; document.body.classList.remove('spot-solto');

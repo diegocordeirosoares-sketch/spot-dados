@@ -47,20 +47,31 @@ const guarda = (p, deixa) => p.evaluate(deixa => { const k = [...document.queryS
     const { p, ctx } = await abrir(b, [402, 874], { real31: 1, espera: 2500 });
     const r = await p.evaluate(async () => { const s = document.querySelector('#ag5').shadowRoot.querySelector('#sp svg'), c = s.querySelector('[id$="shell"]'), o = s.querySelector('ellipse[filter]'), y = [], l = [], a = new Set(); for (let i = 0; i < 60; i++) { await new Promise(f => setTimeout(f, 100)); y.push(c.getBoundingClientRect().top); l.push(o.getBoundingClientRect().width); a.add(c.parentNode.getAttribute('transform')); }
       const v = z => Math.max(...z) - Math.min(...z); return { y: v(y), l: v(l) / Math.max(...l), gestos: a.size, op: +getComputedStyle(o).opacity, cor: o.getAttribute('fill') }; });
-    ok(r.y >= 4 && r.y <= 16, `sem pregão: ele flutua de verdade, sem sair do lugar (${r.y.toFixed(1)} px)`); ok(r.l >= .12, `a sombra encolhe quando ele sobe (${Math.round(r.l * 100)}%)`); ok(r.gestos > 3, 'sem pregão: também balança e olha em volta'); ok(r.cor === '#000' && r.op >= .3, `a sombra é escura para aparecer no azul (${r.op.toFixed(2)})`); ok(!p.erros.length, 'sem erro ' + p.erros); await ctx.close();
+    ok(r.y >= 3 && r.y <= 16, `sem pregão: ele flutua de verdade, sem sair do lugar (${r.y.toFixed(1)} px)`); ok(r.l >= .12, `a sombra encolhe quando ele sobe (${Math.round(r.l * 100)}%)`); ok(r.gestos > 3, 'sem pregão: também balança e olha em volta'); ok(r.cor === '#000' && r.op >= .3, `a sombra é escura para aparecer no azul (${r.op.toFixed(2)})`); ok(!p.erros.length, 'sem erro ' + p.erros); await ctx.close();
   };
   /* 31/12 (Diego: "quero que ele se movimente na aba também e nas outras abas"): o mesmo movimento nas cinco abas, e um pulinho ao chegar em cada uma */
   const abas = async () => {
     const { p, ctx } = await abrir(b, [402, 874], { real31: 1, conta: true, espera: 2000 });
     for (const a of ['Notícias', 'Mesa', 'Agenda', 'Plano', 'Agora']) {
       await aba(p, a, 60);
-      const r = await p.evaluate(async a => { const R = document.querySelector('#ag5').shadowRoot, s = a === 'Plano' ? R.querySelector('#sp3 svg') : /Not|Agenda/.test(a) ? document.querySelector('.sw-botao svg') : R.querySelector('#sp svg'), c = s.querySelector('[id$="shell"]'), $ = s.querySelector('[id$="antenna"] path[stroke]'), y = [], x = [], topo = [], g = new Set(); for (let i = 0; i < 45; i++) { await new Promise(f => setTimeout(f, 80)); const q = c.getBoundingClientRect(); y.push(q.top); x.push(q.left); if ($) topo.push($.getBoundingClientRect().top); g.add(c.parentNode.getAttribute('transform')); }
+      const r = await p.evaluate(async a => { const R = document.querySelector('#ag5').shadowRoot, s = a === 'Plano' ? R.querySelector('#sp3 svg') : /Not|Agenda/.test(a) ? document.querySelector('.sw-botao svg') : R.querySelector('#sp svg'), c = s.querySelector('[id$="shell"]'), $ = s.querySelector('[id$="antenna"] path[stroke]'), y = [], x = [], topo = [], g = new Set(); for (let i = 0; i < 45; i++) { await new Promise(f => setTimeout(f, 80)); const q = c.getBoundingClientRect(); if (i > 8) { y.push(q.top); x.push(q.left); } /* os primeiros quadros podem ser ele voltando de outra aba */ if ($) topo.push($.getBoundingClientRect().top); g.add(c.parentNode.getAttribute('transform')); }
         const v = z => Math.max(...z) - Math.min(...z); return { vida: s.classList.contains('vida'), y: v(y), x: v(x), g: g.size, larg: s.getBoundingClientRect().width, topo: topo.length ? Math.min(...topo) : 9 }; }, a);
       ok(r.topo >= -3, `${a}: o cifrão não sai pelo alto da tela (${r.topo.toFixed(1)} px)`);
-      ok(r.vida && r.larg > 40 && r.y >= 4 && r.y <= 20 && r.x <= 14 && r.g > 4, `${a}: o $pot chega, flutua e balança (${r.y.toFixed(1)} px, ${r.x.toFixed(1)} de lado, ${r.g} posições)`);
+      ok(r.vida && r.larg > 40 && r.y >= 3 && r.y <= 20 && r.x >= .8 && r.x <= 18 && r.g > 4, `${a}: o $pot chega, flutua e balança (${r.y.toFixed(1)} px, ${r.x.toFixed(1)} de lado, ${r.g} posições)`);
     }
     ok(!p.erros.length, 'abas sem erro ' + p.erros); await ctx.close();
   };
-  await Promise.all([numero(), larga(), vida(), calmo(), vivo(), abas()]); await b.close();
+  /* 31/12 (Diego: "fazer o que já está fazendo no app da loja"): em Notícias ele desce até a primeira notícia que a pessoa não abriu; lida, passa à próxima; lidas todas, volta para o alto */
+  const guia = async () => {
+    const { p, ctx } = await abrir(b, [402, 874], O); await p.waitForTimeout(2000); await aba(p, 'Notícias', 1800);
+    const onde = () => p.evaluate(() => { const s = document.querySelector('.sw'), q = s.querySelector('[id$="shell"]').getBoundingClientRect(), l = [...document.querySelectorAll('#p-mesa .n-nv')], y = q.top + q.height / 2, i = l.findIndex(e => { const r = e.getBoundingClientRect(); return y > r.top && y < r.bottom; }), rg = document.createRange(); let cobre = 0;
+      const w = document.createTreeWalker(document.querySelector('#p-mesa'), NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { if (!n.textContent.trim()) continue; rg.selectNodeContents(n); for (const r of rg.getClientRects()) if (r.width && Math.min(r.right, q.right) - Math.max(r.left, q.left) > 2 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 2) cobre++; }
+      return { guia: s.classList.contains('guia'), i, item: i < 0 ? '' : l[i].dataset.mesaItem, cobre, alto: document.body.classList.contains('spot-alto'), y: Math.round(y) }; });
+    ok(!(await p.$('.ag3-balao')), 'o balão do gráfico não vem junto para Notícias'); const a = await onde(); ok(a.guia && a.i === 0 && !a.cobre, `Notícias: o $pot desce até a primeira que você não abriu, sem cobrir texto (linha ${a.i + 1}, ${a.cobre} coberto)`);
+    await p.click(`#p-mesa [data-mesa-item="${a.item}"]`); await p.waitForTimeout(1200); await p.keyboard.press('Escape'); await p.waitForTimeout(1800);
+    const z = await onde(); ok(z.guia && z.item && z.item !== a.item && !z.cobre, `lida, ele passa à próxima (${a.y} para ${z.y})`);
+    await guarda(p, 0); await volta(p); await aba(p, 'Notícias', 1500); const f = await onde(); ok(!f.guia && f.alto, 'lidas todas, ele volta para o alto'); ok(!p.erros.length, 'guia sem erro ' + p.erros); await ctx.close();
+  };
+  await Promise.all([numero(), larga(), vida(), calmo()]); await Promise.all([vivo(), abas(), guia()]); await b.close();
   console.log(falhas ? falhas + ' falha(s)' : 'TUDO CERTO'); process.exit(falhas ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

@@ -33,15 +33,17 @@
     svg.classList.add('vida');
     /* 31/12 (Diego: "praticamente estático", "a sombra está imperceptível"): ele flutua devagar o tempo todo e a sombra no chão, agora escura de verdade, encolhe e clareia quando ele sobe.
      * Movimento do próprio navegador (translate e scale), por cima do que as molas fazem: não gasta quadro de JavaScript nem muda o desenho. */
-    var SOBE = 30, BASE = 26, CICLO = 2900, flutua = []; // 2ª volta (Diego: "Quero mais movimento"): sobe o dobro e pende de um lado para o outro enquanto flutua. BASE: parte de um pouco mais baixo, para o cifrão da antena não sair pelo alto da tela
+    // 31/12 (Diego: "não precisa inventar muito, só fazer o que já está fazendo no app da loja"): são os dois laços da loja, a flutuação (sw-flutua2) e o passeio de lado (sw-deriva).
+    // BASE: parte de um pouco mais baixo, para o cifrão da antena não sair pelo alto da tela. O passeio é para a direita, longe da fala
+    var SOBE = 28, BASE = 26, LADO = 30, VOLTAS = 3, CICLO = 10200, flutua = [];
     svg.style.overflow = 'visible'; sombra.setAttribute('fill', '#000'); sombra.setAttribute('ry', '9'); sombra.setAttribute('rx', '86'); sombra.style.opacity = '.62';
     if (corpo.animate) {
       var qc = [], qs = [];
-      for (var i = 0; i <= 24; i++) {
-        var w = i / 24 * 2 * Math.PI, sobe = (1 - Math.cos(w)) / 2, pende = Math.sin(w), a = 4 * pende * Math.PI / 180, enc = 1 - .36 * sobe;
+      for (var i = 0; i <= 90; i++) {
+        var w = i / 90 * 2 * Math.PI, sobe = (1 - Math.cos(w * VOLTAS)) / 2, pende = Math.sin(w * VOLTAS), a = 2 * pende * Math.PI / 180, enc = 1 - .34 * sobe, lx = LADO * (.85 + Math.sin(w));
         // gira em volta do pé (172, 292), sem mudar a origem do desenho
-        qc.push({ translate: f1(6 * pende + 172 - 172 * Math.cos(a) + 292 * Math.sin(a)) + 'px ' + f1(BASE - SOBE * sobe + 292 - 172 * Math.sin(a) - 292 * Math.cos(a)) + 'px', rotate: f1(4 * pende) + 'deg' });
-        qs.push({ opacity: f1(10 * (.7 - .34 * sobe)) / 10, translate: f1(6 * pende + 173 * (1 - enc)) + 'px ' + f1(298 * (1 - enc) + BASE + 8) + 'px', scale: String(enc) });
+        qc.push({ translate: f1(lx + 172 - 172 * Math.cos(a) + 292 * Math.sin(a)) + 'px ' + f1(BASE - SOBE * sobe + 292 - 172 * Math.sin(a) - 292 * Math.cos(a)) + 'px', rotate: f1(2 * pende) + 'deg' });
+        qs.push({ opacity: f1(10 * (.7 - .34 * sobe)) / 10, translate: f1(lx + 173 * (1 - enc)) + 'px ' + f1(298 * (1 - enc) + BASE + 8) + 'px', scale: String(enc) });
       }
       flutua = [corpo.animate(qc, { duration: CICLO, iterations: Infinity }), sombra.animate(qs, { duration: CICLO, iterations: Infinity })];
     }
@@ -104,9 +106,8 @@
       tI = setTimeout(ocioso, dormindo ? 2600 : 1500 + Math.random() * 1200);
       if (!aVista() || Date.now() < ocupado) return; vez++;
       // mercado fechado: as mesmas coisas, com calma (era só respirar, e no feriado ele parecia parado)
-      if (dormindo) { if (vez % 3 === 0) { lado = -lado; olha(lado * .7, .2, 1400); } else if (vez % 3 === 2) { lado = -lado; v.r += lado * 60; v.a += lado * 110; anda(); } else if (vez % 6 === 4) { pula(190); depois(520, function () { pisca(); }); } else { v.s += .8; pisca(); } return; }
-      if (vez % 4 === 2) { lado = -lado; v.r += lado * 75; v.a += lado * 130; v.s += 1.4; anda(); depois(360, function () { pisca(); }); return; } // balança de leve, um lado de cada vez
-      if (vez % 8 === 5) { pula(210); depois(560, function () { pisca(); }); return; } // um pulinho de vez em quando
+      if (dormindo) { if (vez % 3 === 0) { lado = -lado; olha(lado * .7, .2, 1400); } else if (vez % 3 === 2) { lado = -lado; v.r += lado * 34; v.a += lado * 80; anda(); } else { v.s += .8; pisca(); } return; }
+      if (vez % 4 === 2) { lado = -lado; v.r += lado * 45; v.a += lado * 100; v.s += 1.1; anda(); depois(360, function () { pisca(); }); return; } // balança de leve, um lado de cada vez
       if (vez % 4 === 0) { var i = op.interesse && op.interesse(); if (i) { para(i, 1500); return; } olha(Math.random() < .5 ? -.8 : .8, .35, 1200); return; }
       pisca(vez % 5 === 0);
     }
