@@ -65,5 +65,34 @@ const casos = [
       const { p, ctx } = await abrir(b, T, { real31: 1, calmo: 1, ...o }), v = await le(p); ok(/5,720/.test(v.a) && /0,72%/.test(v.a) && !/5,716|5,727|0,70%|0,89%/.test(v.a), nm + ': Agora ' + (v.a.match(/\d,\d{3}|\d,\d\d%/g) || []).slice(0, 4)); ok(/5,720/.test(v.n) && /0,72%/.test(v.n) && /5,679/.test(v.n), nm + ': Notícias ' + v.n); await ctx.close();
     }
     for (const [nm, o] of [['depois das 18h', { hora: '18:20' }], ['manhã seguinte', { dia: '2026-12-22', hora: '07:41' }]]) { const { p, ctx } = await abrir(b, T, { calmo: 1, ...o }), v = await le(p); ok(nm === 'depois das 18h' ? /5,65\d/.test(v.a) : v.a.includes(v.c[1]) && v.a.includes(v.c[2] + '%'), nm + ': Agora e Cotações batem ' + v.c + ' ' + (v.a.match(/\d,\d{3}|\d,\d\d%/g) || []).slice(0, 4)); await ctx.close(); }
+  },
+  // "Exportação não tem IOF"; as outras entradas, 0,38%: o Plano e a calculadora dizem o mesmo
+  async function exporta(b) {
+    for (const [nm, conta, sem] of [['exportação', { ...REC, quem: 'empresa' }, 1], ['trabalho', { ...REC, quem: 'pessoa' }, 0], ['família', { ...REC, obj: 'familia', quem: 'pessoa' }, 0], ['venda de imóvel', { ...REC, obj: 'imovel', quem: 'pessoa' }, 0]]) {
+      const { p, ctx } = await abrir(b, T, { conta, calmo: 1 }), c = await calc(p); ok(sem ? /IOF Não incide/.test(c.r) : /IOF de 0,38%/.test(c.r), nm + ', calculadora: ' + c.r); await ctx.close();
+      const n = await abrir(b, T, { conta, calmo: 1 }); await aba(n.p, 'Plano'); await toca(n.p, '[data-ab="co"]', 800); await toca(n.p, '[data-reg]', 800); const t = await S(n.p, s => s.querySelector('#ip7').textContent); ok(sem ? t === 'Exportação não tem IOF.' : /^0,38%/.test(t), nm + ', Plano: ' + t); await n.ctx.close();
+    }
+  },
+  // quem anota mais dólares do que o objetivo continua com o objetivo dele, e a tela diz quanto passou
+  async function passar(b) {
+    for (const [nm, conta, no, ag] of [['compra', { compras: [{ id: 'a', dia: '2026-12-20', usd: 15000, rs: 87000, iof: 2900, r: .035 }] }, /US\$ ?10\.000 Está tudo na mão, e passou US\$ ?5\.000\./, /Comprou US\$ ?15\.000, US\$ ?5\.000 a mais, e pagou/], ['recebimento', { ...REC, compras: [{ id: 'a', dia: '2026-12-20', usd: 4000, rs: 22600, iof: 86, r: .0038 }] }, /US\$ ?3\.000 Está tudo na conta, e passou US\$ ?1\.000\./, /Recebeu US\$ ?4\.000, US\$ ?1\.000 a mais, que deram/], ['exato', { compras: [{ id: 'a', dia: '2026-12-20', usd: 10000, rs: 58000, iof: 1900, r: .035 }] }, /US\$ ?10\.000 Está tudo na mão\./, /Comprou US\$ ?10\.000, e pagou/]]) {
+      const { p, ctx } = await abrir(b, [390, 745], { conta, calmo: 1 }), l = t => t.replace(/\s+/g, ' ').replace(/USD /g, 'US$ '), a = l(await S(p, s => s.querySelector('#hoje').innerText)); ok(ag.test(a), nm + ', Agora: ' + a.slice(0, 160));
+      ok(await S(p, s => { const w = s.querySelector('#hoje').getBoundingClientRect().right; return [...s.querySelectorAll('#hoje *')].every(e => e.children.length || !e.getClientRects().length || e.getBoundingClientRect().right <= w + 1); }), nm + ', Agora: cabe na tela'); await aba(p, 'Plano'); const t = l(await S(p, s => s.querySelector('.bi9').innerText)); ok(no.test(t), nm + ', Plano: ' + t); await ctx.close();
+    }
+  },
+  // "Aceitar dólar acima 3%": o preço entra quando se confirma; um número solto e absurdo continua fora
+  async function forte(b) {
+    const v = async p => S(p, s => (s.querySelector('#cnu').getAttribute('aria-label') || s.querySelector('#cnu').textContent).replace(/\s/g, '')), ant = (x, h) => ({ 'spot-viva': { data: '2026-12-21', valor: x, variacaoPct: -.4, observadoEm: '2026-12-21T' + h + ':00-03:00', fonte: 'Dólar à vista', pontos: [{ em: '2026-12-21T' + h + ':00-03:00', valor: x }] } });
+    for (const [nm, o, sim] of [['sobe 5% e a variação da fonte confirma', { preco: 5.94, pct: '5.0' }, '5,94'], ['cai 5% e a leitura anterior confirma', { preco: 5.38, ls: ant(5.385, '14:20') }, '5,38'], ['um número solto', { preco: 5.94 }, ''], ['30% é erro, mesmo repetido', { preco: 7.4, pct: '30', ls: ant(7.4, '14:20') }, '']]) {
+      const { p, ctx } = await abrir(b, T, { conta: true, calmo: 1, ...o }), x = await v(p); ok(sim ? x.includes(sim) : !/5,94|7,40/.test(x), nm + ': ' + x); await ctx.close();
+    }
+  },
+  // o dado que não veio sai da Agenda e de Notícias no fim do dia; durante o dia continua lá, aguardando
+  async function semresultado(b) {
+    const mexe = F => { F.agenda = [{ id: 'nv', em: '2026-12-21T10:00:00-03:00', titulo: 'Dado que não veio', nomeCurto: 'Dado que não veio', pais: 'BR', tipo: 'dado-br', resultado: null }].concat(F.agenda.filter(e => Date.parse(e.em) > Date.parse('2026-12-21T10:00:00-03:00'))); };
+    for (const [nm, hora, tem] of [['15h', '15:00', 1], ['18h30', '18:30', 1], ['19h10', '19:10', 0]]) {
+      const { p, ctx } = await abrir(b, T, { calmo: 1, hora, mexe }); await aba(p, 'Agenda'); const a = await p.evaluate(() => document.querySelector('#p-vem').innerText); await aba(p, 'Notícias'); const n = await p.evaluate(() => document.querySelector('#p-mesa').innerText);
+      ok(/Dado que não veio/.test(a) === !!tem, nm + ', Agenda: ' + (tem ? 'aguardando' : 'saiu da lista')); ok(tem || !/Dado que não veio/.test(n), nm + ', Notícias'); await ctx.close();
+    }
   }];
 (async () => { const b = await chromium.launch(), q = process.argv[2]; for (const f of casos) if (!q || f.name === q) await f(b).catch(e => ok(false, f.name + ': ' + e.message.split('\n')[0])); await b.close(); console.log(falhas ? falhas + ' falha(s)' : 'tudo certo'); process.exit(falhas ? 1 : 0); })();

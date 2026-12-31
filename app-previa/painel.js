@@ -1057,7 +1057,7 @@
   }
   // tudo = 1 traz também o que passou da hora e não saiu (a aba Agenda); a Agora usa só o que ainda vem
   function slidesAgendaAg3(d, n, tudo) {
-    var agora = agoraRef(d), hojeS = F.dataISO(agora.toISOString()), ag = (tudo ? agendaN(d) : d.agenda || []).filter(function (e) { return !e.resultado && (new Date(e.em) > agora || (tudo && F.dataISO(e.em) === hojeS)); }).sort(function (a, b) { return new Date(a.em) - new Date(b.em); });
+    var agora = agoraRef(d), hojeS = F.dataISO(agora.toISOString()), ag = (tudo ? agendaN(d) : d.agenda || []).filter(function (e) { return !e.resultado && (new Date(e.em) > agora || (tudo && F.dataISO(e.em) === hojeS && !naoVeio(e, agora))); }).sort(function (a, b) { return new Date(a.em) - new Date(b.em); });
     var hj = F.dataISO(agora.toISOString()), h = +F.partesBR(agora.toISOString()).hour, dds = new Date(hj + 'T12:00:00-03:00').getUTCDay();
     var lista = ag.map(function (e) { var ef = ''; try { ef = efeitoAg3(e); } catch (z) {} return { id: e.id, em: e.em, tit: semEmoji(e.titulo), desc: e.descricao || '', pais: e.pais, ef: ef, atrasado: new Date(e.em) <= agora }; });
     if (!semPregao(hj) && h < 17 && !lista.some(function (x) { return /fechamento/i.test(x.tit) && F.dataISO(x.em) === hj; }))
@@ -2066,13 +2066,16 @@
   // ---------- Fatos do dia: cada dado da agenda, comunicado do BC ou texto de dado do Diego vira um ponto no gráfico ----------
   // O News, acima do gráfico, conta o fato do ponto escolhido (por padrão, o mais recente).
   var TIPOS_FATO = { macro: 1, central_bank: 1, policy: 1, leilao: 1 };
+  // 31/12 (Diego, "OK sobre dado sem resultado"): o dado que passou da hora e não teve resultado sai da lista no fim do dia (19h, ou 2 h
+  // depois da hora dele, se for à noite). Se o resultado chegar mais tarde, ele volta sozinho.
+  function naoVeio(e, agora) { var t = new Date(e.em).getTime(), n = new Date(agora).getTime(); return !e.resultado && t <= n && (F.dataISO(e.em) < F.dataISO(new Date(n).toISOString()) || (horaNum(new Date(n).toISOString()) >= 19 && n - t >= 2 * 36e5)); }
   function fatosDoDia(d) {
     var dataRef = d._dataHoje || d.edicao.data, agora = agoraRef(d).getTime();
     var hoje = function (iso) { return iso && F.dataISO(iso) === dataRef && new Date(iso).getTime() <= agora + 60000; };
-    var fatos = [];
+    var fatos = [], semRes = {};
     (d.agenda || []).forEach(function (e) {
       if (!hoje(e.em)) return;
-      var fr = e.resultado ? L.fraseEvento(e) : null;
+      var fr = e.resultado ? L.fraseEvento(e) : null; if (naoVeio(e, agora)) semRes[e.id] = 1;
       fatos.push({ agenda: true, id: e.id, em: (e.resultado && e.resultado.em) || e.em, titulo: e.nomeCurto || e.titulo, frase: fr ? L.textoMensagem(fr) : null, fonte: (e.resultado && e.resultado.fonte) || e.fonte || null });
     });
     (d.linhaDoTempo || []).forEach(function (e) {
@@ -2104,7 +2107,7 @@
       if (par) { par.frase = frase; par.fonte = 'Mesa de Câmbio'; par.textoId = 'dg-' + t.id; return; }
       fatos.push({ id: 'dg-' + t.id, em: em, titulo: t.titulo, frase: frase, fonte: 'Mesa de Câmbio', textoId: 'dg-' + t.id });
     });
-    return fatos.sort(function (a, b) { return new Date(a.em) - new Date(b.em); });
+    return fatos.filter(function (f) { return !(f.agenda && !f.frase && !f.textoId && semRes[f.id]); }).sort(function (a, b) { return new Date(a.em) - new Date(b.em); });
   }
   // 07/12: a rotina manda o alerta da escada com emoji (🔻/🔺); no app vira ▼/▲ e emoji nenhum aparece
   function semEmoji(x) { return String(x || '').replace(/\u{1F53B}|\u{1F4C9}/gu, '▼').replace(/\u{1F53A}|\u{1F4C8}/gu, '▲').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/\s+/g, ' ').trim(); }
@@ -2698,7 +2701,7 @@
     var hojeISO = F.dataISO(agora.toISOString()), ph = F.partesBR(agora.toISOString());
     var deHoje = ag.filter(function (e) { return F.dataISO(e.em) === hojeISO; });
     var vindo = ag.filter(function (e) { return !e.resultado && new Date(e.em) > agora; });
-    var prox = vindo[0], feitos = deHoje.filter(function (e) { return e.resultado || new Date(e.em) <= agora; }).reverse();
+    var prox = vindo[0], feitos = deHoje.filter(function (e) { return (e.resultado || new Date(e.em) <= agora) && !naoVeio(e, agora); }).reverse();
     var pr = proximoDia(d);
     function diaRot(iso) {
       var nd = Math.round((new Date(iso + 'T12:00:00-03:00') - new Date(hojeISO + 'T12:00:00-03:00')) / 864e5), pp = F.partesBR(iso + 'T12:00:00-03:00');
@@ -5133,7 +5136,7 @@
     if (AG5) return renderAgendaN(d);
     var agora = agoraRef(d), hojeISO = F.dataISO(agora.toISOString());
     var sl = slidesAgendaAg3(d, 40), ag = (d.agenda || []).slice().sort(function (a, b) { return new Date(a.em) - new Date(b.em); });
-    var feitos = ag.filter(function (e) { return F.dataISO(e.em) === hojeISO && (e.resultado || new Date(e.em) <= agora); }).reverse();
+    var feitos = ag.filter(function (e) { return F.dataISO(e.em) === hojeISO && (e.resultado || new Date(e.em) <= agora) && !naoVeio(e, agora); }).reverse();
     var pr = proximoDia(d);
     function diaRot(iso) { var nd = Math.round((new Date(iso + 'T12:00:00-03:00') - new Date(hojeISO + 'T12:00:00-03:00')) / 864e5), pp = F.partesBR(iso + 'T12:00:00-03:00'); return nd === 0 ? 'Hoje' : nd === 1 ? 'Amanhã' : maiuscula(pp.weekday.replace('-feira', '')); }
     function pais(e) { return e.pais ? '<span class="vm-pais">' + bandeira(e.pais, 16) + esc(PAIS[e.pais] || e.pais) + '</span>' : ''; }
@@ -5811,7 +5814,7 @@
     var v = contaAg5(), ra = v ? null : rascunhoAg5(); r.conta = null; r.rascunho = null;
     var doDia = function (em) { return F.dataISO(new Date(em || Date.now()).toISOString()) === hoje; }, monta = function (x) { var n = doDia(x.em); return { id: x.id || '', valor: x.valor, moeda: x.moeda === 'BRL' ? 'BRL' : 'USD', data: x.data || '', semData: !!x.semData, cot: x.cotAnotada || c.valor, compras: x.compras || [], semObj: x.semObj ? 1 : 0, novo: n, desde: F.dataISO(new Date(x.em || Date.now()).toISOString()), ini: n ? 'hoje' : quandoAnotou(x.em), serie: x.cotAnotada && !n ? serieContaAg5(x, d) : null }; };
     if (v) { r.conta = monta(v); r.conta.rotulo = rotuloAg5(v); } else if (ra && ra.valor) { r.rascunho = monta({ valor: ra.valor, moeda: ra.moeda, data: ra.data, semData: ra.semData, cotAnotada: ra.cot, em: ra.em, compras: ra.compras, semObj: ra.semObj }); r.rascunho.rotulo = ''; }
-    r.tck = v ? tipoCheck(v) : 'paga'; r.feitos = v ? lerChecks()[v.id || v.data] || {} : {};
+    r.tck = v ? tipoCheck(v) : 'paga'; r.exporta = !!v && r.tck === 'recebe' && tipoCalcDe(v) === 'exportacao'; r.feitos = v ? lerChecks()[v.id || v.data] || {} : {};
     var al = alertas().map(function (x) { return x.valor; }).sort(function (a, b) { return Math.abs(a - c.valor) - Math.abs(b - c.valor); }), bt = batidosHoje().pop(); r.alertas = al; r.alerta = al.length ? al[0] : null;
     r.bateu = !al.length && bt ? { v: bt.valor, h: bt.em ? horaDe(bt.em) : '' } : null;
     r.hist = historico().slice(0, 12).map(function (h) { return { t: resumoConta(h).replace(/US\$/g, 'USD'), s: h.fim ? 'Encerrado em ' + dataBR(F.dataISO(new Date(h.fim).toISOString())) : 'Venceu em ' + dataBR(h.data) }; });
