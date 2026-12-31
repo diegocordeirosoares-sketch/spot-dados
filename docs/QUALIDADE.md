@@ -188,3 +188,17 @@ Vale para toda tela nova. Não se inventa desenho próprio para uma tela: usa-se
 - **Fechamento (30/12/2026):** abre pela variação com o selo na cor do dólar, os dois preços lado a lado e a frase do dia; depois as referências (linhas baixas, sem toque), o filme em linha do tempo e o que vem amanhã com bandeira. Verde e vermelho só no dólar, bolsa sem cor. O fechamento anterior é o que a Mesa publicou, não a base da cotação ao vivo.
 - **Folha rola com o dedo até o fim:** em 30/12 ela travava no primeiro toque, porque a classe `rl` tinha outro desenho antigo. `teste-noticias-agenda.js` leva o dedo até o pé da folha.
 - **Teste obrigatório:** `ferramentas/teste-padrao-unico.js` abre 21 folhas e as 5 telas de aba e confere tudo isso, com cada texto medido contra a imagem que está atrás dele.
+
+## Layout claro no celular (31/12/2026, versão de teste, aprovado pelo Diego)
+
+Vale para o celular em pé. iPad, iPhone Duo (aberto e fechado) e Mac seguem no visual azul, com as seções "Base visual da Agora" e "Padrão único do app"; a loja (`app/`) não mudou.
+
+- **Um lugar só para o desenho:** o CSS claro se escreve em `ferramentas/claro-fonte.css` e sai por `python3 ferramentas/gera-claro.py`. A Qualidade confere (`--conferir`) que ninguém editou os arquivos gerados à mão.
+- **Alto marinho com a notícia da tela, quadros claros embaixo.** Botão forte marinho; amarelo só no alerta; verde e vermelho só no dólar e no bolso. Ação sempre escrita, listas sem subtexto.
+- **Letra legível a cada toque:** `teste-agora-v30.js` mede as letras contra o fundo depois de cada toque e reprova abaixo de 3 (nasceu dos valores "5 mil, 10 mil" escuros sobre escuro).
+- **Tocar de verdade:** os testes tocam com o dedo no meio do botão. Clicar por código numa peça escondida deixava o teste passar sem valer.
+- **O áudio e a leitura são do mesmo dia:** áudio novo com o texto ainda por sair não abre o Fechamento de ontem no lugar dele.
+- **O alto do quadro do dólar aperta só quando precisa** ("Semana" e "Último dia" passavam da borda), em seis tamanhos de iPhone.
+- **Entrada em três toques** (lado, preço do alerta, permissão). O objetivo vem depois, por convite.
+
+Em 31/12 o Diego aprovou refazer, um a um e com a mesma exigência, os testes que cobravam o layout anterior. Deixou de valer só o que cobrava peça que saiu do celular: gráfico grande ao tocar, luz no botão da Mesa, fita de moedas no alto (as moedas estão em Cotações), três pontinhos (agora "Enviar este gráfico", na lista de períodos), placa de taxa na cabeça do $pot, dias até a data no quadro da Agora (ficam no Plano e na folha do objetivo) e os dois quadros vazios (viraram linhas com convite).

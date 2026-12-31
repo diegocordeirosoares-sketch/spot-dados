@@ -37,14 +37,17 @@ async function abrir(b, [w, h], o = {}) {
     if (o.alertas) S('spot-alertas', o.alertas.map(v => ({ valor: v, dir: v > 5.665 ? 'acima' : 'abaixo', criadoEm: now }))); if (o.nome) S('spot-nome', o.nome); if (o.foto) S('spot-foto', FOTO);
     Object.entries(o.ls || {}).forEach(([k, v]) => S(k, v));
   }, [Object.assign({}, o, { mexe: undefined }), now, FOTO, CONTA]);
+  if (process.env.LENTO) await (await ctx.newCDPSession(p)).send('Emulation.setCPUThrottlingRate', { rate: +process.env.LENTO }); // LENTO=4 imita a máquina do GitHub
   await p.goto(APP); await p.waitForFunction(() => document.body.classList.contains('ag5'), null, { timeout: 15000 }).catch(() => p.erros.push('a Agora nova não abriu')); await p.waitForTimeout(o.espera || 1500);
   return { p, ctx };
 }
 /* 27/12: o período do gráfico é um botão no alto; abre a lista e toca na opção (0 Hoje, 1 Semana, 2 Mês, 3 Ano). Devolve falso se a opção não existe */
-const periodo = (p, i) => p.evaluate(i => { const r = document.querySelector('#ag5').shadowRoot; r.querySelector('#sob8').click(); const o = r.querySelector('.mp8 [data-sp="' + i + '"]'); if (o) o.click(); else r.querySelector('#sob8').click(); return !!o; }, i);
+const periodo = (p, i) => p.evaluate(i => { const r = document.querySelector('#ag5').shadowRoot, claro = document.documentElement.classList.contains('claro'), bt = r.querySelector(claro ? '#cpe' : '#sob8'); bt.click(); const o = r.querySelector((claro ? '.menc' : '.mp8') + ' [data-sp="' + i + '"]'); if (o) o.click(); else bt.click(); return !!o; }, i);
+// 31/12 (layout claro): troca de aba pelo nome escrito na barra de baixo
+const aba = async (p, nome, ms) => { await p.evaluate(n => [...document.querySelector('#ag5').shadowRoot.querySelectorAll('#nvc [data-aba]')].find(b => b.innerText.trim() === n).click(), nome); await p.waitForTimeout(ms || 900); };
 // 28/12: celular com os avisos ligados, e a tela medida de novo (o quadro Meu alerta só diz "Ativo" assim)
 const avisosLigados = async p => { await p.evaluate(() => { SpotAvisos.situacao = () => 'pode'; SpotAvisos.ligado = () => true; dispatchEvent(new Event('resize')); }); await p.waitForTimeout(500); };
-module.exports = { avisosLigados, abrir, periodo, CONTA, FOTO, linha, ler };
+module.exports = { aba, avisosLigados, abrir, periodo, CONTA, FOTO, linha, ler };
 if (require.main === module) (async () => {
   const { chromium } = require('playwright'), pasta = process.argv[2] || 'fotos', b = await chromium.launch(); fs.mkdirSync(pasta, { recursive: true }); process.env.FOTOS = '1';
   const TXT = 'O Fed disse que não tem pressa para cortar os juros nos EUA. O dólar ganhou força no mundo todo e aqui subiu junto. Pagar USD 10 mil ficou uns R$ 180 mais caro que ontem à tarde.';

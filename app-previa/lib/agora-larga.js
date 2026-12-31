@@ -122,5 +122,5 @@ ${x ? `<div class="le"><i style="background-image:url('${limpo(x.foto)}')"></i><
       som(t) { if (t === tocando) return; tocando = t; const b = T.querySelector('.lo [data-a="ouvir"]'); if (b) b.innerHTML = t ? PAUSA + 'Pausar' : TOCAR + 'Ouvir'; }
     };
   }
-  window.SpotAgoraLarga = { montar, modo };
+  window.SpotAgoraLarga = { modo, montar, modo };
 })();

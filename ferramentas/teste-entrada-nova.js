@@ -119,12 +119,12 @@ const nova = /lib\/entrada-nova\.js/.test(fs.readFileSync(path.join(RAIZ, 'app-p
   ok(await p.evaluate(() => PEDIDOS.some(x => x[0] === 'sinc' && x[1].join() === '5.6')), 'e sai do servidor na abertura');
   await p.evaluate(() => { const b = document.createElement('button'); b.setAttribute('data-calc', ''); document.body.appendChild(b); b.click(); b.remove(); }); await p.waitForTimeout(500);
   await p.fill('#calc-valor', '8000'); await p.click('#calc-anotar'); await p.waitForTimeout(800);
-  ok(/entra no lugar de Pagamento, USD 100 mil/.test(await p.textContent('.md-form-s')), 'a folha de conta nova avisa que o atual vai para o histórico');
+  ok(/entra no lugar de Pagamento, US\$ 100 mil/.test(await p.textContent('.md-form-s')), 'a folha de conta nova avisa que o atual vai para o histórico');
   await p.fill('#f-data', '2027-03-01'); await p.click('#f-ok'); await p.waitForTimeout(500); const v = await ls(p, 'spot-vencs');
   ok(v.filter(x => !x.fim).length === 1 && v[2].valor === 8000 && (await ls(p, 'spot-perfil')).conta === v[2].id && !(await ls(p, 'spot-alertas')).length, 'e só o novo fica em andamento');
   await ctx.close();
 
-  }, async () => { // 2c. lembretes: um por vez, no máximo 2 em 7 dias, dois "Agora não" = 60 dias
+  }, async () => { // 2c. lembretes: 31/12 (Diego: "o mascote vai avisando", "Concordo!"): um por visita, o recusado só volta depois de uma semana, dois "Agora não" = 60 dias
   const base = { 'spot-vencs': [PAG], 'spot-perfil': { quem: 'empresa', lado: 'paga', objetivo: 'paga', valor: 0, conta: 'v2' } }, H = 'T15:40:00-03:00', dia = n => new Date(Date.parse('2026-12-14' + H) + n * 864e5);
   const { p, ctx } = await abrir(base); const vistos = [];
   for (let n = 0; n < 75; n++) {
@@ -135,7 +135,7 @@ const nova = /lib\/entrada-nova\.js/.test(fs.readFileSync(path.join(RAIZ, 'app-p
   }
   const dias = vistos.map(x => x.n), cont = vistos.reduce((a, x) => (a[x.k] = (a[x.k] || 0) + 1, a), {});
   ok(new Set(vistos.slice(0, 3).map(x => x.k)).size === 3, 'avisos, alerta e perfil se revezam: ' + vistos.map(x => x.n + ' ' + x.k).join(', '));
-  ok(dias.every((d, i) => !i || d - dias[i - 1] >= 2) && dias.every(d => dias.filter(x => x > d - 7 && x <= d).length <= 2) && vistos.every(x => !x.mais), 'nunca dois no mesmo dia e no máximo 2 em 7 dias');
+  ok(new Set(dias).size === dias.length && vistos.every(x => !x.mais) && vistos.every((x, i) => { const a = vistos.slice(0, i).reverse().find(y => y.k === x.k); return !a || x.n - a.n >= 7; }), 'um por visita, nunca dois no mesmo dia, e o recusado só volta depois de uma semana');
   for (const k of ['avisos', 'alerta', 'perfil']) { const d = vistos.filter(x => x.k === k).map(x => x.n); ok(d.length >= 2 && (!d[2] || d[2] - d[1] >= 60), k + ': depois de dois "Agora não" descansa 60 dias (' + d.join(', ') + ')'); }
   ok(!/feche|ACC|ACE|NDF|D\+\d|tarifa|[—–]/.test(vistos.map(x => x.t).join(' ')), 'os textos dos lembretes seguem a regra de tom');
   await ctx.close();

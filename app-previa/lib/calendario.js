@@ -44,7 +44,7 @@
     + '.nm-g span{position:relative;z-index:1;display:flex;align-items:center;gap:2px}.nm-g .bd8{box-shadow:0 0 0 1.500px #1B2A45}.nm-g .b .bd8{box-shadow:0 0 0 1.500px '+SEMC+'}.nm-g .bd8+.bd8{margin-left:-5px}.nm-g em{font-style:normal;font-size:12px;line-height:16px;font-weight:700;color:#C3CEDD}.nm-g small{margin-left:2px;font-size:12px;line-height:14px;font-weight:600;color:var(--t)}.nm-g u{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(200,220,250,.34)}.nm-g u.a{left:8px}.nm-g u.z{right:8px}'
     + '.nm-f{display:flex;justify-content:space-between;margin-top:6px;border-top:1px solid rgba(200,220,250,.1)}.nm-f button{display:flex;align-items:center;gap:8px;min-height:46px;font-size:14px;font-weight:500;color:#A9C9EA}.nm-f svg{width:18px;height:18px}'
     // a lista solta
-    + '.nm-s{display:flex;align-items:center;margin:20px 0 0;min-height:44px;font-size:18px;line-height:24px;font-weight:550;letter-spacing:-.015em;color:var(--t)}.nm-s button{margin-left:auto;min-height:44px;padding-left:20px;font-size:14px;font-weight:400;letter-spacing:0;color:#A9C9EA}.nm-r{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:0;text-align:left;color:var(--t)}.nm-r+.nm-r{border-top:1px solid rgba(200,220,250,.1)}.nm-r.p{opacity:.45}.nm-r>span{flex:none;position:relative;width:32px;height:32px;display:grid;place-items:center}.nm-r .n2 .bd8{position:absolute;left:0;top:0}.nm-r .n2 .bd8+.bd8{left:11px;top:11px;box-shadow:0 0 0 2px #0B1322}.nm-r>div{flex:1;min-width:0}.nm-r div b{display:block;font-size:16px;line-height:21px;font-weight:500}.nm-r small{display:block;font-size:14px;line-height:19px;font-weight:400;color:#B2BFD6}.nm-r em{font-style:normal;text-align:right;white-space:nowrap;font-size:16px;line-height:21px;font-weight:500}.nm-r>i{display:flex;width:16px;margin-left:-4px;color:#B2BFD6}.nm-r>i svg{width:16px;height:16px}.nm-r>.si8{margin:0 -1px 0 -5px}.nm-n{margin:0;padding:12px 0 22px;font-size:14px;line-height:19px;color:#B2BFD6}'
+    + '.nm-s{display:flex;align-items:center;margin:20px 0 0;min-height:44px;font-size:18px;line-height:24px;font-weight:550;letter-spacing:-.015em;color:var(--t)}.nm-s button{margin-left:auto;min-height:44px;padding-left:20px;font-size:14px;font-weight:400;letter-spacing:0;color:#A9C9EA}.nm-r{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:0;text-align:left;color:var(--t)}.nm-r+.nm-r{border-top:1px solid rgba(200,220,250,.1)}.nm-r.p{opacity:.45}.nm-r>span{flex:none;position:relative;width:32px;height:32px;display:grid;place-items:center}.nm-r .n2 .bd8{position:absolute;left:0;top:0}.nm-r .n2 .bd8+.bd8{left:11px;top:11px;box-shadow:0 0 0 2px #0B1322}.nm-r>div{flex:1;min-width:0}.nm-r div b{display:block;font-size:16px;line-height:21px;font-weight:500}.nm-r small{display:block;font-size:14px;line-height:19px;font-weight:400;color:#B2BFD6}.nm-r em{font-style:normal;text-align:right;white-space:nowrap;font-size:16px;line-height:21px;font-weight:500}.nm-r>i{display:flex;width:16px;margin-left:-4px;color:#B2BFD6}.nm-r>i svg{width:16px;height:16px}.nm-r>.si8{margin:0 -1px 0 -5px}.nm-lg{display:none}.nm-n{margin:0;padding:12px 0 22px;font-size:14px;line-height:19px;color:#B2BFD6}'
     + '.ch8{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 10px}.ch8 button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;height:44px;border-radius:22px;background:rgba(5,10,20,.32);color:#B2BFD6;font-size:14px;font-weight:500;letter-spacing:-.01em}.ch8 .on{background:rgba(214,230,255,.2);color:var(--t)}'
     // o ano
     + '.an8{position:fixed;inset:0;z-index:95;overflow:auto;background:var(--ceu-app);color:var(--t);padding:calc(8px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));pointer-events:auto;-webkit-user-select:none;user-select:none;font-variant-numeric:tabular-nums}.an8>div{max-width:430px;margin:0 auto}.tp8{display:flex;align-items:center;height:56px}.tp8 h1{flex:1;min-width:0;margin:0;font-size:24px;font-weight:550;letter-spacing:-.03em;line-height:27px;white-space:nowrap}.tp8 h1 small{display:block;font-size:14px;line-height:19px;font-weight:400;letter-spacing:0;color:#B2BFD6}.tp8 button{position:relative;width:36px;height:36px;margin-left:10px;display:grid;place-items:center;border-radius:50%;background:rgba(214,230,255,.12);color:var(--t)}.tp8 button:after{content:"";position:absolute;inset:-5px}'
@@ -148,6 +148,7 @@
   }
 
   // ---------- o mês ----------
+  var viva = null; // o calendário que está na tela
   function nomeDia(d, o) { var x = doQue(d, o); return x.nomes.concat(x.js.length ? [(x.nomes.length ? 'juros do ' : 'Juros: ') + eLista(x.js.map(function (p) { return BC[p]; }))] : []).join(' e ').replace(/ \(.*?\)/, ''); }
   function nums(d, f) { return +d.slice(8) + (f !== d ? ' a ' + +f.slice(8) : ''); }
   function semana3(d, f) { return ABR[sem(d)] + (f !== d ? ' a ' + ABR[sem(f)] : ''); }
@@ -162,7 +163,10 @@
   }
   function folha(el, o) {
     estilo(el); o.juros = o.juros || {}; o.taxas = o.taxas || {}; limpaAvisos(o.hoje);
-    var h = o.hoje, r = el.getRootNode(), paises = 0;
+    var h = o.hoje, r = el.getRootNode();
+    // 31/12: a página às vezes refaz o calendário (chega um dado novo). Se isso acontecia com a folha do dia aberta, ela atualizava
+    // o calendário antigo, já fora da tela: o aviso ficava marcado e o sino não aparecia, e "Escolher países" fechava sozinho
+    function repinta() { (el.isConnected ? pinta : viva || pinta)(); }
     function cabe(y, m) { return iso(y, m, 28) >= h.slice(0, 8) + '01' && y <= fimDe(h); }
     function doMes() { return linhas(iso(E.y, E.m, 1), iso(E.y, E.m, dias(E.y, E.m)), o, 1); }
     if (!E.y || !cabe(E.y, E.m)) { E.y = +h.slice(0, 4); E.m = +h.slice(5, 7) - 1;
@@ -175,7 +179,7 @@
       for (var d = 1; d <= dias(y, m); d++) {
         // feriado longo da China: a bandeira no primeiro dia e um fio até o último
         var x = iso(y, m, d), q = doQue(x, o), cn = q.fs.filter(function (f) { return f.pais === 'CN' && f.fim > f.ini; })[0], ps = q.ps.filter(function (p) { return p !== 'CN' || !cn || x === cn.ini || d === 1; }), n = ps.length + q.js.length;
-        g += '<button data-g9="' + x + '" class="' + (fds(x) ? 'f' : '') + (q.ps.indexOf('BR') >= 0 && !fds(x) ? ' b' : '') + (n || cn ? ' k' : '') + (x < h ? ' p' : '') + (x === h ? ' h' : '') + '" aria-label="' + d + ' de ' + MES[m].toLowerCase() + (x === h ? ', hoje' : '') + (n || cn ? ': ' + nomeDia(x, o) : '') + '"><b>' + d + '</b>'
+        g += '<button data-g9="' + x + '" class="' + (fds(x) ? 'f' : '') + (q.ps.indexOf('BR') >= 0 && !fds(x) ? ' b' : q.ps.length ? ' l' : q.js.length ? ' ju' : '') + (n || cn ? ' k' : '') + (x < h ? ' p' : '') + (x === h ? ' h' : '') + '" aria-label="' + d + ' de ' + MES[m].toLowerCase() + (x === h ? ', hoje' : '') + (n || cn ? ': ' + nomeDia(x, o) : '') + '"><b>' + d + '</b>'
           + (n ? '<span>' + ps.slice(0, 2).map(function (p) { return band(p, 15); }).join('') + (ps.length > 2 ? '<small>+' + (ps.length - 2) + '</small>' : '') + (q.js.length ? '<em>%</em>' + q.js.map(function (p) { return band(p, 14); }).join('') : '') + '</span>' : '') + (cn ? '<u class="' + (x === cn.ini || !sem(x) || d === 1 ? 'a' : '') + (x === cn.fim || sem(x) === 6 || d === dias(y, m) ? ' z' : '') + '"></u>' : '') + '</button>';
       }
       return '<div class="nm-w" aria-hidden="true">' + S1.map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</div><div class="nm-g">' + (v ? '<s style="grid-column:span ' + v + '"></s>' : '') + g + '</div>';
@@ -183,8 +187,8 @@
     function pinta() {
       var y = E.y, m = E.m;
       Q.innerHTML = '<header><h2 aria-live="polite">' + MES[m] + ' <q>' + y + '</q></h2><button data-x9="-1" aria-label="Mês anterior"' + (cabe(m ? y : y - 1, m ? m - 1 : 11) ? '' : ' disabled') + '>' + seta(-1) + '</button><button data-x9="1" aria-label="Próximo mês"' + (cabe(m < 11 ? y : y + 1, (m + 1) % 12) ? '' : ' disabled') + '>' + seta(1) + '</button></header>' + grade()
-        + '<div class="nm-f"><button data-a9>' + GRD + 'Ver o ano</button><button data-e9>' + ENV + 'Compartilhar</button></div>';
-      D.innerHTML = '<h2 class="nm-s">Neste mês<button data-pp="1" aria-expanded="' + !!paises + '">' + (paises ? 'Pronto' : 'Países') + '</button></h2>' + (paises ? chips() : '') + (doMes() || '<p class="nm-n">Nenhum feriado nem decisão de juros' + (h.slice(0, 7) === iso(y, m, 1).slice(0, 7) ? ' até o fim do mês' : '') + '.</p>');
+        + '<div class="nm-lg" aria-hidden="true"><span><i class="b"></i>Sem câmbio</span><span><i class="l"></i>Crédito pode atrasar</span><span><i class="ju"></i>Juros</span></div><div class="nm-f"><button data-a9>' + GRD + 'Ver o ano</button><button data-e9>' + ENV + 'Compartilhar</button></div>';
+      D.innerHTML = '<h2 class="nm-s">Neste mês<button data-pp="1" aria-expanded="' + !!E.paises + '">' + (E.paises ? 'Pronto' : 'Escolher países') + '</button></h2>' + (E.paises ? chips() : '') + '<div class="nm-l">' + (doMes() || '<p class="nm-n">Nenhum feriado nem decisão de juros' + (h.slice(0, 7) === iso(y, m, 1).slice(0, 7) ? ' até o fim do mês' : '') + '.</p>') + '</div>';
     }
     function anda(n) {
       var m = E.m + n, y = E.y; if (m > 11) { m = 0; y++; } if (m < 0) { m = 11; y--; } if (!cabe(y, m)) return; if (o.conta) o.conta('calendario/mes'); E.y = y; E.m = m; pinta();
@@ -197,12 +201,12 @@
     Q.addEventListener('pointerup', function (e) { if (!ini) return; var dx = e.clientX - ini.x, dy = e.clientY - ini.y; ini = null; if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.5) { moveu = 1; setTimeout(function () { moveu = 0; }, 60); anda(dx < 0 ? 1 : -1); } });
     el.onclick = function (e) {
       var b = e.target.closest('button'); if (!b || moveu) return; var z = b.dataset, d = z.c9 || z.g9;
-      if (z.x9) return anda(+z.x9); if (z.pp) { paises = !paises; return pinta(); } if (z.p8) { if (troca(z.p8, o)) pinta(); return; }
-      if (d) { var q = doQue(d, o); return q.ps.length || q.js.length ? cartaoDia(r, d, o, pinta) : o.diz && o.diz(frase(d, o)); }
+      if (z.x9) return anda(+z.x9); if (z.pp) { E.paises = !E.paises; return pinta(); } if (z.p8) { if (troca(z.p8, o)) pinta(); return; }
+      if (d) { var q = doQue(d, o); return q.ps.length || q.js.length ? cartaoDia(r, d, o, repinta) : o.diz && o.diz(frase(d, o)); }
       if ('e9' in z) { if (o.conta) o.conta('calendario/enviou'); return enviar('mes', E.y, E.m, o); }
-      if ('a9' in z) { if (o.conta) o.conta('calendario/ano'); return telaAno(r, Object.assign({}, o, { abre: function (y, m) { E.y = y; E.m = m; pinta(); }, fechou: function () { pinta(); var x = Q.querySelector('[data-a9]'); if (x) x.focus({ preventScroll: true }); } })); }
+      if ('a9' in z) { if (o.conta) o.conta('calendario/ano'); return telaAno(r, Object.assign({}, o, { abre: function (y, m) { E.y = y; E.m = m; repinta(); }, fechou: function () { repinta(); var x = Q.querySelector('[data-a9]'); if (x) x.focus({ preventScroll: true }); } })); }
     };
-    pinta();
+    pinta(); viva = pinta;
   }
   // o que o dia tem, numa frase
   function frase(d, o) {
@@ -217,16 +221,16 @@
   function fundo(fs) { return fs.some(function (f) { return f.pais === 'BR' && !fds(f.ini); }) ? SEMC : LA; }
   function datasDe(p, y, o) { return Object.keys(o.juros).sort().filter(function (d) { return +d.slice(0, 4) === y && o.juros[d].indexOf(p) >= 0; }).map(function (d) { return d.slice(8) + '/' + d.slice(5, 7); }).join(', '); }
   function mini(y, m, o) {
-    var s = '', v = sem(iso(y, m, 1)); for (var d = 1; d <= dias(y, m); d++) { var x = iso(y, m, d), fs = vistos(x), js = jurosDe(x, o), c = (fds(x) ? 'f ' : '') + (fs.length ? 'h ' : '') + (js.length ? 'j ' : '') + (x === o.hoje ? 't' : ''); s += '<i' + (c ? ' class="' + c.trim() + '"' : '') + (fs.length ? ' style="background:' + fundo(fs) + '"' : '') + '>' + d + '</i>'; }
+    var s = '', v = sem(iso(y, m, 1)); for (var d = 1; d <= dias(y, m); d++) { var x = iso(y, m, d), fs = vistos(x), js = jurosDe(x, o), c = (fds(x) ? 'f ' : '') + (fs.length ? 'h ' : '') + (js.length ? 'j ' : '') + (x === o.hoje ? 't' : ''); s += '<i' + (c ? ' class="' + c.trim() + '"' : '') + (fs.length ? ' style="background:' + (fundo(fs) === SEMC ? 'var(--semc8,' + SEMC + ')' : 'var(--la8,' + LA + ')') + '"' + (fundo(fs) === SEMC ? ' data-sc' : '') : '') + '>' + d + '</i>'; }
     return '<button class="mm8" data-m8="' + m + '"><span>' + MES[m].slice(0, 3) + '<em>' + uteisDe(y, m, marcados(PS)[0] || 'BR') + ' úteis</em></span><div class="mg8">' + (v ? '<i style="grid-column:span ' + v + '"></i>' : '') + s + '</div></button>';
   }
   function telaAno(r, o) {
     var y = ano(o.hoje), T = document.createElement('div'); T.className = 'an8'; T.setAttribute('role', 'dialog'); T.setAttribute('aria-modal', 'true'); T.setAttribute('aria-label', 'Calendário de ' + y);
     function pinta() {
       var q = marcados(PS)[0] || 'BR', s = ''; for (var m = 0; m < 12; m++) s += mini(y, m, o);
-      T.innerHTML = '<div><div class="tp8"><h1>Calendário do câmbio<small>' + y + '</small></h1><button data-e8 aria-label="Compartilhar o calendário">' + ENV + '</button><button data-x8 aria-label="Fechar"><svg width="15" height="15" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.600" stroke-linecap="round" aria-hidden="true"><path d="M2.500 2.500l7 7M9.500 2.500l-7 7"/></svg></button></div>' + chips() + '<div class="lg8"><span><i style="background:' + SEMC + '"></i>Sem câmbio</span><span><i style="background:' + LA + '"></i>Crédito pode atrasar</span><span><i class="v">%</i>Juros</span></div>' + '<div class="ms8">' + s + '</div>'
-        + (!marcados(PS).length ? '' : '<h2>Feriados</h2>' + linhas(iso(y, 0, 1), iso(y, 11, 31), o, 0, 1))
-        + (!marcados(['BR', 'US', 'EU']).length ? '' : '<h2>Decisões de juros</h2>' + ['BR', 'US', 'EU'].filter(ve).map(function (p) { return '<div class="jl8">' + band(p, 28) + '<div><b>' + BC[p] + ', ' + NOME[p] + (o.taxas[p] ? '. Hoje em ' + o.taxas[p].replace(',00 a', ' a') : '') + '</b>' + datasDe(p, y, o) + '</div></div>'; }).join(''))
+      T.innerHTML = '<div><div class="tp8"><h1>Calendário do câmbio<small>' + y + '</small></h1><button data-e8 aria-label="Compartilhar o calendário">' + ENV + '</button><button data-x8 aria-label="Fechar"><svg width="15" height="15" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.600" stroke-linecap="round" aria-hidden="true"><path d="M2.500 2.500l7 7M9.500 2.500l-7 7"/></svg></button></div>' + chips() + '<div class="lg8"><span><i style="background:var(--semc8,' + SEMC + ')"></i>Sem câmbio</span><span><i style="background:var(--la8,' + LA + ')"></i>Crédito pode atrasar</span><span><i class="v">%</i>Juros</span></div>' + '<div class="ms8">' + s + '</div>'
+        + (!marcados(PS).length ? '' : '<h2>Feriados</h2><div class="nm-l">' + linhas(iso(y, 0, 1), iso(y, 11, 31), o, 0, 1) + '</div>')
+        + (!marcados(['BR', 'US', 'EU']).length ? '' : '<h2>Decisões de juros</h2><div class="nm-l">' + ['BR', 'US', 'EU'].filter(ve).map(function (p) { return '<div class="jl8">' + band(p, 28) + '<div><b>' + BC[p] + ', ' + NOME[p] + (o.taxas[p] ? '. Hoje em ' + o.taxas[p].replace(',00 a', ' a') : '') + '</b>' + datasDe(p, y, o) + '</div></div>'; }).join('') + '</div>')
         + '<div class="ut8"><p><span>Dias úteis no ano</span>' + PS.map(function (p) { return '<span>' + NOME[p] + ' <b>' + uteisDe(y, null, p) + '</b></span>'; }).join('') + '</p><p>Em cada mês, os dias úteis ' + { BR: 'do Brasil', US: 'dos EUA', CN: 'da China', EU: 'da Europa' }[q] + '.</p></div>'
         + '<div class="di">Brasil: dias sem expediente bancário. EUA: calendário do Federal Reserve. China: calendário oficial, com os fins de semana em que ela trabalha para compensar. Europa: dias em que o sistema de pagamentos do Banco Central Europeu fecha. Conteúdo informativo.</div></div>';
     }

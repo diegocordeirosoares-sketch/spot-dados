@@ -26,6 +26,12 @@
     return b;
   }
   function guiaIOS() {
+    // no visual claro a guia é uma folha como as outras
+    if (document.documentElement.classList.contains('claro') && window.SpotFolha && window.SpotClaro) {
+      var k = SpotClaro.k, fo = SpotFolha.abrir('<h3>Instalar no iPhone</h3><p class="n-ap">São dois toques no Safari.</p>' +
+        '<ol class="ins9"><li><i>1</i><span>Toque em ' + k('env', 21) + ' <b>Compartilhar</b>, na barra do Safari.</span></li><li><i>2</i><span>Desça, toque em <b>Adicionar à Tela de Início</b> e depois em Adicionar.</span></li></ol>' +
+        '<div class="ins9-c"><img src="../icone-gerencial.png" alt=""><span>O $pot fica na tela de início, como qualquer app.</span></div><button class="folha-ok" type="button" data-fechar>Entendi</button>', true); return fo;
+    }
     var f = document.createElement('div'); f.className = 'folha-fundo'; f.innerHTML =
       '<div class="folha" role="dialog" aria-modal="true"><span class="folha-pega"></span><h3>Instalar no iPhone</h3>' +
       '<p class="folha-sub">A Apple não deixa o site instalar sozinho. São dois toques:</p>' +
