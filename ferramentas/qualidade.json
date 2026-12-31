@@ -356,7 +356,7 @@
     },
     {
       "nome": "Entrada em três passos com a abertura em 3D: cada foto grava o lado certo, troca de objetivo, aviso, conta por e-mail e do iPhone pequeno ao Mac (26/12)",
-      "cmd": "APP=http://localhost:8765/app-previa/ node -r ./ferramentas/com-agora-anterior.js ferramentas/teste-entrada-tres-passos.js",
+      "cmd": "APP=http://localhost:8765/app-previa/ node -r ./ferramentas/visual-azul.js -r ./ferramentas/com-agora-anterior.js ferramentas/teste-entrada-tres-passos.js",
       "nivel": "critico",
       "area": "telas",
       "web": true
