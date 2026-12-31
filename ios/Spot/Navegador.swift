@@ -135,6 +135,7 @@ final class Navegador: NSObject, ObservableObject {
     func iniciar() {
         guard !iniciou else { return }
         iniciou = true
+        if let u = UserDefaults.standard.string(forKey: "abrirWidget"), let h = URL(string: u)?.host { porta = Navegador.portas[h] }   // só nas fotos
         if UserDefaults.standard.bool(forKey: "forcarOffline") { semInternet = true; return }
         if UserDefaults.standard.bool(forKey: "preparar") {
             // fotos da loja com um dia já fechado: sem a cotação ao vivo misturando o dia de hoje
@@ -166,11 +167,24 @@ final class Navegador: NSObject, ObservableObject {
         if u.scheme == "spot" {
             // spot://agora (widget) e spot://alertas
             if web.url == nil { web.load(URLRequest(url: Navegador.inicio)) }
-            if u.host == "alertas" { web.evaluateJavaScript("var b=document.getElementById('t-alertas');if(b)b.click();", completionHandler: nil) }
+            if let h = u.host, let js = Navegador.portas[h] { porta = js; if !web.isLoading, web.url != nil { abrirPorta() } }
             return
         }
         if u.host == Navegador.dominio || u.host == Navegador.inicio.host { semInternet = false; web.load(URLRequest(url: u)) }
         else { UIApplication.shared.open(u) }
+    }
+
+    /// O que o toque num widget abre. O app pode estar fechado: espera a página ficar pronta (até 20 s) e toca uma vez só.
+    private static let portas = [
+        "alertas": "var b=document.getElementById('t-alertas');if(b){b.click();return true}",
+        "ouvir": "var b=s&&s.getElementById('cxd');if(b&&b.textContent){if(!b.classList.contains('toca'))b.click();return true}",
+        "agenda": "var b=s&&s.querySelector('#nvc [data-aba=\"2\"]');if(b){b.click();return true}"
+    ]
+    private var porta: String?
+    fileprivate func abrirPorta() {
+        guard let js = porta else { return }
+        porta = nil
+        web.evaluateJavaScript("(function(){var n=0;function v(){var a=document.querySelector('#ag5'),s=a&&a.shadowRoot;" + js + "}function t(){if(!v()&&++n<80)setTimeout(t,250)}t()})();", completionHandler: nil)
     }
 
     // ------------------------------------------------------------ ponte com a página
@@ -239,6 +253,9 @@ final class Navegador: NSObject, ObservableObject {
         case "relogio":
             // 25/12 (Diego): o que a pessoa anotou aparece no Apple Watch dela
             LigacaoRelogio.unica.guardar(m)
+            // 31/12 (Diego): e nos widgets da tela inicial e da tela bloqueada
+            let novo = MeuObjetivo(m)
+            if novo != MeuObjetivo.guardado { MeuObjetivo.guardado = novo; WidgetCenter.shared.reloadAllTimelines() }
             responder(["ok": true])
         case "girar":
             podeGirar = (m["pode"] as? Bool) ?? false
@@ -377,6 +394,7 @@ extension Navegador: WKNavigationDelegate, WKUIDelegate {
     func webViewWebContentProcessDidTerminate(_ w: WKWebView) { w.reload() }
     // só nos testes do Mac na nuvem: abre uma aba para a foto (-abrir alertas | mesa | semana)
     func webView(_ w: WKWebView, didFinish n: WKNavigation!) {
+        abrirPorta()
         guard let alvo = UserDefaults.standard.string(forKey: "abrir"), !abriuEnsaio else { return }
         abriuEnsaio = true
         let js: String

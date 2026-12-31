@@ -1,0 +1,48 @@
+# Widgets do iPhone (31/12/2026): confere as contas, monta o app e desenha cada widget em cada situação no simulador.
+name: Widgets do iPhone
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['ios/SpotWidget/**', 'ios/Compartilhado/**', 'ios/TesteWidget/**', 'ios/Spot/Ensaio.swift', '.github/workflows/widgets.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: widgets-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  widgets:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Contas dos widgets
+        run: |
+          X=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1); [ -n "$X" ] && sudo xcode-select -s "$X"; xcodebuild -version; mkdir -p saida
+          set -o pipefail
+          swiftc ios/Compartilhado/Cotacao.swift ios/Compartilhado/DadosWidget.swift ios/RelogioComum/DadosRelogio.swift ios/RelogioComum/PautaRelogio.swift ios/RelogioComum/Guarda.swift ios/TesteWidget/main.swift -o /tmp/teste-widget 2>&1 | tee saida/contas.txt
+          /tmp/teste-widget | tee -a saida/contas.txt
+      - name: Montar
+        if: always()
+        run: |
+          brew install xcodegen >/dev/null; cd ios && xcodegen generate && cd ..
+          xcodebuild -project ios/Spot.xcodeproj -scheme Spot -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || true
+          grep -E "error:|BUILD" build.log | sort -u | tee saida/build.txt
+          A=build/Build/Products/Debug-iphonesimulator/Spot.app; for f in SpotSerifa-Regular.ttf SpotManrope-SemiBold.ttf; do test -f $A/PlugIns/SpotWidget.appex/$f; done
+      - name: Fotos
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          DEV=$(xcrun simctl list devices available -j | python3 -c "import json,sys,re;d=json.load(sys.stdin)['devices'];l=[x for k,v in d.items() if 'iOS' in k for x in v if re.fullmatch(r'iPhone \d+ Pro',x['name'])];l.sort(key=lambda x:x['name']);print(l[-1]['udid'])")
+          xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b >/dev/null; B=br.com.mesadecambio.spot
+          xcrun simctl install "$DEV" build/Build/Products/Debug-iphonesimulator/Spot.app
+          xcrun simctl launch "$DEV" $B -base http://localhost:8765/app-previa/ -preparar YES -renderizarWidgets YES; sleep 45
+          C=$(xcrun simctl get_app_container "$DEV" $B data); cp "$C"/Documents/ensaio/* saida/; test -f saida/pronto.txt
+          # o toque no widget com o app fechado: cada um abre a sua tela
+          for h in ouvir agenda; do xcrun simctl terminate "$DEV" $B || true; xcrun simctl launch "$DEV" $B -base http://localhost:8765/app-previa/ -preparar YES -abrirWidget spot://$h; sleep 30; xcrun simctl io "$DEV" screenshot saida/toque-$h.png; done
+          sips -Z 1311 saida/toque-*.png >/dev/null
+      - name: Guardar no branch
+        if: always()
+        run: |
+          git checkout -- .; rm -rf ios/previa-widgets; mkdir -p ios/previa-widgets; cp saida/* ios/previa-widgets/ 2>/dev/null || true; git add ios/previa-widgets
+          git -c user.name=spot-ci -c user.email=ci@users.noreply.github.com commit -qm "Fotos dos widgets no simulador [skip ci]" || exit 0
+          git pull -q --rebase origin "${{ github.ref_name }}" && git push -q origin "HEAD:${{ github.ref_name }}"
