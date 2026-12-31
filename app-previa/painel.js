@@ -5883,6 +5883,7 @@
       if (A.voltando) return; A.voltando = 1; addEventListener('spot-avisos', function volta() { if (A.situacao() !== 'pode') return; removeEventListener('spot-avisos', volta); A.voltando = 0; if (A.ligado()) return;
         A.ligar(alertas(), A.textos()).then(function () { dispatchEvent(new Event('spot-avisos')); }, function () {}); }); },
     avisarTextos: function (on) { var A = window.SpotAvisos; if (!A) return Promise.resolve(false); return Promise.resolve(A.ligado() ? A.trocarTextos(on, alertas()) : A.ligar(alertas(), on)).then(function () { return true; }, function () { return false; }); },
+    verChecklist: function () { folhaCheck(); },
     marcar: function (k, sim) { var v = contaAg5(); if (v) marcarCheck(v.id || v.data, k, sim); },
     // 28/12: taxas de hoje no calendário e o que a pessoa marcou no plano da viagem (só no aparelho; vale para a conta aberta)
     taxas: function () { var j = jurosAtuais(); return { selic: j.selic, fed: j.fed.replace('–', ' a ') }; },
@@ -6523,6 +6524,8 @@
     if (op.conta) { var ja = avisoGrande.ja = avisoGrande.ja || {}; if (ja[op.conta]) return; ja[op.conta] = 1; }
     if (document.querySelector('.aviso-g')) { filaAviso.push(op); return; }
     if (document.querySelector('.sr-ini, .sent, .tour')) { setTimeout(function () { avisoGrande(op); }, 4000); return; }
+    if (AG5 && !AG5_API && (op.espera = (op.espera || 0) + 1) < 20) { if (op.conta) delete avisoGrande.ja[op.conta]; setTimeout(function () { avisoGrande(op); }, 400); return; } // a tela ainda está abrindo
+    if (emClaro() && op.c) return avisoClaro(op);
     var tx = taxaDoSpot();
     var o = document.createElement('div'); o.className = 'ouvir aviso-g'; o.setAttribute('role', 'alertdialog'); o.setAttribute('aria-label', op.titulo);
     o.innerHTML = '<div class="ou-fundo"></div><div class="ou-folha ag-folha">' +
@@ -6544,11 +6547,42 @@
     requestAnimationFrame(function () { o.classList.add('on'); });
     conta('aviso-grande/' + (op.id || ''));
   }
+  // 31/12: o mesmo aviso no visual claro: o $pot, o título, só os números que importam e a ação escrita
+  function avisoClaro(op) {
+    var c = op.c, o = document.createElement('div'); o.className = 'ouvir aviso-g av9g'; o.setAttribute('role', 'alertdialog'); o.setAttribute('aria-label', c.t);
+    var bts = c.bts.map(function (b, i) { var x = (b.ic ? SpotClaro.k(b.ic, 21) : '') + esc(b.t), k = ' class="n-bt ' + (b.c || '') + '"';
+      return b.zap ? '<a' + k + ' href="' + esc(linkWhats(op.whats)) + '" target="_blank" rel="noopener" data-ag-zap>' + x + '</a>' : '<button type="button"' + k + ' data-ag-b="' + i + '">' + x + '</button>'; }).join('');
+    o.innerHTML = '<div class="ou-fundo"></div><div class="ou-folha"><div class="av9g-t"><span>' + esc(c.eti) + '</span><button type="button" class="fc-x" data-ag-fim aria-label="Fechar">' + SpotClaro.k('x', 22) + '</button></div>' +
+      '<div class="av9g-s" aria-hidden="true">' + SpotDesenho.svg('ag-') + '</div><h2>' + esc(c.t) + '</h2>' + (c.html ? '<p>' + c.html + '</p>' : '') + bts +
+      (c.links && c.links.length ? '<div class="av9g-l">' + c.links.map(function (l, i) { return '<button type="button" data-ag-l="' + i + '">' + esc(l.t) + '</button>'; }).join('') + '</div>' : '') + '</div>';
+    document.body.appendChild(o);
+    try { SpotDesenho.aplicar(o.querySelector('.av9g-s svg'), 'ag-', { olhos: 'neutral', etiqueta: null, legenda: '' }); } catch (e) {}
+    try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch (e) {}
+    var fim = function () { o.classList.remove('on'); setTimeout(function () { o.remove(); var prox = filaAviso.shift(); if (prox) avisoGrande(prox); }, 300); };
+    o.addEventListener('click', function (e) {
+      if (e.target.closest('[data-ag-zap]')) { conta('toque/aviso-grande/whatsapp/' + (op.id || '')); setTimeout(fim, 300); return; }
+      var b = e.target.closest('[data-ag-b]'), l = e.target.closest('[data-ag-l]'), it = b ? c.bts[+b.dataset.agB] : l ? c.links[+l.dataset.agL] : null;
+      if (it) { fim(); if (it.fn) it.fn(); return; }
+      if (e.target.closest('[data-ag-fim]') || e.target.classList.contains('ou-fundo')) fim();
+    });
+    requestAnimationFrame(function () { o.classList.add('on'); }); conta('aviso-grande/' + (op.id || ''));
+  }
+  // quanto ainda falta da conta e quanto isso custa no preço de agora, em uma frase
+  function faltaDaConta(v) { return Math.max(0, v.valor - (v.compras || []).reduce(function (s, k) { return s + (emBRL(v) ? k.rs : k.usd); }, 0)); }
+  function fraseFalta(v, cot, comecaOs) {
+    var f = v ? faltaDaConta(v) : 0; if (!f || cot == null) return '';
+    var y = Object.assign({}, v, { valor: f }), cc = contaDe(y, cot), df = v.cotAnotada ? difDe(y, cot, v.cotAnotada) : null, parte = f < v.valor, um = f === 1;
+    var q = (emBRL(v) ? 'R$ ' : 'US$ ') + F.num(f, 0), ini = v.em ? F.dataISO(new Date(v.em).toISOString()) : '', hj = ini === hojeBR();
+    var dif = df && Math.abs(df.v) >= 1 && !hj && ini ? ', <span class="' + df.cls + '">' + df.txt + '</span> que em ' + ini.slice(8, 10) + '/' + ini.slice(5, 7) : '';
+    return comecaOs ? 'Os <b>' + q + '</b>' + (parte ? ' que faltam' : '') + ' ' + cc.verbo + ' <b>' + cc.txt + '</b> agora' + dif + '.' : (parte ? 'Falta' + (um ? '' : 'm') + ' <b>' + q + '</b>. Hoje ' + cc.verbo : 'Hoje os <b>' + q + '</b> ' + cc.verbo) + ' <b>' + cc.txt + '</b>' + dif + '.';
+  }
   var ICONE_ZAP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10.5H10.5L6 19.5v-4H4z"/><path d="M8 9.2h8M8 12.2h5"/></svg>';
   function avisarAlertaBatido(x) {
     var quando = x.em ? new Date(x.em) : new Date(), hoje = F.dataISO(quando.toISOString()) === hojeBR();
     var hora = horaDe(quando.toISOString());
-    avisoGrande({ id: 'alerta', eti: 'Seu alerta de preço', olhos: x.dir === 'acima' ? 'up' : 'down',
+    var c0 = x.cot || cotAgora(), v0 = contaAg5();
+    avisoGrande({ id: 'alerta', c: { eti: 'Seu alerta de preço', t: 'O dólar chegou a ' + F.num(x.valor, 3), html: fraseFalta(v0, c0, true) || (x.cot ? 'Às ' + hora + (hoje ? '' : ' de ' + dataBR(F.dataISO(quando.toISOString()))) + ', ele ' + (x.dir === 'acima' ? 'subiu' : 'caiu') + ' até <b>' + F.num(x.cot, 3) + '</b>.' : ''),
+        bts: [{ t: 'Falar com a Mesa', ic: 'chat', c: 'az', zap: 1 }, { t: 'Criar outro alerta', ic: 'sino', c: 'am', fn: function () { setTimeout(folhaAlerta, 320); } }] }, eti: 'Seu alerta de preço', olhos: x.dir === 'acima' ? 'up' : 'down',
       titulo: 'O dólar chegou ao seu alerta',
       html: 'Você pediu aviso em <b>R$ ' + F.num(x.valor, 3) + '</b>. ' + (x.cot ? 'Às ' + hora + (hoje ? '' : ' de ' + dataBR(F.dataISO(quando.toISOString()))) + ' eu ' + (x.dir === 'acima' ? 'subi' : 'caí') + ' para <b>R$ ' + F.num(x.cot, 3) + '</b>.' : 'Eu cheguei lá.') +
         ' Quer falar com a Mesa sobre a sua operação?',
@@ -6577,7 +6611,13 @@
       // 12/12 (revisão): título e texto pelo tipo da conta (antes "O Casa em Orlando", e viagem virava "pagamento")
       var tp = tipoFluxo(v), quando = n === 0 ? 'hoje' : n === 1 ? 'amanhã' : 'em 2 dias';
       var tit = tp === 'viagem' ? 'Sua viagem é ' + quando : tp === 'receber' ? 'Seu recebimento vence ' + quando : 'Seu pagamento vence ' + quando;
-      avisoGrande({ id: 'vencimento-' + n, conta: v.id, eti: (tp === 'viagem' ? 'Sua viagem · ' : 'Seu vencimento · ') + dataBR(v.data), olhos: 'focus',
+      var soDia9 = function () { var o = avisosVenc(); o[v.id] = o[v.id] || {}; o[v.id].soDia = 1; gravarAvisosVenc(o); conta('vencimento/so-no-dia'); }, calar9 = function () { var o = avisosVenc(); o[v.id] = o[v.id] || {}; o[v.id].calar = 1; gravarAvisosVenc(o); conta('vencimento/calar'); if (window.SpotNativo && SpotNativo.pedir) SpotNativo.pedir('lembrete-tirar', { lembrete: 'venc-' + v.id }).catch(function () {}); };
+      var verCk = function () { conta('vencimento/checklist'); setTimeout(folhaCheck, 320); }, naTela = contaAg5(), aqui = naTela && naTela.id === v.id, tp9 = tipoFluxo(v), q9 = tp9 === 'viagem' ? 'Sua viagem' : tp9 === 'receber' ? 'Seu recebimento' : 'Seu pagamento';
+      var c9 = { eti: q9 + ', ' + diaLongoC(v.data, true), t: q9 + ' é ' + (n === 0 ? 'hoje' : n === 1 ? 'amanhã' : 'em 2 dias'),
+        html: n ? fraseFalta(v, cot) : (tp9 === 'receber' ? 'Já recebeu tudo?' : 'Já juntou tudo?') + ' Marque aqui e eu guardo no seu histórico.',
+        bts: n || !aqui ? [{ t: 'Falar com a Mesa', ic: 'chat', c: 'az', zap: 1 }, { t: 'Ver a checklist', fn: verCk }] : [{ t: tp9 === 'receber' ? 'Já recebi tudo' : 'Já tenho tudo', ic: 'ok', c: 'az', fn: function () { ponteAg5.encerrar(); notinha('Guardado no seu histórico.'); } }, { t: 'Falar com a Mesa', ic: 'chat', zap: 1 }],
+        links: n ? [{ t: 'Me lembrar só no dia', fn: soDia9 }, { t: 'Não avisar mais', fn: calar9 }] : [{ t: 'Ver a checklist', fn: verCk }].concat(aqui ? [{ t: 'Mudar a data', fn: function () { setTimeout(function () { AG5_API.objetivo(); }, 320); } }] : []) };
+      avisoGrande({ id: 'vencimento-' + n, c: c9 || null, conta: v.id, eti: (tp === 'viagem' ? 'Sua viagem · ' : 'Seu vencimento · ') + dataBR(v.data), olhos: 'focus',
         titulo: tit,
         html: '<b>' + esc(nomeFluxo(v)) + '</b>, de <b>' + esc(valorTxt(v)) + '</b>, ' + (tp === 'viagem' ? 'é ' : 'vence ') + (n === 2 ? 'em ' + dataBR(v.data) : quando) + '.' +
           (cv ? ' Hoje ' + 'esse valor ' + cv.verbo1 + ' <b>' + cv.txt + '</b>' + (dfv && Math.abs(dfv.v) >= 1 ? ', <span class="' + dfv.cls + '">' + dfv.txt + '</span> que no dia em que você anotou' : '') + '.' : '') +
@@ -7594,7 +7634,7 @@
       f = abrirFolha('<div class="pn-cab"><small>Perfil</small><h3>Apagar sua conta?</h3></div>' +
         '<p class="pn-txt">Apago o seu e-mail, o apelido, o telefone e tudo o que estava guardado na conta. Neste celular, suas escolhas continuam até você apagar os dados do app.</p>' +
         '<p class="alerta-msg" id="pf-msg" role="status" aria-live="polite"></p>' +
-        '<button class="folha-ok pf-perigo" type="button" id="pf-ok">Apagar minha conta</button>' + voltarPerfil, true);
+        (emClaro() ? '<button class="folha-ok" type="button" data-pf="fica">Ficar com a conta</button><button class="folha-leve" type="button" id="pf-ok">Apagar minha conta</button>' : '<button class="folha-ok pf-perigo" type="button" id="pf-ok">Apagar minha conta</button>' + voltarPerfil), true);
       msg = f.querySelector('#pf-msg'); bt = f.querySelector('#pf-ok');
       bt.onclick = function () { bt.disabled = true; SC.apagar().then(function (j) { if (j.ok) folhaConta(null, null, 'Conta apagada.'); else { msg.textContent = erroConta(j); bt.disabled = false; } }).catch(function () { msg.textContent = erroConta(null); bt.disabled = false; }); };
       return;
@@ -7606,7 +7646,20 @@
     var linha = function (id, rot, val, vazio) {
       return '<button type="button" class="pf-item' + (val ? '' : ' pf-falta') + (AG2 && !val && falta[0] === id ? ' pf-prox' : '') + '" data-pf="' + id + '"><span>' + rot + (id === 'telefone' && val ? '<small class="pf-nconf">não confirmado</small>' : '') + '</span><b>' + (val ? esc(val) : vazio) + '</b>' + SETA_PN + '</button>';
     };
-    if (noPadrao()) {
+    if (emClaro()) {
+      var K9 = function (n) { return SpotClaro.k(n, 23); }, ft9 = fotoEu(), n9 = SC.nome && SC.nome() || SC.apelido() || '', a9 = SC.arroba && SC.arroba() ? '@' + SC.arroba() : '', tel9 = SC.telefone(), S9 = window.SpotAvisos, st9 = S9 ? S9.situacao() : '', batidos = histAlertas().length;
+      var L9 = function (id, ico, t, sb, v) { return linhaN({ a: 'data-pf="' + id + '"', c: 'n-pf' + (v ? '' : ' n-falta'), i: K9(ico), t: t, s: v ? '' : sb, v: v ? esc(v) : '', f: v ? '' : '<span class="pill9">Pôr</span>' }); };
+      f = abrirFolha('<h3>Meu perfil</h3>' + (aviso ? '<p class="n-ap pf-ok-msg" role="status">' + esc(aviso) + '</p>' : '') +
+        '<div class="pf9"><span class="pf9-f">' + (ft9 ? '<img src="' + ft9 + '" alt="">' : SpotClaro.k('eu', 34)) + '</span><span class="pf9-n"><b>' + esc(n9 || a9 || 'Sem nome ainda') + '</b><small>' + (log ? esc(n9 && a9 ? a9 : 'Conta guardada') : 'Só neste celular') + '</small></span>' +
+        (podeFotoEu() ? '<label class="pill9 pf9-b">' + (ft9 ? 'Trocar foto' : 'Pôr foto') + '<input type="file" accept="image/*" id="pf-foto-arq" class="sr"></label>' : '') + '</div>' +
+        L9('apelido', 'eu', 'Nome e @', 'Como te chamo?', falta.indexOf('apelido') < 0 ? a9 || n9.split(' ')[0] : '') + L9('email', 'mail', 'E-mail', 'Guarda tudo se trocar de celular', log ? SC.email() : '') + L9('telefone', 'fone', 'Telefone', 'Se quiser contato da Mesa', tel9 ? foneBR(tel9) : '') +
+        linhaN({ a: 'data-pf-avisos', i: K9('sino'), t: 'Avisos no celular', v: S9 && S9.ligado() ? 'ligados' : 'desligados' }) + (batidos ? linhaN({ a: 'data-pn="avisos"', i: K9('ok'), t: 'Alertas que já bateram', v: batidos }) : '') + (ft9 ? '<button type="button" class="n-li" id="pf-foto-tira"><span class="n-i">' + K9('foto') + '</span><span class="n-t"><b>Tirar a foto</b></span>' + SETA_N + '</button>' : '') +
+        (log ? linhaN({ a: 'data-pf="sair"', i: K9('sair'), t: 'Sair deste celular' }) + linhaN({ a: 'data-pf="apagar"', i: K9('lixo'), t: 'Apagar minha conta' }) : '') +
+        '<button class="folha-ok" type="button" id="pf-ok"' + (falta.length ? '' : ' hidden') + '>' + (!log ? 'Guardar com o meu e-mail' : 'Completar o perfil') + '</button>' +
+        '<p class="lk9"><a href="../termos/" target="_blank" rel="noopener">Termos de uso</a><a href="../privacidade/" target="_blank" rel="noopener">Privacidade</a></p>', true);
+      f.querySelector('[data-pf-avisos]').onclick = function () { folhaAg5('avisos'); };
+      if (!log) falta = ['email']; // o botão diz e-mail: abre o e-mail, mesmo faltando o nome
+    } else if (noPadrao()) {
       var ft = fotoEu(), nome0 = SC.nome && SC.nome() || SC.apelido() || '', arr = SC.arroba && SC.arroba() ? '@' + SC.arroba() : '';
       var lin = function (id, ico, t, sb, v) { return linhaN({ a: 'data-pf="' + id + '"', c: 'n-pf' + (v ? '' : ' n-falta'), i: icN(ico), t: t, s: sb, v: v ? esc(v) : 'Pôr' }); };
       f = abrirFolha('<h3>Meu perfil</h3>' + (aviso ? '<p class="n-ap pf-ok-msg" role="status">' + esc(aviso) + '</p>' : '') +
@@ -7659,9 +7712,9 @@
   // arrastar para posicionar e a barra para aproximar; o círculo é o que vai aparecer no alto
   function cortarFotoEu(im, fim) {
     var L = 240, iw = im.naturalWidth, ih = im.naturalHeight, base = L / Math.min(iw, ih), z = 1, x = (L - iw * base) / 2, y = Math.min(0, (L - ih * base) * .35);
-    var f = abrirFolha('<div class="pn-cab"><small>Perfil</small><h3>Sua foto</h3></div><p class="pf-txt">Arraste para ajustar e use a barra para aproximar.</p>' +
+    var f = abrirFolha('<div class="pn-cab"><small>Perfil</small><h3>Sua foto</h3></div><p class="pf-txt">' + (emClaro() ? 'Arraste para ajustar.' : 'Arraste para ajustar e use a barra para aproximar.') + '</p>' +
       '<div class="pf-corte"><canvas width="' + L * 2 + '" height="' + L * 2 + '" aria-label="Prévia da sua foto"></canvas></div>' +
-      '<input type="range" class="pf-zoom" min="1" max="3" step="0.01" value="1" aria-label="Aproximar a foto">' +
+      (emClaro() ? '<div class="zoom9">' + SpotClaro.k('eu', 17) : '') + '<input type="range" class="pf-zoom" min="1" max="3" step="0.01" value="1" aria-label="Aproximar a foto">' + (emClaro() ? SpotClaro.k('eu', 24) + '</div>' : '') +
       '<button class="folha-ok" type="button" id="pf-foto-ok">Usar esta foto</button><button class="folha-leve" type="button" id="pf-foto-nao">Cancelar</button>', true);
     var cv = f.querySelector('canvas'), dedo = null;
     var pintar = function (c, t) { var k = t / L, g = c.getContext('2d'), e = base * z; x = Math.max(L - iw * e, Math.min(0, x)); y = Math.max(L - ih * e, Math.min(0, y)); g.fillStyle = '#fff'; g.fillRect(0, 0, t, t); g.imageSmoothingQuality = 'high'; g.drawImage(im, x * k, y * k, iw * e * k, ih * e * k); };
@@ -7669,7 +7722,7 @@
     cv.onpointerdown = function (e) { dedo = { x: e.clientX, y: e.clientY }; try { cv.setPointerCapture(e.pointerId); } catch (er) {} };
     cv.onpointermove = function (e) { if (!dedo) return; x += e.clientX - dedo.x; y += e.clientY - dedo.y; dedo = { x: e.clientX, y: e.clientY }; pintar(cv, L * 2); };
     cv.onpointerup = cv.onpointercancel = function () { dedo = null; };
-    f.querySelector('.pf-zoom').oninput = function () { var n = +this.value, k = n / z; x = L / 2 - (L / 2 - x) * k; y = L / 2 - (L / 2 - y) * k; z = n; pintar(cv, L * 2); };
+    f.querySelector('.pf-zoom').oninput = function () { this.style.setProperty('--z', (this.value - 1) * 50 + '%'); var n = +this.value, k = n / z; x = L / 2 - (L / 2 - x) * k; y = L / 2 - (L / 2 - y) * k; z = n; pintar(cv, L * 2); };
     f.querySelector('#pf-foto-nao').onclick = function () { fim(); folhaConta(); };
     f.querySelector('#pf-foto-ok').onclick = function () {
       var s = document.createElement('canvas'), ok = true; s.width = s.height = 240; pintar(s, 240);
@@ -7717,7 +7770,7 @@
       if (a === 'email' && SC && SC.logado()) return folhaTrocaEmail();
       return folhaPasso(a, { seguir: true });
     }
-    folhaConta(a === 'perfil' ? null : a);
+    folhaConta(a === 'perfil' || a === 'fica' ? null : a);
   });
 
   // ---------- Cadastro em passos (14/12, pedido do Diego) ----------
@@ -7740,28 +7793,29 @@
     var barra = PF_PASSOS.map(function (x, i) { return '<b class="' + (falta.indexOf(x) < 0 ? 'ok' : '') + (i + 1 === n ? ' aqui' : '') + '"></b>'; }).join('');
     var restam = falta.filter(function (x) { return x !== (passo === 'codigo' ? 'email' : passo); }).length;
     var cab = '<div class="pf-passos"><span class="pn-spot pf-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('pp-') : '') + '</span>' +
-      '<div class="pf-prog"><small>' + (falta.length ? 'Passo ' + n + ' de 3' + (restam === 0 ? ' · falta pouco' : '') : 'Perfil completo') + '</small><i class="pf-barra">' + barra + '</i></div></div>';
+      '<div class="pf-prog"><small>' + (falta.length ? 'Passo ' + n + ' de 3' + (restam === 0 && !emClaro() ? ' · falta pouco' : '') : 'Perfil completo') + '</small><i class="pf-barra">' + barra + '</i></div></div>';
     cab += '<p class="pf-ok-msg pf-ok-cima" role="status">' + esc(op.aviso || '') + '</p>';
     var corpo, rodape = '<p class="alerta-msg" id="pf-msg" role="status" aria-live="polite"></p>';
-    if (passo === 'apelido') corpo = '<h3 class="pf-h">Como posso te chamar?</h3>' +
+    var r9 = function (t) { return emClaro() ? '<p class="rot9">' + t + '</p>' : ''; };
+    if (passo === 'apelido') corpo = '<h3 class="pf-h">Como posso te chamar?</h3>' + r9('Seu nome') +
       '<label class="campo-valor pf-campo"><input id="pf-nome" maxlength="40" autocomplete="given-name" autocapitalize="words" placeholder="Seu nome" value="' + esc(SC.nome ? SC.nome() : '') + '" aria-label="Seu nome"></label>' +
-      campoApelido(SC.arroba ? SC.arroba() : SC.apelido()) + '<p class="folha-nota" id="pf-arr-st" role="status" aria-live="polite">O @ é só seu: ninguém mais no app usa o mesmo.</p>' +
+      r9('Seu @ no app') + campoApelido(SC.arroba ? SC.arroba() : SC.apelido()) + '<p class="folha-nota" id="pf-arr-st" role="status" aria-live="polite">O @ é só seu: ninguém mais no app usa o mesmo.</p>' +
       (SC.arroba && SC.arroba() ? '<p class="folha-nota pf-nota14">Você troca de @ uma vez a cada 14 dias. O antigo fica guardado para você nesse prazo.</p>' : '') +
       rodape + '<button class="folha-ok" type="button" id="pf-ok">Continuar</button><button class="folha-leve" type="button" id="pf-pular">' + pularTxt + '</button>' +
-      '<p class="folha-nota">' + (SC.logado() ? 'O nome e o @ ficam na sua conta e voltam em outro celular.' : 'O nome fica neste celular.') + ' Dá para mudar o nome quando quiser, tocando em Mesa, na barra de baixo.</p>';
-    else if (passo === 'email') corpo = '<h3 class="pf-h">Quer guardar seu perfil?</h3>' +
+      (emClaro() ? '' : '<p class="folha-nota">' + (SC.logado() ? 'O nome e o @ ficam na sua conta e voltam em outro celular.' : 'O nome fica neste celular.') + ' Dá para mudar o nome quando quiser, tocando em Mesa, na barra de baixo.</p>');
+    else if (passo === 'email') corpo = '<h3 class="pf-h">Quer guardar o seu perfil?</h3>' +
       '<p class="pf-txt">Sem senha. Mando um código para o seu e-mail e, se trocar de celular, tudo volta com ele.</p>' +
       '<label class="campo-valor pf-campo"><input id="pf-email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" placeholder="seu@email.com" value="' + esc(op.email || '') + '" aria-label="E-mail"></label>' +
       '<label class="pf-aceite"><input type="checkbox" id="pf-aceite"><span>Li e aceito os ' + LINKS_TERMOS + '.</span></label>' +
-      rodape + '<button class="folha-ok" type="button" id="pf-ok">Enviar código</button><button class="folha-leve" type="button" id="pf-pular">' + pularTxt + '</button>';
+      rodape + '<button class="folha-ok" type="button" id="pf-ok">' + (emClaro() ? 'Receber o código' : 'Enviar código') + '</button><button class="folha-leve" type="button" id="pf-pular">' + pularTxt + '</button>';
     else if (passo === 'codigo') corpo = '<h3 class="pf-h">Digite o código</h3>' +
       '<p class="pf-txt">Mandei para <b>' + esc(op.email) + '</b>. Vale por 10 minutos. Se não chegar, veja o lixo eletrônico.</p>' +
       '<label class="campo-valor pf-campo pf-cod"><input id="pf-cod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" aria-label="Código de 6 dígitos"></label>' +
       rodape + '<button class="folha-ok" type="button" id="pf-ok">Entrar</button>' +
       '<div class="pf-dois"><button class="folha-leve" type="button" id="pf-outro">Mandar outro</button><button class="folha-leve" type="button" id="pf-trocar">Trocar e-mail</button></div>';
     else corpo = '<h3 class="pf-h">Quer que a Mesa fale com você?</h3>' +
-      '<label class="campo-valor pf-campo pf-tel"><input id="pf-tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="(27) 99999-0000" value="' + esc(foneBR(SC.telefone())) + '" aria-label="Telefone"></label>' +
-      '<p class="folha-nota">Use um número seu. Ele não é confirmado por código e só serve para a Mesa falar com você.</p>' +
+      (emClaro() ? '<p class="pf-txt">Use um número seu. Ele serve só para a Mesa falar com você.</p>' : '') + '<label class="campo-valor pf-campo pf-tel"><input id="pf-tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="(27) 99999-0000" value="' + esc(foneBR(SC.telefone())) + '" aria-label="Telefone"></label>' +
+      (emClaro() ? '' : '<p class="folha-nota">Use um número seu. Ele não é confirmado por código e só serve para a Mesa falar com você.</p>') +
       '<label class="pf-aceite"><input type="checkbox" id="pf-contato"' + (SC.aceitaContato() ? ' checked' : '') + '><span>Aceito que o Diego me procure, pelo <span class="pf-nb">(27) 9 8114&#8209;5854</span>, para saber da minha experiência no app. Dá para desmarcar quando quiser.</span></label>' +
       rodape + '<button class="folha-ok" type="button" id="pf-ok">Concluir</button><button class="folha-leve" type="button" id="pf-pular">' + pularTxt + '</button>';
     var f = abrirFolha(cab + corpo, passo === 'telefone' && !!op.aviso);
@@ -7819,14 +7873,16 @@
     }
     if (passo === 'email') {
       var em = f.querySelector('#pf-email'), ac = f.querySelector('#pf-aceite');
-      ac.onchange = em.oninput = function () { msg.textContent = ''; };
+      // no claro o botão só acende com o e-mail escrito e o aceite marcado; tocado antes, diz o que falta
+      var acende = function () { bt.classList.toggle('apagado9', emClaro() && !(ac.checked && em.value.trim())); }; acende();
+      ac.onchange = em.oninput = function () { msg.textContent = ''; acende(); };
       bt.onclick = function () {
         var e = em.value.trim().toLowerCase();
         if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(e)) { msg.textContent = erroConta({ erro: 'email' }); return; }
         if (!ac.checked) { msg.textContent = erroConta({ erro: 'aceite' }); return; }
-        bt.disabled = true; bt.textContent = 'Enviando…';
-        SC.pedirCodigo(e).then(function (j) { if (j.ok) folhaPasso('codigo', { email: e, seguir: op.seguir, primeira: op.primeira }); else { msg.textContent = erroConta(j); bt.disabled = false; bt.textContent = 'Enviar código'; } })
-          .catch(function () { msg.textContent = erroConta(null); bt.disabled = false; bt.textContent = 'Enviar código'; });
+        var rot9 = bt.textContent; bt.disabled = true; bt.textContent = 'Enviando…';
+        SC.pedirCodigo(e).then(function (j) { if (j.ok) folhaPasso('codigo', { email: e, seguir: op.seguir, primeira: op.primeira }); else { msg.textContent = erroConta(j); bt.disabled = false; bt.textContent = rot9; } })
+          .catch(function () { msg.textContent = erroConta(null); bt.disabled = false; bt.textContent = rot9; });
       };
       return;
     }
@@ -8034,7 +8090,7 @@
     return o === 'paga' && pessoa ? 'pagaPessoa' : o;
   }
   function lerChecks() { try { return JSON.parse(localStorage.getItem('spot-checks')) || {}; } catch (e) { return {}; } }
-  function marcarCheck(fid, k, sim) { var c = lerChecks(); c[fid] = c[fid] || {}; if (sim) c[fid][k] = Date.now(); else delete c[fid][k]; try { localStorage.setItem('spot-checks', JSON.stringify(c)); } catch (e) {} }
+  function marcarCheck(fid, k, sim) { var c = lerChecks(); c[fid] = c[fid] || {}; if (sim) c[fid][k] = Date.now(); else delete c[fid][k]; try { localStorage.setItem('spot-checks', JSON.stringify(c)); } catch (e) {} if (AG5_API) setTimeout(pintarAg5, 0); } // a lista e o Plano são a mesma checklist: marcou numa, a outra muda na hora
   // o evento mais próximo com a lista dele
   // 13/12 (Diego): antes só valia conta até 30 dias; a de 11/03 (88 dias) caía em "Anote em Meu dólar", como se nada
   // estivesse anotado. Agora qualquer conta com data futura monta a checklist, e "Com antecedência" já abre (dá para
@@ -8050,7 +8106,7 @@
     var v = (qual && fut.filter(function (x) { return x.id === qual; })[0]) || fut[0];
     if (!v) return null;
     var tp = tipoCheck(v), cl = CHECKLISTS[tp], n = diasAte(v.data), feitos = lerChecks()[v.id || v.data] || {}, primeira = CHECK_FASES[0][0];
-    var itens = cl.itens.map(function (it) { return { d: it[0], k: it[1], t: it[2], acao: it[3] || '', aberto: n <= it[0] || it[0] === primeira, ok: !!feitos[it[1]] }; });
+    var itens = cl.itens.map(function (it) { return { d: it[0], k: it[1], t: it[2], acao: it[3] || '', aberto: n <= it[0] || it[0] === primeira, ok: AG5 && it[3] === 'alerta' ? alertas().length > 0 : !!feitos[it[1]] }; }); // o preço marcado conta sozinho, igual à checklist do Plano
     return { v: v, fid: v.id || v.data, tipo: tp, nome: cl.nome, n: n, itens: itens };
   }
   function tituloCheck(ev) { return 'Até ' + ev.nome.replace(/^do /, 'o ').replace(/^da /, 'a ') + ' · ' + ev.v.data.slice(8, 10) + '/' + ev.v.data.slice(5, 7); }
@@ -8306,7 +8362,9 @@
     if (!window.SpotConvite) return;
     var n0 = ''; try { n0 = localStorage.getItem('spot-convite-nome') || ''; } catch (e) {}
     n0 = SpotConvite.limpar(n0 || (window.SpotPerfil && SpotPerfil.nome ? SpotPerfil.nome().split(' ')[0] : ''));
-    var f = noPadrao() ? abrirFolha('<h3>Convidar alguém</h3><p class="n-tx">A pessoa abre o convite, vê o seu nome e começa a acompanhar o dólar com o $pot.</p>' + secN('O convite') +
+    var f = emClaro() ? abrirFolha('<h3>Convidar alguém</h3><p class="n-ap">A pessoa abre o convite, vê o seu nome e começa a acompanhar o dólar com o $pot.</p><div class="msg9"><small>A mensagem que vai</small><p data-cvd-msg></p></div>' +
+      linhaN({ g: 'label', c: 'cvd9', i: SpotClaro.k('eu', 23), t: 'Seu nome no convite', s: '<span data-cvd-st role="status"></span>', f: '<span class="n-v"><input id="cvd-nome" maxlength="' + SpotConvite.MAX + '" autocomplete="given-name" autocapitalize="words" enterkeyhint="done" placeholder="Opcional" value="' + esc(n0) + '"></span>' }) +
+      '<button type="button" class="folha-ok" data-cvd-ir></button>', true) : noPadrao() ? abrirFolha('<h3>Convidar alguém</h3><p class="n-tx">A pessoa abre o convite, vê o seu nome e começa a acompanhar o dólar com o $pot.</p>' + secN('O convite') +
       linhaN({ g: 'label', i: icN('gente'), t: 'Seu nome', s: '<span data-cvd-st role="status">Aparece só para quem abrir</span>', f: '<span class="n-v"><label><input id="cvd-nome" maxlength="' + SpotConvite.MAX + '" autocomplete="given-name" autocapitalize="words" enterkeyhint="done" placeholder="Opcional" value="' + esc(n0) + '"></label></span>' }) +
       linhaN({ i: icN('mail'), t: 'A mensagem', s: '<span class="cvd-msg" data-cvd-msg></span>', f: 0 }) + '<button type="button" class="folha-ok" data-cvd-ir></button><button class="folha-leve" type="button" data-pn="painel">Voltar</button>', true) : abrirFolha('<div class="cvd"><div class="fa3-cab"><span class="fa3-spot" aria-hidden="true">' + (window.SpotDesenho ? SpotDesenho.svg('cvd-') : '') + '</span><button type="button" class="fc-x" data-fechar aria-label="Fechar">' + I_X + '</button></div>' +
       '<h3 class="fa3-tit">Convidar alguém</h3><p class="fa3-txt">A pessoa abre o convite, vê o seu nome e começa a acompanhar o dólar com o $pot.</p>' +
@@ -8317,7 +8375,7 @@
     spotVivo(f.querySelector('.fa3-spot svg'), 'cvd-');
     var i = f.querySelector('#cvd-nome'), b = f.querySelector('[data-cvd-ir]'), st0 = f.querySelector('[data-cvd-st]'), nota = st0.textContent, pinta = function () {
       var n = SpotConvite.limpar(i.value), ruim = SpotNome.ver(i.value).motivo === 'nao'; f.querySelector('[data-cvd-msg]').textContent = SpotConvite.texto(n);
-      b.textContent = n || ruim ? 'Enviar convite' : 'Enviar sem nome'; b.disabled = ruim; st0.textContent = ruim ? SpotNome.RECADO : nota; st0.classList.toggle('cvd-ruim', ruim); };
+      if (emClaro()) b.innerHTML = SpotClaro.k('env', 21) + (n || ruim ? 'Enviar o convite' : 'Enviar sem nome'); else b.textContent = n || ruim ? 'Enviar convite' : 'Enviar sem nome'; b.disabled = ruim; st0.textContent = ruim ? SpotNome.RECADO : nota; st0.classList.toggle('cvd-ruim', ruim); };
     i.oninput = pinta; i.onkeydown = function (e) { if (e.key === 'Enter') i.blur(); }; pinta();
     b.onclick = function () {
       var n = SpotConvite.limpar(i.value), t = SpotConvite.texto(n), st = f.querySelector('[data-cvd-st]');
@@ -8543,8 +8601,26 @@
       // cada conta da lista, e cada item de Próximos vencimentos, abre a Sua conta daquela conta
       var heroT = b.classList.contains('mu-hero'); meuDolar.abrir = heroT ? null : b.dataset.muConta || null; meuDolar.soProx = heroT ? null : b.dataset.muConta || null; folhaMeuDolar('venc', b.dataset.muConta === 'perfil' ? 'perfil' : null); return; }
   }, true);
+  // 31/12 (Diego): a checklist em lista é a mesma do Plano, só que com tudo à vista. As duas leem e gravam no mesmo lugar (spot-checks)
+  function folhaCheckC(ev, fase) {
+    conta('toque/checklist-' + ev.tipo);
+    var dt = function (n) { var d = new Date(new Date(ev.v.data + 'T12:00:00Z').getTime() - n * 864e5); return d.toISOString().slice(0, 10); };
+    var h = '<h3>Checklist ' + esc(ev.nome) + '</h3><p class="n-ap so">' + esc(diaLongoC(ev.v.data) + ', ' + quandoCheck(ev.n)) + '</p><div class="clt9" data-fid="' + esc(ev.fid) + '">';
+    CHECK_FASES.forEach(function (fs) {
+      var its = ev.itens.filter(function (x) { return x.d === fs[0]; }); if (!its.length) return;
+      var tit = fs[0] !== 30 ? fs[1] : dt(30) > hojeBR() ? 'Até ' + +dt(30).slice(8) + ' de ' + MESES_LONGOS_AG5[+dt(30).slice(5, 7) - 1] : 'O quanto antes';
+      h += '<div class="clt9-f" data-fase="' + fs[0] + '"><b>' + tit + '</b>' + (fs[0] === 30 && dt(30) <= hojeBR() ? '' : botaoAlarme(ev, fs[0])) + '</div>' + its.map(function (x) {
+        return '<div class="clt9-i pp-item' + (x.ok ? ' ok' : '') + '"><button type="button" class="clt9-b" data-check-item="' + x.k + '"' + (x.acao === 'alerta' ? ' data-ck-preco' : '') + ' role="checkbox" aria-checked="' + x.ok + '" aria-pressed="' + x.ok + '"><i>' + CHECK_SVG + '</i><span>' + esc(x.acao === 'alerta' ? 'Marque o preço que você espera' : x.t) + (x.acao === 'alerta' && x.ok ? '<small>O $pot marcou: alerta em ' + F.num(alertas()[0].valor, 3) + '</small>' : '') + '</span></button>' + (x.acao === 'alerta' && !x.ok ? '<button type="button" class="clt9-al" data-ck-preco>Criar alerta</button>' : '') + '</div>'; }).join('');
+    });
+    var fc = abrirFolha(h + '<p class="folha-nota">Lista de apoio. Cada operação tem as suas regras.</p></div>', true);
+    marcarVisto(ev.fid, fase ? [+fase] : CHECK_FASES.map(function (fs) { return fs[0]; }));
+    if (fase) setTimeout(function () { var a = fc.querySelector('.clt9-f[data-fase="' + fase + '"]'); if (a) a.scrollIntoView({ block: 'start' }); }, 120);
+  }
+  var DIAS_C = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+  function diaLongoC(iso, semSemana) { var m = (+iso.slice(8) === 1 ? '1º' : +iso.slice(8)) + ' de ' + MESES_LONGOS_AG5[+iso.slice(5, 7) - 1]; return semSemana ? m : DIAS_C[new Date(iso + 'T12:00:00Z').getUTCDay()] + ', ' + m; }
   function folhaCheck(fase) {
     var ev = eventoCheck();
+    if (ev && emClaro()) return folhaCheckC(ev, fase);
     if (!ev) { // 12/12 (Diego): a checklist virou botão na doca; sem operação com data nos próximos 30 dias, convida a anotar
       conta('toque/checklist-vazia'); var p0 = perfil() || {}, t0 = CHECKLISTS[p0.objetivo] ? p0.objetivo : (p0.lado === 'recebe' ? 'recebe' : 'paga');
       var sd = contaSemData(), corpo = sd
@@ -8580,6 +8656,9 @@
     if (e.target.closest('[data-vem-ir]')) { e.stopPropagation(); conta('toque/vem-ai'); irPara('vem'); return; }
     if (e.target.closest('[data-fatos-ir]')) { e.stopPropagation(); conta('toque/todos-os-fatos'); irPara('mesa'); return; }
     var it = e.target.closest('[data-check-item]');
+    var pr = e.target.closest('[data-ck-preco]');
+    if (pr) { e.stopPropagation(); if (pr.getAttribute('aria-pressed') === 'true') { notinha('Este o $pot marca sozinho enquanto o alerta existir.'); return; } fecharFolha(); setTimeout(folhaAlerta, 260); return; }
+    if (it && emClaro()) { e.stopPropagation(); var fi9 = it.closest('[data-fid]').dataset.fid, o9 = it.getAttribute('aria-pressed') !== 'true'; marcarCheck(fi9, it.dataset.checkItem, o9); it.setAttribute('aria-pressed', o9); it.setAttribute('aria-checked', o9); it.parentNode.classList.toggle('ok', o9); return; }
     if (it) { e.stopPropagation(); var fid = it.closest('[data-fid]').dataset.fid, on = it.getAttribute('aria-pressed') !== 'true'; marcarCheck(fid, it.dataset.checkItem, on); it.setAttribute('aria-pressed', on); it.innerHTML = on ? CHECK_SVG : ''; it.parentNode.classList.toggle('ok', on); var ir = it.parentNode.querySelector('.pp-ir'); if (ir) ir.hidden = on; var ln = document.querySelector('.pp-linha'); if (ln) { var nl = checkLinha(); if (nl) ln.outerHTML = nl; else ln.remove(); } return; }
     var ac = e.target.closest('[data-check-acao]');
     if (ac) { e.stopPropagation(); var a = ac.dataset.checkAcao; fecharFolha(); setTimeout(function () { if (a === 'alerta') folhaAlerta(); else folhaContato(); }, 260); }
@@ -9101,7 +9180,15 @@
   // já usa o app com os avisos desligados, numa abertura tranquila. "Agora não" espera 3 dias; no máximo 2 convites.
   // O botão liga direto (o pedido de permissão do iPhone precisa vir de um toque, e vem).
   // o balão ao lado, acima ou abaixo do $pot, sempre dentro da tela
+  // no visual claro o balão é largo e branco: embaixo do $pot (alto à direita) ou em cima do botão Abertura
+  function posBalaoC(b, r) {
+    var W = innerWidth, bw = Math.min(364, W - 32), cx = r.left + r.width / 2; b.classList.add('bal9'); b.style.width = bw + 'px';
+    var h = b.offsetHeight, x = Math.max(16, Math.min(W - bw - 16, cx - bw / 2 )), cima = r.top > innerHeight / 2;
+    if (cx > W / 2) x = W - bw - 16;
+    b.style.left = x + 'px'; b.style.top = (cima ? r.top - h - 13 : r.bottom + 11) + 'px'; b.style.setProperty('--bicox', Math.max(26, Math.min(bw - 26, cx - x)) + 'px'); b.classList.add(cima ? 'spr-cima' : 'spr-baixo');
+  }
   function posBalao(b, r) {
+    if (emClaro()) return posBalaoC(b, r);
     var W = innerWidth, bw = Math.min(292, W - 32); b.style.width = bw + 'px';
     var h = b.offsetHeight, cx = r.left + r.width / 2, x, y, lado;
     if (W - r.right - 20 >= bw) { lado = 'dir'; x = r.right + 8; y = Math.max(60, Math.min(innerHeight - h - 110, r.top + r.height / 2 - h / 2)); b.style.setProperty('--bico', Math.max(18, Math.min(h - 18, r.top + r.height / 2 - y)) + 'px'); }
@@ -9194,7 +9281,7 @@
     var sp = document.createElement('div'); sp.className = 'rc-spot'; sp.setAttribute('aria-hidden', 'true'); sp.innerHTML = SpotDesenho.svg('rc-');
     sp.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
     var b = document.createElement('div'); b.className = 'sp-recado sp-convite sp-lemb'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', op.rot);
-    b.innerHTML = '<div class="spr-corpo"><span class="spr-t">' + esc(op.t) + '</span><small>' + esc(op.s) + '</small><div class="cvt-bts"><button type="button" class="cvt-sim" data-lb-sim>' + esc(op.sim) + '</button><button type="button" class="cvt-nao" data-lb-nao>' + esc(op.nao) + '</button></div></div>';
+    b.innerHTML = '<div class="spr-corpo"><span class="spr-t">' + esc(op.t) + '</span><small>' + esc(op.s) + '</small><div class="cvt-bts"><button type="button" class="cvt-sim' + (op.am ? ' am9' : '') + '" data-lb-sim>' + (op.am && emClaro() ? SpotClaro.k('sino', 21) : '') + esc(op.sim) + '</button><button type="button" class="cvt-nao" data-lb-nao>' + esc(op.nao) + '</button></div></div>';
     o.appendChild(sp); o.appendChild(b); document.body.appendChild(o);
     esconderSpot(true); spotVivo(sp.querySelector('svg'), 'rc-', { olhos: 'wink' });
     posBalao(b, r);
@@ -9227,6 +9314,7 @@
       : { rot: 'Completar o perfil', t: fl[0] === 'apelido' ? 'Ainda não sei como te chamar.' : fl[0] === 'email' ? 'Seu perfil está só neste celular.' : 'Falta pouco no seu perfil.',
           s: fl[0] === 'apelido' ? 'Leva dez segundos e você conclui o seu perfil.' : fl[0] === 'email' ? 'Com o e-mail, sem senha, ele volta se você trocar de celular.' : 'Deixe o telefone, se quiser que a Mesa fale com você.', sim: 'Completar perfil',
           aoSim: function (fim) { fim(function () { folhaPasso(faltaNoPerfil()[0] || 'apelido', { seguir: true }); }); } };
+    if (emClaro() && k === 'alerta') { op.t = 'Quer que eu vigie um preço?'; op.s = 'Diga a taxa e eu aviso quando chegar.'; op.sim = 'Criar alerta'; op.am = 1; }
     op.nao = 'Agora não'; op.aoNao = function () { conta('lembrete/' + k + '/agora-nao'); agoraNaoLemb(k); };
     var faz = op.aoSim; op.aoSim = function (a, b) { conta('lembrete/' + k + '/sim'); faz(a, b); };
     if (!balaoLemb(op)) return false;
@@ -9281,6 +9369,7 @@
     setTimeout(tentar, 16000);
   })();
   window.SpotDicaPonto = { pode: podeDicaPt, mostrar: dicaDoPonto };
+  window.SpotFolha = { abrir: abrirFolha, fechar: fecharFolha };
   window.SpotLembretes = { reg: regLemb, pode: podeLembrar, assuntos: assuntosLemb, mostrar: lembrar };
   // 18/12 (Diego): o $pot avisa que tem áudio do Diego do dia e toca ali mesmo (botão ou toque no $pot).
   // No máximo 3 vezes por dia, só até o meio-dia (Brasília) e só para quem ainda não ouviu; uma por abertura do app,
@@ -9314,7 +9403,7 @@
   var ultToque = 0; if (EM_WEB) ['pointerdown', 'touchstart', 'keydown', 'scroll'].forEach(function (ev) { document.addEventListener(ev, function () { ultToque = Date.now(); }, { capture: true, passive: true }); });
   function avisarAudio(origem) {
     var a = podeAvisarAudio(); if (!a || ocupado() || Date.now() - ultToque < 6000 || podeConvidar() || document.querySelector('.rc-fundo, .sroda, .tour')) return false;
-    var r = retSpot(); if (!r) return false;
+    var CA = emClaro(), bA = CA && AG5_API && AG5_API.raiz.querySelector('#cxd'), r = bA && bA.offsetWidth ? bA.getBoundingClientRect() : retSpot(); if (!r) return false; if (!bA || !bA.offsetWidth) bA = null;
     var g = regAvisoAudio(a); g.n = (g.n || 0) + 1; g.ult = Date.now(); gravarAvisoAudio(g);
     conta('aviso-audio/' + (origem || 'abertura') + '-' + g.n);
     if (conversa) conversa.pausar(true);
@@ -9323,11 +9412,11 @@
     sp.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
     var dur = a.duracaoSeg ? ' · ' + (a.duracaoSeg >= 60 ? Math.round(a.duracaoSeg / 60) + ' min' : a.duracaoSeg + ' s') : '';
     var b = document.createElement('div'); b.className = 'sp-recado au-aviso'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', 'Áudio do Diego de hoje');
-    b.innerHTML = '<div class="spr-corpo"><span class="spr-t">Tem áudio do Diego de hoje. Quer ouvir?</span>' +
-      '<small>' + esc(a.titulo || 'Áudio do Diego') + ' · ' + horaDe(a.em) + dur + '</small>' +
+    b.innerHTML = '<div class="spr-corpo"><span class="spr-t">' + (CA ? 'Tem áudio novo do Diego' : 'Tem áudio do Diego de hoje. Quer ouvir?') + '</span>' +
+      '<small>' + (CA ? 'Abertura de hoje' + (a.duracaoSeg ? ', ' + (a.duracaoSeg >= 60 ? Math.floor(a.duracaoSeg / 60) + ' min' + (a.duracaoSeg % 60 ? ' ' + String(a.duracaoSeg % 60).padStart(2, '0') : '') : a.duracaoSeg + ' s') : '') : esc(a.titulo || 'Áudio do Diego') + ' · ' + horaDe(a.em) + dur) + '</small>' +
       '<div class="cvt-bts"><button type="button" class="cvt-sim au-ouvir" data-au-ouvir>' + PLAY.split('</svg>')[0].replace('class="i-play"', 'class="au-play"') + '</svg>' + 'Ouvir agora</button><button type="button" class="cvt-nao" data-au-hoje>Hoje não</button></div></div>';
-    o.appendChild(sp); o.appendChild(b); document.body.appendChild(o);
-    esconderSpot(true); spotVivo(sp.querySelector('svg'), 'rc-', { olhos: 'wink' });
+    if (!bA) o.appendChild(sp); o.appendChild(b); document.body.appendChild(o);
+    if (!bA) { esconderSpot(true); spotVivo(sp.querySelector('svg'), 'rc-', { olhos: 'wink' }); }
     posBalao(b, r);
     requestAnimationFrame(function () { o.classList.add('on'); b.classList.add('on'); });
     var fechado = false;
