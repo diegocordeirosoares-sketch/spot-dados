@@ -278,6 +278,12 @@
       "area": "dados"
     },
     {
+      "nome": "Dólar acima de 3% no dia: o servidor grava a linha e avisa quando o preço se confirma; número solto fica fora (31/12)",
+      "cmd": "node ferramentas/teste-dolar-forte.mjs",
+      "nivel": "critico",
+      "area": "servidor"
+    },
+    {
       "nome": "Cotação nova na tela em até 15 s, parada com o app escondido",
       "cmd": "node ferramentas/teste-cotacao-rapida-app.js",
       "nivel": "critico",
