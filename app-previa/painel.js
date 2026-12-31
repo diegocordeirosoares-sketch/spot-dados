@@ -8919,7 +8919,7 @@
   window.SpotMudouDeVerdade = mudouDeVerdade;
   // 31/12 (layout novo): nas abas claras o $pot mora no alto, à direita, no mesmo lugar da Agora, e não anda pela tela
   function fixoC() {
-    var on = emClaro() && EM_WEB && !temChrome && estado.aba !== 'agora' && !!document.querySelector('.pane:not([hidden]) .pc-sp'); document.body.classList.toggle('spot-alto', on); if (!on) return false; var b3 = document.querySelector('.ag3-balao'); if (b3) b3.remove();
+    var on = !web.pos && emClaro() && EM_WEB && !temChrome && estado.aba !== 'agora' && !!document.querySelector('.pane:not([hidden]) .pc-sp'); document.body.classList.toggle('spot-alto', on); if (!on) return false; var b3 = document.querySelector('.ag3-balao'); if (b3) b3.remove();
     if (spot.el.parentNode !== document.body) document.body.appendChild(spot.el);
     spot.el.classList.remove('mini', 'guia', 'guia-chega', 'guia-ag', 'guia-pt', 'cobrindo', 'flutua', 'balao-cima'); spot.el.classList.add('solto'); web.guiaEl = null; document.body.classList.remove('spot-solto');
     var W = innerWidth; spot.el.style.left = W - 20 - 54 + 'px'; spot.el.style.top = '4px'; var v = spot.el.querySelector('[data-chave="volta"]'); if (v) v.hidden = true; return true;
@@ -9013,11 +9013,11 @@
   function ligarArrastoAg5() {
     var b = spot.el.querySelector('.sw-botao'), x, y, era;
     SpotVida.pegavel(b, {
-      comeca: function () { if (!AG5 || !document.body.classList.contains('ag5') || (AG5_API && AG5_API.larga())) return false; var r = b.getBoundingClientRect(); era = web.pos; clearTimeout(timerLugar); timerLugar = null; web.noAr = true; spot.fechar();
+      comeca: function () { if (!AG5 || !document.body.classList.contains('ag5') || (AG5_API && AG5_API.larga())) return false; var r = b.getBoundingClientRect(); era = web.pos; clearTimeout(timerLugar); timerLugar = null; web.noAr = true; spot.fechar(); document.body.classList.remove('spot-alto');
         if (spot.el.parentNode !== document.body) document.body.appendChild(spot.el); spot.el.classList.remove('mini', 'guia', 'guia-chega', 'guia-ag', 'guia-pt', 'cobrindo', 'flutua'); spot.el.classList.add('solto', 'arrastando');
         x = r.left + r.width / 2 - b.offsetWidth / 2; y = r.top + r.height / 2 - b.offsetHeight / 2; if (navigator.vibrate) navigator.vibrate(12); },
       move: function (dx, dy, vx, vy) { spot.el.style.left = Math.max(4, Math.min(innerWidth - b.offsetWidth - 4, x + dx)) + 'px'; spot.el.style.top = Math.max(40, Math.min(innerHeight - b.offsetHeight - 40, y + dy)) + 'px'; if (VIDA) VIDA.leva(vx, vy); },
-      solta: function (valeu) { web.noAr = false; spot.el.classList.remove('arrastando'); if (VIDA) VIDA.pousa(); var r = spot.el.getBoundingClientRect(); if (valeu) ponteAg5.guardaLugar({ x: r.left / innerWidth, y: r.top / innerHeight }); else { web.pos = era; colocarSpot(); } }
+      solta: function (valeu) { web.noAr = false; spot.el.classList.remove('arrastando'); if (VIDA) VIDA.pousa(); var r = spot.el.getBoundingClientRect(), cs = emClaro() && document.querySelector('.pane:not([hidden]) .pc-sp'), q = cs && cs.getBoundingClientRect(), g = b.getBoundingClientRect(); if (valeu && q && q.width && Math.hypot(q.left + q.width / 2 - g.left - g.width / 2, q.top + q.height / 2 - g.top - g.height / 2) < 44) ponteAg5.guardaLugar(null); /* largado no lugar dele, volta para casa */ else if (valeu) ponteAg5.guardaLugar({ x: r.left / innerWidth, y: r.top / innerHeight }); else { web.pos = era; colocarSpot(); } }
     });
   }
   function ligarArrasto() {

@@ -315,3 +315,4 @@ html.claro body.ag5 #folha .md-form{background:none;border:0;padding:4px 0 0}htm
 html.claro body.ag5 #folha .moeda-seg{background:var(--sf)}html.claro body.ag5 #folha .moeda-seg button[aria-pressed=true]{background:var(--ca);color:var(--tx);font-weight:650;box-shadow:0 1px 3px rgba(11,31,59,.18)}html.claro body.ag5 #folha .campo span .moeda-seg{margin:0 0 6px 6px}html.claro body.ag5 #folha .md-duas{align-items:end}
 html.claro body.ag5 .fdata small:first-child{color:var(--de)}
 :host(.claro) .f9-fi li{grid-template-columns:78px 1fr}
+html.claro body:not(.spot-alto) .sw.solto .spot-n{background:#123A63!important;color:#fff!important}
