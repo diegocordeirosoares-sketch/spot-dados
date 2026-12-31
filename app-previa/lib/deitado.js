@@ -51,7 +51,7 @@
   function fecha() { if (!casa) return; cancelAnimationFrame(quadro); clearInterval(relogio); casa.remove(); casa = null; document.documentElement.classList.remove('deit'); }
   var liberou = false;
   function ve() {
-    var ok = pronto(); if (ok && !liberou && window.SpotNativo && SpotNativo.pedir) { liberou = true; SpotNativo.pedir('girar', { pode: true }); }
+    var ok = pronto(); if (ok && !liberou && window.SpotNativo && SpotNativo.pedir) { liberou = true; SpotNativo.pedir('girar', { pode: true }).catch(function () {}); }
     if (ok && celular()) { if (casa) pinta(); else abre(); } else fecha();
   }
   addEventListener('resize', ve); addEventListener('orientationchange', function () { setTimeout(ve, 250); }); document.addEventListener('fullscreenchange', ve); setInterval(ve, 1000);
