@@ -7,7 +7,7 @@
   var CALMO = false; try { CALMO = matchMedia('(prefers-reduced-motion:reduce)').matches; } catch (e) {}
   var FOTOS = 'imagens/entrada/', IMG = 'imagens/agora/';
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function n3(v) { return v.toFixed(3).replace('.', ','); }
+  function n3(v) { return (v + 1e-7).toFixed(3).replace('.', ','); }
   function mil3(v) { return Math.round(v * 1000) / 1000; }
   // o preço sugerido termina em zero ou cinco, como a pessoa falaria: 5,600, e não 5,603
   function redondo(v) { return Math.round(v * 200) / 200; }

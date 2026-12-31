@@ -30,7 +30,7 @@ async function abrir(b, [w, h], o = {}) {
   await ctx.route(/workers\.dev/, r => { const u = r.request().url(), q = (/dia=([\d-]+)/.exec(u) || [])[1]; r.fulfill({ contentType: 'application/json', body: JSON.stringify(/serie/.test(u) ? (q ? { dia: q, pontos: passado[q] || [] } : hoje.length ? { dia, pontos: hoje } : { dia: '', pontos: [] }) : {}) }); });
   await ctx.route(/goatcounter/, r => r.abort()); await ctx.route(/\.m4a|\.mp3/, r => r.abort());
   if (o.real31) await J(/awesomeapi|workers\.dev\/dolar/, { USDBRL: { bid: '5.716', create_date: o.fora ? dia + ' ' + hora + ':00' : '2026-12-30 17:59:00', pctChange: '0.70', low: '5.640', high: '5.741' } }); // fora: a fonte anda lá fora mesmo sem pregão aqui
-  else if (U) await J(/awesomeapi|workers\.dev\/dolar/, { USDBRL: { bid: String(U), create_date: dia + ' ' + hora + ':00', pctChange: '-0.40', low: '5.655', high: '5.691' } }); else await ctx.route(/awesomeapi|workers\.dev\/dolar/, r => r.abort());
+  else if (U) await J(/awesomeapi|workers\.dev\/dolar/, { USDBRL: { bid: String(U), create_date: dia + ' ' + hora + ':00', pctChange: o.pct || '-0.40', low: '5.655', high: '5.691' } }); else await ctx.route(/awesomeapi|workers\.dev\/dolar/, r => r.abort());
   if (o.semAoVivo) await ctx.route(/awesomeapi|workers\.dev/, r => r.abort());
   if (o.semAno) await ctx.route('**/historico/ano.json*', r => r.abort());
   const p = await ctx.newPage(); p.erros = []; p.on('pageerror', e => p.erros.push(e.message)); p.on('console', m => { if (m.type() === 'error' && /Agora nova|Refused|script-src|style-src/.test(m.text())) p.erros.push(m.text()); });

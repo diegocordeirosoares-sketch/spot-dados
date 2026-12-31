@@ -118,10 +118,11 @@ const nova = /lib\/entrada-nova\.js/.test(fs.readFileSync(path.join(RAIZ, 'app-p
   ok(JSON.stringify((await ls(p, 'spot-alertas')).map(x => x.valor)) === '[5.6]', 'alerta de objetivo encerrado que ficou no servidor não volta'); await p.clock.runFor(3000);
   ok(await p.evaluate(() => PEDIDOS.some(x => x[0] === 'sinc' && x[1].join() === '5.6')), 'e sai do servidor na abertura');
   await p.evaluate(() => { const b = document.createElement('button'); b.setAttribute('data-calc', ''); document.body.appendChild(b); b.click(); b.remove(); }); await p.waitForTimeout(500);
-  await p.fill('#calc-valor', '8000'); await p.click('#calc-anotar'); await p.waitForTimeout(800);
-  ok(/entra no lugar de Pagamento, US\$ 100 mil/.test(await p.textContent('.md-form-s')), 'a folha de conta nova avisa que o atual vai para o histórico');
-  await p.fill('#f-data', '2027-03-01'); await p.click('#f-ok'); await p.waitForTimeout(500); const v = await ls(p, 'spot-vencs');
-  ok(v.filter(x => !x.fim).length === 1 && v[2].valor === 8000 && (await ls(p, 'spot-perfil')).conta === v[2].id && !(await ls(p, 'spot-alertas')).length, 'e só o novo fica em andamento');
+  await p.fill('#calc-valor', '8000'); await p.click('#calc-anotar'); await p.waitForTimeout(1500);
+  /* 31/12: abre a folha nova do valor */ok(/A atual vai para o histórico/.test(await p.evaluate(() => document.querySelector('#ag5').shadowRoot.querySelector('.mx').innerText)) && await p.evaluate(() => document.querySelector('#ag5').shadowRoot.querySelector('#vq0').value) === '8.000', 'a folha de conta nova avisa que o atual vai para o histórico');
+  const na = (s, v) => p.evaluate(([s, v]) => { const e = document.querySelector('#ag5').shadowRoot.querySelector(s); if (v) { e.value = v; e.dispatchEvent(new Event('change')); } else e.click(); }, [s, v]).then(() => p.waitForTimeout(900));
+  await na('#vq2', '2027-03-01'); await na('#vq3'); await na('[data-ob="Importo"]'); const v = await ls(p, 'spot-vencs');
+  ok(v[2].data === '2027-03-01' && v.filter(x => !x.fim).length === 1 && v[2].valor === 8000 && (await ls(p, 'spot-perfil')).conta === v[2].id && !(await ls(p, 'spot-alertas')).length, 'e só o novo fica em andamento');
   await ctx.close();
 
   }, async () => { // 2c. lembretes: 31/12 (Diego: "o mascote vai avisando", "Concordo!"): um por visita, o recusado só volta depois de uma semana, dois "Agora não" = 60 dias
