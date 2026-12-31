@@ -211,3 +211,13 @@ Em 31/12 o Diego aprovou refazer, um a um e com a mesma exigência, os testes qu
 - Todo aviso das 9h passa por `SpotAviso9.marca` e `SpotAviso9.tira`, nunca direto pela ponte `lembrete`. É ali que valem: um aviso com nome por dia, um aviso só no dia do objetivo, e trocar o nome remarca o que falta tocar.
 - O nome não vai ao servidor dos avisos (promessa da página de privacidade). No alerta de preço, quem escreve o nome é o celular, na chegada.
 - **Teste obrigatório:** `ferramentas/teste-nome-avisos.js`.
+
+## Mudar o alerta de preço (31/12/2026, versão de teste)
+
+- Quem já tem alerta está mudando um preço. O botão fica apagado ("Confirmar novo preço") até o preço mudar, e então diz o número ("Confirmar 5,660"). "Me avise nesse preço" é só de quem marca o primeiro.
+- A mesma folha confirma: o preço novo, o de antes, quanto falta e se o aviso chega. Ela só fecha quando a pessoa toca. "Desfazer" volta ao preço anterior, também depois de "Apagar alerta".
+- Sair sem confirmar nunca é mudo: o app diz que o alerta continua no preço de antes.
+- "Digitar" fica ao lado do número, porque embaixo do botão o teclado do iPhone cobria o "Pronto".
+- Seta desenhada é seta que funciona: cada toque anda um centavo.
+- A linha desde a anotação não usa a PTAX de dia sem pregão (24 e 31/12) e começa na hora em que a pessoa anotou.
+- **Teste obrigatório:** `ferramentas/teste-mudar-alerta.js`.

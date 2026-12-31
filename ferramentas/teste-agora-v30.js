@@ -36,7 +36,7 @@ const ajuda = p => {
     fecha: async () => { if (await x.ve('.mx [data-x]')) await x.toca('.mx [data-x]', '', 500); for (let i = 0; i < 30 && await x.ve('.mx .mi'); i++) await p.waitForTimeout(100); if (await x.ve('.mx .mi')) ok(false, 'a folha fecha no X'); },
     limpo: async n => { ok(!p.erros.length, n + 'sem erro: ' + p.erros.join('|')); }
   };
-  x.preco = async v => { await x.toca('#dg'); await x.escreve('#gi', v); await x.toca('#dg'); await x.espera(500); await x.toca('#ok', '', 1700); };
+  x.preco = async v => { await x.toca('#dg'); await x.escreve('#gi', v); await x.toca('#dg'); await x.espera(500); await x.toca('#ok', '', 900); if (await x.ve('#svc')) { ok(/^Alerta (mudado|marcado)/.test(await x.folha()), 'a mesma folha confirma o preço, sem sumir'); await x.toca('#svc', '', 900); } else await x.espera(800); };
   return x;
 };
 const ACOMP = 'Qual é o seu objetivo? Contar Alerta de preço Criar alerta';

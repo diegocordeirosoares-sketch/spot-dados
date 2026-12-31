@@ -5667,7 +5667,9 @@
   function serieContaAg5(v, d) {
     var ini = new Date(v.em || Date.now()), dia0 = F.dataISO(ini.toISOString()), hoje = hojeBR(), out = [[0, v.cotAnotada, quandoAnotou(v.em).replace(/^as /, 'às ')]], x = 1;
     var com = {}; diasDaFita(d, 40).forEach(function (y) { com[y.data] = pontosAg5(y.d.serie, y.data); });
-    var dias = pontosDoAno().map(function (p) { return p.d; }).concat(Object.keys(com)).filter(function (k, i, a) { return k >= dia0 && k <= hoje && a.indexOf(k) === i; }).sort(), ptax = {};
+    var dias = pontosDoAno().map(function (p) { return p.d; }).concat(Object.keys(com)).filter(function (k, i, a) { return k >= dia0 && k <= hoje && a.indexOf(k) === i && !semPregao(k); }).sort(), ptax = {};
+    // 31/12 (foto do Diego): a PTAX de 24 e 31/12, dias sem pregão, abria um dente que não existiu na linha. E o começo fica na hora em que a pessoa anotou: antes ele ganhava um dia inteiro de linha reta
+    out[0][0] = dias[0] !== dia0 ? .98 : 1 + Math.max(0, Math.min(1, (horaNum(ini.toISOString()) * 60 - 540) / 540)) * .98 - .005;
     pontosDoAno().forEach(function (p) { ptax[p.d] = p.v; });
     dias.forEach(function (k) {
       var rot = k === hoje ? 'hoje' : 'em ' + dataBR(k), l = com[k];
