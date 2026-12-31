@@ -1,5 +1,5 @@
 // 27/12/2026 (Diego: "Lembro que tinham outras moedas aqui também, Cad/Brl, Euro/BRL"): euro, dólar canadense, libra, dólar
-// australiano e dirham na fita do alto da Agora. Servidor (GET /moedas) e tela. Rodar com o site em localhost:8765.
+// australiano e dirham na fita do alto da Agora (iPad) e em Cotações (celular). Servidor (GET /moedas) e tela. Rodar com o site em localhost:8765.
 import { createRequire } from 'node:module';
 import { tratar, Cotacao, Moedas, MOEDAS, intervaloMoedas, buscarMoeda } from '../worker/src/index.js';
 const require = createRequire(import.meta.url), { chromium } = require('playwright'), { abrir } = require('./agora-nova-cenario.js');
@@ -38,18 +38,19 @@ ok((await (await ob.fetch('https://cotacao/dolar')).json()).USDBRL.bid === 5.4 &
 // 2) tela
 const b = await chromium.launch(), nc = b.newContext.bind(b); let resposta = null;
 b.newContext = async (o) => { const c = await nc(o), rt = c.route.bind(c); c.route = async (u, h) => { await rt(u, h); if (String(u) === String(/workers\.dev/)) await rt(/workers\.dev\/moedas/, (q) => q.fulfill({ contentType: 'application/json', body: JSON.stringify(resposta) })); }; return c; };
-const X = (p) => p.evaluate(() => { const r = document.querySelector('#ag5').shadowRoot, l = [...r.querySelectorAll('#fita button')]; return { t: l.map((e) => e.querySelector('small').textContent), v: l.map((e) => e.querySelector('b').textContent), cls: l.map((e) => e.className.trim()), alt: [...new Set(l.map((e) => Math.round(e.querySelector('small').getBoundingClientRect().top - e.parentNode.getBoundingClientRect().top)))], tr: [...new Set(l.map((e) => Math.round(getComputedStyle(e).marginTop.replace('px', ''))))], larg: l.map((e) => { const q = e.getBoundingClientRect(); return Math.max(...[...e.children].map((c) => c.getBoundingClientRect().right)) <= q.right + 1; }).every(Boolean) }; });
 const TODAS = Object.fromEntries(MOEDAS.map((k, i) => [k, { v: PR[k], pct: i % 2 ? .21 : -.1 }]));
+// 31/12: no celular (layout claro) elas moram em Cotações, com o nome por extenso; no iPad continuam na fita do alto
+const NOME = { EUR: 'Euro', CAD: 'Dólar canadense', GBP: 'Libra', AUD: 'Dólar australiano', AED: 'Dirham dos Emirados' };
+const celular = async (T, q) => { resposta = q; const a = await abrir(b, T, { nome: 'Diego', calmo: 1, conta: true }); await a.p.evaluate(() => document.querySelector('#ag5').shadowRoot.querySelector('#nvc [data-aba="4"]').click()); await a.p.waitForTimeout(500); await a.p.locator('#ag5 #cme [data-k=cotacoes]').tap(); await a.p.waitForTimeout(1500);
+  a.x = await a.p.evaluate((N) => { const S = [...document.querySelectorAll('#p-consulta .pc-se,#p-consulta h2')].find((e) => /^Outras moedas/.test(e.textContent)), l = [...document.querySelectorAll('#p-consulta .n-li')].filter((e) => N.includes(e.querySelector('b').textContent.trim())); return { titulo: !!S && S.offsetHeight > 0, depois: !l.length || !!([...document.querySelectorAll('#p-consulta .n-li')].find((e) => e.querySelector('b').textContent.trim() === 'Dólar').compareDocumentPosition(l[0]) & 4), t: l.map((e) => e.querySelector('b').textContent.trim()), v: l.map((e) => e.querySelector('.n-v').innerText.replace(/\s+/g, ' ').trim()), cor: l.map((e) => getComputedStyle(e.querySelector('.n-v em')).color), alt: [...new Set(l.map((e) => Math.round(e.getBoundingClientRect().height)))], larg: l.every((e) => e.scrollWidth <= e.clientWidth + 1 && e.getBoundingClientRect().right <= innerWidth) }; }, Object.values(NOME)); return a; };
 for (const T of [[402, 777], [320, 568]]) {
-  resposta = { moedas: TODAS }; const { p, ctx } = await abrir(b, T, { nome: 'Diego', calmo: 1, conta: true }), x = await X(p), n = T.join('x');
-  ok(x.t.slice(0, 9).join() === 'USD/BRL,EUR/BRL,CAD/BRL,GBP/BRL,AUD/BRL,AED/BRL,DXY,US10Y,Ibovespa', n + ': as moedas logo depois do dólar: ' + x.t.join(', '));
-  ok(x.v[1] === '6,044' && x.v[5] === '1,538' && /dn/.test(x.cls[1]) && /up/.test(x.cls[2]), n + ': preço com três casas, caindo verde e subindo vermelho');
-  ok(x.alt.length === 1 && x.larg, n + ': todas as colunas na mesma altura, sem passar da coluna ' + x.alt);
-  await p.evaluate(() => document.querySelector('#ag5').shadowRoot.querySelector('#ob').click()); await p.waitForTimeout(900);
-  await p.evaluate(() => document.querySelector('#ag5').shadowRoot.querySelector('#fita [data-m=EUR]').click()); await p.waitForTimeout(700);
-  ok(await p.evaluate(() => /Euro/.test(document.querySelector('#ag5').shadowRoot.querySelector('.moe9').innerText) && /R\$\s*6,044/.test(document.querySelector('#ag5').shadowRoot.querySelector('.moe9').innerText)), n + ': tocar no euro abre o detalhe'); ok(!p.erros.length, n + ': sem erro ' + p.erros.join(' | ')); await ctx.close();
+  const { p, ctx, x } = await celular(T, { moedas: TODAS }), n = T.join('x');
+  ok(x.titulo && x.depois && x.t.join() === Object.values(NOME).join(), n + ': as cinco moedas em Cotações, depois do dólar: ' + x.t.join(', '));
+  ok(/6,044/.test(x.v[0]) && /1,538/.test(x.v[4]) && x.cor[0] === 'rgb(0, 122, 50)' && x.cor[1] === 'rgb(208, 20, 43)', n + ': preço com três casas, caindo verde e subindo vermelho: ' + x.v.join(' | '));
+  ok(x.alt.length === 1 && x.larg, n + ': todas as linhas com a mesma altura, sem passar da tela ' + x.alt); ok(!p.erros.length, n + ': sem erro ' + p.erros.join(' | ')); await ctx.close();
 }
-for (const [n, q, esp] of [['servidor sem resposta', {}, 'USD/BRL,DXY,US10Y,Ibovespa'], ['só euro, e libra inválida', { moedas: { EUR: TODAS.EUR, GBP: { v: 'x' } } }, 'USD/BRL,EUR/BRL,DXY,US10Y,Ibovespa']]) {
-  resposta = q; const { p, ctx } = await abrir(b, [402, 777], { nome: 'Diego', calmo: 1, conta: true }), x = await X(p); ok(x.t.join() === esp && !p.erros.length, n + ': ' + x.t.join(', ')); await ctx.close();
+for (const [n, q, esp] of [['servidor sem resposta', {}, ''], ['só euro, e libra inválida', { moedas: { EUR: TODAS.EUR, GBP: { v: 'x' } } }, 'Euro']]) {
+  const { p, ctx, x } = await celular([402, 777], q); ok(x.t.join() === esp && x.titulo === !!esp && !p.erros.length, n + ': ' + (x.t.join(', ') || 'a parte não aparece')); await ctx.close();
 }
+{ resposta = { moedas: TODAS }; const { p, ctx } = await abrir(b, [1180, 820], { nome: 'Diego', calmo: 1, conta: true }), t = await p.evaluate(() => { const r = document.querySelector('#ag5').shadowRoot, L = r.querySelector('#larga'); return [r, L && L.shadowRoot].filter(Boolean).flatMap((q) => [...q.querySelectorAll('*')]).filter((e) => !e.children.length && /^[A-Z]{3}\/BRL$/.test(e.textContent.trim()) && e.getClientRects().length).map((e) => e.textContent.trim()); }); ok(['EUR', 'CAD', 'GBP', 'AUD', 'AED'].every((k) => t.includes(k + '/BRL')), 'iPad: as cinco continuam na fita ' + t.join()); await ctx.close(); }
 await b.close(); console.log(falhas ? falhas + ' FALHA(S)' : 'tudo ok'); process.exit(falhas ? 1 : 0);
