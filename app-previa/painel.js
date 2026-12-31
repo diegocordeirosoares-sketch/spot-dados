@@ -5576,8 +5576,25 @@
     r.nome = nomeEu(); r.foto = fotoEu(); r.moedas = moedasAg5(d); r.moedas[0].o = r.ontem; r.moedas[0].p = base.map(function (p) { return p[1]; });
     r.media = window.SpotCaro ? SpotCaro.rotulo(leituraCaro()).replace(' do ano', '') : '';
     try { var dz = spot && spot.decisao && spot.decisao(); r.olhos = dz && dz.olhos; } catch (e) {}
+    Object.assign(r, mancheteAg5(d, r)); r.ult = npr; if (r.prox && p1) r.prox.dia = qd(p1);
+    var pq0 = perfil() || {}; r.quer = !v && !(ra && ra.valor) && /^(paga|recebe)$/.test(pq0.lado || '') ? pq0.lado : '';
+    if (document.documentElement.classList.contains('claro')) r = JSON.parse(JSON.stringify(r).replace(/\bUSD (?=[\d.,])/g, 'US$ '));
     return r;
   }
+  // 31/12 (visual claro): a manchete e as duas linhas da Agora. Com as observações do dia, o título delas; sem elas, o que se sabe,
+  // sem dizer que foi a causa. O texto é sempre publicado ou calendário
+  function mancheteAg5(d, r) {
+    var a = analiseAg3(d).a, limpa = function (t) { var x = document.createElement('div'); x.innerHTML = t || ''; return x.textContent.replace(/\s+/g, ' ').trim(); }, frase = function (t) { return /^(.{12,86}?[.!?])(\s+(?=\S)|$)/.exec(t); };
+    var fz = fraseFechamento(textoAg5(hojeData(d), 'fechamento')), de = r.exp && r.exp.dest, hojeExp = r.exp && r.exp.dia === r.hoje;
+    if (r.mom === 'folga') return { tit: 'O dólar volta a abrir ' + r.volta + ', às 9h', txt: fz || 'Até lá, vale o preço do último fechamento.' };
+    if (r.mom === 'antes') return hojeExp && de && de.t ? { tit: de.t, txt: (de.x ? de.x.replace(/([^.!?])$/, '$1.') + ' ' : '') + (de.h ? 'Sai às ' + de.h + '. ' : '') + 'O dólar abre às 9h.' } : { tit: 'O dólar abre às 9h', txt: 'Até lá, vale o preço do último fechamento.' + (r.prox && r.prox.ch ? ' ' + limpa(r.prox.x).replace(/ Eu te aviso aqui\.$/, '') : '') };
+    if (a && a.titulo) return { tit: semPontoFinal(a.titulo), txt: a.texto };
+    var t = limpa(r.mot), m = frase(t), f = r.fatos[0];
+    if (/^(Quase igual|Fechou quase igual|\d+,\d+% mais|Fechou \d+,\d+% mais)/.test(t) || !t) return f ? { tit: f.t, txt: 'Saiu às ' + f.h + '. ' + (t || '') } : { tit: 'Nenhum dado importante saiu até agora', txt: t };
+    if (m && t.length > m[0].length) return { tit: semPontoFinal(m[1]), txt: t.slice(m[0].length) };
+    return f ? { tit: f.t, txt: t } : { tit: t.length <= 86 ? semPontoFinal(t) : 'O que se sabe até agora', txt: t.length <= 86 ? '' : t };
+  }
+  function semPontoFinal(t) { return semEmoji(String(t)).replace(/\.\s*$/, ''); }
   function encurta(t, n) { t = String(t || ''); if (t.length <= n) return t; var p = t.slice(0, n + 1).split(' '); p.pop(); return p.join(' ').replace(/[,:;]$/, '') || t.slice(0, n); }
   function redesenha() { ultimaChave = null; if (estado.dados) render(estado.dados); }
   // 26/12 (Diego): três pontinhos em todo gráfico do dólar, com Compartilhar. A imagem sai dos mesmos dados da tela.
@@ -5637,9 +5654,10 @@
     },
     // por cima da tela nova há uma folha, um Story ou um aviso do app
     coberta: function () { return !!document.querySelector('#ag3-st, #folha.aberta:not([hidden]), .ouvir, .sroda, .sent, .aviso-g, .sr-ini, .e3, .e3-abre, .rc-fundo, .tour, .q4-fundo'); },
-    aba: function (i) { irPara(ABAS_AG5[i]); },
+    aba: function (i) { if (i === 5) return; if (i === 4) { AG5_MESA = 1; try { irPara('agora'); } finally { AG5_MESA = 0; } return; } irPara(ABAS_AG5[i]); },
+    enviarGrafico: function (per) { var info = infoGrafAg5(per); if (!info) return; conta('toque/grafico-enviar-' + info.chave); enviarCartao(info, 'grafico'); },
     wa: function () { return linkWhats(msgContato()); }, conta: conta,
-    consulta: function () { irPara('consulta'); }, perfil: function () { acaoPainel('perfil'); }, convite: function () { folhaConvite(); }, calc: function () { folhaCalc(); }, caro: function () { if (!abrirCaro()) irPara('consulta'); },
+    consulta: function () { if (AG5_API && AG5_API.naMesa()) AG5_VOLTA_MESA = 1; irPara('consulta'); }, perfil: function () { acaoPainel('perfil'); }, convite: function () { folhaConvite(); }, calc: function () { folhaCalc(); }, caro: function () { if (!abrirCaro()) irPara('consulta'); },
     feriado: function (iso) { return feriadoBR(iso); },
     jaViu: function (sig) { var x = vistosAg5(); x.sig = sig; try { localStorage.setItem('spot-ag5-visto', JSON.stringify(x)); } catch (e) {} }, // 29/12: não marca mais o dia inteiro como visto; cada coisa sai do número quando é aberta
     leu: function (id) { conta('toque/agora-ler'); try { verNovidade('diego:texto:' + id, 'dg-' + id); marcarAberto('tx:' + hojeData(estado.dados) + ':' + id); if (estado.dados) setTimeout(function () { renderMesa(estado.dados); }, 300); } catch (e) {} },
@@ -5768,8 +5786,13 @@
     if (window.console) console.error('Agora nova:', e); conta('erro/agora-nova');
     if (!AG5_API) { AG5 = false; document.body.classList.remove('ag5'); if (estado.dados) redesenha(); }
   }
+  // a Mesa é uma aba da casca: para o resto do app ela conta como a Agora. Cotações, aberta a partir dela, volta para ela
+  var AG5_MESA = 0, AG5_VOLTA_MESA = 0;
   function acertarAbaAg5(aba) {
-    if (!AG5_API) return; var i = ABAS_AG5.indexOf(aba), cobre = i === 0 || i === 3 || (i > 0 && AG5_API.larga());
+    if (!AG5_API) return; var i = ABAS_AG5.indexOf(aba); if (aba === 'consulta' && AG5_API.claro()) i = 5;
+    if (i === 0 && AG5_VOLTA_MESA) { AG5_VOLTA_MESA = 0; setTimeout(function () { AG5_API.abrirMesa(); }); } else if (i !== 5) AG5_VOLTA_MESA = 0;
+    if (i === 0 && !AG5_MESA && AG5_API.naMesa()) AG5_API.aba(0);
+    var cobre = i === 0 || i === 3 || (i > 0 && i < 5 && AG5_API.larga());
     document.body.classList.toggle('ag5-cobre', cobre); document.body.classList.toggle('ag5-fora', AG5_API.casca.classList.contains('fora'));
     AG5_API.casca.hidden = i < 0;
     if (i >= 0 && AG5_API.qual() !== i) AG5_API.aba(i);
