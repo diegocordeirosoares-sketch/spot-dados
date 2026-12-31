@@ -65,6 +65,23 @@ enum Ensaio {
         try? "ok".write(to: pasta.appendingPathComponent("pronto.txt"), atomically: true, encoding: .utf8)
     }
 
+    /// 31/12 (rodapé): "-medirPe YES" escreve em Documents/pe.json onde a página e a barra param no aparelho (.github/workflows/pe-iphone.yml).
+    @MainActor
+    static func medirPeSePedido() async {
+        #if DEBUG
+        guard UserDefaults.standard.bool(forKey: "medirPe"), let pasta = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return }
+        try? await Task.sleep(for: .seconds(20))
+        let w = Navegador.compartilhado.web
+        let r = try? await w.callAsyncJavaScript("""
+        const s = document.querySelector('#ag5').shadowRoot, e = document.createElement('i'); e.style.cssText = 'position:fixed;height:env(safe-area-inset-bottom,0px)'; document.body.append(e);
+        const env = e.getBoundingClientRect().height, b = s.querySelector('#nvc .tb').getBoundingClientRect(), a = s.querySelector('.app').getBoundingClientRect(); e.remove();
+        return JSON.stringify({ claro: document.documentElement.className, pagina: innerHeight, larg: innerWidth, env, barra: b.bottom, app: a.bottom, molde: document.querySelector('meta[name=viewport]').content });
+        """, contentWorld: .page)
+        let q = w.convert(w.bounds, to: nil), tela = w.window?.bounds.height ?? 0
+        try? JSONSerialization.data(withJSONObject: ["pagina": (r as? String) ?? "sem resposta", "webAte": q.maxY, "webDe": q.minY, "tela": tela, "segura": w.window?.safeAreaInsets.bottom ?? -1], options: [.sortedKeys]).write(to: pasta.appendingPathComponent("pe.json"))
+        #endif
+    }
+
     /// 31/12 (Diego marcou o aviso do Ano-Novo e ele não chegou): prova de verdade no simulador (.github/workflows/avisos-iphone.yml).
     /// "-avisoTeste 2027-01-04": marca pela mesma ponte da página o aviso das 9h desse dia. "-avisoConfere YES": diz o que chegou.
     @MainActor

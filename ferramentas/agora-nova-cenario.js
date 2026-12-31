@@ -43,6 +43,7 @@ async function abrir(b, [w, h], o = {}) {
     Object.entries(o.ls || {}).forEach(([k, v]) => S(k, v));
   }, [Object.assign({}, o, { mexe: undefined }), now, FOTO, CONTA]);
   if (process.env.LENTO) await (await ctx.newCDPSession(p)).send('Emulation.setCPUThrottlingRate', { rate: +process.env.LENTO }); // LENTO=4 imita a máquina do GitHub
+  if (o.pe) await (await ctx.newCDPSession(p)).send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom: o.pe, bottomMax: o.pe } }); // o traço de baixo do iPhone (34), com a página até a borda do vidro
   await p.goto(APP); await p.waitForFunction(() => document.body.classList.contains('ag5'), null, { timeout: 15000 }).catch(() => p.erros.push('a Agora nova não abriu')); await p.waitForTimeout(o.espera || 1500);
   return { p, ctx };
 }

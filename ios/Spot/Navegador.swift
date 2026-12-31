@@ -35,6 +35,19 @@ final class Navegador: NSObject, ObservableObject {
             for c in UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }) { for j in c.windows { j.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations() } }
         }
     }
+    // 31/12 (Diego: "tem um espaçamento entre o limite do app e a barra de ferramentas"): no layout claro a página vai até a borda de
+    // baixo do vidro, como nos apps da Apple, e a barra flutua por cima. Só no iPhone em pé e só quando a página pede (lib/claro.js);
+    // a escolha fica guardada por endereço para a abertura seguinte já nascer certa. O app da loja não pede, então não muda
+    private static let chaveBorda = "ateABorda " + inicio.absoluteString
+    @Published private(set) var ateABorda = UIDevice.current.userInterfaceIdiom == .phone && UserDefaults.standard.bool(forKey: Navegador.chaveBorda)
+    private var zoomAtual: CGFloat = 1, larguraAtual: CGFloat = 0
+    func irAteABorda(_ v: Bool) {
+        guard UIDevice.current.userInterfaceIdiom == .phone else { return }
+        UserDefaults.standard.set(v, forKey: Navegador.chaveBorda)
+        guard v != ateABorda else { return }
+        ateABorda = v
+        ajustarMolde(zoom: zoomAtual, largura: larguraAtual)
+    }
     let web: WKWebView
     private var iniciou = false
     private var saiuEm = Date()
@@ -100,19 +113,21 @@ final class Navegador: NSObject, ObservableObject {
     // com a largura da tela toda (iPad 13": 1032) e o app saía cortado à direita, com a doca pela metade.
     private var moldeAtual = ""
     func ajustarMolde(zoom: CGFloat, largura: CGFloat) {
-        let js = Navegador.moldeJS(zoom: zoom, largura: largura)
+        zoomAtual = zoom; larguraAtual = largura
+        let borda = ateABorda && zoom <= 1.001
+        let js = Navegador.moldeJS(zoom: zoom, largura: largura, borda: borda)
         guard js != moldeAtual else { return }
         moldeAtual = js
-        Navegador.porScripts(web.configuration.userContentController, molde: zoom > 1.001 ? js : nil)
+        Navegador.porScripts(web.configuration.userContentController, molde: zoom > 1.001 || borda ? js : nil)
         web.evaluateJavaScript(js, completionHandler: nil)
     }
-    static func moldeJS(zoom: CGFloat, largura: CGFloat) -> String {
+    static func moldeJS(zoom: CGFloat, largura: CGFloat, borda: Bool = false) -> String {
         let conteudo: String
         if zoom > 1.001 {
             let w = Int((largura / zoom).rounded(.down)), z = String(format: "%.3f", Double(zoom))
             conteudo = "width=\(w),initial-scale=\(z),minimum-scale=\(z),maximum-scale=\(z),user-scalable=no"
         } else {
-            conteudo = "width=device-width,initial-scale=1,maximum-scale=1"
+            conteudo = "width=device-width,initial-scale=1,maximum-scale=1" + (borda ? ",viewport-fit=cover" : "")
         }
         return "(function(){var m=document.querySelector('meta[name=viewport]');if(!m){m=document.createElement('meta');m.name='viewport';(document.head||document.documentElement).appendChild(m);}if(m.content!=='\(conteudo)')m.content='\(conteudo)';})();"
     }
@@ -227,6 +242,9 @@ final class Navegador: NSObject, ObservableObject {
             responder(["ok": true])
         case "girar":
             podeGirar = (m["pode"] as? Bool) ?? false
+            responder(["ok": true])
+        case "borda":
+            irAteABorda((m["pode"] as? Bool) ?? false)
             responder(["ok": true])
         case "lembrete":
             // 17/12 (Diego): o relógio da checklist marca um aviso no próprio iPhone (chega com o app fechado)

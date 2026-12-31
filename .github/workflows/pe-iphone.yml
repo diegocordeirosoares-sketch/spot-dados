@@ -1,0 +1,58 @@
+# 31/12/2026 (Diego: "só escreveu o código ou comparou às medidas reais de fato do celular?"): mede e fotografa o rodapé do app num
+# iPhone simulado, ao lado de um app da própria Apple. A barra tem de parar a 21 pontos da borda, com a página passando por trás.
+name: Rodapé no iPhone
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['ios/Spot/**', 'ios/project.yml', '.github/workflows/pe-iphone.yml', 'ferramentas/claro-fonte.css']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: pe-iphone-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  rodape:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar para o simulador
+        run: |
+          X=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1); [ -n "$X" ] && sudo xcode-select -s "$X"
+          brew install xcodegen >/dev/null; cd ios && xcodegen generate && cd ..
+          set -o pipefail
+          xcodebuild -project ios/Spot.xcodeproj -scheme Spot -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build 2>&1 | grep -E "error:|BUILD"
+          test -d build/Build/Products/Debug-iphonesimulator/Spot.app
+      - name: Medir e fotografar
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          DEV=$(xcrun simctl list devices available -j | python3 -c "import json,sys,re;d=json.load(sys.stdin)['devices'];l=[x for k,v in d.items() if 'iOS' in k for x in v if re.fullmatch(r'iPhone \d+ Pro',x['name'])];l.sort(key=lambda x:x['name']);print(l[-1]['udid']);print(l[-1]['name'],file=sys.stderr)")
+          xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b >/dev/null
+          xcrun simctl status_bar "$DEV" override --time 9:41 --batteryState charged --batteryLevel 100 || true
+          xcrun simctl install "$DEV" build/Build/Products/Debug-iphonesimulator/Spot.app
+          B=br.com.mesadecambio.spot; mkdir -p pe
+          xcrun simctl launch "$DEV" com.apple.DocumentsApp; sleep 30; xcrun simctl io "$DEV" screenshot pe/apple.png; xcrun simctl terminate "$DEV" com.apple.DocumentsApp || true
+          # a 1ª abertura aprende a escolha da página; a 2ª já tem de nascer com ela
+          for n in 1 2; do
+            xcrun simctl launch "$DEV" $B -base http://localhost:8765/app-previa/ -preparar YES -medirPe YES; sleep 45
+            xcrun simctl io "$DEV" screenshot pe/app-$n.png
+            C=$(xcrun simctl get_app_container "$DEV" $B data); cp "$C/Documents/pe.json" pe/medida-$n.json; cat pe/medida-$n.json; echo
+            xcrun simctl terminate "$DEV" $B; rm "$C/Documents/pe.json"
+          done
+      - name: Guardar as fotos no branch
+        if: always()
+        run: |
+          sips -Z 1311 pe/*.png >/dev/null || true
+          git checkout -- . ; mkdir -p ios/previa/pe && cp pe/* ios/previa/pe/ && git add ios/previa/pe
+          git -c user.name=spot-ci -c user.email=ci@users.noreply.github.com commit -qm "Fotos do rodapé no iPhone simulado [skip ci]" || exit 0
+          git pull -q --rebase origin "${{ github.ref_name }}" && git push -q origin "HEAD:${{ github.ref_name }}"
+      - name: A barra tem de parar a 21 pontos da borda, com a página até o fim do vidro
+        run: |
+          python3 - <<'P'
+          import json
+          for n in (1, 2):
+              m = json.load(open(f'pe/medida-{n}.json')); p = json.loads(m['pagina']); vao = m['tela'] - (m['webDe'] + p['barra'])
+              print(n, 'barra a', vao, 'pontos da borda; página até', m['webAte'], 'de', m['tela'])
+              assert abs(m['webAte'] - m['tela']) < 1 and abs(p['app'] - p['pagina']) < 1 and 20 <= vao <= 22, (m, p)
+          P

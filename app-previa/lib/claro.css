@@ -6,6 +6,10 @@
 :host(.claro){background:var(--bo);color-scheme:light;font:450 16px/1.4 ManropeV,-apple-system,system-ui,sans-serif;color:var(--tx);letter-spacing:0;word-spacing:0;font-feature-settings:"tnum"}
 /* o que o desenho antigo tinha na Agora some; continua no DOM porque a conta e as folhas usam */
 :host(.claro) :is(#fundo,.lamina,.dq,.mq5,.fita,nav.vid,.va){display:none!important}
+/* 31/12 (Diego mandou o rodapé de dois outros apps: "eles têm um espaçamento na parte inferior"): o app vai até a borda de baixo do vidro e a
+   barra flutua a 21 pontos dela, a medida da barra do iPhone (34 de área segura menos 13). No aparelho sem o traço de baixo, 8 pontos */
+:host(.claro){--pe:max(8px,calc(env(safe-area-inset-bottom,0px) - 13px))}:host(.claro) .app{bottom:0!important}html.claro body.ag5:after{display:none}
+@media (min-width:390px){:host(.claro) #nvc{left:20px!important;right:20px!important}#nvc .fimc{left:-20px!important;right:-20px!important}}
 :host(.claro) .app{background:var(--bo)!important;color:var(--tx)}:host(.claro) .app:before{display:none}
 :host(.claro.por-baixo){background:none}:host(.claro.por-baixo) .app{background:none!important}:host(.claro.por-baixo) :is(#nvc,.menc){pointer-events:auto}:host(.claro.por-baixo) #nvc .fimc{pointer-events:none}
 svg.k{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;width:25px;height:25px;flex:none;display:block}svg.k .d{stroke:var(--cd,currentColor)}svg.k .f{fill:var(--cd,currentColor);stroke:var(--cd,currentColor)}
@@ -51,7 +55,7 @@ svg.k{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;strok
 /* a barra */
 #nvc{display:none}:host(.claro) #nvc{display:grid;position:absolute;left:16px;right:16px;bottom:var(--pe,4px);grid-template-columns:minmax(0,1fr) 84px;gap:8px;z-index:8;touch-action:none}
 /* 31/12 (Diego): "veja se fica bom o Liquid Glass ali na barra". Vidro feito na página: o que passa atrás aparece borrado, com fio de luz na borda; o fundo só clareia no pé */
-#nvc .fimc{position:absolute;left:-16px;right:-16px;bottom:calc(-1*var(--pe,4px));height:70px;background:linear-gradient(rgba(246,241,230,0),rgba(246,241,230,.88) 62%);pointer-events:none}
+#nvc .fimc{position:absolute;left:-16px;right:-16px;bottom:calc(-1*var(--pe,4px));height:calc(var(--pe,4px) + 66px);background:linear-gradient(rgba(246,241,230,0),rgba(246,241,230,.88) 62%);pointer-events:none}
 #nvc .tb{height:64px;border-radius:32px;padding:4px;display:flex;background:linear-gradient(rgba(255,253,248,.7),rgba(240,231,211,.6));-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);box-shadow:0 8px 26px rgba(11,31,59,.16),inset 0 0 0 .75px rgba(255,255,255,.75),inset 0 1.5px 1px rgba(255,255,255,.95),inset 0 -1px 1px rgba(11,31,59,.07);position:relative}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#nvc .tb{background:#E9E0CC}}
 #nvc .tb button{flex:1;min-width:0;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:550;letter-spacing:-.02em;color:#3E444F;line-height:15.4px;position:relative}
@@ -190,7 +194,7 @@ html.claro .cav8{position:fixed;background:rgba(6,16,32,.56)}:host(.claro) .cav8
 :host(.claro) .app .cg8,html.claro.claro .cg8{background:var(--sf);border-radius:23px}:host(.claro) .app .cg8 button,html.claro.claro .cg8 button{border-radius:19px;color:#4C5159;font-weight:500}:host(.claro) .app .cg8 [aria-checked=true],html.claro.claro .cg8 [aria-checked=true]{background:var(--ca);color:var(--tx);font-weight:650;box-shadow:0 1px 4px rgba(11,31,59,.16)}:host(.claro) .app .cq8,html.claro.claro .cq8{color:var(--ap)}:host(.claro) .app .cb8,html.claro.claro .cb8{height:52px;border-radius:26px;background:var(--ct);font-size:16px;font-weight:650}:host(.claro) .app .cb8.cn9,html.claro.claro .cb8.cn9{background:none;color:var(--de);height:44px}
 
 /* ---------- Stories ---------- */
-html.claro body.ag5 #ag3-st{background:var(--bo)!important;color:var(--tx);padding:12px 20px 14px}
+html.claro body.ag5 #ag3-st{background:var(--bo)!important;color:var(--tx);padding:12px 20px max(14px,calc(env(safe-area-inset-bottom,0px) - 13px))}
 html.claro body.ag5 #ag3-st .st-foto{display:block!important;position:absolute;left:0;right:0;top:0;width:auto;height:380px;opacity:1;background-color:#0B1F3B;-webkit-mask-image:none!important;mask-image:none!important;filter:none;background-position:50% 30%;background-size:cover}
 html.claro body.ag5 #ag3-st .st-foto:after,html.claro body.ag5 #ag3-st .st-foto:before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(9,26,52,.78),rgba(9,26,52,.62) 40%,rgba(11,31,59,.86))}html.claro body.ag5 #ag3-st .st-foto:before{background:rgba(18,58,99,.38);mix-blend-mode:color}
 html.claro body.ag5 #ag3-st .st-topo{z-index:3;padding-right:0;flex:none}html.claro body.ag5 #ag3-st .st-barras{padding:4px 0 0;gap:4px}
