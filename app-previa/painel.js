@@ -1395,7 +1395,7 @@
       else if (s.midia && s.midia.v) { corpo = slideVideoAg3(s.midia); marcarAberto('md:' + s.midia.id); }
       else if (s.midia) { corpo = slideAudioAg3(s.midia); marcarAberto('md:' + s.midia.id); foto = { url: 'imagens/atalho-microfone.jpg' }; }
       else { corpo = pgs[pg].h; marcarAberto(s.chave); if (pg) foto = null; }
-      fala = s.midia && s.midia.v ? 'Toque na capa para ver o vídeo. Para sair, toque no X ou deslize para baixo.' : s.midia ? 'Toque no play para ouvir aqui. Para sair, toque no X ou deslize para baixo.' : st.i === 0 ? 'Toque do lado para passar.' + (na ? ' Depois da Mesa vem a Agenda.' : '') : st.i === nm - 1 && na ? 'Depois deste, a Agenda do dia.' : 'Toque à direita para o próximo, à esquerda para voltar.';
+      fala = s.midia && s.midia.v ? 'Toque na capa para ver o vídeo. Para sair, toque no X ou deslize para baixo.' : s.midia ? 'Toque no play para ouvir aqui. Para sair, toque no X ou deslize para baixo.' : st.i === 0 ? 'Toque do lado para passar.' + (na && !(emClaro() && innerHeight < 700) ? ' Depois da Mesa vem a Agenda.' : '') : st.i === nm - 1 && na ? 'Depois deste, a Agenda do dia.' : 'Toque à direita para o próximo, à esquerda para voltar.';
       if (np > 1 && pg < np - 1) fala = pgs[pg + 1].saber ? 'Toque à direita e eu explico o que é e por que importa.' : FALA_MAIOR;
       // 21/12 (Diego: "sobre o envio do áudio, sim"): o Story do áudio também tem o Enviar (imagem e vídeo do áudio)
     // 21/12 (Diego, prévia anotada): o play do cartão toca o áudio aqui mesmo; embaixo, "Ver no gráfico" e "Enviar"
@@ -4957,6 +4957,7 @@
         var ed = String(expectativaDoTexto(it0.ln.t.texto).destaque || '').replace(/^(brasil|eua|estados unidos|zona do euro|china)\s*·\s*(.)/i, function (z, a, l) { return l.toUpperCase(); }), m = /^(\d{1,2}h\d{0,2})\s*·\s*(.+)$/.exec(ed);
         o.r = m ? 'Destaque do dia, às ' + esc(m[1].replace(/h00$/, 'h')) : 'Abertura, às ' + esc(horaN(it0.y.em)); o.h = esc(m ? semPontoFinal(m[2]) : ed ? semPontoFinal(ed) : 'O que esperar do dólar hoje'); o.b = btC('', m || ed ? 'Ver o que esperar' : 'Ver a expectativa', at(it0), 'ca');
       }
+      if (nv(it0.y.chave)) o[o.a ? 'a' : 'r'] = nv(it0.y.chave) + o[o.a ? 'a' : 'r']; // o destaque também é novidade: sem a bolinha, o número do $pot não batia com a lista
     } else { o.r = hj ? 'Hoje' : D.cheio + ', ' + D.curto; o.h = hj ? 'As notícias de hoje ainda não saíram' : 'Nada publicado neste dia'; if (hj) { o.p = 'O que vem está na Agenda.'; o.b = btC('agenda', 'Ver a Agenda', 'data-ir="vem"', 'ca'); } }
     // hoje, o áudio mais novo mora no botão Abertura ou Fechamento da barra; os outros e os vídeos ficam na lista
     var audios = its.filter(function (it) { return it.y.midia && !it.y.midia.v; }).sort(function (a, b) { return new Date(b.y.midia.em) - new Date(a.y.midia.em); }), lin = its.filter(function (it) { return !(alto && it === alto.it) && !(hj && it === audios[0]); }).sort(function (a, b) { return !!b.y.midia - !!a.y.midia || new Date(b.y.em || 0) - new Date(a.y.em || 0); });
@@ -9867,7 +9868,8 @@
   function novasN() {
     var d = estado.dados; if (!d) return [];
     if (hojeData(d) !== hojeBR()) return [];
-    try { var ab = abertosMesa().k; return itensN(d, hojeBR()).map(function (it) { return it.y.midia ? 'md:' + it.y.midia.id : it.y.chave; }).filter(function (k, i, l) { return k && l.indexOf(k) === i && ab.indexOf(k) < 0; }); } catch (e) { return []; }
+    // no visual claro, o áudio mais novo mora no botão Abertura ou Fechamento, que tem a bolinha dele
+    try { var ab = abertosMesa().k, its = itensN(d, hojeBR()), au = emClaro() ? its.filter(function (it) { return it.y.midia && !it.y.midia.v; }).sort(function (a, b) { return new Date(b.y.midia.em) - new Date(a.y.midia.em); })[0] : null; return its.filter(function (it) { return !au || it !== au; }).map(function (it) { return it.y.midia ? 'md:' + it.y.midia.id : it.y.chave; }).filter(function (k, i, l) { return k && l.indexOf(k) === i && ab.indexOf(k) < 0; }); } catch (e) { return []; }
   }
   function qtosNovos() { return AG5 ? novasN().length : Object.keys(estado.novos).length; }
   function lerVistosWeb() { try { return JSON.parse(localStorage.getItem('spot-diego-vistos')) || []; } catch (e) { return []; } }
