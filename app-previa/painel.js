@@ -5644,7 +5644,7 @@
   function audiosAg5(d) { return ultimosDiasAg5(d).map(function (k) { return midiaDoDia(k).filter(function (m) { return m.tipo === 'audio' && urlSegura(urlDoSite(m.a.url)); }); }).filter(function (l) { return l.length; })[0] || []; }
   // o comentário gravado no meio do dia fala do que aconteceu ali: não ganha texto de outro momento
   function textoDoAudioAg5(em) { var h = horaNum(em), t = h < 12 ? textoAg5(F.dataISO(em), 'expectativa') : h >= 17 ? textoAg5(F.dataISO(em), 'fechamento') : null; return t ? folhaTextoAg5(t) : null; }
-  function fichaAudioAg5(md, chDia) { return { id: md.id, url: urlDoSite(md.a.url), dur: md.a.duracaoSeg || 0, tit: tituloAudio(md.a), nome: md.titulo, h: horaAg5(md.em), min: F.dataISO(md.em) === chDia ? Math.round(horaNum(md.em) * 60) : null, quando: diaPorExtensoAg5(md.em) + ', ' + horaAg5(md.em), texto: textoDoAudioAg5(md.em) }; }
+  function fichaAudioAg5(md, chDia) { return { id: md.id, url: urlDoSite(md.a.url), dur: md.a.duracaoSeg || 0, tit: tituloAudio(md.a), nome: md.titulo, h: horaAg5(md.em), min: F.dataISO(md.em) === chDia ? Math.round(horaNum(md.em) * 60) : null, quando: diaPorExtensoAg5(md.em) + ', ' + horaAg5(md.em), em: +new Date(md.em), texto: textoDoAudioAg5(md.em) }; }
   function folhaTextoAg5(t) {
     var ex = t.tipo === 'expectativa', em = t.publicadoEm || t.criadoEm, dest = null, ls = String(t.texto || '').split('\n');
     if (ex) ls.some(function (l, i) {
@@ -5663,7 +5663,7 @@
     // 30/12: no Fechamento a frase do dia sobe para o alto e o "Amanhã" vira linhas com a bandeira, como na Agenda
     var frase = ''; if (fe) partes = partes.filter(function (q) { if (!/^em uma frase$/i.test(q.h) || !q.p) return true; frase = q.p.join(' '); return false; });
     if (fe) partes.forEach(function (q) { if (!q.p || !/^amanh[ãa]/i.test(q.h)) return; var px = SpotOrdem.proximos([t], F.dataISO(em)).filter(function (z) { return SpotOrdem.dist(F.dataISO(em), z.data) === 1; })[0]; if (px && px.itens.length) q.am = px.itens.map(function (i) { return { i: bansN(i.paises), t: maiuscula(i.nome), h: i.hora || '' }; }); });
-    return { id: t.id, fe: fe, frase: frase, tit: ex ? 'Expectativa do dólar hoje' : 'Fechamento do dólar', quando: diaPorExtensoAg5(em) + ', ' + horaAg5(em), dest: dest && dest.t ? dest : null, partes: partes, chave: 'tx:' + F.dataISO(em) + ':' + t.id };
+    return { id: t.id, ms: +new Date(em), fe: fe, frase: frase, tit: ex ? 'Expectativa do dólar hoje' : 'Fechamento do dólar', quando: diaPorExtensoAg5(em) + ', ' + horaAg5(em), dest: dest && dest.t ? dest : null, partes: partes, chave: 'tx:' + F.dataISO(em) + ':' + t.id };
   }
   var MESES_LONGOS_AG5 = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
   function diaPorExtensoAg5(em) { var d = F.dataISO(em); return diaCurtoAg5(d).replace(/^./, function (x) { return x.toUpperCase(); }) + ', ' + (+d.slice(8)) + ' de ' + MESES_LONGOS_AG5[+d.slice(5, 7) - 1]; }

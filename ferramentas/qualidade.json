@@ -430,7 +430,7 @@
       "web": true
     },
     {
-      "nome": "Agora nova v30 (26/12): caminhos (marcar preço, valor e objetivo, trocar, começar do zero, vencimento no cartão, só acompanhar, rolar sem mexer no alerta, entrada, abas, manhã, fim de semana, dois quadros no pé, $pot que orienta, Ler e Ouvir juntos, vários áudios e o vídeo do dia, alerta marcado no gráfico)",
+      "nome": "Agora nova v30 (26/12): layout claro no dedo e azul no iPad/computador: caminhos (marcar preço, valor e objetivo, trocar, começar do zero, vencimento no Plano, letras legíveis a cada toque, alto do quadro que cabe, só acompanhar, rolar sem mexer no alerta, entrada, abas, manhã, fim de semana, linhas da Agora, $pot que orienta, Ler e Ouvir juntos, vários áudios e o vídeo do dia, alerta marcado no gráfico)",
       "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-agora-v30.js \"@caminhos\"",
       "nivel": "critico",
       "area": "telas",

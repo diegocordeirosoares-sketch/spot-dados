@@ -66,6 +66,7 @@ svg.k{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;strok
 /* aparelho muito baixo (iPhone de 4 polegadas) */
 @media (max-height:620px){#ccab{height:47px}#cl .pgc{gap:8px}#cl .c-nt .a{font-size:19px;line-height:23px}#cl .c-nt strong{font-size:21px;line-height:25px;margin:4px 0}#cl .c-gr{padding:6px 14px}#cl .c-q.c-gr{min-height:140px}#cl .c-q.c-ob,#cl .obn,#cl .c-q.c-ob .z{min-height:58px}#cl .ln{min-height:42px}.falac.duas{padding:3px 12px;line-height:16px}}
 /* iPhone de 320: o alto do gráfico cabe em uma linha, sem empurrar a tela para o lado */
+/* "Semana" e "Último dia" passavam da borda do quadro (31/12): o alto aperta aos poucos, só quando precisa */#cl .c-tp.ap1{gap:6px}@media (max-width:350px){#cl .c-gr .ap2 .n{font-size:28px}}@media (min-width:351px){#cl .ap1 .per{padding:0 13px;gap:5px}#cl .c-gr .ap2 .n{font-size:33px}#cl .c-gr .ap2>b{font-size:15.5px}}#cl .ap3 #cbd{display:none}
 @media (max-width:350px){#cl #cbd{display:none}#cl .c-gr .n{font-size:30px}#cl .c-gr .c-tp{gap:6px}#cl .c-gr .c-tp>b{font-size:15px}#cl .per{font-size:13px;padding:0 12px;gap:5px}#cl .obn .qi{display:none}#cl .ln{gap:9px}#cl .ln .t{font-size:15px;white-space:nowrap}#cl .ln .qi{width:32px;height:32px}}
 @media (prefers-reduced-motion:reduce){.falac,.menc{animation:none}}
 :host(.claro) #sp .n5{background:#fff!important;color:var(--tx)!important}
@@ -110,7 +111,8 @@ svg.k{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;strok
 @@ .n-foto{display:none!important}:host(.claro) .mx .cf>.tt,html.claro :is(#folha,.ouvir) .cf>.n-cab{margin-bottom:8px}:host(.claro) .mx .cf>.tt~.n-num>small:first-child,:host(.claro) .mx .cf>.tt~.n-ap.so,html.claro .cf>.n-ap.so{color:var(--ap)}
 :host(.claro) .mx .tt:has(.tt-seg) strong{display:none}
 :host(.claro) .pz9{color:var(--tx)}:host(.claro) .pz9 .b9 i{background:var(--sf)}:host(.claro) .pz9 .ok,:host(.claro) .pz9 .ja:after{background:var(--ct)!important}:host(.claro) .pz9 em{color:var(--ap)}
-:host(.claro) .mx .n-hz{gap:8px}:host(.claro) .mx .n-hz button{height:44px;border-radius:22px;background:var(--sf);color:var(--tx);font-size:15px;font-weight:600}:host(.claro) .mx .mi .n-hz .on{background:var(--ct)!important;color:#fff}
+:host(.claro) .mx .n-hz{gap:8px}:host(.claro) .mx{--s2:#EDE5D5}/* 31/12: os valores prontos (5 mil, 10 mil) estavam com letra escura em fundo escuro */
+:host(.claro) .mx .n-hz button{height:44px;border-radius:22px;background:var(--sf)!important;color:var(--tx);font-size:15px;font-weight:600}:host(.claro) .mx .mi .n-hz button.on{background:var(--ct)!important;color:#fff}
 :host(.claro) .mx .eh .gr{color:var(--tx)!important;font-weight:600!important;letter-spacing:-.035em}:host(.claro) .mx .eh>div>.c{color:var(--ap)}:host(.claro) .mx .rs0 p{color:var(--tx)}
 :host(.claro) .mx .ef .ebt #ok{height:52px;border-radius:26px;font-size:16px;font-weight:650;background:var(--am)!important;color:#14203A!important}:host(.claro) .mx .ef .ebt :is(#ec,#dg){color:var(--de);font-size:15px;font-weight:600}:host(.claro) .mx .ef #nb9{color:var(--ap)}
 :host(.claro) .f9-fi li:before,html.claro .f9-fi li:before{background:var(--de)}
