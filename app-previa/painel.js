@@ -263,11 +263,11 @@
   // o gráfico ocupa a altura que sobra na tela; desenhado em pontos de verdade, para a letra não encolher
   function graficoCaroAg3(r) {
     var g = document.querySelector('#ag3-st .st-caro-g'); if (!g) return;
-    var w = g.clientWidth, h = g.clientHeight, s = r.serie, mn = r.min.v, mx = r.max.v, cor = r.recorde === 'menor' ? '#3DDC97' : r.recorde === 'maior' ? '#FF6B6B' : '#E9EDF2';
+    var w = g.clientWidth, h = g.clientHeight, s = r.serie, mn = r.min.v, mx = r.max.v, CL6 = emClaro(), cor = r.recorde === 'menor' ? (CL6 ? '#1FA648' : '#3DDC97') : r.recorde === 'maior' ? (CL6 ? '#F0383E' : '#FF6B6B') : CL6 ? '#0B1F3B' : '#E9EDF2';
     var X = function (k) { return 7 + k / (s.length - 1) * (w - 18); }, Y = function (v) { return h - 30 - (v - mn) / ((mx - mn) || 1) * (h - 60); }, n1 = function (v) { return v.toFixed(1); };
     var pts = [[r.max, -13], [r.min, 25]].filter(function (q) { return q[0].d !== r.d; }).map(function (q) {
       var px = X(s.indexOf(q[0])), py = Y(q[0].v), t = F.num(q[0].v, 3) + ' em ' + dataBR(q[0].d), m = 58;
-      return '<circle cx="' + n1(px) + '" cy="' + n1(py) + '" r="4.5" fill="#0E0F11" stroke="' + cor + '" stroke-width="2"/><text x="' + n1(Math.max(m, Math.min(px, w - m))) + '" y="' + n1(py + q[1]) + '" text-anchor="middle">' + t + '</text>';
+      return '<circle cx="' + n1(px) + '" cy="' + n1(py) + '" r="4.5" fill="' + (CL6 ? '#FFFDF8' : '#0E0F11') + '" stroke="' + cor + '" stroke-width="2"/><text x="' + n1(Math.max(m, Math.min(px, w - m))) + '" y="' + n1(py + q[1]) + '" text-anchor="middle">' + t + '</text>';
     }).join('');
     // a média tracejada: é dela que o rótulo fala
     var med = '';
@@ -277,7 +277,7 @@
       med = '<line class="st-med" x1="4" x2="' + n1(w - 8) + '" y1="' + n1(yM) + '" y2="' + n1(yM) + '" stroke="#A3A9B0" stroke-width="1.5" stroke-dasharray="4 5"/><text class="st-med-t" x="' + n1(lg.x) + '" y="' + n1(lg.y) + '">média</text>';
     }
     g.innerHTML = '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="Linha do dólar: maior ' + F.num(mx, 3) + ' em ' + dataBR(r.max.d) + ', menor ' + F.num(mn, 3) + ' em ' + dataBR(r.min.d) + (r.recorde ? '' : ', média ' + F.num(r.media, 3)) + '">' + med + '<polyline fill="none" stroke="' + cor + '" stroke-width="2.2" stroke-linejoin="round" points="' + s.map(function (p, k) { return n1(X(k)) + ',' + n1(Y(p.v)); }).join(' ') + '"/>' + pts +
-      '<circle cx="' + n1(X(s.length - 1)) + '" cy="' + n1(Y(r.v)) + '" r="6.5" fill="#4F86FF"/></svg>';
+      '<circle cx="' + n1(X(s.length - 1)) + '" cy="' + n1(Y(r.v)) + '" r="' + (CL6 ? 5 : 6.5) + '" fill="' + (CL6 ? cor : '#4F86FF') + '"/></svg>';
   }
   // 21/12: o robô que grava historico/ano.json atrasa horas (às 19h44 a tela ainda dizia sexta). Em dia útil, depois das
   // 13h, se falta a PTAX de hoje, ela vem do Banco Central pelo servidor (/consulta), só a final, e entra na mesma lista
@@ -1346,18 +1346,19 @@
     // maior ou menor: fica com a que dá menos telas e, no empate, com a mais folgada
     var c = el.querySelector('.st-c'), m = document.createElement('div'); c.appendChild(m);
     var med = function (x) { m.innerHTML = '<div class="st-u">' + x + '</div>'; return m.firstChild.getBoundingClientRect().height; };
-    var alt = c.clientHeight - 30, B = null, pads = foto === 'faixa' ? [126, 112, 36] : foto ? [Math.min(150, Math.max(84, innerHeight * .16)), 84, 56, 36] : [0], PMIN = foto === 'faixa' ? 112 : 36;
-    ['', ' st-justo'].forEach(function (cl) {
-      m.className = 'st-mesa st-mede' + cl; var hCab = med(cab), cap = alt - med(cont) - 6;
+    var CC = emClaro(), alt = c.clientHeight - (CC ? 52 : 30), B = null; if (CC) { foto = false; cont = cab; m.classList.add('st-medec'); if (seta) seta = 66; }
+    var pads = foto === 'faixa' ? [126, 112, 36] : foto ? [Math.min(150, Math.max(84, innerHeight * .16)), 84, 56, 36] : [0], PMIN = foto === 'faixa' ? 112 : 36;
+    (CC ? [''] : ['', ' st-justo']).forEach(function (cl) {
+      m.className = 'st-mesa st-mede' + (CC ? ' st-medec' : '') + cl; var hCab = med(cab), cap = alt - med(cont) - 6;
       pads.forEach(function (pd) { if (foto === 'faixa' && pd < PMIN && B && !B.passa) return; /* a faixa inteira só sai se nem com mais telas o texto couber */ var q = paginarStory(h.u.slice(), alt - pd - hCab - seta, cap - seta, med, cap), so = !q.pg[0].length, l1 = alt - pd - hCab - seta,
           // quanto passa da tela (o aviso do pé não pode empurrar nada para fora); até 5 px cabem na folga da medida
           passa = q.uso.reduce(function (n, x, i) { var p = x - (i ? cap - (i < q.pg.length - 1 ? seta : 0) : l1 + (pd - pads[pads.length - 1])); return Math.max(n, p > 5 ? Math.round(p) : 0); }, 0);
         if (!B || passa < B.passa || (B.passa === passa && (q.pg.length < B.r.pg.length || (q.pg.length === B.r.pg.length && B.so && !so)))) B = { passa: passa, r: q, pad: pd, cl: cl, hCab: hCab, cap: cap, so: so }; });
     });
-    m.className = 'st-mesa st-mede' + B.cl;
+    m.className = 'st-mesa st-mede' + (CC ? ' st-medec' : '') + B.cl;
     // dólar na hora e Meu objetivo: na última tela, se couberem; senão na primeira (nunca abrem tela nova)
     var r = B.r, pad = B.pad, livre = r.pg.map(function (l, i) { return (i ? B.cap : alt - pad - B.hCab) - (i < r.pg.length - 1 ? seta : 0) - r.uso[i]; }), z = r.pg.length - 1, folga = foto ? Math.max(0, pad - PMIN) : 0;
-    h.extra.slice().sort(function (a, b) { return (b.obj ? 1 : 0) - (a.obj ? 1 : 0); }).forEach(function (e) { e.a = med(e.h); e.em = livre[z] + (z ? 0 : folga) >= e.a ? z : livre[0] + folga >= e.a ? 0 : -1; if (e.em >= 0) livre[e.em] -= e.a; });
+    h.extra.slice().sort(function (a, b) { return (b.obj ? 1 : 0) - (a.obj ? 1 : 0); }).forEach(function (e) { e.a = med(e.obj && CC ? objC(1) : e.h) + (CC ? e.obj ? 16 : 42 : 0); e.em = livre[z] + (z ? 0 : folga) >= e.a ? z : livre[0] + folga >= e.a ? 0 : -1; if (e.em >= 0) livre[e.em] -= e.a; });
     if (livre[0] < 0) pad = Math.max(36, pad + livre[0]);
     c.removeChild(m);
     if (!comObj && h.extra.some(function (e) { return e.obj && e.em < 0; })) return paginasMesaAg3(k, el, foto, seta, true);
@@ -1379,7 +1380,8 @@
     var corpo = '', fala = '', bts = '', foto = null, pgs = null, np = 1, pg = 0;
     if (ehM && !s.midia && !s.analise) {
       // as telas do assunto são medidas dentro do Story, com o pé do mesmo tamanho; st.pg = -1 é "a última" (voltando do seguinte)
-      foto = fotoStoryAg3(s.chave); st.el.innerHTML = '<div class="st-topo"><div class="st-barras"><i></i></div><div class="st-rot"><span>Notícias</span></div></div><div class="st-c"></div><div class="st-pe"><div class="st-fala"><span class="st-spot"></span><p>' + FALA_MAIOR + '</p></div><div class="st-bts"><button type="button" class="st-bt">Enviar</button></div></div>';
+      var semFala = emClaro() && st.i && !(st.i === nm - 1 && na);
+      foto = fotoStoryAg3(s.chave); st.el.innerHTML = '<div class="st-topo"><div class="st-barras"><i></i></div><div class="st-rot"><span>Notícias</span></div></div><div class="st-c"></div><div class="st-pe"><div class="st-fala"' + (semFala ? ' hidden' : '') + '><span class="st-spot"></span><p>' + FALA_MAIOR + '</p></div><div class="st-bts"><button type="button" class="st-bt">Enviar</button></div></div>';
       pgs = paginasMesaAg3(s.chave, st.el, foto && foto.url ? (foto.faixa ? 'faixa' : true) : false);
       // 21/12 (Diego): seta nas telas que continuam. Ela ocupa 28 px no pé, e só a última tela, sem seta, usa a altura toda
       if (pgs.length > 1) pgs = paginasMesaAg3(s.chave, st.el, foto && foto.url ? (foto.faixa ? 'faixa' : true) : false, 28);
@@ -1412,7 +1414,7 @@
       fala = e.atrasado ? 'Passou da hora e o resultado ainda não chegou. Quando chegar, eu conto em Notícias.' : e.fecha ? 'Às 17h eu conto como foi o dia.' : 'É isso que vem por aí.';
       bts = '<button type="button" class="st-bt st-claro" data-st-agenda>Ver a Agenda</button><button type="button" class="st-bt" data-st-fechar>Fechar</button>';
     }
-    corpo = telaUSD(corpo);
+    corpo = telaUSD(corpo); if (emClaro()) { if (!foto || !foto.url || foto.faixa) foto = { url: ehM ? s.chave ? (fotoDaChave(s.chave) || {}).url : fotoBanco('expectativa', 'audio').url : ehC ? 'imagens/atalho-nota.jpg' : fotoAgendaC(s.ev) }; corpo = storyC(corpo, { mais: pg > 0, falta: pg < np - 1 ? pgs[pg + 1].saber ? 'O que é e por que importa' : 'Continuar lendo' : '' }); if (ehM && st.i && !(st.i === nm - 1 && na)) fala = ''; bts = bts.replace(/data-st-enviar>Enviar/g, 'data-st-enviar>' + SpotClaro.k('env', 20) + 'Enviar'); rotM = rotM.replace(' · ', ', ').replace(', vista', '').replace('Dólar no ano', 'O dólar no ano'); rotA = rotA.replace(' · ', ', '); }
     if (matchMedia('(hover:hover) and (pointer:fine)').matches) fala = fala.replace('toque no X ou deslize para baixo', 'clique no X ou fora do cartão').replace(' Para pular o assunto, deslize para o lado.', '').replace(/\bToque\b/g, 'Clique');
     var fu = document.getElementById('ag3-fundo'); if (fu) { if (foto && foto.url) fu.firstChild.style.backgroundImage = 'url("' + foto.url + '")'; else if (!pg) fu.firstChild.style.backgroundImage = ''; fu.children[1].disabled = !st.i && !st.pg; }
     var fundoFx = !!(foto && foto.faixa) && (pgs ? pgs[pg].pad < 100 : innerHeight < 700);
@@ -1420,12 +1422,13 @@
     st.el.classList.toggle('st-com-foto', foto && foto.url ? (foto.faixa ? 'faixa' : true) : false);
     st.el.innerHTML = (foto && foto.url ? '<div class="st-foto' + (foto.faixa ? ' st-faixa' + (fundoFx ? ' st-faixa-fundo' : '') : '') + '" aria-hidden="true" style="background-image:url(&quot;' + esc(foto.url) + '&quot;)"></div>' : '') + '<div class="st-topo"><div class="st-barras">' + barras + '</div><div class="st-rot"><span>' + esc(rotM) + '</span><span>' + esc(rotA) + '</span></div>' +
       '<button type="button" class="st-x" data-st-fechar aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
-      '<div class="st-c">' + corpo + '</div><div class="st-pe">' + (pg < np - 1 ? SETA_ST : '') + '<div class="st-fala"><span class="st-spot" aria-hidden="true"></span><p>' + esc(fala) + '</p></div><div class="st-bts">' + bts + '</div></div>';
+      '<div class="st-c">' + corpo + '</div><div class="st-pe">' + (pg < np - 1 && !emClaro() ? SETA_ST : '') + '<div class="st-fala"' + (fala ? '' : ' hidden') + '><span class="st-spot" aria-hidden="true"></span><p>' + esc(fala) + '</p></div><div class="st-bts">' + bts + '</div></div>';
     try { var sp = st.el.querySelector('.st-spot'); sp.innerHTML = SpotDesenho.svg('st-'); var sv = sp.querySelector('svg'); SpotDesenho.aplicar(sv, 'st-', { olhos: 'neutral', etiqueta: null, legenda: '' }); } catch (x) {}
         st.el.scrollTop = 0;
     st.el.classList.toggle('st-sem-foto', !!pgs && pg > 0);
     if (ehC) graficoCaroAg3(s.caro.leitura);
-    if (pgs && foto) st.el.querySelector('.st-c').style.paddingTop = 20 + pgs[pg].pad + 'px';
+    if (emClaro()) medeStoryC(st.el);
+    if (pgs && foto && !emClaro()) st.el.querySelector('.st-c').style.paddingTop = 20 + pgs[pg].pad + 'px';
   }
   // "Ver no gráfico" (Diego): fecha os Stories e mostra o ponto do item no gráfico da Agora
   function piscarPontoAg3(id, midia) {
@@ -1445,6 +1448,8 @@
     if (!ST_AG3 || !e.target.closest || !e.target.closest('#ag3-st')) return;
     var st = ST_AG3, s = st.sl[st.i];
     if (e.target.closest('[data-st-fechar]')) { fecharStoriesAg3(); return; }
+    if (e.target.closest('[data-st-obj]')) { fecharStoriesAg3(); if (estado.aba !== 'agora') irPara('agora'); setTimeout(function () { if (AG5_API) AG5_API.objetivo(); }, 320); return; }
+    if (e.target.closest('[data-st-segue]')) { passarStoryAg3(1); return; }
     if (e.target.closest('[data-st-agenda]')) { fecharStoriesAg3(); var tv = document.getElementById('t-vem'); if (tv) tv.click(); return; }
     if (e.target.closest('[data-st-ouvir]')) { if (s && s.midia) { var m = s.midia; verNovidade('diego:audio:' + (m.a.id || m.a.url), 'diego:audio:' + (m.a.id || m.a.url)); ouvirAudio({ url: m.a.url, titulo: m.titulo, em: m.em, dur: m.a.duracaoSeg }); } return; }
     if (e.target.closest('[data-st-grafico]') && s && s.midia) { var idM = s.midia.id; fecharStoriesAg3(); if (estado.aba !== 'agora') irPara('agora'); setTimeout(function () { piscarPontoAg3(idM, true); }, 120); return; }
@@ -4880,6 +4885,59 @@
     fr = String(fr || '').trim(); if (!fr) return ['', '']; var m = /^(.{12,80}?)(?:[.!?]\s+|;\s+)(\S.*)$/.exec(fr);
     if (!m && fr.length > 62) { var c = fr.slice(0, 66).lastIndexOf(', '); if (c > 28) m = [0, fr.slice(0, c), fr.slice(c + 2)]; }
     return m ? [semPontoFinal(m[1]), maiuscula(m[2])] : [semPontoFinal(fr), ''];
+  }
+  // ---------- os Stories no claro: título em serifa no marinho com a foto, o resto em quadros ----------
+  function fotoAgendaC(e) { try { return e.fecha ? 'imagens/banco/fechamento/02.jpg' : (fotoDoAssunto(e.tit, e.pais) || fotoBanco(tipoDoDado(semEmoji(e.tit || ''), e.pais || ''), 'ag:' + e.tit)).url; } catch (z) { return 'imagens/banco/fechamento/02.jpg'; } }
+  // o objetivo da pessoa, igual ao quadro da Agora
+  function objC(medir) {
+    var h = document.querySelector('#ag5'), c = h && h.shadowRoot && h.shadowRoot.querySelector('#cob'), q = c && c.querySelector('.obn'), z = c && c.querySelector('.z'); if (!q || !z || c.hidden) return '';
+    var tx = function (e, s) { var y = e.querySelector(s); return y ? y.textContent.trim() : ''; }, sm = z.querySelector('small');
+    return '<section class="pc-q pc-ob" role="button" tabindex="0" data-st-obj><span class="qi">' + q.querySelector('.qi').innerHTML + '</span><span class="n-t"><small>' + esc(tx(q, '.a span')) + '</small><b>' + esc(tx(q, '.a b')) + '</b></span><span class="n-v"><b>' + esc(tx(z, 'b')) + '</b>' + (sm ? '<small class="' + (sm.classList.contains('up') ? 'up' : sm.classList.contains('dn') ? 'dn' : '') + '">' + esc(sm.textContent.trim()) + '</small>' : '') + '</span></section>';
+  }
+  function etiC(t) {
+    var m = /^(\S{3})\s+(\d{1,2})\s+(\S{3})\s*·\s*(\S+?)(?:\s*·\s*(.*))?$/.exec(String(t || '').replace(/\s+/g, ' ').trim()); if (!m) return String(t || '').replace(/\s*·\s*/g, ', ');
+    var ms = 'jan fev mar abr mai jun jul ago set out nov dez'.split(' ').indexOf(m[3].toLowerCase()) + 1, hj = hojeBR(), hoje = +hj.slice(8) === +m[2] && +hj.slice(5, 7) === ms;
+    var re = String(m[5] || '').split(/\s*·\s*/).filter(function (x) { return x && !/^(dado|mercado)$/i.test(x); }).join(', '); if (!/^(EUA|Brasil|China|Europa)/.test(re)) re = re.charAt(0).toLowerCase() + re.slice(1); if (/^áudio do Diego/i.test(re)) re = 'na voz do Diego';
+    return (hoje ? 'Hoje' : maiuscula(m[1]) + ', ' + ('0' + m[2]).slice(-2) + '/' + ('0' + ms).slice(-2)) + ', ' + m[4].replace(/h00$/, 'h') + (re ? ', ' + re : '');
+  }
+  function storyC(html, o) {
+    var x = document.createElement('div'); x.innerHTML = html; var raiz = x.firstElementChild, eti = raiz.querySelector('.st-eti'), h3 = raiz.querySelector(':scope>h3,.st-ag-h h3'), ls = [], p = '', a = '', out = [], pe = [], q = null, fd = raiz.querySelector('.st-fd'), ag = raiz.classList.contains('st-ag');
+    var pais = eti && /(zona do euro|EUA|China|Brasil|Alemanha)/i.test(eti.textContent), tit = h3 ? h3.textContent : '', rot = eti ? eti.textContent : '';
+    if (ag) { rot = rot.replace(/^Agenda\s*·\s*/, ''); var ho = fd.querySelector('span').textContent, dd = fd.querySelector('b').textContent; rot = maiuscula(dd) + ', às ' + ho + (/aguardando/i.test(rot) ? ', aguardando o resultado' : ''); }
+    else if (raiz.classList.contains('st-cont')) { rot = eti.firstChild.textContent; tit = ''; }
+    else rot = etiC(rot);
+    if (eti) eti.remove(); if (ag) raiz.querySelector('.st-ag-h').remove(); else if (h3) h3.remove();
+    var us = [].slice.call((raiz.querySelector(':scope>.st-meio') || raiz).children), cont = raiz.classList.contains('st-cont'), caro = raiz.classList.contains('st-caro'), novo = function () { q = document.createElement('section'); q.className = 'pc-q'; out.push(q); return q; };
+    if (cont) us.sort(function (a, b) { return !!b.querySelector('.st-saber') - !!a.querySelector('.st-saber'); });
+    if (caro) us.sort(function (a, b) { return a.matches('.st-caro-g') && b.matches('.st-nums') ? 1 : b.matches('.st-caro-g') && a.matches('.st-nums') ? -1 : 0; });
+    us.forEach(function (u, i) {
+      var f = u.firstElementChild;
+      if (u.classList.contains('st-obj') || u.querySelector('.st-obj') || u.matches('.ag3-obj')) { var ob = objC(); if (ob) out.push(ob); q = null; return; }
+      if (u.matches('.st-fonte') || (f && f.matches('.st-fonte'))) { pe.push(u.textContent); return; }
+      if (u.matches('.st-caro-g')) { (q || novo()).appendChild(u); return; }
+      if (u.matches('.st-caro-n,.st-caro-a')) { if (u.matches('.st-caro-a')) p = u.innerHTML; else a = u.innerHTML; return; }
+      var sab = f && f.matches('.st-saber') ? f : null;
+      if (sab) { var hs = sab.querySelector('h3'), fio = sab.querySelector(':scope>i'); if (!tit && !out.length && hs) { tit = hs.textContent; hs.remove(); } else if (hs) { var h4 = document.createElement('h4'); h4.innerHTML = hs.innerHTML; hs.replaceWith(h4); }
+        novo(); while (sab.firstChild && sab.firstChild !== fio) q.appendChild(sab.firstChild); if (fio) { fio.remove(); novo(); while (sab.firstChild) q.appendChild(sab.firstChild); } q = null; return; }
+      if (!out.length && !p && !q && !cont && (ag ? u.matches('.st-ag-d') : (u.matches('.st-lead') || (f && f.matches('.st-lead,.st-p') && u.children.length === 1))) && u.textContent.length < 190) { p = (f || u).innerHTML; if (ag) p = u.innerHTML; return; }
+      if (u.matches('.st-dol') || (f && f.matches('.st-dol'))) { novo().appendChild(u); q = null; return; }
+      if (u.matches('.st-play,.st-capa')) { novo().appendChild(u); q.classList.add('st-qp'); q = null; return; }
+      if (u.matches('.st-efe') || (f && f.matches('.st-efe'))) { if (!out.length && ag) { p += ' ' + u.innerHTML; return; } if (!p && !cont) { p = (f || u).innerHTML; return; } }
+      (q || novo()).appendChild(u);
+    });
+    if (!tit) { var h1 = out.length && out[0].querySelector && out[0].querySelector('.st-h4'); if (h1) { tit = h1.textContent; var hu = h1.closest('.st-u') || h1; hu.remove(); } else { tit = rot; rot = o.mais ? 'Continuação' : ''; } if (/^hoje$/i.test(tit)) tit = 'O que vem hoje'; }
+    if (caro && raiz.classList.contains('st-media')) { var mc = /^([\d,]+%) (acima|abaixo) da média[^,]*? e (.+)$/.exec(p.replace(/<[^>]+>/g, '').trim()); rot = 'O dólar está caro ou barato?'; tit = mc ? 'Está ' + mc[1] + ' ' + mc[2] + ' da média do ano' : a.replace(/<[^>]+>/g, ''); a = ''; if (mc) p = 'E ' + mc[3] + '. PTAX, do Banco Central.'; }
+    var limpaC = function (t) { t = semPontoFinal(t).replace(/\s*·\s*(resultado|expectativa)\s*$/i, ''); return t.replace(/^(zona do euro|eua|estados unidos|brasil|china|alemanha)\s*[:·]\s*(.)/i, function (z, b, c) { return pais || raiz.classList.contains('st-cont') ? c.toUpperCase() : z; }); };
+    tit = limpaC(tit); if (raiz.classList.contains('st-cont')) rot = limpaC(rot);
+    var h = out.map(function (s) { if (typeof s === 'string') return s; s.querySelectorAll('.st-dol small,.st-nums small').forEach(function (m) { m.textContent = maiuscula(m.textContent.replace(/h00\b/, 'h')); }); return s.outerHTML; }).join('');
+    if (ag && !/pc-ob/.test(h)) { var ob2 = objC(); if (ob2) h = ob2 + h; }
+    return '<div class="stc"><div class="stc-ar"></div><header class="stc-h"><small>' + esc(rot) + '</small><h3>' + esc(tit) + '</h3>' + (a ? '<b class="stc-n">' + a + '</b>' : '') + (p ? '<p>' + p + '</p>' : '') + '</header>' + h + (o.falta ? '<section class="pc-q li"><button type="button" class="n-li" data-st-segue><span class="n-i">' + qiC('livro') + '</span><span class="n-t"><b>' + o.falta + '</b></span>' + SETA_N + '</button></section>' : '') + (pe.length ? '<p class="stc-f">' + esc(pe.join(' ')) + '</p>' : '') + '</div>';
+  }
+  // o marinho com a foto termina por trás do primeiro quadro
+  function medeStoryC(el) {
+    var f = el.querySelector('.st-foto'), q = el.querySelector('.stc .pc-q'), h = el.querySelector('.stc-h'), c = el.querySelector('.st-c'), ar = el.querySelector('.stc-ar'); if (!f || !h) return;
+    var sobra = c.clientHeight - el.querySelector('.stc').offsetHeight; ar.style.height = Math.max(6, Math.min(innerHeight * .2, sobra * .62)) + 'px';
+    var y = q ? q.getBoundingClientRect().top + Math.min(q.offsetHeight * .5, 110) : h.getBoundingClientRect().bottom + 34; f.style.height = Math.round(y - el.getBoundingClientRect().top) + 'px';
   }
   function renderNoticiasC(d) {
     var p = $('#p-mesa'), dm = diasDaMesaAg3(d), dias = dm.dias, dia = dm.dia, hj = dia === hojeBR(), i = dias.map(function (x) { return x.data; }).indexOf(dia), nv = function (k) { return hj ? novoN(k) : ''; }, D = diaC(dia);
