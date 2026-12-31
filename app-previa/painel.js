@@ -3123,7 +3123,7 @@
   function diaExtenso(data) { var dt = new Date(data + 'T12:00:00-03:00'); return SEMANA_LONGA[dt.getUTCDay()] + ', ' + (+data.slice(8, 10)) + ' de ' + MESES_LONGOS[+data.slice(5, 7) - 1]; }
   function periodoExtenso(a, b) { var ma = +a.slice(5, 7), mb = +b.slice(5, 7); return (+a.slice(8, 10)) + (ma !== mb ? ' de ' + MESES_LONGOS[ma - 1] : '') + ' a ' + (+b.slice(8, 10)) + ' de ' + MESES_LONGOS[mb - 1]; }
   // telas novas escrevem USD (Diego); os textos compartilhados continuam com US$
-  function telaUSD(h) { return AG5 ? String(h).replace(/US\$/g, 'USD') : h; }
+  function telaUSD(h) { return AG5 && !emClaro() ? String(h).replace(/US\$/g, 'USD') : h; }
   // o que o Diego publicou naquele dia. Em feriado o diego.json traz só o aviso do feriado: ele se soma ao último pregão, sem apagar
   function diegoDoDia(data) {
     var g = data === hojeData(estado.dados) ? estado.dados.diego : null, h = EXTRA.diegoDias[data] || null;
@@ -4798,6 +4798,7 @@
     return telaUSD(alto + html) + (falta ? '<p class="n-ap n-falta">' + falta + '</p>' : '');
   }
   function renderAgendaN(d) {
+    if (emClaro()) return renderAgendaC(d);
     var p = $('#p-vem'), c = !!estado.agCal; document.body.classList.toggle('ag-cal', c && estado.aba === 'vem'); var env = !c && textoAgendaN();
     var html = '<h1 class="sr">Agenda</h1><div class="n-cht"><div class="n-seg" role="tablist" aria-label="Agenda">' + ['Próximos', 'Calendário'].map(function (t, i) { return '<button type="button" role="tab" data-ag-cal="' + i + '" aria-selected="' + (c === !!i) + '">' + t + '</button>'; }).join('') + '</div>' + (env ? '<button type="button" class="n-env" data-ag-enviar aria-label="Enviar a agenda de hoje">' + ENV_N + '</button>' : '') + '</div>';
     if (c) { // o calendário não é refeito a cada cotação nova, para não perder o mês nem o dedo de quem está nele
@@ -4826,15 +4827,120 @@
     return linhaN({ i: banN(it.pais), t: esc(it.nome), s: esc(s), v: v ? (/^</.test(v) ? v : esc(v)) : '', w: w, f: 0 });
   }
   function renderCotacoesN(d, fe, te, datas, hj) {
+    if (emClaro()) return renderCotacoesC(d, fe, te, datas, hj);
+    $('#p-consulta').innerHTML = '<div class="n-pg">' + telaUSD(topoN('Cotações', '', 1) + blocoAviso(d) + corpoCotacoesN(d, fe, te, datas, hj) + RODAPE) + '</div>';
+  }
+  function corpoCotacoesN(d, fe, te, datas, hj) {
     var vis = te.itens.filter(visivel).map(radarVivo), vivo = vis.some(function (x) { return x.detalhe === 'Agora'; }), h0 = vis.map(function (x) { return /^às (\d{1,2}h\d*)/i.exec(x.detalhe || ''); }).filter(Boolean)[0];
-    var html = topoN('Cotações', '', 1) + blocoAviso(d) + '<div class="n-dois"><div>' + secN('Fechamento', '').replace('</h2>', seletorData(datas, fe.data, hj) + '</h2>') + (fe.aviso ? '<p class="n-ap">' + esc(fe.aviso) + '</p>' : '') + fe.itens.filter(visivel).map(function (it) { return cotacaoN(it); }).join('') +
+    var html = '<div class="n-dois"><div>' + secN('Fechamento', '').replace('</h2>', seletorData(datas, fe.data, hj) + '</h2>') + (fe.aviso ? '<p class="n-ap">' + esc(fe.aviso) + '</p>' : '') + fe.itens.filter(visivel).map(function (it) { return cotacaoN(it); }).join('') +
       '</div><div>' + secN('No radar', vivo ? 'agora' : h0 ? 'às ' + h0[1] : 'hoje cedo').replace('<h2', '<h2 id="termometros"') + vis.filter(function (x) { return x.grupo === 'agenda'; }).concat(vis.filter(function (x) { return x.grupo !== 'agenda'; })).map(function (it) { return cotacaoN(it, 1); }).join('');
     var JR = jurosAtuais(), ds = function (o) { return o && o.desde ? 'Desde ' + o.desde.slice(8, 10) + '/' + o.desde.slice(5, 7) + '/' + o.desde.slice(0, 4) : 'Taxa atual'; }, J = EXTRA.juros || {};
     html += secN('Juros', 'ao ano').replace('<h2', '<h2 id="juros"') + linhaN({ i: banN('BR'), t: 'Selic', s: ds(J.selic), v: esc(JR.selic), f: 0 }) + linhaN({ i: banN('US'), t: 'Fed', s: ds(J.fed), v: esc(JR.fed), f: 0 }) + '</div></div>';
     if (fe.itens.some(function (it) { return it.minima != null; })) html += '<p class="n-ap n-pe">Mínima e máxima vêm das cotações registradas com horário. Entre um ponto e outro o dólar pode ter ido mais longe.</p>';
-    $('#p-consulta').innerHTML = '<div class="n-pg">' + telaUSD(html + RODAPE) + '</div>';
+    return html;
+  }
+  // ---------- 31/12: as mesmas três telas no visual claro (layout novo, aprovado pelo Diego) ----------
+  // O conteúdo é o mesmo; muda a roupa: alto marinho com a foto e a manchete, e as listas em quadros claros.
+  function emClaro() { return document.documentElement.classList.contains('claro') && !!window.SpotClaro; }
+  function qiC(k) { return SpotClaro.qi(k); }
+  function altoC(o) { // o: t título, vo voltar, dir o que fica ao lado do título, seg embaixo dele, foto, r rótulo, a frase grande, h manchete, p texto, b botões
+    return '<div class="pc-gv' + (o.foto ? ' im' : '') + '" aria-hidden="true">' + SpotClaro.LINHAS(430, 640) + (o.foto ? '<i style="background-image:url(&quot;' + esc(o.foto) + '&quot;)"></i>' : '') + '</div>' +
+      '<header class="pc-cab">' + (o.vo ? '<button type="button" class="n-vt" data-sub-volta aria-label="Voltar">' + SpotClaro.k('vo', 28) + '</button>' : '') + '<h1>' + o.t + '</h1>' + (o.dir || '') + '<span class="pc-sp" id="pc-sp"></span></header>' + (o.seg || '') +
+      (o.h ? '<section class="pc-nt' + (o.foto ? ' im' : '') + '"><i class="rib" aria-hidden="true"></i>' + (o.r ? '<small>' + o.r + '</small>' : '') + (o.a ? '<b class="a">' + o.a + '</b>' : '') + '<h2>' + o.h + '</h2>' + (o.v || '') + (o.p ? '<p>' + o.p + '</p>' : '') + (o.b ? '<div class="pc-bts">' + o.b + '</div>' : '') + '</section>' : '');
+  }
+  var FIM_C = function (cot) { return '<section class="pc-q li">' + (cot ? linhaN({ i: qiC('cot'), t: 'Cotações', a: 'data-ir-consulta' }) : '') + linhaN({ i: '<img src="imagens/diego.jpg" alt="">', t: 'Falar com a Mesa', a: 'data-quem' }) + '</section>' + LEG_C(); };
+  function LEG_C() { return '<p class="pc-leg">Conteúdo informativo. Não constitui recomendação de investimento. O app não negocia ativos.</p>'; }
+  // título de parte + linhas soltas viram título + quadro
+  function quadrosC(html) {
+    var x = document.createElement('div'), o = document.createElement('div'), q = null; x.innerHTML = html;
+    [].slice.call(x.childNodes).forEach(function (n) {
+      if (n.nodeType !== 1) return;
+      if (n.matches('.n-li')) { if (!q) { q = document.createElement('section'); q.className = 'pc-q li'; o.appendChild(q); } q.appendChild(n); return; }
+      q = null; if (n.matches('.n-sec')) n.className = 'pc-se'; o.appendChild(n);
+    });
+    return o.innerHTML;
+  }
+  function telaC(p, html) {
+    var rl = $('#rolagem'), y0 = rl && !p.hidden ? rl.scrollTop : 0; p.innerHTML = '<div class="n-pg pc">' + html + '</div>'; if (y0) rl.scrollTop = y0; medeAltoC(p); if (spot) colocarSpot();
+  }
+  // o marinho termina por trás do primeiro quadro, seja qual for o tamanho da manchete
+  function medeAltoC(p) {
+    var pc = p.querySelector('.pc'), gv = pc && pc.querySelector('.pc-gv'), q = pc && pc.querySelector('.pc-q'); if (!gv || !pc.offsetHeight) return;
+    var y = pc.getBoundingClientRect().top; gv.style.height = Math.round((q ? q.getBoundingClientRect().top + Math.min(q.offsetHeight * .5, 150) : y + 320) - y) + 'px';
+    var se = pc.querySelector('.pc-se'); if (se) se.classList.toggle('nm', se.getBoundingClientRect().top - y < gv.offsetHeight - 20);
+  }
+  // ligou ou desligou o claro (rotação, tela larga): as abas são refeitas com a roupa certa
+  window.addEventListener('spot-claro', function () { document.querySelectorAll('.n-cal').forEach(function (c) { c.remove(); }); if (estado.dados) { if (!estado.agCal) $('#p-vem').innerHTML = ''; redesenha(); if (spot) colocarSpot(); } });
+  window.addEventListener('resize', function () { if (emClaro()) document.querySelectorAll('.pane:not([hidden])').forEach(medeAltoC); });
+  function btC(i, t, a, c) { return '<button type="button" class="pc-bt' + (c ? ' ' + c : '') + '" ' + a + '>' + (i ? SpotClaro.k(i, 20) : '') + t + '</button>'; }
+  function doEsperado(w) { return !w ? '' : w === 'em linha' ? 'como o esperado' : w + ' do esperado'; }
+  function diaC(dia) { var pp = F.partesBR(dia + 'T12:00:00-03:00'); return { cheio: maiuscula(pp.weekday.replace('-feira', '')), curto: dia.slice(8, 10) + '/' + dia.slice(5, 7), em: (/^(s[áa]b|dom)/i.test(pp.weekday) ? 'No ' : 'Na ') + pp.weekday.replace('-feira', '').toLowerCase() }; }
+  // a frase inteira do fechamento vira manchete curta e apoio: corta no ponto, no ponto e vírgula ou na última vírgula
+  function partesC(fr) {
+    fr = String(fr || '').trim(); if (!fr) return ['', '']; var m = /^(.{12,80}?)(?:[.!?]\s+|;\s+)(\S.*)$/.exec(fr);
+    if (!m && fr.length > 62) { var c = fr.slice(0, 66).lastIndexOf(', '); if (c > 28) m = [0, fr.slice(0, c), fr.slice(c + 2)]; }
+    return m ? [semPontoFinal(m[1]), maiuscula(m[2])] : [semPontoFinal(fr), ''];
+  }
+  function renderNoticiasC(d) {
+    var p = $('#p-mesa'), dm = diasDaMesaAg3(d), dias = dm.dias, dia = dm.dia, hj = dia === hojeBR(), i = dias.map(function (x) { return x.data; }).indexOf(dia), nv = function (k) { return hj ? novoN(k) : ''; }, D = diaC(dia);
+    var its = itensN(d, dia), alto = altoN(d, dia, its), at = function (it) { return 'data-ag3-st="' + esc(it.y.chave) + '" data-ag3-dia="' + dia + '" data-mesa-item="' + esc(it.y.chave) + '"'; };
+    var seta = function (x, ic, r) { return '<button type="button" data-mesa-ir="' + (x ? x.data : '') + '"' + (x ? '' : ' disabled') + ' aria-label="' + r + '">' + SpotClaro.k(ic, 16) + '</button>'; };
+    var o = { t: 'Notícias', dir: '<span class="n-dia">' + seta(dias[i + 1], 'vo', 'Dia anterior') + '<b>' + (hj ? 'Hoje' : D.cheio) + ', ' + D.curto + '</b>' + seta(dias[i - 1], 'ir', 'Próximo dia') + '</span>' }, q = '';
+    if (alto) {
+      var it0 = alto.it, fc = alto.fc, ev = alto.ev, ft = null; try { ft = fotoDaChave(it0.y.chave); } catch (z) {} o.foto = (ft && ft.url) || 'imagens/atalho-nota.jpg';
+      if (fc) {
+        var fr = fraseFechamento(it0.ln.t), mc = partesC(fr), sobe = fc.cor === 'up', cai = fc.cor === 'dn';
+        o.a = 'O dólar ' + (hj ? 'hoje ' : '') + (sobe || cai ? 'fechou em <em class="' + (sobe ? 'U">ALTA' : 'D">QUEDA') + '</em>' : 'fechou <em>ESTÁVEL</em>');
+        o.h = esc(mc[0] || 'Fechou em R$ ' + String(fc.cotacao).replace(/^R\$\s*/, '')); o.p = esc(mc[1]);
+        q = '<section class="pc-q"><div class="pc-d3"><div><small>Fechou em</small><b>' + esc(fc.cotacao) + '</b></div>' + (fc.ontem ? '<div><small>Na véspera</small><b>' + esc(fc.ontem) + '</b></div>' : '') + '<div><small>Variação</small><b class="' + fc.cor + '">' + esc(triVar(fc.num, fc.cor)) + '</b></div></div><div class="pc-bts">' + btC('livro', 'Ler o fechamento', at(it0)) + '</div></section>';
+      } else if (ev) {
+        o.r = 'Destaque do dia, às ' + esc(horaN(it0.y.em)); o.h = esc(it0.t); o.p = [it0.v ? '<b>' + esc(it0.v) + (it0.w ? ', ' + doEsperado(it0.w) : '') + '.</b>' : '', esc(apoioN(it0))].filter(Boolean).join(' '); o.b = btC('', 'Ver o resultado', at(it0), 'ca');
+      } else {
+        var ed = String(expectativaDoTexto(it0.ln.t.texto).destaque || '').replace(/^(brasil|eua|estados unidos|zona do euro|china)\s*·\s*(.)/i, function (z, a, l) { return l.toUpperCase(); }), m = /^(\d{1,2}h\d{0,2})\s*·\s*(.+)$/.exec(ed);
+        o.r = m ? 'Destaque do dia, às ' + esc(m[1].replace(/h00$/, 'h')) : 'Abertura, às ' + esc(horaN(it0.y.em)); o.h = esc(m ? semPontoFinal(m[2]) : ed ? semPontoFinal(ed) : 'O que esperar do dólar hoje'); o.b = btC('', m || ed ? 'Ver o que esperar' : 'Ver a expectativa', at(it0), 'ca');
+      }
+    } else { o.r = hj ? 'Hoje' : D.cheio + ', ' + D.curto; o.h = hj ? 'As notícias de hoje ainda não saíram' : 'Nada publicado neste dia'; if (hj) { o.p = 'O que vem está na Agenda.'; o.b = btC('agenda', 'Ver a Agenda', 'data-ir="vem"', 'ca'); } }
+    // hoje, o áudio mais novo mora no botão Abertura ou Fechamento da barra; os outros e os vídeos ficam na lista
+    var audios = its.filter(function (it) { return it.y.midia && !it.y.midia.v; }).sort(function (a, b) { return new Date(b.y.midia.em) - new Date(a.y.midia.em); }), lin = its.filter(function (it) { return !(alto && it === alto.it) && !(hj && it === audios[0]); }).sort(function (a, b) { return !!b.y.midia - !!a.y.midia || new Date(b.y.em || 0) - new Date(a.y.em || 0); });
+    var L = lin.map(function (it) {
+      var m = it.y.midia; if (m) return linhaN({ c: 'n-md', i: '<img src="' + esc(m.capa || 'imagens/diego.jpg') + '" alt="">', t: nv('md:' + m.id) + esc(it.t), s: (m.v ? 'Vídeo do Diego' : 'Áudio do Diego') + (m.dur ? ', ' + esc(m.dur) : ''), f: '<span class="pc-bt az">' + SpotClaro.TRI(13) + (m.v ? 'Ver' : 'Ouvir') + '</span>', a: 'data-midia="' + esc(m.id) + '"' });
+      var pa = it.ev && it.ev.pais, dot = nv(it.y.chave), T = it.ln.t && it.ln.t.tipo, hr = it.y.em ? (/^1h/.test(horaDe(it.y.em)) ? 'à ' : 'às ') + horaN(it.y.em) : '';
+      return linhaN({ c: dot ? 'n-nv' : '', i: pa ? banN(pa) : qiC(T === 'vies' ? 'cent' : it.ln.exp ? 'agora' : it.ln.t ? 'chat' : 'news'), t: dot + esc(it.t), s: esc([hr, it.ev ? '' : it.ln.t ? 'da Mesa' : it.ln.tag].filter(Boolean).join(', ')), v: esc(it.v), w: doEsperado(it.w), a: at(it) });
+    }).join('');
+    telaC(p, altoC(o) + q + (lin.length ? '<h2 class="pc-se">' + (hj ? 'Hoje' : D.em) + '<small>' + lin.length + (lin.length === 1 ? ' notícia' : ' notícias') + '</small></h2><section class="pc-q li">' + L + '</section>' : '') + FIM_C(1));
+  }
+  function folhinhaC(iso) { return '<span class="pc-fl"><small>' + 'jan fev mar abr mai jun jul ago set out nov dez'.split(' ')[+iso.slice(5, 7) - 1] + '</small><b>' + +iso.slice(8) + '</b><i>' + diaSemana(iso) + '</i></span>'; }
+  function renderAgendaC(d) {
+    var p = $('#p-vem'), c = !!estado.agCal; document.body.classList.toggle('ag-cal', c && estado.aba === 'vem');
+    var seg = '<div class="n-cht"><div class="n-seg" role="tablist" aria-label="Agenda">' + ['Próximos', 'Calendário'].map(function (t, i) { return '<button type="button" role="tab" data-ag-cal="' + i + '" aria-selected="' + (c === !!i) + '">' + t + '</button>'; }).join('') + '</div>' + (!c && textoAgendaN() ? '<button type="button" class="n-env" data-ag-enviar aria-label="Enviar a agenda de hoje">' + SpotClaro.k('env', 22) + '</button>' : '') + '</div>';
+    if (c) {
+      var oc = ponteAg5.opcCal && ponteAg5.opcCal(), kc = oc && 'c' + oc.hoje + '|' + (estado.agCalV || 0); if (!oc || (p.querySelector('.n-cal') && p.dataset.cal === kc)) return;
+      p.innerHTML = '<div class="n-pg pc">' + altoC({ t: 'Agenda', seg: seg }) + '<div class="n-cal"></div>' + LEG_C() + '</div>'; SpotCalendario.folha(p.querySelector('.n-cal'), oc); p.dataset.cal = kc;
+      p.querySelector('.pc-gv').style.height = '320px'; if (spot) colocarSpot(); return;
+    }
+    var x = document.createElement('div'); x.innerHTML = corpoAgendaN(d); var a = x.querySelector('.n-qd:not(.n-fer)'), f = x.querySelector('.n-fer'), o = { t: 'Agenda', seg: seg }, q = '';
+    if (a) {
+      var sm = a.querySelector('small'), k = (a.dataset.ag3St || '').replace(/^ev:/, ''), e = (d.agenda || []).filter(function (y) { return String(y.id) === k; })[0], ft = null;
+      try { ft = e && (fotoDoAssunto(e.titulo, e.pais) || fotoBanco(tipoDoDado((e.tipo || '') + ' ' + semEmoji(e.titulo || ''), e.pais || ''), hojeData(d) + ':' + e.id)); } catch (z) {} o.foto = ft && ft.url || 'imagens/banco/fechamento/02.jpg';
+      o.r = sm.innerHTML; o.h = a.querySelector('strong').innerHTML; o.p = a.querySelector('p') ? a.querySelector('p').innerHTML : '';
+      var liga = a.dataset.ag3St ? 'data-ag3-st="' + esc(a.dataset.ag3St) + '" data-ag3-ag="1"' : a.dataset.agDia ? 'data-ag-dia="' + a.dataset.agDia + '"' : ''; if (liga) o.b = btC('', a.dataset.agDia ? 'Ver no calendário' : 'Saber mais', liga, 'ca');
+      a.remove();
+    } else { o.h = 'Nada marcado por enquanto'; o.p = 'As próximas datas aparecem aqui assim que saem.'; }
+    if (f) { var fe = SpotOrdem.feriadoPerto(F.dataISO(agoraRef(d).toISOString())), t = f.querySelectorAll('.n-t>*'); q = '<section class="pc-q li"><button type="button" class="n-li pc-fer" data-ag-dia="' + fe.ini + '">' + folhinhaC(fe.ini) + '<span class="n-t"><b>' + t[1].innerHTML + '</b><small>' + (fe.hoje ? 'Hoje é feriado. ' : '') + t[2].innerHTML + '</small></span>' + bansN(fe.paises) + '</button></section>'; f.remove(); }
+    semZeroC(x); x.querySelectorAll('.n-i>svg.n-ic').forEach(function (g) { g.outerHTML = qiC(g.closest('.n-li').textContent.indexOf('Fechamento') >= 0 ? 'rel' : 'agenda'); });
+    telaC(p, altoC(o) + blocoAviso(d) + q + quadrosC(x.innerHTML) + LEG_C());
+  }
+  // nomes que qualquer pessoa entende, no lugar das siglas
+  var SIMPLES_C = { 'Dólar à vista': 'Dólar', 'PTAX dólar': 'PTAX do dólar', 'PTAX euro': 'PTAX do euro', EWZ: 'Brasil em Nova York', EEM: 'Países emergentes', DXY: 'Dólar no mundo', 'Treasury 10 anos': 'Juros dos EUA, 10 anos', 'Nasdaq futuro': 'Tecnologia nos EUA', 'S&P 500 futuro': 'Bolsa dos EUA' };
+  function semZeroC(x) { x.querySelectorAll('.n-v b').forEach(function (b) { if (/^\d{1,2}h00$/.test(b.textContent)) b.textContent = b.textContent.slice(0, -2); }); }
+  function renderCotacoesC(d, fe, te, datas, hj) {
+    var x = document.createElement('div'); x.innerHTML = corpoCotacoesN(d, fe, te, datas, hj); var h = '';
+    x.querySelectorAll('.n-li').forEach(function (l) { var b = l.querySelector('.n-t b'), s = l.querySelector('.n-t small'), n = SIMPLES_C[b.textContent], v = l.querySelector('.n-v b'); if (n) b.textContent = n; if (n && s) { s.textContent = s.textContent.replace(/^(Dólar no mundo|Juros dos EUA|Bolsa dos EUA|Brasil em Nova York|Emergentes em Nova York)(, )?/, ''); if (!s.textContent) s.remove(); else s.textContent = maiuscula(s.textContent); } if (v) v.textContent = v.textContent.replace(/^(\d),00[–-](\d)/, '$1 a $2').replace(/^(\d,\d\d)[–-]/, '$1 a '); }); x.querySelectorAll('.n-dois>div').forEach(function (c) { h += quadrosC(c.innerHTML); });
+    x.querySelectorAll('.n-pe').forEach(function (c) { h += c.outerHTML; });
+    telaC($('#p-consulta'), altoC({ t: 'Cotações', vo: 1 }) + blocoAviso(d) + h + FIM_C());
   }
   function renderMesa3(d) {
+    if (AG5 && emClaro()) return renderNoticiasC(d);
     if (AG5) return renderNoticiasN(d);
     var p = $('#p-mesa'); if (!p) return;
     var dm = diasDaMesaAg3(d), dias = dm.dias, dia = dm.dia, x = dias.filter(function (y) { return y.data === dia; })[0], s = (x && x.d && x.d.serie) || [];
@@ -5822,6 +5928,7 @@
       if (t) { t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; }
       $('#p-' + a).hidden = !on;
     });
+    if (emClaro()) { medeAltoC($('#p-' + aba)); }
     if (EM_WEB) {
       document.body.classList.toggle('na-sub', !!DENTRO_DO_SPOT[aba]); document.body.classList.toggle('na-vem', aba === 'vem');
       var pn = $('#p-' + aba), vb = pn && pn.querySelector('[data-sub-volta]');
@@ -8671,8 +8778,16 @@
     return !a || a.w !== w || Math.abs(a.h - h) > 140;
   }
   window.SpotMudouDeVerdade = mudouDeVerdade;
+  // 31/12 (layout novo): nas abas claras o $pot mora no alto, à direita, no mesmo lugar da Agora, e não anda pela tela
+  function fixoC() {
+    var on = emClaro() && EM_WEB && !temChrome && estado.aba !== 'agora' && !!document.querySelector('.pane:not([hidden]) .pc-sp'); document.body.classList.toggle('spot-alto', on); if (!on) return false; var b3 = document.querySelector('.ag3-balao'); if (b3) b3.remove();
+    if (spot.el.parentNode !== document.body) document.body.appendChild(spot.el);
+    spot.el.classList.remove('mini', 'guia', 'guia-chega', 'guia-ag', 'guia-pt', 'cobrindo', 'flutua', 'balao-cima'); spot.el.classList.add('solto'); web.guiaEl = null; document.body.classList.remove('spot-solto');
+    var W = innerWidth; spot.el.style.left = W - 20 - 54 + 'px'; spot.el.style.top = '4px'; var v = spot.el.querySelector('[data-chave="volta"]'); if (v) v.hidden = true; return true;
+  }
   function colocarSpot() {
     if (!spot || web.noAr) return;
+    if (fixoC()) return;
     var volta = spot.el.querySelector('[data-chave="volta"]'); if (volta) volta.hidden = !web.pos;
     // com o $pot solto pela tela, a cotação volta a aparecer em número no topo
     document.body.classList.toggle('spot-solto', !!web.pos);
@@ -9196,14 +9311,14 @@
     var v = dec && dec.variacao, sentido = v == null || isNaN(v) ? 'eq' : v > 0.0049 ? 'up' : v < -0.0049 ? 'dn' : 'eq';
     if (CONTA.em) return; // contando para um dado: a antena mostra o relógio
     // 18/12 noite (Diego): na tela simples, com o $pot ao lado da taxa grande, a antena fica com o "$" (sem a placa repetida)
-    var soCifrao = telaSimples() && estado.aba === 'agora' && !!svg.closest('.as-dolar, .as-entenda');
+    var soCifrao = emClaro() || telaSimples() && estado.aba === 'agora' && !!svg.closest('.as-dolar, .as-entenda');
     SpotDesenho.antena(svg, spot.prefixo, !soCifrao && c && c.valor != null ? F.num(c.valor, AG5 ? 3 : c.casas || 3) : '', sentido); // 11/12 (Diego): a taxa continua na cabeça do $pot
   }
   function cicloPlacar() {
     if (!spot || timerPlacar) return;
     var passo = function () {
       var dec = spot.decisao(), svg = spot.el.querySelector('svg.spot-svg');
-      mostrandoPlacar = !mostrandoPlacar && dec && dec.variacao != null;
+      mostrandoPlacar = !emClaro() && !mostrandoPlacar && dec && dec.variacao != null;
       SpotDesenho.placar(svg, spot.prefixo, dec, mostrandoPlacar);
       timerPlacar = setTimeout(passo, mostrandoPlacar ? 5000 : 3500);
     };
