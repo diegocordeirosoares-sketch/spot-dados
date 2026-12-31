@@ -1,35 +1,46 @@
-spot-dados/spot-dados/build/Build/Products/Debug-watchsimulator/SpotRelogio.app/__preview.dylib normal arm64\ x86_64 (in target 'SpotRelogio' from project 'Spot')
+aprocessor[4997:17610] Metadata root: /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Metadata.appintents
+
+ValidateEmbeddedBinary /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Watch/SpotRelogio.app (in target 'Spot' from project 'Spot')
     cd /Users/runner/work/spot-dados/spot-dados/ios
-    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/lipo -create /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-watchsimulator/SpotRelogio.build/Objects-normal/arm64/Binary/__preview.dylib /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-watchsimulator/SpotRelogio.build/Objects-normal/x86_64/Binary/__preview.dylib -output /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-watchsimulator/SpotRelogio.app/__preview.dylib
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Watch/SpotRelogio.app -info-plist-path /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Info.plist
 
-CpResource /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-watchsimulator/SpotRelogio.app/SpotManrope-Regular.ttf /Users/runner/work/spot-dados/spot-dados/ios/Relogio/Fontes/SpotManrope-Regular.ttf (in target 'SpotRelogio' from project 'Spot')
+ValidateEmbeddedBinary /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/PlugIns/SpotWidget.appex (in target 'Spot' from project 'Spot')
     cd /Users/runner/work/spot-dados/spot-dados/ios
-    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/spot-dados/spot-dados/ios/Relogio/Fontes/SpotManrope-Regular.ttf /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-watchsimulator/SpotRelogio.app
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/PlugIns/SpotWidget.appex -info-plist-path /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Info.plist
 
-CpResource /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-watchsimulator/SpotRelogio.app/SpotManrope-Medium.ttf /Users/runner/work/spot-dados/spot-dados/ios/Relogio/Fontes/SpotManrope-Medium.ttf (in target 'SpotRelogio' from project 'Spot')
+AppIntentsSSUTraining (in target 'Spot' from project 'Spot')
     cd /Users/runner/work/spot-dados/spot-dados/ios
-    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/spot-dados/spot-dados/ios/Relogio/Fontes/SpotManrope-Medium.ttf /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-watchsimulator/SpotRelogio.app
+    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Info.plist --temp-dir-path /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/ssu --bundle-id br.com.mesadecambio.spot --product-path /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app --extracted-metadata-path /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Metadata.appintents --metadata-file-list /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/Spot.DependencyMetadataFileList --source-file /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Info.plist --archive-ssu-assets
+2026-12-31 22:16:02.470 appintentsnltrainingprocessor[5045:17717] Parsing options for appintentsnltrainingprocessor
+2026-12-31 22:16:02.471 appintentsnltrainingprocessor[5045:17717] Starting AppIntents SSU YAML Generation
+2026-12-31 22:16:02.501 appintentsnltrainingprocessor[5045:17717] Training 'Quanto está o dólar no ${+applicationName}|Dólar hoje no ${+applicationName}|Cotação do dólar no ${+applicationName}' for pt-BR
+2026-12-31 22:16:02.501 appintentsnltrainingprocessor[5045:17717] Training 'Criar alerta do dólar no ${+applicationName}' for pt-BR
+2026-12-31 22:16:02.501 appintentsnltrainingprocessor[5045:17717] Training Negative Phrases '' for pt-BR
+2026-12-31 22:16:02.501 appintentsnltrainingprocessor[5045:17717] Application name 'SpotSpot' for pt-BR
+2026-12-31 22:16:02.524 appintentsnltrainingprocessor[5045:17717] Generated AppIntents SSU YAML files in file:///Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-iphonesimulator/Spot.build/ssu/
+2026-12-31 22:16:02.526 appintentsnltrainingprocessor[5045:17717] Copied AppIntents SSU YAML files to file:///Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Metadata.appintents/
+Archiving all locales.
+[------------------------------------------------------------] 0% archiving pt-BR[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢] 100% archived pt-BR[🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢🁢] 100% archived 1 locales/Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Metadata.appintents/nlu
+/Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app/Metadata.appintents/nlu/e5a94bafc3ff9515cd20590f390e3b64.version
 
-CpResource /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-watchsimulator/SpotRelogio.app/PrivacyInfo.xcprivacy /Users/runner/work/spot-dados/spot-dados/ios/Relogio/PrivacyInfo.xcprivacy (in target 'SpotRelogio' from project 'Spot')
+
+RegisterExecutionPolicyException /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app (in target 'Spot' from project 'Spot')
     cd /Users/runner/work/spot-dados/spot-dados/ios
-    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/spot-dados/spot-dados/ios/Relogio/PrivacyInfo.xcprivacy /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-watchsimulator/SpotRelogio.app
+    builtin-RegisterExecutionPolicyException /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app
 
-CpResource /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-watchsimulator/SpotRelogio.app/LICENCA-Manrope-OFL.txt /Users/runner/work/spot-dados/spot-dados/ios/Relogio/Fontes/LICENCA-Manrope-OFL.txt (in target 'SpotRelogio' from project 'Spot')
+Validate /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app (in target 'Spot' from project 'Spot')
     cd /Users/runner/work/spot-dados/spot-dados/ios
-    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/spot-dados/spot-dados/ios/Relogio/Fontes/LICENCA-Manrope-OFL.txt /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-watchsimulator/SpotRelogio.app
+    builtin-validationUtility /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app -shallow-bundle -infoplist-subpath Info.plist
 
-Copy /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-watchsimulator/SpotRelogio.app/PlugIns/SpotRelogioWidget.appex /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-watchsimulator/SpotRelogioWidget.appex (in target 'SpotRelogio' from project 'Spot')
+Touch /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app (in target 'Spot' from project 'Spot')
     cd /Users/runner/work/spot-dados/spot-dados/ios
-    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks -remove-static-executable /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-watchsimulator/SpotRelogioWidget.appex /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-watchsimulator/SpotRelogio.app/PlugIns
+    /usr/bin/touch -c /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-iphonesimulator/Spot.app
 
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/spot-dados/spot-dados/build/SDKExplicitPrecompiledModules/os_workgroup-8H3IKRASY6TQ7P8J1J4DS581P.pcm
+PruneExplicitPrecompiledModules /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
 
-SwiftExplicitDependencyGeneratePcm x86_64 /Users/runner/work/spot-dados/spot-dados/build/SDKExplicitPrecompiledModules/Dispatch-AFHE3RQ0NES5GTCPCNDIB2LL9.pcm
+PruneExplicitPrecompiledModules /Users/runner/work/spot-dados/spot-dados/build/SDKExplicitPrecompiledModules
 
-ProcessInfoPlistFile /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-watchsimulator/SpotRelogio.app/Info.plist /Users/runner/work/spot-dados/spot-dados/ios/Relogio/Info.plist (in target 'SpotRelogio' from project 'Spot')
-    cd /Users/runner/work/spot-dados/spot-dados/ios
-    builtin-infoPlistUtility /Users/runner/work/spot-dados/spot-dados/ios/Relogio/Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-watchsimulator/SpotRelogio.app/PkgInfo -expandbuildsettings -format binary -platform watchsimulator -additionalcontentfile /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/Spot.build/Debug-watchsimulator/SpotRelogio.build/assetcatalog_generated_info.plist -scanforprivacyfile /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-watchsimulator/SpotRelogio.app/PlugIns/SpotRelogioWidget.appex -o /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-watchsimulator/SpotRelogio.app/Info.plist
+PruneExplicitPrecompiledModules /Users/runner/work/spot-dados/spot-dados/build/Build/Intermediates.noindex/ExplicitPrecompiledModules
 
-ValidateEmbeddedBinary /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-watchsimulator/SpotRelogio.app/PlugIns/SpotRelogioWidget.appex (in target 'SpotRelogio' from project 'Spot')
-    cd /Users/runner/work/spot-dados/spot-dados/ios
-    /Applications/Xcode_27.3_Release_Candidate.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-watchsimulator/SpotRelogio.app/PlugIns/SpotRelogioWidget.appex -info-plist-path /Users/runner/work/spot-dados/spot-dados/build/Build/Products/Debug-watchsimulator/SpotRelogio.app/Info.plist
+** BUILD SUCCEEDED **
+

@@ -233,7 +233,7 @@ const FOTO = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAAB
     await p.click('[data-as-fin]'); await p.waitForTimeout(200); await p.click('.as-fin-menu [data-as-editar]'); await p.waitForTimeout(700);
     await p.fill('#folha #f-valor', '320.000'); await p.click('#folha #f-ok'); await p.waitForTimeout(600);
     const l = (await lemb()).filter(x => x[0] === 'lembrete' && x[1].lembrete === 'venc-v1')[0];
-    ok(l && l[1].dia === '2027-01-20' && l[1].hora === 9 && /Seu pagamento vence hoje: Pagamento, de US\$ 320 mil/.test(l[1].texto), 'ao salvar a conta, o iPhone marca o aviso do vencimento (dia, 9h, texto): ' + JSON.stringify(l && l[1]));
+    ok(l && l[1].dia === '2027-01-20' && l[1].hora === 9 && /^O seu pagamento lá fora vence hoje\./.test(l[1].texto) && !/US\$|320/.test(l[1].texto), 'ao salvar a conta, o iPhone marca o aviso do vencimento (dia, 9h, texto): ' + JSON.stringify(l && l[1]));
     await ctx.close(); }
   await b.close();
   console.log(falhas ? falhas + ' FALHA(S)' : 'tudo ok'); process.exit(falhas ? 1 : 0);

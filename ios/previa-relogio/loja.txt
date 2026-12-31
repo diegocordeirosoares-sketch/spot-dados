@@ -1,0 +1,4 @@
+** BUILD SUCCEEDED **
+br.com.mesadecambio.spot 1.0.1 1 Array {     1     2 } 
+br.com.mesadecambio.spot.watchkitapp 1.0.1 1 Array {     4 } 
+br.com.mesadecambio.spot.watchkitapp.widget 1.0.1 1 Array {     4 } 
