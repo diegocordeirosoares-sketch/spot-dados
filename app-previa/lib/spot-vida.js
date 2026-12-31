@@ -33,11 +33,17 @@
     svg.classList.add('vida');
     /* 31/12 (Diego: "praticamente estático", "a sombra está imperceptível"): ele flutua devagar o tempo todo e a sombra no chão, agora escura de verdade, encolhe e clareia quando ele sobe.
      * Movimento do próprio navegador (translate e scale), por cima do que as molas fazem: não gasta quadro de JavaScript nem muda o desenho. */
-    var SOBE = 17, CICLO = 3400, flutua = [];
+    var SOBE = 30, BASE = 26, CICLO = 2900, flutua = []; // 2ª volta (Diego: "Quero mais movimento"): sobe o dobro e pende de um lado para o outro enquanto flutua. BASE: parte de um pouco mais baixo, para o cifrão da antena não sair pelo alto da tela
     svg.style.overflow = 'visible'; sombra.setAttribute('fill', '#000'); sombra.setAttribute('ry', '9'); sombra.setAttribute('rx', '86'); sombra.style.opacity = '.62';
     if (corpo.animate) {
-      var laco = { duration: CICLO / 2, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' }, enc = function (k) { return { translate: f1(173 * (1 - k)) + 'px ' + f1(298 * (1 - k) + 9) + 'px', scale: String(k) }; };
-      flutua = [corpo.animate([{ translate: '0px 0px' }, { translate: '0px ' + -SOBE + 'px' }], laco), sombra.animate([Object.assign({ opacity: .68 }, enc(1)), Object.assign({ opacity: .36 }, enc(.74))], laco)];
+      var qc = [], qs = [];
+      for (var i = 0; i <= 24; i++) {
+        var w = i / 24 * 2 * Math.PI, sobe = (1 - Math.cos(w)) / 2, pende = Math.sin(w), a = 4 * pende * Math.PI / 180, enc = 1 - .36 * sobe;
+        // gira em volta do pé (172, 292), sem mudar a origem do desenho
+        qc.push({ translate: f1(6 * pende + 172 - 172 * Math.cos(a) + 292 * Math.sin(a)) + 'px ' + f1(BASE - SOBE * sobe + 292 - 172 * Math.sin(a) - 292 * Math.cos(a)) + 'px', rotate: f1(4 * pende) + 'deg' });
+        qs.push({ opacity: f1(10 * (.7 - .34 * sobe)) / 10, translate: f1(6 * pende + 173 * (1 - enc)) + 'px ' + f1(298 * (1 - enc) + BASE + 8) + 'px', scale: String(enc) });
+      }
+      flutua = [corpo.animate(qc, { duration: CICLO, iterations: Infinity }), sombra.animate(qs, { duration: CICLO, iterations: Infinity })];
     }
     var x = {}, v = {}, alvo = {}; Object.keys(MOLAS).forEach(function (c) { x[c] = v[c] = alvo[c] = 0; }); x.p = alvo.p = 1;
     var quadro = 0, antes = 0, vivo = true, dormindo = false, ocupado = 0, T = [];
@@ -81,7 +87,7 @@
     function pisca(duas) { alvo.p = .08; anda(); depois(95, function () { alvo.p = 1; anda(); if (duas) depois(150, function () { pisca(); }); }); }
     function pula(forca) { v.s += 1.5; anda(); depois(95, function () { v.y += forca || 430; v.s -= 3.2; v.a += 90; anda(); }); }
     var GESTOS = {
-      chega: function () { x.y = 0; x.s = .3; v.s = -2; pula(520); depois(520, pisca); },
+      chega: function () { x.y = 0; x.s = .24; v.s = 0; v.a += 90; depois(110, function () { v.y += 150; anda(); }); anda(); /* sem esticar: o cifrão não pode sair pelo alto da tela */ depois(520, pisca); },
       novidade: function () { pula(520); depois(620, function () { pula(300); }); depois(1150, function () { pisca(true); }); if (raiz.SpotDesenho) SpotDesenho.pulsar(svg, pre); },
       sobe: function () { olha(x.fx, -.9, 1300); v.s -= 2.6; v.a += 70; anda(); },
       desce: function () { olha(x.fx, .95, 1300); v.s += 2.4; v.a -= 50; anda(); },
@@ -95,21 +101,24 @@
     function aVista() { if (document.hidden || !svg.isConnected) return false; var r = svg.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight; }
     function ocioso() {
       clearTimeout(tI); if (!vivo) return; if (svg.isConnected) fora = 0; else if (++fora > 3) { vivo = false; return; } // a tela foi redesenhada: esta cópia acabou
-      tI = setTimeout(ocioso, dormindo ? 3600 : 2300 + Math.random() * 1900);
+      tI = setTimeout(ocioso, dormindo ? 2600 : 1500 + Math.random() * 1200);
       if (!aVista() || Date.now() < ocupado) return; vez++;
       // mercado fechado: as mesmas coisas, com calma (era só respirar, e no feriado ele parecia parado)
-      if (dormindo) { if (vez % 3 === 0) { lado = -lado; olha(lado * .7, .2, 1400); } else if (vez % 3 === 2) { lado = -lado; v.r += lado * 22; v.a += lado * 55; anda(); } else { v.s += .5; pisca(); } return; }
-      if (vez % 4 === 2) { lado = -lado; v.r += lado * 34; v.a += lado * 80; v.s += 1.1; anda(); depois(360, function () { pisca(); }); return; } // balança de leve, um lado de cada vez
+      if (dormindo) { if (vez % 3 === 0) { lado = -lado; olha(lado * .7, .2, 1400); } else if (vez % 3 === 2) { lado = -lado; v.r += lado * 60; v.a += lado * 110; anda(); } else if (vez % 6 === 4) { pula(190); depois(520, function () { pisca(); }); } else { v.s += .8; pisca(); } return; }
+      if (vez % 4 === 2) { lado = -lado; v.r += lado * 75; v.a += lado * 130; v.s += 1.4; anda(); depois(360, function () { pisca(); }); return; } // balança de leve, um lado de cada vez
+      if (vez % 8 === 5) { pula(210); depois(560, function () { pisca(); }); return; } // um pulinho de vez em quando
       if (vez % 4 === 0) { var i = op.interesse && op.interesse(); if (i) { para(i, 1500); return; } olha(Math.random() < .5 ? -.8 : .8, .35, 1200); return; }
       pisca(vez % 5 === 0);
     }
+    function chegou() { if (!vivo || !svg.isConnected) { raiz.removeEventListener('spot-aba', chegou); return; } if (aVista() && svg.getClientRects().length) { ocupado = Date.now() + 1500; GESTOS.chega(); } }
+    raiz.addEventListener('spot-aba', chegou);
     pinta(); ocioso();
     return { olha: function (a, b, ms) { ocupado = Date.now() + 1500; olha(a, b, ms); }, para: function (a, ms) { ocupado = Date.now() + (ms || 1500); para(a, ms); }, gesto: gesto, pisca: pisca,
       // 30/12 (Diego: "não estou conseguindo mover o spot"): na ponta do dedo ele fica no ar, pende para trás e olha para onde vai
       leva: function (vx, vy) { ocupado = Date.now() + 1500; clearTimeout(volta); var l = function (z, m) { return Math.max(-m, Math.min(m, z)); }; alvo.y = 9; alvo.r = l(vx * 16, 15); alvo.ex = alvo.fx = l(vx * 1.6, 1); alvo.ey = alvo.fy = l(vy * 1.6, 1); v.a += l(vx * -40, 50); anda(); },
       pousa: function () { ocupado = Date.now() + 1500; alvo.y = alvo.r = 0; v.y -= 260; olha(0, 0, 0); depois(420, function () { pisca(); }); },
-      dorme: function (s) { if (dormindo !== !!s) vez = 0; dormindo = !!s; flutua.forEach(function (a) { a.playbackRate = dormindo ? .75 : 1; }); }, parado: function () { return !quadro; }, medidas: function () { return Object.assign({}, x); },
-      fim: function () { vivo = false; flutua.forEach(function (a) { a.cancel(); }); cancelAnimationFrame(quadro); clearTimeout(volta); clearTimeout(tI); T.forEach(clearTimeout); } };
+      dorme: function (s) { if (dormindo !== !!s) vez = 0; dormindo = !!s; flutua.forEach(function (a) { a.playbackRate = dormindo ? .85 : 1; }); }, parado: function () { return !quadro; }, medidas: function () { return Object.assign({}, x); },
+      fim: function () { vivo = false; raiz.removeEventListener('spot-aba', chegou); flutua.forEach(function (a) { a.cancel(); }); cancelAnimationFrame(quadro); clearTimeout(volta); clearTimeout(tI); T.forEach(clearTimeout); } };
   }
   /* arrastar com o dedo (30/12): passou de 8 px, ele vem junto; menos que isso é toque. Um risco muito rápido (rolar a tela por cima dele) não vale.
    * op: comeca(), move(dx, dy, vx, vy), solta(valeu) */

@@ -9917,7 +9917,7 @@
       semBalao: !!RODA, aoAvisar: recado,
       aoClicar: function () { if (web.arrastou) { web.arrastou = false; return true; } if (EM_WEB && Date.now() - (web.tocou || 0) < 900) return true; if (RODA) { abrirMenuRoda(); return true; } return false; } });
     // 29/12: o $pot de Notícias e da Agenda ganha a mesma vida; parado, espia a primeira novidade da tela, ou o próximo dado
-    if (EM_WEB && AG5 && window.SpotVida) { VIDA = SpotVida.ligar(spot.el.querySelector('svg'), spot.prefixo, { interesse: function () { var l = document.querySelectorAll(estado.aba === 'vem' ? '#p-vem .n-qd, #p-vem .n-li' : '#p-mesa .nv'), i; for (i = 0; i < l.length; i++) { var b = l[i].getBoundingClientRect(); if (b.width && b.top > 60 && b.bottom < innerHeight - 90) return l[i]; } return null; } }); }
+    if (EM_WEB && AG5 && window.SpotVida) { VIDA = SpotVida.ligar(spot.el.querySelector('.sw-botao svg') /* 31/12: pegava o primeiro desenho do balão, e em Notícias e na Agenda o $pot nunca teve vida */, spot.prefixo, { interesse: function () { var l = document.querySelectorAll(estado.aba === 'vem' ? '#p-vem .n-qd, #p-vem .n-li' : '#p-mesa .nv'), i; for (i = 0; i < l.length; i++) { var b = l[i].getBoundingClientRect(); if (b.width && b.top > 60 && b.bottom < innerHeight - 90) return l[i]; } return null; } }); }
     if (EM_WEB) { ligarArrasto(); spot.el.classList.add("menu-web"); marcarSpot(); }
     if (RODA) document.body.classList.add('com-roda');
     // o balão nunca passa da doca de abas: se faltar espaço, ele rola por dentro
