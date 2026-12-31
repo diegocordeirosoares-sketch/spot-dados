@@ -52,6 +52,15 @@ const C = {
       for (const n of ['Agora', 'Notícias', 'Mesa', 'Agenda', 'Plano']) { await S(p, (s, n) => [...s.querySelectorAll('#nvc button')].find(x => x.innerText.trim() === n).click(), n); await p.waitForTimeout(650); r = r.concat((await p.evaluate(MEDE)).map(x => n + ' ' + x)); }
       ok(!r.length && !p.erros.length, t.join('x') + ' ' + k + ': nada cortado nas cinco abas ' + r.slice(0, 6).join(' | ') + p.erros.join()); await ctx.close(); } }));
   },
+  async ptax(b) { // PTAX ainda em formação: o aviso aparece e dá para ler em cima do marinho
+    const { p, ctx } = await abrir(b, CEL, { conta: true, calmo: 1, hora: '11:30' }); await ctx.route(/workers\.dev\/consulta/, r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ dia: '2026-12-21', ptax: { USD: { boletins: [{ tipo: 'parcial', n: 1, venda: 5.7 }], anterior: { venda: 5.68 } }, EUR: { boletins: [] } }, radar: [] }) }));
+    await p.evaluate(() => document.querySelector('#p-mesa').querySelector('[data-ir-consulta],[data-ir="consulta"]').click()); await p.waitForTimeout(2500);
+    const r = await p.evaluate(() => { const e = [...document.querySelectorAll('#p-consulta .n-ap')].find(x => /em formação/.test(x.textContent)); return e && [e.textContent, getComputedStyle(e).color.match(/\d+/g).slice(0, 3).map(Number)]; }); ok(r && /não atualizou/.test(r[0]) && Math.min(...r[1]) > 190, 'PTAX em formação: o aviso está na tela, em letra clara no marinho ' + JSON.stringify(r)); await ctx.close();
+  },
+  async pot(b) { // tocar no $pot com novidade abre a novidade, em qualquer aba
+    await Promise.all(['Agora', 'Notícias', 'Mesa', 'Agenda', 'Plano'].map(async n => { const { p, ctx } = await abrir(b, CEL, { conta: true, calmo: 1 }); await S(p, (s, n) => [...s.querySelectorAll('#nvc button')].find(x => x.innerText.trim() === n).click(), n); await p.waitForTimeout(800); await p.touchscreen.tap(355, 30); await p.waitForTimeout(1300);
+      ok(await p.evaluate(() => { const e = document.querySelector('#p-mesa .nv'), r = e && e.getBoundingClientRect(); return !!document.querySelector('#ag3-st') || !!r && r.width > 0 && r.top > 0 && r.bottom < innerHeight; }), 'tocar no $pot em ' + n + ' leva à novidade'); await ctx.close(); }));
+  },
   async sincronia(b) { // marcar no Plano aparece na lista, e o contrário
     const { p, ctx } = await abrir(b, CEL, { conta: true, calmo: 1 }), conta = () => S(p, s => s.querySelector('[data-ab="ck"]').innerText.replace(/\s+/g, ' '));
     await S(p, s => [...s.querySelectorAll('#nvc button')].find(x => x.innerText.trim() === 'Plano').click()); await p.waitForTimeout(900); await toque(p, '#plano [data-ab="ck"]', 700); await toque(p, '#plano [data-fs="1"]', 700); await toque(p, '#plano [data-o="banco"]', 900);
