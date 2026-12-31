@@ -57,4 +57,7 @@ jobs:
               m = json.load(open(f'pe/medida-{n}.json')); p = json.loads(m['pagina']); vao = m['tela'] - (m['webDe'] + p['barra'])
               print(n, 'barra a', vao, 'pontos da borda; página até', m['webAte'], 'de', m['tela'])
               assert abs(m['webAte'] - m['tela']) < 1 and abs(p['app'] - p['pagina']) < 1 and 20 <= vao <= 22, (m, p)
+          m = json.load(open('pe/medida-1.json')); import subprocess
+          quer = json.loads(subprocess.check_output(['node', '-e', "require('./app-previa/lib/feriados.js');const F=globalThis.SpotFeriados||require('./app-previa/lib/feriados.js'),l=[];for(let t=Date.UTC(2027,0,1);t<Date.UTC(2028,0,1);t+=864e5){const d=new Date(t),i=d.toISOString().slice(0,10);if(d.getUTCDay()%6&&F.semPregao(i))l.push(i)}console.log(JSON.stringify(l))"]))
+          print('sem pregão em 2027:', m['semPregao']); assert m['semPregao'] == quer and not m['cinzasAntesDas13'], quer
           P

@@ -78,7 +78,12 @@ enum Ensaio {
         return JSON.stringify({ claro: document.documentElement.className, pagina: innerHeight, larg: innerWidth, env, barra: b.bottom, app: a.bottom, molde: document.querySelector('meta[name=viewport]').content });
         """, contentWorld: .page)
         let q = w.convert(w.bounds, to: nil), tela = w.window?.bounds.height ?? 0
-        try? JSONSerialization.data(withJSONObject: ["pagina": (r as? String) ?? "sem resposta", "webAte": q.maxY, "webDe": q.minY, "tela": tela, "segura": w.window?.safeAreaInsets.bottom ?? -1], options: [.sortedKeys]).write(to: pasta.appendingPathComponent("pe.json"))
+        // os dias úteis de 2027 em que o widget diz que não há pregão, para conferir com o calendário do app
+        let cal = Calendar.brasilia, fd = DateFormatter(); fd.locale = Locale(identifier: "en_US_POSIX"); fd.timeZone = cal.timeZone; fd.dateFormat = "yyyy-MM-dd"
+        let ini = cal.date(from: DateComponents(year: 2027, month: 1, day: 1, hour: 15))!
+        let fechados = (0..<365).compactMap { cal.date(byAdding: .day, value: $0, to: ini) }.filter { !cal.isDateInWeekend($0) && !Mercado.aberto($0) }.map { fd.string(from: $0) }
+        let cinzas = cal.date(from: DateComponents(year: 2027, month: 2, day: 10, hour: 12, minute: 30))!
+        try? JSONSerialization.data(withJSONObject: ["semPregao": fechados, "cinzasAntesDas13": Mercado.aberto(cinzas), "pagina": (r as? String) ?? "sem resposta", "webAte": q.maxY, "webDe": q.minY, "tela": tela, "segura": w.window?.safeAreaInsets.bottom ?? -1], options: [.sortedKeys]).write(to: pasta.appendingPathComponent("pe.json"))
         #endif
     }
 

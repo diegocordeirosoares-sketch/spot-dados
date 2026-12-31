@@ -66,6 +66,15 @@
   function serieDoDia() {
     return buscarJSON(URL_SERIE, 8000).catch(function () { return null; });
   }
+  // 31/12 (Diego: "o gráfico de um dia não representa a movimentação de um dia"): o servidor entrega a linha do último dia que ele gravou, e ele
+  // grava também em dia sem pregão. A edição no ar era a de quarta, as datas não batiam e o gráfico ficava com os 9 preços do resumo. Agora,
+  // quando a edição é de um dia que já passou, vem a linha de 5 em 5 minutos desse dia, que não muda mais: basta buscar uma vez.
+  var linhaPassada = null;
+  function linhaDaEdicao(d, s) {
+    var dia = valido(d) && d.edicao.data; if (!dia || dia >= hojeBR() || (s && s.dia === dia)) return s;
+    if (linhaPassada && linhaPassada.dia === dia) return linhaPassada;
+    return buscarJSON(URL_SERIE + '?dia=' + dia, 8000).then(function (x) { if (!x || x.dia !== dia || !Array.isArray(x.pontos) || x.pontos.length < 3) return s; linhaPassada = x; return x; }).catch(function () { return s; });
+  }
   // 17/12 noite (Diego: "o app mostra queda de 1,94%, na internet está 1,59%"): a base da variação era o preço de ontem
   // às 17h que a rotina da manhã guarda como "fechamento" (5,776), mas o dólar anda até as 18h (fechou perto de 5,763).
   // O fechamento de ontem passa a ser o último preço que o nosso servidor gravou ontem (ele grava até as 18h).
@@ -174,9 +183,9 @@
   }
   function buscar() {
     buscarMoedas();
-    return Promise.all([pegar('hoje.json'), pegar('diego.json'), viva(), serieDoDia(), fechamentoDeOntem(), fechamentos18()]).then(function (r) {
+    return Promise.all([pegar('hoje.json'), pegar('diego.json'), viva(), serieDoDia(), fechamentoDeOntem(), fechamentos18()]).then(function (r) { return Promise.resolve(linhaDaEdicao(r[0], r[3])).then(function (l) { r.push(l); return r; }); }).then(function (r) {
       if (new Date(Date.now() - 3 * 3600000).toISOString().slice(11, 16) > '18:05' && !folga(hojeBR())) guardar18(hojeBR(), ultimo18(r[3], hojeBR(), '17:55'));
-      var d = aplicar18(valido(r[0]) ? mesclar(r[0], r[3]) : ultimo.d), dg = r[1] || ultimo.dg;
+      var d = aplicar18(valido(r[0]) ? mesclar(r[0], r[6]) : ultimo.d), dg = r[1] || ultimo.dg;
       var fo = r[4], c0 = d && d.cotacao, ref0 = c0 && (c0.valor || c0.fechamentoAnterior);
       if (fo && !aceita(fo.valor, ref0, [fo.antes])) fo = null;
       // a edição de hoje passa a ter o fechamento de verdade de ontem (linha "Ontem" do gráfico e base da variação)
@@ -213,7 +222,7 @@
     // e o alerta de preço podia disparar (e sumir) com um valor de horas atrás
     window.SPOT_VIVA = x.viva || null;
     window.__diego = x.dg || null; entregue = x;
-    var s = document.createElement('script'); s.src = 'painel.js?v=140p117';
+    var s = document.createElement('script'); s.src = 'painel.js?v=140p118';
     s.onload = function () { carregado = true; if (x.d) SpotDados.injetar(x.d, x.dg || null, x.viva); if (pendente) { var y = pendente; pendente = null; entregar(y); } };
     document.body.appendChild(s);
   }

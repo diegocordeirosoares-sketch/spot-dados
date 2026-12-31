@@ -19,6 +19,11 @@ const casos = [
     ok(/5,720/.test(a.v) && /Quarta/.test(a.t) && a.e.join().includes('quarta, 9h'), 'abre no último dia, com a última cotação: ' + a.v + ' ' + a.e); ok(/0,72%/.test(await S(p, s => s.querySelector('#cva').textContent)), 'a variação sai do mesmo fechamento, o último preço das 18h (0,72%)'); await aba(p, 'Agenda'); ok(!/Fechamento do dólar/.test(await p.innerText('#p-vem')), 'a Agenda não promete fechamento num dia sem pregão'); ok(!p.erros.length, 'sem erro ' + p.erros.join('|')); await ctx.close();
     const x = await abrir(b, [402, 778], { ...F, fora: 1 }); const v = await agora(x.p); ok(/5,720/.test(v.v) && !RUIM.test(v.t), 'a fonte andando num dia sem pregão não troca o fechamento ' + v.v); await x.ctx.close();
   },
+  async function movimento(b) { // Diego: "o gráfico de um dia como está não representa a movimentação de um dia"; eram os 9 preços do resumo
+    const { p, ctx } = await abrir(b, [402, 812], F), l = await p.evaluate(() => { const c = document.querySelector('#ag5').shadowRoot.querySelector('#cg').dd; return { n: c.n, V: c.V, r: c.o.r, fim: c.o.x(c.n - 1) }; });
+    ok(l.n >= 100 && l.n <= 112, 'dia sem pregão: o gráfico tem a linha de 5 em 5 minutos de quarta (' + l.n + ' preços)'); ok(l.r === '18h' && Math.abs(l.V[l.n - 1] - 5.72) < .001, 'e vai até o preço das 18h, o mesmo do número grande (' + l.V[l.n - 1] + ')');
+    const salto = Math.max(...l.V.slice(1).map((v, i) => Math.abs(v - l.V[i]))); ok(salto < .008, 'os preços do resumo, de outra fonte, não viram dentes na linha (maior passo ' + salto.toFixed(4) + ')'); await ctx.close();
+  },
   async function semana(b) {
     const { p, ctx } = await abrir(b, [402, 778], F); await periodo(p, 1); await p.waitForTimeout(500); const a = await agora(p), e = a.e;
     ok(e.length === 3 && e.join() === 'seg 28,ter 29,qua 30', 'semana: só os dias, embaixo, sem data solta no meio: ' + e); ok(a.n < 90, 'linha limpa, sem o risco de 5 em 5 minutos (' + a.n + ' trechos)'); await ctx.close();

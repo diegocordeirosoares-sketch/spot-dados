@@ -64,7 +64,21 @@ enum Mercado {
     static func aberto(_ d: Date = Date()) -> Bool {
         let c = Calendar.brasilia
         let dia = c.component(.weekday, from: d), h = c.component(.hour, from: d)
-        return dia >= 2 && dia <= 6 && h >= 9 && h < 18
+        return dia >= 2 && dia <= 6 && !semPregao(d) && h >= (pascoa(d) == 46 ? 13 : 9) && h < 18
+    }
+    // 31/12 (foto do widget do Diego, que dizia "Hoje, ao vivo" num dia sem pregão): as mesmas datas de app-previa/lib/feriados.js
+    static func semPregao(_ d: Date) -> Bool {
+        let c = Calendar.brasilia.dateComponents([.month, .day], from: d), md = (c.month ?? 0) * 100 + (c.day ?? 0)
+        return [101, 421, 501, 907, 1012, 1102, 1115, 1120, 1224, 1225, 1231].contains(md) || [48, 47, 2, -60].contains(pascoa(d))
+    }
+    /// quantos dias faltam para a Páscoa do ano (Carnaval 48 e 47, Cinzas 46, Sexta-feira Santa 2, Corpus Christi 60 depois)
+    static func pascoa(_ d: Date) -> Int {
+        let cal = Calendar.brasilia, y = cal.component(.year, from: d)
+        let a = y % 19, b = y / 100, c = y % 100, e = b % 4, f = (b + 8) / 25, g = (b - f + 1) / 3
+        let h = (19 * a + b - b / 4 - g + 15) % 30, i = c / 4, k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = (a + 11 * h + 22 * l) / 451
+        let n = h + l - 7 * m + 114
+        guard let p = cal.date(from: DateComponents(year: y, month: n / 31, day: n % 31 + 1, hour: 12)), let q = cal.date(bySettingHour: 12, minute: 0, second: 0, of: d) else { return 999 }
+        return Int((p.timeIntervalSince(q) / 86400).rounded())
     }
 }
 

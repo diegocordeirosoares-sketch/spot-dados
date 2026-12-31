@@ -5649,6 +5649,9 @@
   function horaAg5(iso) { return horaDe(iso).replace(/h00$/, 'h'); }
   function pontosAg5(s, dia) { // a linha de um dia em minutos, das 9h em diante, sempre crescente
     // 28/12 (Diego, foto da Semana na segunda às 7h): um preço de outro dia virava uma linha reta. Só entram pontos do próprio dia, e um ponto só não é linha
+    // 31/12: com a linha do servidor (ids 's...'), os preços do resumo, de outra fonte, viravam dentes que não existiram. Eles só tapam buraco de mais de 10 minutos
+    var doServ = (s || []).filter(function (p) { return p && p.valor > 1 && /^s\d{4}-/.test(p.id || ''); }).map(function (p) { return +new Date(p.em); });
+    if (doServ.length >= 20) s = s.filter(function (p) { var t = p && +new Date(p.em); return p && (/^s\d{4}-/.test(p.id || '') || !doServ.some(function (x) { return Math.abs(x - t) <= 600000; })); });
     var l = (s || []).filter(function (p) { return p && p.valor > 1 && (!dia || F.dataISO(p.em) === dia); }).map(function (p) { return [Math.round(horaNum(p.em) * 60), p.valor]; }).filter(function (p) { return p[0] >= 535 && p[0] <= 1080; }).sort(function (a, b) { return a[0] - b[0]; });
     l = l.filter(function (p, i) { return !i || p[0] > l[i - 1][0]; });
     if (dia && l.length < 2) return [];
