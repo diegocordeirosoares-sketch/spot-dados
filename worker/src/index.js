@@ -407,23 +407,35 @@ async function pegarJSON(url, fetcher, extra) {
   return r.json();
 }
 
-// dólar agora (AwesomeAPI), descartado se fugir mais de 3% da última cotação da Mesa (mesma regra do app)
 async function yahoo(fetcher, url = URL_YAHOO) {
   const r = await fetcher(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; spot-avisos)', Accept: 'application/json' }, cf: { cacheTtl: 60 } });
   if (!r.ok) throw new Error('yahoo ' + r.status);
   const res = ((await r.json()).chart || {}).result; if (!res || !res[0]) throw new Error('yahoo vazio');
   return res[0];
 }
-async function dolarAgora(fetcher, info, chave) {
-  let v = null;
-  try { v = +(await pegarJSON(URL_DOLAR, fetcher, chaveCotacao(chave))).USDBRL.bid; if (info) info.fonte = 'AwesomeAPI'; }
+// 31/12 (Diego: "Aceitar dólar acima 3%", e "Sim" para o servidor): num dia forte o preço era tratado como erro, a linha do dia
+// parava e o aviso com o app fechado não saía. A mesma regra do app: até 3% da última cotação da Mesa entra direto; de 3% a 15%,
+// entra se a variação que a fonte informa ou a leitura anterior (até 20 min) confirma, com 1% de folga; acima de 15% é erro.
+export function aceitaDolar(v, ref, pct, antes) {
+  const x = ref ? Math.abs(v / ref - 1) : 0; if (x <= 0.03) return true; if (!(x <= 0.15)) return false;
+  return [Number.isFinite(pct) ? ref * (1 + pct / 100) : 0, antes].some((y) => y > 1 && Math.abs(y / v - 1) < 0.01);
+}
+async function dolarAgora(fetcher, info, chave, env, agora = new Date()) {
+  let v = null, pct = null;
+  try { const q = (await pegarJSON(URL_DOLAR, fetcher, chaveCotacao(chave))).USDBRL; v = +q.bid; pct = q.pctChange == null || q.pctChange === '' ? null : +q.pctChange; if (info) info.fonte = 'AwesomeAPI'; }
   catch (e) {
     if (info) info.erro = e.message;
-    const y = await yahoo(fetcher); v = +y.meta.regularMarketPrice; if (info) { info.fonte = 'Yahoo'; info.y = y; }
+    const y = await yahoo(fetcher), ant = +y.meta.chartPreviousClose; v = +y.meta.regularMarketPrice; pct = ant > 1 ? (v / ant - 1) * 100 : null; if (info) { info.fonte = 'Yahoo'; info.y = y; }
   }
   if (!(v > 1)) return null;
-  try { const h = await pegarJSON(URL_HOJE, fetcher); const ref = h.cotacao && (h.cotacao.valor || h.cotacao.fechamentoAnterior); if (ref && Math.abs(v / ref - 1) > 0.03) return null; } catch (e) {}
-  return v;
+  let ref = 0; try { const h = await pegarJSON(URL_HOJE, fetcher); ref = +(h.cotacao && (h.cotacao.valor || h.cotacao.fechamentoAnterior)) || 0; } catch (e) {}
+  if (!ref || Math.abs(v / ref - 1) <= 0.03) return v;
+  // fora dos 3%: a leitura fica guardada para a próxima rodada, daqui a 5 min, poder confirmar
+  let antes = null;
+  try { const g = await env.INSCRICOES.get('dolar:forte', 'json'), dt = g ? agora - new Date(g.em) : 0; if (dt >= 40e3 && dt <= 20 * 60e3) antes = +g.v; } catch (e) {}
+  try { await env.INSCRICOES.put('dolar:forte', JSON.stringify({ v, em: agora.toISOString() }), { expirationTtl: 3600 }); } catch (e) {}
+  if (aceitaDolar(v, ref, pct, antes)) return v;
+  if (info) info.erro = 'fora da faixa, sem confirmação'; return null;
 }
 // pontos de 5 em 5 minutos do dia (Brasília), das 9h até agora, a partir da resposta do Yahoo
 function pontosYahoo(y, dia) {
@@ -501,7 +513,7 @@ export async function rotina(env, agora = new Date(), fetcher = fetch) {
   if (h.dia >= 1 && h.dia <= 5 && h.min >= 9 * 60 && h.min <= 18 * 60) {
     try {
       const info = {};
-      vDia = await dolarAgora(fetcher, info, env.COTACAO_CHAVE);
+      vDia = await dolarAgora(fetcher, info, env.COTACAO_CHAVE, env, agora);
       if (vDia) {
         const b = new Date(agora.getTime() - 3 * 3600e3), dia = b.toISOString().slice(0, 10);
         const em = dia + 'T' + b.toISOString().slice(11, 16) + ':00-03:00';
@@ -527,7 +539,7 @@ export async function rotina(env, agora = new Date(), fetcher = fetch) {
     try {
       const comAlerta = (await carregar()).filter((i) => i.meta.a && i.meta.a.length);
       if (comAlerta.length) {
-        const v = vDia !== undefined ? vDia : await dolarAgora(fetcher, undefined, env.COTACAO_CHAVE);
+        const v = vDia !== undefined ? vDia : await dolarAgora(fetcher, undefined, env.COTACAO_CHAVE, env, agora);
         if (v) {
           let n = 0;
           for (const i of comAlerta) {
