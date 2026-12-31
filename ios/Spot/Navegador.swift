@@ -240,6 +240,10 @@ final class Navegador: NSObject, ObservableObject {
             // 25/12 (Diego): o que a pessoa anotou aparece no Apple Watch dela
             LigacaoRelogio.unica.guardar(m)
             responder(["ok": true])
+        case "nome":
+            // 31/12 (Diego): primeiro nome para o alerta de preço; fica só no aparelho
+            NomeGuardado.guardar((m["nome"] as? String) ?? "")
+            responder(["ok": true])
         case "girar":
             podeGirar = (m["pode"] as? Bool) ?? false
             responder(["ok": true])
