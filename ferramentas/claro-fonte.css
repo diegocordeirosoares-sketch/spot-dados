@@ -8,6 +8,8 @@
 /* 31/12 (Diego mandou o rodapé de dois outros apps: "eles têm um espaçamento na parte inferior"): o app vai até a borda de baixo do vidro e a
    barra flutua a 21 pontos dela, a medida da barra do iPhone (34 de área segura menos 13). No aparelho sem o traço de baixo, 8 pontos */
 :host(.claro){--pe:max(8px,calc(env(safe-area-inset-bottom,0px) - 13px))}:host(.claro) .app{bottom:0!important}html.claro body.ag5:after{display:none}
+/* tela baixa (iPhone SE): fica nos 4 pontos já aprovados, para o gráfico não perder altura */
+@media (max-height:700px){:host(.claro){--pe:max(4px,calc(env(safe-area-inset-bottom,0px) - 13px))}}
 @media (min-width:390px){:host(.claro) #nvc{left:20px!important;right:20px!important}#nvc .fimc{left:-20px!important;right:-20px!important}}
 :host(.claro) .app{background:var(--bo)!important;color:var(--tx)}:host(.claro) .app:before{display:none}
 :host(.claro.por-baixo){background:none}:host(.claro.por-baixo) .app{background:none!important}:host(.claro.por-baixo) :is(#nvc,.menc){pointer-events:auto}:host(.claro.por-baixo) #nvc .fimc{pointer-events:none}
