@@ -71,10 +71,10 @@ parte('objetivo, valor e preço em 3 passos', async b => {
 parte('o toque no widget abre a tela certa', async b => {
   const src = fs.readFileSync(path.join(__dirname, '../ios/Spot/Navegador.swift'), 'utf8'), porta = h => JSON.parse('"' + src.match(new RegExp('"' + h + '": "((?:[^"\\\\]|\\\\.)*)"'))[1] + '"');
   const molde = src.match(/evaluateJavaScript\("(\(function\(\)\{var n=0;.*?)" \+ js \+ "(.*?)", completionHandler/);
-  for (const [h, sel, m] of [['agenda', '[data-aba="2"][aria-current=page]', 'agenda abre a aba Agenda'], ['ouvir', '.mx .mi', 'ouvir abre a Abertura ou o Fechamento'], ['alertas', '.mx .mi', 'alerta abre a folha do alerta']]) {
-    const { p, ctx } = await abrir(b, [402, 777], FEITO), t = ajuda(p); await p.reload({ waitUntil: 'commit' }); await p.waitForSelector('body'); await p.evaluate(molde[1] + porta(h) + molde[2]);
-    let v = false; for (let i = 0; i < 60 && !v; i++) { await t.espera(250); v = await p.evaluate(s => { const a = document.querySelector('#ag5'), e = a && a.shadowRoot && a.shadowRoot.querySelector(s); return !!e && e.getClientRects().length > 0; }, sel) || h === 'alertas' && await p.evaluate(() => document.body.classList.contains('com-alertas')); }
-    await t.foto('toque-' + h); ok(v, m); await t.limpo(''); await ctx.close();
+  for (const tela of [[402, 777], [820, 1106]]) for (const [h, sel, m] of [['agenda', tela[0] > 500 ? '#nav button.on:nth-of-type(3), #nav button.on:nth-of-type(4)' : '[data-aba="2"][aria-current=page]', 'agenda abre a aba Agenda'], ['ouvir', tela[0] > 500 ? '#vle' : '.mx .mi', 'ouvir abre a Abertura ou o Fechamento'], ['alertas', '.mx .mi', 'alerta abre a folha do alerta']]) {
+    const { p, ctx } = await abrir(b, tela, FEITO), t = ajuda(p); await p.reload({ waitUntil: 'commit' }); await p.waitForSelector('body'); await p.evaluate(molde[1] + porta(h) + molde[2]);
+    let v = false; for (let i = 0; i < 60 && !v; i++) { await t.espera(250); v = await p.evaluate(s => { const a = document.querySelector('#ag5'), e = a && a.shadowRoot && a.shadowRoot.querySelector(s); return !!e && e.getClientRects().length > 0; }, sel) ; }
+    await t.foto('toque-' + h + tela[0]); ok(v, m + (tela[0] > 500 ? ', no iPad' : '')); await t.limpo(''); await ctx.close();
   }
 });
 

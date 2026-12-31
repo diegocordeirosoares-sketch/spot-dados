@@ -176,8 +176,8 @@ final class Navegador: NSObject, ObservableObject {
 
     /// O que o toque num widget abre. O app pode estar fechado: espera a página ficar pronta (até 20 s) e toca uma vez só.
     private static let portas = [
-        "alertas": "var b=document.getElementById('t-alertas');if(b){b.click();return true}",
-        "ouvir": "var b=s&&s.getElementById('cxd');if(b&&b.textContent){if(!b.classList.contains('toca'))b.click();return true}",
+        "alertas": "var q=s&&Array.from(s.querySelectorAll('#cli .ln:not([data-k=falar]) .c-am,#dq2,#kq5 [data-i=lista],[data-a=alerta]')).filter(function(e){return e.getClientRects().length})[0];if(q){q.click();return true}var g=s&&s.querySelector('#nvc [data-aba=\"0\"]');if(g&&g.getAttribute('aria-current')!='page')g.click()",
+        "ouvir": "var b=s&&Array.from(s.querySelectorAll('#cxd,#pl,[data-a=ouvir]')).filter(function(e){return e.textContent&&e.getClientRects().length})[0];if(b){if(!b.classList.contains('toca'))b.click();return true}",
         "agenda": "var b=s&&s.querySelector('#nvc [data-aba=\"2\"]');if(b){b.click();return true}"
     ]
     private var porta: String?
