@@ -128,6 +128,21 @@
   function porExtenso(d) { return SEM[sem(d)].toLowerCase() + ', ' + +d.slice(8) + ' de ' + MES[+d.slice(5, 7) - 1].toLowerCase(); }
   // aviso de dia que já passou sai da memória
   function limpaAvisos(hoje) { var A = avisos(), n = 0; Object.keys(A).forEach(function (d) { if (d < hoje) { delete A[d]; n++; } }); if (n) try { localStorage.setItem(KA, JSON.stringify(A)); } catch (e) {} }
+  // 31/12 (Diego marcou o Ano-Novo "um dia útil antes, às 9h" e não chegou): a cada abertura o app remarca no iPhone os avisos que
+  // ainda vão chegar (o mesmo aviso substitui o antigo, nunca sai em dobro). E, se o app abrir depois das 9h do dia do aviso, a
+  // frase aparece também na tela, uma vez: a pessoa fica sabendo mesmo que o iPhone tenha silenciado ou atrasado o aviso.
+  var KD = 'spot-cal-ditos';
+  function confereAvisos(o) {
+    var N = raizJ.SpotNativo, A = avisos(), ds = Object.keys(A).filter(function (d) { return d >= o.hoje; }).sort(), dito = {}, fala = null;
+    if (!N || !N.pedir || !ds.length) return Promise.resolve(null);
+    try { dito = JSON.parse(localStorage.getItem(KD)) || {}; } catch (e) {}
+    ds.forEach(function (d) { var q = A[d], quando = diaDoAviso(d, q), ch = d + q; if (!fala && dito[ch] !== 1 && (quando < o.hoje || (quando === o.hoje && o.hora >= 9))) { dito[ch] = 1; fala = textoAviso(d, d === o.hoje ? 'dia' : q === 'dia' ? 'util' : q, o); } });
+    Object.keys(dito).forEach(function (k) { if (k.slice(0, 10) < o.hoje) delete dito[k]; }); try { localStorage.setItem(KD, JSON.stringify(dito)); } catch (e) {}
+    return N.pedir('avisos-estado').then(function (e) {
+      if (!e || e.estado !== 'liberado') return fala;
+      return Promise.all(ds.map(function (d) { var q = A[d], quando = diaDoAviso(d, q); return quando > o.hoje || (quando === o.hoje && o.hora < 9) ? N.pedir('lembrete', { lembrete: 'cal-' + d, dia: quando, hora: 9, titulo: 'Mesa de Câmbio • $pot avisa', texto: textoAviso(d, q, o) }) : null; })).then(function () { return fala; });
+    }).catch(function () { return fala; });
+  }
   function cartaoDia(r, d, o, mudou) {
     var x = doQue(d, o), tem = avisos()[d], ops = QD.filter(function (q) { return diaDoAviso(d, q[0]) > o.hoje; }), esc = tem || (ops[0] || [])[0], V = document.createElement('div'); V.className = 'cav8';
     function sem1() { return '<p class="cq8">O aviso funciona no app do iPhone.</p>'; }
@@ -317,5 +332,5 @@
       fs.forEach(function (f) { var a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); });
     });
   }
-  raizJ.SpotCalendario = { bandeira: band, folha: folha, ano: telaAno, imagem: imagem, enviar: enviar, frase: frase, estado: E, zera: function () { E.y = 0; E.fora = {}; } };
+  raizJ.SpotCalendario = { confereAvisos: confereAvisos, bandeira: band, folha: folha, ano: telaAno, imagem: imagem, enviar: enviar, frase: frase, estado: E, zera: function () { E.y = 0; E.fora = {}; } };
 })(typeof window !== 'undefined' ? window : globalThis);

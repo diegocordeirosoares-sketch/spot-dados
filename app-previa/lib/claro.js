@@ -181,6 +181,6 @@ const casaSp=$('sp').parentNode,depoisSp=$('sp').nextSibling;
 const liga=()=>{const v=quer()&&!casca.classList.contains('larga')&&!casca.classList.contains('fora');if(v===on)return on;on=v;casca.classList.toggle('claro',v);pagina(v);if(v)$('clsp').append($('sp'));else casaSp.insertBefore($('sp'),depoisSp&&depoisSp.parentNode===casaSp?depoisSp:null);if(!v&&(ABA==4||ABA==5))setTimeout(()=>q.vaiAba(0));pinta();return on};
 new ResizeObserver(()=>{if(on)requestAnimationFrame(()=>{cabe();desenha();medidas()})}).observe(cl);new ResizeObserver(()=>on&&requestAnimationFrame(medidas)).observe($('cag'));
 document.fonts.ready.then(()=>pinta());
-return{liga,on:()=>on,pinta,aba,luz,paraLuz,fala,cala,linha:()=>{desenha();if(dedo<0)objetivo()},botao,volta:()=>{tocou=ab=0;if(dedo<0)pinta()},qual:()=>ABA,periodo:()=>per}}
+return{liga,titulo:cabeca,on:()=>on,pinta,aba,luz,paraLuz,fala,cala,linha:()=>{desenha();if(dedo<0)objetivo()},botao,volta:()=>{tocou=ab=0;if(dedo<0)pinta()},qual:()=>ABA,periodo:()=>per}}
 window.SpotClaro={monta,quer,X,k,qi,REDE,TRI,PAU,ICO,LINHAS,ouveVoz,pintaLuz};
 })();

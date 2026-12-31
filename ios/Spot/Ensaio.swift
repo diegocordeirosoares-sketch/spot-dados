@@ -1,6 +1,7 @@
 // Ajudas só para os testes no Mac da nuvem (GitHub Actions): prepara o app para a foto da tela
 // e desenha os widgets e o cartão da Siri em PNG, porque o simulador não deixa pôr widget na tela sozinho.
 import SwiftUI
+import UserNotifications
 
 enum Ensaio {
     // mesmas preferências que os testes do app web usam (pula a tela de boas-vindas e o tour)
@@ -62,5 +63,27 @@ enum Ensaio {
         salvar(WidgetPequeno(c: nil), "widget-sem-dado", 170, 170)
         try? Formatar.frase(c).write(to: pasta.appendingPathComponent("siri-frase.txt"), atomically: true, encoding: .utf8)
         try? "ok".write(to: pasta.appendingPathComponent("pronto.txt"), atomically: true, encoding: .utf8)
+    }
+
+    /// 31/12 (Diego marcou o aviso do Ano-Novo e ele não chegou): prova de verdade no simulador (.github/workflows/avisos-iphone.yml).
+    /// "-avisoTeste 2027-01-04": marca pela mesma ponte da página o aviso das 9h desse dia. "-avisoConfere YES": diz o que chegou.
+    @MainActor
+    static func avisosSePedido() async {
+        #if DEBUG
+        let u = UserDefaults.standard, c = UNUserNotificationCenter.current()
+        guard let pasta = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return }
+        func guarda(_ nome: String, _ v: [String: Any]) { try? JSONSerialization.data(withJSONObject: v, options: [.sortedKeys]).write(to: pasta.appendingPathComponent(nome)) }
+        if let dia = u.string(forKey: "avisoTeste") {
+            _ = try? await c.requestAuthorization(options: [.alert, .sound, .provisional]) // provisória: o simulador não tem quem toque em Permitir
+            try? await Task.sleep(for: .seconds(15))
+            let r = try? await Navegador.compartilhado.web.callAsyncJavaScript("const r = await SpotNativo.pedir('lembrete', { lembrete: 'cal-teste', dia: '" + dia + "', hora: 9, titulo: 'Mesa de Câmbio • $pot avisa', texto: 'Teste do aviso do calendário.' }); return JSON.stringify(r);", contentWorld: .page)
+            let p = await c.pendingNotificationRequests()
+            guarda("avisos-marcados.json", ["ponte": (r as? String) ?? "sem resposta", "pendentes": p.map { ["id": $0.identifier, "quando": (($0.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate()).map { ISO8601DateFormatter().string(from: $0) } ?? "sem data"] }])
+        }
+        if u.bool(forKey: "avisoConfere") {
+            let e = await c.deliveredNotifications(), p = await c.pendingNotificationRequests()
+            guarda("avisos-chegaram.json", ["chegaram": e.map { ["id": $0.request.identifier, "em": ISO8601DateFormatter().string(from: $0.date)] }, "pendentes": p.map(\.identifier)])
+        }
+        #endif
     }
 }

@@ -21,7 +21,7 @@
     // 16/12 (Diego aprovou): tela larga deitada (iPad, iPhone Duo aberto, janela larga) usa a largura toda:
     // dólar e gráfico à esquerda e cartões à direita na Agora, Seu dólar ao lado do Alerta e da Checklist,
     // dois cartões da Mesa por vez. Em pé e no celular comum nada muda. CSS em body.largo (painel.css).
-    if (AG2) { var largo = function () { document.body.classList.toggle('largo', innerWidth >= 860 && innerWidth > innerHeight); }; largo(); addEventListener('resize', largo); }
+    if (AG2) { var largo = function () { document.body.classList.toggle('largo', innerWidth >= 860 && innerWidth > innerHeight && !(window.SpotDeitado && SpotDeitado.celular())); }; largo(); addEventListener('resize', largo); }
     if (typeof chrome !== 'undefined' && chrome.storage) document.body.classList.add('em-ext');
     var tw = document.querySelector('.tabs-wrap'), pop = document.querySelector('.popup');
     if (tw && pop) {
@@ -5026,14 +5026,33 @@
   var SIMPLES_C = { 'Dólar à vista': 'Dólar', 'PTAX dólar': 'PTAX do dólar', 'PTAX euro': 'PTAX do euro', EWZ: 'Brasil em Nova York', EEM: 'Países emergentes', DXY: 'Dólar no mundo', 'Treasury 10 anos': 'Juros dos EUA, 10 anos', 'Nasdaq futuro': 'Tecnologia nos EUA', 'S&P 500 futuro': 'Bolsa dos EUA' };
   function semZeroC(x) { x.querySelectorAll('.n-v b').forEach(function (b) { if (/^\d{1,2}h00$/.test(b.textContent)) b.textContent = b.textContent.slice(0, -2); }); }
   // 27/12 (Diego: "tinham outras moedas aqui também"): elas corriam na fita do alto da Agora antiga; no layout novo moram em Cotações
-  function moedasC() {
+  function bandMoedaC(k) {
     var B = '<rect width="30" height="20" fill="', cruz = function (w, h) { return '<path d="M0 0 ' + w + ' ' + h + 'M' + w + ' 0 0 ' + h + '" stroke="#fff" stroke-width="4"/><path d="M0 0 ' + w + ' ' + h + 'M' + w + ' 0 0 ' + h + '" stroke="#C8102E" stroke-width="1.6"/><path d="M' + w / 2 + ' 0V' + h + 'M0 ' + h / 2 + 'H' + w + '" stroke="#fff" stroke-width="6"/><path d="M' + w / 2 + ' 0V' + h + 'M0 ' + h / 2 + 'H' + w + '" stroke="#C8102E" stroke-width="3.4"/>'; };
     var DES = { CAD: B + '#fff"/><path d="M0 0H9.5V20H0ZM20.500 0H30V20H20.500Z" fill="#D52B1E"/><path d="m15 4.500 1.100 2.200 1.700-.8-.5 3.200 1.800-1.700.4 1.200 1.700-.2-.8 1.900.8.500-3 2.300.3 1.100-3-.4.1 2.500h-1l.1-2.500-3 .4.3-1.100-3-2.300.8-.5-.8-1.900 1.700.2.4-1.200 1.800 1.700-.5-3.200 1.700.8Z" fill="#D52B1E"/>',
       GBP: B + '#012169"/>' + cruz(30, 20), AUD: B + '#012169"/><g transform="translate(5 1) scale(.42)">' + cruz(30, 20) + '</g><circle cx="11" cy="14.500" r="2" fill="#fff"/><circle cx="21" cy="4.500" r="1.200" fill="#fff"/><circle cx="21" cy="15.500" r="1.300" fill="#fff"/><circle cx="18.200" cy="9" r="1.100" fill="#fff"/><circle cx="23.400" cy="8" r="1.100" fill="#fff"/>',
       AED: B + '#fff"/><path d="M0 0H30V6.670H0Z" fill="#00732F"/><path d="M0 13.330H30V20H0Z" fill="#000"/><path d="M0 0H11V20H0Z" fill="#E00025"/>' };
-    var l = moedasAg5({}).filter(function (m) { return m.k !== 'USD'; }); if (!l.length) return '';
-    return secN('Outras moedas', 'em reais') + l.map(function (m) { return linhaN({ i: m.k === 'EUR' ? banN('EU') : '<svg class="n-ban" viewBox="5 0 20 20" width="28" height="28" aria-hidden="true">' + DES[m.k] + '</svg>', t: m.n, v: 'R$ ' + F.num(m.v, 3), w: m.pct == null ? '' : +m.pct.toFixed(2) === 0 ? 'estável' : '<em class="' + (m.pct > 0 ? 'up' : 'dn') + '">' + F.pct(m.pct, true) + '</em>', f: 0 }); }).join('');
+    return k === 'EUR' ? banN('EU') : '<svg class="n-ban" viewBox="5 0 20 20" width="28" height="28" aria-hidden="true">' + DES[k] + '</svg>';
   }
+  function moedasC() {
+    var l = moedasAg5({}).filter(function (m) { return m.k !== 'USD'; }); if (!l.length) return '';
+    return secN('Outras moedas', 'em reais') + l.map(function (m) { return linhaN({ i: bandMoedaC(m.k), t: m.n, v: 'R$ ' + F.num(m.v, 3), w: m.pct == null ? '' : +m.pct.toFixed(2) === 0 ? 'estável' : '<em class="' + (m.pct > 0 ? 'up' : 'dn') + '">' + F.pct(m.pct, true) + '</em>', f: 0 }); }).join('');
+  }
+  // 31/12 (Diego): as cotações que passam com o celular deitado (lib/deitado.js). Só o que o app já mostra em Cotações, com a data do que não é de agora
+  window.SPOT_FITA = function () {
+    var d = estado.dados; if (!d || !d.cotacao || !AG5_API || !AG5_API.claro()) return null;
+    var r = dadosAg5(), l = [], v = (r.preco / r.ontem - 1) * 100, fd = d.fechamento || {}, fi = fd.itens || [];
+    var poe = function (k, n, val, casas, pct, s, ban, seca) { var z = pct != null && isFinite(pct) ? +pct.toFixed(2) : null; l.push({ k: k, n: n, v: val, s: z == null ? s || '' : z === 0 ? 'estável' : (z > 0 ? '▲ ' : '▼ ') + F.num(Math.abs(z), 2) + '%', c: z && !seca ? (z > 0 ? 'up' : 'dn') : '', ban: ban }); };
+    if (r.fech && F.num(r.preco, 3) === r.fech.v && Math.abs(r.fech.p - v) < .03) v = r.fech.p; // no fechamento vale a variação publicada
+    poe('USD', 'Dólar', F.num(r.preco, 3), 3, v, '', banN('US'));
+    r.moedas.forEach(function (m) { if (/^(EUR|CAD|GBP|AUD|AED)$/.test(m.k)) poe(m.k, m.n, F.num(m.v, 3), 3, m.pct, '', bandMoedaC(m.k)); });
+    var dm9 = function (it) { return (/\d\d\/\d\d/.exec(it.detalhe || '') || [fd.data ? dataBR(fd.data) : ''])[0]; };
+    fi.forEach(function (it) { if (it.valor == null) return; if (it.id === 'ptax') poe('PTAX', 'PTAX do dólar', F.num(it.valor, 3), 3, null, dm9(it), banN('BR')); if (it.id === 'ptaxeur') poe('PTAXE', 'PTAX do euro', F.num(it.valor, 3), 3, null, dm9(it), banN('EU')); });
+    r.moedas.forEach(function (m) { if (m.k === 'DXY') poe(m.k, m.n, F.num(m.v, 2), 2, m.pct, m.s, SpotClaro.k('cot')); if (m.k === 'US10Y') poe(m.k, 'Juros dos EUA, 10 anos', F.num(m.v, 2) + '%', 2, m.pct, m.s.replace(/^Fechamento de /, ''), banN('US'), 1); });
+    fi.forEach(function (it) { if (/ibov/i.test(it.id + it.nome) && it.valor != null) poe('IBOV', 'Ibovespa' + (dm9(it) ? ', ' + dm9(it) : ''), F.num(it.valor, 0), 0, it.variacaoPct, '', banN('BR'), 1); });
+    var em = (d.cotacao || {}).observadoEm;
+    return { titulo: AG5_API.titulo(), hora: r.mom === 'folga' ? 'Volta ' + r.volta + ', ' + r.voltaD + ', às ' + r.abre : r.mom ? '' : em ? horaAg5(em) : '', itens: l };
+  };
+  SPOT_FITA.conta = function () { conta('tela/celular-deitado'); };
   function renderCotacoesC(d, fe, te, datas, hj) {
     var x = document.createElement('div'); x.innerHTML = corpoCotacoesN(d, fe, te, datas, hj); var h = '';
     x.querySelectorAll('.n-li').forEach(function (l) { var b = l.querySelector('.n-t b'), s = l.querySelector('.n-t small'), n = SIMPLES_C[b.textContent], v = l.querySelector('.n-v b'); if (n) b.textContent = n; if (n && s) { s.textContent = s.textContent.replace(/^(Dólar no mundo|Juros dos EUA|Bolsa dos EUA|Brasil em Nova York|Emergentes em Nova York)(, )?/, ''); if (!s.textContent) s.remove(); else s.textContent = maiuscula(s.textContent); } if (v) v.textContent = v.textContent.replace(/^(\d),00[–-](\d)/, '$1 a $2').replace(/^(\d,\d\d)[–-]/, '$1 a '); }); x.querySelectorAll('.n-dois>div').forEach(function (c, i) { h += quadrosC(c.innerHTML + (i ? '' : moedasC())); });
@@ -6651,6 +6670,12 @@
     for (var i = 0; i < s.length; i++) if (x.dir === 'acima' ? s[i].valor >= x.valor : s[i].valor <= x.valor) return { em: s[i].em, cot: s[i].valor };
     return null;
   }
+  // 31/12: os avisos marcados no calendário são conferidos a cada abertura (lib/calendario.js, confereAvisos)
+  function confereCalendario() {
+    if (document.hidden || !AG5_API || !ponteAg5.opcCal || !SpotCalendario.confereAvisos || document.querySelector('.sroda, .sent, .e3')) return;
+    var o = ponteAg5.opcCal(); o.hora = horaNum(new Date().toISOString()); SpotCalendario.confereAvisos(o).then(function (t) { if (t) AG5_API.aviso(t, 9000); });
+  }
+  setTimeout(confereCalendario, 6000); document.addEventListener('visibilitychange', function () { setTimeout(confereCalendario, 1500); });
   // vencimentos: aviso 2 dias antes, na véspera e no dia; dá para calar um ou deixar só o do dia
   function avisosVenc() { try { return JSON.parse(localStorage.getItem('spot-venc-avisos')) || {}; } catch (e) { return {}; } }
   function gravarAvisosVenc(o) { try { localStorage.setItem('spot-venc-avisos', JSON.stringify(o)); } catch (e) {} }

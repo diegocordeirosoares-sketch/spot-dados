@@ -22,6 +22,7 @@ struct SpotApp: App {
 struct Raiz: View {
     @EnvironmentObject var nav: Navegador
     @Environment(\.scenePhase) var fase
+    @Environment(\.verticalSizeClass) var altura // .compact = iPhone deitado
     var body: some View {
         ZStack {
             Cores.fundo.ignoresSafeArea()
@@ -41,12 +42,15 @@ struct Raiz: View {
                     .frame(width: m.largura, height: g.size.height)
                     .frame(maxWidth: .infinity)
             }
+            // deitado, a página vai até as beiradas (as cotações passam na largura toda); em pé nada muda
+            .ignoresSafeArea(.container, edges: altura == .compact ? .all : [])
+            .onChange(of: altura) { _, a in nav.web.scrollView.contentInsetAdjustmentBehavior = a == .compact ? .never : .automatic }
             .opacity(nav.semInternet ? 0 : 1)
             if nav.semInternet { SemInternet() }
         }
         .onAppear { nav.iniciar() }
         .onChange(of: fase) { _, f in if f == .active { nav.voltouParaATela() } }
-        .task { await Ensaio.rodarSePedido() }
+        .task { await Ensaio.rodarSePedido(); await Ensaio.avisosSePedido() }
     }
 }
 
@@ -65,6 +69,11 @@ final class Delegado: NSObject, UIApplicationDelegate, UNUserNotificationCenterD
             if s.authorizationStatus == .authorized { DispatchQueue.main.async { app.registerForRemoteNotifications() } }
         }
         return true
+    }
+    // em pé, a não ser que a página tenha a tela deitada (Navegador.podeGirar). No iPad, as quatro posições de sempre
+    func application(_ app: UIApplication, supportedInterfaceOrientationsFor w: UIWindow?) -> UIInterfaceOrientationMask {
+        if UIDevice.current.userInterfaceIdiom == .pad { return .all }
+        return Navegador.compartilhado.podeGirar ? .allButUpsideDown : .portrait
     }
     func application(_ app: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken t: Data) {
         Avisos.compartilhado.recebeu(token: t.map { String(format: "%02x", $0) }.joined())
