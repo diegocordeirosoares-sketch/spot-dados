@@ -307,7 +307,7 @@ enum Exemplo {
     static let dia: DiaWidget = {
         let ini = Leitura.data("2026-12-30T09:00:00-03:00")!, passo = agora.timeIntervalSince(ini) / Double(linha.count - 1)
         let ev = { (id: String, h: String, p: String, t: String) in EventoRelogio(id: id, em: Leitura.data("2026-12-30T" + h + ":00-03:00")!, pais: p, titulo: t, previsao: "", frase: nil, saiuEm: nil) }
-        return DiaWidget(pregao: "2026-12-30", valor: 5.715, em: agora, base: 5.677, pontos: linha.enumerated().map { Ponto(em: ini.addingTimeInterval(Double($0.offset) * passo), valor: $0.element) },
+        return DiaWidget(pregao: "2026-12-30", valor: 5.715, em: agora, base: 5.683, pontos: linha.enumerated().map { Ponto(em: ini.addingTimeInterval(Double($0.offset) * passo), valor: $0.element) },
                          pauta: Pauta(edicao: "2026-12-30", destaque: "a4", eventos: [ev("a4", "16:00", "US", "Ata do Fed"), ev("a5", "22:30", "CN", "PMI da China de dezembro")], adiante: []))
     }()
 }

@@ -54,7 +54,7 @@ enum Ensaio {
         let a = Exemplo.agora, d = Exemplo.dia, m = Exemplo.meu, n = MeuObjetivo()
         foto(DolarMedio(d: d, m: m, agora: a), "medio-aberto", 338, 158); foto(DolarMedio(d: d, m: n, agora: a), "medio-sem-alerta", 338, 158)
         var longe = m; longe.alerta = 5.2; foto(DolarMedio(d: d, m: longe, agora: a), "medio-alerta-longe", 338, 158); longe.alerta = 6.25; foto(DolarMedio(d: d, m: longe, agora: a), "medio-alerta-acima", 338, 158)
-        var cedo = d; cedo.pregao = "2026-12-29"; cedo.em = D("2026-12-29T18:00"); cedo.valor = 5.677; cedo.base = 5.681; cedo.temAbertura = true
+        var cedo = d; cedo.pregao = "2026-12-29"; cedo.em = D("2026-12-29T18:00"); cedo.valor = 5.683; cedo.base = 5.687; cedo.temAbertura = true
         foto(DolarMedio(d: cedo, m: m, agora: D("2026-12-30T07:30")), "medio-manha", 338, 158); cedo.temAbertura = false; cedo.pauta = nil; foto(DolarMedio(d: cedo, m: m, agora: D("2026-12-30T05:30")), "medio-manha-vazia", 338, 158)
         foto(DolarMedio(d: cedo, m: m, agora: D("2026-12-30T10:30")), "medio-atrasado", 338, 158)
         var fim = d; fim.em = D("2026-12-30T18:00"); fim.valor = 5.716; fim.frase = "PTAX de fim de ano agita o dólar"; fim.temFechamento = true
