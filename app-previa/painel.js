@@ -1158,7 +1158,9 @@
     var d = estado.dados, c = d.cotacao || {}, vEm = precoNaHora(d.serie, a.em), nums = [];
     if (vEm != null && !a.fechamento) nums.push(['dólar às ' + horaDe(a.em), F.num(vEm, 3)]); if (c.valor != null) nums.push([a.fechamento ? 'fechamento' : 'dólar agora', F.num(c.valor, 3)]);
     var fs = (Array.isArray(a.fontes) ? a.fontes : []).filter(function (f) { return f && f.nome; });
-    return '<div class="st-mesa st-an' + (a.titulo ? ' st-an2' : '') + '"><p class="st-eti"><b>' + (a.fechamento ? 'Fechamento' : esc(horaDe(a.em))) + '</b> · Por que mexeu?</p>' + (a.titulo ? postAnaliseAg3(a) : '<h3>' + esc(a.texto) + '</h3>' + (a.mais ? '<p class="st-lead">' + esc(a.mais) + '</p>' : '') +
+    // sem título e com texto comprido, a primeira frase é a manchete e o resto vira texto: tudo em letra grande enchia a tela (31/12)
+    var tx = String(a.texto || ''), fr = emClaro() && tx.length > 110 && /^(.{20,}?[.!?])\s+(\S.*)$/.exec(tx), h3 = fr ? fr[1] : tx, sobra = fr ? fr[2] : '';
+    return '<div class="st-mesa st-an' + (a.titulo ? ' st-an2' : '') + '"><p class="st-eti"><b>' + (a.fechamento ? 'Fechamento' : esc(horaDe(a.em))) + '</b> · Por que mexeu?</p>' + (a.titulo ? postAnaliseAg3(a) : '<h3>' + esc(h3) + '</h3>' + (sobra ? '<p class="st-lead">' + esc(sobra) + '</p>' : '') + (a.mais ? '<p class="st-lead">' + esc(a.mais) + '</p>' : '') +
       (nums.length ? '<div class="st-nums">' + nums.map(function (n) { return '<span><small>' + esc(n[0]) + '</small><b>' + esc(n[1]) + '</b></span>'; }).join('') + '</div>' : '')) +
       (fs.length ? '<p class="st-fonte">Fonte: ' + fs.map(function (f) { var u = urlSegura(f.url); return u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(f.nome) + '</a>' : esc(f.nome); }).join(', ') + '</p>' : '') + '</div>';
   }
