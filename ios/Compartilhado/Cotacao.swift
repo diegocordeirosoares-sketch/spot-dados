@@ -64,7 +64,21 @@ enum Mercado {
     static func aberto(_ d: Date = Date()) -> Bool {
         let c = Calendar.brasilia
         let dia = c.component(.weekday, from: d), h = c.component(.hour, from: d)
-        return dia >= 2 && dia <= 6 && h >= 9 && h < 18
+        return dia >= 2 && dia <= 6 && !semPregao(d) && h >= (pascoa(d) == 46 ? 13 : 9) && h < 18
+    }
+    // 31/12 (foto do widget do Diego, que dizia "Hoje, ao vivo" num dia sem pregão): as mesmas datas de app-previa/lib/feriados.js
+    static func semPregao(_ d: Date) -> Bool {
+        let c = Calendar.brasilia.dateComponents([.month, .day], from: d), md = (c.month ?? 0) * 100 + (c.day ?? 0)
+        return [101, 421, 501, 907, 1012, 1102, 1115, 1120, 1224, 1225, 1231].contains(md) || [48, 47, 2, -60].contains(pascoa(d))
+    }
+    /// quantos dias faltam para a Páscoa do ano (Carnaval 48 e 47, Cinzas 46, Sexta-feira Santa 2, Corpus Christi 60 depois)
+    static func pascoa(_ d: Date) -> Int {
+        let cal = Calendar.brasilia, y = cal.component(.year, from: d)
+        let a = y % 19, b = y / 100, c = y % 100, e = b % 4, f = (b + 8) / 25, g = (b - f + 1) / 3
+        let h = (19 * a + b - b / 4 - g + 15) % 30, i = c / 4, k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = (a + 11 * h + 22 * l) / 451
+        let n = h + l - 7 * m + 114
+        guard let p = cal.date(from: DateComponents(year: y, month: n / 31, day: n % 31 + 1, hour: 12)), let q = cal.date(bySettingHour: 12, minute: 0, second: 0, of: d) else { return 999 }
+        return Int((p.timeIntervalSince(q) / 86400).rounded())
     }
 }
 
@@ -109,11 +123,29 @@ enum Fonte {
         if bid > 20 { return nil }
         var c = Cotacao(valor: bid, variacaoPct: numero(q["pctChange"]) ?? 0, minima: numero(q["low"]), maxima: numero(q["high"]), em: em, pontos: nil)
         c.pontos = await serie(dia: em)
+        // 31/12 (Diego: um fechamento só no app inteiro, o das 18h): a variação do widget usa a mesma base do app, e não a da fonte
+        if let base = await fechamentoAntes(de: em), abs(bid / base - 1) < 0.15 { c.variacaoPct = (bid / base - 1) * 100 }
         Loja.guardar(c)
         return Loja.ultima() ?? c
     }
 
     static func ultima() -> Cotacao? { Loja.ultima() }
+
+    /// o último preço que o servidor gravou no pregão anterior; ele não muda mais, então fica guardado
+    static func fechamentoAntes(de em: Date) async -> Double? {
+        let cal = Calendar.brasilia; var d = em, n = 0
+        repeat { d = d.addingTimeInterval(-86400); n += 1 } while n < 12 && (cal.isDateInWeekend(d) || Mercado.semPregao(d))
+        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.timeZone = TimeZone(identifier: "America/Sao_Paulo"); f.dateFormat = "yyyy-MM-dd"
+        let dia = f.string(from: d), u = UserDefaults.standard
+        if u.string(forKey: "fech18-dia") == dia { let v = u.double(forKey: "fech18-valor"); if v > 1 { return v } }
+        guard let url = URL(string: urlSerie.absoluteString + "?dia=" + dia), let data = await pedir(url),
+              let j = try? JSONSerialization.jsonObject(with: data) as? [String: Any], j["dia"] as? String == dia,
+              let p = (j["pontos"] as? [[String: Any]])?.last, let v = numero(p["valor"]), v > 1,
+              let h = (p["em"] as? String)?.dropFirst(11).prefix(5), h >= "17:30" else { return nil }
+        let r = (v * 1000).rounded() / 1000
+        u.set(dia, forKey: "fech18-dia"); u.set(r, forKey: "fech18-valor")
+        return r
+    }
 
     static func serie(dia: Date) async -> [Double]? {
         guard let data = await pedir(urlSerie),

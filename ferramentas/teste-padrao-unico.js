@@ -18,7 +18,7 @@ const TELAS = {
   'Meu perfil': [['x.folhaConta()']], 'perfil: nome': [["x.folhaPasso('apelido', { seguir: true })"]], Convite: [['x.folhaConvite()']], 'Quanto fica em reais': [['x.folhaCalc()']], Checklist: [['x.folhaCheck()']],
   'Meu objetivo': [[C('#cobn')]], 'escolher o objetivo': [[C('#cobn'), C('#oba9')]], 'primeiro valor': [[C('#cli [data-k=primeiro]')], 0, NOVO],
   'Meu dólar médio': [[C('#cli [data-k=media]')], 0, CC], 'a conta da média': [[C('#cli [data-k=media]'), C('#vc5')], 0, CC], 'Áudio do dia': [[C('#cxd')]], Ler: [[C('#cxd'), C('#oul')], 1],
-  'ouvir o áudio': [[AUDIO], 1], 'enviar o áudio': [[AUDIO, "document.querySelector('.ou-env').click()"], 1],
+  'ouvir o áudio': [[AUDIO], 1], 'enviar o áudio': [[AUDIO, C('#oue')], 1],
   'Plano: registrar': [[PL, C('[data-ab="co"]'), C('[data-reg]')]], 'Plano: o que anotei': [[PL, C('[data-ab="co"]'), C('[data-an]')], 0, CC], 'Plano: mudar a data': [[PL, C('#plv')]], 'Plano: um gasto': [[PL, C('[data-ab="ga"]'), C('[data-gt]')]],
   'Plano: uma tarefa': [[PL, C('[data-ab="ck"]'), C('[data-o]')]], 'Plano: quanto custa em reais': [[PL, C('[data-ab="ck"]'), C('[data-o="conta"]')], 0, { conta: { obj: 'paga', tipo: 'pagar', lado: 'paga', quem: 'pessoa', valor: 50000 } }]
 };

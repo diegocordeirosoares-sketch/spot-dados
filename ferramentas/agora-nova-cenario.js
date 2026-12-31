@@ -27,7 +27,7 @@ async function abrir(b, [w, h], o = {}) {
   const J = (r, x) => ctx.route(r, q => q.fulfill({ contentType: 'application/json', body: JSON.stringify(x) }));
   await J('**/hoje.json*', F); await J('**/diego.json*', D); if (o.videos) await J('**/videos.json*', { versao: 1, videos: o.videos });
   const passado = { '2026-12-18': linha('2026-12-18', 1080, 5.69), '2026-12-17': linha('2026-12-17', 1080, 5.71), '2026-12-21': linha('2026-12-21', 1080) }; if (o.real31) Object.assign(passado, SEMANA31);
-  await ctx.route(/workers\.dev/, r => { const u = r.request().url(), q = (/dia=([\d-]+)/.exec(u) || [])[1]; r.fulfill({ contentType: 'application/json', body: JSON.stringify(/serie/.test(u) ? (q ? { dia: q, pontos: passado[q] || [] } : hoje.length ? { dia, pontos: hoje } : { dia: '', pontos: [] }) : {}) }); });
+  await ctx.route(/workers\.dev/, r => { const u = r.request().url(), q = (/dia=([\d-]+)/.exec(u) || [])[1]; r.fulfill({ contentType: 'application/json', body: JSON.stringify(/serie/.test(u) ? (q ? { dia: q, pontos: passado[q] || [] } : hoje.length ? { dia, pontos: hoje } : o.real31 ? { dia, pontos: linha(dia, M, 5.7) } /* o servidor grava também em dia sem pregão */ : { dia: '', pontos: [] }) : {}) }); });
   await ctx.route(/goatcounter/, r => r.abort()); await ctx.route(/\.m4a|\.mp3/, r => r.abort());
   if (o.real31) await J(/awesomeapi|workers\.dev\/dolar/, { USDBRL: { bid: '5.716', create_date: o.fora ? dia + ' ' + hora + ':00' : '2026-12-30 17:59:00', pctChange: '0.70', low: '5.640', high: '5.741' } }); // fora: a fonte anda lá fora mesmo sem pregão aqui
   else if (U) await J(/awesomeapi|workers\.dev\/dolar/, { USDBRL: { bid: String(U), create_date: dia + ' ' + hora + ':00', pctChange: o.pct || '-0.40', low: '5.655', high: '5.691' } }); else await ctx.route(/awesomeapi|workers\.dev\/dolar/, r => r.abort());
@@ -43,6 +43,7 @@ async function abrir(b, [w, h], o = {}) {
     Object.entries(o.ls || {}).forEach(([k, v]) => S(k, v));
   }, [Object.assign({}, o, { mexe: undefined }), now, FOTO, CONTA]);
   if (process.env.LENTO) await (await ctx.newCDPSession(p)).send('Emulation.setCPUThrottlingRate', { rate: +process.env.LENTO }); // LENTO=4 imita a máquina do GitHub
+  if (o.pe) await (await ctx.newCDPSession(p)).send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom: o.pe, bottomMax: o.pe } }); // o traço de baixo do iPhone (34), com a página até a borda do vidro
   await p.goto(APP); await p.waitForFunction(() => document.body.classList.contains('ag5'), null, { timeout: 15000 }).catch(() => p.erros.push('a Agora nova não abriu')); await p.waitForTimeout(o.espera || 1500);
   return { p, ctx };
 }
