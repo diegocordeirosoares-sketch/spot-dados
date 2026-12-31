@@ -276,7 +276,7 @@
   // ---------- contas e palavras ----------
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function br(v) { return Math.round(v).toLocaleString('pt-BR'); }
-  function n3(v) { return v.toFixed(3).replace('.', ','); }
+  function n3(v) { return (v + 1e-7).toFixed(3).replace('.', ','); }
   function mil3(v) { return Math.round(v * 1000) / 1000; }
   function curto(v) { return Math.round(v / 1e3) >= 1e3 ? (v / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + ' mi' : v >= 1e3 ? (v / 1e3).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mil' : String(v); }
   function dois(n) { return ('0' + n).slice(-2); }

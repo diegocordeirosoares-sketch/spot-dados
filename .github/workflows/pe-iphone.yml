@@ -32,6 +32,8 @@ jobs:
           xcrun simctl status_bar "$DEV" override --time 9:41 --batteryState charged --batteryLevel 100 || true
           xcrun simctl install "$DEV" build/Build/Products/Debug-iphonesimulator/Spot.app
           B=br.com.mesadecambio.spot; mkdir -p pe
+          # a linha de 5 em 5 minutos que o widget usa (o gráfico do app tem de ter os mesmos pontos)
+          curl -s https://spot-avisos.mesadecambio.workers.dev/serie > pe/serie-padrao.json; D=$(python3 -c "import json;print(json.load(open('hoje.json'))['edicao']['data'])"); curl -s "https://spot-avisos.mesadecambio.workers.dev/serie?dia=$D" > pe/serie-dia.json; head -c 200 pe/serie-padrao.json; echo; wc -c pe/serie-dia.json
           xcrun simctl launch "$DEV" com.apple.DocumentsApp; sleep 30; xcrun simctl io "$DEV" screenshot pe/apple.png; xcrun simctl terminate "$DEV" com.apple.DocumentsApp || true
           # a 1ª abertura aprende a escolha da página; a 2ª já tem de nascer com ela
           for n in 1 2; do

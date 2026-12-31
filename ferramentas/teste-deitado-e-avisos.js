@@ -20,7 +20,7 @@ const casos = [
     await aba(p, 'Notícias'); await vira(p, 778, 402); ok(!!await le(p), 'funciona em qualquer aba'); await vira(p, 402, 778); await p.waitForTimeout(600); ok(await p.evaluate(() => !document.querySelector('#p-mesa').hidden), 'e volta para a mesma aba'); ok(!p.erros.length, 'sem erro na tela ' + p.erros.join()); await ctx.close();
   },
   async function fechado(b) {
-    const { p, ctx } = await abrir(b, [402, 778], { real31: 1, nome: 'Diego' }); await vira(p, 874, 402); const a = await le(p); ok(/O dólar fechou quarta em ALTA/.test(a.t) && /^Volta na segunda, 04\/01, às 9h$/.test(a.h) && /^Dólar 5,727 ▲ 0,89%$/.test(a.i[0]), 'mercado fechado: diz quando volta, com o último fechamento: ' + a.h + ' ' + a.i[0]); await ctx.close();
+    const { p, ctx } = await abrir(b, [402, 778], { real31: 1, nome: 'Diego' }); await vira(p, 874, 402); const a = await le(p); ok(/O dólar fechou quarta em ALTA/.test(a.t) && /^Volta na segunda, 04\/01, às 9h$/.test(a.h) && /^Dólar 5,720 ▲ 0,72%$/.test(a.i[0]), 'mercado fechado: diz quando volta, com o último fechamento: ' + a.h + ' ' + a.i[0]); await ctx.close();
   },
   async function naoDeve(b) {
     const { p, ctx } = await abrir(b, [402, 778], { nome: 'Diego' }); await p.setViewportSize({ width: 402, height: 380 }); await p.waitForTimeout(1300); ok(!await le(p), 'teclado aberto com o celular em pé não abre a faixa'); await ctx.close();

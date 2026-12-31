@@ -12,7 +12,8 @@
     var l = lista(c), usd = 0, rs = 0, total = n(c && c.valor), emReais = !!c && c.moeda === 'BRL';
     l.forEach(function (x) { usd += n(x.usd); rs += n(x.rs); });
     var feito = emReais ? rs : usd, falta = Math.max(0, Math.round((total - feito) * 100) / 100); if (falta < 1 || falta < total * .002) falta = 0; // arredondamento não fica devendo
-    return { total: total, comprado: feito, usd: usd, pago: rs, falta: falta, medio: usd ? rs / usd : 0, n: l.length, tudo: !!l.length && total > 0 && !falta, parte: total ? Math.min(1, feito / total) : 0 };
+    return { total: total, comprado: feito, usd: usd, pago: rs, falta: falta, medio: usd ? rs / usd : 0, n: l.length, tudo: !!l.length && total > 0 && !falta, passou: total && feito - total >= 1 && feito - total >= total * .002 ? Math.round((feito - total) * 100) / 100 : 0, // 31/12 (Diego): o objetivo não muda quando a pessoa anota mais do que ele; a tela diz quanto passou
+      parte: total ? Math.min(1, feito / total) : 0 };
   }
   function falta(c) { return lista(c).length ? resumo(c).falta : n(c && c.valor); }
   // quanto o IOF pesa nas partes anotadas (1,035 = 3,5%), para pôr o mesmo peso no dólar de hoje. 0 quando alguma parte não diz o IOF
