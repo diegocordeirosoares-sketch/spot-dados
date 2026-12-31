@@ -148,6 +148,7 @@
   }
 
   // ---------- o mês ----------
+  var viva = null; // o calendário que está na tela
   function nomeDia(d, o) { var x = doQue(d, o); return x.nomes.concat(x.js.length ? [(x.nomes.length ? 'juros do ' : 'Juros: ') + eLista(x.js.map(function (p) { return BC[p]; }))] : []).join(' e ').replace(/ \(.*?\)/, ''); }
   function nums(d, f) { return +d.slice(8) + (f !== d ? ' a ' + +f.slice(8) : ''); }
   function semana3(d, f) { return ABR[sem(d)] + (f !== d ? ' a ' + ABR[sem(f)] : ''); }
@@ -162,7 +163,10 @@
   }
   function folha(el, o) {
     estilo(el); o.juros = o.juros || {}; o.taxas = o.taxas || {}; limpaAvisos(o.hoje);
-    var h = o.hoje, r = el.getRootNode(), paises = 0;
+    var h = o.hoje, r = el.getRootNode();
+    // 31/12: a página às vezes refaz o calendário (chega um dado novo). Se isso acontecia com a folha do dia aberta, ela atualizava
+    // o calendário antigo, já fora da tela: o aviso ficava marcado e o sino não aparecia, e "Escolher países" fechava sozinho
+    function repinta() { (el.isConnected ? pinta : viva || pinta)(); }
     function cabe(y, m) { return iso(y, m, 28) >= h.slice(0, 8) + '01' && y <= fimDe(h); }
     function doMes() { return linhas(iso(E.y, E.m, 1), iso(E.y, E.m, dias(E.y, E.m)), o, 1); }
     if (!E.y || !cabe(E.y, E.m)) { E.y = +h.slice(0, 4); E.m = +h.slice(5, 7) - 1;
@@ -184,7 +188,7 @@
       var y = E.y, m = E.m;
       Q.innerHTML = '<header><h2 aria-live="polite">' + MES[m] + ' <q>' + y + '</q></h2><button data-x9="-1" aria-label="Mês anterior"' + (cabe(m ? y : y - 1, m ? m - 1 : 11) ? '' : ' disabled') + '>' + seta(-1) + '</button><button data-x9="1" aria-label="Próximo mês"' + (cabe(m < 11 ? y : y + 1, (m + 1) % 12) ? '' : ' disabled') + '>' + seta(1) + '</button></header>' + grade()
         + '<div class="nm-lg" aria-hidden="true"><span><i class="b"></i>Sem câmbio</span><span><i class="l"></i>Crédito pode atrasar</span><span><i class="ju"></i>Juros</span></div><div class="nm-f"><button data-a9>' + GRD + 'Ver o ano</button><button data-e9>' + ENV + 'Compartilhar</button></div>';
-      D.innerHTML = '<h2 class="nm-s">Neste mês<button data-pp="1" aria-expanded="' + !!paises + '">' + (paises ? 'Pronto' : 'Escolher países') + '</button></h2>' + (paises ? chips() : '') + '<div class="nm-l">' + (doMes() || '<p class="nm-n">Nenhum feriado nem decisão de juros' + (h.slice(0, 7) === iso(y, m, 1).slice(0, 7) ? ' até o fim do mês' : '') + '.</p>') + '</div>';
+      D.innerHTML = '<h2 class="nm-s">Neste mês<button data-pp="1" aria-expanded="' + !!E.paises + '">' + (E.paises ? 'Pronto' : 'Escolher países') + '</button></h2>' + (E.paises ? chips() : '') + '<div class="nm-l">' + (doMes() || '<p class="nm-n">Nenhum feriado nem decisão de juros' + (h.slice(0, 7) === iso(y, m, 1).slice(0, 7) ? ' até o fim do mês' : '') + '.</p>') + '</div>';
     }
     function anda(n) {
       var m = E.m + n, y = E.y; if (m > 11) { m = 0; y++; } if (m < 0) { m = 11; y--; } if (!cabe(y, m)) return; if (o.conta) o.conta('calendario/mes'); E.y = y; E.m = m; pinta();
@@ -197,12 +201,12 @@
     Q.addEventListener('pointerup', function (e) { if (!ini) return; var dx = e.clientX - ini.x, dy = e.clientY - ini.y; ini = null; if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.5) { moveu = 1; setTimeout(function () { moveu = 0; }, 60); anda(dx < 0 ? 1 : -1); } });
     el.onclick = function (e) {
       var b = e.target.closest('button'); if (!b || moveu) return; var z = b.dataset, d = z.c9 || z.g9;
-      if (z.x9) return anda(+z.x9); if (z.pp) { paises = !paises; return pinta(); } if (z.p8) { if (troca(z.p8, o)) pinta(); return; }
-      if (d) { var q = doQue(d, o); return q.ps.length || q.js.length ? cartaoDia(r, d, o, pinta) : o.diz && o.diz(frase(d, o)); }
+      if (z.x9) return anda(+z.x9); if (z.pp) { E.paises = !E.paises; return pinta(); } if (z.p8) { if (troca(z.p8, o)) pinta(); return; }
+      if (d) { var q = doQue(d, o); return q.ps.length || q.js.length ? cartaoDia(r, d, o, repinta) : o.diz && o.diz(frase(d, o)); }
       if ('e9' in z) { if (o.conta) o.conta('calendario/enviou'); return enviar('mes', E.y, E.m, o); }
-      if ('a9' in z) { if (o.conta) o.conta('calendario/ano'); return telaAno(r, Object.assign({}, o, { abre: function (y, m) { E.y = y; E.m = m; pinta(); }, fechou: function () { pinta(); var x = Q.querySelector('[data-a9]'); if (x) x.focus({ preventScroll: true }); } })); }
+      if ('a9' in z) { if (o.conta) o.conta('calendario/ano'); return telaAno(r, Object.assign({}, o, { abre: function (y, m) { E.y = y; E.m = m; repinta(); }, fechou: function () { repinta(); var x = Q.querySelector('[data-a9]'); if (x) x.focus({ preventScroll: true }); } })); }
     };
-    pinta();
+    pinta(); viva = pinta;
   }
   // o que o dia tem, numa frase
   function frase(d, o) {

@@ -52,6 +52,12 @@ const R = "const H=document.querySelector('#ag5').shadowRoot,LG=H.querySelector(
       const env = await p.evaluate(async () => { const n = []; navigator.canShare = () => true; navigator.share = d => { n.push(d.files.length); return Promise.resolve(); }; await SpotCalendario.enviar('mes', 2027, 0, { juros: {} }); await SpotCalendario.enviar('ano', 2027, 0, { juros: {} }); return n.join(); }); ok(env === '1,2', 'compartilhar: o mês vai em uma imagem e o ano em duas');
       await toca(p, '[data-ag-cal="0"]', 400); ok(await ev(p, "return !!q('.pc-nt')&&!q('.nm-q')"), 'a chave volta para os próximos'); await toca(p, '[data-ag-cal="1"]', 400); await plano(p); ok(await ev(p, "return !!q('#plano .rib')&&!q('.nm-q')&&!q('[role=tablist] [data-pv]')&&/^Plano$/.test(q('#plano h1').innerText)"), 'o Plano ficou só com o plano da pessoa'); await aba(p, 'Agenda'); ok(await ev(p, "return !!q('.pc-nt')&&!q('.nm-q')"), 'a Agenda volta sempre no que vem');
     }),
+    // 31/12: a página às vezes refaz o calendário (chega um dado novo); o que a pessoa está fazendo não pode se perder
+    um('o calendário refeito no meio do caminho', [402, 777], { conta: true }, async p => {
+      await iphone(p); await abre(p); const refaz = () => ev(p, "const v=q('.n-cal'),n=document.createElement('div');n.className='n-cal';v.replaceWith(n);SpotCalendario.folha(n,{hoje:'2026-12-28',juros:{'2027-01-27':['BR','US']}})");
+      await toca(p, '[data-pp]'); await refaz(); ok(await ev(p, "return !!q('[data-p8]')"), 'Escolher países continua aberto quando o calendário é refeito'); await toca(p, '[data-pp]');
+      await toca(p, '.nm-r[data-c9="2027-01-18"]'); await refaz(); await toca(p, '[data-cx="ok"]', 800); ok(await ev(p, "return !!q('.nm-r[data-c9=\"2027-01-18\"] .si8.on')"), 'marcar o aviso com o calendário refeito por baixo mostra o sino');
+    }),
     // 29/12 (Diego): "se o usuário quiser, deixe ele marcar de avisar ele"; feriado lá fora não para a operação, mas atrasa o crédito
     um('me avise', [402, 777], { conta: true, ls: { 'spot-cal-avisos': { '2026-12-25': 'dia' } } }, async p => {
       await iphone(p); await abre(p); const V = () => txt(p, '.cav8'); ok(await p.evaluate(() => localStorage['spot-cal-avisos']) === '{}', 'aviso de dia que já passou sai da memória');
