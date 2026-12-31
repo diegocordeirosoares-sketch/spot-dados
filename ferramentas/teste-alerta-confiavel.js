@@ -1,6 +1,7 @@
 // 28/12/2026 (etapa 2 da revisão de UX): o alerta de preço não promete o que não vai acontecer.
 // Com os avisos do celular desligados, a tela diz que ele não chega com o app fechado e oferece ligar (ou abrir os ajustes);
 // mostra quanto falta até o preço, em reais e em porcentagem; e o preço marcado aparece do lado certo no gráfico.
+// 31/12: refeito para o layout claro: o gráfico de marcar o preço é o da folha, aberta pelo botão amarelo da Agora.
 // Uso: (python3 -m http.server 8765 &) ; node ferramentas/teste-alerta-confiavel.js     FOTOS=pasta guarda as telas
 const fs = require('fs'), path = require('path'), { chromium } = require('playwright'), { abrir } = require('./agora-nova-cenario.js');
 const PASTA = process.env.FOTOS && process.env.FOTOS !== '1' ? process.env.FOTOS : ''; if (PASTA) fs.mkdirSync(PASTA, { recursive: true });
@@ -62,12 +63,13 @@ ok(resp === 'ok' && sit === 'pode' ? /chega mesmo com o app fechado/i.test(r) : 
       const g = await p.evaluate(() => JSON.parse(localStorage.getItem('spot-alertas') || '[]')); ok(g.length === 1 && g[0].valor === 5.6 && g[0].dir === 'abaixo', 'o alerta fica guardado de qualquer jeito');
     })),
     ...[[5.6, 1], [5.72, -1]].map(([v, lado]) => cena(b, 'posição no gráfico: ' + v, { alertas: [v] }, async p => {
-      await toca(p, '#irdh'); await p.waitForTimeout(900);
-      const r = await p.evaluate(v => { const g = document.querySelector('#ag5').shadowRoot.querySelector('#g'), T = [...g.querySelectorAll('text')], y = e => { const q = e.getBoundingClientRect(); return q.top + q.height / 2; }, n = v.toFixed(3).replace('.', ','), a = T.filter(e => e.textContent.includes(n))[0], c = T.filter(e => /5,66/.test(e.textContent)).pop(); return { a: a && y(a), c: c && y(c), t: T.map(e => e.textContent).join(' ') }; }, v);
+      await p.locator('#ag5 #cli [data-k=alerta]').tap(); await p.waitForTimeout(900);
+      const r = await p.evaluate(v => { const T = [...document.querySelector('#ag5').shadowRoot.querySelectorAll('.mx svg text')].filter(e => e.getClientRects().length), y = e => { const q = e.getBoundingClientRect(); return q.top + q.height / 2; }, n = v.toFixed(3).replace('.', ','), a = T.find(e => e.textContent === n), c = T.find(e => e.matches('.vivo')); return { a: a && y(a), c: c && y(c), cor: c && getComputedStyle(c).fill, t: T.map(e => e.textContent).join(' ') }; }, v);
+      ok(r.cor === 'rgb(11, 31, 59)', 'o preço de agora se lê no papel claro: ' + r.cor);
       await foto(p, 'grafico-' + v); ok(r.a && r.c && (r.a - r.c) * lado > 0, `${v} fica ${lado > 0 ? 'embaixo' : 'em cima'} do preço de agora: ` + JSON.stringify(r));
     })),
-    cena(b, 'marcar direto no gráfico, avisos bloqueados', {}, async p => {
-      await celular(p, 'bloqueado'); await toca(p, '#obs'); await p.waitForTimeout(500); await toca(p, '#ga'); await p.waitForTimeout(900); ok(NAO.test(await nota(p)), 'antes de marcar, diz que não chega'); await foto(p, 'grafico-marcar');
+    cena(b, 'mudar o preço pela Agora, avisos bloqueados', {}, async p => {
+      await celular(p, 'bloqueado'); await p.locator('#ag5 #cli [data-k=alerta]').tap(); await p.waitForTimeout(900); ok(NAO.test(await nota(p)), 'antes de marcar, diz que não chega'); await foto(p, 'grafico-marcar');
       await toca(p, '#dg'); await p.evaluate(() => { const e = document.querySelector('#ag5').shadowRoot.querySelector('#gi'); e.value = '5,610'; e.dispatchEvent(new Event('input', { bubbles: true })); }); await toca(p, '#dg'); await p.waitForTimeout(700); await toca(p, '#ok'); await p.waitForTimeout(2000);
       const r = await recado(p); await foto(p, 'grafico-marcou'); ok(/Alerta em 5,610 marcado/.test(r) && /desligados/.test(r), 'depois de marcar: ' + r);
     }),

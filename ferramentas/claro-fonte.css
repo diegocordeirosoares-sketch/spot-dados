@@ -62,6 +62,7 @@ svg.k{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;strok
 .menc button{height:44px;width:100%;border-radius:17px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;gap:22px;white-space:nowrap}.menc button span{font-size:14px;font-weight:450;color:var(--ap)}.menc button[aria-checked=true]{background:var(--sf)}.menc [data-env]{border-top:1px solid var(--fio);border-radius:0;margin-top:4px;height:48px}
 /* aparelho estreito */
 @media (max-width:380px){#nvc .tb button{font-size:10.5px}:host(.claro) #nvc{gap:8px}#cl .c-gr .n{font-size:33px}#cl .c-nt strong{font-size:25px}#cl .pgc{gap:15px}#cl .ln{min-height:46px}#cl .c-q.c-ob{column-gap:9px;padding:0 14px}.obn .a b{font-size:15px}.z small{font-size:12px;letter-spacing:-.02em;gap:4px}.falac{font-size:12.5px;padding:5px 10px}#cl .obn{gap:9px}}
+@media (max-height:700px){#cl .pgc{gap:11px}#cl .c-nt strong{font-size:23px;line-height:27px}#cl .c-nt{padding-top:0}#cl .c-gr{padding:9px 16px 8px}#cl .ln{min-height:44px}#cl .c-q.c-li{padding:1px 16px}#cl .c-q.c-gr{min-height:146px}.c-gr .g{min-height:80px;margin-top:4px}}
 /* iPhone de 320: o alto do gráfico cabe em uma linha, sem empurrar a tela para o lado */
 @media (max-width:350px){#cl #cbd{display:none}#cl .c-gr .n{font-size:30px}#cl .c-gr .c-tp{gap:6px}#cl .c-gr .c-tp>b{font-size:15px}#cl .per{font-size:13px;padding:0 12px;gap:5px}#cl .obn .qi{display:none}}
 @media (prefers-reduced-motion:reduce){.falac,.menc{animation:none}}
@@ -306,8 +307,9 @@ html.claro body.ag5 .n-fundo .calc-tipos button{height:46px;border:0;border-radi
 html.claro body.ag5 .n-fundo .calc-tipos{background:none;padding:0;box-shadow:none}html.claro body.ag5 .n-fundo .calc-tipos button.on,html.claro body.ag5 .n-fundo .calc-tipos button.on *{color:#fff}
 html.claro body.ag5 .n-fundo .calc-total{background:none;border-radius:0;padding:6px 0 2px}html.claro body.ag5 .n-fundo .calc-total b{color:var(--tx);font-size:26px;font-weight:650}
 html.claro body.ag5 #folha.n-fundo .calc-tipos button.on,html.claro body.ag5 #folha.n-fundo .campo-valor :is([aria-checked=true],.on,[aria-pressed=true]){background:var(--ct);color:#fff}
-html.claro body.ag5 #ag3-st .stc .st-lead+.st-lead{margin-top:10px}
-@media(max-height:700px){html.claro body.ag5 #ag3-st .stc-h h3{font-size:26px}html.claro body.ag5 #ag3-st :is(.stc,.st-medec) :is(.st-p,.st-lead,.st-li,.st-efe,.st-apoio,.st-saber p,.st-q,.st-it p,.pc-q>p){font-size:15px;line-height:21px}html.claro body.ag5 #ag3-st .stc .st-an .st-lead,html.claro body.ag5 #ag3-st .stc .pc-q p.st-lead{font-size:15px!important;line-height:21px!important}html.claro body.ag5 #ag3-st .stc .st-lead+.st-lead{margin-top:8px}html.claro body.ag5 #ag3-st .stc{gap:9px;padding-bottom:4px}html.claro body.ag5 #ag3-st .stc .st-num strong{font-size:34px;line-height:38px}}
+html.claro body.ag5 #ag3-st .stc .st-num+.st-lead{margin-top:8px}html.claro body.ag5 #ag3-st .stc .st-lead+.st-lead{margin-top:10px}
+html.claro body.ag5 #ag3-st .stc-f a{color:var(--az,#2F5D8C);text-decoration:none;padding:6px 0}
+@media(max-height:700px){html.claro body.ag5 #ag3-st .stc-h h3{font-size:26px}html.claro body.ag5 #ag3-st :is(.stc,.st-medec) :is(.st-p,.st-lead,.st-li,.st-efe,.st-apoio,.st-saber p,.st-q,.st-it p,.pc-q>p){font-size:15px;line-height:21px}html.claro body.ag5 #ag3-st .stc .st-an .st-lead,html.claro body.ag5 #ag3-st .stc .pc-q p.st-lead{font-size:15px!important;line-height:21px!important}html.claro body.ag5 #ag3-st .stc .st-lead+.st-lead{margin-top:6px}html.claro body.ag5 #ag3-st .stc{gap:7px;padding-bottom:0}html.claro body.ag5 #ag3-st .stc .st-num strong{font-size:34px;line-height:38px}}
 html.claro body.ag5 #p-consulta .n-pg.pc .pc-se+.n-ap{margin:0 4px 12px;color:#E6DECF;font-size:14px;line-height:20px}
 /* conta nova vinda de "Fazer a conta": o escolhido em relevo claro, como nos outros seletores, e o ícone da data visível */
 html.claro body.ag5 #folha .md-seg{background:rgba(11,31,59,.08);border:0;box-shadow:none;padding:4px;border-radius:24px}html.claro body.ag5 #folha .md-seg button{background:none;border:0;box-shadow:none;color:#4C5159;font-weight:550;border-radius:20px}
@@ -321,3 +323,10 @@ html.claro body:not(.spot-alto) .sw.solto .spot-n{background:#123A63!important;c
 #cnu.sobe9{animation:sb9 1.2s ease-out}#cnu.desce9{animation:ds9 1.2s ease-out}@media (prefers-reduced-motion:reduce){#cnu{animation:none!important}}.dedoc #cnu .d i{transition:none!important}.dedoc #sp7{opacity:.32}
 #cl .c-ob.semic .obn .qi{display:none}
 #cl .c-q.c-ob.emp{grid-template-columns:minmax(0,1fr);padding-bottom:12px}#cl .c-q.c-ob.emp .z{align-items:flex-start;text-align:left;min-height:0}#cl .c-ob.emp .obn{min-height:58px}
+
+/* a folha do alerta: o gráfico de arrastar nasceu para o fundo azul; aqui os números, o ponto e a linha ganham a tinta do papel */
+:host(.claro) .mx svg text[fill="#FFF8EB"],:host(.claro) .mx svg circle[fill="#FFF8EB"]{fill:var(--tx)}
+:host(.claro) .mx svg text:is([fill="#B2BFD6"],[fill="#E0E4EB"]){fill:var(--ap)}
+:host(.claro) .mx svg circle[fill="#0F1A2C"]{fill:var(--ca);stroke:var(--tx)}
+:host(.claro) .mx svg rect[fill="#0F1A2C"]{fill:var(--ca)}
+:host(.claro) .mx svg path[stroke="#EFC55E"]{stroke:#D9A21B}:host(.claro) .mx svg rect[fill="#EFC55E"]{fill:var(--am)}

@@ -4913,7 +4913,7 @@
     us.forEach(function (u, i) {
       var f = u.firstElementChild;
       if (u.classList.contains('st-obj') || u.querySelector('.st-obj') || u.matches('.ag3-obj')) { var ob = objC(); if (ob) out.push(ob); q = null; return; }
-      if (u.matches('.st-fonte') || (f && f.matches('.st-fonte'))) { pe.push(u.textContent); return; }
+      if (u.matches('.st-fonte') || (f && f.matches('.st-fonte'))) { pe.push(u.innerHTML); return; }
       if (u.matches('.st-caro-g')) { (q || novo()).appendChild(u); return; }
       if (u.matches('.st-caro-n,.st-caro-a')) { if (u.matches('.st-caro-a')) p = u.innerHTML; else a = u.innerHTML; return; }
       var sab = f && f.matches('.st-saber') ? f : null;
@@ -4931,7 +4931,7 @@
     tit = limpaC(tit); if (raiz.classList.contains('st-cont')) rot = limpaC(rot);
     var h = out.map(function (s) { if (typeof s === 'string') return s; s.querySelectorAll('.st-dol small,.st-nums small').forEach(function (m) { m.textContent = maiuscula(m.textContent.replace(/h00\b/, 'h')); }); return s.outerHTML; }).join('');
     if (ag && !/pc-ob/.test(h)) { var ob2 = objC(); if (ob2) h = ob2 + h; }
-    return '<div class="stc"><div class="stc-ar"></div><header class="stc-h"><small>' + esc(rot) + '</small><h3>' + esc(tit) + '</h3>' + (a ? '<b class="stc-n">' + a + '</b>' : '') + (p ? '<p>' + p + '</p>' : '') + '</header>' + h + (o.falta ? '<section class="pc-q li"><button type="button" class="n-li" data-st-segue><span class="n-i">' + qiC('livro') + '</span><span class="n-t"><b>' + o.falta + '</b></span>' + SETA_N + '</button></section>' : '') + (pe.length ? '<p class="stc-f">' + esc(pe.join(' ')) + '</p>' : '') + '</div>';
+    return '<div class="stc"><div class="stc-ar"></div><header class="stc-h"><small>' + esc(rot) + '</small><h3>' + esc(tit) + '</h3>' + (a ? '<b class="stc-n">' + a + '</b>' : '') + (p ? '<p>' + p + '</p>' : '') + '</header>' + h + (o.falta ? '<section class="pc-q li"><button type="button" class="n-li" data-st-segue><span class="n-i">' + qiC('livro') + '</span><span class="n-t"><b>' + o.falta + '</b></span>' + SETA_N + '</button></section>' : '') + (pe.length ? '<p class="stc-f">' + pe.join(' ') + '</p>' : '') + '</div>';
   }
   // o marinho com a foto termina por trás do primeiro quadro
   function medeStoryC(el) {
