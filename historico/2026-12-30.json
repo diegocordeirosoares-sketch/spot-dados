@@ -1,0 +1,155 @@
+{
+  "versao": 1,
+  "data": "2026-12-30",
+  "audio": {
+    "id": "20261230-092307",
+    "url": "https://app.mesadecambio.com.br/audios/20261230-091200.m4a",
+    "titulo": "Áudio da manhã",
+    "resumo": null,
+    "duracaoSeg": 170,
+    "em": "2026-12-30T09:23:07-03:00"
+  },
+  "textos": [
+    {
+      "id": "20261230-070111-expectativa-c653",
+      "tipo": "expectativa",
+      "titulo": "Expectativa do dólar - 30/12",
+      "texto": "*EXPECTATIVA DO DÓLAR HOJE - 30/12*\n\n*Termômetros do pré-mercado (6h59)*\n• *Brasil exterior (EWZ):* +0,4% ▲\n• *Dólar global (DXY):* 106,93 (+0,1%) ▲\n• *Nasdaq futuro:* +0,3% ▲\n• *Petróleo (Brent):* -1,9% ▼\n\n_Ontem: dólar R$ 5,677 | PTAX R$ 5,6797_\n\n*Da noite para cá*\n• *Exterior:* Trump defende o ataque a Cuba e promete \"expulsar o comunismo\" da região.\n• *Brasil:* economista Bráulio Borges desiste de cargo na equipe de Trabuco na Fazenda.\n\n*Hoje:* 8h30 contas públicas | Caged | 16h ata do Fed\n\n*DESTAQUE DO DIA*\n*EUA → ata do Fed, às 16h*\nMercado busca pistas de nova alta de juros em janeiro, no último pregão do ano.",
+      "resumo": "Dólar fechou ontem a R$ 5,677; hoje, ata do Fed às 16h",
+      "criadoEm": "2026-12-30T07:01:11-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-30T07:01:11-03:00"
+    },
+    {
+      "id": "20261230-070133-agenda-6893",
+      "tipo": "agenda",
+      "titulo": "Agenda do câmbio - 30/12",
+      "texto": "*AGENDA DO CÂMBIO DA QUARTA-FEIRA - 30/12*\n\n• *08:30* - Contas públicas (setor público consolidado) de novembro\n• *14:30* - Fluxo cambial semanal\n• *16:00* - Ata do Fed dos EUA\n• *22:30* - PMI da China de dezembro\n• *Sem hora marcada* - Caged de novembro\n\n*Na semana:* Boletim Focus (8h25) na segunda (04/01); payroll dos EUA (10h30) na sexta (08/01)",
+      "resumo": "Contas públicas às 8h30, Caged e ata do Fed às 16h",
+      "criadoEm": "2026-12-30T07:01:33-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-30T07:01:33-03:00"
+    },
+    {
+      "id": "20261230-084055-vies-c1f2",
+      "tipo": "vies",
+      "titulo": "Viés para a abertura - 30/12 (atualizado)",
+      "texto": "*Viés para a abertura - 30/12 (atualizado às 8h40)*\n\n*leve alta* ▲ na abertura. No radar: a *ata do Fed, às 16h*, e o *Caged*.",
+      "resumo": "Viés atualizado: leve alta na abertura.",
+      "criadoEm": "2026-12-30T08:40:55-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-30T08:40:55-03:00"
+    },
+    {
+      "id": "20261230-101807-dado-9329",
+      "tipo": "dado",
+      "titulo": "Resultado · Contas públicas - 30/12",
+      "texto": "*RESULTADO - Contas públicas (setor público) - 30/12*\n\n• *Novembro:* déficit de *R$ 12,4 bilhões* (previsão: déficit de R$ 8,2 bilhões)\n• *Um ano antes:* déficit de R$ 14,4 bilhões\n• *Dívida bruta:* 83,6% do PIB, a maior desde março de 2021\n\n*Leitura:* veio pior que o esperado, no pior ponto das projeções do mercado. Reforça a preocupação com as contas do governo, mas o dado costuma pesar pouco no câmbio no dia.\n\n*Dólar agora:* em leve queda (-0,2%), em dia de formação da PTAX de fim de ano.",
+      "resumo": "Setor público tem déficit de R$ 12,4 bilhões em novembro, pior que o previsto.",
+      "criadoEm": "2026-12-30T10:18:07-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-30T10:18:07-03:00"
+    },
+    {
+      "id": "20261230-103006-alerta-motivo-e8ce",
+      "tipo": "alerta-motivo",
+      "titulo": "Por que o dólar voltou a subir",
+      "texto": "*POR QUE O DÓLAR VOLTOU A SUBIR - 30/12*\n\nDólar sobe 0,7% desde a mínima do dia e está perto da estabilidade (+0,1%, 10h31) ▲\n\n• *Exterior:* dólar ganha força contra euro e libra antes da ata do Fed, às 16h.\n• *Brasil:* disputa pela formação da PTAX de fim de ano faz o preço oscilar mais que o normal.",
+      "resumo": "Dólar sobe 0,7% desde a mínima do dia",
+      "criadoEm": "2026-12-30T10:30:06-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-30T10:30:06-03:00"
+    },
+    {
+      "id": "20261230-121907-dado-d4e0",
+      "tipo": "dado",
+      "titulo": "Resultado · Caged - 30/12",
+      "texto": "*RESULTADO - Caged (emprego formal) - 30/12*\n\n• *Novembro:* fechamento de *12,8 mil vagas* (previsão: abertura de 27,5 mil)\n• *Um ano antes:* abertura de 79,6 mil vagas\n\n*Leitura:* veio bem abaixo do esperado e foi o primeiro novembro negativo da série, iniciada em 2020. Emprego mais fraco costuma reforçar a aposta em juros menores à frente, o que tende a tirar força do real.\n\n*Dólar agora:* estável (0,0%), depois de oscilar de manhã com a PTAX de fim de ano.",
+      "resumo": "Caged: país fecha 12,8 mil vagas formais em novembro, bem abaixo do previsto.",
+      "criadoEm": "2026-12-30T12:19:07-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-30T12:19:07-03:00"
+    },
+    {
+      "id": "20261230-140511-alerta-motivo-12de",
+      "tipo": "alerta-motivo",
+      "titulo": "Por que o dólar está oscilando tanto hoje",
+      "texto": "*POR QUE O DÓLAR ESTÁ OSCILANDO TANTO HOJE - 30/12*\n\nDólar sobe 0,7% desde a mínima do fim da manhã e avança agora 0,6% no dia (14h06) ▲\n\n• *Exterior:* juros dos títulos americanos seguem altos e o mercado espera a ata do Fed, às 16h.\n• *Brasil:* último pregão do ano, com pouco negócio e ajustes ligados à PTAX; contas públicas e Caged vieram fracos.",
+      "resumo": "Dólar sobe 0,7% desde a mínima do fim da manhã",
+      "criadoEm": "2026-12-30T14:05:11-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-30T14:05:11-03:00"
+    },
+    {
+      "id": "20261230-150750-alerta-ad16",
+      "tipo": "alerta",
+      "titulo": "▲ USD/BRL +0,7%",
+      "texto": "*POR QUE O DÓLAR SUBIU - 30/12*\n\nDólar sobe 0,7% no dia (15h08) ▲ Motivo ainda não confirmado.\n\n• *Exterior:* juros dos títulos americanos seguem altos antes da ata do Fed, às 16h.\n• *Brasil:* último pregão do ano, com pouco negócio e ajustes de fim de ano; dívida pública e Caged no radar.",
+      "resumo": "Por que o dólar subiu 0,7%",
+      "criadoEm": "2026-12-30T15:07:50-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-30T15:07:50-03:00"
+    },
+    {
+      "id": "20261230-151830-dado-13cb",
+      "tipo": "dado",
+      "titulo": "Resultado · Fluxo cambial - 30/12",
+      "texto": "*RESULTADO - Fluxo cambial - 30/12*\n\n• *Semana de 21 a 24/12:* saída de *US$ 2,2 bilhões*\n• *Dezembro até o dia 24:* saída de US$ 4,8 bilhões\n• *No ano:* entrada de US$ 20,3 bilhões\n\n*Leitura:* dezembro costuma ter saída de dólares, com remessas de empresas e fundos ao exterior. O número confirma esse padrão e ajuda a explicar a pressão de fim de ano sobre o real.\n\n*Dólar agora:* em alta de 0,9% no dia.",
+      "resumo": "Fluxo cambial: saída de US$ 2,2 bilhões na semana e de US$ 4,8 bilhões em dezembro.",
+      "criadoEm": "2026-12-30T15:18:30-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-30T15:18:30-03:00"
+    },
+    {
+      "id": "20261230-152628-alerta-7cdc",
+      "tipo": "alerta",
+      "titulo": "▲ USD/BRL +1,0%",
+      "texto": "*POR QUE O DÓLAR SUBIU - 30/12*\n\nDólar sobe 1,0% no dia (15h27) ▲ Motivo ainda não confirmado.\n\n• *Exterior:* dólar ganha força também contra outras moedas emergentes, antes da ata do Fed, às 16h.\n• *Brasil:* BC informou saída de US$ 4,8 bilhões em dezembro; último pregão do ano tem pouco negócio.",
+      "resumo": "Por que o dólar subiu 1,0%",
+      "criadoEm": "2026-12-30T15:26:28-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-30T15:26:28-03:00"
+    },
+    {
+      "id": "20261230-155037-expectativa-dado-3797",
+      "tipo": "expectativa-dado",
+      "titulo": "Expectativa · Ata do Fed (16h) - 30/12",
+      "texto": "*EXPECTATIVA - Ata do Fed (16h) - 30/12*\n\n*Esperado:* detalhes da reunião que subiu os juros para 4,00% a 4,25% e pistas sobre nova alta em janeiro.\n\n• *Tom duro, mais altas à frente* → dólar tende a subir ▲\n• *Sinal de cautela ou pausa* → dólar tende a cair ▼\n\n*Dólar agora:* +0,9% no dia ▲",
+      "resumo": "Ata do Fed às 16h: mercado busca pistas de nova alta de juros em janeiro.",
+      "criadoEm": "2026-12-30T15:50:37-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-30T15:50:37-03:00"
+    },
+    {
+      "id": "20261230-161253-dado-a43e",
+      "tipo": "dado",
+      "titulo": "Resultado · Ata do Fed - 30/12",
+      "texto": "*RESULTADO - Ata do Fed - 30/12*\n\n• *Juros:* quase todos os dirigentes veem novas altas como prováveis à frente\n• *Inflação:* a maioria avalia que a queda em direção à meta de 2% parou\n• *Detalhe:* 2 dirigentes viram mérito em uma alta maior, de 0,50 ponto, em dezembro\n\n*Leitura:* tom duro, que reforça a aposta em nova alta de juros nos EUA em janeiro. Juro americano mais alto costuma fortalecer o dólar.\n\n*Dólar agora:* mantém a alta de 0,9% no dia, sem reação forte logo após a ata.",
+      "resumo": "Ata do Fed: quase todos os dirigentes veem novas altas de juros como prováveis.",
+      "criadoEm": "2026-12-30T16:12:53-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-30T16:12:53-03:00"
+    },
+    {
+      "id": "20261230-175132-fechamento-b6ad",
+      "tipo": "fechamento",
+      "titulo": "Fechamento do câmbio - 30/12",
+      "texto": "*FECHAMENTO DO CÂMBIO - 30/12*\n\n• *Dólar:* R$ 5,727 (+0,89%) ▲\n• *PTAX dólar:* R$ 5,6768\n• *PTAX euro:* R$ 6,0288\n• *Ibovespa:* perto de 167,9 mil (-0,2%)\n• *No ano:* dólar subiu 4,34% em 2026 (fechou 2025 em R$ 5,489)\n\n*O filme do dia*\n• *Manhã:* disputa pela PTAX de fim de ano fez o dólar oscilar, da mínima de R$ 5,640 a acima de R$ 5,70.\n• *Dados:* contas públicas tiveram déficit de R$ 12,4 bilhões em novembro, pior que o previsto, e o Caged mostrou fechamento de 12,8 mil vagas.\n• *Tarde:* definida a PTAX, o dólar subiu com pouco negócio e bateu a máxima de R$ 5,741 às 15h25.\n• *16h:* ata do Fed mostrou que a maioria dos dirigentes vê necessidade de novas altas de juros nos EUA em 2027.\n\n*Lá fora:* dólar subiu contra euro e libra e também contra peso mexicano, rand sul-africano e peso chileno; o petróleo caiu.\n\n*Em uma frase:* passada a disputa pela PTAX, o dólar subiu à tarde em mercado com pouco negócio e fechou 2026 acima de R$ 5,70.\n\n*Segunda (04/01):* Boletim Focus (8h25)\n*Na semana:* payroll dos EUA (10h30) na sexta (08/01)\n\n_Mesa de Câmbio_\n_Informação para decisões financeiras._",
+      "resumo": "Dólar fecha a R$ 5,727 (+0,89%) e termina 2026 com alta de 4,34%",
+      "criadoEm": "2026-12-30T17:51:32-03:00",
+      "origem": "rotina",
+      "publicadoEm": "2026-12-30T17:51:32-03:00"
+    }
+  ],
+  "atualizadoEm": "2026-12-30T17:51:32-03:00",
+  "audios": [
+    {
+      "id": "20261230-092307",
+      "url": "https://app.mesadecambio.com.br/audios/20261230-091200.m4a",
+      "titulo": "Áudio da manhã",
+      "resumo": null,
+      "duracaoSeg": 170,
+      "em": "2026-12-30T09:23:07-03:00"
+    }
+  ]
+}
