@@ -7206,13 +7206,12 @@
   function folhaCalc() {
     conta('toque/calculadora');
     var c = estado.dados && estado.dados.cotacao, cot = c && c.valor;
-    var calc = calcInicial(), comObj = !!(AG5_API && contaAg5());
+    var calc = calcInicial();
     var f = abrirFolha('<h3>Quanto fica em reais</h3><p class="folha-sub">Simulação com o preço de mercado' + (c && c.observadoEm ? ' das ' + horaDe(c.observadoEm) : '') + ': <b class="nw">R$ ' + (cot ? F.num(cot, 4) : '…') + '</b>.</p>' +
       '<div class="calc-tipos" role="radiogroup">' + TIPOS_CALC.map(function (t) { return '<button type="button" role="radio" data-tipo="' + t.id + '">' + t.t + '</button>'; }).join('') + '</div>' +
       '<label class="campo-valor">' + btMoeda(calc.moeda) + '<input id="calc-valor" inputmode="decimal" data-moeda data-cur="' + (calc.moeda === 'BRL' ? 'BRL' : 'USD') + '" value="' + F.num(calc.valor, calc.valor % 1 ? 2 : 0) + '"></label>' +
       '<div class="calc-res" id="calc-res"></div>' +
-      // com parte já comprada, a conta mostra o que falta: levar esse número para o objetivo apagaria o que ela já tem
-      '<button class="folha-leve calc-anotar" type="button" id="calc-anotar"' + (comObj && (contaAg5().compras || []).length ? ' hidden' : '') + '>' + (comObj ? 'Usar no meu objetivo' : 'Anotar como conta') + '</button>' +
+      '<button class="folha-leve calc-anotar" type="button" id="calc-anotar">Anotar como conta</button>' +
       '<a class="folha-ok folha-wa" id="calc-wa" href="#" target="_blank" rel="noopener"><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 20.4l1.3-4.3A8.6 8.6 0 1 1 8.1 19.3z" fill="#25D366"/><path fill="#fff" d="M9.2 8.6c.2-.5.5-.5.8-.5h.4c.2 0 .3.1.4.3l.6 1.5c.1.2 0 .4-.1.5l-.4.5c-.1.1-.1.3 0 .4.6 1 1.4 1.7 2.4 2.2.2.1.3.1.4 0l.5-.6c.1-.2.3-.2.5-.1l1.5.7c.2.1.3.2.3.4 0 .5-.2 1.1-.7 1.4-.5.3-1.3.5-2.6 0-2.1-.8-3.6-2.4-4.3-4-.4-.9-.3-1.7-.1-2.2z"/></svg>Pedir orientação à Mesa</a>', true);
     function conta2() {
       var t = TIPOS_CALC.filter(function (x) { return x.id === calc.tipo; })[0];

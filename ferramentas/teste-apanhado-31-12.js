@@ -16,7 +16,7 @@ const casos = [
       if (tipo === 'recebimento') { ok(/IOF de 0,38%/.test(c.r) && !/IR Não incide/.test(c.r), nm + ': desconta 0,38% ' + c.r); ok(/Outros recebimentos: US\$ 3\.000/.test(c.w) && !/Exporta/.test(c.w), nm + ': o WhatsApp não diz Exportação'); }
       await ctx.close();
     }
-    let x = await abrir(b, T, { conta: { compras: [{ id: 'a', dia: '2026-12-20', usd: 4000, rs: 23500, iof: 700, r: .035 }] }, calmo: 1 }), c = await calc(x.p); ok(c.v === '6.000' && await x.p.evaluate(() => !document.querySelector('#calc-anotar').getClientRects().length), 'com parte comprada, a conta é do que falta e não vira o objetivo: ' + c.v); await x.ctx.close();
+    let x = await abrir(b, T, { conta: { compras: [{ id: 'a', dia: '2026-12-20', usd: 4000, rs: 23500, iof: 700, r: .035 }] }, calmo: 1 }), c = await calc(x.p); ok(c.v === '6.000', 'com parte comprada, a conta é do que falta: ' + c.v); await x.ctx.close();
     const em = Date.parse('2026-12-20T10:00:00-03:00');
     x = await abrir(b, T, { conta: true, calmo: 1, ls: { 'spot-calc': { tipo: 'importacao', valor: 2500, em } } }); c = await calc(x.p); ok(c.v === '2.500' && c.t === 'importacao', 'a conta que a pessoa fez depois do objetivo continua lá'); await x.ctx.close();
     x = await abrir(b, T, { conta: true, calmo: 1, ls: { 'spot-calc': { tipo: 'exportacao', valor: 10000 } } }); c = await calc(x.p); ok(c.t === 'outros', 'conta antiga em que ela nunca mexeu não vale'); await x.ctx.close();
@@ -24,8 +24,8 @@ const casos = [
   async function anotar(b) {
     let { p, ctx } = await abrir(b, T, { calmo: 1 }); let c = await calc(p); ok(c.b === 'Anotar como conta', 'sem objetivo: ' + c.b); await p.fill('#calc-valor', '2500'); await toca(p, '#calc-anotar', 1500);
     let v = await S(p, s => ({ v: (s.querySelector('#vq0') || {}).value, t: (s.querySelector('.mx') || {}).innerText })); ok(v.v === '2.500' && /Quanto você quer acompanhar/.test(v.t), 'abre a folha nova já com o valor: ' + v.v); ok(await p.evaluate(() => document.querySelector('#folha').hidden || !document.querySelector('#folha').classList.contains('aberta')), 'a tela antiga não abre'); await ctx.close();
-    ({ p, ctx } = await abrir(b, T, { conta: true, calmo: 1 })); c = await calc(p); ok(c.b === 'Usar no meu objetivo', 'com objetivo: ' + c.b); await p.fill('#calc-valor', '12000'); await toca(p, '#calc-anotar', 1500); await toca(p, '#vq3', 900);
-    const l = await p.evaluate(() => JSON.parse(localStorage.getItem('spot-vencs'))); ok(l.length === 1 && l[0].valor === 12000 && l[0].data === '2027-03-12' && !l[0].fim, 'muda só o valor do objetivo: ' + l[0].valor); await ctx.close();
+    ({ p, ctx } = await abrir(b, T, { conta: true, calmo: 1 })); c = await calc(p); await p.fill('#calc-valor', '12000'); await toca(p, '#calc-anotar', 1500); v = await S(p, s => ({ v: s.querySelector('#vq0').value, t: s.querySelector('.mx').innerText.replace(/\s+/g, ' ') })); ok(v.v === '12.000' && /A atual vai para o histórico/.test(v.t) && /Manter a conta atual/.test(v.t), 'com objetivo, avisa que o atual vai para o histórico: ' + v.v);
+    const l = () => p.evaluate(() => JSON.parse(localStorage.getItem('spot-vencs'))); ok((await l()).length === 1 && !(await l())[0].fim, 'antes de confirmar, nada muda'); await toca(p, '[data-sem]', 500); await toca(p, '#vq3', 900); await toca(p, '[data-ob]', 900); const d = await l(); ok(d.length === 2 && !!d[0].fim && d[0].valor === 10000 && d[1].valor === 12000 && !d[1].fim, 'confirmou: a conta nova entra e a antiga fica guardada'); await ctx.close();
   },
   async function passou(b) {
     const D = '2026-12-20', antes = Date.parse('2026-12-16T10:00:00-03:00'), depois = Date.parse('2026-12-21T09:00:00-03:00'), ls = { 'spot-alertas': [{ valor: 5.6, dir: 'abaixo', criadoEm: antes }, { valor: 5.75, dir: 'acima', criadoEm: depois }] };
