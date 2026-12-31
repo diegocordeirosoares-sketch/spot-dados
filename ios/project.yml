@@ -23,6 +23,7 @@ targets:
     platform: iOS
     sources:
       - path: Spot
+      - path: Relogio/Fontes
       - path: Compartilhado
       - path: RelogioComum/DadosRelogio.swift
       - path: RelogioComum/PautaRelogio.swift
@@ -58,6 +59,8 @@ targets:
           - INAlternativeAppName: Spot
         UILaunchScreen:
           UIColorName: Fundo
+        # 31/12: a letra do app na barra do rodapé (BarraVidro.swift)
+        UIAppFonts: [SpotManrope-Regular.ttf, SpotManrope-Medium.ttf, SpotManrope-SemiBold.ttf]
         UIStatusBarStyle: UIStatusBarStyleLightContent
         # 31/12 (Diego): deitado, as cotações passam numa faixa. Quem decide se gira é o Delegado (SpotApp.swift): só quando a página pede
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]

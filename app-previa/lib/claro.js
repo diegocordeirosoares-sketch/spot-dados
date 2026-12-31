@@ -182,6 +182,21 @@ const casaSp=$('sp').parentNode,depoisSp=$('sp').nextSibling;
 const liga=()=>{const v=quer()&&!casca.classList.contains('larga')&&!casca.classList.contains('fora');if(v===on)return on;on=v;casca.classList.toggle('claro',v);pagina(v);if(v)$('clsp').append($('sp'));else casaSp.insertBefore($('sp'),depoisSp&&depoisSp.parentNode===casaSp?depoisSp:null);if(!v&&(ABA==4||ABA==5))setTimeout(()=>q.vaiAba(0));pinta();return on};
 new ResizeObserver(()=>{if(on)requestAnimationFrame(()=>{cabe();desenha();medidas()})}).observe(cl);new ResizeObserver(()=>on&&requestAnimationFrame(medidas)).observe($('cag'));
 document.fonts.ready.then(()=>pinta());
+/* ---------- a barra com o vidro da Apple (31/12, Diego: "não tenho a mesma sensação de Liquid Glass de outros app") ----------
+   No iPhone com iOS 26 ou mais novo, a barra é a peça da própria Apple (ios/Spot/BarraVidro.swift), no mesmo lugar desta. A daqui fica
+   transparente, só marcando o lugar, e continua valendo em todo o resto. Se algo cobre a barra (folha, Stories), a da Apple sai na hora. */
+const NAT=window.SPOT_NATIVO&&SPOT_NATIVO.barra?window.SpotNativo:null;
+if(NAT){const tb=nv.querySelector('.tb'),xd=$('cxd');let foi='',ate=0,rodando=false,pronta=false;
+/* o desenho de cada ícone vira uma máscara: o traço fica, o que é branco por cima vira furo. A cor quem dá é o iPhone */
+const mascara=async n=>{const g=new Image();g.src='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="#000" color="#000" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><style>.f{fill:#000}</style>${X[n]}</svg>`);await g.decode();const c=document.createElement('canvas');c.width=c.height=72;const x=c.getContext('2d');x.drawImage(g,0,0,72,72);const d=x.getImageData(0,0,72,72),a=d.data;for(let i=0;i<a.length;i+=4){a[i+3]=a[i+3]*(255-a[i])/255;a[i]=a[i+1]=a[i+2]=0}x.putImageData(d,0,0);return c.toDataURL('image/png').split(',')[1]};
+const livre=(x,y)=>{const e=document.elementFromPoint(x,y);return!!e&&(e===raiz.host||nv.contains(e))&&nv.contains(raiz.elementFromPoint(x,y))},r4=e=>{const r=e.getBoundingClientRect();return[r.left,r.top,r.width,r.height].map(v=>+v.toFixed(1))};
+const estado=()=>{const t=r4(tb),b=r4(xd),y=t[1]+t[3]/2,m=tb.querySelector('.on');const v=on&&t[2]>0&&[t[0]+t[2]*.1,t[0]+t[2]*.7,b[0]+b[2]/2].filter(x=>livre(x,y)).length>1;return{v,m:m?+m.dataset.aba:0,tb:t,xd:b,nome:tipo(),toca:!q.som.paused,parte:+(q.som.currentTime/q.DUR||0).toFixed(3),novo:!D.viu&&!!temAb(),luz:!!lz||xd.classList.contains('acesa')}};
+const manda=()=>{if(!pronta)return;const e=estado(),s=JSON.stringify(e);if(s===foi)return;foi=s;nv.classList.toggle('nat',e.v);e.v?nv.setAttribute('aria-hidden','true'):nv.removeAttribute('aria-hidden');NAT.pedir('barra',e).catch(()=>{})};
+/* depois de um toque ou de uma animação confere a cada quadro por um instante; no resto do tempo, quatro vezes por segundo */
+const olha=()=>{ate=performance.now()+700;if(rodando)return;rodando=true;const f=()=>{manda();if(performance.now()<ate)requestAnimationFrame(f);else rodando=false};requestAnimationFrame(f)};
+['pointerdown','pointerup','click','transitionend','animationend'].forEach(t=>addEventListener(t,olha,true));addEventListener('resize',olha);setInterval(()=>document.hidden||manda(),250);
+window.SpotBarra={aba:i=>{const b=tb.querySelector(`[data-aba="${i}"]`);if(b)b.click();olha()},botao:()=>{xd.click();olha()},estado};
+(async()=>{const it=[];for(const a of ABAS)it.push({id:a[0],nome:a[2],img:await mascara(a[1]),imgOn:await mascara(a[1]+'2')});const r=await NAT.pedir('barra-pecas',{itens:it,ab:await mascara('ab')});pronta=!!(r&&r.ok);olha()})().catch(()=>{})}
 return{liga,titulo:cabeca,on:()=>on,pinta,aba,luz,paraLuz,fala,cala,linha:()=>{desenha();if(dedo<0)objetivo()},botao,volta:()=>{tocou=ab=0;if(dedo<0)pinta()},qual:()=>ABA,periodo:()=>per}}
 window.SpotClaro={monta,quer,X,k,qi,REDE,TRI,PAU,ICO,LINHAS,ouveVoz,pintaLuz};
 })();
