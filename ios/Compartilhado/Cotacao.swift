@@ -123,11 +123,29 @@ enum Fonte {
         if bid > 20 { return nil }
         var c = Cotacao(valor: bid, variacaoPct: numero(q["pctChange"]) ?? 0, minima: numero(q["low"]), maxima: numero(q["high"]), em: em, pontos: nil)
         c.pontos = await serie(dia: em)
+        // 31/12 (Diego: um fechamento só no app inteiro, o das 18h): a variação do widget usa a mesma base do app, e não a da fonte
+        if let base = await fechamentoAntes(de: em), abs(bid / base - 1) < 0.15 { c.variacaoPct = (bid / base - 1) * 100 }
         Loja.guardar(c)
         return Loja.ultima() ?? c
     }
 
     static func ultima() -> Cotacao? { Loja.ultima() }
+
+    /// o último preço que o servidor gravou no pregão anterior; ele não muda mais, então fica guardado
+    static func fechamentoAntes(de em: Date) async -> Double? {
+        let cal = Calendar.brasilia; var d = em, n = 0
+        repeat { d = d.addingTimeInterval(-86400); n += 1 } while n < 12 && (cal.isDateInWeekend(d) || Mercado.semPregao(d))
+        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.timeZone = TimeZone(identifier: "America/Sao_Paulo"); f.dateFormat = "yyyy-MM-dd"
+        let dia = f.string(from: d), u = UserDefaults.standard
+        if u.string(forKey: "fech18-dia") == dia { let v = u.double(forKey: "fech18-valor"); if v > 1 { return v } }
+        guard let url = URL(string: urlSerie.absoluteString + "?dia=" + dia), let data = await pedir(url),
+              let j = try? JSONSerialization.jsonObject(with: data) as? [String: Any], j["dia"] as? String == dia,
+              let p = (j["pontos"] as? [[String: Any]])?.last, let v = numero(p["valor"]), v > 1,
+              let h = (p["em"] as? String)?.dropFirst(11).prefix(5), h >= "17:30" else { return nil }
+        let r = (v * 1000).rounded() / 1000
+        u.set(dia, forKey: "fech18-dia"); u.set(r, forKey: "fech18-valor")
+        return r
+    }
 
     static func serie(dia: Date) async -> [Double]? {
         guard let data = await pedir(urlSerie),
