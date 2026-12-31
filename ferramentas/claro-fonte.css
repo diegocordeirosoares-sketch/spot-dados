@@ -367,3 +367,5 @@ html.claro body.ag5 #p-consulta .fech-data,html.claro body.ag5 #p-consulta .fech
 
 /* celular deitado (lib/deitado.js): a página por baixo fica na mesma cor, para as beiradas da tela não ficarem claras */
 html.deit,html.deit body{background:#0E2A4B!important}
+/* 31/12: o valor não se parte entre o R$ e o número */
+#cl .c-ob .x b{white-space:nowrap}

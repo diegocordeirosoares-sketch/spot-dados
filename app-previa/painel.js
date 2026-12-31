@@ -3032,11 +3032,23 @@
     }, function () { lendoConsulta = false; });
   }
   if (EM_WEB) setInterval(function () { if (estado.aba === 'consulta' && document.visibilityState !== 'hidden') lerConsulta(); }, 60000);
+  // 31/12 (Diego: vale "O último preço, das 18h"): o fechamento de um pregão é o último preço da linha do dia. Só troca o publicado
+  // quando há o do dia e o do pregão anterior, para o preço e a variação saírem da mesma conta
+  function preco18(iso) {
+    var m = window.SPOT_FECH18 || {}; if (m[iso] > 1) return m[iso]; if (iso >= hojeBR()) return null;
+    var x = EXTRA.dias[iso], s = ((x && x.serie) || []).filter(function (p) { return p && p.valor > 1 && F.dataISO(p.em) === iso && horaNum(p.em) <= 18.09; }), u = s[s.length - 1];
+    return u && horaNum(u.em) >= 17.5 ? Math.round(u.valor * 1000) / 1000 : null;
+  }
+  function fech18(iso) { if (!EM_WEB || !iso || !window.SpotFeriados) return null; var v = preco18(iso), a = v && preco18(SpotFeriados.antPregao(iso)); return v && a ? { valor: v, ant: a, pct: (v / a - 1) * 100 } : null; }
+  function com18(f) {
+    var x = f && fech18(f.data); if (!x) return f;
+    return Object.assign({}, f, { itens: (f.itens || []).map(function (i) { return i && i.id === 'usd' ? Object.assign({}, i, { valor: x.valor, variacaoPct: x.pct }) : i; }) });
+  }
   // fechamentos guardados: o de cada edição é o do dia útil anterior a ela
   function fechamentosGuardados(d) {
     var m = {};
-    Object.keys(EXTRA.dias || {}).forEach(function (k) { var f = (EXTRA.dias[k] || {}).fechamento; if (f && f.data && (f.itens || []).length) m[f.data] = f; });
-    if (d.fechamento && d.fechamento.data) m[d.fechamento.data] = d.fechamento;
+    Object.keys(EXTRA.dias || {}).forEach(function (k) { var f = (EXTRA.dias[k] || {}).fechamento; if (f && f.data && (f.itens || []).length) m[f.data] = com18(f); });
+    if (d.fechamento && d.fechamento.data) m[d.fechamento.data] = com18(d.fechamento);
     return m;
   }
   function seletorData(lista, atual, hj) {
@@ -4133,6 +4145,7 @@
     // 30/12: a cotação ao vivo troca o fechamentoAnterior pela base dela (5,678) e a tela dizia −0,07% de um preço que não dá essa conta.
     // Vale o fechamento que a Mesa publicou no dia anterior (5,680), o mesmo da variação do texto
     var fa = (x && x.d.fechamento) || {}, fu = (fa.itens || []).filter(function (i) { return i.id === 'usd'; })[0]; if (fu && fu.valor > 0 && fa.data < data) ant = fu.valor;
+    var x18 = fech18(data); if (x18) { val = x18.valor; pct = x18.pct; ant = x18.ant; }
     return montarDolar(t, data, hora, pct, 'R$ ' + F.num(val, 3), 'Fechou em', ant, resto, null, 'Dólar no fechamento');
   }
   // 10/12 (Diego: "a imagem do dólar sobe também"): alerta curto da rotina ("🔺 USD/BRL +1,5%", "Dólar sobe 1,5% e vai a R$ 5,77")
@@ -6799,8 +6812,23 @@
   }
   function resumoConta(v) { return nomeFluxo(v) + ', ' + valorTxt(v) + (v.data ? ', ' + dataBR(v.data) : ''); }
   // quem já tinha várias contas em andamento: fica a que aparece na Agora, as outras vão para o histórico (e o $pot conta uma vez)
+  // 31/12: passou o dia do objetivo, ele vai para o histórico e o alerta que era dele para. Alerta marcado depois do dia continua.
+  // Antes o objetivo sumia da Agora sem explicação e o alerta seguia tocando
+  function encerrarVencido() {
+    var hoje = hojeBR(), p = perfil(), l = lerLista('spot-vencs'); if (!AG3 || !p || !p.conta || p.conta === 'nenhuma') return;
+    var v = l.filter(function (x) { return x && x.id === p.conta; })[0]; if (!v || v.fim || !v.valor || !v.data || v.data >= hoje) return;
+    var dia = Date.parse(v.data + 'T23:59:59-03:00'), a = alertas(), saem = a.filter(function (x) { return (x.criadoEm || 0) <= dia; });
+    var prox = l.filter(function (x) { return x && x.valor && !x.fim && x.id !== v.id && (!x.data || x.data >= hoje); })[0];
+    anotarObjetivos(l); if (saem.length) v.alertas = saem.map(function (x) { return x.valor; });
+    encerrarOutros(l, prox ? prox.id : 'nenhuma'); v.fim = dia; gravarLista('spot-vencs', l);
+    if (saem.length) { salvarAlertas(a.filter(function (x) { return saem.indexOf(x) < 0; })); sincronizarAvisos(); }
+    if (prox) usarConta(prox.id); else gravarPerfil({ quem: p.quem, lado: p.lado || 'acompanha', objetivo: p.objetivo || 'acompanha', valor: 0, conta: 'nenhuma', em: Date.now() });
+    try { localStorage.setItem('spot-objetivo-passou', JSON.stringify({ id: v.id, t: resumoConta(v), al: saem.map(function (x) { return x.valor; }) })); } catch (e) {}
+    conta('meu-dolar/passou-do-dia');
+  }
   function umObjetivoSo() {
     if (!AG3) return;
+    encerrarVencido();
     var hoje = hojeBR(), l = lerLista('spot-vencs'), abertas = l.filter(function (v) { return v && v.valor && !v.fim && (!v.data || v.data >= hoje); });
     var top = contaDoTopo(), id = semObjetivo() ? 'nenhuma' : top && top.id;
     if (!id || (id === 'nenhuma' ? !abertas.length : abertas.length < 2)) return;
@@ -7155,20 +7183,36 @@
   var TIPOS_CALC = [
     { id: 'importacao', t: 'Importação', paga: true, iof: 0 },
     { id: 'exportacao', t: 'Exportação', paga: false, iof: 0 },
-    { id: 'investimento', t: 'Investimento', paga: true, iof: 1.1 },
-    { id: 'outros', t: 'Outros pagamentos', paga: true, iof: 3.5, ir: true }
+    { id: 'outros', t: 'Outros pagamentos', paga: true, iof: 3.5, ir: true },
+    { id: 'recebimento', t: 'Outros recebimentos', paga: false, iof: 0.38, ir: true }, // 31/12: quem recebe salário, dinheiro da família ou venda de imóvel caía em Exportação
+    { id: 'investimento', t: 'Investimento', paga: true, iof: 1.1 }
   ];
   function linkWhats(txt) { return 'https://wa.me/' + WA_MESA + '?text=' + encodeURIComponent(txt); }
+  // 31/12: a conta começa pelo objetivo da pessoa (o tipo e quanto falta), não por uma importação de US$ 10.000
+  function tipoCalcDe(v) {
+    var o = objDaConta(v), q = v.quem || quemSou();
+    if (v.lado === 'recebe') return o === 'recebe' && q === 'empresa' ? 'exportacao' : 'recebimento';
+    return o === 'investe' || o === 'empresa' ? 'investimento' : o === 'paga' && q !== 'pessoa' ? 'importacao' : 'outros';
+  }
+  function calcInicial() {
+    var p = perfil() || {}, top = contaDoTopo(), v = top && top.id ? lerLista('spot-vencs').filter(function (x) { return x && x.id === top.id; })[0] : null, r = AG3 ? rascunhoAg5() : null, g = null;
+    try { g = JSON.parse(localStorage.getItem('spot-calc')); } catch (e) {}
+    // só a conta em que a pessoa mexeu tem hora (em); ela vale enquanto for mais nova que o objetivo
+    if (g && g.tipo && g.em && !(v && Math.max(v.em || 0, v.editadoEm || 0) > g.em)) return g;
+    if (v && top.valor > 0) return { tipo: tipoCalcDe(v), valor: Math.round(top.valor * 100) / 100, moeda: v.moeda === 'BRL' ? 'BRL' : undefined };
+    var t = p.lado === 'recebe' ? (quemSou() === 'empresa' ? 'exportacao' : 'recebimento') : quemSou() === 'pessoa' ? 'outros' : 'importacao', b = p.valor > 0 ? p : r && r.valor > 0 ? r : null;
+    return { tipo: t, valor: b ? b.valor : 10000, moeda: b && b.moeda === 'BRL' ? 'BRL' : undefined };
+  }
   function folhaCalc() {
     conta('toque/calculadora');
-    var c = estado.dados && estado.dados.cotacao, cot = c && c.valor, p = perfil() || {};
-    var calc = { tipo: p.lado === 'recebe' ? 'exportacao' : quemSou() === 'pessoa' ? 'outros' : 'importacao', valor: p.valor || 10000, moeda: p.valor && p.moeda === 'BRL' ? 'BRL' : undefined };
-    try { var g = JSON.parse(localStorage.getItem('spot-calc')); if (g && g.tipo) calc = g; } catch (e) {}
+    var c = estado.dados && estado.dados.cotacao, cot = c && c.valor;
+    var calc = calcInicial(), comObj = !!(AG5_API && contaAg5());
     var f = abrirFolha('<h3>Quanto fica em reais</h3><p class="folha-sub">Simulação com o preço de mercado' + (c && c.observadoEm ? ' das ' + horaDe(c.observadoEm) : '') + ': <b class="nw">R$ ' + (cot ? F.num(cot, 4) : '…') + '</b>.</p>' +
       '<div class="calc-tipos" role="radiogroup">' + TIPOS_CALC.map(function (t) { return '<button type="button" role="radio" data-tipo="' + t.id + '">' + t.t + '</button>'; }).join('') + '</div>' +
       '<label class="campo-valor">' + btMoeda(calc.moeda) + '<input id="calc-valor" inputmode="decimal" data-moeda data-cur="' + (calc.moeda === 'BRL' ? 'BRL' : 'USD') + '" value="' + F.num(calc.valor, calc.valor % 1 ? 2 : 0) + '"></label>' +
       '<div class="calc-res" id="calc-res"></div>' +
-      '<button class="folha-leve calc-anotar" type="button" id="calc-anotar">Anotar como conta</button>' +
+      // com parte já comprada, a conta mostra o que falta: levar esse número para o objetivo apagaria o que ela já tem
+      '<button class="folha-leve calc-anotar" type="button" id="calc-anotar"' + (comObj && (contaAg5().compras || []).length ? ' hidden' : '') + '>' + (comObj ? 'Usar no meu objetivo' : 'Anotar como conta') + '</button>' +
       '<a class="folha-ok folha-wa" id="calc-wa" href="#" target="_blank" rel="noopener"><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 20.4l1.3-4.3A8.6 8.6 0 1 1 8.1 19.3z" fill="#25D366"/><path fill="#fff" d="M9.2 8.6c.2-.5.5-.5.8-.5h.4c.2 0 .3.1.4.3l.6 1.5c.1.2 0 .4-.1.5l-.4.5c-.1.1-.1.3 0 .4.6 1 1.4 1.7 2.4 2.2.2.1.3.1.4 0l.5-.6c.1-.2.3-.2.5-.1l1.5.7c.2.1.3.2.3.4 0 .5-.2 1.1-.7 1.4-.5.3-1.3.5-2.6 0-2.1-.8-3.6-2.4-4.3-4-.4-.9-.3-1.7-.1-2.2z"/></svg>Pedir orientação à Mesa</a>', true);
     function conta2() {
       var t = TIPOS_CALC.filter(function (x) { return x.id === calc.tipo; })[0];
@@ -7180,7 +7224,7 @@
       var linhas = [];
       if (base != null) {
         linhas.push([telaUSD('US$ ') + F.num(usdV, brl ? 0 : v % 1 ? 2 : 0) + ' a R$ ' + F.num(cot, 4), 'R$ ' + F.num(base, 2)]);
-        linhas.push(['IOF' + (t.iof ? ' de ' + F.num(t.iof, t.iof % 1 ? 1 : 0) + '%' : ''), t.iof ? 'R$ ' + F.num(iof, 2) : 'Não incide']);
+        linhas.push(['IOF' + (t.iof ? ' de ' + F.num(t.iof, t.iof === 0.38 ? 2 : t.iof % 1 ? 1 : 0) + '%' : ''), t.iof ? 'R$ ' + F.num(iof, 2) : 'Não incide']);
         linhas.push(['IR', t.ir ? 'Analisado caso a caso' : 'Não incide']);
       }
       var total = base != null ? base + (t.paga ? iof : -iof) : null;
@@ -7203,6 +7247,8 @@
       var t = TIPOS_CALC.filter(function (x) { return x.id === calc.tipo; })[0] || TIPOS_CALC[0];
       if (!calc.valor) return $('#calc-valor').focus();
       conta('meu-dolar/anotar-da-conta');
+      // 31/12: a folha do valor é a mesma do resto do app; antes abria a tela do desenho antigo
+      if (AG5_API) { var pre = { u: calc.moeda === 'BRL' ? 'BRL' : 'USD', q: Math.round(calc.valor), rec: !t.paga }; fecharFolha(); setTimeout(function () { AG5_API.anotar(pre); }, 320); return; }
       meuDolar.pre = { tipo: t.paga ? 'pagar' : 'receber', valor: calc.valor, moeda: calc.moeda === 'BRL' ? 'BRL' : undefined };
       fecharFolha(); setTimeout(function () { meuDolar.aba = 'venc'; meuDolar.form = 'venc'; meuDolar.abrir = null; folhaMeuDolar('venc'); }, 260);
     });
@@ -7736,7 +7782,7 @@
       f = abrirFolha('<h3>Meu perfil</h3>' + (aviso ? '<p class="n-ap pf-ok-msg" role="status">' + esc(aviso) + '</p>' : '') +
         '<div class="pf9"><span class="pf9-f">' + (ft9 ? '<img src="' + ft9 + '" alt="">' : SpotClaro.k('eu', 34)) + '</span><span class="pf9-n"><b>' + esc(n9 || a9 || 'Sem nome ainda') + '</b><small>' + (log ? esc(n9 && a9 ? a9 : 'Conta guardada') : 'Só neste celular') + '</small></span>' +
         (podeFotoEu() ? '<label class="pill9 pf9-b">' + (ft9 ? 'Trocar foto' : 'Pôr foto') + '<input type="file" accept="image/*" id="pf-foto-arq" class="sr"></label>' : '') + '</div>' +
-        L9('apelido', 'eu', 'Nome e @', 'Como te chamo?', falta.indexOf('apelido') < 0 ? a9 || n9.split(' ')[0] : '') + L9('email', 'mail', 'E-mail', 'Guarda tudo se trocar de celular', log ? SC.email() : '') + L9('telefone', 'fone', 'Telefone', 'Se quiser contato da Mesa', tel9 ? foneBR(tel9) : '') +
+        L9('apelido', 'eu', 'Nome e @', 'Como te chamo?', falta.indexOf('apelido') < 0 ? a9 || n9.split(' ')[0] : '') + L9('email', 'mail', 'E-mail', 'Guarda o objetivo e os alertas', log ? SC.email() : '') + L9('telefone', 'fone', 'Telefone', 'Se quiser contato da Mesa', tel9 ? foneBR(tel9) : '') +
         linhaN({ a: 'data-pf-avisos', i: K9('sino'), t: 'Avisos no celular', v: S9 && S9.ligado() ? 'ligados' : 'desligados' }) + (batidos ? linhaN({ a: 'data-pn="avisos"', i: K9('ok'), t: 'Alertas que já bateram', v: batidos }) : '') + (ft9 ? '<button type="button" class="n-li" id="pf-foto-tira"><span class="n-i">' + K9('foto') + '</span><span class="n-t"><b>Tirar a foto</b></span>' + SETA_N + '</button>' : '') +
         (log ? linhaN({ a: 'data-pf="sair"', i: K9('sair'), t: 'Sair deste celular' }) + linhaN({ a: 'data-pf="apagar"', i: K9('lixo'), t: 'Apagar minha conta' }) : '') +
         '<button class="folha-ok" type="button" id="pf-ok"' + (falta.length ? '' : ' hidden') + '>' + (!log ? 'Guardar com o meu e-mail' : 'Completar o perfil') + '</button>' +
@@ -7888,7 +7934,7 @@
       rodape + '<button class="folha-ok" type="button" id="pf-ok">Continuar</button><button class="folha-leve" type="button" id="pf-pular">' + pularTxt + '</button>' +
       (emClaro() ? '' : '<p class="folha-nota">' + (SC.logado() ? 'O nome e o @ ficam na sua conta e voltam em outro celular.' : 'O nome fica neste celular.') + ' Dá para mudar o nome quando quiser, tocando em Mesa, na barra de baixo.</p>');
     else if (passo === 'email') corpo = '<h3 class="pf-h">Quer guardar o seu perfil?</h3>' +
-      '<p class="pf-txt">Sem senha. Mando um código para o seu e-mail e, se trocar de celular, tudo volta com ele.</p>' +
+      '<p class="pf-txt">Sem senha. Mando um código para o seu e-mail. Se trocar de celular, o objetivo, as compras e os alertas voltam com ele. Os gastos e a checklist ficam só neste celular.</p>' +
       '<label class="campo-valor pf-campo"><input id="pf-email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" placeholder="seu@email.com" value="' + esc(op.email || '') + '" aria-label="E-mail"></label>' +
       '<label class="pf-aceite"><input type="checkbox" id="pf-aceite"><span>Li e aceito os ' + LINKS_TERMOS + '.</span></label>' +
       rodape + '<button class="folha-ok" type="button" id="pf-ok">' + (emClaro() ? 'Receber o código' : 'Enviar código') + '</button><button class="folha-leve" type="button" id="pf-pular">' + pularTxt + '</button>';
@@ -9418,14 +9464,23 @@
     var nao = document.querySelector('.sp-lemb [data-lb-nao]'); nao.addEventListener('click', function () { setTimeout(function () { telaInicial(true); }, 320); });
     try { localStorage.removeItem('spot-um-objetivo'); } catch (e) {} mostrouLemb(null); return true;
   }
+  // uma vez, quando o dia do objetivo passou: diz que ele foi para o histórico e que o alerta parou
+  function contarPassou() {
+    var x = null; try { x = JSON.parse(localStorage.getItem('spot-objetivo-passou')); } catch (e) {}
+    if (!x || !x.t) return false;
+    var n = (x.al || []).length, ok = balaoLemb({ rot: 'O dia do seu objetivo passou', t: 'O dia do seu objetivo passou.', s: x.t + '. Guardei no histórico' + (n === 1 ? ' e desliguei o alerta de ' + F.num(x.al[0], 3) : n ? ' e desliguei os alertas dele' : '') + '.', sim: 'Novo objetivo', nao: 'Agora não', aoSim: function (fim) { fim(function () { if (AG5_API) AG5_API.objetivo(); }); }, aoNao: null });
+    if (!ok) return false;
+    try { localStorage.removeItem('spot-objetivo-passou'); } catch (e) {} mostrouLemb(null); return true;
+  }
   try { umObjetivoSo(); } catch (e) {}
+  document.addEventListener('visibilitychange', function () { if (AG3 && document.visibilityState === 'visible') try { var a0 = (perfil() || {}).conta; encerrarVencido(); if ((perfil() || {}).conta !== a0 && estado.dados) { ultimaChave = null; render(estado.dados); } } catch (e) {} });
   if (EM_WEB && AG3) (function () {
     var t0 = Date.now(), tentar = function () {
-      var tem = false; try { tem = !!localStorage.getItem('spot-um-objetivo'); } catch (e) {}
+      var tem = false, passou = false; try { passou = !!localStorage.getItem('spot-objetivo-passou'); tem = passou || !!localStorage.getItem('spot-um-objetivo'); } catch (e) {}
       if (Date.now() - t0 > 180000 || (!tem && (!podeLembrar() || podeAvisarAudio()))) return; // com áudio novo do Diego, o lembrete fica para outra abertura
       var livre = estado.aba === 'agora' && estado.dados && !ocupado() && !document.querySelector('.rc-fundo, .sroda, .tour') && Date.now() - ultToque > 4000;
       if (!livre || (Date.now() - t0 < 20000 && conversa && !conversa.terminou())) return setTimeout(tentar, 4000);
-      if (!(tem ? contarUmObjetivo() : lembrar())) setTimeout(tentar, 5000);
+      if (!(passou ? contarPassou() : tem ? contarUmObjetivo() : lembrar())) setTimeout(tentar, 5000);
     };
     setTimeout(tentar, 9000);
   })();

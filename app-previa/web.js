@@ -81,6 +81,28 @@
       guardar('spot-fech-ontem', f); return f;
     }).catch(function () { return null; });
   }
+  // 31/12 (Diego escolheu "O último preço, das 18h"): um fechamento só no app inteiro. Vale o último preço que o servidor gravou em
+  // cada pregão (até as 18h), na Agora, em Notícias e em Cotações. Sem ele (ou sem o do pregão anterior), fica o publicado, nos dois números.
+  var FECH18 = ler('spot-fech18') || {}; window.SPOT_FECH18 = FECH18;
+  function ultimo18(s, dia, min) {
+    var p = s && s.dia === dia && Array.isArray(s.pontos) ? s.pontos.filter(function (x) { return x && x.valor > 1 && x.em && x.em.slice(0, 10) === dia && x.em.slice(11, 16) <= '18:05'; }) : [], u = p[p.length - 1];
+    return u && u.em.slice(11, 16) >= min ? Math.round(u.valor * 1000) / 1000 : null;
+  }
+  function guardar18(dia, v) { if (!(v > 1) || FECH18[dia] === v) return; FECH18[dia] = v; Object.keys(FECH18).sort().slice(0, -12).forEach(function (k) { delete FECH18[k]; }); guardar('spot-fech18', FECH18); }
+  function fechamentos18() {
+    var a = utilAnterior(hojeBR()), b = utilAnterior(a), c = utilAnterior(b);
+    return Promise.all([a, b, c].map(function (dia) {
+      if (FECH18[dia] > 1) return null;
+      return buscarJSON(URL_SERIE + '?dia=' + dia, 8000).then(function (s) { guardar18(dia, ultimo18(s, dia, '17:30')); }).catch(function () {});
+    }));
+  }
+  function var18(dia) { var v = FECH18[dia], a = FECH18[utilAnterior(dia)]; return v > 1 && a > 1 && Math.abs(v / a - 1) < 0.15 ? { valor: v, ant: a, pct: (v / a - 1) * 100 } : null; }
+  function aplicar18(d) {
+    var c = d && d.cotacao, f = d && d.fechamento, o = c && String(c.observadoEm || ''), k = o && o.slice(0, 10) < hojeBR() && o.slice(11, 13) >= '17' ? var18(o.slice(0, 10)) : null, x = f && f.data ? var18(f.data) : null, r = d;
+    if (k) r = Object.assign({}, r, { cotacao: Object.assign({}, c, { valor: k.valor, variacaoPct: k.pct, fechamentoAnterior: k.ant, observadoEm: o.slice(0, 10) + 'T18:00:00-03:00' }) });
+    if (x) r = Object.assign({}, r, { fechamento: Object.assign({}, f, { itens: (f.itens || []).map(function (i) { return i && i.id === 'usd' ? Object.assign({}, i, { valor: x.valor, variacaoPct: x.pct, minima: i.minima > 0 ? Math.min(i.minima, x.valor) : i.minima, maxima: i.maxima > 0 ? Math.max(i.maxima, x.valor) : i.maxima }) : i; }) }) });
+    return r;
+  }
   // 22/12: antes da abertura, a taxa é a do fechamento de ontem (17h) e a base já é o último preço de ontem (18h); a conta
   // entre as duas mostrava "0,03%" que não é variação de dia nenhum. Aí vale a variação publicada daquele fechamento, e
   // "ontem" na tela é esse mesmo preço (não 5,656 em cima e 5,6541 embaixo). Às 9h a base volta a ser o último preço de ontem.
@@ -126,18 +148,22 @@
     var ref = d && d.cotacao && (d.cotacao.valor || d.cotacao.fechamentoAnterior);
     if (v && ref && Math.abs(v.valor / ref - 1) > 0.03) return null;
     if (v && folga(v.data)) return null;
-    // dia fechado: vale o fechamento publicado (17h) do último pregão, o mesmo número de Notícias, e não o último negócio da fonte
+    // dia fechado, ou madrugada antes da edição: vale o fechamento do último pregão, o mesmo número de Notícias, e não o último negócio da fonte
     var ob = d && d.cotacao && String(d.cotacao.observadoEm || '');
-    if (v && folga(hojeBR()) && ob.slice(0, 10) === v.data && ob.slice(11, 13) >= '17') return null;
+    if (v && v.data !== hojeBR() && ob.slice(0, 10) === v.data && ob.slice(11, 13) >= '17') return null;
     if (v && v.data !== hojeBR() && !(d && d.edicao && d.edicao.data === v.data)) return null;
     return v || null;
   }
   var fechOntem = null;
-  function contraOntem(v) { if (v && fechOntem && v.data === hojeBR()) v.variacaoPct = (v.valor / fechOntem.valor - 1) * 100; return v; }
+  function contraOntem(v) {
+    if (v && v.data === hojeBR() && FECH18[v.data] > 1) v.valor = FECH18[v.data]; // depois das 18h05 o preço de hoje já é o fechamento
+    if (v && fechOntem && v.data === hojeBR()) v.variacaoPct = (v.valor / fechOntem.valor - 1) * 100; return v;
+  }
   function buscar() {
     buscarMoedas();
-    return Promise.all([pegar('hoje.json'), pegar('diego.json'), viva(), serieDoDia(), fechamentoDeOntem()]).then(function (r) {
-      var d = valido(r[0]) ? mesclar(r[0], r[3]) : ultimo.d, dg = r[1] || ultimo.dg;
+    return Promise.all([pegar('hoje.json'), pegar('diego.json'), viva(), serieDoDia(), fechamentoDeOntem(), fechamentos18()]).then(function (r) {
+      if (new Date(Date.now() - 3 * 3600000).toISOString().slice(11, 16) > '18:05' && !folga(hojeBR())) guardar18(hojeBR(), ultimo18(r[3], hojeBR(), '17:55'));
+      var d = aplicar18(valido(r[0]) ? mesclar(r[0], r[3]) : ultimo.d), dg = r[1] || ultimo.dg;
       var fo = r[4], c0 = d && d.cotacao, ref0 = c0 && (c0.valor || c0.fechamentoAnterior);
       if (fo && ref0 && Math.abs(fo.valor / ref0 - 1) > 0.03) fo = null;
       // a edição de hoje passa a ter o fechamento de verdade de ontem (linha "Ontem" do gráfico e base da variação)
@@ -174,7 +200,7 @@
     // e o alerta de preço podia disparar (e sumir) com um valor de horas atrás
     window.SPOT_VIVA = x.viva || null;
     window.__diego = x.dg || null; entregue = x;
-    var s = document.createElement('script'); s.src = 'painel.js?v=140p116';
+    var s = document.createElement('script'); s.src = 'painel.js?v=140p117';
     s.onload = function () { carregado = true; if (x.d) SpotDados.injetar(x.d, x.dg || null, x.viva); if (pendente) { var y = pendente; pendente = null; entregar(y); } };
     document.body.appendChild(s);
   }

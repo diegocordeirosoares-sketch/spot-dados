@@ -654,6 +654,7 @@
     {"nome": "Stories do layout claro: nenhum texto passa do quadro (31/12)", "cmd": "node ferramentas/teste-stories-claros.js", "nivel": "critico", "area": "telas", "web": true},
     {"nome": "Estilos do layout claro gerados e em dia (31/12)", "cmd": "python3 ferramentas/gera-claro.py --conferir", "nivel": "critico", "area": "telas"},
     {"nome": "Ajustes de 31/12: dia sem pregão, altura do gráfico, semana limpa, cores do Fechamento, do Filme e do Viés, fala do $pot, barra em vidro e calendário claro", "cmd": "node ferramentas/teste-ajustes-31-12.js", "nivel": "critico", "area": "telas", "web": true},
-    {"nome": "Celular deitado: as cotações passam na faixa e, em pé, o app volta igual; avisos do calendário conferidos a cada abertura (31/12)", "cmd": "node ferramentas/teste-deitado-e-avisos.js", "nivel": "critico", "area": "telas", "web": true}
+    {"nome": "Celular deitado: as cotações passam na faixa e, em pé, o app volta igual; avisos do calendário conferidos a cada abertura (31/12)", "cmd": "node ferramentas/teste-deitado-e-avisos.js", "nivel": "critico", "area": "telas", "web": true},
+    {"nome": "Apanhado de 31/12: calculadora que parte do objetivo, objetivo que passou do dia para o alerta, alerta longe demais, texto do Perfil, R$ junto do número", "cmd": "node ferramentas/teste-apanhado-31-12.js", "nivel": "critico", "area": "telas", "web": true}
   ]
 }
