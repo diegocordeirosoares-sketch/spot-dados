@@ -6068,7 +6068,7 @@
   function contarRelogio() {
     var N = window.SpotNativo; if (!N || !N.pedir) return;
     var v = contaAg5(), c = cotAgora(), a = alertas().map(function (x) { return x.valor; }).sort(function (x, y) { return Math.abs(x - c) - Math.abs(y - c); })[0] || 0;
-    var m = v || a ? { objetivo: v ? nomeFluxo(v) : '', lado: v ? v.lado : '', valor: v ? v.valor : 0, moeda: v && v.moeda === 'BRL' ? 'BRL' : 'USD', taxaAnotada: v && v.cotAnotada || 0, anotadaEm: v && v.em ? new Date(v.em).toISOString() : '', aviso: a } : {};
+    var m = v || a ? { objetivo: v ? nomeFluxo(v) : '', lado: v ? v.lado : '', valor: v ? v.valor : 0, moeda: v && v.moeda === 'BRL' ? 'BRL' : 'USD', taxaAnotada: v && v.cotAnotada || 0, anotadaEm: v && v.em ? new Date(v.em).toISOString() : '', aviso: a, rotulo: v ? rotuloAg5(v) : '', semObj: !!(v && v.semObj), temParte: !!(v && SpotCompras.lista(v).length), falta: v ? SpotCompras.falta(v) : 0 } : {}; // 31/12: rotulo, semObj, temParte e falta são dos widgets do iPhone
     var s = JSON.stringify(m); if (s === RELOGIO_SIG) return; RELOGIO_SIG = s;
     try { Promise.resolve(N.pedir('relogio', m)).catch(function () {}); } catch (e) {}
   }
