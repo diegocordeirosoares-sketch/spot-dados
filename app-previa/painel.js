@@ -4415,7 +4415,7 @@
   }
   // 21/12 (Diego): na versão nova, a imagem do áudio para enviar é o 1º quadro do vídeo aprovado (amanhecer, quadro branco)
   function quadroDoAudio(info) {
-    return SpotCartaoImagem.audioQuadro(info.quadro).then(function (Q) { Q.desenhar(0); return new Promise(function (ok) { Q.canvas.toBlob(ok, 'image/png'); }); })
+    return SpotCartaoImagem.audioQuadro(info.quadro).then(function (Q) { Q.desenhar(0, true); return new Promise(function (ok) { Q.canvas.toBlob(ok, 'image/png'); }); })
       .catch(function () { return SpotCartaoImagem.audio(info).then(SpotCartaoImagem.emPe); });
   }
   // 21/12 (Diego: "deixar o Story como seria o post compartilhado"): o preparo do cartão é um só. O Story e a imagem de

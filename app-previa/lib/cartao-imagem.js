@@ -458,10 +458,9 @@
     if (c < AQ.TROCA) return { nome: 'taxa', desde: c, olhos2: c >= AQ.TROCA / 2 };
     return { nome: 'cifrao', desde: c - AQ.TROCA };
   }
-  // 20/12 (Diego aprovou a v5): o vídeo do áudio da manhã com o amanhecer ao fundo (a foto da Expectativa) e o quadro da
-  // frente em branco puro. A data clara numa linha ("Sexta, 18 de dezembro · 9h03") e o título em serifa. SEM taxa: o $pot
-  // mostra só o "$" (a taxa fica para o vídeo do fechamento) e, nos últimos 5 s, a nota com a bandeira dos EUA. A linha é a do
-  // áudio (a mesma do app), com a nota de US$ 100 andando; aos 20 s o $pot entra no botão e a foto do Diego vai ao centro.
+  // 31/12 (Diego aprovou: "saiu melhor que eu esperava"): o vídeo do áudio no layout novo. O amanhecer se apaga no marinho, o quadro é
+  // creme, o título em serifa vem antes da data, e a linha mexe com a voz de verdade (info.voz, 30 medidas por segundo). SEM taxa.
+  // O $pot é pequeno, apoiado no canto da foto; respira, pisca e, aos 20 s, entra no botão. A foto já fica no centro.
   // O conteúdo fica entre as faixas de 250 px de cima e de baixo (Stories).
   var AQV = { CX: 80, CY: 250, CW: 920, CH: 1220, FUNDO: 'imagens/banco/expectativa/03.jpg' };
   function dataDoAudio(info) {
@@ -469,81 +468,62 @@
     var DS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'], MS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
     var p = {}; try { new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit', weekday: 'short', hourCycle: 'h23' }).formatToParts(em).forEach(function (x) { p[x.type] = x.value; }); } catch (e) { return info.dataTxt || ''; }
     var wd = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday);
-    return DS[wd] + ', ' + (+p.day) + ' de ' + MS[+p.month - 1] + ' · ' + (+p.hour) + 'h' + p.minute;
+    return DS[wd] + ', ' + (+p.day) + ' de ' + MS[+p.month - 1] + ', ' + (+p.hour) + 'h' + p.minute;
   }
   function audioQuadro(info) {
-    var I = 'Manrope, "Plex Sans", system-ui, sans-serif', MO = '"Plex Mono", ui-monospace, monospace', W2 = 1080, H2 = 1920;
-    var fontes = document.fonts && document.fonts.load ? Promise.all(['300 66px ' + F.serif, '600 34px ' + I, '500 22px ' + I, '500 30px ' + MO].map(function (f) { return document.fonts.load(f).catch(function () {}); })) : Promise.resolve();
-    // a plaquinha do $pot vem de uma variável de CSS que não existe na imagem solta: aqui ela vira escura
-    var rasterizar = function (svg) {
-      return new Promise(function (ok) {
-        if (!svg) return ok(null);
-        try {
-          var cl = svg.cloneNode(true); cl.removeAttribute('style');
-          var xml = new XMLSerializer().serializeToString(cl).replace(/var\(--placa-tx,[^)]*\)/g, '#16181B');
-          if (!/xmlns=/.test(xml)) xml = xml.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
-          var u = URL.createObjectURL(new Blob([xml], { type: 'image/svg+xml' })), im = new Image();
-          im.onload = function () { ok(im); }; im.onerror = function () { ok(null); }; im.src = u;
-        } catch (e) { ok(null); }
-      });
-    };
-    return Promise.all([fontes, rasterizar(info.svgCif || info.svg), imagem('imagens/atalho-nota.jpg'), imagem('imagens/nota-100-grande.jpg'), marcaMesa(true), rasterizar(info.svgFim), imagem('icone-512.png'), seloLoja(), imagem(AQV.FUNDO), imagem('imagens/diego.jpg')]).then(function (r) {
-      var sp = r[1], capa = r[2], nota = r[3], mc = r[4], spFim = r[5], ic = r[6], SL = r[7], fundo = r[8], foto = r[9];
-      var CX0 = AQV.CX, CY = AQV.CY, CW0 = AQV.CW, CH = AQV.CH;
-      var base = document.createElement('canvas'); base.width = W2; base.height = H2; var ctx = base.getContext('2d');
-      // o amanhecer: o sol fica acima do quadro e a foto se apaga no grafite embaixo
-      ctx.fillStyle = '#1a1c22'; ctx.fillRect(0, 0, W2, H2);
-      if (fundo) { var e0 = 1.45, fw = fundo.naturalWidth * e0, fh = fundo.naturalHeight * e0, fy = -470; ctx.drawImage(fundo, (W2 - fw) / 2 - 60, fy, fw, fh);
-        var q = ctx.createLinearGradient(0, fy + fh - 360, 0, fy + fh); q.addColorStop(0, 'rgba(26,28,34,0)'); q.addColorStop(1, '#1a1c22'); ctx.fillStyle = q; ctx.fillRect(0, fy + fh - 360, W2, 361); }
-      var gr = ctx.createLinearGradient(0, 0, 0, H2); gr.addColorStop(0, 'rgba(10,12,16,.15)'); gr.addColorStop(.45, 'rgba(10,12,16,.35)'); gr.addColorStop(.75, 'rgba(10,12,16,.8)'); gr.addColorStop(1, 'rgba(10,12,16,.95)'); ctx.fillStyle = gr; ctx.fillRect(0, 0, W2, H2);
-      // o quadro branco
-      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 50; ctx.fillStyle = '#FFFFFF'; redondo(ctx, CX0, CY, CW0, CH, 52); ctx.fill(); ctx.restore();
-      assinaturaMesa(ctx, mc, CX0 + 56, CY + 52, 54, '#6B7078', '500 22px ' + I);
-      // data clara numa linha (para ninguém achar que o áudio é de outro dia) e o título
-      ctx.textAlign = 'center'; ctx.fillStyle = '#111418';
-      var dt = dataDoAudio(info), df = 34; ctx.font = '600 ' + df + 'px ' + I; while (ctx.measureText(dt).width > CW0 - 120 && df > 24) { df -= 2; ctx.font = '600 ' + df + 'px ' + I; }
-      ctx.fillText(dt, W2 / 2, CY + 600);
-      var tf = 66; ctx.font = '300 ' + tf + 'px ' + F.serif; while (ctx.measureText(info.titulo || '').width > CW0 - 120 && tf > 44) { tf -= 2; ctx.font = '300 ' + tf + 'px ' + F.serif; }
-      ctx.fillText(info.titulo || '', W2 / 2, CY + 690); ctx.textAlign = 'left';
-      // a linha do áudio, a mesma do app
-      var LX = CX0 + 70, LW = CW0 - 140, LY = CY + 760, LHh = 90;
-      var pts = ((info.onda || '').match(/[ML]\s*[\d.]+\s+[\d.]+/g) || []).map(function (t) { var n = t.slice(1).trim().split(/\s+/).map(Number); return [LX + n[0] / 300 * LW, LY + (n[1] - 6) / 32 * LHh]; });
-      var linha = function (g, cor, lw) { g.strokeStyle = cor; g.lineWidth = lw; g.lineJoin = 'round'; g.lineCap = 'round'; g.beginPath(); pts.forEach(function (p, k) { if (!k) g.moveTo(p[0], p[1]); else g.lineTo(p[0], p[1]); }); g.stroke(); };
-      if (pts.length) linha(ctx, 'rgba(17,20,24,.16)', 5);
-      // o botão com o olho do Franklin, tocando
-      var PX = W2 / 2, PY = CY + 1060, PR = 86;
-      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = 24; ctx.fillStyle = '#1d2a2a'; ctx.beginPath(); ctx.arc(PX, PY, PR, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-      if (capa) { ctx.save(); ctx.beginPath(); ctx.arc(PX, PY, PR, 0, Math.PI * 2); ctx.clip(); var e = PR * 2 * 2.4 / capa.naturalWidth, iw = capa.naturalWidth * e, ih = capa.naturalHeight * e; ctx.drawImage(capa, PX - iw * .42, PY - ih * .5, iw, ih); ctx.restore(); }
-      ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(PX, PY, PR - 2.5, 0, Math.PI * 2); ctx.stroke();
-      ctx.fillStyle = '#fff'; redondo(ctx, PX - 24, PY - 30, 16, 60, 5); ctx.fill(); redondo(ctx, PX + 8, PY - 30, 16, 60, 5); ctx.fill();
-      linhaDoApp(ctx, ic, SL, CX0, CY + CH + 56, CW0, false); // convite pequeno da loja, fora do quadro
-      var c = document.createElement('canvas'); c.width = W2; c.height = H2; var g = c.getContext('2d');
-      var dur = info.durSeg || 0, sw = foto ? 250 : 320, fsq = foto ? 290 : 0, gapq = foto ? 40 : 0, xq = (W2 - (fsq + gapq + sw)) / 2, yq = CY + 200, cxSp = xq + fsq + gapq + sw / 2, pe = yq + fsq;
-      function mmss(t) { t = Math.max(0, Math.floor(t)); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
-      function yEm(x) { for (var k = 1; k < pts.length; k++) if (pts[k][0] >= x) { var a = pts[k - 1], b = pts[k], u = (x - a[0]) / ((b[0] - a[0]) || 1); return a[1] + (b[1] - a[1]) * u; } return pts.length ? pts[pts.length - 1][1] : LY; }
-      return {
-        canvas: c,
-        desenhar: function (fr) {
-          fr = Math.max(0, Math.min(1, fr));
-          var t = fr * dur, entra = foto && dur >= AQ.ENTRA + 5 ? t - AQ.ENTRA : -1;
-          g.drawImage(base, 0, 0);
-          // o botão dá um pulinho quando o $pot entra nele
-          if (entra >= 1.15 && entra < 1.65) { var uP = (entra - 1.15) / 0.5, eP = 1 + 0.1 * (uP < 0.4 ? uP / 0.4 : (1 - uP) / 0.6), RR = PR + 14;
-            g.save(); g.drawImage(base, PX - RR, PY - RR, RR * 2, RR * 2, PX - RR * eP, PY - RR * eP, RR * 2 * eP, RR * 2 * eP); g.restore(); }
-          if (foto) { var uF = entra < 1.15 ? 0 : Math.min(1, (entra - 1.15) / 0.55), eF = 1 - Math.pow(1 - uF, 3); fotoDiego(g, foto, xq + ((W2 - fsq) / 2 - xq) * eF, yq, fsq); }
-          // a linha ouvida escurece e a nota anda
-          if (pts.length) { var xf = LX + fr * LW; g.save(); g.beginPath(); g.rect(0, 0, xf, H2); g.clip(); linha(g, '#111418', 6); g.restore();
-            if (nota) { var nw = 112, nh = nw * nota.naturalHeight / nota.naturalWidth, yf = yEm(xf); g.save(); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 14; g.shadowOffsetY = 4; g.drawImage(nota, xf - nw / 2, yf - nh / 2, nw, nh); g.restore(); } }
-          g.font = '500 30px ' + MO; g.fillStyle = '#111418'; g.fillText(mmss(t), LX, CY + 940);
-          if (dur) { g.textAlign = 'right'; g.fillStyle = '#8A9098'; g.fillText(mmss(dur), LX + LW, CY + 940); g.textAlign = 'left'; }
-          // o $pot ao lado da foto, balançando; aos 20 s voa para dentro do botão
-          var fim = dur > AQ.FIM * 2 && t >= dur - AQ.FIM, im = fim && spFim ? spFim : sp;
-          if (!im || entra >= 1.12) return;
-          var sh = sw * im.naturalHeight / im.naturalWidth, bob = entra < 0.32 ? Math.sin(t * 5.2) * 6 : 0, cx = cxSp, cy = pe - sh / 2 + bob, es = 1, al = 1;
-          if (entra >= 0.32) { var u = Math.min(1, (entra - 0.32) / 0.8), k = u * u * u; cx = cxSp + (PX - cxSp) * k; cy = cy + (PY - cy) * k; es = 1 - 0.92 * k; al = 1 - k * k; }
-          g.save(); g.globalAlpha = al; g.drawImage(im, cx - sw * es / 2, cy - sh * es / 2, sw * es, sh * es); g.restore();
+    var M = 'ManropeV, Manrope, system-ui, sans-serif', S9 = '"Plex Serif Texto", "Plex Serif", Georgia, serif', W2 = 1080, H2 = 1920;
+    var fontes = document.fonts && document.fonts.load ? Promise.all(['400 66px ' + S9, '500 25px ' + M, '600 33px ' + M, '700 31px ' + M].map(function (f) { return document.fonts.load(f).catch(function () {}); })) : Promise.resolve();
+    var tinge = function (im) { // no quadro claro, a parte branca da marca vira tinta marinho; as setas azuis ficam
+      if (!im) return null; try { var k = document.createElement('canvas'); k.width = im.naturalWidth; k.height = im.naturalHeight; var x = k.getContext('2d'); x.drawImage(im, 0, 0); var d = x.getImageData(0, 0, k.width, k.height), a = d.data;
+        for (var i = 0; i < a.length; i += 4) if (a[i] > 150 && a[i + 1] > 150 && a[i + 2] > 150 && Math.abs(a[i] - a[i + 2]) < 40) { a[i] = 11; a[i + 1] = 31; a[i + 2] = 59; } x.putImageData(d, 0, 0); return k; } catch (e) { return im; } };
+    // a voz: o robô mede no FFmpeg e manda pronta; no celular o próprio app lê o arquivo. Sem ela, a linha fica quieta
+    return Promise.all([fontes].concat([AQV.FUNDO, 'imagens/agora/diego.jpg', 'imagens/nota-100-grande.jpg', 'imagens/atalho-nota.jpg', 'imagens/marca-mesa.png', 'imagens/audio/icone.png', 'imagens/entrada/spot-parado.webp'].map(imagem), seloLoja())).then(function (r) {
+      var fundo = r[1], foto = r[2], nota = r[3], olho = r[4], mc = tinge(r[5]), ic = r[6], sp = r[7], SL = r[8], VZ = info.voz || [];
+      var CX0 = AQV.CX, CY = AQV.CY, CW0 = AQV.CW, CH = AQV.CH, dur = info.durSeg || 0, titulo = String(info.titulo || '').replace(/ · (.)/, function (_, l) { return ', ' + l.toLowerCase(); });
+      var FS = 290, XF = (W2 - FS) / 2, YF = CY + 166, X0 = CX0 + 64, WW = CW0 - 128, Y0 = CY + 722, WH = 130, N = 520, PX = W2 / 2, PY = CY + 1062, PR = 86;
+      var base = document.createElement('canvas'); base.width = W2; base.height = H2; var g = base.getContext('2d'), q;
+      g.fillStyle = '#0B1F3B'; g.fillRect(0, 0, W2, H2);
+      if (fundo) { var fw = fundo.naturalWidth * 1.45, fh = fundo.naturalHeight * 1.45, pe = Math.min(fh - 470, 1500); g.drawImage(fundo, (W2 - fw) / 2 - 60, -470, fw, fh);
+        q = g.createLinearGradient(0, pe - 700, 0, pe); q.addColorStop(0, 'rgba(11,31,59,0)'); q.addColorStop(1, '#0B1F3B'); g.fillStyle = q; g.fillRect(0, pe - 700, W2, 701); g.fillStyle = '#0B1F3B'; g.fillRect(0, pe, W2, H2); }
+      q = g.createLinearGradient(0, 0, 0, H2); q.addColorStop(0, 'rgba(11,31,59,.12)'); q.addColorStop(.6, 'rgba(11,31,59,.55)'); q.addColorStop(1, 'rgba(11,31,59,.7)'); g.fillStyle = q; g.fillRect(0, 0, W2, H2);
+      g.save(); g.shadowColor = 'rgba(4,12,26,.45)'; g.shadowBlur = 60; g.shadowOffsetY = 18; g.fillStyle = '#FFFDF8'; redondo(g, CX0, CY, CW0, CH, 64); g.fill(); g.restore();
+      if (mc) g.drawImage(mc, CX0 + 56, CY + 52, 58 * mc.width / mc.height, 58); g.font = '550 24px ' + M; g.fillStyle = '#5A5F69'; g.textAlign = 'right'; g.fillText(ARROBA, CX0 + CW0 - 56, CY + 92);
+      if (foto) { g.save(); redondo(g, XF, YF, FS, FS, 60); g.clip(); var es = FS / Math.min(foto.naturalWidth, foto.naturalHeight); g.drawImage(foto, XF + FS / 2 - foto.naturalWidth * es / 2, YF + FS / 2 - foto.naturalHeight * es / 2, foto.naturalWidth * es, foto.naturalHeight * es); g.restore(); }
+      var cabe = function (tx, peso, tam, min, fam, y) { do g.font = peso + ' ' + tam + 'px ' + fam; while (g.measureText(tx).width > CW0 - 112 && (tam -= 2) >= min); g.fillText(tx, W2 / 2, y); };
+      g.textAlign = 'center'; g.fillStyle = '#0B1F3B'; cabe(titulo, 400, 66, 40, S9, CY + 566); g.fillStyle = '#5A5F69'; cabe(dataDoAudio(info), 600, 33, 24, M, CY + 626);
+      // o botão com o olho do Franklin
+      g.save(); g.shadowColor = 'rgba(4,12,26,.3)'; g.shadowBlur = 24; g.beginPath(); g.arc(PX, PY, PR, 0, 7); g.fillStyle = '#123A63'; g.fill(); g.restore();
+      if (olho) { g.save(); g.beginPath(); g.arc(PX, PY, PR, 0, 7); g.clip(); var oe = PR * 2 * 2.4 / olho.naturalWidth; g.drawImage(olho, PX - olho.naturalWidth * oe * .42, PY - olho.naturalHeight * oe * .5, olho.naturalWidth * oe, olho.naturalHeight * oe); g.fillStyle = 'rgba(11,31,59,.25)'; g.fillRect(PX - PR, PY - PR, PR * 2, PR * 2); g.restore(); }
+      g.strokeStyle = '#fff'; g.lineWidth = 5; g.beginPath(); g.arc(PX, PY, PR - 2.5, 0, 7); g.stroke();
+      // o convite pequeno da loja, fora do quadro
+      var cy = CY + CH + 60; g.textAlign = 'left'; if (ic) { g.save(); redondo(g, CX0, cy, 76, 76, 19); g.clip(); g.drawImage(ic, CX0, cy, 76, 76); g.restore(); }
+      g.font = '700 31px ' + M; g.fillStyle = '#F6ECD9'; g.fillText('Spot · Expectativa do dólar', 178, cy + 33); g.font = '500 25px ' + M; g.fillStyle = '#D5CEC0'; g.fillText('Acompanhe o dólar com o $pot', 178, cy + 68);
+      if (SL) { var bw = 62 * SL.naturalWidth / SL.naturalHeight; g.drawImage(SL, W2 - 80 - bw, cy + 7, bw, 62); }
+      var c = document.createElement('canvas'); c.width = W2; c.height = H2; g = c.getContext('2d');
+      var ON = ((info.onda || '').match(/[ML]\s*[\d.]+\s+[\d.]+/g) || []).map(function (t) { return (+t.slice(1).trim().split(/\s+/)[1] - 6) / 32; }), n1 = ON.length - 1;
+      var voz = function (s) { var i = s * 30, a = Math.floor(i), u = i - a; return (VZ[a] || 0) * (1 - u) + (VZ[a + 1] || 0) * u; };
+      var onda = function (f) { var x = f * n1, k = Math.min(n1 - 1, Math.floor(x)); return ON[k] + (ON[k + 1] - ON[k]) * (x - k); };
+      var mm = function (s) { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); };
+      return { canvas: c, desenhar: function (fr, parado) { // parado: a imagem solta, com o triângulo de tocar
+        fr = Math.max(0, Math.min(1, fr)); var t = fr * dur, v = voz(t); g.drawImage(base, 0, 0);
+        if (n1 > 0) {
+          var y = function (f) { var d = (f - fr) / (f < fr ? .28 : .2), e = voz(Math.max(0, t - Math.abs(f - fr) * 1.1)); return Y0 + WH * (onda(f) + .85 * (.3 + .7 * Math.exp(-d * d * 1.4)) * Math.pow(e, .8) * Math.sin(f * 380 - t * 17) * (.6 + .4 * Math.sin(f * 97 + t * 9)) * Math.min(1, f * 30, (1 - f) * 30)); };
+          var risca = function (a, b) { g.beginPath(); var n = Math.max(1, Math.round((b - a) * N)); for (var i = 0; i <= n; i++) { var f = a + (b - a) * i / n; if (i) g.lineTo(X0 + f * WW, y(f)); else g.moveTo(X0 + f * WW, y(f)); } };
+          g.lineJoin = g.lineCap = 'round'; g.strokeStyle = 'rgba(11,31,59,.2)'; g.lineWidth = 5; risca(fr, 1); g.stroke();
+          q = g.createLinearGradient(0, Y0 - 60, 0, Y0 + WH + 70); q.addColorStop(0, 'rgba(47,93,140,.24)'); q.addColorStop(1, 'rgba(47,93,140,0)'); risca(0, fr); g.lineTo(X0 + fr * WW, Y0 + WH + 70); g.lineTo(X0, Y0 + WH + 70); g.fillStyle = q; g.fill();
+          g.strokeStyle = '#0B1F3B'; g.lineWidth = 6.5; risca(0, fr); g.stroke();
+          if (nota) { var nw = 88, nh = nw * nota.naturalHeight / nota.naturalWidth, by = onda(fr) * WH + Y0 - v * 10; g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 14; g.drawImage(nota, X0 + fr * WW - nw / 2, by - nh / 2, nw, nh); g.restore(); }
         }
-      };
+        g.font = '600 30px ' + M; g.fillStyle = '#0B1F3B'; g.textAlign = 'left'; g.fillText(mm(t), X0, CY + 968); if (dur) { g.textAlign = 'right'; g.fillStyle = '#5A5F69'; g.fillText(mm(dur), X0 + WW, CY + 968); g.textAlign = 'left'; }
+        g.fillStyle = '#fff'; if (parado) { g.beginPath(); g.moveTo(PX - 20, PY - 32); g.lineTo(PX + 34, PY); g.lineTo(PX - 20, PY + 32); g.closePath(); g.fill(); } else { redondo(g, PX - 24, PY - 30, 16, 60, 5); g.fill(); redondo(g, PX + 8, PY - 30, 16, 60, 5); g.fill(); }
+        // aos 20 s o $pot entra no botão (áudio curtinho: ele fica até o fim)
+        var u = dur >= AQ.ENTRA + 5 ? Math.min(1, Math.max(0, (t - AQ.ENTRA) / .9)) : 0, u3 = u * u * u, al = 1 - u3 * u; if (!sp || al <= 0) return;
+        var sw = 128, sh = sw * sp.naturalHeight / sp.naturalWidth, xa = XF + FS - 14, ya = YF + FS - sh + 10, z = sw / 692;
+        g.save(); g.globalAlpha = al; g.translate(xa + (PX - sw / 2 - xa) * u3 + sw / 2, ya + (PY - sh / 2 - ya) * u3 + Math.sin(t * 2.1) * 3.5 - v * 3 + sh / 2); g.rotate(Math.sin(t * 1.3) * .025); g.scale(1 - .8 * u3, 1 - .8 * u3);
+        g.shadowColor = 'rgba(4,14,30,.25)'; g.shadowBlur = 12; g.shadowOffsetY = 6; g.drawImage(sp, -sw / 2, -sh / 2, sw, sh); g.shadowColor = 'transparent';
+        if (!parado && t % 3.7 < .16) [264, 398].forEach(function (ex) { g.fillStyle = '#1A1D1C'; g.fillRect(-sw / 2 + (ex - 14) * z, -sh / 2 + 314 * z, 28 * z, 66 * z); g.fillStyle = '#D8FFF0'; g.fillRect(-sw / 2 + (ex - 12) * z, -sh / 2 + 344 * z, 24 * z, 6 * z); });
+        g.restore();
+      } };
     });
   }
   // 14/12 (Diego escolheu o estilo B): o vídeo que ele posta no app vira vídeo para compartilhar, em tela cheia (1080 x 1920).
