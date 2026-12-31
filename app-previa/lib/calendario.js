@@ -110,19 +110,30 @@
   }
   function eLista(l) { return l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1]; }
   var EM = { BR: 'no Brasil', US: 'nos EUA', CN: 'na China', EU: 'na Europa' };
-  function textoAviso(d, q, o) {
-    var x = doQue(d, o), dt = SEM[sem(d)] + ', ' + d.slice(8) + '/' + d.slice(5, 7), h = q === 'dia', t = [];
-    if (x.ps.length) t.push((h ? 'Hoje é feriado ' : dt + ', é feriado ') + eLista(x.ps.map(function (p) { return EM[p]; })) + ': ' + eLista(x.nomes) + '. ' + recado(d, o).join('. '));
-    if (x.js.length) t.push((h ? 'Hoje tem decisão de juros: ' : dt + ', tem decisão de juros: ') + eLista(x.js.map(function (p) { return BC[p]; })) + '.');
-    return t.join(' ');
+  // 31/12 (textos aprovados pelo Diego, com e sem nome): de = o dia em que a frase aparece. {I} e {V} são o lugar do nome (lib/lembretes.js)
+  function textoAviso(d, de, o) {
+    var x = doQue(d, o), n = Math.round((Date.parse(d) - Date.parse(de)) / 864e5), fim = fds(d), nomes = eLista(x.nomes), t = '';
+    var q = n <= 0 ? 'hoje' : n === 1 ? 'amanhã' : dm(d) + ',', fora = x.ps.filter(function (p) { return p !== 'BR'; }), br = x.ps.indexOf('BR') >= 0;
+    var cn = x.fs.filter(function (f) { return f.pais === 'CN' && f.fim > f.ini; })[0], saem = function () { return eLista(x.js.map(function (p) { return 'do ' + BC[p]; })); };
+    if (br && !fim) {
+      var nb = claro(junta(x.fs.filter(function (f) { return f.pais === 'BR'; }))[0].nome);
+      t = q + ' é ' + nb + ' e não tem câmbio no Brasil{V}. ' + (n <= 0 ? '' : n === 1 ? 'O que for para esta semana pode ser programado hoje. ' : 'Se você tem operação perto dessa data, dá para programar antes. ') + 'Volta na ' + dm(volta(d, 'BR')) + '.' + (fora.length ? ' Também é feriado ' + eLista(fora.map(function (p) { return EM[p]; })) + '.' : '');
+    } else if (x.ps.length && fim && !cn) t = '{I}' + q + ' é feriado ' + eLista(x.ps.map(function (p) { return EM[p]; })) + ': ' + nomes + '. Cai no fim de semana e não muda os dias de câmbio.';
+    else if (x.ps.length) {
+      var v = fora.map(function (p) { return volta(d, p); }).sort().pop(), perto = (Date.parse(v) - Date.parse(d)) / 864e5 < 7;
+      t = '{I}' + q + ' é feriado ' + eLista(x.ps.map(function (p) { return EM[p]; })) + '. ' + (fim ? '' : 'Aqui o câmbio é normal, mas ') + (cn ? 'na China o feriado vai até ' + dm(cn.fim) + ', e o dinheiro pode demorar a cair lá.' : 'o dinheiro pode cair lá só na ' + (perto ? SEM[sem(v)].toLowerCase() : dm(v)) + '.');
+      t = t.replace(/\. (na|o) /, function (m) { return '. ' + m.charAt(2).toUpperCase() + m.slice(3); });
+    }
+    if (x.js.length) t += t ? ' Saem também os juros ' + saem() + '.' : q + ' saem os juros ' + saem() + '{V}. O dólar pode oscilar mais perto da decisão.';
+    return t;
   }
   function marcaAviso(d, q, o) {
     var N = raizJ.SpotNativo, A = avisos(), guarda = function () { if (q) A[d] = q; else delete A[d]; try { localStorage.setItem(KA, JSON.stringify(A)); } catch (e) {} return true; };
     if (!N || !N.pedir) return Promise.resolve(false);
-    if (!q) return N.pedir('lembrete-tirar', { lembrete: 'cal-' + d }).then(guarda, guarda);
-    return N.pedir('lembrete', { lembrete: 'cal-' + d, dia: diaDoAviso(d, q), hora: 9, titulo: 'Mesa de Câmbio • $pot avisa', texto: textoAviso(d, q, o) }).then(function (r) {
+    if (!q) return SpotAviso9.tira('cal-' + d).then(guarda, guarda);
+    return SpotAviso9.marca('cal-' + d, diaDoAviso(d, q), textoAviso(d, diaDoAviso(d, q), o)).then(function (r) {
       if (!r || !r.ok) return false; // o iPhone responde ok mesmo quando a pessoa acaba de negar a permissão: confere antes de dizer que combinou
-      return N.pedir('avisos-estado').then(function (e) { if (e && e.estado === 'negado') { N.pedir('lembrete-tirar', { lembrete: 'cal-' + d }).catch(function () {}); return false; } return guarda(); }, guarda);
+      return N.pedir('avisos-estado').then(function (e) { if (e && e.estado === 'negado') { SpotAviso9.tira('cal-' + d).catch(function () {}); return false; } return guarda(); }, guarda);
     }, function () { return false; });
   }
   function porExtenso(d) { return SEM[sem(d)].toLowerCase() + ', ' + +d.slice(8) + ' de ' + MES[+d.slice(5, 7) - 1].toLowerCase(); }
@@ -136,11 +147,11 @@
     var N = raizJ.SpotNativo, A = avisos(), ds = Object.keys(A).filter(function (d) { return d >= o.hoje; }).sort(), dito = {}, fala = null;
     if (!N || !N.pedir || !ds.length) return Promise.resolve(null);
     try { dito = JSON.parse(localStorage.getItem(KD)) || {}; } catch (e) {}
-    ds.forEach(function (d) { var q = A[d], quando = diaDoAviso(d, q), ch = d + q; if (!fala && dito[ch] !== 1 && (quando < o.hoje || (quando === o.hoje && o.hora >= 9))) { dito[ch] = 1; fala = textoAviso(d, d === o.hoje ? 'dia' : q === 'dia' ? 'util' : q, o); } });
+    ds.forEach(function (d) { var q = A[d], quando = diaDoAviso(d, q), ch = d + q; if (!fala && dito[ch] !== 1 && (quando < o.hoje || (quando === o.hoje && o.hora >= 9))) { dito[ch] = 1; fala = SpotAviso9.escreve(textoAviso(d, o.hoje, o), ''); } });
     Object.keys(dito).forEach(function (k) { if (k.slice(0, 10) < o.hoje) delete dito[k]; }); try { localStorage.setItem(KD, JSON.stringify(dito)); } catch (e) {}
     return N.pedir('avisos-estado').then(function (e) {
       if (!e || e.estado !== 'liberado') return fala;
-      return Promise.all(ds.map(function (d) { var q = A[d], quando = diaDoAviso(d, q); return quando > o.hoje || (quando === o.hoje && o.hora < 9) ? N.pedir('lembrete', { lembrete: 'cal-' + d, dia: quando, hora: 9, titulo: 'Mesa de Câmbio • $pot avisa', texto: textoAviso(d, q, o) }) : null; })).then(function () { return fala; });
+      return Promise.all(ds.map(function (d) { var q = A[d], quando = diaDoAviso(d, q); return quando > o.hoje || (quando === o.hoje && o.hora < 9) ? SpotAviso9.marca('cal-' + d, quando, textoAviso(d, quando, o)) : null; })).then(function () { return fala; });
     }).catch(function () { return fala; });
   }
   function cartaoDia(r, d, o, mudou) {
@@ -332,5 +343,5 @@
       fs.forEach(function (f) { var a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); });
     });
   }
-  raizJ.SpotCalendario = { confereAvisos: confereAvisos, bandeira: band, folha: folha, ano: telaAno, imagem: imagem, enviar: enviar, frase: frase, estado: E, zera: function () { E.y = 0; E.fora = {}; } };
+  raizJ.SpotCalendario = { textoAviso: textoAviso, confereAvisos: confereAvisos, bandeira: band, folha: folha, ano: telaAno, imagem: imagem, enviar: enviar, frase: frase, estado: E, zera: function () { E.y = 0; E.fora = {}; } };
 })(typeof window !== 'undefined' ? window : globalThis);

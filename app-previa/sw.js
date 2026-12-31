@@ -1,7 +1,11 @@
 // Guarda a última versão do app para ele abrir mesmo sem internet. Sempre tenta a rede primeiro.
 // PRÉVIA (16/12): cópia do redesenho só para o teste do Diego no TestFlight. Guarda e limpa só os caches da prévia,
 // para não apagar a cópia offline do app de sempre (mesmo site)
+<<<<<<< HEAD
 var CACHE = 'spot-previa-v140p120';
+=======
+var CACHE = 'spot-previa-v140p119';
+>>>>>>> origin/main
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== CACHE && k.indexOf('spot-previa') === 0; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); }));
@@ -21,10 +25,12 @@ self.addEventListener('fetch', function (e) {
 // Avisos com o app fechado (Fase 3): o servidor spot-avisos manda {titulo, corpo, url, tag}
 self.addEventListener('push', function (e) {
   var m = {}; try { m = e.data ? e.data.json() : {}; } catch (x) { m = { corpo: e.data && e.data.text() }; }
-  e.waitUntil(self.registration.showNotification(m.titulo || '$pot', {
-    body: m.corpo || '', icon: 'icone-192.png', badge: 'icone-192.png', tag: m.tag || 'spot', renotify: true,
+  // 31/12: só o alerta de preço da pessoa traz "corpoNome", com {nome} no lugar do nome; quem escreve o nome é o celular (lib/lembretes.js guarda)
+  var nome = m.corpoNome ? caches.open('spot-eu').then(function (c) { return c.match('/spot-eu-nome'); }).then(function (r) { return r ? r.text() : ''; }).catch(function () { return ''; }) : Promise.resolve('');
+  e.waitUntil(nome.then(function (n) { return self.registration.showNotification(m.titulo || '$pot', {
+    body: (n ? m.corpoNome.split('{nome}').join(n) : m.corpo) || '', icon: 'icone-192.png', badge: 'icone-192.png', tag: m.tag || 'spot', renotify: true,
     data: { url: m.url || './' }
-  }).then(selo));
+  }); }).then(selo));
 });
 // 07/12 (Diego): o ícone do app na tela de início mostra o número de avisos ainda não vistos (iPhone 16.4+ e Android)
 function selo() {

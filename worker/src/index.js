@@ -232,9 +232,27 @@ export async function buscarCotacao(env, fetcher = fetch) {
     } catch (e2) { return null; }
   }
 }
+function faixaDe(l) { const a = l.filter((x) => x.d === 'acima').map((x) => x.v), b = l.filter((x) => x.d === 'abaixo').map((x) => x.v); return { a: a.length ? Math.min(...a) : 0, b: b.length ? Math.max(...b) : 0 }; }
 // um só para todos os celulares: guarda a última cotação na memória e só busca de novo depois do intervalo
 export class Cotacao {
-  constructor(state, env) { this.env = env || {}; this.ult = null; this.t = 0; this.p = null; }
+  constructor(state, env) { this.env = env || {}; this.ult = null; this.t = 0; this.p = null; const m = new Map(); this.st = (state && state.storage) || { get: async (k) => m.get(k), put: async (k, v) => { m.set(k, v); } }; }
+  // 31/12 (Diego: "senão não faz sentido o alerta"): o alerta de taxa conferido de minuto em minuto com o app fechado.
+  // faixa = o menor "acima" e o maior "abaixo" entre todos os alertas. O minuto só abre a lista de aparelhos quando o preço
+  // toca nela, porque a leitura da lista tem limite por dia. novo = alerta recém-criado (a lista leva até 1 min para mostrar).
+  // sair = marca os que vão ser avisados e devolve só os que ainda não saíram: a lista atrasada não repete o aviso.
+  async alertas(b, agora = Date.now()) {
+    if (b.novo) { const n = ((await this.st.get('al:novos')) || []).filter((x) => agora - x.t < 180e3); n.push(...b.novo.map((x) => ({ v: x.v, d: x.d, t: agora }))); await this.st.put('al:novos', n.slice(-200)); }
+    if (b.todos) await this.st.put('al:faixa', { ...faixaDe(b.todos), t: agora });
+    if (b.sair) {
+      const ja = (await this.st.get('al:ja')) || {}, livres = b.sair.filter((k) => !ja[k]);
+      if (livres.length) { for (const k in ja) if (agora - ja[k] > 86400e3) delete ja[k]; livres.forEach((k) => { ja[k] = agora; }); await this.st.put('al:ja', ja); }
+      return { livres };
+    }
+    if (!b.ver) return {};
+    const f = await this.st.get('al:faixa'), n = ((await this.st.get('al:novos')) || []).filter((x) => agora - x.t < 11 * 60e3);
+    // sem a faixa, ou com ela velha (a rodada de 5 min não veio), a lista é aberta por garantia
+    return { faixa: f && agora - f.t < 11 * 60e3 ? faixaDe([...n, ...(f.a ? [{ v: f.a, d: 'acima' }] : []), ...(f.b ? [{ v: f.b, d: 'abaixo' }] : [])]) : null, cotacao: await this.pegar(new Date(agora)) };
+  }
   async pegar(agora = new Date(), fetcher = this.env.FETCH || fetch) {
     if (this.t && agora.getTime() - this.t < intervaloCotacao(agora) * 1000) return this.ult;
     if (!this.p) this.p = buscarCotacao(this.env, fetcher).then((v) => { if (v) this.ult = v; this.t = agora.getTime(); }).finally(() => { this.p = null; });
@@ -242,6 +260,7 @@ export class Cotacao {
     return this.ult;
   }
   async fetch(req) {
+    if (req && /\/alertas$/.test(new URL(req.url || req).pathname)) return new Response(JSON.stringify(await this.alertas(await req.json())), { headers: { 'Content-Type': 'application/json' } });
     const x = req && /\/moedas$/.test(new URL(req.url || req).pathname) ? { moedas: await (this.mo = this.mo || new Moedas(this.env)).pegar() } : { USDBRL: await this.pegar() };
     return new Response(JSON.stringify(x), { headers: { 'Content-Type': 'application/json' } });
   }
@@ -285,6 +304,11 @@ async function moedasAgora(env) {
   if (env.COTACAO) return (await (await env.COTACAO.get(env.COTACAO.idFromName('dolar')).fetch('https://cotacao/moedas')).json()).moedas || {};
   if (!moedasLocal || moedasLocal.env !== env) moedasLocal = new Moedas(env);
   return moedasLocal.pegar();
+}
+async function alertasNoObjeto(env, b, agora) {
+  if (env.COTACAO) return (await env.COTACAO.get(env.COTACAO.idFromName('dolar')).fetch(new Request('https://cotacao/alertas', { method: 'POST', body: JSON.stringify(b) }))).json();
+  if (!cotacaoLocal || cotacaoLocal.env !== env) cotacaoLocal = new Cotacao(null, env);
+  return cotacaoLocal.alertas(b, agora ? agora.getTime() : Date.now());
 }
 let cotacaoLocal = null; // sem o objeto (testes), o próprio servidor guarda
 async function cotacaoAgora(env) {
@@ -374,6 +398,7 @@ export async function tratar(req, env) {
     const igual = m0 && m0.t === meta.t && !!m0.p === !!meta.p && JSON.stringify(m0.a || []) === JSON.stringify(meta.a) && m0.s && (sub.apns ? m0.s.endpoint === sub.endpoint : m0.s.keys && m0.s.keys.auth === sub.keys.auth);
     const testeRecente = m0 && m0.u && Date.now() - m0.u < 60000;
     if (!igual) { try { await gravar(env, chave, meta); } catch (e) { return json(req, { erro: 'grande' }, 413); } }
+    if (!igual && meta.a.length) { try { await alertasNoObjeto(env, { novo: meta.a }); } catch (e) {} }
     let teste = null;
     if (b.testar && !testeRecente) { try { teste = await enviar(env, sub, { titulo: '$pot', corpo: 'Pronto. Vou te avisar por aqui, mesmo com o app fechado.', url: env.APP_URL, tag: 'teste', ttl: 600 }); } catch (e) { teste = 'erro'; } }
     return json(req, { ok: true, teste, alertas: meta.a.map((x) => ({ valor: x.v, dir: x.d })), textos: !!meta.t });
@@ -427,13 +452,17 @@ async function dolarAgora(fetcher, info, chave, env, agora = new Date()) {
     if (info) info.erro = e.message;
     const y = await yahoo(fetcher), ant = +y.meta.chartPreviousClose; v = +y.meta.regularMarketPrice; pct = ant > 1 ? (v / ant - 1) * 100 : null; if (info) { info.fonte = 'Yahoo'; info.y = y; }
   }
+  return confirmarDolar(v, pct, fetcher, info, env, agora);
+}
+async function confirmarDolar(v, pct, fetcher, info, env, agora) {
   if (!(v > 1)) return null;
   let ref = 0; try { const h = await pegarJSON(URL_HOJE, fetcher); ref = +(h.cotacao && (h.cotacao.valor || h.cotacao.fechamentoAnterior)) || 0; } catch (e) {}
-  if (!ref || Math.abs(v / ref - 1) <= 0.03) return v;
-  // fora dos 3%: a leitura fica guardada para a próxima rodada, daqui a 5 min, poder confirmar
-  let antes = null;
-  try { const g = await env.INSCRICOES.get('dolar:forte', 'json'), dt = g ? agora - new Date(g.em) : 0; if (dt >= 40e3 && dt <= 20 * 60e3) antes = +g.v; } catch (e) {}
-  try { await env.INSCRICOES.put('dolar:forte', JSON.stringify({ v, em: agora.toISOString() }), { expirationTtl: 3600 }); } catch (e) {}
+  if (!ref || aceitaDolar(v, ref, pct, null)) return v;
+  // sem a variação da fonte: a leitura fica guardada para a próxima rodada poder confirmar. Só grava de novo quando ela mudou
+  // mais de 1% ou tem mais de 4 min, porque a gravação também tem limite por dia
+  let g = null, antes = null;
+  try { g = await env.INSCRICOES.get('dolar:forte', 'json'); const dt = g ? agora - new Date(g.em) : 0; if (dt >= 40e3 && dt <= 20 * 60e3) antes = +g.v; } catch (e) {}
+  if (!g || agora - new Date(g.em) > 4 * 60e3 || Math.abs(g.v / v - 1) >= 0.01) { try { await env.INSCRICOES.put('dolar:forte', JSON.stringify({ v, em: agora.toISOString() }), { expirationTtl: 3600 }); } catch (e) {} }
   if (aceitaDolar(v, ref, pct, antes)) return v;
   if (info) info.erro = 'fora da faixa, sem confirmação'; return null;
 }
@@ -460,6 +489,42 @@ async function entregar(env, lista, msg, fetcher, log) {
   }));
   return ok;
 }
+
+async function avisarPreco(env, comAlerta, v, fetcher, log) {
+  const id = (i, x) => [i.chave, x.d, x.v, i.meta.u || 0].join('|');
+  const cand = comAlerta.map((i) => ({ i, batidos: i.meta.a.filter((x) => (x.d === 'acima' ? v >= x.v : v <= x.v)) })).filter((c) => c.batidos.length);
+  if (!cand.length) return;
+  let livres = null; try { livres = new Set((await alertasNoObjeto(env, { sair: cand.flatMap((c) => c.batidos.map((x) => id(c.i, x))) })).livres); } catch (e) { log.push('saiu: ' + e.message); }
+  let n = 0;
+  for (const { i, batidos } of cand) {
+    if (livres && !batidos.some((x) => livres.has(id(i, x)))) continue; // já avisado: a lista ainda não mostrou a retirada
+    const x = batidos[0];
+    const msg = { titulo: 'Dólar a R$ ' + num(v, 3), corpo: (x.d === 'acima' ? 'Passou do seu alerta de R$ ' : 'Ficou abaixo do seu alerta de R$ ') + num(x.v, 3) + '. Toque para ver o dia.', url: env.APP_URL, tag: 'alerta', ttl: 1800 };
+    n += await entregar(env, [i], msg, fetcher, log);
+    const resto = i.meta.a.filter((y) => !batidos.includes(y));
+    if (!i.morta) { try { await gravar(env, i.chave, { ...i.meta, a: resto, u: Date.now() }); } catch (e) {} }
+    i.meta = { ...i.meta, a: resto };
+  }
+  log.push('preço ' + v + ': ' + n + ' aviso(s)');
+}
+// 31/12: nos minutos entre uma rodada de 5 min e outra, só o alerta de taxa (dias úteis, 9h às 18h30). O preço vem do mesmo
+// objeto que atende os celulares, que busca na fonte no máximo a cada 15 s: a conta de buscas do mês continua a mesma.
+export async function rodadaMinuto(env, agora = new Date(), fetcher = fetch) {
+  const log = [], h = horaBR(agora);
+  if (h.dia < 1 || h.dia > 5 || h.min < 9 * 60 || h.min > 18 * 60 + 30) return log;
+  try {
+    const { faixa: f, cotacao: c } = await alertasNoObjeto(env, { ver: 1 }, agora);
+    // preço parado há mais de 15 min não avisa ninguém (a mesma regra do app)
+    if (!c || !(agora - new Date(String(c.create_date).replace(' ', 'T') + '-03:00') < 15 * 60e3)) return log;
+    if (f && !(f.a && c.bid >= f.a) && !(f.b && c.bid <= f.b)) return log;
+    const comAlerta = (await todas(env)).filter((i) => i.meta.a && i.meta.a.length);
+    if (!comAlerta.length) return log;
+    const v = await confirmarDolar(c.bid, c.pctChange, fetcher, undefined, env, agora);
+    if (v) { await avisarPreco(env, comAlerta, v, fetcher, log); await alertasNoObjeto(env, { todos: comAlerta.flatMap((i) => i.meta.a) }, agora); }
+  } catch (e) { log.push('minuto: ' + e.message); }
+  return log;
+}
+export const rodada = (env, agora, fetcher = fetch) => (agora.getUTCMinutes() % 5 ? rodadaMinuto : rotina)(env, agora, fetcher);
 
 export async function rotina(env, agora = new Date(), fetcher = fetch) {
   const log = [], h = horaBR(agora);
@@ -540,21 +605,9 @@ export async function rotina(env, agora = new Date(), fetcher = fetch) {
       const comAlerta = (await carregar()).filter((i) => i.meta.a && i.meta.a.length);
       if (comAlerta.length) {
         const v = vDia !== undefined ? vDia : await dolarAgora(fetcher, undefined, env.COTACAO_CHAVE, env, agora);
-        if (v) {
-          let n = 0;
-          for (const i of comAlerta) {
-            const batidos = i.meta.a.filter((x) => (x.d === 'acima' ? v >= x.v : v <= x.v));
-            if (!batidos.length) continue;
-            const x = batidos[0];
-            const msg = { titulo: 'Dólar a R$ ' + num(v, 3), corpo: (x.d === 'acima' ? 'Passou do seu alerta de R$ ' : 'Ficou abaixo do seu alerta de R$ ') + num(x.v, 3) + '. Toque para ver o dia.', url: env.APP_URL, tag: 'alerta', ttl: 1800 };
-            const st = await entregar(env, [i], msg, fetcher, log);
-            const resto = i.meta.a.filter((y) => !batidos.includes(y));
-            if (!i.morta) { try { await gravar(env, i.chave, { ...i.meta, a: resto, u: Date.now() }); } catch (e) {} }
-            n += st;
-          }
-          log.push('preço ' + v + ': ' + n + ' aviso(s)');
-        }
+        if (v) await avisarPreco(env, comAlerta, v, fetcher, log);
       }
+      try { await alertasNoObjeto(env, { todos: comAlerta.flatMap((i) => i.meta.a) }, agora); } catch (e) { log.push('faixa: ' + e.message); }
     } catch (e) { log.push('preço: ' + e.message); }
   }
 
@@ -584,5 +637,5 @@ export async function rotina(env, agora = new Date(), fetcher = fetch) {
 
 export default {
   fetch: (req, env) => tratar(req, env).catch((e) => json(req, { erro: 'falha' }, 500)),
-  scheduled: (ev, env, ctx) => { ctx.waitUntil(rotina(env, new Date(ev.scheduledTime)).then((l) => l.length && console.log(l.join(' | ')))); }
+  scheduled: (ev, env, ctx) => { ctx.waitUntil(rodada(env, new Date(ev.scheduledTime)).then((l) => l.length && console.log(l.join(' | ')))); }
 };
