@@ -319,3 +319,5 @@ html.claro body.ag5 .fdata small:first-child{color:var(--de)}
 html.claro body:not(.spot-alto) .sw.solto .spot-n{background:#123A63!important;color:#fff!important}
 /* 30/12: o preço novo acende o número uma vez; com o dedo na linha ele troca na hora, e o $pot solto clareia para não tapar a leitura */
 #cnu.sobe9{animation:sb9 1.2s ease-out}#cnu.desce9{animation:ds9 1.2s ease-out}@media (prefers-reduced-motion:reduce){#cnu{animation:none!important}}.dedoc #cnu .d i{transition:none!important}.dedoc #sp7{opacity:.32}
+#cl .c-ob.semic .obn .qi{display:none}
+#cl .c-q.c-ob.emp{grid-template-columns:minmax(0,1fr);padding-bottom:12px}#cl .c-q.c-ob.emp .z{align-items:flex-start;text-align:left;min-height:0}#cl .c-ob.emp .obn{min-height:58px}
