@@ -80,7 +80,7 @@ struct ProximoDado: Equatable {
     }
     /// sem dado na edição: a próxima data certa do calendário (Copom, Fed, payroll)
     private static func daqui(_ hoje: String, _ quando: (String) -> String) -> ProximoDado? {
-        Datas.adiante(hoje).first { $0.data > hoje }.map { ProximoDado(dia: quando($0.data), hora: "", nome: $0.nome, curto: $0.curto, depois: "") }
+        Datas.adiante(hoje).first { $0.data > hoje }.map { ProximoDado(dia: quando($0.data), hora: "", nome: $0.nome, curto: $0.curto.replacingOccurrences(of: "Juros: ", with: ""), depois: "") }
     }
     private static func limpa(_ s: String) -> String { let x = s.hasPrefix("0") ? String(s.dropFirst()) : s; return x.hasSuffix("h00") ? String(x.dropLast(2)) : x }
     private static let sobra = Rx(" (?:de|do|da) (?:janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro|semana)$")

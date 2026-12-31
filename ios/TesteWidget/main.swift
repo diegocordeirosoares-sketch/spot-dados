@@ -29,7 +29,7 @@ ok(DiaWidget.textoVolta(D("2027-02-09T11:00")) == "O dólar volta amanhã, 10/02
 let hoje: [String: Any] = ["edicao": ["data": "2026-12-30"], "destaqueEvento": "a4", "analises": [["em": "2026-12-30T10:18:00-03:00", "titulo": "PTAX de fim de ano agita o dólar"], ["em": "2026-12-30T15:18:00-03:00", "titulo": "Dólar ganha força à tarde"]],
   "agenda": [["id": "a4", "em": "2026-12-30T16:00:00-03:00", "pais": "US", "titulo": "Ata do Fed"], ["id": "a5", "em": "2026-12-30T22:30:00-03:00", "pais": "CN", "titulo": "PMI da China de dezembro"]]]
 let diego: [String: Any] = ["data": "2026-12-30", "audio": ["url": "x"], "textos": [["tipo": "expectativa"], ["tipo": "fechamento"]]]
-let s = S("2026-12-30", [("09:00", 5.677), ("14:20", 5.7104), ("15:20", 5.7343), ("18:00", 5.7164), ("18:30", 5.9)])
+let s = S("2026-12-30", [("09:00", 5.677), ("14:20", 5.7104), ("15:20", 5.7264), ("18:00", 5.7164), ("18:30", 5.9)])
 let r = DiaWidget.montar(taxa: T("5.715", "2026-12-30 14:24:40"), serie: s, base: 5.677, hoje: J(hoje), diego: J(diego), antes: nil, agora: a)!
 ok(r.valor == 5.715 && r.pontos.count == 3 && r.fase(a) == .aberto && abs(r.variacao - 0.669) < 0.01, "no pregão vale a taxa de agora, sem pontos do futuro \(r.valor) \(r.pontos.count)")
 let noite = D("2026-12-30T19:00"), f = DiaWidget.montar(taxa: T("5.80", "2026-12-30 18:59:00"), serie: s, base: 5.677, hoje: J(hoje), diego: J(diego), antes: r, agora: noite)!
@@ -44,11 +44,14 @@ ok(velho.fase(D("2027-01-04T10:00")) == .atrasado && r.fase(D("2027-01-04T07:00"
 let queda = DiaWidget.montar(taxa: T("5.640", "2026-12-30 16:00:00"), serie: S("2026-12-30", [("09:00", 5.677), ("15:18", 5.734), ("15:55", 5.645)]), base: 5.677, hoje: J(hoje), diego: nil, antes: nil, agora: D("2026-12-30T16:01"))!
 ok(queda.frase == "", "o dólar virou, a frase sai")
 
+let perdeu = DiaWidget.montar(taxa: nil, serie: S("2026-12-30", [("09:00", 5.677), ("15:20", 5.7343), ("18:00", 5.7164)]), base: 5.677, hoje: J(hoje), diego: nil, antes: nil, agora: noite)!
+ok(perdeu.frase == "", "\"ganha força\" sai quando o dólar perdeu força até as 18h")
+
 // agenda
 var p = ProximoDado.achar(r.pauta, a)!
 ok(p == ProximoDado(dia: "Hoje", hora: "16h", nome: "Ata do Fed", curto: "Ata Fed", depois: "Depois, 22h30, China"), "próximo dado \(p)")
 p = ProximoDado.achar(r.pauta, D("2026-12-30T19:00"))!; ok(p.hora == "22h30" && p.curto == "China", "à noite, o da China \(p)")
-p = ProximoDado.achar(nil, D("2027-01-26T10:00"))!; ok(p.dia == "Amanhã" && p.nome == "Juros: Copom e Fed" && p.hora == "", "sem edição, a data certa \(p)")
+p = ProximoDado.achar(nil, D("2027-01-26T10:00"))!; ok(p.dia == "Amanhã" && p.nome == "Juros: Copom e Fed" && p.curto == "Copom e Fed" && p.hora == "", "sem edição, a data certa \(p)")
 ok(ProximoDado.encurta("Contas públicas de novembro", "BR", 10) == "Brasil", "nome comprido vira o país")
 ok(r.viradas(a).first == D("2026-12-30T16:00").addingTimeInterval(5), "a tela muda na hora do dado")
 let guardado = try! JSONDecoder().decode(DiaWidget.self, from: JSONEncoder().encode(r)); ok(guardado == r, "guarda e lê igual")

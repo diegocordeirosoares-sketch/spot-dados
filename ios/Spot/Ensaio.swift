@@ -57,7 +57,7 @@ enum Ensaio {
         var cedo = d; cedo.pregao = "2026-12-29"; cedo.em = D("2026-12-29T18:00"); cedo.valor = 5.677; cedo.base = 5.681; cedo.temAbertura = true
         foto(DolarMedio(d: cedo, m: m, agora: D("2026-12-30T07:30")), "medio-manha", 338, 158); cedo.temAbertura = false; cedo.pauta = nil; foto(DolarMedio(d: cedo, m: m, agora: D("2026-12-30T05:30")), "medio-manha-vazia", 338, 158)
         foto(DolarMedio(d: cedo, m: m, agora: D("2026-12-30T10:30")), "medio-atrasado", 338, 158)
-        var fim = d; fim.em = D("2026-12-30T18:00"); fim.valor = 5.716; fim.frase = "Dólar ganha força à tarde"; fim.temFechamento = true
+        var fim = d; fim.em = D("2026-12-30T18:00"); fim.valor = 5.716; fim.frase = "PTAX de fim de ano agita o dólar"; fim.temFechamento = true
         fim.pontos += [("15:10", 5.7229), ("15:25", 5.7389), ("15:40", 5.7264), ("16:05", 5.7214), ("16:40", 5.7303), ("17:10", 5.7264), ("17:40", 5.719), ("18:00", 5.716)].map { Ponto(em: D("2026-12-30T" + $0.0), valor: $0.1) }
         foto(DolarMedio(d: fim, m: m, agora: D("2026-12-30T19:00")), "medio-fechamento", 338, 158); foto(DolarMedio(d: fim, m: m, agora: D("2026-12-31T10:00")), "medio-folga", 338, 158)
         fim.frase = ""; fim.temFechamento = false; foto(DolarMedio(d: fim, m: m, agora: D("2026-12-30T18:10")), "medio-fechou-sem-texto", 338, 158)
