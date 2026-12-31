@@ -203,6 +203,7 @@ Vale para o celular em pé. iPad, iPhone Duo (aberto e fechado) e Mac seguem no 
 - **Vídeo do áudio ao compartilhar:** o do app de teste (`.previa.mp4`) segue o desenho aprovado em 31/12: quadro creme no marinho, foto do Diego no centro, $pot pequeno no canto dela, título antes da data e linha que mexe com a voz (30 quadros por segundo). `teste-video-audio-manha.js` confere. O da loja não mudou.
 
 Em 31/12 o Diego aprovou refazer, um a um e com a mesma exigência, os testes que cobravam o layout anterior. Deixou de valer só o que cobrava peça que saiu do celular: gráfico grande ao tocar, luz no botão da Mesa, fita de moedas no alto (as moedas estão em Cotações), três pontinhos (agora "Enviar este gráfico", na lista de períodos), placa de taxa na cabeça do $pot, dias até a data no quadro da Agora (ficam no Plano e na folha do objetivo) e os dois quadros vazios (viraram linhas com convite).
+- 31/12 (Diego, vídeo aprovado): o $pot se mexe como no app da loja. Ele passeia no lugar dele nas cinco abas, também em dia sem pregão, e em Notícias desce até a primeira notícia não aberta, sem cobrir texto; com tudo lido, a casa dele é o alto em todas as abas. `teste-spot-vida.js` confere os dois casos; `teste-layout-claro.js` e `teste-padrao-unico.js` conferem a casa com tudo lido, com a mesma folga de antes.
 
 ## Primeiro nome nos avisos (31/12/2026, versão de teste)
 

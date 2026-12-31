@@ -14,9 +14,10 @@ const guarda = (p, deixa) => p.evaluate(deixa => { const k = [...document.queryS
 (async () => {
   const b = await chromium.launch();
   const numero = async () => {
-    const { p, ctx } = await abrir(b, [402, 874], O); let x = await le(p); const n0 = x.pontos;
+    const { p, ctx } = await abrir(b, [402, 874], O); /* na abertura um item sai da lista quando o dado chega (7 vira 6): espera os dois números se acertarem, até 5 s; se não se acertarem, a conferência de baixo acusa */ for (let i = 0; i < 25; i++) { const z = await le(p); if (z.w === z.n && z.n === String(z.pontos)) break; await p.waitForTimeout(200); }
+    let x = await le(p); const n0 = x.pontos;
     ok(n0 > 1 && x.n === String(n0) && x.w === x.n, `Agora: o número do $pot (${x.n}) é a conta dos pontos azuis de Notícias (${n0})`);
-    await aba(p, 'Plano'); x = await le(p); ok(x.plano === String(n0), `Plano: o mesmo número (${x.plano})`); await aba(p, 'Agora');
+    await aba(p, 'Plano'); x = await le(p); ok(x.plano === String(n0), `Plano: o mesmo número (${x.plano})`); ok(await S(p, "return !!q('.sp3 [id$=antenna]').querySelector('path[stroke]').getBoundingClientRect().width&&!q('.sp3 .spot-antena-cot')"), 'Plano: o $pot tem o cifrão na antena'); await aba(p, 'Agora');
     const c = await S(p, "const a=q('#sp .n5').getBoundingClientRect(),z=q('#sp-visor')||q('#sp svg'),g=q('#cola b').getBoundingClientRect();return{l:a.left,r:a.right,pr:g.right,w:a.width,fs:parseFloat(getComputedStyle(q('#sp .n5')).fontSize)}");
     ok(c.w >= 16 && c.r <= 402 && c.l > c.pr, `o número tem tamanho para ler (${c.w}px) e não encosta no nome`);
     await p.locator('#cxd').click(); await p.waitForTimeout(900); await p.locator('#oul').click(); await p.waitForTimeout(1200); x = await le(p); ok(x.n === String(n0 - 1) && x.pontos === n0 - 1, `leu o texto da Abertura: sai só o que foi lido (${x.n})`);
@@ -42,6 +43,38 @@ const guarda = (p, deixa) => p.evaluate(deixa => { const k = [...document.queryS
     ok(Object.values(r.fim).every(v => v < .1), 'depois do gesto ele volta ao lugar: ' + JSON.stringify(r.fim)); ok(!p.erros.length, 'gestos sem erro ' + p.erros); await ctx.close();
   };
   const calmo = async () => { const { p, ctx } = await abrir(b, [402, 874], { ...O, calmo: true }), a = await S(p, "return q('#sp svg').outerHTML"); await p.waitForTimeout(3500); ok(a === await S(p, "return q('#sp svg').outerHTML"), 'menos movimento ligado no iPhone: ele fica parado'); const x = await le(p); ok(x.n === String(x.pontos), 'e o número aparece igual'); await ctx.close(); };
-  await Promise.all([numero(), larga(), vida(), calmo()]); await b.close();
+  /* 31/12 (Diego: "o mascote na aba Agora está praticamente estático, a sombra está imperceptível"): num dia sem pregão ele também se mexe, e a sombra aparece no alto azul */
+  const vivo = async () => {
+    const { p, ctx } = await abrir(b, [402, 874], { real31: 1, espera: 2500 });
+    const r = await p.evaluate(async () => { const s = document.querySelector('#ag5').shadowRoot.querySelector('#sp svg'), c = s.querySelector('[id$="shell"]'), o = s.querySelector('ellipse[filter]'), y = [], l = [], a = new Set(); for (let i = 0; i < 60; i++) { await new Promise(f => setTimeout(f, 100)); y.push(c.getBoundingClientRect().top); l.push(o.getBoundingClientRect().width); a.add(c.parentNode.getAttribute('transform')); }
+      const v = z => Math.max(...z) - Math.min(...z); return { y: v(y), l: v(l) / Math.max(...l), gestos: a.size, op: +getComputedStyle(o).opacity, cor: o.getAttribute('fill') }; });
+    ok(r.y >= 3 && r.y <= 16, `sem pregão: ele flutua de verdade, sem sair do lugar (${r.y.toFixed(1)} px)`); ok(r.l >= .12, `a sombra encolhe quando ele sobe (${Math.round(r.l * 100)}%)`); ok(r.gestos > 3, 'sem pregão: também balança e olha em volta'); ok(r.cor === '#000' && r.op >= .3, `a sombra é escura para aparecer no azul (${r.op.toFixed(2)})`); ok(!p.erros.length, 'sem erro ' + p.erros); await ctx.close();
+  };
+  /* 31/12 (Diego: "quero que ele se movimente na aba também e nas outras abas"): o mesmo movimento nas cinco abas, e um pulinho ao chegar em cada uma */
+  const abas = async () => {
+    const { p, ctx } = await abrir(b, [402, 874], { real31: 1, conta: true, espera: 2000 });
+    for (const a of ['Notícias', 'Mesa', 'Agenda', 'Plano', 'Agora']) {
+      await aba(p, a, 60);
+      const r = await p.evaluate(async a => { const R = document.querySelector('#ag5').shadowRoot, s = a === 'Plano' ? R.querySelector('#sp3 svg') : /Not|Agenda/.test(a) ? document.querySelector('.sw-botao svg') : R.querySelector('#sp svg'), c = s.querySelector('[id$="shell"]'), $ = s.querySelector('[id$="antenna"] path[stroke]'), y = [], x = [], topo = [], g = new Set(); for (let i = 0; i < 45; i++) { await new Promise(f => setTimeout(f, 80)); const q = c.getBoundingClientRect(); if (i > 8) { y.push(q.top); } /* os primeiros quadros podem ser ele voltando de outra aba */ if ($) topo.push($.getBoundingClientRect().top); g.add(c.parentNode.getAttribute('transform')); }
+        // o passeio de lado leva 10 s para ir e voltar: anda com o relógio dele em vez de esperar uma volta inteira
+        const A = c.parentNode.getAnimations()[0]; if (A) { const t0 = A.currentTime; A.pause(); for (let i = 0; i < 12; i++) { A.currentTime = i * 850; x.push(c.getBoundingClientRect().left); } A.currentTime = t0; A.play(); } else x.push(0);
+        const v = z => Math.max(...z) - Math.min(...z); return { vida: s.classList.contains('vida'), y: v(y), x: v(x), g: g.size, larg: s.getBoundingClientRect().width, topo: topo.length ? Math.min(...topo) : 9 }; }, a);
+      ok(r.topo >= -3, `${a}: o cifrão não sai pelo alto da tela (${r.topo.toFixed(1)} px)`);
+      ok(r.vida && r.larg > 40 && r.y >= 3 && r.y <= 20 && r.x >= 4 && r.x <= 18 && r.g > 4, `${a}: o $pot chega, flutua e balança (${r.y.toFixed(1)} px, ${r.x.toFixed(1)} de lado, ${r.g} posições)`);
+    }
+    ok(!p.erros.length, 'abas sem erro ' + p.erros); await ctx.close();
+  };
+  /* 31/12 (Diego: "fazer o que já está fazendo no app da loja"): em Notícias ele desce até a primeira notícia que a pessoa não abriu; lida, passa à próxima; lidas todas, volta para o alto */
+  const guia = async () => {
+    const { p, ctx } = await abrir(b, [402, 874], O); await p.waitForTimeout(2000); await aba(p, 'Notícias', 1800);
+    const onde = () => p.evaluate(() => { const s = document.querySelector('.sw'), q = s.querySelector('[id$="shell"]').getBoundingClientRect(), l = [...document.querySelectorAll('#p-mesa .n-nv')], y = q.top + q.height / 2, i = l.findIndex(e => { const r = e.getBoundingClientRect(); return y > r.top && y < r.bottom; }), rg = document.createRange(); let cobre = 0;
+      const w = document.createTreeWalker(document.querySelector('#p-mesa'), NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { if (!n.textContent.trim()) continue; rg.selectNodeContents(n); for (const r of rg.getClientRects()) if (r.width && Math.min(r.right, q.right) - Math.max(r.left, q.left) > 2 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 2) cobre++; }
+      return { guia: s.classList.contains('guia'), i, item: i < 0 ? '' : l[i].dataset.mesaItem, cobre, alto: document.body.classList.contains('spot-alto'), y: Math.round(y) }; });
+    ok(!(await p.$('.ag3-balao')), 'o balão do gráfico não vem junto para Notícias'); const a = await onde(); ok(a.guia && a.i === 0 && !a.cobre, `Notícias: o $pot desce até a primeira que você não abriu, sem cobrir texto (linha ${a.i + 1}, ${a.cobre} coberto)`);
+    await p.click(`#p-mesa [data-mesa-item="${a.item}"]`); await p.waitForTimeout(1200); await p.keyboard.press('Escape'); await p.waitForTimeout(1800);
+    const z = await onde(); ok(z.guia && z.item && z.item !== a.item && !z.cobre, `lida, ele passa à próxima (${a.y} para ${z.y})`);
+    await guarda(p, 0); await volta(p); await aba(p, 'Notícias', 1500); const f = await onde(); ok(!f.guia && f.alto, 'lidas todas, ele volta para o alto'); ok(!p.erros.length, 'guia sem erro ' + p.erros); await ctx.close();
+  };
+  await Promise.all([numero(), larga(), vida(), calmo()]); await Promise.all([vivo(), abas(), guia()]); await b.close();
   console.log(falhas ? falhas + ' falha(s)' : 'TUDO CERTO'); process.exit(falhas ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
