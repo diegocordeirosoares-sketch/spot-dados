@@ -32,7 +32,7 @@ const ajuda = p => {
     espera: ms => p.waitForTimeout(ms),
     foto: n => PASTA ? (fs.mkdirSync(PASTA, { recursive: true }), p.waitForTimeout(500).then(() => p.screenshot({ path: path.join(PASTA, n + '.png') }))) : null,
     volta: async () => { await p.reload(); await p.waitForFunction(() => document.body.classList.contains('ag5'), null, { timeout: 15000 }); await p.waitForTimeout(900); },
-    fecha: async () => { for (let i = 0; i < 3 && await x.ve('.mx [data-x]'); i++) await x.toca('.mx [data-x]', '', 700); },
+    fecha: async () => { if (await x.ve('.mx [data-x]')) await x.toca('.mx [data-x]', '', 500); for (let i = 0; i < 30 && await x.ve('.mx .mi'); i++) await p.waitForTimeout(100); if (await x.ve('.mx .mi')) ok(false, 'a folha fecha no X'); },
     limpo: async n => { ok(!p.erros.length, n + 'sem erro: ' + p.erros.join('|')); }
   };
   x.preco = async v => { await x.toca('#dg'); await x.escreve('#gi', v); await x.toca('#dg'); await x.espera(500); await x.toca('#ok', '', 1700); };
