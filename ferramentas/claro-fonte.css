@@ -332,3 +332,9 @@ html.claro body:not(.spot-alto) .sw.solto .spot-n{background:#123A63!important;c
 :host(.claro) .mx svg circle[fill="#0F1A2C"]{fill:var(--ca);stroke:var(--tx)}
 :host(.claro) .mx svg rect[fill="#0F1A2C"]{fill:var(--ca)}
 :host(.claro) .mx svg path[stroke="#EFC55E"]{stroke:#D9A21B}:host(.claro) .mx svg rect[fill="#EFC55E"]{fill:var(--am)}
+
+/* folhas que ainda abrem por aviso antigo: o botão forte é marinho com letra branca */
+html.claro body.ag5 #folha :is(.md-novo,.nsm-escuro){background:var(--ct,#123A63)!important;color:#fff!important}
+:host(.claro) .mx input{border-color:transparent}
+/* Falar com a Mesa: a foto do Diego do tamanho da que está na aba Mesa */
+:host(.claro) .mi:has(.wa9) .n-li .n-i:has(img[src*="diego"]){width:54px;height:54px;border-radius:27px}:host(.claro) .mi:has(.wa9) .n-li .n-i:has(img[src*="diego"]) img{width:54px;height:54px;border-radius:27px}

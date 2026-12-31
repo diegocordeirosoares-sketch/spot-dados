@@ -4915,7 +4915,7 @@
     us.forEach(function (u, i) {
       var f = u.firstElementChild;
       if (u.classList.contains('st-obj') || u.querySelector('.st-obj') || u.matches('.ag3-obj')) { var ob = objC(); if (ob) out.push(ob); q = null; return; }
-      if (u.matches('.st-fonte') || (f && f.matches('.st-fonte'))) { pe.push(u.innerHTML); return; }
+      if (u.matches('.st-fonte') || (f && f.matches('.st-fonte'))) { pe.push((u.matches('.st-fonte') ? u : f).innerHTML); return; }
       if (u.matches('.st-caro-g')) { (q || novo()).appendChild(u); return; }
       if (u.matches('.st-caro-n,.st-caro-a')) { if (u.matches('.st-caro-a')) p = u.innerHTML; else a = u.innerHTML; return; }
       var sab = f && f.matches('.st-saber') ? f : null;
