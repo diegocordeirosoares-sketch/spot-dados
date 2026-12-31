@@ -101,12 +101,20 @@ parte('vencimento no Plano e na folha, e as bandeiras', async b => {
     const cabe = await p.evaluate(() => { const R = document.querySelector('#ag5').shadowRoot, q = R.querySelector('#cob'), k = q.getBoundingClientRect(), a = R.querySelector('#cobn .a').getBoundingClientRect(), z = R.querySelector('#cobz').getBoundingClientRect(); return q.scrollWidth <= q.clientWidth + 1 && a.right <= z.left + 1 && z.right <= k.right - 8 && [...q.querySelectorAll('b,span,small')].every(e => e.scrollWidth <= e.clientWidth + 1 || getComputedStyle(e).display === 'inline'); });
     ok(x.startsWith(nome + ' US$ ') && cabe, `${n} ${T[0]}: "${x}" no quadro, sem encostar`);
     if (n === 'viagem') { const z = await p.evaluate(() => { const r = document.querySelector('#ag5').shadowRoot.querySelector('#cbd'); return [r.querySelectorAll('svg').length, r.getBoundingClientRect().width > 20]; }); ok(z[0] === 2 && z[1], 'duas bandeiras ao lado da taxa'); }
+    if (/^(pagar|hoje)$/.test(n)) { await p.waitForSelector('.aviso-g.on .ou-folha', { timeout: 12000 }).catch(() => 0); await t.espera(500); const av = await p.evaluate(() => { const e = document.querySelector('.aviso-g'); if (!e) return ''; const s = e.innerText; e.querySelector('[data-ag-fim]').click(); return s; }); ok(/é (hoje|amanhã)/.test(av), `${n} ${T[0]}: o aviso do vencimento aparece: ` + av.replace(/\s+/g, ' ').slice(0, 60)); await p.waitForFunction(() => !document.querySelector('.aviso-g'), null, { timeout: 5000 }).catch(() => 0); }
     await t.toca('#cobn'); const f = await t.folha(); ok(re.test(f), `${n} ${T[0]}: a folha diz o dia: ` + (f.match(/Para quando.{0,34}/) || [f.slice(0, 90)])[0]);
     if (n === 'sem data') ok(await p.evaluate(() => { const e = document.querySelector('#ag5').shadowRoot.querySelector('#vq2'), k = e && e.getBoundingClientRect(); return !!e && e.type === 'date' && k.width > 40 && k.height > 30; }), 'tocar em Escolher abre o calendário do celular');
     await t.fecha(); await aba(p, 'Plano'); const P = await t.txt('#plano') || ''; ok(pl.test(P) && !/\b1 dias|0 dia|é Hoje/.test(P), `${n} ${T[0]}: o Plano conta os dias: ` + (P.match(pl) || [P.slice(0, 90)])[0]);
     await t.limpo(n + ' '); await ctx.close();
   }
   const { p, ctx } = await abrir(b, [402, 777], { calmo: 1 }), t = ajuda(p); ok(!await t.ve('#cob') && !/dias/.test(await t.agora()), 'quem só acompanha não vê data'); await ctx.close();
+});
+
+// 31/12: o aviso do vencimento caía em cima da folha que a pessoa tinha acabado de abrir (visto na máquina lenta do GitHub)
+parte('o aviso espera a folha fechar', async b => {
+  const { p, ctx } = await abrir(b, [402, 777], { conta: { data: '2026-12-21' }, calmo: 1, espera: 0 }), t = ajuda(p), aviso = () => p.evaluate(() => !!document.querySelector('.aviso-g'));
+  await p.evaluate(() => document.querySelector('#ag5').shadowRoot.querySelector('#cobn').click()); await t.espera(500); ok(!await aviso() && await t.ve('.mx .mi'), 'a folha abriu antes do aviso'); await t.espera(6000); ok(!await aviso() && await t.ve('.mx .mi'), 'com a folha aberta, nenhum aviso cai em cima dela');
+  await t.fecha(); await p.waitForSelector('.aviso-g .ou-folha', { timeout: 8000 }).catch(() => 0); ok(await aviso() && /é hoje/.test(await p.evaluate(() => document.querySelector('.aviso-g').innerText)), 'fechou a folha, o aviso do dia aparece'); await t.limpo(''); await ctx.close();
 });
 
 parte('voltar a só acompanhar', async b => {

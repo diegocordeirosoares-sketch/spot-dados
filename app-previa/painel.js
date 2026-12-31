@@ -6536,8 +6536,11 @@
     // 27/12: no dia do vencimento chegavam dois avisos de tela cheia seguidos sobre a mesma conta; o do vencimento já leva à checklist
     if (op.conta) { var ja = avisoGrande.ja = avisoGrande.ja || {}; if (ja[op.conta]) return; ja[op.conta] = 1; }
     if (document.querySelector('.aviso-g')) { filaAviso.push(op); return; }
-    if (document.querySelector('.sr-ini, .sent, .tour')) { setTimeout(function () { avisoGrande(op); }, 4000); return; }
-    if (AG5 && !AG5_API && (op.espera = (op.espera || 0) + 1) < 20) { if (op.conta) delete avisoGrande.ja[op.conta]; setTimeout(function () { avisoGrande(op); }, 400); return; } // a tela ainda está abrindo
+    // 31/12: o aviso caía em cima da folha que a pessoa tinha acabado de abrir na Agora; agora espera ela fechar (e quem espera não perde a vez)
+    var depois = function (ms) { if (op.conta) delete avisoGrande.ja[op.conta]; setTimeout(function () { avisoGrande(op); }, ms); };
+    if (document.querySelector('.sr-ini, .sent, .tour')) return depois(4000);
+    var ag = document.querySelector('#ag5'); if (ag && ag.shadowRoot && ag.shadowRoot.querySelector('.mx .mi')) return depois(700);
+    if (AG5 && !AG5_API && (op.espera = (op.espera || 0) + 1) < 20) return depois(400); // a tela ainda está abrindo
     if (emClaro() && op.c) return avisoClaro(op);
     var tx = taxaDoSpot();
     var o = document.createElement('div'); o.className = 'ouvir aviso-g'; o.setAttribute('role', 'alertdialog'); o.setAttribute('aria-label', op.titulo);
