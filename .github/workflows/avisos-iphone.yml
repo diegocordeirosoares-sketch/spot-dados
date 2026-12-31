@@ -13,7 +13,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   avisos:
-    runs-on: xcode-27
+    # serve qualquer Xcode: aqui o app só roda no simulador (o xcode-27 às vezes não atende)
+    runs-on: macos-26
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
