@@ -15,7 +15,7 @@ for (const T of [[402, 777], [320, 568]]) casos.push(async b => {
   const m = await R(p, r => r.textContent); ok(/Quinta queda seguida do dólar/.test(m) && !/Fechou quase igual a ontem/.test(m), n + ': "Por que mexeu?" traz a frase do Fechamento');
   await aba(p, 'Notícias', 1200);
   const h = await p.evaluate(() => { const e = document.querySelector('#p-mesa .pc-nt'), q = e && e.nextElementSibling, v = q && q.querySelector('.pc-d3 .dn,.pc-d3 .up'), L = innerWidth, tx = x => x.innerText.replace(/\s+/g, ' '); return q && { t: tx(e), q: tx(q), cor: v && v.className, tit: parseFloat(getComputedStyle(e.querySelector('h2')).fontSize), num: v && parseFloat(getComputedStyle(v).fontSize), sai: [...e.querySelectorAll('h2,p,b'), ...q.querySelectorAll('*')].some(x => x.getBoundingClientRect().right > L), lista: [...document.querySelectorAll('#p-mesa .n-li[data-ag3-st]')].map(x => x.innerText).join(' ') }; });
-  ok(h && /^O dólar hoje fechou DE LADO/.test(h.t) && /▼ ?0,1%/.test(h.q) && /\bdn\b/.test(h.cor) && h.tit >= 24 && h.num >= 15, n + ': Notícias abre no Fechamento, com o estado, a variação e a cor: ' + JSON.stringify(h));
+  ok(h && /^Fechamento, às 17h51 O dólar hoje fechou DE LADO/.test(h.t) && /▼ ?0,1%/.test(h.q) && /\bdn\b/.test(h.cor) && h.tit >= 24 && h.num >= 15, n + ': Notícias abre no Fechamento, com o estado, a variação e a cor: ' + JSON.stringify(h));
   ok(h && /Fechou em R\$ 5,649/.test(h.q) && /Quinta queda/.test(h.t) && !h.sai, n + ': fechou em, frase, nada fora da tela');
   ok(h && /Expectativa/.test(h.lista) && !/Fechamento/.test(h.lista), n + ': a Expectativa desce para a lista, sem repetir o Fechamento');
   ok(!p.erros.length, n + ': sem erro ' + p.erros.join(' | ')); await ctx.close();
