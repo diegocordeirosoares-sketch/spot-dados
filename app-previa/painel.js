@@ -2902,9 +2902,14 @@
     if (!up && !dn) { var dc = spot && spot.decisao && spot.decisao(); if (dc && dc.variacao != null) dir = dc.variacao > 0.3 ? 1 : dc.variacao < -0.3 ? -1 : 0; }
     return dir > 0 ? ['strong-up', 'volatile', 'up'] : dir < 0 ? ['strong-down', 'volatile', 'down'] : ['flat', 'volatile', 'focus'];
   }
+  var AU_ABERTO = null;
   function ouvirAudio(a) {
     if (EM_WEB) videoDoAudio(urlVideoAudio(a));
     if (!a || !urlSegura(urlDoSite(a.url))) return;
+    // 31/12 (Diego: "o vídeo do áudio vai na nova versão, mas no app o usuário vê no padrão antigo"): Notícias, gráfico, aviso e $pot abriam
+    // a tela antiga. No layout claro, todo áudio abre na mesma folha do botão Abertura
+    var md = emClaro() && AG5_API && AG5_API.ouvir && a.em ? midiaDoDia(F.dataISO(a.em)).filter(function (m) { return m.tipo === 'audio' && urlDoSite(m.a.url) === urlDoSite(a.url); })[0] : null;
+    if (md) { if (ST_AG3) fecharStoriesAg3(); AU_ABERTO = md; if (AG5_API.ouvir(fichaAudioAg5(md, hojeData(estado.dados)))) return; }
     document.querySelectorAll('.player audio').forEach(function (o) { if (!o.paused) o.pause(); });
     var velho = document.querySelector('.ouvir'); if (velho) velho.remove();
     conta('toque/ouvir-audio');
@@ -5649,6 +5654,9 @@
   function horaAg5(iso) { return horaDe(iso).replace(/h00$/, 'h'); }
   function pontosAg5(s, dia) { // a linha de um dia em minutos, das 9h em diante, sempre crescente
     // 28/12 (Diego, foto da Semana na segunda às 7h): um preço de outro dia virava uma linha reta. Só entram pontos do próprio dia, e um ponto só não é linha
+    // 31/12: com a linha do servidor (ids 's...'), os preços do resumo, de outra fonte, viravam dentes que não existiram. Eles só tapam buraco de mais de 10 minutos
+    var doServ = (s || []).filter(function (p) { return p && p.valor > 1 && /^s\d{4}-/.test(p.id || ''); }).map(function (p) { return +new Date(p.em); });
+    if (doServ.length >= 20) s = s.filter(function (p) { var t = p && +new Date(p.em); return p && (/^s\d{4}-/.test(p.id || '') || !doServ.some(function (x) { return Math.abs(x - t) <= 600000; })); });
     var l = (s || []).filter(function (p) { return p && p.valor > 1 && (!dia || F.dataISO(p.em) === dia); }).map(function (p) { return [Math.round(horaNum(p.em) * 60), p.valor]; }).filter(function (p) { return p[0] >= 535 && p[0] <= 1080; }).sort(function (a, b) { return a[0] - b[0]; });
     l = l.filter(function (p, i) { return !i || p[0] > l[i - 1][0]; });
     if (dia && l.length < 2) return [];
@@ -5898,7 +5906,7 @@
       if (l.length === 1 && !/^md:/.test(l[0])) { abrirStoriesAg3(l[0]); return true; }
       irPara('mesa'); setTimeout(function () { var a = document.querySelector('#p-mesa .nv'); if (a) (a.closest('li, button, .n-li') || a).scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 350); return true;
     },
-    enviarAudio: function (id) { var l = audiosAg5(estado.dados), m = l.filter(function (x) { return x.id === id; })[0] || l[l.length - 1]; if (!m) return; conta('toque/agora-enviar-audio'); enviarAudioAg3(m); },
+    enviarAudio: function (id) { var l = audiosAg5(estado.dados), m = l.concat(AU_ABERTO || []).filter(function (x) { return x.id === id; })[0] || l[l.length - 1]; if (!m) return; conta('toque/agora-enviar-audio'); enviarAudioAg3(m); },
     enviarTexto: function (ch) { var i = infoDaLinha(ch); if (!i) return; conta('toque/agora-enviar-texto'); enviarCartao(i); },
     video: function (id) { conta('toque/agora-video'); abrirMidia(id); },
     mudou: function () { acertarAbaAg5(estado.aba); }, // girou o aparelho ou abriu o Duo

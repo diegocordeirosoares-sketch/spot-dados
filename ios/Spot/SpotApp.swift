@@ -43,14 +43,15 @@ struct Raiz: View {
                     .frame(maxWidth: .infinity)
             }
             // deitado, a página vai até as beiradas (as cotações passam na largura toda); em pé nada muda
-            .ignoresSafeArea(.container, edges: altura == .compact ? .all : [])
-            .onChange(of: altura) { _, a in nav.web.scrollView.contentInsetAdjustmentBehavior = a == .compact ? .never : .automatic }
+            // (31/12: no layout claro, em pé, ela vai só até a borda de baixo; ver Navegador.ateABorda)
+            .ignoresSafeArea(.container, edges: altura == .compact ? .all : nav.ateABorda ? .bottom : [])
+            .onChange(of: altura == .compact || nav.ateABorda, initial: true) { _, solta in nav.web.scrollView.contentInsetAdjustmentBehavior = solta ? .never : .automatic }
             .opacity(nav.semInternet ? 0 : 1)
             if nav.semInternet { SemInternet() }
         }
         .onAppear { nav.iniciar() }
         .onChange(of: fase) { _, f in if f == .active { nav.voltouParaATela() } }
-        .task { await Ensaio.rodarSePedido(); await Ensaio.avisosSePedido() }
+        .task { await Ensaio.rodarSePedido(); await Ensaio.avisosSePedido(); await Ensaio.medirPeSePedido() }
     }
 }
 

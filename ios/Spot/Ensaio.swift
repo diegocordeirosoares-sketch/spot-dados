@@ -65,6 +65,31 @@ enum Ensaio {
         try? "ok".write(to: pasta.appendingPathComponent("pronto.txt"), atomically: true, encoding: .utf8)
     }
 
+    /// 31/12 (rodapé): "-medirPe YES" escreve em Documents/pe.json onde a página e a barra param no aparelho (.github/workflows/pe-iphone.yml).
+    @MainActor
+    static func medirPeSePedido() async {
+        #if DEBUG
+        guard UserDefaults.standard.bool(forKey: "medirPe"), let pasta = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return }
+        try? await Task.sleep(for: .seconds(20))
+        let w = Navegador.compartilhado.web
+        let r = try? await w.callAsyncJavaScript("""
+        const s = document.querySelector('#ag5').shadowRoot, e = document.createElement('i'); e.style.cssText = 'position:fixed;height:env(safe-area-inset-bottom,0px)'; document.body.append(e);
+        const env = e.getBoundingClientRect().height, b = s.querySelector('#nvc .tb').getBoundingClientRect(), a = s.querySelector('.app').getBoundingClientRect(); e.remove();
+        return JSON.stringify({ claro: document.documentElement.className, pagina: innerHeight, larg: innerWidth, env, barra: b.bottom, app: a.bottom, molde: document.querySelector('meta[name=viewport]').content });
+        """, contentWorld: .page)
+        let q = w.convert(w.bounds, to: nil), tela = w.window?.bounds.height ?? 0
+        // os dias úteis de 2027 em que o widget diz que não há pregão, para conferir com o calendário do app
+        let cal = Calendar.brasilia, fd = DateFormatter(); fd.locale = Locale(identifier: "en_US_POSIX"); fd.timeZone = cal.timeZone; fd.dateFormat = "yyyy-MM-dd"
+        let ini = cal.date(from: DateComponents(year: 2027, month: 1, day: 1, hour: 15))!
+        let fechados = (0..<365).compactMap { cal.date(byAdding: .day, value: $0, to: ini) }.filter { !cal.isDateInWeekend($0) && !Mercado.aberto($0) }.map { fd.string(from: $0) }
+        let cw = await Fonte.buscar(), wid = cw.map { Formatar.reais($0.valor) + " " + Formatar.seta($0.variacaoPct) + " " + Formatar.pct($0.variacaoPct) } ?? "sem cotação"
+        // a fonte da taxa às vezes recusa as máquinas do GitHub: a base da variação é conferida à parte
+        let base = await Fonte.fechamentoAntes(de: cal.date(from: DateComponents(year: 2026, month: 12, day: 30, hour: 18))!) ?? 0
+        let cinzas = cal.date(from: DateComponents(year: 2027, month: 2, day: 10, hour: 12, minute: 30))!
+        try? JSONSerialization.data(withJSONObject: ["widget": wid, "baseDoWidget": base, "semPregao": fechados, "cinzasAntesDas13": Mercado.aberto(cinzas), "pagina": (r as? String) ?? "sem resposta", "webAte": q.maxY, "webDe": q.minY, "tela": tela, "segura": w.window?.safeAreaInsets.bottom ?? -1], options: [.sortedKeys]).write(to: pasta.appendingPathComponent("pe.json"))
+        #endif
+    }
+
     /// 31/12 (Diego marcou o aviso do Ano-Novo e ele não chegou): prova de verdade no simulador (.github/workflows/avisos-iphone.yml).
     /// "-avisoTeste 2027-01-04": marca pela mesma ponte da página o aviso das 9h desse dia. "-avisoConfere YES": diz o que chegou.
     @MainActor
