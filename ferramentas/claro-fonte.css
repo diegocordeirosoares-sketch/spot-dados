@@ -346,3 +346,6 @@ html.claro body.ag5 #p-consulta .fech-data,html.claro body.ag5 #p-consulta .fech
 /* as orelhas do $pot ficam sempre com o contorno claro dele: no alto marinho o verde escuro sumia */
 :host(.claro) .app [id$=ears] rect,html.claro body.ag5 .sw [id$="ears"] rect,html.claro body.ag5 .mi-spot [id$="ears"] rect{fill:#2C5A46;stroke:#6FAF91}
 :host(.claro) .app [id$=ears] text,html.claro body.ag5 .sw [id$="ears"] text,html.claro body.ag5 .mi-spot [id$="ears"] text{fill:#E3F3EA}
+@media(max-width:350px){:host(.claro) #plano .qd8 b{font-size:13.5px;letter-spacing:-.02em;white-space:nowrap}:host(.claro) #plano .qd8 em{padding:0 12px}}
+/* corrigir uma parte: o Apagar cabe inteiro embaixo do Guardar, sem rolar */
+:host(.claro) .mx .jl7:has([data-x7]) :is(.cm7,.pr7){min-height:46px;padding:4px 0}:host(.claro) .mx .jl7:has([data-x7]) .n-num{margin-bottom:0;padding-bottom:0}:host(.claro) .mx .jl7:has([data-x7]) .n-num .s7{min-height:0;margin:0}:host(.claro) .mx .jl7:has([data-x7]) .io7{padding-top:8px}:host(.claro) .mx .jl7:has([data-x7]) .io7>span{margin-bottom:6px}
