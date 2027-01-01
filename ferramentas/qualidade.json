@@ -470,6 +470,13 @@
       "web": true
     },
     {
+      "nome": "Entrada do app no layout novo nas telas grandes (01/01): 13 tamanhos, três toques, girar no meio e o visual anterior",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-entrada-telas-grandes.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
+    },
+    {
       "nome": "Layout novo nas telas grandes (01/01): Duo, iPad, Mac e janela do computador, 5 abas, menu, calendário e girar",
       "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-telas-grandes-claro.js",
       "nivel": "critico",
