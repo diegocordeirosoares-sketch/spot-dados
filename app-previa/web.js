@@ -222,7 +222,7 @@
     // e o alerta de preço podia disparar (e sumir) com um valor de horas atrás
     window.SPOT_VIVA = x.viva || null;
     window.__diego = x.dg || null; entregue = x;
-    var s = document.createElement('script'); s.src = 'painel.js?v=140p124';
+    var s = document.createElement('script'); s.src = 'painel.js?v=140p126';
     s.onload = function () { carregado = true; if (x.d) SpotDados.injetar(x.d, x.dg || null, x.viva); if (pendente) { var y = pendente; pendente = null; entregar(y); } };
     document.body.appendChild(s);
   }
@@ -231,7 +231,10 @@
   // da taxa à vista) e o dado novo entra quando chegar. Sem nada guardado e sem rede, aparece um aviso claro com
   // "Tentar de novo", e não mais o exemplo de 02/12 como se fosse o dólar de agora.
   function vivaGuardada() { var g = ler('spot-viva'); return g && g.data === hojeBR() && !folga(g.data) && g.valor > 1 ? g : null; }
+  function semEspera() { document.documentElement.classList.remove('espera'); }
+  setTimeout(semEspera, 15000);
   function semDados() {
+    semEspera();
     var p = document.getElementById('p-agora'); if (!p) return;
     p.innerHTML = '<p class="aviso">Não consegui carregar os dados do dia. Confira a internet. Vou tentar de novo sozinho.</p><p class="aviso"><button type="button" id="tentar-de-novo" class="tentar-de-novo">Tentar de novo</button></p>';
     var b = document.getElementById('tentar-de-novo'); if (b) b.addEventListener('click', function () { location.reload(); });

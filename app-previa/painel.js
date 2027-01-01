@@ -5602,6 +5602,15 @@
   if (!AG5) document.querySelectorAll('link[href*="painel-azul.css"]').forEach(function (x) {
     var n = x.cloneNode(); n.href = x.getAttribute('href').replace('painel-azul.css', 'painel.css'); n.onload = function () { x.remove(); }; x.after(n);
   });
+  // a tela de espera (index.html) sai quando a Agora nova está pronta, ou quando é a anterior que vale
+  // na primeira vez, espera a entrada cobrir a tela: antes a Agora aparecia por um instante e sumia
+  var ESPERA_N = 0;
+  function chegouAg5() {
+    var novo = false; try { novo = !localStorage.getItem('spot-inicio-visto') && !perfil(); } catch (e) {}
+    if (novo && ESPERA_N++ < 40 && !document.querySelector('.sroda, .sent, .e3, .e3-abre, .sr-ini')) return setTimeout(chegouAg5, 100);
+    document.documentElement.classList.remove('espera');
+  }
+  if (!AG5) chegouAg5();
   var AG5_API = null, AG5_VEZ = 0, ABAS_AG5 = ['agora', 'mesa', 'vem', 'meu'];
   // objetivo da tela nova ↔ o que o app já guarda (quem, objetivo, lado). "Outro recebimento" se reconhece pelo nome da conta
   var OBJ_AG5 = { 'Vou viajar': ['pessoa', 'viagem', 'paga'], 'Estudo fora': ['pessoa', 'estudo', 'paga'], 'Vou morar fora': ['pessoa', 'mudanca', 'paga'], 'Mando para a família': ['pessoa', 'familia', 'paga'],
@@ -6044,13 +6053,13 @@
     if (AG5_API) { try { var n = dadosAg5(), s = JSON.stringify(n); if (s !== AG5_SIG) { AG5_SIG = s; AG5_API.sinc(n); } } catch (e) { erroAg5(e); } contarRelogio(); return; }
     if (AG5_VEZ) return; AG5_VEZ = 1;
     SpotAgora.montar(ponteAg5).then(function (a) {
-      AG5_API = a; document.body.classList.add('ag5'); try { pintarEu(); } catch (e) {} acertarAbaAg5(estado.aba); var viu = null; try { viu = localStorage.getItem('spot-inicio-visto'); } catch (e) {} if (viu && !document.querySelector('.sroda, .sent, .e3')) a.luz(1100); pintarAg5();
+      AG5_API = a; document.body.classList.add('ag5'); try { pintarEu(); } catch (e) {} acertarAbaAg5(estado.aba); var viu = null; try { viu = localStorage.getItem('spot-inicio-visto'); } catch (e) {} if (viu && !document.querySelector('.sroda, .sent, .e3')) a.luz(1100); pintarAg5(); setTimeout(chegouAg5, 30);
     }).catch(erroAg5);
   }
   // a tela nova não abriu neste aparelho: fica a anterior, que está pronta por baixo
   function erroAg5(e) {
     if (window.console) console.error('Agora nova:', e); conta('erro/agora-nova');
-    if (!AG5_API) { AG5 = false; document.body.classList.remove('ag5'); if (estado.dados) redesenha(); }
+    if (!AG5_API) { AG5 = false; chegouAg5(); document.body.classList.remove('ag5'); if (estado.dados) redesenha(); }
   }
   // a Mesa é uma aba da casca: para o resto do app ela conta como a Agora. Cotações, aberta a partir dela, volta para ela
   var AG5_MESA = 0, AG5_VOLTA_MESA = 0;
