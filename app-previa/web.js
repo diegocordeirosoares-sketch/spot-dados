@@ -235,7 +235,7 @@
   // da taxa à vista) e o dado novo entra quando chegar. Sem nada guardado e sem rede, aparece um aviso claro com
   // "Tentar de novo", e não mais o exemplo de 02/12 como se fosse o dólar de agora.
   function vivaGuardada() { var g = ler('spot-viva'); return g && g.data === hojeBR() && !folga(g.data) && g.valor > 1 ? g : null; }
-  function semEspera() { document.documentElement.classList.remove('espera'); }
+  function semEspera() { if (window.SpotAbre) SpotAbre.sair(); else document.documentElement.classList.remove('espera'); }
   setTimeout(semEspera, 15000);
   function semDados() {
     semEspera();

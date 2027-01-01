@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), { chromium } = require('playwr
 let falhas = 0, n = 0; const ok = (c, t, x) => { n++; if (!c) falhas++; console.log((c ? 'ok    ' : 'FALHA ') + t + (c ? '' : ': ' + x)); };
 const H = fs.readFileSync(path.join(__dirname, '../app-previa/index.html'), 'utf8'), W = fs.readFileSync(path.join(__dirname, '../app-previa/web.js'), 'utf8');
 const scripts = H.match(/<script [^>]*src=[^>]*>/g);
-ok(scripts.length > 20 && scripts.every(s => / defer /.test(s)), 'os arquivos da página vêm todos juntos, e não um por vez', scripts.filter(s => !/ defer /.test(s)).join());
+ok(scripts.length > 20 && scripts.every(s => / (defer|async) /.test(s)), 'os arquivos da página vêm todos juntos, e não um por vez', scripts.filter(s => !/ (defer|async) /.test(s)).join());
 const pre = (H.match(/rel="preload" as="script" href="([^"]+)"/) || [])[1], usa = (W.match(/s\.src = '(painel\.js[^']*)'/) || [])[1]; ok(pre && pre === usa, 'o programa da tela é buscado logo no começo, no mesmo endereço que é usado', pre + ' / ' + usa);
 const txt = p => p.evaluate(() => document.querySelector('#ag5').shadowRoot.querySelector('#cnt').innerText.replace(/\s+/g, ' ') + ' | ' + document.querySelector('#ag5').shadowRoot.host.shadowRoot.textContent.replace(/\s+/g, ' ').slice(0, 0));
 (async () => {

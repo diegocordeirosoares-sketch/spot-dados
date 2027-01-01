@@ -5641,7 +5641,7 @@
   function chegouAg5() {
     var novo = false; try { novo = !localStorage.getItem('spot-inicio-visto') && !perfil(); } catch (e) {}
     if (novo && ESPERA_N++ < 40 && !document.querySelector('.sroda, .sent, .e3, .e3-abre, .sr-ini')) return setTimeout(chegouAg5, 100);
-    document.documentElement.classList.remove('espera');
+    if (window.SpotAbre) SpotAbre.sair(); else document.documentElement.classList.remove('espera');
   }
   if (!AG5) chegouAg5();
   var AG5_API = null, AG5_VEZ = 0, ABAS_AG5 = ['agora', 'mesa', 'vem', 'meu'];
