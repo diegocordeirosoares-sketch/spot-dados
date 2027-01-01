@@ -35,14 +35,14 @@ jobs:
           xcrun simctl launch "$DEV" $B -base http://localhost:8765/app-previa/ -preparar YES; sleep 30; xcrun simctl terminate "$DEV" $B
           for q in apple pagina; do
             rm -f "$C/Documents/passo.txt" "$C/Documents/barra.json"; X=""; [ $q = pagina ] && X="-barraDaPagina YES"
-            [ $q = apple ] && { xcrun simctl io "$DEV" recordVideo --codec h264 --force barra/apple.mp4 & V=$!; }
+            [ $q = apple ] && { perl -e '$SIG{INT}="DEFAULT"; exec @ARGV' xcrun simctl io "$DEV" recordVideo --codec h264 --force barra/apple.mp4 & V=$!; }
             xcrun simctl launch "$DEV" $B -base http://localhost:8765/app-previa/ -preparar YES -ensaioBarra YES $X
             for p in agora noticias agenda mesa folha; do
-              for i in $(seq 80); do [ "$(cat "$C/Documents/passo.txt" 2>/dev/null)" = $p ] && break; sleep 1; done
+              for i in $(seq 45); do [ "$(cat "$C/Documents/passo.txt" 2>/dev/null)" = $p ] && break; sleep 1; done
               xcrun simctl io "$DEV" screenshot barra/$q-$p.png
             done
             cp "$C/Documents/barra.json" barra/$q.json || true; cat barra/$q.json; echo
-            [ $q = apple ] && { kill -INT $V; wait $V || true; }
+            [ $q = apple ] && { pkill -INT -f recordVideo || true; sleep 8; pkill -9 -f recordVideo || true; }
             xcrun simctl terminate "$DEV" $B
           done
       - name: Guardar as fotos no branch
