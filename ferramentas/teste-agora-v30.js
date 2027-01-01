@@ -36,7 +36,7 @@ const ajuda = p => {
     fecha: async () => { if (await x.ve('.mx [data-x]')) await x.toca('.mx [data-x]', '', 500); for (let i = 0; i < 30 && await x.ve('.mx .mi'); i++) await p.waitForTimeout(100); if (await x.ve('.mx .mi')) ok(false, 'a folha fecha no X'); },
     limpo: async n => { ok(!p.erros.length, n + 'sem erro: ' + p.erros.join('|')); }
   };
-  x.preco = async v => { await x.toca('#dg'); await x.escreve('#gi', v); await x.toca('#dg'); await x.espera(500); await x.toca('#ok', '', 1700); };
+  x.preco = async v => { await x.toca('#dg'); await x.escreve('#gi', v); await x.toca('#dg'); await x.espera(500); await x.toca('#ok', '', 900); if (await x.ve('#svc')) { ok(/^Alerta (mudado|marcado)/.test(await x.folha()), 'a mesma folha confirma o preço, sem sumir'); await x.toca('#svc', '', 900); } else await x.espera(800); };
   return x;
 };
 const ACOMP = 'Qual é o seu objetivo? Contar Alerta de preço Criar alerta';
@@ -63,8 +63,19 @@ parte('objetivo, valor e preço em 3 passos', async b => {
   ok(v.valor === 10000 && v.obj === 'viagem' && v.lado === 'paga' && !v.moeda && v.cotAnotada > 5 && v.origem === 'entrada', 'a conta ficou guardada: ' + JSON.stringify(v));
   ok(pf && pf.conta === v.id && pf.objetivo === 'viagem' && pf.lado === 'paga', 'o perfil aponta para ela'); ok(a && a[0] && a[0].valor === 5.6 && a[0].dir === 'abaixo', 'e o alerta também');
   await t.fecha(); s = await t.txt('#cob'); ok(/^Viagem US\$ 10\.000 R\$ 5[67]\.\d{3} Anotado hoje$/.test(s), 'o quadro mostra quanto dá hoje: ' + s);
-  const r = await p.evaluate(() => window.__rel.filter(x => x[0] === 'relogio').pop()); ok(r && r[1].valor === 10000 && r[1].lado === 'paga' && r[1].aviso === 5.6 && r[1].moeda === 'USD', 'o relógio recebe a mesma conta: ' + JSON.stringify(r));
+  const r = await p.evaluate(() => window.__rel.filter(x => x[0] === 'relogio').pop()); ok(r && r[1].valor === 10000 && r[1].lado === 'paga' && r[1].aviso === 5.6 && r[1].moeda === 'USD', 'o relógio recebe a mesma conta: ' + JSON.stringify(r)); ok(r[1].rotulo === 'Vou viajar' && r[1].falta === 10000 && r[1].temParte === false && r[1].semObj === false, 'e os widgets sabem o objetivo e quanto falta');
   await t.volta(); ok(/US\$ 10\.000/.test(await t.txt('#cob')), 'continua depois de fechar e abrir'); await t.limpo(''); await ctx.close();
+});
+
+// 31/12: o toque num widget do iPhone roda exatamente o que está em ios/Spot/Navegador.swift (portas), esperando a página montar
+parte('o toque no widget abre a tela certa', async b => {
+  const src = fs.readFileSync(path.join(__dirname, '../ios/Spot/Navegador.swift'), 'utf8'), porta = h => JSON.parse('"' + src.match(new RegExp('"' + h + '": "((?:[^"\\\\]|\\\\.)*)"'))[1] + '"');
+  const molde = src.match(/evaluateJavaScript\("(\(function\(\)\{var n=0;.*?)" \+ js \+ "(.*?)", completionHandler/);
+  for (const tela of [[402, 777], [820, 1106]]) for (const [h, sel, m] of [['agenda', tela[0] > 500 ? '#nav button.on:nth-of-type(3), #nav button.on:nth-of-type(4)' : '[data-aba="2"][aria-current=page]', 'agenda abre a aba Agenda'], ['ouvir', tela[0] > 500 ? '#vle' : '.mx .mi', 'ouvir abre a Abertura ou o Fechamento'], ['alertas', '.mx .mi', 'alerta abre a folha do alerta']]) {
+    const { p, ctx } = await abrir(b, tela, FEITO), t = ajuda(p); await p.reload({ waitUntil: 'commit' }); await p.waitForSelector('body'); await p.evaluate(molde[1] + porta(h) + molde[2]);
+    let v = false; for (let i = 0; i < 60 && !v; i++) { await t.espera(250); v = await p.evaluate(s => { const a = document.querySelector('#ag5'), e = a && a.shadowRoot && a.shadowRoot.querySelector(s); return !!e && e.getClientRects().length > 0; }, sel) ; }
+    await t.foto('toque-' + h + tela[0]); ok(v, m + (tela[0] > 500 ? ', no iPad' : '')); await t.limpo(''); await ctx.close();
+  }
 });
 
 // 31/12 (Diego, "Concordo!"): no celular a entrada pede só o lado e o preço do alerta; o objetivo vem depois, por convite

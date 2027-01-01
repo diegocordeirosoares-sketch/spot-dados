@@ -42,6 +42,42 @@ enum Ensaio {
         return c
     }
 
+    /// 31/12: cada widget em cada situação, no tamanho do iPhone (158 e 338 pontos), com as letras e o desenho de verdade.
+    @MainActor
+    static func fotosDosWidgets(_ pasta: URL) {
+        func foto<V: View>(_ v: V, _ nome: String, _ w: CGFloat, _ h: CGFloat, fundo: Color? = Tinta.creme, margem: CGFloat = 16) {
+            let r = ImageRenderer(content: v.padding(margem).frame(width: w, height: h).background(fundo ?? .clear).clipShape(RoundedRectangle(cornerRadius: fundo == nil ? 0 : 24, style: .continuous)))
+            r.scale = 3
+            if let p = r.uiImage?.pngData() { try? p.write(to: pasta.appendingPathComponent("w-" + nome + ".png")) }
+        }
+        let D = { (s: String) in Leitura.data(s + ":00-03:00")! }
+        let a = Exemplo.agora, d = Exemplo.dia, m = Exemplo.meu, n = MeuObjetivo()
+        foto(DolarMedio(d: d, m: m, agora: a), "medio-aberto", 338, 158); foto(DolarMedio(d: d, m: n, agora: a), "medio-sem-alerta", 338, 158)
+        var longe = m; longe.alerta = 5.2; foto(DolarMedio(d: d, m: longe, agora: a), "medio-alerta-longe", 338, 158); longe.alerta = 6.25; foto(DolarMedio(d: d, m: longe, agora: a), "medio-alerta-acima", 338, 158)
+        var cedo = d; cedo.pregao = "2026-12-29"; cedo.em = D("2026-12-29T18:00"); cedo.valor = 5.683; cedo.base = 5.687; cedo.temAbertura = true
+        foto(DolarMedio(d: cedo, m: m, agora: D("2026-12-30T07:30")), "medio-manha", 338, 158); cedo.temAbertura = false; cedo.pauta = nil; foto(DolarMedio(d: cedo, m: m, agora: D("2026-12-30T05:30")), "medio-manha-vazia", 338, 158)
+        foto(DolarMedio(d: cedo, m: m, agora: D("2026-12-30T10:30")), "medio-atrasado", 338, 158)
+        var fim = d; fim.em = D("2026-12-30T18:00"); fim.valor = 5.716; fim.frase = "PTAX de fim de ano agita o dólar"; fim.temFechamento = true
+        fim.pontos += [("15:10", 5.7229), ("15:25", 5.7389), ("15:40", 5.7264), ("16:05", 5.7214), ("16:40", 5.7303), ("17:10", 5.7264), ("17:40", 5.719), ("18:00", 5.716)].map { Ponto(em: D("2026-12-30T" + $0.0), valor: $0.1) }
+        foto(DolarMedio(d: fim, m: m, agora: D("2026-12-30T19:00")), "medio-fechamento", 338, 158); foto(DolarMedio(d: fim, m: m, agora: D("2026-12-31T10:00")), "medio-folga", 338, 158)
+        fim.frase = ""; fim.temFechamento = false; foto(DolarMedio(d: fim, m: m, agora: D("2026-12-30T18:10")), "medio-fechou-sem-texto", 338, 158)
+        foto(DolarMedio(d: nil, m: n, agora: a), "medio-sem-dado", 338, 158)
+        foto(DolarPequeno(d: d, m: m, agora: a), "pequeno", 158, 158); foto(DolarPequeno(d: d, m: n, agora: a), "pequeno-sem-alerta", 158, 158); foto(DolarPequeno(d: fim, m: m, agora: D("2027-01-02T10:00")), "pequeno-folga", 158, 158)
+        foto(ObjetivoPequeno(d: d, m: m, agora: a), "objetivo", 158, 158); foto(ObjetivoPequeno(d: d, m: n, agora: a), "objetivo-vazio", 158, 158)
+        var g = m; g.nome = "Importação de máquinas"; g.rotulo = "Importo"; g.valor = 9_850_000; g.temParte = false; g.falta = g.valor; g.taxaAnotada = 5.60; foto(ObjetivoPequeno(d: d, m: g, agora: a), "objetivo-grande", 158, 158)
+        g = m; g.lado = "recebe"; g.nome = "Exportação"; g.rotulo = "Exporto"; g.taxaAnotada = 5.5; foto(ObjetivoPequeno(d: d, m: g, agora: a), "objetivo-recebe", 158, 158); g = m; g.falta = 0; foto(ObjetivoPequeno(d: d, m: g, agora: a), "objetivo-completo", 158, 158)
+        let p = ProximoDado.achar(d.pauta, a)
+        foto(AgendaPequena(p: p), "agenda", 158, 158); foto(AgendaPequena(p: ProximoDado.achar(nil, D("2026-12-31T10:00"))), "agenda-sem-edicao", 158, 158)
+        foto(AgendaPequena(p: ProximoDado(dia: "Seg, 04/01", hora: "8h25", nome: "Boletim Focus", curto: "Focus", depois: "")), "agenda-outro-dia", 158, 158)
+        foto(DolarBloqueio(d: d, agora: a).foregroundStyle(.white), "bloqueio-dolar", 160, 72, fundo: nil, margem: 0); foto(DolarBloqueio(d: fim, agora: D("2027-01-02T10:00")).foregroundStyle(.white), "bloqueio-dolar-folga", 160, 72, fundo: nil, margem: 0)
+        foto(AlertaCirculo(d: d, m: m).foregroundStyle(.white).tint(.white), "bloqueio-alerta", 72, 72, fundo: nil, margem: 0); foto(AlertaCirculo(d: d, m: n).foregroundStyle(.white).tint(.white), "bloqueio-alerta-vazio", 72, 72, fundo: nil, margem: 0)
+        foto(AgendaCirculo(p: p).foregroundStyle(.white), "bloqueio-agenda", 72, 72, fundo: nil, margem: 0)
+        let e = Tinta(claro: false)
+        foto(DolarPequeno(d: d, m: m, agora: a, t: e), "deitado-dolar", 158, 158, fundo: .black); foto(ObjetivoPequeno(d: d, m: m, agora: a, t: e), "deitado-objetivo", 158, 158, fundo: .black)
+        foto(DolarMedio(d: d, m: m, agora: a, t: Tinta(claro: false, cheia: false)), "medio-tingido", 338, 158, fundo: Color.gray)
+        try? DolarBloqueio.linha(d, a).write(to: pasta.appendingPathComponent("w-linha.txt"), atomically: true, encoding: .utf8)
+    }
+
     @MainActor
     static func rodarSePedido() async {
         guard UserDefaults.standard.bool(forKey: "renderizarWidgets") else { return }
@@ -56,11 +92,8 @@ enum Ensaio {
             r.scale = 3
             if let img = r.uiImage, let png = img.pngData() { try? png.write(to: pasta.appendingPathComponent(nome + ".png")) }
         }
-        salvar(WidgetPequeno(c: c), "widget-pequeno", 170, 170)
-        salvar(WidgetMedio(c: c), "widget-medio", 364, 170)
-        salvar(WidgetRetangular(c: c).foregroundStyle(.white), "widget-bloqueio", 172, 76, raio: 14, fundo: Color.white.opacity(0.18))
+        fotosDosWidgets(pasta)
         salvar(CartaoSiri(c: c), "siri-cartao", 360, 110, raio: 20)
-        salvar(WidgetPequeno(c: nil), "widget-sem-dado", 170, 170)
         try? Formatar.frase(c).write(to: pasta.appendingPathComponent("siri-frase.txt"), atomically: true, encoding: .utf8)
         try? "ok".write(to: pasta.appendingPathComponent("pronto.txt"), atomically: true, encoding: .utf8)
     }

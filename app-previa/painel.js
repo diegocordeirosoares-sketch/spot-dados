@@ -5667,7 +5667,9 @@
   function serieContaAg5(v, d) {
     var ini = new Date(v.em || Date.now()), dia0 = F.dataISO(ini.toISOString()), hoje = hojeBR(), out = [[0, v.cotAnotada, quandoAnotou(v.em).replace(/^as /, 'às ')]], x = 1;
     var com = {}; diasDaFita(d, 40).forEach(function (y) { com[y.data] = pontosAg5(y.d.serie, y.data); });
-    var dias = pontosDoAno().map(function (p) { return p.d; }).concat(Object.keys(com)).filter(function (k, i, a) { return k >= dia0 && k <= hoje && a.indexOf(k) === i; }).sort(), ptax = {};
+    var dias = pontosDoAno().map(function (p) { return p.d; }).concat(Object.keys(com)).filter(function (k, i, a) { return k >= dia0 && k <= hoje && a.indexOf(k) === i && !semPregao(k); }).sort(), ptax = {};
+    // 31/12 (foto do Diego): a PTAX de 24 e 31/12, dias sem pregão, abria um dente que não existiu na linha. E o começo fica na hora em que a pessoa anotou: antes ele ganhava um dia inteiro de linha reta
+    out[0][0] = dias[0] !== dia0 ? .98 : 1 + Math.max(0, Math.min(1, (horaNum(ini.toISOString()) * 60 - 540) / 540)) * .98 - .005;
     pontosDoAno().forEach(function (p) { ptax[p.d] = p.v; });
     dias.forEach(function (k) {
       var rot = k === hoje ? 'hoje' : 'em ' + dataBR(k), l = com[k];
@@ -6068,7 +6070,7 @@
   function contarRelogio() {
     var N = window.SpotNativo; if (!N || !N.pedir) return;
     var v = contaAg5(), c = cotAgora(), a = alertas().map(function (x) { return x.valor; }).sort(function (x, y) { return Math.abs(x - c) - Math.abs(y - c); })[0] || 0;
-    var m = v || a ? { objetivo: v ? nomeFluxo(v) : '', lado: v ? v.lado : '', valor: v ? v.valor : 0, moeda: v && v.moeda === 'BRL' ? 'BRL' : 'USD', taxaAnotada: v && v.cotAnotada || 0, anotadaEm: v && v.em ? new Date(v.em).toISOString() : '', aviso: a } : {};
+    var m = v || a ? { objetivo: v ? nomeFluxo(v) : '', lado: v ? v.lado : '', valor: v ? v.valor : 0, moeda: v && v.moeda === 'BRL' ? 'BRL' : 'USD', taxaAnotada: v && v.cotAnotada || 0, anotadaEm: v && v.em ? new Date(v.em).toISOString() : '', aviso: a, rotulo: v ? rotuloAg5(v) : '', semObj: !!(v && v.semObj), temParte: !!(v && SpotCompras.lista(v).length), falta: v ? SpotCompras.falta(v) : 0 } : {}; // 31/12: rotulo, semObj, temParte e falta são dos widgets do iPhone
     var s = JSON.stringify(m); if (s === RELOGIO_SIG) return; RELOGIO_SIG = s;
     try { Promise.resolve(N.pedir('relogio', m)).catch(function () {}); } catch (e) {}
   }
@@ -8990,7 +8992,7 @@
     var tw = document.createTreeWalker(pane, NodeFilter.SHOW_TEXT, { acceptNode: function (k) { return k.textContent.trim() && !k.parentNode.closest('.sw, svg, [hidden]') ? 1 : 3; } });
     while ((n = tw.nextNode())) { rg.selectNodeContents(n); var rs = rg.getClientRects(); for (var k = 0; k < rs.length; k++) { var r = rs[k]; if (r.width && r.bottom > rr.top && r.top < rr.bottom) cx.push([r.left - 4, r.top - 2, r.right + 4, r.bottom + 2]); } }
     pane.querySelectorAll('img, svg, canvas, button, .mc-env, .nv, hr').forEach(function (el) {
-      if (el.closest('.sw') || (el.tagName === 'svg' && el.parentNode.closest('svg'))) return;
+      if (el.closest('.sw, .pc-gv') /* pc-gv: o desenho de fundo do alto claro */ || (el.tagName === 'svg' && el.parentNode.closest('svg'))) return;
       if (el.matches('.me3-li, .n-li')) return; // 21/12: a linha da Mesa/Agenda nova é um botão inteiro; contam as letras, a bolinha e a seta
       var r = el.getBoundingClientRect(); if (r.width > 1 && r.height > 1 && r.bottom > rr.top && r.top < rr.bottom) cx.push([r.left - 4, r.top - 4, r.right + 4, r.bottom + 4]);
     });
@@ -9067,8 +9069,20 @@
     return !a || a.w !== w || Math.abs(a.h - h) > 140;
   }
   window.SpotMudouDeVerdade = mudouDeVerdade;
-  // 31/12 (layout novo): nas abas claras o $pot mora no alto, à direita, no mesmo lugar da Agora, e não anda pela tela
+  // 31/12 (layout novo): nas abas claras o $pot mora no alto, à direita, no mesmo lugar da Agora
+  // 31/12 (Diego: "fazer o que já está fazendo no app da loja"): havendo notícia ou dado que a pessoa não abriu à vista, ele desce até a linha, como na loja; lido, vai à próxima; sem nenhuma, volta para o alto
+  function guiaC() {
+    var g = emClaro() && !web.pos && !spot.aberto() && (estado.aba === 'mesa' || estado.aba === 'vem') ? alvoGuia() : null; if (!g || g.tipo !== 'mesa') return false;
+    var bl = document.querySelector('.ag3-balao'); if (bl) bl.remove(); // o balão do ponto do gráfico é só da Agora
+    document.body.classList.remove('spot-alto'); if (spot.el.parentNode !== document.body) document.body.appendChild(spot.el);
+    var ia = spot.el.classList.contains('guia'); spot.el.classList.remove('balao-cima', 'cobrindo'); spot.el.classList.add('solto', 'flutua', 'mini', 'guia');
+    var p = lugarPerto(g); while (!p && g.outras && g.outras.length) { var o = g.outras; g = o[0]; g.outras = o.slice(1); p = lugarPerto(g); }
+    if (!p) { spot.el.classList.remove('flutua', 'mini', 'guia'); return false; }
+    if (!ia || web.guiaEl !== g.el) { spot.el.classList.remove('guia-chega'); void spot.el.offsetWidth; spot.el.classList.add('guia-chega'); }
+    web.guiaEl = g.el; spot.el.style.left = p.x + 'px'; spot.el.style.top = p.y + 'px'; return true;
+  }
   function fixoC() {
+    if (guiaC()) return true;
     var on = !web.pos && emClaro() && EM_WEB && !temChrome && estado.aba !== 'agora' && !!document.querySelector('.pane:not([hidden]) .pc-sp'); document.body.classList.toggle('spot-alto', on); if (!on) return false; var b3 = document.querySelector('.ag3-balao'); if (b3) b3.remove();
     if (spot.el.parentNode !== document.body) document.body.appendChild(spot.el);
     spot.el.classList.remove('mini', 'guia', 'guia-chega', 'guia-ag', 'guia-pt', 'cobrindo', 'flutua', 'balao-cima'); spot.el.classList.add('solto'); web.guiaEl = null; document.body.classList.remove('spot-solto');
@@ -9929,7 +9943,7 @@
       semBalao: !!RODA, aoAvisar: recado,
       aoClicar: function () { if (web.arrastou) { web.arrastou = false; return true; } if (EM_WEB && Date.now() - (web.tocou || 0) < 900) return true; if (RODA) { abrirMenuRoda(); return true; } return false; } });
     // 29/12: o $pot de Notícias e da Agenda ganha a mesma vida; parado, espia a primeira novidade da tela, ou o próximo dado
-    if (EM_WEB && AG5 && window.SpotVida) { VIDA = SpotVida.ligar(spot.el.querySelector('svg'), spot.prefixo, { interesse: function () { var l = document.querySelectorAll(estado.aba === 'vem' ? '#p-vem .n-qd, #p-vem .n-li' : '#p-mesa .nv'), i; for (i = 0; i < l.length; i++) { var b = l[i].getBoundingClientRect(); if (b.width && b.top > 60 && b.bottom < innerHeight - 90) return l[i]; } return null; } }); }
+    if (EM_WEB && AG5 && window.SpotVida) { VIDA = SpotVida.ligar(spot.el.querySelector('.sw-botao svg') /* 31/12: pegava o primeiro desenho do balão, e em Notícias e na Agenda o $pot nunca teve vida */, spot.prefixo, { interesse: function () { var l = document.querySelectorAll(estado.aba === 'vem' ? '#p-vem .n-qd, #p-vem .n-li' : '#p-mesa .nv'), i; for (i = 0; i < l.length; i++) { var b = l[i].getBoundingClientRect(); if (b.width && b.top > 60 && b.bottom < innerHeight - 90) return l[i]; } return null; } }); }
     if (EM_WEB) { ligarArrasto(); spot.el.classList.add("menu-web"); marcarSpot(); }
     if (RODA) document.body.classList.add('com-roda');
     // o balão nunca passa da doca de abas: se faltar espaço, ele rola por dentro
