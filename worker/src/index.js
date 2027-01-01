@@ -130,7 +130,7 @@ export async function enviarApns(env, sub, msg, fetcher = fetch) {
   if (msg.tag) cab['apns-collapse-id'] = String(msg.tag).slice(0, 60);
   const r = await fetcher('https://' + host + '/3/device/' + sub.apns, {
     method: 'POST', headers: cab,
-    body: JSON.stringify({ aps: { alert: { title: msg.titulo || '$pot', body: msg.corpo || '' }, sound: 'default', 'thread-id': msg.tag || 'spot', ...(msg.tag === 'alerta' ? { category: 'spot-preco' } : {}) }, url: msg.url || env.APP_URL })
+    body: JSON.stringify({ aps: { alert: { title: msg.titulo || '$pot', body: msg.corpo || '' }, sound: 'default', 'thread-id': msg.tag || 'spot', ...(msg.tag === 'alerta' ? { category: 'spot-preco' } : {}), ...(msg.corpoNome ? { 'mutable-content': 1 } : {}) }, url: msg.url || env.APP_URL, ...(msg.corpoNome ? { corpoNome: msg.corpoNome } : {}) })
   });
   let st = r.status;
   if (st >= 300 || msg.tag === 'teste') {
@@ -176,6 +176,13 @@ function validarSub(s) {
   if (u.protocol !== 'https:' || !SERVICOS_PUSH.test(u.hostname)) return null;
   if (s.endpoint.length > 600 || s.keys.p256dh.length > 120 || s.keys.auth.length > 40) return null;
   return { endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth } };
+}
+// 31/12 (textos aprovados pelo Diego): o servidor não sabe o nome de ninguém. Manda a frase sem nome e o molde com {nome};
+// quem escreve o nome é o celular, na chegada (ios/SpotAviso e app-previa/sw.js). O app da loja mostra a frase sem nome.
+export function textoAlerta(x) {
+  const c = Math.round(x.v * 1000) % 10 ? 3 : 2, r = 'R$ ' + num(x.v, c);
+  if (x.d === 'acima') { const f = ' aos ' + r + ' que você marcou. Toque para ver o que mexeu no dia.'; return { corpo: 'Chegou' + f, corpoNome: '{nome}, o dólar chegou' + f }; }
+  const f = 'Desceu aos ' + r + ' do seu alerta', z = '. Toque para ver como está o dia.'; return { corpo: f + z, corpoNome: f + ', {nome}' + z };
 }
 function validarAlertas(a) {
   if (!Array.isArray(a)) return [];
@@ -499,7 +506,7 @@ async function avisarPreco(env, comAlerta, v, fetcher, log) {
   for (const { i, batidos } of cand) {
     if (livres && !batidos.some((x) => livres.has(id(i, x)))) continue; // já avisado: a lista ainda não mostrou a retirada
     const x = batidos[0];
-    const msg = { titulo: 'Dólar a R$ ' + num(v, 3), corpo: (x.d === 'acima' ? 'Passou do seu alerta de R$ ' : 'Ficou abaixo do seu alerta de R$ ') + num(x.v, 3) + '. Toque para ver o dia.', url: env.APP_URL, tag: 'alerta', ttl: 1800 };
+    const msg = { titulo: 'Dólar a R$ ' + num(v, 3), ...textoAlerta(x), url: env.APP_URL, tag: 'alerta', ttl: 1800 };
     n += await entregar(env, [i], msg, fetcher, log);
     const resto = i.meta.a.filter((y) => !batidos.includes(y));
     if (!i.morta) { try { await gravar(env, i.chave, { ...i.meta, a: resto, u: Date.now() }); } catch (e) {} }

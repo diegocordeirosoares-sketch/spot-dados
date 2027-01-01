@@ -14,6 +14,7 @@ import jwt, requests
 API = 'https://api.appstoreconnect.apple.com/v1'
 APP = 'br.com.mesadecambio.spot'
 WIDGET = 'br.com.mesadecambio.spot.widget'
+AVISO = 'br.com.mesadecambio.spot.aviso'  # extensão que escreve o nome no alerta de preço (31/12)
 RELOGIO = 'br.com.mesadecambio.spot.watchkitapp'
 RELOGIO_WIDGET = 'br.com.mesadecambio.spot.watchkitapp.widget'
 ESTADO = pathlib.Path(os.environ.get('RUNNER_TEMP', '/tmp')) / 'assinatura.json'
@@ -65,6 +66,7 @@ def preparar():
     app_id = bundle_id(APP, 'Spot')
     garantir_push(app_id)
     widget_id = bundle_id(WIDGET, 'Spot Widget')
+    aviso_id = bundle_id(AVISO, 'Spot Aviso')
     relogio_id = bundle_id(RELOGIO, 'Spot Apple Watch')
     relogio_widget_id = bundle_id(RELOGIO_WIDGET, 'Spot Apple Watch Mostrador')
 
@@ -100,7 +102,7 @@ def preparar():
               pathlib.Path('~/Library/Developer/Xcode/UserData/Provisioning Profiles').expanduser()]
     for p in pastas:
         p.mkdir(parents=True, exist_ok=True)
-    for ident, bid in ((APP, app_id), (WIDGET, widget_id), (RELOGIO, relogio_id), (RELOGIO_WIDGET, relogio_widget_id)):
+    for ident, bid in ((APP, app_id), (WIDGET, widget_id), (AVISO, aviso_id), (RELOGIO, relogio_id), (RELOGIO_WIDGET, relogio_widget_id)):
         nome = f'Spot CI {ident[len(APP):].strip(".").replace(".", "-") or "app"} {os.environ.get("GITHUB_RUN_ID", int(time.time()))}'
         perfil = api('POST', '/profiles', {'data': {'type': 'profiles',
                      'attributes': {'name': nome, 'profileType': 'IOS_APP_STORE'},
@@ -115,7 +117,7 @@ def preparar():
         print('Perfil pronto:', nome)
 
     with open(os.environ.get('GITHUB_ENV', '/dev/null'), 'a') as f:
-        f.write(f'SPOT_PERFIL_APP={nomes[APP]}\nSPOT_PERFIL_WIDGET={nomes[WIDGET]}\nSPOT_PERFIL_RELOGIO={nomes[RELOGIO]}\nSPOT_PERFIL_RELOGIO_WIDGET={nomes[RELOGIO_WIDGET]}\nSPOT_KEYCHAIN={KEYCHAIN}\n')
+        f.write(f'SPOT_PERFIL_APP={nomes[APP]}\nSPOT_PERFIL_WIDGET={nomes[WIDGET]}\nSPOT_PERFIL_AVISO={nomes[AVISO]}\nSPOT_PERFIL_RELOGIO={nomes[RELOGIO]}\nSPOT_PERFIL_RELOGIO_WIDGET={nomes[RELOGIO_WIDGET]}\nSPOT_KEYCHAIN={KEYCHAIN}\n')
     pathlib.Path('export.plist').write_text(f'''<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
@@ -127,6 +129,7 @@ def preparar():
 <key>provisioningProfiles</key><dict>
 <key>{APP}</key><string>{nomes[APP]}</string>
 <key>{WIDGET}</key><string>{nomes[WIDGET]}</string>
+<key>{AVISO}</key><string>{nomes[AVISO]}</string>
 <key>{RELOGIO}</key><string>{nomes[RELOGIO]}</string>
 <key>{RELOGIO_WIDGET}</key><string>{nomes[RELOGIO_WIDGET]}</string>
 </dict>

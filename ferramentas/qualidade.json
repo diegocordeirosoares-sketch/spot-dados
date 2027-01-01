@@ -677,6 +677,7 @@
       "nivel": "critico",
       "area": "telas",
       "web": true
-    }
+    },
+    {"nome": "Alerta de preço com o primeiro nome escrito pelo celular: textos aprovados, servidor sem o nome e extensão do iPhone (31/12)", "cmd": "node ferramentas/teste-alerta-nome.mjs", "nivel": "critico", "area": "avisos"}
   ]
 }
