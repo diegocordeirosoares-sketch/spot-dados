@@ -4805,6 +4805,12 @@
   function abrirCalendarioN(iso) { estado.agCal = true; if (iso && window.SpotCalendario) { SpotCalendario.estado.y = +iso.slice(0, 4); SpotCalendario.estado.m = +iso.slice(5, 7) - 1; } conta('toque/calendario'); if (estado.aba !== 'vem') irPara('vem'); estado.agCalV = (estado.agCalV || 0) + 1; renderAgendaN(estado.dados); $('#rolagem').scrollTop = 0; if (AG5_API && AG5_API.larga()) AG5_API.calendario(); }
   // 01/01: no domingo 03/01 a Agenda dizia "Hoje é feriado" por causa da China; fora do Brasil, diz onde
   function hojeFerN(f) { return 'Hoje é feriado' + (f.paises.indexOf('BR') >= 0 ? '' : ' ' + f.paises.map(function (p) { return { US: 'nos EUA', CN: 'na China', EU: 'na Europa' }[p]; }).filter(Boolean).join(' e ')); }
+  // 31/12 (Diego): a linha abre a folha do dia ali mesmo, com o que ela não conta; o calendário fica a um toque, para quem quer o mês
+  function abrirDiaN(iso) {
+    var o = ponteAg5.opcCal && ponteAg5.opcCal(); if (!o || !window.SpotCalendario) return abrirCalendarioN(iso); o.verMes = function () { abrirCalendarioN(iso); };
+    // desligar um país no calendário não pode esvaziar a folha de quem tocou na Agenda
+    conta('toque/agenda-dia'); if (!SpotCalendario.dia(document, iso, o, function () {})) abrirCalendarioN(iso);
+  }
   function corpoAgendaN(d) {
     var agora = agoraRef(d), hoje = F.dataISO(agora.toISOString()), hojeCedo = hojeData(d) === hoje, O = SpotOrdem, sl = slidesAgendaAg3(d, 40, 1), ag = agendaN(d), ds = O.destaque(ag, d.destaqueEvento, agora), usados = {}, html = '', alto = '', MES3 = 'jan fev mar abr mai jun jul ago set out nov dez'.split(' ');
     var textos = (d.diego && d.diego.textos || []).filter(function (t) { return !t.publicadoEm || new Date(t.publicadoEm) <= agora; }), px = O.proximos(textos, hoje), fer = O.feriadoPerto(hoje), util = proximoUtil(hoje), falta = '';
@@ -4861,7 +4867,7 @@
   }
   document.addEventListener('click', function (e) {
     if (!AG5 || !e.target.closest) return; var b = e.target.closest('[data-ag-cal],[data-ag-enviar],[data-ag-dia]'); if (!b) return;
-    if ('agEnviar' in b.dataset) return enviarAgendaN(); if (b.dataset.agDia) return abrirCalendarioN(b.dataset.agDia);
+    if ('agEnviar' in b.dataset) return enviarAgendaN(); if (b.dataset.agDia) return abrirDiaN(b.dataset.agDia);
     var c = b.dataset.agCal === '1'; if (c === !!estado.agCal) return; estado.agCal = c; if (c) conta('toque/calendario'); renderAgendaN(estado.dados); $('#rolagem').scrollTop = 0; var f = $('#p-vem [data-ag-cal="' + (c ? 1 : 0) + '"]'); if (f) f.focus({ preventScroll: true });
   });
   // Cotações: o que é cada indicador, em poucas palavras; a hora ou a data entra só quando diz algo que o título da parte não diz
@@ -5058,7 +5064,7 @@
       var sm = a.querySelector('small'), k = (a.dataset.ag3St || '').replace(/^ev:/, ''), e = (d.agenda || []).filter(function (y) { return String(y.id) === k; })[0], ft = null;
       try { ft = e && (fotoDoAssunto(e.titulo, e.pais) || fotoBanco(tipoDoDado((e.tipo || '') + ' ' + semEmoji(e.titulo || ''), e.pais || ''), hojeData(d) + ':' + e.id)); } catch (z) {} o.foto = ft && ft.url || 'imagens/banco/fechamento/02.jpg';
       o.r = sm.innerHTML; o.h = a.querySelector('strong').innerHTML; o.p = a.querySelector('p') ? a.querySelector('p').innerHTML : '';
-      var liga = a.dataset.ag3St ? 'data-ag3-st="' + esc(a.dataset.ag3St) + '" data-ag3-ag="1"' : a.dataset.agDia ? 'data-ag-dia="' + a.dataset.agDia + '"' : ''; if (liga) o.b = btC('', a.dataset.agDia ? 'Ver no calendário' : 'Saber mais', liga, 'ca');
+      var liga = a.dataset.ag3St ? 'data-ag3-st="' + esc(a.dataset.ag3St) + '" data-ag3-ag="1"' : a.dataset.agDia ? 'data-ag-dia="' + a.dataset.agDia + '"' : ''; if (liga) o.b = btC('', 'Saber mais', liga, 'ca');
       a.remove();
     } else { o.h = 'Nada marcado por enquanto'; o.p = 'As próximas datas aparecem aqui assim que saem.'; }
     if (f) { var fe = SpotOrdem.feriadoPerto(F.dataISO(agoraRef(d).toISOString())), t = f.querySelectorAll('.n-t>*'); q = '<section class="pc-q li"><button type="button" class="n-li pc-fer" data-ag-dia="' + fe.ini + '">' + folhinhaC(fe.ini) + '<span class="n-t"><b>' + t[1].innerHTML + '</b><small>' + (fe.hoje ? hojeFerN(fe) + '. ' : '') + t[2].innerHTML + '</small></span>' + bansN(fe.paises) + '</button></section>'; f.remove(); }
@@ -5926,6 +5932,7 @@
     m.firstChild.onclick = function (e) { e.stopPropagation(); m.fecha(); var info = infoGrafAg5(per); if (!info) return; conta('toque/grafico-enviar-' + info.chave); enviarCartao(info, 'grafico'); };
   }
   var ponteAg5 = {
+    ptaxAno: function () { return (EXTRA.ano && EXTRA.ano.pontos) || []; },
     dados: dadosAg5, menuGrafico: menuGrafAg5,
     // 30/12 (Diego): mover o $pot. O lugar vale nas quatro abas; null devolve ele ao canto de sempre
     lugar: function () { return web.pos; }, arrastou: function () { try { return !!localStorage.getItem('spot-arrastou'); } catch (e) { return false; } },
