@@ -1,0 +1,35 @@
+// 01/01/2027 (Diego: "Não estou conseguindo anotar os valores"): abre o app num iPhone simulado, toca no campo com o dedo, deixa o teclado
+// de verdade subir e mede se o campo e o Guardar ficam acima dele. Roda com a página de antes e com a corrigida.
+import XCTest
+
+final class Teclado: XCTestCase {
+    let app = XCUIApplication()
+    // os botões da página que têm conteúdo dentro chegam ao iPhone como "outro": vale o menor elemento cujo nome começa com o texto
+    func todos(_ t: String) -> [XCUIElement] { app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH[c] %@", t)).allElementsBoundByIndex.filter { $0.frame.height >= 20 && $0.frame.height < 200 }.sorted { $0.frame.width * $0.frame.height > $1.frame.width * $1.frame.height } }
+    func acha(_ t: String, _ s: TimeInterval = 20) -> XCUIElement? { let fim = Date().addingTimeInterval(s); while true { let l = todos(t); if let e = l.first(where: { $0.isHittable }) ?? l.first { return e }; if Date() > fim { return nil }; sleep(1) } }
+    func foto(_ n: String) { let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot()); a.name = n; a.lifetime = .keepAlways; add(a) }
+    func toca(_ t: String) { guard let e = acha(t) else { foto("nao-achei-" + t); print("ARVORE " + app.debugDescription); XCTFail("não achei " + t); return }; e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
+    func abre(_ porta: Int) {
+        continueAfterFailure = false
+        app.launchArguments = ["-base", "http://localhost:\(porta)/app-previa/", "-preparar", "YES"]
+        app.launch(); sleep(18)
+    }
+    @discardableResult
+    func mede(_ n: String, _ campo: XCUIElement) -> Bool {
+        XCTAssertTrue(campo.waitForExistence(timeout: 10), "campo"); campo.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)).tap()
+        let k = app.keyboards.firstMatch; XCTAssertTrue(k.waitForExistence(timeout: 10), "o teclado não subiu"); sleep(3); foto(n)
+        let barra = app.toolbars.firstMatch, topo = min(k.frame.minY, barra.exists ? barra.frame.minY : k.frame.minY), g = acha("Guardar", 1)
+        let ok = campo.frame.maxY <= topo && campo.frame.minY > 50
+        print("MEDIDA \(n): campo \(campo.frame) teclado \(topo) guardar \(g.map { "\($0.frame)" } ?? "nao") \(ok ? "A VISTA" : "COBERTO")")
+        return ok
+    }
+    func hotel(_ porta: Int, _ n: String) -> Bool { abre(porta); let p = app.tabBars.buttons["Plano"].firstMatch; if p.waitForExistence(timeout: 20) { p.tap() } else { toca("Plano") }; sleep(2); foto(n + "-plano"); toca("Gastos"); sleep(2); toca("Hotel"); sleep(2); foto(n + "-folha"); return mede(n + "-teclado", app.textFields.firstMatch) }
+    func testAntes() { XCTAssertFalse(hotel(8774, "antes"), "a página de antes devia mostrar o defeito") }
+    func testDepois() {
+        XCTAssertTrue(hotel(8765, "depois"), "o campo ficou atrás do teclado")
+        app.typeText("1500"); sleep(1); foto("depois-digitado")
+        guard let g = acha("Guardar", 5) else { print("ARVORE " + app.debugDescription); return XCTFail("não achei o Guardar") }
+        let k = app.keyboards.firstMatch; if k.exists { XCTAssertTrue(g.frame.maxY <= k.frame.minY, "o Guardar ficou atrás do teclado") }; g.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(3); foto("depois-guardado")
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS[c] %@", "1.500", "Hotel")).firstMatch.exists, "o valor não ficou anotado: " + app.debugDescription)
+    }
+}

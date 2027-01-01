@@ -1,0 +1,53 @@
+# 01/01/2027 (Diego, foto: o teclado cobria o valor do Hotel): toca nos campos num iPhone simulado, com o teclado de verdade aberto, na página
+# que está no ar (antes) e na do branch (depois), e exige que o campo e o Guardar fiquem à vista.
+name: Teclado no iPhone
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['ios/EnsaioTeclado/**', 'ios/ensaio-teclado.yml', '.github/workflows/teclado-iphone.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: teclado-iphone-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  teclado:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: As duas páginas, com um plano de exemplo
+        run: |
+          git fetch -q --depth 1 origin 83d9d0d85a5483a8805ea70008409a9b9d4aa8ce; mkdir -p /tmp/antes /tmp/depois; git archive FETCH_HEAD | tar x -C /tmp/antes; git archive HEAD | tar x -C /tmp/depois
+          for d in antes depois; do
+            echo 'try{localStorage.setItem("spot-vencs",JSON.stringify([{id:"v1",origem:"entrada",obj:"viagem",quem:"pessoa",tipo:"viagem",lado:"paga",valor:10000,data:"2027-04-12",cotAnotada:5.732,em:Date.now()-1e9}]));localStorage.setItem("spot-perfil",JSON.stringify({quem:"pessoa",lado:"paga",objetivo:"viagem",conta:"v1",valor:0}));localStorage.setItem("spot-lembretes",JSON.stringify({prox:"2027-12-25",dias:[]}))}catch(e){}' > /tmp/$d/app-previa/ensaio-dados.js
+            sed -i '' 's#<head>#<head><script src="ensaio-dados.js"></script>#' /tmp/$d/app-previa/index.html; grep -c ensaio-dados /tmp/$d/app-previa/index.html
+          done
+      - name: Compilar e tocar nos campos
+        run: |
+          X=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1); [ -n "$X" ] && sudo xcode-select -s "$X"
+          brew install xcodegen >/dev/null; (cd ios && xcodegen generate --spec ensaio-teclado.yml)
+          (cd /tmp/antes && python3 -m http.server 8774 >/dev/null 2>&1 &); (cd /tmp/depois && python3 -m http.server 8765 >/dev/null 2>&1 &)
+          # sem isto o simulador usa o teclado do Mac e o do iPhone não aparece
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+          DEV=$(xcrun simctl list devices available -j | python3 -c "import json,sys,re;d=json.load(sys.stdin)['devices'];l=[(tuple(map(int,re.findall(r'\d+',k.split('iOS')[-1]))),x['name'],x['udid']) for k,v in d.items() if 'iOS' in k for x in v if re.fullmatch(r'iPhone \d+ Pro',x['name'])];l.sort();print(l[-1][2]);print(l[-1],file=sys.stderr)")
+          xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b >/dev/null
+          xcrun simctl status_bar "$DEV" override --time 9:41 --batteryState charged --batteryLevel 100 || true
+          set -o pipefail
+          xcodebuild test -project ios/Spot.xcodeproj -scheme EnsaioTeclado -configuration Debug -destination "id=$DEV" -derivedDataPath build -resultBundlePath teclado.xcresult CODE_SIGNING_ALLOWED=NO 2>&1 | tee teclado.log | grep -E "error:|MEDIDA|Test Case|TEST|BUILD"
+      - name: Guardar as fotos no branch
+        if: always()
+        run: |
+          mkdir -p t teclado; xcrun xcresulttool export attachments --path teclado.xcresult --output-path t || true
+          python3 - <<'P'
+          import json, os, re, shutil
+          for x in json.load(open('t/manifest.json')) if os.path.exists('t/manifest.json') else []:
+              for a in x['attachments']:
+                  n = re.sub(r'_\d+_[0-9A-F-]{36}', '', a['suggestedHumanReadableName'])
+                  if n.endswith('.png'): shutil.copy('t/' + a['exportedFileName'], 'teclado/' + re.sub(r'[^\w.-]', '-', n))
+          P
+          grep -E "MEDIDA|error:|Test Case" teclado.log > teclado/medidas.txt; grep -A150 ARVORE teclado.log | head -200 > teclado/arvore.txt; sips -Z 1311 teclado/*.png >/dev/null || true
+          git checkout -- . ; mkdir -p ios/previa/teclado && cp teclado/* ios/previa/teclado/ && git add ios/previa/teclado
+          git -c user.name=spot-ci -c user.email=ci@users.noreply.github.com commit -qm "Fotos do teclado no iPhone simulado [skip ci]" || exit 0
+          git pull -q --rebase origin "${{ github.ref_name }}" && git push -q origin "HEAD:${{ github.ref_name }}"

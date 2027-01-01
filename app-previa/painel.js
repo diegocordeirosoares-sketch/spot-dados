@@ -6405,10 +6405,15 @@
     fo.addEventListener('scroll', function () { fo.classList.toggle('rl', fo.scrollTop > 6); }, { passive: true });
   }
   // com o teclado aberto a folha sobe junto, para o campo e o botão não ficarem embaixo dele
-  if (window.visualViewport) ['resize', 'scroll'].forEach(function (ev) { visualViewport.addEventListener(ev, function () {
-    var f = document.getElementById('folha'); if (!f || f.hidden || !noPadrao()) return;
-    var k = Math.max(0, Math.round(innerHeight - visualViewport.height - visualViewport.offsetTop)); f.style.setProperty('--tec', (k > 120 ? k : 0) + 'px');
-  }); });
+  // 01/01 (Diego, foto): no app do iPhone a página inteira encolhe com o teclado, e no site só a parte visível. Nos dois o campo sobe para a vista
+  function tecFolha() {
+    var f = document.getElementById('folha'), V = window.visualViewport; if (!f || f.hidden || !noPadrao()) return;
+    var k = V ? Math.max(0, Math.round(innerHeight - V.height - V.offsetTop)) : 0, c = document.activeElement, fo = f.firstElementChild; f.style.setProperty('--tec', (k > 120 ? k : 0) + 'px');
+    if (!c || !fo || !fo.contains(c) || !/INPUT|TEXTAREA/.test(c.tagName) || /checkbox|radio|range|file/.test(c.type)) return;
+    requestAnimationFrame(function () { var q = fo.getBoundingClientRect(), r = c.getBoundingClientRect(), cab = fo.querySelector('.n-cab'), alto = (cab ? cab.offsetHeight : 56) + 8; if (r.bottom > q.bottom - 16) fo.scrollTop += r.bottom - q.bottom + 16; r = c.getBoundingClientRect(); if (r.top < q.top + alto) fo.scrollTop -= q.top + alto - r.top; });
+  }
+  addEventListener('resize', tecFolha); if (window.visualViewport) ['resize', 'scroll'].forEach(function (ev) { visualViewport.addEventListener(ev, tecFolha); });
+  document.addEventListener('focusin', function (e) { if (/INPUT|TEXTAREA/.test(e.target.tagName || '') && e.target.closest('#folha')) [450, 900].forEach(function (x) { setTimeout(tecFolha, x); }); });
   function abrirFolha(html, semFoco, modo) {
     marcarAlertas(false);
     // 19/12: o recado do ⓘ não fica por cima de outra tela

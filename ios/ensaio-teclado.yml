@@ -1,0 +1,26 @@
+# 01/01/2027: o projeto do app mais um teste que toca nos campos como a pessoa. Só para .github/workflows/teclado-iphone.yml; o app da loja não leva nada daqui
+include:
+  - project.yml
+targets:
+  EnsaioTeclado:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: EnsaioTeclado
+    dependencies:
+      - target: Spot
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: br.com.mesadecambio.spot.ensaioteclado
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Spot
+schemes:
+  EnsaioTeclado:
+    build:
+      targets:
+        Spot: all
+        EnsaioTeclado: [test]
+    test:
+      config: Debug
+      targets:
+        - EnsaioTeclado
