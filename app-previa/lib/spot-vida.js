@@ -99,16 +99,21 @@
     };
     function gesto(nome) { if (dormindo && nome !== 'toque' && nome !== 'novidade') return; ocupado = Date.now() + 1800; if (GESTOS[nome]) GESTOS[nome](); }
     // parado: pisca com frequência de gente, e a cada poucos segundos espia o que interessa na tela
-    var vez = 0, tI, fora = 0, lado = 1;
+    var vez = 0, tI, fora = 0, lado = 1, olhou = 1;
+    // 01/01 (Diego: "às vezes fica olhando para a direita, onde não tem nada"): perto da borda ele só olha para dentro da tela, ora de lado, ora para baixo
+    function espia(forca, baixo, ms) {
+      var c = centro().x / innerWidth, d = c > .6 ? -1 : c < .4 ? 1 : 0; olhou = -olhou;
+      if (!d) olha(olhou * forca, baixo, ms); else if (olhou < 0) olha(d * forca, baixo, ms); else olha(d * .25, .8, ms);
+    }
     function aVista() { if (document.hidden || !svg.isConnected) return false; var r = svg.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight; }
     function ocioso() {
       clearTimeout(tI); if (!vivo) return; if (svg.isConnected) fora = 0; else if (++fora > 3) { vivo = false; return; } // a tela foi redesenhada: esta cópia acabou
       tI = setTimeout(ocioso, dormindo ? 2600 : 1500 + Math.random() * 1200);
       if (!aVista() || Date.now() < ocupado) return; vez++;
       // mercado fechado: as mesmas coisas, com calma (era só respirar, e no feriado ele parecia parado)
-      if (dormindo) { if (vez % 3 === 0) { lado = -lado; olha(lado * .7, .2, 1400); } else if (vez % 3 === 2) { lado = -lado; v.r += lado * 34; v.a += lado * 80; anda(); } else { v.s += .8; pisca(); } return; }
+      if (dormindo) { if (vez % 3 === 0) espia(.7, .2, 1400); else if (vez % 3 === 2) { lado = -lado; v.r += lado * 34; v.a += lado * 80; anda(); } else { v.s += .8; pisca(); } return; }
       if (vez % 4 === 2) { lado = -lado; v.r += lado * 45; v.a += lado * 100; v.s += 1.1; anda(); depois(360, function () { pisca(); }); return; } // balança de leve, um lado de cada vez
-      if (vez % 4 === 0) { var i = op.interesse && op.interesse(); if (i) { para(i, 1500); return; } olha(Math.random() < .5 ? -.8 : .8, .35, 1200); return; }
+      if (vez % 4 === 0) { var i = op.interesse && op.interesse(); if (i) { para(i, 1500); return; } espia(.8, .35, 1200); return; }
       pisca(vez % 5 === 0);
     }
     function chegou() { if (!vivo || !svg.isConnected) { raiz.removeEventListener('spot-aba', chegou); return; } if (aVista() && svg.getClientRects().length) { ocupado = Date.now() + 1500; GESTOS.chega(); } }
