@@ -138,7 +138,8 @@ enum Ensaio {
             if nome == "agora" { saida["partes"] = partes(w.window) }
             try? JSONSerialization.data(withJSONObject: saida, options: [.sortedKeys]).write(to: pasta.appendingPathComponent("barra.json"))
             try? nome.write(to: pasta.appendingPathComponent("passo.txt"), atomically: true, encoding: .utf8)
-            try? await Task.sleep(for: .seconds(7))
+            // espera a foto: a máquina do GitHub escreve o nome do passo quando terminou
+            for _ in 0..<60 { if (try? String(contentsOf: pasta.appendingPathComponent("foi.txt"), encoding: .utf8))?.contains(nome) == true { break }; try? await Task.sleep(for: .seconds(1)) }
         }
         func partes(_ j: UIWindow?) -> [String] {
             func acha(_ v: UIView) -> UITabBar? { (v as? UITabBar) ?? v.subviews.lazy.compactMap(acha).first }

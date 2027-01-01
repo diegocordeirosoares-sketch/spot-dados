@@ -109,7 +109,21 @@ struct AbasDaApple: UIViewRepresentable {
         let abas = UITabBar()
         override init(frame: CGRect) { super.init(frame: frame); addSubview(abas) }
         required init?(coder: NSCoder) { fatalError() }
-        override func layoutSubviews() { super.layoutSubviews(); abas.frame = bounds }
+        // a Apple deixa 21 pontos de folga dos lados e embaixo da cápsula; o quadro cresce essa folga para a cápsula cair no lugar
+        // exato da barra da página. Se outra versão do iOS usar outra folga, a medida do próprio desenho corrige
+        private var folga = UIEdgeInsets(top: 0, left: 21, bottom: 21, right: 21)
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            guard bounds.width > 0 else { return }
+            for _ in 0..<2 {
+                abas.frame = CGRect(x: -folga.left, y: -folga.top, width: bounds.width + folga.left + folga.right, height: bounds.height + folga.top + folga.bottom)
+                abas.layoutIfNeeded()
+                guard let c = abas.subviews.map(\.frame).max(by: { $0.width < $1.width }), c.width > 100, c.height > 30 else { return }
+                let m = UIEdgeInsets(top: c.minY, left: c.minX, bottom: abas.bounds.height - c.maxY, right: abas.bounds.width - c.maxX)
+                guard [m.top, m.left, m.bottom, m.right].allSatisfy({ $0 >= 0 && $0 < 40 }), m != folga else { return }
+                folga = m
+            }
+        }
     }
 }
 
@@ -143,7 +157,7 @@ struct BotaoDoDia: View {
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
-        .glassEffect(.regular.tint(Color(CorBarra.marinho).opacity(0.82)).interactive(), in: .capsule)
+        .glassEffect(.regular.tint(Color(CorBarra.marinho)).interactive(), in: .capsule)
         .overlay {
             if b.luz {
                 Capsule().inset(by: 1.6).trim(from: parado ? 0 : max(0, volta - 0.3), to: parado ? 1 : min(1, volta))

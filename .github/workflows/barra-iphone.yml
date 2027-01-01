@@ -34,12 +34,12 @@ jobs:
           B=br.com.mesadecambio.spot; mkdir -p barra; C=$(xcrun simctl get_app_container "$DEV" $B data)
           xcrun simctl launch "$DEV" $B -base http://localhost:8765/app-previa/ -preparar YES; sleep 30; xcrun simctl terminate "$DEV" $B
           for q in apple pagina; do
-            rm -f "$C/Documents/passo.txt" "$C/Documents/barra.json"; X=""; [ $q = pagina ] && X="-barraDaPagina YES"
+            rm -f "$C/Documents/foi.txt" "$C/Documents/passo.txt" "$C/Documents/barra.json"; X=""; [ $q = pagina ] && X="-barraDaPagina YES"
             [ $q = apple ] && { perl -e '$SIG{INT}="DEFAULT"; exec @ARGV' xcrun simctl io "$DEV" recordVideo --codec h264 --force barra/apple.mp4 & V=$!; }
             xcrun simctl launch "$DEV" $B -base http://localhost:8765/app-previa/ -preparar YES -ensaioBarra YES $X
             for p in agora noticias agenda mesa folha; do
               for i in $(seq 45); do [ "$(cat "$C/Documents/passo.txt" 2>/dev/null)" = $p ] && break; sleep 1; done
-              xcrun simctl io "$DEV" screenshot barra/$q-$p.png
+              xcrun simctl io "$DEV" screenshot barra/$q-$p.png; echo $p > "$C/Documents/foi.txt"
             done
             cp "$C/Documents/barra.json" barra/$q.json || true; cat barra/$q.json; echo
             [ $q = apple ] && { pkill -INT -f recordVideo || true; sleep 8; pkill -9 -f recordVideo || true; }
@@ -63,6 +63,7 @@ jobs:
               assert a[n]['visivel'] and a[n]['marcada'] == i and json.loads(a[n]['pagina'])['some'] == '0', (n, a[n])
               assert not w[n]['visivel'], (n, w[n])
           assert not a['folha']['visivel'], a['folha']
-          assert a['partes'], a
+          # a cápsula da Apple no lugar exato da barra da página: 20 dos lados, 21 da borda de baixo
+          c = next(x for x in a['partes'] if 'Platter' in x); print(c); assert c.split()[1:] == ['20,789', '270x64'], a['partes'][:3]
           print('ok')
           P
