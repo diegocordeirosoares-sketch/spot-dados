@@ -6752,6 +6752,12 @@
   // vencimentos: aviso 2 dias antes, na véspera e no dia; dá para calar um ou deixar só o do dia
   function avisosVenc() { try { return JSON.parse(localStorage.getItem('spot-venc-avisos')) || {}; } catch (e) { return {}; } }
   function gravarAvisosVenc(o) { try { localStorage.setItem('spot-venc-avisos', JSON.stringify(o)); } catch (e) {} }
+  // 01/01: os 2,5 s contavam desde a chegada dos dados, e no celular lento o aviso cobria a Agora assim que ela aparecia. Contam de quando ela está na tela
+  function vencAposAbrir(n) {
+    if (!AG5) return conferirVencimentos();
+    if (!AG5_API && (n = n || 0) < 20) return setTimeout(function () { vencAposAbrir(n + 1); }, 400);
+    setTimeout(conferirVencimentos, 2500);
+  }
   function conferirVencimentos() {
     try { avisosDeVencimento(false); } catch (e) {}
     var cot = cotAgora(), reg = avisosVenc(), mudou = false;
@@ -10138,7 +10144,7 @@
     var tocando = Array.prototype.some.call(document.querySelectorAll('.player audio'), function (a) { return !a.paused; });
     if (!tocando) renderAgora(d);
     renderMexeu(d); if (!tocando) renderVem(d); renderConsulta(d); if (EM_WEB) renderMesa(d); if (AG2) { renderMeu(d); marcarPerfilIncompleto(); }
-    if (spot) { var dec = spot.atualizar(d); rodape(dec); reagir(dec); if (EM_WEB) { antenaWeb(d, dec); conferirAlertas(d); completarPerfil(); if (!conferirVencimentos.feito) { conferirVencimentos.feito = 1; setTimeout(conferirVencimentos, 2500); if (AG2) setTimeout(conferirAlarmesCheck, 9000); } if (!recados.t) recados.t = setTimeout(function () { recados(estado.dados); }, 4000); cicloPlacar(); } }
+    if (spot) { var dec = spot.atualizar(d); rodape(dec); reagir(dec); if (EM_WEB) { antenaWeb(d, dec); conferirAlertas(d); completarPerfil(); if (!conferirVencimentos.feito) { conferirVencimentos.feito = 1; setTimeout(vencAposAbrir, AG5 ? 0 : 2500); if (AG2) setTimeout(conferirAlarmesCheck, 9000); } if (!recados.t) recados.t = setTimeout(function () { recados(estado.dados); }, 4000); cicloPlacar(); } }
     pintarAg5();
   }
 
