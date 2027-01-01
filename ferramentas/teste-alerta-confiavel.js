@@ -15,7 +15,7 @@ const celular = (p, sit, resp) => p.evaluate(([sit, resp]) => {
 }, [sit, resp || 'ok']);
 const alertas = p => p.evaluate(() => { const e = document.createElement('button'); e.dataset.muAlerta = '1'; document.body.appendChild(e); e.click(); e.remove(); }).then(() => p.waitForFunction(() => document.querySelector('#ag5').shadowRoot.querySelector('.av9'), null, { timeout: 15000 })).then(() => p.waitForTimeout(700));
 const toca = async (p, s) => { const r = await p.evaluate(s => { const e = document.querySelector('#ag5').shadowRoot.querySelector(s); if (!e || !e.getClientRects().length) return 0; e.click(); return 1; }, s); if (!r) ok(false, 'achar ' + s); await p.waitForTimeout(500); };
-const folha = p => p.evaluate(() => { const l = document.querySelector('#ag5').shadowRoot.querySelector('.av9'), m = l && l.closest('.mi'); return m ? m.innerText.replace(/\s+/g, ' ') : ''; });
+const folha = p => p.evaluate(() => { const l = document.querySelector('#ag5').shadowRoot.querySelector('.av9,#sva'), m = l && l.closest('.mi'); return m ? m.innerText.replace(/\s+/g, ' ') : ''; });
 const tem = (p, s) => p.evaluate(s => { const e = document.querySelector('#ag5').shadowRoot.querySelector(s); return !!e && !!e.getClientRects().length; }, s);
 const nota = p => p.evaluate(() => { const e = document.querySelector('#ag5').shadowRoot.querySelector('#nb9'); return e && e.getClientRects().length ? e.textContent : ''; });
 const recado = p => p.evaluate(() => { const e = document.querySelector('#ag5').shadowRoot.querySelector('#av'); return e.classList.contains('on') ? e.textContent : ''; });
@@ -71,7 +71,7 @@ ok(resp === 'ok' && sit === 'pode' ? /chega mesmo com o app fechado/i.test(r) : 
     cena(b, 'mudar o preço pela Agora, avisos bloqueados', {}, async p => {
       await celular(p, 'bloqueado'); await p.locator('#ag5 #cli [data-k=alerta]').tap(); await p.waitForTimeout(900); ok(NAO.test(await nota(p)), 'antes de marcar, diz que não chega'); await foto(p, 'grafico-marcar');
       await toca(p, '#dg'); await p.evaluate(() => { const e = document.querySelector('#ag5').shadowRoot.querySelector('#gi'); e.value = '5,610'; e.dispatchEvent(new Event('input', { bubbles: true })); }); await toca(p, '#dg'); await p.waitForTimeout(700); await toca(p, '#ok'); await p.waitForTimeout(2000);
-      const r = await recado(p); await foto(p, 'grafico-marcou'); ok(/Alerta em 5,610 marcado/.test(r) && /desligados/.test(r), 'depois de marcar: ' + r);
+      const r = await folha(p); await foto(p, 'grafico-marcou'); ok(/Alerta mudado/.test(r) && /5,610/.test(r) && /desligados/.test(r) && NAO.test(r), 'depois de marcar: ' + r);
     }),
     // no app do iPhone: a permissão é conferida ao abrir e a cada volta
     cena(b, 'iPhone: permissão conferida', {}, async p => {
