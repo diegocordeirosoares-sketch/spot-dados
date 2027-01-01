@@ -87,7 +87,7 @@ const guarda = (p, deixa) => p.evaluate(deixa => { const k = [...document.queryS
   };
   const convite = async () => {
     await Promise.all([[402, 874], [375, 667], [320, 568]].map(async t => {
-      const { p, ctx } = await abrir(b, t, { conta: true, alertas: [5.6], nome: 'Maria Fernanda', calmo: 1 }); await guarda(p, 0); await volta(p);
+      const { p, ctx } = await abrir(b, t, { conta: true, alertas: [5.6], nome: 'Maria Fernanda', calmo: 1 }); await guarda(p, 0); await volta(p); await S(p, "const e=document.createElement('style');e.textContent='.falac{letter-spacing:.2px!important}';r.append(e)"); // no GitHub a letra sai mais larga
       for (const [i, q] of [[0, 'hora'], [2, 'dia']]) { await periodo(p, i); let f = null; for (let k = 0; k < 9 && !f; k++) { await S(p, "q('#sp').click()"); await p.waitForTimeout(150); f = await S(p, "const f=q('#cfala'),b=f.getBoundingClientRect(),n=q('#cola').getBoundingClientRect(),g=document.createRange();g.selectNodeContents(f);return/^Arraste/.test(f.textContent)?{t:f.textContent,ok:(!n.width||b.left>=n.right-1)&&b.right<=innerWidth&&[...g.getClientRects()].every(r=>r.left>=b.left&&r.right<=b.right&&r.top>=b.top&&r.bottom<=b.bottom),l:new Set([...g.getClientRects()].map(r=>Math.round(r.top))).size}:null"); }
         ok(f && f.t === 'Arraste o dedo no gráfico e veja o preço de cada ' + q && f.ok && f.l <= 2, `${t.join('x')}: a fala do gráfico está completa e cabe em duas linhas: ${JSON.stringify(f)}`); }
       await ctx.close();
