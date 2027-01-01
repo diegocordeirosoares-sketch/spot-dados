@@ -29,8 +29,11 @@ targets:
       - path: RelogioComum/Guarda.swift
       - path: Relogio/Fontes
       - path: Fontes
+      - path: AvisoComum
     dependencies:
       - target: SpotWidget
+        embed: true
+      - target: SpotAviso
         embed: true
       - target: SpotRelogio
         embed: true
@@ -58,6 +61,7 @@ targets:
         # 31/12: o objetivo e o alerta passam do app para os widgets pelo chaveiro do iPhone (Guarda.swift), sem App Group
         SpotGrupo: "$(AppIdentifierPrefix)br.com.mesadecambio.spot.comum"
         UIAppFonts: [SpotManrope-Regular.ttf, SpotManrope-Medium.ttf, SpotManrope-SemiBold.ttf, SpotSerifa-Regular.ttf]
+        SpotGrupoEu: "$(AppIdentifierPrefix)br.com.mesadecambio.spot.eu"
         LSApplicationCategoryType: public.app-category.finance
         ITSAppUsesNonExemptEncryption: false
         INAlternativeAppNames:
@@ -112,6 +116,30 @@ targets:
         UIAppFonts: [SpotManrope-Regular.ttf, SpotManrope-Medium.ttf, SpotManrope-SemiBold.ttf, SpotSerifa-Regular.ttf]
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
+  # 31/12/2026 (Diego): escreve o primeiro nome no alerta de preço quando ele chega. O nome não sai do aparelho
+  SpotAviso:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: SpotAviso
+      - path: AvisoComum
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: br.com.mesadecambio.spot.aviso
+        TARGETED_DEVICE_FAMILY: "1,2"
+        PRODUCT_NAME: SpotAviso
+        CODE_SIGN_ENTITLEMENTS: SpotAviso/SpotAviso.entitlements
+        PROVISIONING_PROFILE_SPECIFIER: "$(SPOT_PERFIL_AVISO)"
+    info:
+      path: SpotAviso/Info.plist
+      properties:
+        CFBundleDisplayName: "Spot"
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        SpotGrupoEu: "$(AppIdentifierPrefix)br.com.mesadecambio.spot.eu"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.usernotifications.service
+          NSExtensionPrincipalClass: "$(PRODUCT_MODULE_NAME).Servico"
   # 25/12/2026 (Diego: "trabalhe para liberar o Apple Watch também"): app do relógio, vai dentro do app do iPhone
   SpotRelogio:
     type: application
