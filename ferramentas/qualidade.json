@@ -470,6 +470,13 @@
       "web": true
     },
     {
+      "nome": "Layout novo nas telas grandes (01/01): Duo, iPad, Mac e janela do computador, 5 abas, menu, calendário e girar",
+      "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-telas-grandes-claro.js",
+      "nivel": "critico",
+      "area": "telas",
+      "web": true
+    },
+    {
       "nome": "Agora nova nas telas largas (26/12): Duo fechado e aberto, iPad e Mac, folhas e girar",
       "cmd": "APP=http://localhost:8765/app-previa/ node ferramentas/teste-agora-larga.js",
       "nivel": "critico",

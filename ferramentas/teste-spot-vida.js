@@ -29,7 +29,7 @@ const guarda = (p, deixa) => p.evaluate(deixa => { const k = [...document.queryS
     await p.keyboard.press('Escape'); await guarda(p, 0); await volta(p); x = await le(p); ok(x.n === '' && x.w === '' && !x.pontos, 'tudo aberto: sem número e sem ponto');
     ok(!p.erros.length, 'sem erro na página ' + p.erros); await ctx.close();
   };
-  const larga = async () => { const { p, ctx } = await abrir(b, [1180, 820], O), x = await le(p); ok(x.l && x.l === String(x.pontos), `iPad: o mesmo número (${x.l})`); ok(!p.erros.length, 'iPad sem erro ' + p.erros); await ctx.close(); };
+  const larga = async () => { const { p, ctx } = await abrir(b, [1180, 820], O); for (let i = 0; i < 25; i++) { const z = await le(p); if (z.w === z.n && z.n === String(z.pontos)) break; await p.waitForTimeout(200); } const w = (await le(p)).w; await aba(p, 'Plano'); const x = Object.assign(await le(p), { w }); ok(x.n && x.n === String(x.pontos) && x.plano === x.n && x.w === x.n, `iPad: o mesmo número na Agora, no Plano e em Notícias (${x.n}, ${x.plano}, ${x.w})`); ok(!p.erros.length, 'iPad sem erro ' + p.erros); await ctx.close(); };
   const vida = async () => {
     const { p, ctx } = await abrir(b, [402, 874], O);
     const r = await p.evaluate(async () => { const pre = 'tv-', d = document.createElement('div'); d.style = 'position:fixed;left:150px;top:300px;width:100px;z-index:9'; const o = document.querySelector('#ag5').shadowRoot.querySelector('#sp svg'), id = o.querySelector('[id$="shell"]').id.slice(0, -5);
