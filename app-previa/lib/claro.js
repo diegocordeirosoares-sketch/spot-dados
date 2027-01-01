@@ -182,6 +182,17 @@ const casaSp=$('sp').parentNode,depoisSp=$('sp').nextSibling;
 const liga=()=>{const v=quer()&&!casca.classList.contains('larga')&&!casca.classList.contains('fora');if(v===on)return on;on=v;casca.classList.toggle('claro',v);pagina(v);if(v)$('clsp').append($('sp'));else casaSp.insertBefore($('sp'),depoisSp&&depoisSp.parentNode===casaSp?depoisSp:null);if(!v&&(ABA==4||ABA==5))setTimeout(()=>q.vaiAba(0));pinta();return on};
 new ResizeObserver(()=>{if(on)requestAnimationFrame(()=>{cabe();desenha();medidas()})}).observe(cl);new ResizeObserver(()=>on&&requestAnimationFrame(medidas)).observe($('cag'));
 document.fonts.ready.then(()=>pinta());
+/* ---------- a barrinha de rolagem (01/01, Diego: "na lateral direita aparece uma linha iluminada mostrando uma barra de forma sutil") ----------
+   Medida na gravação dele de outro app no iPhone: 3 de largura, a 3 da borda, começa 3 abaixo do cabeçalho e some quando a tela para. A do
+   sistema não serve aqui: o cabeçalho e a barra de baixo ficam dentro da área que rola, e ela passaria por cima dos dois.
+   Enquanto o dedo rola, a linha por onde ele passa também não fica acesa. */
+{const br=document.createElement('i');br.className='brol';br.setAttribute('aria-hidden','true');document.body.append(br);let dedoR=0,fimR=0,rolando=0;
+const marca=v=>{if(rolando===v)return;rolando=v;document.documentElement.classList.toggle('rolando',!!v);casca.classList.toggle('rolando',!!v)},para=()=>{br.classList.remove('vis');marca(0)};
+const mede=e=>{const r=e.getBoundingClientRect(),c=[...e.querySelectorAll('.pc-cab,.cabc,.tt')].find(x=>x.getClientRects().length),t=c?c.getBoundingClientRect():null,n=nv.getBoundingClientRect(),cobre=n.height&&n.top<r.bottom-4&&!(mxAberta()&&!e.matches('#cl,#rolagem'));return[Math.max(r.top,t&&t.top<=r.top+80?t.bottom:0)+3,(cobre?n.top:r.bottom-(r.bottom>innerHeight-2?22:12))-3,r.right]},mxAberta=()=>raiz.querySelector('.mx');
+const rola=e=>{const a=e.target===document?document.scrollingElement:e.target;if(!on||!a||a.nodeType!==1||!(performance.now()-dedoR<1200||br.classList.contains('vis')))return;const H=a.scrollHeight,h=a.clientHeight;if(h<200||H-h<8||!/auto|scroll/.test(getComputedStyle(a).overflowY))return;
+const[t,b,d]=mede(a),L=b-t,tam=Math.max(36,L*h/H),f=Math.max(0,Math.min(1,a.scrollTop/(H-h)));if(L<80)return;br.style.height=tam.toFixed(1)+'px';br.style.transform=`translate3d(${(d-6).toFixed(1)}px,${(t+f*(L-tam)).toFixed(1)}px,0)`;br.classList.add('vis');marca(1);clearTimeout(fimR);fimR=setTimeout(para,800)};
+for(const t of['touchstart','touchmove','wheel'])addEventListener(t,()=>{dedoR=performance.now()},{passive:true,capture:true});
+document.addEventListener('scroll',rola,{passive:true,capture:true});raiz.addEventListener('scroll',rola,{passive:true,capture:true});addEventListener('spot-aba',()=>{clearTimeout(fimR);para()})}
 /* ---------- a barra com o vidro da Apple (31/12, Diego: "não tenho a mesma sensação de Liquid Glass de outros app") ----------
    No iPhone com iOS 26 ou mais novo, a barra é a peça da própria Apple (ios/Spot/BarraVidro.swift), no mesmo lugar desta. A daqui fica
    transparente, só marcando o lugar, e continua valendo em todo o resto. Se algo cobre a barra (folha, Stories), a da Apple sai na hora. */
