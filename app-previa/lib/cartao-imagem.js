@@ -206,7 +206,7 @@
             y = ym + 44; fio();
             if (info.cotacao || info.ontem) {
               y += 46; var x2 = info.cotacao ? IX + IW / 2 + 40 : IX;
-              T('400 26px ' + F.sans, COR.rot); if (!so) { if (info.cotacao) ctx.fillText(info.rotCot || 'Cotação', IX, y); if (info.ontem) ctx.fillText('Fechamento de ontem', x2, y); }
+              T('400 26px ' + F.sans, COR.rot); if (!so) { if (info.cotacao) ctx.fillText(info.rotCot || 'Cotação', IX, y); if (info.ontem) ctx.fillText(info.rotOntem || 'Fechamento de ontem', x2, y); }
               T('500 44px ' + F.sans, COR.texto); if (!so) { if (info.cotacao) ctx.fillText(info.cotacao, IX, y + 58); if (info.ontem) ctx.fillText(info.ontem, x2, y + 58); }
               if (!so && info.cotacao && info.ontem) { ctx.fillStyle = COR.fio; ctx.fillRect(IX + IW / 2, y - 28, 2, 100); }
               y += 100; if (!((info.blocos || [])[0] && info.blocos[0].t === 'linhas')) fio(); else y -= 30; // a lista de valores já abre com o próprio fio
@@ -810,7 +810,7 @@
     }
     if (info.tipo === 'motivo') {
       var m0 = P0.length; P.push(numero(info.rotNum || 'Dólar agora', info.num, COR[info.cor] || COR.texto, info.selo));
-      var pm = []; if (info.cotacao) pm.push([info.rotCot || 'Cotação', info.cotacao]); if (info.ontem) pm.push(['Fechamento de ontem', info.ontem]); if (pm.length) P.push(par(pm, 40)); juntar(m0, 'mo');
+      var pm = []; if (info.cotacao) pm.push([info.rotCot || 'Cotação', info.cotacao]); if (info.ontem) pm.push([info.rotOntem || 'Fechamento de ontem', info.ontem]); if (pm.length) P.push(par(pm, 40)); juntar(m0, 'mo');
     }
     var ASSIN = /^\s*(mesa de c[âa]mbio|informa[çc][ãa]o para decis[õo]es financeiras)\.?\s*$/i;
     if (info.tipo === 'texto' || info.tipo === 'motivo' || info.tipo === 'dado') {

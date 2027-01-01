@@ -195,6 +195,10 @@
       if (dg) { ultimo.dg = dg; guardar('spot-diego', dg); }
       // 12/12: o diego.json de um dia que já passou vale para aquele dia na Mesa enquanto o histórico não sai
       if (dg && dg.data && extra && dg.data !== hojeBR() && !extra.diegoDias[dg.data]) extra.diegoDias[dg.data] = dg;
+      // 01/01: o mesmo com a edição de preços e dados. Na segunda depois das 9h, sem a edição nova, a quarta perdia as bandeiras, o número
+      // do fluxo cambial e repetia a ata do Fed, porque o dia era remontado só com a linha de preços
+      var de = d && d.edicao && d.edicao.data;
+      if (de && extra && de !== hojeBR() && (d.serie || []).length && (!extra.dias[de] || extra.dias[de]._provisorio)) { extra.dias[de] = d; avisarPainel(); }
       // a cotação ao vivo vem de um serviço gratuito: se fugir mais de 3% da última da Mesa, só entra confirmada
       var v = r[2], ref = d && d.cotacao && (d.cotacao.valor || d.cotacao.fechamentoAnterior);
       v = conferir(v, d);
@@ -222,7 +226,7 @@
     // e o alerta de preço podia disparar (e sumir) com um valor de horas atrás
     window.SPOT_VIVA = x.viva || null;
     window.__diego = x.dg || null; entregue = x;
-    var s = document.createElement('script'); s.src = 'painel.js?v=140p126';
+    var s = document.createElement('script'); s.src = 'painel.js?v=140p127';
     s.onload = function () { carregado = true; if (x.d) SpotDados.injetar(x.d, x.dg || null, x.viva); if (pendente) { var y = pendente; pendente = null; entregar(y); } };
     document.body.appendChild(s);
   }
@@ -231,7 +235,10 @@
   // da taxa à vista) e o dado novo entra quando chegar. Sem nada guardado e sem rede, aparece um aviso claro com
   // "Tentar de novo", e não mais o exemplo de 02/12 como se fosse o dólar de agora.
   function vivaGuardada() { var g = ler('spot-viva'); return g && g.data === hojeBR() && !folga(g.data) && g.valor > 1 ? g : null; }
+  function semEspera() { document.documentElement.classList.remove('espera'); }
+  setTimeout(semEspera, 15000);
   function semDados() {
+    semEspera();
     var p = document.getElementById('p-agora'); if (!p) return;
     p.innerHTML = '<p class="aviso">Não consegui carregar os dados do dia. Confira a internet. Vou tentar de novo sozinho.</p><p class="aviso"><button type="button" id="tentar-de-novo" class="tentar-de-novo">Tentar de novo</button></p>';
     var b = document.getElementById('tentar-de-novo'); if (b) b.addEventListener('click', function () { location.reload(); });
@@ -327,7 +334,7 @@
       dias.filter(function (iso) { return !folga(iso); }).slice(0, 5).forEach(function (iso) { // dia sem pregão não ganha linha
         var x = novo[iso];
         if (x && x.d && (x.d.serie || []).length >= 30) return;
-        if (!x && extra.dias[iso] && extra.dias[iso]._provisorio) return; // já montado da série nesta sessão
+        if (!x && extra.dias[iso]) return; // já montado nesta sessão, pela edição no ar ou pela série
         fetch(URL_SERIE + '?dia=' + iso, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (sr) {
           if (!sr || !Array.isArray(sr.pontos) || sr.pontos.length < 3) return;
           if (x && x.d) {
