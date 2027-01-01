@@ -29,8 +29,12 @@ const casos = [
     const y = await abrir(b, T, { ...BASE, dia: '2027-01-01', hora: '09:30' }); await aba(y.p, 'Mesa'); await toca(y.p, 'Fazer a conta'); await y.p.waitForTimeout(900); t = await ver(y.p); ok(/das 18h00 de 30 dez/.test(t), 'a calculadora diz de que dia é o preço', t.slice(-500)); await y.ctx.close();
     const z = await abrir(b, T, { ...BASE, dia: '2027-01-01', hora: '09:30' }); await aba(z.p, 'Notícias'); await toca(z.p, 'Ler o fechamento'); await z.p.waitForTimeout(1200); t = await ver(z.p); ok(/Fechamento da véspera/.test(t) && !/Fechamento de ontem/.test(t), 'o Story de quarta não chama terça de ontem', t.slice(0, 400)); await z.ctx.close();
   },
-  async b => { // Fatos da Agora larga: saída e déficit com o sinal
-    const { p, ctx } = await abrir(b, [1180, 820], { ...BASE, dia: '2027-01-01', hora: '09:30', touch: true }), t = await ver(p);
+  async b => { // nas telas grandes do layout novo o número fica em Notícias, com o mesmo sinal
+    const { p, ctx } = await abrir(b, [1180, 820], { ...BASE, dia: '2027-01-01', hora: '09:30', touch: true }); await aba(p, 'Notícias'); const t = await ver(p);
+    ok(/−US\$ 2,2 bi/.test(t) && /−R\$ 12,4 bi/.test(t), 'tela grande, Notícias: saída e déficit com o sinal de menos', t.slice(0, 900)); await ctx.close();
+  },
+  async b => { // Fatos da Agora larga, que é do visual anterior: saída e déficit com o sinal
+    const { p, ctx } = await abrir(b, [1180, 820], { ...BASE, dia: '2027-01-01', hora: '09:30', touch: true, ls: { 'spot-visual': 'azul' } }), t = await ver(p);
     ok(/−USD 2,2 bi/.test(t) && /−R\$ 12,4 bi/.test(t), 'Fatos do dia: saída e déficit com o sinal de menos', (t.match(/Fatos.{0,400}/) || [t.slice(0, 400)])[0]); await ctx.close();
   }
 ];
