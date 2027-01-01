@@ -202,7 +202,7 @@ Nasceu no celular em pé e, desde 01/01/2027 (aprovado pelo Diego), vale também
 - **Tocar de verdade:** os testes tocam com o dedo no meio do botão. Clicar por código numa peça escondida deixava o teste passar sem valer.
 - **O áudio e a leitura são do mesmo dia:** áudio novo com o texto ainda por sair não abre o Fechamento de ontem no lugar dele.
 - **O alto do quadro do dólar aperta só quando precisa** ("Semana" e "Último dia" passavam da borda), em seis tamanhos de iPhone.
-- **Entrada em três toques** (lado, preço do alerta, permissão). O objetivo vem depois, por convite.
+- **Entrada em três toques** (lado, preço do alerta, permissão). O objetivo vem depois, por convite. Desde 01/01/2027 vale também no Duo, no iPad, no Mac e no computador, aprovada pelo Diego: `teste-entrada-telas-grandes.js` faz os três toques em 13 tamanhos. Os casos da entrada anterior rodam inteiros com `spot-visual` azul.
 - **Vídeo do áudio ao compartilhar:** o do app de teste (`.previa.mp4`) segue o desenho aprovado em 31/12: quadro creme no marinho, foto do Diego no centro, $pot pequeno no canto dela, título antes da data e linha que mexe com a voz (30 quadros por segundo). `teste-video-audio-manha.js` confere. O da loja não mudou.
 
 Em 31/12 o Diego aprovou refazer, um a um e com a mesma exigência, os testes que cobravam o layout anterior. Deixou de valer só o que cobrava peça que saiu do celular: gráfico grande ao tocar, luz no botão da Mesa, fita de moedas no alto (as moedas estão em Cotações), três pontinhos (agora "Enviar este gráfico", na lista de períodos), placa de taxa na cabeça do $pot, dias até a data no quadro da Agora (ficam no Plano e na folha do objetivo) e os dois quadros vazios (viraram linhas com convite).

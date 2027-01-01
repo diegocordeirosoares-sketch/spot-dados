@@ -34,6 +34,8 @@
     '.e4 .e4-cx{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.e4 .e4-cx span{height:54px;border:1.5px solid rgba(11,31,59,.32);border-radius:17px;background:#fff;display:grid;place-items:center;font-size:24px;font-weight:650}.e4 .e4-cx span.aqui{border:2px solid var(--ct)}.e4 .e4-fc .e4-cx input.e4-cod{position:absolute;inset:0;opacity:0;border:0;letter-spacing:1em}',
     '.e4 .e3-perg{font-family:"Plex Serif Texto",Georgia,serif!important;font-weight:400!important;letter-spacing:-.018em!important;word-spacing:0!important;color:#F6ECD9}.e4 .e3-abre{background:linear-gradient(#0B1F3B,#123A63)!important}',
     '@media(max-height:700px){.e4 .e4-p1 .e4-h h1{font-size:38px;line-height:42px}.e4 .e4-p1 .e4-h p{font-size:15.5px;line-height:22px;padding-top:10px}.e4 .e4-pot{width:86px}.e4 .e4-p1 .e4-h{padding-bottom:24px}.e4 .e4-gv{height:348px}.e4 .e4-p2 .e4-h{padding:8px 0 12px}.e4 .e4-p2 .e4-h h1{font-size:27px;line-height:32px}.e4 .e4-gq{min-height:262px}.e4 .e4-nt{margin-top:9px}.e4 .e4-conv .e4-pot{width:84px;margin-bottom:10px}}',
+    // telas grandes: o texto em linhas parecidas e, com altura sobrando, os botões perto da pergunta, e não lá no pé
+    '@media(min-width:620px){.e4 .e4-h p{text-wrap:balance}}@media(min-width:620px) and (min-height:860px){.e4 .e4-meio{flex:0 1 auto!important;padding-bottom:44px!important}}',
     '@media(max-width:345px){.e4 .e4-ld button{font-size:15.5px}.e4 .e4-ch button{font-size:14.5px}.e4 .e4-ch small{font-size:11.5px}}',
     '@media(min-width:600px) and (min-height:900px){.e4 .e3-col{max-height:none}}'
   ].join('\n'), posto = false;
@@ -45,7 +47,7 @@
     var K = function (n, s) { return SpotClaro.k(n, s); }, rec = 0, alvo = 0, passo = 1, fechado = false, concluiu = false, des = null;
     function ev(x) { if (op.aoEvento) op.aoEvento('entrada/' + x); }
     var o = document.createElement('div'); o.className = 'e3 e4'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Boas-vindas do $pot');
-    o.innerHTML = '<div class="e4-gv" aria-hidden="true">' + SpotClaro.LINHAS(460, 460) + '<img src="' + IMG + 'franklin-mais.jpg" alt=""></div><div class="e3-col"><div class="e4-cab"></div><div class="e4-pas" aria-hidden="true"></div><div class="e4-meio"></div><div class="e4-pe"></div></div>';
+    o.innerHTML = '<div class="e4-gv" aria-hidden="true">' + SpotClaro.LINHAS(Math.max(460, innerWidth, innerHeight), 460) + '<img src="' + IMG + 'franklin-mais.jpg" alt=""></div><div class="e3-col"><div class="e4-cab"></div><div class="e4-pas" aria-hidden="true"></div><div class="e4-meio"></div><div class="e4-pe"></div></div>';
     document.body.appendChild(o); document.body.classList.add('entrada4');
     var col = o.children[1], CA = col.children[0], PA = col.children[1], M = col.children[2], PE = col.children[3];
     [o, col].forEach(function (x) { x.addEventListener('scroll', function () { x.scrollTop = x.scrollLeft = 0; }); });
@@ -196,6 +198,7 @@
     return { fechar: function () { sair(null); } };
   }
   // só no celular e com o visual claro ligado; o resto continua na entrada de lib/entrada-nova.js
-  function vale() { var m = raiz.SpotAgoraLarga && SpotAgoraLarga.modo ? SpotAgoraLarga.modo() : ''; return !!(raiz.SpotClaro && SpotClaro.quer() && raiz.SpotEntrada && (!m || m === 'duofora')); }
+  // 01/01/2027: aprovada pelo Diego também para as telas grandes (Duo, iPad, Mac e computador)
+  function vale() { return !!(raiz.SpotClaro && SpotClaro.quer() && raiz.SpotEntrada); }
   raiz.SpotEntradaClara = { inicio: inicio, vale: vale };
 })(window);

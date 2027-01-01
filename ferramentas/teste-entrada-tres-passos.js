@@ -5,6 +5,8 @@
 // abertura com e sem 3D, retomar no meio, "Já uso o app" e nenhum toque empurrando a tela. FOTOS=pasta guarda as fotos.
 // 31/12: no celular a primeira vez agora é em três toques (lib/entrada-clara.js) e a troca de objetivo é na folha da Agora. A entrada de
 // três passos segue no iPad e no Mac, e os casos dela rodam lá, inteiros; os casos "cel-" cobram o mesmo da entrada do celular.
+// 01/01/2027: no iPad, Mac e computador a entrada também passou à de três toques (teste-entrada-telas-grandes.js). Estes casos seguem inteiros
+// no visual anterior, que volta com spot-visual azul.
 // Uso: servidor local na raiz (porta 8765) e APP=http://localhost:8765/app-previa/ node ferramentas/teste-entrada-tres-passos.js
 const fs = require('fs'), path = require('path'), { chromium } = require('playwright'), { aba } = require('./agora-nova-cenario.js');
 const RAIZ = path.join(__dirname, '..'), APP = process.env.APP || 'http://localhost:8765/app-previa/', FOTOS = process.env.FOTOS, SO = process.env.SO;
@@ -29,7 +31,7 @@ const base = { 'spot-vencs': [PAG], 'spot-perfil': { quem: 'empresa', lado: 'pag
       var lig=function(){return localStorage.getItem('teste-ligado')==='1'};window.SpotAvisos={nativo:true,abrirAjustes:function(){PEDIDOS.push(['ajustes'])},situacao:function(){return localStorage.getItem('teste-bloq')?'bloqueado':st==='nega'||st==='demora'?'pode':st},ligado:lig,textos:lig,
       ligar:function(a){PEDIDOS.push(['ligar',a.map(function(x){return x.valor})]);if(st==='demora')return new Promise(function(){});if(st==='nega'){localStorage.setItem('teste-bloq','1');return Promise.reject(new Error('negado'))}localStorage.setItem('teste-ligado','1');return Promise.resolve({})},
       desligar:function(){return Promise.resolve()},sincronizar:function(a){PEDIDOS.push(['sinc',a.map(function(x){return x.valor})]);return Promise.resolve(null)},trocarTextos:function(){return Promise.resolve()},puxar:function(){return Promise.resolve(null)}}})();` }));
-    const p = await ctx.newPage(); p.setDefaultTimeout(8000); if (op.cel) await p.addInitScript(() => localStorage.setItem('spot-agora', 'nova')); p.on('pageerror', e => { falhas++; console.log('PAGEERR', e.message); });
+    const p = await ctx.newPage(); p.setDefaultTimeout(8000); if (op.cel) await p.addInitScript(() => localStorage.setItem('spot-agora', 'nova')); else await p.addInitScript(() => localStorage.setItem('spot-visual', 'azul')); p.on('pageerror', e => { falhas++; console.log('PAGEERR', e.message); });
     await p.clock.install({ time: new Date('2026-12-14T15:40:00-03:00').getTime() });
     await p.addInitScript(ls => { if (sessionStorage.getItem('ja')) return; sessionStorage.setItem('ja', '1'); localStorage.setItem('spot-instalar-fechado', '9999999999999'); localStorage.setItem('spot-usou', '{"tour":1,"alerta":1,"menu":1,"calc":1,"vencs":1}');
       if (ls) { ['spot-inicio-visto', 'spot-apelido-perguntou', 'spot-perfil-perguntou'].forEach(k => localStorage.setItem(k, '1')); for (const k in ls) localStorage.setItem(k, typeof ls[k] === 'string' ? ls[k] : JSON.stringify(ls[k])); } }, ls || null);
