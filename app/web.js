@@ -53,13 +53,26 @@
   function serieDoDia() {
     return buscarJSON(URL_SERIE, 8000).catch(function () { return null; });
   }
+  // 31/12 (Diego: "Aceitar dólar acima 3%"): num dia forte o preço novo era tratado como erro e o app ficava parado no antigo, sem
+  // avisar. Agora ele entra quando se confirma: outra leitura do mesmo dia concorda com ele (1%). Acima de 15% continua sendo erro.
+  function aceita(valor, ref, outras) {
+    var x = ref ? Math.abs(valor / ref - 1) : 0; if (x <= 0.03) return true;
+    return x <= 0.15 && (outras || []).some(function (y) { return y > 1 && Math.abs(y / valor - 1) < 0.01; });
+  }
+  // as confirmações da cotação ao vivo: leituras de pelo menos 40 s antes e a variação que a própria fonte informa (preço de ontem + % = preço de agora)
+  function confirmam(v, ref) {
+    var t = new Date(v.observadoEm).getTime(), l = (v.pontos || []).filter(function (p) { return t - new Date(p.em).getTime() >= 40000; }).slice(-3).map(function (p) { return +p.valor; });
+    if (ref && v.variacaoPct != null) l.push(ref * (1 + v.variacaoPct / 100));
+    return l;
+  }
+  function vizinhos(p, i) { return [p[i - 1], p[i + 1]].filter(Boolean).map(function (x) { return +x.valor; }); }
   function mesclar(d, s) {
     if (!d || !s || !Array.isArray(s.pontos) || s.dia !== d.edicao.data) return d;
     var ref = d.cotacao && (d.cotacao.valor || d.cotacao.fechamentoAnterior), x = JSON.parse(JSON.stringify(d));
     var tem = x.serie.map(function (p) { return new Date(p.em).getTime(); });
-    s.pontos.forEach(function (p) {
+    s.pontos.forEach(function (p, i) {
       var t = new Date(p.em).getTime();
-      if (!(p.valor > 1) || (ref && Math.abs(p.valor / ref - 1) > 0.03) || tem.some(function (y) { return Math.abs(y - t) < 120000; })) return;
+      if (!(p.valor > 1) || !aceita(p.valor, ref, vizinhos(s.pontos, i)) || tem.some(function (y) { return Math.abs(y - t) < 120000; })) return;
       x.serie.push({ id: 's' + p.em, em: p.em, valor: +p.valor, casas: 4, fonte: 'Dólar à vista', url: null, evento: null }); tem.push(t);
     });
     x.serie.sort(function (a, b) { return new Date(a.em) - new Date(b.em); });
@@ -71,7 +84,7 @@
     var p = s && s.dia === hojeBR() && Array.isArray(s.pontos) ? s.pontos.filter(function (x) { return x.valor > 1; }) : [];
     if (!p.length) return null;
     var u = p[p.length - 1], vs = p.map(function (x) { return +x.valor; });
-    if (ref && Math.abs(u.valor / ref - 1) > 0.03) return null;
+    if (!aceita(u.valor, ref, vizinhos(p, p.length - 1))) return null;
     return { data: s.dia, valor: +u.valor, variacaoPct: ref ? (u.valor / ref - 1) * 100 : null, minima: Math.min.apply(null, vs), maxima: Math.max.apply(null, vs),
       observadoEm: u.em, fonte: 'Servidor do $pot', pontos: p.map(function (x) { return { em: x.em, valor: +x.valor }; }) };
   }
@@ -80,11 +93,11 @@
     if (s && s.dia && d.edicao && s.dia !== d.edicao.data) return c.valor || c.fechamentoAnterior || null;
     return c.fechamentoAnterior || c.valor || null;
   }
-  // a cotação ao vivo: se fugir mais de 3% da última da Mesa, não entra; a do último dia útil só vale se a edição
+  // a cotação ao vivo: se fugir mais de 3% da última da Mesa, só entra confirmada (aceita); a do último dia útil só vale se a edição
   // no ar ainda é desse dia (com a edição de hoje, ela atrapalharia a data)
   function conferir(v, d) {
     var ref = d && d.cotacao && (d.cotacao.valor || d.cotacao.fechamentoAnterior);
-    if (v && ref && Math.abs(v.valor / ref - 1) > 0.03) return null;
+    if (v && !aceita(v.valor, ref, confirmam(v, ref))) return null;
     if (v && v.data !== hojeBR() && !(d && d.edicao && d.edicao.data === v.data)) return null;
     return v || null;
   }
@@ -95,7 +108,7 @@
       if (dg) { ultimo.dg = dg; guardar('spot-diego', dg); }
       // 12/12: o diego.json de um dia que já passou vale para aquele dia na Mesa enquanto o histórico não sai
       if (dg && dg.data && extra && dg.data !== hojeBR() && !extra.diegoDias[dg.data]) extra.diegoDias[dg.data] = dg;
-      // a cotação ao vivo vem de um serviço gratuito: se fugir mais de 3% da última da Mesa, não entra
+      // a cotação ao vivo vem de um serviço gratuito: se fugir mais de 3% da última da Mesa, só entra confirmada
       var v = conferir(r[2], d), ref = d && d.cotacao && (d.cotacao.valor || d.cotacao.fechamentoAnterior);
       // 09/12 (Diego: o app dele ficou em "Atualizado às 17h00", o fechamento da véspera): quando a AwesomeAPI
       // não responde (o serviço gratuito recusa o celular que consulta demais), a cotação vem do último ponto
@@ -108,7 +121,7 @@
       if (v) v.atrasoMin = v.fonte === 'Dólar à vista' ? 1 : 5;
       // 13/12 (auditoria): sem as duas fontes, fica a última taxa ao vivo de HOJE guardada no aparelho (com o horário
       // dela), em vez de voltar ao ponto da edição de horas atrás. O alerta só dispara com taxa de até 15 min.
-      if (!v) { var g = ler('spot-viva'); if (g && g.data === hojeBR() && g.valor > 1 && !(ref && Math.abs(g.valor / ref - 1) > 0.03)) { v = g; v.atrasoMin = null; } }
+      if (!v) { var g = ler('spot-viva'); if (g && g.data === hojeBR() && g.valor > 1 && aceita(g.valor, ref, confirmam(g, ref))) { v = g; v.atrasoMin = null; } }
       return { d: d, dg: dg, viva: v };
     }).catch(function () { return { d: ultimo.d, dg: ultimo.dg, viva: null }; });
   }
@@ -120,7 +133,7 @@
     // e o alerta de preço podia disparar (e sumir) com um valor de horas atrás
     window.SPOT_VIVA = x.viva || null;
     window.__diego = x.dg || null;
-    var s = document.createElement('script'); s.src = 'painel.js?v=144';
+    var s = document.createElement('script'); s.src = 'painel.js?v=145';
     s.onload = function () { carregado = true; if (x.d) SpotDados.injetar(x.d, x.dg || null, x.viva); if (pendente) { var y = pendente; pendente = null; entregar(y); } };
     document.body.appendChild(s);
   }

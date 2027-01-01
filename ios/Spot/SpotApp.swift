@@ -40,6 +40,7 @@ struct Raiz: View {
                 let m = Moldura.calcular(g.size)
                 TelaWeb(nav: nav, zoom: m.zoom, largura: m.largura)
                     .frame(width: m.largura, height: g.size.height)
+                    .overlay(alignment: .topLeading) { BarraVidro(barra: nav.barra, nav: nav) }
                     .frame(maxWidth: .infinity)
             }
             // deitado, a página vai até as beiradas (as cotações passam na largura toda); em pé nada muda
@@ -51,7 +52,7 @@ struct Raiz: View {
         }
         .onAppear { nav.iniciar() }
         .onChange(of: fase) { _, f in if f == .active { nav.voltouParaATela() } }
-        .task { await Ensaio.rodarSePedido(); await Ensaio.avisosSePedido(); await Ensaio.medirPeSePedido() }
+        .task { await Ensaio.rodarSePedido(); await Ensaio.avisosSePedido(); await Ensaio.medirPeSePedido(); await Ensaio.barraSePedido() }
     }
 }
 

@@ -48,6 +48,8 @@ final class Navegador: NSObject, ObservableObject {
         ateABorda = v
         ajustarMolde(zoom: zoomAtual, largura: larguraAtual)
     }
+    // 31/12 (Diego: "não tenho a mesma sensação de Liquid Glass de outros app"): a barra do rodapé é a peça da Apple no iOS 26+
+    let barra = EstadoBarra()
     let web: WKWebView
     private var iniciou = false
     private var saiuEm = Date()
@@ -189,7 +191,7 @@ final class Navegador: NSObject, ObservableObject {
 
     // ------------------------------------------------------------ ponte com a página
     static let ponteJS = """
-    window.SPOT_NATIVO = { plataforma: 'ios', versao: '\(Navegador.versao)', camera: true, relogio: true };
+    window.SPOT_NATIVO = { plataforma: 'ios', versao: '\(Navegador.versao)', camera: true, relogio: true, barra: \(EstadoBarra.temVidro) };
     (function () {
       var n = 0, esp = {};
       window.__spotResposta = function (id, r) { var f = esp[id]; delete esp[id]; if (f) f(r); };
@@ -198,6 +200,7 @@ final class Navegador: NSObject, ObservableObject {
         return new Promise(function (ok) { var id = ++n; esp[id] = ok; var m = {}; for (var k in (dados || {})) m[k] = dados[k]; m.acao = acao; m.id = id; mandar(m); });
       } };
       function b64(f) { return new Promise(function (ok) { var r = new FileReader(); r.onload = function () { ok(String(r.result).split(',')[1] || ''); }; r.onerror = function () { ok(''); }; r.readAsDataURL(f); }); }
+      mandar({ acao: 'barra', v: false }); // página nova: a barra da Apple só volta quando ela pedir
       navigator.share = function (d) {
         d = d || {}; var fs = d.files || [];
         return Promise.all(fs.map(function (f) { return b64(f).then(function (x) { return { nome: f.name || 'spot', tipo: f.type || '', dados: x }; }); }))
@@ -266,6 +269,11 @@ final class Navegador: NSObject, ObservableObject {
             responder(["ok": true])
         case "borda":
             irAteABorda((m["pode"] as? Bool) ?? false)
+            responder(["ok": true])
+        case "barra-pecas":
+            responder(["ok": barra.receberPecas(m)])
+        case "barra":
+            barra.receber(m)
             responder(["ok": true])
         case "lembrete":
             // 17/12 (Diego): o relógio da checklist marca um aviso no próprio iPhone (chega com o app fechado)

@@ -123,6 +123,42 @@ enum Ensaio {
         #endif
     }
 
+    /// 31/12 (vidro da Apple): "-ensaioBarra YES" passeia pelas telas, para as fotos de .github/workflows/barra-iphone.yml, e escreve em
+    /// Documents/barra.json o que a página pediu e onde cada parte da barra parou no aparelho.
+    @MainActor
+    static func barraSePedido() async {
+        #if DEBUG
+        guard UserDefaults.standard.bool(forKey: "ensaioBarra"), let pasta = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return }
+        let n = Navegador.compartilhado, w = n.web
+        var saida: [String: Any] = [:]
+        func js(_ s: String) async -> String { ((try? await w.callAsyncJavaScript(s, contentWorld: .page)) as? String) ?? "sem resposta" }
+        func passo(_ nome: String, _ s: String) async {
+            _ = await js(s); try? await Task.sleep(for: .seconds(3))
+            saida[nome] = ["visivel": n.barra.visivel, "marcada": n.barra.marcada, "pagina": await js("return JSON.stringify(window.SpotBarra ? { ...SpotBarra.estado(), some: getComputedStyle(document.querySelector('#ag5').shadowRoot.querySelector('#nvc')).opacity } : 0)")]
+            if nome == "agora" { saida["partes"] = partes(w.window) }
+            try? JSONSerialization.data(withJSONObject: saida, options: [.sortedKeys]).write(to: pasta.appendingPathComponent("barra.json"))
+            try? nome.write(to: pasta.appendingPathComponent("passo.txt"), atomically: true, encoding: .utf8)
+            // espera a foto: a máquina do GitHub escreve o nome do passo quando terminou
+            for _ in 0..<60 { if (try? String(contentsOf: pasta.appendingPathComponent("foi.txt"), encoding: .utf8))?.contains(nome) == true { break }; try? await Task.sleep(for: .seconds(1)) }
+        }
+        func partes(_ j: UIWindow?) -> [String] {
+            func acha(_ v: UIView) -> UITabBar? { (v as? UITabBar) ?? v.subviews.lazy.compactMap(acha).first }
+            guard let j, let t = acha(j) else { return [] }
+            var l: [String] = []
+            func anda(_ v: UIView, _ f: Int) { let q = v.convert(v.bounds, to: nil); l.append(String(repeating: " ", count: f) + "\(type(of: v)) \(Int(q.minX)),\(Int(q.minY)) \(Int(q.width))x\(Int(q.height))"); if f < 5 { v.subviews.forEach { anda($0, f + 1) } } }
+            anda(t, 0); return l
+        }
+        try? await Task.sleep(for: .seconds(20))
+        let r = "const s=document.querySelector('#ag5').shadowRoot;"
+        let rola = "const a=[...s.querySelectorAll('*')].filter(e=>e.scrollHeight>e.clientHeight+60&&e.clientHeight>400&&/auto|scroll/.test(getComputedStyle(e).overflowY));a.forEach(e=>e.scrollTop=PX);"
+        await passo("agora", "return ''")
+        await passo("noticias", r + "s.querySelector('#nvc [data-aba=\"1\"]').click();await new Promise(f=>setTimeout(f,900));" + rola.replacingOccurrences(of: "PX", with: "150"))
+        await passo("agenda", r + "s.querySelector('#nvc [data-aba=\"2\"]').click();await new Promise(f=>setTimeout(f,900));" + rola.replacingOccurrences(of: "PX", with: "230"))
+        await passo("mesa", r + "s.querySelector('#nvc [data-aba=\"4\"]').click()")
+        await passo("folha", r + "s.querySelector('#nvc [data-aba=\"0\"]').click();await new Promise(f=>setTimeout(f,900));[...s.querySelectorAll('#cl button')].find(b=>b.textContent.trim().endsWith('Mudar')).click()")
+        #endif
+    }
+
     /// 31/12 (Diego marcou o aviso do Ano-Novo e ele não chegou): prova de verdade no simulador (.github/workflows/avisos-iphone.yml).
     /// "-avisoTeste 2027-01-04": marca pela mesma ponte da página o aviso das 9h desse dia. "-avisoConfere YES": diz o que chegou.
     @MainActor

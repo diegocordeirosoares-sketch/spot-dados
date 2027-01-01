@@ -3158,7 +3158,7 @@
       '<button class="folha-ok" type="button" id="alerta-criar">' + (ed ? 'Salvar alerta' : 'Criar aviso de preço') + '</button>' +
       (ed ? '<button class="folha-leve al-tirar" type="button" data-tirar-alerta="' + editar + '">Tirar este alerta</button>' : '') +
       // 16/12: a nota só promete o aviso com o app fechado quando ele está ligado (antes prometia com os avisos desligados)
-      '<p class="folha-nota">' + (A && A.situacao() === 'pode' ? (A.ligado() ? 'Com o app fechado, o aviso chega em até 5 minutos, nos dias úteis das 9h às 18h30.' : 'Ao criar, peço sua licença para avisar também com o app fechado (em até 5 minutos, nos dias úteis das 9h às 18h30).') : 'O $pot avisa com o app aberto ou quando você volta para ele.') + '</p></div>' +
+      '<p class="folha-nota">' + (A && A.situacao() === 'pode' ? (A.ligado() ? 'Com o app fechado, o aviso chega em cerca de 1 minuto, nos dias úteis das 9h às 18h30.' : 'Ao criar, peço sua licença para avisar também com o app fechado (em cerca de 1 minuto, nos dias úteis das 9h às 18h30).') : 'O $pot avisa com o app aberto ou quando você volta para ele.') + '</p></div>' +
       (histAlertas().length ? '<div class="ilha">' + histHTML() + '</div>' : ''), true, 'clara');
     spotVivo(f.querySelector('.fc-spot svg'), 'fa-');
     marcarAlertas(true);
