@@ -1,0 +1,6 @@
+Test Case '-[EnsaioTeclado.Teclado testAntes]' started.
+/Users/runner/work/spot-dados/spot-dados/ios/EnsaioTeclado/Teclado.swift:9: error: -[EnsaioTeclado.Teclado testAntes] : failed - não achei Gastos
+Test Case '-[EnsaioTeclado.Teclado testAntes]' failed (103.705 seconds).
+Test Case '-[EnsaioTeclado.Teclado testDepois]' started.
+/Users/runner/work/spot-dados/spot-dados/ios/EnsaioTeclado/Teclado.swift:9: error: -[EnsaioTeclado.Teclado testDepois] : failed - não achei Gastos
+Test Case '-[EnsaioTeclado.Teclado testDepois]' failed (57.338 seconds).

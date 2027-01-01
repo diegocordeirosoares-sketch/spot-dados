@@ -1,0 +1,200 @@
+ARVORE Attributes: Application, 0x108060a00, pid: 17055, label: 'Spot'
+Element subtree:
+ →Application, 0x108060a00, pid: 17055, label: 'Spot'
+    Window (Main), 0x108060b40, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x108060c80, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x108060dc0, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x108060f00, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x108061040, {{0.0, 0.0}, {402.0, 874.0}}
+              WebView, 0x108061180, {{0.0, 62.0}, {402.0, 812.0}}
+                WebView, 0x1080612c0, {{0.0, 62.0}, {402.0, 812.0}}
+                  WebView, 0x108061400, {{0.0, 62.0}, {402.0, 812.0}}
+                    Other, 0x108061540, {{0.0, 0.0}, {402.0, 812.0}}
+                      Other, 0x108061680, {{0.0, 0.0}, {402.0, 812.0}}
+                        Other, 0x1080617c0, {{0.0, 62.0}, {402.0, 812.0}}
+                          Other, 0x108061900, {{0.0, 62.0}, {402.0, 812.0}}, label: 'Spot · Expectativa do dólar', Focused
+                            Other, 0x108061a40, {{0.0, 62.0}, {402.0, 812.0}}, Focused
+                              Other, 0x108061b80, {{0.0, 62.0}, {402.0, 52.0}}, label: 'banner', Focused
+                                Other, 0x108061cc0, {{20.0, 71.0}, {62.0, 34.0}}, label: 'Plano', value: 1, Focused
+                                  StaticText, 0x108061e00, {{20.0, 71.0}, {62.0, 34.0}}, label: 'Plano', value: Plano, Focused
+                                Button, 0x108061f40, {{330.0, 65.0}, {54.0, 47.0}}, label: 'Dólar a R$ 5,716. Abrir o gráfico', Focused
+                              Other, 0x108062080, {{20.0, 118.0}, {362.0, 182.0}}, Focused
+                                StaticText, 0x1080621c0, {{20.0, 118.0}, {265.0, 21.0}}, label: 'Viagem, segunda, 12 de abril de 2027', value: Viagem, segunda, 1..., Focused
+                                StaticText, 0x108062300, {{20.0, 157.0}, {46.0, 34.0}}, label: 'US$', value: US$, Focused
+                                StaticText, 0x108062440, {{73.0, 136.0}, {140.0, 61.0}}, label: '10.000', value: 10.000, Focused
+                                Other, 0x108062580, {{20.0, 193.0}, {362.0, 21.0}}, Focused
+                                  StaticText, 0x1080626c0, {{20.0, 193.0}, {256.0, 21.0}}, label: 'Hoje custariam R$ 57.160, sem o IOF.', value: Hoje custariam R$ ..., Focused
+                                Image, 0x108062800, {{20.0, 237.0}, {362.0, 4.0}}, label: '0% na mão', Focused
+                                Button, 0x108062940, {{20.0, 256.0}, {362.0, 44.0}}, label: '101 dias até a viagem, 68 úteis Mudar', Focused
+                              Other, 0x108062a80, {{20.0, 315.0}, {362.0, 142.0}}, Focused
+                                Other, 0x108062bc0, {{20.0, 315.0}, {362.0, 142.0}}, label: 'Partes do plano', Focused
+                                  Other, 0x108062d00, {{26.0, 327.0}, {117.0, 116.0}}, label: 'Checklist 1 de 8 pronto', Focused
+                                  Other, 0x108062e40, {{142.0, 327.0}, {118.0, 116.0}}, label: 'Meus dólares Em 4 vezes', Focused
+                                  Other, 0x108062f80, {{259.0, 327.0}, {117.0, 116.0}}, label: 'Gastos Planejar', Focused
+                              Other, 0x1080630c0, {{20.0, 478.0}, {362.0, 224.0}}, Focused
+                                Button, 0x108063200, {{36.0, 478.0}, {330.0, 72.0}}, label: 'Datas até a viagem 2 feriados no Brasil e 6 decisões de juros', Focused
+                                StaticText, 0x108063340, {{84.0, 557.0}, {205.0, 23.0}}, label: 'Cada centavo muda R$ 100', value: Cada centavo muda ..., Focused
+                                StaticText, 0x108063480, {{84.0, 579.0}, {213.0, 20.0}}, label: 'Quanto o dólar mexe no seu valor', value: Quanto o dólar mex..., Focused
+                                Button, 0x1080635c0, {{36.0, 605.0}, {330.0, 52.0}}, label: 'Falar com a Mesa', Focused
+                                Other, 0x108063700, {{20.0, 672.0}, {362.0, 30.0}}, Focused
+                                  StaticText, 0x108063840, {{71.0, 672.0}, {260.0, 30.0}}, label: 'Conteúdo informativo. Não constitui recomendação de investimento. O app não negocia ativos.', value: Conteúdo informati..., Focused
+                              Other, 0x108063980, {{0.0, 62.0}, {402.0, 812.0}}, Focused
+                              Other, 0x108063ac0, {{183.0, -14.0}, {36.0, 24.0}}, label: 'application status', Focused
+                  Other, 0x108063c00, {{369.0, 90.0}, {30.0, 722.0}}, label: 'Barra de rolagem vertical, 1 página', value: 0%
+                    Other, 0x108063d40, {{396.0, 127.0}, {3.0, 688.0}}
+                  Other, 0x108063e80, {{62.0, 841.0}, {278.0, 30.0}}, label: 'Barra de rolagem horizontal, 1 página', value: 0%
+                    Other, 0x10809c000, {{59.0, 868.0}, {284.0, 3.0}}
+                  Other, 0x10809c140, {{369.0, 90.0}, {30.0, 722.0}}, label: 'Barra de rolagem vertical, 1 página', value: 0%
+                    Other, 0x10809c280, {{396.0, 127.0}, {3.0, 688.0}}
+                  Other, 0x10809c3c0, {{62.0, 841.0}, {278.0, 30.0}}, label: 'Barra de rolagem horizontal, 1 página', value: 0%
+                    Other, 0x10809c500, {{59.0, 868.0}, {284.0, 3.0}}
+              Other, 0x10809c640, {{20.0, 789.0}, {270.0, 64.0}}
+                TabBar, 0x10809c780, {{-1.0, 789.0}, {312.0, 85.0}}, label: 'Barra de Abas'
+                  Other, 0x10809c8c0, {{20.0, 789.0}, {270.0, 64.0}}
+                    Other, 0x10809ca00, {{20.0, 789.0}, {68.4, 56.0}}
+                    Other, 0x10809cb40, {{20.0, 789.0}, {270.0, 64.0}}
+                      Button, 0x10809cc80, {{24.0, 793.0}, {68.4, 56.0}}, label: 'Agora'
+                      Button, 0x10809cdc0, {{72.4, 793.0}, {68.4, 56.0}}, label: 'Notícias'
+                      Button, 0x10809cf00, {{120.8, 793.0}, {68.4, 56.0}}, label: 'Mesa'
+                      Button, 0x10809d040, {{169.2, 793.0}, {68.4, 56.0}}, label: 'Agenda'
+                      Button, 0x10809d180, {{217.6, 793.0}, {68.4, 56.0}}, label: 'Plano', Selected
+                    Other, 0x10809d2c0, {{20.0, 789.0}, {270.0, 64.0}}
+                      Other, 0x10809d400, {{20.0, 789.0}, {270.0, 64.0}}
+                        Other, 0x10809d540, {{20.0, 789.0}, {270.0, 64.0}}
+                          Other, 0x10809d680, {{20.0, 789.0}, {270.0, 64.0}}
+                            Other, 0x10809d7c0, {{20.0, 789.0}, {270.0, 64.0}}
+                              Other, 0x10809d900, {{20.0, 789.0}, {270.0, 64.0}}
+                          Other, 0x10809da40, {{20.0, 789.0}, {270.0, 64.0}}
+                            Other, 0x10809db80, {{20.0, 789.0}, {270.0, 64.0}}
+                    Other, 0x10809dcc0, {{217.6, 793.0}, {68.4, 56.0}}
+                      Other, 0x10809de00, {{217.6, 793.0}, {68.3, 56.0}}
+                        Other, 0x10809df40, {{217.6, 793.0}, {68.3, 56.0}}
+                        Other, 0x10809e080, {{217.6, 793.0}, {68.3, 56.0}}
+                          Other, 0x10809e1c0, {{217.6, 793.0}, {68.3, 56.0}}
+                            Other, 0x10809e300, {{217.6, 793.0}, {68.3, 56.0}}
+                              Other, 0x10809e440, {{217.6, 793.0}, {68.3, 56.0}}
+                            Other, 0x10809e580, {{217.6, 793.0}, {68.3, 56.0}}
+                          Other, 0x10809e6c0, {{217.6, 793.0}, {68.3, 56.0}}
+              Button, 0x10809e800, {{298.0, 788.0}, {84.0, 65.0}}, label: 'Fechamento: ouvir e ler, ainda não aberto'
+                Image, 0x10809e940, {{328.0, 800.0}, {24.0, 24.0}}
+                StaticText, 0x10809ea80, {{307.0, 826.8}, {66.0, 15.3}}, label: 'Fechamento'
+Path to element:
+ →Application, 0x108060a00, pid: 17055, label: 'Spot'
+Query chain:
+ →Find: Target Application 'br.com.mesadecambio.spot'
+  Output: {
+    Application, 0x10809ebc0, pid: 17055, label: 'Spot'
+  }
+
+/Users/runner/work/spot-dados/spot-dados/ios/EnsaioTeclado/Teclado.swift:9: error: -[EnsaioTeclado.Teclado testAntes] : failed - não achei Gastos
+    t =   103.11s Tear Down
+Test Case '-[EnsaioTeclado.Teclado testAntes]' failed (103.705 seconds).
+Test Case '-[EnsaioTeclado.Teclado testDepois]' started.
+    t =     0.00s Start Test at 2027-01-01 22:55:51.103
+    t =     0.11s Set Up
+    t =     0.11s Open br.com.mesadecambio.spot
+    t =     0.11s     Launch br.com.mesadecambio.spot
+    t =     0.11s         Terminate br.com.mesadecambio.spot:17055
+2027-01-01 22:55:52.909 xcodebuild[2835:14549] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-01 22:55:52.909 xcodebuild[2835:14549] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     3.98s         Setting up automation session
+    t =     7.26s         Wait for br.com.mesadecambio.spot to idle
+    t =    27.22s Waiting 20.0s for Any (First Match) to exist
+    t =    28.27s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    28.27s         Checking existence of `Any (First Match)`
+    t =    28.59s Find the Any (First Match)
+    t =    29.94s Tap "Plano" Button
+    t =    29.94s     Wait for br.com.mesadecambio.spot to idle
+    t =    30.12s     Find the "Plano" Button
+    t =    30.41s     Check for interrupting elements affecting "Plano" Button
+    t =    30.62s     Synthesize event
+    t =    31.04s     Wait for br.com.mesadecambio.spot to idle
+    t =    34.99s Added attachment named 'depois-plano'
+    t =    35.00s Waiting 20.0s for Any (First Match) to exist
+    t =    36.07s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    36.07s         Checking existence of `Any (First Match)`
+    t =    36.51s         Capturing element debug description
+    t =    37.04s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    37.04s         Checking existence of `Any (First Match)`
+    t =    37.44s         Capturing element debug description
+    t =    38.07s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    38.08s         Checking existence of `Any (First Match)`
+    t =    38.34s         Capturing element debug description
+    t =    39.09s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    39.09s         Checking existence of `Any (First Match)`
+    t =    39.32s         Capturing element debug description
+    t =    40.05s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    40.05s         Checking existence of `Any (First Match)`
+    t =    40.23s         Capturing element debug description
+    t =    41.01s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    41.01s         Checking existence of `Any (First Match)`
+    t =    41.25s         Capturing element debug description
+    t =    42.00s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    42.00s         Checking existence of `Any (First Match)`
+    t =    42.13s         Capturing element debug description
+    t =    43.08s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    43.09s         Checking existence of `Any (First Match)`
+    t =    43.28s         Capturing element debug description
+    t =    44.00s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    44.00s         Checking existence of `Any (First Match)`
+    t =    44.12s         Capturing element debug description
+    t =    45.01s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    45.02s         Checking existence of `Any (First Match)`
+    t =    45.15s         Capturing element debug description
+    t =    46.09s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    46.09s         Checking existence of `Any (First Match)`
+    t =    46.27s         Capturing element debug description
+    t =    47.01s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    47.01s         Checking existence of `Any (First Match)`
+    t =    47.17s         Capturing element debug description
+    t =    48.00s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    48.00s         Checking existence of `Any (First Match)`
+--
+ARVORE Attributes: Application, 0x115afc140, pid: 19538, label: 'Spot'
+Element subtree:
+ →Application, 0x115afc140, pid: 19538, label: 'Spot'
+    Window (Main), 0x115afc280, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x115afc3c0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x115afc500, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x115afc640, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x115afc780, {{0.0, 0.0}, {402.0, 874.0}}
+              WebView, 0x115afc8c0, {{0.0, 62.0}, {402.0, 812.0}}
+                WebView, 0x115afca00, {{0.0, 62.0}, {402.0, 812.0}}
+                  WebView, 0x115afcb40, {{0.0, 62.0}, {402.0, 812.0}}
+                    Other, 0x115afcc80, {{0.0, 0.0}, {402.0, 812.0}}
+                      Other, 0x115afcdc0, {{0.0, 0.0}, {402.0, 812.0}}
+                        Other, 0x115afcf00, {{0.0, 62.0}, {402.0, 812.0}}
+                          Other, 0x115afd040, {{0.0, 62.0}, {402.0, 812.0}}, label: 'Spot · Expectativa do dólar', Focused
+                            Other, 0x115afd180, {{0.0, 62.0}, {402.0, 812.0}}, Focused
+                              Other, 0x115afd2c0, {{0.0, 62.0}, {402.0, 52.0}}, label: 'banner', Focused
+                                Other, 0x115afd400, {{20.0, 71.0}, {62.0, 34.0}}, label: 'Plano', value: 1, Focused
+                                  StaticText, 0x115afd540, {{20.0, 71.0}, {62.0, 34.0}}, label: 'Plano', value: Plano, Focused
+                                Button, 0x115afd680, {{330.0, 65.0}, {54.0, 47.0}}, label: 'Dólar a R$ 5,716. Abrir o gráfico', Focused
+                              Other, 0x115afd7c0, {{20.0, 118.0}, {362.0, 182.0}}, Focused
+                                StaticText, 0x115afd900, {{20.0, 118.0}, {265.0, 21.0}}, label: 'Viagem, segunda, 12 de abril de 2027', value: Viagem, segunda, 1..., Focused
+                                StaticText, 0x115afda40, {{20.0, 157.0}, {46.0, 34.0}}, label: 'US$', value: US$, Focused
+                                StaticText, 0x115afdb80, {{73.0, 136.0}, {140.0, 61.0}}, label: '10.000', value: 10.000, Focused
+                                Other, 0x115afdcc0, {{20.0, 193.0}, {362.0, 21.0}}, Focused
+                                  StaticText, 0x115afde00, {{20.0, 193.0}, {256.0, 21.0}}, label: 'Hoje custariam R$ 57.160, sem o IOF.', value: Hoje custariam R$ ..., Focused
+                                Image, 0x115afdf40, {{20.0, 237.0}, {362.0, 4.0}}, label: '0% na mão', Focused
+                                Button, 0x115afe080, {{20.0, 256.0}, {362.0, 44.0}}, label: '101 dias até a viagem, 68 úteis Mudar', Focused
+                              Other, 0x115afe1c0, {{20.0, 315.0}, {362.0, 142.0}}, Focused
+                                Other, 0x115afe300, {{20.0, 315.0}, {362.0, 142.0}}, label: 'Partes do plano', Focused
+                                  Other, 0x115afe440, {{26.0, 327.0}, {117.0, 116.0}}, label: 'Checklist 1 de 8 pronto', Focused
+                                  Other, 0x115afe580, {{142.0, 327.0}, {118.0, 116.0}}, label: 'Meus dólares Em 4 vezes', Focused
+                                  Other, 0x115afe6c0, {{259.0, 327.0}, {117.0, 116.0}}, label: 'Gastos Planejar', Focused
+                              Other, 0x115afe800, {{20.0, 478.0}, {362.0, 224.0}}, Focused
+                                Button, 0x115afe940, {{36.0, 478.0}, {330.0, 72.0}}, label: 'Datas até a viagem 2 feriados no Brasil e 6 decisões de juros', Focused
+                                StaticText, 0x115afea80, {{84.0, 557.0}, {205.0, 23.0}}, label: 'Cada centavo muda R$ 100', value: Cada centavo muda ..., Focused
+                                StaticText, 0x115afebc0, {{84.0, 579.0}, {213.0, 20.0}}, label: 'Quanto o dólar mexe no seu valor', value: Quanto o dólar mex..., Focused
+                                Button, 0x115afed00, {{36.0, 605.0}, {330.0, 52.0}}, label: 'Falar com a Mesa', Focused
+                                Other, 0x115afee40, {{20.0, 672.0}, {362.0, 30.0}}, Focused
+                                  StaticText, 0x115afef80, {{71.0, 672.0}, {260.0, 30.0}}, label: 'Conteúdo informativo. Não constitui recomendação de investimento. O app não negocia ativos.', value: Conteúdo informati..., Focused
+                              Other, 0x115aff0c0, {{0.0, 62.0}, {402.0, 812.0}}, Focused
+                              Other, 0x115aff200, {{183.0, -14.0}, {36.0, 24.0}}, label: 'application status', Focused
+                  Other, 0x115aff340, {{369.0, 90.0}, {30.0, 722.0}}, label: 'Barra de rolagem vertical, 1 página', value: 0%
+                    Other, 0x115aff480, {{396.0, 127.0}, {3.0, 688.0}}
+                  Other, 0x115aff5c0, {{62.0, 841.0}, {278.0, 30.0}}, label: 'Barra de rolagem horizontal, 1 página', value: 0%
+                    Other, 0x115aff700, {{59.0, 868.0}, {284.0, 3.0}}
+                  Other, 0x115aff840, {{369.0, 90.0}, {30.0, 722.0}}, label: 'Barra de rolagem vertical, 1 página', value: 0%
+                    Other, 0x115aff980, {{396.0, 127.0}, {3.0, 688.0}}
