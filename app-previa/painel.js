@@ -4875,7 +4875,7 @@
   function emClaro() { return document.documentElement.classList.contains('claro') && !!window.SpotClaro; }
   function qiC(k) { return SpotClaro.qi(k); }
   function altoC(o) { // o: t título, vo voltar, dir o que fica ao lado do título, seg embaixo dele, foto, r rótulo, a frase grande, h manchete, p texto, b botões
-    return '<div class="pc-gv' + (o.foto ? ' im' : '') + '" aria-hidden="true">' + SpotClaro.LINHAS(430, 640) + (o.foto ? '<i style="background-image:url(&quot;' + esc(o.foto) + '&quot;)"></i>' : '') + '</div>' +
+    return '<div class="pc-gv' + (o.foto ? ' im' : '') + '" aria-hidden="true">' + SpotClaro.LINHAS(Math.max(430, innerWidth), 640) + (o.foto ? '<i style="background-image:url(&quot;' + esc(o.foto) + '&quot;)"></i>' : '') + '</div>' +
       '<header class="pc-cab">' + (o.vo ? '<button type="button" class="n-vt" data-sub-volta aria-label="Voltar">' + SpotClaro.k('vo', 28) + '</button>' : '') + '<h1>' + o.t + '</h1>' + (o.dir || '') + '<span class="pc-sp" id="pc-sp"></span></header>' + (o.seg || '') +
       (o.h ? '<section class="pc-nt' + (o.foto ? ' im' : '') + '"><i class="rib" aria-hidden="true"></i>' + (o.r ? '<small>' + o.r + '</small>' : '') + (o.a ? '<b class="a">' + o.a + '</b>' : '') + '<h2' + (o.h.replace(/<[^>]+>/g, '').length > 64 ? ' class="lg"' : '') + '>' + o.h + '</h2>' + (o.v || '') + (o.p ? '<p>' + o.p + '</p>' : '') + (o.b ? '<div class="pc-bts">' + o.b + '</div>' : '') + '</section>' : '');
   }
@@ -5027,7 +5027,7 @@
   }
   function folhinhaC(iso) { return '<span class="pc-fl"><small>' + 'jan fev mar abr mai jun jul ago set out nov dez'.split(' ')[+iso.slice(5, 7) - 1] + '</small><b>' + +iso.slice(8) + '</b><i>' + diaSemana(iso) + '</i></span>'; }
   function renderAgendaC(d) {
-    var p = $('#p-vem'), c = !!estado.agCal; document.body.classList.toggle('ag-cal', c && estado.aba === 'vem');
+    var p = $('#p-vem'), c = !!estado.agCal && !document.documentElement.classList.contains('lg'); document.body.classList.toggle('ag-cal', c && estado.aba === 'vem');
     var seg = '<div class="n-cht"><div class="n-seg" role="tablist" aria-label="Agenda">' + ['Próximos', 'Calendário'].map(function (t, i) { return '<button type="button" role="tab" data-ag-cal="' + i + '" aria-selected="' + (c === !!i) + '">' + t + '</button>'; }).join('') + '</div>' + (!c && textoAgendaN() ? '<button type="button" class="n-env" data-ag-enviar aria-label="Enviar a agenda de hoje">' + SpotClaro.k('env', 22) + '</button>' : '') + '</div>';
     if (c) {
       var oc = ponteAg5.opcCal && ponteAg5.opcCal(), kc = oc && 'c' + oc.hoje + '|' + (estado.agCalV || 0); if (!oc || (p.querySelector('.n-cal') && p.dataset.cal === kc)) return;
@@ -5039,11 +5039,19 @@
       var sm = a.querySelector('small'), k = (a.dataset.ag3St || '').replace(/^ev:/, ''), e = (d.agenda || []).filter(function (y) { return String(y.id) === k; })[0], ft = null;
       try { ft = e && (fotoDoAssunto(e.titulo, e.pais) || fotoBanco(tipoDoDado((e.tipo || '') + ' ' + semEmoji(e.titulo || ''), e.pais || ''), hojeData(d) + ':' + e.id)); } catch (z) {} o.foto = ft && ft.url || 'imagens/banco/fechamento/02.jpg';
       o.r = sm.innerHTML; o.h = a.querySelector('strong').innerHTML; o.p = a.querySelector('p') ? a.querySelector('p').innerHTML : '';
-      var liga = a.dataset.ag3St ? 'data-ag3-st="' + esc(a.dataset.ag3St) + '" data-ag3-ag="1"' : a.dataset.agDia ? 'data-ag-dia="' + a.dataset.agDia + '"' : ''; if (liga) o.b = btC('', a.dataset.agDia ? 'Ver no calendário' : 'Saber mais', liga, 'ca');
+      var liga = a.dataset.ag3St ? 'data-ag3-st="' + esc(a.dataset.ag3St) + '" data-ag3-ag="1"' : a.dataset.agDia ? 'data-ag-dia="' + a.dataset.agDia + '"' : ''; if (liga && !(a.dataset.agDia && document.documentElement.classList.contains('lg'))) o.b = btC('', a.dataset.agDia ? 'Ver no calendário' : 'Saber mais', liga, 'ca');
       a.remove();
     } else { o.h = 'Nada marcado por enquanto'; o.p = 'As próximas datas aparecem aqui assim que saem.'; }
     if (f) { var fe = SpotOrdem.feriadoPerto(F.dataISO(agoraRef(d).toISOString())), t = f.querySelectorAll('.n-t>*'); q = '<section class="pc-q li"><button type="button" class="n-li pc-fer" data-ag-dia="' + fe.ini + '">' + folhinhaC(fe.ini) + '<span class="n-t"><b>' + t[1].innerHTML + '</b><small>' + (fe.hoje ? 'Hoje é feriado. ' : '') + t[2].innerHTML + '</small></span>' + bansN(fe.paises) + '</button></section>'; f.remove(); }
     semZeroC(x); x.querySelectorAll('.n-i>svg.n-ic').forEach(function (g) { g.outerHTML = qiC(g.closest('.n-li').textContent.indexOf('Fechamento') >= 0 ? 'rel' : 'agenda'); });
+    // telas grandes: o que vem à esquerda e o calendário aberto à direita, sem a chave. Ele não é refeito a cada cotação nova
+    if (document.documentElement.classList.contains('lg')) {
+      var oc2 = ponteAg5.opcCal && ponteAg5.opcCal(), kc2 = oc2 && 'c' + oc2.hoje + '|' + (estado.agCalV || 0), cal2 = p.dataset.cal === kc2 && p.querySelector('.n-cal');
+      o.seg = ''; if (textoAgendaN()) o.dir = '<button type="button" class="n-env lg-env" data-ag-enviar aria-label="Enviar a agenda de hoje">' + SpotClaro.k('env', 22) + '</button>'; var partes = altoC(o).split('<section class="pc-nt');
+      telaC(p, partes[0] + '<div class="lg-dois"><div class="lg-col">' + (partes[1] ? '<section class="pc-nt' + partes[1] : '') + blocoAviso(d) + q + quadrosC(x.innerHTML) + '</div><div class="lg-cal"></div></div>' + LEG_C()); var lugar = p.querySelector('.lg-cal');
+      if (oc2 && lugar) { if (!cal2) { cal2 = document.createElement('div'); cal2.className = 'n-cal'; lugar.appendChild(cal2); SpotCalendario.folha(cal2, oc2); p.dataset.cal = kc2; } else lugar.appendChild(cal2); }
+      return;
+    }
     telaC(p, altoC(o) + blocoAviso(d) + q + quadrosC(x.innerHTML) + LEG_C());
   }
   // nomes que qualquer pessoa entende, no lugar das siglas

@@ -96,8 +96,17 @@ ${x ? `<div class="le"><i style="background-image:url('${limpo(x.foto)}')"></i><
     };
     // o desenho pode chegar depois da primeira pintura, e a janela do Mac muda de tamanho: o gráfico acompanha
     const ro = new ResizeObserver(() => { cabe(); graf(); });
+    // 01/01/2027: com o layout novo ligado, a tela larga usa as mesmas telas claras do celular, e só a distribuição muda (lib/claro.css, "telas grandes")
+    let roupa = '';
+    const veste = k => {
+      const lg = k && k !== 'duofora' ? k : ''; if (lg === roupa) return false; roupa = lg;
+      [casca, document.documentElement].forEach(e => { e.classList.toggle('lg', !!lg); e.classList.toggle('lg-lado', /^(mac|ipadl|duol)$/.test(lg)); e.classList.toggle('lg-mac', lg === 'mac'); e.classList.toggle('lg-duol', lg === 'duol'); });
+      return true;
+    };
     const arruma = () => {
-      const n = modo(); if (n === m) { graf(); return; }
+      const real = modo(), novo = !!(window.SpotClaro && SpotClaro.quer()), n = novo ? '' : real;
+      if (veste(novo ? real : '') && n === m) { o.mudou(false); return; }
+      if (n === m) { graf(); return; }
       const de = m; m = n; const larga = !!m && m !== 'duofora';
       casca.classList.toggle('larga', larga); casca.classList.toggle('fora', m === 'duofora'); el.hidden = !larga;
       if (!larga) { const pl = $('plano'), app = raiz.querySelector('.app'); if (pl.parentNode !== app) app.insertBefore(pl, $('fl2')); T.innerHTML = ''; } else pinta();
