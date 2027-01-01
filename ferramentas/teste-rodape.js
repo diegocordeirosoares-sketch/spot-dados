@@ -10,7 +10,8 @@ const ultima = p => p.evaluate(() => { const s = document.querySelector('#ag5').
   const topo = s.querySelector('#nvc .tb').getBoundingClientRect().top; let f = 0; const anda = r => { const w = document.createTreeWalker(r, 4); for (let n; (n = w.nextNode());) { if (!n.data.trim() || n.parentElement.closest('#nvc,script,style')) continue; const g = document.createRange(); g.selectNodeContents(n); const q = g.getBoundingClientRect(); if (q.width && q.height && q.top < innerHeight && getComputedStyle(n.parentElement).visibility === 'visible') f = Math.max(f, q.bottom); } }; anda(s); anda(document.body); return Math.round(topo - f); });
 (async () => {
   const b = await chromium.launch();
-  for (const [t, pe, quer, lado] of [[[402, 812], 34, 21, 20], [[440, 894], 34, 21, 25], [[375, 647], 0, 4, 16], [[402, 777], 0, 8, 20]]) {
+  // 01/01/2027: no Pro Max (440) a tela parava em 430 e sobrava uma faixa de 5 pontos de cada lado; agora vai de ponta a ponta, com os mesmos 20 dos outros
+  for (const [t, pe, quer, lado] of [[[402, 812], 34, 21, 20], [[440, 894], 34, 21, 20], [[375, 647], 0, 4, 16], [[402, 777], 0, 8, 20]]) {
     const { p, ctx } = await abrir(b, t, { pe, nome: 'Diego', conta: true, alertas: [5.6], calmo: 1 }); const m = await mede(p), n = t + ' com ' + pe + ' embaixo: ';
     ok(m.barra === quer && m.lados === lado, n + 'barra a ' + m.barra + ' da borda e ' + m.lados + ' dos lados'); ok(m.app === 0 && m.fim <= 0, n + 'a página e o esfumado vão até a borda (' + m.app + ', ' + m.fim + ')');
     for (const a of ['Agora', 'Notícias', 'Mesa', 'Agenda', 'Plano']) { if (a !== 'Agora') await aba(p, a); await p.waitForTimeout(300); const v = await ultima(p); ok(v >= 4, n + a + ', o fim da lista fica acima da barra (' + v + ')'); }
