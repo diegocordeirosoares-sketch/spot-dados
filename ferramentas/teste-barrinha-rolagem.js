@@ -1,0 +1,22 @@
+// 01/01/2027 (Diego, gravação de outro app no iPhone): "na lateral direita aparece uma linha iluminada mostrando uma barra de forma sutil".
+// Rolando com o dedo, a barrinha aparece a 3 da borda, entre o cabeçalho e a barra de baixo, acompanha a tela e some quando ela para.
+const { chromium } = require('playwright'), { abrir, aba } = require('./agora-nova-cenario.js');
+let falhas = 0; const ok = (c, t) => { console.log((c ? 'ok    ' : 'FALHA ') + t); if (!c) falhas++; };
+const F = { nome: 'Diego', hora: '20:30', real31: 1 }, FOTO = process.env.FOTO;
+const le = p => p.evaluate(() => { const b = document.querySelector('.brol'), q = b.getBoundingClientRect(), r = document.querySelector('#ag5').shadowRoot, n = r.querySelector('#nvc').getBoundingClientRect(), c = [...document.querySelectorAll('.pane:not([hidden]) .pc-cab'), ...r.querySelectorAll('.mx .tt')].filter(e => e.getClientRects().length).pop(); return { vis: b.classList.contains('vis'), o: +getComputedStyle(b).opacity, t: q.top, b: q.bottom, w: q.width, dir: innerWidth - q.right, nav: n.top, cab: c ? c.getBoundingClientRect().bottom : 0, acesa: document.documentElement.classList.contains('rolando') }; });
+const dedo = async (p, c, y) => { let f = y; while (f < 0) { const d = Math.max(f, -380); let q = p.viewportSize().height * .78; await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 200, y: q }] }); for (let i = 1; i <= 8; i++) { await c.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 200, y: q + d * i / 8 }] }); await p.waitForTimeout(16); } await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); f -= d; } await p.waitForTimeout(60); };
+const casos = [];
+for (const T of [[402, 874], [375, 667]]) for (const n of ['Notícias', 'Mesa', 'Agenda', 'Plano']) casos.push(async b => {
+  const { p, ctx } = await abrir(b, T, F), c = await ctx.newCDPSession(p), N = T.join('x') + ' ' + n; await aba(p, n); await p.waitForTimeout(500);
+  ok(!(await le(p)).vis, N + ': parada, sem barrinha'); await dedo(p, c, -160); const a = await le(p); if (FOTO) await p.screenshot({ path: `${FOTO}/r-${T[0]}-${n}.png` });
+  if (!a.vis) { const sobra = await p.evaluate(m => { const x = m ? document.querySelector('#ag5').shadowRoot.querySelector('#cl') : document.querySelector('#rolagem'); return x.scrollHeight - x.clientHeight; }, n === 'Mesa'); ok(sobra < 8, N + ': a tela cabe inteira e por isso não tem barrinha ' + sobra); return ctx.close(); }
+  ok(a.w === 3 && Math.abs(a.dir - 3) < .6 && a.t >= a.cab && a.b <= a.nav, N + ': 3 de largura, a 3 da borda, entre o cabeçalho e a barra de baixo ' + [a.t, a.b, a.cab, a.nav].map(Math.round)); ok(a.acesa, N + ': rolando, a linha debaixo do dedo não acende');
+  await p.evaluate(() => { const e = document.querySelector('#rolagem'); e.scrollTop = Math.max(0, e.scrollHeight - e.clientHeight - 30); }); await dedo(p, c, -120); const d = await le(p); ok(d.vis && d.t >= a.t - 1 && d.b <= d.nav && d.b > d.nav - 6, N + ': no fim da tela, ela chega embaixo ' + Math.round(d.b) + ' de ' + Math.round(d.nav));
+  await p.waitForTimeout(1300); const f = await le(p); ok(!f.vis && f.o < .02 && !f.acesa, N + ': parou, ela some'); ok(!p.erros.length, N + ': sem erro ' + p.erros.join(' | ')); await ctx.close();
+});
+casos.push(async b => { // uma folha comprida: o fechamento do dólar
+  const { p, ctx } = await abrir(b, [402, 700], F), c = await ctx.newCDPSession(p); await p.locator('#cxd').tap(); await p.waitForTimeout(1300); await dedo(p, c, -250); const a = await le(p); if (FOTO) await p.screenshot({ path: FOTO + '/r-folha.png' });
+  ok(a.vis && a.t >= a.cab && a.b <= 700 - 20, 'folha do fechamento: a barrinha anda dentro dela ' + [a.t, a.b, a.cab].map(Math.round)); await p.waitForTimeout(1300); ok(!(await le(p)).vis, 'folha do fechamento: some quando para'); await ctx.close();
+});
+casos.push(async b => { const { p, ctx } = await abrir(b, [402, 874], F); await aba(p, 'Notícias'); await p.evaluate(() => { document.querySelector('#rolagem').scrollTop = 300; }); await p.waitForTimeout(150); ok(!(await le(p)).vis, 'a tela andando sozinha, sem o dedo, não mostra a barrinha'); await ctx.close(); });
+(async () => { const b = await chromium.launch(), um = async () => { while (casos.length) try { await casos.shift()(b); } catch (e) { ok(false, e.message.split('\n')[0]); } }; await Promise.all([um(), um(), um()]); await b.close(); console.log(falhas ? falhas + ' falha(s)' : 'Barrinha de rolagem: tudo certo'); process.exit(falhas ? 1 : 0); })();
