@@ -9,6 +9,7 @@ const VIGIA = () => {
     if (b && e) {
       const capa = document.documentElement.classList.contains('espera'), ENTRADA = '.sroda, .sent, .e3, .e3-abre, .sr-ini';
       A.quadros++;
+      if (capa) A.fundo = getComputedStyle(e).backgroundColor; // 01/01: a capa tem as cores da tela que vem, também nas telas grandes
       if (capa) for (const x of b.children) {
         if (x === e || x.matches(ENTRADA + ', script, style, template') || getComputedStyle(x).opacity === '0') continue;
         const r = x.getBoundingClientRect(); if (r.width && r.height && getComputedStyle(x).visibility !== 'hidden') A.velho.push(x.tagName + '.' + x.className);
@@ -29,11 +30,13 @@ const VIGIA = () => {
   const caso = async (nome, tam, o, novo) => {
     const { p, ctx } = await abrir(lento, tam, o); await saiu(p); const a = await p.evaluate(() => window.__ab);
     ok(a.quadros > 5 && !a.velho.length, nome + ': nada do desenho antigo à vista enquanto carrega', { quadros: a.quadros, velho: [...new Set(a.velho)] });
+    ok(a.fundo === 'rgb(246, 241, 230)', nome + ': a capa já tem o fundo claro da tela que vem', a.fundo);
     ok(a.saiu && (novo ? a.saiu.entrada : a.saiu.nova), nome + (novo ? ': a capa só sai com a entrada já na tela' : ': a capa sai direto para a Agora nova'), a.saiu);
     await ctx.close();
   };
   await Promise.all([caso('iPhone', [402, 874], { conta: true, alertas: [5.6], nome: 'Diego' }), caso('iPhone, primeira vez', [402, 874], { novo: 1 }, true)]);
   await caso('iPad', [820, 1180], { conta: true, alertas: [5.6], touch: true });
+  await caso('computador', [1440, 900], { conta: true, alertas: [5.6] });
   // quando algo falha, a capa não pode prender a pessoa
   const ctx = await b.newContext({ viewport: { width: 402, height: 874 }, serviceWorkers: 'block' });
   await Promise.all([['sem os dados', '**/hoje.json*'], ['sem o desenho novo', '**/agora-nova.css*'], ['sem o programa da tela', '**/painel.js*']].map(async ([nome, rota]) => {

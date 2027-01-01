@@ -128,6 +128,8 @@ enum Datas {
         return j
     }
     static func feriadoBR(_ d: String) -> Bool { entre(d, d).contains { $0.pais == "BR" } }
+    /// Dia sem pregão aqui: fim de semana, feriado e as vésperas de Natal e de Ano-Novo. A mesma regra de app-previa/lib/feriados.js (semPregao).
+    static func semPregao(_ d: String) -> Bool { Dia.fimDeSemana(d) || feriadoBR(d) || d.hasSuffix("-12-24") || d.hasSuffix("-12-31") }
 
     static func feriados(_ hoje: String, _ ate: Int = 90) -> [Feriado] {
         var out: [Feriado] = []
@@ -402,7 +404,7 @@ struct Pauta: Codable, Equatable {
             let d = Leitura.iso(e.em)
             return (e.id, LinhaPauta(quando: (d == hoje ? "" : dia(d) + ", ") + Pauta.h(e.em), oque: e.titulo))
         }
-        let fecha = Leitura.data(hoje + "T17:00:00-03:00")!, abre = !Dia.fimDeSemana(hoje) && !Datas.feriadoBR(hoje) && agora < fecha
+        let fecha = Leitura.data(hoje + "T17:00:00-03:00")!, abre = !Datas.semPregao(hoje) && agora < fecha
         if abre {
             let i = eventos.filter { !$0.saiu && $0.em > agora && $0.em <= fecha }.count
             fila.insert(("fecha", LinhaPauta(quando: "17h", oque: "Fechamento do dólar")), at: i)

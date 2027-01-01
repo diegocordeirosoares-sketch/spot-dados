@@ -58,10 +58,9 @@ casos.push(async b => {
 });
 for (const T of [[1280, 800], [820, 1100]]) casos.push(async b => {
   const { p, ctx } = await abrir(b, T, { nome: 'Diego', calmo: 1, hora: '18:05' });
-  for (const [i, a] of ['Agora', 'Notícias', 'Agenda', 'Plano'].entries()) {
-    await p.evaluate(i => document.querySelector('#ag5').shadowRoot.querySelector('#larga').shadowRoot.querySelectorAll('.nv button[data-v]')[i].click(), i); await p.waitForTimeout(900);
-    const x = await p.evaluate(i => { const c = document.querySelector('#ag5').shadowRoot.querySelector('#larga').shadowRoot, r = i === 3 ? document.querySelector('#ag5').shadowRoot : c, e = [...r.querySelectorAll('.inf9,.di')].filter(e => e.getClientRects().length && (i !== 3 || e.closest('#plano')))[0]; if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const b = e.getBoundingClientRect(); return { t: e.textContent, v: b.top >= 0 && b.bottom <= innerHeight && b.width > 200 }; }, i);
-    ok(x && AV.test(x.t) && x.v, T.join('x') + ': aviso na aba ' + a);
+  for (const a of ['Agora', 'Notícias', 'Agenda', 'Plano']) /* a Mesa é só o menu, sem dado de mercado */ {
+    await aba(p, a, 900); const x = await p.evaluate(([a, av]) => { const R = document.querySelector('#ag5').shadowRoot, raiz = a === 'Plano' ? R.querySelector('#plano') : a === 'Agora' || a === 'Mesa' ? R.querySelector('#cl') : document.querySelector('.pane:not([hidden])'), e = [...raiz.querySelectorAll('*')].filter(e => e.getClientRects().length && new RegExp(av).test(e.textContent)).pop(); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const b = e.getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight && b.width > 60; }, [a, AV.source]);
+    ok(x, T.join('x') + ': aviso à vista na aba ' + a);
   } await ctx.close();
 });
 (async () => { const b = await chromium.launch(), um = async () => { while (casos.length) try { await casos.shift()(b); } catch (e) { ok(false, e.message.split('\n')[0]); } }; await Promise.all([um(), um(), um()]); await b.close(); console.log(falhas ? falhas + ' falha(s)' : 'De volta da loja: tudo certo'); process.exit(falhas ? 1 : 0); })();

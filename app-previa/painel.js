@@ -4900,7 +4900,7 @@
   function emClaro() { return document.documentElement.classList.contains('claro') && !!window.SpotClaro; }
   function qiC(k) { return SpotClaro.qi(k); }
   function altoC(o) { // o: t título, vo voltar, dir o que fica ao lado do título, seg embaixo dele, foto, r rótulo, a frase grande, h manchete, p texto, b botões
-    return '<div class="pc-gv' + (o.foto ? ' im' : '') + '" aria-hidden="true">' + SpotClaro.LINHAS(430, 640) + (o.foto ? '<i style="background-image:url(&quot;' + esc(o.foto) + '&quot;)"></i>' : '') + '</div>' +
+    return '<div class="pc-gv' + (o.foto ? ' im' : '') + '" aria-hidden="true">' + SpotClaro.LINHAS(Math.max(430, innerWidth), 640) + (o.foto ? '<i style="background-image:url(&quot;' + esc(o.foto) + '&quot;)"></i>' : '') + '</div>' +
       '<header class="pc-cab">' + (o.vo ? '<button type="button" class="n-vt" data-sub-volta aria-label="Voltar">' + SpotClaro.k('vo', 28) + '</button>' : '') + '<h1>' + o.t + '</h1>' + (o.dir || '') + '<span class="pc-sp" id="pc-sp"></span></header>' + (o.seg || '') +
       (o.h ? '<section class="pc-nt' + (o.foto ? ' im' : '') + '"><i class="rib" aria-hidden="true"></i>' + (o.r ? '<small>' + o.r + '</small>' : '') + (o.a ? '<b class="a">' + o.a + '</b>' : '') + '<h2' + (o.h.replace(/<[^>]+>/g, '').length > 64 ? ' class="lg"' : '') + '>' + o.h + '</h2>' + (o.v || '') + (o.p ? '<p>' + o.p + '</p>' : '') + (o.b ? '<div class="pc-bts">' + o.b + '</div>' : '') + '</section>' : '');
   }
@@ -5052,7 +5052,7 @@
   }
   function folhinhaC(iso) { return '<span class="pc-fl"><small>' + 'jan fev mar abr mai jun jul ago set out nov dez'.split(' ')[+iso.slice(5, 7) - 1] + '</small><b>' + +iso.slice(8) + '</b><i>' + diaSemana(iso) + '</i></span>'; }
   function renderAgendaC(d) {
-    var p = $('#p-vem'), c = !!estado.agCal; document.body.classList.toggle('ag-cal', c && estado.aba === 'vem');
+    var p = $('#p-vem'), c = !!estado.agCal && !document.documentElement.classList.contains('lg'); document.body.classList.toggle('ag-cal', c && estado.aba === 'vem');
     var seg = '<div class="n-cht"><div class="n-seg" role="tablist" aria-label="Agenda">' + ['Próximos', 'Calendário'].map(function (t, i) { return '<button type="button" role="tab" data-ag-cal="' + i + '" aria-selected="' + (c === !!i) + '">' + t + '</button>'; }).join('') + '</div>' + (!c && textoAgendaN() ? '<button type="button" class="n-env" data-ag-enviar aria-label="Enviar a agenda de hoje">' + SpotClaro.k('env', 22) + '</button>' : '') + '</div>';
     if (c) {
       var oc = ponteAg5.opcCal && ponteAg5.opcCal(), kc = oc && 'c' + oc.hoje + '|' + (estado.agCalV || 0); if (!oc || (p.querySelector('.n-cal') && p.dataset.cal === kc)) return;
@@ -5069,6 +5069,14 @@
     } else { o.h = 'Nada marcado por enquanto'; o.p = 'As próximas datas aparecem aqui assim que saem.'; }
     if (f) { var fe = SpotOrdem.feriadoPerto(F.dataISO(agoraRef(d).toISOString())), t = f.querySelectorAll('.n-t>*'); q = '<section class="pc-q li"><button type="button" class="n-li pc-fer" data-ag-dia="' + fe.ini + '">' + folhinhaC(fe.ini) + '<span class="n-t"><b>' + t[1].innerHTML + '</b><small>' + (fe.hoje ? hojeFerN(fe) + '. ' : '') + t[2].innerHTML + '</small></span>' + bansN(fe.paises) + '</button></section>'; f.remove(); }
     semZeroC(x); x.querySelectorAll('.n-i>svg.n-ic').forEach(function (g) { g.outerHTML = qiC(g.closest('.n-li').textContent.indexOf('Fechamento') >= 0 ? 'rel' : 'agenda'); });
+    // telas grandes: o que vem à esquerda e o calendário aberto à direita, sem a chave. Ele não é refeito a cada cotação nova
+    if (document.documentElement.classList.contains('lg')) {
+      var oc2 = ponteAg5.opcCal && ponteAg5.opcCal(), kc2 = oc2 && 'c' + oc2.hoje + '|' + (estado.agCalV || 0), cal2 = p.dataset.cal === kc2 && p.querySelector('.n-cal');
+      o.seg = ''; if (textoAgendaN()) o.dir = '<button type="button" class="n-env lg-env" data-ag-enviar aria-label="Enviar a agenda de hoje">' + SpotClaro.k('env', 22) + '</button>'; var partes = altoC(o).split('<section class="pc-nt');
+      telaC(p, partes[0] + '<div class="lg-dois"><div class="lg-col">' + (partes[1] ? '<section class="pc-nt' + partes[1] : '') + blocoAviso(d) + q + quadrosC(x.innerHTML) + '</div><div class="lg-cal"></div></div>' + LEG_C()); var lugar = p.querySelector('.lg-cal');
+      if (oc2 && lugar) { if (!cal2) { cal2 = document.createElement('div'); cal2.className = 'n-cal'; lugar.appendChild(cal2); SpotCalendario.folha(cal2, oc2); p.dataset.cal = kc2; } else lugar.appendChild(cal2); }
+      return;
+    }
     telaC(p, altoC(o) + blocoAviso(d) + q + quadrosC(x.innerHTML) + LEG_C());
   }
   // nomes que qualquer pessoa entende, no lugar das siglas
@@ -5946,7 +5954,7 @@
     enviarAudio: function (id) { var l = audiosAg5(estado.dados), m = l.concat(AU_ABERTO || []).filter(function (x) { return x.id === id; })[0] || l[l.length - 1]; if (!m) return; conta('toque/agora-enviar-audio'); enviarAudioAg3(m); },
     enviarTexto: function (ch) { var i = infoDaLinha(ch); if (!i) return; conta('toque/agora-enviar-texto'); enviarCartao(i); },
     video: function (id) { conta('toque/agora-video'); abrirMidia(id); },
-    mudou: function () { acertarAbaAg5(estado.aba); }, // girou o aparelho ou abriu o Duo
+    mudou: function () { acertarAbaAg5(estado.aba); if (emClaro() && estado.dados) renderVem(estado.dados); }, // girou o aparelho ou abriu o Duo
     story: function (ch) {
       conta('toque/agora-story');
       if (ch && typeof ch === 'string') { var x = vistosAg5(); x.fatos = (x.fatos || []).filter(function (k) { return k !== ch; }).concat(ch).slice(-60); try { localStorage.setItem('spot-ag5-visto', JSON.stringify(x)); } catch (e) {} setTimeout(pintarAg5, 400); }

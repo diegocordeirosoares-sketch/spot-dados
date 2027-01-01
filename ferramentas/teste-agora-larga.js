@@ -2,7 +2,9 @@
 // Confere a arrumação certa em cada tela, as quatro abas, que nada fica cortado nem em cima de nada, que as folhas abrem e
 // guardam, e que girar ou abrir o aparelho troca a arrumação sem perder a aba.
 // Uso: (python3 -m http.server 8765 &) ; node ferramentas/teste-agora-larga.js     FOTOS=pasta guarda as telas
-const fs = require('fs'), path = require('path'), { chromium } = require('playwright'), { abrir } = require('./agora-nova-cenario.js');
+const fs = require('fs'), path = require('path'), { chromium } = require('playwright'), { abrir: abre } = require('./agora-nova-cenario.js');
+// 01/01/2027: as telas grandes passaram ao layout novo (teste-telas-grandes-claro.js). Este segue inteiro, guardando o visual anterior, que volta com spot-visual azul
+const abrir = (b, t, o) => abre(b, t, Object.assign({}, o, { ls: Object.assign({ 'spot-visual': 'azul' }, o && o.ls) }));
 const PASTA = process.env.FOTOS && process.env.FOTOS !== '1' ? process.env.FOTOS : '';
 let falhas = 0; const ok = (c, m) => { console.log((c ? 'ok    ' : 'FALHA ') + m); if (!c) falhas++; };
 const TELAS = [['Duo fechado', 466, 678, 'duofora', true], ['Duo aberto em pé', 669, 951, 'duop', true], ['Duo aberto deitado', 951, 669, 'duol', true], ['iPad em pé', 834, 1210, 'ipadp', true], ['iPad mini em pé', 744, 1133, 'ipadp', true], ['iPad deitado', 1210, 834, 'ipadl', true], ['Mac', 1280, 800, 'mac', false],

@@ -191,7 +191,10 @@ Vale para toda tela nova. Não se inventa desenho próprio para uma tela: usa-se
 
 ## Layout claro no celular (31/12/2026, versão de teste, aprovado pelo Diego)
 
-Vale para o celular em pé. iPad, iPhone Duo (aberto e fechado) e Mac seguem no visual azul, com as seções "Base visual da Agora" e "Padrão único do app"; a loja (`app/`) não mudou.
+Nasceu no celular em pé e, desde 01/01/2027 (aprovado pelo Diego), vale também no iPhone Duo, no iPad, no Mac e na janela do computador; a loja (`app/`) não mudou. O visual anterior só volta com a chave `spot-visual` = `azul`, com as seções "Base visual da Agora" e "Padrão único do app".
+
+- **Telas grandes são as mesmas telas do celular, só distribuídas de outro jeito.** `app-previa/lib/agora-larga.js` (`veste`) põe as classes: `lg` (tela grande), `lg-lado` (deitada, menu na lateral), `lg-mac` (menu com os nomes), `lg-duol` (menu à direita). O desenho mora na parte "telas grandes" de `ferramentas/claro-fonte.css`. Nunca criar uma segunda tela para o iPad ou o Mac: foi assim que número, sinal e texto ficaram diferentes dos do iPhone.
+- **Testes das telas grandes:** `teste-telas-grandes-claro.js` (14 tamanhos, 5 abas, girar, folhas e Story). Os testes que olhavam o iPad no azul passaram a exigir o mesmo no layout novo; `teste-agora-larga.js` segue inteiro, guardando o visual anterior. O que mudou de lugar, igual ao celular: o menu da marca virou a aba Mesa, a fita do alto virou Cotações, o vídeo do dia mora no botão Abertura e em Notícias, e o alerta aparece na linha dele e no gráfico da folha.
 
 - **Um lugar só para o desenho:** o CSS claro se escreve em `ferramentas/claro-fonte.css` e sai por `python3 ferramentas/gera-claro.py`. A Qualidade confere (`--conferir`) que ninguém editou os arquivos gerados à mão.
 - **Alto marinho com a notícia da tela, quadros claros embaixo.** Botão forte marinho; amarelo só no alerta; verde e vermelho só no dólar e no bolso. Ação sempre escrita, listas sem subtexto.

@@ -1,7 +1,7 @@
 // 26/12/2026: "Meu perfil" no menu novo abria a escolha de objetivo, e a marca na Mesa e na Agenda ainda abria o menu antigo.
 // Toca em cada item do menu, em cada aba, e confere que abre a tela que o nome promete, que dá para fechar e que o menu é um só.
 // 31/12 (layout claro): no celular o menu virou a aba Mesa, uma só; cada linha dela tem de abrir o que promete, de qualquer aba de onde a pessoa venha.
-// No iPad e no Mac o menu continua abrindo pela marca, com os 8 itens.
+// 01/01/2027: no iPad, no Duo aberto e no Mac, o mesmo do celular. No visual anterior (spot-visual azul) o menu abre pela marca, com os 8 itens.
 // Uso: (python3 -m http.server 8765 &) ; node ferramentas/teste-menu-novo.js
 const { chromium } = require('playwright'), { abrir, aba } = require('./agora-nova-cenario.js');
 let falhas = 0; const ok = (c, m) => { console.log((c ? 'ok    ' : 'FALHA ') + m); if (!c) falhas++; };
@@ -27,10 +27,10 @@ const visivel = (p, onde) => p.evaluate(onde => { const R = document.querySelect
     ok(!p.erros.length, `${de}: "${k}" sem erro ${p.erros.join('|')}`); await ctx.close();
   } catch (e) { ok(false, `${de} ${k}: ` + e.message.split('\n')[0]); } } };
   // no celular, o alto de cada aba só diz onde a pessoa está: nenhum toque ali abre menu antigo nem novo, e o nome só na Agora
-  const altoC = async nome => { const { p, ctx } = await abrir(b, [390, 763], Object.assign({}, F, { nome })); for (const n of ['Agora', 'Notícias', 'Mesa', 'Agenda', 'Plano']) { await aba(p, n); await p.touchscreen.tap(60, 28); await p.waitForTimeout(400);
-      const r = await p.evaluate(() => { const R = document.querySelector('#ag5').shadowRoot, c = R.querySelector('#cola'); return { t: c.offsetHeight ? c.innerText.trim() : '', menu: !!R.querySelector('.mx') || !!document.querySelector('#folha.aberta,.sroda,#ag3-st') }; }); ok(!r.menu && r.t === (n === 'Agora' ? nome ? 'Olá, Diego' : 'Olá' : ''), `iPhone${nome ? '' : ' sem nome'}, ${n}: o alto diz "${r.t}" e não abre menu`); } await ctx.close(); };
+  const altoC = async (nome, tela) => { const { p, ctx } = await abrir(b, tela || [390, 763], Object.assign({}, F, { nome, touch: true })); for (const n of ['Agora', 'Notícias', 'Mesa', 'Agenda', 'Plano']) { await aba(p, n); await p.touchscreen.tap(60 + (await p.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rl')) || 0)), 28); await p.waitForTimeout(400);
+      const r = await p.evaluate(() => { const R = document.querySelector('#ag5').shadowRoot, c = R.querySelector('#cola'); return { t: c.offsetHeight ? c.innerText.trim() : '', menu: !!R.querySelector('.mx') || !!document.querySelector('#folha.aberta,.sroda,#ag3-st') }; }); ok(!r.menu && r.t === (n === 'Agora' ? nome ? 'Olá, Diego' : 'Olá' : ''), `${tela ? tela.join('x') : 'iPhone'}${nome ? '' : ' sem nome'}, ${n}: o alto diz "${r.t}" e não abre menu`); } await ctx.close(); };
   // Diego, 26/12: o menu abre só pela marca; à direita, só o nome, sem foto e sem abrir nada. Vale em todas as abas e telas
-  const alto = async () => { for (const [n, t, touch] of [['iPad', [1210, 834], true], ['Mac', [1280, 800], false]]) { const { p, ctx } = await abrir(b, t, Object.assign({}, F, { touch, nome: F.nome }));
+  const alto = async () => { for (const [n, t, touch] of [['iPad', [1210, 834], true], ['Mac', [1280, 800], false]]) { const { p, ctx } = await abrir(b, t, Object.assign({}, F, { touch, nome: F.nome, ls: Object.assign({}, F.ls, { 'spot-visual': 'azul' }) }));
     for (const i of [0, 1, 2]) { const r = await p.evaluate(async i => { const R = document.querySelector('#ag5').shadowRoot, L = R.querySelector('#larga'), T = L.hidden ? R.querySelector('.app') : L.shadowRoot, W = innerWidth, espera = ms => new Promise(f => setTimeout(f, ms));
         [...T.querySelectorAll('nav button')].filter(b => /^(Agora|Notícias|Agenda|Plano)$/.test(b.innerText.trim()))[i].click(); await espera(500);
         const raizes = [document, R, L.shadowRoot].filter(Boolean), vis = e => { const c = e.getBoundingClientRect(); return e.getClientRects().length && c.top < 62 && c.bottom > 6 && c.left > W / 2 && getComputedStyle(e).visibility !== 'hidden'; }, topo = L.hidden && i ? [document] : [L.hidden ? R : L.shadowRoot];
@@ -39,5 +39,5 @@ const visivel = (p, onde) => p.evaluate(onde => { const R = document.querySelect
       ok(r.nome === (n === 'Mac' ? '' : 'Olá, Diego') && !r.fotos && !(await p.locator('#ag5 .mx').count()), `${n}, aba ${i + 1}: à direita só "${r.nome}", sem foto e sem menu ${JSON.stringify(r)}`); }
     { await p.evaluate(() => [...document.querySelector('#ag5').shadowRoot.querySelector('#larga').shadowRoot.querySelectorAll('[data-a="menu"]')].filter(e => e.getClientRects().length)[0].click()); await p.waitForTimeout(600); ok(await p.locator('#ag5 .mx [data-k]').count() === 8 && await p.evaluate(() => [...document.querySelector('#ag5').shadowRoot.querySelector('#larga').shadowRoot.querySelectorAll('[data-a="menu"]')].filter(e => e.getClientRects().length).length) === 1, n + ': o menu abre pela marca, e só por ela'); }
     await ctx.close(); } };
-  await Promise.all([um(), um(), um(), (async () => { await altoC('Diego Cordeiro'); await altoC(''); await alto(); })().catch(e => ok(false, 'alto: ' + e.message.split('\n')[0]))]); await b.close(); console.log(falhas ? falhas + ' falha(s)' : 'Menu: tudo certo'); process.exit(falhas ? 1 : 0);
+  await Promise.all([um(), um(), um(), (async () => { await altoC('Diego Cordeiro'); await altoC(''); for (const t of [[1210, 834], [1280, 800], [951, 669], [834, 1210]]) await altoC('Diego Cordeiro', t); await alto(); })().catch(e => ok(false, 'alto: ' + e.message.split('\n')[0]))]); await b.close(); console.log(falhas ? falhas + ' falha(s)' : 'Menu: tudo certo'); process.exit(falhas ? 1 : 0);
 })();

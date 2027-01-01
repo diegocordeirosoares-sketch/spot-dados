@@ -378,6 +378,63 @@ html.claro body.ag5 #p-consulta .fech-data,html.claro body.ag5 #p-consulta .fech
 html.deit,html.deit body{background:#0E2A4B!important}
 /* 31/12: o valor não se parte entre o R$ e o número */
 #cl .c-ob .x b{white-space:nowrap}
+
+/* ---------- telas grandes: iPad, iPhone Duo aberto, Mac e computador (01/01/2027) ----------
+   As telas são as mesmas do celular; só a distribuição muda. Quem põe a classe `lg` é lib/agora-larga.js (veste):
+   lg = tela grande; lg-lado = deitada, com o menu na lateral; lg-mac = menu largo, com o nome ao lado do ícone; lg-duol = menu à direita */
+:host(.claro.lg),html.claro.lg{--rl:0px;--rr:0px;--mg:28px}
+:host(.claro.lg-lado),html.claro.lg-lado{--rl:96px}:host(.claro.lg-mac),html.claro.lg-mac{--rl:212px;--mg:36px}:host(.claro.lg-duol),html.claro.lg-duol{--rl:0px;--rr:92px;--mg:24px}
+:host(.claro.lg) .app{max-width:none!important;width:auto!important}
+:host(.claro.lg) #cl{left:var(--rl);right:var(--rr);padding-left:var(--mg);padding-right:var(--mg)}
+:host(.claro.lg) #plano{left:var(--rl)!important;right:var(--rr)!important;width:auto!important;padding-left:var(--mg)!important;padding-right:var(--mg)!important}
+html.claro.lg body.ag5 #rolagem{margin-left:var(--rl);margin-right:var(--rr)}
+html.claro.claro.lg .pc{padding-left:var(--mg);padding-right:var(--mg)}html.claro.claro.lg .pc-cab,:host(.claro.lg) .app .pc-cab{margin-left:calc(-1*var(--mg));margin-right:calc(-1*var(--mg));padding:0 var(--mg)}
+:host(.claro.lg) .rib{width:7px}html.claro.claro.lg .pc-nt .rib,:host(.claro.lg) .app .pc-nt .rib{left:calc(-1*var(--mg))}
+:host(.claro.lg-lado) #cl,:host(.claro.lg-lado) #plano{padding-bottom:28px!important}html.claro.claro.lg-lado .pc{padding-bottom:28px}
+/* a barra: no pé quando a tela está em pé, na lateral quando está deitada */
+:host(.claro.lg:not(.lg-lado)) #nvc{left:50%!important;right:auto!important;width:430px;margin-left:-215px}:host(.claro.lg:not(.lg-lado)) #nvc .fimc{left:-50vw!important;right:-50vw!important}
+:host(.claro.lg-lado) #nvc{left:0!important;right:auto!important;top:0;bottom:0;width:var(--rl);display:flex;flex-direction:column;justify-content:space-between;gap:12px;padding:22px 10px 20px;background:var(--sf);box-sizing:border-box}
+:host(.claro.lg-duol) #nvc{left:auto!important;right:0!important;width:var(--rr)}
+:host(.claro.lg-lado) #nvc .fimc{display:none}
+:host(.claro.lg-lado) #nvc .tb{height:auto;flex-direction:column;gap:6px;padding:0;background:none;box-shadow:none;border-radius:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+:host(.claro.lg-lado) #nvc .tb button{flex:none;height:62px;border-radius:20px;font-size:12px}:host(.claro.lg-lado) #nvc .tb .on{margin:0}
+:host(.claro.lg-lado) #nvc .xd{height:66px;border-radius:22px;flex:none}
+:host(.claro.lg-mac) #nvc{padding:26px 14px 22px}:host(.claro.lg-mac) #nvc .tb button{height:46px;flex-direction:row;justify-content:flex-start;gap:12px;padding:0 14px;font-size:15.5px;letter-spacing:-.01em;border-radius:16px}:host(.claro.lg-mac) #nvc .xd{height:52px;flex-direction:row;gap:10px;font-size:15px;border-radius:26px}
+@media (hover:hover){:host(.claro.lg) #nvc .tb button:not(.on):hover{background:rgba(255,255,255,.5)}:host(.claro.lg) #cl button.ln:hover,html.claro.lg .pc-q button.n-li:hover{background:linear-gradient(90deg,transparent,rgba(11,31,59,.035) 6% 94%,transparent)}}
+/* Agora: a manchete no alto; o dólar à esquerda e o resto à direita */
+:host(.claro.lg) #cag{display:grid;gap:20px;align-content:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"nt nt" "gr gr" "ob li" "nw nw" "lg lg";grid-template-rows:auto auto auto auto auto}:host(.claro.lg) #cag[hidden]{display:none}
+#cl .c-nt{grid-area:nt}#cgr{grid-area:gr}#cob{grid-area:ob}#cli{grid-area:li}#cft{grid-area:nw}#cag .leg{grid-area:lg}
+:host(.claro.lg) #cl .c-nt{max-width:760px;margin-bottom:0}:host(.claro.lg) #cl .c-nt strong{font-size:34px!important}:host(.claro.lg) .c-nt p{font-size:16px;line-height:23px}
+:host(.claro.lg) #cl .c-q.c-gr{height:clamp(300px,42vh,520px);max-height:none;min-height:0;padding:20px 22px 16px}:host(.claro.lg) #cl .c-gr .n{font-size:46px;line-height:50px}:host(.claro.lg) .c-gr .c-tp{height:50px;gap:12px}:host(.claro.lg) .c-gr .c-tp>b{font-size:19px}:host(.claro.lg) .c-bd :is(i,svg){width:28px;height:28px}
+:host(.claro.lg) .c-gr .c-mm{display:flex;justify-content:space-between;gap:12px;flex:none;border-top:1px solid var(--fio);margin-top:8px;padding:10px 0 1px}
+:host(.claro.lg) #cl .c-q.c-ob{align-content:center}:host(.claro.lg) #cl #cli{flex:none;display:block}:host(.claro.lg) #cl #cli .ln{min-height:54px}
+:host(.claro.lg) #cl .c-fa{padding:14px 18px 4px}.c-fa .c-se{margin:0 0 4px!important}.c-fa .ln time{width:46px;flex:none;font-size:14px;color:var(--ap)}
+:host(.claro.lg-lado) #cag{grid-template-columns:minmax(0,1.55fr) minmax(330px,1fr);grid-template-areas:"nt nt" "gr ob" "gr li" "gr nw" "lg lg";grid-template-rows:auto auto auto 1fr auto;flex:1 0 auto;align-content:stretch}
+:host(.claro.lg-lado) #cl .c-q.c-gr{height:auto;min-height:360px}
+:host(.claro.lg-duol) #cag{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px}:host(.claro.lg-duol) #cl .c-q.c-gr{min-height:320px;padding:14px 18px 12px}:host(.claro.lg-duol) #cl .c-gr .n{font-size:38px}
+/* Mesa */
+:host(.claro.lg) #cme{display:grid;gap:12px 20px;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}:host(.claro.lg) #cme[hidden]{display:none}:host(.claro.lg) #cme>*{grid-column:2}:host(.claro.lg) #cme .c-se{margin:10px 4px 0}
+:host(.claro.lg) #cme>.c-fal{grid-column:1/-1}:host(.claro.lg) #cme>:nth-child(2){grid-area:2/1}:host(.claro.lg) #cme>:nth-child(3){grid-area:3/1;align-self:start}:host(.claro.lg) #cme>:nth-child(4){grid-area:2/2}:host(.claro.lg) #cme>:nth-child(5){grid-area:3/2;align-self:start}:host(.claro.lg) #cme>:nth-child(6){grid-area:4/1/5/3}:host(.claro.lg) #cme>:nth-child(7){grid-area:5/1/6/3}
+@media (min-width:1100px){:host(.claro.lg-mac) #cme,:host(.claro.lg-lado:not(.lg-duol)) #cme{grid-template-columns:repeat(3,minmax(0,1fr))}:host(.claro.lg-lado:not(.lg-duol)) #cme>:nth-child(3){grid-area:3/1}:host(.claro.lg-lado:not(.lg-duol)) #cme>:nth-child(6){grid-area:2/3}:host(.claro.lg-lado:not(.lg-duol)) #cme>:nth-child(7){grid-area:3/3;align-self:start}:host(.claro.lg-lado:not(.lg-duol)) #cme>:nth-child(5){align-self:start}}
+:host(.claro.lg:not(.lg-lado)) #cl #cme>:nth-child(7),:host(.claro.lg-duol) #cl #cme>:nth-child(7){display:grid;grid-template-columns:1fr 1fr;column-gap:52px}:host(.claro.lg:not(.lg-lado)) #cl #cme>:nth-child(7) .ln,:host(.claro.lg-duol) #cl #cme>:nth-child(7) .ln{border-top:0}
+@media (max-width:1099px){:host(.claro.lg-lado) #cl #cme>:nth-child(7){display:grid;grid-template-columns:1fr 1fr;column-gap:52px}:host(.claro.lg-lado) #cl #cme>:nth-child(7) .ln{border-top:0}}
+:host(.claro.lg) #cl #cme .ln{min-height:56px}
+/* Notícias, Agenda e Cotações: a lista em duas colunas do tamanho da do celular */
+html.claro.claro.lg .pc-nt{max-width:800px}html.claro.claro.lg .pc-nt h2{font-size:34px;line-height:40px}html.claro.claro.lg .pc-nt p{font-size:16px;line-height:23px}
+html.claro.claro.lg #p-mesa .pc-q.li{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:44px;padding-left:20px;padding-right:20px}html.claro.claro.lg #p-mesa .pc-q.li>.n-li:nth-child(2){border-top:0}
+html.claro.claro.lg #p-mesa .pc-q:not(.li){display:flex;align-items:center;gap:36px;padding:18px 22px}html.claro.claro.lg #p-mesa .pc-q:not(.li) .pc-d3{flex:1}html.claro.claro.lg #p-mesa .pc-q:not(.li) .pc-bts{margin:0}
+.lg-dois{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start;position:relative}.lg-col{display:flex;flex-direction:column;gap:18px;min-width:0}.lg-cal{min-width:0}
+html.claro.claro.lg .lg-col .pc-nt{margin-bottom:6px}html.claro.lg .lg-env{margin-left:auto}html.claro.lg .lg-env+.pc-sp{margin-left:0!important}html.claro.lg .lg-cal .n-cal{margin:0;padding:0}
+/* Plano: a parte aberta fica ao lado, sem folha por cima */
+:host(.claro.lg) .app #plano .vgp9:not(.res7){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 28px;align-items:start}
+:host(.claro.lg) .app #plano .vgp9:not(.res7)>.co9{display:contents}:host(.claro.lg) .app #plano .vgp9:not(.res7) :is(.pc-nt,#ab7,#peq9,.pt7:not(.v7)){grid-column:1;align-self:start;margin:0}:host(.claro.lg) .app #plano .vgp9:not(.res7){grid-template-rows:auto auto auto 1fr auto}
+:host(.claro.lg) .app #plano .vgp9:not(.res7) .pc-leg{grid-column:1/-1;grid-row:9;margin:0}
+:host(.claro.lg) .app #plano .vgp9:not(.res7) #sh8{grid-column:2;grid-row:1/span 4;position:relative;background:var(--ca);color:var(--tx);border-radius:26px;box-shadow:0 6px 20px rgba(29,28,42,.09);padding:22px 22px 20px}:host(.claro.lg) .app #plano .vgp9:not(.res7) #sh8:before{display:none}:host(.claro.lg) .app #plano .vgp9:not(.res7) #sh8 .ro8{padding:0;overflow:visible}:host(.claro.lg) .app #plano .vgp9:not(.res7) #sh8 .cs8{display:block;padding:0 0 12px}:host(.claro.lg) .app #plano .vgp9:not(.res7) #sh8 .cs8 button{display:none}:host(.claro.lg) .app #plano .vgp9:not(.res7) #sh8 .cs8 h2{font-size:20px;line-height:26px}
+/* Duo aberto em pé: uma coluna nas listas, para o nome da notícia não quebrar em três linhas */
+@media (max-width:760px){html.claro.claro.lg #p-mesa .pc-q.li{display:block}html.claro.claro.lg #p-mesa .pc-q.li>.n-li:nth-child(2){border-top:1px solid var(--fio)}html.claro.lg .lg-dois{grid-template-columns:minmax(0,1fr);gap:18px}html.claro.claro.lg .pc-nt h2,:host(.claro.lg) #cl .c-nt strong{font-size:30px!important;line-height:36px}}
+html.claro.lg body.spot-alto .sw{right:calc(var(--rr) + var(--mg))!important}
+/* iPhone Duo fechado (466) e Pro Max (440): o app vai de borda a borda, sem a faixa clara dos lados */
+:host(.claro) .app{max-width:none!important}
 /* 01/01: a barrinha de rolagem do iPhone (lib/claro.js). O tom serve no papel claro e no alto marinho */
 .brol{position:fixed;left:0;top:0;width:3px;border-radius:3px;background:rgba(112,122,140,.6);box-shadow:0 0 3px rgba(255,255,255,.55);opacity:0;transition:opacity .35s;pointer-events:none;z-index:2147483000}.brol.vis{opacity:1;transition-duration:.08s}
 /* rolando, a linha debaixo do dedo não acende, como nas listas do iPhone */

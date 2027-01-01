@@ -15,13 +15,13 @@
 <meta name="apple-mobile-web-app-title" content="Spot">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#152036">
-<link rel="stylesheet" href="painel-azul.css?v=140p127">
-<link rel="stylesheet" href="lib/padrao.css?v=140p127">
-<link rel="stylesheet" href="painel-claro.css?v=140p127">
-<link rel="stylesheet" href="lib/claro.css?v=140p127">
-<link rel="preload" as="style" href="lib/agora-nova.css?v=140p127">
-<link rel="preload" as="style" href="lib/agora-larga.css?v=140p127">
-<link rel="preload" as="style" href="lib/agora-claro.css?v=140p127">
+<link rel="stylesheet" href="painel-azul.css?v=140p128">
+<link rel="stylesheet" href="lib/padrao.css?v=140p128">
+<link rel="stylesheet" href="painel-claro.css?v=140p128">
+<link rel="stylesheet" href="lib/claro.css?v=140p128">
+<link rel="preload" as="style" href="lib/agora-nova.css?v=140p128">
+<link rel="preload" as="style" href="lib/agora-larga.css?v=140p128">
+<link rel="preload" as="style" href="lib/agora-claro.css?v=140p128">
 <style>
 /* 01/01 (Diego: "sempre aparece essa página que não existe mais"): enquanto a Agora não chega, aparecem só os quadros dela, vazios,
    e não a tela antiga que fica por baixo. Sai em painel.js (chegouAg5) ou, se algo falhar, em web.js, sozinho em 15 s. */
@@ -29,7 +29,7 @@ html.espera body>:not(#espera,.sroda,.sent,.e3,.e3-abre,.sr-ini){opacity:0!impor
 #espera{display:none}html.espera #espera{display:block;position:fixed;inset:0;z-index:60;background:#F6F1E6;overflow:hidden}
 #espera:before{content:"";position:absolute;left:0;right:0;top:0;height:366px;background:#0B1F3B}
 #espera i{position:absolute;left:20px;right:20px;border-radius:24px;background:#FFFDF8}
-@media (min-width:700px){#espera i{display:none}html.espera #espera{background:#0B1322}#espera:before{display:none}}
+@media (min-width:600px){#espera i{display:none}#espera:before{height:300px}}
 </style>
 </head>
 <body>
@@ -59,35 +59,35 @@ html.espera body>:not(#espera,.sroda,.sent,.e3,.e3-abre,.sr-ini){opacity:0!impor
   </main>
   <footer class="spot-dock" id="spot-dock"><button class="dock-txt" id="dock-txt" type="button"><span class="dock-eti" id="dock-eti" aria-hidden="true"></span><b id="dock-leg"></b><span id="dock-meta"></span></button></footer>
 </div>
-<script src="lib/spot-logica.js?v=140p127"></script>
-<script src="lib/spot-desenho.js?v=140p127"></script>
-<script src="lib/dados.js?v=140p127"></script>
-<script src="lib/spot-vida.js?v=140p127"></script>
-<script src="lib/spot-widget.js?v=140p127"></script>
-<script src="lib/spot-roda.js?v=140p127"></script>
-<script src="lib/entrada-nova.js?v=140p127"></script>
-<script src="lib/compras.js?v=140p127"></script>
-<script src="lib/deitado.js?v=140p127"></script>
-<script src="lib/agora-larga.js?v=140p127"></script>
-<script src="lib/claro.js?v=140p127"></script>
-<script src="lib/entrada-clara.js?v=140p127"></script>
-<script src="lib/agora-nova.js?v=140p127"></script>
-<script src="lib/spot-conversa.js?v=140p127"></script>
-<script src="lib/analise-dia.js?v=140p127"></script>
-<script src="lib/feriados.js?v=140p127"></script>
-<script src="lib/lembretes.js?v=140p127"></script>
-<script src="lib/calendario.js?v=140p127"></script>
-<script src="lib/ordem-dia.js?v=140p127"></script>
-<script src="lib/tarefas.js?v=140p127"></script>
-<script src="lib/viagem.js?v=140p127"></script>
-<script src="lib/cartao-imagem.js?v=140p127"></script>
-<script src="lib/caro-barato.js?v=140p127"></script>
-<script src="lib/nome.js?v=140p127"></script>
-<script src="lib/convite.js?v=140p127"></script>
-<script src="lib/contagem.js?v=140p127"></script>
-<script src="lib/avisos.js?v=140p127"></script>
-<script src="lib/spot-perfil.js?v=140p127"></script>
-<script src="instalar.js?v=140p127"></script>
-<script src="web.js?v=140p127"></script>
+<script src="lib/spot-logica.js?v=140p128"></script>
+<script src="lib/spot-desenho.js?v=140p128"></script>
+<script src="lib/dados.js?v=140p128"></script>
+<script src="lib/spot-vida.js?v=140p128"></script>
+<script src="lib/spot-widget.js?v=140p128"></script>
+<script src="lib/spot-roda.js?v=140p128"></script>
+<script src="lib/entrada-nova.js?v=140p128"></script>
+<script src="lib/compras.js?v=140p128"></script>
+<script src="lib/deitado.js?v=140p128"></script>
+<script src="lib/agora-larga.js?v=140p128"></script>
+<script src="lib/claro.js?v=140p128"></script>
+<script src="lib/entrada-clara.js?v=140p128"></script>
+<script src="lib/agora-nova.js?v=140p128"></script>
+<script src="lib/spot-conversa.js?v=140p128"></script>
+<script src="lib/analise-dia.js?v=140p128"></script>
+<script src="lib/feriados.js?v=140p128"></script>
+<script src="lib/lembretes.js?v=140p128"></script>
+<script src="lib/calendario.js?v=140p128"></script>
+<script src="lib/ordem-dia.js?v=140p128"></script>
+<script src="lib/tarefas.js?v=140p128"></script>
+<script src="lib/viagem.js?v=140p128"></script>
+<script src="lib/cartao-imagem.js?v=140p128"></script>
+<script src="lib/caro-barato.js?v=140p128"></script>
+<script src="lib/nome.js?v=140p128"></script>
+<script src="lib/convite.js?v=140p128"></script>
+<script src="lib/contagem.js?v=140p128"></script>
+<script src="lib/avisos.js?v=140p128"></script>
+<script src="lib/spot-perfil.js?v=140p128"></script>
+<script src="instalar.js?v=140p128"></script>
+<script src="web.js?v=140p128"></script>
 </body>
 </html>
