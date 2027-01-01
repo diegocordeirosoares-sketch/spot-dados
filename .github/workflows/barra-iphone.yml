@@ -46,6 +46,7 @@ jobs:
       - name: Guardar as fotos no branch
         if: always()
         run: |
+          sips -Z 1311 barra/*.png >/dev/null || true
           git checkout -- . ; mkdir -p ios/previa/barra && cp barra/*.png barra/*.json ios/previa/barra/ && git add ios/previa/barra
           git -c user.name=spot-ci -c user.email=ci@users.noreply.github.com commit -qm "Fotos da barra no iPhone simulado [skip ci]" || exit 0
           git pull -q --rebase origin "${{ github.ref_name }}" && git push -q origin "HEAD:${{ github.ref_name }}"
