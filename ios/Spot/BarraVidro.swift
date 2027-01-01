@@ -16,6 +16,8 @@ final class EstadoBarra: ObservableObject {
         return false
     }
 
+    static let jeito = UserDefaults.standard.string(forKey: "barraJeito") ?? "justa"
+
     @Published private(set) var pecas: [Peca] = []
     @Published private(set) var icone: UIImage?
     @Published private(set) var visivel = false
@@ -60,10 +62,13 @@ enum CorBarra { static let marinho = UIColor(red: 18 / 255, green: 58 / 255, blu
 struct BarraVidro: View {
     @ObservedObject var barra: EstadoBarra
     let nav: Navegador
+    private func abre(_ i: Int) { nav.web.evaluateJavaScript("SpotBarra.aba(\(i))", completionHandler: nil) }
     var body: some View {
         if #available(iOS 26.0, *), barra.visivel, barra.lugar.width > 0 {
             ZStack(alignment: .topLeading) {
-                AbasDaApple(barra: barra) { nav.web.evaluateJavaScript("SpotBarra.aba(\($0))", completionHandler: nil) }
+                Group {
+                    if EstadoBarra.jeito == "propria" { AbasNossas(barra: barra, tocou: abre) } else { AbasDaApple(barra: barra, tocou: abre) }
+                }
                     .frame(width: barra.lugar.width, height: barra.lugar.height)
                     .offset(x: barra.lugar.minX, y: barra.lugar.minY)
                 BotaoDoDia(b: barra.botao, icone: barra.icone) { nav.web.evaluateJavaScript("SpotBarra.botao()", completionHandler: nil) }
@@ -86,7 +91,8 @@ struct AbasDaApple: UIViewRepresentable {
         t.delegate = context.coordinator
         t.overrideUserInterfaceStyle = .light
         t.tintColor = CorBarra.marinho
-        t.itemPositioning = .fill
+        // cinco abas ao lado de um botão solto: cada pastilha com a largura da sua aba, sem entrar na vizinha
+        if EstadoBarra.jeito == "justa" { t.itemPositioning = .centered; t.itemWidth = 52; t.itemSpacing = 0 }
         return c
     }
     func updateUIView(_ c: Caixa, context: Context) {
@@ -94,7 +100,7 @@ struct AbasDaApple: UIViewRepresentable {
         if c.abas.items?.map(\.tag) != barra.pecas.map(\.id) {
             c.abas.items = barra.pecas.map { p in
                 let i = UITabBarItem(title: p.nome, image: p.img, selectedImage: p.imgOn); i.tag = p.id
-                if let f = UIFont(name: "SpotManrope-SemiBold", size: 11) { for e in [UIControl.State.normal, .selected] { i.setTitleTextAttributes([.font: f], for: e) } }
+                if let f = UIFont(name: "SpotManrope-SemiBold", size: 10) { for e in [UIControl.State.normal, .selected] { i.setTitleTextAttributes([.font: f], for: e) } }
                 return i
             }
         }
@@ -124,6 +130,49 @@ struct AbasDaApple: UIViewRepresentable {
                 folga = m
             }
         }
+    }
+}
+
+/// As cinco abas com o vidro da Apple e a pastilha do tamanho da aba; o dedo pode correr pela barra, como no UITabBar.
+@available(iOS 26.0, *)
+struct AbasNossas: View {
+    @ObservedObject var barra: EstadoBarra
+    let tocou: (Int) -> Void
+    @GestureState private var dedo: CGFloat?
+    private let borda: CGFloat = 4
+    var body: some View {
+        GeometryReader { g in
+            let n = CGFloat(max(1, barra.pecas.count)), w = (g.size.width - 2 * borda) / n
+            let i = CGFloat(barra.pecas.firstIndex { $0.id == barra.marcada } ?? 0)
+            let x = dedo.map { min(max($0 - w / 2, borda), g.size.width - borda - w) } ?? borda + i * w
+            ZStack(alignment: .topLeading) {
+                Capsule().fill(.primary.opacity(0.08)).frame(width: w, height: g.size.height - 2 * borda)
+                    .scaleEffect(dedo == nil ? 1 : 1.08).offset(x: x, y: borda)
+                    .animation(.spring(response: 0.32, dampingFraction: 0.78), value: x)
+                HStack(spacing: 0) {
+                    ForEach(barra.pecas) { p in
+                        let on = p.id == barra.marcada
+                        VStack(spacing: 3) {
+                            Image(uiImage: on ? p.imgOn : p.img)
+                            Text(p.nome).font(.custom("SpotManrope-SemiBold", size: 10.5)).lineLimit(1).fixedSize()
+                        }
+                        .foregroundStyle(on ? Color(CorBarra.marinho) : Color.primary)
+                        .frame(width: w, height: g.size.height)
+                        .accessibilityElement(children: .ignore).accessibilityLabel(p.nome)
+                        .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton).accessibilityAction { tocou(p.id) }
+                    }
+                }
+                .padding(.horizontal, borda)
+            }
+            .contentShape(Capsule())
+            .gesture(DragGesture(minimumDistance: 0).updating($dedo) { v, s, _ in s = v.location.x }
+                .onEnded { v in
+                    guard v.location.y > -30, !barra.pecas.isEmpty else { return }
+                    let k = min(max(Int((v.location.x - borda) / w), 0), barra.pecas.count - 1)
+                    UISelectionFeedbackGenerator().selectionChanged(); tocou(barra.pecas[k].id)
+                })
+        }
+        .glassEffect(.regular.interactive(), in: .capsule)
     }
 }
 
