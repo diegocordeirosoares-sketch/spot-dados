@@ -5890,7 +5890,7 @@
       return { tit: 'O mercado está fechado hoje', txt: (sp.q === 'fds' ? 'É fim de semana. ' : sp.q === 'vespera' ? 'Não há pregão na ' + sp.nome + '. ' : sp.nome ? 'É feriado, ' + sp.nome + '. ' : 'É feriado. ') +
         'Vale o preço de ' + diaCurtoAg5(dp) + ', ' + dataBR(dp) + '. O dólar volta ' + r.volta + ', ' + r.voltaD + ', às ' + r.abre + '.' };
     }
-    if (r.mom === 'antes' && horaNum(new Date().toISOString()) >= SpotFeriados.abre(r.hoje)) return { tit: 'O preço de hoje ainda não chegou', txt: 'Vale o último fechamento. Quando ele chegar, eu mostro aqui.' }; // pregão aberto e sem cotação: dizer que abre às 9h seria errado
+    if (r.mom === 'antes' && horaNum(new Date().toISOString()) >= SpotFeriados.abre(r.hoje)) return window.SPOT_BUSCANDO ? { tit: 'Buscando o preço de agora', txt: 'Até ele chegar, vale o último fechamento.' } : { tit: 'O preço de hoje ainda não chegou', txt: 'Vale o último fechamento. Quando ele chegar, eu mostro aqui.' }; // pregão aberto e sem cotação: dizer que abre às 9h seria errado
     if (r.mom === 'antes') return hojeExp && de && de.t ? { tit: de.t, txt: (de.x ? de.x.replace(/([^.!?])$/, '$1.') + ' ' : '') + (de.h ? 'Sai às ' + de.h + '. ' : '') + 'O dólar abre às ' + SpotFeriados.abre(r.hoje) + 'h.' } : { tit: 'O dólar abre às ' + SpotFeriados.abre(r.hoje) + 'h', txt: 'Até lá, vale o preço do último fechamento.' + (r.prox && r.prox.ch ? ' ' + limpa(r.prox.x).replace(/ Eu te aviso aqui\.$/, '') : '') };
     if (a && a.titulo) return { tit: semPontoFinal(a.titulo), txt: a.texto };
     var t = limpa(r.mot), m = frase(t), f = r.fatos[0];
@@ -6084,7 +6084,7 @@
   var AG5_SIG = '';
   function pintarAg5() {
     if (!AG5 || !estado.dados || !estado.dados.cotacao || estado.dados.cotacao.valor == null) return;
-    if (AG5_API) { try { var n = dadosAg5(), s = JSON.stringify(n); if (s !== AG5_SIG) { AG5_SIG = s; AG5_API.sinc(n); } } catch (e) { erroAg5(e); } contarRelogio(); return; }
+    if (AG5_API) { try { var n = dadosAg5(); n.bus = window.SPOT_BUSCANDO ? 1 : 0; var s = JSON.stringify(n); if (s !== AG5_SIG) { AG5_SIG = s; AG5_API.sinc(n); } } catch (e) { erroAg5(e); } contarRelogio(); return; }
     if (AG5_VEZ) return; AG5_VEZ = 1;
     SpotAgora.montar(ponteAg5).then(function (a) {
       AG5_API = a; document.body.classList.add('ag5'); try { pintarEu(); } catch (e) {} acertarAbaAg5(estado.aba); var viu = null; try { viu = localStorage.getItem('spot-inicio-visto'); } catch (e) {} if (viu && !document.querySelector('.sroda, .sent, .e3')) a.luz(1100); pintarAg5(); chegouAg5();

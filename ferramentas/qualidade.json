@@ -704,6 +704,7 @@
       "area": "telas",
       "web": true
     },
-    {"nome": "Alerta de preço com o primeiro nome escrito pelo celular: textos aprovados, servidor sem o nome e extensão do iPhone (31/12)", "cmd": "node ferramentas/teste-alerta-nome.mjs", "nivel": "critico", "area": "avisos"}
+    {"nome": "Alerta de preço com o primeiro nome escrito pelo celular: textos aprovados, servidor sem o nome e extensão do iPhone (31/12)", "cmd": "node ferramentas/teste-alerta-nome.mjs", "nivel": "critico", "area": "avisos"},
+    {"nome": "Abrir o app mostra o último preço na hora, sem esperar o servidor, com o aviso de que está buscando o de agora (01/01)", "cmd": "node ferramentas/teste-abertura-rapida.js", "nivel": "critico", "area": "agora", "web": true}
   ]
 }
