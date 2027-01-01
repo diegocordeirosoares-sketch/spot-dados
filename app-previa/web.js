@@ -195,6 +195,10 @@
       if (dg) { ultimo.dg = dg; guardar('spot-diego', dg); }
       // 12/12: o diego.json de um dia que já passou vale para aquele dia na Mesa enquanto o histórico não sai
       if (dg && dg.data && extra && dg.data !== hojeBR() && !extra.diegoDias[dg.data]) extra.diegoDias[dg.data] = dg;
+      // 01/01: o mesmo com a edição de preços e dados. Na segunda depois das 9h, sem a edição nova, a quarta perdia as bandeiras, o número
+      // do fluxo cambial e repetia a ata do Fed, porque o dia era remontado só com a linha de preços
+      var de = d && d.edicao && d.edicao.data;
+      if (de && extra && de !== hojeBR() && (d.serie || []).length && (!extra.dias[de] || extra.dias[de]._provisorio)) { extra.dias[de] = d; avisarPainel(); }
       // a cotação ao vivo vem de um serviço gratuito: se fugir mais de 3% da última da Mesa, só entra confirmada
       var v = r[2], ref = d && d.cotacao && (d.cotacao.valor || d.cotacao.fechamentoAnterior);
       v = conferir(v, d);
@@ -330,7 +334,7 @@
       dias.filter(function (iso) { return !folga(iso); }).slice(0, 5).forEach(function (iso) { // dia sem pregão não ganha linha
         var x = novo[iso];
         if (x && x.d && (x.d.serie || []).length >= 30) return;
-        if (!x && extra.dias[iso] && extra.dias[iso]._provisorio) return; // já montado da série nesta sessão
+        if (!x && extra.dias[iso]) return; // já montado nesta sessão, pela edição no ar ou pela série
         fetch(URL_SERIE + '?dia=' + iso, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (sr) {
           if (!sr || !Array.isArray(sr.pontos) || sr.pontos.length < 3) return;
           if (x && x.d) {
