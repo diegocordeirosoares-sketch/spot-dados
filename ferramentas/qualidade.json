@@ -705,6 +705,8 @@
       "web": true
     },
     {"nome": "Alerta de preço com o primeiro nome escrito pelo celular: textos aprovados, servidor sem o nome e extensão do iPhone (31/12)", "cmd": "node ferramentas/teste-alerta-nome.mjs", "nivel": "critico", "area": "avisos"},
+    {"nome": "Teclado do iPhone nunca cobre o valor: cada campo do app, com a página que encolhe (app do iPhone), fica à vista, recebe o toque e o botão de guardar é alcançado (01/01)", "cmd": "node ferramentas/teste-teclado-campos.js app$", "nivel": "critico", "area": "agora", "web": true},
+    {"nome": "Teclado do iPhone nunca cobre o valor, no celular pequeno e no Safari (01/01)", "cmd": "node ferramentas/teste-teclado-campos.js 'pequeno|site'", "nivel": "critico", "area": "agora", "web": true},
     {"nome": "Anotar mais uma parte pela Agora: a mesma folha vira a de anotar, sem pular para o Plano nem empilhar, e a soma muda na hora (01/01)", "cmd": "node ferramentas/teste-anotar-parte.js", "nivel": "critico", "area": "agora", "web": true},
     {"nome": "Abertura com o $pot em 3D no lugar dos quadros vazios: aparece sem internet, se mexe, avisa se demora e não segura a pessoa (01/01)", "cmd": "node ferramentas/teste-abertura-spot.js", "nivel": "critico", "area": "agora", "web": true},
     {"nome": "Abrir o app mostra o último preço na hora, sem esperar o servidor, com o aviso de que está buscando o de agora (01/01)", "cmd": "node ferramentas/teste-abertura-rapida.js", "nivel": "critico", "area": "agora", "web": true}
