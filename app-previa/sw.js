@@ -1,7 +1,7 @@
 // Guarda a última versão do app para ele abrir mesmo sem internet. Sempre tenta a rede primeiro.
 // PRÉVIA (16/12): cópia do redesenho só para o teste do Diego no TestFlight. Guarda e limpa só os caches da prévia,
 // para não apagar a cópia offline do app de sempre (mesmo site)
-var CACHE = 'spot-previa-v140p130';
+var CACHE = 'spot-previa-v140p131';
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== CACHE && k.indexOf('spot-previa') === 0; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); }));
@@ -12,6 +12,8 @@ self.addEventListener('fetch', function (e) {
   // vídeo e áudio ficam com o navegador: o iPhone precisa pedir pedaços do arquivo (Range) para tocar
   if (/\.(mp4|mov|m4v|webm|m4a|mp3|aac|ogg|wav)$/i.test(u.pathname) || r.headers.get('range')) return;
   var chave = u.origin + u.pathname; // hoje.json?t=... vira uma chave só
+  // o $pot da abertura (lib/abertura.js) sai do aparelho: não pode esperar a internet. Desenho novo entra com outro número no nome
+  if (u.pathname.indexOf('/imagens/abertura/') > 0) { e.respondWith(caches.match(chave).then(function (m) { return m || fetch(r).then(function (res) { if (res.ok) { var c = res.clone(); caches.open(CACHE).then(function (ca) { ca.put(chave, c); }); } return res; }); })); return; }
   // no-cache: confere com o servidor a cada vez, para versão nova chegar na hora (o GitHub guarda 10 min)
   e.respondWith(fetch(new Request(r.url, { cache: 'no-cache', credentials: 'same-origin' })).then(function (res) {
     if (res.ok) { var c = res.clone(); caches.open(CACHE).then(function (ca) { ca.put(chave, c); }); }

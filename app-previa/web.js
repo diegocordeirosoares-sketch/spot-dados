@@ -226,7 +226,7 @@
     // e o alerta de preço podia disparar (e sumir) com um valor de horas atrás
     window.SPOT_VIVA = x.viva || null;
     window.__diego = x.dg || null; entregue = x;
-    var s = document.createElement('script'); s.src = 'painel.js?v=140p130';
+    var s = document.createElement('script'); s.src = 'painel.js?v=140p131';
     s.onload = function () { carregado = true; if (x.d) SpotDados.injetar(x.d, x.dg || null, x.viva); if (pendente) { var y = pendente; pendente = null; entregar(y); } };
     document.body.appendChild(s);
   }
@@ -235,7 +235,7 @@
   // da taxa à vista) e o dado novo entra quando chegar. Sem nada guardado e sem rede, aparece um aviso claro com
   // "Tentar de novo", e não mais o exemplo de 02/12 como se fosse o dólar de agora.
   function vivaGuardada() { var g = ler('spot-viva'); return g && g.data === hojeBR() && !folga(g.data) && g.valor > 1 ? g : null; }
-  function semEspera() { document.documentElement.classList.remove('espera'); }
+  function semEspera() { if (window.SpotAbre) SpotAbre.sair(); else document.documentElement.classList.remove('espera'); }
   setTimeout(semEspera, 15000);
   function semDados() {
     semEspera();
@@ -249,8 +249,21 @@
     pronto = true; comecar(x);
   }
   var carregado = false, pendente = null;
+  // 01/01 (Diego: "fica uns 2 segundos assim", com os quadros vazios): a tela esperava o servidor responder para só então buscar o
+  // programa dela. Quem já usou o app vê na hora o último preço guardado, com o horário dele, e o de agora entra quando chega.
+  // Só vale a edição de hoje ou a do último pregão; no pregão sem preço de hoje guardado, a tela diz que está buscando.
+  function guardadoBom() {
+    var d = ultimo.d, ed = d && d.edicao && d.edicao.data, hj = hojeBR();
+    if (!ed || !(d.cotacao && d.cotacao.valor > 1)) return null;
+    if (ed !== hj && ed !== utilAnterior(hj)) return null;
+    var fo = ler('spot-fech-ontem'); if (fo && fo.dia === utilAnterior(hj) && fo.valor > 1) fechOntem = fo;
+    return { d: d, dg: ultimo.dg, viva: contraOntem(vivaGuardada()) };
+  }
   function entregar(x) { if (!x || !x.d) return; entregue = x; if (carregado) SpotDados.injetar(x.d, x.dg || null, x.viva); else pendente = x; }
-  buscar().then(primeiro);
+  window.SPOT_BUSCANDO = true;
+  var bom = guardadoBom();
+  buscar().then(function (x) { window.SPOT_BUSCANDO = false; primeiro(x); });
+  if (bom) primeiro(bom);
   if (ultimo.d) setTimeout(function () { if (!pronto) primeiro({ d: ultimo.d, dg: ultimo.dg, viva: vivaGuardada() }); }, 2500);
   function atualizar() {
     if (!pronto || document.visibilityState === 'hidden') return;
