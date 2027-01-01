@@ -179,7 +179,7 @@ enum Leitura {
         let edicao = (h?["edicao"] as? [String: Any])?["data"] as? String
         // fim de semana e feriado: vale o último pregão, o mesmo que o iPhone mostra, e não uma cotação solta de um dia
         // em que a bolsa não abriu (25/12: a fonte ainda mexia em 24/12, sem pregão, e a variação saía 0,00%)
-        if let e = edicao, iso(em) != iso(agora), iso(em) != e, let v = Fonte.numero(cot?["valor"]), v > 1, v < 20,
+        if let e = edicao, iso(em) != iso(agora) || Datas.semPregao(iso(em)), iso(em) != e, let v = Fonte.numero(cot?["valor"]), v > 1, v < 20,
            let q = (cot?["observadoEm"] as? String).flatMap({ data($0) }), iso(q) == e {
             let fe = h?["fechamento"] as? [String: Any]
             let usd = fe?["data"] as? String == e ? ((fe?["itens"] as? [[String: Any]]) ?? []).first { $0["id"] as? String == "usd" } : nil
@@ -270,7 +270,8 @@ enum FonteRelogio {
         async let a = Fonte.pedir(URL(string: servidor + "/dolar")!)
         guard completo || antes == nil else {
             guard var r = antes, let t = Leitura.taxa(await a) else { return nil }
-            if Leitura.iso(t.em) != Leitura.iso(Date()), Leitura.iso(r.em) != Leitura.iso(Date()) { return r }   // feriado: nada mudou
+            let hj = Leitura.iso(Date())
+            if Leitura.iso(r.em) != hj, Leitura.iso(t.em) != hj || Datas.semPregao(hj) { return r }   // dia sem pregão: nada mudou
             guard Leitura.iso(t.em) == Leitura.iso(r.em), abs(t.valor / r.valor - 1) <= 0.03 else { return nil }
             r.valor = t.valor; r.em = min(t.em, Date())
             if let b = r.base { r.variacaoPct = (t.valor / b - 1) * 100 } else if let p = t.pct { r.variacaoPct = p }

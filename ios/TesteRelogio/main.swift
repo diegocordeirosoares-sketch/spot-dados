@@ -53,6 +53,12 @@ let natal = monta(taxa("5.649", "2026-12-24 12:00:00"), serie("2026-12-24", [("0
    "fechamento": ["data": "2026-12-23", "itens": [["id": "usd", "variacaoPct": -0.10]]], "resumo": "Dólar caiu 0,10%",
    "serie": [["em": "2026-12-23T09:04:00-03:00", "valor": 5.655], ["em": "2026-12-23T17:00:00-03:00", "valor": 5.649]]], D("2026-12-26T10:00:00-03:00"))!
 ok(natal.variacaoPct == -0.10 && natal.pontos.count == 2 && natal.rotuloHora(D("2026-12-26T10:00:00-03:00")) == "Fechou em 23/12", "feriado mostra o último pregão, igual ao iPhone")
+// 31/12: véspera sem pregão, com a fonte mexendo no próprio dia. O relógio mostrava 0,00% e "Fechou às 19h00"
+let vespera = monta(taxa("5.716", "2026-12-31 19:00:00"), serie("2026-12-31", [("09:00", 5.716), ("18:55", 5.716)]), 5.716,
+  ["edicao": ["data": "2026-12-30"], "cotacao": ["valor": 5.716, "fechamentoAnterior": 5.679, "observadoEm": "2026-12-30T18:00:00-03:00"],
+   "serie": [["em": "2026-12-30T09:04:00-03:00", "valor": 5.677], ["em": "2026-12-30T18:00:00-03:00", "valor": 5.716]]], D("2026-12-31T21:38:00-03:00"))!
+ok(abs(vespera.variacaoPct - 0.6515) < 0.001 && vespera.pontos.count == 2 && vespera.rotuloHora(D("2026-12-31T21:38:00-03:00")) == "Fechou em 30/12", "véspera de Ano-Novo mostra o último pregão")
+ok(["2026-12-24", "2026-12-25", "2026-12-26", "2026-12-31", "2027-01-01"].allSatisfy(Datas.semPregao) && !Datas.semPregao("2026-12-30") && !Datas.semPregao("2027-01-04"), "os dias sem pregão são os do iPhone")
 var comAnalise = hoje; comAnalise["analises"] = [["em": "2026-12-22T13:00:00-03:00", "texto": "Resposta da Mesa."], ["em": "2026-12-22T18:05:00-03:00", "texto": "Como fechou.", "fechamento": true]]
 let s2 = serie("2026-12-22", [("09:00", 5.652), ("13:00", 5.664), ("14:20", 5.667)])
 ok(monta(taxa("5.668", "2026-12-22 14:24:40"), s2, 5.65, comAnalise, agora)!.motivo?.texto == "Resposta da Mesa.", "a resposta da Mesa vem antes do dado")
