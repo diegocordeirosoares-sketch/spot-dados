@@ -669,6 +669,7 @@
     {"nome": "Rodapé: a página vai até a borda do vidro e a barra para a 21 pontos dela, com o fim de cada lista acima da barra (31/12)", "cmd": "node ferramentas/teste-rodape.js", "nivel": "critico", "area": "telas", "web": true},
     {"nome": "Celular deitado: as cotações passam na faixa e, em pé, o app volta igual; avisos do calendário conferidos a cada abertura (31/12)", "cmd": "node ferramentas/teste-deitado-e-avisos.js", "nivel": "critico", "area": "telas", "web": true},
     {"nome": "Apanhado de 31/12: calculadora que parte do objetivo, objetivo que passou do dia para o alerta, alerta longe demais, texto do Perfil, R$ junto do número, exportação sem IOF, anotar mais que o objetivo, dia de mais de 3%, dado sem resultado", "cmd": "node ferramentas/teste-apanhado-31-12.js", "nivel": "critico", "area": "telas", "web": true},
+    {"nome": "Mudar o alerta: o botão espera a mudança e pede a confirmação, a mesma folha mostra o que mudou, desfazer, apagar, setas, digitar com o teclado aberto, sair sem confirmar, e a linha do gráfico sem dia que não teve pregão (31/12)", "cmd": "node ferramentas/teste-mudar-alerta.js", "nivel": "critico", "area": "telas", "web": true},
     {"nome": "Primeiro nome só nos avisos da pessoa: os 11 textos aprovados com e sem nome, um aviso com nome por dia, um só no dia do objetivo e o alerta de preço com o nome posto pelo celular (31/12)", "cmd": "node ferramentas/teste-nome-avisos.js", "nivel": "critico", "area": "avisos", "web": true}
   ]
 }
