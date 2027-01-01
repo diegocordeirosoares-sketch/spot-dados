@@ -1,0 +1,27 @@
+ok o que falta custa menos: bom para quem paga ContaObjetivo(quanto: "Faltam US$ 7.000", hoje: "R$ 40.005", diferenca: "R$ 427 a menos", desde: "que em 16/12", bom: Optional(true))
+ok para quem recebe, dólar menor é ruim
+ok sem parte, só o valor
+ok tudo comprado
+ok valor em reais ContaObjetivo(quanto: "Faltam R$ 7.000", hoje: "US$ 1.225", diferenca: "US$ 13 a mais", desde: "que em 16/12", bom: Optional(true))
+ok anotado hoje não compara
+ok quem saiu da conta não deixa nada
+ok distância até o alerta
+ok o preço é do último pregão, sem contar véspera e feriado
+ok quando volta: O dólar volta segunda, 04/01, às 9h
+ok Cinzas abre às 13h: O dólar volta amanhã, 10/02, às 13h
+ok no pregão vale a taxa de agora, sem pontos do futuro 5.715 3
+ok depois das 18h vale o preço das 18h 5.7164 Dólar ganha força à tarde
+ok sem pregão, a cotação solta do dia não entra
+ok sem rede fica o que estava guardado
+ok sem rede e sem nada guardado
+ok taxa que foge 3% não entra
+ok mercado aberto sem o preço de hoje
+ok o dólar virou, a frase sai
+ok "ganha força" sai quando o dólar perdeu força até as 18h
+ok próximo dado ProximoDado(dia: "Hoje", hora: "16h", nome: "Ata do Fed", curto: "Ata Fed", depois: "Depois, 22h30, China")
+ok à noite, o da China ProximoDado(dia: "Hoje", hora: "22h30", nome: "PMI da China de dezembro", curto: "China", depois: "")
+ok sem edição, a data certa ProximoDado(dia: "Amanhã", hora: "", nome: "Juros: Copom e Fed", curto: "Copom e Fed", depois: "")
+ok nome comprido vira o país
+ok a tela muda na hora do dado
+ok guarda e lê igual
+tudo certo

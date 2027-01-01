@@ -6,6 +6,7 @@
 	<string>development</string>
 	<key>keychain-access-groups</key>
 	<array>
+		<string>$(AppIdentifierPrefix)br.com.mesadecambio.spot.comum</string>
 		<string>$(AppIdentifierPrefix)br.com.mesadecambio.spot.eu</string>
 	</array>
 </dict>
