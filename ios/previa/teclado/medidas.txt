@@ -1,6 +1,6 @@
 Test Case '-[EnsaioTeclado.Teclado testAntes]' started.
-/Users/runner/work/spot-dados/spot-dados/ios/EnsaioTeclado/Teclado.swift:9: error: -[EnsaioTeclado.Teclado testAntes] : failed - não achei Gastos
-Test Case '-[EnsaioTeclado.Teclado testAntes]' failed (103.705 seconds).
+MEDIDA antes-teclado: campo (73.0, 556.0, 310.0, 61.0) teclado 508.0 guardar (20.0, 768.0, 362.0, 52.0) COBERTO
+Test Case '-[EnsaioTeclado.Teclado testAntes]' passed (142.153 seconds).
 Test Case '-[EnsaioTeclado.Teclado testDepois]' started.
-/Users/runner/work/spot-dados/spot-dados/ios/EnsaioTeclado/Teclado.swift:9: error: -[EnsaioTeclado.Teclado testDepois] : failed - não achei Gastos
-Test Case '-[EnsaioTeclado.Teclado testDepois]' failed (57.338 seconds).
+MEDIDA depois-teclado: campo (73.0, 198.0, 310.0, 61.0) teclado 508.0 guardar (20.0, 410.0, 362.0, 52.0) A VISTA
+Test Case '-[EnsaioTeclado.Teclado testDepois]' passed (89.040 seconds).
