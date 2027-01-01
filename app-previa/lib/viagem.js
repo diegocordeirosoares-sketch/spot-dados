@@ -381,10 +381,11 @@ out.lado = forca || deQueLado(t); if (!out.lado) delete out.lado;
       var c = $('.d7'), r = $('#ro8'), k = 0; c.className = 'co9 vg7 d7'; if (larga() || FOCO !== o.tipo) return; if (K9) { el.style.setProperty('--st', '0px'); return; } el.style.setProperty('--st', Math.round(Math.max(90, Math.min($('#tr8').getBoundingClientRect().bottom + 16, raizJ.innerHeight - 392))) + 'px'); while (k < 3 && r.scrollHeight > r.clientHeight + 1) c.classList.add('ap' + ++k);
     }
     // ---------- as três partes ----------
+    // 31/12 (Diego: "Gastos ficou o desenho de um prédio, meio sem sentido"): era o primeiro gasto de cada objetivo (aluguel, hotel, navio). Agora o desenho é da tarefa: pagar
     function conta3() { var L = o.itens(), n = L.filter(function (x) { return !x.ok; }).length, g = gSoma(); return [
       ['ck', R.fila ? T.rc : 'r-' + T.rc, 'Checklist', n ? (L.length - n) + ' de ' + L.length + (K9 && L.length - n < 2 ? ' pronto' : ' prontos') : 'Tudo pronto', !n],
       ['co', 'notas', REC ? 'Recebimentos' : 'Meus dólares', E.ok.length ? (tudo() ? 'Tudo feito' : E.ok.length + ' de ' + E.n + (REC ? ' feito' : ' feita') + (E.ok.length > 1 ? 's' : '')) : 'Em ' + E.n + (E.n === 1 ? ' vez' : ' vezes'), E.ok.length && tudo()],
-      ['ga', T.g[0][1] === 'chave' ? T.g[1][1] : T.g[0][1], REC ? 'Destino' : 'Gastos', g ? gun(g) : 'Planejar']]; }
+      ['ga', REC ? 'carteira' : 'maquininha', REC ? 'Destino' : 'Gastos', g ? gun(g) : 'Planejar']]; }
     function abas() { var fo = FOCO === o.tipo, lg = larga(); el.classList.toggle('foc7', fo && !lg); el.classList.toggle('res7', !lg); $('#ti8').innerHTML = E.ab === 'ck' ? 'Checklist' + (K9 ? ' ' + T.dia : '') : E.ab === 'co' ? (REC ? 'Recebimentos' : 'Meus dólares') : REC ? K9 ? 'Para onde vai' : 'Destino' : 'Gastos' + (K9 ? ' ' + T.dia : '');
       $('#ab7').innerHTML = conta3().map(function (x) { return '<button aria-haspopup="dialog" data-ab="' + x[0] + '" aria-selected="' + (E.ab === x[0] && lg) + '">' + img(x[1]) + '<b>' + x[2] + '</b><small>' + x[3] + '</small>' + (x[4] ? VI : '') + '</button>'; }).join(''); }
     function painel(anima) { abas(); numeros(); var p = $('#pn7'); p.innerHTML = ''; ({ ck: checa, co: compras, ga: gastos })[E.ab](p, anima); if (E.ab === 'ga') numeros(); cabe(); }
