@@ -137,3 +137,5 @@ body.ag5 .n-fundo .pe2 .vid-vaga{margin:0;padding:0}
 /* áudio */
 body.ag5 .ouvir{align-items:flex-end;padding:0;background:none;opacity:1;overflow:hidden}body.ag5 .ouvir .ou-fundo{background:rgba(4,8,16,.55);-webkit-backdrop-filter:none;backdrop-filter:none;filter:none}body.ag5 .ouvir .ou-fundo:before,body.ag5 .ouvir .ou-fundo:after,body.ag5 .ouvir:before{display:none}
 body.ag5 .ou-folha .ou-duo{gap:26px;margin:0 0 14px}body.ag5 .ou-folha .ou-tempos{font-size:14px;line-height:20px;align-items:center;margin-top:4px}body.ag5 .ou-folha .ou-vel{margin:0;padding:6px 12px;min-width:44px;height:32px;border-radius:16px;background:none;color:#A9C9EA;font-size:14px;font-weight:500}body.ag5 .ou-folha .ou-bts{justify-content:center;gap:34px;margin:12px 0 0}body.ag5 .ou-folha .ou-pulo{background:rgba(214,230,255,.12);color:#FFF8EB}body.ag5 .ou-folha .ou-play{width:84px;height:84px}
+/* 31/12: quanto já tem e a média, lado a lado, na mesma folha */
+.n-duas.par5{grid-template-columns:auto auto;justify-content:start;margin:0 0 10px}.n-duas.par5>div>b{font-size:24px;line-height:30px;letter-spacing:-.6px;white-space:nowrap}

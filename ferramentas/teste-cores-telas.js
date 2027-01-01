@@ -23,7 +23,7 @@ const TELAS = {
   // 31/12: o menu do $pot virou a aba Mesa, e o toque no $pot leva às novidades; cada linha da Mesa é conferida no lugar das opções do menu
   'toque no $pot': "document.querySelector('#ag5').shadowRoot.querySelector('#sp').click()", 'aba Mesa, a lista': "document.querySelector('#ag5').shadowRoot.querySelector('#nvc [data-aba=\"4\"]').click()", 'aba Plano': "document.querySelector('#ag5').shadowRoot.querySelector('#nvc [data-aba=\"3\"]').click()"
 };
-['falar', 'objetivo', 'partes', 'media', 'alertas', 'conta', 'cotacoes', 'caro', 'perfil', 'convite'].forEach(k => { TELAS['Mesa, ' + k] = `const r = document.querySelector('#ag5').shadowRoot; r.querySelector('#nvc [data-aba="4"]').click(); setTimeout(() => r.querySelector('#cme [data-k=${k}]').click(), 300)`; });
+['falar', 'objetivo', 'partes', 'alertas', 'conta', 'cotacoes', 'caro', 'perfil', 'convite'].forEach(k => { TELAS['Mesa, ' + k] = `const r = document.querySelector('#ag5').shadowRoot; r.querySelector('#nvc [data-aba="4"]').click(); setTimeout(() => r.querySelector('#cme [data-k=${k}]').click(), 300)`; });
 // na página: quadros claros à vista, letra sem contraste com o fundo sólido dela, texto errado e folha cortada
 const CONFERE = () => {
   const out = [], W = innerWidth, H = innerHeight, cor = c => { const n = (c.match(/[\d.]+/g) || []).map(Number); return n.length < 3 ? null : { r: n[0], g: n[1], b: n[2], a: n.length > 3 ? n[3] : 1 }; };
