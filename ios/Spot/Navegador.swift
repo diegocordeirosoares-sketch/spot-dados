@@ -257,6 +257,10 @@ final class Navegador: NSObject, ObservableObject {
             let novo = MeuObjetivo(m)
             if novo != MeuObjetivo.guardado { MeuObjetivo.guardado = novo; WidgetCenter.shared.reloadAllTimelines() }
             responder(["ok": true])
+        case "nome":
+            // 31/12 (Diego): primeiro nome para o alerta de preço; fica só no aparelho
+            NomeGuardado.guardar((m["nome"] as? String) ?? "")
+            responder(["ok": true])
         case "girar":
             podeGirar = (m["pode"] as? Bool) ?? false
             responder(["ok": true])
