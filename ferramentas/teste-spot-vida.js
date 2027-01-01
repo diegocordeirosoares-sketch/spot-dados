@@ -2,7 +2,7 @@
 // o número do $pot é a conta dos pontos azuis de Notícias, igual na Agora, no Plano e na tela larga; abrir uma coisa tira só ela; fechar e abrir o app não zera.
 // E a vida dele: os gestos mexem o corpo, assentam no lugar, o desenho não perde peça e quem pede menos movimento vê ele parado.
 // Uso: servidor em http://localhost:8765 e node ferramentas/teste-spot-vida.js
-const { chromium } = require('playwright'), { abrir, aba } = require('./agora-nova-cenario.js');
+const { chromium } = require('playwright'), { abrir, aba, periodo } = require('./agora-nova-cenario.js');
 let falhas = 0; const ok = (c, m) => { console.log((c ? 'ok    ' : 'FALHA ') + m); if (!c) falhas++; };
 const O = { nome: 'Diego', conta: true, alertas: [5.6], foto: 1, espera: 2500 };
 // n = Agora, w = $pot de Notícias, pontos = pontos azuis de Notícias, l = tela larga
@@ -76,6 +76,24 @@ const guarda = (p, deixa) => p.evaluate(deixa => { const k = [...document.queryS
     const z = await onde(); ok(z.guia && z.item && z.item !== a.item && !z.cobre, `lida, ele passa à próxima (${a.y} para ${z.y})`);
     await guarda(p, 0); await volta(p); await aba(p, 'Notícias', 1500); const f = await onde(); ok(!f.guia && f.alto, 'lidas todas, ele volta para o alto'); ok(!p.erros.length, 'guia sem erro ' + p.erros); await ctx.close();
   };
-  await Promise.all([numero(), larga(), vida(), calmo()]); await Promise.all([vivo(), abas(), guia()]); await b.close();
+  /* 01/01 (Diego: "às vezes fica olhando para a direita onde não tem nada"): no canto da tela ele só olha para dentro dela, com o mercado fechado e aberto.
+   * E a fala do gráfico diz o que a pessoa ganha ao arrastar, com a palavra certa para o período */
+  const olhar = async () => {
+    await Promise.all([['mercado fechado', { real31: 1, conta: true }], ['mercado aberto', { conta: true }]].map(async ([n, o]) => {
+      const { p, ctx } = await abrir(b, [402, 874], { ...o, espera: 300 });
+      const r = await p.evaluate(async () => { const R = document.querySelector('#ag5').shadowRoot, s = R.querySelector('#sp svg'), g = s.querySelector('[id$="eyes"]').parentNode, x = [], y = []; for (let i = 0; i < 300; i++) { await new Promise(f => setTimeout(f, 80)); const m = /translate\(([-\d.]+) ([-\d.]+)\)/.exec(g.getAttribute('transform')); x.push(+m[1]); y.push(+m[2] - 186); } return { dir: Math.max(...x), esq: Math.min(...x), baixo: Math.max(...y) }; });
+      ok(r.dir < 3, `${n}: no canto direito, ele não olha para fora da tela (${r.dir.toFixed(1)})`); ok(r.esq < -8 && r.baixo > 2, `${n}: e continua olhando para dentro (${r.esq.toFixed(1)}, ${r.baixo.toFixed(1)})`); ok(!p.erros.length, n + ': sem erro ' + p.erros); await ctx.close();
+    }));
+  };
+  const convite = async () => {
+    await Promise.all([[402, 874], [375, 667], [320, 568]].map(async t => {
+      const { p, ctx } = await abrir(b, t, { conta: true, alertas: [5.6], nome: 'Maria Fernanda', calmo: 1 }); await guarda(p, 0); await volta(p); await S(p, "const e=document.createElement('style');e.textContent='.falac{letter-spacing:.2px!important}';r.append(e)"); // no GitHub a letra sai mais larga
+      for (const [i, q] of [[0, 'hora'], [2, 'dia']]) { await periodo(p, i); let f = null; for (let k = 0; k < 9 && !f; k++) { await S(p, "q('#sp').click()"); await p.waitForTimeout(150); f = await S(p, "const f=q('#cfala'),b=f.getBoundingClientRect(),n=q('#cola').getBoundingClientRect(),g=document.createRange();g.selectNodeContents(f);return/^Arraste/.test(f.textContent)?{t:f.textContent,ok:(!n.width||b.left>=n.right-1)&&b.right<=innerWidth&&[...g.getClientRects()].every(r=>r.left>=b.left&&r.right<=b.right&&r.top>=b.top&&r.bottom<=b.bottom),l:new Set([...g.getClientRects()].map(r=>Math.round(r.top))).size}:null"); }
+        ok(f && f.t === 'Arraste o dedo no gráfico e veja o preço de cada ' + q && f.ok && f.l <= 2, `${t.join('x')}: a fala do gráfico está completa e cabe em duas linhas: ${JSON.stringify(f)}`); }
+      await ctx.close();
+    }));
+  };
+  const CASOS = { numero, larga, vida, calmo, vivo, abas, guia, olhar, convite }, so = process.argv[2]; // node teste-spot-vida.js olhar,convite roda só esses
+  if (so) await Promise.all(so.split(',').map(k => CASOS[k]())); else { await Promise.all([numero(), larga(), vida(), calmo()]); await Promise.all([vivo(), abas(), guia()]); await Promise.all([olhar(), convite()]); } await b.close();
   console.log(falhas ? falhas + ' falha(s)' : 'TUDO CERTO'); process.exit(falhas ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
