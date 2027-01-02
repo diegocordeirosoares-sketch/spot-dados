@@ -5954,7 +5954,7 @@
     enviarAudio: function (id) { var l = audiosAg5(estado.dados), m = l.concat(AU_ABERTO || []).filter(function (x) { return x.id === id; })[0] || l[l.length - 1]; if (!m) return; conta('toque/agora-enviar-audio'); enviarAudioAg3(m); },
     enviarTexto: function (ch) { var i = infoDaLinha(ch); if (!i) return; conta('toque/agora-enviar-texto'); enviarCartao(i); },
     video: function (id) { conta('toque/agora-video'); abrirMidia(id); },
-    mudou: function () { acertarAbaAg5(estado.aba); if (emClaro() && estado.dados) renderVem(estado.dados); }, // girou o aparelho ou abriu o Duo
+    mudou: function () { /* 01/01: virar o iPhone não tira ninguém da aba Mesa */ AG5_MESA = emClaro() ? 1 : 0; try { acertarAbaAg5(estado.aba); } finally { AG5_MESA = 0; } if (emClaro() && estado.dados) renderVem(estado.dados); }, // girou o aparelho ou abriu o Duo
     story: function (ch) {
       conta('toque/agora-story');
       if (ch && typeof ch === 'string') { var x = vistosAg5(); x.fatos = (x.fatos || []).filter(function (k) { return k !== ch; }).concat(ch).slice(-60); try { localStorage.setItem('spot-ag5-visto', JSON.stringify(x)); } catch (e) {} setTimeout(pintarAg5, 400); }

@@ -1,3 +1,5 @@
+/* 01/01/2027 (Diego, foto): depois de deitar o iPhone e voltar, o Safari aumentava as letras sozinho. O tamanho das letras é o do desenho */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* O padrão único do app (29/12/2026, aprovado pelo Diego: "Agora sim chegamos a um padrão"). Uma folha, uma lista, uma ordem de
    letras e um uso para cada cor. Vale na página e dentro da Agora (shadow root); as regras escritas estão em docs/QUALIDADE.md.
    Letra: título 24, seção 18, linha 16, apoio 14, rodapé 12, número grande 44. */

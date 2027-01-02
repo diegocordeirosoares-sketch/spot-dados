@@ -1,5 +1,6 @@
 # 01/01/2027 (Diego, foto: o teclado cobria o valor do Hotel): toca nos campos num iPhone simulado, com o teclado de verdade aberto, na página
-# que está no ar (antes) e na do branch (depois), e exige que o campo e o Guardar fiquem à vista.
+# que está no ar (antes) e na do branch (depois), e exige que o campo e o Guardar fiquem à vista. Também deita o aparelho com a folha
+# Comida aberta e volta: a folha tem de ficar no mesmo lugar (a página "lado" é a de antes dessa correção).
 name: Teclado no iPhone
 on:
   push:
@@ -19,8 +20,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: As duas páginas, com um plano de exemplo
         run: |
-          git fetch -q --depth 1 origin 83d9d0d85a5483a8805ea70008409a9b9d4aa8ce; mkdir -p /tmp/antes /tmp/depois; git archive FETCH_HEAD | tar x -C /tmp/antes; git archive HEAD | tar x -C /tmp/depois
-          for d in antes depois; do
+          git fetch -q --depth 1 origin 83d9d0d85a5483a8805ea70008409a9b9d4aa8ce; mkdir -p /tmp/antes /tmp/depois /tmp/lado; git archive FETCH_HEAD | tar x -C /tmp/antes; git fetch -q --depth 1 origin fc7dc4948a4d9de7a032fe266aef343e60dc75e0; git archive FETCH_HEAD | tar x -C /tmp/lado; git archive HEAD | tar x -C /tmp/depois
+          for d in antes depois lado; do
             echo 'try{localStorage.setItem("spot-vencs",JSON.stringify([{id:"v1",origem:"entrada",obj:"viagem",quem:"pessoa",tipo:"viagem",lado:"paga",valor:10000,data:"2027-04-12",cotAnotada:5.732,em:Date.now()-1e9}]));localStorage.setItem("spot-perfil",JSON.stringify({quem:"pessoa",lado:"paga",objetivo:"viagem",conta:"v1",valor:0}));localStorage.setItem("spot-lembretes",JSON.stringify({prox:"2027-12-25",dias:[]}))}catch(e){}' > /tmp/$d/app-previa/ensaio-dados.js
             sed -i '' 's#<head>#<head><script src="ensaio-dados.js"></script>#' /tmp/$d/app-previa/index.html; grep -c ensaio-dados /tmp/$d/app-previa/index.html
           done
@@ -28,7 +29,7 @@ jobs:
         run: |
           X=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1); [ -n "$X" ] && sudo xcode-select -s "$X"
           brew install xcodegen >/dev/null; (cd ios && xcodegen generate --spec ensaio-teclado.yml)
-          (cd /tmp/antes && python3 -m http.server 8774 >/dev/null 2>&1 &); (cd /tmp/depois && python3 -m http.server 8765 >/dev/null 2>&1 &)
+          (cd /tmp/antes && python3 -m http.server 8774 >/dev/null 2>&1 &); (cd /tmp/lado && python3 -m http.server 8775 >/dev/null 2>&1 &); (cd /tmp/depois && python3 -m http.server 8765 >/dev/null 2>&1 &)
           # sem isto o simulador usa o teclado do Mac e o do iPhone não aparece
           defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
           DEV=$(xcrun simctl list devices available -j | python3 -c "import json,sys,re;d=json.load(sys.stdin)['devices'];l=[(tuple(map(int,re.findall(r'\d+',k.split('iOS')[-1]))),x['name'],x['udid']) for k,v in d.items() if 'iOS' in k for x in v if re.fullmatch(r'iPhone \d+ Pro',x['name'])];l.sort();print(l[-1][2]);print(l[-1],file=sys.stderr)")

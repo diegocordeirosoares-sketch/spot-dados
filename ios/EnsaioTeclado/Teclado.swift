@@ -32,4 +32,13 @@ final class Teclado: XCTestCase {
         let k = app.keyboards.firstMatch; if k.exists { XCTAssertTrue(g.frame.maxY <= k.frame.minY, "o Guardar ficou atrás do teclado") }; g.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(3); foto("depois-guardado")
         XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS[c] %@", "1.500", "Hotel")).firstMatch.exists, "o valor não ficou anotado: " + app.debugDescription)
     }
+    // Diego, 01/01: "ela estava de lado, quando voltei ela ficou travada assim"
+    func vira(_ porta: Int, _ n: String) -> (CGRect, CGRect) {
+        XCUIDevice.shared.orientation = .portrait; abre(porta); let p = app.tabBars.buttons["Plano"].firstMatch; if p.waitForExistence(timeout: 20) { p.tap() } else { toca("Plano") }; sleep(2); toca("Gastos"); sleep(2); toca("Comida"); sleep(3)
+        let campo = app.textFields.firstMatch; XCTAssertTrue(campo.waitForExistence(timeout: 10), "campo"); let a = campo.frame; foto(n + "-1-em-pe")
+        XCUIDevice.shared.orientation = .landscapeLeft; sleep(5); foto(n + "-2-deitado"); XCUIDevice.shared.orientation = .portrait; sleep(5); foto(n + "-3-de-volta")
+        let d = campo.frame; print("MEDIDA \(n): tela \(app.frame.size) campo em pe \(a) de volta \(d)"); return (a, d)
+    }
+    func testViraAntes() { _ = vira(8775, "vira-antes") }
+    func testViraDepois() { let (a, d) = vira(8765, "vira-depois"); XCTAssertEqual(a.minX, d.minX, accuracy: 2, "a folha ficou de lado"); XCTAssertEqual(a.width, d.width, accuracy: 2); XCTAssertEqual(a.minY, d.minY, accuracy: 2, "a folha mudou de altura") }
 }
