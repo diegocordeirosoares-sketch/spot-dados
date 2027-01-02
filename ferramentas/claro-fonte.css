@@ -439,3 +439,5 @@ html.claro.lg body.spot-alto .sw{right:calc(var(--rr) + var(--mg))!important}
 .brol{position:fixed;left:0;top:0;width:3px;border-radius:3px;background:rgba(112,122,140,.6);box-shadow:0 0 3px rgba(255,255,255,.55);opacity:0;transition:opacity .35s;pointer-events:none;z-index:2147483000}.brol.vis{opacity:1;transition-duration:.08s}
 /* rolando, a linha debaixo do dedo não acende, como nas listas do iPhone */
 html.claro.rolando .n-li:active{background:none!important}:host(.claro.rolando) button.ln:active{background:none!important}:host(.claro.rolando) :is(.li,.lin,.c-nt):active{opacity:1}
+/* 02/01: com a linha Gastos, a folha Meu objetivo continua inteira no iPhone pequeno */
+@media (max-height:700px){:host(.claro) .app .mx .mi.cf .n-sec{display:none}:host(.claro) .app .mx .mi.cf .n-seg{margin-bottom:4px}:host(.claro) .app .mx .mi.cf .n-bt.az{margin-top:6px}}
