@@ -46,4 +46,14 @@ final class Teclado: XCTestCase {
     func testViraDepois() { let (a, d) = vira(8765, "vira-depois"); XCTAssertEqual(a.minX, d.minX, accuracy: 2, "a folha ficou de lado"); XCTAssertEqual(a.width, d.width, accuracy: 2); XCTAssertEqual(a.minY, d.minY, accuracy: 2, "a folha mudou de altura") }
     // a mesma barra nas duas páginas: o toque não pode se perder mais na nova do que na de antes
     func testBarra() { var l = [Int: Int](); for porta in [8775, 8765] { abre(porta); l[porta] = 0; for _ in 1...6 { if !aba("Plano", "Gastos") { l[porta]! += 1 }; if !aba("Agora", "Já tenho parte") { l[porta]! += 1 } } }; print("MEDIDA toques perdidos em 12: antes \(l[8775]!) depois \(l[8765]!)"); XCTAssertLessThanOrEqual(l[8765]!, l[8775]! + 1, "a barra perde toques") }
+    // Diego, 02/01: "Não consegui alterar o valor ou a data do meu objetivo lá na aba Plano"
+    func tem(_ x: String) -> Bool { app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@", x)).firstMatch.waitForExistence(timeout: 6) }
+    func muda(_ porta: Int, _ n: String) -> (valor: Bool, calendario: Bool) {
+        abre(porta); plano(); toca("Mudar"); sleep(2); toca("Mudar o valor ou o objetivo"); sleep(3); foto(n + "-valor"); let v = tem("Meu objetivo") && app.textFields.firstMatch.exists
+        app.terminate(); abre(porta); plano(); toca("Mudar"); sleep(2); toca("Dia da viagem"); sleep(3); foto(n + "-calendario"); print("ARVORE " + app.debugDescription)
+        let cal = app.datePickers.firstMatch, abriu = cal.waitForExistence(timeout: 5); let dia = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "20 de abril")).firstMatch, achei = dia.exists
+        if achei { dia.tap(); sleep(2) }; foto(n + "-calendario-tocado"); print("MEDIDA \(n): valor abriu \(v), calendario abriu \(abriu), achei o dia \(achei), continua aberto \(cal.exists)"); return (v, abriu && cal.exists)
+    }
+    func testMudaAntes() { _ = muda(8776, "muda-antes") }
+    func testMudaDepois() { let r = muda(8765, "muda-depois"); XCTAssertTrue(r.valor, "Meu objetivo não abriu"); XCTAssertTrue(r.calendario, "o calendário fechou sozinho") }
 }
