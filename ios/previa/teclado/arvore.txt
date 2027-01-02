@@ -1,200 +1,200 @@
-ARVORE Attributes: Application, 0x109159f40, pid: 20890, label: 'Spot'
+ARVORE Attributes: Application, 0x113768dc0, pid: 17013, label: 'Spot'
 Element subtree:
- →Application, 0x109159f40, pid: 20890, label: 'Spot'
-    Window (Main), 0x109159e00, {{0.0, 0.0}, {402.0, 874.0}}
-      Other, 0x10915a940, {{0.0, 0.0}, {402.0, 874.0}}
-      Other, 0x10915ae40, {{0.0, 0.0}, {402.0, 874.0}}
-        Other, 0x10915af80, {{0.0, 0.0}, {402.0, 874.0}}
-          Other, 0x10915a080, {{0.0, 0.0}, {402.0, 874.0}}
-            Other, 0x1091583c0, {{0.0, 0.0}, {402.0, 874.0}}
-              WebView, 0x10915a440, {{0.0, 62.0}, {402.0, 812.0}}
-                WebView, 0x10915b980, {{0.0, 62.0}, {402.0, 812.0}}
-                  WebView, 0x1091592c0, {{0.0, 62.0}, {402.0, 812.0}}
-                    Other, 0x10915b200, {{0.0, 0.0}, {402.0, 812.0}}
-                      Other, 0x109158500, {{0.0, 0.0}, {402.0, 812.0}}
-                        Other, 0x1091588c0, {{0.0, 62.0}, {402.0, 812.0}}
-                          Other, 0x109159b80, {{0.0, 62.0}, {402.0, 812.0}}, label: 'Spot · Expectativa do dólar'
-                            Other, 0x109159a40, {{0.0, 62.0}, {402.0, 52.0}}, label: 'banner'
-                              Other, 0x109158b40, {{20.0, 71.0}, {62.0, 34.0}}, label: 'Plano', value: 1
-                                StaticText, 0x109159400, {{20.0, 71.0}, {62.0, 34.0}}, label: 'Plano', value: Plano
-                              Button, 0x109159540, {{330.0, 65.0}, {54.0, 47.0}}, label: 'Dólar a R$ 5,716. Abrir o gráfico'
-                            Other, 0x10915b340, {{20.0, 118.0}, {362.0, 182.0}}
-                              StaticText, 0x10915abc0, {{20.0, 118.0}, {265.0, 21.0}}, label: 'Viagem, segunda, 12 de abril de 2027', value: Viagem, segunda, 1...
-                              StaticText, 0x10915a6c0, {{20.0, 157.0}, {46.0, 34.0}}, label: 'US$', value: US$
-                              StaticText, 0x10915ad00, {{73.0, 136.0}, {140.0, 61.0}}, label: '10.000', value: 10.000
-                              Other, 0x109158640, {{20.0, 193.0}, {362.0, 21.0}}
-                                StaticText, 0x10915aa80, {{20.0, 193.0}, {256.0, 21.0}}, label: 'Hoje custariam R$ 57.160, sem o IOF.', value: Hoje custariam R$ ...
-                              Image, 0x10915bd40, {{20.0, 237.0}, {362.0, 4.0}}, label: '0% na mão'
-                              Button, 0x109158140, {{20.0, 256.0}, {362.0, 44.0}}, label: '100 dias até a viagem, 68 úteis Mudar'
-                            Other, 0x109158a00, {{20.0, 315.0}, {362.0, 142.0}}
-                              Other, 0x109158280, {{20.0, 315.0}, {362.0, 142.0}}, label: 'Partes do plano'
-                                Other, 0x10915b700, {{26.0, 327.0}, {117.0, 116.0}}, label: 'Checklist 1 de 8 pronto'
-                                Other, 0x10915b480, {{142.0, 327.0}, {118.0, 116.0}}, label: 'Meus dólares Em 4 vezes'
-                                Other, 0x10915b0c0, {{259.0, 327.0}, {117.0, 116.0}}, label: 'Gastos Planejar'
-                            Other, 0x10915b5c0, {{20.0, 478.0}, {362.0, 224.0}}
-                              Button, 0x1091597c0, {{36.0, 478.0}, {330.0, 72.0}}, label: 'Datas até a viagem 2 feriados no Brasil e 6 decisões de juros'
-                              StaticText, 0x10915bc00, {{84.0, 557.0}, {205.0, 23.0}}, label: 'Cada centavo muda R$ 100', value: Cada centavo muda ...
-                              StaticText, 0x109159680, {{84.0, 579.0}, {213.0, 20.0}}, label: 'Quanto o dólar mexe no seu valor', value: Quanto o dólar mex...
-                              Button, 0x10915b840, {{36.0, 605.0}, {330.0, 52.0}}, label: 'Falar com a Mesa'
-                              Other, 0x109159cc0, {{20.0, 672.0}, {362.0, 30.0}}
-                                StaticText, 0x109159040, {{71.0, 672.0}, {260.0, 30.0}}, label: 'Conteúdo informativo. Não constitui recomendação de investimento. O app não negocia ativos.', value: Conteúdo informati...
-                            Other, 0x10915a800, {{20.0, 789.0}, {362.0, 64.0}}, label: 'Seções, navigation'
-                              Button, 0x1163c0000, {{24.0, 793.0}, {54.0, 56.0}}, label: 'Agora'
-                              Button, 0x1163c0140, {{77.0, 793.0}, {55.0, 56.0}}, label: 'Notícias'
-                              Button, 0x1163c0280, {{131.0, 793.0}, {54.0, 56.0}}, label: 'Mesa'
-                              Button, 0x1163c03c0, {{184.0, 793.0}, {55.0, 56.0}}, label: 'Agenda'
-                              Button, 0x1163c0500, {{235.0, 793.0}, {55.0, 56.0}}, label: 'Plano'
-                              Button, 0x1163c0640, {{298.0, 789.0}, {84.0, 64.0}}, label: 'Fechamento: ouvir e ler, ainda não aberto'
-                            Other, 0x1163c0780, {{0.0, 62.0}, {402.0, 812.0}}
-                            Other, 0x1163c08c0, {{183.0, -14.0}, {36.0, 24.0}}, label: 'application status'
-                            Other, 0x1163c0a00, {{0.0, 340.0}, {402.0, 534.0}}, label: 'web dialog'
-                              Other, 0x1163c0b40, {{20.0, 370.0}, {308.0, 34.0}}
-                                StaticText, 0x1163c0c80, {{20.0, 370.0}, {142.0, 34.0}}, label: 'Mudar a data', value: Mudar a data
-                              Button, 0x1163c0dc0, {{338.0, 365.0}, {44.0, 44.0}}, label: 'Fechar'
-                              Other, 0x1163c0f00, {{20.0, 417.0}, {362.0, 56.0}}
-                                StaticText, 0x1163c1040, {{20.0, 433.0}, {105.0, 23.0}}, label: 'Dia da viagem', value: Dia da viagem
-                                StaticText, 0x1163c1180, {{227.0, 433.0}, {129.0, 23.0}}, label: 'seg, 12/04/2027', value: seg, 12/04/2027
-                                Other, 0x1163c12c0, {{20.0, 417.0}, {364.0, 58.0}}, label: 'Dia da viagem seg, 12/04/2027', value: Apr 12, 2027, Focused
-                              Other, 0x1163c1400, {{20.0, 473.0}, {362.0, 112.0}}
-                                Other, 0x1163c1540, {{20.0, 473.0}, {362.0, 56.0}}
-                                  StaticText, 0x1163c1680, {{20.0, 489.0}, {52.0, 24.0}}, label: 'Faltam', value: Faltam
-                                  StaticText, 0x1163c17c0, {{249.0, 489.0}, {133.0, 24.0}}, label: '100 dias, 68 úteis', value: 100 dias, 68 úteis
-                                Other, 0x1163c1900, {{20.0, 529.0}, {362.0, 56.0}}
-                                  StaticText, 0x1163c1a40, {{20.0, 545.0}, {143.0, 24.0}}, label: 'Deixar tudo pronto', value: Deixar tudo pronto
-                                  StaticText, 0x1163c1b80, {{307.0, 545.0}, {75.0, 24.0}}, label: 'até 13/03', value: até 13/03
-                              StaticText, 0x1163c1cc0, {{20.0, 599.0}, {195.0, 23.0}}, label: 'Datas para as suas partes', value: Datas para as suas...
-                              StaticText, 0x1163c1e00, {{54.0, 636.0}, {18.0, 16.0}}, label: 'jan', value: jan
-                              StaticText, 0x1163c1f40, {{52.0, 657.0}, {22.0, 26.0}}, label: '14', value: 14
-                              StaticText, 0x1163c2080, {{55.0, 681.0}, {16.0, 16.0}}, label: 'qui', value: qui
-                              StaticText, 0x1163c21c0, {{146.0, 636.0}, {18.0, 16.0}}, label: 'fev', value: fev
-                              StaticText, 0x1163c2300, {{144.0, 657.0}, {22.0, 26.0}}, label: '10', value: 10
-                              StaticText, 0x1163c2440, {{145.0, 681.0}, {20.0, 16.0}}, label: 'qua', value: qua
-                              StaticText, 0x1163c2580, {{236.0, 636.0}, {22.0, 16.0}}, label: 'mar', value: mar
-                              StaticText, 0x1163c26c0, {{241.0, 657.0}, {12.0, 26.0}}, label: '2', value: 2
-                              StaticText, 0x1163c2800, {{239.0, 681.0}, {16.0, 16.0}}, label: 'ter', value: ter
-                              StaticText, 0x1163c2940, {{328.0, 636.0}, {22.0, 16.0}}, label: 'mar', value: mar
-                              StaticText, 0x1163c2a80, {{328.0, 657.0}, {22.0, 26.0}}, label: '29', value: 29
-                              StaticText, 0x1163c2bc0, {{329.0, 681.0}, {20.0, 16.0}}, label: 'seg', value: seg
-                              Button, 0x1163c2d00, {{20.0, 718.0}, {362.0, 52.0}}, label: 'Guardar a data'
-                              Button, 0x1163c2e40, {{91.0, 776.0}, {220.0, 44.0}}, label: 'Mudar o valor ou o objetivo'
-                  Other, 0x1163c2f80, {{369.0, 90.0}, {30.0, 722.0}}, label: 'Barra de rolagem vertical, 1 página', value: 0%
-                    Other, 0x1163c30c0, {{396.0, 808.0}, {3.0, 7.0}}
-                  Other, 0x1163c3200, {{62.0, 841.0}, {278.0, 30.0}}, label: 'Barra de rolagem horizontal, 1 página', value: 0%
-                    Other, 0x1163c3340, {{336.0, 868.0}, {7.0, 3.0}}
-                  Other, 0x1163c3480, {{369.0, 90.0}, {30.0, 722.0}}, label: 'Barra de rolagem vertical, 1 página', value: 0%
-                    Other, 0x1163c35c0, {{396.0, 808.0}, {3.0, 7.0}}
-                  Other, 0x1163c3700, {{62.0, 841.0}, {278.0, 30.0}}, label: 'Barra de rolagem horizontal, 1 página', value: 0%
-                    Other, 0x1163c3840, {{336.0, 868.0}, {7.0, 3.0}}
-      Other, 0x1163c3980, {{0.0, 0.0}, {402.0, 874.0}}
-        Other, 0x1163c3ac0, {{0.0, 0.0}, {402.0, 874.0}}, identifier: 'PopoverDismissRegion', label: 'fechar popup'
-        Popover, 0x1163c3c00, {{25.0, 230.0}, {352.0, 414.0}}
-          Image, 0x1163c3d40, {{-125.0, 80.0}, {652.0, 714.0}}
-          Other, 0x1163c3e80, {{25.0, 230.0}, {352.0, 414.0}}
-            Other, 0x116350000, {{25.0, 230.0}, {352.0, 414.0}}
-              Other, 0x116350140, {{25.0, 230.0}, {352.0, 414.0}}
-                Other, 0x116350280, {{25.0, 230.0}, {352.0, 414.0}}
-                  Other, 0x1163503c0, {{25.0, 230.0}, {352.0, 414.0}}
-                    Other, 0x116350500, {{25.0, 230.0}, {352.0, 414.0}}
-                      Other, 0x116350640, {{25.0, 230.0}, {0.0, 0.0}}
-                        Other, 0x116350780, {{25.0, 230.0}, {352.0, 414.0}}
-                          Other, 0x1163508c0, {{25.0, 230.0}, {352.0, 414.0}}
-                            Other, 0x116350a00, {{25.0, 230.0}, {352.0, 414.0}}
-                              Other, 0x116350b40, {{25.0, 230.0}, {352.0, 414.0}}
-            Other, 0x116350c80, {{25.0, 230.0}, {352.0, 414.0}}
-              Other, 0x116350dc0, {{25.0, 230.0}, {352.0, 414.0}}
-                Other, 0x116350f00, {{25.0, 230.0}, {352.0, 414.0}}
-                  DatePicker, 0x116351040, {{25.0, 230.0}, {352.0, 354.0}}
-                    Other, 0x116351180, {{25.0, 230.0}, {352.0, 354.0}}
-                      Other, 0x1163512c0, {{25.0, 230.0}, {352.0, 354.0}}
-                        Other, 0x116351400, {{25.0, 230.0}, {352.0, 354.0}}
-                          Button, 0x116351540, {{25.0, 246.0}, {352.0, 37.7}}, label: 'Mês', value: abril de 2027
-                            Button, 0x116351680, {{288.3, 246.0}, {43.3, 37.7}}, identifier: 'DatePicker.PreviousMonth', label: 'Mês Passado'
-                            Button, 0x1163517c0, {{331.7, 246.0}, {43.3, 37.7}}, identifier: 'DatePicker.NextMonth', label: 'Mês Seguinte'
-                            Button, 0x116351900, {{41.0, 246.0}, {126.7, 37.7}}, identifier: 'DatePicker.Show', label: 'Mostar seletor de ano', value: abril de 2027
-                              StaticText, 0x116351a40, {{45.0, 250.0}, {104.3, 29.7}}, label: 'abril de 2027'
-                          Other, 0x116351b80, {{25.0, 299.7}, {352.0, 15.7}}
-                          CollectionView, 0x116351cc0, {{25.0, 315.3}, {352.0, 252.7}}
-                            Button, 0x116351e00, {{224.3, 316.3}, {47.3, 50.0}}, label: 'quinta-feira, 1 de abril'
-                              Other, 0x116351f40, {{224.3, 316.3}, {47.3, 50.0}}
-                                Other, 0x116352080, {{224.3, 316.3}, {47.3, 50.0}}
-                                  Other, 0x1163521c0, {{226.0, 319.3}, {44.0, 44.0}}
-                                  StaticText, 0x116352300, {{243.5, 329.3}, {9.0, 24.0}}, label: '1'
-                            Button, 0x116352440, {{271.7, 316.3}, {47.3, 50.0}}, label: 'sexta-feira, 2 de abril'
-                              Other, 0x116352580, {{271.7, 316.3}, {47.3, 50.0}}
-                                Other, 0x1163526c0, {{271.7, 316.3}, {47.3, 50.0}}
-                                  Other, 0x116352800, {{273.3, 319.3}, {44.0, 44.0}}
-                                  StaticText, 0x116352940, {{289.5, 329.3}, {11.7, 24.0}}, label: '2'
-                            Button, 0x116352a80, {{319.0, 316.3}, {47.3, 50.0}}, label: 'sábado, 3 de abril'
-                              Other, 0x116352bc0, {{319.0, 316.3}, {47.3, 50.0}}
-                                Other, 0x116352d00, {{319.0, 316.3}, {47.3, 50.0}}
-                                  Other, 0x116352e40, {{320.7, 319.3}, {44.0, 44.0}}
-                                  StaticText, 0x116352f80, {{336.7, 329.3}, {12.0, 24.0}}, label: '3'
-                            Button, 0x1163530c0, {{35.0, 366.3}, {47.3, 50.0}}, label: 'domingo, 4 de abril'
-                              Other, 0x116353200, {{35.0, 366.3}, {47.3, 50.0}}
-                                Other, 0x116353340, {{35.0, 366.3}, {47.3, 50.0}}
-                                  Other, 0x116353480, {{36.7, 369.3}, {44.0, 44.0}}
-                                  StaticText, 0x1163535c0, {{52.5, 379.3}, {12.3, 24.0}}, label: '4'
-                            Button, 0x116353700, {{82.3, 366.3}, {47.3, 50.0}}, label: 'segunda-feira, 5 de abril'
-                              Other, 0x116353840, {{82.3, 366.3}, {47.3, 50.0}}
-                                Other, 0x116353980, {{82.3, 366.3}, {47.3, 50.0}}
-                                  Other, 0x116353ac0, {{84.0, 369.3}, {44.0, 44.0}}
-                                  StaticText, 0x116353c00, {{100.0, 379.3}, {12.0, 24.0}}, label: '5'
-                            Button, 0x116353d40, {{129.7, 366.3}, {47.3, 50.0}}, label: 'terça-feira, 6 de abril'
-                              Other, 0x116353e80, {{129.7, 366.3}, {47.3, 50.0}}
-                                Other, 0x1179ec000, {{129.7, 366.3}, {47.3, 50.0}}
-                                  Other, 0x1179ec140, {{131.3, 369.3}, {44.0, 44.0}}
-                                  StaticText, 0x1179ec280, {{147.2, 379.3}, {12.3, 24.0}}, label: '6'
-                            Button, 0x1179ec3c0, {{177.0, 366.3}, {47.3, 50.0}}, label: 'quarta-feira, 7 de abril'
-                              Other, 0x1179ec500, {{177.0, 366.3}, {47.3, 50.0}}
-                                Other, 0x1179ec640, {{177.0, 366.3}, {47.3, 50.0}}
-                                  Other, 0x1179ec780, {{178.7, 369.3}, {44.0, 44.0}}
-                                  StaticText, 0x1179ec8c0, {{195.2, 379.3}, {11.0, 24.0}}, label: '7'
+ →Application, 0x113768dc0, pid: 17013, label: 'Spot'
+    Window (Main), 0x113768f00, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x113769040, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x113769180, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x1137692c0, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x113769400, {{0.0, 0.0}, {402.0, 874.0}}
+              WebView, 0x113769540, {{0.0, 62.0}, {402.0, 812.0}}
+                WebView, 0x113769680, {{0.0, 62.0}, {402.0, 812.0}}
+                  WebView, 0x1137697c0, {{0.0, 62.0}, {402.0, 812.0}}
+                    Other, 0x113769b80, {{0.0, 0.0}, {402.0, 812.0}}
+                      Other, 0x113769cc0, {{0.0, 0.0}, {402.0, 812.0}}
+                        Other, 0x113769e00, {{0.0, 62.0}, {402.0, 812.0}}
+                          Other, 0x11376b340, {{0.0, 62.0}, {402.0, 812.0}}, label: 'Spot · Expectativa do dólar', Focused
+                            Other, 0x11376ae40, {{0.0, 62.0}, {402.0, 812.0}}, Focused
+                              Other, 0x11376aa80, {{0.0, 62.0}, {402.0, 812.0}}, label: 'main', Focused
+                                Other, 0x11376a940, {{20.0, 62.0}, {362.0, 52.0}}, label: 'section header', Focused
+                                  StaticText, 0x11376a1c0, {{20.0, 75.0}, {26.0, 25.0}}, label: 'Olá', value: Olá, Focused
+                                  Button, 0x11376be80, {{328.0, 63.0}, {54.0, 48.0}}, label: 'Falar com o $pot', Focused
+                                Other, 0x11376bc00, {{20.0, 114.0}, {362.0, 677.0}}, label: 'Agora, region', Focused
+                                  Button, 0x11376bd40, {{20.0, 114.0}, {362.0, 116.0}}, label: 'O dólar fechou quarta em ALTA. O mercado está fechado hoje. Abrir as notícias do dia', Focused
+                                  Other, 0x11376b980, {{20.0, 243.0}, {362.0, 299.0}}, label: 'Dólar agora, region', Focused
+                                    Other, 0x11376bac0, {{82.0, 251.0}, {96.0, 52.0}}, label: '5,716', Focused
+                                    StaticText, 0x11376b700, {{186.0, 265.0}, {69.0, 25.0}}, label: '▲ 0,58%', value: ▲ 0,58%, Focused
+                                    Other, 0x11376b840, {{272.0, 255.0}, {99.0, 45.0}}, label: 'Período do gráfico: Quarta', Focused
+                                    Image, 0x11376b5c0, {{36.0, 304.0}, {330.0, 226.0}}, label: 'Quarta: de 5,643 a 5,739, último preço 5,716', Focused
+                                  Button, 0x113769900, {{36.0, 560.0}, {177.0, 67.0}}, label: 'Meu objetivo: Viagem, US$ 10.000. Mudar', Focused
+                                  Button, 0x11376b480, {{225.0, 560.0}, {142.0, 67.0}}, label: 'R$ 57.160 Menor que em 21/12', Focused
+                                  Button, 0x11376a080, {{36.0, 648.0}, {330.0, 49.0}}, label: 'Já tenho parte Anotar', Focused
+                                  Button, 0x11376abc0, {{36.0, 697.0}, {330.0, 49.0}}, label: 'Alerta em 6,200 Mudar', Focused
+                                  Other, 0x11376a300, {{20.0, 761.0}, {362.0, 30.0}}, Focused
+                                    StaticText, 0x11376a440, {{71.0, 761.0}, {260.0, 30.0}}, label: 'Conteúdo informativo. Não constitui recomendação de investimento. O app não negocia ativos.', value: Conteúdo informati..., Focused
+                              Other, 0x11376a580, {{0.0, 62.0}, {402.0, 812.0}}, Focused
+                              Other, 0x11376a800, {{20.0, 802.0}, {362.0, 64.0}}, label: 'Seções, navigation', Focused
+                                Button, 0x11376a6c0, {{21.0, 806.0}, {54.0, 56.0}}, label: 'Agora', Focused
+                                Button, 0x11376ad00, {{71.0, 806.0}, {55.0, 56.0}}, label: 'Notícias', Focused
+                                Button, 0x113769f40, {{125.0, 806.0}, {54.0, 56.0}}, label: 'Mesa', Focused
+                                Button, 0x11376b200, {{178.0, 806.0}, {55.0, 56.0}}, label: 'Agenda', Focused
+                                Button, 0x11376b0c0, {{232.0, 806.0}, {55.0, 56.0}}, label: 'Plano', Focused
+                                Button, 0x11376af80, {{298.0, 802.0}, {84.0, 64.0}}, label: 'Abertura: ouvir e ler', Focused
+                              Other, 0x113769a40, {{0.0, 62.0}, {402.0, 812.0}}, Focused
+                              Other, 0x1137c4000, {{183.0, -14.0}, {36.0, 24.0}}, label: 'application status', Focused
+                  Other, 0x1137c4140, {{369.0, 90.0}, {30.0, 722.0}}, label: 'Barra de rolagem vertical, 1 página', value: 0%
+                    Other, 0x1137c4280, {{396.0, 127.0}, {3.0, 688.0}}
+                  Other, 0x1137c43c0, {{62.0, 841.0}, {278.0, 30.0}}, label: 'Barra de rolagem horizontal, 1 página', value: 0%
+                    Other, 0x1137c4500, {{59.0, 868.0}, {284.0, 3.0}}
+                  Other, 0x1137c4640, {{369.0, 90.0}, {30.0, 722.0}}, label: 'Barra de rolagem vertical, 1 página', value: 0%
+                    Other, 0x1137c4780, {{396.0, 127.0}, {3.0, 688.0}}
+                  Other, 0x1137c48c0, {{62.0, 841.0}, {278.0, 30.0}}, label: 'Barra de rolagem horizontal, 1 página', value: 0%
+                    Other, 0x1137c4a00, {{59.0, 868.0}, {284.0, 3.0}}
+Path to element:
+ →Application, 0x113768dc0, pid: 17013, label: 'Spot'
+Query chain:
+ →Find: Target Application 'br.com.mesadecambio.spot'
+  Output: {
+    Application, 0x1137c4b40, pid: 17013, label: 'Spot'
+  }
+
+/Users/runner/work/spot-dados/spot-dados/ios/EnsaioTeclado/Teclado.swift:11: error: -[EnsaioTeclado.Teclado testAntes] : failed - não achei Plano
+    t =   178.81s Tear Down
+Test Case '-[EnsaioTeclado.Teclado testAntes]' failed (180.733 seconds).
+Test Case '-[EnsaioTeclado.Teclado testBarra]' started.
+    t =     0.00s Start Test at 2027-01-02 04:57:34.509
+    t =     0.11s Set Up
+    t =     0.11s Open br.com.mesadecambio.spot
+    t =     0.12s     Launch br.com.mesadecambio.spot
+    t =     0.12s         Terminate br.com.mesadecambio.spot:17013
+2027-01-02 04:57:38.815 xcodebuild[3692:17404] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 04:57:38.815 xcodebuild[3692:17404] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     6.54s         Setting up automation session
+    t =    10.42s         Wait for br.com.mesadecambio.spot to idle
+    t =    30.79s Waiting 20.0s for "Plano" Button to exist
+    t =    31.91s     Checking `Expect predicate `existsNoRetry == 1` for object "Plano" Button`
+    t =    31.92s         Checking existence of `"Plano" Button`
+    t =    32.35s Tap "Plano" Button
+    t =    32.35s     Wait for br.com.mesadecambio.spot to idle
+    t =    32.40s     Find the "Plano" Button
+    t =    32.50s     Check for interrupting elements affecting "Plano" Button
+    t =    32.85s     Synthesize event
+    t =    33.61s     Wait for br.com.mesadecambio.spot to idle
+    t =    34.62s Get all elements bound by index for: Elements matching predicate 'label BEGINSWITH[c] "Gastos"'
+    t =    35.75s Find the Any (Element at index 0)
+    t =    35.99s Find the "Gastos Planejar" Other
+    t =    36.16s Find the "Gastos Planejar" Other
+    t =    36.36s Waiting 20.0s for "Agora" Button to exist
+    t =    37.42s     Checking `Expect predicate `existsNoRetry == 1` for object "Agora" Button`
+    t =    37.42s         Checking existence of `"Agora" Button`
+    t =    37.49s Tap "Agora" Button
+    t =    37.49s     Wait for br.com.mesadecambio.spot to idle
+    t =    37.49s     Find the "Agora" Button
+    t =    37.55s     Check for interrupting elements affecting "Agora" Button
+    t =    37.63s     Synthesize event
+    t =    38.01s     Wait for br.com.mesadecambio.spot to idle
+    t =    39.22s Get all elements bound by index for: Elements matching predicate 'label BEGINSWITH[c] "Já tenho parte"'
+    t =    39.44s Find the Any (Element at index 0)
+    t =    39.58s Find the "Já tenho parte Anotar" Button
+    t =    39.87s Find the "Já tenho parte Anotar" Button
+    t =    40.13s Waiting 20.0s for "Plano" Button to exist
+    t =    41.15s     Checking `Expect predicate `existsNoRetry == 1` for object "Plano" Button`
+    t =    41.16s         Checking existence of `"Plano" Button`
+    t =    41.24s Tap "Plano" Button
+    t =    41.24s     Wait for br.com.mesadecambio.spot to idle
+    t =    41.25s     Find the "Plano" Button
+    t =    41.31s     Check for interrupting elements affecting "Plano" Button
+    t =    41.44s     Synthesize event
+    t =    41.87s     Wait for br.com.mesadecambio.spot to idle
+    t =    42.97s Get all elements bound by index for: Elements matching predicate 'label BEGINSWITH[c] "Gastos"'
+    t =    43.19s Find the Any (Element at index 0)
+    t =    43.43s Find the "Gastos Planejar" Other
+    t =    43.66s Find the "Gastos Planejar" Other
+    t =    43.85s Waiting 20.0s for "Agora" Button to exist
+    t =    44.91s     Checking `Expect predicate `existsNoRetry == 1` for object "Agora" Button`
+    t =    44.92s         Checking existence of `"Agora" Button`
+    t =    45.00s Tap "Agora" Button
+    t =    45.00s     Wait for br.com.mesadecambio.spot to idle
+    t =    45.01s     Find the "Agora" Button
+    t =    45.06s     Check for interrupting elements affecting "Agora" Button
+    t =    45.19s     Synthesize event
+    t =    45.60s     Wait for br.com.mesadecambio.spot to idle
+    t =    46.78s Get all elements bound by index for: Elements matching predicate 'label BEGINSWITH[c] "Já tenho parte"'
+    t =    47.09s Find the Any (Element at index 0)
+    t =    47.34s Find the "Já tenho parte Anotar" Button
+    t =    47.61s Find the "Já tenho parte Anotar" Button
+    t =    47.83s Waiting 20.0s for "Plano" Button to exist
+    t =    48.89s     Checking `Expect predicate `existsNoRetry == 1` for object "Plano" Button`
+    t =    48.89s         Checking existence of `"Plano" Button`
+    t =    49.10s Tap "Plano" Button
+    t =    49.10s     Wait for br.com.mesadecambio.spot to idle
+    t =    49.12s     Find the "Plano" Button
+    t =    49.35s     Check for interrupting elements affecting "Plano" Button
+    t =    49.61s     Synthesize event
+    t =    50.02s     Wait for br.com.mesadecambio.spot to idle
+    t =    51.14s Get all elements bound by index for: Elements matching predicate 'label BEGINSWITH[c] "Gastos"'
+    t =    51.87s Find the Any (Element at index 0)
+    t =    52.05s Find the "Gastos Planejar" Other
+    t =    52.18s Find the "Gastos Planejar" Other
+    t =    52.34s Waiting 20.0s for "Agora" Button to exist
+    t =    53.39s     Checking `Expect predicate `existsNoRetry == 1` for object "Agora" Button`
+    t =    53.40s         Checking existence of `"Agora" Button`
+    t =    53.46s Tap "Agora" Button
+    t =    53.46s     Wait for br.com.mesadecambio.spot to idle
+    t =    53.46s     Find the "Agora" Button
+    t =    53.51s     Check for interrupting elements affecting "Agora" Button
+    t =    53.63s     Synthesize event
+    t =    54.10s     Wait for br.com.mesadecambio.spot to idle
+    t =    55.15s Get all elements bound by index for: Elements matching predicate 'label BEGINSWITH[c] "Já tenho parte"'
+    t =    55.65s Find the Any (Element at index 0)
+    t =    55.94s Find the "Já tenho parte Anotar" Button
+    t =    56.10s Find the "Já tenho parte Anotar" Button
+    t =    56.30s Waiting 20.0s for "Plano" Button to exist
 --
-ARVORE Attributes: Application, 0x1180eb480, pid: 23204, label: 'Spot'
+ARVORE Attributes: Application, 0x114fb5f40, pid: 29860, label: 'Spot'
 Element subtree:
- →Application, 0x1180eb480, pid: 23204, label: 'Spot'
-    Window (Main), 0x1180ebd40, {{0.0, 0.0}, {402.0, 874.0}}
-      Other, 0x1180eaf80, {{0.0, 0.0}, {402.0, 874.0}}
-      Other, 0x1180ead00, {{0.0, 0.0}, {402.0, 874.0}}
-        Other, 0x1180eae40, {{0.0, 0.0}, {402.0, 874.0}}
-          Other, 0x1180eb340, {{0.0, 0.0}, {402.0, 874.0}}
-            Other, 0x1180eb200, {{0.0, 0.0}, {402.0, 874.0}}
-              WebView, 0x1180eb980, {{0.0, 62.0}, {402.0, 812.0}}
-                WebView, 0x1180ebe80, {{0.0, 62.0}, {402.0, 812.0}}
-                  WebView, 0x1180ebac0, {{0.0, 62.0}, {402.0, 812.0}}
-                    Other, 0x1180ebc00, {{0.0, 0.0}, {402.0, 812.0}}
-                      Other, 0x1180eb840, {{0.0, 0.0}, {402.0, 812.0}}
-                        Other, 0x1180eb700, {{0.0, 62.0}, {402.0, 812.0}}
-                          Other, 0x1180ec000, {{0.0, 62.0}, {402.0, 812.0}}, label: 'Spot · Expectativa do dólar'
-                            Other, 0x1180ec140, {{0.0, 62.0}, {402.0, 52.0}}, label: 'banner'
-                              Other, 0x1180ec280, {{20.0, 71.0}, {62.0, 34.0}}, label: 'Plano', value: 1
-                                StaticText, 0x1180ec3c0, {{20.0, 71.0}, {62.0, 34.0}}, label: 'Plano', value: Plano
-                              Button, 0x1180ec500, {{330.0, 65.0}, {54.0, 47.0}}, label: 'Dólar a R$ 5,716. Abrir o gráfico'
-                            Other, 0x1180ec640, {{20.0, 118.0}, {362.0, 182.0}}
-                              StaticText, 0x1180ec780, {{20.0, 118.0}, {265.0, 21.0}}, label: 'Viagem, segunda, 12 de abril de 2027', value: Viagem, segunda, 1...
-                              StaticText, 0x1180ec8c0, {{20.0, 157.0}, {46.0, 34.0}}, label: 'US$', value: US$
-                              StaticText, 0x1180eca00, {{73.0, 136.0}, {140.0, 61.0}}, label: '10.000', value: 10.000
-                              Other, 0x1180ecb40, {{20.0, 193.0}, {362.0, 21.0}}
-                                StaticText, 0x1180ecc80, {{20.0, 193.0}, {256.0, 21.0}}, label: 'Hoje custariam R$ 57.160, sem o IOF.', value: Hoje custariam R$ ...
-                              Image, 0x1180ecdc0, {{20.0, 237.0}, {362.0, 4.0}}, label: '0% na mão'
-                              Button, 0x1180ecf00, {{20.0, 256.0}, {362.0, 44.0}}, label: '100 dias até a viagem, 68 úteis Mudar'
-                            Other, 0x1180ed040, {{20.0, 315.0}, {362.0, 142.0}}
-                              Other, 0x1180ed180, {{20.0, 315.0}, {362.0, 142.0}}, label: 'Partes do plano'
-                                Other, 0x1180ed2c0, {{26.0, 327.0}, {117.0, 116.0}}, label: 'Checklist 1 de 8 pronto'
-                                Other, 0x1180ed400, {{142.0, 327.0}, {118.0, 116.0}}, label: 'Meus dólares Em 4 vezes'
-                                Other, 0x1180ed540, {{259.0, 327.0}, {117.0, 116.0}}, label: 'Gastos US$ 1.500'
-                            Other, 0x1180ed680, {{20.0, 478.0}, {362.0, 224.0}}
-                              Button, 0x1180ed7c0, {{36.0, 478.0}, {330.0, 72.0}}, label: 'Datas até a viagem 2 feriados no Brasil e 6 decisões de juros'
-                              StaticText, 0x1180ed900, {{84.0, 557.0}, {205.0, 23.0}}, label: 'Cada centavo muda R$ 100', value: Cada centavo muda ...
-                              StaticText, 0x1180eda40, {{84.0, 579.0}, {213.0, 20.0}}, label: 'Quanto o dólar mexe no seu valor', value: Quanto o dólar mex...
-                              Button, 0x1180edb80, {{36.0, 605.0}, {330.0, 52.0}}, label: 'Falar com a Mesa'
-                              Other, 0x1180edcc0, {{20.0, 672.0}, {362.0, 30.0}}
-                                StaticText, 0x1180ede00, {{71.0, 672.0}, {260.0, 30.0}}, label: 'Conteúdo informativo. Não constitui recomendação de investimento. O app não negocia ativos.', value: Conteúdo informati...
-                            Other, 0x1180edf40, {{20.0, 789.0}, {362.0, 64.0}}, label: 'Seções, navigation'
-                              Button, 0x1180ee080, {{24.0, 793.0}, {54.0, 56.0}}, label: 'Agora'
-                              Button, 0x1180ee1c0, {{77.0, 793.0}, {55.0, 56.0}}, label: 'Notícias'
-                              Button, 0x1180ee300, {{131.0, 793.0}, {54.0, 56.0}}, label: 'Mesa'
-                              Button, 0x1180ee440, {{184.0, 793.0}, {55.0, 56.0}}, label: 'Agenda'
-                              Button, 0x1180ee580, {{235.0, 793.0}, {55.0, 56.0}}, label: 'Plano'
-                              Button, 0x1180ee6c0, {{298.0, 789.0}, {84.0, 64.0}}, label: 'Fechamento: ouvir e ler, ainda não aberto'
-                            Other, 0x1180ee800, {{0.0, 62.0}, {402.0, 812.0}}
+ →Application, 0x114fb5f40, pid: 29860, label: 'Spot'
+    Window (Main), 0x114fb5900, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x114fb7340, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x114fb75c0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x114fb7480, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x114fb7700, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x114fb7ac0, {{0.0, 0.0}, {402.0, 874.0}}
+              WebView, 0x114fb5e00, {{0.0, 62.0}, {402.0, 812.0}}
+                WebView, 0x114fb5400, {{0.0, 62.0}, {402.0, 812.0}}
+                  WebView, 0x114fb6440, {{0.0, 62.0}, {402.0, 812.0}}
+                    Other, 0x114fb4a00, {{0.0, 0.0}, {402.0, 812.0}}
+                      Other, 0x114fb4c80, {{0.0, 0.0}, {402.0, 812.0}}
+                        Other, 0x114fb6080, {{0.0, 62.0}, {402.0, 812.0}}
+                          Other, 0x114fb7840, {{0.0, 62.0}, {402.0, 812.0}}, label: 'Spot · Expectativa do dólar'
+                            Other, 0x114fb6800, {{0.0, 62.0}, {402.0, 52.0}}, label: 'banner'
+                              Other, 0x114fb43c0, {{20.0, 71.0}, {62.0, 34.0}}, label: 'Plano', value: 1
+                                StaticText, 0x114fb70c0, {{20.0, 71.0}, {62.0, 34.0}}, label: 'Plano', value: Plano
+                              Button, 0x114fb7980, {{330.0, 65.0}, {54.0, 47.0}}, label: 'Dólar a R$ 5,716. Abrir o gráfico'
+                            Other, 0x114fb7c00, {{20.0, 118.0}, {362.0, 182.0}}
+                              StaticText, 0x114fb48c0, {{20.0, 118.0}, {265.0, 21.0}}, label: 'Viagem, segunda, 12 de abril de 2027', value: Viagem, segunda, 1...
+                              StaticText, 0x114fb6bc0, {{20.0, 157.0}, {46.0, 34.0}}, label: 'US$', value: US$
+                              StaticText, 0x114fb6580, {{73.0, 136.0}, {140.0, 61.0}}, label: '10.000', value: 10.000
+                              Other, 0x114fb6300, {{20.0, 193.0}, {362.0, 21.0}}
+                                StaticText, 0x114fb4500, {{20.0, 193.0}, {256.0, 21.0}}, label: 'Hoje custariam R$ 57.160, sem o IOF.', value: Hoje custariam R$ ...
+                              Image, 0x114fb4b40, {{20.0, 237.0}, {362.0, 4.0}}, label: '0% na mão'
+                              Button, 0x114fb7d40, {{20.0, 256.0}, {362.0, 44.0}}, label: '100 dias até a viagem, 68 úteis Mudar'
+                            Other, 0x114fb5a40, {{20.0, 315.0}, {362.0, 142.0}}
+                              Other, 0x114fb5040, {{20.0, 315.0}, {362.0, 142.0}}, label: 'Partes do plano'
+                                Other, 0x114fb4f00, {{26.0, 327.0}, {117.0, 116.0}}, label: 'Checklist 1 de 8 pronto'
+                                Other, 0x114fb4dc0, {{142.0, 327.0}, {118.0, 116.0}}, label: 'Meus dólares Em 4 vezes'
+                                Other, 0x114fb4000, {{259.0, 327.0}, {117.0, 116.0}}, label: 'Gastos Planejar'
+                            Other, 0x114fb4640, {{20.0, 478.0}, {362.0, 224.0}}
+                              Button, 0x114fb57c0, {{36.0, 478.0}, {330.0, 72.0}}, label: 'Datas até a viagem 2 feriados no Brasil e 6 decisões de juros'
+                              StaticText, 0x114fb6e40, {{84.0, 557.0}, {205.0, 23.0}}, label: 'Cada centavo muda R$ 100', value: Cada centavo muda ...
+                              StaticText, 0x114fb6f80, {{84.0, 579.0}, {213.0, 20.0}}, label: 'Quanto o dólar mexe no seu valor', value: Quanto o dólar mex...
+                              Button, 0x114fb7200, {{36.0, 605.0}, {330.0, 52.0}}, label: 'Falar com a Mesa'
+                              Other, 0x114fb5cc0, {{20.0, 672.0}, {362.0, 30.0}}
+                                StaticText, 0x114fb4280, {{71.0, 672.0}, {260.0, 30.0}}, label: 'Conteúdo informativo. Não constitui recomendação de investimento. O app não negocia ativos.', value: Conteúdo informati...
+                            Other, 0x114fb61c0, {{20.0, 789.0}, {362.0, 64.0}}, label: 'Seções, navigation'
+                              Button, 0x114fb66c0, {{24.0, 793.0}, {54.0, 56.0}}, label: 'Agora'
+                              Button, 0x114fb2080, {{77.0, 793.0}, {55.0, 56.0}}, label: 'Notícias'
+                              Button, 0x114fb0c80, {{131.0, 793.0}, {54.0, 56.0}}, label: 'Mesa'
+                              Button, 0x114fb12c0, {{184.0, 793.0}, {55.0, 56.0}}, label: 'Agenda'
+                              Button, 0x114fb1540, {{235.0, 793.0}, {55.0, 56.0}}, label: 'Plano'
+                              Button, 0x114fb2580, {{298.0, 789.0}, {84.0, 64.0}}, label: 'Fechamento: ouvir e ler, ainda não aberto'
+                            Other, 0x114fb2800, {{0.0, 62.0}, {402.0, 812.0}}
