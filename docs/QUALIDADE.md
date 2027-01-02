@@ -232,3 +232,5 @@ Em 31/12 o Diego aprovou refazer, um a um e com a mesma exigência, os testes qu
 - Trocar de jeito nunca transforma o total em valor por dia: 900 no total não vira 900 por dia.
 - O que se guarda é o total (`v`), mais o valor de cada um (`u`) e quantos (`q`). Mudar os dias da viagem não muda gasto já anotado. Passar dos dias avisa, oferece mudar a viagem e deixa guardar.
 - Teste: `ferramentas/teste-gasto-por-dia.js`.
+- Outros objetivos: por mês em intercâmbio (Curso por parcela), mudança, empresa lá fora e Condomínio; por porcentagem em importação (Frete por contêiner), compra de imóvel, Corretor da venda e Impostos da exportação. Imposto da venda de imóvel é sobre o lucro: só o total. Remessa única (família, pagamento e recebimento pessoal, investimento) segue só com o total.
+- O app nunca sugere porcentagem. Ela se guarda como `pc` e o valor é refeito com o plano e o dólar de agora; o dólar em que a conta fecha leva isso em conta (`empata`). Teste: `ferramentas/teste-gasto-objetivos.js`.

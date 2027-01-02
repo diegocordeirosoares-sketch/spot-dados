@@ -1,15 +1,15 @@
 Test Case '-[EnsaioTeclado.Teclado testAntes]' started.
 MEDIDA antes-teclado: campo (73.0, 556.0, 310.0, 61.0) teclado 508.0 guardar (20.0, 768.0, 362.0, 52.0) COBERTO
-Test Case '-[EnsaioTeclado.Teclado testAntes]' passed (96.946 seconds).
+Test Case '-[EnsaioTeclado.Teclado testAntes]' passed (126.208 seconds).
 Test Case '-[EnsaioTeclado.Teclado testBarra]' started.
-MEDIDA toques perdidos em 12: antes 0 depois 0
-Test Case '-[EnsaioTeclado.Teclado testBarra]' passed (158.600 seconds).
+MEDIDA toques perdidos em 12: antes 1 depois 0
+Test Case '-[EnsaioTeclado.Teclado testBarra]' passed (204.732 seconds).
 Test Case '-[EnsaioTeclado.Teclado testDepois]' started.
 MEDIDA depois-teclado: campo (73.0, 188.0, 310.0, 61.0) teclado 508.0 guardar (20.0, 410.0, 362.0, 52.0) A VISTA
-Test Case '-[EnsaioTeclado.Teclado testDepois]' passed (65.112 seconds).
+Test Case '-[EnsaioTeclado.Teclado testDepois]' passed (68.991 seconds).
 Test Case '-[EnsaioTeclado.Teclado testViraAntes]' started.
 MEDIDA vira-antes: tela (402.0, 874.0) campo em pe (73.0, 556.0, 310.0, 61.0) de volta (309.0, 556.0, 310.0, 61.0)
-Test Case '-[EnsaioTeclado.Teclado testViraAntes]' passed (56.797 seconds).
+Test Case '-[EnsaioTeclado.Teclado testViraAntes]' passed (53.074 seconds).
 Test Case '-[EnsaioTeclado.Teclado testViraDepois]' started.
 MEDIDA vira-depois: tela (402.0, 874.0) campo em pe (73.0, 546.0, 310.0, 61.0) de volta (73.0, 546.0, 310.0, 61.0)
-Test Case '-[EnsaioTeclado.Teclado testViraDepois]' passed (59.581 seconds).
+Test Case '-[EnsaioTeclado.Teclado testViraDepois]' passed (51.890 seconds).
