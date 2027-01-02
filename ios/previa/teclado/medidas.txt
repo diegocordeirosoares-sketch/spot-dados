@@ -1,12 +1,16 @@
 Test Case '-[EnsaioTeclado.Teclado testAntes]' started.
 MEDIDA antes-teclado: campo (73.0, 556.0, 310.0, 61.0) teclado 508.0 guardar (20.0, 768.0, 362.0, 52.0) COBERTO
-Test Case '-[EnsaioTeclado.Teclado testAntes]' passed (74.198 seconds).
+Test Case '-[EnsaioTeclado.Teclado testAntes]' passed (137.686 seconds).
+Test Case '-[EnsaioTeclado.Teclado testBarra]' started.
+MEDIDA toques perdidos em 12: antes 0 depois 0
+Test Case '-[EnsaioTeclado.Teclado testBarra]' passed (221.317 seconds).
 Test Case '-[EnsaioTeclado.Teclado testDepois]' started.
-/Users/runner/work/spot-dados/spot-dados/ios/EnsaioTeclado/Teclado.swift:11: error: -[EnsaioTeclado.Teclado testDepois] : failed - não achei Gastos
-Test Case '-[EnsaioTeclado.Teclado testDepois]' failed (60.796 seconds).
+MEDIDA depois-teclado: campo (73.0, -178.0, 310.0, 61.0) teclado 508.0 guardar (20.0, 34.0, 362.0, 52.0) COBERTO
+/Users/runner/work/spot-dados/spot-dados/ios/EnsaioTeclado/Teclado.swift:32: error: -[EnsaioTeclado.Teclado testDepois] : XCTAssertTrue failed - o campo ficou atrás do teclado
+Test Case '-[EnsaioTeclado.Teclado testDepois]' failed (59.859 seconds).
 Test Case '-[EnsaioTeclado.Teclado testViraAntes]' started.
-/Users/runner/work/spot-dados/spot-dados/ios/EnsaioTeclado/Teclado.swift:37: error: -[EnsaioTeclado.Teclado testViraAntes] : Failed to set device orientation: Timed out waiting for confirmation of orientation change.
-Test Case '-[EnsaioTeclado.Teclado testViraAntes]' failed (5.923 seconds).
+MEDIDA vira-antes: tela (402.0, 874.0) campo em pe (73.0, 556.0, 310.0, 61.0) de volta (309.0, 556.0, 310.0, 61.0)
+Test Case '-[EnsaioTeclado.Teclado testViraAntes]' passed (60.997 seconds).
 Test Case '-[EnsaioTeclado.Teclado testViraDepois]' started.
 MEDIDA vira-depois: tela (402.0, 874.0) campo em pe (73.0, 556.0, 310.0, 61.0) de volta (73.0, 556.0, 310.0, 61.0)
-Test Case '-[EnsaioTeclado.Teclado testViraDepois]' passed (57.843 seconds).
+Test Case '-[EnsaioTeclado.Teclado testViraDepois]' passed (56.744 seconds).
