@@ -225,3 +225,10 @@ Em 31/12 o Diego aprovou refazer, um a um e com a mesma exigência, os testes qu
 - Seta desenhada é seta que funciona: cada toque anda um centavo.
 - A linha desde a anotação não usa a PTAX de dia sem pregão (24 e 31/12) e começa na hora em que a pessoa anotou.
 - **Teste obrigatório:** `ferramentas/teste-mudar-alerta.js`.
+
+## Gasto da viagem por dia (02/01/2027, versão de teste)
+
+- Hotel por noite (dias da viagem menos um), Carro e Comida por dia, Passeios e Outro por quantidade. Presentes, Seguro e Passagem só com o total. Abre sempre "No total", a não ser que tenha sido guardado por unidade.
+- Trocar de jeito nunca transforma o total em valor por dia: 900 no total não vira 900 por dia.
+- O que se guarda é o total (`v`), mais o valor de cada um (`u`) e quantos (`q`). Mudar os dias da viagem não muda gasto já anotado. Passar dos dias avisa, oferece mudar a viagem e deixa guardar.
+- Teste: `ferramentas/teste-gasto-por-dia.js`.
