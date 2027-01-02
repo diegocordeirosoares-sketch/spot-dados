@@ -48,9 +48,11 @@ final class Teclado: XCTestCase {
     func testBarra() { var l = [Int: Int](); for porta in [8775, 8765] { abre(porta); l[porta] = 0; for _ in 1...6 { if !aba("Plano", "Gastos") { l[porta]! += 1 }; if !aba("Agora", "Já tenho parte") { l[porta]! += 1 } } }; print("MEDIDA toques perdidos em 12: antes \(l[8775]!) depois \(l[8765]!)"); XCTAssertLessThanOrEqual(l[8765]!, l[8775]! + 1, "a barra perde toques") }
     // Diego, 02/01: "Não consegui alterar o valor ou a data do meu objetivo lá na aba Plano"
     func tem(_ x: String) -> Bool { app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@", x)).firstMatch.waitForExistence(timeout: 6) }
+    // o botão inteiro se chama "100 dias até a viagem, 68 úteis Mudar": a palavra vem no fim do nome
+    func mudar() { let b = app.buttons.matching(NSPredicate(format: "label ENDSWITH %@", "Mudar")).firstMatch; if !b.waitForExistence(timeout: 20) { foto("nao-achei-Mudar"); print("ARVORE " + app.debugDescription); return XCTFail("não achei o Mudar do Plano") }; b.tap() }
     func muda(_ porta: Int, _ n: String) -> (valor: Bool, calendario: Bool) {
-        abre(porta); plano(); toca("Mudar"); sleep(2); toca("Mudar o valor ou o objetivo"); sleep(3); foto(n + "-valor"); let v = tem("Meu objetivo") && app.textFields.firstMatch.exists
-        app.terminate(); abre(porta); plano(); toca("Mudar"); sleep(2); toca("Dia da viagem"); sleep(3); foto(n + "-calendario"); print("ARVORE " + app.debugDescription)
+        abre(porta); plano(); mudar(); sleep(2); toca("Mudar o valor ou o objetivo"); sleep(3); foto(n + "-valor"); let v = tem("Meu objetivo") && app.textFields.firstMatch.exists
+        app.terminate(); abre(porta); plano(); mudar(); sleep(2); toca("Dia da viagem"); sleep(3); foto(n + "-calendario"); print("ARVORE " + app.debugDescription)
         let cal = app.datePickers.firstMatch, abriu = cal.waitForExistence(timeout: 5); let dia = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "20 de abril")).firstMatch, achei = dia.exists
         if achei { dia.tap(); sleep(2) }; foto(n + "-calendario-tocado"); print("MEDIDA \(n): valor abriu \(v), calendario abriu \(abriu), achei o dia \(achei), continua aberto \(cal.exists)"); return (v, abriu && cal.exists)
     }
