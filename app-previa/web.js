@@ -3,6 +3,15 @@
 (function () {
   'use strict';
   window.SPOT_WEB = true;
+  // 01/01/2027 (Diego, foto: deitou o iPhone, voltou e a folha ficou presa de lado): ao virar, o iPhone muda a tela em etapas e às vezes não
+  // avisa a última. Uma régua invisível do tamanho da tela confere: se ela mudou e nenhum aviso veio com esse tamanho, avisamos o app inteiro.
+  if (window.ResizeObserver) {
+    var regua = document.createElement('i'); regua.id = 'regua9'; regua.setAttribute('aria-hidden', 'true');
+    regua.style.cssText = 'position:fixed;inset:0;visibility:hidden;pointer-events:none;z-index:-1'; document.body.appendChild(regua);
+    var tam9 = function () { return regua.offsetWidth + 'x' + regua.offsetHeight; }, avisado9 = tam9();
+    addEventListener('resize', function () { avisado9 = tam9(); }, true);
+    new ResizeObserver(function () { requestAnimationFrame(function () { if (tam9() !== avisado9) dispatchEvent(new Event('resize')); }); }).observe(regua);
+  }
   var BASE = '../', URL_VIVA = 'https://spot-avisos.mesadecambio.workers.dev/dolar';
   var ultimo = { d: null, dg: null };
   // 13/12 (auditoria): toda busca tem prazo. Sem prazo, uma rede presa (Wi-Fi de hotel, 3G fraco) deixava o app
