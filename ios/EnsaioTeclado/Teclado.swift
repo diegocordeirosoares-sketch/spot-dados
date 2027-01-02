@@ -23,7 +23,10 @@ final class Teclado: XCTestCase {
         print("MEDIDA \(n): campo \(campo.frame) teclado \(topo) guardar \(g.map { "\($0.frame)" } ?? "nao") \(ok ? "A VISTA" : "COBERTO")")
         return ok
     }
-    func hotel(_ porta: Int, _ n: String) -> Bool { abre(porta); let p = app.tabBars.buttons["Plano"].firstMatch; if p.waitForExistence(timeout: 20) { p.tap() } else { toca("Plano") }; sleep(2); foto(n + "-plano"); toca("Gastos"); sleep(2); toca("Hotel"); sleep(2); foto(n + "-folha"); return mede(n + "-teclado", app.textFields.firstMatch) }
+    // o primeiro toque na barra às vezes se perde no simulador: conta e toca de novo
+    func aba(_ n: String, _ prova: String) -> Bool { let p = app.tabBars.buttons[n].firstMatch; if p.waitForExistence(timeout: 20) { p.tap() } else { toca(n) }; return acha(prova, 5) != nil }
+    func plano() { if !aba("Plano", "Gastos") { print("MEDIDA toque perdido na barra"); _ = aba("Plano", "Gastos") }; sleep(1) }
+    func hotel(_ porta: Int, _ n: String) -> Bool { abre(porta); plano(); foto(n + "-plano"); toca("Gastos"); sleep(2); toca("Hotel"); sleep(2); foto(n + "-folha"); return mede(n + "-teclado", app.textFields.firstMatch) }
     func testAntes() { XCTAssertFalse(hotel(8774, "antes"), "a página de antes devia mostrar o defeito") }
     func testDepois() {
         XCTAssertTrue(hotel(8765, "depois"), "o campo ficou atrás do teclado")
@@ -34,11 +37,13 @@ final class Teclado: XCTestCase {
     }
     // Diego, 01/01: "ela estava de lado, quando voltei ela ficou travada assim"
     func vira(_ porta: Int, _ n: String) -> (CGRect, CGRect) {
-        XCUIDevice.shared.orientation = .portrait; abre(porta); let p = app.tabBars.buttons["Plano"].firstMatch; if p.waitForExistence(timeout: 20) { p.tap() } else { toca("Plano") }; sleep(2); toca("Gastos"); sleep(2); toca("Comida"); sleep(3)
+        abre(porta); plano(); toca("Gastos"); sleep(2); toca("Comida"); sleep(3)
         let campo = app.textFields.firstMatch; XCTAssertTrue(campo.waitForExistence(timeout: 10), "campo"); let a = campo.frame; foto(n + "-1-em-pe")
         XCUIDevice.shared.orientation = .landscapeLeft; sleep(5); foto(n + "-2-deitado"); XCUIDevice.shared.orientation = .portrait; sleep(5); foto(n + "-3-de-volta")
         let d = campo.frame; print("MEDIDA \(n): tela \(app.frame.size) campo em pe \(a) de volta \(d)"); return (a, d)
     }
     func testViraAntes() { _ = vira(8775, "vira-antes") }
     func testViraDepois() { let (a, d) = vira(8765, "vira-depois"); XCTAssertEqual(a.minX, d.minX, accuracy: 2, "a folha ficou de lado"); XCTAssertEqual(a.width, d.width, accuracy: 2); XCTAssertEqual(a.minY, d.minY, accuracy: 2, "a folha mudou de altura") }
+    // a mesma barra nas duas páginas: o toque não pode se perder mais na nova do que na de antes
+    func testBarra() { var l = [Int: Int](); for porta in [8775, 8765] { abre(porta); l[porta] = 0; for _ in 1...6 { if !aba("Plano", "Gastos") { l[porta]! += 1 }; if !aba("Agora", "Já tenho parte") { l[porta]! += 1 } } }; print("MEDIDA toques perdidos em 12: antes \(l[8775]!) depois \(l[8765]!)"); XCTAssertLessThanOrEqual(l[8765]!, l[8775]! + 1, "a barra perde toques") }
 }
